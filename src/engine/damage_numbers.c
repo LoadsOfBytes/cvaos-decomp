@@ -17,26 +17,24 @@ void EntityDamageIndicator_Update(struct EwramData_EntityData *);
 void NumberWatch_Update(struct EwramData_EntityData *);
 void NumberIndicator_DrawCentered(struct EwramData_EntityData *entity);
 
-/* Small accessors (2A54, 2A6C). */
 /* Set byte index of the table at EWRAM 0x1307C. */
 void Hit_SetTimerOverride(s32 index, s32 value)
 {
     gEwramData->hitTimerOverride[index] = value;
 }
 
-/* Box record of the entity's slot (boxSlot). */
 /**
- * @brief Return the EntityBoxes record indexed by the entity hit boxSlot, retaining unchecked indexing.
+ * @brief Return the EntityBoxes record indexed by the entity hit boxSlot,
+ * retaining unchecked indexing.
  */
 struct EntityBoxes *Hit_GetEntityBoxes(struct EwramData_EntityData *entity)
 {
     return &gEntityBoxes[entity->hit.boxSlot];
 }
 
-/* Damage/status indicator; palette and vertical position depend on kind. */
-
 /**
- * @brief Create the localized player damage/healing indicator with kind-dependent position and palette; value zero in kind 0 selects frame 0x58.
+ * @brief Create the localized player damage/healing indicator with kind-
+ * dependent position and palette; value zero in kind 0 selects frame 0x58.
  */
 void Player_ShowDamage(s32 value, u8 kind)
 {
@@ -146,7 +144,9 @@ static inline u8 *NumberSlot(struct EwramData_EntityData *entity, u8 i)
 }
 #define DIGIT(e,i) (*NumberSlot(e, i))
 /**
- * @brief Format a signed value in eleven packed glyph slots with leading blanks and optional minus/kind-1 prefix, preserving the original zero and minimum-digit behavior.
+ * @brief Format a signed value in eleven packed glyph slots with leading blanks
+ * and optional minus/kind-1 prefix, preserving the original zero and minimum-
+ * digit behavior.
  */
 void NumberIndicator_Format(struct EwramData_EntityData *entity, s32 value)
 {
@@ -190,10 +190,9 @@ void NumberIndicator_Format(struct EwramData_EntityData *entity, s32 value)
     }
 }
 
-/* Number indicator movement: kind zero follows the player with a wobble;
- * the other kinds rise. All are removed after forty updates. */
 /**
- * @brief Kind 0 follows the player with vertical wobble; kinds 1 and 2 rise. Request deletion when the timer reaches 40.
+ * @brief Kind 0 follows the player with vertical wobble; kinds 1 and 2 rise.
+ * Request deletion when the timer reaches 40.
  */
 void PlayerDamageIndicator_Update(struct EwramData_EntityData *entity)
 {
@@ -222,7 +221,8 @@ void PlayerDamageIndicator_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Rise and blink near expiry; kind 0 deletes at tick 28 and kinds 1/2 at tick 40.
+ * @brief Rise and blink near expiry; kind 0 deletes at tick 28 and kinds 1/2 at
+ * tick 40.
  */
 void EntityDamageIndicator_Update(struct EwramData_EntityData *entity)
 {
@@ -252,13 +252,9 @@ void EntityDamageIndicator_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Center and draw eleven entries, skipping value 12.
- * Retain the signed remainder/row arithmetic and short register lifetimes:
- * they reproduce agbcc's allocation and address calculation. The output
- * pointer is formed before the first loop for the same reason. A match
- * does not establish the original source's spelling or organization. */
 /**
- * @brief When flag 0x20 is clear, center and draw nonblank entries from eleven packed glyph slots at five-pixel spacing, then restore X.
+ * @brief When flag 0x20 is clear, center and draw nonblank entries from eleven
+ * packed glyph slots at five-pixel spacing, then restore X.
  */
 void NumberIndicator_DrawCentered(struct EwramData_EntityData *entity)
 {
@@ -312,7 +308,8 @@ void NumberIndicator_DrawCentered(struct EwramData_EntityData *entity)
 #define NUMBER_WATCH_LAST(e) ENTITY_WORD_510(e)
 
 /**
- * @brief Create a numeric display at fixed-point x/y watching a signed 8-, 16- or default 32-bit memory value with the supplied palette.
+ * @brief Create a numeric display at fixed-point x/y watching a signed 8-, 16-
+ * or default 32-bit memory value with the supplied palette.
  */
 struct EwramData_EntityData *NumberWatch_Create(void *value, s32 x, s32 y, u8 palette, u8 bits)
 {
@@ -335,14 +332,9 @@ struct EwramData_EntityData *NumberWatch_Create(void *value, s32 x, s32 y, u8 pa
     return entity;
 }
 
-/*
- * Number watch (NumberWatch_Update): width of the watched value in bits
- * (8 / 16 / 32), its address and the last shown value. Token-identical
- * expansion.
- */
-
 /**
- * @brief Read the configured signed memory value and reformat only when it differs from the cached value.
+ * @brief Read the configured signed memory value and reformat only when it
+ * differs from the cached value.
  */
 void NumberWatch_Update(struct EwramData_EntityData *entity)
 {
@@ -363,7 +355,8 @@ void NumberWatch_Update(struct EwramData_EntityData *entity)
 /* Draw eleven packed glyph entries, skipping empty entry 0x0C. */
 static inline u8 *Glyph(u8 *base, s32 index) { return base + index; }
 /**
- * @brief Draw nonblank entries from eleven packed glyph slots at five-pixel spacing, then restore X.
+ * @brief Draw nonblank entries from eleven packed glyph slots at five-pixel
+ * spacing, then restore X.
  */
 void NumberIndicator_Draw(struct EwramData_EntityData *entity)
 {
@@ -390,7 +383,8 @@ void NumberIndicator_Draw(struct EwramData_EntityData *entity)
 #define HUD_HP_SHOWN(e) ENTITY_WORD_510(e)
 
 /**
- * @brief Set the existing entity flag and reformat the number when the smoothed HUD HP value changes.
+ * @brief Set the existing entity flag and reformat the number when the smoothed
+ * HUD HP value changes.
  */
 void HudHPNumber_Update(struct EwramData_EntityData *entity)
 {
@@ -405,7 +399,8 @@ void HudHPNumber_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Create the HUD HP number in slots 0x16..0x19 at pixel position 18,10 using the centered draw callback and cached smoothed HP.
+ * @brief Create the HUD HP number in slots 0x16..0x19 at pixel position 18,10
+ * using the centered draw callback and cached smoothed HP.
  */
 void HudHPNumber_Create(void)
 {

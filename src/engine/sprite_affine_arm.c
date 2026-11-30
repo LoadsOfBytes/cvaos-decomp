@@ -1,9 +1,9 @@
-/* ARM (IWRAM) twin of Sprite_DrawPartsAffine: draw one entity's sprite parts through an affine matrix.
- * Built with the bundled agbcc_arm; matched. */
+/* ARM (IWRAM) twin of Sprite_DrawPartsAffine: draw one entity's sprite parts
+ * through an affine matrix. Built with the bundled agbcc_arm. */
 #include "structs/ewram.h"
 #include "data/data_0E1CD0.h"
+#include "structs/render_slots.h"
 
-struct Matrix2 { s32 m[4]; };
 struct ObjEntry;
 extern void (*gObjAffineGetMatrixFunc)(struct Matrix2 *, s32);
 extern s32 (*gObjAffineGetFlipXFunc)(s32);

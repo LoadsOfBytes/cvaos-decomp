@@ -35,9 +35,6 @@ void Effect_UpdateFallingFrameParticle(struct EwramData_EntityData *entity);
 void Effect_UpdateStationaryAnimation(struct EwramData_EntityData *entity);
 void TimedEntity_Update(struct EwramData_EntityData *entity);
 
-/* from entity_util.h (not included: see the module notes) */
-
-/* Flipped offsets of sprite parts, decompiled from original assembly. */
 /* Offset to the far corner of a part, counting parts in reverse order. */
 void Sprite_GetPartCornerOffset(struct EwramData_EntityData *entity, s32 index, s16 *offset)
 {
@@ -61,11 +58,9 @@ void Sprite_GetPartCornerOffset(struct EwramData_EntityData *entity, s32 index, 
         offset[1] = part->y + part->height;
 }
 
-/* Offset to the centre of a part. */
 /**
- * @brief Return the flipped center offset of the reverse-indexed sprite
- * part, clamping indices above the part count to its last index.
- * Preserve the existing behavior for empty frames and negative indices.
+ * @brief Return the flipped center offset of the reverse-indexed sprite part,
+ * clamping indices above the part count to its last index.
  */
 void Sprite_GetPartCenterOffset(struct EwramData_EntityData *entity, s32 index, s16 *offset)
 {
@@ -89,11 +84,9 @@ void Sprite_GetPartCenterOffset(struct EwramData_EntityData *entity, s32 index, 
         offset[1] = part->y + (part->height >> 1);
 }
 
-/* Offset to the part origin, with both entity flips applied. */
 /**
- * @brief Return the flipped origin offset of the reverse-indexed sprite
- * part, clamping indices above the part count to its last index.
- * Preserve the existing behavior for empty frames and negative indices.
+ * @brief Return the flipped origin offset of the reverse-indexed sprite part,
+ * clamping indices above the part count to its last index.
  */
 void Sprite_GetPartOriginOffset(struct EwramData_EntityData *entity, s32 index, s16 *offset)
 {
@@ -116,8 +109,6 @@ void Sprite_GetPartOriginOffset(struct EwramData_EntityData *entity, s32 index, 
     else
         offset[1] = part->y;
 }
-
-/* Debris motion, ground impact and particle emission. */
 
 /**
  * @brief Damp X by 79/80, accelerate and move the sprite debris.
@@ -185,8 +176,6 @@ void Effect_UpdateSpriteDebris(struct EwramData_EntityData *entity)
     }
 }
 
-/* Sample the old world position, move with damping, then emit the
- * appropriate impact effect for the tile beneath that sampled position. */
 /**
  * @brief Sample the old room-space position, then damp X by 39/40
  * and move. Use the sampled ground/tile result to choose an impact
@@ -239,9 +228,6 @@ void Effect_UpdateDebrisWithTileImpact(struct EwramData_EntityData *entity)
         }
     }
 }
-
-/* Entity motion with tile collision; profile has count, top, bottom,
- * half-width, then count vertical sample offsets. */
 
 /**
  * @brief Move using profile count/top/bottom/half-width and vertical
@@ -470,16 +456,9 @@ s32 Enemy_PreUpdate(struct EwramData_EntityData *entity)
     return 1;
 }
 
-/* Entity target helpers 0x0806CCB4..0x0806CF2B (no upstream C existed).
- *
- * Most functions read a "target" entity: gEwramData->playerState.linkTargetProxy when
- * gameState.linkPlay is set, else playerState.enemyTarget when non-NULL, else the
- * entity itself (or 0 for velocities). */
-
 /**
- * @brief Repeat RNG modulo the first argument until the result is at
- * least the second. Preserve rejection sampling and the original
- * behavior when arguments cannot produce an accepted result.
+ * @brief Repeat RNG modulo the first argument until the result is at least the
+ * second.
  */
 u32 RandomModuloAtLeast(u32 modulus, u32 minimum)
 {
@@ -645,14 +624,9 @@ s32 Target_IsWithinDistance(struct EwramData_EntityData *entity, u32 maxDistance
     return 1;
 }
 
-/* Target-relative helpers 0x0806CF2C..0x0806D0B7. Target = playerState.linkTargetProxy when gameState.linkPlay is
- * set, else playerState.enemyTarget. */
-
-// Defined in src/engine/entity_motion.c with u16 parameters; the original caller
-// sign-extends the first two coordinates, i.e. it saw an s16 prototype.
-
 /**
- * @brief Return 1 when signed entity X minus target X is negative, meaning the target is to the right; missing target returns entity flipX.
+ * @brief Return 1 when signed entity X minus target X is negative, meaning the
+ * target is to the right; missing target returns entity flipX.
  */
 s32 Entity_IsTargetRight(struct EwramData_EntityData *entity)
 {
@@ -670,7 +644,8 @@ s32 Entity_IsTargetRight(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Return 1 when entity Y minus target Y is negative, meaning the target is below; missing target returns a random bit.
+ * @brief Return 1 when entity Y minus target Y is negative, meaning the target
+ * is below; missing target returns a random bit.
  */
 s32 Entity_IsTargetBelow(struct EwramData_EntityData *entity)
 {
@@ -706,7 +681,8 @@ s32 Target_IsInRect(s32 left_, s32 top_, s32 width_, s32 height_)
 #define DIFF_INT(a, b) (((a) - (b) < 0) ? -(((b) - (a)) >> 16) : (((a) - (b)) >> 16))
 
 /**
- * @brief Return Euclidean distance to Target_GetX/Y using truncated whole-pixel differences and a signed-halfword result.
+ * @brief Return Euclidean distance to Target_GetX/Y using truncated whole-pixel
+ * differences and a signed-halfword result.
  */
 s16 Entity_GetTargetDistance(struct EwramData_EntityData *entity)
 {
@@ -720,7 +696,7 @@ s16 Entity_GetTargetDistance(struct EwramData_EntityData *entity)
     return Sqrt(dx + dy);
 }
 
-/* Entity/tile helper routines 0x0806D0B8..0x0806D2F7 (no upstream C existed). */
+/* Entity/tile helper routines. */
 
 /* Rectangle with 32-bit fields (x, y, w, h order is a guess from the flips). */
 struct FlipRect32 {
@@ -755,7 +731,8 @@ s32 Tile_Classify(s16 x, s16 y)
 }
 
 /**
- * @brief Return 1 when the tile collision flags contain bit 6 or 7, otherwise zero.
+ * @brief Return 1 when the tile collision flags contain bit 6 or 7, otherwise
+ * zero.
  */
 s32 Collision_IsSlopeTile(s16 x, s16 y)
 {
@@ -789,7 +766,8 @@ s32 EntityIsOutsideScreen(struct EwramData_EntityData *entity, s32 margin)
 }
 
 /**
- * @brief Compare room X in eight-pixel tiles with the supplied tile margin; return 1 at the left margin, 2 at the right, otherwise zero.
+ * @brief Compare room X in eight-pixel tiles with the supplied tile margin;
+ * return 1 at the left margin, 2 at the right, otherwise zero.
  */
 s32 Entity_GetHorizontalRoomEdge(struct EwramData_EntityData *entity, s32 margin)
 {
@@ -813,7 +791,8 @@ s32 Entity_GetHorizontalRoomEdge(struct EwramData_EntityData *entity, s32 margin
 }
 
 /**
- * @brief Apply horizontal and vertical flip adjustments to the four-word rectangle view; retain its existing inferred field interpretation.
+ * @brief Apply horizontal and vertical flip adjustments to the four-word
+ * rectangle view.
  */
 void Entity_ApplyFlipToRect32(struct EwramData_EntityData *entity, struct FlipRect32 *rect)
 {
@@ -826,7 +805,8 @@ void Entity_ApplyFlipToRect32(struct EwramData_EntityData *entity, struct FlipRe
 }
 
 /**
- * @brief Apply flip adjustments to a packed SpriteBox; preserve the original vertical write into height rather than y.
+ * @brief Apply flip adjustments to a packed SpriteBox; preserve the original
+ * vertical write into height rather than y.
  */
 void Entity_ApplyFlipToSpriteBox(struct EwramData_EntityData *entity, struct SpriteBox *box)
 {
@@ -856,7 +836,8 @@ void Entity_EnableBoxes(struct EwramData_EntityData *entity, void *onHit, void *
 }
 
 /**
- * @brief Interpret animation steps as SpriteFrame records and return the largest boxCount over stepCount records.
+ * @brief Interpret animation steps as SpriteFrame records and return the
+ * largest boxCount over stepCount records.
  */
 s32 Anim_GetMaxBoxCount(struct EwramData_EntityData *entity)
 {
@@ -875,7 +856,8 @@ s32 Anim_GetMaxBoxCount(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 6D288 | Entity_MoveWithCollisionAlt with a fixed last argument of 0x80000.
+ * @brief 6D288 | Entity_MoveWithCollisionAlt with a fixed last argument of
+ * 0x80000.
  */
 s32 Entity_MoveWithCollisionDefault(struct EwramData_EntityData *entity, s32 landingVelocity, s32 ceilingOffset)
 {
@@ -883,7 +865,8 @@ s32 Entity_MoveWithCollisionDefault(struct EwramData_EntityData *entity, s32 lan
 }
 
 /**
- * @brief Return a 16.16 distance from the supplied point to entity position plus BG1 scroll, using whole-pixel differences before square root.
+ * @brief Return a 16.16 distance from the supplied point to entity position
+ * plus BG1 scroll, using whole-pixel differences before square root.
  */
 s32 Entity_GetRoomPointDistance(struct EwramData_EntityData *entity, s32 x, s32 y)
 {
@@ -900,10 +883,8 @@ s32 Entity_GetRoomPointDistance(struct EwramData_EntityData *entity, s32 x, s32 
     return Sqrt(dxSquared + dySquared) << 16;
 }
 
-/* Entity motion helpers 0x0806D2F8..0x0806D5BF (no upstream C existed).
- *
- * Entity fields used (16.16 fixed point): 0x524/0x528 position x/y,
- * 0x52C/0x530 velocity x/y, 0x534/0x538 acceleration x/y. */
+/* Entity motion helpers. Entity fields used (16.16 fixed point): 0x524/0x528
+ * position x/y, 0x52C/0x530 velocity x/y, 0x534/0x538 acceleration x/y. */
 
 /* 0x28 signed bytes at ROM sEntityVisibilityPattern, copied by Entity_GetVisibilityPattern. Declared as
  * bytes: the original calls memcpy instead of an inline copy. */
@@ -1067,8 +1048,8 @@ void EntityDampVelocityY(struct EwramData_EntityData *entity, s32 factor)
 }
 
 /**
- * @brief 6D4C0 | 1 when EWRAM 0x8E bit 6 is clear, timeStopTimer is non-zero and
- * the entity type's info has bit 10 of unk_1C clear; otherwise 0.
+ * @brief 6D4C0 | 1 when EWRAM 0x8E bit 6 is clear, timeStopTimer is non-zero
+ * and the entity type's info has bit 10 of unk_1C clear; otherwise 0.
  */
 s32 Entity_IsTimeStopped(struct EwramData_EntityData *entity)
 {
@@ -1079,7 +1060,8 @@ s32 Entity_IsTimeStopped(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Return the signed byte visibility-table entry for index 0..39, or zero outside that range.
+ * @brief Return the signed byte visibility-table entry for index 0..39, or zero
+ * outside that range.
  */
 s32 Entity_GetVisibilityPattern(s32 step)
 {
@@ -1122,8 +1104,6 @@ void Effect_SpawnAt(s32 x, s32 y, s32 layer)
         child->spriteLayer = layer;
     }
 }
-
-/* Particle spawners 0x0806D5C0..0x0806D893. */
 
 /**
  * @brief 6D5C0 | Spawn a RisingEffect_Update particle at a random offset within
@@ -1230,8 +1210,8 @@ void Effect_SpawnTimedFrameParticle(s32 x, s32 y, s32 vx, s32 vy, s32 layer, s32
 }
 
 /**
- * @brief 6D7F0 | Spawn a rising (velY -0x4000) Effect_UpdateParticle particle, kind
- * 4, palette slot 6, animation 4 (mode 0) or 5 with animStep = 2.
+ * @brief 6D7F0 | Spawn a rising (velY -0x4000) Effect_UpdateParticle particle,
+ * kind 4, palette slot 6, animation 4 (mode 0) or 5 with animStep = 2.
  */
 void Effect_SpawnRisingParticle(s32 x, s32 y, s32 layer, s32 mode)
 {
@@ -1262,8 +1242,6 @@ void Effect_SpawnRisingParticle(s32 x, s32 y, s32 layer, s32 mode)
         entity->drawFunc = Sprite_DrawEntity;
     }
 }
-
-/* Effect_SpawnFadingParticle. */
 
 /**
  * @brief Create a standard particle with X/Y damping and visibility
@@ -1326,8 +1304,8 @@ void Effect_SpawnConfiguredParticle(s32 x, s32 y, s32 velX, s32 velY, s32 sprite
 
 /**
  * @brief Create the configurable-damping callback particle with supplied
- * damping byte, control flags, palette and velocity. Mode selects
- * animation 4 or 5; preserve the original field assignment order.
+ * damping byte, control flags, palette and velocity. Mode selects animation 4
+ * or 5.
  */
 void Effect_SpawnParticleWithDamping(s32 x, s32 y, s32 velX, s32 velY, s32 layer, s32 variant, s32 damping, s32 flags, s32 palette)
 {
@@ -1365,10 +1343,6 @@ void Effect_SpawnRisingParticleInBox(s32 x, s32 y, s32 width, s32 height, s32 la
     y += RandomNumberGenerator() % height - height / 2;
     Effect_SpawnRisingParticle(x, y, layer, mode);
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Effect_SpawnFadingParticleCopy = Effect_SpawnFadingParticle */
 
 /**
  * @brief Same as Effect_SpawnFadingParticle.
@@ -1474,7 +1448,7 @@ void Effect_SpawnStationaryAnimation(s32 x, s32 y, s32 layer)
 
 /**
  * @brief 6DCC4 | Spawn a falling piece (Effect_UpdateTimedParticle) at (x, y)
- * with velocity (velX, velY), gravity 0x2000, on layer layer,
+ * with velocity (velX, velY), gravity 0x2000, on the given layer,
  * timer 200, palette 6; animFrame 0x40 / 0x41 / 0x42 for piece 0 / 1 / other.
  */
 void Effect_SpawnFallingPiece(s32 x, s32 y, s32 velX, s32 velY, s32 layer, s32 piece)
@@ -1532,7 +1506,7 @@ void Effect_SpawnParticleAnim13(s32 x, s32 y, s32 velX, s32 velY, s32 layer, s32
 
 /**
  * @brief 6DE04 | Spawn a TimedEntity_Update entity at (x, y) on
- * layer layer with flags bits 2 and 1 and 0x53D bit 1 set (param_2 ..
+ * the given layer with flags bits 2 and 1 and 0x53D bit 1 set (param_2 ..
  * param_4 are not used).
  */
 void Effect_SpawnTimedEntity(s32 x, s32 y, s32 unused2, s32 unused3, s32 unused4, s32 layer)
@@ -1550,7 +1524,6 @@ void Effect_SpawnTimedEntity(s32 x, s32 y, s32 unused2, s32 unused3, s32 unused4
     child->drawFunc = Sprite_DrawEntity;
 }
 
-/* Horizontal distance from the selected target, zero without a target. */
 /**
  * @brief Return entity X minus selected target X in fixed-point units.
  * Honor forced-player bit enemyFlags & 4 and alternate-target mode;
@@ -1581,7 +1554,6 @@ s32 Entity_GetTargetOffsetX(struct EwramData_EntityData *entity)
     return entity->posX.whole - x;
 }
 
-/* Vertical distance from the selected target, zero without a target. */
 /**
  * @brief Return entity Y minus selected target Y in fixed-point units.
  * Honor forced-player bit enemyFlags & 4 and alternate-target mode;
@@ -1612,8 +1584,6 @@ s32 Entity_GetTargetOffsetY(struct EwramData_EntityData *entity)
     return entity->posY.whole - x;
 }
 
-/* Entity_AnimateWithBoxes. */
-
 /**
  * @brief 6DF20 | Animate; refresh the boxes (Entity_UpdateBoxes) when the frame
  * id animFrame changed.
@@ -1627,7 +1597,6 @@ void Entity_AnimateWithBoxes(struct EwramData_EntityData *entity)
         Entity_UpdateBoxes(entity);
 }
 
-/* Entity_IsOffsetOutsideRoom. */
 /**
  * @brief 6DF40 | 1 when the point (offsetX, offsetY) relative to the
  * entity lies outside the room of background 1, in 8 px tiles (rooms of one
@@ -1652,8 +1621,6 @@ s32 Entity_IsOffsetOutsideRoom(struct EwramData_EntityData *entity, s32 offsetX_
     }
     return 1;
 }
-
-/* Entity helpers 0x0806DFC8..0x0806E13F. */
 
 /* Start of the 0x800-byte buffer at entityScratchBuffer (two halfwords; 0 and 0x1FF
  * after a reset). */
@@ -1695,7 +1662,8 @@ struct EwramData_EntityData *Entity_CreateObject(EntityFunc updateFunc)
 }
 
 /**
- * @brief Zero the shared 0x800-byte entity arena and initialize its first block header to tag 0 and word count 0x1FF.
+ * @brief Zero the shared 0x800-byte entity arena and initialize its first block
+ * header to tag 0 and word count 0x1FF.
  */
 void Heap_Reset(void)
 {
@@ -1707,7 +1675,8 @@ void Heap_Reset(void)
 }
 
 /**
- * @brief Copy the entire entity arena to its backup and reset only the active first block header to tag 0 and word count 0x1FF.
+ * @brief Copy the entire entity arena to its backup and reset only the active
+ * first block header to tag 0 and word count 0x1FF.
  */
 void Heap_SaveAndReset(void)
 {
@@ -1719,7 +1688,8 @@ void Heap_SaveAndReset(void)
 }
 
 /**
- * @brief Copy the 0x800-byte entity arena from its backup without changing allocator metadata separately.
+ * @brief Copy the 0x800-byte entity arena from its backup without changing
+ * allocator metadata separately.
  */
 void Heap_Restore(void)
 {
@@ -1727,7 +1697,7 @@ void Heap_Restore(void)
 }
 
 /**
- * @brief 6E0D0 | Load graphics resource, palette palette (row variant) and
+ * @brief 6E0D0 | Load graphics resource, the given palette (row variant) and
  * animation set sheet for the entity; 0 when a slot is missing.
  */
 u8 Entity_LoadGraphics(struct EwramData_EntityData *entity, u8 *resource, void *palette, u8 variant, void *sheet)
@@ -1747,7 +1717,8 @@ u8 Entity_LoadGraphics(struct EwramData_EntityData *entity, u8 *resource, void *
 }
 
 /**
- * @brief Set horizontal velocity to the supplied value when flipX is set, otherwise to its negation.
+ * @brief Set horizontal velocity to the supplied value when flipX is set,
+ * otherwise to its negation.
  */
 void Entity_SetVelocityXFromFacing(struct EwramData_EntityData *entity, s32 velocity)
 {
@@ -1787,13 +1758,9 @@ s32 Entity_TryWalk(struct EwramData_EntityData *entity, s32 speed, s32 ceilingOf
     return result;
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Enemy_OnContact = Minotaur_DamagePlayerOnContact
- *   Enemy_OnContactMask1 = Entity_OnPlayerContactDamage */
-
 /**
- * @brief Apply player contact damage from the entity attack value and position with effect and reaction fields zero.
+ * @brief Apply player contact damage from the entity attack value and position
+ * with effect and reaction fields zero. Same as Minotaur_DamagePlayerOnContact.
  */
 void Enemy_OnContact(struct EwramData_EntityData *entity)
 {
@@ -1809,7 +1776,8 @@ void Enemy_OnContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Apply player contact damage from the entity attack value and position with effect mask 1 and reaction field zero.
+ * @brief Apply player contact damage from the entity attack value and position
+ * with effect mask 1 and reaction field zero.
  */
 void Enemy_OnContactMask1(struct EwramData_EntityData *entity)
 {
@@ -1824,11 +1792,9 @@ void Enemy_OnContactMask1(struct EwramData_EntityData *entity)
     Player_ApplyContactDamage(&contactDamage);
 }
 
-/* Helpers 0x0806E218..0x0806E34F. */
-
 /**
- * @brief 6E218 | Common hit: flash (hitFlashTimer = 8), subtract the damage from
- * the HP and show it; 1 when the HP dropped to 0 or below.
+ * @brief 6E218 | Common hit: flash (hitFlashTimer = 8), subtract the damage
+ * from the HP and show it; 1 when the HP dropped to 0 or below.
  */
 s32 Enemy_TakeDamage(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -1872,9 +1838,9 @@ u16 Attribute_GetHighestIndex(u16 attributes)
 }
 
 /**
- * @brief 6E29C | Entity_IsInRect of the target (enemyTarget, or linkTargetProxy when
- * linkPlay is set) with a width x height box centred on entity; 0
- * without a target.
+ * @brief 6E29C | Entity_IsInRect of the target (enemyTarget, or linkTargetProxy
+ * when linkPlay is set) with a width x height box centred on entity; 0 without
+ * a target.
  */
 s32 Target_IsNearEntity(struct EwramData_EntityData *entity, u16 width, u16 height)
 {
@@ -1890,8 +1856,8 @@ s32 Target_IsNearEntity(struct EwramData_EntityData *entity, u16 width, u16 heig
 }
 
 /**
- * @brief 6E314 | Unless enemyFlags bit 1 is set: Hit_CheckWithPlayer when the box
- * (-16, 0, 0x110, 0xB0) test of Entity_IsInRect succeeds.
+ * @brief 6E314 | Unless enemyFlags bit 1 is set: Hit_CheckWithPlayer when the
+ * box (-16, 0, 0x110, 0xB0) test of Entity_IsInRect succeeds.
  */
 void Enemy_CheckHitPlayer(struct EwramData_EntityData *entity)
 {
@@ -1900,10 +1866,6 @@ void Enemy_CheckHitPlayer(struct EwramData_EntityData *entity)
     if (!(entity->enemyFlags & 2) && Entity_IsInRect(entity, -0x10, 0, 0x110, 0xB0))
         Hit_CheckWithPlayer(&result, entity);
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Entity_PlaceRelativeToCopy = Entity_PlaceRelativeTo */
 
 /**
  * @brief Same as Entity_PlaceRelativeTo.
@@ -1922,7 +1884,6 @@ void Entity_PlaceRelativeToCopy(struct EwramData_EntityData *entity, struct Ewra
     entity->posY.part16.integer = (s32)dy + anchor->posY.part16.integer;
 }
 
-/* Helpers 0x0806E3B0..0x0806E43B. */
 /**
  * @brief Return alternate-target horizontal flip when linkPlay is
  * set, else primary-target flip or the supplied entity flip.
@@ -1996,7 +1957,6 @@ u32 Entity_StepTowardPoint(struct EwramData_EntityData *entity, s32 x, s32 y, u8
     return speed;
 }
 
-/* Effect helpers 0x0806E4F8..0x0806E5FB. */
 /**
  * @brief 6E4F8 | Hide (0x53C bit 5) while above the y minY, show
  * otherwise.
@@ -2061,7 +2021,7 @@ void Effect_UpdateStationaryAnimation(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 6E5DC | Deleted when the timer timer runs out.
+ * @brief 6E5DC | Deleted when the timer runs out.
  */
 void TimedEntity_Update(struct EwramData_EntityData *entity)
 {
@@ -2071,7 +2031,6 @@ void TimedEntity_Update(struct EwramData_EntityData *entity)
         EntityDelete(entity);
 }
 
-/* Probe downwards in BG1 space, returning the first offset with tile type 3. */
 /**
  * @brief Probe up to 8 px downwards from a screen point and return the offset
  * of the first water surface tile (class 3), else 8. Used by water
@@ -2101,8 +2060,6 @@ s32 Collision_FindWaterSurfaceOffset(s32 x__, s32 y__)
     } while (i++ <= 7);
     return 8;
 }
-
-/* HitEffect_Spawn / HitEffect_SpawnAtContact (effect spawners). */
 
 /**
  * @brief Spawn a hit effect (HitEffect_Update) at the pixel (x, y) with random
@@ -2140,7 +2097,7 @@ static inline void SpawnHitEffect(s16 x, s16 y, u16 type)
 }
 
 /**
- * @brief 6E6B4 | Spawn the hit effect of type type at the contact point
+ * @brief 6E6B4 | Spawn the hit effect of the given type at the contact point
  * of attacker and entity (Hit_GetContactPoint).
  */
 void HitEffect_SpawnAtContact(s32 attacker, struct EwramData_EntityData *entity, u16 type)

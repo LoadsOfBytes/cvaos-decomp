@@ -49,7 +49,8 @@ enum {
     KILLER_FISH_STATE_ANIM_ONLY = 5,
 };
 
-/* Dispatch Killer Fish states and refresh its frame-dependent collision data. */
+/* Dispatch Killer Fish states and refresh its frame-dependent collision
+ * data. */
 void EnemyKillerFishUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
@@ -127,7 +128,6 @@ void EnemyKillerFishCreate(struct EwramData_EntityData *entity)
     }
 }
 
-
 static inline s32 TileAt(struct EwramData_EntityData *entity, struct BgLayerState *bg)
 {
     s16 x = bg->xPos.part16.integer + Target_GetPixelXShort(entity);
@@ -135,7 +135,8 @@ static inline s32 TileAt(struct EwramData_EntityData *entity, struct BgLayerStat
 }
 
 /**
- * @brief Swim with vertical oscillation and surface correction; turn after stalled movement and select attack when the target checks succeed.
+ * @brief Swim with vertical oscillation and surface correction; turn after
+ * stalled movement and select attack when the target checks succeed.
  */
 void KillerFish_UpdateSwimming(struct EwramData_EntityData *entity)
 {
@@ -250,7 +251,8 @@ static inline void CorrectSurface(struct EwramData_EntityData *entity, s32 flags
     }
 }
 /**
- * @brief Sample a target point, wait, emit four effects, approach the sampled point and recover before returning to swimming.
+ * @brief Sample a target point, wait, emit four effects, approach the sampled
+ * point and recover before returning to swimming.
  */
 void KillerFish_UpdateAttack(struct EwramData_EntityData *entity)
 {
@@ -343,9 +345,9 @@ void KillerFish_UpdateAttack(struct EwramData_EntityData *entity)
     }
 }
 
-/* Run Killer Fish's rising, floating and fading death sequence. */
 /**
- * @brief Invert the sprite, rise to the surface, oscillate and emit detached sprites; apply the visibility table before deletion.
+ * @brief Invert the sprite, rise to the surface, oscillate and emit detached
+ * sprites; apply the visibility table before deletion.
  */
 void KillerFish_UpdateDeath(struct EwramData_EntityData *entity)
 {
@@ -461,9 +463,6 @@ void KillerFish_SpawnSwarmFish(struct EwramData_EntityData *parent)
  *   the camera pointer's reload register (ldr rX, [sp]; ldrh rX, [rX, #6]).
  * - `distance` is reused for the collision flags of Entity_MoveWithBoxCollision; the longer
  *   live range moves it to r5 and velocityX to r4. */
-#define SCATTER(e) (e->ext.killerFishSwarm.scatter)
-#define OWNER_LOST(e) (*(s8 *)&e->ext.killerFishSwarm.ownerLost)
-#define STEER_TIMER(e) (e->ext.killerFishSwarm.steerTimer)
 #define ROOM_X(e) ((s16)(camera->xPos.part16.integer + Target_GetPixelXShort(e)))
 #define ROOM_Y(e) ((s16)(camera->yPos.part16.integer + Target_GetPixelYShort(e)))
 
@@ -481,9 +480,9 @@ static inline s32 CoordinateDelta(s32 target, s32 base)
 }
 
 /**
- * @brief Swarm fish update: swim to random points around the owner (type 7) and,
- * when the target is close and in water, dart at it; scatter when the owner
- * attacks (state 4) or dies; state 2 blinks away.
+ * @brief Swarm fish update: swim to random points around the owner (type 7)
+ * and, when the target is close and in water, dart at it; scatter when the
+ * owner attacks (state 4) or dies; state 2 blinks away.
  */
 void KillerFishSwarm_Update(struct EwramData_EntityData *entity)
 {
@@ -502,9 +501,9 @@ void KillerFishSwarm_Update(struct EwramData_EntityData *entity)
     else entity->hidden = 0;
     if (owner && owner->updateFunc && owner->enemyId == 7)
     {
-        if (owner->state == 4) SCATTER(entity) = 1;
+        if (owner->state == 4) entity->ext.killerFishSwarm.scatter = 1;
         if ((s16)owner->hp <= 0 || entity->spawnIndex != owner->spawnIndex)
-            OWNER_LOST(entity) = 1;
+            entity->ext.killerFishSwarm.ownerLost = 1;
     }
     if (entity->state != 2 && gEwramData->gameState.timeStopTimer)
     {
@@ -520,20 +519,20 @@ restart:
         entity->velY.whole = 0;
         entity->accelX.whole = 0;
         entity->accelY.whole = 0;
-        STEER_TIMER(entity) = 0;
+        entity->ext.killerFishSwarm.steerTimer = 0;
         entity->subState = 0;
         /* fall through */
     case 1:
     case 4:
-        if (SCATTER(entity) == 1 || OWNER_LOST(entity) == 1)
+        if (entity->ext.killerFishSwarm.scatter == 1 || entity->ext.killerFishSwarm.ownerLost == 1)
         {
             entity->state = 3;
             entity->subState = 0;
             goto restart;
         }
-        if (--STEER_TIMER(entity) <= 0)
+        if (--entity->ext.killerFishSwarm.steerTimer <= 0)
         {
-            STEER_TIMER(entity) = RandomNumberGenerator() % 20 + 20;
+            entity->ext.killerFishSwarm.steerTimer = RandomNumberGenerator() % 20 + 20;
             {
                 s32 random = RandomNumberGenerator();
                 s32 base = owner->posX.whole;
@@ -590,7 +589,7 @@ restart:
         case 0:
             entity->ext.killerFishSwarm.bitPlayer = 0;
             entity->subState++;
-            STEER_TIMER(entity) = 0;
+            entity->ext.killerFishSwarm.steerTimer = 0;
             entity->velX.whole = 0;
             entity->velY.whole = 0;
             entity->accelX.whole = 0;
@@ -598,10 +597,10 @@ restart:
             entity->timer = 0;
             /* fall through */
         case 1:
-            if (--STEER_TIMER(entity) <= 0)
+            if (--entity->ext.killerFishSwarm.steerTimer <= 0)
             {
                 entity->timer++;
-                STEER_TIMER(entity) = RandomNumberGenerator() % 20 + 20;
+                entity->ext.killerFishSwarm.steerTimer = RandomNumberGenerator() % 20 + 20;
                 targetX = 0;
                 if (gEwramData->playerState.enemyTarget)
                 {
@@ -623,7 +622,7 @@ restart:
                         }
                     }
                 }
-                if (!targetX || SCATTER(entity) == 1)
+                if (!targetX || entity->ext.killerFishSwarm.scatter == 1)
                 {
                     s32 random = RandomNumberGenerator() & 0xFFFFF;
                     { s32 base = entity->posX.whole; base -= 0x80000; targetX = random + base; }
@@ -661,12 +660,10 @@ restart:
     Anim_Update(entity);
 }
 
-/* KillerFishSwarm_EnableHitBoxes (hit boxes). */
-
 /**
- * @brief 70774 | Activate box slot 8 with KillerFishSwarm_DamagePlayerOnContact / KillerFishSwarm_OnHit and
- * set both boxes to the bytes of 0x0808FCFC (x -4, y -4, w 8, h 8 - not a
- * ROM address); clear flags bits 2 and 1.
+ * @brief 70774 | Activate box slot 8 with KillerFishSwarm_DamagePlayerOnContact
+ * / KillerFishSwarm_OnHit and set both boxes to the bytes of 0x0808FCFC (x -4,
+ * y -4, w 8, h 8 - not a ROM address); clear flags bits 2 and 1.
  */
 void KillerFishSwarm_EnableHitBoxes(struct EwramData_EntityData *entity)
 {
@@ -679,9 +676,9 @@ void KillerFishSwarm_EnableHitBoxes(struct EwramData_EntityData *entity)
     entity->hit.flags &= ~HIT_NO_ATTACK;
 }
 
-/* Create an oscillating Killer Fish effect with supplied position and velocity. */
 /**
- * @brief Create a sprite effect with supplied position, velocity and frame; reject it unless its initial tile classification is 3.
+ * @brief Create a sprite effect with supplied position, velocity and frame;
+ * reject it unless its initial tile classification is 3.
  */
 void KillerFish_SpawnOscillatingEffect(struct EwramData_EntityData *parent, s32 x, s32 y, s32 frame, s32 vx, s32 vy)
 {
@@ -708,9 +705,9 @@ void KillerFish_SpawnOscillatingEffect(struct EwramData_EntityData *parent, s32 
     }
 }
 
-/* Oscillate horizontally while the contact classification permits movement. */
 /**
- * @brief Damp and alternate horizontal velocity; delete when movement contact classification no longer matches 0x80 under mask 0x88.
+ * @brief Damp and alternate horizontal velocity; delete when movement contact
+ * classification no longer matches 0x80 under mask 0x88.
  */
 void KillerFishEffect_UpdateOscillating(struct EwramData_EntityData *entity)
 {
@@ -734,9 +731,9 @@ void KillerFishEffect_UpdateOscillating(struct EwramData_EntityData *entity)
     }
 }
 
-/* Animate a detached sprite for twelve ticks while moving upward. */
 /**
- * @brief Move upward with alternating horizontal velocity, decrement the frame at tick 6 and delete after tick 11.
+ * @brief Move upward with alternating horizontal velocity, decrement the frame
+ * at tick 6 and delete after tick 11.
  */
 void KillerFishEffect_UpdateRising(struct EwramData_EntityData *entity)
 {
@@ -761,7 +758,6 @@ void KillerFishEffect_UpdateRising(struct EwramData_EntityData *entity)
     }
 }
 
-/* Load shared Killer Fish graphics and start a part's animation. */
 /**
  * @brief Give part the Killer Fish graphics in the palette of parent, animation 0;
  * return 0 when the graphics are not loaded, else 1.
@@ -777,7 +773,6 @@ u8 KillerFishSwarm_LoadGraphics(struct EwramData_EntityData *parent, struct Ewra
     return 1;
 }
 
-/* Emit the part's configured effect at its current position. */
 /**
  * @brief Contact: mark the bite (unk_500 = 1) and
  * Player_ApplyContactDamage(attack, 0, 0, 1) at the fish position.
@@ -795,7 +790,6 @@ void KillerFishSwarm_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     Player_ApplyContactDamage(&effect);
 }
 
-/* Spawn the part's death sprite and start its forty-tick death state. */
 /**
  * @brief Hit: rising sprite 15 at the fish position, then state 2 (40 frames).
  */
@@ -808,9 +802,9 @@ void KillerFishSwarm_OnHit(struct EwramData_EntityData *entity, void *attacker, 
     entity->subState = 0;
 }
 
-/* Create a detached Killer Fish sprite using the parent's cached graphics. */
 /**
- * @brief Create a detached sprite with parent graphics and palette at the supplied position and frame, one layer above the parent.
+ * @brief Create a detached sprite with parent graphics and palette at the
+ * supplied position and frame, one layer above the parent.
  */
 void KillerFish_SpawnRisingSprite(struct EwramData_EntityData *parent, s32 x, s32 y, s32 frame)
 {
@@ -829,11 +823,6 @@ void KillerFish_SpawnRisingSprite(struct EwramData_EntityData *parent, s32 x, s3
         part->drawFunc = Sprite_DrawEntity;
     }
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   KillerFish_LoadGraphics = LegionWalkingCorpse_LoadGraphics
- *   KillerFish_DamagePlayerOnContact = Enemy_DamagePlayerOnContact */
 
 /**
  * @brief 70AC4 | Same as LegionWalkingCorpse_LoadGraphics.

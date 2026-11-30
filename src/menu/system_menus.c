@@ -37,8 +37,6 @@ void BestiaryMenu_Setup(struct EwramData_EntityData *page);
 void BestiaryMenu_Setup(struct EwramData_EntityData *page);
 void BestiaryMenu_UpdateList(struct EwramData_EntityData *page);
 
-/* Ability soul page. */
-
 /**
  * @brief 4BA18 | Open the ability soul page: frame, six rows of names
  * (owned ability souls by name, others as "-----") and the cursor.
@@ -150,13 +148,12 @@ s32 AbilityMenu_Update(struct EwramData_EntityData *page)
     return (new & 2) ? -1 : 0;
 }
 
-/* Ability soul menu helpers 0x0804BCA0..0x0804BD37. */
-/* Declared without the u16 tile parameter here: the original passes the
- * tile untruncated (implicit declaration). */
-
 /**
  * @brief 4BCA0 | Show the name of ability soul unk_4F9 when it is owned,
  * otherwise text 0x34F.
+ *
+ * Declared without the u16 tile parameter here: the original passes the tile
+ * untruncated (implicit declaration).
  */
 void AbilityMenu_PrintSelectedName(struct EwramData_EntityData *entity)
 {
@@ -343,8 +340,6 @@ s32 SaveMenu_Update(struct EwramData_EntityData *page)
     return ret;
 }
 
-/* Open the button configuration page. */
-
 /**
  * @brief 4BF8C | Open the button configuration menu: find the choice index
  * of each of the four bindings, draw the frame and help text.
@@ -413,25 +408,15 @@ struct Settings
 };
 
 /**
- * @brief 4C05C | Button configuration page update: B or start (0xA) confirm the
- * four assignments (sButtonConfigButtons[choice]) and reject duplicates with an
- * error message (start keeps the page open), up/down moves the cursor,
- * right/A (0x11) and left cycle the button of the selected action, select (4) restores the
- * defaults. Redraws the page and closes it after a valid confirm.
- * Matching notes: do-while confirm loop (loop-weighted refs make the
- * "used" mask a caller-saved pseudo), the duplicate-error block placed in
- * the final else after `if (0)`, defaults copied as `*(u8 *)(i + t)`.
- *
- * @return -1 when the page is left, 0 otherwise
- */
-
-/**
- * @brief Button-configuration page update: up/down selects a row, A/right and left
- * change its choice, Select restores the default choices. B or Start
- * stores the four bindings; a duplicate binding plays the error sound, shows
- * text 0x353 and keeps the page open. Start applies without leaving.
- *
- * @return -1 when the page is left, 0 otherwise
+ * @brief Button configuration page update: B or start (0xA) confirm the four
+ * assignments (sButtonConfigButtons[choice]) and reject duplicates with an
+ * error message (start keeps the page open), up/down moves the cursor, right/A
+ * (0x11) and left cycle the button of the selected action, select (4) restores
+ * the defaults. Redraws the page and closes it after a valid confirm. Matching
+ * notes: do-while confirm loop (loop-weighted refs make the "used" mask a
+ * caller-saved pseudo), the duplicate-error block placed in the final else
+ * after `if (0)`, defaults copied as `*(u8 *)(i + t)`.  @return -1 when the
+ * page is left, 0 otherwise
  */
 s32 ButtonConfigMenu_Update(struct EwramData_EntityData *page)
 {
@@ -578,10 +563,6 @@ void ButtonConfigMenu_Draw(struct EwramData_EntityData *page)
     }
 }
 
-/* Menu helpers 0x0804C38C..0x0804C403. */
-
-/* Default button assignment: indices into sButtonConfigButtons. */
-
 /**
  * @brief 4C38C | Cursor_Draw, then MenuPageTitle_Update on entity slot 20.
  */
@@ -592,7 +573,8 @@ void ButtonConfigMenu_DrawSprites(void *unusedMenu)
 }
 
 /**
- * @brief 4C3AC | ButtonConfigMenu_Draw and move the cursor (slot 18) to row ext.menuPage.cursor.
+ * @brief 4C3AC | ButtonConfigMenu_Draw and move the cursor (slot 18) to row
+ * ext.menuPage.cursor.
  */
 void ButtonConfigMenu_Redraw(struct EwramData_EntityData *entity)
 {
@@ -775,8 +757,8 @@ void BestiaryMenu_Setup(struct EwramData_EntityData *page)
 }
 
 /**
- * @brief Enemy list update: up/down via BestiaryMenu_MoveCursor, R / L page by 10
- * entries (wrapping), B leaves, A opens the detail view when
+ * @brief Enemy list update: up/down via BestiaryMenu_MoveCursor, R / L page by
+ * 10 entries (wrapping), B leaves, A opens the detail view when
  * Bestiary_IsEnemyDefeated allows it.
  */
 void BestiaryMenu_UpdateList(struct EwramData_EntityData *page)

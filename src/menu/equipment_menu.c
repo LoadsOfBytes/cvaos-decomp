@@ -85,9 +85,9 @@ struct EquippedItemIds {
 
 /**
  * @brief Show the description and icon of the equipment slot under the cursor
- * (unk_B): slot 0 shows weapon unk_C[0] (type 3), slots 1-2 the
- * armor/accessory unk_C[slot + 3] (type 4), each named through
- * sItemDescriptionTextIds; an empty slot (0xFF) shows text 0x351 and hides the icon
+ * (unk_B): slot 0 shows weapon unk_C[0] (type 3), slots 1-2 the armor/accessory
+ * unk_C[slot + 3] (type 4), each named through sItemDescriptionTextIds; an
+ * empty slot (0xFF) shows text 0x351 and hides the icon
  * (MenuItemIcon_SetHidden(1)).
  */
 void EquipmentMenu_ShowSlotDescription(struct PlayerStatus *stats, struct EwramData_EntityData *page)
@@ -135,15 +135,11 @@ void EquipmentMenu_ShowSlotDescription(struct PlayerStatus *stats, struct EwramD
         MenuItemIcon_SetHidden(1);
 }
 
-/* EquipmentMenu_DrawEquippedIcons. */
-
-/* Caller-owned record (asm caller in this file.s); only the item ids at
- * 0xC (slot 0) and 0x10..0x11 (slots 1-2, 0xFF = empty) are read here. */
-
 /**
  * @brief For the three slots at y = 0x32 + 0x10 * slot draw the equipped item
  * (type 3 for slot 0, type 4 otherwise) via MenuSlotIcon_Show and clear the
- * slot's flag with MenuSlotIcon_SetHidden, or set the flag when the slot is empty.
+ * slot's flag with MenuSlotIcon_SetHidden, or set the flag when the slot is
+ * empty.
  */
 void EquipmentMenu_DrawEquippedIcons(struct PlayerStatus *stats, void *unusedPage)
 {
@@ -186,7 +182,9 @@ void EquipmentMenu_DrawEquippedIcons(struct PlayerStatus *stats, void *unusedPag
 }
 
 /**
- * @brief Temporarily equip the highlighted item, refresh stats/yellow soul and draw stat values and comparison indicators, then restore equipment and recalculate.
+ * @brief Temporarily equip the highlighted item, refresh stats/yellow soul and
+ * draw stat values and comparison indicators, then restore equipment and
+ * recalculate.
  */
 void EquipmentMenu_DrawStatPreview(struct EwramData_EntityData *page)
 {
@@ -267,8 +265,6 @@ void EquipmentMenu_DrawStatPreview(struct EwramData_EntityData *page)
     Player_RefreshEquipmentStats();
     YellowSoul_Restart(gEwramData->playerStatus.equippedYellowSoul, 1);
 }
-
-/* Equipment item list page. */
 
 /**
  * @brief 4A2A4 | Draw the item list of an equipment slot (0 weapon,
@@ -445,12 +441,10 @@ void EquipmentMenu_DrawList(struct PlayerStatus *stats, struct EwramData_EntityD
         page->ext.menuList.cursor = 0;
 }
 
-/* Equipment item list recount. */
-
 /**
  * @brief 4A700 | Recount the item list of an equipment slot like
- * EquipmentMenu_DrawList without drawing: number of entries and the item under the
- * cursor.
+ * EquipmentMenu_DrawList without drawing: number of entries and the item under
+ * the cursor.
  */
 void EquipmentMenu_CountList(struct PlayerStatus *stats, struct EwramData_EntityData *page, s32 slot)
 {
@@ -726,9 +720,10 @@ s32 EquipmentMenu_Update(struct EwramData_EntityData *page)
     return ret;
 }
 
-/* Aggregate equipment bonuses, optionally replacing one equipped slot. */
 /**
- * @brief Clear the shared preview and aggregate equipped bonuses with an optional category override; exclude weapon flags and preserve unchecked category indexing.
+ * @brief Clear the shared preview and aggregate equipped bonuses with an
+ * optional category override; exclude weapon flags and preserve unchecked
+ * category indexing.
  */
 void Equipment_PrepareBonuses(s32 category, s32 item)
 {
@@ -777,7 +772,8 @@ static inline void CalculateStats(s32 category, s32 item)
 }
 
 /**
- * @brief Prepare equipped bonuses plus base stats, copy prepared fields to player state, apply prepared stats and recalculate attack/defense.
+ * @brief Prepare equipped bonuses plus base stats, copy prepared fields to
+ * player state, apply prepared stats and recalculate attack/defense.
  */
 void Player_RefreshEquipmentStats(void)
 {
@@ -799,10 +795,9 @@ void Player_RefreshEquipmentStats(void)
     Player_RecalculateAttackDefense();
 }
 
-/* Four-entry equipment lists: insert once into an empty slot, or slot 3. */
-
 /**
- * @brief Select the equipment list from item type/record, avoid duplicates and insert into its first 0xFF slot or replace slot three when full.
+ * @brief Select the equipment list from item type/record, avoid duplicates and
+ * insert into its first 0xFF slot or replace slot three when full.
  */
 void EquipmentList_Insert(s32 type, s32 item)
 {

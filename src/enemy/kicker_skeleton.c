@@ -21,12 +21,10 @@ extern s32 __divsi3(s32, s32);
 
 void KickerSkeleton_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
 
-/* Kicker Skeleton leap, kick, landing and recovery. */
-
 /**
- * @brief Attack state (1): prepare, leap and dive-kick with afterimages,
- * then land and brake before returning to idle. Kick flag 1 controls
- * the enhanced contact damage. Preserve the halfword animation-event test.
+ * @brief Attack state (1): prepare, leap and dive-kick with afterimages, then
+ * land and brake before returning to idle. Kick flag 1 controls the enhanced
+ * contact damage.
  */
 void KickerSkeleton_UpdateKick(struct EwramData_EntityData *entity)
 {
@@ -130,8 +128,6 @@ void KickerSkeleton_UpdateKick(struct EwramData_EntityData *entity)
     }
 }
 
-/* Kicker Skeleton breaks into seven sprite fragments (frames 26..32). */
-
 /**
  * @brief Spawn seven sprite fragments (frames 26 through 32) with random
  * velocities and stored attacker-relative horizontal direction. Return
@@ -221,10 +217,6 @@ void EnemyKickerSkeletonUpdate(struct EwramData_EntityData *entity)
     Enemy_CheckHitPlayer(entity);
     if (entity->state != 2) Entity_AnimateWithBoxes(entity);
 }
-
-/* KickerSkeleton_OnHit: variant of an already decompiled function, generated with
- * a cloning script (constants adjusted where needed), checked byte for
- * byte. */
 
 /**
  * @brief Apply enemy damage; on defeat drop rewards, store the attacker-

@@ -34,12 +34,10 @@
 
 void BossRecoveryPickup_Draw(struct EwramData_EntityData *);
 
-/* BossDefeatParticle_Update (effect). */
-
 /**
- * @brief Attach shared effect graphics with palette 8 and layer 0x10,
- * then accelerate and move until animation completion. Used by
- * multiple defeat controllers; preserve initialization fallthrough.
+ * @brief Attach shared effect graphics with palette 8 and layer 0x10, then
+ * accelerate and move until animation completion. Used by multiple defeat
+ * controllers.
  */
 void BossDefeatParticle_Update(struct EwramData_EntityData *entity)
 {
@@ -81,9 +79,8 @@ static inline void RestoreEffectGraphics(void)
     }
 }
 /**
- * @brief Run the delayed particle sweep and palette cleanup, then
- * restore the common effect tiles and remove. Preserve the shared
- * labels, fixed-point sweep calculation and graphics ownership flag.
+ * @brief Run the delayed particle sweep and palette cleanup, then restore the
+ * common effect tiles and remove.
  */
 void BossDefeatEffect_Update(struct EwramData_EntityData *entity)
 {
@@ -199,11 +196,10 @@ void BossDefeatEffect_Spawn(s32 x, s32 y)
     child->roomActive = 1;
 }
 
-/* A camera-relative rain of particles restores shared object graphics at exit. */
 /**
- * @brief Run the Headhunter defeat particle sequence across room-space
- * X 112..384 and Y 128..184, then stop permitted fades and restore
- * the common effect tiles. Retain countdown and ownership behavior.
+ * @brief Run the Headhunter defeat particle sequence across room-space X
+ * 112..384 and Y 128..184, then stop permitted fades and restore the common
+ * effect tiles.
  */
 void HeadhunterDefeatEffect_Update(struct EwramData_EntityData *entity)
 {
@@ -281,10 +277,6 @@ void HeadhunterDefeatEffect_Update(struct EwramData_EntityData *entity)
         RestoreEffectGraphics();
 }
 
-/* ChaosDefeatParticle_Update: variant of an already decompiled function, generated with
- * a cloning script (constants adjusted where needed), checked byte for
- * byte. */
-
 /**
  * @brief Attach shared effect graphics with palette 8 and layer 0x19,
  * then accelerate and move until animation completion. Created by
@@ -313,11 +305,9 @@ void ChaosDefeatParticle_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Alternate falling particles use the original sweep and restore object graphics. */
 /**
- * @brief Run the Chaos defeat particle sweep with its original vertical
- * offsets and layer-0x19 particles, then clean up fades and temporary
- * tiles. Preserve the shared countdown labels and fixed-point form.
+ * @brief Run the Chaos defeat particle sweep with its original vertical offsets
+ * and layer-0x19 particles, then clean up fades and temporary tiles.
  */
 void ChaosDefeatEffect_Update(struct EwramData_EntityData *entity)
 {
@@ -395,11 +385,6 @@ finished:
         RestoreEffectGraphics();
 }
 
-/* An animated particle spirals inward as its angular speed increases. */
-#define ANGLE(e) (e->ext.bossPickupParticle.angle)
-#define STEP(e) (e->ext.bossPickupParticle.step)
-#define RADIUS(e) (e->ext.bossPickupParticle.radius)
-#define SPEED(e) (e->ext.bossPickupParticle.speed)
 /**
  * @brief Animate a particle around a stored room-space center with
  * accelerating angular motion and shrinking radius. Remove when
@@ -423,33 +408,33 @@ void BossRecoveryPickupParticle_Update(struct EwramData_EntityData *entity)
         case 1:
         {
             s32 sine,offset,radius;
-            RADIUS(entity)+=SPEED(entity);
-            SPEED(entity)-=0xC00;
-            if(RADIUS(entity)<=0)
+            entity->ext.bossPickupParticle.radius+=entity->ext.bossPickupParticle.speed;
+            entity->ext.bossPickupParticle.speed-=0xC00;
+            if(entity->ext.bossPickupParticle.radius<=0)
             {
                 EntityDelete(entity);
                 return;
             }
-            sine=Sin((s16)ANGLE(entity)+0x4000);
-            radius=RADIUS(entity);
+            sine=Sin((s16)entity->ext.bossPickupParticle.angle+0x4000);
+            radius=entity->ext.bossPickupParticle.radius;
             offset=(radius>>8)*(sine>>8);
             entity->posX.whole=entity->accelX.whole-camera->xPos.whole+offset;
-            sine=Sin((s16)ANGLE(entity));
-            radius=RADIUS(entity);
+            sine=Sin((s16)entity->ext.bossPickupParticle.angle);
+            radius=entity->ext.bossPickupParticle.radius;
             offset=(radius>>8)*(sine>>8);
             entity->posY.whole=entity->accelY.whole-camera->yPos.whole+offset;
-            ANGLE(entity)+=STEP(entity);
+            entity->ext.bossPickupParticle.angle+=entity->ext.bossPickupParticle.step;
             if(!entity->flipX)
             {
-                STEP(entity)+=0x40;
-                if((s16)STEP(entity)>0x1800)
-                    STEP(entity)=0x1800;
+                entity->ext.bossPickupParticle.step+=0x40;
+                if((s16)entity->ext.bossPickupParticle.step>0x1800)
+                    entity->ext.bossPickupParticle.step=0x1800;
             }
             else
             {
-                STEP(entity)-=0x40;
-                if((s16)STEP(entity)<-0x1800)
-                    STEP(entity)=-0x1800;
+                entity->ext.bossPickupParticle.step-=0x40;
+                if((s16)entity->ext.bossPickupParticle.step<-0x1800)
+                    entity->ext.bossPickupParticle.step=-0x1800;
             }
             break;
         }
@@ -458,9 +443,6 @@ void BossRecoveryPickupParticle_Update(struct EwramData_EntityData *entity)
 }
 
 /* Seven scene stages: appear, spiral particles, fall, trigger and wait. */
-#define PHASE(e) (e->ext.bossPickup.phase)
-#define LANDED(e) (e->ext.bossPickup.landed)
-#define SCALE(e) (*(s32 *)&e->ext.bossPickup.scale)
 #define EVENT(e) ((e)->spawnParam0)
 /**
  * @brief Reveal and grow the delayed pickup, emit particles, fall and
@@ -486,7 +468,7 @@ void BossRecoveryPickup_Update(struct EwramData_EntityData *entity)
             entity->state=2;
         case 2:
             entity->timer++;
-            if(!(entity->timer & 1) && SCALE(entity)<=0x7FFF)
+            if(!(entity->timer & 1) && entity->ext.bossPickup.scale<=0x7FFF)
             {
                 u16 angle=RandomNumberGenerator();
                 struct EwramData_EntityData *particle=EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST,BossRecoveryPickupParticle_Update);
@@ -499,13 +481,13 @@ void BossRecoveryPickup_Update(struct EwramData_EntityData *entity)
                     particle->ext.bossPickupParticle.radius=RandomSigned(0x80000)+0x380000;
                 }
             }
-            if(SCALE(entity)==0xF000)
+            if(entity->ext.bossPickup.scale==0xF000)
             {
                 Sound_StopTracked(0x14C);
                 PlaySong(0x14B);
             }
-            if(SCALE(entity)<=0xFFFF)
-                SCALE(entity)+=0x200;
+            if(entity->ext.bossPickup.scale<=0xFFFF)
+                entity->ext.bossPickup.scale+=0x200;
             else
             {
                 entity->hit.flags&=~HIT_NO_ATTACK;
@@ -527,12 +509,12 @@ void BossRecoveryPickup_Update(struct EwramData_EntityData *entity)
                     particle->spriteLayer=10;
                 }
             }
-            if(Sin((s16)PHASE(entity))<0)
-                SCALE(entity)=-Sin((s16)PHASE(entity))/3+0x10000;
+            if(Sin((s16)entity->ext.bossPickup.phase)<0)
+                entity->ext.bossPickup.scale=-Sin((s16)entity->ext.bossPickup.phase)/3+0x10000;
             else
-                SCALE(entity)=Sin((s16)PHASE(entity))/3+0x10000;
+                entity->ext.bossPickup.scale=Sin((s16)entity->ext.bossPickup.phase)/3+0x10000;
             EntityAccelerateAndMoveY(entity,0x80000);
-            if(!LANDED(entity))
+            if(!entity->ext.bossPickup.landed)
             {
                 s32 x=(s16)entity->posX.part16.integer;
                 struct BgLayerState *bg=&gEwramData->bgInfo[1];
@@ -542,7 +524,7 @@ void BossRecoveryPickup_Update(struct EwramData_EntityData *entity)
                 if(Collision_GetPushUp(x,y+57) && (gUnk_03002CB0.collisionProbeFlags & 2))
                 {
                     entity->accelY.whole=0;
-                    LANDED(entity)=1;
+                    entity->ext.bossPickup.landed=1;
                 }
             }
             else
@@ -552,10 +534,10 @@ void BossRecoveryPickup_Update(struct EwramData_EntityData *entity)
                     entity->velY.whole=0;
                 if(!entity->velY.whole)
                 {
-                    if(!(PHASE(entity) & 0x7FFF))
+                    if(!(entity->ext.bossPickup.phase & 0x7FFF))
                         PlaySong(0x14A);
-                    PHASE(entity)+=0x200;
-                    entity->posY.whole+=Sin((s16)PHASE(entity)/4)/4;
+                    entity->ext.bossPickup.phase+=0x200;
+                    entity->posY.whole+=Sin((s16)entity->ext.bossPickup.phase/4)/4;
                 }
             }
             { s32 collision=Hit_CheckWithPlayer(&result,entity);
@@ -607,14 +589,12 @@ void BossRecoveryPickup_Update(struct EwramData_EntityData *entity)
             EntityDelete(entity);
             return;
     }
-    ObjAffine_Set(0,SCALE(entity),SCALE(entity),entity->flipX,0,entity->affineIndex);
+    ObjAffine_Set(0,entity->ext.bossPickup.scale,entity->ext.bossPickup.scale,entity->flipX,0,entity->affineIndex);
 }
 
-/* Create a scene object and update the corresponding persistent event bit. */
 /**
- * @brief Update the existing boss-event/music flags and create a hidden
- * delayed recovery pickup with affine scaling and a custom draw
- * callback. Retain mode-specific event storage and failure paths.
+ * @brief Update the existing boss-event/music flags and create a hidden delayed
+ * recovery pickup with affine scaling and a custom draw callback.
  */
 void BossRecoveryPickup_Spawn(u16 x,u16 y,s32 event,s32 delay,s32 special)
 {
@@ -662,14 +642,9 @@ void BossRecoveryPickup_Spawn(u16 x,u16 y,s32 event,s32 delay,s32 special)
     }
 }
 
-/* BossDefeat_LoadEffectTiles / BossDefeat_RestoreEffectTiles (swap of the common effect tiles). */
-/* Common effect graphics; the tiles start 4 bytes in. */
-/* Two 0x200-byte tile blocks that temporarily replace them. */
-
 /**
- * @brief If global flag bit 3 is clear, queue two 0x200-byte blocks
- * of temporary defeat tiles over the common effect OBJ graphics
- * and set the bit. Preserve exact VRAM destinations and copy order.
+ * @brief If global flag bit 3 is clear, queue two 0x200-byte blocks of
+ * temporary defeat tiles over the common effect OBJ graphics and set the bit.
  */
 void BossDefeat_LoadEffectTiles(void)
 {
@@ -703,15 +678,10 @@ void BossDefeat_RestoreEffectTiles(void)
     }
 }
 
-/* Headhunter_SpawnDefeatEffect. */
-/* Two 0x200-byte tile blocks copied into the slot of sCommonObjectGfx. */
-
-/* Same as BossDefeat_LoadEffectTiles. */
-
 /**
- * @brief Create the room-wide Headhunter defeat controller at the
- * supplied fixed-point position and install temporary tiles through
- * the existing inline copy. Return after allocation failure.
+ * @brief Create the room-wide Headhunter defeat controller at the supplied
+ * fixed-point position and install temporary tiles through the existing inline
+ * copy. Return after allocation failure.
  */
 void Headhunter_SpawnDefeatEffect(s32 x, s32 y)
 {
@@ -726,15 +696,10 @@ void Headhunter_SpawnDefeatEffect(s32 x, s32 y)
     child->roomActive = 1;
 }
 
-/* Chaos_SpawnDefeatEffect. */
-/* Two 0x200-byte tile blocks copied into the slot of sCommonObjectGfx. */
-
-/* Same as BossDefeat_LoadEffectTiles. */
-
 /**
  * @brief Create the Chaos defeat controller at the supplied fixed-point
- * position and install temporary tiles through the existing inline
- * copy. Called by the core defeat scene.
+ * position and install temporary tiles through the existing inline copy. Called
+ * by the core defeat scene.
  */
 void Chaos_SpawnDefeatEffect(s32 x, s32 y)
 {
@@ -749,10 +714,9 @@ void Chaos_SpawnDefeatEffect(s32 x, s32 y)
     child->roomActive = 1;
 }
 
-/* SoulPickup_SpawnFromEnemyDefinition / BossRecoveryPickup_Draw. */
-
 /**
- * @brief For Soma under the existing mode guard, create the enemy-definition soul pickup and store its persistence flag and substate two.
+ * @brief For Soma under the existing mode guard, create the enemy-definition
+ * soul pickup and store its persistence flag and substate two.
  */
 void SoulPickup_SpawnFromEnemyDefinition(s32 x_, s32 y_, s32 enemyId, s32 spawnParam)
 {

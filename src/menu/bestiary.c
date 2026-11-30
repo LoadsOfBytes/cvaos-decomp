@@ -36,14 +36,12 @@ s32 BestiaryMenu_DrawDescription(s32 id, s32 mode);
 void BestiaryMenu_PrintDrops(struct EwramData_EntityData *menu);
 void BestiaryMenu_DrawAttributeIcon(s32 x, s32 y, s32 type);
 
-/* BestiaryMenu_UpdateDetailScreen, BestiaryMenu_SpawnEnemyPreview. */
-
 /**
- * @brief 4C968 | Update of the bestiary detail screen for entity: state 0
- * loads the language dependent graphics, clears the map, draws the header
- * rows and sets mode 3; then every frame BestiaryMenu_ReleaseResources, the object preview
- * (BestiaryMenu_SpawnEnemyPreview) and the list (BestiaryMenu_DrawEntry); leaving mode 3 switches to
- * mode 7 with timer = 1.
+ * @brief 4C968 | Update of the bestiary detail screen for entity: state 0 loads
+ * the language dependent graphics, clears the map, draws the header rows and
+ * sets mode 3; then every frame BestiaryMenu_ReleaseResources, the object
+ * preview (BestiaryMenu_SpawnEnemyPreview) and the list
+ * (BestiaryMenu_DrawEntry); leaving mode 3 switches to mode 7 with timer = 1.
  */
 void BestiaryMenu_UpdateDetailScreen(struct EwramData_EntityData *entity)
 {
@@ -120,9 +118,9 @@ s32 BestiaryMenu_SpawnEnemyPreview(struct EwramData_EntityData *menu)
 }
 
 /**
- * @brief Detail view input: left/right toggles between the enemy description and
- * its soul name (only when the soul is owned), up/down (or L/R) moves to the
- * previous / next defeated enemy, B closes the view.
+ * @brief Detail view input: left/right toggles between the enemy description
+ * and its soul name (only when the soul is owned), up/down (or L/R) moves to
+ * the previous / next defeated enemy, B closes the view.
  */
 void BestiaryMenu_UpdateDetail(struct EwramData_EntityData *page)
 {
@@ -212,13 +210,14 @@ struct U16Box
 };
 
 /**
- * @brief 4CC14 | Release the menu slots (BestiaryMenu_ReleaseResources), clear bestiaryPreview and
- * the page cursor, then copy sharedObjPaletteSources[0..3] and sharedObjPaletteVariants[0..3] back from the
- * backup at sharedScratchBuffer[0x18] / [0x2C] (2-byte source stride).
- * The copies are memcpy calls on byte offsets: the builtin expands the
- * even (2-aligned) destinations to ldrh/strh and keeps the library call for
- * the odd ones. The first word and the first halfword are in-struct stores,
- * so the following copy reuses the loaded gEwramData.
+ * @brief 4CC14 | Release the menu slots (BestiaryMenu_ReleaseResources), clear
+ * bestiaryPreview and the page cursor, then copy sharedObjPaletteSources[0..3]
+ * and sharedObjPaletteVariants[0..3] back from the backup at
+ * sharedScratchBuffer[0x18] / [0x2C] (2-byte source stride). The copies are
+ * memcpy calls on byte offsets: the builtin expands the even (2-aligned)
+ * destinations to ldrh/strh and keeps the library call for the odd ones. The
+ * first word and the first halfword are in-struct stores, so the following copy
+ * reuses the loaded gEwramData.
  */
 void BestiaryMenu_Close(struct EwramData_EntityData *page)
 {
@@ -237,13 +236,11 @@ void BestiaryMenu_Close(struct EwramData_EntityData *page)
     Heap_Restore();
 }
 
-/* BestiaryMenu_ReleaseResources. */
 /**
- * @brief 4CCC8 | Release the four palette slots sharedObjPaletteSources/sharedObjPaletteVariants, the
- * graphics slots 9..23 (ObjAffine_Free) and ObjAffine_ResetAll, delete and clear
- * the 16 entities entityData[208..223] (spriteSlot = 0xFF), then
- * PaletteAnim_Stop(10..13). Separate counters per loop and a count-up loop
- * (reversed by agbcc) are needed for the original allocation.
+ * @brief 4CCC8 | Release the four palette slots
+ * sharedObjPaletteSources/sharedObjPaletteVariants, the graphics slots 9..23
+ * (ObjAffine_Free) and ObjAffine_ResetAll, delete and clear the 16 entities
+ * entityData[208..223] (spriteSlot = 0xFF), then PaletteAnim_Stop(10..13).
  */
 void BestiaryMenu_ReleaseResources(void)
 {
@@ -281,16 +278,10 @@ void BestiaryMenu_ReleaseResources(void)
     PaletteAnim_Stop(13);
 }
 
-/* MenuText_Measure: measure a menu text string (Text_GetLocalizedEntry(text) + 2).
- * mode 0: number of characters before the inline character decoder stops
- * (constants 0xFF00/0xF000 kept in locals);
- * otherwise: sum of glyph widths MenuText_GetRangeLength(c - 0x20) over printable
- * characters (c & 0xE0), used by BestiaryMenu_DrawDetailTitle to centre the soul name. */
-
 /**
  * @brief Measure localized text entry text: mode 0 counts characters until the
- * inline control test stops (original constants kept); otherwise sum the
- * glyph widths (MenuText_GetRangeLength) of the leading characters >= 0x20.
+ * inline control test stops (original constants kept); otherwise sum the glyph
+ * widths (MenuText_GetRangeLength) of the leading characters >= 0x20.
  */
 s32 MenuText_Measure(s32 text, s32 mode)
 {
@@ -327,11 +318,9 @@ s32 MenuText_Measure(s32 text, s32 mode)
     }
 }
 
-/* Bestiary page: enemy number, HP/EXP, weak/resist icons and soul icon. */
-
 /**
- * @brief Draw the enemy entry under the cursor: number, HP, EXP, drop names, detail
- * title, description, weak/resist icons and soul icon.
+ * @brief Draw the enemy entry under the cursor: number, HP, EXP, drop names,
+ * detail title, description, weak/resist icons and soul icon.
  */
 void BestiaryMenu_DrawEntry(struct EwramData_EntityData *page)
 {
@@ -796,7 +785,6 @@ void BestiaryMenu_DrawList(struct EwramData_EntityData *page)
     HudMap_PrintNumber(0x1A, 0xF, Mod(total, 10), 1, 1, 1);
 }
 
-/* Menu helpers 0x0804D73C..0x0804D793. */
 /**
  * @brief Return 1 when the defeated flag of enemy id is set (bit set
  * enemyFlags[0..3], set by Enemy_DropRewards), else 0.

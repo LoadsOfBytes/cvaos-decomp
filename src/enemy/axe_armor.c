@@ -20,7 +20,7 @@
 
 void AxeArmor_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hitData);
 
-/* AxeArmor_UpdateAttack: Axe Armor attack substates (throws the axe AxeArmorAxe_Update); matched. */
+/* Axe Armor attack substates (throws the axe AxeArmorAxe_Update) */
 
 /* States of AxeArmor (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -30,7 +30,8 @@ enum {
 };
 
 /**
- * @brief Choose a throw animation, create an axe on its event, then retreat or resume walking.
+ * @brief Choose a throw animation, create an axe on its event, then retreat or
+ * resume walking.
  */
 void AxeArmor_UpdateAttack(struct EwramData_EntityData *entity)
 {
@@ -116,13 +117,11 @@ void AxeArmor_UpdateAttack(struct EwramData_EntityData *entity)
     }
 }
 
-/* Axe Armor death. */
-
-/* State 0 starts animation 4 and an upward velocity; state 1 runs for at most
- * 32 frames, emitting rising debris on even frames and a sound plus a second
- * effect every eighth frame.  Returns 1 once the animation reports flag 4. */
 /**
- * @brief Start the death animation and emit debris; return 1 when the animation finishes, otherwise 0.
+ * @brief State 0 starts animation 4 and an upward velocity; state 1 runs for at
+ * most 32 frames, emitting rising debris on even frames and a sound plus a
+ * second effect every eighth frame. Returns 1 once the animation reports flag
+ * 4.
  */
 s32 AxeArmor_UpdateDeath(struct EwramData_EntityData *entity)
 {
@@ -175,13 +174,11 @@ s32 AxeArmor_UpdateDeath(struct EwramData_EntityData *entity)
     return 0;
 }
 
-/* EnemyAxeArmorCreate. */
-
 /**
- * @brief B12C4 | Axe Armor create: load the graphics (delete the enemy
- * when that fails), hit boxes, layer 0x13, sprite 0; state 3 when
- * bestiaryPreview is set, otherwise collision callbacks, boxes, one pixel lower,
- * 0x53D bit 1 and state 0.
+ * @brief B12C4 | Axe Armor create: load the graphics (delete the enemy when
+ * that fails), hit boxes, layer 0x13, sprite 0; state 3 when bestiaryPreview is
+ * set, otherwise collision callbacks, boxes, one pixel lower, 0x53D bit 1 and
+ * state 0.
  */
 void EnemyAxeArmorCreate(struct EwramData_EntityData *entity)
 {
@@ -207,10 +204,9 @@ void EnemyAxeArmorCreate(struct EwramData_EntityData *entity)
     entity->state = AXE_ARMOR_STATE_WALKING;
 }
 
-/* AxeArmor_OnHit. */
-
 /**
- * @brief Face the target and apply damage; on death drop rewards, restore the palette and enter state 2.
+ * @brief Face the target and apply damage; on death drop rewards, restore the
+ * palette and enter state 2.
  */
 void AxeArmor_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hitData)
 {
@@ -233,13 +229,11 @@ void AxeArmorAxe_ClearHealth(struct EwramData_EntityData *entity)
     entity->hp = 0;
 }
 
-/* EnemyAxeArmorUpdate. */
-
 /**
  * @brief B13C4 | Axe Armor update: unless Enemy_PreUpdate handles the frame,
- * run the state (0 AxeArmor_UpdateWalking, 1 AxeArmor_UpdateAttack, 2 AxeArmor_UpdateDeath - delete
- * when it returns nonzero, 3 only animate) and then Enemy_CheckHitPlayer /
- * Entity_AnimateWithBoxes.
+ * run the state (0 AxeArmor_UpdateWalking, 1 AxeArmor_UpdateAttack, 2
+ * AxeArmor_UpdateDeath - delete when it returns nonzero, 3 only animate) and
+ * then Enemy_CheckHitPlayer / Entity_AnimateWithBoxes.
  */
 void EnemyAxeArmorUpdate(struct EwramData_EntityData *entity)
 {

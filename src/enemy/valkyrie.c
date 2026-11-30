@@ -26,8 +26,6 @@ u8 Valkyrie_LoadGraphics(struct EwramData_EntityData *entity);
 void Valkyrie_DamagePlayerOnContact(struct EwramData_EntityData *entity);
 void Valkyrie_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hitData);
 
-/* EnemyValkyrieCreate 0x0806E714..0x0806E7A7. */
-
 /* States of Valkyrie (entity->state), named after the update function the dispatcher calls. */
 enum {
     VALKYRIE_STATE_APPROACH = 0,
@@ -65,8 +63,6 @@ void EnemyValkyrieCreate(struct EwramData_EntityData *entity)
     Entity_UpdateBoxes(entity);
     entity->state = VALKYRIE_STATE_APPROACH;
 }
-
-/* Valkyrie idle / approach state. */
 
 /**
  * @brief Approach state machine (state 0): face the target and wait until it is
@@ -204,8 +200,8 @@ void Valkyrie_UpdateAttack(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Recoil state machine (state 3): fly up and away from the target, slowing
- * down, then resume.
+ * @brief Recoil state machine (state 3): fly up and away from the target,
+ * slowing down, then resume.
  */
 void Valkyrie_UpdateRecoil(struct EwramData_EntityData *entity)
 {
@@ -292,11 +288,9 @@ void Valkyrie_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entity
     }
 }
 
-/* Valkyrie hit effect: full strength during animation 1, frames 4..6. */
-
 /**
- * @brief Contact: Player_ApplyContactDamage with half the attack, the full attack
- * during the thrust frames (state 1, animation 1, steps 4..6).
+ * @brief Contact: Player_ApplyContactDamage with half the attack, the full
+ * attack during the thrust frames (state 1, animation 1, steps 4..6).
  */
 void Valkyrie_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {

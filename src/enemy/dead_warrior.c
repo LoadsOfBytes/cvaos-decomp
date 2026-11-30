@@ -20,12 +20,9 @@
 
 void DeadWarrior_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
 
-/* Dead Warrior charge, braking and death. */
-
 /**
- * @brief Alive state (0): walk using the stored speed, accelerate, then
- * brake with particles and reverse direction when animation 2 finishes.
- * Retain the fallthrough from substate 1 into the acceleration logic.
+ * @brief Alive state (0): walk using the stored speed, accelerate, then brake
+ * with particles and reverse direction when animation 2 finishes.
  */
 void DeadWarrior_UpdateCharge(struct EwramData_EntityData *entity)
 {
@@ -157,10 +154,6 @@ void EnemyDeadWarriorCreate(struct EwramData_EntityData *entity)
         entity->ext.deadWarrior.chargeFrame = 0x32;
     }
 }
-
-/* DeadWarrior_OnHit: variant of an already decompiled function, generated with
- * a cloning script (constants adjusted where needed), checked byte for
- * byte. */
 
 /**
  * @brief Apply enemy damage; on defeat drop rewards, restore the palette

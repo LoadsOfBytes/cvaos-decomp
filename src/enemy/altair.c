@@ -151,11 +151,10 @@ void EnemyAltairUpdate(struct EwramData_EntityData *entity)
     }
 }
 
-/* Altair flight, carried-object release and screen exit. */
 /**
- * @brief Flight state (1): carry and release the linked child through
- * animation events, then fly offscreen. Request child termination when
- * leaving before release; preserve the existing coordinate and lifetime tests.
+ * @brief Flight state (1): carry and release the linked child through animation
+ * events, then fly offscreen. Request child termination when leaving before
+ * release.
  */
 void Altair_UpdateFlight(struct EwramData_EntityData *entity)
 {
@@ -265,12 +264,9 @@ void Altair_UpdateFlight(struct EwramData_EntityData *entity)
     }
 }
 
-/* Altair creation, update, graphics setup and hit response. */
-
 /**
  * @brief Death state (2): terminate an attached child, create five feathers,
- * then move and update fragment death. Preserve the existing feather
- * allocation assumptions and phase selection calls.
+ * then move and update fragment death.
  */
 void Altair_UpdateDeath(struct EwramData_EntityData *entity)
 {
@@ -367,7 +363,6 @@ void Altair_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
     }
 }
 
-/* Altair child creation and feather motion. */
 /**
  * @brief Create the selected enemy type below Altair, set its parameters
  * and call its template create callback. Return nonzero if it remains
@@ -410,13 +405,9 @@ s32 Altair_CreateCarriedEnemy(struct EwramData_EntityData *entity, u8 type, u16 
     return result;
 }
 
-/* Altair feather motion. Local register bindings preserve phase accumulation
- * and threshold selection in agbcc; they do not prove original source spelling. */
-
 /**
- * @brief Initialize a feather near the owner, drift downward with sine
- * wobble, then request deletion at the phase threshold. Preserve the
- * pinned-register phase and threshold calculation.
+ * @brief Initialize a feather near the owner, drift downward with sine wobble,
+ * then request deletion at the phase threshold.
  */
 void AltairFeather_Update(struct EwramData_EntityData *entity)
 {
@@ -521,13 +512,9 @@ u8 Altair_LoadGraphics(struct EwramData_EntityData *entity)
     return 0;
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Altair_UpdateBestiaryPreview = Imp_UpdateState4Animation
- *   Altair_DamagePlayerOnContact = Enemy_DamagePlayerOnContact */
-
 /**
- * @brief Bestiary state (4): start animation 0 once, then update it.
+ * @brief Bestiary state (4): start animation 0 once, then update it. Same as
+ * Imp_UpdateState4Animation.
  */
 void Altair_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 {
@@ -543,19 +530,17 @@ void Altair_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Apply the entity damage with zero effect type and flags at its position.
+ * @brief Apply the entity damage with zero effect type and flags at its
+ * position.
  */
 void Altair_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, 0);
 }
 
-/* Fleaman helpers, create and graphics loader 0x080C1D38..0x080C1F1B. The loader
- * Fleaman_LoadGraphics only matches without -f2003-patch. */
-
 /**
  * @brief Allocate a feather, attach its graphics and store the owner pointer.
- * Return the feather or NULL; retain the existing failure cleanup calls.
+ * Return the feather or NULL.
  */
 struct EwramData_EntityData *Altair_CreateFeather(struct EwramData_EntityData *entity)
 {
@@ -607,7 +592,8 @@ u8 AltairFeather_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Set the feather phase to zero or 0x8000 according to the supplied flag.
+ * @brief Set the feather phase to zero or 0x8000 according to the supplied
+ * flag.
  */
 void AltairFeather_SetPhase(struct EwramData_EntityData *entity, u8 phase)
 {
@@ -618,10 +604,10 @@ void AltairFeather_SetPhase(struct EwramData_EntityData *entity, u8 phase)
 }
 
 /**
- * @brief C1E0C | Fleaman create: load the graphics, layer 0x14, state 1,
- * hit boxes; state 3 when bestiaryPreview is set. unk_4F8 = 1 when spawnParam0 and
- * spawnParam1 both have all low bits set (then no Entity_SnapToGround), collision
- * callbacks Fleaman_DamagePlayerOnContact / Fleaman_OnHit.
+ * @brief C1E0C | Fleaman create: load the graphics, layer 0x14, state 1, hit
+ * boxes; state 3 when bestiaryPreview is set. unk_4F8 = 1 when spawnParam0 and
+ * spawnParam1 both have all low bits set (then no Entity_SnapToGround),
+ * collision callbacks Fleaman_DamagePlayerOnContact / Fleaman_OnHit.
  */
 void EnemyFleamanCreate(struct EwramData_EntityData *entity)
 {

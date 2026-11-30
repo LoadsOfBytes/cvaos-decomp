@@ -1,7 +1,6 @@
-/* Palette_SaveState and Palette_RestoreState from upstream
- * engine/obj_gfx.c; this unit is built with -fno-cse-skip-blocks (
- * both match only with it, its neighbours in engine/obj_gfx.c and
- * engine/palette.c only without it). */
+/* Palette_SaveState and Palette_RestoreState. Built with -fno-cse-skip-blocks
+ * (Makefile): both match only with it, the neighbouring engine/obj_gfx.c and
+ * engine/palette.c only without it. */
 #include "palette_state.h"
 #include "structs/render_slots.h"
 #include "gba.h"
@@ -10,7 +9,6 @@
 #include "obj_gfx.h"
 #include "palette.h"
 
-// Matching (upstream scratch: https://decomp.me/scratch/FqA9S)
 /* Same as ObjPalette_SaveFades: move a fade state to its backup and clear it. */
 static inline void SaveFadeState(void *fade, void *savedFade, u8 *fadeSaved)
 {
@@ -64,7 +62,7 @@ void Palette_SaveState(void)
     Palette_SuspendInvert();
 }
 
-// Matching with -fno-cse-skip-blocks for this file (upstream scratch: https://decomp.me/scratch/RBXEz)
+/* Matching with -fno-cse-skip-blocks for this file. */
 /* Same as ObjPalette_RestoreFades: move the backup back and clear it. */
 static inline void RestoreFadeState(void *fade, void *savedFade, u8 *fadeSaved)
 {

@@ -59,7 +59,9 @@ const u8 sLevelUpMaxMpGains[] = {
 };
 
 /**
- * @brief Apply earned levels up to 99 and return the number gained; invoke the existing stat-update hook after the loop, except for the initial level-cap return.
+ * @brief Apply earned levels up to 99 and return the number gained; invoke the
+ * existing stat-update hook after the loop, except for the initial level-cap
+ * return.
  */
 s32 Player_ApplyEarnedLevels(struct PlayerStatus *status)
 {
@@ -101,7 +103,8 @@ s32 Player_ApplyEarnedLevels(struct PlayerStatus *status)
 }
 
 /**
- * @brief Initialize level one, maximum HP/MP and base stats for the current character without changing current HP/MP or experience.
+ * @brief Initialize level one, maximum HP/MP and base stats for the current
+ * character without changing current HP/MP or experience.
  */
 void Player_InitBaseLevelStats(void)
 {
@@ -130,11 +133,12 @@ void Player_InitBaseLevelStats(void)
 }
 
 /**
- * @brief Return level*(level+1)*(3*level+8) in the original operation order; preserve unchecked signed inputs.
+ * @brief Return level*(level+1)*(3*level+8) in the original operation order;
+ * preserve unchecked signed inputs.
  */
 s32 Player_GetExperienceForLevel(s32 level)
 {
-    // TODO: Player_GetExperienceForLevel is the same as Player_GetExperienceForLevelInline
+    /* Same code as Player_GetExperienceForLevelInline. */
 
     // (3x + 8) * (x + 1) * (x)
     // 3x^3 + 11x^2 + 8x
@@ -142,7 +146,8 @@ s32 Player_GetExperienceForLevel(s32 level)
 }
 
 /**
- * @brief Return the next-level polynomial threshold minus current experience, or zero at level 99; do not clamp a negative result.
+ * @brief Return the next-level polynomial threshold minus current experience,
+ * or zero at level 99; do not clamp a negative result.
  */
 s32 Player_GetExperienceToNextLevel(struct PlayerStatus *status)
 {
@@ -153,7 +158,8 @@ s32 Player_GetExperienceToNextLevel(struct PlayerStatus *status)
 }
 
 /**
- * @brief Reset base level stats, seed experience from the supplied level polynomial and apply earned levels under the existing level cap.
+ * @brief Reset base level stats, seed experience from the supplied level
+ * polynomial and apply earned levels under the existing level cap.
  */
 void Player_SetLevel(s32 level)
 {
@@ -166,7 +172,8 @@ void Player_SetLevel(s32 level)
 }
 
 /**
- * @brief For a nonzero character, add 25/20/18 to the first three base stats and invoke the existing stat-update hook; repeated calls accumulate.
+ * @brief For a nonzero character, add 25/20/18 to the first three base stats
+ * and invoke the existing stat-update hook; repeated calls accumulate.
  */
 void Player_ApplyJuliusStatGrowth(void)
 {
@@ -182,7 +189,6 @@ void Player_ApplyJuliusStatGrowth(void)
     }
 }
 
-// TODO: proper struct usage
 const u8 sUnk_080E1E1C[] = {
     0x02, 0x25, 0x01, 0x01, 0xA8, 0x04, 0x16, 0x08, 0xAC, 0x24, 0x16, 0x08, 0xB0, 0x44, 0x16, 0x08, 
     0xB4, 0x64, 0x16, 0x08, 0xB8, 0x84, 0x16, 0x08, 0xBC, 0xA4, 0x16, 0x08, 0xC0, 0xC4, 0x16, 0x08, 
@@ -313,7 +319,6 @@ void HitBox_SetHitRect(struct EwramData_EntityData *entity, struct SpriteBox *bo
 {
     s32 tmp;
 
-    // TODO: is tmp necessary? or perhaps inline?
     if (!entity->flipX)
     {
         gEwramData->hitRectLeft = box->x + entity->posX.part16.integer;
@@ -457,7 +462,6 @@ void Link_UpdatePlayerSync(void)
     {
         targetX = gEwramData->playerState.selectedTarget->posX.part16.integer + bg->xPos.part16.integer;
 
-        // TODO: macro
         sampleDist = ((s32) ((s16)gEwramData->playerState.linkSampleX - targetX) >= 0) 
             ? ((s16)gEwramData->playerState.linkSampleX - targetX) 
             : (-((s16)gEwramData->playerState.linkSampleX - targetX));
@@ -484,7 +488,8 @@ void Link_UpdatePlayerSync(void)
 }
 
 /**
- * @brief Store the supplied entity pointer as the shared selected target, including NULL; preserve the absence of validation.
+ * @brief Store the supplied entity pointer as the shared selected target,
+ * including NULL; preserve the absence of validation.
  */
 void Player_SetSelectedTarget(struct EwramData_EntityData *entity)
 {
@@ -519,7 +524,7 @@ void LinkPartnerMarker_Update(struct EwramData_EntityData *entity)
     entity->roomActive = 1;
 }
 
-// TODO: this is a struct Unk_080E1ED8
+// 16-byte records: update function, then halfword parameters (no struct yet).
 const u8 sJuliusSubweaponInfo[] = {
     0xAD, 0x47, 0x03, 0x08, 0x00, 0x00, 0x19, 0x00, 0x02, 0x00, 0x64, 0x00, 0x21, 0x00, 0x00, 0x00,
     0x19, 0x4B, 0x03, 0x08, 0x00, 0x00, 0x0A, 0x00, 0x01, 0x00, 0x50, 0x00, 0x20, 0x00, 0x00, 0x00,
@@ -551,7 +556,6 @@ const struct JuliusSubweaponIconDefinition sJuliusSubweaponIcons[] = {
     },
 };
 
-// TODO: what is this data?
 const u8 sUnk_080E1F28[44] = {
     0xE8, 0x88, 0x30, 0x78, 0xC4, 0xB0, 0x78, 0x28, 0x00, 0x10, 0x00, 0x00, 0x00, 0x20, 0x00, 0x00, 
     0x00, 0x30, 0x00, 0x00, 0x00, 0xB0, 0x00, 0x00, 0x00, 0x80, 0x00, 0x00, 0x00, 0xE0, 0x00, 0x00, 
@@ -560,8 +564,8 @@ const u8 sUnk_080E1F28[44] = {
 
 /**
  * @brief Julius HUD icon at (120, 12) showing the selected sub-weapon
- * (equippedRedSoul, cycled 0..3 by the guardian button) with frame
- * and palette from sJuliusSubweaponIcons; hidden by gameState.stateFlags bit 0x20.
+ * (equippedRedSoul, cycled 0..3 by the guardian button) with frame and palette
+ * from sJuliusSubweaponIcons; hidden by gameState.stateFlags bit 0x20.
  */
 void Julius_UpdateSubweaponIcon(struct EwramData_EntityData *entity)
 {
@@ -1298,7 +1302,6 @@ void Whip_UpdateChainHitSegment(struct EwramData_EntityData *entity)
             if ((chain->ext.whipChain.active != 0) && !(entity->timer & 7))
             {
                 nodes = chain->ext.whipChain.nodes;
-                // TODO: what is going on here
                 entity->posX.whole = nodes[entity->ext.whipSegment.node].posX;
                 entity->posY.whole = nodes[entity->ext.whipSegment.node].posY;
                 entity->hit.flags &= ~HIT_NO_ATTACK;
@@ -1393,7 +1396,7 @@ void Whip_UpdateChain(struct EwramData_EntityData *entity)
                 nodes[i + 1].velX = 0;
                 nodes[i + 1].velY = 0;
                 nodes[i + 1].posX = nodes[i].posX;
-                nodes[i + 1].posY = -0x40000; // TODO: inline also works
+                nodes[i + 1].posY = -0x40000;
                 nodes[i + 1].posY = nodes[i].posY - nodes[i + 1].posY;
             }
         }

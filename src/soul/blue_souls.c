@@ -36,7 +36,7 @@ void SkillWitchGiantGhostProjectileUpdate(struct EwramData_EntityData *entity);
 void BlueSoul_DrawAlternatingLayer(struct EwramData_EntityData *);
 void PersephoneSoul_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker);
 
-/* Blue soul info, indexed by equippedBlueSoul (as in this file). */
+/* Blue soul info, indexed by equippedBlueSoul. */
 struct BlueSoulInfo {
     EntityFunc updateFunc;
     u8 mpPerSecond;
@@ -82,7 +82,9 @@ static inline void ReleaseAffineSlot(struct EwramData_EntityData *entity)
     if (ENTITY_RENDER_FLAGS16(entity) & 0x101F) ObjAffine_Free(entity->affineIndex);
 }
 /**
- * @brief Release root affine state, clear root slot, delete children one through seven, unload graphics and clear flags; leave root entity deletion to the caller.
+ * @brief Release root affine state, clear root slot, delete children one
+ * through seven, unload graphics and clear flags; leave root entity deletion to
+ * the caller.
  */
 void BlueSoul_ReleaseActiveResources(struct EwramData_EntityData *entity)
 {
@@ -107,9 +109,6 @@ void BlueSoul_ReleaseActiveResources(struct EwramData_EntityData *entity)
     gEwramData->playerStatus.soulStateFlags &= ~0x3F00;
     gEwramData->playerState.player->ext.player.actionFlags &= ~0x200;
 }
-
-/* BlueSoul_ShouldEnd; as
- * BlueSoul_CheckEndCondition (this file) plus BlueSoul_ReleaseActiveResources on ending. */
 
 /**
  * @brief 2DE5C | Whether an active blue soul ends this frame: every unk_504
@@ -161,11 +160,10 @@ s32 BlueSoul_ShouldEnd(struct EwramData_EntityData *entity)
     return 1;
 }
 
-/* BlueSoul_CheckEndCondition. */
-/* Blue soul info, indexed by equippedBlueSoul (as in this file). */
-
 /**
- * @brief Advance the MP interval counter and check depletion, guardian input and interaction flags; return the end decision without releasing active resources.
+ * @brief Advance the MP interval counter and check depletion, guardian input
+ * and interaction flags; return the end decision without releasing active
+ * resources.
  */
 s32 BlueSoul_CheckEndCondition(struct EwramData_EntityData *entity)
 {
@@ -200,12 +198,11 @@ s32 BlueSoul_CheckEndCondition(struct EwramData_EntityData *entity)
     return 0;
 }
 
-/* BlueSoul_StopAll. */
 /**
- * @brief 2DFF0 | For Soma (currentCharacter 0): delete all active blue
- * soul entities (releasing their affine slots as BlueSoul_DeleteEntity), then
- * Sound_StopTracked(0x9C), clear soulStateFlags bits 8-13 and the player's unk_4F4
- * bit 9, and free the blue soul graphics blueSoulGfx.
+ * @brief 2DFF0 | For Soma (currentCharacter 0): delete all active blue soul
+ * entities (releasing their affine slots as BlueSoul_DeleteEntity), then
+ * Sound_StopTracked(0x9C), clear soulStateFlags bits 8-13 and the player's
+ * unk_4F4 bit 9, and free the blue soul graphics blueSoulGfx.
  */
 void BlueSoul_StopAll(void)
 {
@@ -235,7 +232,7 @@ void BlueSoul_StopAll(void)
 }
 
 /* Activate an equipped blue soul when input, state and MP checks permit it. */
-/* Blue soul info, indexed by equippedBlueSoul (as in this file). */
+/* Blue soul info, indexed by equippedBlueSoul. */
 
 /* Keep the post-allocation reload separate from the earlier table index. */
 static inline u8 GetBlueSoulId(void)
@@ -542,12 +539,15 @@ static inline void LoadGfx(struct EwramData_EntityData *entity, u8 paletteSlot, 
 /**
  * @brief 2E730 | Bone Pillar blue soul (ends via BlueSoul_ShouldEnd or when the
  * caster leaves the 0x100000 state of unk_4F4 & 0x1001A2): graphics
- * sSkillBonePillarGfx / sSkillBonePillarPalette / sSkillBonePillarProjectileSpriteSheet (slot 3), hidden, Hit_SetTimerOverride(2,
- * 15), skillBaseAttack/skillAttackAttributes = 0x14 / 2, the player (playerState.player) to state 10 with
- * animation 0x35. Sits 16 px in front of and 28 px above the caster and
- * every 5 frames throws a SkillBonePillarProjectileUpdate bone (song 0x91 on throw 0 and 50 %
- * on throw 2 of 5) with speed 0x18000 + caster velX, deceleration 0x400 and
- * vertical speed sSkillProjectileLaunchVelocities[unk_50A] + 0x14000 (unk_50A cycles 0..2).
+ * sSkillBonePillarGfx / sSkillBonePillarPalette /
+ * sSkillBonePillarProjectileSpriteSheet (slot 3), hidden,
+ * Hit_SetTimerOverride(2, 15), skillBaseAttack/skillAttackAttributes = 0x14 /
+ * 2, the player (playerState.player) to state 10 with animation 0x35. Sits 16
+ * px in front of and 28 px above the caster and every 5 frames throws a
+ * SkillBonePillarProjectileUpdate bone (song 0x91 on throw 0 and 50 % on throw
+ * 2 of 5) with speed 0x18000 + caster velX, deceleration 0x400 and vertical
+ * speed sSkillProjectileLaunchVelocities[unk_50A] + 0x14000 (unk_50A cycles
+ * 0..2).
  */
 void SkillBonePillarUse(struct EwramData_EntityData *entity)
 {
@@ -636,12 +636,13 @@ static inline void EndBlueSoul(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 2E960 | Alura Une blue soul: ends (BlueSoul_ReleaseActiveResources) when HP is full
- * or via BlueSoul_ShouldEnd; graphics sSkillAluraUneGfx / sSkillAluraUnePalette / sSkillAluraUneSpriteSheet in an
- * affine slot (ObjAffine_Alloc, freed like BlueSoul_DeleteEntity when none is free),
- * held 16 px behind and 26 px above the caster while its affine scale grows
- * (x by 0x1000, y by 0x2000 per frame up to 0x10000). Every 17 frames: song
- * 0x140 and Player_RestoreHP(10) (heal); at full HP 1 in 8 plays song 0x1AC.
+ * @brief 2E960 | Alura Une blue soul: ends (BlueSoul_ReleaseActiveResources)
+ * when HP is full or via BlueSoul_ShouldEnd; graphics sSkillAluraUneGfx /
+ * sSkillAluraUnePalette / sSkillAluraUneSpriteSheet in an affine slot
+ * (ObjAffine_Alloc, freed like BlueSoul_DeleteEntity when none is free), held
+ * 16 px behind and 26 px above the caster while its affine scale grows (x by
+ * 0x1000, y by 0x2000 per frame up to 0x10000). Every 17 frames: song 0x140 and
+ * Player_RestoreHP(10) (heal); at full HP 1 in 8 plays song 0x1AC.
  */
 void SkillAluraUneUse(struct EwramData_EntityData *entity)
 {
@@ -711,11 +712,11 @@ void SkillAluraUneUse(struct EwramData_EntityData *entity)
 
 /**
  * @brief 2EB84 | Giant Bat blue soul (bat transformation; ends via
- * BlueSoul_ShouldEnd, or BlueSoul_ReleaseActiveResources while the player has unk_4F4 & 0x10001A0):
- * on start clamps the player's speed to +-0x40000, stops its acceleration,
- * song 0x8F; for 16 frames spawns Effect_CreateFromTable bats (type 6) at random
- * angles 16 px above the player. Keeps the player in state 8, soulStateFlags
- * bit 9 and actionLockFlags bits 0-1.
+ * BlueSoul_ShouldEnd, or BlueSoul_ReleaseActiveResources while the player has
+ * unk_4F4 & 0x10001A0): on start clamps the player's speed to +-0x40000, stops
+ * its acceleration, song 0x8F; for 16 frames spawns Effect_CreateFromTable bats
+ * (type 6) at random angles 16 px above the player. Keeps the player in state
+ * 8, soulStateFlags bit 9 and actionLockFlags bits 0-1.
  */
 void SkillGiantBatUse(struct EwramData_EntityData *entity)
 {
@@ -778,9 +779,6 @@ void SkillGiantBatUse(struct EwramData_EntityData *entity)
     gEwramData->playerState.actionLockFlags |= 3;
 }
 
-/* Animated blue-soul effect; release its affine and active-entity slots
- * once the animation finishes. */
-
 /**
  * @brief Single spark spawned by SkillDevilManticoreSparksUpdate: random
  * animation, moves and deletes itself (freeing its affine slot).
@@ -829,7 +827,6 @@ void SkillDevilManticoreSparksUpdate(struct EwramData_EntityData *entity)
     entity->timer++;
 }
 
-/* Animated soul effect following its owner and sounding every 8 frames. */
 /**
  * @brief Update of entry 2 of the blue-soul form table sBlueSoulForms used by
  * Skill_Devil_Manticore_Curly_Use (entries 0 and 1 use
@@ -871,10 +868,9 @@ void SkillBlueSoulForm2Update(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-/* PlayerAfterimage_Update. */
 /**
- * @brief 2EF28 | Update via Sprite_DrawEntity; every subState + 1 frames (counter
- * timer) run the player's draw function with the player moved to the
+ * @brief 2EF28 | Update via Sprite_DrawEntity; every subState + 1 frames
+ * (counter timer) run the player's draw function with the player moved to the
  * entity's position (afterimage), then restore the player's position.
  */
 void PlayerAfterimage_Update(struct EwramData_EntityData *entity)
@@ -898,13 +894,14 @@ void PlayerAfterimage_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 2EFB0 | Devil / Manticore / Curly blue soul (transformation; ends
- * via BlueSoul_ShouldEnd, or BlueSoul_ReleaseActiveResources while the player has unk_4F4 & 0x81A2):
- * follows the caster, keeps the player in state 9 and soulStateFlags bit 12.
- * State 0 stops the player and selects form sBlueSoulInfo[equipped blue
- * soul].unk_8 (player unk_50B); when the player reaches step 3 the form's
- * entity (sBlueSoulForms) is spawned, box 0x4430C0E8 in slot 6, skillBaseAttack/skillAttackAttributes
- * from the form, its song (0x19F if Player_IsBossTargetLowHp) and a white flash.
+ * @brief 2EFB0 | Devil / Manticore / Curly blue soul (transformation; ends via
+ * BlueSoul_ShouldEnd, or BlueSoul_ReleaseActiveResources while the player has
+ * unk_4F4 & 0x81A2): follows the caster, keeps the player in state 9 and
+ * soulStateFlags bit 12. State 0 stops the player and selects form
+ * sBlueSoulInfo[equipped blue soul].unk_8 (player unk_50B); when the player
+ * reaches step 3 the form's entity (sBlueSoulForms) is spawned, box 0x4430C0E8
+ * in slot 6, skillBaseAttack/skillAttackAttributes from the form, its song
+ * (0x19F if Player_IsBossTargetLowHp) and a white flash.
  */
 void Skill_Devil_Manticore_Curly_Use(struct EwramData_EntityData *entity)
 {
@@ -992,14 +989,15 @@ static inline void SpawnBubble(struct EwramData_EntityData *entity, s32 type)
 }
 
 /**
- * @brief 2F1A4 | Sky Fish blue soul (ends via BlueSoul_CheckEndCondition or caster state
- * unk_4F4 & 0x1A2; not started while & 0x82): graphics sSkillSkyFishGfx /
- * sSkillSkyFishPalette / sSkillSkyFishSpriteSheet, song 0x99. For 16 frames two Effect_CreateFromTable
- * bubbles per frame at random angles 40 px above, then the player takes
- * animation 0x34 (actionLockFlags bit 11, song 0x1A8) and a counter spawnParam1 rises
- * to 300 (song 0x95 every 60), added to STR (/ 2) and LCK every frame
- * (Player_RecalculateAttackDefense). The end state sparkles (Effect_SpawnShared every 8 of 240
- * frames) and calls BlueSoul_ReleaseActiveResources.
+ * @brief 2F1A4 | Sky Fish blue soul (ends via BlueSoul_CheckEndCondition or
+ * caster state unk_4F4 & 0x1A2; not started while & 0x82): graphics
+ * sSkillSkyFishGfx / sSkillSkyFishPalette / sSkillSkyFishSpriteSheet, song
+ * 0x99. For 16 frames two Effect_CreateFromTable bubbles per frame at random
+ * angles 40 px above, then the player takes animation 0x34 (actionLockFlags bit
+ * 11, song 0x1A8) and a counter spawnParam1 rises to 300 (song 0x95 every 60),
+ * added to STR (/ 2) and LCK every frame (Player_RecalculateAttackDefense). The
+ * end state sparkles (Effect_SpawnShared every 8 of 240 frames) and calls
+ * BlueSoul_ReleaseActiveResources.
  */
 void SkillSkyFishUse(struct EwramData_EntityData *entity)
 {
@@ -1098,15 +1096,15 @@ void SkillSkyFishUse(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-/* Same as BlueSoul_DeleteEntity: end a blue soul entity. */
-
 /**
- * @brief 2F548 | Shadow Knight blue soul (ends via BlueSoul_ShouldEnd): graphics
- * sSkillShadowKnightGfx / sSkillShadowKnightPalette / sSkillShadowKnightSpriteSheet, an affine slot growing for 32 frames
- * (x by 0x1000, y by 0x800 up to 0x10000), box slot 6, Hit_SetTimerOverride(2, 60),
- * skillBaseAttack/skillAttackAttributes = 0x23 / 1, song 0x1A6. Then it alternates animation 0 while
- * the caster's weaponEntities[unk_50C] slot is taken and animation 1 when that
- * ends; always at the caster, facing the other way (Anim_UpdateWithFrameAttackBox).
+ * @brief 2F548 | Shadow Knight blue soul (ends via BlueSoul_ShouldEnd):
+ * graphics sSkillShadowKnightGfx / sSkillShadowKnightPalette /
+ * sSkillShadowKnightSpriteSheet, an affine slot growing for 32 frames (x by
+ * 0x1000, y by 0x800 up to 0x10000), box slot 6, Hit_SetTimerOverride(2, 60),
+ * skillBaseAttack/skillAttackAttributes = 0x23 / 1, song 0x1A6. Then it
+ * alternates animation 0 while the caster's weaponEntities[unk_50C] slot is
+ * taken and animation 1 when that ends; always at the caster, facing the other
+ * way (Anim_UpdateWithFrameAttackBox).
  */
 void SkillShadowKnightUse(struct EwramData_EntityData *entity)
 {
@@ -1188,13 +1186,10 @@ void SkillShadowKnightUse(struct EwramData_EntityData *entity)
     Anim_UpdateWithFrameAttackBox(entity);
 }
 
-/* Inlined BlueSoul_DeleteEntity (this file). */
-
-/* Blue soul projectile spawned with a contact child by SkillWitchGiantGhost_OnContact: moves by
- * its velocity with effect Effect_CreateFromTable and deletes itself off screen. */
 /**
- * @brief Blue soul projectile spawned on contact: move by its velocity with a
- * trail effect and delete itself off screen.
+ * @brief Blue soul projectile spawned with a contact child by
+ * SkillWitchGiantGhost_OnContact: moves by its velocity with effect
+ * Effect_CreateFromTable and deletes itself off screen.
  */
 void SkillWitchGiantGhostProjectileUpdate(struct EwramData_EntityData *entity)
 {
@@ -1221,8 +1216,6 @@ void SkillWitchGiantGhostProjectileUpdate(struct EwramData_EntityData *entity)
         entity->state = 2;
 }
 
-/* SkillWitchGiantGhost_OnContact. */
-
 /**
  * @brief Contact callback of the Witch/Giant Ghost soul: spawn a
  * SkillWitchGiantGhostProjectileUpdate child at the contact point moving
@@ -1248,16 +1241,16 @@ void SkillWitchGiantGhost_OnContact(struct EwramData_EntityData *entity, struct 
     entity->palette = 4;
 }
 
-/* Same as BlueSoul_DeleteEntity: end a blue soul entity. */
-
 /**
  * @brief 2F96C | Witch / Giant Ghost blue soul (unk_500 = 0 / 1, ends via
- * BlueSoul_CheckEndCondition): affine slot, box slot 7 with callback SkillWitchGiantGhost_OnContact,
- * Hit_SetTimerOverride(2, 10), skillBaseAttack/skillAttackAttributes = 0x1E / 0x20. Witch: graphics
+ * BlueSoul_CheckEndCondition): affine slot, box slot 7 with callback
+ * SkillWitchGiantGhost_OnContact, Hit_SetTimerOverride(2, 10),
+ * skillBaseAttack/skillAttackAttributes = 0x1E / 0x20. Witch: graphics
  * sSkillWitchGfx (layer 0xD, box 0x2010E010, song 0x97); Giant Ghost: graphics
- * sSkillGiantGhostGfx drawn by BlueSoul_DrawAlternatingLayer (layer 0xE, box 0x2830D8E8, song 0x8D).
- * Grows (scale unk_50C += 0x2000 up to 0x10000) at the caster, then on the
- * end shrinks by 0x2000 per frame and calls BlueSoul_ReleaseActiveResources.
+ * sSkillGiantGhostGfx drawn by BlueSoul_DrawAlternatingLayer (layer 0xE, box
+ * 0x2830D8E8, song 0x8D). Grows (scale unk_50C += 0x2000 up to 0x10000) at the
+ * caster, then on the end shrinks by 0x2000 per frame and calls
+ * BlueSoul_ReleaseActiveResources.
  */
 void Skill_Witch_GiantGhost_Use(struct EwramData_EntityData *entity)
 {
@@ -1476,13 +1469,14 @@ void SkillBuerOrbitUpdate(struct EwramData_EntityData *entity)
 #define SIZE(e) (*(s32 *)&(e)->spawnParam0)
 
 /**
- * @brief 2FF40 | Buer blue soul (ends via BlueSoul_CheckEndCondition): Hit_SetTimerOverride(2,
- * 0x18), skillBaseAttack/skillAttackAttributes = 12 / 2, two orbiting children SkillBuerOrbitUpdate (angles
- * 0 and 0x8000, speed 0x200 against the caster's facing), songs 0x1A5 and
- * 0x92; follows the caster with a vertical offset (velY) moving towards
- * -20 px, or -8 px while the caster has unk_4F4 bit 10, while spawnParam0
- * counts up to 28; on ending spawnParam0 counts down by 2 per frame, then
- * BlueSoul_ReleaseActiveResources and delete.
+ * @brief 2FF40 | Buer blue soul (ends via BlueSoul_CheckEndCondition):
+ * Hit_SetTimerOverride(2, 0x18), skillBaseAttack/skillAttackAttributes = 12 /
+ * 2, two orbiting children SkillBuerOrbitUpdate (angles 0 and 0x8000, speed
+ * 0x200 against the caster's facing), songs 0x1A5 and 0x92; follows the caster
+ * with a vertical offset (velY) moving towards -20 px, or -8 px while the
+ * caster has unk_4F4 bit 10, while spawnParam0 counts up to 28; on ending
+ * spawnParam0 counts down by 2 per frame, then BlueSoul_ReleaseActiveResources
+ * and delete.
  */
 void SkillBuerUse(struct EwramData_EntityData *entity)
 {
@@ -1553,14 +1547,14 @@ void SkillBuerUse(struct EwramData_EntityData *entity)
     }
 }
 
-/* Same as BlueSoul_DeleteEntity: end a blue soul entity. */
-
 /**
- * @brief 300A4 | Persephone blue soul (ends via BlueSoul_CheckEndCondition: song 0x9C
- * stopped, 16 frames, then BlueSoul_ReleaseActiveResources): graphics sSkillGiantGhostGfx / sSkillGiantGhostPalette
- * / sSkillGiantGhostSpriteSheet, box slot 6 with callback PersephoneSoul_OnHit (disabled),
- * Hit_SetTimerOverride(2, 20), skillBaseAttack/skillAttackAttributes = 10 / 0; keeps song 0x9C playing and
- * stays at the caster (Anim_UpdateWithFrameAttackBox).
+ * @brief 300A4 | Persephone blue soul (ends via BlueSoul_CheckEndCondition:
+ * song 0x9C stopped, 16 frames, then BlueSoul_ReleaseActiveResources): graphics
+ * sSkillGiantGhostGfx / sSkillGiantGhostPalette / sSkillGiantGhostSpriteSheet,
+ * box slot 6 with callback PersephoneSoul_OnHit (disabled),
+ * Hit_SetTimerOverride(2, 20), skillBaseAttack/skillAttackAttributes = 10 / 0;
+ * keeps song 0x9C playing and stays at the caster
+ * (Anim_UpdateWithFrameAttackBox).
  */
 void SkillPersephoneUse(struct EwramData_EntityData *entity)
 {
@@ -1622,9 +1616,8 @@ void SkillPersephoneUse(struct EwramData_EntityData *entity)
     }
 }
 
-/* SkillDeathSickleUpdate, decompiled from the original assembly. The second random
- * number goes into its own block variable: a block-local value ties with the
- * shifted bit in local-alloc, as in the target. */
+/* The second random number goes into its own block variable: a block-local
+ * value ties with the shifted bit in local-alloc, as in the target. */
 
 /* Same as BlueSoul_DeleteEntity: end a blue soul entity. */
 
@@ -1737,13 +1730,11 @@ void SkillDeathSickleUpdate(struct EwramData_EntityData *entity)
         entity->state = 4;
 }
 
-/* SkillDeathUse; graphics
- * loading as in SkillBlueSoulForm2Update. */
-
 /**
- * @brief 30518 | Death blue soul (ends via BlueSoul_ShouldEnd): load its graphics,
- * hidden, Hit_SetTimerOverride(2, 0x14), skillBaseAttack/skillAttackAttributes = 0x14/1; follow 0x20 px above
- * the caster and every 0x38 frames (first after 8) spawn a SkillDeathSickleUpdate
+ * @brief 30518 | Death blue soul (ends via BlueSoul_ShouldEnd): load its
+ * graphics, hidden, Hit_SetTimerOverride(2, 0x14),
+ * skillBaseAttack/skillAttackAttributes = 0x14/1; follow 0x20 px above the
+ * caster and every 0x38 frames (first after 8) spawn a SkillDeathSickleUpdate
  * child (BlueSoul_CreateEntity) at a random offset RandomSigned(0x40) per axis.
  */
 void SkillDeathUse(struct EwramData_EntityData *entity)
@@ -1794,7 +1785,6 @@ void SkillDeathUse(struct EwramData_EntityData *entity)
     }
 }
 
-/* SkillCreakingSkullHitBoxUpdate. */
 /**
  * @brief Child of SkillCreakingSkullUse: orbiting hit box (slot 6,
  * 0x2020F0F0) active while the parent flag is set, radius alternating
@@ -1852,7 +1842,6 @@ static inline void Destroy(struct EwramData_EntityData *entity)
     EntityDelete(entity);
 }
 
-/* Blue soul segment: turns towards its pose angle and orbits its parent. */
 /**
  * @brief Body segment of the Creaking Skull soul: turn towards its pose angle
  * and orbit its parent.
@@ -2109,10 +2098,6 @@ void SkillMedusaHeadUse(struct EwramData_EntityData *entity)
     gEwramData->playerState.player->accelY.whole = done;
 }
 
-/* SkillCatoblepasProjectileUpdate (blue soul projectile). */
-
-/* Same as BlueSoul_DeleteEntity: end a blue soul entity. */
-
 /**
  * @brief Child of SkillCatoblepasUse: same projectile behavior as
  * SkillBonePillarProjectileUpdate (box 0x1414F6F6, 26-update timer).
@@ -2148,11 +2133,13 @@ void SkillCatoblepasProjectileUpdate(struct EwramData_EntityData *entity)
 
 /**
  * @brief 30E64 | Catoblepas blue soul, same frame as SkillBonePillarUse:
- * graphics sSkillCatoblepasGfx / sSkillCatoblepasPalette / sSkillCatoblepasProjectileSpriteSheet, Hit_SetTimerOverride(2, 30),
- * skillBaseAttack/skillAttackAttributes = 10 / 0x100. Every 5 frames breathes a SkillCatoblepasProjectileUpdate
- * projectile (song 0x8E every other one) at the head, speed 0x18000 +
- * caster velX, deceleration 0x400, vertical speed sSkillProjectileLaunchVelocities[unk_50A]
- * + 0x8000 and vertical acceleration 0x200.
+ * graphics sSkillCatoblepasGfx / sSkillCatoblepasPalette /
+ * sSkillCatoblepasProjectileSpriteSheet, Hit_SetTimerOverride(2, 30),
+ * skillBaseAttack/skillAttackAttributes = 10 / 0x100. Every 5 frames breathes a
+ * SkillCatoblepasProjectileUpdate projectile (song 0x8E every other one) at the
+ * head, speed 0x18000 + caster velX, deceleration 0x400, vertical speed
+ * sSkillProjectileLaunchVelocities[unk_50A] + 0x8000 and vertical acceleration
+ * 0x200.
  */
 void SkillCatoblepasUse(struct EwramData_EntityData *entity)
 {
@@ -2226,14 +2213,15 @@ void SkillCatoblepasUse(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 310AC | Imp blue soul (familiar, ends via BlueSoul_CheckEndCondition): graphics
- * sSkillImpGfx / palette sSkillImpPalette / sprite sSkillImpSpriteSheet (slot 3), layer 0xF,
- * box slot 6, Hit_SetTimerOverride(2, 60), skillBaseAttack/skillAttackAttributes = 15 / 0x11, song 0x19E.
- * Rises from the caster, then flies towards its anchor point
- * (Target_GetX / Target_GetY - 40 px), circles it (sin/cos by timer)
- * and now and then (1-2 in 256) picks the nearest target (Player_GetSelectedOrNearestTarget) to
- * attack at a random height of 16-23 px above it; state 6 waits 16 frames
- * and ends via BlueSoul_ReleaseActiveResources.
+ * @brief 310AC | Imp blue soul (familiar, ends via BlueSoul_CheckEndCondition):
+ * graphics sSkillImpGfx / palette sSkillImpPalette / sprite
+ * sSkillImpSpriteSheet (slot 3), layer 0xF, box slot 6, Hit_SetTimerOverride(2,
+ * 60), skillBaseAttack/skillAttackAttributes = 15 / 0x11, song 0x19E. Rises
+ * from the caster, then flies towards its anchor point (Target_GetX /
+ * Target_GetY - 40 px), circles it (sin/cos by timer) and now and then (1-2 in
+ * 256) picks the nearest target (Player_GetSelectedOrNearestTarget) to attack
+ * at a random height of 16-23 px above it; state 6 waits 16 frames and ends via
+ * BlueSoul_ReleaseActiveResources.
  */
 
 void SkillImpUse(struct EwramData_EntityData *entity)
@@ -2376,10 +2364,6 @@ static inline struct EwramData_EntityData *GetActiveBlueSoulEntity(struct EwramD
     slots += scaled;
     return *(struct EwramData_EntityData **)slots;
 }
-/* Keep the separate offset lifetimes for the first and indexed slot reads.
- * They reproduce agbcc's reload and allocation. The countdown copy similarly
- * retains the original compare/decrement registers. These are compiler
- * constraints, not evidence for the original source spelling. */
 /**
  * @brief Delete the afterimage when its blue soul slot is empty, else count
  * down its timer and delete it at the end.
@@ -2441,12 +2425,10 @@ struct EwramData_EntityData *BlueSoul_CreateAfterimage(struct EwramData_EntityDa
     return NULL;
 }
 
-/* SkillAlastorUse: Alastor familiar attack. Only matches without -f2003-patch
- * (NO_2003_PATCH_SRCS in ../Makefile). (flipX test mask kept in a variable across the
- * position copies, explicit u32 negation of dx). */
-
 #define FIXED_TO_INT(v) ((v) < 0 ? -(-(v) >> 16) : (v) >> 16)
 
+/* Alastor familiar attack. Only matches without -f2003-patch
+ * (NO_2003_PATCH_SRCS in the Makefile). */
 void SkillAlastorUse(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *parent = entity->ext.blueSoul.owner;
@@ -2610,11 +2592,7 @@ void SkillAlastorUse(struct EwramData_EntityData *entity)
     ObjAffine_Set(SKILL_ALASTOR_ANGLE(entity), entity->ext.skillAlastor.scale, entity->ext.skillAlastor.scale, entity->flipX, 0, entity->affineIndex);
 }
 
-/* SkillGreatArmorUse: Great Armor soul effect. Local register bindings in the
-   stat multiply are compiler constraints, not evidence of original spelling. */
-
-/* Inlined Entity_PlaceRelativeTo (this file). */
-
+/* Great Armor soul effect. */
 void SkillGreatArmorUse(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *parent = entity->ext.blueSoul.owner;
@@ -2665,14 +2643,13 @@ void SkillGreatArmorUse(struct EwramData_EntityData *entity)
     Player_RecalculateAttackDefense();
 }
 
-/* Same as BlueSoul_DeleteEntity: end a blue soul entity. */
-
 /**
  * @brief 31ACC | Big Golem blue soul, same frame as SkillShadowKnightUse:
- * graphics sSkillBigGolemGfx / sSkillBigGolemPalette / sSkillBigGolemSpriteSheet, skillBaseAttack/skillAttackAttributes = 0x1E / 0,
+ * graphics sSkillBigGolemGfx / sSkillBigGolemPalette /
+ * sSkillBigGolemSpriteSheet, skillBaseAttack/skillAttackAttributes = 0x1E / 0,
  * song 0x1A6; animation 1 while the caster's weaponEntities[unk_50C] slot is
- * taken (song 0xC5 on frame 4), back to animation 0 when it ends; held
- * 12 px behind and 4 px above the caster.
+ * taken (song 0xC5 on frame 4), back to animation 0 when it ends; held 12 px
+ * behind and 4 px above the caster.
  */
 void SkillBigGolemUse(struct EwramData_EntityData *entity)
 {
@@ -2762,10 +2739,6 @@ void SkillBigGolemUse(struct EwramData_EntityData *entity)
     Anim_UpdateWithFrameAttackBox(entity);
 }
 
-/* Blue and yellow soul helpers 0x08031D6C..0x08032443. */
-
-/* Blue soul info, indexed by equippedBlueSoul (12-byte records). */
-
 /**
  * @brief Return the equipped blue-soul record without adding index validation.
  */
@@ -2775,7 +2748,8 @@ const struct BlueSoulInfo *BlueSoul_GetEquippedInfo(void)
 }
 
 /**
- * @brief Load graphics into the shared blue-soul resource slot, load one palette range and attach the supplied sprite set.
+ * @brief Load graphics into the shared blue-soul resource slot, load one
+ * palette range and attach the supplied sprite set.
  */
 void BlueSoul_LoadGraphics(struct EwramData_EntityData *entity, u8 *resource, u8 *palette, void *sheet, u8 first)
 {
@@ -2800,7 +2774,8 @@ s8 BlueSoul_FindFreeEntitySlot(void)
 }
 
 /**
- * @brief Release affine state under the existing condition, clear the indexed active-blue-soul slot and delete the supplied entity.
+ * @brief Release affine state under the existing condition, clear the indexed
+ * active-blue-soul slot and delete the supplied entity.
  */
 void BlueSoul_DeleteEntity(struct EwramData_EntityData *entity)
 {
@@ -2811,7 +2786,8 @@ void BlueSoul_DeleteEntity(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Mark the entity active and advance to the supplied higher state only if the end-condition check succeeds; return one only on that transition.
+ * @brief Mark the entity active and advance to the supplied higher state only
+ * if the end-condition check succeeds; return one only on that transition.
  */
 s32 BlueSoul_TryAdvanceEndingState(struct EwramData_EntityData *entity, u8 endState)
 {
@@ -2848,7 +2824,8 @@ void BlueSoulProjectile_IgnoreContact(void)
 }
 
 /**
- * @brief Alternate sprite layer between 0x14 and 0xE and draw the entity; preserve the behavior for any initial layer.
+ * @brief Alternate sprite layer between 0x14 and 0xE and draw the entity;
+ * preserve the behavior for any initial layer.
  */
 void BlueSoul_DrawAlternatingLayer(struct EwramData_EntityData *entity)
 {
@@ -2860,7 +2837,8 @@ void BlueSoul_DrawAlternatingLayer(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Restore five HP only when the other entity hit type is eight; retain the unused first callback argument.
+ * @brief Restore five HP only when the other entity hit type is eight; retain
+ * the unused first callback argument.
  */
 void PersephoneSoul_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker)
 {
@@ -2895,7 +2873,8 @@ static inline const struct YellowSoulInfo *GetYellowSoul(void)
     return &sYellowSoulInfo[gEwramData->playerStatus.equippedYellowSoul];
 }
 /**
- * @brief Create and initialize the equipped yellow-soul entity linked to the supplied owner under the existing mode, callback and active-entity guards.
+ * @brief Create and initialize the equipped yellow-soul entity linked to the
+ * supplied owner under the existing mode, callback and active-entity guards.
  */
 void YellowSoul_CreateEquippedEntity(struct EwramData_EntityData *entity)
 {
@@ -2916,7 +2895,8 @@ void YellowSoul_CreateEquippedEntity(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Under the existing guards replace the yellow-soul entity, apply the soul-0xC stat adjustment and run the new callback once; preserve allocation assumptions.
+ * @brief Under the existing guards replace the yellow-soul entity, apply the
+ * soul-0xC stat adjustment and run the new callback once.
  */
 void YellowSoul_Restart(u8 soul, s32 force)
 {
@@ -2980,7 +2960,8 @@ void SkillBasiliskUse(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Return the equipped yellow-soul record through the matching inline lookup.
+ * @brief Return the equipped yellow-soul record through the matching inline
+ * lookup.
  */
 const struct YellowSoulInfo *YellowSoul_GetEquippedInfo(void)
 {
@@ -2988,7 +2969,8 @@ const struct YellowSoulInfo *YellowSoul_GetEquippedInfo(void)
 }
 
 /**
- * @brief Clear the existing yellow-soul effect bits, delete a non-NULL active entity and clear its pointer.
+ * @brief Clear the existing yellow-soul effect bits, delete a non-NULL active
+ * entity and clear its pointer.
  */
 void YellowSoul_Stop(void)
 {
@@ -3005,7 +2987,8 @@ void Skill_Undine_Skula_ZombieOfficer_IronGolem_DeadWarrior_PeepingEye_Succubus_
 }
 
 /**
- * @brief Mark the entity active and double current attack when the stored selector is zero, otherwise double current defense.
+ * @brief Mark the entity active and double current attack when the stored
+ * selector is zero, otherwise double current defense.
  */
 void YellowSoul_DoubleAttackOrDefense(struct EwramData_EntityData *entity)
 {
@@ -3116,7 +3099,8 @@ void SkillHeadhunterUse(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Return the indexed yellow-soul record through the matching inline lookup, retaining the byte argument.
+ * @brief Return the indexed yellow-soul record through the matching inline
+ * lookup, retaining the byte argument.
  */
 const struct YellowSoulInfo *YellowSoul_GetInfo(u8 soul)
 {

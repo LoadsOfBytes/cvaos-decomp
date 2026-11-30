@@ -4,8 +4,7 @@
  *
  * This file matches with -fno-expensive-optimizations (see Makefile). Keep
  * correction locals scoped to individual queries and the inline sums in
- * their current order: they preserve agbcc allocation and narrowing order.
- * Matching code does not establish the original source or compiler options. */
+ * their current order: they preserve agbcc allocation and narrowing order. */
 #include "bg_and_collision.h"
 #include "structs/ewram.h"
 #include "entity_common.h"

@@ -57,12 +57,12 @@ void EnemyCurlyCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 93218 | Patrol AI: walks at 0x8000 (Entity_AdjustSpeedForSlope) while the
- * animation is outside frames 4-7 (stands still in them unless animTimer),
+ * @brief 93218 | Patrol AI: walks at 0x8000 (Entity_AdjustSpeedForSlope) while
+ * the animation is outside frames 4-7 (stands still in them unless animTimer),
  * plays sound 0x85 on frame 4 and turns around on walls, ledges
- * (Collision_IsWalkBlocked one pixel ahead) or Entity_GetHorizontalRoomEdge; state 1 (after
- * Enemy_IsDamaged) always faces the player. In frame 1 with the player in the
- * 0x64 x 0x46 box it attacks (state = 1) with a 3/4 chance.
+ * (Collision_IsWalkBlocked one pixel ahead) or Entity_GetHorizontalRoomEdge;
+ * state 1 (after Enemy_IsDamaged) always faces the player. In frame 1 with the
+ * player in the 0x64 x 0x46 box it attacks (state = 1) with a 3/4 chance.
  */
 void Curly_UpdateWalk(struct EwramData_EntityData *entity)
 {
@@ -160,9 +160,9 @@ void Curly_UpdateWalk(struct EwramData_EntityData *entity)
 /**
  * @brief 93460 | Enemy attack sub-state (Zombie / Medusa family, file
  * 0x08093218): for 8 frames it lunges at 0x10000 / frame in its facing
- * (Entity_AdjustSpeedForSlope), then stops; moves via Entity_MoveWithCollision; at the end of the
- * animation it returns to state 0 walking at 0x8000; otherwise song 0x85
- * on frames 4, 7, 10 and 13.
+ * (Entity_AdjustSpeedForSlope), then stops; moves via Entity_MoveWithCollision;
+ * at the end of the animation it returns to state 0 walking at 0x8000;
+ * otherwise song 0x85 on frames 4, 7, 10 and 13.
  */
 void Curly_UpdateAttack(struct EwramData_EntityData *entity)
 {
@@ -242,10 +242,6 @@ void Curly_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDat
     }
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Curly_DamagePlayerOnContact = Enemy_DamagePlayerOnContact */
-
 /**
  * @brief 93674 | Same as Enemy_DamagePlayerOnContact.
  */
@@ -253,10 +249,6 @@ void Curly_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, 0);
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   EnemyCurlyUpdate = EnemySkeletonKnightUpdate */
 
 /**
  * @brief 936A0 | Same as EnemySkeletonKnightUpdate.

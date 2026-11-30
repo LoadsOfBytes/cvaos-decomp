@@ -30,10 +30,6 @@ void BiphronFlame_Update(struct EwramData_EntityData *entity);
 void BiphronShot_Update(struct EwramData_EntityData *entity);
 void BiphronShot_DamagePlayerOnContact(struct EwramData_EntityData *entity);
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   EnemyBiphronCreate = EnemySkeletonKnightCreate */
-
 /* States of Biphron (entity->state), named after the update function the dispatcher calls. */
 enum {
     BIPHRON_STATE_WALK = 0,
@@ -107,9 +103,9 @@ void Biphron_UpdateWalk(struct EwramData_EntityData *entity)
 
 /**
  * @brief 99DB8 | Enemy attack animation: on frame 1 spawn two dust puffs
- * (Effect_SpawnParticleAnim0), on frame 6 start an 0x50-frame phase that every 16th frame
- * (while timer > 0x2F) throws a debris piece (Biphron_SpawnDebris, sound 0x6E)
- * and blinks before deleting itself.
+ * (Effect_SpawnParticleAnim0), on frame 6 start an 0x50-frame phase that every
+ * 16th frame (while timer > 0x2F) throws a debris piece (Biphron_SpawnDebris,
+ * sound 0x6E) and blinks before deleting itself.
  */
 void Biphron_UpdateDeath(struct EwramData_EntityData *entity)
 {
@@ -150,7 +146,6 @@ void Biphron_UpdateDeath(struct EwramData_EntityData *entity)
     }
 }
 
-/* Biphron helpers 0x08099ED8..0x0809A197. */
 /* animStep and animTimer read as one halfword (as in enemy/harpy.c). */
 #define FRAME_PAIR(e) (*(u16 *)&(e)->animStep)
 
@@ -184,8 +179,8 @@ void Biphron_UpdateAttack(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 99F50 | Hit: flash (hitFlashTimer = 8), subtract the damage from the HP
- * and show it; at HP <= 0 die (Enemy_DropRewards, animation 3, palette into
+ * @brief 99F50 | Hit: flash (hitFlashTimer = 8), subtract the damage from the
+ * HP and show it; at HP <= 0 die (Enemy_DropRewards, animation 3, palette into
  * 0x53E bits 3-6, state 2).
  */
 void Biphron_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
@@ -215,8 +210,8 @@ void Biphron_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 
 /**
  * @brief 99FD0 | Spawn the projectile (update BiphronShot_Update, hit callback
- * BiphronShot_DamagePlayerOnContact) at the entity position plus (offsetX, offsetY), thrown
- * forwards (velX +-0x20000, velY 0x40000, accelY 0x2800).
+ * BiphronShot_DamagePlayerOnContact) at the entity position plus (offsetX,
+ * offsetY), thrown forwards (velX +-0x20000, velY 0x40000, accelY 0x2800).
  */
 void Biphron_ThrowShot(struct EwramData_EntityData *entity, s32 offsetX, s32 offsetY)
 {
@@ -253,8 +248,8 @@ void Biphron_ThrowShot(struct EwramData_EntityData *entity, s32 offsetX, s32 off
 }
 
 /**
- * @brief 9A0DC | Spawn the projectile's effect (update BiphronFlame_Update) at the
- * entity position plus (offsetX, offsetY), facing like the entity.
+ * @brief 9A0DC | Spawn the projectile's effect (update BiphronFlame_Update) at
+ * the entity position plus (offsetX, offsetY), facing like the entity.
  */
 void BiphronShot_SpawnFlame(struct EwramData_EntityData *entity, s32 offsetX, s32 offsetY)
 {
@@ -321,12 +316,10 @@ void BiphronFlame_Update(struct EwramData_EntityData *entity)
         Anim_Update(entity);
 }
 
-/* BiphronShot_Update (Biphron projectile update). */
-
 /**
- * @brief 9A29C | Projectile update: move (Entity_MoveWithCollisionDefault); delete when it
- * stops, lands (bit 2 clear) or leaves the screen; otherwise hitbox and
- * every 4 frames an effect (BiphronShot_SpawnFlame) with sound 0x77.
+ * @brief 9A29C | Projectile update: move (Entity_MoveWithCollisionDefault);
+ * delete when it stops, lands (bit 2 clear) or leaves the screen; otherwise
+ * hitbox and every 4 frames an effect (BiphronShot_SpawnFlame) with sound 0x77.
  */
 void BiphronShot_Update(struct EwramData_EntityData *entity)
 {
@@ -349,10 +342,6 @@ void BiphronShot_Update(struct EwramData_EntityData *entity)
         }
     }
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   BiphronShot_DamagePlayerOnContact = GreatArmorShockwave_DamagePlayerOnContact */
 
 /**
  * @brief 9A310 | Same as GreatArmorShockwave_DamagePlayerOnContact.
@@ -395,11 +384,6 @@ void Biphron_SpawnDebris(struct EwramData_EntityData *parent, s32 x, s32 y, s32 
     }
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Biphron_LoadGraphics = LegionWalkingCorpse_LoadGraphics
- *   Biphron_DamagePlayerOnContact = Enemy_DamagePlayerOnContact */
-
 /**
  * @brief 9A3D8 | Same as LegionWalkingCorpse_LoadGraphics.
  */
@@ -424,9 +408,11 @@ void Biphron_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 9A450 | Biphron update: state 0..2 run Biphron_UpdateWalk / Biphron_UpdateAttack /
- * Biphron_UpdateDeath then movement (Entity_AnimateWithBoxes, Enemy_CheckHitPlayer); state 3 only
- * Anim_Update. Nothing while Enemy_PreUpdate reports the entity inactive. */
+ * @brief 9A450 | Biphron update: state 0..2 run Biphron_UpdateWalk /
+ * Biphron_UpdateAttack / Biphron_UpdateDeath then movement
+ * (Entity_AnimateWithBoxes, Enemy_CheckHitPlayer); state 3 only Anim_Update.
+ * Nothing while Enemy_PreUpdate reports the entity inactive.
+ */
 void EnemyBiphronUpdate(struct EwramData_EntityData *entity)
 {
     u8 unused[0x30]; /* stack frame reserved by the original */

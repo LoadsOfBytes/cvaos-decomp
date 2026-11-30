@@ -4,8 +4,8 @@
 #include "types.h"
 #include "structs/ewram.h"
 
-/* Inline helper shared by src/engine/obj_gfx.c, src/engine/obj_gfx.c and
- * src/engine/obj_gfx.c (upstream defined it once in engine/obj_gfx.c). */
+/* Inline helper shared by engine/obj_gfx.c, engine/palette.c and
+ * engine/palette_state.c. */
 static inline s32 ObjGfx_FindEntry(s32 tileSlot)
 {
     s32 i;

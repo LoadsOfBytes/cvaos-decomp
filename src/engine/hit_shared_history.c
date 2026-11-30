@@ -3,7 +3,8 @@
 #include "entity_hit.h"
 
 /**
- * @brief Copy three hit-history slots from owner to entity, check collision with the player and copy them back only when the check reports a hit.
+ * @brief Copy three hit-history slots from owner to entity, check collision
+ * with the player and copy them back only when the check reports a hit.
  */
 u16 Hit_CheckWithPlayerSharedHistory(struct HitResult *res, struct EwramData_EntityData *entity, struct EwramData_EntityData *owner)
 {

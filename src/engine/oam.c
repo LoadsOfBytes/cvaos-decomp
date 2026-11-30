@@ -1,7 +1,6 @@
 /* Sprite object (OAM) manager: object buffer, 32 layers, BG-relative
  * priorities, affine sets, OAM build and transfer (see the overview in
- * structs/render_slots.h). Extracted from the previously unlinked upstream
- * src/engine/obj_gfx.c, 0x0803DB6C..0x0803E81F; Obj_BuildOam matches. */
+ * structs/render_slots.h). */
 #include "core.h"
 #include "structs/render_slots.h"
 #include "gba.h"
@@ -269,25 +268,6 @@ void Obj_SetBgLayer(s32 layer, s16 bg_)
         gObjState.layerPriority[i] = priority;
     }
 }
-
-/* OAM entry and render-list node views of gOamBuffer / gObjEntries. */
-struct OamData
-{
-    u32 y:8;
-    u32 affineMode:2;
-    u32 objMode:2;
-    u32 mosaic:1;
-    u32 bpp:1;
-    u32 shape:2;
-    u32 x:9;
-    u32 matrixNum:5;
-    u32 size:2;
-    u16 tileNum:10;
-    u16 priority:2;
-    u16 paletteNum:4;
-    u16 affineParam;
-};
-struct ObjNode { struct OamData oam; s16 next; u16 pad; };
 
 #define OBJS ((struct ObjNode *)gObjEntries)
 /**

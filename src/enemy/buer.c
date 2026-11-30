@@ -70,10 +70,9 @@ void EnemyBuerCreate(struct EwramData_EntityData *entity)
     }
 }
 
-/* Buer_CreateHead. */
-
 /**
- * @brief Create the linked frame-1 head sharing graphics and palette; store mutual slot indices and face it according to movement speed.
+ * @brief Create the linked frame-1 head sharing graphics and palette; store
+ * mutual slot indices and face it according to movement speed.
  */
 void Buer_CreateHead(struct EwramData_EntityData *entity)
 {
@@ -104,7 +103,8 @@ void Buer_CreateHead(struct EwramData_EntityData *entity)
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
 /**
- * @brief Move, choose a charge from target proximity and linked-head facing, or periodically reverse facing and reconsider movement.
+ * @brief Move, choose a charge from target proximity and linked-head facing, or
+ * periodically reverse facing and reconsider movement.
  */
 void Buer_UpdateActive(struct EwramData_EntityData *entity)
 {
@@ -181,13 +181,9 @@ restart:
     entity->stage = zero;
 }
 
-/* Buer accelerated charge, rotation, and sparks. */
-#define SPEED(e) (e->ext.wheel.speed)
-#define ANGLE(e) (e->ext.wheel.angle)
-#define DIRECTION(e) (e->ext.wheel.direction)
-
 /**
- * @brief Accelerate toward the sampled side, rotate and emit paired effects; then run a 32-tick collision-adjusted movement phase.
+ * @brief Accelerate toward the sampled side, rotate and emit paired effects;
+ * then run a 32-tick collision-adjusted movement phase.
  */
 void Buer_UpdateCharge(struct EwramData_EntityData *entity)
 {
@@ -197,48 +193,48 @@ void Buer_UpdateCharge(struct EwramData_EntityData *entity)
     {
         case 0:
             if (Entity_GetTargetDistanceX(entity) > 0)
-                DIRECTION(entity) = work;
+                entity->ext.wheel.direction = work;
             else
-                DIRECTION(entity) = 1;
+                entity->ext.wheel.direction = 1;
             entity->timer = 80;
             entity->stage++;
         case 1:
         {
             u32 timer;
             work = entity->posX.whole;
-            Entity_Walk(entity,SPEED(entity),sBuerWalkProfile,6);
+            Entity_Walk(entity,entity->ext.wheel.speed,sBuerWalkProfile,6);
             Buer_RestoreXAtProbe(entity,work);
-            if (DIRECTION(entity))
+            if (entity->ext.wheel.direction)
             {
-                SPEED(entity) += 0xCCC;
-                if ((s32)SPEED(entity) > 0x20000)
+                entity->ext.wheel.speed += 0xCCC;
+                if ((s32)entity->ext.wheel.speed > 0x20000)
                 {
-                    SPEED(entity) = 0x20000;
+                    entity->ext.wheel.speed = 0x20000;
                     entity->timer = 0;
                 }
-                if ((s32)SPEED(entity) > 0)
+                if ((s32)entity->ext.wheel.speed > 0)
                     part->flipX = 1;
                 if (entity->timer > 50)
-                    ANGLE(entity) += 0x400;
+                    entity->ext.wheel.angle += 0x400;
                 else
-                    ANGLE(entity) += 0x800;
+                    entity->ext.wheel.angle += 0x800;
             }
             else
             {
-                SPEED(entity) -= 0xCCC;
-                if ((s32)SPEED(entity) < -0x20000)
+                entity->ext.wheel.speed -= 0xCCC;
+                if ((s32)entity->ext.wheel.speed < -0x20000)
                 {
-                    SPEED(entity) = -0x20000;
+                    entity->ext.wheel.speed = -0x20000;
                     entity->timer = 0;
                 }
-                if ((s32)SPEED(entity) < 0)
+                if ((s32)entity->ext.wheel.speed < 0)
                     part->flipX = 0;
                 if (entity->timer > 50)
-                    ANGLE(entity) -= 0x400;
+                    entity->ext.wheel.angle -= 0x400;
                 else
-                    ANGLE(entity) -= 0x800;
+                    entity->ext.wheel.angle -= 0x800;
             }
-            ObjAffine_Set(ANGLE(entity),0x10000,0x10000,0,0,entity->affineIndex);
+            ObjAffine_Set(entity->ext.wheel.angle,0x10000,0x10000,0,0,entity->affineIndex);
             timer = entity->timer;
             if ((u8)(timer % 3) == 0 && timer > 50)
             {
@@ -250,15 +246,15 @@ void Buer_UpdateCharge(struct EwramData_EntityData *entity)
                 x = (s16 *)&entity->posX.part16.integer;
                 initialX = *x;
                 y = &entity->posY.part16.integer;
-                Buer_SpawnChargeEffect(initialX,(s16)(*y+24),0,DIRECTION(entity)==0);
-                Buer_SpawnChargeEffect(*x,(s16)(*y+24),1,DIRECTION(entity)==0);
+                Buer_SpawnChargeEffect(initialX,(s16)(*y+24),0,entity->ext.wheel.direction==0);
+                Buer_SpawnChargeEffect(*x,(s16)(*y+24),1,entity->ext.wheel.direction==0);
             }
             if (--entity->timer == 0xFF)
             {
-                s32 direction = DIRECTION(entity);
+                s32 direction = entity->ext.wheel.direction;
                 if (direction != 0)
                     direction = 1;
-                DIRECTION(entity) = direction;
+                entity->ext.wheel.direction = direction;
                 entity->stage++;
                 entity->timer = 32;
             }
@@ -268,14 +264,14 @@ void Buer_UpdateCharge(struct EwramData_EntityData *entity)
         {
             s32 collision;
             work = entity->posX.whole;
-            collision = Entity_Walk(entity,SPEED(entity),sBuerWalkProfile,6);
+            collision = Entity_Walk(entity,entity->ext.wheel.speed,sBuerWalkProfile,6);
             Buer_RestoreXAtProbe(entity,work);
             if (collision & 0x40)
-                SPEED(entity) = Buer_OffsetBySign(SPEED(entity),-0x333);
+                entity->ext.wheel.speed = Buer_OffsetBySign(entity->ext.wheel.speed,-0x333);
             else if (collision & 0x20)
-                SPEED(entity) = Buer_OffsetBySign(SPEED(entity),0x333);
-            ANGLE(entity) += (s32)SPEED(entity) / 64;
-            ObjAffine_Set(ANGLE(entity),0x10000,0x10000,0,(work = 0),entity->affineIndex);
+                entity->ext.wheel.speed = Buer_OffsetBySign(entity->ext.wheel.speed,0x333);
+            entity->ext.wheel.angle += (s32)entity->ext.wheel.speed / 64;
+            ObjAffine_Set(entity->ext.wheel.angle,0x10000,0x10000,0,(work = 0),entity->affineIndex);
             if (--entity->timer == 0xFF)
                 entity->stage = work;
             break;
@@ -283,12 +279,9 @@ void Buer_UpdateCharge(struct EwramData_EntityData *entity)
     }
 }
 
-/* Buer death: shaking head, slowing rotation, smoke and final fragments. */
-#define SHAKE_X(e) (e->ext.wheelDeath.shake[0])
-#define SHAKE_Y(e) (e->ext.wheelDeath.shake[1])
-
 /**
- * @brief Shake the linked head, slow rotation, emit effects, delete the head, then free the affine slot after the final fragment burst.
+ * @brief Shake the linked head, slow rotation, emit effects, delete the head,
+ * then free the affine slot after the final fragment burst.
  */
 void Buer_UpdateDeath(struct EwramData_EntityData *entity)
 {
@@ -306,45 +299,45 @@ void Buer_UpdateDeath(struct EwramData_EntityData *entity)
             entity->timer = 0x60;
             entity->palette = entity->basePalette;
             entity->subState++;
-            if ((s32)SPEED(entity) >= 0)
-                SPEED(entity) = 0x20000;
+            if ((s32)entity->ext.wheel.speed >= 0)
+                entity->ext.wheel.speed = 0x20000;
             else
-                SPEED(entity) = -0x20000;
+                entity->ext.wheel.speed = -0x20000;
         case 1:
             if ((u8)((u32)entity->timer % 7) == 0)
                 Effect_SpawnRandom(part->posX.whole,part->posY.whole,0x100000,0x100000,part->spriteLayer-1);
             if ((u8)((u32)entity->timer % 3) == 0)
             {
-                SHAKE_X(part) = 1;
-                SHAKE_Y(part) = 1;
+                part->ext.wheelDeath.shake[0] = 1;
+                part->ext.wheelDeath.shake[1] = 1;
                 part->posX.part16.integer += 1;
-                part->posY.part16.integer += SHAKE_Y(part);
+                part->posY.part16.integer += part->ext.wheelDeath.shake[1];
             }
             else
             {
                 s32 zero;
-                part->posX.part16.integer -= SHAKE_X(part);
-                part->posY.part16.integer -= SHAKE_Y(part);
+                part->posX.part16.integer -= part->ext.wheelDeath.shake[0];
+                part->posY.part16.integer -= part->ext.wheelDeath.shake[1];
                 zero = 0;
-                if (SHAKE_X(part) != 0)
-                    SHAKE_X(part) = zero;
-                if (SHAKE_Y(part) != 0)
-                    SHAKE_Y(part) = zero;
+                if (part->ext.wheelDeath.shake[0] != 0)
+                    part->ext.wheelDeath.shake[0] = zero;
+                if (part->ext.wheelDeath.shake[1] != 0)
+                    part->ext.wheelDeath.shake[1] = zero;
             }
-            if ((s32)SPEED(entity) >= 0)
+            if ((s32)entity->ext.wheel.speed >= 0)
             {
-                SPEED(entity) -= 0x380;
-                if ((s32)SPEED(entity) <= 0x3FFF)
-                    SPEED(entity) = 0x4000;
+                entity->ext.wheel.speed -= 0x380;
+                if ((s32)entity->ext.wheel.speed <= 0x3FFF)
+                    entity->ext.wheel.speed = 0x4000;
             }
             else
             {
-                SPEED(entity) += 0x380;
-                if ((s32)SPEED(entity) > -0x4000)
-                    SPEED(entity) = -0x4000;
+                entity->ext.wheel.speed += 0x380;
+                if ((s32)entity->ext.wheel.speed > -0x4000)
+                    entity->ext.wheel.speed = -0x4000;
             }
-            ANGLE(entity) += (s32)SPEED(entity) / 64;
-            ObjAffine_Set(ANGLE(entity),0x10000,0x10000,0,0,entity->affineIndex);
+            entity->ext.wheel.angle += (s32)entity->ext.wheel.speed / 64;
+            ObjAffine_Set(entity->ext.wheel.angle,0x10000,0x10000,0,0,entity->affineIndex);
             Entity_Walk(entity,0,sBuerWalkProfile,2);
             part->posX.whole += entity->posX.whole-oldX;
             part->posY.whole += entity->posY.whole-oldY;
@@ -384,10 +377,9 @@ void Buer_UpdateDeath(struct EwramData_EntityData *entity)
     }
 }
 
-/* BuerChargeEffect_Update. */
-
 /**
- * @brief Use cached Buer graphics and palette 6, run the selected animation with acceleration, then request deletion when animation finishes.
+ * @brief Use cached Buer graphics and palette 6, run the selected animation
+ * with acceleration, then request deletion when animation finishes.
  */
 void BuerChargeEffect_Update(struct EwramData_EntityData *entity)
 {
@@ -418,10 +410,9 @@ void BuerChargeEffect_Update(struct EwramData_EntityData *entity)
         entity->deleteRequested = 1;
 }
 
-/* Buer collision motion, rotation, and update dispatcher. */
-
 /**
- * @brief Walk with the selected collision mode, adjust speed from contact flags, rotate and update the linked head facing.
+ * @brief Walk with the selected collision mode, adjust speed from contact
+ * flags, rotate and update the linked head facing.
  */
 void Buer_MoveAndRotate(struct EwramData_EntityData *entity,s32 mode)
 {

@@ -64,10 +64,6 @@ void EnemyRipperCreate(struct EwramData_EntityData *entity)
     if ((u8)entity->ext.ripper.airborne != 1) Entity_SnapToGround(entity);
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   EnemyRipperUpdate = EnemyFleamanUpdate */
-
 /**
  * @brief C2558 | Same as EnemyFleamanUpdate.
  */
@@ -114,12 +110,10 @@ void EnemyRipperUpdate(struct EwramData_EntityData *entity)
         Hit_CheckWithPlayer(&result, entity);
 }
 
-/* Hopping minion (sibling of Fleaman_UpdateMovement): jumps toward the player, flaps while airborne. */
-
 /**
  * @brief Alive state (1): handle carried release and random target-relative
- * hops. Near the jump apex, select a throwing animation and create
- * a projectile at its event. Preserve terrain tests and substate fallthrough.
+ * hops. Near the jump apex, select a throwing animation and create a projectile
+ * at its event.
  */
 void Ripper_UpdateMovement(struct EwramData_EntityData *entity)
 {
@@ -319,13 +313,10 @@ void Ripper_UpdateMovement(struct EwramData_EntityData *entity)
     }
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Ripper_UpdateDeath = Fleaman_UpdateDeath */
-
 /**
- * @brief Death state (0xFF): drop rewards, restore the palette and update
- * the linked spawner count once, then run fragment death.
+ * @brief Death state (0xFF): drop rewards, restore the palette and update the
+ * linked spawner count once, then run fragment death. Same as
+ * Fleaman_UpdateDeath.
  */
 void Ripper_UpdateDeath(struct EwramData_EntityData *entity)
 {
@@ -357,8 +348,6 @@ void Ripper_UpdateDeath(struct EwramData_EntityData *entity)
     }
     Enemy_UpdateFragmentDeathWithSpread(entity, 0xF, 0x80000, 0x60000);
 }
-
-/* Child projectile/hitbox creation. */
 
 /**
  * @brief Create and initialize the thrown projectile with owner pointer,
@@ -474,7 +463,6 @@ void RipperProjectile_Update(struct EwramData_EntityData *entity)
         entity->deleteRequested = 1;
 }
 
-/* RipperProjectile_DamagePlayerOnContact. */
 /**
  * @brief Apply stored contact damage with zero effect type/flags, set hit
  * flash and hit flags 2/4, then enter timed removal state 6.
@@ -498,13 +486,9 @@ void RipperProjectile_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     entity->subState = 0;
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Ripper_OnHit = Fleaman_OnHit */
-
 /**
- * @brief Resolve and display damage with hit flash; subtract signed damage
- * from HP and begin the death helper immediately on defeat.
+ * @brief Resolve and display damage with hit flash; subtract signed damage from
+ * HP and begin the death helper immediately on defeat. Same as Fleaman_OnHit.
  */
 void Ripper_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -527,7 +511,6 @@ void Ripper_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
     }
 }
 
-/* Ripper projectile hit response: enter falling state 5. */
 /**
  * @brief Play the hit sound, set hit flash and flags 2/4, and enter falling
  * state 5 with substate counters reset. This callback belongs to the

@@ -35,12 +35,12 @@ enum {
 };
 
 /**
- * @brief 74130 | Une update: unless state 3 (waiting for its parent), the
- * on-screen test (except while dying), hidden off screen (hidden) and
- * Entity_IsOutsideRoomMap starting the dying state 2; states 0 / 1 (Une_UpdateGrow /
- * Une_UpdateIdle), 2 blinks one frame then sets deleteRequested and decrements the
- * count of the parent (enemyId 0x3D, counter unk_4FC), 3 finishes once its
- * own counter unk_4FC is zero, 4 animation only.
+ * @brief 74130 | Une update: unless state 3 (waiting for its parent), the on-
+ * screen test (except while dying), hidden off screen (hidden) and
+ * Entity_IsOutsideRoomMap starting the dying state 2; states 0 / 1
+ * (Une_UpdateGrow / Une_UpdateIdle), 2 blinks one frame then sets
+ * deleteRequested and decrements the count of the parent (enemyId 0x3D, counter
+ * unk_4FC), 3 finishes once its own counter unk_4FC is zero, 4 animation only.
  */
 void EnemyUneUpdate(struct EwramData_EntityData *entity)
 {
@@ -101,11 +101,11 @@ void EnemyUneUpdate(struct EwramData_EntityData *entity)
 
 /**
  * @brief 7427C | Une create: deleted when Une_LoadGraphics fails; frozen time
- * (bestiaryPreview) gives state 4 with animation 3; otherwise Entity_EnableBoxes
- * callbacks, and when spawnParam1 is set (also after Entity_SnapToGround) it becomes
- * the waiting state 3 hidden and without boxes, creating a child Une of
- * the same template that it counts in unk_4FC (child unk_500 = 1); else
- * state 0 with timer 60. accelY = 0x2800.
+ * (bestiaryPreview) gives state 4 with animation 3; otherwise
+ * Entity_EnableBoxes callbacks, and when spawnParam1 is set (also after
+ * Entity_SnapToGround) it becomes the waiting state 3 hidden and without boxes,
+ * creating a child Une of the same template that it counts in unk_4FC (child
+ * unk_500 = 1); else state 0 with timer 60. accelY = 0x2800.
  */
 void EnemyUneCreate(struct EwramData_EntityData *entity)
 {
@@ -166,13 +166,13 @@ void EnemyUneCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 743B4 | Une spawner AI: falls/bounces until it lands (Entity_MoveWithPointCollision),
- * wakes on the player box 0xC8 x 0x140 (state 10 = spawned child, straight
- * to state 1), opens (animations 1-3) and waits; when the timer unk_504
- * runs out it checks the parent enemy 0x3D's child count (unk_4FC vs
- * spawnParam0) and either keeps spawning (state 4: a child Une every 30 frames
- * via EnemyUneCreate, with debris Une_SpawnDebris) or closes (animation 5,
- * then state = 2).
+ * @brief 743B4 | Une spawner AI: falls/bounces until it lands
+ * (Entity_MoveWithPointCollision), wakes on the player box 0xC8 x 0x140 (state
+ * 10 = spawned child, straight to state 1), opens (animations 1-3) and waits;
+ * when the timer unk_504 runs out it checks the parent enemy 0x3D's child count
+ * (unk_4FC vs spawnParam0) and either keeps spawning (state 4: a child Une
+ * every 30 frames via EnemyUneCreate, with debris Une_SpawnDebris) or closes
+ * (animation 5, then state = 2).
  */
 void Une_UpdateGrow(struct EwramData_EntityData *entity)
 {
@@ -373,8 +373,6 @@ void Une_SpawnDebris(s32 x, s32 y, s32 velocityX, s32 velocityY, s32 layer)
     }
 }
 
-/* Slow and animate a particle, removing it after its timer passes 20. */
-
 /**
  * @brief Debris update: slow down, fall and delete after 20 frames.
  */
@@ -387,10 +385,6 @@ void UneDebris_Update(struct EwramData_EntityData *entity)
     if (entity->timer++ > 0x13)
         EntityDelete(entity);
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Une_LoadGraphics = LegionWalkingCorpse_LoadGraphics */
 
 /**
  * @brief 74874 | Same as LegionWalkingCorpse_LoadGraphics.
@@ -407,7 +401,6 @@ u8 Une_LoadGraphics(struct EwramData_EntityData *entity)
     return 1;
 }
 
-/* Une_UpdateIdle. */
 /**
  * @brief 748C0 | Sub-state 0: start the animation (Anim_StartIndexed with
  * 0, 0, 0) and advance the sub-state.
@@ -420,10 +413,6 @@ void Une_UpdateIdle(struct EwramData_EntityData *entity)
         entity->subState++;
     }
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Une_DamagePlayerOnContact = Enemy_DamagePlayerOnContact */
 
 /**
  * @brief 748E4 | Same as Enemy_DamagePlayerOnContact.

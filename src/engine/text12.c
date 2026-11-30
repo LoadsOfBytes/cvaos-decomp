@@ -10,12 +10,9 @@
 extern s32 gTextGlyphRows[];
 extern u32 sTextEntries[];
 
-/* Upstream file split 0x0803FEA4..0x08041433 from the previously unlinked
- * src/engine/obj_gfx.c, now linked as matching C.
- * gTextGlyphRows (IWRAM, named sUnk_03001A18 in the draft) is placed by linker.ld. */
-
 /**
- * @brief Convert the selected bitmap rows into twelve packed 4bpp scratch words using source-bit offset, width and foreground/background colors.
+ * @brief Convert the selected bitmap rows into twelve packed 4bpp scratch words
+ * using source-bit offset, width and foreground/background colors.
  */
 void Text12_BuildGlyphRows(u16 ch, u32 skip, u32 width)
 {
@@ -65,7 +62,8 @@ void Text12_BuildGlyphRows(u16 ch, u32 skip, u32 width)
 }
 
 /**
- * @brief Build glyph rows and merge them at the cursor within one tile column, handling the vertical tile-row boundary.
+ * @brief Build glyph rows and merge them at the cursor within one tile column,
+ * handling the vertical tile-row boundary.
  */
 void Text12_BlitGlyphWithinColumn(u16 ch, u32 skip, u32 width)
 {
@@ -110,7 +108,8 @@ void Text12_BlitGlyphWithinColumn(u16 ch, u32 skip, u32 width)
 }
 
 /**
- * @brief Build glyph rows and merge them across two horizontally adjacent tiles, also handling the vertical tile-row boundary.
+ * @brief Build glyph rows and merge them across two horizontally adjacent
+ * tiles, also handling the vertical tile-row boundary.
  */
 void Text12_BlitGlyphAcrossColumns(u16 ch, u32 skip, u32 width)
 {
@@ -172,7 +171,8 @@ void Text12_BlitGlyphAcrossColumns(u16 ch, u32 skip, u32 width)
 }
 
 /**
- * @brief Clear the supplied pixel width at the cursor within one tile column over twelve rows, preserving pixels outside the mask.
+ * @brief Clear the supplied pixel width at the cursor within one tile column
+ * over twelve rows, preserving pixels outside the mask.
  */
 void Text12_ClearWithinColumn(u32 width)
 {
@@ -214,7 +214,8 @@ void Text12_ClearWithinColumn(u32 width)
 }
 
 /**
- * @brief Clear the supplied pixel width across two tile columns over twelve rows, preserving pixels outside both masks.
+ * @brief Clear the supplied pixel width across two tile columns over twelve
+ * rows, preserving pixels outside both masks.
  */
 void Text12_ClearAcrossColumns(u32 width)
 {
@@ -272,7 +273,8 @@ void Text12_ClearAcrossColumns(u32 width)
 }
 
 /**
- * @brief Convert the selected bitmap rows into eight packed 4bpp scratch words using source-bit offset, width and foreground/background colors.
+ * @brief Convert the selected bitmap rows into eight packed 4bpp scratch words
+ * using source-bit offset, width and foreground/background colors.
  */
 void Text8_BuildGlyphRows(u16 ch, u32 skip, u32 width)
 {
@@ -321,7 +323,8 @@ void Text8_BuildGlyphRows(u16 ch, u32 skip, u32 width)
 }
 
 /**
- * @brief Build eight glyph rows and merge them across two horizontally adjacent tiles at the current cursor.
+ * @brief Build eight glyph rows and merge them across two horizontally adjacent
+ * tiles at the current cursor.
  */
 void Text8_BlitGlyphAcrossColumns(u16 ch, u32 skip, u32 width)
 {
@@ -371,7 +374,8 @@ void Text8_BlitGlyphAcrossColumns(u16 ch, u32 skip, u32 width)
 }
 
 /**
- * @brief Clear the supplied pixel width at the cursor within one tile column over eight rows, preserving pixels outside the mask.
+ * @brief Clear the supplied pixel width at the cursor within one tile column
+ * over eight rows, preserving pixels outside the mask.
  */
 void Text8_ClearWithinColumn(u32 width)
 {
@@ -402,7 +406,8 @@ void Text8_ClearWithinColumn(u32 width)
 }
 
 /**
- * @brief Clear the supplied pixel width across two tile columns over eight rows, preserving pixels outside both masks.
+ * @brief Clear the supplied pixel width across two tile columns over eight
+ * rows, preserving pixels outside both masks.
  */
 void Text8_ClearAcrossColumns(u32 width)
 {
@@ -448,7 +453,9 @@ void Text8_ClearAcrossColumns(u32 width)
 }
 
 /**
- * @brief Set the tile buffer to VRAM base, reset both cursors and regions, initialize unk_1159C/unk_1159E to 256 and set foreground 1/background 0; the two auxiliary fields remain unresolved.
+ * @brief Set the tile buffer to VRAM base, reset both cursors and regions,
+ * initialize unk_1159C/unk_1159E to 256 and set foreground 1/background 0; the
+ * two auxiliary fields remain unresolved.
  */
 void Text_Initialize(void)
 {
@@ -498,7 +505,8 @@ static inline u16 Text8_GetRowInline()
 }
 
 /**
- * @brief Set clamped column/row, clear the within-cell offset and derive pixel coordinates using 6 by 12 spacing.
+ * @brief Set clamped column/row, clear the within-cell offset and derive pixel
+ * coordinates using 6 by 12 spacing.
  */
 void Text12_SetCursor(u16 column, u16 row)
 {
@@ -521,7 +529,8 @@ void Text12_SetCursor(u16 column, u16 row)
 }
 
 /**
- * @brief Set clamped pixel X and row, split X into six-pixel column and remainder, and derive pixel Y using 12-row spacing.
+ * @brief Set clamped pixel X and row, split X into six-pixel column and
+ * remainder, and derive pixel Y using 12-row spacing.
  */
 void Text12_SetPixelCursor(u16 pixelX, u16 row)
 {
@@ -544,7 +553,8 @@ void Text12_SetPixelCursor(u16 pixelX, u16 row)
 }
 
 /**
- * @brief Store and clamp region bounds using the original width-minus-two and height-minus-one formulas, then recompute current pixel coordinates.
+ * @brief Store and clamp region bounds using the original width-minus-two and
+ * height-minus-one formulas, then recompute current pixel coordinates.
  */
 void Text12_SetRegion(u16 left, u16 top, u16 width, u16 height)
 {
@@ -580,7 +590,8 @@ void Text12_SetRegion(u16 left, u16 top, u16 width, u16 height)
 }
 
 /**
- * @brief Reset X to region start, advance the row with wrapping, clear the within-cell offset and derive pixel coordinates.
+ * @brief Reset X to region start, advance the row with wrapping, clear the
+ * within-cell offset and derive pixel coordinates.
  */
 void Text12_Newline(void)
 {
@@ -598,7 +609,8 @@ void Text12_Newline(void)
 }
 
 /**
- * @brief Set clamped column/row, clear the within-cell offset and derive pixel coordinates using 6 by 8 spacing.
+ * @brief Set clamped column/row, clear the within-cell offset and derive pixel
+ * coordinates using 6 by 8 spacing.
  */
 void Text8_SetCursor(u16 column, u16 row)
 {
@@ -621,7 +633,8 @@ void Text8_SetCursor(u16 column, u16 row)
 }
 
 /**
- * @brief Set clamped pixel X and row and split X into column/remainder; preserve the original pixel-Y calculation of row times 12.
+ * @brief Set clamped pixel X and row and split X into column/remainder;
+ * preserve the original pixel-Y calculation of row times 12.
  */
 void Text8_SetPixelCursor(u16 pixelX, u16 row)
 {
@@ -644,7 +657,8 @@ void Text8_SetPixelCursor(u16 pixelX, u16 row)
 }
 
 /**
- * @brief Store and clamp region bounds using the original width-minus-two and height-minus-one formulas, then recompute current pixel coordinates.
+ * @brief Store and clamp region bounds using the original width-minus-two and
+ * height-minus-one formulas, then recompute current pixel coordinates.
  */
 void Text8_SetRegion(u16 left, u16 top, u16 width, u16 height)
 {
@@ -680,7 +694,8 @@ void Text8_SetRegion(u16 left, u16 top, u16 width, u16 height)
 }
 
 /**
- * @brief Reset X to region start, advance the row with wrapping, clear the within-cell offset and derive pixel coordinates.
+ * @brief Reset X to region start, advance the row with wrapping, clear the
+ * within-cell offset and derive pixel coordinates.
  */
 void Text8_Newline(void)
 {
@@ -703,7 +718,8 @@ static inline void Text12_SyncPixelCursor()
 }
 
 /**
- * @brief Return the value unchanged when bits 5..7 are clear; otherwise render the proportional glyph, advance and wrap the cursor, and return -1.
+ * @brief Return the value unchanged when bits 5..7 are clear; otherwise render
+ * the proportional glyph, advance and wrap the cursor, and return -1.
  */
 s32 Text12_PutChar(u16 ch)
 {
@@ -763,7 +779,8 @@ s32 Text12_PutChar(u16 ch)
 }
 
 /**
- * @brief Set cursor column/row clamped to region upper bounds, clear the within-cell offset and render one value through Text12_PutChar.
+ * @brief Set cursor column/row clamped to region upper bounds, clear the
+ * within-cell offset and render one value through Text12_PutChar.
  */
 s32 Text12_PutCharAt(u16 column, u16 row, u16 ch)
 {
@@ -786,7 +803,6 @@ s32 Text12_PutCharAt(u16 column, u16 row, u16 ch)
     return Text12_PutChar(ch);
 }
 
-// Upstream nonmatch: https://decomp.me/scratch/o7OVy
 static inline void Text8_SyncPixelCursorB()
 {
     gEwramData->text8PixelY = Text8_GetRowInline() * 8;
@@ -800,7 +816,8 @@ static inline s32 Text8_GetPixelXInTile()
 }
 
 /**
- * @brief Return the value unchanged when bits 5..7 are clear; otherwise render the proportional eight-row glyph, advance/wrap the cursor and return -1.
+ * @brief Return the value unchanged when bits 5..7 are clear; otherwise render
+ * the proportional eight-row glyph, advance/wrap the cursor and return -1.
  */
 s32 Text8_PutChar(u16 ch)
 {
@@ -877,7 +894,8 @@ s32 Text8_PutChar(u16 ch)
 }
 
 /**
- * @brief Set cursor column/row clamped to region upper bounds, clear the within-cell offset and render one value through Text8_PutChar.
+ * @brief Set cursor column/row clamped to region upper bounds, clear the
+ * within-cell offset and render one value through Text8_PutChar.
  */
 s32 Text8_PutCharAt(u16 column, u16 row, u16 ch)
 {
@@ -901,7 +919,8 @@ s32 Text8_PutCharAt(u16 column, u16 row, u16 ch)
 }
 
 /**
- * @brief Clear six pixels at the current twelve-row cursor through the appropriate tile-column path, then advance and wrap the cursor.
+ * @brief Clear six pixels at the current twelve-row cursor through the
+ * appropriate tile-column path, then advance and wrap the cursor.
  */
 void Text12_ClearNextCell(void)
 {
@@ -944,7 +963,8 @@ void Text12_ClearNextCell(void)
 }
 
 /**
- * @brief Set the cursor to the supplied column/row and clear a six-pixel-wide cell, advancing the cursor through the existing clear helper.
+ * @brief Set the cursor to the supplied column/row and clear a six-pixel-wide
+ * cell, advancing the cursor through the existing clear helper.
  */
 void Text12_ClearCell(u16 column, u16 row)
 {
@@ -957,7 +977,8 @@ void Text12_ClearCell(u16 column, u16 row)
 }
 
 /**
- * @brief Clear the configured region including the original extra boundary column, then reset the cursor to the region start.
+ * @brief Clear the configured region including the original extra boundary
+ * column, then reset the cursor to the region start.
  */
 void Text12_ClearRegion(void)
 {
@@ -987,7 +1008,8 @@ static inline void Text8_SyncPixelCursor()
 }
 
 /**
- * @brief Clear six pixels at the current eight-row cursor through the appropriate tile-column path, then advance and wrap the cursor.
+ * @brief Clear six pixels at the current eight-row cursor through the
+ * appropriate tile-column path, then advance and wrap the cursor.
  */
 void Text8_ClearNextCell(void)
 {
@@ -1027,7 +1049,8 @@ void Text8_ClearNextCell(void)
 }
 
 /**
- * @brief Set the cursor to the supplied column/row and clear a six-pixel-wide cell, advancing the cursor through the existing clear helper.
+ * @brief Set the cursor to the supplied column/row and clear a six-pixel-wide
+ * cell, advancing the cursor through the existing clear helper.
  */
 void Text8_ClearCell(u16 column, u16 row)
 {
@@ -1040,7 +1063,8 @@ void Text8_ClearCell(u16 column, u16 row)
 }
 
 /**
- * @brief Clear the configured region including the original extra boundary column, then reset the cursor to the region start.
+ * @brief Clear the configured region including the original extra boundary
+ * column, then reset the cursor to the region start.
  */
 void Text8_ClearRegion(void)
 {
@@ -1079,7 +1103,8 @@ void Text_SetForegroundColor(s32 color)
 }
 
 /**
- * @brief Store the background color value replicated into the glyph scratch rows; cell clearing still writes zero.
+ * @brief Store the background color value replicated into the glyph scratch
+ * rows; cell clearing still writes zero.
  */
 void Text_SetBackgroundColor(s32 color)
 {
@@ -1087,7 +1112,8 @@ void Text_SetBackgroundColor(s32 color)
 }
 
 /**
- * @brief Render bytes after the two-byte header from the supplied offset until a control value is returned; return that control byte offset.
+ * @brief Render bytes after the two-byte header from the supplied offset until
+ * a control value is returned; return that control byte offset.
  */
 s32 Text12_Print(void *text, s32 index)
 {
@@ -1100,7 +1126,8 @@ s32 Text12_Print(void *text, s32 index)
 }
 
 /**
- * @brief Render bytes after the two-byte header from the supplied offset until a control value is returned; return that control byte offset.
+ * @brief Render bytes after the two-byte header from the supplied offset until
+ * a control value is returned; return that control byte offset.
  */
 s32 Text8_Print(void *text, s32 index)
 {
@@ -1112,7 +1139,6 @@ s32 Text8_Print(void *text, s32 index)
     return index - 1;
 }
 
-// TODO: rest of functions are inlines?
 
 /**
  * @brief Return the current text pixel X coordinate.
@@ -1203,7 +1229,8 @@ s32 MenuText_GetRangeLength(s32 index)
 }
 
 /**
- * @brief Return the indexed language-table entry with offsets 0, 0x3C4 or 0x788 according to language; retain the original unchecked indexing.
+ * @brief Return the indexed language-table entry with offsets 0, 0x3C4 or 0x788
+ * according to language.
  */
 u32 Text_GetLocalizedEntry(s32 index)
 {

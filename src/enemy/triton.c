@@ -29,9 +29,6 @@
 
 void Triton_SpawnHomingShot(struct EwramData_EntityData *, s32, s32);
 void Triton_SpawnWaveParticle(struct EwramData_EntityData *, s32, s32);
-#define NEXT_STATE(e) (e->ext.triton.nextState)
-#define ACCEL_X(e) ((e)->accelX.whole)
-#define ACCEL_Y(e) ((e)->accelY.whole)
 
 void TritonSpear_Update(struct EwramData_EntityData *);
 void TritonSpear_DamagePlayerOnContact(struct EwramData_EntityData *);
@@ -42,7 +39,6 @@ void TritonHomingShot_Update(struct EwramData_EntityData *entity);
 void TritonWaveParticle_Update(struct EwramData_EntityData *entity);
 void TritonEffect_Update(struct EwramData_EntityData *);
 
-/* Sink slowly in water (tile type 3), faster elsewhere. */
 /* Triton movement: wait for the target in range, walk/swim towards it,
  * turn around, and switch to the attack (state 1) when close enough. */
 void Triton_UpdateMove(struct EwramData_EntityData *entity)
@@ -54,7 +50,7 @@ void Triton_UpdateMove(struct EwramData_EntityData *entity)
     {
     case 0:
         entity->flipX = Entity_IsTargetRight(entity);
-        NEXT_STATE(entity) = 0;
+        entity->ext.triton.nextState = 0;
         flags = Entity_MoveAndCollide(entity, 0x1C0000, -0x1B0000, 0, 0x40000);
         if (!(flags & 0x80))
             entity->posY.part16.integer += Collision_FindWaterSurfaceOffset((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer - 27);
@@ -62,14 +58,14 @@ void Triton_UpdateMove(struct EwramData_EntityData *entity)
         break;
     case 1:
         entity->flipX = Entity_IsTargetRight(entity);
-        if (entity->flipX) ACCEL_X(entity) = 0x400;
-        else ACCEL_X(entity) = -0x400;
+        if (entity->flipX) entity->accelX.whole = 0x400;
+        else entity->accelX.whole = -0x400;
         flags = Entity_MoveAndCollide(entity, 0x1C0000, -0x1B0000, 0, 0x10000);
         if (!(flags & 0x80))
             entity->posY.part16.integer += Collision_FindWaterSurfaceOffset((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer - 27);
         break;
     case 10:
-        NEXT_STATE(entity) = 10;
+        entity->ext.triton.nextState = 10;
         if (entity->flipX != Entity_IsTargetRight(entity))
         {
             entity->subState = 12;
@@ -84,8 +80,8 @@ void Triton_UpdateMove(struct EwramData_EntityData *entity)
             entity->subState = 12;
             break;
         }
-        if (entity->flipX) ACCEL_X(entity) = 0x400;
-        else ACCEL_X(entity) = -0x400;
+        if (entity->flipX) entity->accelX.whole = 0x400;
+        else entity->accelX.whole = -0x400;
         flags = Entity_MoveWithCollision(entity, 0x10000, 0, 0x8000, 32);
         if (entity->timer++ > 59)
         {
@@ -100,24 +96,24 @@ void Triton_UpdateMove(struct EwramData_EntityData *entity)
         /* sink slowly in water (tile type 3), faster elsewhere */
         if (Tile_Classify((s16)(camera->xPos.part16.integer + entity->posX.part16.integer),
                          (s16)(camera->yPos.part16.integer + entity->posY.part16.integer)) == 3)
-            ACCEL_Y(entity) = 0x800;
+            entity->accelY.whole = 0x800;
         else
-            ACCEL_Y(entity) = 0x2000;
+            entity->accelY.whole = 0x2000;
         break;
     case 12:
         Anim_StartIndexed(entity, 5, 0, 0);
         entity->subState++;
-        ACCEL_X(entity) = 0;
-        ACCEL_Y(entity) = 0;
+        entity->accelX.whole = 0;
+        entity->accelY.whole = 0;
         EntityDampVelocityX(entity, 0x10);
         EntityDampVelocityY(entity, 0x10);
         Entity_MoveWithCollision(entity, 0x10000, 0, 0x8000, 32);
         /* sink slowly in water (tile type 3), faster elsewhere */
         if (Tile_Classify((s16)(camera->xPos.part16.integer + entity->posX.part16.integer),
                          (s16)(camera->yPos.part16.integer + entity->posY.part16.integer)) == 3)
-            ACCEL_Y(entity) = 0x800;
+            entity->accelY.whole = 0x800;
         else
-            ACCEL_Y(entity) = 0x2000;
+            entity->accelY.whole = 0x2000;
         break;
     case 13:
         EntityDampVelocityX(entity, 0x10);
@@ -132,18 +128,17 @@ void Triton_UpdateMove(struct EwramData_EntityData *entity)
         /* sink slowly in water (tile type 3), faster elsewhere */
         if (Tile_Classify((s16)(camera->xPos.part16.integer + entity->posX.part16.integer),
                          (s16)(camera->yPos.part16.integer + entity->posY.part16.integer)) == 3)
-            ACCEL_Y(entity) = 0x800;
+            entity->accelY.whole = 0x800;
         else
-            ACCEL_Y(entity) = 0x2000;
+            entity->accelY.whole = 0x2000;
         break;
     }
 }
 
 #define FRAME_PAIR(e) (*(u16 *)&(e)->animStep)
-#define SPEAR_FLAG(e) (*(u8 *)&e->ext.triton.thrust)
 /**
- * @brief Attack state machine (state 1): randomly thrust the spear, fire a homing
- * shot (Triton_SpawnHomingShot) or send wave particles
+ * @brief Attack state machine (state 1): randomly thrust the spear, fire a
+ * homing shot (Triton_SpawnHomingShot) or send wave particles
  * (Triton_SpawnWaveParticle); then back to state 0.
  */
 void Triton_UpdateAttack(struct EwramData_EntityData *entity)
@@ -174,7 +169,7 @@ void Triton_UpdateAttack(struct EwramData_EntityData *entity)
     case 2:
         Entity_MoveWithCollision(entity, 0x10000, 0, 0x8000, 32);
         entity->state = 0;
-        entity->subState = NEXT_STATE(entity);
+        entity->subState = entity->ext.triton.nextState;
         entity->timer = 0;
         break;
     case 10:
@@ -222,9 +217,9 @@ void Triton_UpdateAttack(struct EwramData_EntityData *entity)
             if (entity->flipX) Triton_SpawnWaveParticle(entity, 0xE0000, -0x3A0000);
             else Triton_SpawnWaveParticle(entity, -0xC0000, -0x3A0000);
         }
-        if (SPEAR_FLAG(spear))
+        if (spear->ext.triton.thrust)
         {
-            SPEAR_FLAG(entity) = 0;
+            entity->ext.triton.thrust = 0;
             Anim_StartIndexed(entity, 4, 0, 0);
             entity->subState++;
         }
@@ -237,20 +232,18 @@ void Triton_UpdateAttack(struct EwramData_EntityData *entity)
         {
             Anim_StartIndexed(entity, 1, 0, 1);
             entity->state = 0;
-            entity->subState = NEXT_STATE(entity);
+            entity->subState = entity->ext.triton.nextState;
             entity->timer = 0;
         }
         break;
     }
 }
 
-/* Triton_OnHit (hit with HP / death), generated with a template script from the
- * template of WingedSkeleton_OnHit and checked byte for byte. */
-
 /**
- * @brief 87138 | Hit: flash (hitFlashTimer = 8), subtract the damage from the HP
- * and show it; at HP <= 0 die (Enemy_DropRewards, song 0x6d, animation 0, palette into
- * 0x53E bits 3-6, timer 0x28, state 2). Same template as WingedSkeleton_OnHit.
+ * @brief 87138 | Hit: flash (hitFlashTimer = 8), subtract the damage from the
+ * HP and show it; at HP <= 0 die (Enemy_DropRewards, song 0x6d, animation 0,
+ * palette into 0x53E bits 3-6, timer 0x28, state 2). Same template as
+ * WingedSkeleton_OnHit.
  */
 void Triton_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -278,10 +271,9 @@ void Triton_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
     }
 }
 
-/* Triton spear creation. */
-#define PART_ANGLE(e) (e->ext.tritonSpear.angle)
 /* Create the Triton's spear (TritonSpear_Update) with its own affine slot,
- * hit box -3, -15, 6x6 and contact callback TritonSpear_DamagePlayerOnContact. */
+ * hit box -3, -15, 6x6 and contact callback
+ * TritonSpear_DamagePlayerOnContact. */
 struct EwramData_EntityData *Triton_CreateSpear(struct EwramData_EntityData *owner)
 {
     struct SpriteBox box;
@@ -304,8 +296,8 @@ struct EwramData_EntityData *Triton_CreateSpear(struct EwramData_EntityData *own
         }
         part->affineIndex = slot;
         part->affine = 1;
-        PART_ANGLE(part) = 0x1C000;
-        ObjAffine_SetBiased(PART_ANGLE(part), 0x10000, 0x10000, part->flipX, part->flipY, part->affineIndex);
+        part->ext.tritonSpear.angle = 0x1C000;
+        ObjAffine_SetBiased(part->ext.tritonSpear.angle, 0x10000, 0x10000, part->flipX, part->flipY, part->affineIndex);
         part->attack = owner->attack;
         if (!gEwramData->gameState.bestiaryPreview)
         {
@@ -330,7 +322,8 @@ struct EwramData_EntityData *Triton_CreateSpear(struct EwramData_EntityData *own
 
 #define PART_TARGET_ANGLE(e) ((e)->accelX.whole)
 #define PIXEL(v) ((v) < 0 ? -((-(v)) >> 16) : (v) >> 16)
-/* Triton spear update. Angle targets are derived from a point 24 pixels below the spear. */
+/* Triton spear update. Angle targets are derived from a point 24 pixels
+ * below the spear. */
 void TritonSpear_Update(struct EwramData_EntityData *spear)
 {
     struct EwramData_EntityData *owner = spear->ext.tritonSpear.owner;
@@ -370,7 +363,7 @@ void TritonSpear_Update(struct EwramData_EntityData *spear)
                     if (owner->animFrame == 13) spear->posX.whole = ownerX - 0xB0000;
                     else spear->posX.whole = ownerX - 0x130000;
                 }
-                if (*(u8 *)&owner->ext.triton.thrust)
+                if (owner->ext.triton.thrust)
                 {
                     spear->subState = 1;
                     spear->timer = 0;
@@ -395,11 +388,11 @@ void TritonSpear_Update(struct EwramData_EntityData *spear)
                 {
                     if (owner->flipX)
                     {
-                        PART_ANGLE(spear) -= 0x1000;
-                        if (PART_ANGLE(spear) <= 0xC000)
+                        spear->ext.tritonSpear.angle -= 0x1000;
+                        if (spear->ext.tritonSpear.angle <= 0xC000)
                         {
                             PlaySong(0x86);
-                            PART_ANGLE(spear) += 0x10000;
+                            spear->ext.tritonSpear.angle += 0x10000;
                             if (++spear->timer > 2)
                             {
                                 spear->subState++;
@@ -418,11 +411,11 @@ void TritonSpear_Update(struct EwramData_EntityData *spear)
                     }
                     else
                     {
-                        PART_ANGLE(spear) += 0x1000;
-                        if (PART_ANGLE(spear) > 0x2BFFF)
+                        spear->ext.tritonSpear.angle += 0x1000;
+                        if (spear->ext.tritonSpear.angle > 0x2BFFF)
                         {
                             PlaySong(0x86);
-                            PART_ANGLE(spear) -= 0x10000;
+                            spear->ext.tritonSpear.angle -= 0x10000;
                             if (++spear->timer > 2)
                             {
                                 spear->subState++;
@@ -446,16 +439,16 @@ void TritonSpear_Update(struct EwramData_EntityData *spear)
                 {
                     if (owner->flipX)
                     {
-                        PART_ANGLE(spear) -= 0x1000;
-                        if (PART_ANGLE(spear) <= PART_TARGET_ANGLE(spear)) { PART_ANGLE(spear) = PART_TARGET_ANGLE(spear); spear->subState++; }
+                        spear->ext.tritonSpear.angle -= 0x1000;
+                        if (spear->ext.tritonSpear.angle <= PART_TARGET_ANGLE(spear)) { spear->ext.tritonSpear.angle = PART_TARGET_ANGLE(spear); spear->subState++; }
                     }
                     else
                     {
-                        PART_ANGLE(spear) += 0x1000;
-                        if (PART_ANGLE(spear) >= PART_TARGET_ANGLE(spear))
+                        spear->ext.tritonSpear.angle += 0x1000;
+                        if (spear->ext.tritonSpear.angle >= PART_TARGET_ANGLE(spear))
                         {
 
-                            PART_ANGLE(spear) = PART_TARGET_ANGLE(spear);
+                            spear->ext.tritonSpear.angle = PART_TARGET_ANGLE(spear);
                             spear->subState++;
                         }
                     }
@@ -466,7 +459,7 @@ void TritonSpear_Update(struct EwramData_EntityData *spear)
                 {
                     if (++spear->timer == 11)
                     {
-                        angle = PART_ANGLE(spear);
+                        angle = spear->ext.tritonSpear.angle;
                         x = Sin(angle + 0x4000);
                         y = Sin(angle);
                         angle = 0xB0000;
@@ -477,7 +470,7 @@ void TritonSpear_Update(struct EwramData_EntityData *spear)
                     if (spear->timer > 59)
                     {
                         spear->subState++;
-                        angle = PART_ANGLE(spear);
+                        angle = spear->ext.tritonSpear.angle;
                         x = Sin(angle + 0x4000);
                         y = Sin(angle);
                         angle = 0x40000;
@@ -500,7 +493,7 @@ void TritonSpear_Update(struct EwramData_EntityData *spear)
                         if (owner->flipX) spear->posX.whole = ownerX + 0x140000;
                         else spear->posX.whole = ownerX - 0x130000;
                         spear->posY.whole = 0xF00000;
-                        PART_ANGLE(spear) = 0x1C000;
+                        spear->ext.tritonSpear.angle = 0x1C000;
                     }
                 }
                 break;
@@ -515,8 +508,8 @@ void TritonSpear_Update(struct EwramData_EntityData *spear)
                     {
                         /* Keep the shared zero to reproduce the original stores. */
                         s32 zero = 0;
-                        *(u8 *)&spear->ext.triton.thrust = 1;
-                        *(u8 *)&owner->ext.triton.thrust = zero;
+                        spear->ext.triton.thrust = 1;
+                        owner->ext.triton.thrust = zero;
                         spear->subState = zero;
                         spear->scrollWithBg = 0;
                         goto restart;
@@ -525,7 +518,7 @@ void TritonSpear_Update(struct EwramData_EntityData *spear)
                 break;
             }
         }
-        angle = PART_ANGLE(spear);
+        angle = spear->ext.tritonSpear.angle;
         x = Sin(angle + 0x4000);
         y = Sin(angle);
         angle = 0xC0000;
@@ -540,7 +533,7 @@ void TritonSpear_Update(struct EwramData_EntityData *spear)
             HitBox_SetAttack(spear, &box);
         }
         /* Reuse angle here: a separate expression changes agbcc register allocation. */
-        angle = PART_ANGLE(spear) - 0xC000;
+        angle = spear->ext.tritonSpear.angle - 0xC000;
         ObjAffine_SetBiased(angle, 0x10000, 0x10000, spear->flipX, spear->flipY, spear->affineIndex);
         if (spear->state == 1)
         {
@@ -570,11 +563,9 @@ void TritonSpear_Update(struct EwramData_EntityData *spear)
 /* Triton attacks: homing shot and wave particles. */
 #define SHOT_ACCEL(e) ((e)->accelX.whole)
 #define SHOT_MAX_SPEED(e) ((e)->accelY.whole)
-#define WAVE_ANGLE(e) (e->ext.tritonWave.angle)
-#define WAVE_AGE(e) (e->ext.tritonWave.age)
 
-/* Create the homing shot (TritonHomingShot_Update) at the owner + (x, y), starting
- * towards the side the target is on. */
+/* Create the homing shot (TritonHomingShot_Update) at the owner + (x, y),
+ * starting towards the side the target is on. */
 void Triton_SpawnHomingShot(struct EwramData_EntityData *owner, s32 x, s32 y)
 {
     struct EwramData_EntityData *shot = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, TritonHomingShot_Update);
@@ -656,8 +647,8 @@ void TritonHomingShot_Update(struct EwramData_EntityData *entity)
         Hit_CheckWithPlayer(&result, entity);
 }
 
-/* Create the wave particle (TritonWaveParticle_Update) at the owner + (x, y), its
- * starting angle depending on the owner's facing. */
+/* Create the wave particle (TritonWaveParticle_Update) at the owner + (x,
+ * y), its starting angle depending on the owner's facing. */
 void Triton_SpawnWaveParticle(struct EwramData_EntityData *owner, s32 x, s32 y)
 {
     struct EwramData_EntityData *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, TritonWaveParticle_Update);
@@ -676,12 +667,12 @@ void Triton_SpawnWaveParticle(struct EwramData_EntityData *owner, s32 x, s32 y)
         effect->drawFunc = Sprite_DrawEntity;
         if (owner->flipX)
         {
-            WAVE_ANGLE(effect) = 0x1F000;
+            effect->ext.tritonWave.angle = 0x1F000;
             effect->timer = 24;
         }
         else
         {
-            WAVE_ANGLE(effect) = 0x19000;
+            effect->ext.tritonWave.angle = 0x19000;
             effect->timer = 8;
         }
     }
@@ -695,25 +686,21 @@ void TritonWaveParticle_Update(struct EwramData_EntityData *entity)
     {
         u32 time = (u8)++entity->timer;
         if (time <= 15)
-            WAVE_ANGLE(entity) += 0x400;
+            entity->ext.tritonWave.angle += 0x400;
         else if (time <= 30)
         {
-            WAVE_ANGLE(entity) -= 0x400;
+            entity->ext.tritonWave.angle -= 0x400;
             if (time > 29) entity->timer = 0;
         }
-        EntitySetVelocityFromAngle(entity, WAVE_ANGLE(entity), 0x10000);
+        EntitySetVelocityFromAngle(entity, entity->ext.tritonWave.angle, 0x10000);
         EntityMove(entity);
-        entity->hidden = Entity_GetVisibilityPattern(60 - WAVE_AGE(entity));
-        if (WAVE_AGE(entity)++ > 59)
+        entity->hidden = Entity_GetVisibilityPattern(60 - entity->ext.tritonWave.age);
+        if (entity->ext.tritonWave.age++ > 59)
             EntityDelete(entity);
         else if (EntityIsOutsideScreen(entity, 1))
             EntityDelete(entity);
     }
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   TritonSpear_DamagePlayerOnContact = DevilPart_DamagePlayerOnContact */
 
 /**
  * @brief 87C24 | Same as DevilPart_DamagePlayerOnContact.
@@ -745,7 +732,8 @@ void TritonHomingShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     entity->timer = 0xFA;
     Player_ApplyContactDamage(&effect);
 }
-/* Only set timer to 0xFA (callbacks registered with TritonHomingShot_DamagePlayerOnContact). */
+/* Only set timer to 0xFA (callbacks registered with
+ * TritonHomingShot_DamagePlayerOnContact). */
 void TritonHomingShot_OnHit(struct EwramData_EntityData *entity)
 {
     entity->timer = 0xFA;
@@ -770,12 +758,6 @@ void TritonSpear_SpawnEffect(struct EwramData_EntityData *owner, s32 x, s32 y)
         effect->drawFunc = Sprite_DrawEntity;
     }
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Triton_LoadGraphics = LegionWalkingCorpse_LoadGraphics
- *   Triton_DamagePlayerOnContact = Enemy_DamagePlayerOnContact
- *   TritonEffect_Update = GolemIdleEffect_Update */
 
 /**
  * @brief 87D24 | Same as LegionWalkingCorpse_LoadGraphics.

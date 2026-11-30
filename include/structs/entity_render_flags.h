@@ -11,7 +11,6 @@
  * agbcc does not support the anonymous union needed to expose both views
  * under the current field names. A macro also preserves the caller's
  * address/result temporaries; an inline getter changes their allocation.
- * This view documents the observed layout, not the original source spelling.
  */
 enum {
     ENTITY_RENDER_FLAGS_OFFSET = 0x58

@@ -31,13 +31,9 @@ extern s32 (*gSpriteDrawFunc)(struct EwramData_EntityData *entity);
 extern u8 gSpriteDrawArmCode[];
 extern u8 gSpriteDrawAffineArmCode[];
 
-struct Matrix2_2 { s32 m[4]; };
 struct ObjEntry;
-extern void (*gObjAffineGetMatrixFunc)(struct Matrix2_2 *, s32);
-extern void (*gMatrixMultiplyVec2Func)(s32 *, struct Matrix2_2 *, s32 *);
-
-/* Upstream functions 0x08039340..0x0803981F from the previously unlinked
- * this file, now linked as matching C. */
+extern void (*gObjAffineGetMatrixFunc)(struct Matrix2 *, s32);
+extern void (*gMatrixMultiplyVec2Func)(s32 *, struct Matrix2 *, s32 *);
 
 /**
  * @brief 39340 | Reset the graphics cache
@@ -67,7 +63,7 @@ void ObjGfx_Init(void)
 
     for (i = 0; i < 6; i++)
     {
-        gEwramData->objGfxSetFrames[i] = &gEwramData->objGfxFrameBuffers[i]; // TODO: storing address?
+        gEwramData->objGfxSetFrames[i] = &gEwramData->objGfxFrameBuffers[i];
     }
 }
 
@@ -333,7 +329,7 @@ s32 Sprite_DrawParts(struct EwramData_EntityData *entity)
 /* Draw one entity's sprite parts through an affine matrix (rotated/scaled OAM). */
 struct ObjEntry;
 
-static inline void Rotate(s32 *dst, s32 *src, s32 *origin, struct Matrix2_2 *matrix, s32 shape, s32 size, s32 doubled)
+static inline void Rotate(s32 *dst, s32 *src, s32 *origin, struct Matrix2 *matrix, s32 shape, s32 size, s32 doubled)
 {
     s32 temp[2];
     s32 extentX = sUnk_080E29A0[shape][size][0];
@@ -371,7 +367,7 @@ static inline void Rotate(s32 *dst, s32 *src, s32 *origin, struct Matrix2_2 *mat
  */
 s32 Sprite_DrawPartsAffine(struct EwramData_EntityData *entity)
 {
-    struct Matrix2_2 matrix;
+    struct Matrix2 matrix;
     s32 origin[2];
     s32 position[2];
     s32 result[2];
@@ -455,10 +451,6 @@ s32 Sprite_DrawPartsAffine(struct EwramData_EntityData *entity)
     }
     return 1;
 }
-
-/* Upstream functions 0x08039DC0..0x0803ACDF from the previously unlinked
- * this file, now linked as matching C.
- * Sprite_DrawParts/Sprite_DrawPartsAffine (no upstream C yet) stay in asm/this file.s. */
 
 /**
  * @brief 39DC0 | Reset the graphics cache and all sprite slots
@@ -954,7 +946,6 @@ s32 Sprite_Draw(struct EwramData_EntityData *entity)
         }
     }
 
-    // TODO: unk_526 needs to be s16 for this to work
     // if (entity->posX.part16.integer < -0x40 || entity->posX.part16.integer > 0x130)
     if ((((entity->posX.part16.integer + 0x40) << 0x10) > 0x01700000U))
     {
@@ -981,9 +972,6 @@ s32 Sprite_Draw(struct EwramData_EntityData *entity)
     }
     return result;
 }
-
-/* Sprite_BuildSingle: single-part variant of Sprite_DrawParts that writes one OAM entry to
- * gEwramData->singleSpriteOam and its offset to singleSpriteX/4; matched. */
 
 /**
  * @brief 3ACE0 | Build the OAM template of a one-part sprite
@@ -1053,10 +1041,6 @@ s32 Sprite_BuildSingle(struct EwramData_EntityData *entity)
     return 1;
 }
 
-/* Upstream functions 0x0803AEFC..0x0803B183 from the previously unlinked
- * this file, now linked as matching C.
- * Sprite_BuildSingle and ObjGfx_RestoreState (no upstream C yet) stay in asm. Hard-coded
- * ROM addresses of the draft were replaced by data labels. */
 
 struct SingleSpriteOamView {
     u8 attribute0Low;
@@ -1197,8 +1181,6 @@ s32 ObjGfx_SaveState(void)
     return 0;
 }
 
-/* ObjGfx_RestoreState: matched (row-copy inlines as in this file,
-   return 0 at the end, i = 0 before slot, separate list variables for case 1/2). */
 /* Reload all sprite graphics slots into VRAM after the slot table was saved. */
 
 static inline s32 IsColor256_2(void)
@@ -1309,11 +1291,6 @@ s32 ObjGfx_RestoreState(void)
     }
     return 0;
 }
-
-/* Upstream functions 0x0803B66C..0x0803DB6B from the previously unlinked
- * this file, now linked; split at 0x0803C294 and 0x0803C49C.
- * Hard-coded ROM addresses of the draft were replaced by data
- * labels sSpriteSheetDefault1/80/90. */
 
 /**
  * @brief Copy the tiles of one animation frame (decompressing LZ77 data when
@@ -1785,7 +1762,7 @@ void Palette_BlendSlotsAndColor(struct PaletteBuffer *buffer)
  *
  * Slots that are active, running and pending move by 'step'; a slot that
  * reaches targetWeight is clamped and leaves pendingMask. Does nothing while
- * the game is paused (paused).
+ * the game is paused.
  *
  * @param buffer objPalette or bgPalette
  */
@@ -1877,7 +1854,8 @@ void Palette_UpdateFades(void)
 }
 
 /**
- * @brief 3BEEC | Clear both palette buffers, palette animations and the invert effect
+ * @brief 3BEEC | Clear both palette buffers, palette animations and the invert
+ * effect
  */
 void Palette_Init(void)
 {
@@ -1890,7 +1868,8 @@ void Palette_Init(void)
 }
 
 /**
- * @brief 3BF60 | Upload changed output palettes to palette RAM (called in VBlank)
+ * @brief 3BF60 | Upload changed output palettes to palette RAM (called in
+ * VBlank)
  */
 void Palette_TransferToPalram(void)
 {

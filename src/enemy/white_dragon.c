@@ -22,7 +22,6 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 
-
 void WhiteDragon_UpdateIdle(struct EwramData_EntityData *);
 void WhiteDragon_UpdateAttack(struct EwramData_EntityData *);
 void WhiteDragon_UpdateRecoil(struct EwramData_EntityData *);
@@ -204,11 +203,10 @@ void EnemyWhiteDragonCreate(struct EwramData_EntityData *entity)
     entity->state=demo;
 }
 
-/* Idle oscillation, target detection and selection of the attack sequence. */
 /**
- * @brief Idle state (state 0, also the bestiary preview state 4): sway the head on
- * its neck path, record the position history for the neck segments and
- * start the attack (state 1) when the target is in reach.
+ * @brief Idle state (state 0, also the bestiary preview state 4): sway the head
+ * on its neck path, record the position history for the neck segments and start
+ * the attack (state 1) when the target is in reach.
  */
 void WhiteDragon_UpdateIdle(struct EwramData_EntityData *entity)
 {
@@ -311,8 +309,6 @@ void WhiteDragon_UpdateIdle(struct EwramData_EntityData *entity)
 #define SPIN_SPEED(e) ((e)->velY.part16.fraction)
 #define SPIN(e) ((e)->velX.part16.fraction)
 #define HEAD_ANGLE(e) ((e)->velX.part16.integer)
-#define SWAY(e) (e->ext.whiteDragon.sway)
-#define SWAY_PHASE(e) (e->ext.whiteDragon.swayPhase)
 #define SWEEP_DIR(e) ((e)->accelX.part16.fraction)
 #define SHOT_ANGLE(e) ((e)->accelX.part16.integer)
 
@@ -343,19 +339,19 @@ void WhiteDragon_UpdateAttack(register struct EwramData_EntityData *entity)
         SPIN(entity)+=SPIN_SPEED(entity);
         for(i=99;i>0;i--) history[i]=history[i-1];
         history[0]=SPIN(entity);
-        if(SWAY(entity)>0)
+        if(entity->ext.whiteDragon.sway>0)
         {
-            SWAY(entity)-=2;
+            entity->ext.whiteDragon.sway-=2;
             changing++;
-            if(SWAY(entity)<0) SWAY(entity)=0;
+            if(entity->ext.whiteDragon.sway<0) entity->ext.whiteDragon.sway=0;
         }
-        if((u16)SWAY_PHASE(entity)>0x8000)
+        if((u16)entity->ext.whiteDragon.swayPhase>0x8000)
         {
-            if((u16)SWAY_PHASE(entity)<0xFEB0)
-            { SWAY_PHASE(entity)+=320; changing++; }
+            if((u16)entity->ext.whiteDragon.swayPhase<0xFEB0)
+            { entity->ext.whiteDragon.swayPhase+=320; changing++; }
         }
-        else if((u16)SWAY_PHASE(entity)<0x7EB0)
-        { SWAY_PHASE(entity)+=320; changing++; }
+        else if((u16)entity->ext.whiteDragon.swayPhase<0x7EB0)
+        { entity->ext.whiteDragon.swayPhase+=320; changing++; }
         dx=entity->ext.whiteDragonAim.x-(entity->ext.whiteDragon.anchorX+(s16)entity->ext.whiteDragon.offsetX);
         dy=entity->ext.whiteDragonAim.y-(entity->ext.whiteDragon.anchorY+entity->ext.whiteDragon.offsetY);
         target=ArcTan2Wide((s16)dx,(s16)dy);
@@ -446,7 +442,6 @@ void WhiteDragon_UpdateAttack(register struct EwramData_EntityData *entity)
     }
 }
 
-/* Ease two motion parameters back to rest and leave the reaction state. */
 /**
  * @brief Recoil state (state 3): pull the neck in for 30 frames, then back to
  * state 0.
@@ -469,7 +464,6 @@ void WhiteDragon_UpdateRecoil(struct EwramData_EntityData *entity)
     }
 }
 
-/* Collapse the body's oscillation while shifting its angle history. */
 /**
  * @brief Death motion (state 2): shrink the neck path and let the head sag,
  * throwing sparks (WhiteDragon_SpawnSpark).
@@ -557,8 +551,6 @@ void WhiteDragon_Draw(struct EwramData_EntityData *entity)
     Sprite_DrawEntity(entity);
 }
 
-/* Body segments sample older angles from the head's motion history. */
-#define SEGMENT(e) (*(s8 *)&e->ext.whiteDragonSegment.index)
 /**
  * @brief Draw function of a neck segment: place it along the owner's (type 11)
  * neck path, 8 px apart (6 while dying), then draw it.
@@ -576,10 +568,10 @@ void WhiteDragonSegment_Draw(struct EwramData_EntityData *entity)
         if(state==2) spacing=6;
         entity->posX.part16.integer=owner->ext.whiteDragon.anchorX-camera->xPos.part16.integer+owner->ext.whiteDragon.offsetX;
         entity->posY.part16.integer=owner->ext.whiteDragon.anchorY-camera->yPos.part16.integer+owner->ext.whiteDragon.offsetY;
-        wave=(Sin(history[(SEGMENT(entity)+1)*spacing])*owner->ext.whiteDragon.sway)/4096;
+        wave=(Sin(history[(entity->ext.whiteDragonSegment.index+1)*spacing])*owner->ext.whiteDragon.sway)/4096;
         sway=Sin((u16)owner->ext.whiteDragon.swayPhase)/16;
-        x=FIXED_INTEGER(Sin(owner->velX.part16.integer+wave+sway+0x4000)*owner->velY.part16.integer*(9-SEGMENT(entity))/10);
-        y=FIXED_INTEGER(Sin(owner->velX.part16.integer+wave+sway)*owner->velY.part16.integer*(9-SEGMENT(entity))/10);
+        x=FIXED_INTEGER(Sin(owner->velX.part16.integer+wave+sway+0x4000)*owner->velY.part16.integer*(9-entity->ext.whiteDragonSegment.index)/10);
+        y=FIXED_INTEGER(Sin(owner->velX.part16.integer+wave+sway)*owner->velY.part16.integer*(9-entity->ext.whiteDragonSegment.index)/10);
         entity->posX.part16.integer+=x;
         entity->posY.part16.integer+=y;
         Sprite_DrawEntity(entity);
@@ -587,7 +579,8 @@ void WhiteDragonSegment_Draw(struct EwramData_EntityData *entity)
     else EntityDelete(entity);
 }
 
-/* Apply damage and choose full destruction or a short reaction to selected attacks. */
+/* Apply damage and choose full destruction or a short reaction to selected
+ * attacks. */
 void WhiteDragon_OnHit(struct EwramData_EntityData *entity,struct EwramData_EntityData *attacker,u16 *info)
 {
     s32 power=Player_CalculateAttackPower(info[2]);
@@ -623,13 +616,12 @@ void WhiteDragon_OnHit(struct EwramData_EntityData *entity,struct EwramData_Enti
 }
 
 /* Linked body segments follow the owner's palette and stagger their destruction.
- * The r6 visibility pointer preserves agbcc's field-pointer allocation.
- * This constraint does not establish original source spelling. */
+ * The r6 visibility pointer preserves agbcc's field-pointer allocation. */
 #define STATE_WORD(e) (*(u16 *)&(e)->state)
 struct SegmentFlags { u8 slot:5; u8 hidden:1; u8 flipX:1; u8 flipY:1; };
 /**
- * @brief Neck segment update: copy the owner's (type 11) visibility and palette,
- * throw sparks while it dies; delete when the owner is gone.
+ * @brief Neck segment update: copy the owner's (type 11) visibility and
+ * palette, throw sparks while it dies; delete when the owner is gone.
  */
 void WhiteDragonSegment_Update(struct EwramData_EntityData *entity)
 {
@@ -644,17 +636,17 @@ void WhiteDragonSegment_Update(struct EwramData_EntityData *entity)
         if (STATE_WORD(owner)==0x102)
         {
             visibility->hidden = 0;
-            if (SEGMENT(entity)<=5 && !(owner->timer & 7))
+            if (entity->ext.whiteDragonSegment.index<=5 && !(owner->timer & 7))
                 WhiteDragon_SpawnSpark(entity,entity->posX.whole,entity->posY.whole,entity->spriteLayer-1);
-            if ((owner->timer>>2)==SEGMENT(entity)+1)
+            if ((owner->timer>>2)==entity->ext.whiteDragonSegment.index+1)
             {
                 WhiteDragon_SpawnDeathPiece(entity,entity->posX.whole,entity->posY.whole,3);
                 EntityDelete(entity);
                 return;
             }
         }
-        if (STATE_WORD(owner)==2 && SEGMENT(entity)<=5 &&
-           owner->timer<(10-SEGMENT(entity))*8 && !(owner->timer & 7))
+        if (STATE_WORD(owner)==2 && entity->ext.whiteDragonSegment.index<=5 &&
+           owner->timer<(10-entity->ext.whiteDragonSegment.index)*8 && !(owner->timer & 7))
             WhiteDragon_SpawnSpark(entity,entity->posX.whole,entity->posY.whole,entity->spriteLayer-1);
         if (!Enemy_IsStunnedNoFlash(owner))
             Anim_Update(entity);
@@ -663,7 +655,6 @@ void WhiteDragonSegment_Update(struct EwramData_EntityData *entity)
         EntityDelete(entity);
 }
 
-/* Spawn a projectile along the head's current direction. */
 /**
  * @brief Spawn a breath fireball from the head in its aim direction (sound 0x77
  * at the caller).
@@ -698,7 +689,8 @@ void WhiteDragon_SpawnBreath(struct EwramData_EntityData *owner)
     }
 }
 
-/* A projectile changes size, slows down and expires through five animation phases. */
+/* A projectile changes size, slows down and expires through five animation
+ * phases. */
 void WhiteDragonBreath_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
@@ -780,8 +772,6 @@ set_boxes:
     }
 }
 
-/* WhiteDragonBreath_EnableHitBoxes (hit boxes). */
-
 /**
  * @brief 777B0 | Activate box slot 8 with WhiteDragonBreath_DamagePlayerOnContact and set both boxes to
  * the bytes of 0x0808FCFC (x -4, y -4, w 8, h 8 - not a ROM address);
@@ -798,7 +788,6 @@ void WhiteDragonBreath_EnableHitBoxes(struct EwramData_EntityData *entity)
     entity->hit.flags |= HIT_NO_DAMAGE;
 }
 
-/* Short lived sparks emitted by the linked body. */
 /**
  * @brief Spawn a short spark at (x, y) on layer, randomly flipped
  * (WhiteDragonSpark_Update, 9 frames).
@@ -826,7 +815,6 @@ void WhiteDragon_SpawnSpark(struct EwramData_EntityData *owner,s32 x,s32 y,s32 l
     }
 }
 
-/* Create a spark that converges on a camera independent target. */
 /**
  * @brief Spawn a charge particle near (x, y) that converges on the mouth over 8
  * frames before the breath (WhiteDragonChargeParticle_Update).
@@ -874,7 +862,6 @@ void WhiteDragonChargeParticle_Update(struct EwramData_EntityData *entity)
         EntityDelete(entity);
 }
 
-/* Falling debris released by a body segment. */
 /**
  * @brief Spawn a falling death piece (frame) at (x, y) facing like owner
  * (WhiteDragonPiece_Update).
@@ -902,11 +889,9 @@ void WhiteDragon_SpawnDeathPiece(struct EwramData_EntityData *owner,s32 x,s32 y,
     }
 }
 
-/* White Dragon helpers 0x08077B3C..0x08077CBB (graphics shared with Quezlcoatl). */
-
 /**
- * @brief 77B3C | Give projectile the White Dragon / Quezlcoatl graphics (palette row of
- * entity), frame 5; 0 when no graphics slot is free.
+ * @brief 77B3C | Give projectile the White Dragon / Quezlcoatl graphics
+ * (palette row of entity), frame 5; 0 when no graphics slot is free.
  */
 u8 WhiteDragonBreath_LoadGraphics(struct EwramData_EntityData *entity, struct EwramData_EntityData *projectile)
 {
@@ -921,7 +906,8 @@ u8 WhiteDragonBreath_LoadGraphics(struct EwramData_EntityData *entity, struct Ew
 }
 
 /**
- * @brief 77B80 | Player_ApplyContactDamage with (attack, 2, 0, 1) at the entity position.
+ * @brief 77B80 | Player_ApplyContactDamage with (attack, 2, 0, 1) at the entity
+ * position.
  */
 void WhiteDragonBreath_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -975,7 +961,8 @@ u8 WhiteDragon_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 77C8C | Player_ApplyContactDamage with (attack, 0, 0, 1) at the entity position.
+ * @brief 77C8C | Player_ApplyContactDamage with (attack, 0, 0, 1) at the entity
+ * position.
  */
 void WhiteDragon_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {

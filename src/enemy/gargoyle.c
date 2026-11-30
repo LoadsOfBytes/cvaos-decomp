@@ -24,9 +24,6 @@ u8 Gargoyle_LoadGraphics(struct EwramData_EntityData *entity);
 void Gargoyle_DamagePlayerOnContact(struct EwramData_EntityData *entity);
 void Gargoyle_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
 
-/* Decompiled locally from the original assembly (variant of an already
- * decompiled function). */
-
 /* States of Triton (entity->state), named after the update function the dispatcher calls. */
 enum {
     TRITON_STATE_MOVE = 0,
@@ -243,11 +240,6 @@ u8 Gargoyle_LoadGraphics(struct EwramData_EntityData *entity)
     return 1;
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Gargoyle_DamagePlayerOnContact = Enemy_DamagePlayerOnContact
- * Gargoyle/Triton update and creation. */
-
 /**
  * @brief 86964 | Same as Enemy_DamagePlayerOnContact.
  */
@@ -256,7 +248,8 @@ void Gargoyle_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     Entity_DamagePlayerOnContact(entity, 0, 0, 0);
 }
 
-/* Gargoyle: dispatch the AI state, a knocked-back state and the display state. */
+/* Gargoyle: dispatch the AI state, a knocked-back state and the display
+ * state. */
 void EnemyGargoyleUpdate(struct EwramData_EntityData *entity)
 {
     u8 collision[16];
@@ -312,7 +305,8 @@ void EnemyTritonUpdate(struct EwramData_EntityData *entity)
     Enemy_CheckHitPlayer(entity);
 }
 
-/* Create the Triton with its spear (Triton_CreateSpear) and contact callbacks. */
+/* Create the Triton with its spear (Triton_CreateSpear) and contact
+ * callbacks. */
 void EnemyTritonCreate(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *spear;

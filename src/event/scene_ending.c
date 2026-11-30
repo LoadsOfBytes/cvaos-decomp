@@ -24,7 +24,6 @@
 struct OrbitPoint { u16 angle; u8 radiusX,radiusY; u16 scale; u16 padding; };
 extern struct OrbitPoint sEventSceneEndingOrbitPoints[];
 
-/* Set up, play and fade the background transformation scene. */
 /**
  * @brief Event scene 30 sequence: set up the BG layers and graphics, run
  * EventSceneEnding_UpdateTransformation with brightness fade-in, wait, fade
@@ -95,7 +94,6 @@ s32 EventSceneEnding_PlayTransformation(struct EwramData_EntityData *entity)
     return done;
 }
 
-/* Allocate a shared effect, optionally reserving an affine sprite slot. */
 /**
  * @brief Create an effect sprite entity of event scene 30 (graphics
  * sEventSceneEndingGfx, palette 14), optionally with an affine slot at scale
@@ -182,7 +180,6 @@ void EventSceneEndingOrbitFragment_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Place nine timed affine fragments from the owner's saved origin. */
 /**
  * @brief Spawn the nine delayed fragments of sEventSceneEndingTimedFragments
  * (EventSceneEndingOrbitFragment_Update) around the owner position.
@@ -209,7 +206,6 @@ void EventSceneEnding_SpawnOrbitFragments(struct EwramData_EntityData *owner)
     }
 }
 
-/* Falling, orbiting, delayed release, then shrinking flight. */
 /**
  * @brief Fall, then bob on a sine until the owner sets flag 2, then leave.
  */
@@ -265,7 +261,6 @@ void EventSceneEndingFloatingFragment_Update(struct EwramData_EntityData *entity
     EVENT30_EFFECT_ANGLE(entity)+=0x200;
 }
 
-/* Create a falling affine particle linked to the parent's entity slot. */
 /**
  * @brief Spawn a falling then floating fragment
  * (EventSceneEndingFloatingFragment_Update) at (x, y) with a random frame.
@@ -291,10 +286,9 @@ void EventSceneEnding_SpawnFloatingFragment(struct EwramData_EntityData *owner,s
     }
 }
 
-/* Allocate a directional fragment with selectable frame families. */
 /**
- * @brief Spawn a drifting fragment (EventSceneEndingEffect_UpdateBallistic) at (x,
- * y), mirrored when reverse is set.
+ * @brief Spawn a drifting fragment (EventSceneEndingEffect_UpdateBallistic) at
+ * (x, y), mirrored when reverse is set.
  */
 struct EwramData_EntityData *EventSceneEnding_SpawnDriftFragment(s16 x,s16 y,s32 reverse,s32 alternate)
 {
@@ -325,7 +319,6 @@ struct EwramData_EntityData *EventSceneEnding_SpawnDriftFragment(s16 x,s16 y,s32
     return effect;
 }
 
-/* Delayed accelerated flight; retire outside the scene's bounds. */
 /**
  * @brief After its delay, show the spark and move it with acceleration; delete
  * outside the box.
@@ -450,8 +443,8 @@ static inline void flashAt4(s16 x,s16 y,s32 animation)
 }
 /**
  * @brief Emitter callback 0 of EventSceneEnding_UpdateTransformation: after the
- * step delays of sEventSceneEndingBurstPositions spawn spark bursts at the listed
- * positions.
+ * step delays of sEventSceneEndingBurstPositions spawn spark bursts at the
+ * listed positions.
  */
 void EventSceneEndingEmitterA_Update(struct EwramData_EntityData *entity)
 {
@@ -487,10 +480,9 @@ void EventSceneEndingEmitterA_Update(struct EwramData_EntityData *entity)
     if(entity->stage==15)entity->deleteRequested=1;
 }
 
-/* Sequence ten timed effects with a small independent positional jitter. */
 /**
- * @brief Emitter callback 1: step through sEventSceneEndingEmitterBSteps spawning small spark
- * bursts.
+ * @brief Emitter callback 1: step through sEventSceneEndingEmitterBSteps
+ * spawning small spark bursts.
  */
 void EventSceneEndingEmitterB_Update(struct EwramData_EntityData *entity)
 {
@@ -535,9 +527,9 @@ void EventSceneEndingEmitterB_Update(struct EwramData_EntityData *entity)
     if(entity->stage==10)entity->deleteRequested=1;
 }
 
-/* Five fixed effect positions, each activated after its own delay. */
 /**
- * @brief Emitter callback 2: step through sEventSceneEndingEmitterCSequence spawning spark bursts.
+ * @brief Emitter callback 2: step through sEventSceneEndingEmitterCSequence
+ * spawning spark bursts.
  */
 void EventSceneEndingEmitterC_Update(struct EwramData_EntityData *entity)
 {
@@ -562,10 +554,9 @@ void EventSceneEndingEmitterC_Update(struct EwramData_EntityData *entity)
     if(entity->stage==5)entity->deleteRequested=1;
 }
 
-/* Sequence ten timed effects with a small independent positional jitter. */
 /**
- * @brief Emitter callback 3: step through sEventSceneEndingEmitterDSteps spawning small spark
- * bursts.
+ * @brief Emitter callback 3: step through sEventSceneEndingEmitterDSteps
+ * spawning small spark bursts.
  */
 void EventSceneEndingEmitterD_Update(struct EwramData_EntityData *entity)
 {
@@ -610,9 +601,9 @@ void EventSceneEndingEmitterD_Update(struct EwramData_EntityData *entity)
     if(entity->stage==10)entity->deleteRequested=1;
 }
 
-/* Timed sequence of five animated effect entities. */
 /**
- * @brief Emitter callback 4: step through sEventSceneEndingEmitterESequence spawning flashes.
+ * @brief Emitter callback 4: step through sEventSceneEndingEmitterESequence
+ * spawning flashes.
  */
 void EventSceneEndingEmitterE_Update(struct EwramData_EntityData *entity)
 {
@@ -652,7 +643,6 @@ void EventSceneEndingEmitterE_Update(struct EwramData_EntityData *entity)
     if(entity->stage==5)entity->deleteRequested=1;
 }
 
-/* Emit four accelerating fragments at four-frame intervals. */
 /**
  * @brief After its delay, spawn spinning pieces
  * (EventSceneEndingEffect_UpdateSpinning) with random frames.
@@ -698,7 +688,6 @@ void EventSceneEndingPieceEmitter_Update(struct EwramData_EntityData *entity)
     if(entity->stage==4)entity->deleteRequested=1;
 }
 
-/* Expanding orbit, parent-triggered release, drift, then affine fade-out. */
 /**
  * @brief Place a ring point on its ellipse around its centre and follow the
  * owner phases.
@@ -748,7 +737,6 @@ void EventSceneEndingOrbitRing_Update(struct EwramData_EntityData *entity)
     ObjAffine_Set(EVENT30_EFFECT_ANGLE(entity),entity->ext.event30Effect.scale,entity->ext.event30Effect.scale,0,0,entity->affineIndex);
 }
 
-/* Scatter twenty expanding orbit particles around a saved origin. */
 /**
  * @brief Spawn the twenty ring points of sEventSceneEndingOrbitPoints
  * (EventSceneEndingOrbitRing_Update) around (x, y).
@@ -801,7 +789,6 @@ void EventSceneEnding_SpawnOrbitRing(struct EwramData_EntityData *owner,u16 x,u1
     }while(index<=19);
 }
 
-/* Emit four accelerating fragments at four-frame intervals. */
 /**
  * @brief Unreferenced variant of EventSceneEndingPieceEmitter_Update using
  * EventSceneEndingEffect_UpdateSpinningKeepSlot.
@@ -848,7 +835,6 @@ void EventSceneEndingPieceEmitterAlt_Update(struct EwramData_EntityData *entity)
     if(entity->stage==5)entity->deleteRequested=1;
 }
 
-/* Allocate a directional fragment with selectable frame families. */
 /**
  * @brief Unreferenced: as EventSceneEnding_SpawnDriftFragment with a faster
  * horizontal start velocity.
@@ -885,7 +871,6 @@ struct EwramData_EntityData *EventSceneEnding_SpawnFastDriftFragment(u16 x, u16 
     return effect;
 }
 
-/* Parent-linked affine effect: attachment, release, sparks and departure. */
 /**
  * @brief Central effect: follow the owner timer, spawn spark bursts at set
  * times and scale with the owner radius.
@@ -916,15 +901,15 @@ void EventSceneEndingCenterEffect_Update(struct EwramData_EntityData *entity)
             break;
         }
         if(entity->timer<30)entity->timer++;
-        entity->posX.part16.integer=(*(s8 *)&owner->ext.event30.jitterX-24)+owner->ext.event30.centerX;
-        entity->posY.part16.integer=(owner->ext.event30.centerY-72)+(s8)EVENT30_JITTER_Y(owner)+(u8)(entity->timer/10);
+        entity->posX.part16.integer=(owner->ext.event30.jitterX-24)+owner->ext.event30.centerX;
+        entity->posY.part16.integer=(owner->ext.event30.centerY-72)+owner->ext.event30.jitterY+(u8)(entity->timer/10);
         break;
     case 1:
         if(entity->timer<20)entity->timer++;
         if(owner->ext.event30.timer==160)
         {entity->timer=0;entity->state++;break;}
-        { s32 dx=*(s8 *)&owner->ext.event30.jitterX; dx-=24; entity->posX.part16.integer=dx+owner->ext.event30.centerX+offsets[entity->timer]; }
-        entity->posY.part16.integer=(owner->ext.event30.centerY-72)+(s8)EVENT30_JITTER_Y(owner)+(u8)(entity->timer/10);
+        { s32 dx=owner->ext.event30.jitterX; dx-=24; entity->posX.part16.integer=dx+owner->ext.event30.centerX+offsets[entity->timer]; }
+        entity->posY.part16.integer=(owner->ext.event30.centerY-72)+owner->ext.event30.jitterY+(u8)(entity->timer/10);
         break;
     case 2:
         entity->posX.whole+=entity->velX.whole;
@@ -971,7 +956,6 @@ void EventSceneEndingCenterEffect_Update(struct EwramData_EntityData *entity)
     ObjAffine_Set(EVENT30_EFFECT_ANGLE(entity),scale,scale,0,0,entity->affineIndex);
 }
 
-/* Allocate an affine effect attached to an owner's entity slot. */
 /**
  * @brief Create the central effect sprite (EventSceneEndingCenterEffect_Update)
  * attached to the owner.
@@ -1020,8 +1004,8 @@ void EventSceneEnding_CreateCenterEffect(struct EwramData_EntityData *owner)
 }
 
 /* Follow the parent, release, accelerate and retire the affine effect. */
-#define ATTACH_X(e,p) ((e)->posX.part16.integer=(*(s8 *)&p->ext.event30.jitterX-48)+p->ext.event30.centerX)
-#define ATTACH_Y(e,p) ((e)->posY.part16.integer=(s16)((s8)EVENT30_JITTER_Y((p))+8)+p->ext.event30.centerY)
+#define ATTACH_X(e,p) ((e)->posX.part16.integer=(p->ext.event30.jitterX-48)+p->ext.event30.centerX)
+#define ATTACH_Y(e,p) ((e)->posY.part16.integer=(s16)(p->ext.event30.jitterY+8)+p->ext.event30.centerY)
 /**
  * @brief Halo: follow the owner, switch frame and scale with the owner radius.
  */
@@ -1085,7 +1069,6 @@ void EventSceneEndingHalo_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Allocate an affine effect attached to an owner's entity slot. */
 /**
  * @brief Create the halo sprite (EventSceneEndingHalo_Update) attached to the
  * owner.
@@ -1118,8 +1101,8 @@ void EventSceneEnding_CreateHalo(struct EwramData_EntityData *owner)
         effect->affine=1;
         ObjAffine_Set(0x10000,effect->ext.event30Effect.scale,effect->ext.event30Effect.scale,0,zero,effect->affineIndex);
         effect->ext.event30Fragment.phase=zero;
-        effect->posX.part16.integer=(*(s8 *)&owner->ext.event30.jitterX-48)+owner->ext.event30.centerX;
-        effect->posY.part16.integer=(s16)((s8)EVENT30_JITTER_Y(owner)+8)+owner->ext.event30.centerY;
+        effect->posX.part16.integer=(owner->ext.event30.jitterX-48)+owner->ext.event30.centerX;
+        effect->posY.part16.integer=(s16)(owner->ext.event30.jitterY+8)+owner->ext.event30.centerY;
         effect->velX.whole=-1000;
         effect->velY.whole=0x1000;
         effect->accelX.whole=-0x800;
@@ -1131,10 +1114,9 @@ void EventSceneEnding_CreateHalo(struct EwramData_EntityData *owner)
     }
 }
 
-/* Progress through six timed palette transitions. */
 /**
- * @brief Advance the six-step BG/OBJ palette transition of sEventSceneEndingPaletteTransitions by its
- * durations.
+ * @brief Advance the six-step BG/OBJ palette transition of
+ * sEventSceneEndingPaletteTransitions by its durations.
  */
 void EventSceneEnding_StepPaletteTransition(struct EwramData_EntityData *entity)
 {

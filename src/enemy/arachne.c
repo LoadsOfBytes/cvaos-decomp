@@ -80,12 +80,12 @@ void EnemyArachneUpdate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 799FC | Arachne create: six legs Entity_CreateObject(ArachneLegs_Update) with
- * graphics sArachneSpriteSheet, odd ones in front (palette +1, animFrame 0x19) and
- * even ones behind (0x15), leg index in unk_504 and velX (i / 2 * 7) << 16
- * as the spread; frozen time gives state 4, otherwise box slot 8
- * (Hit_EnableContact), Entity_UpdateBoxes / Entity_SnapToGround and state 0. A failed
- * allocation deletes it.
+ * @brief 799FC | Arachne create: six legs
+ * Entity_CreateObject(ArachneLegs_Update) with graphics sArachneSpriteSheet,
+ * odd ones in front (palette +1, animFrame 0x19) and even ones behind (0x15),
+ * leg index in unk_504 and velX (i / 2 * 7) << 16 as the spread; frozen time
+ * gives state 4, otherwise box slot 8 (Hit_EnableContact), Entity_UpdateBoxes /
+ * Entity_SnapToGround and state 0. A failed allocation deletes it.
  */
 void EnemyArachneCreate(struct EwramData_EntityData *entity)
 {
@@ -141,9 +141,6 @@ void EnemyArachneCreate(struct EwramData_EntityData *entity)
     entity->state = ARACHNE_STATE_WALK;
 }
 
-/* Idle gait and transitions between approaching, retreating and attacking. */
-#define GAIT(e) (e->ext.arachne.gait)
-#define WAIT(e) (e->ext.arachne.wait)
 /**
  * @brief Walk state machine (state 0): wake when the target is in the 160 x 160
  * box or the Arachne is damaged, then crawl with the gait tables toward or
@@ -160,15 +157,15 @@ void Arachne_UpdateWalk(struct EwramData_EntityData *entity)
         entity->flipX=Entity_IsTargetRight(entity);
         if(Target_IsInRect((s16)(entity->posX.part16.integer-80),(s16)(entity->posY.part16.integer-80),160,160) || Enemy_IsDamaged(entity))
         {
-            entity->subState=1; GAIT(entity)=1;
+            entity->subState=1; entity->ext.arachne.gait=1;
             entity->ext.arachne.walkPhase=state;
             entity->ext.arachne.walkSpeed=state;
             entity->velX.whole=state;
             entity->timer=state;
             if(Target_IsInRect((s16)(entity->posX.part16.integer-60),(s16)(entity->posY.part16.integer-80),120,160))
-            { GAIT(entity)=2; entity->subState=2; }
+            { entity->ext.arachne.gait=2; entity->subState=2; }
             else if(Target_IsInRect((s16)(entity->posX.part16.integer-100),(s16)(entity->posY.part16.integer-80),200,160)) { entity->velY.whole=0x10000; entity->accelY.whole=0x2800; return; }
-            else { GAIT(entity)=1; entity->subState=1; }
+            else { entity->ext.arachne.gait=1; entity->subState=1; }
         }
         break;
     case 1:
@@ -189,15 +186,15 @@ void Arachne_UpdateWalk(struct EwramData_EntityData *entity)
         Entity_MoveWithCollision(entity,0x10000,-0x200000,0x80000,12);
         target=Target_IsInRect((s16)(entity->posX.part16.integer-60),(s16)(entity->posY.part16.integer-80),120,160);
         if(target)
-        { GAIT(entity)=2; entity->subState=2; entity->timer=0; entity->velY.whole=0x10000; entity->accelY.whole=0x2800; return; }
+        { entity->ext.arachne.gait=2; entity->subState=2; entity->timer=0; entity->velY.whole=0x10000; entity->accelY.whole=0x2800; return; }
         if(Entity_ClampXToRoom(entity,1))
-        { GAIT(entity)=2; entity->subState=2; entity->timer=target; entity->velY.whole=0x10000; entity->accelY.whole=0x2800; return; }
-        if(WAIT(entity)) WAIT(entity)--;
+        { entity->ext.arachne.gait=2; entity->subState=2; entity->timer=target; entity->velY.whole=0x10000; entity->accelY.whole=0x2800; return; }
+        if(entity->ext.arachne.wait) entity->ext.arachne.wait--;
         else
         {
             random=RandomNumberGenerator()&31;
             if(!random && Target_IsInRect((s16)(entity->posX.part16.integer-80),(s16)(entity->posY.part16.integer-80),160,160))
-            { GAIT(entity)=3; entity->state = ARACHNE_STATE_ATTACK; entity->subState=random; entity->timer=random; }
+            { entity->ext.arachne.gait=3; entity->state = ARACHNE_STATE_ATTACK; entity->subState=random; entity->timer=random; }
         }
         break;
     }
@@ -217,27 +214,24 @@ void Arachne_UpdateWalk(struct EwramData_EntityData *entity)
         else if(entity->velX.whole>=0x8000)entity->accelX.whole=flipped;
         if((Entity_MoveWithCollision(entity,0x10000,-0x200000,0x80000,12)&3) ||
             !Target_IsInRect((s16)(entity->posX.part16.integer-100),(s16)(entity->posY.part16.integer-80),200,160) || Entity_ClampXToRoom(entity,1))
-        { GAIT(entity)=1; entity->subState=1; entity->timer=0;
+        { entity->ext.arachne.gait=1; entity->subState=1; entity->timer=0;
             entity->velY.whole=0x10000;
             entity->accelY.whole=0x2800;
             return;
         }
-        if(!WAIT(entity))
+        if(!entity->ext.arachne.wait)
         {
             random=RandomNumberGenerator()&31;
             if(!random && Target_IsInRect((s16)(entity->posX.part16.integer-80),(s16)(entity->posY.part16.integer-80),160,160))
-            { GAIT(entity)=3; entity->state = ARACHNE_STATE_ATTACK; entity->subState=10; entity->timer=random; }
+            { entity->ext.arachne.gait=3; entity->state = ARACHNE_STATE_ATTACK; entity->subState=10; entity->timer=random; }
         }
-        else WAIT(entity)--;
+        else entity->ext.arachne.wait--;
         break;
     }
     }
 }
 
 /* Arachne_UpdateAttack: breath attack (hover states 0 / 10, wind-up state 1, state 2 traces the breath projectile until it hits a wall). */
-
-#undef WAIT
-#define WAIT(e) ((e)->ext.arachne.wait)
 
 #define HOVER(entity)                                                       \
     {                                                                       \
@@ -258,9 +252,10 @@ void Arachne_UpdateWalk(struct EwramData_EntityData *entity)
     }
 
 /**
- * @brief Attack state machine (state 1): rear up and sweep a beam traced from the
- * mouth to the first wall each frame (contact ArachneBeam_DamagePlayerOnContact,
- * sparks via Arachne_SpawnEffect) for 60 frames; then back to state 0.
+ * @brief Attack state machine (state 1): rear up and sweep a beam traced from
+ * the mouth to the first wall each frame (contact
+ * ArachneBeam_DamagePlayerOnContact, sparks via Arachne_SpawnEffect) for 60
+ * frames; then back to state 0.
  */
 void Arachne_UpdateAttack(struct EwramData_EntityData *entity)
 {
@@ -380,7 +375,7 @@ void Arachne_UpdateAttack(struct EwramData_EntityData *entity)
             entity->state = ARACHNE_STATE_WALK;
             entity->subState = 1;
             entity->timer = 0;
-            WAIT(entity) = (RandomNumberGenerator() % 64) + 0x3C;
+            entity->ext.arachne.wait = (RandomNumberGenerator() % 64) + 0x3C;
             entity->velX.whole = 0;
             entity->accelX.whole = 0;
             entity->velY.whole = 0x10000;
@@ -402,10 +397,9 @@ void Arachne_UpdateAttack(struct EwramData_EntityData *entity)
     }
 }
 
-/* Recoil reverses gait, accelerates away from the target, and recovers at an obstacle. */
 /**
- * @brief Recoil state machine (state 3, after a hit of type 3 / 4): back off from
- * the target, then return to state 0.
+ * @brief Recoil state machine (state 3, after a hit of type 3 / 4): back off
+ * from the target, then return to state 0.
  */
 void Arachne_UpdateRecoil(struct EwramData_EntityData *entity)
 {
@@ -448,7 +442,6 @@ void Arachne_UpdateRecoil(struct EwramData_EntityData *entity)
     }
 }
 
-/* Arachne's death flashes the palette, sheds particles and slowly sinks. */
 /**
  * @brief Death state (state 2): random effects above it every 4 frames, flash,
  * sink and request deletion when the timer ends.
@@ -462,12 +455,10 @@ void Arachne_UpdateDeath(struct EwramData_EntityData *entity)
     if((s8)--entity->timer<=0) entity->deleteRequested=1;
 }
 
-/* Apply damage and choose full destruction or a short reaction to selected attacks. */
 /**
- * @brief Hit: resolve, flash, subtract and show the damage; at HP <= 0 stop sound
- * 0x82, drop the rewards and die (song 0x6E, animation 3, 90 frames,
- * state 2); outside the attack a hit of type 3 / 4 starts the recoil
- * (state 3).
+ * @brief Hit: resolve, flash, subtract and show the damage; at HP <= 0 stop
+ * sound 0x82, drop the rewards and die (song 0x6E, animation 3, 90 frames,
+ * state 2); outside the attack a hit of type 3 / 4 starts the recoil (state 3).
  */
 void Arachne_OnHit(struct EwramData_EntityData *entity,struct EwramData_EntityData *attacker,u16 *info)
 {
@@ -505,9 +496,6 @@ void Arachne_OnHit(struct EwramData_EntityData *entity,struct EwramData_EntityDa
 }
 
 /* Six legs select delayed gait frames from their owner's phase. */
-#define LEG(e) (*(s8 *)&e->ext.arachne.legIndex)
-#undef GAIT
-#define GAIT(e) (*(s8 *)&e->ext.arachne.gait)
 #define FIXED_INTEGER(x) ((x)<0 ? -(-(x)>>16) : (x)>>16)
 /**
  * @brief Leg sprite update: follow the owner (type 0x17) with its visibility,
@@ -536,34 +524,34 @@ void ArachneLegs_Update(struct EwramData_EntityData *entity)
             entity->posY.part16.integer=owner->posY.part16.integer;
             if(entity->flipX) entity->posX.part16.integer-=entity->velX.part16.integer;
             else entity->posX.part16.integer+=entity->velX.part16.integer;
-            gait=GAIT(owner);
-            ownerGait=(s8 *)&owner->ext.arachne.gait;
+            gait=owner->ext.arachne.gait;
+            ownerGait=&owner->ext.arachne.gait;
             switch(gait)
             {
             case 0:
                 entity->animFrame=21;
                 entity->subState=0;
-                current=*ownerGait; GAIT(entity)=current;
+                current=*ownerGait; entity->ext.arachne.gait=current;
                 break;
             case 1:
                 step=FIXED_INTEGER((s32)owner->ext.arachne.walkPhase);
-                index=(s8 *)&entity->ext.arachne.legIndex;
+                index=&entity->ext.arachne.legIndex;
                 step-=(*index/2)*7;
-                if(GAIT(entity)==2) entity->subState=1;
+                if(entity->ext.arachne.gait==2) entity->subState=1;
                 if(entity->subState==0)
                 {
-                    if(step>=0) { entity->subState=1; current=*ownerGait; GAIT(entity)=current; }
+                    if(step>=0) { entity->subState=1; current=*ownerGait; entity->ext.arachne.gait=current; }
                     else step=0;
                 }
                 else if(step<0) step+=36;
                 entity->animFrame=frames[step];
-                current=*ownerGait; GAIT(entity)=current;
+                current=*ownerGait; entity->ext.arachne.gait=current;
                 break;
             case 2:
                 step=FIXED_INTEGER((s32)owner->ext.arachne.walkPhase);
-                index=(s8 *)&entity->ext.arachne.legIndex;
+                index=&entity->ext.arachne.legIndex;
                 step-=(*index/2)*7;
-                if(GAIT(entity)==1) entity->subState=1;
+                if(entity->ext.arachne.gait==1) entity->subState=1;
                 if(entity->subState==0)
                 {
                     if((u32)(step-1)>21) step=0;
@@ -571,18 +559,18 @@ void ArachneLegs_Update(struct EwramData_EntityData *entity)
                 }
                 if(step<0) step+=36;
                 entity->animFrame=frames[step];
-                current=*ownerGait; GAIT(entity)=current;
+                current=*ownerGait; entity->ext.arachne.gait=current;
                 break;
             case 3:
                 step=FIXED_INTEGER((s32)owner->ext.arachne.walkPhase);
-                index=(s8 *)&entity->ext.arachne.legIndex;
+                index=&entity->ext.arachne.legIndex;
                 step-=(*index/2)*7;
                 if(step<0)step+=36;
                 entity->animFrame=frames[step];
-                current=*ownerGait; GAIT(entity)=current;
+                current=*ownerGait; entity->ext.arachne.gait=current;
                 break;
             }
-            index=(s8 *)&entity->ext.arachne.legIndex;
+            index=&entity->ext.arachne.legIndex;
             if(*index&1) entity->animFrame+=4;
             if(owner->state==2) { entity->state=1; entity->subState=0; entity->timer=90; }
             return;
@@ -593,17 +581,16 @@ void ArachneLegs_Update(struct EwramData_EntityData *entity)
     {
         if(entity->subState==0) { entity->subState++; entity->scrollWithBg=1; }
         entity->palette=owner->palette;
-        if(LEG(entity)==2) { if(entity->timer&12) entity->animFrame=22; else entity->animFrame=23; }
-        else if(LEG(entity)==4) { if(!(entity->timer&24)) entity->animFrame=22; else entity->animFrame=21; }
-        else if(LEG(entity)==0) entity->animFrame=23;
+        if(entity->ext.arachne.legIndex==2) { if(entity->timer&12) entity->animFrame=22; else entity->animFrame=23; }
+        else if(entity->ext.arachne.legIndex==4) { if(!(entity->timer&24)) entity->animFrame=22; else entity->animFrame=21; }
+        else if(entity->ext.arachne.legIndex==0) entity->animFrame=23;
         if((s8)--entity->timer<=0) entity->deleteRequested=1;
     }
 }
 
-/* Arachne effects inherit the owner's palette, facing and layer. */
 /**
- * @brief Spawn an effect at (x, y) with the Arachne graphics: animation, lifetime
- * frames, or until the animation ends when the owner timer is 128.
+ * @brief Spawn an effect at (x, y) with the Arachne graphics: animation,
+ * lifetime frames, or until the animation ends when the owner timer is 128.
  */
 void Arachne_SpawnEffect(struct EwramData_EntityData *owner,s32 x,s32 y,s32 animation,s32 lifetime)
 {
@@ -624,8 +611,6 @@ void Arachne_SpawnEffect(struct EwramData_EntityData *owner,s32 x,s32 y,s32 anim
     }
 }
 
-/* Arachne helpers 0x0807A900..0x0807A9EB. */
-
 /**
  * @brief 7A900 | Animate; with timer == 0x80 delete once the animation
  * ended (0x53D bit 0), otherwise count timer down and delete at 0.
@@ -645,8 +630,8 @@ void ArachneEffect_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 7A940 | Player_ApplyContactDamage with (attack, 0x200, 0, 0) at the entity
- * position.
+ * @brief 7A940 | Player_ApplyContactDamage with (attack, 0x200, 0, 0) at the
+ * entity position.
  */
 void ArachneBeam_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -684,8 +669,8 @@ void Arachne_UpdatePreview(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 7A9C0 | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity position
- * (same as Chaos2Part_DamagePlayerOnContact).
+ * @brief 7A9C0 | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
+ * position (same as Chaos2Part_DamagePlayerOnContact).
  */
 void Arachne_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {

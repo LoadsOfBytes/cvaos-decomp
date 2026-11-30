@@ -355,8 +355,6 @@ void DebugLinkTest_CenterCamera(struct EwramData_EntityData *entity)
 const char sDebugPairFormat[] = "%d, %d";
 const char sDebugTripleFormat[] = "%d,%d,%d";
 
-// (99.63%) https://decomp.me/scratch/UoIYN
-/* DebugLinkTestWalker_Update: was NONMATCH, matched (same case-1 dead store as DebugTestWalkerUnused_Update). */
 static inline s32 DebugWalker_TestBit1(s32 val)
 {
     return val & 0x2;
@@ -515,7 +513,6 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
                 entity->flipX = 0;
             }
 
-            // TODO: is double check real?
             if (entity->ext.debugWalker.airState == 1)
             {
                 if ((entity->ext.debugWalker.airState == 1) && (gEwramData->inputData.playerNewInput & 1))
@@ -709,12 +706,6 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
     Anim_Update(entity);
     Sprite_Draw(entity);
 }
-// #endif
-
-// (99.63%) https://decomp.me/scratch/GYFCy
-/* DebugTestWalkerUnused_Update: was NONMATCH, matched (case 1: dead store in if (e) gives the PRE block boundary). */
-// Bg_UpdateScrollModes(); implicit (should have no arguments)
-
 /**
  * @brief Unreferenced variant of DebugLinkTestWalker_Update.
  */
@@ -865,7 +856,6 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
                 entity->flipX = 0;
             }
 
-            // TODO: is double check real?
             if (entity->ext.debugWalker.airState == 1)
             {
                 if ((entity->ext.debugWalker.airState == 1) && (gEwramData->inputData.playerNewInput & 1))

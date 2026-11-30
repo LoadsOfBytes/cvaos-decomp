@@ -22,8 +22,6 @@ u8 SkeletonKnight_LoadGraphics(struct EwramData_EntityData *entity);
 void SkeletonKnight_DamagePlayerOnContact(struct EwramData_EntityData *entity);
 void SkeletonKnight_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
 
-/* EnemySkeletonKnightCreate 0x0808EC64..0x0808ECF7. */
-
 /* States of SkeletonKnight (entity->state), named after the update function the dispatcher calls. */
 enum {
     SKELETON_KNIGHT_STATE_WALK = 0,
@@ -63,11 +61,11 @@ void EnemySkeletonKnightCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 8ECF8 | Enemy walk AI like DeadCrusader_UpdateWalk without the crouch: wakes
- * on the player box 0xB4 x 0x60 (or Enemy_IsDamaged), walks towards (state 1)
- * / away from (state 2) the player at half speed, turning every 60 frames
- * and on walls (Entity_ClampXToRoom); attacks (state = 1) at random when the
- * player is in the 0x50 box.
+ * @brief 8ECF8 | Enemy walk AI like DeadCrusader_UpdateWalk without the crouch:
+ * wakes on the player box 0xB4 x 0x60 (or Enemy_IsDamaged), walks towards
+ * (state 1) / away from (state 2) the player at half speed, turning every 60
+ * frames and on walls (Entity_ClampXToRoom); attacks (state = 1) at random when
+ * the player is in the 0x50 box.
  */
 void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
 {
@@ -232,12 +230,9 @@ void SkeletonKnight_UpdateAttack(struct EwramData_EntityData *entity)
     }
 }
 
-/* SkeletonKnight_OnHit (hit with HP / death), generated with a template script from the
- * template of WingedSkeleton_OnHit and checked byte for byte. */
-
 /**
- * @brief 8F0A4 | Hit: flash (hitFlashTimer = 8), subtract the damage from the HP
- * and show it; at HP <= 0 die (Enemy_DropRewards, song 0x72, palette into
+ * @brief 8F0A4 | Hit: flash (hitFlashTimer = 8), subtract the damage from the
+ * HP and show it; at HP <= 0 die (Enemy_DropRewards, song 0x72, palette into
  * 0x53E bits 3-6, timer 0x28, state 2). Same template as WingedSkeleton_OnHit.
  */
 void SkeletonKnight_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
@@ -265,11 +260,6 @@ void SkeletonKnight_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16
     }
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   SkeletonKnight_LoadGraphics = LegionWalkingCorpse_LoadGraphics
- *   SkeletonKnight_DamagePlayerOnContact = Enemy_DamagePlayerOnContact */
-
 /**
  * @brief 8F120 | Same as LegionWalkingCorpse_LoadGraphics.
  */
@@ -293,12 +283,11 @@ void SkeletonKnight_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     Entity_DamagePlayerOnContact(entity, 0, 0, 0);
 }
 
-/* EnemySkeletonKnightUpdate. */
-
 /**
  * @brief 8F198 | Skeleton Knight update: unless Enemy_PreUpdate handles the
- * frame, run the state (0 SkeletonKnight_UpdateWalk, 1 SkeletonKnight_UpdateAttack, 2 Enemy_UpdateFragmentDeath,
- * 3 only animate) and then Entity_AnimateWithBoxes / Enemy_CheckHitPlayer.
+ * frame, run the state (0 SkeletonKnight_UpdateWalk, 1
+ * SkeletonKnight_UpdateAttack, 2 Enemy_UpdateFragmentDeath, 3 only animate) and
+ * then Entity_AnimateWithBoxes / Enemy_CheckHitPlayer.
  */
 void EnemySkeletonKnightUpdate(struct EwramData_EntityData *entity)
 {

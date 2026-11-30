@@ -28,8 +28,6 @@ void RedCrowDeathPart_Update(struct EwramData_EntityData *entity);
 void RedCrow_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
 void RedCrow_UpdateDeath(struct EwramData_EntityData *entity);
 
-/* EnemyBlueCrowCreate. */
-
 /**
  * @brief C9A6C | Blue Crow create: load the graphics (delete the enemy when
  * that fails), start the animation, layer 3, state 1, hit boxes; state 3
@@ -61,15 +59,14 @@ void EnemyBlueCrowCreate(struct EwramData_EntityData *entity)
     Entity_EnableBoxes(entity, Enemy_OnContact, BlueCrow_OnHit);
 }
 
-/* Blue Crow flight and attack states, reconstructed from the original ROM. */
+/* Blue Crow flight and attack states. */
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 #define ANIM(e,n,loop) do { if ((e)->animScriptIndex != (n)) Anim_StartIndexed((e),(n),0,(loop)); } while (0)
 
 /**
- * @brief Alive movement: activate near the target, manage flight substates
- * and aim at a point above and beside the player. Preserve the existing
- * substate reachability, division and timer-underflow behavior.
+ * @brief Alive movement: activate near the target, manage flight substates and
+ * aim at a point above and beside the player.
  */
 void BlueCrow_UpdateMovement(struct EwramData_EntityData *entity)
 {
@@ -170,11 +167,6 @@ void BlueCrow_UpdateMovement(struct EwramData_EntityData *entity)
     entity->velY.whole += entity->accelY.whole;
 }
 
-/* Blue Crow 0x080C9D68..0x080CA04B. The Red Crow functions at 0x080CA308.. are machine-identical
- * copies (see this file). */
-
-/* Graphics of the two feather (?) entities spawned by BlueCrow_SpawnDeathParts. */
-
 /**
  * @brief Death state (2): spawn two parts, drop rewards and fall with
  * hit/fragment effects. Restore the palette and update animation internally.
@@ -242,9 +234,9 @@ void BlueCrow_SpawnDeathParts(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Move a mirrored death part with horizontal acceleration, blink
- * from the timer bit, then request deletion after two countdowns.
- * Preserve decrement-to-0xFF completion tests. Exact visual unresolved.
+ * @brief Move a mirrored death part with horizontal acceleration, blink from
+ * the timer bit, then request deletion after two countdowns. Exact visual
+ * unresolved.
  */
 void BlueCrowDeathPart_Update(struct EwramData_EntityData *entity)
 {
@@ -283,9 +275,9 @@ void BlueCrowDeathPart_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief C9FA4 | Blue Crow update: state 3 -> BlueCrow_UpdateBestiaryPreview, state 2 ->
- * BlueCrow_UpdateDeath, otherwise the normal behaviour (BlueCrow_UpdateMovement) unless
- * Enemy_IsStunned says otherwise.
+ * @brief C9FA4 | Blue Crow update: state 3 -> BlueCrow_UpdateBestiaryPreview,
+ * state 2 -> BlueCrow_UpdateDeath, otherwise the normal behaviour
+ * (BlueCrow_UpdateMovement) unless Enemy_IsStunned says otherwise.
  */
 void EnemyBlueCrowUpdate(struct EwramData_EntityData *entity)
 {
@@ -343,12 +335,9 @@ void BlueCrow_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
     }
 }
 
-/* Decompiled locally from the original assembly (variant of an already
- * decompiled function). */
-
 /**
- * @brief CA04C | Red Crow create: like EnemyBlueCrowCreate, but palette argument 1
- * for Entity_LoadGraphics.
+ * @brief CA04C | Red Crow create: like EnemyBlueCrowCreate, but palette
+ * argument 1 for Entity_LoadGraphics.
  */
 void EnemyRedCrowCreate(struct EwramData_EntityData *entity)
 {
@@ -376,7 +365,6 @@ void EnemyRedCrowCreate(struct EwramData_EntityData *entity)
     Entity_EnableBoxes(entity, Enemy_OnContact, RedCrow_OnHit);
 }
 
-/* Red Crow flight and attack states, reconstructed from the original ROM. */
 /**
  * @brief Alive movement: activate near the target, alternate timed waits
  * and accelerating flight, optionally play a reset animation when out
@@ -496,9 +484,6 @@ void RedCrow_UpdateMovement(struct EwramData_EntityData *entity)
     entity->velY.whole += entity->accelY.whole;
 }
 
-/* Red Crow 0x080CA308..0x080CA5EB: machine-identical copies of the Blue Crow
- * functions in this file, generated with a cloning script. */
-
 /**
  * @brief Death state (2): spawn two parts, drop rewards and fall with
  * hit/fragment effects. Restore the palette and update animation internally.
@@ -566,9 +551,9 @@ void RedCrow_SpawnDeathParts(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Move a mirrored death part with horizontal acceleration, blink
- * from the timer bit, then request deletion after two countdowns.
- * Preserve decrement-to-0xFF tests. Exact visual unresolved.
+ * @brief Move a mirrored death part with horizontal acceleration, blink from
+ * the timer bit, then request deletion after two countdowns. Exact visual
+ * unresolved.
  */
 void RedCrowDeathPart_Update(struct EwramData_EntityData *entity)
 {

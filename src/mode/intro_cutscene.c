@@ -155,7 +155,6 @@ s32 GameModeEmpty9Update(void)
     return GAME_MODE_SAME_MODE;
 }
 
-// TODO: No inline?
 static inline void GameModeIntroCutsceneUpdate_inline(s32 alpha)
 {
     gDisplayRegisters.bldAlpha = C_16_2_8(alpha, BLDALPHA_MAX_VALUE - alpha);
@@ -733,7 +732,6 @@ s32 IntroCutsceneText_PrintNextLine(struct EwramData_EntityData *entity)
  */
 void IntroCutscene_CreateEntities(struct EwramData_EntityData *entity)
 {
-    // TODO: cleanup
     s32 gfx;
     struct EwramData_EntityData *rising;
     struct EwramData_EntityData *shrinking;
@@ -785,7 +783,6 @@ void IntroCutscene_CreateEntities(struct EwramData_EntityData *entity)
  */
 struct EwramData_EntityData* IntroCutscene_CreateSprite(EntityFunc updateFunc, u8 palette)
 {
-    // TODO: inlined function for 94AC?
     struct EwramData_EntityData *child;
     s32 gfx;
 

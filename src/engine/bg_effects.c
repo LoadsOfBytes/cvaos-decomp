@@ -794,11 +794,9 @@ const struct HudGaugeFrameBlock sHudGaugeFrameBlocks[2] = {
     }
 };
 
-// #define VRAM_E000 ((u16 (*)[0x20])(VRAM_BASE + 0xE000))
-
 /**
- * @brief Write the two gauge frame tile blocks described by sHudGaugeFrameBlocks
- * into the BG0 tilemap with palette 13.
+ * @brief Write the two gauge frame tile blocks described by
+ * sHudGaugeFrameBlocks into the BG0 tilemap with palette 13.
  */
 void Hud_DrawGaugeFrames(void)
 {
@@ -871,9 +869,6 @@ static inline void DrawStatGauge(s32 x, s32 y, s32 value, s32 max, s32 isMp)
     }
 }
 
-// fakematch: https://decomp.me/scratch/6f0Up
-/* Move the displayed HP/MP values one step per iteration towards the real
- * player stats and redraw the gauge when anything changed. */
 /**
  * @brief Move the displayed HP and MP (and their maxima) toward the player
  * stats by a few points per update and redraw the changed gauge.
@@ -1213,8 +1208,6 @@ void Hud_ShowPickupMessage(s32 hudMessageId)
     gameState->hudMessageId = hudMessageId;
 }
 
-// #define VRAM_5C00 ((u32 (*)[0x10][8])(VRAM_BASE + 0x5C00))
-
 /**
  * @brief Fill the large message window text tiles (VRAM 0x06005C00) with
  * colour 2 and draw its two border tiles at 0x06005600/0x06005620.
@@ -1430,11 +1423,10 @@ void Hud_ShowLargeSoulWindow(s32 soulType, s32 soulId)
     DmaQueue_DirectCopy(width << 1, (u32 *)buffer, (u32 *) (VRAM_BASE + 0xE000 + (column * 2) + (copyRow * 0x40)));
 }
 
-// Matches (from decomp.me scratch iF3mv, 94.64 %: var_4/var_2 copies)
 /**
- * @brief Show the soul name for (soul, kind) in the message window, with
- * text ids offset per soul kind; for a newly acquired soul also show
- * the extended window. Called by Pickup_Collect.
+ * @brief Show the soul name for (soul, kind) in the message window, with text
+ * ids offset per soul kind; for a newly acquired soul also show the extended
+ * window. Called by Pickup_Collect.
  */
 void Hud_ShowSoulAcquiredMessage(s32 arg0, s32 arg1, s32 arg2)
 {
@@ -1716,8 +1708,8 @@ void Room_LoadAtCamera(u16 cameraX, u16 cameraY)
 
 /**
  * @brief When gameState.cameraScrollMinPriority does not exceed priority, apply
- * the signed 16.16 deltas to BG1 with margins, scroll entities with it, refresh the map and
- * return 1; otherwise return 0.
+ * the signed 16.16 deltas to BG1 with margins, scroll entities with it, refresh
+ * the map and return 1; otherwise return 0.
  */
 s32 Camera_ScrollWithPriority(s32 priority, s32 deltaX, s32 deltaY)
 {
@@ -1908,12 +1900,12 @@ void Hud_ClearGraphics(void)
  */
 void Room_OnLoaded(struct GameState *gameState)
 {
-    // TODO: is gameState unused or an implicit call?
     return;
 }
 
 /**
- * @brief Unless messages are blocked (stateFlags & (STATE_HUD_MESSAGES_BLOCKED | STATE_LARGE_WINDOW_OPEN | STATE_MESSAGE_WINDOW_CLOSED)), request pickup
+ * @brief Unless messages are blocked (stateFlags & (STATE_HUD_MESSAGES_BLOCKED
+ * | STATE_LARGE_WINDOW_OPEN | STATE_MESSAGE_WINDOW_CLOSED)), request pickup
  * message text id for the message window (Pickup_Collect).
  */
 void Hud_RequestPickupMessage(s32 hudMessageId)
@@ -1929,8 +1921,8 @@ void Hud_RequestPickupMessage(s32 hudMessageId)
 }
 
 /**
- * @brief Process the pending message request hudMessageRequest: 1 shows a pickup
- * message, 2 an enemy name, 3 closes the window; otherwise count down
+ * @brief Process the pending message request hudMessageRequest: 1 shows a
+ * pickup message, 2 an enemy name, 3 closes the window; otherwise count down
  * the display timer hudMessageTimer and close the window when it expires.
  */
 void Hud_UpdateMessageWindow(struct GameState *gameState)
@@ -1998,7 +1990,7 @@ void Hud_BeginEventTextLayer(void)
  */
 void Hud_DrawGauge(s32 x, s32 y, s32 value, s32 max, s32 style)
 {
-    // TODO: Hud_DrawGauge is the same as DrawStatGauge
+    /* Same code as DrawStatGauge. */
     s32 i;
     u16 *dst;
     s32 fill;
@@ -2056,7 +2048,7 @@ void Hud_DrawGauge(s32 x, s32 y, s32 value, s32 max, s32 style)
  */
 s32 Hud_UseBottomWindow(void)
 {
-    // TODO: Hud_UseBottomWindow is the same as Hud_IsWindowAreaFree
+    /* Same code as Hud_IsWindowAreaFree. */
     s32 res;
     res = 1;
     if ((gEwramData->gameState.stateFlags & STATE_EVENT_RUNNING) && (gEwramData->playerState.player->posY.part16.integer > 0x70))

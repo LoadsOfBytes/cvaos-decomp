@@ -21,7 +21,6 @@
  */
 s32 Map_CountVisitedCells(struct GameState *gameState)
 {
-    // TODO: unused? looks like code in Map_GetCompletionTenths and Map_DrawCompletion, but probably can't be an inline
     s32 i;
     s32 j;
     s32 count;
@@ -43,7 +42,8 @@ s32 Map_CountVisitedCells(struct GameState *gameState)
 }
 
 /**
- * @brief Return visited-cell count times 1000 divided by 0x350, representing tenths of a percent; preserve the unused parameter and absence of clamping.
+ * @brief Return visited-cell count times 1000 divided by 0x350, representing
+ * tenths of a percent; preserve the unused parameter and absence of clamping.
  */
 s32 Map_GetCompletionTenths(struct GameState *gameState, s32 unused)
 {
@@ -67,7 +67,6 @@ s32 Map_GetCompletionTenths(struct GameState *gameState, s32 unused)
     return Div(count * 1000, 0x350);
 }
 
-// TODO: is this an asset?
 const u8 sMapCompletionText[0xE4] = {
 	0x2e, 0x20, 0x25, 0x00, 0xf8, 0xf0, 0x00, 0x00, 0x00, 0x70, 0x10, 0x10, 0x10, 0x00, 0x00, 0x00,
 	0xf8, 0xf0, 0x00, 0x00, 0x10, 0x70, 0x10, 0x10, 0x10, 0x00, 0x00, 0x00, 0xf8, 0xf0, 0x00, 0x00,
@@ -87,7 +86,9 @@ const u8 sMapCompletionText[0xE4] = {
 };
 
 /**
- * @brief Draw map completion using visited count times 1000 divided by 0x350, with three integer digits and one fractional digit through the background command buffer.
+ * @brief Draw map completion using visited count times 1000 divided by 0x350,
+ * with three integer digits and one fractional digit through the background
+ * command buffer.
  */
 void Map_DrawCompletion(struct GameState *gameState, s32 unused, s32 column, s32 rowOffset)
 {
@@ -129,7 +130,8 @@ void RoomJump_SetDestination(void *room, s32 cameraX, s32 cameraY, s32 playerX, 
 }
 
 /**
- * @brief When priority is at least the current priority, store priority and signed X/Y components without changing the existing duration.
+ * @brief When priority is at least the current priority, store priority and
+ * signed X/Y components without changing the existing duration.
  */
 void ScreenShake_RequestOffset(u8 priority, s8 offsetX, s8 offsetY)
 {
@@ -142,7 +144,8 @@ void ScreenShake_RequestOffset(u8 priority, s8 offsetX, s8 offsetY)
 }
 
 /**
- * @brief When priority is at least the current priority, store priority, duration and X/Y random masks.
+ * @brief When priority is at least the current priority, store priority,
+ * duration and X/Y random masks.
  */
 void ScreenShake_Request(u8 priority, u8 duration, u8 maskX, u8 maskY)
 {
@@ -156,7 +159,8 @@ void ScreenShake_Request(u8 priority, u8 duration, u8 maskX, u8 maskY)
 }
 
 /**
- * @brief Clear the four request-state bytes; existing output offsets are left for the update routine to replace.
+ * @brief Clear the four request-state bytes; existing output offsets are left
+ * for the update routine to replace.
  */
 void ScreenShake_Clear(void)
 {
@@ -167,7 +171,7 @@ void ScreenShake_Clear(void)
 }
 
 /**
- * @brief Set the indexed flag for nonnegative indices; retain original unchecked upper indexing.
+ * @brief Set the indexed flag for nonnegative indices.
  */
 void GameFlag_Set(s32 flag)
 {
@@ -175,14 +179,14 @@ void GameFlag_Set(s32 flag)
 
     if (flag >= 0)
     {
-        // TODO: is flagWord fake or inline?
         flagWord = &gEwramData->gameState.gameFlags[flag >> 5];
         *flagWord |= 1 << (flag & 0x1F);
     }
 }
 
 /**
- * @brief Return the raw indexed bit mask, or zero for a negative index; do not normalize a set high bit to one.
+ * @brief Return the raw indexed bit mask, or zero for a negative index; do not
+ * normalize a set high bit to one.
  */
 s32 GameFlag_GetMask(s32 flag)
 {
@@ -199,7 +203,7 @@ s32 GameFlag_GetMask(s32 flag)
     }
 }
 
-// TODO: GameFlag_SetInline is the same as GameFlag_Set
+/* Same code as GameFlag_Set. */
 static inline void GameFlag_SetInline(s32 flag)
 {
     u32 *word;
@@ -211,7 +215,7 @@ static inline void GameFlag_SetInline(s32 flag)
     }
 }
 
-// TODO: GameFlag_TestAndSetInline is the same as GameFlag_GetMask
+/* Same code as GameFlag_GetMask. */
 static inline s32 GameFlag_TestAndSetInline(s32 flag)
 {
     u32 *word;
@@ -228,7 +232,8 @@ static inline s32 GameFlag_TestAndSetInline(s32 flag)
 }
 
 /**
- * @brief Return the previous raw flag mask and set the flag when clear; a negative index returns zero without writing.
+ * @brief Return the previous raw flag mask and set the flag when clear; a
+ * negative index returns zero without writing.
  */
 s32 GameFlag_TestAndSet(s32 flag)
 {
@@ -244,7 +249,8 @@ s32 GameFlag_TestAndSet(s32 flag)
 }
 
 /**
- * @brief Search the signed-byte coordinate table for the supplied map X/Y pair; return its flag index or -1.
+ * @brief Search the signed-byte coordinate table for the supplied map X/Y pair;
+ * return its flag index or -1.
  */
 s32 GameFlag_FindMapCoordinate(s32 x, s32 y)
 {
@@ -262,7 +268,8 @@ s32 GameFlag_FindMapCoordinate(s32 x, s32 y)
 }
 
 /**
- * @brief Add room-map origin to room coordinates shifted by eight, apply the mode-dependent coordinate transform and return the matching flag index or -1.
+ * @brief Add room-map origin to room coordinates shifted by eight, apply the
+ * mode-dependent coordinate transform and return the matching flag index or -1.
  */
 s32 GameFlag_FindRoomCoordinate(s32 x, s32 y, s32 side)
 {
@@ -300,7 +307,7 @@ s32 GameFlag_FindRoomCoordinate(s32 x, s32 y, s32 side)
 }
 
 /**
- * @brief Clear the indexed flag for nonnegative indices; retain original unchecked upper indexing.
+ * @brief Clear the indexed flag for nonnegative indices.
  */
 void GameFlag_Clear(s32 flag)
 {
@@ -314,8 +321,9 @@ void GameFlag_Clear(s32 flag)
 }
 
 /**
- * @brief Unless the uploaded bit (itemIconCacheFlags bit 1) is set, queue DMA copies of
- * both 0x200-byte cached icon tile rows to the icon object tiles and set it.
+ * @brief Unless the uploaded bit (itemIconCacheFlags bit 1) is set, queue DMA
+ * copies of both 0x200-byte cached icon tile rows to the icon object tiles and
+ * set it.
  */
 void ItemIconCache_Upload(void)
 {
@@ -333,8 +341,8 @@ void ItemIconCache_Upload(void)
 }
 
 /**
- * @brief Find the icon object graphics slot, set itemIconCacheFlags to 1 and clear the
- * current and saved icon IDs and both icon tile buffers.
+ * @brief Find the icon object graphics slot, set itemIconCacheFlags to 1 and
+ * clear the current and saved icon IDs and both icon tile buffers.
  */
 void ItemIconCache_Init(void)
 {
@@ -404,12 +412,10 @@ s32 ItemIconCache_Load(s32 id)
     return slot;
 }
 
-// TODO: figure out struct
 struct Unk_080E10F0 {
     u8 pad_0[0x10];
 };
 
-// TODO: is this asset?
 const struct Unk_080E10F0 sItemIconSpriteSheet[] = {
     0x01, 0x00, 0x00, 0x00, 0x70, 0x10, 0x0E, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 
     0x01, 0x00, 0x00, 0x00, 0x80, 0x10, 0x0E, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 
@@ -471,12 +477,11 @@ void ItemIconCache_ClearIds(void)
 }
 
 /**
- * @brief Attach the sprite of cache slot slot (0..7) with the given palette to
+ * @brief Attach the sprite of the given cache slot (0..7) with the given palette to
  * the entity and record the slot; return 0 for slots 8 and above.
  */
 s32 ItemIcon_AttachSprite(struct EwramData_EntityData *entity, u32 slot, s32 palette)
 {
-    // TODO: inline for ItemIconEntity_Update?
     s32 result;
 
     if (slot >= 8)
@@ -494,7 +499,6 @@ s32 ItemIcon_AttachSprite(struct EwramData_EntityData *entity, u32 slot, s32 pal
  */
 void ItemIcon_Free(struct EwramData_EntityData *entity, s32 release)
 {
-    // TODO: inline for ItemIconEntity_Update?
     if (release != 0)
     {
         gEwramData->itemIconIds[(s8)entity->ext.itemIcon.slot] = 0;
@@ -503,11 +507,10 @@ void ItemIcon_Free(struct EwramData_EntityData *entity, s32 release)
 }
 
 /**
- * @brief Clear the icon ID held by cache slot slot.
+ * @brief Clear the icon ID held by the given cache slot.
  */
 void ItemIconCache_ReleaseSlot(s32 slot)
 {
-    // TODO: inline for ItemIconEntity_Update?
     gEwramData->itemIconIds[slot] = 0;
 }
 
@@ -517,7 +520,6 @@ void ItemIconCache_ReleaseSlot(s32 slot)
  */
 s32 ItemIconCache_FindId(u32 id)
 {
-    // TODO: inline for ItemIconCache_Load or actually unused?
     s32 slot;
 
     if (id >= 8)
@@ -557,8 +559,8 @@ void ItemIconCache_Restore(void)
 }
 
 /**
- * @brief Clear the uploaded bit so the next ItemIconCache_Upload copies the tiles
- * again.
+ * @brief Clear the uploaded bit so the next ItemIconCache_Upload copies the
+ * tiles again.
  */
 void ItemIconCache_InvalidateUpload(void)
 {

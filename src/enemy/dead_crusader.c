@@ -83,10 +83,6 @@ void EnemyDeadCrusaderUpdate(struct EwramData_EntityData *entity)
     Enemy_CheckHitPlayer(entity);
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   EnemyDeadCrusaderCreate = EnemySkeletonKnightCreate */
-
 /**
  * @brief 8F2D0 | Same as EnemySkeletonKnightCreate.
  */
@@ -115,12 +111,12 @@ void EnemyDeadCrusaderCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 8F364 | Enemy walk AI like Persephone_UpdateWalk (subState): wakes on the
- * player box 0xB4 x 0x60 (or Enemy_IsDamaged), walks towards (state 1) / away
- * from (state 2) the player at 0.75 px, turning every 60 frames; landing
- * with Player_GetFocusedActionFlags & 0x360 makes it stop and crouch (animation 7, state 5,
- * unk_505 = 1) for 60 frames. Attacks (state = 1) at random when the
- * player is in the 0x50 box.
+ * @brief 8F364 | Enemy walk AI like Persephone_UpdateWalk (subState): wakes on
+ * the player box 0xB4 x 0x60 (or Enemy_IsDamaged), walks towards (state 1) /
+ * away from (state 2) the player at 0.75 px, turning every 60 frames; landing
+ * with Player_GetFocusedActionFlags & 0x360 makes it stop and crouch (animation
+ * 7, state 5, unk_505 = 1) for 60 frames. Attacks (state = 1) at random when
+ * the player is in the 0x50 box.
  */
 void DeadCrusader_UpdateWalk(struct EwramData_EntityData *entity)
 {
@@ -355,9 +351,10 @@ void DeadCrusader_UpdateAttack(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Hit: while crouching behind the shield (ext.deadCrusader.guarding) take no damage (sound
- * 0x69), else resolve the damage; flash, subtract and show it; at HP <= 0
- * drop the rewards and die (song 0x72, 0x28 frames, state 2).
+ * @brief Hit: while crouching behind the shield (ext.deadCrusader.guarding)
+ * take no damage (sound 0x69), else resolve the damage; flash, subtract and
+ * show it; at HP <= 0 drop the rewards and die (song 0x72, 0x28 frames, state
+ * 2).
  */
 void DeadCrusader_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
@@ -390,11 +387,6 @@ void DeadCrusader_OnHit(struct EwramData_EntityData *entity, struct EwramData_En
         entity->subState = 0;
     }
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   DeadCrusader_LoadGraphics = CrumblingPlatform_LoadGraphics
- *   DeadCrusader_DamagePlayerOnContact = Enemy_DamagePlayerOnContact */
 
 /**
  * @brief 8F8EC | Same as CrumblingPlatform_LoadGraphics.

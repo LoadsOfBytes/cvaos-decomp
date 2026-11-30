@@ -142,7 +142,6 @@ void ChaoticRealmPortalUpdate(struct EwramData_EntityData *entity)
     }
 }
 
-/* Animated fragment: play the selected animation, then expire after 8 frames. */
 /**
  * @brief One-shot effect of object 0x16: play its animation, then delete after
  * 8 frames.
@@ -182,7 +181,8 @@ void ChaoticRealmVortexEffect_Update(struct EwramData_EntityData *entity)
     EntityAccelerateAndMove(entity, 0x80000);
 }
 
-/* ChaoticRealmVortexUpdate: affine zoom-out cutscene object with rising dust particles; matched. */
+/* ChaoticRealmVortexUpdate: affine zoom-out cutscene object with rising dust
+ * particles. */
 
 static inline struct EwramData_EntityData *Player2(void) { return gEwramData->playerState.player; }
 
@@ -290,12 +290,10 @@ void ChaoticRealmVortexUpdate(struct EwramData_EntityData *entity)
     }
 }
 
-/* Object 0x16 helpers 0x08052F6C..0x0805305B. */
-
 /**
  * @brief 52F6C | Object 0x16 create: load the graphics, palette
- * sChaoticRealmVortexPaletteAnim, layer 0x12, unk_500 = 0xF00, unk_504 = 0, unk_508 = 0x40,
- * unk_4F8 = 0x100.
+ * sChaoticRealmVortexPaletteAnim, layer 0x12, unk_500 = 0xF00, unk_504 = 0,
+ * unk_508 = 0x40, unk_4F8 = 0x100.
  */
 void ChaoticRealmVortexCreate(struct EwramData_EntityData *entity)
 {
@@ -351,7 +349,7 @@ void ElevatorOverlay_Update(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-/* ElevatorCreate: spawns the object and its child effects; matched. */
+/* ElevatorCreate: spawns the object and its child effects. */
 
 static inline struct BgLayerState *Bg1(void)
 {
@@ -581,7 +579,6 @@ void ElevatorUpdate(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-/* Elevator_CeilingCorrection, Elevator_FloorCorrection. */
 /**
  * @brief 53540 | Whether the point (x, y) lies on top of entity (within
  * -0x40..0x40 horizontally of its screen position and up to 0x10 below
@@ -609,8 +606,8 @@ s32 Elevator_CeilingCorrection(struct EwramData_EntityData *entity, s16 x, s16 y
 }
 
 /**
- * @brief 535A0 | As Elevator_CeilingCorrection with the next 16.16 y position (posY +
- * velY + camera) and the edge 0x1F above it; returns minus the offset.
+ * @brief 535A0 | As Elevator_CeilingCorrection with the next 16.16 y position
+ * (posY + velY + camera) and the edge 0x1F above it; returns minus the offset.
  */
 s32 Elevator_FloorCorrection(struct EwramData_EntityData *entity, s16 x, s16 y)
 {
@@ -636,11 +633,9 @@ s32 Elevator_FloorCorrection(struct EwramData_EntityData *entity, s16 x, s16 y)
     return (s16)-dy;
 }
 
-/* Object effect helpers decompiled from assembly. */
-
 /**
- * @brief Wall-left correction slot of the object 0x17 solid table (sElevatorSolidCallbacks):
- * none, return 0.
+ * @brief Wall-left correction slot of the object 0x17 solid table
+ * (sElevatorSolidCallbacks): none, return 0.
  */
 s32 Elevator_WallLeftCorrection(void)
 {
@@ -656,7 +651,6 @@ s32 Elevator_WallRightCorrection(void)
     return 0;
 }
 
-/* Load the effect once, then advance its animation on every update. */
 /**
  * @brief Load the effect once (animation subState), then advance it every
  * update.
@@ -677,7 +671,6 @@ void ElevatorEffect_Update(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-/* Follow the entity stored in unk_4F8 and advance the animation. */
 /**
  * @brief Follow the entity in unk_4F8 and advance the animation.
  */
@@ -689,13 +682,9 @@ void ElevatorFollower_Update(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-/* BreakableCoinContainerDebris_Update: variant of an already decompiled function, generated with
- * a cloning script (constants adjusted where needed), checked byte for
- * byte. */
-
 /**
- * @brief Same as BreakablePropPiece_Update: slide, fall and burst with dust when
- * it lands.
+ * @brief Same as BreakablePropPiece_Update: slide, fall and burst with dust
+ * when it lands.
  */
 void BreakableCoinContainerDebris_Update(struct EwramData_EntityData *entity)
 {
@@ -736,8 +725,9 @@ void BreakableCoinContainerDebris_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Spawn the four debris pieces (frames 1..4, BreakableCoinContainerDebris_Update) of
- * the parent at its part offsets, flung with a share of its speed.
+ * @brief Spawn the four debris pieces (frames 1..4,
+ * BreakableCoinContainerDebris_Update) of the parent at its part offsets, flung
+ * with a share of its speed.
  */
 void BreakableCoinContainer_SpawnDebris(struct EwramData_EntityData *parent)
 {
@@ -794,9 +784,10 @@ void BreakableCoinContainerCreate(struct EwramData_EntityData *entity)
 
 /**
  * @brief 53968 | Breakable object (object 0x18): hidden off screen; when hit
- * (Hit_CheckWithPlayer flags 0x1E) it breaks (BreakableCoinContainer_SpawnDebris, sound 0xA2) and drops
- * up to eight coins (Pickup_CreateGold, Soma only; Julius gets Pickup_CreateMana), then
- * smokes for 40 frames; with spawnParam0 set it instead releases enemy 0x4A
+ * (Hit_CheckWithPlayer flags 0x1E) it breaks
+ * (BreakableCoinContainer_SpawnDebris, sound 0xA2) and drops up to eight coins
+ * (Pickup_CreateGold, Soma only; Julius gets Pickup_CreateMana), then smokes
+ * for 40 frames; with spawnParam0 set it instead releases enemy 0x4A
  * (sEnemyData[0x4A]) every 4th frame for 32 frames.
  */
 void BreakableCoinContainerUpdate(struct EwramData_EntityData *entity)
@@ -887,14 +878,9 @@ void BreakableCoinContainerUpdate(struct EwramData_EntityData *entity)
     }
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   BreakableCoinContainer_OnHit = BreakableProp_OnHit
- *
- * SpinningBlade_OnPlayerContact decompiled locally. */
-
 /**
  * @brief Hit callback of object 0x18: set velX to +1/-1 away from the attacker.
+ * Same as BreakableProp_OnHit.
  */
 void BreakableCoinContainer_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker)
 {

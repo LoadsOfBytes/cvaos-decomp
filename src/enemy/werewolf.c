@@ -86,11 +86,9 @@ void EnemyWerewolfUpdate(struct EwramData_EntityData *entity)
     Enemy_CheckHitPlayer(entity);
 }
 
-/* Werewolf ground movement and transition into an attack. */
-
 /**
- * @brief Walk state machine (state 0): land, face the target and wait until it is
- * in the 160 x 160 box, then approach and start the attack (state 1).
+ * @brief Walk state machine (state 0): land, face the target and wait until it
+ * is in the 160 x 160 box, then approach and start the attack (state 1).
  */
 void Werewolf_UpdateWalk(struct EwramData_EntityData *entity)
 {
@@ -153,12 +151,10 @@ void Werewolf_UpdateWalk(struct EwramData_EntityData *entity)
     }
 }
 
-/* Werewolf attack phases, 0x0806F024..0x0806F41B. */
-
 /**
- * @brief Attack state machine (state 1): randomly a dash (sound 0x77) or a ground
- * slam spawning shockwaves (Werewolf_SpawnShockwave at 0x40, then 0x30 and
- * 0x50 px, sound 0x79); then back to state 0.
+ * @brief Attack state machine (state 1): randomly a dash (sound 0x77) or a
+ * ground slam spawning shockwaves (Werewolf_SpawnShockwave at 0x40, then 0x30
+ * and 0x50 px, sound 0x79); then back to state 0.
  */
 void Werewolf_UpdateAttack(struct EwramData_EntityData *entity)
 {
@@ -304,7 +300,6 @@ void Werewolf_UpdateAttack(struct EwramData_EntityData *entity)
     }
 }
 
-/* Werewolf jump: face the player, launch, then land into animation 1. */
 /**
  * @brief Recoil state machine (state 3): hop back from the target and resume on
  * landing.
@@ -336,11 +331,10 @@ void Werewolf_UpdateRecoil(struct EwramData_EntityData *entity)
     }
 }
 
-/* Hit-effect strength follows the parent's current action phase. */
 /**
- * @brief Contact: Player_ApplyContactDamage with half the attack, the full attack
- * and knockback mode 1 during the dash (state 1, sub-states 1..2; ext.werewolf.dashHit
- * records it).
+ * @brief Contact: Player_ApplyContactDamage with half the attack, the full
+ * attack and knockback mode 1 during the dash (state 1, sub-states 1..2;
+ * ext.werewolf.dashHit records it).
  */
 void Werewolf_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -360,8 +354,6 @@ void Werewolf_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     effect.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&effect);
 }
-
-/* Werewolf hit: HP, death state, and interrupting a close attack. */
 
 /**
  * @brief Hit: resolve, flash, subtract and show the damage; at HP <= 0 drop the
@@ -400,8 +392,6 @@ void Werewolf_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entity
     }
 }
 
-/* Spawn and position a Werewolf attack entity. */
-
 /**
  * @brief Spawn a ground shockwave offset px in front of parent, snapped to the
  * ground, with the parent's attack.
@@ -428,9 +418,6 @@ void Werewolf_SpawnShockwave(struct EwramData_EntityData *entity, s32 offsetX)
         child->attack = entity->attack;
     }
 }
-
-/* Werewolf helpers 0x0806F678..0x0806F817 (EnemyWerewolfCreate like
- * EnemyWerejaguarCreate without Hit_SetTimerOverride). */
 
 /**
  * @brief 6F678 | Effect: states 0 / 1 go to 2; state 2 runs Hit_CheckWithPlayer
@@ -477,8 +464,9 @@ u8 WerewolfShockwave_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 6F71C | Box slot 8 with WerewolfShockwave_DamagePlayerOnContact and the box 0x1810E8F8 (x -8,
- * y -24, w 16, h 24 - not a ROM address); clear flags bit 1, set bit 2.
+ * @brief 6F71C | Box slot 8 with WerewolfShockwave_DamagePlayerOnContact and
+ * the box 0x1810E8F8 (x -8, y -24, w 16, h 24 - not a ROM address); clear flags
+ * bit 1, set bit 2.
  */
 void WerewolfShockwave_EnableHitBoxes(struct EwramData_EntityData *entity)
 {
@@ -490,7 +478,8 @@ void WerewolfShockwave_EnableHitBoxes(struct EwramData_EntityData *entity)
 
 /**
  * @brief 6F750 | Player_ApplyContactDamage with (attack, 2, 0, 3) at the entity
- * position, then Player_SetKnockbackVelocity with (+-2 px by the facing, -5 px).
+ * position, then Player_SetKnockbackVelocity with (+-2 px by the facing, -5
+ * px).
  */
 void WerewolfShockwave_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -535,10 +524,6 @@ void EnemyWerewolfCreate(struct EwramData_EntityData *entity)
     Entity_SnapToGround(entity);
     entity->state = WEREWOLF_STATE_WALK;
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Werewolf_LoadGraphics = LegionWalkingCorpse_LoadGraphics */
 
 /**
  * @brief 6F818 | Same as LegionWalkingCorpse_LoadGraphics.

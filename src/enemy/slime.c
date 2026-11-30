@@ -86,8 +86,6 @@ void Slime_SpawnParticles(struct EwramData_EntityData *entity, s32 count, s32 vx
     } while (index < count);
 }
 
-/* Slime terrain query and turn-speed setup. */
-
 /**
  * @brief Query upward terrain correction and filter the resulting collision
  * flags. Return the signed correction for accepted terrain, otherwise zero;
@@ -115,10 +113,9 @@ s16 Slime_GetFloorCorrection(s32 x, s32 y)
     return result;
 }
 
-/* Set up a Slime surface turn from the masked angle distance.
- * The explicit register lifetimes reproduce agbcc allocation; a match does
- * not establish the original source spelling. Keep the signed rounding
- * below: it implements division by 16 with truncation toward zero. */
+/* Set up a Slime surface turn from the masked angle distance. Keep the
+ * signed rounding below: it implements division by 16 with truncation toward
+ * zero. */
 
 void Slime_BeginSurfaceTurn(struct EwramData_EntityData *entity, u8 surface, s32 bias, u16 step)
 {
@@ -157,8 +154,8 @@ void Slime_BeginSurfaceTurn(struct EwramData_EntityData *entity, u8 surface, s32
 
 /**
  * @brief Probe center and two support points on the current surface, adjust
- * position and interpolate the tangent angle. Return nonzero if the
- * center probe loses support; retain the signed/halfword coordinate arithmetic.
+ * position and interpolate the tangent angle. Return nonzero if the center
+ * probe loses support.
  */
 s32 Slime_UpdateSurfaceSupport(struct EwramData_EntityData *entity, u16 step)
 {
@@ -485,8 +482,6 @@ void Slime_UpdateCrawl(struct EwramData_EntityData *entity)
     }
 }
 
-/* Slime setup, dispatch and shrinking death animation. */
-
 /**
  * @brief Detach state (1): animate departure from wall or ceiling, move
  * under gravity, emit particles on surface contact, then align and
@@ -578,7 +573,6 @@ void Slime_UpdateDetach(struct EwramData_EntityData *entity)
     }
 }
 
-/* Slime setup, dispatch and shrinking death animation. */
 /**
  * @brief Death state (2): land if detached, shrink while moving along the
  * surface normal and emit particles. Return nonzero when the scale
@@ -732,11 +726,9 @@ void EnemySlimeUpdate(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-/* Slime helpers 0x080C13DC..0x080C148F. */
-
 /**
- * @brief C13DC | Player_ApplyContactDamage with (attack, 0x40, 0, 0) at the entity
- * position.
+ * @brief C13DC | Player_ApplyContactDamage with (attack, 0x40, 0, 0) at the
+ * entity position.
  */
 void Slime_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {

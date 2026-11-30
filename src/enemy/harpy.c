@@ -193,10 +193,9 @@ void Harpy_UpdateApproach(struct EwramData_EntityData *entity)
     }
 }
 
-/* Aerial approach, braking, volleys and the return to ordinary flight. */
 /**
- * @brief Attack state machine (state 1): wind up (animation 2, sound 0x87), then
- * throw a fan of feathers - three straight ones (Harpy_ThrowFeather kinds
+ * @brief Attack state machine (state 1): wind up (animation 2, sound 0x87),
+ * then throw a fan of feathers - three straight ones (Harpy_ThrowFeather kinds
  * 0 / 2 / 4, sound 0x89), three wavy ones (Harpy_ThrowWavyFeather) or two
  * straight ones (kinds 1 / 3); then back to state 0.
  */
@@ -323,10 +322,9 @@ advance:
     }
 }
 
-/* Retreat from a hit, turn back toward the target and resume flight. */
 /**
- * @brief Recoil state machine (state 3): fly up and away from the target, slowing
- * down, then resume.
+ * @brief Recoil state machine (state 3): fly up and away from the target,
+ * slowing down, then resume.
  */
 void Harpy_UpdateRecoil(struct EwramData_EntityData *entity)
 {
@@ -363,7 +361,8 @@ void Harpy_UpdateRecoil(struct EwramData_EntityData *entity)
     }
 }
 
-/* Lethal hits shed four effects; selected attack kinds force a recovery state. */
+/* Lethal hits shed four effects; selected attack kinds force a recovery
+ * state. */
 void Harpy_OnHit(struct EwramData_EntityData *entity,struct EwramData_EntityData *attacker,u16 *info)
 {
     struct EntityHit *attack=&attacker->hit;
@@ -403,9 +402,9 @@ void Harpy_OnHit(struct EwramData_EntityData *entity,struct EwramData_EntityData
     }
 }
 
-/* Defeat fragments inherit their owner's sprite palette and scatter randomly. */
 /**
- * @brief Spawn a loose feather at (x, y) with a random velocity (four on death).
+ * @brief Spawn a loose feather at (x, y) with a random velocity (four on
+ * death).
  */
 void Harpy_SpawnDeathFeather(struct EwramData_EntityData *owner,s32 x,s32 y)
 {
@@ -432,7 +431,6 @@ void Harpy_SpawnDeathFeather(struct EwramData_EntityData *owner,s32 x,s32 y)
     }
 }
 
-/* Fragments slow down, start falling, blink and expire. */
 /**
  * @brief Loose feather: slow down, then drift down for 40 frames while blinking
  * out.
@@ -604,12 +602,10 @@ void HarpyWavyFeather_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* HarpyFeather_EnableHitBoxes (hit boxes). */
-
 /**
- * @brief 76244 | Activate box slot 8 with HarpyFeather_DamagePlayerOnContact / HarpyFeather_OnHit and
- * set both boxes to the bytes of 0x0606FDFD (x -3, y -3, w 6, h 6 - not a
- * ROM address); clear flags bits 2 and 1.
+ * @brief 76244 | Activate box slot 8 with HarpyFeather_DamagePlayerOnContact /
+ * HarpyFeather_OnHit and set both boxes to the bytes of 0x0606FDFD (x -3, y -3,
+ * w 6, h 6 - not a ROM address); clear flags bits 2 and 1.
  */
 void HarpyFeather_EnableHitBoxes(struct EwramData_EntityData *entity)
 {
@@ -636,10 +632,6 @@ u8 Harpy_LoadGraphics(struct EwramData_EntityData *entity)
     return 1;
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Harpy_DamagePlayerOnContact = PopUpTrapSmall_OnPlayerContact */
-
 /**
  * @brief 762F0 | Same as PopUpTrapSmall_OnPlayerContact.
  */
@@ -656,7 +648,6 @@ void Harpy_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     Player_ApplyContactDamage(&contactDamage);
 }
 
-/* Harpy knockback and the small projectile's movement/cleanup. */
 /**
  * @brief Death state (state 2): fall away from the target under gravity.
  */
@@ -696,10 +687,6 @@ void HarpyFeather_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   HarpyFeather_LoadGraphics = MudmanShot_LoadGraphics */
-
 /**
  * @brief 763DC | Same as MudmanShot_LoadGraphics.
  */
@@ -733,11 +720,9 @@ void HarpyFeather_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     entity->subState=zero;
 }
 
-/* HarpyFeather_OnHit. */
-
 /**
- * @brief 76464 | Hit: call Player_CalculateAttackPower on the damage value (result
- * unused) and go to state 1.
+ * @brief 76464 | Hit: call Player_CalculateAttackPower on the damage value
+ * (result unused) and go to state 1.
  */
 void HarpyFeather_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {

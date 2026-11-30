@@ -143,8 +143,8 @@ enum {
 };
 
 /* Create the Chaos core with its background, two rings and three orbs
- * (spawnParam1 set: the other form Chaos_StartSecondForm); after the fight only the
- * frozen state 4. */
+ * (spawnParam1 set: the other form Chaos_StartSecondForm); after the fight
+ * only the frozen state 4. */
 void EnemyChaosCreate(struct EwramData_EntityData *core)
 {
     struct ChaosData *data;
@@ -234,11 +234,6 @@ void EnemyChaosCreate(struct EwramData_EntityData *core)
     }
 }
 
-/* Chaos core: fight loop (1FEC). */
-
-#define ACTIVE(e) (e->ext.chaos.activeOrbs)  /* orbs currently attacking */
-#define BROKEN(e) (e->ext.chaos.brokenOrbs)  /* orbs destroyed */
-
 /* Fight: turn the background, let each living orb attack after a random
  * pause; when all three orbs are broken switch to state 3. */
 void Chaos_UpdateFight(struct EwramData_EntityData *core)
@@ -249,40 +244,40 @@ void Chaos_UpdateFight(struct EwramData_EntityData *core)
         return;
     data->bgRotation += 0x80;
     data->bgAngle += 0x200;
-    if (!(BROKEN(core) & 1) && !(ACTIVE(core) & 1))
+    if (!(core->ext.chaos.brokenOrbs & 1) && !(core->ext.chaos.activeOrbs & 1))
     {
         if (core->ext.chaos.attackTimer0 != 0)
             core->ext.chaos.attackTimer0--;
         else
         {
             core->ext.chaos.attackTimer0 = RandomNumberGenerator() % 128 + 60;
-            ACTIVE(core) |= 1;
+            core->ext.chaos.activeOrbs |= 1;
             core->ext.chaos.busy = 0;
         }
     }
-    if (!(BROKEN(core) & 2) && !(ACTIVE(core) & 2))
+    if (!(core->ext.chaos.brokenOrbs & 2) && !(core->ext.chaos.activeOrbs & 2))
     {
         if (core->ext.chaos.attackTimer1 != 0)
             core->ext.chaos.attackTimer1--;
         else
         {
             core->ext.chaos.attackTimer1 = RandomNumberGenerator() % 128 + 120;
-            ACTIVE(core) |= 2;
+            core->ext.chaos.activeOrbs |= 2;
             core->ext.chaos.busy = 0;
         }
     }
-    if (!(BROKEN(core) & 4) && !(ACTIVE(core) & 4))
+    if (!(core->ext.chaos.brokenOrbs & 4) && !(core->ext.chaos.activeOrbs & 4))
     {
         if (core->ext.chaos.attackTimer2 != 0)
             core->ext.chaos.attackTimer2--;
         else
         {
             core->ext.chaos.attackTimer2 = RandomNumberGenerator() % 128 + 60;
-            ACTIVE(core) |= 4;
+            core->ext.chaos.activeOrbs |= 4;
             core->ext.chaos.busy = 0;
         }
     }
-    if ((BROKEN(core) & 7) == 7)
+    if ((core->ext.chaos.brokenOrbs & 7) == 7)
     {
         core->state = 3;
         core->subState = 0;
@@ -290,7 +285,6 @@ void Chaos_UpdateFight(struct EwramData_EntityData *core)
     }
 }
 
-/* Chaos core: intro (20D0). (signed modulo through a separate variable). */
 /* Intro: hold the player, fade from white, shake the screen, show the
  * marks and let the three orbs fire at the player, then start the fight. */
 void Chaos_UpdateIntro(struct EwramData_EntityData *core)
@@ -449,7 +443,8 @@ void Chaos_UpdateDefeat(struct EwramData_EntityData *core)
 
 #define TO_PIXELS(d) ((d) < 0 ? -(-(d) >> 16) : (d) >> 16)
 
-/* Core hit: lose HP; at 0 start dying (state 3, BossDefeatEffect_Spawn at the core). */
+/* Core hit: lose HP; at 0 start dying (state 3, BossDefeatEffect_Spawn at
+ * the core). */
 void Chaos_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
     s32 damage = Hit_ResolveDamage(entity, attacker, hit, Player_CalculateAttackPower(hit[2]));
@@ -495,16 +490,6 @@ void ChaosBackground_Update(struct EwramData_EntityData *entity)
     BgAffineSet(&src, (struct BgAffineDstData *)&gDisplayRegisters.bg2PA, 1);
 }
 
-/* Chaos: the two rotating rings (create 25A4/27F8, update 26BC/2910). */
-
-#define SPIN(e) (*(u16 *)&e->ext.chaosRing.spin)
-#define ORBIT(e) (*(u16 *)&e->ext.chaosRing.orbit)
-#define SPIN_BASE(e) (*(u16 *)&e->ext.chaosRing.spinOffset)
-#define ORBIT_BASE(e) (*(u16 *)&e->ext.chaosRing.orbitOffset)
-#define CENTER_X(e) (e->ext.chaosRing.centerX)
-#define CENTER_Y(e) (e->ext.chaosRing.centerY)
-#define RADIUS(e) (e->ext.chaosRing.radius)
-
 /* Create the outer ring (frame 0) around (0x78, 0x50). */
 struct EwramData_EntityData *Chaos_CreateOuterRing(struct EwramData_EntityData *owner, u16 spin, u16 orbit, u16 radius)
 {
@@ -517,8 +502,8 @@ struct EwramData_EntityData *Chaos_CreateOuterRing(struct EwramData_EntityData *
         return NULL;
     ring->posX.part16.integer = 0xFF80;
     ring->posY.part16.integer = 0xFF80;
-    CENTER_X(ring) = 0x78;
-    CENTER_Y(ring) = 0x50;
+    ring->ext.chaosRing.centerX = 0x78;
+    ring->ext.chaosRing.centerY = 0x50;
     ring->spriteLayer = 0x1A;
     graphics = data->graphics;
     ring->basePalette = data->palette;
@@ -532,9 +517,9 @@ struct EwramData_EntityData *Chaos_CreateOuterRing(struct EwramData_EntityData *
     ring->affineIndex = slot;
     ring->affine = 1;
     ObjAffine_Set(0, 0x10000, 0x10000, ring->flipX, ring->flipY, ring->affineIndex);
-    RADIUS(ring) = radius;
-    SPIN_BASE(ring) = spin;
-    ORBIT_BASE(ring) = orbit;
+    ring->ext.chaosRing.radius = radius;
+    ring->ext.chaosRing.spinOffset = spin;
+    ring->ext.chaosRing.orbitOffset = orbit;
     ring->enemyId = owner->enemyId;
     ring->ext.chaosChild.link = owner;
     ring->scrollWithBg = 0;
@@ -558,8 +543,8 @@ void ChaosOuterRing_Update(struct EwramData_EntityData *entity)
         {
             if (!(ewram->gameState.stateFlags & STATE_EVENT_RUNNING))
             {
-                SPIN(entity) += 0x70;
-                ORBIT(entity) += 0x1E0;
+                entity->ext.chaosRing.spin += 0x70;
+                entity->ext.chaosRing.orbit += 0x1E0;
             }
             if (owner->state == 3)
             {
@@ -569,8 +554,8 @@ void ChaosOuterRing_Update(struct EwramData_EntityData *entity)
         }
         else if (entity->state == 1)
         {
-            SPIN(entity) += 0x70;
-            ORBIT(entity) += 0x1E0;
+            entity->ext.chaosRing.spin += 0x70;
+            entity->ext.chaosRing.orbit += 0x1E0;
             entity->hidden = Entity_GetVisibilityPattern(entity->timer);
             if ((s8)--entity->timer <= 0)
             {
@@ -579,11 +564,11 @@ void ChaosOuterRing_Update(struct EwramData_EntityData *entity)
                 return;
             }
         }
-        x = Sin(ORBIT(entity) + ORBIT_BASE(entity) + 0x4000) * RADIUS(entity);
-        y = Sin(ORBIT(entity) + ORBIT_BASE(entity)) * RADIUS(entity);
-        entity->posX.whole = (CENTER_X(entity) << 16) + x;
-        entity->posY.whole = (CENTER_Y(entity) << 16) + y;
-        ObjAffine_Set(SPIN(entity) + SPIN_BASE(entity), 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
+        x = Sin(entity->ext.chaosRing.orbit + entity->ext.chaosRing.orbitOffset + 0x4000) * entity->ext.chaosRing.radius;
+        y = Sin(entity->ext.chaosRing.orbit + entity->ext.chaosRing.orbitOffset) * entity->ext.chaosRing.radius;
+        entity->posX.whole = (entity->ext.chaosRing.centerX << 16) + x;
+        entity->posY.whole = (entity->ext.chaosRing.centerY << 16) + y;
+        ObjAffine_Set(entity->ext.chaosRing.spin + entity->ext.chaosRing.spinOffset, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
         return;
     }
     ObjAffine_Free(entity->affineIndex);
@@ -602,8 +587,8 @@ struct EwramData_EntityData *Chaos_CreateInnerRing(struct EwramData_EntityData *
         return NULL;
     ring->posX.part16.integer = 0xFF80;
     ring->posY.part16.integer = 0xFF80;
-    CENTER_X(ring) = 0x78;
-    CENTER_Y(ring) = 0x50;
+    ring->ext.chaosRing.centerX = 0x78;
+    ring->ext.chaosRing.centerY = 0x50;
     ring->spriteLayer = 0x1A;
     graphics = data->graphics;
     ring->basePalette = data->palette;
@@ -617,9 +602,9 @@ struct EwramData_EntityData *Chaos_CreateInnerRing(struct EwramData_EntityData *
     ring->affineIndex = slot;
     ring->affine = 1;
     ObjAffine_Set(0, 0x10000, 0x10000, ring->flipX, ring->flipY, ring->affineIndex);
-    RADIUS(ring) = radius;
-    SPIN_BASE(ring) = spin;
-    ORBIT_BASE(ring) = orbit;
+    ring->ext.chaosRing.radius = radius;
+    ring->ext.chaosRing.spinOffset = spin;
+    ring->ext.chaosRing.orbitOffset = orbit;
     ring->enemyId = owner->enemyId;
     ring->ext.chaosChild.link = owner;
     ring->scrollWithBg = 0;
@@ -642,8 +627,8 @@ void ChaosInnerRing_Update(struct EwramData_EntityData *entity)
         {
             if (!(ewram->gameState.stateFlags & STATE_EVENT_RUNNING))
             {
-                SPIN(entity) += 0x60;
-                ORBIT(entity) += 0x1C0;
+                entity->ext.chaosRing.spin += 0x60;
+                entity->ext.chaosRing.orbit += 0x1C0;
             }
             if (owner->state == 3)
             {
@@ -653,8 +638,8 @@ void ChaosInnerRing_Update(struct EwramData_EntityData *entity)
         }
         else if (entity->state == 1)
         {
-            SPIN(entity) += 0x60;
-            ORBIT(entity) += 0x1C0;
+            entity->ext.chaosRing.spin += 0x60;
+            entity->ext.chaosRing.orbit += 0x1C0;
             entity->hidden = Entity_GetVisibilityPattern(entity->timer);
             if ((s8)--entity->timer <= 0)
             {
@@ -663,11 +648,11 @@ void ChaosInnerRing_Update(struct EwramData_EntityData *entity)
                 return;
             }
         }
-        x = Sin(ORBIT(entity) + ORBIT_BASE(entity) + 0x4000) * RADIUS(entity);
-        y = Sin(ORBIT(entity) + ORBIT_BASE(entity)) * RADIUS(entity);
-        entity->posX.whole = (CENTER_X(entity) << 16) + x;
-        entity->posY.whole = (CENTER_Y(entity) << 16) + y;
-        ObjAffine_Set(-(SPIN(entity) + SPIN_BASE(entity)), 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
+        x = Sin(entity->ext.chaosRing.orbit + entity->ext.chaosRing.orbitOffset + 0x4000) * entity->ext.chaosRing.radius;
+        y = Sin(entity->ext.chaosRing.orbit + entity->ext.chaosRing.orbitOffset) * entity->ext.chaosRing.radius;
+        entity->posX.whole = (entity->ext.chaosRing.centerX << 16) + x;
+        entity->posY.whole = (entity->ext.chaosRing.centerY << 16) + y;
+        ObjAffine_Set(-(entity->ext.chaosRing.spin + entity->ext.chaosRing.spinOffset), 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
         return;
     }
     ObjAffine_Free(entity->affineIndex);
@@ -689,15 +674,15 @@ struct EwramData_EntityData *Chaos_CreateOrb(struct EwramData_EntityData *owner,
     {
         orb->posX.part16.integer = 0xFF80;
         orb->posY.part16.integer = 0xFF80;
-        CENTER_X(orb) = 0x78;
-        CENTER_Y(orb) = 0x50;
+        orb->ext.chaosRing.centerX = 0x78;
+        orb->ext.chaosRing.centerY = 0x50;
         orb->spriteLayer = 0x12;
         graphics = data->graphics;
         orb->basePalette = data->palette;
         Sprite_Attach(orb, sChaosSpriteSheet, graphics, orb->basePalette);
         Anim_StartIndexed(orb, anim, 2, 0);
         Anim_Update(orb);
-        SPIN_BASE(orb) = spin;
+        orb->ext.chaosRing.spinOffset = spin;
         orb->enemyId = owner->enemyId;
         orb->ext.chaosChild.link = owner;
         orb->scrollWithBg = 0;
@@ -728,16 +713,6 @@ struct EwramData_EntityData *Chaos_CreateOrb(struct EwramData_EntityData *owner,
     return NULL;
 }
 
-/* Chaos orb: circles the core, opens when the core asks for an attack, breaks.
- * (failure block at the end via goto, nested
- * position tests so cross-jump shares the compare). */
-
-#define OFS_X(e) (e->ext.chaosOrb.offsetX)
-#define OFS_Y(e) (e->ext.chaosOrb.offsetY)
-#define KIND(e) ((u8)e->ext.chaosOrb.kind)
-#define REQUEST(c) (c->ext.chaos.activeOrbs)
-#define BUSY(c) (c->ext.chaos.busy)
-
 /**
  * @brief Orb update: ride on the core's circle with its halo and aura, attack
  * when the core allows it (seed shots, sparks or soul shots by kind) and
@@ -756,8 +731,8 @@ void ChaosOrb_Update(struct EwramData_EntityData *entity)
     {
         if (entity->state == 0)
         {
-            x = (Sin(data->bgAngle + 0x4000) >> 14) + OFS_X(entity) + 2;
-            y = (Sin(data->bgAngle) >> 14) + OFS_Y(entity) - 12;
+            x = (Sin(data->bgAngle + 0x4000) >> 14) + entity->ext.chaosOrb.offsetX + 2;
+            y = (Sin(data->bgAngle) >> 14) + entity->ext.chaosOrb.offsetY - 12;
             entity->posX.whole = Sin(0x4000 - (data->bgRotation + (u16)entity->ext.chaosOrb.angle)) * 60;
             entity->posY.whole = Sin(-(data->bgRotation + (u16)entity->ext.chaosOrb.angle)) * 60;
             entity->posX.part16.integer += x;
@@ -767,33 +742,33 @@ void ChaosOrb_Update(struct EwramData_EntityData *entity)
             switch (entity->subState)
             {
             case 0:
-                if (KIND(entity) == 0)
+                if (entity->ext.chaosOrb.kind == 0)
                 {
-                    if (!(REQUEST(core) & 1))
+                    if (!(core->ext.chaos.activeOrbs & 1))
                         break;
                     if (x > 0x7FFFFF ? y <= 0xA00000 : y <= 0x700000)
                     {
-                        BUSY(core) = 1;
+                        core->ext.chaos.busy = 1;
                         break;
                     }
                     entity->subState = 10;
                     entity->stage = 0;
                 }
-                else if (KIND(entity) == 1)
+                else if (entity->ext.chaosOrb.kind == 1)
                 {
-                    if (!(REQUEST(core) & 2))
+                    if (!(core->ext.chaos.activeOrbs & 2))
                         break;
                     if (x > 0x7FFFFF ? (u32)(y - 0x800001) > 0xFFFFE : y > 0x8FFFFF)
                     {
-                        BUSY(core) = 1;
+                        core->ext.chaos.busy = 1;
                         break;
                     }
                     entity->subState = 30;
                     entity->stage = 0;
                 }
-                else if (KIND(entity) == 2)
+                else if (entity->ext.chaosOrb.kind == 2)
                 {
-                    if (!(REQUEST(core) & 4))
+                    if (!(core->ext.chaos.activeOrbs & 4))
                         break;
                     entity->subState = 20;
                     entity->stage = 0;
@@ -813,8 +788,8 @@ void ChaosOrb_Update(struct EwramData_EntityData *entity)
                     if ((s8)--entity->timer <= 0)
                     {
                         entity->subState = 0;
-                        BUSY(core) = 1;
-                        REQUEST(core) &= ~1;
+                        core->ext.chaos.busy = 1;
+                        core->ext.chaos.activeOrbs &= ~1;
                     }
                     break;
                 }
@@ -831,8 +806,8 @@ void ChaosOrb_Update(struct EwramData_EntityData *entity)
                     if (--entity->timer <= 1)
                     {
                         entity->subState = 0;
-                        BUSY(core) = 1;
-                        REQUEST(core) &= ~4;
+                        core->ext.chaos.busy = 1;
+                        core->ext.chaos.activeOrbs &= ~4;
                     }
                     break;
                 }
@@ -852,10 +827,10 @@ void ChaosOrb_Update(struct EwramData_EntityData *entity)
                     if (entity->ext.chaosOrb.shotDone)
                     {
                         entity->subState = 0;
-                        BUSY(core) = 1;
+                        core->ext.chaos.busy = 1;
                         entity->hidden = 0;
                         entity->hit.flags &= ~HIT_NO_DAMAGE;
-                        REQUEST(core) &= ~2;
+                        core->ext.chaos.activeOrbs &= ~2;
                     }
                     break;
                 }
@@ -869,7 +844,7 @@ void ChaosOrb_Update(struct EwramData_EntityData *entity)
                 {
                     entity->subState = 0;
                     entity->palette = entity->basePalette;
-                    BUSY(core) = 1;
+                    core->ext.chaos.busy = 1;
                 }
                 break;
             }
@@ -879,8 +854,8 @@ void ChaosOrb_Update(struct EwramData_EntityData *entity)
         }
         else if (entity->state == 10)
         {
-            x = (Sin(data->bgAngle + 0x4000) >> 14) + OFS_X(entity) + 2;
-            y = (Sin(data->bgAngle) >> 14) + OFS_Y(entity) - 12;
+            x = (Sin(data->bgAngle + 0x4000) >> 14) + entity->ext.chaosOrb.offsetX + 2;
+            y = (Sin(data->bgAngle) >> 14) + entity->ext.chaosOrb.offsetY - 12;
             entity->posX.whole = Sin(0x4000 - (data->bgRotation + (u16)entity->ext.chaosOrb.angle)) * 60;
             entity->posY.whole = Sin(-(data->bgRotation + (u16)entity->ext.chaosOrb.angle)) * 60;
             entity->posX.part16.integer += x;
@@ -894,7 +869,7 @@ void ChaosOrb_Update(struct EwramData_EntityData *entity)
                 ChaosOrb_CreateShellPiece(entity, 1, 32);
                 ChaosOrb_CreateShellPiece(entity, 2, 44);
                 PlaySong(0x71);
-                switch (KIND(entity))
+                switch (entity->ext.chaosOrb.kind)
                 {
                 case 0:
                     core->ext.chaos.brokenOrbs |= 1;
@@ -911,13 +886,13 @@ void ChaosOrb_Update(struct EwramData_EntityData *entity)
             {
                 if (entity->timer > 0x50 && !(entity->timer & 7))
                     Effect_CreateHomingOrb(gEwramData->playerState.player, (s16)entity->posX.part16.integer,
-                                 (s16)entity->posY.part16.integer, -0x100000, KIND(entity));
+                                 (s16)entity->posY.part16.integer, -0x100000, entity->ext.chaosOrb.kind);
                 if ((s8)--entity->timer <= 0)
                     entity->subState++;
             }
             else if (entity->subState == 2)
             {
-                switch (KIND(entity))
+                switch (entity->ext.chaosOrb.kind)
                 {
                 case 0:
                     entity->deleteRequested = 1;
@@ -948,10 +923,6 @@ struct HitBox {
     u8 w;
     u8 h;
 };
-#define OFFSET_X(e) (e->ext.chaosShot.offsetX)
-#define OFFSET_Y(e) (e->ext.chaosShot.offsetY)
-
-#define REFLECTED(e) (e->ext.chaosShot.reflected)
 
 /* Orb hit: lose HP; at 0 switch to the breaking state 10. */
 void ChaosOrb_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
@@ -1031,8 +1002,8 @@ void ChaosShellPiece_Update(struct EwramData_EntityData *entity)
 }
 
 /* Create a seed shot at the orb + (x, y) that waits `delay` frames (box
- * 0x0A06FDFD = x -3, y -3, w 6, h 10, harmed by ChaosSeedShot_DamagePlayerOnContact, bounced by
- * ChaosSeedShot_OnHit). */
+ * 0x0A06FDFD = x -3, y -3, w 6, h 10, harmed by
+ * ChaosSeedShot_DamagePlayerOnContact, bounced by ChaosSeedShot_OnHit). */
 void ChaosOrb_SpawnSeedShot(struct EwramData_EntityData *orb, s32 x, s32 y, s32 delay)
 {
     struct EwramData_EntityData *owner = orb->ext.chaosChild.link;
@@ -1045,8 +1016,8 @@ void ChaosOrb_SpawnSeedShot(struct EwramData_EntityData *orb, s32 x, s32 y, s32 
 
         shot->posX.part16.integer = 0xFF80;
         shot->posY.part16.integer = 0xFF80;
-        OFFSET_X(shot) = x;
-        OFFSET_Y(shot) = y;
+        shot->ext.chaosShot.offsetX = x;
+        shot->ext.chaosShot.offsetY = y;
         shot->spriteLayer = orb->spriteLayer - 1;
         graphics = data->graphics;
         shot->basePalette = data->palette2;
@@ -1068,8 +1039,6 @@ void ChaosOrb_SpawnSeedShot(struct EwramData_EntityData *orb, s32 x, s32 y, s32 
         shot->drawFunc = Sprite_DrawEntity;
     }
 }
-
-/* Chaos seed shots (33B8/3504) and sparks (35A0). */
 
 /* Seed shot: follow the orb, appear after the delay, then fly at the
  * target (enemyTarget) when its animation ends; it dies with the orb. */
@@ -1102,11 +1071,11 @@ void ChaosSeedShot_Update(struct EwramData_EntityData *entity)
                 Entity_AimVelocityAtPoint(entity, target->posX.whole + camera->xPos.whole,
                              target->posY.whole + camera->yPos.whole - 0x100000, 0x20000);
                 Anim_StartIndexed(entity, 5, 2, 1);
-                REFLECTED(entity) = 0;
+                entity->ext.chaosShot.reflected = 0;
                 PlaySong(0x143);
             }
-            entity->posX.whole = orb->posX.whole + OFFSET_X(entity);
-            entity->posY.whole = orb->posY.whole + OFFSET_Y(entity);
+            entity->posX.whole = orb->posX.whole + entity->ext.chaosShot.offsetX;
+            entity->posY.whole = orb->posY.whole + entity->ext.chaosShot.offsetY;
             Anim_Update(entity);
         }
     }
@@ -1120,7 +1089,7 @@ void ChaosSeedShot_Update(struct EwramData_EntityData *entity)
             EntityDelete(entity);
             return;
         }
-        if (REFLECTED(entity) == 0)
+        if (entity->ext.chaosShot.reflected == 0)
             Hit_CheckWithPlayer(&result, entity);
         Enemy_UpdateHitFlash(entity);
     }
@@ -1136,7 +1105,7 @@ void ChaosSeedShot_OnHit(struct EwramData_EntityData *entity, struct EwramData_E
 
     Hit_ResolveDamage(entity, attacker, hit, Player_CalculateAttackPower(hit[2]));
     entity->hitFlashTimer = 8;
-    REFLECTED(entity) = 1;
+    entity->ext.chaosShot.reflected = 1;
     dx = entity->posX.whole - attacker->posX.whole;
     dy = entity->posY.whole - attacker->posY.whole;
     angle = ArcTan2(TO_PIXELS(dx), TO_PIXELS(dy));
@@ -1163,8 +1132,8 @@ void ChaosOrb_SpawnSpark(struct EwramData_EntityData *orb, s32 x, s32 y)
 
         spark->posX.part16.integer = 0xFF80;
         spark->posY.part16.integer = 0xFF80;
-        OFFSET_X(spark) = x;
-        OFFSET_Y(spark) = y;
+        spark->ext.chaosShot.offsetX = x;
+        spark->ext.chaosShot.offsetY = y;
         spark->spriteLayer = orb->spriteLayer - 1;
         graphics = data->graphics;
         spark->basePalette = data->palette2;
@@ -1183,9 +1152,6 @@ void ChaosOrb_SpawnSpark(struct EwramData_EntityData *orb, s32 x, s32 y)
     }
 }
 
-#define SPREAD(e) (e->ext.chaosSoulShot.spread)
-#define MASH(e) ((e)->ext.chaosSoulShot.mash)
-
 /* Chaos soul grab: holds the player, who can mash buttons to break free. */
 void ChaosSpark_Update(struct EwramData_EntityData *entity)
 {
@@ -1203,12 +1169,12 @@ void ChaosSpark_Update(struct EwramData_EntityData *entity)
         {
             if (entity->stage == 0)
             {
-                if (SPREAD(entity) != 0)
+                if (entity->ext.chaosSoulShot.spread != 0)
                 {
-                    SPREAD(entity) -= 0x40000;
-                    if (SPREAD(entity) <= 0)
+                    entity->ext.chaosSoulShot.spread -= 0x40000;
+                    if (entity->ext.chaosSoulShot.spread <= 0)
                     {
-                        SPREAD(entity) = state;
+                        entity->ext.chaosSoulShot.spread = state;
                         entity->stage++;
                         entity->timer = 30;
                         PlaySong(0x141);
@@ -1230,8 +1196,8 @@ void ChaosSpark_Update(struct EwramData_EntityData *entity)
                     return;
                 }
             }
-            entity->posX.whole = orb->posX.whole + OFFSET_X(entity);
-            entity->posY.whole = orb->posY.whole + OFFSET_Y(entity);
+            entity->posX.whole = orb->posX.whole + entity->ext.chaosShot.offsetX;
+            entity->posY.whole = orb->posY.whole + entity->ext.chaosShot.offsetY;
             Anim_Update(entity);
         }
     }
@@ -1258,9 +1224,9 @@ void ChaosSpark_Update(struct EwramData_EntityData *entity)
             entity->state = 2;
             entity->subState = 0;
             entity->timer = 0x90;
-            MASH(entity) = 0;
-            OFFSET_X(entity) = gEwramData->playerState.enemyTarget->posX.whole - entity->posX.whole;
-            OFFSET_Y(entity) = gEwramData->playerState.enemyTarget->posY.whole - entity->posY.whole;
+            entity->ext.chaosSoulShot.mash = 0;
+            entity->ext.chaosShot.offsetX = gEwramData->playerState.enemyTarget->posX.whole - entity->posX.whole;
+            entity->ext.chaosShot.offsetY = gEwramData->playerState.enemyTarget->posY.whole - entity->posY.whole;
             entity->spriteLayer = 9;
         }
         Hit_CheckWithPlayer(&result, entity);
@@ -1284,14 +1250,14 @@ void ChaosSpark_Update(struct EwramData_EntityData *entity)
         if ((u8)(entity->timer % 0x24) == 0)
             PlaySong(0x142);
         ewram = gEwramData;
-        entity->posX.whole = ewram->playerState.enemyTarget->posX.whole - OFFSET_X(entity);
-        entity->posY.whole = ewram->playerState.enemyTarget->posY.whole - OFFSET_Y(entity);
-        if ((ewram->inputData.playerNewInput & 0x3FF) && MASH(entity) <= 99)
-            MASH(entity)++;
-        if (SPREAD(entity) <= 0x40000)
-            SPREAD(entity) += 0x10000;
+        entity->posX.whole = ewram->playerState.enemyTarget->posX.whole - entity->ext.chaosShot.offsetX;
+        entity->posY.whole = ewram->playerState.enemyTarget->posY.whole - entity->ext.chaosShot.offsetY;
+        if ((ewram->inputData.playerNewInput & 0x3FF) && entity->ext.chaosSoulShot.mash <= 99)
+            entity->ext.chaosSoulShot.mash++;
+        if (entity->ext.chaosSoulShot.spread <= 0x40000)
+            entity->ext.chaosSoulShot.spread += 0x10000;
         /* Released when time runs out or after 20 mashed inputs. */
-        if ((u8)--entity->timer <= 1 || MASH(entity) > 19)
+        if ((u8)--entity->timer <= 1 || entity->ext.chaosSoulShot.mash > 19)
         {
             entity->state = 3;
             return;
@@ -1299,42 +1265,41 @@ void ChaosSpark_Update(struct EwramData_EntityData *entity)
     }
     else if (state == 3)
     {
-        if (SPREAD(entity) > 0x1000000)
+        if (entity->ext.chaosSoulShot.spread > 0x1000000)
         {
             EntityDelete(entity);
             return;
         }
-        SPREAD(entity) += 0x60000;
+        entity->ext.chaosSoulShot.spread += 0x60000;
     }
     if (orb->state == 10)
         entity->state = 3;
 }
 
-/* Chaos spark drawing (392C) and the soul shot creation (39DC). */
-
-/* Draw the spark four times, mirrored around its position by SPREAD. */
+/* Draw the spark four times, mirrored around its position by
+ * ext.chaosSoulShot.spread. */
 void ChaosSpark_Draw(struct EwramData_EntityData *entity)
 {
     s32 x = entity->posX.whole;
     s32 y = entity->posY.whole;
 
-    entity->posX.whole = x - SPREAD(entity);
-    entity->posY.whole = y - SPREAD(entity);
+    entity->posX.whole = x - entity->ext.chaosSoulShot.spread;
+    entity->posY.whole = y - entity->ext.chaosSoulShot.spread;
     entity->flipX = 0;
     entity->flipY = 0;
     Sprite_DrawEntity(entity);
-    entity->posX.whole = x + SPREAD(entity);
-    entity->posY.whole = y - SPREAD(entity);
+    entity->posX.whole = x + entity->ext.chaosSoulShot.spread;
+    entity->posY.whole = y - entity->ext.chaosSoulShot.spread;
     entity->flipX = 1;
     entity->flipY = 0;
     Sprite_DrawEntity(entity);
-    entity->posX.whole = x - SPREAD(entity);
-    entity->posY.whole = y + SPREAD(entity);
+    entity->posX.whole = x - entity->ext.chaosSoulShot.spread;
+    entity->posY.whole = y + entity->ext.chaosSoulShot.spread;
     entity->flipX = 0;
     entity->flipY = 1;
     Sprite_DrawEntity(entity);
-    entity->posX.whole = x + SPREAD(entity);
-    entity->posY.whole = y + SPREAD(entity);
+    entity->posX.whole = x + entity->ext.chaosSoulShot.spread;
+    entity->posY.whole = y + entity->ext.chaosSoulShot.spread;
     entity->flipX = 1;
     entity->flipY = 1;
     Sprite_DrawEntity(entity);
@@ -1343,7 +1308,8 @@ void ChaosSpark_Draw(struct EwramData_EntityData *entity)
 }
 
 /* Create a soul shot at the orb + (x, y) facing the target (10 HP, box
- * 0x1A30F0E8 = x -24, y -16, w 48, h 26, harmed by ChaosSoulShot_DamagePlayerOnContact). */
+ * 0x1A30F0E8 = x -24, y -16, w 48, h 26, harmed by
+ * ChaosSoulShot_DamagePlayerOnContact). */
 void ChaosOrb_SpawnSoulShot(struct EwramData_EntityData *orb, s32 x, s32 y)
 {
     u32 box;
@@ -1360,8 +1326,8 @@ void ChaosOrb_SpawnSoulShot(struct EwramData_EntityData *orb, s32 x, s32 y)
 
         shot->posX.part16.integer = 0xFF80;
         shot->posY.part16.integer = 0xFF80;
-        OFFSET_X(shot) = x;
-        OFFSET_Y(shot) = y;
+        shot->ext.chaosShot.offsetX = x;
+        shot->ext.chaosShot.offsetY = y;
         shot->spriteLayer = orb->spriteLayer - 1;
         graphics = data->graphics;
         shot->basePalette = data->palette;
@@ -1390,11 +1356,9 @@ void ChaosOrb_SpawnSoulShot(struct EwramData_EntityData *orb, s32 x, s32 y)
     }
 }
 
-/* ChaosSoulShot_Update: Chaos soul shot update (created by ChaosOrb_SpawnSoulShot). */
-
 /**
- * @brief Soul shot update: fly toward the target (sounds 0x148 / 0x78), animate and
- * delete off screen or when its sequence ends.
+ * @brief Soul shot update: fly toward the target (sounds 0x148 / 0x78), animate
+ * and delete off screen or when its sequence ends.
  */
 void ChaosSoulShot_Update(struct EwramData_EntityData *entity)
 {
@@ -1452,8 +1416,8 @@ void ChaosSoulShot_Update(struct EwramData_EntityData *entity)
                 return;
             }
         }
-        entity->posX.whole = orb->posX.whole + OFFSET_X(entity);
-        entity->posY.whole = orb->posY.whole + OFFSET_Y(entity);
+        entity->posX.whole = orb->posX.whole + entity->ext.chaosShot.offsetX;
+        entity->posY.whole = orb->posY.whole + entity->ext.chaosShot.offsetY;
         Anim_Update(entity);
     }
     else if (state == 1)
@@ -1521,11 +1485,6 @@ void ChaosSoulShot_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Chaos: mark on the player (3D40). */
-
-#undef KIND
-#define KIND(e) (*(u8 *)&e->ext.chaosOrb.kind)
-
 /* Create the mark of orb kind `kind` next to the player. */
 void Chaos_CreateMark(struct EwramData_EntityData *core, s32 kind)
 {
@@ -1551,14 +1510,11 @@ void Chaos_CreateMark(struct EwramData_EntityData *core, s32 kind)
         mark->enemyId = core->enemyId;
         mark->ext.chaosChild.link = core;
         mark->scrollWithBg = 0;
-        KIND(mark) = kind;
+        mark->ext.chaosOrb.kind = kind;
         mark->timer = 40;
         mark->drawFunc = Sprite_DrawEntity;
     }
 }
-
-/* ChaosMark_Update: soul halo following the player; matched. */
-#define IDX(e) (*(u8 *)&e->ext.chaosOrb.kind)
 
 /**
  * @brief Mark update: stay next to the player at the offset of its orb kind,
@@ -1572,8 +1528,8 @@ void ChaosMark_Update(struct EwramData_EntityData *entity)
 
     if (entity->state == 0)
     {
-        entity->posX.whole = ew->playerState.player->posX.whole + offs.o[IDX(entity)].x;
-        entity->posY.whole = ew->playerState.player->posY.whole + offs.o[IDX(entity)].y;
+        entity->posX.whole = ew->playerState.player->posX.whole + offs.o[entity->ext.chaosOrb.kind].x;
+        entity->posY.whole = ew->playerState.player->posY.whole + offs.o[entity->ext.chaosOrb.kind].y;
         if (Entity_GetVisibilityPattern(entity->timer))
             entity->hidden = 0;
         else
@@ -1583,9 +1539,9 @@ void ChaosMark_Update(struct EwramData_EntityData *entity)
     }
     else if (entity->state == 1)
     {
-        entity->posX.whole = ew->playerState.player->posX.whole + offs.o[IDX(entity)].x;
-        entity->posY.whole = ew->playerState.player->posY.whole + offs.o[IDX(entity)].y;
-        if (IDX(entity) == 0)
+        entity->posX.whole = ew->playerState.player->posX.whole + offs.o[entity->ext.chaosOrb.kind].x;
+        entity->posY.whole = ew->playerState.player->posY.whole + offs.o[entity->ext.chaosOrb.kind].y;
+        if (entity->ext.chaosOrb.kind == 0)
         {
             if (parent->ext.chaos.brokenOrbs & 1)
             {
@@ -1593,7 +1549,7 @@ void ChaosMark_Update(struct EwramData_EntityData *entity)
                 entity->timer = 0x28;
             }
         }
-        else if (IDX(entity) == 1)
+        else if (entity->ext.chaosOrb.kind == 1)
         {
             if (parent->ext.chaos.brokenOrbs & 2)
             {
@@ -1601,7 +1557,7 @@ void ChaosMark_Update(struct EwramData_EntityData *entity)
                 entity->timer = 0x28;
             }
         }
-        else if (IDX(entity) == 2)
+        else if (entity->ext.chaosOrb.kind == 2)
         {
             if (parent->ext.chaos.brokenOrbs & 4)
             {
@@ -1612,15 +1568,13 @@ void ChaosMark_Update(struct EwramData_EntityData *entity)
     }
     else if (entity->state == 2)
     {
-        entity->posX.whole = ew->playerState.player->posX.whole + offs.o[IDX(entity)].x;
-        entity->posY.whole = ew->playerState.player->posY.whole + offs.o[IDX(entity)].y;
+        entity->posX.whole = ew->playerState.player->posX.whole + offs.o[entity->ext.chaosOrb.kind].x;
+        entity->posY.whole = ew->playerState.player->posY.whole + offs.o[entity->ext.chaosOrb.kind].y;
         entity->hidden = Entity_GetVisibilityPattern(entity->timer);
         if ((s8)--entity->timer <= 0)
             entity->deleteRequested = 1;
     }
 }
-
-/* Chaos: orb halo (3F84/4010). */
 
 /* Create the orb's halo (frame 0x13) for `timer` frames. */
 void ChaosOrb_CreateHalo(struct EwramData_EntityData *orb, s32 timer)
@@ -1677,8 +1631,6 @@ void ChaosHalo_Update(struct EwramData_EntityData *entity)
     entity->deleteRequested = 1;
 }
 
-/* Chaos: orb aura (40B4/4184) and the core's companion entity (4238). */
-
 /* Create the aura of an orb (palette 6 + pal, random start frame). */
 struct EwramData_EntityData *ChaosOrb_CreateAura(struct EwramData_EntityData *orb, s32 pal, s32 kind, s32 timer)
 {
@@ -1700,7 +1652,7 @@ struct EwramData_EntityData *ChaosOrb_CreateAura(struct EwramData_EntityData *or
         aura->enemyId = orb->enemyId;
         aura->ext.chaosChild.link = orb;
         aura->scrollWithBg = 0;
-        KIND(aura) = kind;
+        aura->ext.chaosOrb.kind = kind;
         aura->timer = timer;
         aura->hit.flags |= HIT_NO_DAMAGE;
         aura->hit.flags |= HIT_NO_ATTACK;
@@ -1757,10 +1709,6 @@ struct EwramData_EntityData *Chaos_CreateBackground(struct EwramData_EntityData 
     return NULL;
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   ChaosSeedShot_DamagePlayerOnContact = Enemy_DamagePlayerOnContact */
-
 /**
  * @brief A4274 | Same as Enemy_DamagePlayerOnContact.
  */
@@ -1775,10 +1723,6 @@ void ChaosSpark_OnContact(struct EwramData_EntityData *entity)
 {
     entity->ext.chaosShot.grabbed = 1;
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   ChaosSoulShot_DamagePlayerOnContact = Enemy_DamagePlayerOnContact */
 
 /**
  * @brief A42A8 | Same as Enemy_DamagePlayerOnContact.
@@ -1843,7 +1787,6 @@ void EnemyChaosUpdate(struct EwramData_EntityData *entity)
     Enemy_CheckHitPlayer(entity);
 }
 
-/* Chaos_UpdateIdle. */
 /**
  * @brief A43E4 | Sub-state 0: start the animation (Anim_StartIndexed with
  * 0, 0, 0) and advance the sub-state.
@@ -2013,13 +1956,14 @@ void Chaos2_UpdateAttack(struct EwramData_EntityData *core)
 }
 
 /**
- * @brief A4728 | Chaos intro sequence (subState, player input frozen):
- * fades the screen (BgPalette_StartColorFade / ObjPalette_StartColorFade), plays the sequence
- * sChaos2PaletteSequence1 while Chaos2_StepPaletteSequence animates the core for 60 + 120 frames,
- * then fades back in, places the four parts (Chaos2_CreatePart) and after 40
- * frames ends the fades, releases the input (stateFlags bit 0), sets
- * startPauseEnabled and starts the fight (state 1, Chaos2_CreateSnake). Step 10 does
- * the same once the fade ObjPalette_GetPendingFades has finished.
+ * @brief A4728 | Chaos intro sequence (subState, player input frozen): fades
+ * the screen (BgPalette_StartColorFade / ObjPalette_StartColorFade), plays the
+ * sequence sChaos2PaletteSequence1 while Chaos2_StepPaletteSequence animates
+ * the core for 60 + 120 frames, then fades back in, places the four parts
+ * (Chaos2_CreatePart) and after 40 frames ends the fades, releases the input
+ * (stateFlags bit 0), sets startPauseEnabled and starts the fight (state 1,
+ * Chaos2_CreateSnake). Step 10 does the same once the fade
+ * ObjPalette_GetPendingFades has finished.
  */
 void Chaos2_UpdateIntro(struct EwramData_EntityData *core)
 {
@@ -2199,8 +2143,6 @@ void Chaos2_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
     }
 }
 
-/* Chaos second form: palette sequence (4CE4) and part creation (4D64). */
-
 /* Step the palette sequence: hold each colour for its frame count and
  * load it into the core's palette slot when it changes. */
 void Chaos2_StepPaletteSequence(struct EwramData_EntityData *core)
@@ -2231,8 +2173,8 @@ void Chaos2_StepPaletteSequence(struct EwramData_EntityData *core)
 }
 
 /* Create a 3000 HP part (graphics sChaos2SpriteSheet, random start frame,
- * box 0x1010F8F8, hit by Chaos2Part_DamagePlayerOnContact / Chaos2Part_OnHit) at (x, y), mirrored
- * by bits 0/1 of mirror. */
+ * box 0x1010F8F8, hit by Chaos2Part_DamagePlayerOnContact /
+ * Chaos2Part_OnHit) at (x, y), mirrored by bits 0/1 of mirror. */
 void Chaos2_CreatePart(struct EwramData_EntityData *core, s32 x, s32 y, s32 mirror)
 {
     struct EwramData_EntityData *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Chaos2Part_Update);
@@ -2270,10 +2212,6 @@ void Chaos2_CreatePart(struct EwramData_EntityData *core, s32 x, s32 y, s32 mirr
     }
 }
 
-/* Chaos second form: part update (4E80). */
-
-#define FLASH(e) (e->ext.chaos2Part.flash)
-
 /* Part: hurt the player, restore the frame after a hit flash, break when
  * the core is gone or dying; broken parts smoke and blink out. */
 void Chaos2Part_Update(struct EwramData_EntityData *part)
@@ -2285,7 +2223,7 @@ void Chaos2Part_Update(struct EwramData_EntityData *part)
     {
         if (part->hitFlashTimer != 0)
             Enemy_UpdateHitFlash(part);
-        if (part->animScriptIndex == 1 && (s16)FLASH(part)-- <= 0)
+        if (part->animScriptIndex == 1 && (s16)part->ext.chaos2Part.flash-- <= 0)
             Anim_StartIndexed(part, 0, 2, 1);
         Hit_CheckWithPlayer(&result, part);
         if (core != NULL && core->updateFunc != NULL
@@ -2317,7 +2255,6 @@ void Chaos2Part_Update(struct EwramData_EntityData *part)
     Anim_Update(part);
 }
 
-/* Chaos second form: part damage (4FA0). */
 /* Part hit: flash (ext.chaos2Part.flash = 30), lose HP; at 0 break (state 10)
  * and lower the core's ext.chaos2.partCount. */
 void Chaos2Part_OnHit(struct EwramData_EntityData *part, struct EwramData_EntityData *attacker, u16 *hit)
@@ -2435,10 +2372,9 @@ void Chaos2Shot_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Chaos second form: summoned part (create 5270). */
-
-/* Create a summoned part at the core + (x, y) moving with (vx, vy)
- * (600 HP, box x -3, y -3, w 6, h 6, hit by Chaos2SummonedPart_OnContact / Chaos2SummonedPart_OnHit). */
+/* Create a summoned part at the core + (x, y) moving with (vx, vy) (600 HP,
+ * box x -3, y -3, w 6, h 6, hit by Chaos2SummonedPart_OnContact /
+ * Chaos2SummonedPart_OnHit). */
 void Chaos2_SummonPart(struct EwramData_EntityData *core, s32 x, s32 y, s32 vx, s32 vy)
 {
     struct EwramData_EntityData *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Chaos2SummonedPart_Update);
@@ -2475,10 +2411,6 @@ void Chaos2_SummonPart(struct EwramData_EntityData *core, s32 x, s32 y, s32 vx, 
         part->drawFunc = Sprite_DrawEntity;
     }
 }
-
-/* Chaos second form: summoned part update (537C). */
-
-#define LIFETIME(e) ((e)->ext.chaosChild.lifetime)
 
 /* Summoned part: home in on the target (enemyTarget), become harmless once
  * slow, break after 1500 frames or when the core is gone; state 9 bursts
@@ -2524,7 +2456,7 @@ void Chaos2SummonedPart_Update(struct EwramData_EntityData *part)
             }
             if (RandomNumberGenerator() % 16)
                 Anim_Update(part);
-            if (LIFETIME(part)++ > 0x5DB)
+            if (part->ext.chaosChild.lifetime++ > 0x5DB)
             {
                 part->state = 10;
                 part->subState = 0;
@@ -2576,7 +2508,6 @@ void Chaos2SummonedPart_Update(struct EwramData_EntityData *part)
     Anim_Update(part);
 }
 
-/* Chaos second form: summoned part damage (55F0). */
 /* Summoned part hit: bounce away from the attacker (speed 2 px), lose HP;
  * at 0 break (state 10). */
 void Chaos2SummonedPart_OnHit(struct EwramData_EntityData *part, struct EwramData_EntityData *attacker, u16 *hit)
@@ -2612,10 +2543,8 @@ void Chaos2SummonedPart_OnHit(struct EwramData_EntityData *part, struct EwramDat
     }
 }
 
-/* Chaos second form: spark burst (56CC). */
-
-/* Create a spark (animation sChaos2SparkAnimScript) at a random angle on a circle
- * of radius 48 around the core, flying inwards and slowing down. */
+/* Create a spark (animation sChaos2SparkAnimScript) at a random angle on a
+ * circle of radius 48 around the core, flying inwards and slowing down. */
 void Chaos2_SpawnSpark(struct EwramData_EntityData *core)
 {
     struct EwramData_EntityData *spark = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Chaos2Spark_Update);
@@ -2637,8 +2566,8 @@ void Chaos2_SpawnSpark(struct EwramData_EntityData *core)
         angle = (RandomNumberGenerator() % 256) << 8;
         c = Sin(angle + 0x4000);
         s = Sin(angle);
-        OFFSET_X(spark) = c * 48;
-        OFFSET_Y(spark) = s * 48 - 0x100000;
+        spark->ext.chaosShot.offsetX = c * 48;
+        spark->ext.chaosShot.offsetY = s * 48 - 0x100000;
         vx = -(c * 20) / 16;
         spark->velX.whole = vx;
         vy = -(s * 20) / 16;
@@ -2651,11 +2580,10 @@ void Chaos2_SpawnSpark(struct EwramData_EntityData *core)
 /* Chaos second form: body creation (57BC). */
 
 #undef ANGLE
-#define ANGLE(e) (e->ext.chaosSnake.angle)
-#define INDEX(e) (e->ext.chaosSnake.index)
 
-/* Create the snake-like body at the core + (x, y): the head (Chaos2SnakeHead_Update)
- * with a 120-entry position history and 8 segments (Chaos2SnakeSegment_Update). */
+/* Create the snake-like body at the core + (x, y): the head
+ * (Chaos2SnakeHead_Update) with a 120-entry position history and 8 segments
+ * (Chaos2SnakeSegment_Update). */
 void Chaos2_CreateSnake(struct EwramData_EntityData *core, s32 x, s32 y, s32 unused)
 {
     u8 *trail;
@@ -2697,7 +2625,7 @@ void Chaos2_CreateSnake(struct EwramData_EntityData *core, s32 x, s32 y, s32 unu
         head->hit.flags &= ~HIT_NO_ATTACK;
         head->drawFunc = Sprite_DrawEntity;
         head->flipX = 0;
-        ANGLE(head) = 0x4000;
+        head->ext.chaosSnake.angle = 0x4000;
         slot = ObjAffine_Alloc(1);
         if ((s16)slot < 0)
         {
@@ -2714,8 +2642,8 @@ void Chaos2_CreateSnake(struct EwramData_EntityData *core, s32 x, s32 y, s32 unu
             trail[i * 6 + 1] = 0;
             trail[i * 6 + 2] = head->animFrame;
             trail[i * 6 + 3] = head->spriteLayer;
-            trail[i * 6 + 4] = (u16)ANGLE(head) >> 8;
-            trail[i * 6 + 5] = ANGLE(head);
+            trail[i * 6 + 4] = head->ext.chaosSnake.angle >> 8;
+            trail[i * 6 + 5] = head->ext.chaosSnake.angle;
         }
         i = 7;
         do
@@ -2732,7 +2660,7 @@ void Chaos2_CreateSnake(struct EwramData_EntityData *core, s32 x, s32 y, s32 unu
                 seg->spriteLayer = head->spriteLayer + 1;
                 seg->drawFunc = Sprite_DrawEntity;
                 seg->ext.chaosChild.link = head;
-                INDEX(seg) = i;
+                seg->ext.chaosSnake.index = i;
                 seg->timer = i;
                 seg->attack = head->attack;
                 seg->ext.chaosSnake.cameraX = head->ext.chaosSnake.cameraX;
@@ -2753,7 +2681,7 @@ void Chaos2_CreateSnake(struct EwramData_EntityData *core, s32 x, s32 y, s32 unu
                     }
                     seg->affineIndex = slot;
                     seg->affine = 1;
-                    ObjAffine_Set((u16)ANGLE(seg) - 0x8000, 0xC000, 0xC000, seg->flipX, seg->flipY, seg->affineIndex);
+                    ObjAffine_Set(seg->ext.chaosSnake.angle - 0x8000, 0xC000, 0xC000, seg->flipX, seg->flipY, seg->affineIndex);
                 }
                 continue;
             }
@@ -2766,15 +2694,6 @@ void Chaos2_CreateSnake(struct EwramData_EntityData *core, s32 x, s32 y, s32 unu
 }
 
 /* Chaos second form: head update (5A7C). */
-
-#define TARGET_X(e) (e->ext.chaosSnake.targetX)
-#define TARGET_Y(e) (e->ext.chaosSnake.targetY)
-#undef ANGLE
-#define ANGLE(e) (*(u16 *)&e->ext.chaosSnake.angle)
-#define TIMER(e) (*(u16 *)&e->ext.chaosSnake.timer)
-#define TURN(e) (e->ext.chaosSnake.turn)
-#define MODE(e) (e->ext.chaosSnake.mode)
-#define POINT(e) (e->ext.chaosSnake.point)
 
 /* Shift the 120-entry history (6 bytes each) by one entry. */
 #define SHIFT_TRAIL(trail)                                  \
@@ -2799,11 +2718,11 @@ void Chaos2_CreateSnake(struct EwramData_EntityData *core, s32 x, s32 y, s32 unu
         while (RandomNumberGenerator() % 3 == 0)                    \
         {                                                           \
             r = (RandomNumberGenerator() & 3) + 4;                  \
-            if (POINT(e) != r) { POINT(e) = r; goto L; }            \
+            if (e->ext.chaosSnake.point != r) { e->ext.chaosSnake.point = r; goto L; }            \
         }                                                           \
         r = RandomNumberGenerator() & 3;                            \
-    } while (POINT(e) == r);                                        \
-    POINT(e) = r;                                                   \
+    } while (e->ext.chaosSnake.point == r);                                        \
+    e->ext.chaosSnake.point = r;                                                   \
     L:;
 
 /**
@@ -2843,36 +2762,36 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                 e->subState = 1;
                 e->accelY.whole = 0x800;
             case 1:
-                if (MODE(e) == 0)
+                if (e->ext.chaosSnake.mode == 0)
                 {
-                    TARGET_X(e) = t0[POINT(e)][0];
-                    TARGET_Y(e) = t0[POINT(e)][1];
+                    e->ext.chaosSnake.targetX = t0[e->ext.chaosSnake.point][0];
+                    e->ext.chaosSnake.targetY = t0[e->ext.chaosSnake.point][1];
                 }
-                else if (MODE(e) == 1)
+                else if (e->ext.chaosSnake.mode == 1)
                 {
-                    TARGET_X(e) = t1[POINT(e)][0];
-                    TARGET_Y(e) = t1[POINT(e)][1];
+                    e->ext.chaosSnake.targetX = t1[e->ext.chaosSnake.point][0];
+                    e->ext.chaosSnake.targetY = t1[e->ext.chaosSnake.point][1];
                 }
-                else if (MODE(e) == 2)
+                else if (e->ext.chaosSnake.mode == 2)
                 {
-                    TARGET_X(e) = t2[POINT(e)][0];
-                    TARGET_Y(e) = t2[POINT(e)][1];
+                    e->ext.chaosSnake.targetX = t2[e->ext.chaosSnake.point][0];
+                    e->ext.chaosSnake.targetY = t2[e->ext.chaosSnake.point][1];
                 }
-                else if (MODE(e) == 3)
+                else if (e->ext.chaosSnake.mode == 3)
                 {
-                    TARGET_X(e) = t3[POINT(e)][0];
-                    TARGET_Y(e) = t3[POINT(e)][1];
+                    e->ext.chaosSnake.targetX = t3[e->ext.chaosSnake.point][0];
+                    e->ext.chaosSnake.targetY = t3[e->ext.chaosSnake.point][1];
                 }
                 e->subState++;
                 e->timer = 0;
-                TIMER(e) = 0;
+                e->ext.chaosSnake.timer = 0;
                 SHIFT_TRAIL(trail);
                 trail[0] = 0;
                 trail[1] = 0;
                 trail[2] = e->animFrame;
                 trail[3] = e->spriteLayer;
-                trail[4] = (u16)ANGLE(e) >> 8;
-                trail[5] = ANGLE(e);
+                trail[4] = (u16)e->ext.chaosSnake.angle >> 8;
+                trail[5] = e->ext.chaosSnake.angle;
                 break;
             case 2:
             {
@@ -2881,24 +2800,24 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                 u16 diff;
                 s32 r;
 
-                dx = TARGET_X(e) - (s16)e->posX.part16.integer;
-                dy = TARGET_Y(e) - e->posY.part16.integer;
+                dx = e->ext.chaosSnake.targetX - (s16)e->posX.part16.integer;
+                dy = e->ext.chaosSnake.targetY - e->posY.part16.integer;
                 dx = dx * dx;
                 dy = dy * dy;
                 dist = Sqrt(dx + dy);
                 if (dist <= 0)
                 {
-                    e->posX.part16.integer = TARGET_X(e);
+                    e->posX.part16.integer = e->ext.chaosSnake.targetX;
                     e->posX.part16.fraction = 0;
-                    e->posY.part16.integer = TARGET_Y(e);
+                    e->posY.part16.integer = e->ext.chaosSnake.targetY;
                     e->posY.part16.fraction = 0;
                     e->accelX.whole = 0;
                 }
                 ox = e->posX.part16.integer;
                 oy = e->posY.part16.integer;
-                dx = TARGET_X(e) - (s16)e->posX.part16.integer;
-                dy = TARGET_Y(e) - e->posY.part16.integer;
-                { s32 a_ = ArcTan2(dx, dy); diff = (u16)(a_ - ANGLE(e)); }
+                dx = e->ext.chaosSnake.targetX - (s16)e->posX.part16.integer;
+                dy = e->ext.chaosSnake.targetY - e->posY.part16.integer;
+                { s32 a_ = ArcTan2(dx, dy); diff = (u16)(a_ - e->ext.chaosSnake.angle); }
                 if (dist <= 5)
                 {
                     /* FAKEMATCH: the target keeps two register copies of diff
@@ -2906,39 +2825,39 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                     s32 c_ = diff;
                     asm("" : "+r"(c_)); /* FAKEMATCH */
                     if (c_ > 0x20)
-                        TURN(e) += 0x20;
+                        e->ext.chaosSnake.turn += 0x20;
                     else
                     {
                         s32 d_ = diff;
                         asm("" : "+r"(d_)); /* FAKEMATCH */
-                        TURN(e) += d_;
+                        e->ext.chaosSnake.turn += d_;
                     }
                 }
                 else
                 {
-                    if (TURN(e) <= 0x27F)
-                        TURN(e) += 8;
+                    if (e->ext.chaosSnake.turn <= 0x27F)
+                        e->ext.chaosSnake.turn += 8;
                     else
-                        TURN(e) = 0x280;
+                        e->ext.chaosSnake.turn = 0x280;
                 }
                 if ((s16)diff >= 0)
                 {
-                    if (diff > TURN(e))
-                        ANGLE(e) += TURN(e);
-                    else if (diff > *(vu16 *)&TURN(e) >> 1)
-                        ANGLE(e) = diff + ANGLE(e);
+                    if (diff > e->ext.chaosSnake.turn)
+                        e->ext.chaosSnake.angle += e->ext.chaosSnake.turn;
+                    else if (diff > *(vu16 *)&e->ext.chaosSnake.turn >> 1)
+                        e->ext.chaosSnake.angle = diff + e->ext.chaosSnake.angle;
                 }
                 else
                 {
-                    if ((s32)diff < 0x10000 - TURN(e))
-                        ANGLE(e) -= TURN(e);
-                    else if ((s32)diff < 0x10000 - (TURN(e) >> 1))
+                    if ((s32)diff < 0x10000 - e->ext.chaosSnake.turn)
+                        e->ext.chaosSnake.angle -= e->ext.chaosSnake.turn;
+                    else if ((s32)diff < 0x10000 - (e->ext.chaosSnake.turn >> 1))
                     {
 
-                        ANGLE(e) = diff + ANGLE(e);
+                        e->ext.chaosSnake.angle = diff + e->ext.chaosSnake.angle;
                     }
                 }
-                if (MODE(e) == 0)
+                if (e->ext.chaosSnake.mode == 0)
                 {
                     if (e->spriteLayer > 0x11)
                         e->spriteLayer--;
@@ -2950,7 +2869,7 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                     else if (e->animFrame == 5)
                         e->animFrame = 10;
                 }
-                else if (MODE(e) == 1)
+                else if (e->ext.chaosSnake.mode == 1)
                 {
                     if (e->timer > 9)
                     {
@@ -2960,7 +2879,7 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                     else if (e->animFrame == 5)
                         e->animFrame = 10;
                 }
-                else if (MODE(e) == 2)
+                else if (e->ext.chaosSnake.mode == 2)
                 {
                     if (e->timer > 9)
                     {
@@ -2970,15 +2889,15 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                     else if (e->animFrame == 5)
                         e->animFrame = 10;
                 }
-                else if (MODE(e) == 3)
+                else if (e->ext.chaosSnake.mode == 3)
                 {
                     if (e->timer > 9 && e->animFrame == 6)
                         e->animFrame = 5;
                 }
-                dx = Sin(ANGLE(e) + 0x4000);
-                dy = Sin(ANGLE(e));
+                dx = Sin(e->ext.chaosSnake.angle + 0x4000);
+                dy = Sin(e->ext.chaosSnake.angle);
                 if (e->animFrame != 11)
-                    ObjAffine_Set(ANGLE(e) - 0x8000, 0x10000, 0x10000, e->flipX, e->flipY, e->affineIndex);
+                    ObjAffine_Set(e->ext.chaosSnake.angle - 0x8000, 0x10000, 0x10000, e->flipX, e->flipY, e->affineIndex);
                 else
                     ObjAffine_Set(0, 0x10000, 0x10000, e->flipX, e->flipY, e->affineIndex);
                 if (dist > 0x28)
@@ -3018,7 +2937,7 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                 e->velY.whole = dy;
                 EntityMove(e);
                 e->timer++;
-                TIMER(e)++;
+                e->ext.chaosSnake.timer++;
                 ox = (u8)e->posX.part16.integer - ({ s32 t_ = (s8)ox; t_; });
                 oy = (u8)e->posY.part16.integer - ({ s32 t_ = (s8)oy; t_; });
                 SHIFT_TRAIL(trail);
@@ -3026,52 +2945,52 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                 trail[1] = oy;
                 trail[2] = e->animFrame;
                 trail[3] = e->spriteLayer;
-                trail[4] = (u16)ANGLE(e) >> 8;
-                trail[5] = ANGLE(e);
+                trail[4] = (u16)e->ext.chaosSnake.angle >> 8;
+                trail[5] = e->ext.chaosSnake.angle;
                 if (dist <= 2)
                 {
 
-                    if (MODE(e) == 0)
+                    if (e->ext.chaosSnake.mode == 0)
                     {
                         e->subState = 1;
-                        MODE(e) = 2;
+                        e->ext.chaosSnake.mode = 2;
                         do
                             r = RandomNumberGenerator() & 7;
-                        while (POINT(e) == r);
-                        POINT(e) = r;
+                        while (e->ext.chaosSnake.point == r);
+                        e->ext.chaosSnake.point = r;
                         e->animFrame = 5;
                     }
-                    else if (MODE(e) == 1)
+                    else if (e->ext.chaosSnake.mode == 1)
                     {
                         e->subState = 3;
                         e->timer = 0;
                         e->stage = 0;
                     }
-                    else if (MODE(e) == 2)
+                    else if (e->ext.chaosSnake.mode == 2)
                     {
                         e->subState = 1;
                         e->spriteLayer = 0x19;
                         e->hit.flags |= HIT_NO_ATTACK;
                         e->hit.flags |= HIT_NO_DAMAGE;
-                        MODE(e) = 3;
+                        e->ext.chaosSnake.mode = 3;
                         PICK(e, r, pk1);
                     }
-                    else if (MODE(e) == 3)
+                    else if (e->ext.chaosSnake.mode == 3)
                     {
                         e->subState = 1;
-                        if (POINT(e) <= 3 && (RandomNumberGenerator() & 0x7F) <= 0x20)
+                        if (e->ext.chaosSnake.point <= 3 && (RandomNumberGenerator() & 0x7F) <= 0x20)
                         {
                             e->spriteLayer = 0x11;
                             e->hit.flags &= ~HIT_NO_ATTACK;
                             e->hit.flags &= ~HIT_NO_DAMAGE;
-                            MODE(e) = 0;
+                            e->ext.chaosSnake.mode = 0;
                         }
                         else if ((RandomNumberGenerator() & 0x7F) <= 0x40)
                         {
                             e->spriteLayer = 0x11;
                             e->hit.flags &= ~HIT_NO_ATTACK;
                             e->hit.flags &= ~HIT_NO_DAMAGE;
-                            MODE(e) = 1;
+                            e->ext.chaosSnake.mode = 1;
                             PICK(e, r, pk2);
                         }
                         else
@@ -3079,7 +2998,7 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                             e->spriteLayer = 0x11;
                             e->hit.flags &= ~HIT_NO_ATTACK;
                             e->hit.flags &= ~HIT_NO_DAMAGE;
-                            MODE(e) = 2;
+                            e->ext.chaosSnake.mode = 2;
                             /* Same as PICK, written with gotos: the outer
                              * retry must jump straight to the inner test so
                              * that cross-jumping keeps the outer compare. */
@@ -3089,29 +3008,29 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                                 goto t3;
                             b3:
                                 r = (RandomNumberGenerator() & m_) + 4;
-                                if (POINT(e) != r)
+                                if (e->ext.chaosSnake.point != r)
                                     goto pk3;
                             t3:
                                 if (RandomNumberGenerator() % 3 == 0)
                                     goto b3;
                                 r = RandomNumberGenerator() & m_;
-                                if (POINT(e) == r)
+                                if (e->ext.chaosSnake.point == r)
                                     goto t3;
                             }
                         pk3:
-                            POINT(e) = r;
+                            e->ext.chaosSnake.point = r;
                         }
                     }
-                    TURN(e) = 0;
+                    e->ext.chaosSnake.turn = 0;
                 }
-                else if (TIMER(e) > 0x12B)
+                else if (e->ext.chaosSnake.timer > 0x12B)
                 {
 
                     e->subState = 1;
                     do
                         r = RandomNumberGenerator() & 3;
-                    while (POINT(e) == r);
-                    POINT(e) = r;
+                    while (e->ext.chaosSnake.point == r);
+                    e->ext.chaosSnake.point = r;
                 }
                 if (core->state == 3)
                 {
@@ -3135,15 +3054,15 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                 case 1:
                     if (*(u16 *)&e->animStep == 9)
                     {
-                        Chaos2SnakeHead_FireShot(e, ANGLE(e));
+                        Chaos2SnakeHead_FireShot(e, e->ext.chaosSnake.angle);
                         PlaySong(0x147);
                     }
                     if (e->animDone)
                     {
-                        MODE(e) = 2;
+                        e->ext.chaosSnake.mode = 2;
                         e->subState = 1;
                         e->stage = 0;
-                        POINT(e) = (RandomNumberGenerator() % 4) + 4;
+                        e->ext.chaosSnake.point = (RandomNumberGenerator() % 4) + 4;
                     }
                     break;
                 }
@@ -3153,8 +3072,8 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                 trail[1] = 0;
                 trail[2] = 5;
                 trail[3] = e->spriteLayer;
-                trail[4] = (u16)ANGLE(e) >> 8;
-                trail[5] = ANGLE(e);
+                trail[4] = (u16)e->ext.chaosSnake.angle >> 8;
+                trail[5] = e->ext.chaosSnake.angle;
                 break;
             }
             Hit_CheckWithPlayer(&result, e);
@@ -3197,9 +3116,7 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
 #define TRAIL_ANGLE_HI 4
 #define TRAIL_ANGLE_LO 5
 
-#undef INDEX
-#define INDEX(e) ((s8)e->ext.chaosSnake.index)
-#define TRAIL(t, e, f) ((t)[INDEX(e) * 48 + 48 + (f)])
+#define TRAIL(t, e, f) ((t)[e->ext.chaosSnake.index * 48 + 48 + (f)])
 
 /* Segment unk_4FE of the body: follow the head's trail 8 entries per
  * segment, compensating camera movement; the last segment (7) also takes
@@ -3239,7 +3156,7 @@ void Chaos2SnakeSegment_Update(struct EwramData_EntityData *seg)
         }
         seg->ext.chaosSnake.cameraX = bg->xPos.part16.integer;
         seg->ext.chaosSnake.cameraY = bg->yPos.part16.integer;
-        if (INDEX(seg) != 7)
+        if (seg->ext.chaosSnake.index != 7)
         {
             s8 dx = (s8)TRAIL(trail, seg, TRAIL_DX);
 
@@ -3248,7 +3165,7 @@ void Chaos2SnakeSegment_Update(struct EwramData_EntityData *seg)
             else if (dx < 0)
                 seg->flipX = 0;
         }
-        if (INDEX(seg) == 7)
+        if (seg->ext.chaosSnake.index == 7)
         {
             ObjAffine_Set((((s8)TRAIL(trail, seg, TRAIL_ANGLE_HI) << 8) & 0xFF00) | TRAIL(trail, seg, TRAIL_ANGLE_LO),
                          0xC000, 0xC000, seg->flipX, seg->flipY, seg->affineIndex);
@@ -3299,12 +3216,10 @@ void Chaos2SnakeSegment_Update(struct EwramData_EntityData *seg)
     if ((s8)--seg->timer <= 0)
     {
         seg->deleteRequested = 1;
-        if (INDEX(seg) == 7)
+        if (seg->ext.chaosSnake.index == 7)
             ObjAffine_Free(seg->affineIndex);
     }
 }
-
-/* Chaos2SnakeSegment_EnableHitBoxes (hit boxes). */
 
 /**
  * @brief A657C | Activate box slot 8 with Chaos2SnakeSegment_DamagePlayerOnContact and set both boxes to
@@ -3403,7 +3318,8 @@ void Chaos2SnakeShot_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Create an affine effect with initial transform parameters and a 60-frame timer. */
+/* Create an affine effect with initial transform parameters and a 60-frame
+ * timer. */
 void Chaos2_CreateAffineEffect(struct EwramData_EntityData *parent)
 {
     struct EwramData_EntityData *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Chaos2AffineEffect_Update);
@@ -3594,8 +3510,6 @@ void Chaos2AffineEffect_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Chaos second form: effect and spinning projectile creation. */
-
 /* Copy graphics from the parent's owner and attach an animated effect. */
 void Chaos2_SpawnEffect(struct EwramData_EntityData *parent, s32 frame)
 {
@@ -3741,9 +3655,10 @@ void Chaos2_SpawnShard(struct EwramData_EntityData *parent, s32 angle, s32 speed
 
 /**
  * @brief A6ED4 | Chaos (second form) update: outside state 3 react to the
- * player in range (Entity_IsInRect -> Player_TrackEntity) and Enemy_UpdateHitFlash; then
- * states 0..3 (Chaos2_UpdateIntro / Chaos2_UpdateAttack / Chaos2_UpdateIdle / Chaos2_UpdateDefeat),
- * animation and Enemy_CheckHitPlayer.
+ * player in range (Entity_IsInRect -> Player_TrackEntity) and
+ * Enemy_UpdateHitFlash; then states 0..3 (Chaos2_UpdateIntro /
+ * Chaos2_UpdateAttack / Chaos2_UpdateIdle / Chaos2_UpdateDefeat), animation and
+ * Enemy_CheckHitPlayer.
  */
 void EnemyChaos2Update(struct EwramData_EntityData *entity)
 {
@@ -3775,8 +3690,6 @@ void EnemyChaos2Update(struct EwramData_EntityData *entity)
     Enemy_CheckHitPlayer(entity);
 }
 
-/* Chaos-fight helper entities 0x080A6F58..0x080A712B. */
-
 /**
  * @brief A6F58 | Reset fields 0x4FC..0x504 of the linked entity (unk_504)
  * and store sequence in its 0x508.
@@ -3792,7 +3705,8 @@ void Chaos_StartPaletteSequence(struct EwramData_EntityData *entity, s32 sequenc
 }
 
 /**
- * @brief A6F68 | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity position.
+ * @brief A6F68 | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
+ * position.
  */
 void Chaos2Part_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -3822,7 +3736,7 @@ void Chaos2SummonedPart_OnContact(struct EwramData_EntityData *entity)
 
 /**
  * @brief A6FE4 | Follow enemyTarget at the offset 0x4F8/0x4FC, which itself
- * moves with velocity and acceleration; delete when the timer timer ends.
+ * moves with velocity and acceleration; delete when the timer ends.
  */
 void Chaos2Spark_Update(struct EwramData_EntityData *entity)
 {
@@ -3856,7 +3770,8 @@ void Chaos2SnakeSegment_DamagePlayerOnContact(struct EwramData_EntityData *entit
 }
 
 /**
- * @brief A709C | Player_ApplyContactDamage with (attack, 0x10, 0, 1) at the entity position.
+ * @brief A709C | Player_ApplyContactDamage with (attack, 0x10, 0, 1) at the
+ * entity position.
  */
 void Chaos2SnakeShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {

@@ -483,7 +483,7 @@ void EntityUpdateNothing(struct EwramData_EntityData *entity)
  */
 u8 EntityGetSlot(struct EwramData_EntityData *entity)
 {
-    // TODO: EntityGetSlot is the same as EntityGetSlot_Inline
+    /* Same code as EntityGetSlot_Inline. */
     return ((u8*)entity - (u8*)&gEwramData->entityData[0]) / sizeof(struct EwramData_EntityData);
 }
 

@@ -29,10 +29,11 @@ void RockArmorRock_DamagePlayerOnContact(struct EwramData_EntityData *entity);
 void BomberRockArmor_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
 
 /**
- * @brief B243C | Bouncing boss projectile (like RockArmorRock_Update): arcs towards
- * the player leaving BomberArmorBombTrail_Update trails every fourth frame, halves and
- * reverses its arc on wall hits, explodes (Effect_SpawnParticleTemplateList) 16 frames after
- * landing or when its HP runs out. Frozen while timeStopTimer is set.
+ * @brief B243C | Bouncing boss projectile (like RockArmorRock_Update): arcs
+ * towards the player leaving BomberArmorBombTrail_Update trails every fourth
+ * frame, halves and reverses its arc on wall hits, explodes
+ * (Effect_SpawnParticleTemplateList) 16 frames after landing or when its HP
+ * runs out. Frozen while timeStopTimer is set.
  */
 void BomberArmorBomb_Update(struct EwramData_EntityData *entity)
 {
@@ -118,12 +119,13 @@ void BomberArmorBomb_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief B264C | Debris piece (file 0x080B243C): graphics sBomberArmorRockArmorGfx /
- * sBomberArmorRockArmorPalette / sRockArmorSpriteSheet (palette 1, deleted when they cannot be
- * loaded), random animation 4..6, random velX -0x4000..0xC000 mirrored by
- * the facing and velY -1..-2 px; falls with gravity 0x4000 until it hits
- * the floor (Collision_GetGroundOffset 4 px below), bounces once at half speed and
- * keeps falling; finished outside the screen margin.
+ * @brief B264C | Debris piece (file 0x080B243C): graphics
+ * sBomberArmorRockArmorGfx / sBomberArmorRockArmorPalette /
+ * sRockArmorSpriteSheet (palette 1, deleted when they cannot be loaded), random
+ * animation 4..6, random velX -0x4000..0xC000 mirrored by the facing and velY
+ * -1..-2 px; falls with gravity 0x4000 until it hits the floor
+ * (Collision_GetGroundOffset 4 px below), bounces once at half speed and keeps
+ * falling; finished outside the screen margin.
  */
 void RockArmorRockPiece_Update(struct EwramData_EntityData *entity)
 {
@@ -481,10 +483,6 @@ void EnemyRockArmorCreate(struct EwramData_EntityData *entity)
     entity->state = 0;
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   BomberRockArmor_OnHit = AxeArmor_OnHit */
-
 /**
  * @brief B2F10 | Same as AxeArmor_OnHit.
  */
@@ -508,11 +506,6 @@ void ArmorProjectile_OnHit(struct EwramData_EntityData *entity)
 {
     entity->hp = 0;
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   BomberArmorBomb_DamagePlayerOnContact = HeadStackProjectile_DamagePlayerOnContact
- *   RockArmorRock_DamagePlayerOnContact = DeathPillar_DamagePlayerOnContact */
 
 /**
  * @brief B2F64 | Same as HeadStackProjectile_DamagePlayerOnContact.
@@ -546,8 +539,6 @@ void RockArmorRock_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     Player_ApplyContactDamage(&contactDamage);
 }
 
-/* Bomber Armor effect (Bomber Armor graphics). */
-
 /**
  * @brief B2FC4 | One-shot effect: state 0 loads graphics (deleting the entity
  * on failure), starts animation 4 and sets spriteLayer = 0x12 and scrollWithBg.
@@ -570,10 +561,6 @@ void BomberArmorBombTrail_Update(struct EwramData_EntityData *entity)
     if (Anim_Update(entity) == 3)
         entity->deleteRequested = 1;
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   EnemyBomberArmorUpdate = EnemyAxeArmorUpdate */
 
 /**
  * @brief B3040 | Same as EnemyAxeArmorUpdate.

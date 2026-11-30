@@ -100,8 +100,6 @@ void SpinningBladeUpdate(struct EwramData_EntityData *entity)
     ObjAffine_Set((s16)entity->ext.spinningBlade.angle, 0x10000, 0x10000, entity->flipX, 0, entity->affineIndex);
 }
 
-/* Object 0x19 helpers 0x08053EC4..0x08053F33. */
-
 /**
  * @brief Hit callback of object 0x19: sound 0x69 and a hit effect at a random
  * spot (0..15 px) from the entity.
@@ -189,11 +187,6 @@ void EmptyObject1AUpdate(struct EwramData_EntityData *entity)
 {
 }
 
-/* Tile rows and text for the menu at 0x080540A8.
- * The first row uses its own counter; later rows reuse the pointer and counter
- * to preserve agbcc register allocation. The final copies retain size 0x18.
- */
-
 /**
  * @brief Unreferenced variant of SavePoint_ShowSavePrompt drawing at row 0x15
  * with a highlighted second text.
@@ -262,11 +255,6 @@ void SavePoint_ShowSavePromptLow(void)
     }
 }
 
-/* (Matched: the last DMA base is pinned to r0 and added as "b_ - -0x14" so combine keeps the add.)
- * Tile rows and text for the menu at 0x08054280.
- * The first row uses its own counter; later rows reuse the pointer and counter
- * to preserve agbcc register allocation. The final copies retain size 0x18. */
-
 /**
  * @brief Print the save prompt texts 0x34A/0x34B/0x34D on BG0 and draw the
  * prompt frame tiles (row 5).
@@ -332,11 +320,10 @@ void SavePoint_ShowSavePrompt(void)
     }
 }
 
-/* Unreferenced H-blank table fill between the save prompt functions (matches with an s16 cast). */
 /**
  * @brief Unreferenced: fill the back H-blank buffer: lines 0..0x23 with 6,
- * 0x24..0x2F with 0x7C + offset, 0x30..0x4F - offset with 0, the rest up
- * to 0x4F with 0x6C + offset, then a 0 terminator, and request the start.
+ * 0x24..0x2F with 0x7C + offset, 0x30..0x4F - offset with 0, the rest up to
+ * 0x4F with 0x6C + offset, then a 0 terminator, and request the start.
  */
 void SavePoint_FillPromptHBlankBuffer(s32 offset)
 {
@@ -359,7 +346,6 @@ void SavePoint_FillPromptHBlankBuffer(s32 offset)
     gEwramData->hBlankEffect.requestStart = 1;
 }
 
-/* SavePoint_DrawPromptMarkers (0x080544E8..0x08054573). */
 /**
  * @brief Draw the prompt sprite parts at fixed screen positions; frames
  * 0x16/0x17 and 0x19/0x18 follow the yes/no choice unk_4FA of the save
@@ -391,7 +377,6 @@ void SavePoint_DrawPromptMarkers(struct EwramData_EntityData *entity)
     }
 }
 
-/* Object 0x1C palette transition, returning one when the transition is done. */
 /**
  * @brief Unreferenced fade step next to the save point code: fade the sprite in
  * (state 0, loading save point palette row 5) or out (state 1, restoring
@@ -452,13 +437,14 @@ s32 SavePoint_StepPromptFade(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 5464C | Object 0x1C init: Hud_CloseMessageWindow, Text_SetTileBuffer(VRAM
- * 0x06005000), graphics sSaveWarpRoomGfx (ObjGfx_Find or newly loaded,
- * deleted when neither works) in unk_4FC, palette sSaveWarpRoomPalette to slot 10
- * (unk_4FE), affine slot in unk_4FB with scale unk_500, screen position
- * (0x78, 0x50), layer 0x11, Entity_SnapToGround / SavePoint_SpawnAnimParts; plus a helper
- * entity (layer 3, hidden, drawn by SavePoint_DrawPromptMarkers with sprite
- * sSaveWarpRoomSpriteSheet) whose unk_4F4 byte is kept in byte 1 of hp.
+ * @brief 5464C | Object 0x1C init: Hud_CloseMessageWindow,
+ * Text_SetTileBuffer(VRAM 0x06005000), graphics sSaveWarpRoomGfx (ObjGfx_Find
+ * or newly loaded, deleted when neither works) in unk_4FC, palette
+ * sSaveWarpRoomPalette to slot 10 (unk_4FE), affine slot in unk_4FB with scale
+ * unk_500, screen position (0x78, 0x50), layer 0x11, Entity_SnapToGround /
+ * SavePoint_SpawnAnimParts; plus a helper entity (layer 3, hidden, drawn by
+ * SavePoint_DrawPromptMarkers with sprite sSaveWarpRoomSpriteSheet) whose
+ * unk_4F4 byte is kept in byte 1 of hp.
  */
 void SavePointCreate(struct EwramData_EntityData *entity)
 {
@@ -499,14 +485,11 @@ void SavePointCreate(struct EwramData_EntityData *entity)
     }
 }
 
-/* SavePointUpdate, decompiled from the original assembly (save point / save
- * room object 0x1C). Bg_SetControlIfLevelAllows is declared here with an s32 third
- * parameter: the original caller passes 0x10 - x without narrowing it to u16.
- * The state is read into a local before &gEwramData is copied into its own
- * register. */
-
 #define OWNER(e) (&(*ew)->entityData[ENTITY_BYTE_519((e))])
 
+/* Save point / save room object 0x1C. Bg_SetControlIfLevelAllows is declared
+ * here with an s32 third parameter: the original caller passes 0x10 - x
+ * without narrowing it to u16. */
 void SavePointUpdate(struct EwramData_EntityData *entity)
 {
     struct EwramData **ew;

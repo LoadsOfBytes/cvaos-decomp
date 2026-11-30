@@ -947,7 +947,7 @@ static inline void TitleScreenStep(struct EwramData_EntityData *logo)
 {
     TitleScreen_StepPaletteCycle();
 }
-// Title screen game mode (upstream fakematch https://decomp.me/scratch/s3HhS)
+/* Title screen game mode. */
 s32 GameModeTitleScreenUpdate(void)
 {
     s32 fade;
@@ -1312,7 +1312,6 @@ void TitleScreenParticle_Update(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-// TODO: combine/figure out inlines
 static inline TitleObject_LoadGraphics(u8 *ptr0, u8 *ptr1, struct EwramData_EntityData *entity, s32 palette)
 {
     s32 gfx;
@@ -2095,8 +2094,6 @@ void TitleScreenLogo_Draw(struct EwramData_EntityData *entity)
     entity->posX.whole = oldX;
     entity->posY.whole = oldY;
 }
-
-// End of title screen functions
 
 /**
  * @brief Unreferenced: H-blank sine wave on BG2 horizontal offsets for

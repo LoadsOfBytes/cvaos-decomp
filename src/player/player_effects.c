@@ -458,7 +458,6 @@ const struct PushBlockGroupLayout sPushBlockGroupLayout1 = {
     }
 };
 
-// TODO: where does this data come from?
 const u8 sUnk_080E1DA0[] = {
     0x80, 0x00, 0xA0, 0x00, 0x00, 0x01, 0xC0, 0x00
 };

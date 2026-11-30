@@ -40,10 +40,11 @@ enum {
 };
 
 /**
- * @brief 926F8 | Zombie Soldier update: skipped by Enemy_PreUpdate; states 0
- * / 1 (ZombieSoldier_UpdateWalk / ZombieSoldier_UpdateAttack), 2 dying: on frame 0x28 two random
- * body parts ZombieSoldier_SpawnPiece (frames 0x13 / 0x14, velX away from the facing),
- * 3 animation only. The 0x30-byte stack buffer is unused in the original.
+ * @brief 926F8 | Zombie Soldier update: skipped by Enemy_PreUpdate; states 0 /
+ * 1 (ZombieSoldier_UpdateWalk / ZombieSoldier_UpdateAttack), 2 dying: on frame
+ * 0x28 two random body parts ZombieSoldier_SpawnPiece (frames 0x13 / 0x14, velX
+ * away from the facing), 3 animation only. The 0x30-byte stack buffer is unused
+ * in the original.
  */
 void EnemyZombieSoldierUpdate(struct EwramData_EntityData *entity)
 {
@@ -87,10 +88,6 @@ void EnemyZombieSoldierUpdate(struct EwramData_EntityData *entity)
     Entity_AnimateWithBoxes(entity);
     Enemy_CheckHitPlayer(entity);
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   EnemyZombieSoldierCreate = EnemySkeletonKnightCreate */
 
 /**
  * @brief 92868 | Same as EnemySkeletonKnightCreate.
@@ -162,14 +159,10 @@ void ZombieSoldier_UpdateWalk(struct EwramData_EntityData *entity)
     Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
 }
 
-/* ZombieSoldier_UpdateAttack: enemy attack states (throws ZombieSoldier_ThrowGrenade); matched. */
-/* Throw a projectile toward the player's horizontal position, then return
- * to the idle state when the animation ends. */
-
 /**
- * @brief Attack state machine (state 1): melee swing (sound 0x85) or, from
- * sub-state 10, throw a grenade (ZombieSoldier_ThrowGrenade); then back to
- * the walk state.
+ * @brief Attack state machine (state 1): melee swing (sound 0x85) or, from sub-
+ * state 10, throw a grenade (ZombieSoldier_ThrowGrenade); then back to the walk
+ * state.
  */
 void ZombieSoldier_UpdateAttack(struct EwramData_EntityData *entity)
 {
@@ -229,13 +222,11 @@ void ZombieSoldier_UpdateAttack(struct EwramData_EntityData *entity)
     }
 }
 
-/* ZombieSoldier_OnHit (hit with HP / death), generated with a template script from the
- * template of WingedSkeleton_OnHit and checked byte for byte. */
-
 /**
- * @brief 92B38 | Hit: flash (hitFlashTimer = 8), subtract the damage from the HP
- * and show it; at HP <= 0 die (Enemy_DropRewards, song 0x70, animation 3, palette into
- * 0x53E bits 3-6, timer 0x28, state 2). Same template as WingedSkeleton_OnHit.
+ * @brief 92B38 | Hit: flash (hitFlashTimer = 8), subtract the damage from the
+ * HP and show it; at HP <= 0 die (Enemy_DropRewards, song 0x70, animation 3,
+ * palette into 0x53E bits 3-6, timer 0x28, state 2). Same template as
+ * WingedSkeleton_OnHit.
  */
 void ZombieSoldier_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -262,9 +253,6 @@ void ZombieSoldier_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 
         entity->subState = 0;
     }
 }
-
-/* Spawn the projectile ZombieSoldierGrenade_Update at the owner + (x, y) with the given
- * velocity, copying the owner's facing, palette and layer. */
 
 /**
  * @brief Throw a grenade from owner + (x, y) with (velX, velY) under gravity;
@@ -302,26 +290,21 @@ void ZombieSoldier_ThrowGrenade(struct EwramData_EntityData *owner, s32 x, s32 y
     }
 }
 
-struct HitRect8 {
-    s32 x:8;
-    s32 y:8;
-    u32 w:8;
-    u32 h:8;
-};
 
 /**
- * @brief 92CCC | Falling spark bomb: state 0 bounces with Entity_MoveWithPointCollision
- * (velY / 3, ceiling -0x40000), reversing velY on bit 2 (song 0x11B on the
- * first bounce) and exploding (state 2, song 0x76) on the second bounce or on
- * landing; deleted off screen. States 1/2 emit random sparks (Effect_SpawnFadingParticle,
- * every odd frame Effect_SpawnParticleAnim0, a burst Effect_SpawnConfiguredParticle on frame 3); state 2
- * also grows a centred hit box (corner -2 - frame / 2) for 15 frames and
- * dies after 0x17 frames.
+ * @brief 92CCC | Falling spark bomb: state 0 bounces with
+ * Entity_MoveWithPointCollision (velY / 3, ceiling -0x40000), reversing velY on
+ * bit 2 (song 0x11B on the first bounce) and exploding (state 2, song 0x76) on
+ * the second bounce or on landing; deleted off screen. States 1/2 emit random
+ * sparks (Effect_SpawnFadingParticle, every odd frame
+ * Effect_SpawnParticleAnim0, a burst Effect_SpawnConfiguredParticle on frame
+ * 3); state 2 also grows a centred hit box (corner -2 - frame / 2) for 15
+ * frames and dies after 0x17 frames.
  */
 void ZombieSoldierGrenade_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    struct HitRect8 rect = { -12, -12, 24, 24 };
+    struct HitBoxBits rect = { -12, -12, 24, 24 };
     s32 res;
     s32 r, a, b;
     s32 v;
@@ -425,10 +408,6 @@ void ZombieSoldierGrenade_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   ZombieSoldier_SpawnPiece = ZombieOfficer_SpawnPiece */
-
 /**
  * @brief 92FCC | Same as ZombieOfficer_SpawnPiece.
  */
@@ -456,8 +435,6 @@ void ZombieSoldier_SpawnPiece(struct EwramData_EntityData *entity, s32 x, s32 y,
     }
 }
 
-/* Zombie Soldier helpers 0x08093078..0x08093177. */
-
 /**
  * @brief 93078 | Fall (max 0x80000); delete below y unk_500.
  */
@@ -469,8 +446,8 @@ void ZombieSoldierPiece_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 93098 | Contact: Player_ApplyContactDamage(attack, 2, 0, 1); from state 0 go to
- * state 1 with sound 0x76.
+ * @brief 93098 | Contact: Player_ApplyContactDamage(attack, 2, 0, 1); from
+ * state 0 go to state 1 with sound 0x76.
  */
 void ZombieSoldierGrenade_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -519,8 +496,8 @@ u8 ZombieSoldier_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 9314C | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity position
- * (same as Chaos2Part_DamagePlayerOnContact).
+ * @brief 9314C | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
+ * position (same as Chaos2Part_DamagePlayerOnContact).
  */
 void ZombieSoldier_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {

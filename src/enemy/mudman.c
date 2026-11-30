@@ -84,9 +84,9 @@ static inline void Emerge(struct EwramData_EntityData *entity)
     entity->animDone = 0;
 }
 /**
- * @brief Walk state machine (state 0): wait under the ground until the target is
- * in the 120 x 80 box (or as configured by spawnParam1), emerge, then alternate
- * walking toward the target with the mud-throw attack (state 1).
+ * @brief Walk state machine (state 0): wait under the ground until the target
+ * is in the 120 x 80 box (or as configured by spawnParam1), emerge, then
+ * alternate walking toward the target with the mud-throw attack (state 1).
  */
 void Mudman_UpdateWalk(struct EwramData_EntityData *entity)
 {
@@ -151,7 +151,6 @@ void Mudman_UpdateWalk(struct EwramData_EntityData *entity)
     }
 }
 
-/* Run Mudman's attack animation and timed recovery. */
 /**
  * @brief Attack state machine (state 1): animation 3, from its second step
  * Mudman_ThrowShot with sound 0x85; then back to state 0.
@@ -191,7 +190,7 @@ void Mudman_UpdateAttack(struct EwramData_EntityData *entity)
 /* Hit reaction: emit two pieces in the facing direction and recover on landing. */
 
 /* The two velocity locals, offset registers and coordinate-read order preserve
- * agbcc's original allocation. They do not establish the original source form.
+ * agbcc's original allocation.
  * Keep the first mask expressed as an unsigned remainder: it selects a different
  * destination from the subsequent random mask. */
 static inline void EmitLeft(struct EwramData_EntityData *entity)
@@ -279,11 +278,9 @@ void Mudman_UpdateHurt(struct EwramData_EntityData *entity)
     }
 }
 
-/* Death: scatter four pieces, wait for landing, then blink and delete. */
-
 /**
- * @brief Death state machine (state 2): fall apart with splashing mud pieces, then
- * request deletion.
+ * @brief Death state machine (state 2): fall apart with splashing mud pieces,
+ * then request deletion.
  */
 void Mudman_UpdateDeath(struct EwramData_EntityData *entity)
 {
@@ -334,7 +331,6 @@ void Mudman_UpdateDeath(struct EwramData_EntityData *entity)
     }
 }
 
-/* Apply Mudman damage and choose death or a hit-dependent reaction state. */
 /**
  * @brief Hit: resolve, flash, subtract and show the damage; at HP <= 0 drop the
  * rewards and die (song 0x70, animation 4, state 2); a hit of type 3 or 4
@@ -374,7 +370,6 @@ void Mudman_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
     }
 }
 
-/* Create a Mudman projectile and inherit the parent's visual attributes. */
 /**
  * @brief Spawn the mud shot 16 px in front of parent at 2 px per frame in its
  * facing direction.
@@ -436,8 +431,8 @@ static inline void EmitDebris(struct EwramData_EntityData *parent, s32 x, s32 y,
     }
 }
 /**
- * @brief Mud shot update: fly with gravity and collision; on a wall or the floor
- * splash into a piece and vanish; state 1 (struck) splashes; state 2
+ * @brief Mud shot update: fly with gravity and collision; on a wall or the
+ * floor splash into a piece and vanish; state 1 (struck) splashes; state 2
  * sticks to the entity it hit until the splat animation ends.
  */
 void MudmanShot_Update(struct EwramData_EntityData *entity)
@@ -506,12 +501,10 @@ void MudmanShot_Update(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-/* MudmanShot_EnableHitBoxes (hit boxes, same code as MermanShot_EnableHitBoxes). */
-
 /**
- * @brief 72434 | Activate box slot 0xA with MudmanShot_DamagePlayerOnContact / MudmanShot_OnHit and set both
- * boxes to the bytes of 0x0808FCFC (x -4, y -4, w 8, h 8 - not a ROM
- * address); clear flags bits 1 and 2.
+ * @brief 72434 | Activate box slot 0xA with MudmanShot_DamagePlayerOnContact /
+ * MudmanShot_OnHit and set both boxes to the bytes of 0x0808FCFC (x -4, y -4, w
+ * 8, h 8 - not a ROM address); clear flags bits 1 and 2.
  */
 void MudmanShot_EnableHitBoxes(struct EwramData_EntityData *entity)
 {
@@ -524,11 +517,10 @@ void MudmanShot_EnableHitBoxes(struct EwramData_EntityData *entity)
     entity->hit.flags &= ~HIT_NO_DAMAGE;
 }
 
-/* Enter the special reaction state and remember the attacker's world position. */
 /**
- * @brief Contact: Player_ApplyContactDamage(attack, 0, 0, 0), remember the entity
- * hit and its room position (ENTITY_OWNER / ext.mudmanShot.ownerX / _Y) and stick to it
- * (state 2).
+ * @brief Contact: Player_ApplyContactDamage(attack, 0, 0, 0), remember the
+ * entity hit and its room position (ENTITY_OWNER / ext.mudmanShot.ownerX / _Y)
+ * and stick to it (state 2).
  */
 void MudmanShot_DamagePlayerOnContact(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
@@ -553,10 +545,9 @@ void MudmanShot_DamagePlayerOnContact(struct EwramData_EntityData *entity, struc
     entity->animDone = 0;
 }
 
-/* Create a falling debris sprite, selecting its frame and vertical flip. */
 /**
- * @brief Spawn a mud piece at (x, y) moving with (vx, vy) under gravity, frame 21
- * or 18 by direction, flipped vertically when moving down.
+ * @brief Spawn a mud piece at (x, y) moving with (vx, vy) under gravity, frame
+ * 21 or 18 by direction, flipped vertically when moving down.
  */
 void Mudman_SpawnPiece(struct EwramData_EntityData *parent, s32 x, s32 y, s32 vx, s32 vy)
 {
@@ -582,7 +573,6 @@ void Mudman_SpawnPiece(struct EwramData_EntityData *parent, s32 x, s32 y, s32 vx
     }
 }
 
-/* Advance a debris sprite's motion and its three successive frames. */
 /**
  * @brief Mud piece update: fall and step the frame at 6 and 12 frames; delete
  * after 18 frames.
@@ -595,9 +585,6 @@ void MudmanPiece_Update(struct EwramData_EntityData *entity)
     if (entity->timer == 12) entity->animFrame++;
     if (entity->timer > 17) EntityDelete(entity);
 }
-
-/* MudmanShot_LoadGraphics (Mudman graphics for another entity). */
-/* Graphics of Mudman. */
 
 /**
  * @brief 72608 | Give projectile the already loaded Mudman graphics (palette
@@ -616,11 +603,9 @@ u8 MudmanShot_LoadGraphics(struct EwramData_EntityData *entity, struct EwramData
     return 1;
 }
 
-/* MudmanShot_OnHit. */
-
 /**
- * @brief 72658 | Hit: call Player_CalculateAttackPower on the damage value (result
- * unused) and go to state 1.
+ * @brief 72658 | Hit: call Player_CalculateAttackPower on the damage value
+ * (result unused) and go to state 1.
  */
 void MudmanShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -655,11 +640,6 @@ void EnemyMudmanCreate(struct EwramData_EntityData *entity)
         entity->state=demo;
     }
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Mudman_LoadGraphics = LegionWalkingCorpse_LoadGraphics
- *   Mudman_DamagePlayerOnContact = Enemy_DamagePlayerOnContact */
 
 /**
  * @brief 726F0 | Same as LegionWalkingCorpse_LoadGraphics.

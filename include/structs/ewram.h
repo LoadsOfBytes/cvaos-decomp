@@ -62,7 +62,7 @@ struct EwramData_unk4FC_8 {
 
 struct EwramData_unk4FC_16 {
     s16 unk_4FC;
-    s16 unk_4FE[1]; // TODO: what is happening here?
+    s16 unk_4FE[1];
 }; 
 
 union EwramData_unk4FC {
@@ -1739,7 +1739,7 @@ struct EwramData {
     /* 0x153F8 */ u8 gfxDecompTiles[1]; /* ... followed by the tile data */
     /* 0x153F9 */ u8 pad_153F9[0x19404 - 0x153F9];
 
-    /* 0x19404 */ struct EwramData_unk19404 objGfxFrameBuffers[6]; // TODO: figure out struct
+    /* 0x19404 */ struct EwramData_unk19404 objGfxFrameBuffers[6];
     /* 0x25464 */ struct EwramData_unk19404 *objGfxSet; /* frame set currently decompressed (kind 2) */
     /* 0x25468 */ u8 objGfxSetList; /* type-2-style header + objGfxSetFrames form a frame list */
     /* 0x25469 */ u8 objGfxSetListHeader[0x2546C - 0x25469];

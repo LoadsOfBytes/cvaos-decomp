@@ -104,7 +104,6 @@ static inline void FollowParent(struct EwramData_EntityData *child, struct Ewram
  * (implicit int): the arguments are not narrowed. */
 extern void Witch_SpawnGroundProjectileWide(struct EwramData_EntityData *owner, s32 x, s32 y, s32 state) asm("Witch_SpawnGroundProjectile");
 
-/* Spawn an attached effect at a mirrored offset, with half the owner value. */
 /**
  * @brief Spawn the shared ground projectile at a mirrored offset with half
  * the owner damage value; copy the supplied mode into its substate.
@@ -121,12 +120,9 @@ void Witch_SpawnGroundProjectile(struct EwramData_EntityData *owner, u16 x, u16 
     }
 }
 
-/* Student Witch ground movement, turning and attack choice. */
-
 /**
- * @brief Walking state (0): vary speed by animation step, turn at obstacles
- * and select the ground or airborne attack based on proximity and randomness.
- * Preserve the existing result-dependent stage/substate assignments.
+ * @brief Walking state (0): vary speed by animation step, turn at obstacles and
+ * select the ground or airborne attack based on proximity and randomness.
  */
 void StudentWitch_UpdateWalk(struct EwramData_EntityData *entity)
 {
@@ -195,8 +191,6 @@ void StudentWitch_UpdateWalk(struct EwramData_EntityData *entity)
         break;
     }
 }
-
-/* Student Witch ground attack and airborne spell phases. */
 
 /**
  * @brief Ground attack state (3): approach for up to 120 updates, play the

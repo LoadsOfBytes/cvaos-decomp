@@ -166,9 +166,7 @@ static inline void FillRowOfs(s32 xo, s32 y, u16 tile, s32 count)
 }
 
 /* Draw the scroll arrows of an item list: up arrow when scrolled down,
- * down arrow when more than 8 entries remain below.
- * xo = x * 2 sits after the first if/else; GCSE (PRE) copies it into both
- * branches, where it folds to 58, which is the shape of the original. */
+ * down arrow when more than 8 entries remain below. */
 void MenuList_DrawScrollArrows(struct EwramData_EntityData *page, s32 raised)
 {
     s32 tile = 0xB34D;
@@ -282,8 +280,8 @@ void Menu_DrawHpMpBars(s32 x, s32 y)
     DrawStatBar(x + 7, y + 1, player->currentMP, player->maxMP, 4);
 }
 
-/* Status screen: draw the four current stats (STR, CON, INT, LCK) as
- * right-aligned numbers (clamped to 999; a negative value draws one blank tile). */
+/* Status screen: draw the four current stats (STR, CON, INT, LCK) as right-
+ * aligned numbers (clamped to 999; a negative value draws one blank tile). */
 void Menu_DrawCurrentStats(s32 x, s32 y)
 {
     s16 *stat = gEwramData->playerState.currentStats;
@@ -334,7 +332,8 @@ void Menu_DrawCurrentStats(s32 x, s32 y)
 }
 
 /* Status screen: draw the current ATK and DEF as right-aligned numbers
- * (clamped to 999; a negative value draws one blank tile). Twin of Menu_DrawCurrentStats. */
+ * (clamped to 999; a negative value draws one blank tile). Twin of
+ * Menu_DrawCurrentStats. */
 void Menu_DrawAttackDefense(s32 x, s32 y)
 {
     s16 *stat = &gEwramData->playerState.currentATK;
@@ -493,7 +492,8 @@ void Player_ClearEquipmentAndSoulLists(void)
     }
 }
 
-/* MenuText_PrintWithInsertedEntry: print a text line with embedded sub-strings (codes 6 = newline, 0x13 = insert, 10 = end); matched. */
+/* MenuText_PrintWithInsertedEntry: print a text line with embedded sub- strings
+ * (codes 6 = newline, 0x13 = insert, 10 = end) */
 void MenuText_PrintWithInsertedEntry(s32 id, s32 arg)
 {
     s32 x = gEwramData->text12Column;
@@ -565,12 +565,9 @@ loop:
     while (0);
 }
 
-/* Select paired text entries for the observed button masks.
- * Keep the data/table register lifetimes and short offset binding: agbcc
- * otherwise changes the initial address calculation. Matching bytes do
- * not establish the original source spelling. */
 /**
- * @brief Print paired glyphs for the configured action button index and return the selected A/B/L/R mask; retain the default-mask branch.
+ * @brief Print paired glyphs for the configured action button index and return
+ * the selected A/B/L/R mask.
  */
 u16 MenuText_PrintActionButton(s32 action)
 {
@@ -614,7 +611,9 @@ u16 MenuText_PrintActionButton(s32 action)
 }
 
 /**
- * @brief Print the localized entry with newline, button and paired-symbol control codes, then restore the starting logical column/row through Text12_SetCursor.
+ * @brief Print the localized entry with newline, button and paired-symbol
+ * control codes, then restore the starting logical column/row through
+ * Text12_SetCursor.
  */
 void MenuText_Print(s32 index)
 {
@@ -721,7 +720,7 @@ void MenuText_Print(s32 index)
 
 /**
  * @brief 46D68 | Print value in decimal ending at (x, y) of the BG map,
- * right-aligned, at least digits digits, with the digit tiles 0xF300
+ * right-aligned, at least `digits` digits, with the digit tiles 0xF300
  * (0xF100 when gameState.subMode == 9). Returns the number of digits written.
  */
 s32 HudMap_PrintRightAlignedNumber(s32 x, s32 y, s32 value, s32 digits)
@@ -744,7 +743,6 @@ s32 HudMap_PrintRightAlignedNumber(s32 x, s32 y, s32 value, s32 digits)
     return i - 1;
 }
 
-/* 6DD4. */
 /* Write count consecutive tile numbers starting at tile into the BG map at
  * VRAM 0x0600E000 (32 tiles per row), from (x, y) rightwards. */
 void HudMap_WriteTiles(s32 x, s32 y, u16 tile, s32 count)
@@ -784,9 +782,6 @@ void HudMap_ZeroTiles(s32 x, s32 y, s32 count)
     }
 }
 
-/* Menu helpers 0x08046E28..0x08046FFB: two-line text entries and the
- * decimal number printers. */
-
 /**
  * @brief Set the menu page mode unk_4F9 and clear unk_4FA.
  */
@@ -804,8 +799,8 @@ void Menu_EmptyCallback(void)
 }
 
 /**
- * @brief Print the first segment of localized entry id at the current Text12 cursor,
- * then continue with the following segment at (0, 2).
+ * @brief Print the first segment of localized entry id at the current Text12
+ * cursor, then continue with the following segment at (0, 2).
  */
 void Text12_PrintTwoLineEntry(s32 index)
 {
@@ -848,8 +843,8 @@ s32 HudMap_PrintNumberAttr(s32 x, s32 y, s32 value, s32 digits, s32 attr, s32 ze
 }
 
 /**
- * @brief Print value right-aligned at (x, y), zero-padded to digits places, with
- * the fixed digit attributes 0x3300; a negative value writes one tile.
+ * @brief Print value right-aligned at (x, y), zero-padded to digits places,
+ * with the fixed digit attributes 0x3300; a negative value writes one tile.
  * Returns the number of places written.
  */
 s32 HudMap_PrintPaddedNumber(s32 x, s32 y, s32 value_, s32 digits)
@@ -941,11 +936,8 @@ s32 HudMap_PrintNumber(s32 x, s32 y, s32 value, s32 digits, s32 palette, s32 zer
     return PrintNumber2(x, y, value, digits, palette << 12 | 0x300, zeroPad);
 }
 
-/* BG map helpers 0x08047098..0x08047253.
- * All of them write the BG screen map at VRAM 0x0600E000
- * (32 entries per row); 0x330D is the blank tile used by the menus. */
-
-/* Fill count entries with the blank tile from (x, y) leftwards. */
+/* Fill count entries of the HUD BG map with the blank tile 0x330D from (x, y)
+ * leftwards. */
 void HudMap_ClearTilesLeft(s32 x, s32 y, s32 count)
 {
     u16 *map;
@@ -964,7 +956,7 @@ void HudMap_ClearTilesLeft(s32 x, s32 y, s32 count)
 }
 
 /* Print value in decimal ending at (x, y), right-aligned, using the
- * two-row digit tiles of the given palette; at least digits digits. */
+ * two-row digit tiles of the given palette; at least `digits` digits. */
 void HudMap_PrintLargeNumber(s32 x, s32 y, s32 value, s32 digits, s32 palette)
 {
     u16 *map;
@@ -1041,7 +1033,8 @@ void HudMap_DrawStatChangeIndicator(s32 x, s32 y, s32 index)
     }
 }
 
-/* Draw the 4-tile indicator selected by bits 0..2 of statusEffects at (x, y). */
+/* Draw the 4-tile indicator selected by bits 0..2 of statusEffects at (x,
+ * y). */
 void HudMap_DrawStatusConditionIcon(s32 x, s32 y)
 {
     s32 n = 0;
@@ -1057,8 +1050,7 @@ void HudMap_DrawStatusConditionIcon(s32 x, s32 y)
     DrawTileRow(x, y, (n << 4) | 0x330A, 4);
 }
 
-/* Fill a 16-by-16 block at the top left of the 32-entry-wide BG map.
- * Explicit registers retain agbcc's separate row and tile counters. The
+/* Fill a 16-by-16 block at the top left of the 32-entry-wide BG map. The
  * inner countdown reuses index; next carries the following outer index. */
 void HudMap_DrawTileBlock16(s32 base)
 {

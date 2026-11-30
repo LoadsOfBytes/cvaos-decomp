@@ -26,17 +26,16 @@
 #include "bg_and_collision.h"
 #include "constants/songs.h"
 
-
 void SkeletonProjectile_Update(struct EwramData_EntityData *);
 void Skeleton_SpawnDeathPieces(struct EwramData_EntityData *);
 void SkeletonProjectile_DamagePlayerOnContact(struct EwramData_EntityData *);
 s32 Imp_LoadGraphics(struct EwramData_EntityData *entity);
 
-/* Patrol and attack-state selection. */
-/* Keep -f2003-patch disabled: signed distance comparisons must retain asrs. */
-
 /**
- * @brief Patrol the stored room bounds; turn on obstacles and enter state 1 when the target is near.
+ * @brief Patrol the stored room bounds; turn on obstacles and enter state 1
+ * when the target is near.
+ *
+ * Keep -f2003-patch disabled: signed distance comparisons must retain asrs.
  */
 void Skeleton_UpdatePatrol(struct EwramData_EntityData *entity)
 {
@@ -83,7 +82,8 @@ void Skeleton_UpdatePatrol(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Face the target, choose short walking intervals and select attack or idle states from proximity and random checks.
+ * @brief Face the target, choose short walking intervals and select attack or
+ * idle states from proximity and random checks.
  */
 void Skeleton_UpdateCombatMovement(struct EwramData_EntityData *entity)
 {
@@ -216,9 +216,9 @@ void Skeleton_UpdateCombatMovement(struct EwramData_EntityData *entity)
     }
 }
 
-/* Skeleton_UpdateIdle. */
 /**
- * @brief Start animation 0 and count down 60 ticks before returning to combat movement state 1.
+ * @brief Start animation 0 and count down 60 ticks before returning to combat
+ * movement state 1.
  */
 void Skeleton_UpdateIdle(struct EwramData_EntityData *entity)
 {
@@ -240,23 +240,19 @@ void Skeleton_UpdateIdle(struct EwramData_EntityData *entity)
     }
 }
 
-/* Idle choice between two attacks. */
-
-/* attack flags, see Skeleton_UpdateThrow */
-#define FLAGS(e) ((e)->ext.skeleton.flags)
-
 /**
- * @brief Select preparation animation 5 or 6 and pending attack flags; optionally create an attached part, then return to state 1.
+ * @brief Select preparation animation 5 or 6 and pending attack flags;
+ * optionally create an attached part, then return to state 1.
  */
 void Skeleton_UpdateAttackPreparation(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
     case 0:
-        if ((RandomNumberGenerator() & 7) == 0 && (FLAGS(entity) & 1))
+        if ((RandomNumberGenerator() & 7) == 0 && (entity->ext.skeleton.flags & 1))
         {
             Anim_StartIndexed(entity, 5, 0, 0);
-            FLAGS(entity) = (FLAGS(entity) & ~1) | 2;
+            entity->ext.skeleton.flags = (entity->ext.skeleton.flags & ~1) | 2;
         }
         else
         {
@@ -269,7 +265,7 @@ void Skeleton_UpdateAttackPreparation(struct EwramData_EntityData *entity)
                 entity->subState = 0;
                 break;
             }
-            FLAGS(entity) |= 4;
+            entity->ext.skeleton.flags |= 4;
         }
         entity->subState++;
     case 1:
@@ -287,11 +283,10 @@ void Skeleton_UpdateAttackPreparation(struct EwramData_EntityData *entity)
 
 /* attack flags: bit 3 alternate animation, bits 1/2 pending shots */
 #undef FLAGS
-#undef FLAGS
-#define FLAGS(e) (e->ext.skeleton.flags)
 
 /**
- * @brief Start animation 3 or 4, create a counted projectile on step 2 and return to state 1 when the animation finishes.
+ * @brief Start animation 3 or 4, create a counted projectile on step 2 and
+ * return to state 1 when the animation finishes.
  */
 void Skeleton_UpdateThrow(struct EwramData_EntityData *entity)
 {
@@ -302,10 +297,10 @@ void Skeleton_UpdateThrow(struct EwramData_EntityData *entity)
     case 0:
         entity->subState = 1;
     case 1:
-        if (FLAGS(entity) & 8)
+        if (entity->ext.skeleton.flags & 8)
         {
             Anim_StartIndexed(entity, 3, 0, 0);
-            FLAGS(entity) &= ~8;
+            entity->ext.skeleton.flags &= ~8;
         }
         else
             Anim_StartIndexed(entity, 4, 0, 0);
@@ -317,15 +312,15 @@ void Skeleton_UpdateThrow(struct EwramData_EntityData *entity)
             if (e != NULL)
             {
                 e->ext.skeletonPiece.ownerIndex = ENTITY_INDEX_PAIR(entity);
-                if (FLAGS(entity) & 2)
+                if (entity->ext.skeleton.flags & 2)
                     e->ext.skeletonBone.kind = 1;
                 entity->ext.skeleton.throwCount++;
             }
             entity->subState++;
-            if (FLAGS(entity) & 2)
-                FLAGS(entity) &= ~2;
+            if (entity->ext.skeleton.flags & 2)
+                entity->ext.skeleton.flags &= ~2;
             else
-                FLAGS(entity) &= ~4;
+                entity->ext.skeleton.flags &= ~4;
         }
         break;
     case 3:
@@ -339,10 +334,9 @@ void Skeleton_UpdateThrow(struct EwramData_EntityData *entity)
     }
 }
 
-/* Death sequence. */
-
 /**
- * @brief Hide the entity, spawn death pieces and drop rewards; count down the byte timer, then free the affine slot and request deletion.
+ * @brief Hide the entity, spawn death pieces and drop rewards; count down the
+ * byte timer, then free the affine slot and request deletion.
  */
 void Skeleton_UpdateDeath(struct EwramData_EntityData *entity)
 {
@@ -366,10 +360,9 @@ void Skeleton_UpdateDeath(struct EwramData_EntityData *entity)
     }
 }
 
-/* Hit callback that knocks the entity away. */
-
 /**
- * @brief Clear health and affine mode; fall or reverse vertical velocity and bounce sideways according to projectile variant.
+ * @brief Clear health and affine mode; fall or reverse vertical velocity and
+ * bounce sideways according to projectile variant.
  */
 void SkeletonProjectile_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 *data)
 {
@@ -421,7 +414,8 @@ static inline s32 IsBelow(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Attach to the parent graphics and affine slot, launch and fall; decrement the parent projectile count before deletion.
+ * @brief Attach to the parent graphics and affine slot, launch and fall;
+ * decrement the parent projectile count before deletion.
  */
 void SkeletonProjectile_Update(struct EwramData_EntityData *entity)
 {
@@ -513,9 +507,9 @@ void SkeletonProjectile_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Hide the owner and spawn up to seven debris pieces from its sprite. */
 /**
- * @brief Hide the owner and create up to seven table-configured sprite pieces, tracking each in the owner count.
+ * @brief Hide the owner and create up to seven table-configured sprite pieces,
+ * tracking each in the owner count.
  */
 void Skeleton_SpawnDeathPieces(struct EwramData_EntityData *owner)
 {
@@ -566,8 +560,8 @@ static inline u8 BelowScreen(struct EwramData_EntityData *entity)
 
 /**
  * @brief Unreferenced per-piece update that sets up a Skeleton death piece from
- * sSkeletonDeathPieceOffsets (the table of Skeleton_SpawnDeathPieces) on the owner's
- * graphics and lets it fly.
+ * sSkeletonDeathPieceOffsets (the table of Skeleton_SpawnDeathPieces) on the
+ * owner's graphics and lets it fly.
  */
 void SkeletonDeathPiece_UpdateUnused(struct EwramData_EntityData *entity)
 {
@@ -617,8 +611,6 @@ void SkeletonDeathPiece_UpdateUnused(struct EwramData_EntityData *entity)
     entity->posY.whole += entity->velY.whole;
     entity->velY.whole += 0x3000;
 }
-
-/* Attached part: mirrors its parent's flags, follows joint 0 / table point and switches animation. */
 
 /**
  * @brief Follow the Skeleton owner at joint 0, then table-selected joints
@@ -706,9 +698,9 @@ void SkeletonLinkedPart_Update(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-/* Attached part: follows its parent's joint (case 2), mirrors its flags and deletes itself with it. */
 /**
- * @brief Follow the parent animation joint and palette; delete when the parent identity or attachment flags are invalid.
+ * @brief Follow the parent animation joint and palette; delete when the parent
+ * identity or attachment flags are invalid.
  */
 void SkeletonAttachedPart_Update(struct EwramData_EntityData *entity)
 {
@@ -783,10 +775,9 @@ void SkeletonAttachedPart_Update(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-/* Enemy helpers 0x080C45E8..0x080C467B. */
-
 /**
- * @brief Start animation 0, clear hidden and advance animation. The gameplay meaning of state 5 remains unresolved.
+ * @brief Start animation 0, clear hidden and advance animation. The gameplay
+ * meaning of state 5 remains unresolved.
  */
 void Skeleton_UpdateState5Animation(struct EwramData_EntityData *entity)
 {
@@ -803,7 +794,8 @@ void Skeleton_UpdateState5Animation(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Resolve damage, show it and flash; on lethal damage play the death sound and start the death sequence.
+ * @brief Resolve damage, show it and flash; on lethal damage play the death
+ * sound and start the death sequence.
  */
 void Skeleton_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -823,13 +815,9 @@ void Skeleton_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
     }
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   SkeletonProjectile_DamagePlayerOnContact = PopUpTrapSmall_OnPlayerContact */
-
 /**
- * @brief Apply the Skeleton projectile damage with effect type 0 and
- * effect flags 1 at the entity position.
+ * @brief Apply the Skeleton projectile damage with effect type 0 and effect
+ * flags 1 at the entity position. Same as PopUpTrapSmall_OnPlayerContact.
  */
 void SkeletonProjectile_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -844,10 +832,9 @@ void SkeletonProjectile_DamagePlayerOnContact(struct EwramData_EntityData *entit
     Player_ApplyContactDamage(&contactDamage);
 }
 
-/* Tiny Devil spawn and create 0x080C46AC..0x080C4767. */
-
 /**
- * @brief Create with the supplied update function, copy parent identity, attack and health fields, and hide the parent; NULL on allocation failure.
+ * @brief Create with the supplied update function, copy parent identity, attack
+ * and health fields, and hide the parent; NULL on allocation failure.
  */
 struct EwramData_EntityData *Entity_CreateLinkedAndHide(struct EwramData_EntityData *entity, EntityFunc updateFunc)
 {
@@ -864,9 +851,10 @@ struct EwramData_EntityData *Entity_CreateLinkedAndHide(struct EwramData_EntityD
 }
 
 /**
- * @brief C46EC | Tiny Devil create: load the graphics (delete the enemy
- * when that fails), layer 4, hit boxes and Imp_ResetFlight; state 4 instead
- * when bestiaryPreview is set. Ends (0x53D bit 3) when Imp_CreateGrabIndicator fails.
+ * @brief C46EC | Tiny Devil create: load the graphics (delete the enemy when
+ * that fails), layer 4, hit boxes and Imp_ResetFlight; state 4 instead when
+ * bestiaryPreview is set. Ends (0x53D bit 3) when Imp_CreateGrabIndicator
+ * fails.
  */
 void EnemyImpCreate(struct EwramData_EntityData *entity)
 {
@@ -893,11 +881,9 @@ void EnemyImpCreate(struct EwramData_EntityData *entity)
         entity->deleteRequested = 1;
 }
 
-/* Graphics loader 0x080C4768. It only matches without -f2003-patch (see
- * NO_2003_PATCH_SRCS in ../Makefile). */
-
 /**
- * @brief Find or load graphics and palette, attach the sprite and start animation 0; return 0 on failure, 1 on success.
+ * @brief Find or load graphics and palette, attach the sprite and start
+ * animation 0; return 0 on failure, 1 on success.
  */
 s32 Imp_LoadGraphics(struct EwramData_EntityData *entity)
 {

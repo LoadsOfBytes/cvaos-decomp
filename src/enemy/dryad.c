@@ -141,8 +141,6 @@ void Dryad_UpdateAttack(struct EwramData_EntityData *entity)
     }
 }
 
-/* Dryad death: palette flashes, smoke, shrinking affine sprite. */
-
 /**
  * @brief Death state (state 3): effects with sound 0x6E every 8 frames for 64
  * frames, then free the affine slot and request deletion.
@@ -351,11 +349,6 @@ void EnemyDryadCreate(struct EwramData_EntityData *entity)
         entity->state = DRYAD_STATE_IDLE;
     }
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Dryad_DamagePlayerOnContact = Minotaur_DamagePlayerOnContact
- *   DryadSeed_OnHit = EventSceneJuliusBattleMusic_Init */
 
 /**
  * @brief AEB50 | Same as Minotaur_DamagePlayerOnContact.

@@ -36,12 +36,13 @@ enum {
 };
 
 /**
- * @brief 93714 | Medusa Head update: a head (states 0 / 1, MedusaHead_UpdateFly /
- * MedusaHead_UpdateIdle) dies off screen (state 2) and then decrements the head
- * count of its spawner (unk_500, enemyId 0x39); the spawner (state 3)
+ * @brief 93714 | Medusa Head update: a head (states 0 / 1, MedusaHead_UpdateFly
+ * / MedusaHead_UpdateIdle) dies off screen (state 2) and then decrements the
+ * head count of its spawner (unk_500, enemyId 0x39); the spawner (state 3)
  * stays at x 120 and with 1/32 chance creates a head below the limit
- * spawnParam0: x off the left or right room edge depending on Target_GetPixelX /
- * Target_GetFlipXOrOpposite, y 64..127, template unk_C / unk_E from sEnemyData.
+ * spawnParam0: x off the left or right room edge depending on Target_GetPixelX
+ * / Target_GetFlipXOrOpposite, y 64..127, template unk_C / unk_E from
+ * sEnemyData.
  */
 void EnemyMedusaHeadUpdate(struct EwramData_EntityData *entity)
 {
@@ -176,7 +177,6 @@ void EnemyMedusaHeadCreate(struct EwramData_EntityData *entity)
     entity->ext.medusaHead.waveFrame = entity->ext.medusaHead.waveLength / 2;
 }
 
-/* Oscillate vertical acceleration and select the rising/falling animation. */
 /**
  * @brief Flight state (state 0): weave up and down (velY +- accelY, direction
  * flipped every unk_506 frames) while moving horizontally.
@@ -203,13 +203,11 @@ void MedusaHead_UpdateFly(struct EwramData_EntityData *entity)
     else if (entity->animScriptIndex != 2) Anim_StartIndexed(entity, 2, 0, 1);
 }
 
-/* MedusaHead_OnHit (hit with HP / death), generated with a template script from the
- * template of WingedSkeleton_OnHit and checked byte for byte. */
-
 /**
- * @brief 93AE0 | Hit: flash (hitFlashTimer = 8), subtract the damage from the HP
- * and show it; at HP <= 0 die (Enemy_DropRewards, song 0x72, animation 3, palette into
- * 0x53E bits 3-6, timer 0x28, state 2). Same template as WingedSkeleton_OnHit.
+ * @brief 93AE0 | Hit: flash (hitFlashTimer = 8), subtract the damage from the
+ * HP and show it; at HP <= 0 die (Enemy_DropRewards, song 0x72, animation 3,
+ * palette into 0x53E bits 3-6, timer 0x28, state 2). Same template as
+ * WingedSkeleton_OnHit.
  */
 void MedusaHead_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -258,7 +256,6 @@ s32 MedusaHead_LoadGraphics(struct EwramData_EntityData *entity)
     return 1;
 }
 
-/* MedusaHead_UpdateIdle and MedusaHead_DamagePlayerOnContact. */
 /**
  * @brief 93BCC | Sub-state 0: start the animation (Anim_StartIndexed with
  * 0, 0, 0) and advance the sub-state.
@@ -273,8 +270,8 @@ void MedusaHead_UpdateIdle(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 93BF0 | Player_ApplyContactDamage with (attack, 0x100 when bit 0 of spawnParam1
- * is set else 0, 0, 1) at the entity position.
+ * @brief 93BF0 | Player_ApplyContactDamage with (attack, 0x100 when bit 0 of
+ * spawnParam1 is set else 0, 0, 1) at the entity position.
  */
 void MedusaHead_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {

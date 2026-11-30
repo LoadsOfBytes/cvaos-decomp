@@ -34,10 +34,10 @@ enum {
 };
 
 /**
- * @brief 92174 | Zombie Officer update (as EnemyZombieSoldierUpdate):
- * states 0 / 1 (ZombieOfficer_UpdateWalk / ZombieOfficer_UpdateAttack), 2 dying: on frame 0x28 three
- * body parts ZombieOfficer_SpawnPiece (frames 0x10, 0x11 random, 0xF the head 6 px in
- * front and 13 px up), 3 animation only.
+ * @brief 92174 | Zombie Officer update (as EnemyZombieSoldierUpdate): states 0
+ * / 1 (ZombieOfficer_UpdateWalk / ZombieOfficer_UpdateAttack), 2 dying: on
+ * frame 0x28 three body parts ZombieOfficer_SpawnPiece (frames 0x10, 0x11
+ * random, 0xF the head 6 px in front and 13 px up), 3 animation only.
  */
 void EnemyZombieOfficerUpdate(struct EwramData_EntityData *entity)
 {
@@ -89,10 +89,6 @@ void EnemyZombieOfficerUpdate(struct EwramData_EntityData *entity)
     Enemy_CheckHitPlayer(entity);
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   EnemyZombieOfficerCreate = EnemySkeletonKnightCreate */
-
 /**
  * @brief 92350 | Same as EnemySkeletonKnightCreate.
  */
@@ -120,10 +116,9 @@ void EnemyZombieOfficerCreate(struct EwramData_EntityData *entity)
     entity->state = ZOMBIE_OFFICER_STATE_WALK;
 }
 
-/* Select an approach or attack on animation events, then apply movement. */
 /**
- * @brief Walk state (state 0): on the step frames 3 / 7 face the target and attack
- * (state 1) when it is in the 100 x 70 box; otherwise keep walking.
+ * @brief Walk state (state 0): on the step frames 3 / 7 face the target and
+ * attack (state 1) when it is in the 100 x 70 box; otherwise keep walking.
  */
 void ZombieOfficer_UpdateWalk(struct EwramData_EntityData *entity)
 {
@@ -182,13 +177,11 @@ void ZombieOfficer_UpdateAttack(struct EwramData_EntityData *entity)
     }
 }
 
-/* ZombieOfficer_OnHit (hit with HP / death), generated with a template script from the
- * template of WingedSkeleton_OnHit and checked byte for byte. */
-
 /**
- * @brief 9252C | Hit: flash (hitFlashTimer = 8), subtract the damage from the HP
- * and show it; at HP <= 0 die (Enemy_DropRewards, song 0x70, animation 2, palette into
- * 0x53E bits 3-6, timer 0x28, state 2). Same template as WingedSkeleton_OnHit.
+ * @brief 9252C | Hit: flash (hitFlashTimer = 8), subtract the damage from the
+ * HP and show it; at HP <= 0 die (Enemy_DropRewards, song 0x70, animation 2,
+ * palette into 0x53E bits 3-6, timer 0x28, state 2). Same template as
+ * WingedSkeleton_OnHit.
  */
 void ZombieOfficer_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -216,13 +209,10 @@ void ZombieOfficer_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 
     }
 }
 
-/* ZombieOfficer_SpawnPiece. */
-
 /**
- * @brief 925B4 | Spawn a ZombieOfficerPiece_Update projectile at entity's position +
- * (x, y) with velocity (vx, vy), animFrame frame,
- * gravity 0x1800, entity's facing and palette, one layer below; unk_500
- * keeps entity's y.
+ * @brief 925B4 | Spawn a ZombieOfficerPiece_Update projectile at entity's
+ * position + (x, y) with velocity (vx, vy), animFrame frame, gravity 0x1800,
+ * entity's facing and palette, one layer below; unk_500 keeps entity's y.
  */
 void ZombieOfficer_SpawnPiece(struct EwramData_EntityData *entity, s32 x, s32 y, s32 vx, s32 vy, s32 frame)
 {
@@ -247,12 +237,6 @@ void ZombieOfficer_SpawnPiece(struct EwramData_EntityData *entity, s32 x, s32 y,
         child->drawFunc = Sprite_DrawEntity;
     }
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   ZombieOfficerPiece_Update = ZombieSoldierPiece_Update
- *   ZombieOfficer_LoadGraphics = LegionWalkingCorpse_LoadGraphics
- *   ZombieOfficer_DamagePlayerOnContact = Enemy_DamagePlayerOnContact */
 
 /**
  * @brief 92660 | Same as ZombieSoldierPiece_Update.

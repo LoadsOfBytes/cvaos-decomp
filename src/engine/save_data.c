@@ -89,7 +89,6 @@ static inline s32 SaveSlot_ReadHeader(s32 saveSlot, s32 bufferIndex)
     return saveValid;
 }
 
-// load save file
 /**
  * @brief 12744 | To document
  * 
@@ -126,10 +125,10 @@ const u32 sFlagsClearedAfterEnding[] = {
 };
 
 /**
- * @brief Reload the slot (or the default first save room when empty), keep
- * the current play time, restore HP/MP, apply the ending-specific flag
- * resets (afterClear: listed game flags; else FLAG_GRAHAM_BATTLE_STARTED and bossEventFlags
- * bit 0), refresh the summary and save. Return the SRAM error.
+ * @brief Reload the slot (or the default first save room when empty), keep the
+ * current play time, restore HP/MP, apply the ending-specific flag resets
+ * (afterClear: listed game flags; else FLAG_GRAHAM_BATTLE_STARTED and
+ * bossEventFlags bit 0), refresh the summary and save. Return the SRAM error.
  */
 s32 SaveData_ResaveSlotAfterEnding(s32 saveSlot, s32 fullClear)
 {
@@ -181,12 +180,10 @@ s32 SaveData_ResaveSlotAfterEnding(s32 saveSlot, s32 fullClear)
     return error_addr;
 }
 
-// deletes a file?
-// copies a file?
 /**
  * @brief Delete a save slot from the file menu. If another slot is linked to
- * it, rewrite that slot without the link (also unlinking other slots
- * that referred to it); otherwise clear the slot. Return the SRAM error.
+ * it, rewrite that slot without the link (also unlinking other slots that
+ * referred to it); otherwise clear the slot. Return the SRAM error.
  */
 s32 SaveData_DeleteSlot(s32 saveSlot)
 {
@@ -291,11 +288,10 @@ s32 SaveData_DeleteSlot(s32 saveSlot)
     }
 }
 
-// copies file?
 /**
  * @brief Copy save slot src to dst: delete dst, relink src (and its odd
- * companion slot when used) to dst, then write src data to dst.
- * Return the SRAM error of the final write.
+ * companion slot when used) to dst, then write src data to dst. Return the SRAM
+ * error of the final write.
  */
 s32 SaveData_CopySlot(s32 srcSaveSlot, s32 dstSaveSlot)
 {
@@ -427,8 +423,9 @@ s32 SaveData_GiveAwaySoul(s32 saveSlot, s32 soulType, s32 soulId)
 
 /**
  * @brief Clear the progress block (preserving FLAG_NAME_NOUSE and
- * FLAG_NAME_NOSOUL), set FLAG_MINA_TALK_ITEMS, zero soul totals and visitedThisRun, clear
- * abilities, set level 1, restore HP/MP and unequip all souls.
+ * FLAG_NAME_NOSOUL), set FLAG_MINA_TALK_ITEMS, zero soul totals and
+ * visitedThisRun, clear abilities, set level 1, restore HP/MP and unequip all
+ * souls.
  */
 void Game_ResetProgressForNewGame(void)
 {
@@ -505,15 +502,13 @@ s32 SaveData_CreateNewGameSlot(void)
     // BUG: no return value
 }
 
-// creates quick save?
-// called on save?
 /**
- * @brief Store gold, level, map completion tenths, character and unk_13267
- * in the slot summary fields of the given gameState block.
+ * @brief Store gold, level, map completion tenths, character and unk_13267 in
+ * the slot summary fields of the given gameState block.
  */
 void SaveData_UpdateSlotSummary(struct GameState *gameState)
 {
-    // TODO: SaveData_UpdateSlotSummary is the same as SaveData_StoreHeaderSummary
+    /* Same code as SaveData_StoreHeaderSummary. */
     gameState->saveGold = gEwramData->playerStatus.currentGold;
     gameState->saveLevel = gEwramData->playerStatus.currentLevel;
     gameState->saveMapCompletionTenths = Map_GetCompletionTenths(gameState, 2);
@@ -652,8 +647,8 @@ s32 SaveSummary_GetLinkedSlot(struct SaveHeader *header)
 }
 
 /**
- * @brief Set system flags 1|2 in gameState.systemFlags, write them to system slot 6
- * and resave the current slot with SaveData_ResaveSlotAfterEnding(..,1).
+ * @brief Set system flags 1|2 in gameState.systemFlags, write them to system
+ * slot 6 and resave the current slot with SaveData_ResaveSlotAfterEnding(..,1).
  */
 s32 SaveData_RecordFullClear(void)
 {

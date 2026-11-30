@@ -23,7 +23,6 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 
-
 void BeamSkeleton_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
 void BeamSkeleton_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
 void BeamSkeleton_UpdateDeath(struct EwramData_EntityData *entity);
@@ -120,8 +119,6 @@ void EnemyBeamSkeletonUpdate(struct EwramData_EntityData *entity)
         Enemy_CheckHitPlayer(entity);
     }
 }
-
-/* Beam Skeleton patrol and selection of the attack state. */
 
 /**
  * @brief Patrol state (0): walk within the stored range, turn at terrain
@@ -250,13 +247,9 @@ void BeamSkeleton_UpdateApproach(struct EwramData_EntityData *entity)
     }
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   BeamSkeleton_UpdateIdle = Skeleton_UpdateIdle */
-
 /**
  * @brief Idle state (2): play animation 0 for a 60-update countdown, then
- * return to approach state 1.
+ * return to approach state 1. Same as Skeleton_UpdateIdle.
  */
 void BeamSkeleton_UpdateIdle(struct EwramData_EntityData *entity)
 {
@@ -285,8 +278,8 @@ void BeamSkeleton_UpdateIdle(struct EwramData_EntityData *entity)
 static inline u16 FullScale(void) { return 0xFFFF; }
 /**
  * @brief Firing state (3): sequence animations and shared vertical affine
- * scale, create beam entities at frame 19 and maintain the beam lifetime
- * flag until recovery. Preserve countdown-underflow and fallthrough behavior.
+ * scale, create beam entities at frame 19 and maintain the beam lifetime flag
+ * until recovery.
  */
 void BeamSkeleton_UpdateFire(struct EwramData_EntityData *entity)
 {
@@ -387,9 +380,8 @@ void BeamSkeleton_UpdateFire(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Create a stationary beam sprite and moving contact entity using
- * the owner graphics and affine index. Preserve the distinct 1.5 and
- * integer 3/2 damage expressions and all allocation-failure behavior.
+ * @brief Create a stationary beam sprite and moving contact entity using the
+ * owner graphics and affine index.
  */
 void BeamSkeleton_CreateBeam(struct EwramData_EntityData *entity)
 {
@@ -571,9 +563,6 @@ void BeamSkeletonBeamSprite_Update(struct EwramData_EntityData *entity)
         entity->deleteRequested = 1;
 }
 
-/* Beam Skeleton: seven fragments on death. */
-#define INDEX(e) (e->ext.beamSkeletonPiece.index)
-
 /**
  * @brief Death state (0xFF): spawn the seven pieces once, drop rewards,
  * restore the palette, free the owner affine slot and request deletion.
@@ -614,7 +603,7 @@ void BeamSkeleton_SpawnDeathPieces(struct EwramData_EntityData *entity)
             s32 graphics;
             s32 x;
             part->ext.beamSkeletonPiece.ownerIndex = ENTITY_INDEX(entity);
-            INDEX(part) = i;
+            part->ext.beamSkeletonPiece.index = i;
             entity->ext.beamSkeleton.deathPieces++;
             part->spriteLayer = entity->spriteLayer;
             part->scrollWithBg = 1;
@@ -623,13 +612,13 @@ void BeamSkeleton_SpawnDeathPieces(struct EwramData_EntityData *entity)
             part->drawFunc = Sprite_DrawEntity;
             part->posX.whole = entity->posX.whole;
             part->posY.whole = entity->posY.whole;
-            x = sBeamSkeletonDeathPieceOffsets[INDEX(part)][0];
-            part->posY.part16.integer += sBeamSkeletonDeathPieceOffsets[INDEX(part)][1];
-            part->animFrame = sBeamSkeletonDeathPieceOffsets[INDEX(part)][2];
-            part->velX.whole = (u8)sBeamSkeletonDeathPieceOffsets[INDEX(part)][3] << 12;
-            part->velY.whole = -(sBeamSkeletonDeathPieceOffsets[INDEX(part)][4] << 12) - 16;
+            x = sBeamSkeletonDeathPieceOffsets[part->ext.beamSkeletonPiece.index][0];
+            part->posY.part16.integer += sBeamSkeletonDeathPieceOffsets[part->ext.beamSkeletonPiece.index][1];
+            part->animFrame = sBeamSkeletonDeathPieceOffsets[part->ext.beamSkeletonPiece.index][2];
+            part->velX.whole = (u8)sBeamSkeletonDeathPieceOffsets[part->ext.beamSkeletonPiece.index][3] << 12;
+            part->velY.whole = -(sBeamSkeletonDeathPieceOffsets[part->ext.beamSkeletonPiece.index][4] << 12) - 16;
             part->accelY.whole = 0x3000;
-            part->timer = sBeamSkeletonDeathPieceOffsets[INDEX(part)][5];
+            part->timer = sBeamSkeletonDeathPieceOffsets[part->ext.beamSkeletonPiece.index][5];
             part->flipX = entity->flipX;
             if ((s8)Entity_GetTargetDirection(entity) > 0)
             {
@@ -646,8 +635,8 @@ static inline s32 TooLow(s32 y) { return y > 170; }
 
 /**
  * @brief Unreferenced per-piece update that sets up a Beam Skeleton death piece
- * from sBeamSkeletonDeathPieceOffsets (the table of BeamSkeleton_UpdateDeath) on the
- * owner's graphics and lets it fly.
+ * from sBeamSkeletonDeathPieceOffsets (the table of BeamSkeleton_UpdateDeath)
+ * on the owner's graphics and lets it fly.
  */
 void BeamSkeletonDeathPiece_UpdateUnused(struct EwramData_EntityData *entity)
 {
@@ -668,13 +657,13 @@ void BeamSkeletonDeathPiece_UpdateUnused(struct EwramData_EntityData *entity)
             entity->drawFunc = Sprite_DrawEntity;
             entity->posX.whole = owner->posX.whole;
             entity->posY.whole = owner->posY.whole;
-            x = sBeamSkeletonDeathPieceOffsets[INDEX(entity)][0];
+            x = sBeamSkeletonDeathPieceOffsets[entity->ext.beamSkeletonPiece.index][0];
             y = &entity->posY.part16.integer;
-            *y = sBeamSkeletonDeathPieceOffsets[INDEX(entity)][1] + *y + 16;
-            entity->animFrame = sBeamSkeletonDeathPieceOffsets[INDEX(entity)][2];
-            entity->velX.whole = (u8)sBeamSkeletonDeathPieceOffsets[INDEX(entity)][3] << 12;
-            entity->velY.whole = -(sBeamSkeletonDeathPieceOffsets[INDEX(entity)][4] << 12) - 16;
-            entity->timer = sBeamSkeletonDeathPieceOffsets[INDEX(entity)][5];
+            *y = sBeamSkeletonDeathPieceOffsets[entity->ext.beamSkeletonPiece.index][1] + *y + 16;
+            entity->animFrame = sBeamSkeletonDeathPieceOffsets[entity->ext.beamSkeletonPiece.index][2];
+            entity->velX.whole = (u8)sBeamSkeletonDeathPieceOffsets[entity->ext.beamSkeletonPiece.index][3] << 12;
+            entity->velY.whole = -(sBeamSkeletonDeathPieceOffsets[entity->ext.beamSkeletonPiece.index][4] << 12) - 16;
+            entity->timer = sBeamSkeletonDeathPieceOffsets[entity->ext.beamSkeletonPiece.index][5];
             entity->flipX = owner->flipX;
             if ((s8)Entity_GetTargetDirection(owner) > 0)
             {
@@ -705,12 +694,9 @@ void BeamSkeletonDeathPiece_UpdateUnused(struct EwramData_EntityData *entity)
     entity->velY.whole += 0x3000;
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   BeamSkeleton_UpdateBestiaryPreview = Imp_UpdateState4Animation */
-
 /**
- * @brief Bestiary state (4): start animation 0 once, then update it.
+ * @brief Bestiary state (4): start animation 0 once, then update it. Same as
+ * Imp_UpdateState4Animation.
  */
 void BeamSkeleton_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 {
@@ -724,8 +710,6 @@ void BeamSkeleton_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
             break;
     }
 }
-
-/* Beam Skeleton hit callback and Needles create/idle behavior. */
 
 /**
  * @brief Apply enemy damage; on defeat enter state 0xFF, immediately run
@@ -823,12 +807,12 @@ void Needles_UpdateIdle(struct EwramData_EntityData *entity)
     }
 }
 
-/* Needles 0x080CB6BC..0x080CB94B (Needles_UpdateBestiaryPreview / Needles_OnHit are copies of the Blue Crow
- * BlueCrow_UpdateBestiaryPreview / BlueCrow_OnHit). */
+/* Needles (Needles_UpdateBestiaryPreview / Needles_OnHit are copies of the Blue
+ * Crow BlueCrow_UpdateBestiaryPreview / BlueCrow_OnHit). */
 
 /* Five 6-byte needle records for Needles_SpawnDeathParts (a struct would be padded to
  * 8 bytes by agbcc): offset x, offset y, animFrame, velX / 0x1000,
- * -velY / 0x1000, timer (timer). */
+ * -velY / 0x1000, timer. */
 enum {
     NEEDLE_OFFSET_X,
     NEEDLE_OFFSET_Y,
@@ -903,8 +887,9 @@ void NeedlesPart_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief CB854 | Needles update: state 3 -> Needles_UpdateBestiaryPreview, state 2 ->
- * Needles_UpdateDeath, otherwise Needles_UpdateIdle unless Enemy_PreUpdate says otherwise.
+ * @brief CB854 | Needles update: state 3 -> Needles_UpdateBestiaryPreview,
+ * state 2 -> Needles_UpdateDeath, otherwise Needles_UpdateIdle unless
+ * Enemy_PreUpdate says otherwise.
  */
 void EnemyNeedlesUpdate(struct EwramData_EntityData *entity)
 {

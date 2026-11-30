@@ -1,7 +1,6 @@
 #include "debug_event_menu.h"
 #include "bg_and_collision.h"
 #include "in_game.h"
-// #include "bg_effects.h" // TODO: Bg_UpdateScrollModes implicitly called with arguments (it should have none)
 #include "map_flags.h"
 #include "soul_inventory.h"
 #include "player_level.h"

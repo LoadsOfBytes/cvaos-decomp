@@ -47,11 +47,9 @@ struct SoulTypeIcons;
 extern const MenuPageFunc sPauseMenuPageOpenFuncs[];
 extern const MenuPageFunc sPauseMenuPageUpdateFuncs[];
 
-/* Menu text redraw and transient entity-byte reset helpers.
- * for source evidence. */
-
 /**
- * @brief Clear the configured Text12 region, then print the selected localized menu entry.
+ * @brief Clear the configured Text12 region, then print the selected localized
+ * menu entry.
  */
 void MenuText_ClearAndPrint(s32 index)
 {
@@ -107,10 +105,9 @@ void Text12_SetupTileRegion(s32 x, s32 y, u16 tile, s32 width, s32 height)
     Text12_ClearRegion();
 }
 
-/* Menu helpers 0x08047330..0x080473F3. */
 /**
- * @brief Clear the 0x1E x 2 Text12 region and print the name of soul (index + 1)
- * of the given kind, or the default text 0x34F when soul is zero. Kinds
+ * @brief Clear the 0x1E x 2 Text12 region and print the name of soul (index +
+ * 1) of the given kind, or the default text 0x34F when soul is zero. Kinds
  * outside 0..3 keep the default base.
  */
 void Menu_PrintSoulName(s32 soulType, s32 soulId)
@@ -158,7 +155,8 @@ void Text12_PrintTwoLineEntryAt(s32 index, s32 row)
 }
 
 /**
- * @brief Fill count entries of the BG map with the same tile from (x, y) rightwards.
+ * @brief Fill count entries of the BG map with the same tile from (x, y)
+ * rightwards.
  */
 void HudMap_FillTiles(s32 x, s32 y, u16 tile, s32 count)
 {
@@ -298,10 +296,9 @@ void PauseMenu_LoadGraphics(void)
     Cursor_StartAnimation();
 }
 
-/* PauseMenu_Update, decompiled from the original assembly: menu page selection
- * (fade in/out, cursor over seven entries, page callbacks). The cursor read
- * through the inline CurSel() keeps the base and reloads the 0x25553 offset
- * as in the target. */
+/* PauseMenu_Update: menu page selection (fade in/out, cursor over seven
+ * entries, page callbacks). The cursor read through the inline CurSel() keeps
+ * the base and reloads the 0x25553 offset as in the target. */
 
 static inline s32 CurSel(void)
 {
@@ -516,11 +513,9 @@ void PauseMenu_Exit(void)
         YellowSoul_Stop();
 }
 
-/* Menu helpers 0x08047C1C..0x08048107 (graphics state, page list, cursor
- * and scroll arrows). */
-
 /**
- * @brief 47C1C | ObjAffine_SaveState, ObjGfx_SaveState, ItemIconCache_Save, Palette_SaveState.
+ * @brief 47C1C | ObjAffine_SaveState, ObjGfx_SaveState, ItemIconCache_Save,
+ * Palette_SaveState.
  */
 void Menu_SaveGraphicsState(void)
 {
@@ -531,8 +526,9 @@ void Menu_SaveGraphicsState(void)
 }
 
 /**
- * @brief 47C34 | Palette_RestoreState, ItemIconCache_Restore, ObjGfx_RestoreState, ObjAffine_RestoreState
- * (counterpart of Menu_SaveGraphicsState).
+ * @brief 47C34 | Palette_RestoreState, ItemIconCache_Restore,
+ * ObjGfx_RestoreState, ObjAffine_RestoreState (counterpart of
+ * Menu_SaveGraphicsState).
  */
 void Menu_RestoreGraphicsState(void)
 {
@@ -632,9 +628,9 @@ void ItemMenu_DrawCursor(struct PlayerStatus *menu, struct EwramData_EntityData 
 }
 
 /**
- * @brief 47DD4 | Draw entity as the cursor at (0x18 +- 3, 0x24 + 16 *
- * unk_4F9), then at x 0xAC the four frames sButtonConfigCursorFrames[unk_4FC..4FF]
- * at y 0x24 + 16 * i.
+ * @brief 47DD4 | Draw entity as the cursor at (0x18 +- 3, 0x24 + 16 * unk_4F9),
+ * then at x 0xAC the four frames sButtonConfigCursorFrames[unk_4FC..4FF] at y
+ * 0x24 + 16 * i.
  */
 void ButtonConfigMenu_DrawCursor(struct PlayerStatus *menu, struct EwramData_EntityData *entity)
 {
@@ -705,8 +701,8 @@ void BestiaryMenu_DrawCursor(struct PlayerStatus *menu, struct EwramData_EntityD
 }
 
 /**
- * @brief 47F34 | Load the language dependent graphics set into unk_4F5 and
- * set up five ObjPalette_LoadRange entries (1, k) = 10..14 of sMenuCursorPalette.
+ * @brief 47F34 | Load the language dependent graphics set into unk_4F5 and set
+ * up five ObjPalette_LoadRange entries (1, k) = 10..14 of sMenuCursorPalette.
  */
 void MenuCursor_LoadGraphics(struct EwramData_EntityData *entity)
 {

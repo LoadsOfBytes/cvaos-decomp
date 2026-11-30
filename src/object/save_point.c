@@ -170,8 +170,6 @@ void SavePoint_UpdateAnimPart(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-/* Orbiting child: spiral outward around a fixed point (state 0), then orbit and shrink around the owner (state 1). */
-
 /**
  * @brief Spiral outwards, then orbit inwards onto the player; tell the owner
  * (SAVE_POINT_LIGHTS_OUT_DONE, SAVE_POINT_LIGHTS_IN_DONE) when each phase
@@ -240,8 +238,6 @@ void SavePoint_UpdateOrbitLight(struct EwramData_EntityData *entity)
         SaveSparkle_SpawnAround(entity, 0x10, 0x10);
     Anim_Update(entity);
 }
-
-/* Particles 0x080552C4..0x080554BB. */
 
 /* The entity that spawned the sparkle, stored as a word. */
 #define SPARKLE_OWNER(e) ENTITY_WORD_518(e)
@@ -326,10 +322,6 @@ void SaveSparkle_Create(s32 x, s32 y, s32 accelX, s32 accelY, s32 phase, u8 pale
         }
     }
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   SaveSparkle_Draw = Effect_DrawAtOffsetPair */
 
 /**
  * @brief Same as Effect_DrawAtOffsetPair.
@@ -447,9 +439,9 @@ void SaveWarpRoomWallUpdate(struct EwramData_EntityData *entity)
 {
 }
 
-/* Unreferenced draw routine next to SaveWarpRoomWallUpdate (warp room): draw the
- * object, then on alternating frame pairs a pulsing affine copy (frame 6) 28 px
- * above it. */
+/* Unreferenced draw routine next to SaveWarpRoomWallUpdate (warp room): draw
+ * the object, then on alternating frame pairs a pulsing affine copy (frame
+ * 6) 28 px above it. */
 void SaveWarpRoomWall_DrawPulsingOverlay(struct EwramData_EntityData *entity)
 {
     u8 frame = entity->animFrame;
@@ -478,7 +470,8 @@ void EmptyObject1EUpdate(struct EwramData_EntityData *entity)
 {
 }
 
-/* Unreferenced: advance the animation (next to the empty EmptyObject1E callbacks). */
+/* Unreferenced: advance the animation (next to the empty EmptyObject1E
+ * callbacks). */
 void EmptyObject1E_AnimUpdate(struct EwramData_EntityData *entity)
 {
     Anim_Update(entity);

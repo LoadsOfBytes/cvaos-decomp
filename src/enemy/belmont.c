@@ -27,7 +27,6 @@
 #include "constants/game_flags.h"
 #include "constants/hit_flags.h"
 
-
 void Belmont_OnHit(struct EwramData_EntityData *entity,s32 kind,u16 *hit);
 void Belmont_UpdateBestiaryPreview(struct EwramData_EntityData *);
 void Belmont_UpdateDefeat(struct EwramData_EntityData *);
@@ -130,7 +129,6 @@ void EnemyBelmontCreate(struct EwramData_EntityData *entity)
     Entity_EnableBoxes(entity,Enemy_OnContact, Belmont_OnHit);
 }
 
-/* Spawn Belmont's scene object from a table and mark its event bit. */
 /**
  * @brief When scene flag 0x10 is set, create the indexed table-configured
  * object 0x20, link it to Belmont and set its event bit. Retain room-
@@ -176,11 +174,10 @@ void Belmont_CreateSceneObject(struct EwramData_EntityData *entity,s32 index)
     }
 }
 
-/* Belmont introduction waits, creates the scene object, then starts combat. */
 /**
  * @brief Intro state (1): gate menus, supply player input, wait and create
- * scene entry 0, then reinitialize Belmont for combat when the scene
- * object is gone. Preserve the existing slot/pointer tests.
+ * scene entry 0, then reinitialize Belmont for combat when the scene object is
+ * gone.
  */
 void Belmont_UpdateIntro(struct EwramData_EntityData *entity)
 {
@@ -272,7 +269,6 @@ void Belmont_UpdateSceneBoundary(struct EwramData_EntityData *entity)
 }
 
 /* Belmont dispatch, hit flashing, collision and active hitbox gating. */
-#define FLASH(e) ((e)->ext.belmont.flash)
 void EnemyBelmontUpdate(struct EwramData_EntityData *entity)
 {
     if(entity->state==1) { Belmont_UpdateIntro(entity); return; }
@@ -287,10 +283,10 @@ void EnemyBelmontUpdate(struct EwramData_EntityData *entity)
             Player_TrackEntity(entity);
         Enemy_UpdateHitFlash(entity);
     }
-    if(FLASH(entity)!=0)
+    if(entity->ext.belmont.flash!=0)
     {
-        { u8 value=FLASH(entity) & 1; entity->hidden=value; }
-        FLASH(entity)--;
+        { u8 value=entity->ext.belmont.flash & 1; entity->hidden=value; }
+        entity->ext.belmont.flash--;
     }
     else
         entity->hidden=0;
@@ -310,18 +306,14 @@ void EnemyBelmontUpdate(struct EwramData_EntityData *entity)
         entity->hit.flags|=HIT_NO_ATTACK;
     else
         entity->hit.flags&=(u8)~HIT_NO_ATTACK;
-    if(entity->state!=11 && FLASH(entity)==0)
+    if(entity->state!=11 && entity->ext.belmont.flash==0)
         Enemy_CheckHitPlayer(entity);
 }
 
-/* Belmont_UpdateCombat. */
-/* Belmont combat decisions: proximity, health phase, turns and attacks. */
-#define FLAGS(e) ((e)->ext.belmont.flags)
-#define COOLDOWN(e) ((e)->ext.belmont.cooldown)
 /**
- * @brief Combat state (2): update movement/cooldown and choose attacks,
- * dodges or the low-HP powered phase from proximity, player state,
- * room bounds and randomness. Preserve the existing health threshold tests.
+ * @brief Combat state (2): update movement/cooldown and choose attacks, dodges
+ * or the low-HP powered phase from proximity, player state, room bounds and
+ * randomness.
  */
 void Belmont_UpdateCombat(struct EwramData_EntityData *entity)
 {
@@ -332,8 +324,8 @@ void Belmont_UpdateCombat(struct EwramData_EntityData *entity)
     {
         case 0:
         case 1:
-            if((u16)COOLDOWN(entity)!=0)
-                COOLDOWN(entity)--;
+            if((u16)entity->ext.belmont.cooldown!=0)
+                entity->ext.belmont.cooldown--;
             if(entity->animScriptIndex!=1)
                 Anim_StartIndexed(entity,1,1,1);
             if(!(Entity_TryWalk(entity,0x20000,0x200000,0x40000,0)&4))
@@ -352,7 +344,7 @@ void Belmont_UpdateCombat(struct EwramData_EntityData *entity)
                     return;
                 }
                 {
-u8 mask=FLAGS(entity)&8; if(mask==0){ entity->state = BELMONT_STATE_POWERED_PHASE; entity->stage=mask; entity->subState=mask; FLAGS(entity)|=8;
+u8 mask=entity->ext.belmont.flags&8; if(mask==0){ entity->state = BELMONT_STATE_POWERED_PHASE; entity->stage=mask; entity->subState=mask; entity->ext.belmont.flags|=8;
                         gEwramData->gameState.stateFlags|=STATE_JULIUS_ARENA;
                         break;
                     }
@@ -408,9 +400,9 @@ u8 mask=FLAGS(entity)&8; if(mask==0){ entity->state = BELMONT_STATE_POWERED_PHAS
                 break;
             }
             }
-            if((FLAGS(entity)&8) && Entity_IsTargetInCenteredBox(entity,256,128) && RandomNumberGenerator()%30==0 && (u16)COOLDOWN(entity)==0)
+            if((entity->ext.belmont.flags&8) && Entity_IsTargetInCenteredBox(entity,256,128) && RandomNumberGenerator()%30==0 && (u16)entity->ext.belmont.cooldown==0)
             {
-                COOLDOWN(entity)=RandomNumberGenerator()%4;
+                entity->ext.belmont.cooldown=RandomNumberGenerator()%4;
                 entity->state = BELMONT_STATE_SUBWEAPON_ATTACK;
                 entity->stage=0;
                 entity->subState=0;
@@ -444,7 +436,6 @@ u8 mask=FLAGS(entity)&8; if(mask==0){ entity->state = BELMONT_STATE_POWERED_PHAS
 
 }
 
-/* Belmont melee strike: animation choice, sound cues and active hitbox. */
 /**
  * @brief Melee state (7): select the strike animation, play event sounds
  * and gate contact damage by animation step, then return to combat.
@@ -501,9 +492,8 @@ void Belmont_UpdateMeleeAttack(struct EwramData_EntityData *entity)
         (e)->accelX.whole=(e)->velX.whole=0; \
 }
 /**
- * @brief Jump state (4): leap, choose airborne attacks and afterimages,
- * resolve terrain and recover on landing. Preserve the duplicated
- * facing branches and existing effect allocation assumptions.
+ * @brief Jump state (4): leap, choose airborne attacks and afterimages, resolve
+ * terrain and recover on landing.
  */
 void Belmont_UpdateJumpAttack(struct EwramData_EntityData *entity)
 {
@@ -731,11 +721,9 @@ void Belmont_UpdateJumpAttack(struct EwramData_EntityData *entity)
     }
 }
 
-/* Delayed wave projectile: rises, alternates two frames, then expires. */
 /**
- * @brief Wait for the initial delay, rise with gravity and alternate
- * frames 7/8, then remove at the existing downward-velocity threshold.
- * Keep player hit checks throughout the state machine.
+ * @brief Wait for the initial delay, rise with gravity and alternate frames
+ * 7/8, then remove at the existing downward-velocity threshold.
  */
 void BelmontWaveProjectile_Update(struct EwramData_EntityData *entity)
 {
@@ -826,7 +814,6 @@ void Belmont_SpawnProjectileWave(struct EwramData_EntityData *entity)
     } while(i<=9);
 }
 
-/* Belmont charged attack waits on animation and emits a projectile wave. */
 /**
  * @brief Wave state (5): sequence charge/release animations and countdowns,
  * spawn the projectile wave, then recover to combat.
@@ -890,7 +877,6 @@ void Belmont_UpdateWaveAttack(struct EwramData_EntityData *entity)
     }
 }
 
-/* Belmont subweapon attack: telegraph, timed effects, throw, recovery. */
 /**
  * @brief Subweapon state (6): select a variant from target position,
  * telegraph with timed effects and spawn at frame 32 before recovery.
@@ -965,14 +951,9 @@ void Belmont_UpdateSubweaponAttack(struct EwramData_EntityData *entity)
     }
 }
 
-/* Particle movement toward its owner, retaining the original termination checks.
- * The owner register and cached X coordinate preserve agbcc's register use.
- * Matching does not establish the original source spelling. */
-
 /**
- * @brief Step toward the owner using the configured signed pixel step.
- * Remove on the existing X or particle-relative Y test, or timer
- * underflow. Keep the pre-move Y comparison and cached coordinates.
+ * @brief Step toward the owner using the configured signed pixel step. Remove
+ * on the existing X or particle-relative Y test, or timer underflow.
  */
 void BelmontPowerParticle_Update(struct EwramData_EntityData *entity)
 {
@@ -1004,7 +985,6 @@ void BelmontPowerParticle_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Randomly scattered visual effect linked back to Belmont. */
 /**
  * @brief Create a randomized frame-64 particle linked to the owner,
  * with configured movement step 1 and initial countdown 32.
@@ -1040,11 +1020,9 @@ struct EwramData_EntityData *Belmont_CreatePowerParticle(struct EwramData_Entity
     return effect;
 }
 
-/* Belmont's powered sequence with its attached weapon and rising particles. */
 /**
- * @brief Powered state (8): create the attached weapon, sequence tracked
- * sounds and rising particles, then descend and clean up the weapon
- * on ground contact. Keep original parent tests and raw event calls.
+ * @brief Powered state (8): create the attached weapon, sequence tracked sounds
+ * and rising particles, then descend and clean up the weapon on ground contact.
  */
 void Belmont_UpdatePoweredPhase(struct EwramData_EntityData *entity)
 {
@@ -1164,7 +1142,6 @@ void Belmont_UpdatePoweredPhase(struct EwramData_EntityData *entity)
     entity->velY.whole+=entity->accelY.whole;
 }
 
-/* Belmont backward dodge with timed flashing and collision handling. */
 /**
  * @brief Dodge state (9): create afterimages, move backward relative to
  * facing with timed flashing and terrain bounds handling, then return
@@ -1245,11 +1222,9 @@ void Belmont_UpdateDodge(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-/* Belmont_UpdateJumpSlide: Belmont jump, landing and following attack/recovery sequence. */
 /**
  * @brief Jump/slide state (10): jump and land, sequence the recovery
  * animations, then move with active damage until the countdown completes.
- * Retain the intentional fallthrough and pinned damage pointer.
  */
 void Belmont_UpdateJumpSlide(struct EwramData_EntityData *entity)
 {
@@ -1396,7 +1371,6 @@ void Belmont_UpdateJumpSlide(struct EwramData_EntityData *entity)
     }
 }
 
-/* Short visual effect attached to Belmont's current position. */
 /**
  * @brief Create an animation-4 visual effect slightly above the owner
  * using shared effect graphics. Return it or NULL on entity allocation failure.
@@ -1419,7 +1393,6 @@ struct EwramData_EntityData *Belmont_CreateMovementEffect(struct EwramData_Entit
     return effect;
 }
 
-/* Belmont hit reaction: airborne knockback, landing, slide and recovery. */
 /**
  * @brief Hit-reaction state (11): handle airborne knockback, landing,
  * sliding and recovery. Select defeat state 0xF0 when HP is exhausted
@@ -1593,11 +1566,9 @@ void Belmont_UpdateHitReaction(struct EwramData_EntityData *entity)
     }
 }
 
-/* Belmont defeat animation and linked scene completion. */
 /**
- * @brief Defeat state (0xF0): play defeat animation, create scene entry 1
- * and update completion flags/target tracking when the scene object
- * finishes. Retain the existing idle final substate.
+ * @brief Defeat state (0xF0): play defeat animation, create scene entry 1 and
+ * update completion flags/target tracking when the scene object finishes.
  */
 void Belmont_UpdateDefeat(struct EwramData_EntityData *entity)
 {
@@ -1678,7 +1649,6 @@ void Belmont_UpdateDefeat(struct EwramData_EntityData *entity)
     }
 }
 
-/* Belmont hit response, defeat notification and repeated-hit stun. */
 /**
  * @brief Apply enemy damage, trigger the defeat reaction and reward drop
  * when reported, or count repeated hits toward a flashing stun reaction
@@ -1720,7 +1690,6 @@ void Belmont_OnHit(struct EwramData_EntityData *entity,s32 kind,u16 *hit)
     }
 }
 
-/* Belmont attached weapon entity and its independent graphics slot. */
 /**
  * @brief Create the powered-phase attached weapon with its own graphics
  * setup, owner slot links and stored damage 75. Start hidden/inert;
@@ -1753,11 +1722,10 @@ s32 Belmont_CreateAttachedWeapon(struct EwramData_EntityData *entity)
     }
 }
 
-/* Belmont subweapon factory. All callers supply variants 0 through 3. */
 /**
  * @brief Create subweapon variant 0 through 3 with its selected update
- * callback, graphics palette, owner link and spawn offset. Return the
- * entity or NULL. Preserve the existing valid-variant precondition.
+ * callback, graphics palette, owner link and spawn offset. Return the entity or
+ * NULL.
  */
 struct EwramData_EntityData *Belmont_CreateSubweapon(struct EwramData_EntityData *entity,s32 kind)
 {
@@ -1872,7 +1840,6 @@ void BelmontSubweapon0_Update(struct EwramData_EntityData *entity)
     Enemy_CheckHitPlayer(entity);
 }
 
-/* Belmont subweapon variant 1: accelerating rotating projectile with a trail. */
 /**
  * @brief Variant 1: rotate and accelerate horizontally with a trail, then
  * release the affine slot and remove after leaving the screen.
@@ -1947,11 +1914,9 @@ void BelmontSubweapon1_Update(struct EwramData_EntityData *entity)
     Enemy_CheckHitPlayer(entity);
 }
 
-/* Belmont subweapon variants 2 and 3: ground impact and repeated flames. */
 /**
- * @brief Variant 2: throw along terrain, stop horizontal motion at walls
- * and on ground impact repeatedly create variant 3 until the countdown
- * ends. Preserve lifetime and player-hit checks.
+ * @brief Variant 2: throw along terrain, stop horizontal motion at walls and on
+ * ground impact repeatedly create variant 3 until the countdown ends.
  */
 void BelmontSubweapon2_Update(struct EwramData_EntityData *entity)
 {
@@ -2030,7 +1995,6 @@ void BelmontSubweapon3_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Five shared death fragments, their lifetime update, and a state helper. */
 /**
  * @brief Unreferenced: spawn the five fragments of sFragmentSpecs
  * (FragmentSet_Update) from the entity, counting them in its unk_4F7.
@@ -2104,10 +2068,6 @@ void Belmont_EnterCombat(struct EwramData_EntityData *entity)
     entity->subState=zero;
 }
 
-/* Belmont_UpdateBestiaryPreview: variant of an already decompiled function, generated with
- * a cloning script (constants adjusted where needed), checked byte for
- * byte. */
-
 /**
  * @brief Bestiary state (12): select animation 5 once, then update it.
  */
@@ -2122,7 +2082,6 @@ void Belmont_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-/* Attached weapon stays inert until its parent starts the active phase. */
 /**
  * @brief Remain inert in state 0. Once the owner activates this entity,
  * show the weapon, animate with hit boxes and check player contact.
@@ -2137,12 +2096,9 @@ void BelmontAttachedWeapon_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   BelmontMovementEffect_Update = ManticoreEffect_Update */
-
 /**
- * @brief Update the effect animation or delete when it is done.
+ * @brief Update the effect animation or delete when it is done. Same as
+ * ManticoreEffect_Update.
  */
 void BelmontMovementEffect_Update(struct EwramData_EntityData *entity)
 {
@@ -2152,12 +2108,11 @@ void BelmontMovementEffect_Update(struct EwramData_EntityData *entity)
         Anim_Update(entity);
 }
 
-/* Unreferenced helper: signed horizontal retreat speed based on player speed. */
 /**
  * @brief Carry slot of the solid table sBelmontWeaponSolidCallbacks that
- * Belmont_UpdatePoweredPhase registers for its weapon: signed horizontal
- * speed away from the player (at least 0x19000, from the player speed),
- * 0x10000 in animation 0.
+ * Belmont_UpdatePoweredPhase registers for its weapon: signed horizontal speed
+ * away from the player (at least 0x19000, from the player speed), 0x10000 in
+ * animation 0.
  */
 s32 BelmontWeaponSolid_GetCarryVelocity(struct EwramData_EntityData *entity)
 {

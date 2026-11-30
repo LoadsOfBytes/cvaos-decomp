@@ -266,11 +266,9 @@ void Persephone_UpdateWalk(struct EwramData_EntityData *entity)
     }
 }
 
-/* Persephone_UpdateAttack: enemy behaviour states; matched. */
-
 /**
- * @brief Attack state machine (state 1): approach (animation 4, sound 0x1CA) and
- * swing, spawning a one-frame hit box in front (Persephone_SpawnAttackBox,
+ * @brief Attack state machine (state 1): approach (animation 4, sound 0x1CA)
+ * and swing, spawning a one-frame hit box in front (Persephone_SpawnAttackBox,
  * sound 0x85); then back to state 0.
  */
 void Persephone_UpdateAttack(struct EwramData_EntityData *entity)
@@ -431,10 +429,9 @@ void Persephone_UpdateAttack(struct EwramData_EntityData *entity)
     }
 }
 
-/* Alternate Persephone's two display animations after a timed pause. */
 /**
- * @brief Bestiary preview state (state 4): every 120 frames play animation 1 once,
- * then idle again.
+ * @brief Bestiary preview state (state 4): every 120 frames play animation 1
+ * once, then idle again.
  */
 void Persephone_UpdatePreview(struct EwramData_EntityData *entity)
 {
@@ -462,7 +459,6 @@ void Persephone_UpdatePreview(struct EwramData_EntityData *entity)
     }
 }
 
-/* Load graphics and choose the drawing callback for the room. */
 /**
  * @brief Load the Persephone graphics and palette; in area 4 rooms 12 / 13 draw
  * with Entity_DrawWithOffsetCopy instead of Sprite_DrawEntity. Return 0 when no
@@ -486,7 +482,6 @@ u8 Persephone_LoadGraphics(struct EwramData_EntityData *entity)
     return 1;
 }
 
-/* Apply damage, choose death, or occasionally react to attack types 3 and 4. */
 /**
  * @brief Hit: resolve, flash, subtract and show the damage; at HP <= 0 drop the
  * rewards and die (song 0x1CC, 70 frames, state 2); a hit of type 3 / 4
@@ -525,7 +520,6 @@ void Persephone_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
     }
 }
 
-/* Create a short-lived attack box and advance its collision lifetime. */
 /**
  * @brief Spawn an invisible one-frame attack box {-20, -24, 12, 14} at (x, y)
  * facing like parent, with its attack.
@@ -556,9 +550,9 @@ void Persephone_SpawnAttackBox(struct EwramData_EntityData *parent, s32 x, s32 y
     }
 }
 
-/* Create a short-lived attack box and advance its collision lifetime. */
 /**
- * @brief Attack box update: contact test, delete when its counter (ext.persephone.boxTime) ends.
+ * @brief Attack box update: contact test, delete when its counter
+ * (ext.persephone.boxTime) ends.
  */
 void PersephoneAttackBox_Update(struct EwramData_EntityData *entity)
 {
@@ -567,7 +561,6 @@ void PersephoneAttackBox_Update(struct EwramData_EntityData *entity)
     if (entity->ext.persephone.boxTime-- <= 0) EntityDelete(entity);
 }
 
-/* Fall during the reaction, then resume the landing phase. */
 /**
  * @brief Knock-down state (state 3): fall with gravity and, on landing, resume
  * the walk state (sub-state 6, animation 5).
@@ -593,11 +586,10 @@ void Persephone_UpdateKnockdown(struct EwramData_EntityData *entity)
     }
 }
 
-/* Report a hit effect and signal the parent that contact occurred. */
 /**
- * @brief Contact (body and attack box): Player_ApplyContactDamage(attack, 0, 0, 0)
- * and set ext.persephone.contactHit on the entity in ENTITY_OWNER (the owner of an attack
- * box).
+ * @brief Contact (body and attack box): Player_ApplyContactDamage(attack, 0, 0,
+ * 0) and set ext.persephone.contactHit on the entity in ENTITY_OWNER (the owner
+ * of an attack box).
  */
 void Persephone_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {

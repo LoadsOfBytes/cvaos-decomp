@@ -142,7 +142,6 @@ void SkullMillioneFamilyPart_Update(struct EwramData_EntityData *entity)
 /**
  * @brief Create a hidden attached sprite with an affine slot and the selected
  * variant graphics. Return 1 on success, 0 on allocation or graphics failure.
- * Preserve the existing graphics-failure cleanup behavior.
  */
 s32 SkullMillioneFamily_CreatePart(struct EwramData_EntityData *entity)
 {
@@ -238,8 +237,6 @@ void SkullMillioneFamily_UpdateApproach(struct EwramData_EntityData *entity)
         break;
     }
 }
-
-/* Attack and death states shared by Skull Millione, Cagnazzo and Lubicant. */
 
 /**
  * @brief Attack state (2): perform the variant dive and recovery sequence.
@@ -369,8 +366,6 @@ s32 SkullMillioneFamily_UpdateDeath(struct EwramData_EntityData *entity)
     return 0;
 }
 
-/* Shared Skull Millione / Cagnazzo / Lubicant setup and movement. */
-
 /**
  * @brief Initialize variant 0 (Skull Millione), 1 (Cagnazzo), or 2 (Lubicant).
  * Set up graphics, hit callbacks and an optional attached part; bestiary
@@ -436,8 +431,6 @@ void SkullMillioneFamily_Update(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-/* Skull Millione / Cagnazzo / Lubicant helpers 0x080B8004..0x080B80BB. */
-
 /**
  * @brief Apply enemy damage; on defeat drop rewards, restore the palette
  * and enter death state 3 with the substate counters reset.
@@ -455,8 +448,8 @@ void SkullMillioneFamily_OnHit(struct EwramData_EntityData *entity, s32 attacker
 }
 
 /**
- * @brief B8044 | Skull Millione create: SkullMillioneFamily_Init variant 0, delete the
- * entity when that fails.
+ * @brief B8044 | Skull Millione create: SkullMillioneFamily_Init variant 0,
+ * delete the entity when that fails.
  */
 void EnemySkullMillioneCreate(struct EwramData_EntityData *entity)
 {

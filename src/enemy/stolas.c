@@ -33,12 +33,6 @@ void Stolas_UpdateAttack(struct EwramData_EntityData *entity);
 void Stolas_SpawnDebris(struct EwramData_EntityData *entity, s32 x, s32 y, s32 vx, s32 vy);
 void Stolas_UpdatePreview(struct EwramData_EntityData *entity);
 
-struct StolasBox {
-    s32 x:8;
-    s32 y:8;
-    u32 w:8;
-    u32 h:8;
-};
 
 extern void *memcpy(void *dst, const void *src, unsigned long size);
 
@@ -72,7 +66,7 @@ enum {
 void EnemyStolasUpdate(struct EwramData_EntityData *entity)
 {
     u8 unused[48];
-    struct StolasBox box;
+    struct HitBoxBits box;
     struct StolasPreviewAnimation anim = sStolasPreviewAnimation;
     s32 *parts;
     /* The signed address comparison below preserves the original ble. */
@@ -155,7 +149,8 @@ void EnemyStolasUpdate(struct EwramData_EntityData *entity)
     Enemy_CheckHitPlayer(entity);
 }
 
-/* Stolas create: allocates the 6-joint skeleton and one part entity per joint. */
+/* Stolas create: allocates the 6-joint skeleton and one part entity per
+ * joint. */
 
 void EnemyStolasCreate(struct EwramData_EntityData *entity)
 {
@@ -287,12 +282,10 @@ void EnemyStolasCreate(struct EwramData_EntityData *entity)
     entity->subState = 0;
 }
 
-/* Stolas movement and transitions to attack states. */
-#define POSE(e) (e->ext.joint.pose)
 /**
- * @brief Movement state machine (state 0): face the target, wake when it is within
- * 160 px or Stolas is damaged, then fly with the joint poses and start the
- * attack (state 1).
+ * @brief Movement state machine (state 0): face the target, wake when it is
+ * within 160 px or Stolas is damaged, then fly with the joint poses and start
+ * the attack (state 1).
  */
 void Stolas_UpdateMove(struct EwramData_EntityData *entity)
 {
@@ -308,7 +301,7 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
         entity->stage = 0;
         entity->timer = 36;
         Anim_StartIndexed(entity, 1, 0, 0);
-        POSE(entity) = 1;
+        entity->ext.joint.pose = 1;
         Stolas_AttachJoint(entity, 1, 0, 0x14800, 0x80000);
         Stolas_AttachJoint(entity, 2, 1, 0x16800, 0xd0000);
         Stolas_AttachJoint(entity, 4, 3, 0x13000, 0x80000);
@@ -324,7 +317,7 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
         if ((s8)--entity->timer > 0) break;
         entity->timer = 16;
         entity->subState++;
-        POSE(entity) = 2;
+        entity->ext.joint.pose = 2;
         Stolas_AttachJoint(entity, 1, 0, 0x14000, 0x80000);
         Stolas_AttachJoint(entity, 2, 1, 0x15000, 0xd0000);
         Stolas_AttachJoint(entity, 4, 3, 0x12800, 0x80000);
@@ -339,7 +332,7 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
         {
             entity->timer = 10;
             entity->subState++;
-            POSE(entity) = 3;
+            entity->ext.joint.pose = 3;
         }
         break;
     case 3:
@@ -348,7 +341,7 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
         entity->timer = 36;
         entity->subState++;
         Anim_StartIndexed(entity, 1, 0, 0);
-        POSE(entity) = 4;
+        entity->ext.joint.pose = 4;
         Stolas_AttachJoint(entity, 1, 0, 0x13000, 0x80000);
         Stolas_AttachJoint(entity, 2, 1, 0x13800, 0xd0000);
         Stolas_AttachJoint(entity, 4, 3, 0x14800, 0x80000);
@@ -364,7 +357,7 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
         if ((s8)--entity->timer > 0) break;
         entity->timer = 16;
         entity->subState++;
-        POSE(entity) = 5;
+        entity->ext.joint.pose = 5;
         Stolas_AttachJoint(entity, 1, 0, 0x12800, 0x80000);
         Stolas_AttachJoint(entity, 2, 1, 0x13000, 0xd0000);
         Stolas_AttachJoint(entity, 4, 3, 0x14000, 0x80000);
@@ -379,7 +372,7 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
         {
             entity->timer = 10;
             entity->subState++;
-            POSE(entity) = 6;
+            entity->ext.joint.pose = 6;
         }
         break;
     case 6:
@@ -449,7 +442,7 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
             entity->timer = 36;
             entity->subState = 1;
             Anim_StartIndexed(entity, 1, 0, 0);
-            POSE(entity) = 1;
+            entity->ext.joint.pose = 1;
             Stolas_AttachJoint(entity, 1, 0, 0x14800, 0x80000);
             Stolas_AttachJoint(entity, 2, 1, 0x16800, 0xd0000);
             Stolas_AttachJoint(entity, 4, 3, 0x13000, 0x80000);
@@ -470,9 +463,6 @@ struct StolasParts {
     struct EwramData_EntityData *children[3];
     s32 ids[3];
 };
-#define FLAGS(e) (e->ext.stolas.flags)
-#define FRAME(e) (e->ext.stolas.heldFrame)
-#define DISTANCE(e) (e->ext.stolas.beamLength)
 #define TYPE_A(e) ((e)->spawnParam0)
 #define TYPE_B(e) ((e)->spawnParam1)
 /**
@@ -494,24 +484,24 @@ void Stolas_UpdateAttack(struct EwramData_EntityData *entity)
         Stolas_SpawnCastEffect(entity, entity->flipX ? 0xC0000 : -0xC0000, -0x2E0000);
         /* fall through */
     case 1:
-        FLAGS(entity) |= 1;
-        FRAME(entity) = 13;
+        entity->ext.stolas.flags |= 1;
+        entity->ext.stolas.heldFrame = 13;
         if (entity->timer++ > 59)
         {
             entity->timer = 0;
             entity->subState++;
-            FLAGS(entity) = (u8)FLAGS(entity) & 0xFE;
+            entity->ext.stolas.flags = (u8)entity->ext.stolas.flags & 0xFE;
             Anim_StartIndexed(entity, 2, 0, 0);
-            Stolas_SpawnBeamSegment(entity, DISTANCE(entity), 1);
-            Stolas_SpawnBeamSegment(entity, DISTANCE(entity), -31);
-            Stolas_SpawnBeamSegment(entity, DISTANCE(entity), -63);
-            Stolas_SpawnBeamSegment(entity, DISTANCE(entity), -95);
-            Stolas_SpawnBeamSegment(entity, DISTANCE(entity), -127);
+            Stolas_SpawnBeamSegment(entity, entity->ext.stolas.beamLength, 1);
+            Stolas_SpawnBeamSegment(entity, entity->ext.stolas.beamLength, -31);
+            Stolas_SpawnBeamSegment(entity, entity->ext.stolas.beamLength, -63);
+            Stolas_SpawnBeamSegment(entity, entity->ext.stolas.beamLength, -95);
+            Stolas_SpawnBeamSegment(entity, entity->ext.stolas.beamLength, -127);
             PlaySong(0x11F);
         }
         break;
     case 2:
-        if (++entity->timer == 73) Stolas_SpawnBeamImpact(entity, DISTANCE(entity), 1);
+        if (++entity->timer == 73) Stolas_SpawnBeamImpact(entity, entity->ext.stolas.beamLength, 1);
         if (entity->timer == 112)
         {
             child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EntityUpdateNothing);
@@ -538,10 +528,10 @@ void Stolas_UpdateAttack(struct EwramData_EntityData *entity)
                     }
                 }
                 if (entity->flipX)
-                    child->posX.part16.integer = DISTANCE(entity) + entity->posX.part16.integer;
+                    child->posX.part16.integer = entity->ext.stolas.beamLength + entity->posX.part16.integer;
                 else
                 {
-                    u16 distance = DISTANCE(entity);
+                    u16 distance = entity->ext.stolas.beamLength;
                     child->posX.part16.integer = entity->posX.part16.integer - distance;
                 }
                 child->posY.part16.integer = entity->posY.part16.integer;
@@ -562,9 +552,9 @@ void Stolas_UpdateAttack(struct EwramData_EntityData *entity)
             entity->state = STOLAS_STATE_MOVE;
             entity->timer = 36;
             entity->subState = 1;
-            FLAGS(entity) = (u8)FLAGS(entity) & 0xFE;
+            entity->ext.stolas.flags = (u8)entity->ext.stolas.flags & 0xFE;
             Anim_StartIndexed(entity, 1, 0, 0);
-            POSE(entity) = 1;
+            entity->ext.joint.pose = 1;
             Stolas_AttachJoint(entity, 1, 0, 0x14800, 0x80000);
             Stolas_AttachJoint(entity, 2, 1, 0x16800, 0xd0000);
             Stolas_AttachJoint(entity, 4, 3, 0x13000, 0x80000);
@@ -577,7 +567,7 @@ void Stolas_UpdateAttack(struct EwramData_EntityData *entity)
         break;
     case 10:
         entity->subState++;
-            POSE(entity) = 7;
+            entity->ext.joint.pose = 7;
             Stolas_AttachJoint(entity, 1, 0, 0x17000, 0x80000);
             Stolas_AttachJoint(entity, 2, 1, 0x17000, 0xd0000);
             Stolas_AttachJoint(entity, 4, 3, 0x13000, 0x80000);
@@ -602,7 +592,7 @@ void Stolas_UpdateAttack(struct EwramData_EntityData *entity)
         {
             entity->timer = 30;
             entity->subState++;
-            POSE(entity) = 5;
+            entity->ext.joint.pose = 5;
             Stolas_AttachJoint(entity, 1, 0, 0x12800, 0x80000);
             Stolas_AttachJoint(entity, 2, 1, 0x13000, 0xd0000);
             Stolas_AttachJoint(entity, 4, 3, 0x14000, 0x80000);
@@ -633,7 +623,7 @@ void Stolas_UpdateAttack(struct EwramData_EntityData *entity)
             one = 1;
             entity->timer = 36;
             entity->subState = one;
-            POSE(entity) = one;
+            entity->ext.joint.pose = one;
             Stolas_AttachJoint(entity, 1, 0, 0x14800, 0x80000);
             Stolas_AttachJoint(entity, 2, 1, 0x16800, 0xd0000);
             Stolas_AttachJoint(entity, 4, 3, 0x13000, 0x80000);
@@ -648,10 +638,10 @@ void Stolas_UpdateAttack(struct EwramData_EntityData *entity)
     }
 }
 
-/* Interpolate a Stolas joint toward a pose or its hanging angle; parts 2
- * and 5 also turn toward the pose angles (cf. Creaking Skull CreakingSkull_InterpolateJoint). */
 /**
- * @brief Interpolate one of six joints toward pose coordinates or a hanging angle using the entity timer; also interpolate pose rotations of joints 2 and 5.
+ * @brief Interpolate one of six joints toward pose coordinates or a hanging
+ * angle using the entity timer; also interpolate pose rotations of joints 2 and
+ * 5.
  */
 void Stolas_InterpolateJoint(struct EwramData_EntityData *entity, s32 index)
 {
@@ -741,7 +731,8 @@ void Stolas_InterpolateJoint(struct EwramData_EntityData *entity, s32 index)
 }
 
 /**
- * @brief When target-facing changes, flip and mirror all six joint X positions and reflect their rotations around 0x20000.
+ * @brief When target-facing changes, flip and mirror all six joint X positions
+ * and reflect their rotations around 0x20000.
  */
 void Stolas_FaceTarget(struct EwramData_EntityData *entity)
 {
@@ -763,12 +754,10 @@ void Stolas_FaceTarget(struct EwramData_EntityData *entity)
     }
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Stolas_AttachJointSetAngle = CreakingSkull_AttachJointSetAngle */
-
 /**
- * @brief Bind a joint with supplied or measured length; only values above 0xFFFF are absolute, and that branch also replaces the current angle with the mirrored target.
+ * @brief Bind a joint with supplied or measured length; only values above
+ * 0xFFFF are absolute, and that branch also replaces the current angle with the
+ * mirrored target. Same as CreakingSkull_AttachJointSetAngle.
  */
 void Stolas_AttachJointSetAngle(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length)
 {
@@ -830,12 +819,10 @@ void Stolas_AttachJointSetAngle(struct EwramData_EntityData *entity, s32 partInd
     }
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Stolas_AttachJoint = CreakingSkull_AttachJoint */
-
 /**
- * @brief Bind a joint to its parent with supplied or measured length; mirror the target angle by facing, treating absolute values above 0xFFFF in magnitude as absolute angles.
+ * @brief Bind a joint to its parent with supplied or measured length; mirror
+ * the target angle by facing, treating absolute values above 0xFFFF in
+ * magnitude as absolute angles. Same as CreakingSkull_AttachJoint.
  */
 void Stolas_AttachJoint(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length)
 {
@@ -892,7 +879,8 @@ void Stolas_AttachJoint(struct EwramData_EntityData *entity, s32 partIndex, s32 
     }
 }
 
-/* Stolas hit callback: on death, emit six projectiles with random velocities. */
+/* Stolas hit callback: on death, emit six projectiles with random
+ * velocities. */
 void Stolas_OnDamaged(struct EwramData_EntityData *entity, s32 attacker, u16 *hit, s32 damage)
 {
     entity->hitFlashTimer = 8;
@@ -920,24 +908,16 @@ void Stolas_OnDamaged(struct EwramData_EntityData *entity, s32 attacker, u16 *hi
     }
 }
 
-/* Stolas part update: follows its joint of the parent's skeleton, aims the
- * sprite along the bone and maintains the hit boxes of joints 0 and 2. */
 
-struct StolasPartBox {
-    s8 x;
-    s8 y;
-    s8 width;
-    s8 height;
-};
-
-#define JOINT(e) ((s8)e->ext.jointPart.index)
 #define FIX_INT(v) ((v) < 0 ? -(-(v) >> 16) : (v) >> 16)
 
+/* Stolas part update: follows its joint of the parent's skeleton, aims the
+ * sprite along the bone and maintains the hit boxes of joints 0 and 2. */
 void StolasPart_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
     u8 unused[13];
-    struct StolasPartBox box;
+    struct HitBoxBytes box;
     struct EwramData_EntityData *parent = entity->ext.jointPart.owner;
     struct EntityJointPart *parts;
     s32 size = 8;
@@ -957,13 +937,13 @@ void StolasPart_Update(struct EwramData_EntityData *entity)
             entity->palette = parent->palette;
             entity->flipX = parent->flipX;
             entity->timer++;
-            entity->posX.whole = parent->posX.whole + parts[JOINT(entity)].offsetX;
-            entity->posY.whole = parent->posY.whole + parts[JOINT(entity)].offsetY;
-            if (entity->ext.jointPart.index <= 1 || JOINT(entity) == 3 || JOINT(entity) == 4)
+            entity->posX.whole = parent->posX.whole + parts[entity->ext.jointPart.index].offsetX;
+            entity->posY.whole = parent->posY.whole + parts[entity->ext.jointPart.index].offsetY;
+            if ((u8)entity->ext.jointPart.index <= 1 || entity->ext.jointPart.index == 3 || entity->ext.jointPart.index == 4)
             {
-                x = parts[(s8)entity->ext.jointPart.anchor].offsetX;
-                x -= parts[JOINT(entity)].offsetX;
-                y = parts[(s8)entity->ext.jointPart.anchor].offsetY - parts[JOINT(entity)].offsetY;
+                x = parts[entity->ext.jointPart.anchor].offsetX;
+                x -= parts[entity->ext.jointPart.index].offsetX;
+                y = parts[entity->ext.jointPart.anchor].offsetY - parts[entity->ext.jointPart.index].offsetY;
 
                 angle = ArcTan2(FIX_INT(x), FIX_INT(y));
 
@@ -971,11 +951,11 @@ void StolasPart_Update(struct EwramData_EntityData *entity)
                     entity->velX.whole = angle;
                 else
                     entity->velX.whole = angle - 0x8000;
-                parts[JOINT(entity)].rotationAngle = entity->velX.whole;
+                parts[entity->ext.jointPart.index].rotationAngle = entity->velX.whole;
             }
-            else if (JOINT(entity) == 2 || JOINT(entity) == 5)
+            else if (entity->ext.jointPart.index == 2 || entity->ext.jointPart.index == 5)
             {
-                entity->velX.whole = parts[JOINT(entity)].rotationAngle;
+                entity->velX.whole = parts[entity->ext.jointPart.index].rotationAngle;
             }
             if (parent->state == 2)
             {
@@ -984,37 +964,37 @@ void StolasPart_Update(struct EwramData_EntityData *entity)
                 entity->timer = 0x3C;
                 return;
             }
-            if ((parent->ext.joint.hurtMask >> JOINT(entity)) & 1)
+            if ((parent->ext.joint.hurtMask >> entity->ext.jointPart.index) & 1)
             {
-                if (JOINT(entity) == 0)
+                if (entity->ext.jointPart.index == 0)
                 {
                     box.x = -16;
                     box.y = -24;
-                    box.width = 32;
-                    box.height = 24;
+                    box.w = 32;
+                    box.h = 24;
                     HitBox_SetAttack(entity, &box);
                     HitBox_SetBody(entity, &box);
                     entity->hit.flags &= (u8)~HIT_NO_DAMAGE;
                     entity->hit.flags &= (u8)~HIT_NO_ATTACK;
                     Hit_CheckWithPlayerSharedHistory(&result, entity, parent);
                 }
-                else if (JOINT(entity) == 2)
+                else if (entity->ext.jointPart.index == 2)
                 {
 
                     if (entity->flipX)
                     {
-                        x = Sin(-(parts[JOINT(entity)].rotationAngle + 0x8000) + 0x4000);
-                        y = Sin(-(parts[JOINT(entity)].rotationAngle + 0x8000));
+                        x = Sin(-(parts[entity->ext.jointPart.index].rotationAngle + 0x8000) + 0x4000);
+                        y = Sin(-(parts[entity->ext.jointPart.index].rotationAngle + 0x8000));
                     }
                     else
                     {
-                        x = Sin(parts[JOINT(entity)].rotationAngle + 0xC000);
-                        y = Sin(parts[JOINT(entity)].rotationAngle + 0x8000);
+                        x = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0xC000);
+                        y = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0x8000);
                     }
                     { s32 px = x * size; box.x = FIX_INT(px) - 3; }
                     { s32 py = y * size; box.y = FIX_INT(py) - 3; }
-                    box.width = 8;
-                    box.height = 8;
+                    box.w = 8;
+                    box.h = 8;
                     HitBox_SetAttack(entity, &box);
                     entity->hit.flags &= (u8)~HIT_NO_ATTACK;
                     entity->hit.flags &= (u8)~HIT_NO_DAMAGE;
@@ -1034,8 +1014,8 @@ void StolasPart_Update(struct EwramData_EntityData *entity)
     }
     else if (state == 1)
     {
-        entity->posX.whole = parent->posX.whole + parts[JOINT(entity)].offsetX;
-        entity->posY.whole = parent->posY.whole + parts[JOINT(entity)].offsetY;
+        entity->posX.whole = parent->posX.whole + parts[entity->ext.jointPart.index].offsetX;
+        entity->posY.whole = parent->posY.whole + parts[entity->ext.jointPart.index].offsetY;
         state = parent->hidden;
         entity->hidden = state;
         if ((s8)--entity->timer <= 0)
@@ -1137,8 +1117,6 @@ void StolasCastEffect_Update(struct EwramData_EntityData *entity)
     EntityDelete(entity);
 }
 
-/* Stolas_SpawnBeamSegment (Stolas hit box child). */
-
 /**
  * @brief 9BF7C | Spawn a StolasBeamSegment_Update child (slots 0x1B..0x48) at
  * (offsetX, offsetY) px from entity (x mirrored by its facing) with the
@@ -1177,11 +1155,10 @@ void Stolas_SpawnBeamSegment(struct EwramData_EntityData *entity, s32 offsetX, s
     child->posY.whole = entity->posY.whole + (offsetY << 16);
 }
 
-/* StolasBeamSegment_Update (Stolas hit box child update). */
 /**
- * @brief 9C054 | Deleted when the parent (ext.stolasEffect.owner) is gone or no longer of
- * type 0x61; in state 0 switch the frame at 8 / 16 / 82 frames (0x20 ..
- * 0x22) and delete after 90 frames or when the parent is in state 2.
+ * @brief 9C054 | Deleted when the parent (ext.stolasEffect.owner) is gone or no
+ * longer of type 0x61; in state 0 switch the frame at 8 / 16 / 82 frames (0x20
+ * .. 0x22) and delete after 90 frames or when the parent is in state 2.
  */
 void StolasBeamSegment_Update(struct EwramData_EntityData *entity)
 {
@@ -1207,8 +1184,6 @@ void StolasBeamSegment_Update(struct EwramData_EntityData *entity)
         EntityDelete(entity);
     }
 }
-
-/* Stolas_SpawnBeamImpact (Stolas hit box child). */
 
 /**
  * @brief 9C0C8 | Spawn a StolasBeamImpact_Update child (slots 0x1B..0x48) at
@@ -1248,7 +1223,6 @@ void Stolas_SpawnBeamImpact(struct EwramData_EntityData *entity, s32 offsetX, s3
     child->posY.whole = entity->posY.whole + (offsetY << 16);
 }
 
-/* StolasBeamImpact_Update (Stolas hit box child update, second kind). */
 /**
  * @brief 9C1A0 | Deleted when the parent (unk_500) is gone or no longer of
  * type 0x61; in state 0 switch the frame at 8 / 16 / 24 / 40 frames (0x24
@@ -1280,8 +1254,6 @@ void StolasBeamImpact_Update(struct EwramData_EntityData *entity)
         EntityDelete(entity);
     }
 }
-
-/* Stolas_SpawnDebris (Stolas projectile). */
 
 /**
  * @brief 9C224 | Spawn a StolasDebris_Update projectile (slots 0x1B..0x48) at
@@ -1322,7 +1294,7 @@ void Stolas_SpawnDebris(struct EwramData_EntityData *entity, s32 offsetX, s32 of
     child->timer = 0x28;
 }
 
-/* Stolas body-part helpers 0x0809C304..0x0809C41B. */
+/* Stolas body-part helpers. */
 #define STOLAS_PART_COUNT 6
 
 /**
@@ -1340,7 +1312,8 @@ void Stolas_InterpolateJoints(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief When timer is nonzero, interpolate six joints in the supplied signed-byte index order.
+ * @brief When timer is nonzero, interpolate six joints in the supplied signed-
+ * byte index order.
  */
 void Stolas_InterpolateJointsInOrder(struct EwramData_EntityData *entity, s8 *order)
 {
@@ -1354,7 +1327,8 @@ void Stolas_InterpolateJointsInOrder(struct EwramData_EntityData *entity, s8 *or
 }
 
 /**
- * @brief Unconditionally flip facing and mirror all six joint X positions and rotations.
+ * @brief Unconditionally flip facing and mirror all six joint X positions and
+ * rotations.
  */
 void Stolas_TurnAround(struct EwramData_EntityData *entity)
 {
@@ -1414,14 +1388,15 @@ void Stolas_RestoreJointPositions(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Apply player contact damage at the entity position; effect field is 1 for attack index 2 and zero otherwise, with reaction field 1.
+ * @brief Apply player contact damage at the entity position; effect field is 1
+ * for attack index 2 and zero otherwise, with reaction field 1.
  */
 void Stolas_OnContact(struct EwramData_EntityData *entity)
 {
     struct PlayerContactDamage contactDamage;
 
     contactDamage.attack = entity->attack;
-    if ((s8)entity->ext.jointPart.index == 2)
+    if (entity->ext.jointPart.index == 2)
         contactDamage.attributes = 1;
     else
         contactDamage.attributes = 0;
@@ -1431,8 +1406,6 @@ void Stolas_OnContact(struct EwramData_EntityData *entity)
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);
 }
-
-/* Stolas helpers 0x0809C41C..0x0809C5E7. */
 
 /**
  * @brief 9C41C | Hit on a part: compute the damage at the part's position
@@ -1497,7 +1470,8 @@ void Stolas_UpdatePreview(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 9C534 | Player_ApplyContactDamage with (attack, 0, 0, 1) at the entity position.
+ * @brief 9C534 | Player_ApplyContactDamage with (attack, 0, 0, 1) at the entity
+ * position.
  */
 void Stolas_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {

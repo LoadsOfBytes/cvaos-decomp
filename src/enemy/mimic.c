@@ -65,7 +65,8 @@ void EnemyMimicUpdate(struct EwramData_EntityData *entity)
     if (entity->state != 1 && !(entity->ext.mimic.flags & 1)) Hit_CheckWithPlayer(&result, entity);
 }
 
-/* Mimic initialization, including the dormant and alternate room-start paths. */
+/* Mimic initialization, including the dormant and alternate room-start
+ * paths. */
 void EnemyMimicCreate(struct EwramData_EntityData *entity)
 {
     u32 box = 0x0E10F2F8;
@@ -107,11 +108,11 @@ void EnemyMimicCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 990D8 | Enemy sub-state machine (subState) with flags in unk_4FC:
- * 0 hidden; 1-2 falls (Entity_MoveWithCollisionAlt, accelY 0x2000) until it lands (bit
- * 2), then the 0x0E10F2F8 box with contact on; 3 waits for the player
- * within a 32x20 area above it (Target_IsInRect), then animation 0; 4
- * animation 1 after the current one ends; 5 hidden off screen.
+ * @brief 990D8 | Enemy sub-state machine (subState) with flags in unk_4FC: 0
+ * hidden; 1-2 falls (Entity_MoveWithCollisionAlt, accelY 0x2000) until it lands
+ * (bit 2), then the 0x0E10F2F8 box with contact on; 3 waits for the player
+ * within a 32x20 area above it (Target_IsInRect), then animation 0; 4 animation
+ * 1 after the current one ends; 5 hidden off screen.
  */
 void Mimic_UpdateWait(struct EwramData_EntityData *entity)
 {
@@ -192,15 +193,11 @@ void Mimic_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDat
     }
 }
 
-/* Spawn a fragment at owner + (x, y): graphics 081C15F4 / 0820ED60
- * (palette 7, animation 3, priority 20), hurt box 0x100CF8FA (bytes x -6,
- * y -8, w 12, h 16; not an address), hit callback MimicTrigger_OnHit; it keeps the
- * owner (unk_500) and its type byte. */
-
 /**
- * @brief Spawn the decoy at owner + (x, y): an effect sprite (animation 3) drawn
- * like a pickup source (PickupSource_Draw); hitting it wakes the
- * Mimic (MimicTrigger_OnHit).
+ * @brief Spawn a fragment at owner + (x, y): graphics 081C15F4 / 0820ED60
+ * (palette 7, animation 3, priority 20), hurt box 0x100CF8FA (bytes x -6, y -8,
+ * w 12, h 16; not an address), hit callback MimicTrigger_OnHit; it keeps the
+ * owner (unk_500) and its type byte.
  */
 void Mimic_SpawnTrigger(struct EwramData_EntityData *owner, s32 x, s32 y)
 {
@@ -232,7 +229,7 @@ void Mimic_SpawnTrigger(struct EwramData_EntityData *owner, s32 x, s32 y)
 #define STATE_WORD(e) (*(u16 *)&(e)->state)
 
 /**
- * @brief 9937C | State 0: hitbox. State 1: hidden; while the timer timer
+ * @brief 9937C | State 0: hitbox. State 1: hidden; while the timer
  * is above 0x1E spawn Effect_SpawnRandom particles every 4 frames, and set
  * bit 3 of 0x53D when it runs out.
  */
@@ -256,8 +253,8 @@ void MimicTrigger_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 993EC | Hit callback: Player_CalculateAttackPower(hit[2]), go to state 1
- * with timer 0x28 and advance the substate of the parent (unk_500_entity)
+ * @brief 993EC | Hit callback: Player_CalculateAttackPower(hit[2]), go to state
+ * 1 with timer 0x28 and advance the substate of the parent (unk_500_entity)
  * when it is alive, of the same type (enemyId) and in state 0 / substate 0.
  */
 void MimicTrigger_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
@@ -273,10 +270,6 @@ void MimicTrigger_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *
         && STATE_WORD(mimic) == 0)
         mimic->subState++;
 }
-
-/* Helpers 0x08099430..0x080994AF (end of this file.s; MimicTrigger_OnHit
- * before them reads state/subState of its parent as one u16 and stays
- * asm). */
 
 /**
  * @brief 99430 | Load the graphics (sMimicGfx), palette from
@@ -308,10 +301,6 @@ void Mimic_UpdatePreview(struct EwramData_EntityData *entity)
         entity->subState++;
     }
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Mimic_DamagePlayerOnContact = PopUpTrapSmall_OnPlayerContact */
 
 /**
  * @brief 994B0 | Same as PopUpTrapSmall_OnPlayerContact.

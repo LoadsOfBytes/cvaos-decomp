@@ -48,7 +48,9 @@ static inline s32 Music_PlayIfChanged(s32 song)
 }
 
 /**
- * @brief Choose area music and room-specific overrides, apply quiet/transition rules and stop player 0 when required after a song change; return the current-song reuse result.
+ * @brief Choose area music and room-specific overrides, apply quiet/transition
+ * rules and stop player 0 when required after a song change; return the
+ * current-song reuse result.
  */
 s32 Music_UpdateRoom(struct GameState *gameState)
 {
@@ -139,7 +141,8 @@ s32 Music_UpdateRoom(struct GameState *gameState)
 }
 
 /**
- * @brief Replay nonzero tracked sound IDs and issue SONG_LOUD when room and music-latch conditions allow it.
+ * @brief Replay nonzero tracked sound IDs and issue SONG_LOUD when room and
+ * music-latch conditions allow it.
  */
 void Sound_ReplayTrackedWithVolume(void)
 {
@@ -174,7 +177,8 @@ void Sound_ReplayTrackedWithVolume(void)
 }
 
 /**
- * @brief Stop nonzero tracked sound IDs without clearing the list and issue SONG_QUIET when room and music-latch conditions allow it.
+ * @brief Stop nonzero tracked sound IDs without clearing the list and issue
+ * SONG_QUIET when room and music-latch conditions allow it.
  */
 void Sound_StopTrackedWithVolume(void)
 {
@@ -209,7 +213,9 @@ void Sound_StopTrackedWithVolume(void)
 }
 
 /**
- * @brief Select the area table song for the current character/mode, switch current music if needed and issue SONG_QUIET; return 1 if already current, otherwise 0.
+ * @brief Select the area table song for the current character/mode, switch
+ * current music if needed and issue SONG_QUIET; return 1 if already current,
+ * otherwise 0.
  */
 s32 Music_PlayAreaQuiet(void)
 {
@@ -236,7 +242,8 @@ s32 Music_PlayAreaQuiet(void)
 }
 
 /**
- * @brief Return 1 if the song is already current; otherwise stop the old nonzero song, store and play the new ID, then return 0.
+ * @brief Return 1 if the song is already current; otherwise stop the old
+ * nonzero song, store and play the new ID, then return 0.
  */
 s32 Music_SetCurrent(s32 song)
 {
@@ -279,7 +286,9 @@ void Sound_ClearTracked(void)
 }
 
 /**
- * @brief Scan tracking slots from 3 to 0 until matching ID or first empty slot, register where possible and always play; return 1 only on the matching-ID path.
+ * @brief Scan tracking slots from 3 to 0 until matching ID or first empty slot,
+ * register where possible and always play; return 1 only on the matching-ID
+ * path.
  */
 s32 Sound_PlayTracked(s32 song)
 {
@@ -310,7 +319,9 @@ s32 Sound_PlayTracked(s32 song)
 }
 
 /**
- * @brief Search all four slots first; if absent, register where possible and play. The existing s32 function has no explicit return; its result is unspecified.
+ * @brief Search all four slots first; if absent, register where possible and
+ * play. The existing s32 function has no explicit return; its result is
+ * unspecified.
  */
 s32 Sound_PlayTrackedIfAbsent(s32 song)
 {
@@ -360,7 +371,8 @@ s32 Sound_PlayTrackedIfAbsent(s32 song)
 }
 
 /**
- * @brief Clear the first matching tracking slot and always issue the stop-song command; return 1 when a slot was cleared, otherwise 0.
+ * @brief Clear the first matching tracking slot and always issue the stop-song
+ * command; return 1 when a slot was cleared, otherwise 0.
  */
 s32 Sound_StopTracked(s32 song)
 {
@@ -394,7 +406,7 @@ void Sound_ResumeAndReplayTracked(void)
     s32 i;
     u16 *tracked;
 
-    ewram = gEwramData; // TODO: Fake?
+    ewram = gEwramData;
     PlaySong(AUDIO_RESUME);
 
     tracked = &ewram->trackedSoundIds[0];
@@ -408,7 +420,8 @@ void Sound_ResumeAndReplayTracked(void)
 }
 
 /**
- * @brief Issue AUDIO_PAUSE and stop all nonzero tracked sound IDs without clearing their slots.
+ * @brief Issue AUDIO_PAUSE and stop all nonzero tracked sound IDs without
+ * clearing their slots.
  */
 void Sound_PauseAndStopTracked(void)
 {
@@ -416,7 +429,7 @@ void Sound_PauseAndStopTracked(void)
     s32 i;
     u16 *tracked;
 
-    ewram = gEwramData; // TODO: Fake?
+    ewram = gEwramData;
     PlaySong(AUDIO_PAUSE);
 
     tracked = &ewram->trackedSoundIds[0];
@@ -430,7 +443,8 @@ void Sound_PauseAndStopTracked(void)
 }
 
 /**
- * @brief Set current music to ID 0, store the override ID separately and play it.
+ * @brief Set current music to ID 0, store the override ID separately and play
+ * it.
  */
 void Music_StartOverride(s32 song)
 {
@@ -454,7 +468,8 @@ void Music_StartOverride(s32 song)
 }
 
 /**
- * @brief Stop the separately stored override song when nonzero and clear its stored ID.
+ * @brief Stop the separately stored override song when nonzero and clear its
+ * stored ID.
  */
 void Music_StopOverride(void)
 {
@@ -466,7 +481,8 @@ void Music_StopOverride(void)
 }
 
 /**
- * @brief Set flag 0x40000 and submit the supplied audio command only when that flag was clear; current callers supply player-0 mute command 0x1040.
+ * @brief Set flag 0x40000 and submit the supplied audio command only when that
+ * flag was clear; current callers supply player-0 mute command 0x1040.
  */
 void Music_SubmitCommandOnce(s32 song)
 {

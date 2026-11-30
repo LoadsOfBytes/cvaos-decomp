@@ -30,12 +30,6 @@ void Golem_UpdateMovement(struct EwramData_EntityData *entity);
 void Golem_UpdateAttack(struct EwramData_EntityData *entity);
 void Golem_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
 
-struct GolemBox {
-    s32 x:8;
-    s32 y:8;
-    u32 w:8;
-    u32 h:8;
-};
 
 #define TO_PIXELS(d) ((d) < 0 ? -(-(d) >> 16) : (d) >> 16)
 
@@ -67,16 +61,16 @@ enum {
 };
 
 /**
- * @brief 7E35C | Golem update (as EnemyGreatArmorUpdate): skipped off
- * screen unless dying; states 0 / 1 (Golem_UpdateMovement / Golem_UpdateAttack), 2
- * dying: dust every 4th frame within +-20 px (Effect_SpawnRisingParticle), frees the
- * parts (Heap_Free) when done, 3 Golem_UpdateBestiaryPreview; the 16 px hit box
- * follows part 4 (mirrored by flipX).
+ * @brief 7E35C | Golem update (as EnemyGreatArmorUpdate): skipped off screen
+ * unless dying; states 0 / 1 (Golem_UpdateMovement / Golem_UpdateAttack), 2
+ * dying: dust every 4th frame within +-20 px (Effect_SpawnRisingParticle),
+ * frees the parts (Heap_Free) when done, 3 Golem_UpdateBestiaryPreview; the 16
+ * px hit box follows part 4 (mirrored by flipX).
  */
 void EnemyGolemUpdate(struct EwramData_EntityData *entity)
 {
     u8 unused[48];
-    struct GolemBox box;
+    struct HitBoxBits box;
     s32 *parts; /* GolemPart viewed as 8 words (needed for the addressing) */
 
     if (entity->state != 2)
@@ -127,7 +121,8 @@ void EnemyGolemUpdate(struct EwramData_EntityData *entity)
     Enemy_CheckHitPlayer(entity);
 }
 
-/* Golem create: allocates the 11-joint skeleton and one part entity per joint. */
+/* Golem create: allocates the 11-joint skeleton and one part entity per
+ * joint. */
 
 void EnemyGolemCreate(struct EwramData_EntityData *entity)
 {
@@ -359,9 +354,9 @@ void EnemyGolemCreate(struct EwramData_EntityData *entity)
         break;
 
 /**
- * @brief Movement state 0 for the shared Golem family: wait, hop,
- * turn at obstacles and select nearby attacks. The Flesh Golem idle
- * branch may spawn its visual effect. Preserve macros and shared labels.
+ * @brief Movement state 0 for the shared Golem family: wait, hop, turn at
+ * obstacles and select nearby attacks. The Flesh Golem idle branch may spawn
+ * its visual effect.
  */
 void Golem_UpdateMovement(struct EwramData_EntityData *entity)
 {
@@ -614,9 +609,8 @@ void Golem_UpdateMovement(struct EwramData_EntityData *entity)
 #define SHAKE() if (!(TIMER & 3)) ScreenShake_RequestOffset(0, 0, 1);
 
 /**
- * @brief Attack state 1: coordinate joint poses for overhead strikes,
- * ground smashes with debris and repeated jabs, then return to
- * movement. Preserve all joint macros and signed countdowns.
+ * @brief Attack state 1: coordinate joint poses for overhead strikes, ground
+ * smashes with debris and repeated jabs, then return to movement.
  */
 void Golem_UpdateAttack(struct EwramData_EntityData *entity)
 {
@@ -859,7 +853,6 @@ void Golem_UpdateAttack(struct EwramData_EntityData *entity)
     }
 }
 
-/* Separate cases preserve the original cross-jumps between timed phases. */
 /**
  * @brief Animation-only state 3 selected by the bestiary flag at
  * EWRAM offset 0x8E bit 6. Cycle timed joint poses and the Flesh Golem
@@ -1121,7 +1114,6 @@ void Golem_UpdatePart(struct EwramData_EntityData *entity, s32 index)
     }
 }
 
-/* Mirror joint positions and selected joint angles when facing changes. */
 /**
  * @brief Face the direction given by Entity_IsTargetRight; when turning around
  * mirror the x offsets of all 11 parts and the angle unk_8 of parts
@@ -1144,9 +1136,6 @@ void Golem_FaceTarget(struct EwramData_EntityData *entity)
         }
     }
 }
-
-/* Golem_AttachPart (joint set-up, variant of CreakingSkull_AttachJointSetAngle on struct
- * GolemPart). */
 
 /**
  * @brief 81018 | Hang part partIndex from part anchorIndex: store the parent,
@@ -1208,10 +1197,9 @@ void Golem_AttachPart(struct EwramData_EntityData *entity, s32 partIndex, s32 an
     }
 }
 
-/* Load the shared Golem graphics and the palette for its enemy variant. */
 /**
- * @brief Load the golem graphics (enemy 0x50 uses its own set) and palette variant
- * 0..3 for enemy IDs 0x35, 0x65, 0x22 and 0x50; attach the sprite set.
+ * @brief Load the golem graphics (enemy 0x50 uses its own set) and palette
+ * variant 0..3 for enemy IDs 0x35, 0x65, 0x22 and 0x50; attach the sprite set.
  * Return 0 when no graphics slot is free, else 1.
  */
 u8 Golem_LoadGraphics(struct EwramData_EntityData *entity)
@@ -1233,12 +1221,9 @@ u8 Golem_LoadGraphics(struct EwramData_EntityData *entity)
     return 1;
 }
 
-/* Golem_OnDamaged (hit with HP / death), generated with a template script from the
- * template of WingedSkeleton_OnHit and checked byte for byte. */
-
 /**
- * @brief 811CC | Hit: flash (hitFlashTimer = 8), subtract the damage from the HP
- * and show it; at HP <= 0 die (Enemy_DropRewards, song 0x71, palette into
+ * @brief 811CC | Hit: flash (hitFlashTimer = 8), subtract the damage from the
+ * HP and show it; at HP <= 0 die (Enemy_DropRewards, song 0x71, palette into
  * 0x53E bits 3-6, timer 0x4a, state 2). Same template as WingedSkeleton_OnHit.
  */
 void Golem_OnDamaged(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
@@ -1266,12 +1251,11 @@ void Golem_OnDamaged(struct EwramData_EntityData *entity, s32 attacker, u16 *hit
     }
 }
 
-/* Report contact effects and apply the parent's selected knockback response. */
 /**
- * @brief Contact callback of a golem segment: Player_ApplyContactDamage with the
- * segment's attack attack at its position; reaction 1, or in the parent's
- * attack mode unk_4FC == 1 reaction 3 with a knockback velocity. The call
- * after the mode switch applies the damage again in every mode (kept).
+ * @brief Contact callback of a golem segment: Player_ApplyContactDamage with
+ * the segment's attack value at its position; reaction 1, or in the parent's
+ * attack mode unk_4FC == 1 reaction 3 with a knockback velocity. The call after
+ * the mode switch applies the damage again in every mode (kept).
  */
 void GolemSegment_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -1306,30 +1290,21 @@ void GolemSegment_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 /* Golem part update: follows its skeleton joint, maintains collision,
  * then falls and spins after the parent enters state 2. */
 
-struct SegmentBox {
-    s8 x;
-    s8 y;
-    s8 w;
-    s8 h;
-};
 
-#define PART(e) (*(s8 *)&e->ext.jointPart.index)   /* own part index */
-#define NEXT_PART(e) (*(s8 *)&e->ext.jointPart.anchor)
 #define ANGLE(e) ((e)->velX.whole)
-#define SPIN(e) (e->ext.golemSegment.spin)
-#define FALL_ANGLE(e) (e->ext.golemSegment.fallAngle)
 /* parts 0-5 and 7-10 have an affine sprite */
 #define HAS_AFFINE(i) (((i) >= 0 && (i) <= 5) || (i) == 7 || (i) == 8 || (i) == 9 || (i) == 10)
 
 /* Body segment of a golem (the owner unk_500 holds 0x20-byte parts): follow
- * the owner's part PART, turn towards NEXT_PART (or take the part's angle),
+ * the owner's part ext.jointPart.index, turn towards part ext.jointPart.anchor
+ * (or take the part's angle),
  * hurt the player with a box at the rotated end when the owner's mask
  * unk_506 has the part's bit; when the owner dies, fall spinning and blink
  * out. */
 void GolemSegment_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    struct SegmentBox box;
+    struct HitBoxBytes box;
     struct EwramData_EntityData *owner = entity->ext.jointPart.owner;
 
     /* Share these temporaries with the collision calculation: agbcc register allocation. */
@@ -1346,48 +1321,48 @@ void GolemSegment_Update(struct EwramData_EntityData *entity)
         entity->palette = owner->palette;
         entity->flipX = owner->flipX;
         entity->timer++;
-        entity->posX.whole = owner->posX.whole + parts[PART(entity)].offsetX;
-        entity->posY.whole = owner->posY.whole + parts[PART(entity)].offsetY;
+        entity->posX.whole = owner->posX.whole + parts[entity->ext.jointPart.index].offsetX;
+        entity->posY.whole = owner->posY.whole + parts[entity->ext.jointPart.index].offsetY;
 
-        if (PART(entity) == 0 || PART(entity) == 2 || PART(entity) == 7 || PART(entity) == 9)
+        if (entity->ext.jointPart.index == 0 || entity->ext.jointPart.index == 2 || entity->ext.jointPart.index == 7 || entity->ext.jointPart.index == 9)
         {
             if (owner->state != 0 || owner->subState <= 19)
             {
-                dx = parts[NEXT_PART(entity)].offsetX;
-                dx -= parts[PART(entity)].offsetX;
-                dy = parts[NEXT_PART(entity)].offsetY;
-                dy -= parts[PART(entity)].offsetY;
+                dx = parts[entity->ext.jointPart.anchor].offsetX;
+                dx -= parts[entity->ext.jointPart.index].offsetX;
+                dy = parts[entity->ext.jointPart.anchor].offsetY;
+                dy -= parts[entity->ext.jointPart.index].offsetY;
                 ANGLE(entity) = ArcTan2(TO_PIXELS(dx), TO_PIXELS(dy)) - 0x4000;
             }
             else
                 /* This branch implies owner state 0; reuse that known zero. */
                 ANGLE(entity) = 0;
         }
-        else if (PART(entity) == 1 || PART(entity) == 3 || PART(entity) == 4 || PART(entity) == 5 || PART(entity) == 8 || PART(entity) == 10)
-            ANGLE(entity) = parts[PART(entity)].rotationAngle;
+        else if (entity->ext.jointPart.index == 1 || entity->ext.jointPart.index == 3 || entity->ext.jointPart.index == 4 || entity->ext.jointPart.index == 5 || entity->ext.jointPart.index == 8 || entity->ext.jointPart.index == 10)
+            ANGLE(entity) = parts[entity->ext.jointPart.index].rotationAngle;
         if (owner->state == 2)
         {
             s32 delay;
             entity->state = 1;
             entity->subState = 0;
-            SPIN(entity) = (RandomNumberGenerator() & 0xFF) - 0x80;
-            FALL_ANGLE(entity) = ANGLE(entity);
+            entity->ext.golemSegment.spin = (RandomNumberGenerator() & 0xFF) - 0x80;
+            entity->ext.golemSegment.fallAngle = ANGLE(entity);
             entity->accelX.whole = 0;
             entity->accelY.whole = 0x1000;
             ANGLE(entity) = 0;
             entity->velY.whole = 0;
             delay = RandomNumberGenerator() & 3;
             entity->timer = delay + 70;
-            if (PART(entity) == 3 || PART(entity) == 10)
+            if (entity->ext.jointPart.index == 3 || entity->ext.jointPart.index == 10)
                 entity->timer = delay + 50;
-            else if (PART(entity) == 2 || PART(entity) == 9)
+            else if (entity->ext.jointPart.index == 2 || entity->ext.jointPart.index == 9)
                 entity->timer = delay + 60;
             return;
         }
-        if ((owner->ext.joint.hurtMask >> PART(entity)) & 1)
+        if ((owner->ext.joint.hurtMask >> entity->ext.jointPart.index) & 1)
         {
-            dx = Sin(parts[PART(entity)].rotationAngle + 0x8000);
-            dy = Sin(parts[PART(entity)].rotationAngle + 0x4000);
+            dx = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0x8000);
+            dy = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0x4000);
             if (entity->flipX)
                 box.x = -(TO_PIXELS(dx << 4) + 4);
             else
@@ -1406,11 +1381,11 @@ void GolemSegment_Update(struct EwramData_EntityData *entity)
             entity->hit.flags |= HIT_NO_DAMAGE;
             entity->hit.flags |= HIT_NO_ATTACK;
         }
-        if (HAS_AFFINE(PART(entity)))
+        if (HAS_AFFINE(entity->ext.jointPart.index))
             ObjAffine_Set(ANGLE(entity), 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
         return;
     die:
-        if (HAS_AFFINE(PART(entity)))
+        if (HAS_AFFINE(entity->ext.jointPart.index))
             ObjAffine_Free(entity->affineIndex);
         EntityDelete(entity);
         return;
@@ -1424,19 +1399,17 @@ void GolemSegment_Update(struct EwramData_EntityData *entity)
     {
         EntityAccelerateAndMove(entity, 0x70000);
         entity->hidden = Entity_GetVisibilityPattern(entity->timer);
-        FALL_ANGLE(entity) += SPIN(entity);
+        entity->ext.golemSegment.fallAngle += entity->ext.golemSegment.spin;
     }
-    if (HAS_AFFINE(PART(entity)))
-        ObjAffine_Set(FALL_ANGLE(entity), 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
+    if (HAS_AFFINE(entity->ext.jointPart.index))
+        ObjAffine_Set(entity->ext.golemSegment.fallAngle, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
     if ((s8)--entity->timer <= 0)
     {
-        if (HAS_AFFINE(PART(entity)))
+        if (HAS_AFFINE(entity->ext.jointPart.index))
             ObjAffine_Free(entity->affineIndex);
         EntityDelete(entity);
     }
 }
-
-/* Golem debris (816BC/817B0). */
 
 /* Throw a piece of debris from the owner at (x, y) with (vx, vy): it hurts
  * the player (box 0x0808FCFC = x -4, y -4, w 8, h 8) and can be destroyed
@@ -1514,10 +1487,6 @@ void GolemDebris_Update(struct EwramData_EntityData *entity)
     Hit_CheckWithPlayerSharedHistory(&result, entity, owner);
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   GolemDebris_DamagePlayerOnContact = Enemy_DamagePlayerOnContact */
-
 /**
  * @brief 818A4 | Same as Enemy_DamagePlayerOnContact.
  */
@@ -1526,11 +1495,10 @@ void GolemDebris_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     Entity_DamagePlayerOnContact(entity, 0, 0, 0);
 }
 
-/* GolemDebris_OnKilled (death burst). */
-
 /**
- * @brief 818D0 | Killed: HitEffect_Spawn at the position, two Effect_SpawnFallingPiece
- * pieces with the velocity +- 1 px random per axis, then delete.
+ * @brief 818D0 | Killed: HitEffect_Spawn at the position, two
+ * Effect_SpawnFallingPiece pieces with the velocity +- 1 px random per axis,
+ * then delete.
  */
 void GolemDebris_OnKilled(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -1562,9 +1530,6 @@ void Golem_UpdateAllParts(struct EwramData_EntityData *entity)
     }
 }
 
-/* Golem_UpdateParts: variant of an already decompiled function, generated with
- * a cloning script (constants adjusted where needed), checked byte for
- * byte. */
 #define GREAT_ARMOR_PART_COUNT 14
 
 /**
@@ -1581,7 +1546,8 @@ void Golem_UpdateParts(struct EwramData_EntityData *entity, s8 *order)
     }
 }
 
-/* 819C4 | Clear unk_C and unk_10 of part param_1 (like GreatArmor_ResetPartAngles). */
+/* 819C4 | Clear unk_C and unk_10 of part param_1 (like
+ * GreatArmor_ResetPartAngles). */
 void Golem_ResetPartAngles(struct EwramData_EntityData *entity, s32 partIndex)
 {
     struct GolemPart *parts = entity->ext.golem.parts;
@@ -1596,8 +1562,6 @@ void GolemSegment_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *
     Golem_OnDamaged(entity->ext.jointPart.owner, attacker, hit);
 }
 
-/* 819E0 | Spawn the debris GolemIdleEffect_Update at the owner + (x, y), one layer in
- * front, facing like the owner. */
 /**
  * @brief Create the animation-0 effect at the owner-relative offset,
  * using Flesh Golem graphics and the owner palette/facing. Called
@@ -1623,9 +1587,6 @@ void Golem_SpawnIdleEffect(struct EwramData_EntityData *owner, s32 x, s32 y)
         debris->drawFunc = Sprite_DrawEntity;
     }
 }
-
-/* Golem helpers 0x08081A78..0x08081B0F (Iron, Wooden and Flesh Golem use
- * the Golem functions). */
 
 /**
  * @brief Advance the idle effect animation and remove it on completion.

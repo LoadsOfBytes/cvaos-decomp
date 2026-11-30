@@ -102,8 +102,8 @@ struct EntityFlags58
 };
 
 /**
- * @brief Lurk state (state 0): hide behind the scenery and wait (random timer in
- * unk_4FE), then appear near the target and start the attack (state 1).
+ * @brief Lurk state (state 0): hide behind the scenery and wait (random timer
+ * in unk_4FE), then appear near the target and start the attack (state 1).
  */
 void KyomaDemon_UpdateLurk(struct EwramData_EntityData *entity)
 {

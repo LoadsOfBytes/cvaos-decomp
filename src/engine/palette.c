@@ -1,6 +1,4 @@
-/* Upstream functions 0x0803C49C..0x0803DB6B from engine/obj_gfx.c (split off
- * engine/obj_gfx.c).
- * Palette system part 2: invert/tint effects, palette loading, save/restore,
+/* Palette system part 2: invert/tint effects, palette loading, save/restore,
  * palette animation control and fade control (see the PaletteBuffer comment
  * in structs/ewram.h), followed by the OBJ tile slot allocator. */
 #include "structs/render_slots.h"
@@ -1261,8 +1259,7 @@ s32 ObjTiles_GetSlotTile(s32 slot)
     tileNumber = (-(OBJ_TILES_BITMAP & gEwramData->objTileFlags) >> 0x1F) & 0x200;
     tileStride = 0x40;
     /* This mask is used by both shifted-bit comparisons below. Keeping
-     * it in a local prevents agbcc from folding == 1 into a zero test.
-     * This does not establish the original source spelling. */
+     * it in a local prevents agbcc from folding == 1 into a zero test. */
     lowBitMask = 1;
     if ((gEwramData->objTileFlags & OBJ_TILES_GRID) == 0)
     {
@@ -1312,7 +1309,8 @@ s32 ObjTiles_Free(s32 slot)
 }
 
 /**
- * @brief 3D9A8 | Set the default layout (grid, 4bpp, full OBJ VRAM) and free all slots
+ * @brief 3D9A8 | Set the default layout (grid, 4bpp, full OBJ VRAM) and free
+ * all slots
  */
 void ObjTiles_Init(void)
 {

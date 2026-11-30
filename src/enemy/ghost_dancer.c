@@ -20,7 +20,6 @@
 #include "entity_hit.h"
 #include "bg_and_collision.h"
 
-
 u8 GhostDancer_LoadGraphics(struct EwramData_EntityData *);
 void GhostDancer_DamagePlayerOnContact(struct EwramData_EntityData *entity);
 void GhostDancer_OnHit(struct EwramData_EntityData *entity,s32 hit,u16 *info);
@@ -74,7 +73,6 @@ void EnemyGhostDancerCreate(struct EwramData_EntityData *input)
     }
 }
 
-/* Ghost Dancer's renderer and initial visibility/collision state. */
 /**
  * @brief Find or load graphics and the selected palette variant, attach
  * the sprite and start animation 0. Delete and return 0 on failure;
@@ -119,8 +117,6 @@ u8 GhostDancer_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /* Visibility flashes alternate around movement, damage and death processing. */
-#define MODE(e) ((e)->ext.ghostDancer.mode)
-#define TIMER(e) ((e)->ext.ghostDancer.timer)
 void EnemyGhostDancerUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
@@ -132,35 +128,35 @@ void EnemyGhostDancerUpdate(struct EwramData_EntityData *entity)
     entity->hidden=EntityIsOutsideScreen(entity,4);
     if(entity->state != GHOST_DANCER_STATE_DEATH)
     {
-        s32 mode=MODE(entity);
+        s32 mode=entity->ext.ghostDancer.mode;
         switch(mode)
         {
             case 0:
                 entity->objMode=0;
                 break;
             case 1:
-                if(mode &= TIMER(entity))
+                if(mode &= entity->ext.ghostDancer.timer)
                     entity->objMode=0;
                 else
                     entity->objMode=1;
-                if((s8)TIMER(entity)++>32)
+                if((s8)entity->ext.ghostDancer.timer++>32)
                 {
-                    MODE(entity)++;
-                    TIMER(entity)=0;
+                    entity->ext.ghostDancer.mode++;
+                    entity->ext.ghostDancer.timer=0;
                 }
                 break;
             case 2:
                 entity->objMode=1;
                 break;
             case 3:
-                if(TIMER(entity) & 1)
+                if(entity->ext.ghostDancer.timer & 1)
                     entity->objMode=1;
                 else
                     entity->objMode=0;
-                if((s8)TIMER(entity)++>32)
+                if((s8)entity->ext.ghostDancer.timer++>32)
                 {
-                    MODE(entity)=0;
-                    TIMER(entity)=0;
+                    entity->ext.ghostDancer.mode=0;
+                    entity->ext.ghostDancer.timer=0;
                 }
                 break;
         }
@@ -247,8 +243,6 @@ void GhostDancer_UpdateUnusedState(struct EwramData_EntityData *entity)
     }
 }
 
-/* Horizontal and vertical sine motion, alternating frames at turning points. */
-#define PHASE(e) ((e)->ext.ghostDancer.phase)
 /**
  * @brief Alive states (1/2): move with horizontal and vertical sine phases,
  * swap animations at horizontal turning points and advance visibility
@@ -269,21 +263,21 @@ void GhostDancer_UpdateMovement(struct EwramData_EntityData *entity)
                 entity->flipX=1;
             if(!entity->flipX)
                 entity->velX.whole=-entity->velX.whole;
-            PHASE(entity)=0;
+            entity->ext.ghostDancer.phase=0;
             entity->ext.ghostDancer.cycles=0;
             entity->timer=0;
             entity->subState++;
             break;
         case 1:
-            entity->velX.whole=(u32)Sin(PHASE(entity)+0x4000)<<1;
+            entity->velX.whole=(u32)Sin(entity->ext.ghostDancer.phase+0x4000)<<1;
             entity->posX.whole+=entity->velX.whole;
-            entity->posY.whole+=entity->velY.whole+Sin(PHASE(entity)*4);
-            PHASE(entity)+=128;
-            if(!PHASE(entity))
+            entity->posY.whole+=entity->velY.whole+Sin(entity->ext.ghostDancer.phase*4);
+            entity->ext.ghostDancer.phase+=128;
+            if(!entity->ext.ghostDancer.phase)
                 entity->ext.ghostDancer.cycles++;
             if(!entity->velX.whole)
                 Anim_StartIndexed(entity,(u16)(1-entity->animScriptIndex),0,1);
-            { s32 phase=PHASE(entity);
+            { s32 phase=entity->ext.ghostDancer.phase;
             s32 period=0x8000;
             if(phase%period==0)
             { u32 mode=(u8)entity->ext.ghostDancer.mode;
@@ -299,7 +293,6 @@ void GhostDancer_UpdateMovement(struct EwramData_EntityData *entity)
     }
 }
 
-/* Play the defeated animation with the entity's palette and delete at its end. */
 /**
  * @brief Death state (3): play animation 2 with the restored palette and
  * request deletion when the animation is done.
@@ -322,7 +315,6 @@ void GhostDancer_UpdateDeath(struct EwramData_EntityData *entity)
     }
 }
 
-/* Apply damage, flash the sprite, then enter the defeated animation. */
 /**
  * @brief Resolve and display damage with hit flash; on defeat drop rewards,
  * restore the palette, play the death sound and start death state 3.
@@ -347,13 +339,9 @@ void GhostDancer_OnHit(struct EwramData_EntityData *entity,s32 hit,u16 *info)
     }
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   GhostDancer_UpdateBestiaryPreview = Imp_UpdateState4Animation
- *   GhostDancer_DamagePlayerOnContact = Enemy_DamagePlayerOnContact */
-
 /**
- * @brief Bestiary state (5): start animation 0 once, then update it.
+ * @brief Bestiary state (5): start animation 0 once, then update it. Same as
+ * Imp_UpdateState4Animation.
  */
 void GhostDancer_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 {
@@ -377,7 +365,8 @@ void GhostDancer_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     Entity_DamagePlayerOnContact(entity, 0, 0, 0);
 }
 
-/* Skeleton enemy: graphics, child entity and patrol range around the spawn X. */
+/* Skeleton enemy: graphics, child entity and patrol range around the spawn
+ * X. */
 
 void EnemySkeletonCreate(struct EwramData_EntityData *entity)
 {
@@ -446,7 +435,6 @@ void EnemySkeletonCreate(struct EwramData_EntityData *entity)
     entity->subState = zero2;
 }
 
-/* EnemySkeletonUpdate. */
 /* Skeleton update dispatch and affine rotation. */
 
 void EnemySkeletonUpdate(struct EwramData_EntityData *entity)

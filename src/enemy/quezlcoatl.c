@@ -81,7 +81,8 @@ void EnemyQuezlcoatlUpdate(struct EwramData_EntityData *entity)
     Enemy_CheckHitPlayer(entity);
 }
 
-/* Quetzalcoatl: allocate the displacement history and create fifteen following body segments. */
+/* Quetzalcoatl: allocate the displacement history and create fifteen
+ * following body segments. */
 
 void EnemyQuezlcoatlCreate(struct EwramData_EntityData *entity)
 {
@@ -160,7 +161,6 @@ void EnemyQuezlcoatlCreate(struct EwramData_EntityData *entity)
     entity->state = demo;
 }
 
-/* Repeated leaps record motion for the body and turn at ledges. */
 /**
  * @brief Flight state machine (state 0): fly across the room toward the target,
  * turning at the room edges (spawnParam0 or 15 px margin) with a wave motion,
@@ -221,10 +221,9 @@ void Quezlcoatl_UpdateFly(struct EwramData_EntityData *entity)
     }
 }
 
-/* Demo flight records a pair of byte displacements for each frame. */
 /**
- * @brief Bestiary preview state (state 3): swing between x 24 and 119 px with the
- * same wave motion, recording the position history for the segments.
+ * @brief Bestiary preview state (state 3): swing between x 24 and 119 px with
+ * the same wave motion, recording the position history for the segments.
  */
 void Quezlcoatl_UpdatePreview(struct EwramData_EntityData *entity)
 {
@@ -274,10 +273,6 @@ void Quezlcoatl_UpdatePreview(struct EwramData_EntityData *entity)
     }
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Quezlcoatl_OnHit = WingedSkeleton_OnHit */
-
 /**
  * @brief 7829C | Same as WingedSkeleton_OnHit.
  */
@@ -306,8 +301,6 @@ void Quezlcoatl_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hi
     }
 }
 
-/* Follow delayed head displacements, then detach and fall when it dies. */
-#define SEGMENT(e) (*(s8 *)&e->ext.whiteDragonSegment.index)
 /**
  * @brief Body segment update: follow the owner (type 0x1A) through its position
  * history with its visibility and palette; delete when the owner is gone.
@@ -328,15 +321,15 @@ void QuezlcoatlSegment_Update(struct EwramData_EntityData *entity)
             entity->timer++;
             if(!Enemy_IsStunnedNoFlash(owner))
             {
-                entity->velX.part16.integer=history[SEGMENT(entity)*8+8]+(entity->ext.quezlcoatl.cameraX-camera->xPos.part16.integer);
-                entity->velY.part16.integer=history[SEGMENT(entity)*8+9]+(entity->ext.quezlcoatl.cameraY-camera->yPos.part16.integer);
+                entity->velX.part16.integer=history[entity->ext.whiteDragonSegment.index*8+8]+(entity->ext.quezlcoatl.cameraX-camera->xPos.part16.integer);
+                entity->velY.part16.integer=history[entity->ext.whiteDragonSegment.index*8+9]+(entity->ext.quezlcoatl.cameraY-camera->yPos.part16.integer);
                 entity->posX.part16.integer+=entity->velX.part16.integer;
                 entity->posY.part16.integer+=entity->velY.part16.integer;
                 entity->ext.quezlcoatl.cameraX=camera->xPos.part16.integer;
                 entity->ext.quezlcoatl.cameraY=camera->yPos.part16.integer;
-                if(history[SEGMENT(entity)*8]>0) entity->flipX=1;
-                else if(history[SEGMENT(entity)*8]<0) entity->flipX=0;
-                if(SEGMENT(entity)<=5)
+                if(history[entity->ext.whiteDragonSegment.index*8]>0) entity->flipX=1;
+                else if(history[entity->ext.whiteDragonSegment.index*8]<0) entity->flipX=0;
+                if(entity->ext.whiteDragonSegment.index<=5)
                 {
                     if(entity->timer&8) entity->animFrame=4;
                     else entity->animFrame=3;
@@ -357,8 +350,8 @@ void QuezlcoatlSegment_Update(struct EwramData_EntityData *entity)
                 entity->accelX.whole=0;
                 entity->accelY.whole=0x2000;
                 entity->timer=RandomNumberGenerator()%4+60;
-                entity->velX.part16.integer=history[SEGMENT(entity)*8+8];
-                entity->velY.part16.integer=history[SEGMENT(entity)*8+9];
+                entity->velX.part16.integer=history[entity->ext.whiteDragonSegment.index*8+8];
+                entity->velY.part16.integer=history[entity->ext.whiteDragonSegment.index*8+9];
             }
             return;
         }
@@ -372,8 +365,6 @@ void QuezlcoatlSegment_Update(struct EwramData_EntityData *entity)
         if((s8)--entity->timer<=0) entity->deleteRequested=1;
     }
 }
-
-/* QuezlcoatlSegment_EnableHitBoxes (hit boxes). */
 
 /**
  * @brief 78544 | Activate box slot 8 with QuezlcoatlSegment_DamagePlayerOnContact and set both boxes to
@@ -391,10 +382,9 @@ void QuezlcoatlSegment_EnableHitBoxes(struct EwramData_EntityData *entity)
     entity->hit.flags |= HIT_NO_DAMAGE;
 }
 
-/* Falling debris released by a body segment. */
 /**
- * @brief Spawn a falling death piece (frame) at (x, y) with the owner's velocity
- * plus a random part (QuezlcoatlPiece_Update).
+ * @brief Spawn a falling death piece (frame) at (x, y) with the owner's
+ * velocity plus a random part (QuezlcoatlPiece_Update).
  */
 void Quezlcoatl_SpawnDeathPiece(struct EwramData_EntityData *owner,s32 x,s32 y,s32 frame)
 {
@@ -419,7 +409,6 @@ void Quezlcoatl_SpawnDeathPiece(struct EwramData_EntityData *owner,s32 x,s32 y,s
     }
 }
 
-/* Falling fragments blink, emit periodic particles and expire. */
 /**
  * @brief Death piece update: fall, blink, spawn an effect every 8 frames and
  * delete when the timer ends.
@@ -432,12 +421,6 @@ void QuezlcoatlPiece_Update(struct EwramData_EntityData *entity)
         Effect_SpawnAt(entity->posX.whole,entity->posY.whole,entity->spriteLayer-1);
     if((s8)entity->timer--<=0) EntityDelete(entity);
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Quezlcoatl_LoadGraphics = CrumblingPlatform_LoadGraphics
- *   Quezlcoatl_DamagePlayerOnContact = Enemy_DamagePlayerOnContact
- *   QuezlcoatlSegment_DamagePlayerOnContact = Enemy_DamagePlayerOnContact */
 
 /**
  * @brief 786B0 | Same as CrumblingPlatform_LoadGraphics.

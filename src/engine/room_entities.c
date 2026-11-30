@@ -165,11 +165,11 @@ EntityFunc sObjectUpdateFuncs[56] = {
 };
 
 /**
- * @brief Spawn one room entity record unless its spawned bit (roomEntitySpawn.spawnedFlags)
- * is set or its type is 0: 1 enemy (sEnemyData), 2 object, 3 pickup
- * source, 4..6 conditional item/soul pickups (Soma only; 5 also needs
- * difficultyMode, 6 an unowned item and 100.0% soul completion). Mark the
- * record spawned and return 1 when an entity slot was available.
+ * @brief Spawn one room entity record unless its spawned bit
+ * (roomEntitySpawn.spawnedFlags) is set or its type is 0: 1 enemy (sEnemyData),
+ * 2 object, 3 pickup source, 4..6 conditional item/soul pickups (Soma only; 5
+ * also needs difficultyMode, 6 an unowned item and 100.0% soul completion).
+ * Mark the record spawned and return 1 when an entity slot was available.
  */
 s32 RoomEntity_Spawn(struct RoomEntityRecord *record)
 {
@@ -1434,7 +1434,6 @@ void Room_StoreEntryPosition(struct GameState *gameState)
     bg = &gEwramData->bgInfo[1];
     gameState->savedCameraX = bg->xPos.part16.integer;
 
-    // TODO: Fake?
     cameraY = bg->yPos.part16.integer;
     savedY = &gameState->savedCameraY;
     *savedY = cameraY - 0x30;
@@ -1445,7 +1444,6 @@ void Room_StoreEntryPosition(struct GameState *gameState)
  */
 void Room_LoadGraphics(struct RoomDefinition *room)
 {
-    // TODO: Inline for Room_Load?
     struct RoomResourceLoad *load;
 
     load = room->graphicsLoads;
@@ -1462,7 +1460,6 @@ void Room_LoadGraphics(struct RoomDefinition *room)
  */
 void Room_LoadPalettes(struct RoomDefinition *room)
 {
-    // TODO: Inline for Room_Load?
     struct RoomResourceLoad *load;
 
     load = room->paletteLoads;
@@ -1482,11 +1479,9 @@ void Room_LoadPalettes(struct RoomDefinition *room)
  */
 void AreaName_Dismiss(struct GameState *gameState)
 {
-    // TODO: Inline for RoomTransition_Begin?
     if (gEwramData->gameState.stateFlags & STATE_AREA_NAME_SHOWN)
     {
         AreaName_Hide(gameState);
-        // TODO: does this use GameState_ClearAreaNameShown?
         gEwramData->gameState.stateFlags &= ~STATE_AREA_NAME_SHOWN;
     }
 }
@@ -1496,7 +1491,6 @@ void AreaName_Dismiss(struct GameState *gameState)
  */
 void RoomFadeTransition_Begin(struct GameState *gameState)
 {
-    // TODO: Inline for RoomTransition_Begin? But subMode is set to 3 there
     gameState->subMode = 5;
     gameState->subModeStep = 0;
 
@@ -1511,7 +1505,6 @@ void RoomFadeTransition_Begin(struct GameState *gameState)
  */
 void Room_ClearForTransition(struct GameState *gameState)
 {
-    // TODO: Inline for RoomTransition_Update and RoomFadeTransition_Update?
     s32 i;
 
     Room_UnloadEntities();

@@ -40,8 +40,8 @@ enum {
 };
 
 /**
- * @brief C7B9C | Killer Doll create: load the graphics (delete the enemy
- * when that fails), layer 9, hit boxes and KillerDoll_ResetActive; state 2 instead
+ * @brief C7B9C | Killer Doll create: load the graphics (delete the enemy when
+ * that fails), layer 9, hit boxes and KillerDoll_ResetActive; state 2 instead
  * when bestiaryPreview is set.
  */
 void EnemyKillerDollCreate(struct EwramData_EntityData *entity)
@@ -67,11 +67,9 @@ void EnemyKillerDollCreate(struct EwramData_EntityData *entity)
     KillerDoll_ResetActive(entity);
 }
 
-/* Graphics loader 0x080C7C04. It only matches without -f2003-patch (see
- * NO_2003_PATCH_SRCS in ../Makefile). */
-
 /**
- * @brief Find or load graphics and palette, attach the sprite and start animation 0; return 0 on failure, 1 on success.
+ * @brief Find or load graphics and palette, attach the sprite and start
+ * animation 0; return 0 on failure, 1 on success.
  */
 s32 KillerDoll_LoadGraphics(struct EwramData_EntityData *entity)
 {
@@ -100,11 +98,9 @@ s32 KillerDoll_LoadGraphics(struct EwramData_EntityData *entity)
     return 1;
 }
 
-/* Killer Doll: stop movement, resolve floor placement and initialize three
- * randomized timers. */
-
 /**
- * @brief Clear velocity and acceleration, snap to ground and enter state 1 with three randomized behavior countdowns.
+ * @brief Clear velocity and acceleration, snap to ground and enter state 1 with
+ * three randomized behavior countdowns.
  */
 void KillerDoll_ResetActive(struct EwramData_EntityData *entity)
 {
@@ -123,28 +119,25 @@ void KillerDoll_ResetActive(struct EwramData_EntityData *entity)
     entity->ext.killerDoll.restTimer = (RandomNumberGenerator() % 0x200) + 0x100;
 }
 
-/* Killer Doll movement and attack state machine, reconstructed from the
- * original assembly. */
+/* Killer Doll movement and attack state machine. */
 
-#define TIMER_X(e) (e->ext.killerDoll.lungeTimer)
-#define TIMER_Y(e) (e->ext.killerDoll.turnTimer)
-#define TIMER_Z(e) (e->ext.killerDoll.restTimer)
 #define ANIM(e, n, loop) do { if ((e)->animScriptIndex != (n)) Anim_StartIndexed((e), (n), 0, (loop)); } while (0)
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
 /**
- * @brief Dispatch awakening, floating movement, turning, charge and floor-wait substates; integrate velocity and use three countdowns to select behavior.
+ * @brief Dispatch awakening, floating movement, turning, charge and floor-wait
+ * substates; integrate velocity and use three countdowns to select behavior.
  */
 void KillerDoll_UpdateActive(struct EwramData_EntityData *entity)
 {
     Target_GetX(entity);
     Target_GetY(entity);
-    if ((s16)TIMER_X(entity) != 0)
-        TIMER_X(entity)--;
-    if (TIMER_Y(entity) != 0)
-        TIMER_Y(entity)--;
-    if (TIMER_Z(entity) != 0)
-        TIMER_Z(entity)--;
+    if ((s16)entity->ext.killerDoll.lungeTimer != 0)
+        entity->ext.killerDoll.lungeTimer--;
+    if (entity->ext.killerDoll.turnTimer != 0)
+        entity->ext.killerDoll.turnTimer--;
+    if (entity->ext.killerDoll.restTimer != 0)
+        entity->ext.killerDoll.restTimer--;
 
     switch (entity->subState)
     {
@@ -234,9 +227,9 @@ void KillerDoll_UpdateActive(struct EwramData_EntityData *entity)
                     {
                         entity->subState = 3;
                         entity->stage = 0;
-                        TIMER_X(entity) += 0x20;
-                        TIMER_Z(entity) += 0x20;
-                        TIMER_Y(entity) = RandomNumberGenerator() % 0x100 + 0x20;
+                        entity->ext.killerDoll.lungeTimer += 0x20;
+                        entity->ext.killerDoll.restTimer += 0x20;
+                        entity->ext.killerDoll.turnTimer = RandomNumberGenerator() % 0x100 + 0x20;
                         Entity_FaceTarget(entity);
                     }
                     break;
@@ -272,9 +265,9 @@ void KillerDoll_UpdateActive(struct EwramData_EntityData *entity)
                         entity->subState = 3;
                         entity->stage = 0;
                     }
-                    TIMER_X(entity) = RandomNumberGenerator() % 0x800 + 0x80;
-                    TIMER_Y(entity) += 0x20;
-                    TIMER_Z(entity) += 0x20;
+                    entity->ext.killerDoll.lungeTimer = RandomNumberGenerator() % 0x800 + 0x80;
+                    entity->ext.killerDoll.turnTimer += 0x20;
+                    entity->ext.killerDoll.restTimer += 0x20;
                     break;
             }
             break;
@@ -301,9 +294,9 @@ void KillerDoll_UpdateActive(struct EwramData_EntityData *entity)
                 case 2:
                     if (--entity->timer == 0xFF)
                     {
-                        TIMER_X(entity) += 0x20;
-                        TIMER_Y(entity) += 0x20;
-                        TIMER_Z(entity) = RandomNumberGenerator() % 0x400 + 0x200;
+                        entity->ext.killerDoll.lungeTimer += 0x20;
+                        entity->ext.killerDoll.turnTimer += 0x20;
+                        entity->ext.killerDoll.restTimer = RandomNumberGenerator() % 0x400 + 0x200;
                         ANIM(entity, 1, 0);
                         entity->subState = 1;
                         entity->stage = 0;
@@ -319,17 +312,17 @@ void KillerDoll_UpdateActive(struct EwramData_EntityData *entity)
     entity->velY.whole += entity->accelY.whole;
     if (entity->subState == 3)
     {
-        if (TIMER_Z(entity) == 0)
+        if (entity->ext.killerDoll.restTimer == 0)
         {
             entity->subState = 6;
             entity->stage = 0;
         }
-        if (TIMER_Y(entity) == 0)
+        if (entity->ext.killerDoll.turnTimer == 0)
         {
             entity->subState = 4;
             entity->stage = 0;
         }
-        if ((s16)TIMER_X(entity) == 0)
+        if ((s16)entity->ext.killerDoll.lungeTimer == 0)
         {
             if ((entity->flipX && Entity_GetTargetDistanceX(entity) < 0) ||
                 (!entity->flipX && Entity_GetTargetDistanceX(entity) > 0))
@@ -344,11 +337,9 @@ void KillerDoll_UpdateActive(struct EwramData_EntityData *entity)
     }
 }
 
-/* Killer Doll damage and transition to death, reconstructed from the
- * original assembly. */
-
 /**
- * @brief Resolve damage and flash; on lethal damage spawn counted body parts, drop rewards and wait for the part count to reach zero.
+ * @brief Resolve damage and flash; on lethal damage spawn counted body parts,
+ * drop rewards and wait for the part count to reach zero.
  */
 void KillerDoll_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 *data)
 {
@@ -373,10 +364,9 @@ void KillerDoll_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 *data)
     }
 }
 
-/* KillerDollPartEffect_Update. */
-
 /**
- * @brief Attach cached effect graphics and follow the body part with its table-derived vertical offset while advancing animation.
+ * @brief Attach cached effect graphics and follow the body part with its table-
+ * derived vertical offset while advancing animation.
  */
 void KillerDollPartEffect_Update(struct EwramData_EntityData *entity)
 {
@@ -408,7 +398,9 @@ void KillerDollPartEffect_Update(struct EwramData_EntityData *entity)
 
 static inline s32 Hidden(struct EwramData_EntityData *e) { return 1 - e->hidden; }
 /**
- * @brief Initialize a table-configured body part and attached effect, fall and optionally bounce; decrement the parent count after the attached animation completes.
+ * @brief Initialize a table-configured body part and attached effect, fall and
+ * optionally bounce; decrement the parent count after the attached animation
+ * completes.
  */
 void KillerDollPart_Update(struct EwramData_EntityData *entity)
 {
@@ -550,7 +542,8 @@ void KillerDollPart_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Reverse velocity at room boundaries; apply directional tile corrections and stop the affected velocity component on collision.
+ * @brief Reverse velocity at room boundaries; apply directional tile
+ * corrections and stop the affected velocity component on collision.
  */
 void KillerDoll_ResolveMovementBounds(struct EwramData_EntityData *entity)
 {
@@ -619,8 +612,7 @@ void KillerDoll_ResolveMovementBounds(struct EwramData_EntityData *entity)
     }
 }
 
-/* Killer Doll update and death waiting for the body parts to disappear.
- * Reconstructed from the original assembly. */
+/* Killer Doll update and death waiting for the body parts to disappear. */
 
 void EnemyKillerDollUpdate(struct EwramData_EntityData *entity)
 {
@@ -654,7 +646,8 @@ void EnemyKillerDollUpdate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Spawn body parts and drop rewards once, restore the palette and request deletion when the live-part count reaches zero.
+ * @brief Spawn body parts and drop rewards once, restore the palette and
+ * request deletion when the live-part count reaches zero.
  */
 void KillerDoll_UpdateDeath(struct EwramData_EntityData *entity)
 {
@@ -674,13 +667,9 @@ void KillerDoll_UpdateDeath(struct EwramData_EntityData *entity)
     }
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   KillerDoll_UpdateState2Animation = Ukoback_UpdateState1Animation
- *   KillerDoll_OnContact = Enemy_DamagePlayerOnContact */
-
 /**
- * @brief Start animation 0 once and then advance it. The gameplay purpose of state 2 remains unresolved.
+ * @brief Start animation 0 once and then advance it. The gameplay purpose of
+ * state 2 remains unresolved. Same as Ukoback_UpdateState1Animation.
  */
 void KillerDoll_UpdateState2Animation(struct EwramData_EntityData *entity)
 {
@@ -700,9 +689,9 @@ void KillerDoll_OnContact(struct EwramData_EntityData *entity)
     Entity_DamagePlayerOnContact(entity, 0, 0, 0);
 }
 
-/* KillerDoll_SpawnDeathParts. */
 /**
- * @brief Hide the parent and attempt to create five indexed body parts; store the parent slot and increment its live-part count for each success.
+ * @brief Hide the parent and attempt to create five indexed body parts; store
+ * the parent slot and increment its live-part count for each success.
  */
 void KillerDoll_SpawnDeathParts(struct EwramData_EntityData *entity)
 {

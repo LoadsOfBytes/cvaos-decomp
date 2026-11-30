@@ -352,12 +352,10 @@ void MultiSioSyncStop(void)
     sMultiSioSyncState.transfersEnabled = 0;
 }
 
-// file split?
-
 /**
- * @brief Called every frame by AgbMain: while the link is active, start it
- * and send the 0xA2C marker; run MultiSioSyncMain, queue the send packet
- * and clear the send-slot flags.
+ * @brief Called every frame by AgbMain: while the link is active, start it and
+ * send the 0xA2C marker; run MultiSioSyncMain, queue the send packet and clear
+ * the send-slot flags.
  */
 void Link_UpdateFrame(void)
 {
@@ -414,7 +412,6 @@ s32 Link_IsPeerActive(void)
 
     otherId = MultiSioSyncGetId() == 0;
 
-    // TODO: figure out match
     return sLinkFrameState.packetSlots[otherId].markerWords[8] == 0xA2C;
 }
 
@@ -551,7 +548,6 @@ s32 Link_IsResultValid(void)
     return (sLinkFrameState.sioResultFlags & (SIO_RESULT_INVALID_ID | SIO_RESULT_ERROR | 1)) == 1;
 }
 
-// TODO: Real bitfield?
 struct MultiSioResultBits {
     u32 receivedMask:4;
     u32 unk_4:4;

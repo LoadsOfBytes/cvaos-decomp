@@ -149,7 +149,6 @@ void EnemyGrahamCreate(struct EwramData_EntityData *entity)
     entity->subState=0;
 }
 
-/* Create a Graham scene object and set its event bit. */
 /**
  * @brief Create the indexed scene object 0x20 when owner/global flags
  * allow it, store slot links and set its event bit. Return 1 on success
@@ -197,11 +196,10 @@ s32 Graham_CreateSceneObject(struct EwramData_EntityData *entity,s32 index)
     return 1;
 }
 
-/* Graham scene setup, player-input pause and return after the scene finishes. */
 /**
- * @brief Root intro state (1): gate menus, create the temporary scene
- * helper, pause player input and start scene entry 0, then reinitialize
- * the encounter on scene completion. Preserve allocation/pointer assumptions.
+ * @brief Root intro state (1): gate menus, create the temporary scene helper,
+ * pause player input and start scene entry 0, then reinitialize the encounter
+ * on scene completion.
  */
 void Graham_UpdateIntro(struct EwramData_EntityData *entity)
 {
@@ -253,7 +251,6 @@ void Graham_UpdateIntro(struct EwramData_EntityData *entity)
     }
 }
 
-/* Wait for the attached entity to signal the transition to the next phase. */
 /**
  * @brief Root state (3): wait for flag 4, create the later combat body,
  * then watch its defeat flag. Drop root rewards and enter defeat
@@ -286,7 +283,6 @@ void Graham_UpdatePhaseMonitor(struct EwramData_EntityData *entity)
     }
 }
 
-/* Graham projectile: sprite, collision, direction and optional homing. */
 /**
  * @brief Create an animated scene projectile at pixel coordinates with
  * randomized initial angle, optional homing/contact callback and
@@ -350,7 +346,6 @@ struct EwramData_EntityData *Graham_CreateSceneProjectile(s32 xInput,s32 yInput,
     return effect;
 }
 
-/* Homing turn rate and speed ramp, followed by a timed projectile lifetime. */
 /**
  * @brief Ramp turn rate and speed, optionally steer toward the player,
  * move and check contact. Request deletion after the configured
@@ -404,7 +399,6 @@ void GrahamSceneProjectile_Update(struct EwramData_EntityData *entity)
         Anim_Update(entity);
 }
 
-/* Animated effect follows an owner with fixed X/Y offsets. */
 /**
  * @brief Animate an effect following its owner pointer at fixed offsets.
  * Request deletion when the owner pointer is NULL or animation completes.
@@ -439,7 +433,6 @@ void GrahamPlayerEffect_Update(struct EwramData_EntityData *entity)
 
 }
 
-/* Select one of five emitters and add a small random pixel offset. */
 /**
  * @brief Cycle through five table emitters, add randomized pixel offsets
  * and create one scene projectile. Select homing from the owner timer
@@ -490,11 +483,6 @@ void Graham_SpawnSceneProjectile(struct EwramData_EntityData *entity)
     }
 }
 
-/* Graham defeat scene: dialogue, graphics cleanup, particles and exit event.
- *: case 3 tails written per branch (CSE reuses the
- * zero register, cross-jump merges them), case 4 re-reads object->subState
- * (GCSE copies), constant 170 in a variable for the player-side compare. */
-#define FLAGS(e) (e->ext.graham.flags)
 /**
  * @brief Root defeat state (0xF0): coordinate dialogue objects, palette/
  * graphics cleanup, timed effects and character-dependent exit events.
@@ -518,16 +506,16 @@ void Graham_UpdateDefeatScene(struct EwramData_EntityData *entity)
                         *flags|=0x20;
                         DMA_FILL_32(3,inner,(u8 *)VRAM_BASE+0x4000,0x2000);
                         *flags|=0x10000;
-                        if((FLAGS(entity)&8) ? Graham_CreateSceneObject(entity,3) : Graham_CreateSceneObject(entity,7))
+                        if((entity->ext.graham.flags&8) ? Graham_CreateSceneObject(entity,3) : Graham_CreateSceneObject(entity,7))
                         {
                             entity->stage++;
-                            FLAGS(entity)|=0x10;
+                            entity->ext.graham.flags|=0x10;
                             break;
                         }
                     }
                     entity->subState++;
                     entity->stage=inner;
-                    FLAGS(entity)|=0x10;
+                    entity->ext.graham.flags|=0x10;
                     break;
                 case 1:
                     if(object && (!object->updateFunc || object->enemyId!=32))
@@ -540,7 +528,7 @@ void Graham_UpdateDefeatScene(struct EwramData_EntityData *entity)
             break;
         }
         case 1:
-            FLAGS(entity)|=0x20;
+            entity->ext.graham.flags|=0x20;
             entity->timer=140;
             if(gEwramData->playerStatus.currentCharacter==1)
                 PlaySong(0x1DE);
@@ -556,7 +544,7 @@ void Graham_UpdateDefeatScene(struct EwramData_EntityData *entity)
             {
                 entity->subState++;
                 entity->stage=0;
-                FLAGS(entity)|=0x40;
+                entity->ext.graham.flags|=0x40;
                 gEwramData->gameState.stateFlags&=~STATE_BOSS_FIGHT;
             }
             break;
@@ -579,7 +567,7 @@ void Graham_UpdateDefeatScene(struct EwramData_EntityData *entity)
             }
             if(--entity->timer==255)
             {
-                FLAGS(entity)|=0x40;
+                entity->ext.graham.flags|=0x40;
                 gEwramData->gameState.stateFlags&=~STATE_BOSS_FIGHT;
                 if(gEwramData->gameState.bossRushMode==0)
                 {
@@ -588,7 +576,7 @@ void Graham_UpdateDefeatScene(struct EwramData_EntityData *entity)
                         entity->subState=6;
                         entity->stage=0;
                     }
-                    else if(FLAGS(entity)&8)
+                    else if(entity->ext.graham.flags&8)
                     {
                         if(Graham_CreateSceneObject(entity,4))
                         {
@@ -627,7 +615,7 @@ void Graham_UpdateDefeatScene(struct EwramData_EntityData *entity)
         case 4:
             if(object)
             {
-                if(FLAGS(entity)&8)
+                if(entity->ext.graham.flags&8)
                 {
                     struct EwramData_EntityData *projectile=&gEwramData->entityData[(u16)entity->ext.grahamScene.defeatProjectileIndex];
                     if(!projectile->updateFunc && object->subState==3)
@@ -647,7 +635,7 @@ void Graham_UpdateDefeatScene(struct EwramData_EntityData *entity)
                 }
                 if(object->state==128)
                 {
-                    u16 flag=FLAGS(entity)&8;
+                    u16 flag=entity->ext.graham.flags&8;
                     if(flag)
                     {
                         entity->subState++;
@@ -715,7 +703,7 @@ void Graham_UpdateDefeatScene(struct EwramData_EntityData *entity)
     }
     if(gEwramData->gameState.bossRushMode==0)
     {
-        if(!(FLAGS(entity)&8) && entity->subState>3)
+        if(!(entity->ext.graham.flags&8) && entity->subState>3)
         {
             u32 timer=entity->timer;
             if((u8)(timer%3)==0)
@@ -746,14 +734,11 @@ void Graham_UpdateDefeatScene(struct EwramData_EntityData *entity)
         Game_SetMenusEnabled(1);
 }
 
-/* Create the linked combat body and its subordinate parts.
- * The special 0xD0 path, as in the
- * original, does not define a return value. */
-
 /**
- * @brief Create the later linked combat body, set combat fields and root
- * slot link, then create its subordinate parts. Preserve the bestiary
- * branch whose return value is unspecified in the matching source.
+ * @brief Create the later linked combat body, set combat fields and root slot
+ * link, then create its subordinate parts.
+ *
+ * The special 0xD0 path, as in the original, does not define a return value.
  */
 struct EwramData_EntityData *Graham_CreateCombatBody(struct EwramData_EntityData *owner)
 {
@@ -798,7 +783,6 @@ struct EwramData_EntityData *Graham_CreateCombatBody(struct EwramData_EntityData
     }
 }
 
-/* Linked combat body mirrors event flags and transitions to its fade state. */
 /**
  * @brief Mirror root identity/event flags, run the palette entry sequence
  * and animate/check contact while active. On root defeat flags enter
@@ -852,14 +836,11 @@ void GrahamCombatBody_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Create the combat body overlay, two side parts and a linked attacker.
- * The special 0xD0 path, as in the
- * original, does not define a return value. */
-
 /**
- * @brief Create the body overlay with shared combat fields, create two
- * side parts and the linked attacker, and store side pointers. Preserve
- * the bestiary branch with its unspecified return value.
+ * @brief Create the body overlay with shared combat fields, create two side
+ * parts and the linked attacker, and store side pointers.
+ *
+ * The special 0xD0 path, as in the original, does not define a return value.
  */
 struct EwramData_EntityData *Graham_CreateBodyOverlay(struct EwramData_EntityData *owner)
 {
@@ -986,15 +967,12 @@ void GrahamBodyOverlay_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Linked part creation.
- * The original defines its return value only on allocation failure and the
- * ordinary success path. Graphics failure and the special 0xD0 mode
- * leave the return value unspecified; preserve those original paths. */
-
 /**
- * @brief Create a side-selected linked part with graphics and contact
- * boxes. Preserve the unspecified return on graphics failure and
- * bestiary branches; ordinary gameplay success returns the part.
+ * @brief Create a side-selected linked part with graphics and contact boxes.
+ *
+ * The original defines its return value only on allocation failure and the
+ * ordinary success path. Graphics failure and the special 0xD0 mode leave the
+ * return value unspecified.
  */
 struct EwramData_EntityData *Graham_CreateSidePart(struct EwramData_EntityData *owner, s32 side)
 {
@@ -1035,13 +1013,9 @@ struct EwramData_EntityData *Graham_CreateSidePart(struct EwramData_EntityData *
     }
 }
 
-/* Child entity that follows its owner: copies the owner flags and runs a
- * timed rise/wait state machine (wait tables sUnk_08119580..). */
-
 /**
- * @brief Mirror owner flags and run palette entry, table-timed waits and
- * a 16-step vertical motion pattern with effects and contact checks.
- * Preserve table copies, halfword event reads and pinned registers.
+ * @brief Mirror owner flags and run palette entry, table-timed waits and a
+ * 16-step vertical motion pattern with effects and contact checks.
  */
 void GrahamSidePart_Update(struct EwramData_EntityData *entity)
 {
@@ -1209,14 +1183,11 @@ void GrahamSidePart_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Create the linked attacker with doubled health/parameter 512.
- * The special 0xD0 path, as in the
- * original, does not define a return value. */
-
 /**
- * @brief Create the linked attacker with doubled owner HP and parameter
- * 0x512, shared identity and its own hit callback. Preserve the
- * bestiary branch with its unspecified return value.
+ * @brief Create the linked attacker with doubled owner HP and parameter 0x512,
+ * shared identity and its own hit callback.
+ *
+ * The special 0xD0 path, as in the original, does not define a return value.
  */
 struct EwramData_EntityData *Graham_CreateAttacker(struct EwramData_EntityData *owner)
 {
@@ -1377,9 +1348,6 @@ void GrahamAttacker_Update(struct EwramData_EntityData *entity)
     Enemy_CheckHitPlayer(entity);
 }
 
-/* GrahamAttacker_UpdateDeath: matched (plain --x == 0xFF / ++x == 0x20: the QImode 255 mask is shared
-   by CSE and spilled to the stack, as in the original). */
-
 static inline void SpawnSpark(struct EwramData_EntityData *entity, s32 dx, s32 dy, u8 pri)
 {
     struct EwramData_EntityData *effect;
@@ -1418,9 +1386,9 @@ static inline void SpawnSpark2(struct EwramData_EntityData *entity, s32 dx, s32 
 }
 
 /**
- * @brief Remove the linked attack effect, wait for owner flags and emit
- * 32 table-positioned sparks/particles followed by a final burst.
- * Request deletion; retain pointer-test order and byte-counter forms.
+ * @brief Remove the linked attack effect, wait for owner flags and emit 32
+ * table-positioned sparks/particles followed by a final burst. Request
+ * deletion.
  */
 void GrahamAttacker_UpdateDeath(struct EwramData_EntityData *entity)
 {
@@ -1490,12 +1458,9 @@ void GrahamAttacker_UpdateDeath(struct EwramData_EntityData *entity)
     }
 }
 
-/* Create a linked part and copy the owner's position and combat fields. */
-
 /**
- * @brief Create an animated damaging effect linked to the attacker with
- * five-quarters owner damage. Return it or NULL after failure cleanup.
- * Preserve the dead-register instruction and multiply/shift lifetime.
+ * @brief Create an animated damaging effect linked to the attacker with five-
+ * quarters owner damage. Return it or NULL after failure cleanup.
  */
 struct EwramData_EntityData *GrahamAttacker_CreateAttackEffect(struct EwramData_EntityData *owner)
 {
@@ -1531,9 +1496,8 @@ struct EwramData_EntityData *GrahamAttacker_CreateAttackEffect(struct EwramData_
 
 /**
  * @brief Create the initial linked combat entity, copy root identity and
- * configure its HP, graphics and callbacks. Return the entity in the
- * gameplay branch or NULL on allocation/graphics failure. Preserve the
- * bestiary branch with its existing unspecified return value.
+ * configure its HP, graphics and callbacks. Return the entity in the gameplay
+ * branch or NULL on allocation/graphics failure.
  */
 struct EwramData_EntityData *GrahamFirstForm_Create(struct EwramData_EntityData *owner)
 {
@@ -1719,7 +1683,6 @@ void GrahamFirstForm_Update(struct EwramData_EntityData *entity)
     Enemy_CheckHitPlayer(entity);
 }
 
-/* Graham attack selection, animation turns and timed projectile volleys. */
 /**
  * @brief Attack state (6): turn toward the target, choose spread or paired
  * projectile volleys with timed recovery and optional mid-volley turns,
@@ -1892,7 +1855,6 @@ void GrahamFirstForm_UpdateAttacks(struct EwramData_EntityData *entity)
     }
 }
 
-/* Alternate attack repeats a projectile pattern with an alternating selector. */
 /**
  * @brief Alternate attack state (0xE0): face the target and periodically
  * spawn the spiral pattern with alternating direction.
@@ -1925,10 +1887,9 @@ void GrahamFirstForm_UpdateAlternateAttack(struct EwramData_EntityData *entity)
     }
 }
 
-/* Link the animated overhead object back to the boss. */
 /**
- * @brief Create the animated transition part above the first form and
- * store both owner/child links. Preserve the existing allocation assumption.
+ * @brief Create the animated transition part above the first form and store
+ * both owner/child links.
  */
 void GrahamFirstForm_CreateTransitionPart(struct EwramData_EntityData *entity)
 {
@@ -1952,9 +1913,6 @@ void GrahamFirstForm_CreateTransitionPart(struct EwramData_EntityData *entity)
     Anim_StartIndexed(effect,1,1,0);
     Anim_Update(effect);
 }
-
-/* Linked scene part: wait for the scene object, replace graphics,
- * animate the transition and coordinate its partner. */
 
 /**
  * @brief Transition state (5): coordinate scene objects, replace graphics
@@ -2134,12 +2092,9 @@ void GrahamFirstForm_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 *da
     PlaySong(0x1DA);
 }
 
-/* Spawn of three linked parts. */
-
 /**
- * @brief Create three damaging projectiles at the owner with indexed
- * launch slopes. Return success. Preserve the existing uninitialized
- * array entries and full-array cleanup on allocation/graphics failure.
+ * @brief Create three damaging projectiles at the owner with indexed launch
+ * slopes. Return success.
  */
 s32 Graham_SpawnSpreadProjectiles(struct EwramData_EntityData *entity)
 {
@@ -2192,7 +2147,6 @@ s32 Graham_SpawnSpreadProjectiles(struct EwramData_EntityData *entity)
     return ok;
 }
 
-/* Three launch slopes share acceleration and cleanup when their owner dies. */
 /**
  * @brief Launch along one of three slopes and check player contact.
  * On owner defeat, hit state or screen exit, spawn an effect and
@@ -2247,12 +2201,9 @@ void GrahamSpreadProjectile_Update(struct EwramData_EntityData *entity)
     Enemy_CheckHitPlayer(entity);
 }
 
-/* Spawn the two child parts of this enemy (one plain, one with an affine matrix); delete both on failure. */
-
 /**
- * @brief Create a plain firing effect and delayed affine shot at the
- * selected height. Return success; retain all existing cleanup bounds
- * and array-entry assumptions, including the failure loop as written.
+ * @brief Create a plain firing effect and delayed affine shot at the selected
+ * height. Return success.
  */
 s32 Graham_CreateShotPair(struct EwramData_EntityData *owner, s32 low)
 {
@@ -2318,9 +2269,6 @@ s32 Graham_CreateShotPair(struct EwramData_EntityData *owner, s32 low)
     return success;
 }
 
-/* Delayed rotating projectile accelerates and leaves a randomized trail. */
-#define ANGLE(e) ((e)->ext.raw.unk_500.part16.unk_500)
-#define STEP(e) ((e)->ext.raw.unk_500.part16.unk_502)
 /**
  * @brief Index 0 animates the firing effect; index 1 waits, then reveals
  * a rotating accelerating projectile with randomized trail effects.
@@ -2380,11 +2328,11 @@ void GrahamShotPart_Update(struct EwramData_EntityData *entity)
                 entity->velY.whole+=entity->accelY.whole;
                 zero=0;
                 step=zero+0x2C0;
-                STEP(entity)=step;
+                entity->ext.grahamSpread.step=step;
                 if(!entity->flipX)
-                    STEP(entity)=-step;
-                ANGLE(entity)+=STEP(entity);
-                angle=(s16)ANGLE(entity);
+                    entity->ext.grahamSpread.step=-step;
+                entity->ext.grahamSpread.angle+=entity->ext.grahamSpread.step;
+                angle=(s16)entity->ext.grahamSpread.angle;
                 scale=0x10000;
                 ObjAffine_Set(angle,scale,scale,entity->flipX,0,entity->affineIndex);
                 if((u8)(entity->timer%10)==0)
@@ -2491,18 +2439,12 @@ s32 Graham_SpawnSpiralProjectiles(struct EwramData_EntityData *owner, s32 revers
     return success;
 }
 
-/* GrahamSpiralProjectile_Update: matched (index/sin/cos/radius shared at function level,
-   SCALE <= 0, angle loaded before adding 0x4000). */
-#define SCALE(e) (e->ext.grahamSpiral.scale)
-#define RADIUS(e) (e->ext.grahamSpiral.radius)
 #undef ANGLE
-#define ANGLE(e) (e->ext.grahamSpiral.angle)
 
 /**
- * @brief Grow an affine projectile, then move in an expanding spiral
- * relative to the owner with trail effects. Shrink on owner transition
- * or free the slot on removal. Preserve the nonzero initialization
- * test, parent test ordering and shared temporaries needed for matching.
+ * @brief Grow an affine projectile, then move in an expanding spiral relative
+ * to the owner with trail effects. Shrink on owner transition or free the slot
+ * on removal.
  */
 void GrahamSpiralProjectile_Update(struct EwramData_EntityData *entity)
 {
@@ -2536,11 +2478,11 @@ void GrahamSpiralProjectile_Update(struct EwramData_EntityData *entity)
             if (entity->subState != 0)
             {
 
-                RADIUS(entity) = 0x200000;
-                ANGLE(entity) = 0;
+                entity->ext.grahamSpiral.radius = 0x200000;
+                entity->ext.grahamSpiral.angle = 0;
                 index = (u8)entity->ext.grahamSpiral.index;
                 sin = Sin(index * (0x10000 / entity->ext.grahamSpiral.count));
-                cos = Sin(index * (0x10000 / entity->ext.grahamSpiral.count) + ({ s32 a_ = ANGLE(entity); a_ + 0x4000; }));
+                cos = Sin(index * (0x10000 / entity->ext.grahamSpiral.count) + ({ s32 a_ = entity->ext.grahamSpiral.angle; a_ + 0x4000; }));
                 radius = GRAHAM_SPIRAL_RADIUS_PIXELS(entity);
                 sin *= radius;
                 cos *= radius;
@@ -2548,9 +2490,9 @@ void GrahamSpiralProjectile_Update(struct EwramData_EntityData *entity)
                 entity->posY.whole = owner->posY.whole + ({ s32 t = sin - 0x400000; t; }) + 0x200000;
                 entity->subState++;
             }
-            if (SCALE(entity) <= 0xFFFF) SCALE(entity) += 0x800;
-            ObjAffine_Set(entity->ext.grahamSpiral.rotation, SCALE(entity), SCALE(entity), entity->flipX, 0, entity->affineIndex);
-            if (SCALE(entity) == 0x10000)
+            if (entity->ext.grahamSpiral.scale <= 0xFFFF) entity->ext.grahamSpiral.scale += 0x800;
+            ObjAffine_Set(entity->ext.grahamSpiral.rotation, entity->ext.grahamSpiral.scale, entity->ext.grahamSpiral.scale, entity->flipX, 0, entity->affineIndex);
+            if (entity->ext.grahamSpiral.scale == 0x10000)
             {
                 STATE(entity, 3);
                 PlaySong(0x10D);
@@ -2561,16 +2503,16 @@ void GrahamSpiralProjectile_Update(struct EwramData_EntityData *entity)
             {
 
                 index = (u8)entity->ext.grahamSpiral.index;
-                sin = Sin(index * (0x10000 / entity->ext.grahamSpiral.count) + ANGLE(entity));
-                cos = Sin(index * (0x10000 / entity->ext.grahamSpiral.count) + ({ s32 a_ = ANGLE(entity); a_ + 0x4000; }));
-                radius = RADIUS(entity) >> 16;
+                sin = Sin(index * (0x10000 / entity->ext.grahamSpiral.count) + entity->ext.grahamSpiral.angle);
+                cos = Sin(index * (0x10000 / entity->ext.grahamSpiral.count) + ({ s32 a_ = entity->ext.grahamSpiral.angle; a_ + 0x4000; }));
+                radius = entity->ext.grahamSpiral.radius >> 16;
                 sin *= radius;
                 cos *= radius;
                 entity->posX.whole = owner->posX.whole + cos;
                 entity->posY.whole = sin + owner->posY.whole - 0x200000;
-                RADIUS(entity) += 0x8000;
-                ANGLE(entity) += GRAHAM_SPIRAL_SPIN(entity);
-                if (SCALE(entity) <= 0xFFFF) SCALE(entity) += 0x800;
+                entity->ext.grahamSpiral.radius += 0x8000;
+                entity->ext.grahamSpiral.angle += GRAHAM_SPIRAL_SPIN(entity);
+                if (entity->ext.grahamSpiral.scale <= 0xFFFF) entity->ext.grahamSpiral.scale += 0x800;
                 entity->ext.grahamSpiral.rotation += entity->ext.grahamSpiral.rotationSpeed;
                 ObjAffine_Set(entity->ext.grahamSpiral.rotation, 0x10000, 0x10000, entity->flipX, 0, entity->affineIndex);
                 if (EntityIsOutsideScreen(entity, 4)) STATE(entity, 0xF0);
@@ -2586,11 +2528,11 @@ void GrahamSpiralProjectile_Update(struct EwramData_EntityData *entity)
         case 4:
             if (entity->timer++ & 2) entity->palette = 4;
             else entity->palette = entity->basePalette;
-            SCALE(entity) -= 0x800;
-            if (SCALE(entity) >= 0)
+            entity->ext.grahamSpiral.scale -= 0x800;
+            if (entity->ext.grahamSpiral.scale >= 0)
             {
-                if (SCALE(entity) <= 0) STATE(entity, 0xF0);
-                ObjAffine_Set(entity->ext.grahamSpiral.rotation, SCALE(entity), SCALE(entity), entity->flipX, 0, entity->affineIndex);
+                if (entity->ext.grahamSpiral.scale <= 0) STATE(entity, 0xF0);
+                ObjAffine_Set(entity->ext.grahamSpiral.rotation, entity->ext.grahamSpiral.scale, entity->ext.grahamSpiral.scale, entity->flipX, 0, entity->affineIndex);
             }
             break;
         case 0xF0:
@@ -2604,12 +2546,10 @@ void GrahamSpiralProjectile_Update(struct EwramData_EntityData *entity)
         Enemy_CheckHitPlayer(entity);
 }
 
-/* Burst of particles in timed waves from a 4x15 offset table (BossDefeat_EmitParticleWavesUnused).
- * The timer is read through volatile like the original (fresh ldrb). */
 /**
  * @brief Unreferenced defeat effect next to GrahamBreakupFragment_Update: emit
- * BossDefeatParticle_Update particles in timed waves from the 4x15
- * offset table sBossDefeatBurstOffsets.
+ * BossDefeatParticle_Update particles in timed waves from the 4x15 offset table
+ * sBossDefeatBurstOffsets.
  */
 void BossDefeat_EmitParticleWavesUnused(struct EwramData_EntityData *entity)
 {
@@ -2726,7 +2666,6 @@ void BossDefeat_EmitParticleWavesUnused(struct EwramData_EntityData *entity)
     if (!entity->roomActive) BossDefeat_RestoreEffectTiles();
 }
 
-/* A timed sine-shaped sweep emits falling particles during the defeat effect. */
 /**
  * @brief Unreferenced defeat effect next to GrahamBreakupFragment_Update: a
  * timed sine-shaped sweep that emits falling BossDefeatParticle_Update
@@ -2807,7 +2746,6 @@ finished:
         BossDefeat_RestoreEffectTiles();
 }
 
-/* Delayed fragments become visible, accelerate downward and finish animating. */
 /**
  * @brief Wait for a random delay while hidden, then reveal, move under
  * acceleration and delete when the fragment animation completes.
@@ -2843,7 +2781,6 @@ void GrahamBreakupFragment_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Mirrored fragment positions form the expanding breakup effect. */
 /**
  * @brief Wait, emit mirrored fragments from the 4-by-15 point table with
  * palette flashes, then run the existing effect cleanup callback
@@ -2941,9 +2878,6 @@ void EnemyGrahamUpdate(struct EwramData_EntityData *entity)
     else if(*(volatile u8 *)&entity->state==3) /* FAKEMATCH: volatile read forces the reload of the original */
         Graham_UpdatePhaseMonitor(entity);
 }
-
-/* Graham root callbacks and linked combat damage helpers.
- * EnemyGrahamUpdate is now matching C. */
 
 /**
  * @brief Root state 2 callback; intentionally performs no actions.
@@ -3073,8 +3007,6 @@ s32 GrahamPart_UpdatePaletteSequence(struct EwramData_EntityData *entity,s32 kin
     return finished;
 }
 
-/* Graham_SpawnBreakupEffect. */
-
 /**
  * @brief Create the breakup controller at the supplied fixed-point
  * position and begin palette fades plus the existing display effect
@@ -3096,7 +3028,6 @@ void Graham_SpawnBreakupEffect(s32 x, s32 y)
     }
 }
 
-/* Remove this effect and spawn a follower above the current player. */
 /**
  * @brief Request projectile deletion and create the animation-12 effect
  * linked to the current player at a fixed upward offset, if allocation
@@ -3129,8 +3060,6 @@ void GrahamSceneProjectile_OnContact(struct EwramData_EntityData *entity)
         }
     }
 }
-
-/* Effects 0x080D6060..0x080D6177 (GrahamDeathSpark_Update from the template RisingEffect_Update). */
 
 /**
  * @brief Attach shared effect graphics, play animation 1 and rise;

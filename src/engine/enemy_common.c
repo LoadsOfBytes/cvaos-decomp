@@ -52,8 +52,7 @@ extern const s8 sEntityVisibilityPattern[40];
  *   spilled camera pointer is then reloaded for every component).
  * - FINAL_X0/FINAL_Y0: the statement expression delays the offset's sign
  *   extension until after the sum, and its halfword result makes agbcc put
- *   the offset first in the addition.
- * Matching code does not establish the original source spelling. */
+ *   the offset first in the addition. */
 
 static inline s16 TruncatedSignedOffset(u16 v) { s32 x = (s16)v; return x; }
 #define ROOM_X ((s16)camera->xPos.part16.integer + (s16)entity->posX.part16.integer)
@@ -64,9 +63,8 @@ static inline s16 TruncatedSignedOffset(u16 v) { s32 x = (s16)v; return x; }
 #define FINAL_X(extra) ((s16)((extra) + (SignExtendOffset(xOffset) + (s16)(camera->xPos.part16.integer + entity->posX.part16.integer))))
 #define FINAL_Y(extra) ((s16)((extra) + (SignExtendOffset(yOffset) + (s16)(camera->yPos.part16.integer + entity->posY.part16.integer))))
 /**
- * @brief Resolve four-corner box movement while excluding corners
- * whose tile flags satisfy (flags & 3) == 1. Preserve cached room
- * coordinates, query-specific slope bits and narrowing order.
+ * @brief Resolve four-corner box movement while excluding corners whose tile
+ * flags satisfy (flags & 3) == 1.
  */
 s32 Entity_MoveWithFilteredBoxCollision(struct EwramData_EntityData *entity, s32 landingVelocity, s32 xOffset_, s32 yOffset_, s32 width_, s32 height_, s32 movement)
 {
@@ -339,14 +337,15 @@ static inline s32 FlashValue(s32 index)
 {
     s8 values[40];
     s16 bound = index;
-    /* Same inline as in this file: the loop note of the do-while stops
+    /* Same inline: the loop note of the do-while stops
        regmove from moving the test onto the copy. */
     do { memcpy(values, sEntityVisibilityPattern, sizeof(values)); } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
     if (index > 39) return 0;
     return values[bound];
 }
 /**
- * @brief Emit a random fragment every fourth timer tick, apply the visibility table and request deletion when the signed byte timer expires.
+ * @brief Emit a random fragment every fourth timer tick, apply the visibility
+ * table and request deletion when the signed byte timer expires.
  */
 void Enemy_UpdateFragmentDeath(struct EwramData_EntityData *entity)
 {
@@ -400,10 +399,9 @@ void Enemy_ResetFromTemplate(struct EwramData_EntityData *entity)
     entity->defense = sEnemyData[entity->enemyId].defense;
 }
 
-/* Check whether the entity lies beyond the background's tile dimensions. */
 /**
- * @brief Return 1 when the entity position (plus the BG 1 scroll) lies outside the
- * BG 1 map of the room (30 x 26 tiles for a one-screen map, else 32 tiles
+ * @brief Return 1 when the entity position (plus the BG 1 scroll) lies outside
+ * the BG 1 map of the room (30 x 26 tiles for a one-screen map, else 32 tiles
  * per screen), else 0.
  */
 s32 Entity_IsOutsideRoomMap(struct EwramData_EntityData *entity)
@@ -505,13 +503,9 @@ void Entity_UpdateBoxes(struct EwramData_EntityData *entity)
     }
 }
 
-/* Animation viewer entity (AnimationViewer_Update); matched with a permuter
- * (the s32 temporary for the frame byte fixes the register allocation). */
-
 /**
- * @brief Handle sequence selection/restart and switching to individual
- * frame selection with the existing input masks. Preserve the copied
- * 64-bit animation object, frame-byte temporary and animation mode 0.
+ * @brief Handle sequence selection/restart and switching to individual frame
+ * selection with the existing input masks.
  */
 void AnimationViewer_Update(struct EwramData_EntityData *entity)
 {
@@ -569,9 +563,6 @@ void AnimationViewer_Update(struct EwramData_EntityData *entity)
         Anim_Update(entity);
     }
 }
-
-/* Animation viewer entity with palette selection (AnimationPaletteViewer_Update), sibling of
- * AnimationViewer_Update. */
 
 /**
  * @brief Handle animation sequence/frame selection plus left/right
@@ -645,7 +636,6 @@ void AnimationPaletteViewer_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Initialize and play a short shared effect animation. */
 /**
  * @brief State 0: attach the shared object graphics with the palette and
  * animation of entry subState of sHitEffects (layer 3, scrolls with BG);
@@ -675,8 +665,6 @@ struct HitRect {
     s16 bottom;
 };
 
-/* Contact point of two entities: centre of the overlap of their boxes,
- * clamped to the second box. */
 /**
  * @brief Estimate a contact point from the first attack box and second
  * body box, clamping the result to the second box. Y starts at
@@ -737,9 +725,6 @@ void Hit_GetContactPoint(struct EwramData_EntityData *a, struct EwramData_Entity
         *outY = rb.bottom;
 }
 
-/* Hit_ResolveDamage: matched (damage resolution as an inline whose
-   working variables are parameters; template address passed as the last,
-   written parameter). */
 /* Resolve damage modifiers and create the shared hit effect. */
 
 static inline void HighestEffect(u16 *out, u32 bits)
@@ -906,8 +891,6 @@ s16 Hit_ResolveDamage(struct EwramData_EntityData *entity, struct EwramData_Enti
     return damage;
 }
 
-/* Entity_GetTargetAngleAbove16: matched (s16 x/y locals: fold narrows to signed short subtraction,
-   expand_binop loads posX before sign-extending x). */
 /* Aim at the selected target, with a sixteen-pixel vertical offset. */
 static inline s32 TargetX(struct EwramData_EntityData *entity)
 {
@@ -930,7 +913,8 @@ static inline s16 TargetY(struct EwramData_EntityData *entity)
     return gEwramData->playerState.linkTargetProxy->posY.part16.integer;
 }
 /**
- * @brief Return ArcTan2 toward the selected target with target Y reduced by 16 pixels; preserve signed-halfword coordinate subtraction and target fallback.
+ * @brief Return ArcTan2 toward the selected target with target Y reduced by 16
+ * pixels.
  */
 u16 Entity_GetTargetAngleAbove16(struct EwramData_EntityData *entity)
 {
@@ -949,7 +933,6 @@ u16 Entity_GetTargetAngleAbove16(struct EwramData_EntityData *entity)
     return ArcTan2(x - (s16)entity->posX.part16.integer, y - entity->posY.part16.integer - 16);
 }
 
-/* Target-relative direction helpers, decompiled from original assembly. */
 /* 1 when the target is to the right, -1 to the left, 0 at the same x. */
 s32 Entity_GetTargetDirection(struct EwramData_EntityData *entity)
 {
@@ -1014,11 +997,6 @@ compare:
     }
 }
 
-/* Check the entity facing against the selected target position.
- * The comparison works on a copy of selfX (x); the remaining pin keeps
- * selfX in r3 so the copy is not coalesced. */
-
-/* Whether the target lies in the direction the entity currently faces. */
 /**
  * @brief Return 1 when the selected target lies strictly ahead of the
  * entity facing. Honor forced-player bit enemyFlags & 4, alternate
@@ -1099,7 +1077,8 @@ s16 Entity_GetTargetDistanceX(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Return signed 16-bit pixel distance entity Y minus selected target Y; missing default target gives zero.
+ * @brief Return signed 16-bit pixel distance entity Y minus selected target Y;
+ * missing default target gives zero.
  */
 s16 Entity_GetTargetDistanceY(struct EwramData_EntityData *entity)
 {
@@ -1143,7 +1122,8 @@ static inline s32 FlashValue2(s32 index)
     return values[bound];
 }
 /**
- * @brief Run fragment death with caller-supplied emission interval and fixed-point width/height spread.
+ * @brief Run fragment death with caller-supplied emission interval and fixed-
+ * point width/height spread.
  */
 void Enemy_UpdateFragmentDeathWithSpread(struct EwramData_EntityData *entity, s32 interval, s32 width, s32 height)
 {
@@ -1211,7 +1191,8 @@ void Enemy_UpdateFragmentDeathWithSpread(struct EwramData_EntityData *entity, s3
          : (entity)->AXIS.whole - TARGET_POS_B(entity, AXIS))
 
 /**
- * @brief Test both absolute fixed-point axis distances against the inclusive supplied range; missing default target falls back to the entity itself.
+ * @brief Test both absolute fixed-point axis distances against the inclusive
+ * supplied range; missing default target falls back to the entity itself.
  */
 u8 Entity_IsTargetWithinRange(struct EwramData_EntityData *entity, u32 range)
 {
@@ -1220,10 +1201,10 @@ u8 Entity_IsTargetWithinRange(struct EwramData_EntityData *entity, u32 range)
     return 0;
 }
 
-/* Target box tests, decompiled from the original assembly. */
-
 /**
- * @brief Test the selected target in a centered width/height pixel rectangle; the alternate-target flag overrides player selection and a null target returns zero.
+ * @brief Test the selected target in a centered width/height pixel rectangle;
+ * the alternate-target flag overrides player selection and a null target
+ * returns zero.
  */
 s32 Entity_IsTargetInCenteredBox(struct EwramData_EntityData *entity, u16 width, u16 height)
 {
@@ -1321,7 +1302,6 @@ void *Heap_Alloc(u16 words)
     return NULL;
 }
 
-/* Reset entity-related state and initialize the small allocation arena. */
 /**
  * @brief Per-room reset: clear tracked sounds and the music override, stop
  * finished colour fades, clear the selected target, solid object and

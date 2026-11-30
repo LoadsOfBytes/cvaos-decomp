@@ -21,10 +21,10 @@
 
 /**
  * @brief A04B0 | Enemy sub-state (file 0x080A02AC): animation 2 facing the
- * player, layer 0x11, 16 px higher; song 0x85 on frame 4, then animation 3
- * and 40 frames of blinking (Entity_GetVisibilityPattern); then back to state 0 hidden
- * behind (layer 0x1D) with a random 64..127 timer in unk_4FE and unk_4FC =
- * 1.
+ * player, layer 0x11, 16 px higher; song 0x85 on frame 4, then animation 3 and
+ * 40 frames of blinking (Entity_GetVisibilityPattern); then back to state 0
+ * hidden behind (layer 0x1D) with a random 64..127 timer in unk_4FE and unk_4FC
+ * = 1.
  */
 void KyomaDemon_UpdateAttack(struct EwramData_EntityData *entity)
 {
@@ -135,10 +135,6 @@ void KyomaDemon_Draw(struct EwramData_EntityData *entity)
     else Sprite_DrawEntity(entity);
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   KyomaDemon_LoadGraphics = LegionWalkingCorpse_LoadGraphics */
-
 /**
  * @brief A0744 | Same as LegionWalkingCorpse_LoadGraphics.
  */
@@ -154,9 +150,8 @@ u8 KyomaDemon_LoadGraphics(struct EwramData_EntityData *entity)
     return 1;
 }
 
-/* KyomaDemon_UpdateDeath. */
 /**
- * @brief A0790 | Substate 0: blink while the timer timer runs, then
+ * @brief A0790 | Substate 0: blink while the timer runs, then
  * advance the substate.
  */
 void KyomaDemon_UpdateDeath(struct EwramData_EntityData *entity)
@@ -168,10 +163,6 @@ void KyomaDemon_UpdateDeath(struct EwramData_EntityData *entity)
             entity->subState++;
     }
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   KyomaDemon_DamagePlayerOnContact = Enemy_DamagePlayerOnContact */
 
 /**
  * @brief A07D0 | Same as Enemy_DamagePlayerOnContact.

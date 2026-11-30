@@ -65,12 +65,6 @@ void EnemyTsuchinokoCreate(struct EwramData_EntityData *entity)
     }
 }
 
-/* Tsuchinoko: jumping, ranged attack, and death states. */
-
-/* The explicit final random-decision paths keep the original unsigned
- * mask/result in r1. Preserve RNG call order and short-circuit behavior.
- * These branches constrain agbcc allocation; a match does not establish
- * original source spelling or organization. */
 /**
  * @brief Jump state machine (state 0): hop toward the target, drop debris
  * (Tsuchinoko_SpawnDroplet) and start the spit attack (state 1) at random.

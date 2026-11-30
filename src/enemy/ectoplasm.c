@@ -216,12 +216,6 @@ void Ectoplasm_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entit
     }
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Ectoplasm_LoadGraphics = LegionWalkingCorpse_LoadGraphics
- *
- * Ectoplasm_UpdatePreview..EctoplasmParticle_Update decompiled locally. */
-
 /**
  * @brief 999F0 | Same as LegionWalkingCorpse_LoadGraphics.
  */
@@ -280,8 +274,8 @@ void Ectoplasm_Draw(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 99B30 | Player_ApplyContactDamage with (attack, 0x80, 0, 0) at the entity
- * position.
+ * @brief 99B30 | Player_ApplyContactDamage with (attack, 0x80, 0, 0) at the
+ * entity position.
  */
 void Ectoplasm_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -297,8 +291,8 @@ void Ectoplasm_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 99B60 | Spawn a rising particle (update EctoplasmParticle_Update) at the
- * entity position plus (offsetX, offsetY) with frame frame.
+ * @brief 99B60 | Spawn a rising particle (update EctoplasmParticle_Update) at
+ * the entity position plus (offsetX, offsetY) with the given frame.
  */
 void Ectoplasm_SpawnParticle(struct EwramData_EntityData *entity, s32 offsetX, s32 offsetY, s32 frame)
 {

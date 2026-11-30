@@ -562,7 +562,6 @@ s32 MapScreen_Update(struct GameState *gameState)
             Palette_RestoreState();
             Hud_Init();
             bg = &gEwramData->bgInfo[1];
-            // TODO: A094 types
             BgMap_Setup(1, (struct BgMapMetadata *) bg->pBgMetadata, bg->xPos.part16.integer, bg->yPos.part16.integer);
             gUnk_03002CB0.dispCnt = 0;
             Room_LoadGraphics(room);
@@ -572,7 +571,6 @@ s32 MapScreen_Update(struct GameState *gameState)
 
         case 5:
             Display_RestoreState();
-            // TODO: 7864 and 8C6C
             DMA_COPY_32(3, &gEwramData->hBlankEffect_backup, &gEwramData->hBlankEffect, sizeof(gEwramData->hBlankEffect));
             Entity_UpdateAll();
             gDisplayRegisters.bldY = 0;
@@ -627,7 +625,8 @@ void MapScreen_Open(struct GameState *gameState)
 }
 
 /**
- * @brief Under the original screen-X, area and mode guards, mark the player map cell in both map bit planes using room-map origin plus room position.
+ * @brief Under the original screen-X, area and mode guards, mark the player map
+ * cell in both map bit planes using room-map origin plus room position.
  */
 void Map_MarkCurrentCell(struct GameState *gameState)
 {
@@ -656,8 +655,8 @@ void Map_MarkCurrentCell(struct GameState *gameState)
 }
 
 /**
- * @brief Move the warp choice selectedWarpIndex to the previous/next activated warp room
- * (bits of activatedWarpFlags); 0 when none is activated.
+ * @brief Move the warp choice selectedWarpIndex to the previous/next activated
+ * warp room (bits of activatedWarpFlags); 0 when none is activated.
  */
 void WarpMenu_HandleCursorInput(void)
 {
@@ -723,8 +722,9 @@ void WarpMenu_Open(struct GameState *gameState)
 
 /**
  * @brief Sub-mode 7 steps: draw the map, preselect the current warp room, let
- * the player cycle through the activated warp rooms (activatedWarpFlags bits) and
- * set the destination; selectedWarpIndex = -1 means cancelled. Return 1 when done.
+ * the player cycle through the activated warp rooms (activatedWarpFlags bits)
+ * and set the destination; selectedWarpIndex = -1 means cancelled. Return 1
+ * when done.
  */
 s32 WarpMenu_Update(struct GameState *gameState)
 {
@@ -988,7 +988,8 @@ s32 RoomJump_Update(struct GameState *gameState)
 }
 
 /**
- * @brief Unless paused, update output offsets from duration and random masks or one-shot signed components, then expire the request state as in the original.
+ * @brief Unless paused, update output offsets from duration and random masks or
+ * one-shot signed components, then expire the request state as in the original.
  */
 void ScreenShake_Update(void)
 {

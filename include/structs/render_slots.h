@@ -17,6 +17,31 @@
  * linked objects it alternates between two 128-entry windows (flicker).
  */
 
+/* OAM entry (an element of gOamBuffer and the head of each gObjEntries node). */
+struct OamData {
+    /* 0x00 */ u32 y:8;
+    /* 0x01 */ u32 affineMode:2;
+               u32 objMode:2;
+               u32 mosaic:1;
+               u32 bpp:1;
+               u32 shape:2;
+    /* 0x02 */ u32 x:9;
+               u32 matrixNum:5;
+               u32 size:2;
+    /* 0x04 */ u16 tileNum:10;
+               u16 priority:2;
+               u16 paletteNum:4;
+    /* 0x06 */ u16 affineParam;
+};
+
+/* Render-list node of gObjEntries: the OAM entry and the index of the next
+ * node in its layer. */
+struct ObjNode {
+    struct OamData oam;
+    s16 next;
+    u16 pad;
+};
+
 /* 2x2 16.16 matrix (a b / c d), Matrix_* helpers in engine/math_anim.c. */
 struct Matrix2 {
     s32 a;

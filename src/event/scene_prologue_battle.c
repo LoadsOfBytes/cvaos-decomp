@@ -131,8 +131,8 @@ s32 EventScenePrologueBattle_UpdateMosaic(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Scroll the camera for camera step EVENT_SCENE03_CAMERA_STEP of event scene 3 until its
- * target x is reached; return 1 then.
+ * @brief Scroll the camera for camera step EVENT_SCENE03_CAMERA_STEP of event
+ * scene 3 until its target x is reached; return 1 then.
  */
 s32 EventScenePrologueBattle_ScrollCamera(struct EwramData_EntityData *entity)
 {
@@ -181,16 +181,14 @@ s32 EventScenePrologueBattle_ScrollCamera(struct EwramData_EntityData *entity)
     return done;
 }
 
-/* EventScenePrologueBattle_Init. */
-
 /**
  * @brief Init of event scene variant 3 (Object 0x20 spawnParam0 = 3,
- * sEventSceneCreateFuncs[3]). Create step of a scene object: unless FLAG_PROLOGUE_DONE is
- * set (GameFlag_GetMask), create its three helper entities
- * (Entity_CreateFromObjectTable kinds 0, 1 and 8) into
- * unk_4F8/unk_4FC/unk_500; if all exist start it (EventScenePrologueBattle_Start,
- * gameState.stateFlags bit 0, byte 0x51C = 5 when the camera x is past 0x1F),
- * else delete the ones created and itself.
+ * sEventSceneCreateFuncs[3]). Create step of a scene object: unless
+ * FLAG_PROLOGUE_DONE is set (GameFlag_GetMask), create its three helper
+ * entities (Entity_CreateFromObjectTable kinds 0, 1 and 8) into
+ * unk_4F8/unk_4FC/unk_500; if all exist start it
+ * (EventScenePrologueBattle_Start, gameState.stateFlags bit 0, byte 0x51C = 5
+ * when the camera x is past 0x1F), else delete the ones created and itself.
  */
 void EventScenePrologueBattle_Init(struct EwramData_EntityData *entity)
 {
@@ -226,11 +224,9 @@ void EventScenePrologueBattle_Init(struct EwramData_EntityData *entity)
         EVENT_SCENE03_CAMERA_STEP(entity) = done;
 }
 
-/* EventScenePrologueBattle_Update: event script step (room event state machine); matched. */
-
 /**
- * @brief Update of event scene variant 3 (sEventSceneUpdateFuncs[3]); returns the player
- * input mask.
+ * @brief Update of event scene variant 3 (sEventSceneUpdateFuncs[3]); returns
+ * the player input mask.
  */
 s32 EventScenePrologueBattle_Update(struct EwramData_EntityData *entity)
 {
@@ -361,9 +357,7 @@ s32 EventScenePrologueBattle_Update(struct EwramData_EntityData *entity)
 
 #define PLAYER (gEwramData->playerState.player)
 
-/* The camera X reads use block-local u16 copies; the 0x16F position is
- * derived from the 0x119 literal register by CSE. The result of the last
- * animation call stays live in r0, so it is returned. */
+/* The result of the last animation call stays live in r0, so it is returned. */
 s32 EventScenePrologueBattle_Start(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *bg1, *bg2, *bg3;
@@ -406,12 +400,11 @@ s32 EventScenePrologueBattle_Start(struct EwramData_EntityData *entity)
     return result;
 }
 
-/* EventScenePrologueBattle_SpawnPartsA, EventScenePrologueBattle_SpawnPartsB. */
-
 /**
- * @brief 5D2C8 | Spawn the five effects of sEventScenePrologueBattleSpotsA (EventScenePrologueBattle_SpawnRisingPart at
- * room (x + 0x20, 0x29F), attack = index) and one EventScenePrologueBattle_SpawnFlyingPart effect at
- * room (0x14F, 0x288), all relative to the camera bgInfo[1].
+ * @brief 5D2C8 | Spawn the five effects of sEventScenePrologueBattleSpotsA
+ * (EventScenePrologueBattle_SpawnRisingPart at room (x + 0x20, 0x29F), attack =
+ * index) and one EventScenePrologueBattle_SpawnFlyingPart effect at room
+ * (0x14F, 0x288), all relative to the camera bgInfo[1].
  */
 void EventScenePrologueBattle_SpawnPartsA(struct EwramData_EntityData *entity)
 {
@@ -434,9 +427,10 @@ void EventScenePrologueBattle_SpawnPartsA(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 5D35C | As EventScenePrologueBattle_SpawnPartsA with the two spots of sEventScenePrologueBattleSpotsB
- * relative to the player's x (attack = 5 + index) and two EventScenePrologueBattle_SpawnFlyingPart
- * effects at room (0x7C, 0x290) and (0xC4, 0x280).
+ * @brief 5D35C | As EventScenePrologueBattle_SpawnPartsA with the two spots of
+ * sEventScenePrologueBattleSpotsB relative to the player's x (attack = 5 +
+ * index) and two EventScenePrologueBattle_SpawnFlyingPart effects at room
+ * (0x7C, 0x290) and (0xC4, 0x280).
  */
 void EventScenePrologueBattle_SpawnPartsB(struct EwramData_EntityData *entity)
 {
@@ -464,18 +458,18 @@ void EventScenePrologueBattle_SpawnPartsB(struct EwramData_EntityData *entity)
     }
 }
 
-/* EventScenePrologueBattle_RunSequence, decompiled from the original assembly: event script with
- * nine steps (subState) and sub-steps (stage); returns flags 2 / 0x80.
- * Each step advance is written out (no shared label) so only the final
- * stage++ is cross-jumped; the decrement in step 5/3 goes through an s32
- * temporary; step 8 has an empty case 2. */
+/* EventScenePrologueBattle_RunSequence: event script with nine steps (subState)
+ * and sub-steps (stage); returns flags 2 / 0x80. Each step advance is written
+ * out (no shared label) so only the final stage++ is cross-jumped; the
+ * decrement in step 5/3 goes through an s32 temporary; step 8 has an empty case
+ * 2. */
 
 #define STEP (*(u8 *)&entity->enemyStatus)
 
 /**
- * @brief Main sequence of event scene 3 (EventScenePrologueBattle_Update): camera steps,
- * part spawns, the soul orbs and the finishing debris; returns the
- * player input mask.
+ * @brief Main sequence of event scene 3 (EventScenePrologueBattle_Update):
+ * camera steps, part spawns, the soul orbs and the finishing debris; returns
+ * the player input mask.
  */
 s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
 {
@@ -794,10 +788,10 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 5DAA0 | Event part like EventScenePrologueBattleRisingPart_Update: bob up and down after the
- * owner sets flag 8, then (flag 0x10) wait 0x60 frames and walk left until
- * room x 0xCA; owner flag 4 makes it vanish (state 4 bursts with sound 0x6B
- * and debris via EventScenePrologueBattle_SpawnPartDebris).
+ * @brief 5DAA0 | Event part like EventScenePrologueBattleRisingPart_Update: bob
+ * up and down after the owner sets flag 8, then (flag 0x10) wait 0x60 frames
+ * and walk left until room x 0xCA; owner flag 4 makes it vanish (state 4 bursts
+ * with sound 0x6B and debris via EventScenePrologueBattle_SpawnPartDebris).
  */
 void EventScenePrologueBattleMainPart_Update(struct EwramData_EntityData *entity)
 {
@@ -928,8 +922,10 @@ struct EwramData_EntityData *EventScenePrologueBattle_SpawnUnusedPart(struct Ewr
     return entity;
 }
 
-/* Event part (EventScenePrologueBattleUnusedPart_Update, cf. EventScenePrologueBattleRisingPart_Update): wait for its owner, rise,
- * shake (optionally spawning a EventScenePrologueBattleAttachedHelper_Update helper), blink, then break apart. */
+/* Event part (EventScenePrologueBattleUnusedPart_Update, cf.
+ * EventScenePrologueBattleRisingPart_Update): wait for its owner, rise,
+ * shake (optionally spawning a EventScenePrologueBattleAttachedHelper_Update
+ * helper), blink, then break apart. */
 void EventScenePrologueBattleUnusedPart_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
@@ -1082,13 +1078,11 @@ void EventScenePrologueBattleUnusedPart_Update(struct EwramData_EntityData *enti
     Anim_Update(entity);
 }
 
-/* EventScenePrologueBattleAttachedEffect_Update. */
-
 /**
  * @brief 5E0D0 | Keep an attached effect on body part 0 of its parent
- * entityData[unk_4F5] (Sprite_GetPartCornerOffset), with the parent's facing and
- * palette; deleted (deleteRequested) once the parent slot holds another object
- * (enemyId differs).
+ * entityData[unk_4F5] (Sprite_GetPartCornerOffset), with the parent's facing
+ * and palette; deleted (deleteRequested) once the parent slot holds another
+ * object (enemyId differs).
  */
 void EventScenePrologueBattleAttachedEffect_Update(struct EwramData_EntityData *entity)
 {
@@ -1107,11 +1101,6 @@ void EventScenePrologueBattleAttachedEffect_Update(struct EwramData_EntityData *
     Anim_Update(entity);
     entity->palette = parent->palette;
 }
-
-/* Child entity that follows its parent with an offset (EventScenePrologueBattleAttachedHelper_Update).
- * The do/while (0) adds weight to entity so global-alloc gives it r5. */
-/* Like EventScenePrologueBattleAttachedEffect_Update, but with an extra (+-8, -8) offset mirrored by the
- * parent's facing. */
 
 /**
  * @brief Keep the helper on body part 0 of its parent (offset 8/-8 by facing)
@@ -1142,12 +1131,11 @@ void EventScenePrologueBattleAttachedHelper_Update(struct EwramData_EntityData *
     entity->palette = parent->palette;
 }
 
-/* EventScenePrologueBattle_SpawnFlyingPart. */
-
 /**
- * @brief 5E260 | Spawn an effect entity (Entity_CreateFromObjectTable(8), update
- * EventScenePrologueBattleFlyingPart_Update) at (x, y) with parent's unk_4F4 in unk_4F5, a random phase
- * in unk_50A, animation 4, facing the player.
+ * @brief 5E260 | Spawn an effect entity (Entity_CreateFromObjectTable(8),
+ * update EventScenePrologueBattleFlyingPart_Update) at (x, y) with parent's
+ * unk_4F4 in unk_4F5, a random phase in unk_50A, animation 4, facing the
+ * player.
  */
 struct EwramData_EntityData *EventScenePrologueBattle_SpawnFlyingPart(struct EwramData_EntityData *parent, s32 x, s32 y)
 {
@@ -1168,11 +1156,12 @@ struct EwramData_EntityData *EventScenePrologueBattle_SpawnFlyingPart(struct Ewr
 }
 
 /**
- * @brief 5E2D8 | Event part like EventScenePrologueBattleMainPart_Update: bobs (sine on unk_50A) while
- * in states 0-2, advances on owner flags 8 / 2, in state 3 flies along a
- * sine path (velX doubled, velY / 3) facing its direction; state 4 blinks
- * the palette (palette) and bursts at random (Rng % 7 == attack) with
- * sound 0x6B and debris via EventScenePrologueBattle_SpawnPartDebris. Owner flag 4 makes it vanish.
+ * @brief 5E2D8 | Event part like EventScenePrologueBattleMainPart_Update: bobs
+ * (sine on unk_50A) while in states 0-2, advances on owner flags 8 / 2, in
+ * state 3 flies along a sine path (velX doubled, velY / 3) facing its
+ * direction; state 4 blinks the palette and bursts at random (Rng % 7
+ * == attack) with sound 0x6B and debris via
+ * EventScenePrologueBattle_SpawnPartDebris. Owner flag 4 makes it vanish.
  */
 void EventScenePrologueBattleFlyingPart_Update(struct EwramData_EntityData *entity)
 {
@@ -1290,13 +1279,11 @@ void EventScenePrologueBattleFlyingPart_Update(struct EwramData_EntityData *enti
     Anim_Update(entity);
 }
 
-/* EventScenePrologueBattle_SpawnRisingPart. */
-
 /**
- * @brief 5E528 | Spawn an effect entity (Entity_CreateFromObjectTable(10), update
- * EventScenePrologueBattleRisingPart_Update) at (x, y) with parent's unk_4F4 in unk_4F5 and flags in
- * unk_4F7; flag 4 moves it 8 px down (16 steps of 0x8000) into layer
- * 0x17. Animation 0, facing the player.
+ * @brief 5E528 | Spawn an effect entity (Entity_CreateFromObjectTable(10),
+ * update EventScenePrologueBattleRisingPart_Update) at (x, y) with parent's
+ * unk_4F4 in unk_4F5 and flags in unk_4F7; flag 4 moves it 8 px down (16 steps
+ * of 0x8000) into layer 0x17. Animation 0, facing the player.
  */
 struct EwramData_EntityData *EventScenePrologueBattle_SpawnRisingPart(struct EwramData_EntityData *parent, s32 x, s32 y, s32 flags)
 {
@@ -1594,7 +1581,6 @@ struct EwramData_EntityData *EventScenePrologueBattle_SpawnSoulOrb(s32 x, s32 y,
     return entity;
 }
 
-/* Homing projectile, including impact and its particle trail. */
 /**
  * @brief Steer the soul orb towards the player with growing turn rate and speed
  * and leave a particle trail.
@@ -1683,7 +1669,6 @@ struct EwramData_EntityData *EventScenePrologueBattle_SpawnTargetOrb(s32 x, s32 
     return entity;
 }
 
-/* Homing projectile, including impact and its particle trail. */
 /**
  * @brief Steer the orb towards its target with growing turn rate and speed;
  * delete it with sound 0xBC when it reaches the target.
@@ -1741,8 +1726,6 @@ void EventScenePrologueBattleTargetOrb_Update(struct EwramData_EntityData *entit
     if (entity->stage != 0) Anim_Update(entity);
 }
 
-/* Related-entity animation and particle helpers, 0x0805F008..0x0805F11F. */
-
 /**
  * @brief Finish event scene 3: animation 5 on helper unk_4F8, animation 1 on
  * helper unk_4FC and delete helper unk_500.
@@ -1758,7 +1741,8 @@ s32 EventScenePrologueBattle_EndParts(struct EwramData_EntityData *entity)
     return result;
 }
 
-/* Same ballistic particle update as MandragoraDeathPart_Update, without a parent count. */
+/* Same ballistic particle update as MandragoraDeathPart_Update, without a
+ * parent count. */
 void EventScenePrologueBattleDebris_Update(struct EwramData_EntityData *entity)
 {
     if (!Entity_IsInRect(entity, -0x80, -0x40, 0x1F0, 0x120)

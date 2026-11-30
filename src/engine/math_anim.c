@@ -1,8 +1,5 @@
-/* Matching arithmetic/block routines and entity frame-sequence steppers
- * (0x0803E820..0x0803FEA3, one upstream file split) from upstream
- * engine/obj_gfx.c. Anim_StartIndexed matches (FAKEMATCH); BgMap_FillText matches.
- * These preserve agbcc signed arithmetic, truncation and access order.
- * They are target C, not yet a portable arithmetic layer for the PC port. */
+/* Arithmetic and block helpers and the entity frame-sequence steppers
+ * (Anim_*). */
 #include "core.h"
 #include "structs/render_slots.h"
 #include "gba.h"
@@ -14,8 +11,6 @@
 #include "oam.h"
 #include "obj_gfx.h"
 #include "data/data_0E1CD0.h"
-
-// file split
 
 /**
  * @brief 3E820 | Multiply two 8.8 fixed-point numbers
@@ -515,7 +510,7 @@ s32 Anim_StepList(struct AnimScript *script, struct EwramData_EntityData *entity
 s32 Anim_StepInline(struct AnimScript *script, struct EwramData_EntityData *entity)
 {
     s32 result;
-    struct AnimStep **step; // TODO: what is happening here with step?
+    struct AnimStep **step;
 
     result = 1;
     step = &script->steps;
@@ -571,12 +566,12 @@ s32 Anim_StepInline(struct AnimScript *script, struct EwramData_EntityData *enti
 s32 Anim_StepInlineBox(struct AnimScript *script, struct EwramData_EntityData *entity)
 {
     s32 result;
-    struct AnimStep **step; // TODO: what is happening here with step?
+    struct AnimStep **step;
 
     result = 1;
     step = &script->steps;
     step = &step[entity->animStep * 2];
-    entity->animFrame = READ_16(&((struct AnimStep *)step)->frame); // TODO: what????
+    entity->animFrame = READ_16(&((struct AnimStep *)step)->frame);
     HitBox_SetAttackRaw(entity, ((struct AnimStep *)step)->attackBox);
     if (entity->animFlags & 4)
     {
@@ -628,12 +623,12 @@ s32 Anim_StepInlineBox(struct AnimScript *script, struct EwramData_EntityData *e
 s32 Anim_StepInlineBoxes(struct AnimScript *script, struct EwramData_EntityData *entity)
 {
     s32 result;
-    struct AnimStep **step; // TODO: what is happening here with step?
+    struct AnimStep **step;
 
     result = 1;
     step = &script->steps;
     step = &step[entity->animStep * 3];
-    entity->animFrame = READ_16(&((struct AnimStep *)step)->frame); // TODO: what????
+    entity->animFrame = READ_16(&((struct AnimStep *)step)->frame);
     HitBox_SetAttackRaw(entity, ((struct AnimStep *)step)->attackBox);
     HitBox_SetBodyRaw(entity, ((struct AnimStep *)step)->bodyBox);
     if (entity->animFlags & 4)
@@ -915,7 +910,6 @@ s32 Anim_GetStepDuration(struct EwramData_EntityData *entity)
     return value;
 }
 
-// Upstream nonmatching: https://decomp.me/scratch/650Uz (matched with two FAKEMATCH lines)
 s32 Anim_StartIndexed(struct EwramData_EntityData *entity, u16 script, u8 mode, u8 flags)
 {
     struct SpriteSheet *graphics;
@@ -981,7 +975,9 @@ s32 Anim_SwitchScript(struct EwramData_EntityData *entity, struct AnimScript *sc
 }
 
 /**
- * @brief Limit the fixed-point horizontal step by the map edge and eight pixels, queue an entering tile column when needed and return the updated X position.
+ * @brief Limit the fixed-point horizontal step by the map edge and eight
+ * pixels, queue an entering tile column when needed and return the updated X
+ * position.
  */
 s32 BgMap_ScrollRight(s32 bgIndex, struct BgLayerState *bg, s32 deltaX)
 {
@@ -1025,7 +1021,8 @@ s32 BgMap_ScrollRight(s32 bgIndex, struct BgLayerState *bg, s32 deltaX)
 }
 
 /**
- * @brief Limit the fixed-point horizontal step by zero and minus eight pixels, queue an entering tile column when needed and return the updated X position.
+ * @brief Limit the fixed-point horizontal step by zero and minus eight pixels,
+ * queue an entering tile column when needed and return the updated X position.
  */
 s32 BgMap_ScrollLeft(s32 bgIndex, struct BgLayerState *bg, s32 deltaX)
 {
@@ -1068,7 +1065,8 @@ s32 BgMap_ScrollLeft(s32 bgIndex, struct BgLayerState *bg, s32 deltaX)
 }
 
 /**
- * @brief Limit downward scrolling using a 208-pixel bottom extent and an eight-pixel step, queue an entering tile row and return the updated Y position.
+ * @brief Limit downward scrolling using a 208-pixel bottom extent and an eight-
+ * pixel step, queue an entering tile row and return the updated Y position.
  */
 s32 BgMap_ScrollDownWithMargin(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
 {
@@ -1112,7 +1110,8 @@ s32 BgMap_ScrollDownWithMargin(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
 }
 
 /**
- * @brief Limit upward scrolling to a 48-pixel top position and a minus-eight-pixel step, queue an entering tile row and return the updated Y position.
+ * @brief Limit upward scrolling to a 48-pixel top position and a minus-eight-
+ * pixel step, queue an entering tile row and return the updated Y position.
  */
 s32 BgMap_ScrollUpWithMargin(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
 {
@@ -1153,9 +1152,9 @@ s32 BgMap_ScrollUpWithMargin(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
     return bg->yPos.whole;
 }
 
-// Matching (upstream scratch: https://decomp.me/scratch/hV8oX)
 /**
- * @brief Set scroll registers and fill the wrapped 32x32 text tilemap at 0x0600E000 plus background index times 0x800.
+ * @brief Set scroll registers and fill the wrapped 32x32 text tilemap at
+ * 0x0600E000 plus background index times 0x800.
  */
 void BgMap_FillText(s32 bgIndex)
 {
@@ -1189,7 +1188,8 @@ void BgMap_FillText(s32 bgIndex)
 }
 
 /**
- * @brief For background 2 only, expand cached map blocks into the affine map at 0x0600F000 and initialize the BG2 affine transform.
+ * @brief For background 2 only, expand cached map blocks into the affine map at
+ * 0x0600F000 and initialize the BG2 affine transform.
  */
 void BgMap_FillAffineBG2(s32 bgIndex)
 {
@@ -1241,7 +1241,9 @@ void BgMap_FillAffineBG2(s32 bgIndex)
 }
 
 /**
- * @brief Set metadata and integer scroll, zero fractions/velocities, copy or decompress primary map data and optional BG1 auxiliary data, then fill the selected map mode.
+ * @brief Set metadata and integer scroll, zero fractions/velocities, copy or
+ * decompress primary map data and optional BG1 auxiliary data, then fill the
+ * selected map mode.
  */
 void BgMap_Setup(s32 bgIndex, struct BgMapMetadata *metadata, u16 scrollX, u16 scrollY)
 {
@@ -1283,7 +1285,9 @@ void BgMap_Setup(s32 bgIndex, struct BgMapMetadata *metadata, u16 scrollX, u16 s
 }
 
 /**
- * @brief Set metadata and scroll state and load primary map data; fill text mode only, leaving auxiliary decompression and affine-map fill out of this variant.
+ * @brief Set metadata and scroll state and load primary map data; fill text
+ * mode only, leaving auxiliary decompression and affine-map fill out of this
+ * variant.
  */
 void BgMap_SetupPrimary(s32 bgIndex, struct BgMapMetadata *metadata, u16 scrollX, u16 scrollY)
 {
@@ -1317,7 +1321,8 @@ void BgMap_SetupPrimary(s32 bgIndex, struct BgMapMetadata *metadata, u16 scrollX
 }
 
 /**
- * @brief Limit downward scrolling using a 160-pixel bottom extent and an eight-pixel step, queue an entering tile row and return the updated Y position.
+ * @brief Limit downward scrolling using a 160-pixel bottom extent and an eight-
+ * pixel step, queue an entering tile row and return the updated Y position.
  */
 s32 BgMap_ScrollDown(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
 {
@@ -1361,7 +1366,8 @@ s32 BgMap_ScrollDown(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
 }
 
 /**
- * @brief Limit upward scrolling to zero and a minus-eight-pixel step, queue an entering tile row and return the updated Y position.
+ * @brief Limit upward scrolling to zero and a minus-eight-pixel step, queue an
+ * entering tile row and return the updated Y position.
  */
 s32 BgMap_ScrollUp(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
 {
@@ -1403,7 +1409,6 @@ s32 BgMap_ScrollUp(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
     return bg->yPos.whole;
 }
 
-// TODO: inline likely used in many functions here
 
 static inline s32 BgMap_GetVramEntryAddressInline(s32 bgIndex, s32 tileX, s32 tileY)
 {
@@ -1412,7 +1417,8 @@ static inline s32 BgMap_GetVramEntryAddressInline(s32 bgIndex, s32 tileX, s32 ti
 }
 
 /**
- * @brief Return the wrapped text tilemap VRAM address for the background index and tile X/Y coordinates.
+ * @brief Return the wrapped text tilemap VRAM address for the background index
+ * and tile X/Y coordinates.
  */
 s32 BgMap_GetVramEntryAddress(s32 bgIndex, u16 tileX, u16 tileY)
 {
@@ -1420,7 +1426,8 @@ s32 BgMap_GetVramEntryAddress(s32 bgIndex, u16 tileX, u16 tileY)
 }
 
 /**
- * @brief Dispatch signed horizontal/vertical steps for multi-screen maps using the 48-pixel top and 208-pixel bottom variant; update scroll registers.
+ * @brief Dispatch signed horizontal/vertical steps for multi-screen maps using
+ * the 48-pixel top and 208-pixel bottom variant; update scroll registers.
  */
 void BgMap_ScrollWithMargin(s32 bgIndex, s32 deltaX, s32 deltaY)
 {
@@ -1479,7 +1486,8 @@ void BgMap_ScrollWithMargin(s32 bgIndex, s32 deltaX, s32 deltaY)
 }
 
 /**
- * @brief Dispatch signed horizontal/vertical steps for multi-screen maps using the zero top and 160-pixel bottom variant; update scroll registers.
+ * @brief Dispatch signed horizontal/vertical steps for multi-screen maps using
+ * the zero top and 160-pixel bottom variant; update scroll registers.
  */
 void BgMap_Scroll(s32 bgIndex, s32 deltaX, s32 deltaY)
 {
@@ -1538,7 +1546,8 @@ void BgMap_Scroll(s32 bgIndex, s32 deltaX, s32 deltaY)
 }
 
 /**
- * @brief Copy selected background metadata and integer X/Y scroll into the existing shared saved-selection fields.
+ * @brief Copy selected background metadata and integer X/Y scroll into the
+ * existing shared saved-selection fields.
  */
 void BgMap_SaveSelection(u8 bgIndex)
 {
@@ -1552,7 +1561,8 @@ void BgMap_SaveSelection(u8 bgIndex)
 }
 
 /**
- * @brief Replace priority bits of all four cached BG control registers with Obj_GetBgPriority results.
+ * @brief Replace priority bits of all four cached BG control registers with
+ * Obj_GetBgPriority results.
  */
 void Bg_SyncPriorities(void)
 {
@@ -1574,7 +1584,9 @@ void Bg_SyncPriorities(void)
 }
 
 /**
- * @brief Select raw payload or shared decompression scratch and copy the header-selected size to the destination, immediately or through the DMA queue.
+ * @brief Select raw payload or shared decompression scratch and copy the
+ * header-selected size to the destination, immediately or through the DMA
+ * queue.
  */
 void Gfx_CopyResource(void *resource, void *dest, u16 queued)
 {
@@ -1618,7 +1630,8 @@ void Gfx_CopyResource(void *resource, void *dest, u16 queued)
 }
 
 /**
- * @brief Select raw payload or shared decompression scratch and DMA-copy the specified source/destination blocks to VRAM using 0x800-byte units.
+ * @brief Select raw payload or shared decompression scratch and DMA-copy the
+ * specified source/destination blocks to VRAM using 0x800-byte units.
  */
 void Gfx_CopyResourceBlocks(void *resource, s32 destinationIndex, s32 sourceIndex, s32 blockCount)
 {
@@ -1650,7 +1663,8 @@ void Gfx_CopyResourceBlocks(void *resource, s32 destinationIndex, s32 sourceInde
 }
 
 /**
- * @brief Return zero when unk_A074_2 exceeds the supplied level; otherwise write the cached BG control entry selected by register offset and return one.
+ * @brief Return zero when unk_A074_2 exceeds the supplied level; otherwise
+ * write the cached BG control entry selected by register offset and return one.
  */
 s32 Bg_SetControlIfLevelAllows(s32 level, s32 reg, s32 value_)
 {
@@ -1659,7 +1673,6 @@ s32 Bg_SetControlIfLevelAllows(s32 level, s32 reg, s32 value_)
     if (gEwramData->bgControlMinWriteLevel > level)
         return 0;
 
-    // TODO: what?
     // gDisplayRegisters.bgCnt[(reg - 8) >> 1] = value;
     ((reg - 8) >> 1)[gDisplayRegisters.bgCnt] = value;
     return 1;

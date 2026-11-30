@@ -457,7 +457,7 @@ void Shop_BuildSellList(struct GameState *owner, void *unusedMenu, void *unusedS
 }
 
 /* Shop_SellItem: sell the quantity of row param_1[0x17] of shop stock entry
- * index (records as in this file): lower the owned count (types 3/4
+ * index: lower the owned count (types 3/4
  * clear an equipped slot that drops to zero), add half price times the
  * quantity to the gold and refresh the row. */
 
@@ -531,13 +531,9 @@ void Shop_SellItem(struct GameState *owner, struct EwramData_EntityData *menu, s
     Shop_BuildSellList(owner, menu, stats);
 }
 
-/* Buy the selected row quantity and reset that row's quantity to one.
- * Keep the selected inventory pointer in r1 through the increment; agbcc
- * otherwise swaps its base and item-id registers. This constraint does
- * not establish the original source spelling or organization. */
 /**
- * @brief Buy the selected quantity, pay its price and reset the row quantity
- * to one.
+ * @brief Buy the selected quantity, pay its price and reset the row quantity to
+ * one.
  */
 void Shop_BuyItem(struct GameState *owner, struct EwramData_EntityData *menu, struct PlayerStatus *stats, s32 index)
 {
@@ -573,13 +569,6 @@ void Shop_BuyItem(struct GameState *owner, struct EwramData_EntityData *menu, st
     stats->currentGold -= count * price;
     owner->shopRowQuantities[menu->ext.shopPage.cursor] = 1;
 }
-
-/* Shop_CanTrade; records as
- * in the Shop_BuyItem draft. */
-
-/* Shop stock entries (item type, id; type 0xFF = id via Item_GetInfoByGlobalId). */
-
-/* Shop menu state; per-row quantity at 0x3D1 + row. */
 
 /**
  * @brief Return 1 when the deal is allowed: selling keeps the gold at most
@@ -620,7 +609,6 @@ s32 Shop_CanTrade(struct GameState *owner, struct EwramData_EntityData *menu, st
     return 0;
 }
 
-/* Shop_ShowConfirmWindow: wavy HBlank BG1 vertical offset table (rows 1..63 = 0x40) and windows 0/1 setup. */
 /**
  * @brief Open the yes/no confirmation: BG1 H-blank offsets and windows 0/1.
  */
@@ -798,7 +786,6 @@ s32 Shop_UpdateList(struct GameState *owner, struct EwramData_EntityData *menu)
     return ret;
 }
 
-/* Read the inventory count for consumables, weapons or armour. */
 /**
  * @brief Return the owned count of a consumable, weapon or armor (types 2..4).
  */

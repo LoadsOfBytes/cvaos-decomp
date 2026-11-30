@@ -184,9 +184,10 @@ static inline s32 TargetOffsetY(struct EwramData_EntityData *entity, s32 x)
     return Target_GetY(entity) - entity->posY.whole - 0x200000;
 }
 /**
- * @brief Float state (state 0): after the appear animation become hittable, then
- * drift toward the target with damped acceleration; when within 4 px bounce
- * away in a random direction (+-0x1000 around the angle from the target).
+ * @brief Float state (state 0): after the appear animation become hittable,
+ * then drift toward the target with damped acceleration; when within 4 px
+ * bounce away in a random direction (+-0x1000 around the angle from the
+ * target).
  */
 void Ghost_UpdateFloat(struct EwramData_EntityData *entity)
 {
@@ -245,7 +246,6 @@ void Ghost_UpdateFloat(struct EwramData_EntityData *entity)
     }
 }
 
-/* Bounce away from contact or a hit, using the direction between entities. */
 /**
  * @brief Contact: Player_ApplyContactDamage with (attack, 0, 0, 0), then bounce
  * off the other entity.
@@ -263,10 +263,9 @@ void Ghost_DamagePlayerOnContact(struct EwramData_EntityData *entity, struct Ewr
     Bounce(entity, other);
 }
 
-/* Bounce away from contact or a hit, using the direction between entities. */
 /**
- * @brief Hit: resolve and show the damage, flash and bounce off the attacker; at
- * HP <= 0 drop the rewards and die (song 0x6E, state 1).
+ * @brief Hit: resolve and show the damage, flash and bounce off the attacker;
+ * at HP <= 0 drop the rewards and die (song 0x6E, state 1).
  */
 void Ghost_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
@@ -290,10 +289,6 @@ void Ghost_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDat
     }
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Ghost_LoadGraphics = LegionWalkingCorpse_LoadGraphics */
-
 /**
  * @brief 8A1AC | Same as LegionWalkingCorpse_LoadGraphics.
  */
@@ -309,7 +304,6 @@ u8 Ghost_LoadGraphics(struct EwramData_EntityData *entity)
     return 1;
 }
 
-/* Enter the looping display animation once the first animation completes. */
 /**
  * @brief Bestiary preview state (state 2): after the first animation loop
  * animation 1.

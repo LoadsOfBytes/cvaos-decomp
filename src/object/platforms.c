@@ -70,8 +70,6 @@ void InputChallengePlatformCreate(struct EwramData_EntityData *entity)
     entity->accelY.whole = 0x2800;
 }
 
-/* InputChallengePlatform_UpdateState. */
-
 /**
  * @brief Main behaviour of object 0x22, called by InputChallengePlatformUpdate.
  */
@@ -347,8 +345,6 @@ void InputChallengePlatformFallingPart_Update(struct EwramData_EntityData *entit
     }
 }
 
-/* Object 0x22 helpers 0x08056F14..0x08057003. */
-
 /**
  * @brief 56F14 | Object 0x22 update.
  */
@@ -365,8 +361,8 @@ void InputChallengePlatformUpdate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 56F50 | Spawn a short-lived effect (animation 2 of sInputChallengePlatformSpriteSheet)
- * at (dx, dy) lasting param_3 frames.
+ * @brief 56F50 | Spawn a short-lived effect (animation 2 of
+ * sInputChallengePlatformSpriteSheet) at (dx, dy) lasting param_3 frames.
  */
 void InputChallengePlatform_SpawnEffect(struct EwramData_EntityData *entity, s32 dx, s32 dy, u8 duration)
 {
@@ -390,17 +386,13 @@ void InputChallengePlatform_SpawnEffect(struct EwramData_EntityData *entity, s32
 }
 
 /**
- * @brief 56FE8 | Effect update: delete when the timer timer runs out.
+ * @brief 56FE8 | Effect update: delete when the timer runs out.
  */
 void InputChallengePlatformEffect_Update(struct EwramData_EntityData *entity)
 {
     if ((s8)--entity->timer <= 0)
         EntityDelete(entity);
 }
-
-/* InputChallengePlatformFallingPart_OnPlayerContact: variant of an already decompiled function, generated with
- * a cloning script (constants adjusted where needed), checked byte for
- * byte. */
 
 /**
  * @brief 57004 | Like GreatArmorShockwave_DamagePlayerOnContact, but unk_2 = 1.
@@ -417,10 +409,6 @@ void InputChallengePlatformFallingPart_OnPlayerContact(struct EwramData_EntityDa
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   InputChallengePlatform_LoadGraphics = PopUpTrap_LoadGraphics */
 
 /**
  * @brief 57034 | Same as PopUpTrap_LoadGraphics.
@@ -464,7 +452,6 @@ void VerticalPlatformCreate(struct EwramData_EntityData *entity)
 
 /* Vertical platform: accelerate between two room-space endpoints,
  * slow near each endpoint and wait for the per-variant delay. */
-#define DIRECTION(e) (e->ext.layerObject.shuttleDir)
 void VerticalPlatform_UpdateMovement(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
@@ -480,7 +467,7 @@ void VerticalPlatform_UpdateMovement(struct EwramData_EntityData *entity)
         dist = target - y;
         if (dist < 0)
             dist = -dist;
-        if (!DIRECTION(entity))
+        if (!entity->ext.layerObject.shuttleDir)
         {
             if (y >= target)
             {
@@ -518,7 +505,7 @@ void VerticalPlatform_UpdateMovement(struct EwramData_EntityData *entity)
         if ((s8)--entity->timer <= 0)
         {
             entity->subState++;
-            DIRECTION(entity) ^= 1;
+            entity->ext.layerObject.shuttleDir ^= 1;
         }
         break;
     case 2:
@@ -527,7 +514,7 @@ void VerticalPlatform_UpdateMovement(struct EwramData_EntityData *entity)
         dist = target - y;
         if (dist < 0)
             dist = -dist;
-        if (!DIRECTION(entity))
+        if (!entity->ext.layerObject.shuttleDir)
         {
             if (y >= target)
             {
@@ -565,7 +552,7 @@ void VerticalPlatform_UpdateMovement(struct EwramData_EntityData *entity)
         if ((s8)--entity->timer <= 0)
         {
             entity->subState = 0;
-            DIRECTION(entity) ^= 1;
+            entity->ext.layerObject.shuttleDir ^= 1;
         }
         break;
     }
@@ -573,7 +560,6 @@ void VerticalPlatform_UpdateMovement(struct EwramData_EntityData *entity)
     entity->posY.whole = entity->ext.layerObject.y - camera->yPos.whole;
 }
 
-/* VerticalPlatformUpdate. */
 /**
  * @brief 57380 | Object 0x29 update: Player_QueueEntity(entity, 1), state 0
  * VerticalPlatform_UpdateMovement, animate and Hit_CheckWithPlayer.
@@ -589,14 +575,10 @@ void VerticalPlatformUpdate(struct EwramData_EntityData *entity)
     Hit_CheckWithPlayer(&result, entity);
 }
 
-/* VerticalPlatform_LoadGraphics (object 0x29 graphics). */
-
-/* Graphics per variant (spawnParam1): gfx, palette, animation; unk_D is the
- * palette argument of ObjPalette_FindOrLoadVariant. */
-
 /**
- * @brief 573B0 | Load the graphics of variant spawnParam1 from sVerticalPlatformVariants
- * and draw with VerticalPlatform_Draw; 0 when no slot is free.
+ * @brief 573B0 | Load the graphics of variant spawnParam1 from
+ * sVerticalPlatformVariants and draw with VerticalPlatform_Draw; 0 when no slot
+ * is free.
  */
 u8 VerticalPlatform_LoadGraphics(struct EwramData_EntityData *entity)
 {
@@ -610,10 +592,6 @@ u8 VerticalPlatform_LoadGraphics(struct EwramData_EntityData *entity)
     entity->drawFunc = VerticalPlatform_Draw;
     return 1;
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   VerticalPlatform_Draw = PendulumPlatformPart_Draw */
 
 /**
  * @brief 57418 | Same as PendulumPlatformPart_Draw.
@@ -655,7 +633,7 @@ void HorizontalPlatformCreate(struct EwramData_EntityData *entity)
     else entity->ext.layerObject.shuttleDir = 0;
 }
 
-/* HorizontalPlatform_UpdateMovement: horizontal moving platform; matched. */
+/* HorizontalPlatform_UpdateMovement: horizontal moving platform. */
 
 void HorizontalPlatform_UpdateMovement(struct EwramData_EntityData *entity)
 {
@@ -775,10 +753,6 @@ void HorizontalPlatform_UpdateMovement(struct EwramData_EntityData *entity)
         Player_SetXFraction((s16)entity->posX.part16.fraction);
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   HorizontalPlatformUpdate = VerticalPlatformUpdate */
-
 /**
  * @brief 57744 | Same as VerticalPlatformUpdate.
  */
@@ -793,14 +767,10 @@ void HorizontalPlatformUpdate(struct EwramData_EntityData *entity)
     Hit_CheckWithPlayer(&result, entity);
 }
 
-/* HorizontalPlatform_LoadGraphics (object 0x2A graphics). */
-
-/* Graphics per variant (spawnParam1): gfx, palette, animation; unk_D is the
- * palette argument of ObjPalette_FindOrLoadVariant. */
-
 /**
- * @brief 57774 | Load the graphics of variant spawnParam1 from sHorizontalPlatformVariants
- * and draw with HorizontalPlatform_Draw; 0 when no slot is free.
+ * @brief 57774 | Load the graphics of variant spawnParam1 from
+ * sHorizontalPlatformVariants and draw with HorizontalPlatform_Draw; 0 when no
+ * slot is free.
  */
 u8 HorizontalPlatform_LoadGraphics(struct EwramData_EntityData *entity)
 {
@@ -814,10 +784,6 @@ u8 HorizontalPlatform_LoadGraphics(struct EwramData_EntityData *entity)
     entity->drawFunc = HorizontalPlatform_Draw;
     return 1;
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   HorizontalPlatform_Draw = PendulumPlatformPart_Draw */
 
 /**
  * @brief 577DC | Same as PendulumPlatformPart_Draw.

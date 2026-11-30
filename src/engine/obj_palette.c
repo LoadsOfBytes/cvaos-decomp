@@ -56,7 +56,6 @@ s8 ObjPalette_FindOrLoadVariant(void *palette, u8 variant)
     return -1;
 }
 
-/* Restore the four cached palette rows reserved for shared objects. */
 /**
  * @brief Reload the four shared object palette rows 10..13 from their cached
  * sources (after the pause menu).

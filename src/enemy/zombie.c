@@ -179,8 +179,6 @@ void EnemyZombieCreate(struct EwramData_EntityData *entity)
     }
 }
 
-/* Zombie_UpdateEmergingWalkingSinking: matched (timer accessed as a field, block-local hit for the two
-   Target_IsInRect calls, u8 parameter of BeginSinking). */
 /* Zombie's emerging, walking and sinking states. */
 static inline void WalkVelocity(struct EwramData_EntityData *entity)
 {
@@ -198,7 +196,8 @@ static inline void BeginSinking(struct EwramData_EntityData *entity, s32 x, s32 
     entity->timer = zero;
 }
 /**
- * @brief Wait for emergence, walk with collision, then pause and sink before entering removal state 1.
+ * @brief Wait for emergence, walk with collision, then pause and sink before
+ * entering removal state 1.
  */
 void Zombie_UpdateEmergingWalkingSinking(struct EwramData_EntityData *entity)
 {
@@ -310,9 +309,9 @@ void Zombie_UpdateEmergingWalkingSinking(struct EwramData_EntityData *entity)
     }
 }
 
-/* Select an animation and emit debris at its impact frame. */
 /**
- * @brief Choose animation 1 or 4 after emergence and emit frame-13 debris at the animation event; no movement.
+ * @brief Choose animation 1 or 4 after emergence and emit frame-13 debris at
+ * the animation event; no movement.
  */
 void Zombie_UpdateStationaryAnimation(struct EwramData_EntityData *entity)
 {
@@ -399,9 +398,9 @@ void Zombie_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
     }
 }
 
-/* Zombie debris and temporary effects. */
 /**
- * @brief Create frame-13 debris at fixed-point x/y, inheriting facing, layer and palette; lifetime 30 ticks.
+ * @brief Create frame-13 debris at fixed-point x/y, inheriting facing, layer
+ * and palette; lifetime 30 ticks.
  */
 void Zombie_SpawnFallingDebris(struct EwramData_EntityData *parent, s32 x, s32 y)
 {
@@ -423,7 +422,6 @@ void Zombie_SpawnFallingDebris(struct EwramData_EntityData *parent, s32 x, s32 y
     }
 }
 
-/* Zombie debris and temporary effects. */
 /**
  * @brief Spawn a flesh piece (frame 13) at (x, y) with a random upward velocity
  * that falls until it passes the parent's feet (ZombiePiece_Update).
@@ -450,9 +448,9 @@ void Zombie_SpawnPiece(struct EwramData_EntityData *parent, s32 x, s32 y)
     }
 }
 
-/* Zombie debris and temporary effects. */
 /**
- * @brief Apply vertical acceleration and movement; delete when the signed byte timer expires.
+ * @brief Apply vertical acceleration and movement; delete when the signed byte
+ * timer expires.
  */
 void ZombieDebris_Update(struct EwramData_EntityData *entity)
 {
@@ -461,9 +459,9 @@ void ZombieDebris_Update(struct EwramData_EntityData *entity)
     if ((s8)entity->timer-- <= 0) EntityDelete(entity);
 }
 
-/* Zombie debris and temporary effects. */
 /**
- * @brief Create a frame-0 sprite at fixed-point x/y, one layer above the parent, with a 120-tick counter.
+ * @brief Create a frame-0 sprite at fixed-point x/y, one layer above the
+ * parent, with a 120-tick counter.
  */
 void Zombie_SpawnTemporarySprite(struct EwramData_EntityData *parent, s32 x, s32 y)
 {
@@ -486,7 +484,6 @@ void Zombie_SpawnTemporarySprite(struct EwramData_EntityData *parent, s32 x, s32
     }
 }
 
-/* Zombie debris and temporary effects. */
 /**
  * @brief Delete the temporary sprite when its 32-bit lifetime counter expires.
  */
@@ -494,12 +491,6 @@ void ZombieTemporarySprite_Update(struct EwramData_EntityData *entity)
 {
     if (entity->ext.zombieSprite.lifetime-- <= 0) EntityDelete(entity);
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   ZombiePiece_Update = ZombieSoldierPiece_Update
- *   Zombie_LoadGraphics = LegionWalkingCorpse_LoadGraphics
- *   Zombie_DamagePlayerOnContact = Enemy_DamagePlayerOnContact */
 
 /**
  * @brief 7B3E4 | Same as ZombieSoldierPiece_Update.

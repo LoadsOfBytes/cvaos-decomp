@@ -34,16 +34,9 @@
 void GreatArmor_UpdateWalk(struct EwramData_EntityData *);
 void GreatArmor_UpdateAttack(struct EwramData_EntityData *);
 
-struct ArmorBox {
-    s32 x:8;
-    s32 y:8;
-    u32 w:8;
-    u32 h:8;
-};
 
 #define TO_PIXELS(d) ((d) < 0 ? -(-(d) >> 16) : (d) >> 16)
 /* set by the AI when the shield arm (part 4) is up: makes box 2 harmless */
-#define GUARD(e) (*(s8 *)&e->ext.greatArmor.guard)
 
 extern void *memcpy(void *dst, const void *src, unsigned long size);
 
@@ -78,10 +71,10 @@ enum {
 void EnemyGreatArmorUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult results[3]; /* only results[0] is written; the original reserved 48 bytes */
-    struct ArmorBox box;
+    struct HitBoxBits box;
     s32 *parts; /* GreatArmorPart viewed as 10 words (needed for the addressing) */
 
-    GUARD(entity) = 0;
+    entity->ext.greatArmor.guard = 0;
     if (entity->state != 2)
     {
         if (EntityIsOutsideScreen(entity, 6)) return;
@@ -128,7 +121,7 @@ void EnemyGreatArmorUpdate(struct EwramData_EntityData *entity)
     }
     if (entity->state != 2)
     {
-        if (GUARD(entity)) entity->hit.flags |= HIT_NO_DAMAGE;
+        if (entity->ext.greatArmor.guard) entity->hit.flags |= HIT_NO_DAMAGE;
         else entity->hit.flags &= ~HIT_NO_DAMAGE;
         Hit_CheckWithPlayer(results, entity);
     }
@@ -137,13 +130,8 @@ void EnemyGreatArmorUpdate(struct EwramData_EntityData *entity)
         entity->ext.greatArmor.hit = 0;
 }
 
-/* Great Armor create: allocates the 14-joint skeleton and one part entity per joint. */
-struct GreatArmorBox {
-    s8 x;
-    s8 y;
-    s8 width;
-    s8 height;
-};
+/* Great Armor create: allocates the 14-joint skeleton and one part entity
+ * per joint. */
 
 void EnemyGreatArmorCreate(struct EwramData_EntityData *entity)
 {
@@ -153,7 +141,7 @@ void EnemyGreatArmorCreate(struct EwramData_EntityData *entity)
     u8 anchors[14];
     s8 order[14];
     s8 chain[14];
-    struct GreatArmorBox box;
+    struct HitBoxBytes box;
     s32 i;
     s32 index;
     struct EwramData_EntityData *part;
@@ -245,8 +233,8 @@ void EnemyGreatArmorCreate(struct EwramData_EntityData *entity)
             {
                 box.x = -16;
                 box.y = -21;
-                box.width = 8;
-                box.height = 54;
+                box.w = 8;
+                box.h = 54;
                 HitBox_SetAttack(part, &box);
                 HitBox_SetBody(part, &box);
                 part->hit.flags &= (u8)~HIT_NO_DAMAGE;
@@ -440,8 +428,8 @@ void EnemyGreatArmorCreate(struct EwramData_EntityData *entity)
     break;
 
 /**
- * @brief Walk state machine (state 0): steps with dust and screen shake, turns at
- * ledges and walls and starts the attacks of state 1.
+ * @brief Walk state machine (state 0): steps with dust and screen shake, turns
+ * at ledges and walls and starts the attacks of state 1.
  */
 void GreatArmor_UpdateWalk(struct EwramData_EntityData *entity)
 {
@@ -632,8 +620,8 @@ void GreatArmor_UpdateWalk(struct EwramData_EntityData *entity)
     PlaySong(0x7F);
 
 /**
- * @brief Attack state machine (state 1): weapon swings posed through the arm chain
- * (parts 12, 13, 10 on 11), slash effects along part 12 and the ground
+ * @brief Attack state machine (state 1): weapon swings posed through the arm
+ * chain (parts 12, 13, 10 on 11), slash effects along part 12 and the ground
  * shockwave; returns to the walk state.
  */
 void GreatArmor_UpdateAttack(struct EwramData_EntityData *entity)
@@ -868,12 +856,13 @@ void GreatArmor_UpdateAttack(struct EwramData_EntityData *entity)
     }
 }
 
-/* Move Great Armor body part `index` 1/timer of the way to its pose: without a
- * swing (unk_C and unk_10 zero) toward the kind's offset (mirrored with the
- * entity), otherwise turn the swing angle unk_10 toward unk_C and hang the
- * part at distance unk_24 from its anchor (part unk_18, or the point
+/* Move Great Armor body part `index` 1/timer of the way to its pose: without
+ * a swing (unk_C and unk_10 zero) toward the kind's offset (mirrored with
+ * the entity), otherwise turn the swing angle unk_10 toward unk_C and hang
+ * the part at distance unk_24 from its anchor (part unk_18, or the point
  * unk_14/unk_18 unless unk_14 is 0x80000000). Parts 2, 5, 8, 11, 12 and 13
- * also turn toward their resting angle (clone of the golem Golem_UpdatePart). */
+ * also turn toward their resting angle (clone of the golem
+ * Golem_UpdatePart). */
 void GreatArmor_UpdatePart(struct EwramData_EntityData *entity, s32 index)
 {
     struct GreatArmorPart *parts = entity->ext.greatArmor.parts;
@@ -953,8 +942,6 @@ void GreatArmor_UpdatePart(struct EwramData_EntityData *entity, s32 index)
     }
 }
 
-/* GreatArmor_FaceTarget (Great Armor turning around). */
-
 /**
  * @brief 8DD38 | Face the direction given by Entity_IsTargetRight; when turning
  * around mirror the x offsets of all 14 parts and the angle unk_8 of parts
@@ -978,9 +965,6 @@ void GreatArmor_FaceTarget(struct EwramData_EntityData *entity)
         }
     }
 }
-
-/* GreatArmor_AttachPartSetAngle (Great Armor joint set-up, variant of CreakingSkull_AttachJointSetAngle on
- * struct GreatArmorPart). */
 
 /**
  * @brief 8DDB4 | Hang part partIndex from part anchorIndex: store the parent,
@@ -1041,9 +1025,6 @@ void GreatArmor_AttachPartSetAngle(struct EwramData_EntityData *entity, s32 part
         anglePart->targetSwingAngle = baseAngle + angleSpec;
     }
 }
-
-/* GreatArmor_AttachPart (Great Armor joint set-up, same code as CreakingSkull_AttachJoint on
- * struct GreatArmorPart). */
 
 /**
  * @brief 8DEEC | Hang part partIndex from part anchorIndex: store the parent,
@@ -1127,8 +1108,8 @@ u8 GreatArmor_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Hit: resolve the damage, flash (hitFlashTimer = 8), subtract it from the HP and
- * show it, count the hit (unk_4FD, unk_4FE = 1); at HP <= 0 drop the
+ * @brief Hit: resolve the damage, flash (hitFlashTimer = 8), subtract it from
+ * the HP and show it, count the hit (unk_4FD, unk_4FE = 1); at HP <= 0 drop the
  * rewards and crumble (state 2, timer 0xFF), running the boss-defeat effects
  * BossDefeatEffect_Spawn / BossRecoveryPickup_Spawn when spawnParam0 is set.
  */
@@ -1163,10 +1144,8 @@ void GreatArmor_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
 }
 
 /* Great Armor part update: joint following, weapon collision and death motion. */
-struct ArmorPartBox { s8 x, y, w, h; };
-#define JOINT(e) ((s8)e->ext.jointPart.index)
 #define FIX_INT(v) ((v) < 0 ? -(-(v) >> 16) : (v) >> 16)
-#define HAS_SPRITE(e) (JOINT(e) == 2 || JOINT(e) == 5 || JOINT(e) == 8 || JOINT(e) == 11 || JOINT(e) == 12 || JOINT(e) == 13)
+#define HAS_SPRITE(e) (e->ext.jointPart.index == 2 || e->ext.jointPart.index == 5 || e->ext.jointPart.index == 8 || e->ext.jointPart.index == 11 || e->ext.jointPart.index == 12 || e->ext.jointPart.index == 13)
 
 /**
  * @brief Part entity update: follow its joint of the parent skeleton, weapon
@@ -1177,7 +1156,7 @@ void GreatArmorPart_Update(struct EwramData_EntityData *entity)
     struct HitResult result;
     u8 timers[14];
     s16 offsets[14];
-    struct ArmorPartBox box;
+    struct HitBoxBytes box;
     struct EwramData_EntityData *parent = entity->ext.jointPart.owner;
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     struct GreatArmorPart *parts;
@@ -1194,49 +1173,49 @@ void GreatArmorPart_Update(struct EwramData_EntityData *entity)
             entity->palette = parent->palette;
             entity->flipX = parent->flipX;
             entity->timer++;
-            entity->posX.whole = parent->posX.whole + parts[JOINT(entity)].offsetX;
-            entity->posY.whole = parent->posY.whole + parts[JOINT(entity)].offsetY;
-            if (JOINT(entity) == 2 || JOINT(entity) == 8 || JOINT(entity) == 11)
+            entity->posX.whole = parent->posX.whole + parts[entity->ext.jointPart.index].offsetX;
+            entity->posY.whole = parent->posY.whole + parts[entity->ext.jointPart.index].offsetY;
+            if (entity->ext.jointPart.index == 2 || entity->ext.jointPart.index == 8 || entity->ext.jointPart.index == 11)
             {
-                x = parts[(s8)entity->ext.jointPart.anchor].offsetX;
-                x -= parts[JOINT(entity)].offsetX;
+                x = parts[entity->ext.jointPart.anchor].offsetX;
+                x -= parts[entity->ext.jointPart.index].offsetX;
                 /* Keep both coordinate loads separate for matching agbcc allocation. */
-                y = parts[(s8)entity->ext.jointPart.anchor].offsetY;
-                y -= parts[JOINT(entity)].offsetY;
+                y = parts[entity->ext.jointPart.anchor].offsetY;
+                y -= parts[entity->ext.jointPart.index].offsetY;
                 entity->velX.whole = ArcTan2(FIX_INT(x), FIX_INT(y)) - 0x4000;
             }
-            else if (JOINT(entity) == 5 || JOINT(entity) == 12 || JOINT(entity) == 13)
-                entity->velX.whole = parts[JOINT(entity)].rotationAngle;
+            else if (entity->ext.jointPart.index == 5 || entity->ext.jointPart.index == 12 || entity->ext.jointPart.index == 13)
+                entity->velX.whole = parts[entity->ext.jointPart.index].rotationAngle;
             if (parent->state == 2)
             {
                 entity->state = 1;
                 entity->subState = 0;
                 entity->ext.greatArmorPart.angle = entity->velX.whole;
                 entity->ext.greatArmorPart.spin = (RandomNumberGenerator() & 0xFF) - 0x80;
-                entity->ext.greatArmorPart.floorY = parent->posY.part16.integer + (s16)camera->yPos.part16.integer + offsets[JOINT(entity)];
+                entity->ext.greatArmorPart.floorY = parent->posY.part16.integer + (s16)camera->yPos.part16.integer + offsets[entity->ext.jointPart.index];
                 entity->accelY.whole = 0x1800;
                 entity->accelX.whole = 0;
                 entity->velX.whole = (RandomNumberGenerator() & 0x3FFF) - 0x2000;
                 entity->velY.whole = 0;
-                entity->timer = timers[JOINT(entity)];
+                entity->timer = timers[entity->ext.jointPart.index];
                 return;
             }
-            if ((parent->ext.joint.hurtMask >> JOINT(entity)) & 1)
+            if ((parent->ext.joint.hurtMask >> entity->ext.jointPart.index) & 1)
             {
-                if (JOINT(entity) == 0)
+                if (entity->ext.jointPart.index == 0)
                     Hit_CheckWithPlayer(&result, entity);
-                else if (JOINT(entity) == 12)
+                else if (entity->ext.jointPart.index == 12)
                 {
                     size = ((entity->timer & 3) + 1) * 14;
                     if (entity->flipX)
                     {
-                        x = Sin(-(parts[JOINT(entity)].rotationAngle + 0x8000) + 0x4000);
-                        y = Sin(-(parts[JOINT(entity)].rotationAngle + 0x8000));
+                        x = Sin(-(parts[entity->ext.jointPart.index].rotationAngle + 0x8000) + 0x4000);
+                        y = Sin(-(parts[entity->ext.jointPart.index].rotationAngle + 0x8000));
                     }
                     else
                     {
-                        x = Sin(parts[JOINT(entity)].rotationAngle + 0xC000);
-                        y = Sin(parts[JOINT(entity)].rotationAngle + 0x8000);
+                        x = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0xC000);
+                        y = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0x8000);
                     }
                     if ((entity->timer & 3) == 0)
                     {
@@ -1279,7 +1258,7 @@ void GreatArmorPart_Update(struct EwramData_EntityData *entity)
         {
             entity->subState++;
             entity->scrollWithBg = 1;
-            if (JOINT(entity) == 12) entity->subState = 10;
+            if (entity->ext.jointPart.index == 12) entity->subState = 10;
         }
         entity->hidden = Entity_GetVisibilityPattern(entity->timer);
         if (entity->timer <= 60)
@@ -1307,7 +1286,7 @@ void GreatArmorPart_Update(struct EwramData_EntityData *entity)
         if (--entity->timer <= 1)
         {
             if (HAS_SPRITE(entity)) ObjAffine_Free(entity->affineIndex);
-            if (JOINT(entity) == 4) PlaySong(SE_ENEMY_DEATH);
+            if (entity->ext.jointPart.index == 4) PlaySong(SE_ENEMY_DEATH);
             EntityDelete(entity);
         }
         else if (!entity->hidden)
@@ -1388,7 +1367,7 @@ void GreatArmorShockwave_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Great Armor body-part helpers 0x0808E94C..0x0808EB3B (same code as the Big Golem helpers in
+/* Great Armor body-part helpers (same code as the Big Golem helpers in
  * enemy/big_golem.c with 0x28-byte parts). */
 
 #define GREAT_ARMOR_PART_COUNT 14
@@ -1464,7 +1443,8 @@ void GreatArmor_RestoreParts(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 8E9E0 | Player_ApplyContactDamage with (attack, 2, 0, 0) at the entity position.
+ * @brief 8E9E0 | Player_ApplyContactDamage with (attack, 2, 0, 0) at the entity
+ * position.
  */
 void GreatArmorShockwave_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -1481,7 +1461,7 @@ void GreatArmorShockwave_DamagePlayerOnContact(struct EwramData_EntityData *enti
 
 /**
  * @brief 8EA10 | Spawn a Effect_UpdateParticle effect (animation 0xF) at (x,
- * y) moving with (velocityX, velocityY) on layer layer.
+ * y) moving with (velocityX, velocityY) on the given layer.
  */
 void GreatArmor_SpawnParticle(s32 x, s32 y, s32 velocityX, s32 velocityY, s32 layer)
 {
@@ -1506,8 +1486,8 @@ void GreatArmor_SpawnParticle(s32 x, s32 y, s32 velocityX, s32 velocityY, s32 la
 }
 
 /**
- * @brief 8EA98 | Spawn a GreatArmorSlashEffect_Update effect (animation 0x10) following
- * entity at the offset of its part 12 (saved in accelX/accelY).
+ * @brief 8EA98 | Spawn a GreatArmorSlashEffect_Update effect (animation 0x10)
+ * following entity at the offset of its part 12 (saved in accelX/accelY).
  */
 void GreatArmorSlashEffect_Spawn(struct EwramData_EntityData *entity, s32 x, s32 y, s32 velocityX, s32 velocityY, s32 layer)
 {
@@ -1536,9 +1516,6 @@ void GreatArmorSlashEffect_Spawn(struct EwramData_EntityData *entity, s32 x, s32
     child->drawFunc = Sprite_DrawEntity;
 }
 
-/* Great Armor helpers 0x0808EB3C..0x0808EC63 (Final Guard and Shadow Knight
- * use the Great Armor functions). */
-
 /**
  * @brief 8EB3C | Follow the parent (unk_500) at the offset of its part 12 plus
  * velX/velY; delete when 0x53D bit 0 is set or the parent is in state 2.
@@ -1559,8 +1536,8 @@ void GreatArmorSlashEffect_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 8EB90 | Player_ApplyContactDamage at the entity position with (attack, 1, 0, 1)
- * for attack 12 (unk_504), else (attack, 0, 0, 0).
+ * @brief 8EB90 | Player_ApplyContactDamage at the entity position with (attack,
+ * 1, 0, 1) for attack 12 (unk_504), else (attack, 0, 0, 0).
  */
 void GreatArmorPart_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -1572,7 +1549,7 @@ void GreatArmorPart_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     contactDamage.reaction = 0;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
-    if ((s8)entity->ext.jointPart.index == 12)
+    if (entity->ext.jointPart.index == 12)
     {
         contactDamage.attributes = 1;
         contactDamage.reaction = 1;
@@ -1596,8 +1573,8 @@ void GreatArmorPart_OnHit(struct EwramData_EntityData *entity, struct EwramData_
 }
 
 /**
- * @brief 8EC08 | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity position
- * (same as Chaos2Part_DamagePlayerOnContact).
+ * @brief 8EC08 | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
+ * position (same as Chaos2Part_DamagePlayerOnContact).
  */
 void GreatArmor_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {

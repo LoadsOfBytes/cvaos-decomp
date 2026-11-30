@@ -63,7 +63,8 @@ static inline u8 *GfxDataK(void *data)
 }
 
 /**
- * @brief Load language-dependent window graphics, supplied tiles/palette and map layer, restore BG2 setup and OR 0xD100 into the window map entries.
+ * @brief Load language-dependent window graphics, supplied tiles/palette and
+ * map layer, restore BG2 setup and OR 0xD100 into the window map entries.
  */
 void TextWindow_LoadBackground(void *tiles, u8 *palette, struct BgMapMetadata *layer)
 {
@@ -99,9 +100,9 @@ void TextWindow_LoadBackground(void *tiles, u8 *palette, struct BgMapMetadata *l
         *map++ |= 0xD100;
 }
 
-/* Advance and clamp the event window opening around its vertical center. */
 /**
- * @brief Add delta to stored opening amount, clamp a local copy to 0..36 and derive window bounds around Y 124; return one at either local limit.
+ * @brief Add delta to stored opening amount, clamp a local copy to 0..36 and
+ * derive window bounds around Y 124; return one at either local limit.
  */
 s32 TextWindow_AdjustOpening(s32 delta)
 {
@@ -120,9 +121,10 @@ s32 TextWindow_AdjustOpening(s32 delta)
     return finished;
 }
 
-/* Close the event display and release its background/input state. */
 /**
- * @brief Disable the event window display state, restore or clear its background under the existing flags and set execution field textWindowPause to 255.
+ * @brief Disable the event window display state, restore or clear its
+ * background under the existing flags and set execution field textWindowPause
+ * to 255.
  */
 void TextWindow_Close(void)
 {
@@ -136,9 +138,9 @@ void TextWindow_Close(void)
     gEwramData->gameState.textWindowPause=255;
 }
 
-/* Prepare a text event window and reset its execution state. */
 /**
- * @brief Prepare the text window graphics state, select its localized command stream and reset the window execution state.
+ * @brief Prepare the text window graphics state, select its localized command
+ * stream and reset the window execution state.
  */
 void TextWindow_Begin(s32 textId)
 {
@@ -451,7 +453,6 @@ s32 TextWindow_Update(void)
     return ret;
 }
 
-/* Scan text commands up to a stop marker, dispatching layout changes. */
 /**
  * @brief Print text from offset up to a stop marker, handling clear and
  * newline commands, with the 12px (mode != 0) or 8px text routines.

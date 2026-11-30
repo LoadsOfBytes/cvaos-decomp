@@ -498,7 +498,7 @@ s32 BgMap_GetBlockTileIndex(struct BgMapMetadata *metadata, u16 tileX, u16 tileY
     }
 
     block -= 1;
-    mask = 3; // TODO: static inline also works
+    mask = 3;
 
     subX = tileX & mask;
     if (flip & 0x4000)
@@ -588,7 +588,9 @@ u32* GetRoomPointer(s32 area, s32 room)
 }
 
 /**
- * @brief Resolve tile coordinates through the map index helper, select raw or cached tile data and XOR the room flip bits; return zero for an invalid map index.
+ * @brief Resolve tile coordinates through the map index helper, select raw or
+ * cached tile data and XOR the room flip bits; return zero for an invalid map
+ * index.
  */
 u32 BgMap_GetTileEntry(struct BgMapMetadata *metadata, u16 tileX, u16 tileY)
 {
@@ -1307,9 +1309,9 @@ s16 Collision_GetPushRight(s32 x, s32 y)
 }
 
 /**
- * @brief For a tile with bit 0 (top surface) at room position (x, y), return the
- * negative distance -(y mod 16) - 1 for a solid 16x16 block (0xFF) or
- * -(y mod 8) - 1 otherwise; 0 when the tile has no top surface.
+ * @brief For a tile with bit 0 (top surface) at room position (x, y), return
+ * the negative distance -(y mod 16) - 1 for a solid 16x16 block (0xFF) or -(y
+ * mod 8) - 1 otherwise; 0 when the tile has no top surface.
  */
 s16 Collision_GetGroundOffset(s32 x, s32 y)
 {
@@ -1436,7 +1438,6 @@ void Collision_SetBlock(s32 x, s32 y)
     x >>= 4;
     y >>= 4;
 
-    // TODO: cleanup
     gEwramData->collisionBlocks[((y << 2) + ((x >> 5) << 9)) >> 2] |= 1 << (x & 0x1F);
     gEwramData->collisionBlocksActive = 1;
 }
@@ -1452,7 +1453,6 @@ void Collision_ClearBlock(s32 x, s32 y)
     x >>= 4;
     y >>= 4;
 
-    // TODO: cleanup
     gEwramData->collisionBlocks[((y << 2) + ((x >> 5) << 9)) >> 2] &= ~(1 << (x & 0x1F));
 }
 

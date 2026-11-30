@@ -146,7 +146,6 @@ void Tsuchinoko_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
     }
 }
 
-/* Tsuchinoko: create an arcing projectile sharing the parent's graphics. */
 /**
  * @brief Spit a falling shot from parent (TsuchinokoShot_Update, attribute 0x40
  * on contact).
@@ -183,12 +182,11 @@ void Tsuchinoko_SpitShot(struct EwramData_EntityData *parent)
     }
 }
 
-/* TsuchinokoShot_EnableHitBoxes (hit boxes, same code as MermanShot_EnableHitBoxes). */
-
 /**
- * @brief A785C | Activate box slot 0xA with TsuchinokoShot_DamagePlayerOnContact / TsuchinokoShot_OnHit and set both
- * boxes to the bytes of 0x0808FCFC (x -4, y -4, w 8, h 8 - not a ROM
- * address); clear flags bits 1 and 2.
+ * @brief A785C | Activate box slot 0xA with
+ * TsuchinokoShot_DamagePlayerOnContact / TsuchinokoShot_OnHit and set both
+ * boxes to the bytes of 0x0808FCFC (x -4, y -4, w 8, h 8 - not a ROM address);
+ * clear flags bits 1 and 2.
  */
 void TsuchinokoShot_EnableHitBoxes(struct EwramData_EntityData *entity)
 {
@@ -247,11 +245,9 @@ void Tsuchinoko_SpawnDroplet(struct EwramData_EntityData *parent)
     }
 }
 
-/* Tsuchinoko helpers 0x080A79D8..0x080A7B53. */
-
 /**
- * @brief A79D8 | Falling projectile with a hit box (Hit_CheckWithPlayer); deleted
- * outside the screen.
+ * @brief A79D8 | Falling projectile with a hit box (Hit_CheckWithPlayer);
+ * deleted outside the screen.
  */
 void TsuchinokoShot_Update(struct EwramData_EntityData *entity)
 {
@@ -286,8 +282,8 @@ s32 TsuchinokoShot_LoadGraphics(struct EwramData_EntityData *entity, struct Ewra
 }
 
 /**
- * @brief A7A54 | Contact: Player_ApplyContactDamage(attack, 0x40, 0, 0), then end
- * (0x53D bit 3).
+ * @brief A7A54 | Contact: Player_ApplyContactDamage(attack, 0x40, 0, 0), then
+ * end (0x53D bit 3).
  */
 void TsuchinokoShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -344,8 +340,8 @@ u8 Tsuchinoko_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief A7B28 | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity position
- * (same as Chaos2Part_DamagePlayerOnContact).
+ * @brief A7B28 | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
+ * position (same as Chaos2Part_DamagePlayerOnContact).
  */
 void Tsuchinoko_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {

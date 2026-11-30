@@ -77,9 +77,9 @@ static inline u8 *ItemInventory_GetCountPtr2(s32 type, s32 index)
     return playerStatus->itemInventory;
 }
 
-/* Add one item to the inventory, capped at nine copies. */
 /**
- * @brief Resolve the one-based item identifier and increment its inventory count below nine; preserve the invalid-type fallback.
+ * @brief Resolve the one-based item identifier and increment its inventory
+ * count below nine; preserve the invalid-type fallback.
  */
 void ItemInventory_AddOneByGlobalId(s32 item)
 {
@@ -89,9 +89,9 @@ void ItemInventory_AddOneByGlobalId(s32 item)
     if (*count < 9) (*count)++;
 }
 
-/* Player_RestoreMPPercent. */
 /**
- * @brief Apply the original signed fixed-point percentage of maximum MP, substitute one for a zero amount and cap only at maximum MP.
+ * @brief Apply the original signed fixed-point percentage of maximum MP,
+ * substitute one for a zero amount and cap only at maximum MP.
  */
 void Player_RestoreMPPercent(s32 percent)
 {
@@ -105,13 +105,10 @@ void Player_RestoreMPPercent(s32 percent)
         gEwramData->playerStatus.currentMP = gEwramData->playerStatus.maxMP;
 }
 
-/* Spawn a pickup-like object at (x, y): graphics 081C15F4 / 0820ED60
- * (palette 7), touch callback Pickup_Collect, box 0x0808FCFC passed by value
- * (x -4, y -4, w 8, h 8); large (frame 0x27, spawnParam1 15, update
- * Pickup_Update) or small (frame 0x28, spawnParam1 3); optionally thrown up. */
-
 /**
- * @brief Create a small or large MP pickup with the existing hit callback, frame, percentage and optional upward velocity; return NULL on allocation failure.
+ * @brief Create a small or large MP pickup with the existing hit callback,
+ * frame, percentage and optional upward velocity; return NULL on allocation
+ * failure.
  */
 struct EwramData_EntityData *Pickup_CreateMana(s32 x, s32 y, s32 large, s32 jump)
 {
@@ -148,12 +145,10 @@ struct EwramData_EntityData *Pickup_CreateMana(s32 x, s32 y, s32 large, s32 jump
     return entity;
 }
 
-/* Falling/settling pickup update (set by Pickup_CreateMana): rise until velY >= 0,
- * then sway down (sine of timer) until the ground (Collision_GetPushUp) is hit,
- * wait 200 frames, blink 64 frames and disappear. */
-
 /**
- * @brief Check player contact, rise then drift down to the ground, wait 200 frames and request deletion after the final 64-frame draw-skip phase.
+ * @brief Falling/settling pickup update (set by Pickup_CreateMana): rise until
+ * velY >= 0, then sway down (sine of timer) until the ground
+ * (Collision_GetPushUp) is hit, wait 200 frames, blink 64 frames and disappear.
  */
 void Pickup_UpdateDriftingMana(struct EwramData_EntityData *entity)
 {
@@ -204,13 +199,11 @@ void Pickup_UpdateDriftingMana(struct EwramData_EntityData *entity)
     }
 }
 
-/* Update of item/pickup objects (Pickup_CreateMana large, Pickup_CreateGold): fall with
- * gravity until the ground (Collision_GetPushUp, probe +8 px for enemyId <= 1),
- * or bob on a sine for enemyId > 4; then wait 300 frames, blink 64 and
- * disappear; states 0x63-0x65 flash the palette. */
-
 /**
- * @brief Check player contact, apply type-dependent falling or bobbing motion, countdown expiration or palette-flash states, and optional animation.
+ * @brief Update of item/pickup objects (Pickup_CreateMana large,
+ * Pickup_CreateGold): fall with gravity until the ground (Collision_GetPushUp,
+ * probe +8 px for enemyId <= 1), or bob on a sine for enemyId > 4; then wait
+ * 300 frames, blink 64 and disappear; states 0x63-0x65 flash the palette.
  */
 void Pickup_Update(struct EwramData_EntityData *entity)
 {
@@ -294,12 +287,9 @@ void Pickup_Update(struct EwramData_EntityData *entity)
         Anim_Update(entity);
 }
 
-/* Spawn an item object at (x, y) from table 085250E4[index] (palette,
- * frame, animated flag): graphics 081C15F4 / 0820ED60, touch callback
- * Pickup_Collect, box 0x1010F8F8 by value (x -8, y -8, w 16, h 16);
- * updated by Pickup_Update. */
 /**
- * @brief Create a table-selected gold pickup with its frame or animation, palette and collection callback; return NULL on entity allocation failure.
+ * @brief Create a table-selected gold pickup with its frame or animation,
+ * palette and collection callback; return NULL on entity allocation failure.
  */
 struct EwramData_EntityData *Pickup_CreateGold(s32 x, s32 y, s32 index)
 {
@@ -390,7 +380,8 @@ static inline s32 LocalId(s32 id)
 }
 
 /**
- * @brief Create gold or an item pickup, resolving type 0xFF through the global item identifier and optionally selecting state 0x63; retain existing index assumptions.
+ * @brief Create gold or an item pickup, resolving type 0xFF through the global
+ * item identifier and optionally selecting state 0x63.
  */
 struct EwramData_EntityData *Pickup_CreateItem(s32 x, s32 y, s32 type, s32 id, s32 hidden)
 {
@@ -433,11 +424,12 @@ done:
     return entity;
 }
 
-/* Item / gold / soul pickup handler (Pickup_Collect). Needs -fno-cse-skip-blocks
- * (Makefile): the target reloads the inventory count after the 0x4EF test. */
-
 /**
- * @brief Apply the pickup type reward, inventory limits, messages, effects and persistence flags; retain the full-inventory path that cancels deletion.
+ * @brief Apply the pickup type reward, inventory limits, messages, effects and
+ * persistence flags; retain the full-inventory path that cancels deletion.
+ *
+ * Needs -fno-cse-skip-blocks (Makefile): the target reloads the inventory
+ * count after the 0x4EF test.
  */
 void Pickup_Collect(struct EwramData_EntityData *e)
 {

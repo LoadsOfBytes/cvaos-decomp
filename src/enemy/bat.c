@@ -65,10 +65,9 @@ void EnemyBatCreate(struct EwramData_EntityData *entity)
     }
 }
 
-/* Bat state machine, reconstructed from original ROM assembly. */
-
 /**
- * @brief Face the target; choose waiting animations until the target enters the lower detection rectangle.
+ * @brief Face the target; choose waiting animations until the target enters the
+ * lower detection rectangle.
  */
 void Bat_UpdateWaiting(struct EwramData_EntityData *entity)
 {
@@ -119,7 +118,8 @@ void Bat_UpdateWaiting(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Run the retreat, approach and sinusoidal flight substates; integrate velocity and acceleration.
+ * @brief Run the retreat, approach and sinusoidal flight substates; integrate
+ * velocity and acceleration.
  */
 void Bat_UpdateFlight(struct EwramData_EntityData *entity)
 {
@@ -202,7 +202,8 @@ void Bat_UpdateFlight(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Drop rewards once, invert the sprite, fall and run the timed fragment effect.
+ * @brief Drop rewards once, invert the sprite, fall and run the timed fragment
+ * effect.
  */
 void Bat_UpdateDeath(struct EwramData_EntityData *entity)
 {
@@ -244,10 +245,9 @@ void EnemyBatUpdate(struct EwramData_EntityData *entity)
     }
 }
 
-/* Bat helpers 0x080AD6AC..0x080AD747. */
-
 /**
- * @brief Start animation 1 once, then advance it. The gameplay meaning of state 4 is unresolved.
+ * @brief Start animation 1 once, then advance it. The gameplay meaning of state
+ * 4 is unresolved.
  */
 void Bat_UpdateState4Animation(struct EwramData_EntityData *entity)
 {
@@ -265,7 +265,8 @@ void Bat_UpdateState4Animation(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Apply damage and enter death state 3 when Enemy_TakeDamage reports death.
+ * @brief Apply damage and enter death state 3 when Enemy_TakeDamage reports
+ * death.
  */
 void Bat_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hitData)
 {
@@ -278,7 +279,8 @@ void Bat_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hitData)
 }
 
 /**
- * @brief Test playerState.enemyTarget in a width-by-height rectangle below the bat, centered horizontally.
+ * @brief Test playerState.enemyTarget in a width-by-height rectangle below the
+ * bat, centered horizontally.
  */
 s32 Bat_IsTargetBelow(struct EwramData_EntityData *entity, u16 width, u16 height)
 {

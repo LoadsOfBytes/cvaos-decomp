@@ -46,13 +46,13 @@ enum {
 };
 
 /**
- * @brief 74910 | Winged Skeleton update (as EnemyMedusaHeadUpdate): a
- * skeleton (states 0 / 1, WingedSkeleton_UpdateFly / WingedSkeleton_UpdateAttack) dies off screen
- * (state 2, WingedSkeleton_SpawnDeathPieces when HP is gone) and then decrements the count of
- * its spawner (unk_4FC, enemyId 0x14); the spawner (state 3) with 1/32
- * chance creates one below the limit spawnParam0: x off the room edge farther
- * from the player, y above / below / in the view depending on the vertical
- * camera speed of bgInfo[1].
+ * @brief 74910 | Winged Skeleton update (as EnemyMedusaHeadUpdate): a skeleton
+ * (states 0 / 1, WingedSkeleton_UpdateFly / WingedSkeleton_UpdateAttack) dies
+ * off screen (state 2, WingedSkeleton_SpawnDeathPieces when HP is gone) and
+ * then decrements the count of its spawner (unk_4FC, enemyId 0x14); the spawner
+ * (state 3) with 1/32 chance creates one below the limit spawnParam0: x off the
+ * room edge farther from the player, y above / below / in the view depending on
+ * the vertical camera speed of bgInfo[1].
  */
 void EnemyWingedSkeletonUpdate(struct EwramData_EntityData *entity)
 {
@@ -284,8 +284,8 @@ void EnemyWingedSkeletonCreate(struct EwramData_EntityData *entity)
     }
 
 /**
- * @brief Flight state machine (state 0): fly across the view toward the target and
- * turn; start the throw (state 1) when the target is roughly diagonal.
+ * @brief Flight state machine (state 0): fly across the view toward the target
+ * and turn; start the throw (state 1) when the target is roughly diagonal.
  */
 void WingedSkeleton_UpdateFly(struct EwramData_EntityData *entity)
 {
@@ -358,11 +358,11 @@ void WingedSkeleton_UpdateFly(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 75078 | Winged Skeleton attack sub-state machine (subState): animation 5
- * (player farther than 0x50) or 6, then on frame 3 of the throw animation
- * spawn the projectile WingedSkeleton_ThrowShot (song 0x85); states 10..12 do the same
- * with animation 7. When the animation ends (animDone) animation 1 is set
- * and the main state returns to 0 with sub-state 4.
+ * @brief 75078 | Winged Skeleton attack sub-state machine (subState): animation
+ * 5 (player farther than 0x50) or 6, then on frame 3 of the throw animation
+ * spawn the projectile WingedSkeleton_ThrowShot (song 0x85); states 10..12 do
+ * the same with animation 7. When the animation ends (animDone) animation 1 is
+ * set and the main state returns to 0 with sub-state 4.
  */
 void WingedSkeleton_UpdateAttack(struct EwramData_EntityData *entity)
 {
@@ -424,11 +424,9 @@ void WingedSkeleton_UpdateAttack(struct EwramData_EntityData *entity)
     }
 }
 
-/* WingedSkeleton_OnHit (hit). */
-
 /**
- * @brief 751B4 | Hit: flash (hitFlashTimer = 8), subtract the damage from the HP
- * and show it; at HP <= 0 die (Enemy_DropRewards, song 0x6B, palette into
+ * @brief 751B4 | Hit: flash (hitFlashTimer = 8), subtract the damage from the
+ * HP and show it; at HP <= 0 die (Enemy_DropRewards, song 0x6B, palette into
  * 0x53E bits 3-6, timer 40, state 2).
  */
 void WingedSkeleton_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
@@ -496,12 +494,12 @@ void WingedSkeleton_ThrowShot(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 75314 | Projectile spawned by WingedSkeleton_ThrowShot: while flying the hit
- * box cycles through three boxes (0x0404FC00 / 0x0404F00C / 0x0404E418)
- * and it moves with Entity_MoveWithPointCollision (0x10000, -0x20000), testing contact
- * (Hit_CheckWithPlayer); on landing (bits 0-2) it lies 60 frames with its box
- * disabled, blinking (Entity_GetVisibilityPattern -> hidden) for the last 40. Deleted
- * off screen or at the end.
+ * @brief 75314 | Projectile spawned by WingedSkeleton_ThrowShot: while flying
+ * the hit box cycles through three boxes (0x0404FC00 / 0x0404F00C / 0x0404E418)
+ * and it moves with Entity_MoveWithPointCollision (0x10000, -0x20000), testing
+ * contact (Hit_CheckWithPlayer); on landing (bits 0-2) it lies 60 frames with
+ * its box disabled, blinking (Entity_GetVisibilityPattern -> hidden) for the
+ * last 40. Deleted off screen or at the end.
  */
 void WingedSkeletonShot_Update(struct EwramData_EntityData *entity)
 {
@@ -585,10 +583,9 @@ void WingedSkeleton_SpawnDeathPieces(struct EwramData_EntityData *owner)
     }
 }
 
-/* Winged Skeleton helpers 0x080754E0..0x0807565F. */
-
 /**
- * @brief 754E0 | Load the graphics of the Winged Skeleton; 0 when no slot is free.
+ * @brief 754E0 | Load the graphics of the Winged Skeleton; 0 when no slot is
+ * free.
  */
 u8 WingedSkeleton_LoadGraphics(struct EwramData_EntityData *entity)
 {
@@ -603,8 +600,8 @@ u8 WingedSkeleton_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 7552C | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity position
- * (same as Chaos2Part_DamagePlayerOnContact).
+ * @brief 7552C | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
+ * position (same as Chaos2Part_DamagePlayerOnContact).
  */
 void WingedSkeleton_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -612,8 +609,8 @@ void WingedSkeleton_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 75558 | Give child the Winged Skeleton graphics (palette row of entity),
- * animation 8; 0 when no graphics slot is free.
+ * @brief 75558 | Give child the Winged Skeleton graphics (palette row of
+ * entity), animation 8; 0 when no graphics slot is free.
  */
 s32 WingedSkeletonShot_LoadGraphics(struct EwramData_EntityData *entity, struct EwramData_EntityData *child)
 {
@@ -629,7 +626,8 @@ s32 WingedSkeletonShot_LoadGraphics(struct EwramData_EntityData *entity, struct 
 }
 
 /**
- * @brief 755A8 | Register the hit box 0x0404FC00 (contact WingedSkeletonShot_DamagePlayerOnContact).
+ * @brief 755A8 | Register the hit box 0x0404FC00 (contact
+ * WingedSkeletonShot_DamagePlayerOnContact).
  */
 void WingedSkeletonShot_EnableHitBoxes(struct EwramData_EntityData *entity)
 {

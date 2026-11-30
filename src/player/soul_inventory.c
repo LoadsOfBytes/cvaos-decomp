@@ -612,7 +612,6 @@ void SoulInventory_TransferSecondGroupTotalToFirstGroupTotal(s32 soulType, s32 s
  */
 u32 SoulInventory_GetFirstGroupSoulTotal(s32 soulType, s32 soulIndex)
 {
-    // TODO: likely an inline for SoulInventory_GetFirstGroupSoulTotalDifferent and SoulInventory_AddAmountToFirstGroupTotal
     u32 soulInventoryFirstGroupAmount;
     u8 *soulInventoryFirstGroup;
 
@@ -654,7 +653,6 @@ u8* SoulInventory_GetInventoryFirstGroupPointer(s32 soulType)
  */
 void SoulInventory_SetFirstGroupSoulTotal(s32 soulType, s32 soulIndex, s8 newSoulAmount)
 {
-    // TODO: likely an inline for SoulInventory_AddAmountToFirstGroupTotal
     u8 *soulInventoryFirstGroupLower;
     u8 *soulInventoryFirstGroupUpper;
 
@@ -676,9 +674,9 @@ void SoulInventory_SetFirstGroupSoulTotal(s32 soulType, s32 soulIndex, s8 newSou
 }
 
 /**
- * @brief Return the bit for ability index n in playerStatus.abilityFlags. Index 3
- * gates Soma_TryStartDiveAttack; indices 0, 1, 2 and 4 gate other
- * Soma movement inputs.
+ * @brief Return the bit for ability index n in playerStatus.abilityFlags. Index
+ * 3 gates Soma_TryStartDiveAttack; indices 0, 1, 2 and 4 gate other Soma
+ * movement inputs.
  */
 u8 Player_HasAbility(s32 ability)
 {
@@ -719,7 +717,8 @@ const u8 sSoulPickupPalettes[] = {
 };
 
 /**
- * @brief Return the shared pickup/effect palette for the supplied soul kind from the existing four-entry table; preserve unchecked indexing.
+ * @brief Return the shared pickup/effect palette for the supplied soul kind
+ * from the existing four-entry table; preserve unchecked indexing.
  */
 u8 Soul_GetPickupPalette(s32 soulType)
 {
@@ -735,7 +734,6 @@ u8 Soul_GetPickupPalette(s32 soulType)
  */
 u8* SoulInventory_GetInventoryPointer(u8 soulGroupOffset, s32 soulType)
 {
-    // TODO: inline? looks similar to several functions above
     struct PlayerStatus *status;
     u8 *soulInventory;
 
@@ -773,7 +771,6 @@ u8* SoulInventory_GetInventoryPointer(u8 soulGroupOffset, s32 soulType)
  */
 u8 SoulInventory_GetGroupSoulTotal(u8 soulGroupOffset, s32 soulType, s32 soulIndex)
 {
-    // TODO: inline? looks similar to several functions above
     struct PlayerStatus *status;
     u8 soulInventoryAmount;
     u8 *soulInventory;
@@ -826,7 +823,6 @@ u8 SoulInventory_GetGroupSoulTotal(u8 soulGroupOffset, s32 soulType, s32 soulInd
  */
 void SoulInventory_SetGroupTotalAmount(u8 soulGroupOffset, s32 soulType, s32 soulIndex, s8 newSoulAmount)
 {
-    // TODO: inline? looks similar to several functions above
     struct PlayerStatus *status;
     u8 *soulInventory;
 
@@ -929,8 +925,8 @@ void SaveLink_DetachFromSource(void)
 }
 
 /**
- * @brief Mark the loaded slot as a copy of source (slotLinks[0] = source, no copy
- * link) and move every soul count of the first group into the second
+ * @brief Mark the loaded slot as a copy of source (slotLinks[0] = source, no
+ * copy link) and move every soul count of the first group into the second
  * group.
  */
 void SaveLink_AttachToSource(u8 sourceLink)
@@ -956,7 +952,8 @@ void SaveLink_AttachToSource(u8 sourceLink)
 }
 
 /**
- * @brief If the soul total is zero, clear a matching red/blue/yellow equipped soulIndex+1; retain the existing type dispatch.
+ * @brief If the soul total is zero, clear a matching red/blue/yellow equipped
+ * soulIndex+1.
  */
 void SoulInventory_UnequipIfUnowned(s32 soulType, s32 soulIndex)
 {
@@ -993,7 +990,8 @@ void SoulInventory_UnequipIfUnowned(s32 soulType, s32 soulIndex)
 }
 
 /**
- * @brief Add only positive amounts to the cumulative collected-soul total and cap it at 999 using the existing field arithmetic.
+ * @brief Add only positive amounts to the cumulative collected-soul total and
+ * cap it at 999 using the existing field arithmetic.
  */
 void SoulInventory_AddCollectedTotal(s32 amount)
 {
@@ -1008,7 +1006,8 @@ void SoulInventory_AddCollectedTotal(s32 amount)
 }
 
 /**
- * @brief Count distinct owned souls in types zero through two and return count*1000 divided by their total entry count; exclude ability souls.
+ * @brief Count distinct owned souls in types zero through two and return
+ * count*1000 divided by their total entry count; exclude ability souls.
  */
 s32 SoulInventory_GetCompletionTenths(void)
 {

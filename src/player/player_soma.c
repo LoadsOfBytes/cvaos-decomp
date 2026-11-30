@@ -98,9 +98,8 @@ void Player_InitNewGameIfNeeded(void)
 }
 
 /**
- * @brief Initialize the character-0 player entity graphics, palette,
- * animation, body box, draw callback and contact setup. Entry 0
- * of sPlayerInitFuncs; preserve the existing animation-mode sequence.
+ * @brief Initialize the character-0 player entity graphics, palette, animation,
+ * body box, draw callback and contact setup. Entry 0 of sPlayerInitFuncs.
  */
 void Soma_InitEntity(struct EwramData_EntityData *entity)
 {
@@ -135,9 +134,8 @@ void Soma_InitEntity(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Initialize the character-1 player entity, level/equipment,
- * graphics, palettes and linked weapon setup. Entry 1 of
- * sPlayerInitFuncs; preserve resource order and fixed entity slot use.
+ * @brief Initialize the character-1 player entity, level/equipment, graphics,
+ * palettes and linked weapon setup. Entry 1 of sPlayerInitFuncs.
  */
 void Julius_InitEntity(struct EwramData_EntityData *entity)
 {
@@ -186,9 +184,6 @@ void Julius_InitEntity(struct EwramData_EntityData *entity)
     gEwramData->playerState.whipChain = Whip_CreateChain(0x01300000, 0, sJuliusGfx, PLAYER_JULIUS_OVERLAY(entity));
     Whip_DeactivateChain(gEwramData->playerState.whipChain);
 }
-
-// Soma_InitEntity, Julius_InitEntity
-// Soma_Update, Julius_Update
 
 /**
  * @brief 1487C | Create the player entity for the current character
@@ -594,20 +589,13 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Resolve Soma collision against the tile map, carrying-object
- * callbacks and moving platforms through the existing inline
- * reconstruction. Preserve all narrow probes and macro boundaries.
+ * @brief Resolve Soma collision against the tile map, carrying-object callbacks
+ * and moving platforms through the existing inline reconstruction.
  */
 void Soma_ResolveWorldCollision(struct EwramData_EntityData *entity)
 {
     PlayerCollision(entity);
 }
-
-/* Soma bat-form exit collision (floor probe at y + 7, two ceiling probes,
- * walls from the offset table at sSomaOffsets with bounce). Helpers copied
- * from this file. */
-
-/* Function table of the object in solidObject (pointer at its unk_4F4). */
 
 /**
  * @brief Push the player out of terrain when leaving bat state 8:
@@ -891,9 +879,6 @@ void Soma_ResolveBatFormCollision(struct EwramData_EntityData *entity)
     }
 }
 
-/* Soma_TryCeilingImpact; animation
- * block as in Soma_InitEntity (this file). */
-
 /**
  * @brief Called after a ceiling correction while rising. When velY is at
  * least 0x4F000 upward with flag 0x10 but not 0x80, play sound 0xB8,
@@ -1022,14 +1007,10 @@ static inline void SetBox(struct EwramData_EntityData *entity, s16 n)
     HitBox_SetBody(entity, &box);
 }
 
-/* Handle the observed flag-dependent state, box, sound and motion changes.
- * Keep the zero assignment after the flag update and its r4 lifetime across
- * the calls: moving or folding it changes agbcc instruction ordering.
- * Matching output does not establish original source spelling. */
 /**
- * @brief Update state 7: end on flag 0x400000; on contact flag 0x80000
- * rebound upward (velY -0x38000), set flag 8, clear flag 4, play
- * sound 0xB9 and return to state 0; otherwise set actionLockFlags |= 4.
+ * @brief Update state 7: end on flag 0x400000; on contact flag 0x80000 rebound
+ * upward (velY -0x38000), set flag 8, clear flag 4, play sound 0xB9 and return
+ * to state 0; otherwise set actionLockFlags |= 4.
  */
 void Soma_UpdateDiveAttack(struct EwramData_EntityData *entity)
 {
@@ -1054,9 +1035,9 @@ void Soma_UpdateDiveAttack(struct EwramData_EntityData *entity)
         gEwramData->playerState.actionLockFlags |= 4;
 }
 
-/* Soma_UpdateVerticalMovement, decompiled from the original assembly (Soma variant of the
- * vertical physics; Julius uses Julius_UpdateVerticalMovement). 0x08018B98 is only the target
- * of a far jump inside this function. */
+/* Soma_UpdateVerticalMovement (Soma variant of the vertical physics; Julius
+ * uses Julius_UpdateVerticalMovement). 0x08018B98 is only the target of a far
+ * jump inside this function. */
 
 /* Function table of the object in solidObject (pointer at its unk_4F4). */
 
@@ -1345,7 +1326,6 @@ void Soma_UpdateVerticalMovement(struct EwramData_EntityData *entity)
     }
 }
 
-/* Soma_TryAirJump. */
 /**
  * @brief Used by Soma_HandleJumpInput: when the jump button is pressed in the
  * air state (flag 0x800000 or not 0x04000004) start the extra jump with
@@ -1382,8 +1362,6 @@ s32 Soma_TryAirJump(struct EwramData_EntityData *entity)
     }
     return 0;
 }
-
-/* Soma_HandleJumpInput. */
 
 /**
  * @brief Process drop-through, ordinary jump, ability-gated high jump
@@ -1467,9 +1445,6 @@ void Soma_HandleJumpInput(struct EwramData_EntityData *entity)
     }
     Soma_TryStartDiveAttack(entity);
 }
-
-/* Soma_UpdateJumpControl; unk_4F4 is
- * read from the entity each time (as in Julius_UpdateJumpControl). */
 
 /**
  * @brief Apply held/released-jump vertical control and existing ability
@@ -1635,10 +1610,6 @@ void Soma_CastEquippedRedSoul(struct EwramData_EntityData *entity, s32 noAnim)
     entity->state = 2;
 }
 
-/* Soma_HandleWeaponAttackInput. */
-/* Animation switch as in Soma_UpdateStatusReaction with the hitbox table as parameter; the
- * u8 anim parameter is needed for the original register allocation. */
-
 /**
  * @brief On a permitted attack request with no active attack entity,
  * start the weapon helper and choose standing/crouching/air animation
@@ -1675,9 +1646,6 @@ void Soma_HandleWeaponAttackInput(struct EwramData_EntityData *entity)
     entity->ext.player.actionFlags |= 0x20;
     entity->state = 1;
 }
-
-/* Soma_UpdateKnockback (Soma_UpdateKnockbackFromImpulse
- * without the animation switch). */
 
 /**
  * @brief Update damage-reaction state 13: damp horizontal motion without
@@ -1725,9 +1693,6 @@ void Soma_UpdateKnockback(struct EwramData_EntityData *entity)
     Soma_UpdateVerticalMovement(entity);
     Soma_HandleBlueSoulInput(entity);
 }
-
-/* Soma_UpdateKnockbackFromImpulse; animation
- * block as in Soma_TryCeilingImpact, velocity stop as in Julius_UpdateKnockback. */
 
 /**
  * @brief Update damage-reaction state 14, entered with stored external
@@ -2052,7 +2017,6 @@ void Soma_UpdateBatForm(struct EwramData_EntityData *entity)
 
 /* Function table of the object in solidObject (pointer at its unk_4F4). */
 
-#define B53E(e) (*((u8 *)(e) + 0x5A))
 
 static inline void SetAnim2(struct EwramData_EntityData *entity, u8 anim, s32 flag)
 {
@@ -2232,13 +2196,10 @@ void Soma_UpdateTransformationDash(struct EwramData_EntityData *entity)
     }
 }
 
-/* Soma_StartDeath (same as
- * Julius_StartDeath with animation 0x33). */
-
 /**
- * @brief Enter death state 16 from the main update when HP is nonpositive:
- * set the scene flags, animation 0x33, stop blue souls and apply
- * the existing recoil velocity, hit flags and sound.
+ * @brief Enter death state 16 from the main update when HP is nonpositive: set
+ * the scene flags, animation 0x33, stop blue souls and apply the existing
+ * recoil velocity, hit flags and sound.
  */
 void Soma_StartDeath(struct EwramData_EntityData *entity)
 {
@@ -2263,9 +2224,6 @@ void Soma_StartDeath(struct EwramData_EntityData *entity)
     }
     PlaySong(0x197);
 }
-
-/* Player_UpdateDeath; sign-change
- * stop as in Julius_UpdateAbilityDash. */
 
 /**
  * @brief Shared Soma/Julius death state 16: decelerate X/Y without
@@ -2351,8 +2309,7 @@ static inline s32 TryBackdash(struct EwramData_EntityData *entity)
 
 #define DUST_SIDE (!gEwramData->playerState.player->flipX)
 
-/* These inline boundaries keep address temporaries separate during allocation.
- * A matching reconstruction does not establish the original helper layout. */
+/* These inline boundaries keep address temporaries separate during allocation. */
 static inline u16 GetDamageType(struct EwramData *data)
 {
     return data->playerState.hitReaction;
@@ -3124,10 +3081,6 @@ static inline struct EwramData_EntityData *ReadPlayer(struct EwramData *ew)
     u8 *address = (u8 *)ew + offset;
     return *(struct EwramData_EntityData **)address;
 }
-/* Return a player-relative Y coordinate selected by the observed flags.
- * The getter's short address/offset bindings preserve the separate slot
- * loads and address calculations in the original instructions. They are
- * compiler constraints, not evidence for original source organization. */
 /**
  * @brief Return the y position above the player head for damage numbers and
  * status icons (lower in the small and crouching states).
@@ -3151,9 +3104,10 @@ s16 Player_GetOverheadY(void)
     return y;
 }
 
-/* Player_StartScriptedAnimation: start a scripted player animation (Soma or other character) with velocity. */
 /**
- * @brief Return one if the player is dead; otherwise select the character-dependent animation under existing guards and set scripted state, facing flags and velocity, returning zero.
+ * @brief Return one if the player is dead; otherwise select the character-
+ * dependent animation under existing guards and set scripted state, facing
+ * flags and velocity, returning zero.
  */
 s32 Player_StartScriptedAnimation(u16 anim, u16 flags, s32 velX, s32 velY)
 {

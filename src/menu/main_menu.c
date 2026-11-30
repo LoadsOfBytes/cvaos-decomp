@@ -29,7 +29,6 @@
 #include "data/data_118B48.h"
 #include "constants/game_flags.h"
 
-// TODO: HudMap_WriteTiles is implicitly called in other files, except this one
 
 /**
  * @brief Unreferenced: enable window 0 over (x1..x2, y1..y2) with a pulsing
@@ -1137,8 +1136,8 @@ void MainMenu_ShowCopySlots(struct EwramData_EntityData *entity, s32 srcSlot, s3
 }
 
 /**
- * @brief Init entry 0 of sMainMenuSubmenuInitFuncs: read the current slot header and
- * show the slot information for the game-start submenu.
+ * @brief Init entry 0 of sMainMenuSubmenuInitFuncs: read the current slot
+ * header and show the slot information for the game-start submenu.
  */
 void MainMenu_InitGameStart(struct EwramData_EntityData *entity)
 {
@@ -1159,8 +1158,8 @@ void MainMenu_InitGameStart(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Update entry 0 of sMainMenuSubmenuUpdateFuncs: choose a slot, then load it or
- * start a new game (Game_ResetProgressForNewGame). Return -1 to go
+ * @brief Update entry 0 of sMainMenuSubmenuUpdateFuncs: choose a slot, then
+ * load it or start a new game (Game_ResetProgressForNewGame). Return -1 to go
  * back, 1 or a negative mode code to leave the main menu.
  */
 s32 MainMenu_UpdateGameStart(struct EwramData_EntityData *entity)
@@ -1380,8 +1379,8 @@ s32 MainMenu_UpdateGameStart(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Init entry 1 of sMainMenuSubmenuInitFuncs: show the source/destination slot
- * information for the data-copy submenu.
+ * @brief Init entry 1 of sMainMenuSubmenuInitFuncs: show the source/destination
+ * slot information for the data-copy submenu.
  */
 void MainMenu_InitDataCopy(struct EwramData_EntityData *entity)
 {
@@ -1434,8 +1433,8 @@ void MainMenu_InitDataCopy(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Update entry 1 of sMainMenuSubmenuUpdateFuncs: choose source and destination
- * slots, confirm with messages and copy with SaveData_CopySlot.
+ * @brief Update entry 1 of sMainMenuSubmenuUpdateFuncs: choose source and
+ * destination slots, confirm with messages and copy with SaveData_CopySlot.
  */
 s32 MainMenu_UpdateDataCopy(struct EwramData_EntityData *entity)
 {
@@ -1588,8 +1587,8 @@ s32 MainMenu_UpdateDataCopy(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Update entry 2 of sMainMenuSubmenuUpdateFuncs: choose a slot, confirm with
- * messages and delete it with SaveData_DeleteSlot.
+ * @brief Update entry 2 of sMainMenuSubmenuUpdateFuncs: choose a slot, confirm
+ * with messages and delete it with SaveData_DeleteSlot.
  */
 s32 MainMenu_UpdateDataDelete(struct EwramData_EntityData *entity)
 {
@@ -1979,8 +1978,8 @@ s32 SaveSelect_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Init entry 2 of sMainMenuSubmenuInitFuncs: show the slot information for the
- * data-delete submenu.
+ * @brief Init entry 2 of sMainMenuSubmenuInitFuncs: show the slot information
+ * for the data-delete submenu.
  */
 void MainMenu_InitDataDelete(struct EwramData_EntityData *entity)
 {
@@ -2073,11 +2072,10 @@ const u8 sNameCodeNoSoul[8] = {
  * indexing it through this view gives the original base + 0x94 + i order. */
 struct EwramPlayerName { u8 pad[0x94]; u8 name[8]; };
 
-// Matches (from decomp.me scratch vf8yR, 96.51 %: goto loops, name view)
 /**
- * @brief Name entry keyboard: move on the 9x4 grid, A types a character (up
- * to eight), L/R move the text cursor, B deletes; return 1 when done,
- * -1 when cancelled.
+ * @brief Name entry keyboard: move on the 9x4 grid, A types a character (up to
+ * eight), L/R move the text cursor, B deletes; return 1 when done, -1 when
+ * cancelled.
  */
 s32 MainMenu_UpdateNameEntry(struct EwramData_EntityData *entity)
 {

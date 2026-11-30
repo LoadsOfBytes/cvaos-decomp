@@ -38,7 +38,6 @@ extern u32 (*const sEventSceneUpdateFuncs[])(struct EwramData_EntityData *entity
 
 void ObjectTable_UpdateAnimation(struct EwramData_EntityData *entity);
 
-/* Shop screen entry, category selection and return to the room. */
 /**
  * @brief In-game sub-mode 9: shop entry, category selection (buy/sell), the
  * item list and the return to the room. Return nonzero when done.
@@ -142,8 +141,7 @@ s32 Shop_Update(struct GameState *context)
         break;
     case 10:
         if (++gDisplayRegisters.bldY == 16) {
-            /* agbcc otherwise swaps the table/index registers. This binding
-             * preserves ROM identity; it does not establish original spelling. */
+            /* agbcc otherwise swaps the table/index registers. */
             register struct BgMapMetadata **table asm("r0"); /* FAKEMATCH: pinned register */
             s32 index;
             menu->state = menu->subState + 1;
@@ -197,15 +195,11 @@ s32 Shop_Update(struct GameState *context)
     return result;
 }
 
-/* Object 0x20 0x0805B42C..0x0805B5E7. */
-
-/* Create / update of the variants of object 0x20. */
-
 /**
  * @brief 5B42C | Object 0x20 create. Deleted unless (HP > 0 or stateFlags bit
- * 0x200000), unk_8E_7 clear and (Soma or stateFlags bit 0x8000); runs the create
- * of its variant, then (unless 0x53D bit 3 is set) sets stateFlags bit 0x200,
- * stores itself in sceneController and releases the player input.
+ * 0x200000), unk_8E_7 clear and (Soma or stateFlags bit 0x8000); runs the
+ * create of its variant, then (unless 0x53D bit 3 is set) sets stateFlags bit
+ * 0x200, stores itself in sceneController and releases the player input.
  */
 void EventSceneControllerCreate(struct EwramData_EntityData *entity)
 {
@@ -270,13 +264,10 @@ void EventSceneControllerUpdate(struct EwramData_EntityData *entity)
     }
 }
 
-/* Small helpers 0x0805B5E8..0x0805B8F3 (player-relative checks, sound,
- * entity setup from the table sObjectTableGraphics). */
-
 /**
- * @brief 5B5E8 | Create an entity running ObjectTable_UpdateAnimation, set up from entry
- * kind of sObjectTableGraphics (layer 0x11, 0x53D bit 1); NULL on failure (the
- * entity is then deleted twice, as in the original).
+ * @brief 5B5E8 | Create an entity running ObjectTable_UpdateAnimation, set up
+ * from entry kind of sObjectTableGraphics (layer 0x11, 0x53D bit 1); NULL on
+ * failure (the entity is then deleted twice, as in the original).
  */
 struct EwramData_EntityData *Entity_CreateFromObjectTable(s32 kind)
 {
@@ -298,7 +289,9 @@ struct EwramData_EntityData *Entity_CreateFromObjectTable(s32 kind)
 }
 
 /**
- * @brief Clear interaction flags, restore the existing input gate, store the deletion request, close text for a negative signed state and reset rendering/conversation state.
+ * @brief Clear interaction flags, restore the existing input gate, store the
+ * deletion request, close text for a negative signed state and reset
+ * rendering/conversation state.
  */
 void Interaction_End(struct EwramData_EntityData *entity, s32 deleteEntity)
 {
@@ -318,7 +311,8 @@ void Interaction_End(struct EwramData_EntityData *entity, s32 deleteEntity)
 }
 
 /**
- * @brief Reset interaction progress, set interaction flag 1, begin the text window and clear the existing input gate; return one.
+ * @brief Reset interaction progress, set interaction flag 1, begin the text
+ * window and clear the existing input gate; return one.
  */
 s32 Interaction_BeginText(s32 textId)
 {
@@ -332,7 +326,8 @@ s32 Interaction_BeginText(s32 textId)
 }
 
 /**
- * @brief Clear interaction flag 1, set the existing input gate and mark caller record byte 4 as one; return the gate setter result.
+ * @brief Clear interaction flag 1, set the existing input gate and mark caller
+ * record byte 4 as one; return the gate setter result.
  */
 s32 Interaction_EndAndMarkRecord(u8 *record)
 {
@@ -345,7 +340,8 @@ s32 Interaction_EndAndMarkRecord(u8 *record)
 }
 
 /**
- * @brief Advance animation only; used as the update callback by Entity_CreateFromObjectTable.
+ * @brief Advance animation only; used as the update callback by
+ * Entity_CreateFromObjectTable.
  */
 void ObjectTable_UpdateAnimation(struct EwramData_EntityData *entity)
 {
@@ -372,8 +368,8 @@ s32 Entity_SetupFromObjectTable(struct EwramData_EntityData *entity, s32 kind)
 }
 
 /**
- * @brief 5B7BC | 1 when the player (playerState.player) faces target: the player is
- * left of it and not flipped, or right of/level with it and flipped.
+ * @brief 5B7BC | 1 when the player (playerState.player) faces target: the
+ * player is left of it and not flipped, or right of/level with it and flipped.
  */
 u8 Player_IsFacingEntity(struct EwramData_EntityData *target)
 {
@@ -397,8 +393,8 @@ u8 Player_IsFacingEntity(struct EwramData_EntityData *target)
 
 /**
  * @brief 5B814 | Horizontal position of the player relative to the window
- * [centerX - outerWidth / 2, +outerWidth): 1 outside it; inside it -1 when within
- * innerWidth / 2 of centerX's left side, else 0. (Hypothesis from the
+ * [centerX - outerWidth / 2, +outerWidth): 1 outside it; inside it -1 when
+ * within innerWidth / 2 of centerX's left side, else 0. (Hypothesis from the
  * arithmetic.)
  */
 s32 Player_GetZoneAroundX(u16 centerX, u16 innerWidth, u16 outerWidth)
@@ -433,9 +429,10 @@ void Sound_Play(u16 song)
 
 /**
  * @brief Init of event scene variant 30 (Object 0x20 spawnParam0 = 30,
- * sEventSceneCreateFuncs[30]). Set STATE_ENDING_SCENE, STATE_HUD_HIDDEN and STATE_EVENT_RUNNING, call
- * Hud_ClearGraphics, play song 0x1000 and place the player at (0x78,
- * 0x50) with zero velocity (integer parts) and 0x53C bit 5 set.
+ * sEventSceneCreateFuncs[30]). Set STATE_ENDING_SCENE, STATE_HUD_HIDDEN and
+ * STATE_EVENT_RUNNING, call Hud_ClearGraphics, play song 0x1000 and place the
+ * player at (0x78, 0x50) with zero velocity (integer parts) and 0x53C bit 5
+ * set.
  */
 void EventSceneEnding_Init(void)
 {

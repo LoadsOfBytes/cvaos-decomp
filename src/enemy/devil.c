@@ -59,11 +59,11 @@ enum {
 };
 
 /**
- * @brief 8F964 | Devil update (pattern of EnemyKillerFishUpdate): wake when
- * on screen, states 0 / 1 (Devil_UpdateApproach / Devil_UpdateAttack), 2 dying, 3
+ * @brief 8F964 | Devil update (pattern of EnemyKillerFishUpdate): wake when on
+ * screen, states 0 / 1 (Devil_UpdateApproach / Devil_UpdateAttack), 2 dying, 3
  * (Devil_UpdateHover + animation); contact test unless dying or unk_50A is set.
- * The original compares the frame against an uninitialised "previous
- * frame" register before calling Entity_UpdateBoxes.
+ * The original compares the frame against an uninitialised "previous frame"
+ * register before calling Entity_UpdateBoxes.
  */
 void EnemyDevilUpdate(struct EwramData_EntityData *entity)
 {
@@ -101,7 +101,8 @@ void EnemyDevilUpdate(struct EwramData_EntityData *entity)
         Hit_CheckWithPlayer(&result, entity);
 }
 
-/* Devil create: allocates the 8-joint skeleton and one part entity per joint. */
+/* Devil create: allocates the 8-joint skeleton and one part entity per
+ * joint. */
 
 void EnemyDevilCreate(struct EwramData_EntityData *entity)
 {
@@ -521,11 +522,11 @@ static inline void DevilStep(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Attack state machine (state 1): types other than 0x30 randomly raise the
- * wings and throw a projectile at the target (DevilProjectile_Spawn, sound
- * 0x78; types 0x48 / 0x66 first show DevilChargeEffect_Spawn above the
- * head); otherwise a wing-beat lunge. Both end in state 0 aimed at a new
- * point beside the target.
+ * @brief Attack state machine (state 1): types other than 0x30 randomly raise
+ * the wings and throw a projectile at the target (DevilProjectile_Spawn, sound
+ * 0x78; types 0x48 / 0x66 first show DevilChargeEffect_Spawn above the head);
+ * otherwise a wing-beat lunge. Both end in state 0 aimed at a new point beside
+ * the target.
  */
 void Devil_UpdateAttack(struct EwramData_EntityData *entity)
 {
@@ -798,15 +799,11 @@ void Devil_UpdateHover(struct EwramData_EntityData *entity)
     }
 }
 
-/* Load the graphics 081CC014 / 08220A38 with the palette variant of
- * 0820A9A0 chosen by the type byte (0x30, 0x68, 0x48, 0x66 -> 2, 3, 0, 1;
- * other types keep basePalette) and draw with Devil_Draw; 0 when the graphics
- * are not loaded. */
-
 /**
- * @brief Load the Devil graphics and the palette variant of its enemy ID (0x30,
- * 0x68, ...) and attach the sprite set; return 0 when no graphics slot is
- * free, else 1.
+ * @brief Load the graphics 081CC014 / 08220A38 with the palette variant of
+ * 0820A9A0 chosen by the type byte (0x30, 0x68, 0x48, 0x66 -> 2, 3, 0, 1; other
+ * types keep basePalette) and draw with Devil_Draw; 0 when the graphics are not
+ * loaded.
  */
 u8 Devil_LoadGraphics(struct EwramData_EntityData *entity)
 {
@@ -885,11 +882,10 @@ void Devil_UpdatePart(struct EwramData_EntityData *entity, s32 index)
     }
 }
 
-/* DevilPart_Attach (Devil joint set-up, like CreakingSkull_AttachJoint on struct DevilPart
- * without mirroring). */
-
 /**
- * @brief Bind a DevilPart to its parent with supplied or measured length; set measured angle and absolute-or-relative target angle without facing mirroring.
+ * @brief Bind a DevilPart to its parent with supplied or measured length; set
+ * measured angle and absolute-or-relative target angle without facing
+ * mirroring.
  */
 void DevilPart_Attach(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length)
 {
@@ -966,16 +962,9 @@ void DevilPart_OnHit(struct EwramData_EntityData *input, s32 source, u16 *collis
 /* Devil part update: follows its joint of the parent's skeleton, aims the
  * sprite along the bone, maintains the hit box and blinks away on death. */
 
-struct DevilBox {
-    s8 x;
-    s8 y;
-    s8 width;
-    s8 height;
-};
 
-#define JOINT(e) ((s8)e->ext.jointPart.index)
 #define FIX_INT(v) ((v) < 0 ? -(-(v) >> 16) : (v) >> 16)
-#define HAS_SPRITE(e) (JOINT(e) == 0 || JOINT(e) == 2 || JOINT(e) == 3 || JOINT(e) == 4 || JOINT(e) == 6 || JOINT(e) == 7)
+#define HAS_SPRITE(e) (e->ext.jointPart.index == 0 || e->ext.jointPart.index == 2 || e->ext.jointPart.index == 3 || e->ext.jointPart.index == 4 || e->ext.jointPart.index == 6 || e->ext.jointPart.index == 7)
 
 /**
  * @brief Part entity update: follow its joint of the parent's skeleton, aim the
@@ -985,7 +974,7 @@ void DevilPart_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
     u8 timers[8];
-    struct DevilBox box;
+    struct HitBoxBytes box;
     struct EwramData_EntityData *parent = entity->ext.jointPart.owner;
     struct DevilPart *parts;
     s32 size;
@@ -1004,53 +993,53 @@ void DevilPart_Update(struct EwramData_EntityData *entity)
                 entity->hidden = 0;
             else
                 entity->hidden = 1;
-            entity->posX.whole = parent->posX.whole + parts[JOINT(entity)].offsetX;
-            entity->posY.whole = parent->posY.whole + parts[JOINT(entity)].offsetY;
-            if (JOINT(entity) == 2 || JOINT(entity) == 6)
+            entity->posX.whole = parent->posX.whole + parts[entity->ext.jointPart.index].offsetX;
+            entity->posY.whole = parent->posY.whole + parts[entity->ext.jointPart.index].offsetY;
+            if (entity->ext.jointPart.index == 2 || entity->ext.jointPart.index == 6)
             {
-                x = parts[(s8)entity->ext.jointPart.anchor].offsetX;
-                x -= parts[JOINT(entity)].offsetX;
-                y = parts[(s8)entity->ext.jointPart.anchor].offsetY;
-                y -= parts[JOINT(entity)].offsetY;
+                x = parts[entity->ext.jointPart.anchor].offsetX;
+                x -= parts[entity->ext.jointPart.index].offsetX;
+                y = parts[entity->ext.jointPart.anchor].offsetY;
+                y -= parts[entity->ext.jointPart.index].offsetY;
                 entity->velX.whole = ArcTan2(FIX_INT(x), FIX_INT(y)) - 0x4000;
             }
-            else if (JOINT(entity) == 0 || JOINT(entity) == 3 || JOINT(entity) == 4 || JOINT(entity) == 7)
+            else if (entity->ext.jointPart.index == 0 || entity->ext.jointPart.index == 3 || entity->ext.jointPart.index == 4 || entity->ext.jointPart.index == 7)
             {
-                entity->velX.whole = parts[JOINT(entity)].rotationAngle;
+                entity->velX.whole = parts[entity->ext.jointPart.index].rotationAngle;
             }
             if (parent->state == 2)
             {
                 entity->state = 1;
                 entity->subState = 0;
                 entity->ext.devilPart.angle = entity->velX.whole;
-                entity->timer = timers[JOINT(entity)];
+                entity->timer = timers[entity->ext.jointPart.index];
                 return;
             }
-            if ((parent->ext.joint.hurtMask >> JOINT(entity)) & 1)
+            if ((parent->ext.joint.hurtMask >> entity->ext.jointPart.index) & 1)
             {
                 size = 8;
-                x = Sin(parts[JOINT(entity)].rotationAngle + 0x8000);
-                y = Sin(parts[JOINT(entity)].rotationAngle + 0x4000);
+                x = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0x8000);
+                y = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0x4000);
                 if (entity->flipX)
                     box.x = -(FIX_INT(x * size) + 4);
                 else
                     box.x = FIX_INT(x * size) - 4;
                 box.y = FIX_INT(y * size) - 4;
-                box.width = 8;
-                box.height = 8;
+                box.w = 8;
+                box.h = 8;
                 HitBox_SetBody(entity, &box);
                 if (entity->animFrame == 3)
                 {
                     size = 0x14;
-                    x = Sin(parts[JOINT(entity)].rotationAngle + 0x8000);
-                    y = Sin(parts[JOINT(entity)].rotationAngle + 0x4000);
+                    x = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0x8000);
+                    y = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0x4000);
                     if (entity->flipX)
                         box.x = -(FIX_INT(x * size) + 4);
                     else
                         box.x = FIX_INT(x * size) - 4;
                     box.y = FIX_INT(y * size) - 4;
-                    box.width = 12;
-                    box.height = 12;
+                    box.w = 12;
+                    box.h = 12;
                 }
                 HitBox_SetAttack(entity, &box);
                 entity->hit.flags &= (u8)~HIT_NO_ATTACK;
@@ -1092,8 +1081,6 @@ void DevilPart_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Create a falling body part relative to its owner. */
-
 /**
  * @brief Spawn a projectile at offset (x, y) from owner with launch velocity
  * (vx, vy) in the owner palette and type; it rides on the owner for timer
@@ -1133,9 +1120,7 @@ void DevilProjectile_Spawn(struct EwramData_EntityData *owner, s32 x, s32 y, s32
     }
 }
 
-/* Parts of the 081CC014 / 08220A38 enemy attached to their owner. */
-
-/* Ride on the owner at (unk_4F8, unk_4FC) while the timer timer runs
+/* Ride on the owner at (unk_4F8, unk_4FC) while the timer runs
  * (sound 0x12A and two flashes when it expires; for types 0x48 / 0x66 the
  * hurt box 0x1818F4F4 = x -12, y -12, w 24, h 24 switches on at frame
  * unk_504), then fall; delete off screen. */
@@ -1178,7 +1163,7 @@ void DevilProjectile_Update(struct EwramData_EntityData *entity)
 }
 
 /* Spawn a part attached to owner at offset (dx, dy) (kept in unk_4F8 /
- * unk_4FC) in the owner palette, timer timer, the owner type byte and
+ * unk_4FC) in the owner palette, timer, the owner type byte and
  * attack; updated by DevilChargeEffect_Update. */
 void DevilChargeEffect_Spawn(struct EwramData_EntityData *owner, s32 dx, s32 dy, u8 timer)
 {
@@ -1205,8 +1190,7 @@ void DevilChargeEffect_Spawn(struct EwramData_EntityData *owner, s32 dx, s32 dy,
     entity->drawFunc = Sprite_DrawEntity;
 }
 
-/* Devil helpers 0x08091ED8..0x08092173 (also used by Flame Demon, Arc Demon
- * and Demon Lord). */
+/* Devil helpers (also used by Flame Demon, Arc Demon and Demon Lord). */
 
 #define DEVIL_PART_COUNT 8
 
@@ -1303,7 +1287,8 @@ void Devil_RestoreParts(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 91FB8 | Player_ApplyContactDamage with (attack, 1, 0, 1) at the entity position.
+ * @brief 91FB8 | Player_ApplyContactDamage with (attack, 1, 0, 1) at the entity
+ * position.
  */
 void DevilPart_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -1319,7 +1304,8 @@ void DevilPart_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 91FE8 | Player_ApplyContactDamage with (attack, 2, 0, 0) at the entity position.
+ * @brief 91FE8 | Player_ApplyContactDamage with (attack, 2, 0, 0) at the entity
+ * position.
  */
 void DevilProjectile_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -1336,7 +1322,7 @@ void DevilProjectile_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 
 /**
  * @brief 92018 | Follow the entity ext.devilCharge.owner at offset (unk_4F8, unk_4FC);
- * delete when the timer timer ends.
+ * delete when the timer ends.
  */
 void DevilChargeEffect_Update(struct EwramData_EntityData *entity)
 {
@@ -1359,8 +1345,8 @@ void Devil_Draw(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 92064 | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity position
- * (same as Chaos2Part_DamagePlayerOnContact).
+ * @brief 92064 | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
+ * position (same as Chaos2Part_DamagePlayerOnContact).
  */
 void Devil_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {

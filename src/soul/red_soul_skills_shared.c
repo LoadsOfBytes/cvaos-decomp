@@ -93,8 +93,6 @@ void RedSoulHistoryTrail_Update(struct EwramData_EntityData *entity)
     trail[0].y = GetEntityRoomYPositionInteger(owner);
 }
 
-/* The s16 layer and u8 facing temporaries were found with a permuter. */
-
 /**
  * @brief Create a history trail entity (RedSoulHistoryTrail_Update) copying
  * the ghost sprite, palette and facing, with its position history
@@ -307,14 +305,12 @@ void SkillGhostSpiritUpdate(struct EwramData_EntityData *entity)
     }
 }
 
-/* SkillGhostUse; structure as
- * SkillHarpyUse (this file). */
-
 /**
- * @brief 2A8D4 | Ghost red soul: position at the caster (Entity_PlaceRelativeTo, 0
- * / -0x18), Hit_SetTimerOverride(1, 15), song 0xD6; spawn two SkillGhostSpiritUpdate ghosts
- * (RedSoul_CreateEntity) offset by sine/cosine << 4 around it, at angles -0x7800 and -0x1800
- * plus a random 0..0xFFF (stored in ENTITY_HALF_510); then free the red soul slot.
+ * @brief 2A8D4 | Ghost red soul: position at the caster
+ * (Entity_PlaceRelativeTo, 0 / -0x18), Hit_SetTimerOverride(1, 15), song 0xD6;
+ * spawn two SkillGhostSpiritUpdate ghosts (RedSoul_CreateEntity) offset by
+ * sine/cosine << 4 around it, at angles -0x7800 and -0x1800 plus a random
+ * 0..0xFFF (stored in ENTITY_HALF_510); then free the red soul slot.
  */
 void SkillGhostUse(struct EwramData_EntityData *entity)
 {
@@ -474,7 +470,8 @@ void SkillNightmareUse(struct EwramData_EntityData *entity)
     }
 }
 
-/* Mandragora skill: spawn falling leaves around the caster while the flash lasts. */
+/* Mandragora skill: spawn falling leaves around the caster while the flash
+ * lasts. */
 void SkillMandragoraUse(struct EwramData_EntityData *entity)
 {
     s32 one;
@@ -573,8 +570,6 @@ void SkillMandragoraUse(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-/* Inlined Entity_SetAttackBoxFromFrame (this file). */
-
 /**
  * @brief Child of SkillSkullMillioneUse: skull (graphics set 7, animation 0,
  * box slot 5) animating with frame hit boxes until the animation ends
@@ -621,10 +616,11 @@ void SkillSkullMillioneSkullUpdate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 2B1B8 | Skull Millione red soul: graphics set 7, Hit_SetTimerOverride(1,
- * 12), song 0xC9; moves away from the caster (offset subState + 0x14 /
- * -0x14, subState growing by 1 per frame) and spawns a SkillSkullMillioneSkullUpdate child
- * at its position every second frame, three times; ends then or off screen.
+ * @brief 2B1B8 | Skull Millione red soul: graphics set 7,
+ * Hit_SetTimerOverride(1, 12), song 0xC9; moves away from the caster (offset
+ * subState + 0x14 / -0x14, subState growing by 1 per frame) and spawns a
+ * SkillSkullMillioneSkullUpdate child at its position every second frame, three
+ * times; ends then or off screen.
  */
 void SkillSkullMillioneUse(struct EwramData_EntityData *entity)
 {
@@ -680,11 +676,11 @@ void SkillSkullMillioneUse(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 2B350 | Fish Head red soul: a fireball (graphics set 17, animation
- * 0, layer 0xD) from the caster (8 / -0x1A) with velX 0x20000 (mirrored)
- * and acceleration accelX = velX / 32, box 0x0C0CFAFA in slot 5 with
- * SoulAttack_MarkHit on hit, Hit_SetTimerOverride(1, 20), song 0xD8. Ends on hit or off
- * screen.
+ * @brief 2B350 | Fish Head red soul: a fireball (graphics set 17, animation 0,
+ * layer 0xD) from the caster (8 / -0x1A) with velX 0x20000 (mirrored) and
+ * acceleration accelX = velX / 32, box 0x0C0CFAFA in slot 5 with
+ * SoulAttack_MarkHit on hit, Hit_SetTimerOverride(1, 20), song 0xD8. Ends on
+ * hit or off screen.
  */
 void SkillFishHeadUse(struct EwramData_EntityData *entity)
 {
@@ -877,13 +873,11 @@ void SkillGladiatorUse(struct EwramData_EntityData *entity)
     ObjAffine_Set(SKILL_GLADIATOR_ANGLE(entity), 0x10000, 0x10000, 0, 0, entity->affineIndex);
 }
 
-/* Inlined Entity_SetAttackBoxFromFrame (this file). */
-
 /**
- * @brief 2B808 | Durga red soul: a projectile (graphics set 24, frame 2,
- * layer 0xD) from the caster (8 / -0x1A) with velX 0x40000 (mirrored), box
- * slot 5 (no callback) with the current frame's hit box, Hit_SetTimerOverride(1,
- * 30), song 0xC7. Ends off screen.
+ * @brief 2B808 | Durga red soul: a projectile (graphics set 24, frame 2, layer
+ * 0xD) from the caster (8 / -0x1A) with velX 0x40000 (mirrored), box slot 5 (no
+ * callback) with the current frame's hit box, Hit_SetTimerOverride(1, 30), song
+ * 0xC7. Ends off screen.
  */
 void SkillDurgaUse(struct EwramData_EntityData *entity)
 {
@@ -927,13 +921,11 @@ void SkillDurgaUse(struct EwramData_EntityData *entity)
     }
 }
 
-/* Inlined Entity_SetAttackBoxFromFrame (this file). */
-
 /**
- * @brief 2B9A8 | Killer Mantle red soul: graphics set 26, animation 0,
- * layer 0xD, Hit_SetTimerOverride(1, 20), box slot 5 (no callback, disabled), song
- * 0xD1; follows the caster with the current frame's hit box until the
- * animation ends or it leaves the screen.
+ * @brief 2B9A8 | Killer Mantle red soul: graphics set 26, animation 0, layer
+ * 0xD, Hit_SetTimerOverride(1, 20), box slot 5 (no callback, disabled), song
+ * 0xD1; follows the caster with the current frame's hit box until the animation
+ * ends or it leaves the screen.
  */
 void SkillKillerMantleUse(struct EwramData_EntityData *entity)
 {
@@ -980,11 +972,11 @@ void SkillKillerMantleUse(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 2BB44 | Kyoma Demon red soul: affine sprite (graphics set 27,
- * frame 0, layer 0xD, objMode = 1) on the caster, song 0x97; for 33
- * frames scaled vertically by sin(timer << 10) (unk_508), then calls
- * Player_StartContactImmunity(180) on the player, sets hidden and waits 180 frames before freeing its
- * affine slot and red soul slot.
+ * @brief 2BB44 | Kyoma Demon red soul: affine sprite (graphics set 27, frame 0,
+ * layer 0xD, objMode = 1) on the caster, song 0x97; for 33 frames scaled
+ * vertically by sin(timer << 10) (unk_508), then calls
+ * Player_StartContactImmunity(180) on the player, sets hidden and waits 180
+ * frames before freeing its affine slot and red soul slot.
  */
 void SkillKyomaDemonUse(struct EwramData_EntityData *entity)
 {
@@ -1046,8 +1038,6 @@ void SkillKyomaDemonUse(struct EwramData_EntityData *entity)
         break;
     }
 }
-
-/* Inlined Entity_SetAttackBoxFromFrame (this file). */
 
 /**
  * @brief 2BD1C | Fireball of Flame Demon / Demon Lord (spawned by
@@ -1190,8 +1180,6 @@ void SkillDemonLordUse(struct EwramData_EntityData *entity)
     child->roomActive = 1;
 }
 
-/* Inlined Entity_SetAttackBoxFromFrame (this file). */
-
 /**
  * @brief 2C0D4 | Legion red soul: graphics set 29, animation 0, layer 0xE,
  * Hit_SetTimerOverride(1, 15), box slot 5 (no callback, disabled), song 0x1A9;
@@ -1253,14 +1241,12 @@ void SkillLegionUse(struct EwramData_EntityData *entity)
     Skill_SetFrameHitBox(entity);
 }
 
-/* Inlined Entity_SetAttackBoxFromFrame (this file). */
-
 /**
  * @brief 2C2C4 | Balore red soul: graphics set 30, animation 0, layer 0xE,
- * Hit_SetTimerOverride(1, 60), box slot 5 (no callback, disabled), song 0x19F or
- * 0x1A1 (Player_IsBossTargetLowHp); follows the caster with the current frame's hit
- * box while the caster's unk_4F4 & 0x180 equals 0x100, until the animation
- * ends.
+ * Hit_SetTimerOverride(1, 60), box slot 5 (no callback, disabled), song 0x19F
+ * or 0x1A1 (Player_IsBossTargetLowHp); follows the caster with the current
+ * frame's hit box while the caster's unk_4F4 & 0x180 equals 0x100, until the
+ * animation ends.
  */
 void SkillBaloreUse(struct EwramData_EntityData *entity)
 {
@@ -1313,15 +1299,13 @@ void SkillBaloreUse(struct EwramData_EntityData *entity)
 
 #define FIXED_TO_INT(v) ((v) < 0 ? -(-(v) >> 16) : (v) >> 16)
 
-/* Inlined Entity_SetAttackBoxFromFrame (this file). */
-
 /**
- * @brief 2C488 | Blue Crow red soul: graphics set 31, animation 2, layer
- * 0xD, Hit_SetTimerOverride(1, 20), song 0xEE, box slot 5 (no callback, disabled)
- * with the current frame's hit box. For 51 frames it circles a point 0x12
- * px above the caster facing the other way: angle ENTITY_HALF_510 from 0x1000
- * (-0x9000 flipped) turning by mp = -0x147 (mirrored), radius
- * unk_508 = 60 * sin(timer * 0x28F) px.
+ * @brief 2C488 | Blue Crow red soul: graphics set 31, animation 2, layer 0xD,
+ * Hit_SetTimerOverride(1, 20), song 0xEE, box slot 5 (no callback, disabled)
+ * with the current frame's hit box. For 51 frames it circles a point 0x12 px
+ * above the caster facing the other way: angle ENTITY_HALF_510 from 0x1000
+ * (-0x9000 flipped) turning by mp = -0x147 (mirrored), radius unk_508 = 60 *
+ * sin(timer * 0x28F) px.
  */
 void SkillBlueCrowUse(struct EwramData_EntityData *entity)
 {
@@ -1386,12 +1370,12 @@ void SkillBlueCrowUse(struct EwramData_EntityData *entity)
 
 /**
  * @brief 2C6EC | Man Eater red soul: a seed (graphics set 32, one of three
- * random variants, frame base stage = 5 * variant) from the caster (8 /
- * -0x1A) with velX 0x12000 (mirrored), box 0x0C0CFAFA in slot 5 with
- * SoulAttack_MarkHit on hit, Hit_SetTimerOverride(1, 20), song 0x15E. The frame advances
- * every 10 frames for 30 frames, then it flies on for 48 frames; on a hit
- * it stops (frame base + 4) for 16 frames. Either way it then shows drawSkip
- * for 16 frames and ends; also ends off screen.
+ * random variants, frame base stage = 5 * variant) from the caster (8 / -0x1A)
+ * with velX 0x12000 (mirrored), box 0x0C0CFAFA in slot 5 with
+ * SoulAttack_MarkHit on hit, Hit_SetTimerOverride(1, 20), song 0x15E. The frame
+ * advances every 10 frames for 30 frames, then it flies on for 48 frames; on a
+ * hit it stops (frame base + 4) for 16 frames. Either way it then shows
+ * drawSkip for 16 frames and ends; also ends off screen.
  */
 void SkillManEaterUse(struct EwramData_EntityData *entity)
 {
@@ -1485,9 +1469,6 @@ void SkillManEaterUse(struct EwramData_EntityData *entity)
     }
 }
 
-/* RedSoulHistoryTrail_UpdateUnhide; clone of
- * RedSoulHistoryTrail_Update (this file). */
-
 /**
  * @brief As RedSoulHistoryTrail_Update, but on the first update clear hidden
  * instead of installing a draw callback.
@@ -1518,9 +1499,6 @@ void RedSoulHistoryTrail_UpdateUnhide(struct EwramData_EntityData *entity)
     trail[0].x = GetEntityRoomXPositionInteger(owner);
     trail[0].y = GetEntityRoomYPositionInteger(owner);
 }
-
-/* Red soul trail entity. The s16 layer
- * temporary was found with a permuter. */
 
 /**
  * @brief Create a trail entity with the given update and draw callbacks that
@@ -1668,9 +1646,6 @@ void SkillHarpyUse(struct EwramData_EntityData *entity)
     entity->roomActive = 1;
 }
 
-/* SkillSlimeTrailUpdate; clone of
- * RedSoulHistoryTrail_UpdateUnhide / RedSoulHistoryTrail_Update (this file). */
-
 /**
  * @brief History trail of the SkillSlimeUse projectile: as
  * RedSoulHistoryTrail_UpdateUnhide, but set drawSkip once the soul
@@ -1805,12 +1780,13 @@ void SkillSlimeMoveAndBounce(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 2CFC4 | Slime red soul: a bouncing blob (graphics set 33, animation
- * 0, layer 0xD) from the caster (0xC / -0x1A) with a SkillSlimeTrailUpdate trail,
- * box 0x0808FCFC in slot 5 (disabled), half size 4 x 4 (accelX.part16.integer / accelY.part16.integer),
- * Hit_SetTimerOverride(1, 15). Moves at speed hp = 3 px along angle ENTITY_HALF_510
- * (0x1000 + random, mirrored) bouncing with SkillSlimeMoveAndBounce for 256 frames,
- * switching to animation 1 when 32 frames remain.
+ * @brief 2CFC4 | Slime red soul: a bouncing blob (graphics set 33, animation 0,
+ * layer 0xD) from the caster (0xC / -0x1A) with a SkillSlimeTrailUpdate trail,
+ * box 0x0808FCFC in slot 5 (disabled), half size 4 x 4 (accelX.part16.integer /
+ * accelY.part16.integer), Hit_SetTimerOverride(1, 15). Moves at speed hp = 3 px
+ * along angle ENTITY_HALF_510 (0x1000 + random, mirrored) bouncing with
+ * SkillSlimeMoveAndBounce for 256 frames, switching to animation 1 when 32
+ * frames remain.
  */
 void SkillSlimeUse(struct EwramData_EntityData *entity)
 {
@@ -1898,11 +1874,10 @@ void SkillSlimeUse(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-/* Red soul info and small geometry helpers 0x0802D1D8..0x0802D407.
- *
- * This file does not include player_core.h: that header declares
- * RedSoul_FindFreeEntitySlot as returning u8, but the original returns a sign-extended
- * s8 (-1 when no slot is free). Changing the header would change callers. */
+/* Red soul info and small geometry helpers. This file does not include
+ * player_core.h: that header declares RedSoul_FindFreeEntitySlot as returning
+ * u8, but the original returns a sign-extended s8 (-1 when no slot is free).
+ * Changing the header would change callers. */
 
 #define INT_TOWARD_ZERO(v) ((v) < 0 ? -((-(v)) >> 16) : (v) >> 16)
 
@@ -1918,7 +1893,8 @@ u8 RedSoul_GetCastAnim(s32 pose)
 }
 
 /**
- * @brief Return the first NULL active-red-soul slot among eight, or signed -1; preserve existing caller declaration differences.
+ * @brief Return the first NULL active-red-soul slot among eight, or signed -1;
+ * preserve existing caller declaration differences.
  */
 s8 RedSoul_FindFreeEntitySlot(void)
 {
@@ -1933,7 +1909,8 @@ s8 RedSoul_FindFreeEntitySlot(void)
 }
 
 /**
- * @brief Return the last-used red-soul record from the current-character table without adding index validation.
+ * @brief Return the last-used red-soul record from the current-character table
+ * without adding index validation.
  */
 const struct RedSoulInfo *RedSoul_GetLastUsedInfo(void)
 {
@@ -1943,7 +1920,8 @@ const struct RedSoulInfo *RedSoul_GetLastUsedInfo(void)
 }
 
 /**
- * @brief Return the indexed red-soul record from the current-character table, retaining the byte argument and unchecked index.
+ * @brief Return the indexed red-soul record from the current-character table,
+ * retaining the byte argument and unchecked index.
  */
 const struct RedSoulInfo *RedSoul_GetInfo(u8 soul)
 {
@@ -1954,7 +1932,8 @@ const struct RedSoulInfo *RedSoul_GetInfo(u8 soul)
 
 /**
  * @brief Return the active-entity limit (unk_8) of lastUsedRedSoul from the
- * current character's table (Soma sSomaRedSoulInfo, Julius sJuliusSubweaponInfo).
+ * current character's table (Soma sSomaRedSoulInfo, Julius
+ * sJuliusSubweaponInfo).
  */
 u8 RedSoul_GetActiveLimit(void)
 {
@@ -1976,7 +1955,7 @@ u8 Hit_GetTimerOverride1(void)
 }
 
 /**
- * @brief Return ArcTan2 of target minus source integer positions; preserve the existing integer-field conversion behavior and separate matching copy.
+ * @brief Return ArcTan2 of target minus source integer positions.
  */
 u16 Entity_AngleToEntity(struct EwramData_EntityData *entity, struct EwramData_EntityData *target)
 {
@@ -1985,7 +1964,8 @@ u16 Entity_AngleToEntity(struct EwramData_EntityData *entity, struct EwramData_E
 }
 
 /**
- * @brief Return the angle to a 16.16 point, truncating negative fixed-point coordinates toward zero and preserving source integer-field conversions.
+ * @brief Return the angle to a 16.16 point, truncating negative fixed-point
+ * coordinates toward zero and preserving source integer-field conversions.
  */
 u16 Entity_AngleToPoint(struct EwramData_EntityData *entity, s32 x, s32 y)
 {
@@ -1994,7 +1974,8 @@ u16 Entity_AngleToPoint(struct EwramData_EntityData *entity, s32 x, s32 y)
 }
 
 /**
- * @brief Return squared integer-pixel distance to the target, retaining signed X conversion and existing Y arithmetic.
+ * @brief Return squared integer-pixel distance to the target, retaining signed
+ * X conversion and existing Y arithmetic.
  */
 s32 Entity_DistanceSquaredToEntity(struct EwramData_EntityData *entity, struct EwramData_EntityData *target)
 {
@@ -2005,7 +1986,8 @@ s32 Entity_DistanceSquaredToEntity(struct EwramData_EntityData *entity, struct E
 }
 
 /**
- * @brief Return squared distance to a 16.16 point after truncation toward zero, preserving the original coordinate conversions.
+ * @brief Return squared distance to a 16.16 point after truncation toward zero,
+ * preserving the original coordinate conversions.
  */
 s32 Entity_DistanceSquaredToPoint(struct EwramData_EntityData *entity, s32 x, s32 y)
 {
@@ -2021,7 +2003,8 @@ s32 Entity_DistanceSquaredToPoint(struct EwramData_EntityData *entity, s32 x, s3
 #undef INT_TOWARD_ZERO
 #define INT_TOWARD_ZERO(x) ((x) < 0 ? -(-(x) >> 16) : (x) >> 16)
 /**
- * @brief Add or subtract the supplied turn toward the target angle and wrap to 16 bits; preserve equal-angle/tie branches and possible overshoot without snapping.
+ * @brief Add or subtract the supplied turn toward the target angle and wrap to
+ * 16 bits.
  */
 u32 Entity_StepAngleTowardPoint(struct EwramData_EntityData *entity, s32 x, s32 y, s32 angle, s32 turn)
 {
@@ -2035,9 +2018,9 @@ u32 Entity_StepAngleTowardPoint(struct EwramData_EntityData *entity, s32 x, s32 
     return angle & 0xFFFF;
 }
 
-/* Use the selected target, or the nearest of the four registered candidates. */
 /**
- * @brief Return the selected target when non-NULL, otherwise the nearest of four non-NULL candidates; retain first-entry tie behavior and NULL when empty.
+ * @brief Return the selected target when non-NULL, otherwise the nearest of
+ * four non-NULL candidates.
  */
 struct EwramData_EntityData *Player_GetSelectedOrNearestTarget(struct EwramData_EntityData *entity)
 {
@@ -2067,10 +2050,10 @@ struct EwramData_EntityData *Player_GetSelectedOrNearestTarget(struct EwramData_
     return selected;
 }
 
-/* Soul helpers 0x0802D510..0x0802D603. */
-
 /**
- * @brief Return the selected target or first non-NULL candidate in cyclic order from a random slot; return NULL when empty, without promising uniform selection.
+ * @brief Return the selected target or first non-NULL candidate in cyclic order
+ * from a random slot; return NULL when empty, without promising uniform
+ * selection.
  */
 struct EwramData_EntityData *Player_GetSelectedOrRandomTarget(void)
 {
@@ -2136,7 +2119,7 @@ s32 RandomSigned(u32 range)
     return (RandomNumberGenerator() & (range - 1)) - (range >> 1);
 }
 
-/* Graphics setup helpers, 0x0802D604..0x0802D723. */
+/* Graphics setup helpers. */
 /* Keep the graphics context access explicit, matching the original loaders. */
 #define GRAPHICS_CONTEXT ((struct PlayerState *)((u8 *)gEwramData + OFFSET_OF(struct EwramData, playerState)))
 
@@ -2148,8 +2131,8 @@ struct GraphicsSetWithPalette {
 };
 
 /**
- * @brief Unreferenced: load red-soul graphics (into redSoulGfx), palette row and
- * attach the sprite with palette 2.
+ * @brief Unreferenced: load red-soul graphics (into redSoulGfx), palette row
+ * and attach the sprite with palette 2.
  */
 void Skill_LoadGraphics(struct EwramData_EntityData *entity, u8 *resource, void *palette, void *sheet, u8 first)
 {
@@ -2174,8 +2157,8 @@ void Skill_LoadGraphicsFromSet(struct EwramData_EntityData *entity, const struct
 }
 
 /**
- * @brief Unreferenced: as Skill_LoadGraphics from entry n of sSkillGraphicsSets with
- * the given palette row.
+ * @brief Unreferenced: as Skill_LoadGraphics from entry n of sSkillGraphicsSets
+ * with the given palette row.
  */
 void Skill_LoadGraphicsByIndex(struct EwramData_EntityData *entity, s32 setIndex, s32 paletteSlot)
 {
@@ -2189,7 +2172,6 @@ void Skill_LoadGraphicsByIndex(struct EwramData_EntityData *entity, s32 setIndex
     Sprite_Attach(entity, sprites, GRAPHICS_CONTEXT->redSoulGfx, 2);
 }
 
-/* 2D724. */
 /* Remove a red soul entity from the active list (ext.redSoul.slot). */
 void RedSoul_RemoveActiveEntity(struct EwramData_EntityData *soul)
 {
@@ -2209,8 +2191,6 @@ static inline s32 NoRedSoulActive(void)
     return none;
 }
 
-/* Animate a red-soul effect with velocity and acceleration; discard it
- * when its soul is inactive or its animation finishes. */
 /**
  * @brief Move with velocity and acceleration and delete at the end of the
  * animation or when no red soul is active.
@@ -2235,14 +2215,11 @@ void RedSoulEffect_UpdateAccelerated(struct EwramData_EntityData *entity)
         EntityDelete(entity);
 }
 
-/* Create an effect at (x, y) from graphics set 080E13BC[index] (palette
- * slot 0, palette 2) with animation animation, priority 13; updated by
- * RedSoulEffect_UpdateAccelerated. GRAPHICS_CONTEXT as in this file keeps the original
- * reloads of the 0x131CC offset. */
-
 /**
- * @brief Unreferenced: spawn a RedSoulEffect_UpdateAccelerated entity at (x, y)
- * with the graphics set n of sSkillGraphicsSets and the given animation.
+ * @brief Create an effect at (x, y) from graphics set 080E13BC[index] (palette
+ * slot 0, palette 2) with the given animation, priority 13; updated by
+ * RedSoulEffect_UpdateAccelerated. GRAPHICS_CONTEXT keeps the
+ * original reloads of the 0x131CC offset.
  */
 struct EwramData_EntityData *Skill_SpawnAcceleratedEffect(s32 x, s32 y, s32 index, s32 animation)
 {
@@ -2268,8 +2245,6 @@ struct EwramData_EntityData *Skill_SpawnAcceleratedEffect(s32 x, s32 y, s32 inde
     return entity;
 }
 
-/* Move a red-soul effect, deleting it when its soul is inactive or
- * when it leaves the extended screen bounds. */
 /**
  * @brief Move a thrown bone fragment with acceleration; delete it outside the
  * screen area or when no red soul is active.
@@ -2288,9 +2263,6 @@ void SoulBoneFragment_Update(struct EwramData_EntityData *entity)
     if (!Entity_IsInRect(entity, -16, 0, 0x110, 0xB0))
         EntityDelete(entity);
 }
-
-/* Create an effect at (x, y) from graphics set 080E13BC[index] with the
- * given frame, priority 13; updated by SoulBoneFragment_Update. */
 
 /**
  * @brief Unreferenced: spawn a SoulBoneFragment_Update entity at (x, y) with
@@ -2320,8 +2292,6 @@ struct EwramData_EntityData *Skill_SpawnBoneFragment(s32 x, s32 y, s32 index, s3
     entity->scrollWithBg = 1;
     return entity;
 }
-
-/* Soul helpers 0x0802D9B4..0x0802DAD3. */
 
 /**
  * @brief Hit callback of soul attack projectiles (Hit_Enable slot 5): set the
@@ -2384,7 +2354,8 @@ void Soul_DrawWithPaletteInvert(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 2DA5C | A random non-empty entry of trackedEntities[4] (NULL if all empty).
+ * @brief 2DA5C | A random non-empty entry of trackedEntities[4] (NULL if all
+ * empty).
  */
 struct EwramData_EntityData *Player_GetRandomTrackedEntity(void)
 {
@@ -2421,13 +2392,10 @@ void BoneSoul_OnPlayerContact(struct EwramData_EntityData *entity)
     entity->ext.skillBone.hit = 1;
 }
 
-/* Projectile sCommonObjectGfx / sCommonObjectSpriteSheet (palette 4, frame 0x35, priority 13):
- * set up on the first frame, then fall and flag itself (deleteRequested) for
- * removal once it leaves the screen. */
-
 /**
- * @brief Droplet spawned by SkillMermanProjectileUpdate: move with
- * acceleration and delete off-screen.
+ * @brief Projectile sCommonObjectGfx / sCommonObjectSpriteSheet (palette 4,
+ * frame 0x35, priority 13): set up on the first frame, then fall and flag
+ * itself (deleteRequested) for removal once it leaves the screen.
  */
 void SkillMermanDropletUpdate(struct EwramData_EntityData *entity)
 {
@@ -2445,7 +2413,6 @@ void SkillMermanDropletUpdate(struct EwramData_EntityData *entity)
         entity->deleteRequested = 1;
 }
 
-/* Entity_DrawWithVelocityCopies (motion trail draw). */
 /**
  * @brief Draw the entity plus two copies 0.5 and 1.5 velocity steps ahead,
  * then restore its position.
@@ -2468,7 +2435,6 @@ void Entity_DrawWithVelocityCopies(struct EwramData_EntityData *entity)
     entity->posY.whole = oldY;
 }
 
-/* Soul effect helpers 0x0802DB84..0x0802DCFF. */
 /**
  * @brief Hit callback: unless the projectile already has an anchor (unk_504),
  * create a RedSoulAnchor_Update entity linking it to the hit target with

@@ -181,18 +181,11 @@ void EnemyMermanCreate(struct EwramData_EntityData *entity)
  * A byte match establishes generated code, not the original compiler options. */
 /* Preserve the original caller's full-register argument arithmetic. The callee
  * consumes signed 16-bit coordinates; its implementation performs narrowing. */
-#define LEAP_SPLASHED(e) (e->ext.merman.leapSplashed)
-#define SWIM_MODE(e) (*(s8 *)&e->ext.merman.swimMode)
-#define LAND_SPLASHED(e) (*(s8 *)&e->ext.merman.landSplashed)
-#define WALK_COUNT(e) (e->ext.merman.walkCount)
-#define HOME_Y(e) ((s16)e->ext.merman.homeY)
-#define ACCEL_X(e) ((e)->accelX.whole)
-#define ACCEL_Y(e) ((e)->accelY.whole)
 #define ROOM_Y(e,c) ((e)->posY.part16.integer + (s16)(c)->yPos.part16.integer)
 
 /**
- * @brief Movement state machine (state 0): swim, jump out of the water, land and
- * walk; starts the shot attack (state 1).
+ * @brief Movement state machine (state 0): swim, jump out of the water, land
+ * and walk; starts the shot attack (state 1).
  */
 void Merman_UpdateMove(struct EwramData_EntityData *entity)
 {
@@ -208,23 +201,23 @@ restart:
             entity->subState++;
             entity->velX.whole = 0;
             entity->velY.whole = -0x8000;
-            ACCEL_X(entity) = 0;
-            ACCEL_Y(entity) = 0;
+            entity->accelX.whole = 0;
+            entity->accelY.whole = 0;
         }
         break;
     case 1:
         EntityMoveY(entity);
-        if (ROOM_Y(entity, camera) < HOME_Y(entity)) EntityDampVelocityY(entity, 16);
+        if (ROOM_Y(entity, camera) < entity->ext.merman.homeY) EntityDampVelocityY(entity, 16);
         EntityAccelerateAndMove(entity, 0x80000);
         if (entity->velY.whole > -0x4000) entity->subState++;
         if (RandomNumberGenerator() & 1)
         {
-            SWIM_MODE(entity) = 0;
+            entity->ext.merman.swimMode = 0;
             Anim_StartIndexed(entity, 4, 0, 1);
         }
         else
         {
-            SWIM_MODE(entity) = 1;
+            entity->ext.merman.swimMode = 1;
             Anim_StartIndexed(entity, 5, 0, 1);
             entity->flipX = Entity_IsTargetRight(entity);
         }
@@ -234,15 +227,15 @@ restart:
         s32 random = RandomNumberGenerator() & 3;
         if (random)
         {
-            if (SWIM_MODE(entity) == 0)
+            if (entity->ext.merman.swimMode == 0)
             {
-                ACCEL_Y(entity) = 0;
-                if (ROOM_Y(entity, camera) < HOME_Y(entity) - 24)
+                entity->accelY.whole = 0;
+                if (ROOM_Y(entity, camera) < entity->ext.merman.homeY - 24)
                     entity->velY.whole = 0x8000;
-                else if (ROOM_Y(entity, camera) <= HOME_Y(entity) + 8 && (RandomNumberGenerator() & 1))
+                else if (ROOM_Y(entity, camera) <= entity->ext.merman.homeY + 8 && (RandomNumberGenerator() & 1))
                     entity->velY.whole = 0x8000;
                 else entity->velY.whole = -0x8000;
-                ACCEL_X(entity) = 0;
+                entity->accelX.whole = 0;
                 if (RandomNumberGenerator() & 1) entity->velX.whole = 0x8000;
                 else entity->velX.whole = -0x8000;
             }
@@ -250,11 +243,11 @@ restart:
             {
                 entity->flipX = Entity_IsTargetRight(entity);
                 entity->velX.whole = 0;
-                ACCEL_X(entity) = 0;
-                ACCEL_Y(entity) = 0;
-                if (ROOM_Y(entity, camera) < HOME_Y(entity) - 24)
+                entity->accelX.whole = 0;
+                entity->accelY.whole = 0;
+                if (ROOM_Y(entity, camera) < entity->ext.merman.homeY - 24)
                     entity->velY.whole = 0x8000;
-                else if (ROOM_Y(entity, camera) <= HOME_Y(entity) + 8 && (RandomNumberGenerator() & 1))
+                else if (ROOM_Y(entity, camera) <= entity->ext.merman.homeY + 8 && (RandomNumberGenerator() & 1))
                     entity->velY.whole = 0x8000;
                 else entity->velY.whole = -0x8000;
             }
@@ -271,22 +264,22 @@ restart:
                 entity->velY.whole = 0x8000;
                 if (RandomNumberGenerator() & 1) entity->velX.whole = 0x8000;
                 else entity->velX.whole = -0x8000;
-                ACCEL_X(entity) = 0;
-                ACCEL_Y(entity) = 0;
+                entity->accelX.whole = 0;
+                entity->accelY.whole = 0;
                 entity->timer = 0;
                 entity->subState = 4;
             }
             else
             {
                 entity->velX.whole = random;
-                ACCEL_X(entity) = random;
+                entity->accelX.whole = random;
                 entity->velY.whole = -0x54000;
-                ACCEL_Y(entity) = 0x2800;
+                entity->accelY.whole = 0x2800;
                 entity->subState = 5;
                 Anim_StartIndexed(entity, 0, 0, 1);
-                LEAP_SPLASHED(entity) = random;
-                SWIM_MODE(entity) = random;
-                LAND_SPLASHED(entity) = random;
+                entity->ext.merman.leapSplashed = random;
+                entity->ext.merman.swimMode = random;
+                entity->ext.merman.landSplashed = random;
             }
         }
         break;
@@ -307,10 +300,10 @@ restart:
     case 5:
     {
         flags = Entity_MoveWithOptionalCeilingCollision(entity, 0x20000, -0x200000, 1);
-        if (entity->velY.whole < 0 && LEAP_SPLASHED(entity) == 0 && ROOM_Y(entity, camera) < HOME_Y(entity) && !(flags & 0x80))
+        if (entity->velY.whole < 0 && entity->ext.merman.leapSplashed == 0 && ROOM_Y(entity, camera) < entity->ext.merman.homeY && !(flags & 0x80))
         {
             s32 offset;
-            LEAP_SPLASHED(entity) = 1;
+            entity->ext.merman.leapSplashed = 1;
             offset = Collision_FindWaterSurfaceOffset((s16)entity->posX.part16.integer, entity->posY.part16.integer - 32);
             Effect_SpawnStationaryAnimation(entity->posX.whole, entity->posY.whole + ({
                 /* Keep the offset calculation grouped after the X load. */
@@ -318,10 +311,10 @@ restart:
                 adjusted;
             }), entity->spriteLayer - 1);
         }
-        if (entity->velY.whole > 0 && LAND_SPLASHED(entity) == 0 && (flags & 0x40))
+        if (entity->velY.whole > 0 && entity->ext.merman.landSplashed == 0 && (flags & 0x40))
         {
             s32 offset;
-            LAND_SPLASHED(entity) = 1;
+            entity->ext.merman.landSplashed = 1;
             offset = Collision_FindWaterSurfaceOffset((s16)entity->posX.part16.integer, entity->posY.part16.integer - 7);
             Effect_SpawnStationaryAnimation(entity->posX.whole, entity->posY.whole + ({
                 /* Keep the offset calculation grouped after the X load. */
@@ -333,13 +326,13 @@ restart:
         if (flags & 4)
         {
             entity->subState = 6;
-            ACCEL_X(entity) = 0;
+            entity->accelX.whole = 0;
             entity->velY.whole = 0x20000;
-            ACCEL_Y(entity) = 0x1800;
-            LEAP_SPLASHED(entity) = 0;
-            SWIM_MODE(entity) = 0;
-            LAND_SPLASHED(entity) = 0;
-            WALK_COUNT(entity) = 0;
+            entity->accelY.whole = 0x1800;
+            entity->ext.merman.leapSplashed = 0;
+            entity->ext.merman.swimMode = 0;
+            entity->ext.merman.landSplashed = 0;
+            entity->ext.merman.walkCount = 0;
             Anim_StartIndexed(entity, 2, 0, 1);
             entity->flipX = Entity_IsTargetRight(entity);
             if (entity->flipX) entity->velX.whole = 0x8000;
@@ -351,10 +344,10 @@ restart:
     case 6:
     {
         flags = Entity_MoveWithOptionalCeilingCollision(entity, 0x20000, -0x200000, 0);
-        if ((flags & 0x44) == 0x40 && LAND_SPLASHED(entity) == 0)
+        if ((flags & 0x44) == 0x40 && entity->ext.merman.landSplashed == 0)
         {
             s32 offset;
-            LAND_SPLASHED(entity) = 1;
+            entity->ext.merman.landSplashed = 1;
             offset = Collision_FindWaterSurfaceOffset((s16)entity->posX.part16.integer, entity->posY.part16.integer - 7);
             Effect_SpawnStationaryAnimation(entity->posX.whole, entity->posY.whole + ({
                 /* Keep the offset calculation grouped after the X load. */
@@ -367,16 +360,16 @@ restart:
         else if (entity->timer++ > 59)
         {
             entity->timer = 0;
-            if ((s8)++WALK_COUNT(entity) > 8)
+            if ((s8)++entity->ext.merman.walkCount > 8)
             {
                 entity->velX.whole = 0;
-                ACCEL_X(entity) = 0;
+                entity->accelX.whole = 0;
                 entity->velY.whole = -0x30000;
-                ACCEL_Y(entity) = 0x1800;
+                entity->accelY.whole = 0x1800;
                 entity->subState = 9;
                 Anim_StartIndexed(entity, 0, 0, 1);
-                LEAP_SPLASHED(entity) = 0;
-                LAND_SPLASHED(entity) = 0;
+                entity->ext.merman.leapSplashed = 0;
+                entity->ext.merman.landSplashed = 0;
             }
             else if (RandomNumberGenerator() & 3)
             {
@@ -395,10 +388,10 @@ restart:
     case 9:
     {
         flags = Entity_MoveAndProbePointCollision(entity, 0x2800, -0x200000, 0);
-        if (entity->velY.whole > 0 && LAND_SPLASHED(entity) == 0 && (flags & 0x40))
+        if (entity->velY.whole > 0 && entity->ext.merman.landSplashed == 0 && (flags & 0x40))
         {
             s32 offset;
-            LAND_SPLASHED(entity) = 1;
+            entity->ext.merman.landSplashed = 1;
             offset = Collision_FindWaterSurfaceOffset((s16)entity->posX.part16.integer, entity->posY.part16.integer - 7);
             Effect_SpawnStationaryAnimation(entity->posX.whole, entity->posY.whole + ({
                 /* Keep the offset calculation grouped after the X load. */
@@ -411,10 +404,10 @@ restart:
     case 10:
     {
         flags = Entity_MoveWithOptionalCeilingCollision(entity, 0x20000, -0x200000, 0);
-        if ((flags & 0x44) == 0x40 && LAND_SPLASHED(entity) == 0)
+        if ((flags & 0x44) == 0x40 && entity->ext.merman.landSplashed == 0)
         {
             s32 offset;
-            LAND_SPLASHED(entity) = 1;
+            entity->ext.merman.landSplashed = 1;
             offset = Collision_FindWaterSurfaceOffset((s16)entity->posX.part16.integer, entity->posY.part16.integer - 7);
             Effect_SpawnStationaryAnimation(entity->posX.whole, entity->posY.whole + ({
                 /* Keep the offset calculation grouped after the X load. */
@@ -438,7 +431,7 @@ restart:
                 entity->subState = 0;
             }
         }
-        if (flags & 4) LAND_SPLASHED(entity) = 0;
+        if (flags & 4) entity->ext.merman.landSplashed = 0;
         break;
     }
     }
@@ -537,7 +530,6 @@ void Merman_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
     }
 }
 
-/* Create a Merman projectile and inherit the parent's visual attributes. */
 /**
  * @brief Spawn the horizontal shot 5 px in front of and 24 px above parent at
  * 2 px per frame in its facing direction.
@@ -570,12 +562,10 @@ void Merman_SpawnShot(struct EwramData_EntityData *parent)
     }
 }
 
-/* MermanShot_EnableHitBoxes (Merman hit boxes). */
-
 /**
- * @brief 7171C | Activate box slot 0xA with MermanShot_DamagePlayerOnContact / MermanShot_OnHit and
- * set both boxes to the bytes of 0x0810FCF8 (x -8, y -4, w 16, h 8 - not a
- * ROM address); clear flags bits 1 and 2.
+ * @brief 7171C | Activate box slot 0xA with MermanShot_DamagePlayerOnContact /
+ * MermanShot_OnHit and set both boxes to the bytes of 0x0810FCF8 (x -8, y -4, w
+ * 16, h 8 - not a ROM address); clear flags bits 1 and 2.
  */
 void MermanShot_EnableHitBoxes(struct EwramData_EntityData *entity)
 {
@@ -588,7 +578,6 @@ void MermanShot_EnableHitBoxes(struct EwramData_EntityData *entity)
     entity->hit.flags &= ~HIT_NO_DAMAGE;
 }
 
-/* Move the projectile or emit its two fragments before deleting it. */
 /**
  * @brief Shot update: fly until off screen (state 0); state 2 bursts into two
  * random effects and deletes the shot.
@@ -617,8 +606,6 @@ void MermanShot_Update(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-/* Merman helpers 0x080717E0..0x08071903. */
-
 /**
  * @brief 717E0 | Give projectile Merman's graphics (palette row of entity),
  * animation 6; 0 when no graphics slot is free.
@@ -637,8 +624,8 @@ u8 MermanShot_LoadGraphics(struct EwramData_EntityData *entity, struct EwramData
 }
 
 /**
- * @brief 71830 | Contact: Player_ApplyContactDamage(attack, 2, 0, 1), then state 2 with a
- * 0x28 frame timer.
+ * @brief 71830 | Contact: Player_ApplyContactDamage(attack, 2, 0, 1), then
+ * state 2 with a 0x28 frame timer.
  */
 void MermanShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -683,8 +670,8 @@ u8 Merman_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 718D8 | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity position
- * (same as Chaos2Part_DamagePlayerOnContact).
+ * @brief 718D8 | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
+ * position (same as Chaos2Part_DamagePlayerOnContact).
  */
 void Enemy_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {

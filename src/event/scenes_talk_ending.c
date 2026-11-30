@@ -38,12 +38,6 @@
 #include "constants/game_flags.h"
 
 /* Per-scanline affine transition driven by the owner's event phase. */
-#define PHASE(e) (e->ext.event30.phase)
-#define CENTER_X(e) (e->ext.event30.centerX)
-#define CENTER_Y(e) (e->ext.event30.centerY)
-#define SCALE_X(e) (e->ext.event30.scale)
-#define SCALE_Y(e) (e->ext.event30.scaleY)
-#define SWEEP(e) (e->ext.event30.sweep)
 
 extern struct RoomDefinition sEndingRoomDefinition;
 
@@ -64,40 +58,40 @@ void EventSceneEnding_UpdateUnusedZoom(struct EwramData_EntityData *entity)
     s32 line;
     struct BgAffineSrcData src;
     HBlankEffectSetup(0,160,16,REG_BG2PA);
-    switch(PHASE(entity))
+    switch(entity->ext.event30.phase)
     {
     case 0:
-        PHASE(entity)++;
-        CENTER_X(entity)=152;
-        CENTER_Y(entity)=96;
-        SCALE_X(entity)=208;
-        SCALE_Y(entity)=208;
+        entity->ext.event30.phase++;
+        entity->ext.event30.centerX=152;
+        entity->ext.event30.centerY=96;
+        entity->ext.event30.scale=208;
+        entity->ext.event30.scaleY=208;
         entity->ext.event30.zoomTexX=0;
         entity->ext.event30.zoomTexY=128;
         break;
     case 1:
         entity->timer=32;
-        PHASE(entity)++;
-        SWEEP(entity)=0;
+        entity->ext.event30.phase++;
+        entity->ext.event30.sweep=0;
         break;
     case 2:
         for(line=0;line<160;line++)
         {
             src.texX=0x8000;src.texY=0x8000;
-            src.scrX=CENTER_X(entity);src.scrY=CENTER_Y(entity)-line;
+            src.scrX=entity->ext.event30.centerX;src.scrY=entity->ext.event30.centerY-line;
             src.sx=208;src.sy=208;src.alpha=0;
             BgAffineSet(&src,out,1);
             out++;
         }
         if(--entity->timer==255)
-        {SWEEP(entity)=0;PHASE(entity)++;entity->timer=0;}
+        {entity->ext.event30.sweep=0;entity->ext.event30.phase++;entity->timer=0;}
         break;
     case 3:
         BgPalette_LoadRange(sEventSceneEndingTransformationPalette,0,1,0);
         if((u8)(entity->timer%24)==0)
         {
-            s32 x=(s16)((u16)(CENTER_X(entity)+24)-RandomNumberGenerator()%48-16);
-            u32 randY=RandomNumberGenerator(); s32 y=(u16)CENTER_Y(entity); y=(s16)(y-(randY%128)+48);
+            s32 x=(s16)((u16)(entity->ext.event30.centerX+24)-RandomNumberGenerator()%48-16);
+            u32 randY=RandomNumberGenerator(); s32 y=(u16)entity->ext.event30.centerY; y=(s16)(y-(randY%128)+48);
             EventSceneEnding_SpawnFloatingFragment(entity,x,y,0);
         }
         dx=2-(RandomNumberGenerator()&3);
@@ -105,14 +99,14 @@ void EventSceneEnding_UpdateUnusedZoom(struct EwramData_EntityData *entity)
         for(line=0;line<160;line++)
         {
             src.texX=0x8000;src.texY=0x8000;
-            src.scrX=CENTER_X(entity);src.scrY=CENTER_Y(entity)-line;
+            src.scrX=entity->ext.event30.centerX;src.scrY=entity->ext.event30.centerY-line;
             if(entity->timer&1){src.scrX+=dx;src.scrY+=dy;}
             src.sx=208;src.sy=208;src.alpha=0;
             BgAffineSet(&src,out,1);
             out++;
         }
         if(++entity->timer==129)
-        {SWEEP(entity)=0;entity->timer=0;PHASE(entity)++;}
+        {entity->ext.event30.sweep=0;entity->timer=0;entity->ext.event30.phase++;}
         break;
     case 4:
         for(line=0;line<160;line++)
@@ -120,24 +114,24 @@ void EventSceneEnding_UpdateUnusedZoom(struct EwramData_EntityData *entity)
             if(line<80)
             {
                 src.texX=0;src.texY=(s16)entity->ext.event30.zoomTexY<<8;
-                src.scrX=0;src.scrY=CENTER_Y(entity)-line;
+                src.scrX=0;src.scrY=entity->ext.event30.centerY-line;
                 dx=0;
-                if(line<(u16)SWEEP(entity))dx=(u16)SWEEP(entity)-line;
-                src.sx=SCALE_X(entity)-dx;src.sy=SCALE_Y(entity);src.alpha=0;
+                if(line<(u16)entity->ext.event30.sweep)dx=(u16)entity->ext.event30.sweep-line;
+                src.sx=entity->ext.event30.scale-dx;src.sy=entity->ext.event30.scaleY;src.alpha=0;
             }
             else
             {
                 src.texX=0xA000;src.texY=(s16)entity->ext.event30.zoomTexY<<8;
-                src.scrX=200;src.scrY=CENTER_Y(entity)-line;
+                src.scrX=200;src.scrY=entity->ext.event30.centerY-line;
                 dx=0;
-                if(160-line<(u16)SWEEP(entity)){ s32 amount=(u16)SWEEP(entity)-160; dx=amount+line; }
-                src.sx=SCALE_X(entity)-dx;src.sy=SCALE_Y(entity);src.alpha=0;
+                if(160-line<(u16)entity->ext.event30.sweep){ s32 amount=(u16)entity->ext.event30.sweep-160; dx=amount+line; }
+                src.sx=entity->ext.event30.scale-dx;src.sy=entity->ext.event30.scaleY;src.alpha=0;
             }
             BgAffineSet(&src,out,1);
             out++;
         }
-        SWEEP(entity)++;
-        if((entity->timer%16)==0)SCALE_Y(entity)++;
+        entity->ext.event30.sweep++;
+        if((entity->timer%16)==0)entity->ext.event30.scaleY++;
         entity->timer++;
         entity->ext.event30.timer++;
         break;
@@ -146,14 +140,14 @@ void EventSceneEnding_UpdateUnusedZoom(struct EwramData_EntityData *entity)
         for(line=0;line<160;line++)
         {
             src.texX=0x8000;src.texY=0x8000;
-            src.scrX=CENTER_X(entity);src.scrY=CENTER_Y(entity)-line;
-            src.sx=SCALE_X(entity);src.sy=SCALE_Y(entity);
+            src.scrX=entity->ext.event30.centerX;src.scrY=entity->ext.event30.centerY-line;
+            src.sx=entity->ext.event30.scale;src.sy=entity->ext.event30.scaleY;
             src.alpha=(u8)entity->ext.event30.angle<<8;
             BgAffineSet(&src,out,1);
             out++;
         }
         if(entity->timer++>128)
-        {SWEEP(entity)=0;entity->timer=0;PHASE(entity)=8;}
+        {entity->ext.event30.sweep=0;entity->timer=0;entity->ext.event30.phase=8;}
         break;
     case 8:
         BgPalette_LoadRange(sEventSceneEndingTransformationPalette,9,1,0);
@@ -161,23 +155,22 @@ void EventSceneEnding_UpdateUnusedZoom(struct EwramData_EntityData *entity)
         for(line=0;line<160;line++)
         {
             src.texX=0x8000;src.texY=0x8000;
-            src.scrX=CENTER_X(entity)+dx;src.scrY=CENTER_Y(entity)-line;
-            src.sx=SCALE_X(entity);src.sy=SCALE_Y(entity);
+            src.scrX=entity->ext.event30.centerX+dx;src.scrY=entity->ext.event30.centerY-line;
+            src.sx=entity->ext.event30.scale;src.sy=entity->ext.event30.scaleY;
             src.alpha=(u8)entity->ext.event30.angle<<8;
             BgAffineSet(&src,out,1);
             out++;
         }
-        if((u16)SCALE_Y(entity)<=65534)SCALE_Y(entity)+=64;
+        if((u16)entity->ext.event30.scaleY<=65534)entity->ext.event30.scaleY+=64;
         break;
     }
     gEwramData->hBlankEffect.requestStart=1;
 }
 
-/* Load the transition's room metadata, backgrounds and initial palette. */
 /**
  * @brief Unreferenced: load the graphics, palettes and BG layers (with their
- * initial scroll) of room sEndingRoomDefinition, the room the debug menu uses for
- * the ending events, without its entities.
+ * initial scroll) of room sEndingRoomDefinition, the room the debug menu uses
+ * for the ending events, without its entities.
  */
 void Room_LoadEndingRoomBackground(void)
 {
@@ -215,11 +208,6 @@ void Room_LoadEndingRoomBackground(void)
     Text_SetTileBuffer((void *)(VRAM_BASE + 0x4000));
     Text_SetForegroundColor(8);Text_SetBackgroundColor(0);
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   BgEffect_Bg2InterlacedWaveCopy = BgEffect_Bg2InterlacedWave
- *   BgEffect_Bg2PerspectiveCopy = BgEffect_Bg2Perspective */
 
 /**
  * @brief 65600 | Same as BgEffect_Bg2InterlacedWave.
@@ -302,10 +290,6 @@ void BgEffect_Bg2PerspectiveCopy(void)
     gEwramData->hBlankEffect.requestStart = 1;
 }
 
-/* Event and particle helpers, decompiled from the original assembly. */
-
-/* End this entity unless event flag 0x4000 is set; otherwise advance the
- * event flags and play song 0x1000. */
 /**
  * @brief Init of event scene variant 24 (Object 0x20 spawnParam0 = 24,
  * sEventSceneCreateFuncs[24]).
@@ -344,7 +328,6 @@ void EventSceneEndingFlash_Update(struct EwramData_EntityData *entity)
         Anim_Update(entity);
 }
 
-/* Integrate velocity and acceleration, then discard outside the box. */
 /**
  * @brief Integrate velocity and acceleration, then discard outside the box.
  */
@@ -358,8 +341,6 @@ void EventSceneEndingEffect_UpdateBallistic(struct EwramData_EntityData *entity)
         entity->deleteRequested = 1;
 }
 
-/* The affine version also updates its transform and releases the slot
- * when it leaves the box. unk_500 supplies both transform scale arguments. */
 /**
  * @brief Integrate velocity and acceleration, spin the affine transform and
  * free the affine slot when leaving the box.
@@ -380,7 +361,6 @@ void EventSceneEndingEffect_UpdateSpinning(struct EwramData_EntityData *entity)
     }
 }
 
-/* Same transform update, with the affine slot retained on exit. */
 /**
  * @brief Same transform update, with the affine slot retained on exit.
  */
@@ -397,11 +377,9 @@ void EventSceneEndingEffect_UpdateSpinningKeepSlot(struct EwramData_EntityData *
         entity->deleteRequested = 1;
 }
 
-/* Event actor: skip when FLAG_MET_HAMMER is already set. Otherwise load its
- * graphics and position it relative to the background and player. */
 /**
- * @brief Init of event scene variant 25 (Object 0x20 spawnParam0 = 25,
- * sEventSceneCreateFuncs[25]).
+ * @brief Event actor: skip when FLAG_MET_HAMMER is already set. Otherwise load
+ * its graphics and position it relative to the background and player.
  */
 void EventSceneMeetHammer_Init(struct EwramData_EntityData *entity)
 {
@@ -432,11 +410,9 @@ void EventSceneMeetHammer_Init(struct EwramData_EntityData *entity)
     }
 }
 
-/* Event 0x28: pause, move the player to x=160, then send this actor off
- * the right edge. Return simulated input while moving the player. */
 /**
- * @brief Update of event scene variant 25 (sEventSceneUpdateFuncs[25]); returns the
- * player input mask.
+ * @brief Event 0x28: pause, move the player to x=160, then send this actor off
+ * the right edge. Return simulated input while moving the player.
  */
 s32 EventSceneMeetHammer_Update(struct EwramData_EntityData *entity)
 {
@@ -558,7 +534,6 @@ void EventSceneHammerTalk_DrawOffsetCopies(struct EwramData_EntityData *entity)
     entity->posX.part16.integer = x;
 }
 
-/* Create the actor and its companion effect once both event flags exist. */
 /**
  * @brief Init of event scene variant 26 (Object 0x20 spawnParam0 = 26,
  * sEventSceneCreateFuncs[26]).
@@ -590,11 +565,9 @@ void EventSceneHammerTalk_Init(struct EwramData_EntityData *entity)
     }
 }
 
-/* Select the next conversation from event flags when the player presses
- * an interaction button inside the actor's 64 x 64 box. */
 /**
- * @brief Update of event scene variant 26 (sEventSceneUpdateFuncs[26]); returns the
- * player input mask.
+ * @brief Update of event scene variant 26 (sEventSceneUpdateFuncs[26]); returns
+ * the player input mask.
  */
 s32 EventSceneHammerTalk_Update(struct EwramData_EntityData *entity)
 {
@@ -715,7 +688,6 @@ s32 Player_IsInteractionBlocked(void)
     return 1;
 }
 
-/* Load actor entry 0 after FLAG_PROLOGUE_DONE, one layer above the player. */
 /**
  * @brief Init of event scene variant 27 (Object 0x20 spawnParam0 = 27,
  * sEventSceneCreateFuncs[27]).
@@ -735,14 +707,15 @@ void EventSceneMinaTalk_Init(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Update of event scene variant 27 (sEventSceneUpdateFuncs[27]); returns the
- * player input mask. Town character update (returns 0x10 while it walks
- * away): waits for the player to press up/talk inside its 0x30 x 0x40
- * box, stops the player, picks the conversation (EventSceneMinaTalk_PickConversation, the
- * Hammer branch with unk_4FC set, or 0x44 / EventSceneMinaTalk_SelectScript36), faces away
- * from the player and runs it (TextWindow_Begin); after the text
- * (TextWindow_Update) restores the area music 0x26 and either returns to
- * waiting or (state 3) walks off until it is 0x30 px past the player.
+ * @brief Update of event scene variant 27 (sEventSceneUpdateFuncs[27]); returns
+ * the player input mask. Town character update (returns 0x10 while it walks
+ * away): waits for the player to press up/talk inside its 0x30 x 0x40 box,
+ * stops the player, picks the conversation
+ * (EventSceneMinaTalk_PickConversation, the Hammer branch with unk_4FC set, or
+ * 0x44 / EventSceneMinaTalk_SelectScript36), faces away from the player and
+ * runs it (TextWindow_Begin); after the text (TextWindow_Update) restores the
+ * area music 0x26 and either returns to waiting or (state 3) walks off until it
+ * is 0x30 px past the player.
  */
 s32 EventSceneMinaTalk_Update(struct EwramData_EntityData *entity)
 {
@@ -880,12 +853,14 @@ static inline void NextEntry(struct ConversationState *state, u8 *index, struct 
 }
 
 /**
- * @brief 66308 | Pick the conversation of a town character into unk_4F8:
- * story scripts first (flags FLAG_MINA_TALK_AWAKENED/FLAG_MINA_TALK_ITEMS with three inventory items, FLAG_YOKO_RESCUED,
- * 0x2E, 0x21, 0x20 via GameFlag_GetMask / GameFlag_TestAndSet). Otherwise small talk
- * 0x45: group 0..6 by progress, entry from the 7 x 8 table sEventSceneMinaTalkTalkTable
- * cycling through the low nibble of pad_133E8[0] (restarted when the group
- * changes), skipping entries 7 / 9 while flags FLAG_WARP_ROOM_USED / FLAG_FLOATING_GARDEN_ROOM5 are set.
+ * @brief 66308 | Pick the conversation of a town character into unk_4F8: story
+ * scripts first (flags FLAG_MINA_TALK_AWAKENED/FLAG_MINA_TALK_ITEMS with three
+ * inventory items, FLAG_YOKO_RESCUED, 0x2E, 0x21, 0x20 via GameFlag_GetMask /
+ * GameFlag_TestAndSet). Otherwise small talk 0x45: group 0..6 by progress,
+ * entry from the 7 x 8 table sEventSceneMinaTalkTalkTable cycling through the
+ * low nibble of pad_133E8[0] (restarted when the group changes), skipping
+ * entries 7 / 9 while flags FLAG_WARP_ROOM_USED / FLAG_FLOATING_GARDEN_ROOM5
+ * are set.
  */
 void EventSceneMinaTalk_PickConversation(struct EwramData_EntityData *entity)
 {
@@ -1012,12 +987,10 @@ void EventSceneMinaTalk_PickConversation(struct EwramData_EntityData *entity)
     }
 }
 
-/* Conversation text setup, decompiled from assembly.
- * The temporary state occupies 0x138F4 in the shared 0x133F4 buffer. */
-
-/* Load the chosen text on step 0, then the closing text on step 1. */
 /**
- * @brief For steps 0/1 load a selected entry or closing text and advance the step; groups 4/6 use the supplied entry, others randomize; return one when loaded.
+ * @brief For steps 0/1 load a selected entry or closing text and advance the
+ * step; groups 4/6 use the supplied entry, others randomize; return one when
+ * loaded.
  */
 s32 Conversation_LoadNextText(void)
 {
@@ -1060,11 +1033,9 @@ s32 Conversation_LoadNextText(void)
     return result;
 }
 
-/* Conversation text setup, decompiled from assembly.
- * The temporary state occupies 0x138F4 in the shared 0x133F4 buffer. */
-
 /**
- * @brief Store script, zero step, group and entry in the four-halfword conversation state in the shared buffer.
+ * @brief Store script, zero step, group and entry in the four-halfword
+ * conversation state in the shared buffer.
  */
 void Conversation_Setup(s32 script, s32 group, s32 entry)
 {
@@ -1110,10 +1081,9 @@ void EventSceneMinaTalk_SelectScript36(struct EwramData_EntityData *entity)
         state->group = 1;
 }
 
-/* Interaction handler for the actor whose conversation uses group 5. */
 /**
- * @brief Update of event scene variant 28 (sEventSceneUpdateFuncs[28]); returns the
- * player input mask.
+ * @brief Update of event scene variant 28 (sEventSceneUpdateFuncs[28]); returns
+ * the player input mask.
  */
 s32 EventSceneUnconsciousYoko_Update(struct EwramData_EntityData *entity)
 {

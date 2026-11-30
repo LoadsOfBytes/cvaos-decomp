@@ -9,6 +9,23 @@
 
 struct HitResult;
 
+/* Hit box passed to HitBox_SetAttack / HitBox_SetBody: offset from the entity
+ * position and size in pixels. */
+struct HitBoxBytes {
+    s8 x;
+    s8 y;
+    s8 w;
+    s8 h;
+};
+
+/* The same box packed into one word (built with bit-field stores). */
+struct HitBoxBits {
+    s32 x:8;
+    s32 y:8;
+    u32 w:8;
+    u32 h:8;
+};
+
 extern u32 HitBox_Overlap(struct EwramData_EntityData *e1, struct SpriteBox *hb1, struct EwramData_EntityData *e2, struct SpriteBox *hb2);
 extern u32 Hit_Check(u8 *a, u8 *b);
 extern u32 Hit_CheckPlayerAttack(u8 *e);

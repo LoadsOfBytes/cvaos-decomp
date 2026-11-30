@@ -32,8 +32,8 @@ u32 sSoulTypeCounts[4] = {
 };
 
 /**
- * @brief Fill the list at entityScratchBuffer with the owned souls of the kind, skipping
- * the five untradeable entries of sKeySouls, and pad it with 0xFF.
+ * @brief Fill the list at entityScratchBuffer with the owned souls of the kind,
+ * skipping the five untradeable entries of sKeySouls, and pad it with 0xFF.
  * Return 1 when the list is not empty.
  */
 s16 SoulTrade_BuildSoulList(s32 soulType)
@@ -98,13 +98,12 @@ s16 SoulTrade_BuildSoulList(s32 soulType)
     return any;
 }
 
-/* SoulTrade_MoveListCursor: was NONMATCH, matched.
- * One cursor helper for all three moves; it negates its own parameter in
- * the backward branch (the parameter copy is r4, -delta goes to the same
- * register).  The positive branch walks an explicit byte pointer.  The slot
- * read after the move goes through SlotAt() so the 0x143F4 offset is folded
- * into the add (reloaded from the pool) instead of being CSE'd into a
- * register shared with the next loop. */
+/* One cursor helper for all three moves; it negates its own parameter in the
+ * backward branch (the parameter copy is r4, -delta goes to the same register).
+ * The positive branch walks an explicit byte pointer. The slot read after the
+ * move goes through SlotAt() so the 0x143F4 offset is folded into the add
+ * (reloaded from the pool) instead of being CSE'd into a register shared with
+ * the next loop. */
 static inline u8 SlotAt(s32 i)
 {
     return i[gEwramData->entityScratchBuffer];
@@ -334,7 +333,6 @@ u32 sSoulNameTextBases[] = {
     0xE3, 0x11B, 0x133
 };
 
-// TODO: fake macros?
 #define unk_25484_0_32(x) (((*(u32*)&gEwramData->soulTradePackets[x]) << 0x1E) >> 0x1E)
 #define unk_25484_0_8(x) (((*(u8*)&gEwramData->soulTradePackets[x])) & 3)
 
@@ -381,7 +379,6 @@ void SoulTrade_UpdateOfferNames(struct EwramData_EntityData *entity)
     }
 }
 
-// TODO: is the parameter ignored or does A108 call this implicitly
 /**
  * @brief Clear the windows and print the three soul kind entries (texts
  * 0x36C..0x36E) and the offer frames.
@@ -439,7 +436,6 @@ static inline s32 SoulTrade_FindSoulIndex(s32 soul)
     return -1;
 }
 
-// NOTE: HudMap_WriteTiles is implicitly called
 /**
  * @brief Choose a soul kind with Up/Down; A opens its soul list when it has
  * tradeable souls (return 1), B cancels (return -1).
@@ -493,7 +489,6 @@ s32 SoulTrade_HandleKindMenuInput(struct EwramData_EntityData *entity)
         return -1;
     }
 
-    // TODO: what?
     kind = entity->ext.soulTrade.listKind;
     ewram = gEwramData;
     cursorX = 0x7C;
@@ -515,7 +510,6 @@ s32 SoulTrade_HandleKindMenuInput(struct EwramData_EntityData *entity)
     return 0;
 }
 
-// NOTE: HudMap_WriteTiles is implicitly called
 /**
  * @brief Print the description of the selected soul and draw the soul list.
  */
@@ -595,7 +589,6 @@ void SoulTrade_DrawSoulList(s32 soulType, s32 first)
     }
 }
 
-// NOTE: HudMap_WriteTiles is implicitly called
 /**
  * @brief Set up the BG0 text layer and window frame and print trade message
  * 0x354 + index.
@@ -686,7 +679,6 @@ s32 SoulTrade_HandleSoulListInput(struct EwramData_EntityData *entity)
         SoulTrade_DrawSoulList(entity->ext.soulTrade.listKind, entity->ext.soulTrade.listTop);
     }
 
-    // TODO: what?
     row = entity->ext.soulTrade.listRow;
     ewram = gEwramData;
     cursorX = 0x7C;
@@ -774,12 +766,6 @@ s32 SoulTrade_UpdateSelection(struct EwramData_EntityData *entity)
 #define unk_25484_4_32(x) (((*(u32*)&gEwramData->soulTradePackets[x]) << 0x18) >> 0x1C)
 #define unk_25484_2_32(x) (((*(u32*)&gEwramData->soulTradePackets[x]) << 0x1C) >> 0x1E)
 
-// HudMap_WriteTiles is implicitly called here
-// Matching from the upstream scratch https://decomp.me/scratch/Luxz2 (field names mapped)
-
-#define unk_25484_4_32(x) (((*(u32*)&gEwramData->soulTradePackets[x]) << 0x18) >> 0x1C)
-#define unk_25484_2_32(x) (((*(u32*)&gEwramData->soulTradePackets[x]) << 0x1C) >> 0x1E)
-
 static inline void SoulTrade_ExchangeStatusInline(u8 status)
 {
     (&gEwramData->soulTradePackets[0])->packetTag = 0xD;
@@ -827,7 +813,6 @@ static inline void SoulTrade_DrawTextEntry(struct EwramData_EntityData *menu, s3
     }
 }
 
-// HudMap_WriteTiles is implicitly called here
 s32 GameModeSoulTradeMenu(void)
 {
     s32 result;
@@ -1148,7 +1133,6 @@ s32 GameModeSoulTradeMenu(void)
                 ready10 = 0;
             }
 
-            // TODO: get rid of gotos
             if (ready10 != 0)
                 goto lbl_8ca;
             {
@@ -1206,7 +1190,6 @@ s32 GameModeSoulTradeMenu(void)
                 ready12 = 0;
             }
 
-            // TODO: get rid of gotos
             if (ready12 != 0)
                 goto lbl_a22;
             {
@@ -1232,7 +1215,6 @@ s32 GameModeSoulTradeMenu(void)
                 gEwramData->gameModeSubStage ^= 1;
             }
     
-            // TODO: what?
             choice = gEwramData->gameModeSubStage;
             cursor = &gEwramData->entityData[6];
             cursorX = (choice * 0x3C) + 0x50;
@@ -1319,7 +1301,6 @@ s32 GameModeSoulTradeMenu(void)
                 {
                     SoulTrade_UpdateOfferNames(trade);
                 }
-                // TODO: what?
                 peerFlags = unk_25484_4_32(1);
                 peerDone = 1;
                 peerDone &= peerFlags;
@@ -1391,7 +1372,7 @@ s32 GameModeSoulTradeMenu(void)
                 {
                     { register u32 x_ asm("r0") = unk_25484_4_32(1); peerReady = x_ & status; } /* FAKEMATCH: pinned register (copy before the AND keeps this tail from cross-jumping with case 6) */
                     // var_4 = var_4 & 1;
-                    // temp_r1_10 = unk_25484_4_32(1); // TODO
+                    // temp_r1_10 = unk_25484_4_32(1);
                     if (!(peerReady))
                     {
                         gEwramData->gameModeUpdateStage = 0x14;
@@ -1407,7 +1388,6 @@ s32 GameModeSoulTradeMenu(void)
                     }
                     else if (MultiSioSyncGetId() == 1)
                     {
-                        // TODO: what?
                         peerFlagsB = unk_25484_4_32(1);
                         peerConfirmed = 4;
                         peerConfirmed &= peerFlagsB;
@@ -1460,7 +1440,6 @@ s32 GameModeSoulTradeMenu(void)
                 ready15 = 0;
             }
 
-            // TODO: get rid of gotos
             if (ready15 != 0)
                 goto lbl_fde;
             {
@@ -1539,7 +1518,6 @@ s32 GameModeSoulTradeMenu(void)
     return result;
 }
 
-// NOTE: HudMap_WriteTiles is implicitly called
 /**
  * @brief Clear the message window and redraw its frame.
  */
@@ -1565,7 +1543,7 @@ void SoulTrade_ClearMessageWindow(struct EwramData_EntityData *entity)
  */
 void SoulTrade_PrintDescription(struct EwramData_EntityData *entity, s32 entry)
 {
-    // TODO: SoulTrade_PrintDescription is the same as GameModeSoulTradeMenu_inline_1
+    /* Same code as GameModeSoulTradeMenu_inline_1. */
     s32 baseRow;
     u8 *script;
     s32 col;
@@ -1609,7 +1587,7 @@ void SoulTrade_PrintDescription(struct EwramData_EntityData *entity, s32 entry)
  */
 void SoulTrade_ExchangeStatus(u8 status)
 {
-    // TODO: SoulTrade_ExchangeStatus is the same as GameModeSoulTradeMenu_inline_0
+    /* Same code as GameModeSoulTradeMenu_inline_0. */
     (&gEwramData->soulTradePackets[0])->packetTag = 0xD;
     (&gEwramData->soulTradePackets[0])->handshakeFlags = status;
     Link_QueueSendBytes((u8*)&gEwramData->soulTradePackets[0], 4);

@@ -60,7 +60,6 @@ void Worm_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData
     }
 }
 
-/* Giant Worm / Poison Worm: create the root and four linked affine segments. */
 /**
  * @brief Shared create of Giant Worm (variant 0) and Poison Worm (variant 1):
  * graphics, affine head, body segments (WormSegment_Update), hit boxes
@@ -151,11 +150,6 @@ void Worm_Init(struct EwramData_EntityData *root, s32 variant)
     HitBox_SetAttackRaw(root, 0x1010F8F8);
 }
 
-/* Worm_FollowGround: keep the entity on the floor (Collision_GetPushUp 10 px below) and
- * test the wall ahead (Collision_GetPushRight left / Collision_GetPushLeft right, by flipX and
- * unk_502/unk_503 or the controller byte 0x1F); flag 4 in controller 0x1D
- * when airborne or blocked. */
-
 /**
  * @brief Push the entity up out of the floor probed 10 px below its position.
  */
@@ -190,10 +184,7 @@ void Worm_FollowGround(struct EwramData_EntityData *entity)
         ctl[0x1D] = 4;
 }
 
-/* Probe up to four vertical offsets and adjust entity Y on the first hit.
- * Keep the original u16 X result and its later separate signed conversion.
- * The correction local and short register lifetimes preserve agbcc's
- * arithmetic order; a match does not prove original source spelling. */
+/* Probe up to four vertical offsets and adjust entity Y on the first hit. */
 void Worm_SettleOnGround(struct EwramData_EntityData *entity)
 {
     s32 offset = 0xFFF8;
@@ -271,10 +262,11 @@ void Worm_StepCrawl(struct EwramData_EntityData *entity, s32 direction, s32 dist
     entity->posY.whole += entity->velY.whole;
 }
 
-/* Thrown hand weapon of an enemy: follows the owner, flies off in an arc once released. */
-
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
+/* Body segment of a worm: crawl after the previous segment along the ground
+ * with the root's palette and hit state; when the root turns aggressive,
+ * jump off in an arc (state 2). */
 void WormSegment_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *target = entity->ext.worm.previous;
@@ -394,11 +386,9 @@ void WormSegment_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Worm_GetSlopeAngle: matched (s16 coordinates: stored zero-extended, sign-extended
-   at use; loop 1 argument y1 + (i + 10) kept unassociated). */
 /**
- * @brief Return the angle of the floor under the entity from probes 8 px to each
- * side.
+ * @brief Return the angle of the floor under the entity from probes 8 px to
+ * each side.
  */
 s32 Worm_GetSlopeAngle(struct EwramData_EntityData *e)
 {
@@ -534,11 +524,9 @@ void Worm_Update(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-/* Giant Worm / Poison Worm helpers 0x080AE334..0x080AE3FB. */
-
 /**
- * @brief AE334 | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity position
- * (same as Chaos2Part_DamagePlayerOnContact).
+ * @brief AE334 | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
+ * position (same as Chaos2Part_DamagePlayerOnContact).
  */
 void Worm_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -596,8 +584,8 @@ void Worm_Draw(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief AE3CC | Player_ApplyContactDamage with (attack, 0x40, 0, 0) at the entity
- * position.
+ * @brief AE3CC | Player_ApplyContactDamage with (attack, 0x40, 0, 0) at the
+ * entity position.
  */
 void PoisonWorm_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {

@@ -87,8 +87,6 @@ void EnemySkullArcherCreate(struct EwramData_EntityData *entity)
     }
 }
 
-/* SkullArcher_OnHit (hit, knocked away from the attacker). */
-
 /**
  * @brief AFD3C | Hit by attacker: when killed (Enemy_TakeDamage), unk_504 is
  * the direction away from attacker (1 / -1), palette into 0x53E bits 3-6,

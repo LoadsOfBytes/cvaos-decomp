@@ -34,10 +34,6 @@ void LightningDoll_ResolveMovementBounds(struct EwramData_EntityData *entity);
 void LightningDoll_SpawnDeathParts(struct EwramData_EntityData *entity);
 void LightningDollPlayerEffect_Update(struct EwramData_EntityData *entity);
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   EnemyLightningDollCreate = EnemyKillerDollCreate */
-
 /* States of LightningDoll (entity->state), named after the update function the dispatcher calls. */
 enum {
     LIGHTNING_DOLL_STATE_ACTIVE = 1,
@@ -70,11 +66,9 @@ void EnemyLightningDollCreate(struct EwramData_EntityData *entity)
     LightningDoll_ResetActive(entity);
 }
 
-/* Graphics loader 0x080C8A18. It only matches without -f2003-patch (see
- * NO_2003_PATCH_SRCS in ../Makefile). */
-
 /**
- * @brief Find or load graphics and palette, attach the sprite and start animation 0; return 0 on failure, 1 on success.
+ * @brief Find or load graphics and palette, attach the sprite and start
+ * animation 0; return 0 on failure, 1 on success.
  */
 s32 LightningDoll_LoadGraphics(struct EwramData_EntityData *entity)
 {
@@ -100,8 +94,6 @@ s32 LightningDoll_LoadGraphics(struct EwramData_EntityData *entity)
     entity->drawFunc = Sprite_DrawEntity;
     return 1;
 }
-
-/* Lightning Doll helpers reconstructed from the original assembly. */
 
 void EnemyLightningDollUpdate(struct EwramData_EntityData *entity)
 {
@@ -143,21 +135,20 @@ void EnemyLightningDollUpdate(struct EwramData_EntityData *entity)
 
 /* Lightning Doll movement and electrical attack states. */
 
-#define TIMER_X(e) (e->ext.lightningDoll.attackTimer)
-#define TIMER_Y(e) (e->ext.lightningDoll.moveTimer)
-#define TIMER_Z(e) (e->ext.lightningDoll.restTimer)
 #define ANIM(e, n, loop) do { if ((e)->animScriptIndex != (n)) Anim_StartIndexed((e), (n), 0, (loop)); } while (0)
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
 /**
- * @brief Dispatch awakening, randomized flight, electrical attack and floor-wait substates; integrate velocity and select behavior from countdowns and target checks.
+ * @brief Dispatch awakening, randomized flight, electrical attack and floor-
+ * wait substates; integrate velocity and select behavior from countdowns and
+ * target checks.
  */
 void LightningDoll_UpdateActive(struct EwramData_EntityData *entity)
 {
-    if ((s16)TIMER_X(entity) != 0)
-        TIMER_X(entity)--;
-    if (TIMER_Z(entity) != 0)
-        TIMER_Z(entity)--;
+    if ((s16)entity->ext.lightningDoll.attackTimer != 0)
+        entity->ext.lightningDoll.attackTimer--;
+    if (entity->ext.lightningDoll.restTimer != 0)
+        entity->ext.lightningDoll.restTimer--;
     switch (entity->subState)
     {
         case 0:
@@ -199,14 +190,14 @@ void LightningDoll_UpdateActive(struct EwramData_EntityData *entity)
                                 entity->velX.whole = -entity->velX.whole;
                             if (Entity_GetTargetDistanceY(entity) > 0)
                                 entity->velY.whole = -entity->velY.whole;
-                            TIMER_Y(entity) = RandomNumberGenerator() % 0x100 + 0x80;
+                            entity->ext.lightningDoll.moveTimer = RandomNumberGenerator() % 0x100 + 0x80;
                             break;
                         case 3:
                             entity->flipX = 1 - entity->flipX;
                             entity->velX.whole = 0x4000;
                             if (Entity_GetTargetDistanceX(entity) < 0)
                                 entity->velX.whole = -entity->velX.whole;
-                            TIMER_Y(entity) = RandomNumberGenerator() % 0x100 + 0x80;
+                            entity->ext.lightningDoll.moveTimer = RandomNumberGenerator() % 0x100 + 0x80;
                             break;
                         case 4:
                         case 5:
@@ -214,7 +205,7 @@ void LightningDoll_UpdateActive(struct EwramData_EntityData *entity)
                             u16 angle = Entity_GetTargetAngleAbove16(entity);
                             entity->velX.whole = FixedMultiply(Sin(angle + 0x14000), 0x10000);
                             entity->velY.whole = FixedMultiply(Sin(angle + 0x10000), 0x10000);
-                            TIMER_Y(entity) = ABS((Target_GetX(entity) - entity->posX.whole) / entity->velX.whole);
+                            entity->ext.lightningDoll.moveTimer = ABS((Target_GetX(entity) - entity->posX.whole) / entity->velX.whole);
                             break;
                         }
                     }
@@ -232,7 +223,7 @@ void LightningDoll_UpdateActive(struct EwramData_EntityData *entity)
                         if (entity->velX.whole < 0)
                             entity->flipX = 0;
                     }
-                    if (TIMER_Y(entity)-- <= 0)
+                    if (entity->ext.lightningDoll.moveTimer-- <= 0)
                         entity->stage = 0;
                     LightningDoll_ResolveMovementBounds(entity);
                     break;
@@ -267,8 +258,8 @@ void LightningDoll_UpdateActive(struct EwramData_EntityData *entity)
                     Sound_StopTracked(SE_LIGHTNING);
                     entity->subState = 2;
                     entity->stage = 0;
-                    TIMER_X(entity) = RandomNumberGenerator() % 0x20 + 0x10;
-                    TIMER_Z(entity) += 0x20;
+                    entity->ext.lightningDoll.attackTimer = RandomNumberGenerator() % 0x20 + 0x10;
+                    entity->ext.lightningDoll.restTimer += 0x20;
                     break;
             }
             break;
@@ -295,7 +286,7 @@ void LightningDoll_UpdateActive(struct EwramData_EntityData *entity)
                 case 2:
                     if (--entity->timer == 0xFF)
                     {
-                        TIMER_Z(entity) = RandomNumberGenerator() % 0x400 + 0x200;
+                        entity->ext.lightningDoll.restTimer = RandomNumberGenerator() % 0x400 + 0x200;
                         ANIM(entity, 1, 0);
                         entity->subState = 1;
                         entity->stage = 0;
@@ -310,12 +301,12 @@ void LightningDoll_UpdateActive(struct EwramData_EntityData *entity)
     entity->velY.whole += entity->accelY.whole;
     if (entity->subState == 2)
     {
-        if (TIMER_Z(entity) == 0)
+        if (entity->ext.lightningDoll.restTimer == 0)
         {
             entity->subState = 4;
             entity->stage = 0;
         }
-        if ((s16)TIMER_X(entity) == 0)
+        if ((s16)entity->ext.lightningDoll.attackTimer == 0)
         {
             if ((entity->flipX && Entity_GetTargetDistanceX(entity) < 0) ||
                 (!entity->flipX && Entity_GetTargetDistanceX(entity) > 0))
@@ -335,10 +326,9 @@ void LightningDoll_UpdateActive(struct EwramData_EntityData *entity)
     }
 }
 
-/* Lightning Doll helpers reconstructed from the original assembly. */
-
 /**
- * @brief Resolve damage and flash; on lethal damage stop sound 0x75, spawn counted body parts, drop rewards and wait for all parts to finish.
+ * @brief Resolve damage and flash; on lethal damage stop sound 0x75, spawn
+ * counted body parts, drop rewards and wait for all parts to finish.
  */
 void LightningDoll_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 *data)
 {
@@ -363,10 +353,9 @@ void LightningDoll_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 *data
     }
 }
 
-/* LightningDollPartEffect_Update. */
-
 /**
- * @brief Attach cached effect graphics and follow the body part with its table-derived vertical offset while advancing animation.
+ * @brief Attach cached effect graphics and follow the body part with its table-
+ * derived vertical offset while advancing animation.
  */
 void LightningDollPartEffect_Update(struct EwramData_EntityData *entity)
 {
@@ -402,7 +391,8 @@ void LightningDollPartEffect_Update(struct EwramData_EntityData *entity)
 
 static inline s32 RandomFlip(s32 mask) { return RandomNumberGenerator() & mask; }
 /**
- * @brief Create an electrical effect at the player position minus 16 pixels vertically, with random horizontal flip.
+ * @brief Create an electrical effect at the player position minus 16 pixels
+ * vertically, with random horizontal flip.
  */
 void LightningDoll_SpawnPlayerEffect(void)
 {
@@ -423,7 +413,9 @@ void LightningDoll_SpawnPlayerEffect(void)
 }
 
 /**
- * @brief Attach palette-6 effect graphics and animation 16, alternate facing and follow player X with a timer-dependent Y offset until animation completion.
+ * @brief Attach palette-6 effect graphics and animation 16, alternate facing
+ * and follow player X with a timer-dependent Y offset until animation
+ * completion.
  */
 void LightningDollPlayerEffect_Update(struct EwramData_EntityData *entity)
 {
@@ -460,7 +452,9 @@ void LightningDollPlayerEffect_Update(struct EwramData_EntityData *entity)
 
 static inline u16 Hidden(struct EwramData_EntityData *e) { return 1 - e->hidden; }
 /**
- * @brief Initialize a table-configured body part and attached effect, fall and optionally bounce; decrement the parent count after the attached animation completes.
+ * @brief Initialize a table-configured body part and attached effect, fall and
+ * optionally bounce; decrement the parent count after the attached animation
+ * completes.
  */
 void LightningDollPart_Update(struct EwramData_EntityData *entity)
 {
@@ -599,9 +593,9 @@ void LightningDollPart_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Lightning Doll: six-state animation sequence for display mode. */
 /**
- * @brief Cycle through six animation phases with completion and timer checks. The gameplay purpose of state 2 remains unresolved.
+ * @brief Cycle through six animation phases with completion and timer checks.
+ * The gameplay purpose of state 2 remains unresolved.
  */
 void LightningDoll_UpdateState2Animation(struct EwramData_EntityData *entity)
 {
@@ -658,7 +652,8 @@ void LightningDoll_UpdateState2Animation(struct EwramData_EntityData *entity)
 static inline s32 AtLimit(s32 a,s32 b) { return a >= b; }
 static inline s32 RoomLimit(s32 size,s32 base) { return size == 1 ? base : size << 5; }
 /**
- * @brief Reverse velocity at room boundaries and directional tile collisions, apply coordinate corrections and update horizontal facing.
+ * @brief Reverse velocity at room boundaries and directional tile collisions,
+ * apply coordinate corrections and update horizontal facing.
  */
 void LightningDoll_ResolveMovementBounds(struct EwramData_EntityData *entity)
 {
@@ -738,10 +733,9 @@ void LightningDoll_ResolveMovementBounds(struct EwramData_EntityData *entity)
     }
 }
 
-/* Lightning Doll helpers reconstructed from the original assembly. */
-
 /**
- * @brief Clear velocity and acceleration, snap to ground and enter state 1 with randomized movement and floor-wait countdowns.
+ * @brief Clear velocity and acceleration, snap to ground and enter state 1 with
+ * randomized movement and floor-wait countdowns.
  */
 void LightningDoll_ResetActive(struct EwramData_EntityData *entity)
 {
@@ -760,7 +754,8 @@ void LightningDoll_ResetActive(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Stop sound 0x75, spawn body parts and drop rewards once; request deletion when the live-part count reaches zero.
+ * @brief Stop sound 0x75, spawn body parts and drop rewards once; request
+ * deletion when the live-part count reaches zero.
  */
 void LightningDoll_UpdateDeath(struct EwramData_EntityData *entity)
 {
@@ -782,7 +777,8 @@ void LightningDoll_UpdateDeath(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Submit the attack contact record; during animation 3 or 4 also create the electrical effect at the player.
+ * @brief Submit the attack contact record; during animation 3 or 4 also create
+ * the electrical effect at the player.
  */
 void LightningDoll_OnContact(struct EwramData_EntityData *entity)
 {
@@ -798,12 +794,10 @@ void LightningDoll_OnContact(struct EwramData_EntityData *entity)
         LightningDoll_SpawnPlayerEffect();
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   LightningDoll_SpawnDeathParts = KillerDoll_SpawnDeathParts */
-
 /**
- * @brief Hide the parent and attempt to create five indexed body parts; store the parent slot and increment its live-part count for each success.
+ * @brief Hide the parent and attempt to create five indexed body parts; store
+ * the parent slot and increment its live-part count for each success. Same as
+ * KillerDoll_SpawnDeathParts.
  */
 void LightningDoll_SpawnDeathParts(struct EwramData_EntityData *entity)
 {

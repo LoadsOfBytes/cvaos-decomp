@@ -120,12 +120,12 @@ void Chronomage_UpdateWait(struct EwramData_EntityData *entity)
     }
 }
 
-/* Chronomage casting and transition sequence. */
 /**
- * @brief Cast state (1): sequence animations, sound and palette changes.
- * Branch on the global stop timer and Player_HasAbilityOneBased(6); either start
- * the transition through RoomJump_SetDestination or spawn the affine effect and escape.
- * The meaning of the player flags and transition data remains unresolved.
+ * @brief Cast state (1): sequence animations, sound and palette changes. Branch
+ * on the global stop timer and Player_HasAbilityOneBased(6); either start the
+ * transition through RoomJump_SetDestination or spawn the affine effect and
+ * escape. The meaning of the player flags and transition data remains
+ * unresolved.
  */
 void Chronomage_UpdateCast(struct EwramData_EntityData *entity)
 {
@@ -207,7 +207,6 @@ menu:
     }
 }
 
-/* Chronomage escape, bestiary preview, creation and state dispatch. */
 /**
  * @brief Escape state (2): disable hit flag 4, animate and accelerate away
  * from the target, jumping at terrain obstacles. Request deletion offscreen.
@@ -345,13 +344,10 @@ alive:
     Anim_Update(entity);
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Chronomage_OnHit = SkullMillioneFamily_OnHit */
-
 /**
- * @brief Apply enemy damage; on defeat drop rewards, restore the palette
- * and enter death state 3 with the substate counters reset.
+ * @brief Apply enemy damage; on defeat drop rewards, restore the palette and
+ * enter death state 3 with the substate counters reset. Same as
+ * SkullMillioneFamily_OnHit.
  */
 void Chronomage_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {

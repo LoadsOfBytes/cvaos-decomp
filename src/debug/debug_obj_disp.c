@@ -1,7 +1,6 @@
 #include "debug_obj_disp.h"
 #include "core.h"
 #include "bg_and_collision.h"
-// #include "bg_effects.h" // TODO: Bg_UpdateScrollModes implicitly called with arguments (it should have none)
 #include "debug_menu.h"
 #include "gba.h"
 

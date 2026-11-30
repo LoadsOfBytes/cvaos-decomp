@@ -36,12 +36,6 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity);
 void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity);
 void CreakingSkull_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
 
-struct SkullBox {
-    s32 x:8;
-    s32 y:8;
-    u32 w:8;
-    u32 h:8;
-};
 
 #define TO_PIXELS(d) ((d) < 0 ? -(-(d) >> 16) : (d) >> 16)
 
@@ -74,15 +68,15 @@ enum {
 
 /**
  * @brief 95320 | Creaking Skull update (as EnemyGreatArmorUpdate): clears
- * unk_505, skipped off screen unless dying; states 0 / 1 (CreakingSkull_UpdateMovement /
- * CreakingSkull_UpdateAttack), 2 dying frees the parts (Heap_Free) when done, 3
- * CreakingSkull_UpdateBestiaryPreview; the hit box (0x2C wide) follows part 5 of the 13 parts
- * (mirrored by flipX).
+ * unk_505, skipped off screen unless dying; states 0 / 1
+ * (CreakingSkull_UpdateMovement / CreakingSkull_UpdateAttack), 2 dying frees
+ * the parts (Heap_Free) when done, 3 CreakingSkull_UpdateBestiaryPreview; the
+ * hit box (0x2C wide) follows part 5 of the 13 parts (mirrored by flipX).
  */
 void EnemyCreakingSkullUpdate(struct EwramData_EntityData *entity)
 {
     u8 unused[48];
-    struct SkullBox box;
+    struct HitBoxBits box;
     s32 *parts; /* EntityJointPart viewed as 12 words (needed for the addressing) */
 
     entity->ext.creakingSkull.unusedFlag = 0;
@@ -129,7 +123,8 @@ void EnemyCreakingSkullUpdate(struct EwramData_EntityData *entity)
     Enemy_CheckHitPlayer(entity);
 }
 
-/* Creaking Skull create: allocates the 13-joint skeleton and one part entity per joint. */
+/* Creaking Skull create: allocates the 13-joint skeleton and one part entity
+ * per joint. */
 
 void EnemyCreakingSkullCreate(struct EwramData_EntityData *entity)
 {
@@ -715,9 +710,8 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
     CreakingSkull_InterpolateJointsInOrder(entity, chain);
 
 /**
- * @brief Attack state (1): coordinate arm swings, ground-smash/drag effects
- * and ranged attack sequences through joint poses and variant timing
- * tables. Preserve macros, signed counters and pinned registers.
+ * @brief Attack state (1): coordinate arm swings, ground-smash/drag effects and
+ * ranged attack sequences through joint poses and variant timing tables.
  */
 void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
 {
@@ -1055,9 +1049,10 @@ void CreakingSkull_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
     }
 }
 
-/* Interpolate a Creaking Skull joint toward a pose or its hanging angle. */
 /**
- * @brief Interpolate one of thirteen joints toward pose coordinates or a hanging angle using the entity timer; also interpolate the pose rotation of joint 2.
+ * @brief Interpolate one of thirteen joints toward pose coordinates or a
+ * hanging angle using the entity timer; also interpolate the pose rotation of
+ * joint 2.
  */
 void CreakingSkull_InterpolateJoint(struct EwramData_EntityData *entity, s32 index)
 {
@@ -1125,10 +1120,9 @@ void CreakingSkull_InterpolateJoint(struct EwramData_EntityData *entity, s32 ind
     }
 }
 
-/* Mirror all thirteen joints when the facing direction changes.
- * Angles of joints 0..2, 8 and 11 also reflect around 0x20000. */
 /**
- * @brief When target-facing changes, flip and mirror all thirteen joint X positions; reflect rotations for joints 0..2, 8 and 11.
+ * @brief When target-facing changes, flip and mirror all thirteen joint X
+ * positions; reflect rotations for joints 0..2, 8 and 11.
  */
 void CreakingSkull_FaceTarget(struct EwramData_EntityData *entity)
 {
@@ -1153,9 +1147,10 @@ void CreakingSkull_FaceTarget(struct EwramData_EntityData *entity)
     }
 }
 
-/* CreakingSkull_AttachJointSetAngle (chain joint set-up, variant). */
 /**
- * @brief Bind a joint with supplied or measured length; only values above 0xFFFF are absolute, and that branch also replaces the current angle with the mirrored target.
+ * @brief Bind a joint with supplied or measured length; only values above
+ * 0xFFFF are absolute, and that branch also replaces the current angle with the
+ * mirrored target.
  */
 void CreakingSkull_AttachJointSetAngle(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length)
 {
@@ -1217,10 +1212,10 @@ void CreakingSkull_AttachJointSetAngle(struct EwramData_EntityData *entity, s32 
     }
 }
 
-/* CreakingSkull_AttachJoint (chain joint set-up) and CreakingSkull_ApplyResolvedDamage. */
-
 /**
- * @brief Bind a joint to its parent with supplied or measured length; mirror the target angle by facing, treating absolute values above 0xFFFF in magnitude as absolute angles.
+ * @brief Bind a joint to its parent with supplied or measured length; mirror
+ * the target angle by facing, treating absolute values above 0xFFFF in
+ * magnitude as absolute angles.
  */
 void CreakingSkull_AttachJoint(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length)
 {
@@ -1305,10 +1300,8 @@ void CreakingSkull_ApplyResolvedDamage(struct EwramData_EntityData *entity, s32 
 }
 
 /* Creaking Skull part update and death motion. */
-struct SkullPartBox { s8 x, y, w, h; };
-#define JOINT(e) ((s8)e->ext.jointPart.index)
 #define FIX_INT(v) ((v) < 0 ? -(-(v) >> 16) : (v) >> 16)
-#define HAS_SPRITE(e) (e->ext.jointPart.index <= 2 || JOINT(e) == 8 || JOINT(e) == 11)
+#define HAS_SPRITE(e) ((u8)e->ext.jointPart.index <= 2 || e->ext.jointPart.index == 8 || e->ext.jointPart.index == 11)
 
 /**
  * @brief Follow the selected root joint, mirror palette/facing and
@@ -1319,7 +1312,7 @@ void CreakingSkullPart_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
     u8 timers[13];
-    struct SkullBox box;
+    struct HitBoxBits box;
     struct EwramData_EntityData *parent = entity->ext.jointPart.owner;
     struct EntityJointPart *parts;
     s32 x, y, size;
@@ -1335,28 +1328,28 @@ void CreakingSkullPart_Update(struct EwramData_EntityData *entity)
             entity->palette = parent->palette;
             entity->flipX = parent->flipX;
             entity->timer++;
-            entity->posX.whole = parent->posX.whole + parts[JOINT(entity)].offsetX;
-            entity->posY.whole = parent->posY.whole + parts[JOINT(entity)].offsetY;
-            if (entity->enemyId == 0x5C && JOINT(entity) == 5)
+            entity->posX.whole = parent->posX.whole + parts[entity->ext.jointPart.index].offsetX;
+            entity->posY.whole = parent->posY.whole + parts[entity->ext.jointPart.index].offsetY;
+            if (entity->enemyId == 0x5C && entity->ext.jointPart.index == 5)
                 entity->hidden = 1;
-            if (entity->ext.jointPart.index <= 1 || JOINT(entity) == 11)
+            if ((u8)entity->ext.jointPart.index <= 1 || entity->ext.jointPart.index == 11)
             {
-                x = parts[(s8)entity->ext.jointPart.anchor].offsetX;
-                x -= parts[JOINT(entity)].offsetX;
-                y = parts[(s8)entity->ext.jointPart.anchor].offsetY - parts[JOINT(entity)].offsetY;
+                x = parts[entity->ext.jointPart.anchor].offsetX;
+                x -= parts[entity->ext.jointPart.index].offsetX;
+                y = parts[entity->ext.jointPart.anchor].offsetY - parts[entity->ext.jointPart.index].offsetY;
                 angle = ArcTan2(FIX_INT(x), FIX_INT(y));
                 if (entity->flipX)
                     entity->velX.whole = angle;
                 else
                     entity->velX.whole = angle - 0x8000;
-                parts[JOINT(entity)].rotationAngle = entity->velX.whole;
+                parts[entity->ext.jointPart.index].rotationAngle = entity->velX.whole;
             }
-            else if (JOINT(entity) == 2 || JOINT(entity) == 8)
-                entity->velX.whole = parts[JOINT(entity)].rotationAngle;
+            else if (entity->ext.jointPart.index == 2 || entity->ext.jointPart.index == 8)
+                entity->velX.whole = parts[entity->ext.jointPart.index].rotationAngle;
             if (parent->state == 2)
             {
                 entity->state = 1;
-                if (JOINT(entity) == 8)
+                if (entity->ext.jointPart.index == 8)
                 {
                     entity->state = 2;
                     entity->ext.creakingSkullPart.floorY = parent->posY.whole - 0xA0000;
@@ -1368,12 +1361,12 @@ void CreakingSkullPart_Update(struct EwramData_EntityData *entity)
                 entity->accelX.whole = 0;
                 entity->velX.whole = (RandomNumberGenerator() & 0x3FFF) - 0x2000;
                 entity->velY.whole = 0;
-                entity->timer = timers[JOINT(entity)];
+                entity->timer = timers[entity->ext.jointPart.index];
                 return;
             }
-            if ((parent->ext.joint.hurtMask >> JOINT(entity)) & 1)
+            if ((parent->ext.joint.hurtMask >> entity->ext.jointPart.index) & 1)
             {
-                if (JOINT(entity) == 8)
+                if (entity->ext.jointPart.index == 8)
                 {
                     if (entity->flipX) box.x = -18;
                     else box.x = -20;
@@ -1386,18 +1379,18 @@ void CreakingSkullPart_Update(struct EwramData_EntityData *entity)
                     entity->hit.flags &= (u8)~HIT_NO_ATTACK;
                     Hit_CheckWithPlayerSharedHistory(&result, entity, parent);
                 }
-                else if (JOINT(entity) == 1)
+                else if (entity->ext.jointPart.index == 1)
                 {
                     size = (entity->timer & 3) * 12;
                     if (entity->flipX)
                     {
-                        x = Sin(-(parts[JOINT(entity)].rotationAngle + 0x8000) + 0x4000);
-                        y = Sin(-(parts[JOINT(entity)].rotationAngle + 0x8000));
+                        x = Sin(-(parts[entity->ext.jointPart.index].rotationAngle + 0x8000) + 0x4000);
+                        y = Sin(-(parts[entity->ext.jointPart.index].rotationAngle + 0x8000));
                     }
                     else
                     {
-                        x = Sin(parts[JOINT(entity)].rotationAngle + 0xC000);
-                        y = Sin(parts[JOINT(entity)].rotationAngle + 0x8000);
+                        x = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0xC000);
+                        y = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0x8000);
                     }
                     box.x = FIX_INT(x * size) - 3;
                     box.y = FIX_INT(y * size) - 3;
@@ -1408,18 +1401,18 @@ void CreakingSkullPart_Update(struct EwramData_EntityData *entity)
                     entity->hit.flags &= (u8)~HIT_NO_DAMAGE;
                     Hit_CheckWithPlayerSharedHistory(&result, entity, parent);
                 }
-                else if (JOINT(entity) == 2)
+                else if (entity->ext.jointPart.index == 2)
                 {
                     size = ((entity->timer & 3) + 1) * 13;
                     if (entity->flipX)
                     {
-                        x = Sin(-(parts[JOINT(entity)].rotationAngle + 0x8000) + 0x4000);
-                        y = Sin(-(parts[JOINT(entity)].rotationAngle + 0x8000));
+                        x = Sin(-(parts[entity->ext.jointPart.index].rotationAngle + 0x8000) + 0x4000);
+                        y = Sin(-(parts[entity->ext.jointPart.index].rotationAngle + 0x8000));
                     }
                     else
                     {
-                        x = Sin(parts[JOINT(entity)].rotationAngle + 0xC000);
-                        y = Sin(parts[JOINT(entity)].rotationAngle + 0x8000);
+                        x = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0xC000);
+                        y = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0x8000);
                     }
                     box.x = FIX_INT(x * size) - 3;
                     box.y = FIX_INT(y * size) - 3;
@@ -1451,7 +1444,7 @@ void CreakingSkullPart_Update(struct EwramData_EntityData *entity)
             entity->scrollWithBg = 1;
         }
         entity->hidden = Entity_GetVisibilityPattern(entity->timer);
-        if (entity->enemyId == 0x5C && JOINT(entity) == 5)
+        if (entity->enemyId == 0x5C && entity->ext.jointPart.index == 5)
             entity->hidden = 1;
         if (entity->timer <= 50)
         {
@@ -1461,11 +1454,11 @@ void CreakingSkullPart_Update(struct EwramData_EntityData *entity)
         if (parent->spawnParam0 == 0
             && (u8)(entity->timer - 20) <= 20 && (entity->timer & 3) == 0)
             Effect_SpawnRandom(entity->posX.whole, entity->posY.whole - 0x40000, 0x100000, 0x100000, entity->spriteLayer - 1);
-        if (entity->ext.jointPart.index <= 2 || JOINT(entity) == 11)
+        if ((u8)entity->ext.jointPart.index <= 2 || entity->ext.jointPart.index == 11)
             ObjAffine_Set(entity->ext.creakingSkullPart.angle, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
         if ((s8)--entity->timer <= 0)
         {
-            if (entity->ext.jointPart.index <= 2 || JOINT(entity) == 11)
+            if ((u8)entity->ext.jointPart.index <= 2 || entity->ext.jointPart.index == 11)
                 ObjAffine_Free(entity->affineIndex);
             EntityDelete(entity);
         }
@@ -1521,7 +1514,6 @@ void CreakingSkullPart_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* CreakingSkullGuidedEffect_Update. */
 /**
  * @brief Move toward the first stored room point while the timer exceeds
  * 7, then toward the second point using frame 0x35. Delete at zero;
@@ -1577,11 +1569,9 @@ void CreakingSkullGuidedEffect_Update(struct EwramData_EntityData *entity)
     entity->posY.whole += dy;
 }
 
-/* Emit eight particles and a projectile from the owner's given offset. */
 /**
- * @brief Emit eight particles and create the ranged projectile at the
- * supplied owner-relative offset and velocity. Configure contact/hit
- * callbacks; preserve the existing Anim_Update(owner) call.
+ * @brief Emit eight particles and create the ranged projectile at the supplied
+ * owner-relative offset and velocity. Configure contact/hit callbacks.
  */
 void CreakingSkull_SpawnProjectile(struct EwramData_EntityData *owner, s32 x, s32 y, s32 vx, s32 vy)
 {
@@ -1625,14 +1615,10 @@ void CreakingSkull_SpawnProjectile(struct EwramData_EntityData *owner, s32 x, s3
     }
 }
 
-/* Spinning projectile (CreakingSkullProjectile_Update): moves, leaves a trail every other
- * frame (Effect_SpawnParticleAnim11) in front of/behind its layer by angle; state 1
- * bursts into six random sparks and deletes itself. */
-
 /**
- * @brief Move the projectile with its animated trail and contact checks;
- * on hit state 1 emit six effects and remove. Delete when outside
- * the screen during normal motion.
+ * @brief Move the projectile with its animated trail and contact checks; on hit
+ * state 1 emit six effects and remove. Delete when outside the screen during
+ * normal motion.
  */
 void CreakingSkullProjectile_Update(struct EwramData_EntityData *entity)
 {
@@ -1699,8 +1685,8 @@ void CreakingSkullProjectile_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Creaking Skull body-part helpers 0x08098BC0..0x08098C83 (13 parts of
- * struct EntityJointPart, same code as the Stolas helpers in enemy/stolas.c). */
+/* Creaking Skull body-part helpers (13 parts of struct EntityJointPart, same
+ * code as the Stolas helpers in enemy/stolas.c). */
 
 #define CREAKING_SKULL_PART_COUNT 13
 
@@ -1719,7 +1705,8 @@ void CreakingSkull_InterpolateJoints(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief When timer is nonzero, interpolate thirteen joints in the supplied signed-byte index order.
+ * @brief When timer is nonzero, interpolate thirteen joints in the supplied
+ * signed-byte index order.
  */
 void CreakingSkull_InterpolateJointsInOrder(struct EwramData_EntityData *entity, s8 *order)
 {
@@ -1774,7 +1761,8 @@ void CreakingSkull_RestoreJointPositions(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Apply player contact damage using the entity attack value, zero effect fields and reaction field 1 at its current position.
+ * @brief Apply player contact damage using the entity attack value, zero effect
+ * fields and reaction field 1 at its current position.
  */
 void CreakingSkull_OnContact(struct EwramData_EntityData *entity)
 {
@@ -1788,9 +1776,6 @@ void CreakingSkull_OnContact(struct EwramData_EntityData *entity)
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);
 }
-
-/* Creaking Skull helpers 0x08098C84..0x08098F03 (Giant Skeleton uses the
- * Creaking Skull functions). */
 
 /**
  * @brief Resolve root damage at the struck part position while restoring

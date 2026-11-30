@@ -68,12 +68,12 @@ void EnemyAluraUneCreate(struct EwramData_EntityData *entity)
 
 /**
  * @brief 7C150 | Boss AI (subState), always facing the player: wakes on the
- * player box 0xB4 x 0x60 (first time straight to the entrance, state 10),
- * then picks at random between an animation 1 / 3 / 4 sequence with a
- * random 60-119 frame wait (unk_505 cuts it short), attack mode
- * (state = 1) or the roar (state 0xB): states 10-13 spawn eight debris
- * pieces (AluraUne_SpawnThorn), shake the screen (ScreenShake_RequestOffset) and play sound
- * 0x105 (Sound_PlayTracked / Sound_PlayTrackedIfAbsent / Sound_StopTracked).
+ * player box 0xB4 x 0x60 (first time straight to the entrance, state 10), then
+ * picks at random between an animation 1 / 3 / 4 sequence with a random 60-119
+ * frame wait (unk_505 cuts it short), attack mode (state = 1) or the roar
+ * (state 0xB): states 10-13 spawn eight debris pieces (AluraUne_SpawnThorn),
+ * shake the screen (ScreenShake_RequestOffset) and play sound 0x105
+ * (Sound_PlayTracked / Sound_PlayTrackedIfAbsent / Sound_StopTracked).
  */
 void AluraUne_UpdateIdle(struct EwramData_EntityData *entity)
 {
@@ -235,8 +235,6 @@ void AluraUne_UpdateIdle(struct EwramData_EntityData *entity)
         break;
     }
 }
-
-/* AluraUne_UpdateAttack: enemy behaviour state machine (14 states). */
 
 /**
  * @brief Attack state machine (state 1): animation 1, then rows of thorns at
@@ -438,7 +436,6 @@ void AluraUne_UpdateAttack(struct EwramData_EntityData *entity)
     }
 }
 
-/* Advance the display sequence through three animations. */
 /**
  * @brief Bestiary preview state (state 3): every 60 frames open (animations 1
  * and 3) and close again.
@@ -472,11 +469,10 @@ void AluraUne_UpdatePreview(struct EwramData_EntityData *entity)
     }
 }
 
-/* Apply damage only when the current animation permits it. */
 /**
- * @brief Hit: no damage while closed (animation 0, sound 0x6A), else subtract and
- * show it; mark the hit (unk_505 = 1, cuts the idle wait short); at
- * HP <= 0 die.
+ * @brief Hit: no damage while closed (animation 0, sound 0x6A), else subtract
+ * and show it; mark the hit (unk_505 = 1, cuts the idle wait short); at HP <= 0
+ * die.
  */
 void AluraUne_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
@@ -507,7 +503,6 @@ void AluraUne_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entity
     }
 }
 
-/* Create Alura Une's projectile with a timed or immediate activation. */
 /**
  * @brief Spawn a thorn at xOffset from parent that rises from the floor after
  * delay frames (hit box {-2, -54, 4, 54}) and sinks again.
@@ -629,7 +624,6 @@ void AluraUneThorn_Update(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-/* Create one segment of Alura Une's attack on the selected side. */
 /**
  * @brief Spawn a root wave (animation 9) moving along the floor in the facing
  * direction.
@@ -665,10 +659,9 @@ void AluraUne_SpawnRootWave(struct EwramData_EntityData *parent, s32 index, s32 
     }
 }
 
-/* Advance a six-step attack, turn at its midpoint and pause between steps. */
 /**
- * @brief Root wave update: after each animation (sound 0x80) jump 40 px further,
- * turning once after the third; delete after six.
+ * @brief Root wave update: after each animation (sound 0x80) jump 40 px
+ * further, turning once after the third; delete after six.
  */
 void AluraUneRootWave_Update(struct EwramData_EntityData *entity)
 {
@@ -717,12 +710,6 @@ void AluraUneRootWave_Update(struct EwramData_EntityData *entity)
     }
     Anim_Update(entity);
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   AluraUneAttack_DamagePlayerOnContact = PopUpTrapSmall_OnPlayerContact
- *   AluraUne_LoadGraphics = LegionWalkingCorpse_LoadGraphics
- *   AluraUne_DamagePlayerOnContact = PopUpTrapSmall_OnPlayerContact */
 
 /**
  * @brief 7CEF0 | Same as PopUpTrapSmall_OnPlayerContact.

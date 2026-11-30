@@ -23,10 +23,6 @@
 #include "constants/songs.h"
 #include "constants/game_flags.h"
 
-/* Equipment menu input handler: A equips the highlighted item (weapon or
- * armor/accessory slot unk_B - 1), A/B closes the list and redraws the page,
- * cursor moves refresh the item description. */
-
 struct ItemInfo { u16 name; };
 
 extern struct WeaponInfo sWeaponInfo[];
@@ -34,6 +30,9 @@ extern const struct ArmorInfo sArmorInfo[];
 extern s32 MenuGrid_MoveCursor(void *page, s32 input);
 extern const struct ConsumableInfo sConsumableInfo[];
 
+/* Equipment menu input handler: A equips the highlighted item (weapon or
+ * armor/accessory slot unk_B - 1), A/B closes the list and redraws the page,
+ * cursor moves refresh the item description. */
 s32 EquipmentMenu_UpdateList(struct EwramData_EntityData *page)
 {
     struct PlayerStatus *stats;
@@ -155,10 +154,9 @@ s32 EquipmentMenu_UpdateList(struct EwramData_EntityData *page)
     return 0;
 }
 
-/* Equipment stat preview and selection helpers. */
-
 /**
- * @brief Prepare equipment bonuses using the supplied override and add base stats into the shared preview; do not apply it to current player stats.
+ * @brief Prepare equipment bonuses using the supplied override and add base
+ * stats into the shared preview; do not apply it to current player stats.
  */
 void Equipment_PrepareStatPreview(s32 category, s32 item)
 {
@@ -173,7 +171,8 @@ void Equipment_PrepareStatPreview(s32 category, s32 item)
 }
 
 /**
- * @brief Store the item in the selected equipment category, refresh equipment stats and restart the equipped yellow soul; retain unsupported-category behavior.
+ * @brief Store the item in the selected equipment category, refresh equipment
+ * stats and restart the equipped yellow soul.
  */
 void Player_EquipItem(s32 category, s32 item)
 {
@@ -194,11 +193,10 @@ void Player_EquipItem(s32 category, s32 item)
     YellowSoul_Restart(gEwramData->playerStatus.equippedYellowSoul, 1);
 }
 
-/* Store value into the equipment list of the given kind (0 armor,
- * 1 accessory, 2 weapon): only slot 0 when value is nonzero, otherwise all
- * four slots. Same shape as SoulList_WriteValue for the soul lists. */
 /**
- * @brief Write the value to slot zero, returning if its low byte is nonzero; otherwise write all four entries and retain the final slot-three assignment.
+ * @brief Store value into the equipment list of the given kind (0 armor, 1
+ * accessory, 2 weapon): only slot 0 when value is nonzero, otherwise all four
+ * slots. Same shape as SoulList_WriteValue for the soul lists.
  */
 void EquipmentList_WriteValue(s32 kind, s32 value)
 {
@@ -227,9 +225,9 @@ void EquipmentList_WriteValue(s32 kind, s32 value)
     list[3] = value;
 }
 
-/* Equipped item of the given kind (0 armor, 1 accessory, 2 weapon). */
 /**
- * @brief Return the equipped armor, accessory or weapon for categories zero, one or two; retain the unset result for unsupported categories.
+ * @brief Return the equipped armor, accessory or weapon for categories zero,
+ * one or two; retain the unset result for unsupported categories.
  */
 u8 Player_GetEquippedItem(s32 kind)
 {
@@ -317,8 +315,6 @@ s32 ItemMenu_UseItem(struct PlayerStatus *stats, struct EwramData_EntityData *me
     return changed;
 }
 
-/* Item list page. */
-
 /**
  * @brief 4B494 | Draw the item list page (32 items, 8 rows): name and count
  * of each owned item from the page top, blank rows, store the number of
@@ -400,9 +396,6 @@ void ItemMenu_DrawList(struct PlayerStatus *stats, struct EwramData_EntityData *
     }
     MenuList_DrawScrollArrows(page, 0);
 }
-
-/* ItemMenu_CountList, ItemMenu_Open. */
-/* Usable item records (16 bytes; see Item_GetInfo). */
 
 /**
  * @brief 4B648 | Count the owned item kinds (itemInventory, 32 entries)

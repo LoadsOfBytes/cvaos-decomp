@@ -67,8 +67,6 @@ void DiscArmorSpark_Update(struct EwramData_EntityData *entity)
         entity->deleteRequested = 1;
 }
 
-/* Disc Armor disc ring. */
-
 /**
  * @brief B14B4 | Disc Armor disc ring effect.  State 0 loads the disc graphics,
  * allocates an affine matrix (affineIndex, flag affine), sets the draw
@@ -195,8 +193,8 @@ static inline void SpawnSpark(struct EwramData_EntityData *entity, u8 type)
 }
 
 /**
- * @brief Thrown disc update: fly out from the owner and back along its path with
- * the ring effect (DiscArmorRing_Update) and sparks, signal the owner
+ * @brief Thrown disc update: fly out from the owner and back along its path
+ * with the ring effect (DiscArmorRing_Update) and sparks, signal the owner
  * (unk_4F8 bit 1) when it returns.
  */
 void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
@@ -603,8 +601,6 @@ void DiscArmor_UpdateWalk(struct EwramData_EntityData *entity)
     }
 }
 
-/* Disc Armor throw. */
-
 /**
  * @brief B205C | Disc Armor throw (attack state).  State 0 faces the player,
  * starts animation 2 and sets unk_4F8 = 1 and the hitbox-like pair
@@ -661,8 +657,6 @@ void DiscArmor_UpdateThrow(struct EwramData_EntityData *entity)
         break;
     }
 }
-
-/* Disc Armor death. */
 
 /**
  * @brief B2148 | Disc Armor death, a variant of the Axe Armor death
@@ -770,11 +764,10 @@ void EnemyDiscArmorUpdate(struct EwramData_EntityData *entity)
     Entity_AnimateWithBoxes(entity);
 }
 
-/* DiscArmor_OnHit. */
-
 /**
- * @brief B2370 | Hit: Entity_FaceTarget in state 0; when killed (Enemy_TakeDamage),
- * Enemy_DropRewards, palette into 0x53E bits 3-6 and state 2.
+ * @brief B2370 | Hit: Entity_FaceTarget in state 0; when killed
+ * (Enemy_TakeDamage), Enemy_DropRewards, palette into 0x53E bits 3-6 and state
+ * 2.
  */
 void DiscArmor_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -791,12 +784,9 @@ void DiscArmor_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit
     }
 }
 
-/* DiscArmorRing_Draw: variant of an already decompiled function, generated with
- * a cloning script (constants adjusted where needed), checked byte for
- * byte. */
-
 /**
- * @brief B23C4 | Like Entity_DrawWithVelocityCopies, but 3 copies with the step unk_4FC / unk_500.
+ * @brief B23C4 | Like Entity_DrawWithVelocityCopies, but 3 copies with the step
+ * unk_4FC / unk_500.
  */
 void DiscArmorRing_Draw(struct EwramData_EntityData *entity)
 {
@@ -815,10 +805,6 @@ void DiscArmorRing_Draw(struct EwramData_EntityData *entity)
     entity->posX.whole = oldX;
     entity->posY.whole = oldY;
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   DiscArmorDisc_DamagePlayerOnContact = MinotaurAxe_DamagePlayerOnContact */
 
 /**
  * @brief B240C | Same as MinotaurAxe_DamagePlayerOnContact.

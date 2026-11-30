@@ -58,7 +58,7 @@ struct DeadCrusaderWork {
     /* 0x505 */ u8 guarding;
 };
 
-/* Imp / Tiny Devil (enemy/imp.c, enemy/imp.c; the Tiny Devil flight
+/* Imp / Tiny Devil (enemy/imp.c; the Tiny Devil flight
  * slots are in ext.tinyDevil): slot index of the linked entity -
  * the imp keeps its grab indicator, a death piece keeps the imp's slot.
  * Imp flight: frames until the next attack, braking bits (1 = braking
@@ -275,7 +275,7 @@ struct GhostWork {
 /* Mandragora (Mandragora_*, MandragoraPart_*): the body and each stem part
  * keep the entity index of the next linked part (towards the tip); the body
  * counts its live death parts (MandragoraDeathPart_Update decrements it).
- * Flag byte set by its parts (TU aliases FLAGS): 2, 8, 0x10, 0x20 - bits 3 /
+ * Flag byte set by its parts: 2, 8, 0x10, 0x20 - bits 3 /
  * 4 end the scream (Mandragora_UpdateScream).
  */
 struct MandragoraWork {
@@ -479,8 +479,7 @@ struct WaiterTrayWork {
     /* 0x504 */ s32 angle;
 };
 
-/* Ghost Dancer (EnemyGhostDancerCreate, GhostDancer_*; the TU aliases PHASE
- * / MODE / TIMER read the same bytes): sine phase of the dance (+128 per
+/* Ghost Dancer (EnemyGhostDancerCreate, GhostDancer_*): sine phase of the dance (+128 per
  * frame), number of completed cycles, the side it sways to (toggles), dance
  * mode (advanced every half cycle) and the mode timer.
  */
@@ -643,8 +642,8 @@ struct ArachneWork {
     /* 0x4F8 */ s32 attackAngle;
     /* 0x4FC */ u32 walkPhase;
     /* 0x500 */ s32 walkSpeed;
-    /* 0x504 */ u8 legIndex;
-    /* 0x505 */ u8 gait;
+    /* 0x504 */ s8 legIndex;
+    /* 0x505 */ s8 gait;
     /* 0x506 */ s8 wait;
 };
 
@@ -707,8 +706,7 @@ struct WheelWork {
     /* 0x4FC */ u32 speed;
 };
 
-/* Death (Buer_UpdateDeath / Bael_UpdateDeath - TU aliases SHAKE_X /
- * SHAKE_Y): shake offset of the head part, bytes 0 / 1 of the angle slot.
+/* Death (Buer_UpdateDeath / Bael_UpdateDeath): shake offset of the head part, bytes 0 / 1 of the angle slot.
  */
 struct WheelDeathWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
@@ -755,8 +753,8 @@ struct JointWork {
 struct JointPartWork {
     /* 0x4F4 */ u8 pad_4F4[0x500 - 0x4F4];
     /* 0x500 */ struct EwramData_EntityData *owner;
-    /* 0x504 */ u8 index;
-    /* 0x505 */ u8 anchor;
+    /* 0x504 */ s8 index; /* own part index */
+    /* 0x505 */ s8 anchor;
 };
 
 /* Attack phase: reset to 0 when a swing / attack step starts (Great Armor,
@@ -792,23 +790,19 @@ struct BlueSoulWork {
     /* 0x508 */ s16 slot;
 };
 
-/* Boss recovery pickup (BossRecoveryPickup_Update - TU aliases PHASE /
- * LANDED / SCALE): bob phase, landed flag and the affine scale derived from
- * the phase. Its particles (BossRecoveryPickupParticle_Update - TU aliases
- * ANGLE / STEP / RADIUS / SPEED): angle, angle step, 16.16 radius (they
+/* Boss recovery pickup (BossRecoveryPickup_Update): bob phase, landed flag and the affine scale derived from
+ * the phase. Its particles (BossRecoveryPickupParticle_Update): angle, angle step, 16.16 radius (they
  * spiral in until it is <= 0) and the accelerating step growth.
  */
 struct BossPickupWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
     /* 0x4F8 */ u16 phase;
     /* 0x4FA */ s16 landed;
-    /* 0x4FC */ u32 scale;
+    /* 0x4FC */ s32 scale;
 };
 
-/* Boss recovery pickup (BossRecoveryPickup_Update - TU aliases PHASE /
- * LANDED / SCALE): bob phase, landed flag and the affine scale derived from
- * the phase. Its particles (BossRecoveryPickupParticle_Update - TU aliases
- * ANGLE / STEP / RADIUS / SPEED): angle, angle step, 16.16 radius (they
+/* Boss recovery pickup (BossRecoveryPickup_Update): bob phase, landed flag and the affine scale derived from
+ * the phase. Its particles (BossRecoveryPickupParticle_Update): angle, angle step, 16.16 radius (they
  * spiral in until it is <= 0) and the accelerating step growth.
  */
 struct BossPickupParticleWork {
@@ -854,7 +848,7 @@ struct MinotaurWork {
 /* Axe (MinotaurAxe_Update; spin, spin speed and dropped flag are TU macros
  * there): its angle, read by MinotaurAxeHitBox_Update. Swing trail
  * (MinotaurSwingTrail_Update): affine angle.
- * Axe (MinotaurAxe_Update - TU aliases SPIN / SPIN_SPEED / DROPPED): affine
+ * Axe (MinotaurAxe_Update): affine
  * angle and spin speed of the falling axe and the dropped flag; it follows
  * the owner's ext.minotaur.animStep while held.
  */
@@ -1083,15 +1077,14 @@ struct KillerFishEffectWork {
 
 /* Swarm fish (KillerFishSwarm_*): bite flag, set by the contact handler
  * (KillerFishSwarm_DamagePlayerOnContact) and ending the dart.
- * Swarm fish movement (enemy/killer_fish_swarm.c - TU aliases SCATTER / OWNER_LOST /
- * STEER_TIMER): scatter flag, set when the leader (ENTITY_CREATOR) is gone,
+ * Swarm fish movement (enemy/killer_fish_swarm.c): scatter flag, set when the leader (ENTITY_CREATOR) is gone,
  * and the frames until the next steering change.
  */
 struct KillerFishSwarmWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
     /* 0x4F8 */ s32 steerTimer;
     /* 0x4FC */ s8 scatter;
-    /* 0x4FD */ u8 ownerLost;
+    /* 0x4FD */ s8 ownerLost;
     /* 0x4FE */ u8 pad_4FE[0x500 - 0x4FE];
     /* 0x500 */ s32 bitPlayer;
 };
@@ -1188,7 +1181,7 @@ struct UkobackPieceWork {
  * react: hits it absorbs before the hit reaction (reset to 3); - wait timer:
  * random wait while positioning; - attack set / index: attack table
  * selection (Alastor_UpdateAttackSelection).
- * Phase / timer of the current movement (TU aliases PHASE / TIMER): rocking
+ * Phase / timer of the current movement: rocking
  * phase while approaching, arc timer, recoil phase.
  */
 struct AlastorWork {
@@ -1217,7 +1210,7 @@ struct AlastorPartWork {
     /* 0x4F6 */ u8 index;
 };
 
-/* Pattern attack (Alastor_UpdatePatternAttack, TU alias INDEX): segment of
+/* Pattern attack (Alastor_UpdatePatternAttack): segment of
  * the movement pattern; reset by Alastor_UpdateSpinningLeap.
  */
 struct AlastorPatternWork {
@@ -1318,7 +1311,7 @@ struct BigGolemWork {
     /* 0x50B */ u8 palette1;
 };
 
-/* Attack (BigGolem_UpdateAttack - TU alias VARIANT): punch variant 0 / 1. */
+/* Attack (BigGolem_UpdateAttack): punch variant 0 / 1. */
 struct BigGolemAttackWork {
     /* 0x4F4 */ u8 variant;
 };
@@ -1478,7 +1471,7 @@ struct SlimeWork {
  * react: hits it absorbs before the hit reaction (reset to 3); - wait timer:
  * random wait while positioning; - attack set / index: attack table
  * selection (Nemesis_UpdateAttackSelection).
- * Phase / timer of the current movement (TU aliases PHASE / TIMER): rocking
+ * Phase / timer of the current movement: rocking
  * phase while approaching, arc timer, recoil phase.
  */
 struct NemesisWork {
@@ -1488,7 +1481,7 @@ struct NemesisWork {
     /* 0x4F8 */ u16 waitTimer;
     /* 0x4FA */ u8 attackSet;
     /* 0x4FB */ u8 attackIndex;
-    /* 0x4FC */ s16 flags;
+    /* 0x4FC */ s16 flags; /* bit 3: target to the left, bit 5: dead */
     /* 0x4FE */ s16 phase;
     /* 0x500 */ s16 angle;
     /* 0x502 */ s16 turn;
@@ -1741,7 +1734,7 @@ struct SkeletonWork {
     /* 0x4FA */ s16 patrolLeft;
     /* 0x4FC */ s8 throwCount;
     /* 0x4FD */ u8 throwUrge;
-    /* 0x4FE */ u8 flags;
+    /* 0x4FE */ u8 flags; /* attack flags, see Skeleton_UpdateThrow */
     /* 0x4FF */ u8 pad_4FF[0x500 - 0x4FF];
     /* 0x500 */ s16 cooldown;
     /* 0x502 */ s16 spinAngle;
@@ -1820,7 +1813,7 @@ struct WitchGroundWork {
     /* 0x4F8 */ s32 speed;
 };
 
-/* Cast (Witch_UpdateCast - TU alias TIMER): frames of the current cast step. */
+/* Cast (Witch_UpdateCast): frames of the current cast step. */
 struct WitchCastWork {
     /* 0x4F4 */ u8 pad_4F4[0x4FC - 0x4F4];
     /* 0x4FC */ s16 timer;
@@ -2061,22 +2054,20 @@ struct ZombieSpriteWork {
     /* 0x500 */ s32 lifetime;
 };
 
-/* Triton (Triton_UpdateMove / _UpdateAttack - TU aliases NEXT_STATE /
- * SPEAR_FLAG): its spear, the sub-state the move code continues with, and
+/* Triton (Triton_UpdateMove / _UpdateAttack): its spear, the sub-state the move code continues with, and
  * the thrust flag - set on the Triton to raise the spear, set on the spear
  * (through this view) by TritonSpear_Update when the thrust is done (each
  * side clears the other).
  */
 struct TritonWork {
     /* 0x4F4 */ u8 pad_4F4[0x4FC - 0x4F4];
-    /* 0x4FC */ s8 thrust;
+    /* 0x4FC */ u8 thrust;
     /* 0x4FD */ u8 nextState;
     /* 0x4FE */ u8 pad_4FE[0x500 - 0x4FE];
     /* 0x500 */ struct EwramData_EntityData *spear;
 };
 
-/* Triton spear (Triton_CreateSpear, TritonSpear_Update - TU alias
- * PART_ANGLE): the Triton holding it and its affine angle.
+/* Triton spear (Triton_CreateSpear, TritonSpear_Update): the Triton holding it and its affine angle.
  */
 struct TritonSpearWork {
     /* 0x4F4 */ u8 pad_4F4[0x500 - 0x4F4];
@@ -2090,7 +2081,7 @@ struct TritonShotWork {
     /* 0x500 */ struct EwramData_EntityData *owner;
 };
 
-/* Triton wave particles (TU aliases WAVE_ANGLE / WAVE_AGE): sway angle and
+/* Triton wave particles: sway angle and
  * age.
  */
 struct TritonWaveWork {
@@ -2111,8 +2102,8 @@ struct TritonWaveWork {
 struct MermanWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
     /* 0x4F8 */ s8 leapSplashed;
-    /* 0x4F9 */ u8 swimMode;
-    /* 0x4FA */ u8 landSplashed;
+    /* 0x4F9 */ s8 swimMode;
+    /* 0x4FA */ s8 landSplashed;
     /* 0x4FB */ u8 walkCount;
     /* 0x4FC */ struct EwramData_EntityData *spawner;
     /* 0x500 */ s16 homeX;
@@ -2165,7 +2156,7 @@ struct GreatArmorWork {
     /* 0x4FF */ u8 hopTurns;
     /* 0x500 */ struct GreatArmorPart *parts;
     /* 0x504 */ u8 pad_504[0x505 - 0x504];
-    /* 0x505 */ u8 guard;
+    /* 0x505 */ s8 guard;
     /* 0x506 */ u8 pad_506[0x508 - 0x506];
     /* 0x508 */ u8 variant;
     /* 0x509 */ u8 attackHit;
@@ -2207,8 +2198,8 @@ struct ManticoreWork {
 /* Manticore tail segments (and the tip): anchor part, kind (0..5 segments, 6
  * = tip), updated (set when the segment has been updated this frame; the
  * base segment clears it along the chain and each segment then updates the
- * next one - TU aliases KIND / DONE / NEXT in enemy/manticore.c), swing frame
- * counter and step (ManticoreTail_UpdateSwing - TU aliases TIMER / STEP),
+ * next one), swing frame
+ * counter and step (ManticoreTail_UpdateSwing),
  * and the next segment towards the tip or, on the tip, a value used by the
  * swing (initial 0x4000).
  */
@@ -2216,7 +2207,7 @@ struct ManticoreTailWork {
     /* 0x4F4 */ u8 pad_4F4[0x4FC - 0x4F4];
     /* 0x4FC */ struct EwramData_EntityData *anchor;
     /* 0x500 */ u8 kind;
-    /* 0x501 */ s8 updated;
+    /* 0x501 */ u8 updated;
     /* 0x502 */ u8 timer;
     /* 0x503 */ u8 step;
     /* 0x504 */ union { s32 value; struct EwramData_EntityData *next; } link;
@@ -2258,7 +2249,7 @@ struct BeamSkeletonBeamWork {
 };
 
 /* Beam Skeleton death pieces (BeamSkeletonDeathPiece_UpdateUnused): the
- * skeleton's entity index and the piece index (TU alias INDEX).
+ * skeleton's entity index and the piece index.
  */
 struct BeamSkeletonPieceWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F5 - 0x4F4];
@@ -2294,7 +2285,7 @@ struct DeathHelperWork {
     /* 0x4F8 */ s8 ownerIndex;
 };
 
-/* Death weapon (DeathWeapon_Update - TU aliases SPIN / SPEED): the secondary
+/* Death weapon (DeathWeapon_Update): the secondary
  * (mirror) instance has the mirror flag set and keeps the entity index of
  * the primary weapon; rotation angle and spin speed.
  */
@@ -2352,7 +2343,7 @@ struct GrahamShotWork {
 };
 
 /* Graham spiral projectiles (Graham_SpawnSpiralProjectiles,
- * GrahamSpiralProjectile_Update - TU aliases SCALE / RADIUS / ANGLE): index
+ * GrahamSpiralProjectile_Update): index
  * and count of the ring, sprite rotation and its speed, affine scale, 16.16
  * ring radius (its integer half is read directly,
  * GRAHAM_SPIRAL_RADIUS_PIXELS) and ring angle.
@@ -2370,11 +2361,15 @@ struct GrahamSpiralWork {
 };
 
 /* Graham spread projectiles (Graham_SpawnSpreadProjectiles): index within
- * the volley (0 = the first).
+ * the volley (0 = the first); the delayed rotating projectile
+ * (GrahamShotPart_Update) keeps its sprite angle and rotation step per frame.
  */
 struct GrahamSpreadWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
     /* 0x4F8 */ s8 index;
+    /* 0x4F9 */ u8 pad_4F9[0x500 - 0x4F9];
+    /* 0x500 */ s16 angle;
+    /* 0x502 */ s16 step;
 };
 
 /* White Dragon head (the body segments are drawn from it): history = address
@@ -2407,14 +2402,14 @@ struct WhiteDragonAimWork {
     /* 0x4F6 */ s16 y;
 };
 
-/* White Dragon body segments (EnemyWhiteDragonCreate, WhiteDragonSegment_* -
- * TU aliases SEGMENT): the previous segment towards the head and the segment
+/* White Dragon body segments (EnemyWhiteDragonCreate, WhiteDragonSegment_*):
+ * the previous segment towards the head and the segment
  * index (selects the history entry and the distance from the head).
  */
 struct WhiteDragonSegmentWork {
     /* 0x4F4 */ u8 pad_4F4[0x4FC - 0x4F4];
     /* 0x4FC */ struct EwramData_EntityData *prev;
-    /* 0x500 */ u8 index;
+    /* 0x500 */ s8 index;
 };
 
 /* White Dragon charge particles (WhiteDragon_SpawnChargeParticle,
@@ -2630,8 +2625,7 @@ struct LegionPartWork {
     /* 0x505 */ u8 tick;
 };
 
-/* Legion corpses (Legion_CreateCorpse, LegionCorpse_Update - TU aliases
- * TARGET_X / TARGET_Y / FRAME): room x it wanders to, the target y of its
+/* Legion corpses (Legion_CreateCorpse, LegionCorpse_Update): room x it wanders to, the target y of its
  * rise, and the animation frame index.
  */
 struct LegionCorpseWork {
@@ -2661,7 +2655,7 @@ struct LegionShellWork {
 
 /* Headhunter main entity: intro step (Headhunter AI TU); form phase (defeat
  * in phases 1 and 2 starts a transformation; the parts wait for phase KIND +
- * 1 - enemy/headhunter.c TU alias PHASE); hit react (set by
+ * 1); hit react (set by
  * Headhunter_ApplyResolvedDamage when a hit should interrupt the current
  * action); flags (cleared every update; 1 = no contact damage this frame, 2
  * = show the forced frame instead of the animation); forced frame; graphics
@@ -2706,14 +2700,13 @@ struct HeadhunterOrbitWork {
 };
 
 /* Headhunter extending whip attack (Headhunter_SpawnExtendingAttack,
- * HeadhunterAttackTip_Update - TU aliases BASE_X / BASE_Y / OFFSET_X /
- * OFFSET_Y): the tip's 16.16 offset from the whip base and the room-space
+ * HeadhunterAttackTip_Update): the tip's 16.16 offset from the whip base and the room-space
  * base.
  */
 struct HeadhunterWhipWork {
     /* 0x4F4 */ s32 offsetY;
     /* 0x4F8 */ u8 pad_4F8[0x4FC - 0x4F8];
-    /* 0x4FC */ u32 baseX;
+    /* 0x4FC */ u32 baseX; /* room coordinates */
     /* 0x500 */ s32 baseY;
     /* 0x504 */ s32 offsetX;
 };
@@ -2726,7 +2719,7 @@ struct HeadhunterWhipSegmentWork {
     /* 0x4F4 */ u8 pad_4F4[0x4FC - 0x4F4];
     /* 0x4FC */ struct EwramData_EntityData *tip;
     /* 0x500 */ u8 pad_500[0x504 - 0x500];
-    /* 0x504 */ u8 index;
+    /* 0x504 */ s8 index;
 };
 
 /* Headhunter transformation children (enemy/headhunter.c - TU alias KIND): kind
@@ -2739,29 +2732,25 @@ struct HeadhunterChildWork {
     /* 0x504 */ u8 kind;
 };
 
-/* Headhunter transformation parts (TU aliases COUNT / TARGET_X / TARGET_Y;
- * kind in ext.headhunterChild.kind): the room-space point they fly to and
- * the pass count.
+/* Headhunter transformation parts (kind in ext.headhunterChild.kind): the
+ * room-space point they fly to and the pass count.
  */
 struct HeadhunterPartWork {
     /* 0x4F4 */ u8 pad_4F4[0x4FC - 0x4F4];
     /* 0x4FC */ u32 targetX;
     /* 0x500 */ s32 targetY;
     /* 0x504 */ u8 pad_504[0x505 - 0x504];
-    /* 0x505 */ u8 count;
+    /* 0x505 */ s8 count;
 };
 
 /* Event scene 30 transformation controller
  * (EventSceneEnding_UpdateTransformation and the unreferenced
- * EventSceneEnding_UpdateUnusedZoom; TU aliases CENTER_X / CENTER_Y / SCALE_X /
- * TIMER / JITTER_Y / PHASE / INIT / ANGLE / SCALE_Y / SWEEP): BG2 affine
- * angle (high byte), phase and its first-frame flag, the scanline sweep
- * counter of the split zoom, the scale (the halo and centre effect use it as
- * their radius) and the vertical scale, the screen centre, the step timer
- * the effects watch (e.g. 263, 255, 160, 0), the horizontal jitter (read as
- * an s8; the vertical jitter is the byte above it, EVENT30_JITTER_Y in
- * event_scene_ending.h) and the texture y (high byte) of the split halves of the
- * unused zoom.
+ * EventSceneEnding_UpdateUnusedZoom): BG2 affine angle (high byte), phase
+ * and its first-frame flag, the scanline sweep counter of the split zoom, the
+ * scale (the halo and centre effect use it as their radius) and the vertical
+ * scale, the screen centre, the step timer the effects watch (e.g. 263, 255,
+ * 160, 0), the horizontal and vertical jitter of the scene in pixels and the
+ * texture y (high byte) of the split halves of the unused zoom.
  */
 struct Event30Work {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
@@ -2776,7 +2765,8 @@ struct Event30Work {
     /* 0x504 */ s16 centerX;
     /* 0x506 */ s16 centerY;
     /* 0x508 */ s16 timer;
-    /* 0x50A */ s16 jitterX;
+    /* 0x50A */ s8 jitterX;
+    /* 0x50B */ s8 jitterY;
     /* 0x50C */ s16 zoomTexX;
     /* 0x50E */ s16 zoomTexY;
 };
@@ -2840,7 +2830,7 @@ struct Event30DriverWork {
  */
 struct BaloreWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F6 - 0x4F4];
-    /* 0x4F6 */ u8 eyeAnim;
+    /* 0x4F6 */ u8 eyeAnim; /* lean towards the target, 0..8 with 4 = centred */
     /* 0x4F7 */ u8 pad_4F7[0x4F8 - 0x4F7];
     /* 0x4F8 */ s8 palette;
     /* 0x4F9 */ u8 pad_4F9[0x4FB - 0x4F9];
@@ -2988,10 +2978,10 @@ struct SavePointLightWork {
  */
 struct ChaosWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F9 - 0x4F4];
-    /* 0x4F9 */ u8 activeOrbs;
+    /* 0x4F9 */ u8 activeOrbs; /* orbs currently attacking */
     /* 0x4FA */ u8 unusedRandom;
     /* 0x4FB */ u8 busy;
-    /* 0x4FC */ s8 brokenOrbs;
+    /* 0x4FC */ s8 brokenOrbs; /* orbs destroyed */
     /* 0x4FD */ u8 attackTimer0;
     /* 0x4FE */ u8 attackTimer1;
     /* 0x4FF */ u8 attackTimer2;
@@ -3021,18 +3011,16 @@ struct ChaosChildWork {
     /* 0x4F8 */ s32 lifetime; /* Chaos2SummonedPart_Update: frames alive (breaks after 1500) */
 };
 
-/* Chaos second form parts: hit flash frames (30 after a hit; TU alias
- * FLASH).
+/* Chaos second form parts: hit flash frames (30 after a hit).
  */
 struct Chaos2PartWork {
     /* 0x4F4 */ u8 pad_4F4[0x504 - 0x4F4];
     /* 0x504 */ s16 flash;
 };
 
-/* Chaos orbs (Chaos_CreateOrb, ChaosOrb_Update - TU aliases OFS_X / OFS_Y /
- * KIND): orbit angle offset (added to the background rotation), offset from
+/* Chaos orbs (Chaos_CreateOrb, ChaosOrb_Update): orbit angle offset (added to the background rotation), offset from
  * the core (pixels), kind (the soul type; its marks, halos and auras keep
- * the kind of their orb - TU aliases KIND / IDX) and the flag the soul shot
+ * the kind of their orb) and the flag the soul shot
  * sets when its animation has ended (the orb reappears).
  */
 struct ChaosOrbWork {
@@ -3042,13 +3030,12 @@ struct ChaosOrbWork {
     /* 0x500 */ s16 offsetX;
     /* 0x502 */ s16 offsetY;
     /* 0x504 */ u8 pad_504[0x506 - 0x504];
-    /* 0x506 */ s8 kind;
+    /* 0x506 */ u8 kind;
     /* 0x507 */ u8 shotDone;
 };
 
 /* Chaos shots, sparks and seeds of both forms (ChaosSeedShot_*,
- * ChaosSpark_*, ChaosSoulShot_Update, Chaos2Spark_Update ... - TU aliases
- * OFFSET_X / OFFSET_Y): 16.16 offset from the entity they follow (their orb
+ * ChaosSpark_*, ChaosSoulShot_Update, Chaos2Spark_Update ...): 16.16 offset from the entity they follow (their orb
  * or the enemy target); sparks: grabbed (set by ChaosSpark_OnContact when it
  * grabs the player); seed / soul shots: reflected flag (set when the player
  * hits them back).
@@ -3084,12 +3071,12 @@ struct ChaosSnakeWork {
     /* 0x4FB */ u8 mode;
     /* 0x4FC */ s8 cameraX;
     /* 0x4FD */ u8 cameraY;
-    /* 0x4FE */ u8 index;
+    /* 0x4FE */ s8 index;
     /* 0x4FF */ u8 point;
     /* 0x500 */ s16 targetX;
     /* 0x502 */ s16 targetY;
-    /* 0x504 */ s16 angle;
-    /* 0x506 */ s16 timer;
+    /* 0x504 */ u16 angle;
+    /* 0x506 */ u16 timer;
     /* 0x508 */ s32 trail;
 };
 
@@ -3101,9 +3088,9 @@ struct ChaosSnakeWork {
 struct ChaosRingWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
     /* 0x4F8 */ u16 spin;
-    /* 0x4FA */ s16 orbit;
-    /* 0x4FC */ s16 spinOffset;
-    /* 0x4FE */ s16 orbitOffset;
+    /* 0x4FA */ u16 orbit;
+    /* 0x4FC */ u16 spinOffset;
+    /* 0x4FE */ u16 orbitOffset;
     /* 0x500 */ s16 centerX;
     /* 0x502 */ s16 centerY;
     /* 0x504 */ s16 radius;
@@ -3580,8 +3567,7 @@ struct PopUpTrapWork {
     /* 0x4FE */ s16 clock28;
 };
 
-/* Warp room gate parts (WarpRoom_UpdateGatePart - TU aliases DIST / SPEED /
- * ACCEL / POS / STEP / HOMEX / HOMEY): travelled distance, acceleration and
+/* Warp room gate parts (WarpRoom_UpdateGatePart): travelled distance, acceleration and
  * speed of the opening, home x / y, position / step of the part.
  */
 struct WarpGateWork {
@@ -4168,7 +4154,7 @@ struct BgPaletteAnimWork {
  */
 struct WarpRoomSideLightWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F6 - 0x4F4];
-    /* 0x4F6 */ u8 frame;
+    /* 0x4F6 */ s8 frame;
 };
 
 /* Unused warp room part (WarpRoomUnusedPart_Update): affine angle, rise
@@ -4190,14 +4176,14 @@ struct WarpRoomUnusedPartWork {
  */
 struct PeepingEyeBodyWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
-    /* 0x4F8 */ s8 animSet;
-    /* 0x4F9 */ u8 hitFlag;
+    /* 0x4F8 */ u8 animSet;
+    /* 0x4F9 */ u8 hitFlag; /* set by PeepingEye_OnHit */
     /* 0x4FA */ u8 pad_4FA[0x4FC - 0x4FA];
-    /* 0x4FC */ s8 animFlags;
+    /* 0x4FC */ s8 animFlags; /* bit 0: frame override, bit 1: eye open */
     /* 0x4FD */ u8 animFrame;
-    /* 0x4FE */ u8 animIndex;
+    /* 0x4FE */ s8 animIndex;
     /* 0x4FF */ u8 animClock;
-    /* 0x500 */ s32 targetX;
+    /* 0x500 */ s32 targetX; /* room coordinates */
     /* 0x504 */ s32 targetY;
 };
 
@@ -4206,10 +4192,10 @@ struct PeepingEyeBodyWork {
  */
 struct PeepingEyeLinkWork {
     /* 0x4F4 */ u8 timer;
-    /* 0x4F5 */ u8 index;
+    /* 0x4F5 */ s8 index;
     /* 0x4F6 */ s16 angle;
     /* 0x4F8 */ s32 length;
-    /* 0x4FC */ u32 maxLength;
+    /* 0x4FC */ s32 maxLength;
     /* 0x500 */ u8 pad_500[0x504 - 0x500];
     /* 0x504 */ struct EwramData_EntityData *prevLink;
 };

@@ -53,7 +53,7 @@ struct DebugNestedMenuTestDispatch sDebugNestedMenuTestDispatch[] = {
     }
 };
 
-const u8 sUnk_080e1fd4[] = { 0xF6, 0xE0, 0x14, 0x20 }; // TODO: what is this data?
+const u8 sUnk_080e1fd4[] = { 0xF6, 0xE0, 0x14, 0x20 };
 
 struct NestedDebugMenuEntry sUnk_084F149C[] = {
     [0] = {

@@ -31,14 +31,12 @@
 void BossRushTimer_Update(struct EwramData_EntityData *entity);
 void RoomDecorationVariant2_Draw(struct EwramData_EntityData *entity);
 
-/* BossRushResult_Draw: matched (three block-local v instead of one variable set three times;
-   literal constants, no helper variables). */
-
 /**
- * @brief Draw function of the result object (0x10): call Game_SetMenusEnabled(0), keep
- * the player input set in state 3 and, unless hidden, draw the labels, the
- * record frame when the timer (entity 26) beats the stored best bestBossRushTimeFrames or
- * none is stored, and the time with hundredths, seconds and minutes.
+ * @brief Draw function of the result object (0x10): call
+ * Game_SetMenusEnabled(0), keep the player input set in state 3 and, unless
+ * hidden, draw the labels, the record frame when the timer (entity 26) beats
+ * the stored best bestBossRushTimeFrames or none is stored, and the time with
+ * hundredths, seconds and minutes.
  */
 void BossRushResult_Draw(struct EwramData_EntityData *entity)
 {
@@ -159,12 +157,13 @@ found:
 }
 
 /**
- * @brief 511F0 | Object 0x10 (save point?): when stateFlags bit 10 is set,
- * wait 128 frames with the player input cleared, then reload the current
- * save slot (SaveData_LoadSlotFromSram), call ItemInventory_AddOneByGlobalId(unk_4FC) and
- * SaveData_UpdateSlotSummary, store entity 26's unk_4F8 into bestBossRushTimeFrames when bestBossRushTimeFrames is 0 or
- * larger, and write the slot back (SaveData_SaveSlotToSram); finally set
- * subMode = 2, subModeStep = 0 (state 3).
+ * @brief 511F0 | Object 0x10 (save point?): when stateFlags bit 10 is set, wait
+ * 128 frames with the player input cleared, then reload the current save slot
+ * (SaveData_LoadSlotFromSram), call ItemInventory_AddOneByGlobalId(unk_4FC) and
+ * SaveData_UpdateSlotSummary, store entity 26's unk_4F8 into
+ * bestBossRushTimeFrames when bestBossRushTimeFrames is 0 or larger, and write
+ * the slot back (SaveData_SaveSlotToSram); finally set subMode = 2, subModeStep
+ * = 0 (state 3).
  */
 void BossRushResultUpdate(struct EwramData_EntityData *entity)
 {
@@ -210,8 +209,6 @@ void BossRushResultUpdate(struct EwramData_EntityData *entity)
     }
 }
 
-/* Objects 0x11 (timer in entity slot 26) and 0x12 (decorations). */
-
 /**
  * @brief 512C4 | Object 0x11 create: replace entity slot 26 by a counter
  * entity (update BossRushTimer_Update).
@@ -241,9 +238,10 @@ void BossRushTimer_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Update of object 0x12 variant 0 (sRoomDecorationVariants[0].updateFunc): idle
- * animation cycle sRoomDecorationVariant0AnimScript0, sRoomDecorationVariant0AnimScript1, sRoomDecorationVariant0AnimScript2 with
- * random waits.
+ * @brief Update of object 0x12 variant 0
+ * (sRoomDecorationVariants[0].updateFunc): idle animation cycle
+ * sRoomDecorationVariant0AnimScript0, sRoomDecorationVariant0AnimScript1,
+ * sRoomDecorationVariant0AnimScript2 with random waits.
  */
 void RoomDecorationVariant0_Update(struct EwramData_EntityData *entity)
 {
@@ -326,7 +324,8 @@ void RoomDecorationCreate(struct EwramData_EntityData *entity)
 
 /**
  * @brief 514D8 | Variant with spawnParam1 == 1 scrolls with background 3
- * instead of background 1; set drawFunc RoomDecorationVariant2_Draw on the first frame.
+ * instead of background 1; set drawFunc RoomDecorationVariant2_Draw on the
+ * first frame.
  */
 void RoomDecorationVariant2_Update(struct EwramData_EntityData *entity)
 {
@@ -448,10 +447,9 @@ void WreckingBallSegment_Update(struct EwramData_EntityData *entity)
     ObjAffine_Set(self->angle, 0x10000, 0x10000, 0, 0, entity->affineIndex);
 }
 
-/* WreckingBallTip_Update, decompiled from the original assembly. The mode-0 branch
- * repeats the "+= 0x300" body instead of jumping to it: cross-jumping merges
- * the copies after reload, but their reloads shift the reload register
- * rotation as in the target. */
+/* The mode-0 branch repeats the "+= 0x300" body instead of jumping to it:
+ * cross-jumping merges the copies after reload, but their reloads shift the
+ * reload register rotation as in the target. */
 
 #define PL (gEwramData->playerState.player)
 #define PX ((s16)PL->posX.part16.integer)

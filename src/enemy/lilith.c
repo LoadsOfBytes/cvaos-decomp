@@ -101,12 +101,12 @@ void EnemyLilithCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 948DC | Enemy AI like Succubus_UpdateWalk driven by acceleration: wakes
- * (animation 4, visible, song 0x1C8) on the player box 0x64 x 0x50, then
- * walks towards (state 2) / away from (state 3) the player with accelX
- * +-0x800, lunging after a landing like Succubus_UpdateWalk; every 60 frames of
- * walking (unk_4FC) a distant player (0xC8 px) triggers attack 10
- * (state = 1), a close one attack 0.
+ * @brief 948DC | Enemy AI like Succubus_UpdateWalk driven by acceleration:
+ * wakes (animation 4, visible, song 0x1C8) on the player box 0x64 x 0x50, then
+ * walks towards (state 2) / away from (state 3) the player with accelX +-0x800,
+ * lunging after a landing like Succubus_UpdateWalk; every 60 frames of walking
+ * (unk_4FC) a distant player (0xC8 px) triggers attack 10 (state = 1), a close
+ * one attack 0.
  */
 void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
 {
@@ -319,11 +319,12 @@ void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 94D28 | Enemy attack AI (state != 0 branch), all states damp velX
- * and apply gravity (Entity_MoveWithCollision): states 0-2 lunge in animation 7 (dust
- * via Afterimage_Create, sound 0x85; ext.lilithLunge.hit chains a second lunge), state 3
- * recovers for 30 frames; states 10-12 fire a projectile (Lilith_SpawnShot,
- * sound 0x7B) in animation 6. Both paths return to the walk animation 5.
+ * @brief 94D28 | Enemy attack AI (state != 0 branch), all states damp velX and
+ * apply gravity (Entity_MoveWithCollision): states 0-2 lunge in animation 7
+ * (dust via Afterimage_Create, sound 0x85; ext.lilithLunge.hit chains a second
+ * lunge), state 3 recovers for 30 frames; states 10-12 fire a projectile
+ * (Lilith_SpawnShot, sound 0x7B) in animation 6. Both paths return to the walk
+ * animation 5.
  */
 void Lilith_UpdateAttack(struct EwramData_EntityData *entity)
 {
@@ -533,9 +534,9 @@ void LilithShot_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* LilithShot_DamagePlayerOnContact. */
 /**
- * @brief 95250 | Player_ApplyContactDamage with (attack, 0x80, 0, 0) and state 2.
+ * @brief 95250 | Player_ApplyContactDamage with (attack, 0x80, 0, 0) and state
+ * 2.
  */
 void LilithShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -552,11 +553,9 @@ void LilithShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     entity->subState = 0;
 }
 
-/* LilithShot_OnHit. */
-
 /**
- * @brief 95288 | Hit: call Player_CalculateAttackPower on the damage value (result
- * unused) and go to state 1.
+ * @brief 95288 | Hit: call Player_CalculateAttackPower on the damage value
+ * (result unused) and go to state 1.
  */
 void LilithShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -564,10 +563,6 @@ void LilithShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hi
     entity->state = 1;
     entity->subState = 0;
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Lilith_LoadGraphics = CrumblingPlatform_LoadGraphics */
 
 /**
  * @brief 952A0 | Same as CrumblingPlatform_LoadGraphics.
@@ -584,10 +579,9 @@ u8 Lilith_LoadGraphics(struct EwramData_EntityData *entity)
     return 1;
 }
 
-/* Lilith_DamagePlayerOnContact. */
 /**
- * @brief 952EC | Set ext.lilithLunge.hit and Player_ApplyContactDamage with (attack, 0, 0, 1)
- * at the entity position.
+ * @brief 952EC | Set ext.lilithLunge.hit and Player_ApplyContactDamage with
+ * (attack, 0, 0, 1) at the entity position.
  */
 void Lilith_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {

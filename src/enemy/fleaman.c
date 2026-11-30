@@ -28,10 +28,11 @@ enum {
 };
 
 /**
- * @brief C1F1C | Fleaman update. State 3: start the animation once, then
- * only animate. Otherwise (Enemy_UpdateHitFlash unless state 0xFF) skip the state
- * and only run Hit_CheckWithPlayer while Entity_IsTimeStopped says so or hitFlashTimer is set
- * (not in states 2 / 0xFF); states 1 Fleaman_UpdateMovement, 0xFF Fleaman_UpdateDeath.
+ * @brief C1F1C | Fleaman update. State 3: start the animation once, then only
+ * animate. Otherwise (Enemy_UpdateHitFlash unless state 0xFF) skip the state
+ * and only run Hit_CheckWithPlayer while Entity_IsTimeStopped says so or
+ * hitFlashTimer is set (not in states 2 / 0xFF); states 1
+ * Fleaman_UpdateMovement, 0xFF Fleaman_UpdateDeath.
  */
 void EnemyFleamanUpdate(struct EwramData_EntityData *entity)
 {
@@ -77,9 +78,9 @@ void EnemyFleamanUpdate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Alive state (1): handle carried release, landing and randomly
- * selected hops toward the target, updating animation steps around
- * the apex and resolving terrain collisions. Preserve all substate fallthrough.
+ * @brief Alive state (1): handle carried release, landing and randomly selected
+ * hops toward the target, updating animation steps around the apex and
+ * resolving terrain collisions.
  */
 void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
 {
@@ -262,8 +263,6 @@ void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
     }
 }
 
-/* Fleaman_UpdateDeath (Fleaman death). */
-
 /**
  * @brief C2388 | Death: sub-state 0 plays song 0x72, animation 2, palette
  * into 0x53E bits 3-6, timer 50, state 0xFF, no velocity, accelY 0x2000;
@@ -301,10 +300,6 @@ void Fleaman_UpdateDeath(struct EwramData_EntityData *entity)
     Enemy_UpdateFragmentDeathWithSpread(entity, 0xF, 0x80000, 0x60000);
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Fleaman_DamagePlayerOnContact = Enemy_DamagePlayerOnContact */
-
 /**
  * @brief C242C | Same as Enemy_DamagePlayerOnContact.
  */
@@ -312,8 +307,6 @@ void Fleaman_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, 0);
 }
-
-/* Fleaman damage callback, used by EnemyFleamanCreate. */
 
 /**
  * @brief Resolve and display damage with hit flash; subtract signed damage

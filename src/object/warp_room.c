@@ -46,8 +46,6 @@ struct WarpLightPaletteStep
 
 extern const struct WarpLightPaletteStep sWarpLightPaletteSteps[12];
 
-/* WarpRoom_Update. */
-
 /**
  * @brief Warp room (object 0x1F): on Up at the warp spot open the warp menu;
  * a different destination starts the warp sequence. With
@@ -255,12 +253,6 @@ s32 WarpRoom_CreateGateParts(struct EwramData_EntityData *owner)
     return created;
 }
 
-#define DIST(e) (e->ext.warpGate.dist)
-#define SPEED(e) (e->ext.warpGate.speed)
-#define ACCEL(e) (e->ext.warpGate.accel)
-#define POS(e) (e->ext.warpGate.pos)
-#define STEP(e) (e->ext.warpGate.step)
-
 /**
  * @brief Reset a gate part to its closed animation; on arrival (stateFlags bit
  * 0x40) fast-forward it to the open state 6.
@@ -276,11 +268,11 @@ void WarpRoom_ResetGatePart(struct EwramData_EntityData *entity)
         entity->timer = entity->animFrame * 5;
     else
         entity->timer = entity->animFrame * 5 + 15;
-    DIST(entity) = 0xFFFF;
-    SPEED(entity) = 10;
-    ACCEL(entity) = 0x3C;
-    POS(entity) = 0;
-    STEP(entity) = 0x800;
+    entity->ext.warpGate.dist = 0xFFFF;
+    entity->ext.warpGate.speed = 10;
+    entity->ext.warpGate.accel = 0x3C;
+    entity->ext.warpGate.pos = 0;
+    entity->ext.warpGate.step = 0x800;
     ObjAffine_Set(0, 0x10000, 0x10000, 0, 0, entity->affineIndex);
     entity->shrinkPartOffsets = 0;
     if (!(gEwramData->gameState.stateFlags & STATE_WARP_ACTIVE))
@@ -288,8 +280,8 @@ void WarpRoom_ResetGatePart(struct EwramData_EntityData *entity)
     entity->timer = 0;
     do
     {
-        DIST(entity) -= SPEED(entity);
-        SPEED(entity) += ACCEL(entity);
+        entity->ext.warpGate.dist -= entity->ext.warpGate.speed;
+        entity->ext.warpGate.speed += entity->ext.warpGate.accel;
         if (entity->animFrame > 3)
         {
             limit = 20;
@@ -299,22 +291,19 @@ void WarpRoom_ResetGatePart(struct EwramData_EntityData *entity)
         else
             limit = 30;
         if (entity->timer++ > limit)
-            POS(entity) += STEP(entity);
-    } while (DIST(entity) > 0);
+            entity->ext.warpGate.pos += entity->ext.warpGate.step;
+    } while (entity->ext.warpGate.dist > 0);
     entity->state = 6;
-    STEP(entity) *= -1;
-    SPEED(entity) *= -1;
-    ACCEL(entity) *= -1;
+    entity->ext.warpGate.step *= -1;
+    entity->ext.warpGate.speed *= -1;
+    entity->ext.warpGate.accel *= -1;
     if (entity->animFrame == 0)
         entity->timer = (9 - entity->animFrame) * 5 + 15;
     else
         entity->timer = (9 - entity->animFrame) * 5;
-    ObjAffine_Set(POS(entity), DIST(entity) + 0x1800, DIST(entity) + 0x1800, 0, 0, entity->affineIndex);
+    ObjAffine_Set(entity->ext.warpGate.pos, entity->ext.warpGate.dist + 0x1800, entity->ext.warpGate.dist + 0x1800, 0, 0, entity->affineIndex);
     entity->affine = 1;
 }
-
-#define HOMEX(e) (e->ext.warpGate.homeX)
-#define HOMEY(e) (e->ext.warpGate.homeY)
 
 /**
  * @brief Animate a gate part through its opening and closing states, driven
@@ -339,8 +328,8 @@ void WarpRoom_UpdateGatePart(struct EwramData_EntityData *entity)
         if (--entity->timer == 0xFF)
         {
             entity->affine = 1;
-            HOMEX(entity) = entity->posX.part16.integer;
-            HOMEY(entity) = entity->posY.part16.integer;
+            entity->ext.warpGate.homeX = entity->posX.part16.integer;
+            entity->ext.warpGate.homeY = entity->posY.part16.integer;
             entity->state++;
             entity->timer = 0;
         }
@@ -359,22 +348,22 @@ void WarpRoom_UpdateGatePart(struct EwramData_EntityData *entity)
             }
             else
             {
-                entity->posX.part16.integer = HOMEX(entity);
-                entity->posY.part16.integer = HOMEY(entity);
+                entity->posX.part16.integer = entity->ext.warpGate.homeX;
+                entity->posY.part16.integer = entity->ext.warpGate.homeY;
             }
         }
         if (entity->timer++ > 0x50)
         {
-            entity->posX.part16.integer = HOMEX(entity);
-            entity->posY.part16.integer = HOMEY(entity);
+            entity->posX.part16.integer = entity->ext.warpGate.homeX;
+            entity->posY.part16.integer = entity->ext.warpGate.homeY;
             entity->timer = 0;
             entity->state++;
         }
         break;
     case 4:
         entity->shrinkPartOffsets = 1;
-        DIST(entity) -= SPEED(entity);
-        SPEED(entity) += ACCEL(entity);
+        entity->ext.warpGate.dist -= entity->ext.warpGate.speed;
+        entity->ext.warpGate.speed += entity->ext.warpGate.accel;
         if (entity->animFrame > 3)
         {
             limit = 20;
@@ -384,9 +373,9 @@ void WarpRoom_UpdateGatePart(struct EwramData_EntityData *entity)
         else
             limit = 30;
         if (entity->timer++ > limit)
-            POS(entity) += STEP(entity);
-        ObjAffine_Set(POS(entity), DIST(entity) + 0x1800, DIST(entity) + 0x1800, 0, 0, entity->affineIndex);
-        if (DIST(entity) <= 0)
+            entity->ext.warpGate.pos += entity->ext.warpGate.step;
+        ObjAffine_Set(entity->ext.warpGate.pos, entity->ext.warpGate.dist + 0x1800, entity->ext.warpGate.dist + 0x1800, 0, 0, entity->affineIndex);
+        if (entity->ext.warpGate.dist <= 0)
             entity->state++;
         break;
     case 5:
@@ -407,8 +396,8 @@ void WarpRoom_UpdateGatePart(struct EwramData_EntityData *entity)
         break;
     case 8:
         entity->shrinkPartOffsets = 1;
-        DIST(entity) -= SPEED(entity);
-        SPEED(entity) += ACCEL(entity);
+        entity->ext.warpGate.dist -= entity->ext.warpGate.speed;
+        entity->ext.warpGate.speed += entity->ext.warpGate.accel;
         if (entity->animFrame > 3)
         {
             limit = 0;
@@ -418,9 +407,9 @@ void WarpRoom_UpdateGatePart(struct EwramData_EntityData *entity)
         else
             limit = 0;
         if (entity->timer++ > limit)
-            POS(entity) += STEP(entity);
-        ObjAffine_Set(POS(entity), DIST(entity) + 0x1800, DIST(entity) + 0x1800, 0, 0, entity->affineIndex);
-        if (POS(entity) == 0)
+            entity->ext.warpGate.pos += entity->ext.warpGate.step;
+        ObjAffine_Set(entity->ext.warpGate.pos, entity->ext.warpGate.dist + 0x1800, entity->ext.warpGate.dist + 0x1800, 0, 0, entity->affineIndex);
+        if (entity->ext.warpGate.pos == 0)
         {
             if (entity->animFrame != 0)
             {
@@ -473,7 +462,6 @@ s32 WarpRoom_CreateSideLights(struct EwramData_EntityData *owner)
 }
 
 static inline s32 Rem(s32 a, s32 b) { return a % b; }
-#define FRAME(e) (*(s8 *)&(e)->ext.warpRoomSideLight.frame)
 
 /**
  * @brief While the idle player stands on the warp spot, cycle the light
@@ -494,7 +482,7 @@ void WarpRoom_UpdateSideLight(struct EwramData_EntityData *entity)
             break;
         if (Player_IsBusy() != 0)
             break;
-        FRAME(entity) = 0;
+        entity->ext.warpRoomSideLight.frame = 0;
         entity->state++;
         break;
     case 1:
@@ -505,12 +493,12 @@ void WarpRoom_UpdateSideLight(struct EwramData_EntityData *entity)
             entity->state = found;
             break;
         }
-        ObjPalette_LoadRange(sWarpRoomPalette, frames[FRAME(entity)].sourcePalette, 1, 0xB);
+        ObjPalette_LoadRange(sWarpRoomPalette, frames[entity->ext.warpRoomSideLight.frame].sourcePalette, 1, 0xB);
         m = entity->timer++;
         if ((m = Rem(m, 8)) == 0)
         {
-            if (++FRAME(entity) > 11)
-                FRAME(entity) = m;
+            if (++entity->ext.warpRoomSideLight.frame > 11)
+                entity->ext.warpRoomSideLight.frame = m;
         }
         break;
     }
@@ -658,8 +646,6 @@ void WarpRoomUnusedPart_Update(struct EwramData_EntityData *entity)
     ObjAffine_Set(entity->ext.warpRoomUnusedPart.angle, entity->ext.warpRoomUnusedPart.scale, entity->ext.warpRoomUnusedPart.scale, 0, 0, entity->ext.warpRoomUnusedPart.affine);
 }
 
-/* Objects 0x1F / 0x21 create, 0x080564F8..0x08056617. */
-
 /**
  * @brief 564F8 | Object 0x1F create.
  */
@@ -694,9 +680,10 @@ s32 WarpRoom_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 56550 | Object 0x21 create: hitbox with callback Crusher_OnPlayerContact,
- * strength attack from the player stats (equipmentDefenseBonus * 3 / 4 + maxHP / 16),
- * fixed room position (0x40, 0x18).
+ * @brief 56550 | Object 0x21 create: hitbox with callback
+ * Crusher_OnPlayerContact, strength attack from the player stats
+ * (equipmentDefenseBonus * 3 / 4 + maxHP / 16), fixed room position (0x40,
+ * 0x18).
  */
 void CrusherCreate(struct EwramData_EntityData *entity)
 {
@@ -788,12 +775,6 @@ void Crusher_UpdateState(struct EwramData_EntityData *entity)
         break;
     }
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   CrusherUpdate = PopUpTrapSmallUpdate
- *   Crusher_LoadGraphics = CrumblingPlatform_LoadGraphics
- *   Crusher_OnPlayerContact = DevilPart_DamagePlayerOnContact */
 
 /**
  * @brief 56784 | Same as PopUpTrapSmallUpdate.

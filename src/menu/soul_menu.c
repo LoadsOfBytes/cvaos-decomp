@@ -40,12 +40,10 @@ struct Tbl12 { u8 pad[4]; u8 value; s8 row; u8 pad2[6]; };
 extern const struct Tbl12 sBlueSoulInfo[];
 
 /* Page-title entity (slot 20) state machine (state at unk_508): state 1
- * places the entity at (0x35, 9) and moves to state 2; state 2 enables affine
- * slot ENTITY_HALF_510 on the first frame and grows the scale by 0x1000 per frame for
- * 16 frames, then disables the affine flag; both draw via Sprite_Draw. */
-
-/* The canonical u16 affine-slot field preserves the original value/address
- * ordering without a separate local bitfield view. */
+ * places the entity at (0x35, 9) and moves to state 2; state 2 enables
+ * affine slot ENTITY_HALF_510 on the first frame and grows the scale by
+ * 0x1000 per frame for 16 frames, then disables the affine flag; both draw
+ * via Sprite_Draw. */
 
 void MenuPageTitle_Update(struct EwramData_EntityData *entity)
 {
@@ -82,8 +80,6 @@ void MenuPageTitle_Update(struct EwramData_EntityData *entity)
             break;
     }
 }
-
-/* Menu item-icon helpers 0x08048804..0x08048A63. */
 
 /**
  * @brief 48804 | Show the icon of item (type, item) as entityData[19] at
@@ -213,9 +209,6 @@ void MenuCursor_DrawForPage(struct EwramData_EntityData *entity)
             break;
     }
 }
-
-/* Helpers around fixed entity slots 18, 19 and 0xD0..0xD2
- * (0x08048A64..0x08048C43). */
 
 /**
  * @brief Draw function of the shop menu entity: the category cursor, or the
@@ -361,9 +354,9 @@ void MenuSlotIcons_Delete(void)
     }
 }
 
-/* MenuSlotIcon_SetHidden (matches by widening the value first). */
 /**
- * @brief Set the hidden flag of slot icon entity 0xD0 + index to bit 0 of value.
+ * @brief Set the hidden flag of slot icon entity 0xD0 + index to bit 0 of
+ * value.
  */
 void MenuSlotIcon_SetHidden(u8 value, s32 index)
 {
@@ -401,7 +394,6 @@ s32 CursorSprite_Create(struct EwramData_EntityData *entity, u16 palette)
     return result;
 }
 
-/* Entity helpers 0x08048CF8..0x0804933B. */
 /* Language dependent graphics sets (English/other, French, German). */
 
 /* Draw the three equipped soul names in the soul menu and highlight the cursor row. */
@@ -507,11 +499,11 @@ void SoulMenu_Open(struct EwramData_EntityData *entity)
 
 /**
  * @brief Update of the soul-set page entity: state 0 = init, 1 = choose the
- * red/blue/yellow category with up/down (A opens it, B closes the page),
- * 2 = pick a soul in the list (MenuGrid_MoveCursor moves the cursor, A equips
- * via SoulMenu_EquipSelected, A/B go back). The category row and list top are swapped
- * between unk_4F9/unk_4FA and unk_4F7/byte 0x51D on entering/leaving the
- * list. Returns -1 once the page has closed, else 0.
+ * red/blue/yellow category with up/down (A opens it, B closes the page), 2 =
+ * pick a soul in the list (MenuGrid_MoveCursor moves the cursor, A equips via
+ * SoulMenu_EquipSelected, A/B go back). The category row and list top are
+ * swapped between unk_4F9/unk_4FA and unk_4F7/byte 0x51D on entering/leaving
+ * the list. Returns -1 once the page has closed, else 0.
  */
 s32 SoulMenu_Update(struct EwramData_EntityData *entity)
 {
@@ -785,7 +777,6 @@ void SoulMenu_CountList(struct EwramData_EntityData *entity, s32 kind)
     entity->ext.menuPage.count = pos;
 }
 
-/* SoulMenu_DrawCategoryIcon */
 /**
  * @brief 4933C | Draw the category icon entityData[21] at (0x15, 0x20):
  * frame 0x1B/0x1C/0x1D with palette 10/11/12 for the red/blue/yellow soul
@@ -1134,9 +1125,9 @@ void SoulList_UpdateForEquip(struct SoulMenu *menu)
 }
 
 /**
- * @brief Equip the selected soul (0 unequips) in the menu's red/blue/yellow slot:
- * refresh stats, stop the yellow soul when a soul was equipped, update the
- * soul list, restart the yellow soul, adjust the list count/cursor when the
+ * @brief Equip the selected soul (0 unequips) in the menu's red/blue/yellow
+ * slot: refresh stats, stop the yellow soul when a soul was equipped, update
+ * the soul list, restart the yellow soul, adjust the list count/cursor when the
  * last copy was equipped and redraw the stats.
  */
 void SoulMenu_EquipSelected(struct SoulMenu *menu)
@@ -1210,8 +1201,8 @@ static inline void FillRow(u16 *dst, s32 tile)
 }
 
 /**
- * @brief For the red or blue category row under the cursor, draw the label tiles
- * and the table value of the equipped soul (blue souls also draw their
+ * @brief For the red or blue category row under the cursor, draw the label
+ * tiles and the table value of the equipped soul (blue souls also draw their
  * four-tile row label); yellow or an empty slot draws no number.
  */
 void SoulMenu_DrawEquippedSoulValue(struct SoulMenu *menu)
@@ -1319,7 +1310,9 @@ void SoulMenu_DrawSelectedSoulValue(struct SoulMenu *menu)
 }
 
 /**
- * @brief Temporarily clear the selected equipped-soul slot, recalculate with the selected yellow soul when appropriate, draw comparison values and restore the saved stats and slot.
+ * @brief Temporarily clear the selected equipped-soul slot, recalculate with
+ * the selected yellow soul when appropriate, draw comparison values and restore
+ * the saved stats and slot.
  */
 void SoulMenu_DrawStatPreview(struct SoulMenu *menu)
 {
@@ -1371,10 +1364,9 @@ void SoulMenu_DrawStatPreview(struct SoulMenu *menu)
     *slot = saved;
 }
 
-/* Soul menu helpers 0x08049D98..0x08049E63. */
-
 /**
- * @brief Clear four background-map columns at 0x18 across rows two through seven.
+ * @brief Clear four background-map columns at 0x18 across rows two through
+ * seven.
  */
 void SoulMenu_ClearStatPreview(void)
 {
@@ -1385,7 +1377,8 @@ void SoulMenu_ClearStatPreview(void)
 }
 
 /**
- * @brief Print the selected red/blue/yellow equipped-soul name or its none text in the configured two-row Text12 region.
+ * @brief Print the selected red/blue/yellow equipped-soul name or its none text
+ * in the configured two-row Text12 region.
  */
 void SoulMenu_PrintEquippedName(struct EwramData_EntityData *entity)
 {
@@ -1420,7 +1413,8 @@ void SoulMenu_PrintEquippedName(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 49E4C | Menu_PrintSoulName(unk_4F7, unk_4FB), then SoulMenu_DrawStatPreview.
+ * @brief 49E4C | Menu_PrintSoulName(unk_4F7, unk_4FB), then
+ * SoulMenu_DrawStatPreview.
  */
 void SoulMenu_ShowSelection(struct EwramData_EntityData *entity)
 {
@@ -1429,7 +1423,9 @@ void SoulMenu_ShowSelection(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Insert soulIndex+1 once into the kind-selected four-entry list at its first empty slot or slot three; preserve the incomplete kind guard and dispatch.
+ * @brief Insert soulIndex+1 once into the kind-selected four-entry list at its
+ * first empty slot or slot three; preserve the incomplete kind guard and
+ * dispatch.
  */
 void SoulList_Insert(s32 kind, s32 soul)
 {
@@ -1471,7 +1467,8 @@ void SoulList_Insert(s32 kind, s32 soul)
 }
 
 /**
- * @brief Write the value to slot zero, returning if its low byte is nonzero; otherwise write all four entries and retain the final slot-three assignment.
+ * @brief Write the value to slot zero, returning if its low byte is nonzero;
+ * otherwise write all four entries and retain the final slot-three assignment.
  */
 void SoulList_WriteValue(s32 kind, s32 value)
 {

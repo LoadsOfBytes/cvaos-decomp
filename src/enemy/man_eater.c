@@ -29,7 +29,6 @@
 #include "hit_shared_history.h"
 #include "constants/songs.h"
 
-
 void ManEaterProjectile_DamagePlayerOnContact(struct EwramData_EntityData *);
 void ManEaterProjectile_OnHit(struct EwramData_EntityData *);
 
@@ -39,14 +38,10 @@ struct OrbitPoint {
 };
 extern const struct OrbitPoint sManEaterHeadOrbitPoints[];
 
-/* Man Eater part hit: propagate flags, subtract HP and notify parent.
- * The local r6 binding preserves the hit-data pointer before address calculation.
- * Matching does not establish the original source spelling. */
-
 /**
  * @brief Resolve damage against the linked head, propagate hit flags and
- * subtract its HP. On defeat mark it dead and decrement the root owner
- * head count. Preserve the existing casts and hit-pointer allocation form.
+ * subtract its HP. On defeat mark it dead and decrement the root owner head
+ * count.
  */
 void ManEaterPart_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
@@ -75,8 +70,6 @@ void ManEaterPart_OnHit(struct EwramData_EntityData *entity, struct EwramData_En
         }
     }
 }
-
-/* Man Eater projectile and effect controllers. */
 
 /**
  * @brief Display frame 0x19 for a countdown, enabling drawSkip halfway
@@ -228,10 +221,6 @@ void ManEaterChainAnchor_Update(struct EwramData_EntityData *entity)
  * (flipX through an s8 byte pointer, one
  * variable for the divisor and the swing amplitude). */
 
-#define INDEX(e) (e->ext.manEater.orbitSlot)
-#define SWING(e) (e->ext.manEater.angle)
-#define SWING_SPEED(e) (e->ext.manEaterLink.swingSpeed)
-
 void ManEaterSegment_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
@@ -241,7 +230,7 @@ void ManEaterSegment_Update(struct EwramData_EntityData *entity)
     s32 amplitude;
     s32 angle;
 
-    if ((head->ext.manEater.headFlags & 4) && head->subState < (INDEX(entity) + 1) * 4)
+    if ((head->ext.manEater.headFlags & 4) && head->subState < (entity->ext.manEater.orbitSlot + 1) * 4)
     {
         struct EwramData_EntityData *debris = Effect_SpawnShared(entity->posX.whole, entity->posY.whole, 13, 8);
         if (debris != NULL)
@@ -270,22 +259,22 @@ void ManEaterSegment_Update(struct EwramData_EntityData *entity)
         Anim_StartIndexed(entity, 4, 0, 1);
         {
             struct AnimScript *anim = entity->animScript;
-            entity->animStep = (6 - INDEX(entity)) % anim->stepCount;
+            entity->animStep = (6 - entity->ext.manEater.orbitSlot) % anim->stepCount;
         }
-        if ((entity->stage = INDEX(entity)) == 5)
+        if ((entity->stage = entity->ext.manEater.orbitSlot) == 5)
         {
             entity->ext.manEaterLink.drops = 1;
             Anim_StartIndexed(entity, 3, 0, 1);
         }
         entity->scrollWithBg = 1;
         entity->ext.manEaterLink.unusedSpeed = 0x60000;
-        SWING_SPEED(entity) = 0x60;
-        entity->ext.manEaterLink.unusedPhase = INDEX(entity) * 8;
-        if (SWING(entity) <= 0x2000)
+        entity->ext.manEaterLink.swingSpeed = 0x60;
+        entity->ext.manEaterLink.unusedPhase = entity->ext.manEater.orbitSlot * 8;
+        if (entity->ext.manEater.angle <= 0x2000)
             entity->state = 1;
         else
         {
-            SWING(entity) = 0x4000 - SWING(entity);
+            entity->ext.manEater.angle = 0x4000 - entity->ext.manEater.angle;
             entity->state = 2;
         }
         entity->enemyId = head->enemyId;
@@ -301,18 +290,18 @@ void ManEaterSegment_Update(struct EwramData_EntityData *entity)
         HitBox_SetAttackRaw(entity, 0x1010F8F8);
         break;
     case 1:
-        SWING(entity) += SWING_SPEED(entity);
-        if (SWING(entity) > 0x2000)
+        entity->ext.manEater.angle += entity->ext.manEaterLink.swingSpeed;
+        if (entity->ext.manEater.angle > 0x2000)
         {
-            SWING(entity) = 0x2000;
+            entity->ext.manEater.angle = 0x2000;
             entity->state = 2;
         }
         break;
     case 2:
-        SWING(entity) -= SWING_SPEED(entity);
-        if (SWING(entity) < -0x2000)
+        entity->ext.manEater.angle -= entity->ext.manEaterLink.swingSpeed;
+        if (entity->ext.manEater.angle < -0x2000)
         {
-            SWING(entity) = -0x2000;
+            entity->ext.manEater.angle = -0x2000;
             entity->state = 1;
         }
         break;
@@ -329,7 +318,7 @@ void ManEaterSegment_Update(struct EwramData_EntityData *entity)
             s32 x, y, nx;
             entity->posX.whole = x = head->posX.whole - entity->accelX.whole;
             entity->posY.whole = y = head->posY.whole - entity->accelY.whole;
-            amplitude = INDEX(entity) * entity->timer / (7 - INDEX(entity)) + 0x60;
+            amplitude = entity->ext.manEater.orbitSlot * entity->timer / (7 - entity->ext.manEater.orbitSlot) + 0x60;
             nx = next->posX.whole;
             nx += (x - nx) * 0x60 / amplitude;
             {
@@ -355,11 +344,11 @@ void ManEaterSegment_Update(struct EwramData_EntityData *entity)
     }
     if (entity->state <= 2)
     {
-        if (INDEX(entity) != 0)
+        if (entity->ext.manEater.orbitSlot != 0)
             amplitude = (s32)head->ext.manEater.lungeSpeed / 256;
         else
             amplitude = 0;
-        angle = (s16)(head->ext.manEater.angle + (prev->ext.manEater.angle + SWING(entity)));
+        angle = (s16)(head->ext.manEater.angle + (prev->ext.manEater.angle + entity->ext.manEater.angle));
         entity->posX.whole = prev->posX.whole + Sin(angle + 0x4000) / 256 * amplitude;
         entity->posY.whole = prev->posY.whole + Sin(angle) / 256 * amplitude;
         if (*(u8 *)&entity->ext.manEaterLink.drops && (s16)head->hp <= 0xC7
@@ -519,8 +508,6 @@ void ManEaterHead_Update(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-/* Man Eater creation and attached effects. */
-
 /**
  * @brief Follow the root owner using its affine slot; animate the indexed
  * part during head creation, then clear the shared affine reference and
@@ -581,8 +568,8 @@ void ManEaterDebris_Update(struct EwramData_EntityData *entity)
     if (--entity->timer == 0) entity->deleteRequested = 1;
 }
 
-/* Man Eater creation: affine slot, body segments.
- * (plain literal zeros and entity->flipX as the argument fix the allocation). */
+/* Man Eater creation: affine slot, body segments. (plain literal zeros and
+ * entity->flipX as the argument fix the allocation). */
 
 void EnemyManEaterCreate(struct EwramData_EntityData *entity)
 {
@@ -631,9 +618,10 @@ void EnemyManEaterCreate(struct EwramData_EntityData *entity)
     }
 }
 
-/* Man Eater update (death burst, chase, crumbling pieces).: the piece's flipX is written through an s8 byte
- * pointer with a u8 masked copy (keeps the mask before the address and the
- * global-allocation priority of entity/child as in the original). */
+/* Man Eater update (death burst, chase, crumbling pieces).: the piece's
+ * flipX is written through an s8 byte pointer with a u8 masked copy (keeps
+ * the mask before the address and the global-allocation priority of
+ * entity/child as in the original). */
 
 void EnemyManEaterUpdate(struct EwramData_EntityData *entity)
 {
@@ -748,8 +736,6 @@ void EnemyManEaterUpdate(struct EwramData_EntityData *entity)
     entity->ext.manEaterBody.angle = (Sin(entity->ext.manEaterBody.swayPhase) / 256) << 4;
     ObjAffine_Set(entity->ext.manEaterBody.angle, 0x10000, 0x10000, entity->flipX, 0, entity->affineIndex);
 }
-
-/* Man Eater projectile callbacks and Killer Mantle attached effects. */
 
 /**
  * @brief Apply stored contact damage with effect type 4 and zero flags,

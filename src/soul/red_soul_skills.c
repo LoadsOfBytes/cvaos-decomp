@@ -124,13 +124,10 @@ void SkillStudentWitchUse(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-/* Burst of four sparks (frames 0x40/0x41, palette 6) within +-4 px of the
- * owner, random horizontal speed and an upward kick, gravity 0x2000;
- * updated by Effect_UpdateBallisticDebris. Stops at the first failed spawn. */
-
 /**
- * @brief Spawn four ballistic debris pieces with random offsets and velocity
- * at the bone projectile.
+ * @brief Burst of four sparks (frames 0x40/0x41, palette 6) within +-4 px of
+ * the owner, random horizontal speed and an upward kick, gravity 0x2000;
+ * updated by Effect_UpdateBallisticDebris. Stops at the first failed spawn.
  */
 void BoneSoul_SpawnShatterDebris(struct EwramData_EntityData *owner)
 {
@@ -159,7 +156,6 @@ void BoneSoul_SpawnShatterDebris(struct EwramData_EntityData *owner)
     }
 }
 
-/* Move the red-soul effect and release its slot when it expires. */
 /**
  * @brief Move with acceleration and delete the effect when it leaves the
  * screen.
@@ -637,10 +633,10 @@ void SkillWingedSkeletonUse(struct EwramData_EntityData *entity)
  * @brief 26368 | Siren red soul: a note (graphics set 0, frame 2/3; with
  * unk_502 set graphics set 7, frame 4/5 and accelX 0x800) chosen at random
  * together with its song (sSkillSirenNotes), placed at the caster (8 / -0x1A),
- * flying at 1 px per frame with a sine wave in velY (phase unk_508 random,
- * += 0x400), box 0x0808FCFC in slot 5 with SoulAttack_MarkHit on hit; with unk_502
- * set it also gives RedSoul_CreateTrailCopy(7) / (3) objMode = 1. Ends on hit or off
- * screen.
+ * flying at 1 px per frame with a sine wave in velY (phase unk_508 random, +=
+ * 0x400), box 0x0808FCFC in slot 5 with SoulAttack_MarkHit on hit; with unk_502
+ * set it also gives RedSoul_CreateTrailCopy(7) / (3) objMode = 1. Ends on hit
+ * or off screen.
  */
 void SkillSirenUse(struct EwramData_EntityData *entity)
 {
@@ -722,8 +718,6 @@ void SkillSirenUse(struct EwramData_EntityData *entity)
     }
     entity->roomActive = 1;
 }
-
-/* Inlined Entity_SetAttackBoxFromFrame (src/soul/red_soul_skills_shared.c). */
 
 /**
  * @brief 265C0 | Une red soul: a seed (graphics set 0, animation 3) thrown
@@ -865,12 +859,13 @@ void SkillRedMinotaurHitBoxUpdate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 269BC | Red Minotaur red soul: an affine axe (graphics set 5,
- * frame 0) at the caster (0 / -0x1A) with the orbiting hit box
- * SkillRedMinotaurHitBoxUpdate; songs 0x1A0 and 0xCF. Angle ENTITY_HALF_510 starts at 0x4000 with
- * turn speed mp = -0x800 and acceleration unk_50C = 0x40 (all mirrored
- * when flipped); the scale unk_508 grows by 0x2000 up to 0x20000, the swing
- * lasts 0x50 frames, then it decelerates by 2 * unk_50C while shrinking.
+ * @brief 269BC | Red Minotaur red soul: an affine axe (graphics set 5, frame 0)
+ * at the caster (0 / -0x1A) with the orbiting hit box
+ * SkillRedMinotaurHitBoxUpdate; songs 0x1A0 and 0xCF. Angle ENTITY_HALF_510
+ * starts at 0x4000 with turn speed mp = -0x800 and acceleration unk_50C = 0x40
+ * (all mirrored when flipped); the scale unk_508 grows by 0x2000 up to 0x20000,
+ * the swing lasts 0x50 frames, then it decelerates by 2 * unk_50C while
+ * shrinking.
  */
 void SkillRedMinotaurUse(struct EwramData_EntityData *entity)
 {
@@ -967,8 +962,6 @@ void SkillRedMinotaurUse(struct EwramData_EntityData *entity)
     }
     ObjAffine_Set(SKILL_RED_MINOTAUR_ANGLE(entity), entity->ext.skillRedMinotaur.scale, entity->ext.skillRedMinotaur.scale, entity->flipX, 0, entity->affineIndex);
 }
-
-/* Inlined Entity_SetAttackBoxFromFrame (src/soul/red_soul_skills_shared.c). */
 
 /**
  * @brief 26C54 | Bat red soul: graphics set 3, animation 0, layer 0xD,
@@ -1090,10 +1083,10 @@ static inline void FreeRedSoul(struct EwramData_EntityData *entity)
 
 /**
  * @brief 26F74 | Merman red soul: graphics set 0, animation 0, layer 0xD,
- * Hit_SetTimerOverride(1, 30), placed at the caster (6 / -0x1A), song 0xED; spawns
- * five SkillMermanProjectileUpdate projectiles with speeds 1..5 px (mirrored with the
- * caster), accelX = -velX / 128, gravity 0x2000 and spark frame i + 2; then
- * follows the caster (0 / -0x1A) until its animation ends.
+ * Hit_SetTimerOverride(1, 30), placed at the caster (6 / -0x1A), song 0xED;
+ * spawns five SkillMermanProjectileUpdate projectiles with speeds 1..5 px
+ * (mirrored with the caster), accelX = -velX / 128, gravity 0x2000 and spark
+ * frame i + 2; then follows the caster (0 / -0x1A) until its animation ends.
  */
 void SkillMermanUse(struct EwramData_EntityData *entity)
 {
@@ -1215,11 +1208,12 @@ void SkillDiscArmorScaledSpriteUpdate(struct EwramData_EntityData *entity)
 
 /**
  * @brief 27340 | Disc Armor red soul: affine disc (graphics set 7, frame 1,
- * layer 0xD, box 0x2020F0F0 in slot 5, Hit_SetTimerOverride(1, 10), song 0xD4) with
- * the SkillDiscArmorScaledSpriteUpdate trail. For 27 frames it circles a point 0x18 px above the
- * caster: angle ENTITY_HALF_510 from 0x2000 (0x6000 flipped) turning by mp =
- * -0x276 (mirrored), radius unk_508 = 60 * sin(timer * 1260) px; it spins
- * by spawnParam0 += 0x1B00 and is scaled by the same sine (unk_50C).
+ * layer 0xD, box 0x2020F0F0 in slot 5, Hit_SetTimerOverride(1, 10), song 0xD4)
+ * with the SkillDiscArmorScaledSpriteUpdate trail. For 27 frames it circles a
+ * point 0x18 px above the caster: angle ENTITY_HALF_510 from 0x2000 (0x6000
+ * flipped) turning by mp = -0x276 (mirrored), radius unk_508 = 60 * sin(timer *
+ * 1260) px; it spins by spawnParam0 += 0x1B00 and is scaled by the same sine
+ * (unk_50C).
  */
 void SkillDiscArmorUse(struct EwramData_EntityData *entity)
 {
@@ -1297,8 +1291,6 @@ void SkillDiscArmorUse(struct EwramData_EntityData *entity)
         rot = -rot;
     ObjAffine_Set(rot, entity->ext.skillDiscArmor.scale, entity->ext.skillDiscArmor.scale, entity->flipX, 0, entity->affineIndex);
 }
-
-/* Inlined Entity_SetAttackBoxFromFrame (src/soul/red_soul_skills_shared.c). */
 
 /**
  * @brief 27608 | Werejaguar / Weretiger red soul: graphics set 8 with the
@@ -1424,11 +1416,11 @@ void SkillLightningDollUse(struct EwramData_EntityData *entity)
 
 /**
  * @brief 27A04 | Altair red soul: graphics set 10, animation 1, layer 0xD,
- * Hit_SetTimerOverride(1, 30), placed at the caster (0x14 / -0x1A) facing the other
- * way, velX -0x28000 (mirrored), box 0x1020F8F0 in slot 5 disabled, song
+ * Hit_SetTimerOverride(1, 30), placed at the caster (0x14 / -0x1A) facing the
+ * other way, velX -0x28000 (mirrored), box 0x1020F8F0 in slot 5 disabled, song
  * 0xD6. When the animation ends (animFlags bit 2) it switches to animation 2
- * with blinking palette (2 / 4), then to the looping animation 0 with the
- * box enabled, flying off at 0x80000 acceleration (song 0xEE on frame 2).
+ * with blinking palette (2 / 4), then to the looping animation 0 with the box
+ * enabled, flying off at 0x80000 acceleration (song 0xEE on frame 2).
  */
 void SkillAltairUse(struct EwramData_EntityData *entity)
 {
@@ -1677,9 +1669,10 @@ struct Unk_08028018_Block {
 };
 
 /**
- * @brief Draw callback set by SkillNeedlesUse: draw once unless ext.skillNeedles.spread is
- * set; otherwise draw up to four copies on circles around the entity,
- * alternating halves by timer parity, with animFrame set to the index.
+ * @brief Draw callback set by SkillNeedlesUse: draw once unless
+ * ext.skillNeedles.spread is set; otherwise draw up to four copies on circles
+ * around the entity, alternating halves by timer parity, with animFrame set to
+ * the index.
  */
 void SkillNeedlesDraw(struct EwramData_EntityData *entity)
 {
@@ -1711,17 +1704,14 @@ void SkillNeedlesDraw(struct EwramData_EntityData *entity)
     entity->posY.whole = y;
 }
 
-/* Four (radius 8.8, angle) pairs at entity offset 0x20, drawn by
- * SkillNeedlesDraw (this file). */
-
 /**
- * @brief 280B0 | Needles red soul: graphics set 12, animation 0, layer
- * 0xD, drawn by SkillNeedlesDraw, at the caster (0x14 / -0x1A), box 0x1010F8F8
- * in slot 5 with SoulAttack_MarkHit on hit, Hit_SetTimerOverride(1, 15), song 0xE0. On a
- * hit or after 128 frames it bursts (song 0xD7, Effect_SpawnShared flame): hops
- * up with a random velY and gravity 0x2000 while four needles spread out
- * at angles 0xF000 + i * 0x3333 (+ random), radius growing by timer * 32
- * for 33 frames.
+ * @brief 280B0 | Needles red soul: graphics set 12, animation 0, layer 0xD,
+ * drawn by SkillNeedlesDraw, at the caster (0x14 / -0x1A), box 0x1010F8F8 in
+ * slot 5 with SoulAttack_MarkHit on hit, Hit_SetTimerOverride(1, 15), song
+ * 0xE0. On a hit or after 128 frames it bursts (song 0xD7, Effect_SpawnShared
+ * flame): hops up with a random velY and gravity 0x2000 while four needles
+ * spread out at angles 0xF000 + i * 0x3333 (+ random), radius growing by timer
+ * * 32 for 33 frames.
  */
 void SkillNeedlesUse(struct EwramData_EntityData *entity)
 {
@@ -1798,13 +1788,14 @@ void SkillNeedlesUse(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 282DC | Dryad red soul: a seed (graphics set 13, frame 0, layer
- * 0xD) thrown from the caster (0x14 / -0x1A) with velX 0x10000 (mirrored),
- * velY -0x20000 and gravity 0x2000, box 0x0202FFFF in slot 5 with
- * RedSoul_AnchorToHitTargetTimed on hit (linked entity in unk_504), Hit_SetTimerOverride(1, 20), song
- * 0xE5. After a hit it plays animation 0 (song 0xD5 and Player_RestoreHP(8) on
- * the first frame) for up to 21 frames while the link holds and the target
- * keeps its box, then stays 16 frames with drawSkip set.
+ * @brief 282DC | Dryad red soul: a seed (graphics set 13, frame 0, layer 0xD)
+ * thrown from the caster (0x14 / -0x1A) with velX 0x10000 (mirrored), velY
+ * -0x20000 and gravity 0x2000, box 0x0202FFFF in slot 5 with
+ * RedSoul_AnchorToHitTargetTimed on hit (linked entity in unk_504),
+ * Hit_SetTimerOverride(1, 20), song 0xE5. After a hit it plays animation 0
+ * (song 0xD5 and Player_RestoreHP(8) on the first frame) for up to 21 frames
+ * while the link holds and the target keeps its box, then stays 16 frames with
+ * drawSkip set.
  */
 void SkillDryadUse(struct EwramData_EntityData *entity)
 {
@@ -1905,12 +1896,10 @@ void SkillDryadUse(struct EwramData_EntityData *entity)
     }
 }
 
-/* Inlined Entity_SetAttackBoxFromFrame (src/soul/red_soul_skills_shared.c). */
-
 /**
- * @brief 284FC | Werewolf red soul: graphics set 14, animation 0, layer
- * 0xD at the caster (0x14 / -0xA), needs Entity_DropToFloor; Hit_SetTimerOverride(1, 12),
- * box slot 5 (no callback), song 0xD9. Dashes with Entity_Walk (speed
+ * @brief 284FC | Werewolf red soul: graphics set 14, animation 0, layer 0xD at
+ * the caster (0x14 / -0xA), needs Entity_DropToFloor; Hit_SetTimerOverride(1,
+ * 12), box slot 5 (no callback), song 0xD9. Dashes with Entity_Walk (speed
  * 0x4000, probe sUnk_084F13B4) with the current frame's hit box until the
  * animation ends.
  */
@@ -1961,11 +1950,6 @@ void SkillWerewolfUse(struct EwramData_EntityData *entity)
     }
 }
 
-/* SkillBiphronAttackUpdate; graphics
- * loading as in SkillFlameDemonProjectileUpdate (this file). */
-
-/* Inlined Entity_SetAttackBoxFromFrame (src/soul/red_soul_skills_shared.c). */
-
 /**
  * @brief Child of SkillBiphronUse: graphics set 15, animation 0, box slot 5
  * and sound 0xD9; animate with frame hit boxes until the animation
@@ -2004,11 +1988,11 @@ void SkillBiphronAttackUpdate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 28800 | Biphron red soul: graphics set 15 at the caster (0x14 /
- * -0xA), needs Entity_DropToFloor; Hit_SetTimerOverride(1, 12), song 0x1A4. For 65
- * frames it moves with Entity_Walk (probe sUnk_084F13B4) at a speed
- * unk_508 growing from 0x8000 by 0x1000 up to 0x20000, turning around on
- * walls, and spawns a SkillBiphronAttackUpdate attack at its position every 8 frames.
+ * @brief 28800 | Biphron red soul: graphics set 15 at the caster (0x14 / -0xA),
+ * needs Entity_DropToFloor; Hit_SetTimerOverride(1, 12), song 0x1A4. For 65
+ * frames it moves with Entity_Walk (probe sUnk_084F13B4) at a speed unk_508
+ * growing from 0x8000 by 0x1000 up to 0x20000, turning around on walls, and
+ * spawns a SkillBiphronAttackUpdate attack at its position every 8 frames.
  */
 void SkillBiphronUse(struct EwramData_EntityData *entity)
 {
@@ -2067,8 +2051,6 @@ void SkillBiphronUse(struct EwramData_EntityData *entity)
         break;
     }
 }
-
-/* Inlined Entity_SetAttackBoxFromFrame (src/soul/red_soul_skills_shared.c). */
 
 /**
  * @brief 289B4 | Beam Skeleton red soul: graphics set 19, animation 0,
@@ -2247,11 +2229,9 @@ void SkillSkullArcherUse(struct EwramData_EntityData *entity)
     }
 }
 
-/* SkillArachneUse: matched (bone loop as in the skeleton skill:
-   SpawnBone + scatter; one variable holds the linked entity pointer and its flag). */
-
 #define DEL(e) do { gEwramData->playerState.activeRedSoulEntities[(e)->ext.redSoul.slot] = NULL; gEwramData->playerState.nbrActiveRedSoulEntities--; EntityDelete(e); } while (0)
 
+/* Arachne red soul: spawn bones and scatter them as in the skeleton skill. */
 void SkillArachneUse(struct EwramData_EntityData *entity)
 {
     struct RedSoulShotInfo *info = &sUnk_084F12C8[(u16)entity->ext.redSoul.param];
@@ -2361,9 +2341,6 @@ void SkillArachneUse(struct EwramData_EntityData *entity)
     }
 }
 
-/* SkillFlameDemonProjectileUpdate; graphics
- * loading as Skill_LoadGraphics in src/player/player_core.c. */
-
 /**
  * @brief Child of SkillFlameDemonUse: projectile (graphics set 17,
  * animation 3, box 0x1010F8F8, SoulAttack_MarkHit) moving until off
@@ -2403,12 +2380,12 @@ void SkillFlameDemonProjectileUpdate(struct EwramData_EntityData *entity)
 
 /**
  * @brief 293C4 | Flame Demon red soul: graphics set 17 at the caster (8 /
- * -0x10), Hit_SetTimerOverride(1, 4), song 0xD8 and a Effect_SpawnShared flame; fans out
- * 3 (1 in 8: 5) SkillFlameDemonProjectileUpdate fireballs at speed 2 px, starting angle
- * velX = -(0x1000 / n) * (n / 2) and step velY = 0x1000 / n (both kept in
- * the entity's velocity fields), mirrored with the facing, each with
- * acceleration velocity / 64. The original then sets roomActive through the
- * last child pointer (NULL or uninitialised in some paths).
+ * -0x10), Hit_SetTimerOverride(1, 4), song 0xD8 and a Effect_SpawnShared flame;
+ * fans out 3 (1 in 8: 5) SkillFlameDemonProjectileUpdate fireballs at speed 2
+ * px, starting angle velX = -(0x1000 / n) * (n / 2) and step velY = 0x1000 / n
+ * (both kept in the entity's velocity fields), mirrored with the facing, each
+ * with acceleration velocity / 64. The original then sets roomActive through
+ * the last child pointer (NULL or uninitialised in some paths).
  */
 void SkillFlameDemonUse(struct EwramData_EntityData *entity)
 {
@@ -2463,9 +2440,6 @@ void SkillFlameDemonUse(struct EwramData_EntityData *entity)
     child->roomActive = 1;
 }
 
-/* SkillCockatriceEffectUpdate (pattern of
- * SkillFlameDemonProjectileUpdate). */
-
 /**
  * @brief Child of SkillCockatriceUse: effect (graphics set 27) following its
  * owner until the animation ends or it leaves the screen; frees its
@@ -2509,13 +2483,13 @@ void SkillCockatriceEffectUpdate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 2968C | Cockatrice red soul: an affine breath (graphics set 27,
- * frame 1, layer 0xD, drawn by SkillCockatriceDraw) at pixel offset (8 mirrored,
- * -0x1A) from the caster, with the SkillCockatriceEffectUpdate child, Hit_SetTimerOverride(1, 60),
- * box slot 5, sound 0xCD while active. For 33 frames the angle ENTITY_HALF_510
- * (0x2800, mirrored) turns by mp = -0x40, the vertical scale is
- * sin(timer << 10) and the box (16 x 16) is moved along the angle by
- * (timer & 7) * 32 * sin/cos.
+ * @brief 2968C | Cockatrice red soul: an affine breath (graphics set 27, frame
+ * 1, layer 0xD, drawn by SkillCockatriceDraw) at pixel offset (8 mirrored,
+ * -0x1A) from the caster, with the SkillCockatriceEffectUpdate child,
+ * Hit_SetTimerOverride(1, 60), box slot 5, sound 0xCD while active. For 33
+ * frames the angle ENTITY_HALF_510 (0x2800, mirrored) turns by mp = -0x40, the
+ * vertical scale is sin(timer << 10) and the box (16 x 16) is moved along the
+ * angle by (timer & 7) * 32 * sin/cos.
  */
 void SkillCockatriceUse(struct EwramData_EntityData *entity)
 {
@@ -2599,8 +2573,6 @@ void SkillCockatriceUse(struct EwramData_EntityData *entity)
         EntityDelete(entity);
     }
 }
-
-/* Inlined Entity_SetAttackBoxFromFrame (src/soul/red_soul_skills_shared.c). */
 
 /**
  * @brief 299A0 | Fleaman red soul: a hopping flea (graphics set 20, layer
@@ -2704,12 +2676,9 @@ void SkillFleamanUse(struct EwramData_EntityData *entity)
     Skill_SetFrameHitBox(entity);
 }
 
-/* SkillTinyDevilUpdate: homing bat of SkillTinyDevilUse; matched.
- * Case 2 uses its own target variable (otherwise the case 1 one lives across calls). */
-
 /* Homing bat of SkillTinyDevilUse: when the animation ends it targets
- * selectedTarget or a random non-empty entry of trackedEntities and turns towards it
- * for up to 64 frames, then flies straight. */
+ * selectedTarget or a random non-empty entry of trackedEntities and turns
+ * towards it for up to 64 frames, then flies straight. */
 void SkillTinyDevilUpdate(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *target;
@@ -2834,15 +2803,12 @@ void SkillTinyDevilUpdate(struct EwramData_EntityData *entity)
         entity->animFrame = (((s16)SKILL_TINY_DEVIL_HEADING(entity) + 0x4000) / 0x1000) & 0xF;
 }
 
-/* SkillTinyDevilUse; graphics
- * loading as SkillFlameDemonProjectileUpdate, spawning as SkillHarpyUse. */
-
 /**
- * @brief 29FB0 | Tiny Devil red soul: graphics set 21, position at the
- * caster (Entity_PlaceRelativeTo, 8 / -0x1A), Hit_SetTimerOverride(1, 20), song 0x1A3; spawn
- * up to three SkillTinyDevilUpdate children at the caster's position with
- * angles -0x1800, 0, 0x1800 in ENTITY_HALF_510 (mirrored as -0x8000 - angle when
- * facing left); then free the red soul slot.
+ * @brief 29FB0 | Tiny Devil red soul: graphics set 21, position at the caster
+ * (Entity_PlaceRelativeTo, 8 / -0x1A), Hit_SetTimerOverride(1, 20), song 0x1A3;
+ * spawn up to three SkillTinyDevilUpdate children at the caster's position with
+ * angles -0x1800, 0, 0x1800 in ENTITY_HALF_510 (mirrored as -0x8000 - angle
+ * when facing left); then free the red soul slot.
  */
 void SkillTinyDevilUse(struct EwramData_EntityData *entity)
 {
@@ -2889,11 +2855,11 @@ void SkillTinyDevilUse(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 2A0DC | Ukoback red soul: affine fireball (graphics set 22,
- * animation 1, layer 0xD) at the caster (8 / -0x1A), box 0x1010F8F8 in slot
- * 5 with SoulAttack_MarkHit on hit, Hit_SetTimerOverride(1, 20), song 0xDC. Grows (scale
- * unk_508 += 0x1000 up to 0x10000) and stays 240 frames or until hit, then
- * shrinks by 0x2000 per frame and ends; also ends off screen.
+ * @brief 2A0DC | Ukoback red soul: affine fireball (graphics set 22, animation
+ * 1, layer 0xD) at the caster (8 / -0x1A), box 0x1010F8F8 in slot 5 with
+ * SoulAttack_MarkHit on hit, Hit_SetTimerOverride(1, 20), song 0xDC. Grows
+ * (scale unk_508 += 0x1000 up to 0x10000) and stays 240 frames or until hit,
+ * then shrinks by 0x2000 per frame and ends; also ends off screen.
  */
 void SkillUkobackUse(struct EwramData_EntityData *entity)
 {

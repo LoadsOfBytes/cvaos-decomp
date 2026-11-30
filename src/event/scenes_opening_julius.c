@@ -30,14 +30,11 @@ extern struct RoomDefinition sEndingRoomDefinition;
 
 s32 EventSceneJuliusKeepsPromiseDebris_Update(struct EwramData_EntityData *entity);
 
-/* EventSceneEnding_Update, decompiled from the original assembly. The second random
- * number has its own block variable and its offset is summed in a statement
- * expression before the player Y is added, as in the target. */
-
-/* Unresolved original return value: the assembly returns the incoming r9. */
 /**
- * @brief Update of event scene variant 30 (sEventSceneUpdateFuncs[30]); returns the
- * player input mask.
+ * @brief Update of event scene variant 30 (sEventSceneUpdateFuncs[30]); returns
+ * the player input mask.
+ *
+ * Unresolved original return value: the assembly returns the incoming r9.
  */
 s32 EventSceneEnding_Update(struct EwramData_EntityData *entity)
 {
@@ -167,11 +164,11 @@ s32 EventSceneEnding_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Update of event scene variant 0 (sEventSceneUpdateFuncs[0]); returns the player
- * input mask. Cutscene object for conversation 0xC: places the player at
- * x <= 0x4F, then runs its own animation script in subState (jump away
- * to the right, returns 0x200 / 0x10 while moving). The two volatile
- * reads of subState reproduce the original's reloads.
+ * @brief Update of event scene variant 0 (sEventSceneUpdateFuncs[0]); returns
+ * the player input mask. Cutscene object for conversation 0xC: places the
+ * player at x <= 0x4F, then runs its own animation script in subState (jump
+ * away to the right, returns 0x200 / 0x10 while moving). The two volatile reads
+ * of subState reproduce the original's reloads.
  */
 s32 EventSceneOpening_Update(struct EwramData_EntityData *entity)
 {
@@ -256,16 +253,15 @@ s32 EventSceneOpening_Update(struct EwramData_EntityData *entity)
     return ret;
 }
 
-/* EventSceneUnusedOpening_Update. */
-/* Declared with an int result as in object/doors.c: the original compares
- * the returned value without sign extension. */
-
 /**
- * @brief Update of event scene variant 1 (sEventSceneUpdateFuncs[1]); returns the player
- * input mask. Event step (state state): once the player stands at room X
- * 0x81..0x11F set stateFlags bit 0; then TextWindow_Begin(0xC); then wait
- * for TextWindow_Update and finish via Interaction_End(entity, 1).
- * States 0x80/0x81 hide BG0 and show it again on finishing.
+ * @brief Update of event scene variant 1 (sEventSceneUpdateFuncs[1]); returns
+ * the player input mask. Event step (state): once the player stands at
+ * room X 0x81..0x11F set stateFlags bit 0; then TextWindow_Begin(0xC); then
+ * wait for TextWindow_Update and finish via Interaction_End(entity, 1). States
+ * 0x80/0x81 hide BG0 and show it again on finishing.
+ *
+ * Declared with an int result as in object/doors.c: the original compares the
+ * returned value without sign extension.
  */
 s32 EventSceneUnusedOpening_Update(struct EwramData_EntityData *entity)
 {
@@ -319,10 +315,10 @@ void EventSceneUnusedOpening_Init(void)
 
 /**
  * @brief Init of event scene variant 29 (Object 0x20 spawnParam0 = 29,
- * sEventSceneCreateFuncs[29]). Scene object setup (only while stateFlags bit 15 is
- * set): place it at room (0x40, 0xBF) facing right, put the player 0x18
- * px to its right, set stateFlags bit 0, fade palettes and clear BG VRAM,
- * hide BG0.
+ * sEventSceneCreateFuncs[29]). Scene object setup (only while stateFlags bit 15
+ * is set): place it at room (0x40, 0xBF) facing right, put the player 0x18 px
+ * to its right, set stateFlags bit 0, fade palettes and clear BG VRAM, hide
+ * BG0.
  */
 void EventSceneJuliusModeEnding_Init(struct EwramData_EntityData *entity)
 {
@@ -353,10 +349,10 @@ void EventSceneJuliusModeEnding_Init(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Update of event scene variant 29 (sEventSceneUpdateFuncs[29]); returns the
- * player input mask. Scene state machine: wait for the fade, clear BG
- * VRAM and show BG0, count down 0xFF frames, fade to black, then save
- * (slot currentSaveSlot) and switch to game mode 0xA. Always returns 0.
+ * @brief Update of event scene variant 29 (sEventSceneUpdateFuncs[29]); returns
+ * the player input mask. Scene state machine: wait for the fade, clear BG VRAM
+ * and show BG0, count down 0xFF frames, fade to black, then save (slot
+ * currentSaveSlot) and switch to game mode 0xA. Always returns 0.
  */
 s32 EventSceneJuliusModeEnding_Update(struct EwramData_EntityData *entity)
 {
@@ -434,8 +430,9 @@ s32 EventSceneJuliusModeEnding_Update(struct EwramData_EntityData *entity)
     }
 
 /**
- * @brief 5C218 | Spawn the 12 debris pieces of sEventSceneJuliusKeepsPromiseDebrisDefinitions around
- * (x, y): offset, velocity (y up), frame and gravity 0x2000, updated by
+ * @brief 5C218 | Spawn the 12 debris pieces of
+ * sEventSceneJuliusKeepsPromiseDebrisDefinitions around (x, y): offset,
+ * velocity (y up), frame and gravity 0x2000, updated by
  * EventSceneJuliusKeepsPromiseDebris_Update.
  */
 s32 EventSceneJuliusKeepsPromise_SpawnBlockDebris(s16 x, s16 y)
@@ -462,9 +459,10 @@ s32 EventSceneJuliusKeepsPromise_SpawnBlockDebris(s16 x, s16 y)
 }
 
 /**
- * @brief 5C284 | Update of a falling block: move with acceleration until
- * it hits the terrain (Collision_GetGroundOffset at its map position), then burst into
- * debris (EventSceneJuliusKeepsPromise_SpawnBlockDebris, song 0xAA) and switch to frame 8.
+ * @brief 5C284 | Update of a falling block: move with acceleration until it
+ * hits the terrain (Collision_GetGroundOffset at its map position), then burst
+ * into debris (EventSceneJuliusKeepsPromise_SpawnBlockDebris, song 0xAA) and
+ * switch to frame 8.
  */
 s32 EventSceneJuliusKeepsPromiseFallingBlock_Update(struct EwramData_EntityData *entity)
 {
@@ -506,9 +504,9 @@ s32 EventSceneJuliusKeepsPromiseFallingBlock_Update(struct EwramData_EntityData 
 }
 
 /**
- * @brief 5C328 | Step the four-step palette animation sEventSceneJuliusKeepsPromisePaletteSteps of
- * entity (ext.event31.paletteTick / _STEP): returns 0 after the last step,
- * else 1.
+ * @brief 5C328 | Step the four-step palette animation
+ * sEventSceneJuliusKeepsPromisePaletteSteps of entity (ext.event31.paletteTick
+ * / _STEP): returns 0 after the last step, else 1.
  */
 s32 EventSceneJuliusKeepsPromise_StepPaletteAnim(struct EwramData_EntityData *entity)
 {
@@ -530,10 +528,11 @@ s32 EventSceneJuliusKeepsPromise_StepPaletteAnim(struct EwramData_EntityData *en
 }
 
 /**
- * @brief 5C39C | Update of the block holder: state 1 waits for animDone,
- * state 2 drops the block (EventSceneJuliusKeepsPromiseFallingBlock_Update) and waits 0x20 frames, state 3
- * runs the palette animation (EventSceneJuliusKeepsPromise_StepPaletteAnim), then state 0x80. States 0
- * and 1 run Anim_Update while idle.
+ * @brief 5C39C | Update of the block holder: state 1 waits for animDone, state
+ * 2 drops the block (EventSceneJuliusKeepsPromiseFallingBlock_Update) and waits
+ * 0x20 frames, state 3 runs the palette animation
+ * (EventSceneJuliusKeepsPromise_StepPaletteAnim), then state 0x80. States 0 and
+ * 1 run Anim_Update while idle.
  */
 s32 EventSceneJuliusKeepsPromiseBlockHolder_Update(struct EwramData_EntityData *entity)
 {
@@ -592,10 +591,11 @@ s32 EventSceneJuliusKeepsPromiseBlockHolder_Update(struct EwramData_EntityData *
 }
 
 /**
- * @brief 5C49C | Scene setup (needs Entity_SetupFromObjectTable(entity, 7)): place the
- * object at room (0xFF, 0xBF) facing left, create helper 0xB at (0x78, 0xB0)
- * with update EventSceneJuliusKeepsPromiseBlockHolder_Update, move the player to (0xA0, 0xBF), set stateFlags
- * bits 0 and 16, fade palettes, clear BG VRAM and hide BG0.
+ * @brief 5C49C | Scene setup (needs Entity_SetupFromObjectTable(entity, 7)):
+ * place the object at room (0xFF, 0xBF) facing left, create helper 0xB at
+ * (0x78, 0xB0) with update EventSceneJuliusKeepsPromiseBlockHolder_Update, move
+ * the player to (0xA0, 0xBF), set stateFlags bits 0 and 16, fade palettes,
+ * clear BG VRAM and hide BG0.
  */
 void EventSceneJuliusKeepsPromise_Init(struct EwramData_EntityData *entity)
 {
@@ -651,11 +651,10 @@ void EventSceneJuliusKeepsPromise_Init(struct EwramData_EntityData *entity)
 
 struct SignedCamera { void *metadata; u16 xFraction; s16 x; u16 yFraction; s16 y; };
 
-/* Scene sequence; animation and transition semantics are not fully identified. */
 /**
- * @brief Update of event scene variant 31 (sEventSceneUpdateFuncs[31], the last table
- * entry); returns the player input mask. Scene
- * sequence; animation and transition semantics are not fully identified.
+ * @brief Update of event scene variant 31 (sEventSceneUpdateFuncs[31], the last
+ * table entry); returns the player input mask. Scene sequence; animation and
+ * transition semantics are not fully identified.
  */
 s32 EventSceneJuliusKeepsPromise_Update(struct EwramData_EntityData *entity)
 {
@@ -846,7 +845,6 @@ s32 EventSceneJuliusKeepsPromise_Update(struct EwramData_EntityData *entity)
     return 0;
 }
 
-/* EventSceneJuliusKeepsPromiseDebris_Update. */
 /**
  * @brief 5CB08 | Update of a debris piece: fall with gravity accelY until
  * it touches the terrain, then set deleteRequested.
@@ -879,8 +877,8 @@ void EventSceneEmpty_Init(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Update of event scene variant 2 (sEventSceneUpdateFuncs[2]); returns the player
- * input mask.
+ * @brief Update of event scene variant 2 (sEventSceneUpdateFuncs[2]); returns
+ * the player input mask.
  */
 void EventSceneEmpty_Update(struct EwramData_EntityData *entity)
 {

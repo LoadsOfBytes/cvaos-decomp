@@ -71,7 +71,6 @@ void EnemyMandragoraCreate(struct EwramData_EntityData *entity)
     entity->enemyFlags|=1;
 }
 
-/* Mandragora linked part mirrors combat properties and shares graphics. */
 /**
  * @brief Create the intermediate part with copied combat properties and
  * shared graphics, link both slot indices and create its terminal part.
@@ -112,8 +111,6 @@ s32 Mandragora_CreateLinkedPart(struct EwramData_EntityData *entity)
     return 0;
 }
 
-/* Mandragora intermediate part coordinates its owner and terminal part. */
-#define FLAGS(e) (e->ext.mandragora.flags)
 /**
  * @brief Coordinate the root owner and terminal part through activation,
  * scream timing and recovery. A defeated intermediate part drops owner
@@ -138,7 +135,7 @@ void MandragoraPart_Update(struct EwramData_EntityData *entity)
         case 1:
             if(entity->subState==0)
             {
-                FLAGS(owner)|=2;
+                owner->ext.mandragora.flags|=2;
                 entity->hp=owner->hp;
                 if(entity->animScriptIndex!=3)
                     Anim_StartIndexed(entity,3,0,1);
@@ -171,22 +168,22 @@ void MandragoraPart_Update(struct EwramData_EntityData *entity)
             entity->state=0xF1;
             entity->stage=0;
             entity->subState=0;
-            FLAGS(owner)|=0x20;
+            owner->ext.mandragora.flags|=0x20;
         case 0xF1:
             if(entity->subState==0)
             {
-                if(FLAGS(owner)&0x20)
+                if(owner->ext.mandragora.flags&0x20)
                 {
                     tip->state=0;
                     tip->stage=0;
                     tip->subState=0;
                 }
-                FLAGS(owner)|=8;
+                owner->ext.mandragora.flags|=8;
                 entity->drawSkip=1;
                 entity->subState++;
                 entity->stage=0;
             }
-            if((u8)((u32)entity->timer++%7)==0 && (FLAGS(owner)&0x20))
+            if((u8)((u32)entity->timer++%7)==0 && (owner->ext.mandragora.flags&0x20))
             {
                 s32 x=-0x80000;
                 if(entity->flipX)
@@ -209,7 +206,6 @@ void MandragoraPart_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Mandragora linked part mirrors combat properties and shares graphics. */
 /**
  * @brief Create the terminal part with shared graphics and copied combat
  * properties, store both slot links and configure its attack box.
@@ -249,12 +245,9 @@ s32 Mandragora_CreateTerminalPart(struct EwramData_EntityData *entity)
     }
 }
 
-/* MandragoraTerminalPart_Update. */
-/* Mandragora terminal part controls the scream's palette flashes. */
 /**
- * @brief Sequence the scream animation, BG/OBJ palette flashes, expanded
- * attack box and root owner flag 0x10. Reset when the intermediate
- * part finishes; preserve existing fade and parent-validity handling.
+ * @brief Sequence the scream animation, BG/OBJ palette flashes, expanded attack
+ * box and root owner flag 0x10. Reset when the intermediate part finishes.
  */
 void MandragoraTerminalPart_Update(struct EwramData_EntityData *entity)
 {
@@ -282,7 +275,7 @@ void MandragoraTerminalPart_Update(struct EwramData_EntityData *entity)
                 entity->subState++;
                 entity->stage=state;
                 entity->hidden=1;
-                FLAGS(owner)&=0xEF;
+                owner->ext.mandragora.flags&=0xEF;
             }
             break;
         }
@@ -330,7 +323,7 @@ void MandragoraTerminalPart_Update(struct EwramData_EntityData *entity)
                 HitBox_SetAttackRaw(entity,sMandragoraTerminalPartAttackBox[0]);
                 entity->subState++;
                 entity->stage=state;
-                FLAGS(owner)|=0x10;
+                owner->ext.mandragora.flags|=0x10;
             }
             if(part->state>0xEF)
             {
@@ -369,7 +362,6 @@ void MandragoraTerminalPart_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Mandragora proximity trigger, scream animation and linked-part timing. */
 /**
  * @brief Waiting state (1): play animation 0, then select scream state 2
  * after the target enters the proximity box.
@@ -467,7 +459,6 @@ void Mandragora_UpdateScream(struct EwramData_EntityData *entity)
     }
 }
 
-/* Mandragora death waits for its linked part and pending effects. */
 /**
  * @brief Death state (0xF0): hide, spawn five parts and wait for their live
  * count plus linked-part/palette state before requesting removal
@@ -483,25 +474,26 @@ void Mandragora_UpdateDeath(struct EwramData_EntityData *entity)
             entity->palette=entity->basePalette;
             Mandragora_SpawnDeathParts(entity);
             entity->subState++;
-            if(!(FLAGS(entity)&2))
+            if(!(entity->ext.mandragora.flags&2))
                 PlaySong(0x6B);
         case 1:
-            if(!(FLAGS(entity)&2))
+            if(!(entity->ext.mandragora.flags&2))
             {
                 if(entity->ext.mandragoraDeath.parts==0)
                     Mandragora_RequestLinkedDeletion(entity);
             }
             else
             {
-                if(part->hidden && !(FLAGS(entity)&0x10) && entity->ext.mandragoraDeath.parts==0)
+                if(part->hidden && !(entity->ext.mandragora.flags&0x10) && entity->ext.mandragoraDeath.parts==0)
                     Mandragora_RequestLinkedDeletion(entity);
             }
             break;
     }
 }
 
-/* Mandragora 0x080CF804..0x080CFAAF. Mandragora_SpawnDeathParts / MandragoraDeathPart_Update / Mandragora_UpdateBestiaryPreview are machine-identical
- * copies of the Needles / Blue Crow functions (cloning script). */
+/* Mandragora_SpawnDeathParts / MandragoraDeathPart_Update /
+ * Mandragora_UpdateBestiaryPreview are machine-identical copies of the Needles
+ * / Blue Crow functions. */
 
 /* Same layout as sNeedlesDeathParts in enemy/beam_skeleton.c. */
 enum {
@@ -578,9 +570,10 @@ void MandragoraDeathPart_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief CF99C | Mandragora update: state 3 -> Mandragora_UpdateBestiaryPreview, state 0xF0 ->
- * Mandragora_UpdateDeath; otherwise (unless Enemy_PreUpdate intervenes while animation
- * is not 2) run state 1 / 2 and animate.
+ * @brief CF99C | Mandragora update: state 3 ->
+ * Mandragora_UpdateBestiaryPreview, state 0xF0 -> Mandragora_UpdateDeath;
+ * otherwise (unless Enemy_PreUpdate intervenes while animation is not 2) run
+ * state 1 / 2 and animate.
  */
 void EnemyMandragoraUpdate(struct EwramData_EntityData *entity)
 {

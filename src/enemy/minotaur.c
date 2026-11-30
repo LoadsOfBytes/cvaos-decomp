@@ -141,8 +141,8 @@ void Minotaur_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entity
 
 /**
  * @brief B0064 | Affine-rotated companion sprite of the parent (unk_4F8):
- * allocates an affine slot, follows the parent while its frame animScriptIndex is 4
- * and its pose (unk_4F8 - 4) is 0 or 1, swinging on a rotating arc and
+ * allocates an affine slot, follows the parent while its frame animScriptIndex
+ * is 4 and its pose (unk_4F8 - 4) is 0 or 1, swinging on a rotating arc and
  * growing over 7 frames; freed with its slot when the parent id changes.
  */
 void MinotaurSwingTrail_Update(struct EwramData_EntityData *entity)
@@ -274,9 +274,6 @@ static inline struct WeaponFrame *FindFrame(struct WeaponFrame *frame, struct Ew
 static inline s32 ScreenY(u16 y) { struct BgLayerState *bg = &gEwramData->bgInfo[1]; s32 b = bg->yPos.part16.integer; return (s16)y - b; }
 static inline s32 ScreenX(s32 x) { struct BgLayerState *bg = &gEwramData->bgInfo[1]; return x - bg->xPos.part16.integer; }
 
-#define SPIN(e) (e->ext.minotaurAxe.spin)
-#define SPIN_SPEED(e) (e->ext.minotaurAxe.spinSpeed)
-#define DROPPED(e) (e->ext.minotaurAxe.dropped)
 #define TO_PIXELS(d) ((d) < 0 ? -(-(d) >> 16) : (d) >> 16)
 
 void MinotaurAxe_Update(struct EwramData_EntityData *entity)
@@ -285,11 +282,11 @@ void MinotaurAxe_Update(struct EwramData_EntityData *entity)
     s16 offset[2];
     s32 angle;
 
-    if (DROPPED(entity) == 0)
+    if (entity->ext.minotaurAxe.dropped == 0)
     {
         if ((s16)parent->hp <= 0)
-            DROPPED(entity) = 1;
-        if (DROPPED(entity) == 0 && entity->state == 4
+            entity->ext.minotaurAxe.dropped = 1;
+        if (entity->ext.minotaurAxe.dropped == 0 && entity->state == 4
             && ENTITY_INDEX(parent) == ENTITY_PARENT_INDEX(entity)
             && (parent->ext.minotaur.flags & 1))
         {
@@ -362,7 +359,7 @@ void MinotaurAxe_Update(struct EwramData_EntityData *entity)
             struct WeaponFrame *found = FindFrame(sMinotaurAxeFrames[parent->animScriptIndex], parent);
             if (found == NULL)
                 break;
-            SPIN(entity) = found->angle;
+            entity->ext.minotaurAxe.spin = found->angle;
             if (entity->flipX)
                 entity->posX.part16.integer -= found->dx;
             else
@@ -377,14 +374,14 @@ void MinotaurAxe_Update(struct EwramData_EntityData *entity)
             entity->velX.whole = -entity->velX.whole;
         entity->velY.whole = -0x42000;
         entity->accelY.whole = 0x1800;
-        SPIN_SPEED(entity) = 0xF200;
+        entity->ext.minotaurAxe.spinSpeed = 0xF200;
         entity->state = 4;
         break;
     case 3:
         entity->velX.part16.integer = 0;
         entity->velY.whole = -0x30000;
         entity->accelY.whole = 0x2000;
-        SPIN_SPEED(entity) = 0xF800;
+        entity->ext.minotaurAxe.spinSpeed = 0xF800;
         entity->state = 4;
         break;
     case 4:
@@ -393,22 +390,22 @@ void MinotaurAxe_Update(struct EwramData_EntityData *entity)
         s32 dx, dy, hit, i, drop;
         struct EwramData_EntityData *piece;
         s32 graphics;
-        SPIN(entity) += SPIN_SPEED(entity);
+        entity->ext.minotaurAxe.spin += entity->ext.minotaurAxe.spinSpeed;
         EntityAccelerateY(entity, 0x80000);
         EntityMove(entity);
         if (entity->velY.whole <= 0x2FFFF)
             break;
         if (entity->velY.whole > 0x60000 && EntityIsOutsideScreen(entity, 4))
         {
-            if (DROPPED(entity) == 0)
+            if (entity->ext.minotaurAxe.dropped == 0)
                 parent->ext.minotaur.flags &= ~2;
             entity->state = 6;
             break;
         }
-        angle = (u16)SPIN(entity);
+        angle = (u16)entity->ext.minotaurAxe.spin;
         if ((u32)(angle - 0x9000) > 0x2000)
             break;
-        angle = SPIN(entity);
+        angle = entity->ext.minotaurAxe.spin;
         if (entity->flipX)
             angle = -angle;
         rx = GetEntityRoomXPositionIntegerWide(entity);
@@ -474,7 +471,7 @@ void MinotaurAxe_Update(struct EwramData_EntityData *entity)
         EntityDelete(entity);
         return;
     }
-    angle = SPIN(entity);
+    angle = entity->ext.minotaurAxe.spin;
     if (entity->flipX)
         angle = -angle;
     entity->ext.minotaurAxe.angle = angle;
@@ -753,9 +750,9 @@ void Minotaur_Update(struct EwramData_EntityData *entity)
     Entity_AnimateWithBoxes(entity);
 }
 
-/* Minotaur / Red Minotaur helpers 0x080B0CCC..0x080B0D5B. */
 /**
- * @brief B0CCC | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity position.
+ * @brief B0CCC | Player_ApplyContactDamage with (attack, 0, 0, 0) at the entity
+ * position.
  */
 void Minotaur_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -771,8 +768,8 @@ void Minotaur_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief B0CFC | Player_ApplyContactDamage with (attack, 1, 0, 1) at the entity position
- * (same as Buer_DamagePlayerOnContact).
+ * @brief B0CFC | Player_ApplyContactDamage with (attack, 1, 0, 1) at the entity
+ * position (same as Buer_DamagePlayerOnContact).
  */
 void MinotaurAxe_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -819,10 +816,9 @@ void EnemyRedMinotaurUpdate(struct EwramData_EntityData *entity)
     Minotaur_Update(entity);
 }
 
-/* Axe Armor 0x080B0D5C..0x080B136F; only matches without -f2003-patch. */
-
 /**
- * @brief Initialize and update the spinning thrown axe; release its affine slot on destruction.
+ * @brief Initialize and update the spinning thrown axe; release its affine slot
+ * on destruction.
  */
 void AxeArmorAxe_Update(struct EwramData_EntityData *entity)
 {
@@ -898,7 +894,8 @@ void AxeArmorAxe_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Walk at animation-dependent speed; turn or enter attack state 1 at the designated animation step.
+ * @brief Walk at animation-dependent speed; turn or enter attack state 1 at the
+ * designated animation step.
  */
 void AxeArmor_UpdateWalking(struct EwramData_EntityData *entity)
 {

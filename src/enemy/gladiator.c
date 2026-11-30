@@ -53,12 +53,13 @@ enum {
 
 /**
  * @brief A07FC | Gladiator create: animation 12 and three parts
- * Entity_CreateObject (GladiatorBody_Update / GladiatorArm_Update in front, GladiatorSpinner_Update behind
- * with its own palette and identity affine matrix) sharing graphics
- * sGladiatorSpriteSheet, palettes from unk_504 / unk_505 (written before the NULL
- * test, as in the original), offsets in unk_4F4 / unk_4F6; frozen time
- * gives state 2, otherwise box slot 8 (Hit_EnableContact when Anim_GetMaxBoxCount > 1)
- * and state 0. A failed allocation deletes it.
+ * Entity_CreateObject (GladiatorBody_Update / GladiatorArm_Update in front,
+ * GladiatorSpinner_Update behind with its own palette and identity affine
+ * matrix) sharing graphics sGladiatorSpriteSheet, palettes from unk_504 /
+ * unk_505 (written before the NULL test, as in the original), offsets in
+ * unk_4F4 / unk_4F6; frozen time gives state 2, otherwise box slot 8
+ * (Hit_EnableContact when Anim_GetMaxBoxCount > 1) and state 0. A failed
+ * allocation deletes it.
  */
 void EnemyGladiatorCreate(struct EwramData_EntityData *entity)
 {
@@ -166,12 +167,13 @@ void EnemyGladiatorCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief A0A8C | Charging part: state 0 accelerates (accelX = +-0x1000)
- * along the floor until it hits a wall on the facing side (Entity_GetHorizontalRoomEdge),
- * with sound 0x7D every 32 frames, then crashes (animation 0xD, sound
- * 0x127); state 1 brakes and throws debris (Effect_SpawnParticleWithDamping) every 4th frame
- * from the s16 offsets sGladiatorOffsetsA / sGladiatorOffsetsB (indexed by the
- * animation frame) until the animation ends, then turns around.
+ * @brief A0A8C | Charging part: state 0 accelerates (accelX = +-0x1000) along
+ * the floor until it hits a wall on the facing side
+ * (Entity_GetHorizontalRoomEdge), with sound 0x7D every 32 frames, then crashes
+ * (animation 0xD, sound 0x127); state 1 brakes and throws debris
+ * (Effect_SpawnParticleWithDamping) every 4th frame from the s16 offsets
+ * sGladiatorOffsetsA / sGladiatorOffsetsB (indexed by the animation frame)
+ * until the animation ends, then turns around.
  */
 void Gladiator_UpdateCharge(struct EwramData_EntityData *entity)
 {
@@ -270,8 +272,6 @@ void Gladiator_UpdateCharge(struct EwramData_EntityData *entity)
     }
 }
 
-/* Gladiator_OnDamaged. */
-
 /**
  * @brief A0D7C | Hit callback: flash (hitFlashTimer = 8), subtract damage from
  * the HP in hp and Link_MarkEnemyDamaged; at 0 HP play song 0x71, release the
@@ -300,13 +300,13 @@ void Gladiator_OnDamaged(struct EwramData_EntityData *entity, s32 unused1, u16 *
 }
 
 /**
- * @brief A0DEC | Gladiator body part (owner type 0x5D in enemyId): follows
- * the owner at offset unk_4F4 / unk_4F6 with its facing, palette (4 while
- * the owner flashes) and hidden; during the owner's animation 0xC the
- * vertical offset comes from sUnk_08119174 per frame. When the owner dies
- * (state 1) it bursts into fragments (Gladiator_SpawnFragments) at the owner + the
- * sGladiatorBodyDx offset. Otherwise animation 4 / 0x11 and, in animation 0xC,
- * a hit box against the owner (Hit_CheckWithPlayerSharedHistory). State 1: blink and expire.
+ * @brief A0DEC | Gladiator body part (owner type 0x5D in enemyId): follows the
+ * owner at offset unk_4F4 / unk_4F6 with its facing, palette (4 while the owner
+ * flashes) and hidden; during the owner's animation 0xC the vertical offset
+ * comes from sUnk_08119174 per frame. When the owner dies (state 1) it bursts
+ * into fragments (Gladiator_SpawnFragments) at the owner + the sGladiatorBodyDx
+ * offset. Otherwise animation 4 / 0x11 and, in animation 0xC, a hit box against
+ * the owner (Hit_CheckWithPlayerSharedHistory). State 1: blink and expire.
  */
 void GladiatorBody_Update(struct EwramData_EntityData *entity)
 {
@@ -401,7 +401,7 @@ void GladiatorBody_Update(struct EwramData_EntityData *entity)
  * animation 0xC it idles with random pauses (unk_500, animation 3 or 1) and
  * throws shots via GladiatorArm_FireShot (8 px ahead, 0x15 px up, song 0x89 when on
  * screen) on frame 3 of animation 1 and frames 3 / 9 / 15 of animation 3;
- * otherwise it is hidden (hidden) in animation 0.
+ * otherwise it is hidden in animation 0.
  */
 void GladiatorArm_Update(struct EwramData_EntityData *entity)
 {
@@ -525,9 +525,9 @@ void GladiatorArm_Update(struct EwramData_EntityData *entity)
 
 /**
  * @brief A13D0 | Gladiator spinning part: follows the owner like
- * GladiatorBody_Update, spins its affine matrix by unk_502 (accelerating by 0x18 up
- * to 0x800), visible only during the owner's animation 0xC. When the owner
- * dies it falls (velY -0xC000, gravity 0x1000) still spinning, blinks for
+ * GladiatorBody_Update, spins its affine matrix by unk_502 (accelerating by
+ * 0x18 up to 0x800), visible only during the owner's animation 0xC. When the
+ * owner dies it falls (velY -0xC000, gravity 0x1000) still spinning, blinks for
  * 0x40 frames and releases its affine slot.
  */
 void GladiatorSpinner_Update(struct EwramData_EntityData *entity)
@@ -604,13 +604,14 @@ void GladiatorSpinner_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief A15CC | Gladiator shot: entity GladiatorShot_Update at (dx, dy) from the
- * owner with velocity (vx, vy), graphics sGladiatorSpriteSheet / sGladiatorGfx
- * with the owner's palette, animation 0xE, box slot 8 (GladiatorShot_OnHit) with
- * box 0x0404FEFE (boxes off), layer one below, owner in unk_4F8, the
- * owner's facing in unk_4FD and its attack; own palette with blending and
- * an affine matrix pointing along the facing (unk_502 0 / 0x8000); then
- * GladiatorShot_CreateTip. Deleted when the graphics or palette allocation fails.
+ * @brief A15CC | Gladiator shot: entity GladiatorShot_Update at (dx, dy) from
+ * the owner with velocity (vx, vy), graphics sGladiatorSpriteSheet /
+ * sGladiatorGfx with the owner's palette, animation 0xE, box slot 8
+ * (GladiatorShot_OnHit) with box 0x0404FEFE (boxes off), layer one below, owner
+ * in unk_4F8, the owner's facing in unk_4FD and its attack; own palette with
+ * blending and an affine matrix pointing along the facing (unk_502 0 / 0x8000);
+ * then GladiatorShot_CreateTip. Deleted when the graphics or palette allocation
+ * fails.
  */
 void GladiatorArm_FireShot(struct EwramData_EntityData *entity, s32 dx, s32 dy, s32 vx, s32 vy)
 {
@@ -725,15 +726,13 @@ void GladiatorShot_Update(struct EwramData_EntityData *entity)
     ObjAffine_Set((u16)entity->ext.gladiatorShot.angle + d, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
 }
 
-/* GladiatorShot_CreateTip: spawn the follower; GladiatorShotTip_Update: follow a live owner
- * (type byte 0x5D) at an eight-pixel angular offset. */
-
 /* Create the follower of owner: graphics 081CC0AC / 08229104, animation 15,
- * hit callbacks GladiatorShotTip_DamagePlayerOnContact / GladiatorShotTip_OnHit, box 0x0806FAFD (bytes x -3,
- * y -6, w 6, h 8; not an address), one priority level above the owner and
- * placed eight pixels from it along the owner's angle (unk_502). The
- * original clears unk_53D bit 1 through a byte AND with a -3 kept in r5
- * since the prologue, hence the explicit mask local. */
+ * hit callbacks GladiatorShotTip_DamagePlayerOnContact /
+ * GladiatorShotTip_OnHit, box 0x0806FAFD (bytes x -3, y -6, w 6, h 8; not an
+ * address), one priority level above the owner and placed eight pixels from
+ * it along the owner's angle (unk_502). The original clears unk_53D bit 1
+ * through a byte AND with a -3 kept in r5 since the prologue, hence the
+ * explicit mask local. */
 void GladiatorShot_CreateTip(struct EwramData_EntityData *owner)
 {
     s32 mask = -3;
@@ -790,10 +789,9 @@ void GladiatorShotTip_Update(struct EwramData_EntityData *entity)
     else EntityDelete(entity);
 }
 
-/* Spawn seven fragments with the owner's palette and horizontal motion. */
 /**
- * @brief Burst into seven fragments at (x, y) with the velocity of entity plus a
- * random part (GladiatorFragment_Update).
+ * @brief Burst into seven fragments at (x, y) with the velocity of entity plus
+ * a random part (GladiatorFragment_Update).
  */
 void Gladiator_SpawnFragments(struct EwramData_EntityData *entity, s32 x, s32 y)
 {
@@ -819,7 +817,6 @@ void Gladiator_SpawnFragments(struct EwramData_EntityData *entity, s32 x, s32 y)
     }
 }
 
-/* GladiatorShot_OnHit. */
 /**
  * @brief A1B3C | Hit callback: Player_CalculateAttackPower(hit[2]) and state 1.
  */
@@ -828,10 +825,6 @@ void GladiatorShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 
     Player_CalculateAttackPower(hit[2]);
     entity->state = 1;
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   GladiatorShotTip_DamagePlayerOnContact = GreatArmorShockwave_DamagePlayerOnContact */
 
 /**
  * @brief A1B50 | Same as GreatArmorShockwave_DamagePlayerOnContact.
@@ -849,7 +842,6 @@ void GladiatorShotTip_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     Player_ApplyContactDamage(&contactDamage);
 }
 
-/* Helpers 0x080A1B80..0x080A1BEB. */
 /**
  * @brief A1B80 | Hit callback: Player_CalculateAttackPower(hit[2]) and put the
  * parent (unk_4F8_entity) into state 1.
@@ -862,7 +854,7 @@ void GladiatorShotTip_OnHit(struct EwramData_EntityData *entity, s32 attacker, u
 
 /**
  * @brief A1B98 | Slow down and fall; blink (bit 5 of 0x53C) during the
- * last 0x28 frames of the timer timer and delete when it runs out.
+ * last 0x28 frames of the timer and delete when it runs out.
  */
 void GladiatorFragment_Update(struct EwramData_EntityData *entity)
 {
@@ -891,12 +883,6 @@ s32 Gladiator_LoadGraphics(struct EwramData_EntityData *entity)
     entity->drawFunc = Sprite_DrawEntity;
     return 1;
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Gladiator_DamagePlayerOnContact = PopUpTrapSmall_OnPlayerContact
- *   Gladiator_OnHit = Manticore_OnHit
- *   GladiatorPart_DamagePlayerOnContact = PopUpTrapSmall_OnPlayerContact */
 
 /**
  * @brief A1C50 | Same as PopUpTrapSmall_OnPlayerContact.
@@ -940,10 +926,6 @@ void GladiatorPart_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   GladiatorPart_OnHit = ManticoreTail_OnHit */
 
 /**
  * @brief A1CF8 | Same as ManticoreTail_OnHit.

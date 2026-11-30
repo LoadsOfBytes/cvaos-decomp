@@ -44,7 +44,9 @@ struct ItemInfo {
 extern const struct ItemInfo sConsumableInfo[];
 
 /**
- * @brief Create an animated soul pickup with soul kind/id and collection callback; select homing initialization or state 0x63 from the supplied variant.
+ * @brief Create an animated soul pickup with soul kind/id and collection
+ * callback; select homing initialization or state 0x63 from the supplied
+ * variant.
  */
 struct EwramData_EntityData *SoulPickup_Create(s32 x, s32 y, s32 palette, s32 soulId, s32 stationary)
 {
@@ -88,7 +90,9 @@ struct EwramData_EntityData *SoulPickup_Create(s32 x, s32 y, s32 palette, s32 so
 }
 
 /**
- * @brief Home toward the point sixteen pixels above the player in states zero/one, check collection, emit a particle trail and expire under the existing timer states.
+ * @brief Home toward the point sixteen pixels above the player in states
+ * zero/one, check collection, emit a particle trail and expire under the
+ * existing timer states.
  */
 void SoulPickup_Update(struct EwramData_EntityData *entity)
 {
@@ -140,7 +144,9 @@ void SoulPickup_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Emit particles and position the child animation; on a qualifying hit create the soul pickup, then hide and expire with the existing particle sequence.
+ * @brief Emit particles and position the child animation; on a qualifying hit
+ * create the soul pickup, then hide and expire with the existing particle
+ * sequence.
  */
 void SoulPickup_UpdateContainer(struct EwramData_EntityData *entity)
 {
@@ -199,7 +205,9 @@ void SoulPickup_UpdateContainer(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Create the grounded soul container and optional colored animation child using the supplied soul kind/index; return NULL if the container allocation fails.
+ * @brief Create the grounded soul container and optional colored animation
+ * child using the supplied soul kind/index; return NULL if the container
+ * allocation fails.
  */
 struct EwramData_EntityData *SoulPickup_CreateContainer(s32 x, s32 y, s32 variant, s32 index)
 {
@@ -243,7 +251,9 @@ struct EwramData_EntityData *SoulPickup_CreateContainer(s32 x, s32 y, s32 varian
 }
 
 /**
- * @brief Create a homing visual orb aimed toward the supplied owner and vertical offset with existing random initial angle; preserve the non-NULL owner assumption.
+ * @brief Create a homing visual orb aimed toward the supplied owner and
+ * vertical offset with existing random initial angle; preserve the non-NULL
+ * owner assumption.
  */
 struct EwramData_EntityData *Effect_CreateHomingOrb(struct EwramData_EntityData *owner, s32 x, s32 y, s32 dy, s32 palette)
 {
@@ -276,9 +286,9 @@ struct EwramData_EntityData *Effect_CreateHomingOrb(struct EwramData_EntityData 
     return entity;
 }
 
-/* Homing projectile, including impact and its particle trail. */
 /**
- * @brief Home toward the stored target, emit a trail and expire by timer or proximity; on proximity attach an effect and play sound 0xBC.
+ * @brief Home toward the stored target, emit a trail and expire by timer or
+ * proximity; on proximity attach an effect and play sound 0xBC.
  */
 void Effect_UpdateHomingOrb(struct EwramData_EntityData *entity)
 {
@@ -332,10 +342,9 @@ void Effect_UpdateHomingOrb(struct EwramData_EntityData *entity)
     }
 }
 
-/* Bouncing object: collision with the room walls / floor. */
-
 /**
- * @brief Check collection, move with acceleration, damp horizontal speed and bounce against room walls/floor while stopping at the ceiling; retain signed probe conversions.
+ * @brief Check collection, move with acceleration, damp horizontal speed and
+ * bounce against room walls/floor while stopping at the ceiling.
  */
 void Pickup_UpdateBouncing(struct EwramData_EntityData *e)
 {
@@ -410,16 +419,15 @@ void Pickup_UpdateBouncing(struct EwramData_EntityData *e)
     Anim_Update(e);
 }
 
-/* Item tables 0x08044E94..0x08044EDB (Item_GetInfoByGlobalId is in this file, the rest
- * of the item helpers are in this file).
- *
- * Global item ids are 1-based: 1..0x20 usable items (type 2), 0x21..0x5B
- * weapons (type 3), 0x5C..0x88 armor and accessories (type 4). */
+/* Item tables. Global item ids are 1-based: 1..0x20 usable items
+ * (type 2), 0x21..0x5B weapons (type 3), 0x5C..0x88 armor and accessories (type
+ * 4). */
 
 #define GOLD_MAX 999999
 
 /**
- * @brief Return the indexed record for item, weapon or armor type 2..4, otherwise NULL; preserve unchecked per-type indices.
+ * @brief Return the indexed record for item, weapon or armor type 2..4,
+ * otherwise NULL; preserve unchecked per-type indices.
  */
 const void *Item_GetInfo(s32 category, s32 index)
 {
@@ -440,9 +448,10 @@ const void *Item_GetInfo(s32 category, s32 index)
     return info;
 }
 
-/* Resolve the record family and stride for a one-based item identifier. */
 /**
- * @brief Resolve a one-based global item identifier to its record family and stride; return NULL for zero or above the final range, preserving signed comparisons.
+ * @brief Resolve a one-based global item identifier to its record family and
+ * stride; return NULL for zero or above the final range, preserving signed
+ * comparisons.
  */
 void *Item_GetInfoByGlobalId(s32 id)
 {
@@ -458,13 +467,8 @@ void *Item_GetInfoByGlobalId(s32 id)
     return record;
 }
 
-/* Item and inventory helpers 0x08044F24..0x08044FFF (see this file).
- *
- * Global item ids are 1-based: 1..0x20 usable items (type 2), 0x21..0x5B
- * weapons (type 3), 0x5C..0x88 armor and accessories (type 4). */
-
 /**
- * @brief Resolve the global item identifier to type 2, 3 or 4; retain zero, out-of-range and signed comparison behavior.
+ * @brief Resolve the global item identifier to type 2, 3 or 4.
  */
 s32 Item_GetTypeByGlobalId(s32 globalId)
 {
@@ -483,7 +487,8 @@ s32 Item_GetTypeByGlobalId(s32 globalId)
 }
 
 /**
- * @brief Resolve the global item identifier to its per-type index, retaining zero/default and signed range behavior.
+ * @brief Resolve the global item identifier to its per-type index, retaining
+ * zero/default and signed range behavior.
  */
 s32 Item_GetIndexByGlobalId(s32 globalId)
 {
@@ -502,7 +507,8 @@ s32 Item_GetIndexByGlobalId(s32 globalId)
 }
 
 /**
- * @brief Add the supplied value through the unsigned gold field and cap results above 999999; preserve unsigned arithmetic behavior.
+ * @brief Add the supplied value through the unsigned gold field and cap results
+ * above 999999.
  */
 void Player_AddGold(s32 amount)
 {
@@ -514,7 +520,8 @@ void Player_AddGold(s32 amount)
 }
 
 /**
- * @brief Return the inventory count pointer for type 2..4 and index; unsupported types return the start of itemInventory.
+ * @brief Return the inventory count pointer for type 2..4 and index;
+ * unsupported types return the start of itemInventory.
  */
 u8 *ItemInventory_GetCountPtr(s32 type, s32 index)
 {
@@ -533,7 +540,8 @@ u8 *ItemInventory_GetCountPtr(s32 type, s32 index)
 }
 
 /**
- * @brief Advance only the animation of the child installed by SoulPickup_CreateContainer.
+ * @brief Advance only the animation of the child installed by
+ * SoulPickup_CreateContainer.
  */
 void SoulPickup_UpdateContainerAnimation(struct EwramData_EntityData *entity)
 {

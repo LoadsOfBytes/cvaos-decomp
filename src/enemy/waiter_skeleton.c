@@ -36,7 +36,8 @@ enum {
     WAITER_SKELETON_STATE_ANIM_ONLY = 4,
 };
 
-/* Attached animated effect: follows a sprite part while its owner's flag 2 is set. */
+/* Attached animated effect: follows a sprite part while its owner's flag 2
+ * is set. */
 void WaiterSkeletonTray_Update(struct EwramData_EntityData *entity)
 {
     u16 offset[2];

@@ -34,14 +34,9 @@ void Effect_UpdateDelayedParticle(struct EwramData_EntityData *);
 s32 Pickup_TrySpawnOnHit(struct EwramData_EntityData *entity, s32 offsetY, u8 kind, s32 amount);
 void PickupSource_LoadIcon(s32);
 
-/* Effects with an entry of table 085251A8[unk_4FC] (frame, lifetime,
- * animation), graphics 081C15F4 / 0820ED60 with their own palette
- * (palette). */
-
-/* Particle: random unk_500 / unk_504 in [-16, 16) px, drawn by
- * Effect_DrawAtOffsetPair, rising and accelerating until its lifetime runs out. */
 /**
- * @brief Initialize a table-selected frame, random secondary draw offset and lifetime, then move with acceleration until the countdown expires.
+ * @brief Initialize a table-selected frame, random secondary draw offset and
+ * lifetime, then move with acceleration until the countdown expires.
  */
 void Effect_UpdateTimedDoubleParticle(struct EwramData_EntityData *entity)
 {
@@ -73,9 +68,9 @@ void Effect_UpdateTimedDoubleParticle(struct EwramData_EntityData *entity)
     }
 }
 
-/* Animated effect moving with acceleration until the animation ends. */
 /**
- * @brief Initialize the table-selected animation, move with acceleration in state one and request deletion when Anim_Update returns three.
+ * @brief Initialize the table-selected animation, move with acceleration in
+ * state one and request deletion when Anim_Update returns three.
  */
 void Effect_UpdateTableAnimation(struct EwramData_EntityData *entity)
 {
@@ -103,11 +98,10 @@ void Effect_UpdateTableAnimation(struct EwramData_EntityData *entity)
         entity->deleteRequested = 1;
 }
 
-/* Effect pinned to the entity at unk_4FC at offset (accelX, accelY) with
- * sound 0xBF and animation unk_4F8 until the animation ends; removed at
- * once without a parent. */
 /**
- * @brief Follow the parent at stored offsets and animate until completion; request deletion immediately for a NULL parent.
+ * @brief Effect pinned to the entity at unk_4FC at offset (accelX, accelY) with
+ * sound 0xBF and animation unk_4F8 until the animation ends; removed at once
+ * without a parent.
  */
 void Effect_UpdateAttachedAnimation(struct EwramData_EntityData *entity)
 {
@@ -139,11 +133,9 @@ void Effect_UpdateAttachedAnimation(struct EwramData_EntityData *entity)
         entity->deleteRequested = 1;
 }
 
-/* Particle living unk_4FD frames: moves with acceleration, either rises
- * (unk_4FE == 0) or every 8 frames steps back through the frame table
- * 08525138 (subState). */
 /**
- * @brief Move and accelerate, optionally rise or step backward through the frame table, draw and expire after the stored timer limit.
+ * @brief Move and accelerate, optionally rise or step backward through the
+ * frame table, draw and expire after the stored timer limit.
  */
 void Effect_DrawTimedParticle(struct EwramData_EntityData *entity)
 {
@@ -168,11 +160,10 @@ void Effect_DrawTimedParticle(struct EwramData_EntityData *entity)
     Sprite_Draw(entity);
 }
 
-/* Emit a particle (Effect_DrawTimedParticle, frame and palette given) six pixels above
- * the player, in a random direction at 1.5 px/frame decelerating by 1/64
- * of the speed per frame, for 20 frames. */
 /**
- * @brief Spawn a short-lived particle six pixels above the player with a random direction and acceleration opposing its initial velocity.
+ * @brief Emit a particle (Effect_DrawTimedParticle, frame and palette given)
+ * six pixels above the player, in a random direction at 1.5 px/frame
+ * decelerating by 1/64 of the speed per frame, for 20 frames.
  */
 void Effect_SpawnPlayerOutwardParticle(u8 frame, u8 palette)
 {
@@ -202,11 +193,10 @@ void Effect_SpawnPlayerOutwardParticle(u8 frame, u8 palette)
     entity->accelY.whole = -vy / 64;
 }
 
-/* Emit a particle (Effect_DrawTimedParticle, given palette) on a 3 px circle around
- * the point 16 px above the player, moving inwards and stepping through the
- * frame table from entry 3, for 20 frames. */
 /**
- * @brief Spawn a particle around the point sixteen pixels above the player, moving inward and stepping backward through the shared frame table.
+ * @brief Emit a particle (Effect_DrawTimedParticle, given palette) on a 3 px
+ * circle around the point 16 px above the player, moving inwards and stepping
+ * through the frame table from entry 3, for 20 frames.
  */
 void Effect_SpawnPlayerInwardParticle(u8 palette)
 {
@@ -266,9 +256,9 @@ static inline s32 GrowY(s32 t)
     return r;
 }
 
-struct AffineSlot16 { u16 slot:5; u16 rest:3; };
 /**
- * @brief Grow and draw the player-following flash, emit particles, pause at the existing timer point and release pause/affine state at expiration.
+ * @brief Grow and draw the player-following flash, emit particles, pause at the
+ * existing timer point and release pause/affine state at expiration.
  */
 void Effect_DrawPlayerFlash(struct EwramData_EntityData *entity)
 {
@@ -312,10 +302,9 @@ void Effect_DrawPlayerFlash(struct EwramData_EntityData *entity)
     }
 }
 
-/* Effect_CreatePlayerFlash. */
-
 /**
- * @brief Create the table-selected player flash; kind zero allocates an affine slot and plays sound 0xBC; retain the allocation assumption.
+ * @brief Create the table-selected player flash; kind zero allocates an affine
+ * slot and plays sound 0xBC.
  */
 struct EwramData_EntityData *Effect_CreatePlayerFlash(s32 kind)
 {
@@ -363,10 +352,9 @@ static inline void CreateAttachedEffect(struct EwramData_EntityData *parent, u8 
     child->spriteLayer = animation;
 }
 
-/* Wait for the timer and a button press (A/B), then release the player and
- * spawn the effect above them. */
 /**
- * @brief Pause and emit inward particles, then wait for A/B after the configured delay before releasing pause and spawning the attached effect.
+ * @brief Pause and emit inward particles, then wait for A/B after the
+ * configured delay before releasing pause and spawning the attached effect.
  */
 void SoulAcquisition_DrawAndWait(struct EwramData_EntityData *entity)
 {
@@ -404,7 +392,9 @@ void SoulAcquisition_DrawAndWait(struct EwramData_EntityData *entity)
 struct TrailSample { s16 x, y; u8 frame, flip; u8 pad[2]; };
 
 /**
- * @brief Record owner position, frame and facing in 24 history entries and display the selected entry; free history and delete on expiration or invalid owner.
+ * @brief Record owner position, frame and facing in 24 history entries and
+ * display the selected entry; free history and delete on expiration or invalid
+ * owner.
  */
 void Afterimage_Update(struct EwramData_EntityData *entity)
 {
@@ -474,8 +464,6 @@ void Afterimage_Update(struct EwramData_EntityData *entity)
     entity->posY.part16.integer = history[entity->subState].y - bg->yPos.part16.integer;
 }
 
-/* Afterimage_Create: matched (halfword bitfield view for affine; anim pinned to r6
-   so the copy anim2 survives - FAKEMATCH). */
 /* The canonical field now supplies the halfword mode; the animation pin remains. */
 
 struct AfterimageFrame
@@ -488,7 +476,9 @@ struct AfterimageFrame
 };
 
 /**
- * @brief Create a history-based afterimage with the supplied countdown, history index and flags; return NULL if entity, sheet or history allocation is unavailable.
+ * @brief Create a history-based afterimage with the supplied countdown, history
+ * index and flags; return NULL if entity, sheet or history allocation is
+ * unavailable.
  */
 struct EwramData_EntityData *Afterimage_Create(struct EwramData_EntityData *entity, u16 delay, u8 count, s32 flags)
 {
@@ -546,9 +536,9 @@ struct EwramData_EntityData *Afterimage_Create(struct EwramData_EntityData *enti
     return e;
 }
 
-/* Spawn a terminated list of particle templates at the given position. */
 /**
- * @brief Spawn the selected particle-template list until palette 0xFF or entity allocation failure, copying offsets, motion and start delay.
+ * @brief Spawn the selected particle-template list until palette 0xFF or entity
+ * allocation failure, copying offsets, motion and start delay.
  */
 void Effect_SpawnParticleTemplateList(s16 x, s16 y, s32 index)
 {
@@ -575,7 +565,9 @@ void Effect_SpawnParticleTemplateList(s16 x, s16 y, s32 index)
 }
 
 /**
- * @brief Create a frame/lifetime or animated effect selected by the shared table, with supplied position, acceleration and palette; return NULL on entity allocation failure.
+ * @brief Create a frame/lifetime or animated effect selected by the shared
+ * table, with supplied position, acceleration and palette; return NULL on
+ * entity allocation failure.
  */
 struct EwramData_EntityData *Effect_CreateFromTable(s32 x, s32 y, s32 ax, s32 ay, s32 index, u8 palette)
 {
@@ -596,10 +588,9 @@ struct EwramData_EntityData *Effect_CreateFromTable(s32 x, s32 y, s32 ax, s32 ay
     return entity;
 }
 
-/* Spawners 0x08045BC8..0x08045C9B. */
-
 /**
- * @brief Spawn an animated child at the supplied parent-relative offsets and layer 12; do nothing if parent or entity allocation is NULL.
+ * @brief Spawn an animated child at the supplied parent-relative offsets and
+ * layer 12; do nothing if parent or entity allocation is NULL.
  */
 void Effect_SpawnAttachedAnimation(struct EwramData_EntityData *parent, u8 anim, u8 palette, s32 offsetX, s32 offsetY)
 {
@@ -621,13 +612,11 @@ void Effect_SpawnAttachedAnimation(struct EwramData_EntityData *parent, u8 anim,
 }
 
 /**
- * @brief 45C34 | Spawn an effect entity (update SoulAcquisition_DrawAndWait) using the
- * shared graphics 081C15F4/0820ED60 and play sound 0xBE.
- */
-/* Declared non-void: the original epilogue returns through r1, but no value
- * is set (callers ignore it). */
-/**
- * @brief Create the hidden acquisition effect with the soul-kind palette and 64-frame wait, then play sound 0xBE; preserve the unset return value and allocation assumption.
+ * @brief Create the hidden acquisition effect with the soul-kind palette and
+ * 64-frame wait, then play sound 0xBE.
+ *
+ * Declared non-void: the original epilogue returns through r1, but no value is
+ * set (callers ignore it).
  */
 s32 SoulAcquisition_CreateEffect(s32 kind)
 {
@@ -646,7 +635,8 @@ s32 SoulAcquisition_CreateEffect(s32 kind)
 }
 
 /**
- * @brief Install the sprite draw callback in state zero, move with acceleration and request deletion when the animation returns three.
+ * @brief Install the sprite draw callback in state zero, move with acceleration
+ * and request deletion when the animation returns three.
  */
 void Effect_UpdateSharedAnimation(struct EwramData_EntityData *entity)
 {
@@ -663,8 +653,8 @@ void Effect_UpdateSharedAnimation(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 45CEC | Spawn a Effect_UpdateSharedAnimation particle at (x, y) with the shared
- * graphics 081C15F4/0820ED60, animation script and palette palette.
+ * @brief 45CEC | Spawn a Effect_UpdateSharedAnimation particle at (x, y) with
+ * the shared graphics 081C15F4/0820ED60, animation script and the given palette.
  */
 struct EwramData_EntityData *Effect_SpawnShared(s32 x, s32 y, s32 script, u32 palette)
 {
@@ -686,7 +676,8 @@ struct EwramData_EntityData *Effect_SpawnShared(s32 x, s32 y, s32 script, u32 pa
 }
 
 /**
- * @brief Move with acceleration and request deletion outside the existing screen rectangle or when a nonzero countdown expires.
+ * @brief Move with acceleration and request deletion outside the existing
+ * screen rectangle or when a nonzero countdown expires.
  */
 void Effect_UpdateBoundedParticle(struct EwramData_EntityData *entity)
 {
@@ -701,7 +692,8 @@ void Effect_UpdateBoundedParticle(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Create a shared-graphics frame particle at the supplied position and palette; return NULL on entity allocation failure.
+ * @brief Create a shared-graphics frame particle at the supplied position and
+ * palette; return NULL on entity allocation failure.
  */
 struct EwramData_EntityData *Effect_CreateSharedFrame(s32 x, s32 y, s32 frame, u32 palette)
 {
@@ -723,8 +715,6 @@ struct EwramData_EntityData *Effect_CreateSharedFrame(s32 x, s32 y, s32 frame, u
     return entity;
 }
 
-/* 5E38. */
-/* Put a live entity into state 3. */
 /**
  * @brief Put a live entity into state 3.
  */
@@ -734,9 +724,9 @@ void Entity_EndIfActive(struct EwramData_EntityData *entity)
         entity->state = 3;
 }
 
-/* Effect_DrawAtOffsetPair. */
 /**
- * @brief Draw once at the entity position and once at the stored secondary offset, then restore the position.
+ * @brief Draw once at the entity position and once at the stored secondary
+ * offset, then restore the position.
  */
 void Effect_DrawAtOffsetPair(struct EwramData_EntityData *entity)
 {
@@ -749,7 +739,8 @@ void Effect_DrawAtOffsetPair(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Stay hidden through the initial countdown, then accelerate and move on both axes and request deletion when the animation returns three.
+ * @brief Stay hidden through the initial countdown, then accelerate and move on
+ * both axes and request deletion when the animation returns three.
  */
 void Effect_UpdateDelayedParticle(struct EwramData_EntityData *entity)
 {
@@ -771,7 +762,8 @@ void Effect_UpdateDelayedParticle(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Hide off screen, spawn a reward on a qualifying player hit, then hide, emit the existing particles and expire the timer.
+ * @brief Hide off screen, spawn a reward on a qualifying player hit, then hide,
+ * emit the existing particles and expire the timer.
  */
 void PickupSource_Update(struct EwramData_EntityData *entity)
 {
@@ -801,10 +793,10 @@ void PickupSource_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Pickup_TrySpawnOnHit. */
-
 /**
- * @brief On hit-mask 0x1E select and spawn the existing mana/gold/item reward, with character and full-MP substitutions; return one for the hit even if allocation fails.
+ * @brief On hit-mask 0x1E select and spawn the existing mana/gold/item reward,
+ * with character and full-MP substitutions; return one for the hit even if
+ * allocation fails.
  */
 s32 Pickup_TrySpawnOnHit(struct EwramData_EntityData *entity, s32 offsetY, u8 kind, s32 amount)
 {
@@ -842,7 +834,8 @@ s32 Pickup_TrySpawnOnHit(struct EwramData_EntityData *entity, s32 offsetY, u8 ki
 }
 
 /**
- * @brief Load the source icon, attach shared graphics and animation, configure its body box and install the source draw callback.
+ * @brief Load the source icon, attach shared graphics and animation, configure
+ * its body box and install the source draw callback.
  */
 void PickupSource_Init(struct EwramData_EntityData *entity)
 {
@@ -861,7 +854,8 @@ void PickupSource_Init(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Advance animation and draw the source, optionally draw frame 0x31 six pixels above it under frame-counter bit one, then restore frame and position.
+ * @brief Advance animation and draw the source, optionally draw frame 0x31 six
+ * pixels above it under frame-counter bit one, then restore frame and position.
  */
 void PickupSource_Draw(struct EwramData_EntityData *entity)
 {
@@ -879,7 +873,8 @@ void PickupSource_Draw(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Upload two icon rows to the shared OBJ graphics unless the icon index matches the cached value; retain the cache and index assumptions.
+ * @brief Upload two icon rows to the shared OBJ graphics unless the icon index
+ * matches the cached value; retain the cache and index assumptions.
  */
 void PickupSource_LoadIcon(s32 icon)
 {

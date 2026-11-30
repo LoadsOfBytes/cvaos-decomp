@@ -26,10 +26,6 @@ extern void (*const sRollerVariantFuncs[])(struct EwramData_EntityData *entity);
 void RollerDebris_Update(struct EwramData_EntityData *);
 void Roller_Draw(struct EwramData_EntityData *);
 
-/* Move an entity, settle it on the floor and tilt it along the slope
- * (Roller_MoveOnTerrain). The do/while (0) around the posY update doubles the weight
- * of those references so global-alloc orders off > d > dx (r5, r6, r7). */
-
 /**
  * @brief Move with velocity and gravity, snap onto the floor below and turn the
  * angle towards the slope ahead; return the floor push.
@@ -58,9 +54,6 @@ s32 Roller_MoveOnTerrain(struct EwramData_EntityData *entity, s32 mode)
         { s32 angle = ArcTan2(dx, off + d2); Angle_TurnTowards((u16 *)&entity->ext.roller.angle, 0x80, angle); }
     return d;
 }
-
-/* Spawns two debris pieces (animFrame = 3, mirrored) and four random ones (animFrame 4-5)
- * around the parent. */
 
 /**
  * @brief Spawn the debris pieces (RollerDebris_Update) of object 0x14 around
@@ -120,8 +113,8 @@ static inline s32 PackY(s32 value, u8 mask)
 }
 
 /**
- * @brief Update of object 0x14 variant 0 (sRollerVariantFuncs[0]): affine sprite that
- * rolls along the terrain from its start position.
+ * @brief Update of object 0x14 variant 0 (sRollerVariantFuncs[0]): affine
+ * sprite that rolls along the terrain from its start position.
  */
 void RollerVariant0_Update(struct EwramData_EntityData *entity)
 {
@@ -283,16 +276,15 @@ static inline s32 Roller_WallRightCorrectionInline(struct EwramData_EntityData *
 }
 
 /**
- * @brief 52180 | Right-hand counterpart of Roller_WallLeftCorrection: within the last
- * 8 px of the 48 px band set bit 0 of unk_4F8 and return the signed offset
- * from the band centre in pixels; otherwise 0.
+ * @brief 52180 | Right-hand counterpart of Roller_WallLeftCorrection: within
+ * the last 8 px of the 48 px band set bit 0 of unk_4F8 and return the signed
+ * offset from the band centre in pixels; otherwise 0.
  */
 s16 Roller_WallRightCorrection(struct EwramData_EntityData *entity, s16 x, s16 y)
 {
     return Roller_WallRightCorrectionInline(entity, x, y);
 }
 
-/* Move an entity, settle it on the ground and turn it toward the slope ahead. */
 /**
  * @brief Variant-1 terrain movement: move with gravity, snap onto the floor and
  * follow the slope.
@@ -354,8 +346,8 @@ s16 Roller_MoveOnTerrainSolid(struct EwramData_EntityData *entity, s32 layer)
 }
 
 /**
- * @brief Update of object 0x14 variant 1 (sRollerVariantFuncs[1]): rolling affine
- * sprite with a body hit box, registered as solid object
+ * @brief Update of object 0x14 variant 1 (sRollerVariantFuncs[1]): rolling
+ * affine sprite with a body hit box, registered as solid object
  * (sRollerVariant1SolidCallbacks).
  */
 void RollerVariant1_Update(struct EwramData_EntityData *entity)
@@ -470,8 +462,8 @@ static inline u16 RoomY(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Update of object 0x14 variant 2 (sRollerVariantFuncs[2]): carries the player
- * on top while moving.
+ * @brief Update of object 0x14 variant 2 (sRollerVariantFuncs[2]): carries the
+ * player on top while moving.
  */
 void RollerVariant2_Update(struct EwramData_EntityData *entity)
 {
@@ -532,10 +524,6 @@ void RollerVariant2_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Object 0x14 and helpers 0x080527E4..0x080528DF. */
-
-/* Graphics of object 0x14 and its update functions by variant (spawnParam0). */
-
 /**
  * @brief 527E4 | Draw at the room position in unk_500 / unk_502 (made
  * screen relative to BG 1), then store the current room position there.
@@ -568,8 +556,8 @@ void RollerDebris_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Ceiling correction slot of the solid table sRollerVariant1SolidCallbacks (object 0x14
- * variant 1): none, return 0.
+ * @brief Ceiling correction slot of the solid table
+ * sRollerVariant1SolidCallbacks (object 0x14 variant 1): none, return 0.
  */
 s32 Roller_CeilingCorrection(void)
 {
@@ -577,8 +565,8 @@ s32 Roller_CeilingCorrection(void)
 }
 
 /**
- * @brief Floor correction slot of the solid table sRollerVariant1SolidCallbacks: none, return
- * 0.
+ * @brief Floor correction slot of the solid table
+ * sRollerVariant1SolidCallbacks: none, return 0.
  */
 s32 Roller_FloorCorrection(void)
 {

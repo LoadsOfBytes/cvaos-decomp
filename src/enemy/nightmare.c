@@ -26,8 +26,6 @@ void Nightmare_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit
 void Nightmare_UpdateRun(struct EwramData_EntityData *);
 s32 Nightmare_UpdateDeath(struct EwramData_EntityData *);
 
-/* Nightmare running, attack and death states. */
-
 /**
  * @brief Alive state (1): accelerate, brake with particles and reverse
  * direction. Select animation and hit box changes from the entity variant.
@@ -248,13 +246,10 @@ void EnemyNightmareUpdate(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Nightmare_OnHit = HeadStackSegment_OnHit */
-
 /**
- * @brief Apply enemy damage; on defeat drop rewards, restore the palette
- * and enter death state 2 with the substate counters reset.
+ * @brief Apply enemy damage; on defeat drop rewards, restore the palette and
+ * enter death state 2 with the substate counters reset. Same as
+ * HeadStackSegment_OnHit.
  */
 void Nightmare_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -268,7 +263,6 @@ void Nightmare_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit
     }
 }
 
-/* Nightmare_Draw. */
 /**
  * @brief Draw at the cached room coordinates relative to background 1,
  * then restore both full position values.

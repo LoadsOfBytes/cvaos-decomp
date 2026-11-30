@@ -123,8 +123,9 @@ void EvilButcherProjectile_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Bouncing fragment (EvilButcherDebris_Update): falls until it hits the floor, then
- * flies off spinning with a random speed and direction; deleted off screen. */
+/* Bouncing fragment (EvilButcherDebris_Update): falls until it hits the
+ * floor, then flies off spinning with a random speed and direction; deleted
+ * off screen. */
 
 void EvilButcherDebris_Update(struct EwramData_EntityData *entity)
 {
@@ -192,8 +193,6 @@ void EvilButcherDebris_Update(struct EwramData_EntityData *entity)
     }
     ObjAffine_Set(entity->ext.evilButcherDebris.angle, 0x10000, 0x10000, 0, 0, entity->affineIndex);
 }
-
-/* Evil Butcher walking, throwing and death effects. */
 
 /**
  * @brief Walk state (0): vary speed by animation, turn after cycles or
@@ -358,13 +357,10 @@ void EnemyEvilButcherCreate(struct EwramData_EntityData *entity)
     }
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   EvilButcher_OnHit = HeadStackSegment_OnHit */
-
 /**
- * @brief Apply enemy damage; on defeat drop rewards, restore the palette
- * and enter death state 2 with substate counters reset.
+ * @brief Apply enemy damage; on defeat drop rewards, restore the palette and
+ * enter death state 2 with substate counters reset. Same as
+ * HeadStackSegment_OnHit.
  */
 void EvilButcher_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {

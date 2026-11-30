@@ -42,7 +42,7 @@ void Bael_UpdateState4Rotation(struct EwramData_EntityData *entity);
 void Bael_UpdateEntry(struct EwramData_EntityData *entity);
 s32 Bael_CheckCleanup(struct EwramData_EntityData *entity);
 
-/* Bael-fight helper functions 0x080CC3C8..0x080CC623. */
+/* Bael-fight helper functions. */
 
 /* States of Bael (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -52,7 +52,8 @@ enum {
 };
 
 /**
- * @brief While state is 0, copy the linked body position. Death advances the state so the head can shake independently.
+ * @brief While state is 0, copy the linked body position. Death advances the
+ * state so the head can shake independently.
  */
 void BuerHead_Update(struct EwramData_EntityData *entity)
 {
@@ -66,7 +67,8 @@ void BuerHead_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Allocate and initialize an affine slot; delete the entity on allocation failure.
+ * @brief Allocate and initialize an affine slot; delete the entity on
+ * allocation failure.
  */
 void Buer_AllocateAffine(struct EwramData_EntityData *entity)
 {
@@ -83,7 +85,8 @@ void Buer_AllocateAffine(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Check cleanup, move with mode 1 and enter active state 2 when the downward probe at offset 92 succeeds.
+ * @brief Check cleanup, move with mode 1 and enter active state 2 when the
+ * downward probe at offset 92 succeeds.
  */
 void Buer_UpdateEntry(struct EwramData_EntityData *entity)
 {
@@ -102,7 +105,8 @@ void Buer_UpdateEntry(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Move upward 32 pixels once and rotate frame 0 by 0x100 per tick. The gameplay purpose of state 4 remains unresolved.
+ * @brief Move upward 32 pixels once and rotate frame 0 by 0x100 per tick. The
+ * gameplay purpose of state 4 remains unresolved.
  */
 void Buer_UpdateState4Rotation(struct EwramData_EntityData *entity)
 {
@@ -120,7 +124,8 @@ void Buer_UpdateState4Rotation(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief CC4E4 | Player_ApplyContactDamage with (attack, 1, 0, 1) at the entity position.
+ * @brief CC4E4 | Player_ApplyContactDamage with (attack, 1, 0, 1) at the entity
+ * position.
  */
 void Buer_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -136,7 +141,8 @@ void Buer_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Apply damage; on death drop rewards and enter state 3. A hit in state 2/substate 0 advances to substate 1.
+ * @brief Apply damage; on death drop rewards and enter state 3. A hit in state
+ * 2/substate 0 advances to substate 1.
  */
 void Buer_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -156,7 +162,8 @@ void Buer_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief Add the supplied step when the value is positive; subtract it when the value is zero or negative.
+ * @brief Add the supplied step when the value is positive; subtract it when the
+ * value is zero or negative.
  */
 s32 Buer_OffsetBySign(s32 value, s32 offset)
 {
@@ -168,7 +175,8 @@ s32 Buer_OffsetBySign(s32 value, s32 offset)
 }
 
 /**
- * @brief When Entity_IsOutsideRoomMap succeeds, free the affine slot and delete the body and linked head; return 1, otherwise 0.
+ * @brief When Entity_IsOutsideRoomMap succeeds, free the affine slot and delete
+ * the body and linked head; return 1, otherwise 0.
  */
 s32 Buer_CheckCleanup(struct EwramData_EntityData *entity)
 {
@@ -189,7 +197,8 @@ s32 Buer_CheckCleanup(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Probe 24 pixels along the signed movement direction; on success restore the supplied fixed-point X coordinate.
+ * @brief Probe 24 pixels along the signed movement direction; on success
+ * restore the supplied fixed-point X coordinate.
  */
 void Buer_RestoreXAtProbe(struct EwramData_EntityData *entity, s32 savedX)
 {
@@ -202,7 +211,8 @@ void Buer_RestoreXAtProbe(struct EwramData_EntityData *entity, s32 savedX)
 }
 
 /**
- * @brief Create a charge effect at pixel coordinates with the supplied animation index and inverted facing flag.
+ * @brief Create a charge effect at pixel coordinates with the supplied
+ * animation index and inverted facing flag.
  */
 void Buer_SpawnChargeEffect(s32 x_, s32 y_, s32 kind_, u32 flip)
 {
@@ -220,7 +230,8 @@ void Buer_SpawnChargeEffect(s32 x_, s32 y_, s32 kind_, u32 flip)
     }
 }
 
-/* Bael creation: graphics shared with Buer, affine slot, hitbox and callbacks. */
+/* Bael creation: graphics shared with Buer, affine slot, hitbox and
+ * callbacks. */
 
 void EnemyBaelCreate(struct EwramData_EntityData *entity)
 {
@@ -278,12 +289,10 @@ void EnemyBaelCreate(struct EwramData_EntityData *entity)
     entity->posY.part16.integer -= 24;
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Bael_CreateHead = Buer_CreateHead */
-
 /**
- * @brief Create the linked frame-1 head sharing graphics and palette; store mutual slot indices and face it according to movement speed.
+ * @brief Create the linked frame-1 head sharing graphics and palette; store
+ * mutual slot indices and face it according to movement speed. Same as
+ * Buer_CreateHead.
  */
 void Bael_CreateHead(struct EwramData_EntityData *entity)
 {
@@ -313,12 +322,12 @@ void Bael_CreateHead(struct EwramData_EntityData *entity)
  * -f2003-patch (NO_2003_PATCH_SRCS in ../Makefile).:
  * direct posX/posY reads (loop keeps the addresses), rowOffset declared in the
  * inner loop body (hoisted by loop.c), literal zeros, ABS through an inline. */
-#define SPEED(e) (e->ext.wheel.speed)
 #define ABS(x) ((x)<0?-(x):(x))
 static inline s32 AbsI(s32 x) { if (x<0) x=-x; return x; }
 
 /**
- * @brief Patrol, test obstacles and target proximity, and dispatch obstacle jumps, charge or timed facing changes.
+ * @brief Patrol, test obstacles and target proximity, and dispatch obstacle
+ * jumps, charge or timed facing changes.
  */
 void Bael_UpdateActive(struct EwramData_EntityData *entity)
 {
@@ -398,10 +407,10 @@ void Bael_UpdateActive(struct EwramData_EntityData *entity)
                     entity->velX.whole=speed;
                     entity->velY.whole=-0x10000;
                     entity->accelY.whole=(-entity->velY.whole*2)/(s32)entity->timer;
-                    SPEED(entity)=0x8000;
+                    entity->ext.wheel.speed=0x8000;
                     if (!part->flipX)
                     {
-                        SPEED(entity)=-(s32)SPEED(entity);
+                        entity->ext.wheel.speed=-(s32)entity->ext.wheel.speed;
                         if (!part->flipX)
                             entity->velX.whole=-ABS(speed);
                     }
@@ -457,9 +466,9 @@ void Bael_UpdateActive(struct EwramData_EntityData *entity)
                             entity->stage=0;
                             entity->timer=0;
                             if (part->flipX)
-                                SPEED(entity)=AbsI(SPEED(entity));
+                                entity->ext.wheel.speed=AbsI(entity->ext.wheel.speed);
                             else
-                                SPEED(entity)=-AbsI(SPEED(entity));
+                                entity->ext.wheel.speed=-AbsI(entity->ext.wheel.speed);
                         }
                         else
                             entity->stage=0;
@@ -471,12 +480,9 @@ void Bael_UpdateActive(struct EwramData_EntityData *entity)
     }
 }
 
-/* Bael accelerated charge, rotation, and sparks. */
-#define ANGLE(e) (e->ext.wheel.angle)
-#define DIRECTION(e) (e->ext.wheel.direction)
-
 /**
- * @brief Accelerate and rotate toward the sampled side, emit effects and count completed charges in the linked head.
+ * @brief Accelerate and rotate toward the sampled side, emit effects and count
+ * completed charges in the linked head.
  */
 void Bael_UpdateCharge(struct EwramData_EntityData *entity)
 {
@@ -487,9 +493,9 @@ void Bael_UpdateCharge(struct EwramData_EntityData *entity)
     {
         case 0:
             if (Entity_GetTargetDistanceX(entity) > 0)
-                DIRECTION(entity) = work;
+                entity->ext.wheel.direction = work;
             else
-                DIRECTION(entity) = 1;
+                entity->ext.wheel.direction = 1;
             entity->timer = 80;
             entity->stage++;
         case 1:
@@ -500,40 +506,40 @@ void Bael_UpdateCharge(struct EwramData_EntityData *entity)
              * Reusing reset below also preserves the later zero's lifetime. */
             {
                 register s32 oldX asm("r4") = reset; /* FAKEMATCH: pinned register */
-                Entity_Walk(entity, SPEED(entity), sBaelWalkProfile, 6);
+                Entity_Walk(entity, entity->ext.wheel.speed, sBaelWalkProfile, 6);
                 Bael_RestoreXAtProbe(entity, oldX);
             }
-            if (DIRECTION(entity))
+            if (entity->ext.wheel.direction)
             {
-                SPEED(entity) += 0x1998;
-                if ((s32)SPEED(entity) > 0x20000)
+                entity->ext.wheel.speed += 0x1998;
+                if ((s32)entity->ext.wheel.speed > 0x20000)
                 {
-                    SPEED(entity) = 0x20000;
+                    entity->ext.wheel.speed = 0x20000;
                     entity->timer = 0;
                 }
-                if ((s32)SPEED(entity) > 0)
+                if ((s32)entity->ext.wheel.speed > 0)
                     part->flipX = 1;
                 if (entity->timer > 50)
-                    ANGLE(entity) += 0x400;
+                    entity->ext.wheel.angle += 0x400;
                 else
-                    ANGLE(entity) += 0x800;
+                    entity->ext.wheel.angle += 0x800;
             }
             else
             {
-                SPEED(entity) -= 0x1998;
-                if ((s32)SPEED(entity) < -0x20000)
+                entity->ext.wheel.speed -= 0x1998;
+                if ((s32)entity->ext.wheel.speed < -0x20000)
                 {
-                    SPEED(entity) = -0x20000;
+                    entity->ext.wheel.speed = -0x20000;
                     entity->timer = 0;
                 }
-                if ((s32)SPEED(entity) < 0)
+                if ((s32)entity->ext.wheel.speed < 0)
                     part->flipX = 0;
                 if (entity->timer > 50)
-                    ANGLE(entity) -= 0x400;
+                    entity->ext.wheel.angle -= 0x400;
                 else
-                    ANGLE(entity) -= 0x800;
+                    entity->ext.wheel.angle -= 0x800;
             }
-            ObjAffine_Set(ANGLE(entity),0x10000,0x10000,0,0,entity->affineIndex);
+            ObjAffine_Set(entity->ext.wheel.angle,0x10000,0x10000,0,0,entity->affineIndex);
             timer = entity->timer;
             if ((u8)(timer % 3) == 0 && timer > 50)
             {
@@ -545,15 +551,15 @@ void Bael_UpdateCharge(struct EwramData_EntityData *entity)
                 x = (s16 *)&entity->posX.part16.integer;
                 initialX = *x;
                 y = &entity->posY.part16.integer;
-                Bael_SpawnChargeEffectWide(initialX,(s16)(*y+24),0,DIRECTION(entity)==0);
-                Bael_SpawnChargeEffectWide(*x,(s16)(*y+24),1,DIRECTION(entity)==0);
+                Bael_SpawnChargeEffectWide(initialX,(s16)(*y+24),0,entity->ext.wheel.direction==0);
+                Bael_SpawnChargeEffectWide(*x,(s16)(*y+24),1,entity->ext.wheel.direction==0);
             }
             if (--entity->timer == 0xFF)
             {
-                s32 direction = DIRECTION(entity);
+                s32 direction = entity->ext.wheel.direction;
                 if (direction != 0)
                     direction = 1;
-                DIRECTION(entity) = direction;
+                entity->ext.wheel.direction = direction;
                 /* Initialize the reset value before the state store: agbcc must
                  * retain this ordering to reproduce the original ROM. */
                 {
@@ -573,7 +579,7 @@ void Bael_UpdateCharge(struct EwramData_EntityData *entity)
                         entity->velX.whole = zero;
                         entity->accelY.whole = zero;
                         entity->velY.whole = zero;
-                        SPEED(entity) = (s32)SPEED(entity) / 2;
+                        entity->ext.wheel.speed = (s32)entity->ext.wheel.speed / 2;
                         part->ext.bael.chargeCount = zero;
                         entity->timer = zero;
                     }
@@ -585,14 +591,14 @@ void Bael_UpdateCharge(struct EwramData_EntityData *entity)
         {
             s32 collision;
             work = entity->posX.whole;
-            collision = Entity_Walk(entity,SPEED(entity),sBaelWalkProfile,6);
+            collision = Entity_Walk(entity,entity->ext.wheel.speed,sBaelWalkProfile,6);
             Bael_RestoreXAtProbe(entity,work);
             if (collision & 0x40)
-                SPEED(entity) = Bael_OffsetBySign(SPEED(entity),-0x666);
+                entity->ext.wheel.speed = Bael_OffsetBySign(entity->ext.wheel.speed,-0x666);
             else if (collision & 0x20)
-                SPEED(entity) = Bael_OffsetBySign(SPEED(entity),0x666);
-            ANGLE(entity) += (s32)SPEED(entity) / 64;
-            ObjAffine_Set(ANGLE(entity),0x10000,0x10000,0,(work = 0),entity->affineIndex);
+                entity->ext.wheel.speed = Bael_OffsetBySign(entity->ext.wheel.speed,0x666);
+            entity->ext.wheel.angle += (s32)entity->ext.wheel.speed / 64;
+            ObjAffine_Set(entity->ext.wheel.angle,0x10000,0x10000,0,(work = 0),entity->affineIndex);
             if (--entity->timer == 0xFF)
             {
                 entity->stage = work;
@@ -603,12 +609,9 @@ void Bael_UpdateCharge(struct EwramData_EntityData *entity)
     }
 }
 
-/* Bael death: shaking head, slowing rotation, smoke and final fragments. */
-#define SHAKE_X(e) (e->ext.wheelDeath.shake[0])
-#define SHAKE_Y(e) (e->ext.wheelDeath.shake[1])
-
 /**
- * @brief Shake the linked head, slow rotation, emit effects, delete the head, then free the affine slot after the final fragment burst.
+ * @brief Shake the linked head, slow rotation, emit effects, delete the head,
+ * then free the affine slot after the final fragment burst.
  */
 void Bael_UpdateDeath(struct EwramData_EntityData *entity)
 {
@@ -626,45 +629,45 @@ void Bael_UpdateDeath(struct EwramData_EntityData *entity)
             entity->timer = 0x60;
             entity->palette = entity->basePalette;
             entity->subState++;
-            if ((s32)SPEED(entity) >= 0)
-                SPEED(entity) = 0x20000;
+            if ((s32)entity->ext.wheel.speed >= 0)
+                entity->ext.wheel.speed = 0x20000;
             else
-                SPEED(entity) = -0x20000;
+                entity->ext.wheel.speed = -0x20000;
         case 1:
             if ((u8)((u32)entity->timer % 7) == 0)
                 Effect_SpawnRandom(part->posX.whole,part->posY.whole,0x100000,0x100000,part->spriteLayer-1);
             if ((u8)((u32)entity->timer % 3) == 0)
             {
-                SHAKE_X(part) = 1;
-                SHAKE_Y(part) = 1;
+                part->ext.wheelDeath.shake[0] = 1;
+                part->ext.wheelDeath.shake[1] = 1;
                 part->posX.part16.integer += 1;
-                part->posY.part16.integer += SHAKE_Y(part);
+                part->posY.part16.integer += part->ext.wheelDeath.shake[1];
             }
             else
             {
                 s32 zero;
-                part->posX.part16.integer -= SHAKE_X(part);
-                part->posY.part16.integer -= SHAKE_Y(part);
+                part->posX.part16.integer -= part->ext.wheelDeath.shake[0];
+                part->posY.part16.integer -= part->ext.wheelDeath.shake[1];
                 zero = 0;
-                if (SHAKE_X(part) != 0)
-                    SHAKE_X(part) = zero;
-                if (SHAKE_Y(part) != 0)
-                    SHAKE_Y(part) = zero;
+                if (part->ext.wheelDeath.shake[0] != 0)
+                    part->ext.wheelDeath.shake[0] = zero;
+                if (part->ext.wheelDeath.shake[1] != 0)
+                    part->ext.wheelDeath.shake[1] = zero;
             }
-            if ((s32)SPEED(entity) >= 0)
+            if ((s32)entity->ext.wheel.speed >= 0)
             {
-                SPEED(entity) -= 0x1C0;
-                if ((s32)SPEED(entity) <= 0x6FFF)
-                    SPEED(entity) = 0x7000;
+                entity->ext.wheel.speed -= 0x1C0;
+                if ((s32)entity->ext.wheel.speed <= 0x6FFF)
+                    entity->ext.wheel.speed = 0x7000;
             }
             else
             {
-                SPEED(entity) += 0x1C0;
-                if ((s32)SPEED(entity) > -0x7000)
-                    SPEED(entity) = -0x7000;
+                entity->ext.wheel.speed += 0x1C0;
+                if ((s32)entity->ext.wheel.speed > -0x7000)
+                    entity->ext.wheel.speed = -0x7000;
             }
-            ANGLE(entity) += (s32)SPEED(entity) / 64;
-            ObjAffine_Set(ANGLE(entity),0x10000,0x10000,0,0,entity->affineIndex);
+            entity->ext.wheel.angle += (s32)entity->ext.wheel.speed / 64;
+            ObjAffine_Set(entity->ext.wheel.angle,0x10000,0x10000,0,0,entity->affineIndex);
             Entity_Walk(entity,0,sBaelWalkProfile,2);
             part->posX.whole += entity->posX.whole-oldX;
             part->posY.whole += entity->posY.whole-oldY;
@@ -704,12 +707,10 @@ void Bael_UpdateDeath(struct EwramData_EntityData *entity)
     }
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   BaelChargeEffect_Update = BuerChargeEffect_Update */
-
 /**
- * @brief Use cached shared graphics and palette 6, run the selected animation with acceleration, then request deletion when animation finishes.
+ * @brief Use cached shared graphics and palette 6, run the selected animation
+ * with acceleration, then request deletion when animation finishes. Same as
+ * BuerChargeEffect_Update.
  */
 void BaelChargeEffect_Update(struct EwramData_EntityData *entity)
 {
@@ -740,10 +741,9 @@ void BaelChargeEffect_Update(struct EwramData_EntityData *entity)
         entity->deleteRequested = 1;
 }
 
-/* Bael collision motion, rotation, and update dispatcher. */
-
 /**
- * @brief Walk, adjust signed speed from contacts, handle blocking probes, rotate and update the linked head facing.
+ * @brief Walk, adjust signed speed from contacts, handle blocking probes,
+ * rotate and update the linked head facing.
  */
 void Bael_MoveAndRotate(struct EwramData_EntityData *entity,s32 mode)
 {
@@ -844,7 +844,8 @@ void EnemyBaelUpdate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief While state is 0, copy the linked body position. Death advances the state so the head can shake independently.
+ * @brief While state is 0, copy the linked body position. Death advances the
+ * state so the head can shake independently.
  */
 void BaelHead_Update(struct EwramData_EntityData *entity)
 {
@@ -858,7 +859,8 @@ void BaelHead_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Check cleanup, move with mode 1 and enter active state 2 when the downward probe at offset 92 succeeds.
+ * @brief Check cleanup, move with mode 1 and enter active state 2 when the
+ * downward probe at offset 92 succeeds.
  */
 void Bael_UpdateEntry(struct EwramData_EntityData *entity)
 {
@@ -877,7 +879,8 @@ void Bael_UpdateEntry(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Move upward 32 pixels once and rotate frame 0 by 0x100 per tick. The gameplay purpose of state 4 remains unresolved.
+ * @brief Move upward 32 pixels once and rotate frame 0 by 0x100 per tick. The
+ * gameplay purpose of state 4 remains unresolved.
  */
 void Bael_UpdateState4Rotation(struct EwramData_EntityData *entity)
 {
@@ -895,7 +898,8 @@ void Bael_UpdateState4Rotation(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief CD404 | Same as Buer_DamagePlayerOnContact: Player_ApplyContactDamage with (attack, 1, 0, 1).
+ * @brief CD404 | Same as Buer_DamagePlayerOnContact: Player_ApplyContactDamage
+ * with (attack, 1, 0, 1).
  */
 void Bael_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -911,7 +915,8 @@ void Bael_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Apply damage; on death drop rewards and enter state 3. A hit in state 2/substate 0 advances to substate 1.
+ * @brief Apply damage; on death drop rewards and enter state 3. A hit in state
+ * 2/substate 0 advances to substate 1.
  */
 void Bael_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -931,7 +936,8 @@ void Bael_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief Add the supplied step when the value is positive; subtract it when the value is zero or negative.
+ * @brief Add the supplied step when the value is positive; subtract it when the
+ * value is zero or negative.
  */
 s32 Bael_OffsetBySign(s32 value, s32 offset)
 {
@@ -943,7 +949,8 @@ s32 Bael_OffsetBySign(s32 value, s32 offset)
 }
 
 /**
- * @brief When Entity_IsOutsideRoomMap succeeds, free the affine slot and delete the body and linked head; return 1, otherwise 0.
+ * @brief When Entity_IsOutsideRoomMap succeeds, free the affine slot and delete
+ * the body and linked head; return 1, otherwise 0.
  */
 s32 Bael_CheckCleanup(struct EwramData_EntityData *entity)
 {
@@ -964,7 +971,8 @@ s32 Bael_CheckCleanup(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Probe 24 pixels along the signed movement direction; on success restore the supplied fixed-point X coordinate.
+ * @brief Probe 24 pixels along the signed movement direction; on success
+ * restore the supplied fixed-point X coordinate.
  */
 void Bael_RestoreXAtProbe(struct EwramData_EntityData *entity, s32 savedX)
 {
@@ -977,7 +985,8 @@ void Bael_RestoreXAtProbe(struct EwramData_EntityData *entity, s32 savedX)
 }
 
 /**
- * @brief Create a charge effect at pixel coordinates with the supplied animation index and inverted facing flag.
+ * @brief Create a charge effect at pixel coordinates with the supplied
+ * animation index and inverted facing flag.
  */
 void Bael_SpawnChargeEffect(u16 x, u16 y, u8 kind, u32 flip)
 {

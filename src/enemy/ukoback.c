@@ -65,7 +65,8 @@ static inline s32 IsTileOutsideRoom(s32 tile, u8 screens, s32 single)
 }
 
 /**
- * @brief Fly diagonally, bounce at room boundaries and collision probes, and periodically spawn a fireball while fewer than eight are counted.
+ * @brief Fly diagonally, bounce at room boundaries and collision probes, and
+ * periodically spawn a fireball while fewer than eight are counted.
  */
 void Ukoback_UpdateFlight(struct EwramData_EntityData *entity)
 {
@@ -146,10 +147,9 @@ void Ukoback_UpdateFlight(struct EwramData_EntityData *entity)
     entity->velY.whole += entity->accelY.whole;
 }
 
-/* Ukoback functions from 0x080C5F10. */
-
 /**
- * @brief Drop rewards, spawn a falling piece and fall while running the fragment-death effect; request deletion below Y 170.
+ * @brief Drop rewards, spawn a falling piece and fall while running the
+ * fragment-death effect; request deletion below Y 170.
  */
 void Ukoback_UpdateDeath(struct EwramData_EntityData *entity)
 {
@@ -175,7 +175,8 @@ void Ukoback_UpdateDeath(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Initialize owner fields, graphics, collision callbacks and affine scaling; return 0 if affine allocation fails, otherwise 1.
+ * @brief Initialize owner fields, graphics, collision callbacks and affine
+ * scaling; return 0 if affine allocation fails, otherwise 1.
  */
 s32 UkobackFireball_Initialize(struct EwramData_EntityData *entity, struct EwramData_EntityData *ukoback)
 {
@@ -227,7 +228,8 @@ s32 UkobackFireball_Initialize(struct EwramData_EntityData *entity, struct Ewram
 }
 
 /**
- * @brief Check collisions and lifetime; dissolve by changing affine scales, then free the slot, decrement the owner fireball count and request deletion.
+ * @brief Check collisions and lifetime; dissolve by changing affine scales,
+ * then free the slot, decrement the owner fireball count and request deletion.
  */
 void UkobackFireball_Update(struct EwramData_EntityData *entity)
 {
@@ -274,7 +276,8 @@ void UkobackFireball_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Start four pixels below the owner with 1.5 times its vertical velocity, fall and apply the visibility pattern until deletion.
+ * @brief Start four pixels below the owner with 1.5 times its vertical
+ * velocity, fall and apply the visibility pattern until deletion.
  */
 void UkobackDeathPiece_Update(struct EwramData_EntityData *entity)
 {
@@ -312,7 +315,8 @@ void UkobackDeathPiece_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Create a player-following sparkle with random offsets; initial Y deliberately uses player X minus 16 pixels, as in the original.
+ * @brief Create a player-following sparkle with random offsets; initial Y
+ * deliberately uses player X minus 16 pixels, as in the original.
  */
 void Ukoback_SpawnContactSparkle(void)
 {
@@ -334,7 +338,8 @@ void Ukoback_SpawnContactSparkle(void)
 }
 
 /**
- * @brief Attach cached sparkle graphics, wait a random hidden interval, then show and follow the player offset until the animation finishes.
+ * @brief Attach cached sparkle graphics, wait a random hidden interval, then
+ * show and follow the player offset until the animation finishes.
  */
 void UkobackSparkle_Update(struct EwramData_EntityData *entity)
 {
@@ -371,10 +376,11 @@ void UkobackSparkle_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief C6480 | Ukoback update: state 1 only runs Ukoback_UpdateState1Animation.
- * Otherwise Player_TrackEntity, collision and done when Enemy_IsStunned holds
- * outside state 0xFF; run the state (0 Ukoback_UpdateFlight, 0xFF Ukoback_UpdateDeath),
- * Entity_AnimateWithBoxes unless dying, and Enemy_CheckHitPlayer.
+ * @brief C6480 | Ukoback update: state 1 only runs
+ * Ukoback_UpdateState1Animation. Otherwise Player_TrackEntity, collision and
+ * done when Enemy_IsStunned holds outside state 0xFF; run the state (0
+ * Ukoback_UpdateFlight, 0xFF Ukoback_UpdateDeath), Entity_AnimateWithBoxes
+ * unless dying, and Enemy_CheckHitPlayer.
  */
 void EnemyUkobackUpdate(struct EwramData_EntityData *entity)
 {
@@ -405,10 +411,9 @@ void EnemyUkobackUpdate(struct EwramData_EntityData *entity)
     Enemy_CheckHitPlayer(entity);
 }
 
-/* Ukoback helpers 0x080C64E8..0x080C664B. */
-
 /**
- * @brief Start animation 0 once and then advance it. The gameplay purpose of state 1 remains unresolved.
+ * @brief Start animation 0 once and then advance it. The gameplay purpose of
+ * state 1 remains unresolved.
  */
 void Ukoback_UpdateState1Animation(struct EwramData_EntityData *entity)
 {
@@ -429,7 +434,8 @@ void Ukoback_OnContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Resolve damage, subtract health, show damage and flash; start the death sequence on lethal damage.
+ * @brief Resolve damage, subtract health, show damage and flash; start the
+ * death sequence on lethal damage.
  */
 void Ukoback_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -450,7 +456,8 @@ void Ukoback_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief Allocate and initialize a fireball; delete it if initialization fails and return 1 only on success.
+ * @brief Allocate and initialize a fireball; delete it if initialization fails
+ * and return 1 only on success.
  */
 s32 Ukoback_SpawnFireball(struct EwramData_EntityData *entity)
 {
@@ -468,7 +475,8 @@ s32 Ukoback_SpawnFireball(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Submit the attack contact record, create ten player-following sparkles and enter dissolving state 0xFF with hit flash.
+ * @brief Submit the attack contact record, create ten player-following sparkles
+ * and enter dissolving state 0xFF with hit flash.
  */
 void UkobackFireball_OnContact(struct EwramData_EntityData *entity)
 {
@@ -498,7 +506,8 @@ void UkobackFireball_OnHit(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Create a falling death piece with the owner slot stored in its parent field; return 1 on success, otherwise 0.
+ * @brief Create a falling death piece with the owner slot stored in its parent
+ * field; return 1 on success, otherwise 0.
  */
 s32 Ukoback_SpawnDeathPiece(struct EwramData_EntityData *entity)
 {
@@ -513,15 +522,13 @@ s32 Ukoback_SpawnDeathPiece(struct EwramData_EntityData *entity)
     return created;
 }
 
-/* Nemesis create and graphics loader 0x080C664C..0x080C67CB. The loader only matches without
- * -f2003-patch. */
-
 /**
- * @brief C664C | Nemesis create: load the graphics (delete the enemy when
- * that fails), hit boxes, layer 3; state 7 when bestiaryPreview is set.
- * Otherwise ends (0x53D bit 3) when Nemesis_CreatePartner fails, sets the hit box
- * callbacks and boxes, unk_4FA 0, unk_4FB 9, unk_508 3, faces left and
- * runs Nemesis_UpdateAppearance, Nemesis_CreateAfterimages and Nemesis_SetAfterimagesHidden(1).
+ * @brief C664C | Nemesis create: load the graphics (delete the enemy when that
+ * fails), hit boxes, layer 3; state 7 when bestiaryPreview is set. Otherwise
+ * ends (0x53D bit 3) when Nemesis_CreatePartner fails, sets the hit box
+ * callbacks and boxes, unk_4FA 0, unk_4FB 9, unk_508 3, faces left and runs
+ * Nemesis_UpdateAppearance, Nemesis_CreateAfterimages and
+ * Nemesis_SetAfterimagesHidden(1).
  */
 void EnemyNemesisCreate(struct EwramData_EntityData *entity)
 {
@@ -558,7 +565,8 @@ void EnemyNemesisCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Find or load graphics and palette, attach the sprite and allocate an affine slot; return 0 on failure, 1 on success.
+ * @brief Find or load graphics and palette, attach the sprite and allocate an
+ * affine slot; return 0 on failure, 1 on success.
  */
 s32 Nemesis_LoadGraphics(struct EwramData_EntityData *entity)
 {
@@ -590,10 +598,11 @@ s32 Nemesis_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief C67CC | Nemesis update: state 7 Nemesis_UpdateState7, 0xFF Nemesis_UpdateDeath.
- * Otherwise Player_TrackEntity; when Enemy_IsStunned holds, it waits in state 0
- * unless Entity_IsTargetWithinRange(0x50 pixels) and else only collides (unless unk_4FC
- * bit 5). Runs the state (0..6), then collision unless unk_4FC bit 5.
+ * @brief C67CC | Nemesis update: state 7 Nemesis_UpdateState7, 0xFF
+ * Nemesis_UpdateDeath. Otherwise Player_TrackEntity; when Enemy_IsStunned
+ * holds, it waits in state 0 unless Entity_IsTargetWithinRange(0x50 pixels) and
+ * else only collides (unless unk_4FC bit 5). Runs the state (0..6), then
+ * collision unless unk_4FC bit 5.
  */
 void EnemyNemesisUpdate(struct EwramData_EntityData *entity)
 {
@@ -653,7 +662,8 @@ void EnemyNemesisUpdate(struct EwramData_EntityData *entity)
 #define IS_BLINK_FRAME(t) (-(s32)(u8)((t) % 3) < 0)
 
 /**
- * @brief Hide the entity and partner until the proximity check succeeds, then run the timed blinking appearance sequence and enter state 1.
+ * @brief Hide the entity and partner until the proximity check succeeds, then
+ * run the timed blinking appearance sequence and enter state 1.
  */
 void Nemesis_UpdateAppearance(struct EwramData_EntityData *entity)
 {

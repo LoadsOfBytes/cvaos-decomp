@@ -115,10 +115,6 @@ u32 HitBox_Overlap(struct EwramData_EntityData *e1, struct SpriteBox *hb1, struc
     return 0;
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   HitBox_SetHitRect2 = HitBox_SetHitRect */
-
 /**
  * @brief 415A8 | Same as HitBox_SetHitRect.
  */
@@ -126,7 +122,6 @@ void HitBox_SetHitRect2(struct EwramData_EntityData *entity, struct SpriteBox *b
 {
     s32 tmp;
 
-    // TODO: is tmp necessary? or perhaps inline?
     if (!entity->flipX)
     {
         gEwramData->hitRectLeft = box->x + entity->posX.part16.integer;
@@ -395,7 +390,6 @@ u32 Hit_CheckPlayerHurt(u8 *e)
     return 0;
 }
 
-/* HitBox_GetBoxes. */
 /**
  * @brief 42030 | Copy the entity's attack and body boxes
  *
@@ -643,13 +637,12 @@ u16 Hit_CheckWithPlayer(struct HitResult *res, struct EwramData_EntityData *enti
     return res->flags;
 }
 
-/* Player hitbox rectangles: writes the two attack/body boxes of the current
- * player entity (gEntityBoxes slot boxSlot) into the IWRAM rectangles at
- * 0x03001A48 and 0x03001A50, mirrored by flipX/flipY. */
-
 #define RECT0 (&gPlayerAttackRect)
 #define RECT1 (&gPlayerHurtRect)
 
+/* Write the attack and body boxes of the current player entity (gEntityBoxes
+ * slot boxSlot) into gPlayerAttackRect / gPlayerHurtRect, mirrored by
+ * flipX/flipY. */
 void HitBox_UpdatePlayerRects(void)
 {
     struct EwramData_EntityData *p;
@@ -707,7 +700,6 @@ void HitBox_UpdatePlayerRects(void)
     }
 }
 
-/* Entity box-slot helpers 0x080426B0..0x0804291F (no upstream C existed). */
 /**
  * @brief 426B0 | Count down the three hit timers of an entity
  *
@@ -1014,7 +1006,6 @@ s32 HitBox_GetBothRects(struct RectangleWords *first, struct RectangleWords *sec
     return 0;
 }
 
-/* Clear a matching id and its timer from an entity's three box slots. */
 /**
  * @brief Unreferenced: clear the hit record (attacker and timer) of the given
  * attacker in the entity's three slots; return 1 when found.

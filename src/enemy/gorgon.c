@@ -133,17 +133,14 @@ void EnemyGorgonCreate(struct EwramData_EntityData *entity)
 }
 
 /* Ground activation, timed gait, turning and backward retreat. */
-#define GAIT(e) (e->ext.gorgon.gait)
-#define FRAME(e) ((e)->ext.gorgon.forcedFrame)
-#define CLOCK(e) (e->ext.gorgon.clock)
 static inline s32 TileAhead(struct EwramData_EntityData *entity, struct BgLayerState *background, s32 offset)
 {
     return Tile_Classify((s16)(background->xPos.part16.integer + entity->posX.part16.integer + offset),
                        (s16)(background->yPos.part16.integer + entity->posY.part16.integer));
 }
 /**
- * @brief Walk state machine (state 0): fall to the ground, wake when the target is
- * in the 180 x 120 box or the Gorgon is damaged, then walk with the gait
+ * @brief Walk state machine (state 0): fall to the ground, wake when the target
+ * is in the 180 x 120 box or the Gorgon is damaged, then walk with the gait
  * tables sGorgonWalk / sGorgonTurn and start the breath attack.
  */
 void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
@@ -164,8 +161,8 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
                          (s16)(entity->posY.part16.integer - 60), 180, 120) || Enemy_IsDamaged(entity))
         {
             entity->subState++;
-            CLOCK(entity) = phase;
-            GAIT(entity) = phase;
+            entity->ext.gorgon.clock = phase;
+            entity->ext.gorgon.gait = phase;
             entity->velX.whole = phase;
         }
         break;
@@ -173,14 +170,14 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
     {
         s32 offset;
         entity->ext.gorgon.flags |= 1;
-        CLOCK(entity)++;
-        if (CLOCK(entity) >= walk[(s8)GAIT(entity) * 2 + 1])
+        entity->ext.gorgon.clock++;
+        if (entity->ext.gorgon.clock >= walk[(s8)entity->ext.gorgon.gait * 2 + 1])
         {
-            CLOCK(entity) = 0;
-            GAIT(entity)++;
-            if ((s8)GAIT(entity) > 7) GAIT(entity) = 0;
+            entity->ext.gorgon.clock = 0;
+            entity->ext.gorgon.gait++;
+            if ((s8)entity->ext.gorgon.gait > 7) entity->ext.gorgon.gait = 0;
         }
-        FRAME(entity) = walk[(s8)GAIT(entity) * 2];
+        entity->ext.gorgon.forcedFrame = walk[(s8)entity->ext.gorgon.gait * 2];
         if ((u16)GORGON_FRAME_CLOCK(entity) == 7)
         {
             s32 facing;
@@ -189,8 +186,8 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
             if (facing != Entity_IsTargetRight(entity) || TileAhead(entity, background, offset))
             {
                 entity->subState = 2;
-                CLOCK(entity) = 0;
-                GAIT(entity) = 0;
+                entity->ext.gorgon.clock = 0;
+                entity->ext.gorgon.gait = 0;
                 entity->velX.whole = 0;
                 break;
             }
@@ -217,81 +214,81 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
             if (!TileAhead(entity, background, offset))
             {
                 entity->subState = 3;
-                CLOCK(entity) = 60;
+                entity->ext.gorgon.clock = 60;
                 entity->velX.whole = 0;
                 entity->timer = 0;
                 break;
             }
         }
         Entity_MoveWithCollision(entity, 0x40000, -0x200000, 0x80000, 24);
-        if (FRAME(entity) == 4 || FRAME(entity) == 7) entity->velX.whole = 0;
+        if (entity->ext.gorgon.forcedFrame == 4 || entity->ext.gorgon.forcedFrame == 7) entity->velX.whole = 0;
         else entity->velX.whole = entity->flipX ? 0x8000 : -0x8000;
         break;
     }
     case 2:
     {
         entity->ext.gorgon.flags |= 1;
-        CLOCK(entity)++;
-        if (CLOCK(entity) >= turn[(s8)GAIT(entity) * 2 + 1])
+        entity->ext.gorgon.clock++;
+        if (entity->ext.gorgon.clock >= turn[(s8)entity->ext.gorgon.gait * 2 + 1])
         {
-            CLOCK(entity) = 0;
-            GAIT(entity)++;
-            if ((s8)GAIT(entity) > 5)
+            entity->ext.gorgon.clock = 0;
+            entity->ext.gorgon.gait++;
+            if ((s8)entity->ext.gorgon.gait > 5)
             {
                 entity->subState = 1;
-                GAIT(entity) = phase;
+                entity->ext.gorgon.gait = phase;
                 entity->velX.whole = 0;
                 entity->accelX.whole = 0;
                 entity->accelY.whole = 0;
                 entity->flipX ^= 1;
                 entity->ext.gorgon.flags |= 1;
-                FRAME(entity) = walk[(s8)GAIT(entity) * 2];
+                entity->ext.gorgon.forcedFrame = walk[(s8)entity->ext.gorgon.gait * 2];
                 break;
             }
         }
-        FRAME(entity) = turn[(s8)GAIT(entity) * 2];
+        entity->ext.gorgon.forcedFrame = turn[(s8)entity->ext.gorgon.gait * 2];
         entity->velX.whole = 0;
         if ((GORGON_WALK_WORD(entity) & 0xFF00FF00) == 0x100)
         {
             entity->accelX.whole = (gEwramData->playerState.player->posX.whole - entity->posX.whole) / 2;
             entity->velX.whole = -entity->accelX.whole;
-            FRAME(entity)--;
+            entity->ext.gorgon.forcedFrame--;
         }
         if ((GORGON_WALK_WORD(entity) & 0xFF00FF00) == 0x200)
         {
             entity->accelY.whole = gEwramData->playerState.player->posX.whole - entity->posX.whole;
             entity->velX.whole = -entity->accelY.whole;
-            FRAME(entity)--;
+            entity->ext.gorgon.forcedFrame--;
         }
         if ((GORGON_WALK_WORD(entity) & 0xFF00FF00) == 0x300)
         {
             entity->velX.whole = entity->flipX ? 0x10000 : -0x10000;
-            FRAME(entity)--;
+            entity->ext.gorgon.forcedFrame--;
         }
         if ((GORGON_WALK_WORD(entity) & 0xFF00FF00) == 0x400)
         {
             entity->velX.whole = -(entity->accelX.whole + entity->accelY.whole);
-            FRAME(entity)--;
+            entity->ext.gorgon.forcedFrame--;
         }
         if ((GORGON_WALK_WORD(entity) & 0xFF00FF00) == 0x500)
         {
             entity->velX.whole = entity->flipX ? -0x10000 : 0x10000;
-            FRAME(entity)--;
+            entity->ext.gorgon.forcedFrame--;
         }
         break;
     }
     case 3:
         entity->ext.gorgon.flags |= 1;
-        CLOCK(entity)++;
-        if (CLOCK(entity) >= walk[(s8)GAIT(entity) * 2 + 1])
+        entity->ext.gorgon.clock++;
+        if (entity->ext.gorgon.clock >= walk[(s8)entity->ext.gorgon.gait * 2 + 1])
         {
-            CLOCK(entity) = 0;
-            GAIT(entity)--;
-            if ((s8)GAIT(entity) < 0) GAIT(entity) = 7;
+            entity->ext.gorgon.clock = 0;
+            entity->ext.gorgon.gait--;
+            if ((s8)entity->ext.gorgon.gait < 0) entity->ext.gorgon.gait = 7;
         }
-        FRAME(entity) = walk[(s8)GAIT(entity) * 2];
+        entity->ext.gorgon.forcedFrame = walk[(s8)entity->ext.gorgon.gait * 2];
         Entity_MoveWithCollision(entity, 0x40000, -0x200000, 0x80000, 24);
-        if (FRAME(entity) == 4 || FRAME(entity) == 7)
+        if (entity->ext.gorgon.forcedFrame == 4 || entity->ext.gorgon.forcedFrame == 7)
         {
             entity->velX.whole = 0;
             if (entity->timer > 21)
@@ -308,10 +305,9 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
     }
 }
 
-/* Sweep the attack direction while emitting effects on alternate frames. */
 /**
- * @brief Attack state machine (state 1): play animation 2 and, from its first step
- * on, emit breath puffs (GorgonBreath_Spawn) for the attack duration, then
+ * @brief Attack state machine (state 1): play animation 2 and, from its first
+ * step on, emit breath puffs (GorgonBreath_Spawn) for the attack duration, then
  * return to state 0.
  */
 void Gorgon_UpdateAttack(struct EwramData_EntityData *entity)
@@ -380,10 +376,9 @@ void Gorgon_UpdateAttack(struct EwramData_EntityData *entity)
     }
 }
 
-/* Apply damage and signal a hit to the body's current behavior. */
 /**
- * @brief Hit: resolve the damage, flash (hitFlashTimer = 8), subtract it from the HP and
- * show it, mark the Gorgon as hit (unk_500 = 1); at HP <= 0 drop the
+ * @brief Hit: resolve the damage, flash (hitFlashTimer = 8), subtract it from
+ * the HP and show it, mark the Gorgon as hit (unk_500 = 1); at HP <= 0 drop the
  * rewards and die (song 0x71, 60 frames, state 2).
  */
 void Gorgon_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
@@ -410,7 +405,6 @@ void Gorgon_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
     }
 }
 
-/* Create a hit effect relative to the body with supplied initial velocity. */
 /**
  * @brief Spawn a breath puff at offset (x, y) from parent moving with (vx, vy);
  * contact damage GorgonBreath_DamagePlayerOnContact (attribute 0x100).
@@ -443,11 +437,9 @@ void GorgonBreath_Spawn(struct EwramData_EntityData *parent, s32 x, s32 y, s32 v
     }
 }
 
-/* Update a tumbling hit effect with a mutable one-frame animation. */
-/* Animation format 1 embeds four-byte frames after the common header. */
 /**
- * @brief Breath puff update: slow down, flicker with random flips, grow its hit box
- * at frame 25 and vanish after 40 frames; contact test every other frame.
+ * @brief Breath puff update: slow down, flicker with random flips, grow its hit
+ * box at frame 25 and vanish after 40 frames; contact test every other frame.
  */
 void GorgonBreath_Update(struct EwramData_EntityData *entity)
 {
@@ -476,10 +468,9 @@ void GorgonBreath_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Release six pieces with distinct frames and randomized horizontal velocities. */
 /**
- * @brief Spawn the six body pieces (frames 17..22) that drop away when the Gorgon
- * dies, with a random horizontal speed and lifetime 40..55 frames.
+ * @brief Spawn the six body pieces (frames 17..22) that drop away when the
+ * Gorgon dies, with a random horizontal speed and lifetime 40..55 frames.
  */
 void Gorgon_SpawnDeathPieces(struct EwramData_EntityData *parent)
 {
@@ -509,10 +500,6 @@ void Gorgon_SpawnDeathPieces(struct EwramData_EntityData *parent)
     }
 }
 
-/* GorgonBreath_DamagePlayerOnContact: variant of an already decompiled function, generated with
- * a cloning script (constants adjusted where needed), checked byte for
- * byte. */
-
 /**
  * @brief 899CC | Like ArachneBeam_DamagePlayerOnContact, but unk_2 = 0x100.
  */
@@ -529,7 +516,6 @@ void GorgonBreath_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     Player_ApplyContactDamage(&contactDamage);
 }
 
-/* Let debris settle, flash near the end of its life and remove it. */
 /**
  * @brief Falling body piece: from frame 40 down, slow horizontally, fall and blink;
  * delete when the timer ends.
@@ -545,7 +531,6 @@ void GorgonPiece_Update(struct EwramData_EntityData *entity)
     if ((s8)--entity->timer <= 0) EntityDelete(entity);
 }
 
-/* Gorgon and Catoblepas share graphics and select different palette variants. */
 /**
  * @brief Load the Gorgon graphics with palette variant 0 for type 0x33, else 1;
  * return 0 when no graphics slot is free, else 1.
@@ -562,10 +547,6 @@ u8 Gorgon_LoadGraphics(struct EwramData_EntityData *entity)
     entity->drawFunc = Sprite_DrawEntity;
     return 1;
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Gorgon_DamagePlayerOnContact = Enemy_DamagePlayerOnContact */
 
 /**
  * @brief 89AB4 | Same as Enemy_DamagePlayerOnContact.

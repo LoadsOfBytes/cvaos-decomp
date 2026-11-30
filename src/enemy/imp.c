@@ -59,12 +59,13 @@ enum {
 };
 
 /**
- * @brief C47F8 | Tiny Devil update: state 4 only runs Imp_UpdateState4Animation.
- * Otherwise Player_TrackEntity, then collision (Hit_CheckWithPlayer) and done when
- * Enemy_IsStunned holds outside states 3 and 0xFF. State 2 at the target
- * position becomes state 1; run the state (0/1 Imp_UpdateFlight, 2
- * Imp_UpdateAttack, 3 Imp_UpdateGrab, 0xFF Imp_UpdateDeath), then Entity_AnimateWithBoxes and
- * collision unless the state became 0xFF or 3.
+ * @brief C47F8 | Tiny Devil update: state 4 only runs
+ * Imp_UpdateState4Animation. Otherwise Player_TrackEntity, then collision
+ * (Hit_CheckWithPlayer) and done when Enemy_IsStunned holds outside states 3
+ * and 0xFF. State 2 at the target position becomes state 1; run the state (0/1
+ * Imp_UpdateFlight, 2 Imp_UpdateAttack, 3 Imp_UpdateGrab, 0xFF
+ * Imp_UpdateDeath), then Entity_AnimateWithBoxes and collision unless the state
+ * became 0xFF or 3.
  */
 void EnemyImpUpdate(struct EwramData_EntityData *entity)
 {
@@ -116,7 +117,8 @@ void EnemyImpUpdate(struct EwramData_EntityData *entity)
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
 /**
- * @brief Approach and brake near the target, bob vertically and enter attack state 2 when the flight countdown expires on screen.
+ * @brief Approach and brake near the target, bob vertically and enter attack
+ * state 2 when the flight countdown expires on screen.
  */
 void Imp_UpdateFlight(struct EwramData_EntityData *entity)
 {
@@ -281,7 +283,8 @@ void Imp_UpdateFlight(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Spring sideways, accelerate toward the target offset, then brake both axes and advance to grab state 3.
+ * @brief Spring sideways, accelerate toward the target offset, then brake both
+ * axes and advance to grab state 3.
  */
 void Imp_UpdateAttack(struct EwramData_EntityData *entity)
 {
@@ -374,7 +377,8 @@ void Imp_UpdateAttack(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Follow an offset from the target, alternate forced player input, and detach after enough qualifying new-input events; then return to flight.
+ * @brief Follow an offset from the target, alternate forced player input, and
+ * detach after enough qualifying new-input events; then return to flight.
  */
 void Imp_UpdateGrab(struct EwramData_EntityData *entity)
 {
@@ -449,7 +453,8 @@ void Imp_UpdateGrab(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Drop rewards, delete the grab indicator, spawn a falling piece and fall while running the fragment-death effect.
+ * @brief Drop rewards, delete the grab indicator, spawn a falling piece and
+ * fall while running the fragment-death effect.
  */
 void Imp_UpdateDeath(struct EwramData_EntityData *entity)
 {
@@ -478,7 +483,9 @@ void Imp_UpdateDeath(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief During attack, enter grab state when the target/player coordinate test and time-stop test allow it; otherwise submit the contact record outside grab state.
+ * @brief During attack, enter grab state when the target/player coordinate test
+ * and time-stop test allow it; otherwise submit the contact record outside grab
+ * state.
  */
 void Imp_OnContact(struct EwramData_EntityData *entity)
 {
@@ -510,7 +517,8 @@ void Imp_OnContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Initialize hidden, show animation 3 when activated and follow 40 pixels above the target; hide again when released.
+ * @brief Initialize hidden, show animation 3 when activated and follow 40
+ * pixels above the target; hide again when released.
  */
 void ImpGrabIndicator_Update(struct EwramData_EntityData *entity)
 {
@@ -548,7 +556,8 @@ void ImpGrabIndicator_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Start below the owner with 1.5 times its vertical velocity, fall, apply the visibility table and delete after the timer or screen-Y limit.
+ * @brief Start below the owner with 1.5 times its vertical velocity, fall,
+ * apply the visibility table and delete after the timer or screen-Y limit.
  */
 void ImpDeathPiece_Update(struct EwramData_EntityData *entity)
 {
@@ -585,11 +594,9 @@ void ImpDeathPiece_Update(struct EwramData_EntityData *entity)
     entity->hidden = Entity_GetVisibilityPattern(entity->timer);
 }
 
-/* Tiny Devil helpers 0x080C5200..0x080C52F3 (same template as the Ukoback
- * helpers in enemy/ukoback.c). */
-
 /**
- * @brief Clear velocity and acceleration, face the target and reset state 1 with zero stage and substate.
+ * @brief Clear velocity and acceleration, face the target and reset state 1
+ * with zero stage and substate.
  */
 void Imp_ResetFlight(struct EwramData_EntityData *entity)
 {
@@ -606,7 +613,8 @@ void Imp_ResetFlight(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Start animation 0 once and then advance it. The gameplay purpose of state 4 remains unresolved.
+ * @brief Start animation 0 once and then advance it. The gameplay purpose of
+ * state 4 remains unresolved.
  */
 void Imp_UpdateState4Animation(struct EwramData_EntityData *entity)
 {
@@ -622,7 +630,8 @@ void Imp_UpdateState4Animation(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Resolve damage, subtract health, show damage and flash; start the death sequence on lethal damage.
+ * @brief Resolve damage, subtract health, show damage and flash; start the
+ * death sequence on lethal damage.
  */
 void Imp_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -643,7 +652,8 @@ void Imp_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief Create the indicator callback in effect slots and store its slot in the parent; return 1 on success, otherwise 0.
+ * @brief Create the indicator callback in effect slots and store its slot in
+ * the parent; return 1 on success, otherwise 0.
  */
 s32 Imp_CreateGrabIndicator(struct EwramData_EntityData *entity)
 {
@@ -659,7 +669,8 @@ s32 Imp_CreateGrabIndicator(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Create a falling death piece with the parent slot in its owner field; return 1 on success, otherwise 0.
+ * @brief Create a falling death piece with the parent slot in its owner field;
+ * return 1 on success, otherwise 0.
  */
 s32 Imp_SpawnDeathPiece(struct EwramData_EntityData *entity)
 {
@@ -673,11 +684,6 @@ s32 Imp_SpawnDeathPiece(struct EwramData_EntityData *entity)
     }
     return created;
 }
-
-/* Tiny Devil create and update from 0x080C52F4 (same graphics as the
- * enemy in this file). */
-
-/* Graphics shared with the enemy in this file. */
 
 /**
  * @brief C52F4 | Tiny Devil create: load the graphics (delete the enemy
@@ -761,7 +767,8 @@ void EnemyTinyDevilUpdate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Oscillate around the target using randomized axis turning points; enter attack state 2 when the flight countdown expires on screen.
+ * @brief Oscillate around the target using randomized axis turning points;
+ * enter attack state 2 when the flight countdown expires on screen.
  */
 void TinyDevil_UpdateFlight(struct EwramData_EntityData *entity)
 {
@@ -944,7 +951,8 @@ void TinyDevil_UpdateFlight(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Spring sideways and upward, abort near a screen edge or create a projectile after the delay, then return to flight.
+ * @brief Spring sideways and upward, abort near a screen edge or create a
+ * projectile after the delay, then return to flight.
  */
 void TinyDevil_UpdateAttack(struct EwramData_EntityData *entity)
 {
@@ -1012,7 +1020,8 @@ void TinyDevil_UpdateAttack(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Drop rewards, restore the palette and fall while running the fragment-death effect; request deletion below Y 170.
+ * @brief Drop rewards, restore the palette and fall while running the fragment-
+ * death effect; request deletion below Y 170.
  */
 void TinyDevil_UpdateDeath(struct EwramData_EntityData *entity)
 {
@@ -1040,7 +1049,8 @@ void TinyDevil_UpdateDeath(struct EwramData_EntityData *entity)
 #define PIXEL_DIFF(a, b) ((a) - (b) < 0 ? -(((b) - (a)) >> 16) : ((a) - (b)) >> 16)
 
 /**
- * @brief Create the projectile, aim toward the target offset, enable its attack box and allocate an affine slot; return NULL after cleanup on failure.
+ * @brief Create the projectile, aim toward the target offset, enable its attack
+ * box and allocate an affine slot; return NULL after cleanup on failure.
  */
 struct EwramData_EntityData *TinyDevil_SpawnProjectile(struct EwramData_EntityData *entity)
 {
@@ -1095,7 +1105,9 @@ struct EwramData_EntityData *TinyDevil_SpawnProjectile(struct EwramData_EntityDa
 }
 
 /**
- * @brief Wait through randomized animation repetitions, then move with affine rotation enabled; free the affine slot and request deletion after the flight timer.
+ * @brief Wait through randomized animation repetitions, then move with affine
+ * rotation enabled; free the affine slot and request deletion after the flight
+ * timer.
  */
 void TinyDevilProjectile_Update(struct EwramData_EntityData *entity)
 {
@@ -1137,12 +1149,9 @@ void TinyDevilProjectile_Update(struct EwramData_EntityData *entity)
     Enemy_CheckHitPlayer(entity);
 }
 
-/* TinyDevil_UpdateState3Animation: variant of an already decompiled function, generated with
- * a cloning script (constants adjusted where needed), checked byte for
- * byte. */
-
 /**
- * @brief Start animation 1 once, then advance it. The gameplay purpose of state 3 remains unresolved.
+ * @brief Start animation 1 once, then advance it. The gameplay purpose of state
+ * 3 remains unresolved.
  */
 void TinyDevil_UpdateState3Animation(struct EwramData_EntityData *entity)
 {
@@ -1153,8 +1162,6 @@ void TinyDevil_UpdateState3Animation(struct EwramData_EntityData *entity)
     }
     Anim_Update(entity);
 }
-
-/* Ukoback helpers and create from 0x080C5B40. */
 
 /**
  * @brief Apply damage and reset to death state 0xFF on lethal damage.
@@ -1170,7 +1177,8 @@ void TinyDevil_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit
 }
 
 /**
- * @brief Submit the attack contact record, free the affine slot and request projectile deletion.
+ * @brief Submit the attack contact record, free the affine slot and request
+ * projectile deletion.
  */
 void TinyDevilProjectile_OnContact(struct EwramData_EntityData *entity)
 {
@@ -1188,7 +1196,8 @@ void TinyDevilProjectile_OnContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Return 1 outside the inclusive inset rectangle of the 240x160 screen, otherwise 0; the inset is supplied in pixels.
+ * @brief Return 1 outside the inclusive inset rectangle of the 240x160 screen,
+ * otherwise 0; the inset is supplied in pixels.
  */
 s32 Entity_IsNearScreenEdge(struct EwramData_EntityData *entity, s32 margin)
 {
@@ -1231,11 +1240,9 @@ void EnemyUkobackCreate(struct EwramData_EntityData *entity)
     entity->subState = 0;
 }
 
-/* Graphics loader 0x080C5C58. It only matches without -f2003-patch (see
- * NO_2003_PATCH_SRCS in ../Makefile). */
-
 /**
- * @brief Find or load graphics and palette, attach the sprite and start animation 0; return 0 on failure, 1 on success.
+ * @brief Find or load graphics and palette, attach the sprite and start
+ * animation 0; return 0 on failure, 1 on success.
  */
 s32 Ukoback_LoadGraphics(struct EwramData_EntityData *entity)
 {

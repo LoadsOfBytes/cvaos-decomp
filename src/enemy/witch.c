@@ -120,7 +120,6 @@ void WitchOrbitParticle_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Witch projectile and particle helpers. */
 /**
  * @brief Spawn up to two orbit particles at phases separated by 0x2000,
  * with the center and rotation direction mirrored by facing.
@@ -153,8 +152,8 @@ void Witch_SpawnOrbitParticles(struct EwramData_EntityData *entity, u16 phase)
 }
 
 /**
- * @brief Animate and move a spell trail particle, enable drawSkip after
- * the first countdown, then remove after the second. Retain state fallthrough.
+ * @brief Animate and move a spell trail particle, enable drawSkip after the
+ * first countdown, then remove after the second.
  */
 void WitchSpellTrailParticle_Update(struct EwramData_EntityData *entity)
 {
@@ -197,8 +196,6 @@ void WitchSpellTrailParticle_Update(struct EwramData_EntityData *entity)
     }
     Anim_Update(entity);
 }
-
-/* Witch affine spell projectile. */
 
 /**
  * @brief Allocate an affine spell sprite, grow it, steer toward a sampled
@@ -327,7 +324,6 @@ void WitchSpell_Update(struct EwramData_EntityData *entity)
     entity->ext.witchSpell.angle += entity->ext.witchSpell.spin;
 }
 
-/* Witch attached spell effect. */
 /**
  * @brief Follow the owner during its casting flag, with timed drawSkip
  * transitions. Begin removal when that flag clears or the owner dies.
@@ -394,9 +390,9 @@ void WitchCastEffect_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Witch projectile and particle helpers. */
 /**
- * @brief Load and move an animation-13 particle; delete on animation completion.
+ * @brief Load and move an animation-13 particle; delete on animation
+ * completion.
  */
 void WitchMovementParticle_Update(struct EwramData_EntityData *entity)
 {
@@ -558,7 +554,6 @@ static inline u8 PlayerIsRight(struct EwramData_EntityData *e)
 /**
  * @brief Cast state (1): approach above the target, turn, pause, then create
  * the attached effect, orbit particles and spell before returning to wait.
- * Keep the pinned register in the Home helper required by the matching source.
  */
 void Witch_UpdateCast(struct EwramData_EntityData *entity)
 {
@@ -669,8 +664,6 @@ void Witch_UpdateCast(struct EwramData_EntityData *entity)
         break;
     }
 }
-
-/* Witch charge, guard and recovery sequence. */
 
 /**
  * @brief Charge state (2): set guard/cast flags, spawn the attached effect,
@@ -851,11 +844,6 @@ void EnemyWitchUpdate(struct EwramData_EntityData *entity)
     Entity_AnimateWithBoxes(entity);
 }
 
-/* StudentWitch_OnHit: variant of an already decompiled function, generated with
- * a cloning script (constants adjusted where needed), checked byte for
- * byte.
- * Witch_OnHit and WitchGroundProjectile_OnHit decompiled locally. */
-
 /**
  * @brief Apply enemy damage; on defeat drop rewards, restore the palette
  * and enter death state 4 with substate counters reset.
@@ -903,7 +891,6 @@ void WitchGroundProjectile_OnHit(struct EwramData_EntityData *entity)
     entity->hp = 0;
 }
 
-/* WitchSpell_DamagePlayerOnContact. */
 /**
  * @brief Apply contact damage equal to the stored damage plus one quarter,
  * with effect type 2 and zero effect flags at the spell position.

@@ -65,7 +65,8 @@ void Player_MarkAttackContact(void)
 }
 
 /**
- * @brief Set player X/Y velocity and horizontal acceleration 0x1000 opposing the horizontal sign.
+ * @brief Set player X/Y velocity and horizontal acceleration 0x1000 opposing
+ * the horizontal sign.
  */
 void Player_SetVelocityWithBraking(s32 velocityX, s32 velocityY)
 {
@@ -77,7 +78,8 @@ void Player_SetVelocityWithBraking(s32 velocityX, s32 velocityY)
 
 /**
  * @brief When the player hit reaction hitReaction is 3, set its velocity
- * knockbackVelocityX / knockbackVelocityY to (vx, vy); other reactions are left unchanged.
+ * knockbackVelocityX / knockbackVelocityY to (vx, vy); other reactions are left
+ * unchanged.
  */
 void Player_SetKnockbackVelocity(s32 vx, s32 vy)
 {
@@ -89,7 +91,8 @@ void Player_SetKnockbackVelocity(s32 vx, s32 vy)
 }
 
 /**
- * @brief Append an entity and byte value to the seven-entry player queue when capacity remains; otherwise do nothing.
+ * @brief Append an entity and byte value to the seven-entry player queue when
+ * capacity remains; otherwise do nothing.
  */
 void Player_QueueEntity(struct EwramData_EntityData *entity, u8 collisionFlags)
 {
@@ -102,9 +105,9 @@ void Player_QueueEntity(struct EwramData_EntityData *entity, u8 collisionFlags)
 }
 
 /**
- * @brief Return the player action flags (ext.player.actionFlags) when the control focus
- * enemyTarget is the player itself, else 0. Enemies test them for attack
- * flags.
+ * @brief Return the player action flags (ext.player.actionFlags) when the
+ * control focus enemyTarget is the player itself, else 0. Enemies test them for
+ * attack flags.
  */
 s32 Player_GetFocusedActionFlags(void)
 {
@@ -149,7 +152,8 @@ s32 Player_IsBusy(void)
 }
 
 /**
- * @brief Run the equipment preparation helper, equip red/blue/yellow soul IDs and restore HP/MP while clearing status effects.
+ * @brief Run the equipment preparation helper, equip red/blue/yellow soul IDs
+ * and restore HP/MP while clearing status effects.
  */
 void Player_EquipSoulsAndRestore(u8 redSoulId, u8 blueSoulId, u8 yellowSoulId)
 {
@@ -177,7 +181,8 @@ void Player_SetYFraction(s32 fraction)
 }
 
 /**
- * @brief Set current HP and MP to their maxima and clear all three status-effect bits and timers.
+ * @brief Set current HP and MP to their maxima and clear all three status-
+ * effect bits and timers.
  */
 void Player_RestoreHPAndMP(void)
 {
@@ -187,8 +192,8 @@ void Player_RestoreHPAndMP(void)
 }
 
 /**
- * @brief Return 1 during a boss fight (stateFlags bit 2) when the selected target
- * has 1..199 HP.
+ * @brief Return 1 during a boss fight (stateFlags bit 2) when the selected
+ * target has 1..199 HP.
  */
 s32 Player_IsBossTargetLowHp(void)
 {
@@ -208,7 +213,9 @@ s32 Player_IsBossTargetLowHp(void)
 }
 
 /**
- * @brief If flag 0x800 is clear and the animation index differs, start the requested animation and reset the associated attack markers; return 1 only when started.
+ * @brief If flag 0x800 is clear and the animation index differs, start the
+ * requested animation and reset the associated attack markers; return 1 only
+ * when started.
  */
 s32 Player_TryStartAnimation(struct EwramData_EntityData *entity, u8 animationIndex, u8 flags)
 {
@@ -227,7 +234,8 @@ s32 Player_TryStartAnimation(struct EwramData_EntityData *entity, u8 animationIn
 }
 
 /**
- * @brief Temporarily add signed byte offsets from unk_508 to position, draw the entity and restore its full fixed-point coordinates.
+ * @brief Temporarily add signed byte offsets from unk_508 to position, draw the
+ * entity and restore its full fixed-point coordinates.
  */
 void Player_DrawWithOffset(struct EwramData_EntityData *entity)
 {
@@ -273,7 +281,9 @@ void Player_SetContactImmunity(s32 immunityValue)
 }
 
 /**
- * @brief Calculate outgoing base attack power from the supplied category, player stats and mode/equipment data, applying the mode reduction when enabled.
+ * @brief Calculate outgoing base attack power from the supplied category,
+ * player stats and mode/equipment data, applying the mode reduction when
+ * enabled.
  */
 u16 Player_CalculateAttackPower(u16 attackCategory)
 {
@@ -321,7 +331,8 @@ static inline s16 Player_GetX()
 }
 
 /**
- * @brief Resolve incoming damage and avoidance against player defense, update HP and hit metadata, and apply nonresisted status effects.
+ * @brief Resolve incoming damage and avoidance against player defense, update
+ * HP and hit metadata, and apply nonresisted status effects.
  */
 void Player_ApplyContactDamage(struct PlayerContactDamage *contactDamage)
 {
@@ -441,7 +452,8 @@ void Player_ApplyContactDamage(struct PlayerContactDamage *contactDamage)
 }
 
 /**
- * @brief Refresh the counter of an existing entity in the four-entry player list or use the first free slot; return 0 only when full and absent.
+ * @brief Refresh the counter of an existing entity in the four-entry player
+ * list or use the first free slot; return 0 only when full and absent.
  */
 s32 Player_TrackEntity(struct EwramData_EntityData *entity)
 {
@@ -477,7 +489,8 @@ s32 Player_TrackEntity(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Process status-escape input, status countdowns and stat penalties, then apply equipment-dependent MP regeneration or drain.
+ * @brief Process status-escape input, status countdowns and stat penalties,
+ * then apply equipment-dependent MP regeneration or drain.
  */
 void Player_UpdateStatusAndRegen(struct EwramData_EntityData *entity)
 {
@@ -584,7 +597,8 @@ void Player_UpdateStatusAndRegen(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Compute current attack and defense from the corresponding stats and stored bonuses, clamping negative results to zero.
+ * @brief Compute current attack and defense from the corresponding stats and
+ * stored bonuses, clamping negative results to zero.
  */
 void Player_RecalculateAttackDefense(void)
 {
@@ -603,7 +617,8 @@ void Player_RecalculateAttackDefense(void)
 }
 
 /**
- * @brief Attach the indexed status icon, converge its horizontal oscillation on the player and delete it when the corresponding status timer clears.
+ * @brief Attach the indexed status icon, converge its horizontal oscillation on
+ * the player and delete it when the corresponding status timer clears.
  */
 void PlayerStatusIcon_Update(struct EwramData_EntityData *entity)
 {
@@ -666,7 +681,8 @@ s32 PlayerState_GetUnusedHalfword(void)
 }
 
 /**
- * @brief Remove four-list entities whose refresh counter has not changed since the last sample; otherwise record the new counter.
+ * @brief Remove four-list entities whose refresh counter has not changed since
+ * the last sample; otherwise record the new counter.
  */
 void Player_PruneTrackedEntities(void)
 {
@@ -737,7 +753,8 @@ s32 Player_TestSoulStateFlags(s32 mask)
 }
 
 /**
- * @brief For each selected bit among the three status effects, clear its timer and active flag.
+ * @brief For each selected bit among the three status effects, clear its timer
+ * and active flag.
  */
 void Player_ClearStatusEffects(s32 mask)
 {
@@ -756,7 +773,8 @@ void Player_ClearStatusEffects(s32 mask)
 }
 
 /**
- * @brief For each selected bit among the three status effects, store the supplied timer and set its active flag.
+ * @brief For each selected bit among the three status effects, store the
+ * supplied timer and set its active flag.
  */
 void Player_SetStatusEffects(s32 mask, u16 timerValue)
 {
@@ -793,7 +811,8 @@ void Player_CopyBaseStats(void)
 }
 
 /**
- * @brief Add the supplied unsigned halfword to one prepared stat, retaining the original halfword arithmetic.
+ * @brief Add the supplied unsigned halfword to one prepared stat, retaining the
+ * original halfword arithmetic.
  */
 void Player_AddPreparedStat(u16 statIndex, u16 amount)
 {
@@ -805,7 +824,8 @@ void Player_AddPreparedStat(u16 statIndex, u16 amount)
 }
 
 /**
- * @brief Return the supplied signed stat plus the stored attack bonus, as a signed halfword.
+ * @brief Return the supplied signed stat plus the stored attack bonus, as a
+ * signed halfword.
  */
 s16 Player_CalculateAttack(s16 statValue)
 {
@@ -813,7 +833,8 @@ s16 Player_CalculateAttack(s16 statValue)
 }
 
 /**
- * @brief Return half the supplied signed stat plus the stored defense bonus, as a signed halfword.
+ * @brief Return half the supplied signed stat plus the stored defense bonus, as
+ * a signed halfword.
  */
 s16 Player_CalculateDefense(s16 statValue)
 {
@@ -821,7 +842,8 @@ s16 Player_CalculateDefense(s16 statValue)
 }
 
 /**
- * @brief Copy four prepared stats into current stats and copy the prepared resistance mask into the current mask.
+ * @brief Copy four prepared stats into current stats and copy the prepared
+ * resistance mask into the current mask.
  */
 void Player_ApplyPreparedStats(void)
 {
@@ -841,7 +863,8 @@ void Player_ApplyPreparedStats(void)
 }
 
 /**
- * @brief Add HP with upper clamping to maxHP and submit a healing number; retain the original behavior for negative input.
+ * @brief Add HP with upper clamping to maxHP and submit a healing number;
+ * retain the original behavior for negative input.
  */
 void Player_RestoreHP(s32 amount)
 {
@@ -855,7 +878,8 @@ void Player_RestoreHP(s32 amount)
 }
 
 /**
- * @brief Treat zero as one, add MP and clamp only to maxMP; retain the original behavior for negative input.
+ * @brief Treat zero as one, add MP and clamp only to maxMP; retain the original
+ * behavior for negative input.
  */
 void Player_RestoreMP(s32 amount)
 {
@@ -872,7 +896,8 @@ void Player_RestoreMP(s32 amount)
 }
 
 /**
- * @brief Subtract the supplied value from MP and clamp only at zero; retain the original behavior for negative input.
+ * @brief Subtract the supplied value from MP and clamp only at zero; retain the
+ * original behavior for negative input.
  */
 void Player_ConsumeMP(s32 amount)
 {
@@ -939,7 +964,8 @@ s32 SolidObject_NoCarry(void)
 }
 
 /**
- * @brief If the indexed status timer is zero, attempt to create its icon in slots 0x16..0x19 and store the status index.
+ * @brief If the indexed status timer is zero, attempt to create its icon in
+ * slots 0x16..0x19 and store the status index.
  */
 void Player_SpawnStatusIcon(s32 statusIndex)
 {
@@ -956,8 +982,8 @@ void Player_SpawnStatusIcon(s32 statusIndex)
 }
 
 /**
- * @brief Set the contact-immunity value and its blink timer (PLAYER_BLINK_TIMER) to n frames
- * (used by the Kyoma Demon soul).
+ * @brief Set the contact-immunity value and its blink timer
+ * (PLAYER_BLINK_TIMER) to n frames (used by the Kyoma Demon soul).
  */
 void Player_StartContactImmunity(u8 frames)
 {
@@ -1838,12 +1864,6 @@ struct WeaponInfo* Weapon_GetInfo(u8 weaponId)
 }
 
 /**
- * @brief 23334 | To document
- * 
- * @return struct WeaponInfo* To document
- */
-
-/**
  * @brief Return Weapon_GetInfo of the equipped weapon.
  */
 struct WeaponInfo* Weapon_GetEquippedInfo(void)
@@ -2007,10 +2027,10 @@ struct EwramData_EntityData* RedSoul_CreateEntity(struct EwramData_EntityData *o
 }
 
 /**
- * @brief Delete every active red soul entity (freeing affine slots) and clear the
- * list; end a running time stop (timeStopTimer) and restore its sounds; reset the
- * tracked sounds, the red soul count and enemyTarget, and for Soma end an
- * active soul-use substate.
+ * @brief Delete every active red soul entity (freeing affine slots) and clear
+ * the list; end a running time stop (timeStopTimer) and restore its sounds;
+ * reset the tracked sounds, the red soul count and enemyTarget, and for Soma
+ * end an active soul-use substate.
  */
 void RedSoul_CancelAll(void)
 {
@@ -2107,7 +2127,6 @@ void RedSoulTrail_Update(struct EwramData_EntityData *entity)
     s32 histX;
     s32 curState;
 
-    // TODO: what is happening with these fields?
     posHistory = &entity->ext.raw.unk_4F8.part16.unk_4F8;
     source = gEwramData->playerState.activeRedSoulEntities[entity->stage];
     frameHistory = &entity->velX.part8.fraction0;

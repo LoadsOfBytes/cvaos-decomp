@@ -100,8 +100,6 @@ void EnemySkyFishCreate(struct EwramData_EntityData *entity)
     entity->ext.skyFish.fromRight = RandomNumberGenerator() & one;
 }
 
-/* Sky Fish: normal movement and death sequence. */
-
 /* Fast traversal; SkillChronomageUse sets and decrements the global 0x4BE
  * countdown. While active it switches this fish to a slower animation/movement
  * state, rather than simply stopping its updates. */
@@ -267,11 +265,6 @@ void SkyFish_SpawnRisingTrail(struct EwramData_EntityData *parent, s32 x, s32 y,
         child->drawFunc = Sprite_DrawEntity;
     }
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   SkyFish_LoadGraphics = LegionWalkingCorpse_LoadGraphics
- *   SkyFish_DamagePlayerOnContact = Enemy_DamagePlayerOnContact */
 
 /**
  * @brief A8194 | Same as LegionWalkingCorpse_LoadGraphics.

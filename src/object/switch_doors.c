@@ -117,11 +117,11 @@ void FloorSwitchGateCreate(struct EwramData_EntityData *entity)
 #define FLAG(e) ((e)->spawnParam1)
 
 /**
- * @brief 5A30C | Update of a floor switch entity (presumably). State 0:
- * after the player (standingPlatform) has stood on it for 8 frames set event flag
- * spawnParam1 (gameState.gameFlagsTail bit set), song 0x133; 1: sink for 5 frames.
- * State 10: wait for the flag, song 0x113; 11: rise with OBJ window on and
- * dust particles every 8 frames, after 0x60 frames refresh the three map
+ * @brief 5A30C | Update of a floor switch entity (presumably). State 0: after
+ * the player (standingPlatform) has stood on it for 8 frames set event flag
+ * spawnParam1 (gameState.gameFlagsTail bit set), song 0x133; 1: sink for 5
+ * frames. State 10: wait for the flag, song 0x113; 11: rise with OBJ window on
+ * and dust particles every 8 frames, after 0x60 frames refresh the three map
  * tiles above; 12: OBJ window off.
  */
 void FloorSwitchGate_UpdateState(struct EwramData_EntityData *entity)
@@ -203,9 +203,9 @@ void FloorSwitchGate_UpdateState(struct EwramData_EntityData *entity)
 
 /**
  * @brief 5A50C | Spawn the child part of parent (slots 0x49..0xCF, update
- * FloorSwitchGateChild_Update): same position, one layer below, graphics sFloorSwitchGateGfx
- * with palette sFloorSwitchGateSpriteSheet and parent's palette slot, frame 3, linked
- * to parent through unk_504.
+ * FloorSwitchGateChild_Update): same position, one layer below, graphics
+ * sFloorSwitchGateGfx with palette sFloorSwitchGateSpriteSheet and parent's
+ * palette slot, frame 3, linked to parent through unk_504.
  */
 void FloorSwitchGate_SpawnChild(struct EwramData_EntityData *parent)
 {
@@ -229,11 +229,9 @@ void FloorSwitchGate_SpawnChild(struct EwramData_EntityData *parent)
     }
 }
 
-/* Objects 0x35 / 0x36 helpers 0x0805A590..0x0805A747. */
-
 /**
- * @brief 5A590 | Object 0x35 update: Player_QueueEntity(.., 1) while spawnParam0 is 0,
- * FloorSwitchGate_UpdateState in state 0.
+ * @brief 5A590 | Object 0x35 update: Player_QueueEntity(.., 1) while
+ * spawnParam0 is 0, FloorSwitchGate_UpdateState in state 0.
  */
 void FloorSwitchGateUpdate(struct EwramData_EntityData *entity)
 {
@@ -274,7 +272,8 @@ void FloorSwitchGate_Draw(struct EwramData_EntityData *entity)
 
 /**
  * @brief 5A618 | Load the graphics (sFloorSwitchGateGfx), palette and animation
- * set sFloorSwitchGateSpriteSheet; drawFunc FloorSwitchGate_Draw when spawnParam0 is set.
+ * set sFloorSwitchGateSpriteSheet; drawFunc FloorSwitchGate_Draw when
+ * spawnParam0 is set.
  */
 u8 FloorSwitchGate_LoadGraphics(struct EwramData_EntityData *entity)
 {
@@ -313,7 +312,8 @@ void RotatingPlatformUpdate(struct EwramData_EntityData *entity)
 
 /**
  * @brief 5A6C8 | Object 0x36 create: rotation speed and scale from the
- * sRotatingPlatformShapes entry selected by spawnParam0, then Player_RegisterSolidObject.
+ * sRotatingPlatformShapes entry selected by spawnParam0, then
+ * Player_RegisterSolidObject.
  */
 void RotatingPlatformCreate(struct EwramData_EntityData *entity)
 {
@@ -329,7 +329,8 @@ void RotatingPlatformCreate(struct EwramData_EntityData *entity)
     Player_RegisterSolidObject(entity, sRotatingPlatformSolidCallbacks);
 }
 
-/* RotatingPlatform_FloorCorrection: landing depth of a point on top of a round object; matched. */
+/* RotatingPlatform_FloorCorrection: landing depth of a point on top of a round
+ * object. */
 #define TO_PIXELS(d) ((d) < 0 ? -(-(d) >> 16) : (d) >> 16)
 static inline s32 ToPixels(s32 x) { return TO_PIXELS(x); }
 
@@ -418,7 +419,8 @@ s32 RotatingPlatform_WallLeftCorrection(struct EwramData_EntityData *entity)
     return 0;
 }
 
-/* RotatingPlatform_GetCarryVelocity: bounce vector of a round object against a point; matched. */
+/* RotatingPlatform_GetCarryVelocity: bounce vector of a round object against a
+ * point. */
 static inline u16 Distance(s32 x, s32 y, s32 tx, s32 ty)
 {
     x -= tx;
@@ -488,8 +490,8 @@ s32 RotatingPlatform_GetCarryVelocity(struct EwramData_EntityData *entity, u16 t
 }
 
 /**
- * @brief Ceiling correction slot of the object 0x36 solid table sRotatingPlatformSolidCallbacks:
- * none, return 0.
+ * @brief Ceiling correction slot of the object 0x36 solid table
+ * sRotatingPlatformSolidCallbacks: none, return 0.
  */
 s32 RotatingPlatform_CeilingCorrection(struct EwramData_EntityData *entity)
 {
@@ -675,8 +677,6 @@ void SwingDoor_SpawnChild(struct EwramData_EntityData *owner)
         ObjAffine_Set(-0x2000, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
     }
 }
-
-/* Helpers 0x0805AD9C..0x0805AFBF (object 0x37 and screen setup). */
 
 /**
  * @brief 5AD9C | Copy subState from the parent (unk_4F8); move unk_4FC toward

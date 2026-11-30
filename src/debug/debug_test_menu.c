@@ -64,7 +64,6 @@ struct DebugTestMenuMenuEntry sDebugTestMenuMenuEntries[] = {
 
 const u8 pad_080e1f72[] = {0, 0};
 
-// TODO: used by DebugPlatform_Update, so seemingly externed?
 const u8 sUnk_080E1F74[24] = {
     0x01, 0x00, 0x00, 0x00, 0xF1, 0x20, 0x02, 0x08, 0xB9, 0x57, 0x03, 0x08, 0xF1, 0x20, 0x02, 0x08, 
     0xF1, 0x20, 0x02, 0x08, 0x6D, 0x63, 0x03, 0x08, 
@@ -197,8 +196,8 @@ void DebugTestMenu_UpdateTestEnemySpawner(struct DebugEnemySpawnerState *spawner
 }
 
 /**
- * @brief START entry: load room sDebugEventRoom10 with level 99 and fixed souls and
- * equipment, then run entities, HUD and room transitions.
+ * @brief START entry: load room sDebugEventRoom10 with level 99 and fixed souls
+ * and equipment, then run entities, HUD and room transitions.
  */
 s32 DebugTestMenu_StartGame(void)
 {
@@ -246,8 +245,6 @@ s32 DebugTestMenu_StartGame(void)
     return -1;
 }
 
-// TODO: very similar to GameModeSoundTestMenu_inlines
-// TODO: also clean all this mess up
 static inline void DebugTestMenu_WrapEnemyValue(s32 value, s32 max, s16 *dst, s32 wrapTo)
 {
     if (value > max)
@@ -331,7 +328,6 @@ s32 DebugTestMenu_HandleEnemySelectInput(void)
     return 0;
 }
 
-// TODO: HudMap_WriteTiles is implicitly called in other files, it may be implicit here too
 
 /**
  * @brief ENEMY entry: choose an enemy from sEnemyData, load the test room
@@ -512,15 +508,14 @@ s32 DebugTestMenu_EnemyTest(void)
     return -1;
 }
 
-// TODO: proper struct
 const u8 sDebugTestMenuGfx[] = {
     0x02, 0x04, 0x02, 0x01, 0xA4, 0x42, 0x1F, 0x08, 0xA8, 0x52, 0x1F, 0x08, 0xAC, 0x62, 0x1F, 0x08, 
     0xB0, 0x72, 0x1F, 0x08, 
 };
 
 /**
- * @brief OBJTEST viewer entity: show the sprite at sJuliusSpriteSheet and step its
- * animation index with Up/Down.
+ * @brief OBJTEST viewer entity: show the sprite at sJuliusSpriteSheet and step
+ * its animation index with Up/Down.
  */
 void DebugTestMenuObjTestViewer_Update(struct EwramData_EntityData *entity)
 {
@@ -742,10 +737,6 @@ s32 DebugPlatform_GetCarryVelocity(struct EwramData_EntityData *entity)
     return entity->velX.whole;
 }
 
-// TODO: function declarations
-// void Entity_ShowDamage(struct EwramData_EntityData *, s16, s32);
-// s16 Hit_ResolveDamageWide(struct EwramData_EntityData *, s32, u16 *, s32);
-
 /**
  * @brief Take player attack damage; at zero HP start the falling death state
  * 2. Show the damage number.
@@ -796,11 +787,6 @@ s32 DebugTestEnemy_UpdateHitFlash(struct EwramData_EntityData *entity)
     }
     return 0;
 }
-
-// TODO: function declarations
-// ? Hit_CheckWithPlayer((struct HitResult *)(? *), (struct EwramData_EntityData *));
-// ? HitBox_SetBodyRaw(struct EwramData_EntityData *, s32);
-// ? Effect_SpawnRandom(s32, s32, s32, s32, s32);
 
 /**
  * @brief Debug test enemy (100 HP): circle with a knockback impulse, on death

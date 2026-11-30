@@ -36,11 +36,7 @@
 
 void DeathWeapon_DamagePlayerOnContact(struct EwramData_EntityData *);
 
-#define SPIN(e) (e->ext.deathWeapon.angle)
-#define SPEED(e) (e->ext.deathWeapon.spin)
-#define FLAGS(e) (e->ext.death.flags)
 #define TO_PIXELS(d) ((d) < 0 ? -(-(d) >> 16) : (d) >> 16)
-
 
 void DeathFloatingWeaponHitBox_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
 void DeathFloatingWeapon_OnHit(struct EwramData_EntityData *, s32, u16 *);
@@ -111,7 +107,7 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
         Hit_Enable(entity, 8, DeathWeapon_DamagePlayerOnContact, 0);
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->attack = 0x3C;
-        SPIN(entity) = 0x4000;
+        entity->ext.deathWeapon.angle = 0x4000;
         if (entity->ext.deathWeapon.mirror)
         {
             entity->state = 8;
@@ -137,7 +133,7 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
         entity->palette = owner->palette;
         entity->state = 2;
     case 2:
-        SPIN(entity) = (entity->timer << 10) + pose->angle;
+        entity->ext.deathWeapon.angle = (entity->timer << 10) + pose->angle;
         entity->posX.part16.integer = owner->posX.part16.integer + pose->dx;
         { u16 v_ = owner->posY.part16.integer + pose->dy - entity->timer; register u16 *p_ asm("r3") = &entity->posY.part16.integer; *p_ = v_; } /* FAKEMATCH: pinned register */
         if ((t = entity->timer) != 0)
@@ -146,13 +142,13 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
         break;
     case 3:
     {
-        u32 flags = (u16)(FLAGS(owner) & 8);
+        u32 flags = (u16)(owner->ext.death.flags & 8);
         if (flags)
         {
             s32 speed, vx, ax;
             { u8 *p_ = &entity->attack; u8 v_; flags = 0; v_ = 0x41; *p_ = v_; }
             entity->hidden = 0;
-            SPEED(entity) = speed = 0x7A0;
+            entity->ext.deathWeapon.spin = speed = 0x7A0;
             entity->velX.whole = vx = 0x48000;
             entity->accelX.whole = ax = -0x1000;
             entity->velY.whole = flags;
@@ -160,14 +156,14 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
             entity->timer = 0x10;
             if (!owner->flipX)
             {
-                SPEED(entity) = -speed;
+                entity->ext.deathWeapon.spin = -speed;
                 entity->velX.whole = -vx;
                 entity->accelX.whole = -ax;
             }
             entity->state = 5;
             break;
         }
-        if (FLAGS(owner) & 0x10)
+        if (owner->ext.death.flags & 0x10)
         {
             entity->attack = 0x46;
             entity->hidden = 0;
@@ -179,13 +175,13 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
         entity->hidden = pose->flag;
         if (!owner->flipX)
         {
-            SPIN(entity) = pose->angle;
+            entity->ext.deathWeapon.angle = pose->angle;
             entity->posX.part16.integer = owner->posX.part16.integer + pose->dx;
         }
         else
         {
             s32 an = pose->angle;
-            SPIN(entity) = -0x8000 - an;
+            entity->ext.deathWeapon.angle = -0x8000 - an;
             entity->posX.part16.integer = owner->posX.part16.integer - pose->dx;
         }
         entity->posY.part16.integer = owner->posY.part16.integer + pose->dy;
@@ -194,17 +190,17 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
         break;
     }
     case 5:
-        SPIN(entity) += SPEED(entity);
+        entity->ext.deathWeapon.angle += entity->ext.deathWeapon.spin;
         if (!(entity->subState & 0x1F))
             PlaySong(0x135);
-        if (FLAGS(owner) & 4)
+        if (owner->ext.death.flags & 4)
             entity->state = 6;
         break;
     case 6:
     {
         if (!(entity->subState & 0x1F))
             PlaySong(0x135);
-        SPIN(entity) += SPEED(entity);
+        entity->ext.deathWeapon.angle += entity->ext.deathWeapon.spin;
         EntityAccelerateAndMove(entity, 0x20000);
         if ((t = entity->timer) != 0)
             goto count;
@@ -213,17 +209,17 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
             zero = entity->posX.whole - owner->posX.whole;
         if (zero > 0x1FFFF)
             break;
-        FLAGS(owner) &= ~0xC;
+        owner->ext.death.flags &= ~0xC;
         entity->timer = 0x34;
         entity->state = 7;
         break;
     }
     case 7:
-        SPIN(entity) += SPEED(entity);
-        if (SPEED(entity) >= 0)
-            SPEED(entity) = SPEED(entity) * 11 / 12;
+        entity->ext.deathWeapon.angle += entity->ext.deathWeapon.spin;
+        if (entity->ext.deathWeapon.spin >= 0)
+            entity->ext.deathWeapon.spin = entity->ext.deathWeapon.spin * 11 / 12;
         else
-            SPEED(entity) = SPEED(entity) * 15 / 16;
+            entity->ext.deathWeapon.spin = entity->ext.deathWeapon.spin * 15 / 16;
         entity->posX.part16.integer = owner->posX.part16.integer;
         { u16 v_ = owner->posY.part16.integer - 0x26; register u16 *p_ asm("r3") = &entity->posY.part16.integer; *p_ = v_; } /* FAKEMATCH: pinned register */
         if ((t = entity->timer) == 0)
@@ -237,12 +233,12 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
     case 4:
         if (DeathWeapon_UpdateWallTraversal(entity, owner))
         {
-            FLAGS(owner) &= ~0x10;
+            owner->ext.death.flags &= ~0x10;
             entity->state = 3;
         }
         break;
     case 9:
-        SPIN(entity) += 0x790;
+        entity->ext.deathWeapon.angle += 0x790;
         EntityAccelerateAndMove(entity, 0x80000);
         if (EntityIsOutsideScreen(entity, 3))
         {
@@ -260,7 +256,7 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
     }
     if ((zero = entity->ext.deathWeapon.mirror) == 0)
     {
-        ObjAffine_Set(SPIN(entity), 0x10000, 0x10000, entity->flipX, zero, entity->affineIndex);
+        ObjAffine_Set(entity->ext.deathWeapon.angle, 0x10000, 0x10000, entity->flipX, zero, entity->affineIndex);
     }
     else
     {
@@ -277,8 +273,8 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
         entity->flipX = owner->flipX;
         entity->posX.whole = owner->posX.whole;
         entity->posY.whole = owner->posY.whole;
-        SPIN(entity) = -0x8000 + SPIN(owner);
-        ObjAffine_Set(SPIN(entity), 0x10000, 0x10000, entity->flipX, zero, entity->affineIndex);
+        entity->ext.deathWeapon.angle = -0x8000 + owner->ext.deathWeapon.angle;
+        ObjAffine_Set(entity->ext.deathWeapon.angle, 0x10000, 0x10000, entity->flipX, zero, entity->affineIndex);
     }
     if (entity->hidden)
         return;
@@ -288,7 +284,7 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
         struct EwramData_EntityData *fx;
         s32 x, y;
         s32 a;
-        a = (s16)(SPIN(entity) - 0x4000);
+        a = (s16)(entity->ext.deathWeapon.angle - 0x4000);
         x = Sin(a + 0x4000);
         y = 0x80000;
         do { do { x = x * 48 + RandomSigned(y); } while (0); } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
@@ -298,12 +294,12 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
             fx->accelY.whole = -0x800;
     }
     {
-        s32 ang = (s16)(-0x4000 + SPIN(entity));
+        s32 ang = (s16)(-0x4000 + entity->ext.deathWeapon.angle);
         s32 q = 0x4000;
         dx = Sin(ang + q) * 24;
         dy = Sin(ang) * 24;
         {
-            u16 a = SPIN(entity);
+            u16 a = entity->ext.deathWeapon.angle;
             if (entity->flipX)
                 a = (a << 16) + 0x80000000 >> 16;
             angle = (s16)a;
@@ -315,15 +311,13 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
     Hit_CheckWithPlayer(&result, entity);
 }
 
-/* Rotating one-shot effect. */
-
 /**
  * @brief BCECC | Affine variant of DeathBlinkEffect_Update's effect (same graphics,
  * palette 0): allocates a matrix (affineIndex, affine) or is deleted,
  * priority 0x14, animation 0xC and a 10-frame counter; at 8 objMode = 1,
  * at 4 drawSkip = 1, at 0 (or state 2) the matrix is freed and the entity
- * deleted.  While alive the matrix rotates by (copied from the weapon; scale
- * 1.0, mirrored with flipX)->ext.deathWeapon.angle.
+ * deleted.  While alive the matrix rotates by ext.deathWeapon.angle (copied
+ * from the weapon; scale 1.0, mirrored with flipX).
  */
 void DeathWeaponTrail_Update(struct EwramData_EntityData *entity)
 {
@@ -367,7 +361,6 @@ void DeathWeaponTrail_Update(struct EwramData_EntityData *entity)
     ObjAffine_Set(entity->ext.deathWeapon.angle, 0x10000, 0x10000, entity->flipX, 0, entity->affineIndex);
 }
 
-/* Short blinking effect over an owner slot. */
 /**
  * @brief BCFC8 | One-shot effect drawn just above its owner (entity slot
  * unk_4F8, priority + 1).  State 0 loads graphics sDeathGfx /
@@ -415,9 +408,6 @@ void DeathBlinkEffect_Update(struct EwramData_EntityData *entity)
 
 /* Screen-fixed effect: wait for the owner's flag, then rise and leave a trail
  * of DeathBlinkEffect_Update sparks before deleting itself. */
-
-/* The spark pointer is copied to r1 for the position writes, as in the
- * original allocation; this does not establish the original source form. */
 void DeathIntroEffect_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *owner = &gEwramData->entityData[(u8)entity->ext.deathHelper.ownerIndex];
@@ -493,8 +483,6 @@ void DeathIntroEffect_Update(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-/* OBJ-window sprite bound to an owner slot. */
-
 /**
  * @brief BD20C | Sprite used as OBJ window, owned by entity slot unk_4F8.
  * Keeps DISPCNT bit 15 set every frame.  State 0 sets WINOUT to 0x2F3F,
@@ -530,8 +518,6 @@ void DeathFloatingWeaponWindow_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Hitbox entity bound to an owner slot. */
-
 /**
  * @brief BD2D0 | Attached hitbox: the owner is entity slot unk_4F8 (byte).
  * Deleted as soon as the owner's HP (hp) drops to 0.  State 0 registers
@@ -566,9 +552,6 @@ void DeathFloatingWeaponHitBox_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* DeathFloatingWeapon_Update: matched (case 4 posY value pinned to r2 keeps r3 out of the spill
-   register set; operand order of mul/and/or as in the target). */
-
 #define MOVE_TO_A(x0, y0, tx, ty, shift, ANGLE)                                                         \
     {                                                                                    \
         u32 dist;                                                                        \
@@ -602,10 +585,9 @@ void DeathFloatingWeaponHitBox_Update(struct EwramData_EntityData *entity)
    joins the function-wide spill register set and the reload rotation drifts. */
 #define ANGLE3(tx, ty) ArcTan2(DIV16(tx) - (s16)entity->posX.part16.integer, DIV16(ty) - ({ register s32 py asm("r2") = (s16)entity->posY.part16.integer; /* FAKEMATCH: posY value in r2 */ asm("" : "+r"(py)); /* FAKEMATCH */ py; }))
 /**
- * @brief Create the destructible affine weapon with an OBJ window and
- * shared-history hitbox. Follow the boss, spin and approach the player
- * from owner flags; on defeat notify the boss and remove with effects.
- * Preserve the pinned-register coordinate helpers and expression ordering.
+ * @brief Create the destructible affine weapon with an OBJ window and shared-
+ * history hitbox. Follow the boss, spin and approach the player from owner
+ * flags; on defeat notify the boss and remove with effects.
  */
 void DeathFloatingWeapon_Update(struct EwramData_EntityData *entity)
 {
@@ -823,10 +805,6 @@ void DeathFloatingWeapon_Update(struct EwramData_EntityData *entity)
     entity->timer = 0;
 }
 
-/* DeathBlade_Update, decompiled from the original assembly. The player position
- * is read through s32 statement expressions so it stays ldrsh, and dx is
- * narrowed to s16 before dy is computed. */
-
 /* Spinning blade appearing at a random spot in the upper screen and flying at
  * the player, accelerating, until it is hit or its parent finishes. */
 void DeathBlade_Update(struct EwramData_EntityData *entity)
@@ -1004,12 +982,11 @@ static inline s32 FixedToInt(s32 v)
     return (v < 0) ? -(-v >> 16) : (v >> 16);
 }
 
-/* Growing sparkle at the screen centre: grows, waits, drops an item
- * (BossRecoveryPickup_Spawn) and shrinks away, scattering debris every other frame. */
 /**
- * @brief Grow and rotate an affine reward effect at room point (256,128).
- * After the countdown spawn the enemy-definition soul pickup and call
- * BossRecoveryPickup_Spawn, then shrink and release the affine slot; emit debris.
+ * @brief Grow and rotate an affine reward effect at room point (256,128). After
+ * the countdown spawn the enemy-definition soul pickup and call
+ * BossRecoveryPickup_Spawn, then shrink and release the affine slot; emit
+ * debris.
  */
 void DeathRewardEffect_Update(struct EwramData_EntityData *entity)
 {
@@ -1105,8 +1082,6 @@ void DeathRewardEffect_Update(struct EwramData_EntityData *entity)
  */
 #define DEBRIS_RADIUS_STEP(e) ENTITY_WORD_510(e)
 
-/* Spinning projectile: flies outwards from the screen point (0x100, 0x80)
- * along a spiral, shrinking until its radius reaches zero. */
 /**
  * @brief Animate a delayed affine debris part spiraling inward toward room
  * point (256,128) as scale and radius decrease. Release its slot and
@@ -1208,8 +1183,6 @@ static inline s32 MoveToward(struct EwramData_EntityData *entity, s32 tx, s32 ty
     return dist;
 }
 
-/* Cutscene step: wait until the player walks left of x 0xC0 on screen, then
- * spawn two effects and pull the entity towards a point above the player. */
 /**
  * @brief Intro state (0): gate menus and supply player input, wait for
  * the room-position threshold, signal introductory children, then move
@@ -1271,9 +1244,9 @@ void Death_UpdateIntro(struct EwramData_EntityData *entity)
     }
 }
 
-/* Death_UpdateFirstPhase, decompiled from the original assembly. The second player
- * read goes through the inline Player() (base kept, offset constant reloaded
- * as in the target); case 3 uses its own block variable for the radius. */
+/* The second player read goes through the inline Player() (base kept, offset
+ * constant reloaded as in the target); case 3 uses its own block variable for
+ * the radius. */
 
 static inline void SpawnChild(struct EwramData_EntityData *e, void *func)
 {
@@ -1444,10 +1417,9 @@ static inline struct EwramData_EntityData *SpawnScythe(struct EwramData_EntityDa
 }
 
 /**
- * @brief Transition state (2): move toward the center position, animate
- * and create the primary and mirrored weapon instances at animation
- * step 0x30. Enter hover state 3 when the animation finishes.
- * Preserve the existing allocation assumptions in the paired spawn.
+ * @brief Transition state (2): move toward the center position, animate and
+ * create the primary and mirrored weapon instances at animation step 0x30.
+ * Enter hover state 3 when the animation finishes.
  */
 void Death_UpdateWeaponTransition(struct EwramData_EntityData *entity)
 {
@@ -1520,12 +1492,12 @@ void Death_UpdateWeaponTransition(struct EwramData_EntityData *entity)
 }
 
 /* Death second-phase hover and attack selection. State numbers are
- * observed dispatcher values, not evidence of original source names. */
+ * observed dispatcher values. */
 
 #define PLAYER (gEwramData->playerState.player)
 
 /* Keep these inline boundaries: they separate the address and random-mask
- * lifetimes. A byte match does not prove the original helper organization. */
+ * lifetimes. */
 static inline s32 PlayerX(void)
 {
     return PLAYER->posX.whole;
@@ -1537,9 +1509,8 @@ static inline u8 RandomChoice(void)
 }
 
 /**
- * @brief Hover state (3): track player X and oscillating height, then
- * choose dash (4), throw (5) or wall attack (6). Retain the empty substate
- * case and reuse of the zero-valued target temporary required for matching.
+ * @brief Hover state (3): track player X and oscillating height, then choose
+ * dash (4), throw (5) or wall attack (6).
  */
 void Death_UpdateHover(struct EwramData_EntityData *entity)
 {
@@ -1628,9 +1599,8 @@ void Death_UpdateHover(struct EwramData_EntityData *entity)
     }
 }
 
-/* Death_UpdateDashAttack, decompiled from the original assembly. The first player
- * read goes through the inline Player() (offset constant reloaded as in the
- * target). */
+/* The first player read goes through the inline Player() (offset constant
+ * reloaded as in the target). */
 
 /* Move towards (tx, ty) (16.16) at a speed proportional to the distance;
  * velX/velY get the step taken. Returns the speed. */
@@ -1647,9 +1617,6 @@ static inline s32 MoveToward2(struct EwramData_EntityData *entity, s32 tx, s32 t
     entity->velY.whole = entity->posY.whole - y;
     return speed;
 }
-
-/* Cutscene step: fly to 0x78 px beside the player, then dash sideways,
- * spawn two effects and play the landing animation. */
 
 /**
  * @brief Dash attack state (4): approach a stored point beside the player,
@@ -1780,8 +1747,6 @@ static inline s32 MoveToward3(struct EwramData_EntityData *entity, s32 tx, s32 t
     return speed;
 }
 
-/* Cutscene step: fly to a point 0x50 px beside the player (screen y 0x78),
- * then play the landing animations and hand back to state 3. */
 /**
  * @brief Throw attack state (5): move beside the player, signal weapon
  * throw and return with owner flags, then restore hover state once the
@@ -1857,7 +1822,6 @@ void Death_UpdateThrowAttack(struct EwramData_EntityData *entity)
     }
 }
 
-/* Short animation phase. */
 /**
  * @brief Wall attack state (6): play animation 0x19 and set weapon flag
  * 0x10. Wait for the animation and for the weapon wall-traversal helper
@@ -1888,7 +1852,7 @@ void Death_UpdateWallAttack(struct EwramData_EntityData *entity)
     }
 }
 
-/* Death_UpdateDeath: boss death sequence (flash, debris parts); matched. */
+/* Death_UpdateDeath: boss death sequence (flash, debris parts) */
 static inline struct EwramData_EntityData *SpawnPart(struct EwramData_EntityData *owner, EntityFunc func)
 {
     struct EwramData_EntityData *c = Entity_CreateObject(func);
@@ -1974,12 +1938,12 @@ s32 Death_UpdateDeath(struct EwramData_EntityData *entity)
 
 /**
  * @brief BF2E8 | Death create: the boss version (spawnParam0) is deleted once
- * beaten (bossEventFlags bit 1) unless in the boss rush mode; sprite layer 0x13,
- * animation 1, child DeathOverlay_Update; bestiary preview gives state 8; otherwise
- * box slot 8 (Hit_EnableContact) with box 0x3230CEE8, boxes off; the boss
- * version starts in state 0 at room position (128, 32) on screen with song
- * 0x1010 and child DeathIntroEffect_Update, else state 1 with song 0x10; HP 0x98C,
- * child DeathFloatingWeapon_Update and the boss HP bar.
+ * beaten (bossEventFlags bit 1) unless in the boss rush mode; sprite layer
+ * 0x13, animation 1, child DeathOverlay_Update; bestiary preview gives state 8;
+ * otherwise box slot 8 (Hit_EnableContact) with box 0x3230CEE8, boxes off; the
+ * boss version starts in state 0 at room position (128, 32) on screen with song
+ * 0x1010 and child DeathIntroEffect_Update, else state 1 with song 0x10; HP
+ * 0x98C, child DeathFloatingWeapon_Update and the boss HP bar.
  */
 void EnemyDeathCreate(struct EwramData_EntityData *entity)
 {
@@ -2052,8 +2016,6 @@ void EnemyDeathCreate(struct EwramData_EntityData *entity)
     gEwramData->gameState.stateFlags |= STATE_BOSS_FIGHT;
 }
 
-/* Death_OnHit (Death). */
-
 /**
  * @brief Mark the boss hit flag, then apply enemy damage. On defeat drop
  * rewards, spawn the defeat effect above the boss, restore its palette
@@ -2072,9 +2034,6 @@ void Death_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
         entity->subState = 0;
     }
 }
-
-/* Death helpers 0x080BF504..0x080BF5A7 (Death_OnHit is in this file,
- * DeathFloatingWeaponHitBox_OnHit). */
 
 /**
  * @brief Apply enemy damage to the floating weapon; on defeat mark flag 2
@@ -2098,7 +2057,8 @@ void DeathBlade_OnHit(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief BF548 | Player_ApplyContactDamage with (attack, 0, 0, 1) at the entity position.
+ * @brief BF548 | Player_ApplyContactDamage with (attack, 0, 0, 1) at the entity
+ * position.
  */
 void DeathPillar_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -2114,8 +2074,8 @@ void DeathPillar_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief BF578 | Player_ApplyContactDamage with (attack, 1, 0, 1) at the entity position
- * (same as Buer_DamagePlayerOnContact).
+ * @brief BF578 | Player_ApplyContactDamage with (attack, 1, 0, 1) at the entity
+ * position (same as Buer_DamagePlayerOnContact).
  */
 void DeathWeapon_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {

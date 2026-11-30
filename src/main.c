@@ -131,8 +131,8 @@ void VblankInterrupt(void)
 }
 
 /**
- * @brief Add the screen-shake offsets (screenShakeOffsetX/FEC1, set by ScreenShake_Update)
- * to the BG1..BG3 scroll before the registers are copied.
+ * @brief Add the screen-shake offsets (screenShakeOffsetX/FEC1, set by
+ * ScreenShake_Update) to the BG1..BG3 scroll before the registers are copied.
  */
 void ScreenShake_ApplyBgOffsets(void)
 {

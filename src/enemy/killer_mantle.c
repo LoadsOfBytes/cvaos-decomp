@@ -134,15 +134,13 @@ void KillerMantle_UpdateHover(struct EwramData_EntityData *entity)
     }
 }
 
-/* KillerMantle_UpdateJumpAttack (state 2 of the enemy created at 0x080BB70C). */
-
 /**
- * @brief BB518 | Jump attack (state 2): crouch (sprite 3, unk_4FE bit 0)
- * until the animation ends, then jump (sprite 4, velY about -0x1A000,
- * gravity 0x1000, forward speed unk_4F8 0x48000..0x49F00, box slot bit 1
- * off, song 0x89) slowing by 0x2000 per frame; on landing spawn
- * KillerMantleLandingEffect_Update, box slot bit 1 on, sprite 5 and slow down by 0x1000 per
- * frame until the animation ends, then state 1.
+ * @brief BB518 | Jump attack (state 2): crouch (sprite 3, unk_4FE bit 0) until
+ * the animation ends, then jump (sprite 4, velY about -0x1A000, gravity 0x1000,
+ * forward speed unk_4F8 0x48000..0x49F00, box slot bit 1 off, song 0x89)
+ * slowing by 0x2000 per frame; on landing spawn
+ * KillerMantleLandingEffect_Update, box slot bit 1 on, sprite 5 and slow down
+ * by 0x1000 per frame until the animation ends, then state 1.
  */
 void KillerMantle_UpdateJumpAttack(struct EwramData_EntityData *entity)
 {
@@ -197,9 +195,6 @@ void KillerMantle_UpdateJumpAttack(struct EwramData_EntityData *entity)
     }
 }
 
-/* Death burst and create of the enemy at 0x080BB664..0x080BB7E3 (named
- * EnemyKillerMantleCreate upstream). */
-
 /**
  * @brief BB664 | Death burst: sprite 6 and song 0x6D, then every fourth
  * frame a fragment (Effect_SpawnShared, layer 0x14, mirrored vertically) flying
@@ -243,10 +238,10 @@ s32 KillerMantle_UpdateDeath(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief BB70C | Create: load the graphics (delete the enemy when that
- * fails), hit boxes, layer 0x13, sprite 0; state 4 when bestiaryPreview is set,
- * otherwise box callbacks (Enemy_OnContactMask1 / KillerMantle_OnHit), boxes, its part
- * KillerMantlePart_Update and state 0.
+ * @brief BB70C | Create: load the graphics (delete the enemy when that fails),
+ * hit boxes, layer 0x13, sprite 0; state 4 when bestiaryPreview is set,
+ * otherwise box callbacks (Enemy_OnContactMask1 / KillerMantle_OnHit), boxes,
+ * its part KillerMantlePart_Update and state 0.
  */
 void EnemyKillerMantleCreate(struct EwramData_EntityData *entity)
 {
@@ -280,13 +275,10 @@ void EnemyKillerMantleCreate(struct EwramData_EntityData *entity)
     entity->state = 0;
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   KillerMantle_OnHit = SkullMillioneFamily_OnHit */
-
 /**
- * @brief Apply enemy damage; on defeat drop rewards, restore the palette
- * and enter death state 3 with the substate counters reset.
+ * @brief Apply enemy damage; on defeat drop rewards, restore the palette and
+ * enter death state 3 with the substate counters reset. Same as
+ * SkullMillioneFamily_OnHit.
  */
 void KillerMantle_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -300,14 +292,12 @@ void KillerMantle_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *
     }
 }
 
-/* Killer Mantle update and part placement 0x080BB824..0x080BB923. */
-
 /**
  * @brief BB824 | Cockatrice/Basilisk update: unless Enemy_PreUpdate handles the
- * frame, state 0 waits for the target within 0xDC x 0xA0 (then state 1),
- * states 1/2 run KillerMantle_UpdateHover / KillerMantle_UpdateJumpAttack, state 3 deletes the enemy
- * when KillerMantle_UpdateDeath says so, state 4 only animates; then Enemy_CheckHitPlayer and
- * animate.
+ * frame, state 0 waits for the target within 0xDC x 0xA0 (then state 1), states
+ * 1/2 run KillerMantle_UpdateHover / KillerMantle_UpdateJumpAttack, state 3
+ * deletes the enemy when KillerMantle_UpdateDeath says so, state 4 only
+ * animates; then Enemy_CheckHitPlayer and animate.
  */
 void EnemyKillerMantleUpdate(struct EwramData_EntityData *entity)
 {
@@ -506,7 +496,6 @@ static inline s32 FrameOffset(s32 frame)
     return (frame << 14) + 0x1000;
 }
 
-/* Patrol: turn at walls or after animation cycles, then check for attack. */
 /**
  * @brief Patrol state (0): walk at animation-dependent speed, turn at walls
  * or after animation cycles, and activate attack state 1 near the target
@@ -547,14 +536,12 @@ void CockatriceFamily_UpdatePatrol(struct EwramData_EntityData *entity)
     }
 }
 
-/* Cockatrice/Basilisk walk 0x080BBD90. This unit omits -f2003-patch to preserve the signed -1 test.
- * Local register bindings preserve the frame-speed and timer copies.
- * Matching does not establish original source spelling. */
-
 /**
- * @brief Attack state (1): walk and face the target, start animation 1
- * when the direction, distance and player flag tests allow it, then spawn
- * the attack effect at animation step 10. Recover for 32 updates.
+ * @brief Attack state (1): walk and face the target, start animation 1 when the
+ * direction, distance and player flag tests allow it, then spawn the attack
+ * effect at animation step 10. Recover for 32 updates.
+ *
+ * This unit omits -f2003-patch to preserve the signed -1 test.
  */
 void CockatriceFamily_UpdateAttack(struct EwramData_EntityData *entity)
 {
@@ -629,15 +616,10 @@ void CockatriceFamily_UpdateAttack(struct EwramData_EntityData *entity)
     }
 }
 
-/* Shared Cockatrice/Basilisk death and creation.
- * Decompiled locally; patrol and attack helpers are now matching C. */
-
-/* Graphics of the Cockatrice/Basilisk (see this file). */
-
 /**
  * @brief Death state (2): stop tracked sound 0x65, animate with sparks and
- * palette flashes, then set the attached part termination flag. Return
- * nonzero on the following substate; preserve the stored-position arithmetic.
+ * palette flashes, then set the attached part termination flag. Return nonzero
+ * on the following substate.
  */
 s32 CockatriceFamily_UpdateDeath(struct EwramData_EntityData *entity)
 {
@@ -723,13 +705,10 @@ void CockatriceFamily_Create(struct EwramData_EntityData *entity, s32 paletteSlo
     entity->state = 0;
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   CockatriceFamily_OnHit = HeadStackSegment_OnHit */
-
 /**
- * @brief Apply enemy damage; on defeat drop rewards, restore the palette
- * and enter death state 2 with substate counters reset.
+ * @brief Apply enemy damage; on defeat drop rewards, restore the palette and
+ * enter death state 2 with substate counters reset. Same as
+ * HeadStackSegment_OnHit.
  */
 void CockatriceFamily_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -742,9 +721,6 @@ void CockatriceFamily_OnHit(struct EwramData_EntityData *entity, s32 attacker, u
         entity->subState = 0;
     }
 }
-
-/* Cockatrice/Basilisk hit callback, slash trail and Cockatrice create
- * 0x080BC0F4..0x080BC163. */
 
 /**
  * @brief Apply the shared attack damage at the effect position with
@@ -791,13 +767,12 @@ void EnemyCockatriceCreate(struct EwramData_EntityData *entity)
     CockatriceFamily_Create(entity, 0);
 }
 
-/* EnemyCockatriceUpdate. */
-
 /**
  * @brief BC164 | Cockatrice update. Outside state 2: stop when outside the
- * screen and only run Hit_CheckWithPlayer while Enemy_IsStunned says so. States: 0
- * CockatriceFamily_UpdatePatrol, 1 CockatriceFamily_UpdateAttack, 2 CockatriceFamily_UpdateDeath (delete when nonzero), 3 only
- * animate; then Hit_CheckWithPlayer (not in state 2) and animate.
+ * screen and only run Hit_CheckWithPlayer while Enemy_IsStunned says so.
+ * States: 0 CockatriceFamily_UpdatePatrol, 1 CockatriceFamily_UpdateAttack, 2
+ * CockatriceFamily_UpdateDeath (delete when nonzero), 3 only animate; then
+ * Hit_CheckWithPlayer (not in state 2) and animate.
  */
 void EnemyCockatriceUpdate(struct EwramData_EntityData *entity)
 {
@@ -846,10 +821,6 @@ void EnemyBasiliskCreate(struct EwramData_EntityData *entity)
     CockatriceFamily_Create(entity, 1);
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   EnemyBasiliskUpdate = EnemyCockatriceUpdate */
-
 /**
  * @brief BC204 | Same as EnemyCockatriceUpdate.
  */
@@ -892,8 +863,9 @@ void EnemyBasiliskUpdate(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-/* Death boss overlay part (DeathOverlay_Update): follows its owner, hidden while
- * the owner is in state 4 or flagged; deleted when the owner reaches state 7. */
+/* Death boss overlay part (DeathOverlay_Update): follows its owner, hidden
+ * while the owner is in state 4 or flagged; deleted when the owner reaches
+ * state 7. */
 
 void DeathOverlay_Update(struct EwramData_EntityData *entity)
 {

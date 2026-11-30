@@ -48,11 +48,8 @@
  * remembers which entry it shows. The arguments are entity lvalues
  * (gEwramData->entityData[2]) or pointers. Token-identical expansion.
  */
-#define SOUND_TEST_ROW(s) s.ext.soundTestMenu.row
 #define SOUND_TEST_TRACK(s, i) s.ext.soundTestMenu.track[i]
 #define SOUND_TEST_PLAYING(s, i) s.ext.soundTestMenu.playing[i]
-
-// NOTE: HudMap_WriteTiles is implicitly called
 
 /**
  * @brief Set up BG0 text for the sound test: load fonts, print the title text
@@ -145,7 +142,6 @@ struct SoundTestTrackRecord {
     u16 titleTextId;
 };
 
-// TODO: determine if all of this data is sSoundTestTracks
 const struct SoundTestTrackRecord sSoundTestTracks[95] = {
     [0] = {
         .songId = 0x1B,
@@ -722,7 +718,7 @@ s32 GameModeSoundTestMenu(void)
             }
 
             downKey = 0x80;
-            selection = &SOUND_TEST_ROW(gEwramData->entityData[2]);
+            selection = &(gEwramData->entityData[2]).ext.soundTestMenu.row;
             do{zero = 0;}while(0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
             max = 2;
             if (gEwramData->inputData.repeatedInput & downKey) // KEY_DOWN
@@ -736,33 +732,33 @@ s32 GameModeSoundTestMenu(void)
 
             GameModeSoundTestMenu_inline_2(*selection, max, selection, zero);
 
-            if (SOUND_TEST_ROW(gEwramData->entityData[2]) < 2)
+            if ((gEwramData->entityData[2]).ext.soundTestMenu.row < 2)
             {
-                GameModeSoundTestMenu_inline_1(sSoundTestCategoryRanges[SOUND_TEST_ROW(gEwramData->entityData[2])], 0x10, &SOUND_TEST_TRACK(gEwramData->entityData[2], SOUND_TEST_ROW(gEwramData->entityData[2])));
+                GameModeSoundTestMenu_inline_1(sSoundTestCategoryRanges[(gEwramData->entityData[2]).ext.soundTestMenu.row], 0x10, &SOUND_TEST_TRACK(gEwramData->entityData[2], (gEwramData->entityData[2]).ext.soundTestMenu.row));
             }
-            cursor->posY.part16.integer = (SOUND_TEST_ROW(gEwramData->entityData[2]) * 0x10) + 0x34;
+            cursor->posY.part16.integer = ((gEwramData->entityData[2]).ext.soundTestMenu.row * 0x10) + 0x34;
 
             if (gEwramData->inputData.newInput & 1)
             {
-                switch (SOUND_TEST_ROW(gEwramData->entityData[2]))
+                switch ((gEwramData->entityData[2]).ext.soundTestMenu.row)
                 {
                     case 0:
                     case 1:
-                        if (SOUND_TEST_ROW(gEwramData->entityData[2]) == 0)
+                        if ((gEwramData->entityData[2]).ext.soundTestMenu.row == 0)
                         {
-                            song = sSoundTestTracks[SOUND_TEST_TRACK(gEwramData->entityData[2], SOUND_TEST_ROW(gEwramData->entityData[2]))].songId;
+                            song = sSoundTestTracks[SOUND_TEST_TRACK(gEwramData->entityData[2], (gEwramData->entityData[2]).ext.soundTestMenu.row)].songId;
                         }
                         else
                         {
-                            song = sSoundTestCategoryRanges[SOUND_TEST_ROW(gEwramData->entityData[2])].baseSongId + SOUND_TEST_TRACK(gEwramData->entityData[2], SOUND_TEST_ROW(gEwramData->entityData[2]));
+                            song = sSoundTestCategoryRanges[(gEwramData->entityData[2]).ext.soundTestMenu.row].baseSongId + SOUND_TEST_TRACK(gEwramData->entityData[2], (gEwramData->entityData[2]).ext.soundTestMenu.row);
                         }
 
-                        if (SOUND_TEST_PLAYING(gEwramData->entityData[2], SOUND_TEST_ROW(gEwramData->entityData[2])) != 0)
+                        if (SOUND_TEST_PLAYING(gEwramData->entityData[2], (gEwramData->entityData[2]).ext.soundTestMenu.row) != 0)
                         {
-                            PlaySong(SOUND_TEST_PLAYING(gEwramData->entityData[2], SOUND_TEST_ROW(gEwramData->entityData[2])) | STOP_SONG);
+                            PlaySong(SOUND_TEST_PLAYING(gEwramData->entityData[2], (gEwramData->entityData[2]).ext.soundTestMenu.row) | STOP_SONG);
                         }
 
-                        GameModeSoundTestMenu_inline_3(song, SOUND_TEST_ROW(gEwramData->entityData[2]));
+                        GameModeSoundTestMenu_inline_3(song, (gEwramData->entityData[2]).ext.soundTestMenu.row);
                         PlaySong(song);
                         break;
                     
@@ -774,9 +770,9 @@ s32 GameModeSoundTestMenu(void)
                 }
             }
 
-            if (SOUND_TEST_ROW(gEwramData->entityData[2]) == 0)
+            if ((gEwramData->entityData[2]).ext.soundTestMenu.row == 0)
             {
-                GameModeSoundTestMenu_inline_0(textEntity, sSoundTestTracks[SOUND_TEST_TRACK(gEwramData->entityData[2], SOUND_TEST_ROW(gEwramData->entityData[2]))].titleTextId);
+                GameModeSoundTestMenu_inline_0(textEntity, sSoundTestTracks[SOUND_TEST_TRACK(gEwramData->entityData[2], (gEwramData->entityData[2]).ext.soundTestMenu.row)].titleTextId);
             }
 
             if (gEwramData->inputData.newInput & 2)
@@ -841,7 +837,7 @@ static inline void GameModeInGameUpdate_inline_0(s32 enabled)
 }
 
 /**
- * @brief BEC0 | Handle in game game mode
+ * @brief BEC0 | Handle the in-game mode
  * 
  * @return s32 Game mode, -1 is no change, -2 is next game mode, else the specified game mode
  */
@@ -1212,12 +1208,12 @@ s32 GameModeInGameUpdate(void)
 }
 
 /**
- * @brief Store enabled in startPauseEnabled, which gates Start (pause menu / pause
- * toggle) and Select (map) during play, and return it.
+ * @brief Store enabled in startPauseEnabled, which gates Start (pause menu /
+ * pause toggle) and Select (map) during play, and return it.
  */
 s32 Game_SetMenusEnabled(s32 enabled)
 {
-    // TODO: Game_SetMenusEnabled is the same as GameModeInGameUpdate_inline_0
+    /* Same code as GameModeInGameUpdate_inline_0. */
     gEwramData->startPauseEnabled = enabled;
     return enabled;
 }
@@ -1404,8 +1400,8 @@ void Game_ResetSystems(struct GameState *gameState)
 
 /**
  * @brief In-game sub-mode 2 (entered by Soma_StartDeath/Julius_StartDeath):
- * close the message window, cancel souls, fade out; then either jump
- * to room sDebugEventRoom17 (stateFlags bit 0x200000) or reset systems and return
+ * close the message window, cancel souls, fade out; then either jump to room
+ * sDebugEventRoom17 (stateFlags bit 0x200000) or reset systems and return
  * GAME_MODE_GAME_OVER.
  */
 s32 InGame_UpdateDeath(void)

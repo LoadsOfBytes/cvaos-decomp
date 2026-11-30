@@ -72,8 +72,6 @@ void PendulumPlatform_SpawnPart(struct EwramData_EntityData *entity, s32 part);
 void PendulumPlatformPart_Update(struct EwramData_EntityData *entity);
 void PendulumPlatformPart_Draw(struct EwramData_EntityData *entity);
 
-/* Objects 0x23 and 0x24 0x080577FC..0x080579A3. */
-
 /**
  * @brief 577FC | Object 0x23 update: animate.
  */
@@ -169,14 +167,11 @@ u8 FlickeringFlame_LoadGraphics(struct EwramData_EntityData *entity)
     return 1;
 }
 
-/* Object 0x25 (LegionWalkingCorpseUpdate / LegionWalkingCorpseCreate). */
-
-/* Per variant (spawnParam0): spawn point list and its length. */
-
 /**
- * @brief 579A4 | Object 0x25 update: state 0 -> LegionWalkingCorpse_UpdateState; state 1 is a
- * spawner that every 0x78 frames (50 %) creates up to 10 copies of itself
- * at a random point of its variant's list (screen relative to BG 1).
+ * @brief 579A4 | Object 0x25 update: state 0 ->
+ * LegionWalkingCorpse_UpdateState; state 1 is a spawner that every 0x78 frames
+ * (50 %) creates up to 10 copies of itself at a random point of its variant's
+ * list (screen relative to BG 1).
  */
 void LegionWalkingCorpseUpdate(struct EwramData_EntityData *entity)
 {
@@ -226,7 +221,8 @@ void LegionWalkingCorpseUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 57AA0 | Object 0x25 create. Variant spawnParam1 == 1 becomes the
  * spawner (state 1); otherwise load graphics and set up; spawnParam1 == 2
- * starts moving at once. Deleted when bossRushMode == 0 and bossEventFlags bit 5.
+ * starts moving at once. Deleted when bossRushMode == 0 and bossEventFlags bit
+ * 5.
  */
 void LegionWalkingCorpseCreate(struct EwramData_EntityData *entity)
 {
@@ -271,10 +267,6 @@ void LegionWalkingCorpseCreate(struct EwramData_EntityData *entity)
         entity->spriteLayer--;
     }
 }
-
-/* Objects 0x25..0x28 0x08057BAC..0x08058507. */
-
-/* Animations of object 0x25 (Anim_Start). */
 
 /**
  * @brief 57BAC | Object 0x25, state 0: wait for 0x53D bit 0, then walk
@@ -351,8 +343,8 @@ void LegionWalkingCorpse_UpdateState(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 57D38 | Object 0x25 hit: apply the damage of hit to the HP in
- * hp; at 0 switch to substate 10 (dying) with animation sLegionWalkingCorpseAnimScript2.
+ * @brief 57D38 | Object 0x25 hit: apply the damage of hit to the HP in hp; at 0
+ * switch to substate 10 (dying) with animation sLegionWalkingCorpseAnimScript2.
  */
 void LegionWalkingCorpse_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -482,9 +474,9 @@ void PopUpTrap_UpdateState(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 57FA8 | Object 0x28 create: load the graphics, register the hit
- * box (PopUpTrapSmall_OnPlayerContact on contact), damage from the player's stats, allocate
- * an affine slot (delete the object when anything fails).
+ * @brief 57FA8 | Object 0x28 create: load the graphics, register the hit box
+ * (PopUpTrapSmall_OnPlayerContact on contact), damage from the player's stats,
+ * allocate an affine slot (delete the object when anything fails).
  */
 void PopUpTrapSmallCreate(struct EwramData_EntityData *entity)
 {
@@ -609,8 +601,8 @@ u8 PopUpTrapSmall_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 58228 | Contact callback: Player_ApplyContactDamage with (attack, 0, 0, 1) at
- * the object position.
+ * @brief 58228 | Contact callback: Player_ApplyContactDamage with (attack, 0,
+ * 0, 1) at the object position.
  */
 void PopUpTrapSmall_OnPlayerContact(struct EwramData_EntityData *entity)
 {
@@ -626,7 +618,8 @@ void PopUpTrapSmall_OnPlayerContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 58258 | Object 0x27 create: same as PopUpTrapSmallCreate with animation 2.
+ * @brief 58258 | Object 0x27 create: same as PopUpTrapSmallCreate with
+ * animation 2.
  */
 void PopUpTrapLargeCreate(struct EwramData_EntityData *entity)
 {
@@ -665,8 +658,8 @@ void PopUpTrapLargeCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 58344 | Object 0x27, state 0: same as PopUpTrapSmall_UpdateState with the parent
- * counter unk_4FC and a bigger hit box.
+ * @brief 58344 | Object 0x27, state 0: same as PopUpTrapSmall_UpdateState with
+ * the parent counter unk_4FC and a bigger hit box.
  */
 void PopUpTrapLarge_UpdateState(struct EwramData_EntityData *entity)
 {
@@ -764,8 +757,6 @@ void PopUpTrapLarge_OnPlayerContact(struct EwramData_EntityData *entity)
     Player_ApplyContactDamage(&contactDamage);
 }
 
-/* Objects 0x2B and 0x2C 0x08058508..0x0805872B. */
-
 /**
  * @brief 58508 | Object 0x2B create: load the graphics (delete the object
  * when that fails), animation 1, layer 0x12.
@@ -811,8 +802,9 @@ u8 GardenAnimatedProp_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 585B0 | Object 0x2C create: spawn four DriftingCloudsLayer_Update layers at a
- * random x, y 0x1E/0x3E/0x56/0x66, moving right with speeds 0x4000..0x1000.
+ * @brief 585B0 | Object 0x2C create: spawn four DriftingCloudsLayer_Update
+ * layers at a random x, y 0x1E/0x3E/0x56/0x66, moving right with speeds
+ * 0x4000..0x1000.
  */
 void DriftingCloudsCreate(struct EwramData_EntityData *entity)
 {
@@ -911,11 +903,7 @@ u8 DriftingClouds_LoadGraphics(struct EwramData_EntityData *entity)
     return 1;
 }
 
-/* Objects 0x2D..0x31 0x0805872C..0x08059493. */
 #define PLAYER_ENTITY (gEwramData->playerState.player)
-
-/* Target_IsInRect (engine/entity_common.c) takes u16 there; the callers here pass
- * sign-extended values. */
 
 /**
  * @brief 5872C | Object 0x2D, state 0: substate 10 = idle animations 0 -> 1
@@ -1034,9 +1022,9 @@ u8 ReactiveProp_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 589A4 | Spawn a ProximityBurstPiece_Update piece of object 0x2E at offset
- * (offsetX, offsetY) with random frame and facing, plus a ProximityBurst_SpawnRisingParticle
- * effect 8 px below it.
+ * @brief 589A4 | Spawn a ProximityBurstPiece_Update piece of object 0x2E at
+ * offset (offsetX, offsetY) with random frame and facing, plus a
+ * ProximityBurst_SpawnRisingParticle effect 8 px below it.
  */
 void ProximityBurst_SpawnPiece(struct EwramData_EntityData *entity, s32 offsetX, s32 offsetY)
 {
@@ -1160,8 +1148,8 @@ void ProximityBurst_SpawnRisingParticle(struct EwramData_EntityData *entity, s32
 }
 
 /**
- * @brief 58C1C | Object 0x2F create: deleted when bossEventFlags bit 2 is set or
- * the graphics fail; random frame, start position by variant (spawnParam0).
+ * @brief 58C1C | Object 0x2F create: deleted when bossEventFlags bit 2 is set
+ * or the graphics fail; random frame, start position by variant (spawnParam0).
  */
 void JuliusArenaPropCreate(struct EwramData_EntityData *entity)
 {
@@ -1517,8 +1505,8 @@ u8 JuliusArenaDebris_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 5940C | Spawn a Effect_UpdateParticle dust effect (animation 5) at offset
- * (offsetX, offsetY), one layer below the entity.
+ * @brief 5940C | Spawn a Effect_UpdateParticle dust effect (animation 5) at
+ * offset (offsetX, offsetY), one layer below the entity.
  */
 void JuliusArenaDebris_SpawnDust(struct EwramData_EntityData *entity, s32 offsetX, s32 offsetY)
 {
@@ -1540,12 +1528,10 @@ void JuliusArenaDebris_SpawnDust(struct EwramData_EntityData *entity, s32 offset
     child->drawFunc = Sprite_DrawEntity;
 }
 
-/* Objects 0x32..0x34 0x08059494..0x0805A18B. */
-
 /**
- * @brief 59494 | Object 0x32 create: load the graphics (delete the object
- * when that fails), hit box by spawnParam1, remember the world position
- * (BG 1 relative) in ext.layerObject.x/Y and the shuttle fields (unused by 0x32).
+ * @brief 59494 | Object 0x32 create: load the graphics (delete the object when
+ * that fails), hit box by spawnParam1, remember the world position (BG 1
+ * relative) in ext.layerObject.x/Y and the shuttle fields (unused by 0x32).
  */
 void CrumblingPlatformCreate(struct EwramData_EntityData *entity)
 {
@@ -1587,9 +1573,10 @@ void CrumblingPlatformCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 59580 | Object 0x32, state 0: keep the world position (ext.layerObject.x /
- * ext.layerObject.y) on screen; when it becomes standingPlatform crumble in four timed steps
- * (frames animFrame + 1, sounds 0x152, 0x151, 0x150) and break into debris.
+ * @brief 59580 | Object 0x32, state 0: keep the world position
+ * (ext.layerObject.x / ext.layerObject.y) on screen; when it becomes
+ * standingPlatform crumble in four timed steps (frames animFrame + 1, sounds
+ * 0x152, 0x151, 0x150) and break into debris.
  */
 void CrumblingPlatform_UpdateState(struct EwramData_EntityData *entity)
 {
@@ -1649,7 +1636,7 @@ void CrumblingPlatform_UpdateState(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 596E0 | Spawn debris piece index (frame frame) of object 0x32:
+ * @brief 596E0 | Spawn debris piece `index` (frame `frame`) of object 0x32:
  * x offset (index * 6 - 12) px, flying sideways by its index with random
  * upward speed and flips, gravity 0x1800.
  */
@@ -1761,9 +1748,9 @@ void SparkEmitterCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 59928 | Spawn a spark (SparkEmitterFlyingSpark_Update) flying up-left (variant 2:
- * random left/right) with random frame and flips, gravity 0x2800, 0x32
- * frames.
+ * @brief 59928 | Spawn a spark (SparkEmitterFlyingSpark_Update) flying up-left
+ * (variant 2: random left/right) with random frame and flips, gravity 0x2800,
+ * 0x32 frames.
  */
 void SparkEmitter_SpawnFlyingSpark(struct EwramData_EntityData *entity)
 {
@@ -1801,8 +1788,8 @@ void SparkEmitter_SpawnFlyingSpark(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 59A8C | Spawn a spark (SparkEmitterFallingSpark_Update) within +-16 px with random
- * frame 6..10, flips and a small upward speed.
+ * @brief 59A8C | Spawn a spark (SparkEmitterFallingSpark_Update) within +-16 px
+ * with random frame 6..10, flips and a small upward speed.
  */
 void SparkEmitter_SpawnFallingSpark(struct EwramData_EntityData *entity)
 {
@@ -1843,7 +1830,8 @@ void SparkEmitterUpdate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 59BBC | Spark (SparkEmitter_SpawnFallingSpark): fall, blink, end after timer.
+ * @brief 59BBC | Spark (SparkEmitter_SpawnFallingSpark): fall, blink, end after
+ * timer.
  */
 void SparkEmitterFallingSpark_Update(struct EwramData_EntityData *entity)
 {
@@ -1885,8 +1873,8 @@ void SparkEmitter_UpdateState(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 59C90 | Spark (SparkEmitter_SpawnFlyingSpark): slow down sideways, fall, blink,
- * end after timer.
+ * @brief 59C90 | Spark (SparkEmitter_SpawnFlyingSpark): slow down sideways,
+ * fall, blink, end after timer.
  */
 void SparkEmitterFlyingSpark_Update(struct EwramData_EntityData *entity)
 {
@@ -1944,8 +1932,9 @@ void PendulumPlatformCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 59D98 | Object 0x34, state 0: swing the angle ext.pendulumPlatform.angle by the
- * speed (+-0x100, accelerated by ext.pendulumPlatform.accel)->ext.pendulumPlatform.speed between 0x3FFF and
+ * @brief 59D98 | Object 0x34, state 0: swing the angle
+ * ext.pendulumPlatform.angle by the speed (+-0x100, accelerated by
+ * ext.pendulumPlatform.accel)->ext.pendulumPlatform.speed between 0x3FFF and
  * 0x4000 turning points; keep the world position on screen.
  */
 void PendulumPlatform_UpdateSwing(struct EwramData_EntityData *entity)
@@ -1991,9 +1980,10 @@ void PendulumPlatform_UpdateSwing(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 59E4C | Spawn part part (0, 1: chain links, 2: the platform
- * with a hit box) of object 0x34 at its position; the links get an affine
- * slot rotated by the parent's angle. ext.pendulumPlatformPart.pivot = parent, ext.pendulumPlatformPart.index = index.
+ * @brief 59E4C | Spawn part `part` (0, 1: chain links, 2: the platform with a hit
+ * box) of object 0x34 at its position; the links get an affine slot rotated by
+ * the parent's angle. ext.pendulumPlatformPart.pivot = parent,
+ * ext.pendulumPlatformPart.index = index.
  */
 void PendulumPlatform_SpawnPart(struct EwramData_EntityData *entity, s32 part)
 {

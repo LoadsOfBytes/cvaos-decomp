@@ -17,13 +17,9 @@ extern s32 ArcTan2(s32, s32);
 extern s32 Div(s32 num, s32 denom);
 extern u16 Sqrt(u32 num);
 
-/* Distance check and angle approach 0x08068688..0x08068787. Angle_TurnTowards only matches without
- * -f2003-patch (NO_2003_PATCH_SRCS in ../Makefile). */
-
 /**
- * @brief Return 1 when the player is within the supplied unsigned
- * fixed-point limit on both axes. This is an axis-aligned test,
- * not Euclidean distance; preserve coordinate load order.
+ * @brief Return 1 when the player is within the supplied unsigned fixed-point
+ * limit on both axes. This is an axis-aligned test, not Euclidean distance.
  */
 s32 Entity_IsPlayerWithinAxisRange(struct EwramData_EntityData *entity, u32 range)
 {
@@ -139,9 +135,8 @@ static inline s32 MoveAngle(struct EwramData_EntityData *entity, u16 angle, s32 
 }
 
 /**
- * @brief Move toward the supplied entity using distance shifted by
- * the signed interpretation of shift. Return that fixed-point step.
- * Preserve integer-pixel distance, angle conversion and helper call.
+ * @brief Move toward the supplied entity using distance shifted by the signed
+ * interpretation of shift. Return that fixed-point step.
  */
 s32 Entity_MoveTowardEntityFraction(struct EwramData_EntityData *entity, struct EwramData_EntityData *target, u8 shift)
 {
@@ -167,7 +162,8 @@ s32 Entity_MoveTowardEntityFraction(struct EwramData_EntityData *entity, struct 
 #define PLAYER_ENTITY (gEwramData->playerState.player)
 
 /**
- * @brief 68938 | Clear slot (palette - 10) of sharedObjPaletteSources/sharedObjPaletteVariants for slots 0..3.
+ * @brief 68938 | Clear slot (palette - 10) of
+ * sharedObjPaletteSources/sharedObjPaletteVariants for slots 0..3.
  */
 void SharedObjPalette_ClearSlot(u8 palette)
 {
@@ -184,9 +180,8 @@ void SharedObjPalette_ClearSlot(u8 palette)
 }
 
 /**
- * @brief Return integer-pixel Euclidean distance to the actual player
- * as a fixed-point value. Preserve signed arithmetic shifts before
- * squaring; this does not select an alternate enemy target.
+ * @brief Return integer-pixel Euclidean distance to the actual player as a
+ * fixed-point value.
  */
 s32 Entity_DistanceToPlayer(struct EwramData_EntityData *entity)
 {
@@ -243,7 +238,6 @@ s32 EntityDistance(struct EwramData_EntityData *entity, struct EwramData_EntityD
     return Sqrt(dx2 + dy * dy) << 16;
 }
 
-/* Aim at a point sixteen pixels above the player's position. */
 /**
  * @brief Return the angle to a point 16 pixels above the player.
  * Preserve truncation of each pixel difference to signed 16 bits
@@ -261,10 +255,6 @@ u16 Entity_AngleToPointAbovePlayer(struct EwramData_EntityData *entity)
     y >>= 16;
     return ArcTan2(x, y);
 }
-
-/* Player-relative directions, distance checks, angle and screen mirrors.
- * The neighboring aim helper has matching C in this file.
- * Names describe formulas; active source use is not asserted here. */
 
 /**
  * @brief 68A70 | Angle from entity to target.
@@ -394,11 +384,9 @@ s32 AngleTurnDirection(u16 from, u16 to)
     return -1;
 }
 
-/* Rotate an entity position around a fixed center using 8.8 products. */
 /**
- * @brief Rotate the current position around the supplied center using
- * the original products of values shifted by 8. Preserve Y-before-X
- * assignment so both calculations use the original X coordinate.
+ * @brief Rotate the current position around the supplied center using the
+ * original products of values shifted by 8.
  */
 void Entity_RotateAroundPoint(struct EwramData_EntityData *entity, u16 angle, s32 centerX, s32 centerY)
 {
@@ -411,7 +399,6 @@ void Entity_RotateAroundPoint(struct EwramData_EntityData *entity, u16 angle, s3
     entity->posX.whole = x;
 }
 
-/* Entity_MoveXWithClampedStep / Entity_MoveYWithClampedStep (clamped steps). */
 /**
  * @brief Add initial step plus time times acceleration to X, clamped
  * against the supplied step limit in the direction from initial
@@ -442,7 +429,6 @@ s32 Entity_MoveYWithClampedStep(struct EwramData_EntityData *entity, s32 speed, 
     return step;
 }
 
-/* Advance along an angle using a step bounded in its direction of change. */
 /**
  * @brief Move the entity along angle by step = speed + time * acceleration,
  * clamped so it does not pass target, and return that step.
@@ -457,7 +443,6 @@ s32 Entity_AccelerateAlongAngle(struct EwramData_EntityData *entity, u16 angle, 
     return step;
 }
 
-/* Apply the bounded step at an angle scaled by the time parameter. */
 /**
  * @brief Add a bounded step along angle times time. The step is initial
  * speed plus acceleration times time, clamped toward its limit.
@@ -473,7 +458,6 @@ void Entity_MoveWithTimedAngle(struct EwramData_EntityData *entity, u16 angle, s
     entity->posY.whole += (step >> 8) * (Sin(direction) >> 8);
 }
 
-/* Place an entity on a circle with a bounded angular rate. */
 /**
  * @brief Set position around the supplied center and radius. Clamp
  * angle plus rate times time against the signed nonzero limit,
@@ -490,7 +474,6 @@ void Entity_SetCircularPositionAtTime(struct EwramData_EntityData *entity, s32 c
     entity->posY.whole = centerY + (radius >> 8) * (Sin(direction) >> 8);
 }
 
-/* Move along an angle and add a separate vertical displacement. */
 /**
  * @brief Move along the supplied angle/speed and add vertical times
  * time to Y. Preserve the separate vertical term and shifted
@@ -530,7 +513,6 @@ void Entity_SetSinePathPosition(struct EwramData_EntityData *entity, s32 originX
         RotateAround(entity, rotation, originX, originY);
 }
 
-/* Reset all four shared palette slots. */
 /**
  * @brief Clear the four shared object palette slots.
  */
@@ -544,7 +526,6 @@ void SharedObjPalette_ResetSlots(void)
     }
 }
 
-/* Update a generic effect with optional damping, random flips and fade. */
 /**
  * @brief Generic particle update; option bits in unk_4FC: bit 0/1 damp the
  * x/y velocity, then fall (max 0x80000); unk_4FD bit 0/1 randomize
@@ -574,11 +555,9 @@ void Effect_UpdateParticle(struct EwramData_EntityData *entity)
         Anim_Update(entity);
 }
 
-/* Update a generic effect with optional damping, random flips and fade. */
 /**
- * @brief Apply optional axis damping, movement, random flips and
- * probabilistic visibility fade. Advance animation probabilistically
- * and delete on animDone; preserve the exact RNG call conditions.
+ * @brief Apply optional axis damping, movement, random flips and probabilistic
+ * visibility fade. Advance animation probabilistically and delete on animDone.
  */
 void Effect_UpdateRandomlyAnimatedParticle(struct EwramData_EntityData *entity)
 {
@@ -603,7 +582,6 @@ void Effect_UpdateRandomlyAnimatedParticle(struct EwramData_EntityData *entity)
         Anim_Update(entity);
 }
 
-/* Update a generic effect with optional damping, random flips and fade. */
 /**
  * @brief Apply optional axis damping, movement and random flips,
  * then count down to removal. Flag 4 enables visibility blinking
@@ -629,7 +607,6 @@ void Effect_UpdateTimedParticle(struct EwramData_EntityData *entity)
         Anim_Update(entity);
 }
 
-/* Update a generic effect with optional damping, random flips and fade. */
 /**
  * @brief Apply optional damping, movement, random flips and visibility
  * fade. On animDone free the affine slot before deleting; otherwise
@@ -661,7 +638,6 @@ void Effect_UpdateAffineParticle(struct EwramData_EntityData *entity)
         Anim_Update(entity);
 }
 
-/* Update a generic effect with optional damping, random flips and fade. */
 /**
  * @brief Use unk_4FE as the optional damping divisor, move and apply
  * random flips. Saturate the timer at 250, optionally hide after
@@ -724,9 +700,8 @@ s32 Entity_AimVelocityAtPointByDistance(struct EwramData_EntityData *entity, s32
     return 0;
 }
 
-/* Entity_AimVelocityAtPoint (steer toward a point). */
 /**
- * @brief 694B8 | Aim the velocity (speed speed) from the entity (screen
+ * @brief 694B8 | Aim the velocity (the given speed) from the entity (screen
  * position + camera of background 1) at the world point (targetX,
  * targetY); 1 when the point is at most speed away.
  */
@@ -757,10 +732,6 @@ s32 Entity_AimVelocityAtPoint(struct EwramData_EntityData *entity, s32 targetX, 
         return 1;
     return 0;
 }
-
-/* Entity_AimAccelerationAtPoint: variant of an already decompiled function, generated with
- * a cloning script (constants adjusted where needed), checked byte for
- * byte. */
 
 /**
  * @brief Aim acceleration fields accelX/accelY at a BG1-relative
@@ -795,10 +766,10 @@ s32 Entity_AimAccelerationAtPoint(struct EwramData_EntityData *entity, s32 targe
     return 0;
 }
 
-/* Aim velocity at a point and immediately integrate the movement. */
 /**
- * @brief Set the velocity to speed (16.16) along the line to (targetX, targetY) and
- * move one step; return 1 when the remaining distance is within speed, else 0.
+ * @brief Set the velocity to speed (16.16) along the line to (targetX, targetY)
+ * and move one step; return 1 when the remaining distance is within speed, else
+ * 0.
  */
 s32 Entity_MoveTowardPoint(struct EwramData_EntityData *entity, s32 targetX, s32 targetY, s32 speed)
 {
@@ -1002,9 +973,8 @@ static inline s32 QueryCoordinate(s32 origin, s32 value)
     return (s16)(origin + (value >> 16));
 }
 /**
- * @brief Move and correct walls, optional ceiling and floor, then
- * classify upper/lower points for tile class 3. Preserve vertical
- * velocity; the second argument is unused.
+ * @brief Move and correct walls, optional ceiling and floor, then classify
+ * upper/lower points for tile class 3.
  */
 s32 Entity_MoveWithClassifiedPointCollision(struct EwramData_EntityData *entity, s32 unused, s32 ceilingOffset, s32 checkCeiling)
 {
@@ -1129,7 +1099,6 @@ s32 Entity_MoveAndCollide(struct EwramData_EntityData *entity, s32 sideOffset, s
     return flags;
 }
 
-/* Resolve directional collisions, apply landing velocity and classify contacts. */
 /**
  * @brief Accelerate and resolve point collisions with speed limit
  * 0x80000, optionally checking the supplied ceiling offset. Return
@@ -1195,11 +1164,9 @@ s32 Entity_MoveWithOptionalCeilingCollision(struct EwramData_EntityData *entity,
     return flags;
 }
 
-/* Move and classify collisions without correcting the resulting position. */
 /**
- * @brief Move and report wall, optional ceiling, floor and class-3
- * contact flags without position correction or landing velocity
- * assignment. Preserve the unused second argument.
+ * @brief Move and report wall, optional ceiling, floor and class-3 contact
+ * flags without position correction or landing velocity assignment.
  */
 s32 Entity_MoveAndProbePointCollision(struct EwramData_EntityData *entity, s32 unused, s32 ceilingOffset, s32 checkCeiling)
 {

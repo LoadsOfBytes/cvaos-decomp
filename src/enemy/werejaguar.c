@@ -90,10 +90,10 @@ static inline s32 Dist(struct EwramData_EntityData *entity)
 /**
  * @brief 78880 | Hopping enemy AI: waits on the ground until the player is in
  * the 0xA0 box (or Enemy_IsDamaged), then (state 1) jumps at the player in
- * animation frame 3 – straight when Player_GetFocusedActionFlags reports a matching input,
- * otherwise a short hop (1/4) or a back jump, faster when far – and attacks
- * (state = 1) when the player is close; state 2 waits for the landing,
- * state 3 plays sound 0x85 during the attack animation.
+ * animation frame 3 – straight when Player_GetFocusedActionFlags reports a
+ * matching input, otherwise a short hop (1/4) or a back jump, faster when far –
+ * and attacks (state = 1) when the player is close; state 2 waits for the
+ * landing, state 3 plays sound 0x85 during the attack animation.
  */
 void Werejaguar_UpdateWalk(struct EwramData_EntityData *entity)
 {
@@ -231,14 +231,10 @@ void Werejaguar_UpdateWalk(struct EwramData_EntityData *entity)
     }
 }
 
-/* Werejaguar_UpdateAttack, decompiled from the original assembly: hopping enemy AI
- * (ids 0x4B / 0x54), sibling of Werejaguar_UpdateWalk. The shared failure tail
- * (fail:) and the state 10 attack start sit where the original keeps their
- * cross-jumped copies; the hit test results use a function-level d. */
-
 #define HOP_FLAG (entity->ext.werejaguar.contactHit)
 #define ROLL (entity->ext.werejaguar.extraAttackChosen)
 
+/* Hopping enemy AI (ids 0x4B / 0x54), sibling of Werejaguar_UpdateWalk. */
 void Werejaguar_UpdateAttack(struct EwramData_EntityData *entity)
 {
     s32 r;
@@ -543,9 +539,9 @@ void Werejaguar_UpdateAttack(struct EwramData_EntityData *entity)
     }
 }
 
-/* Recoil away from the target and return to the grounded idle state. */
 /**
- * @brief Recoil state (state 3): hop back from the target and resume on landing.
+ * @brief Recoil state (state 3): hop back from the target and resume on
+ * landing.
  */
 void Werejaguar_UpdateRecoil(struct EwramData_EntityData *entity)
 {
@@ -575,10 +571,9 @@ void Werejaguar_UpdateRecoil(struct EwramData_EntityData *entity)
     }
 }
 
-/* Dying Werejaguar emits shrinking particles and flashes its palette. */
 /**
- * @brief Death state (state 2, also used by the Werewolf): spiral effects every 4
- * frames (Werejaguar_SpawnDeathEffect), flash and request deletion when the
+ * @brief Death state (state 2, also used by the Werewolf): spiral effects every
+ * 4 frames (Werejaguar_SpawnDeathEffect), flash and request deletion when the
  * timer ends.
  */
 void Werejaguar_UpdateDeath(struct EwramData_EntityData *entity)
@@ -640,7 +635,8 @@ void Werejaguar_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     HitBox_SetAttack(entity,GetSprite(entity->spriteSlot)->frames[entity->animFrame].boxes);
 }
 
-/* Apply damage and choose full destruction or a short reaction to selected attacks. */
+/* Apply damage and choose full destruction or a short reaction to selected
+ * attacks. */
 void Werejaguar_OnHit(struct EwramData_EntityData *entity,struct EwramData_EntityData *attacker,u16 *info)
 {
     s32 power=Player_CalculateAttackPower(info[2]);
@@ -700,7 +696,8 @@ void Werejaguar_SpawnDeathEffect(s32 x,s32 y,s32 layer,s32 angle)
     }
 }
 
-/* A spiralling particle rises from a saved origin, independently of the camera. */
+/* A spiralling particle rises from a saved origin, independently of the
+ * camera. */
 void WerejaguarDeathEffect_Update(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *camera=&gEwramData->bgInfo[1];
@@ -746,8 +743,6 @@ u8 Werejaguar_LoadGraphics(struct EwramData_EntityData *entity)
     entity->drawFunc=Sprite_DrawEntity;
     return 1;
 }
-
-/* EnemyWerejaguarCreate. */
 
 /**
  * @brief 796F0 | Werejaguar create: load the graphics (delete the enemy
@@ -813,10 +808,6 @@ void EnemyWeretigerUpdate(struct EwramData_EntityData *entity)
     }
     if(entity->state!=2) Hit_CheckWithPlayer(results,entity);
 }
-
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   EnemyWeretigerCreate = EnemyWerejaguarCreate */
 
 /**
  * @brief 79874 | Same as EnemyWerejaguarCreate.

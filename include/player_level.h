@@ -32,7 +32,6 @@ void JuliusAxeProjectile_Update(struct EwramData_EntityData *entity);
 void JuliusAxe_Update(struct EwramData_EntityData *entity);
 void JuliusGrandCross_Update(struct EwramData_EntityData *entity);
 
-// TODO: figure out struct
 struct Unk_080E1ED8 {
     u8 pad_0[0x10 - 0x0];
 };

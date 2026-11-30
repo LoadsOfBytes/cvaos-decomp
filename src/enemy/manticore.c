@@ -27,7 +27,6 @@
 #include "constants/songs.h"
 #include "constants/hit_flags.h"
 
-
 void Manticore_UpdateWalk(struct EwramData_EntityData *entity);
 void Manticore_UpdateAttack(struct EwramData_EntityData *entity);
 u8 Manticore_LoadGraphics(struct EwramData_EntityData *entity);
@@ -61,11 +60,12 @@ enum {
 };
 
 /**
- * @brief 72768 | Manticore update (pattern of EnemyKillerFishUpdate): wake
- * when on screen (Player_TrackEntity), hidden (hidden) more than 0x20 px above
- * or 0xF0 px below the screen, states 0 / 1 (Manticore_UpdateWalk / Manticore_UpdateAttack),
- * 2 dying (Enemy_UpdateFragmentDeath), 3 animation only; contact tests for itself and
- * its tail part (unk_4F8) except while dying.
+ * @brief 72768 | Manticore update (pattern of EnemyKillerFishUpdate): wake when
+ * on screen (Player_TrackEntity), hidden more than 0x20 px above or
+ * 0xF0 px below the screen, states 0 / 1 (Manticore_UpdateWalk /
+ * Manticore_UpdateAttack), 2 dying (Enemy_UpdateFragmentDeath), 3 animation
+ * only; contact tests for itself and its tail part (unk_4F8) except while
+ * dying.
  */
 void EnemyManticoreUpdate(struct EwramData_EntityData *entity)
 {
@@ -117,12 +117,12 @@ void EnemyManticoreUpdate(struct EwramData_EntityData *entity)
 
 /**
  * @brief 72854 | Manticore create: the boss version (spawnParam0) is deleted
- * once beaten (bossEventFlags bit 10) unless in the boss rush mode bossRushMode,
- * where it gets +1000 HP and +20 to attack; palette 0x11; the tail head
- * Manticore_CreateTailTip (unk_4F8) and six segments Manticore_CreateTailSegment linked through
- * unk_504; frozen time gives state 3, otherwise any failed allocation
- * deletes it. The boss version starts song 0x10 and the boss HP bar
- * (Player_SetSelectedTarget).
+ * once beaten (bossEventFlags bit 10) unless in the boss rush mode
+ * bossRushMode, where it gets +1000 HP and +20 to attack; palette 0x11; the
+ * tail head Manticore_CreateTailTip (unk_4F8) and six segments
+ * Manticore_CreateTailSegment linked through unk_504; frozen time gives state
+ * 3, otherwise any failed allocation deletes it. The boss version starts song
+ * 0x10 and the boss HP bar (Player_SetSelectedTarget).
  */
 void EnemyManticoreCreate(struct EwramData_EntityData *entity)
 {
@@ -457,11 +457,11 @@ void Manticore_UpdateAttack(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 72F40 | Enemy damage callback: subtract the damage from HP
- * (hp), flash (hitFlashTimer = 8); at 0 HP: Enemy_DropRewards, song 0x72, death
- * animation 7 with palette basePalette, state 2 for 40 frames; with a drop id
- * (spawnParam0) spawn BossDefeatEffect_Spawn and the item BossRecoveryPickup_Spawn (id 10) at its
- * x / 0x20, or at room (0x100, 0x350) when bossRushMode is 0, then
+ * @brief 72F40 | Enemy damage callback: subtract the damage from HP (hp), flash
+ * (hitFlashTimer = 8); at 0 HP: Enemy_DropRewards, song 0x72, death animation 7
+ * with palette basePalette, state 2 for 40 frames; with a drop id (spawnParam0)
+ * spawn BossDefeatEffect_Spawn and the item BossRecoveryPickup_Spawn (id 10) at
+ * its x / 0x20, or at room (0x100, 0x350) when bossRushMode is 0, then
  * Player_SetSelectedTarget(NULL).
  */
 void Manticore_OnDamaged(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit, s32 damage)
@@ -514,8 +514,8 @@ struct EwramData_EntityData *Manticore_CreateOverlay(struct EwramData_EntityData
 }
 
 /**
- * @brief Overlay update: copy the position, palette, facing, frame and visibility
- * of the owner (type 0x36); delete when the owner is gone.
+ * @brief Overlay update: copy the position, palette, facing, frame and
+ * visibility of the owner (type 0x36); delete when the owner is gone.
  */
 void ManticoreOverlay_Update(struct EwramData_EntityData *entity)
 {
@@ -582,12 +582,12 @@ void ManticoreTailTip_Update(struct EwramData_EntityData *entity)
         entity->posY.whole = owner->posY.whole;
         if (owner->flipX)
         {
-            entity->velX.whole = -(((u8)entity->ext.manticoreTail.kind << 19) + 0xC0000);
+            entity->velX.whole = -((entity->ext.manticoreTail.kind << 19) + 0xC0000);
             entity->posX.whole -= 0xC0000;
         }
         else
         {
-            entity->velX.whole = ((u8)entity->ext.manticoreTail.kind << 19) + 0xC0000;
+            entity->velX.whole = (entity->ext.manticoreTail.kind << 19) + 0xC0000;
             entity->posX.whole += 0xC0000;
         }
         entity->posY.whole -= 0xE0000;
@@ -633,9 +633,6 @@ struct EwramData_EntityData *Manticore_CreateTailSegment(struct EwramData_Entity
     return NULL;
 }
 
-#define KIND(e) ((u8)e->ext.manticoreTail.kind)
-#define DONE(e) (*(u8 *)&e->ext.manticoreTail.updated)
-#define NEXT(e) (e->ext.manticoreTail.link.next)
 static inline s32 ToPixels(s32 x) { if (x < 0) return (s16)-(-x >> 16); return x >> 16; }
 
 /* Update a linked part, once per chain traversal, and face the next part. */
@@ -646,37 +643,37 @@ void ManticoreTailSegment_Update(struct EwramData_EntityData *entity)
     s32 zero, i, x, y, angle;
     if (owner != NULL && owner->updateFunc != NULL && owner->enemyId == 0x36)
     {
-        if (KIND(entity) == 0)
+        if (entity->ext.manticoreTail.kind == 0)
         {
             next = entity;
             zero = 0;
             for (i = 5; i >= 0; i--)
             {
-                DONE(next) = zero;
-                next = NEXT(next);
+                next->ext.manticoreTail.updated = zero;
+                next = next->ext.manticoreTail.link.next;
             }
         }
-        if (DONE(entity)) return;
-        next = NEXT(entity);
-        if (KIND(entity) != 5 && next->updateFunc != NULL)
+        if (entity->ext.manticoreTail.updated) return;
+        next = entity->ext.manticoreTail.link.next;
+        if (entity->ext.manticoreTail.kind != 5 && next->updateFunc != NULL)
             next->updateFunc(next);
-        DONE(entity) = 1;
+        entity->ext.manticoreTail.updated = 1;
         entity->posX.whole = owner->posX.whole;
         entity->posY.whole = owner->posY.whole;
         if (owner->flipX)
         {
-            if (KIND(entity) == 0)
-                entity->velX.whole = -((KIND(entity) << 19) + 0x60000);
+            if (entity->ext.manticoreTail.kind == 0)
+                entity->velX.whole = -((entity->ext.manticoreTail.kind << 19) + 0x60000);
             else
-                entity->velX.whole = -((KIND(entity) << 19) + 0xA0000);
+                entity->velX.whole = -((entity->ext.manticoreTail.kind << 19) + 0xA0000);
             entity->posX.whole -= 0xC0000;
         }
         else
         {
-            if (KIND(entity) == 0)
-                entity->velX.whole = (KIND(entity) << 19) + 0x60000;
+            if (entity->ext.manticoreTail.kind == 0)
+                entity->velX.whole = (entity->ext.manticoreTail.kind << 19) + 0x60000;
             else
-                entity->velX.whole = (KIND(entity) << 19) + 0xA0000;
+                entity->velX.whole = (entity->ext.manticoreTail.kind << 19) + 0xA0000;
             entity->posX.whole += 0xC0000;
         }
         entity->posY.whole -= 0x150000;
@@ -697,18 +694,16 @@ void ManticoreTailSegment_Update(struct EwramData_EntityData *entity)
     EntityDelete(entity);
 }
 
-#define TIMER(e) (e->ext.manticoreTail.timer)
 #undef STEP
-#define STEP(e) (e->ext.manticoreTail.step)
-#define VALUE(e) (e->ext.manticoreTail.link.value)
 #define SETANGLE(e) \
     do { \
-        if ((e)->flipX) angle = -0x2000 - VALUE(e); \
-        else angle = VALUE(e) + 0x12000; \
+        if ((e)->flipX) angle = -0x2000 - e->ext.manticoreTail.link.value; \
+        else angle = e->ext.manticoreTail.link.value + 0x12000; \
         (e)->velY.whole = angle; \
     } while (0)
 
-/* Swing a linked part (chain link of ManticoreTailSegment_Update) around its owner depending on the owner's state. */
+/* Swing a linked part (chain link of ManticoreTailSegment_Update) around its
+ * owner depending on the owner's state. */
 void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
 {
     struct EwramData_EntityData *owner = ENTITY_OWNER(e);
@@ -719,7 +714,7 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
     {
         if (owner->animScriptIndex == 0)
         {
-            if (KIND(e) == 6)
+            if (e->ext.manticoreTail.kind == 6)
             {
                 switch (owner->animStep)
                 {
@@ -727,13 +722,13 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
                 case 5:
                 case 6:
                 case 7:
-                    if (VALUE(e) < 0x4000) VALUE(e) += 0x60;
+                    if (e->ext.manticoreTail.link.value < 0x4000) e->ext.manticoreTail.link.value += 0x60;
                     break;
                 case 1:
                 case 2:
                 case 3:
                 case 4:
-                    if (VALUE(e) > 0x3800) VALUE(e) -= 0x60;
+                    if (e->ext.manticoreTail.link.value > 0x3800) e->ext.manticoreTail.link.value -= 0x60;
                     break;
                 }
                 SETANGLE(e);
@@ -741,7 +736,7 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
         }
         else if (owner->animScriptIndex == 1)
         {
-            if (KIND(e) == 6)
+            if (e->ext.manticoreTail.kind == 6)
             {
                 switch (owner->animStep)
                 {
@@ -749,10 +744,10 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
                 case 3:
                 case 8:
                 case 9:
-                    if (VALUE(e) > 0x3800) VALUE(e) -= 0x60;
+                    if (e->ext.manticoreTail.link.value > 0x3800) e->ext.manticoreTail.link.value -= 0x60;
                     break;
                 default:
-                    if (VALUE(e) < 0x4000) VALUE(e) += 0x40;
+                    if (e->ext.manticoreTail.link.value < 0x4000) e->ext.manticoreTail.link.value += 0x40;
                     break;
                 }
                 SETANGLE(e);
@@ -760,92 +755,92 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
         }
         else if ((u8)(owner->animScriptIndex - 2) <= 1)
         {
-            if (KIND(e) == 6)
+            if (e->ext.manticoreTail.kind == 6)
             {
-                u8 step = STEP(e);
+                u8 step = e->ext.manticoreTail.step;
                 s32 t;
-                if (STEP(e) == 0)
+                if (e->ext.manticoreTail.step == 0)
                 {
-                    STEP(e) = step + 1;
-                    TIMER(e) = 0;
+                    e->ext.manticoreTail.step = step + 1;
+                    e->ext.manticoreTail.timer = 0;
                 }
-                else if (STEP(e) == 1)
+                else if (e->ext.manticoreTail.step == 1)
                 {
-                    t = TIMER(e) + 1;
-                    TIMER(e) = t;
+                    t = e->ext.manticoreTail.timer + 1;
+                    e->ext.manticoreTail.timer = t;
                     if (t & 8)
                     {
-                        s32 d = VALUE(e) - 0x8000;
+                        s32 d = e->ext.manticoreTail.link.value - 0x8000;
                         s32 ad = d;
                         if (d < 0) ad = -d;
                         if (ad > 0x40)
                         {
-                            if (d > 0) VALUE(e) -= 0x40;
-                            else VALUE(e) += 0x40;
+                            if (d > 0) e->ext.manticoreTail.link.value -= 0x40;
+                            else e->ext.manticoreTail.link.value += 0x40;
                         }
-                        if (e->flipX) { t = TIMER(e); angle = ({ s32 a_ = -0x2000 - ((~t & 7) << 9); a_; }) - VALUE(e); }
-                        else { t = TIMER(e); angle = VALUE(e) + ({ s32 a_ = ((~t & 7) << 9) + 0x12000; a_; }); }
+                        if (e->flipX) { t = e->ext.manticoreTail.timer; angle = ({ s32 a_ = -0x2000 - ((~t & 7) << 9); a_; }) - e->ext.manticoreTail.link.value; }
+                        else { t = e->ext.manticoreTail.timer; angle = e->ext.manticoreTail.link.value + ({ s32 a_ = ((~t & 7) << 9) + 0x12000; a_; }); }
                     }
                     else
                     {
-                        if (e->flipX) { angle = ({ s32 a_ = -0x2000 - ((t & 7) << 9); a_; }) - VALUE(e); }
-                        else { angle = VALUE(e) + ({ s32 a_ = ((t & 7) << 9) + 0x12000; a_; }); }
+                        if (e->flipX) { angle = ({ s32 a_ = -0x2000 - ((t & 7) << 9); a_; }) - e->ext.manticoreTail.link.value; }
+                        else { angle = e->ext.manticoreTail.link.value + ({ s32 a_ = ((t & 7) << 9) + 0x12000; a_; }); }
                     }
                     e->velY.whole = angle;
                     if ((u8)t > 0x1F)
                     {
-                        STEP(e)++;
-                        TIMER(e) = 0;
+                        e->ext.manticoreTail.step++;
+                        e->ext.manticoreTail.timer = 0;
                     }
                 }
-                else if (STEP(e) == 2)
+                else if (e->ext.manticoreTail.step == 2)
                 {
-                    TIMER(e)++;
-                    if (TIMER(e) > 0x13)
+                    e->ext.manticoreTail.timer++;
+                    if (e->ext.manticoreTail.timer > 0x13)
                     {
-                        TIMER(e) = 0;
-                        STEP(e) = step + 1;
+                        e->ext.manticoreTail.timer = 0;
+                        e->ext.manticoreTail.step = step + 1;
                         PlaySong(0x86);
                     }
                 }
-                else if (STEP(e) == 3)
+                else if (e->ext.manticoreTail.step == 3)
                 {
-                    VALUE(e) += 0x800;
-                    if (VALUE(e) > 0x7FFF)
+                    e->ext.manticoreTail.link.value += 0x800;
+                    if (e->ext.manticoreTail.link.value > 0x7FFF)
                     {
-                        STEP(e) = step + 1;
-                        VALUE(e) = 0x8000;
+                        e->ext.manticoreTail.step = step + 1;
+                        e->ext.manticoreTail.link.value = 0x8000;
                     }
                 }
-                else if (STEP(e) == 4)
+                else if (e->ext.manticoreTail.step == 4)
                 {
-                    TIMER(e)++;
-                    if (TIMER(e) > 0xB)
+                    e->ext.manticoreTail.timer++;
+                    if (e->ext.manticoreTail.timer > 0xB)
                     {
-                        TIMER(e) = 0;
-                        STEP(e) = step + 1;
+                        e->ext.manticoreTail.timer = 0;
+                        e->ext.manticoreTail.step = step + 1;
                     }
                 }
-                else if (STEP(e) == 5)
+                else if (e->ext.manticoreTail.step == 5)
                 {
-                    VALUE(e) -= 0x400;
-                    if (VALUE(e) < 0x4000)
+                    e->ext.manticoreTail.link.value -= 0x400;
+                    if (e->ext.manticoreTail.link.value < 0x4000)
                     {
-                        VALUE(e) = 0x4000;
-                        STEP(e) = step + 1;
-                        TIMER(e) = 0;
+                        e->ext.manticoreTail.link.value = 0x4000;
+                        e->ext.manticoreTail.step = step + 1;
+                        e->ext.manticoreTail.timer = 0;
                     }
                 }
-                if (STEP(e) != 1) SETANGLE(e);
+                if (e->ext.manticoreTail.step != 1) SETANGLE(e);
             }
         }
         else if (owner->animScriptIndex == 4)
         {
-            if (KIND(e) == 6) SETANGLE(e);
+            if (e->ext.manticoreTail.kind == 6) SETANGLE(e);
         }
         else if (owner->animScriptIndex == 7)
         {
-            if (KIND(e) == 6) SETANGLE(e);
+            if (e->ext.manticoreTail.kind == 6) SETANGLE(e);
         }
         else if (owner->animScriptIndex == 8)
         {
@@ -859,12 +854,12 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
                     if (owner->flipX)
                     {
                         e->posX.whole += 0x80000;
-                        e->velX.whole = (KIND(e) << 19) + 0xC0000;
+                        e->velX.whole = (e->ext.manticoreTail.kind << 19) + 0xC0000;
                     }
                     else
                     {
                         e->posX.whole -= 0x80000;
-                        e->velX.whole = -((KIND(e) << 19) + 0xC0000);
+                        e->velX.whole = -((e->ext.manticoreTail.kind << 19) + 0xC0000);
                     }
                     e->posY.whole -= 0xE0000;
                     e->flipX = owner->flipX;
@@ -876,12 +871,12 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
                     if (owner->flipX)
                     {
                         e->posX.whole += 0xC0000;
-                        e->velX.whole = (KIND(e) << 19) + 0xC0000;
+                        e->velX.whole = (e->ext.manticoreTail.kind << 19) + 0xC0000;
                     }
                     else
                     {
                         e->posX.whole -= 0xC0000;
-                        e->velX.whole = -((KIND(e) << 19) + 0xC0000);
+                        e->velX.whole = -((e->ext.manticoreTail.kind << 19) + 0xC0000);
                     }
                     e->posY.whole -= 0xE0000;
                     e->flipX = owner->flipX;
@@ -896,14 +891,14 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
                     e->posY.whole = owner->posY.whole;
                     if (owner->flipX)
                     {
-                        if (kind == 0) e->velX.whole = (KIND(e) << 19) + 0x60000;
-                        else e->velX.whole = (KIND(e) << 19) + 0xA0000;
+                        if (kind == 0) e->velX.whole = (e->ext.manticoreTail.kind << 19) + 0x60000;
+                        else e->velX.whole = (e->ext.manticoreTail.kind << 19) + 0xA0000;
                         e->posX.whole += 0x80000;
                     }
                     else
                     {
-                        if (kind == 0) e->velX.whole = -((KIND(e) << 19) + 0x60000);
-                        else e->velX.whole = -((KIND(e) << 19) + 0xA0000);
+                        if (kind == 0) e->velX.whole = -((e->ext.manticoreTail.kind << 19) + 0x60000);
+                        else e->velX.whole = -((e->ext.manticoreTail.kind << 19) + 0xA0000);
                         e->posX.whole -= 0x80000;
                     }
                     e->posY.whole -= 0x150000;
@@ -915,14 +910,14 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
                     e->posY.whole = owner->posY.whole;
                     if (owner->flipX)
                     {
-                        if (kind == 0) e->velX.whole = (KIND(e) << 19) + 0x60000;
-                        else e->velX.whole = (KIND(e) << 19) + 0xA0000;
+                        if (kind == 0) e->velX.whole = (e->ext.manticoreTail.kind << 19) + 0x60000;
+                        else e->velX.whole = (e->ext.manticoreTail.kind << 19) + 0xA0000;
                         e->posX.whole += 0xC0000;
                     }
                     else
                     {
-                        if (kind == 0) e->velX.whole = -((KIND(e) << 19) + 0x60000);
-                        else e->velX.whole = -((KIND(e) << 19) + 0xA0000);
+                        if (kind == 0) e->velX.whole = -((e->ext.manticoreTail.kind << 19) + 0x60000);
+                        else e->velX.whole = -((e->ext.manticoreTail.kind << 19) + 0xA0000);
                         e->posX.whole -= 0xC0000;
                     }
                     e->posY.whole -= 0x150000;
@@ -933,16 +928,16 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
     }
     else
     {
-        if (KIND(e) == 6) SETANGLE(e);
+        if (e->ext.manticoreTail.kind == 6) SETANGLE(e);
     }
-    if (KIND(e) == 6)
+    if (e->ext.manticoreTail.kind == 6)
     {
-        x = (VALUE(e) - 0x7000) / 4;
+        x = (e->ext.manticoreTail.link.value - 0x7000) / 4;
         x = FixedMultiply(e->velX.whole, x + 0x4000);
         x = FixedDivide(x, 0x4000);
         e->velX.whole = x;
-        if (e->flipX) angle = 0x10000 - VALUE(e);
-        else angle = VALUE(e);
+        if (e->flipX) angle = 0x10000 - e->ext.manticoreTail.link.value;
+        else angle = e->ext.manticoreTail.link.value;
         x = Sin(angle + 0x4000);
         y = Sin(angle);
         x = FixedMultiply(x, e->velX.whole);
@@ -953,12 +948,12 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
     else
     {
         /* do-while(0) wrappers raise register priority of r (allocation as in ROM) */
-        do { r = VALUE(part); } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
+        do { r = part->ext.manticoreTail.link.value; } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
         x = (r - 0x4000) * 5 / 6 * 24 + 0x70000;
-        y = (KIND(e) << 16) + x - 0x60000;
+        y = (e->ext.manticoreTail.kind << 16) + x - 0x60000;
         r = FixedMultiply(r, y);
         do { r = FixedDivide(r, x); } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
-        x = (VALUE(part) - 0x7000) / 4;
+        x = (part->ext.manticoreTail.link.value - 0x7000) / 4;
         x = FixedMultiply(e->velX.whole, x + 0x4000);
         x = FixedDivide(x, 0x4000);
         e->velX.whole = x;
@@ -977,11 +972,11 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
 
 /**
  * @brief 73B54 | Create a shot ManticoreShot_Update of the Manticore code
- * (0x08073xxx): set up by ManticoreShot_LoadGraphics (deleted when that fails, but still
- * initialised afterwards as in the original) and ManticoreShot_EnableHitBoxes, layer one
- * below the owner (unk_4F4), 44 px in front and 15 px above it, velX
- * 0x40000 in its facing, hidden (hidden), owner's spawnIndex, palette and
- * attack.
+ * (0x08073xxx): set up by ManticoreShot_LoadGraphics (deleted when that fails,
+ * but still initialised afterwards as in the original) and
+ * ManticoreShot_EnableHitBoxes, layer one below the owner (unk_4F4), 44 px in
+ * front and 15 px above it, velX 0x40000 in its facing, hidden,
+ * owner's spawnIndex, palette and attack.
  */
 void Manticore_SpawnShot(struct EwramData_EntityData *entity)
 {
@@ -1016,13 +1011,11 @@ void Manticore_SpawnShot(struct EwramData_EntityData *entity)
     shot->attack = entity->attack;
 }
 
-/* Projectile: wait 16 frames, then (state 1) fall until off screen; in
- * state 2 it falls emitting two random sparks per frame (Effect_SpawnFadingParticle /
- * Effect_SpawnParticleAnim0) and vanishes after a few frames. */
-
 /**
- * @brief Breath shot update: wait 16 frames hidden, then fly (animation 6) until
- * off screen; state 2 bursts into particles and vanishes.
+ * @brief Projectile: wait 16 frames, then (state 1) fall until off screen; in
+ * state 2 it falls emitting two random sparks per frame
+ * (Effect_SpawnFadingParticle / Effect_SpawnParticleAnim0) and vanishes after a
+ * few frames.
  */
 void ManticoreShot_Update(struct EwramData_EntityData *entity)
 {
@@ -1071,13 +1064,10 @@ void ManticoreShot_Update(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-/* Spawn an effect 31 px in front of and 15 px above the owner (graphics
- * 081CBF54 / 082145BC in the owner palette, animation 5), one priority
- * level above it; updated by ManticoreEffect_Update. */
-
 /**
- * @brief Spawn the muzzle flash 31 px in front of and 15 px above owner; it
- * vanishes after its animation (ManticoreEffect_Update).
+ * @brief Spawn an effect 31 px in front of and 15 px above the owner (graphics
+ * 081CBF54 / 082145BC in the owner palette, animation 5), one priority level
+ * above it; updated by ManticoreEffect_Update.
  */
 void Manticore_SpawnShotFlash(struct EwramData_EntityData *owner)
 {
@@ -1102,7 +1092,7 @@ void Manticore_SpawnShotFlash(struct EwramData_EntityData *owner)
     entity->timer = 0;
 }
 
-/* Box callbacks and hit-effect setup, 0x08073E58..0x08073EE7. */
+/* Box callbacks and hit-effect setup. */
 
 void ManticoreTail_EnableHitBoxes(struct EwramData_EntityData *entity)
 {
@@ -1134,8 +1124,6 @@ void ManticoreTail_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     Player_ApplyContactDamage(&effect);
 }
 
-/* ManticoreTail_OnHit (Manticore body part hit). */
-
 /**
  * @brief 73EE8 | A part was hit: compute the damage for the parent
  * (unk_4F8) as if it stood at the part's position, show it on the part
@@ -1159,8 +1147,6 @@ void ManticoreTail_OnHit(struct EwramData_EntityData *entity, struct EwramData_E
     Manticore_OnDamaged(ENTITY_OWNER(entity), attacker, hit, damage);
 }
 
-/* Manticore helpers 0x08073F54..0x0807412F. */
-
 /**
  * @brief 73F54 | Give shot Manticore's graphics (palette row of entity),
  * animation 6; 0 when no graphics slot is free.
@@ -1179,8 +1165,9 @@ s32 ManticoreShot_LoadGraphics(struct EwramData_EntityData *entity, struct Ewram
 }
 
 /**
- * @brief 73FA4 | Register the hit box (contact ManticoreShot_DamagePlayerOnContact, hit
- * ManticoreShot_OnHit) of size 0x1818F4F4.
+ * @brief 73FA4 | Register the hit box (contact
+ * ManticoreShot_DamagePlayerOnContact, hit ManticoreShot_OnHit) of size
+ * 0x1818F4F4.
  */
 void ManticoreShot_EnableHitBoxes(struct EwramData_EntityData *entity)
 {
@@ -1192,8 +1179,8 @@ void ManticoreShot_EnableHitBoxes(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 73FE4 | Contact: Player_ApplyContactDamage(attack, 2, 0, 1), then go to state 2
- * with sound 0x76.
+ * @brief 73FE4 | Contact: Player_ApplyContactDamage(attack, 2, 0, 1), then go
+ * to state 2 with sound 0x76.
  */
 void ManticoreShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -1252,8 +1239,8 @@ u8 Manticore_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 740B8 | Player_ApplyContactDamage with (attack / 2, 0, 0, 0) at the entity
- * position.
+ * @brief 740B8 | Player_ApplyContactDamage with (attack / 2, 0, 0, 0) at the
+ * entity position.
  */
 void Manticore_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {

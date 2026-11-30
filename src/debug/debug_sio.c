@@ -54,7 +54,6 @@ s32 DebugSioTest_Run(s32 testIndex)
     done = 0;
     def = &sDebugSioTestCallbacks[testIndex];
 
-    // TODO: why the cast?
     switch ((u8)DebugTest_GetStage())
     {
         case 0:
@@ -393,8 +392,6 @@ s32 DebugSioTest1_UpdateConnectCheck(struct DebugSioTestState *test)
     return result;
 }
 
-// extern u16* BgCmdBuffer_WriteStringWide(u16 tileIndex, u16 rowOffset, u8 tileInfo, u8 *string); // implicit due to no u16
-
 /**
  * @brief Edit six bytes, exchange them over the link and show both sides;
  * return 1 to leave.
@@ -572,7 +569,6 @@ s32 DebugSioTest1_UpdateMain(struct DebugSioTestState *test)
 const u8 sUnk_080e2594[] = "../graph/dr_objhit.h";
 const u8 sUnk_080e25ac[] = "obj_";
 
-// TODO: what is this data?
 const u8 sUnk_080e25b1[] = {
     0x00, 0x00, 0x00, 0x02, 0x00, 0x01, 0x00, 0x00, 0x08, 0x00, 0x00, 0x01, 0x08, 0x00, 0x00, 0x01, 0x00, 0x02, 0x00, 0x00, 0x00, 0xff, 0x00, 0xf8, 0xf8, 0x10, 0x10
 };

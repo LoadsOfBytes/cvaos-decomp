@@ -38,9 +38,9 @@ enum {
 /**
  * @brief 93C34 | Succubus update (as EnemyDevilUpdate): skipped while off
  * screen unless dying, hidden off screen (hidden), states 0 / 1
- * (Succubus_UpdateWalk / Succubus_UpdateAttack), 2 dying, 3 animation only; contact test
- * unless dying or unk_4FF is set. The "previous frame" compared before
- * Entity_UpdateBoxes is uninitialised in the original.
+ * (Succubus_UpdateWalk / Succubus_UpdateAttack), 2 dying, 3 animation only;
+ * contact test unless dying or unk_4FF is set. The "previous frame" compared
+ * before Entity_UpdateBoxes is uninitialised in the original.
  */
 void EnemySuccubusUpdate(struct EwramData_EntityData *entity)
 {
@@ -317,10 +317,10 @@ void Succubus_UpdateWalk(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Attack state machine (state 1): dash at 3 px per frame (sound 0x1C6) in
- * grab mode (unk_500 = 1); when Succubus_DamagePlayerOnContact latched on
- * (unk_501) hold the player (sub-states 10.., sound 0x7B), then let go
- * (unk_501 = unk_4FF = 0) and return to state 0.
+ * @brief Attack state machine (state 1): dash at 3 px per frame (sound 0x1C6)
+ * in grab mode (unk_500 = 1); when Succubus_DamagePlayerOnContact latched on
+ * (unk_501) hold the player (sub-states 10.., sound 0x7B), then let go (unk_501
+ * = unk_4FF = 0) and return to state 0.
  */
 void Succubus_UpdateAttack(struct EwramData_EntityData *entity)
 {
@@ -487,8 +487,8 @@ void Succubus_UpdateAttack(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Hit: resolve the damage, flash, wake it (unk_4FC = 1), subtract and show
- * the damage; at HP <= 0 drop the rewards and die (state 2).
+ * @brief Hit: resolve the damage, flash, wake it (unk_4FC = 1), subtract and
+ * show the damage; at HP <= 0 drop the rewards and die (state 2).
  */
 void Succubus_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
@@ -521,11 +521,6 @@ void Succubus_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entity
     }
 }
 
-/* Clones of already decompiled functions, generated with
- * a cloning script and checked byte for byte:
- *   Succubus_LoadGraphics = LegionWalkingCorpse_LoadGraphics
- * plus Succubus_DamagePlayerOnContact (decompiled locally). */
-
 /**
  * @brief 946C4 | Same as LegionWalkingCorpse_LoadGraphics.
  */
@@ -542,9 +537,9 @@ u8 Succubus_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 94710 | When not lunging, Player_ApplyContactDamage with (attack, 0, 0, 0)
- * at the entity position; otherwise grab the player (grabbed = holding = 1,
- * escape presses = 0).
+ * @brief 94710 | When not lunging, Player_ApplyContactDamage with (attack, 0,
+ * 0, 0) at the entity position; otherwise grab the player (grabbed = holding =
+ * 1, escape presses = 0).
  */
 void Succubus_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {

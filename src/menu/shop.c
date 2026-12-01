@@ -539,23 +539,20 @@ void Shop_BuyItem(struct GameState *owner, struct EwramData_EntityData *menu, st
 {
     const struct ShopStockEntry *entry = &sShopStock[index];
     s32 count = owner->shopRowQuantities[menu->ext.shopPage.cursor];
-    register u8 *slot asm("r1"); /* FAKEMATCH: pinned register */
     s32 price;
 
     switch (entry->type)
     {
     case 3:
-        slot = stats->weaponInventory;
+        stats->weaponInventory[entry->id] += count;
         break;
     case 4:
-        slot = stats->armorInventory;
+        stats->armorInventory[entry->id] += count;
         break;
     default:
-        slot = stats->itemInventory;
+        stats->itemInventory[entry->id] += count;
         break;
     }
-    slot += entry->id;
-    *slot += count;
     {
         u8 type = entry->type;
         u8 id = entry->id;

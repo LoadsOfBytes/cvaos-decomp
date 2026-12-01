@@ -123,7 +123,6 @@ void Slime_BeginSurfaceTurn(struct EwramData_EntityData *entity, u8 surface, s32
     register s32 mask asm("r3") = 0x7FFF; /* FAKEMATCH: pinned register */
     u16 target = sSlimeSurfaceTurnTargets[surface];
     s32 previous = entity->ext.slime.speed;
-    s32 velocity;
     register s32 current asm("r1"); /* FAKEMATCH: pinned register */
 
     entity->ext.slime.turnSurface = surface;
@@ -133,18 +132,10 @@ void Slime_BeginSurfaceTurn(struct EwramData_EntityData *entity, u8 surface, s32
     if (current > mask) entity->ext.slime.speed = __divsi3(current - mask, 4);
     else entity->ext.slime.speed = __divsi3(mask - current, 4);
     if (step == 0)
-    {
-        register s32 loaded asm("r0") = entity->ext.slime.speed; /* FAKEMATCH: pinned register */
-        velocity = loaded;
-        if (velocity < 0) loaded += 15;
-        entity->ext.slime.turnRate = loaded >> 4;
-    }
+        entity->ext.slime.turnRate = entity->ext.slime.speed / 16;
     else
-    {
         entity->ext.slime.turnRate = step;
-        velocity = entity->ext.slime.speed;
-    }
-    entity->ext.slime.speed = velocity + bias;
+    entity->ext.slime.speed += bias;
     if (previous < 0) entity->ext.slime.speed = -entity->ext.slime.speed;
     entity->subState = 1;
 }

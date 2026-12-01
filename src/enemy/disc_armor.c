@@ -422,12 +422,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
             entity->state = 5;
             entity->ext.discArmorDisc.orbitAngle = ArcTan2(
                 PixelDelta(entity->posX.part16.integer, owner->ext.discArmorHand.x),
-                ({
-                    s32 d_ = PixelDelta(entity->posY.part16.integer, owner->ext.discArmorHand.y);
-                    register s32 s_ asm("r0") = d_ << 16; /* FAKEMATCH */
-                    asm("" : "+r"(s_)); /* FAKEMATCH: shift temp of the s16 argument in r0 */
-                    s_ >> 16;
-                }));
+                entity->posY.part16.integer - INT_TOWARD_ZERO(owner->ext.discArmorHand.y));
             dx = (entity->posX.whole - (s32)owner->ext.discArmorHand.x) >> 16;
             dx *= dx;
             dy = (entity->posY.whole - owner->ext.discArmorHand.y) >> 16;

@@ -1336,9 +1336,9 @@ void Belmont_UpdateJumpSlide(struct EwramData_EntityData *entity)
             }
         case 3:
         {
-            register u8 *damage asm("r4")=&entity->attack; /* FAKEMATCH: pinned register */
-            s32 zero=0;
-            *damage=75;
+            s32 zero;
+            entity->attack=75;
+            zero=0;
             collision=Entity_MoveWithCollisionProfile(entity,sBelmontMoveProfile,4,0);
             if(!(collision & 8))
                 entity->posY.whole+=0x20000;
@@ -1362,7 +1362,7 @@ void Belmont_UpdateJumpSlide(struct EwramData_EntityData *entity)
             }
             if(--entity->timer==255)
             {
-                *damage=entity->ext.belmont.attackOff;
+                entity->attack=entity->ext.belmont.attackOff;
                 entity->state = BELMONT_STATE_COMBAT;
                 entity->stage=0;
                 entity->subState=0;

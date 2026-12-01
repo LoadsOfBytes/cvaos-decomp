@@ -828,6 +828,7 @@ void SoulMenu_DrawEquippedNames(struct SoulMenu *menu)
     u16 *dst;
     s32 j;
     s32 col;
+    u32 mask;
 
     equip = &gEwramData->playerStatus;
     col = 6;
@@ -865,11 +866,12 @@ void SoulMenu_DrawEquippedNames(struct SoulMenu *menu)
         { s32 x_ = col << 1; s32 y_ = (i << 1) + 3; asm("" : "+r"(y_)); y_ <<= 6; y_ += BG_MAP_VRAM; dst = (u16 *)(x_ + y_); } /* FAKEMATCH: opaque row keeps (row*2+3)<<6 unfolded */
         if (menu->cursor != i)
             pal = 0x3000;
-        { s32 m_ = 0xFFF; asm volatile("" : "+r"(m_)); for (j = 9; j >= 0; j--) /* FAKEMATCH: mask loaded per row (not hoisted) */
+        mask = 0xFFF;
+        for (j = 9; j >= 0; j--)
         {
-            *dst = (*dst & m_) | pal; asm("" :: "r"(text)); /* FAKEMATCH: text outlives, lowers its priority (r9) */
+            *dst = (*dst & mask) | pal; asm("" :: "r"(text)); /* FAKEMATCH: text outlives, lowers its priority (r9) */
             dst++;
-        } }
+        }
     }
 }
 

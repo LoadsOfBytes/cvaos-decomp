@@ -924,30 +924,12 @@ void DevilPart_Attach(struct EwramData_EntityData *entity, s32 partIndex, s32 an
         anglePart->targetSwingAngle = baseAngle + angleSpec;
 }
 
-/* Apply a hit to the Devil's owner at the struck part's position. */
-void DevilPart_OnHit(struct EwramData_EntityData *input, s32 source, u16 *collision)
+/* Flash the Devil, subtract the damage and start its death on zero HP. */
+static inline void Devil_ApplyResolvedDamage(struct EwramData_EntityData *owner, s32 damage)
 {
-    struct EwramData_EntityData *entity = input;
-    s32 attacker = source;
-    u16 *hit = collision;
-    register struct EwramData_EntityData *owner asm("r5") = entity->ext.jointPart.owner; /* FAKEMATCH: pinned register */
-    s32 oldX = owner->posX.whole;
-    s32 oldY = owner->posY.whole;
-    s16 damage;
-    s16 power;
-    owner->posX.whole = entity->posX.whole;
-    owner->posY.whole = entity->posY.whole;
-    power = Player_CalculateAttackPower(hit[2]);
-    damage = Hit_ResolveDamage(entity->ext.jointPart.owner, (struct EwramData_EntityData *)attacker, hit, power);
-    owner->posX.whole = oldX;
-    owner->posY.whole = oldY;
-    Entity_ShowDamage(entity, (s16)damage, 0);
-    owner = entity->ext.jointPart.owner;
     owner->hitFlashTimer = 8;
-    {
-    s32 hp = owner->hp - damage;
-    owner->hp = hp;
-    if ((s16)hp <= 0)
+    owner->hp -= damage;
+    if ((s16)owner->hp <= 0)
     {
         Enemy_DropRewards(owner);
         PlaySong(0x72);
@@ -957,6 +939,23 @@ void DevilPart_OnHit(struct EwramData_EntityData *input, s32 source, u16 *collis
         owner->subState = 0;
     }
 }
+
+/* Apply a hit to the Devil's owner at the struck part's position. */
+void DevilPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
+{
+    struct EwramData_EntityData *owner = entity->ext.jointPart.owner;
+    s32 oldX = owner->posX.whole;
+    s32 oldY = owner->posY.whole;
+    s32 damage;
+
+    owner->posX.whole = entity->posX.whole;
+    owner->posY.whole = entity->posY.whole;
+    damage = Player_CalculateAttackPower(hit[2]);
+    damage = Hit_ResolveDamage(entity->ext.jointPart.owner, (struct EwramData_EntityData *)attacker, hit, damage);
+    owner->posX.whole = oldX;
+    owner->posY.whole = oldY;
+    Entity_ShowDamage(entity, (s16)damage, 0);
+    Devil_ApplyResolvedDamage(entity->ext.jointPart.owner, (s16)damage);
 }
 
 /* Devil part update: follows its joint of the parent's skeleton, aims the

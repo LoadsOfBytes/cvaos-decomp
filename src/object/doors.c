@@ -59,13 +59,10 @@ void Gate_Draw(struct EwramData_EntityData *e)
             e->affine = 1;
             ObjAffine_Set(0, Sin(e->ext.gate.openAngle), 0x10000, e->flipX ^ 1, 0, e->ext.gateDraw.affine[0]);
             m = 0x1F;
-            
             e->affineIndex = ({ u32 b_ = e->ext.gateDraw.affine[0]; asm("" ::: "r0"); /* FAKEMATCH: forget r0 == mask so reload copies it from r8 */ b_; }) & m;
             Sprite_Draw(e);
             ObjAffine_Set(0, Sin(e->ext.gate.openAngle + 0x4000), 0x10000, e->flipX, 0, e->ext.gateDraw.affine[1]);
-            e->affineIndex = ({ u32 b_ = e->ext.gateDraw.affine[1]; b_; }) & m;
-            
-            asm("" :: "r"(m)); /* FAKEMATCH: lengthen mask life so zero wins r5 in local-alloc */
+            e->affineIndex = e->ext.gateDraw.affine[1] & m;
             d = (Sin(e->ext.gate.openAngle) << 5) - 0x10000;
             {
                 s32 v;
@@ -75,7 +72,6 @@ void Gate_Draw(struct EwramData_EntityData *e)
                 else
                     v = x + d;
                 e->posX.whole = v;
-                asm("" :: "r"(m)); /* FAKEMATCH: lengthen mask life so zero wins r5 in local-alloc */
             }
         }
         else

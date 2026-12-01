@@ -427,7 +427,6 @@ static inline void EmitDebris(struct EwramData_EntityData *parent, s32 x, s32 y,
         part->scrollWithBg = 1;
         part->drawFunc = Sprite_DrawEntity;
         part->timer = zero;
-        asm(""); /* FAKEMATCH: keeps jump2 from cross-jumping the two inlined copies */
     }
 }
 /**

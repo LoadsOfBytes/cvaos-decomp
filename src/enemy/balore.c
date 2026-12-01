@@ -34,13 +34,6 @@
 #include "constants/songs.h"
 #include "constants/hit_flags.h"
 
-/*
- * Balore_UpdateDeath calls ObjPalette_LoadRange with three arguments (the slot
- * is left in r3); the declaration in graphics.h has two. Same symbol under a
- * second name. (BaloreEye_Update uses ArcTan2Wide from syscalls.h.)
- */
-extern void ObjPalette_LoadRange3(s32 palette, u16 first, u16 count) asm("ObjPalette_LoadRange");
-
 void BaloreHandBHitBox_Update(struct EwramData_EntityData *entity);
 void BaloreHandB_Update(struct EwramData_EntityData *entity);
 void Balore_CreateIntro(struct EwramData_EntityData *entity);
@@ -856,14 +849,9 @@ void BaloreHand_Update(struct EwramData_EntityData *entity)
         break;
     case 2:
     {
-        /* follow the body's requested state */
-        u8 next = body->ext.balore.handCommand;
-        u8 test = next;
-
-        asm("" : "+r"(test)); /* FAKEMATCH */
-        if (test != 0 && test != entity->state)
+        if ((u8)body->ext.balore.handCommand != 0 && (u8)body->ext.balore.handCommand != entity->state)
         {
-            entity->state = next;
+            entity->state = (u8)body->ext.balore.handCommand;
             entity->subState = 0;
         }
         break;
@@ -1454,7 +1442,6 @@ void Balore_UpdateAttack(struct EwramData_EntityData *entity)
 }
 
 /* Boss part effect: sparks, debris bursts and a fading palette countdown. */
-static inline u8 *Slot(u8 *base, u32 i) { return base + i; }
 
 /**
  * @brief Death state (state 4): defeat sequence; returns nonzero when the
@@ -1467,7 +1454,6 @@ s32 Balore_UpdateDeath(struct EwramData_EntityData *entity)
     s32 a;
     u8 b;
     u8 idx;
-    u8 *p;
     s32 x, y;
 
     switch (entity->subState)
@@ -1555,16 +1541,15 @@ s32 Balore_UpdateDeath(struct EwramData_EntityData *entity)
         {
             entity->timer--;
             {
-                register u8 s asm("r3") = entity->basePalette; /* FAKEMATCH: pinned register */
+                u8 pal = entity->basePalette;
                 b = 7 - (*(vu8 *)&entity->timer >> 4);
-                idx = s - 10;
-            p = Slot(gEwramData->gameState.sharedObjPaletteVariants, idx); asm("" :: "r"(s)); /* FAKEMATCH: s keeps r3 busy, so reloads use r4 */
-            if (*p != b)
-            {
-                *p = b;
-                { s32 a_ = gEwramData->gameState.sharedObjPaletteSources[idx]; asm("" :: "r"(s)); ObjPalette_LoadRange3(a_, b, 1); } /* FAKEMATCH: same */
-            }
-            break;
+                idx = pal - 10;
+                if (gEwramData->gameState.sharedObjPaletteVariants[idx] != b)
+                {
+                    gEwramData->gameState.sharedObjPaletteVariants[idx] = b;
+                    ObjPalette_LoadRange((u8 *)gEwramData->gameState.sharedObjPaletteSources[idx], b, 1, pal);
+                }
+                break;
             }
         }
         entity->ext.balore.flags |= 4;

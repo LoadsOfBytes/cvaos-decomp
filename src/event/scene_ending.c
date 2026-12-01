@@ -848,21 +848,20 @@ struct EwramData_EntityData *EventSceneEnding_SpawnFastDriftFragment(u16 x, u16 
     struct FragmentFrames frames = sEventSceneEndingFragmentFrames;
     if (effect)
     {
-        u32 zero;
         effect->updateFunc = EventSceneEndingEffect_UpdateBallistic;
-        { u16 *px = &effect->posX.part16.integer; zero = 0; *px = x; }
+        effect->posX.part16.integer = x;
         effect->posY.part16.integer = y;
         effect->velX.whole = 0x60000;
-        effect->velY.whole = zero;
+        effect->velY.whole = 0;
         effect->accelX.whole = 0x800;
         effect->accelY.whole = -0x100;
         if (reverse)
         {
             effect->velX.whole = -effect->velX.whole;
+            effect->velY.whole = -effect->velY.whole;
             effect->accelX.whole = -effect->accelX.whole;
             effect->accelY.whole = -effect->accelY.whole;
         }
-        asm("" :: "r"(zero)); /* FAKEMATCH: keeps r3 live, so reload picks r5 */
         effect->timer = 64;
         effect->spriteLayer = 3;
         if (!alternate)

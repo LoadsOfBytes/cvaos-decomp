@@ -1034,18 +1034,15 @@ void GrahamSidePart_Update(struct EwramData_EntityData *entity)
     }
     if (owner)
     {
-        register s32 zero asm("r6"); /* FAKEMATCH: zero in r6 */
-        register u32 flags asm("r1"); /* FAKEMATCH: flags in r1 */
+        s32 zero;
         if (owner->enemyId != entity->enemyId)
         {
             entity->deleteRequested = 1;
             return;
         }
-        
-        flags = (u16)owner->ext.graham.flags;
         zero = 0;
-        entity->ext.graham.flags = flags;
-        if ((flags & m) && mode <= 0xDF)
+        entity->ext.graham.flags = owner->ext.graham.flags;
+        if ((entity->ext.graham.flags & 0x10) && mode <= 0xDF)
         {
             entity->state = 0xE0;
             entity->stage = zero;

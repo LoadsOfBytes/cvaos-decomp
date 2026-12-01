@@ -1817,7 +1817,6 @@ void SkillSlimeUse(struct EwramData_EntityData *entity)
             s32 c2;
             t = RandomNumberGenerator();
             c1 = 0x3FF;
-            asm("" : "+r"(c1)); /* FAKEMATCH: opaque constant */
             k = c1;
             asm("" : "+r"(k)); /* FAKEMATCH: opaque copy */
             t &= k;

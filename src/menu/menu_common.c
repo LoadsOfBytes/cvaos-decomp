@@ -1051,32 +1051,30 @@ void HudMap_DrawStatusConditionIcon(s32 x, s32 y)
 }
 
 /* Fill a 16-by-16 block at the top left of the 32-entry-wide BG map. The
- * inner countdown reuses index; next carries the following outer index. */
+ * column countdown reuses row; next carries the following row. */
 void HudMap_DrawTileBlock16(s32 base)
 {
     s32 y = 0;
-    s32 index = 0;
+    s32 row = 0;
     s32 x = 0;
     s32 vram = 0x600E000;
-    do
+nextRow:
     {
         u16 *map = (u16 *)(x + (y * 64 + vram));
-        s32 offset = index * 16;
+        s32 offset = row * 16;
         s32 tile;
         s32 next;
         y++;
-        asm("" : "+r"(y)); /* FAKEMATCH: keeps y * 64 (no strength reduction) */
-        next = index + 1;
-        /* Keep offset separate: agbcc otherwise reverses the adds operands. */
+        next = row + 1;
         tile = base + offset;
-        index = 15;
-        do
+        for (row = 15; row >= 0; row--)
         {
             *map = tile;
             map++;
             tile++;
-            index--;
-        } while (index >= 0);
-        index = next;
-    } while (index <= 15);
+        }
+        row = next;
+    }
+    if (row <= 15)
+        goto nextRow;
 }

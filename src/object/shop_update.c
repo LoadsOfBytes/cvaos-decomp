@@ -142,16 +142,12 @@ s32 Shop_Update(struct GameState *context)
         break;
     case 10:
         if (++gDisplayRegisters.bldY == 16) {
-            /* agbcc otherwise swaps the table/index registers. */
-            register struct BgMapMetadata **table asm("r0"); /* FAKEMATCH: pinned register */
-            s32 index;
             menu->state = menu->subState + 1;
             switch (gEwramData->gameState.language) {
-            case 2: table = sShopBgMaps; index = menu->subState + 2; break;
-            case 3: table = sShopBgMaps; index = menu->subState + 4; break;
-            default: table = sShopBgMaps; index = menu->subState; break;
+            case 2: BgMap_Setup(1, sShopBgMaps[menu->subState + 2], 0, 0); break;
+            case 3: BgMap_Setup(1, sShopBgMaps[menu->subState + 4], 0, 0); break;
+            default: BgMap_Setup(1, sShopBgMaps[menu->subState], 0, 0); break;
             }
-            BgMap_Setup(1, table[index], 0, 0);
             gDisplayRegisters.bgOfs[0].hOfs = 0;
             menu->subState = 0;
             menu->stage = 0;

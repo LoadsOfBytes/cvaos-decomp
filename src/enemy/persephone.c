@@ -372,7 +372,7 @@ void Persephone_UpdateAttack(struct EwramData_EntityData *entity)
         {
             entity->state = PERSEPHONE_STATE_WALK;
             entity->subState = 5;
-            do { entity->timer = 0; } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
+            entity->timer = 0;
             entity->velY.whole = speed3;
             entity->accelY.whole = 0x2800;
             break;

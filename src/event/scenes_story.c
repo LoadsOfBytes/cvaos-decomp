@@ -873,7 +873,7 @@ void EventSceneRescueYoko_Init(struct EwramData_EntityData *self)
         return;
     }
     Anim_StartIndexed(entity, 3, 0, 1);
-    do { Anim_Update(entity); } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
+    Anim_Update(entity);
     bg = &gEwramData->bgInfo[1];
     entity->posX.part16.integer = 0x48 - bg->xPos.part16.integer;
     entity->posY.part16.integer = 0xA0 - bg->yPos.part16.integer;
@@ -2471,7 +2471,7 @@ s32 EventSceneChaoticRealmMessages_Update(struct EwramData_EntityData *entity)
             goto end;
         }
         {
-            register u32 *p asm("r1") = &gEwramData->gameState.stateFlags; /* FAKEMATCH: pinned register */
+            u32 *p = &gEwramData->gameState.stateFlags;
             *p |= 1;
         }
         entity->state++;

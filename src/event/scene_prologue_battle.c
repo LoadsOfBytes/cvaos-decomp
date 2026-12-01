@@ -285,10 +285,10 @@ s32 EventScenePrologueBattle_Update(struct EwramData_EntityData *entity)
             stats = &gEwramData->playerStatus;
             entity->state = 0x80;
             SoulInventory_AddAmountToSoulTotal(0, 0, 1);
-            do { /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
+            {
                 if (stats->equippedRedSoul == 0)
                     stats->equippedRedSoul = 1;
-            } while (0);
+            }
             gEwramData->gameState.cameraScrollMinPriority = 0;
             gEwramData->playerState.player->palette = 0;
             EventScenePrologueBattle_EndParts(entity);

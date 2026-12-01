@@ -273,18 +273,14 @@ void NumberIndicator_DrawCentered(struct EwramData_EntityData *entity)
             s32 delta = -0x28000;
             for (; i < 11; i++)
             {
-                register s32 remainder asm("r0") = i % 4; /* FAKEMATCH: pinned register */
-                s32 row = (i >> 2) + 2;
-                remainder += row * 4;
-                if (*(base + remainder) != 12)
+                u8 *entry = &base[i % 4 + ((i >> 2) + 2) * 4];
+                if (*entry != 12)
                     entity->posX.whole += delta;
             }
         }
         for (i = 0; i < 11; i++)
         {
-            register s32 remainder asm("r1") = i % 4; /* FAKEMATCH: pinned register */
-            s32 row = (i >> 2) + 2;
-            u8 *entry = &entries[remainder + row * 4];
+            u8 *entry = &entries[i % 4 + ((i >> 2) + 2) * 4];
             *output = *entry;
             if (*entry != 12)
             {

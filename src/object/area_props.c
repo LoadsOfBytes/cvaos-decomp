@@ -109,7 +109,7 @@ u8 ArenaAnimatedProp_LoadGraphics(struct EwramData_EntityData *entity)
 
     if (gfx < 0)
         return 0;
-    entity->basePalette = ObjPalette_FindOrLoadVariant(sUnk_08209FD8, 3);
+    entity->basePalette = ObjPalette_FindOrLoadVariant(sAreaPropsPalette, 3);
     Sprite_Attach(entity, sCrusherArenaPropSpriteSheet, gfx, entity->basePalette);
     entity->drawFunc = Sprite_DrawEntity;
     return 1;
@@ -161,7 +161,7 @@ u8 FlickeringFlame_LoadGraphics(struct EwramData_EntityData *entity)
 
     if (gfx < 0)
         return 0;
-    entity->basePalette = ObjPalette_FindOrLoadVariant(sUnk_08209FD8, 7);
+    entity->basePalette = ObjPalette_FindOrLoadVariant(sAreaPropsPalette, 7);
     Sprite_Attach(entity, sFlickeringFlameSpriteSheet, gfx, entity->basePalette);
     entity->drawFunc = Sprite_DrawEntity;
     return 1;
@@ -446,7 +446,7 @@ u8 PopUpTrap_LoadGraphics(struct EwramData_EntityData *entity)
 
     if (gfx < 0)
         return 0;
-    entity->basePalette = ObjPalette_FindOrLoadVariant(sUnk_08209FD8, 2);
+    entity->basePalette = ObjPalette_FindOrLoadVariant(sAreaPropsPalette, 2);
     Sprite_Attach(entity, sArenaTrapSpriteSheet, gfx, entity->basePalette);
     entity->drawFunc = Sprite_DrawEntity;
     return 1;
@@ -594,7 +594,7 @@ u8 PopUpTrapSmall_LoadGraphics(struct EwramData_EntityData *entity)
 
     if (gfx < 0)
         return 0;
-    entity->basePalette = ObjPalette_FindOrLoadVariant(sUnk_08209FD8, 2);
+    entity->basePalette = ObjPalette_FindOrLoadVariant(sAreaPropsPalette, 2);
     Sprite_Attach(entity, sArenaTrapSpriteSheet, gfx, entity->basePalette);
     entity->drawFunc = Sprite_DrawEntity;
     return 1;
@@ -735,7 +735,7 @@ u8 PopUpTrapLarge_LoadGraphics(struct EwramData_EntityData *entity)
 
     if (gfx < 0)
         return 0;
-    entity->basePalette = ObjPalette_FindOrLoadVariant(sUnk_08209FD8, 2);
+    entity->basePalette = ObjPalette_FindOrLoadVariant(sAreaPropsPalette, 2);
     Sprite_Attach(entity, sArenaTrapSpriteSheet, gfx, entity->basePalette);
     entity->drawFunc = Sprite_DrawEntity;
     return 1;
@@ -794,8 +794,8 @@ u8 GardenAnimatedProp_LoadGraphics(struct EwramData_EntityData *entity)
 
     if (gfx < 0)
         return 0;
-    entity->basePalette = ObjPalette_FindOrLoadVariant(sUnk_0820A1C4, 1);
-    PaletteAnim_Start(sUnk_0820A1C4, sGardenAnimatedPropPaletteAnim, entity->basePalette);
+    entity->basePalette = ObjPalette_FindOrLoadVariant(sAreaPropsPalette2, 1);
+    PaletteAnim_Start(sAreaPropsPalette2, sGardenAnimatedPropPaletteAnim, entity->basePalette);
     Sprite_Attach(entity, sGardenAnimatedPropSpriteSheet, gfx, entity->basePalette);
     entity->drawFunc = Sprite_DrawEntity;
     return 1;
@@ -897,7 +897,7 @@ u8 DriftingClouds_LoadGraphics(struct EwramData_EntityData *entity)
 
     if (gfx < 0)
         return 0;
-    entity->basePalette = ObjPalette_FindOrLoadVariant(sUnk_0820A1C4, 0);
+    entity->basePalette = ObjPalette_FindOrLoadVariant(sAreaPropsPalette2, 0);
     Sprite_Attach(entity, sDriftingCloudsSpriteSheet, gfx, entity->basePalette);
     entity->drawFunc = Sprite_DrawEntity;
     return 1;
@@ -1195,7 +1195,7 @@ u8 JuliusArenaProp_LoadGraphics(struct EwramData_EntityData *entity)
 
     if (gfx < 0)
         return 0;
-    entity->basePalette = ObjPalette_FindOrLoadVariant(sUnk_0820A1C4, 9);
+    entity->basePalette = ObjPalette_FindOrLoadVariant(sAreaPropsPalette2, 9);
     Sprite_Attach(entity, sGardenPropSpriteSheet, gfx, entity->basePalette);
     entity->drawFunc = Sprite_DrawEntity;
     return 1;
@@ -1333,7 +1333,7 @@ u8 LeafSpawner_LoadGraphics(struct EwramData_EntityData *entity)
 
     if (gfx < 0)
         return 0;
-    entity->basePalette = ObjPalette_FindOrLoadVariant(sUnk_0820A1C4, 9);
+    entity->basePalette = ObjPalette_FindOrLoadVariant(sAreaPropsPalette2, 9);
     Sprite_Attach(entity, sGardenPropSpriteSheet, gfx, entity->basePalette);
     entity->drawFunc = Sprite_DrawEntity;
     return 1;
@@ -1379,7 +1379,7 @@ void JuliusArenaDebrisCreate(struct EwramData_EntityData *entity)
     memcpy(xs, sJuliusArenaDebrisXs, sizeof(xs));
     memcpy(ys, sJuliusArenaDebrisYs, sizeof(ys));
     memcpy(anims, sJuliusArenaDebrisAnims, sizeof(anims));
-    values = sUnk_08118674;
+    values = sJuliusArenaDebrisValues;
     if (((*ewramRef)->gameState.bossEventFlags & BOSS_DEFEATED_JULIUS) || !JuliusArenaDebris_LoadGraphics(entity))
     {
         EntityDelete(entity);
@@ -1498,7 +1498,7 @@ u8 JuliusArenaDebris_LoadGraphics(struct EwramData_EntityData *entity)
 
     if (gfx < 0)
         return 0;
-    entity->basePalette = ObjPalette_FindOrLoadVariant(sUnk_0820A1C4, 9);
+    entity->basePalette = ObjPalette_FindOrLoadVariant(sAreaPropsPalette2, 9);
     Sprite_Attach(entity, sGardenPropSpriteSheet, gfx, entity->basePalette);
     entity->drawFunc = Sprite_DrawEntity;
     return 1;
@@ -1781,7 +1781,7 @@ void SparkEmitter_SpawnFlyingSpark(struct EwramData_EntityData *entity)
     else
         child->velY.whole = -0x20000 - RandomNumberGenerator() % 0x10000;
     child->accelY.whole = 0x2800;
-    child->ext.raw.unk_4FC.whole = bg->xPos.whole;
+    child->ext.flyingSpark.spawnCameraX = bg->xPos.whole;
     child->scrollWithBg = 1;
     child->drawFunc = Sprite_DrawEntity;
     child->timer = 0x32;

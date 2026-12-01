@@ -189,7 +189,7 @@ void Player_ApplyJuliusStatGrowth(void)
     }
 }
 
-const u8 sUnk_080E1E1C[] = {
+const u8 sLinkPartnerGfx[] = {
     0x02, 0x25, 0x01, 0x01, 0xA8, 0x04, 0x16, 0x08, 0xAC, 0x24, 0x16, 0x08, 0xB0, 0x44, 0x16, 0x08, 
     0xB4, 0x64, 0x16, 0x08, 0xB8, 0x84, 0x16, 0x08, 0xBC, 0xA4, 0x16, 0x08, 0xC0, 0xC4, 0x16, 0x08, 
     0xC4, 0xE4, 0x16, 0x08, 0xC8, 0x04, 0x17, 0x08, 0xCC, 0x24, 0x17, 0x08, 0xD0, 0x44, 0x17, 0x08, 
@@ -214,7 +214,7 @@ void LinkPartner_Create(void)
     struct EwramData_EntityData *child;
 
     child = EntityCreateInRange(ENTITY_SLOT_PLAYER, ENTITY_SLOT_LINK_PARTNER, LinkPartner_Update);
-    gEwramData->playerState.blueSoulGfx = (u32) ObjGfx_LoadResource((u8 *)sUnk_080E1E1C, 0x10000);
+    gEwramData->playerState.blueSoulGfx = (u32) ObjGfx_LoadResource((u8 *)sLinkPartnerGfx, 0x10000);
     ObjPalette_LoadRange((u8 *)sSomaPalette, 6U, 1U, 3U);
     Sprite_Attach(child, (u8 *)sSomaSpriteSheet, (s32) gEwramData->playerState.blueSoulGfx, 3);
     child->spriteLayer = 0xF;
@@ -556,7 +556,7 @@ const struct JuliusSubweaponIconDefinition sJuliusSubweaponIcons[] = {
     },
 };
 
-const u8 sUnk_080E1F28[44] = {
+const u8 sLinkPartnerUnusedData[44] = {
     0xE8, 0x88, 0x30, 0x78, 0xC4, 0xB0, 0x78, 0x28, 0x00, 0x10, 0x00, 0x00, 0x00, 0x20, 0x00, 0x00, 
     0x00, 0x30, 0x00, 0x00, 0x00, 0xB0, 0x00, 0x00, 0x00, 0x80, 0x00, 0x00, 0x00, 0xE0, 0x00, 0x00, 
     0x00, 0x02, 0x00, 0x00, 0x54, 0x00, 0x00, 0x00, 0xFE, 0xFE, 0x04, 0x04, 
@@ -743,7 +743,7 @@ void JuliusCross_Update(struct EwramData_EntityData *entity)
             Hit_SetTimerOverride(1, 0x19);
 
             affineIndex = (u16) ObjAffine_Alloc(0);
-            if ((s32) (affineIndex << 0x10) >= 0)
+            if ((s16)affineIndex >= 0)
             {
                 entity->affineIndex = affineIndex;
                 entity->affine = 1;
@@ -1737,7 +1737,7 @@ s16 DebugPlatform_FloorCorrection(struct EwramData_EntityData *entity, s32 x, s3
 }
 
 /**
- * @brief Debug moving platform (callback table sUnk_080E1F74): register as
+ * @brief Debug moving platform (callback table sDebugPlatformCallbacks): register as
  * solid object and circle; free the slot when deactivated.
  */
 void DebugPlatform_Update(struct EwramData_EntityData *entity)
@@ -1755,7 +1755,7 @@ void DebugPlatform_Update(struct EwramData_EntityData *entity)
             entity->animFrame = 0;
             entity->scrollWithBg = 1;
             entity->drawFunc = Sprite_DrawEntity;
-            Player_RegisterSolidObject(entity, (void *)sUnk_080E1F74);
+            Player_RegisterSolidObject(entity, (void *)sDebugPlatformCallbacks);
             entity->roomActive = 1;
             entity->state += 1;
             /* fallthrough */

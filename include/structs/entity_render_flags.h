@@ -23,6 +23,9 @@ enum {
 #define ENTITY_RENDER_FLAGS_HIGH_ADDRESS(entity) \
     ((u8 *)(entity) + ENTITY_RENDER_FLAGS_OFFSET + 1)
 
+/* Bit of the low byte (offset 0x58) that holds flipX. */
+#define ENTITY_RENDER_FLIP_X 0x40
+
 #define ENTITY_RENDER_FLAGS16(entity) \
     (*(u16 *)((u8 *)(entity) + ENTITY_RENDER_FLAGS_OFFSET))
 

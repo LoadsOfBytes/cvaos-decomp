@@ -230,7 +230,7 @@ void EnemyBigGolemCreate(struct EwramData_EntityData *entity)
     }
     entity->hidden = 1;
     entity->animFrame = 0;
-    frozen = (u8)(*((u8 *)gEwramData + 0x8E) & 0x40);
+    frozen = (u8)(GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW);
     if (frozen)
     {
         /* same joint set-up as below; the ROM has it twice */

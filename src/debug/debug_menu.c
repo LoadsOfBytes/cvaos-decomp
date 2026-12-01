@@ -53,9 +53,9 @@ struct DebugNestedMenuTestDispatch sDebugNestedMenuTestDispatch[] = {
     }
 };
 
-const u8 sUnk_080e1fd4[] = { 0xF6, 0xE0, 0x14, 0x20 };
+const u8 sDebugMenuUnusedBox[] = { 0xF6, 0xE0, 0x14, 0x20 };
 
-struct NestedDebugMenuEntry sUnk_084F149C[] = {
+struct NestedDebugMenuEntry sDebugMenuBgItems[] = {
     [0] = {
         .label = "DISP TEST",
         .submenu = 0,
@@ -78,7 +78,7 @@ struct NestedDebugMenuEntry sUnk_084F149C[] = {
     }
 };
 
-struct NestedDebugMenuEntry sUnk_084F14CC[] = {
+struct NestedDebugMenuEntry sDebugMenuObjItems[] = {
     [0] = {
         .label = "DISP TEST",
         .submenu = 0,
@@ -91,7 +91,7 @@ struct NestedDebugMenuEntry sUnk_084F14CC[] = {
     }
 };
 
-struct NestedDebugMenuEntry sUnk_084F14E4[] = {
+struct NestedDebugMenuEntry sDebugMenuEtcItems[] = {
     [0] = {
         .label = "SIO TEST 0",
         .submenu = 0,
@@ -112,17 +112,17 @@ struct NestedDebugMenuEntry sUnk_084F14E4[] = {
 struct NestedDebugMenuEntry sNestedDebugMenuEntries[] = {
     [0] = {
         .label = "BG",
-        .submenu = sUnk_084F149C,
+        .submenu = sDebugMenuBgItems,
         .selectionId = 0xFE
     },
     [1] = {
         .label = "OBJ",
-        .submenu = sUnk_084F14CC,
+        .submenu = sDebugMenuObjItems,
         .selectionId = 0xFE
     },
     [2] = {
         .label = "ETC",
-        .submenu = sUnk_084F14E4,
+        .submenu = sDebugMenuEtcItems,
         .selectionId = 0xFE
     },
     [3] = {
@@ -176,7 +176,7 @@ s32 GameModeDebugNestedMenuUpdate(void)
             break;
 
         case 2:
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
             gEwramData->gameModeSubStage = 3;
             /* fallthrough */
         case 3:
@@ -263,7 +263,7 @@ s32 DebugMenu_Update(struct NestedDebugMenuState *menu, u16 tileIndex, u16 rowOf
             list = DebugMenu_GetCurrentList(menu);
             count = DebugMenu_CountEntries(list);
             cursor = &menu->cursors[menu->depth];
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
         }
     }
     if ((gEwramData->inputData.playerNewInput & 2) && (menu->depth > 0))
@@ -272,7 +272,7 @@ s32 DebugMenu_Update(struct NestedDebugMenuState *menu, u16 tileIndex, u16 rowOf
         list = DebugMenu_GetCurrentList(menu);
         count = DebugMenu_CountEntries(list);
         cursor = &menu->cursors[menu->depth];
-        DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
+        DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
     }
 
     for (i = 0; i < count; i++)

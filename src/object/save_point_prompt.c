@@ -25,6 +25,7 @@
 #include "text12.h"
 #include "data/data_0E5364.h"
 #include "data/data_118B48.h"
+#include "elevator_portal.h"
 #include "gba/memory.h"
 #include "entity_hit.h"
 #include "entity_common.h"
@@ -58,12 +59,52 @@ static inline s32 SpinningBladeNextStep(struct EwramData_EntityData *entity, s32
     return time;
 }
 
-#define OBJ19_STEP(entity, step)                                           \
+/** Init: graphics, affine slot, hitboxes, spin direction and the first step. */
+void SpinningBladeCreate(struct EwramData_EntityData *entity)
+{
+    u16 slot;
+    const struct SpinningBladeStep *motion;
+    if (!Entity_LoadGraphics(entity, sSpinningBladeGfx, sSpinningBladePalette, 0, sSpinningBladeSpriteSheet))
+    {
+        EntityDelete(entity);
+        return;
+    }
+    slot = ObjAffine_Alloc(1);
+    if ((s16)slot < 0)
+    {
+        EntityDelete(entity);
+        return;
+    }
+    entity->drawFunc = SpinningBlade_Draw;
+    entity->affineIndex = slot;
+    entity->affine = 1;
+    entity->spriteLayer = 10;
+    Hit_Enable(entity, 8, SpinningBlade_OnPlayerContact, SpinningBlade_OnHit);
+    HitBox_SetAttackRaw(entity, 0x0C0CFAFA);
+    HitBox_SetBodyRaw(entity, 0x0C0CFAFA);
+    entity->ext.spinningBlade.spin = 0x400;
+    entity->flipX = entity->spawnParam1;
+    entity->spawnParam1 = entity->flipX;
+    if (entity->spawnParam1 != 0) entity->ext.spinningBlade.spin = -entity->ext.spinningBlade.spin;
+    entity->spawnParam0 += 14;
+    motion = &sSpinningBladeSteps[entity->state];
+    entity->velX.whole = motion->velX;
+    entity->velY.whole = motion->velY;
+    if (entity->spawnParam1 != 0) entity->velX.whole = -entity->velX.whole;
+    if (motion->time == 0)
+        entity->ext.spinningBlade.stepTime = entity->spawnParam0 << 16;
+    else
+        entity->ext.spinningBlade.stepTime = motion->time;
+    entity->ext.spinningBlade.stepTime >>= 1;
+    entity->scrollWithBg = 1;
+}
+
+#define OBJ19_STEP(entity, step)                                         \
     {                                                                      \
         s32 time_;                                                         \
         entity->posX.whole += entity->velX.whole;                          \
         entity->posY.whole += entity->velY.whole;                          \
-        if ((s32)entity->ext.spinningBlade.stepTime > 0)                      \
+        if (entity->ext.spinningBlade.stepTime > 0)                           \
             { time_ = entity->ext.spinningBlade.stepTime - 0x10000; asm(""); } /* FAKEMATCH: empty asm keeps jump2 from cross-jumping the copies */ \
         else                                                               \
             time_ = SpinningBladeNextStep(entity, step);                        \
@@ -128,7 +169,7 @@ void SpinningBlade_Draw(struct EwramData_EntityData *entity)
 
 void ConveyorSwitchCreate(struct EwramData_EntityData *entity)
 {
-    if (!Entity_LoadGraphicsWide(entity, sConveyorSwitchGfx, sUnk_08209FD8, 1, sConveyorSwitchSpriteSheet))
+    if (!Entity_LoadGraphicsWide(entity, sConveyorSwitchGfx, sAreaPropsPalette, 1, sConveyorSwitchSpriteSheet))
     {
         EntityDelete(entity);
         return;
@@ -216,42 +257,42 @@ void SavePoint_ShowSavePromptLow(void)
         for (j = 0; j <= 4; j++)
             *first++ = (j + 0xAC) | (s16)0xE200;
         DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
-                           (u32 *)(VRAM_BASE + 0xE00E + ((y + 2) << 6)));
+                           (u32 *)(BG_SCREEN_ADDR(28) + 0xE + ((y + 2) << 6)));
     }
     {
         buf = (s16 *)gEwramData->sharedScratchBuffer;
         for (i = 0; i <= 4; i++)
             *buf++ = (i + 0xCC) | (s16)0xE200;
         DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
-                           (u32 *)(VRAM_BASE + 0xE00E + ((y + 3) << 6)));
+                           (u32 *)(BG_SCREEN_ADDR(28) + 0xE + ((y + 3) << 6)));
     }
     {
         buf = (s16 *)gEwramData->sharedScratchBuffer;
         for (i = 0; i <= 4; i++)
             *buf++ = (i + 0xB2) | (s16)0xE200;
         DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
-                           (u32 *)(VRAM_BASE + 0xE028 + ((y + 2) << 6)));
+                           (u32 *)(BG_SCREEN_ADDR(28) + 0x28 + ((y + 2) << 6)));
     }
     {
         buf = (s16 *)gEwramData->sharedScratchBuffer;
         for (i = 0; i <= 4; i++)
             *buf++ = (i + 0xD2) | (s16)0xE200;
         DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
-                           (u32 *)(VRAM_BASE + 0xE028 + ((y + 3) << 6)));
+                           (u32 *)(BG_SCREEN_ADDR(28) + 0x28 + ((y + 3) << 6)));
     }
     {
         buf = (s16 *)gEwramData->sharedScratchBuffer;
         for (i = 0; i <= 23; i++)
             *buf++ = (i + 0xA0) | (s16)0xE200;
         DmaQueue_DirectCopy(24, (u32 *)gEwramData->sharedScratchBuffer,
-                           (u32 *)(VRAM_BASE + 0xE014 + (y << 6)));
+                           (u32 *)(BG_SCREEN_ADDR(28) + 0x14 + (y << 6)));
     }
     {
         buf = (s16 *)gEwramData->sharedScratchBuffer;
         for (i = 0; i <= 23; i++)
             *buf++ = (i + 0xC0) | (s16)0xE200;
         DmaQueue_DirectCopy(24, (u32 *)gEwramData->sharedScratchBuffer,
-                           (u32 *)(VRAM_BASE + 0xE014 + ((y + 1) << 6)));
+                           (u32 *)(BG_SCREEN_ADDR(28) + 0x14 + ((y + 1) << 6)));
     }
 }
 
@@ -262,7 +303,7 @@ void SavePoint_ShowSavePromptLow(void)
 void SavePoint_ShowSavePrompt(void)
 {
     s32 y = 5;
-    u32 base = 0x0600E000;
+    u32 base = BG_SCREEN_ADDR_INT(28);
     s32 i;
     s16 *buf;
 
@@ -281,35 +322,35 @@ void SavePoint_ShowSavePrompt(void)
         for (i = 0; i <= 4; i++)
             *buf++ = (i + 0xAC) | (s16)0xE200;
         DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
-                           (u32 *)(VRAM_BASE + 0xE010 + ((y + 3) << 6)));
+                           (u32 *)(BG_SCREEN_ADDR(28) + 0x10 + ((y + 3) << 6)));
     }
     {
         buf = (s16 *)gEwramData->sharedScratchBuffer;
         for (i = 0; i <= 4; i++)
             *buf++ = (i + 0xCC) | (s16)0xE200;
         DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
-                           (u32 *)(VRAM_BASE + 0xE010 + ((y + 4) << 6)));
+                           (u32 *)(BG_SCREEN_ADDR(28) + 0x10 + ((y + 4) << 6)));
     }
     {
         buf = (s16 *)gEwramData->sharedScratchBuffer;
         for (i = 0; i <= 4; i++)
             *buf++ = (i + 0xB2) | (s16)0xE200;
         DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
-                           (u32 *)(VRAM_BASE + 0xE028 + ((y + 3) << 6)));
+                           (u32 *)(BG_SCREEN_ADDR(28) + 0x28 + ((y + 3) << 6)));
     }
     {
         buf = (s16 *)gEwramData->sharedScratchBuffer;
         for (i = 0; i <= 4; i++)
             *buf++ = (i + 0xD2) | (s16)0xE200;
         DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
-                           (u32 *)(VRAM_BASE + 0xE028 + ((y + 4) << 6)));
+                           (u32 *)(BG_SCREEN_ADDR(28) + 0x28 + ((y + 4) << 6)));
     }
     {
         buf = (s16 *)gEwramData->sharedScratchBuffer;
         for (i = 0; i <= 23; i++)
             *buf++ = (i + 0xA0) | (s16)0xE200;
         DmaQueue_DirectCopy(24, (u32 *)gEwramData->sharedScratchBuffer,
-                           (u32 *)(VRAM_BASE + 0xE014 + (y << 6)));
+                           (u32 *)(BG_SCREEN_ADDR(28) + 0x14 + (y << 6)));
     }
     {
         buf = (s16 *)gEwramData->sharedScratchBuffer;
@@ -662,7 +703,7 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
         if (SAVE_POINT_SAVE_DONE(entity) != 1)
             break;
         SavePoint_SpawnOrbitLights(entity);
-        BgPalette_LoadRange(sUnk_08119898 + 0x378, 0xC, 2, 2);
+        BgPalette_LoadRange(sSavePointBgResource + 0x378, 0xC, 2, 2);
         entity->state++;
         PlaySong(0xF6);
         break;
@@ -748,8 +789,8 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
         u8 *blink = &SAVE_POINT_BLINK(entity);
         *blink = 1 - *blink;
         if (*blink)
-            BgPalette_LoadRange(sUnk_08119898 + 0x378, 0xA, 2, 2);
+            BgPalette_LoadRange(sSavePointBgResource + 0x378, 0xA, 2, 2);
         else
-            BgPalette_LoadRange(sUnk_08119898 + 0x378, 2, 2, 2);
+            BgPalette_LoadRange(sSavePointBgResource + 0x378, 2, 2, 2);
     }
 }

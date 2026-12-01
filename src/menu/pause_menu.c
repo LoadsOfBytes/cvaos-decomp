@@ -819,7 +819,7 @@ struct SoulTypeIcons
     s16 scale;         /* 0x2E */
     u8 pad_30[8];
     u8 keepSelection;  /* 0x38: the next turn keeps sel (then cleared) */
-    u8 unk_39;         /* 0x39 */
+    u8 unused_39;      /* 0x39: cleared, never read */
     u8 pad_3A[6];
     s32 posX;          /* 0x40 */
     s32 posY;          /* 0x44 */
@@ -867,7 +867,7 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
         e->acc[1] = 0;
         e->acc[2] = 0;
         e->dir = 0x8000;
-        e->unk_39 = 0;
+        e->unused_39 = 0;
     case 2:
     case 3:
         if (e->state == 3)

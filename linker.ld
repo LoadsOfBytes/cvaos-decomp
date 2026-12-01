@@ -147,7 +147,6 @@ SECTIONS {
         src/object/decoration_boss_rush.o(.text);
         src/object/roller.o(.text);
         src/object/elevator_portal.o(.text);
-        src/object/spinning_blade_create.o(.text);
         src/object/save_point_prompt.o(.text);
         src/object/save_point.o(.text);
         src/object/warp_room.o(.text);
@@ -212,7 +211,6 @@ SECTIONS {
         src/enemy/kyoma_demon_attack.o(.text);
         src/enemy/gladiator.o(.text);
         src/enemy/chaos.o(.text);
-        src/enemy/erinys.o(.text);
         src/enemy/tsuchinoko.o(.text);
         src/enemy/sky_fish.o(.text);
         src/enemy/big_golem.o(.text);

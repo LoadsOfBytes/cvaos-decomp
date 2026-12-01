@@ -95,7 +95,7 @@ void Chaos2_StepPaletteSequence(struct EwramData_EntityData *);
 void Chaos2_SpawnShot(struct EwramData_EntityData *, s32, s32, s32);
 void Chaos2_SummonPart(struct EwramData_EntityData *, s32, s32, s32, s32);
 void Chaos2_SpawnEffectAbove(struct EwramData_EntityData *, s32);
-void Chaos_StartPaletteSequence(struct EwramData_EntityData *entity, s32 sequence);
+void Chaos_StartPaletteSequence(struct EwramData_EntityData *entity, u8 *sequence);
 void Chaos2_CreatePart(struct EwramData_EntityData *core, s32 x, s32 y, s32 mirror);
 void Chaos2_CreateSnake(struct EwramData_EntityData *core, s32 x, s32 y, s32 unused);
 void Chaos2_SpawnSpinningDebris(struct EwramData_EntityData *, s32, s32);
@@ -509,7 +509,8 @@ struct EwramData_EntityData *Chaos_CreateOuterRing(struct EwramData_EntityData *
     ring->basePalette = data->palette;
     Sprite_Attach(ring, sChaosSpriteSheet, graphics, ring->basePalette);
     ring->animFrame = 0;
-    if ((s32)((slot = ObjAffine_Alloc(1)) << 16) < 0)
+    slot = ObjAffine_Alloc(1);
+    if ((s16)slot < 0)
     {
         EntityDelete(ring);
         return NULL;
@@ -594,7 +595,8 @@ struct EwramData_EntityData *Chaos_CreateInnerRing(struct EwramData_EntityData *
     ring->basePalette = data->palette;
     Sprite_Attach(ring, sChaosSpriteSheet, graphics, ring->basePalette);
     ring->animFrame = 1;
-    if ((s32)((slot = ObjAffine_Alloc(1)) << 16) < 0)
+    slot = ObjAffine_Alloc(1);
+    if ((s16)slot < 0)
     {
         EntityDelete(ring);
         return NULL;
@@ -1885,7 +1887,7 @@ void Chaos2_UpdateAttack(struct EwramData_EntityData *core)
         {
             core->subState = 1;
             data->count = 0;
-            Chaos_StartPaletteSequence(core, (s32)sChaos2PaletteSequence2);
+            Chaos_StartPaletteSequence(core, sChaos2PaletteSequence2);
             core->timer = 0x38;
             if (!(RandomNumberGenerator() & 1))
                 SPIN_SPEED(core) = 0x1556;
@@ -1896,7 +1898,7 @@ void Chaos2_UpdateAttack(struct EwramData_EntityData *core)
         else if (data->summoned == 0)
         {
             core->subState = 10;
-            Chaos_StartPaletteSequence(core, (s32)sChaos2PaletteSequence3);
+            Chaos_StartPaletteSequence(core, sChaos2PaletteSequence3);
             core->timer = 0;
         }
         else
@@ -1977,7 +1979,7 @@ void Chaos2_UpdateIntro(struct EwramData_EntityData *core)
         core->stage = 0;
         gEwramData->startPauseEnabled = 0;
         core->timer = 0;
-        Chaos_StartPaletteSequence(core, (s32)sChaos2PaletteSequence1);
+        Chaos_StartPaletteSequence(core, sChaos2PaletteSequence1);
         gEwramData->gameState.stateFlags |= STATE_HUD_HIDDEN;
         break;
     case 1:
@@ -2743,12 +2745,12 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
     u16 t3[8][3];
     u8 *trail;
 
-    memcpy(t8, sUnk_08119264, 8);
-    memcpy(t0, sUnk_0811926C, 0x14);
-    memcpy(t1, sUnk_08119280, 0x20);
-    memcpy(t1b, sUnk_081192A0, 0x20);
-    memcpy(t2, sUnk_081192C0, 0x30);
-    memcpy(t3, sUnk_081192C0, 0x30);
+    memcpy(t8, sChaos2SnakeUnusedBytes, 8);
+    memcpy(t0, sChaos2SnakePath0, 0x14);
+    memcpy(t1, sChaos2SnakePath1, 0x20);
+    memcpy(t1b, sChaos2SnakeUnusedPath, 0x20);
+    memcpy(t2, sChaos2SnakePath2, 0x30);
+    memcpy(t3, sChaos2SnakePath2, 0x30);
     trail = (u8 *)e->ext.chaosSnake.trail;
 
     if (e->state == 0)
@@ -3691,17 +3693,17 @@ void EnemyChaos2Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief A6F58 | Reset fields 0x4FC..0x504 of the linked entity (unk_504)
- * and store sequence in its 0x508.
+ * @brief A6F58 | Start a palette sequence of the second form: reset the step,
+ * frame time and done flag in its data block and store the sequence.
  */
-void Chaos_StartPaletteSequence(struct EwramData_EntityData *entity, s32 sequence)
+void Chaos_StartPaletteSequence(struct EwramData_EntityData *entity, u8 *sequence)
 {
-    struct EwramData_EntityData *controller = entity->ext.chaos.data.ptr;
+    struct Chaos2Data *data = (struct Chaos2Data *)entity->ext.chaos.data.value;
 
-    controller->ext.raw.unk_4FC.whole = 0;
-    controller->ext.raw.unk_500.whole = 0;
-    controller->ext.raw.unk_504.whole = 0;
-    controller->ext.raw.unk_508.whole = sequence;
+    data->paletteStep = 0;
+    data->paletteFrameTime = 0;
+    data->paletteSequenceDone = 0;
+    data->paletteSequence = sequence;
 }
 
 /**
@@ -3825,7 +3827,7 @@ u8 EnemyChaos2Create(struct EwramData_EntityData *entity)
         data->graphics = graphics;
         data->palette = ObjPalette_FindOrLoadVariant(sChaosPalette, 2);
         data->palette2 = ObjPalette_FindOrLoadVariant(sChaosPalette, 3);
-        Chaos_StartPaletteSequence(entity, (s32)sChaos2PaletteSequence0);
+        Chaos_StartPaletteSequence(entity, sChaos2PaletteSequence0);
         Sprite_Attach(entity, sChaos2SpriteSheet, graphics, entity->basePalette);
         entity->drawFunc = Sprite_DrawEntity;
         return 1;

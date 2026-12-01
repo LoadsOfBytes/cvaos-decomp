@@ -139,7 +139,7 @@ void KyomaDemon_UpdateLurk(struct EwramData_EntityData *entity)
         entity->hidden = 0;
         if (ew->playerState.player->ext.player.actionFlags & 2)
         {
-            Anim_Start(entity, (struct AnimScript *)(sUnk_08528340 + 0x24), 0, 0);
+            Anim_Start(entity, (struct AnimScript *)sKyomaDemonEmergeAnimScript, 0, 0);
             entity->subState = one;
             break;
         }

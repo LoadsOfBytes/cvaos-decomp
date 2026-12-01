@@ -585,7 +585,8 @@ struct EwramData_EntityData *PeepingEye_CreateChainLink(struct EwramData_EntityD
         if (index == 5)
         {
             u16 slot;
-            if ((s32)((slot = ObjAffine_Alloc(1)) << 16) < 0)
+            slot = ObjAffine_Alloc(1);
+            if ((s16)slot < 0)
             {
                 EntityDelete(link);
                 return; /* the original leaves the return value undefined here */

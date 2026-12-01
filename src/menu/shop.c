@@ -323,7 +323,7 @@ void Shop_DrawList(struct GameState *owner, struct EwramData_EntityData *menu, s
     if (list->count == 0)
     {
         HudMap_ClearTilesLeft(0xC, 6, 2);
-        EntityDelete((struct EwramData_EntityData *)((u8 *)gEwramData + 0xEB0));
+        EntityDelete(&gEwramData->entityData[19]);
         Text12_ClearRegion();
         for (i = 0; i < 6; i++)
         {
@@ -657,7 +657,7 @@ void Shop_OpenList(struct GameState *shop, struct EwramData_EntityData *page)
     u8 *list;
 
     stats = &gEwramData->playerStatus;
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
     HudMap_PrintNumber(0x11, 9, stats->currentGold, 6, 6, 0);
     Menu_DrawAttackDefense(0x16, 2);
     Menu_DrawCurrentStats(0x16, 4);
@@ -683,7 +683,7 @@ void Shop_OpenList(struct GameState *shop, struct EwramData_EntityData *page)
     if (page->state == 2)
     {
         Shop_BuildSellList(shop, page, stats);
-        Shop_DrawList(shop, page, stats, (struct ShopList *)((u8 *)gEwramData + 0x135F4), 3);
+        Shop_DrawList(shop, page, stats, (struct ShopList *)(gEwramData->sharedScratchBuffer + 0x200), 3);
     }
     else
     {

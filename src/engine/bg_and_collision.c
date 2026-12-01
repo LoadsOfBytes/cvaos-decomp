@@ -110,7 +110,7 @@ u16* BgCmdBuffer_WriteString(u16 tileIndex, u16 rowOffset, u8 tileInfo, const u8
         *strDst++ = tile;
     }
 
-    vramTileBase = (u32)(VRAM_BASE + 0xE000) + (tileIndex * sizeof(u16));
+    vramTileBase = (u32)(BG_SCREEN_ADDR(28)) + (tileIndex * sizeof(u16));
     if (gDisplayRegisters.bgCnt[0] & (BGCNT_SIZE_512x256 << BGCNT_SCREEN_SIZE_SHIFT))
     {
         vramAddr = vramTileBase + (rowOffset << 7);
@@ -199,7 +199,7 @@ u16* BgCmdBuffer_WriteNumber(u16 tileIndex, u16 rowOffset, u8 palNum, s32 numCha
         valDst -= 1;
     }
 
-    vramTileBase = (u32)(VRAM_BASE + 0xE000) + (tileIndex * sizeof(u16));
+    vramTileBase = (u32)(BG_SCREEN_ADDR(28)) + (tileIndex * sizeof(u16));
     if (gDisplayRegisters.bgCnt[0] & (BGCNT_SIZE_512x256 << BGCNT_SCREEN_SIZE_SHIFT))
     {
         vramAddr = vramTileBase + (rowOffset << 7);
@@ -262,7 +262,7 @@ u16* BgCmdBuffer_WriteString_Duplicate(u16 tileIndex, u16 rowOffset, u8 tileInfo
         *strDst++ = tile;
     }
 
-    vramTileBase = (u32)(VRAM_BASE + 0xE000) + (tileIndex * sizeof(u16));
+    vramTileBase = (u32)(BG_SCREEN_ADDR(28)) + (tileIndex * sizeof(u16));
     if (gDisplayRegisters.bgCnt[0] & (BGCNT_SIZE_512x256 << BGCNT_SCREEN_SIZE_SHIFT))
     {
         vramAddr = vramTileBase + (rowOffset << 7);

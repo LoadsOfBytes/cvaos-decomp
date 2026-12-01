@@ -536,6 +536,7 @@ union EntityWork {
     struct BossPickupWork bossPickup;
     struct BossPickupParticleWork bossPickupParticle;
     struct LayerObjectWork layerObject;
+    struct FlyingSparkWork flyingSpark;
     struct MinotaurWork minotaur;
     struct MinotaurAxeWork minotaurAxe;
     struct MinotaurTrailWork minotaurTrail;
@@ -543,6 +544,8 @@ union EntityWork {
     struct StolasEffectWork stolasEffect;
     struct WormWork worm;
     struct RedSoulWork redSoul;
+    struct RedSoulTrailWork redSoulTrail;
+    struct AxeArmorTrailWork axeArmorTrail;
     struct RedSoulAnchorWork redSoulAnchor;
     struct DollWork doll;
     struct DollPartWork dollPart;
@@ -660,6 +663,7 @@ union EntityWork {
     struct WhiteDragonAimWork whiteDragonAim;
     struct WhiteDragonSegmentWork whiteDragonSegment;
     struct WhiteDragonChargeWork whiteDragonCharge;
+    struct Event15Work event15;
     struct Event23Work event23;
     struct Event24Work event24;
     struct Event26Work event26;
@@ -1122,7 +1126,7 @@ struct GameState {
     /* 0x000A1 */ u8 difficultyMode:4;
     /* 0x000A2 */ u8 slotLinks[2]; /* [0] source slot + 1 of a copy, [1] copy slot + 1 of a source */
     /* 0x000A4 */ u8 saveCharacter; /* playerStatus.currentCharacter at save time */
-    /* 0x000A5 */ u8 unk_A5; /* playerStatus.unk_13267 at save time */
+    /* 0x000A5 */ u8 saveUnused; /* playerStatus.unused_13267 at save time */
     /* 0x000A6 */ u16 saveMapCompletionTenths; /* Map_GetCompletionTenths at save time */
     /* 0x000A8 */ u32 saveGold; /* playerStatus.currentGold at save time */
     /* 0x000AC */ u32 inGameTimer;
@@ -1218,7 +1222,7 @@ struct SaveHeader {
     /* 0x0E */ u8 sourceSlotLink; /* gameState.slotLinks[0] */
     /* 0x0F */ u8 copySlotLink; /* gameState.slotLinks[1] */
     /* 0x10 */ u8 character; /* gameState.saveCharacter */
-    /* 0x11 */ u8 unk_31; /* gameState.unk_A5 */
+    /* 0x11 */ u8 unused_11; /* gameState.saveUnused (never read) */
     /* 0x12 */ u16 mapCompletionTenths; /* gameState.saveMapCompletionTenths */
     /* 0x14 */ u32 gold; /* gameState.saveGold */
     /* 0x18 */ u32 playTime; /* frames (gameState.inGameTimer); 0 = slot unused */
@@ -1275,8 +1279,8 @@ struct PlayerState {
     /* 0x131E0 */ s32 knockbackVelocityX; /* 16.16 velocity applied for hitReaction 3 */
     /* 0x131E4 */ s32 knockbackVelocityY; /* 16.16 velocity applied for hitReaction 3 */
     /* 0x131E8 */ u8 pad_131E8[0x131EA - 0x131E8];
-    /* 0x131EA */ u16 unk_131EA;
-    /* 0x131EC */ u16 unk_131EC;
+    /* 0x131EA */ u16 unused_131EA; /* set to 0x100 by the debug tests only, never read */
+    /* 0x131EC */ u16 unused_131EC;
     /* 0x131EE */ s16 currentATK;
     /* 0x131F0 */ s16 currentDEF;
     /* 0x131F2 */ s16 currentStats[4]; // 0: STR, 1: CON, 2: INT, 3: LCK
@@ -1317,7 +1321,7 @@ struct PlayerStatus {
     /* 0x13260 */ u32 soulStateFlags; /* active soul states (Player_TestSoulStateFlags), e.g. 0x200 bat form */
     /* 0x13264 */ u16 totalNbrSoulsCollected;
     /* 0x13266 */ u8 currentCharacter; // 0: Soma, >= 1: Julius 
-    /* 0x13267 */ u8 unk_13267;
+    /* 0x13267 */ u8 unused_13267; /* never written by the game code; copied into the save header */
     /* 0x13268 */ u8 equippedWeapon;
     /* 0x13269 */ u8 equippedRedSoul;
     /* 0x1326A */ u8 equippedBlueSoul;
@@ -1470,13 +1474,23 @@ struct ObjGfxFrameResource {
     void *compressedData;
 }; /* size = 0x8*/
 
-struct EwramData_unk19404 {
-    u8 unk_0;
-    u8 unk_1;
-    u8 unk_2;
-    u8 unk_3;
-    struct ObjGfxFrameResource *unk_4[1]; // TODO: should this be a struct EwramData_unk19404* ?
-    u8 pad_8[0x2010 - 0x8];
+/* Type 3 frame set resource: header like a type 2 frame list, then the
+ * frame resources (raw or LZ77, struct ObjGfxFrameResource). */
+struct ObjGfxFrameSet {
+    u8 kind;
+    u8 frameCount;
+    u8 listInfo[2]; /* copied to objGfxSetListHeader[1..2]; not read */
+    struct ObjGfxFrameResource *frames[6]; /* frameCount entries (at most 6 buffers) */
+};
+
+/* One frame of the decompressed frame set: resource header (kind 0) and its
+ * tiles. */
+struct ObjGfxFrameBuffer {
+    u8 kind;
+    u8 bitsPerPixel;
+    u8 widthTiles;
+    u8 heightTiles;
+    u8 tiles[0x2010 - 0x4];
 }; /* size = 0x2010 */
 
 struct LinkSendPlayerRecord {
@@ -1653,7 +1667,7 @@ struct EwramData {
     /* 0x0FEC4 */ struct ObjGfxEntry objGfx[0x10];
     /* 0x10004 */ s32 objGfxSaved; /* nonzero while ObjGfx_SaveState holds a backup */
     /* 0x10008 */ u8 objGfxBackup[0x10150 - 0x10008]; /* objGfx copy (0x140 used) */
-    /* 0x10150 */ struct EwramData_unk19404 *objGfxSetBackup;
+    /* 0x10150 */ struct ObjGfxFrameSet *objGfxSetBackup;
     /* 0x10154 */ u8 objGfxSetListBackup[0x10170 - 0x10154];
     /* 0x10170 */ struct SpriteSlot spriteSlots[0xF0];
 
@@ -1667,8 +1681,8 @@ struct EwramData {
     /* 0x11590 */ s32 singleSpriteX;
     /* 0x11594 */ s32 singleSpriteY;
     /* 0x11598 */ s32 *textTileBuffer;
-    /* 0x1159C */ u16 unk_1159C;
-    /* 0x1159E */ u16 unk_1159E;
+    /* 0x1159C */ u16 unused_1159C; /* set to 0x100 by Text_Initialize, never read */
+    /* 0x1159E */ u16 unused_1159E;
     /* 0x115A0 */ u16 text12Column;
     /* 0x115A2 */ u16 text12Row;
     /* 0x115A4 */ u16 text12ColumnPixelOffset;
@@ -1739,8 +1753,8 @@ struct EwramData {
     /* 0x153F8 */ u8 gfxDecompTiles[1]; /* ... followed by the tile data */
     /* 0x153F9 */ u8 pad_153F9[0x19404 - 0x153F9];
 
-    /* 0x19404 */ struct EwramData_unk19404 objGfxFrameBuffers[6];
-    /* 0x25464 */ struct EwramData_unk19404 *objGfxSet; /* frame set currently decompressed (kind 2) */
+    /* 0x19404 */ struct ObjGfxFrameBuffer objGfxFrameBuffers[6];
+    /* 0x25464 */ struct ObjGfxFrameSet *objGfxSet; /* frame set currently decompressed (kind 2) */
     /* 0x25468 */ u8 objGfxSetList; /* type-2-style header + objGfxSetFrames form a frame list */
     /* 0x25469 */ u8 objGfxSetListHeader[0x2546C - 0x25469];
     /* 0x2546C */ void *objGfxSetFrames[6]; /* &objGfxFrameBuffers[i] */
@@ -1759,5 +1773,15 @@ struct EwramData {
 }; /* size = 0x25554 */
 
 extern struct EwramData *gEwramData;
+
+/*
+ * The game-state bitfield byte at EWRAM offset 0x8E (unk_8E_0 ..
+ * bestiaryPreview, unk_8E_7) read as a whole byte. Code that keeps the masked
+ * value (frozen = ... & GAME_STATE_BESTIARY_PREVIEW) reads it this way; the
+ * bitfield would yield 0 / 1 and change the generated code. ew is a
+ * struct EwramData pointer.
+ */
+#define GAME_STATE_BYTE_8E(ew) (*((u8 *)(ew) + 0x8E))
+#define GAME_STATE_BESTIARY_PREVIEW 0x40 /* gameState.bestiaryPreview */
 
 #endif /* EWRAM_STRUCTS_H */

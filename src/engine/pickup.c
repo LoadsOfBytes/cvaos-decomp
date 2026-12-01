@@ -1,6 +1,5 @@
 /*
  * Item lookup by global id, MP restore, the mana / gold / item pickups and collecting them.
- * Built with -fno-cse-skip-blocks (Pickup_Collect needs it; the rest compiles the same either way).
  */
 #include "structs/ewram.h"
 #include "core.h"
@@ -345,8 +344,8 @@ static inline void *GlobalInfo(s32 id)
     {
         id--;
         if (id <= 31) record = sConsumableInfo + id * 16;
-        else if (id <= 90) record = sUnk_085059BC + id * 28;
-        else if (id <= 135) record = sUnk_08505C94 + id * 20;
+        else if (id <= 90) record = sWeaponInfoByGlobalId + id * 28;
+        else if (id <= 135) record = sArmorInfoByGlobalId + id * 20;
     }
     return record;
 }
@@ -427,9 +426,6 @@ done:
 /**
  * @brief Apply the pickup type reward, inventory limits, messages, effects and
  * persistence flags; retain the full-inventory path that cancels deletion.
- *
- * Needs -fno-cse-skip-blocks (Makefile): the target reloads the inventory
- * count after the 0x4EF test.
  */
 void Pickup_Collect(struct EwramData_EntityData *e)
 {
@@ -550,7 +546,7 @@ void Pickup_Collect(struct EwramData_EntityData *e)
                 Player_SetAbility(soul, 1);
         }
         else
-            Effect_SpawnAttachedAnimation(*(struct EwramData_EntityData **)((u8 *)gEwramData + 0x13110), 12, 6, 0, 0xFFF00000);
+            Effect_SpawnAttachedAnimation(gEwramData->playerState.player, 12, 6, 0, 0xFFF00000);
         SoulInventory_AddAmountToSoulTotal(kind, soul, 1);
         SoulInventory_AddCollectedTotal(1);
         Hud_ShowSoulAcquiredMessage(soul, kind, isNew);

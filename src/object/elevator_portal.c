@@ -46,7 +46,7 @@ void ChaoticRealmPortalOrbiter_Update(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
     if (entity->state == 0)
     {
-        if (!Entity_LoadGraphics(entity, sChaoticRealmPortalGfx, sUnk_0820A1C4, 8, sChaoticRealmPortalSpriteSheet)) { EntityDelete(entity); return; }
+        if (!Entity_LoadGraphics(entity, sChaoticRealmPortalGfx, sAreaPropsPalette2, 8, sChaoticRealmPortalSpriteSheet)) { EntityDelete(entity); return; }
         entity->animFrame = 1;
         entity->spriteLayer = 31;
         entity->state = 1;
@@ -60,7 +60,7 @@ void ChaoticRealmPortalOrbiter_Update(struct EwramData_EntityData *entity)
 void ChaoticRealmPortalCreate(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *child;
-    if (!Entity_LoadGraphics(entity, sChaoticRealmPortalGfx, sUnk_0820A1C4, 8, sChaoticRealmPortalSpriteSheet))
+    if (!Entity_LoadGraphics(entity, sChaoticRealmPortalGfx, sAreaPropsPalette2, 8, sChaoticRealmPortalSpriteSheet))
     {
         EntityDelete(entity);
         return;
@@ -366,7 +366,7 @@ void ElevatorCreate(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *e;
     struct BgLayerState *bg;
 
-    if (!Entity_LoadGraphics(entity, sElevatorGfx, sUnk_08209FD8, 4, sElevatorSpriteSheet))
+    if (!Entity_LoadGraphics(entity, sElevatorGfx, sAreaPropsPalette, 4, sElevatorSpriteSheet))
     {
         EntityDelete(entity);
         return;
@@ -401,7 +401,7 @@ void ElevatorCreate(struct EwramData_EntityData *entity)
     e = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ElevatorFollower_Update);
     if (e != NULL)
     {
-        if (!Entity_LoadGraphics(e, sElevatorGfx, sUnk_08209FD8, 4, sElevatorSpriteSheet))
+        if (!Entity_LoadGraphics(e, sElevatorGfx, sAreaPropsPalette, 4, sElevatorSpriteSheet))
         {
             EntityDelete(e);
             return;
@@ -419,7 +419,7 @@ void ElevatorCreate(struct EwramData_EntityData *entity)
         e = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ElevatorOverlay_Update);
         if (e == NULL)
             continue;
-        if (!Entity_LoadGraphics(e, sElevatorGfx, sUnk_08209FD8, 4, sElevatorSpriteSheet))
+        if (!Entity_LoadGraphics(e, sElevatorGfx, sAreaPropsPalette, 4, sElevatorSpriteSheet))
         {
             EntityDelete(e);
             return;
@@ -659,7 +659,7 @@ void ElevatorEffect_Update(struct EwramData_EntityData *entity)
 {
     if (entity->state == 0)
     {
-        if (!(u8)Entity_LoadGraphics(entity, sElevatorGfx, sUnk_08209FD8, 4, sElevatorSpriteSheet))
+        if (!(u8)Entity_LoadGraphics(entity, sElevatorGfx, sAreaPropsPalette, 4, sElevatorSpriteSheet))
         {
             EntityDelete(entity);
             return;

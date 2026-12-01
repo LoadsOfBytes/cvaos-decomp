@@ -153,9 +153,9 @@ void WarpRoom_Update(struct EwramData_EntityData *e)
             gEwramData->gameState.stateFlags |= STATE_WARP_ACTIVE;
             GameFlag_Set(FLAG_WARP_ROOM_USED);
             Room_ClearForTransition(gameState);
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xE800, 0x800);
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xF000, 0x800);
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xF800, 0x800);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(29), 0x800);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(30), 0x800);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(31), 0x800);
             gEwramData->playerState.player->posX.part16.integer = gEwramData->gameState.roomJumpPlayerX;
             gEwramData->playerState.player->posY.part16.integer = gEwramData->gameState.roomJumpPlayerY;
             gEwramData->playerState.player->velX.whole = 0;
@@ -798,7 +798,7 @@ u8 Crusher_LoadGraphics(struct EwramData_EntityData *entity)
 
     if (gfx < 0)
         return 0;
-    entity->basePalette = ObjPalette_FindOrLoadVariant(sUnk_08209FD8, 1);
+    entity->basePalette = ObjPalette_FindOrLoadVariant(sAreaPropsPalette, 1);
     Sprite_Attach(entity, sCrusherArenaPropSpriteSheet, gfx, entity->basePalette);
     entity->drawFunc = Sprite_DrawEntity;
     return 1;

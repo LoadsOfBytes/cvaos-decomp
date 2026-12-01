@@ -516,7 +516,7 @@ void ManEaterHead_Update(struct EwramData_EntityData *entity)
 void ManEaterAttachedPart_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *parent = &gEwramData->entityData[(u8)entity->ext.manEater.ownerIndex];
-    const u8 *entry = sUnk_085288A8[entity->ext.manEater.orbitSlot];
+    const u8 *entry = sManEaterPartSlots[entity->ext.manEater.orbitSlot];
     switch (entity->state)
     {
     case 0:

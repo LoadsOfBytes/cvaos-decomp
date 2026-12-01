@@ -119,7 +119,7 @@ s32 EventSceneMeetGraham_RunMusicScript(struct EwramData_EntityData *entity)
  * @brief Update of event scene variant 4 (sEventSceneUpdateFuncs[4]); returns
  * the player input mask. Cutscene object for conversation 0xF: keeps the player
  * at x <= 0x57 (returns 0x10 meanwhile), plays the animation list
- * sUnk_0852682C, then walks off to the right and sets unk_414 to 5; on the end
+ * sEventSceneMeetGrahamAnimList, then walks off to the right and sets unk_414 to 5; on the end
  * of the conversation sets event 0x21.
  */
 s32 EventSceneMeetGraham_Update(struct EwramData_EntityData *entity)
@@ -202,7 +202,7 @@ s32 EventSceneMeetGraham_Update(struct EwramData_EntityData *entity)
             case 1:
                 if (--entity->timer == 0xFF)
                 {
-                    const u8 *tbl = sUnk_0852682C;
+                    const u8 *tbl = sEventSceneMeetGrahamAnimList;
                     s32 anim = tbl[(u8)entity->ext.event04.animPos++];
                     if (anim == 0xFF)
                     {
@@ -1571,7 +1571,7 @@ void EventSceneSomaAwakens_Init(struct EwramData_EntityData *entity)
 struct Periods { s32 v[10]; };
 
 #define PLAYER (gEwramData->playerState.player)
-#define IDX (*(u8 *)&entity->ext.raw.unk_4F8.part8.unk_4F8)
+#define IDX (entity->ext.event15.periodIndex)
 
 /**
  * @brief Update of event scene variant 15 (sEventSceneUpdateFuncs[15]); returns
@@ -2236,7 +2236,7 @@ static inline s32 IsLeft(struct EwramData_EntityData *e)
     return e->posX.whole < gEwramData->playerState.player->posX.whole;
 }
 
-#define FACE() { u8 i_ = entity->ext.raw.unk_4F4.part8.unk_4F5; struct EwramData *w_ = gEwramData; struct EwramData *b_ = (struct EwramData *)(i_ * 0x84 + (u32)w_); b_->entityData[0].flipX = IsLeft(&b_->entityData[0]); }
+#define FACE() { u8 i_ = ENTITY_PARENT_INDEX(entity); struct EwramData *w_ = gEwramData; struct EwramData *b_ = (struct EwramData *)(i_ * 0x84 + (u32)w_); b_->entityData[0].flipX = IsLeft(&b_->entityData[0]); }
 
 /**
  * @brief Update of event scene variant 20 (sEventSceneUpdateFuncs[20]); returns
@@ -2584,7 +2584,7 @@ void EventSceneReturnHome_Init(struct EwramData_EntityData *entity)
     BgPalette_StartColorFade(31,31,31,0,0x10000,128);
     ObjPalette_StartColorFade(31,31,31,0,0x10000,128);
     DMA_FILL_32(3,0,(void *)(VRAM_BASE + 0x4000),0x2000);
-    DMA_FILL_16(3,0,(void *)(VRAM_BASE + 0xE000),0x800);
+    DMA_FILL_16(3,0,(void *)(BG_SCREEN_ADDR(28)),0x800);
     gEwramData->gameState.stateFlags|=STATE_HUD_HIDDEN;
     gEwramData->gameState.stateFlags|=STATE_ENDING_SEQUENCE;
     Music_SetCurrent(MUS_PREMONITION_3);
@@ -2605,7 +2605,7 @@ s32 EventSceneReturnHome_Update(struct EwramData_EntityData *entity)
         if(entity->subState==0)
         {
             DMA_FILL_32(3,zero,(void *)(VRAM_BASE + 0x4000),0x2000);
-            DMA_FILL_16(3,zero,(void *)(VRAM_BASE + 0xE000),0x800);
+            DMA_FILL_16(3,zero,(void *)(BG_SCREEN_ADDR(28)),0x800);
             gEwramData->gameState.stateFlags|=STATE_HUD_HIDDEN;
             gEwramData->gameState.stateFlags|=STATE_ENDING_SEQUENCE;
             entity->timer=128;entity->subState++;
@@ -2659,7 +2659,7 @@ void EventSceneEndingWakeUp_Setup(struct EwramData_EntityData *entity)
     gEwramData->gameState.stateFlags|=STATE_EVENT_RUNNING;
     gEwramData->gameState.stateFlags|=STATE_HUD_HIDDEN;
     DMA_FILL_32(3,0,(void *)(VRAM_BASE + 0x4000),0x2000);
-    DMA_FILL_16(3,0,(void *)(VRAM_BASE + 0xE000),0x800);
+    DMA_FILL_16(3,0,(void *)(BG_SCREEN_ADDR(28)),0x800);
     Music_SetCurrent(MUS_ENDING);
 }
 

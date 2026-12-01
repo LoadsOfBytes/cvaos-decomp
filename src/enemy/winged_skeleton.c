@@ -260,7 +260,7 @@ void EnemyWingedSkeletonCreate(struct EwramData_EntityData *entity)
         u8 f;                                                                     \
         if (anim != 0)                                                            \
             break;                                                                \
-        f = *(ENTITY_RENDER_FLAGS_ADDRESS(entity)) & 0x40;                                     \
+        f = *(ENTITY_RENDER_FLAGS_ADDRESS(entity)) & ENTITY_RENDER_FLIP_X;                                     \
         if (f)                                                                    \
         {                                                                         \
             if ((s16)Entity_GetTargetDistanceXWide(entity) < 0)                                         \

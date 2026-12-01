@@ -32,6 +32,7 @@
 #include "menu_common.h"
 #include "constants/game_flags.h"
 #include "constants/songs.h"
+#include "structs/entity_render_flags.h"
 
 extern void (*const sEventSceneCreateFuncs[])(struct EwramData_EntityData *entity);
 extern u32 (*const sEventSceneUpdateFuncs[])(struct EwramData_EntityData *entity);
@@ -62,7 +63,7 @@ s32 Shop_Update(struct GameState *context)
             Cursor_StartAnimation();
             menu->state = 0;
             menu->subState = 0;
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
             Text12_SetRegion(0, 2, 37, 3);
             Text12_ClearRegion();
             for (i = 0; i < 4; i++)
@@ -173,7 +174,7 @@ s32 Shop_Update(struct GameState *context)
             void *bg;
             menu->subState = menu->state - 1;
             menu->state = 0;
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
             Text12_SetRegion(0, 2, 37, 3);
             Text12_ClearRegion();
             for (i = 0; i < 4; i++)
@@ -386,7 +387,7 @@ u8 Player_IsFacingEntity(struct EwramData_EntityData *target)
         /* flipX != 0, read as the whole byte 0x53C (entity offset 0x58);
          * written out because only this form gives the original
          * negs/lsrs #31 sequence. */
-        facing = (u32)-(u8)(((u8 *)player)[0x58] & 0x40) >> 31;
+        facing = (u32)-(u8)(*ENTITY_RENDER_FLAGS_ADDRESS(player) & ENTITY_RENDER_FLIP_X) >> 31;
     }
     return facing;
 }

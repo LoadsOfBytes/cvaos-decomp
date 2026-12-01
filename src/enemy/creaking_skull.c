@@ -147,7 +147,7 @@ void EnemyCreakingSkullCreate(struct EwramData_EntityData *entity)
     memcpy(frames1, sCreakingSkullFrames0, sizeof(frames1));
     memcpy(anchors, sCreakingSkullAnchors, sizeof(anchors));
     memcpy(order, sCreakingSkullOrder, sizeof(order));
-    memcpy(chain, sUnk_08119063, sizeof(chain));
+    memcpy(chain, sCreakingSkullChain, sizeof(chain));
 
     if (entity->spawnParam0 != 0 && !(*ewram)->gameState.bossRushMode && ((*ewram)->gameState.bossEventFlags & BOSS_DEFEATED_CREAKING_SKULL))
     {
@@ -242,7 +242,7 @@ void EnemyCreakingSkullCreate(struct EwramData_EntityData *entity)
     CreakingSkull_AttachJointSetAngle(entity, 2, 1, 0, 0x1C0000);
     entity->timer = 1;
     CreakingSkull_InterpolateJointsInOrder(entity, chain);
-    frozen = (u8)(*((u8 *)gEwramData + 0x8E) & 0x40);
+    frozen = (u8)(GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW);
     if (frozen)
     {
         entity->state = CREAKING_SKULL_STATE_BESTIARY_PREVIEW;
@@ -352,10 +352,10 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
     memcpy(times0, sCreakingSkullTimes0, 2);
     memcpy(times1, sCreakingSkullTimes1, 2);
     memcpy(times2, sCreakingSkullTimes2, 2);
-    memcpy(times3, sUnk_08119076, 2);
-    memcpy(chain, sUnk_08119063, 13);
+    memcpy(times3, sCreakingSkullPhaseTimes, 2);
+    memcpy(chain, sCreakingSkullChain, 13);
     /* Retain the original unused stack copy. */
-    memcpy(unused, sUnk_08119076, 2);
+    memcpy(unused, sCreakingSkullPhaseTimes, 2);
     switch (PHASE)
     {
     case 0:
@@ -731,7 +731,7 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
     memcpy(armTimes, sCreakingSkullArmTimes, sizeof(armTimes));
     memcpy(waitTimes, sCreakingSkullSwingTimes, sizeof(waitTimes));
     memcpy(spitTimes, sCreakingSkullSpitTimes, sizeof(spitTimes));
-    memcpy(chain, sUnk_08119063, sizeof(chain));
+    memcpy(chain, sCreakingSkullChain, sizeof(chain));
 
     switch (entity->subState)
     {
@@ -1002,7 +1002,7 @@ void CreakingSkull_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 {
     s8 parts[13];
 
-    memcpy(parts, sUnk_08119063, sizeof(parts));
+    memcpy(parts, sCreakingSkullChain, sizeof(parts));
     switch (entity->subState)
     {
     case 0:

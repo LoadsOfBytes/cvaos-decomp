@@ -5,8 +5,8 @@
 
     .section .data
 
-    .global sUnk_084F10A0
-sUnk_084F10A0: @ 0x084F10A0
+    .global sSomaDashFormAnims
+sSomaDashFormAnims: @ 0x084F10A0
     .incbin "cvaos_us_baserom.gba", 0x4F10A0, 0xC
 
     .global sPlayerInitFuncs
@@ -57,8 +57,8 @@ sBladeSoulVariants: @ 0x084F128C
 sSkillStudentWitchWalkProfile: @ 0x084F12BC
     .incbin "cvaos_us_baserom.gba", 0x4F12BC, 0xC
 
-    .global sUnk_084F12C8
-sUnk_084F12C8: @ 0x084F12C8
+    .global sRedSoulShotInfo
+sRedSoulShotInfo: @ 0x084F12C8
     .incbin "cvaos_us_baserom.gba", 0x4F12C8, 0xDE
 
     .global sSkillSirenNotes
@@ -69,8 +69,8 @@ sSkillSirenNotes: @ 0x084F13A6
 sSkillUneWalkProfile: @ 0x084F13AA
     .incbin "cvaos_us_baserom.gba", 0x4F13AA, 0xA
 
-    .global sUnk_084F13B4
-sUnk_084F13B4: @ 0x084F13B4
+    .global sRedSoulWalkProbe
+sRedSoulWalkProbe: @ 0x084F13B4
     .incbin "cvaos_us_baserom.gba", 0x4F13B4, 0x14
 
     .global sSkillGladiatorWalkProfile

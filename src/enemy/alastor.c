@@ -317,7 +317,7 @@ void Alastor_UpdateApproach(struct EwramData_EntityData *entity)
 }
 
 /* Alastor readies its blade and selects the next table-driven attack. */
-#define ATTACK(e) (sUnk_08528C2C[e->ext.alastor.attackSet][e->ext.alastor.attackIndex])
+#define ATTACK(e) (sAlastorAttackSets[e->ext.alastor.attackSet][e->ext.alastor.attackIndex])
 /**
  * @brief Selection state (2): coordinate linked-part poses and rotate
  * toward preparatory angles, then choose states 3 through 6 from the

@@ -21,30 +21,19 @@ struct MultiSioSyncState {
     u8 errorFlags;
     u8 startupFrameCounter;
     u8 sioInterrupted;
-    u8 unk_A;
+    u8 unused_A;
     u8 counter;
     u8 pad_C[0x14 - 0xC];
     s32 sendWordIndex;
     s32 receiveWordIndex;
-    // void *unk_1C;
     struct MultiSioPacket *sendBuildBuffer;
-    // void *unk_20;
     struct MultiSioPacket *sendActiveBuffer;
     void *receiveWriteBuffer;
     void *receivePendingBuffer;
     void *receiveReadBuffer;
-    // u32 unk_30;
-    struct MultiSioPacket *unk_30;
-    u8 pad_34[0x48 - 0x34];
-    // u32 unk_48;
-    struct MultiSioPacket *unk_48;
-    u8 pad_4C[0x60 - 0x4C];
-    u32 unk_60;
-    u8 pad_64[0x90 - 0x64];
-    u32 unk_90;
-    u8 pad_94[0xC0 - 0x94];
-    u32 unk_C0;
-    u8 pad_C4[0xF0 - 0xC4];
+    /* storage the buffer pointers above swap between */
+    u8 sendBufferStorage[2][0x18];    /* 0x30: one packet each */
+    u8 receiveBufferStorage[3][0x30]; /* 0x60: one packet per unit (2 units) */
 };
 
 extern struct MultiSioSyncState sMultiSioSyncState;

@@ -31,10 +31,10 @@ extern void Bg_UpdateScrollModes(s32 unused);
 
 extern int sprintf(char *, const char *, ...);
 
-const u8 sUnk_080e202c[] = "../graph/dr_objhit.h";
-const u8 sUnk_080e2044[] = "obj_";
-const u8 sUnk_080e204c[] = "../graph/dr_objhit.h";
-const u8 sUnk_080e2064[] = "obj_";
+const u8 sDebugTestsObjHitPath[] = "../graph/dr_objhit.h";
+const u8 sDebugTestsObjPrefix[] = "obj_";
+const u8 sDebugTestsObjHitPath2[] = "../graph/dr_objhit.h";
+const u8 sDebugTestsObjPrefix2[] = "obj_";
 
 static struct DebugDisplayTestState sDebugDisplayTestState;
 
@@ -65,7 +65,7 @@ const u16 sDebugDispTestPalette[] = {
     0x7FFF, 0xFFFF, 0xFFFF, 0xFFFF, 0x0000, 0x0000, 0x0000, 0x0000
 };
 
-const u8 sUnk_080e207a[0x080e226c - 0x080e207a] = { 0 };
+const u8 sDebugTestsPadding[0x080e226c - 0x080e207a] = { 0 };
 
 /**
  * @brief Run BG test 0 (DISP), 1 (LINK) or 2 (VRAM HIT) through its
@@ -101,7 +101,7 @@ s32 DebugDispTest_Run(s32 testIndex)
 
         case 2:
             def->exitFunc(&sDebugDisplayTestState);
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
             done = 1;
             break;
     }
@@ -167,8 +167,8 @@ void DebugLinkTest_Init(struct DebugDisplayTestState *test)
     test->clearBgIndex = 1;
     Room_Load((struct RoomDefinition *)sDebugEventMenuRoom, 0, 0);
     gEwramData->playerState.player = test->player;
-    gEwramData->playerState.unk_131EA = 0x100;
-    gEwramData->playerState.unk_131EC = 0x100;
+    gEwramData->playerState.unused_131EA = 0x100;
+    gEwramData->playerState.unused_131EC = 0x100;
 
     gEwramData->playerState.currentStats[0] = 0x40;
     gEwramData->playerState.currentDEF = 0x40;
@@ -186,8 +186,8 @@ void DebugHitTest_Init(struct DebugDisplayTestState *test)
     test->clearBgIndex = 1;
     Room_Load((struct RoomDefinition *)sDebugHitTestRoom, 0, 0);
     gEwramData->playerState.player = test->player;
-    gEwramData->playerState.unk_131EA = 0x100;
-    gEwramData->playerState.unk_131EC = 0x100;
+    gEwramData->playerState.unused_131EA = 0x100;
+    gEwramData->playerState.unused_131EC = 0x100;
 
     gEwramData->playerState.currentStats[0] = 0x40;
     gEwramData->playerState.currentDEF = 0x40;
@@ -196,7 +196,7 @@ void DebugHitTest_Init(struct DebugDisplayTestState *test)
 }
 
 void * const sDebugTestExitArgs[4] = {
-    VRAM_BASE + 0xE000, VRAM_BASE + 0xE800, VRAM_BASE + 0xF000, VRAM_BASE + 0xF800
+    BG_SCREEN_ADDR(28), BG_SCREEN_ADDR(29), BG_SCREEN_ADDR(30), BG_SCREEN_ADDR(31)
 };
 
 // extern void Bg_UpdateScrollModes(); // implicit (should have no arguments)
@@ -1108,7 +1108,7 @@ void DebugLinkTest_Exit(struct DebugDisplayTestState *test)
     void *subroutine_arg0[4];
 
     memcpy(subroutine_arg0, sDebugTestExitArgs, sizeof(sDebugTestExitArgs));
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xE800, 0x1800);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(29), 0x1800);
 }
 
 /**

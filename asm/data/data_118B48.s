@@ -93,20 +93,20 @@ sGolemLandTimes: @ 0x08118EDC
 sGolemChain: @ 0x08118EE0
     .incbin "cvaos_us_baserom.gba", 0x118EE0, 0xB
 
-    .global sUnk_08118EEB
-sUnk_08118EEB: @ 0x08118EEB
+    .global sGolemStompRaiseTimes
+sGolemStompRaiseTimes: @ 0x08118EEB
     .incbin "cvaos_us_baserom.gba", 0x118EEB, 0x4
 
-    .global sUnk_08118EEF
-sUnk_08118EEF: @ 0x08118EEF
+    .global sGolemStompHoldTimes
+sGolemStompHoldTimes: @ 0x08118EEF
     .incbin "cvaos_us_baserom.gba", 0x118EEF, 0x4
 
-    .global sUnk_08118EF3
-sUnk_08118EF3: @ 0x08118EF3
+    .global sGolemPunchWindupTimes
+sGolemPunchWindupTimes: @ 0x08118EF3
     .incbin "cvaos_us_baserom.gba", 0x118EF3, 0x4
 
-    .global sUnk_08118EF7
-sUnk_08118EF7: @ 0x08118EF7
+    .global sGolemPunchHoldTimes
+sGolemPunchHoldTimes: @ 0x08118EF7
     .incbin "cvaos_us_baserom.gba", 0x118EF7, 0x4
 
     .global sGolemDelay
@@ -149,8 +149,8 @@ sGorgonWalk: @ 0x08118F5C
 sGorgonTurn: @ 0x08118F6C
     .incbin "cvaos_us_baserom.gba", 0x118F6C, 0xC
 
-    .global sUnk_08118F78
-sUnk_08118F78: @ 0x08118F78
+    .global sGreatArmorPartOrder
+sGreatArmorPartOrder: @ 0x08118F78
     .incbin "cvaos_us_baserom.gba", 0x118F78, 0xE
 
     .global sGreatArmorFrames67
@@ -169,48 +169,48 @@ sGreatArmorAnchors: @ 0x08118FA2
 sGreatArmorChain: @ 0x08118FB0
     .incbin "cvaos_us_baserom.gba", 0x118FB0, 0xE
 
-    .global sUnk_08118FBE
-sUnk_08118FBE: @ 0x08118FBE
+    .global sGreatArmorWalkTimes0
+sGreatArmorWalkTimes0: @ 0x08118FBE
     .incbin "cvaos_us_baserom.gba", 0x118FBE, 0x3
 
-    .global sUnk_08118FC1
-sUnk_08118FC1: @ 0x08118FC1
+    .global sGreatArmorWalkTimes1
+sGreatArmorWalkTimes1: @ 0x08118FC1
     .incbin "cvaos_us_baserom.gba", 0x118FC1, 0x3
 
-    .global sUnk_08118FC4
-sUnk_08118FC4: @ 0x08118FC4
+    .global sGreatArmorWalkTimes2
+sGreatArmorWalkTimes2: @ 0x08118FC4
     .incbin "cvaos_us_baserom.gba", 0x118FC4, 0x3
 
-    .global sUnk_08118FC7
-sUnk_08118FC7: @ 0x08118FC7
+    .global sGreatArmorAttackTimes0
+sGreatArmorAttackTimes0: @ 0x08118FC7
     .incbin "cvaos_us_baserom.gba", 0x118FC7, 0x3
 
-    .global sUnk_08118FCA
-sUnk_08118FCA: @ 0x08118FCA
+    .global sGreatArmorAttackTimes1
+sGreatArmorAttackTimes1: @ 0x08118FCA
     .incbin "cvaos_us_baserom.gba", 0x118FCA, 0x3
 
-    .global sUnk_08118FCD
-sUnk_08118FCD: @ 0x08118FCD
+    .global sGreatArmorAttackTimes3
+sGreatArmorAttackTimes3: @ 0x08118FCD
     .incbin "cvaos_us_baserom.gba", 0x118FCD, 0x3
 
-    .global sUnk_08118FD0
-sUnk_08118FD0: @ 0x08118FD0
+    .global sGreatArmorAttackTimes4
+sGreatArmorAttackTimes4: @ 0x08118FD0
     .incbin "cvaos_us_baserom.gba", 0x118FD0, 0x3
 
-    .global sUnk_08118FD3
-sUnk_08118FD3: @ 0x08118FD3
+    .global sGreatArmorAttackTimes5
+sGreatArmorAttackTimes5: @ 0x08118FD3
     .incbin "cvaos_us_baserom.gba", 0x118FD3, 0x3
 
-    .global sUnk_08118FD6
-sUnk_08118FD6: @ 0x08118FD6
+    .global sGreatArmorAttackTimes6
+sGreatArmorAttackTimes6: @ 0x08118FD6
     .incbin "cvaos_us_baserom.gba", 0x118FD6, 0x3
 
-    .global sUnk_08118FD9
-sUnk_08118FD9: @ 0x08118FD9
+    .global sGreatArmorAttackTimes7
+sGreatArmorAttackTimes7: @ 0x08118FD9
     .incbin "cvaos_us_baserom.gba", 0x118FD9, 0x3
 
-    .global sUnk_08118FDC
-sUnk_08118FDC: @ 0x08118FDC
+    .global sGreatArmorAttackTimes8
+sGreatArmorAttackTimes8: @ 0x08118FDC
     .incbin "cvaos_us_baserom.gba", 0x118FDC, 0x3
 
     .global sGreatArmorPartTimers
@@ -237,8 +237,8 @@ sDevilAnchors: @ 0x0811901C
 sDevilOrder: @ 0x08119024
     .incbin "cvaos_us_baserom.gba", 0x119024, 0x8
 
-    .global sUnk_0811902C
-sUnk_0811902C: @ 0x0811902C
+    .global sDevilUnusedTable
+sDevilUnusedTable: @ 0x0811902C
     .incbin "cvaos_us_baserom.gba", 0x11902C, 0x8
 
     .global sDevilPartTimers
@@ -257,8 +257,8 @@ sCreakingSkullAnchors: @ 0x08119049
 sCreakingSkullOrder: @ 0x08119056
     .incbin "cvaos_us_baserom.gba", 0x119056, 0xD
 
-    .global sUnk_08119063
-sUnk_08119063: @ 0x08119063
+    .global sCreakingSkullChain
+sCreakingSkullChain: @ 0x08119063
     .incbin "cvaos_us_baserom.gba", 0x119063, 0xD
 
     .global sCreakingSkullTimes0
@@ -273,8 +273,8 @@ sCreakingSkullTimes1: @ 0x08119072
 sCreakingSkullTimes2: @ 0x08119074
     .incbin "cvaos_us_baserom.gba", 0x119074, 0x2
 
-    .global sUnk_08119076
-sUnk_08119076: @ 0x08119076
+    .global sCreakingSkullPhaseTimes
+sCreakingSkullPhaseTimes: @ 0x08119076
     .incbin "cvaos_us_baserom.gba", 0x119076, 0x2
 
     .global sCreakingSkullSwingTimes
@@ -309,12 +309,12 @@ sStolasFrames0: @ 0x081190A0
 sStolasAnchors: @ 0x081190A6
     .incbin "cvaos_us_baserom.gba", 0x1190A6, 0x6
 
-    .global sUnk_081190AC
-sUnk_081190AC: @ 0x081190AC
+    .global sStolasPartOrder
+sStolasPartOrder: @ 0x081190AC
     .incbin "cvaos_us_baserom.gba", 0x1190AC, 0x6
 
-    .global sUnk_081190B2
-sUnk_081190B2: @ 0x081190B2
+    .global sStolasPartUnusedTable
+sStolasPartUnusedTable: @ 0x081190B2
     .incbin "cvaos_us_baserom.gba", 0x1190B2, 0xE
 
     .global sLegionGfx
@@ -337,8 +337,8 @@ sGladiatorOffsetsA: @ 0x08119144
 sGladiatorOffsetsB: @ 0x0811915C
     .incbin "cvaos_us_baserom.gba", 0x11915C, 0x18
 
-    .global sUnk_08119174
-sUnk_08119174: @ 0x08119174
+    .global sGladiatorBodyDy
+sGladiatorBodyDy: @ 0x08119174
     .incbin "cvaos_us_baserom.gba", 0x119174, 0x8
 
     .global sGladiatorBodyDx
@@ -373,24 +373,24 @@ sChaos2Gfx: @ 0x08119224
 sChaos2ShotAngleFrames: @ 0x08119230
     .incbin "cvaos_us_baserom.gba", 0x119230, 0x34
 
-    .global sUnk_08119264
-sUnk_08119264: @ 0x08119264
+    .global sChaos2SnakeUnusedBytes
+sChaos2SnakeUnusedBytes: @ 0x08119264
     .incbin "cvaos_us_baserom.gba", 0x119264, 0x8
 
-    .global sUnk_0811926C
-sUnk_0811926C: @ 0x0811926C
+    .global sChaos2SnakePath0
+sChaos2SnakePath0: @ 0x0811926C
     .incbin "cvaos_us_baserom.gba", 0x11926C, 0x14
 
-    .global sUnk_08119280
-sUnk_08119280: @ 0x08119280
+    .global sChaos2SnakePath1
+sChaos2SnakePath1: @ 0x08119280
     .incbin "cvaos_us_baserom.gba", 0x119280, 0x20
 
-    .global sUnk_081192A0
-sUnk_081192A0: @ 0x081192A0
+    .global sChaos2SnakeUnusedPath
+sChaos2SnakeUnusedPath: @ 0x081192A0
     .incbin "cvaos_us_baserom.gba", 0x1192A0, 0x20
 
-    .global sUnk_081192C0
-sUnk_081192C0: @ 0x081192C0
+    .global sChaos2SnakePath2
+sChaos2SnakePath2: @ 0x081192C0
     .incbin "cvaos_us_baserom.gba", 0x1192C0, 0x30
 
     .global sBigGolemFrames
@@ -433,24 +433,24 @@ sBigGolemPartOffsets: @ 0x08119360
 sWaiterSkeletonTrayOffsets: @ 0x0811937C
     .incbin "cvaos_us_baserom.gba", 0x11937C, 0x60
 
-    .global sUnk_081193DC
-sUnk_081193DC: @ 0x081193DC
+    .global sHeadStackDebrisGraphics
+sHeadStackDebrisGraphics: @ 0x081193DC
     .incbin "cvaos_us_baserom.gba", 0x1193DC, 0x20
 
     .global sBaloreGfx
 sBaloreGfx: @ 0x081193FC
     .incbin "cvaos_us_baserom.gba", 0x1193FC, 0x10
 
-    .global sUnk_0811940C
-sUnk_0811940C: @ 0x0811940C
+    .global sBaloreGfx2
+sBaloreGfx2: @ 0x0811940C
     .incbin "cvaos_us_baserom.gba", 0x11940C, 0x1C
 
     .global sBaloreIntroPieceOrbitSpeeds
 sBaloreIntroPieceOrbitSpeeds: @ 0x08119428
     .incbin "cvaos_us_baserom.gba", 0x119428, 0x68
 
-    .global sUnk_08119490
-sUnk_08119490: @ 0x08119490
+    .global sCockatricePartOffsets
+sCockatricePartOffsets: @ 0x08119490
     .incbin "cvaos_us_baserom.gba", 0x119490, 0x8
 
     .global sDeathGfx
@@ -489,16 +489,16 @@ sGrahamFirstFormGfx: @ 0x0811954C
 sGrahamSpawnTable: @ 0x08119558
     .incbin "cvaos_us_baserom.gba", 0x119558, 0x28
 
-    .global sUnk_08119580
-sUnk_08119580: @ 0x08119580
+    .global sGrahamSidePartRiseWait
+sGrahamSidePartRiseWait: @ 0x08119580
     .incbin "cvaos_us_baserom.gba", 0x119580, 0x40
 
-    .global sUnk_081195C0
-sUnk_081195C0: @ 0x081195C0
+    .global sGrahamSidePartWaitA
+sGrahamSidePartWaitA: @ 0x081195C0
     .incbin "cvaos_us_baserom.gba", 0x1195C0, 0x20
 
-    .global sUnk_081195E0
-sUnk_081195E0: @ 0x081195E0
+    .global sGrahamSidePartWaitB
+sGrahamSidePartWaitB: @ 0x081195E0
     .incbin "cvaos_us_baserom.gba", 0x1195E0, 0x20
 
     .global sGrahamAttackerPositions
@@ -521,8 +521,8 @@ sGrahamBreakupFragmentPoints: @ 0x08119780
 sEventSceneEndingTransformationGfx: @ 0x08119890
     .incbin "cvaos_us_baserom.gba", 0x119890, 0x8
 
-    .global sUnk_08119898
-sUnk_08119898: @ 0x08119898
+    .global sSavePointBgResource
+sSavePointBgResource: @ 0x08119898
     .incbin "cvaos_us_baserom.gba", 0x119898, 0x57C
 
     .global sWarpRoomPalette
@@ -949,8 +949,8 @@ sSkillBuerOrbitGfx: @ 0x081E0164
 sSkillGiantGhostGfx: @ 0x081E0968
     .incbin "cvaos_us_baserom.gba", 0x1E0968, 0x1E116C - 0x1E0968
 
-    .global sUnk_081E116C
-sUnk_081E116C: @ 0x081E116C
+    .global sBlueSoulSkillGfx
+sBlueSoulSkillGfx: @ 0x081E116C
     .incbin "cvaos_us_baserom.gba", 0x1E116C, 0x1E1970 - 0x1E116C
 
     .global sSkillCreakingSkullGfx
@@ -1177,8 +1177,8 @@ sRoomEffectParallaxSpritePalette: @ 0x08209EE8
 sSwingingPlatformPalette: @ 0x08209F54
     .incbin "cvaos_us_baserom.gba", 0x209F54, 0x84
 
-    .global sUnk_08209FD8
-sUnk_08209FD8: @ 0x08209FD8
+    .global sAreaPropsPalette
+sAreaPropsPalette: @ 0x08209FD8
     .incbin "cvaos_us_baserom.gba", 0x209FD8, 0x104
 
     .global sRollerPalette
@@ -1189,8 +1189,8 @@ sRollerPalette: @ 0x0820A0DC
 sTopFloorPropPalette: @ 0x0820A100
     .incbin "cvaos_us_baserom.gba", 0x20A100, 0xC4
 
-    .global sUnk_0820A1C4
-sUnk_0820A1C4: @ 0x0820A1C4
+    .global sAreaPropsPalette2
+sAreaPropsPalette2: @ 0x0820A1C4
     .incbin "cvaos_us_baserom.gba", 0x20A1C4, 0x168
 
     .global sSparkEmitterPalette
@@ -1429,8 +1429,8 @@ sSkillBuerOrbitPalette: @ 0x0820B604
 sSkillGiantGhostPalette: @ 0x0820B628
     .incbin "cvaos_us_baserom.gba", 0x20B628, 0x20B64C - 0x20B628
 
-    .global sUnk_0820B64C
-sUnk_0820B64C: @ 0x0820B64C
+    .global sBlueSoulSkillPalette
+sBlueSoulSkillPalette: @ 0x0820B64C
     .incbin "cvaos_us_baserom.gba", 0x20B64C, 0x20B670 - 0x20B64C
 
     .global sSkillCreakingSkullPalette
@@ -1965,8 +1965,8 @@ sSkillBuerOrbitSpriteSheet: @ 0x08237304
 sSkillGiantGhostSpriteSheet: @ 0x08237464
     .incbin "cvaos_us_baserom.gba", 0x237464, 0x23760C - 0x237464
 
-    .global sUnk_0823760C
-sUnk_0823760C: @ 0x0823760C
+    .global sBlueSoulSkillSpriteSheet
+sBlueSoulSkillSpriteSheet: @ 0x0823760C
     .incbin "cvaos_us_baserom.gba", 0x23760C, 0x23767C - 0x23760C
 
     .global sSkillCreakingSkullSpriteSheet

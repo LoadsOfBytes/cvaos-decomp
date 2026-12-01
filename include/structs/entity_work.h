@@ -336,7 +336,7 @@ struct Event09Work {
  * segments, bottom first (spawnParam0 = height 1..8; 0 = destroyed), and the
  * on-screen flag of the keeper. Segments (HeadStackSegment_*): position in
  * the column (0 = bottom; its parity picks the attack) and the variant index
- * into sUnk_081193DC (graphics, debris, attacks), which their effects and
+ * into sHeadStackDebrisGraphics (graphics, debris, attacks), which their effects and
  * projectiles read from the segment or keep themselves.
  */
 struct HeadStackWork {
@@ -350,7 +350,7 @@ struct HeadStackWork {
 };
 
 /* Skull Archer (SkullArcher_*): step 0..4 through the shot patterns (index /
- * 2 into sUnk_08528614), the current pattern pointer, and the side (+1 / -1)
+ * 2 into sSkullArcherPatterns), the current pattern pointer, and the side (+1 / -1)
  * the killing hit came from (scatters the death pieces). Arrow
  * (SkullArcherArrow_*): the archer that shot it.
  */
@@ -363,7 +363,7 @@ struct SkullArcherWork {
 };
 
 /* Skull Archer (SkullArcher_*): step 0..4 through the shot patterns (index /
- * 2 into sUnk_08528614), the current pattern pointer, and the side (+1 / -1)
+ * 2 into sSkullArcherPatterns), the current pattern pointer, and the side (+1 / -1)
  * the killing hit came from (scatters the death pieces). Arrow
  * (SkullArcherArrow_*): the archer that shot it.
  */
@@ -821,6 +821,14 @@ struct BossPickupParticleWork {
  * between the start and the end coordinate (spawnParam0 << 16); shuttleDir
  * toggles at each end (initially 1 when the start lies beyond the end).
  */
+/* Spark emitter flying sparks (SparkEmitter_SpawnFlyingSpark): camera x when
+ * spawned (stored, never read).
+ */
+struct FlyingSparkWork {
+    /* 0x4F4 */ u8 pad_4F4[0x4FC - 0x4F4];
+    /* 0x4FC */ s32 spawnCameraX;
+};
+
 struct LayerObjectWork {
     /* 0x4F4 */ s32 x;
     /* 0x4F8 */ s32 y;
@@ -931,6 +939,31 @@ struct WormWork {
  * (RedSoul_AnchorToHitTarget / _AnchorToHitTargetTimed) keeps its anchor
  * entity and counts the frames since (timed variant).
  */
+/* Red soul trail copies (RedSoul_CreateTrailCopy, RedSoulTrail_Update):
+ * room position history of the followed soul as (x, y) pairs, newest first;
+ * 8 pairs are kept, so the last two run past ext into the entity fields
+ * after it (unused by the trail).
+ */
+struct RedSoulTrailWork {
+    /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
+    /* 0x4F8 */ u16 posHistory[12];
+};
+
+/* Axe armor skill afterimages (SkillAxeArmorTrailUpdate): the red soul
+ * fields of struct RedSoulWork plus the room x history of the owner, newest
+ * first; 10 entries are kept, so the last four run past ext.
+ */
+struct AxeArmorTrailWork {
+    /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
+    /* 0x4F8 */ struct EwramData_EntityData *owner;
+    /* 0x4FC */ s8 hit;
+    /* 0x4FD */ u8 pad_4FD[0x4FE - 0x4FD];
+    /* 0x4FE */ s16 slot;
+    /* 0x500 */ s16 id;
+    /* 0x502 */ s16 param;
+    /* 0x504 */ u16 xHistory[6];
+};
+
 struct RedSoulWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
     /* 0x4F8 */ struct EwramData_EntityData *owner;
@@ -2421,6 +2454,14 @@ struct WhiteDragonChargeWork {
     /* 0x4FA */ s16 targetY;
 };
 
+/* Event scene 15 (EventSceneSomaAwakens_Update): index into the flash period
+ * table (0..9, wraps).
+ */
+struct Event15Work {
+    /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
+    /* 0x4F8 */ u8 periodIndex;
+};
+
 /* Event scene 23 (EventSceneReturnHome_Init): the actor created from object table
  * kind 1.
  */
@@ -2508,7 +2549,7 @@ struct ParticlePairWork {
 };
 
 /* Table effects (Effect_CreateFromTable, Effect_UpdateTimedDoubleParticle,
- * Effect_UpdateTableAnimation): index into sUnk_085251A8 (frame, lifetime,
+ * Effect_UpdateTableAnimation): index into sParticleAnimEntries (frame, lifetime,
  * animation).
  */
 struct ParticleTableWork {
@@ -2776,7 +2817,9 @@ struct Event30Work {
  * spin step of the angle (centre and spinning effects).
  */
 struct Event30EffectWork {
-    /* 0x4F4 */ u8 pad_4F4[0x500 - 0x4F4];
+    /* 0x4F4 */ u8 pad_4F4[0x4FC - 0x4F4];
+    /* 0x4FC */ u16 unused_4FC; /* cleared by EventSceneEnding_CreateCenterEffect, never read */
+    /* 0x4FE */ u8 pad_4FE[0x500 - 0x4FE];
     /* 0x500 */ s32 scale;
     /* 0x504 */ u8 pad_504[0x50A - 0x504];
     /* 0x50A */ s16 spin;
@@ -3488,7 +3531,7 @@ struct SpinningBladeWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
     /* 0x4F8 */ u16 angle;
     /* 0x4FA */ s16 spin;
-    /* 0x4FC */ u32 stepTime;
+    /* 0x4FC */ s32 stepTime;
 };
 
 /* Object 0x15 (ChaoticRealmPortalUpdate, its orbiters read the owner): orbit angle
@@ -4015,7 +4058,7 @@ struct PendulumPlatformPartWork {
     /* 0x504 */ struct EwramData_EntityData *pivot;
 };
 
-/* Event scene 04 actor: position in the animation list sUnk_0852682C (0xFF
+/* Event scene 04 actor: position in the animation list sEventSceneMeetGrahamAnimList (0xFF
  * ends it; also read through the byte view), step and timer of
  * EventSceneMeetGraham_RunMusicScript (the step is set to 4 when its text starts).
  */

@@ -76,7 +76,7 @@ void AbilityMenu_Open(struct EwramData_EntityData *page)
     }
     Cursor_SetTilePosition((page->ext.menuList.cursor & 1) ? 0x10 : 2, (page->ext.menuList.cursor >> 1) * 2 + 4);
     Cursor_Draw();
-    MenuPageTitle_Create((struct EwramData_EntityData *)((u8 *)gEwramData + 0xF34), 0x22);
+    MenuPageTitle_Create(&gEwramData->entityData[20], 0x22);
     AbilityMenu_DrawMarkers(page);
 }
 
@@ -356,7 +356,7 @@ void ButtonConfigMenu_Open(struct EwramData_EntityData *menu)
 
     ew = gEwramData;
     i = 0;
-    bindings = (u16 *)((u8 *)ew + 0x13398);
+    bindings = &ew->playerStatus.attackButton;
     do
     {
         s32 next;
@@ -397,7 +397,7 @@ void ButtonConfigMenu_Open(struct EwramData_EntityData *menu)
     menu->ext.buttonConfigPage.active = 1;
     ButtonConfigMenu_Redraw(menu);
     ButtonConfigMenu_DrawSprites(menu);
-    MenuPageTitle_Create((struct EwramData_EntityData *)((u8 *)gEwramData + 0xF34), 0x24);
+    MenuPageTitle_Create(&gEwramData->entityData[20], 0x24);
 }
 
 /* Button configuration page update. */
@@ -514,7 +514,7 @@ s32 ButtonConfigMenu_Update(struct EwramData_EntityData *page)
         ButtonConfigMenu_Redraw(page);
     ButtonConfigMenu_DrawSprites(page);
     if (ret)
-        MenuPageTitle_Delete((struct EwramData_EntityData *)((u8 *)gEwramData + 0xF34));
+        MenuPageTitle_Delete(&gEwramData->entityData[20]);
     return ret;
 }
 
@@ -594,9 +594,10 @@ void ButtonConfig_ResetDefaults(void)
         buttons[i] = sButtonConfigButtons[sButtonConfigDefaultChoices[i]];
 }
 
-/* Backup of the four palette slots inside the save buffer (0x1340C). */
-#define BACKUP_SLOT(i) (*(s32 *)((u8 *)gEwramData + 0x1340C + (i) * 4))
-#define BACKUP_VARIANT(i) ((u8 *)gEwramData + 0x13420 + (i) * 2)
+/* Backup of the four shared palette slots in the scratch buffer (sources at
+ * +0x18, variants at +0x2C, one halfword each; cf. BestiaryMenu_Close). */
+#define BACKUP_SLOT(i) (*(s32 *)(gEwramData->sharedScratchBuffer + 0x18 + (i) * 4))
+#define BACKUP_VARIANT(i) (gEwramData->sharedScratchBuffer + 0x2C + (i) * 2)
 
 /**
  * @brief Open the bestiary page: back up the palette slots, load the page

@@ -293,7 +293,7 @@ void InputChallengePlatform_SpawnFallingPart(struct EwramData_EntityData *owner)
         child->velY.whole = 0x60000;
         child->spriteLayer = owner->spriteLayer + 1;
         graphics = ObjGfx_Find(sInputChallengePlatformGfx);
-        child->basePalette = ObjPalette_FindOrLoadVariant(sUnk_08209FD8, 1);
+        child->basePalette = ObjPalette_FindOrLoadVariant(sAreaPropsPalette, 1);
         Sprite_Attach(child, sInputChallengePlatformSpriteSheet, graphics, child->basePalette);
         Anim_StartIndexed(child, 4, 0, 0);
         Anim_Update(child);
@@ -375,7 +375,7 @@ void InputChallengePlatform_SpawnEffect(struct EwramData_EntityData *entity, s32
         child->posY.whole = dy;
         child->spriteLayer = entity->spriteLayer;
         gfx = ObjGfx_Find(sInputChallengePlatformGfx);
-        child->basePalette = ObjPalette_FindOrLoadVariant(sUnk_08209FD8, 1);
+        child->basePalette = ObjPalette_FindOrLoadVariant(sAreaPropsPalette, 1);
         Sprite_Attach(child, sInputChallengePlatformSpriteSheet, gfx, child->basePalette);
         Anim_StartIndexed(child, 2, 0, 0);
         Anim_Update(child);
@@ -419,7 +419,7 @@ u8 InputChallengePlatform_LoadGraphics(struct EwramData_EntityData *entity)
 
     if (gfx < 0)
         return 0;
-    entity->basePalette = ObjPalette_FindOrLoadVariant(sUnk_08209FD8, 2);
+    entity->basePalette = ObjPalette_FindOrLoadVariant(sAreaPropsPalette, 2);
     Sprite_Attach(entity, sInputChallengePlatformSpriteSheet, gfx, entity->basePalette);
     entity->drawFunc = Sprite_DrawEntity;
     return 1;

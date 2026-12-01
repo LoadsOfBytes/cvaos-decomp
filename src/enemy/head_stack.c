@@ -45,7 +45,7 @@ void HeadStackEffect_UpdateFallingPiece(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case 0:
-        if (!LoadDebrisGraphics(entity, sUnk_081193DC, 1))
+        if (!LoadDebrisGraphics(entity, sHeadStackDebrisGraphics, 1))
         {
             EntityDelete(entity);
             return;
@@ -87,7 +87,7 @@ void HeadStackEffect_UpdateEmitter(struct EwramData_EntityData *entity)
     {
     case 0:
         {
-            if (!LoadDebrisGraphics(entity, sUnk_081193DC, 1))
+            if (!LoadDebrisGraphics(entity, sHeadStackDebrisGraphics, 1))
             { EntityDelete(entity); return; }
             entity->palette = 6;
             Anim_StartIndexed(entity, 6, 0, 0);
@@ -134,7 +134,7 @@ void HeadStackEffect_UpdateParticle(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case 0:
-        gfx = &sUnk_081193DC[entity->subState];
+        gfx = &sHeadStackDebrisGraphics[entity->subState];
         if (!Entity_LoadGraphics(entity, gfx->graphics, gfx->palette, 0, gfx->spriteSheet))
         {
             EntityDelete(entity);
@@ -177,7 +177,7 @@ void HeadStackEffect_UpdateAttack(struct EwramData_EntityData *entity)
     {
     case 0:
     {
-        const struct HeadStackGraphics *t = &sUnk_081193DC[owner->ext.headStack.type];
+        const struct HeadStackGraphics *t = &sHeadStackDebrisGraphics[owner->ext.headStack.type];
         if (!Entity_LoadGraphics(entity, t->graphics, t->palette, 0, t->spriteSheet))
         {
             EntityDelete(entity);
@@ -231,7 +231,7 @@ void HeadStackProjectile_Update(struct EwramData_EntityData *entity)
     {
     case 0:
     {
-        const struct HeadStackGraphics *t = &sUnk_081193DC[owner->ext.headStack.type];
+        const struct HeadStackGraphics *t = &sHeadStackDebrisGraphics[owner->ext.headStack.type];
         if (!Entity_LoadGraphics(entity, t->graphics, t->palette, 0, t->spriteSheet))
         {
             EntityDelete(entity);
@@ -434,7 +434,7 @@ void HeadStackSegment_UpdateAttack(struct EwramData_EntityData *entity)
  */
 s32 HeadStackSegment_UpdateDeath(struct EwramData_EntityData *entity)
 {
-    const struct HeadStackGraphics *info = &sUnk_081193DC[entity->ext.headStack.type];
+    const struct HeadStackGraphics *info = &sHeadStackDebrisGraphics[entity->ext.headStack.type];
     struct EwramData_EntityData *piece;
     s32 i;
 
@@ -447,7 +447,7 @@ s32 HeadStackSegment_UpdateDeath(struct EwramData_EntityData *entity)
             piece = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadStackDebris_Update);
             if (piece != NULL)
             {
-                const struct HeadStackGraphics *t = &sUnk_081193DC[entity->ext.headStack.type];
+                const struct HeadStackGraphics *t = &sHeadStackDebrisGraphics[entity->ext.headStack.type];
                 Entity_LoadGraphics(piece, t->graphics, t->palette, 0, t->spriteSheet);
                 piece->animFrame = i;
                 piece->posX.part16.integer = entity->posX.part16.integer;
@@ -575,13 +575,13 @@ void HeadStackSegment_Update(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-/* HeadStack_Create: create a stack of child segments from table sUnk_081193DC. */
+/* HeadStack_Create: create a stack of child segments from table sHeadStackDebrisGraphics. */
 
 struct Flags58 { u8 rest:6; u8 flipX:1; u8 flipY:1; } __attribute__((packed));
 
 static inline u8 InitFromTable(struct EwramData_EntityData *entity, s32 type)
 {
-    struct HeadStackGraphics *info = &sUnk_081193DC[type];
+    struct HeadStackGraphics *info = &sHeadStackDebrisGraphics[type];
     return Entity_LoadGraphics(entity, info->graphics, info->palette, 0, info->spriteSheet);
 }
 
@@ -630,7 +630,7 @@ body:
         child->ext.headStack.type = type;
         {
             register s32 off asm("r3") = type << 4; /* FAKEMATCH: pinned register */
-            struct HeadStackGraphics *info = (void *)(off + (u32)sUnk_081193DC);
+            struct HeadStackGraphics *info = (void *)(off + (u32)sHeadStackDebrisGraphics);
             Entity_LoadGraphics(child, info->graphics, info->palette, 0, info->spriteSheet);
         }
         child->enemyId = entity->enemyId;

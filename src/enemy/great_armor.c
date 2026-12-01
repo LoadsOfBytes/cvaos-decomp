@@ -152,11 +152,11 @@ void EnemyGreatArmorCreate(struct EwramData_EntityData *entity)
     u8 frozen;
     struct EwramData **ewram = &gEwramData;
 
-    memcpy(frames3C, sUnk_08118F78, sizeof(frames3C));
+    memcpy(frames3C, sGreatArmorPartOrder, sizeof(frames3C));
     memcpy(frames67, sGreatArmorFrames67, sizeof(frames67));
     memcpy(frames69, sGreatArmorFrames69, sizeof(frames69));
     memcpy(anchors, sGreatArmorAnchors, sizeof(anchors));
-    memcpy(order, sUnk_08118F78, sizeof(order));
+    memcpy(order, sGreatArmorPartOrder, sizeof(order));
     memcpy(chain, sGreatArmorChain, sizeof(chain));
 
     if (entity->spawnParam0 != 0 && !(*ewram)->gameState.bossRushMode
@@ -227,9 +227,9 @@ void EnemyGreatArmorCreate(struct EwramData_EntityData *entity)
                 part->affine = 1;
                 ObjAffine_Set(0, 0x10000, 0x10000, part->flipX, part->flipY, part->affineIndex);
             }
-            if (!(*((u8 *)gEwramData + 0x8E) & 0x40))
+            if (!gEwramData->gameState.bestiaryPreview)
                 Hit_Enable(part, 8, GreatArmorPart_DamagePlayerOnContact, GreatArmorPart_OnHit);
-            if (index == 0 && !(*((u8 *)gEwramData + 0x8E) & 0x40))
+            if (index == 0 && !gEwramData->gameState.bestiaryPreview)
             {
                 box.x = -16;
                 box.y = -21;
@@ -276,7 +276,7 @@ void EnemyGreatArmorCreate(struct EwramData_EntityData *entity)
     GreatArmor_ResetPartAngles(entity, 12);
     GreatArmor_ResetPartAngles(entity, 13);
     GreatArmor_ResetPartAngles(entity, 10);
-    frozen = *((u8 *)gEwramData + 0x8E) & 0x40;
+    frozen = GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW;
     if (frozen)
     {
         entity->state = 3;
@@ -438,10 +438,10 @@ void GreatArmor_UpdateWalk(struct EwramData_EntityData *entity)
     s8 t0[3], t1[3];
     s8 chain[14];
     s8 t2[3];
-    memcpy(t0, sUnk_08118FBE, 3);
-    memcpy(t1, sUnk_08118FC1, 3);
+    memcpy(t0, sGreatArmorWalkTimes0, 3);
+    memcpy(t1, sGreatArmorWalkTimes1, 3);
     memcpy(chain, sGreatArmorChain, 14);
-    memcpy(t2, sUnk_08118FC4, 3);
+    memcpy(t2, sGreatArmorWalkTimes2, 3);
     switch (STATE)
     {
     case 0:
@@ -632,15 +632,15 @@ void GreatArmor_UpdateAttack(struct EwramData_EntityData *entity)
     s8 chain[14];
     s32 *parts;
     s32 i;
-    memcpy(t0, sUnk_08118FC7, 3);
-    memcpy(t1, sUnk_08118FCA, 3);
-    memcpy(t2, sUnk_08118FC7, 3);
-    memcpy(t3, sUnk_08118FCD, 3);
-    memcpy(t4, sUnk_08118FD0, 3);
-    memcpy(t5, sUnk_08118FD3, 3);
-    memcpy(t6, sUnk_08118FD6, 3);
-    memcpy(t7, sUnk_08118FD9, 3);
-    memcpy(t8, sUnk_08118FDC, 3);
+    memcpy(t0, sGreatArmorAttackTimes0, 3);
+    memcpy(t1, sGreatArmorAttackTimes1, 3);
+    memcpy(t2, sGreatArmorAttackTimes0, 3);
+    memcpy(t3, sGreatArmorAttackTimes3, 3);
+    memcpy(t4, sGreatArmorAttackTimes4, 3);
+    memcpy(t5, sGreatArmorAttackTimes5, 3);
+    memcpy(t6, sGreatArmorAttackTimes6, 3);
+    memcpy(t7, sGreatArmorAttackTimes7, 3);
+    memcpy(t8, sGreatArmorAttackTimes8, 3);
     memcpy(chain, sGreatArmorChain, 14);
     parts = (s32 *)entity->ext.greatArmor.parts;
     switch (STATE)

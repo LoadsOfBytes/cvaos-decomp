@@ -341,7 +341,7 @@ void EnemyKillerMantleUpdate(struct EwramData_EntityData *entity)
 void CockatriceFamilyPart_FollowOwner(struct EwramData_EntityData *entity, struct EwramData_EntityData *owner)
 {
     struct { s16 x; s16 y; } point;
-    s16 offset = sUnk_08119490[0];
+    s16 offset = sCockatricePartOffsets[0];
 
     entity->flipX = owner->flipX;
     if (entity->flipX)

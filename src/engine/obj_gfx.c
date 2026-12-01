@@ -187,22 +187,21 @@ u8 Sprite_AllocSlot(void *sheet, s32 tileSlot)
  * Frames stored raw are copied, LZ77 frames are decompressed; the set's
  * header bytes 1-3 are copied to objGfxSetListHeader.
  *
- * @param set Frame set (unk_1 = frame count, unk_4 = frame pointers)
+ * @param set Frame set
  */
-void ObjGfx_DecompressSet(struct EwramData_unk19404 *set)
+void ObjGfx_DecompressSet(struct ObjGfxFrameSet *set)
 {
     s32 i;
     struct ObjGfxFrameResource *src;
-    struct EwramData_unk19404 *dst;
+    struct ObjGfxFrameBuffer *dst;
     s32 length;
 
     gEwramData->objGfxSet = set;
 
-    for (i = 0; i < set->unk_1; i++)
+    for (i = 0; i < set->frameCount; i++)
     {
-        src = set->unk_4[i];
+        src = set->frames[i];
         dst = &gEwramData->objGfxFrameBuffers[i];
-        // temp_r1 = src->unk_0;
         length = src->widthTiles * src->heightTiles * src->bitsPerPixel * 8 + 4;
         switch (src->kind)
         {
@@ -212,17 +211,17 @@ void ObjGfx_DecompressSet(struct EwramData_unk19404 *set)
 
             case 1:
                 LZ77UnCompWram((u32 *) src->compressedData, dst);
-                dst->unk_0 = 0;
-                dst->unk_1 = src->bitsPerPixel;
-                dst->unk_2 = src->widthTiles;
-                dst->unk_3 = src->heightTiles;
+                dst->kind = 0;
+                dst->bitsPerPixel = src->bitsPerPixel;
+                dst->widthTiles = src->widthTiles;
+                dst->heightTiles = src->heightTiles;
                 break;
         }
     }
 
-    gEwramData->objGfxSetListHeader[0] = set->unk_1;
-    gEwramData->objGfxSetListHeader[1] = set->unk_2;
-    gEwramData->objGfxSetListHeader[2] = set->unk_3;
+    gEwramData->objGfxSetListHeader[0] = set->frameCount;
+    gEwramData->objGfxSetListHeader[1] = set->listInfo[0];
+    gEwramData->objGfxSetListHeader[2] = set->listInfo[1];
 }
 
 /* Draw one entity's sprite parts through an affine matrix (rotated/scaled OAM). */
@@ -233,14 +232,14 @@ static inline void Mirror(s32 *dst, s32 *src, s32 *origin, s32 shape, s32 size, 
 {
         if (flipX)
         {
-            s32 extent = sUnk_080E29A0[shape][size][0];
+            s32 extent = sObjSizeExtents[shape][size][0];
             dst[0] = origin[0] * 2 - src[0] - extent * 2;
         }
         else
             dst[0] = src[0];
         if (flipY)
         {
-            s32 extent = sUnk_080E29A0[shape][size][1];
+            s32 extent = sObjSizeExtents[shape][size][1];
             dst[1] = origin[1] * 2 - src[1] - extent * 2;
         }
         else
@@ -332,8 +331,8 @@ struct ObjEntry;
 static inline void Rotate(s32 *dst, s32 *src, s32 *origin, struct Matrix2 *matrix, s32 shape, s32 size, s32 doubled)
 {
     s32 temp[2];
-    s32 extentX = sUnk_080E29A0[shape][size][0];
-    s32 extentY = sUnk_080E29A0[shape][size][1];
+    s32 extentX = sObjSizeExtents[shape][size][0];
+    s32 extentY = sObjSizeExtents[shape][size][1];
 
     if (doubled)
     {
@@ -493,7 +492,7 @@ void Sprite_Init(void)
 
 static inline void* TileAddress(s32 offset)
 {
-    return VRAM_BASE + 0x10000 + offset;
+    return VRAM_OBJ + offset;
 }
 
 static inline s32 IsColor256()
@@ -739,7 +738,7 @@ s32 ObjGfx_LoadSet(u8 *set, s32 size, s32 count, s32 flags)
         return slot;
     }
 
-    ObjGfx_DecompressSet((struct EwramData_unk19404 *) set);
+    ObjGfx_DecompressSet((struct ObjGfxFrameSet *) set);
 
     LoadFrameList((u8*)gEwramData->objGfxSetFrames, size, count, flags, slot);
 
@@ -1255,9 +1254,9 @@ s32 ObjGfx_RestoreState(void)
         if (entry->tileSlot != -1 && entry->lifetime == 2)
             ObjTiles_Free(entry->tileSlot);
     }
-    DMA_COPY_32(3, (u8 *)gEwramData + 0x11078, (u8 *)gEwramData + 0x11070, 8);
-    DMA_COPY_32(3, (u8 *)gEwramData + 0x10008, (u8 *)gEwramData + 0xFEC4, 0x140);
-    DMA_COPY_32(3, (u8 *)gEwramData + 0x10154, (u8 *)gEwramData + 0x25468, 0x1C);
+    DMA_COPY_32(3, gEwramData->objGfxListBackup, &gEwramData->objGfxFreeHead, 8);
+    DMA_COPY_32(3, gEwramData->objGfxBackup, gEwramData->objGfx, 0x140);
+    DMA_COPY_32(3, gEwramData->objGfxSetListBackup, &gEwramData->objGfxSetList, 0x1C);
     gEwramData->objGfxSet = NULL;
     if (gEwramData->objGfxSetBackup != NULL)
         ObjGfx_DecompressSet(gEwramData->objGfxSetBackup);
@@ -1356,11 +1355,11 @@ s32 ObjTiles_LoadFrame(s32 firstSlot, struct ObjTileFrameSource *src, u32 varian
         {
             if (useDmaQueue != 0)
             {
-                DmaQueue_IndirectCopy(halfSize, (u32 *) source, VRAM_BASE + 0x10000 + vramOffset);
+                DmaQueue_IndirectCopy(halfSize, (u32 *) source, VRAM_OBJ + vramOffset);
             }
             else
             {
-                DMA_COPY_16(3, source, VRAM_BASE + 0x10000 + vramOffset, halfwords * 2);
+                DMA_COPY_16(3, source, VRAM_OBJ + vramOffset, halfwords * 2);
             }
             source += 0x200;
             vramOffset += 0x400;
@@ -1372,11 +1371,11 @@ s32 ObjTiles_LoadFrame(s32 firstSlot, struct ObjTileFrameSource *src, u32 varian
         {
             if (useDmaQueue != 0)
             {
-                DmaQueue_IndirectCopy(halfSize, (u32 *) source, VRAM_BASE + 0x10000 + vramOffset);
+                DmaQueue_IndirectCopy(halfSize, (u32 *) source, VRAM_OBJ + vramOffset);
             }
             else
             {
-                DMA_COPY_16(3, source, VRAM_BASE + 0x10000 + vramOffset, halfwords * 2);
+                DMA_COPY_16(3, source, VRAM_OBJ + vramOffset, halfwords * 2);
             }
             source += 0x200;
             vramOffset += 0x400;

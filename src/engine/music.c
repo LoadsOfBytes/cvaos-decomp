@@ -510,7 +510,7 @@ s32 GameModeGameOverUpdate(void)
     switch (gEwramData->gameModeUpdateStage)
     {
         case 0:
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
             gUnk_03002CB0.dispCnt = DCNT_OBJ | DCNT_BG1;
             gDisplayRegisters.bgCnt[1] = CREATE_BGCNT(0, 29, BGCNT_HIGH_MID_PRIORITY, BGCNT_SIZE_256x256) | BGCNT_256_COLOR;
             Gfx_CopyResource((u8 *)sGameOverGfx, VRAM_BASE, 0);

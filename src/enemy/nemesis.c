@@ -128,7 +128,7 @@ void Nemesis_UpdatePositioning(struct EwramData_EntityData *entity)
 /* Attack step of a part-driven enemy (Nemesis_UpdateAttackSelection, cf. Alastor Alastor_UpdateAttackSelection):
  * rotate the part through three target angles, then pick the next attack. */
 
-#define ATTACK(e) (sUnk_08528A34[e->ext.nemesis.attackSet][e->ext.nemesis.attackIndex])
+#define ATTACK(e) (sNemesisAttackSets[e->ext.nemesis.attackSet][e->ext.nemesis.attackIndex])
 #undef ABS
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 

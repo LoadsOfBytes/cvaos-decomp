@@ -49,7 +49,7 @@ s32 EventSceneEnding_PlayTransformation(struct EwramData_EntityData *entity)
         gDisplayRegisters.bgCnt[1]=0x1D09;gDisplayRegisters.bgCnt[2]=0x5E80;
         Obj_SetBgLayer(22,1);Obj_SetBgLayer(6,2);Bg_SyncPriorities();
         Gfx_CopyResource(sEventSceneEndingTransformationGfx,(void *)VRAM_BASE,0);
-        Gfx_CopyResource(sUnk_08119898,(void *)(VRAM_BASE + 0x8000),0);
+        Gfx_CopyResource(sSavePointBgResource,(void *)(VRAM_BASE + 0x8000),0);
         BgPalette_LoadRange(sEventSceneEndingTransformationPalette,0,16,0);
         BgMap_Setup(1,&sEventSceneEndingBgMap,0,48);BgMap_Setup(2,&sEventSceneEndingTransformationBg2Map,0,0);
         entity->subState=2;
@@ -80,9 +80,9 @@ s32 EventSceneEnding_PlayTransformation(struct EwramData_EntityData *entity)
         EventSceneEnding_UpdateTransformation(entity);EventSceneEnding_UploadFrame();
         if(++gEwramData->gameModeTimer>64)
         {
-            DMA_FILL_32(3,0,(void *)(VRAM_BASE + 0xE800),0x800);
-            DMA_FILL_32(3,0,(void *)(VRAM_BASE + 0xF000),0x800);
-            DMA_FILL_32(3,0,(void *)(VRAM_BASE + 0xF800),0x800);
+            DMA_FILL_32(3,0,(void *)(BG_SCREEN_ADDR(29)),0x800);
+            DMA_FILL_32(3,0,(void *)(BG_SCREEN_ADDR(30)),0x800);
+            DMA_FILL_32(3,0,(void *)(BG_SCREEN_ADDR(31)),0x800);
             entity->subState=6;
         }
         break;
@@ -206,6 +206,9 @@ void EventSceneEnding_SpawnOrbitFragments(struct EwramData_EntityData *owner)
     }
 }
 
+/* The halfword over enemyFlags / floorFlags holds the drift angle of the fragments. */
+#define DRIFT_ANGLE(e) (*(u16 *)&(e)->enemyFlags)
+
 /**
  * @brief Fall, then bob on a sine until the owner sets flag 2, then leave.
  */
@@ -250,9 +253,9 @@ void EventSceneEndingFloatingFragment_Update(struct EwramData_EntityData *entity
     }
     if(entity->state==1)
     {
-        entity->velX.whole=Sin(*(u16 *)((u8 *)entity+0x3E)+0x4000)*2;
-        entity->velY.whole=Sin(*(u16 *)((u8 *)entity+0x3E))*2;
-        *(u16 *)((u8 *)entity+0x3E)+=0x155;
+        entity->velX.whole=Sin(DRIFT_ANGLE(entity)+0x4000)*2;
+        entity->velY.whole=Sin(DRIFT_ANGLE(entity))*2;
+        DRIFT_ANGLE(entity)+=0x155;
     }
     entity->posX.whole+=entity->velX.whole;
     entity->posY.whole+=entity->velY.whole;
@@ -281,8 +284,8 @@ void EventSceneEnding_SpawnFloatingFragment(struct EwramData_EntityData *owner,s
         entity->spriteLayer=17;entity->timer=20;entity->group=1;
         if(!alternate)entity->animFrame=RandomNumberGenerator()%5+9;
         else entity->animFrame=RandomNumberGenerator()%7+2;
-        /* Replace the packed render flags at entity + 0x3E. */
-        {u16 flags=0x8000; *(u16 *)((u8 *)entity+0x3E)=flags;}
+        /* Start the drift angle at 0x8000. */
+        {u16 flags=0x8000; DRIFT_ANGLE(entity)=flags;}
     }
 }
 
@@ -990,7 +993,7 @@ void EventSceneEnding_CreateCenterEffect(struct EwramData_EntityData *owner)
         ObjAffine_Set(0x10000,effect->ext.event30Effect.scale,effect->ext.event30Effect.scale,0,zero,effect->affineIndex);
         effect->updateFunc=callback;
         effect->timer=32;
-        effect->ext.raw.unk_4FC.part16.unk_4FC=zero;
+        effect->ext.event30Effect.unused_4FC=zero;
         effect->posX.part16.integer=130;
         effect->posY.part16.integer=28;
         effect->velX.whole=-0x800;

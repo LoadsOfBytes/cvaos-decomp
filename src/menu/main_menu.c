@@ -829,7 +829,7 @@ void MainMenu_FreeEntity(struct EwramData_EntityData *entity)
     entity->deleteRequested = 1;
 }
 
-const u32 sUnk_080E0D98[0xD] = {
+const u32 sSaveDisplayAreaRooms[0xD] = {
     0xD, 0x10, 0x22, 0x23, 0x29, 0x24, 0x25, 0x34, 0x33, 0x35, 0x36, 0x37, 0x16
 };
 
@@ -846,7 +846,7 @@ static inline s32 SaveHeader_GetDisplayArea(struct SaveHeader *header)
     s32 area;
     u32 rooms[0xD];
 
-    memcpy(rooms, sUnk_080E0D98, 0x34);
+    memcpy(rooms, sSaveDisplayAreaRooms, 0x34);
     area = header->area;
     if (area == 7)
     {
@@ -903,7 +903,7 @@ void MainMenu_DrawSlotSummary(struct EwramData_EntityData *entity, struct SaveHe
             Text8_SetRegion(0, panel + 6, 0x1E, 1);
             Text8_ClearRegion();
             area = SaveHeader_GetDisplayArea(header);
-            Text8_Print((struct unk_08506B38 *) Text_GetLocalizedEntry(area + 0x3B7), 0);
+            Text8_Print((void *)Text_GetLocalizedEntry(area + 0x3B7), 0);
             break;
 
         case 3:
@@ -920,7 +920,7 @@ void MainMenu_DrawSlotSummary(struct EwramData_EntityData *entity, struct SaveHe
             Text8_SetRegion(0, panel + 6, 0x1E, 1);
             Text8_ClearRegion();
             area = SaveHeader_GetDisplayArea(header);
-            Text8_Print((struct unk_08506B38 *) Text_GetLocalizedEntry(area + 0x3B7), 0);
+            Text8_Print((void *)Text_GetLocalizedEntry(area + 0x3B7), 0);
             break;
 
         default:
@@ -939,7 +939,7 @@ void MainMenu_DrawSlotSummary(struct EwramData_EntityData *entity, struct SaveHe
             Text8_SetRegion(0, panel + 6, 0x1E, 1);
             Text8_ClearRegion();
             areaIndex = SaveHeader_GetDisplayArea(header);
-            Text8_Print((struct unk_08506B38 *) Text_GetLocalizedEntry(areaIndex + 0x3B7), 0);
+            Text8_Print((void *)Text_GetLocalizedEntry(areaIndex + 0x3B7), 0);
             break;
     }
 
@@ -964,11 +964,11 @@ void MainMenu_DrawSlotSummary(struct EwramData_EntityData *entity, struct SaveHe
         {
             if ((i == 2) || (i == 5))
             {
-                WRITE_32(0x0600A200 + i * 4, 0x10000);
+                WRITE_32((VRAM_ADDR + 0xA200) + i * 4, 0x10000);
             }
             else
             {
-                WRITE_32(0x0600A200 + i * 4, 0);
+                WRITE_32((VRAM_ADDR + 0xA200) + i * 4, 0);
             }
         }
         MainMenu_PrintPlayTime(header->bestBossRushTimeFrames, tileX, tileY);
@@ -997,7 +997,7 @@ void MainMenu_ShowSlotInfo(struct EwramData_EntityData *entity, s32 slot)
     header = gEwramData->saveHeaders;
     gEwramData->gameState.currentSaveSlot = (u8) slot;
     valid = SaveData_ReadSlotHeader(slot, 0);
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x340);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x340);
 
     if ((valid != 0) && (header->playTime != 0))
     {
@@ -1095,7 +1095,7 @@ void MainMenu_ShowCopySlots(struct EwramData_EntityData *entity, s32 srcSlot, s3
     s32 i;
 
     header = gEwramData->saveHeaders;
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x340);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x340);
     SaveData_ReadSlotHeader(srcSlot, 0);
     MainMenu_DrawSlotSummary(entity, header, 1, 8, 0);
 
@@ -1729,7 +1729,7 @@ void SaveSelect_ShowSlot(struct EwramData_EntityData *entity, s32 slot)
     header = gEwramData->saveHeaders;
     gEwramData->gameState.currentSaveSlot = slot;
     valid = SaveData_ReadSlotHeader(slot, 0);
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x340);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x340);
     if ((valid != 0) && (header->playTime != 0))
     {
         MainMenu_DrawSlotSummary(entity, header, 0x10, 8, 0);
@@ -1801,8 +1801,8 @@ void SaveSelect_SetupMessageWindow(s32 choice)
     s16 *tilemap;
     s32 i;
 
-    tilemap = (s16 *)(VRAM_BASE + 0xE3C4);
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
+    tilemap = (s16 *)(BG_SCREEN_ADDR(28) + 0x3C4);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
     DMA_FILL_32(3, 0, VRAM_BASE + 0x8000, 0x2000);
     gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(2, 28, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256);
     BgPalette_LoadRange((u8*)sTextBgPalette, 0, 1, 0xC);
@@ -1840,10 +1840,10 @@ void SaveSelect_SetupMessageWindow(s32 choice)
 void SaveSelect_InitScreen(struct EwramData_EntityData *entity)
 {
 
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x200 * 4);
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xE800, 0x200 * 4);
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xF000, 0x200 * 4);
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xF800, 0x200 * 4);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x200 * 4);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(29), 0x200 * 4);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(30), 0x200 * 4);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(31), 0x200 * 4);
     DMA_FILL_32(3, 0, &gDisplayRegisters, sizeof(gDisplayRegisters));
 
     gDisplayRegisters.bg3PD = 0x100;

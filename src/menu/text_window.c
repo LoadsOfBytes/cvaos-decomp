@@ -95,7 +95,7 @@ void TextWindow_LoadBackground(void *tiles, u8 *palette, struct BgMapMetadata *l
     BgMap_SetupPrimary(0, layer, 0, 0);
     BgMap_Setup(2, bg[2].pBgMetadata, bg[2].xPos.part16.integer, bg[2].yPos.part16.integer);
     gDisplayRegisters.bgOfs[0].hOfs = 4;
-    map = (u16 *)(VRAM_BASE + 0xE000);
+    map = (u16 *)(BG_SCREEN_ADDR(28));
     for (i = 0; i < 0x400; i++)
         *map++ |= 0xD100;
 }
@@ -132,7 +132,7 @@ void TextWindow_Close(void)
     gUnk_03002CB0.dispCnt&=0x1FFF;
     gDisplayRegisters.bldY=0;
     if(gEwramData->gameState.stateFlags&STATE_ENDING_SEQUENCE)
-    {DMA_FILL_32(3,0,(void *)(VRAM_BASE + 0xE000),0x800);}
+    {DMA_FILL_32(3,0,(void *)(BG_SCREEN_ADDR(28)),0x800);}
     else
     {Hud_Init();gEwramData->gameState.stateFlags&=~STATE_HUD_HIDDEN;}
     gEwramData->gameState.textWindowPause=255;
@@ -219,7 +219,7 @@ static inline void DrawRow(s32 x, s32 y, u16 tile, s32 count)
 static inline void DrawCursor(s32 blink)
 {
     u16 *p = (u16 *)((gDisplayRegisters.bgOfs[0].hOfs >> 3) * 2
-                     + ({ u32 t_ = (gDisplayRegisters.bgOfs[0].vOfs >> 3) * 64 + 0x0600E4B6; t_; }));
+                     + ({ u32 t_ = (gDisplayRegisters.bgOfs[0].vOfs >> 3) * 64 + (BG_SCREEN_ADDR_INT(28) + 0x4B6); t_; }));
     if (blink == -1)
     {
         *p = 0x100;
@@ -306,7 +306,7 @@ s32 TextWindow_Update(void)
                         {
                             u8 i = p[1];
                             DMA_FILL_32(3, 0, VRAM_BASE + 0x6000, 0x1554);
-                            DMA_FILL_16(3, 0, VRAM_BASE + 0xE000, 0x800);
+                            DMA_FILL_16(3, 0, BG_SCREEN_ADDR(28), 0x800);
                             DMA_FILL_32(3, 0, VRAM_BASE + 0x4000, 0x1000);
                             event->pad_4CE[0] = p[1];
                             gDisplayRegisters.bgOfs[0].hOfs = sTextWindowScrollOffsets[i * 2] << 3;
@@ -326,7 +326,7 @@ s32 TextWindow_Update(void)
                         cont = 0;
                         DMA_FILL_32(3, 0, VRAM_BASE + 0x6000, 0x1554);
                         DMA_FILL_32(3, 0, VRAM_BASE + 0x6000, 0x1000);
-                        DMA_FILL_16(3, 0, VRAM_BASE + 0xE000, 0x800);
+                        DMA_FILL_16(3, 0, BG_SCREEN_ADDR(28), 0x800);
                         break;
                     case 1:
                         event->insertedTextAddress = (u32)Text_GetLocalizedEntry(p[1]);

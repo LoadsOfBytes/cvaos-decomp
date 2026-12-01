@@ -148,7 +148,7 @@ void EnemyQuezlcoatlCreate(struct EwramData_EntityData *entity)
         EntityDelete(entity);
         return;
     } while (--index >= 0);
-    demo = *(u8 *)((u8 *)gEwramData + 0x8E) & 0x40;
+    demo = GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW;
     if (demo)
     {
         entity->state = QUEZLCOATL_STATE_PREVIEW;

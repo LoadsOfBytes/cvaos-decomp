@@ -1020,10 +1020,10 @@ struct EwramData_EntityData *Graham_CreateSidePart(struct EwramData_EntityData *
 void GrahamSidePart_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
-    struct Wait16 rise = sUnk_08119580;
+    struct Wait16 rise = sGrahamSidePartRiseWait;
     s32 m = 0x10;
-    struct Wait8 waitA = sUnk_081195C0;
-    struct Wait8 waitB = sUnk_081195E0;
+    struct Wait8 waitA = sGrahamSidePartWaitA;
+    struct Wait8 waitB = sGrahamSidePartWaitB;
     u32 mode = entity->state;
     s32 x, y, dx, r;
 
@@ -2964,7 +2964,7 @@ s32 GrahamPart_TakeDamage(struct EwramData_EntityData *entity, s32 attacker, u16
     entity->hitFlashTimer = 8;
     {
         u16 hp = entity->hp;
-        damage = (damage << 16) >> 16;
+        damage = (s16)damage;
         entity->hp = hp - damage;
     }
     oldX = entity->posX.whole;

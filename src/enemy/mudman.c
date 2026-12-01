@@ -626,7 +626,7 @@ void EnemyMudmanCreate(struct EwramData_EntityData *entity)
     Anim_StartIndexed(entity,0,0,2);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
-    demo=*(u8 *)((u8 *)gEwramData+0x8E) & 0x40;
+    demo=GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW;
     if(demo)
     {
         entity->state = MUDMAN_STATE_ANIM_ONLY;

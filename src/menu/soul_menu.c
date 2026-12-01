@@ -906,19 +906,19 @@ void SoulMenu_DrawList(struct EwramData_EntityData *page, s32 slot)
         type = 0;
         count = 0x38;
         textBase = 0xE3;
-        equipped = (u8 *)ew + 0x133DC;
+        equipped = ew->playerStatus.redSoulList;
         break;
     case 1:
         type = 1;
         count = 0x19;
         textBase = 0x11B;
-        equipped = (u8 *)ew + 0x133E0;
+        equipped = ew->playerStatus.blueSoulList;
         break;
     case 2:
         type = 2;
         count = 0x24;
         textBase = 0x133;
-        equipped = (u8 *)ew + 0x133E4;
+        equipped = ew->playerStatus.yellowSoulList;
         break;
     }
     if (page->ext.menuList.top == 0)
@@ -1063,31 +1063,31 @@ void SoulMenu_DrawList(struct EwramData_EntityData *page, s32 slot)
  */
 void SoulList_UpdateForEquip(struct SoulMenu *menu)
 {
-    u8 *equip;
+    struct PlayerStatus *equip;
     u8 *hist;
     u8 cur;
     u8 empty;
     s32 type;
     s32 i;
 
-    equip = (u8 *)gEwramData + 0x1325C;
+    equip = &gEwramData->playerStatus;
     empty = 0;
     switch (menu->type)
     {
         case 0:
             type = 0;
-            hist = (u8 *)gEwramData + 0x133DC;
-            cur = equip[0xD];
+            hist = gEwramData->playerStatus.redSoulList;
+            cur = equip->equippedRedSoul;
             break;
         case 1:
             type = 1;
-            hist = (u8 *)gEwramData + 0x133E0;
-            cur = equip[0xE];
+            hist = gEwramData->playerStatus.blueSoulList;
+            cur = equip->equippedBlueSoul;
             break;
         case 2:
             type = 2;
-            hist = (u8 *)gEwramData + 0x133E4;
-            cur = equip[0xF];
+            hist = gEwramData->playerStatus.yellowSoulList;
+            cur = equip->equippedYellowSoul;
             break;
     }
     for (i = 0; i < 4; i++)
@@ -1132,25 +1132,25 @@ void SoulList_UpdateForEquip(struct SoulMenu *menu)
  */
 void SoulMenu_EquipSelected(struct SoulMenu *menu)
 {
-    u8 *equip;
+    struct PlayerStatus *equip;
     u8 *slot;
     s32 type;
     u8 sel;
     u8 count;
 
-    equip = (u8 *)gEwramData + 0x1325C;
+    equip = &gEwramData->playerStatus;
     switch (menu->type)
     {
         case 0:
-            slot = (u8 *)gEwramData + 0x13269;
+            slot = &gEwramData->playerStatus.equippedRedSoul;
             type = 0;
             break;
         case 1:
-            slot = (u8 *)gEwramData + 0x1326A;
+            slot = &gEwramData->playerStatus.equippedBlueSoul;
             type = 1;
             break;
         case 2:
-            slot = (u8 *)gEwramData + 0x1326B;
+            slot = &gEwramData->playerStatus.equippedYellowSoul;
             type = 2;
             break;
     }
@@ -1168,7 +1168,7 @@ void SoulMenu_EquipSelected(struct SoulMenu *menu)
         if (type == 2)
             YellowSoul_Restart(menu->selected, 1);
         else
-            YellowSoul_Restart(equip[0xF], 1);
+            YellowSoul_Restart(equip->equippedYellowSoul, 1);
         if (SoulInventory_GetSoulTotal(type, menu->selected - 1) == 0)
         {
             count = menu->count;
@@ -1181,7 +1181,7 @@ void SoulMenu_EquipSelected(struct SoulMenu *menu)
     {
         *slot = 0;
         if (type != 2)
-            YellowSoul_Restart(equip[0xF], 1);
+            YellowSoul_Restart(equip->equippedYellowSoul, 1);
     }
     Menu_DrawAttackDefense(0x16, 2);
     Menu_DrawCurrentStats(0x16, 4);
@@ -1233,7 +1233,7 @@ case0:
     else
     {
     value = sSomaRedSoulInfo[equip->equippedRedSoul].mpCost;
-    FillRow((u16 *)(VRAM_BASE + 0xE442), 0x33AB);
+    FillRow((u16 *)(BG_SCREEN_ADDR(28) + 0x442), 0x33AB);
     HudMap_ClearTiles(1, 0x12, 4);
     }
     goto tail;
@@ -1244,9 +1244,9 @@ case1:
     {
     value = sBlueSoulInfo[equip->equippedBlueSoul].value;
     row = sBlueSoulInfo[equip->equippedBlueSoul].row >> 1;
-    FillRow((u16 *)(VRAM_BASE + 0xE442), 0x33BB);
+    FillRow((u16 *)(BG_SCREEN_ADDR(28) + 0x442), 0x33BB);
     {
-        u16 *dst = (u16 *)(VRAM_BASE + 0xE482);
+        u16 *dst = (u16 *)(BG_SCREEN_ADDR(28) + 0x482);
         s32 tile = row * 16 + 0x33CB;
         s32 i;
         for (i = 3; i >= 0; i--)
@@ -1286,15 +1286,15 @@ void SoulMenu_DrawSelectedSoulValue(struct SoulMenu *menu)
     {
     case 0:
         value = sSomaRedSoulInfo[menu->selected].mpCost;
-        FillRow((u16 *)(VRAM_BASE + 0xE442), 0x33AB);
+        FillRow((u16 *)(BG_SCREEN_ADDR(28) + 0x442), 0x33AB);
         HudMap_ClearTiles(1, 0x12, 4);
         break;
     case 1:
         value = sBlueSoulInfo[menu->selected].value;
         row = sBlueSoulInfo[menu->selected].row >> 1;
-        FillRow((u16 *)(VRAM_BASE + 0xE442), 0x33BB);
+        FillRow((u16 *)(BG_SCREEN_ADDR(28) + 0x442), 0x33BB);
         {
-            u16 *dst = (u16 *)(VRAM_BASE + 0xE482);
+            u16 *dst = (u16 *)(BG_SCREEN_ADDR(28) + 0x482);
             s32 tile = row * 16 + 0x33CB;
             s32 i;
             for (i = 3; i >= 0; i--)
@@ -1326,8 +1326,8 @@ void SoulMenu_DrawStatPreview(struct SoulMenu *menu)
     s32 value;
     s16 diff;
 
-    stats = (s16 *)((u8 *)gEwramData + 0x131EE);
-    slot = (u8 *)gEwramData + 0x13269;
+    stats = &gEwramData->playerState.currentATK;
+    slot = &gEwramData->playerStatus.equippedRedSoul;
     slot += menu->type;
     saved = *slot;
     *slot = 0;
@@ -1337,7 +1337,7 @@ void SoulMenu_DrawStatPreview(struct SoulMenu *menu)
     if (menu->type == 2)
         YellowSoul_Restart(menu->selected, 1);
     else
-        YellowSoul_Restart(*((u8 *)gEwramData + 0x1326B), 1);
+        YellowSoul_Restart(gEwramData->playerStatus.equippedYellowSoul, 1);
     for (i = 0; i < 6; i++)
     {
         diff = stats[i] - old[i];

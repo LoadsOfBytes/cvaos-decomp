@@ -1200,7 +1200,7 @@ void Death_UpdateIntro(struct EwramData_EntityData *entity)
     case 1:
         gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
         Game_SetMenusEnabled(0);
-        if ((s16)(ew = gEwramData)->playerState.player->posX.part16.integer + (s16)((struct BgLayerState *)((u8 *)ew + 0xA094))->xPos.part16.integer > 0xC0)
+        if ((s16)(ew = gEwramData)->playerState.player->posX.part16.integer + (s16)((&ew->bgInfo[1]))->xPos.part16.integer > 0xC0)
             break;
         entity->ext.death.flags |= 0x20;
         entity->ext.deathFloatingWeapon.timer = 0x60;
@@ -1238,7 +1238,7 @@ void Death_UpdateIntro(struct EwramData_EntityData *entity)
     if ((u8)(entity->subState - 1) <= 1)
     {
         s32 input = 0;
-        if ((s16)(ew = gEwramData)->playerState.player->posX.part16.integer + (s16)((struct BgLayerState *)((u8 *)ew + 0xA094))->xPos.part16.integer > 0x7F)
+        if ((s16)(ew = gEwramData)->playerState.player->posX.part16.integer + (s16)((&ew->bgInfo[1]))->xPos.part16.integer > 0x7F)
             input = 0x20;
         SetPlayerInput(2, input);
     }
@@ -1974,7 +1974,7 @@ void EnemyDeathCreate(struct EwramData_EntityData *entity)
         first->ext.deathHelper.ownerIndex = ENTITY_INDEX(entity);
         first->scrollWithBg = 1;
     }
-    frozen = *((u8 *)gEwramData + 0x8E) & 0x40;
+    frozen = GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW;
     if (frozen)
     {
         entity->state = DEATH_STATE_ANIM_ONLY;

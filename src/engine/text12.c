@@ -454,14 +454,13 @@ void Text8_ClearAcrossColumns(u32 width)
 
 /**
  * @brief Set the tile buffer to VRAM base, reset both cursors and regions,
- * initialize unk_1159C/unk_1159E to 256 and set foreground 1/background 0; the
- * two auxiliary fields remain unresolved.
+ * set the two unused halfwords to 256 and set foreground 1/background 0.
  */
 void Text_Initialize(void)
 {
     gEwramData->textTileBuffer = (void *)VRAM_BASE;
-    gEwramData->unk_1159C = 0x100;
-    gEwramData->unk_1159E = 0x100;
+    gEwramData->unused_1159C = 0x100;
+    gEwramData->unused_1159E = 0x100;
     gEwramData->text12RegionLeft = 0;
     gEwramData->text12Column = 0;
     gEwramData->text12RegionTop = 0;

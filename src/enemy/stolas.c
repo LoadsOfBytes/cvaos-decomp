@@ -169,8 +169,8 @@ void EnemyStolasCreate(struct EwramData_EntityData *entity)
 
     memcpy(frames0, sStolasFrames0, sizeof(frames0));
     memcpy(anchors, sStolasAnchors, sizeof(anchors));
-    memcpy(order, sUnk_081190AC, sizeof(order));
-    memcpy(chain, sUnk_081190AC, sizeof(chain));
+    memcpy(order, sStolasPartOrder, sizeof(order));
+    memcpy(chain, sStolasPartOrder, sizeof(chain));
 
     if (!Stolas_LoadGraphics(entity))
     {
@@ -222,7 +222,7 @@ void EnemyStolasCreate(struct EwramData_EntityData *entity)
             part->affineIndex = palette;
             part->affine = 1;
             ObjAffine_Set(0, 0x10000, 0x10000, part->flipX, part->flipY, part->affineIndex);
-            if (!(*((u8 *)gEwramData + 0x8E) & 0x40))
+            if (!gEwramData->gameState.bestiaryPreview)
                 Hit_Enable(part, 8, Stolas_OnContact, StolasPart_OnHit);
             *(struct EwramData_EntityData **)parts[index].pad_2C = part;
         }
@@ -259,7 +259,7 @@ void EnemyStolasCreate(struct EwramData_EntityData *entity)
     Stolas_AttachJointSetAngle(entity, 5, 4, 0, 0xD0000);
     entity->timer = 1;
     Stolas_InterpolateJointsInOrder(entity, chain);
-    frozen = *((u8 *)gEwramData + 0x8E) & 0x40;
+    frozen = GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW;
     if (frozen)
     {
         entity->state = STOLAS_STATE_PREVIEW;
@@ -291,7 +291,7 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     s8 order[6];
-    memcpy(order, sUnk_081190AC, sizeof(order));
+    memcpy(order, sStolasPartOrder, sizeof(order));
     switch (entity->subState)
     {
     case 0:
@@ -475,7 +475,7 @@ void Stolas_UpdateAttack(struct EwramData_EntityData *entity)
     s8 order[6];
     /* Function scope preserves the original order of spilled pointer slots. */
     struct EwramData_EntityData *child;
-    memcpy(order, sUnk_081190AC, sizeof(order));
+    memcpy(order, sStolasPartOrder, sizeof(order));
     switch (entity->subState)
     {
     case 0:
@@ -926,7 +926,7 @@ void StolasPart_Update(struct EwramData_EntityData *entity)
     u16 angle;
     s32 state;
 
-    memcpy(unused, sUnk_081190B2, sizeof(unused));
+    memcpy(unused, sStolasPartUnusedTable, sizeof(unused));
     parts = parent->ext.joint.parts;
     state = entity->state;
     if (state == 0)

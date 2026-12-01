@@ -15,7 +15,7 @@ struct DebugSioTestState {
     u8 state;
     u8 subState;
     u8 titleChoice;
-    u8 unk_5;
+    u8 unused_5; /* cleared by the link tests, never read */
     u8 pad_6[0x8 - 0x6];
     u8 sendBytes[1]; // 12-byte use includes padding and sendMarker; retain declared extent
     u8 pad_9[0x10 - 0x9];

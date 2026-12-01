@@ -57,7 +57,7 @@ void EnemyGhostDancerCreate(struct EwramData_EntityData *input)
         entity->subState = 0;
         /* The byte temporary retains the original narrowing and provides the
          * zero halfword written below when this test is false. */
-        flags = ((u8 *)gEwramData)[0x8E] & 0x40;
+        flags = GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW;
         if (flags)
             entity->state = 5;
         else
@@ -393,7 +393,7 @@ void EnemySkeletonCreate(struct EwramData_EntityData *entity)
     }
     Anim_StartIndexed(entity, 0, 0, 1);
     Anim_Update(entity);
-    if (((u8 *)gEwramData)[0x8E] & 0x40)
+    if (gEwramData->gameState.bestiaryPreview)
     {
         entity->state = 5;
         entity->stage = zero;

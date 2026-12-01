@@ -90,7 +90,7 @@ void EnemyWhiteDragonUpdate(struct EwramData_EntityData *entity)
                     entity->hidden=1;
                     entity->subState=1;
                     entity->timer=phase;
-                    flipped=*(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(entity)) & 0x40;
+                    flipped=*(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(entity)) & ENTITY_RENDER_FLIP_X;
                     offset=0x80000;
                     if(flipped) offset=-0x80000;
                     PlaySong(0x6B);
@@ -183,7 +183,7 @@ void EnemyWhiteDragonCreate(struct EwramData_EntityData *entity)
         previous=part;
         index--;
     } while(index>=0);
-    demo=*(u8 *)((u8 *)gEwramData+0x8E) & 0x40;
+    demo=GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW;
     if(demo)
     {
         entity->state = WHITE_DRAGON_STATE_IDLE_4;

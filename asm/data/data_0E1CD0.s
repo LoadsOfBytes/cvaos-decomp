@@ -19,8 +19,8 @@ sSpriteSheetDefault2: @ 0x080E2980
 sSpriteSheetDefault4: @ 0x080E2990
     .incbin "cvaos_us_baserom.gba", 0xE2990, 0x10
 
-    .global sUnk_080E29A0
-sUnk_080E29A0: @ 0x080E29A0
+    .global sObjSizeExtents
+sObjSizeExtents: @ 0x080E29A0
     .incbin "cvaos_us_baserom.gba", 0xE29A0, 0x164
 
     .global sObjTileGrid4bpp
@@ -47,6 +47,6 @@ sText8GlyphMetrics: @ 0x080E2EC0
 sHitTimers: @ 0x080E33F0
     .incbin "cvaos_us_baserom.gba", 0xE33F0, 0xC
 
-    .global sUnk_080E33FC
-sUnk_080E33FC: @ 0x080E33FC
+    .global sObjSizeExtentsArm
+sObjSizeExtentsArm: @ 0x080E33FC
     .incbin "cvaos_us_baserom.gba", 0xE33FC, 0x68

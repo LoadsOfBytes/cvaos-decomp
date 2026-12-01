@@ -303,7 +303,7 @@ s32 DebugEventMenu_UpdateEventMenu(void)
     ((u32*)&gEwramData->debugMenuWork)[0] = pageStart;
     if (prevPageStart != pageStart)
     {
-        DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
+        DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
     }
 
     ((u32*)&gEwramData->debugMenuWork)[2] = 0;
@@ -318,7 +318,7 @@ s32 DebugEventMenu_UpdateEventMenu(void)
 
     if (gEwramData->inputData.newInput & 1)
     {
-        DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
+        DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
         ret =  subroutine_arg0[gEwramData->debugEventMenuSubStage].eventState;
         return ret;
     }
@@ -379,11 +379,11 @@ s32 DebugEventMenu_UpdateEventMenu(void)
     return ret;
 }
 
-s32 sUnk_084F158C[] = {
+s32 sDebugSoulTypeCounts[] = {
     0x37, 0x18, 0x23, 0x8
 };
 
-s32 sUnk_084F159C[] = {
+s32 sDebugItemTypeCounts[] = {
     0x20, 0x3B, 0x2D
 };
 
@@ -412,7 +412,7 @@ s32 DebugEventMenu_RunEventGame(void)
     {
         case 0:
             gameState->subMode = 0;
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x2000);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x2000);
             Player_InitNewGameIfNeeded();
             gEwramData->playerStatus.equippedRedSoul = 0x2D;
             gEwramData->playerStatus.equippedBlueSoul = 3;
@@ -420,7 +420,7 @@ s32 DebugEventMenu_RunEventGame(void)
 
             for (i = 0; i < 4; i++)
             {
-                for (j = 0; j < sUnk_084F158C[i]; j++)
+                for (j = 0; j < sDebugSoulTypeCounts[i]; j++)
                 {
                     SoulInventory_AddAmountToFirstGroupTotal(i, j, 1);
                 }
@@ -429,7 +429,7 @@ s32 DebugEventMenu_RunEventGame(void)
 
             for (i = 3; i < 6; i++)
             {
-                for (j = 0; j < sUnk_084F159C[i - 3]; j++)
+                for (j = 0; j < sDebugItemTypeCounts[i - 3]; j++)
                 {
                     switch (i)
                     {

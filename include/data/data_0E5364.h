@@ -23,7 +23,7 @@ struct EffectStep { u16 x,y; u8 delay; u8 padding[3]; };
 
 struct EffectSequence { struct EffectStep steps[5]; };
 
-struct Unk_08118510
+struct BestiaryUnusedWords
 {
     s32 unk[4];
 };
@@ -110,7 +110,7 @@ extern u8 sMapScreenBgPalette[];
 extern u8 sTextBgPalette[];
 extern const s32 sHudMapTiles[3];
 extern const s32 sHudMapPalettes[3];
-extern const struct Unk_08118510 sUnk_08118510;
+extern const struct BestiaryUnusedWords sBestiaryUnusedWords;
 extern u8 sTriggerZoneSolidCallbacks[];
 extern u8 sRoomDecorationVariant0AnimScript0[];
 extern u8 sRoomDecorationVariant0AnimScript1[];
@@ -129,7 +129,7 @@ extern const u16 sJuliusArenaPropYs[3];
 extern const u16 sJuliusArenaDebrisXs[4];
 extern const u16 sJuliusArenaDebrisYs[4];
 extern const u16 sJuliusArenaDebrisAnims[4];
-extern const struct JuliusArenaDebrisWords sUnk_08118674;
+extern const struct JuliusArenaDebrisWords sJuliusArenaDebrisValues;
 extern const struct CrumblingPlatformBoxes sCrumblingPlatformBoxes;
 extern u8 sRotatingPlatformSolidCallbacks[];
 /* Object 0x36 per variant: { rotation speed * 2 / scale step, rotation speed }. */

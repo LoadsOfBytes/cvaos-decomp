@@ -60,7 +60,7 @@ s32 GameModeDebugRoomUpdate(void)
 
         case 3:
             EntityFreeAll();
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x2000);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x2000);
             gEwramData->gameModeSubStage = 0;
             return GAME_MODE_KONAMI_LOGO;
     }

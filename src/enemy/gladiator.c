@@ -303,7 +303,7 @@ void Gladiator_OnDamaged(struct EwramData_EntityData *entity, s32 unused1, u16 *
  * @brief A0DEC | Gladiator body part (owner type 0x5D in enemyId): follows the
  * owner at offset unk_4F4 / unk_4F6 with its facing, palette (4 while the owner
  * flashes) and hidden; during the owner's animation 0xC the vertical offset
- * comes from sUnk_08119174 per frame. When the owner dies (state 1) it bursts
+ * comes from sGladiatorBodyDy per frame. When the owner dies (state 1) it bursts
  * into fragments (Gladiator_SpawnFragments) at the owner + the sGladiatorBodyDx
  * offset. Otherwise animation 4 / 0x11 and, in animation 0xC, a hit box against
  * the owner (Hit_CheckWithPlayerSharedHistory). State 1: blink and expire.
@@ -315,7 +315,7 @@ void GladiatorBody_Update(struct EwramData_EntityData *entity)
     s16 dx[12];
     struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
 
-    memcpy(dy, sUnk_08119174, sizeof(dy));
+    memcpy(dy, sGladiatorBodyDy, sizeof(dy));
     memcpy(dx, sGladiatorBodyDx, sizeof(dx));
     if (entity->state == 0)
     {
@@ -410,7 +410,7 @@ void GladiatorArm_Update(struct EwramData_EntityData *entity)
     s16 dx[12];
     struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
 
-    memcpy(dy, sUnk_08119174, sizeof(dy));
+    memcpy(dy, sGladiatorBodyDy, sizeof(dy));
     memcpy(dx, sGladiatorArmDx, sizeof(dx));
     if (entity->state == 0)
     {

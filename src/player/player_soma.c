@@ -148,7 +148,7 @@ void Julius_InitEntity(struct EwramData_EntityData *entity)
         Player_SetLevel(1);
     }
 
-    gfx = ObjGfx_LoadResource(sUnk_080E12C8, 0x10000);
+    gfx = ObjGfx_LoadResource(sJuliusFrameList, 0x10000);
     ObjPalette_LoadRange(sJuliusEntityPalette, 0, 1, 0);
     Sprite_Attach(entity, sJuliusSpriteSheet, gfx, 0);
 
@@ -2041,7 +2041,7 @@ static inline void SetAnim2(struct EwramData_EntityData *entity, u8 anim, s32 fl
 /**
  * @brief Player state 9 entered by Skill_Devil_Manticore_Curly_Use
  * (soulStateFlags bit 0x1000): charge animation with sparks and flashing,
- * per-form animations from sUnk_084F10A0, accelerating dash to
+ * per-form animations from sSomaDashFormAnims, accelerating dash to
  * +-0x60000, ceiling checks that stop blue souls, then deceleration.
  */
 void Soma_UpdateTransformationDash(struct EwramData_EntityData *entity)
@@ -2049,7 +2049,7 @@ void Soma_UpdateTransformationDash(struct EwramData_EntityData *entity)
     u8 *anims;
 
     {
-        u8 **tbl = sUnk_084F10A0;
+        u8 **tbl = sSomaDashFormAnims;
         anims = tbl[entity->ext.player.transformForm];
     }
 
@@ -3017,11 +3017,11 @@ void Soma_Update(struct EwramData_EntityData *entity)
         u32 ptr;
 
         if (entity->state == 3 || (FLAGS(entity) & 0x8000))
-            ptr = (u32)(sUnk_080E12C8 + 0x20);
+            ptr = (u32)sSomaWallProbesSet3;
         else if (FLAGS(entity) & 0x800000)
-            ptr = (u32)(sUnk_080E12C8 + 0x1C);
+            ptr = (u32)sSomaWallProbesSet2;
         else if (!(FLAGS(entity) & 2))
-            ptr = (u32)(sUnk_080E12C8 + 0x14);
+            ptr = (u32)sSomaWallProbesStand;
         else
         {
             if (entity->ext.player.onStairs != 0)

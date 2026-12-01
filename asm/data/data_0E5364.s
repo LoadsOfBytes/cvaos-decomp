@@ -283,8 +283,8 @@ sHudMapTiles: @ 0x08118438
 sHudMapPalettes: @ 0x08118444
     .incbin "cvaos_us_baserom.gba", 0x118444, 0xCC
 
-    .global sUnk_08118510
-sUnk_08118510: @ 0x08118510
+    .global sBestiaryUnusedWords
+sBestiaryUnusedWords: @ 0x08118510
     .incbin "cvaos_us_baserom.gba", 0x118510, 0x10
 
     .global sTriggerZoneSolidCallbacks
@@ -359,8 +359,8 @@ sJuliusArenaDebrisYs: @ 0x08118664
 sJuliusArenaDebrisAnims: @ 0x0811866C
     .incbin "cvaos_us_baserom.gba", 0x11866C, 0x8
 
-    .global sUnk_08118674
-sUnk_08118674: @ 0x08118674
+    .global sJuliusArenaDebrisValues
+sJuliusArenaDebrisValues: @ 0x08118674
     .incbin "cvaos_us_baserom.gba", 0x118674, 0x10
 
     .global sCrumblingPlatformBoxes

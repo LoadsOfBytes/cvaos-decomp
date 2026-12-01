@@ -365,10 +365,10 @@ void Game_ResetAll(void)
     DMA_COPY_32(3, &sDebugFontExtraTiles, VRAM_BASE + 0x8000, sizeof(sDebugFontExtraTiles));
     DMA_COPY_32(3, &sDebugPalette, PALRAM_BASE, sizeof(sDebugPalette));
 
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xE800, 0x800);
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xF000, 0x800);
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xF800, 0x800);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(29), 0x800);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(30), 0x800);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(31), 0x800);
 
     Display_ResetRegisters();
     WRITE_16(REG_IME, TRUE);

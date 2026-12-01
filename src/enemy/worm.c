@@ -96,8 +96,8 @@ void Worm_Init(struct EwramData_EntityData *root, s32 variant)
         if ((s16)matrix < 0)
             goto fail;
         {
-            u8 slot = *(u8 *)&part->ext;
-            *(u8 *)&previous->ext.raw.unk_504 = slot;
+            u8 slot = ENTITY_INDEX(part);
+            previous->ext.worm.nextIndex = slot;
         }
         part->affineIndex = matrix;
         part->affine = 1;
@@ -310,7 +310,7 @@ void WormSegment_Update(struct EwramData_EntityData *entity)
             Anim_StartIndexed(entity, 2, 0, 1);
         Anim_Update(entity);
         entity->spriteLayer = 0x11;
-        if (*((u8 *)gEwramData + 0x8E) & 0x40)
+        if (gEwramData->gameState.bestiaryPreview)
         {
             entity->state = 4;
             break;

@@ -947,7 +947,7 @@ s32 Player_GetSolidObjectFlags(void)
 
 /**
  * @brief Empty solid-object correction callback used by the debug platform
- * table sUnk_080E1F74.
+ * table sDebugPlatformCallbacks.
  */
 s32 SolidObject_NoCorrection(void)
 {
@@ -1045,7 +1045,7 @@ void WeaponMelee_Update(struct EwramData_EntityData *entity)
     struct WeaponInfo *attackerInfo;
     u32 paletteSlot;
     u8 frame;
-    union EwramData_unk50C *ownerSlot;
+    u8 *ownerSlot;
     s32 spriteSlot;
 
     owner = entity->ext.weapon.owner;
@@ -1102,9 +1102,9 @@ void WeaponMelee_Update(struct EwramData_EntityData *entity)
             entity->hit.flags |= HIT_NO_ATTACK;
             entity->hit.flags |= HIT_NO_DAMAGE;
             Hit_SetTimerOverride(index, attackerInfo->hitTimer);
-            ownerSlot = &entity->ext.weapon.owner->ext.raw.unk_50C;
-            PlaySong(Weapon_GetAttackerInfo(ownerSlot->part8.unk_50C)->attackSound);
-            if ((ownerSlot->part8.unk_50C == 0) && (1 & RandomNumberGenerator()))
+            ownerSlot = &entity->ext.weapon.owner->ext.player.weaponSlot;
+            PlaySong(Weapon_GetAttackerInfo(*ownerSlot)->attackSound);
+            if ((*ownerSlot == 0) && (1 & RandomNumberGenerator()))
             {
                 PlaySong(sWeaponSwingSounds[RandomNumberGenerator() & 3]);
             }
@@ -1179,7 +1179,7 @@ void WeaponHeavy_Update(struct EwramData_EntityData *entity)
     u32 offsetX;
     u32 paletteSlot;
     u8 frame;
-    union EwramData_unk50C *ownerSlot;
+    u8 *ownerSlot;
     s32 spriteSlot;
 
     owner = entity->ext.weapon.owner;
@@ -1189,7 +1189,7 @@ void WeaponHeavy_Update(struct EwramData_EntityData *entity)
     {
         case 0:
             affineIndex = ObjAffine_Alloc(0);
-            if ((s32) (affineIndex << 0x10) < 0)
+            if ((s16)affineIndex < 0)
             {
                 gEwramData->playerState.weaponEntities[owner->ext.player.weaponSlot] = 0;
                 EntityDelete(entity);
@@ -1247,9 +1247,9 @@ void WeaponHeavy_Update(struct EwramData_EntityData *entity)
             entity->hit.flags |= HIT_NO_ATTACK;
             entity->hit.flags |= HIT_NO_DAMAGE;
             Hit_SetTimerOverride(index, attackerInfo->hitTimer);
-            ownerSlot = &entity->ext.weapon.owner->ext.raw.unk_50C;
-            PlaySong(Weapon_GetAttackerInfo(ownerSlot->part8.unk_50C)->attackSound);
-            if ((ownerSlot->part8.unk_50C == 0) && (RandomNumberGenerator() & 1))
+            ownerSlot = &entity->ext.weapon.owner->ext.player.weaponSlot;
+            PlaySong(Weapon_GetAttackerInfo(*ownerSlot)->attackSound);
+            if ((*ownerSlot == 0) && (RandomNumberGenerator() & 1))
             {
                 PlaySong(sWeaponSwingSounds[RandomNumberGenerator() & 3]);
             }
@@ -1267,7 +1267,7 @@ void WeaponHeavy_Update(struct EwramData_EntityData *entity)
                 entity->stage = 4;
                 entity->ext.weapon.swingSpeed = 0xCC0;
             }
-            entity->ext.weapon.endTime = sUnk_080E13B8[info->attackVariant];
+            entity->ext.weapon.endTime = sWeaponAttackEndTimes[info->attackVariant];
             if (entity->flipX)
             {
                 entity->ext.weapon.swingAngle = -entity->ext.weapon.swingAngle;
@@ -1620,7 +1620,7 @@ void WeaponValmanway_Update(struct EwramData_EntityData *entity)
     struct WeaponInfo *attackerInfo;
     s32 paletteSlot;
     u8 frame;
-    union EwramData_unk50C *ownerSlot;
+    u8 *ownerSlot;
     s32 spriteSlot;
     struct EwramData_EntityData *spawner;
 
@@ -1683,9 +1683,9 @@ void WeaponValmanway_Update(struct EwramData_EntityData *entity)
             entity->hit.flags |= HIT_NO_DAMAGE;
             Hit_SetTimerOverride(index, attackerInfo->hitTimer);
 
-            ownerSlot = &entity->ext.weapon.owner->ext.raw.unk_50C;
-            PlaySong(Weapon_GetAttackerInfo(ownerSlot->part8.unk_50C)->attackSound);
-            if ((ownerSlot->part8.unk_50C == 0) && (1 & RandomNumberGenerator()))
+            ownerSlot = &entity->ext.weapon.owner->ext.player.weaponSlot;
+            PlaySong(Weapon_GetAttackerInfo(*ownerSlot)->attackSound);
+            if ((*ownerSlot == 0) && (1 & RandomNumberGenerator()))
             {
                 PlaySong(sWeaponSwingSounds[3 & RandomNumberGenerator()]);
             }
@@ -2127,7 +2127,7 @@ void RedSoulTrail_Update(struct EwramData_EntityData *entity)
     s32 histX;
     s32 curState;
 
-    posHistory = &entity->ext.raw.unk_4F8.part16.unk_4F8;
+    posHistory = entity->ext.redSoulTrail.posHistory;
     source = gEwramData->playerState.activeRedSoulEntities[entity->stage];
     frameHistory = &entity->velX.part8.fraction0;
 
@@ -2208,8 +2208,8 @@ struct EwramData_EntityData* RedSoul_CreateTrailCopy(struct EwramData_EntityData
     for (i = 7; i > 0; i--)
     {
         frames[i] = entity->animFrame;
-        ((u16*)&trail->ext.raw.unk_4F8.part16.unk_4F8)[i * 2] = GetEntityRoomXPositionInteger(entity);
-        ((u16*)&trail->ext.raw.unk_4F8.part16.unk_4FA)[i * 2] = GetEntityRoomYPositionInteger(entity);
+        (&trail->ext.redSoulTrail.posHistory[0])[i * 2] = GetEntityRoomXPositionInteger(entity);
+        (&trail->ext.redSoulTrail.posHistory[1])[i * 2] = GetEntityRoomYPositionInteger(entity);
     }
 
     trail->scrollWithBg = 1;
@@ -2324,7 +2324,7 @@ void Skill_EvilButcher_Ripper_Use(struct EwramData_EntityData *entity)
                 Hit_SetTimerOverride(1, 0x14);
             }
             affineIndex = ObjAffine_Alloc(0);
-            if ((s32) (affineIndex << 0x10) < 0)
+            if ((s16)affineIndex < 0)
             {
                 gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
                 EntityDelete(entity);
@@ -2406,7 +2406,7 @@ void Skill_EvilButcher_Ripper_Use(struct EwramData_EntityData *entity)
                     entity->posX.whole += push << 0x10;
                     entity->timer = 50;
                     entity->hit.flags |= HIT_NO_ATTACK;
-                    if (info->unk_F == 0)
+                    if (info->sticksToWall == 0)
                     {
                         PlaySong(0x138);
                         entity->state = 2;
@@ -2500,7 +2500,7 @@ void SkillBoomerangProjectileUpdate(struct EwramData_EntityData *entity)
                 Hit_SetTimerOverride(1, 0x1E);
             }
             affineIndex = ObjAffine_Alloc(0);
-            if ((affineIndex << 0x10) < 0)
+            if ((s16)affineIndex < 0)
             {
                 gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
                 EntityDelete(entity);
@@ -2575,16 +2575,16 @@ void SkillAxeArmorTrailUpdate(struct EwramData_EntityData *entity)
     struct BgLayerState *bg;
     s32 x;
 
-    owner = entity->ext.redSoul.owner;
-    history = &entity->ext.raw.unk_504.part16.unk_504;
+    owner = entity->ext.axeArmorTrail.owner;
+    history = entity->ext.axeArmorTrail.xHistory;
 
     switch (entity->state)
     {
         case 0:
             affineIndex = ObjAffine_Alloc(0);
-            if ((affineIndex << 0x10) < 0)
+            if ((s16)affineIndex < 0)
             {
-                gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
+                gEwramData->playerState.activeRedSoulEntities[entity->ext.axeArmorTrail.slot] = NULL;
                 gEwramData->playerState.nbrActiveRedSoulEntities -= 1;
                 EntityDelete(entity);
                 return;
@@ -2608,7 +2608,7 @@ void SkillAxeArmorTrailUpdate(struct EwramData_EntityData *entity)
             if (owner->state == 2)
             {
                 ObjAffine_Free(entity->affineIndex);
-                gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
+                gEwramData->playerState.activeRedSoulEntities[entity->ext.axeArmorTrail.slot] = NULL;
                 gEwramData->playerState.nbrActiveRedSoulEntities -= 1;
                 EntityDelete(entity);
                 return;
@@ -2660,7 +2660,7 @@ void SkillAxeArmorUse(struct EwramData_EntityData *entity)
             }
 
             affineIndex = ObjAffine_Alloc(0);
-            if ((affineIndex << 0x10) < 0)
+            if ((s16)affineIndex < 0)
             {
                 gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
                 EntityDelete(entity);
@@ -2813,7 +2813,7 @@ void HomingSoulProjectile_Update(struct EwramData_EntityData *entity)
             Skill_AttachGraphics(entity, 0, graphicsEntry->graphics, graphicsEntry->palette, graphicsEntry->spriteSheet);
             Anim_StartIndexed(entity, entity->ext.redSoul.param, 0U, 1U);
             affineSlot = ObjAffine_Alloc(0);
-            if ((affineSlot << 0x10) < 0)
+            if ((s16)affineSlot < 0)
             {
                 gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = 0;
                 EntityDelete(entity);
@@ -2982,7 +2982,7 @@ void SkillChronomageUse(struct EwramData_EntityData *entity)
     {
         case 0:
             affineIndex = ObjAffine_Alloc(0);
-            if ((affineIndex << 0x10) < 0)
+            if ((s16)affineIndex < 0)
             {
                 gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
                 EntityDelete(entity);

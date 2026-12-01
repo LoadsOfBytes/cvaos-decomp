@@ -203,12 +203,12 @@ void DryadSeed_OnContact(struct EwramData_EntityData *entity, struct EwramData_E
  * player-following effect with contact damage every sixteen frames. */
 static inline u8 AdvanceDryadEffect(struct EwramData_EntityData *entity)
 {
-    if (sUnk_08528604[entity->subState] == 0xFF)
+    if (sDryadEffectAnimList[entity->subState] == 0xFF)
         return 1;
     if (entity->subState == 0 || (entity->animFlags & 4))
     {
         u8 index = entity->subState++;
-        Anim_StartIndexed(entity, sUnk_08528604[index], 0, 0);
+        Anim_StartIndexed(entity, sDryadEffectAnimList[index], 0, 0);
     }
     return 0;
 }

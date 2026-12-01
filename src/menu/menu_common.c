@@ -199,7 +199,7 @@ static inline void DrawTileRow2(s32 x, s32 y, s32 tile, s32 count)
     s32 xo = x << 1;
     s32 yo = y << 6;
 
-    map = (u16 *)(xo + ({ s32 t_ = yo + 0x0600E000; t_; }));
+    map = (u16 *)(xo + ({ s32 t_ = yo + BG_SCREEN_ADDR_INT(28); t_; }));
     for (i = 0; i < count; i++)
     {
         *map = t;
@@ -213,7 +213,7 @@ static inline u16 *BgMapAddr2(s32 x, s32 y)
     s32 xo = x << 1;
     s32 yo = y << 6;
 
-    return (u16 *)(xo + ({ s32 t_ = yo + 0x0600E000; t_; }));
+    return (u16 *)(xo + ({ s32 t_ = yo + BG_SCREEN_ADDR_INT(28); t_; }));
 }
 
 static inline s32 DrawStatNumber(s32 x, s32 y, s32 value, s32 digits, s32 attr, s32 zeroPad)
@@ -301,7 +301,7 @@ void Menu_DrawCurrentStats(s32 x, s32 y)
         if (value < 0)
         {
             u16 tile = base;
-            u32 addr = (row << 6) + 0x0600E000;
+            u32 addr = (row << 6) + BG_SCREEN_ADDR_INT(28);
             u16 *dst = (u16 *)(col + addr);
             s32 j;
             for (j = 0; j < 1; j++)
@@ -313,7 +313,7 @@ void Menu_DrawCurrentStats(s32 x, s32 y)
         }
         else
         {
-            u32 addr = (row << 6) + 0x0600E000;
+            u32 addr = (row << 6) + BG_SCREEN_ADDR_INT(28);
             u16 *dst = (u16 *)(col + addr);
             s32 digit = 1;
             do
@@ -353,7 +353,7 @@ void Menu_DrawAttackDefense(s32 x, s32 y)
         if (value < 0)
         {
             u16 tile = base;
-            u32 addr = (row << 6) + 0x0600E000;
+            u32 addr = (row << 6) + BG_SCREEN_ADDR_INT(28);
             u16 *dst = (u16 *)(col + addr);
             s32 j;
             for (j = 0; j < 1; j++)
@@ -365,7 +365,7 @@ void Menu_DrawAttackDefense(s32 x, s32 y)
         }
         else
         {
-            u32 addr = (row << 6) + 0x0600E000;
+            u32 addr = (row << 6) + BG_SCREEN_ADDR_INT(28);
             u16 *dst = (u16 *)(col + addr);
             s32 digit = 1;
             do
@@ -752,7 +752,7 @@ void HudMap_WriteTiles(s32 x, s32 y, u16 tile, s32 count)
 
     x <<= 1;
     y <<= 6;
-    y += 0x0600E000;
+    y += BG_SCREEN_ADDR_INT(28);
     map = (u16 *)(x + y);
 
     for (i = 0; i < count; i++)
@@ -772,7 +772,7 @@ void HudMap_ZeroTiles(s32 x, s32 y, s32 count)
 
     x <<= 1;
     y <<= 6;
-    y += 0x0600E000;
+    y += BG_SCREEN_ADDR_INT(28);
     map = (u16 *)(x + y);
 
     for (i = 0; i < count; i++)
@@ -945,7 +945,7 @@ void HudMap_ClearTilesLeft(s32 x, s32 y, s32 count)
 
     x <<= 1;
     y <<= 6;
-    y += 0x0600E000;
+    y += BG_SCREEN_ADDR_INT(28);
     map = (u16 *)(x + y);
 
     for (i = 0; i < count; i++)
@@ -966,7 +966,7 @@ void HudMap_PrintLargeNumber(s32 x, s32 y, s32 value, s32 digits, s32 palette)
     attr = (palette << 12) | 0x300;
     x <<= 1;
     y <<= 6;
-    y += 0x0600E000;
+    y += BG_SCREEN_ADDR_INT(28);
     map = (u16 *)(x + y);
 
     for (i = 1; i <= digits || value != 0; i++)
@@ -989,7 +989,7 @@ void HudMap_ClearTiles(s32 x, s32 y, s32 count)
 
     x <<= 1;
     y <<= 6;
-    y += 0x0600E000;
+    y += BG_SCREEN_ADDR_INT(28);
     map = (u16 *)(x + y);
 
     for (i = 0; i < count; i++)
@@ -1002,7 +1002,7 @@ void HudMap_ClearTiles(s32 x, s32 y, s32 count)
 /* Fill the whole 32x32 map with the blank tile. */
 void HudMap_ClearAll(void)
 {
-    DMA_FILL_32(3, 0x330D330D, VRAM_BASE + 0xE000, 0x800);
+    DMA_FILL_32(3, 0x330D330D, BG_SCREEN_ADDR(28), 0x800);
 }
 
 /* Put the tile selected by index from the two ROM tables at (x, y)
@@ -1022,7 +1022,7 @@ void HudMap_DrawStatChangeIndicator(s32 x, s32 y, s32 index)
     tile = attr + (tiles[index] + 0x4A);
     x <<= 1;
     y <<= 6;
-    y += 0x0600E000;
+    y += BG_SCREEN_ADDR_INT(28);
     map = (u16 *)(x + y);
 
     for (i = 0; i < 1; i++)

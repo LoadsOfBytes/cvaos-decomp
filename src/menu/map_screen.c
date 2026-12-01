@@ -345,7 +345,7 @@ void MapScreen_DrawMap(struct GameState *gameState)
     s32 cellType;
     s32 cellInfo;
 
-    tilemap = (u16 *)(VRAM_BASE + 0xE000);
+    tilemap = (u16 *)(BG_SCREEN_ADDR(28));
     tile = 0;
 
     for (i = 0; i < 20; i++)
@@ -951,9 +951,9 @@ s32 RoomJump_Update(struct GameState *gameState)
 
         case 1:
             Room_ClearForTransition(gameState);
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xE800, 0x800);
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xF000, 0x800);
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xF800, 0x800);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(29), 0x800);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(30), 0x800);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(31), 0x800);
             gEwramData->playerState.player->posX.part16.integer = gEwramData->gameState.roomJumpPlayerX;
             gEwramData->playerState.player->posY.part16.integer = gEwramData->gameState.roomJumpPlayerY;
             gEwramData->playerState.player->velX.whole = 0;

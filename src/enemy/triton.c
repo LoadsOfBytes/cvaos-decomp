@@ -289,7 +289,8 @@ struct EwramData_EntityData *Triton_CreateSpear(struct EwramData_EntityData *own
         Sprite_Attach(part, sTritonSpriteSheet, graphics, owner->basePalette);
         Anim_StartIndexed(part, 10, 0, 0);
         Anim_Update(part);
-        if ((s32)((slot = ObjAffine_Alloc(1)) << 16) < 0)
+        slot = ObjAffine_Alloc(1);
+        if ((s16)slot < 0)
         {
             EntityDelete(part);
             return; /* the original leaves the return value undefined here */

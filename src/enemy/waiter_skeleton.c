@@ -256,7 +256,7 @@ void WaiterSkeleton_UpdateThrow(struct EwramData_EntityData *entity)
             if (child != NULL)
             {
                 child->ext.waiterTray.owner = entity;
-                *(u8 *)&child->ext = *(u8 *)&entity->ext;
+                ENTITY_INDEX(child) = ENTITY_INDEX(entity);
                 child->attack = entity->attack;
                 child->hp = entity->hp;
                 child->ext.waiterTray.anim = 17;
@@ -281,7 +281,7 @@ void WaiterSkeleton_UpdateThrow(struct EwramData_EntityData *entity)
             if (child != NULL)
             {
                 child->ext.waiterTray.owner = entity;
-                *(u8 *)&child->ext = *(u8 *)&entity->ext;
+                ENTITY_INDEX(child) = ENTITY_INDEX(entity);
                 child->attack = entity->attack;
                 child->hp = entity->hp;
                 entity->ext.waiterSkeleton.flags |= 1;
@@ -438,7 +438,7 @@ void EnemyWaiterSkeletonCreate(struct EwramData_EntityData *entity)
         return;
     }
     effect->ext.waiterTray.owner = entity;
-    *(u8 *)&effect->ext = *(u8 *)&entity->ext;
+    ENTITY_INDEX(effect) = ENTITY_INDEX(entity);
     effect->attack = entity->attack;
     *(u16 *)&effect->hp = *(u16 *)&entity->hp;
     Anim_StartIndexed(entity, 0, 0, 1);
@@ -598,7 +598,7 @@ void SkullArcher_UpdateIdle(struct EwramData_EntityData *entity)
         entity->state = 1;
         entity->stage = 0;
         entity->subState = 0;
-        entity->ext.skullArcher.pattern = sUnk_08528614[index];
+        entity->ext.skullArcher.pattern = sSkullArcherPatterns[index];
         Anim_StartIndexed(entity, index + 2, 0, 0);
     }
 }
@@ -669,7 +669,7 @@ void SkullArcher_UpdateShoot(struct EwramData_EntityData *entity)
  * turning every 128 frames) until the target is in front (Entity_GetTargetDirection
  * 1 when facing right, -1 when facing left) and closer than 80 pixels;
  * substate 1 backs off until 100 pixels away and then shoots (state 1,
- * one of the patterns in sUnk_08528614, sprite 2 + pattern).
+ * one of the patterns in sSkullArcherPatterns, sprite 2 + pattern).
  * Only matches without -f2003-patch. */
 void SkullArcher_UpdatePatrol(struct EwramData_EntityData *entity)
 {
@@ -699,7 +699,7 @@ void SkullArcher_UpdatePatrol(struct EwramData_EntityData *entity)
                 entity->state = 1;
                 entity->stage = 0;
                 entity->subState = 0;
-                entity->ext.skullArcher.pattern = sUnk_08528614[index];
+                entity->ext.skullArcher.pattern = sSkullArcherPatterns[index];
                 Anim_StartIndexed(entity, index + 2, 0, 0);
             }
             break;

@@ -40,7 +40,7 @@ void PickupSource_LoadIcon(s32);
  */
 void Effect_UpdateTimedDoubleParticle(struct EwramData_EntityData *entity)
 {
-    struct Unk_085251A8 *info = &sUnk_085251A8[entity->ext.particleTable.index];
+    struct ParticleAnimEntry *info = &sParticleAnimEntries[entity->ext.particleTable.index];
     switch (entity->state)
     {
     case 0:
@@ -74,7 +74,7 @@ void Effect_UpdateTimedDoubleParticle(struct EwramData_EntityData *entity)
  */
 void Effect_UpdateTableAnimation(struct EwramData_EntityData *entity)
 {
-    struct Unk_085251A8 *info = &sUnk_085251A8[entity->ext.particleTable.index];
+    struct ParticleAnimEntry *info = &sParticleAnimEntries[entity->ext.particleTable.index];
     switch (entity->state)
     {
     case 0:
@@ -572,7 +572,7 @@ void Effect_SpawnParticleTemplateList(s16 x, s16 y, s32 index)
 struct EwramData_EntityData *Effect_CreateFromTable(s32 x, s32 y, s32 ax, s32 ay, s32 index, u8 palette)
 {
     struct EwramData_EntityData *entity;
-    struct Unk_085251A8 *info = &sUnk_085251A8[index];
+    struct ParticleAnimEntry *info = &sParticleAnimEntries[index];
     if (info->anim == NULL) entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateTimedDoubleParticle);
     else entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateTableAnimation);
     if (entity != NULL)
@@ -888,7 +888,7 @@ void PickupSource_LoadIcon(s32 icon)
     src = sPickupIconTiles;
     tile = ObjTiles_GetSlotTile((u8)ObjGfx_Find(sCommonObjectGfx)) << 5;
     src += (icon & 1) * 0x100 + (icon / 2) * 0x400;
-    DmaQueue_IndirectCopy(0xC0, (u32 *)src, (u32 *)(tile + 0x06010800));
+    DmaQueue_IndirectCopy(0xC0, (u32 *)src, (u32 *)(tile + (VRAM_OBJ_ADDR + 0x800)));
     src += 0x200;
-    DmaQueue_IndirectCopy(0xC0, (u32 *)src, (u32 *)(tile + 0x06010C00));
+    DmaQueue_IndirectCopy(0xC0, (u32 *)src, (u32 *)(tile + (VRAM_OBJ_ADDR + 0xC00)));
 }

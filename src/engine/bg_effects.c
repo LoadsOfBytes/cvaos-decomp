@@ -735,7 +735,7 @@ void Hud_Init(void)
     struct PlayerStatus *status;
     struct GameState *gameState;
 
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
     DMA_FILL_32(3, 0, VRAM_BASE, 0x20);
 
     gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(0, 28, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256);
@@ -822,7 +822,7 @@ void Hud_DrawGaugeFrames(void)
         {
             for (k = 0; k < unk_080E0F74[i].width; k++, x++)
             {
-                *((u16*)(VRAM_BASE + 0xE000) + x + y * 0x20) = (0x200 + k + tileX + (tileY + j) * 0x10) | (palette << 12);
+                *((u16*)(BG_SCREEN_ADDR(28)) + x + y * 0x20) = (0x200 + k + tileX + (tileY + j) * 0x10) | (palette << 12);
                 // VRAM_E000[var_1][var_0] = (0x200 + k + var_2 + (var_3 + j) * 0x10) | (palette << 12);
             }
             x = unk_080E0F74[i].destinationX;
@@ -856,7 +856,7 @@ static inline void DrawStatGauge(s32 x, s32 y, s32 value, s32 max, s32 isMp)
         fill = 0;
     }
 
-    dst = (u16 *)(VRAM_BASE + 0xE000 + (x * 2) + (y << 6));
+    dst = (u16 *)(BG_SCREEN_ADDR(28) + (x * 2) + (y << 6));
     for (i = 0; i < 8; i++)
     {
         if (i == fill / 8)
@@ -1001,9 +1001,9 @@ void Hud_ShowEnemyName(s32 hudMessageId)
     }
 
     row = 0x12;
-    Text8_Print((struct unk_08506B38 *) text, 0);
+    Text8_Print((void *)text, 0);
     textWidth = (Text8_GetPixelX() + 7) >> 3;
-    Text8_Print((struct unk_08506B38 *) Text_GetLocalizedEntry(0x35E), 0);
+    Text8_Print((void *)Text_GetLocalizedEntry(0x35E), 0);
     width = textWidth;
     dst = (u16*)&gEwramData->sharedScratchBuffer;
 
@@ -1066,7 +1066,7 @@ void Hud_ShowEnemyName(s32 hudMessageId)
     *dst++ = 0xE641;
     *dst++ = 0xE640;
 
-    if (DmaQueue_DirectCopy(0xC0, (u32 *)gEwramData->sharedScratchBuffer, (u32 *)(VRAM_BASE + 0xE000 + row * 0x40)) != NULL)
+    if (DmaQueue_DirectCopy(0xC0, (u32 *)gEwramData->sharedScratchBuffer, (u32 *)(BG_SCREEN_ADDR(28) + row * 0x40)) != NULL)
     {
         BgPalette_LoadRange((u8 *)sSavePromptBgPalette, 5, 1, 0xE);
         BgPalette_LoadRange((u8 *)sTextBgPalette, 1, 1, 0xF);
@@ -1122,9 +1122,9 @@ void Hud_ShowPickupMessage(s32 hudMessageId)
         Text8_SetCursor(0, 1);
     }
     row = 0x12;
-    Text8_Print((struct unk_08506B38 *) text, 0);
+    Text8_Print((void *)text, 0);
     textWidth = (Text8_GetPixelX() + 7) >> 3;
-    Text8_Print((struct unk_08506B38 *) Text_GetLocalizedEntry(0x35E), 0);
+    Text8_Print((void *)Text_GetLocalizedEntry(0x35E), 0);
     width = textWidth;
     AreaName_Dismiss(&gEwramData->gameState);
     Hud_CloseMessageWindow();
@@ -1192,7 +1192,7 @@ void Hud_ShowPickupMessage(s32 hudMessageId)
     *dst++ = 0xE641;
     *dst++ = 0xE640;
 
-    if (DmaQueue_DirectCopy(0xC0, (u32 *)gEwramData->sharedScratchBuffer, (u32 *)(VRAM_BASE + 0xE000 + row * 0x40)) != NULL)
+    if (DmaQueue_DirectCopy(0xC0, (u32 *)gEwramData->sharedScratchBuffer, (u32 *)(BG_SCREEN_ADDR(28) + row * 0x40)) != NULL)
     {
         BgPalette_LoadRange((u8 *)sSavePromptBgPalette, palette, 1, 0xE);
         BgPalette_LoadRange((u8 *)sTextBgPalette, 1, 1, 0xF);
@@ -1302,23 +1302,23 @@ void Hud_DrawWindowPrompt(void)
     {
         tile = ((u16*)gEwramData->sharedScratchBuffer);
         *tile = 0xF228;
-        DmaQueue_DirectCopy(2, (u32 *)buffer, (u32 *) (VRAM_BASE + 0xE000 + (column * 2) + (row * 0x40)));
+        DmaQueue_DirectCopy(2, (u32 *)buffer, (u32 *) (BG_SCREEN_ADDR(28) + (column * 2) + (row * 0x40)));
         row++;
 
         tile = ((u16*)gEwramData->sharedScratchBuffer);
         *tile = 0xF238;
-        DmaQueue_DirectCopy(2, (u32 *)buffer, (u32 *) (VRAM_BASE + 0xE000 + (column * 2) + (row * 0x40)));
+        DmaQueue_DirectCopy(2, (u32 *)buffer, (u32 *) (BG_SCREEN_ADDR(28) + (column * 2) + (row * 0x40)));
     }
     else
     {
         tile = ((u16*)gEwramData->sharedScratchBuffer);
         *tile = (gEwramData->gameState.inGameTimer & 8) ? 0xF226 : 0xF227;
-        DmaQueue_DirectCopy(2, (u32 *)buffer, (u32 *) (VRAM_BASE + 0xE000 + (column * 2) + (row * 0x40)));
+        DmaQueue_DirectCopy(2, (u32 *)buffer, (u32 *) (BG_SCREEN_ADDR(28) + (column * 2) + (row * 0x40)));
         row++;
 
         tile = ((u16*)gEwramData->sharedScratchBuffer);
         *tile = (gEwramData->gameState.inGameTimer & 8) ? 0xF236 : 0xF237;
-        DmaQueue_DirectCopy(2, (u32 *)buffer, (u32 *) (VRAM_BASE + 0xE000 + (column * 2) + (row * 0x40)));
+        DmaQueue_DirectCopy(2, (u32 *)buffer, (u32 *) (BG_SCREEN_ADDR(28) + (column * 2) + (row * 0x40)));
     }
 }
 
@@ -1402,7 +1402,7 @@ void Hud_ShowLargeSoulWindow(s32 soulType, s32 soulId)
             *dst++ = j + (i << 5) + 0xE2E0;
         }
 
-        DmaQueue_DirectCopy(width << 1, (u32 *)buffer, (u32 *) (VRAM_BASE + 0xE000 + (column * 2) + (copyRow * 0x40)));
+        DmaQueue_DirectCopy(width << 1, (u32 *)buffer, (u32 *) (BG_SCREEN_ADDR(28) + (column * 2) + (copyRow * 0x40)));
         row++;
     }
 
@@ -1412,7 +1412,7 @@ void Hud_ShowLargeSoulWindow(s32 soulType, s32 soulId)
     {
         *dst++ = 0xE2B0;
     }
-    DmaQueue_DirectCopy(width << 1, (u32 *)buffer, (u32 *) (VRAM_BASE + 0xE000 + (column * 2) + (copyRow * 0x40)));
+    DmaQueue_DirectCopy(width << 1, (u32 *)buffer, (u32 *) (BG_SCREEN_ADDR(28) + (column * 2) + (copyRow * 0x40)));
 
     dst = (u16*)&gEwramData->sharedScratchBuffer;
     copyRow = firstRow + 3;
@@ -1420,7 +1420,7 @@ void Hud_ShowLargeSoulWindow(s32 soulType, s32 soulId)
     {
         *dst++ = 0xE2B1;
     }
-    DmaQueue_DirectCopy(width << 1, (u32 *)buffer, (u32 *) (VRAM_BASE + 0xE000 + (column * 2) + (copyRow * 0x40)));
+    DmaQueue_DirectCopy(width << 1, (u32 *)buffer, (u32 *) (BG_SCREEN_ADDR(28) + (column * 2) + (copyRow * 0x40)));
 }
 
 /**
@@ -1498,9 +1498,9 @@ void Hud_ShowSoulAcquiredMessage(s32 arg0, s32 arg1, s32 arg2)
         Text8_SetRegion(0, 1, 0x14, 1);
         Text8_SetCursor(0, 1);
     }
-    Text8_Print((struct unk_08506B38 *) text, 0);
+    Text8_Print((void *)text, 0);
     textWidth = (Text8_GetPixelX() + 7) >> 3;
-    Text8_Print((struct unk_08506B38 *) Text_GetLocalizedEntry(0x35E), 0);
+    Text8_Print((void *)Text_GetLocalizedEntry(0x35E), 0);
     width = textWidth;
 
     if (arg2 != 0)
@@ -1535,7 +1535,7 @@ void Hud_ShowSoulAcquiredMessage(s32 arg0, s32 arg1, s32 arg2)
     *dst++ = 0xE622;
     *dst++ = 0xE621;
     *dst++ = 0xE620;
-    DmaQueue_DirectCopy((width + 4) << 1, (u32 *)buffer, (u32 *) (VRAM_BASE + 0xE000 + (topX * 2) + (topY * 0x40)));
+    DmaQueue_DirectCopy((width + 4) << 1, (u32 *)buffer, (u32 *) (BG_SCREEN_ADDR(28) + (topX * 2) + (topY * 0x40)));
     midX = column;
     midY = row + 1;
 
@@ -1548,7 +1548,7 @@ void Hud_ShowSoulAcquiredMessage(s32 arg0, s32 arg1, s32 arg2)
     }
     *dst++ = 0xE631;
     *dst++ = 0xE630;
-    DmaQueue_DirectCopy((width + 4) << 1, (u32 *)buffer, (u32 *) (VRAM_BASE + 0xE000 + (midX * 2) + (midY * 0x40)));
+    DmaQueue_DirectCopy((width + 4) << 1, (u32 *)buffer, (u32 *) (BG_SCREEN_ADDR(28) + (midX * 2) + (midY * 0x40)));
     bottomX = column;
     bottomY = row + 2;
 
@@ -1563,7 +1563,7 @@ void Hud_ShowSoulAcquiredMessage(s32 arg0, s32 arg1, s32 arg2)
     *dst++ = 0xE642;
     *dst++ = 0xE641;
     *dst++ = 0xE640;
-    DmaQueue_DirectCopy((width + 4) << 1, (u32 *)buffer, (u32 *) (VRAM_BASE + 0xE000 + (bottomX * 2) + ((bottomY) * 0x40)));
+    DmaQueue_DirectCopy((width + 4) << 1, (u32 *)buffer, (u32 *) (BG_SCREEN_ADDR(28) + (bottomX * 2) + ((bottomY) * 0x40)));
 
     BgPalette_LoadRange((u8 *)sSavePromptBgPalette, first, 1, 0xE);
     BgPalette_LoadRange((u8 *)sTextBgPalette, 1, 1, 0xF);
@@ -1629,7 +1629,7 @@ void Hud_CloseMessageWindow(void)
 
         size = 0x26;
         DMA_FILL_32(3, 0, buffer, size);
-        vramAddr = 0x0600E01A;
+        vramAddr = (BG_SCREEN_ADDR_INT(28) + 0x1A);
         for (row = 0; row < 4; row++)
         {
             DmaQueue_DirectCopy(size, (u32 *)buffer, (u32 *) vramAddr);
@@ -1640,7 +1640,7 @@ void Hud_CloseMessageWindow(void)
         row = 5;
         rows = 0x11;
         DMA_FILL_32(3, 0, buffer, rows * 64);
-        DmaQueue_DirectCopy(rows * 64, (u32 *)buffer, (u32 *)(VRAM_BASE + 0xE000 + row * 0x40));
+        DmaQueue_DirectCopy(rows * 64, (u32 *)buffer, (u32 *)(BG_SCREEN_ADDR(28) + row * 0x40));
         gameState->hudMessageRequest = 0;
         gameState->hudMessageTimer = 0;
         gEwramData->gameState.stateFlags &= ~STATE_LARGE_WINDOW_OPEN;
@@ -1960,7 +1960,7 @@ void Hud_UpdateMessageWindow(struct GameState *gameState)
  */
 void Hud_EndEventTextLayer(void)
 {
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
     gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(0, 28, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256);
     gDisplayRegisters.bgOfs[0].hOfs = 0;
     gDisplayRegisters.bgOfs[0].vOfs = 6;
@@ -1981,7 +1981,7 @@ void Hud_BeginEventTextLayer(void)
     Text_SetBackgroundColor(0);
     DMA_FILL_32(3, 0, VRAM_BASE + 0x4000, 0x2000);
     DMA_FILL_32(3, 0, VRAM_BASE + 0x6000, 0x2000);
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
 }
 
 /**
@@ -2020,7 +2020,7 @@ void Hud_DrawGauge(s32 x, s32 y, s32 value, s32 max, s32 style)
         fill = 0;
     }
 
-    dst = (u16*)(VRAM_BASE + 0xE000 + (x * 2) + (y << 6));
+    dst = (u16*)(BG_SCREEN_ADDR(28) + (x * 2) + (y << 6));
     for (i = 0; i < 8; i++)
     {
         if (i == fill / 8)

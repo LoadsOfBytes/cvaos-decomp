@@ -254,7 +254,7 @@ void EnemyGolemCreate(struct EwramData_EntityData *entity)
         else if (index == 10)
             parts[index * 8 + 2] = angles[5];
     }
-    frozen = *((u8 *)gEwramData + 0x8E) & 0x40;
+    frozen = GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW;
     if (frozen)
     {
         entity->state = GOLEM_STATE_BESTIARY_PREVIEW;
@@ -620,11 +620,11 @@ void Golem_UpdateAttack(struct EwramData_EntityData *entity)
     s32 dx; /* ground offset of the fist, shared by all impacts */
 
     memcpy(chain, sGolemChain, 11);
-    memcpy(t0, sUnk_08118EEB, 4);
-    memcpy(t1, sUnk_08118EEB, 4);
-    memcpy(t2, sUnk_08118EEF, 4);
-    memcpy(t3, sUnk_08118EF3, 4);
-    memcpy(t4, sUnk_08118EF7, 4);
+    memcpy(t0, sGolemStompRaiseTimes, 4);
+    memcpy(t1, sGolemStompRaiseTimes, 4);
+    memcpy(t2, sGolemStompHoldTimes, 4);
+    memcpy(t3, sGolemPunchWindupTimes, 4);
+    memcpy(t4, sGolemPunchHoldTimes, 4);
     parts = entity->ext.golem.parts;
     switch (STATE)
     {

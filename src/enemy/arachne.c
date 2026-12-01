@@ -317,7 +317,7 @@ void Arachne_UpdateAttack(struct EwramData_EntityData *entity)
             *((u8 *)p + 0x72) = (*((u8 *)p + 0x72) & 0xFD) | 4;
             p->posX.whole = x;
             p->posY.whole = y;
-            { u8 t = *((u8 *)entity + 0x3C); *((u8 *)p + 0x3C) = t; }
+            { u8 t = entity->attack; p->attack = t; }
             EntitySetVelocityFromAngle(p, entity->ext.arachne.attackAngle, 0x80000);
             RandomNumberGenerator();
             y = 3;

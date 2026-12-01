@@ -8,6 +8,7 @@
 #include "structs/main.h"
 
 extern void SpinningBladeUpdate(struct EwramData_EntityData *entity);
+extern void SpinningBladeCreate(struct EwramData_EntityData *entity);
 extern void SpinningBlade_OnHit(struct EwramData_EntityData *entity);
 extern void SpinningBlade_Draw(struct EwramData_EntityData *entity);
 extern void ConveyorSwitchCreate(struct EwramData_EntityData *entity);

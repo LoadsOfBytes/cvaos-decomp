@@ -911,7 +911,7 @@ void BreakablePropUpdate(struct EwramData_EntityData *entity)
     {
     case 0:
         entity->hidden = 0;
-        entry = sUnk_08526370[entity->spawnParam1];
+        entry = sBreakablePropDrops[entity->spawnParam1];
         if (Pickup_TrySpawnOnHit(entity, -20, entry[0], entry[1]))
         {
             BreakableProp_SpawnPieces(entity);

@@ -443,7 +443,7 @@ void Ukoback_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 
     {
         u16 hp = entity->hp;
-        damage = (damage << 16) >> 16;
+        damage = (s16)damage;
         entity->hp = hp - damage;
     }
     Entity_ShowDamage(entity, (s16)damage, 0);

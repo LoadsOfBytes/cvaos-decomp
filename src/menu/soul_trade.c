@@ -354,7 +354,7 @@ void SoulTrade_UpdateOfferNames(struct EwramData_EntityData *entity)
             entity->ext.soulTrade.ownSoul = (&gEwramData->soulTradePackets[0])->soulIds[0];
             Text8_SetRegion(0, 0x12, 0xE, 1);
             Text8_ClearRegion();
-            Text8_Print((struct unk_08506B38 *) Text_GetLocalizedEntry(sSoulNameTextBases[myKind - 1] + (&gEwramData->soulTradePackets[0])->soulIds[0]), 0);
+            Text8_Print((void *)Text_GetLocalizedEntry(sSoulNameTextBases[myKind - 1] + (&gEwramData->soulTradePackets[0])->soulIds[0]), 0);
         }
     }
 
@@ -367,7 +367,7 @@ void SoulTrade_UpdateOfferNames(struct EwramData_EntityData *entity)
             entity->ext.soulTrade.partnerSoul = (&gEwramData->soulTradePackets[1])->soulIds[0];
             Text8_SetRegion(0, 0x13, 0xE, 1);
             Text8_ClearRegion();
-            Text8_Print((struct unk_08506B38 *) Text_GetLocalizedEntry(sSoulNameTextBases[theirKind - 1] + (&gEwramData->soulTradePackets[1])->soulIds[0]), 0);
+            Text8_Print((void *)Text_GetLocalizedEntry(sSoulNameTextBases[theirKind - 1] + (&gEwramData->soulTradePackets[1])->soulIds[0]), 0);
             entity->ext.soulTrade.partnerShown = 1;
         }
     }
@@ -406,7 +406,7 @@ s32 SoulTrade_DrawKindMenu(struct EwramData_EntityData *entity)
     {
         Text8_SetRegion(0, i + 0x6, 0xE, 1);
         Text8_ClearRegion();
-        Text8_Print((struct unk_08506B38 *) Text_GetLocalizedEntry(i + 0x36C), 0);
+        Text8_Print((void *)Text_GetLocalizedEntry(i + 0x36C), 0);
     }
 
     Text8_SetRegion(0, 0x12, 0xE, 1);
@@ -576,7 +576,7 @@ void SoulTrade_DrawSoulList(s32 soulType, s32 first)
         }
         Text8_SetRegion(0, row + 8, 0xE, 1);
         Text8_ClearRegion();
-        Text8_Print((struct unk_08506B38 *) Text_GetLocalizedEntry(first[gEwramData->entityScratchBuffer] + baseEntry), 0);
+        Text8_Print((void *)Text_GetLocalizedEntry(first[gEwramData->entityScratchBuffer] + baseEntry), 0);
         HudMap_PrintNumberAttr(0x1A, row + 4, SoulInventory_GetSoulTotal(soulType, first[gEwramData->entityScratchBuffer]), 1, 0xF200, 0);
         first++;
     }
@@ -597,7 +597,7 @@ void SoulTrade_SetupMessageWindow(s32 choice)
 {
     s32 i;
 
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
     gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(2, 28, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256);
     BgPalette_LoadRange((u8 *)sSaveSelectBgPalette, 4, 2, 0xD);
     BgPalette_LoadRange((u8 *)sSaveSelectBgPalette, 3, 1, 0xF);
@@ -942,7 +942,7 @@ s32 GameModeSoulTradeMenu(void)
                 ObjPalette_LoadRange((u8 *)sMainMenuPalette, 6U, 1U, 0xDU);
                 Sprite_Attach(trade, (u8 *)sSaveMenuSpriteSheet0, gfx, 0xD);
                 trade->updateFunc = SoulTrade_DrawOfferIcons;
-                DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
+                DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
                 CursorSprite_Create(&gEwramData->entityData[3], 0xEU);
                 BgMap_Setup(1U, (struct BgMapMetadata *)sSoulTradeMenuBgMap2, 0U, 0U);
                 BgMap_Setup(2U, (struct BgMapMetadata *)sSoulTradeMenuBgMap, 0U, 0U);

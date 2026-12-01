@@ -23,7 +23,7 @@ decompilation projects), rebuilds **byte for byte**:
 
 ## Status
 
-Measured on 2026-11-30 from the build output and source scans.
+Measured on 2026-12-01 from the build output and source scans.
 
 | Step | Progress |
 |---|---|
@@ -33,12 +33,12 @@ Measured on 2026-11-30 from the build output and source scans.
 | Functions with a name instead of an address | ✅ **100 %** (3,417 / 3,417 C functions) |
 | Functions with a descriptive name | 🔄 **99.9 %** (3,413 / 3,417 C functions) – only 4 particle spawners are still named by the animation number they play (`Effect_SpawnParticleAnim11` …, see *Known limitations*). All 56 room-object types (doors, candles, breakable blocks, moving / crumbling / pendulum platforms, elevator, save point, wrecking ball, Legion's walking corpses, the Chaotic Realm portal, …; two types are empty), all 32 event scenes (named after their dialogue: `EventSceneMeetYoko`, `EventSceneGrahamBattleStart`, `EventSceneJuliusModeEnding` …) and the debug modes (`GameModeDebugEventMenuUpdate`; the debug menu labels them only `4531`, `2739`, `2229`, `1967`) have descriptive names |
 | Local variables and parameters named | ✅ **100 %** (15,743 / 15,743) |
-| Structure fields named | 🔄 **96.5 %** (3,126 / 3,241 declared; 99.9 % of accesses) – most of the rest are the offset-named slots of the raw work-area view |
-| Entity work area as typed structures | 🔄 368 per-type structures; 24 lines and 3 macros still use the raw offset view |
-| Source files grouped into modules | 🔄 **95 %** – the 1,701 ROM-address files (`code_XXXXXXXX.c`) are 172 named files: 163 complete modules and 9 small files still split off only for build reasons (see *File layout*); no `code_XXXXXXXX` name left |
+| Structure fields named | 🔄 **97.4 %** (3,170 / 3,253 declared; 99.98 % of accesses) – most of the rest are the offset-named slots of the raw work-area view; fields that the code only writes are named `unused_*` |
+| Entity work area as typed structures | 🔄 372 per-type structures; 6 lines (a word read and views that run past the work area) and 3 macros still use the raw offset view |
+| Source files grouped into modules | 🔄 **96 %** – the 1,701 ROM-address files (`code_XXXXXXXX.c`) are 170 named files: 163 complete modules and 7 small files still split off only for build reasons (see *File layout*); no `code_XXXXXXXX` name left |
 | Declarations in headers | 🔄 each module's functions used by other files are declared in `include/<module>.h`; no implicit declarations; calls compiled without a prototype in the original use a declared `...Wide` alias (28 functions); functions whose code returns a halfword are declared with that result type (`Entity_GetTargetDistanceX` / `Y`, `Hit_CheckWithPlayer` …, 67 caller casts removed); 3 more aliases declare the real narrower type for the callers that used it (`Target_GetPixelXShort` / `YShort`, `Witch_SpawnOrbitParticlesSigned`); 12 functions keep caller-specific prototypes (17 local declarations); file-internal forward declarations in one block at the top of each file; ROM data declared in `include/data/` (18 tables still local; see *Known limitations*) |
-| Code cleanup | 🔄 entity callbacks typed (`EntityFunc`), file-local entity accessor macros (`#define SPEED(e) …`) replaced by the structure fields they alias (303 → 92; fields that were read through a cast now have that type; the rest name a reused generic field, such as `velX` holding an angle, or wrap a test or statement), duplicated local structures (hit boxes, OAM entry, matrix) moved to headers, comments reviewed (one doc comment per function, notes about the decompilation process removed, `TODO` 126 → 24 open questions about types), duplicated `static inline` helpers merged into shared headers, `goto` rewritten as structured `if`/`else`, `switch`, `while` or direct `return` where the compiler output stays identical (627 → 133); 92.9 % of functions use neither compiler tricks nor matching-only constructs such as `goto` (133 `goto` left) |
-| Hard-coded addresses | ✅ none for ROM data and RAM variables – every table, graphics, palette, map and room used from C is referenced by a symbol (223 data labels added); 28 lines still compute VRAM addresses with integer arithmetic |
+| Code cleanup | 🔄 entity callbacks typed (`EntityFunc`), file-local entity accessor macros (`#define SPEED(e) …`) replaced by the structure fields they alias (303 → 92; fields that were read through a cast now have that type; the rest name a reused generic field, such as `velX` holding an angle, or wrap a test or statement), duplicated local structures (hit boxes, OAM entry, matrix) moved to headers, comments reviewed (one doc comment per function, notes about the decompilation process removed, `TODO` 126 → 24 open questions about types), duplicated `static inline` helpers merged into shared headers, `goto` rewritten as structured `if`/`else`, `switch`, `while` or direct `return` where the compiler output stays identical (627 → 133); 92.9 % of functions use neither compiler tricks nor matching-only constructs such as `goto` (133 `goto` left); shift-based sign tricks (`(x << 16) >> 16`, `(x << 16) < 0`) rewritten as casts where the output stays identical (51 → 20) |
+| Hard-coded addresses | ✅ none for ROM data and RAM variables – every table, graphics, palette, map and room used from C is referenced by a symbol (223 data labels added), all of them with descriptive names (no `sUnk_…` left; tables that only exist as unused data are named `…Unused…`); VRAM tilemap blocks and OBJ tiles are written as `BG_SCREEN_ADDR(n)` / `VRAM_OBJ` (integer forms `BG_SCREEN_ADDR_INT(n)`, `VRAM_ADDR + offset` where the code computes on integers) |
 | Magic numbers as named constants | ✅ story and conversation flags (`FLAG_MET_GRAHAM` …), all runtime state bits (`STATE_BOSS_FIGHT` …) and defeated-boss bits (`BOSS_DEFEATED_DEATH` …), hit flags (`HIT_NO_DAMAGE` …), entity slot ranges (`ENTITY_SLOT_EFFECT_FIRST` …), music tracks and audio commands, the states of 81 entities (`MANTICORE_STATE_WALK` …) and 19 sound effects whose role is the same at every call site (`SE_MENU_CURSOR`, `SE_DOOR` …); about 277 other sound effects keep their number (naming them needs listening) |
 | Removing compiler tricks (`FAKEMATCH`) | ⏸️ systematic pass finished: 217 lines left in 68 of 181 C files (272 → 217: natural rewrites that need no trick, block temporaries moved to function scope, calls through cast function pointers replaced by declared aliases); the rest has no known natural form (see Known limitations) |
 
@@ -88,9 +88,10 @@ name or comment describes the game correctly. Corrections are very welcome.
 - **Entity work area** – the per-entity area `0x4F4` … `0x50F` is a
   `union EntityWork` with one structure per entity type
   (`include/structs/entity_work.h`). The split is reconstructed from usage; a few
-  views that a nested union cannot express remain as accessor macros. 24 lines
-  still go through the raw offset view: generic helpers, entities whose type is
-  not known yet, and blocks that extend past the work area.
+  views that a nested union cannot express remain as accessor macros. 6 lines
+  still go through the raw offset view: an unreferenced generic helper, a word
+  read the byte field would change, and the wrecking-ball chain whose block
+  extends past the work area.
 - **File layout** – sources live in `src/enemy/`, `src/object/`, `src/soul/`,
   `src/player/`, `src/engine/`, `src/menu/`, `src/mode/`, `src/event/` and
   `src/debug/`, each file a consecutive ROM range in its original order. File
@@ -98,13 +99,13 @@ name or comment describes the game correctly. Corrections are very welcome.
   `scenes_story`, `debug_event_menu` …); no file is named after an address or a
   table index any more. A file holding several unrelated objects or scenes is
   named after the main ones and lists the rest in its header comment – splitting
-  it would change the order of code in the ROM. 9 small
-  files are still split off only for build reasons: 6 single functions that
+  it would change the order of code in the ROM. 7 small
+  files are still split off only for build reasons: 5 single functions that
   match only with an optimisation pass disabled (`palette_state`,
   `hit_shared_history`, `equipment_list_update`,
-  `bestiary_cursor`, `spinning_blade_create`, `box_collision`) – the
+  `bestiary_cursor`, `box_collision`) – the
   flag would change their neighbours' code; `scene_ending_transformation` (own data
-  section); `kyoma_demon_attack` and `tsuchinoko`, cut off from their family because
+  section); `kyoma_demon_attack`, cut off from its family because
   the family's flag changes their code. The 4 ARM units (`*_arm.c`, IWRAM code
   built with the ARM compiler) are separate by design.
 - **Declarations** – a function used by other files is declared in the header of
@@ -132,7 +133,7 @@ name or comment describes the game correctly. Corrections are very welcome.
 
 ## Planned work
 
-- Merge the 9 build-separated files: needs C that matches without their compiler flags.
+- Merge the 7 build-separated files: needs C that matches without their compiler flags.
 - Finish the entity structures and name the remaining fields.
 - Reduce `FAKEMATCH` only opportunistically, when a new idea for a natural C variant appears.
 - Declarations: the remaining 12 caller-specific prototypes (17 local

@@ -10,6 +10,7 @@
 #include "structs/entity_template.h"
 #include "sound.h"
 #include "music.h"
+#include "structs/entity_render_flags.h"
 #include "map_flags.h"
 #include "player_level.h"
 #include "entity_util.h"
@@ -1520,7 +1521,7 @@ void Belmont_UpdateHitReaction(struct EwramData_EntityData *entity)
                         }
                         break;
                     case 1:
-                        inner &= ((u8 *)entity)[0x59];
+                        inner &= *ENTITY_RENDER_FLAGS_HIGH_ADDRESS(entity);
                         if(inner)
                         {
                             if(entity->animScriptIndex!=4)

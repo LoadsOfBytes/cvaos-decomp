@@ -1537,7 +1537,8 @@ void Headhunter_SpawnTransformationArc(struct EwramData_EntityData *parent, stru
             }
         }
     }
-    if ((s32)((slot = ObjAffine_Alloc(1)) << 16) < 0)
+    slot = ObjAffine_Alloc(1);
+    if ((s16)slot < 0)
     {
         EntityDelete(arc);
         return;
@@ -1873,7 +1874,8 @@ void Headhunter_SpawnFallingPart(struct EwramData_EntityData *owner, s32 x, s32 
         break;
     }
     Sprite_Attach(part, sHeadhunterSpriteSheet, graphics, part->basePalette);
-    if ((s32)((slot = ObjAffine_Alloc(1)) << 16) < 0)
+    slot = ObjAffine_Alloc(1);
+    if ((s16)slot < 0)
     {
         EntityDelete(part);
         return;
@@ -1996,7 +1998,8 @@ void Headhunter_SpawnWaveBurst(struct EwramData_EntityData *owner, s32 x, s32 y,
     effect->basePalette = owner->ext.headhunter.palette3;
     Sprite_Attach(effect, sHeadhunterSpriteSheet, graphics, effect->basePalette);
     effect->ext.headhunterEffect.frame = 0x59;
-    if ((s32)((slot = ObjAffine_Alloc(1)) << 16) < 0)
+    slot = ObjAffine_Alloc(1);
+    if ((s16)slot < 0)
     {
         EntityDelete(effect);
         return;
@@ -2103,7 +2106,8 @@ void Headhunter_SpawnLightningBurst(struct EwramData_EntityData *owner, s32 x, s
     effect->basePalette = owner->ext.headhunter.palette3;
     Sprite_Attach(effect, sHeadhunterSpriteSheet, graphics, effect->basePalette);
     effect->ext.headhunterEffect.frame = 0x59;
-    if ((s32)((slot = ObjAffine_Alloc(1)) << 16) < 0)
+    slot = ObjAffine_Alloc(1);
+    if ((s16)slot < 0)
     {
         EntityDelete(effect);
         return;
@@ -2620,7 +2624,8 @@ void Headhunter_SpawnExtendingAttack(struct EwramData_EntityData *owner, s32 x, 
     Sprite_Attach(head, sHeadhunterSpriteSheet, graphics, head->basePalette);
     Anim_Start(head, (struct AnimScript *)&animation, 2, 1);
     Anim_Update(head);
-    if ((s32)((slot = ObjAffine_Alloc(1)) << 16) < 0)
+    slot = ObjAffine_Alloc(1);
+    if ((s16)slot < 0)
     {
         EntityDelete(head);
         return;
@@ -2763,7 +2768,8 @@ struct EwramData_EntityData *Headhunter_CreateAttackSegment(struct EwramData_Ent
     Sprite_Attach(segment, sHeadhunterSpriteSheet, graphics, segment->basePalette);
     Anim_Start(segment, (struct AnimScript *)&animation, 2, 1);
     Anim_Update(segment);
-    if ((s32)((slot = ObjAffine_Alloc(1)) << 16) < 0)
+    slot = ObjAffine_Alloc(1);
+    if ((s16)slot < 0)
     {
         EntityDelete(segment);
         return NULL;

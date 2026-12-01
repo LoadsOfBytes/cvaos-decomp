@@ -64,7 +64,7 @@ struct DebugTestMenuMenuEntry sDebugTestMenuMenuEntries[] = {
 
 const u8 pad_080e1f72[] = {0, 0};
 
-const u8 sUnk_080E1F74[24] = {
+const u8 sDebugPlatformCallbacks[24] = {
     0x01, 0x00, 0x00, 0x00, 0xF1, 0x20, 0x02, 0x08, 0xB9, 0x57, 0x03, 0x08, 0xF1, 0x20, 0x02, 0x08, 
     0xF1, 0x20, 0x02, 0x08, 0x6D, 0x63, 0x03, 0x08, 
 };
@@ -132,7 +132,7 @@ s32 GameModeDebugTestMenuUpdate(void)
             break;
 
         case 2:
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
             gEwramData->gameModeUpdateStage += 1;
             break;
 
@@ -310,7 +310,7 @@ s32 DebugTestMenu_HandleEnemySelectInput(void)
     {
         Text8_SetRegion(0, 1, 0xF, 1);
         Text8_ClearRegion();
-        Text8_Print((struct unk_08506B38 *) Text_GetLocalizedEntry(sEnemyNameTextIds[(&gEwramData->debugMenuWork)->selection]), 0);
+        Text8_Print((void *)Text_GetLocalizedEntry(sEnemyNameTextIds[(&gEwramData->debugMenuWork)->selection]), 0);
     }
 
     if (gEwramData->inputData.newInput & 1)
@@ -358,7 +358,7 @@ s32 DebugTestMenu_EnemyTest(void)
             Text_SetBackgroundColor(0);
             Text8_SetRegion(0, 1, 0x10, 1);
             Text8_ClearRegion();
-            Text8_Print((struct unk_08506B38 *) Text_GetLocalizedEntry(sEnemyNameTextIds[(&gEwramData->debugMenuWork)->selection]), 0);
+            Text8_Print((void *)Text_GetLocalizedEntry(sEnemyNameTextIds[(&gEwramData->debugMenuWork)->selection]), 0);
             HudMap_WriteTiles(8, 0xC, 0x1020, 0xA);
             (&gEwramData->debugMenuWork)->state = 1;
             /* fallthrough */
@@ -495,10 +495,10 @@ s32 DebugTestMenu_EnemyTest(void)
             break;
 
         case 7:
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xE800, 0x800);
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xF000, 0x800);
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xF800, 0x800);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(29), 0x800);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(30), 0x800);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(31), 0x800);
             gEwramData->bgPalette.base[0][0] = 0xFFFF;
             gEwramData->bgPalette.uploaded = 0;
             (&gEwramData->debugMenuWork)->state = 0;

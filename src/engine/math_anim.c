@@ -987,7 +987,7 @@ s32 BgMap_ScrollRight(s32 bgIndex, struct BgLayerState *bg, s32 deltaX)
     u32 vramAddr;
     u16 tileY;
     s32 margin;
-    s32 vramBase = 0x0600E000;
+    s32 vramBase = BG_SCREEN_ADDR_INT(28);
 
     if ((((u32) (bg->xPos.whole + deltaX) >> 0x13) + 0x1E) >= (bg->pBgMetadata->widthCells << 5))
     {
@@ -1031,7 +1031,7 @@ s32 BgMap_ScrollLeft(s32 bgIndex, struct BgLayerState *bg, s32 deltaX)
     u16 tileX;
     u32 vramAddr;
     u16 tileY;
-    s32 vramBase = 0x0600E000;
+    s32 vramBase = BG_SCREEN_ADDR_INT(28);
 
     bg++,bg--; // FAKE
     if ((bg->xPos.whole + deltaX) < 0)
@@ -1076,7 +1076,7 @@ s32 BgMap_ScrollDownWithMargin(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
     u32 vramAddr;
     u16 tileX;
     s32 margin;
-    s32 vramBase = 0x0600E000;
+    s32 vramBase = BG_SCREEN_ADDR_INT(28);
 
     if ((((u32) (bg->yPos.whole + deltaY) >> 0x13) + 0x1A) >= (bg->pBgMetadata->heightCells << 5))
     {
@@ -1120,7 +1120,7 @@ s32 BgMap_ScrollUpWithMargin(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
     u16 tileY;
     u32 vramAddr;
     u16 tileX;
-    s32 vramBase = 0x0600E000;
+    s32 vramBase = BG_SCREEN_ADDR_INT(28);
 
     if ((bg->yPos.whole + deltaY) < 0x300000)
     {
@@ -1165,7 +1165,7 @@ void BgMap_FillText(s32 bgIndex)
     u16 col;
     u16 j;
     u16 tileY;
-    void* vramBase = (void*)(VRAM_BASE + 0xE000);
+    void* vramBase = (void*)(BG_SCREEN_ADDR(28));
 
     bg = &gEwramData->bgInfo[bgIndex];
 
@@ -1214,7 +1214,7 @@ void BgMap_FillAffineBG2(s32 bgIndex)
         {
             for (j = 0; j < 8; j++)
             {
-                dst = (u32*)(VRAM_BASE + 0xF000) + (j) + (i << 3);
+                dst = (u32*)(BG_SCREEN_ADDR(30)) + (j) + (i << 3);
                 tiles = (u32*)gEwramData->sharedBgTileCache;
                 block = blocks[(u8)j + ((u8)(i >> 2) << 3)];
                 if (block != 0)
@@ -1332,7 +1332,7 @@ s32 BgMap_ScrollDown(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
     u32 vramAddr;
     u16 tileX;
     s32 margin;
-    s32 vramBase = 0x0600E000;
+    s32 vramBase = BG_SCREEN_ADDR_INT(28);
 
     if ((((u32) (bg->yPos.whole + deltaY) >> 0x13) + 0x14) >= (bg->pBgMetadata->heightCells << 5))
     {
@@ -1376,7 +1376,7 @@ s32 BgMap_ScrollUp(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
     u16 tileY;
     u32 vramAddr;
     u16 tileX;
-    s32 vramBase = 0x0600E000;
+    s32 vramBase = BG_SCREEN_ADDR_INT(28);
 
     bg++,bg--; // FAKE
     if ((bg->yPos.whole + deltaY) < 0)
@@ -1412,7 +1412,7 @@ s32 BgMap_ScrollUp(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
 
 static inline s32 BgMap_GetVramEntryAddressInline(s32 bgIndex, s32 tileX, s32 tileY)
 {
-    s32 vramBase = 0x0600E000;
+    s32 vramBase = BG_SCREEN_ADDR_INT(28);
     return vramBase + (bgIndex << 0xB) + ((tileX & 0x1F) * 2) + ((tileY & 0x1F) << 6);
 }
 

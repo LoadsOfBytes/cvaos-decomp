@@ -183,20 +183,12 @@ src/enemy/merman.s: CFLAGS += -fno-gcse
 # (cse does not carry equivalences across the jump).
 src/enemy/kyoma_demon.s: CFLAGS += -fno-cse-follow-jumps
 
-# Object19Create: cse must not carry equivalences around skipped blocks.
-src/object/spinning_blade_create.s: CFLAGS += -fno-cse-skip-blocks
-
-# sub_080441F8 (pickup handler): the inventory count is reloaded after the
-# 0x4EF test instead of reusing it around the skipped block.
-src/engine/pickup.s: CFLAGS += -fno-cse-skip-blocks
-
 # Compiler flag scan:
 # these translation units match as plain C (no pinned registers) only with
 # one optimisation pass disabled, so they were most likely built that way.
 src/engine/hit_shared_history.s: CFLAGS += -fno-rerun-cse-after-loop
 src/menu/equipment_list_update.s: CFLAGS += -fno-expensive-optimizations
 src/menu/bestiary_cursor.s: CFLAGS += -fno-cse-skip-blocks
-src/enemy/erinys.s: CFLAGS += -fno-cse-skip-blocks
 
 # sub_0803C294/sub_0803C3E0 (one original unit) built with
 # -fno-cse-skip-blocks; the neighbouring units must not use it.

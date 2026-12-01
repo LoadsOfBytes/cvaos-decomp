@@ -418,7 +418,7 @@ void WreckingBallSegment_Update(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case 0:
-        if (!Entity_LoadGraphics(entity, sArenaTrapGfx, sUnk_08209FD8, 0, sArenaTrapSpriteSheet))
+        if (!Entity_LoadGraphics(entity, sArenaTrapGfx, sAreaPropsPalette, 0, sArenaTrapSpriteSheet))
         {
             EntityDelete(entity);
             return;
@@ -483,7 +483,7 @@ void WreckingBallTip_Update(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case 0:
-        if (!Entity_LoadGraphics(entity, sArenaTrapGfx, sUnk_08209FD8, 0, sArenaTrapSpriteSheet))
+        if (!Entity_LoadGraphics(entity, sArenaTrapGfx, sAreaPropsPalette, 0, sArenaTrapSpriteSheet))
         {
             EntityDelete(entity);
             break;
@@ -545,7 +545,7 @@ void WreckingBallCreate(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *previous;
     s32 i;
-    if (!Entity_LoadGraphics(entity, sArenaTrapGfx, sUnk_08209FD8, 0, sArenaTrapSpriteSheet)) { EntityDelete(entity); return; }
+    if (!Entity_LoadGraphics(entity, sArenaTrapGfx, sAreaPropsPalette, 0, sArenaTrapSpriteSheet)) { EntityDelete(entity); return; }
     entity->drawFunc = NULL;
     entity->hidden = 1;
     entity->scrollWithBg = 1;

@@ -26,7 +26,6 @@
 #include "oam.h"
 #include "obj_gfx.h"
 #include "roller.h"
-#include "spinning_blade_create.h"
 #include "doors.h"
 #include "breakables.h"
 #include "decoration_boss_rush.h"
@@ -1062,7 +1061,7 @@ s32 AreaName_Update(struct GameState *gameState)
  */
 void AreaName_Hide(struct GameState *gameState)
 {
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xE280, 0x80);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28) + 0x280, 0x80);
     DMA_FILL_32(3, 0, &gEwramData->hBlankEffect.hBlankBuffer, sizeof(gEwramData->hBlankEffect.hBlankBuffer[0]));
 
     gUnk_03002CB0.dispCnt &= ~DCNT_WIN0;
@@ -1166,7 +1165,7 @@ void Room_LoadAtPlayerPosition(struct GameState *gameState)
     scrollBg = bg;
     metadata = bg->pBgMetadata;
 
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xE800, 0x1800);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(29), 0x1800);
     roomX = GetEntityRoomXPositionInteger(player);
     roomY = GetEntityRoomYPositionInteger(player);
     cellX = roomX >> 8;

@@ -226,7 +226,7 @@ void MinotaurAxeHitBox_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
     struct EwramData_EntityData *parent = ENTITY_OWNER(entity);
-    if (entity->state != 0 && *(u8 *)&parent->ext != ENTITY_PARENT_INDEX(entity))
+    if (entity->state != 0 && ENTITY_INDEX(parent) != ENTITY_PARENT_INDEX(entity))
     {
         EntityDelete(entity);
         return;
@@ -310,7 +310,7 @@ void MinotaurAxe_Update(struct EwramData_EntityData *entity)
             EntityDelete(entity);
             return;
         }
-        if (!(((u8 *)gEwramData)[0x8E] & 0x40))
+        if (!gEwramData->gameState.bestiaryPreview)
         {
             struct EwramData_EntityData *hitbox;
             entity->attack += entity->attack >> 2;

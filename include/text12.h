@@ -7,13 +7,6 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 
-/* Localized text entry (sTextEntries). */
-struct unk_08506B38 {
-    u16 unk_0;
-    u8* unk_2;
-    u8 pad_6[0x8 - 0x6];
-};
-
 extern void Text12_BuildGlyphRows(u16 ch, u32 skip, u32 width);
 extern void Text12_BlitGlyphWithinColumn(u16 ch, u32 skip, u32 width);
 extern void Text12_BlitGlyphAcrossColumns(u16 ch, u32 skip, u32 width);

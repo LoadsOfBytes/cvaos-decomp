@@ -166,9 +166,9 @@ static inline void BossDefeat_LoadEffectTilesOnce(void)
         u8 *src = sDefeatEffectTiles;
         s32 tileOffset = ObjTiles_GetSlotTile((u8)ObjGfx_Find(sCommonObjectGfx)) * 32;
 
-        DmaQueue_IndirectCopy(0x200, (u32 *)src, (u32 *)(VRAM_BASE + 0x10000 + tileOffset));
+        DmaQueue_IndirectCopy(0x200, (u32 *)src, (u32 *)(VRAM_OBJ + tileOffset));
         src += 0x200;
-        DmaQueue_IndirectCopy(0x200, (u32 *)src, (u32 *)(VRAM_BASE + 0x10400 + tileOffset));
+        DmaQueue_IndirectCopy(0x200, (u32 *)src, (u32 *)(VRAM_OBJ + 0x400 + tileOffset));
         gEwramData->gameState.stateFlags |= STATE_BOSS_DEFEAT_TILES;
     }
 }
@@ -653,9 +653,9 @@ void BossDefeat_LoadEffectTiles(void)
         u8 *src = sDefeatEffectTiles;
         s32 tileOffset = ObjTiles_GetSlotTile((u8)ObjGfx_Find(sCommonObjectGfx)) * 32;
 
-        DmaQueue_IndirectCopy(0x200, (u32 *)src, (u32 *)(VRAM_BASE + 0x10000 + tileOffset));
+        DmaQueue_IndirectCopy(0x200, (u32 *)src, (u32 *)(VRAM_OBJ + tileOffset));
         src += 0x200;
-        DmaQueue_IndirectCopy(0x200, (u32 *)src, (u32 *)(VRAM_BASE + 0x10400 + tileOffset));
+        DmaQueue_IndirectCopy(0x200, (u32 *)src, (u32 *)(VRAM_OBJ + 0x400 + tileOffset));
         gEwramData->gameState.stateFlags |= STATE_BOSS_DEFEAT_TILES;
     }
 }
@@ -671,9 +671,9 @@ void BossDefeat_RestoreEffectTiles(void)
         u8 *src = &sCommonObjectGfx[4];
         s32 tileOffset = ObjTiles_GetSlotTile((u8)ObjGfx_Find(src - 4)) * 32;
 
-        DmaQueue_IndirectCopy(0x200, (u32 *)src, (u32 *)(VRAM_BASE + 0x10000 + tileOffset));
+        DmaQueue_IndirectCopy(0x200, (u32 *)src, (u32 *)(VRAM_OBJ + tileOffset));
         src += 0x200;
-        DmaQueue_IndirectCopy(0x200, (u32 *)src, (u32 *)(VRAM_BASE + 0x10400 + tileOffset));
+        DmaQueue_IndirectCopy(0x200, (u32 *)src, (u32 *)(VRAM_OBJ + 0x400 + tileOffset));
         gEwramData->gameState.stateFlags &= ~STATE_BOSS_DEFEAT_TILES;
     }
 }

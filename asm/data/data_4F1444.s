@@ -7,16 +7,16 @@
 
     .incbin "cvaos_us_baserom.gba", 0x4F15A8, 0x14414
 
-    .global sUnk_085059BC
-sUnk_085059BC: @ 0x085059BC
+    .global sWeaponInfoByGlobalId
+sWeaponInfoByGlobalId: @ 0x085059BC
     .incbin "cvaos_us_baserom.gba", 0x5059BC, 0x180
 
     .global sConsumableInfo
 sConsumableInfo: @ 0x08505B3C
     .incbin "cvaos_us_baserom.gba", 0x505B3C, 0x158
 
-    .global sUnk_08505C94
-sUnk_08505C94: @ 0x08505C94
+    .global sArmorInfoByGlobalId
+sArmorInfoByGlobalId: @ 0x08505C94
     .incbin "cvaos_us_baserom.gba", 0x505C94, 0xA8
 
     .global sWeaponInfo
@@ -225,8 +225,8 @@ sGoldDrops: @ 0x085250E4
 sTimedParticleFrames: @ 0x08525138
     .incbin "cvaos_us_baserom.gba", 0x525138, 0x70
 
-    .global sUnk_085251A8
-sUnk_085251A8: @ 0x085251A8
+    .global sParticleAnimEntries
+sParticleAnimEntries: @ 0x085251A8
     .incbin "cvaos_us_baserom.gba", 0x5251A8, 0x4C
 
     .global sPlayerFlashInfo
@@ -281,20 +281,20 @@ sGatePaletteAnim0: @ 0x08525564
 sGatePaletteAnim1: @ 0x08525574
     .incbin "cvaos_us_baserom.gba", 0x525574, 0x28
 
-    .global sUnk_0852559C
-sUnk_0852559C: @ 0x0852559C
+    .global sBgParticleScrollScale
+sBgParticleScrollScale: @ 0x0852559C
     .incbin "cvaos_us_baserom.gba", 0x52559C, 0x10
 
     .global sBgParticleCounts
 sBgParticleCounts: @ 0x085255AC
     .incbin "cvaos_us_baserom.gba", 0x5255AC, 0x18
 
-    .global sUnk_085255C4
-sUnk_085255C4: @ 0x085255C4
+    .global sParallaxSpriteVariantOffsets
+sParallaxSpriteVariantOffsets: @ 0x085255C4
     .incbin "cvaos_us_baserom.gba", 0x5255C4, 0x18
 
-    .global sUnk_085255DC
-sUnk_085255DC: @ 0x085255DC
+    .global sParallaxSpriteEntries
+sParallaxSpriteEntries: @ 0x085255DC
     .incbin "cvaos_us_baserom.gba", 0x5255DC, 0x7C0
 
     .global sBgPaletteCycles
@@ -329,8 +329,8 @@ sBreakablePropGraphics: @ 0x08526214
 sBreakablePropVariants: @ 0x085262BC
     .incbin "cvaos_us_baserom.gba", 0x5262BC, 0xB4
 
-    .global sUnk_08526370
-sUnk_08526370: @ 0x08526370
+    .global sBreakablePropDrops
+sBreakablePropDrops: @ 0x08526370
     .incbin "cvaos_us_baserom.gba", 0x526370, 0x20
 
     .global sBossRushRewards
@@ -433,8 +433,8 @@ sEventScenePrologueBattleUnusedDebris: @ 0x085267D8
 sEventScenePrologueBattleDebris: @ 0x08526802
     .incbin "cvaos_us_baserom.gba", 0x526802, 0x2A
 
-    .global sUnk_0852682C
-sUnk_0852682C: @ 0x0852682C
+    .global sEventSceneMeetGrahamAnimList
+sEventSceneMeetGrahamAnimList: @ 0x0852682C
     .incbin "cvaos_us_baserom.gba", 0x52682C, 0x7C
 
     .global sEventSceneEndingParticleFrames
@@ -573,9 +573,21 @@ sLegionAnimScript3: @ 0x08528328
 sLegionDestructibleFragmentAnimScript: @ 0x08528330
     .incbin "cvaos_us_baserom.gba", 0x528330, 0x10
 
-    .global sUnk_08528340
-sUnk_08528340: @ 0x08528340
-    .incbin "cvaos_us_baserom.gba", 0x528340, 0x2C
+    .global sLegionFragmentBreakAnimScript
+sLegionFragmentBreakAnimScript: @ 0x08528340
+    .incbin "cvaos_us_baserom.gba", 0x528340, 0x8
+
+    .global sLegionCirclePartAnimScript
+sLegionCirclePartAnimScript: @ 0x08528348
+    .incbin "cvaos_us_baserom.gba", 0x528348, 0x14
+
+    .global sLegionCircleCoreAnimScript
+sLegionCircleCoreAnimScript: @ 0x0852835C
+    .incbin "cvaos_us_baserom.gba", 0x52835C, 0x8
+
+    .global sKyomaDemonEmergeAnimScript
+sKyomaDemonEmergeAnimScript: @ 0x08528364
+    .incbin "cvaos_us_baserom.gba", 0x528364, 0x8
 
     .global sKyomaDemonHitAnimScript
 sKyomaDemonHitAnimScript: @ 0x0852836C
@@ -621,16 +633,16 @@ sBigGolemPartPoses: @ 0x0852844C
 sBigGolemPartAngles: @ 0x0852858C
     .incbin "cvaos_us_baserom.gba", 0x52858C, 0x78
 
-    .global sUnk_08528604
-sUnk_08528604: @ 0x08528604
+    .global sDryadEffectAnimList
+sDryadEffectAnimList: @ 0x08528604
     .incbin "cvaos_us_baserom.gba", 0x528604, 0x4
 
     .global sWaiterSkeletonWalkProfile
 sWaiterSkeletonWalkProfile: @ 0x08528608
     .incbin "cvaos_us_baserom.gba", 0x528608, 0xC
 
-    .global sUnk_08528614
-sUnk_08528614: @ 0x08528614
+    .global sSkullArcherPatterns
+sSkullArcherPatterns: @ 0x08528614
     .incbin "cvaos_us_baserom.gba", 0x528614, 0xC
 
     .global sSkullArcherWalkProfile
@@ -689,8 +701,8 @@ sBaloreEyeAnimOffsets: @ 0x085287C4
 sBalorePartAnimOffsets: @ 0x085287CD
     .incbin "cvaos_us_baserom.gba", 0x5287CD, 0x9
 
-    .global sUnk_085287D6
-sUnk_085287D6: @ 0x085287D6
+    .global sBaloreIntroFlashPalettes
+sBaloreIntroFlashPalettes: @ 0x085287D6
     .incbin "cvaos_us_baserom.gba", 0x5287D6, 0x6
 
     .global sBaloreHandBSteeringParams0
@@ -733,8 +745,8 @@ sWitchGroundProjectileWalkProfile: @ 0x08528890
 sManEaterHeadOrbitPoints: @ 0x0852889C
     .incbin "cvaos_us_baserom.gba", 0x52889C, 0xC
 
-    .global sUnk_085288A8
-sUnk_085288A8: @ 0x085288A8
+    .global sManEaterPartSlots
+sManEaterPartSlots: @ 0x085288A8
     .incbin "cvaos_us_baserom.gba", 0x5288A8, 0xC
 
     .global sKillerMantleWalkProfile
@@ -781,8 +793,8 @@ sSkeletonDeathPieceOffsets: @ 0x08528952
 sNemesisScriptedAttackSteps: @ 0x085289FC
     .incbin "cvaos_us_baserom.gba", 0x5289FC, 0x38
 
-    .global sUnk_08528A34
-sUnk_08528A34: @ 0x08528A34
+    .global sNemesisAttackSets
+sNemesisAttackSets: @ 0x08528A34
     .incbin "cvaos_us_baserom.gba", 0x528A34, 0x90
 
     .global sKillerDollPartOffsets
@@ -817,8 +829,8 @@ sBaelWalkProfile: @ 0x08528B70
 sAlastorAttackSegments: @ 0x08528BF4
     .incbin "cvaos_us_baserom.gba", 0x528BF4, 0x38
 
-    .global sUnk_08528C2C
-sUnk_08528C2C: @ 0x08528C2C
+    .global sAlastorAttackSets
+sAlastorAttackSets: @ 0x08528C2C
     .incbin "cvaos_us_baserom.gba", 0x528C2C, 0x90
 
     .global sMandragoraAttackBox

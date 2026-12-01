@@ -59,7 +59,7 @@ void EnemyHarpyCreate(struct EwramData_EntityData *entity)
     entity->animStep=RandomNumberGenerator()%5;
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
-    demo=*(u8 *)((u8 *)gEwramData+0x8E) & 0x40;
+    demo=GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW;
     if(demo)
         entity->state = HARPY_STATE_ANIM_ONLY;
     else
@@ -488,25 +488,25 @@ void Harpy_ThrowFeather(struct EwramData_EntityData *owner,s32 kind)
                 projectile->animFrame=12;
                 break;
             case 1:
-                flipped=*(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(projectile)) & 0x40;
+                flipped=*(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(projectile)) & ENTITY_RENDER_FLIP_X;
                 angle=0x5000;
                 if(flipped) angle=0x3000;
                 projectile->animFrame=11;
                 break;
             case 2:
-                flipped=*(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(projectile)) & 0x40;
+                flipped=*(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(projectile)) & ENTITY_RENDER_FLIP_X;
                 angle=0x6000;
                 if(flipped) angle=0x2000;
                 projectile->animFrame=10;
                 break;
             case 3:
-                flipped=*(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(projectile)) & 0x40;
+                flipped=*(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(projectile)) & ENTITY_RENDER_FLIP_X;
                 angle=0x7000;
                 if(flipped) angle=0x1000;
                 projectile->animFrame=9;
                 break;
             case 4:
-                flipped=*(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(projectile)) & 0x40;
+                flipped=*(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(projectile)) & ENTITY_RENDER_FLIP_X;
                 angle=0x8000;
                 if(flipped) angle=0;
                 projectile->animFrame=8;
@@ -543,19 +543,19 @@ void Harpy_ThrowWavyFeather(struct EwramData_EntityData *owner,s32 kind)
         switch(kind)
         {
             case 0:
-                flipped=*(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(projectile)) & 0x40;
+                flipped=*(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(projectile)) & ENTITY_RENDER_FLIP_X;
                 angle=0x438E;
                 if(flipped) angle=0x3C72;
                 projectile->animFrame=14;
                 break;
             case 1:
-                flipped=*(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(projectile)) & 0x40;
+                flipped=*(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(projectile)) & ENTITY_RENDER_FLIP_X;
                 angle=0x6000;
                 if(flipped) angle=0x2000;
                 projectile->animFrame=13;
                 break;
             case 2:
-                flipped=*(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(projectile)) & 0x40;
+                flipped=*(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(projectile)) & ENTITY_RENDER_FLIP_X;
                 angle=0x7C72;
                 if(flipped) angle=0x38E;
                 projectile->animFrame=14;

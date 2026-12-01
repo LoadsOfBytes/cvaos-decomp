@@ -226,13 +226,13 @@ void BestiaryMenu_Close(struct EwramData_EntityData *page)
     page->subState = 0;
     page->stage = 0;
     gEwramData->gameState.sharedObjPaletteSources[0] = *(s32 *)&gEwramData->sharedScratchBuffer[0x18];
-    memcpy((u8 *)gEwramData + 0x3E4, (u8 *)gEwramData + 0x13410, 4);
-    memcpy((u8 *)gEwramData + 0x3E8, (u8 *)gEwramData + 0x13414, 4);
-    memcpy((u8 *)gEwramData + 0x3EC, (u8 *)gEwramData + 0x13418, 4);
+    memcpy(&gEwramData->gameState.sharedObjPaletteSources[1], gEwramData->sharedScratchBuffer + 0x1C, 4);
+    memcpy(&gEwramData->gameState.sharedObjPaletteSources[2], gEwramData->sharedScratchBuffer + 0x20, 4);
+    memcpy(&gEwramData->gameState.sharedObjPaletteSources[3], gEwramData->sharedScratchBuffer + 0x24, 4);
     ((struct U16Box *)gEwramData->gameState.sharedObjPaletteVariants)->v = *(u16 *)&gEwramData->sharedScratchBuffer[0x2C];
-    memcpy((u8 *)gEwramData + 0x3F1, (u8 *)gEwramData + 0x13422, 2);
-    memcpy((u8 *)gEwramData + 0x3F2, (u8 *)gEwramData + 0x13424, 2);
-    memcpy((u8 *)gEwramData + 0x3F3, (u8 *)gEwramData + 0x13426, 2);
+    memcpy(&gEwramData->gameState.sharedObjPaletteVariants[1], gEwramData->sharedScratchBuffer + 0x2E, 2);
+    memcpy(&gEwramData->gameState.sharedObjPaletteVariants[2], gEwramData->sharedScratchBuffer + 0x30, 2);
+    memcpy(&gEwramData->gameState.sharedObjPaletteVariants[3], gEwramData->sharedScratchBuffer + 0x32, 2);
     Heap_Restore();
 }
 
@@ -672,7 +672,7 @@ void BestiaryMenu_DrawList(struct EwramData_EntityData *page)
         for (; j < n; j++, row++, id++)
         {
             const struct EntityTemplate *entry = &sEnemyData[id];
-            struct Unk_08118510 unused = sUnk_08118510;
+            struct BestiaryUnusedWords unused = sBestiaryUnusedWords;
             u16 yy;
             s32 x;
             s32 text;

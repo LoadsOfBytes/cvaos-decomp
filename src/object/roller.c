@@ -333,7 +333,7 @@ s16 Roller_MoveOnTerrainSolid(struct EwramData_EntityData *entity, s32 layer)
     }
     if (hit << 16)
     {
-        u32 h = (u32)(hit << 16) >> 16;
+        u32 h = (u16)hit;
         asm("" :: "r"(hit)); /* FAKEMATCH: hit overlaps h, so it avoids r1 */
         if (entity->velY.whole == 0)
             h = ((h << 16) + 0xFFF80000) >> 16; 

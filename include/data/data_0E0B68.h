@@ -45,8 +45,14 @@ struct YellowSoulInfo {
 extern u8 sSomaSpriteSheet[];
 extern u8 sSomaGfx[];
 extern u8 sSomaAnimPalettes[];
-extern u8 sUnk_080E12C8[];
+extern u8 sJuliusFrameList[];
+/* Wall probe sets: a count, then that many y offsets (px) tested against walls.
+ * Stand is the default; Set2 is used while action flag 0x800000 is set, Set3 in
+ * state 3 or with action flag 0x8000; Set1 is not referenced. */
 extern u8 sSomaWallProbesStand[];
+extern u8 sSomaWallProbesSet1[];
+extern u8 sSomaWallProbesSet2[];
+extern u8 sSomaWallProbesSet3[];
 extern u8 sSomaWallProbesBat[];
 extern u8 sSomaWallProbesDash[];
 extern u8 sSomaOffsets[];
@@ -58,14 +64,14 @@ extern u8 sSomaDiveAttackBoxFast[];
 extern u8 sSomaDiveAttackBoxSlow[];
 extern u16 sAttackPowerMultipliers[]; // array or struct?
 extern struct StatusEffectApplication sStatusEffectApplications[];
-extern const u8 sUnk_080E13B8[];
+extern const u8 sWeaponAttackEndTimes[];
 extern struct SoulGraphicsResources sSkillGraphicsSets[];
 extern const u8 sRedSoulCastAnims[][2];
 extern s32 sSkillProjectileLaunchVelocities[];
 extern struct BlueSoulForm sBlueSoulForms[];
 extern u8 sSkillCreakingSkullAngles[];
-extern u8 sUnk_080E1AF8[];
-extern s16 sUnk_080E1AFC[];
+extern u8 sSkillCreakingSkullSegmentFrames[];
+extern s16 sSkillCreakingSkullSegmentRadii[];
 extern const struct YellowSoulInfo sYellowSoulInfo[];
 
 #endif /* DATA_0E0B68_H */

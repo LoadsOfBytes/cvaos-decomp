@@ -19,13 +19,25 @@ sSomaGfx: @ 0x080E11D4
 sSomaAnimPalettes: @ 0x080E126C
     .incbin "cvaos_us_baserom.gba", 0xE126C, 0x5C
 
-    .global sUnk_080E12C8
-sUnk_080E12C8: @ 0x080E12C8
+    .global sJuliusFrameList
+sJuliusFrameList: @ 0x080E12C8
     .incbin "cvaos_us_baserom.gba", 0x0E12C8, 0x0E12DC - 0x0E12C8
 
     .global sSomaWallProbesStand
 sSomaWallProbesStand: @ 0x080E12DC
-    .incbin "cvaos_us_baserom.gba", 0x0E12DC, 0x0E12EA - 0x0E12DC
+    .incbin "cvaos_us_baserom.gba", 0x0E12DC, 0x0E12E0 - 0x0E12DC
+
+    .global sSomaWallProbesSet1
+sSomaWallProbesSet1: @ 0x080E12E0
+    .incbin "cvaos_us_baserom.gba", 0x0E12E0, 0x0E12E4 - 0x0E12E0
+
+    .global sSomaWallProbesSet2
+sSomaWallProbesSet2: @ 0x080E12E4
+    .incbin "cvaos_us_baserom.gba", 0x0E12E4, 0x0E12E8 - 0x0E12E4
+
+    .global sSomaWallProbesSet3
+sSomaWallProbesSet3: @ 0x080E12E8
+    .incbin "cvaos_us_baserom.gba", 0x0E12E8, 0x0E12EA - 0x0E12E8
 
     .global sSomaWallProbesBat
 sSomaWallProbesBat: @ 0x080E12EA
@@ -71,8 +83,8 @@ sAttackPowerMultipliers: @ 0x080E1320
 sStatusEffectApplications: @ 0x080E1338
     .incbin "cvaos_us_baserom.gba", 0xE1338, 0x80
 
-    .global sUnk_080E13B8
-sUnk_080E13B8: @ 0x080E13B8
+    .global sWeaponAttackEndTimes
+sWeaponAttackEndTimes: @ 0x080E13B8
     .incbin "cvaos_us_baserom.gba", 0xE13B8, 0x4
 
     .global sSkillGraphicsSets
@@ -103,12 +115,12 @@ sBlueSoulForms: @ 0x080E1A74
 sSkillCreakingSkullAngles: @ 0x080E1AA8
     .incbin "cvaos_us_baserom.gba", 0x0E1AA8, 0x0E1AF8 - 0x0E1AA8
 
-    .global sUnk_080E1AF8
-sUnk_080E1AF8: @ 0x080E1AF8
+    .global sSkillCreakingSkullSegmentFrames
+sSkillCreakingSkullSegmentFrames: @ 0x080E1AF8
     .incbin "cvaos_us_baserom.gba", 0xE1AF8, 0x4
 
-    .global sUnk_080E1AFC
-sUnk_080E1AFC: @ 0x080E1AFC
+    .global sSkillCreakingSkullSegmentRadii
+sSkillCreakingSkullSegmentRadii: @ 0x080E1AFC
     .incbin "cvaos_us_baserom.gba", 0xE1AFC, 0xC
 
     .global sYellowSoulInfo

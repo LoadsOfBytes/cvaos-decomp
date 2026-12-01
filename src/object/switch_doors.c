@@ -27,6 +27,7 @@
 #include "obj_palette.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "structs/entity_render_flags.h"
 
 /* FloorSwitchGateCreate (0x0805A18C). */
 u8 FloorSwitchGate_LoadGraphics(struct EwramData_EntityData *entity);
@@ -569,7 +570,7 @@ void SwingDoorCreate(struct EwramData_EntityData *entity)
 /* Keep the mask value (0 or 0x40), as used by the original condition. */
 static inline u8 FlipMask(struct EwramData_EntityData *entity)
 {
-    return ((u8 *)entity)[0x58] & 0x40;
+    return *ENTITY_RENDER_FLAGS_ADDRESS(entity) & ENTITY_RENDER_FLIP_X;
 }
 
 /**

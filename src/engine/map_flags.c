@@ -334,8 +334,8 @@ void ItemIconCache_Upload(void)
     {
         tiles = gEwramData->itemIconTiles;
         tileOffset = ObjTiles_GetSlotTile(gEwramData->itemIconGfxEntry) << 5;
-        DmaQueue_IndirectCopy(0x200, (u32 *) tiles, (u32*)(VRAM_BASE + 0x13800 + tileOffset));
-        DmaQueue_IndirectCopy(0x200, (u32 *) &tiles[0x200], (u32*)(VRAM_BASE + 0x13800 + 0x400 + tileOffset));
+        DmaQueue_IndirectCopy(0x200, (u32 *) tiles, (u32*)(VRAM_OBJ + 0x3800 + tileOffset));
+        DmaQueue_IndirectCopy(0x200, (u32 *) &tiles[0x200], (u32*)(VRAM_OBJ + 0x3800 + 0x400 + tileOffset));
         gEwramData->itemIconCacheFlags |= 2;
     }
 }

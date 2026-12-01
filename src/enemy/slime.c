@@ -195,12 +195,12 @@ s32 Slime_UpdateSurfaceSupport(struct EwramData_EntityData *entity, u16 step)
     tangentX = (s16)dx;
     rightX = centerX + tangentX;
     perpendicularX = (s16)normalX;
-    entity->ext.slime.frontSupportX = (u32)((perpendicularX + rightX) << 16) >> 16;
+    entity->ext.slime.frontSupportX = (u16)(perpendicularX + rightX);
     centerY = (s16)roomY;
     tangentY = (s16)dy;
     rightY = centerY + tangentY;
     perpendicularY = (s16)normalY;
-    entity->ext.slime.frontSupportY = (u32)((perpendicularY + rightY) << 16) >> 16;
+    entity->ext.slime.frontSupportY = (u16)(perpendicularY + rightY);
     entity->ext.slime.backSupportX = perpendicularX + (centerX - tangentX);
     entity->ext.slime.backSupportY = perpendicularY + (centerY - tangentY);
     switch (entity->stage)

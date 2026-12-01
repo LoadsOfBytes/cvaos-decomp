@@ -300,22 +300,22 @@ void EquipmentMenu_DrawList(struct PlayerStatus *stats, struct EwramData_EntityD
         table = (const struct ArmorInfo *)sWeaponInfo;
         count = 0x3B;
         type = 2;
-        owned = (u8 *)stats + 0x58;
-        equipped = (u8 *)stats + 0x174;
+        owned = stats->weaponInventory;
+        equipped = stats->weaponList;
         break;
     case 1:
         table = sArmorInfo;
         count = 0x2D;
         type = 0;
-        owned = (u8 *)stats + 0x93;
-        equipped = (u8 *)stats + 0x178;
+        owned = stats->armorInventory;
+        equipped = stats->armorList;
         break;
     case 2:
         table = sArmorInfo;
         count = 0x2D;
         type = 1;
-        owned = (u8 *)stats + 0x93;
-        equipped = (u8 *)stats + 0x17C;
+        owned = stats->armorInventory;
+        equipped = stats->accessoryList;
         break;
     }
     if (page->ext.menuList.top == 0)
@@ -469,22 +469,22 @@ void EquipmentMenu_CountList(struct PlayerStatus *stats, struct EwramData_Entity
         table = (const struct ArmorInfo *)sWeaponInfo;
         count = 0x3B;
         type = 2;
-        owned = (u8 *)stats + 0x58;
-        equipped = (u8 *)stats + 0x174;
+        owned = stats->weaponInventory;
+        equipped = stats->weaponList;
         break;
     case 1:
         table = sArmorInfo;
         count = 0x2D;
         type = 0;
-        owned = (u8 *)stats + 0x93;
-        equipped = (u8 *)stats + 0x178;
+        owned = stats->armorInventory;
+        equipped = stats->armorList;
         break;
     case 2:
         table = sArmorInfo;
         count = 0x2D;
         type = 1;
-        owned = (u8 *)stats + 0x93;
-        equipped = (u8 *)stats + 0x17C;
+        owned = stats->armorInventory;
+        equipped = stats->accessoryList;
         break;
     }
     if (page->ext.menuList.top == 0)

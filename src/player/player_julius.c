@@ -1661,11 +1661,11 @@ void Julius_Update(struct EwramData_EntityData *entity)
         u32 ptr;
 
         if (entity->state == 3 || (FLAGS(entity) & 0x8000))
-            ptr = (u32)(sUnk_080E12C8 + 0x20);
+            ptr = (u32)sSomaWallProbesSet3;
         else if (FLAGS(entity) & 0x800000)
-            ptr = (u32)(sUnk_080E12C8 + 0x1C);
+            ptr = (u32)sSomaWallProbesSet2;
         else if (!(FLAGS(entity) & 2))
-            ptr = (u32)(sUnk_080E12C8 + 0x14);
+            ptr = (u32)sSomaWallProbesStand;
         else
         {
             if (entity->ext.player.onStairs != 0)

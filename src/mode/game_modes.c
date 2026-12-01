@@ -213,7 +213,7 @@ const u8 sDebugMenuSelectText[] = "Please select.\n";
 const u8 sDebugExitEmptyText[] = " ";
 const u8 sDebugExitCursorText[0x4] = ">";
 
-extern struct unk_08506B38 *sTextEntries[0xB4F];
+extern u8 *sTextEntries[0xB4F]; /* text of each entry (see Text_GetLocalizedEntry) */
 
 /**
  * @brief 2454 | Handle debug game mode
@@ -233,7 +233,7 @@ s32 GameModeDebugUpdate(void)
     switch (gEwramData->gameModeUpdateStage)
     {
         case 0:
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
             BgCmdBuffer_WriteStringWide(1, 1, 0, sDebugMenuSelectText);
             gEwramData->gameModeUpdateStage += 1;
             gEwramData->gameModeSubStage = 0; // gameModeSubStage is used as the current option here
@@ -244,7 +244,7 @@ s32 GameModeDebugUpdate(void)
 
             if (gEwramData->inputData.newInput & (KEY_START | KEY_A))
             {
-                DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
+                DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
                 gameMode = sDebugMenuOptions[gEwramData->gameModeSubStage].gameMode;
 
                 // Only slot 8 has Konami Logo mode, which is not possible to reach
@@ -309,7 +309,7 @@ s32 GameModeDebugExitUpdate(void)
             DMA_COPY_32(3, &sDebugFontTiles, VRAM_BASE + 0x6000, sizeof(sDebugFontTiles));
             DMA_COPY_32(3, &sDebugFontExtraTiles, VRAM_BASE + 0x8000, sizeof(sDebugFontExtraTiles));
             DMA_COPY_32(3, &sDebugPalette, PALRAM_BASE, sizeof(sDebugPalette));
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
             gEwramData->gameModeSubStage = 0; // gameModeSubStage is used as the current option here
 
             for (option = 0; option < sDebugExitOptionsLength; option++)
@@ -643,7 +643,7 @@ s32 GameModeResetUpdate(void)
             gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(0, 28, BGCNT_LOW_MID_PRIORITY, BGCNT_SIZE_256x256);
             gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_INCREASE_EFFECT;
             gDisplayRegisters.bldY = BLDY_MAX_VALUE;
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
             DMA_FILL_32(3, 0, VRAM_BASE + 0x0000, 0x2000);
             gEwramData->gameModeUpdateStage += 1;
             gEwramData->gameModeSubStage = 0;
@@ -911,8 +911,8 @@ void TitleScreen_Shutdown(void)
     Text_Initialize();
     HitBox_ClearAll();
 
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xE800, 0x800);
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xF000, 0x800);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(29), 0x800);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(30), 0x800);
 
     gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(0, 28, BGCNT_LOW_MID_PRIORITY, BGCNT_SIZE_256x256);
     gDisplayRegisters.bgCnt[1] = CREATE_BGCNT(0, 29, BGCNT_LOW_MID_PRIORITY, BGCNT_SIZE_256x256);
@@ -2138,9 +2138,9 @@ void MainMenu_SetupMessageWindow(s32 choice)
     s16 *tilemap;
     s32 i;
 
-    tilemap = VRAM_BASE + 0xE3C4;
+    tilemap = BG_SCREEN_ADDR(28) + 0x3C4;
 
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
     DMA_FILL_32(3, 0, VRAM_BASE + 0x8000, 0x2000);
 
     gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(2, 28, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256);
@@ -2242,8 +2242,8 @@ void MainMenu_Close(struct EwramData_EntityData *entity)
     gUnk_03002CB0.dispCnt &= ~(DCNT_OBJ | DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0 | DCNT_BLANK | DCNT_OBJ_1D | DCNT_OAM_HBL | DCNT_PAGE | DCNT_CGB | 7);
     gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
     gDisplayRegisters.bldY = BLDY_MAX_VALUE;
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xF000, 0x800);
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xF800, 0x800);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(30), 0x800);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(31), 0x800);
     MainMenu_FreeEntity(entity);
     PlaySong(STOP_SONG | MUS_NAME_ENTRY);
     gEwramData->gameState.subMode = gEwramData->gameState.subModeStep = 0;
@@ -2266,7 +2266,7 @@ MainMenuSubmenuUpdateFunc sMainMenuSubmenuUpdateFuncs[3] = {
 };
 
 // Unused data, corresponds to .sourcePalette in sMainMenuPaletteCycleSteps
-u8 sUnk_084F0D4C[8] = {
+u8 sMainMenuUnusedPaletteSources[8] = {
     0, 8, 9, 10, 11, 10, 9, 8
 };
 
@@ -2312,7 +2312,7 @@ struct MainMenuPaletteCycleStep sMainMenuPaletteCycleSteps[8] = {
 };
 
 // Unused data
-u8 sUnk_084F0D74[] = {
+u8 sMainMenuUnusedTable[] = {
     0x29, 0x2a, 0x2c, 0x35, 0x2e, 0x2f, 0x32, 0x31, 0x33, 0x34, 0x2b, 0x2d, 0x30,
     0, 0, 0
 };
@@ -2356,7 +2356,7 @@ s32 GameModeMainMenuUpdate(void)
             break;
     
         case 0x1:
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xF000, 0x800);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(30), 0x800);
             Gfx_CopyResource((u8 *)sSaveSelectGfx, VRAM_BASE, 0);
             Gfx_CopyResource((u8 *)sSaveSelectGfx2, VRAM_BASE + 0x2000, 0);
     

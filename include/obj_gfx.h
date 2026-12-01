@@ -17,7 +17,7 @@ struct ObjTileFrameSource {
 extern void ObjGfx_Init(void);
 extern void ObjGfx_Release(s16 tileSlot);
 extern u8 Sprite_AllocSlot(void *sheet, s32 tileSlot);
-extern void ObjGfx_DecompressSet(struct EwramData_unk19404 *set);
+extern void ObjGfx_DecompressSet(struct ObjGfxFrameSet *set);
 extern void Sprite_Init(void);
 extern s32 ObjGfx_Load(u8 *resource, s32 flags);
 extern s32 ObjGfx_LoadFrames(u8 *list, s32 size, s32 count, s32 flags);

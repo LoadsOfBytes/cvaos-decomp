@@ -17,12 +17,12 @@ struct BladeSoulVariant {
     void *palette;
     void *spriteSheet;
     u8 animFrame;
-    u8 unk_D;
+    u8 unused_D;
     u8 paletteIndex;
-    u8 unk_F;
+    u8 sticksToWall; /* 0: bounces off a wall (clank, spins away); else stays and blinks out */
 };
 
-extern u8 *sUnk_084F10A0[];
+extern u8 *sSomaDashFormAnims[];
 extern u8 sPlayerStatusIconPalettes[];
 extern void *sWeaponGfxTable[];
 extern void *sWeaponSpriteSheetTable[];
@@ -34,7 +34,7 @@ extern struct BladeSoulVariant sBladeSoulVariants[];
 extern u8 sSkillStudentWitchWalkProfile[];
 extern u16 sSkillSirenNotes[];
 extern u8 sSkillUneWalkProfile[];
-extern u8 sUnk_084F13B4[];
+extern u8 sRedSoulWalkProbe[];
 extern u8 sSkillGladiatorWalkProfile[];
 extern u8 sSkillCreakingSkullFrames[];
 extern u8 sSkillCreakingSkullBiteFrames[];

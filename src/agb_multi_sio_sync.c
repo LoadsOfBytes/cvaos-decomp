@@ -2,19 +2,19 @@
 #include "gba.h"
 #include "syscalls.h"
 
-#define SIO_RESULT_SHIFT_UNK_3 0
+#define SIO_RESULT_SHIFT_RECEIVED 0
 #define SIO_RESULT_SHIFT_IS_PARENT 7
-#define SIO_RESULT_SHIFT_UNK_2 8
+#define SIO_RESULT_SHIFT_CONNECTED 8
 #define SIO_RESULT_SHIFT_ERROR 12
 #define SIO_RESULT_SHIFT_INVALID_ID 13
-#define SIO_RESULT_SHIFT_UNK_8 15
+#define SIO_RESULT_SHIFT_STARTUP_DONE 15
 
-#define SIO_RESULT_UNK_3 (0x7F << SIO_RESULT_SHIFT_UNK_3)
+#define SIO_RESULT_RECEIVED (0x7F << SIO_RESULT_SHIFT_RECEIVED)
 #define SIO_RESULT_IS_PARENT (1 << SIO_RESULT_SHIFT_IS_PARENT)
-#define SIO_RESULT_UNK_2 (0xF << SIO_RESULT_SHIFT_UNK_2)
+#define SIO_RESULT_CONNECTED (0xF << SIO_RESULT_SHIFT_CONNECTED)
 #define SIO_RESULT_ERROR (1 << SIO_RESULT_SHIFT_ERROR)
 #define SIO_RESULT_INVALID_ID (1 << SIO_RESULT_SHIFT_INVALID_ID)
-#define SIO_RESULT_UNK_8 (1 << SIO_RESULT_SHIFT_UNK_8)
+#define SIO_RESULT_STARTUP_DONE (1 << SIO_RESULT_SHIFT_STARTUP_DONE)
 
 struct SioMultiCnt
 {
@@ -53,11 +53,11 @@ void MultiSioSyncInitialize(void)
 
     sMultiSioSyncState.sendWordIndex = 12;
     sMultiSioSyncState.receiveWordIndex = 12;
-    sMultiSioSyncState.sendBuildBuffer = (struct MultiSioPacket *)&sMultiSioSyncState.unk_30;
-    sMultiSioSyncState.sendActiveBuffer = (struct MultiSioPacket *)&sMultiSioSyncState.unk_48;
-    sMultiSioSyncState.receiveWriteBuffer = &sMultiSioSyncState.unk_60;
-    sMultiSioSyncState.receivePendingBuffer = &sMultiSioSyncState.unk_90;
-    sMultiSioSyncState.receiveReadBuffer = &sMultiSioSyncState.unk_C0;
+    sMultiSioSyncState.sendBuildBuffer = (struct MultiSioPacket *)sMultiSioSyncState.sendBufferStorage[0];
+    sMultiSioSyncState.sendActiveBuffer = (struct MultiSioPacket *)sMultiSioSyncState.sendBufferStorage[1];
+    sMultiSioSyncState.receiveWriteBuffer = sMultiSioSyncState.receiveBufferStorage[0];
+    sMultiSioSyncState.receivePendingBuffer = sMultiSioSyncState.receiveBufferStorage[1];
+    sMultiSioSyncState.receiveReadBuffer = sMultiSioSyncState.receiveBufferStorage[2];
 
     WRITE_16(REG_IME, 0);
     WRITE_16(REG_IE, READ_16(REG_IE) | IF_SERIAL);
@@ -84,7 +84,7 @@ s32 MultiSioSyncMain(struct LinkFrameSlot *recv)
                 if (!sioMultiCnt.sd || sioMultiCnt.enable)
                     break;
 
-                // if parent GBA and unk_14 is 12 (what does this mean?)
+                // parent unit with no send in progress (word index 12 = packet finished)
                 if (!sioMultiCnt.si && (sMultiSioSyncState.sendWordIndex == 12))
                 {   
                     WRITE_16(REG_IME, 0);
@@ -121,12 +121,12 @@ s32 MultiSioSyncMain(struct LinkFrameSlot *recv)
 
     sMultiSioSyncState.counter += 1;
 
-    return    sMultiSioSyncState.receivedMask << SIO_RESULT_SHIFT_UNK_3
+    return    sMultiSioSyncState.receivedMask << SIO_RESULT_SHIFT_RECEIVED
             | (sMultiSioSyncState.isParent == 8) << SIO_RESULT_SHIFT_IS_PARENT
-            | sMultiSioSyncState.connectedMask << SIO_RESULT_SHIFT_UNK_2
+            | sMultiSioSyncState.connectedMask << SIO_RESULT_SHIFT_CONNECTED
             | (sMultiSioSyncState.errorFlags != 0) << SIO_RESULT_SHIFT_ERROR
             | (sioMultiCnt.id > 1) << SIO_RESULT_SHIFT_INVALID_ID
-            | (sMultiSioSyncState.startupFrameCounter >> 3) << SIO_RESULT_SHIFT_UNK_8;
+            | (sMultiSioSyncState.startupFrameCounter >> 3) << SIO_RESULT_SHIFT_STARTUP_DONE;
 }
 
 /**
@@ -376,7 +376,7 @@ void Link_UpdateFrame(void)
  */
 void Link_WaitForFrame(void)
 {
-    if (!(sLinkFrameState.sioResultFlags & SIO_RESULT_UNK_2) || (sLinkFrameState.sioResultFlags & SIO_RESULT_IS_PARENT))
+    if (!(sLinkFrameState.sioResultFlags & SIO_RESULT_CONNECTED) || (sLinkFrameState.sioResultFlags & SIO_RESULT_IS_PARENT))
     {
         VBlankIntrWait();
     }
@@ -550,9 +550,12 @@ s32 Link_IsResultValid(void)
 
 struct MultiSioResultBits {
     u32 receivedMask:4;
-    u32 unk_4:4;
+    u32 pad_4:3;
+    u32 isParent:1;
     u32 connectedMask:4;
-    u32 unk_12:3;
+    u32 error:1;
+    u32 invalidId:1;
+    u32 pad_14:1;
     u32 startupComplete:1;
 };
 
@@ -566,8 +569,7 @@ s32 Link_ReceivedFromAll(void)
     struct MultiSioResultBits *bits;
 
     bits = (struct MultiSioResultBits *)&sLinkFrameState.sioResultFlags;
-    if (sLinkFrameState.sioResultFlags & SIO_RESULT_UNK_8)
-    // if (bits->unk_15)
+    if (sLinkFrameState.sioResultFlags & SIO_RESULT_STARTUP_DONE)
     {
         if (bits->receivedMask != bits->connectedMask)
         {

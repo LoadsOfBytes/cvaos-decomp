@@ -840,9 +840,9 @@ void SkillBlueSoulForm2Update(struct EwramData_EntityData *entity)
     {
     case 0:
     {
-        u8 *graphics = sUnk_081E116C;
-        u8 *palette = sUnk_0820B64C;
-        u8 *sprite = sUnk_0823760C;
+        u8 *graphics = sBlueSoulSkillGfx;
+        u8 *palette = sBlueSoulSkillPalette;
+        u8 *sprite = sBlueSoulSkillSpriteSheet;
         GRAPHICS_CONTEXT->blueSoulGfx = ObjGfx_LoadResource(graphics, 0x10000);
         ObjPalette_LoadRange(palette, 0, 1, 3);
         Sprite_Attach(entity, sprite, GRAPHICS_CONTEXT->blueSoulGfx, 3);
@@ -1671,7 +1671,7 @@ void SkillDeathSickleUpdate(struct EwramData_EntityData *entity)
         SKILL_DEATH_SICKLE_HEADING(entity) = r;
         SKILL_DEATH_SICKLE_SPIN_SPEED(entity) = 0xF700;
         { s32 r2 = RandomNumberGenerator(); s32 f = r2 & (one = 1); entity->flipX = f; }
-        if (*(ENTITY_RENDER_FLAGS_ADDRESS(entity)) & 0x40)
+        if (*(ENTITY_RENDER_FLAGS_ADDRESS(entity)) & ENTITY_RENDER_FLIP_X)
             SKILL_DEATH_SICKLE_SPIN_SPEED(entity) = -SKILL_DEATH_SICKLE_SPIN_SPEED(entity);
         PlaySong(0x96);
         entity->state = one;
@@ -1875,14 +1875,14 @@ void SkillCreakingSkullSegmentUpdate(struct EwramData_EntityData *entity)
             goto remove;
         }
         {
-            u8 *graphics = sUnk_081E116C + 0x804;
-            u8 *palette = sUnk_0820B64C + 0x24;
-            u8 *sprite = sUnk_0823760C + 0x70;
+            u8 *graphics = sBlueSoulSkillGfx + 0x804;
+            u8 *palette = sBlueSoulSkillPalette + 0x24;
+            u8 *sprite = sBlueSoulSkillSpriteSheet + 0x70;
             GRAPHICS_CONTEXT->blueSoulGfx = ObjGfx_LoadResource(graphics, 0x10000);
             ObjPalette_LoadRange(palette, 0, 1, 3);
             Sprite_Attach(entity, sprite, GRAPHICS_CONTEXT->blueSoulGfx, 3);
         }
-        entity->animFrame = sUnk_080E1AF8[SKILL_CREAKING_SKULL_SEGMENT(entity)];
+        entity->animFrame = sSkillCreakingSkullSegmentFrames[SKILL_CREAKING_SKULL_SEGMENT(entity)];
         entity->spriteLayer = 0xF;
         entity->drawFunc = Sprite_DrawEntity;
         entity->affineIndex = matrix;
@@ -1926,7 +1926,7 @@ void SkillCreakingSkullSegmentUpdate(struct EwramData_EntityData *entity)
     }
     if (SKILL_CREAKING_SKULL_SEGMENT(entity) != 0)
     {
-        radius = TO_PIXELS(sUnk_080E1AFC[SKILL_CREAKING_SKULL_SEGMENT(entity)] * soul->ext.skillCreakingSkull.scale);
+        radius = TO_PIXELS(sSkillCreakingSkullSegmentRadii[SKILL_CREAKING_SKULL_SEGMENT(entity)] * soul->ext.skillCreakingSkull.scale);
         angle = -0x8000 + SKILL_CREAKING_SKULL_ANGLE(parent);
         if (entity->flipX)
             angle = -SKILL_CREAKING_SKULL_ANGLE(parent);
@@ -2398,7 +2398,7 @@ void BlueSoulAfterimage_Update(struct EwramData_EntityData *entity)
 
 /**
  * @brief Unreferenced: create a copy of the owner sprite frame one layer above
- * it (BlueSoulAfterimage_Update, 8 frames, blue soul slot from unk_508);
+ * it (BlueSoulAfterimage_Update, 8 frames, the owner blue soul slot);
  * return it or NULL.
  */
 struct EwramData_EntityData *BlueSoul_CreateAfterimage(struct EwramData_EntityData *owner)
@@ -2416,7 +2416,7 @@ struct EwramData_EntityData *BlueSoul_CreateAfterimage(struct EwramData_EntityDa
             entity->spriteLayer = owner->spriteLayer + 1;
             entity->flipX = owner->flipX;
             entity->timer = 8;
-            entity->stage = owner->ext.raw.unk_508.part16.unk_508;
+            entity->stage = owner->ext.blueSoul.slot;
             entity->scrollWithBg = 1;
             return entity;
         }
@@ -2474,7 +2474,7 @@ void SkillAlastorUse(struct EwramData_EntityData *entity)
             entity->posX.part16.integer = parent->posX.part16.integer;
             entity->posY.part16.integer = parent->posY.part16.integer - 0x10;
             SKILL_ALASTOR_SPIN(entity) = 0x100;
-            m &= ((u8 *)entity)[0x58];
+            m &= *ENTITY_RENDER_FLAGS_ADDRESS(entity);
         if (m)
             SKILL_ALASTOR_SPIN(entity) = -SKILL_ALASTOR_SPIN(entity);
         }
@@ -2608,9 +2608,9 @@ void SkillGreatArmorUse(struct EwramData_EntityData *entity)
     {
     case 0:
     {
-        u8 *graphics = sUnk_081E116C;
-        u8 *palette = sUnk_0820B64C;
-        u8 *sprite = sUnk_0823760C;
+        u8 *graphics = sBlueSoulSkillGfx;
+        u8 *palette = sBlueSoulSkillPalette;
+        u8 *sprite = sBlueSoulSkillSpriteSheet;
         GRAPHICS_CONTEXT->blueSoulGfx = ObjGfx_LoadResource(graphics, 0x10000);
         ObjPalette_LoadRange(palette, 0, 1, 3);
         Sprite_Attach(entity, sprite, GRAPHICS_CONTEXT->blueSoulGfx, 3);

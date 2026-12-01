@@ -1622,8 +1622,8 @@ void EnemyBaloreCreate(struct EwramData_EntityData *entity)
     }
     {
         register struct EwramData **ew asm("r0") = &gEwramData; /* FAKEMATCH: pinned register */
-        u8 flags = *((u8 *)*ew + 0x8E);
-        u32 mask = 0x40;
+        u8 flags = GAME_STATE_BYTE_8E(*ew);
+        u32 mask = GAME_STATE_BESTIARY_PREVIEW;
         if (!(mask &= flags))
             entity->posY.part16.integer -= 0x10;
     }
@@ -1658,8 +1658,8 @@ void EnemyBaloreCreate(struct EwramData_EntityData *entity)
     }
     entity->flipX = 0;
     {
-        u8 flags = *((u8 *)gEwramData + 0x8E);
-        u32 mask = 0x40;
+        u8 flags = GAME_STATE_BYTE_8E(gEwramData);
+        u32 mask = GAME_STATE_BESTIARY_PREVIEW;
         if (mask &= flags)
         {
             entity->state = BALORE_STATE_ANIM_ONLY;
@@ -1829,7 +1829,7 @@ void BaloreIntroPiece_Update(struct EwramData_EntityData *entity)
 
 /**
  * @brief B60EC | Boss part next to BaloreIntroPiece_Update: appear with the
- * parent graphics, flash its palette slot (sUnk_085287D6) while counting down,
+ * parent graphics, flash its palette slot (sBaloreIntroFlashPalettes) while counting down,
  * then jump up, fly sideways and delete itself after the animation ends;
  * deleted at once when the parent enters state 10.
  */
@@ -1867,7 +1867,7 @@ void BaloreIntroPart_Update(struct EwramData_EntityData *entity)
         cycle:
             {
                 u8 palette = parent->basePalette;
-                u8 value = sUnk_085287D6[(entity->timer >> 1) & 3];
+                u8 value = sBaloreIntroFlashPalettes[(entity->timer >> 1) & 3];
                 u8 slot = palette - 10;
                 u8 *slots = gEwramData->gameState.sharedObjPaletteVariants;
     
@@ -2124,7 +2124,7 @@ void BaloreHandB_Update(struct EwramData_EntityData *entity)
 /* palette slot + sprite set variant 0x11; same shape as Balore_LoadGraphics */
 static inline u8 LoadGfx(struct EwramData_EntityData *entity)
 {
-    s32 slot = ObjGfx_LoadResource(sUnk_0811940C, 0);
+    s32 slot = ObjGfx_LoadResource(sBaloreGfx2, 0);
 
     if (slot < 0)
         return 0;
@@ -2138,7 +2138,7 @@ static inline u8 LoadGfx(struct EwramData_EntityData *entity)
 
 /**
  * @brief B67A8 | Create: update becomes BaloreIntro_Update, graphics
- * (sUnk_0811940C / sBalorePalette variant 0x11 / sBaloreSpriteSheet2) or delete,
+ * (sBaloreGfx2 / sBalorePalette variant 0x11 / sBaloreSpriteSheet2) or delete,
  * animation 4, priority 0x14, hidden.  Then up to 32 children
  * BaloreIntroPiece_Update (slots 0x49..0xCF) with owner unk_4FC, index i in unk_504,
  * X = own X - 0x80 + 8 * i and Y = 0x20; stops at the first failure.

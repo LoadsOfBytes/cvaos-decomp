@@ -81,7 +81,7 @@ void SoundTestMenu_DrawScreen(s32 index)
             break;
     }
 
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
     DMA_FILL_32(3, 0, VRAM_BASE + 0x8000, 0x800);
     Text12_SetRegion(0, 1, 0x1E, 4);
     Text12_ClearRegion();
@@ -102,15 +102,15 @@ void SoundTestMenu_DrawScreen(s32 index)
 
     Text8_SetRegion(0, 8, 8, 1);
     Text8_ClearRegion();
-    Text8_Print((struct unk_08506B38 *) Text_GetLocalizedEntry(0x390), 0);
+    Text8_Print((void *)Text_GetLocalizedEntry(0x390), 0);
 
     Text8_SetRegion(0, 9, 8, 1);
     Text8_ClearRegion();
-    Text8_Print((struct unk_08506B38 *) Text_GetLocalizedEntry(0x391), 0);
+    Text8_Print((void *)Text_GetLocalizedEntry(0x391), 0);
 
     Text8_SetRegion(0, 10, 8, 1);
     Text8_ClearRegion();
-    Text8_Print((struct unk_08506B38 *) Text_GetLocalizedEntry(0x392), 0);
+    Text8_Print((void *)Text_GetLocalizedEntry(0x392), 0);
 
     HudMap_WriteTilesWide(0xB, 6, 0xF100, 6);
     HudMap_WriteTilesWide(0xB, 8, 0xF120, 6);
@@ -651,9 +651,9 @@ s32 GameModeSoundTestMenu(void)
             break;
     
         case 1:
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xE800, 0x800);
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xF000, 0x800);
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xF800, 0x800);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(29), 0x800);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(30), 0x800);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(31), 0x800);
 
             gUnk_03002CB0.dispCnt &= ~DCNT_BG2;
             gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL;

@@ -121,7 +121,7 @@ void EnemyLegionUpdate(struct EwramData_EntityData *entity)
 }
 
 struct LegionData {
-    u32 unk_0;
+    u32 tiles; /* graphics tiles of the parts and shots */
     u32 rotationAngle;
     s32 angularVelocity;
     s32 roomX;
@@ -191,7 +191,7 @@ void EnemyLegionCreate(struct EwramData_EntityData *entity)
         { EntityDelete(entity); return; }
     if (!Legion_CreateCorePart(entity, -0x180000, -0x180000, 0))
         { EntityDelete(entity); return; }
-    frozen = *((u8 *)gEwramData + 0x8E) & 0x40;
+    frozen = GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW;
     if (frozen)
     {
         entity->state = LEGION_STATE_PREVIEW;
@@ -252,14 +252,15 @@ struct LegionShell {
 };
 
 struct LegionState {
-    u32 unk_0;
+    u32 tiles; /* graphics tiles of the parts and shots */
     s32 rotationAngle;
     s32 angularVelocity;
     s32 roomX;
     s32 roomY;
     s32 bobPhase;
     s32 shellActionTimer;
-    s32 unk_1C[3];
+    s32 pieceCount; /* pieces emitted by hit core parts (at most 4) */
+    s32 unused_20[2];
     struct LegionShell shells[3];
 };
 
@@ -485,11 +486,11 @@ void Legion_UpdateCircle(struct EwramData_EntityData *entity)
                     case 2:
                     case 3:
                     case 4:
-                        Anim_Start(part, (struct AnimScript *)(sUnk_08528340 + 0x8), 2, 1);
+                        Anim_Start(part, (struct AnimScript *)sLegionCirclePartAnimScript, 2, 1);
                         Anim_Update(part);
                         break;
                     case 5:
-                        Anim_Start(part, (struct AnimScript *)(sUnk_08528340 + 0x1C), 2, 1);
+                        Anim_Start(part, (struct AnimScript *)sLegionCircleCoreAnimScript, 2, 1);
                         Anim_Update(part);
                         break;
                     }
@@ -525,11 +526,11 @@ void Legion_UpdateCircle(struct EwramData_EntityData *entity)
                     case 2:
                     case 3:
                     case 4:
-                        Anim_Start(part, (struct AnimScript *)(sUnk_08528340 + 0x8), 2, 1);
+                        Anim_Start(part, (struct AnimScript *)sLegionCirclePartAnimScript, 2, 1);
                         Anim_Update(part);
                         break;
                     case 5:
-                        Anim_Start(part, (struct AnimScript *)(sUnk_08528340 + 0x1C), 2, 1);
+                        Anim_Start(part, (struct AnimScript *)sLegionCircleCoreAnimScript, 2, 1);
                         Anim_Update(part);
                         break;
                     }
@@ -565,11 +566,11 @@ void Legion_UpdateCircle(struct EwramData_EntityData *entity)
                     case 2:
                     case 3:
                     case 4:
-                        Anim_Start(part, (struct AnimScript *)(sUnk_08528340 + 0x8), 2, 1);
+                        Anim_Start(part, (struct AnimScript *)sLegionCirclePartAnimScript, 2, 1);
                         Anim_Update(part);
                         break;
                     case 5:
-                        Anim_Start(part, (struct AnimScript *)(sUnk_08528340 + 0x1C), 2, 1);
+                        Anim_Start(part, (struct AnimScript *)sLegionCircleCoreAnimScript, 2, 1);
                         Anim_Update(part);
                         break;
                     }
@@ -1515,7 +1516,7 @@ struct EwramData_EntityData *Legion_CreateCorePart(struct EwramData_EntityData *
         part->flipX = 0;
         do { part->hp = entity->hp; } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
         do { part->attack = entity->attack; } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
-        if (!(*((u8 *)gEwramData + 0x8E) & 0x40))
+        if (!gEwramData->gameState.bestiaryPreview)
         {
             Hit_Enable(part, 8, Legion_DamagePlayerOnContact, LegionCorePart_OnHit);
             HitBox_SetBody(part, &box);
@@ -1663,7 +1664,7 @@ void LegionCorePart_Update(struct EwramData_EntityData *entity)
         if (entity->state != 0)
             return;
         idx = FRAME <= 4 ? FRAME : 3;
-        if (!(*((u8 *)gEwramData + 0x8E) & 0x40))
+        if (!gEwramData->gameState.bestiaryPreview)
         {
             if (counter & 1)
             {
@@ -1678,7 +1679,7 @@ void LegionCorePart_Update(struct EwramData_EntityData *entity)
         }
         entity->posX.whole = owner->posX.whole + entity->ext.legionPart.offsetX;
         entity->posY.whole = owner->posY.whole + entity->ext.legionPart.offsetY;
-        if (!(*((u8 *)gEwramData + 0x8E) & 0x40))
+        if (!gEwramData->gameState.bestiaryPreview)
             Hit_CheckWithPlayer(&result, entity);
         Enemy_UpdateHitFlash(entity);
         if (owner->state == 2)
@@ -1810,12 +1811,12 @@ void LegionCorePart_Update(struct EwramData_EntityData *entity)
 }
 
 /* Take damage; on death start the death state, otherwise occasionally emit
- * a piece (at most four pieces counted by the owner). */
+ * a piece (at most four, counted in the Legion state block). */
 void LegionCorePart_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
     struct EwramData_EntityData *base = entity->ext.legionPart.owner;
     s16 scale = Player_CalculateAttackPower(hit[2]);
-    struct EwramData_EntityData *owner = ENTITY_OWNER(base);
+    struct LegionState *state = (struct LegionState *)base->ext.legion.data.value;
     s32 damage = Hit_ResolveDamage(entity, attacker, hit, scale);
 
     entity->hitFlashTimer = 8;
@@ -1833,12 +1834,12 @@ void LegionCorePart_OnHit(struct EwramData_EntityData *entity, struct EwramData_
         entity->state = 10;
         entity->subState = 0;
     }
-    else if ((RandomNumberGenerator() & 0x3F) < 0x10 && owner->ext.raw.unk_500.whole <= 3)
+    else if ((RandomNumberGenerator() & 0x3F) < 0x10 && state->pieceCount <= 3)
     {
         s32 x, y, vx, vy;
         u8 type;
 
-        owner->ext.raw.unk_500.whole++;
+        state->pieceCount++;
         type = entity->ext.legionPart.kind;
         if (type == 0)
             goto negative;
@@ -2057,7 +2058,7 @@ void LegionDestructibleFragment_Update(struct EwramData_EntityData *entity)
             entity->velX.whole = 0x4000;
         res = Entity_MoveWithCollisionDefault(entity, 0x40000, -0x200000);
         do { /* FAKEMATCH: raises the refs of x (global-alloc priority) */
-            u32 b_ = *(ENTITY_RENDER_FLAGS_ADDRESS(entity)) & 0x40;
+            u32 b_ = *(ENTITY_RENDER_FLAGS_ADDRESS(entity)) & ENTITY_RENDER_FLIP_X;
             x = 8;
             if (b_)
                 x -= 16;
@@ -2089,7 +2090,7 @@ void LegionDestructibleFragment_Update(struct EwramData_EntityData *entity)
             entity->palette = entity->basePalette;
             entity->timer = 40;
             entity->hitFlashTimer = zero;
-            Anim_Start(entity, (struct AnimScript *)sUnk_08528340, 2, 1);
+            Anim_Start(entity, (struct AnimScript *)sLegionFragmentBreakAnimScript, 2, 1);
         }
     } else if (state == 10) {
         if (!(entity->timer & 3))
@@ -2119,7 +2120,7 @@ void LegionDestructibleFragment_OnHit(struct EwramData_EntityData *entity, struc
         entity->hitFlashTimer = 0;
         entity->state = 10;
         entity->subState = 0;
-        Anim_Start(entity, (struct AnimScript *)sUnk_08528340, 2, 1);
+        Anim_Start(entity, (struct AnimScript *)sLegionFragmentBreakAnimScript, 2, 1);
     }
 }
 
@@ -2265,7 +2266,7 @@ void LegionShellPart_Update(struct EwramData_EntityData *entity)
                     break;
                 case 1:
                     if (entity->timer > 0x1D && !(entity->timer & 1))
-                        LegionShellPart_FireShot(entity, 0, 0, data->unk_0, ANGLE + shell->angleOffset);
+                        LegionShellPart_FireShot(entity, 0, 0, data->tiles, ANGLE + shell->angleOffset);
                     if (--entity->timer == 0)
                         shell->actionState = 0;
                     break;
@@ -2386,7 +2387,7 @@ void LegionShellPart_FireShot(struct EwramData_EntityData *owner, s32 dx, s32 dy
 
 /* Spawn a falling fragment at (x, y) with velocity (vx, vy), gravity 0x2000,
  * lifetime 60 and the given frame; graphics slot and palette come from the
- * shared data block at owner->ext.raw.unk_4F8 (see Legion_LoadGraphics). */
+ * shared data block owner->ext.legion.data (see Legion_LoadGraphics). */
 
 void Legion_SpawnDebris(struct EwramData_EntityData *owner, s32 x, s32 y, s32 vx, s32 vy, s32 frame)
 {

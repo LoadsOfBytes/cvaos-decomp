@@ -461,8 +461,8 @@ void *Item_GetInfoByGlobalId(s32 id)
     {
         id--;
         if (id <= 31) record = (u8 *)sConsumableInfo + id * 16;
-        else if (id <= 90) record = sUnk_085059BC + id * 28;
-        else if (id <= 135) record = sUnk_08505C94 + id * 20;
+        else if (id <= 90) record = sWeaponInfoByGlobalId + id * 28;
+        else if (id <= 135) record = sArmorInfoByGlobalId + id * 20;
     }
     return record;
 }

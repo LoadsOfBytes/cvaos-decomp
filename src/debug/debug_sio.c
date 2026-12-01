@@ -209,7 +209,7 @@ s32 DebugSioTest1_Update(struct DebugSioTestState *test)
             if (titleResult != 0)
             {
                 Link_Init();
-                DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
+                DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
                 test->stageOrTimer.timer = 0;
                 test->subState = 0;
                 test->state = (titleResult > 0) ? 2 : 6;
@@ -226,7 +226,7 @@ s32 DebugSioTest1_Update(struct DebugSioTestState *test)
             connectResult = DebugSioTest1_UpdateConnectCheck(test);
             if (connectResult != 0)
             {
-                DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
+                DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
                 test->subState = 0;
                 test->state = (connectResult > 0) ? 4 : 5;
             }
@@ -267,10 +267,10 @@ s32 DebugSioTest1_UpdateTitle(struct DebugSioTestState *test)
     switch (test->subState)
     {
         case 0:
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xE800, 0x800);
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xF000, 0x800);
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xF800, 0x800);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(29), 0x800);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(30), 0x800);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(31), 0x800);
 
             BgCmdBuffer_WriteStringWide(4,  1,  0, "*  ****     *  ***  ");
             BgCmdBuffer_WriteStringWide(4,  2,  0, " *   *      *       ");
@@ -412,7 +412,7 @@ s32 DebugSioTest1_UpdateMain(struct DebugSioTestState *test)
             BgCmdBuffer_WriteStringWide(2, 19, 1, "PUSH SELECT BUTTON TO EXIT.");
 
             test->stageOrTimer.timer = 0;
-            test->unk_5 = 0;
+            test->unused_5 = 0;
             test->editIndex = 0;
             test->subState = 1;
             break;
@@ -557,7 +557,7 @@ s32 DebugSioTest1_UpdateMain(struct DebugSioTestState *test)
         if (connected == 0)
         {
             BgCmdBuffer_WriteStringWide(4, 9, 1, "SIO ERROR : NOT CONNECT !!");
-            test->unk_5 = 0;
+            test->unused_5 = 0;
             test->stageOrTimer.timer = 0;
             test->subState = 7;
         }
@@ -566,10 +566,10 @@ s32 DebugSioTest1_UpdateMain(struct DebugSioTestState *test)
     return result;
 }
 
-const u8 sUnk_080e2594[] = "../graph/dr_objhit.h";
-const u8 sUnk_080e25ac[] = "obj_";
+const u8 sDebugSioObjHitPath[] = "../graph/dr_objhit.h";
+const u8 sDebugSioObjPrefix[] = "obj_";
 
-const u8 sUnk_080e25b1[] = {
+const u8 sDebugSioUnusedTable[] = {
     0x00, 0x00, 0x00, 0x02, 0x00, 0x01, 0x00, 0x00, 0x08, 0x00, 0x00, 0x01, 0x08, 0x00, 0x00, 0x01, 0x00, 0x02, 0x00, 0x00, 0x00, 0xff, 0x00, 0xf8, 0xf8, 0x10, 0x10
 };
 
@@ -578,10 +578,10 @@ const u8 sUnk_080e25b1[] = {
  */
 void Debug_ClearBgMaps(void)
 {
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xE800, 0x800);
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xF000, 0x800);
-    DMA_FILL_32(3, 0, VRAM_BASE + 0xF800, 0x800);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(29), 0x800);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(30), 0x800);
+    DMA_FILL_32(3, 0, BG_SCREEN_ADDR(31), 0x800);
 }
 
 /**

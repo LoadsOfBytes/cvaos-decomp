@@ -225,7 +225,7 @@ void GateUpdate(struct EwramData_EntityData *entity)
         x1 = (s16)entity->posX.part16.integer;
         /* &gEwramData->bgInfo[1], loaded straight into the bg register */
         bg = (struct BgLayerState *)gEwramData;
-        bg = (struct BgLayerState *)((u8 *)bg + 0xA094);
+        bg = &((struct EwramData *)bg)->bgInfo[1];
         x1 += (s16)bg->xPos.part16.integer;
         y1 = (s16)entity->posY.part16.integer;
         y1 += (s16)bg->yPos.part16.integer;
@@ -258,7 +258,7 @@ void GateUpdate(struct EwramData_EntityData *entity)
         Game_SetMenusEnabled(1);
         x2 = (s16)entity->posX.part16.integer;
         bg = (struct BgLayerState *)gEwramData;
-        bg = (struct BgLayerState *)((u8 *)bg + 0xA094);
+        bg = &((struct EwramData *)bg)->bgInfo[1];
         x2 += (s16)bg->xPos.part16.integer;
         y2 = (s16)entity->posY.part16.integer;
         y2 += (s16)bg->yPos.part16.integer;
@@ -1136,7 +1136,7 @@ void ProximityDoorUpdate(struct EwramData_EntityData *entity)
  * palette for kind spawnParam0 (0 or 2; deleteRequested on failure) and starts
  * animation unk_500 at a random frame; state 1 drifts on a sine path
  * (kind 3 uses a second angle unk_4FC), scrolls against the camera
- * velocity scaled by sUnk_0852559C[kind] and wraps around the screen
+ * velocity scaled by sBgParticleScrollScale[kind] and wraps around the screen
  * edges at a random position. Movement pauses while timeStopTimer is set.
  */
 void BgParticle_Update(struct EwramData_EntityData *entity)
@@ -1204,7 +1204,7 @@ void BgParticle_Update(struct EwramData_EntityData *entity)
             Anim_Update(entity);
         }
         {
-            const s32 *tbl = sUnk_0852559C;
+            const s32 *tbl = sBgParticleScrollScale;
             k = &tbl[entity->ext.bgParticle.kind];
         }
         bg = &gEwramData->bgInfo[1];
@@ -1337,7 +1337,7 @@ struct Offset16 { u16 x, y; };
 
 /**
  * @brief Object 0x07 type 0: create four background sprites from
- * sUnk_085255DC, placed by the camera position scaled with the room
+ * sParallaxSpriteEntries, placed by the camera position scaled with the room
  * size plus the variant offset.
  */
 void RoomEffect_SpawnParallaxSprites(struct EwramData_EntityData *entity)
@@ -1352,16 +1352,16 @@ void RoomEffect_SpawnParallaxSprites(struct EwramData_EntityData *entity)
         {
             const u8 *entry;
             struct BgLayerState *cam;
-            { const u8 *tbl = sUnk_085255DC; entry = tbl + i * 4; }
+            { const u8 *tbl = sParallaxSpriteEntries; entry = tbl + i * 4; }
             e->ext.roomEffect.spriteFrame = entry[2];
             {
                 s32 x = entry[0] + 0x50;
                 cam = &gEwramData->bgInfo[1];
                 e->posX.part16.integer = x - ((s16)cam->xPos.part16.integer * meta->widthCells) / 64
-                    + sUnk_085255C4[entity->spawnParam1 * 2];
+                    + sParallaxSpriteVariantOffsets[entity->spawnParam1 * 2];
             }
             e->posY.part16.integer = entry[1] - ((s16)cam->yPos.part16.integer * meta->heightCells) / 64
-                + (sUnk_085255C4 + 1)[entity->spawnParam1 * 2];
+                + (sParallaxSpriteVariantOffsets + 1)[entity->spawnParam1 * 2];
             e->accelX.whole = 0x80;
         }
     }

@@ -19,14 +19,14 @@ static inline void Mirror(s32 *dst, s32 *src, s32 *origin, s32 shape, s32 size, 
 {
         if (flipX)
         {
-            s32 extent = sUnk_080E33FC[shape][size][0];
+            s32 extent = sObjSizeExtentsArm[shape][size][0];
             dst[0] = origin[0] * 2 - src[0] - extent * 2;
         }
         else
             dst[0] = src[0];
         if (flipY)
         {
-            s32 extent = sUnk_080E33FC[shape][size][1];
+            s32 extent = sObjSizeExtentsArm[shape][size][1];
             dst[1] = origin[1] * 2 - src[1] - extent * 2;
         }
         else
@@ -36,8 +36,8 @@ static inline void Mirror(s32 *dst, s32 *src, s32 *origin, s32 shape, s32 size, 
 static inline void Rotate(s32 *dst, s32 *src, s32 *origin, struct Matrix2 *matrix, s32 shape, s32 size, s32 doubled)
 {
     s32 temp[2];
-    s32 extentX = sUnk_080E33FC[shape][size][0];
-    s32 extentY = sUnk_080E33FC[shape][size][1];
+    s32 extentX = sObjSizeExtentsArm[shape][size][0];
+    s32 extentY = sObjSizeExtentsArm[shape][size][1];
 
     if (doubled)
     {

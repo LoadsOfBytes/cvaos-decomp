@@ -130,7 +130,7 @@ void EnemyDevilCreate(struct EwramData_EntityData *entity)
     memcpy(frames66, sDevilFrames48, sizeof(frames66));
     memcpy(anchors, sDevilAnchors, sizeof(anchors));
     memcpy(order, sDevilOrder, sizeof(order));
-    memcpy(unused, sUnk_0811902C, sizeof(unused));
+    memcpy(unused, sDevilUnusedTable, sizeof(unused));
 
     if (!Devil_LoadGraphics(entity))
     {
@@ -144,7 +144,7 @@ void EnemyDevilCreate(struct EwramData_EntityData *entity)
         return;
     }
     entity->flipX = 0;
-    stopped = *((u8 *)*ewram + 0x8E) & 0x40;
+    stopped = GAME_STATE_BYTE_8E(*ewram) & GAME_STATE_BESTIARY_PREVIEW;
     if (stopped)
         entity->ext.joint.pose = 2;
     else
@@ -227,7 +227,7 @@ void EnemyDevilCreate(struct EwramData_EntityData *entity)
     else if (entity->enemyId == 0x66)
         Anim_StartIndexed(entity, 6, 0, 1);
     Anim_Update(entity);
-    frozen = *((u8 *)gEwramData + 0x8E) & 0x40;
+    frozen = GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW;
     if (frozen)
     {
         entity->state = DEVIL_STATE_HOVER;

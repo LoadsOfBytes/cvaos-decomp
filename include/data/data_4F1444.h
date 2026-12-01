@@ -56,7 +56,7 @@ struct PartPoint {
     s8 dy;
 };
 
-struct Unk_085251A8 { u8 frame; u8 life; u16 pad; struct AnimScript *anim; };
+struct ParticleAnimEntry { u8 frame; u8 life; u16 pad; struct AnimScript *anim; };
 
 struct ParticleTemplate {
     u8 animation, palette, layer, lifetime;
@@ -107,14 +107,14 @@ struct ParticleFrames {
 };
 
 struct ConversationTextList {
-    u16 unk_0;
+    u16 unused_0;
     u16 closingText;
     u16 count;
     u16 entries[1];
 };
 
 struct ConversationTextTable {
-    u32 unk_0;
+    u32 unused_0;
     struct ConversationTextList *lists[1];
 };
 
@@ -175,7 +175,7 @@ struct BreakableBlockGraphics {
 
 struct TriggerZoneTrigger {
     u16 type;
-    u16 unk_2;
+    u16 unused_2;
     s32 value;
     s16 x;
     s16 y;
@@ -228,8 +228,10 @@ struct LegionWalkingCorpsePoint {
     s32 y;
 };
 
-extern u8 sUnk_085059BC[];
-extern u8 sUnk_08505C94[];
+/* Biased bases for lookups by global item id: sWeaponInfoByGlobalId + 32 * 28
+ * is sWeaponInfo, sArmorInfoByGlobalId + 91 * 20 is sArmorInfo. */
+extern u8 sWeaponInfoByGlobalId[];
+extern u8 sArmorInfoByGlobalId[];
 extern const u16 sItemNameTextIds[]; /* name text ids */
 extern const u16 sItemDescriptionTextIds[]; /* description text ids */
 extern u8 sText8Font[][10]; // TODO: array or struct?
@@ -276,7 +278,7 @@ extern u8 sBossRushMenuRoom[];
 extern u8 sDebugExitOptionsRoom12[];
 extern struct GoldDrop sGoldDrops[];
 extern u8 sTimedParticleFrames[];
-extern struct Unk_085251A8 sUnk_085251A8[];
+extern struct ParticleAnimEntry sParticleAnimEntries[];
 extern u8 *const sPlayerFlashInfo[];
 extern struct ParticleTemplate *sParticleTemplateLists[];
 extern struct BgMapMetadata *const sPauseMenuBgMaps[];
@@ -289,10 +291,10 @@ extern const u8 sButtonConfigChoiceSlots[4];
 extern const struct BestiaryAttributeIcon sBestiaryAttributeIcons[];
 extern u8 sGatePaletteAnim0[];
 extern u8 sGatePaletteAnim1[];
-extern const s32 sUnk_0852559C[];
+extern const s32 sBgParticleScrollScale[];
 extern const s32 sBgParticleCounts[];
-extern const u16 sUnk_085255C4[];
-extern const u8 sUnk_085255DC[];
+extern const u16 sParallaxSpriteVariantOffsets[];
+extern const u8 sParallaxSpriteEntries[];
 extern struct BgPaletteCycle sBgPaletteCycles[];
 extern struct WarpRoomEntry sWarpRoomEntries[];
 extern struct BreakableBlockGraphics sBreakableBlockGraphics[];
@@ -300,7 +302,7 @@ extern struct BreakableBlockVariant sBreakableBlockVariants[];
 extern struct TriggerZoneTrigger *sTriggerZoneTriggerLists[];
 extern struct BreakablePropGraphics sBreakablePropGraphics[];
 extern struct BreakablePropVariant sBreakablePropVariants[];
-extern u8 sUnk_08526370[][4];
+extern u8 sBreakablePropDrops[][4];
 extern struct BossRushReward sBossRushRewards[];
 extern const struct RoomDecorationVariantDefinition sRoomDecorationVariants[];
 extern u8 sChaoticRealmVortexPaletteAnim[];
@@ -322,7 +324,7 @@ extern const struct EventSceneJuliusKeepsPromiseDebrisDefinition sEventSceneJuli
 extern const struct EventSceneJuliusKeepsPromisePaletteStep sEventSceneJuliusKeepsPromisePaletteSteps[];
 extern const s8 sEventScenePrologueBattleUnusedDebris[];
 extern const s8 sEventScenePrologueBattleDebris[];
-extern const u8 sUnk_0852682C[];
+extern const u8 sEventSceneMeetGrahamAnimList[];
 extern struct ParticleFrames sEventSceneEndingParticleFrames;
 extern struct TimedFragment sEventSceneEndingTimedFragments[9];
 extern struct PaletteTransition sEventSceneEndingPaletteTransitions[];
@@ -357,7 +359,10 @@ extern u8 sLegionPaletteAnim0[];
 extern u8 sLegionPaletteAnim1[];
 extern struct AnimScript sLegionAnimScript3[];
 extern struct AnimScript sLegionDestructibleFragmentAnimScript[];
-extern u8 sUnk_08528340[];
+extern u8 sLegionFragmentBreakAnimScript[];
+extern u8 sLegionCirclePartAnimScript[];
+extern u8 sLegionCircleCoreAnimScript[];
+extern u8 sKyomaDemonEmergeAnimScript[];
 extern struct AnimScript sKyomaDemonHitAnimScript;
 extern u8 sChaos2PaletteSequence0[];
 extern u8 sChaos2PaletteSequence1[];
@@ -369,9 +374,9 @@ extern struct AnimScript sSkyFishFlyAnimScript;
 extern struct AnimScript sSkyFishHitAnimScript;
 extern const s16 *const sBigGolemPartPoses[];
 extern const s32 *const sBigGolemPartAngles[];
-extern u8 sUnk_08528604[];
+extern u8 sDryadEffectAnimList[];
 extern u8 sWaiterSkeletonWalkProfile[];
-extern s32 sUnk_08528614[];
+extern s32 sSkullArcherPatterns[];
 extern u8 sSkullArcherWalkProfile[];
 extern struct WeaponFrame *sMinotaurAxeFrames[];
 extern u8 sMinotaurWalkProfile[];
@@ -387,7 +392,7 @@ extern const struct BaloreFlightSteeringParameters sBaloreHandSwipeParams[];
 extern const struct BaloreFlightSteeringParameters sBaloreHandSteeringParams3[];
 extern const u8 sBaloreEyeAnimOffsets[];
 extern const u8 sBalorePartAnimOffsets[];
-extern const u8 sUnk_085287D6[4];
+extern const u8 sBaloreIntroFlashPalettes[4];
 extern const struct BaloreFlightSteeringParameters sBaloreHandBSteeringParams0[];
 extern const struct BaloreFlightSteeringParameters sBaloreHandBSteeringParams1[];
 extern const struct BaloreFlightSteeringParameters sBaloreHandBSteeringParams2[];
@@ -396,7 +401,7 @@ extern u8 sDeadWarriorWalkProfile[];
 extern u8 sNightmareWalkProfile[];
 extern u8 sStudentWitchWalkProfile[];
 extern u8 sWitchGroundProjectileWalkProfile[];
-extern const u8 sUnk_085288A8[][4];
+extern const u8 sManEaterPartSlots[][4];
 extern u8 sKillerMantleWalkProfile[];
 extern u8 sCockatriceFamilyWalkProfile[];
 extern struct ArmPose sDeathWeaponArmPoses[];
@@ -408,7 +413,7 @@ extern const struct PartPoint sSkeletonPartPoints[];
 extern s16 sSkeletonWalkProfile[];
 extern const s8 sSkeletonDeathPieceOffsets[][6];
 extern struct Unk_C70F0_Step sNemesisScriptedAttackSteps[];
-extern s32 sUnk_08528A34[][9];
+extern s32 sNemesisAttackSets[][9];
 /* 6 bytes per child index; byte 1 is a y offset (s8). */
 extern s8 sKillerDollPartOffsets[][6];
 /* 6 bytes per child index; byte 1 is a y offset (s8). */
@@ -419,7 +424,7 @@ extern const s8 sNeedlesDeathParts[5][6];
 extern s16 sBuerWalkProfile[];
 extern s16 sBaelWalkProfile[];
 extern s16 sAlastorAttackSegments[][4];
-extern s32 sUnk_08528C2C[][9];
+extern s32 sAlastorAttackSets[][9];
 extern s32 sMandragoraAttackBox[];
 extern s32 sMandragoraTerminalPartAttackBox[];
 extern const s8 sMandragoraDeathParts[5][6];

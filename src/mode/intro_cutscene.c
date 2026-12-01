@@ -205,7 +205,7 @@ s32 GameModeIntroCutsceneUpdate(void)
             gDisplayRegisters.bgCnt[1] = CREATE_BGCNT(2, 29, BGCNT_HIGH_MID_PRIORITY, BGCNT_SIZE_256x256);
             gDisplayRegisters.bgCnt[2] = CREATE_BGCNT(2, 30, BGCNT_LOW_MID_PRIORITY, BGCNT_SIZE_256x256);
             gDisplayRegisters.bgCnt[3] = CREATE_BGCNT(2, 31, BGCNT_LOW_PRIORITY, BGCNT_SIZE_256x256);
-            tilemap = (s16 *)(VRAM_BASE + 0xE000);
+            tilemap = (s16 *)(BG_SCREEN_ADDR(28));
             i = 0;
             for ( ; i < 0x400; )
             {
@@ -399,7 +399,7 @@ struct GameStartPosition sGameStartPositions[2] = {
 };
 
 // Unused data? it could be part of the above struct, but unlikely
-u8 sUnk_084F0DA4[] = {
+u8 sIntroCutsceneUnusedTable[] = {
     0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x1, 0x7, 0x8, 0x1, 0x0
 };
 

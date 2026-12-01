@@ -512,13 +512,13 @@ void BeamSkeletonBeam_Update(struct EwramData_EntityData *entity)
     if ((u16)owner->ext.beamSkeleton.beamLevel == 0xFFFF)
     {
         entity->affine = 0;
-        ((u8 *)entity)[0x59] &= 0x7F;
+        entity->shrinkPartOffsets = 0;
     }
     else
     {
         entity->hit.flags |= HIT_NO_ATTACK;
         entity->affine = 1;
-        ((u8 *)entity)[0x59] |= 0x80;
+        entity->shrinkPartOffsets = 1;
     }
     if (!(owner->ext.beamSkeleton.firing & 1) || owner->hidden)
     {
@@ -552,12 +552,12 @@ void BeamSkeletonBeamSprite_Update(struct EwramData_EntityData *entity)
     if ((u16)owner->ext.beamSkeleton.beamLevel > 0xFFFE)
     {
         entity->affine = 0;
-        ((u8 *)entity)[0x59] &= 0x7F;
+        entity->shrinkPartOffsets = 0;
     }
     else
     {
         entity->affine = 1;
-        ((u8 *)entity)[0x59] |= 0x80;
+        entity->shrinkPartOffsets = 1;
     }
     if (!(owner->ext.beamSkeleton.firing & 1) || owner->hidden)
         entity->deleteRequested = 1;

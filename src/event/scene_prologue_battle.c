@@ -81,7 +81,7 @@ s32 EventScenePrologueBattle_UpdateMosaic(struct EwramData_EntityData *entity)
     case 1:
         t = entity->timer;
         SET_MOSAIC(t);
-        if ((u32)(t << 24) >> 24 == 0x20)
+        if ((u8)t == 0x20)
             entity->subState++;
         else
             entity->timer = t - 1;
@@ -89,7 +89,7 @@ s32 EventScenePrologueBattle_UpdateMosaic(struct EwramData_EntityData *entity)
     case 2:
         t = entity->timer;
         SET_MOSAIC(t);
-        if ((u32)(t << 24) >> 24 == 0x30)
+        if ((u8)t == 0x30)
             entity->subState++;
         else
             entity->timer = t + 1;
@@ -97,7 +97,7 @@ s32 EventScenePrologueBattle_UpdateMosaic(struct EwramData_EntityData *entity)
     case 3:
         t = entity->timer;
         SET_MOSAIC(t);
-        if ((u32)(t << 24) >> 24 == 0x10)
+        if ((u8)t == 0x10)
             entity->subState++;
         else
             entity->timer = t - 1;
@@ -105,7 +105,7 @@ s32 EventScenePrologueBattle_UpdateMosaic(struct EwramData_EntityData *entity)
     case 4:
         t = entity->timer;
         SET_MOSAIC(t);
-        if ((u32)(t << 24) >> 24 == 0x20)
+        if ((u8)t == 0x20)
             entity->subState++;
         else
             entity->timer = t + 2;
@@ -113,7 +113,7 @@ s32 EventScenePrologueBattle_UpdateMosaic(struct EwramData_EntityData *entity)
     case 5:
         t = entity->timer;
         SET_MOSAIC(t);
-        if ((u32)(t << 24) >> 24 == 0)
+        if ((u8)t == 0)
             entity->subState++;
         else
             entity->timer = t - 1;
@@ -1062,7 +1062,7 @@ void EventScenePrologueBattleUnusedPart_Update(struct EwramData_EntityData *enti
                     Effect_SpawnAt(entity->posX.whole, entity->posY.whole, entity->spriteLayer - 1);
                     EventScenePrologueBattle_SpawnUnusedPartDebris(entity);
                 }
-                EventScenePrologueBattle_SpawnTargetOrb((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer - 32, 0, 0, (struct EwramData_EntityData *)owner->ext.raw.unk_4FC.whole);
+                EventScenePrologueBattle_SpawnTargetOrb((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer - 32, 0, 0, owner->ext.event03.actor1);
                 entity->state = 4;
                 entity->stage = 0;
                 entity->subState = 0;
@@ -1440,7 +1440,7 @@ void EventScenePrologueBattleRisingPart_Update(struct EwramData_EntityData *enti
                     PlaySong(0x6B);
                     Effect_SpawnAt(entity->posX.whole, entity->posY.whole, entity->spriteLayer - 1);
                 }
-                EventScenePrologueBattle_SpawnTargetOrb((s16)entity->posX.part16.integer, entity->posY.part16.integer - 32, 0, 0, (struct EwramData_EntityData *)owner->ext.raw.unk_4FC.whole);
+                EventScenePrologueBattle_SpawnTargetOrb((s16)entity->posX.part16.integer, entity->posY.part16.integer - 32, 0, 0, owner->ext.event03.actor1);
                 entity->state = 4;
                 entity->stage = 0;
                 entity->subState = 0;

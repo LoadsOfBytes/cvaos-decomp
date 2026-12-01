@@ -64,7 +64,7 @@ s32 DebugObjDispTest_Run(s32 test)
 
         case 2:
             def->exitFunc(&sDebugObjTestState);
-            DMA_FILL_32(3, 0, VRAM_BASE + 0xE000, 0x800);
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
             done = 1;
             break;
     }

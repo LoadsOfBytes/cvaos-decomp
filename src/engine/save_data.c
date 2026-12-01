@@ -25,7 +25,7 @@ static inline void SaveData_StoreHeaderSummary(struct GameState *gameState)
     gameState->saveLevel = gEwramData->playerStatus.currentLevel;
     gameState->saveMapCompletionTenths = Map_GetCompletionTenths(gameState, 2);
     gameState->saveCharacter = gEwramData->playerStatus.currentCharacter;
-    gameState->unk_A5 = gEwramData->playerStatus.unk_13267;
+    gameState->saveUnused = gEwramData->playerStatus.unused_13267;
 }
 
 /* Keep the address of the global pointer, rather than a snapshot of its
@@ -513,7 +513,7 @@ void SaveData_UpdateSlotSummary(struct GameState *gameState)
     gameState->saveLevel = gEwramData->playerStatus.currentLevel;
     gameState->saveMapCompletionTenths = Map_GetCompletionTenths(gameState, 2);
     gameState->saveCharacter = gEwramData->playerStatus.currentCharacter;
-    gameState->unk_A5 = gEwramData->playerStatus.unk_13267;
+    gameState->saveUnused = gEwramData->playerStatus.unused_13267;
 }
 
 /**

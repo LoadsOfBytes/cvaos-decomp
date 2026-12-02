@@ -2314,7 +2314,8 @@ static inline u16 GetDamageType(struct EwramData *data)
 }
 
 /* Preserve both frame addresses across animation/palette calls. The register
- * constraints and lock-mask destination reproduce agbcc allocation. */
+ * constraints reproduce agbcc allocation; the lock mask and the palette share
+ * one variable (this matches the original allocation). */
 static inline void RefreshPlayerAnim(struct EwramData_EntityData *entity)
 {
     register u8 *framePtr asm("r5") = &entity->animStep; /* FAKEMATCH: pinned register */
@@ -2324,21 +2325,20 @@ static inline void RefreshPlayerAnim(struct EwramData_EntityData *entity)
     u8 anim = Weapon_GetPlayerAttackAnim(0);
 
     struct PlayerBodyBox box = sSomaStandingBodyBox[0];
-    s32 pal;
-    register u32 lock asm("r1") = gEwramData->playerState.actionLockFlags; /* FAKEMATCH: pinned register */
-    lock &= 0x800;
+    s32 value = gEwramData->playerState.actionLockFlags;
+    value &= 0x800;
 
-    if (!lock && entity->animScriptIndex != anim)
+    if (!value && entity->animScriptIndex != anim)
     {
         Anim_StartIndexed(entity, anim, 3, 0);
         HitBox_SetBody(entity, &box);
         entity->ext.player.requestedAnim = 0xFF;
         entity->ext.player.actionFlags &= ~0x200000;
-        pal = sSomaAnimPalettes[anim];
-        if (entity->ext.player.animPalette != pal)
+        value = sSomaAnimPalettes[anim];
+        if (entity->ext.player.animPalette != value)
         {
-            entity->ext.player.animPalette = pal;
-            ObjPalette_LoadRange(sSomaPalette, pal, 1, 0);
+            entity->ext.player.animPalette = value;
+            ObjPalette_LoadRange(sSomaPalette, value, 1, 0);
         }
         *framePtr = frame;
         *timerPtr = timer;

@@ -1526,6 +1526,7 @@ static inline struct EwramData_EntityData *NearestTarget(struct EwramData_Entity
 void SkillKillerFishUse(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
+    s32 r;
 
     entity->roomActive = 1;
     switch (entity->state)
@@ -1569,20 +1570,15 @@ void SkillKillerFishUse(struct EwramData_EntityData *entity)
             struct EwramData_EntityData *target = NearestTarget(entity);
             if (target != NULL)
             {
-                register s32 dy asm("r4"); /* FAKEMATCH: pinned register */
                 s32 ady;
-                {
-                    register s32 a asm("r1") = target->posY.whole; /* FAKEMATCH: pinned register */
-                    register s32 b asm("r0") = entity->posY.whole; /* FAKEMATCH: pinned register */
-                    dy = a - b;
-                }
-                ady = dy;
-                if (dy < 0)
-                    ady = -dy;
+                r = target->posY.whole - entity->posY.whole;
+                ady = r;
+                if (r < 0)
+                    ady = -r;
                 if (ady > 0x200000)
                 {
-                    s32 q = dy;
-                    if (dy < 0)
+                    s32 q = r;
+                    if (r < 0)
                         q += 127;
                     entity->velY.whole = q >> 7;
                     entity->accelY.whole = entity->velY.whole / 128;
@@ -1626,7 +1622,7 @@ void SkillKillerFishUse(struct EwramData_EntityData *entity)
         break;
     case 3:
     {
-        s32 r = Entity_MoveAndCollide(entity, 0x80000, -0x70000, 1, 0x30000);
+        r = Entity_MoveAndCollide(entity, 0x80000, -0x70000, 1, 0x30000);
         if (r & 3)
         {
             Effect_SpawnShared(entity->posX.whole, entity->posY.whole, 0, 7);

@@ -3,7 +3,7 @@
 ![Matching](https://img.shields.io/badge/Matching-byte%20for%20byte%2C%20100%25%20C-brightgreen)
 ![Naming](https://img.shields.io/badge/Naming-functions%2099.9%25%20descriptive%20%C2%B7%20fields%2097.4%25-green)
 ![Clean C](https://img.shields.io/badge/Clean%20C-95.8%25%20of%20functions-green)
-![FAKEMATCH](https://img.shields.io/badge/FAKEMATCH-104%20lines-orange)
+![FAKEMATCH](https://img.shields.io/badge/FAKEMATCH-98%20lines-orange)
 
 > **Read this first**
 >
@@ -40,7 +40,7 @@ Measured on 2026-12-02 from the build output and source scans.
 | Code cleanup | 🔄 entity callbacks typed (`EntityFunc`), file-local entity accessor macros (`#define SPEED(e) …`) replaced by the structure fields they alias (303 → 92; fields that were read through a cast now have that type; the rest name a reused generic field, such as `velX` holding an angle, or wrap a test or statement), duplicated local structures (hit boxes, OAM entry, matrix) moved to headers, comments reviewed (one doc comment per function, notes about the decompilation process removed, `TODO` 126 → 24 open questions about types), duplicated `static inline` helpers merged into shared headers, `goto` rewritten as structured `if`/`else`, `switch`, `while` or direct `return` where the compiler output stays identical (627 → 131); 95.8 % of functions use neither compiler tricks nor matching-only constructs such as `goto` (131 `goto` left); shift-based sign tricks (`(x << 16) >> 16`, `(x << 16) < 0`) rewritten as casts where the output stays identical (51 → 20) |
 | Hard-coded addresses | ✅ none for ROM data and RAM variables – every table, graphics, palette, map and room used from C is referenced by a symbol (223 data labels added), all of them with descriptive names (no `sUnk_…` left; tables that only exist as unused data are named `…Unused…`); VRAM tilemap blocks and OBJ tiles are written as `BG_SCREEN_ADDR(n)` / `VRAM_OBJ` (integer forms `BG_SCREEN_ADDR_INT(n)`, `VRAM_ADDR + offset` where the code computes on integers) |
 | Magic numbers as named constants | ✅ story and conversation flags (`FLAG_MET_GRAHAM` …), all runtime state bits (`STATE_BOSS_FIGHT` …) and defeated-boss bits (`BOSS_DEFEATED_DEATH` …), hit flags (`HIT_NO_DAMAGE` …), entity slot ranges (`ENTITY_SLOT_EFFECT_FIRST` …), music tracks and audio commands, the states of 81 entities (`MANTICORE_STATE_WALK` …) and 19 sound effects whose role is the same at every call site (`SE_MENU_CURSOR`, `SE_DOOR` …); about 277 other sound effects keep their number (naming them needs listening) |
-| Removing compiler tricks (`FAKEMATCH`) | 🔄 104 lines left in 37 of 179 C files (272 → 104): most turned out to have a natural cause that plain C reproduces – division instead of a shift, dead stores, branch tails duplicated in the source and merged by the compiler, small inline helpers, the type of a local variable, one variable reused in several blocks of a function (see Known limitations for the rest) |
+| Removing compiler tricks (`FAKEMATCH`) | 🔄 98 lines left in 36 of 179 C files (272 → 98): most turned out to have a natural cause that plain C reproduces – division instead of a shift, dead stores, branch tails duplicated in the source and merged by the compiler, small inline helpers, the type of a local variable, one variable reused in several blocks of a function (see Known limitations for the rest) |
 
 ## How this fork was made
 
@@ -58,7 +58,7 @@ name or comment describes the game correctly. Corrections are very welcome.
 
 ## Known limitations
 
-- **`FAKEMATCH`** – 104 lines force the compiler's output (`register ... asm("rN")`
+- **`FAKEMATCH`** – 98 lines force the compiler's output (`register ... asm("rN")`
   pins, empty `asm("")`, one-shot `do { } while (0)`). The original code did not
   contain them; each is marked `/* FAKEMATCH: reason */`. Many earlier ones turned
   out to have an ordinary cause in the source (a division instead of a shift, a
@@ -147,7 +147,7 @@ name or comment describes the game correctly. Corrections are very welcome.
   music tracks, audio commands and 19 sound effects whose role is clear from
   every call site (`constants/songs.h`), and the states of 81 entities whose
   dispatcher calls one update function per state (local `enum`s). Still
-  numeric: the other ~200 sound effects (they need listening to name) and
+  numeric: the other ~277 sound effects (they need listening to name) and
   states without a dispatcher function.
 
 ## Building

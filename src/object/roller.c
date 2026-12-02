@@ -294,12 +294,11 @@ s16 Roller_WallRightCorrection(struct EwramData_EntityData *entity, s16 x, s16 y
  */
 s16 Roller_MoveOnTerrainSolid(struct EwramData_EntityData *entity, s32 layer)
 {
-    u16 fall = entity->velY.part16.integer;
+    u16 off = entity->velY.part16.integer;
     u16 x;
     u16 y;
     s16 ground;
     u16 dir;
-    u16 off;
     s32 hit;
     s32 i;
 
@@ -310,13 +309,13 @@ s16 Roller_MoveOnTerrainSolid(struct EwramData_EntityData *entity, s32 layer)
     x = (s16)GetEntityRoomXPositionIntegerWide(entity);
     y = (s16)GetEntityRoomYPositionIntegerWide(entity) + 8;
     if (entity->velY.whole == 0)
-        fall = 8;
-    ground = Collision_GetPushUpFiltered((s16)x, (s16)y + (s16)fall, layer);
+        off = 8;
+    ground = Collision_GetPushUpFiltered((s16)x, (s16)y + (s16)off, layer);
     if ((s16)ground != 0)
     {
         entity->posY.whole += (s16)ground << 16;
         if (entity->velY.whole == 0)
-            entity->posY.whole += (s16)fall << 16;
+            entity->posY.whole += (s16)off << 16;
     }
     dir = 8;
     if (entity->velX.whole < 0)
@@ -331,13 +330,11 @@ s16 Roller_MoveOnTerrainSolid(struct EwramData_EntityData *entity, s32 layer)
             hit = ((u32)(((s16)hit + so) << 16)) >> 16;
             break;
         }
-        asm("" :: "r"(off)); /* FAKEMATCH: keeps off live across the call (callee-saved reg) */
         off = so + 8;
     }
     if (hit << 16)
     {
         u32 h = (u16)hit;
-        asm("" :: "r"(hit)); /* FAKEMATCH: hit overlaps h, so it avoids r1 */
         if (entity->velY.whole == 0)
             h = ((h << 16) + 0xFFF80000) >> 16; 
         {

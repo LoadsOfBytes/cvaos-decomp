@@ -420,20 +420,6 @@ s32 RotatingPlatform_WallLeftCorrection(struct EwramData_EntityData *entity)
     return 0;
 }
 
-/* RotatingPlatform_GetCarryVelocity: bounce vector of a round object against a
- * point. */
-static inline u16 Distance(s32 x, s32 y, s32 tx, s32 ty)
-{
-    x -= tx;
-    y -= ty;
-    x *= x;
-    y *= y;
-    {
-        register s32 s asm("r0") = x + y; /* FAKEMATCH: pinned register */
-        return Sqrt(s);
-    }
-}
-
 /**
  * @brief Carry callback slot of the object 0x36 solid table: return the carry
  * value for a point on the surface, else 0.
@@ -448,7 +434,7 @@ s32 RotatingPlatform_GetCarryVelocity(struct EwramData_EntityData *entity, u16 t
     s32 a;
     s32 b;
     s32 r;
-    s32 second;
+    s32 t; /* one scratch value reused in several blocks */
     s32 dy;
 
     cam = &gEwramData->bgInfo[1];
@@ -464,30 +450,30 @@ s32 RotatingPlatform_GetCarryVelocity(struct EwramData_EntityData *entity, u16 t
     if (sy > ey - 4)
         return 0;
     sx = (s16)tx;
+    t = ex - sx;
     {
-        u16 dist = Distance(ex, ey, sx, sy);
-        s32 radius = (s16)entity->ext.rotatingPlatform.radius + 6;
+        s32 y = ey - sy;
+        u16 dist;
+        s32 radius;
+
+        t *= t;
+        y *= y;
+        dist = Sqrt(t + y);
+        radius = (s16)entity->ext.rotatingPlatform.radius + 6;
         dy = ey - sy;
         if (dist >= radius)
             return 0;
     }
     if (gEwramData->playerState.player->ext.player.actionFlags & 2)
         return 0;
-    {
-        register s32 dx asm("r1") = ex - sx; /* FAKEMATCH: pinned register */
-        a = ArcTan2(dx, dy);
-    }
+    t = ex - sx;
+    a = ArcTan2(t, dy);
     b = a - entity->ext.rotatingPlatform.spin;
     r = Sin(a + 0x4000);
     r *= (s16)entity->ext.rotatingPlatform.radius;
-    {
-        s32 second2 = Sin(b + 0x4000);
-        {
-            register s32 rad asm("r0") = (s16)entity->ext.rotatingPlatform.radius; /* FAKEMATCH: pinned register */
-            second2 *= rad;
-        }
-        return r - second2;
-    }
+    t = Sin(b + 0x4000);
+    t *= (s16)entity->ext.rotatingPlatform.radius;
+    return r - t;
 }
 
 /**

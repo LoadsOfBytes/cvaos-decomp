@@ -576,7 +576,7 @@ void GreatArmor_UpdateWalk(struct EwramData_EntityData *entity)
     if ((TIMER & 3) == 2) \
     { \
         s32 magnitude = RandomNumberGenerator() % 40 + 16; \
-        s32 dy; register s32 y asm("r0"); /* FAKEMATCH: pinned register */ \
+        s32 dy; \
         if (entity->flipX) { dx = Sin(parts[0x7A] + 0x4000); dy = Sin(parts[0x7A]); } \
         else { dx = Sin(parts[0x7A] + 0xC000); dy = Sin(parts[0x7A] + 0x8000); } \
         dx *= magnitude; dy *= magnitude; \
@@ -632,6 +632,7 @@ void GreatArmor_UpdateAttack(struct EwramData_EntityData *entity)
     s8 chain[14];
     s32 *parts;
     s32 i;
+    s32 y; /* shared by the SPARKS() expansions */
     memcpy(t0, sGreatArmorAttackTimes0, 3);
     memcpy(t1, sGreatArmorAttackTimes1, 3);
     memcpy(t2, sGreatArmorAttackTimes0, 3);

@@ -2047,8 +2047,14 @@ void Chaos2_UpdateIntro(struct EwramData_EntityData *core)
     }
 }
 
-/* 0x10000..0x2FFFF; the masked random value lives in r1 as in the original. */
-#define RANDOM_SPEED() (({ register u32 r asm("r1") = RandomNumberGenerator() & 0x1FFFF; r; }) + 0x10000) /* FAKEMATCH: pinned register */
+/* Spawn one piece with a random angle and a random speed 0x10000..0x2FFFF;
+ * speed is a variable of the whole function, shared by all expansions. */
+#define SPAWN_RANDOM(spawn)                                     \
+    {                                                           \
+        s32 angle = RandomNumberGenerator() & 0xFFFF;           \
+        speed = (RandomNumberGenerator() & 0x1FFFF) + 0x10000;  \
+        spawn(entity, angle, speed);                            \
+    }
 
 /**
  * @brief Defeat state (state 3): hold the player, run the palette sequence and
@@ -2059,6 +2065,7 @@ void Chaos2_UpdateDefeat(struct EwramData_EntityData *entity)
 {
     s32 i;
     u8 anim;
+    s32 speed;
 
     SetPlayerInput(2, 0);
     switch (entity->subState)
@@ -2083,17 +2090,17 @@ void Chaos2_UpdateDefeat(struct EwramData_EntityData *entity)
         entity->timer = 0x3C;
         PlaySong(0x168);
         for (i = 0; i < 4; i++)
-            Chaos2_SpawnSpinningDebris(entity, RandomNumberGenerator() & 0xFFFF, RANDOM_SPEED());
+            SPAWN_RANDOM(Chaos2_SpawnSpinningDebris)
         for (i = 0; i < 6; i++)
-            Chaos2_SpawnShard(entity, RandomNumberGenerator() & 0xFFFF, RANDOM_SPEED());
+            SPAWN_RANDOM(Chaos2_SpawnShard)
         entity->hidden = 1;
         break;
     case 2:
         if (entity->timer > 0x38)
         {
-            Chaos2_SpawnSpinningDebris(entity, RandomNumberGenerator() & 0xFFFF, RANDOM_SPEED());
+            SPAWN_RANDOM(Chaos2_SpawnSpinningDebris)
             for (i = 0; i < 4; i++)
-                Chaos2_SpawnShard(entity, RandomNumberGenerator() & 0xFFFF, RANDOM_SPEED());
+                SPAWN_RANDOM(Chaos2_SpawnShard)
         }
         if ((s8)--entity->timer > 0)
             break;

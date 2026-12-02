@@ -560,9 +560,9 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
                 if ((ceilingLeft != 0) || (ceilingRight != 0))
                 {
                     s32 sum = entity->posY.part16.integer + ((ceilingLeft == 0) ? ceilingRight : ceilingLeft);
-                    register s32 z_ asm("r2") = 0; /* FAKEMATCH: zero constant in r2, loaded before the store */
+                    ground = 0;
                     entity->posY.part16.integer = sum;
-                    entity->velY.whole = z_;
+                    entity->velY.whole = ground;
                 }
             }
 
@@ -912,7 +912,8 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
                     {
                         entity->posY.part16.integer += ceilingLeft;
                     }
-                    { register s32 z_ asm("r2") = 0; entity->velY.whole = z_; } /* FAKEMATCH: zero constant in r2 */
+                    ground = 0;
+                    entity->velY.whole = ground;
                 }
             }
 

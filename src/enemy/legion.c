@@ -1442,6 +1442,30 @@ void LegionCorpse_Update(struct EwramData_EntityData *entity)
 
 #define CORE(k) LegionCorePart_CreateDetail(part, -part->ext.legionPart.offsetX, -part->ext.legionPart.offsetY, k, *data)
 
+/* Common end of Legion_CreateCorePart: link the part to its owner, copy its stats
+ * and enable its hit boxes. */
+static inline struct EwramData_EntityData *Legion_FinishCorePart(struct EwramData_EntityData *part,
+    struct EwramData_EntityData *entity, u32 *box)
+{
+    part->animMode = 2;
+
+    part->ext.legionPart.owner = entity;
+    part->scrollWithBg = 0;
+    part->flipX = 0;
+    part->hp = entity->hp;
+    part->attack = entity->attack;
+    if (!gEwramData->gameState.bestiaryPreview)
+    {
+        Hit_Enable(part, 8, Legion_DamagePlayerOnContact, LegionCorePart_OnHit);
+        HitBox_SetBody(part, box);
+        HitBox_SetAttack(part, box);
+        part->hit.flags &= (u8)~HIT_NO_DAMAGE;
+        part->hit.flags &= (u8)~HIT_NO_ATTACK;
+    }
+    part->drawFunc = Sprite_DrawEntity;
+    return part;
+}
+
 /* Spawn a body part of a multi-part enemy. */
 struct EwramData_EntityData *Legion_CreateCorePart(struct EwramData_EntityData *entity, s32 x, s32 y, s32 kind)
 {
@@ -1467,7 +1491,7 @@ struct EwramData_EntityData *Legion_CreateCorePart(struct EwramData_EntityData *
         part->ext.legionPart.tiles = tiles;
         part->basePalette = entity->ext.legion.animPalette;
         Sprite_Attach(part, sLegionSpriteSheet, tiles, part->basePalette);
-        do { part->enemyId = entity->enemyId; } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
+        part->enemyId = entity->enemyId;
         switch (kind)
         {
         case 0:
@@ -1475,13 +1499,13 @@ struct EwramData_EntityData *Legion_CreateCorePart(struct EwramData_EntityData *
             CORE(0);
             CORE(1);
             CORE(2);
-            break;
+            return Legion_FinishCorePart(part, entity, &box);
         case 1:
             part->animFrame = 1;
             CORE(0);
             CORE(2);
             CORE(3);
-            break;
+            return Legion_FinishCorePart(part, entity, &box);
         case 2:
             part->animFrame = 2;
             CORE(1);
@@ -1509,23 +1533,7 @@ struct EwramData_EntityData *Legion_CreateCorePart(struct EwramData_EntityData *
             CORE(4);
             break;
         }
-        part->animMode = 2;
-
-        do { part->ext.legionPart.owner = entity; } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
-        part->scrollWithBg = 0;
-        part->flipX = 0;
-        do { part->hp = entity->hp; } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
-        do { part->attack = entity->attack; } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
-        if (!gEwramData->gameState.bestiaryPreview)
-        {
-            Hit_Enable(part, 8, Legion_DamagePlayerOnContact, LegionCorePart_OnHit);
-            HitBox_SetBody(part, &box);
-            HitBox_SetAttack(part, &box);
-            part->hit.flags &= (u8)~HIT_NO_DAMAGE;
-            part->hit.flags &= (u8)~HIT_NO_ATTACK;
-        }
-        part->drawFunc = Sprite_DrawEntity;
-        return part;
+        return Legion_FinishCorePart(part, entity, &box);
     }
     return NULL;
 }

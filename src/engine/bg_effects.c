@@ -878,88 +878,39 @@ void Hud_UpdateHpMpGauges(struct GameState *gameState)
     struct PlayerStatus *stats;
     s32 changed;
     s32 speed;
-    s32 i, j;
-    s16 *hp, *maxHp, *mp, *maxMp;
+    s32 i;
 
     stats = &gEwramData->playerStatus;
     changed = 0;
     speed = 2;
-    hp = &gameState->hudHP;
-    maxHp = &gameState->hudMaxHP;
-    #ifndef NON_MATCHING
-    asm("" ::: "r5"); /* FAKEMATCH: keeps maxHp out of r5 (the counter gets it) */
-    #endif
     for (i = 0; i < speed; i++)
     {
-        if (*hp != stats->currentHP)
+        if (gameState->hudHP != stats->currentHP)
         {
-            s32 value = *hp;
-            s16 target = stats->currentHP;
-            if (*hp < target)
-            {
-                *hp = value + 1;
-                changed = 1;
-            }
-            else
-            {
-                *hp = value - 1;
-                changed = 1;
-            }
+            gameState->hudHP += (gameState->hudHP < stats->currentHP) ? 1 : -1;
+            changed = 1;
         }
-        if (*maxHp != stats->maxHP)
+        if (gameState->hudMaxHP != stats->maxHP)
         {
-            s32 value = *maxHp;
-            if (*maxHp < stats->maxHP)
-            {
-                *maxHp = value + 1;
-                changed = 1;
-            }
-            else
-            {
-                *maxHp = value - 1;
-                changed = 1;
-            }
+            gameState->hudMaxHP += (gameState->hudMaxHP < stats->maxHP) ? 1 : -1;
+            changed = 1;
         }
     }
     if (changed)
         DrawStatGauge(4, 1, gameState->hudHP, gameState->hudMaxHP, 0);
 
     changed = 0;
-    #ifndef NON_MATCHING
-    asm("" ::: "r4"); /* FAKEMATCH: restores the r4/r5 assignment of the second loop */
-    #endif
-    for (j = 0; j < speed; j++)
+    for (i = 0; i < speed; i++)
     {
-        mp = &gameState->hudMP;
-        maxMp = &gameState->hudMaxMP;
-        if (*mp != stats->currentMP)
+        if (gameState->hudMP != stats->currentMP)
         {
-            s32 value = *mp;
-            s16 target = stats->currentMP;
-            if (*mp < target)
-            {
-                *mp = value + 1;
-                changed = 1;
-            }
-            else
-            {
-                *mp = value - 1;
-                changed = 1;
-            }
+            gameState->hudMP += (gameState->hudMP < stats->currentMP) ? 1 : -1;
+            changed = 1;
         }
-        if (*maxMp != stats->maxMP)
+        if (gameState->hudMaxMP != stats->maxMP)
         {
-            s32 value = *maxMp;
-            if (*maxMp < stats->maxMP)
-            {
-                *maxMp = value + 1;
-                changed = 1;
-            }
-            else
-            {
-                *maxMp = value - 1;
-                changed = 1;
-            }
+            gameState->hudMaxMP += (gameState->hudMaxMP < stats->maxMP) ? 1 : -1;
+            changed = 1;
         }
     }
     if (changed)

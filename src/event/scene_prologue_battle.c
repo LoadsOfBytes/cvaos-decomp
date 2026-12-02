@@ -1116,7 +1116,12 @@ void EventScenePrologueBattleAttachedHelper_Update(struct EwramData_EntityData *
     dx = 8;
     dy = -8;
 
-    if (parent == NULL || parent->enemyId != entity->enemyId)
+    if (parent == NULL)
+    {
+        entity->deleteRequested = 1;
+        return;
+    }
+    if (parent->enemyId != entity->enemyId)
     {
         entity->deleteRequested = 1;
         return;
@@ -1127,7 +1132,7 @@ void EventScenePrologueBattleAttachedHelper_Update(struct EwramData_EntityData *
         dx = dy;
     entity->posX.part16.integer = parent->posX.part16.integer + point.x + dx;
     entity->posY.part16.integer = parent->posY.part16.integer + point.y + dy;
-    do { Anim_Update(entity); } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
+    Anim_Update(entity);
     entity->palette = parent->palette;
 }
 

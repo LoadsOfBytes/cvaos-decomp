@@ -167,15 +167,13 @@ s32 EventSceneEnding_Update(struct EwramData_EntityData *entity)
  * @brief Update of event scene variant 0 (sEventSceneUpdateFuncs[0]); returns
  * the player input mask. Cutscene object for conversation 0xC: places the
  * player at x <= 0x4F, then runs its own animation script in subState (jump
- * away to the right, returns 0x200 / 0x10 while moving). The two volatile reads
- * of subState reproduce the original's reloads.
+ * away to the right, returns 0x200 / 0x10 while moving).
  */
 s32 EventSceneOpening_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData **ewp;
     struct EwramData_EntityData *player;
     s32 ret;
-    u8 step;
 
     ewp = &gEwramData;
     player = (*ewp)->playerState.player;
@@ -199,10 +197,9 @@ s32 EventSceneOpening_Update(struct EwramData_EntityData *entity)
             (*ewp)->gameState.stateFlags &= ~STATE_EVENT_RUNNING;
             entity->state++;
         }
-        step = *(vu8 *)&entity->subState;
-        if (step == 1)
+        if (entity->subState == 1)
             entity->state = 0x80;
-        switch (*(vu8 *)&entity->subState)
+        switch (entity->subState)
         {
         case 1:
             entity->flipX = 0;
@@ -239,7 +236,7 @@ s32 EventSceneOpening_Update(struct EwramData_EntityData *entity)
             entity->posX.whole += 0x40000;
             entity->posY.whole += -0x8000;
             if ((s16)entity->posX.part16.integer > 0x100)
-                entity->subState = step + 1;
+                entity->subState++;
             ret = 0x10;
             break;
         case 7:

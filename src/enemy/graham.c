@@ -1648,8 +1648,7 @@ void GrahamFirstForm_Update(struct EwramData_EntityData *entity)
                         case 3:
                             if(--entity->timer==255)
                             {
-                                u32 flags=*(volatile u16 *)&entity->ext.graham.flags; /* FAKEMATCH: volatile read forces the reload of the original */
-                                s32 mask=flags & state;
+                                u16 mask=entity->ext.graham.flags & state;
                                 if(mask)
                                 {
                                     entity->state=0xE0;
@@ -2233,18 +2232,21 @@ s32 Graham_CreateShotPair(struct EwramData_EntityData *owner, s32 low)
         else
         {
             s32 matrix = ObjAffine_Alloc(1);
-            register s32 scale asm("r2"); /* FAKEMATCH: keeps 0x10000 from being hoisted out of the loop by loop.c */
+
             if (matrix < 0)
+            {
                 success = 0;
+                Anim_StartIndexed(*p, 3, 0, 1);
+                (*p)->hidden = 1;
+            }
             else
             {
                 (*p)->affineIndex = matrix;
                 (*p)->affine = 1;
-                scale = 0x10000;
-                ObjAffine_Set(scale, scale, scale, 0, 0, (*p)->affineIndex);
+                ObjAffine_Set(0x10000, 0x10000, 0x10000, 0, 0, (*p)->affineIndex);
+                Anim_StartIndexed(*p, 3, 0, 1);
+                (*p)->hidden = 1;
             }
-            Anim_StartIndexed(*p, 3, 0, 1);
-            (*p)->hidden = 1;
         }
         Anim_Update(*p);
         Entity_EnableBoxes(*p, Enemy_OnContact, 0);
@@ -2862,18 +2864,23 @@ void GrahamBreakup_Update(struct EwramData_EntityData *entity)
 /* Dispatch Graham's scene, combat, defeat and special presentation states. */
 void EnemyGrahamUpdate(struct EwramData_EntityData *entity)
 {
-    s32 state=entity->state;
-    if(state==1)
+    if(entity->state==1)
         Graham_UpdateIntro(entity);
-    else if(state==2)
+    else if(entity->state==2)
         Graham_UpdateState2(entity);
-    else if(state==0xF0)
+    else if(entity->state==0xF0)
         Graham_UpdateDefeatScene(entity);
-    else if(state==0xD0)
+    else if(entity->state==0xD0)
         Graham_UpdateBestiaryPreview(entity);
-    /* Preserve the separate state read in the original dispatch. */
-    else if(*(volatile u8 *)&entity->state==3) /* FAKEMATCH: volatile read forces the reload of the original */
-        Graham_UpdatePhaseMonitor(entity);
+    else
+    {
+        switch(entity->state)
+        {
+            case 3:
+                Graham_UpdatePhaseMonitor(entity);
+                break;
+        }
+    }
 }
 
 /**

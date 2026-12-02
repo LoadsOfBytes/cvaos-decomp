@@ -189,60 +189,42 @@ void Mudman_UpdateAttack(struct EwramData_EntityData *entity)
 
 /* Hit reaction: emit two pieces in the facing direction and recover on landing. */
 
-/* The two velocity locals, offset registers and coordinate-read order preserve
- * agbcc's original allocation.
- * Keep the first mask expressed as an unsigned remainder: it selects a different
- * destination from the subsequent random mask. */
+/* Fixed-point position moved by whole pixels. */
+static inline s32 OffsetPixels(s32 position, s16 pixels)
+{
+    return position + (pixels << 16);
+}
+
+static inline s32 AddSpeed(s32 speed, s16 amount)
+{
+    return speed + amount;
+}
+
 static inline void EmitLeft(struct EwramData_EntityData *entity)
 {
-    s32 vx = RandomNumberGenerator() % 0x10000;
-    s32 base = -0x1000;
-    vx = base - vx;
     {
+        s32 vx = -0x1000 - (RandomNumberGenerator() & 0xFFFF);
         s32 vy = -0x10000 - (RandomNumberGenerator() & 0x7FFF);
-        register s32 xOffset asm("r9"); /* FAKEMATCH: pinned register */
-        register s32 yOffset asm("r8"); /* FAKEMATCH: pinned register */
-        s32 x, y;
-        x = entity->posX.whole;
-        xOffset = -0x60000;
-        x += xOffset;
-        y = entity->posY.whole;
-        yOffset = -0x120000;
-        y += yOffset;
-        Mudman_SpawnPiece(entity, x, y, vx, vy);
-        {
-            s32 vx2 = base - (RandomNumberGenerator() & 0x7FFF);
-            s32 vy2 = -0x18000 - (RandomNumberGenerator() & 0x7FFF);
-            Mudman_SpawnPiece(entity, entity->posX.whole + xOffset, entity->posY.whole + yOffset, vx2, vy2);
-        }
+        Mudman_SpawnPiece(entity, OffsetPixels(entity->posX.whole, -6), OffsetPixels(entity->posY.whole, -18), vx, vy);
+    }
+    {
+        s32 vx = -0x1000 - (RandomNumberGenerator() & 0x7FFF);
+        s32 vy = -0x18000 - (RandomNumberGenerator() & 0x7FFF);
+        Mudman_SpawnPiece(entity, OffsetPixels(entity->posX.whole, -6), OffsetPixels(entity->posY.whole, -18), vx, vy);
     }
 }
 
 static inline void EmitRight(struct EwramData_EntityData *entity)
 {
-    s32 vx = RandomNumberGenerator() % 0x10000;
-    s16 base = 0x1000;
-    vx += base;
     {
+        s32 vx = AddSpeed(RandomNumberGenerator() & 0xFFFF, 0x1000);
         s32 vy = -0x10000 - (RandomNumberGenerator() & 0x7FFF);
-        register s32 xOffset asm("r8"); /* FAKEMATCH: pinned register */
-        register s32 yOffset asm("r6"); /* FAKEMATCH: pinned register */
-        s32 x, y;
-        x = entity->posX.whole;
-        xOffset = 0x60000;
-        x += xOffset;
-        y = entity->posY.whole;
-        yOffset = -0x120000;
-        y += yOffset;
-        Mudman_SpawnPiece(entity, x, y, vx, vy);
-        {
-            s32 vx2 = RandomNumberGenerator() & 0x7FFF;
-            vx2 += base;
-            {
-                s32 vy2 = -0x18000 - (RandomNumberGenerator() & 0x7FFF);
-                Mudman_SpawnPiece(entity, entity->posX.whole + xOffset, entity->posY.whole + yOffset, vx2, vy2);
-            }
-        }
+        Mudman_SpawnPiece(entity, OffsetPixels(entity->posX.whole, 6), OffsetPixels(entity->posY.whole, -18), vx, vy);
+    }
+    {
+        s32 vx = AddSpeed(RandomNumberGenerator() & 0x7FFF, 0x1000);
+        s32 vy = -0x18000 - (RandomNumberGenerator() & 0x7FFF);
+        Mudman_SpawnPiece(entity, OffsetPixels(entity->posX.whole, 6), OffsetPixels(entity->posY.whole, -18), vx, vy);
     }
 }
 

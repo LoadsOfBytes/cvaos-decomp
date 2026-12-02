@@ -46,21 +46,27 @@ extern const struct OrbitPoint sManEaterHeadOrbitPoints[];
 void ManEaterPart_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
     struct EwramData_EntityData *part = &gEwramData->entityData[(u8)entity->ext.manEater.ownerIndex];
-    u16 strength = Player_CalculateAttackPower(hit[2]);
+    s32 strength = Player_CalculateAttackPower(hit[2]);
     s32 damage;
     if (!(part->enemyFlags & 2))
     {
-        if (part->enemyFlags & 1) entity->enemyFlags |= 1;
-        else part->enemyFlags |= 1;
-        do { damage = Hit_ResolveDamage(entity, attacker, hit, strength); } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
+        if (part->enemyFlags & 1)
+        {
+            entity->enemyFlags |= 1;
+            damage = Hit_ResolveDamageWide(entity, attacker, hit, (s16)strength);
+        }
+        else
+        {
+            part->enemyFlags |= 1;
+            damage = Hit_ResolveDamageWide(entity, attacker, hit, (s16)strength);
+        }
         part->ext.manEater.headFlags |= 2;
         {
             u16 hp = part->hp;
-            damage <<= 16;
-            damage >>= 16;
+            damage = (s16)damage;
             part->hp = hp - damage;
         }
-        Entity_ShowDamage(entity, (s16)damage, 0);
+        Entity_ShowDamage(entity, damage, 0);
         if ((s16)part->hp <= 0)
         {
             struct EwramData_EntityData *parent = &gEwramData->entityData[(u8)part->ext.manEater.ownerIndex];

@@ -536,6 +536,12 @@ void CockatriceFamily_UpdatePatrol(struct EwramData_EntityData *entity)
     }
 }
 
+/* Walk speed for the animation step (0-7). */
+static inline s32 CockatriceFamily_GetWalkSpeed(u8 frame)
+{
+    return frame * 0x4000 + 0x1000;
+}
+
 /**
  * @brief Attack state (1): walk and face the target, start animation 1 when the
  * direction, distance and player flag tests allow it, then spawn the attack
@@ -557,10 +563,7 @@ void CockatriceFamily_UpdateAttack(struct EwramData_EntityData *entity)
             entity->subState = 1;
         case 1:
             frame = (entity->animStep + 1) % 8;
-            {
-                register s32 scaled asm("r1") = frame * 0x4000; /* FAKEMATCH: pinned register */
-                speed = scaled + 0x1000;
-            }
+            speed = CockatriceFamily_GetWalkSpeed(frame);
             if (frame > 4)
                 speed = 0;
             Entity_Walk(entity, speed, sCockatriceFamilyWalkProfile, 20);

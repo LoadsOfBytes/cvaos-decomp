@@ -351,7 +351,7 @@ void EquipmentMenu_DrawList(struct PlayerStatus *stats, struct EwramData_EntityD
     for (; row <= 7 && k < slots; k++)
     {
         s32 odd;
-        s32 x;
+        u16 x;
 
         if (equipped[k] != 0xFF && owned[equipped[k]] != 0 && (slot == 0 || table[equipped[k]].type == type))
         {
@@ -361,9 +361,7 @@ void EquipmentMenu_DrawList(struct PlayerStatus *stats, struct EwramData_EntityD
                 info = &table[equipped[k]].name;
             else
                 info = &sWeaponInfo[equipped[k]].name;
-            do /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
-                odd = row & 1;
-            while (0); /* register priority */
+            odd = row & 1;
             x = odd ? 0x15 : 0;
             yy = ((row + 4) >> 1) + 8;
             Text8_SetRegion(x, yy, 13, 1);
@@ -395,13 +393,10 @@ void EquipmentMenu_DrawList(struct PlayerStatus *stats, struct EwramData_EntityD
 
                 if (idx == page->ext.menuList.cursor)
                     page->ext.menuList.item = i;
-                do /* FAKEMATCH: register priority */
-                {
-                    if (slot != 0)
-                        info = &table[i].name;
-                    else
-                        info = &sWeaponInfo[i].name;
-                } while (0);
+                if (slot != 0)
+                    info = &table[i].name;
+                else
+                    info = &sWeaponInfo[i].name;
                 odd = row & 1;
                 x = odd ? 0x15 : 0;
                 yy = ((row + 4) >> 1) + 8;

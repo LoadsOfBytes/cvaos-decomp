@@ -86,8 +86,10 @@ void Roller_SpawnDebris(struct EwramData_EntityData *parent)
         entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, RollerDebris_Update);
         if (entity != NULL)
         {
+            u16 flipY;
+
             Entity_LoadGraphics(entity, sRollerGfx, sRollerPalette, 0, sRollerSpriteSheet);
-            { register u32 k_ asm("r1"); s32 rn_ = RandomNumberGenerator(); k_ = 1; entity->animFrame = (rn_ & k_) + 4; } /* FAKEMATCH: pinned register */
+            entity->animFrame = (RandomNumberGenerator() & 1) + 4;
             entity->posX.part16.integer = parent->posX.part16.integer + RandomSigned(0x10);
             entity->posY.part16.integer = parent->posY.part16.integer + RandomSigned(0x10);
             entity->velX.whole = RandomSigned(0x10) << 12;
@@ -95,7 +97,8 @@ void Roller_SpawnDebris(struct EwramData_EntityData *parent)
             entity->accelY.whole = 0x2000;
             entity->spriteLayer = parent->spriteLayer;
             entity->flipX = RandomNumberGenerator() & 1;
-            entity->flipY = RandomNumberGenerator() & 1;
+            flipY = RandomNumberGenerator() & 1;
+            entity->flipY = flipY;
             entity->scrollWithBg = 1;
         }
     }
@@ -202,8 +205,8 @@ void RollerVariant0_Update(struct EwramData_EntityData *entity)
     { s32 left = -radius;
       length = radius << 16;
       if (x < 0) left -= -x >> 16; else left += x >> 16;
-      left &= 0xFF;
-      { register u8 mask asm("r3") = 0xFF; /* FAKEMATCH: pinned register */
+      { u16 packedX = left & 0xFF; left = packedX; }
+      { u8 mask = 0xFF;
       length <<= 1;
       { s32 sum = left + PackY(y, mask) + length; { s32 k = 0x14000000; asm("" :: "r"(k)); left = sum + k; } HitBox_SetBodyRaw(entity, left); } } } /* FAKEMATCH: k stays a pseudo (no combine/equiv fold), sum chain stays in r0 */
     ObjAffine_Set(entity->ext.roller.angle, entity->ext.roller.scale, entity->ext.roller.scale,

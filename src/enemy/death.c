@@ -44,6 +44,20 @@ void DeathBlade_OnHit(struct EwramData_EntityData *);
 void DeathPillar_DamagePlayerOnContact(struct EwramData_EntityData *);
 void Death_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
 
+/**
+ * @brief Create a helper object owned by the entity; return it or NULL.
+ */
+static inline struct EwramData_EntityData *Death_CreateHelper(struct EwramData_EntityData *owner, EntityFunc func)
+{
+    struct EwramData_EntityData *child = Entity_CreateObject(func);
+
+    if (child == NULL)
+        return NULL;
+    child->ext.deathHelper.ownerIndex = ENTITY_INDEX(owner);
+    child->scrollWithBg = 1;
+    return child;
+}
+
 /* States of Death (entity->state), named after the update function the dispatcher calls. */
 enum {
     DEATH_STATE_INTRO = 0,
@@ -459,17 +473,12 @@ void DeathIntroEffect_Update(struct EwramData_EntityData *entity)
             EntityAccelerateAndMoveY(entity, 0x80000);
             if (!(entity->timer & 3))
             {
-                struct EwramData_EntityData *spark = Entity_CreateObject(DeathBlinkEffect_Update);
+                struct EwramData_EntityData *spark = Death_CreateHelper(entity, DeathBlinkEffect_Update);
                 if (spark)
                 {
-                    spark->ext.deathHelper.ownerIndex = ENTITY_INDEX(entity);
-                    spark->scrollWithBg = 1;
-                    {
-                        register struct EwramData_EntityData *placed asm("r1") = spark; /* FAKEMATCH: pinned register */
-                        placed->posX.whole = entity->posX.whole;
-                        placed->posY.whole = entity->posY.whole;
-                        placed->subState = 0x18;
-                    }
+                    spark->posX.whole = entity->posX.whole;
+                    spark->posY.whole = entity->posY.whole;
+                    spark->subState = 0x18;
                 }
             }
             if (entity->timer == 0)
@@ -570,16 +579,6 @@ void DeathFloatingWeaponHitBox_Update(struct EwramData_EntityData *entity)
 #define DIV16(x) ((x) < 0 ? -(-(x) >> 16) : (x) >> 16)
 #define BOX(x, y) (((DIV16(x) - 8) & 0xFF) + (((DIV16(y) - 8) & 0xFF) << 8) + 0x10100000)
 
-#define SPAWN(fn)                                                                        \
-    {                                                                                    \
-        struct EwramData_EntityData *child = Entity_CreateObject(fn);                           \
-        if (child != NULL)                                                               \
-        {                                                                                \
-            child->ext.deathHelper.ownerIndex = ENTITY_INDEX(entity);        \
-            child->scrollWithBg = 1;                                                        \
-        }                                                                                \
-    }
-
 #define ANGLE(tx, ty) ArcTan2(DIV16(tx) - (s16)entity->posX.part16.integer, DIV16(ty) - ({ s32 py = (s16)entity->posY.part16.integer; py; }))
 /* Case 4 copy: posY value pinned to r2, so dx takes r3 and the ldrsh scratch is r1; otherwise r3
    joins the function-wide spill register set and the reload rotation drifts. */
@@ -628,7 +627,7 @@ void DeathFloatingWeapon_Update(struct EwramData_EntityData *entity)
             entity->posY.part16.integer = 0x64 - bg->yPos.part16.integer;
             entity->state = 1;
             entity->ext.deathWeapon.angle = 0x1000;
-            SPAWN(DeathFloatingWeaponWindow_Update);
+            Death_CreateHelper(entity, DeathFloatingWeaponWindow_Update);
             entity->hit.flags |= HIT_NO_DAMAGE;
         }
         else
@@ -637,7 +636,7 @@ void DeathFloatingWeapon_Update(struct EwramData_EntityData *entity)
             entity->posY.whole = parent->posY.whole;
             entity->state = 4;
         }
-        SPAWN(DeathFloatingWeaponHitBox_Update);
+        Death_CreateHelper(entity, DeathFloatingWeaponHitBox_Update);
         break;
     }
     case 1:
@@ -762,15 +761,12 @@ void DeathFloatingWeapon_Update(struct EwramData_EntityData *entity)
         {
             struct EwramData_EntityData *child;
             entity->subState = 0;
-            child = Entity_CreateObject(DeathWeaponTrail_Update);
+            child = Death_CreateHelper(entity, DeathWeaponTrail_Update);
             if (child != NULL)
             {
-                child->ext.deathHelper.ownerIndex = ENTITY_INDEX(entity);
-                child->scrollWithBg = 1;
-                { register struct EwramData_EntityData *c asm("r1") = child; /* FAKEMATCH: copy of the new child in r1 */
-                c->ext.deathWeapon.angle = entity->ext.deathWeapon.angle;
-                c->posX.whole = entity->posX.whole;
-                c->posY.whole = entity->posY.whole; }
+                child->ext.deathWeapon.angle = entity->ext.deathWeapon.angle;
+                child->posX.whole = entity->posX.whole;
+                child->posY.whole = entity->posY.whole;
             }
         }
     }
@@ -1248,16 +1244,6 @@ void Death_UpdateIntro(struct EwramData_EntityData *entity)
  * constant reloaded as in the target); case 3 uses its own block variable for
  * the radius. */
 
-static inline void SpawnChild(struct EwramData_EntityData *e, void *func)
-{
-    struct EwramData_EntityData *child = Entity_CreateObject(func);
-    if (child != NULL)
-    {
-        child->ext.deathHelper.ownerIndex = ENTITY_INDEX(e);
-        child->scrollWithBg = 1;
-    }
-}
-
 static inline struct EwramData_EntityData *Player(void) { return gEwramData->playerState.player; }
 
 /**
@@ -1330,9 +1316,7 @@ void Death_UpdateFirstPhase(struct EwramData_EntityData *e)
     case 3:
     {
         s16 angle = RandomNumberGenerator();
-        s32 rr = RandomNumberGenerator();
-        do { rr &= 0xF; } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
-        do { rr += 0x20; } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
+        s16 rr = (RandomNumberGenerator() & 0xF) + 0x20;
         vx = rr * Sin(angle + 0x4000);
         vy = rr * Sin(angle);
         x = (((s16)e->posX.part16.integer - 0xC) << 16) + vx;
@@ -1356,7 +1340,7 @@ void Death_UpdateFirstPhase(struct EwramData_EntityData *e)
         break;
     case 5:
         if (!(e->ext.deathFloatingWeapon.timer & 0xF))
-            SpawnChild(e, DeathPillar_Update);
+            Death_CreateHelper(e, DeathPillar_Update);
         if (e->ext.deathFloatingWeapon.timer != 0)
         {
             e->ext.deathFloatingWeapon.timer--;
@@ -1394,7 +1378,7 @@ void Death_UpdateFirstPhase(struct EwramData_EntityData *e)
         s32 t = e->timer + 1;
         e->timer = t;
         if (!(t & (gEwramData->gameState.difficultyMode == 0 ? 0x7F : 0x3F)))
-            SpawnChild(e, DeathBlade_Update);
+            Death_CreateHelper(e, DeathBlade_Update);
     }
     if (e->ext.death.flags & 1)
     {
@@ -1405,16 +1389,6 @@ void Death_UpdateFirstPhase(struct EwramData_EntityData *e)
 }
 
 /* Death_UpdateWeaponTransition: scythe boss phase - glide to the screen centre, then play the swing animation and spawn two scythes. */
-
-static inline struct EwramData_EntityData *SpawnScythe(struct EwramData_EntityData *entity)
-{
-    struct EwramData_EntityData *child = Entity_CreateObject(DeathWeapon_Update);
-    if (child == NULL)
-        return NULL;
-    child->ext.deathHelper.ownerIndex = ENTITY_INDEX(entity);
-    child->scrollWithBg = 1;
-    return child;
-}
 
 /**
  * @brief Transition state (2): move toward the center position, animate and
@@ -1473,8 +1447,8 @@ void Death_UpdateWeaponTransition(struct EwramData_EntityData *entity)
             if ((u16)(*(u16 *)&entity->animStep & mask) == 0x30)
             {
                 PlaySong(0x124);
-                a = SpawnScythe(entity);
-                b = SpawnScythe(entity);
+                a = Death_CreateHelper(entity, DeathWeapon_Update);
+                b = Death_CreateHelper(entity, DeathWeapon_Update);
                 b->ext.deathWeapon.primaryIndex = ENTITY_INDEX(a);
                 b->ext.deathWeapon.mirror = 1;
             }
@@ -1853,16 +1827,6 @@ void Death_UpdateWallAttack(struct EwramData_EntityData *entity)
 }
 
 /* Death_UpdateDeath: boss death sequence (flash, debris parts) */
-static inline struct EwramData_EntityData *SpawnPart(struct EwramData_EntityData *owner, EntityFunc func)
-{
-    struct EwramData_EntityData *c = Entity_CreateObject(func);
-    if (c == NULL)
-        return NULL;
-    c->ext.deathHelper.ownerIndex = ENTITY_INDEX(owner);
-    c->scrollWithBg = 1;
-    return c;
-}
-
 struct Flags58 { u8 lo:5; u8 bit5:1; u8 hi:2; };
 
 /**
@@ -1899,7 +1863,7 @@ s32 Death_UpdateDeath(struct EwramData_EntityData *entity)
         px = &entity->posX.part16.integer;
         for (; i >= 0; i--)
         {
-            child = SpawnPart(entity, DeathDebris_Update);
+            child = Death_CreateHelper(entity, DeathDebris_Update);
             if (child != NULL)
             {
                 child->scrollWithBg = 0;
@@ -1913,7 +1877,7 @@ s32 Death_UpdateDeath(struct EwramData_EntityData *entity)
             }
         }
         entity->subState = 2;
-        SpawnPart(entity, DeathRewardEffect_Update);
+        Death_CreateHelper(entity, DeathRewardEffect_Update);
         flags->bit5 = 1;
         entity->timer = 0x10;
         break;
@@ -1947,8 +1911,6 @@ s32 Death_UpdateDeath(struct EwramData_EntityData *entity)
  */
 void EnemyDeathCreate(struct EwramData_EntityData *entity)
 {
-    struct EwramData_EntityData *child;
-    struct EwramData_EntityData *first;
     struct BgLayerState *bg;
     u8 frozen;
 
@@ -1968,12 +1930,7 @@ void EnemyDeathCreate(struct EwramData_EntityData *entity)
     entity->spriteLayer = 0x13;
     Anim_StartIndexed(entity, 1, 2, 1);
     Anim_Update(entity);
-    first = Entity_CreateObject(DeathOverlay_Update);
-    if (first != NULL)
-    {
-        first->ext.deathHelper.ownerIndex = ENTITY_INDEX(entity);
-        first->scrollWithBg = 1;
-    }
+    Death_CreateHelper(entity, DeathOverlay_Update);
     frozen = GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW;
     if (frozen)
     {
@@ -1992,12 +1949,7 @@ void EnemyDeathCreate(struct EwramData_EntityData *entity)
         entity->posX.part16.integer = 0x80 - bg->xPos.part16.integer;
         entity->posY.part16.integer = 0x20 - bg->yPos.part16.integer;
         PlaySong(SONG_MUTE);
-        child = Entity_CreateObject(DeathIntroEffect_Update);
-        if (child != NULL)
-        {
-            child->ext.deathHelper.ownerIndex = ENTITY_INDEX(entity);
-            child->scrollWithBg = 1;
-        }
+        Death_CreateHelper(entity, DeathIntroEffect_Update);
     }
     else
     {
@@ -2006,12 +1958,7 @@ void EnemyDeathCreate(struct EwramData_EntityData *entity)
     }
     entity->objMode = 1;
     entity->hp = 0x98C;
-    child = Entity_CreateObject(DeathFloatingWeapon_Update);
-    if (child != NULL)
-    {
-        child->ext.deathHelper.ownerIndex = ENTITY_INDEX(entity);
-        child->scrollWithBg = 1;
-    }
+    Death_CreateHelper(entity, DeathFloatingWeapon_Update);
     Player_SetSelectedTarget(entity);
     gEwramData->gameState.stateFlags |= STATE_BOSS_FIGHT;
 }

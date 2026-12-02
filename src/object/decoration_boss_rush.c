@@ -587,20 +587,36 @@ void WreckingBallUpdate(struct EwramData_EntityData *entity)
         entity->timer++;
     }
     if (entity->accelX.whole > 0x2300) entity->accelX.whole = 0x2300;
-    if (entity->spawnParam1 != 0) {
-        u32 *base = gEwramData->gameState.gameFlagsTail;
-        u32 *word = ({ s32 o_ = (entity->spawnParam1 >> 5) * 4; u32 *b_ = gEwramData->gameState.gameFlagsTail; (u32 *)((u8 *)b_ + o_); });
+    if (entity->spawnParam1 != 0)
+    {
+        struct EwramData *ew = gEwramData;
+        s32 offset = (entity->spawnParam1 >> 5) * sizeof(u32);
+        u8 *flags = (u8 *)ew->gameState.gameFlagsTail;
+        u32 *word = (u32 *)(flags + offset);
         u32 bit = 1 << (entity->spawnParam1 & 31);
-        if (!(*word & bit)) {
-            register s32 amplitude asm("r5"); /* FAKEMATCH: pinned register */
-            s32 threshold;
-            if (entity->spawnParam0 == 0) { amplitude = entity->accelX.whole; threshold = 0x2100; }
-            else { amplitude = entity->accelX.whole; threshold = 0x1200; }
-            if (amplitude > threshold && (u32)(entity->velX.whole - 0xAC01) <= 0x7FE) {
-                entity->velX.whole -= 0x40;
-                entity->accelX.whole = ({ register s32 t asm("r0") = amplitude - 0x100; t; }); /* FAKEMATCH: pinned register */
-                *word |= bit;
-            } } }
+
+        if (!(*word & bit))
+        {
+            if (entity->spawnParam0 == 0)
+            {
+                if (entity->accelX.whole > 0x2100 && (u32)(entity->velX.whole - 0xAC01) <= 0x7FE)
+                {
+                    entity->velX.whole -= 0x40;
+                    entity->accelX.whole -= 0x100;
+                    *word |= bit;
+                }
+            }
+            else
+            {
+                if (entity->accelX.whole > 0x1200 && (u32)(entity->velX.whole - 0xAC01) <= 0x7FE)
+                {
+                    entity->velX.whole -= 0x40;
+                    entity->accelX.whole -= 0x100;
+                    *word |= bit;
+                }
+            }
+        }
+    }
     if (entity->accelX.whole > 0)
     {
         entity->accelX.whole -= 4;

@@ -630,9 +630,12 @@ void WhiteDragonSegment_Update(struct EwramData_EntityData *entity)
     {
         struct SegmentFlags *visibility;
         u8 hidden = owner->hidden;
+        u8 palette;
+
         visibility = (struct SegmentFlags *)(ENTITY_RENDER_FLAGS_ADDRESS(entity));
         visibility->hidden = hidden;
-        do { entity->palette = owner->palette; } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
+        palette = owner->palette;
+        entity->palette = palette;
         if (STATE_WORD(owner)==0x102)
         {
             visibility->hidden = 0;

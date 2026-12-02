@@ -442,8 +442,6 @@ void Alastor_UpdateHitBoxes(struct EwramData_EntityData *entity)
 }
 
 /* Alastor horizontal rush, braking turn, rising slash and recovery. */
-static inline u16 SubtractMargin(s32 distance,s32 margin) { return distance-margin; }
-static inline u16 Clamp(u16 d) { register u32 r_ asm("r1"); /* FAKEMATCH: result in r1 */ r_ = d; asm("" :: "r"(d)); /* FAKEMATCH: narrowed value in its own register */ if((s16)r_<0) r_ = 0; return r_; }
 /**
  * @brief Attack state (3): rush horizontally, brake and rotate; if the
  * target is in the upper test box, reverse into a rising attack with
@@ -455,21 +453,19 @@ void Alastor_UpdateRushAttack(struct EwramData_EntityData *entity)
     {
         case 0:
         {
-            s32 speed;
-            s32 acceleration;
-            s32 margin;
             s16 distance;
-            entity->velX.whole=(speed=0x40000);
-            entity->accelX.whole=(acceleration=-0x4000);
+            entity->velX.whole=0x40000;
+            entity->accelX.whole=-0x4000;
             entity->velY.whole=0xA000;
             if(!entity->flipX)
             {
-                entity->velX.whole=-speed;
-                entity->accelX.whole=-acceleration;
+                entity->velX.whole=-entity->velX.whole;
+                entity->accelX.whole=-entity->accelX.whole;
             }
             entity->subState++;
-            margin=RandomNumberGenerator()%64+16;
-            distance=Clamp(SubtractMargin(ABS(Entity_GetTargetDistanceX(entity)),margin));
+            distance=ABS(Entity_GetTargetDistanceX(entity))-(RandomNumberGenerator()%64+16);
+            if(distance<0)
+                distance=0;
             entity->timer=ABS(distance/(s16)entity->velX.part16.integer);
             PlaySong(0x86);
             break;

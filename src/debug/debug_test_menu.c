@@ -245,53 +245,44 @@ s32 DebugTestMenu_StartGame(void)
     return -1;
 }
 
-static inline void DebugTestMenu_WrapEnemyValue(s32 value, s32 max, s16 *dst, s32 wrapTo)
+/**
+ * @brief Change a menu value by one with the inc / dec keys and wrap it to
+ * min..max.
+ */
+static inline void DebugTestMenu_AdjustValue(u32 incKey, u32 decKey, s16 *value, s16 min, s16 max)
 {
-    if (value > max)
-    {
-        *dst = wrapTo;
-    }
-    else if (value < 0)
-    {
-        *dst = max;
-    }
+    if (gEwramData->inputData.repeatedInput & incKey)
+        *value += 1;
+    else if (gEwramData->inputData.repeatedInput & decKey)
+        *value -= 1;
+
+    if (*value > max)
+        *value = min;
+    else if (*value < min)
+        *value = max;
 }
 
-static inline s32 DebugTestMenu_AdjustEnemySelection(s16 *value)
+/**
+ * @brief DebugTestMenu_AdjustValue with a second pair of keys that change the
+ * value by ten.
+ */
+static inline void DebugTestMenu_AdjustValueFast(u32 incKey, u32 decKey, u32 inc10Key, u32 dec10Key,
+                                                 s16 *value, s16 min, s16 max)
 {
-    s32 zero;
-    s32 max;
-    u16 var;
-    u32 upKey;
-    u32 rightKey;
-
-    var = (&gEwramData->debugMenuWork)->selection;
-    upKey = 0x40;
-    do { /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
-        zero = 0;
-    } while(0);
-    max = 0x70;
-
-    if (gEwramData->inputData.repeatedInput & upKey) // KEY_UP
-    {
+    if (gEwramData->inputData.repeatedInput & incKey)
         *value += 1;
-    }
-    else if (gEwramData->inputData.repeatedInput & (upKey << 1)) // KEY_DOWN
-    {
+    else if (gEwramData->inputData.repeatedInput & decKey)
         *value -= 1;
-    }
 
-    if (gEwramData->inputData.repeatedInput & (rightKey = 0x10)) // KEY_RIGHT
-    {
+    if (gEwramData->inputData.repeatedInput & inc10Key)
         *value += 10;
-    }
-    if (gEwramData->inputData.repeatedInput & (rightKey << 1)) // KEY_LEFT
-    {
+    if (gEwramData->inputData.repeatedInput & dec10Key)
         *value -= 10;
-    }
 
-    DebugTestMenu_WrapEnemyValue(*value, max, value, zero);
-    return var;
+    if (*value > max)
+        *value = min;
+    else if (*value < min)
+        *value = max;
 }
 
 /**
@@ -302,9 +293,12 @@ static inline s32 DebugTestMenu_AdjustEnemySelection(s16 *value)
 s32 DebugTestMenu_HandleEnemySelectInput(void)
 {
     u8 pad[0x40];
+    s16 *selection;
     s16 prevEnemy;
 
-    prevEnemy = DebugTestMenu_AdjustEnemySelection(&(&gEwramData->debugMenuWork)->selection);
+    selection = &(&gEwramData->debugMenuWork)->selection;
+    prevEnemy = (&gEwramData->debugMenuWork)->selection;
+    DebugTestMenu_AdjustValueFast(0x40, 0x80, 0x10, 0x20, selection, 0, 0x70); // UP, DOWN, RIGHT, LEFT
 
     if (prevEnemy != (&gEwramData->debugMenuWork)->selection)
     {
@@ -575,81 +569,6 @@ const struct DebugSoundCategory sDebugSoundCategories[] = {
     }
 };
 
-static inline void DebugTestMenu_WrapToRange(s32 value, s32 max, s16 *dst, s32 min)
-{
-    if (value > max)
-    {
-        *dst = min;
-    }
-    else if (value < min)
-    {
-        *dst = max;
-    }
-}
-
-static inline void DebugTestMenu_WrapValue(s32 value, s32 max, s16 *dst, s32 wrapTo)
-{
-    if (value > max)
-    {
-        *dst = wrapTo;
-    }
-    else if (value < 0)
-    {
-        *dst = max;
-    }
-}
-
-static inline void DebugTestMenu_AdjustSoundId(const struct DebugSoundCategory *entry, u32 rightKey, s16 *value)
-{
-    s32 min;
-    s32 max;
-
-    min = entry->minSoundId;
-    max = entry->maxSoundId;
-
-    if (gEwramData->inputData.repeatedInput & rightKey) // KEY_RIGHT
-    {
-        *value += 1;
-    }
-    else if (gEwramData->inputData.repeatedInput & (rightKey << 1)) // KEY_LEFT
-    {
-        *value -= 1;
-    }
-
-    if (gEwramData->inputData.repeatedInput & (rightKey << 4)) // KEY_R
-    {
-        *value += 10;
-    }
-    if (gEwramData->inputData.repeatedInput & (rightKey << 5)) // KEY_L
-    {
-        *value -= 10;
-    }
-
-    DebugTestMenu_WrapToRange(*value, max, value, min);
-}
-
-static inline void DebugTestMenu_AdjustSoundCategory(u32 upKey, s16 *value)
-{
-    s32 zero;
-    s32 max;
-
-    do { /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
-        zero = 0;
-    } while(0);
-    max = 2;
-
-    if (gEwramData->inputData.repeatedInput & upKey) // KEY_UP
-    {
-        *value += 1;
-    }
-    else if (gEwramData->inputData.repeatedInput & (upKey >> 1)) // KEY_DOWN
-    {
-        *value -= 1;
-    }
-
-    DebugTestMenu_WrapValue(*value, max, value, zero);
-}
-
 /**
  * @brief SDTEST entry: pick BGM/EFF1/VOICE with Up/Down, change the id within
  * the category range, A plays it and B stops audio.
@@ -671,10 +590,13 @@ s32 DebugTestMenu_SoundTest(void)
             }
             /* fallthrough */
         case 1:
-            DebugTestMenu_AdjustSoundCategory(0x80, &(&gEwramData->debugMenuWork)->selection);
+            DebugTestMenu_AdjustValue(0x80, 0x40, &(&gEwramData->debugMenuWork)->selection, 0, 2); // DOWN, UP
             selected = (&gEwramData->debugMenuWork)->selection;
             entries = sDebugSoundCategories;
-            DebugTestMenu_AdjustSoundId(&entries[selected], 0x10, &(&gEwramData->debugMenuWork)->entryValues[(&gEwramData->debugMenuWork)->selection]);
+            // RIGHT, LEFT, R, L
+            DebugTestMenu_AdjustValueFast(0x10, 0x20, 0x100, 0x200,
+                &(&gEwramData->debugMenuWork)->entryValues[(&gEwramData->debugMenuWork)->selection],
+                entries[selected].minSoundId, entries[selected].maxSoundId);
             if (gEwramData->inputData.newInput & 1)
             {
                 PlaySong((&gEwramData->debugMenuWork)->entryValues[(&gEwramData->debugMenuWork)->selection]);

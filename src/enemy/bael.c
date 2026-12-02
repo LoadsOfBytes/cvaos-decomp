@@ -480,6 +480,12 @@ void Bael_UpdateActive(struct EwramData_EntityData *entity)
     }
 }
 
+static inline void Bael_SetStage(struct EwramData_EntityData *entity, u8 stage)
+{
+    entity->timer = 0;
+    entity->stage = stage;
+}
+
 /**
  * @brief Accelerate and rotate toward the sampled side, emit effects and count
  * completed charges in the linked head.
@@ -488,7 +494,7 @@ void Bael_UpdateCharge(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *part = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     s32 work = entity->stage;
-    s32 reset;
+
     switch (work)
     {
         case 0:
@@ -501,14 +507,10 @@ void Bael_UpdateCharge(struct EwramData_EntityData *entity)
         case 1:
         {
             u32 timer;
-            reset = entity->posX.whole;
-            /* Keep the pre-movement coordinate in r4 across collision handling.
-             * Reusing reset below also preserves the later zero's lifetime. */
-            {
-                register s32 oldX asm("r4") = reset; /* FAKEMATCH: pinned register */
-                Entity_Walk(entity, entity->ext.wheel.speed, sBaelWalkProfile, 6);
-                Bael_RestoreXAtProbe(entity, oldX);
-            }
+            s32 oldX = entity->posX.whole;
+
+            Entity_Walk(entity, entity->ext.wheel.speed, sBaelWalkProfile, 6);
+            Bael_RestoreXAtProbe(entity, oldX);
             if (entity->ext.wheel.direction)
             {
                 entity->ext.wheel.speed += 0x1998;
@@ -556,33 +558,23 @@ void Bael_UpdateCharge(struct EwramData_EntityData *entity)
             }
             if (--entity->timer == 0xFF)
             {
-                s32 direction = entity->ext.wheel.direction;
-                if (direction != 0)
-                    direction = 1;
-                entity->ext.wheel.direction = direction;
-                /* Initialize the reset value before the state store: agbcc must
-                 * retain this ordering to reproduce the original ROM. */
-                {
-                    s32 next = entity->stage + 1;
-                    reset = 0;
-                    entity->stage = next;
-                }
+                if (entity->ext.wheel.direction)
+                    entity->ext.wheel.direction = 1;
+                else
+                    entity->ext.wheel.direction = 0;
+                Bael_SetStage(entity, entity->stage + 1);
                 entity->timer = 32;
+                if ((u32)(s8)part->ext.bael.chargeCount >= (u32)RandomNumberGenerator() % 5 + 1)
                 {
-                    s32 count = (s8)part->ext.bael.chargeCount;
-                    if ((u32)count >= (u32)RandomNumberGenerator() % 5 + 1)
-                    {
-                        s32 zero = reset;
-                        entity->subState = zero;
-                        entity->stage = zero;
-                        entity->accelX.whole = zero;
-                        entity->velX.whole = zero;
-                        entity->accelY.whole = zero;
-                        entity->velY.whole = zero;
-                        entity->ext.wheel.speed = (s32)entity->ext.wheel.speed / 2;
-                        part->ext.bael.chargeCount = zero;
-                        entity->timer = zero;
-                    }
+                    entity->subState = 0;
+                    entity->stage = 0;
+                    entity->accelX.whole = 0;
+                    entity->velX.whole = 0;
+                    entity->accelY.whole = 0;
+                    entity->velY.whole = 0;
+                    entity->ext.wheel.speed = (s32)entity->ext.wheel.speed / 2;
+                    part->ext.bael.chargeCount = 0;
+                    entity->timer = 0;
                 }
             }
             break;

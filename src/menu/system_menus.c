@@ -46,9 +46,7 @@ void AbilityMenu_Open(struct EwramData_EntityData *page)
     s32 i;
 
     MenuPage_Reset(page);
-    do /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
-        page->ext.menuList.count = 6;
-    while (0);
+    page->ext.menuList.count = 6;
     Text12_SetupTileRegion(4, 0xD, 0x3200, 0x1F, 4);
     AbilityMenu_PrintSelectedName(page);
     for (i = 0; i < page->ext.menuList.count >> 1; i++)
@@ -59,7 +57,7 @@ void AbilityMenu_Open(struct EwramData_EntityData *page)
     for (i = 0; i < page->ext.menuList.count; i++)
     {
         s32 odd;
-        s32 x;
+        u16 x;
         u16 yy;
 
         odd = i & 1;

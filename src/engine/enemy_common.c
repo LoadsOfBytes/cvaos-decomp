@@ -336,12 +336,13 @@ static inline void SpawnFragment(s32 x, s32 y, s32 frame)
 static inline s32 FlashValue(s32 index)
 {
     s8 values[40];
-    s16 bound = index;
-    /* Same inline: the loop note of the do-while stops
-       regmove from moving the test onto the copy. */
-    do { memcpy(values, sEntityVisibilityPattern, sizeof(values)); } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
-    if (index > 39) return 0;
-    return values[bound];
+
+    if (index < 0)
+        return 0;
+    memcpy(values, sEntityVisibilityPattern, sizeof(values));
+    if (index > 39)
+        return 0;
+    return values[index];
 }
 /**
  * @brief Emit a random fragment every fourth timer tick, apply the visibility
@@ -1007,13 +1008,11 @@ s32 Entity_IsFacingTarget(struct EwramData_EntityData *entity)
     s32 result = 0;
     struct EwramData_EntityData *target;
     s32 targetX;
-    register s32 selfX asm("r3"); /* FAKEMATCH: pinned register */
 
     if (entity->enemyFlags & 4)
     {
         target = gEwramData->playerState.player;
         targetX = target->posX.whole;
-        selfX = entity->posX.whole;
     }
     else if (!gEwramData->gameState.linkPlay)
     {
@@ -1021,25 +1020,20 @@ s32 Entity_IsFacingTarget(struct EwramData_EntityData *entity)
         if (target == NULL)
         {
             targetX = entity->posX.whole;
-            selfX = targetX;
         }
         else
         {
             targetX = target->posX.whole;
-            selfX = entity->posX.whole;
         }
     }
     else
     {
         target = gEwramData->playerState.linkTargetProxy;
         targetX = target->posX.whole;
-        selfX = entity->posX.whole;
     }
-    {
-        s32 x = selfX;
-        if (targetX != x && ((x < targetX && entity->flipX) || (selfX > targetX && !entity->flipX)))
-            result = 1;
-    }
+    if (targetX != entity->posX.whole
+        && ((entity->posX.whole < targetX && entity->flipX) || (entity->posX.whole > targetX && !entity->flipX)))
+        result = 1;
     return result;
 }
 
@@ -1115,11 +1109,13 @@ s16 Entity_GetTargetDistanceY(struct EwramData_EntityData *entity)
 static inline s32 FlashValue2(s32 index)
 {
     s8 values[40];
-    s16 bound = index;
-    /* The loop note of the do-while stops regmove from moving the test onto the copy. */
-    do { memcpy(values, sEntityVisibilityPattern, sizeof(values)); } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
-    if (index > 39) return 0;
-    return values[bound];
+
+    if (index < 0)
+        return 0;
+    memcpy(values, sEntityVisibilityPattern, sizeof(values));
+    if (index > 39)
+        return 0;
+    return values[index];
 }
 /**
  * @brief Run fragment death with caller-supplied emission interval and fixed-

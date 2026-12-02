@@ -360,9 +360,7 @@ void ElevatorCreate(struct EwramData_EntityData *entity)
 {
     s32 i;
     s32 j;
-    u32 py;
-    s32 t;
-    const s16 *tbl;
+    s16 y;
     struct EwramData_EntityData *e;
     struct BgLayerState *bg;
 
@@ -374,28 +372,18 @@ void ElevatorCreate(struct EwramData_EntityData *entity)
     entity->spriteLayer = 0x11;
     Anim_StartIndexed(entity, 0, 0, 1);
     Anim_Update(entity);
-    t = GetEntityRoomYPositionInteger(gEwramData->playerState.player) << 16;
-    i = 0;
-    if (sElevatorFloorY[0] + 0x20 >= ({ py = (u32)t >> 16; t >> 16; }))
+    y = GetEntityRoomYPositionInteger(gEwramData->playerState.player);
+    for (i = 0; i <= 2; i++)
     {
-        entity->subState = i;
-        do { tbl = sElevatorFloorY; } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
-    }
-    else
-    {
-    next:
-        i++;
-        do { tbl = sElevatorFloorY; } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
-        if (i <= 2)
+        if (sElevatorFloorY[i] + 0x20 >= y)
         {
-            if (tbl[i] + 0x20 < (s16)py)
-                goto next;
             entity->subState = i;
+            break;
         }
     }
     bg = &gEwramData->bgInfo[1];
     entity->posX.part16.integer = 0x78 - bg->xPos.part16.integer;
-    entity->posY.part16.integer = tbl[entity->subState] - bg->yPos.part16.integer;
+    entity->posY.part16.integer = sElevatorFloorY[entity->subState] - bg->yPos.part16.integer;
     Player_RegisterSolidObject(entity, (void *)sElevatorSolidCallbacks);
     entity->roomActive = 1;
     e = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ElevatorFollower_Update);

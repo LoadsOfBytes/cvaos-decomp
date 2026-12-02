@@ -68,8 +68,12 @@ void Worm_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData
 void Worm_Init(struct EwramData_EntityData *root, s32 variant)
 {
     u16 matrix;
-    struct EwramData_EntityData *previous; register struct EwramData_EntityData *part asm("r5"); /* FAKEMATCH: loop pointers */
-    s32 spacing, tiles;
+    struct EwramData_EntityData *previous;
+    struct EwramData_EntityData *part;
+    s32 spacing;
+    s32 tiles;
+    s32 i;
+
     root->scrollWithBg = 1;
     matrix = ObjAffine_Alloc(1);
     if ((s16)matrix < 0)
@@ -85,35 +89,36 @@ void Worm_Init(struct EwramData_EntityData *root, s32 variant)
     spacing = 0xA0000;
     if (root->flipX)
         spacing = -spacing;
-    {
-    s32 i = 0;
-    for (; i <= 3;)
+    for (i = 0; i < 4; i++)
     {
         part = Entity_CreateObject(WormSegment_Update);
         if (part == NULL)
-            goto fail;
+        {
+            root->ext.worm.aggressive = 1;
+            root->state = 4;
+            return;
+        }
         matrix = ObjAffine_Alloc(1);
         if ((s16)matrix < 0)
-            goto fail;
         {
-            u8 slot = ENTITY_INDEX(part);
-            previous->ext.worm.nextIndex = slot;
+            root->ext.worm.aggressive = 1;
+            root->state = 4;
+            return;
         }
+        previous->ext.worm.nextIndex = ENTITY_INDEX(part);
         part->affineIndex = matrix;
         part->affine = 1;
-        i++;
-        part->ext.worm.wavePhase = i << 12;
+        part->ext.worm.wavePhase = (i + 1) << 12;
         part->ext.worm.root = root;
         part->ext.worm.previous = previous;
-        part->ext.worm.segmentIndex = i;
+        part->ext.worm.segmentIndex = i + 1;
         part->posX.whole = previous->posX.whole + spacing;
         part->posY.whole = previous->posY.whole;
         part->scrollWithBg = 1;
         Worm_SettleOnGround(part);
-        { u8 t_ = root->enemyId; register u8 *d_ asm("r1") = &part->enemyId; *d_ = t_; } /* FAKEMATCH: address in r1 */
+        part->enemyId = root->enemyId;
         Enemy_ResetFromTemplate(part);
         previous = part;
-    }
     }
     Enemy_ResetFromTemplate(root);
     root->drawFunc = Worm_Draw;
@@ -136,16 +141,7 @@ void Worm_Init(struct EwramData_EntityData *root, s32 variant)
     if (root->ext.worm.variant == 0)
         Hit_Enable(root, 8, Worm_DamagePlayerOnContact, Worm_OnHit);
     else
-    {
-        if (0)
-        {
-        fail:
-            root->ext.worm.aggressive = 1;
-            root->state = 4;
-            return;
-        }
         Hit_Enable(root, 8, PoisonWorm_DamagePlayerOnContact, Worm_OnHit);
-    }
     HitBox_SetBodyRaw(root, 0x1010F8F8);
     HitBox_SetAttackRaw(root, 0x1010F8F8);
 }
@@ -187,32 +183,23 @@ void Worm_FollowGround(struct EwramData_EntityData *entity)
 /* Probe up to four vertical offsets and adjust entity Y on the first hit. */
 void Worm_SettleOnGround(struct EwramData_EntityData *entity)
 {
-    s32 offset = 0xFFF8;
+    s16 offset = -8;
     if (!gEwramData->gameState.bestiaryPreview)
     {
         s32 i = 0;
-        s16 *posY = (s16 *)&entity->posY.part16.integer;
+        u16 *posY = &entity->posY.part16.integer;
         for (; i <= 3; i++)
         {
             u16 x = GetEntityRoomXPositionInteger(entity);
             u16 y = GetEntityRoomYPositionInteger(entity);
-            s32 gap;
-            s32 probeOffset;
-            s32 signedX = (s16)x;
-            { s32 signedY = (s16)y;
-            offset = (s16)offset;
-            probeOffset = offset;
-            probeOffset += 10;
-            signedY += probeOffset;
-            gap = Collision_GetPushUp(signedX, signedY); }
+            s16 gap = Collision_GetPushUp((s16)x, (s16)y + 10 + offset);
+
             if (gap != 0)
             {
-                register s32 correction asm("r0") = offset + 2; /* FAKEMATCH: pinned register */
-                correction = gap + correction;
-                *posY = correction + *posY;
+                *posY += gap + (offset + 2);
                 break;
             }
-            offset = (u16)(offset + 16);
+            offset += 16;
         }
     }
 }
@@ -428,7 +415,6 @@ void Worm_Update(struct EwramData_EntityData *entity)
     struct HitResult result;
     s32 zero = 0;
     s32 angle = 0;
-    u32 n;
     struct EwramData *ew;
 
     if (entity->state)
@@ -450,26 +436,25 @@ void Worm_Update(struct EwramData_EntityData *entity)
     case 0:
         entity->state = 0;
     case 1:
-        { register u32 raw_ asm("r0") = *(vu8 *)&entity->ext.worm.turnTimer; u8 t_; n = raw_; t_ = raw_; /* FAKEMATCH: pinned register */
-        if (n)
+        if (entity->ext.worm.turnTimer)
         {
             entity->state = 2;
-            if (n == 4)
+            if (entity->ext.worm.turnTimer == 4)
             {
                 if (entity->ext.worm.crawlDir)
                     entity->ext.worm.crawlDir = 0;
                 else
                     entity->ext.worm.crawlDir = 1;
             }
-            entity->ext.worm.turnTimer=t_-1;
+            entity->ext.worm.turnTimer--;
             break;
-        } }
+        }
         if (!Target_IsInRect((s16)(entity->posX.part16.integer - 0xA0), (s16)(entity->posY.part16.integer - 0x3C), 0x140, 0x78))
             entity->ext.worm.crawlDir = RandomNumberGenerator() & 1;
         else if (!(ew = gEwramData)->playerState.enemyTarget)
             entity->ext.worm.crawlDir = RandomNumberGenerator() & 1;
         else if (CurV(ew)->posX.whole < entity->posX.whole)
-            entity->ext.worm.crawlDir = n;
+            entity->ext.worm.crawlDir = 0;
         else
             entity->ext.worm.crawlDir = 1;
         entity->state = 2;

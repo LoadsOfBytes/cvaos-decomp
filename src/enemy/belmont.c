@@ -971,19 +971,16 @@ void BelmontPowerParticle_Update(struct EwramData_EntityData *entity)
         entity->posY.part16.integer += step;
     else
         entity->posY.part16.integer -= step;
-    {
-        s32 ownX = (s16)entity->posX.part16.integer;
-        s32 ownerX = (s16)owner->posX.part16.integer;
-
-        /* The Y window uses this particle's position before movement,
-         * minus 32, rather than the owner's Y coordinate. */
-        if ((ownX < ownerX + 4 && ownX > ownerX - 4) ||
-            ((s16)entity->posY.part16.integer < (s16)initialYMinus32 + 4 &&
-             (s16)entity->posY.part16.integer > (s16)initialYMinus32 - 4))
-            do { EntityDelete(entity); } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
-        else if (--entity->timer == 255)
-            EntityDelete(entity);
-    }
+    /* The Y window uses this particle's position before movement, minus 32,
+     * rather than the owner's Y coordinate. */
+    if ((s16)entity->posX.part16.integer < (s16)owner->posX.part16.integer + 4
+        && (s16)entity->posX.part16.integer > (s16)owner->posX.part16.integer - 4)
+        EntityDelete(entity);
+    else if ((s16)entity->posY.part16.integer < (s16)initialYMinus32 + 4
+        && (s16)entity->posY.part16.integer > (s16)initialYMinus32 - 4)
+        EntityDelete(entity);
+    else if (--entity->timer == 255)
+        EntityDelete(entity);
 }
 
 /**

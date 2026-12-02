@@ -537,8 +537,7 @@ s32 BaloreHand_FadeIn(struct EwramData_EntityData *entity)
 
         entity->timer--;
         pal = entity->basePalette;
-        /* the original reloads the decremented counter */
-        level = (*(volatile u8 *)&entity->timer >> 3) + 8; /* FAKEMATCH: volatile read forces the reload of the original */
+        level = entity->timer / 8 + 8;
         idx = pal - 10;
         if (gEwramData->gameState.sharedObjPaletteVariants[idx] != level)
         {
@@ -580,7 +579,7 @@ s32 BaloreHand_UpdateSwipe(struct EwramData_EntityData *entity)
         if (entity->timer != 0)
         {
             entity->timer--;
-            UNK_51C(entity)->animationIndex = (*(volatile u8 *)&entity->timer >> 4) + 0x2E; /* FAKEMATCH: volatile read forces the reload of the original */
+            UNK_51C(entity)->animationIndex = entity->timer / 16 + 0x2E;
         }
         if (BaloreHand_SteerToPoint(entity, sBaloreHandSteeringParams2))
         {
@@ -607,7 +606,7 @@ s32 BaloreHand_UpdateSwipe(struct EwramData_EntityData *entity)
         if (entity->timer != 0)
         {
             entity->timer--;
-            UNK_51C(entity)->animationIndex = (*(volatile u8 *)&entity->timer >> 4) + 0x2E; /* FAKEMATCH: volatile read forces the reload of the original */
+            UNK_51C(entity)->animationIndex = entity->timer / 16 + 0x2E;
         }
         params = sBaloreHandSteeringParams3;
         if (BaloreHand_SteerToPoint(entity, params))
@@ -900,7 +899,7 @@ void BaloreHand_Update(struct EwramData_EntityData *entity)
         {
             entity->timer--;
             pal = entity->basePalette;
-            level = 15 - (*(volatile u8 *)&entity->timer >> 1); /* FAKEMATCH: volatile read forces the reload of the original */
+            level = 15 - entity->timer / 2;
             index = pal - 10;
             if (gEwramData->gameState.sharedObjPaletteVariants[index] != level)
             {
@@ -910,12 +909,9 @@ void BaloreHand_Update(struct EwramData_EntityData *entity)
         }
         if (BaloreHand_SteerToPoint(entity, sBaloreHandSteeringParams0))
         {
-            u16 old = body->ext.balore.flags;
-            register u32 newFlags asm("r1"); /* FAKEMATCH: result in the constant register */
-            newFlags = old | 32;
-            newFlags &= 0xFFE7;
-            body->ext.balore.flags = newFlags;
-            if (newFlags & 2)
+            u16 flags = body->ext.balore.flags | 32;
+            body->ext.balore.flags = flags & ~24;
+            if (body->ext.balore.flags & 2)
                 entity->state = 10;
             else
             {
@@ -1297,7 +1293,7 @@ void Balore_UpdateEnter(struct EwramData_EntityData *entity)
 
             entity->timer--;
             pal = entity->basePalette;
-            level = *(volatile u8 *)&entity->timer >> 3; /* FAKEMATCH: volatile read forces the reload of the original */
+            level = entity->timer / 8;
             idx = pal - 10;
             if (gEwramData->gameState.sharedObjPaletteVariants[idx] != level)
             {
@@ -1384,31 +1380,14 @@ void Balore_UpdateAttack(struct EwramData_EntityData *entity)
     switch (entity->subState)
     {
     case 0:
-        {
-            register EntityFunc callback asm("r0") = BaloreAffineEffect_Update; /* FAKEMATCH: pinned register */
-            effect = Entity_CreateObject(callback);
-        }
+        effect = SpawnAtEntity(BaloreAffineEffect_Update, entity);
         if (effect != NULL)
-        {
-            effect->posX.whole = entity->posX.whole;
-            effect->posY.whole = entity->posY.whole;
-            effect->scrollWithBg = 1;
             effect->ext.balorePart.body = entity;
-        }
-        {
-            EntityFunc callback = BaloreAffineEffect_Update;
-            effect = Entity_CreateObject(callback);
-        }
+        effect = SpawnAtEntity(BaloreAffineEffect_Update, entity);
         if (effect != NULL)
         {
-            effect->posX.whole = entity->posX.whole;
-            effect->posY.whole = entity->posY.whole;
-            effect->scrollWithBg = 1;
-            {
-                register struct EwramData_EntityData *child asm("r1") = effect; /* FAKEMATCH: pinned register */
-                child->subState = 1;
-                child->ext.balorePart.body = entity;
-            }
+            effect->subState = 1;
+            effect->ext.balorePart.body = entity;
         }
         PlaySong(0x1D5);
         entity->defense = 10;
@@ -1421,14 +1400,9 @@ void Balore_UpdateAttack(struct EwramData_EntityData *entity)
             entity->timer--;
             break;
         }
-        effect = Entity_CreateObject(BaloreEmitter_Update);
+        effect = SpawnAtEntity(BaloreEmitter_Update, entity);
         if (effect != NULL)
-        {
-            effect->posX.whole = entity->posX.whole;
-            effect->posY.whole = entity->posY.whole;
-            effect->scrollWithBg = 1;
             effect->ext.balorePart.body = entity;
-        }
         entity->subState = 2;
         break;
     case 2:
@@ -1449,7 +1423,7 @@ void Balore_UpdateAttack(struct EwramData_EntityData *entity)
  */
 s32 Balore_UpdateDeath(struct EwramData_EntityData *entity)
 {
-    s32 one;
+    u16 flipY;
     struct EwramData_EntityData *fx;
     s32 a;
     u8 b;
@@ -1492,17 +1466,16 @@ s32 Balore_UpdateDeath(struct EwramData_EntityData *entity)
         
         break;
     case 3:
-        one = 0;
         if (entity->timer & 1)
         {
-             x = ((s16)entity->posX.part16.integer - 0x10) << 16; 
+            x = ((s16)entity->posX.part16.integer - 0x10) << 16;
             y = ((s16)entity->posY.part16.integer - 0x10) << 16;
-             fx = Effect_SpawnShared(x, y, 0xD, 8);
+            fx = Effect_SpawnShared(x, y, 0xD, 8);
             if (fx != NULL)
             {
-                s32 r = RandomNumberGenerator();
-                one = 1; fx->flipX = r & one;
-                fx->flipY = RandomNumberGenerator() & one; asm("" :: "r"(one)); /* FAKEMATCH: one stays live, so ands binds to the RNG result */
+                fx->flipX = RandomNumberGenerator() & 1;
+                flipY = RandomNumberGenerator() & 1;
+                fx->flipY = flipY;
             }
         }
         if (entity->timer)
@@ -1516,7 +1489,7 @@ s32 Balore_UpdateDeath(struct EwramData_EntityData *entity)
     case 4:
         if (entity->timer > 0x20)
         {
-             x = ((s16)entity->posX.part16.integer - 0x15) << 16; 
+            x = ((s16)entity->posX.part16.integer - 0x15) << 16;
             y = ((s16)entity->posY.part16.integer - 9) << 16;
             fx = Effect_SpawnShared(x, y, 0xF, 7);
             if (fx != NULL)
@@ -1526,11 +1499,9 @@ s32 Balore_UpdateDeath(struct EwramData_EntityData *entity)
                 fx->velY.whole = entity->timer * Sin(a) / 32;
                 fx->accelX.whole = fx->velX.whole / 32;
                 fx->accelY.whole = fx->velY.whole / 32;
-                {
-                s32 r = RandomNumberGenerator();
-                one = 1; fx->flipX = r & one;
-                fx->flipY = RandomNumberGenerator() & one; asm("" :: "r"(one)); /* FAKEMATCH: one stays live, so ands binds to the RNG result */
-                }
+                fx->flipX = RandomNumberGenerator() & 1;
+                flipY = RandomNumberGenerator() & 1;
+                fx->flipY = flipY;
                 if (!(entity->timer & 7))
                     PlaySong(0x77);
             }
@@ -1542,7 +1513,7 @@ s32 Balore_UpdateDeath(struct EwramData_EntityData *entity)
             entity->timer--;
             {
                 u8 pal = entity->basePalette;
-                b = 7 - (*(vu8 *)&entity->timer >> 4);
+                b = 7 - entity->timer / 16;
                 idx = pal - 10;
                 if (gEwramData->gameState.sharedObjPaletteVariants[idx] != b)
                 {
@@ -1605,64 +1576,32 @@ void EnemyBaloreCreate(struct EwramData_EntityData *entity)
         EntityDelete(entity);
         return;
     }
-    {
-        register struct EwramData **ew asm("r0") = &gEwramData; /* FAKEMATCH: pinned register */
-        u8 flags = GAME_STATE_BYTE_8E(*ew);
-        u32 mask = GAME_STATE_BESTIARY_PREVIEW;
-        if (!(mask &= flags))
-            entity->posY.part16.integer -= 0x10;
-    }
+    if (!gEwramData->gameState.bestiaryPreview)
+        entity->posY.part16.integer -= 0x10;
     Anim_StartIndexed(entity, 0, 2, 1);
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 0x1E;
     entity->ext.balore.eyeAnim = 4;
     entity->ext.balore.scale = 0x10000;
-    part = Entity_CreateObject(BaloreEye_Update);
+    part = SpawnAtEntity(BaloreEye_Update, entity);
     if (part != NULL)
-    {
-        part->posX.whole = entity->posX.whole;
-        part->posY.whole = entity->posY.whole;
-        part->scrollWithBg = 1;
         part->ext.balorePart.body = entity;
-    }
-    part = Entity_CreateObject(BalorePart_Update);
+    part = SpawnAtEntity(BalorePart_Update, entity);
     if (part != NULL)
-    {
-        part->posX.whole = entity->posX.whole;
-        part->posY.whole = entity->posY.whole;
-        part->scrollWithBg = 1;
         part->ext.balorePart.body = entity;
-    }
-    part = Entity_CreateObject(BaloreBodyPart_Update);
+    part = SpawnAtEntity(BaloreBodyPart_Update, entity);
     if (part != NULL)
-    {
-        part->posX.whole = entity->posX.whole;
-        part->posY.whole = entity->posY.whole;
-        part->scrollWithBg = 1;
         part->ext.balorePart.body = entity;
-    }
     entity->flipX = 0;
+    if (gEwramData->gameState.bestiaryPreview)
     {
-        u8 flags = GAME_STATE_BYTE_8E(gEwramData);
-        u32 mask = GAME_STATE_BESTIARY_PREVIEW;
-        if (mask &= flags)
-        {
-            entity->state = BALORE_STATE_ANIM_ONLY;
-            return;
-        }
+        entity->state = BALORE_STATE_ANIM_ONLY;
+        return;
     }
     Hit_Enable(entity, 8, NULL, Balore_OnHit);
     HitBox_SetBodyRaw(entity, 0x1010F010);
-    {
-        u32 flags = entity->hit.flags;
-        u32 mask = 2;
-        mask |= flags;
-        {
-            register u32 next asm("r1") = 4; /* FAKEMATCH: pinned register */
-            mask |= next;
-        }
-        entity->hit.flags = mask;
-    }
+    entity->hit.flags |= HIT_NO_ATTACK;
+    entity->hit.flags |= HIT_NO_DAMAGE;
     Player_SetSelectedTarget(entity);
     gEwramData->gameState.stateFlags |= STATE_BOSS_FIGHT;
 }
@@ -1997,8 +1936,7 @@ void BaloreHandBHitBox_Update(struct EwramData_EntityData *entity)
 static inline void FadeIn(struct EwramData_EntityData *entity)
 {
     u8 pal = entity->basePalette;
-    /* Reload the byte counter after its decrement, as in the original. */
-    s32 level = (*(volatile u8 *)&entity->timer >> 1) + 8; /* FAKEMATCH: volatile read forces the reload of the original */
+    s32 level = entity->timer / 2 + 8;
     u8 index = pal - 10;
     if (gEwramData->gameState.sharedObjPaletteVariants[index] != level)
     {
@@ -2010,7 +1948,7 @@ static inline void FadeIn(struct EwramData_EntityData *entity)
 static inline void FadeOut(struct EwramData_EntityData *entity)
 {
     u8 pal = entity->basePalette;
-    u8 level = 15 - (*(volatile u8 *)&entity->timer >> 3); /* FAKEMATCH: volatile read forces the reload of the original */
+    u8 level = 15 - entity->timer / 8;
     u8 index = pal - 10;
     if (gEwramData->gameState.sharedObjPaletteVariants[index] != level)
     {

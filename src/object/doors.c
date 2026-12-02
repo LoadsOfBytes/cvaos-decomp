@@ -41,7 +41,6 @@ void Gate_Draw(struct EwramData_EntityData *e)
     u8 saved549;
     u32 savedFlip;
     s32 d;
-    s32 m;
 
     savedX = e->posX.whole;
     p549 = &e->animFrame;
@@ -58,11 +57,10 @@ void Gate_Draw(struct EwramData_EntityData *e)
         {
             e->affine = 1;
             ObjAffine_Set(0, Sin(e->ext.gate.openAngle), 0x10000, e->flipX ^ 1, 0, e->ext.gateDraw.affine[0]);
-            m = 0x1F;
-            e->affineIndex = ({ u32 b_ = e->ext.gateDraw.affine[0]; asm("" ::: "r0"); /* FAKEMATCH: forget r0 == mask so reload copies it from r8 */ b_; }) & m;
+            e->affineIndex = e->ext.gateDraw.affine[0];
             Sprite_Draw(e);
             ObjAffine_Set(0, Sin(e->ext.gate.openAngle + 0x4000), 0x10000, e->flipX, 0, e->ext.gateDraw.affine[1]);
-            e->affineIndex = e->ext.gateDraw.affine[1] & m;
+            e->affineIndex = e->ext.gateDraw.affine[1];
             d = (Sin(e->ext.gate.openAngle) << 5) - 0x10000;
             {
                 s32 v;
@@ -73,14 +71,15 @@ void Gate_Draw(struct EwramData_EntityData *e)
                     v = x + d;
                 e->posX.whole = v;
             }
+            *p549 = saved549 + 1;
         }
         else
         {
-            { u8 *q_ = ENTITY_RENDER_FLAGS_HIGH_ADDRESS(e); u8 f_ = *q_; register u32 m_ asm("r0") = ~0x10; m_ &= f_; *q_ = m_; /* FAKEMATCH: mask/result in r0 */ }
+            e->affine = 0;
             *p549 = saved549 + 2;
             Sprite_DrawEntity(e);
+            *p549 = saved549 + 1;
         }
-        *p549 = saved549 + 1;
     }
     Sprite_Draw(e);
     e->posX.whole = savedX;
@@ -998,28 +997,20 @@ void BarrierDoorUpdate(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case 0: {
-        register u32 flags asm("r1") = gEwramData->gameState.bossEventFlags; /* FAKEMATCH: pinned register */
-        u32 scratch = 1;
-        register u32 one asm("sl") = scratch; /* FAKEMATCH: pinned register */
-        { u32 test = one;
-          test &= flags;
-        if (test)
+        if (gEwramData->gameState.bossEventFlags & 1)
         {
             entity->state = 2;
             break;
-        }
         }
         if (!BgPalette_GetPendingFades())
         {
             BgPalette_StopColorFade();
             ObjPalette_StopColorFade();
         }
-        { s32 counter = entity->timer + 1;
-          entity->timer = counter;
-        if (counter & one)
+        entity->timer++;
+        if (entity->timer & 1)
         {
             Effect_SpawnShared(entity->posX.whole + RandomSigned(0x80000), entity->posY.whole + ((RandomNumberGenerator() % 0x30 - 0x30) << 16), 0x10, 5);
-        }
         }
         speed = 0x40000;
         fx = Effect_CreateFromTable(entity->posX.whole + RandomSigned(speed) + speed, entity->posY.whole + ((RandomNumberGenerator() % 0x30 - 0x30) << 16), RandomSigned(0x400) + 0x1000, RandomSigned(0x400), 7, 5);
@@ -1034,7 +1025,7 @@ void BarrierDoorUpdate(struct EwramData_EntityData *entity)
         BgPalette_StartColorFade(1, 1, 1, 0x4000, 0x10000, 0x10);
         ObjPalette_StartColorFade(1, 1, 1, 0x4000, 0x10000, 0x10);
         ew = gEwramData;
-        ew->playerState.pendingHitDamage = one;
+        ew->playerState.pendingHitDamage = 1;
         ew->playerState.hitReaction = 3;
         ew->playerState.hitSourceX = ew->playerState.player->posX.whole + 0x80000;
         ew->playerState.hitSourceY = ew->playerState.player->posY.whole;

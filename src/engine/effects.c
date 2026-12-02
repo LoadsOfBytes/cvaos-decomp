@@ -483,24 +483,31 @@ struct AfterimageFrame
 struct EwramData_EntityData *Afterimage_Create(struct EwramData_EntityData *entity, u16 delay, u8 count, s32 flags)
 {
     s32 gfx;
+    void *anim;
     void *anim2;
+    u8 *index;
     struct EwramData_EntityData *e;
     struct AfterimageFrame *p;
     s32 i;
 
     gfx = Sprite_GetTileSlot(entity);
-    { register void *anim asm("r6"); /* FAKEMATCH: anim in r6 */
-    { u8 *ix_ = &entity->spriteSlot; anim = gEwramData->spriteSlots[*ix_].sheet; }
+    index = &entity->spriteSlot;
+    anim = gEwramData->spriteSlots[*index].sheet;
     anim2 = anim;
     e = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Afterimage_Update);
     if (e == NULL)
         return NULL;
-    if (anim == NULL || (e->ext.afterimage.history.value = (s32)Heap_Alloc(0x31)) == 0)
+    if (anim == NULL)
     {
         EntityDelete(e);
         return NULL;
     }
-    Sprite_Attach(e, anim2, gfx, entity->palette); }
+    if ((e->ext.afterimage.history.value = (s32)Heap_Alloc(0x31)) == 0)
+    {
+        EntityDelete(e);
+        return NULL;
+    }
+    Sprite_Attach(e, anim2, gfx, entity->palette);
     e->animFrame = entity->animFrame;
     e->spriteLayer = entity->spriteLayer + 1;
     e->posX.part16.integer = (s16)GetEntityRoomXPositionIntegerWide(entity);

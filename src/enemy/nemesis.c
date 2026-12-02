@@ -285,10 +285,11 @@ void Nemesis_UpdateTurningAttack(struct EwramData_EntityData *entity)
         }
         if (entity->timer++ > frames / 2)
         {
+            u8 step;
+
             entity->timer = 0;
-            /* Re-read the remaining-pass byte after resetting the timer,
-             * as the original does; do not forward the earlier comparison. */
-            entity->ext.nemesis.attackStep = *(volatile u8 *)&entity->ext.nemesis.attackStep - 1; /* FAKEMATCH: volatile read forces the reload of the original */
+            step = entity->ext.nemesis.attackStep;
+            entity->ext.nemesis.attackStep = step - 1;
             if (entity->ext.nemesis.attackStep == 0)
                 entity->subState = 4;
             else

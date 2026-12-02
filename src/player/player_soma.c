@@ -1022,14 +1022,13 @@ void Soma_UpdateDiveAttack(struct EwramData_EntityData *entity)
     entity->hit.flags &= ~HIT_NO_ATTACK;
     if (entity->ext.player.actionFlags & 0x80000)
     {
-        register s32 zero asm("r4"); /* FAKEMATCH: pinned register */
         entity->ext.player.actionFlags = (entity->ext.player.actionFlags | 8) & ~4;
-        zero = 0;
+        entity->ext.player.requestedAnim = 0x14;
         SetBox(entity, 0x14);
         PlaySong(SE_PLAYER_JUMP);
         entity->velY.whole = -0x38000;
         entity->accelY.whole = -0x2000;
-        entity->state = zero;
+        entity->state = 0;
     }
     else
         gEwramData->playerState.actionLockFlags |= 4;
@@ -2290,11 +2289,10 @@ static inline s32 TryBackdash(struct EwramData_EntityData *entity)
     if ((NEW & gEwramData->playerStatus.abilityButton) && !(HELD & 0x40) && Player_HasAbility(0)
         && !(FLAGS(entity) & 0x10008402))
     {
-        /* Keep the zero initialization before the box setup in the ROM order. */
-        register u8 zero asm("r4") = 0; /* FAKEMATCH: pinned register */
+        entity->ext.player.requestedAnim = 0x15;
         SetPlayerBox(entity, 0x15, sSomaStandingBodyBox);
         FLAGS(entity) = (FLAGS(entity) & ~0x200000) | 0x10000000;
-        entity->timer = zero;
+        entity->timer = 0;
         if (!entity->flipX)
             entity->velX.whole = -0x3C000;
         else

@@ -565,47 +565,36 @@ static inline void GameModeSoundTestMenu_inline_0(struct EwramData_EntityData *t
     }
 }
 
-static inline void GameModeSoundTestMenu_inline_2(s32 value, s32 max, s16 *dst, s32 wrapTo)
+static inline void SoundTestMenu_AdjustValue(u32 incKey, u32 decKey, s16 *value, s16 min, s16 max)
 {
-    if (value > max)
-    {
-        *dst = wrapTo;
-    }
-    else if (value < 0)
-    {
-        *dst = max;
-    }
+    if (gEwramData->inputData.repeatedInput & incKey)
+        *value += 1;
+    else if (gEwramData->inputData.repeatedInput & decKey)
+        *value -= 1;
+
+    if (*value > max)
+        *value = min;
+    else if (*value < min)
+        *value = max;
 }
 
-static inline void GameModeSoundTestMenu_inline_1(struct SoundTestCategoryRange range, s32 rightKey, s16 *value)
+static inline void SoundTestMenu_AdjustValueFast(u32 incKey, u32 decKey, u32 inc10Key, u32 dec10Key,
+                                                 s16 *value, s16 min, s16 max)
 {
-    s32 zero;
-    s32 max;
-
-    do { /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
-        zero = 0;
-    } while(0);
-    max = range.maxSelectionIndex;
-
-    if (gEwramData->inputData.repeatedInput & rightKey) // KEY_RIGHT
-    {
+    if (gEwramData->inputData.repeatedInput & incKey)
         *value += 1;
-    }
-    else if (gEwramData->inputData.repeatedInput & (rightKey << 1)) // KEY_LEFT
-    {
+    else if (gEwramData->inputData.repeatedInput & decKey)
         *value -= 1;
-    }
 
-    if (gEwramData->inputData.repeatedInput & (rightKey << 4)) // KEY_R
-    {
+    if (gEwramData->inputData.repeatedInput & inc10Key)
         *value += 10;
-    }
-    if (gEwramData->inputData.repeatedInput & (rightKey << 5)) // KEY_L
-    {
+    if (gEwramData->inputData.repeatedInput & dec10Key)
         *value -= 10;
-    }
 
-    GameModeSoundTestMenu_inline_2(*value, max, value, zero);
+    if (*value > max)
+        *value = min;
+    else if (*value < min)
+        *value = max;
 }
 
 static inline void GameModeSoundTestMenu_inline_3(s32 song, s32 channel)
@@ -626,10 +615,6 @@ s32 GameModeSoundTestMenu(void)
     s32 i;
     u16 alpha;
     u16 song;
-    s16 *selection;
-    s32 downKey;
-    s32 zero;
-    s32 max;
 
     cursor = &gEwramData->entityData[3];
     textEntity = &gEwramData->entityData[4];
@@ -717,24 +702,12 @@ s32 GameModeSoundTestMenu(void)
                 break;
             }
 
-            downKey = 0x80;
-            selection = &(gEwramData->entityData[2]).ext.soundTestMenu.row;
-            do{zero = 0;}while(0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
-            max = 2;
-            if (gEwramData->inputData.repeatedInput & downKey) // KEY_DOWN
-            {
-                *selection += 1;
-            }
-            else if (gEwramData->inputData.repeatedInput & 0x40) // KEY_UP
-            {
-                *selection -= 1;
-            }
+            SoundTestMenu_AdjustValue(0x80, 0x40, &gEwramData->entityData[2].ext.soundTestMenu.row, 0, 2);
 
-            GameModeSoundTestMenu_inline_2(*selection, max, selection, zero);
-
-            if ((gEwramData->entityData[2]).ext.soundTestMenu.row < 2)
+            if (gEwramData->entityData[2].ext.soundTestMenu.row < 2)
             {
-                GameModeSoundTestMenu_inline_1(sSoundTestCategoryRanges[(gEwramData->entityData[2]).ext.soundTestMenu.row], 0x10, &SOUND_TEST_TRACK(gEwramData->entityData[2], (gEwramData->entityData[2]).ext.soundTestMenu.row));
+                SoundTestMenu_AdjustValueFast(0x10, 0x20, 0x100, 0x200, &SOUND_TEST_TRACK(gEwramData->entityData[2], gEwramData->entityData[2].ext.soundTestMenu.row),
+                    0, sSoundTestCategoryRanges[gEwramData->entityData[2].ext.soundTestMenu.row].maxSelectionIndex);
             }
             cursor->posY.part16.integer = ((gEwramData->entityData[2]).ext.soundTestMenu.row * 0x10) + 0x34;
 

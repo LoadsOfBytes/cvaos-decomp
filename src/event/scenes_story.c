@@ -947,15 +947,13 @@ s32 EventSceneRescueYoko_Update(struct EwramData_EntityData *entity)
 {
     s32 input = 0;
     struct GameState *context;
-    /* The pinned flag pointer below preserves agbcc's scratch-address lifetime. */
-    struct EwramData *ew = gEwramData;
-    context = &ew->gameState;
+    context = &gEwramData->gameState;
     switch (entity->state) {
     case 0:
         PlaySong(0x1B8);
         Music_StartOverride(40);
         TextWindow_Begin(20);
-        { u8 *flag = &ew->gameState.textWindowPause; *flag = 0; }
+        context->textWindowPause = 0;
         entity->state++;
     case 1:
         if (TextWindow_Update()) {
@@ -965,7 +963,7 @@ s32 EventSceneRescueYoko_Update(struct EwramData_EntityData *entity)
             GameFlag_Set(FLAG_YOKO_RESCUED);
             return;
         }
-        switch (*(vu8 *)&entity->subState) { /* volatile read (replaces a pinned register) */
+        switch (entity->subState) {
         case 0:
         case 7:
             break;
@@ -1125,8 +1123,7 @@ s32 EventSceneRescueYoko_Update(struct EwramData_EntityData *entity)
     case 3:
         switch (entity->stage) {
         case 0:
-            { struct EwramData_EntityData **player = &ew->playerState.player;
-              (*player)->flipX = 1; }
+            gEwramData->playerState.player->flipX = 1;
             entity->stage++;
         case 1:
             if ((s16)gEwramData->playerState.player->posX.part16.integer <= 2)
@@ -2458,7 +2455,7 @@ s32 EventSceneChaoticRealmMessages_Update(struct EwramData_EntityData *entity)
 {
     s32 ret = 0;
     struct EwramData *ew = gEwramData;
-    u8 state = entity->state;
+    s16 state = entity->state;
     struct EwramData_EntityData *player;
 
     switch (state)
@@ -2470,21 +2467,18 @@ s32 EventSceneChaoticRealmMessages_Update(struct EwramData_EntityData *entity)
             entity->deleteRequested = 1;
             goto end;
         }
-        {
-            u32 *p = &gEwramData->gameState.stateFlags;
-            *p |= 1;
-        }
+        gEwramData->gameState.stateFlags |= 1;
         entity->state++;
-        entity->stage = ret;
-        entity->subState = ret;
+        entity->stage = 0;
+        entity->subState = 0;
         break;
     case 1:
         Display_SaveState();
         TextWindow_Begin(0x22);
-        ew->gameState.textWindowPause = state;
+        ew->gameState.textWindowPause = 1;
         entity->state++;
-        entity->stage = ret;
-        entity->subState = ret;
+        entity->stage = 0;
+        entity->subState = 0;
         break;
     case 2:
         if (TextWindow_Update())
@@ -2504,7 +2498,7 @@ s32 EventSceneChaoticRealmMessages_Update(struct EwramData_EntityData *entity)
             if (!EventSceneChaoticRealmMessages_Wait(entity, 0x40))
             {
                 entity->subState++;
-                entity->stage = ret;
+                entity->stage = 0;
             }
             break;
         case 1:
@@ -2519,18 +2513,15 @@ s32 EventSceneChaoticRealmMessages_Update(struct EwramData_EntityData *entity)
             entity->stage = 0;
             break;
         case 2:
-            if (EventSceneChaoticRealmMessages_Wait(entity, 0x40))
-                break;
-            do { /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
-                ew->gameState.textWindowPause = ret;
-            } while (0);
+            if (!EventSceneChaoticRealmMessages_Wait(entity, 0x40))
+                ew->gameState.textWindowPause = 0;
             break;
         case 3:
             if (!EventSceneChaoticRealmMessages_Wait(entity, 0x40))
             {
                 Sound_StopTracked(0x2D);
                 Music_SetCurrent(MUS_YOURE_NOT_ALONE_2);
-                ew->gameState.textWindowPause = ret;
+                ew->gameState.textWindowPause = 0;
             }
             break;
         }

@@ -920,7 +920,7 @@ struct WormWork {
     /* 0x4F8 */ struct EwramData_EntityData *root;
     /* 0x4FC */ struct EwramData_EntityData *previous;
     /* 0x500 */ u8 aggressive;
-    /* 0x501 */ s8 turnTimer;
+    /* 0x501 */ u8 turnTimer;
     /* 0x502 */ u8 segmentIndex;
     /* 0x503 */ u8 crawlDir;
     /* 0x504 */ u8 nextIndex;

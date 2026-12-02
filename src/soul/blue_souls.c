@@ -2351,49 +2351,36 @@ void SkillImpUse(struct EwramData_EntityData *entity)
 }
 
 /* Short-lived blue-soul companion; cancel if its active soul slot is gone. */
-static inline s32 IsSlotEmpty(struct EwramData_EntityData *entity)
+static inline s32 BlueSoul_IsSlotEmpty(s32 slot)
 {
-    return entity == NULL;
+    if (gEwramData->playerState.activeBlueSoulEntities[slot] == NULL)
+        return 1;
+    return 0;
 }
 
-static inline struct EwramData_EntityData *GetActiveBlueSoulEntity(struct EwramData *data, u32 index)
-{
-    u32 scaled = index * 4;
-    u32 offset = OFFSET_OF(struct EwramData, playerState.activeBlueSoulEntities);
-    u8 *slots = (u8 *)data + offset;
-    slots += scaled;
-    return *(struct EwramData_EntityData **)slots;
-}
 /**
  * @brief Delete the afterimage when its blue soul slot is empty, else count
  * down its timer and delete it at the end.
  */
 void BlueSoulAfterimage_Update(struct EwramData_EntityData *entity)
 {
-    struct EwramData *ewram = gEwramData;
-    s32 empty;
+    gEwramData->playerState.blueSoulGfx = -1;
+    if (BlueSoul_IsSlotEmpty(0))
     {
-        s8 cancelled = -1;
-        ewram->playerState.blueSoulGfx = cancelled;
-    }
-    {
-        s32 offset = OFFSET_OF(struct EwramData, playerState.activeBlueSoulEntities);
-        s16 missing = IsSlotEmpty(*(struct EwramData_EntityData **)((u8 *)ewram + offset));
-        empty = missing;
-    }
-    if (empty || GetActiveBlueSoulEntity(ewram, entity->stage) == NULL)
-    {
-        do { EntityDelete(entity); } while (0); /* FAKEMATCH: loop note weights entity (global-alloc order) */
+        EntityDelete(entity);
         return;
     }
+    if (gEwramData->playerState.activeBlueSoulEntities[entity->stage] == NULL)
     {
-        struct EwramData_EntityData *timerEntity = entity;
-        u8 timerByte = timerEntity->timer;
-        s16 timer = timerByte;
-        if (timer == 4) timerEntity->drawSkip = 1;
-        if (timer != 0) timerEntity->timer = timerByte - 1;
-        else EntityDelete(timerEntity);
+        EntityDelete(entity);
+        return;
     }
+    if (entity->timer == 4)
+        entity->drawSkip = 1;
+    if (entity->timer != 0)
+        entity->timer--;
+    else
+        EntityDelete(entity);
 }
 
 /**

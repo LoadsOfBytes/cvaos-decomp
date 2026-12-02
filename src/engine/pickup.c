@@ -391,32 +391,32 @@ struct EwramData_EntityData *Pickup_CreateItem(s32 x, s32 y, s32 type, s32 id, s
         entity = Pickup_CreateGold(x, y, id);
         if (!entity)
             goto done;
+        if (hidden)
+            entity->state = 0x63;
+        return entity;
     }
+    entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Pickup_Update);
+    if (!entity)
+        goto done;
+    if (type != 0xFF)
+        info = LocalInfo(type, id);
     else
     {
-        do { entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Pickup_Update); } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
-        if (!entity)
-            goto done;
-        if (type != 0xFF)
-            info = LocalInfo(type, id);
-        else
-        {
-            info = GlobalInfo(id);
-            type = GlobalType(id);
-            id = LocalId(id);
-        }
-        entity->spriteLayer = 0x13;
-        ItemIcon_AttachSprite(entity, ItemIconCache_Load(info->icon), info->palette);
-        entity->drawFunc = Sprite_DrawEntity;
-        Hit_Enable(entity, 0xB, Pickup_Collect, 0);
-        { struct EwramData_EntityData *e = entity; e->hit.flags |= HIT_NO_DAMAGE; }
-        HitBox_SetAttackRaw(entity, 0x1010F8F8);
-        entity->posX.part16.integer = x;
-        entity->posY.part16.integer = y;
-        entity->scrollWithBg = 1;
-        entity->enemyId = type;
-        entity->spawnParam1 = id;
+        info = GlobalInfo(id);
+        type = GlobalType(id);
+        id = LocalId(id);
     }
+    entity->spriteLayer = 0x13;
+    ItemIcon_AttachSprite(entity, ItemIconCache_Load(info->icon), info->palette);
+    entity->drawFunc = Sprite_DrawEntity;
+    Hit_Enable(entity, 0xB, Pickup_Collect, 0);
+    entity->hit.flags |= HIT_NO_DAMAGE;
+    HitBox_SetAttackRaw(entity, 0x1010F8F8);
+    entity->posX.part16.integer = x;
+    entity->posY.part16.integer = y;
+    entity->scrollWithBg = 1;
+    entity->enemyId = type;
+    entity->spawnParam1 = id;
     if (hidden)
         entity->state = 0x63;
 done:
@@ -429,8 +429,7 @@ done:
  */
 void Pickup_Collect(struct EwramData_EntityData *e)
 {
-    register struct EwramData **pg asm("r2") = &gEwramData; /* FAKEMATCH: pinned register */
-    struct PlayerStatus *inv = &(*pg)->playerStatus;
+    struct PlayerStatus *inv = &gEwramData->playerStatus;
     s32 isNew = 0;
     u8 *slot;
 
@@ -445,7 +444,7 @@ void Pickup_Collect(struct EwramData_EntityData *e)
     {
         u32 *gold;
         u16 amount = sGoldDrops[e->spawnParam1].amount;
-        gold = &(*pg)->playerStatus.currentGold;
+        gold = &gEwramData->playerStatus.currentGold;
         *gold += amount;
         if (*gold > 999999)
             *gold = 999999;
@@ -556,18 +555,14 @@ void Pickup_Collect(struct EwramData_EntityData *e)
     }
     }
 
+    if (e->spawnParam0)
     {
-        register u16 flag asm("r5") = e->spawnParam0; /* FAKEMATCH: pinned register */
-        s32 sh = flag << 16;
-        if (sh)
+        if (!(e->subState & 2))
+            gEwramData->gameState.collectedPickupFlags[e->spawnParam0 >> 5] |= 1 << (e->spawnParam0 & 0x1F);
+        else
         {
-            if (!(e->subState & 2))
-                gEwramData->gameState.collectedPickupFlags[sh >> 21] |= 1 << (flag & 0x1F);
-            else
-            {
-                gEwramData->gameState.bossEventFlags |= 1 << e->spawnParam0;
-                gEwramData->gameState.stateFlags &= ~STATE_BOSS_FIGHT;
-            }
+            gEwramData->gameState.bossEventFlags |= 1 << e->spawnParam0;
+            gEwramData->gameState.stateFlags &= ~STATE_BOSS_FIGHT;
         }
     }
     if (e->subState & 1)

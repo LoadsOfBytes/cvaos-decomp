@@ -28,15 +28,16 @@ s32 Text_PrintWithCommands(u8 *text, s32 initialOffset, s32 mode);
 /* Set up a language-dependent background: copy its map, load the given
  * tiles/palette and layer, and select palette 13 for every map entry. */
 
+/* Tile data of a graphics resource (decompressed first when it is packed). */
 static inline u8 *GfxData(void *data)
 {
-    register u8 *src asm("r2") = NULL; /* FAKEMATCH: src in r2 */
+    u8 *src = NULL;
 
     switch (*(u8 *)data)
     {
         case 1:
             ObjGfx_Decompress(data);
-            { register u8 *g_ asm("r0") = (u8 *)gEwramData; /* FAKEMATCH: base in r0 */ src = g_ + 0x153F8; }
+            src = gEwramData->gfxDecompTiles;
             break;
         case 0:
             src = (u8 *)data + 4;
@@ -45,21 +46,11 @@ static inline u8 *GfxData(void *data)
     return src;
 }
 
-static inline u8 *GfxDataK(void *data)
+static inline void CopyWindowTiles(void *data)
 {
-    u8 *src = NULL;
+    u8 *src = GfxData(data);
 
-    switch (*(u8 *)data)
-    {
-        case 1:
-            ObjGfx_Decompress(data);
-            { register u8 *g_ asm("r0") = (u8 *)gEwramData; /* FAKEMATCH: base in r0 */ u32 k_ = 0x153F8; asm("" : "+r"(k_)); /* FAKEMATCH: opaque offset */ src = g_ + k_; }
-            break;
-        case 0:
-            src = (u8 *)data + 4;
-            break;
-    }
-    return src;
+    DMA_COPY_16(3, src + 0x400, (void *)(VRAM_BASE + 0x5800), 0x400);
 }
 
 /**
@@ -69,26 +60,23 @@ static inline u8 *GfxDataK(void *data)
 void TextWindow_LoadBackground(void *tiles, u8 *palette, struct BgMapMetadata *layer)
 {
     struct BgLayerState bg[4];
-    u8 *src;
     u16 *map;
     s32 i;
-    s32 n = 0x400;
 
     memcpy(bg, gEwramData->bgInfo, sizeof(bg));
     gDisplayRegisters.bgCnt[0] = 0x1C04;
     switch (gEwramData->gameState.language)
     {
         case 2:
-            src = GfxData(sLocalizedWindowGfxLanguage2);
+            CopyWindowTiles(sLocalizedWindowGfxLanguage2);
             break;
         case 3:
-            src = GfxDataK(sLocalizedWindowGfxLanguage3);
+            CopyWindowTiles(sLocalizedWindowGfxLanguage3);
             break;
         default:
-            src = GfxDataK(sLocalizedWindowGfx);
+            CopyWindowTiles(sLocalizedWindowGfx);
             break;
     }
-    DMA_COPY_16(3, src + n, (void *)(VRAM_BASE + 0x5800), 0x400);
     BgPalette_LoadRange((u8 *)sSaveSelectBgPalette, 4, 1, 0xF);
     Gfx_CopyResource(tiles, (void *)(VRAM_BASE + 0x6000), 1);
     BgPalette_LoadRange(palette, 0, 1, 0xD);

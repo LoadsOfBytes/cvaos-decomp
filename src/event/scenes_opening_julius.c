@@ -25,10 +25,68 @@
 #include "bg_and_collision.h"
 #include "constants/game_flags.h"
 #include "constants/songs.h"
+#include "constants/entity_states.h"
 
 extern struct RoomDefinition sEndingRoomDefinition;
 
 s32 EventSceneJuliusKeepsPromiseDebris_Update(struct EwramData_EntityData *entity);
+
+/* States of EventEnding (entity->state). */
+enum {
+    EVENT_ENDING_STATE_DELAY = 0,
+    EVENT_ENDING_STATE_TRANSFORMATION = 1,
+    EVENT_ENDING_STATE_RESTORE_SCREEN = 2,
+    EVENT_ENDING_STATE_TALK = 3,
+    EVENT_ENDING_STATE_FADE_OUT = 4,
+};
+
+/* entity->subState of EventSceneOpening_Update */
+enum {
+    OPENING_TURN = 1,
+    OPENING_START_WALK = 2,
+    OPENING_WALK = 3,
+    OPENING_BRAKE = 4,
+    OPENING_STAND = 5,
+    OPENING_LEAVE = 6,
+    OPENING_GONE = 7,
+};
+
+/* States of JuliusModeEnding (entity->state). */
+enum {
+    JULIUS_MODE_ENDING_STATE_SETUP = 0,
+    JULIUS_MODE_ENDING_STATE_FADE_IN = 1,
+    JULIUS_MODE_ENDING_STATE_RETURN = 2,
+};
+
+/* States of JuliusPromise (entity->state). */
+enum {
+    JULIUS_PROMISE_STATE_DELAY = 0,
+    JULIUS_PROMISE_STATE_FADE_IN = 1,
+    JULIUS_PROMISE_STATE_WALK_IN = 2,
+    JULIUS_PROMISE_STATE_TALK = 3,
+    JULIUS_PROMISE_STATE_DROP_BLOCK = 4,
+    JULIUS_PROMISE_STATE_WAIT_BLOCK = 5,
+    JULIUS_PROMISE_STATE_FADE_OUT = 6,
+};
+
+/* entity->subState of EventSceneJuliusKeepsPromise_Update */
+enum {
+    JULIUS_PROMISE_WALK_DELAY = 0,
+    JULIUS_PROMISE_WALK_PAUSE = 1,
+    JULIUS_PROMISE_WALK_WALK = 2,
+    JULIUS_PROMISE_WALK_SLOW_DOWN = 3,
+    JULIUS_PROMISE_WALK_STOP = 4,
+    JULIUS_PROMISE_WALK_START_TALK = 5,
+};
+
+/* States of BlockHolder (entity->state). */
+enum {
+    BLOCK_HOLDER_STATE_HOLD = 0,
+    BLOCK_HOLDER_STATE_RELEASE = 1,
+    BLOCK_HOLDER_STATE_DROP = 2,
+    BLOCK_HOLDER_STATE_FADE_PALETTE = 3,
+    BLOCK_HOLDER_STATE_DONE = 128,
+};
 
 /**
  * @brief Update of event scene variant 30 (sEventSceneUpdateFuncs[30]); returns
@@ -40,7 +98,7 @@ s32 EventSceneEnding_Update(struct EwramData_EntityData *entity)
 {
     s32 result;
     switch (entity->state) {
-    case 0:
+    case EVENT_ENDING_STATE_DELAY:
         if (entity->stage == 0) {
             entity->timer = 8;
             entity->stage++;
@@ -54,7 +112,7 @@ s32 EventSceneEnding_Update(struct EwramData_EntityData *entity)
         entity->stage = 0;
         entity->subState = 0;
         break;
-    case 1:
+    case EVENT_ENDING_STATE_TRANSFORMATION:
         if (entity->stage == 0)
             entity->stage++;
         if (EventSceneEnding_PlayTransformation(entity)) {
@@ -67,7 +125,7 @@ s32 EventSceneEnding_Update(struct EwramData_EntityData *entity)
             ObjPalette_LoadRange((void *)sSavePointPalette, 5, 1, 14);
         }
         break;
-    case 2:
+    case EVENT_ENDING_STATE_RESTORE_SCREEN:
         if (entity->subState == 0) {
             gIwramData.dispCnt &= 0xF1FF;
             entity->subState++;
@@ -91,7 +149,7 @@ s32 EventSceneEnding_Update(struct EwramData_EntityData *entity)
             entity->subState = 0;
         }
         break;
-    case 3:
+    case EVENT_ENDING_STATE_TALK:
         if (TextWindow_Update()) {
             entity->state++;
             entity->stage = 0;
@@ -110,7 +168,7 @@ s32 EventSceneEnding_Update(struct EwramData_EntityData *entity)
             }
         }
         break;
-    case 4:
+    case EVENT_ENDING_STATE_FADE_OUT:
         if (entity->subState == 0) {
             ObjPalette_StartColorFade(31, 31, 31, 0x10000, 0, 128);
             entity->subState++;
@@ -134,7 +192,7 @@ s32 EventSceneEnding_Update(struct EwramData_EntityData *entity)
         }
         break;
     }
-    if (entity->state > 1) {
+    if (entity->state > EVENT_ENDING_STATE_TRANSFORMATION) {
         s32 sine = Sin((u16)entity->ext.event30Driver.floatPhase + 0x4000);
         Player_StartScriptedAnimation(51, 0, 0, sine / 4);
         entity->ext.event30Driver.floatPhase += 0x200;
@@ -178,7 +236,7 @@ s32 EventSceneOpening_Update(struct EwramData_EntityData *entity)
     ret = 0;
     switch (entity->state)
     {
-    case 0:
+    case EVENT_SCENE_START:
         if ((s16)player->posX.part16.integer > 0x4F)
             player->posX.part16.integer = 0x4F;
         player->flipX = 0;
@@ -186,24 +244,24 @@ s32 EventSceneOpening_Update(struct EwramData_EntityData *entity)
         TextWindow_Begin(0xC);
         entity->state++;
         break;
-    case 1:
-        if (entity->subState != 3 && TextWindow_Update())
+    case EVENT_SCENE_TALK:
+        if (entity->subState != OPENING_WALK && TextWindow_Update())
         {
             gEwramData->gameState.stateFlags &= ~STATE_EVENT_RUNNING;
             entity->state++;
         }
-        if (entity->subState == 1)
-            entity->state = 0x80;
+        if (entity->subState == OPENING_TURN)
+            entity->state = EVENT_SCENE_END;
         switch (entity->subState)
         {
-        case 1:
+        case OPENING_TURN:
             entity->flipX = 0;
             break;
-        case 2:
+        case OPENING_START_WALK:
             Anim_StartIndexed(entity, 2, 2, 0);
             entity->subState++;
             break;
-        case 3:
+        case OPENING_WALK:
             if (entity->animDone)
             {
                 Anim_StartIndexed(entity, 3, 2, 0);
@@ -212,7 +270,7 @@ s32 EventSceneOpening_Update(struct EwramData_EntityData *entity)
                 entity->accelX.whole = 0x800;
             }
             break;
-        case 4:
+        case OPENING_BRAKE:
             if (entity->animStep == 1)
                 entity->animFlags |= 2;
             entity->posX.whole += entity->velX.whole;
@@ -224,21 +282,21 @@ s32 EventSceneOpening_Update(struct EwramData_EntityData *entity)
                 entity->subState++;
             }
             break;
-        case 5:
+        case OPENING_STAND:
             Anim_StartIndexed(entity, 2, 2, 0);
             break;
-        case 6:
+        case OPENING_LEAVE:
             entity->posX.whole += 0x40000;
             entity->posY.whole -= 0x8000;
             if ((s16)entity->posX.part16.integer > 0x100)
                 entity->subState++;
             ret = 0x10;
             break;
-        case 7:
+        case OPENING_GONE:
             break;
         }
         break;
-    case 0x80:
+    case EVENT_SCENE_END:
         Interaction_End(entity, 1);
         break;
     }
@@ -275,7 +333,7 @@ s32 EventSceneUnusedOpening_Update(struct EwramData_EntityData *entity)
         if (TextWindow_Update())
             Interaction_End(entity, 1);
         break;
-    case 0x80:
+    case EVENT_SCENE_END:
         gIwramData.dispCnt &= ~DCNT_BG0;
         entity->state++;
         break;
@@ -352,7 +410,7 @@ s32 EventSceneJuliusModeEnding_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-    case 0:
+    case JULIUS_MODE_ENDING_STATE_SETUP:
         switch (entity->subState)
         {
         case 0:
@@ -382,7 +440,7 @@ s32 EventSceneJuliusModeEnding_Update(struct EwramData_EntityData *entity)
             break;
         }
         break;
-    case 1:
+    case JULIUS_MODE_ENDING_STATE_FADE_IN:
         if (--entity->timer == 0xFF)
         {
             BgPalette_StartColorFade(0, 0, 0, 0x10000, ret, 0x80);
@@ -394,13 +452,13 @@ s32 EventSceneJuliusModeEnding_Update(struct EwramData_EntityData *entity)
             entity->subState = 0;
         }
         break;
-    case 2:
+    case JULIUS_MODE_ENDING_STATE_RETURN:
         if (BgPalette_GetPendingFades() == 0)
         {
             gEwramData->gameState.bossEventFlags &= ~BOSS_DEFEATED_GRAHAM;
             GameFlag_Clear(FLAG_GRAHAM_BATTLE_STARTED);
             SaveData_ResaveSlotAfterEnding(gEwramData->gameState.currentSaveSlot, 1);
-            entity->state = 0x80;
+            entity->state = EVENT_SCENE_END;
             TextWindow_Close();
             gEwramData->gameState.subMode = 0xA;
         }
@@ -530,10 +588,10 @@ s32 EventSceneJuliusKeepsPromiseBlockHolder_Update(struct EwramData_EntityData *
 {
     switch (entity->state)
     {
-        case 0:
+        case BLOCK_HOLDER_STATE_HOLD:
             Anim_Update(entity);
             break;
-        case 1:
+        case BLOCK_HOLDER_STATE_RELEASE:
             if (entity->stage == 0)
             {
                 entity->animDone = 0;
@@ -544,7 +602,7 @@ s32 EventSceneJuliusKeepsPromiseBlockHolder_Update(struct EwramData_EntityData *
             else
                 Anim_Update(entity);
             break;
-        case 2:
+        case BLOCK_HOLDER_STATE_DROP:
             if (entity->stage == 0)
             {
                 s32 x = (s16)(entity->posX.part16.integer - 0xB);
@@ -569,7 +627,7 @@ s32 EventSceneJuliusKeepsPromiseBlockHolder_Update(struct EwramData_EntityData *
             if (--entity->timer == 0xFF)
                 SET_STATE(entity, entity->state + 1)
             break;
-        case 3:
+        case BLOCK_HOLDER_STATE_FADE_PALETTE:
             if (entity->stage == 0)
             {
                 entity->ext.event31.paletteTick = 0;
@@ -629,7 +687,7 @@ void EventSceneJuliusKeepsPromise_Init(struct EwramData_EntityData *entity)
     ewram->gameState.stateFlags |= STATE_ENDING_SEQUENCE;
     BgPalette_StartColorFade(0, 0, 0, 0, 0x10000, 0x80);
     ObjPalette_StartColorFade(0, 0, 0, 0, 0x10000, 0x80);
-    entity->state = 1;
+    entity->state = JULIUS_PROMISE_STATE_FADE_IN;
     entity->stage = 0;
     entity->subState = 0;
     DMA_FILL_32(3, 0, VRAM_BASE + 0x4000, 0x2000);
@@ -647,7 +705,7 @@ struct SignedCamera { void *metadata; u16 xFraction; s16 x; u16 yFraction; s16 y
 s32 EventSceneJuliusKeepsPromise_Update(struct EwramData_EntityData *entity)
 {
     switch (entity->state) {
-    case 0:
+    case JULIUS_PROMISE_STATE_DELAY:
         if (entity->stage == 0) {
             entity->timer = 128;
             entity->stage++;
@@ -661,7 +719,7 @@ s32 EventSceneJuliusKeepsPromise_Update(struct EwramData_EntityData *entity)
             entity->subState = 0;
         }
         break;
-    case 1:
+    case JULIUS_PROMISE_STATE_FADE_IN:
         if (entity->stage == 0) {
             Music_SetCurrent(MUS_FATE_OF_THE_DEVIL);
             entity->stage++;
@@ -679,9 +737,9 @@ s32 EventSceneJuliusKeepsPromise_Update(struct EwramData_EntityData *entity)
         } else
             gIwramData.dispCnt &= 0xFEFF;
         break;
-    case 2:
+    case JULIUS_PROMISE_STATE_WALK_IN:
         switch (entity->subState) {
-        case 0:
+        case JULIUS_PROMISE_WALK_DELAY:
             if (entity->stage == 0) {
                 entity->timer = 128;
                 entity->stage++;
@@ -697,7 +755,7 @@ s32 EventSceneJuliusKeepsPromise_Update(struct EwramData_EntityData *entity)
                 entity->stage = 0;
             }
             break;
-        case 1:
+        case JULIUS_PROMISE_WALK_PAUSE:
             if (entity->stage == 0) {
                 entity->timer = 64;
                 entity->stage++;
@@ -707,7 +765,7 @@ s32 EventSceneJuliusKeepsPromise_Update(struct EwramData_EntityData *entity)
                 entity->stage = 0;
             }
             break;
-        case 2: {
+        case JULIUS_PROMISE_WALK_WALK: {
             s32 x;
             struct EwramData *ew;
             struct SignedCamera *bg;
@@ -731,7 +789,7 @@ s32 EventSceneJuliusKeepsPromise_Update(struct EwramData_EntityData *entity)
             }
             break;
         }
-        case 3:
+        case JULIUS_PROMISE_WALK_SLOW_DOWN:
             if (entity->stage == 0) {
                 if (entity->animScriptIndex != 2)
                     Anim_StartIndexed(entity, 2, 1, 0);
@@ -748,7 +806,7 @@ s32 EventSceneJuliusKeepsPromise_Update(struct EwramData_EntityData *entity)
                 entity->stage = 0;
             }
             break;
-        case 4:
+        case JULIUS_PROMISE_WALK_STOP:
             if (entity->stage == 0) {
                 if (entity->animScriptIndex != 5)
                     Anim_StartIndexed(entity, 5, 1, 0);
@@ -769,7 +827,7 @@ s32 EventSceneJuliusKeepsPromise_Update(struct EwramData_EntityData *entity)
                 entity->stage = 0;
             }
             break;
-        case 5:
+        case JULIUS_PROMISE_WALK_START_TALK:
             if (entity->stage == 0) {
                 TextWindow_Begin(90);
                 entity->timer = 68;
@@ -783,14 +841,14 @@ s32 EventSceneJuliusKeepsPromise_Update(struct EwramData_EntityData *entity)
             break;
         }
         break;
-    case 3:
+    case JULIUS_PROMISE_STATE_TALK:
         if (TextWindow_Update()) {
             entity->state++;
             entity->stage = 0;
             entity->subState = 0;
         }
         break;
-    case 4:
+    case JULIUS_PROMISE_STATE_DROP_BLOCK:
         if (entity->stage == 0) {
             entity->timer = 104;
             entity->stage++;
@@ -804,15 +862,15 @@ s32 EventSceneJuliusKeepsPromise_Update(struct EwramData_EntityData *entity)
             entity->subState = 0;
         }
         break;
-    case 5:
-        if (entity->ext.event31.blockHolder->state == 0x80) {
+    case JULIUS_PROMISE_STATE_WAIT_BLOCK:
+        if (entity->ext.event31.blockHolder->state == BLOCK_HOLDER_STATE_DONE) {
             Music_SubmitCommandOnce(MUSIC_PLAYER_MUTE(0));
             entity->state++;
             entity->stage = 0;
             entity->subState = 0;
         }
         break;
-    case 6:
+    case JULIUS_PROMISE_STATE_FADE_OUT:
         if (entity->stage == 0) {
             BgPalette_StartColorFade(0, 0, 0, 0x10000, 0, 128);
             ObjPalette_StartColorFade(0, 0, 0, 0x10000, 0, 128);
@@ -822,7 +880,7 @@ s32 EventSceneJuliusKeepsPromise_Update(struct EwramData_EntityData *entity)
             entity->timer = 128;
         }
         if (BgPalette_GetPendingFades() == 0) {
-            entity->state = 0x80;
+            entity->state = EVENT_SCENE_END;
             TextWindow_Close();
             gEwramData->gameState.subMode = 10;
         }

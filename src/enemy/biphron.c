@@ -38,6 +38,13 @@ enum {
     BIPHRON_STATE_ANIM_ONLY = 3,
 };
 
+/* entity->subState of Biphron_UpdateDeath */
+enum {
+    BIPHRON_DEATH_FALL = 0,
+    BIPHRON_DEATH_COLLAPSE = 1,
+    BIPHRON_DEATH_BURN = 2,
+};
+
 /**
  * @brief 99C5C | Same as EnemySkeletonKnightCreate.
  */
@@ -111,7 +118,7 @@ void Biphron_UpdateDeath(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-    case 0:
+    case BIPHRON_DEATH_FALL:
         if (entity->animStep == 1 && entity->animTimer == 0)
         {
             Effect_SpawnParticleAnim0(entity->posX.whole, entity->posY.whole, 0, -0x6000, entity->spriteLayer - 1);
@@ -121,14 +128,14 @@ void Biphron_UpdateDeath(struct EwramData_EntityData *entity)
             entity->subState++;
         }
         break;
-    case 1:
+    case BIPHRON_DEATH_COLLAPSE:
         if (entity->animStep == 6 && entity->animTimer == 0)
         {
-            entity->subState = 2;
+            entity->subState = BIPHRON_DEATH_BURN;
             entity->timer = 0x50;
         }
         break;
-    case 2:
+    case BIPHRON_DEATH_BURN:
         if (entity->timer > 0x2F && (entity->timer & 0xF) == 0)
         {
             x = entity->flipX ? 0x80000 : -0x80000;

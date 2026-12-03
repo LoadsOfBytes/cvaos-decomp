@@ -38,7 +38,7 @@ void EnemyKyomaDemonUpdate(struct EwramData_EntityData *entity)
     }
     if (Enemy_IsStunned(entity))
     {
-        if (entity->state != 2 && entity->ext.kyomaDemon.hidden == 0)
+        if (entity->state != KYOMA_DEMON_STATE_DEATH && entity->ext.kyomaDemon.hidden == 0)
             Hit_CheckWithPlayer(&result, entity);
         return;
     }
@@ -52,7 +52,7 @@ void EnemyKyomaDemonUpdate(struct EwramData_EntityData *entity)
     frame = entity->animFrame;
     Anim_Update(entity);
     if (frame != entity->animFrame) Entity_UpdateBoxes(entity);
-    if (entity->state != 2 && entity->ext.kyomaDemon.hidden == 0)
+    if (entity->state != KYOMA_DEMON_STATE_DEATH && entity->ext.kyomaDemon.hidden == 0)
         Hit_CheckWithPlayer(&result, entity);
     entity->ext.kyomaDemon.roomX = entity->posX.whole + background->xPos.whole;
     entity->ext.kyomaDemon.roomY = entity->posY.whole + background->yPos.whole;

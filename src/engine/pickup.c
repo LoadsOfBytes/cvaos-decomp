@@ -29,6 +29,24 @@ extern u8 sConsumableInfo[], sWeaponInfo[], sArmorInfo[];
 void Pickup_UpdateDriftingMana(struct EwramData_EntityData *);
 void Pickup_Update(struct EwramData_EntityData *);
 
+/* States of DriftingMana (entity->state). */
+enum {
+    DRIFTING_MANA_STATE_RISE = 0,
+    DRIFTING_MANA_STATE_DRIFT = 1,
+    DRIFTING_MANA_STATE_REST = 2,
+    DRIFTING_MANA_STATE_BLINK = 3,
+};
+
+/* States of Pickup (entity->state). */
+enum {
+    PICKUP_STATE_FALL = 0,
+    PICKUP_STATE_REST = 1,
+    PICKUP_STATE_BLINK = 2,
+    PICKUP_STATE_GLOW_START = 99,
+    PICKUP_STATE_GLOW_WAIT = 100,
+    PICKUP_STATE_GLOW_FLASH = 101,
+};
+
 static inline s32 Item_GetTypeByGlobalId(s32 globalId)
 {
     s32 type = 0;
@@ -158,16 +176,16 @@ void Pickup_UpdateDriftingMana(struct EwramData_EntityData *entity)
     Hit_CheckWithPlayer(&res, entity);
     switch (entity->state)
     {
-    case 0:
+    case DRIFTING_MANA_STATE_RISE:
         if (entity->velY.whole >= 0)
-            entity->state = 1;
+            entity->state = DRIFTING_MANA_STATE_DRIFT;
         else
         {
             entity->velY.whole += 0x2000;
             entity->posY.whole += entity->velY.whole;
         }
         break;
-    case 1:
+    case DRIFTING_MANA_STATE_DRIFT:
     {
         entity->velY.whole = 0x4000;
         entity->velX.whole = Sin((entity->timer << 9) + 0x4000) >> 1;
@@ -183,14 +201,14 @@ void Pickup_UpdateDriftingMana(struct EwramData_EntityData *entity)
         }
         break;
     }
-    case 2:
+    case DRIFTING_MANA_STATE_REST:
         if (--entity->timer == 0)
         {
             entity->timer = 64;
             entity->state++;
         }
         break;
-    case 3:
+    case DRIFTING_MANA_STATE_BLINK:
         entity->timer--;
         entity->drawSkip = 1;
         if (entity->timer == 0)
@@ -228,7 +246,7 @@ void Pickup_Update(struct EwramData_EntityData *entity)
         {
             entity->posY.part16.integer += dy;
             entity->velY.whole = 0;
-            if (entity->state == 0)
+            if (entity->state == PICKUP_STATE_FALL)
             {
                 entity->ext.pickup.lifetime = 300;
                 entity->state++;
@@ -244,41 +262,41 @@ void Pickup_Update(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case 1:
+    case PICKUP_STATE_REST:
         if (--entity->ext.pickup.lifetime == 0)
         {
             entity->timer = 64;
             entity->state++;
         }
         break;
-    case 2:
+    case PICKUP_STATE_BLINK:
         entity->timer--;
         entity->drawSkip = 1;
         if (entity->timer == 0)
             entity->deleteRequested = 1;
         break;
-    case 0x63:
+    case PICKUP_STATE_GLOW_START:
         entity->basePalette = entity->palette;
-        entity->state = 0x64;
+        entity->state = PICKUP_STATE_GLOW_WAIT;
         entity->timer = 0x80;
         break;
-    case 0x64:
+    case PICKUP_STATE_GLOW_WAIT:
         if (entity->timer != 0)
             entity->timer--;
         else
         {
             entity->palette = 4;
-            entity->state = 0x65;
+            entity->state = PICKUP_STATE_GLOW_FLASH;
             entity->timer = 4;
         }
         break;
-    case 0x65:
+    case PICKUP_STATE_GLOW_FLASH:
         if (entity->timer != 0)
             entity->timer--;
         else
         {
             entity->palette = entity->basePalette;
-            entity->state = 0x64;
+            entity->state = PICKUP_STATE_GLOW_WAIT;
             entity->timer = 0x80;
         }
         break;
@@ -391,7 +409,7 @@ struct EwramData_EntityData *Pickup_CreateItem(s32 x, s32 y, s32 type, s32 id, s
     {
         entity = Pickup_CreateGold(x, y, id);
         if (entity && hidden)
-            entity->state = 0x63;
+            entity->state = PICKUP_STATE_GLOW_START;
         return entity;
     }
     entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Pickup_Update);
@@ -417,7 +435,7 @@ struct EwramData_EntityData *Pickup_CreateItem(s32 x, s32 y, s32 type, s32 id, s
         entity->enemyId = type;
         entity->spawnParam1 = id;
         if (hidden)
-            entity->state = 0x63;
+            entity->state = PICKUP_STATE_GLOW_START;
     }
     return entity;
 }

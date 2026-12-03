@@ -46,6 +46,31 @@ enum {
     BEAM_SKELETON_STATE_PATROL = 0,
     BEAM_SKELETON_STATE_APPROACH = 1,
     BEAM_SKELETON_STATE_IDLE = 2,
+    BEAM_SKELETON_STATE_FIRE = 3,
+    BEAM_SKELETON_STATE_PREVIEW = 4,
+    BEAM_SKELETON_STATE_DEATH = 255,
+};
+
+/* entity->subState of BeamSkeleton_UpdateFire */
+enum {
+    BEAM_SKELETON_FIRE_WIND_UP = 0,
+    BEAM_SKELETON_FIRE_CHARGE = 1,
+    BEAM_SKELETON_FIRE_CREATE_BEAM = 2,
+    BEAM_SKELETON_FIRE_BEAM = 3,
+    BEAM_SKELETON_FIRE_RECOVER = 4,
+};
+
+/* States of Needles (entity->state). */
+enum {
+    NEEDLES_STATE_IDLE = 1,
+    NEEDLES_STATE_DEATH = 2,
+    NEEDLES_STATE_PREVIEW = 3,
+};
+
+/* entity->subState of Needles_UpdateIdle */
+enum {
+    NEEDLES_IDLE_START = 0,
+    NEEDLES_IDLE_RUN = 1,
 };
 
 void EnemyBeamSkeletonCreate(struct EwramData_EntityData *entity)
@@ -67,7 +92,7 @@ void EnemyBeamSkeletonCreate(struct EwramData_EntityData *entity)
     display = ((u8 *)&gEwramData->gameState)[0x2E] & 0x40;
     if (display != 0)
     {
-        entity->state = 4;
+        entity->state = BEAM_SKELETON_STATE_PREVIEW;
         entity->stage = 0;
         entity->subState = 0;
         return;
@@ -96,11 +121,11 @@ void EnemyBeamSkeletonCreate(struct EwramData_EntityData *entity)
 
 void EnemyBeamSkeletonUpdate(struct EwramData_EntityData *entity)
 {
-    if (entity->state == 4)
+    if (entity->state == BEAM_SKELETON_STATE_PREVIEW)
         BeamSkeleton_UpdateBestiaryPreview(entity);
-    else if (entity->state == 0xFF)
+    else if (entity->state == BEAM_SKELETON_STATE_DEATH)
         BeamSkeleton_UpdateDeath(entity);
-    else if (entity->state == 3)
+    else if (entity->state == BEAM_SKELETON_STATE_FIRE)
     {
         BeamSkeleton_UpdateFire(entity);
         Entity_AnimateWithBoxes(entity);
@@ -215,7 +240,7 @@ void BeamSkeleton_UpdateApproach(struct EwramData_EntityData *entity)
             {
                 if (entity->ext.beamSkeleton.cooldown == 0 && Entity_IsTargetInCenteredBox(entity,100,40))
                 {
-                    entity->state = 3;
+                    entity->state = BEAM_SKELETON_STATE_FIRE;
                     entity->stage = 0;
                     entity->subState = 0;
                     return;
@@ -285,15 +310,15 @@ void BeamSkeleton_UpdateFire(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case 0:
+        case BEAM_SKELETON_FIRE_WIND_UP:
             ANIM(entity,2,0);
             if (entity->animDone)
             {
-                entity->subState = 1;
+                entity->subState = BEAM_SKELETON_FIRE_CHARGE;
                 entity->stage = 0;
             }
             break;
-        case 1:
+        case BEAM_SKELETON_FIRE_CHARGE:
             switch (entity->stage)
             {
                 case 0:
@@ -306,13 +331,13 @@ void BeamSkeleton_UpdateFire(struct EwramData_EntityData *entity)
                     if (--entity->timer == 0xFF)
                     {
                         entity->ext.beamSkeleton.firing |= 1;
-                        entity->subState = 2;
+                        entity->subState = BEAM_SKELETON_FIRE_CREATE_BEAM;
                         entity->stage = 0;
                     }
                     break;
             }
             break;
-        case 2:
+        case BEAM_SKELETON_FIRE_CREATE_BEAM:
             switch (entity->stage)
             {
                 case 0:
@@ -322,13 +347,13 @@ void BeamSkeleton_UpdateFire(struct EwramData_EntityData *entity)
                     if (entity->animFrame == 19)
                     {
                         BeamSkeleton_CreateBeam(entity);
-                        entity->subState = 3;
+                        entity->subState = BEAM_SKELETON_FIRE_BEAM;
                         entity->stage = 0;
                     }
                     break;
             }
             break;
-        case 3:
+        case BEAM_SKELETON_FIRE_BEAM:
             switch (entity->stage)
             {
                 case 0:
@@ -360,14 +385,14 @@ void BeamSkeleton_UpdateFire(struct EwramData_EntityData *entity)
                     if (SCALE(entity) == 0)
                     {
                         entity->timer = 8;
-                        entity->subState = 4;
+                        entity->subState = BEAM_SKELETON_FIRE_RECOVER;
                         entity->stage = 0;
                     }
                     break;
                 }
             }
             break;
-        case 4:
+        case BEAM_SKELETON_FIRE_RECOVER:
             entity->ext.beamSkeleton.firing &= 0xFE;
             if (--entity->timer == 0xFF)
             {
@@ -577,7 +602,7 @@ void BeamSkeleton_UpdateDeath(struct EwramData_EntityData *entity)
             Enemy_DropRewards(entity);
             entity->palette = entity->basePalette;
             entity->timer = 50;
-            entity->state = 0xFF;
+            entity->state = BEAM_SKELETON_STATE_DEATH;
             entity->subState++;
         case 1:
             ObjAffine_Free(entity->affineIndex);
@@ -719,7 +744,7 @@ void BeamSkeleton_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *
 {
     if (Enemy_TakeDamage(entity, attacker, hit))
     {
-        entity->state = 0xFF;
+        entity->state = BEAM_SKELETON_STATE_DEATH;
         entity->stage = 0;
         entity->subState = 0;
         BeamSkeleton_UpdateDeath(entity);
@@ -741,12 +766,12 @@ void EnemyNeedlesCreate(struct EwramData_EntityData *entity)
     entity->spriteLayer = 17;
     Enemy_ResetFromTemplate(entity);
     entity->flipX = 0;
-    entity->state = 1;
+    entity->state = NEEDLES_STATE_IDLE;
     entity->stage = 0;
     entity->subState = 0;
     if (gEwramData->gameState.bestiaryPreview)
     {
-        entity->state = 3;
+        entity->state = NEEDLES_STATE_PREVIEW;
         return;
     }
     Hit_Enable(entity,8,Enemy_OnContact, Needles_OnHit);
@@ -764,13 +789,13 @@ void Needles_UpdateIdle(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case 0:
+        case NEEDLES_IDLE_START:
             if (entity->animScriptIndex != 0)
                 Anim_StartIndexed(entity,0,0,1);
             entity->animDone = 1;
-            entity->subState = 1;
+            entity->subState = NEEDLES_IDLE_RUN;
             entity->stage = 0;
-        case 1:
+        case NEEDLES_IDLE_RUN:
             switch (entity->stage)
             {
                 case 0:
@@ -891,11 +916,11 @@ void NeedlesPart_Update(struct EwramData_EntityData *entity)
  */
 void EnemyNeedlesUpdate(struct EwramData_EntityData *entity)
 {
-    if (entity->state == 3)
+    if (entity->state == NEEDLES_STATE_PREVIEW)
     {
         Needles_UpdateBestiaryPreview(entity);
     }
-    else if (entity->state == 2)
+    else if (entity->state == NEEDLES_STATE_DEATH)
     {
         Needles_UpdateDeath(entity);
     }
@@ -951,7 +976,7 @@ void Needles_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
     if (Enemy_TakeDamage(entity, attacker, hit))
     {
-        entity->state = 2;
+        entity->state = NEEDLES_STATE_DEATH;
         entity->stage = 0;
         entity->subState = 0;
     }

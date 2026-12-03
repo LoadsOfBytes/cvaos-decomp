@@ -34,6 +34,11 @@ u32 Inventory_GetOwnedCount(s32 category, s32 index);
 u32 Inventory_GetOwnedCount(s32 category, s32 index);
 u32 Inventory_GetOwnedCount(s32 category, s32 index);
 
+/* States of ShopMenu (entity->state). */
+enum {
+    SHOP_MENU_STATE_SELL = 2,
+};
+
 /**
  * @brief Move the list cursor or change the quantity; return 0 nothing, 1
  * quantity changed, 2 cursor moved, 3 list scrolled.
@@ -57,7 +62,7 @@ s32 Shop_HandleListInput(struct GameState *owner, struct EwramData_EntityData *m
 
     if ((input & KEY_RIGHT) && *quantity != 0)
     {
-        if (menu->state == 2)
+        if (menu->state == SHOP_MENU_STATE_SELL)
         {
             if (*quantity < owned)
             {
@@ -313,7 +318,7 @@ void Shop_DrawList(struct GameState *owner, struct EwramData_EntityData *menu, s
                     item = Item_GetInfoByGlobalId(id);
             }
             price = item->price;
-            if (menu->state == 2)
+            if (menu->state == SHOP_MENU_STATE_SELL)
                 price /= 2;
             else if (stats->equippedYellowSoul == 9)
                 price = Div(price * 8, 10);
@@ -588,7 +593,7 @@ s32 Shop_CanTrade(struct GameState *owner, struct EwramData_EntityData *menu, st
             item = Item_GetInfoByGlobalId(id);
     }
     price = item->price;
-    if (menu->state == 2)
+    if (menu->state == SHOP_MENU_STATE_SELL)
     {
         u8 count;
         price >>= 1;
@@ -677,7 +682,7 @@ void Shop_OpenList(struct GameState *shop, struct EwramData_EntityData *page)
         *mode = 1;
     if (gEwramData->gameState.bossEventFlags & BOSS_DEFEATED_DEATH)
         *mode = 2;
-    if (page->state == 2)
+    if (page->state == SHOP_MENU_STATE_SELL)
     {
         Shop_BuildSellList(shop, page, stats);
         Shop_DrawList(shop, page, stats, (struct ShopList *)(gEwramData->sharedScratchBuffer + 0x200), 3);
@@ -716,7 +721,7 @@ s32 Shop_UpdateList(struct GameState *owner, struct EwramData_EntityData *menu)
     struct ShopList *list;
     s32 result;
 
-    if (menu->state == 2)
+    if (menu->state == SHOP_MENU_STATE_SELL)
         list = SELL_LIST;
     else
         list = sShopLists[owner->shopId];
@@ -750,7 +755,7 @@ s32 Shop_UpdateList(struct GameState *owner, struct EwramData_EntityData *menu)
     }
     else if ((input & 1) && menu->timer == 0)
     {
-        if (menu->state == 2)
+        if (menu->state == SHOP_MENU_STATE_SELL)
             Shop_SellItem(owner, menu, stats, ShopItem(list->items, menu));
         else
             Shop_BuyItem(owner, menu, stats, ShopItem(list->items, menu));

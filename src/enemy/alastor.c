@@ -23,6 +23,7 @@
 #include "entity_hit.h"
 #include "bg_and_collision.h"
 #include "constants/songs.h"
+#include "constants/entity_states.h"
 
 s32 Alastor_CreateLinkedPart(struct EwramData_EntityData *);
 void Alastor_OnHit(struct EwramData_EntityData *entity,s32 kind,u16 *hit);
@@ -52,6 +53,52 @@ enum {
     ALASTOR_STATE_AIMED_CHARGE = 5,
     ALASTOR_STATE_SPINNING_LEAP = 6,
     ALASTOR_STATE_RECOIL = 7,
+    ALASTOR_STATE_PREVIEW = 8,
+    ALASTOR_STATE_DEATH = 255,
+};
+
+/* States of AlastorPart (entity->state). */
+enum {
+    ALASTOR_PART_STATE_HIDDEN = 0,
+    ALASTOR_PART_STATE_APPEAR = 1,
+    ALASTOR_PART_STATE_PREPARE = 2,
+    ALASTOR_PART_STATE_REACT = 3,
+    ALASTOR_PART_STATE_BLINK_OUT = 4,
+    ALASTOR_PART_STATE_LINKED_APPEAR = 5,
+};
+
+/* entity->subState of Alastor_UpdateApproach */
+enum {
+    ALASTOR_APPROACH_START = 0,
+    ALASTOR_APPROACH_ROTATE = 1,
+    ALASTOR_APPROACH_ROTATE_ONLY = 2,
+    ALASTOR_APPROACH_MOVE = 3,
+};
+
+/* entity->subState of Alastor_UpdateRushAttack */
+enum {
+    ALASTOR_RUSH_START = 0,
+    ALASTOR_RUSH_RUSH = 1,
+    ALASTOR_RUSH_ROTATE = 2,
+    ALASTOR_RUSH_STRIKE = 3,
+    ALASTOR_RUSH_RECOVER = 255,
+};
+
+/* entity->subState of Alastor_UpdatePatternAttack */
+enum {
+    ALASTOR_PATTERN_START = 0,
+    ALASTOR_PATTERN_NEXT_SEGMENT = 1,
+    ALASTOR_PATTERN_RUN_SEGMENT = 2,
+    ALASTOR_PATTERN_RECOVER = 5,
+};
+
+/* entity->subState of Alastor_UpdateAimedCharge */
+enum {
+    ALASTOR_CHARGE_START = 0,
+    ALASTOR_CHARGE_WIND_UP = 1,
+    ALASTOR_CHARGE_FLY = 2,
+    ALASTOR_CHARGE_END = 3,
+    ALASTOR_CHARGE_END_2 = 4,
 };
 
 /* Alastor graphics, affine transform and callbacks. */
@@ -79,7 +126,7 @@ void EnemyAlastorCreate(struct EwramData_EntityData *entity)
     display=((u8 *)&gEwramData->gameState)[0x2E] & 0x40;
     if (display)
     {
-        entity->state=8;
+        entity->state=ALASTOR_STATE_PREVIEW;
         entity->stage=zero;
         entity->subState=zero;
         return;
@@ -110,12 +157,12 @@ void EnemyAlastorUpdate(struct EwramData_EntityData *entity)
     struct HitResult result;
     s32 previous=entity->ext.alastor.angle;
     s32 facing=entity->flipX;
-    if (entity->state==8)
+    if (entity->state==ALASTOR_STATE_PREVIEW)
     {
         Alastor_UpdateBestiaryPreview(entity);
         return;
     }
-    if (entity->state==0xFF)
+    if (entity->state==ALASTOR_STATE_DEATH)
     {
         Alastor_UpdateDeath(entity);
         return;
@@ -162,7 +209,7 @@ void Alastor_UpdateAppear(struct EwramData_EntityData *entity)
         case 0:
             Entity_FaceTarget(entity);
             part->hidden=1;
-            part->state=5;
+            part->state=ALASTOR_PART_STATE_LINKED_APPEAR;
             entity->hidden=1;
             entity->timer=0;
             entity->subState++;
@@ -202,7 +249,7 @@ void Alastor_UpdateAppear(struct EwramData_EntityData *entity)
             if(entity->timer++>40)
             {
                 part->hidden=1;
-                part->state=0;
+                part->state=ALASTOR_PART_STATE_HIDDEN;
                 part->stage=0;
                 part->subState=0;
                 entity->timer=0;
@@ -242,7 +289,7 @@ void Alastor_UpdateApproach(struct EwramData_EntityData *entity)
     Entity_FaceTarget(entity);
     switch(entity->subState)
     {
-        case 0:
+        case ALASTOR_APPROACH_START:
             entity->objMode=0;
             entity->velX.whole=0x8000;
             entity->velY.whole=0x8000;
@@ -252,10 +299,10 @@ void Alastor_UpdateApproach(struct EwramData_EntityData *entity)
                 entity->velY.whole=-entity->velY.whole;
             entity->ext.alastor.phase=0;
             entity->ext.alastor.turn=-100;
-            entity->subState=2;
+            entity->subState=ALASTOR_APPROACH_ROTATE_ONLY;
             break;
-        case 1:
-        case 2:
+        case ALASTOR_APPROACH_ROTATE:
+        case ALASTOR_APPROACH_ROTATE_ONLY:
             if (Entity_GetTargetDistanceX(entity)>0)
             {
                 if (Angle_TurnTowards(&entity->ext.alastor.angle,0x180,0x1000))
@@ -268,7 +315,7 @@ void Alastor_UpdateApproach(struct EwramData_EntityData *entity)
             }
             ObjAffine_Set(entity->ext.alastor.angle,0x10000,0x10000,entity->flipX,0,entity->affineIndex);
             break;
-        case 3:
+        case ALASTOR_APPROACH_MOVE:
             entity->velY.whole=0x8000;
             entity->velX.whole=0x8000;
             if (Entity_GetTargetDistanceX(entity)>0)
@@ -295,7 +342,7 @@ void Alastor_UpdateApproach(struct EwramData_EntityData *entity)
             }
             if ((Entity_GetTargetDistanceX(entity)>=0 && entity->velX.whole>0) || (Entity_GetTargetDistanceX(entity)<=0 && entity->velX.whole<0))
             {
-                entity->subState=0;
+                entity->subState=ALASTOR_APPROACH_START;
                 break;
             }
             entity->ext.alastor.angle=Sin((u16)entity->ext.alastor.phase)/32;
@@ -353,7 +400,7 @@ void Alastor_UpdateAttackSelection(struct EwramData_EntityData *entity)
             entity->posX.whole+=speed;
             if(Angle_TurnTowards(&entity->ext.alastor.angle,(u16)ABS(entity->ext.alastor.turn<<3),(u16)target))
             {
-                part->state=2;
+                part->state=ALASTOR_PART_STATE_PREPARE;
                 part->stage=0;
                 part->subState=0;
                 entity->subState++;
@@ -361,7 +408,7 @@ void Alastor_UpdateAttackSelection(struct EwramData_EntityData *entity)
             ObjAffine_Set(entity->ext.alastor.angle,0x10000,0x10000,entity->flipX,0,entity->affineIndex);
             break;
         case 1:
-            if(part->state==0)
+            if(part->state==ALASTOR_PART_STATE_HIDDEN)
                 entity->subState++;
             break;
         case 2:
@@ -388,7 +435,7 @@ void Alastor_UpdateAttackSelection(struct EwramData_EntityData *entity)
         case 4:
         {
             s32 state=part->state;
-            if(state!=0)
+            if(state!=ALASTOR_STATE_APPEAR)
                 break;
             if(entity->ext.alastor.attackIndex==9)
             {
@@ -451,7 +498,7 @@ void Alastor_UpdateRushAttack(struct EwramData_EntityData *entity)
 {
     switch(entity->subState)
     {
-        case 0:
+        case ALASTOR_RUSH_START:
         {
             s16 distance;
             entity->velX.whole=0x40000;
@@ -470,14 +517,14 @@ void Alastor_UpdateRushAttack(struct EwramData_EntityData *entity)
             PlaySong(0x86);
             break;
         }
-        case 1:
+        case ALASTOR_RUSH_RUSH:
             entity->posX.whole+=entity->velX.whole;
             entity->posY.whole+=entity->velY.whole;
             ObjAffine_Set(entity->ext.alastor.angle,0x10000,0x10000,entity->flipX,0,entity->affineIndex);
             if(--entity->timer==0xFF)
                 entity->subState++;
             break;
-        case 2:
+        case ALASTOR_RUSH_ROTATE:
         {
             if(entity->flipX)
                 entity->ext.alastor.angle=(u16)entity->ext.alastor.angle-0x150;
@@ -490,7 +537,7 @@ void Alastor_UpdateRushAttack(struct EwramData_EntityData *entity)
                 entity->subState++;
             break;
         }
-        case 3:
+        case ALASTOR_RUSH_STRIKE:
             switch(entity->stage)
             {
                 case 0:
@@ -510,7 +557,7 @@ void Alastor_UpdateRushAttack(struct EwramData_EntityData *entity)
                     }
                     else
                     {
-                        entity->subState=0xFF;
+                        entity->subState=ALASTOR_RUSH_RECOVER;
                         entity->stage=hit;
                     }
                 }
@@ -536,13 +583,13 @@ void Alastor_UpdateRushAttack(struct EwramData_EntityData *entity)
                     entity->velY.whole+=entity->accelY.whole;
                     if(entity->velY.whole>0)
                     {
-                        entity->subState=0xFF;
+                        entity->subState=ALASTOR_RUSH_RECOVER;
                         entity->stage=0;
                     }
                     break;
             }
             break;
-        case 0xFF:
+        case ALASTOR_RUSH_RECOVER:
             if(entity->stage==0)
             {
                 entity->timer=40;
@@ -569,12 +616,12 @@ void Alastor_UpdatePatternAttack(struct EwramData_EntityData *entity)
     s16 *segment=segments[entity->ext.alastorPattern.step];
     switch(entity->subState)
     {
-        case 0:
+        case ALASTOR_PATTERN_START:
             entity->ext.alastorPattern.step=0;
             segment=segments[0];
             entity->subState++;
             PlaySong(0x86);
-        case 1:
+        case ALASTOR_PATTERN_NEXT_SEGMENT:
         {
             s32 timer;
             s32 x;
@@ -592,7 +639,7 @@ void Alastor_UpdatePatternAttack(struct EwramData_EntityData *entity)
                 entity->ext.alastor.turn=-entity->ext.alastor.turn;
             entity->subState++;
         }
-        case 2:
+        case ALASTOR_PATTERN_RUN_SEGMENT:
         {
             s32 zero;
             entity->posX.whole+=entity->velX.whole;
@@ -603,14 +650,14 @@ void Alastor_UpdatePatternAttack(struct EwramData_EntityData *entity)
             {
                 entity->ext.alastorPattern.step++;
                 if(segments[entity->ext.alastorPattern.step][0]==0x7FFF)
-                    entity->subState=5;
+                    entity->subState=ALASTOR_PATTERN_RECOVER;
                 else
-                    entity->subState=1;
+                    entity->subState=ALASTOR_PATTERN_NEXT_SEGMENT;
                 entity->timer=0;
             }
             break;
         }
-        case 5:
+        case ALASTOR_PATTERN_RECOVER:
             if(entity->timer++>40)
             {
                 entity->timer=0;
@@ -636,7 +683,7 @@ void Alastor_UpdateAimedCharge(struct EwramData_EntityData *entity)
     (void)ABS(targetY-GetEntityRoomYPositionWholeWide(entity));
     switch(entity->subState)
     {
-        case 0:
+        case ALASTOR_CHARGE_START:
             entity->accelY.whole=0;
             entity->accelX.whole=0;
             entity->velY.whole=0;
@@ -646,7 +693,7 @@ void Alastor_UpdateAimedCharge(struct EwramData_EntityData *entity)
                 entity->ext.alastor.turn=-entity->ext.alastor.turn;
             entity->timer=0;
             entity->subState++;
-        case 1:
+        case ALASTOR_CHARGE_WIND_UP:
             if(((u32)entity->timer % 16)==0)
                 PlaySong(SE_SWING);
             if(entity->timer++>64)
@@ -660,15 +707,15 @@ void Alastor_UpdateAimedCharge(struct EwramData_EntityData *entity)
                 PlaySong(0x86);
             }
             break;
-        case 2:
+        case ALASTOR_CHARGE_FLY:
             if(--entity->timer==0)
             {
-                entity->subState=3;
+                entity->subState=ALASTOR_CHARGE_END;
                 entity->timer=0;
             }
             break;
-        case 3:
-        case 4:
+        case ALASTOR_CHARGE_END:
+        case ALASTOR_CHARGE_END_2:
             entity->state = ALASTOR_STATE_APPROACH;
             entity->stage=0;
             entity->subState=0;
@@ -851,17 +898,17 @@ void Alastor_UpdateRecoil(struct EwramData_EntityData *entity)
             entity->posX.whole+=Wave(angle+0x4000,speed);
             entity->posY.whole+=Scale(amplitude,Sin(angle))+Multiply((s16)phase,0xF00);
             entity->ext.alastor.phase++;
-            if(part->state==4)
+            if(part->state==ALASTOR_PART_STATE_BLINK_OUT)
                 entity->subState++;
             break;
         }
         case 2:
         {
             s32 state=part->state;
-            if(state==0)
+            if(state==ALASTOR_STATE_APPEAR)
             {
                 if((s16)entity->hp<=0)
-                    entity->state=0xFF;
+                    entity->state=ALASTOR_STATE_DEATH;
                 else
                     entity->state = ALASTOR_STATE_APPROACH;
                 entity->stage=state;
@@ -1002,7 +1049,7 @@ s32 Alastor_CreateLinkedPart(struct EwramData_EntityData *entity)
             part->drawFunc=Sprite_DrawEntity;
             part->scrollWithBg=1;
             part->spriteLayer=entity->spriteLayer+2;
-            part->state=1;
+            part->state=ALASTOR_PART_STATE_APPEAR;
             part->stage=0;
             part->subState=0;
             update(part);
@@ -1024,17 +1071,17 @@ void AlastorPart_Update(struct EwramData_EntityData *entity)
         return;
     switch (entity->state)
     {
-        case 0:
+        case ALASTOR_PART_STATE_HIDDEN:
             entity->hidden=1;
             break;
-        case 1:
+        case ALASTOR_PART_STATE_APPEAR:
             entity->hidden=0;
             entity->animFrame=1;
             entity->posX.whole=owner->posX.whole;
             entity->posY.whole=owner->posY.whole;
             Entity_FaceTarget(entity);
             break;
-        case 2:
+        case ALASTOR_PART_STATE_PREPARE:
             switch(entity->subState)
             {
                 case 0:
@@ -1054,14 +1101,14 @@ void AlastorPart_Update(struct EwramData_EntityData *entity)
                     entity->posY.whole=owner->posY.whole+0xA0000;
                     if (--entity->timer==0xFF)
                     {
-                        entity->state=4;
+                        entity->state=ALASTOR_PART_STATE_BLINK_OUT;
                         entity->stage=0;
                         entity->subState=0;
                     }
                     break;
             }
             break;
-        case 3:
+        case ALASTOR_PART_STATE_REACT:
             switch(entity->subState)
             {
                 case 0:
@@ -1081,14 +1128,14 @@ void AlastorPart_Update(struct EwramData_EntityData *entity)
                     entity->posY.whole=owner->posY.whole-0x40000;
                     if (entity->timer++>39)
                     {
-                        entity->state=4;
+                        entity->state=ALASTOR_PART_STATE_BLINK_OUT;
                         entity->stage=0;
                         entity->subState=0;
                     }
                     break;
             }
             break;
-        case 4:
+        case ALASTOR_PART_STATE_BLINK_OUT:
             switch(entity->subState)
             {
                 case 0:
@@ -1098,7 +1145,7 @@ void AlastorPart_Update(struct EwramData_EntityData *entity)
                     entity->hidden=(entity->timer % 3) != 0;
                     if (entity->timer++>30)
                     {
-                        entity->state=0;
+                        entity->state=ALASTOR_PART_STATE_HIDDEN;
                         entity->stage=0;
                         entity->subState=0;
                         entity->timer=0;
@@ -1106,7 +1153,7 @@ void AlastorPart_Update(struct EwramData_EntityData *entity)
                     break;
             }
             break;
-        case 5:
+        case ALASTOR_PART_STATE_LINKED_APPEAR:
             entity->posY.part16.integer=owner->posY.part16.integer+12;
             if (owner->flipX)
                 entity->posX.part16.integer=owner->posX.part16.integer+14;
@@ -1128,7 +1175,7 @@ void Effect_FollowParentHitBoxCopy(struct EwramData_EntityData *entity)
     HitBox_GetBoxes(&attackBox, &bodyBox, parent);
     switch (entity->state)
     {
-        case 0:
+        case OBJ_STATE_INIT:
         {
             s32 gfx = ObjGfx_Find(sCommonObjectGfx);
 
@@ -1137,7 +1184,7 @@ void Effect_FollowParentHitBoxCopy(struct EwramData_EntityData *entity)
             entity->drawFunc = Sprite_DrawEntity;
             entity->state++;
         }
-        case 1:
+        case OBJ_STATE_ACTIVE:
             entity->posX.part16.integer = parent->posX.part16.integer + attackBox.x;
             entity->posY.part16.integer = parent->posY.part16.integer + attackBox.y;
             break;

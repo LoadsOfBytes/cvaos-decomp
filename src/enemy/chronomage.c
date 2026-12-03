@@ -35,7 +35,45 @@ enum {
     CHRONOMAGE_STATE_WAIT = 0,
     CHRONOMAGE_STATE_CAST = 1,
     CHRONOMAGE_STATE_ESCAPE = 2,
+    CHRONOMAGE_STATE_DEATH = 3,
     CHRONOMAGE_STATE_BESTIARY_PREVIEW = 4,
+};
+
+/* States of ChronomageCastEffect (entity->state). */
+enum {
+    CHRONOMAGE_CAST_EFFECT_STATE_INIT = 0,
+    CHRONOMAGE_CAST_EFFECT_STATE_GROW = 1,
+    CHRONOMAGE_CAST_EFFECT_STATE_HOLD = 2,
+    CHRONOMAGE_CAST_EFFECT_STATE_SHRINK = 3,
+    CHRONOMAGE_CAST_EFFECT_STATE_DELETE = 4,
+};
+
+/* entity->subState of Chronomage_UpdateCast */
+enum {
+    CHRONOMAGE_CAST_START = 0,
+    CHRONOMAGE_CAST_RAISE = 1,
+    CHRONOMAGE_CAST_START_STOP = 2,
+    CHRONOMAGE_CAST_CHARGE = 3,
+    CHRONOMAGE_CAST_STOP_TIME = 4,
+    CHRONOMAGE_CAST_JUMP_ROOM = 5,
+    CHRONOMAGE_CAST_RESTORE = 6,
+    CHRONOMAGE_CAST_WAIT = 7,
+};
+
+/* entity->subState of Chronomage_UpdateEscape */
+enum {
+    CHRONOMAGE_ESCAPE_START = 0,
+    CHRONOMAGE_ESCAPE_TURN = 1,
+    CHRONOMAGE_ESCAPE_START_RUN = 2,
+    CHRONOMAGE_ESCAPE_RUN = 3,
+};
+
+/* entity->subState of Chronomage_UpdateBestiaryPreview */
+enum {
+    CHRONOMAGE_PREVIEW_START = 0,
+    CHRONOMAGE_PREVIEW_WAIT = 1,
+    CHRONOMAGE_PREVIEW_RAISE = 2,
+    CHRONOMAGE_PREVIEW_HOLD = 3,
 };
 
 /**
@@ -47,7 +85,7 @@ void ChronomageCastEffect_Update(struct EwramData_EntityData *entity)
     u16 affine;
     switch (entity->state)
     {
-    case 0:
+    case CHRONOMAGE_CAST_EFFECT_STATE_INIT:
         if (!Entity_LoadGraphics(entity, sChronomageGfx, sChronomagePalette, 0, sChronomageSpriteSheet))
         {
             EntityDelete(entity);
@@ -64,28 +102,28 @@ void ChronomageCastEffect_Update(struct EwramData_EntityData *entity)
         entity->spriteLayer = 0x12;
         Anim_StartIndexed(entity, 6, 0, 0);
         Anim_Update(entity);
-        entity->state = 1;
+        entity->state = CHRONOMAGE_CAST_EFFECT_STATE_GROW;
         /* fall through */
-    case 1:
+    case CHRONOMAGE_CAST_EFFECT_STATE_GROW:
         if ((s32)entity->ext.chronomageCast.scale <= 0xFFFF) entity->ext.chronomageCast.scale += 0x1000;
         else
         {
-            entity->state = 2;
+            entity->state = CHRONOMAGE_CAST_EFFECT_STATE_HOLD;
             entity->timer = 0x20;
         }
         break;
-    case 2:
+    case CHRONOMAGE_CAST_EFFECT_STATE_HOLD:
         if (entity->timer != 0) entity->timer--;
-        else entity->state = 3;
+        else entity->state = CHRONOMAGE_CAST_EFFECT_STATE_SHRINK;
         break;
-    case 3:
+    case CHRONOMAGE_CAST_EFFECT_STATE_SHRINK:
         if ((s32)entity->ext.chronomageCast.scale > 0)
         {
             entity->ext.chronomageCast.scale -= 0x2000;
             break;
         }
         /* fall through */
-    case 4:
+    case CHRONOMAGE_CAST_EFFECT_STATE_DELETE:
         if (entity->affine) ObjAffine_Free(entity->affineIndex);
         EntityDelete(entity);
         return;
@@ -133,24 +171,24 @@ void Chronomage_UpdateCast(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *effect;
     switch (entity->subState)
     {
-    case 0:
+    case CHRONOMAGE_CAST_START:
         if (gEwramData->playerState.player->ext.player.actionFlags & (PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_BLUE_SOUL))
         {
-            entity->subState = 2;
+            entity->subState = CHRONOMAGE_CAST_START_STOP;
             break;
         }
         Anim_StartIndexed(entity, 1, 0, 0);
-        entity->subState = 1;
+        entity->subState = CHRONOMAGE_CAST_RAISE;
         /* fall through */
-    case 1:
-        if (entity->animFlags & 4) entity->subState = 2;
+    case CHRONOMAGE_CAST_RAISE:
+        if (entity->animFlags & 4) entity->subState = CHRONOMAGE_CAST_START_STOP;
         break;
-    case 2:
+    case CHRONOMAGE_CAST_START_STOP:
         Anim_StartIndexed(entity, 3, 0, 0);
-        entity->subState = 3;
+        entity->subState = CHRONOMAGE_CAST_CHARGE;
         entity->timer = 0x18;
         break;
-    case 3:
+    case CHRONOMAGE_CAST_CHARGE:
         if (entity->timer != 0)
         {
             if (--entity->timer == 8) PlaySong(0xEC);
@@ -158,10 +196,10 @@ void Chronomage_UpdateCast(struct EwramData_EntityData *entity)
         else
         {
             entity->timer = 0;
-            entity->subState = 4;
+            entity->subState = CHRONOMAGE_CAST_STOP_TIME;
         }
         break;
-    case 4:
+    case CHRONOMAGE_CAST_STOP_TIME:
     {
         s32 stopped = gEwramData->gameState.timeStopTimer;
 
@@ -177,20 +215,20 @@ void Chronomage_UpdateCast(struct EwramData_EntityData *entity)
         if (stopped != 0 || Player_HasAbilityOneBased(6))
         {
             BgPalette_StartColorFade(0x1F, 0x1F, 0x1F, 0x8000, 0x10000, 0x10);
-            entity->subState = 6;
+            entity->subState = CHRONOMAGE_CAST_RESTORE;
         }
         else
         {
-            entity->subState = 5;
+            entity->subState = CHRONOMAGE_CAST_JUMP_ROOM;
             Game_SetMenusEnabled(0);
         }
         break;
     }
-    case 5:
+    case CHRONOMAGE_CAST_JUMP_ROOM:
         RoomJump_SetDestination(sChronomageDestinationRoom, 0, 0x100, 0x20, 0x70);
         RoomJump_Begin(&gEwramData->gameState);
         break;
-    case 6:
+    case CHRONOMAGE_CAST_RESTORE:
         gEwramData->paletteInvert = 1;
         if (!(entity->animFlags & 4)) break;
         effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ChronomageCastEffect_Update);
@@ -200,10 +238,10 @@ void Chronomage_UpdateCast(struct EwramData_EntityData *entity)
             effect->posY.part16.integer = (u16)entity->posY.part16.integer - 0x20;
             effect->scrollWithBg = 1;
         }
-        entity->subState = 7;
+        entity->subState = CHRONOMAGE_CAST_WAIT;
         entity->timer = 0x30;
         /* fall through */
-    case 7:
+    case CHRONOMAGE_CAST_WAIT:
         if (entity->timer != 0) entity->timer--;
         else
         {
@@ -225,22 +263,22 @@ void Chronomage_UpdateEscape(struct EwramData_EntityData *entity)
     s32 flags;
     switch (entity->subState)
     {
-    case 0:
+    case CHRONOMAGE_ESCAPE_START:
         entity->hit.flags &= ~HIT_NO_DAMAGE;
         Anim_StartIndexed(entity, 1, 0, 0);
-        entity->subState = 1;
+        entity->subState = CHRONOMAGE_ESCAPE_TURN;
         /* fall through */
-    case 1:
-        if (entity->animFlags & 4) entity->subState = 2;
+    case CHRONOMAGE_ESCAPE_TURN:
+        if (entity->animFlags & 4) entity->subState = CHRONOMAGE_ESCAPE_START_RUN;
         break;
-    case 2:
+    case CHRONOMAGE_ESCAPE_START_RUN:
         entity->flipX = 0;
         entity->accelY.whole = 0x2000;
         if (Target_GetX(entity) > entity->posX.whole) Anim_StartIndexed(entity, 4, 0, 1);
         else Anim_StartIndexed(entity, 5, 0, 1);
-        entity->subState = 3;
+        entity->subState = CHRONOMAGE_ESCAPE_RUN;
         /* fall through */
-    case 3:
+    case CHRONOMAGE_ESCAPE_RUN:
         if ((s32)entity->ext.chronomage.escapeSpeed <= 0x2FFFF) entity->ext.chronomage.escapeSpeed += 0x2000;
         if (entity->animScriptIndex == 4) { speed = entity->ext.chronomage.escapeSpeed; speed = -speed; }
         else speed = entity->ext.chronomage.escapeSpeed;
@@ -259,24 +297,24 @@ void Chronomage_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-    case 0:
+    case CHRONOMAGE_PREVIEW_START:
         Anim_StartIndexed(entity, 0, 0, 1);
-        entity->subState = 1;
+        entity->subState = CHRONOMAGE_PREVIEW_WAIT;
         entity->timer = 0x80;
         break;
-    case 1:
+    case CHRONOMAGE_PREVIEW_WAIT:
         if (entity->timer != 0) entity->timer--;
         else
         {
             Anim_StartIndexed(entity, 1, 0, 0);
-            entity->subState = 2;
+            entity->subState = CHRONOMAGE_PREVIEW_RAISE;
         }
         break;
-    case 2:
+    case CHRONOMAGE_PREVIEW_RAISE:
         if (entity->animFlags & 4)
         {
             Anim_StartIndexed(entity, 2, 0, 0);
-            entity->subState = 3;
+            entity->subState = CHRONOMAGE_PREVIEW_HOLD;
         }
         break;
     }
@@ -312,13 +350,13 @@ void EnemyChronomageUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
     s32 done;
-    if (entity->state != 3) Enemy_UpdateHitFlash(entity);
+    if (entity->state != CHRONOMAGE_STATE_DEATH) Enemy_UpdateHitFlash(entity);
     switch (entity->state)
     {
     case CHRONOMAGE_STATE_WAIT: Chronomage_UpdateWait(entity); break;
     case CHRONOMAGE_STATE_CAST: Chronomage_UpdateCast(entity); break;
     case CHRONOMAGE_STATE_ESCAPE: Chronomage_UpdateEscape(entity); break;
-    case 3:
+    case CHRONOMAGE_STATE_DEATH:
         switch (entity->subState)
         {
         case 0:
@@ -348,7 +386,7 @@ alive:
         Chronomage_UpdateBestiaryPreview(entity);
         return;
     }
-    if (entity->state != 3) Hit_CheckWithPlayer(&result, entity);
+    if (entity->state != CHRONOMAGE_STATE_DEATH) Hit_CheckWithPlayer(&result, entity);
     Anim_Update(entity);
 }
 
@@ -363,7 +401,7 @@ void Chronomage_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hi
     {
         Enemy_DropRewards(entity);
         entity->palette = entity->basePalette;
-        entity->state = 3;
+        entity->state = CHRONOMAGE_STATE_DEATH;
         entity->stage = 0;
         entity->subState = 0;
     }

@@ -45,6 +45,30 @@ u8 Fleaman_LoadGraphics(struct EwramData_EntityData *entity);
 enum {
     ALTAIR_STATE_FLIGHT = 1,
     ALTAIR_STATE_DEATH = 2,
+    ALTAIR_STATE_DELETED = 3,
+    ALTAIR_STATE_PREVIEW = 4,
+    ALTAIR_STATE_DELETE = 5,
+};
+
+/* entity->subState of Altair_UpdateFlight */
+enum {
+    ALTAIR_FLIGHT_START = 0,
+    ALTAIR_FLIGHT_CARRY = 1,
+    ALTAIR_FLIGHT_START_RELEASE = 2,
+    ALTAIR_FLIGHT_RELEASE = 3,
+    ALTAIR_FLIGHT_START_LEAVE = 4,
+    ALTAIR_FLIGHT_LEAVE = 5,
+};
+
+/* States of AltairCarried (entity->state). */
+enum {
+    ALTAIR_CARRIED_STATE_DEATH = 255,
+};
+
+/* States of Fleaman (entity->state). */
+enum {
+    FLEAMAN_STATE_MOVEMENT = 1,
+    FLEAMAN_STATE_PREVIEW = 3,
 };
 
 void EnemyAltairCreate(struct EwramData_EntityData *entity)
@@ -60,14 +84,14 @@ void EnemyAltairCreate(struct EwramData_EntityData *entity)
     entity->ext.altair.dropReady = 0;
     if (gEwramData->gameState.bestiaryPreview)
     {
-        entity->state = 4;
+        entity->state = ALTAIR_STATE_PREVIEW;
         entity->stage = 0;
         entity->subState = 0;
         return;
     }
     if (entity->spawnParam0 == 0)
     {
-        entity->state = 5;
+        entity->state = ALTAIR_STATE_DELETE;
         entity->hidden = 1;
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->hit.flags |= HIT_NO_ATTACK;
@@ -114,12 +138,12 @@ void EnemyAltairUpdate(struct EwramData_EntityData *entity)
     struct HitResult result;
     struct EwramData_EntityData *child = entity->ext.altair.carried;
     struct EwramData_EntityData *parent;
-    if (entity->state == 4)
+    if (entity->state == ALTAIR_STATE_PREVIEW)
     {
         Altair_UpdateBestiaryPreview(entity);
         return;
     }
-    if (entity->state == 5)
+    if (entity->state == ALTAIR_STATE_DELETE)
     {
         Altair_UpdateSpawner(entity);
         return;
@@ -131,7 +155,7 @@ void EnemyAltairUpdate(struct EwramData_EntityData *entity)
         Hit_CheckWithPlayer(&result, entity);
         return;
     }
-    if (entity->hitFlashTimer != 0 && entity->state != 3 && entity->state != ALTAIR_STATE_DEATH)
+    if (entity->hitFlashTimer != 0 && entity->state != ALTAIR_STATE_DELETED && entity->state != ALTAIR_STATE_DEATH)
     {
         Hit_CheckWithPlayer(&result, entity);
         return;
@@ -163,7 +187,7 @@ void Altair_UpdateFlight(struct EwramData_EntityData *entity)
     s32 distance;
     switch (entity->subState)
     {
-    case 0:
+    case ALTAIR_FLIGHT_START:
         if (child != NULL)
         {
             Anim_StartIndexed(entity, 0, 0, 1);
@@ -180,7 +204,7 @@ void Altair_UpdateFlight(struct EwramData_EntityData *entity)
         entity->timer = 0x30;
         entity->subState++;
         /* fall through */
-    case 1:
+    case ALTAIR_FLIGHT_CARRY:
         entity->posX.whole += entity->velX.whole;
         if (child == NULL) break;
         distance = Entity_GetTargetDistanceX(entity);
@@ -209,13 +233,13 @@ void Altair_UpdateFlight(struct EwramData_EntityData *entity)
             entity->timer = 0;
         }
         break;
-    case 2:
+    case ALTAIR_FLIGHT_START_RELEASE:
         Anim_StartIndexed(entity, 2, 0, 1);
         entity->ext.altair.flightPhase = 2;
         entity->subState++;
         entity->timer = 0;
         /* fall through */
-    case 3:
+    case ALTAIR_FLIGHT_RELEASE:
         {
             s32 x = entity->posX.whole;
             x += entity->velX.whole;
@@ -235,13 +259,13 @@ void Altair_UpdateFlight(struct EwramData_EntityData *entity)
             entity->timer = 0;
         }
         break;
-    case 4:
+    case ALTAIR_FLIGHT_START_LEAVE:
         Anim_StartIndexed(entity, 1, 0, 1);
         entity->ext.altair.flightPhase = 1;
         entity->subState++;
         entity->timer = 0;
         /* fall through */
-    case 5:
+    case ALTAIR_FLIGHT_LEAVE:
         entity->posX.whole += entity->velX.whole;
         break;
     }
@@ -256,9 +280,9 @@ void Altair_UpdateFlight(struct EwramData_EntityData *entity)
             struct EwramData_EntityData *attached;
             entity->deleteRequested = 1;
             attached = entity->ext.altair.carried;
-            if (attached != NULL && entity->subState <= 2)
+            if (attached != NULL && entity->subState <= ALTAIR_FLIGHT_START_RELEASE)
             {
-                attached->state = 0xFF;
+                attached->state = ALTAIR_CARRIED_STATE_DEATH;
                 attached->timer = 0;
             }
         }
@@ -278,9 +302,9 @@ void Altair_UpdateDeath(struct EwramData_EntityData *entity)
     switch (entity->subState)
     {
     case 0:
-        if (attached != NULL && entity->ext.altair.carrying != 0 && attached->state != 0xFF)
+        if (attached != NULL && entity->ext.altair.carrying != 0 && attached->state != ALTAIR_CARRIED_STATE_DEATH)
         {
-            attached->state = 0xFF;
+            attached->state = ALTAIR_CARRIED_STATE_DEATH;
             attached->subState = 0;
         }
         randomMask = 1;
@@ -615,13 +639,13 @@ void EnemyFleamanCreate(struct EwramData_EntityData *entity)
     if (!Fleaman_LoadGraphics(entity))
         return;
     entity->spriteLayer = 0x14;
-    entity->state = 1;
+    entity->state = FLEAMAN_STATE_MOVEMENT;
     entity->stage = 0;
     entity->subState = 0;
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
     {
-        entity->state = 3;
+        entity->state = FLEAMAN_STATE_PREVIEW;
         entity->stage = 0;
         entity->subState = 0;
         return;

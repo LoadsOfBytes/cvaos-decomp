@@ -47,6 +47,16 @@ struct SoulTypeIcons;
 extern const MenuPageFunc sPauseMenuPageOpenFuncs[];
 extern const MenuPageFunc sPauseMenuPageUpdateFuncs[];
 
+/* States of SoulTypeSelector (entity->state). */
+enum {
+    SOUL_TYPE_SELECTOR_STATE_INIT = 0,
+    SOUL_TYPE_SELECTOR_STATE_START = 1,
+    SOUL_TYPE_SELECTOR_STATE_IDLE = 2,
+    SOUL_TYPE_SELECTOR_STATE_ROTATE = 3,
+    SOUL_TYPE_SELECTOR_STATE_ROTATE_END = 4,
+    SOUL_TYPE_SELECTOR_STATE_DELETE = 255,
+};
+
 /**
  * @brief Clear the configured Text12 region, then print the selected localized
  * menu entry.
@@ -851,7 +861,7 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
 
     switch (e->state)
     {
-    case 0:
+    case SOUL_TYPE_SELECTOR_STATE_INIT:
         Sprite_Attach((struct EwramData_EntityData *)e, sMenuSpriteSheet, (&ew->entityData[18])->ext.menu.gfxSlot, 0xD);
         Anim_StartIndexed((struct EwramData_EntityData *)e, 0, 0, 1);
         e->matrix[0] = ObjAffine_Alloc(2);
@@ -859,17 +869,17 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
         e->matrix[2] = ObjAffine_Alloc(2);
         e->owned = 0;
         e->sel = 0;
-    case 1:
-        e->state = 2;
+    case SOUL_TYPE_SELECTOR_STATE_START:
+        e->state = SOUL_TYPE_SELECTOR_STATE_IDLE;
         e->step = 0;
         e->acc[0] = 0;
         e->acc[1] = 0;
         e->acc[2] = 0;
         e->dir = 0x8000;
         e->unused_39 = 0;
-    case 2:
-    case 3:
-        if (e->state == 3)
+    case SOUL_TYPE_SELECTOR_STATE_IDLE:
+    case SOUL_TYPE_SELECTOR_STATE_ROTATE:
+        if (e->state == SOUL_TYPE_SELECTOR_STATE_ROTATE)
         {
             if (e->dir >= 0)
             {
@@ -893,7 +903,7 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
             e->palette = 0xC;
             break;
         }
-        if (e->state == 3)
+        if (e->state == SOUL_TYPE_SELECTOR_STATE_ROTATE)
         {
             e->slot = e->matrix[0];
             e->affine = 1;
@@ -967,7 +977,7 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
         }
         e->slot = e->matrix[1];
         e->affine = 1;
-        if (e->state == 3)
+        if (e->state == SOUL_TYPE_SELECTOR_STATE_ROTATE)
         {
             ObjAffine_Set(0, e->scale + 0xC000, e->scale + 0xC000, 0, 0, e->matrix[1]);
             e->acc[1] += e->dir;
@@ -1035,7 +1045,7 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
         }
         e->slot = e->matrix[2];
         e->affine = 1;
-        if (e->state == 3)
+        if (e->state == SOUL_TYPE_SELECTOR_STATE_ROTATE)
         {
             if (e->dir >= 0)
                 ObjAffine_Set(0, e->scale + 0x8000, e->scale + 0x8000, 0, 0, e->matrix[2]);
@@ -1096,7 +1106,7 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
             Sprite_Draw((struct EwramData_EntityData *)e);
         }
 
-        if (e->state == 3)
+        if (e->state == SOUL_TYPE_SELECTOR_STATE_ROTATE)
         {
             if (++e->step > 15)
             {
@@ -1124,10 +1134,10 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
             }
         }
         break;
-    case 4:
+    case SOUL_TYPE_SELECTOR_STATE_ROTATE_END:
         if (e->keepSelection == 0)
         {
-            e->state = 3;
+            e->state = SOUL_TYPE_SELECTOR_STATE_ROTATE;
             if (e->dir >= 0)
             {
                 if (++e->sel > 2)
@@ -1150,7 +1160,7 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
         e->acc[1] = 0;
         e->acc[2] = 0;
         break;
-    case 0xFF:
+    case SOUL_TYPE_SELECTOR_STATE_DELETE:
         ObjAffine_Free((s16)e->matrix[0]);
         ObjAffine_Free((s16)e->matrix[1]);
         ObjAffine_Free((s16)e->matrix[2]);
@@ -1176,7 +1186,7 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
  */
 void SoulTypeSelector_SetDirection(struct EwramData_EntityData *entity, s8 dir)
 {
-    if (ENTITY_DIR(entity) != 0 && entity->state == 3 && ENTITY_DIR(entity) != dir)
+    if (ENTITY_DIR(entity) != 0 && entity->state == SOUL_TYPE_SELECTOR_STATE_ROTATE && ENTITY_DIR(entity) != dir)
         ENTITY_TURNED(entity) = 1;
     if (dir == -1)
     {

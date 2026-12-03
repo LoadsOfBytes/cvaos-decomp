@@ -36,6 +36,17 @@ enum {
     MIMIC_STATE_PREVIEW = 2,
 };
 
+/* entity->subState of EnemyMimicCreate */
+enum {
+    MIMIC_WAIT_ACTIVE = 3,
+};
+
+/* States of MimicTrigger (entity->state). */
+enum {
+    MIMIC_TRIGGER_STATE_WAIT = 0,
+    MIMIC_TRIGGER_STATE_OPENED = 1,
+};
+
 /* Mimic: dispatch state, refresh the box on frame changes and run collision. */
 void EnemyMimicUpdate(struct EwramData_EntityData *entity)
 {
@@ -62,7 +73,7 @@ void EnemyMimicUpdate(struct EwramData_EntityData *entity)
     }
     else Anim_Update(entity);
     if (frame != entity->animFrame) Entity_UpdateBoxes(entity);
-    if (entity->state != 1 && !(entity->ext.mimic.flags & 1)) Hit_CheckWithPlayer(&result, entity);
+    if (entity->state != MIMIC_STATE_FRAGMENT_DEATH && !(entity->ext.mimic.flags & 1)) Hit_CheckWithPlayer(&result, entity);
 }
 
 /* Mimic initialization, including the dormant and alternate room-start
@@ -92,7 +103,7 @@ void EnemyMimicCreate(struct EwramData_EntityData *entity)
         entity->hit.flags &= ~HIT_NO_DAMAGE;
         entity->hit.flags |= HIT_NO_ATTACK;
         entity->state = MIMIC_STATE_WAIT;
-        entity->subState = 3;
+        entity->subState = MIMIC_WAIT_ACTIVE;
         Entity_SnapToGround(entity);
     }
     else
@@ -184,7 +195,7 @@ void Mimic_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDat
     {
         Enemy_DropRewards(entity);
         PlaySong(0x72);
-        if (entity->subState == 3) Anim_StartIndexed(entity, 3, 0, 0);
+        if (entity->subState == MIMIC_WAIT_ACTIVE) Anim_StartIndexed(entity, 3, 0, 0);
         else Anim_StartIndexed(entity, 2, 0, 0);
         entity->palette = entity->basePalette;
         entity->timer = 0x28;
@@ -238,10 +249,10 @@ void MimicTrigger_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case MIMIC_TRIGGER_STATE_WAIT:
             Hit_CheckWithPlayer(&result, entity);
             break;
-        case 1:
+        case MIMIC_TRIGGER_STATE_OPENED:
             entity->hidden = 1;
             if (entity->timer > 0x1E && !(entity->timer & 3))
                 Effect_SpawnRandom(entity->posX.whole, entity->posY.whole, 0x80000, 0x80000, entity->spriteLayer - 1);
@@ -261,12 +272,12 @@ void MimicTrigger_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *
     struct EwramData_EntityData *mimic = entity->ext.mimicTrigger.owner;
 
     Player_CalculateAttackPower(hit[2]);
-    entity->state = 1;
+    entity->state = MIMIC_TRIGGER_STATE_OPENED;
     entity->subState = 0;
     entity->timer = 0x28;
     if (mimic != NULL && mimic->updateFunc != NULL
         && mimic->enemyId == entity->enemyId
-        && mimic->state == 0 && mimic->subState == 0)
+        && mimic->state == MIMIC_STATE_WAIT && mimic->subState == 0)
         mimic->subState++;
 }
 

@@ -42,6 +42,22 @@ u8 SwingDoor_LoadGraphics(struct EwramData_EntityData *);
 void SwingDoor_SpawnChild(struct EwramData_EntityData *);
 void SwingDoorChild_Update(struct EwramData_EntityData *);
 
+/* entity->subState of FloorSwitchGateCreate */
+enum {
+    FLOOR_SWITCH_WAIT = 0,
+    FLOOR_SWITCH_SINK = 1,
+    FLOOR_SWITCH_PRESSED = 2,
+    FLOOR_SWITCH_GATE_CLOSED = 10,
+    FLOOR_SWITCH_GATE_OPENING = 11,
+    FLOOR_SWITCH_GATE_OPEN = 12,
+};
+
+/* entity->subState of SwingDoorCreate */
+enum {
+    SWING_DOOR_CLOSE = 0,
+    SWING_DOOR_OPEN = 1,
+};
+
 /**
  * @brief 5A18C | Object 0x35 create (door?): variant != 0 is deleted when its
  * flag spawnParam1 is set. Variant 0 (state 0) gets a hit box and is raised by
@@ -88,12 +104,12 @@ void FloorSwitchGateCreate(struct EwramData_EntityData *entity)
         if (OBJECT_FLAG(gEwramData, entity->spawnParam1))
         {
             entity->posY.whole += 0x60000;
-            entity->subState = 2;
+            entity->subState = FLOOR_SWITCH_PRESSED;
         }
     }
     else
     {
-        entity->subState = 10;
+        entity->subState = FLOOR_SWITCH_GATE_CLOSED;
         gDisplayRegisters.winOut_L = 0x3F;
         gDisplayRegisters.winOut_H = 0x2F;
         x = (s16)entity->posX.part16.integer;
@@ -131,7 +147,7 @@ void FloorSwitchGate_UpdateState(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-        case 0:
+        case FLOOR_SWITCH_WAIT:
             if (gEwramData->playerState.standingPlatform == entity)
             {
                 if ((s32)++entity->ext.floorSwitchGate.standFrames > 7)
@@ -148,7 +164,7 @@ void FloorSwitchGate_UpdateState(struct EwramData_EntityData *entity)
                 entity->ext.floorSwitchGate.standFrames = 0;
             }
             break;
-        case 1:
+        case FLOOR_SWITCH_SINK:
             EntityMoveY(entity);
             entity->velY.whole = 0x10000;
             if (entity->timer++ > 4)
@@ -157,7 +173,7 @@ void FloorSwitchGate_UpdateState(struct EwramData_EntityData *entity)
                 entity->ext.floorSwitchGate.pressed = 0;
             }
             break;
-        case 10:
+        case FLOOR_SWITCH_GATE_CLOSED:
             if (gEwramData->gameState.gameFlagsTail[FLAG(entity) >> 5] & (1 << (FLAG(entity) & 0x1F)))
             {
                 entity->subState++;
@@ -166,7 +182,7 @@ void FloorSwitchGate_UpdateState(struct EwramData_EntityData *entity)
                 PlaySong(SE_DOOR);
             }
             break;
-        case 11:
+        case FLOOR_SWITCH_GATE_OPENING:
         {
             s32 phase;
 
@@ -196,7 +212,7 @@ void FloorSwitchGate_UpdateState(struct EwramData_EntityData *entity)
             }
             break;
         }
-        case 12:
+        case FLOOR_SWITCH_GATE_OPEN:
             gIwramData.dispCnt &= 0x7FFF;
             break;
     }
@@ -530,7 +546,7 @@ void SwingDoorCreate(struct EwramData_EntityData *entity)
     if (Abs(x) < 0x300000)
     {
         entity->ext.swingDoor.angle = 0x3000;
-        entity->subState = 1;
+        entity->subState = SWING_DOOR_OPEN;
         ObjAffine_Set(0x3000, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
         entity->ext.swingDoor.closed = 0;
     }
@@ -567,7 +583,7 @@ void SwingDoor_UpdateState(struct EwramData_EntityData *entity)
     s32 x, y;
     switch (entity->subState)
     {
-    case 0:
+    case SWING_DOOR_CLOSE:
         if ((s32)entity->ext.swingDoor.angle > 0)
         {
             entity->ext.swingDoor.angle -= 0x100;
@@ -576,11 +592,11 @@ void SwingDoor_UpdateState(struct EwramData_EntityData *entity)
         }
         if (Abs(distance) >= 0x300000 && FlipMask(player))
         {
-            entity->subState = 1;
+            entity->subState = SWING_DOOR_OPEN;
             PlaySong(SE_DOOR);
         }
         break;
-    case 1:
+    case SWING_DOOR_OPEN:
         if ((s32)entity->ext.swingDoor.angle < 0x3000)
         {
             entity->ext.swingDoor.angle += 0x100;
@@ -601,7 +617,7 @@ void SwingDoor_UpdateState(struct EwramData_EntityData *entity)
         }
         if (Abs(distance) >= 0x300000 && !FlipMask(player))
         {
-            entity->subState = 0;
+            entity->subState = SWING_DOOR_CLOSE;
             entity->ext.swingDoor.closed = 1;
 {
                 s32 px = (s16)entity->posX.part16.integer;
@@ -657,7 +673,7 @@ void SwingDoor_SpawnChild(struct EwramData_EntityData *owner)
     if (Abs(entity->posX.whole - (*ewram)->playerState.player->posX.whole) < 0x300000)
     {
         entity->ext.swingDoorChild.angle = -0x2000;
-        entity->subState = 1;
+        entity->subState = SWING_DOOR_OPEN;
         ObjAffine_Set(-0x2000, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
     }
 }

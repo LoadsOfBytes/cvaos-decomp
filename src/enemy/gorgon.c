@@ -37,7 +37,23 @@ void GorgonPiece_Update(struct EwramData_EntityData *);
 enum {
     GORGON_STATE_WALK = 0,
     GORGON_STATE_ATTACK = 1,
+    GORGON_STATE_DEATH = 2,
     GORGON_STATE_ANIM_ONLY = 3,
+};
+
+/* entity->subState of Gorgon_UpdateWalk */
+enum {
+    GORGON_WALK_WAIT_FOR_TARGET = 0,
+    GORGON_WALK_WALK = 1,
+    GORGON_WALK_BACK_OFF = 2,
+    GORGON_WALK_STOP = 3,
+};
+
+/* entity->subState of Gorgon_UpdateAttack */
+enum {
+    GORGON_ATTACK_START = 0,
+    GORGON_ATTACK_OPEN_MOUTH = 1,
+    GORGON_ATTACK_BREATH = 2,
 };
 
 /* Dispatch Gorgon/Catoblepas states and support an overridden single frame. */
@@ -46,19 +62,19 @@ void EnemyGorgonUpdate(struct EwramData_EntityData *entity)
     struct HitResult result;
     struct SingleFrameAnimation animation = sGorgonFrameAnim;
     entity->ext.gorgon.flags = (u8)entity->ext.gorgon.flags & 0xFE;
-    if (entity->state != 2)
+    if (entity->state != GORGON_STATE_DEATH)
     {
         if (EntityIsOutsideScreen(entity, 4)) return;
         if (Entity_IsInRect(entity, -16, 0, 272, 176)) Player_TrackEntity(entity);
-        if (entity->state != 2) Player_QueueEntity(entity, 1);
+        if (entity->state != GORGON_STATE_DEATH) Player_QueueEntity(entity, 1);
     }
     if (EntityIsOutsideScreen(entity, 4)) entity->hidden = 1;
     else entity->hidden = 0;
-    if (entity->state != 2) Enemy_UpdateHitFlash(entity);
+    if (entity->state != GORGON_STATE_DEATH) Enemy_UpdateHitFlash(entity);
     if (Entity_IsTimeStopped(entity))
     {
         entity->velX.whole = 0;
-        if (entity->state != 2)
+        if (entity->state != GORGON_STATE_DEATH)
         {
             Hit_CheckWithPlayer(&result, entity);
             return;
@@ -68,7 +84,7 @@ void EnemyGorgonUpdate(struct EwramData_EntityData *entity)
     {
     case GORGON_STATE_WALK: Gorgon_UpdateWalk(entity); break;
     case GORGON_STATE_ATTACK: Gorgon_UpdateAttack(entity); break;
-    case 2:
+    case GORGON_STATE_DEATH:
         if (entity->stage == 0)
         {
             entity->stage = 1;
@@ -185,7 +201,7 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
             facing = entity->flipX;
             if (facing != Entity_IsTargetRight(entity) || TileAhead(entity, background, offset))
             {
-                entity->subState = 2;
+                entity->subState = GORGON_WALK_BACK_OFF;
                 entity->ext.gorgon.clock = 0;
                 entity->ext.gorgon.gait = 0;
                 entity->velX.whole = 0;
@@ -213,7 +229,7 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
             offset = entity->flipX ? -32 : 32;
             if (!TileAhead(entity, background, offset))
             {
-                entity->subState = 3;
+                entity->subState = GORGON_WALK_STOP;
                 entity->ext.gorgon.clock = 60;
                 entity->velX.whole = 0;
                 entity->timer = 0;
@@ -235,7 +251,7 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
             entity->ext.gorgon.gait++;
             if ((s8)entity->ext.gorgon.gait > 5)
             {
-                entity->subState = 1;
+                entity->subState = GORGON_WALK_WALK;
                 entity->ext.gorgon.gait = phase;
                 entity->velX.whole = 0;
                 entity->accelX.whole = 0;
@@ -293,7 +309,7 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
             entity->velX.whole = 0;
             if (entity->timer > 21)
             {
-                entity->subState = 1;
+                entity->subState = GORGON_WALK_WALK;
                 entity->accelX.whole = 0;
                 entity->accelY.whole = 0;
                 break;
@@ -322,7 +338,7 @@ void Gorgon_UpdateAttack(struct EwramData_EntityData *entity)
     case 1:
         if (entity->animStep != 0)
         {
-            entity->subState = 2;
+            entity->subState = GORGON_ATTACK_BREATH;
             if (entity->flipX)
             {
                 entity->ext.gorgon.breathAngle = 0;
@@ -361,8 +377,8 @@ void Gorgon_UpdateAttack(struct EwramData_EntityData *entity)
         }
         if (entity->animDone)
         {
-            entity->state = 0;
-            entity->subState = 1;
+            entity->state = GORGON_STATE_WALK;
+            entity->subState = GORGON_WALK_WALK;
             entity->ext.gorgon.clock = 0;
             entity->ext.gorgon.gait = 0;
             entity->velX.whole = 0;
@@ -395,7 +411,7 @@ void Gorgon_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
         PlaySong(0x71);
         entity->palette = entity->basePalette;
         entity->timer = 60;
-        entity->state = 2;
+        entity->state = GORGON_STATE_DEATH;
         entity->subState = 0;
         entity->stage = 0;
     }

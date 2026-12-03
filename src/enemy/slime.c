@@ -34,7 +34,29 @@ void Slime_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
 enum {
     SLIME_STATE_CRAWL = 0,
     SLIME_STATE_DETACH = 1,
+    SLIME_STATE_DEATH = 2,
     SLIME_STATE_ANIM_ONLY = 3,
+};
+
+/* entity->subState of Slime_UpdateCrawl */
+enum {
+    SLIME_CRAWL_CRAWL = 0,
+    SLIME_CRAWL_TURN = 1,
+};
+
+/* entity->subState of Slime_UpdateDetach */
+enum {
+    SLIME_DETACH_START = 0,
+    SLIME_DETACH_PEEL_OFF = 1,
+    SLIME_DETACH_FALL = 2,
+    SLIME_DETACH_LAND = 3,
+    SLIME_DETACH_RECOVER = 4,
+};
+
+/* entity->subState of Slime_UpdateDeath */
+enum {
+    SLIME_DEATH_START = 0,
+    SLIME_DEATH_SHRINK = 1,
 };
 
 /**
@@ -137,7 +159,7 @@ void Slime_BeginSurfaceTurn(struct EwramData_EntityData *entity, u8 surface, s32
         entity->ext.slime.turnRate = step;
     entity->ext.slime.speed += bias;
     if (previous < 0) entity->ext.slime.speed = -entity->ext.slime.speed;
-    entity->subState = 1;
+    entity->subState = SLIME_CRAWL_TURN;
 }
 
 /* Slime terrain support points and angle interpolation. */
@@ -323,7 +345,7 @@ void Slime_UpdateCrawl(struct EwramData_EntityData *entity)
     }
     switch (entity->subState)
     {
-    case 0:
+    case SLIME_CRAWL_CRAWL:
         entity->ext.slime.speed = 0x4000;
         if (entity->flipX) entity->ext.slime.speed = -entity->ext.slime.speed;
         if ((s32)entity->ext.slime.scaleX <= 0xFFFF) entity->ext.slime.scaleX += 0x200;
@@ -334,7 +356,7 @@ void Slime_UpdateCrawl(struct EwramData_EntityData *entity)
             return;
         }
         break;
-    case 1:
+    case SLIME_CRAWL_TURN:
         {
             s32 trig = Sin((s16)angle + 0x4000);
             s32 speed = entity->ext.slime.speed;
@@ -357,7 +379,7 @@ void Slime_UpdateCrawl(struct EwramData_EntityData *entity)
         if ((s32)entity->ext.slime.scaleX > 0x8000) entity->ext.slime.scaleX -= 0x200;
         if (Angle_TurnTowards((u16 *)&entity->ext.slime.angle, entity->ext.slime.turnRate, angle))
         {
-            entity->subState = 0;
+            entity->subState = SLIME_CRAWL_CRAWL;
             entity->stage = entity->ext.slime.turnSurface;
             entity->ext.slime.turnCooldown = 0x18;
         }
@@ -484,11 +506,11 @@ void Slime_UpdateDetach(struct EwramData_EntityData *entity)
     s32 flags;
     switch (entity->subState)
     {
-    case 0:
+    case SLIME_DETACH_START:
         Anim_StartIndexed(entity, 1, 0, 0);
-        entity->subState = 1;
+        entity->subState = SLIME_DETACH_PEEL_OFF;
         /* fall through */
-    case 1:
+    case SLIME_DETACH_PEEL_OFF:
         if (!(entity->animFlags & 4)) break;
         Anim_StartIndexed(entity, 2, 0, 1);
         entity->ext.slime.flags |= 4;
@@ -519,40 +541,40 @@ void Slime_UpdateDetach(struct EwramData_EntityData *entity)
         }
         PlaySong(0x164);
         entity->accelY.whole = 0x2000;
-        entity->subState = 2;
+        entity->subState = SLIME_DETACH_FALL;
         /* fall through */
-    case 2:
+    case SLIME_DETACH_FALL:
         flags = Entity_Walk(entity, entity->ext.slime.speed, sSlimeWalkProfile, 0x22);
         if (flags & 8)
         {
             Slime_SpawnParticles(entity, 3, 0, -0x20000);
             entity->stage = 0;
-            entity->subState = 3;
+            entity->subState = SLIME_DETACH_LAND;
             break;
         }
         if (flags & 1)
         {
             Slime_SpawnParticles(entity, 3, 0x10000, -0x18000);
             entity->stage = 3;
-            entity->subState = 3;
+            entity->subState = SLIME_DETACH_LAND;
             break;
         }
         if (flags & 2)
         {
             Slime_SpawnParticles(entity, 3, -0x10000, -0x18000);
             entity->stage = 1;
-            entity->subState = 3;
+            entity->subState = SLIME_DETACH_LAND;
         }
         break;
-    case 3:
+    case SLIME_DETACH_LAND:
         PlaySong(0x163);
         entity->ext.slime.angle = sSlimeSurfaceTurnTargets[entity->stage];
         entity->ext.slime.flags &= ~4;
         Slime_UpdateSurfaceSupport(entity, 0x4000);
         Anim_StartIndexed(entity, 3, 0, 0);
-        entity->subState = 4;
+        entity->subState = SLIME_DETACH_RECOVER;
         /* fall through */
-    case 4:
+    case SLIME_DETACH_RECOVER:
         if (entity->animFlags & 4)
         {
             Anim_StartIndexed(entity, 0, 0, 1);
@@ -578,7 +600,7 @@ s32 Slime_UpdateDeath(struct EwramData_EntityData *entity)
     s32 scale;
     switch (entity->subState)
     {
-    case 0:
+    case SLIME_DEATH_START:
         PlaySong(SE_ENEMY_DEATH_SOFT);
         Anim_StartIndexed(entity, 0, 0, 1);
         if (entity->ext.slime.flags & 4)
@@ -586,9 +608,9 @@ s32 Slime_UpdateDeath(struct EwramData_EntityData *entity)
             entity->accelY.whole = 0x2000;
             entity->ext.slime.angle = 0;
         }
-        entity->subState = 1;
+        entity->subState = SLIME_DEATH_SHRINK;
         /* fall through */
-    case 1:
+    case SLIME_DEATH_SHRINK:
         if (entity->ext.slime.flags & 4)
         {
             if (Entity_Walk(entity, entity->ext.slime.speed, sSlimeWalkProfile, 0x22) & 8)
@@ -700,7 +722,7 @@ void EnemySlimeUpdate(struct EwramData_EntityData *entity)
     {
     case SLIME_STATE_CRAWL: Slime_UpdateCrawl(entity); break;
     case SLIME_STATE_DETACH: Slime_UpdateDetach(entity); break;
-    case 2:
+    case SLIME_STATE_DEATH:
         if (Slime_UpdateDeath(entity))
         {
             ObjAffine_Free(entity->affineIndex);
@@ -745,7 +767,7 @@ void Slime_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
     {
         Enemy_DropRewards(entity);
         entity->palette = entity->basePalette;
-        entity->state = 2;
+        entity->state = SLIME_STATE_DEATH;
         entity->subState = 0;
     }
 }

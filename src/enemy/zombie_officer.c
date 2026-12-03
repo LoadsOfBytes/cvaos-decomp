@@ -30,6 +30,7 @@ void ZombieOfficerPiece_Update(struct EwramData_EntityData *entity);
 enum {
     ZOMBIE_OFFICER_STATE_WALK = 0,
     ZOMBIE_OFFICER_STATE_ATTACK = 1,
+    ZOMBIE_OFFICER_STATE_DEATH = 2,
     ZOMBIE_OFFICER_STATE_ANIM_ONLY = 3,
 };
 
@@ -54,7 +55,7 @@ void EnemyZombieOfficerUpdate(struct EwramData_EntityData *entity)
     case ZOMBIE_OFFICER_STATE_ATTACK:
         ZombieOfficer_UpdateAttack(entity);
         break;
-    case 2:
+    case ZOMBIE_OFFICER_STATE_DEATH:
         if (entity->timer == 0x28)
         {
             x = (RandomNumberGenerator() & 0xFFFFF) - 0x80000;
@@ -200,7 +201,7 @@ void ZombieOfficer_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 
         Anim_StartIndexed(entity, 2, 0, 0);
         entity->palette = entity->basePalette;
         entity->timer = 0x28;
-        entity->state = 2;
+        entity->state = ZOMBIE_OFFICER_STATE_DEATH;
         entity->subState = 0;
     }
 }

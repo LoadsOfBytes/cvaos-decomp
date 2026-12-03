@@ -30,6 +30,33 @@ void Worm_Draw(struct EwramData_EntityData *);
 void Worm_DamagePlayerOnContact(struct EwramData_EntityData *);
 void PoisonWorm_DamagePlayerOnContact(struct EwramData_EntityData *);
 
+/* States of Worm (entity->state). */
+enum {
+    WORM_STATE_UNUSED = 0,
+    WORM_STATE_IDLE = 1,
+    WORM_STATE_CRAWL = 2,
+    WORM_STATE_DEATH = 3,
+    WORM_STATE_SEGMENTS_FAILED = 4,
+    WORM_STATE_DELETE = 5,
+    WORM_STATE_PREVIEW = 6,
+};
+
+/* entity->subState of Worm_StepCrawl */
+enum {
+    WORM_CRAWL_START = 0,
+    WORM_CRAWL_SLIDE = 1,
+    WORM_CRAWL_PAUSE = 2,
+};
+
+/* States of WormSegment (entity->state). */
+enum {
+    WORM_SEGMENT_STATE_INIT = 0,
+    WORM_SEGMENT_STATE_FOLLOW = 1,
+    WORM_SEGMENT_STATE_DEATH = 2,
+    WORM_SEGMENT_STATE_DELETE = 3,
+    WORM_SEGMENT_STATE_UNUSED = 4,
+};
+
 /**
  * @brief Hit on the head or a segment: resolve the damage and apply it to the
  * worm's root entity (flash, HP, death).
@@ -52,7 +79,7 @@ void Worm_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData
         Enemy_DropRewards(parent);
         PlaySong(SE_ENEMY_DEATH_SOFT);
         parent->palette = parent->basePalette;
-        parent->state = 3;
+        parent->state = WORM_STATE_DEATH;
         parent->timer = 0x40;
         parent->velX.whole = -0x8000;
         if (gEwramData->playerState.player->posX.whole > parent->posX.whole) parent->velX.whole = -parent->velX.whole;
@@ -95,14 +122,14 @@ void Worm_Init(struct EwramData_EntityData *root, s32 variant)
         if (part == NULL)
         {
             root->ext.worm.aggressive = 1;
-            root->state = 4;
+            root->state = WORM_STATE_SEGMENTS_FAILED;
             return;
         }
         matrix = ObjAffine_Alloc(1);
         if ((s16)matrix < 0)
         {
             root->ext.worm.aggressive = 1;
-            root->state = 4;
+            root->state = WORM_STATE_SEGMENTS_FAILED;
             return;
         }
         previous->ext.worm.nextIndex = ENTITY_INDEX(part);
@@ -135,7 +162,7 @@ void Worm_Init(struct EwramData_EntityData *root, s32 variant)
     root->spriteLayer = 17;
     if (gEwramData->gameState.bestiaryPreview)
     {
-        root->state = 6;
+        root->state = WORM_STATE_PREVIEW;
         return;
     }
     if (root->ext.worm.variant == 0)
@@ -209,7 +236,7 @@ void Worm_StepCrawl(struct EwramData_EntityData *entity, s32 direction, s32 dist
 {
     switch (entity->subState)
     {
-    case 0:
+    case WORM_CRAWL_START:
         if (blocked == 0 || distance > 7)
         {
             if (direction != 0)
@@ -222,25 +249,25 @@ void Worm_StepCrawl(struct EwramData_EntityData *entity, s32 direction, s32 dist
                 entity->velX.whole = -0x8000;
                 entity->accelX.whole = 0x300;
             }
-            entity->subState = 1;
+            entity->subState = WORM_CRAWL_SLIDE;
             entity->timer = 0;
         }
         break;
-    case 1:
+    case WORM_CRAWL_SLIDE:
         entity->timer++;
         entity->velX.whole += entity->accelX.whole;
         if (entity->accelX.whole > 0)
         {
             if (entity->velX.whole >= 0)
-                entity->subState = 2;
+                entity->subState = WORM_CRAWL_PAUSE;
         }
         else if (entity->velX.whole <= 0)
-            entity->subState = 2;
+            entity->subState = WORM_CRAWL_PAUSE;
         break;
-    case 2:
+    case WORM_CRAWL_PAUSE:
         if (entity->timer++ > 16)
         {
-            entity->subState = 0;
+            entity->subState = WORM_CRAWL_START;
             entity->timer = 0;
         }
         break;
@@ -263,11 +290,11 @@ void WormSegment_Update(struct EwramData_EntityData *entity)
     s32 amp = 0;
 
     entity->palette = owner->palette;
-    if (entity->state != 0 && owner->state != 3)
+    if (entity->state != WORM_SEGMENT_STATE_INIT && owner->state != WORM_STATE_DEATH)
     {
         if (owner->hitFlashTimer != 0 || Entity_IsTimeStopped(owner) != 0)
         {
-            if (owner->state == 3)
+            if (owner->state == WORM_STATE_DEATH)
                 return;
             Player_QueueEntity(entity, 0);
             Hit_CheckWithPlayerSharedHistory(&result, entity, owner);
@@ -277,7 +304,7 @@ void WormSegment_Update(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case 0:
+    case WORM_SEGMENT_STATE_INIT:
         if (owner->ext.worm.aggressive != 0)
         {
             if (ENTITY_RENDER_FLAGS16(entity) & 0x101F)
@@ -299,7 +326,7 @@ void WormSegment_Update(struct EwramData_EntityData *entity)
         entity->spriteLayer = 0x11;
         if (gEwramData->gameState.bestiaryPreview)
         {
-            entity->state = 4;
+            entity->state = WORM_SEGMENT_STATE_UNUSED;
             break;
         }
         if (owner->ext.worm.variant == 0)
@@ -309,14 +336,14 @@ void WormSegment_Update(struct EwramData_EntityData *entity)
         HitBox_SetBodyRaw(entity, HITBOX(-8, -8, 16, 16));
         HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
         entity->state++;
-    case 1:
+    case WORM_SEGMENT_STATE_FOLLOW:
         Worm_StepCrawl(entity, owner->ext.worm.crawlDir, target->timer, 1);
         Worm_FollowGround(entity);
         if (!entity->flipX)
             angle = 0x8000;
         if (owner->ext.worm.aggressive != 0)
         {
-            entity->state = 2;
+            entity->state = WORM_SEGMENT_STATE_DEATH;
             entity->timer = 0x38;
             entity->accelY.whole = angle;
             entity->velX.whole = (entity->ext.worm.segmentIndex << 15) - 0x6000;
@@ -325,7 +352,7 @@ void WormSegment_Update(struct EwramData_EntityData *entity)
             entity->velY.whole = -0x30000;
         }
         break;
-    case 2:
+    case WORM_SEGMENT_STATE_DEATH:
         entity->posX.whole += entity->velX.whole;
         entity->posY.whole += entity->velY.whole;
         entity->velY.whole += 0x2000;
@@ -341,13 +368,13 @@ void WormSegment_Update(struct EwramData_EntityData *entity)
             entity->timer--;
             break;
         }
-    case 3:
+    case WORM_SEGMENT_STATE_DELETE:
         if (ENTITY_RENDER_FLAGS16(entity) & 0x101F)
             ObjAffine_Free(entity->affineIndex);
         EntityDelete(entity);
         return;
     }
-    if (entity->state == 4)
+    if (entity->state == WORM_SEGMENT_STATE_UNUSED)
     {
         if (!entity->flipX)
             angle = 0x8000;
@@ -367,7 +394,7 @@ void WormSegment_Update(struct EwramData_EntityData *entity)
             entity->ext.worm.wavePhase += 0x200;
         }
         ObjAffine_Set((u16)EntityAngleTo(entity, target) + angle, 0x10000, amp + 0x10000, entity->flipX, 0, entity->affineIndex);
-        if (owner->state != 3)
+        if (owner->state != WORM_STATE_DEATH)
             Hit_CheckWithPlayerSharedHistory(&result, entity, owner);
         Anim_Update(entity);
     }
@@ -421,23 +448,23 @@ void Worm_Update(struct EwramData_EntityData *entity)
         Player_TrackEntity(entity);
         if (Enemy_IsStunned(entity))
         {
-            if (entity->state == 3)
+            if (entity->state == WORM_STATE_DEATH)
                 return;
             Player_QueueEntity(entity, 0);
             Hit_CheckWithPlayer(&result, entity);
             return;
         }
-        if (entity->state != 3)
+        if (entity->state != WORM_STATE_DEATH)
             Player_QueueEntity(entity, 1);
     }
     switch (entity->state)
     {
-    case 0:
-        entity->state = 0;
-    case 1:
+    case WORM_STATE_UNUSED:
+        entity->state = WORM_STATE_UNUSED;
+    case WORM_STATE_IDLE:
         if (entity->ext.worm.turnTimer)
         {
-            entity->state = 2;
+            entity->state = WORM_STATE_CRAWL;
             if (entity->ext.worm.turnTimer == 4)
             {
                 if (entity->ext.worm.crawlDir)
@@ -456,15 +483,15 @@ void Worm_Update(struct EwramData_EntityData *entity)
             entity->ext.worm.crawlDir = 0;
         else
             entity->ext.worm.crawlDir = 1;
-        entity->state = 2;
+        entity->state = WORM_STATE_CRAWL;
         break;
-    case 2:
+    case WORM_STATE_CRAWL:
         Worm_StepCrawl(entity, entity->ext.worm.crawlDir, 0, 0);
         Worm_FollowGround(entity);
         if (!entity->subState)
-            entity->state = 1;
+            entity->state = WORM_STATE_IDLE;
         break;
-    case 3:
+    case WORM_STATE_DEATH:
         entity->ext.worm.aggressive = 1;
         entity->posX.whole += entity->velX.whole;
         entity->posY.whole += entity->velY.whole;
@@ -483,22 +510,22 @@ void Worm_Update(struct EwramData_EntityData *entity)
             return;
         }
         break;
-    case 4:
+    case WORM_STATE_SEGMENTS_FAILED:
         entity->timer = 2;
-        entity->state = 5;
-    case 5:
+        entity->state = WORM_STATE_DELETE;
+    case WORM_STATE_DELETE:
         if (--entity->timer == 0)
         {
             ObjAffine_Free(entity->affineIndex);
             EntityDelete(entity);
         }
         return;
-    case 6:
+    case WORM_STATE_PREVIEW:
         ObjAffine_Set(angle, 0x10000, zero + 0x10000, entity->flipX, 0, entity->affineIndex);
         Anim_Update(entity);
         return;
     }
-    if (entity->state != 3)
+    if (entity->state != WORM_STATE_DEATH)
     {
         Hit_CheckWithPlayer(&result, entity);
         angle = Worm_GetSlopeAngle(entity);

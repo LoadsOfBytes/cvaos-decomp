@@ -37,6 +37,20 @@ const u8 sBossRushStartItems[] = {
     0x3, 0x4, 0x5, 0x6, 0x17, 0x18, 0xFF,
 };
 
+/* States of IntroDrifting (entity->state). */
+enum {
+    INTRO_DRIFTING_STATE_INIT = 0,
+    INTRO_DRIFTING_STATE_DRIFT = 1,
+    INTRO_DRIFTING_STATE_FADE = 2,
+};
+
+/* States of IntroShrinking (entity->state). */
+enum {
+    INTRO_SHRINKING_STATE_INIT = 0,
+    INTRO_SHRINKING_STATE_WAIT = 1,
+    INTRO_SHRINKING_STATE_SHRINK = 2,
+};
+
 /**
  * @brief 8750 | Handle boss rush menu game mode
  * 
@@ -499,7 +513,7 @@ void IntroCutscene_UpdateDriftingSprite(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case INTRO_DRIFTING_STATE_INIT:
             entity->animFrame = entity->subState + 8;
             entity->drawFunc = IntroCutscene_DrawMirrored;
             entity->objMode = 1;
@@ -519,7 +533,7 @@ void IntroCutscene_UpdateDriftingSprite(struct EwramData_EntityData *entity)
             }
             entity->state += 1;
             /* fallthrough */
-        case 1:
+        case INTRO_DRIFTING_STATE_DRIFT:
             entity->posX.whole += entity->velX.whole;
             if ((u32)bg->yPos.whole < 0x200000)
             {
@@ -528,7 +542,7 @@ void IntroCutscene_UpdateDriftingSprite(struct EwramData_EntityData *entity)
             }
             break;
 
-        case 2:
+        case INTRO_DRIFTING_STATE_FADE:
             entity->posX.whole += entity->velX.whole;
             if (entity->ext.introDrift.fade != 0)
             {
@@ -563,7 +577,7 @@ void IntroCutscene_UpdateShrinkingSprite(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case INTRO_SHRINKING_STATE_INIT:
             affineIndex = ObjAffine_Alloc(1);
             if (affineIndex < 0)
             {
@@ -581,7 +595,7 @@ void IntroCutscene_UpdateShrinkingSprite(struct EwramData_EntityData *entity)
             entity->velY.whole = -0x16000;
             entity->state += 1;
             /* fallthrough */
-        case 1:
+        case INTRO_SHRINKING_STATE_WAIT:
             if ((u32)bg->yPos.whole > 0x1E0000)
                 break;
 
@@ -589,7 +603,7 @@ void IntroCutscene_UpdateShrinkingSprite(struct EwramData_EntityData *entity)
             entity->drawFunc = Sprite_DrawEntity;
             entity->state += 1;
             /* fallthrough */
-        case 2:
+        case INTRO_SHRINKING_STATE_SHRINK:
             EntityDampVelocityY(entity, 0x50);
             entity->posY.whole += entity->velY.whole;
             Anim_Update(entity);

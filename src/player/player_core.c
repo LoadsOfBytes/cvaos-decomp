@@ -40,9 +40,35 @@
 #include "soul_skill_inline.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "constants/player_states.h"
+#include "constants/entity_states.h"
 
 extern EntityFunc sWeaponAttackUpdateFuncs[];
 extern struct WeaponInfo sWeaponInfo[];
+
+/* States of GunCasing (entity->state). */
+enum {
+    GUN_CASING_STATE_INIT = 0,
+    GUN_CASING_STATE_FALL = 1,
+    GUN_CASING_STATE_DRIFT = 2,
+};
+
+/* States of RipperSkill (entity->state). */
+enum {
+    RIPPER_SKILL_STATE_INIT = 0,
+    RIPPER_SKILL_STATE_FLY = 1,
+    RIPPER_SKILL_STATE_BOUNCE = 2,
+    RIPPER_SKILL_STATE_FADE = 3,
+    RIPPER_SKILL_STATE_END = 4,
+};
+
+/* States of HomingSoul (entity->state). */
+enum {
+    HOMING_SOUL_STATE_INIT = 0,
+    HOMING_SOUL_STATE_HOME = 1,
+    HOMING_SOUL_STATE_UNUSED = 2,
+    HOMING_SOUL_STATE_END = 3,
+};
 
 /**
  * @brief Empty per-frame hook of debug mode 2229.
@@ -136,7 +162,7 @@ s32 Player_IsBusy(void)
     s32 speed;
 
     player = gEwramData->playerState.player;
-    if (player->state == 0)
+    if (player->state == PLAYER_STATE_NORMAL)
     {
         speed = player->velX.whole;
         if (speed < 0)
@@ -629,17 +655,17 @@ void PlayerStatusIcon_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case OBJ_STATE_INIT:
             gfx = ObjGfx_Find(sCommonObjectGfx);
             Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, sPlayerStatusIconPalettes[(u16) entity->ext.statusIcon.index.value]);
             entity->drawFunc = Sprite_DrawEntity;
             entity->animFrame = entity->ext.statusIcon.index.low + 0x59;
             entity->spriteLayer = 0xD;
             entity->scrollWithBg = 1;
-            entity->state = 1;
+            entity->state = OBJ_STATE_ACTIVE;
             entity->velX.whole = 0x01000000;
             /* fallthrough */
-        case 1:
+        case OBJ_STATE_ACTIVE:
             if (entity->velX.whole > 0)
             {
                 entity->velX.whole -= 0x80000;
@@ -1361,7 +1387,7 @@ void Effect_UpdateGunCasing(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case GUN_CASING_STATE_INIT:
             spawnX = (s16)entity->posX.part16.integer;
             bg = &gEwramData->bgInfo[1];
             tile = Collision_GetTileOnScreen(spawnX + (s16)bg->xPos.part16.integer, entity->posY.part16.integer + (s16)bg->yPos.part16.integer);
@@ -1394,10 +1420,10 @@ void Effect_UpdateGunCasing(struct EwramData_EntityData *entity)
             Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 8);
             entity->drawFunc = Sprite_DrawEntity;
             entity->animFrame = 0x35;
-            entity->state = 1;
+            entity->state = GUN_CASING_STATE_FALL;
             entity->accelY.whole = 0x3000;
             /*fallthrough */
-        case 1:
+        case GUN_CASING_STATE_FALL:
             EntityAccelerateAndMoveX(entity, 0x40000);
             EntityAccelerateAndMoveY(entity, 0x40000);
 
@@ -1408,11 +1434,11 @@ void Effect_UpdateGunCasing(struct EwramData_EntityData *entity)
                 PlaySong(0x14F);
                 entity->velY.whole = -(entity->velY.whole / 2);
                 entity->velX.whole += RandomSigned(0x4000);
-                entity->state = 2;
+                entity->state = GUN_CASING_STATE_DRIFT;
             }
             break;
 
-        case 2:
+        case GUN_CASING_STATE_DRIFT:
             EntityAccelerateAndMoveX(entity, 0x40000);
             EntityAccelerateAndMoveY(entity, 0x40000);
             break;
@@ -2088,7 +2114,7 @@ void RedSoul_CancelAll(void)
 
     if (gEwramData->playerStatus.currentCharacter == 0)
     {
-        if ((gEwramData->playerState.player->state == 2) && (gEwramData->playerState.player->subState != 0))
+        if ((gEwramData->playerState.player->state == PLAYER_STATE_SKILL_CAST) && (gEwramData->playerState.player->subState != 0))
         {
             gEwramData->playerState.player->subState = gEwramData->playerStatus.currentCharacter;
             gEwramData->playerState.player->ext.player.actionFlags |= PLAYER_ACTION_ANIM_FINISHED;
@@ -2313,7 +2339,7 @@ void Skill_EvilButcher_Ripper_Use(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case RIPPER_SKILL_STATE_INIT:
             Skill_AttachGraphics(entity, info->paletteIndex, info->graphics, info->palette, info->spriteSheet);
             entity->animFrame = info->animFrame;
             if ((u16) entity->ext.redSoul.param == 0)
@@ -2356,7 +2382,7 @@ void Skill_EvilButcher_Ripper_Use(struct EwramData_EntityData *entity)
             PlaySong(0xE6U);
             gEwramData->playerState.nbrActiveRedSoulEntities += 1;
             /* fallthrough */
-        case 1:
+        case RIPPER_SKILL_STATE_FLY:
             anchor = entity->ext.redSoul.anchor;
             if (anchor != NULL)
             {
@@ -2365,11 +2391,11 @@ void Skill_EvilButcher_Ripper_Use(struct EwramData_EntityData *entity)
                     target = anchor->ext.redSoulAnchor.target;
                     if (entity->ext.redSoul.anchorTimer++ > 20)
                     {
-                        entity->state = 4;
+                        entity->state = RIPPER_SKILL_STATE_END;
                     }
                     else if ((target->hit.flags & HIT_NO_DAMAGE) || ((u16) entity->ext.redSoul.param == 0))
                     {
-                        entity->state = 4;
+                        entity->state = RIPPER_SKILL_STATE_END;
                     }
                     else
                     {
@@ -2377,7 +2403,7 @@ void Skill_EvilButcher_Ripper_Use(struct EwramData_EntityData *entity)
                         if (entity->timer == 0)
                         {
                             entity->hit.flags |= HIT_NO_ATTACK;
-                            entity->state = 3;
+                            entity->state = RIPPER_SKILL_STATE_FADE;
                             entity->timer = 15;
                         }
                         goto block_33;
@@ -2385,7 +2411,7 @@ void Skill_EvilButcher_Ripper_Use(struct EwramData_EntityData *entity)
                 }
                 else
                 {
-                    entity->state = 4;
+                    entity->state = RIPPER_SKILL_STATE_END;
                     goto block_33;
                 }
             }
@@ -2410,11 +2436,11 @@ void Skill_EvilButcher_Ripper_Use(struct EwramData_EntityData *entity)
                     if (info->sticksToWall == 0)
                     {
                         PlaySong(0x138);
-                        entity->state = 2;
+                        entity->state = RIPPER_SKILL_STATE_BOUNCE;
                     }
                     else
                     {
-                        entity->state = 3;
+                        entity->state = RIPPER_SKILL_STATE_FADE;
                     }
                     if (entity->flipX)
                     {
@@ -2432,12 +2458,12 @@ block_33:
                 {
                     entity->roomActive = 1;
                     entity->hidden = 1;
-                    entity->state = 4;
+                    entity->state = RIPPER_SKILL_STATE_END;
                 }
             }
             break;
 
-        case 2:
+        case RIPPER_SKILL_STATE_BOUNCE:
             entity->posX.whole += entity->velX.whole;
             entity->posY.whole += entity->velY.whole;
             entity->velY.whole += entity->accelY.whole;
@@ -2451,7 +2477,7 @@ block_33:
                 entity->ext.skillRipper.spin -= 1;
             }
             /* fallthrough */
-        case 3:
+        case RIPPER_SKILL_STATE_FADE:
             if (entity->timer > 10)
             {
                 entity->drawSkip = 1;
@@ -2466,7 +2492,7 @@ block_33:
                 break;
             }
             /* fallthrough */
-        case 4:
+        case RIPPER_SKILL_STATE_END:
             ObjAffine_Free(entity->affineIndex);
             gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
             gEwramData->playerState.nbrActiveRedSoulEntities -= 1;
@@ -2489,7 +2515,7 @@ void SkillBoomerangProjectileUpdate(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case SKILL_STATE_INIT:
             Skill_AttachGraphics(entity, 0, sSkillGraphicsSets->graphics, sSkillGraphicsSets->palette, sSkillGraphicsSets->spriteSheet);
             Anim_StartIndexed(entity, (u16) entity->ext.redSoul.param, 0, 1);
             if ((u16) entity->ext.redSoul.param == 0)
@@ -2534,7 +2560,7 @@ void SkillBoomerangProjectileUpdate(struct EwramData_EntityData *entity)
             entity->hit.flags |= HIT_NO_DAMAGE;
             gEwramData->playerState.nbrActiveRedSoulEntities += 1;
             /* fallthrough */
-        case 1:
+        case SKILL_STATE_ACTIVE:
             entity->posX.whole += entity->velX.whole;
             if ((entity->accelX.whole < 0) && (entity->velX.whole > -0x80000))
             {
@@ -2548,12 +2574,12 @@ void SkillBoomerangProjectileUpdate(struct EwramData_EntityData *entity)
             entity->ext.skillBoomerang.spin += entity->ext.skillBoomerang.spinDir;
             if (EntityIsOutsideScreen(entity, 4) != 0)
             {
-                entity->state = 2;
+                entity->state = SKILL_STATE_END;
             }
             entity->roomActive = 1;
             break;
 
-        case 2:
+        case SKILL_STATE_END:
             ObjAffine_Free(entity->affineIndex);
             gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
             gEwramData->playerState.nbrActiveRedSoulEntities -= 1;
@@ -2581,7 +2607,7 @@ void SkillAxeArmorTrailUpdate(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case OBJ_STATE_INIT:
             affineIndex = ObjAffine_Alloc(0);
             if ((s16)affineIndex < 0)
             {
@@ -2605,8 +2631,8 @@ void SkillAxeArmorTrailUpdate(struct EwramData_EntityData *entity)
             }
             entity->state += 1;
             /* fallthrough */
-        case 1:
-            if (owner->state == 2)
+        case OBJ_STATE_ACTIVE:
+            if (owner->state == SKILL_STATE_END)
             {
                 ObjAffine_Free(entity->affineIndex);
                 gEwramData->playerState.activeRedSoulEntities[entity->ext.axeArmorTrail.slot] = NULL;
@@ -2648,7 +2674,7 @@ void SkillAxeArmorUse(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case SKILL_STATE_INIT:
             Skill_AttachGraphics(entity, 0, sSkillGraphicsSets->graphics, sSkillGraphicsSets->palette, sSkillGraphicsSets->spriteSheet);
             entity->animFrame = entity->ext.redSoul.param;
             if ((u16) entity->ext.redSoul.param == 0)
@@ -2715,7 +2741,7 @@ void SkillAxeArmorUse(struct EwramData_EntityData *entity)
                 }
             }
             /* fallthrough */
-        case 1:
+        case SKILL_STATE_ACTIVE:
             entity->posX.whole += entity->velX.whole;
             if ((entity->accelX.whole < 0) && (entity->velX.whole > -0x80000))
             {
@@ -2730,12 +2756,12 @@ void SkillAxeArmorUse(struct EwramData_EntityData *entity)
             entity->ext.skillBoomerang.spin += entity->ext.skillBoomerang.spinDir;
             if (EntityIsOutsideScreen(entity, 4) != 0)
             {
-                entity->state = 2;
+                entity->state = SKILL_STATE_END;
             }
             entity->roomActive = 1;
             break;
 
-        case 2:
+        case SKILL_STATE_END:
             if (entity->affineIndex || entity->affine)
             {
                 ObjAffine_Free(entity->affineIndex);
@@ -2807,7 +2833,7 @@ void HomingSoulProjectile_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case HOMING_SOUL_STATE_INIT:
             /* Keep the table base distinct from its selected entry. */
             graphicsTable = sSkillGraphicsSets;
             graphicsEntry = &graphicsTable[4];
@@ -2875,7 +2901,7 @@ void HomingSoulProjectile_Update(struct EwramData_EntityData *entity)
                 HOMING_SOUL_HEADING(entity) = 0x8000;
             }
             /* fallthrough */
-        case 1:
+        case HOMING_SOUL_STATE_HOME:
             target = entity->ext.skillHoming.target;
             if ((target != NULL) && ((s16) target->hp > 0))
             {
@@ -2928,13 +2954,13 @@ void HomingSoulProjectile_Update(struct EwramData_EntityData *entity)
             }
             if (entity->timer++ > 0x78)
             {
-                entity->state = 2;
+                entity->state = HOMING_SOUL_STATE_UNUSED;
             }
 
-        case 2:
+        case HOMING_SOUL_STATE_UNUSED:
             break;
 
-        case 3:
+        case HOMING_SOUL_STATE_END:
             ObjAffine_Free(entity->affineIndex);
             gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
             gEwramData->playerState.nbrActiveRedSoulEntities -= 1;
@@ -2954,11 +2980,11 @@ void HomingSoulProjectile_Update(struct EwramData_EntityData *entity)
     ObjAffine_Set(HOMING_SOUL_HEADING(entity) + 0x4000, 0x10000, 0x10000, 0U, 0U, entity->affineIndex);
     if (Entity_IsInRect(entity, -0x20, -0x20, 0x130, 0xE0) == 0)
     {
-        entity->state = 3;
+        entity->state = HOMING_SOUL_STATE_END;
     }
     if (!(entity->roomActive))
     {
-        entity->state = 3;
+        entity->state = HOMING_SOUL_STATE_END;
     }
     Anim_Update(entity);
     return;
@@ -3144,7 +3170,7 @@ void SkillValkyrieUse(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case SKILL_STATE_INIT:
             infos = sSkillGraphicsSets;
             info = &infos[2];
             Skill_AttachGraphics(entity, 0, info->graphics, info->palette, info->spriteSheet);
@@ -3162,7 +3188,7 @@ void SkillValkyrieUse(struct EwramData_EntityData *entity)
             PlaySong(0x1AF);
             entity->state += 1;
             /* fallthrough */
-        case 1:
+        case SKILL_STATE_ACTIVE:
             entity->timer += 1;
             if (entity->timer > 0x13)
             {
@@ -3192,7 +3218,7 @@ void SkillValkyrieUse(struct EwramData_EntityData *entity)
             }
             break;
 
-        case 2:
+        case SKILL_STATE_END:
             if (entity->timer != 0)
             {
                 entity->timer -= 1;
@@ -3206,9 +3232,9 @@ void SkillValkyrieUse(struct EwramData_EntityData *entity)
             break;
     }
     entity->roomActive = 1;
-    if ((Anim_Update(entity) == 3) && (entity->state != 2))
+    if ((Anim_Update(entity) == 3) && (entity->state != SKILL_STATE_END))
     {
-        entity->state = 2;
+        entity->state = SKILL_STATE_END;
         entity->timer = 0xA;
         entity->drawSkip = 1;
     }

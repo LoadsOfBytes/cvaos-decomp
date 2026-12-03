@@ -46,9 +46,11 @@ s32 Ukoback_LoadGraphics(struct EwramData_EntityData *entity);
 
 /* States of Imp (entity->state), named after the update function the dispatcher calls. */
 enum {
+    IMP_STATE_START = 0,
     IMP_STATE_FLIGHT = 1,
     IMP_STATE_ATTACK = 2,
     IMP_STATE_GRAB = 3,
+    IMP_STATE_PREVIEW = 4,
     IMP_STATE_DEATH = 255,
 };
 
@@ -56,6 +58,68 @@ enum {
 enum {
     TINY_DEVIL_STATE_FLIGHT = 1,
     TINY_DEVIL_STATE_ATTACK = 2,
+    TINY_DEVIL_STATE_PREVIEW = 3,
+    TINY_DEVIL_STATE_DEATH = 255,
+};
+
+/* entity->subState of Imp_UpdateFlight */
+enum {
+    IMP_FLIGHT_START = 0,
+    IMP_FLIGHT_APPROACH = 1,
+    IMP_FLIGHT_HOVER = 2,
+};
+
+/* entity->subState of Imp_UpdateAttack */
+enum {
+    IMP_ATTACK_START = 0,
+    IMP_ATTACK_SPRING = 1,
+    IMP_ATTACK_APPROACH = 2,
+    IMP_ATTACK_BRAKE = 3,
+    IMP_ATTACK_WAIT = 4,
+};
+
+/* entity->subState of Imp_UpdateGrab */
+enum {
+    IMP_GRAB_START = 0,
+    IMP_GRAB_HOLD = 1,
+    IMP_GRAB_LEAVE = 2,
+    IMP_GRAB_END = 3,
+};
+
+/* States of ImpGrabIndicator (entity->state). */
+enum {
+    IMP_GRAB_INDICATOR_STATE_INIT = 0,
+    IMP_GRAB_INDICATOR_STATE_HIDDEN = 1,
+    IMP_GRAB_INDICATOR_STATE_SHOW = 2,
+    IMP_GRAB_INDICATOR_STATE_FOLLOW = 3,
+    IMP_GRAB_INDICATOR_STATE_HIDE = 4,
+};
+
+/* States of ImpPiece (entity->state). */
+enum {
+    IMP_PIECE_STATE_INIT = 0,
+    IMP_PIECE_STATE_FALL = 1,
+    IMP_PIECE_STATE_DELETE = 2,
+};
+
+/* entity->subState of TinyDevil_UpdateAttack */
+enum {
+    TINY_DEVIL_ATTACK_START = 0,
+    TINY_DEVIL_ATTACK_SPRING = 1,
+    TINY_DEVIL_ATTACK_THROW = 2,
+};
+
+/* States of TinyDevilProjectile (entity->state). */
+enum {
+    TINY_DEVIL_PROJECTILE_STATE_INIT = 0,
+    TINY_DEVIL_PROJECTILE_STATE_WAIT = 1,
+    TINY_DEVIL_PROJECTILE_STATE_FLY = 2,
+};
+
+/* States of Ukoback (entity->state). */
+enum {
+    UKOBACK_STATE_WALK = 0,
+    UKOBACK_STATE_PREVIEW = 1,
 };
 
 /**
@@ -71,13 +135,13 @@ void EnemyImpUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
 
-    if (entity->state == 4)
+    if (entity->state == IMP_STATE_PREVIEW)
     {
         Imp_UpdateState4Animation(entity);
         return;
     }
     Player_TrackEntity(entity);
-    if (Enemy_IsStunned(entity) && entity->state != 0xFF && entity->state != IMP_STATE_GRAB)
+    if (Enemy_IsStunned(entity) && entity->state != IMP_STATE_DEATH && entity->state != IMP_STATE_GRAB)
     {
         Hit_CheckWithPlayer(&result, entity);
         return;
@@ -92,7 +156,7 @@ void EnemyImpUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-        case 0:
+        case IMP_STATE_START:
         case IMP_STATE_FLIGHT:
             Imp_UpdateFlight(entity);
             break;
@@ -109,7 +173,7 @@ void EnemyImpUpdate(struct EwramData_EntityData *entity)
     if (entity->state == IMP_STATE_DEATH)
         return;
     Entity_AnimateWithBoxes(entity);
-    if (entity->state == 0xFF || entity->state == IMP_STATE_GRAB)
+    if (entity->state == IMP_STATE_DEATH || entity->state == IMP_STATE_GRAB)
         return;
     Hit_CheckWithPlayer(&result, entity);
 }
@@ -152,7 +216,7 @@ void Imp_UpdateFlight(struct EwramData_EntityData *entity)
     Entity_FaceTarget(entity);
     switch (entity->subState)
     {
-        case 0:
+        case IMP_FLIGHT_START:
             entity->ext.imp.attackTimer = RandomNumberGenerator() % 360 + 100;
             entity->ext.imp.braking = 0;
             entity->subState++;
@@ -167,7 +231,7 @@ void Imp_UpdateFlight(struct EwramData_EntityData *entity)
             entity->accelY.whole = 0x1000;
             if (dy > -45)
                 entity->accelY.whole = -entity->accelY.whole;
-        case 1:
+        case IMP_FLIGHT_APPROACH:
             if (entity->ext.imp.braking & 1)
             {
                 s32 hi = ABS(entity->accelX.whole);
@@ -252,15 +316,15 @@ void Imp_UpdateFlight(struct EwramData_EntityData *entity)
                 entity->accelX.whole = 0;
                 entity->velY.whole = 0;
                 entity->accelY.whole = 0;
-                entity->subState = 2;
+                entity->subState = IMP_FLIGHT_HOVER;
             }
             break;
-        case 2:
+        case IMP_FLIGHT_HOVER:
             entity->velY.whole = Sin((u16)entity->ext.imp.bobPhase + 0x4000) / 4;
             entity->ext.imp.bobPhase += 0x200;
             if (dx > 70 || dx < -70 || dy < -80 || dy > 0)
             {
-                entity->subState = 1;
+                entity->subState = IMP_FLIGHT_APPROACH;
                 entity->ext.imp.inPositionX = 0;
                 entity->ext.imp.inPositionY = 0;
             }
@@ -296,7 +360,7 @@ void Imp_UpdateAttack(struct EwramData_EntityData *entity)
     Entity_GetTargetDistanceY(entity);
     switch (entity->subState)
     {
-        case 0:
+        case IMP_ATTACK_START:
             entity->velY.whole = 0;
             entity->accelY.whole = 0;
             entity->velX.whole = 0x10000;
@@ -308,8 +372,8 @@ void Imp_UpdateAttack(struct EwramData_EntityData *entity)
             entity->velY.whole = 0x10000;
             entity->accelY.whole = -0x800;
             entity->timer = 0;
-            entity->subState = 1;
-        case 1:
+            entity->subState = IMP_ATTACK_SPRING;
+        case IMP_ATTACK_SPRING:
             if (entity->timer++ > 30)
             {
                 entity->velX.whole = 0;
@@ -317,11 +381,11 @@ void Imp_UpdateAttack(struct EwramData_EntityData *entity)
                 entity->velY.whole = 0;
                 entity->accelY.whole = 0;
                 entity->timer = 0;
-                entity->subState = 2;
+                entity->subState = IMP_ATTACK_APPROACH;
                 Entity_AimAccelerationAtPoint(entity, targetX, targetY, 0x800);
             }
             break;
-        case 2:
+        case IMP_ATTACK_APPROACH:
             if (entity->timer++ > 80)
             {
                 if (entity->accelX.whole > 0)
@@ -336,7 +400,7 @@ void Imp_UpdateAttack(struct EwramData_EntityData *entity)
                 entity->subState++;
             }
             break;
-        case 3:
+        case IMP_ATTACK_BRAKE:
             if (entity->accelX.whole < 0 && entity->velX.whole <= 0)
             {
                 entity->velX.whole = 0;
@@ -360,7 +424,7 @@ void Imp_UpdateAttack(struct EwramData_EntityData *entity)
             if (entity->velX.whole == 0 && entity->velY.whole == 0)
                 entity->state++;
             break;
-        case 4:
+        case IMP_ATTACK_WAIT:
             if (entity->timer++ > 30)
             {
                 entity->timer = 0;
@@ -391,7 +455,7 @@ void Imp_UpdateGrab(struct EwramData_EntityData *entity)
     Entity_FaceTarget(entity);
     switch (entity->subState)
     {
-        case 0:
+        case IMP_GRAB_START:
             other->state++;
             other->stage = 0;
             other->subState = 0;
@@ -402,7 +466,7 @@ void Imp_UpdateGrab(struct EwramData_EntityData *entity)
             entity->timer = 0;
             entity->ext.imp.grabTimer = 0;
             entity->subState = 1;
-        case 1:
+        case IMP_GRAB_HOLD:
             if (IsNotFlippedX(gEwramData->playerState.player))
                 targetX -= 0x100000;
             else
@@ -433,13 +497,13 @@ void Imp_UpdateGrab(struct EwramData_EntityData *entity)
                 entity->subState = 2;
             }
             break;
-        case 2:
+        case IMP_GRAB_LEAVE:
             entity->posX.whole += entity->velX.whole;
             entity->posY.whole += entity->velY.whole;
             if (entity->timer++ > 39)
-                entity->subState = 3;
+                entity->subState = IMP_GRAB_END;
             break;
-        case 3:
+        case IMP_GRAB_END:
             entity->timer = 0;
             entity->velX.whole = 0;
             entity->accelX.whole = 0;
@@ -506,7 +570,7 @@ void Imp_OnContact(struct EwramData_EntityData *entity)
         decoy = target->posY.whole != player->posY.whole;
     if (entity->state == IMP_STATE_GRAB)
         return;
-    if (entity->state == 2 && !Entity_IsTimeStopped(entity) && !decoy)
+    if (entity->state == IMP_STATE_ATTACK && !Entity_IsTimeStopped(entity) && !decoy)
     {
         entity->state = IMP_STATE_GRAB;
         entity->stage = 0;
@@ -529,7 +593,7 @@ void ImpGrabIndicator_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case IMP_GRAB_INDICATOR_STATE_INIT:
             entity->scrollWithBg = 1;
             gfx = ObjGfx_Find(graphics);
             Sprite_Attach(entity, sprite, gfx, (s8)ObjPalette_FindOrLoad(palette));
@@ -537,20 +601,20 @@ void ImpGrabIndicator_Update(struct EwramData_EntityData *entity)
             entity->hidden = 1;
             entity->state++;
             break;
-        case 1:
+        case IMP_GRAB_INDICATOR_STATE_HIDDEN:
             break;
-        case 2:
+        case IMP_GRAB_INDICATOR_STATE_SHOW:
             entity->hidden = 0;
             Anim_StartIndexed(entity, 3, 0, 1);
             entity->state++;
-        case 3:
+        case IMP_GRAB_INDICATOR_STATE_FOLLOW:
             entity->posX.whole = Target_GetX(entity);
             entity->posY.whole = Target_GetY(entity) - 0x280000;
             Anim_Update(entity);
             break;
-        case 4:
+        case IMP_GRAB_INDICATOR_STATE_HIDE:
             entity->hidden = 1;
-            entity->state = 1;
+            entity->state = IMP_GRAB_INDICATOR_STATE_HIDDEN;
             break;
     }
 }
@@ -569,7 +633,7 @@ void ImpDeathPiece_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case IMP_PIECE_STATE_INIT:
             entity->scrollWithBg = 1;
             gfx = ObjGfx_Find(graphics);
             Sprite_Attach(entity, sprite, gfx, (s8)ObjPalette_FindOrLoad(palette));
@@ -582,12 +646,12 @@ void ImpDeathPiece_Update(struct EwramData_EntityData *entity)
             entity->timer = 0;
             entity->state++;
             break;
-        case 1:
+        case IMP_PIECE_STATE_FALL:
             entity->posY.whole += entity->velY.whole;
             if (entity->timer++ > 50 || entity->posY.part16.integer > 170)
-                entity->state = 2;
+                entity->state = IMP_PIECE_STATE_DELETE;
             break;
-        case 2:
+        case IMP_PIECE_STATE_DELETE:
             entity->deleteRequested = 1;
             break;
     }
@@ -708,7 +772,7 @@ void EnemyTinyDevilCreate(struct EwramData_EntityData *entity)
     entity->subState = 0;
     if (gEwramData->gameState.bestiaryPreview)
     {
-        entity->state = 3;
+        entity->state = TINY_DEVIL_STATE_PREVIEW;
         return;
     }
     Entity_EnableBoxes(entity, Enemy_OnContact, TinyDevil_OnHit);
@@ -726,12 +790,12 @@ void EnemyTinyDevilUpdate(struct EwramData_EntityData *entity)
     struct HitResult result;
     s32 stunned;
 
-    if (entity->state == 3)
+    if (entity->state == TINY_DEVIL_STATE_PREVIEW)
     {
         TinyDevil_UpdateState3Animation(entity);
         return;
     }
-    if (entity->state == 0xFF)
+    if (entity->state == TINY_DEVIL_STATE_DEATH)
     {
         TinyDevil_UpdateDeath(entity);
         return;
@@ -963,7 +1027,7 @@ void TinyDevil_UpdateAttack(struct EwramData_EntityData *entity)
     Entity_GetTargetDistanceY(entity);
     switch (entity->subState)
     {
-        case 0:
+        case TINY_DEVIL_ATTACK_START:
             entity->velY.whole = 0;
             entity->accelY.whole = 0;
             entity->velX.whole = 0x10000;
@@ -975,8 +1039,8 @@ void TinyDevil_UpdateAttack(struct EwramData_EntityData *entity)
             entity->velY.whole = -0x10000;
             entity->accelY.whole = 0x800;
             entity->timer = 0;
-            entity->subState = 1;
-        case 1:
+            entity->subState = TINY_DEVIL_ATTACK_SPRING;
+        case TINY_DEVIL_ATTACK_SPRING:
             Entity_FaceTarget(entity);
             atEdge = Entity_IsNearScreenEdge(entity, 8);
             if (atEdge)
@@ -996,10 +1060,10 @@ void TinyDevil_UpdateAttack(struct EwramData_EntityData *entity)
                 entity->velY.whole = atEdge;
                 entity->accelY.whole = atEdge;
                 entity->timer = atEdge;
-                entity->subState = 2;
+                entity->subState = TINY_DEVIL_ATTACK_THROW;
             }
             break;
-        case 2:
+        case TINY_DEVIL_ATTACK_THROW:
             if (entity->timer++ > 80)
             {
                 entity->timer = 0;
@@ -1030,7 +1094,7 @@ void TinyDevil_UpdateDeath(struct EwramData_EntityData *entity)
             Enemy_DropRewards(entity);
             entity->palette = entity->basePalette;
             entity->timer = 50;
-            entity->state = 0xFF;
+            entity->state = TINY_DEVIL_STATE_DEATH;
             entity->subState++;
             entity->animFrame = 20;
             entity->velY.whole = 0x8000;
@@ -1113,9 +1177,9 @@ void TinyDevilProjectile_Update(struct EwramData_EntityData *entity)
         return;
     switch (entity->state)
     {
-        case 0:
-            entity->state = 1;
-        case 1:
+        case TINY_DEVIL_PROJECTILE_STATE_INIT:
+            entity->state = TINY_DEVIL_PROJECTILE_STATE_WAIT;
+        case TINY_DEVIL_PROJECTILE_STATE_WAIT:
             if (entity->animDone)
             {
                 if ((s16)++entity->ext.tinyDevil.attackTimer > RandomNumberGenerator() % 5 + 1)
@@ -1131,7 +1195,7 @@ void TinyDevilProjectile_Update(struct EwramData_EntityData *entity)
                 }
             }
             break;
-        case 2:
+        case TINY_DEVIL_PROJECTILE_STATE_FLY:
             entity->posX.whole += entity->velX.whole;
             entity->posY.whole += entity->velY.whole;
             entity->velX.whole += entity->accelX.whole;
@@ -1168,7 +1232,7 @@ void TinyDevil_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit
 {
     if (Enemy_TakeDamage(entity, attacker, hit))
     {
-        entity->state = 0xFF;
+        entity->state = TINY_DEVIL_STATE_DEATH;
         entity->stage = 0;
         entity->subState = 0;
     }
@@ -1221,7 +1285,7 @@ void EnemyUkobackCreate(struct EwramData_EntityData *entity)
     entity->spriteLayer = 4;
     if (gEwramData->gameState.bestiaryPreview)
     {
-        entity->state = 1;
+        entity->state = UKOBACK_STATE_PREVIEW;
         entity->stage = 0;
         entity->subState = 0;
         return;
@@ -1233,7 +1297,7 @@ void EnemyUkobackCreate(struct EwramData_EntityData *entity)
     entity->velY.whole = 0;
     entity->ext.ukoback.fireballCount = 0;
     Entity_FaceTarget(entity);
-    entity->state = 0;
+    entity->state = UKOBACK_STATE_WALK;
     entity->stage = 0;
     entity->subState = 0;
 }

@@ -31,7 +31,38 @@ void RipperProjectile_OnHit(struct EwramData_EntityData *entity);
 /* States of Ripper (entity->state), named after the update function the dispatcher calls. */
 enum {
     RIPPER_STATE_MOVEMENT = 1,
+    RIPPER_STATE_FALL = 2,
+    RIPPER_STATE_PREVIEW = 3,
     RIPPER_STATE_DEATH = 255,
+};
+
+/* entity->subState of Ripper_UpdateMovement */
+enum {
+    RIPPER_MOVEMENT_START = 0,
+    RIPPER_MOVEMENT_CARRIED = 1,
+    RIPPER_MOVEMENT_FALL = 2,
+    RIPPER_MOVEMENT_LAND = 3,
+    RIPPER_MOVEMENT_CHOOSE_HOP = 4,
+    RIPPER_MOVEMENT_HOP = 5,
+    RIPPER_MOVEMENT_HOP_HIGH = 6,
+};
+
+/* entity->subState of Ripper_UpdateDeath */
+enum {
+    RIPPER_DEATH_START = 0,
+    RIPPER_DEATH_NOTIFY_SPAWNER = 1,
+    RIPPER_DEATH_WAIT = 2,
+};
+
+/* States of RipperProjectile (entity->state). */
+enum {
+    RIPPER_PROJECTILE_STATE_INIT = 0,
+    RIPPER_PROJECTILE_STATE_SET_SPEED = 1,
+    RIPPER_PROJECTILE_STATE_PLACE = 2,
+    RIPPER_PROJECTILE_STATE_THROW = 3,
+    RIPPER_PROJECTILE_STATE_FLY = 4,
+    RIPPER_PROJECTILE_STATE_FALL = 5,
+    RIPPER_PROJECTILE_STATE_VANISH = 6,
 };
 
 void EnemyRipperCreate(struct EwramData_EntityData *entity)
@@ -49,7 +80,7 @@ void EnemyRipperCreate(struct EwramData_EntityData *entity)
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
     {
-        entity->state = 3;
+        entity->state = RIPPER_STATE_PREVIEW;
         entity->stage = 0;
         entity->subState = 0;
         return;
@@ -71,7 +102,7 @@ void EnemyRipperUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
 
-    if (entity->state == 3)
+    if (entity->state == RIPPER_STATE_PREVIEW)
     {
         switch (entity->subState)
         {
@@ -91,7 +122,7 @@ void EnemyRipperUpdate(struct EwramData_EntityData *entity)
         Hit_CheckWithPlayer(&result, entity);
         return;
     }
-    if (entity->hitFlashTimer && entity->state != 2 && entity->state != RIPPER_STATE_DEATH)
+    if (entity->hitFlashTimer && entity->state != RIPPER_STATE_FALL && entity->state != RIPPER_STATE_DEATH)
     {
         Hit_CheckWithPlayer(&result, entity);
         return;
@@ -127,7 +158,7 @@ void Ripper_UpdateMovement(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-    case 0:
+    case RIPPER_MOVEMENT_START:
         entity->spriteLayer = 0x14;
         Anim_StartIndexed(entity, 0, 0, 1);
         entity->ext.ripper.anim = 0;
@@ -141,14 +172,14 @@ void Ripper_UpdateMovement(struct EwramData_EntityData *entity)
         if (st != 1)
             st = 4;
         entity->subState = st;
-    case 1:
+    case RIPPER_MOVEMENT_CARRIED:
         entity->velY.whole = 0x2000;
         entity->accelY.whole = 0x2000;
         if (link != NULL)
             break;
         entity->subState++;
         break;
-    case 2:
+    case RIPPER_MOVEMENT_FALL:
         if (entity->ext.ripper.anim != 3)
         {
             Anim_StartIndexed(entity, 3, 0, 1);
@@ -167,7 +198,7 @@ void Ripper_UpdateMovement(struct EwramData_EntityData *entity)
             entity->timer = 0;
         }
         break;
-    case 3:
+    case RIPPER_MOVEMENT_LAND:
         entity->animTimer = 0;
         entity->animStep = 0;
         entity->animFlags |= 2;
@@ -178,7 +209,7 @@ void Ripper_UpdateMovement(struct EwramData_EntityData *entity)
             entity->ext.ripper.anim = 0;
         }
         break;
-    case 4:
+    case RIPPER_MOVEMENT_CHOOSE_HOP:
         entity->posX.whole += entity->velX.whole;
         if (Entity_GetTargetDistanceX(entity) > 0)
             entity->flipX = 0;
@@ -227,12 +258,12 @@ void Ripper_UpdateMovement(struct EwramData_EntityData *entity)
             }
         }
         break;
-    case 5:
-    case 6:
+    case RIPPER_MOVEMENT_HOP:
+    case RIPPER_MOVEMENT_HOP_HIGH:
         entity->posX.whole += entity->velX.whole;
         entity->posY.whole += entity->velY.whole;
         entity->velY.whole += entity->accelY.whole;
-        if (entity->subState == 5)
+        if (entity->subState == RIPPER_MOVEMENT_HOP)
         {
             if (entity->ext.ripper.anim == 3)
             {
@@ -298,12 +329,12 @@ void Ripper_UpdateMovement(struct EwramData_EntityData *entity)
         }
         if (Collision_GetTileOnScreenWide((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer))
         {
-            if (entity->subState == 5)
+            if (entity->subState == RIPPER_MOVEMENT_HOP)
             {
                 entity->animTimer = 0;
                 entity->animStep = 0;
             }
-            entity->subState = 4;
+            entity->subState = RIPPER_MOVEMENT_CHOOSE_HOP;
         }
         break;
     }
@@ -318,7 +349,7 @@ void Ripper_UpdateDeath(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case 0:
+        case RIPPER_DEATH_START:
             PlaySong(0x72);
             Enemy_DropRewards(entity);
             Anim_StartIndexed(entity, 2, 0, 1);
@@ -331,15 +362,15 @@ void Ripper_UpdateDeath(struct EwramData_EntityData *entity)
             entity->velY.whole = 0;
             entity->accelY.whole = 0x2000;
             entity->subState = 1;
-        case 1:
+        case RIPPER_DEATH_NOTIFY_SPAWNER:
             if (entity->ext.altairDrop.count)
             {
                 struct EwramData_EntityData *spawner = &gEwramData->entityData[entity->ext.altairDrop.spawnerIndex];
 
                 spawner->ext.altairDrop.count--;
             }
-            entity->subState = 2;
-        case 2:
+            entity->subState = RIPPER_DEATH_WAIT;
+        case RIPPER_DEATH_WAIT:
             break;
     }
     Enemy_UpdateFragmentDeathWithSpread(entity, 0xF, 0x80000, 0x60000);
@@ -386,28 +417,28 @@ void RipperProjectile_Update(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *owner = entity->ext.ripperProjectile.owner;
 
     Enemy_UpdateHitFlash(entity);
-    if (Entity_IsTimeStopped(entity) != 0 && entity->state != 5 && entity->state != 6)
+    if (Entity_IsTimeStopped(entity) != 0 && entity->state != RIPPER_PROJECTILE_STATE_FALL && entity->state != RIPPER_PROJECTILE_STATE_VANISH)
     {
         Hit_CheckWithPlayer(&result, entity);
         return;
     }
-    if (entity->hitFlashTimer != 0 && entity->state != 2 && entity->state != 5
-        && entity->state != 6)
+    if (entity->hitFlashTimer != 0 && entity->state != RIPPER_PROJECTILE_STATE_PLACE && entity->state != RIPPER_PROJECTILE_STATE_FALL
+        && entity->state != RIPPER_PROJECTILE_STATE_VANISH)
     {
         Hit_CheckWithPlayer(&result, entity);
         return;
     }
     switch (entity->state)
     {
-    case 0:
+    case RIPPER_PROJECTILE_STATE_INIT:
         entity->state++;
-    case 1:
+    case RIPPER_PROJECTILE_STATE_SET_SPEED:
         entity->velX.whole = 0x30000;
         entity->velY.whole = 0;
         entity->accelX.whole = 0x50;
         entity->accelY.whole = 0;
         entity->state++;
-    case 2:
+    case RIPPER_PROJECTILE_STATE_PLACE:
         entity->flipX = owner->flipX;
         if (entity->flipX)
             entity->posX.whole += 0xC0000 + owner->posX.whole;
@@ -415,7 +446,7 @@ void RipperProjectile_Update(struct EwramData_EntityData *entity)
             entity->posX.whole += -0xC0000 + owner->posX.whole;
         entity->posY.whole += -0xC0000 + owner->posY.whole;
         entity->state++;
-    case 3:
+    case RIPPER_PROJECTILE_STATE_THROW:
         if (!entity->flipX)
         {
             entity->velX.whole = -entity->velX.whole;
@@ -423,11 +454,11 @@ void RipperProjectile_Update(struct EwramData_EntityData *entity)
         }
         PlaySong(SE_THROW);
         entity->state++;
-    case 4:
+    case RIPPER_PROJECTILE_STATE_FLY:
         entity->velX.whole += entity->accelX.whole;
         entity->posX.whole += entity->velX.whole;
         break;
-    case 5:
+    case RIPPER_PROJECTILE_STATE_FALL:
         if (entity->subState == 0)
         {
             entity->accelX.whole = 0;
@@ -440,7 +471,7 @@ void RipperProjectile_Update(struct EwramData_EntityData *entity)
         entity->velY.whole += entity->accelY.whole;
         entity->posY.whole += entity->velY.whole;
         break;
-    case 6:
+    case RIPPER_PROJECTILE_STATE_VANISH:
         if (entity->subState == 0)
         {
             entity->accelY.whole = 0;
@@ -477,7 +508,7 @@ void RipperProjectile_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     entity->hitFlashTimer = 8;
     entity->hit.flags |= HIT_NO_DAMAGE;
     entity->hit.flags |= HIT_NO_ATTACK;
-    entity->state = 6;
+    entity->state = RIPPER_PROJECTILE_STATE_VANISH;
     entity->stage = 0;
     entity->subState = 0;
 }
@@ -515,7 +546,7 @@ void RipperProjectile_OnHit(struct EwramData_EntityData *entity)
     PlaySong(0x13A);
     entity->hit.flags|=HIT_NO_DAMAGE;
     entity->hit.flags|=HIT_NO_ATTACK;
-    entity->state=5;
+    entity->state=RIPPER_PROJECTILE_STATE_FALL;
     entity->stage=0;
     entity->subState=0;
 }

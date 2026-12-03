@@ -64,6 +64,14 @@ void GreatArmorSlashEffect_Update(struct EwramData_EntityData *entity);
 enum {
     GREAT_ARMOR_STATE_WALK = 0,
     GREAT_ARMOR_STATE_ATTACK = 1,
+    GREAT_ARMOR_STATE_DEATH = 2,
+    GREAT_ARMOR_STATE_PREVIEW = 3,
+};
+
+/* States of GreatArmorPart (entity->state). */
+enum {
+    GREAT_ARMOR_PART_STATE_ATTACHED = 0,
+    GREAT_ARMOR_PART_STATE_DEATH = 1,
 };
 
 /* Great Armor: dispatch AI (0) / attacks (1), crumble when killed (2,
@@ -75,13 +83,13 @@ void EnemyGreatArmorUpdate(struct EwramData_EntityData *entity)
     s32 *parts; /* GreatArmorPart viewed as 10 words (needed for the addressing) */
 
     entity->ext.greatArmor.guard = 0;
-    if (entity->state != 2)
+    if (entity->state != GREAT_ARMOR_STATE_DEATH)
     {
         if (EntityIsOutsideScreen(entity, 6)) return;
         if (Entity_IsInRect(entity, -16, 0, 272, 176)) Player_TrackEntity(entity);
-        if (entity->state != 2) Enemy_UpdateHitFlash(entity);
+        if (entity->state != GREAT_ARMOR_STATE_DEATH) Enemy_UpdateHitFlash(entity);
     }
-    if (!Entity_IsTimeStopped(entity) || entity->state == 2)
+    if (!Entity_IsTimeStopped(entity) || entity->state == GREAT_ARMOR_STATE_DEATH)
     {
         switch (entity->state)
         {
@@ -91,7 +99,7 @@ void EnemyGreatArmorUpdate(struct EwramData_EntityData *entity)
         case GREAT_ARMOR_STATE_ATTACK:
             GreatArmor_UpdateAttack(entity);
             break;
-        case 2:
+        case GREAT_ARMOR_STATE_DEATH:
             if (entity->timer >= 121 && entity->timer <= 214 && (entity->timer & 3) == 0)
             {
                 s32 x = RandomNumberGenerator() % 0x280000 - 0x140000;
@@ -102,7 +110,7 @@ void EnemyGreatArmorUpdate(struct EwramData_EntityData *entity)
             if (entity->deleteRequested && entity->ext.greatArmor.parts != NULL)
                 Heap_Free(entity->ext.greatArmor.parts);
             return;
-        case 3:
+        case GREAT_ARMOR_STATE_PREVIEW:
             return;
         }
     }
@@ -119,7 +127,7 @@ void EnemyGreatArmorUpdate(struct EwramData_EntityData *entity)
         HitBox_SetAttack(entity, &box);
         HitBox_SetBody(entity, &box);
     }
-    if (entity->state != 2)
+    if (entity->state != GREAT_ARMOR_STATE_DEATH)
     {
         if (entity->ext.greatArmor.guard) entity->hit.flags |= HIT_NO_DAMAGE;
         else entity->hit.flags &= ~HIT_NO_DAMAGE;
@@ -279,7 +287,7 @@ void EnemyGreatArmorCreate(struct EwramData_EntityData *entity)
     frozen = GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW;
     if (frozen)
     {
-        entity->state = 3;
+        entity->state = GREAT_ARMOR_STATE_PREVIEW;
         entity->subState = 0;
         entity->timer = 0;
         return;
@@ -1134,7 +1142,7 @@ void GreatArmor_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
         Enemy_DropRewards(entity);
         entity->palette = entity->basePalette;
         entity->timer = 0xFF;
-        entity->state = 2;
+        entity->state = GREAT_ARMOR_STATE_DEATH;
         entity->subState = 0;
         if (entity->spawnParam0 != 0)
         {
@@ -1166,7 +1174,7 @@ void GreatArmorPart_Update(struct EwramData_EntityData *entity)
 
     memcpy(timers, sGreatArmorPartTimers, sizeof(timers));
     memcpy(offsets, sGreatArmorPartOffsets, sizeof(offsets));
-    if (entity->state == 0)
+    if (entity->state == GREAT_ARMOR_PART_STATE_ATTACHED)
     {
         if (parent != NULL && parent->updateFunc != NULL
             && parent->enemyId == entity->enemyId)
@@ -1188,9 +1196,9 @@ void GreatArmorPart_Update(struct EwramData_EntityData *entity)
             }
             else if (entity->ext.jointPart.index == 5 || entity->ext.jointPart.index == 12 || entity->ext.jointPart.index == 13)
                 entity->velX.whole = parts[entity->ext.jointPart.index].rotationAngle;
-            if (parent->state == 2)
+            if (parent->state == GREAT_ARMOR_STATE_DEATH)
             {
-                entity->state = 1;
+                entity->state = GREAT_ARMOR_PART_STATE_DEATH;
                 entity->subState = 0;
                 entity->ext.greatArmorPart.angle = entity->velX.whole;
                 entity->ext.greatArmorPart.spin = (RandomNumberGenerator() & 0xFF) - 0x80;
@@ -1531,7 +1539,7 @@ void GreatArmorSlashEffect_Update(struct EwramData_EntityData *entity)
 
     entity->posX.whole = armor->posX.whole + offsetX + entity->velX.whole;
     entity->posY.whole = armor->posY.whole + *offsetY + entity->velY.whole;
-    if (entity->animDone || armor->state == 2)
+    if (entity->animDone || armor->state == GREAT_ARMOR_STATE_DEATH)
         EntityDelete(entity);
     else
         Anim_Update(entity);

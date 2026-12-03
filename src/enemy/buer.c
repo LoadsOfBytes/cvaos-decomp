@@ -32,6 +32,14 @@ enum {
     BUER_STATE_ENTRY = 1,
     BUER_STATE_ACTIVE = 2,
     BUER_STATE_DEATH = 3,
+    BUER_STATE_PREVIEW = 4,
+};
+
+/* entity->subState of Buer_UpdateActive */
+enum {
+    BUER_ACTIVE_PATROL = 0,
+    BUER_ACTIVE_CHARGE = 1,
+    BUER_ACTIVE_TURN = 2,
 };
 
 /* Buer: load graphics, create its linked parts and set initial collision
@@ -116,13 +124,13 @@ void Buer_UpdateActive(struct EwramData_EntityData *entity)
         return;
     switch (entity->subState)
     {
-        case 0:
+        case BUER_ACTIVE_PATROL:
             Buer_MoveAndRotate(entity, 0);
             if (Target_IsNearEntity(entity, 0xC0, 0x30)
                 && ((!other->flipX && (s8)Entity_GetTargetDirection(entity) == -1)
                     || (other->flipX && (s8)Entity_GetTargetDirection(entity) == 1)))
             {
-                entity->subState = 1;
+                entity->subState = BUER_ACTIVE_CHARGE;
                 entity->stage = 0;
             }
             timer = entity->timer + 1;
@@ -131,15 +139,15 @@ void Buer_UpdateActive(struct EwramData_EntityData *entity)
             {
                 entity->timer = 0;
                 if (!(RandomNumberGenerator() % 2))
-                    entity->subState = 2;
+                    entity->subState = BUER_ACTIVE_TURN;
                 entity->stage = 0;
                 return;
             }
             break;
-        case 1:
+        case BUER_ACTIVE_CHARGE:
             Buer_UpdateCharge(entity);
             break;
-        case 2:
+        case BUER_ACTIVE_TURN:
             switch (entity->stage)
             {
                 case 0:
@@ -151,7 +159,7 @@ void Buer_UpdateActive(struct EwramData_EntityData *entity)
                 case 2:
                     if (Target_IsNearEntity(entity, 0x60, 0x30))
                     {
-                        entity->subState = 1;
+                        entity->subState = BUER_ACTIVE_CHARGE;
                         entity->stage = 0;
                     }
                     timer = entity->timer - 1;
@@ -160,7 +168,7 @@ void Buer_UpdateActive(struct EwramData_EntityData *entity)
                     {
                         if (RandomNumberGenerator() % 2)
                             goto restart;
-                        entity->subState = 0;
+                        entity->subState = BUER_ACTIVE_PATROL;
                         entity->stage = 0;
                         entity->timer = 0;
                         // unk_4FC is read as signed here
@@ -466,7 +474,7 @@ void Buer_MoveAndRotate(struct EwramData_EntityData *entity,s32 mode)
 void EnemyBuerUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    if (entity->state == 4)
+    if (entity->state == BUER_STATE_PREVIEW)
     {
         Buer_UpdateState4Rotation(entity);
         return;

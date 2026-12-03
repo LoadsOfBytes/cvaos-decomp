@@ -34,6 +34,13 @@ enum {
     SKY_FISH_STATE_ANIM_ONLY = 2,
 };
 
+/* entity->subState of SkyFish_UpdateFly */
+enum {
+    SKY_FISH_FLY_START = 0,
+    SKY_FISH_FLY_FLY = 1,
+    SKY_FISH_FLY_STOPPED_TIME = 2,
+};
+
 void EnemySkyFishUpdate(struct EwramData_EntityData *entity)
 {
     /* Original reserves 0x30 bytes for this scratch area. */
@@ -45,7 +52,7 @@ void EnemySkyFishUpdate(struct EwramData_EntityData *entity)
     }
     if (Enemy_IsStunned(entity))
     {
-        if (entity->state != 1 && entity->ext.skyFish.darting == 0)
+        if (entity->state != SKY_FISH_STATE_DEATH && entity->ext.skyFish.darting == 0)
             Hit_CheckWithPlayer(results, entity);
         return;
     }
@@ -58,7 +65,7 @@ void EnemySkyFishUpdate(struct EwramData_EntityData *entity)
     frame = entity->animFrame;
     Anim_Update(entity);
     if (frame != entity->animFrame) Entity_UpdateBoxes(entity);
-    if (entity->state != 1 && entity->ext.skyFish.darting == 0)
+    if (entity->state != SKY_FISH_STATE_DEATH && entity->ext.skyFish.darting == 0)
         Hit_CheckWithPlayer(results, entity);
 }
 
@@ -107,7 +114,7 @@ void SkyFish_UpdateFly(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-    case 0:
+    case SKY_FISH_FLY_START:
         if ((s8)entity->ext.skyFish.fromRight != 0)
             entity->posX.whole = 0x1000000;
         else
@@ -126,7 +133,7 @@ void SkyFish_UpdateFly(struct EwramData_EntityData *entity)
                 entity->velX.whole = -0x1A0000;
         }
         break;
-    case 1:
+    case SKY_FISH_FLY_FLY:
         {
             s32 x = entity->posX.whole + (RandomNumberGenerator() & 0xFFFFF) - 0x80000;
             s32 y = entity->posY.whole + (RandomNumberGenerator() & 0xFFFFF) - 0x80000;
@@ -146,12 +153,12 @@ void SkyFish_UpdateFly(struct EwramData_EntityData *entity)
                 entity->deleteRequested = 1;
         }
         break;
-    case 2:
+    case SKY_FISH_FLY_STOPPED_TIME:
         EntityMove(entity);
         if (gEwramData->gameState.timeStopTimer == 0)
         {
             Anim_Start(entity, &sSkyFishFlyAnimScript, 0, 0);
-            entity->subState = 1;
+            entity->subState = SKY_FISH_FLY_FLY;
             entity->ext.skyFish.darting = 1;
             if (entity->flipX)
                 entity->velX.whole = 0x1A0000;

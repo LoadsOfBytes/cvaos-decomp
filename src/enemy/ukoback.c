@@ -37,6 +37,7 @@ s32 Nemesis_LoadGraphics(struct EwramData_EntityData *entity);
 /* States of Ukoback (entity->state), named after the update function the dispatcher calls. */
 enum {
     UKOBACK_STATE_FLIGHT = 0,
+    UKOBACK_STATE_PREVIEW = 1,
     UKOBACK_STATE_DEATH = 255,
 };
 
@@ -49,6 +50,26 @@ enum {
     NEMESIS_STATE_SCRIPTED_ATTACK = 4,
     NEMESIS_STATE_SPIN_LUNGE = 5,
     NEMESIS_STATE_PARTNER_FLIGHT = 6,
+    NEMESIS_STATE_PREVIEW = 7,
+    NEMESIS_STATE_DEATH = 255,
+};
+
+/* States of UkobackFireball (entity->state). */
+enum {
+    UKOBACK_FIREBALL_STATE_DISSOLVE = 255,
+};
+
+/* States of UkobackPiece (entity->state). */
+enum {
+    UKOBACK_PIECE_STATE_INIT = 0,
+    UKOBACK_PIECE_STATE_FALL = 1,
+    UKOBACK_PIECE_STATE_DELETE = 2,
+};
+
+/* States of NemesisPartner (entity->state). */
+enum {
+    NEMESIS_PARTNER_STATE_HIDDEN = 0,
+    NEMESIS_PARTNER_STATE_WAIT_APPEAR = 5,
 };
 
 /* 1 when the tile coordinate lies outside a room of the given size in
@@ -237,12 +258,12 @@ void UkobackFireball_Update(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *other = &gEwramData->entityData[entity->ext.ukobackFireball.ownerIndex];
 
     Player_TrackEntity(entity);
-    if (Enemy_IsStunned(entity) && entity->state != 0xFF)
+    if (Enemy_IsStunned(entity) && entity->state != UKOBACK_FIREBALL_STATE_DISSOLVE)
     {
         Hit_CheckWithPlayer(&result, entity);
         return;
     }
-    if (entity->state == 0xFF)
+    if (entity->state == UKOBACK_FIREBALL_STATE_DISSOLVE)
     {
         ObjAffine_Set(0, entity->ext.ukobackFireball.scaleX, entity->ext.ukobackFireball.scaleY, 0, 0, entity->affineIndex);
         if (entity->ext.ukobackFireball.scaleX > 0)
@@ -268,7 +289,7 @@ void UkobackFireball_Update(struct EwramData_EntityData *entity)
     {
         entity->state |= 0xFF;
     }
-    if (entity->state != 0xFF)
+    if (entity->state != UKOBACK_FIREBALL_STATE_DISSOLVE)
     {
         Anim_Update(entity);
         Hit_CheckWithPlayer(&result, entity);
@@ -289,7 +310,7 @@ void UkobackDeathPiece_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case UKOBACK_PIECE_STATE_INIT:
             entity->scrollWithBg = 1;
             gfx = ObjGfx_Find(graphics);
             Sprite_Attach(entity, sprite, gfx, (s8)ObjPalette_FindOrLoad(palette));
@@ -302,12 +323,12 @@ void UkobackDeathPiece_Update(struct EwramData_EntityData *entity)
             entity->timer = 0;
             entity->state++;
             break;
-        case 1:
+        case UKOBACK_PIECE_STATE_FALL:
             entity->posY.whole += entity->velY.whole;
             if (entity->timer++ > 50 || entity->posY.part16.integer > 170)
-                entity->state = 2;
+                entity->state = UKOBACK_PIECE_STATE_DELETE;
             break;
-        case 2:
+        case UKOBACK_PIECE_STATE_DELETE:
             entity->deleteRequested = 1;
             break;
     }
@@ -386,7 +407,7 @@ void EnemyUkobackUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
 
-    if (entity->state == 1)
+    if (entity->state == UKOBACK_STATE_PREVIEW)
     {
         Ukoback_UpdateState1Animation(entity);
         return;
@@ -493,7 +514,7 @@ void UkobackFireball_OnContact(struct EwramData_EntityData *entity)
     for (i = 9; i >= 0; i--)
         Ukoback_SpawnContactSparkle();
     entity->hitFlashTimer = 8;
-    entity->state = 0xFF;
+    entity->state = UKOBACK_FIREBALL_STATE_DISSOLVE;
 }
 
 /**
@@ -502,7 +523,7 @@ void UkobackFireball_OnContact(struct EwramData_EntityData *entity)
 void UkobackFireball_OnHit(struct EwramData_EntityData *entity)
 {
     entity->hitFlashTimer = 8;
-    entity->state = 0xFF;
+    entity->state = UKOBACK_FIREBALL_STATE_DISSOLVE;
 }
 
 /**
@@ -541,9 +562,9 @@ void EnemyNemesisCreate(struct EwramData_EntityData *entity)
     entity->spriteLayer = 3;
     if (gEwramData->gameState.bestiaryPreview)
     {
-        if (entity->state != 7)
+        if (entity->state != NEMESIS_STATE_PREVIEW)
         {
-            entity->state = 7;
+            entity->state = NEMESIS_STATE_PREVIEW;
             entity->stage = 0;
             entity->subState = 0;
         }
@@ -608,12 +629,12 @@ void EnemyNemesisUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
 
-    if (entity->state == 7)
+    if (entity->state == NEMESIS_STATE_PREVIEW)
     {
         Nemesis_UpdateState7(entity);
         return;
     }
-    if (entity->state == 0xFF)
+    if (entity->state == NEMESIS_STATE_DEATH)
     {
         Nemesis_UpdateDeath(entity);
         return;
@@ -677,7 +698,7 @@ void Nemesis_UpdateAppearance(struct EwramData_EntityData *entity)
             entity->hidden = 1;
             other->hidden = 1;
             Nemesis_SetAfterimagesHidden(entity, 1);
-            other->state = 5;
+            other->state = NEMESIS_PARTNER_STATE_WAIT_APPEAR;
             entity->timer = 0;
             entity->subState++;
         case 1:
@@ -717,9 +738,9 @@ void Nemesis_UpdateAppearance(struct EwramData_EntityData *entity)
             if (entity->timer++ > 40)
             {
                 other->hidden = 1;
-                if (other->state != 0)
+                if (other->state != NEMESIS_PARTNER_STATE_HIDDEN)
                 {
-                    other->state = 0;
+                    other->state = NEMESIS_PARTNER_STATE_HIDDEN;
                     other->stage = 0;
                     other->subState = 0;
                 }

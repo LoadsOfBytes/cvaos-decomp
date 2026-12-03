@@ -28,6 +28,49 @@ void RedCrowDeathPart_Update(struct EwramData_EntityData *entity);
 void RedCrow_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
 void RedCrow_UpdateDeath(struct EwramData_EntityData *entity);
 
+/* States of BlueCrow (entity->state). */
+enum {
+    BLUE_CROW_STATE_FLIGHT = 1,
+    BLUE_CROW_STATE_DEATH = 2,
+    BLUE_CROW_STATE_PREVIEW = 3,
+};
+
+/* entity->subState of BlueCrow_UpdateMovement */
+enum {
+    BLUE_CROW_FLIGHT_START = 0,
+    BLUE_CROW_FLIGHT_PERCH = 1,
+    BLUE_CROW_FLIGHT_DIVE = 2,
+    BLUE_CROW_FLIGHT_HOVER = 3,
+};
+
+/* entity->subState of BlueCrow_UpdateDeath */
+enum {
+    BLUE_CROW_DEATH_START = 0,
+    BLUE_CROW_DEATH_FALL = 1,
+};
+
+/* States of RedCrow (entity->state). */
+enum {
+    RED_CROW_STATE_FLIGHT = 1,
+    RED_CROW_STATE_DEATH = 2,
+    RED_CROW_STATE_PREVIEW = 3,
+};
+
+/* entity->subState of RedCrow_UpdateMovement */
+enum {
+    RED_CROW_FLIGHT_START = 0,
+    RED_CROW_FLIGHT_PERCH = 1,
+    RED_CROW_FLIGHT_DIVE = 2,
+    RED_CROW_FLIGHT_HOVER = 3,
+    RED_CROW_FLIGHT_RETURN = 4,
+};
+
+/* entity->subState of RedCrow_UpdateDeath */
+enum {
+    RED_CROW_DEATH_START = 0,
+    RED_CROW_DEATH_FALL = 1,
+};
+
 /**
  * @brief C9A6C | Blue Crow create: load the graphics (delete the enemy when
  * that fails), start the animation, layer 3, state 1, hit boxes; state 3
@@ -46,12 +89,12 @@ void EnemyBlueCrowCreate(struct EwramData_EntityData *entity)
     Anim_StartIndexed(entity, 0, 0, 1);
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 3;
-    entity->state = 1;
+    entity->state = BLUE_CROW_STATE_FLIGHT;
     entity->stage = 0;
     entity->subState = 0;
     if (gEwramData->gameState.bestiaryPreview)
     {
-        entity->state = 3;
+        entity->state = BLUE_CROW_STATE_PREVIEW;
         entity->stage = 0;
         entity->subState = 0;
         return;
@@ -77,22 +120,22 @@ void BlueCrow_UpdateMovement(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-        case 0:
+        case BLUE_CROW_FLIGHT_START:
             entity->ext.blueCrow.unusedDiveCount = zero;
             Entity_FaceTarget(entity);
             ANIM(entity, 0, 1);
-            entity->subState = 1;
+            entity->subState = BLUE_CROW_FLIGHT_PERCH;
             entity->stage = zero;
             entity->timer = zero;
-        case 1:
+        case BLUE_CROW_FLIGHT_PERCH:
             if (Entity_IsTargetWithinRange(entity, 0x3C0000))
             {
-                entity->subState = 3;
+                entity->subState = BLUE_CROW_FLIGHT_HOVER;
                 entity->stage = 0;
                 PlaySong(0x8B);
             }
             break;
-        case 2:
+        case BLUE_CROW_FLIGHT_DIVE:
             switch (entity->stage)
             {
                 case 0:
@@ -111,13 +154,13 @@ void BlueCrow_UpdateMovement(struct EwramData_EntityData *entity)
                     Entity_FaceTarget(entity);
                     if (Entity_AimVelocityAtPoint(entity, targetX, targetY, 0x18000))
                     {
-                        entity->subState = 3;
+                        entity->subState = BLUE_CROW_FLIGHT_HOVER;
                         entity->stage = 0;
                     }
                     break;
             }
             break;
-        case 3:
+        case BLUE_CROW_FLIGHT_HOVER:
             Entity_FaceTarget(entity);
             switch (entity->stage)
             {
@@ -172,7 +215,7 @@ void BlueCrow_UpdateDeath(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case 0:
+        case BLUE_CROW_DEATH_START:
             PlaySong(0x72);
             BlueCrow_SpawnDeathParts(entity);
             if (entity->animScriptIndex != 3)
@@ -183,11 +226,11 @@ void BlueCrow_UpdateDeath(struct EwramData_EntityData *entity)
             entity->velY.whole = 0x8000;
             entity->palette = entity->basePalette;
             entity->timer = 0x40;
-            entity->subState = 1;
+            entity->subState = BLUE_CROW_DEATH_FALL;
             entity->stage = 0;
             Enemy_DropRewards(entity);
             HitEffect_Spawn((s16)entity->posX.part16.integer, entity->posY.part16.integer, 1);
-        case 1:
+        case BLUE_CROW_DEATH_FALL:
             entity->posY.whole += entity->velY.whole;
             if ((entity->timer % 16) == 0)
                 HitEffect_Spawn((s16)entity->posX.part16.integer, entity->posY.part16.integer + 4, 1);
@@ -280,11 +323,11 @@ void EnemyBlueCrowUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
 
-    if (entity->state == 3)
+    if (entity->state == BLUE_CROW_STATE_PREVIEW)
     {
         BlueCrow_UpdateBestiaryPreview(entity);
     }
-    else if (entity->state == 2)
+    else if (entity->state == BLUE_CROW_STATE_DEATH)
     {
         BlueCrow_UpdateDeath(entity);
     }
@@ -326,7 +369,7 @@ void BlueCrow_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
     if (Enemy_TakeDamage(entity, attacker, hit))
     {
-        entity->state = 2;
+        entity->state = BLUE_CROW_STATE_DEATH;
         entity->stage = 0;
         entity->subState = 0;
     }
@@ -349,12 +392,12 @@ void EnemyRedCrowCreate(struct EwramData_EntityData *entity)
     Anim_StartIndexed(entity, 0, 0, 1);
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 3;
-    entity->state = 1;
+    entity->state = RED_CROW_STATE_FLIGHT;
     entity->stage = 0;
     entity->subState = 0;
     if (gEwramData->gameState.bestiaryPreview)
     {
-        entity->state = 3;
+        entity->state = RED_CROW_STATE_PREVIEW;
         entity->stage = 0;
         entity->subState = 0;
         return;
@@ -371,21 +414,21 @@ void RedCrow_UpdateMovement(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case 0:
+        case RED_CROW_FLIGHT_START:
             entity->ext.redCrow.phase = 0;
             Entity_FaceTarget(entity);
             ANIM(entity, 0, 1);
-            entity->subState = 1;
+            entity->subState = RED_CROW_FLIGHT_PERCH;
             entity->stage = 0;
             entity->timer = 0;
-        case 1:
+        case RED_CROW_FLIGHT_PERCH:
             if (Entity_IsTargetWithinRange(entity, 0x3C0000))
             {
-                entity->subState = 3;
+                entity->subState = RED_CROW_FLIGHT_HOVER;
                 entity->stage = 0;
             }
             break;
-        case 2:
+        case RED_CROW_FLIGHT_DIVE:
             switch (entity->stage)
             {
                 case 0:
@@ -408,13 +451,13 @@ void RedCrow_UpdateMovement(struct EwramData_EntityData *entity)
                 case 1:
                     if (--entity->timer == 0xFF)
                     {
-                        entity->subState = 3;
+                        entity->subState = RED_CROW_FLIGHT_HOVER;
                         entity->stage = 0;
                     }
                     break;
             }
             break;
-        case 3:
+        case RED_CROW_FLIGHT_HOVER:
             switch (entity->stage)
             {
                 case 0:
@@ -436,14 +479,14 @@ void RedCrow_UpdateMovement(struct EwramData_EntityData *entity)
                     }
                     if (--entity->timer == 0xFF)
                     {
-                        entity->subState = 2;
+                        entity->subState = RED_CROW_FLIGHT_DIVE;
                         entity->stage = 0;
                         if ((entity->ext.redCrow.phase & 1) && entity->ext.redCrow.phase != 1)
                         {
                             s32 inRange = (s8)Entity_IsTargetWithinRange(entity, 0x780000);
                             if (inRange == 0)
                             {
-                                entity->subState = 4;
+                                entity->subState = RED_CROW_FLIGHT_RETURN;
                                 entity->stage = inRange;
                                 entity->animDone = 0;
                             }
@@ -452,7 +495,7 @@ void RedCrow_UpdateMovement(struct EwramData_EntityData *entity)
                     break;
             }
             break;
-        case 4:
+        case RED_CROW_FLIGHT_RETURN:
             switch (entity->stage)
             {
                 case 0:
@@ -465,7 +508,7 @@ void RedCrow_UpdateMovement(struct EwramData_EntityData *entity)
                 case 2:
                     if (entity->animDone)
                     {
-                        entity->subState = 0;
+                        entity->subState = RED_CROW_FLIGHT_START;
                         entity->stage = 0;
                     }
                     break;
@@ -486,7 +529,7 @@ void RedCrow_UpdateDeath(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case 0:
+        case RED_CROW_DEATH_START:
             PlaySong(0x72);
             RedCrow_SpawnDeathParts(entity);
             if (entity->animScriptIndex != 3)
@@ -497,11 +540,11 @@ void RedCrow_UpdateDeath(struct EwramData_EntityData *entity)
             entity->velY.whole = 0x8000;
             entity->palette = entity->basePalette;
             entity->timer = 0x40;
-            entity->subState = 1;
+            entity->subState = RED_CROW_DEATH_FALL;
             entity->stage = 0;
             Enemy_DropRewards(entity);
             HitEffect_Spawn((s16)entity->posX.part16.integer, entity->posY.part16.integer, 1);
-        case 1:
+        case RED_CROW_DEATH_FALL:
             entity->posY.whole += entity->velY.whole;
             if ((entity->timer % 16) == 0)
                 HitEffect_Spawn((s16)entity->posX.part16.integer, entity->posY.part16.integer + 4, 1);
@@ -592,11 +635,11 @@ void EnemyRedCrowUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
 
-    if (entity->state == 3)
+    if (entity->state == RED_CROW_STATE_PREVIEW)
     {
         RedCrow_UpdateBestiaryPreview(entity);
     }
-    else if (entity->state == 2)
+    else if (entity->state == RED_CROW_STATE_DEATH)
     {
         RedCrow_UpdateDeath(entity);
     }
@@ -638,7 +681,7 @@ void RedCrow_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
     if (Enemy_TakeDamage(entity, attacker, hit))
     {
-        entity->state = 2;
+        entity->state = RED_CROW_STATE_DEATH;
         entity->stage = 0;
         entity->subState = 0;
     }

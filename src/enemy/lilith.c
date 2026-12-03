@@ -40,6 +40,33 @@ enum {
     LILITH_STATE_ANIM_ONLY = 3,
 };
 
+/* entity->subState of Lilith_UpdateWalk */
+enum {
+    LILITH_WALK_DISGUISED = 0,
+    LILITH_WALK_APPEAR = 1,
+    LILITH_WALK_WALK = 2,
+    LILITH_WALK_APPROACH = 3,
+    LILITH_WALK_PAUSE = 4,
+};
+
+/* entity->subState of Lilith_UpdateWalk */
+enum {
+    LILITH_ATTACK_LUNGE = 0,
+    LILITH_ATTACK_LUNGE_MOVE = 1,
+    LILITH_ATTACK_LUNGE_HIT = 2,
+    LILITH_ATTACK_LUNGE_RECOVER = 3,
+    LILITH_ATTACK_SHOOT = 10,
+    LILITH_ATTACK_SHOOT_FIRE = 11,
+    LILITH_ATTACK_SHOOT_END = 12,
+};
+
+/* States of LilithShot (entity->state). */
+enum {
+    LILITH_SHOT_STATE_FLY = 0,
+    LILITH_SHOT_STATE_HIT = 1,
+    LILITH_SHOT_STATE_CONTACT = 2,
+};
+
 void EnemyLilithUpdate(struct EwramData_EntityData *entity)
 {
     /* Original reserves 0x30 bytes for this scratch area. */
@@ -52,7 +79,7 @@ void EnemyLilithUpdate(struct EwramData_EntityData *entity)
     }
     if (Enemy_IsStunned(entity))
     {
-        if (entity->state != 2 && (s8)entity->ext.lilith.hidden == 0)
+        if (entity->state != LILITH_STATE_FRAGMENT_DEATH && (s8)entity->ext.lilith.hidden == 0)
             Hit_CheckWithPlayer(results, entity);
         return;
     }
@@ -66,7 +93,7 @@ void EnemyLilithUpdate(struct EwramData_EntityData *entity)
     frame = entity->animFrame;
     Anim_Update(entity);
     if (frame != entity->animFrame) Entity_UpdateBoxes(entity);
-    if (entity->state != 2 && (s8)entity->ext.lilith.hidden == 0)
+    if (entity->state != LILITH_STATE_FRAGMENT_DEATH && (s8)entity->ext.lilith.hidden == 0)
         Hit_CheckWithPlayer(results, entity);
 }
 
@@ -117,7 +144,7 @@ void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-    case 0:
+    case LILITH_WALK_DISGUISED:
         entity->flipX = Entity_IsTargetRight(entity);
         if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x32), (s16)(entity->posY.part16.integer - 0x28), 0x64, 0x50))
         {
@@ -127,7 +154,7 @@ void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
             PlaySong(0x1C8);
         }
         break;
-    case 1:
+    case LILITH_WALK_APPEAR:
         if (entity->animDone)
         {
             Anim_StartIndexed(entity, 5, 0, 1);
@@ -136,7 +163,7 @@ void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
             entity->ext.lilith.hidden = 0;
         }
         break;
-    case 2:
+    case LILITH_WALK_WALK:
         if (entity->timer++ > 0x3B)
         {
             entity->flipX = Entity_IsTargetRight(entity);
@@ -158,7 +185,7 @@ void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
                         entity->velX.whole = -0x28000;
                     else
                         entity->velX.whole = 0x28000;
-                    entity->subState = 4;
+                    entity->subState = LILITH_WALK_PAUSE;
                     entity->timer = 0;
                     entity->accelX.whole = 0;
                     Afterimage_Create(entity, 0x38, 0xC, 0x10);
@@ -185,7 +212,7 @@ void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
                 entity->timer = 0;
                 break;
             }
-            entity->subState = 3;
+            entity->subState = LILITH_WALK_APPROACH;
             entity->timer = 0;
             entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x1800;
@@ -194,7 +221,7 @@ void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
         wall = Entity_ClampXToRoom(entity, 4);
         if (wall)
         {
-            entity->subState = 3;
+            entity->subState = LILITH_WALK_APPROACH;
             entity->timer = found;
             entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x1800;
@@ -209,13 +236,13 @@ void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
                 if (!r)
                 {
                     entity->state = LILITH_STATE_ATTACK;
-                    entity->subState = 10;
+                    entity->subState = LILITH_ATTACK_SHOOT;
                     entity->timer = r;
                 }
             }
         }
         break;
-    case 3:
+    case LILITH_WALK_APPROACH:
         entity->flipX = Entity_IsTargetRight(entity);
         if (entity->flipX == (s8)Target_GetFlipXOrOpposite(entity)
             && Target_IsInRect((s16)(entity->posX.part16.integer - 0x32), (s16)(entity->posY.part16.integer - 0x28), 0x64, 0x50))
@@ -233,7 +260,7 @@ void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
                         entity->velX.whole = -0x28000;
                     else
                         entity->velX.whole = 0x28000;
-                    entity->subState = 4;
+                    entity->subState = LILITH_WALK_PAUSE;
                     entity->timer = 0;
                     entity->accelX.whole = 0;
                     Afterimage_Create(entity, 0x38, 0xC, 0x10);
@@ -253,20 +280,20 @@ void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
         {
             if (!(RandomNumberGenerator() & 1))
             {
-                entity->subState = 2;
+                entity->subState = LILITH_WALK_WALK;
                 entity->timer = found2;
                 entity->velY.whole = 0x10000;
                 entity->accelY.whole = 0x1800;
                 break;
             }
             entity->state = LILITH_STATE_ATTACK;
-            entity->subState = 10;
+            entity->subState = LILITH_ATTACK_SHOOT;
             entity->timer = found2;
             break;
         }
         if (Entity_ClampXToRoom(entity, 4))
         {
-            entity->subState = 2;
+            entity->subState = LILITH_WALK_WALK;
             entity->timer = 0;
             entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x1800;
@@ -288,19 +315,19 @@ void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
                 if (!r)
                 {
                     entity->state = LILITH_STATE_ATTACK;
-                    entity->subState = 10;
+                    entity->subState = LILITH_ATTACK_SHOOT;
                     entity->timer = r;
                 }
             }
         }
         break;
-    case 4:
+    case LILITH_WALK_PAUSE:
         EntityDampVelocityX(entity, 0x18);
         Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x40000, 8);
         Entity_ClampXToRoom(entity, 4);
         if (entity->timer++ > 0x27)
         {
-            entity->subState = 2;
+            entity->subState = LILITH_WALK_WALK;
             entity->timer = 0;
             entity->velX.whole = 0;
             entity->accelX.whole = 0;
@@ -324,12 +351,12 @@ void Lilith_UpdateAttack(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-    case 0:
+    case LILITH_ATTACK_LUNGE:
         Anim_StartIndexed(entity, 7, 0, 0);
         entity->subState++;
         entity->accelX.whole = 0;
         entity->timer = 0;
-    case 1:
+    case LILITH_ATTACK_LUNGE_MOVE:
         EntityDampVelocityX(entity, 0x18);
         Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x40000, 8);
         Entity_ClampXToRoom(entity, 4);
@@ -346,7 +373,7 @@ void Lilith_UpdateAttack(struct EwramData_EntityData *entity)
         entity->ext.lilithLunge.hit = 0;
         PlaySong(SE_SWING);
         break;
-    case 2:
+    case LILITH_ATTACK_LUNGE_HIT:
         EntityDampVelocityX(entity, 0x18);
         Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x40000, 8);
         Entity_ClampXToRoom(entity, 4);
@@ -368,7 +395,7 @@ void Lilith_UpdateAttack(struct EwramData_EntityData *entity)
             break;
         }
         entity->state = LILITH_STATE_WALK;
-        entity->subState = 3;
+        entity->subState = LILITH_WALK_APPROACH;
         entity->timer = 0;
         entity->velX.whole = 0;
         entity->accelX.whole = 0;
@@ -376,14 +403,14 @@ void Lilith_UpdateAttack(struct EwramData_EntityData *entity)
         entity->accelY.whole = 0x1800;
         Anim_StartIndexed(entity, 5, 0, 1);
         break;
-    case 3:
+    case LILITH_ATTACK_LUNGE_RECOVER:
         EntityDampVelocityX(entity, 0x18);
         Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x40000, 8);
         Entity_ClampXToRoom(entity, 4);
         if (entity->timer++ > 0x1D)
         {
             entity->state = LILITH_STATE_WALK;
-            entity->subState = 2;
+            entity->subState = LILITH_WALK_WALK;
             entity->timer = 0;
             entity->velX.whole = 0;
             entity->accelX.whole = 0;
@@ -393,12 +420,12 @@ void Lilith_UpdateAttack(struct EwramData_EntityData *entity)
             Anim_StartIndexed(entity, 5, 0, 1);
         }
         break;
-    case 10:
+    case LILITH_ATTACK_SHOOT:
         Anim_StartIndexed(entity, 6, 0, 0);
         entity->subState++;
         entity->accelX.whole = 0;
         entity->timer = 0;
-    case 11:
+    case LILITH_ATTACK_SHOOT_FIRE:
         EntityDampVelocityX(entity, 0x18);
         Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x40000, 8);
         Entity_ClampXToRoom(entity, 4);
@@ -409,7 +436,7 @@ void Lilith_UpdateAttack(struct EwramData_EntityData *entity)
             PlaySong(0x7B);
         }
         break;
-    case 12:
+    case LILITH_ATTACK_SHOOT_END:
         EntityDampVelocityX(entity, 0x18);
         Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x40000, 8);
         Entity_ClampXToRoom(entity, 4);
@@ -417,7 +444,7 @@ void Lilith_UpdateAttack(struct EwramData_EntityData *entity)
         {
             entity->flipX = Entity_IsTargetRight(entity);
             entity->state = LILITH_STATE_WALK;
-            entity->subState = 2;
+            entity->subState = LILITH_WALK_WALK;
             entity->timer = 0;
             entity->velX.whole = 0;
             entity->accelX.whole = 0;
@@ -500,7 +527,7 @@ void LilithShot_Update(struct EwramData_EntityData *entity)
     struct HitResult result;
     switch (entity->state)
     {
-    case 0:
+    case LILITH_SHOT_STATE_FLY:
         entity->timer++;
         if (entity->timer <= 14) entity->ext.lilithShot.angle += 0x400;
         else if (entity->timer <= 28)
@@ -513,8 +540,8 @@ void LilithShot_Update(struct EwramData_EntityData *entity)
         Hit_CheckWithPlayer(&result, entity);
         if (EntityIsOutsideScreen(entity, 1)) entity->deleteRequested = 1;
         break;
-    case 1: entity->deleteRequested = 1; break;
-    case 2: entity->deleteRequested = 1; break;
+    case LILITH_SHOT_STATE_HIT: entity->deleteRequested = 1; break;
+    case LILITH_SHOT_STATE_CONTACT: entity->deleteRequested = 1; break;
     }
     if (entity->deleteRequested)
     {
@@ -538,7 +565,7 @@ void LilithShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);
-    entity->state = 2;
+    entity->state = LILITH_SHOT_STATE_CONTACT;
     entity->subState = 0;
 }
 
@@ -549,7 +576,7 @@ void LilithShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 void LilithShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
     Player_CalculateAttackPower(hit[2]);
-    entity->state = 1;
+    entity->state = LILITH_SHOT_STATE_HIT;
     entity->subState = 0;
 }
 

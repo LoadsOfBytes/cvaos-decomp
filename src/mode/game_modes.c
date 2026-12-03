@@ -50,6 +50,7 @@
 #include "menu_common.h"
 #include "bg_and_collision.h"
 #include "constants/game_flags.h"
+#include "constants/entity_states.h"
 
 struct DebugMenuOptions {
     const u8 *text;
@@ -213,7 +214,29 @@ const u8 sDebugMenuSelectText[] = "Please select.\n";
 const u8 sDebugExitEmptyText[] = " ";
 const u8 sDebugExitCursorText[0x4] = ">";
 
-extern u8 *sTextEntries[0xB4F]; /* text of each entry (see Text_GetLocalizedEntry) */
+extern u8 *sTextEntries[0xB4F]; /* States of TitleLogo (entity->state). */
+enum {
+    TITLE_LOGO_STATE_WAIT = 0,
+    TITLE_LOGO_STATE_FADE_1 = 1,
+    TITLE_LOGO_STATE_FADE_2 = 2,
+    TITLE_LOGO_STATE_FADE_3 = 3,
+    TITLE_LOGO_STATE_FADE_4 = 4,
+    TITLE_LOGO_STATE_DONE = 5,
+};
+
+/* States of TitleFlash (entity->state). */
+enum {
+    TITLE_FLASH_STATE_INIT = 0,
+    TITLE_FLASH_STATE_GROW = 1,
+};
+
+/* States of TitleSpiral (entity->state). */
+enum {
+    TITLE_SPIRAL_STATE_WAIT = 0,
+    TITLE_SPIRAL_STATE_SPIRAL = 1,
+};
+
+/* text of each entry (see Text_GetLocalizedEntry) */
 
 /**
  * @brief 2454 | Handle debug game mode
@@ -1276,12 +1299,12 @@ void TitleScreenParticle_Update(struct EwramData_EntityData *entity)
     s32 y;
 
     logo = &gEwramData->entityData[0x13];
-    if (entity->state == 0 && !(logo->ext.titleEffects.flags & 1))
+    if (entity->state == OBJ_STATE_INIT && !(logo->ext.titleEffects.flags & 1))
         return;
 
-    else if (entity->state == 0 && (logo->ext.titleEffects.flags & 1))
+    else if (entity->state == OBJ_STATE_INIT && (logo->ext.titleEffects.flags & 1))
     {
-        entity->state = 1;
+        entity->state = OBJ_STATE_ACTIVE;
         entity->hidden = 0;
     }
 
@@ -1435,12 +1458,12 @@ void TitleScreenSpiralSprite_Update(struct EwramData_EntityData *entity)
     angle = entity->ext.titleSpiral.angle;
     switch (entity->state)
     {
-        case 0:
+        case TITLE_SPIRAL_STATE_WAIT:
             if (unk_4E4->ext.titleEffects.flags & 2)
             {
                 entity->hidden = 0;
-                entity->state = 1;
-        case 1:
+                entity->state = TITLE_SPIRAL_STATE_SPIRAL;
+        case TITLE_SPIRAL_STATE_SPIRAL:
                 if (entity->ext.titleSpiral.radius != 0)
                 {
                     entity->ext.titleSpiral.angle -= 0xA0;
@@ -1542,12 +1565,12 @@ void TitleScreenFlash_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
-            entity->state = 1;
+        case TITLE_FLASH_STATE_INIT:
+            entity->state = TITLE_FLASH_STATE_GROW;
             entity->ext.titleFlash.scale = 0x20000;
             entity->ext.titleFlash.life = 0x8000;
             /* fallthrough */
-        case 1:
+        case TITLE_FLASH_STATE_GROW:
             entity->ext.titleFlash.scale = entity->ext.titleFlash.size << 0xC;
             if (entity->ext.titleFlash.noBlend == 0)
             {
@@ -1626,14 +1649,14 @@ void TitleScreenLogo_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case TITLE_LOGO_STATE_WAIT:
             if (!(entity->ext.titleLogo.flags & 1))
             {
                 break;
             }
-            entity->state = 1;
+            entity->state = TITLE_LOGO_STATE_FADE_1;
             /* fallthrough */
-        case 1:
+        case TITLE_LOGO_STATE_FADE_1:
             tick = entity->timer;
             if (tick == 0)
             {
@@ -1644,13 +1667,13 @@ void TitleScreenLogo_Update(struct EwramData_EntityData *entity)
                 {
                     entity->subState = tick;
                     entity->timer = tick;
-                    entity->state = 2;
+                    entity->state = TITLE_LOGO_STATE_FADE_2;
                     break;
                 }
             }
             entity->timer -= 1;
             break;
-        case 2:
+        case TITLE_LOGO_STATE_FADE_2:
             tick2 = entity->timer;
             if (tick2 == 0)
             {
@@ -1662,14 +1685,14 @@ void TitleScreenLogo_Update(struct EwramData_EntityData *entity)
                 {
                     entity->subState = tick2;
                     entity->timer = tick2;
-                    entity->state = 3;
+                    entity->state = TITLE_LOGO_STATE_FADE_3;
                     break;
                 }
             }
             entity->timer -= 1;
             break;
 
-        case 3:
+        case TITLE_LOGO_STATE_FADE_3:
             tick3 = entity->timer;
             if (tick3 == 0)
             {
@@ -1681,14 +1704,14 @@ void TitleScreenLogo_Update(struct EwramData_EntityData *entity)
                     entity->subState = tick3;
                     entity->timer = tick3;
                     entity->ext.titleLogo.flags |= 2;
-                    entity->state = 4;
+                    entity->state = TITLE_LOGO_STATE_FADE_4;
                     break;
                 }
             }
             entity->timer -= 1;
             break;
 
-        case 4:
+        case TITLE_LOGO_STATE_FADE_4:
             if (entity->timer != 0)
             {
                 entity->timer -= 1;
@@ -1698,7 +1721,7 @@ void TitleScreenLogo_Update(struct EwramData_EntityData *entity)
             ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, 3, 1, 5);
             ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, 3, 1, 6);
             ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, 3, 1, 7);
-            entity->state = 5;
+            entity->state = TITLE_LOGO_STATE_DONE;
             break;
     }
 }

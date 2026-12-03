@@ -45,6 +45,38 @@ enum {
     HARPY_STATE_ANIM_ONLY = 4,
 };
 
+/* entity->subState of Harpy_UpdateApproach */
+enum {
+    HARPY_APPROACH_WAIT_FOR_TARGET = 0,
+    HARPY_APPROACH_BRAKE = 1,
+    HARPY_APPROACH_FLAP = 10,
+};
+
+/* entity->subState of Harpy_UpdateAttack */
+enum {
+    HARPY_ATTACK_CHOOSE = 0,
+    HARPY_ATTACK_DIVE = 1,
+    HARPY_ATTACK_CLIMB = 2,
+    HARPY_ATTACK_BRAKE = 3,
+    HARPY_ATTACK_THROW_1 = 10,
+    HARPY_ATTACK_THROW_2 = 11,
+    HARPY_ATTACK_THROW_END = 12,
+};
+
+/* entity->subState of Harpy_UpdateRecoil */
+enum {
+    HARPY_RECOIL_START = 0,
+    HARPY_RECOIL_RISE = 1,
+    HARPY_RECOIL_BRAKE = 2,
+};
+
+/* States of HarpyFeather (entity->state). */
+enum {
+    HARPY_FEATHER_STATE_FLY = 0,
+    HARPY_FEATHER_STATE_HIT = 1,
+    HARPY_FEATHER_STATE_CONTACT = 2,
+};
+
 /* Harpy setup randomizes its animation phase before enabling movement. */
 void EnemyHarpyCreate(struct EwramData_EntityData *entity)
 {
@@ -68,7 +100,7 @@ void EnemyHarpyCreate(struct EwramData_EntityData *entity)
         Hit_EnableContact(entity,8,Harpy_DamagePlayerOnContact,Harpy_OnHit);
         Entity_UpdateBoxes(entity);
         entity->state=demo;
-        entity->subState=10;
+        entity->subState=HARPY_APPROACH_FLAP;
         entity->stage=demo;
     }
 }
@@ -90,12 +122,12 @@ void Harpy_UpdateApproach(struct EwramData_EntityData *entity)
     s32 state=entity->subState;
     switch(state)
     {
-        case 0:
+        case HARPY_APPROACH_WAIT_FOR_TARGET:
             if(entity->animStep == 0 && entity->animTimer == 0)
                 entity->flipX=Entity_IsTargetRight(entity);
             if(TargetDistanceX(entity)<=89 || Enemy_IsDamaged(entity))
             {
-                entity->subState=10;
+                entity->subState=HARPY_APPROACH_FLAP;
                 entity->stage=state;
                 entity->timer=state;
                 entity->velX.whole=state;
@@ -104,7 +136,7 @@ void Harpy_UpdateApproach(struct EwramData_EntityData *entity)
                 entity->accelY.whole=state;
             }
             break;
-        case 1:
+        case HARPY_APPROACH_BRAKE:
             entity->flipX=Entity_IsTargetRight(entity);
             EntityDampVelocityX(entity,12);
             EntityAccelerateAndMove(entity,0x80000);
@@ -133,7 +165,7 @@ void Harpy_UpdateApproach(struct EwramData_EntityData *entity)
                 entity->subState=0;
             }
             break;
-        case 10:
+        case HARPY_APPROACH_FLAP:
             if(entity->animStep == 0 && entity->animTimer == 0)
                 entity->flipX=Entity_IsTargetRight(entity);
             if(entity->animStep == 1 && entity->animTimer == 0)
@@ -161,7 +193,7 @@ void Harpy_UpdateApproach(struct EwramData_EntityData *entity)
                    (s16)Target_GetPixelY(entity)-*height<=64)
                 {
                     Anim_StartIndexed(entity,1,0,1);
-                    entity->subState=1;
+                    entity->subState=HARPY_APPROACH_BRAKE;
                     entity->stage=0;
                     entity->timer=0;
                     entity->velY.whole=-0x20000;
@@ -193,7 +225,7 @@ void Harpy_UpdateAttack(struct EwramData_EntityData *entity)
 {
     switch(entity->subState)
     {
-        case 0:
+        case HARPY_ATTACK_CHOOSE:
         {
             u32 random=RandomNumberGenerator() & 1;
             if(random)
@@ -210,13 +242,13 @@ void Harpy_UpdateAttack(struct EwramData_EntityData *entity)
             else
             {
                 Anim_StartIndexed(entity,1,0,1);
-                entity->subState=10;
+                entity->subState=HARPY_ATTACK_THROW_1;
                 entity->stage=random;
                 entity->timer=random;
             }
             break;
         }
-        case 1:
+        case HARPY_ATTACK_DIVE:
             if(Entity_AimVelocityAtPoint(entity,entity->ext.harpy.diveX,entity->ext.harpy.diveY,0x30000))
             {
                 entity->subState++;
@@ -228,7 +260,7 @@ void Harpy_UpdateAttack(struct EwramData_EntityData *entity)
             }
             EntityMove(entity);
             break;
-        case 2:
+        case HARPY_ATTACK_CLIMB:
         {
             s32 result;
             EntityAccelerateAndMove(entity,0x30000);
@@ -246,7 +278,7 @@ void Harpy_UpdateAttack(struct EwramData_EntityData *entity)
             }
             break;
         }
-        case 3:
+        case HARPY_ATTACK_BRAKE:
             entity->flipX=Entity_IsTargetRight(entity);
             EntityDampVelocityX(entity,8);
             EntityDampVelocityY(entity,8);
@@ -254,12 +286,12 @@ void Harpy_UpdateAttack(struct EwramData_EntityData *entity)
             if(Abs(entity->velX.whole)<=0x7FFF && Abs(entity->velY.whole)<=0x7FFF)
             {
                 entity->state = HARPY_STATE_APPROACH;
-                entity->subState=10;
+                entity->subState=HARPY_APPROACH_FLAP;
                 entity->stage=0;
                 Anim_StartIndexed(entity,0,0,1);
             }
             break;
-        case 10:
+        case HARPY_ATTACK_THROW_1:
             if(entity->animStep == 1 && entity->animTimer == 0 && ++entity->timer>3)
             {
                 if(entity->enemyId==ENEMY_ID_HARPY)
@@ -280,7 +312,7 @@ void Harpy_UpdateAttack(struct EwramData_EntityData *entity)
                 entity->timer=0;
             }
             break;
-        case 11:
+        case HARPY_ATTACK_THROW_2:
             if(entity->animStep == 1 && entity->animTimer == 0)
             {
                 if(entity->enemyId==ENEMY_ID_HARPY)
@@ -293,15 +325,15 @@ void Harpy_UpdateAttack(struct EwramData_EntityData *entity)
                 entity->timer=0;
             }
             break;
-        case 12:
+        case HARPY_ATTACK_THROW_END:
             if(entity->animStep == 1 && entity->animTimer == 0)
             {
                 u8 timer=++entity->timer;
                 if(timer>2)
                 {
                     Anim_StartIndexed(entity,0,0,1);
-                    entity->state=0;
-                    entity->subState=10;
+                    entity->state=HARPY_STATE_APPROACH;
+                    entity->subState=HARPY_APPROACH_FLAP;
                     entity->stage=0;
                 }
             }
@@ -317,7 +349,7 @@ void Harpy_UpdateRecoil(struct EwramData_EntityData *entity)
 {
     switch(entity->subState)
     {
-        case 0:
+        case HARPY_RECOIL_START:
             entity->flipX=Entity_IsTargetRight(entity)^1;
             if(entity->flipX)
                 entity->velX.whole=0x30000;
@@ -326,21 +358,21 @@ void Harpy_UpdateRecoil(struct EwramData_EntityData *entity)
             entity->velY.whole=-0x30000;
             entity->subState++;
             break;
-        case 1:
+        case HARPY_RECOIL_RISE:
             if(entity->velY.whole>-0x14000)
             {
                 entity->flipX=Entity_IsTargetRight(entity);
                 Anim_StartIndexed(entity,1,0,1);
                 entity->subState++;
             }
-        case 2:
+        case HARPY_RECOIL_BRAKE:
             EntityDampVelocityX(entity,12);
             EntityDampVelocityY(entity,12);
             EntityMove(entity);
             if(entity->velY.whole>-0x2000)
             {
                 entity->state = HARPY_STATE_APPROACH;
-                entity->subState=10;
+                entity->subState=HARPY_APPROACH_FLAP;
                 entity->stage=0;
                 Anim_StartIndexed(entity,0,0,1);
             }
@@ -561,7 +593,7 @@ void HarpyWavyFeather_Update(struct EwramData_EntityData *entity)
     s32 state=entity->state;
     switch(state)
     {
-        case 0:
+        case HARPY_FEATHER_STATE_FLY:
         {
             u8 timer=++entity->timer;
             if(timer<=15)
@@ -576,10 +608,10 @@ void HarpyWavyFeather_Update(struct EwramData_EntityData *entity)
             Hit_CheckWithPlayer(&result,entity);
             if(!EntityIsOutsideScreen(entity,1)) break;
         }
-        case 1:
+        case HARPY_FEATHER_STATE_HIT:
             EntityDelete(entity);
             break;
-        case 2:
+        case HARPY_FEATHER_STATE_CONTACT:
             EntityDelete(entity);
             break;
     }
@@ -657,14 +689,14 @@ void HarpyFeather_Update(struct EwramData_EntityData *entity)
     struct HitResult result;
     switch(entity->state)
     {
-        case 0:
+        case HARPY_FEATHER_STATE_FLY:
             EntityMove(entity);
             Hit_CheckWithPlayer(&result,entity);
             if(!EntityIsOutsideScreen(entity,1)) break;
-        case 1:
+        case HARPY_FEATHER_STATE_HIT:
             EntityDelete(entity);
             break;
-        case 2:
+        case HARPY_FEATHER_STATE_CONTACT:
             EntityDelete(entity);
             break;
     }
@@ -697,7 +729,7 @@ void HarpyFeather_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     hit.sourceX=entity->posX.whole;
     hit.sourceY=entity->posY.whole;
     Player_ApplyContactDamage(&hit);
-    entity->state=2;
+    entity->state=HARPY_FEATHER_STATE_CONTACT;
     entity->subState=0;
 }
 
@@ -708,7 +740,7 @@ void HarpyFeather_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 void HarpyFeather_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
     Player_CalculateAttackPower(hit[2]);
-    entity->state = 1;
+    entity->state = HARPY_FEATHER_STATE_HIT;
     entity->subState = 0;
 }
 

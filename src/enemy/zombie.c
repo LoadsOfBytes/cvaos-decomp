@@ -39,15 +39,30 @@ enum {
     ZOMBIE_STATE_EMERGING_WALKING_SINKING = 0,
     ZOMBIE_STATE_FRAGMENT_DEATH = 1,
     ZOMBIE_STATE_STATIONARY_ANIMATION = 2,
+    ZOMBIE_STATE_SPAWNER = 3,
+};
+
+/* entity->subState of Zombie_UpdateEmergingWalkingSinking */
+enum {
+    ZOMBIE_WALK_EMERGE = 0,
+    ZOMBIE_WALK_WALK = 1,
+    ZOMBIE_WALK_STOP = 2,
+    ZOMBIE_WALK_SINK = 3,
+};
+
+/* entity->subState of Zombie_UpdateStationaryAnimation */
+enum {
+    ZOMBIE_STATIONARY_EMERGE = 0,
+    ZOMBIE_STATIONARY_ANIMATE = 1,
 };
 
 /* Update a Zombie or its controller that maintains a population of children. */
 void EnemyZombieUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    if (entity->state != 3)
+    if (entity->state != ZOMBIE_STATE_SPAWNER)
     {
-        if (entity->state != 1 && Entity_IsInRect(entity, -16, 0, 272, 176))
+        if (entity->state != ZOMBIE_STATE_FRAGMENT_DEATH && Entity_IsInRect(entity, -16, 0, 272, 176))
             Player_TrackEntity(entity);
         if (EntityIsOutsideScreen(entity, 4))
         {
@@ -80,7 +95,7 @@ void EnemyZombieUpdate(struct EwramData_EntityData *entity)
         Zombie_UpdateStationaryAnimation(entity);
         Anim_Update(entity);
         return;
-    case 3:
+    case ZOMBIE_STATE_SPAWNER:
         if ((RandomNumberGenerator() & 31) == 0
             && (s32)entity->ext.zombieSpawner.childCount < entity->spawnParam0)
         {
@@ -115,7 +130,7 @@ void EnemyZombieUpdate(struct EwramData_EntityData *entity)
         Anim_Update(entity);
         if (previous != entity->animFrame) Entity_UpdateBoxes(entity);
     }
-    if (entity->state == 0 && (entity->subState == 0 || entity->subState == 3))
+    if (entity->state == ZOMBIE_STATE_EMERGING_WALKING_SINKING && (entity->subState == ZOMBIE_WALK_EMERGE || entity->subState == ZOMBIE_WALK_SINK))
         entity->hit.flags |= HIT_NO_ATTACK;
     else
         entity->hit.flags &= ~HIT_NO_ATTACK;
@@ -128,7 +143,7 @@ void EnemyZombieCreate(struct EwramData_EntityData *entity)
     struct BgLayerState *background = &gEwramData->bgInfo[1];
     if (entity->spawnParam1 != 0)
     {
-        entity->state = 3;
+        entity->state = ZOMBIE_STATE_SPAWNER;
         entity->hidden = 1;
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->hit.flags |= HIT_NO_ATTACK;
@@ -157,7 +172,7 @@ void EnemyZombieCreate(struct EwramData_EntityData *entity)
     {
         s32 previousY = entity->posY.whole;
         Entity_SnapToGround(entity);
-        entity->state = 0;
+        entity->state = ZOMBIE_STATE_EMERGING_WALKING_SINKING;
         entity->flipX = Entity_IsTargetRight(entity);
         if (Collision_IsSlopeTile((s16)(background->xPos.part16.integer + entity->posX.part16.integer),
                          (s16)(background->yPos.part16.integer + entity->posY.part16.integer)))
@@ -200,17 +215,17 @@ void Zombie_UpdateEmergingWalkingSinking(struct EwramData_EntityData *entity)
     struct BgLayerState *background = &gEwramData->bgInfo[1];
     switch (entity->subState)
     {
-    case 0:
+    case ZOMBIE_WALK_EMERGE:
         if (entity->animDone)
         {
-            entity->subState = 1;
+            entity->subState = ZOMBIE_WALK_WALK;
             if (RandomNumberGenerator() & 1) Anim_StartIndexed(entity, 1, 0, 1);
             else Anim_StartIndexed(entity, 4, 0, 1);
             WalkVelocity(entity);
             entity->ext.zombie.timer = (RandomNumberGenerator() & 511) + 600;
         }
         break;
-    case 1:
+    case ZOMBIE_WALK_WALK:
     {
 
         s32 previousX, previousY, impact;
@@ -284,7 +299,7 @@ void Zombie_UpdateEmergingWalkingSinking(struct EwramData_EntityData *entity)
         if (!(entity->ext.zombie.timer & 1)) entity->animTimer++;
         break;
     }
-    case 2:
+    case ZOMBIE_WALK_STOP:
         entity->animFlags |= 2;
         if (entity->timer++ > 59)
         {
@@ -293,7 +308,7 @@ void Zombie_UpdateEmergingWalkingSinking(struct EwramData_EntityData *entity)
             entity->subState++;
         }
         break;
-    case 3:
+    case ZOMBIE_WALK_SINK:
         if (entity->animDone)
         {
             entity->state = ZOMBIE_STATE_FRAGMENT_DEATH;
@@ -312,15 +327,15 @@ void Zombie_UpdateStationaryAnimation(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-    case 0:
+    case ZOMBIE_STATIONARY_EMERGE:
         if (entity->animDone)
         {
-            entity->subState = 1;
+            entity->subState = ZOMBIE_STATIONARY_ANIMATE;
             if (RandomNumberGenerator() & 1) Anim_StartIndexed(entity, 1, 0, 1);
             else Anim_StartIndexed(entity, 4, 0, 1);
         }
         break;
-    case 1:
+    case ZOMBIE_STATIONARY_ANIMATE:
         if (entity->animStep == 0 && entity->animTimer == 0)
         {
             s32 x, y;

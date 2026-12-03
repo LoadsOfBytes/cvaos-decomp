@@ -28,7 +28,31 @@ void Gargoyle_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 enum {
     TRITON_STATE_MOVE = 0,
     TRITON_STATE_ATTACK = 1,
+    TRITON_STATE_DEATH = 2,
+    TRITON_STATE_DELETE = 3,
     TRITON_STATE_ANIM_ONLY = 4,
+};
+
+/* States of Gargoyle (entity->state). */
+enum {
+    GARGOYLE_STATE_FLY = 0,
+    GARGOYLE_STATE_DEATH = 1,
+    GARGOYLE_STATE_PREVIEW = 2,
+};
+
+/* entity->subState of Gargoyle_UpdateFly */
+enum {
+    GARGOYLE_FLY_START = 0,
+    GARGOYLE_FLY_APPROACH = 1,
+    GARGOYLE_FLY_BRAKE = 2,
+    GARGOYLE_FLY_RISE = 3,
+    GARGOYLE_FLY_LEVEL_OFF = 4,
+    GARGOYLE_FLY_RETURN = 5,
+};
+
+/* entity->subState of EnemyTritonCreate */
+enum {
+    TRITON_MOVE_DIVE_WAIT = 10,
 };
 
 /**
@@ -47,7 +71,7 @@ void EnemyGargoyleCreate(struct EwramData_EntityData *entity)
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
     {
-        entity->state = 2;
+        entity->state = GARGOYLE_STATE_PREVIEW;
         return;
     }
     entity->spriteLayer = 3;
@@ -56,7 +80,7 @@ void EnemyGargoyleCreate(struct EwramData_EntityData *entity)
     else
         Hit_Enable(entity, 8, Gargoyle_DamagePlayerOnContact, Gargoyle_OnHit);
     Entity_UpdateBoxes(entity);
-    entity->state = 0;
+    entity->state = GARGOYLE_STATE_FLY;
 }
 
 /* Gargoyle: AI, hit reaction and graphics. */
@@ -69,7 +93,7 @@ void Gargoyle_UpdateFly(struct EwramData_EntityData *entity)
     s32 x, y;
     switch (entity->subState)
     {
-    case 0:
+    case GARGOYLE_FLY_START:
         entity->flipX = Entity_IsTargetRight(entity);
         entity->velX.whole = entity->flipX ? 0x8000 : -0x8000;
         entity->velY.whole = 0;
@@ -77,7 +101,7 @@ void Gargoyle_UpdateFly(struct EwramData_EntityData *entity)
         MAX_SPEED(entity) = 0x10000;
         entity->timer = 0;
         entity->subState++;
-    case 1:
+    case GARGOYLE_FLY_APPROACH:
         x = Target_GetX(entity) - entity->posX.whole;
         {
             s32 target = Target_GetY(entity);
@@ -121,7 +145,7 @@ void Gargoyle_UpdateFly(struct EwramData_EntityData *entity)
             }
         }
         break;
-    case 2:
+    case GARGOYLE_FLY_BRAKE:
         entity->flipX = Entity_IsTargetRight(entity);
         EntityDampVelocityX(entity, 10);
         EntityDampVelocityY(entity, 10);
@@ -136,7 +160,7 @@ void Gargoyle_UpdateFly(struct EwramData_EntityData *entity)
             PlaySong(SE_DASH);
         }
         break;
-    case 3:
+    case GARGOYLE_FLY_RISE:
         if (RandomNumberGenerator() % 256 == 0) Anim_StartIndexed(entity, 2, 0, 0);
         EntityAccelerateAndMove(entity, 0x20000);
         if (entity->timer++ > 23)
@@ -146,7 +170,7 @@ void Gargoyle_UpdateFly(struct EwramData_EntityData *entity)
             ACCEL(entity) *= 2;
         }
         break;
-    case 4:
+    case GARGOYLE_FLY_LEVEL_OFF:
         if (RandomNumberGenerator() % 256 == 0) Anim_StartIndexed(entity, 2, 0, 0);
         EntityAccelerateAndMoveX(entity, 0x20000);
         EntityDampVelocityY(entity, 0x10);
@@ -160,7 +184,7 @@ void Gargoyle_UpdateFly(struct EwramData_EntityData *entity)
             Anim_StartIndexed(entity, 0, 0, 1);
         }
         break;
-    case 5:
+    case GARGOYLE_FLY_RETURN:
         x = Target_GetX(entity) - entity->posX.whole;
         {
             s32 target = Target_GetY(entity);
@@ -187,7 +211,7 @@ void Gargoyle_UpdateFly(struct EwramData_EntityData *entity)
         }
         else
         {
-            entity->subState = 1;
+            entity->subState = GARGOYLE_FLY_APPROACH;
             entity->timer = 20;
             ACCEL(entity) = 0x1000;
             MAX_SPEED(entity) = 0x10000;
@@ -218,7 +242,7 @@ void Gargoyle_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
         PlaySong(SE_ENEMY_DEATH);
         entity->palette = entity->basePalette;
         entity->timer = 0x28;
-        entity->state = 1;
+        entity->state = GARGOYLE_STATE_DEATH;
         entity->subState = 0;
         entity->accelX.whole = 0;
         entity->accelY.whole = 0x1000;
@@ -256,13 +280,13 @@ void EnemyGargoyleUpdate(struct EwramData_EntityData *entity)
     if (Enemy_PreUpdate(entity)) return;
     switch (entity->state)
     {
-    case 0: Gargoyle_UpdateFly(entity); break;
-    case 1:
+    case GARGOYLE_STATE_FLY: Gargoyle_UpdateFly(entity); break;
+    case GARGOYLE_STATE_DEATH:
         EntityDampVelocityX(entity, 10);
         EntityAccelerateAndMove(entity, 0x30000);
         Enemy_UpdateFragmentDeath(entity);
         break;
-    case 2:
+    case GARGOYLE_STATE_PREVIEW:
         Anim_Update(entity);
         return;
     }
@@ -274,8 +298,8 @@ void EnemyGargoyleUpdate(struct EwramData_EntityData *entity)
 void EnemyTritonUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    if (entity->state != 2) Enemy_UpdateHitFlash(entity);
-    if (Entity_IsTimeStopped(entity) && entity->state != 2)
+    if (entity->state != TRITON_STATE_DEATH) Enemy_UpdateHitFlash(entity);
+    if (Entity_IsTimeStopped(entity) && entity->state != TRITON_STATE_DEATH)
     {
         Hit_CheckWithPlayer(&result, entity);
         return;
@@ -284,16 +308,16 @@ void EnemyTritonUpdate(struct EwramData_EntityData *entity)
     {
     case TRITON_STATE_MOVE: Triton_UpdateMove(entity); break;
     case TRITON_STATE_ATTACK: Triton_UpdateAttack(entity); break;
-    case 2:
+    case TRITON_STATE_DEATH:
         entity->hidden = Entity_GetVisibilityPattern(entity->timer);
         if ((s8)--entity->timer <= 0)
         {
-            entity->state = 3;
+            entity->state = TRITON_STATE_DELETE;
             entity->timer = 10;
             entity->hidden = 1;
         }
         break;
-    case 3:
+    case TRITON_STATE_DELETE:
         entity->hidden = 1;
         if ((s8)--entity->timer <= 0) entity->deleteRequested = 1;
         break;
@@ -337,5 +361,5 @@ void EnemyTritonCreate(struct EwramData_EntityData *entity)
     Entity_UpdateBoxes(entity);
     entity->state = TRITON_STATE_MOVE;
     Entity_SnapToGround(entity);
-    entity->subState = 10;
+    entity->subState = TRITON_MOVE_DIVE_WAIT;
 }

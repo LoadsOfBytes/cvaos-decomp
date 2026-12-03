@@ -72,6 +72,47 @@ void PendulumPlatform_SpawnPart(struct EwramData_EntityData *entity, s32 part);
 void PendulumPlatformPart_Update(struct EwramData_EntityData *entity);
 void PendulumPlatformPart_Draw(struct EwramData_EntityData *entity);
 
+/* States of WalkingCorpse (entity->state). */
+enum {
+    WALKING_CORPSE_STATE_CORPSE = 0,
+    WALKING_CORPSE_STATE_SPAWNER = 1,
+};
+
+/* entity->subState of LegionWalkingCorpse_UpdateState */
+enum {
+    WALKING_CORPSE_EMERGE = 0,
+    WALKING_CORPSE_WALK = 1,
+    WALKING_CORPSE_DYING = 10,
+};
+
+/* entity->subState of ReactiveProp_UpdateState */
+enum {
+    REACTIVE_PROP_IDLE = 10,
+    REACTIVE_PROP_REACT = 12,
+};
+
+/* entity->subState of LeafSpawner_UpdateState */
+enum {
+    LEAF_SPAWNER_WAIT = 0,
+    LEAF_SPAWNER_SPAWN = 1,
+};
+
+/* entity->subState of JuliusArenaDebris_UpdateState */
+enum {
+    ARENA_DEBRIS_WAIT = 0,
+    ARENA_DEBRIS_DELAY = 1,
+    ARENA_DEBRIS_FALL = 2,
+    ARENA_DEBRIS_DELETE = 3,
+    ARENA_DEBRIS_JUMP = 10,
+    ARENA_DEBRIS_TUMBLE = 11,
+};
+
+/* entity->subState of PendulumPlatform_UpdateSwing */
+enum {
+    PENDULUM_SWING_LEFT = 0,
+    PENDULUM_SWING_RIGHT = 1,
+};
+
 /**
  * @brief 577FC | Object 0x23 update: animate.
  */
@@ -184,10 +225,10 @@ void LegionWalkingCorpseUpdate(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case WALKING_CORPSE_STATE_CORPSE:
             LegionWalkingCorpse_UpdateState(entity);
             break;
-        case 1:
+        case WALKING_CORPSE_STATE_SPAWNER:
             if (entity->timer++ < 0x78)
                 break;
             entity->timer = 0;
@@ -233,7 +274,7 @@ void LegionWalkingCorpseCreate(struct EwramData_EntityData *entity)
     }
     if (entity->spawnParam1 == 1)
     {
-        entity->state = 1;
+        entity->state = WALKING_CORPSE_STATE_SPAWNER;
         entity->hidden = 1;
         entity->timer = 0x78;
         entity->hit.flags |= HIT_NO_DAMAGE;
@@ -256,10 +297,10 @@ void LegionWalkingCorpseCreate(struct EwramData_EntityData *entity)
     entity->hp = 0xC8;
     entity->spriteLayer = 0x14;
     Entity_SnapToGround(entity);
-    entity->state = 0;
+    entity->state = WALKING_CORPSE_STATE_CORPSE;
     if (entity->spawnParam1 == 2)
     {
-        entity->subState = 1;
+        entity->subState = WALKING_CORPSE_WALK;
         Anim_Start(entity, (struct AnimScript *)sLegionWalkingCorpseAnimScript1, 0, 1);
         Anim_Update(entity);
         entity->velX.whole = 0x4000;
@@ -282,16 +323,16 @@ void LegionWalkingCorpse_UpdateState(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-        case 0:
+        case WALKING_CORPSE_EMERGE:
             if (!entity->animDone)
                 break;
-            entity->subState = 1;
+            entity->subState = WALKING_CORPSE_WALK;
             Anim_Start(entity, (struct AnimScript *)sLegionWalkingCorpseAnimScript1, 0, 1);
             entity->velX.whole = 0x4000;
             entity->velY.whole = 0x40000;
             entity->spriteLayer--;
             break;
-        case 1:
+        case WALKING_CORPSE_WALK:
             entity->velX.whole = 0x4000;
             EntityMoveX(entity);
             entity->velX.whole = 0;
@@ -312,7 +353,7 @@ void LegionWalkingCorpse_UpdateState(struct EwramData_EntityData *entity)
                 case 1:
                     if (entity->posX.whole + bg->xPos.whole > 0x40FFFFF)
                     {
-                        entity->subState = 10;
+                        entity->subState = WALKING_CORPSE_DYING;
                         entity->timer = 1;
                     }
                     break;
@@ -320,13 +361,13 @@ void LegionWalkingCorpse_UpdateState(struct EwramData_EntityData *entity)
                 case 3:
                     if (entity->posX.whole + bg->xPos.whole > 0xFFFFFF)
                     {
-                        entity->subState = 10;
+                        entity->subState = WALKING_CORPSE_DYING;
                         entity->timer = 1;
                     }
                     break;
             }
             break;
-        case 10:
+        case WALKING_CORPSE_DYING:
             if ((entity->timer & 3) == 0)
                 Effect_SpawnRandom(entity->posX.whole, entity->posY.whole - 0x60000, 0x100000, 0xC0000, entity->spriteLayer - 1);
             entity->hidden = Entity_GetVisibilityPattern(entity->timer);
@@ -338,7 +379,7 @@ void LegionWalkingCorpse_UpdateState(struct EwramData_EntityData *entity)
             return;
     }
     Anim_Update(entity);
-    if (entity->subState == 1)
+    if (entity->subState == WALKING_CORPSE_WALK)
         Hit_CheckWithPlayer(&result, entity);
 }
 
@@ -359,7 +400,7 @@ void LegionWalkingCorpse_OnHit(struct EwramData_EntityData *entity, s32 attacker
         entity->palette = entity->basePalette;
         entity->timer = 0x28;
         entity->hitFlashTimer = 0;
-        entity->subState = 10;
+        entity->subState = WALKING_CORPSE_DYING;
         Anim_Start(entity, (struct AnimScript *)sLegionWalkingCorpseAnimScript2, 2, 1);
     }
 }
@@ -919,7 +960,7 @@ void ReactiveProp_UpdateState(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-        case 10:
+        case REACTIVE_PROP_IDLE:
             if (entity->animScriptIndex == 0 && entity->animDone)
                 Anim_StartIndexed(entity, 1, 0, 0);
             if (entity->animScriptIndex == 1 && entity->animDone)
@@ -932,9 +973,9 @@ void ReactiveProp_UpdateState(struct EwramData_EntityData *entity)
                 break;
             if ((dy < 0 ? -dy : dy) > 0x5FFFFF)
                 break;
-            entity->subState = 12;
+            entity->subState = REACTIVE_PROP_REACT;
             break;
-        case 12:
+        case REACTIVE_PROP_REACT:
             if (entity->animScriptIndex == 3 && entity->animDone)
                 Anim_StartIndexed(entity, 0, 0, 0);
             if (entity->animScriptIndex == 4 && entity->animDone)
@@ -948,7 +989,7 @@ void ReactiveProp_UpdateState(struct EwramData_EntityData *entity)
                 dist = -dist;
             if (dist > 0x4FFFFF)
             {
-                entity->subState = 10;
+                entity->subState = REACTIVE_PROP_IDLE;
                 return;
             }
             dist = dy;
@@ -956,7 +997,7 @@ void ReactiveProp_UpdateState(struct EwramData_EntityData *entity)
                 dist = -dist;
             if (dist > 0x5FFFFF)
             {
-                entity->subState = 10;
+                entity->subState = REACTIVE_PROP_IDLE;
                 return;
             }
             break;
@@ -989,7 +1030,7 @@ void ReactivePropCreate(struct EwramData_EntityData *entity)
     Anim_Update(entity);
     entity->spriteLayer = 0x12;
     entity->state = 0;
-    entity->subState = 10;
+    entity->subState = REACTIVE_PROP_IDLE;
 }
 
 /**
@@ -1347,11 +1388,11 @@ void LeafSpawner_UpdateState(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-        case 0:
+        case LEAF_SPAWNER_WAIT:
             if (ewram->gameState.stateFlags & STATE_JULIUS_ARENA)
-                entity->subState = 1;
+                entity->subState = LEAF_SPAWNER_SPAWN;
             break;
-        case 1:
+        case LEAF_SPAWNER_SPAWN:
             if (entity->timer-- > 1)
                 break;
             entity->timer = (RandomNumberGenerator() % 128) + 0x20;
@@ -1416,16 +1457,16 @@ void JuliusArenaDebris_UpdateState(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case 0:
+        case ARENA_DEBRIS_WAIT:
             if (gEwramData->gameState.stateFlags & STATE_JULIUS_ARENA)
                 entity->subState++;
             break;
-        case 1:
+        case ARENA_DEBRIS_DELAY:
             if (--entity->ext.juliusArenaDebris.delay > 0)
                 break;
             if (entity->spawnParam0 == 0 || entity->spawnParam0 == 2)
             {
-                entity->subState = 10;
+                entity->subState = ARENA_DEBRIS_JUMP;
                 entity->ext.juliusArenaDebris.angle = 0;
                 entity->ext.juliusArenaDebris.speed = 0;
                 entity->ext.juliusArenaDebris.step = 4;
@@ -1440,17 +1481,17 @@ void JuliusArenaDebris_UpdateState(struct EwramData_EntityData *entity)
                 entity->accelY.whole = 0x400;
             }
             break;
-        case 2:
+        case ARENA_DEBRIS_FALL:
             EntityAccelerateAndMoveY(entity, 0x10000);
             if (EntityIsOutsideScreen(entity, 3))
                 entity->subState++;
             break;
-        case 3:
+        case ARENA_DEBRIS_DELETE:
             if (entity->spawnParam0 == 0 || entity->spawnParam0 == 2)
                 ObjAffine_Free(entity->affineIndex);
             EntityDelete(entity);
             return;
-        case 10:
+        case ARENA_DEBRIS_JUMP:
             EntityAccelerateAndMoveX(entity, 0x4000);
             EntityAccelerateAndMoveY(entity, 0x2000);
             if ((s8)--entity->timer > 0)
@@ -1459,7 +1500,7 @@ void JuliusArenaDebris_UpdateState(struct EwramData_EntityData *entity)
             entity->accelX.whole = 0;
             entity->accelY.whole = 0x400;
             break;
-        case 11:
+        case ARENA_DEBRIS_TUMBLE:
             entity->ext.juliusArenaDebris.speed += entity->ext.juliusArenaDebris.step;
             if (entity->ext.juliusArenaDebris.speed > 0x5F)
                 entity->ext.juliusArenaDebris.speed = 0x60;
@@ -1468,7 +1509,7 @@ void JuliusArenaDebris_UpdateState(struct EwramData_EntityData *entity)
             EntityMoveX(entity);
             EntityAccelerateAndMoveY(entity, 0x10000);
             if (EntityIsOutsideScreen(entity, 3))
-                entity->subState = 3;
+                entity->subState = ARENA_DEBRIS_DELETE;
             break;
     }
     if (entity->spawnParam0 == 0 || entity->spawnParam0 == 2)
@@ -1908,12 +1949,12 @@ void PendulumPlatformCreate(struct EwramData_EntityData *entity)
     entity->ext.pendulumPlatform.accel = entity->spawnParam1;
     if (entity->spawnParam0 == 0)
     {
-        entity->subState = 0;
+        entity->subState = PENDULUM_SWING_LEFT;
         entity->ext.pendulumPlatform.speed = 0x100;
     }
     else
     {
-        entity->subState = 1;
+        entity->subState = PENDULUM_SWING_RIGHT;
         entity->ext.pendulumPlatform.speed = -0x100;
     }
     roomX = entity->posX.whole + bg->xPos.whole;
@@ -1943,7 +1984,7 @@ void PendulumPlatform_UpdateSwing(struct EwramData_EntityData *entity)
     entity->ext.layerObject.drawY = entity->ext.layerObject.y - bg->yPos.whole;
     switch (entity->subState)
     {
-        case 0:
+        case PENDULUM_SWING_LEFT:
             {
                 u16 speed2 = entity->ext.pendulumPlatform.speed;
                 if (entity->ext.pendulumPlatform.speed > -0x100)
@@ -1956,9 +1997,9 @@ void PendulumPlatform_UpdateSwing(struct EwramData_EntityData *entity)
             entity->ext.pendulumPlatform.angle += entity->ext.pendulumPlatform.speed;
             if (entity->ext.pendulumPlatform.angle > 0x3FFF)
                 break;
-            entity->subState = 1;
+            entity->subState = PENDULUM_SWING_RIGHT;
             break;
-        case 1:
+        case PENDULUM_SWING_RIGHT:
             speed = entity->ext.pendulumPlatform.speed;
             if (entity->ext.pendulumPlatform.speed <= 0xFF)
             {
@@ -1969,7 +2010,7 @@ void PendulumPlatform_UpdateSwing(struct EwramData_EntityData *entity)
             entity->ext.pendulumPlatform.angle += entity->ext.pendulumPlatform.speed;
             if (entity->ext.pendulumPlatform.angle <= 0x4000)
                 break;
-            entity->subState = 0;
+            entity->subState = PENDULUM_SWING_LEFT;
             break;
     }
     entity->posX.whole = entity->ext.layerObject.x - bg->xPos.whole;

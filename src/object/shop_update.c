@@ -39,6 +39,12 @@ extern u32 (*const sEventSceneUpdateFuncs[])(struct EwramData_EntityData *entity
 
 void ObjectTable_UpdateAnimation(struct EwramData_EntityData *entity);
 
+/* States of ShopMenu (entity->state). */
+enum {
+    SHOP_MENU_STATE_CATEGORY = 0,
+    SHOP_MENU_STATE_SELL = 2,
+};
+
 /**
  * @brief In-game sub-mode 9: shop entry, category selection (buy/sell), the
  * item list and the return to the room. Return nonzero when done.
@@ -61,7 +67,7 @@ s32 Shop_Update(struct GameState *context)
             Shop_SetupBackgrounds();
             MenuCursor_LoadGraphics(menu);
             Cursor_StartAnimation();
-            menu->state = 0;
+            menu->state = SHOP_MENU_STATE_CATEGORY;
             menu->subState = 0;
             DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
             Text12_SetRegion(0, 2, 37, 3);
@@ -169,7 +175,7 @@ s32 Shop_Update(struct GameState *context)
             s32 i;
             void *bg;
             menu->subState = menu->state - 1;
-            menu->state = 0;
+            menu->state = SHOP_MENU_STATE_CATEGORY;
             DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
             Text12_SetRegion(0, 2, 37, 3);
             Text12_ClearRegion();

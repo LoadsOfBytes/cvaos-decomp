@@ -21,6 +21,15 @@
 #include "obj_gfx.h"
 #include "music.h"
 #include "data/data_118B48.h"
+#include "constants/player_states.h"
+
+/* States of EffectPart (entity->state). */
+enum {
+    EFFECT_PART_STATE_INIT = 0,
+    EFFECT_PART_STATE_DELAY = 1,
+    EFFECT_PART_STATE_MOVE = 2,
+    EFFECT_PART_STATE_DONE = 3,
+};
 
 /**
  * @brief Wait for the delay, then move with the velocity and delete itself
@@ -33,7 +42,7 @@ void PlayerEffectSetPart_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case EFFECT_PART_STATE_INIT:
             gfx = ObjGfx_Find((u8 *)sCommonObjectGfx);
             Sprite_Attach(entity, (u8 *)sCommonObjectSpriteSheet, gfx, 6);
             entity->drawFunc = NULL;
@@ -41,14 +50,14 @@ void PlayerEffectSetPart_Update(struct EwramData_EntityData *entity)
             Anim_StartIndexed(entity, (u8) entity->ext.playerEffectSet.anim, 0, 0);
             Anim_Update(entity);
             entity->scrollWithBg = 1;
-            entity->state = 1;
+            entity->state = EFFECT_PART_STATE_DELAY;
             entity->drawSkip = 1;
             break;
 
-        case 1:
+        case EFFECT_PART_STATE_DELAY:
             if (entity->timer == 0)
             {
-                entity->state = 2;
+                entity->state = EFFECT_PART_STATE_MOVE;
                 entity->drawFunc = Sprite_DrawEntity;
             }
             else
@@ -57,14 +66,14 @@ void PlayerEffectSetPart_Update(struct EwramData_EntityData *entity)
             }
             break;
 
-        case 2:
+        case EFFECT_PART_STATE_MOVE:
             entity->posX.whole += entity->velX.whole;
             entity->posY.whole += entity->velY.whole;
             animResult = Anim_Update(entity);
             if (animResult == 3)
             {
                 entity->deleteRequested = 1;
-                entity->state = 3;
+                entity->state = EFFECT_PART_STATE_DONE;
             }
             return;
     }
@@ -947,7 +956,7 @@ static inline s32 PushBlockGroup_WallRightCorrectionInline(struct EwramData_Enti
     }
 
     playerEntity = gEwramData->playerState.player;
-    if ((playerEntity->ext.player.actionFlags & PLAYER_ACTION_CROUCHING) && (playerEntity->state != 3))
+    if ((playerEntity->ext.player.actionFlags & PLAYER_ACTION_CROUCHING) && (playerEntity->state != PLAYER_STATE_SLIDE))
     {
         correction = 0;
     }
@@ -1025,7 +1034,7 @@ static inline s32 PushBlockGroup_WallLeftCorrectionInline(struct EwramData_Entit
     }
 
     playerEntity = gEwramData->playerState.player;
-    if ((playerEntity->ext.player.actionFlags & PLAYER_ACTION_CROUCHING) && (playerEntity->state != 3))
+    if ((playerEntity->ext.player.actionFlags & PLAYER_ACTION_CROUCHING) && (playerEntity->state != PLAYER_STATE_SLIDE))
     {
         correction = 0;
     }

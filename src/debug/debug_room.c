@@ -20,6 +20,7 @@
 #include "palette.h"
 #include "data/data_118B48.h"
 #include "data/data_4F1444.h"
+#include "constants/entity_states.h"
 
 /**
  * @brief 36670 | Debug room (debug menu entry "2229"): play in sDebugRoom with room transitions
@@ -84,7 +85,7 @@ void DebugJitterSprite_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case OBJ_STATE_INIT:
             gfx = ObjGfx_LoadResource((u8 *)sDebugJitterSpriteGfx, 0);
             if (gfx >= 0)
             {
@@ -95,11 +96,11 @@ void DebugJitterSprite_Update(struct EwramData_EntityData *entity)
                 entity->posX.part16.integer = 0x96;
                 entity->posY.part16.integer = 0x50;
                 entity->scrollWithBg = 1;
-                entity->state = 1;
+                entity->state = OBJ_STATE_ACTIVE;
                 return;
             }
             return;
-        case 1:
+        case OBJ_STATE_ACTIVE:
             if ((RandomNumberGenerator() >> 4) & 1)
             {
                 entity->posX.part16.integer += 1;

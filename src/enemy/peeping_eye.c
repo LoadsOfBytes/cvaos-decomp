@@ -57,7 +57,39 @@ void PeepingEyeChainLink_Update(struct EwramData_EntityData *entity);
 enum {
     PEEPING_EYE_STATE_MOVE = 0,
     PEEPING_EYE_STATE_IDLE = 1,
+    PEEPING_EYE_STATE_DEATH = 2,
+    PEEPING_EYE_STATE_DELETE = 3,
     PEEPING_EYE_STATE_PREVIEW = 4,
+};
+
+/* entity->subState of PeepingEye_UpdateMove */
+enum {
+    PEEPING_EYE_MOVE_WAIT_FOR_TARGET = 0,
+    PEEPING_EYE_MOVE_OPEN = 1,
+    PEEPING_EYE_MOVE_CHOOSE_POINT = 2,
+    PEEPING_EYE_MOVE_FLY = 3,
+    PEEPING_EYE_MOVE_UNUSED = 4,
+};
+
+/* entity->subState of PeepingEyeChainLink_Update */
+enum {
+    PEEPING_EYE_CHAIN_WAIT = 0,
+    PEEPING_EYE_CHAIN_SWING_UP = 1,
+    PEEPING_EYE_CHAIN_SWING_DOWN = 2,
+};
+
+/* States of PeepingEyeChain (entity->state). */
+enum {
+    PEEPING_EYE_CHAIN_STATE_ACTIVE = 0,
+    PEEPING_EYE_CHAIN_STATE_DELAY = 1,
+    PEEPING_EYE_CHAIN_STATE_BURST = 2,
+    PEEPING_EYE_CHAIN_STATE_HIDDEN = 3,
+};
+
+/* States of PeepingEyePart (entity->state). */
+enum {
+    PEEPING_EYE_PART_STATE_ACTIVE = 0,
+    PEEPING_EYE_PART_STATE_DEATH = 1,
 };
 
 /* Peeping Eye: dispatch the states, draw the frame chosen by the movement
@@ -68,7 +100,7 @@ void EnemyPeepingEyeUpdate(struct EwramData_EntityData *entity)
     struct SingleFrameAnimation animation = sPeepingEyeFrameAnim;
 
     entity->ext.peepingEyeBody.animFlags = (u8)entity->ext.peepingEyeBody.animFlags & 0xFE;
-    if (entity->state != 2)
+    if (entity->state != PEEPING_EYE_STATE_DEATH)
     {
         if (SPAWN_PARAM(entity) == 0 && EntityIsOutsideScreen(entity, 4)) return;
         if (Entity_IsInRect(entity, -16, 0, 272, 176)) Player_TrackEntity(entity);
@@ -89,7 +121,7 @@ void EnemyPeepingEyeUpdate(struct EwramData_EntityData *entity)
     case PEEPING_EYE_STATE_IDLE:
         PeepingEye_UpdateIdle(entity);
         break;
-    case 2:
+    case PEEPING_EYE_STATE_DEATH:
         entity->ext.peepingEyeBody.animFlags |= 1;
         entity->ext.peepingEyeBody.animFrame = 0;
         entity->hidden = 1;
@@ -101,11 +133,11 @@ void EnemyPeepingEyeUpdate(struct EwramData_EntityData *entity)
         }
         if ((s8)--entity->timer <= 0)
         {
-            entity->state = 3;
+            entity->state = PEEPING_EYE_STATE_DELETE;
             entity->timer = 0;
         }
         break;
-    case 3:
+    case PEEPING_EYE_STATE_DELETE:
         entity->hidden = 1;
         if (entity->timer++ > 2) entity->deleteRequested = 1;
         break;
@@ -232,7 +264,7 @@ void PeepingEye_UpdateMove(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-    case 0:
+    case PEEPING_EYE_MOVE_WAIT_FOR_TARGET:
         if (Target_IsInRect((s16)(entity->posX.part16.integer - 90), (s16)(entity->posY.part16.integer - 100), 180, 200)
             || Enemy_IsDamaged(entity))
         {
@@ -242,7 +274,7 @@ void PeepingEye_UpdateMove(struct EwramData_EntityData *entity)
             entity->ext.peepingEyeBody.animIndex = 0;
         }
         break;
-    case 1:
+    case PEEPING_EYE_MOVE_OPEN:
         entity->ext.peepingEyeBody.animFlags |= 1;
         entity->ext.peepingEyeBody.animClock++;
         if (entity->ext.peepingEyeBody.animClock >= STEP_DURATION(sPeepingEyeMoveSteps, entity->ext.peepingEyeBody.animIndex))
@@ -280,7 +312,7 @@ void PeepingEye_UpdateMove(struct EwramData_EntityData *entity)
         }
         entity->ext.peepingEyeBody.animFrame = STEP_FRAME(sPeepingEyeMoveSteps, entity->ext.peepingEyeBody.animIndex);
         break;
-    case 2:
+    case PEEPING_EYE_MOVE_CHOOSE_POINT:
     {
         s32 offset = RandomNumberGenerator() % 0x300000 + 0x100000;
         y = Target_GetX(entity);
@@ -299,7 +331,7 @@ void PeepingEye_UpdateMove(struct EwramData_EntityData *entity)
         entity->subState++;
         entity->timer = 0;
     }
-    case 3:
+    case PEEPING_EYE_MOVE_FLY:
         entity->ext.peepingEyeBody.animFlags |= 1;
         entity->ext.peepingEyeBody.animClock++;
         anim = sPeepingEyeAnimSets[entity->ext.peepingEyeBody.animSet];
@@ -364,11 +396,11 @@ void PeepingEye_UpdateMove(struct EwramData_EntityData *entity)
         EntityDampVelocityY(entity, 0x20);
         EntityAccelerateAndMove(entity, 0x20000);
         if ((x < 0 ? -x : x) <= 0x3FFFF && (y < 0 ? -y : y) <= 0x3FFFF)
-            entity->subState = 2;
+            entity->subState = PEEPING_EYE_MOVE_CHOOSE_POINT;
         if (entity->timer++ > 0x77)
-            entity->subState = 2;
+            entity->subState = PEEPING_EYE_MOVE_CHOOSE_POINT;
         break;
-    case 4:
+    case PEEPING_EYE_MOVE_UNUSED:
         break;
     }
 }
@@ -451,7 +483,7 @@ void PeepingEye_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
         PlaySong(SE_ENEMY_DEATH);
         entity->palette = entity->basePalette;
         entity->timer = 45;
-        entity->state = 2;
+        entity->state = PEEPING_EYE_STATE_DEATH;
         entity->subState = 0;
         entity->stage = 0;
     }
@@ -463,7 +495,7 @@ void PeepingEyePupil_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *owner = entity->ext.peepingEye.owner;
     s32 bounds[4];
-    if (entity->state == 0)
+    if (entity->state == PEEPING_EYE_PART_STATE_ACTIVE)
     {
         if (owner && owner->updateFunc && owner->enemyId == ENEMY_ID_PEEPING_EYE)
         {
@@ -517,9 +549,9 @@ void PeepingEyePupil_Update(struct EwramData_EntityData *entity)
             }
             entity->posX.whole = owner->posX.whole + entity->velX.whole;
             entity->posY.whole = owner->posY.whole + entity->velY.whole;
-            if (owner->state == 2)
+            if (owner->state == PEEPING_EYE_STATE_DEATH)
             {
-                entity->state = 1;
+                entity->state = PEEPING_EYE_PART_STATE_DEATH;
                 entity->deleteRequested = 1;
             }
             return;
@@ -535,7 +567,7 @@ void PeepingEyeEyeball_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *owner = entity->ext.peepingEye.owner;
     s32 bounds[4];
-    if (entity->state == 0)
+    if (entity->state == PEEPING_EYE_PART_STATE_ACTIVE)
     {
         if (owner && owner->updateFunc && owner->enemyId == ENEMY_ID_PEEPING_EYE)
         {
@@ -553,9 +585,9 @@ void PeepingEyeEyeball_Update(struct EwramData_EntityData *entity)
                 entity->posX.whole = owner->posX.whole;
                 entity->posY.whole = owner->posY.whole;
             }
-            if (owner->state == 2)
+            if (owner->state == PEEPING_EYE_STATE_DEATH)
             {
-                entity->state = 1;
+                entity->state = PEEPING_EYE_PART_STATE_DEATH;
                 entity->deleteRequested = 1;
             }
             return;
@@ -623,10 +655,10 @@ void PeepingEyeChainLink_Update(struct EwramData_EntityData *entity)
         {
             switch (entity->subState)
             {
-            case 0:
-                if (owner->ext.peepingEyeBody.animFlags & 2) entity->subState = 1;
+            case PEEPING_EYE_CHAIN_WAIT:
+                if (owner->ext.peepingEyeBody.animFlags & 2) entity->subState = PEEPING_EYE_CHAIN_SWING_UP;
                 break;
-            case 1:
+            case PEEPING_EYE_CHAIN_SWING_UP:
                 entity->ext.peepingEyeLink.angle += 500;
                 if (entity->ext.peepingEyeLink.angle > 0x7800)
                 {
@@ -634,7 +666,7 @@ void PeepingEyeChainLink_Update(struct EwramData_EntityData *entity)
                     entity->subState++;
                 }
                 break;
-            case 2:
+            case PEEPING_EYE_CHAIN_SWING_DOWN:
                 entity->ext.peepingEyeLink.angle -= 500;
                 if (entity->ext.peepingEyeLink.angle < 0x800)
                 {
@@ -671,13 +703,13 @@ void PeepingEyeChainLink_Update(struct EwramData_EntityData *entity)
         if (entity->ext.peepingEyeLink.index == 5)
             ObjAffine_SetBiased(entity->ext.peepingEyeLink.angle + (entity->ext.peepingEyeLink.angle - 0x4000) / 2, 0x10000, 0x10000,
                          entity->flipX, entity->flipY, entity->affineIndex);
-        if (entity->state == 0 && owner->state == 2)
+        if (entity->state == PEEPING_EYE_CHAIN_STATE_ACTIVE && owner->state == PEEPING_EYE_STATE_DEATH)
         {
-            entity->state = 1;
+            entity->state = PEEPING_EYE_CHAIN_STATE_DELAY;
             entity->scrollWithBg = 1;
             entity->hidden = 0;
         }
-        if (entity->state == 1)
+        if (entity->state == PEEPING_EYE_CHAIN_STATE_DELAY)
         {
             entity->hidden = 0;
             if ((s8)entity->ext.peepingEyeLink.timer-- == 0)
@@ -687,7 +719,7 @@ void PeepingEyeChainLink_Update(struct EwramData_EntityData *entity)
                 entity->ext.peepingEyeLink.timer = 4;
             }
         }
-        if (entity->state == 2)
+        if (entity->state == PEEPING_EYE_CHAIN_STATE_BURST)
         {
             entity->hidden = 0;
             if ((s8)entity->ext.peepingEyeLink.timer-- == 0)
@@ -697,10 +729,10 @@ void PeepingEyeChainLink_Update(struct EwramData_EntityData *entity)
                 entity->hidden = 1;
             }
         }
-        if (entity->state == 3)
+        if (entity->state == PEEPING_EYE_CHAIN_STATE_HIDDEN)
         {
             entity->hidden = 1;
-            if (owner->state == 3)
+            if (owner->state == PEEPING_EYE_STATE_DELETE)
             {
                 entity->deleteRequested = 1;
                 if (entity->ext.peepingEyeLink.index == 5) ObjAffine_Free(entity->affineIndex);

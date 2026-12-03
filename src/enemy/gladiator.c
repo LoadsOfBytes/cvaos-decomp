@@ -51,6 +51,19 @@ enum {
     GLADIATOR_STATE_ANIM_ONLY = 2,
 };
 
+/* States of GladiatorSpinner (entity->state). */
+enum {
+    GLADIATOR_SPINNER_STATE_ATTACHED = 0,
+    GLADIATOR_SPINNER_STATE_DEATH = 1,
+};
+
+/* States of GladiatorShot (entity->state). */
+enum {
+    GLADIATOR_SHOT_STATE_FLY = 0,
+    GLADIATOR_SHOT_STATE_DELETE = 1,
+    GLADIATOR_SHOT_STATE_DEBRIS = 10,
+};
+
 /**
  * @brief A07FC | Gladiator create: animation 12 and three parts
  * Entity_CreateObject (GladiatorBody_Update / GladiatorArm_Update in front,
@@ -346,7 +359,7 @@ void GladiatorBody_Update(struct EwramData_EntityData *entity)
                     entity->posY.part16.integer = entity->posY.part16.integer + entity->ext.gladiatorPart.bobY;
                 }
             }
-            if (owner->state == 1)
+            if (owner->state == GLADIATOR_STATE_DEATH)
             {
                 if (owner->animScriptIndex == 0xC)
                     x = entity->posX.whole;
@@ -440,7 +453,7 @@ void GladiatorArm_Update(struct EwramData_EntityData *entity)
                     entity->posY.part16.integer = entity->posY.part16.integer + entity->ext.gladiatorPart.bobY;
                 }
             }
-            if (owner->state == 1)
+            if (owner->state == GLADIATOR_STATE_DEATH)
             {
                 if (owner->animScriptIndex == 0xC)
                     x = entity->posX.whole;
@@ -533,7 +546,7 @@ void GladiatorSpinner_Update(struct EwramData_EntityData *entity)
     u8 unused[0x10];
     struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
 
-    if (entity->state == 0)
+    if (entity->state == GLADIATOR_SPINNER_STATE_ATTACHED)
     {
         if (owner == NULL || owner->updateFunc == NULL || owner->enemyId != ENEMY_ID_GLADIATOR)
         {
@@ -569,9 +582,9 @@ void GladiatorSpinner_Update(struct EwramData_EntityData *entity)
             entity->hidden = 1;
             entity->ext.gladiatorSpinner.spin = 0;
         }
-        if (owner->state == 1)
+        if (owner->state == GLADIATOR_STATE_DEATH)
         {
-            entity->state = 1;
+            entity->state = GLADIATOR_SPINNER_STATE_DEATH;
             entity->subState = 0;
             entity->timer = 0x40;
             entity->velX.whole = owner->velX.whole;
@@ -677,7 +690,7 @@ void GladiatorShot_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-    case 0:
+    case GLADIATOR_SHOT_STATE_FLY:
         if ((u16)entity->ext.gladiatorShot.angle > 0x4000)
             entity->ext.gladiatorShot.angle -= 0x100;
         else if ((u16)entity->ext.gladiatorShot.angle < 0x4000)
@@ -690,7 +703,7 @@ void GladiatorShot_Update(struct EwramData_EntityData *entity)
         y = FIXED_TO_INT(y + entity->posY.whole + bg->yPos.whole);
         if (Tile_Classify(x, y) != 1)
         {
-            entity->state = 10;
+            entity->state = GLADIATOR_SHOT_STATE_DEBRIS;
             entity->timer = 0x78;
         }
         if (entity->timer++ > 0xF0)
@@ -702,11 +715,11 @@ void GladiatorShot_Update(struct EwramData_EntityData *entity)
         Anim_Update(entity);
         Hit_CheckWithPlayer(&result, entity);
         break;
-    case 1:
+    case GLADIATOR_SHOT_STATE_DELETE:
         ObjAffine_Free(entity->affineIndex);
         EntityDelete(entity);
         return;
-    case 10:
+    case GLADIATOR_SHOT_STATE_DEBRIS:
         entity->timer--;
         entity->hidden = Entity_GetVisibilityPattern(entity->timer);
         if (entity->timer == 0)
@@ -819,7 +832,7 @@ void Gladiator_SpawnFragments(struct EwramData_EntityData *entity, s32 x, s32 y)
 void GladiatorShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
     Player_CalculateAttackPower(hit[2]);
-    entity->state = 1;
+    entity->state = GLADIATOR_SHOT_STATE_DELETE;
 }
 
 /**

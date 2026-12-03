@@ -16,6 +16,7 @@
 #include "obj_gfx.h"
 #include "palette.h"
 #include "data/data_118B48.h"
+#include "constants/entity_states.h"
 
 static struct DebugObjTestState sDebugObjTestState;
 
@@ -81,7 +82,7 @@ void DebugObjDispTestSprite_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case OBJ_STATE_INIT:
             gfx = ObjGfx_LoadResource((u8 *)sDebugJitterSpriteGfx, 0);
             if (gfx >= 0)
             {
@@ -92,11 +93,11 @@ void DebugObjDispTestSprite_Update(struct EwramData_EntityData *entity)
                 entity->posX.part16.integer = 0x96;
                 entity->posY.part16.integer = 0x50;
                 entity->scrollWithBg = 1;
-                entity->state = 1;
+                entity->state = OBJ_STATE_ACTIVE;
             }
             break;
 
-        case 1:
+        case OBJ_STATE_ACTIVE:
             Anim_Update(entity);
             break;
     }

@@ -27,6 +27,7 @@
 #include "obj_palette.h"
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
+#include "constants/entity_states.h"
 
 extern const u8 sEntityVisibilityPattern[];
 extern void Hit_GetContactPoint(s32 a, struct EwramData_EntityData *b, s16 *outX, s16 *outY);
@@ -1975,7 +1976,7 @@ void RisingEffect_Update(struct EwramData_EntityData *entity)
 {
     switch (entity->state)
     {
-        case 0:
+        case OBJ_STATE_INIT:
         {
             s32 gfx = ObjGfx_Find(sCommonObjectGfx);
 
@@ -1986,7 +1987,7 @@ void RisingEffect_Update(struct EwramData_EntityData *entity)
             entity->state++;
             break;
         }
-        case 1:
+        case OBJ_STATE_ACTIVE:
             entity->posY.whole -= 0x8000;
             break;
     }

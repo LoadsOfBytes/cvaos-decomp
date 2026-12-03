@@ -34,6 +34,18 @@ void VerticalPlatform_Draw(struct EwramData_EntityData *entity);
 u8 HorizontalPlatform_LoadGraphics(struct EwramData_EntityData *);
 void HorizontalPlatform_Draw(struct EwramData_EntityData *entity);
 
+/* entity->subState of InputChallengePlatform_UpdateState */
+enum {
+    CHALLENGE_PLATFORM_WAIT_FOR_PLAYER = 0,
+    CHALLENGE_PLATFORM_MOVE = 1,
+    CHALLENGE_PLATFORM_INPUT = 2,
+    CHALLENGE_PLATFORM_CORRECT = 3,
+    CHALLENGE_PLATFORM_FALL_START = 4,
+    CHALLENGE_PLATFORM_FALL = 5,
+    CHALLENGE_PLATFORM_SOLVED = 10,
+    CHALLENGE_PLATFORM_DONE = 11,
+};
+
 /**
  * @brief 56828 | Object 0x22 init: deleted unless InputChallengePlatform_LoadGraphics accepts it;
  * box 0x0C20FFF0 in slot 8 (HitBox_SetBody / HitBox_SetAttack, disabled),
@@ -82,7 +94,7 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
     memcpy(durations, sWarpLightPaletteSteps + 0x30, 5);
     switch (e->subState)
     {
-    case 0:
+    case CHALLENGE_PLATFORM_WAIT_FOR_PLAYER:
         if (gEwramData->playerState.standingPlatform == e)
             e->posY.part16.integer = 0x9E - bg->yPos.part16.integer;
         else
@@ -100,7 +112,7 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
         else
             e->timer = 0;
         break;
-    case 1:
+    case CHALLENGE_PLATFORM_MOVE:
         EntityMoveX(e);
         if (gEwramData->playerState.standingPlatform != e)
         {
@@ -108,7 +120,7 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
             if (++e->ext.inputChallengePlatform.emptyTimer > 0x3B)
             {
                 e->stage = 0;
-                e->subState = 4;
+                e->subState = CHALLENGE_PLATFORM_FALL_START;
                 e->timer = 0x14;
                 break;
             }
@@ -127,7 +139,7 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
             e->timer = 0;
         }
         break;
-    case 2:
+    case CHALLENGE_PLATFORM_INPUT:
         { u8 **pt = sInputChallengePlatformLevelPatterns; s32 i = e->ext.inputChallengePlatform.level - 1; pat = pt[i]; }
         if (gEwramData->playerState.standingPlatform != e)
         {
@@ -135,7 +147,7 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
             if (++e->ext.inputChallengePlatform.emptyTimer > 0x3B)
             {
                 e->stage = 0;
-                e->subState = 4;
+                e->subState = CHALLENGE_PLATFORM_FALL_START;
                 e->timer = 0x14;
                 break;
             }
@@ -222,14 +234,14 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
                 else
                 {
                     e->stage = 0;
-                    e->subState = 4;
+                    e->subState = CHALLENGE_PLATFORM_FALL_START;
                     e->timer = 0x14;
                 }
             }
             break;
         }
         break;
-    case 3:
+    case CHALLENGE_PLATFORM_CORRECT:
         if (gEwramData->playerState.standingPlatform == e)
             e->posY.part16.integer = 0x9E - bg->yPos.part16.integer;
         else
@@ -238,18 +250,18 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
         {
             if (++e->ext.inputChallengePlatform.level > 5)
             {
-                e->subState = 10;
+                e->subState = CHALLENGE_PLATFORM_SOLVED;
                 e->timer = 0;
             }
             else
             {
                 e->timer = 0;
                 e->velX.whole = 0x10000;
-                e->subState = 1;
+                e->subState = CHALLENGE_PLATFORM_MOVE;
             }
         }
         break;
-    case 4:
+    case CHALLENGE_PLATFORM_FALL_START:
         if (e->stage == 0)
         {
             e->stage++;
@@ -265,17 +277,17 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
             e->subState++;
         }
         break;
-    case 5:
+    case CHALLENGE_PLATFORM_FALL:
         Entity_MoveWithBoxCollision(e, 0x10000, -0x10, 0, 0x20, 0xC, 0x60000);
         e->hidden = Entity_GetVisibilityPattern(e->timer);
         if ((s8)--e->timer <= 0)
             e->deleteRequested = 1;
         break;
-    case 10:
+    case CHALLENGE_PLATFORM_SOLVED:
         gEwramData->gameState.gameFlagsTail[1] |= 0x8000;
         e->subState++;
         break;
-    case 11:
+    case CHALLENGE_PLATFORM_DONE:
         break;
     }
 }

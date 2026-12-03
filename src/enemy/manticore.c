@@ -59,6 +59,34 @@ enum {
     MANTICORE_STATE_ANIM_ONLY = 3,
 };
 
+/* entity->subState of Manticore_UpdateWalk */
+enum {
+    MANTICORE_WALK_WAIT_FOR_TARGET = 0,
+    MANTICORE_WALK_WALK = 1,
+    MANTICORE_WALK_STAND = 2,
+    MANTICORE_WALK_TURN = 3,
+    MANTICORE_WALK_TURN_AND_WALK = 5,
+};
+
+/* entity->subState of Manticore_UpdateWalk */
+enum {
+    MANTICORE_ATTACK_STING = 0,
+    MANTICORE_ATTACK_STING_HOLD = 1,
+    MANTICORE_ATTACK_STING_RELEASE = 2,
+    MANTICORE_ATTACK_STING_STRIKE = 3,
+    MANTICORE_ATTACK_STING_END = 4,
+    MANTICORE_ATTACK_BREATH = 10,
+    MANTICORE_ATTACK_BREATH_FIRE = 11,
+    MANTICORE_ATTACK_BREATH_END = 12,
+};
+
+/* States of ManticoreShot (entity->state). */
+enum {
+    MANTICORE_SHOT_STATE_DELAY = 0,
+    MANTICORE_SHOT_STATE_FALL = 1,
+    MANTICORE_SHOT_STATE_BURST = 2,
+};
+
 /**
  * @brief 72768 | Manticore update (pattern of EnemyKillerFishUpdate): wake when
  * on screen (Player_TrackEntity), hidden more than 0x20 px above or
@@ -71,7 +99,7 @@ void EnemyManticoreUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult results[3]; /* only results[0] is written; the original reserved 48 bytes */
 
-    if (entity->state != 2 && Entity_IsInRect(entity, -16, 0, 272, 176))
+    if (entity->state != MANTICORE_STATE_FRAGMENT_DEATH && Entity_IsInRect(entity, -16, 0, 272, 176))
         Player_TrackEntity(entity);
     if ((u16)(entity->posY.part16.integer + 0x20) > 0x110)
         entity->hidden = 1;
@@ -219,7 +247,7 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-    case 0:
+    case MANTICORE_WALK_WAIT_FOR_TARGET:
         entity->flipX = Entity_IsTargetRight(entity);
         if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x78), (s16)(entity->posY.part16.integer - 0x28), 0xF0, 0x50) || Enemy_IsDamaged(entity))
         {
@@ -234,14 +262,14 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
         entity->velY.whole = speed;
         Entity_MoveWithCollision(entity, speed, -0x200000, 0x80000, 0x10);
         break;
-    case 1:
+    case MANTICORE_WALK_WALK:
         if (entity->flipX)
             dx = 0x18;
         else
             dx = -0x18;
         if (Tile_Classify((s16)(bg->xPos.part16.integer + entity->posX.part16.integer + dx), (s16)(bg->yPos.part16.integer + entity->posY.part16.integer)))
         {
-            entity->subState = 5;
+            entity->subState = MANTICORE_WALK_TURN_AND_WALK;
             Anim_StartIndexed(entity, 8, 0, 0);
             entity->animDone = 0;
             entity->timer = 0;
@@ -260,7 +288,7 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
         {
             if (entity->flipX != Entity_IsTargetRight(entity))
             {
-                entity->subState = 3;
+                entity->subState = MANTICORE_WALK_TURN;
                 Anim_StartIndexed(entity, 8, 0, 0);
                 entity->animDone = 0;
                 entity->timer = 0;
@@ -306,26 +334,26 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
             if (Target_IsInRect((s16)(entity->posX.part16.integer + dx), (s16)(entity->posY.part16.integer - 0x3C), 0x80, 0x46) && (RandomNumberGenerator() & 0xFF) <= 0x7F)
             {
                 entity->state = MANTICORE_STATE_ATTACK;
-                entity->subState = 10;
+                entity->subState = MANTICORE_ATTACK_BREATH;
                 break;
             }
         }
         if (EntityIsOutsideScreen(entity, 4))
         {
-            entity->subState = 2;
+            entity->subState = MANTICORE_WALK_STAND;
             Anim_StartIndexed(entity, 0, 0, 1);
         }
         break;
-    case 2:
+    case MANTICORE_WALK_STAND:
         if (entity->flipX != Entity_IsTargetRight(entity))
         {
-            entity->subState = 3;
+            entity->subState = MANTICORE_WALK_TURN;
             Anim_StartIndexed(entity, 8, 0, 0);
             entity->animDone = 0;
             entity->timer = 0;
             break;
         }
-        entity->subState = 1;
+        entity->subState = MANTICORE_WALK_WALK;
         Anim_Start(entity, &sManticoreWalkAnimScript, 0, 1);
         entity->animStep = 9;
         entity->timer = 0x64;
@@ -334,21 +362,21 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
         entity->velY.whole = speed;
         Entity_MoveWithCollision(entity, speed, -0x200000, 0x80000, 0x10);
         break;
-    case 3:
+    case MANTICORE_WALK_TURN:
         entity->timer++;
         if (entity->animDone)
         {
             entity->flipX ^= 1;
-            entity->subState = 2;
+            entity->subState = MANTICORE_WALK_STAND;
             Anim_StartIndexed(entity, 0, 0, 1);
         }
         break;
-    case 5:
+    case MANTICORE_WALK_TURN_AND_WALK:
         entity->timer++;
         if (entity->animDone)
         {
             entity->flipX ^= 1;
-            entity->subState = 1;
+            entity->subState = MANTICORE_WALK_WALK;
             Anim_Start(entity, &sManticoreWalkAnimScript, 0, 1);
             entity->velY.whole = 0x20000;
             entity->velX.whole = 0;
@@ -373,24 +401,24 @@ void Manticore_UpdateAttack(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-    case 0:
+    case MANTICORE_ATTACK_STING:
         Anim_StartIndexed(entity, 2, 0, 0);
         entity->subState++;
         parent->ext.manticoreTail.step = 0;
         break;
-    case 1:
+    case MANTICORE_ATTACK_STING_HOLD:
         if (entity->animStep == 0)
             break;
         entity->animFlags |= 2;
         entity->subState++;
         break;
-    case 2:
+    case MANTICORE_ATTACK_STING_RELEASE:
         if (parent->ext.manticoreTail.step <= 2)
             break;
         entity->animFlags &= ~2;
         entity->subState++;
         break;
-    case 3:
+    case MANTICORE_ATTACK_STING_STRIKE:
         if (parent->ext.manticoreTail.step <= 4)
             break;
         Anim_StartIndexed(entity, 3, 0, 0);
@@ -398,14 +426,14 @@ void Manticore_UpdateAttack(struct EwramData_EntityData *entity)
         entity->animDone = 0;
         entity->timer = 0;
         break;
-    case 4:
+    case MANTICORE_ATTACK_STING_END:
         if (entity->timer++ <= 0x1D)
             break;
         entity->state = MANTICORE_STATE_WALK;
-        entity->subState = 2;
+        entity->subState = MANTICORE_WALK_STAND;
         Anim_StartIndexed(entity, 0, 0, 1);
         break;
-    case 10:
+    case MANTICORE_ATTACK_BREATH:
         Anim_StartIndexed(entity, 4, 0, 0);
         entity->subState++;
         parent->ext.manticoreTail.step = 0;
@@ -416,7 +444,7 @@ void Manticore_UpdateAttack(struct EwramData_EntityData *entity)
         else
             entity->ext.manticore.shotTotal = (RandomNumberGenerator() % 2) + 2;
         break;
-    case 11:
+    case MANTICORE_ATTACK_BREATH_FIRE:
         if (entity->animStep == 14 && entity->animTimer == 0)
         {
             PlaySong(0x7A);
@@ -439,11 +467,11 @@ void Manticore_UpdateAttack(struct EwramData_EntityData *entity)
             entity->timer = 0;
         }
         break;
-    case 12:
+    case MANTICORE_ATTACK_BREATH_END:
         if (entity->timer++ <= 3)
             break;
         entity->state = MANTICORE_STATE_WALK;
-        entity->subState = 2;
+        entity->subState = MANTICORE_WALK_STAND;
         Anim_StartIndexed(entity, 0, 0, 1);
         break;
     }
@@ -1017,7 +1045,7 @@ void ManticoreShot_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-    case 0:
+    case MANTICORE_SHOT_STATE_DELAY:
         if (entity->timer++ > 15)
         {
             entity->state++;
@@ -1027,13 +1055,13 @@ void ManticoreShot_Update(struct EwramData_EntityData *entity)
             entity->hidden = 0;
         }
         break;
-    case 1:
+    case MANTICORE_SHOT_STATE_FALL:
         EntityAccelerateAndMove(entity, 0x80000);
         if (!EntityIsOutsideScreen(entity, 1))
             break;
         EntityDelete(entity);
         return;
-    case 2:
+    case MANTICORE_SHOT_STATE_BURST:
         EntityAccelerateAndMove(entity, 0x80000);
         vx = entity->flipX ? 0x30000 : -0x30000;
         vx += RandomNumberGenerator() % 0x30000 - 0x18000;
@@ -1052,7 +1080,7 @@ void ManticoreShot_Update(struct EwramData_EntityData *entity)
         }
         break;
     }
-    if (entity->state != 2)
+    if (entity->state != MANTICORE_SHOT_STATE_BURST)
         Hit_CheckWithPlayer(&result, entity);
     Anim_Update(entity);
 }
@@ -1105,7 +1133,7 @@ void ManticoreTail_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
     struct PlayerContactDamage effect;
     struct EwramData_EntityData *parent = ENTITY_OWNER(entity);
-    if (parent->state == 1 && parent->subState <= 4)
+    if (parent->state == MANTICORE_STATE_ATTACK && parent->subState <= MANTICORE_ATTACK_STING_END)
         effect.attack = parent->attack;
     else
         effect.attack = parent->attack >> 1;
@@ -1186,7 +1214,7 @@ void ManticoreShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);
-    entity->state = 2;
+    entity->state = MANTICORE_SHOT_STATE_BURST;
     entity->subState = 0;
     entity->timer = 0;
     PlaySong(SE_PROJECTILE_IMPACT);
@@ -1198,7 +1226,7 @@ void ManticoreShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 void ManticoreShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
     Player_CalculateAttackPower(hit[2]);
-    entity->state = 2;
+    entity->state = MANTICORE_SHOT_STATE_BURST;
     entity->subState = 0;
     entity->timer = 0;
     PlaySong(SE_PROJECTILE_IMPACT);

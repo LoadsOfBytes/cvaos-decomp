@@ -23,6 +23,7 @@
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "constants/entity_states.h"
 
 /* Witch homing motion and orbiting particle. */
 #define ABS_MOTION(v) ((v) < 0 ? -(v) : (v))
@@ -40,7 +41,63 @@ enum {
     WITCH_STATE_WAIT = 0,
     WITCH_STATE_CAST = 1,
     WITCH_STATE_CHARGE = 2,
+    WITCH_STATE_DEATH = 3,
     WITCH_STATE_ANIM_ONLY = 4,
+};
+
+/* States of WitchSpell (entity->state). */
+enum {
+    WITCH_SPELL_STATE_INIT = 0,
+    WITCH_SPELL_STATE_GROW = 1,
+    WITCH_SPELL_STATE_STEER = 2,
+    WITCH_SPELL_STATE_FLY = 3,
+    WITCH_SPELL_STATE_DELETE = 4,
+};
+
+/* States of WitchTrail (entity->state). */
+enum {
+    WITCH_TRAIL_STATE_INIT = 0,
+    WITCH_TRAIL_STATE_MOVE = 1,
+    WITCH_TRAIL_STATE_FADE = 2,
+};
+
+/* States of WitchCastEffect (entity->state). */
+enum {
+    WITCH_CAST_EFFECT_STATE_INIT = 0,
+    WITCH_CAST_EFFECT_STATE_APPEAR = 1,
+    WITCH_CAST_EFFECT_STATE_ACTIVE = 2,
+    WITCH_CAST_EFFECT_STATE_FADE = 3,
+};
+
+/* States of StudentWitch (entity->state). */
+enum {
+    STUDENT_WITCH_STATE_DEATH = 4,
+};
+
+/* entity->subState of Witch_UpdateCast */
+enum {
+    WITCH_CAST_START = 0,
+    WITCH_CAST_HOVER = 1,
+    WITCH_CAST_APPROACH = 2,
+    WITCH_CAST_TURN = 3,
+    WITCH_CAST_RAISE = 4,
+    WITCH_CAST_CAST = 5,
+    WITCH_CAST_END = 6,
+};
+
+/* entity->subState of Witch_UpdateCharge */
+enum {
+    WITCH_CHARGE_START = 0,
+    WITCH_CHARGE_SLIDE_BACK = 1,
+    WITCH_CHARGE_DIVE = 2,
+    WITCH_CHARGE_BRAKE = 3,
+};
+
+/* entity->subState of Witch_UpdateDeath */
+enum {
+    WITCH_DEATH_START = 0,
+    WITCH_DEATH_PARTICLES = 1,
+    WITCH_DEATH_BURST = 2,
 };
 
 /**
@@ -78,7 +135,7 @@ void WitchOrbitParticle_Update(struct EwramData_EntityData *entity)
     s32 product;
     switch (entity->state)
     {
-    case 0:
+    case OBJ_STATE_INIT:
         if (!Entity_LoadGraphics(entity, sWitchGfx, sWitchPalette, 0, sWitchSpriteSheet))
         {
             EntityDelete(entity);
@@ -90,7 +147,7 @@ void WitchOrbitParticle_Update(struct EwramData_EntityData *entity)
         entity->ext.witchOrbit.radius = 0x500000;
         entity->state++;
         /* fall through */
-    case 1:
+    case OBJ_STATE_ACTIVE:
         bg = (struct BgLayerState *)((u8 *)gEwramData + OFFSET_OF(struct EwramData, bgInfo[1]));
         entity->accelX.whole -= bg->xVel.whole;
         entity->accelY.whole -= bg->yVel.whole;
@@ -160,7 +217,7 @@ void WitchSpellTrailParticle_Update(struct EwramData_EntityData *entity)
     s32 timer;
     switch (entity->state)
     {
-    case 0:
+    case WITCH_TRAIL_STATE_INIT:
         if (!Entity_LoadGraphics(entity, sWitchGfx, sWitchPalette, 0, sWitchSpriteSheet))
         {
             EntityDelete(entity);
@@ -171,7 +228,7 @@ void WitchSpellTrailParticle_Update(struct EwramData_EntityData *entity)
         entity->timer = 6;
         entity->state++;
         /* fall through */
-    case 1:
+    case WITCH_TRAIL_STATE_MOVE:
         EntityAccelerateAndMove(entity, 0x80000);
         timer = entity->timer;
         if (timer != 0)
@@ -183,7 +240,7 @@ void WitchSpellTrailParticle_Update(struct EwramData_EntityData *entity)
         entity->timer = 4;
         entity->state++;
         /* fall through */
-    case 2:
+    case WITCH_TRAIL_STATE_FADE:
         EntityAccelerateAndMove(entity, 0x80000);
         timer = entity->timer;
         if (timer == 0)
@@ -214,7 +271,7 @@ void WitchSpell_Update(struct EwramData_EntityData *entity)
     s32 random;
     switch (entity->state)
     {
-    case 0:
+    case WITCH_SPELL_STATE_INIT:
         if (!Entity_LoadGraphics(entity, sWitchGfx, sWitchPalette, 0, sWitchSpriteSheet))
         {
             EntityDelete(entity);
@@ -252,9 +309,9 @@ void WitchSpell_Update(struct EwramData_EntityData *entity)
         }
         entity->posY.part16.integer = (u16)parent->posY.part16.integer - 0x10;
         PlaySong(0x12A);
-        entity->state = 1;
+        entity->state = WITCH_SPELL_STATE_GROW;
         /* fall through */
-    case 1:
+    case WITCH_SPELL_STATE_GROW:
         if (entity->ext.witchSpell.scale <= 0xFFFF) entity->ext.witchSpell.scale += 0x2000;
         else
         {
@@ -267,25 +324,25 @@ void WitchSpell_Update(struct EwramData_EntityData *entity)
                 entity->ext.witchSpell.targetY = bg->yPos.whole + targetY - 0x100000;
             }
             entity->ext.witchSpell.delay = 0x20;
-            entity->state = 2;
+            entity->state = WITCH_SPELL_STATE_STEER;
         }
         break;
-    case 2:
-        if (WitchSpell_MoveTowardStoredPoint(entity)) entity->state = 3;
+    case WITCH_SPELL_STATE_STEER:
+        if (WitchSpell_MoveTowardStoredPoint(entity)) entity->state = WITCH_SPELL_STATE_FLY;
         if (entity->ext.witchSpell.delay != 0) entity->ext.witchSpell.delay--;
-        else entity->state = 3;
+        else entity->state = WITCH_SPELL_STATE_FLY;
         break;
-    case 3:
+    case WITCH_SPELL_STATE_FLY:
         EntityMoveX(entity);
         EntityMoveY(entity);
         break;
-    case 4:
+    case WITCH_SPELL_STATE_DELETE:
         ObjAffine_Free(entity->affineIndex);
         EntityDelete(entity);
         return;
     }
     Hit_CheckWithPlayer(&result, entity);
-    if (EntityIsOutsideScreen(entity, 3)) entity->state = 4;
+    if (EntityIsOutsideScreen(entity, 3)) entity->state = WITCH_SPELL_STATE_DELETE;
     timer = entity->timer;
     timer++;
     entity->timer = timer;
@@ -334,7 +391,7 @@ void WitchCastEffect_Update(struct EwramData_EntityData *entity)
     s32 timer;
     switch (entity->state)
     {
-    case 0:
+    case WITCH_CAST_EFFECT_STATE_INIT:
         if (!Entity_LoadGraphics(entity, sWitchGfx, sWitchPalette, 0, sWitchSpriteSheet))
         {
             EntityDelete(entity);
@@ -345,24 +402,24 @@ void WitchCastEffect_Update(struct EwramData_EntityData *entity)
         entity->objMode = 1;
         entity->drawSkip = 1;
         entity->timer = 0x10;
-        entity->state = 1;
+        entity->state = WITCH_CAST_EFFECT_STATE_APPEAR;
         /* fall through */
-    case 1:
+    case WITCH_CAST_EFFECT_STATE_APPEAR:
         if (entity->timer != 0) entity->timer--;
         else
         {
             entity->drawSkip = 0;
-            entity->state = 2;
+            entity->state = WITCH_CAST_EFFECT_STATE_ACTIVE;
         }
         break;
-    case 2:
+    case WITCH_CAST_EFFECT_STATE_ACTIVE:
         if (!(parent->ext.witch.flags & 2))
         {
-            entity->state = 3;
+            entity->state = WITCH_CAST_EFFECT_STATE_FADE;
             entity->timer = 0x10;
         }
         break;
-    case 3:
+    case WITCH_CAST_EFFECT_STATE_FADE:
         entity->drawSkip = 1;
         timer = entity->timer;
         if (timer == 0)
@@ -374,11 +431,11 @@ void WitchCastEffect_Update(struct EwramData_EntityData *entity)
         break;
     }
     Anim_Update(entity);
-    if (entity->state <= 2)
+    if (entity->state <= WITCH_CAST_EFFECT_STATE_ACTIVE)
     {
-        if (parent->state == 3)
+        if (parent->state == WITCH_STATE_DEATH)
         {
-            entity->state = 3;
+            entity->state = WITCH_CAST_EFFECT_STATE_FADE;
             entity->timer = 0x10;
         }
         else
@@ -398,7 +455,7 @@ void WitchMovementParticle_Update(struct EwramData_EntityData *entity)
 {
     switch (entity->state)
     {
-    case 0:
+    case OBJ_STATE_INIT:
         if (!Entity_LoadGraphics(entity, sWitchGfx, sWitchPalette, 0, sWitchSpriteSheet))
         {
             EntityDelete(entity);
@@ -409,7 +466,7 @@ void WitchMovementParticle_Update(struct EwramData_EntityData *entity)
         entity->timer = 8;
         entity->state++;
         /* fall through */
-    case 1:
+    case OBJ_STATE_ACTIVE:
         EntityAccelerateAndMove(entity, 0x80000);
         if (Anim_Update(entity) == 3) EntityDelete(entity);
         break;
@@ -562,12 +619,12 @@ void Witch_UpdateCast(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-    case 0:
+    case WITCH_CAST_START:
         TIMER = 0;
         entity->velX.whole = 0;
         entity->velY.whole = 0;
-        entity->subState = 1;
-    case 1:
+        entity->subState = WITCH_CAST_HOVER;
+    case WITCH_CAST_HOVER:
         TIMER++;
         dx = (-(Entity_IsTargetRight(entity) << 6) + 0x20) << 16;
         dy = (Sin(TIMER << 9) << 3) - 0x300000;
@@ -578,7 +635,7 @@ void Witch_UpdateCast(struct EwramData_EntityData *entity)
         if (Home(entity, dx, dy) || Target_IsNearEntity(entity, 0x50, 0x36))
         {
             entity->timer = 0x20;
-            entity->subState = 3;
+            entity->subState = WITCH_CAST_TURN;
             entity->stage = 0;
             break;
         }
@@ -586,13 +643,13 @@ void Witch_UpdateCast(struct EwramData_EntityData *entity)
         {
             entity->flipX ^= 1;
             Anim_StartIndexed(entity, 1, 0, 0);
-            entity->subState = 2;
+            entity->subState = WITCH_CAST_APPROACH;
             break;
         }
         if (TIMER & 1)
             Witch_SpawnMovementParticle(entity);
         break;
-    case 2:
+    case WITCH_CAST_APPROACH:
         dx = (-(Entity_IsTargetRight(entity) << 6) + 0x20) << 16;
         entity->ext.witch.moveX = Target_GetX(entity) + dx;
         entity->ext.witch.moveY = Target_GetY(entity) - 0x380000;
@@ -601,10 +658,10 @@ void Witch_UpdateCast(struct EwramData_EntityData *entity)
         if (entity->animFlags & 4)
         {
             Anim_StartIndexed(entity, 0, 0, 1);
-            entity->subState = 1;
+            entity->subState = WITCH_CAST_HOVER;
         }
         break;
-    case 3:
+    case WITCH_CAST_TURN:
         EntityDampVelocityX(entity, 0x40);
         EntityDampVelocityY(entity, 0x40);
         EntityMoveX(entity);
@@ -624,20 +681,20 @@ void Witch_UpdateCast(struct EwramData_EntityData *entity)
             break;
         }
         Anim_StartIndexed(entity, 2, 0, 0);
-        entity->subState = 4;
+        entity->subState = WITCH_CAST_RAISE;
         break;
-    case 4:
+    case WITCH_CAST_RAISE:
         if (entity->animFlags & 4)
         {
             entity->timer = 0x40;
-            entity->subState = 5;
+            entity->subState = WITCH_CAST_CAST;
             Anim_StartIndexed(entity, 3, 0, 1);
             entity->ext.witch.flags |= 2;
             SPAWN(WitchCastEffect_Update);
             PlaySong(0x81);
         }
         break;
-    case 5:
+    case WITCH_CAST_CAST:
         if (entity->timer != 0)
         {
         if (entity->timer > 0x30)
@@ -651,9 +708,9 @@ void Witch_UpdateCast(struct EwramData_EntityData *entity)
         }
         *(u8 *)&entity->ext.witch.flags &= 0xFD;
         Anim_StartIndexed(entity, 2, 0, 0);
-        entity->subState = 6;
+        entity->subState = WITCH_CAST_END;
         break;
-    case 6:
+    case WITCH_CAST_END:
         if (entity->animFlags & 4)
         {
             Anim_StartIndexed(entity, 0, 0, 1);
@@ -675,7 +732,7 @@ void Witch_UpdateCharge(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-        case 0:
+        case WITCH_CHARGE_START:
             entity->timer = 0x40;
             entity->velX.whole = 0x18000;
             entity->accelX.whole = -0x600;
@@ -693,8 +750,8 @@ void Witch_UpdateCharge(struct EwramData_EntityData *entity)
                 child->flipX = entity->flipX;
                 child->attack = entity->attack;
             }
-            entity->subState = 1;
-        case 1:
+            entity->subState = WITCH_CHARGE_SLIDE_BACK;
+        case WITCH_CHARGE_SLIDE_BACK:
             EntityAccelerateAndMoveX(entity, 0x20000);
             if (entity->timer != 0)
             {
@@ -711,12 +768,12 @@ void Witch_UpdateCharge(struct EwramData_EntityData *entity)
                 entity->accelX.whole = -entity->accelX.whole;
             }
             entity->timer = 0x40;
-            entity->subState = 2;
+            entity->subState = WITCH_CHARGE_DIVE;
             Anim_StartIndexed(entity, 0xC, 0, 1);
             Afterimage_Create(entity, 0x50, 0xC, 1);
             Afterimage_Create(entity, 0x50, 6, 0);
             break;
-        case 2:
+        case WITCH_CHARGE_DIVE:
             EntityAccelerateAndMove(entity, 0x20000);
             if (entity->timer != 0)
             {
@@ -727,9 +784,9 @@ void Witch_UpdateCharge(struct EwramData_EntityData *entity)
             }
             *(u8 *)&entity->ext.witch.flags &= 0xFC;
             entity->timer = 0x20;
-            entity->subState = 3;
+            entity->subState = WITCH_CHARGE_BRAKE;
             break;
-        case 3:
+        case WITCH_CHARGE_BRAKE:
             if (entity->stage == 0)
             {
                 if (entity->flipX != PlayerIsRight(entity))
@@ -766,12 +823,12 @@ s32 Witch_UpdateDeath(struct EwramData_EntityData *entity)
     s32 y;
     switch (entity->subState)
     {
-    case 0:
-        entity->subState = 1;
+    case WITCH_DEATH_START:
+        entity->subState = WITCH_DEATH_PARTICLES;
         entity->drawSkip = 1;
         entity->timer = 0x20;
         /* fall through */
-    case 1:
+    case WITCH_DEATH_PARTICLES:
         if (!(entity->timer & 1))
         {
             u32 timer = entity->timer;
@@ -785,9 +842,9 @@ s32 Witch_UpdateDeath(struct EwramData_EntityData *entity)
             }
         }
         if (entity->timer != 0) entity->timer--;
-        else entity->subState = 2;
+        else entity->subState = WITCH_DEATH_BURST;
         break;
-    case 2:
+    case WITCH_DEATH_BURST:
         Witch_SpawnGroundProjectile(entity, 0, -0x10, 1);
         return 1;
     }
@@ -825,7 +882,7 @@ void EnemyWitchUpdate(struct EwramData_EntityData *entity)
     if (!outside) Player_TrackEntity(entity);
     if (Enemy_IsStunned(entity))
     {
-        if (entity->state != 3) Hit_CheckWithPlayer(&result, entity);
+        if (entity->state != WITCH_STATE_DEATH) Hit_CheckWithPlayer(&result, entity);
         return;
     }
     switch (entity->state)
@@ -833,14 +890,14 @@ void EnemyWitchUpdate(struct EwramData_EntityData *entity)
     case WITCH_STATE_WAIT: Witch_UpdateWait(entity); break;
     case WITCH_STATE_CAST: Witch_UpdateCast(entity); break;
     case WITCH_STATE_CHARGE: Witch_UpdateCharge(entity); break;
-    case 3:
+    case WITCH_STATE_DEATH:
         if (Witch_UpdateDeath(entity)) { EntityDelete(entity); return; }
         break;
     case WITCH_STATE_ANIM_ONLY:
         Anim_Update(entity);
         return;
     }
-    if (entity->state != 3) Hit_CheckWithPlayer(&result, entity);
+    if (entity->state != WITCH_STATE_DEATH) Hit_CheckWithPlayer(&result, entity);
     Entity_AnimateWithBoxes(entity);
 }
 
@@ -854,7 +911,7 @@ void StudentWitch_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *
     {
         Enemy_DropRewards(entity);
         entity->palette = entity->basePalette;
-        entity->state = 4;
+        entity->state = STUDENT_WITCH_STATE_DEATH;
         entity->stage = 0;
         entity->subState = 0;
     }
@@ -877,7 +934,7 @@ void Witch_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
     {
         Enemy_DropRewards(entity);
         entity->palette = entity->basePalette;
-        entity->state = 3;
+        entity->state = WITCH_STATE_DEATH;
         entity->stage = invulnerable;
         entity->subState = invulnerable;
     }

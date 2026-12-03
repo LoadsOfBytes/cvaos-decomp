@@ -31,7 +31,37 @@ void EvilButcher_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *h
 enum {
     EVIL_BUTCHER_STATE_WALK = 0,
     EVIL_BUTCHER_STATE_THROW = 1,
+    EVIL_BUTCHER_STATE_DEATH = 2,
     EVIL_BUTCHER_STATE_ANIM_ONLY = 3,
+};
+
+/* States of EvilButcherProjectile (entity->state). */
+enum {
+    EVIL_BUTCHER_PROJECTILE_STATE_INIT = 0,
+    EVIL_BUTCHER_PROJECTILE_STATE_FLY = 1,
+    EVIL_BUTCHER_PROJECTILE_STATE_DEFLECTED = 2,
+    EVIL_BUTCHER_PROJECTILE_STATE_DELETE = 3,
+};
+
+/* States of EvilButcherDebris (entity->state). */
+enum {
+    EVIL_BUTCHER_DEBRIS_STATE_INIT = 0,
+    EVIL_BUTCHER_DEBRIS_STATE_FALL = 1,
+    EVIL_BUTCHER_DEBRIS_STATE_BOUNCE = 2,
+    EVIL_BUTCHER_DEBRIS_STATE_DELETE = 3,
+};
+
+/* entity->subState of EvilButcher_UpdateThrow */
+enum {
+    EVIL_BUTCHER_THROW_START = 0,
+    EVIL_BUTCHER_THROW_THROW = 1,
+    EVIL_BUTCHER_THROW_END = 3,
+};
+
+/* entity->subState of EvilButcher_UpdateDeath */
+enum {
+    EVIL_BUTCHER_DEATH_START = 0,
+    EVIL_BUTCHER_DEATH_BURST = 1,
 };
 
 /* Thrown projectile: flies sideways until it is destroyed (burst) or hits a
@@ -41,14 +71,14 @@ void EvilButcherProjectile_Update(struct EwramData_EntityData *entity)
     struct HitResult res;
     u16 slot;
 
-    if (entity->state != 0 && (s16)entity->hp != 0 && Entity_IsTimeStopped(entity))
+    if (entity->state != EVIL_BUTCHER_PROJECTILE_STATE_INIT && (s16)entity->hp != 0 && Entity_IsTimeStopped(entity))
     {
         Hit_CheckWithPlayer(&res, entity);
         return;
     }
     switch (entity->state)
     {
-    case 0:
+    case EVIL_BUTCHER_PROJECTILE_STATE_INIT:
         if (!Entity_LoadGraphics(entity, (void *)sEvilButcherGfx, (void *)sEvilButcherPalette, entity->spawnParam1, (void *)sEvilButcherSpriteSheet))
         {
             EntityDelete(entity);
@@ -72,20 +102,20 @@ void EvilButcherProjectile_Update(struct EwramData_EntityData *entity)
         }
     }
         PlaySong(SE_THROW);
-        entity->state = 1;
+        entity->state = EVIL_BUTCHER_PROJECTILE_STATE_FLY;
         entity->hp = 1;
         Hit_Enable(entity, 10, Enemy_OnContactMask1, EvilButcherProjectile_OnHit);
         HitBox_SetAttackRaw(entity, HITBOX(-8, -4, 16, 8));
         HitBox_SetBodyRaw(entity, HITBOX(-8, -4, 16, 8));
         break;
-    case 1:
+    case EVIL_BUTCHER_PROJECTILE_STATE_FLY:
         EntityAccelerateAndMove(entity, 0x80000);
         Hit_CheckWithPlayer(&res, entity);
         if (EntityIsOutsideScreen(entity, 3))
-            entity->state = 3;
+            entity->state = EVIL_BUTCHER_PROJECTILE_STATE_DELETE;
         if ((s16)entity->hp == 0)
         {
-            entity->state = 3;
+            entity->state = EVIL_BUTCHER_PROJECTILE_STATE_DELETE;
             Effect_SpawnRandom(entity->posX.whole, entity->posY.whole, 0x40000, 0x40000, entity->spriteLayer);
             break;
         }
@@ -108,14 +138,14 @@ void EvilButcherProjectile_Update(struct EwramData_EntityData *entity)
         entity->velX.whole = -(entity->velX.whole / 2 + (RandomNumberGenerator() & 0x7FFF));
         entity->velY.whole = RandomSigned(0x8000) - 0x18000;
         entity->accelY.whole = 0x2000;
-        entity->state = 2;
-    case 2:
+        entity->state = EVIL_BUTCHER_PROJECTILE_STATE_DEFLECTED;
+    case EVIL_BUTCHER_PROJECTILE_STATE_DEFLECTED:
         EntityAccelerateAndMove(entity, 0x80000);
         entity->ext.evilButcherProjectile.angle += entity->ext.evilButcherProjectile.spin;
         ObjAffine_Set(entity->ext.evilButcherProjectile.angle, 0x10000, 0x10000, entity->flipX, 0, entity->affineIndex);
         if (!EntityIsOutsideScreen(entity, 3))
             break;
-    case 3:
+    case EVIL_BUTCHER_PROJECTILE_STATE_DELETE:
         if (entity->affineIndex || entity->affine)
             ObjAffine_Free(entity->affineIndex);
         EntityDelete(entity);
@@ -133,7 +163,7 @@ void EvilButcherDebris_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case EVIL_BUTCHER_DEBRIS_STATE_INIT:
             if (!Entity_LoadGraphics(entity, sEvilButcherGfx, sEvilButcherPalette, entity->spawnParam1, sEvilButcherSpriteSheet))
             {
                 EntityDelete(entity);
@@ -152,15 +182,15 @@ void EvilButcherDebris_Update(struct EwramData_EntityData *entity)
             entity->spriteLayer = 0x12;
             entity->scrollWithBg = 1;
             entity->ext.evilButcherDebris.angle = 0xC000;
-            entity->state = 1;
+            entity->state = EVIL_BUTCHER_DEBRIS_STATE_FALL;
             entity->velY.whole = 0;
             entity->accelY.whole = 0x2000;
             break;
-        case 1:
+        case EVIL_BUTCHER_DEBRIS_STATE_FALL:
             EntityAccelerateAndMove(entity, 0x80000);
             if (EntityIsOutsideScreen(entity, 3))
             {
-                entity->state = 3;
+                entity->state = EVIL_BUTCHER_DEBRIS_STATE_DELETE;
                 break;
             }
             {
@@ -179,13 +209,13 @@ void EvilButcherDebris_Update(struct EwramData_EntityData *entity)
                 entity->velX.whole = -entity->velX.whole;
             }
             entity->velY.whole = RandomSigned(0x8000) - 0x20000;
-            entity->state = 2;
-        case 2:
+            entity->state = EVIL_BUTCHER_DEBRIS_STATE_BOUNCE;
+        case EVIL_BUTCHER_DEBRIS_STATE_BOUNCE:
             EntityAccelerateAndMove(entity, 0x80000);
             entity->ext.evilButcherDebris.angle += entity->ext.evilButcherDebris.spin;
             if (!EntityIsOutsideScreen(entity, 3))
                 break;
-        case 3:
+        case EVIL_BUTCHER_DEBRIS_STATE_DELETE:
             if (ENTITY_RENDER_FLAGS16(entity) & 0x101F)
                 ObjAffine_Free(entity->affineIndex);
             EntityDelete(entity);
@@ -239,12 +269,12 @@ void EvilButcher_UpdateThrow(struct EwramData_EntityData *entity)
     s32 offsetX;
     switch (entity->subState)
     {
-    case 0:
+    case EVIL_BUTCHER_THROW_START:
         Entity_FaceTarget(entity);
         Anim_StartIndexed(entity, 1, 0, 0);
-        entity->subState = 1;
+        entity->subState = EVIL_BUTCHER_THROW_THROW;
         break;
-    case 1:
+    case EVIL_BUTCHER_THROW_THROW:
         if (entity->animStep == 2 && entity->animTimer == 2)
         {
             projectile = Entity_CreateObject(EvilButcherProjectile_Update);
@@ -262,9 +292,9 @@ void EvilButcher_UpdateThrow(struct EwramData_EntityData *entity)
                 projectile->spawnParam1 = entity->spawnParam1;
             }
         }
-        if (entity->animFlags & 4) entity->subState = 3;
+        if (entity->animFlags & 4) entity->subState = EVIL_BUTCHER_THROW_END;
         break;
-    case 3:
+    case EVIL_BUTCHER_THROW_END:
         entity->state = EVIL_BUTCHER_STATE_WALK;
         entity->stage = 0;
         entity->subState = 0;
@@ -285,7 +315,7 @@ s32 EvilButcher_UpdateDeath(struct EwramData_EntityData *entity)
     s32 x;
     switch (entity->subState)
     {
-    case 0:
+    case EVIL_BUTCHER_DEATH_START:
         PlaySong(0x1C1);
         particle = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, EvilButcherDebris_Update);
         if (particle != NULL)
@@ -298,10 +328,10 @@ s32 EvilButcher_UpdateDeath(struct EwramData_EntityData *entity)
             particle->spawnParam1 = entity->spawnParam1;
         }
         entity->animFrame = 6;
-        entity->subState = 1;
+        entity->subState = EVIL_BUTCHER_DEATH_BURST;
         entity->timer = 0x40;
         return 0;
-    case 1:
+    case EVIL_BUTCHER_DEATH_BURST:
         if (!(entity->timer & 3))
         {
             if (RandomNumberGenerator() & 1)
@@ -368,7 +398,7 @@ void EvilButcher_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *h
     {
         Enemy_DropRewards(entity);
         entity->palette = entity->basePalette;
-        entity->state = 2;
+        entity->state = EVIL_BUTCHER_STATE_DEATH;
         entity->stage = 0;
         entity->subState = 0;
     }
@@ -389,7 +419,7 @@ void EnemyEvilButcherUpdate(struct EwramData_EntityData *entity)
     {
     case EVIL_BUTCHER_STATE_WALK: EvilButcher_UpdateWalk(entity); break;
     case EVIL_BUTCHER_STATE_THROW: EvilButcher_UpdateThrow(entity); break;
-    case 2:
+    case EVIL_BUTCHER_STATE_DEATH:
         if (EvilButcher_UpdateDeath(entity))
         {
             EntityDelete(entity);
@@ -401,7 +431,7 @@ void EnemyEvilButcherUpdate(struct EwramData_EntityData *entity)
         return;
     }
     Enemy_CheckHitPlayer(entity);
-    if (entity->state != 2) Entity_AnimateWithBoxes(entity);
+    if (entity->state != EVIL_BUTCHER_STATE_DEATH) Entity_AnimateWithBoxes(entity);
 }
 
 /**

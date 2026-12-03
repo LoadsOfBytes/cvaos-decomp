@@ -34,25 +34,47 @@ void QuezlcoatlPiece_Update(struct EwramData_EntityData *);
 /* States of Quezlcoatl (entity->state), named after the update function the dispatcher calls. */
 enum {
     QUEZLCOATL_STATE_FLY = 0,
+    QUEZLCOATL_STATE_UNUSED = 1,
+    QUEZLCOATL_STATE_DEATH = 2,
     QUEZLCOATL_STATE_PREVIEW = 3,
+};
+
+/* States of QuezlcoatlSegment (entity->state). */
+enum {
+    QUEZLCOATL_SEGMENT_STATE_ATTACHED = 0,
+    QUEZLCOATL_SEGMENT_STATE_DEATH = 1,
+};
+
+/* entity->subState of Quezlcoatl_UpdateFly */
+enum {
+    QUEZLCOATL_FLY_START = 0,
+    QUEZLCOATL_FLY_LAUNCH = 1,
+    QUEZLCOATL_FLY_FLY = 2,
+};
+
+/* entity->subState of Quezlcoatl_UpdatePreview */
+enum {
+    QUEZLCOATL_PREVIEW_START = 0,
+    QUEZLCOATL_PREVIEW_LAUNCH = 1,
+    QUEZLCOATL_PREVIEW_FLY = 2,
 };
 
 /* Quezlcoatl dispatch and staged destruction of the parent entity. */
 void EnemyQuezlcoatlUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    if(entity->state!=2 && Entity_IsInRect(entity,-16,0,272,176))
+    if(entity->state!=QUEZLCOATL_STATE_DEATH && Entity_IsInRect(entity,-16,0,272,176))
         Player_TrackEntity(entity);
     if(Enemy_IsStunned(entity))
     {
-        if(entity->state!=2) Hit_CheckWithPlayer(&result,entity);
+        if(entity->state!=QUEZLCOATL_STATE_DEATH) Hit_CheckWithPlayer(&result,entity);
         return;
     }
     switch(entity->state)
     {
         case QUEZLCOATL_STATE_FLY: Quezlcoatl_UpdateFly(entity); break;
-        case 1: break;
-        case 2:
+        case QUEZLCOATL_STATE_UNUSED: break;
+        case QUEZLCOATL_STATE_DEATH:
             if(entity->subState==0)
             {
                 u32 flipped;
@@ -172,8 +194,8 @@ void Quezlcoatl_UpdateFly(struct EwramData_EntityData *entity)
     s32 x,y,i,turn,collision;
     switch(entity->subState)
     {
-        case 0: entity->subState=1;
-        case 1:
+        case QUEZLCOATL_FLY_START: entity->subState=QUEZLCOATL_FLY_LAUNCH;
+        case QUEZLCOATL_FLY_LAUNCH:
             if(!(entity->ext.quezlcoatl.bounceCount&1)) entity->flipX=Entity_IsTargetRight(entity);
             if(!entity->spawnParam0) turn=Entity_GetHorizontalRoomEdge(entity,15);
             else turn=Entity_GetHorizontalRoomEdge(entity,entity->spawnParam0);
@@ -192,7 +214,7 @@ void Quezlcoatl_UpdateFly(struct EwramData_EntityData *entity)
             }
             history[0][0]=0; history[0][1]=0;
             break;
-        case 2:
+        case QUEZLCOATL_FLY_FLY:
             x=(s16)entity->posX.part16.integer;
             y=entity->posY.part16.integer;
             if((u8)(entity->timer++-19)<=14) EntityDampVelocityX(entity,32);
@@ -208,7 +230,7 @@ void Quezlcoatl_UpdateFly(struct EwramData_EntityData *entity)
             if(collision&4)
             {
                 entity->ext.quezlcoatl.bounceCount++;
-                entity->subState=1; entity->animFrame=12;
+                entity->subState=QUEZLCOATL_FLY_LAUNCH; entity->animFrame=12;
                 Effect_SpawnRisingParticle(entity->posX.whole,entity->posY.whole,entity->spriteLayer-1,1);
                 if(!EntityIsOutsideScreen(entity,6)) PlaySong(SE_HEAVY_STEP);
             }
@@ -231,8 +253,8 @@ void Quezlcoatl_UpdatePreview(struct EwramData_EntityData *entity)
     s32 x,y,i;
     switch(entity->subState)
     {
-        case 0: entity->subState=1;
-        case 1:
+        case QUEZLCOATL_PREVIEW_START: entity->subState=QUEZLCOATL_PREVIEW_LAUNCH;
+        case QUEZLCOATL_PREVIEW_LAUNCH:
             x=(s16)entity->posX.part16.integer;
             if(x<=24) entity->flipX=1;
             else if(x>119) entity->flipX=0;
@@ -250,7 +272,7 @@ void Quezlcoatl_UpdatePreview(struct EwramData_EntityData *entity)
             history[0][0]=0;
             history[0][1]=0;
             break;
-        case 2:
+        case QUEZLCOATL_PREVIEW_FLY:
             x=(s16)entity->posX.part16.integer;
             y=entity->posY.part16.integer;
             EntityAccelerateAndMove(entity,0x40000);
@@ -268,7 +290,7 @@ void Quezlcoatl_UpdatePreview(struct EwramData_EntityData *entity)
                 if((u32)(entity->velY.whole+0xFFFF)<=0x1FFFE) entity->animFrame=13;
                 else entity->animFrame=12;
             }
-            else { entity->subState=1; entity->animFrame=12; }
+            else { entity->subState=QUEZLCOATL_PREVIEW_LAUNCH; entity->animFrame=12; }
             break;
     }
 }
@@ -293,7 +315,7 @@ void Quezlcoatl_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hi
         PlaySong(0x6B);
         entity->palette = entity->basePalette;
         entity->timer = 0x28;
-        entity->state = 2;
+        entity->state = QUEZLCOATL_STATE_DEATH;
         entity->subState = 0;
     }
 }
@@ -307,7 +329,7 @@ void QuezlcoatlSegment_Update(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *owner=ENTITY_OWNER(entity);
     struct BgLayerState *camera=&gEwramData->bgInfo[1];
     struct HitResult result;
-    if(entity->state==0)
+    if(entity->state==QUEZLCOATL_SEGMENT_STATE_ATTACHED)
     {
         s8 *history;
         if(owner && owner->updateFunc && owner->enemyId==ENEMY_ID_QUEZLCOATL)
@@ -340,9 +362,9 @@ void QuezlcoatlSegment_Update(struct EwramData_EntityData *entity)
                 entity->ext.quezlcoatl.cameraY=camera->yPos.part16.integer;
             }
             if(!(entity->timer&7) && !gEwramData->gameState.bestiaryPreview) Hit_CheckWithPlayer(&result,entity);
-            if(owner->state==2)
+            if(owner->state==QUEZLCOATL_STATE_DEATH)
             {
-                entity->state=1;
+                entity->state=QUEZLCOATL_SEGMENT_STATE_DEATH;
                 entity->subState=0;
                 entity->accelX.whole=0;
                 entity->accelY.whole=0x2000;

@@ -34,6 +34,12 @@ void BreakableBlockDust_Update(struct EwramData_EntityData *entity);
 void BreakableProp_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker);
 void Candle_Draw(struct EwramData_EntityData *entity);
 
+/* States of BreakableProp (entity->state). */
+enum {
+    BREAKABLE_PROP_STATE_INTACT = 0,
+    BREAKABLE_PROP_STATE_BROKEN = 1,
+};
+
 /**
  * @brief Burst debris piece: start with a random velocity away from the player,
  * fall under gravity, bounce once at half speed (new frame) when the point
@@ -908,7 +914,7 @@ void BreakablePropUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case 0:
+    case BREAKABLE_PROP_STATE_INTACT:
         entity->hidden = 0;
         entry = sBreakablePropDrops[entity->spawnParam1];
         if (Pickup_TrySpawnOnHit(entity, -20, entry[0], entry[1]))
@@ -920,7 +926,7 @@ void BreakablePropUpdate(struct EwramData_EntityData *entity)
             entity->state++;
         }
         break;
-    case 1:
+    case BREAKABLE_PROP_STATE_BROKEN:
         if (entity->timer > 30 && (entity->timer & 3) == 0)
             Effect_SpawnRandom(entity->posX.whole, entity->posY.whole - 0x100000, 0x80000, 0x100000, entity->spriteLayer - 1);
         if (--entity->timer == 0xFF) entity->deleteRequested = 1;
@@ -975,7 +981,7 @@ void CandleUpdate(struct EwramData_EntityData *entity)
     {
         switch (entity->state)
         {
-        case 0:
+        case BREAKABLE_PROP_STATE_INTACT:
             entity->hidden = 0;
             if (Pickup_TrySpawnOnHit(entity, 0, entity->spawnParam0, entity->spawnParam1))
             {
@@ -985,7 +991,7 @@ void CandleUpdate(struct EwramData_EntityData *entity)
                 entity->state++;
             }
             break;
-        case 1:
+        case BREAKABLE_PROP_STATE_BROKEN:
             if (entity->timer > 0x1E && !(entity->timer & 3))
             {
                 x = entity->posX.whole + RandomSigned(0x80000);

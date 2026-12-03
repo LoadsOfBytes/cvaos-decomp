@@ -47,27 +47,40 @@ void WhiteDragonPiece_Update(struct EwramData_EntityData *);
 enum {
     WHITE_DRAGON_STATE_IDLE = 0,
     WHITE_DRAGON_STATE_ATTACK = 1,
+    WHITE_DRAGON_STATE_DEATH = 2,
     WHITE_DRAGON_STATE_RECOIL = 3,
     WHITE_DRAGON_STATE_IDLE_4 = 4,
+};
+
+/* entity->subState of WhiteDragon_UpdateAttack */
+enum {
+    WHITE_DRAGON_ATTACK_WIND_UP = 0,
+    WHITE_DRAGON_ATTACK_EXTEND = 1,
+    WHITE_DRAGON_ATTACK_SPARKS_START = 10,
+    WHITE_DRAGON_ATTACK_SPARKS = 11,
+    WHITE_DRAGON_ATTACK_SPARKS_END = 12,
+    WHITE_DRAGON_ATTACK_BREATH_START = 20,
+    WHITE_DRAGON_ATTACK_BREATH_AIM = 21,
+    WHITE_DRAGON_ATTACK_BREATH = 22,
 };
 
 /* White Dragon dispatch, collision gating and delayed death cleanup. */
 void EnemyWhiteDragonUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    if(entity->state!=2)
+    if(entity->state!=WHITE_DRAGON_STATE_DEATH)
     {
         if(Entity_IsInRect(entity,-16,0,272,176))
             Player_TrackEntity(entity);
-        if(entity->state!=2)
+        if(entity->state!=WHITE_DRAGON_STATE_DEATH)
             Enemy_UpdateHitFlash(entity);
     }
-    if(Entity_IsTimeStopped(entity) && entity->state!=2)
+    if(Entity_IsTimeStopped(entity) && entity->state!=WHITE_DRAGON_STATE_DEATH)
     {
         Hit_CheckWithPlayer(&result,entity);
         return;
     }
-    if(entity->hitFlashTimer && entity->state!=3 && entity->state!=2)
+    if(entity->hitFlashTimer && entity->state!=WHITE_DRAGON_STATE_RECOIL && entity->state!=WHITE_DRAGON_STATE_DEATH)
     {
         Hit_CheckWithPlayer(&result,entity);
         return;
@@ -76,7 +89,7 @@ void EnemyWhiteDragonUpdate(struct EwramData_EntityData *entity)
     {
         case WHITE_DRAGON_STATE_IDLE: WhiteDragon_UpdateIdle(entity); break;
         case WHITE_DRAGON_STATE_ATTACK: WhiteDragon_UpdateAttack(entity); break;
-        case 2:
+        case WHITE_DRAGON_STATE_DEATH:
         {
             s32 phase=entity->subState;
             if(!phase)
@@ -278,8 +291,8 @@ void WhiteDragon_UpdateIdle(struct EwramData_EntityData *entity)
         {
             if(!Target_IsInRect((s16)x,(s16)(entity->posY.part16.integer-100),80,200)) return;
             entity->state = WHITE_DRAGON_STATE_ATTACK;
-            if(RandomNumberGenerator()&1) entity->subState=20;
-            else entity->subState=10;
+            if(RandomNumberGenerator()&1) entity->subState=WHITE_DRAGON_ATTACK_BREATH_START;
+            else entity->subState=WHITE_DRAGON_ATTACK_SPARKS_START;
             entity->timer=0;
             entity->ext.whiteDragonAim.x = camera->xPos.part16.integer + Target_GetPixelXShort(entity); /* FAKEMATCH: s16 alias, while dx in this function uses the s32 declaration */
             entity->ext.whiteDragonAim.y = camera->yPos.part16.integer + Target_GetPixelYShort(entity) - 20; /* FAKEMATCH: s16 alias, while dx in this function uses the s32 declaration */
@@ -289,8 +302,8 @@ void WhiteDragon_UpdateIdle(struct EwramData_EntityData *entity)
         {
             if(!Target_IsInRect((s16)(x-80),(s16)(entity->posY.part16.integer-100),80,200)) return;
             entity->state = WHITE_DRAGON_STATE_ATTACK;
-            if(RandomNumberGenerator()&1) entity->subState=20;
-            else entity->subState=10;
+            if(RandomNumberGenerator()&1) entity->subState=WHITE_DRAGON_ATTACK_BREATH_START;
+            else entity->subState=WHITE_DRAGON_ATTACK_SPARKS_START;
             entity->timer=0;
             entity->ext.whiteDragonAim.x = camera->xPos.part16.integer + Target_GetPixelXShort(entity); /* FAKEMATCH: s16 alias, while dx in this function uses the s32 declaration */
             entity->ext.whiteDragonAim.y = camera->yPos.part16.integer + Target_GetPixelYShort(entity) - 20; /* FAKEMATCH: s16 alias, while dx in this function uses the s32 declaration */
@@ -329,7 +342,7 @@ void WhiteDragon_UpdateAttack(register struct EwramData_EntityData *entity)
     u32 angle,target;
     switch(entity->subState)
     {
-    case 0:
+    case WHITE_DRAGON_ATTACK_WIND_UP:
     {
         s32 changing=0;
         s32 dx,dy;
@@ -380,7 +393,7 @@ void WhiteDragon_UpdateAttack(register struct EwramData_EntityData *entity)
         { entity->subState++; entity->timer=changing; PlaySong(SE_DASH); }
         break;
     }
-    case 1:
+    case WHITE_DRAGON_ATTACK_EXTEND:
         if(RADIUS(entity)<100) RADIUS(entity)+=4;
         if(entity->timer++>39)
         {
@@ -390,23 +403,23 @@ void WhiteDragon_UpdateAttack(register struct EwramData_EntityData *entity)
             break;
         }
         break;
-    case 10: case 20:
+    case WHITE_DRAGON_ATTACK_SPARKS_START: case WHITE_DRAGON_ATTACK_BREATH_START:
         if(!entity->timer) { entity->animFrame=1; PlaySong(0x77); }
         if(entity->timer<30)
         {
             if(!(entity->timer&7)) WhiteDragon_SpawnSpark(entity,entity->posX.whole,entity->posY.whole,entity->spriteLayer+1);
         }
         else if(!(entity->timer&3)) WhiteDragon_SpawnSpark(entity,entity->posX.whole,entity->posY.whole,entity->spriteLayer+1);
-        if(entity->subState==20 && (entity->timer&7)==2)
+        if(entity->subState==WHITE_DRAGON_ATTACK_BREATH_START && (entity->timer&7)==2)
             WhiteDragon_SpawnChargeParticle(entity,entity->posX.whole,entity->posY.whole);
         if(entity->timer++>59) { entity->subState++; entity->timer=0; }
         break;
-    case 11: case 21:
+    case WHITE_DRAGON_ATTACK_SPARKS: case WHITE_DRAGON_ATTACK_BREATH_AIM:
         if(!entity->timer) { entity->animFrame=2; PlaySong(0x77); }
         if(++entity->timer)
         {
             entity->subState++; entity->timer=0;
-            if(entity->subState==22)
+            if(entity->subState==WHITE_DRAGON_ATTACK_BREATH)
             {
                 s32 dx,dy;
                 dx=Target_GetPixelX(entity);
@@ -422,7 +435,7 @@ void WhiteDragon_UpdateAttack(register struct EwramData_EntityData *entity)
             }
         }
         break;
-    case 12: case 22:
+    case WHITE_DRAGON_ATTACK_SPARKS_END: case WHITE_DRAGON_ATTACK_BREATH:
         if(entity->timer++>59)
         {
             entity->state = WHITE_DRAGON_STATE_IDLE; entity->subState=0; entity->animFrame=0;
@@ -432,7 +445,7 @@ void WhiteDragon_UpdateAttack(register struct EwramData_EntityData *entity)
         else if(entity->timer<30 && (entity->timer&3)==1)
         {
             WhiteDragon_SpawnBreath(entity); PlaySong(0x77);
-            if(entity->subState==22)
+            if(entity->subState==WHITE_DRAGON_ATTACK_BREATH)
             {
                 if(*(u16 *)&SWEEP_DIR(entity)) SHOT_ANGLE(entity)+=0x300;
                 else SHOT_ANGLE(entity)-=0x300;
@@ -565,7 +578,7 @@ void WhiteDragonSegment_Draw(struct EwramData_EntityData *entity)
         u8 state=owner->state;
         s32 spacing=8;
         s32 wave,sway,x,y;
-        if(state==2) spacing=6;
+        if(state==WHITE_DRAGON_STATE_DEATH) spacing=6;
         entity->posX.part16.integer=owner->ext.whiteDragon.anchorX-camera->xPos.part16.integer+owner->ext.whiteDragon.offsetX;
         entity->posY.part16.integer=owner->ext.whiteDragon.anchorY-camera->yPos.part16.integer+owner->ext.whiteDragon.offsetY;
         wave=(Sin(history[(entity->ext.whiteDragonSegment.index+1)*spacing])*owner->ext.whiteDragon.sway)/4096;
@@ -601,11 +614,11 @@ void WhiteDragon_OnHit(struct EwramData_EntityData *entity,struct EwramData_Enti
         PlaySong(SE_ENEMY_DEATH);
         entity->palette=entity->basePalette;
         entity->timer=120;
-        entity->state=2;
+        entity->state=WHITE_DRAGON_STATE_DEATH;
         entity->subState=0;
         entity->animFrame=1;
     }
-    else if(entity->state==0 && (attack->type == 3 || attack->type == 4))
+    else if(entity->state==WHITE_DRAGON_STATE_IDLE && (attack->type == 3 || attack->type == 4))
     {
         entity->state = WHITE_DRAGON_STATE_RECOIL;
         entity->animFrame=1;
@@ -633,7 +646,7 @@ void WhiteDragonSegment_Update(struct EwramData_EntityData *entity)
         visibility->hidden = hidden;
         palette = owner->palette;
         entity->palette = palette;
-        if (owner->state == 2 && owner->subState == 1)
+        if (owner->state == WHITE_DRAGON_STATE_DEATH && owner->subState == 1)
         {
             visibility->hidden = 0;
             if (entity->ext.whiteDragonSegment.index<=5 && !(owner->timer & 7))
@@ -645,7 +658,7 @@ void WhiteDragonSegment_Update(struct EwramData_EntityData *entity)
                 return;
             }
         }
-        if (owner->state == 2 && owner->subState == 0 && entity->ext.whiteDragonSegment.index<=5 &&
+        if (owner->state == WHITE_DRAGON_STATE_DEATH && owner->subState == 0 && entity->ext.whiteDragonSegment.index<=5 &&
            owner->timer<(10-entity->ext.whiteDragonSegment.index)*8 && !(owner->timer & 7))
             WhiteDragon_SpawnSpark(entity,entity->posX.whole,entity->posY.whole,entity->spriteLayer-1);
         if (!Enemy_IsStunnedNoFlash(owner))

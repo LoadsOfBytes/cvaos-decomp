@@ -50,6 +50,13 @@ Measured on 2026-12-03 from the build output and source scans.
   behaviour, event scenes from the dialogue text they open and the room that
   places them; such names are inferred, not confirmed by the developers. Unidentified names are
   kept as numbers, because a wrong name is worse than a number.
+- **Entity states** – `state` and `subState` values are named by enums (about 4,500
+  places). The names are inferred from what the code of each state does, not from
+  watching the game, so some may be imprecise. 144 non-zero comparisons and
+  assignments are still numbers: cases that are unclear or too generic for a name,
+  such as a `subState` that holds a timer. Steps that only run in order (558 `case`
+  labels, advanced with `subState++`) and the reset to 0 after a state change (708)
+  are left as numbers on purpose.
 - **Matching-driven style** – some functions use `goto`, odd temporaries or casts to
   reproduce the original instruction order. Where the original code read the same
   bytes both signed and unsigned, two structures describe them (e.g. `MenuListWork` /

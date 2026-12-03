@@ -32,10 +32,50 @@
 #include "bg_and_collision.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "constants/entity_states.h"
 
 void ElevatorFollower_Update(struct EwramData_EntityData *);
 void ElevatorEffect_Update(struct EwramData_EntityData *);
 void BreakableCoinContainer_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker);
+
+/* States of Portal (entity->state). */
+enum {
+    PORTAL_STATE_WAIT_FOR_PLAYER = 1,
+    PORTAL_STATE_SHRINK = 2,
+    PORTAL_STATE_JUMP_ROOM = 3,
+    PORTAL_STATE_ARRIVE = 4,
+};
+
+/* States of VortexEffect (entity->state). */
+enum {
+    VORTEX_EFFECT_STATE_INIT = 0,
+    VORTEX_EFFECT_STATE_ANIMATE = 1,
+    VORTEX_EFFECT_STATE_FADE = 2,
+};
+
+/* States of Vortex (entity->state). */
+enum {
+    VORTEX_STATE_WAIT = 0,
+    VORTEX_STATE_WALK_PLAYER = 1,
+    VORTEX_STATE_STOP_SOULS = 2,
+    VORTEX_STATE_SPIN = 3,
+    VORTEX_STATE_JUMP_ROOM = 4,
+};
+
+/* States of Elevator (entity->state). */
+enum {
+    ELEVATOR_STATE_IDLE = 0,
+    ELEVATOR_STATE_START = 1,
+    ELEVATOR_STATE_MOVE = 2,
+    ELEVATOR_STATE_ARRIVED = 3,
+};
+
+/* States of CoinContainer (entity->state). */
+enum {
+    COIN_CONTAINER_STATE_INTACT = 0,
+    COIN_CONTAINER_STATE_BROKEN = 1,
+    COIN_CONTAINER_STATE_RELEASE_ENEMY = 2,
+};
 
 /**
  * @brief Sprite of object 0x15 placed around its owner at the owner angle
@@ -44,12 +84,12 @@ void BreakableCoinContainer_OnHit(struct EwramData_EntityData *entity, struct Ew
 void ChaoticRealmPortalOrbiter_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
-    if (entity->state == 0)
+    if (entity->state == OBJ_STATE_INIT)
     {
         if (!Entity_LoadGraphics(entity, sChaoticRealmPortalGfx, sAreaPropsPalette2, 8, sChaoticRealmPortalSpriteSheet)) { EntityDelete(entity); return; }
         entity->animFrame = 1;
         entity->spriteLayer = 31;
-        entity->state = 1;
+        entity->state = OBJ_STATE_ACTIVE;
     }
     entity->velX.whole = FixedMulFast(Sin(owner->ext.chaoticRealmPortal.angle + 0x4000), owner->ext.chaoticRealmPortal.radius);
     entity->velY.whole = FixedMulFast(Sin(owner->ext.chaoticRealmPortal.angle), owner->ext.chaoticRealmPortal.radius);
@@ -79,12 +119,12 @@ void ChaoticRealmPortalCreate(struct EwramData_EntityData *entity)
     entity->ext.chaoticRealmPortal.radius = 0x200000;
     if ((gEwramData->gameState.gameFlagsTail[1] & 0x0A000000) == 0x02000000)
     {
-        entity->state = 4;
+        entity->state = PORTAL_STATE_ARRIVE;
         gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
         Game_SetMenusEnabled(0);
         gEwramData->gameState.gameFlagsTail[1] |= 0x08000000;
     }
-    else entity->state = 1;
+    else entity->state = PORTAL_STATE_WAIT_FOR_PLAYER;
 }
 
 /* Object 15 interaction: capture player input, animate, show one of two
@@ -94,16 +134,16 @@ void ChaoticRealmPortalUpdate(struct EwramData_EntityData *entity)
 {
     switch (entity->state)
     {
-    case 1:
+    case PORTAL_STATE_WAIT_FOR_PLAYER:
         if (!Entity_IsInRect(gEwramData->playerState.player, 0x60, 0x7F, 0x20, 0x10)) break;
         if (!(gEwramData->inputData.playerHeldInput & KEY_UP)) break;
         if (Player_IsBusy()) break;
-        entity->state = 2;
+        entity->state = PORTAL_STATE_SHRINK;
         gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
         Game_SetMenusEnabled(0);
         SetPlayerInput(1, 0);
         break;
-    case 2:
+    case PORTAL_STATE_SHRINK:
         if (entity->ext.chaoticRealmPortal.radius > 0x90000) SetPlayerInput(1, 0);
         else SetPlayerInput(1, gEwramData->playerStatus.jumpButton);
         entity->ext.chaoticRealmPortal.angle += 0x40;
@@ -116,9 +156,9 @@ void ChaoticRealmPortalUpdate(struct EwramData_EntityData *entity)
             }
             entity->ext.chaoticRealmPortal.radius -= 0x4000;
         }
-        else entity->state = 3;
+        else entity->state = PORTAL_STATE_JUMP_ROOM;
         break;
-    case 3:
+    case PORTAL_STATE_JUMP_ROOM:
         SetPlayerInput(1, gEwramData->playerStatus.jumpButton);
         if (entity->spawnParam0 == 0) RoomJump_SetDestination(sChaoticRealmPortalDestinationRoom1, 0, 0, 0x78, 0x50);
         else RoomJump_SetDestination(sChaoticRealmPortalDestinationRoom0, 0, 0, 0x78, 0x50);
@@ -127,7 +167,7 @@ void ChaoticRealmPortalUpdate(struct EwramData_EntityData *entity)
         BgPalette_StartColorFade(31, 31, 31, 0, 0x10000, 8);
         ObjPalette_StartColorFade(31, 31, 31, 0, 0x10000, 8);
         break;
-    case 4:
+    case PORTAL_STATE_ARRIVE:
     {
         s32 input, playerX, entityX;
         Game_SetMenusEnabled(0);
@@ -136,7 +176,7 @@ void ChaoticRealmPortalUpdate(struct EwramData_EntityData *entity)
         input = 0x20;
         if (entityX > playerX) input = 0x10;
         SetPlayerInput(1, input);
-        if (Entity_IsInRect(Player(gEwramData), 0x70, 0x7F, 0x10, 0x10)) entity->state = 2;
+        if (Entity_IsInRect(Player(gEwramData), 0x70, 0x7F, 0x10, 0x10)) entity->state = PORTAL_STATE_SHRINK;
         break;
     }
     }
@@ -150,7 +190,7 @@ void ChaoticRealmVortexEffect_Update(struct EwramData_EntityData *entity)
 {
     switch (entity->state)
     {
-    case 0:
+    case VORTEX_EFFECT_STATE_INIT:
     {
         struct AnimScript *anim;
         s32 variant;
@@ -165,7 +205,7 @@ void ChaoticRealmVortexEffect_Update(struct EwramData_EntityData *entity)
         entity->state++;
         break;
     }
-    case 1:
+    case VORTEX_EFFECT_STATE_ANIMATE:
         if (Anim_Update(entity) == 3)
         {
             entity->timer = 8;
@@ -173,7 +213,7 @@ void ChaoticRealmVortexEffect_Update(struct EwramData_EntityData *entity)
             entity->state++;
         }
         break;
-    case 2:
+    case VORTEX_EFFECT_STATE_FADE:
         if (entity->timer != 0) entity->timer--;
         else entity->deleteRequested = 1;
         break;
@@ -202,32 +242,32 @@ void ChaoticRealmVortexUpdate(struct EwramData_EntityData *entity)
     entity->ext.chaoticRealmVortex.angle += entity->ext.chaoticRealmVortex.spin;
     switch (entity->state)
     {
-    case 0:
+    case VORTEX_STATE_WAIT:
         if (gEwramData->gameState.stateFlags & STATE_EVENT_RUNNING)
         {
             gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
             Game_SetMenusEnabled(0);
             SetPlayerInput(1, 0);
-            entity->state = 1;
+            entity->state = VORTEX_STATE_WALK_PLAYER;
         }
         break;
-    case 1:
+    case VORTEX_STATE_WALK_PLAYER:
         {
             s32 px = gEwramData->playerState.player->posX.whole;
             SetPlayerInput(1, entity->posX.whole > px ? 0x10 : 0x20);
         }
         Game_SetMenusEnabled(0);
         if (Entity_IsInRect(entity, (s16)(Player2()->posX.part16.integer - 8), (s16)(Player2()->posY.part16.integer), 0x10, 2))
-            entity->state = 2;
+            entity->state = VORTEX_STATE_STOP_SOULS;
         break;
-    case 2:
+    case VORTEX_STATE_STOP_SOULS:
         SetPlayerInput(1, 0);
         RedSoul_CancelAll();
         BlueSoul_StopAll();
-        entity->state = 3;
+        entity->state = VORTEX_STATE_SPIN;
         PlaySong(0x157);
         break;
-    case 3:
+    case VORTEX_STATE_SPIN:
         SetPlayerInput(1, 0);
         if (entity->ext.chaoticRealmVortex.timer > 0)
         {
@@ -247,10 +287,10 @@ void ChaoticRealmVortexUpdate(struct EwramData_EntityData *entity)
         }
         else
         {
-            entity->state = 4;
+            entity->state = VORTEX_STATE_JUMP_ROOM;
         }
         break;
-    case 4:
+    case VORTEX_STATE_JUMP_ROOM:
         SetPlayerInput(1, 0);
         gEwramData->gameState.stateFlags &= ~STATE_EVENT_RUNNING;
         RoomJump_SetDestination((void *)sDebugExitOptionsRoom11, 0, 0, 0x78, 0x6F);
@@ -322,26 +362,26 @@ void ElevatorOverlay_Update(struct EwramData_EntityData *entity)
     entity->posY.whole = owner->posY.whole;
     switch (entity->state)
     {
-        case 0:
-            if (owner->state == 1)
+        case ELEVATOR_STATE_IDLE:
+            if (owner->state == ELEVATOR_STATE_START)
             {
                 entity->hidden = 0;
                 Anim_StartIndexed(entity, 2, 0, 0);
-                entity->state = 1;
+                entity->state = ELEVATOR_STATE_START;
             }
             break;
-        case 1:
-            if (owner->state == 3)
+        case ELEVATOR_STATE_START:
+            if (owner->state == ELEVATOR_STATE_ARRIVED)
             {
                 Anim_StartIndexed(entity, 3, 0, 0);
-                entity->state = 2;
+                entity->state = ELEVATOR_STATE_MOVE;
             }
             break;
-        case 2:
-            if (owner->state == 0)
+        case ELEVATOR_STATE_MOVE:
+            if (owner->state == ELEVATOR_STATE_IDLE)
             {
                 entity->hidden = 1;
-                entity->state = 0;
+                entity->state = ELEVATOR_STATE_IDLE;
             }
             break;
     }
@@ -462,7 +502,7 @@ void ElevatorUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case 0:
+    case ELEVATOR_STATE_IDLE:
         if (Player_IsBusy())
         {
             entity->ext.elevator.holdFrames = 0;
@@ -484,7 +524,7 @@ void ElevatorUpdate(struct EwramData_EntityData *entity)
         {
             entity->subState++;
             entity->stage = 0;
-            entity->state = 1;
+            entity->state = ELEVATOR_STATE_START;
             entity->timer = 0x20;
             SetPlayerInput(1, 0);
         }
@@ -492,13 +532,13 @@ void ElevatorUpdate(struct EwramData_EntityData *entity)
         {
             entity->subState--;
             entity->stage = 1;
-            entity->state = 1;
+            entity->state = ELEVATOR_STATE_START;
             entity->timer = 0x40;
             SetPlayerInput(1, 0);
         }
         entity->velY.whole = 0;
         break;
-    case 1: {
+    case ELEVATOR_STATE_START: {
         s16 timer;
         u32 copy;
         SetPlayerInput(1, 0);
@@ -506,11 +546,11 @@ void ElevatorUpdate(struct EwramData_EntityData *entity)
         copy = timer;
         if (copy) { entity->timer = timer - 1; break; }
         Sound_PlayTracked(0x116);
-        entity->state = 2;
+        entity->state = ELEVATOR_STATE_MOVE;
         entity->velY.whole = copy;
         break;
     }
-    case 2:
+    case ELEVATOR_STATE_MOVE:
         SetPlayerInput(1, 0);
         entity->posY.whole += entity->velY.whole;
         if (entity->stage == 0)
@@ -542,10 +582,10 @@ void ElevatorUpdate(struct EwramData_EntityData *entity)
             entity->posY.whole = (fy - (s16)bg2->yPos.part16.integer) << 16;
         }
         entity->velY.whole = 0;
-        entity->state = 3;
+        entity->state = ELEVATOR_STATE_ARRIVED;
         entity->timer = 0x40;
         break;
-    case 3: {
+    case ELEVATOR_STATE_ARRIVED: {
         s16 timer = entity->timer;
         u32 copy = timer;
         if (copy) { entity->timer = timer - 1; break; }
@@ -635,7 +675,7 @@ s32 Elevator_WallRightCorrection(void)
  */
 void ElevatorEffect_Update(struct EwramData_EntityData *entity)
 {
-    if (entity->state == 0)
+    if (entity->state == OBJ_STATE_INIT)
     {
         if (!(u8)Entity_LoadGraphics(entity, sElevatorGfx, sAreaPropsPalette, 4, sElevatorSpriteSheet))
         {
@@ -788,13 +828,13 @@ void BreakableCoinContainerUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case 0:
+    case COIN_CONTAINER_STATE_INTACT:
         entity->hidden = 0;
         if (!(hit & 0x1E))
             break;
         if (entity->spawnParam0)
         {
-            entity->state = 2;
+            entity->state = COIN_CONTAINER_STATE_RELEASE_ENEMY;
             entity->timer = 0x20;
             BreakableCoinContainer_SpawnDebris(entity);
             PlaySong(SE_ITEM_DROP);
@@ -824,13 +864,13 @@ void BreakableCoinContainerUpdate(struct EwramData_EntityData *entity)
         entity->timer = 0x28;
         entity->state++;
         break;
-    case 1:
+    case COIN_CONTAINER_STATE_BROKEN:
         if (entity->timer > 0x1E && !(entity->timer & 3))
             Effect_SpawnRandom(entity->posX.whole, entity->posY.whole - 0x100000, 0x80000, 0x100000, entity->spriteLayer - 1);
         if (--entity->timer == 0xFF)
             entity->deleteRequested = 1;
         break;
-    case 2:
+    case COIN_CONTAINER_STATE_RELEASE_ENEMY:
         if (!(entity->timer & 3))
         {
             info = &sEnemyData[ENEMY_ID_RIPPER];

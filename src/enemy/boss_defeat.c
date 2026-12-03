@@ -34,6 +34,17 @@
 
 void BossRecoveryPickup_Draw(struct EwramData_EntityData *);
 
+/* States of BossRecoveryPickup (entity->state). */
+enum {
+    BOSS_RECOVERY_PICKUP_STATE_DELAY = 0,
+    BOSS_RECOVERY_PICKUP_STATE_REVEAL = 1,
+    BOSS_RECOVERY_PICKUP_STATE_GROW = 2,
+    BOSS_RECOVERY_PICKUP_STATE_FALL = 3,
+    BOSS_RECOVERY_PICKUP_STATE_COLLECT = 4,
+    BOSS_RECOVERY_PICKUP_STATE_REFILL = 5,
+    BOSS_RECOVERY_PICKUP_STATE_DELETE = 6,
+};
+
 /**
  * @brief Attach shared effect graphics with palette 8 and layer 0x10, then
  * accelerate and move until animation completion. Used by multiple defeat
@@ -461,18 +472,18 @@ void BossRecoveryPickup_Update(struct EwramData_EntityData *entity)
     struct HitResult result;
     switch(entity->state)
     {
-        case 0:
+        case BOSS_RECOVERY_PICKUP_STATE_DELAY:
             if(entity->timer)
             {
                 entity->timer--;
                 break;
             }
-            entity->state=1;
-        case 1:
+            entity->state=BOSS_RECOVERY_PICKUP_STATE_REVEAL;
+        case BOSS_RECOVERY_PICKUP_STATE_REVEAL:
             Sound_PlayTracked(0x14C);
             entity->hidden=0;
-            entity->state=2;
-        case 2:
+            entity->state=BOSS_RECOVERY_PICKUP_STATE_GROW;
+        case BOSS_RECOVERY_PICKUP_STATE_GROW:
             entity->timer++;
             if(!(entity->timer & 1) && entity->ext.bossPickup.scale<=0x7FFF)
             {
@@ -497,10 +508,10 @@ void BossRecoveryPickup_Update(struct EwramData_EntityData *entity)
             else
             {
                 entity->hit.flags&=~HIT_NO_ATTACK;
-                entity->state=3;
+                entity->state=BOSS_RECOVERY_PICKUP_STATE_FALL;
             }
             break;
-        case 3:
+        case BOSS_RECOVERY_PICKUP_STATE_FALL:
             entity->timer++;
             if(!(entity->timer & 1))
             {
@@ -551,13 +562,13 @@ void BossRecoveryPickup_Update(struct EwramData_EntityData *entity)
             collision=(u32)collision>>16;
             collision=(u8)(collision & 1); if(collision)
             {
-                entity->state=4;
+                entity->state=BOSS_RECOVERY_PICKUP_STATE_COLLECT;
                 PlaySong(0xF8);
                 entity->hidden=1;
             }
             }
             break;
-        case 4:
+        case BOSS_RECOVERY_PICKUP_STATE_COLLECT:
             if(EVENT(entity))
                 Player_ApplyJuliusStatGrowth();
             Player_RestoreHPAndMP();
@@ -566,14 +577,14 @@ void BossRecoveryPickup_Update(struct EwramData_EntityData *entity)
             Game_SetMenusEnabled(0);
             gEwramData->paused=1;
             entity->timer=0;
-            entity->state=5;
+            entity->state=BOSS_RECOVERY_PICKUP_STATE_REFILL;
             if(EVENT(entity))
             {
                 gEwramData->gameState.bossEventFlags|=1<<EVENT(entity);
                 gEwramData->gameState.stateFlags&=~STATE_BOSS_FIGHT;
             }
             break;
-        case 5:
+        case BOSS_RECOVERY_PICKUP_STATE_REFILL:
             entity->subState=0;
             if(gEwramData->gameState.hudHP<gEwramData->playerStatus.currentHP ||
                gEwramData->gameState.hudMP<gEwramData->playerStatus.currentMP)
@@ -583,9 +594,9 @@ void BossRecoveryPickup_Update(struct EwramData_EntityData *entity)
                 entity->timer++;
             }
             else
-                entity->state=6;
+                entity->state=BOSS_RECOVERY_PICKUP_STATE_DELETE;
             break;
-        case 6:
+        case BOSS_RECOVERY_PICKUP_STATE_DELETE:
             if(ENTITY_RENDER_FLAGS16(entity) & 0x101F)
                 ObjAffine_Free(entity->affineIndex);
             EntityDelete(entity);

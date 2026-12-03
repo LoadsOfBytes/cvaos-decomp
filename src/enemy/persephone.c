@@ -36,28 +36,49 @@ void PersephoneAttackBox_Update(struct EwramData_EntityData *);
 enum {
     PERSEPHONE_STATE_WALK = 0,
     PERSEPHONE_STATE_ATTACK = 1,
+    PERSEPHONE_STATE_DEATH = 2,
     PERSEPHONE_STATE_KNOCKDOWN = 3,
     PERSEPHONE_STATE_PREVIEW = 4,
+};
+
+/* entity->subState of Persephone_UpdateWalk */
+enum {
+    PERSEPHONE_WALK_WAIT_FOR_TARGET = 0,
+    PERSEPHONE_WALK_GREET = 1,
+    PERSEPHONE_WALK_ADVANCE = 2,
+    PERSEPHONE_WALK_START_ATTACK = 3,
+    PERSEPHONE_WALK_APPROACH = 5,
+    PERSEPHONE_WALK_BACK_OFF = 6,
+};
+
+/* entity->subState of Persephone_UpdateAttack */
+enum {
+    PERSEPHONE_ATTACK_START = 0,
+    PERSEPHONE_ATTACK_SWING = 1,
+    PERSEPHONE_ATTACK_SWING_END = 2,
+    PERSEPHONE_ATTACK_BACK_OFF = 3,
+    PERSEPHONE_ATTACK_HOP = 10,
+    PERSEPHONE_ATTACK_HOP_SWING = 11,
 };
 
 /* Dispatch Persephone's AI, death, reaction and display states. */
 void EnemyPersephoneUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    if (entity->state != 2)
+    if (entity->state != PERSEPHONE_STATE_DEATH)
     {
         if (EntityIsOutsideScreen(entity, 4)) return;
         if (Entity_IsInRect(entity, -16, 0, 272, 176)) Player_TrackEntity(entity);
     }
     if (EntityIsOutsideScreen(entity, 4)) entity->hidden = 1;
     else entity->hidden = 0;
-    if (entity->state != 2) Enemy_UpdateHitFlash(entity);
-    if (Entity_IsTimeStopped(entity) && entity->state != 2)
+    if (entity->state != PERSEPHONE_STATE_DEATH) Enemy_UpdateHitFlash(entity);
+    if (Entity_IsTimeStopped(entity) && entity->state != PERSEPHONE_STATE_DEATH)
     {
         Hit_CheckWithPlayer(&result, entity);
         return;
     }
-    if (entity->hitFlashTimer && entity->state != 3 && entity->state != 2)
+    if (entity->hitFlashTimer && entity->state != PERSEPHONE_STATE_KNOCKDOWN && entity->state != PERSEPHONE_STATE_DEATH)
     {
         Hit_CheckWithPlayer(&result, entity);
         return;
@@ -66,7 +87,7 @@ void EnemyPersephoneUpdate(struct EwramData_EntityData *entity)
     {
     case PERSEPHONE_STATE_WALK: Persephone_UpdateWalk(entity); break;
     case PERSEPHONE_STATE_ATTACK: Persephone_UpdateAttack(entity); break;
-    case 2:
+    case PERSEPHONE_STATE_DEATH:
         entity->accelY.whole = 0x2800;
         entity->velX.whole = 0;
         entity->accelX.whole = 0;
@@ -127,7 +148,7 @@ void Persephone_UpdateWalk(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-    case 0:
+    case PERSEPHONE_WALK_WAIT_FOR_TARGET:
         if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x78), (s16)(entity->posY.part16.integer - 0x30), 0xF0, 0x60) || Enemy_IsDamaged(entity))
         {
             entity->subState++;
@@ -136,7 +157,7 @@ void Persephone_UpdateWalk(struct EwramData_EntityData *entity)
             entity->timer = 0;
         }
         break;
-    case 1:
+    case PERSEPHONE_WALK_GREET:
         if (++entity->timer == 5)
         {
             if (entity->spawnParam0)
@@ -158,7 +179,7 @@ void Persephone_UpdateWalk(struct EwramData_EntityData *entity)
             entity->timer = 0;
         }
         break;
-    case 2:
+    case PERSEPHONE_WALK_ADVANCE:
         if (entity->timer++ > 0x1D)
         {
             entity->flipX = Entity_IsTargetRight(entity);
@@ -179,7 +200,7 @@ void Persephone_UpdateWalk(struct EwramData_EntityData *entity)
             }
         }
         break;
-    case 3:
+    case PERSEPHONE_WALK_START_ATTACK:
         if (entity->animDone)
         {
             entity->state = PERSEPHONE_STATE_ATTACK;
@@ -187,7 +208,7 @@ void Persephone_UpdateWalk(struct EwramData_EntityData *entity)
             entity->timer = 0;
         }
         break;
-    case 5:
+    case PERSEPHONE_WALK_APPROACH:
         if (entity->timer++ > 0x1D)
         {
             entity->flipX = Entity_IsTargetRight(entity);
@@ -208,7 +229,7 @@ void Persephone_UpdateWalk(struct EwramData_EntityData *entity)
                 entity->timer = 0;
                 break;
             }
-            entity->subState = 6;
+            entity->subState = PERSEPHONE_WALK_BACK_OFF;
             entity->timer = 0;
             entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x2800;
@@ -217,7 +238,7 @@ void Persephone_UpdateWalk(struct EwramData_EntityData *entity)
         r = Entity_ClampXToRoom(entity, 1);
         if (r)
         {
-            entity->subState = 6;
+            entity->subState = PERSEPHONE_WALK_BACK_OFF;
             entity->timer = found;
             entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x2800;
@@ -229,7 +250,7 @@ void Persephone_UpdateWalk(struct EwramData_EntityData *entity)
             entity->subState = r;
         }
         break;
-    case 6:
+    case PERSEPHONE_WALK_BACK_OFF:
         entity->flipX = Entity_IsTargetRight(entity);
         if (entity->flipX)
             entity->velX.whole = -0x8000;
@@ -239,7 +260,7 @@ void Persephone_UpdateWalk(struct EwramData_EntityData *entity)
         found2 = Target_IsInRect((s16)(entity->posX.part16.integer - 0x3C), (s16)(entity->posY.part16.integer - 0x30), 0x78, 0x60);
         if (!found2)
         {
-            entity->subState = 5;
+            entity->subState = PERSEPHONE_WALK_APPROACH;
             entity->timer = found2;
             entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x2800;
@@ -247,7 +268,7 @@ void Persephone_UpdateWalk(struct EwramData_EntityData *entity)
         }
         if (Entity_ClampXToRoom(entity, 1))
         {
-            entity->subState = 5;
+            entity->subState = PERSEPHONE_WALK_APPROACH;
             entity->timer = 0;
             entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x2800;
@@ -277,7 +298,7 @@ void Persephone_UpdateAttack(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-    case 0:
+    case PERSEPHONE_ATTACK_START:
         Anim_StartIndexed(entity, 4, 0, 0);
         entity->subState++;
         entity->ext.persephone.contactHit = 0;
@@ -287,10 +308,10 @@ void Persephone_UpdateAttack(struct EwramData_EntityData *entity)
             v = -v;
         if (v > 0x20 && !(RandomNumberGenerator() & 1))
         {
-            entity->subState = 10;
+            entity->subState = PERSEPHONE_ATTACK_HOP;
             break;
         }
-    case 1:
+    case PERSEPHONE_ATTACK_SWING:
         if (entity->animStep > 1)
         {
             PlaySong(0x1CA);
@@ -317,7 +338,7 @@ void Persephone_UpdateAttack(struct EwramData_EntityData *entity)
             entity->accelY.whole = 0x2800;
         }
         break;
-    case 2:
+    case PERSEPHONE_ATTACK_SWING_END:
         if (entity->animStep > 4)
             entity->velX.whole = 0;
         EntityDampVelocityX(entity, 8);
@@ -326,14 +347,14 @@ void Persephone_UpdateAttack(struct EwramData_EntityData *entity)
         {
             if (entity->timer > 1 || (s8)entity->ext.persephone.contactHit == 1)
             {
-                entity->subState = 3;
+                entity->subState = PERSEPHONE_ATTACK_BACK_OFF;
                 entity->timer = 0;
                 entity->velY.whole = 0x10000;
                 entity->accelY.whole = 0x2800;
                 Anim_StartIndexed(entity, 5, 0, 1);
                 break;
             }
-            entity->subState = 0;
+            entity->subState = PERSEPHONE_ATTACK_START;
             break;
         }
         if (entity->animStep == 3 && entity->animTimer == 0)
@@ -342,7 +363,7 @@ void Persephone_UpdateAttack(struct EwramData_EntityData *entity)
             PlaySong(SE_SWING);
         }
         break;
-    case 3:
+    case PERSEPHONE_ATTACK_BACK_OFF:
         entity->flipX = Entity_IsTargetRight(entity);
         if (entity->flipX)
             entity->velX.whole = -0x8000;
@@ -353,7 +374,7 @@ void Persephone_UpdateAttack(struct EwramData_EntityData *entity)
         if (!found)
         {
             entity->state = found;
-            entity->subState = 5;
+            entity->subState = PERSEPHONE_WALK_APPROACH;
             entity->timer = found;
             entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x2800;
@@ -363,7 +384,7 @@ void Persephone_UpdateAttack(struct EwramData_EntityData *entity)
         if (r)
         {
             entity->state = PERSEPHONE_STATE_WALK;
-            entity->subState = 5;
+            entity->subState = PERSEPHONE_WALK_APPROACH;
             entity->timer = 0;
             entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x2800;
@@ -372,12 +393,12 @@ void Persephone_UpdateAttack(struct EwramData_EntityData *entity)
         if (entity->timer++ <= 0x3B)
             break;
         entity->state = r;
-        entity->subState = 6;
+        entity->subState = PERSEPHONE_WALK_BACK_OFF;
         entity->timer = r;
         entity->velY.whole = 0x10000;
         entity->accelY.whole = 0x2800;
         break;
-    case 10:
+    case PERSEPHONE_ATTACK_HOP:
         if (entity->animStep)
         {
             PlaySong(0x1CA);
@@ -393,7 +414,7 @@ void Persephone_UpdateAttack(struct EwramData_EntityData *entity)
             Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
         }
         break;
-    case 11:
+    case PERSEPHONE_ATTACK_HOP_SWING:
         if (entity->animStep > 4)
             entity->animFlags |= 2;
         res = Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
@@ -401,14 +422,14 @@ void Persephone_UpdateAttack(struct EwramData_EntityData *entity)
         {
             if (entity->timer > 1 || (s8)entity->ext.persephone.contactHit == 1)
             {
-                entity->subState = 3;
+                entity->subState = PERSEPHONE_ATTACK_BACK_OFF;
                 entity->timer = 0;
                 entity->velY.whole = 0x10000;
                 entity->accelY.whole = 0x2800;
                 Anim_StartIndexed(entity, 5, 0, 1);
                 break;
             }
-            entity->subState = 0;
+            entity->subState = PERSEPHONE_ATTACK_START;
             break;
         }
         if (entity->animStep == 3 && entity->animTimer == 0)
@@ -497,7 +518,7 @@ void Persephone_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
         Anim_StartIndexed(entity, 7, 0, 0);
         entity->palette = entity->basePalette;
         entity->timer = 70;
-        entity->state = 2;
+        entity->state = PERSEPHONE_STATE_DEATH;
         entity->subState = 0;
     }
     else if ((u8)(*attackType - 3) <= 1 && (RandomNumberGenerator() & 255) <= 63)
@@ -564,8 +585,8 @@ void Persephone_UpdateKnockdown(struct EwramData_EntityData *entity)
     initialSpeed = 0x10000;
     if (Entity_MoveWithCollision(entity, initialSpeed, -0x200000, 0x80000, 8) & 4)
     {
-        entity->state = 0;
-        entity->subState = 6;
+        entity->state = PERSEPHONE_STATE_WALK;
+        entity->subState = PERSEPHONE_WALK_BACK_OFF;
         entity->timer = 0;
         entity->velY.whole = initialSpeed;
         entity->accelY.whole = gravity;

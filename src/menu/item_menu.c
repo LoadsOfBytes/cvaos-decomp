@@ -30,6 +30,11 @@ extern const struct ArmorInfo sArmorInfo[];
 extern s32 MenuGrid_MoveCursor(void *page, s32 input);
 extern const struct ConsumableInfo sConsumableInfo[];
 
+/* States of EquipmentMenu (entity->state). */
+enum {
+    EQUIPMENT_MENU_STATE_SLOTS = 2,
+};
+
 /* Equipment menu input handler: A equips the highlighted item (weapon or
  * armor/accessory slot unk_B - 1), A/B closes the list and redraws the page,
  * cursor moves refresh the item description. */
@@ -82,7 +87,7 @@ s32 EquipmentMenu_UpdateList(struct EwramData_EntityData *page)
     {
         for (i = 0; i <= 6; i++)
             HudMap_ClearTiles(0x18, i + 2, 4);
-        page->state = 2;
+        page->state = EQUIPMENT_MENU_STATE_SLOTS;
         for (i = 3; i >= 0; i--)
             HudMap_ClearTiles(0x19, i + 5, 3);
         EquipmentMenu_PrintEquippedNames();

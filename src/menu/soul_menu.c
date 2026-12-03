@@ -39,6 +39,40 @@ void SoulMenu_DrawCategoryIcon(struct EwramData_EntityData *entity);
 struct Tbl12 { u8 pad[4]; u8 value; s8 row; u8 pad2[6]; };
 extern const struct Tbl12 sBlueSoulInfo[];
 
+/* entity->subState of SoulMenu_Update */
+enum {
+    SOUL_MENU_INIT = 0,
+    SOUL_MENU_CATEGORY = 1,
+    SOUL_MENU_LIST = 2,
+    SOUL_MENU_CLOSE = 255,
+};
+
+/* States of SoulTypeSelector (entity->state). */
+enum {
+    SOUL_TYPE_SELECTOR_STATE_DELETE = 255,
+};
+
+/* States of MenuTitle (entity->state). */
+enum {
+    MENU_TITLE_STATE_IDLE = 0,
+    MENU_TITLE_STATE_START = 1,
+    MENU_TITLE_STATE_SPIN = 2,
+};
+
+/* States of MenuCursor (entity->state). */
+enum {
+    MENU_CURSOR_STATE_ITEM = 3,
+    MENU_CURSOR_STATE_BUTTON_CONFIG = 6,
+    MENU_CURSOR_STATE_BESTIARY = 7,
+};
+
+/* States of ShopMenu (entity->state). */
+enum {
+    SHOP_MENU_STATE_CATEGORY = 0,
+    SHOP_MENU_STATE_BUY = 1,
+    SHOP_MENU_STATE_SELL = 2,
+};
+
 /* Page-title entity (slot 20) state machine (state at state): state 1
  * places the entity at (0x35, 9) and moves to state 2; state 2 enables
  * affine slot ENTITY_HALF_510 on the first frame and grows the scale by
@@ -51,14 +85,14 @@ void MenuPageTitle_Update(struct EwramData_EntityData *entity)
 
     switch (entity->ext.menuTitle.state)
     {
-        case 0:
+        case MENU_TITLE_STATE_IDLE:
             break;
-        case 1:
+        case MENU_TITLE_STATE_START:
             entity->posX.part16.integer = 0x35;
             entity->posY.part16.integer = 9;
             entity->timer = 0;
-            entity->ext.menuTitle.state = 2;
-        case 2:
+            entity->ext.menuTitle.state = MENU_TITLE_STATE_SPIN;
+        case MENU_TITLE_STATE_SPIN:
             if (entity->timer == 0)
             {
                 entity->palette = 14;
@@ -198,13 +232,13 @@ void MenuCursor_DrawForPage(struct EwramData_EntityData *entity)
         case 9:
         case 10:
             break;
-        case 3:
+        case MENU_CURSOR_STATE_ITEM:
             ItemMenu_DrawCursor(menu, entity);
             break;
-        case 6:
+        case MENU_CURSOR_STATE_BUTTON_CONFIG:
             ButtonConfigMenu_DrawCursor(menu, entity);
             break;
-        case 7:
+        case MENU_CURSOR_STATE_BESTIARY:
             BestiaryMenu_DrawCursor(menu, entity);
             break;
     }
@@ -219,13 +253,13 @@ void Shop_DrawCursors(struct EwramData_EntityData *entity)
     entity->animFrame = 0;
     switch (entity->state)
     {
-        case 0:
+        case SHOP_MENU_STATE_CATEGORY:
             MENU_CURSOR_X(entity) = 0x30;
             MENU_CURSOR_Y(entity) = entity->subState * 24 + 0x28;
             Cursor_Draw();
             break;
-        case 1:
-        case 2:
+        case SHOP_MENU_STATE_BUY:
+        case SHOP_MENU_STATE_SELL:
             Shop_DrawListCursor(entity);
             MenuItemIcon_Draw();
             break;
@@ -514,7 +548,7 @@ s32 SoulMenu_Update(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-        case 0:
+        case SOUL_MENU_INIT:
             entity->ext.menuPage.category = result;
             MENU_SAVED_TOP(entity) = result;
             entity->ext.menuPage.top = result;
@@ -522,7 +556,7 @@ s32 SoulMenu_Update(struct EwramData_EntityData *entity)
             entity->ext.menuPage.cursor = result;
             entity->ext.menuPage.item = result;
             entity->subState++;
-        case 1:
+        case SOUL_MENU_CATEGORY:
             if (pressed & KEY_A)
             {
                 PlaySong(SE_MENU_SELECT);
@@ -545,7 +579,7 @@ s32 SoulMenu_Update(struct EwramData_EntityData *entity)
             else if (pressed & KEY_B)
             {
                 PlaySong(SE_MENU_BACK);
-                entity->subState = 0xFF;
+                entity->subState = SOUL_MENU_CLOSE;
             }
             else if (repeated & (KEY_UP | KEY_DOWN))
             {
@@ -575,7 +609,7 @@ s32 SoulMenu_Update(struct EwramData_EntityData *entity)
                 PlaySong(SE_MENU_CURSOR);
             }
             break;
-        case 2:
+        case SOUL_MENU_LIST:
             if (pressed & (KEY_A | KEY_B))
             {
                 if (pressed & KEY_A)
@@ -628,13 +662,13 @@ s32 SoulMenu_Update(struct EwramData_EntityData *entity)
                 Cursor_Draw();
             }
             break;
-        case 0xFF:
+        case SOUL_MENU_CLOSE:
         {
             struct EwramData_EntityData *cursor;
 
             entity->subState = 0;
             cursor = &gEwramData->entityData[21];
-            cursor->state = 0xFF;
+            cursor->state = SOUL_TYPE_SELECTOR_STATE_DELETE;
             SoulTypeSelector_Update((struct SoulTypeIcons *)&gEwramData->entityData[21]);
             EntityDelete(&gEwramData->entityData[21]);
             MenuPageTitle_Delete(&gEwramData->entityData[20]);
@@ -643,7 +677,7 @@ s32 SoulMenu_Update(struct EwramData_EntityData *entity)
         }
     }
 
-    if (entity->subState != 0xFF)
+    if (entity->subState != SOUL_MENU_CLOSE)
     {
         MenuPageTitle_Update(&gEwramData->entityData[20]);
         SoulTypeSelector_Update((struct SoulTypeIcons *)&gEwramData->entityData[21]);
@@ -790,7 +824,7 @@ void SoulMenu_DrawCategoryIcon(struct EwramData_EntityData *entity)
     cursor->affine = 0;
     cursor->posX.whole = 0x150000;
     cursor->posY.whole = 0x200000;
-    if (entity->subState == 2)
+    if (entity->subState == SOUL_MENU_LIST)
         kind = entity->ext.menuPage.category;
     else
         kind = entity->ext.menuPageList.bytes[1];

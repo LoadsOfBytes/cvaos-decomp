@@ -29,6 +29,19 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 
+/* States of SoulPickup (entity->state). */
+enum {
+    SOUL_PICKUP_STATE_HOMING = 0,
+    SOUL_PICKUP_STATE_EXPIRE = 1,
+    SOUL_PICKUP_STATE_WAIT = 99,
+};
+
+/* States of SoulContainer (entity->state). */
+enum {
+    SOUL_CONTAINER_STATE_INTACT = 0,
+    SOUL_CONTAINER_STATE_BROKEN = 1,
+};
+
 static inline void Entity_AddY(struct EwramData_EntityData *entity, s16 dy)
 {
     entity->posY.part16.integer += dy;
@@ -85,7 +98,7 @@ struct EwramData_EntityData *SoulPickup_Create(s32 x, s32 y, s32 palette, s32 so
         }
         else
         {
-            entity->state = 0x63;
+            entity->state = SOUL_PICKUP_STATE_WAIT;
         }
         entity->enemyId = palette + 5;
         entity->spawnParam1 = soulId;
@@ -103,7 +116,7 @@ void SoulPickup_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult res;
 
-    if (entity->state <= 1)
+    if (entity->state <= SOUL_PICKUP_STATE_EXPIRE)
     {
         struct EwramData_EntityData *player = gEwramData->playerState.player;
         entity->ext.soulPickup.angle = Entity_StepAngleTowardPoint(entity, player->posX.whole, player->posY.whole - 0x100000,
@@ -132,7 +145,7 @@ void SoulPickup_Update(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case 0:
+    case SOUL_PICKUP_STATE_HOMING:
         if (--entity->timer == 0)
         {
             entity->drawSkip = 1;
@@ -140,7 +153,7 @@ void SoulPickup_Update(struct EwramData_EntityData *entity)
             entity->state++;
         }
         break;
-    case 1:
+    case SOUL_PICKUP_STATE_EXPIRE:
         if (--entity->timer == 0) entity->deleteRequested = 1;
         break;
     default: entity->timer++; break;
@@ -162,7 +175,7 @@ void SoulPickup_UpdateContainer(struct EwramData_EntityData *entity)
     hit = Hit_CheckWithPlayer(&res, entity);
     switch (entity->state)
     {
-    case 0:
+    case SOUL_CONTAINER_STATE_INTACT:
         entity->timer++;
         if ((entity->timer & 7) == 0)
         {
@@ -189,7 +202,7 @@ void SoulPickup_UpdateContainer(struct EwramData_EntityData *entity)
             {
                 PlaySong(SE_ITEM_DROP);
                 other->spawnParam0 = entity->spawnParam0;
-                entity->state = 1;
+                entity->state = SOUL_CONTAINER_STATE_BROKEN;
                 entity->timer = 0x10;
                 entity->hidden = 1;
                 if (entity->ext.soulContainer.soul != NULL)
@@ -198,7 +211,7 @@ void SoulPickup_UpdateContainer(struct EwramData_EntityData *entity)
         }
         Anim_Update(entity);
         break;
-    case 1:
+    case SOUL_CONTAINER_STATE_BROKEN:
         if (!(entity->timer & 1))
             Effect_SpawnRandom(entity->posX.whole, entity->posY.whole - 0x180000, 0x80000, 0x80000, entity->spriteLayer - 1);
         if (entity->timer != 0)
@@ -299,7 +312,7 @@ void Effect_UpdateHomingOrb(struct EwramData_EntityData *entity)
 {
     u32 unused[4]; /* The original reserves 16 unused stack bytes. */
     struct EwramData_EntityData *target = entity->ext.homingOrb.target;
-    if (entity->state <= 1)
+    if (entity->state <= SOUL_PICKUP_STATE_EXPIRE)
     {
         entity->ext.homingOrb.angle = Entity_StepAngleTowardPoint(entity, target->posX.whole, target->posY.whole + entity->ext.homingOrb.targetDy,
                                                entity->ext.homingOrb.angle, entity->ext.homingOrb.turn);
@@ -325,7 +338,7 @@ void Effect_UpdateHomingOrb(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case 0:
+    case SOUL_PICKUP_STATE_HOMING:
         if (--entity->timer == 0)
         {
             entity->drawSkip = 1;
@@ -333,7 +346,7 @@ void Effect_UpdateHomingOrb(struct EwramData_EntityData *entity)
             entity->state++;
         }
         break;
-    case 1:
+    case SOUL_PICKUP_STATE_EXPIRE:
         if (--entity->timer == 0) entity->deleteRequested = 1;
         break;
     default: entity->timer++; break;

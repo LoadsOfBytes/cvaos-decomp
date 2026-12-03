@@ -17,6 +17,12 @@
 #include "enemy_common.h"
 #include "constants/songs.h"
 
+/* States of KyomaDemon (entity->state). */
+enum {
+    KYOMA_DEMON_STATE_LURK = 0,
+    KYOMA_DEMON_STATE_DEATH = 2,
+};
+
 /**
  * @brief A04B0 | Enemy sub-state (file 0x080A02AC): animation 2 facing the
  * player, layer 0x11, 16 px higher; song 0x85 on frame 4, then animation 3 and
@@ -53,7 +59,7 @@ void KyomaDemon_UpdateAttack(struct EwramData_EntityData *entity)
         entity->hidden = Entity_GetVisibilityPattern(entity->timer);
         if ((s8)--entity->timer <= 0)
         {
-            entity->state = 0;
+            entity->state = KYOMA_DEMON_STATE_LURK;
             entity->subState = 0;
             entity->scrollWithBg = 0;
             entity->hidden = 0;
@@ -85,7 +91,7 @@ void KyomaDemon_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
         Anim_Start(entity, &sKyomaDemonHitAnimScript, 0, 0);
         entity->palette = entity->basePalette;
         entity->timer = 0x3C;
-        entity->state = 2;
+        entity->state = KYOMA_DEMON_STATE_DEATH;
         entity->subState = 0;
     }
 }
@@ -97,7 +103,7 @@ void KyomaDemon_Draw(struct EwramData_EntityData *entity)
     struct EwramData *ewram = gEwramData;
     struct BgLayerState *bg = &ewram->bgInfo[1];
     struct EwramData_EntityData *player = ewram->playerState.player;
-    if (entity->state == 2)
+    if (entity->state == KYOMA_DEMON_STATE_DEATH)
     {
         s32 center = entity->ext.kyomaDemon.homeX;
         s32 x, b_, screenX;

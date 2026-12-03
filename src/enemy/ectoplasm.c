@@ -30,21 +30,29 @@ void EctoplasmParticle_Update(struct EwramData_EntityData *entity);
 /* States of Ectoplasm (entity->state), named after the update function the dispatcher calls. */
 enum {
     ECTOPLASM_STATE_FLOAT = 0,
+    ECTOPLASM_STATE_DEATH = 1,
     ECTOPLASM_STATE_PREVIEW = 2,
+};
+
+/* entity->subState of Ectoplasm_UpdateFloat */
+enum {
+    ECTOPLASM_FLOAT_BOB = 0,
+    ECTOPLASM_FLOAT_CHOOSE_TARGET = 1,
+    ECTOPLASM_FLOAT_FLY = 2,
 };
 
 void EnemyEctoplasmUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    if (entity->state != 1)
+    if (entity->state != ECTOPLASM_STATE_DEATH)
     {
         if (EntityIsOutsideScreen(entity, 4)) return;
         if (Entity_IsInRect(entity, -16, 0, 0x110, 0xB0)) Player_TrackEntity(entity);
     }
     if (EntityIsOutsideScreen(entity, 4)) entity->hidden = 1;
     else entity->hidden = 0;
-    if (entity->state != 1) Enemy_UpdateHitFlash(entity);
-    if (Entity_IsTimeStopped(entity) && entity->state != 1)
+    if (entity->state != ECTOPLASM_STATE_DEATH) Enemy_UpdateHitFlash(entity);
+    if (Entity_IsTimeStopped(entity) && entity->state != ECTOPLASM_STATE_DEATH)
     {
         Hit_CheckWithPlayer(&result, entity);
         return;
@@ -52,7 +60,7 @@ void EnemyEctoplasmUpdate(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case ECTOPLASM_STATE_FLOAT: Ectoplasm_UpdateFloat(entity); break;
-    case 1: EntityAccelerateAndMove(entity, 0x40000); Enemy_UpdateFragmentDeath(entity); break;
+    case ECTOPLASM_STATE_DEATH: EntityAccelerateAndMove(entity, 0x40000); Enemy_UpdateFragmentDeath(entity); break;
     case ECTOPLASM_STATE_PREVIEW: Ectoplasm_UpdatePreview(entity); Anim_Update(entity); return;
     }
     Entity_AnimateWithBoxes(entity);
@@ -114,7 +122,7 @@ void Ectoplasm_UpdateFloat(struct EwramData_EntityData *entity)
 
     switch (state)
     {
-    case 0:
+    case ECTOPLASM_FLOAT_BOB:
         { s32 bx_ = bg->xPos.whole; entity->posX.whole = entity->ext.ectoplasm.pointX - bx_; }
         dy = entity->ext.ectoplasm.pointY - (entity->posY.whole + bg->yPos.whole);
         entity->posY.whole += dy + Sin(entity->ext.ectoplasm.bobPhase + 0x4000) * 3;
@@ -126,7 +134,7 @@ void Ectoplasm_UpdateFloat(struct EwramData_EntityData *entity)
             entity->timer = 0;
         }
         break;
-    case 1:
+    case ECTOPLASM_FLOAT_CHOOSE_TARGET:
         if (!entity->ext.ectoplasm.retarget)
         {
             entity->ext.ectoplasm.retarget = 1;
@@ -141,7 +149,7 @@ void Ectoplasm_UpdateFloat(struct EwramData_EntityData *entity)
         }
         entity->subState++;
         entity->timer = 0;
-    case 2:
+    case ECTOPLASM_FLOAT_FLY:
         d = entity->ext.ectoplasm.pointX - (entity->posX.whole + bg->xPos.whole);
         dy = entity->ext.ectoplasm.pointY - (entity->posY.whole + bg->yPos.whole);
         if (d > 0x40000)
@@ -166,9 +174,9 @@ void Ectoplasm_UpdateFloat(struct EwramData_EntityData *entity)
             EntityAccelerateAndMove(entity, 0x10000);
         }
         if ((d < 0 ? -d : d) <= 0x3FFFF && (dy < 0 ? -dy : dy) <= 0x3FFFF)
-            entity->subState = 1;
+            entity->subState = ECTOPLASM_FLOAT_CHOOSE_TARGET;
         if (entity->timer++ > 0x77)
-            entity->subState = 1;
+            entity->subState = ECTOPLASM_FLOAT_CHOOSE_TARGET;
         break;
     }
 }
@@ -201,7 +209,7 @@ void Ectoplasm_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entit
         Anim_StartIndexed(entity, 1, 0, 1);
         entity->palette = entity->basePalette;
         entity->timer = 0x28;
-        entity->state = 1;
+        entity->state = ECTOPLASM_STATE_DEATH;
         entity->subState = 0;
         entity->scrollWithBg = 1;
         entity->velX.whole = 0;

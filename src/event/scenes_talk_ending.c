@@ -36,6 +36,8 @@
 #include "data/data_118B48.h"
 #include "data/data_4F1444.h"
 #include "constants/game_flags.h"
+#include "constants/entity_states.h"
+#include "constants/player_states.h"
 
 /* Per-scanline affine transition driven by the owner's event phase. */
 
@@ -45,6 +47,29 @@ void EventSceneMinaTalk_PickConversation(struct EwramData_EntityData *entity);
 void EventSceneMinaTalk_SelectScript36(struct EwramData_EntityData *entity);
 void Conversation_Setup(s32 script, s32 group, s32 entry);
 void EventSceneUnconsciousYoko_PickScript(struct EwramData_EntityData *entity);
+
+/* States of HammerTalk (entity->state). */
+enum {
+    HAMMER_TALK_STATE_START = 0,
+    HAMMER_TALK_STATE_WAIT_FOR_PLAYER = 1,
+    HAMMER_TALK_STATE_TALK = 2,
+    HAMMER_TALK_STATE_RETURN_FROM_SHOP = 3,
+};
+
+/* States of MinaTalk (entity->state). */
+enum {
+    MINA_TALK_STATE_START = 0,
+    MINA_TALK_STATE_WAIT_FOR_PLAYER = 1,
+    MINA_TALK_STATE_TALK = 2,
+    MINA_TALK_STATE_RETURN = 3,
+};
+
+/* States of UnconsciousYoko (entity->state). */
+enum {
+    UNCONSCIOUS_YOKO_STATE_START = 0,
+    UNCONSCIOUS_YOKO_STATE_WAIT_FOR_PLAYER = 1,
+    UNCONSCIOUS_YOKO_STATE_TALK = 2,
+};
 
 /**
  * @brief Unreferenced: H-blank BG2 affine zoom sequence in phases that also
@@ -422,15 +447,15 @@ s32 EventSceneMeetHammer_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case EVENT_SCENE_START:
             Music_SetCurrent(MUS_HAMMER_COMPANY);
             TextWindow_Begin(0x28);
             ewram->gameState.textWindowPause = 1;
             entity->state++;
             /* fall through */
-        case 1:
+        case EVENT_SCENE_TALK:
             if (TextWindow_Update())
-                entity->state = 0x80;
+                entity->state = EVENT_SCENE_END;
             switch (entity->subState)
             {
                 case 0:
@@ -497,13 +522,13 @@ s32 EventSceneMeetHammer_Update(struct EwramData_EntityData *entity)
                     break;
             }
             break;
-        case 0x80:
+        case EVENT_SCENE_END:
             Music_UpdateRoom(event);
             GameFlag_Set(FLAG_MET_HAMMER);
             Interaction_End(entity, 1);
             break;
     }
-    if (entity->state != 0x80)
+    if (entity->state != EVENT_SCENE_END)
         Anim_Update(entity);
     return input;
 }
@@ -577,13 +602,13 @@ s32 EventSceneHammerTalk_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case HAMMER_TALK_STATE_START:
             ewram->gameState.stateFlags &= ~STATE_HUD_MESSAGES_BLOCKED;
             entity->state++;
             entity->stage = 0;
             entity->subState = 0;
             /* fall through */
-        case 1:
+        case HAMMER_TALK_STATE_WAIT_FOR_PLAYER:
             if (Entity_IsInRect(gEwramData->playerState.player,
                             (s16)(entity->posX.part16.integer - 32),
                             (s16)(entity->posY.part16.integer - 32), 64, 64)
@@ -643,17 +668,17 @@ s32 EventSceneHammerTalk_Update(struct EwramData_EntityData *entity)
                     Anim_StartIndexed(entity, 3, 0, 1);
             }
             break;
-        case 2:
+        case HAMMER_TALK_STATE_TALK:
             if (TextWindow_Update())
             {
                 if (entity->animScriptIndex == 3)
                     Anim_StartIndexed(entity, 2, 0, 1);
                 TextWindow_Close();
-                entity->state = 3;
+                entity->state = HAMMER_TALK_STATE_RETURN_FROM_SHOP;
                 Shop_Open();
             }
             break;
-        case 3:
+        case HAMMER_TALK_STATE_RETURN_FROM_SHOP:
         {
             u16 *song;
             struct EwramData *data;
@@ -665,7 +690,7 @@ s32 EventSceneHammerTalk_Update(struct EwramData_EntityData *entity)
             data->gameState.currentSong = 0;
             PlaySong(0x26);
             entity->ext.event26.textId = 0x2D;
-            entity->state = 1;
+            entity->state = HAMMER_TALK_STATE_WAIT_FOR_PLAYER;
             break;
         }
     }
@@ -677,7 +702,7 @@ s32 EventSceneHammerTalk_Update(struct EwramData_EntityData *entity)
 s32 Player_IsInteractionBlocked(void)
 {
     struct EwramData_EntityData *player = gEwramData->playerState.player;
-    if (player->state == 0)
+    if (player->state == PLAYER_STATE_NORMAL)
     {
         s32 speed = player->velX.whole;
         if (speed < 0)
@@ -726,13 +751,13 @@ s32 EventSceneMinaTalk_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-    case 0:
+    case MINA_TALK_STATE_START:
         ewram->gameState.stateFlags &= ~STATE_HUD_MESSAGES_BLOCKED;
         Music_StartOverride(0x26);
         entity->state++;
         entity->stage = result;
         entity->subState = result;
-    case 1:
+    case MINA_TALK_STATE_WAIT_FOR_PLAYER:
         if (Entity_IsInRect(gEwramData->playerState.player, (s16)(entity->posX.part16.integer - 0x10),
                          (s16)(entity->posY.part16.integer - 0x20), 0x30, 0x40)
             && (input & (KEY_UP | KEY_B)) && gEwramData->gameState.timeStopTimer == 0)
@@ -774,7 +799,7 @@ s32 EventSceneMinaTalk_Update(struct EwramData_EntityData *entity)
             Sound_Play(MUSIC_PLAYER_MUTE(0));
         }
         break;
-    case 2:
+    case MINA_TALK_STATE_TALK:
         if (TextWindow_Update())
         {
             struct EwramData *data;
@@ -795,13 +820,13 @@ s32 EventSceneMinaTalk_Update(struct EwramData_EntityData *entity)
             else
             {
                 Interaction_End(entity, 0);
-                entity->state = 1;
+                entity->state = MINA_TALK_STATE_WAIT_FOR_PLAYER;
             }
             entity->stage = zero;
             entity->subState = zero;
         }
         break;
-    case 3:
+    case MINA_TALK_STATE_RETURN:
     {
         u32 step = entity->subState;
         if ((u8)step == 0)
@@ -829,7 +854,7 @@ s32 EventSceneMinaTalk_Update(struct EwramData_EntityData *entity)
         else
         {
             Interaction_End(entity, 0);
-            entity->state = 1;
+            entity->state = MINA_TALK_STATE_WAIT_FOR_PLAYER;
             entity->stage = result;
             entity->subState = result;
         }
@@ -1093,13 +1118,13 @@ s32 EventSceneUnconsciousYoko_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case UNCONSCIOUS_YOKO_STATE_START:
             ewram->gameState.stateFlags &= ~STATE_HUD_MESSAGES_BLOCKED;
             entity->state++;
             entity->stage = 0;
             entity->subState = 0;
             /* fall through */
-        case 1:
+        case UNCONSCIOUS_YOKO_STATE_WAIT_FOR_PLAYER:
             if (Entity_IsInRect(gEwramData->playerState.player,
                             (s16)(entity->posX.part16.integer - 24),
                             (s16)(entity->posY.part16.integer - 32), 36, 64)
@@ -1118,12 +1143,12 @@ s32 EventSceneUnconsciousYoko_Update(struct EwramData_EntityData *entity)
                 entity->subState = 0;
             }
             break;
-        case 2:
+        case UNCONSCIOUS_YOKO_STATE_TALK:
             if (TextWindow_Update())
             {
                 GameFlag_Set(FLAG_UNCONSCIOUS_YOKO);
                 Interaction_End(entity, 0);
-                entity->state = 0;
+                entity->state = UNCONSCIOUS_YOKO_STATE_START;
                 entity->stage = 0;
                 entity->subState = 0;
             }

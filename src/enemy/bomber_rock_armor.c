@@ -20,6 +20,7 @@
 #include "bg_and_collision.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "constants/entity_states.h"
 
 
 void BomberArmorBomb_DamagePlayerOnContact(struct EwramData_EntityData *entity);
@@ -27,6 +28,51 @@ void ArmorProjectile_OnHit(struct EwramData_EntityData *entity);
 void BomberArmorBombTrail_Update(struct EwramData_EntityData *entity);
 void RockArmorRock_DamagePlayerOnContact(struct EwramData_EntityData *entity);
 void BomberRockArmor_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
+
+/* States of BomberArmorBomb (entity->state). */
+enum {
+    BOMBER_ARMOR_BOMB_STATE_INIT = 0,
+    BOMBER_ARMOR_BOMB_STATE_FLY = 1,
+    BOMBER_ARMOR_BOMB_STATE_FUSE = 2,
+    BOMBER_ARMOR_BOMB_STATE_EXPLODE = 3,
+};
+
+/* States of RockArmorPiece (entity->state). */
+enum {
+    ROCK_ARMOR_PIECE_STATE_INIT = 0,
+    ROCK_ARMOR_PIECE_STATE_FALL = 1,
+    ROCK_ARMOR_PIECE_STATE_LEAVE = 2,
+};
+
+/* States of RockArmorRock (entity->state). */
+enum {
+    ROCK_ARMOR_ROCK_STATE_INIT = 0,
+    ROCK_ARMOR_ROCK_STATE_FLY = 1,
+    ROCK_ARMOR_ROCK_STATE_BREAK = 2,
+};
+
+/* States of BomberRockArmor (entity->state). */
+enum {
+    BOMBER_ROCK_ARMOR_STATE_WALK = 0,
+    BOMBER_ROCK_ARMOR_STATE_ATTACK = 1,
+    BOMBER_ROCK_ARMOR_STATE_DEATH = 2,
+    BOMBER_ROCK_ARMOR_STATE_PREVIEW = 3,
+};
+
+/* entity->subState of BomberArmor_UpdateAttack */
+enum {
+    BOMBER_ARMOR_ATTACK_START = 0,
+    BOMBER_ARMOR_ATTACK_THROW = 1,
+    BOMBER_ARMOR_ATTACK_RETREAT = 2,
+    BOMBER_ARMOR_ATTACK_END = 3,
+};
+
+/* entity->subState of RockArmor_UpdateAttack */
+enum {
+    ROCK_ARMOR_ATTACK_START = 0,
+    ROCK_ARMOR_ATTACK_THROW = 1,
+    ROCK_ARMOR_ATTACK_END = 2,
+};
 
 /**
  * @brief B243C | Bouncing boss projectile (like RockArmorRock_Update): arcs
@@ -42,19 +88,19 @@ void BomberArmorBomb_Update(struct EwramData_EntityData *entity)
     s32 result;
 
     Hit_CheckWithPlayer(&hit, entity);
-    if (entity->state != 0)
+    if (entity->state != BOMBER_ARMOR_BOMB_STATE_INIT)
     {
-        if ((s16)entity->hp == 0 && entity->state != 3)
+        if ((s16)entity->hp == 0 && entity->state != BOMBER_ARMOR_BOMB_STATE_EXPLODE)
         {
             Effect_SpawnParticleTemplateList((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer, 1);
-            entity->state = 3;
+            entity->state = BOMBER_ARMOR_BOMB_STATE_EXPLODE;
         }
-        if (entity->state != 3 && gEwramData->gameState.timeStopTimer != 0)
+        if (entity->state != BOMBER_ARMOR_BOMB_STATE_EXPLODE && gEwramData->gameState.timeStopTimer != 0)
             return;
     }
     switch (entity->state)
     {
-    case 0:
+    case BOMBER_ARMOR_BOMB_STATE_INIT:
         if (!Entity_LoadGraphics(entity, (void *)sBomberArmorRockArmorGfx, (void *)sBomberArmorRockArmorPalette, 0, (void *)sBomberArmorSpriteSheet))
         {
             EntityDelete(entity);
@@ -74,8 +120,8 @@ void BomberArmorBomb_Update(struct EwramData_EntityData *entity)
         entity->accelY.whole = 0x2000;
         entity->attack += entity->attack >> 2;
         entity->scrollWithBg = 1;
-        entity->state = 1;
-    case 1:
+        entity->state = BOMBER_ARMOR_BOMB_STATE_FLY;
+    case BOMBER_ARMOR_BOMB_STATE_FLY:
         if ((entity->timer & 3) == 0)
         {
             trail = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BomberArmorBombTrail_Update);
@@ -91,11 +137,11 @@ void BomberArmorBomb_Update(struct EwramData_EntityData *entity)
             entity->ext.bomberArmorBomb.speed = -(s32)entity->ext.bomberArmorBomb.speed / 2;
         if (result & 8)
         {
-            entity->state = 2;
+            entity->state = BOMBER_ARMOR_BOMB_STATE_FUSE;
             entity->timer = 0x10;
         }
         break;
-    case 2:
+    case BOMBER_ARMOR_BOMB_STATE_FUSE:
         if (entity->timer != 0)
         {
             entity->timer--;
@@ -103,9 +149,9 @@ void BomberArmorBomb_Update(struct EwramData_EntityData *entity)
         }
         entity->hit.flags &= ~HIT_NO_ATTACK;
         Effect_SpawnParticleTemplateList((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer, 0);
-        entity->state = 3;
+        entity->state = BOMBER_ARMOR_BOMB_STATE_EXPLODE;
         break;
-    case 3:
+    case BOMBER_ARMOR_BOMB_STATE_EXPLODE:
         PlaySong(SE_PROJECTILE_IMPACT);
         EntityDelete(entity);
         return;
@@ -134,7 +180,7 @@ void RockArmorRockPiece_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-    case 0:
+    case ROCK_ARMOR_PIECE_STATE_INIT:
         if (!Entity_LoadGraphics(entity, sBomberArmorRockArmorGfx, sBomberArmorRockArmorPalette, 1, sRockArmorSpriteSheet))
         {
             EntityDelete(entity);
@@ -152,7 +198,7 @@ void RockArmorRockPiece_Update(struct EwramData_EntityData *entity)
         entity->velY.whole = -0x10000 - ((RandomNumberGenerator() & 0x1FFF) << 4);
         entity->state++;
         break;
-    case 1:
+    case ROCK_ARMOR_PIECE_STATE_FALL:
         x = (s16)entity->posX.part16.integer;
         bg = &gEwramData->bgInfo[1];
         if (Collision_GetGroundOffsetWide(x + (s16)bg->xPos.part16.integer,
@@ -166,7 +212,7 @@ void RockArmorRockPiece_Update(struct EwramData_EntityData *entity)
         entity->posY.whole += entity->velY.whole;
         entity->velY.whole += 0x4000;
         break;
-    case 2:
+    case ROCK_ARMOR_PIECE_STATE_LEAVE:
         entity->posX.whole += entity->velX.whole;
         entity->posY.whole += entity->velY.whole;
         entity->velY.whole += 0x4000;
@@ -190,16 +236,16 @@ void RockArmorRock_Update(struct EwramData_EntityData *entity)
     s32 box;
 
     Hit_CheckWithPlayer(&result, entity);
-    if (entity->state != 0)
+    if (entity->state != ROCK_ARMOR_ROCK_STATE_INIT)
     {
-        if ((s16)entity->hp == 0 && entity->state != 2)
-            entity->state = 2;
-        if (entity->state != 2 && gEwramData->gameState.timeStopTimer != 0)
+        if ((s16)entity->hp == 0 && entity->state != ROCK_ARMOR_ROCK_STATE_BREAK)
+            entity->state = ROCK_ARMOR_ROCK_STATE_BREAK;
+        if (entity->state != ROCK_ARMOR_ROCK_STATE_BREAK && gEwramData->gameState.timeStopTimer != 0)
             return;
     }
     switch (entity->state)
     {
-    case 0:
+    case ROCK_ARMOR_ROCK_STATE_INIT:
         if (!Entity_LoadGraphics(entity, (void *)sBomberArmorRockArmorGfx, (void *)sBomberArmorRockArmorPalette, 1, (void *)sRockArmorSpriteSheet))
         {
             EntityDelete(entity);
@@ -220,12 +266,12 @@ void RockArmorRock_Update(struct EwramData_EntityData *entity)
         entity->accelY.whole = 0x2000;
         entity->attack += entity->attack >> 2;
         entity->scrollWithBg = 1;
-        entity->state = 1;
-    case 1:
+        entity->state = ROCK_ARMOR_ROCK_STATE_FLY;
+    case ROCK_ARMOR_ROCK_STATE_FLY:
         if (Entity_Walk(entity, entity->ext.rockArmorRock.speed, (void *)sBomberArmorBombWalkProfile, 2))
-            entity->state = 2;
+            entity->state = ROCK_ARMOR_ROCK_STATE_BREAK;
         break;
-    case 2:
+    case ROCK_ARMOR_ROCK_STATE_BREAK:
         PlaySong(0x80);
         for (i = 0; i <= 7; i++)
         {
@@ -282,7 +328,7 @@ void BomberRockArmor_UpdateWalk(struct EwramData_EntityData *entity)
         if (entity->animTimer != 0) return;
         if (entity->animStep == 9 && CanAttack(entity, 99))
         {
-            entity->state = 1;
+            entity->state = BOMBER_ROCK_ARMOR_STATE_ATTACK;
             entity->stage = 0;
             entity->subState = 0;
         }
@@ -298,11 +344,11 @@ void BomberArmor_UpdateAttack(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-    case 0:
+    case BOMBER_ARMOR_ATTACK_START:
         Anim_StartIndexed(entity, 1, 0, 0);
-        entity->subState = 1;
+        entity->subState = BOMBER_ARMOR_ATTACK_THROW;
         break;
-    case 1:
+    case BOMBER_ARMOR_ATTACK_THROW:
         if (*(u16 *)&entity->animStep == 7)
         {
             struct EwramData_EntityData *child;
@@ -324,22 +370,22 @@ void BomberArmor_UpdateAttack(struct EwramData_EntityData *entity)
             if (CanAttack(entity, 99))
             {
                 Anim_StartIndexed(entity, 0, 0, 0);
-                entity->subState = 2;
+                entity->subState = BOMBER_ARMOR_ATTACK_RETREAT;
             }
-            else entity->subState = 3;
+            else entity->subState = BOMBER_ARMOR_ATTACK_END;
         }
         break;
-    case 2:
+    case BOMBER_ARMOR_ATTACK_RETREAT:
         {
             u8 phase = (u32)entity->animStep % 5;
             s32 speed = Speed(phase, 0x2000);
             if (phase > 3) speed = 0;
             Entity_Walk(entity, -speed, sBomberRockArmorWalkProfile, 0x14);
-            if (entity->animFlags & 4) entity->subState = 0;
+            if (entity->animFlags & 4) entity->subState = BOMBER_ARMOR_ATTACK_START;
         }
         break;
-    case 3:
-        entity->state = 0;
+    case BOMBER_ARMOR_ATTACK_END:
+        entity->state = BOMBER_ROCK_ARMOR_STATE_WALK;
         entity->stage = 0;
         entity->subState = 0;
         Anim_StartIndexed(entity, 0, 0, 1);
@@ -351,11 +397,11 @@ void RockArmor_UpdateAttack(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-    case 0:
+    case ROCK_ARMOR_ATTACK_START:
         Anim_StartIndexed(entity, 1, 0, 0);
-        entity->subState = 1;
+        entity->subState = ROCK_ARMOR_ATTACK_THROW;
         break;
-    case 1:
+    case ROCK_ARMOR_ATTACK_THROW:
         if (*(u16 *)&entity->animStep == 7)
         {
             struct EwramData_EntityData *child;
@@ -375,12 +421,12 @@ void RockArmor_UpdateAttack(struct EwramData_EntityData *entity)
         if (entity->animFlags & 4)
         {
             if (CanAttack(entity, 99))
-                entity->subState = 0;
-            else entity->subState = 2;
+                entity->subState = ROCK_ARMOR_ATTACK_START;
+            else entity->subState = ROCK_ARMOR_ATTACK_END;
         }
         break;
-    case 2:
-        entity->state = 0;
+    case ROCK_ARMOR_ATTACK_END:
+        entity->state = BOMBER_ROCK_ARMOR_STATE_WALK;
         entity->stage = 0;
         entity->subState = 0;
         Anim_StartIndexed(entity, 0, 0, 1);
@@ -449,7 +495,7 @@ void EnemyBomberArmorCreate(struct EwramData_EntityData *entity)
     Anim_Update(entity);
     if (gEwramData->gameState.bestiaryPreview)
     {
-        entity->state = 3;
+        entity->state = BOMBER_ROCK_ARMOR_STATE_PREVIEW;
         return;
     }
     Hit_EnableContact(entity, 8, Enemy_OnContact, BomberRockArmor_OnHit);
@@ -457,7 +503,7 @@ void EnemyBomberArmorCreate(struct EwramData_EntityData *entity)
     Entity_SnapToGround(entity);
     entity->posY.part16.integer++;
     entity->scrollWithBg = 1;
-    entity->state = 0;
+    entity->state = BOMBER_ROCK_ARMOR_STATE_WALK;
 }
 
 void EnemyRockArmorCreate(struct EwramData_EntityData *entity)
@@ -473,14 +519,14 @@ void EnemyRockArmorCreate(struct EwramData_EntityData *entity)
     Anim_Update(entity);
     if (gEwramData->gameState.bestiaryPreview)
     {
-        entity->state = 3;
+        entity->state = BOMBER_ROCK_ARMOR_STATE_PREVIEW;
         return;
     }
     Hit_EnableContact(entity, 8, Enemy_OnContact, BomberRockArmor_OnHit);
     Entity_UpdateBoxes(entity);
     Entity_SnapToGround(entity);
     entity->scrollWithBg = 1;
-    entity->state = 0;
+    entity->state = BOMBER_ROCK_ARMOR_STATE_WALK;
 }
 
 /**
@@ -493,7 +539,7 @@ void BomberRockArmor_OnHit(struct EwramData_EntityData *entity, s32 attacker, u1
     {
         Enemy_DropRewards(entity);
         entity->palette = entity->basePalette;
-        entity->state = 2;
+        entity->state = BOMBER_ROCK_ARMOR_STATE_DEATH;
         entity->stage = 0;
         entity->subState = 0;
     }
@@ -546,7 +592,7 @@ void RockArmorRock_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  */
 void BomberArmorBombTrail_Update(struct EwramData_EntityData *entity)
 {
-    if (entity->state == 0)
+    if (entity->state == OBJ_STATE_INIT)
     {
         if (!Entity_LoadGraphics(entity, sBomberArmorRockArmorGfx, sBomberArmorRockArmorPalette, 0, sBomberArmorSpriteSheet))
         {
@@ -571,20 +617,20 @@ void EnemyBomberArmorUpdate(struct EwramData_EntityData *entity)
         return;
     switch (entity->state)
     {
-        case 0:
+        case BOMBER_ROCK_ARMOR_STATE_WALK:
             BomberRockArmor_UpdateWalk(entity);
             break;
-        case 1:
+        case BOMBER_ROCK_ARMOR_STATE_ATTACK:
             BomberArmor_UpdateAttack(entity);
             break;
-        case 2:
+        case BOMBER_ROCK_ARMOR_STATE_DEATH:
             if (BomberRockArmor_UpdateDeath(entity))
             {
                 EntityDelete(entity);
                 return;
             }
             break;
-        case 3:
+        case BOMBER_ROCK_ARMOR_STATE_PREVIEW:
             Anim_Update(entity);
             return;
     }
@@ -598,17 +644,17 @@ void EnemyRockArmorUpdate(struct EwramData_EntityData *entity)
     if (Enemy_PreUpdate(entity)) return;
     switch (entity->state)
     {
-    case 0: BomberRockArmor_UpdateWalk(entity); break;
-    case 1: RockArmor_UpdateAttack(entity); break;
-    case 2:
+    case BOMBER_ROCK_ARMOR_STATE_WALK: BomberRockArmor_UpdateWalk(entity); break;
+    case BOMBER_ROCK_ARMOR_STATE_ATTACK: RockArmor_UpdateAttack(entity); break;
+    case BOMBER_ROCK_ARMOR_STATE_DEATH:
         if (BomberRockArmor_UpdateDeath(entity))
         {
             EntityDelete(entity);
             return;
         }
         break;
-    case 3: Anim_Update(entity); return;
+    case BOMBER_ROCK_ARMOR_STATE_PREVIEW: Anim_Update(entity); return;
     }
-    if (entity->state != 2) Hit_CheckWithPlayer(&result, entity);
+    if (entity->state != BOMBER_ROCK_ARMOR_STATE_DEATH) Hit_CheckWithPlayer(&result, entity);
     Entity_AnimateWithBoxes(entity);
 }

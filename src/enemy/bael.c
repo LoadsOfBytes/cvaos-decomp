@@ -24,6 +24,7 @@
 #include "bg_and_collision.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "constants/entity_states.h"
 
 void Bael_CreateHead(struct EwramData_EntityData *entity);
 void Bael_DamagePlayerOnContact(struct EwramData_EntityData *entity);
@@ -49,6 +50,30 @@ enum {
     BAEL_STATE_ENTRY = 1,
     BAEL_STATE_ACTIVE = 2,
     BAEL_STATE_DEATH = 3,
+    BAEL_STATE_PREVIEW = 4,
+};
+
+/* States of Buer (entity->state). */
+enum {
+    BUER_STATE_ENTRY = 1,
+    BUER_STATE_ACTIVE = 2,
+    BUER_STATE_DEATH = 3,
+    BUER_STATE_PREVIEW = 4,
+};
+
+/* entity->subState of Bael_UpdateActive */
+enum {
+    BAEL_ACTIVE_PATROL = 0,
+    BAEL_ACTIVE_CHARGE = 1,
+    BAEL_ACTIVE_TURN = 2,
+    BAEL_ACTIVE_OBSTACLE_JUMP = 10,
+};
+
+/* entity->subState of Buer_OnHit */
+enum {
+    BUER_ACTIVE_PATROL = 0,
+    BUER_ACTIVE_CHARGE = 1,
+    BUER_ACTIVE_TURN = 2,
 };
 
 /**
@@ -97,7 +122,7 @@ void Buer_UpdateEntry(struct EwramData_EntityData *entity)
         Buer_MoveAndRotate(entity, 1);
         if (Entity_IsOffsetOutsideRoom(entity, 0, 0x5C))
         {
-            entity->state = 2;
+            entity->state = BUER_STATE_ACTIVE;
             entity->stage = cleanedUp;
             entity->subState = cleanedUp;
         }
@@ -149,14 +174,14 @@ void Buer_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
     if (Enemy_TakeDamage(entity, attacker, hit))
     {
         Enemy_DropRewards(entity);
-        entity->state = 3;
+        entity->state = BUER_STATE_DEATH;
         entity->stage = 0;
         entity->subState = 0;
     }
     // The original reads state and subState as one halfword here.
-    if (entity->state != 1 && *(u16 *)&entity->state == 2)
+    if (entity->state != BUER_STATE_ENTRY && *(u16 *)&entity->state == BUER_STATE_ACTIVE)
     {
-        entity->subState = 1;
+        entity->subState = BUER_ACTIVE_CHARGE;
         entity->stage = 0;
     }
 }
@@ -188,7 +213,7 @@ s32 Buer_CheckCleanup(struct EwramData_EntityData *entity)
         ObjAffine_Free(entity->affineIndex);
         EntityDelete(entity);
         EntityDelete(head);
-        entity->state = 3;
+        entity->state = BUER_STATE_DEATH;
         entity->stage = deleted;
         entity->subState = deleted;
         deleted = 1;
@@ -277,7 +302,7 @@ void EnemyBaelCreate(struct EwramData_EntityData *entity)
     }
     if (gEwramData->gameState.bestiaryPreview)
     {
-        entity->state = 4;
+        entity->state = BAEL_STATE_PREVIEW;
         entity->stage = zero;
         entity->subState = zero;
         return;
@@ -336,7 +361,7 @@ void Bael_UpdateActive(struct EwramData_EntityData *entity)
         return;
     switch (entity->subState)
     {
-        case 0:
+        case BAEL_ACTIVE_PATROL:
         {
             s32 row;
             s32 zero;
@@ -350,7 +375,7 @@ void Bael_UpdateActive(struct EwramData_EntityData *entity)
             }
             if (Entity_IsOffsetOutsideRoom(entity,0,32))
             {
-                entity->subState=10;
+                entity->subState=BAEL_ACTIVE_OBSTACLE_JUMP;
                 entity->stage=0;
                 break;
             }
@@ -361,7 +386,7 @@ void Bael_UpdateActive(struct EwramData_EntityData *entity)
                 if ((!part->flipX && (s8)Entity_GetTargetDirection(entity)==-1) ||
                     (part->flipX && (s8)Entity_GetTargetDirection(entity)==1))
                 {
-                    entity->subState=1;
+                    entity->subState=BAEL_ACTIVE_CHARGE;
                     entity->stage=0;
                 }
             }
@@ -378,7 +403,7 @@ void Bael_UpdateActive(struct EwramData_EntityData *entity)
                         offset=-offset;
                     if (Collision_GetPushUpWide(ToRoomX((s16)entity->posX.part16.integer)+offset,ToRoomY((s16)entity->posY.part16.integer)-rowOffset+12))
                     {
-                        entity->subState=10;
+                        entity->subState=BAEL_ACTIVE_OBSTACLE_JUMP;
                         entity->stage=zero;
                         break;
                     }
@@ -389,13 +414,13 @@ void Bael_UpdateActive(struct EwramData_EntityData *entity)
                 entity->timer=0;
                 if ((RandomNumberGenerator() & 7)==0)
                 {
-                    entity->subState=2;
+                    entity->subState=BAEL_ACTIVE_TURN;
                     entity->stage=0;
                 }
             }
             break;
         }
-        case 10:
+        case BAEL_ACTIVE_OBSTACLE_JUMP:
             switch(entity->stage)
             {
                 case 0:
@@ -430,7 +455,7 @@ void Bael_UpdateActive(struct EwramData_EntityData *entity)
                     Bael_MoveAndRotate(entity,1);
                     if ((u8)(--entity->timer)==0xFF)
                     {
-                        entity->subState=0;
+                        entity->subState=BAEL_ACTIVE_PATROL;
                         entity->stage=0;
                     }
                     if (Entity_IsOffsetOutsideRoom(entity,0,32))
@@ -439,10 +464,10 @@ void Bael_UpdateActive(struct EwramData_EntityData *entity)
                 }
             }
             break;
-        case 1:
+        case BAEL_ACTIVE_CHARGE:
             Bael_UpdateCharge(entity);
             break;
-        case 2:
+        case BAEL_ACTIVE_TURN:
             switch(entity->stage)
             {
                 case 0:
@@ -455,14 +480,14 @@ void Bael_UpdateActive(struct EwramData_EntityData *entity)
                 {
                     if (Target_IsNearEntity(entity,96,48))
                     {
-                        entity->subState=1;
+                        entity->subState=BAEL_ACTIVE_CHARGE;
                         entity->stage=0;
                     }
                     if ((u8)(--entity->timer)==0xFF)
                     {
                         if ((RandomNumberGenerator() & 1)==0)
                         {
-                            entity->subState=0;
+                            entity->subState=BAEL_ACTIVE_PATROL;
                             entity->stage=0;
                             entity->timer=0;
                             if (part->flipX)
@@ -566,7 +591,7 @@ void Bael_UpdateCharge(struct EwramData_EntityData *entity)
                 entity->timer = 32;
                 if ((u32)(s8)part->ext.bael.chargeCount >= (u32)RandomNumberGenerator() % 5 + 1)
                 {
-                    entity->subState = 0;
+                    entity->subState = BAEL_ACTIVE_PATROL;
                     entity->stage = 0;
                     entity->accelX.whole = 0;
                     entity->velX.whole = 0;
@@ -706,7 +731,7 @@ void BaelChargeEffect_Update(struct EwramData_EntityData *entity)
 {
     switch (entity->state)
     {
-        case 0:
+        case OBJ_STATE_INIT:
         {
             s32 gfx = ObjGfx_Find(sBaelBuerGfx);
 
@@ -723,7 +748,7 @@ void BaelChargeEffect_Update(struct EwramData_EntityData *entity)
             entity->scrollWithBg = 1;
             entity->state++;
         }
-        case 1:
+        case OBJ_STATE_ACTIVE:
             EntityAccelerateAndMove(entity, 0x80000);
             break;
     }
@@ -808,7 +833,7 @@ void Bael_MoveAndRotate(struct EwramData_EntityData *entity,s32 mode)
 void EnemyBaelUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    if (entity->state == 4)
+    if (entity->state == BAEL_STATE_PREVIEW)
     {
         Bael_UpdateState4Rotation(entity);
         return;
@@ -918,9 +943,9 @@ void Bael_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
         entity->subState = 0;
     }
     // The original reads state and subState as one halfword here.
-    if (entity->state != 1 && *(u16 *)&entity->state == BAEL_STATE_ACTIVE)
+    if (entity->state != BAEL_STATE_ENTRY && *(u16 *)&entity->state == BAEL_STATE_ACTIVE)
     {
-        entity->subState = 1;
+        entity->subState = BAEL_ACTIVE_CHARGE;
         entity->stage = 0;
     }
 }

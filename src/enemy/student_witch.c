@@ -28,7 +28,44 @@ enum {
     STUDENT_WITCH_STATE_WALK = 0,
     STUDENT_WITCH_STATE_AIR_ATTACK = 2,
     STUDENT_WITCH_STATE_GROUND_ATTACK = 3,
+    STUDENT_WITCH_STATE_DEATH = 4,
     STUDENT_WITCH_STATE_ANIM_ONLY = 5,
+};
+
+/* States of WitchGroundProjectile (entity->state). */
+enum {
+    WITCH_GROUND_PROJECTILE_STATE_INIT = 0,
+    WITCH_GROUND_PROJECTILE_STATE_MOVE = 1,
+    WITCH_GROUND_PROJECTILE_STATE_BURST = 2,
+};
+
+/* entity->subState of StudentWitch_UpdateWalk */
+enum {
+    STUDENT_WITCH_WALK_START = 0,
+    STUDENT_WITCH_WALK_WALK = 1,
+};
+
+/* entity->subState of StudentWitch_UpdateGroundAttack */
+enum {
+    STUDENT_WITCH_GROUND_ATTACK_START = 0,
+    STUDENT_WITCH_GROUND_ATTACK_APPROACH = 1,
+    STUDENT_WITCH_GROUND_ATTACK_SWING = 2,
+    STUDENT_WITCH_GROUND_ATTACK_END = 3,
+};
+
+/* entity->subState of StudentWitch_UpdateAirAttack */
+enum {
+    STUDENT_WITCH_AIR_ATTACK_START = 0,
+    STUDENT_WITCH_AIR_ATTACK_JUMP = 1,
+    STUDENT_WITCH_AIR_ATTACK_CAST = 2,
+    STUDENT_WITCH_AIR_ATTACK_LAND = 3,
+};
+
+/* entity->subState of StudentWitch_UpdateDeath */
+enum {
+    STUDENT_WITCH_DEATH_START = 0,
+    STUDENT_WITCH_DEATH_PARTICLES = 1,
+    STUDENT_WITCH_DEATH_BURST = 2,
 };
 
 /**
@@ -43,7 +80,7 @@ void WitchGroundProjectile_Update(struct EwramData_EntityData *entity)
     s32 hp;
     switch (entity->state)
     {
-    case 0:
+    case WITCH_GROUND_PROJECTILE_STATE_INIT:
         if (!Entity_LoadGraphics(entity, sWitchGfx, sWitchPalette, 0, sWitchSpriteSheet))
         {
             EntityDelete(entity);
@@ -59,9 +96,9 @@ void WitchGroundProjectile_Update(struct EwramData_EntityData *entity)
         entity->velY.whole = 0;
         if (entity->subState & 2) entity->hit.flags |= HIT_NO_ATTACK;
         entity->hp = 1;
-        entity->state = 1;
+        entity->state = WITCH_GROUND_PROJECTILE_STATE_MOVE;
         /* fall through */
-    case 1:
+    case WITCH_GROUND_PROJECTILE_STATE_MOVE:
         if (entity->ext.witchGround.speed <= 0x1FFFF) entity->ext.witchGround.speed += 0x2000;
         flags = Entity_Walk(entity, entity->ext.witchGround.speed, sWitchGroundProjectileWalkProfile, 8);
         if (flags & 8)
@@ -71,12 +108,12 @@ void WitchGroundProjectile_Update(struct EwramData_EntityData *entity)
                 entity->stage = 1;
                 PlaySong(0x68);
             }
-            if (flags & 3) entity->state = 2;
+            if (flags & 3) entity->state = WITCH_GROUND_PROJECTILE_STATE_BURST;
         }
         hp = (s16)entity->hp;
-        if (hp == 0) entity->state = 2;
+        if (hp == 0) entity->state = WITCH_GROUND_PROJECTILE_STATE_BURST;
         break;
-    case 2:
+    case WITCH_GROUND_PROJECTILE_STATE_BURST:
         Effect_SpawnShared(entity->posX.whole, entity->posY.whole, 0, 7);
         EntityDelete(entity);
         return;
@@ -86,7 +123,7 @@ void WitchGroundProjectile_Update(struct EwramData_EntityData *entity)
         EntityDelete(entity);
         return;
     }
-    if (entity->state != 2) Hit_CheckWithPlayer(&result, entity);
+    if (entity->state != WITCH_GROUND_PROJECTILE_STATE_BURST) Hit_CheckWithPlayer(&result, entity);
     Anim_Update(entity);
 }
 
@@ -132,10 +169,10 @@ void StudentWitch_UpdateWalk(struct EwramData_EntityData *entity)
     s32 result;
     switch (entity->subState)
     {
-    case 0:
-        entity->subState = 1;
+    case STUDENT_WITCH_WALK_START:
+        entity->subState = STUDENT_WITCH_WALK_WALK;
         /* fall through */
-    case 1:
+    case STUDENT_WITCH_WALK_WALK:
         currentFrame = entity->animStep;
         frame = &entity->animStep;
         switch (currentFrame)
@@ -200,12 +237,12 @@ void StudentWitch_UpdateGroundAttack(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-    case 0:
+    case STUDENT_WITCH_GROUND_ATTACK_START:
         Entity_FaceTarget(entity);
-        entity->subState = 1;
+        entity->subState = STUDENT_WITCH_GROUND_ATTACK_APPROACH;
         entity->ext.studentWitch.timer = 0x78;
         /* fall through */
-    case 1:
+    case STUDENT_WITCH_GROUND_ATTACK_APPROACH:
         switch (entity->animStep)
         {
         case 0: entity->ext.studentWitch.speed = 0xC000; break;
@@ -228,11 +265,11 @@ void StudentWitch_UpdateGroundAttack(struct EwramData_EntityData *entity)
         else if (Target_IsNearEntity(entity, 0x64, 0x3C))
         {
             Anim_StartIndexed(entity, 0xA, 0, 0);
-            entity->subState = 2;
+            entity->subState = STUDENT_WITCH_GROUND_ATTACK_SWING;
             entity->ext.studentWitch.speed = 0;
         }
         break;
-    case 2:
+    case STUDENT_WITCH_GROUND_ATTACK_SWING:
         Entity_Walk(entity, entity->ext.studentWitch.speed, sStudentWitchWalkProfile, 0xC);
         if (entity->animStep > 8)
         {
@@ -250,7 +287,7 @@ void StudentWitch_UpdateGroundAttack(struct EwramData_EntityData *entity)
         if (!(entity->animFlags & 4)) break;
         entity->subState = 3;
         /* fall through */
-    case 3:
+    case STUDENT_WITCH_GROUND_ATTACK_END:
         Anim_StartIndexed(entity, 7, 0, 1);
         entity->state = STUDENT_WITCH_STATE_WALK;
         entity->stage = 0;
@@ -269,16 +306,16 @@ void StudentWitch_UpdateAirAttack(struct EwramData_EntityData *entity)
     s32 timer;
     switch (entity->subState)
     {
-    case 0:
+    case STUDENT_WITCH_AIR_ATTACK_START:
         Entity_FaceTarget(entity);
         Anim_StartIndexed(entity, 8, 0, 1);
         entity->ext.studentWitch.speed = 0x8000;
         entity->velY.whole = -0xC000 - ((RandomNumberGenerator() & 7) << 11);
         entity->accelY.whole = 0x400;
         entity->ext.studentWitch.timer = 0;
-        entity->subState = 1;
+        entity->subState = STUDENT_WITCH_AIR_ATTACK_JUMP;
         /* fall through */
-    case 1:
+    case STUDENT_WITCH_AIR_ATTACK_JUMP:
         timer = (u16)entity->ext.studentWitch.timer + 1;
         entity->ext.studentWitch.timer = timer;
         if (entity->stage == 0)
@@ -300,13 +337,13 @@ void StudentWitch_UpdateAirAttack(struct EwramData_EntityData *entity)
             if (entity->stage == 0 && entity->ext.studentWitch.timer == 0x1E)
             {
                 Anim_StartIndexed(entity, 9, 0, 0);
-                entity->subState = 2;
+                entity->subState = STUDENT_WITCH_AIR_ATTACK_CAST;
             }
         }
         flags = Entity_Walk(entity, entity->ext.studentWitch.speed, sStudentWitchWalkProfile, 0);
-        if (flags & 8) entity->subState = 3;
+        if (flags & 8) entity->subState = STUDENT_WITCH_AIR_ATTACK_LAND;
         break;
-    case 2:
+    case STUDENT_WITCH_AIR_ATTACK_CAST:
         entity->ext.studentWitch.timer++;
         if (entity->stage == 0 && entity->animStep == 6)
         {
@@ -318,12 +355,12 @@ void StudentWitch_UpdateAirAttack(struct EwramData_EntityData *entity)
         if (entity->animFlags & 4)
         {
             Anim_StartIndexed(entity, 8, 0, 1);
-            entity->subState = 1;
+            entity->subState = STUDENT_WITCH_AIR_ATTACK_JUMP;
         }
         flags = Entity_Walk(entity, entity->ext.studentWitch.speed, sStudentWitchWalkProfile, 0);
-        if (flags & 8) entity->subState = 3;
+        if (flags & 8) entity->subState = STUDENT_WITCH_AIR_ATTACK_LAND;
         break;
-    case 3:
+    case STUDENT_WITCH_AIR_ATTACK_LAND:
         Anim_StartIndexed(entity, 7, 0, 1);
         entity->state = STUDENT_WITCH_STATE_WALK;
         entity->stage = 0;
@@ -343,12 +380,12 @@ s32 StudentWitch_UpdateDeath(struct EwramData_EntityData *entity)
     s32 y;
     switch (entity->subState)
     {
-    case 0:
-        entity->subState = 1;
+    case STUDENT_WITCH_DEATH_START:
+        entity->subState = STUDENT_WITCH_DEATH_PARTICLES;
         entity->drawSkip = 1;
         entity->timer = 0x20;
         /* fall through */
-    case 1:
+    case STUDENT_WITCH_DEATH_PARTICLES:
         if (!(entity->timer & 1))
         {
             u32 timer = entity->timer;
@@ -361,9 +398,9 @@ s32 StudentWitch_UpdateDeath(struct EwramData_EntityData *entity)
             }
         }
         if (entity->timer != 0) entity->timer--;
-        else entity->subState = 2;
+        else entity->subState = STUDENT_WITCH_DEATH_BURST;
         break;
-    case 2:
+    case STUDENT_WITCH_DEATH_BURST:
         Witch_SpawnGroundProjectileWide(entity, 0, -0x10, 2);
         return 1;
     }
@@ -403,7 +440,7 @@ void EnemyStudentWitchUpdate(struct EwramData_EntityData *entity)
     if (!outside) Player_TrackEntity(entity);
     if (Enemy_IsStunned(entity))
     {
-        if (entity->state != 4) Hit_CheckWithPlayer(&result, entity);
+        if (entity->state != STUDENT_WITCH_STATE_DEATH) Hit_CheckWithPlayer(&result, entity);
         return;
     }
     switch (entity->state)
@@ -411,13 +448,13 @@ void EnemyStudentWitchUpdate(struct EwramData_EntityData *entity)
     case STUDENT_WITCH_STATE_WALK: StudentWitch_UpdateWalk(entity); break;
     case STUDENT_WITCH_STATE_GROUND_ATTACK: StudentWitch_UpdateGroundAttack(entity); break;
     case STUDENT_WITCH_STATE_AIR_ATTACK: StudentWitch_UpdateAirAttack(entity); break;
-    case 4:
+    case STUDENT_WITCH_STATE_DEATH:
         if (StudentWitch_UpdateDeath(entity)) { EntityDelete(entity); return; }
         break;
     case STUDENT_WITCH_STATE_ANIM_ONLY:
         Anim_Update(entity);
         return;
     }
-    if (entity->state != 4) Hit_CheckWithPlayer(&result, entity);
+    if (entity->state != STUDENT_WITCH_STATE_DEATH) Hit_CheckWithPlayer(&result, entity);
     Entity_AnimateWithBoxes(entity);
 }

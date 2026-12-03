@@ -32,6 +32,7 @@ enum {
     MEDUSA_HEAD_STATE_FLY = 0,
     MEDUSA_HEAD_STATE_IDLE = 1,
     MEDUSA_HEAD_STATE_FRAGMENT_DEATH = 2,
+    MEDUSA_HEAD_STATE_SPAWNER = 3,
     MEDUSA_HEAD_STATE_ANIM_ONLY = 4,
 };
 
@@ -51,9 +52,9 @@ void EnemyMedusaHeadUpdate(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *head;
     s32 x;
 
-    if (entity->state != 3)
+    if (entity->state != MEDUSA_HEAD_STATE_SPAWNER)
     {
-        if (entity->state != 2 && Entity_IsInRect(entity, -16, 0, 272, 176))
+        if (entity->state != MEDUSA_HEAD_STATE_FRAGMENT_DEATH && Entity_IsInRect(entity, -16, 0, 272, 176))
             Player_TrackEntity(entity);
         if (EntityIsOutsideScreen(entity, 4))
         {
@@ -85,7 +86,7 @@ void EnemyMedusaHeadUpdate(struct EwramData_EntityData *entity)
                 parent->ext.medusaHead.childCount--;
         }
         break;
-    case 3:
+    case MEDUSA_HEAD_STATE_SPAWNER:
         entity->posX.whole = 0x780000;
         if ((RandomNumberGenerator() & 0x1F) == 0 && (s32)entity->ext.medusaHead.childCount < entity->spawnParam0)
         {
@@ -156,7 +157,7 @@ void EnemyMedusaHeadCreate(struct EwramData_EntityData *entity)
     entity->hit.flags &= ~HIT_NO_ATTACK;
     if ((s16)(entity->spawnParam1 & 2))
     {
-        entity->state = 3;
+        entity->state = MEDUSA_HEAD_STATE_SPAWNER;
         entity->hidden = 1;
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->hit.flags |= HIT_NO_ATTACK;

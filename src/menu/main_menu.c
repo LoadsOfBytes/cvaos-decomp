@@ -30,6 +30,16 @@
 #include "constants/game_flags.h"
 
 
+/* States of MainMenu (entity->state). */
+enum {
+    MAIN_MENU_STATE_CHOICE = 1,
+    MAIN_MENU_STATE_GAME_START = 2,
+    MAIN_MENU_STATE_DATA_COPY = 4,
+    MAIN_MENU_STATE_DATA_DELETE = 5,
+    MAIN_MENU_STATE_NAME_ENTRY = 6,
+    MAIN_MENU_STATE_SAVE_SELECT = 7,
+};
+
 /**
  * @brief Unreferenced: enable window 0 over (x1..x2, y1..y2) with a pulsing
  * brightness increase outside it.
@@ -799,7 +809,7 @@ void MainMenu_InitEntity(struct EwramData_EntityData *entity)
         }
     }
     entity->updateFunc = EntityUpdateNothing;
-    entity->state = 1;
+    entity->state = MAIN_MENU_STATE_CHOICE;
 }
 
 /**
@@ -1152,7 +1162,7 @@ void MainMenu_InitGameStart(struct EwramData_EntityData *entity)
     }
 
     MainMenu_ShowSlotInfo(entity, (s32) entity->ext.mainMenu.cursor);
-    entity->state = 2;
+    entity->state = MAIN_MENU_STATE_GAME_START;
     entity->ext.mainMenu.blinkPhase = 0;
     entity->ext.mainMenu.blinkTimer = 0;
 }
@@ -1414,7 +1424,7 @@ void MainMenu_InitDataCopy(struct EwramData_EntityData *entity)
     HBlankEffectSetup(160, (s32)(SCREEN_SIZE_Y * 0.95f), 2, REG_BG1VOFS);
     MainMenu_ShowCopySlots(entity, entity->ext.mainMenu.copySource, entity->ext.mainMenu.copyDest);
     MenuText_ClearAndPrint(0x358);
-    entity->state = 4;
+    entity->state = MAIN_MENU_STATE_DATA_COPY;
     entity->stage = 0;
     dst = &gEwramData->hBlankEffect.hBlankBuffer[1 - gEwramData->hBlankEffect.currentBuffer][0x18];
     if (entity->ext.mainMenu.slotEmpty == 0)
@@ -1888,7 +1898,7 @@ void SaveSelect_InitScreen(struct EwramData_EntityData *entity)
     HBlankEffectSetup(160, (s32)(SCREEN_SIZE_Y * 0.65f), 2, REG_BG1VOFS);
     entity->ext.mainMenu.cursor = 0;
     SaveSelect_ShowSlot(entity, 0);
-    entity->state = 7;
+    entity->state = MAIN_MENU_STATE_SAVE_SELECT;
 }
 
 /**
@@ -1998,7 +2008,7 @@ void MainMenu_InitDataDelete(struct EwramData_EntityData *entity)
     HBlankEffectSetup(160, (s32)(SCREEN_SIZE_Y * 0.95f), 2, REG_BG1VOFS);
     MainMenu_ShowSlotInfo(entity, entity->ext.mainMenu.cursor);
     MenuText_ClearAndPrint(0x35A);
-    entity->state = 5;
+    entity->state = MAIN_MENU_STATE_DATA_DELETE;
 }
 
 /**
@@ -2049,7 +2059,7 @@ void MainMenu_OpenNameEntry(struct EwramData_EntityData *entity)
     gDisplayRegisters.bldCnt = BLDCNT_SCREEN_SECOND_TARGET | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL;
     entity->ext.mainMenu.nameCursor = 0;
     entity->ext.mainMenu.cursor = 0;
-    entity->state = 6;
+    entity->state = MAIN_MENU_STATE_NAME_ENTRY;
 }
 
 u8 sDefaultPlayerName[8] = {

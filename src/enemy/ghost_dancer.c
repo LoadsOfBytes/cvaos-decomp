@@ -29,8 +29,10 @@ void GhostDancer_UpdateDeath(struct EwramData_EntityData *);
 
 /* States of GhostDancer (entity->state), named after the update function the dispatcher calls. */
 enum {
+    GHOST_DANCER_STATE_START = 1,
     GHOST_DANCER_STATE_MOVEMENT = 2,
     GHOST_DANCER_STATE_DEATH = 3,
+    GHOST_DANCER_STATE_PREVIEW = 5,
 };
 
 /* States of Skeleton (entity->state), named after the update function the dispatcher calls. */
@@ -40,6 +42,8 @@ enum {
     SKELETON_STATE_IDLE = 2,
     SKELETON_STATE_ATTACK_PREPARATION = 3,
     SKELETON_STATE_THROW = 4,
+    SKELETON_STATE_PREVIEW = 5,
+    SKELETON_STATE_DEATH = 255,
 };
 
 void EnemyGhostDancerCreate(struct EwramData_EntityData *input)
@@ -52,14 +56,14 @@ void EnemyGhostDancerCreate(struct EwramData_EntityData *input)
         u8 flags;
         entity->spriteLayer = 3;
         Enemy_ResetFromTemplate(entity);
-        entity->state = 1;
+        entity->state = GHOST_DANCER_STATE_START;
         entity->stage = 0;
         entity->subState = 0;
         /* The byte temporary retains the original narrowing and provides the
          * zero halfword written below when this test is false. */
         flags = GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW;
         if (flags)
-            entity->state = 5;
+            entity->state = GHOST_DANCER_STATE_PREVIEW;
         else
         {
             entity->ext.ghostDancer.phase = flags;
@@ -120,7 +124,7 @@ u8 GhostDancer_LoadGraphics(struct EwramData_EntityData *entity)
 void EnemyGhostDancerUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    if(entity->state==5)
+    if(entity->state==GHOST_DANCER_STATE_PREVIEW)
     {
         GhostDancer_UpdateBestiaryPreview(entity);
         return;
@@ -169,7 +173,7 @@ void EnemyGhostDancerUpdate(struct EwramData_EntityData *entity)
     }
     switch(entity->state)
     {
-        case 1:
+        case GHOST_DANCER_STATE_START:
         case GHOST_DANCER_STATE_MOVEMENT:
             GhostDancer_UpdateMovement(entity);
             break;
@@ -393,7 +397,7 @@ void EnemySkeletonCreate(struct EwramData_EntityData *entity)
     Anim_Update(entity);
     if (gEwramData->gameState.bestiaryPreview)
     {
-        entity->state = 5;
+        entity->state = SKELETON_STATE_PREVIEW;
         entity->stage = 0;
         entity->subState = 0;
         return;
@@ -442,9 +446,9 @@ void EnemySkeletonUpdate(struct EwramData_EntityData *entity)
     else
         entity->ext.skeleton.spinAngle += 0x708;
     ObjAffine_Set(entity->ext.skeleton.spinAngle, 0x10000, 0x10000, 0, 0, entity->ext.skeleton.affine);
-    if (entity->state == 5)
+    if (entity->state == SKELETON_STATE_PREVIEW)
         Skeleton_UpdateState5Animation(entity);
-    else if (entity->state == 0xFF)
+    else if (entity->state == SKELETON_STATE_DEATH)
         Skeleton_UpdateDeath(entity);
     else if (Enemy_PreUpdate(entity) == 0)
     {

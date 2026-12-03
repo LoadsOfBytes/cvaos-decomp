@@ -26,6 +26,53 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 
+/* States of DevilPart (entity->state). */
+enum {
+    DEVIL_PART_STATE_ATTACHED = 0,
+    DEVIL_PART_STATE_DEATH = 1,
+};
+
+/* entity->subState of Devil_UpdateApproach */
+enum {
+    DEVIL_APPROACH_WAIT_FOR_TARGET = 0,
+    DEVIL_APPROACH_FLY_TO_POINT = 1,
+    DEVIL_APPROACH_START_RISE = 2,
+    DEVIL_APPROACH_RISE = 3,
+    DEVIL_APPROACH_BRAKE = 4,
+    DEVIL_APPROACH_AMBUSH_WAIT = 10,
+    DEVIL_APPROACH_AMBUSH_BLINK = 11,
+    DEVIL_APPROACH_AMBUSH_APPEAR = 12,
+    DEVIL_APPROACH_AMBUSH_OPEN_WINGS = 13,
+    DEVIL_APPROACH_AMBUSH_WINGS = 14,
+    DEVIL_APPROACH_AMBUSH_END = 15,
+};
+
+/* entity->subState of Devil_UpdateAttack */
+enum {
+    DEVIL_ATTACK_CHOOSE = 0,
+    DEVIL_ATTACK_THROW_LIFT = 1,
+    DEVIL_ATTACK_THROW = 2,
+    DEVIL_ATTACK_THROW_HOLD = 3,
+    DEVIL_ATTACK_THROW_LOWER = 4,
+    DEVIL_ATTACK_THROW_SETTLE = 5,
+    DEVIL_ATTACK_THROW_END = 6,
+    DEVIL_ATTACK_BREATH_LIFT = 10,
+    DEVIL_ATTACK_BREATH = 11,
+    DEVIL_ATTACK_BREATH_HOLD = 12,
+    DEVIL_ATTACK_BREATH_LOWER = 13,
+    DEVIL_ATTACK_BREATH_SETTLE = 14,
+    DEVIL_ATTACK_BREATH_END = 15,
+};
+
+/* entity->subState of Devil_UpdateHover */
+enum {
+    DEVIL_HOVER_START = 0,
+    DEVIL_HOVER_SETTLE_DOWN = 1,
+    DEVIL_HOVER_SWING_UP = 2,
+    DEVIL_HOVER_SETTLE_UP = 3,
+    DEVIL_HOVER_SWING_DOWN = 4,
+};
+
 /* Aim at the room X of the target plus offset. */
 static inline void Devil_SetTargetX(struct EwramData_EntityData *entity, struct BgLayerState *bg, s32 offset)
 {
@@ -76,11 +123,11 @@ void EnemyDevilUpdate(struct EwramData_EntityData *entity)
     struct HitResult result;
     u8 previous;
 
-    if (entity->state != 2 && Entity_IsInRect(entity, -16, 0, 272, 176))
+    if (entity->state != DEVIL_STATE_FRAGMENT_DEATH && Entity_IsInRect(entity, -16, 0, 272, 176))
         Player_TrackEntity(entity);
     if (Enemy_IsStunned(entity))
     {
-        if (entity->state != 2 && (s8)entity->ext.devil.intangible == 0)
+        if (entity->state != DEVIL_STATE_FRAGMENT_DEATH && (s8)entity->ext.devil.intangible == 0)
             Hit_CheckWithPlayer(&result, entity);
         return;
     }
@@ -103,7 +150,7 @@ void EnemyDevilUpdate(struct EwramData_EntityData *entity)
     Anim_Update(entity);
     if (previous != entity->animFrame)
         Entity_UpdateBoxes(entity);
-    if (entity->state != 2 && (s8)entity->ext.devil.intangible == 0)
+    if (entity->state != DEVIL_STATE_FRAGMENT_DEATH && (s8)entity->ext.devil.intangible == 0)
         Hit_CheckWithPlayer(&result, entity);
 }
 
@@ -250,7 +297,7 @@ void EnemyDevilCreate(struct EwramData_EntityData *entity)
     Devil_ResetPartAngles(entity, 7);
     Entity_UpdateBoxes(entity);
     entity->state = frozen;
-    entity->subState = 10;
+    entity->subState = DEVIL_APPROACH_AMBUSH_WAIT;
     entity->hidden = 1;
     entity->ext.joint.hurtMask = 0x88;
     entity->ext.devil.intangible = 1;
@@ -329,7 +376,7 @@ void Devil_UpdateApproach(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-    case 0:
+    case DEVIL_APPROACH_WAIT_FOR_TARGET:
         entity->flipX = Entity_IsTargetRight(entity);
         if (!Target_IsInRect((s16)(entity->posX.part16.integer - 0x50), (s16)(entity->posY.part16.integer - 0x50), 0xA0, 0xA0)
             && !Enemy_IsDamaged(entity))
@@ -351,7 +398,7 @@ void Devil_UpdateApproach(struct EwramData_EntityData *entity)
         DevilPart_Attach(entity, 6, 4, 0xA00, 0xD0000);
         DevilPart_Attach(entity, 7, 6, 0x800, 0xB0000);
         break;
-    case 1:
+    case DEVIL_APPROACH_FLY_TO_POINT:
     {
         s32 done;
         s32 d;
@@ -387,7 +434,7 @@ void Devil_UpdateApproach(struct EwramData_EntityData *entity)
         DEVIL_WINGS(entity)
         break;
     }
-    case 2:
+    case DEVIL_APPROACH_START_RISE:
         entity->flipX = Entity_IsTargetRight(entity);
         if (entity->flipX)
             entity->accelX.whole = -0x800;
@@ -396,7 +443,7 @@ void Devil_UpdateApproach(struct EwramData_EntityData *entity)
         entity->accelY.whole = -0x800;
         entity->subState++;
         entity->ext.devil.timer = 0;
-    case 3:
+    case DEVIL_APPROACH_RISE:
         entity->flipX = Entity_IsTargetRight(entity);
         EntityAccelerateAndMove(entity, 0x20000);
         if (entity->ext.devil.timer++ > 0x1D)
@@ -406,13 +453,13 @@ void Devil_UpdateApproach(struct EwramData_EntityData *entity)
         }
         DEVIL_WINGS(entity)
         break;
-    case 4:
+    case DEVIL_APPROACH_BRAKE:
         EntityDampVelocityX(entity, 0x18);
         EntityDampVelocityY(entity, 0x18);
         EntityMove(entity);
         if (entity->ext.devil.timer++ > 0x1D)
         {
-            entity->subState = 1;
+            entity->subState = DEVIL_APPROACH_FLY_TO_POINT;
             if (entity->flipX)
                 Devil_SetTargetX(entity, bg, -0x280000);
             else
@@ -422,7 +469,7 @@ void Devil_UpdateApproach(struct EwramData_EntityData *entity)
         }
         DEVIL_WINGS(entity)
         break;
-    case 10:
+    case DEVIL_APPROACH_AMBUSH_WAIT:
         entity->flipX = Entity_IsTargetRight(entity);
         entity->ext.devil.intangible = 1;
         if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x50), (s16)(entity->posY.part16.integer - 0x50), 0xA0, 0xA0))
@@ -432,7 +479,7 @@ void Devil_UpdateApproach(struct EwramData_EntityData *entity)
             PlaySong(SE_ENEMY_DEATH);
         }
         break;
-    case 11:
+    case DEVIL_APPROACH_AMBUSH_BLINK:
     {
         s32 r = Entity_GetVisibilityPattern(entity->timer);
 
@@ -454,7 +501,7 @@ void Devil_UpdateApproach(struct EwramData_EntityData *entity)
         DevilPart_Attach(entity, 6, 4, 0x18000, 0xD0000);
         DevilPart_Attach(entity, 7, 6, 0x18000, 0xB0000);
         break;
-    case 12:
+    case DEVIL_APPROACH_AMBUSH_APPEAR:
         entity->flipX = Entity_IsTargetRight(entity);
         Devil_UpdateAllParts(entity);
         if ((s8)--entity->timer > 0)
@@ -468,7 +515,7 @@ void Devil_UpdateApproach(struct EwramData_EntityData *entity)
         DevilPart_Attach(entity, 6, 4, 0, 0xD0000);
         DevilPart_Attach(entity, 7, 6, 0, 0xB0000);
         break;
-    case 13:
+    case DEVIL_APPROACH_AMBUSH_OPEN_WINGS:
         entity->flipX = Entity_IsTargetRight(entity);
         Devil_UpdateAllParts(entity);
         if ((s8)--entity->timer > 0)
@@ -483,7 +530,7 @@ void Devil_UpdateApproach(struct EwramData_EntityData *entity)
         DevilPart_Attach(entity, 6, 4, 0x15600, 0xD0000);
         DevilPart_Attach(entity, 7, 6, 0x13800, 0xB0000);
         break;
-    case 14:
+    case DEVIL_APPROACH_AMBUSH_WINGS:
         entity->flipX = Entity_IsTargetRight(entity);
         Devil_UpdateAllParts(entity);
         if ((s8)--entity->timer <= 2)
@@ -492,14 +539,14 @@ void Devil_UpdateApproach(struct EwramData_EntityData *entity)
             entity->subState++;
         }
         break;
-    case 15:
+    case DEVIL_APPROACH_AMBUSH_END:
         entity->flipX = Entity_IsTargetRight(entity);
         Devil_UpdateAllParts(entity);
         if ((s8)--entity->timer > 0)
             break;
         Devil_SaveParts(entity);
         entity->timer = 0x16;
-        entity->subState = 1;
+        entity->subState = DEVIL_APPROACH_FLY_TO_POINT;
         if (entity->flipX)
             Devil_SetTargetX(entity, bg, -0x280000);
         else
@@ -540,7 +587,7 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-    case 0:
+    case DEVIL_ATTACK_CHOOSE:
         if (entity->enemyId != ENEMY_ID_DEVIL && (RandomNumberGenerator() & 0x7F) > 0x40)
         {
             entity->ext.joint.pose = 4;
@@ -552,7 +599,7 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
             DevilPart_Attach(entity, 5, 4, 0x18000, 0xA0000);
             DevilPart_Attach(entity, 6, 4, 0x18000, 0xD0000);
             DevilPart_Attach(entity, 7, 6, 0x18000, 0xB0000);
-            entity->subState = 10;
+            entity->subState = DEVIL_ATTACK_BREATH_LIFT;
             EntityDampVelocityX(entity, 0x18);
             EntityDampVelocityY(entity, 0x10);
             EntityMove(entity);
@@ -568,7 +615,7 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
         DevilPart_Attach(entity, 6, 4, 0x16000, 0xD0000);
         DevilPart_Attach(entity, 7, 6, 0x11000, 0xB0000);
         entity->subState++;
-    case 1:
+    case DEVIL_ATTACK_THROW_LIFT:
         DevilStep(entity);
         if ((s8)--entity->timer <= 2)
         {
@@ -576,7 +623,7 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
             entity->subState++;
         }
         break;
-    case 2:
+    case DEVIL_ATTACK_THROW:
         DevilStep(entity);
         if ((s8)--entity->timer > 0)
             break;
@@ -591,7 +638,7 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
         DevilPart_Attach(entity, 6, 4, 0x18000, 0xD0000);
         DevilPart_Attach(entity, 7, 6, 0x18000, 0xB0000);
         break;
-    case 3:
+    case DEVIL_ATTACK_THROW_HOLD:
         DevilStep(entity);
         if ((s8)--entity->timer <= 0)
         {
@@ -599,7 +646,7 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
             entity->subState++;
         }
         break;
-    case 4:
+    case DEVIL_ATTACK_THROW_LOWER:
         DevilStep(entity);
         if ((s8)--entity->timer > 0)
             break;
@@ -614,14 +661,14 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
         DevilPart_Attach(entity, 6, 4, 0x15600, 0xD0000);
         DevilPart_Attach(entity, 7, 6, 0x13800, 0xB0000);
         break;
-    case 6:
+    case DEVIL_ATTACK_THROW_END:
         DevilStep(entity);
         if ((s8)--entity->timer > 0)
             break;
         Devil_SaveParts(entity);
         entity->timer = 0x16;
         entity->state = DEVIL_STATE_APPROACH;
-        entity->subState = 2;
+        entity->subState = DEVIL_APPROACH_START_RISE;
         entity->stage = 0;
         entity->ext.joint.pose = 1;
         entity->ext.devil.speed = 0;
@@ -637,7 +684,7 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
         DevilPart_Attach(entity, 6, 4, 0xA00, 0xD0000);
         DevilPart_Attach(entity, 7, 6, 0x800, 0xB0000);
         break;
-    case 10:
+    case DEVIL_ATTACK_BREATH_LIFT:
         DevilStep(entity);
         if ((s8)--entity->timer <= 2)
         {
@@ -646,7 +693,7 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
             entity->stage = 0;
         }
         break;
-    case 11:
+    case DEVIL_ATTACK_BREATH:
         DevilStep(entity);
         if (entity->stage == 0 && entity->animDone)
         {
@@ -683,7 +730,7 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
         DevilPart_Attach(entity, 6, 4, 0x18000, 0xD0000);
         DevilPart_Attach(entity, 7, 6, 0x18000, 0xB0000);
         break;
-    case 12:
+    case DEVIL_ATTACK_BREATH_HOLD:
         DevilStep(entity);
         if ((s8)--entity->timer <= 0)
         {
@@ -691,7 +738,7 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
             entity->subState++;
         }
         break;
-    case 13:
+    case DEVIL_ATTACK_BREATH_LOWER:
         DevilStep(entity);
         if ((s8)--entity->timer > 0)
             break;
@@ -706,8 +753,8 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
         DevilPart_Attach(entity, 6, 4, 0x15600, 0xD0000);
         DevilPart_Attach(entity, 7, 6, 0x13800, 0xB0000);
         break;
-    case 5:
-    case 14:
+    case DEVIL_ATTACK_THROW_SETTLE:
+    case DEVIL_ATTACK_BREATH_SETTLE:
         DevilStep(entity);
         if ((s8)--entity->timer <= 2)
         {
@@ -715,14 +762,14 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
             entity->subState++;
         }
         break;
-    case 15:
+    case DEVIL_ATTACK_BREATH_END:
         DevilStep(entity);
         if ((s8)--entity->timer > 0)
             break;
         Devil_SaveParts(entity);
         entity->timer = 0x16;
         entity->state = DEVIL_STATE_APPROACH;
-        entity->subState = 1;
+        entity->subState = DEVIL_APPROACH_FLY_TO_POINT;
         entity->ext.joint.pose = 1;
         entity->ext.devil.speed = 0;
         if (entity->flipX)
@@ -751,7 +798,7 @@ void Devil_UpdateHover(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-    case 0:
+    case DEVIL_HOVER_START:
         entity->subState++;
         Anim_StartIndexed(entity, entity->animScriptIndex + 1, 0, 1);
         entity->timer = 0x16;
@@ -764,7 +811,7 @@ void Devil_UpdateHover(struct EwramData_EntityData *entity)
         DevilPart_Attach(entity, 6, 4, 0xA00, 0xD0000);
         DevilPart_Attach(entity, 7, 6, 0x800, 0xB0000);
         break;
-    case 2:
+    case DEVIL_HOVER_SWING_UP:
         Devil_UpdateAllParts(entity);
         if ((s8)--entity->timer > 0)
             break;
@@ -778,8 +825,8 @@ void Devil_UpdateHover(struct EwramData_EntityData *entity)
         DevilPart_Attach(entity, 6, 4, -0xA00, 0xD0000);
         DevilPart_Attach(entity, 7, 6, -0x800, 0xB0000);
         break;
-    case 1:
-    case 3:
+    case DEVIL_HOVER_SETTLE_DOWN:
+    case DEVIL_HOVER_SETTLE_UP:
         Devil_UpdateAllParts(entity);
         if ((s8)--entity->timer <= 2)
         {
@@ -787,12 +834,12 @@ void Devil_UpdateHover(struct EwramData_EntityData *entity)
             entity->subState++;
         }
         break;
-    case 4:
+    case DEVIL_HOVER_SWING_DOWN:
         Devil_UpdateAllParts(entity);
         if ((s8)--entity->timer > 0)
             break;
         entity->timer = 0x16;
-        entity->subState = 1;
+        entity->subState = DEVIL_HOVER_SETTLE_DOWN;
         entity->ext.joint.pose = 1;
         Devil_RestoreParts(entity);
         DevilPart_Attach(entity, 1, 0, -0xA00, 0xA0000);
@@ -941,7 +988,7 @@ static inline void Devil_ApplyResolvedDamage(struct EwramData_EntityData *owner,
         PlaySong(0x72);
         owner->palette = owner->basePalette;
         owner->timer = 40;
-        owner->state = 2;
+        owner->state = DEVIL_STATE_FRAGMENT_DEATH;
         owner->subState = 0;
     }
 }
@@ -987,7 +1034,7 @@ void DevilPart_Update(struct EwramData_EntityData *entity)
     s32 y;
 
     memcpy(timers, sDevilPartTimers, sizeof(timers));
-    if (entity->state == 0)
+    if (entity->state == DEVIL_PART_STATE_ATTACHED)
     {
         if (parent != NULL && parent->updateFunc != NULL
             && parent->enemyId == entity->enemyId)
@@ -1012,9 +1059,9 @@ void DevilPart_Update(struct EwramData_EntityData *entity)
             {
                 entity->velX.whole = parts[entity->ext.jointPart.index].rotationAngle;
             }
-            if (parent->state == 2)
+            if (parent->state == DEVIL_STATE_FRAGMENT_DEATH)
             {
-                entity->state = 1;
+                entity->state = DEVIL_PART_STATE_DEATH;
                 entity->subState = 0;
                 entity->ext.devilPart.angle = entity->velX.whole;
                 entity->timer = timers[entity->ext.jointPart.index];

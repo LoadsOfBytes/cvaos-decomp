@@ -28,6 +28,7 @@
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "constants/entity_states.h"
 
 /* KillerMantle_UpdateHover (state 1 of the enemy created at 0x080BB70C); only matches without -f2003-patch
  * (NO_2003_PATCH_SRCS in ../Makefile). (Target_IsNearEntity test through an inline with two
@@ -43,6 +44,77 @@ void CockatriceFamilyAttack_DamagePlayerOnContact(struct EwramData_EntityData *e
 void KillerMantle_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
 void CockatriceFamily_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
 
+/* entity->subState of KillerMantle_UpdateHover */
+enum {
+    KILLER_MANTLE_HOVER_START = 0,
+    KILLER_MANTLE_HOVER_RISE = 1,
+    KILLER_MANTLE_HOVER_SWAY = 2,
+};
+
+/* entity->subState of KillerMantle_UpdateJumpAttack */
+enum {
+    KILLER_MANTLE_JUMP_START = 0,
+    KILLER_MANTLE_JUMP_CROUCH = 1,
+    KILLER_MANTLE_JUMP_JUMP = 2,
+    KILLER_MANTLE_JUMP_LAND = 3,
+};
+
+/* entity->subState of KillerMantle_UpdateDeath */
+enum {
+    KILLER_MANTLE_DEATH_START = 0,
+    KILLER_MANTLE_DEATH_BURST = 1,
+};
+
+/* States of CockatriceFamily (entity->state). */
+enum {
+    COCKATRICE_FAMILY_STATE_PATROL = 0,
+    COCKATRICE_FAMILY_STATE_ATTACK = 1,
+    COCKATRICE_FAMILY_STATE_DEATH = 2,
+    COCKATRICE_FAMILY_STATE_PREVIEW = 3,
+};
+
+/* States of CockatriceFamilyPart (entity->state). */
+enum {
+    COCKATRICE_FAMILY_PART_STATE_INIT = 0,
+    COCKATRICE_FAMILY_PART_STATE_FOLLOW = 1,
+    COCKATRICE_FAMILY_PART_STATE_DEATH = 2,
+    COCKATRICE_FAMILY_PART_STATE_DELETE = 3,
+};
+
+/* States of CockatriceFamilyAttackEffect (entity->state). */
+enum {
+    COCKATRICE_FAMILY_ATTACK_EFFECT_STATE_INIT = 0,
+    COCKATRICE_FAMILY_ATTACK_EFFECT_STATE_GROW = 1,
+    COCKATRICE_FAMILY_ATTACK_EFFECT_STATE_DELETE = 2,
+};
+
+/* entity->subState of CockatriceFamily_UpdatePatrol */
+enum {
+    COCKATRICE_FAMILY_PATROL_START = 0,
+    COCKATRICE_FAMILY_PATROL_WALK = 1,
+};
+
+/* entity->subState of CockatriceFamily_UpdateAttack */
+enum {
+    COCKATRICE_FAMILY_ATTACK_START = 0,
+    COCKATRICE_FAMILY_ATTACK_WALK = 1,
+    COCKATRICE_FAMILY_ATTACK_SPAWN = 2,
+    COCKATRICE_FAMILY_ATTACK_WAIT = 3,
+};
+
+/* entity->subState of CockatriceFamily_UpdateDeath */
+enum {
+    COCKATRICE_FAMILY_DEATH_START = 0,
+    COCKATRICE_FAMILY_DEATH_BURN = 1,
+    COCKATRICE_FAMILY_DEATH_DONE = 2,
+};
+
+/* States of Death (entity->state). */
+enum {
+    DEATH_STATE_DASH_ATTACK = 4,
+    DEATH_STATE_DEATH = 7,
+};
+
 /**
  * @brief BB2D4 | Hover (state 1): sprite 1, then sprite 2 with a random
  * speed factor unk_4F8 (0x100..0x1FF). Sways back and forth (sine of the
@@ -56,8 +128,10 @@ static inline u32 InRange(struct EwramData_EntityData *e) { if (Target_IsNearEnt
 
 /* States of KillerMantle (entity->state), named after the update function the dispatcher calls. */
 enum {
+    KILLER_MANTLE_STATE_WAIT_FOR_TARGET = 0,
     KILLER_MANTLE_STATE_HOVER = 1,
     KILLER_MANTLE_STATE_JUMP_ATTACK = 2,
+    KILLER_MANTLE_STATE_DEATH = 3,
     KILLER_MANTLE_STATE_ANIM_ONLY = 4,
 };
 
@@ -68,7 +142,7 @@ void KillerMantle_UpdateHover(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-        case 0:
+        case KILLER_MANTLE_HOVER_START:
             Anim_StartIndexed(entity, 1, 0, 0);
             {
                 u8 one = 1;
@@ -78,14 +152,14 @@ void KillerMantle_UpdateHover(struct EwramData_EntityData *entity)
                 entity->ext.killerMantle.swayFrame = 0;
                 entity->subState = one;
             }
-        case 1:
+        case KILLER_MANTLE_HOVER_RISE:
             if (!(entity->animFlags & 4))
                 break;
             Anim_StartIndexed(entity, 2, 0, 0);
-            entity->subState = 2;
+            entity->subState = KILLER_MANTLE_HOVER_SWAY;
             entity->ext.killerMantle.speed = RandomNumberGenerator() % 256 + 0x100;
             break;
-        case 2:
+        case KILLER_MANTLE_HOVER_SWAY:
             entity->ext.killerMantle.swayFrame++;
             entity->accelY.whole = Sin(entity->ext.killerMantle.swayFrame << 11) / 48;
             speed = entity->ext.killerMantle.speed * (Sin(entity->ext.killerMantle.swayFrame * 3 << 8) / 256);
@@ -148,15 +222,15 @@ void KillerMantle_UpdateJumpAttack(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-        case 0:
+        case KILLER_MANTLE_JUMP_START:
             Entity_FaceTarget(entity);
             Anim_StartIndexed(entity, 3, 0, 0);
             entity->ext.killerMantle.flags |= 1;
-            entity->subState = 1;
-        case 1:
+            entity->subState = KILLER_MANTLE_JUMP_CROUCH;
+        case KILLER_MANTLE_JUMP_CROUCH:
             if (!(entity->animFlags & 4))
                 break;
-            entity->subState = 2;
+            entity->subState = KILLER_MANTLE_JUMP_JUMP;
             Anim_StartIndexed(entity, 4, 0, 0);
             entity->velY.whole = RandomSigned(0x2000) - 0x1A000;
             entity->accelY.whole = 0x1000;
@@ -164,7 +238,7 @@ void KillerMantle_UpdateJumpAttack(struct EwramData_EntityData *entity)
             entity->hit.flags &= ~HIT_NO_ATTACK;
             PlaySong(SE_THROW);
             break;
-        case 2:
+        case KILLER_MANTLE_JUMP_JUMP:
             if (entity->ext.killerMantle.speed > 0)
                 entity->ext.killerMantle.speed -= 0x2000;
             Entity_Walk(entity, entity->ext.killerMantle.speed, sKillerMantleWalkProfile, 0);
@@ -178,10 +252,10 @@ void KillerMantle_UpdateJumpAttack(struct EwramData_EntityData *entity)
             }
             entity->hit.flags |= HIT_NO_ATTACK;
             entity->ext.killerMantle.flags &= ~1;
-            entity->subState = 3;
+            entity->subState = KILLER_MANTLE_JUMP_LAND;
             Anim_StartIndexed(entity, 5, 0, 0);
             break;
-        case 3:
+        case KILLER_MANTLE_JUMP_LAND:
             if (entity->ext.killerMantle.speed > 0)
                 entity->ext.killerMantle.speed -= 0x1000;
             Entity_Walk(entity, entity->ext.killerMantle.speed, sKillerMantleWalkProfile, 0);
@@ -209,11 +283,11 @@ s32 KillerMantle_UpdateDeath(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-        case 0:
+        case KILLER_MANTLE_DEATH_START:
             Anim_StartIndexed(entity, 6, 0, 0);
-            entity->subState = 1;
+            entity->subState = KILLER_MANTLE_DEATH_BURST;
             PlaySong(0x6D);
-        case 1:
+        case KILLER_MANTLE_DEATH_BURST:
             timer = entity->timer + 1;
             entity->timer = timer;
             if (!(timer & 3))
@@ -272,7 +346,7 @@ void EnemyKillerMantleCreate(struct EwramData_EntityData *entity)
         ENTITY_OWNER(child) = entity;
     }
     entity->scrollWithBg = 1;
-    entity->state = 0;
+    entity->state = KILLER_MANTLE_STATE_WAIT_FOR_TARGET;
 }
 
 /**
@@ -286,7 +360,7 @@ void KillerMantle_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *
     {
         Enemy_DropRewards(entity);
         entity->palette = entity->basePalette;
-        entity->state = 3;
+        entity->state = KILLER_MANTLE_STATE_DEATH;
         entity->stage = 0;
         entity->subState = 0;
     }
@@ -305,7 +379,7 @@ void EnemyKillerMantleUpdate(struct EwramData_EntityData *entity)
         return;
     switch (entity->state)
     {
-        case 0:
+        case KILLER_MANTLE_STATE_WAIT_FOR_TARGET:
             if (Target_IsNearEntity(entity, 0xDC, 0xA0))
             {
                 entity->state = KILLER_MANTLE_STATE_HOVER;
@@ -319,7 +393,7 @@ void EnemyKillerMantleUpdate(struct EwramData_EntityData *entity)
         case KILLER_MANTLE_STATE_JUMP_ATTACK:
             KillerMantle_UpdateJumpAttack(entity);
             break;
-        case 3:
+        case KILLER_MANTLE_STATE_DEATH:
             if (KillerMantle_UpdateDeath(entity))
             {
                 EntityDelete(entity);
@@ -363,7 +437,7 @@ void CockatriceFamilyPart_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case COCKATRICE_FAMILY_PART_STATE_INIT:
             if (!Entity_LoadGraphics(entity, sCockatriceFamilyGfx, sCockatriceFamilyPalette, parent->ext.cockatrice.paletteSlot, sCockatriceFamilySpriteSheet))
             {
                 EntityDelete(entity);
@@ -381,20 +455,20 @@ void CockatriceFamilyPart_Update(struct EwramData_EntityData *entity)
             entity->spriteLayer = parent->spriteLayer;
             entity->ext.cockatricePart.scaleX = 0x10000;
             entity->ext.cockatricePart.amplitude = 8;
-            entity->state = 1;
-        case 1:
+            entity->state = COCKATRICE_FAMILY_PART_STATE_FOLLOW;
+        case COCKATRICE_FAMILY_PART_STATE_FOLLOW:
             CockatriceFamilyPart_FollowOwner(entity, parent);
-            if (parent->state == 2)
-                entity->state = 2;
+            if (parent->state == COCKATRICE_FAMILY_STATE_DEATH)
+                entity->state = COCKATRICE_FAMILY_PART_STATE_DEATH;
             if (gEwramData->gameState.timeStopTimer == 0)
                 entity->ext.cockatricePart.phase -= 0x2B0;
             break;
-        case 2:
+        case COCKATRICE_FAMILY_PART_STATE_DEATH:
             CockatriceFamilyPart_FollowOwner(entity, parent);
             entity->ext.cockatricePart.phase -= 0x17B0;
             entity->ext.cockatricePart.amplitude = 16;
             break;
-        case 3:
+        case COCKATRICE_FAMILY_PART_STATE_DELETE:
             ObjAffine_Free(entity->affineIndex);
             EntityDelete(entity);
             return;
@@ -408,7 +482,7 @@ void CockatriceFamilyPart_Update(struct EwramData_EntityData *entity)
     entity->ext.cockatricePart.scaleX = (Sin(entity->ext.cockatricePart.phase + 0x2000) << 13 >> 16) + 0xE000;
     entity->palette = parent->palette;
     if (parent->ext.cockatrice.deathFlags & 1)
-        entity->state = 3;
+        entity->state = COCKATRICE_FAMILY_PART_STATE_DELETE;
     ObjAffine_Set(entity->ext.cockatricePart.angle, entity->ext.cockatricePart.scaleX, 0x10000, entity->flipX, 0,
                  entity->affineIndex);
 }
@@ -428,7 +502,7 @@ void CockatriceFamilyAttack_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case COCKATRICE_FAMILY_ATTACK_EFFECT_STATE_INIT:
             if (!Entity_LoadGraphics(entity, sCockatriceFamilyGfx, sCockatriceFamilyPalette, parent->ext.cockatrice.paletteSlot, sCockatriceFamilySpriteSheet))
             {
                 EntityDelete(entity);
@@ -458,9 +532,9 @@ void CockatriceFamilyAttack_Update(struct EwramData_EntityData *entity)
             HitBox_SetAttackRaw(entity, HITBOX(-68, 12, 68, 16));
             entity->hit.flags |= HIT_NO_DAMAGE;
             entity->objMode = 1;
-            entity->state = 1;
+            entity->state = COCKATRICE_FAMILY_ATTACK_EFFECT_STATE_GROW;
             Sound_PlayTracked(0x65);
-        case 1:
+        case COCKATRICE_FAMILY_ATTACK_EFFECT_STATE_GROW:
             entity->ext.cockatriceBeam.frame++;
             entity->ext.cockatriceBeam.scaleY = Sin(entity->ext.cockatriceBeam.frame << 10);
             if (entity->ext.cockatriceBeam.frame <= 15)
@@ -473,7 +547,7 @@ void CockatriceFamilyAttack_Update(struct EwramData_EntityData *entity)
                 Hit_CheckWithPlayer(&result, entity);
             if (entity->ext.cockatriceBeam.frame <= 31)
                 break;
-        case 2:
+        case COCKATRICE_FAMILY_ATTACK_EFFECT_STATE_DELETE:
             Sound_StopTracked(0x65);
             ObjAffine_Free(entity->affineIndex);
             EntityDelete(entity);
@@ -505,9 +579,9 @@ void CockatriceFamily_UpdatePatrol(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-    case 0:
-        entity->subState = 1;
-    case 1:
+    case COCKATRICE_FAMILY_PATROL_START:
+        entity->subState = COCKATRICE_FAMILY_PATROL_WALK;
+    case COCKATRICE_FAMILY_PATROL_WALK:
     {
         u8 frame = (entity->animStep + 1) % 8;
         s32 offset = FrameOffset(frame);
@@ -527,7 +601,7 @@ void CockatriceFamily_UpdatePatrol(struct EwramData_EntityData *entity)
         }
         if (Target_IsNearEntity(entity, 240, 100) || Enemy_IsDamaged(entity))
         {
-            entity->state = 1;
+            entity->state = COCKATRICE_FAMILY_STATE_ATTACK;
             entity->stage = 0;
             entity->subState = 0;
         }
@@ -558,9 +632,9 @@ void CockatriceFamily_UpdateAttack(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-        case 0:
-            entity->subState = 1;
-        case 1:
+        case COCKATRICE_FAMILY_ATTACK_START:
+            entity->subState = COCKATRICE_FAMILY_ATTACK_WALK;
+        case COCKATRICE_FAMILY_ATTACK_WALK:
             frame = (entity->animStep + 1) % 8;
             speed = CockatriceFamily_GetWalkSpeed(frame);
             if (frame > 4)
@@ -572,13 +646,13 @@ void CockatriceFamily_UpdateAttack(struct EwramData_EntityData *entity)
                 attack = Entity_IsTargetInFrontWithin(entity, 119);
                 if (attack && !(gEwramData->playerStatus.statusEffects & 4))
                 {
-                    entity->subState = 2;
+                    entity->subState = COCKATRICE_FAMILY_ATTACK_SPAWN;
                     Anim_StartIndexed(entity, 1, 0, 0);
                 }
                 Entity_FaceTarget(entity);
             }
             break;
-        case 2:
+        case COCKATRICE_FAMILY_ATTACK_SPAWN:
             if (entity->animStep == 10 && entity->animTimer == 0 && (child = Entity_CreateObject(CockatriceFamilyAttack_Update)) != NULL)
             {
                 ENTITY_OWNER(child) = entity;
@@ -588,10 +662,10 @@ void CockatriceFamily_UpdateAttack(struct EwramData_EntityData *entity)
             if (entity->animFlags & 4)
             {
                 entity->timer = 0x20;
-                entity->subState = 3;
+                entity->subState = COCKATRICE_FAMILY_ATTACK_WAIT;
             }
             break;
-        case 3:
+        case COCKATRICE_FAMILY_ATTACK_WAIT:
         {
             u8 raw = entity->timer;
             s8 timer = raw;
@@ -622,12 +696,12 @@ s32 CockatriceFamily_UpdateDeath(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-        case 0:
+        case COCKATRICE_FAMILY_DEATH_START:
             Sound_StopTracked(0x65);
             Anim_StartIndexed(entity, 2, 0, 1);
             entity->timer = 0x40;
-            entity->subState = 1;
-        case 1:
+            entity->subState = COCKATRICE_FAMILY_DEATH_BURN;
+        case COCKATRICE_FAMILY_DEATH_BURN:
             entity->velY.whole -= 0x6000;
             entity->velX.whole += 0x3A00;
             if (!(entity->timer & 7))
@@ -652,10 +726,10 @@ s32 CockatriceFamily_UpdateDeath(struct EwramData_EntityData *entity)
                 entity->timer--;
                 break;
             }
-            entity->subState = 2;
+            entity->subState = COCKATRICE_FAMILY_DEATH_DONE;
             entity->ext.cockatrice.deathFlags |= 1;
             break;
-        case 2:
+        case COCKATRICE_FAMILY_DEATH_DONE:
             return 1;
     }
     return 0;
@@ -688,14 +762,14 @@ void CockatriceFamily_Create(struct EwramData_EntityData *entity, s32 paletteSlo
     }
     if (gEwramData->gameState.bestiaryPreview)
     {
-        entity->state = 3;
+        entity->state = COCKATRICE_FAMILY_STATE_PREVIEW;
         return;
     }
     Hit_Enable(entity, 8, Enemy_OnContact, CockatriceFamily_OnHit);
     Entity_UpdateBoxes(entity);
     Entity_SnapToGround(entity);
     entity->posY.part16.integer++;
-    entity->state = 0;
+    entity->state = COCKATRICE_FAMILY_STATE_PATROL;
 }
 
 /**
@@ -709,7 +783,7 @@ void CockatriceFamily_OnHit(struct EwramData_EntityData *entity, s32 attacker, u
     {
         Enemy_DropRewards(entity);
         entity->palette = entity->basePalette;
-        entity->state = 2;
+        entity->state = COCKATRICE_FAMILY_STATE_DEATH;
         entity->stage = 0;
         entity->subState = 0;
     }
@@ -772,7 +846,7 @@ void EnemyCockatriceUpdate(struct EwramData_EntityData *entity)
     struct HitResult result;
 
     Entity_HideAboveY(entity, -0x20);
-    if (entity->state != 2)
+    if (entity->state != COCKATRICE_FAMILY_STATE_DEATH)
     {
         if (EntityIsOutsideScreen(entity, 6))
             return;
@@ -784,24 +858,24 @@ void EnemyCockatriceUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-        case 0:
+        case COCKATRICE_FAMILY_STATE_PATROL:
             CockatriceFamily_UpdatePatrol(entity);
             break;
-        case 1:
+        case COCKATRICE_FAMILY_STATE_ATTACK:
             CockatriceFamily_UpdateAttack(entity);
             break;
-        case 2:
+        case COCKATRICE_FAMILY_STATE_DEATH:
             if (CockatriceFamily_UpdateDeath(entity))
             {
                 EntityDelete(entity);
                 return;
             }
             break;
-        case 3:
+        case COCKATRICE_FAMILY_STATE_PREVIEW:
             Anim_Update(entity);
             return;
     }
-    if (entity->state != 2)
+    if (entity->state != COCKATRICE_FAMILY_STATE_DEATH)
         Hit_CheckWithPlayer(&result, entity);
     Anim_Update(entity);
 }
@@ -822,7 +896,7 @@ void EnemyBasiliskUpdate(struct EwramData_EntityData *entity)
     struct HitResult result;
 
     Entity_HideAboveY(entity, -0x20);
-    if (entity->state != 2)
+    if (entity->state != COCKATRICE_FAMILY_STATE_DEATH)
     {
         if (EntityIsOutsideScreen(entity, 6))
             return;
@@ -834,24 +908,24 @@ void EnemyBasiliskUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-        case 0:
+        case COCKATRICE_FAMILY_STATE_PATROL:
             CockatriceFamily_UpdatePatrol(entity);
             break;
-        case 1:
+        case COCKATRICE_FAMILY_STATE_ATTACK:
             CockatriceFamily_UpdateAttack(entity);
             break;
-        case 2:
+        case COCKATRICE_FAMILY_STATE_DEATH:
             if (CockatriceFamily_UpdateDeath(entity))
             {
                 EntityDelete(entity);
                 return;
             }
             break;
-        case 3:
+        case COCKATRICE_FAMILY_STATE_PREVIEW:
             Anim_Update(entity);
             return;
     }
-    if (entity->state != 2)
+    if (entity->state != COCKATRICE_FAMILY_STATE_DEATH)
         Hit_CheckWithPlayer(&result, entity);
     Anim_Update(entity);
 }
@@ -864,14 +938,14 @@ void DeathOverlay_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *owner = &gEwramData->entityData[(u8)entity->ext.deathHelper.ownerIndex];
 
-    if (owner->state == 7)
+    if (owner->state == DEATH_STATE_DEATH)
     {
         EntityDelete(entity);
         return;
     }
     switch (entity->state)
     {
-    case 0:
+    case OBJ_STATE_INIT:
         if (!Entity_LoadGraphics(entity, sDeathGfx, sDeathPalette, 0, sDeathSpriteSheet))
         {
             EntityDelete(entity);
@@ -880,9 +954,9 @@ void DeathOverlay_Update(struct EwramData_EntityData *entity)
         entity->spriteLayer = owner->spriteLayer + 1;
         Anim_StartIndexed(entity, 0, 2, 1);
         entity->scrollWithBg = 1;
-        entity->state = 1;
-    case 1:
-        if (owner->state == 4 || (owner->ext.death.flags & 0x80))
+        entity->state = OBJ_STATE_ACTIVE;
+    case OBJ_STATE_ACTIVE:
+        if (owner->state == DEATH_STATE_DASH_ATTACK || (owner->ext.death.flags & 0x80))
             entity->hidden = 1;
         else
             entity->hidden = 0;

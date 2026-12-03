@@ -36,6 +36,15 @@ s32 BestiaryMenu_DrawDescription(s32 id, s32 mode);
 void BestiaryMenu_PrintDrops(struct EwramData_EntityData *menu);
 void BestiaryMenu_DrawAttributeIcon(s32 x, s32 y, s32 type);
 
+/* entity->subState of BestiaryMenu_ */
+enum {
+    BESTIARY_PAGE_LIST = 1,
+    BESTIARY_PAGE_LOAD_DETAIL = 2,
+    BESTIARY_PAGE_FADE_IN_DETAIL = 3,
+    BESTIARY_PAGE_FADE_OUT_DETAIL = 6,
+    BESTIARY_PAGE_DETAIL = 7,
+};
+
 /**
  * @brief 4C968 | Update of the bestiary detail screen for entity: state 0 loads
  * the language dependent graphics, clears the map, draws the header rows and
@@ -68,15 +77,15 @@ void BestiaryMenu_UpdateDetailScreen(struct EwramData_EntityData *entity)
             HudMap_WriteTilesWide(0x12, 8, 0x1320, 10);
             HudMap_WriteTilesWide(0x12, 9, 0x1330, 10);
             Text_SetForegroundColor(1);
-            entity->subState = 3;
+            entity->subState = BESTIARY_PAGE_FADE_IN_DETAIL;
             entity->stage++;
         case 1:
             BestiaryMenu_ReleaseResources();
             BestiaryMenu_SpawnEnemyPreview(entity);
             BestiaryMenu_DrawEntry(entity);
-            if (entity->subState != 3)
+            if (entity->subState != BESTIARY_PAGE_FADE_IN_DETAIL)
             {
-                entity->subState = 7;
+                entity->subState = BESTIARY_PAGE_DETAIL;
                 entity->timer = 1;
             }
             break;
@@ -172,7 +181,7 @@ void BestiaryMenu_UpdateDetail(struct EwramData_EntityData *page)
         } while (!Bestiary_IsEnemyDefeated(page->ext.menuList.cursor));
         if (page->ext.menuList.cursor != oldCursor)
         {
-            page->subState = 2;
+            page->subState = BESTIARY_PAGE_LOAD_DETAIL;
             gIwramData.dispCnt &= 0xEFFF;
         }
     }
@@ -189,7 +198,7 @@ void BestiaryMenu_UpdateDetail(struct EwramData_EntityData *page)
         } while (!Bestiary_IsEnemyDefeated(page->ext.menuList.cursor));
         if (page->ext.menuList.cursor != oldCursor)
         {
-            page->subState = 2;
+            page->subState = BESTIARY_PAGE_LOAD_DETAIL;
             gIwramData.dispCnt &= 0xEFFF;
         }
     }
@@ -197,7 +206,7 @@ void BestiaryMenu_UpdateDetail(struct EwramData_EntityData *page)
     {
         gIwramData.dispCnt |= 0x1000;
         PlaySong(SE_MENU_BACK);
-        page->subState = 6;
+        page->subState = BESTIARY_PAGE_FADE_OUT_DETAIL;
         page->stage = 0;
     }
 }

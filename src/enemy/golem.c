@@ -57,7 +57,72 @@ void GolemIdleEffect_Update(struct EwramData_EntityData *entity);
 enum {
     GOLEM_STATE_MOVEMENT = 0,
     GOLEM_STATE_ATTACK = 1,
+    GOLEM_STATE_DEATH = 2,
     GOLEM_STATE_BESTIARY_PREVIEW = 3,
+};
+
+/* entity->subState of Golem_UpdateMovement */
+enum {
+    GOLEM_MOVEMENT_WAIT_FOR_TARGET = 0,
+    GOLEM_MOVEMENT_HOP_RIGHT = 1,
+    GOLEM_MOVEMENT_LAND_RIGHT = 2,
+    GOLEM_MOVEMENT_PAUSE_RIGHT = 3,
+    GOLEM_MOVEMENT_HOP_LEFT = 4,
+    GOLEM_MOVEMENT_LAND_LEFT = 5,
+    GOLEM_MOVEMENT_PAUSE_LEFT = 6,
+    GOLEM_MOVEMENT_BACK_HOP_RIGHT = 7,
+    GOLEM_MOVEMENT_BACK_LAND_RIGHT = 8,
+    GOLEM_MOVEMENT_BACK_PAUSE_RIGHT = 9,
+    GOLEM_MOVEMENT_BACK_HOP_LEFT = 10,
+    GOLEM_MOVEMENT_BACK_LAND_LEFT = 11,
+    GOLEM_MOVEMENT_BACK_PAUSE_LEFT = 12,
+    GOLEM_MOVEMENT_STARTUP = 20,
+    GOLEM_MOVEMENT_STARTUP_1 = 21,
+    GOLEM_MOVEMENT_STARTUP_2 = 22,
+    GOLEM_MOVEMENT_STARTUP_3 = 23,
+    GOLEM_MOVEMENT_STARTUP_4 = 24,
+    GOLEM_MOVEMENT_STARTUP_5 = 25,
+    GOLEM_MOVEMENT_STARTUP_6 = 26,
+    GOLEM_MOVEMENT_STARTUP_7 = 27,
+    GOLEM_MOVEMENT_STARTUP_8 = 28,
+    GOLEM_MOVEMENT_STARTUP_9 = 29,
+    GOLEM_MOVEMENT_STARTUP_10 = 30,
+    GOLEM_MOVEMENT_STARTUP_11 = 31,
+    GOLEM_MOVEMENT_STARTUP_END = 32,
+    GOLEM_MOVEMENT_IDLE = 40,
+    GOLEM_MOVEMENT_IDLE_PAUSE = 41,
+};
+
+/* entity->subState of Golem_UpdateBestiaryPreview */
+enum {
+    GOLEM_PREVIEW_WAIT = 0,
+    GOLEM_PREVIEW_POSE_1 = 1,
+    GOLEM_PREVIEW_POSE_2 = 2,
+    GOLEM_PREVIEW_POSE_3 = 3,
+    GOLEM_PREVIEW_POSE_4 = 4,
+    GOLEM_PREVIEW_POSE_5 = 5,
+    GOLEM_PREVIEW_POSE_6 = 6,
+    GOLEM_PREVIEW_STARTUP = 20,
+    GOLEM_PREVIEW_STARTUP_1 = 21,
+    GOLEM_PREVIEW_STARTUP_2 = 22,
+    GOLEM_PREVIEW_STARTUP_3 = 23,
+    GOLEM_PREVIEW_STARTUP_4 = 24,
+    GOLEM_PREVIEW_STARTUP_5 = 25,
+    GOLEM_PREVIEW_STARTUP_6 = 26,
+    GOLEM_PREVIEW_STARTUP_7 = 27,
+    GOLEM_PREVIEW_STARTUP_8 = 28,
+    GOLEM_PREVIEW_STARTUP_9 = 29,
+    GOLEM_PREVIEW_STARTUP_10 = 30,
+    GOLEM_PREVIEW_STARTUP_11 = 31,
+    GOLEM_PREVIEW_STARTUP_END = 32,
+    GOLEM_PREVIEW_IDLE = 40,
+    GOLEM_PREVIEW_IDLE_PAUSE = 41,
+};
+
+/* States of GolemSegment (entity->state). */
+enum {
+    GOLEM_SEGMENT_STATE_ATTACHED = 0,
+    GOLEM_SEGMENT_STATE_DEATH = 1,
 };
 
 /**
@@ -73,16 +138,16 @@ void EnemyGolemUpdate(struct EwramData_EntityData *entity)
     struct HitBoxBits box;
     s32 *parts; /* GolemPart viewed as 8 words (needed for the addressing) */
 
-    if (entity->state != 2)
+    if (entity->state != GOLEM_STATE_DEATH)
     {
         if (EntityIsOutsideScreen(entity, 6))
             return;
         if (Entity_IsInRect(entity, -16, 0, 272, 176))
             Player_TrackEntity(entity);
-        if (entity->state != 2)
+        if (entity->state != GOLEM_STATE_DEATH)
             Enemy_UpdateHitFlash(entity);
     }
-    if (!Entity_IsTimeStopped(entity) || entity->state == 2) {
+    if (!Entity_IsTimeStopped(entity) || entity->state == GOLEM_STATE_DEATH) {
         switch (entity->state)
         {
         case GOLEM_STATE_MOVEMENT:
@@ -91,7 +156,7 @@ void EnemyGolemUpdate(struct EwramData_EntityData *entity)
         case GOLEM_STATE_ATTACK:
             Golem_UpdateAttack(entity);
             break;
-        case 2:
+        case GOLEM_STATE_DEATH:
             if ((entity->timer & 3) == 0)
             {
                 s32 x = RandomNumberGenerator() % 0x280000 - 0x140000;
@@ -259,9 +324,9 @@ void EnemyGolemCreate(struct EwramData_EntityData *entity)
     {
         entity->state = GOLEM_STATE_BESTIARY_PREVIEW;
         if (entity->enemyId == ENEMY_ID_FLESH_GOLEM)
-            entity->subState = 0x28;
+            entity->subState = GOLEM_MOVEMENT_IDLE;
         else
-            entity->subState = 0x14;
+            entity->subState = GOLEM_MOVEMENT_STARTUP;
         entity->timer = 0;
         return;
     }
@@ -270,9 +335,9 @@ void EnemyGolemCreate(struct EwramData_EntityData *entity)
     Entity_SnapToGround(entity);
     entity->state = frozen;
     if (entity->enemyId == ENEMY_ID_FLESH_GOLEM)
-        entity->subState = 0x28;
+        entity->subState = GOLEM_MOVEMENT_IDLE;
     else
-        entity->subState = 0x14;
+        entity->subState = GOLEM_MOVEMENT_STARTUP;
     switch (entity->enemyId)
     {
     case ENEMY_ID_GOLEM:
@@ -371,7 +436,7 @@ void Golem_UpdateMovement(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-    case 0:
+    case GOLEM_MOVEMENT_WAIT_FOR_TARGET:
         Golem_FaceTarget(entity);
         entity->velX.whole = 0;
         entity->velY.whole = 0x10000;
@@ -380,14 +445,14 @@ void Golem_UpdateMovement(struct EwramData_EntityData *entity)
         if (!Target_IsInRect((s16)(entity->posX.part16.integer - 0x50), (s16)(entity->posY.part16.integer - 0x50), 0xA0, 0xA0)
             && !Enemy_IsDamaged(entity))
             break;
-        entity->subState = 2;
+        entity->subState = GOLEM_MOVEMENT_LAND_RIGHT;
         entity->timer = hopTimes[entity->ext.golem.variant];
         entity->ext.joint.pose = 2;
         GOLEM_HOP_SPEED(entity)
         entity->velY.whole = 0x10000;
         entity->accelY.whole = 0x2800;
         break;
-    case 2:
+    case GOLEM_MOVEMENT_LAND_RIGHT:
         GOLEM_LAND(landTimes)
         PlaySong(SE_HEAVY_STEP);
         entity->ext.joint.pose = 2;
@@ -398,9 +463,9 @@ void Golem_UpdateMovement(struct EwramData_EntityData *entity)
         Effect_SpawnRisingParticle(entity->posX.whole + dx, entity->posY.whole, entity->spriteLayer - 1, 1);
         ScreenShake_RequestOffset(0, 1, 2);
         break;
-    case 3:
+    case GOLEM_MOVEMENT_PAUSE_RIGHT:
         GOLEM_WAIT(entity->subState++, 3, 10, 1)
-    case 5:
+    case GOLEM_MOVEMENT_LAND_LEFT:
         GOLEM_LAND(landTimes)
         PlaySong(SE_HEAVY_STEP);
         entity->ext.joint.pose = 4;
@@ -411,14 +476,14 @@ void Golem_UpdateMovement(struct EwramData_EntityData *entity)
         Effect_SpawnRisingParticle(entity->posX.whole + dx, entity->posY.whole, entity->spriteLayer - 1, 1);
         ScreenShake_RequestOffset(0, 1, 2);
         break;
-    case 6:
-        GOLEM_WAIT(entity->subState = 1, 1, 7, 3)
-    case 1:
-    case 7:
+    case GOLEM_MOVEMENT_PAUSE_LEFT:
+        GOLEM_WAIT(entity->subState = GOLEM_MOVEMENT_HOP_RIGHT, 1, 7, 3)
+    case GOLEM_MOVEMENT_HOP_RIGHT:
+    case GOLEM_MOVEMENT_BACK_HOP_RIGHT:
         GOLEM_LAND(hopTimes)
         entity->ext.joint.pose = 2;
         break;
-    case 8:
+    case GOLEM_MOVEMENT_BACK_LAND_RIGHT:
         GOLEM_LAND(landTimes)
         PlaySong(SE_HEAVY_STEP);
         entity->ext.joint.pose = 2;
@@ -426,14 +491,14 @@ void Golem_UpdateMovement(struct EwramData_EntityData *entity)
         Effect_SpawnRisingParticle(entity->posX.whole + dx, entity->posY.whole, entity->spriteLayer - 1, 1);
         ScreenShake_RequestOffset(0, 1, 2);
         break;
-    case 9:
-        GOLEM_WAIT(entity->subState = 4, 3, 10, 1)
-    case 4:
-    case 10:
+    case GOLEM_MOVEMENT_BACK_PAUSE_RIGHT:
+        GOLEM_WAIT(entity->subState = GOLEM_MOVEMENT_HOP_LEFT, 3, 10, 1)
+    case GOLEM_MOVEMENT_HOP_LEFT:
+    case GOLEM_MOVEMENT_BACK_HOP_LEFT:
         GOLEM_LAND(hopTimes)
         entity->ext.joint.pose = 4;
         break;
-    case 11:
+    case GOLEM_MOVEMENT_BACK_LAND_LEFT:
         GOLEM_LAND(landTimes)
         PlaySong(SE_HEAVY_STEP);
         entity->ext.joint.pose = 4;
@@ -441,9 +506,9 @@ void Golem_UpdateMovement(struct EwramData_EntityData *entity)
         Effect_SpawnRisingParticle(entity->posX.whole + dx, entity->posY.whole, entity->spriteLayer - 1, 1);
         ScreenShake_RequestOffset(0, 1, 2);
         break;
-    case 12:
-        GOLEM_WAIT(entity->subState = 1, 1, 7, 3)
-    case 20:
+    case GOLEM_MOVEMENT_BACK_PAUSE_LEFT:
+        GOLEM_WAIT(entity->subState = GOLEM_MOVEMENT_HOP_RIGHT, 1, 7, 3)
+    case GOLEM_MOVEMENT_STARTUP:
         Golem_FaceTarget(entity);
         entity->velY.whole = 0x10000;
         entity->accelY.whole = 0x2800;
@@ -455,74 +520,74 @@ void Golem_UpdateMovement(struct EwramData_EntityData *entity)
         entity->timer = 0x14;
         entity->ext.joint.pose = 6;
         break;
-    case 21:
+    case GOLEM_MOVEMENT_STARTUP_1:
         GOLEM_PAUSE()
         entity->timer = 4;
         entity->subState++;
         entity->ext.joint.pose = 8;
         PlaySong(0x7E);
         break;
-    case 22:
+    case GOLEM_MOVEMENT_STARTUP_2:
         GOLEM_PAUSE()
         entity->timer = 4;
         entity->subState++;
         entity->ext.joint.pose = 6;
         break;
-    case 24:
+    case GOLEM_MOVEMENT_STARTUP_4:
         GOLEM_PAUSE()
         entity->subState++;
         entity->timer = 0x14;
         entity->ext.joint.pose = 5;
         break;
-    case 25:
+    case GOLEM_MOVEMENT_STARTUP_5:
         GOLEM_PAUSE()
         entity->timer = 4;
         entity->subState++;
         entity->ext.joint.pose = 9;
         PlaySong(0x7E);
         break;
-    case 26:
+    case GOLEM_MOVEMENT_STARTUP_6:
         GOLEM_PAUSE()
         entity->timer = 4;
         entity->subState++;
         entity->ext.joint.pose = 5;
         break;
-    case 28:
+    case GOLEM_MOVEMENT_STARTUP_8:
         GOLEM_PAUSE()
         entity->subState++;
         entity->timer = 0x14;
         entity->ext.joint.pose = 0;
         break;
-    case 29:
+    case GOLEM_MOVEMENT_STARTUP_9:
         GOLEM_PAUSE()
         entity->timer = 4;
         entity->subState++;
         entity->ext.joint.pose = 10;
         PlaySong(0x7E);
         break;
-    case 30:
+    case GOLEM_MOVEMENT_STARTUP_10:
         GOLEM_PAUSE()
         entity->timer = 4;
         entity->subState++;
         entity->ext.joint.pose = 0;
         break;
-    case 23:
-    case 27:
-    case 31:
+    case GOLEM_MOVEMENT_STARTUP_3:
+    case GOLEM_MOVEMENT_STARTUP_7:
+    case GOLEM_MOVEMENT_STARTUP_11:
         GOLEM_PAUSE()
         entity->timer = 0x14;
         entity->subState++;
         break;
-    case 32:
+    case GOLEM_MOVEMENT_STARTUP_END:
         Golem_UpdateAllParts(entity);
         if ((s8)--entity->timer > 0)
             break;
         entity->timer = hopTimes[entity->ext.golem.variant];
-        entity->subState = 2;
+        entity->subState = GOLEM_MOVEMENT_LAND_RIGHT;
         entity->ext.joint.pose = 2;
         GOLEM_HOP_SPEED(entity)
         goto hop;
-    case 40:
+    case GOLEM_MOVEMENT_IDLE:
         Golem_FaceTarget(entity);
         entity->velX.whole = 0;
         entity->velY.whole = 0x10000;
@@ -531,7 +596,7 @@ void Golem_UpdateMovement(struct EwramData_EntityData *entity)
         if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x50), (s16)(entity->posY.part16.integer - 0x50), 0xA0, 0xA0)
             || Enemy_IsDamaged(entity))
         {
-            entity->subState = 2;
+            entity->subState = GOLEM_MOVEMENT_LAND_RIGHT;
             entity->timer = hopTimes[entity->ext.golem.variant];
             entity->ext.joint.pose = 2;
             GOLEM_HOP_SPEED(entity)
@@ -546,7 +611,7 @@ void Golem_UpdateMovement(struct EwramData_EntityData *entity)
         Golem_SpawnIdleEffect(entity, 0, 0);
         entity->timer = 0;
         break;
-    case 41:
+    case GOLEM_MOVEMENT_IDLE_PAUSE:
         Golem_FaceTarget(entity);
         entity->velX.whole = 0;
         entity->velY.whole = 0x10000;
@@ -554,7 +619,7 @@ void Golem_UpdateMovement(struct EwramData_EntityData *entity)
         Entity_MoveWithCollisionDefault(entity, 0x10000, -0x300000);
         if (entity->timer++ > 0x13)
         {
-            entity->subState = 0x28;
+            entity->subState = GOLEM_MOVEMENT_IDLE;
             entity->timer = 0;
         }
         break;
@@ -863,14 +928,14 @@ void Golem_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
     u8 delay[4];
     memcpy(delay, sGolemDelay, 4);
     switch (entity->subState) {
-    case 0:
+    case GOLEM_PREVIEW_WAIT:
         if ((u8)entity->timer++ > 59) {
             entity->subState++;
             entity->timer = delay[entity->ext.golem.variant];
             entity->ext.joint.pose = 2;
         }
         break;
-    case 1:
+    case GOLEM_PREVIEW_POSE_1:
         Golem_UpdateAllParts(entity);
         if ((s8)--entity->timer <= 0) {
             entity->timer = delay[entity->ext.golem.variant];
@@ -878,7 +943,7 @@ void Golem_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
             entity->ext.joint.pose = 2;
         }
         break;
-    case 2:
+    case GOLEM_PREVIEW_POSE_2:
         Golem_UpdateAllParts(entity);
         if ((s8)--entity->timer <= 0) {
             entity->timer = 40;
@@ -886,14 +951,14 @@ void Golem_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
             entity->ext.joint.pose = 2;
         }
         break;
-    case 3:
+    case GOLEM_PREVIEW_POSE_3:
         if ((s8)--entity->timer <= 0) {
             entity->timer = delay[entity->ext.golem.variant];
             entity->subState++;
             entity->ext.joint.pose = 3;
         }
         break;
-    case 4:
+    case GOLEM_PREVIEW_POSE_4:
         Golem_UpdateAllParts(entity);
         if ((s8)--entity->timer <= 0) {
             entity->timer = delay[entity->ext.golem.variant];
@@ -901,7 +966,7 @@ void Golem_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
             entity->ext.joint.pose = 4;
         }
         break;
-    case 5:
+    case GOLEM_PREVIEW_POSE_5:
         Golem_UpdateAllParts(entity);
         if ((s8)--entity->timer <= 0) {
             entity->timer = 40;
@@ -909,21 +974,21 @@ void Golem_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
             entity->ext.joint.pose = 4;
         }
         break;
-    case 6:
+    case GOLEM_PREVIEW_POSE_6:
         if ((s8)--entity->timer <= 0) {
             entity->timer = delay[entity->ext.golem.variant];
-            entity->subState = 1;
+            entity->subState = GOLEM_PREVIEW_POSE_1;
             entity->ext.joint.pose = 1;
         }
         break;
-    case 20:
+    case GOLEM_PREVIEW_STARTUP:
         if ((u8)entity->timer++ > 59) {
             entity->subState++;
             entity->timer = 20;
             entity->ext.joint.pose = 6;
         }
         break;
-    case 21:
+    case GOLEM_PREVIEW_STARTUP_1:
         Golem_UpdateAllParts(entity);
         if ((s8)--entity->timer <= 0) {
             entity->timer = 4;
@@ -931,7 +996,7 @@ void Golem_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
             entity->ext.joint.pose = 8;
         }
         break;
-    case 22:
+    case GOLEM_PREVIEW_STARTUP_2:
         Golem_UpdateAllParts(entity);
         if ((s8)--entity->timer <= 0) {
             entity->timer = 4;
@@ -939,7 +1004,7 @@ void Golem_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
             entity->ext.joint.pose = 6;
         }
         break;
-    case 24:
+    case GOLEM_PREVIEW_STARTUP_4:
         Golem_UpdateAllParts(entity);
         if ((s8)--entity->timer <= 0) {
             entity->subState++;
@@ -947,7 +1012,7 @@ void Golem_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
             entity->ext.joint.pose = 5;
         }
         break;
-    case 25:
+    case GOLEM_PREVIEW_STARTUP_5:
         Golem_UpdateAllParts(entity);
         if ((s8)--entity->timer <= 0) {
             entity->timer = 4;
@@ -955,7 +1020,7 @@ void Golem_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
             entity->ext.joint.pose = 9;
         }
         break;
-    case 26:
+    case GOLEM_PREVIEW_STARTUP_6:
         Golem_UpdateAllParts(entity);
         if ((s8)--entity->timer <= 0) {
             entity->timer = 4;
@@ -963,7 +1028,7 @@ void Golem_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
             entity->ext.joint.pose = 5;
         }
         break;
-    case 28:
+    case GOLEM_PREVIEW_STARTUP_8:
         Golem_UpdateAllParts(entity);
         if ((s8)--entity->timer <= 0) {
             entity->subState++;
@@ -971,7 +1036,7 @@ void Golem_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
             entity->ext.joint.pose = 0;
         }
         break;
-    case 29:
+    case GOLEM_PREVIEW_STARTUP_9:
         Golem_UpdateAllParts(entity);
         if ((s8)--entity->timer <= 0) {
             entity->timer = 4;
@@ -979,7 +1044,7 @@ void Golem_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
             entity->ext.joint.pose = 10;
         }
         break;
-    case 30:
+    case GOLEM_PREVIEW_STARTUP_10:
         Golem_UpdateAllParts(entity);
         if ((s8)--entity->timer <= 0) {
             entity->timer = 4;
@@ -987,27 +1052,27 @@ void Golem_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
             entity->ext.joint.pose = 0;
         }
         break;
-    case 23:
-    case 27:
-    case 31:
+    case GOLEM_PREVIEW_STARTUP_3:
+    case GOLEM_PREVIEW_STARTUP_7:
+    case GOLEM_PREVIEW_STARTUP_11:
         Golem_UpdateAllParts(entity);
         if ((s8)--entity->timer <= 0) {
             entity->timer = 20;
             entity->subState++;
         }
         break;
-    case 32:
+    case GOLEM_PREVIEW_STARTUP_END:
         Golem_UpdateAllParts(entity);
         if ((s8)--entity->timer <= 0) {
             entity->timer = delay[entity->ext.golem.variant];
-            entity->subState = 2;
+            entity->subState = GOLEM_PREVIEW_POSE_2;
             entity->ext.joint.pose = 2;
         }
         break;
-    case 40:
+    case GOLEM_PREVIEW_IDLE:
         if ((s8)entity->ext.golemPreview.effects > 1) {
             entity->timer = delay[entity->ext.golem.variant];
-            entity->subState = 2;
+            entity->subState = GOLEM_PREVIEW_POSE_2;
             entity->ext.joint.pose = 2;
         } else {
             s32 r = RandomNumberGenerator() % 60;
@@ -1019,9 +1084,9 @@ void Golem_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
             }
         }
         break;
-    case 41:
+    case GOLEM_PREVIEW_IDLE_PAUSE:
         if ((u8)entity->timer++ > 59) {
-            entity->subState = 40;
+            entity->subState = GOLEM_PREVIEW_IDLE;
             entity->timer = 0;
         }
         break;
@@ -1242,7 +1307,7 @@ void Golem_OnDamaged(struct EwramData_EntityData *entity, s32 attacker, u16 *hit
         PlaySong(0x71);
         entity->palette = entity->basePalette;
         entity->timer = 0x4A;
-        entity->state = 2;
+        entity->state = GOLEM_STATE_DEATH;
         entity->subState = 0;
     }
 }
@@ -1306,7 +1371,7 @@ void GolemSegment_Update(struct EwramData_EntityData *entity)
     /* Share these temporaries with the collision calculation: agbcc register allocation. */
     s32 dx, dy;
 
-    if (entity->state == 0)
+    if (entity->state == GOLEM_SEGMENT_STATE_ATTACHED)
     {
         struct GolemPart *parts;
 
@@ -1322,7 +1387,7 @@ void GolemSegment_Update(struct EwramData_EntityData *entity)
 
         if (entity->ext.jointPart.index == 0 || entity->ext.jointPart.index == 2 || entity->ext.jointPart.index == 7 || entity->ext.jointPart.index == 9)
         {
-            if (owner->state != 0 || owner->subState <= 19)
+            if (owner->state != GOLEM_STATE_MOVEMENT || owner->subState < GOLEM_MOVEMENT_STARTUP)
             {
                 dx = parts[entity->ext.jointPart.anchor].offsetX;
                 dx -= parts[entity->ext.jointPart.index].offsetX;
@@ -1336,10 +1401,10 @@ void GolemSegment_Update(struct EwramData_EntityData *entity)
         }
         else if (entity->ext.jointPart.index == 1 || entity->ext.jointPart.index == 3 || entity->ext.jointPart.index == 4 || entity->ext.jointPart.index == 5 || entity->ext.jointPart.index == 8 || entity->ext.jointPart.index == 10)
             ANGLE(entity) = parts[entity->ext.jointPart.index].rotationAngle;
-        if (owner->state == 2)
+        if (owner->state == GOLEM_STATE_DEATH)
         {
             s32 delay;
-            entity->state = 1;
+            entity->state = GOLEM_SEGMENT_STATE_DEATH;
             entity->subState = 0;
             entity->ext.golemSegment.spin = (RandomNumberGenerator() & 0xFF) - 0x80;
             entity->ext.golemSegment.fallAngle = ANGLE(entity);

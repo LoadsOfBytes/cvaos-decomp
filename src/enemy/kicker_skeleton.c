@@ -21,6 +21,26 @@ extern s32 __divsi3(s32, s32);
 
 void KickerSkeleton_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
 
+/* States of KickerSkeleton (entity->state). */
+enum {
+    KICKER_SKELETON_STATE_IDLE = 0,
+    KICKER_SKELETON_STATE_KICK = 1,
+    KICKER_SKELETON_STATE_DEATH = 2,
+    KICKER_SKELETON_STATE_PREVIEW = 3,
+};
+
+/* entity->subState of KickerSkeleton_UpdateKick */
+enum {
+    KICKER_SKELETON_KICK_START = 0,
+    KICKER_SKELETON_KICK_CROUCH = 1,
+    KICKER_SKELETON_KICK_LEAP = 2,
+    KICKER_SKELETON_KICK_RISE = 3,
+    KICKER_SKELETON_KICK_WIND_UP = 4,
+    KICKER_SKELETON_KICK_DIVE = 5,
+    KICKER_SKELETON_KICK_BRAKE = 6,
+    KICKER_SKELETON_KICK_LAND = 7,
+};
+
 /**
  * @brief Attack state (1): prepare, leap and dive-kick with afterimages, then
  * land and brake before returning to idle. Kick flag 1 controls the enhanced
@@ -35,33 +55,33 @@ void KickerSkeleton_UpdateKick(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *particle;
     switch (entity->subState)
     {
-    case 0:
+    case KICKER_SKELETON_KICK_START:
         Entity_FaceTarget(entity);
-        entity->subState = 1;
+        entity->subState = KICKER_SKELETON_KICK_CROUCH;
         /* fall through */
-    case 1:
+    case KICKER_SKELETON_KICK_CROUCH:
         Anim_StartIndexed(entity, 3, 0, 0);
-        entity->subState = 2;
+        entity->subState = KICKER_SKELETON_KICK_LEAP;
         break;
-    case 2:
+    case KICKER_SKELETON_KICK_LEAP:
         if (!(entity->animFlags & 4)) break;
         Anim_StartIndexed(entity, 4, 0, 0);
         entity->ext.kickerSkeleton.speed = 0x8000;
         entity->velY.whole = -0x30000;
         entity->accelY.whole = 0x1000;
-        entity->subState = 3;
+        entity->subState = KICKER_SKELETON_KICK_RISE;
         break;
-    case 3:
+    case KICKER_SKELETON_KICK_RISE:
         flags = Entity_Walk(entity, entity->ext.kickerSkeleton.speed, sKickerSkeletonWalkProfile, 0);
-        if (flags & 4) entity->subState = 7;
+        if (flags & 4) entity->subState = KICKER_SKELETON_KICK_LAND;
         else if (entity->velY.whole >= -0x18000)
         {
             Entity_FaceTarget(entity);
             Anim_StartIndexed(entity, 6, 0, 0);
-            entity->subState = 4;
+            entity->subState = KICKER_SKELETON_KICK_WIND_UP;
         }
         break;
-    case 4:
+    case KICKER_SKELETON_KICK_WIND_UP:
         Entity_Walk(entity, entity->ext.kickerSkeleton.speed, sKickerSkeletonWalkProfile, 0);
         /* The ROM tests the frame and its adjacent byte as one halfword. */
         if (entity->animStep != 5 || entity->animTimer != 0) break;
@@ -72,19 +92,19 @@ void KickerSkeleton_UpdateKick(struct EwramData_EntityData *entity)
         entity->velY.whole = 0x30000;
         entity->ext.kickerSkeleton.flags |= 1;
         PlaySong(SE_DASH);
-        entity->subState = 5;
+        entity->subState = KICKER_SKELETON_KICK_DIVE;
         break;
-    case 5:
+    case KICKER_SKELETON_KICK_DIVE:
         flags = Entity_Walk(entity, entity->ext.kickerSkeleton.speed, sKickerSkeletonWalkProfile, 0);
         if (flags & 8)
         {
             Anim_StartIndexed(entity, 3, 0, 0);
             entity->ext.kickerSkeleton.flags &= ~1;
             PlaySong(0x127);
-            entity->subState = 6;
+            entity->subState = KICKER_SKELETON_KICK_BRAKE;
         }
         break;
-    case 6:
+    case KICKER_SKELETON_KICK_BRAKE:
         flags = Entity_Walk(entity, entity->ext.kickerSkeleton.speed, sKickerSkeletonWalkProfile, 0);
         {
             s32 speed = entity->ext.kickerSkeleton.speed;
@@ -95,7 +115,7 @@ void KickerSkeleton_UpdateKick(struct EwramData_EntityData *entity)
         if ((s32)entity->ext.kickerSkeleton.speed <= 0x7FFF)
         {
             Anim_StartIndexed(entity, 0, 0, 1);
-            entity->state = 0;
+            entity->state = KICKER_SKELETON_STATE_IDLE;
             entity->stage = 0;
             entity->subState = 0;
             break;
@@ -115,12 +135,12 @@ void KickerSkeleton_UpdateKick(struct EwramData_EntityData *entity)
         if (entity->flipX) particle->velX.whole = -particle->velX.whole;
         particle->accelY.whole = -(RandomNumberGenerator() & 0x3FF);
         break;
-    case 7:
+    case KICKER_SKELETON_KICK_LAND:
         flags = Entity_Walk(entity, entity->ext.kickerSkeleton.speed, sKickerSkeletonWalkProfile, 0);
         if (flags & 8)
         {
             Anim_StartIndexed(entity, 0, 0, 1);
-            entity->state = 0;
+            entity->state = KICKER_SKELETON_STATE_IDLE;
             entity->stage = 0;
             entity->subState = 0;
         }
@@ -172,7 +192,7 @@ void EnemyKickerSkeletonCreate(struct EwramData_EntityData *entity)
     Anim_StartIndexed(entity, 0, 0, 1);
     Anim_Update(entity);
     if (gEwramData->gameState.bestiaryPreview)
-        entity->state = 3;
+        entity->state = KICKER_SKELETON_STATE_PREVIEW;
     else
     {
         Entity_EnableBoxes(entity, KickerSkeleton_DamagePlayerOnContact, KickerSkeleton_OnHit);
@@ -180,7 +200,7 @@ void EnemyKickerSkeletonCreate(struct EwramData_EntityData *entity)
         Entity_SnapToGround(entity);
         entity->posY.part16.integer -= 0x10;
         entity->scrollWithBg = 1;
-        entity->state = 0;
+        entity->state = KICKER_SKELETON_STATE_IDLE;
     }
 }
 
@@ -189,33 +209,33 @@ void EnemyKickerSkeletonUpdate(struct EwramData_EntityData *entity)
     if (Enemy_PreUpdate(entity)) return;
     switch (entity->state)
     {
-    case 0:
+    case KICKER_SKELETON_STATE_IDLE:
         if (entity->subState == 0)
         {
             if (!(RandomNumberGenerator() & 0x3F))
                 Anim_StartIndexed(entity, RandomNumberGenerator() & 1, 0, 1);
             if (Target_IsNearEntity(entity, 0xC8, 0x50) || Enemy_IsDamaged(entity))
             {
-                entity->state = 1;
+                entity->state = KICKER_SKELETON_STATE_KICK;
                 entity->stage = 0;
                 entity->subState = 0;
             }
         }
         break;
-    case 1: KickerSkeleton_UpdateKick(entity); break;
-    case 2:
+    case KICKER_SKELETON_STATE_KICK: KickerSkeleton_UpdateKick(entity); break;
+    case KICKER_SKELETON_STATE_DEATH:
         if (KickerSkeleton_UpdateDeath(entity))
         {
             EntityDelete(entity);
             return;
         }
         break;
-    case 3:
+    case KICKER_SKELETON_STATE_PREVIEW:
         Anim_Update(entity);
         return;
     }
     Enemy_CheckHitPlayer(entity);
-    if (entity->state != 2) Entity_AnimateWithBoxes(entity);
+    if (entity->state != KICKER_SKELETON_STATE_DEATH) Entity_AnimateWithBoxes(entity);
 }
 
 /**
@@ -235,7 +255,7 @@ void KickerSkeleton_OnHit(struct EwramData_EntityData *entity, struct EwramData_
                 entity->ext.kickerSkeleton.hitSide = -speed;
         }
         entity->palette = entity->basePalette;
-        entity->state = 2;
+        entity->state = KICKER_SKELETON_STATE_DEATH;
         entity->stage = 0;
         entity->subState = 0;
     }

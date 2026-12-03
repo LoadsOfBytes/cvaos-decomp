@@ -24,6 +24,7 @@
 #include "data/data_0E5364.h"
 #include "data/data_118B48.h"
 #include "data/data_4F1444.h"
+#include "constants/entity_states.h"
 
 /* Called with an argument, which the function ignores (bg_effects.h is not
  * included: it declares the function without parameters). */
@@ -221,7 +222,7 @@ void DebugHitTestCursor_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case OBJ_STATE_INIT:
             gfx = ObjGfx_LoadResource((u8 *)sDebugJitterSpriteGfx, 0);
             ObjPalette_LoadRange((u8 *)sDebugJitterSpritePalette, 0, 1, 1);
             Sprite_Attach(entity, (void *)sDebugJitterSpriteSheet, gfx, 1);
@@ -235,7 +236,7 @@ void DebugHitTestCursor_Update(struct EwramData_EntityData *entity)
             entity->spriteLayer = 0x10;
             break;
 
-        case 1:
+        case OBJ_STATE_ACTIVE:
             entity->accelX.whole = 0;
             if (gEwramData->inputData.playerHeldInput & KEY_LEFT)
             {
@@ -479,7 +480,7 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case OBJ_STATE_INIT:
             gfx = ObjGfx_LoadResource((u8 *)sDebugLinkTestWalkerGfx, 0x10000);
             ObjPalette_LoadRange((u8 *)sDebugLinkTestWalkerPalette, 0, 1, 1);
             Sprite_Attach(entity, (void *)sDebugLinkTestWalkerSpriteSheet, gfx, 1);
@@ -495,7 +496,7 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
             DebugLinkTest_CenterCamera(entity);
             break;
 
-        case 1:
+        case OBJ_STATE_ACTIVE:
             e = gEwramData;
             if (e)
                 slopeType = 0;
@@ -818,7 +819,7 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case OBJ_STATE_INIT:
             gfx = ObjGfx_LoadResource((u8 *)sDebugLinkTestWalkerGfx, 0x10000);
             ObjPalette_LoadRange((u8 *)sDebugLinkTestWalkerPalette, 0, 1, 1);
             Sprite_Attach(entity, (void *)sDebugLinkTestWalkerSpriteSheet, gfx, 1);
@@ -835,7 +836,7 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
             DebugLinkTest_CenterCamera(entity);
             break;
 
-        case 1:
+        case OBJ_STATE_ACTIVE:
             e = gEwramData;
             // Dead store in a real branch: the block boundary makes gcse PRE put the
             // &gEwramData copy (r8) right after this load; flow deletes the store and

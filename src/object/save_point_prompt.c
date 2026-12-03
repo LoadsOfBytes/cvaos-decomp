@@ -42,6 +42,27 @@ struct SpinningBladeStep
 
 extern const struct SpinningBladeStep sSpinningBladeSteps[4];
 
+/* States of ConveyorSwitch (entity->state). */
+enum {
+    CONVEYOR_SWITCH_STATE_WAIT = 0,
+    CONVEYOR_SWITCH_STATE_PRESSED = 1,
+};
+
+/* States of SavePoint (entity->state). */
+enum {
+    SAVE_POINT_STATE_WAIT_FOR_PLAYER = 0,
+    SAVE_POINT_STATE_SHOW_PROMPT = 1,
+    SAVE_POINT_STATE_PROMPT = 2,
+    SAVE_POINT_STATE_CLOSE_PROMPT = 3,
+    SAVE_POINT_STATE_START_LOAD_EFFECT = 10,
+    SAVE_POINT_STATE_LOAD_LIGHTS = 11,
+    SAVE_POINT_STATE_LOAD_FADE_OUT = 12,
+    SAVE_POINT_STATE_LOAD_FADE_IN = 13,
+    SAVE_POINT_STATE_START_SAVE_EFFECT = 20,
+    SAVE_POINT_STATE_SAVE_LIGHTS = 21,
+    SAVE_POINT_STATE_DELETE = 99,
+};
+
 static inline s32 SpinningBladeNextStep(struct EwramData_EntityData *entity, s32 step)
 {
     const struct SpinningBladeStep *next;
@@ -192,17 +213,17 @@ void ConveyorSwitchUpdate(struct EwramData_EntityData *entity)
     Player_QueueEntity(entity, 0);
     switch (entity->state)
     {
-    case 0:
+    case CONVEYOR_SWITCH_STATE_WAIT:
         if (gEwramData->playerState.standingPlatform == entity)
         {
             entity->subState ^= 1;
             HitBox_SetBodyRaw(entity, HITBOX(-8, -12, 16, 12));
             Anim_StartIndexed(entity, entity->subState + 2, 0, 0);
             PlaySong(0x133);
-            entity->state = 1;
+            entity->state = CONVEYOR_SWITCH_STATE_PRESSED;
         }
         break;
-    case 1:
+    case CONVEYOR_SWITCH_STATE_PRESSED:
         if (gEwramData->gameState.conveyorSpeed < 0x14000) gEwramData->gameState.conveyorSpeed += 0x1000;
         break;
     }
@@ -542,7 +563,7 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
 
     switch (state)
     {
-    case 0:
+    case SAVE_POINT_STATE_WAIT_FOR_PLAYER:
     {
         u8 sub = entity->subState;
         if (sub == 0)
@@ -578,7 +599,7 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
         }
         break;
     }
-    case 1:
+    case SAVE_POINT_STATE_SHOW_PROMPT:
     {
         struct EwramData_EntityData *owner = OWNER(entity);
         ObjPalette_LoadRange(sSaveWarpRoomPalette, 4, 1, 0xE);
@@ -586,7 +607,7 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
         entity->state++;
         break;
     }
-    case 2:
+    case SAVE_POINT_STATE_PROMPT:
     {
         s32 ab = pressed & 3;
         if (ab)
@@ -603,7 +624,7 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
                     struct EwramData_EntityData *owner;
                     Text_SetDefaultColors();
                     entity->timer = res;
-                    entity->state = 0x14;
+                    entity->state = SAVE_POINT_STATE_START_SAVE_EFFECT;
                     entity->ext.savePoint.flags |= 2;
                     PlaySong(SE_MENU_SELECT);
                     owner = OWNER(entity);
@@ -624,7 +645,7 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
                     Text_SetBackgroundColor(2);
                     (*ew)->startPauseEnabled = 1;
                     entity->timer = 0;
-                    entity->state = 0;
+                    entity->state = SAVE_POINT_STATE_WAIT_FOR_PLAYER;
                     break;
                 }
             }
@@ -646,7 +667,7 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
         entity->ext.savePoint.yesSelected = 1;
         break;
     }
-    case 3:
+    case SAVE_POINT_STATE_CLOSE_PROMPT:
     {
         struct EwramData_EntityData *owner = OWNER(entity);
         ObjPalette_LoadRange(sSavePointPalette, 5, 1, 0xE);
@@ -655,9 +676,9 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
     }
         (*ew)->startPauseEnabled = 1;
         entity->timer = 0;
-        entity->state = 0;
+        entity->state = SAVE_POINT_STATE_WAIT_FOR_PLAYER;
         break;
-    case 11:
+    case SAVE_POINT_STATE_LOAD_LIGHTS:
     {
         if (SAVE_POINT_LIGHTS_IN_DONE(entity) == 0)
         {
@@ -679,7 +700,7 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
         entity->state++;
         break;
     }
-    case 12:
+    case SAVE_POINT_STATE_LOAD_FADE_OUT:
         Bg_SetControlIfLevelAllows(3, 0x54, entity->timer >> 2);
         if (entity->timer > 0x3F)
         {
@@ -691,15 +712,15 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
         entity->timer = 0;
         entity->state++;
         break;
-    case 13:
+    case SAVE_POINT_STATE_LOAD_FADE_IN:
         Bg_SetControlIfLevelAllows(3, 0x54, 0x10 - entity->timer);
         if (entity->timer <= 0xF)
             break;
         gEwramData->gameState.stateFlags &= ~STATE_EVENT_RUNNING;
-        entity->state = 0x63;
+        entity->state = SAVE_POINT_STATE_DELETE;
         break;
-    case 10:
-    case 20:
+    case SAVE_POINT_STATE_START_LOAD_EFFECT:
+    case SAVE_POINT_STATE_START_SAVE_EFFECT:
         if (SAVE_POINT_SAVE_DONE(entity) != 1)
             break;
         SavePoint_SpawnOrbitLights(entity);
@@ -707,7 +728,7 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
         entity->state++;
         PlaySong(0xF6);
         break;
-    case 21:
+    case SAVE_POINT_STATE_SAVE_LIGHTS:
     {
         if (SAVE_POINT_LIGHTS_IN_DONE(entity) == 0)
         {
@@ -762,13 +783,13 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
                 Bg_SetControlIfLevelAllows(3, 0x54, 0);
                 entity->timer = 0;
                 entity->subState = 0;
-                entity->state = 0x63;
+                entity->state = SAVE_POINT_STATE_DELETE;
             }
             break;
         }
         break;
     }
-    case 99:
+    case SAVE_POINT_STATE_DELETE:
     {
         struct EwramData_EntityData *owner = OWNER(entity);
         ObjPalette_LoadRange(sSavePointPalette, 5, 1, 0xE);
@@ -780,7 +801,7 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
     }
     }
 
-    if (entity->state != 0)
+    if (entity->state != SAVE_POINT_STATE_WAIT_FOR_PLAYER)
         SetPlayerInput(1, 0x40);
     ObjAffine_Set(0, entity->ext.savePoint.scale, entity->ext.savePoint.scale, 0, 0, entity->ext.savePoint.affine);
     entity->timer++;

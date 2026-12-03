@@ -27,6 +27,12 @@
 extern struct WeaponInfo sWeaponInfo[];
 extern const struct ArmorInfo sArmorInfo[];
 
+/* States of EquipmentMenu (entity->state). */
+enum {
+    EQUIPMENT_MENU_STATE_SLOTS = 2,
+    EQUIPMENT_MENU_STATE_LIST = 10,
+};
+
 /**
  * @brief Print the equipped weapon, armor and accessory names (or the none text
  * 0x34F) into their one-row Text8 regions of the equipment menu.
@@ -592,7 +598,7 @@ void EquipmentMenu_Open(struct EwramData_EntityData *page)
         HudMap_WriteTiles((i & 1) ? 0x11 : 3, (i >> 1) + 0xB, t + 0x3300, 9);
     EquipmentMenu_DrawList(stats, page, page->subState);
     MenuList_DrawScrollArrows(page, 0);
-    page->state = 2;
+    page->state = EQUIPMENT_MENU_STATE_SLOTS;
     Player_RefreshEquipmentStats();
     YellowSoul_Restart(gEwramData->playerStatus.equippedYellowSoul, 1);
     Menu_DrawAttackDefense(0x16, 2);
@@ -629,7 +635,7 @@ s32 EquipmentMenu_Update(struct EwramData_EntityData *page)
     repeated = gEwramData->inputData.repeatedInput;
     new = gEwramData->inputData.newInput;
     ret = 0;
-    if (page->state == 0xA)
+    if (page->state == EQUIPMENT_MENU_STATE_LIST)
     {
         EquipmentMenu_UpdateList(page);
         MenuPageTitle_Update(&gEwramData->entityData[20]);
@@ -654,7 +660,7 @@ s32 EquipmentMenu_Update(struct EwramData_EntityData *page)
     else if (new & 1)
     {
         PlaySong(SE_MENU_SELECT);
-        page->state = 0xA;
+        page->state = EQUIPMENT_MENU_STATE_LIST;
         Text12_ClearRegion();
         if (page->ext.menuList.item != 0xFF)
         {

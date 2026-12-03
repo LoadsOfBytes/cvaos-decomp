@@ -36,8 +36,19 @@ void LightningDollPlayerEffect_Update(struct EwramData_EntityData *entity);
 
 /* States of LightningDoll (entity->state), named after the update function the dispatcher calls. */
 enum {
+    LIGHTNING_DOLL_STATE_START = 0,
     LIGHTNING_DOLL_STATE_ACTIVE = 1,
+    LIGHTNING_DOLL_STATE_PREVIEW = 2,
     LIGHTNING_DOLL_STATE_DEATH = 255,
+};
+
+/* entity->subState of LightningDoll_UpdateActive */
+enum {
+    LIGHTNING_DOLL_ACTIVE_SLEEP = 0,
+    LIGHTNING_DOLL_ACTIVE_WAKE = 1,
+    LIGHTNING_DOLL_ACTIVE_FLOAT = 2,
+    LIGHTNING_DOLL_ACTIVE_ELECTRIC_ATTACK = 3,
+    LIGHTNING_DOLL_ACTIVE_FALL = 4,
 };
 
 /**
@@ -50,14 +61,14 @@ void EnemyLightningDollCreate(struct EwramData_EntityData *entity)
         EntityDelete(entity);
         return;
     }
-    entity->state = 0;
+    entity->state = LIGHTNING_DOLL_STATE_START;
     entity->stage = 0;
     entity->subState = 0;
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 9;
     if (gEwramData->gameState.bestiaryPreview)
     {
-        entity->state = 2;
+        entity->state = LIGHTNING_DOLL_STATE_PREVIEW;
         entity->stage = 0;
         entity->subState = 0;
         return;
@@ -98,7 +109,7 @@ s32 LightningDoll_LoadGraphics(struct EwramData_EntityData *entity)
 void EnemyLightningDollUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    if (entity->state == 2)
+    if (entity->state == LIGHTNING_DOLL_STATE_PREVIEW)
     {
         LightningDoll_UpdateState2Animation(entity);
         return;
@@ -151,26 +162,26 @@ void LightningDoll_UpdateActive(struct EwramData_EntityData *entity)
         entity->ext.lightningDoll.restTimer--;
     switch (entity->subState)
     {
-        case 0:
+        case LIGHTNING_DOLL_ACTIVE_SLEEP:
             ANIM(entity, 0, 1);
             if (Target_IsNearEntity(entity, 240, 128) &&
                 (Target_GetX(entity) != entity->posX.whole || Target_GetY(entity) != entity->posY.whole))
             {
                 ANIM(entity, 1, 0);
-                entity->subState = 1;
+                entity->subState = LIGHTNING_DOLL_ACTIVE_WAKE;
                 entity->stage = 0;
             }
             break;
-        case 1:
+        case LIGHTNING_DOLL_ACTIVE_WAKE:
             if (entity->animDone)
             {
                 entity->timer = 0;
-                entity->subState = 2;
+                entity->subState = LIGHTNING_DOLL_ACTIVE_FLOAT;
                 entity->stage = 0;
                 entity->spriteLayer = 3;
             }
             break;
-        case 2:
+        case LIGHTNING_DOLL_ACTIVE_FLOAT:
             switch (entity->stage)
             {
                 case 0:
@@ -229,7 +240,7 @@ void LightningDoll_UpdateActive(struct EwramData_EntityData *entity)
                     break;
             }
             break;
-        case 3:
+        case LIGHTNING_DOLL_ACTIVE_ELECTRIC_ATTACK:
             switch (entity->stage)
             {
                 case 0:
@@ -256,14 +267,14 @@ void LightningDoll_UpdateActive(struct EwramData_EntityData *entity)
                     break;
                 case 3:
                     Sound_StopTracked(SE_LIGHTNING);
-                    entity->subState = 2;
+                    entity->subState = LIGHTNING_DOLL_ACTIVE_FLOAT;
                     entity->stage = 0;
                     entity->ext.lightningDoll.attackTimer = RandomNumberGenerator() % 0x20 + 0x10;
                     entity->ext.lightningDoll.restTimer += 0x20;
                     break;
             }
             break;
-        case 4:
+        case LIGHTNING_DOLL_ACTIVE_FALL:
             switch (entity->stage)
             {
                 case 0:
@@ -288,7 +299,7 @@ void LightningDoll_UpdateActive(struct EwramData_EntityData *entity)
                     {
                         entity->ext.lightningDoll.restTimer = RandomNumberGenerator() % 0x400 + 0x200;
                         ANIM(entity, 1, 0);
-                        entity->subState = 1;
+                        entity->subState = LIGHTNING_DOLL_ACTIVE_WAKE;
                         entity->stage = 0;
                     }
                     break;
@@ -299,11 +310,11 @@ void LightningDoll_UpdateActive(struct EwramData_EntityData *entity)
     entity->posY.whole += entity->velY.whole;
     entity->velX.whole += entity->accelX.whole;
     entity->velY.whole += entity->accelY.whole;
-    if (entity->subState == 2)
+    if (entity->subState == LIGHTNING_DOLL_ACTIVE_FLOAT)
     {
         if (entity->ext.lightningDoll.restTimer == 0)
         {
-            entity->subState = 4;
+            entity->subState = LIGHTNING_DOLL_ACTIVE_FALL;
             entity->stage = 0;
         }
         if ((s16)entity->ext.lightningDoll.attackTimer == 0)
@@ -318,7 +329,7 @@ void LightningDoll_UpdateActive(struct EwramData_EntityData *entity)
                     chance = RandomNumberGenerator() & 0x3FF;
                 if (chance == 0)
                 {
-                    entity->subState = 3;
+                    entity->subState = LIGHTNING_DOLL_ACTIVE_ELECTRIC_ATTACK;
                     entity->stage = chance;
                 }
             }

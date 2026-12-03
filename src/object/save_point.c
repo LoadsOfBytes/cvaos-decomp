@@ -31,6 +31,20 @@ void SaveSparkle_Draw(struct EwramData_EntityData *entity);
 void SaveSparkle_Update(struct EwramData_EntityData *entity);
 void SaveSparkle_Create(s32 x, s32 y, s32 accelX, s32 accelY, s32 phase, u8 palette, struct EwramData_EntityData *entity);
 
+/* States of SaveSparkle (entity->state). */
+enum {
+    SAVE_SPARKLE_STATE_INIT = 0,
+    SAVE_SPARKLE_STATE_FLY = 1,
+    SAVE_SPARKLE_STATE_RISE = 2,
+};
+
+/* States of SaveAnimPart (entity->state). */
+enum {
+    SAVE_ANIM_PART_STATE_WAIT = 0,
+    SAVE_ANIM_PART_STATE_START = 1,
+    SAVE_ANIM_PART_STATE_RUN = 2,
+};
+
 /**
  * @brief Spawn the save point part sprites 0 and 3 of the four-entry part
  * table (update SavePoint_UpdateAnimPart) at the parent position.
@@ -134,10 +148,10 @@ void SavePoint_UpdateAnimPart(struct EwramData_EntityData *entity)
     struct EffectOwnerState *owner = (struct EffectOwnerState *)entity->ext.savePointPart.owner;
     switch (entity->state)
     {
-    case 0:
-        if (owner->flags & 2) entity->state = 1;
+    case SAVE_ANIM_PART_STATE_WAIT:
+        if (owner->flags & 2) entity->state = SAVE_ANIM_PART_STATE_START;
         break;
-    case 1:
+    case SAVE_ANIM_PART_STATE_START:
         switch (entity->animScriptIndex)
         {
         case 0: Anim_StartIndexed(entity, 1, 0, 1); break;
@@ -145,7 +159,7 @@ void SavePoint_UpdateAnimPart(struct EwramData_EntityData *entity)
         }
         entity->state++;
         break;
-    case 2:
+    case SAVE_ANIM_PART_STATE_RUN:
         switch (entity->animScriptIndex)
         {
         case 2:
@@ -252,7 +266,7 @@ void SaveSparkle_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case SAVE_SPARKLE_STATE_INIT:
             gfx = ObjGfx_Find(sSaveWarpRoomGfx);
             Sprite_Attach(entity, sSaveWarpRoomSpriteSheet, gfx, entity->palette);
             entity->drawFunc = SaveSparkle_Draw;
@@ -262,7 +276,7 @@ void SaveSparkle_Update(struct EwramData_EntityData *entity)
             entity->velY.whole = -0x10000;
             entity->state++;
             break;
-        case 1:
+        case SAVE_SPARKLE_STATE_FLY:
             entity->posX.whole += entity->velX.whole;
             entity->posY.whole += entity->velY.whole;
             entity->velX.whole += entity->accelX.whole;
@@ -270,11 +284,11 @@ void SaveSparkle_Update(struct EwramData_EntityData *entity)
             if (--entity->timer == 0)
             {
                 entity->deleteRequested = 1;
-                entity->state = 2;
+                entity->state = SAVE_SPARKLE_STATE_RISE;
                 entity->timer = 0;
             }
             break;
-        case 2:
+        case SAVE_SPARKLE_STATE_RISE:
             entity->posY.whole -= entity->velY.whole;
             if (++entity->timer > 8)
                 entity->deleteRequested = 1;

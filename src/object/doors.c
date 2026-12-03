@@ -29,6 +29,37 @@
 
 void Door_Draw(struct EwramData_EntityData *entity);
 
+/* States of Gate (entity->state). */
+enum {
+    GATE_STATE_CLOSED = 0,
+    GATE_STATE_OPEN = 1,
+    GATE_STATE_WALK_THROUGH = 2,
+    GATE_STATE_ENTER = 10,
+    GATE_STATE_CLOSE = 11,
+    GATE_STATE_DELETE = 99,
+};
+
+/* States of BossDoor (entity->state). */
+enum {
+    BOSS_DOOR_STATE_CLOSED = 0,
+    BOSS_DOOR_STATE_WALK_THROUGH = 2,
+    BOSS_DOOR_STATE_ENTER = 10,
+    BOSS_DOOR_STATE_CLOSE = 11,
+    BOSS_DOOR_STATE_LOCKED = 20,
+    BOSS_DOOR_STATE_OPEN = 21,
+    BOSS_DOOR_STATE_DELETE = 99,
+};
+
+/* States of BarrierDoor (entity->state). */
+enum {
+    BARRIER_DOOR_STATE_WAIT = 0,
+    BARRIER_DOOR_STATE_WALK_TO_DOOR = 1,
+    BARRIER_DOOR_STATE_OPEN = 2,
+    BARRIER_DOOR_STATE_WALK_THROUGH = 3,
+    BARRIER_DOOR_STATE_LOCKED = 20,
+    BARRIER_DOOR_STATE_DELETE = 99,
+};
+
 /**
  * @brief Draw the gate entity twice with mirrored affine matrices from its
  * opening angle openAngle (0x4000 = fully open draws it flipped without
@@ -146,7 +177,7 @@ void GateCreate(struct EwramData_EntityData *entity)
         gEwramData->gameState.stateFlags |= (STATE_EVENT_RUNNING | STATE_DOOR_ACTIVE);
         Game_SetMenusEnabled(0);
         entity->ext.gate.openAngle = 0x4000;
-        entity->state = 10;
+        entity->state = GATE_STATE_ENTER;
         SetPlayerInput(1, entity->flipX ? 0x20 : 0x10);
         return;
     }
@@ -183,7 +214,7 @@ void GateUpdate(struct EwramData_EntityData *entity)
 
     entity->hidden = Entity_IsInRect(entity, -0x20, 0, 0x130, 0xD0) ? 0 : 1;
     if (!entity->roomActive)
-        entity->state = 0x63;
+        entity->state = GATE_STATE_DELETE;
     if (entity->state <= 9)
     {
         player = *(struct EwramData_EntityData **)((u8 *)*ew + off);
@@ -196,7 +227,7 @@ void GateUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case 0:
+    case GATE_STATE_CLOSED:
         if (!near)
             break;
         if (entity->flipX == gEwramData->playerState.player->flipX)
@@ -211,7 +242,7 @@ void GateUpdate(struct EwramData_EntityData *entity)
         PlaySong(0x115);
         entity->state++;
         break;
-    case 1:
+    case GATE_STATE_OPEN:
     {
         s32 x1, y1;
         SetPlayerInput(1, 0);
@@ -231,10 +262,10 @@ void GateUpdate(struct EwramData_EntityData *entity)
         entity->state++;
         break;
     }
-    case 2:
+    case GATE_STATE_WALK_THROUGH:
         SetPlayerInput(1, entity->flipX ? 0x10 : 0x20);
         break;
-    case 10:
+    case GATE_STATE_ENTER:
         Game_SetMenusEnabled(0);
         SetPlayerInput(1, entity->flipX ? 0x20 : 0x10);
         if (near)
@@ -242,7 +273,7 @@ void GateUpdate(struct EwramData_EntityData *entity)
         PlaySong(0x114);
         entity->state++;
         break;
-    case 11:
+    case GATE_STATE_CLOSE:
     {
         s32 x2, y2;
         SetPlayerInput(1, 0);
@@ -262,10 +293,10 @@ void GateUpdate(struct EwramData_EntityData *entity)
         y2 -= 0x28;
         Collision_SetBlock(x2, y2);
         entity->ext.gate.openAngle = 0;
-        entity->state = 0;
+        entity->state = GATE_STATE_CLOSED;
         break;
     }
-    case 0x63:
+    case GATE_STATE_DELETE:
         SetPlayerInput(1, 0);
         gEwramData->gameState.stateFlags &= ~(STATE_EVENT_RUNNING | STATE_DOOR_ACTIVE);
         entity->deleteRequested = 1;
@@ -427,7 +458,7 @@ void BossDoorCreate(struct EwramData_EntityData *entity)
     if (found)
     {
         entity->ext.door.openHeight = 0x30;
-        entity->state = 10;
+        entity->state = BOSS_DOOR_STATE_ENTER;
         SetPlayerInput(1, 0);
         RedSoul_CancelAll();
         pp = &gEwramData->playerState.player;
@@ -454,10 +485,10 @@ void BossDoorCreate(struct EwramData_EntityData *entity)
     switch (entity->spawnParam0)
     {
     case 1:
-        entity->state = 0x14;
+        entity->state = BOSS_DOOR_STATE_LOCKED;
         break;
     case 3:
-        entity->state = 0x63;
+        entity->state = BOSS_DOOR_STATE_DELETE;
         break;
     default:
         entity->state = found;
@@ -480,7 +511,7 @@ void BossDoorUpdate(struct EwramData_EntityData *entity)
     entity->hidden = Entity_IsInRect(entity, -0x20, 0, 0x130, 0xD0) ? 0 : 1;
     switch (entity->state)
     {
-    case 0:
+    case BOSS_DOOR_STATE_CLOSED:
     {
         s32 ex, x, y, t;
 
@@ -531,7 +562,7 @@ void BossDoorUpdate(struct EwramData_EntityData *entity)
         entity->ext.door.openHeight -= 2;
         break;
     }
-    case 21:
+    case BOSS_DOOR_STATE_OPEN:
     {
         struct BgLayerState *bg;
         s32 x, y;
@@ -550,10 +581,10 @@ void BossDoorUpdate(struct EwramData_EntityData *entity)
         entity->state++;
         break;
     }
-    case 2:
+    case BOSS_DOOR_STATE_WALK_THROUGH:
         SetPlayerInput(1, entity->ext.door.onRight ? 0x10 : 0x20);
         break;
-    case 10:
+    case BOSS_DOOR_STATE_ENTER:
     {
         struct BgLayerState *bg;
         s32 x, y;
@@ -577,18 +608,18 @@ void BossDoorUpdate(struct EwramData_EntityData *entity)
         entity->state++;
         break;
     }
-    case 11:
+    case BOSS_DOOR_STATE_CLOSE:
         SetPlayerInput(1, 0);
         if (--entity->ext.door.openHeight != 0)
             break;
         gEwramData->gameState.stateFlags &= ~(STATE_EVENT_RUNNING | STATE_DOOR_ACTIVE);
         gIwramData.dispCnt &= 0x7FFF;
         if (entity->spawnParam0 > 1)
-            entity->state = 0x63;
+            entity->state = BOSS_DOOR_STATE_DELETE;
         else
-            entity->state = 0x14;
+            entity->state = BOSS_DOOR_STATE_LOCKED;
         break;
-    case 20:
+    case BOSS_DOOR_STATE_LOCKED:
         if ((gEwramData->gameState.bossEventFlags >> entity->spawnParam1) & 1)
         {
             if (!(gEwramData->gameState.stateFlags & STATE_BOSS_DOOR_KEEPS_MUSIC))
@@ -620,9 +651,9 @@ void LinkPlayDoorCreate(struct EwramData_EntityData *entity)
     entity->ext.door.openHeight = 0;
     switch (entity->spawnParam0)
     {
-    case 1: entity->state = 20; break;
-    case 3: entity->state = 99; break;
-    default: entity->state = 0; break;
+    case 1: entity->state = BARRIER_DOOR_STATE_LOCKED; break;
+    case 3: entity->state = BARRIER_DOOR_STATE_DELETE; break;
+    default: entity->state = BARRIER_DOOR_STATE_WAIT; break;
     }
 }
 
@@ -646,12 +677,12 @@ void LinkPlayDoorUpdate(struct EwramData_EntityData *entity)
     entity->hidden = Entity_IsInRect(entity, -0x20, 0, 0x130, 0xD0) ? 0 : 1;
     switch (entity->state)
     {
-    case 0:
+    case BARRIER_DOOR_STATE_WAIT:
         if (gEwramData->playerState.selectedTarget)
             break;
         if (!gEwramData->gameState.linkPlay)
         {
-            entity->state = 2;
+            entity->state = BARRIER_DOOR_STATE_OPEN;
             break;
         }
         if ((u32)((s16)entity->posX.part16.integer - (s16)gEwramData->playerState.player->posX.part16.integer + 0x18) <= 0x2F)
@@ -671,18 +702,18 @@ void LinkPlayDoorUpdate(struct EwramData_EntityData *entity)
             break;
         entity->timer = 4;
         SetPlayerInput(1, entity->flipX ? 0x20 : 0x10);
-        entity->state = 1;
+        entity->state = BARRIER_DOOR_STATE_WALK_TO_DOOR;
         break;
-    case 1:
+    case BARRIER_DOOR_STATE_WALK_TO_DOOR:
         SetPlayerInput(1, entity->flipX ? 0x20 : 0x10);
         if (entity->timer)
         {
             entity->timer--;
             break;
         }
-        entity->state = 2;
+        entity->state = BARRIER_DOOR_STATE_OPEN;
         break;
-    case 2:
+    case BARRIER_DOOR_STATE_OPEN:
         if (gEwramData->gameState.linkPlay)
             SetPlayerInput(1, entity->flipX ? 0x20 : 0x10);
         if (entity->ext.door.openHeight == 0)
@@ -703,7 +734,7 @@ void LinkPlayDoorUpdate(struct EwramData_EntityData *entity)
                 entity->state++;
         }
         break;
-    case 3:
+    case BARRIER_DOOR_STATE_WALK_THROUGH:
         SetPlayerInput(1, entity->flipX ? 0x20 : 0x10);
         break;
     }
@@ -756,7 +787,7 @@ void OneWayBossDoorCreate(struct EwramData_EntityData *entity)
     {
         entity->ext.door.openHeight = 0x30;
         found = 0;
-        entity->state = 10;
+        entity->state = BOSS_DOOR_STATE_ENTER;
         SetPlayerInput(1, 0);
         RedSoul_CancelAll();
         pp = &gEwramData->playerState.player;
@@ -784,13 +815,13 @@ blocked:
     switch (entity->spawnParam0)
     {
     case 1:
-        entity->state = 0x14;
+        entity->state = BOSS_DOOR_STATE_LOCKED;
         break;
     case 3:
-        entity->state = 0x63;
+        entity->state = BOSS_DOOR_STATE_DELETE;
         break;
     default:
-        entity->state = 0;
+        entity->state = BOSS_DOOR_STATE_CLOSED;
         break;
     }
 }
@@ -823,7 +854,7 @@ void OneWayBossDoorUpdate(struct EwramData_EntityData *entity)
     entity->hidden = Entity_IsInRect(entity, -0x20, 0, 0x130, 0xD0) ? 0 : 1;
     switch (entity->state)
     {
-    case 0:
+    case BOSS_DOOR_STATE_CLOSED:
     {
         s32 ex, x, y, t;
 
@@ -865,7 +896,7 @@ void OneWayBossDoorUpdate(struct EwramData_EntityData *entity)
         entity->ext.door.openHeight -= 2;
         break;
     }
-    case 21:
+    case BOSS_DOOR_STATE_OPEN:
     {
         struct BgLayerState *bg;
         s32 x, y;
@@ -884,10 +915,10 @@ void OneWayBossDoorUpdate(struct EwramData_EntityData *entity)
         entity->state++;
         break;
     }
-    case 2:
+    case BOSS_DOOR_STATE_WALK_THROUGH:
         SetPlayerInput(1, entity->ext.door.onRight ? 0x10 : 0x20);
         break;
-    case 10:
+    case BOSS_DOOR_STATE_ENTER:
     {
         struct BgLayerState *bg;
         s32 x, y;
@@ -908,17 +939,17 @@ void OneWayBossDoorUpdate(struct EwramData_EntityData *entity)
         entity->state++;
         break;
     }
-    case 11:
+    case BOSS_DOOR_STATE_CLOSE:
         SetPlayerInput(1, 0);
         if (--entity->ext.door.openHeight != 0)
             break;
         gEwramData->gameState.stateFlags &= ~(STATE_EVENT_RUNNING | STATE_DOOR_ACTIVE);
         if (entity->spawnParam0 > 1)
-            entity->state = 0x63;
+            entity->state = BOSS_DOOR_STATE_DELETE;
         else
-            entity->state = 0x14;
+            entity->state = BOSS_DOOR_STATE_LOCKED;
         break;
-    case 20:
+    case BOSS_DOOR_STATE_LOCKED:
         if ((gEwramData->gameState.bossEventFlags >> entity->spawnParam1) & 1)
         {
             if (!(gEwramData->gameState.stateFlags & STATE_BOSS_DOOR_KEEPS_MUSIC))
@@ -954,7 +985,7 @@ void BarrierDoorCreate(struct EwramData_EntityData *entity)
         || (flag = gEwramData->gameState.bossEventFlags & BOSS_DEFEATED_JULIUS) != 0)
     {
         entity->ext.door.openHeight = 0x30;
-        entity->state = 10;
+        entity->state = BOSS_DOOR_STATE_ENTER;
         SetPlayerInput(1, 0);
         return;
     }
@@ -969,10 +1000,10 @@ void BarrierDoorCreate(struct EwramData_EntityData *entity)
     switch (entity->spawnParam0)
     {
     case 1:
-        entity->state = 0x14;
+        entity->state = BOSS_DOOR_STATE_LOCKED;
         break;
     case 3:
-        entity->state = 0x63;
+        entity->state = BOSS_DOOR_STATE_DELETE;
         break;
     default:
         entity->state = flag;
@@ -993,10 +1024,10 @@ void BarrierDoorUpdate(struct EwramData_EntityData *entity)
     entity->hidden = Entity_IsInRect(entity, -0x20, 0, 0x130, 0xD0) ? 0 : 1;
     switch (entity->state)
     {
-    case 0: {
+    case BARRIER_DOOR_STATE_WAIT: {
         if (gEwramData->gameState.bossEventFlags & 1)
         {
-            entity->state = 2;
+            entity->state = BARRIER_DOOR_STATE_OPEN;
             break;
         }
         if (!BgPalette_GetPendingFades())
@@ -1028,16 +1059,16 @@ void BarrierDoorUpdate(struct EwramData_EntityData *entity)
         Player_SetKnockbackVelocity(0x40000, -0x10000);
         break;
     }
-    case 1:
+    case BARRIER_DOOR_STATE_WALK_TO_DOOR:
         SetPlayerInput(1, entity->flipX ? 0x20 : 0x10);
         if (entity->timer)
         {
             entity->timer--;
             break;
         }
-        entity->state = 2;
+        entity->state = BARRIER_DOOR_STATE_OPEN;
         break;
-    case 2:
+    case BARRIER_DOOR_STATE_OPEN:
         if (gEwramData->gameState.linkPlay)
             SetPlayerInput(1, entity->flipX ? 0x20 : 0x10);
         if (entity->ext.door.openHeight == 0)
@@ -1057,7 +1088,7 @@ void BarrierDoorUpdate(struct EwramData_EntityData *entity)
                 entity->state++;
         }
         break;
-    case 3:
+    case BARRIER_DOOR_STATE_WALK_THROUGH:
         SetPlayerInput(1, entity->flipX ? 0x20 : 0x10);
         break;
     }

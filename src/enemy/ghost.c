@@ -36,13 +36,26 @@ enum {
     GHOST_STATE_FLOAT = 0,
     GHOST_STATE_FRAGMENT_DEATH = 1,
     GHOST_STATE_PREVIEW = 2,
+    GHOST_STATE_SPAWNER = 3,
+};
+
+/* entity->subState of Ghost_UpdateFloat */
+enum {
+    GHOST_FLOAT_APPEAR = 0,
+    GHOST_FLOAT_DRIFT = 1,
+};
+
+/* entity->subState of Ghost_UpdatePreview */
+enum {
+    GHOST_PREVIEW_APPEAR = 0,
+    GHOST_PREVIEW_LOOP = 1,
 };
 
 /* Update a Ghost or its timed spawn controller. */
 void EnemyGhostUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    if (entity->state != 3)
+    if (entity->state != GHOST_STATE_SPAWNER)
     {
         if (entity->state != GHOST_STATE_FRAGMENT_DEATH)
         {
@@ -85,7 +98,7 @@ void EnemyGhostUpdate(struct EwramData_EntityData *entity)
         Ghost_UpdatePreview(entity);
         Anim_Update(entity);
         return;
-    case 3:
+    case GHOST_STATE_SPAWNER:
     {
         s32 spawn = 0;
         if (entity->ext.ghostSpawner.spawnDelay++ >= entity->spawnParam1
@@ -138,7 +151,7 @@ void EnemyGhostCreate(struct EwramData_EntityData *entity)
     struct SpriteBox box = {-7, -7, 14, 14};
     if (entity->spawnParam1 != 0)
     {
-        entity->state = 3;
+        entity->state = GHOST_STATE_SPAWNER;
         entity->hidden = 1;
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->hit.flags |= HIT_NO_ATTACK;
@@ -192,17 +205,17 @@ void Ghost_UpdateFloat(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-    case 0:
+    case GHOST_FLOAT_APPEAR:
         if (entity->animDone)
         {
-            entity->subState = 1;
+            entity->subState = GHOST_FLOAT_DRIFT;
             Anim_StartIndexed(entity, 1, 0, 1);
             entity->hit.flags &= ~HIT_NO_ATTACK;
             entity->hit.flags &= ~HIT_NO_DAMAGE;
             entity->ext.ghost.aimOffsetY = -(RandomNumberGenerator() & 0xFFFFF);
         }
         break;
-    case 1:
+    case GHOST_FLOAT_DRIFT:
     {
         s32 x, y;
         entity->flipX = Entity_IsTargetRight(entity);
@@ -309,9 +322,9 @@ u8 Ghost_LoadGraphics(struct EwramData_EntityData *entity)
  */
 void Ghost_UpdatePreview(struct EwramData_EntityData *entity)
 {
-    if (entity->subState == 0 && entity->animDone)
+    if (entity->subState == GHOST_PREVIEW_APPEAR && entity->animDone)
     {
-        entity->subState = 1;
+        entity->subState = GHOST_PREVIEW_LOOP;
         Anim_StartIndexed(entity, 1, 0, 1);
     }
 }

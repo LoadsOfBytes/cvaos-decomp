@@ -30,6 +30,13 @@ enum {
     SKELETON_KNIGHT_STATE_ANIM_ONLY = 3,
 };
 
+/* entity->subState of SkeletonKnight_UpdateWalk */
+enum {
+    SKELETON_KNIGHT_WALK_WAIT_FOR_TARGET = 0,
+    SKELETON_KNIGHT_WALK_ADVANCE = 1,
+    SKELETON_KNIGHT_WALK_RETREAT = 2,
+};
+
 /**
  * @brief 8EC64 | Skeleton Knight create: load the graphics (delete the
  * enemy when that fails), start the animation and set up the hit boxes
@@ -77,7 +84,7 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
 
     switch (state)
     {
-    case 0:
+    case SKELETON_KNIGHT_WALK_WAIT_FOR_TARGET:
         if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x5A), (s16)(entity->posY.part16.integer - 0x30), 0xB4, 0x60) || Enemy_IsDamaged(entity))
         {
             entity->subState++;
@@ -87,7 +94,7 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
             entity->accelY.whole = 0x2800;
         }
         break;
-    case 1:
+    case SKELETON_KNIGHT_WALK_ADVANCE:
         if (entity->timer++ > 0x3B)
         {
             entity->timer = 0;
@@ -111,7 +118,7 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
                 break;
             }
             entity->flipX = Entity_IsTargetRight(entity);
-            entity->subState = 2;
+            entity->subState = SKELETON_KNIGHT_WALK_RETREAT;
             entity->timer = 0;
             entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x2800;
@@ -121,7 +128,7 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
         if (found2)
         {
             entity->flipX = Entity_IsTargetRight(entity);
-            entity->subState = 2;
+            entity->subState = SKELETON_KNIGHT_WALK_RETREAT;
             entity->timer = found;
             entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x2800;
@@ -133,7 +140,7 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
             entity->subState = found2;
         }
         break;
-    case 2:
+    case SKELETON_KNIGHT_WALK_RETREAT:
         if (entity->timer++ > 0x3B)
         {
             entity->timer = 0;
@@ -149,7 +156,7 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
         if (!Target_IsInRect((s16)(entity->posX.part16.integer - 0x3C), (s16)(entity->posY.part16.integer - 0x28), 0x78, 0x50) || entity->timer > 0x3B)
         {
             entity->flipX = Entity_IsTargetRight(entity);
-            entity->subState = 1;
+            entity->subState = SKELETON_KNIGHT_WALK_ADVANCE;
             entity->timer = 0;
             entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x2800;
@@ -158,7 +165,7 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
         if (Entity_ClampXToRoom(entity, 1) || (m = res & 3) != 0)
         {
             entity->flipX = Entity_IsTargetRight(entity);
-            entity->subState = 1;
+            entity->subState = SKELETON_KNIGHT_WALK_ADVANCE;
             entity->timer = 0;
             entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x2800;
@@ -217,7 +224,7 @@ void SkeletonKnight_UpdateAttack(struct EwramData_EntityData *entity)
         {
             Anim_StartIndexed(entity, 1, 0, 1);
             entity->state = SKELETON_KNIGHT_STATE_WALK;
-            entity->subState = 1;
+            entity->subState = SKELETON_KNIGHT_WALK_ADVANCE;
             entity->timer = 0;
             entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x2800;

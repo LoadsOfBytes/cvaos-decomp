@@ -40,6 +40,59 @@ enum {
     ALURA_UNE_STATE_PREVIEW = 3,
 };
 
+/* entity->subState of AluraUne_UpdateIdle */
+enum {
+    ALURA_UNE_IDLE_SLEEP = 0,
+    ALURA_UNE_IDLE_OPEN = 1,
+    ALURA_UNE_IDLE_OPENED = 2,
+    ALURA_UNE_IDLE_WAIT = 3,
+    ALURA_UNE_IDLE_CLOSE_START = 4,
+    ALURA_UNE_IDLE_CLOSE = 5,
+    ALURA_UNE_IDLE_CLOSED_WAIT = 6,
+    ALURA_UNE_IDLE_ENTRANCE_THORNS = 10,
+    ALURA_UNE_IDLE_ENTRANCE_START = 11,
+    ALURA_UNE_IDLE_ENTRANCE_QUAKE = 12,
+    ALURA_UNE_IDLE_ENTRANCE_END = 13,
+};
+
+/* entity->subState of AluraUne_UpdateAttack */
+enum {
+    ALURA_UNE_ATTACK_THORNS_START = 0,
+    ALURA_UNE_ATTACK_THORNS_SPAWN = 1,
+    ALURA_UNE_ATTACK_THORNS_RISE = 2,
+    ALURA_UNE_ATTACK_THORNS_NEXT = 3,
+    ALURA_UNE_ATTACK_THORNS_QUAKE = 4,
+    ALURA_UNE_ATTACK_CLOSE = 5,
+    ALURA_UNE_ATTACK_CLOSED_WAIT = 6,
+    ALURA_UNE_ATTACK_ROOTS_START = 10,
+    ALURA_UNE_ATTACK_ROOTS_OPEN = 11,
+    ALURA_UNE_ATTACK_ROOTS_SPAWN = 12,
+    ALURA_UNE_ATTACK_ROOTS_WAIT = 13,
+};
+
+/* States of AluraUneThorn (entity->state). */
+enum {
+    ALURA_UNE_THORN_STATE_DELAY = 0,
+    ALURA_UNE_THORN_STATE_RISE = 1,
+    ALURA_UNE_THORN_STATE_BURST = 2,
+    ALURA_UNE_THORN_STATE_UP = 3,
+    ALURA_UNE_THORN_STATE_SINK = 4,
+};
+
+/* States of AluraUneRootWave (entity->state). */
+enum {
+    ALURA_UNE_ROOT_WAVE_STATE_EMERGE = 0,
+    ALURA_UNE_ROOT_WAVE_STATE_GAP = 1,
+};
+
+/* entity->subState of AluraUne_UpdatePreview */
+enum {
+    ALURA_UNE_PREVIEW_CLOSED = 0,
+    ALURA_UNE_PREVIEW_OPEN = 1,
+    ALURA_UNE_PREVIEW_CLOSE_START = 2,
+    ALURA_UNE_PREVIEW_CLOSE = 3,
+};
+
 /* Initialize AluraUne's graphics, collisions and initial facing. */
 void EnemyAluraUneCreate(struct EwramData_EntityData *entity)
 {
@@ -83,13 +136,13 @@ void AluraUne_UpdateIdle(struct EwramData_EntityData *entity)
     entity->flipX = Entity_IsTargetRight(entity);
     switch (entity->subState)
     {
-    case 0:
+    case ALURA_UNE_IDLE_SLEEP:
         if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x5A), (s16)(entity->posY.part16.integer - 0x30), 0xB4, 0x60) || Enemy_IsDamaged(entity))
         {
             if (!*(s8 *)&entity->ext.aluraUne.awake)
             {
                 entity->ext.aluraUne.awake = 1;
-                entity->subState = 10;
+                entity->subState = ALURA_UNE_IDLE_ENTRANCE_THORNS;
                 break;
             }
             r = RandomNumberGenerator() % 3;
@@ -106,18 +159,18 @@ void AluraUne_UpdateIdle(struct EwramData_EntityData *entity)
             else
             {
                 entity->state = ALURA_UNE_STATE_ATTACK;
-                entity->subState = 10;
+                entity->subState = ALURA_UNE_ATTACK_ROOTS_START;
             }
         }
         break;
-    case 1:
+    case ALURA_UNE_IDLE_OPEN:
         if (entity->animDone)
         {
             entity->subState++;
             Anim_StartIndexed(entity, 3, 0, 0);
         }
         break;
-    case 2:
+    case ALURA_UNE_IDLE_OPENED:
         if (entity->animDone)
         {
             entity->subState++;
@@ -125,7 +178,7 @@ void AluraUne_UpdateIdle(struct EwramData_EntityData *entity)
             Anim_StartIndexed(entity, 4, 0, 1);
         }
         break;
-    case 3:
+    case ALURA_UNE_IDLE_WAIT:
         if (*(s8 *)&entity->ext.aluraUne.hit)
         {
             entity->timer = 0;
@@ -147,11 +200,11 @@ void AluraUne_UpdateIdle(struct EwramData_EntityData *entity)
         else
         {
             entity->state = ALURA_UNE_STATE_ATTACK;
-            entity->subState = 0xB;
+            entity->subState = ALURA_UNE_ATTACK_ROOTS_OPEN;
             entity->animDone = 1;
         }
         break;
-    case 4:
+    case ALURA_UNE_IDLE_CLOSE_START:
         if (entity->animDone)
         {
             Anim_StartIndexed(entity, 10, 0, 0);
@@ -159,7 +212,7 @@ void AluraUne_UpdateIdle(struct EwramData_EntityData *entity)
             entity->timer = 0;
         }
         break;
-    case 5:
+    case ALURA_UNE_IDLE_CLOSE:
         if (entity->animDone)
         {
             Anim_StartIndexed(entity, 0, 0, 1);
@@ -167,14 +220,14 @@ void AluraUne_UpdateIdle(struct EwramData_EntityData *entity)
             entity->timer = 0;
         }
         break;
-    case 6:
+    case ALURA_UNE_IDLE_CLOSED_WAIT:
         if (entity->timer++ > 0x3B)
         {
-            entity->subState = 0;
+            entity->subState = ALURA_UNE_IDLE_SLEEP;
             entity->timer = 0;
         }
         break;
-    case 10:
+    case ALURA_UNE_IDLE_ENTRANCE_THORNS:
         entity->subState++;
         entity->timer = 0;
         for (i = 0; i <= 3; i++)
@@ -183,7 +236,7 @@ void AluraUne_UpdateIdle(struct EwramData_EntityData *entity)
             AluraUne_SpawnThorn(entity, -(RandomNumberGenerator() & 0xF) - i * 16, 0, 0x28);
         }
         break;
-    case 11:
+    case ALURA_UNE_IDLE_ENTRANCE_START:
         if (!(entity->timer & 7))
             ScreenShake_RequestOffset(0, 0, 1);
         else
@@ -193,7 +246,7 @@ void AluraUne_UpdateIdle(struct EwramData_EntityData *entity)
         Anim_StartIndexed(entity, 1, 0, 0);
         Sound_PlayTracked(0x105);
         break;
-    case 12:
+    case ALURA_UNE_IDLE_ENTRANCE_QUAKE:
         entity->timer++;
         if ((entity->timer & 3) == 0)
         {
@@ -213,7 +266,7 @@ void AluraUne_UpdateIdle(struct EwramData_EntityData *entity)
             Anim_StartIndexed(entity, 2, 0, 1);
         }
         break;
-    case 13:
+    case ALURA_UNE_IDLE_ENTRANCE_END:
         if ((entity->timer & 3) == 0)
         {
             s32 a = (RandomNumberGenerator() & 1) + 1;
@@ -252,11 +305,11 @@ void AluraUne_UpdateAttack(struct EwramData_EntityData *entity)
     entity->flipX = Entity_IsTargetRight(entity);
     switch (entity->subState)
     {
-    case 0:
+    case ALURA_UNE_ATTACK_THORNS_START:
         Anim_StartIndexed(entity, 1, 0, 0);
         entity->subState++;
         break;
-    case 1:
+    case ALURA_UNE_ATTACK_THORNS_SPAWN:
         if (entity->animDone)
         {
             skip1 = RandomNumberGenerator() % 6;
@@ -283,7 +336,7 @@ void AluraUne_UpdateAttack(struct EwramData_EntityData *entity)
             Sound_PlayTracked(0x105);
         }
         break;
-    case 2:
+    case ALURA_UNE_ATTACK_THORNS_RISE:
         entity->timer++;
         if ((entity->timer & 3) == 0)
             Sound_PlayTrackedIfAbsent(0x105);
@@ -294,9 +347,9 @@ void AluraUne_UpdateAttack(struct EwramData_EntityData *entity)
             entity->timer = 0;
         }
         break;
-    case 3:
+    case ALURA_UNE_ATTACK_THORNS_NEXT:
         entity->subState++;
-    case 4:
+    case ALURA_UNE_ATTACK_THORNS_QUAKE:
         if ((entity->timer & 3) == 0)
             Sound_PlayTrackedIfAbsent(0x105);
         if (entity->timer > 0x1D)
@@ -344,16 +397,16 @@ void AluraUne_UpdateAttack(struct EwramData_EntityData *entity)
         else if (r == 1)
         {
             entity->state = ALURA_UNE_STATE_IDLE;
-            entity->subState = 2;
+            entity->subState = ALURA_UNE_IDLE_OPENED;
             Anim_StartIndexed(entity, 3, 0, 0);
         }
         else
         {
             entity->animDone = 1;
-            entity->subState = 0xB;
+            entity->subState = ALURA_UNE_ATTACK_ROOTS_OPEN;
         }
         break;
-    case 5:
+    case ALURA_UNE_ATTACK_CLOSE:
         if (entity->animDone)
         {
             Anim_StartIndexed(entity, 0, 0, 1);
@@ -361,7 +414,7 @@ void AluraUne_UpdateAttack(struct EwramData_EntityData *entity)
             entity->timer = 0;
         }
         break;
-    case 6:
+    case ALURA_UNE_ATTACK_CLOSED_WAIT:
         if (entity->timer++ > 0x59)
         {
             entity->state = ALURA_UNE_STATE_IDLE;
@@ -369,11 +422,11 @@ void AluraUne_UpdateAttack(struct EwramData_EntityData *entity)
             entity->timer = 0;
         }
         break;
-    case 10:
+    case ALURA_UNE_ATTACK_ROOTS_START:
         Anim_StartIndexed(entity, 1, 0, 0);
         entity->subState++;
         break;
-    case 11:
+    case ALURA_UNE_ATTACK_ROOTS_OPEN:
         if (entity->animDone)
         {
             entity->ext.aluraUne.hit = 0;
@@ -382,7 +435,7 @@ void AluraUne_UpdateAttack(struct EwramData_EntityData *entity)
             Anim_StartIndexed(entity, 5, 0, 0);
         }
         break;
-    case 12:
+    case ALURA_UNE_ATTACK_ROOTS_SPAWN:
         if (entity->animDone)
         {
             entity->subState++;
@@ -401,7 +454,7 @@ void AluraUne_UpdateAttack(struct EwramData_EntityData *entity)
             AluraUne_SpawnRootWave(entity, 1, !entity->flipX);
         }
         break;
-    case 13:
+    case ALURA_UNE_ATTACK_ROOTS_WAIT:
         if (entity->timer++ > 0xEF)
         {
             if (EntityIsOutsideScreen(entity, 4))
@@ -414,20 +467,20 @@ void AluraUne_UpdateAttack(struct EwramData_EntityData *entity)
             r = RandomNumberGenerator() % 3;
             if (r == 0)
             {
-                entity->subState = 5;
+                entity->subState = ALURA_UNE_ATTACK_CLOSE;
                 entity->timer = 0;
                 Anim_StartIndexed(entity, 10, 0, 0);
             }
             else if (r == 1)
             {
                 entity->state = ALURA_UNE_STATE_IDLE;
-                entity->subState = 2;
+                entity->subState = ALURA_UNE_IDLE_OPENED;
                 Anim_StartIndexed(entity, 3, 0, 0);
             }
             else
             {
                 Anim_StartIndexed(entity, 0xB, 0, 0);
-                entity->subState = 1;
+                entity->subState = ALURA_UNE_ATTACK_THORNS_SPAWN;
             }
         }
         break;
@@ -443,24 +496,24 @@ void AluraUne_UpdatePreview(struct EwramData_EntityData *entity)
     s32 state = entity->subState;
     switch (state)
     {
-    case 0:
+    case ALURA_UNE_PREVIEW_CLOSED:
         if (entity->timer++ > 59)
         {
             entity->subState++;
             Anim_StartIndexed(entity, 1, 0, 0);
         }
         break;
-    case 1:
+    case ALURA_UNE_PREVIEW_OPEN:
         if (entity->animDone)
         {
-            entity->subState = 2;
+            entity->subState = ALURA_UNE_PREVIEW_CLOSE_START;
             Anim_StartIndexed(entity, 3, 0, 0);
         }
         break;
-    case 2:
+    case ALURA_UNE_PREVIEW_CLOSE_START:
         if (entity->animDone)
         {
-            entity->subState = 3;
+            entity->subState = ALURA_UNE_PREVIEW_CLOSE;
             Anim_StartIndexed(entity, 4, 0, 1);
         }
         break;
@@ -536,7 +589,7 @@ void AluraUne_SpawnThorn(struct EwramData_EntityData *parent, s32 xOffset, s32 d
         {
             Anim_StartIndexed(projectile, 7, 0, 0);
             Anim_Update(projectile);
-            projectile->state = 2;
+            projectile->state = ALURA_UNE_THORN_STATE_BURST;
             projectile->hidden = 0;
         }
         ENTITY_OWNER(projectile) = parent;
@@ -555,7 +608,7 @@ void AluraUneThorn_Update(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *parent = ENTITY_OWNER(entity);
     switch (entity->state)
     {
-    case 0:
+    case ALURA_UNE_THORN_STATE_DELAY:
         if ((s8)entity->timer-- <= 0)
         {
             Anim_StartIndexed(entity, 12, 0, 0);
@@ -563,10 +616,10 @@ void AluraUneThorn_Update(struct EwramData_EntityData *entity)
             entity->state++;
         }
         break;
-    case 1:
+    case ALURA_UNE_THORN_STATE_RISE:
         if (entity->animDone)
         {
-            if (parent && parent->updateFunc && parent->enemyId == ENEMY_ID_ALURA_UNE && parent->state != 2)
+            if (parent && parent->updateFunc && parent->enemyId == ENEMY_ID_ALURA_UNE && parent->state != ALURA_UNE_STATE_FRAGMENT_DEATH)
             {
                 entity->state++;
                 entity->timer = 0;
@@ -579,7 +632,7 @@ void AluraUneThorn_Update(struct EwramData_EntityData *entity)
             }
         }
         break;
-    case 2:
+    case ALURA_UNE_THORN_STATE_BURST:
         if (++entity->timer == 8)
         {
             s32 vx = (RandomNumberGenerator() & 0x1FFFF) - 0x10000;
@@ -597,21 +650,21 @@ void AluraUneThorn_Update(struct EwramData_EntityData *entity)
             entity->hit.flags |= HIT_NO_DAMAGE;
         }
         break;
-    case 3:
+    case ALURA_UNE_THORN_STATE_UP:
         Hit_CheckWithPlayer(&result, entity);
         if (entity->timer++ >= entity->ext.aluraUneThorn.time)
         {
             entity->state++;
             Anim_StartIndexed(entity, 13, 0, 0);
         }
-        if (!parent || !parent->updateFunc || parent->enemyId != ENEMY_ID_ALURA_UNE || parent->state == 2)
+        if (!parent || !parent->updateFunc || parent->enemyId != ENEMY_ID_ALURA_UNE || parent->state == ALURA_UNE_STATE_FRAGMENT_DEATH)
         {
             Anim_StartIndexed(entity, 13, 0, 0);
             entity->state++;
             return;
         }
         break;
-    case 4:
+    case ALURA_UNE_THORN_STATE_SINK:
         if (entity->animDone)
         {
             entity->deleteRequested = 1;
@@ -667,7 +720,7 @@ void AluraUneRootWave_Update(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *parent = ENTITY_OWNER(entity);
     switch (entity->state)
     {
-    case 0:
+    case ALURA_UNE_ROOT_WAVE_STATE_EMERGE:
         if (entity->animStep == 0 && entity->animTimer == 1) PlaySong(0x80);
         if (entity->animDone)
         {
@@ -679,7 +732,7 @@ void AluraUneRootWave_Update(struct EwramData_EntityData *entity)
             entity->hidden = 1;
             entity->timer = 0;
             entity->hit.flags |= HIT_NO_ATTACK;
-            if (!parent || !parent->updateFunc || parent->enemyId != ENEMY_ID_ALURA_UNE || parent->state == 2)
+            if (!parent || !parent->updateFunc || parent->enemyId != ENEMY_ID_ALURA_UNE || parent->state == ALURA_UNE_STATE_FRAGMENT_DEATH)
             {
                 entity->deleteRequested = 1;
                 return;
@@ -691,15 +744,15 @@ void AluraUneRootWave_Update(struct EwramData_EntityData *entity)
             Hit_CheckWithPlayer(&result, entity);
         }
         break;
-    case 1:
+    case ALURA_UNE_ROOT_WAVE_STATE_GAP:
         if (entity->timer++ > 5)
         {
             Anim_StartIndexed(entity, 9, 0, 0);
             entity->hidden = 0;
-            entity->state = 0;
+            entity->state = ALURA_UNE_ROOT_WAVE_STATE_EMERGE;
             entity->hit.flags &= ~HIT_NO_ATTACK;
         }
-        if (!parent || !parent->updateFunc || parent->enemyId != ENEMY_ID_ALURA_UNE || parent->state == 2)
+        if (!parent || !parent->updateFunc || parent->enemyId != ENEMY_ID_ALURA_UNE || parent->state == ALURA_UNE_STATE_FRAGMENT_DEATH)
         {
             entity->deleteRequested = 1;
             return;

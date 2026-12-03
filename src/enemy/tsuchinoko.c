@@ -29,6 +29,30 @@ u8 Tsuchinoko_LoadGraphics(struct EwramData_EntityData *entity);
 void Tsuchinoko_DamagePlayerOnContact(struct EwramData_EntityData *entity);
 void Tsuchinoko_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
 
+/* States of Tsuchinoko (entity->state), named after the update function the dispatcher calls. */
+enum {
+    TSUCHINOKO_STATE_JUMP = 0,
+    TSUCHINOKO_STATE_ATTACK = 1,
+    TSUCHINOKO_STATE_DEATH = 2,
+    TSUCHINOKO_STATE_ANIM_ONLY = 3,
+};
+
+/* entity->subState of Tsuchinoko_UpdateJump */
+enum {
+    TSUCHINOKO_JUMP_WAIT_FOR_TARGET = 0,
+    TSUCHINOKO_JUMP_CROUCH = 1,
+    TSUCHINOKO_JUMP_AIR = 2,
+    TSUCHINOKO_JUMP_DIG_START = 10,
+    TSUCHINOKO_JUMP_DIG = 11,
+    TSUCHINOKO_JUMP_DIG_AWAY = 12,
+};
+
+/* entity->subState of Tsuchinoko_UpdateAttack */
+enum {
+    TSUCHINOKO_ATTACK_START = 0,
+    TSUCHINOKO_ATTACK_SPIT = 1,
+};
+
 /* Forward this enemy variant to its shared implementation. */
 void EnemyErinysUpdate(struct EwramData_EntityData *entity)
 {
@@ -53,7 +77,7 @@ void EnemyTsuchinokoCreate(struct EwramData_EntityData *entity)
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
     {
-        entity->state = 3;
+        entity->state = TSUCHINOKO_STATE_ANIM_ONLY;
         return;
     }
     if (Anim_GetMaxBoxCount(entity) > 1)
@@ -62,7 +86,7 @@ void EnemyTsuchinokoCreate(struct EwramData_EntityData *entity)
         Hit_Enable(entity, 8, Tsuchinoko_DamagePlayerOnContact, Tsuchinoko_OnHit);
     Entity_UpdateBoxes(entity);
     Entity_SnapToGround(entity);
-    entity->state = 0;
+    entity->state = TSUCHINOKO_STATE_JUMP;
     entity->ext.tsuchinoko.maxHp = entity->hp;
     {
         u32 random = RandomNumberGenerator();
@@ -70,7 +94,7 @@ void EnemyTsuchinokoCreate(struct EwramData_EntityData *entity)
         mask &= random;
         if (mask > 0x18)
         {
-            entity->subState = 12;
+            entity->subState = TSUCHINOKO_JUMP_DIG_AWAY;
             Anim_StartIndexed(entity, 3, 0, 0);
             entity->animTimer = 0;
             entity->animStep = 8;
@@ -87,7 +111,7 @@ void Tsuchinoko_UpdateJump(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-    case 0:
+    case TSUCHINOKO_JUMP_WAIT_FOR_TARGET:
         entity->flipX = Entity_IsTargetRight(entity);
         if (Target_IsInRect((s16)(entity->posX.part16.integer - 90), (s16)(entity->posY.part16.integer - 100), 180, 200) || Enemy_IsDamaged(entity))
         {
@@ -95,7 +119,7 @@ void Tsuchinoko_UpdateJump(struct EwramData_EntityData *entity)
             Anim_StartIndexed(entity, 1, 0, 0);
         }
         break;
-    case 1:
+    case TSUCHINOKO_JUMP_CROUCH:
         if (entity->animStep == 2 && entity->animTimer == 0)
         {
             if (Target_IsInRect((s16)(entity->posX.part16.integer - 60), (s16)(entity->posY.part16.integer - 100), 120, 200))
@@ -111,7 +135,7 @@ void Tsuchinoko_UpdateJump(struct EwramData_EntityData *entity)
                 entity->velX.whole = -0x10000;
         }
         break;
-    case 2:
+    case TSUCHINOKO_JUMP_AIR:
         {
             s32 flags = Entity_MoveWithCollision(entity, 0x10000, 0, 0x80000, 8);
             Entity_ClampXToRoom(entity, 1);
@@ -119,39 +143,39 @@ void Tsuchinoko_UpdateJump(struct EwramData_EntityData *entity)
             {
                 if ((RandomNumberGenerator() & 0x7F) < 16)
                 {
-                    entity->state = 1;
+                    entity->state = TSUCHINOKO_STATE_ATTACK;
                     entity->subState = 0;
                 }
                 else
                 {
                     if ((RandomNumberGenerator() & 0x7F) < 16)
-                        entity->subState = 10;
+                        entity->subState = TSUCHINOKO_JUMP_DIG_START;
                     else if ((s16)entity->ext.tsuchinoko.maxHp / 2 >= (s16)entity->hp && (RandomNumberGenerator() & 0x7F) < 32)
-                        entity->subState = 10;
+                        entity->subState = TSUCHINOKO_JUMP_DIG_START;
                     else if ((s16)entity->ext.tsuchinoko.maxHp / 4 >= (s16)entity->hp && (RandomNumberGenerator() & 0x7F) < 64)
-                        entity->subState = 10;
+                        entity->subState = TSUCHINOKO_JUMP_DIG_START;
                     else
                     {
                         Anim_StartIndexed(entity, 1, 0, 0);
-                        entity->subState = 1;
+                        entity->subState = TSUCHINOKO_JUMP_CROUCH;
                     }
                 }
             }
         }
         break;
-    case 10:
+    case TSUCHINOKO_JUMP_DIG_START:
         Anim_StartIndexed(entity, 2, 0, 0);
         entity->flipX = Entity_IsTargetRight(entity);
         entity->subState++;
         break;
-    case 11:
+    case TSUCHINOKO_JUMP_DIG:
         if (entity->animStep == 3 && entity->animTimer == 20)
         {
             Anim_StartIndexed(entity, 3, 0, 0);
             entity->subState++;
         }
         break;
-    case 12:
+    case TSUCHINOKO_JUMP_DIG_AWAY:
         if (entity->animStep > 1)
         {
             if ((entity->timer++ & 15) == 0)
@@ -174,25 +198,17 @@ void TsuchinokoShot_DamagePlayerOnContact(struct EwramData_EntityData *entity);
 void TsuchinokoShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
 void TsuchinokoDroplet_Update(struct EwramData_EntityData *);
 
-/* States of Tsuchinoko (entity->state), named after the update function the dispatcher calls. */
-enum {
-    TSUCHINOKO_STATE_JUMP = 0,
-    TSUCHINOKO_STATE_ATTACK = 1,
-    TSUCHINOKO_STATE_DEATH = 2,
-    TSUCHINOKO_STATE_ANIM_ONLY = 3,
-};
-
 /* Attack on animation event 3, then resume jumping when it finishes. */
 void Tsuchinoko_UpdateAttack(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-    case 0:
+    case TSUCHINOKO_ATTACK_START:
         Anim_StartIndexed(entity, 2, 0, 0);
         entity->flipX = Entity_IsTargetRight(entity);
         entity->subState++;
         break;
-    case 1:
+    case TSUCHINOKO_ATTACK_SPIT:
         if (entity->animStep == 3 && entity->animTimer == 0)
         {
             Tsuchinoko_SpitShot(entity);
@@ -201,7 +217,7 @@ void Tsuchinoko_UpdateAttack(struct EwramData_EntityData *entity)
         if (entity->animDone)
         {
             entity->state = TSUCHINOKO_STATE_JUMP;
-            entity->subState = 1;
+            entity->subState = TSUCHINOKO_JUMP_CROUCH;
             Anim_StartIndexed(entity, 1, 0, 0);
         }
         break;

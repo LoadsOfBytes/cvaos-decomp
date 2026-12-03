@@ -45,11 +45,25 @@ enum {
     MUDMAN_STATE_ANIM_ONLY = 4,
 };
 
+/* entity->subState of Mudman_UpdateWalk */
+enum {
+    MUDMAN_WALK_HIDDEN = 0,
+    MUDMAN_WALK_EMERGE = 1,
+    MUDMAN_WALK_WALK = 2,
+};
+
+/* States of MudmanShot (entity->state). */
+enum {
+    MUDMAN_SHOT_STATE_FLY = 0,
+    MUDMAN_SHOT_STATE_SPLASH = 1,
+    MUDMAN_SHOT_STATE_STUCK = 2,
+};
+
 /* Dispatch Mudman states while preserving hit-flash and freeze update gates. */
 void EnemyMudmanUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    if (entity->state != 2 && Entity_IsInRect(entity, -16, 0, 272, 176))
+    if (entity->state != MUDMAN_STATE_DEATH && Entity_IsInRect(entity, -16, 0, 272, 176))
         Player_TrackEntity(entity);
     if (EntityIsOutsideScreen(entity, 4)) entity->hidden = 1;
     else entity->hidden = 0;
@@ -59,7 +73,7 @@ void EnemyMudmanUpdate(struct EwramData_EntityData *entity)
         Hit_CheckWithPlayer(&result, entity);
         return;
     }
-    if (entity->hitFlashTimer && entity->state != 3 && entity->state != MUDMAN_STATE_DEATH)
+    if (entity->hitFlashTimer && entity->state != MUDMAN_STATE_HURT && entity->state != MUDMAN_STATE_DEATH)
     {
         Hit_CheckWithPlayer(&result, entity);
         return;
@@ -93,7 +107,7 @@ void Mudman_UpdateWalk(struct EwramData_EntityData *entity)
     s32 substate = entity->subState;
     switch (substate)
     {
-    case 0:
+    case MUDMAN_WALK_HIDDEN:
         {
             s32 mode;
             entity->flipX = Entity_IsTargetRight(entity);
@@ -118,17 +132,17 @@ void Mudman_UpdateWalk(struct EwramData_EntityData *entity)
             }
         }
         break;
-    case 1:
+    case MUDMAN_WALK_EMERGE:
         if (entity->animDone)
         {
-            entity->subState = 2;
+            entity->subState = MUDMAN_WALK_WALK;
             entity->animDone = 0;
             Anim_StartIndexed(entity, 2, 0, 1);
             entity->timer = 100;
             entity->velY.whole = 0x20000;
         }
         break;
-    case 2:
+    case MUDMAN_WALK_WALK:
         if ((Entity_MoveWithCollision(entity, 0x20000, -0x200000, 0x80000, 8) & 4) && entity->timer++ > 59)
         {
             entity->timer = 0;
@@ -145,7 +159,7 @@ void Mudman_UpdateWalk(struct EwramData_EntityData *entity)
         if (EntityIsOutsideScreen(entity, 4))
         {
             Anim_StartIndexed(entity, 0, 0, 2);
-            entity->subState = 0;
+            entity->subState = MUDMAN_WALK_HIDDEN;
         }
         break;
     }
@@ -421,7 +435,7 @@ void MudmanShot_Update(struct EwramData_EntityData *entity)
     s32 state = entity->state;
     switch (state)
     {
-    case 0:
+    case MUDMAN_SHOT_STATE_FLY:
     {
         s32 impact = Entity_MoveWithCollisionDefault(entity, 0x10000, -0x40000);
         if (EntityIsOutsideScreen(entity, 1))
@@ -438,18 +452,18 @@ void MudmanShot_Update(struct EwramData_EntityData *entity)
         }
         if (impact & 3)
         {
-            entity->state = 2;
+            entity->state = MUDMAN_SHOT_STATE_STUCK;
             entity->subState = state;
             Anim_StartIndexed(entity, 6, 0, 0);
             entity->animDone = 0;
         }
         break;
     }
-    case 1:
+    case MUDMAN_SHOT_STATE_SPLASH:
         EmitDebris(entity, entity->posX.whole, entity->posY.whole, -entity->velX.whole / 2, 1, 0);
         EntityDelete(entity);
         return;
-    case 2:
+    case MUDMAN_SHOT_STATE_STUCK:
         switch (entity->subState)
         {
         case 0:
@@ -476,7 +490,7 @@ void MudmanShot_Update(struct EwramData_EntityData *entity)
         }
         break;
     }
-    if (entity->state == 0) Hit_CheckWithPlayer(&result, entity);
+    if (entity->state == MUDMAN_SHOT_STATE_FLY) Hit_CheckWithPlayer(&result, entity);
     Anim_Update(entity);
 }
 
@@ -515,7 +529,7 @@ void MudmanShot_DamagePlayerOnContact(struct EwramData_EntityData *entity, struc
     ENTITY_OWNER(entity) = attacker;
     entity->ext.mudmanShot.ownerX = attacker->posX.whole + background->xPos.whole;
     entity->ext.mudmanShot.ownerY = attacker->posY.whole + background->yPos.whole;
-    entity->state = 2;
+    entity->state = MUDMAN_SHOT_STATE_STUCK;
     entity->subState = 0;
     Anim_StartIndexed(entity, 6, 0, 0);
     Anim_Update(entity);
@@ -587,7 +601,7 @@ u8 MudmanShot_LoadGraphics(struct EwramData_EntityData *entity, struct EwramData
 void MudmanShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
     Player_CalculateAttackPower(hit[2]);
-    entity->state = 1;
+    entity->state = MUDMAN_SHOT_STATE_SPLASH;
     entity->subState = 0;
 }
 

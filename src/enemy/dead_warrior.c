@@ -20,6 +20,32 @@
 
 void DeadWarrior_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
 
+/* States of DeadWarrior (entity->state). */
+enum {
+    DEAD_WARRIOR_STATE_CHARGE = 0,
+    DEAD_WARRIOR_STATE_DEATH = 1,
+    DEAD_WARRIOR_STATE_PREVIEW = 2,
+};
+
+/* entity->subState of DeadWarrior_UpdateCharge */
+enum {
+    DEAD_WARRIOR_CHARGE_START = 0,
+    DEAD_WARRIOR_CHARGE_WAIT_FOR_TARGET = 1,
+    DEAD_WARRIOR_CHARGE_RUN = 2,
+    DEAD_WARRIOR_CHARGE_BRAKE = 3,
+};
+
+/* entity->subState of DeadWarrior_UpdateDeath */
+enum {
+    DEAD_WARRIOR_DEATH_START = 0,
+    DEAD_WARRIOR_DEATH_FLY = 1,
+};
+
+/* States of SkullMillioneFamily (entity->state). */
+enum {
+    SKULL_MILLIONE_FAMILY_STATE_ATTACK = 2,
+};
+
 /**
  * @brief Alive state (0): walk using the stored speed, accelerate, then brake
  * with particles and reverse direction when animation 2 finishes.
@@ -33,19 +59,19 @@ void DeadWarrior_UpdateCharge(struct EwramData_EntityData *entity)
     Entity_Walk(entity, entity->ext.deadWarrior.speed, sDeadWarriorWalkProfile, 4);
     switch (entity->subState)
     {
-    case 0:
+    case DEAD_WARRIOR_CHARGE_START:
         entity->ext.deadWarrior.speed = 0;
         entity->stage = 0;
-        entity->subState = 1;
+        entity->subState = DEAD_WARRIOR_CHARGE_WAIT_FOR_TARGET;
         /* fall through */
-    case 1:
+    case DEAD_WARRIOR_CHARGE_WAIT_FOR_TARGET:
         if (Target_IsNearEntity(entity, 0x64, 0x3C) && entity->animStep == 0 && entity->animTimer == 1)
         {
             Anim_StartIndexed(entity, 1, 0, 1);
-            entity->subState = 2;
+            entity->subState = DEAD_WARRIOR_CHARGE_RUN;
         }
         /* fall through */
-    case 2:
+    case DEAD_WARRIOR_CHARGE_RUN:
         if ((u8)((u32)entity->timer % 25) == 0
             && Entity_IsInRect(entity, -0x40, -0x40, 0x170, 0x120)) PlaySong(0x7D);
         entity->timer++;
@@ -57,11 +83,11 @@ void DeadWarrior_UpdateCharge(struct EwramData_EntityData *entity)
         {
             PlaySong(0x127);
             Anim_StartIndexed(entity, 2, 0, 0);
-            entity->subState = 3;
+            entity->subState = DEAD_WARRIOR_CHARGE_BRAKE;
             entity->timer = 0;
         }
         break;
-    case 3:
+    case DEAD_WARRIOR_CHARGE_BRAKE:
         if ((s32)entity->ext.deadWarrior.speed > 0) entity->ext.deadWarrior.speed -= 0x1000;
         timer = entity->timer + 1;
         entity->timer = timer;
@@ -81,7 +107,7 @@ void DeadWarrior_UpdateCharge(struct EwramData_EntityData *entity)
         {
             entity->ext.deadWarrior.chargeFrame = 0;
             Anim_StartIndexed(entity, 0, 0, 1);
-            entity->subState = 0;
+            entity->subState = DEAD_WARRIOR_CHARGE_START;
             entity->flipX ^= 1;
         }
         break;
@@ -99,16 +125,16 @@ s32 DeadWarrior_UpdateDeath(struct EwramData_EntityData *entity)
     s32 timer;
     switch (entity->subState)
     {
-    case 0:
+    case DEAD_WARRIOR_DEATH_START:
         Anim_StartIndexed(entity, 3, 0, 0);
-        entity->subState = 1;
+        entity->subState = DEAD_WARRIOR_DEATH_FLY;
         entity->velX.whole = -0x28000;
         if (entity->flipX) entity->velX.whole = -entity->velX.whole;
         entity->velY.whole = -0x28000;
         entity->accelY.whole = 0x2000;
         entity->timer = 0;
         /* fall through */
-    case 1:
+    case DEAD_WARRIOR_DEATH_FLY:
         if (entity->timer <= 0x27)
         {
             if (Entity_GetVisibilityPattern(0x28 - entity->timer)) entity->palette = 5;
@@ -142,7 +168,7 @@ void EnemyDeadWarriorCreate(struct EwramData_EntityData *entity)
     Anim_StartIndexed(entity, 0, 0, 1);
     Anim_Update(entity);
     if (gEwramData->gameState.bestiaryPreview)
-        entity->state = 2;
+        entity->state = DEAD_WARRIOR_STATE_PREVIEW;
     else
     {
         Entity_EnableBoxes(entity, Enemy_OnContact, DeadWarrior_OnHit);
@@ -150,7 +176,7 @@ void EnemyDeadWarriorCreate(struct EwramData_EntityData *entity)
         Entity_SnapToGround(entity);
         entity->posY.part16.integer++;
         entity->scrollWithBg = 1;
-        entity->state = 0;
+        entity->state = DEAD_WARRIOR_STATE_CHARGE;
         entity->ext.deadWarrior.chargeFrame = 0x32;
     }
 }
@@ -165,7 +191,7 @@ void DeadWarrior_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *h
     {
         Enemy_DropRewards(entity);
         entity->palette = entity->basePalette;
-        entity->state = 1;
+        entity->state = DEAD_WARRIOR_STATE_DEATH;
         entity->stage = 0;
         entity->subState = 0;
     }
@@ -179,15 +205,15 @@ void EnemyDeadWarriorUpdate(struct EwramData_EntityData *entity)
     Entity_HideAboveY(entity, -0x10);
     switch (entity->state)
     {
-    case 0: DeadWarrior_UpdateCharge(entity); break;
-    case 1:
+    case DEAD_WARRIOR_STATE_CHARGE: DeadWarrior_UpdateCharge(entity); break;
+    case DEAD_WARRIOR_STATE_DEATH:
         if (DeadWarrior_UpdateDeath(entity))
         {
             EntityDelete(entity);
             return;
         }
         break;
-    case 2:
+    case DEAD_WARRIOR_STATE_PREVIEW:
         Anim_Update(entity);
         return;
     }
@@ -206,7 +232,7 @@ void SkullMillioneFamily_DamagePlayerOnContact(struct EwramData_EntityData *enti
     struct PlayerContactDamage effect;
     u32 value;
     s32 sum;
-    if (entity->state == 2) effect.attributes = attack->effectType;
+    if (entity->state == SKULL_MILLIONE_FAMILY_STATE_ATTACK) effect.attributes = attack->effectType;
     else effect.attributes = 0;
     effect.unused = 0;
     if ((u8)entity->ext.skullMillione.variant != 2)

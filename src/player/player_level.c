@@ -35,6 +35,39 @@
 #include "data/data_4F0B18.h"
 #include "debug_test_menu.h"
 #include "constants/hit_flags.h"
+#include "constants/player_states.h"
+#include "constants/entity_states.h"
+
+/* States of JuliusCross (entity->state). */
+enum {
+    JULIUS_CROSS_STATE_INIT = 0,
+    JULIUS_CROSS_STATE_DELAY = 1,
+    JULIUS_CROSS_STATE_FLY = 2,
+};
+
+/* States of JuliusHolyWater (entity->state). */
+enum {
+    JULIUS_HOLY_WATER_STATE_INIT = 0,
+    JULIUS_HOLY_WATER_STATE_DELAY = 1,
+    JULIUS_HOLY_WATER_STATE_FALL = 2,
+    JULIUS_HOLY_WATER_STATE_SPAWN_FLAMES = 3,
+};
+
+/* States of JuliusAxe (entity->state). */
+enum {
+    JULIUS_AXE_STATE_INIT = 0,
+    JULIUS_AXE_STATE_DELAY = 1,
+    JULIUS_AXE_STATE_SPAWN = 2,
+};
+
+/* States of JuliusGrandCross (entity->state). */
+enum {
+    JULIUS_GRAND_CROSS_STATE_INIT = 0,
+    JULIUS_GRAND_CROSS_STATE_CHARGE = 1,
+    JULIUS_GRAND_CROSS_STATE_RISE = 2,
+    JULIUS_GRAND_CROSS_STATE_GROW = 3,
+    JULIUS_GRAND_CROSS_STATE_SHRINK = 4,
+};
 
 static inline s32 Player_GetExperienceForLevelInline(s32 level)
 {
@@ -246,12 +279,12 @@ void LinkPartner_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case OBJ_STATE_INIT:
             entity->animFrame = 0xFF;
             entity->drawFunc = Sprite_DrawEntity;
-            entity->state = 1;
+            entity->state = OBJ_STATE_ACTIVE;
             /* fallthrough */
-        case 1:
+        case OBJ_STATE_ACTIVE:
             entity->ext.player.actionFlags = 0;
             if (receivedState->flags & 2)
             {
@@ -425,7 +458,7 @@ void Link_UpdatePlayerSync(void)
     sendState->animFrame = player->animFrame;
 
     sendState->flags = player->flipX;
-    if ((player->state != 3) && (player->ext.player.actionFlags & PLAYER_ACTION_WEAPON_ATTACK))
+    if ((player->state != PLAYER_STATE_SLIDE) && (player->ext.player.actionFlags & PLAYER_ACTION_WEAPON_ATTACK))
     {
         sendState->flags |= 2;
     }
@@ -433,7 +466,7 @@ void Link_UpdatePlayerSync(void)
     {
         sendState->flags |= 4;
     }
-    if (player->state == 0x10)
+    if (player->state == PLAYER_STATE_DEATH)
     {
         sendState->flags |= 0x20;
     }
@@ -573,7 +606,7 @@ void Julius_UpdateSubweaponIcon(struct EwramData_EntityData *entity)
 {
     switch (entity->state)
     {
-        case 0:
+        case OBJ_STATE_INIT:
             entity->posX.part16.integer = 0x78;
             entity->posY.part16.integer = 0xC;
             gEwramData->playerState.redSoulGfx = ObjGfx_LoadResource((u8 *)sJuliusGfx, 0x10000);
@@ -584,9 +617,9 @@ void Julius_UpdateSubweaponIcon(struct EwramData_EntityData *entity)
             entity->drawFunc = Sprite_DrawEntity;
             entity->spriteLayer = 0;
             entity->flipX = 1;
-            entity->state = 1;
+            entity->state = OBJ_STATE_ACTIVE;
             /* fallthrough */
-        case 1:
+        case OBJ_STATE_ACTIVE:
             if (entity->subState != gEwramData->playerStatus.equippedRedSoul)
             {
                 entity->subState = gEwramData->playerStatus.equippedRedSoul;
@@ -679,12 +712,12 @@ void Julius_HandleSubweaponInput(struct EwramData_EntityData *entity)
     if (info->castAnimKind == 0)
     {
         Player_TryStartAnimation(entity, 0x17, 0);
-        entity->state = 2;
+        entity->state = PLAYER_STATE_SKILL_CAST;
     }
     else
     {
         Player_SetContactImmunity(2);
-        entity->state = 0xA;
+        entity->state = JULIUS_STATE_GRAND_CROSS_CAST;
         entity->subState = 0;
         entity->velX.whole = 0;
         entity->accelX.whole = 0;
@@ -718,12 +751,12 @@ void JuliusCross_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case JULIUS_CROSS_STATE_INIT:
             gEwramData->playerState.nbrActiveRedSoulEntities += 1;
             entity->timer = 0xE;
-            entity->state = 1;
+            entity->state = JULIUS_CROSS_STATE_DELAY;
             /* fallthrough */
-        case 1:
+        case JULIUS_CROSS_STATE_DELAY:
             if (owner->ext.player.actionFlags & PLAYER_ACTION_HURT)
             {
                 RedSoul_RemoveActiveEntity(entity);
@@ -770,7 +803,7 @@ void JuliusCross_Update(struct EwramData_EntityData *entity)
                 HitBox_SetAttackRaw(entity, HITBOX(-10, -10, 20, 20));
                 entity->hit.flags |= HIT_NO_DAMAGE;
                 entity->scrollWithBg = 1;
-                entity->state = 2;
+                entity->state = JULIUS_CROSS_STATE_FLY;
             }
             else
             {
@@ -779,7 +812,7 @@ void JuliusCross_Update(struct EwramData_EntityData *entity)
                 return;
             }
             /* fallthrough */
-        case 2:
+        case JULIUS_CROSS_STATE_FLY:
             if (Entity_IsInRect(gEwramData->playerState.player, (s16) (entity->posX.part16.integer - 8), (s16) (entity->posY.part16.integer + 0x10), 0x10, 0x14) != 0)
             {
                 if (entity->affineIndex || entity->affine)
@@ -841,7 +874,7 @@ void JuliusHolyWaterFlame_Update(struct EwramData_EntityData *entity)
 {
     switch (entity->state)
     {
-        case 0:
+        case OBJ_STATE_INIT:
             gEwramData->playerState.redSoulGfx = ObjGfx_LoadResource((u8 *)sJuliusGfx, 0x10000);
             Sprite_Attach(entity, (u8 *)sJuliusSpriteSheet2, gEwramData->playerState.redSoulGfx, 3);
             Anim_StartIndexed(entity, 2, 0, 0);
@@ -852,7 +885,7 @@ void JuliusHolyWaterFlame_Update(struct EwramData_EntityData *entity)
             entity->hit.flags |= HIT_NO_DAMAGE;
             entity->state += 1;
             /* fallthrough */
-        case 1:
+        case OBJ_STATE_ACTIVE:
             Entity_Walk(entity, -entity->ext.subweapon.walkSpeed, (void *)sJuliusHolyWaterFlameWalkProfile, 0xC);
             if (Anim_Update(entity) == 3)
             {
@@ -888,12 +921,12 @@ void JuliusHolyWater_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case JULIUS_HOLY_WATER_STATE_INIT:
             gEwramData->playerState.nbrActiveRedSoulEntities += 1;
             entity->timer = 0xE;
-            entity->state = 1;
+            entity->state = JULIUS_HOLY_WATER_STATE_DELAY;
             /* fallthrough */
-        case 1:
+        case JULIUS_HOLY_WATER_STATE_DELAY:
             if (owner->ext.player.actionFlags & PLAYER_ACTION_HURT)
             {
                 RedSoul_RemoveActiveEntity(entity);
@@ -916,10 +949,10 @@ void JuliusHolyWater_Update(struct EwramData_EntityData *entity)
             entity->accelY.whole = 0x4000;
             entity->ext.subweapon.walkSpeed = walkSpeed;
             entity->scrollWithBg = 1;
-            entity->state = 2;
+            entity->state = JULIUS_HOLY_WATER_STATE_FALL;
             break;
 
-        case 2:
+        case JULIUS_HOLY_WATER_STATE_FALL:
             walkResult = Entity_Walk(entity, -entity->ext.subweapon.walkSpeed, (void *)sJuliusHolyWaterFlameWalkProfile, 8);
             if (walkResult & 3)
             {
@@ -927,14 +960,14 @@ void JuliusHolyWater_Update(struct EwramData_EntityData *entity)
             }
             if (walkResult & 8)
             {
-                entity->state = 3;
+                entity->state = JULIUS_HOLY_WATER_STATE_SPAWN_FLAMES;
                 entity->hidden = 1;
                 entity->timer = 0xA;
                 PlaySong(0x12C);
             }
             break;
 
-        case 3:
+        case JULIUS_HOLY_WATER_STATE_SPAWN_FLAMES:
             entity->timer += 1;
             if (entity->timer > 0xA)
             {
@@ -978,7 +1011,7 @@ void JuliusAxeProjectile_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case OBJ_STATE_INIT:
             gEwramData->playerState.redSoulGfx = ObjGfx_LoadResource((u8 *)sJuliusGfx, 0x10000);
             Sprite_Attach(entity, (u8 *)sJuliusSpriteSheet2, gEwramData->playerState.redSoulGfx, 2);
             entity->animFrame = 0;
@@ -1021,9 +1054,9 @@ void JuliusAxeProjectile_Update(struct EwramData_EntityData *entity)
                     break;
             }
 
-            entity->state = 1;
+            entity->state = OBJ_STATE_ACTIVE;
             /* fallthrough */
-        case 1:
+        case OBJ_STATE_ACTIVE:
             EntityAccelerateAndMove(entity, 0x80000);
             entity->ext.subweapon.spinAngle += entity->ext.subweapon.spinSpeed;
             ObjAffine_Set(entity->ext.subweapon.spinAngle, 0x10000, 0x10000, entity->flipX ^ 1, 0, entity->affineIndex);
@@ -1055,13 +1088,13 @@ void JuliusAxe_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case JULIUS_AXE_STATE_INIT:
             gEwramData->playerState.nbrActiveRedSoulEntities += 1;
             entity->timer = 0xA;
-            entity->state = 1;
+            entity->state = JULIUS_AXE_STATE_DELAY;
             break;
 
-        case 1:
+        case JULIUS_AXE_STATE_DELAY:
             if ((owner->ext.player.actionFlags & PLAYER_ACTION_HURT))
             {
                 RedSoul_RemoveActiveEntity(entity);
@@ -1080,9 +1113,9 @@ void JuliusAxe_Update(struct EwramData_EntityData *entity)
             PlaySong(0x1ECU);
             PlaySong(0xE3U);
             entity->scrollWithBg = 1;
-            entity->state = 2;
+            entity->state = JULIUS_AXE_STATE_SPAWN;
             /* fallthrough */
-        case 2:
+        case JULIUS_AXE_STATE_SPAWN:
             if (entity->timer == 0)
             {
                 child = RedSoul_CreateEntity(entity, JuliusAxeProjectile_Update);
@@ -1125,13 +1158,13 @@ void JuliusGrandCross_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case JULIUS_GRAND_CROSS_STATE_INIT:
             gEwramData->playerState.nbrActiveRedSoulEntities += 1;
             Sound_PlayTracked(0xFA);
             entity->timer = 0x20;
-            entity->state = 1;
+            entity->state = JULIUS_GRAND_CROSS_STATE_CHARGE;
             /* fallthrough */
-        case 1:
+        case JULIUS_GRAND_CROSS_STATE_CHARGE:
             if (owner->ext.player.actionFlags & PLAYER_ACTION_HURT)
             {
                 RedSoul_RemoveActiveEntity(entity);
@@ -1171,9 +1204,9 @@ void JuliusGrandCross_Update(struct EwramData_EntityData *entity)
             PlaySong(0x1E6U);
             entity->timer = 0x10;
             entity->scrollWithBg = 1;
-            entity->state = 2;
+            entity->state = JULIUS_GRAND_CROSS_STATE_RISE;
             /* fallthrough */
-        case 2:
+        case JULIUS_GRAND_CROSS_STATE_RISE:
             Entity_PlaceRelativeToWide(entity, owner, 0, 0);
             if (entity->timer != 0)
             {
@@ -1183,11 +1216,11 @@ void JuliusGrandCross_Update(struct EwramData_EntityData *entity)
             {
                 Anim_StartIndexed(entity, 1U, 0U, 1U);
                 entity->timer = 0x60;
-                entity->state = 3;
+                entity->state = JULIUS_GRAND_CROSS_STATE_GROW;
             }
             break;
 
-        case 3:
+        case JULIUS_GRAND_CROSS_STATE_GROW:
             Entity_PlaceRelativeToWide(entity, owner, 0, 0);
             if (entity->timer & 1)
             {
@@ -1224,9 +1257,9 @@ void JuliusGrandCross_Update(struct EwramData_EntityData *entity)
                 break;
             }
             entity->hit.flags |= HIT_NO_ATTACK;
-            entity->state = 4;
+            entity->state = JULIUS_GRAND_CROSS_STATE_SHRINK;
             /* fallthrough */
-        case 4:
+        case JULIUS_GRAND_CROSS_STATE_SHRINK:
             if (entity->ext.grandCross.scale > 0)
             {
                 entity->ext.grandCross.scale -= 0x4000;
@@ -1244,7 +1277,7 @@ void JuliusGrandCross_Update(struct EwramData_EntityData *entity)
     }
 
     entity->roomActive = 1;
-    if (entity->state > 1)
+    if (entity->state > JULIUS_GRAND_CROSS_STATE_CHARGE)
     {
         Anim_Update(entity);
         ObjAffine_Set(0x10000, entity->ext.grandCross.scale, entity->ext.grandCross.scale, entity->flipX ^ 1, 0, entity->affineIndex);
@@ -1292,14 +1325,14 @@ void Whip_UpdateChainHitSegment(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case OBJ_STATE_INIT:
             Hit_Enable(entity, 6, NULL, 0);
             HitBox_SetAttackRaw(entity, HITBOX(-2, -2, 4, 4));
             entity->hit.flags |= HIT_NO_DAMAGE;
             entity->hit.flags |= HIT_NO_ATTACK;
-            entity->state = 1;
+            entity->state = OBJ_STATE_ACTIVE;
             /* fallthrough */
-        case 1:
+        case OBJ_STATE_ACTIVE:
             entity->timer += 1;
             if ((chain->ext.whipChain.active != 0) && !(entity->timer & 7))
             {
@@ -1749,7 +1782,7 @@ void DebugPlatform_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case OBJ_STATE_INIT:
             gfx = ObjGfx_LoadResource((u8 *)sPushBlockGroupGfx, 0);
             paletteIndex = ObjPalette_FindOrLoad((void *)sPushBlockGroupPalette);
             Sprite_Attach(entity, (void *)sPushBlockGroupSpriteSheet, gfx, paletteIndex);
@@ -1761,7 +1794,7 @@ void DebugPlatform_Update(struct EwramData_EntityData *entity)
             entity->roomActive = 1;
             entity->state += 1;
             /* fallthrough */
-        case 1:
+        case OBJ_STATE_ACTIVE:
             entity->posX.whole += entity->velX.whole;
             entity->velX.whole = Sin(entity->timer << 0xA) * 3;
             entity->posY.whole += entity->velY.whole;

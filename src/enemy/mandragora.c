@@ -32,6 +32,39 @@ void Mandragora_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
 enum {
     MANDRAGORA_STATE_WAIT = 1,
     MANDRAGORA_STATE_SCREAM = 2,
+    MANDRAGORA_STATE_PREVIEW = 3,
+    MANDRAGORA_STATE_DEATH = 240,
+};
+
+/* States of MandragoraPart (entity->state). */
+enum {
+    MANDRAGORA_PART_STATE_HIDDEN = 0,
+    MANDRAGORA_PART_STATE_APPEAR = 1,
+    MANDRAGORA_PART_STATE_SCREAM = 2,
+    MANDRAGORA_PART_STATE_DEATH = 240,
+    MANDRAGORA_PART_STATE_RETRACT = 241,
+};
+
+/* States of MandragoraTip (entity->state). */
+enum {
+    MANDRAGORA_TIP_STATE_HIDDEN = 0,
+    MANDRAGORA_TIP_STATE_APPEAR = 1,
+    MANDRAGORA_TIP_STATE_WAIT = 2,
+    MANDRAGORA_TIP_STATE_SCREAM = 3,
+    MANDRAGORA_TIP_STATE_RETRACT = 240,
+};
+
+/* entity->subState of Mandragora_UpdateWait */
+enum {
+    MANDRAGORA_WAIT_START = 0,
+    MANDRAGORA_WAIT_WAIT_FOR_TARGET = 1,
+    MANDRAGORA_WAIT_END = 2,
+};
+
+/* entity->subState of Mandragora_UpdateScream */
+enum {
+    MANDRAGORA_SCREAM_PULL_OUT = 0,
+    MANDRAGORA_SCREAM_SCREAM = 1,
 };
 
 /* Mandragora graphics, room setup and linked part. */
@@ -51,7 +84,7 @@ void EnemyMandragoraCreate(struct EwramData_EntityData *entity)
     display=((u8 *)&gEwramData->gameState)[0x2E]&0x40;
     if(display)
     {
-        entity->state=3;
+        entity->state=MANDRAGORA_STATE_PREVIEW;
         entity->stage=0;
         entity->subState=0;
         return;
@@ -122,7 +155,7 @@ void MandragoraPart_Update(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *tip=&gEwramData->entityData[entity->ext.mandragora.linkIndex];
     switch(entity->state)
     {
-        case 0:
+        case MANDRAGORA_PART_STATE_HIDDEN:
             if(entity->subState==0)
             {
                 entity->posX.whole=owner->posX.whole;
@@ -132,7 +165,7 @@ void MandragoraPart_Update(struct EwramData_EntityData *entity)
                 entity->hidden=1;
             }
             break;
-        case 1:
+        case MANDRAGORA_PART_STATE_APPEAR:
             if(entity->subState==0)
             {
                 owner->ext.mandragora.flags|=2;
@@ -145,10 +178,10 @@ void MandragoraPart_Update(struct EwramData_EntityData *entity)
                 entity->hidden=0;
                 PlaySong(0x83);
             }
-        case 2:
+        case MANDRAGORA_PART_STATE_SCREAM:
             if(entity->subState==0)
             {
-                tip->state=1;
+                tip->state=MANDRAGORA_TIP_STATE_APPEAR;
                 tip->stage=0;
                 tip->subState=0;
                 entity->subState++;
@@ -157,24 +190,24 @@ void MandragoraPart_Update(struct EwramData_EntityData *entity)
             }
             if(--entity->timer==0xFF)
             {
-                entity->state=0xF1;
+                entity->state=MANDRAGORA_PART_STATE_RETRACT;
                 entity->stage=0;
                 entity->subState=0;
             }
             break;
-        case 0xF0:
+        case MANDRAGORA_PART_STATE_DEATH:
             PlaySong(SE_ENEMY_DEATH_SOFT);
             Enemy_DropRewards(owner);
-            entity->state=0xF1;
+            entity->state=MANDRAGORA_PART_STATE_RETRACT;
             entity->stage=0;
             entity->subState=0;
             owner->ext.mandragora.flags|=0x20;
-        case 0xF1:
+        case MANDRAGORA_PART_STATE_RETRACT:
             if(entity->subState==0)
             {
                 if(owner->ext.mandragora.flags&0x20)
                 {
-                    tip->state=0;
+                    tip->state=MANDRAGORA_TIP_STATE_HIDDEN;
                     tip->stage=0;
                     tip->subState=0;
                 }
@@ -192,13 +225,13 @@ void MandragoraPart_Update(struct EwramData_EntityData *entity)
             }
             if(entity->animDone)
             {
-                entity->state=0;
+                entity->state=MANDRAGORA_PART_STATE_HIDDEN;
                 entity->stage=0;
                 entity->subState=0;
             }
             break;
     }
-    if(entity->state!=0)
+    if(entity->state!=MANDRAGORA_PART_STATE_HIDDEN)
     {
         Anim_Update(entity);
         if(entity->state<=0xEF)
@@ -263,7 +296,7 @@ void MandragoraTerminalPart_Update(struct EwramData_EntityData *entity)
         return;
     switch(entity->state)
     {
-        case 0:
+        case MANDRAGORA_TIP_STATE_HIDDEN:
         {
             s32 state=entity->subState;
             if(state==0)
@@ -279,7 +312,7 @@ void MandragoraTerminalPart_Update(struct EwramData_EntityData *entity)
             }
             break;
         }
-        case 1:
+        case MANDRAGORA_TIP_STATE_APPEAR:
         {
             s32 state=entity->subState;
             if(state==0)
@@ -301,7 +334,7 @@ void MandragoraTerminalPart_Update(struct EwramData_EntityData *entity)
             }
             break;
         }
-        case 2:
+        case MANDRAGORA_TIP_STATE_WAIT:
         {
             s32 timer; s16 t = entity->timer; timer=t; if(timer) entity->timer=t-1; else
             {
@@ -313,7 +346,7 @@ void MandragoraTerminalPart_Update(struct EwramData_EntityData *entity)
             }
             break;
         }
-        case 3:
+        case MANDRAGORA_TIP_STATE_SCREAM:
         {
             s32 state=entity->subState;
             if(state==0)
@@ -327,16 +360,16 @@ void MandragoraTerminalPart_Update(struct EwramData_EntityData *entity)
             }
             if(part->state>0xEF)
             {
-                entity->state=0xF0;
+                entity->state=MANDRAGORA_TIP_STATE_RETRACT;
                 entity->stage=0;
                 entity->subState=0;
             }
             break;
         }
-        case 0xF0:
+        case MANDRAGORA_TIP_STATE_RETRACT:
             if(entity->subState==0)
             {
-                if(part->state==0)
+                if(part->state==MANDRAGORA_PART_STATE_HIDDEN)
                 {
                     entity->drawSkip=2;
                     entity->timer=16;
@@ -348,16 +381,16 @@ void MandragoraTerminalPart_Update(struct EwramData_EntityData *entity)
             }
             else if(--entity->timer==0xFF)
             {
-                entity->state=0;
+                entity->state=MANDRAGORA_TIP_STATE_HIDDEN;
                 entity->stage=0;
                 entity->subState=0;
             }
             break;
     }
-    if(entity->state!=0)
+    if(entity->state!=MANDRAGORA_TIP_STATE_HIDDEN)
     {
         Anim_Update(entity);
-        if(entity->state!=0xF0)
+        if(entity->state!=MANDRAGORA_TIP_STATE_RETRACT)
             Enemy_CheckHitPlayer(entity);
     }
 }
@@ -371,19 +404,19 @@ void Mandragora_UpdateWait(struct EwramData_EntityData *entity)
     s32 state=entity->subState;
     switch(state)
     {
-        case 0:
+        case MANDRAGORA_WAIT_START:
             if(entity->animScriptIndex!=0)
                 Anim_StartIndexed(entity,0,0,1);
-            entity->subState=1;
+            entity->subState=MANDRAGORA_WAIT_WAIT_FOR_TARGET;
             entity->stage=state;
-        case 1:
+        case MANDRAGORA_WAIT_WAIT_FOR_TARGET:
             if(Target_IsNearEntity(entity,256,128))
             {
-                entity->subState=2;
+                entity->subState=MANDRAGORA_WAIT_END;
                 entity->stage=0;
             }
             break;
-        case 2:
+        case MANDRAGORA_WAIT_END:
             entity->state=state;
             entity->stage=0;
             entity->subState=0;
@@ -401,7 +434,7 @@ void Mandragora_UpdateScream(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *part=&ram->entityData[entity->ext.mandragora.linkIndex];
     switch(entity->subState)
     {
-        case 0:
+        case MANDRAGORA_SCREAM_PULL_OUT:
             switch(entity->stage)
             {
                 case 0:
@@ -417,13 +450,13 @@ void Mandragora_UpdateScream(struct EwramData_EntityData *entity)
                     if(entity->animDone)
                     {
                         entity->timer=0;
-                        entity->subState=1;
+                        entity->subState=MANDRAGORA_SCREAM_SCREAM;
                         entity->stage=0;
                     }
                     break;
             }
             break;
-        case 1:
+        case MANDRAGORA_SCREAM_SCREAM:
         {
             s32 state=entity->stage;
             switch(state)
@@ -444,11 +477,11 @@ void Mandragora_UpdateScream(struct EwramData_EntityData *entity)
                     }
                     break;
                 case 2:
-                    if(part->state==2 && part->timer<=7)
+                    if(part->state==MANDRAGORA_PART_STATE_SCREAM && part->timer<=7)
                         entity->animFrame=10;
                     if(entity->ext.mandragora.flags & 0x18)
                     {
-                        entity->state=0xF0;
+                        entity->state=MANDRAGORA_STATE_DEATH;
                         entity->stage=0;
                         entity->subState=0;
                     }
@@ -577,11 +610,11 @@ void MandragoraDeathPart_Update(struct EwramData_EntityData *entity)
  */
 void EnemyMandragoraUpdate(struct EwramData_EntityData *entity)
 {
-    if (entity->state == 3)
+    if (entity->state == MANDRAGORA_STATE_PREVIEW)
     {
         Mandragora_UpdateBestiaryPreview(entity);
     }
-    else if (entity->state == 0xF0)
+    else if (entity->state == MANDRAGORA_STATE_DEATH)
     {
         Mandragora_UpdateDeath(entity);
     }
@@ -609,7 +642,7 @@ void MandragoraPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16
 {
     if (Enemy_TakeDamage(entity, attacker, hit))
     {
-        entity->state = 0xF0;
+        entity->state = MANDRAGORA_PART_STATE_DEATH;
         entity->stage = 0;
         entity->subState = 0;
     }
@@ -637,7 +670,7 @@ void Mandragora_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hi
 {
     if (Enemy_TakeDamage(entity, attacker, hit))
     {
-        entity->state = 0xF0;
+        entity->state = MANDRAGORA_STATE_DEATH;
         entity->stage = 0;
         entity->subState = 0;
     }

@@ -38,6 +38,7 @@
 #include "menu_common.h"
 #include "enemy_common.h"
 #include "constants/songs.h"
+#include "constants/entity_states.h"
 
 struct DebugTestMenuMenuEntry {
     u8 *label; // pointer to string
@@ -70,6 +71,32 @@ const u8 sDebugPlatformCallbacks[24] = {
 };
 
 extern const u16 sEnemyNameTextIds[];
+
+/* States of DebugStartGame (entity->state). */
+enum {
+    DEBUG_START_GAME_STATE_LOAD = 0,
+    DEBUG_START_GAME_STATE_PLAY = 1,
+    DEBUG_START_GAME_STATE_ROOM_TRANSITION = 2,
+};
+
+/* States of DebugEnemyTest (entity->state). */
+enum {
+    DEBUG_ENEMY_TEST_STATE_DRAW = 0,
+    DEBUG_ENEMY_TEST_STATE_SELECT = 1,
+    DEBUG_ENEMY_TEST_STATE_LOAD = 2,
+    DEBUG_ENEMY_TEST_STATE_SPAWN = 3,
+    DEBUG_ENEMY_TEST_STATE_PLAY = 4,
+    DEBUG_ENEMY_TEST_STATE_ROOM_TRANSITION = 5,
+    DEBUG_ENEMY_TEST_STATE_PAUSE = 6,
+    DEBUG_ENEMY_TEST_STATE_EXIT = 7,
+};
+
+/* States of DebugTestEnemy (entity->state). */
+enum {
+    DEBUG_TEST_ENEMY_STATE_INIT = 0,
+    DEBUG_TEST_ENEMY_STATE_CIRCLE = 1,
+    DEBUG_TEST_ENEMY_STATE_DEATH = 2,
+};
 
 /**
  * @brief 35930 | Debug test menu (debug menu entry "1967"): ENEMY / SDTEST / START / OBJTEST
@@ -203,7 +230,7 @@ s32 DebugTestMenu_StartGame(void)
 {
     switch ((&gEwramData->debugMenuWork)->state)
     {
-        case 0:
+        case DEBUG_START_GAME_STATE_LOAD:
             gEwramData->gameState.currentRoomDefinition = (struct RoomDefinition *)sDebugEventRoom10;
             Player_SetLevel(0x63);
             Player_EquipSoulsAndRestore(5, 3, 2);
@@ -212,7 +239,7 @@ s32 DebugTestMenu_StartGame(void)
             Player_EquipItem(1, 0x24);
             return 4;
 
-        case 1:
+        case DEBUG_START_GAME_STATE_PLAY:
             Entity_UpdateAll();
             if (!gEwramData->paused)
             {
@@ -231,7 +258,7 @@ s32 DebugTestMenu_StartGame(void)
             }
             break;
 
-        case 2:
+        case DEBUG_START_GAME_STATE_ROOM_TRANSITION:
             Entity_UpdateAll();
             if (RoomTransition_Update(&gEwramData->gameState) != 0)
             {
@@ -346,7 +373,7 @@ s32 DebugTestMenu_EnemyTest(void)
 
     switch ((&gEwramData->debugMenuWork)->state)
     {
-        case 0:
+        case DEBUG_ENEMY_TEST_STATE_DRAW:
             Text_SetTileBuffer(VRAM_BASE);
             Text_SetForegroundColor(1);
             Text_SetBackgroundColor(0);
@@ -356,14 +383,14 @@ s32 DebugTestMenu_EnemyTest(void)
             HudMap_WriteTiles(8, 0xC, 0x1020, 0xA);
             (&gEwramData->debugMenuWork)->state = 1;
             /* fallthrough */
-        case 1:
+        case DEBUG_ENEMY_TEST_STATE_SELECT:
             if (DebugTestMenu_HandleEnemySelectInput() == 0)
             {
                 break;
             }
 
             (&gEwramData->debugMenuWork)->state = 2;
-        case 2:
+        case DEBUG_ENEMY_TEST_STATE_LOAD:
             gEwramData->gameState.currentRoomDefinition = (struct RoomDefinition *)sDebugTestMenuRoom;
             playerStatus->currentLevel = 0;
             InGame_InitScene();
@@ -396,7 +423,7 @@ s32 DebugTestMenu_EnemyTest(void)
             Player_EquipItem(1, 0x27);
             break;
 
-        case 3:
+        case DEBUG_ENEMY_TEST_STATE_SPAWN:
             Player_RestoreHPAndMP();
 
             for (i = 0; i < (&gEwramData->debugMenuWork)->spawnCount; i++)
@@ -434,7 +461,7 @@ s32 DebugTestMenu_EnemyTest(void)
             (&gEwramData->debugMenuWork)->state = 4;
             break;
 
-        case 4:
+        case DEBUG_ENEMY_TEST_STATE_PLAY:
             Entity_UpdateAll();
             if (!(gEwramData->paused))
             {
@@ -473,7 +500,7 @@ s32 DebugTestMenu_EnemyTest(void)
             }
             break;
 
-        case 5:
+        case DEBUG_ENEMY_TEST_STATE_ROOM_TRANSITION:
             Entity_UpdateAll();
             if (RoomTransition_Update(&gEwramData->gameState) != 0)
             {
@@ -481,14 +508,14 @@ s32 DebugTestMenu_EnemyTest(void)
             }
             break;
 
-        case 6:
+        case DEBUG_ENEMY_TEST_STATE_PAUSE:
             if (PauseMenu_Update(gameState) != 0)
             {
                 (&gEwramData->debugMenuWork)->state = 4;
             }
             break;
 
-        case 7:
+        case DEBUG_ENEMY_TEST_STATE_EXIT:
             DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
             DMA_FILL_32(3, 0, BG_SCREEN_ADDR(29), 0x800);
             DMA_FILL_32(3, 0, BG_SCREEN_ADDR(30), 0x800);
@@ -517,7 +544,7 @@ void DebugTestMenuObjTestViewer_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case OBJ_STATE_INIT:
             gfx = ObjGfx_LoadResource((u8 *)sDebugTestMenuGfx, 0);
             ObjPalette_LoadRange((u8 *)sJuliusEntityPalette, 0, 1, 0xA);
             Sprite_Attach(entity, (void *)sJuliusSpriteSheet, gfx, 0xA);
@@ -526,7 +553,7 @@ void DebugTestMenuObjTestViewer_Update(struct EwramData_EntityData *entity)
             Anim_StartIndexed(entity, 0, 1, 1);
             entity->state += 1;
             /* fallthrough */
-        case 1:
+        case OBJ_STATE_ACTIVE:
             if (gEwramData->inputData.newInput & KEY_UP)
             {
                 entity->subState -= 1;
@@ -582,14 +609,14 @@ s32 DebugTestMenu_SoundTest(void)
 
     switch (gEwramData->debugMenuWork.state)
     {
-        case 0:
-            gEwramData->debugMenuWork.state = 1;
+        case OBJ_STATE_INIT:
+            gEwramData->debugMenuWork.state = OBJ_STATE_ACTIVE;
             for (i = 0; i < 3; i++)
             {
                 (&gEwramData->debugMenuWork)->entryValues[i] = sDebugSoundCategories[i].minSoundId;
             }
             /* fallthrough */
-        case 1:
+        case OBJ_STATE_ACTIVE:
             DebugTestMenu_AdjustValue(0x80, 0x40, &(&gEwramData->debugMenuWork)->selection, 0, 2); // DOWN, UP
             selected = (&gEwramData->debugMenuWork)->selection;
             entries = sDebugSoundCategories;
@@ -620,16 +647,16 @@ s32 DebugTestMenu_ObjTest(void)
 
     switch (gEwramData->debugMenuWork.state)
     {
-        case 0:
+        case OBJ_STATE_INIT:
             child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, DebugTestMenuObjTestViewer_Update);
             if (child != NULL)
             {
                 child->posX.part16.integer = 0x80;
                 child->posY.part16.integer = 0x50;
             }
-            gEwramData->debugMenuWork.state = 1;
+            gEwramData->debugMenuWork.state = OBJ_STATE_ACTIVE;
             /* fallthrough */
-        case 1:
+        case OBJ_STATE_ACTIVE:
             Entity_UpdateAll();
             break;
     }
@@ -675,7 +702,7 @@ void DebugTestEnemy_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16
     if ((s16)entity->hp <= 0)
     {
         entity->timer = 0x3C;
-        entity->state = 2;
+        entity->state = DEBUG_TEST_ENEMY_STATE_DEATH;
         entity->velY.whole = -0x4000;
         entity->accelY.whole = 0x1000;
         entity->palette = entity->basePalette;
@@ -727,12 +754,12 @@ void DebugTestEnemy_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case DEBUG_TEST_ENEMY_STATE_INIT:
             gfx = ObjGfx_LoadResource((u8 *)sValkyrieGfx, 0);
             entity->basePalette = (u8) ObjPalette_FindOrLoad((void *)sValkyriePalette);
             Sprite_Attach(entity, (void *)sValkyrieSpriteSheet, gfx, (u32) entity->basePalette);
             Anim_Start(entity, (struct AnimScript *)(*(s32 *)sDebugTestEnemyAnimScripts), 0, 1);
-            entity->state = 1;
+            entity->state = DEBUG_TEST_ENEMY_STATE_CIRCLE;
             entity->scrollWithBg = 1;
 
             Hit_Enable(entity, 9, &DebugTestEnemy_OnPlayerContact, DebugTestEnemy_OnHit);
@@ -745,7 +772,7 @@ void DebugTestEnemy_Update(struct EwramData_EntityData *entity)
             entity->spriteLayer = 0x12;
             break;
 
-        case 1:
+        case DEBUG_TEST_ENEMY_STATE_CIRCLE:
             entity->posX.whole += entity->velX.whole;
             entity->posY.whole += entity->velY.whole;
             entity->ext.debug.testEnemyAngle += 0x400;
@@ -772,7 +799,7 @@ void DebugTestEnemy_Update(struct EwramData_EntityData *entity)
             }
             break;
 
-        case 2:
+        case DEBUG_TEST_ENEMY_STATE_DEATH:
             entity->velY.whole += entity->accelY.whole;
             entity->posY.whole += entity->velY.whole;
             if (!(entity->timer & 7))
@@ -788,7 +815,7 @@ void DebugTestEnemy_Update(struct EwramData_EntityData *entity)
             break;
     }
 
-    if (entity->state != 2)
+    if (entity->state != DEBUG_TEST_ENEMY_STATE_DEATH)
     {
         Hit_CheckWithPlayer(&result, entity);
     }

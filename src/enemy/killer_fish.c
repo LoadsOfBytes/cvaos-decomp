@@ -46,7 +46,28 @@ enum {
     KILLER_FISH_STATE_ATTACK = 1,
     KILLER_FISH_STATE_DEATH = 2,
     KILLER_FISH_STATE_FRAGMENT_DEATH = 3,
+    KILLER_FISH_STATE_DELETE = 4,
     KILLER_FISH_STATE_ANIM_ONLY = 5,
+};
+
+/* entity->subState of EnemyKillerFishCreate */
+enum {
+    KILLER_FISH_SWIMMING_STRANDED = 99,
+};
+
+/* States of KillerFishSwarm (entity->state). */
+enum {
+    KILLER_FISH_SWARM_STATE_INIT = 0,
+    KILLER_FISH_SWARM_STATE_SWIM = 1,
+    KILLER_FISH_SWARM_STATE_DEATH = 2,
+    KILLER_FISH_SWARM_STATE_SCATTER = 3,
+    KILLER_FISH_SWARM_STATE_SWIM_AFTER_SCATTER = 4,
+};
+
+/* States of KillerFishEffect (entity->state). */
+enum {
+    KILLER_FISH_EFFECT_STATE_INIT = 0,
+    KILLER_FISH_EFFECT_STATE_ACTIVE = 1,
 };
 
 /* Dispatch Killer Fish states and refresh its frame-dependent collision
@@ -64,7 +85,7 @@ void EnemyKillerFishUpdate(struct EwramData_EntityData *entity)
     else entity->hidden = 0;
     if (Enemy_IsStunned(entity))
     {
-        if (entity->state != 2 && entity->state != 3)
+        if (entity->state != KILLER_FISH_STATE_DEATH && entity->state != KILLER_FISH_STATE_FRAGMENT_DEATH)
             Hit_CheckWithPlayer(&result, entity);
         return;
     }
@@ -74,17 +95,17 @@ void EnemyKillerFishUpdate(struct EwramData_EntityData *entity)
     case KILLER_FISH_STATE_ATTACK: KillerFish_UpdateAttack(entity); break;
     case KILLER_FISH_STATE_DEATH: KillerFish_UpdateDeath(entity); break;
     case KILLER_FISH_STATE_FRAGMENT_DEATH: Enemy_UpdateFragmentDeath(entity); break;
-    case 4: entity->deleteRequested = 1; return;
+    case KILLER_FISH_STATE_DELETE: entity->deleteRequested = 1; return;
     case KILLER_FISH_STATE_ANIM_ONLY: Anim_Update(entity); return;
     }
     {
         u8 previous = entity->animFrame;
-        if (entity->state != 2 && entity->state != 3)
+        if (entity->state != KILLER_FISH_STATE_DEATH && entity->state != KILLER_FISH_STATE_FRAGMENT_DEATH)
             Anim_Update(entity);
         if (previous != entity->animFrame)
             Entity_UpdateBoxes(entity);
     }
-    if (entity->state != 2 && entity->state != 3)
+    if (entity->state != KILLER_FISH_STATE_DEATH && entity->state != KILLER_FISH_STATE_FRAGMENT_DEATH)
         Hit_CheckWithPlayer(&result, entity);
 }
 
@@ -115,7 +136,7 @@ void EnemyKillerFishCreate(struct EwramData_EntityData *entity)
                           (s16)(background->yPos.part16.integer + entity->posY.part16.integer)) != 3)
         {
             Entity_SnapToGround(entity);
-            entity->subState = 99;
+            entity->subState = KILLER_FISH_SWIMMING_STRANDED;
             entity->flipY = 1;
             entity->posY.part16.integer -= 8;
         }
@@ -409,7 +430,7 @@ void KillerFish_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
         Anim_Update(entity);
         entity->palette = entity->basePalette;
         entity->timer = 40;
-        if (entity->subState == 99) entity->state = KILLER_FISH_STATE_FRAGMENT_DEATH;
+        if (entity->subState == KILLER_FISH_SWIMMING_STRANDED) entity->state = KILLER_FISH_STATE_FRAGMENT_DEATH;
         else entity->state = KILLER_FISH_STATE_DEATH;
         entity->subState = 0;
         entity->spawnIndex = 255;
@@ -488,7 +509,7 @@ void KillerFishSwarm_Update(struct EwramData_EntityData *entity)
     s32 targetX, targetY, dx, dy, velocityX, velocityY;
     s32 distance;
 
-    if (entity->state != 2)
+    if (entity->state != KILLER_FISH_SWARM_STATE_DEATH)
     {
         if (EntityIsOutsideScreen(entity, 4)) return;
         if (Entity_IsInRect(entity, -16, 0, 272, 176)) Player_TrackEntity(entity);
@@ -497,11 +518,11 @@ void KillerFishSwarm_Update(struct EwramData_EntityData *entity)
     else entity->hidden = 0;
     if (owner && owner->updateFunc && owner->enemyId == ENEMY_ID_KILLER_FISH)
     {
-        if (owner->state == 4) entity->ext.killerFishSwarm.scatter = 1;
+        if (owner->state == KILLER_FISH_STATE_DELETE) entity->ext.killerFishSwarm.scatter = 1;
         if ((s16)owner->hp <= 0 || entity->spawnIndex != owner->spawnIndex)
             entity->ext.killerFishSwarm.ownerLost = 1;
     }
-    if (entity->state != 2 && gEwramData->gameState.timeStopTimer)
+    if (entity->state != KILLER_FISH_SWARM_STATE_DEATH && gEwramData->gameState.timeStopTimer)
     {
         Hit_CheckWithPlayer(&result, entity);
         return;
@@ -509,8 +530,8 @@ void KillerFishSwarm_Update(struct EwramData_EntityData *entity)
 restart:
     switch (entity->state)
     {
-    case 0:
-        entity->state = 1;
+    case KILLER_FISH_SWARM_STATE_INIT:
+        entity->state = KILLER_FISH_SWARM_STATE_SWIM;
         entity->velX.whole = 0;
         entity->velY.whole = 0;
         entity->accelX.whole = 0;
@@ -518,11 +539,11 @@ restart:
         entity->ext.killerFishSwarm.steerTimer = 0;
         entity->subState = 0;
         /* fall through */
-    case 1:
-    case 4:
+    case KILLER_FISH_SWARM_STATE_SWIM:
+    case KILLER_FISH_SWARM_STATE_SWIM_AFTER_SCATTER:
         if (entity->ext.killerFishSwarm.scatter == 1 || entity->ext.killerFishSwarm.ownerLost == 1)
         {
-            entity->state = 3;
+            entity->state = KILLER_FISH_SWARM_STATE_SCATTER;
             entity->subState = 0;
             goto restart;
         }
@@ -548,7 +569,7 @@ restart:
             distance = Sqrt(dx + dy);
             velocityX = (DeltaPixels(targetX, entity->posX.whole) << 17) / distance;
             velocityY = (DeltaPixels(targetY, entity->posY.whole) << 17) / distance;
-            if (entity->state == 4 && distance <= 9) entity->state = 1;
+            if (entity->state == KILLER_FISH_SWARM_STATE_SWIM_AFTER_SCATTER && distance <= 9) entity->state = KILLER_FISH_SWARM_STATE_SWIM;
             entity->velX.whole = velocityX;
             entity->velY.whole = velocityY;
         }
@@ -563,23 +584,23 @@ restart:
             entity->posY.part16.integer += correction;
             entity->velY.whole = distance;
         }
-        if (entity->state != 4 && Target_IsInRect((s16)(entity->posX.part16.integer - 80), (s16)(entity->posY.part16.integer - 32), 160, 64) && gEwramData->playerState.enemyTarget)
+        if (entity->state != KILLER_FISH_SWARM_STATE_SWIM_AFTER_SCATTER && Target_IsInRect((s16)(entity->posX.part16.integer - 80), (s16)(entity->posY.part16.integer - 32), 160, 64) && gEwramData->playerState.enemyTarget)
         {
             s32 x = ROOM_X(entity);
             s32 y = ROOM_Y(entity);
             if (Tile_Classify(x, y) == 3)
             {
-                entity->state = 3;
+                entity->state = KILLER_FISH_SWARM_STATE_SCATTER;
                 entity->subState = 0;
             }
         }
         Hit_CheckWithPlayer(&result, entity);
         break;
-    case 2:
+    case KILLER_FISH_SWARM_STATE_DEATH:
         entity->hidden = Entity_GetVisibilityPattern(entity->timer);
         if (--entity->timer == 0) entity->deleteRequested = 1;
         break;
-    case 3:
+    case KILLER_FISH_SWARM_STATE_SCATTER:
         switch (entity->subState)
         {
         case 0:
@@ -646,8 +667,8 @@ restart:
                 entity->posY.part16.integer += correction;
                 entity->velY.whole = distance;
             }
-            if (entity->timer > 5) entity->state = 4;
-            if (entity->ext.killerFishSwarm.bitPlayer) entity->state = 4;
+            if (entity->timer > 5) entity->state = KILLER_FISH_SWARM_STATE_SWIM_AFTER_SCATTER;
+            if (entity->ext.killerFishSwarm.bitPlayer) entity->state = KILLER_FISH_SWARM_STATE_SWIM_AFTER_SCATTER;
             Hit_CheckWithPlayer(&result, entity);
             break;
         }
@@ -709,11 +730,11 @@ void KillerFishEffect_UpdateOscillating(struct EwramData_EntityData *entity)
 {
     switch (entity->state)
     {
-    case 0:
-        entity->state = 1;
+    case KILLER_FISH_EFFECT_STATE_INIT:
+        entity->state = KILLER_FISH_EFFECT_STATE_ACTIVE;
         entity->timer = 0;
         /* fall through */
-    case 1:
+    case KILLER_FISH_EFFECT_STATE_ACTIVE:
         entity->timer++;
         EntityDampVelocityX(entity, 8);
         if ((entity->timer & 7) == 0)
@@ -735,11 +756,11 @@ void KillerFishEffect_UpdateRising(struct EwramData_EntityData *entity)
 {
     switch (entity->state)
     {
-    case 0:
-        entity->state = 1;
+    case KILLER_FISH_EFFECT_STATE_INIT:
+        entity->state = KILLER_FISH_EFFECT_STATE_ACTIVE;
         entity->timer = 0;
         /* fall through */
-    case 1:
+    case KILLER_FISH_EFFECT_STATE_ACTIVE:
         entity->timer++;
         if ((entity->timer & 7) == 0)
         {
@@ -793,7 +814,7 @@ void KillerFishSwarm_OnHit(struct EwramData_EntityData *entity, void *attacker, 
 {
     Player_CalculateAttackPower(hit[2]);
     KillerFish_SpawnRisingSprite(entity, entity->posX.whole, entity->posY.whole, 15);
-    entity->state = 2;
+    entity->state = KILLER_FISH_SWARM_STATE_DEATH;
     entity->timer = 40;
     entity->subState = 0;
 }

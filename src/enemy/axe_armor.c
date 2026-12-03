@@ -26,7 +26,16 @@ void AxeArmor_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hitD
 enum {
     AXE_ARMOR_STATE_WALKING = 0,
     AXE_ARMOR_STATE_ATTACK = 1,
+    AXE_ARMOR_STATE_DEATH = 2,
     AXE_ARMOR_STATE_ANIM_ONLY = 3,
+};
+
+/* entity->subState of AxeArmor_UpdateAttack */
+enum {
+    AXE_ARMOR_ATTACK_START = 0,
+    AXE_ARMOR_ATTACK_THROW = 1,
+    AXE_ARMOR_ATTACK_RETREAT = 2,
+    AXE_ARMOR_ATTACK_END = 3,
 };
 
 /**
@@ -46,7 +55,7 @@ void AxeArmor_UpdateAttack(struct EwramData_EntityData *entity)
     m1 = -1;
     switch (entity->subState)
     {
-    case 0:
+    case AXE_ARMOR_ATTACK_START:
         if (RandomNumberGenerator() & 1)
         {
             Anim_StartIndexed(entity, 1, 0, 0);
@@ -57,9 +66,9 @@ void AxeArmor_UpdateAttack(struct EwramData_EntityData *entity)
             Anim_StartIndexed(entity, 2, 0, 0);
             entity->stage = 1;
         }
-        entity->subState = 1;
+        entity->subState = AXE_ARMOR_ATTACK_THROW;
         break;
-    case 1:
+    case AXE_ARMOR_ATTACK_THROW:
         if (*(u16 *)&entity->animStep == 0x20C)
         {
             axe = Entity_CreateObject(AxeArmorAxe_Update);
@@ -94,12 +103,12 @@ void AxeArmor_UpdateAttack(struct EwramData_EntityData *entity)
         if (attack)
         {
             Anim_StartIndexed(entity, 0, 0, 0);
-            entity->subState = 2;
+            entity->subState = AXE_ARMOR_ATTACK_RETREAT;
         }
         else
-            entity->subState = 3;
+            entity->subState = AXE_ARMOR_ATTACK_END;
         break;
-    case 2:
+    case AXE_ARMOR_ATTACK_RETREAT:
         frame = entity->animStep % 9;
         speed = frame * 0x2800 + 0x1000;
         if (frame > 6)
@@ -108,7 +117,7 @@ void AxeArmor_UpdateAttack(struct EwramData_EntityData *entity)
         if (entity->animFlags & 4)
             entity->subState = 0;
         break;
-    case 3:
+    case AXE_ARMOR_ATTACK_END:
         entity->state = AXE_ARMOR_STATE_WALKING;
         entity->stage = 0;
         entity->subState = 0;
@@ -215,7 +224,7 @@ void AxeArmor_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hitD
     {
         Enemy_DropRewards(entity);
         entity->palette = entity->basePalette;
-        entity->state = 2;
+        entity->state = AXE_ARMOR_STATE_DEATH;
         entity->stage = 0;
         entity->subState = 0;
     }
@@ -247,7 +256,7 @@ void EnemyAxeArmorUpdate(struct EwramData_EntityData *entity)
         case AXE_ARMOR_STATE_ATTACK:
             AxeArmor_UpdateAttack(entity);
             break;
-        case 2:
+        case AXE_ARMOR_STATE_DEATH:
             if (AxeArmor_UpdateDeath(entity))
             {
                 EntityDelete(entity);

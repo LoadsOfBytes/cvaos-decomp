@@ -31,8 +31,30 @@ void Dryad_DamagePlayerOnContact(struct EwramData_EntityData *);
 enum {
     DRYAD_STATE_IDLE = 0,
     DRYAD_STATE_ATTACK = 1,
+    DRYAD_STATE_HIT = 2,
     DRYAD_STATE_DEATH = 3,
     DRYAD_STATE_ANIM_ONLY = 4,
+};
+
+/* entity->subState of Dryad_UpdateIdle */
+enum {
+    DRYAD_IDLE_WAIT_FOR_TARGET = 0,
+    DRYAD_IDLE_CHOOSE = 1,
+};
+
+/* entity->subState of Dryad_UpdateAttack */
+enum {
+    DRYAD_ATTACK_OPEN = 0,
+    DRYAD_ATTACK_WAIT = 1,
+    DRYAD_ATTACK_THROW = 2,
+};
+
+/* States of DryadSeed (entity->state). */
+enum {
+    DRYAD_SEED_STATE_INIT = 0,
+    DRYAD_SEED_STATE_FLY = 1,
+    DRYAD_SEED_STATE_ATTACHED = 2,
+    DRYAD_SEED_STATE_DRAIN = 3,
 };
 
 void Dryad_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
@@ -49,7 +71,7 @@ void Dryad_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDat
     Entity_ShowDamage(entity, (s16)damage, 0);
     if ((s16)entity->hp <= 0)
     {
-        if (entity->state == 1 && entity->subState != 0) Anim_StartIndexed(entity, 5, 0, 0);
+        if (entity->state == DRYAD_STATE_ATTACK && entity->subState != DRYAD_ATTACK_OPEN) Anim_StartIndexed(entity, 5, 0, 0);
         else Anim_StartIndexed(entity, 4, 0, 0);
         Enemy_DropRewards(entity);
         if (entity->spawnParam0 != 0) gEwramData->gameState.bossEventFlags |= 1;
@@ -67,13 +89,13 @@ void Dryad_UpdateIdle(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-    case 0:
+    case DRYAD_IDLE_WAIT_FOR_TARGET:
         entity->flipX = Entity_IsTargetRight(entity);
         if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x6E),
                         (s16)(entity->posY.part16.integer - 0x28), 0xDC, 0x50))
-            entity->subState = 1;
+            entity->subState = DRYAD_IDLE_CHOOSE;
         break;
-    case 1:
+    case DRYAD_IDLE_CHOOSE:
         entity->flipX = Entity_IsTargetRight(entity);
         if (!(RandomNumberGenerator() & 3))
         {
@@ -92,14 +114,14 @@ void Dryad_UpdateAttack(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-    case 0:
+    case DRYAD_ATTACK_OPEN:
         if (entity->animFlags & 4)
         {
             Anim_StartIndexed(entity, 2, 0, 1);
-            entity->subState = 1;
+            entity->subState = DRYAD_ATTACK_WAIT;
         }
         break;
-    case 1:
+    case DRYAD_ATTACK_WAIT:
         if (!Entity_IsInRect(entity, -0x80, -0x80, 0x1F0, 0x1A0))
         {
             u8 *base = (u8 *)gEwramData;
@@ -123,11 +145,11 @@ void Dryad_UpdateAttack(struct EwramData_EntityData *entity)
             {
                 Anim_StartIndexed(entity, 3, 0, 0);
                 entity->timer = 0x12;
-                entity->subState = 2;
+                entity->subState = DRYAD_ATTACK_THROW;
             }
         }
         break;
-    case 2:
+    case DRYAD_ATTACK_THROW:
         if (entity->timer != 0)
         {
             if (--entity->timer <= 2)
@@ -136,7 +158,7 @@ void Dryad_UpdateAttack(struct EwramData_EntityData *entity)
                 Dryad_ThrowSeed(entity);
             }
         }
-        if (entity->animFlags & 4) entity->subState = 1;
+        if (entity->animFlags & 4) entity->subState = DRYAD_ATTACK_WAIT;
         break;
     }
 }
@@ -188,9 +210,9 @@ void Dryad_UpdateDeath(struct EwramData_EntityData *entity)
 
 void DryadSeed_OnContact(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
-    if ((hit[0] & 1) && entity->state <= 1)
+    if ((hit[0] & 1) && entity->state <= DRYAD_SEED_STATE_FLY)
     {
-        entity->state = 2;
+        entity->state = DRYAD_SEED_STATE_ATTACHED;
         entity->timer = 0xB4;
         entity->accelX.part16.integer = entity->posX.part16.integer - attacker->posX.part16.integer;
         entity->accelY.part16.integer = entity->posY.part16.integer - attacker->posY.part16.integer;
@@ -224,7 +246,7 @@ void DryadSeed_Update(struct EwramData_EntityData *entity)
         entity->deleteRequested = 1;
     switch (entity->state)
     {
-    case 0:
+    case DRYAD_SEED_STATE_INIT:
         Entity_LoadGraphics(entity, sDryadGfx, sDryadPalette, 0, sDryadSpriteSheet);
         Hit_Enable(entity, 8, DryadSeed_OnContact, DryadSeed_OnHit);
         HitBox_SetBodyRaw(entity, HITBOX(-2, -2, 4, 4));
@@ -234,22 +256,22 @@ void DryadSeed_Update(struct EwramData_EntityData *entity)
         entity->scrollWithBg = 1;
         entity->state++;
         /* fall through */
-    case 1:
+    case DRYAD_SEED_STATE_FLY:
         entity->posX.whole += entity->velX.whole;
         entity->posY.whole += entity->velY.whole;
         entity->velY.whole += 0x1000;
         break;
-    case 2:
+    case DRYAD_SEED_STATE_ATTACHED:
         if (AdvanceDryadEffect(entity))
         {
-            entity->state = 3;
+            entity->state = DRYAD_SEED_STATE_DRAIN;
             entity->timer = 120;
         }
         /* fall through */
-    case 3:
+    case DRYAD_SEED_STATE_DRAIN:
         entity->posX.part16.integer = PlayerEffectX();
         entity->posY.part16.integer = Player_GetOverheadY();
-        if (entity->state == 3)
+        if (entity->state == DRYAD_SEED_STATE_DRAIN)
         {
             if ((entity->timer & 15) == 0)
             {
@@ -381,7 +403,7 @@ void EnemyDryadUpdate(struct EwramData_EntityData *entity)
     {
     case DRYAD_STATE_IDLE: Dryad_UpdateIdle(entity); break;
     case DRYAD_STATE_ATTACK: Dryad_UpdateAttack(entity); break;
-    case 2:
+    case DRYAD_STATE_HIT:
         if (entity->animFlags & 4)
         {
             entity->state = DRYAD_STATE_IDLE;

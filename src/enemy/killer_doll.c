@@ -35,8 +35,21 @@ void KillerDoll_ResolveMovementBounds(struct EwramData_EntityData *entity);
 
 /* States of KillerDoll (entity->state), named after the update function the dispatcher calls. */
 enum {
+    KILLER_DOLL_STATE_START = 0,
     KILLER_DOLL_STATE_ACTIVE = 1,
+    KILLER_DOLL_STATE_PREVIEW = 2,
     KILLER_DOLL_STATE_DEATH = 255,
+};
+
+/* entity->subState of KillerDoll_UpdateActive */
+enum {
+    KILLER_DOLL_ACTIVE_SLEEP = 0,
+    KILLER_DOLL_ACTIVE_WAKE = 1,
+    KILLER_DOLL_ACTIVE_RISE = 2,
+    KILLER_DOLL_ACTIVE_FLOAT = 3,
+    KILLER_DOLL_ACTIVE_TURN = 4,
+    KILLER_DOLL_ACTIVE_CHARGE = 5,
+    KILLER_DOLL_ACTIVE_FALL = 6,
 };
 
 /**
@@ -51,14 +64,14 @@ void EnemyKillerDollCreate(struct EwramData_EntityData *entity)
         EntityDelete(entity);
         return;
     }
-    entity->state = 0;
+    entity->state = KILLER_DOLL_STATE_START;
     entity->stage = 0;
     entity->subState = 0;
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 9;
     if (gEwramData->gameState.bestiaryPreview)
     {
-        entity->state = 2;
+        entity->state = KILLER_DOLL_STATE_PREVIEW;
         entity->stage = 0;
         entity->subState = 0;
         return;
@@ -139,7 +152,7 @@ void KillerDoll_UpdateActive(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-        case 0:
+        case KILLER_DOLL_ACTIVE_SLEEP:
             ANIM(entity, 0, 1);
             if (Entity_IsTargetWithinRange(entity, 0x3C0000) &&
                 (Target_GetX(entity) != entity->posX.whole ||
@@ -150,7 +163,7 @@ void KillerDoll_UpdateActive(struct EwramData_EntityData *entity)
                 entity->subState++;
             }
             break;
-        case 1:
+        case KILLER_DOLL_ACTIVE_WAKE:
             if (entity->animDone)
             {
                 ANIM(entity, 2, 0);
@@ -159,17 +172,17 @@ void KillerDoll_UpdateActive(struct EwramData_EntityData *entity)
                 entity->subState++;
             }
             break;
-        case 2:
+        case KILLER_DOLL_ACTIVE_RISE:
             if (entity->timer++ > 0x20)
             {
                 ANIM(entity, 4, 1);
                 entity->velY.whole = 0;
                 entity->timer = 0;
-                entity->subState = 4;
+                entity->subState = KILLER_DOLL_ACTIVE_TURN;
                 entity->spriteLayer = 3;
             }
             break;
-        case 3:
+        case KILLER_DOLL_ACTIVE_FLOAT:
             switch (entity->stage)
             {
                 case 0:
@@ -212,7 +225,7 @@ void KillerDoll_UpdateActive(struct EwramData_EntityData *entity)
                     break;
             }
             break;
-        case 4:
+        case KILLER_DOLL_ACTIVE_TURN:
             switch (entity->stage)
             {
                 case 0:
@@ -223,7 +236,7 @@ void KillerDoll_UpdateActive(struct EwramData_EntityData *entity)
                     ANIM(entity, 3, 0);
                     if (entity->animDone)
                     {
-                        entity->subState = 3;
+                        entity->subState = KILLER_DOLL_ACTIVE_FLOAT;
                         entity->stage = 0;
                         entity->ext.killerDoll.lungeTimer += 0x20;
                         entity->ext.killerDoll.restTimer += 0x20;
@@ -233,7 +246,7 @@ void KillerDoll_UpdateActive(struct EwramData_EntityData *entity)
                     break;
             }
             break;
-        case 5:
+        case KILLER_DOLL_ACTIVE_CHARGE:
             switch (entity->stage)
             {
                 case 0:
@@ -255,12 +268,12 @@ void KillerDoll_UpdateActive(struct EwramData_EntityData *entity)
                 case 2:
                     if (!entity->flipX || Entity_GetTargetDistanceX(entity) >= 0)
                     {
-                        entity->subState = 4;
+                        entity->subState = KILLER_DOLL_ACTIVE_TURN;
                         entity->stage = 0;
                     }
                     else
                     {
-                        entity->subState = 3;
+                        entity->subState = KILLER_DOLL_ACTIVE_FLOAT;
                         entity->stage = 0;
                     }
                     entity->ext.killerDoll.lungeTimer = RandomNumberGenerator() % 0x800 + 0x80;
@@ -269,7 +282,7 @@ void KillerDoll_UpdateActive(struct EwramData_EntityData *entity)
                     break;
             }
             break;
-        case 6:
+        case KILLER_DOLL_ACTIVE_FALL:
             switch (entity->stage)
             {
                 case 0:
@@ -296,7 +309,7 @@ void KillerDoll_UpdateActive(struct EwramData_EntityData *entity)
                         entity->ext.killerDoll.turnTimer += 0x20;
                         entity->ext.killerDoll.restTimer = RandomNumberGenerator() % 0x400 + 0x200;
                         ANIM(entity, 1, 0);
-                        entity->subState = 1;
+                        entity->subState = KILLER_DOLL_ACTIVE_WAKE;
                         entity->stage = 0;
                     }
                     break;
@@ -308,16 +321,16 @@ void KillerDoll_UpdateActive(struct EwramData_EntityData *entity)
     entity->posY.whole += entity->velY.whole;
     entity->velX.whole += entity->accelX.whole;
     entity->velY.whole += entity->accelY.whole;
-    if (entity->subState == 3)
+    if (entity->subState == KILLER_DOLL_ACTIVE_FLOAT)
     {
         if (entity->ext.killerDoll.restTimer == 0)
         {
-            entity->subState = 6;
+            entity->subState = KILLER_DOLL_ACTIVE_FALL;
             entity->stage = 0;
         }
         if (entity->ext.killerDoll.turnTimer == 0)
         {
-            entity->subState = 4;
+            entity->subState = KILLER_DOLL_ACTIVE_TURN;
             entity->stage = 0;
         }
         if ((s16)entity->ext.killerDoll.lungeTimer == 0)
@@ -327,7 +340,7 @@ void KillerDoll_UpdateActive(struct EwramData_EntityData *entity)
             {
                 if (Entity_IsTargetWithinRange(entity, 0x280000))
                 {
-                    entity->subState = 5;
+                    entity->subState = KILLER_DOLL_ACTIVE_CHARGE;
                     entity->stage = 0;
                 }
             }
@@ -613,7 +626,7 @@ void EnemyKillerDollUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
 
-    if (entity->state == 2)
+    if (entity->state == KILLER_DOLL_STATE_PREVIEW)
     {
         KillerDoll_UpdateState2Animation(entity);
         return;

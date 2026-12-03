@@ -37,6 +37,26 @@ void BestiaryMenu_Setup(struct EwramData_EntityData *page);
 void BestiaryMenu_Setup(struct EwramData_EntityData *page);
 void BestiaryMenu_UpdateList(struct EwramData_EntityData *page);
 
+/* entity->subState of BestiaryMenu_ */
+enum {
+    BESTIARY_PAGE_SETUP = 0,
+    BESTIARY_PAGE_LIST = 1,
+    BESTIARY_PAGE_LOAD_DETAIL = 2,
+    BESTIARY_PAGE_FADE_IN_DETAIL = 3,
+    BESTIARY_PAGE_FADE_IN_LIST = 4,
+    BESTIARY_PAGE_FADE_OUT_LIST = 5,
+    BESTIARY_PAGE_FADE_OUT_DETAIL = 6,
+    BESTIARY_PAGE_DETAIL = 7,
+    BESTIARY_PAGE_CLOSE = 255,
+};
+
+/* States of SaveMenu (entity->state). */
+enum {
+    SAVE_MENU_STATE_PROMPT = 0,
+    SAVE_MENU_STATE_FADE_OUT = 1,
+    SAVE_MENU_STATE_MESSAGE = 255,
+};
+
 /**
  * @brief 4BA18 | Open the ability soul page: frame, six rows of names
  * (owned ability souls by name, others as "-----") and the cursor.
@@ -205,19 +225,19 @@ void SaveMenu_Open(struct EwramData_EntityData *page)
     if (ew->gameState.bossRushMode)
     {
         MenuText_ClearAndPrint(0x360);
-        page->state = 0xFF;
+        page->state = SAVE_MENU_STATE_MESSAGE;
         PlaySong(SE_MENU_DENIED);
     }
     else if (gEwramData->gameState.stateFlags & STATE_BOSS_FIGHT)
     {
         MenuText_ClearAndPrint(0x360);
-        page->state = 0xFF;
+        page->state = SAVE_MENU_STATE_MESSAGE;
         PlaySong(SE_MENU_DENIED);
     }
     else if (slot->playTime == 0)
     {
         MenuText_ClearAndPrint(0x361);
-        page->state = 0xFF;
+        page->state = SAVE_MENU_STATE_MESSAGE;
         PlaySong(SE_MENU_DENIED);
     }
     else
@@ -229,7 +249,7 @@ void SaveMenu_Open(struct EwramData_EntityData *page)
         Text12_Print(Text_GetLocalizedEntry(0x34D), 0);
         Text12_SetCursor(0, 0);
         page->ext.menuListU.cursor = 1;
-        page->state = 0;
+        page->state = SAVE_MENU_STATE_PROMPT;
         page->subState = 0;
         ent = &gEwramData->entityData[18];
         MENU_CURSOR_X(ent) = 0x95;
@@ -261,7 +281,7 @@ s32 SaveMenu_Update(struct EwramData_EntityData *page)
     g = &ew->gameState;
     switch (page->state)
     {
-    case 0:
+    case SAVE_MENU_STATE_PROMPT:
         if (new & 3)
         {
             msg = 0x366;
@@ -278,13 +298,13 @@ s32 SaveMenu_Update(struct EwramData_EntityData *page)
                 {
                     PlaySong(SE_MENU_DENIED);
                     msg = 0x386;
-                    page->state = 0xFF;
+                    page->state = SAVE_MENU_STATE_MESSAGE;
                 }
             }
             else
             {
                 PlaySong(SE_MENU_BACK);
-                page->state = 0xFF;
+                page->state = SAVE_MENU_STATE_MESSAGE;
             }
             MenuText_ClearAndPrint(msg);
         }
@@ -297,7 +317,7 @@ s32 SaveMenu_Update(struct EwramData_EntityData *page)
             PlaySong(SE_MENU_CURSOR);
         }
         break;
-    case 1:
+    case SAVE_MENU_STATE_FADE_OUT:
         if (page->subState == 0)
         {
             PlaySong(SONG_MUTE);
@@ -327,13 +347,13 @@ s32 SaveMenu_Update(struct EwramData_EntityData *page)
             }
         }
         break;
-    case 0xFF:
+    case SAVE_MENU_STATE_MESSAGE:
         Cursor_SetTilePosition(1, 0x10);
         page->state = ret;
         ret = -1;
         break;
     }
-    if (page->state != 1)
+    if (page->state != SAVE_MENU_STATE_FADE_OUT)
         Cursor_Draw();
     return ret;
 }
@@ -632,7 +652,7 @@ void BestiaryMenu_Open(struct EwramData_EntityData *page)
     page->ext.menuListU.cursor = 0;
     Heap_SaveAndReset();
     gEwramData->gameState.bestiaryPreview = 1;
-    page->subState = 0;
+    page->subState = BESTIARY_PAGE_SETUP;
     page->stage = 0;
     MenuPage_Reset(page);
     page->ext.menuListU.descriptionMode = 0;
@@ -652,60 +672,60 @@ s32 BestiaryMenu_Update(struct EwramData_EntityData *page)
 
     switch (page->subState)
     {
-    case 0:
+    case BESTIARY_PAGE_SETUP:
         BestiaryMenu_Setup(page);
-        page->subState = 4;
+        page->subState = BESTIARY_PAGE_FADE_IN_LIST;
         page->stage = ret;
         break;
-    case 4:
+    case BESTIARY_PAGE_FADE_IN_LIST:
         if ((s16)(gDisplayRegisters.bldY -= 4) != 0)
             break;
         gDisplayRegisters.bldY = ret;
-        page->subState = 1;
+        page->subState = BESTIARY_PAGE_LIST;
         page->stage = 0;
         break;
-    case 1:
+    case BESTIARY_PAGE_LIST:
         BestiaryMenu_UpdateList(page);
         break;
-    case 5:
+    case BESTIARY_PAGE_FADE_OUT_LIST:
         if ((u16)(gDisplayRegisters.bldY += 4) <= 0xF)
             break;
         gDisplayRegisters.bldY = 0x10;
-        page->subState = 2;
+        page->subState = BESTIARY_PAGE_LOAD_DETAIL;
         page->stage = 0;
         break;
-    case 2:
+    case BESTIARY_PAGE_LOAD_DETAIL:
         BestiaryMenu_UpdateDetailScreen(page);
         break;
-    case 3:
+    case BESTIARY_PAGE_FADE_IN_DETAIL:
         if ((s16)(gDisplayRegisters.bldY -= 4) != 0)
             break;
         gDisplayRegisters.bldY = ret;
-        page->subState = 7;
+        page->subState = BESTIARY_PAGE_DETAIL;
         break;
-    case 7:
+    case BESTIARY_PAGE_DETAIL:
         BestiaryMenu_UpdateDetail(page);
         break;
-    case 6:
+    case BESTIARY_PAGE_FADE_OUT_DETAIL:
         if ((u16)(gDisplayRegisters.bldY += 4) <= 0xF)
             break;
         gDisplayRegisters.bldY = 0x10;
-        page->subState = 0;
+        page->subState = BESTIARY_PAGE_SETUP;
         page->stage = 0;
         break;
-    case 0xFF:
+    case BESTIARY_PAGE_CLOSE:
         BestiaryMenu_Close(page);
         ret = -1;
         break;
     }
     switch (page->subState)
     {
-    case 1:
-    case 4:
-    case 5:
+    case BESTIARY_PAGE_LIST:
+    case BESTIARY_PAGE_FADE_IN_LIST:
+    case BESTIARY_PAGE_FADE_OUT_LIST:
         Cursor_Draw();
         break;
-    case 7:
+    case BESTIARY_PAGE_DETAIL:
         Entity_UpdateReserved();
         break;
     }
@@ -819,7 +839,7 @@ void BestiaryMenu_UpdateList(struct EwramData_EntityData *page)
     else if (new & 2)
     {
         PlaySong(SE_MENU_BACK);
-        page->subState = 0xFF;
+        page->subState = BESTIARY_PAGE_CLOSE;
         page->stage = 0;
     }
     else if (new & 1)
@@ -828,7 +848,7 @@ void BestiaryMenu_UpdateList(struct EwramData_EntityData *page)
         {
             PlaySong(SE_MENU_CONFIRM);
             gDisplayRegisters.bldY = 0;
-            page->subState = 5;
+            page->subState = BESTIARY_PAGE_FADE_OUT_LIST;
             page->stage = 0;
         }
         else

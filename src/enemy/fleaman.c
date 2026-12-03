@@ -24,7 +24,27 @@ void Fleaman_UpdateDeath(struct EwramData_EntityData *entity);
 /* States of Fleaman (entity->state), named after the update function the dispatcher calls. */
 enum {
     FLEAMAN_STATE_MOVEMENT = 1,
+    FLEAMAN_STATE_FALL = 2,
+    FLEAMAN_STATE_PREVIEW = 3,
     FLEAMAN_STATE_DEATH = 255,
+};
+
+/* entity->subState of Fleaman_UpdateMovement */
+enum {
+    FLEAMAN_MOVEMENT_START = 0,
+    FLEAMAN_MOVEMENT_CARRIED = 1,
+    FLEAMAN_MOVEMENT_FALL = 2,
+    FLEAMAN_MOVEMENT_LAND = 3,
+    FLEAMAN_MOVEMENT_CHOOSE_HOP = 4,
+    FLEAMAN_MOVEMENT_HOP = 5,
+    FLEAMAN_MOVEMENT_HOP_HIGH = 6,
+};
+
+/* entity->subState of Fleaman_UpdateDeath */
+enum {
+    FLEAMAN_DEATH_START = 0,
+    FLEAMAN_DEATH_NOTIFY_SPAWNER = 1,
+    FLEAMAN_DEATH_WAIT = 2,
 };
 
 /**
@@ -38,7 +58,7 @@ void EnemyFleamanUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
 
-    if (entity->state == 3)
+    if (entity->state == FLEAMAN_STATE_PREVIEW)
     {
         switch (entity->subState)
         {
@@ -58,7 +78,7 @@ void EnemyFleamanUpdate(struct EwramData_EntityData *entity)
         Hit_CheckWithPlayer(&result, entity);
         return;
     }
-    if (entity->hitFlashTimer && entity->state != 2 && entity->state != FLEAMAN_STATE_DEATH)
+    if (entity->hitFlashTimer && entity->state != FLEAMAN_STATE_FALL && entity->state != FLEAMAN_STATE_DEATH)
     {
         Hit_CheckWithPlayer(&result, entity);
         return;
@@ -94,7 +114,7 @@ void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-    case 0:
+    case FLEAMAN_MOVEMENT_START:
         entity->spriteLayer = 0x14;
         Anim_StartIndexed(entity, 0, 0, 1);
         entity->ext.fleaman.anim = 0;
@@ -109,14 +129,14 @@ void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
         if (st != 1)
             st = 4;
         entity->subState = st;
-    case 1:
+    case FLEAMAN_MOVEMENT_CARRIED:
         entity->velY.whole = 0x2000;
         entity->accelY.whole = 0x2000;
         if (link != NULL)
             break;
         entity->subState++;
         break;
-    case 2:
+    case FLEAMAN_MOVEMENT_FALL:
         if (entity->ext.fleaman.anim != 3)
         {
             Anim_StartIndexed(entity, 3, 0, 1);
@@ -135,7 +155,7 @@ void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
             entity->timer = 0;
         }
         break;
-    case 3:
+    case FLEAMAN_MOVEMENT_LAND:
         entity->animTimer = 0;
         entity->animStep = 0;
         entity->animFlags |= 2;
@@ -146,7 +166,7 @@ void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
             entity->ext.fleaman.anim = 0;
         }
         break;
-    case 4:
+    case FLEAMAN_MOVEMENT_CHOOSE_HOP:
         entity->posX.whole += entity->velX.whole;
         if (Entity_GetTargetDistanceX(entity) > 0)
             entity->flipX = 0;
@@ -205,12 +225,12 @@ void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
         if (!entity->flipX)
             entity->velX.whole = -entity->velX.whole;
         break;
-    case 5:
-    case 6:
+    case FLEAMAN_MOVEMENT_HOP:
+    case FLEAMAN_MOVEMENT_HOP_HIGH:
         entity->posX.whole += entity->velX.whole;
         entity->posY.whole += entity->velY.whole;
         entity->velY.whole += entity->accelY.whole;
-        if (entity->subState == 5)
+        if (entity->subState == FLEAMAN_MOVEMENT_HOP)
         {
             if (entity->velY.whole >= -entity->accelY.whole && entity->velY.whole <= entity->accelY.whole)
             {
@@ -252,12 +272,12 @@ void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
         }
         if (Collision_GetTileOnScreenWide((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer))
         {
-            if (entity->subState == 5)
+            if (entity->subState == FLEAMAN_MOVEMENT_HOP)
             {
                 entity->animTimer = 0;
                 entity->animStep = 0;
             }
-            entity->subState = 4;
+            entity->subState = FLEAMAN_MOVEMENT_CHOOSE_HOP;
         }
         break;
     }
@@ -273,7 +293,7 @@ void Fleaman_UpdateDeath(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case 0:
+        case FLEAMAN_DEATH_START:
             PlaySong(0x72);
             Enemy_DropRewards(entity);
             Anim_StartIndexed(entity, 2, 0, 1);
@@ -286,15 +306,15 @@ void Fleaman_UpdateDeath(struct EwramData_EntityData *entity)
             entity->velY.whole = 0;
             entity->accelY.whole = 0x2000;
             entity->subState = 1;
-        case 1:
+        case FLEAMAN_DEATH_NOTIFY_SPAWNER:
             if (entity->ext.altairDrop.count)
             {
                 struct EwramData_EntityData *spawner = &gEwramData->entityData[entity->ext.altairDrop.spawnerIndex];
 
                 spawner->ext.altairDrop.count--;
             }
-            entity->subState = 2;
-        case 2:
+            entity->subState = FLEAMAN_DEATH_WAIT;
+        case FLEAMAN_DEATH_WAIT:
             break;
     }
     Enemy_UpdateFragmentDeathWithSpread(entity, 0xF, 0x80000, 0x60000);

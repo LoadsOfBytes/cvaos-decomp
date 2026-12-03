@@ -26,6 +26,30 @@ extern void (*const sRollerVariantFuncs[])(struct EwramData_EntityData *entity);
 void RollerDebris_Update(struct EwramData_EntityData *);
 void Roller_Draw(struct EwramData_EntityData *);
 
+/* States of Roller0 (entity->state). */
+enum {
+    ROLLER0_STATE_INIT = 0,
+    ROLLER0_STATE_GROW = 1,
+    ROLLER0_STATE_ROLL = 2,
+    ROLLER0_STATE_FALL = 3,
+    ROLLER0_STATE_BREAK = 4,
+};
+
+/* States of Roller1 (entity->state). */
+enum {
+    ROLLER1_STATE_INIT = 0,
+    ROLLER1_STATE_WAIT = 1,
+    ROLLER1_STATE_ROLL = 2,
+    ROLLER1_STATE_FALL = 3,
+};
+
+/* States of Roller2 (entity->state). */
+enum {
+    ROLLER2_STATE_INIT = 0,
+    ROLLER2_STATE_MOVE = 1,
+    ROLLER2_STATE_TURN = 2,
+};
+
 /**
  * @brief Move with velocity and gravity, snap onto the floor below and turn the
  * angle towards the slope ahead; return the floor push.
@@ -123,12 +147,12 @@ void RollerVariant0_Update(struct EwramData_EntityData *entity)
 {
     s32 length, x, y, radius;
     if (gEwramData->gameState.timeStopTimer != 0) {
-        if (entity->state > 1)
+        if (entity->state > ROLLER0_STATE_GROW)
             Player_QueueEntity(entity, 0);
         return;
     }
     switch (entity->state) {
-    case 0: {
+    case ROLLER0_STATE_INIT: {
         s16 slot = ObjAffine_Alloc(1);
         if (slot < 0) {
             EntityDelete(entity);
@@ -148,35 +172,35 @@ void RollerVariant0_Update(struct EwramData_EntityData *entity)
         HitBox_SetBodyRaw(entity, HITBOX(-24, 0, 48, 16));
         entity->hit.flags |= HIT_NO_ATTACK;
         entity->hit.flags |= HIT_NO_DAMAGE;
-        entity->state = 1;
+        entity->state = ROLLER0_STATE_GROW;
     }
-    case 1:
+    case ROLLER0_STATE_GROW:
         entity->animFrame = 0;
         entity->ext.roller.scale += 0x400;
         if (entity->ext.roller.scale > 0xFFFF) {
             entity->animFrame = 2;
             entity->ext.roller.scale = 0x10000;
-            entity->state = 2;
+            entity->state = ROLLER0_STATE_ROLL;
         }
         break;
-    case 2:
+    case ROLLER0_STATE_ROLL:
         if (!Roller_MoveOnTerrain(entity, 2)) {
-            entity->state = 3;
+            entity->state = ROLLER0_STATE_FALL;
             entity->accelY.whole = 0x2000;
         }
         break;
-    case 3:
+    case ROLLER0_STATE_FALL:
         if (Roller_MoveOnTerrain(entity, 1)) {
             if (entity->velY.whole > 0x40000)
-                entity->state = 4;
+                entity->state = ROLLER0_STATE_BREAK;
             else {
-                entity->state = 2;
+                entity->state = ROLLER0_STATE_ROLL;
                 entity->velY.whole = 0;
                 entity->accelY.whole = 0;
             }
         }
         break;
-    case 4: {
+    case ROLLER0_STATE_BREAK: {
         struct BgLayerState *bg;
         if (Entity_IsInRect(entity, -16, 0, 0x110, 0xB0)) {
             Roller_SpawnDebris(entity);
@@ -189,7 +213,7 @@ void RollerVariant0_Update(struct EwramData_EntityData *entity)
         bg = &gEwramData->bgInfo[1];
         entity->posX.part16.integer = entity->ext.roller.roomX - bg->xPos.part16.integer;
         entity->posY.part16.integer = entity->ext.roller.roomY - bg->yPos.part16.integer;
-        entity->state = 1;
+        entity->state = ROLLER0_STATE_GROW;
         break;
     }
     }
@@ -353,7 +377,7 @@ void RollerVariant1_Update(struct EwramData_EntityData *entity)
 {
     s32 length, x, y;
     switch (entity->state) {
-    case 0: {
+    case ROLLER1_STATE_INIT: {
         s16 slot = ObjAffine_Alloc(1);
         if (slot < 0)
             { EntityDelete(entity); return; }
@@ -372,9 +396,9 @@ void RollerVariant1_Update(struct EwramData_EntityData *entity)
         entity->hit.flags |= HIT_NO_ATTACK;
         entity->hit.flags |= HIT_NO_DAMAGE;
         Player_RegisterSolidObject(entity, sRollerVariant1SolidCallbacks);
-        entity->state = 1;
+        entity->state = ROLLER1_STATE_WAIT;
     }
-    case 1:
+    case ROLLER1_STATE_WAIT:
         if (entity->ext.roller.flags & 1) {
             if (entity->velX.whole == 0)
                 Sound_PlayTracked(0x136);
@@ -389,11 +413,11 @@ void RollerVariant1_Update(struct EwramData_EntityData *entity)
         if (entity->ext.roller.angle != 0) {
             Sound_PlayTracked(0x136);
             entity->ext.roller.angle = 0;
-            entity->state = 2;
+            entity->state = ROLLER1_STATE_ROLL;
             entity->timer = 8;
         }
         break;
-    case 2:
+    case ROLLER1_STATE_ROLL:
         if (entity->timer && (u8)--entity->timer == 0)
             Player_ClearSolidObject();
         entity->stage++;
@@ -403,12 +427,12 @@ void RollerVariant1_Update(struct EwramData_EntityData *entity)
         Roller_MoveOnTerrainSolid(entity, 0);
         if (entity->ext.roller.angle < 0) {
             Sound_StopTracked(0x136);
-            entity->state = 3;
+            entity->state = ROLLER1_STATE_FALL;
             entity->accelY.whole = 0x400;
             entity->velY.whole -= 0x74000;
         }
         break;
-    case 3: {
+    case ROLLER1_STATE_FALL: {
         s32 x, y;
         if (entity->velX.whole <= 0x7FFFF)
             entity->velX.whole += 0x800;
@@ -431,7 +455,7 @@ void RollerVariant1_Update(struct EwramData_EntityData *entity)
     }
     entity->ext.roller.flags = 0;
     ObjAffine_Set(entity->ext.roller.angle, 0x10000, 0x10000, entity->flipX, 0, entity->affineIndex);
-    if (entity->state > 1) {
+    if (entity->state > ROLLER1_STATE_WAIT) {
         length = Entity_DistanceToPoint(entity, Player(&gEwramData)->posX.whole,
                             Player(&gEwramData)->posY.whole);
         if (length > 0xC0000)
@@ -479,7 +503,7 @@ void RollerVariant2_Update(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case 0:
+    case ROLLER2_STATE_INIT:
         entity->hidden = 0;
         entity->spriteLayer = 0xC;
         entity->animFrame = 2;
@@ -495,13 +519,13 @@ void RollerVariant2_Update(struct EwramData_EntityData *entity)
         if (RandomNumberGenerator() & 1)
             entity->ext.rollerSwing.angle = 0x8000;
         entity->ext.rollerSwing.speed = (RandomNumberGenerator() & 0x3F) + 0x40;
-        entity->state = 1;
-    case 1:
+        entity->state = ROLLER2_STATE_MOVE;
+    case ROLLER2_STATE_MOVE:
         entity->ext.rollerSwing.angle += entity->ext.rollerSwing.speed;
         entity->velX.whole = Sin(entity->ext.rollerSwing.angle) / 3;
         entity->posX.whole += entity->velX.whole;
         break;
-    case 2:
+    case ROLLER2_STATE_TURN:
         x = entity->velX.part16.integer + RoomX(entity);
         if (entity->velX.whole < 0)
             x -= 0x18;
@@ -516,7 +540,7 @@ void RollerVariant2_Update(struct EwramData_EntityData *entity)
         if (speed < 0)
             speed = -speed;
         if (speed <= 0x7FF)
-            entity->state = 1;
+            entity->state = ROLLER2_STATE_MOVE;
         break;
     }
 }

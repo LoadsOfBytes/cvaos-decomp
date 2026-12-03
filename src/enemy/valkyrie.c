@@ -30,8 +30,26 @@ void Valkyrie_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entity
 enum {
     VALKYRIE_STATE_APPROACH = 0,
     VALKYRIE_STATE_ATTACK = 1,
+    VALKYRIE_STATE_DEATH = 2,
     VALKYRIE_STATE_RECOIL = 3,
     VALKYRIE_STATE_ANIM_ONLY = 4,
+};
+
+/* entity->subState of Valkyrie_UpdateApproach */
+enum {
+    VALKYRIE_APPROACH_WAIT_FOR_TARGET = 0,
+    VALKYRIE_APPROACH_FLY = 1,
+};
+
+/* entity->subState of Valkyrie_UpdateAttack */
+enum {
+    VALKYRIE_ATTACK_START = 0,
+    VALKYRIE_ATTACK_RAISE = 1,
+    VALKYRIE_ATTACK_AIM = 2,
+    VALKYRIE_ATTACK_THRUST = 3,
+    VALKYRIE_ATTACK_RISE = 4,
+    VALKYRIE_ATTACK_PASS = 5,
+    VALKYRIE_ATTACK_BRAKE = 6,
 };
 
 /**
@@ -75,12 +93,12 @@ void Valkyrie_UpdateApproach(struct EwramData_EntityData *entity)
     s32 difference;
     switch (entity->subState)
     {
-    case 0:
+    case VALKYRIE_APPROACH_WAIT_FOR_TARGET:
         entity->flipX = Entity_IsTargetRight(entity);
         if (Target_IsWithinDistance(entity, 0x780000) || Enemy_IsDamaged(entity))
-            entity->subState = 1;
+            entity->subState = VALKYRIE_APPROACH_FLY;
         break;
-    case 1:
+    case VALKYRIE_APPROACH_FLY:
         entity->flipX = Entity_IsTargetRight(entity);
         if (entity->flipX)
             x = Target_GetX(entity) - 0x400000;
@@ -118,14 +136,14 @@ void Valkyrie_UpdateAttack(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-    case 0:
+    case VALKYRIE_ATTACK_START:
         Anim_StartIndexed(entity, 1, 0, 0);
         entity->subState++;
         entity->accelX.whole = 0;
         entity->accelY.whole = 0;
         entity->timer = 0;
         /* fall through */
-    case 1:
+    case VALKYRIE_ATTACK_RAISE:
         EntityDampVelocityX(entity, 6);
         EntityDampVelocityY(entity, 6);
         EntityAccelerateAndMove(entity, 0x30000);
@@ -139,7 +157,7 @@ void Valkyrie_UpdateAttack(struct EwramData_EntityData *entity)
             else entity->animTimer = 0;
         }
         break;
-    case 2:
+    case VALKYRIE_ATTACK_AIM:
         EntityDampVelocityX(entity, 6);
         EntityDampVelocityY(entity, 6);
         EntityAccelerateAndMove(entity, 0x30000);
@@ -152,7 +170,7 @@ void Valkyrie_UpdateAttack(struct EwramData_EntityData *entity)
         entity->accelX.whole = 0;
         entity->accelY.whole = 0;
         /* fall through */
-    case 3:
+    case VALKYRIE_ATTACK_THRUST:
         EntityAccelerateAndMove(entity, 0x30000);
         if (entity->animStep > 7)
         {
@@ -160,7 +178,7 @@ void Valkyrie_UpdateAttack(struct EwramData_EntityData *entity)
             entity->accelY.whole = -0x4000;
         }
         break;
-    case 4:
+    case VALKYRIE_ATTACK_RISE:
         EntityAccelerateAndMove(entity, 0x30000);
         if (entity->animDone)
         {
@@ -169,7 +187,7 @@ void Valkyrie_UpdateAttack(struct EwramData_EntityData *entity)
             entity->ext.valkyrie.attackFrame = 0;
         }
         break;
-    case 5:
+    case VALKYRIE_ATTACK_PASS:
         EntityAccelerateAndMove(entity, 0x30000);
         EntityDampVelocityX(entity, 0x20);
         if (!Target_IsWithinDistance(entity, 0x780000))
@@ -185,7 +203,7 @@ void Valkyrie_UpdateAttack(struct EwramData_EntityData *entity)
             entity->accelY.whole = 0;
         }
         break;
-    case 6:
+    case VALKYRIE_ATTACK_BRAKE:
         entity->flipX = Entity_IsTargetRight(entity);
         EntityDampVelocityX(entity, 8);
         EntityDampVelocityY(entity, 8);
@@ -193,7 +211,7 @@ void Valkyrie_UpdateAttack(struct EwramData_EntityData *entity)
         if (++entity->ext.valkyrie.attackFrame > 0x2F)
         {
             entity->state = VALKYRIE_STATE_APPROACH;
-            entity->subState = 1;
+            entity->subState = VALKYRIE_APPROACH_FLY;
         }
         break;
     }
@@ -275,7 +293,7 @@ void Valkyrie_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entity
         Anim_StartIndexed(entity, 2, 0, 0);
         entity->palette = entity->basePalette;
         entity->timer = 0x28;
-        entity->state = 2;
+        entity->state = VALKYRIE_STATE_DEATH;
         entity->accelX.whole = 0;
         entity->accelY.whole = 0x1000;
     }
@@ -296,7 +314,7 @@ void Valkyrie_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
     struct PlayerContactDamage effect;
     effect.attack = entity->attack >> 1;
-    if (entity->state == 1 && entity->animScriptIndex == 1
+    if (entity->state == VALKYRIE_STATE_ATTACK && entity->animScriptIndex == 1
         && (u8)(entity->animStep - 4) <= 2)
         effect.attack = entity->attack;
     effect.attributes = 0;
@@ -314,7 +332,7 @@ void EnemyValkyrieUpdate(struct EwramData_EntityData *entity)
         Player_TrackEntity(entity);
     if (Enemy_IsStunned(entity))
     {
-        if (entity->state != 2)
+        if (entity->state != VALKYRIE_STATE_DEATH)
             Hit_CheckWithPlayer(&result, entity);
         return;
     }
@@ -322,7 +340,7 @@ void EnemyValkyrieUpdate(struct EwramData_EntityData *entity)
     {
     case VALKYRIE_STATE_APPROACH: Valkyrie_UpdateApproach(entity); break;
     case VALKYRIE_STATE_ATTACK: Valkyrie_UpdateAttack(entity); break;
-    case 2:
+    case VALKYRIE_STATE_DEATH:
         EntityDampVelocityX(entity, 0xA);
         EntityAccelerateAndMove(entity, 0x30000);
         Enemy_UpdateFragmentDeath(entity);

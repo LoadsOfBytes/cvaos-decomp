@@ -38,7 +38,26 @@ void GiantGhostAuraTrail_Update(struct EwramData_EntityData *);
 enum {
     GIANT_GHOST_STATE_MOVE = 0,
     GIANT_GHOST_STATE_ATTACK = 1,
+    GIANT_GHOST_STATE_DEATH = 2,
     GIANT_GHOST_STATE_ANIM_ONLY = 3,
+};
+
+/* States of GiantGhostPart (entity->state). */
+enum {
+    GIANT_GHOST_PART_STATE_ACTIVE = 0,
+    GIANT_GHOST_PART_STATE_DEATH = 1,
+};
+
+/* entity->subState of GiantGhost_UpdateMove */
+enum {
+    GIANT_GHOST_MOVE_CHOOSE = 0,
+    GIANT_GHOST_MOVE_APPROACH = 1,
+    GIANT_GHOST_MOVE_COAST = 2,
+    GIANT_GHOST_MOVE_BRAKE = 3,
+    GIANT_GHOST_MOVE_START_RETREAT = 10,
+    GIANT_GHOST_MOVE_RETREAT = 11,
+    GIANT_GHOST_MOVE_RETREAT_COAST = 12,
+    GIANT_GHOST_MOVE_RETREAT_BRAKE = 13,
 };
 
 /* Dispatch Giant Ghost states and emit particles during its death fade. */
@@ -50,7 +69,7 @@ void EnemyGiantGhostUpdate(struct EwramData_EntityData *entity)
     {
     case GIANT_GHOST_STATE_MOVE: GiantGhost_UpdateMove(entity); break;
     case GIANT_GHOST_STATE_ATTACK: GiantGhost_UpdateAttack(entity); break;
-    case 2:
+    case GIANT_GHOST_STATE_DEATH:
         entity->hidden = Entity_GetVisibilityPattern(entity->timer);
         if ((s8)--entity->timer <= 0) entity->deleteRequested = 1;
         if (entity->timer > 40 && (entity->timer & 7) == 1)
@@ -207,7 +226,7 @@ void GiantGhost_UpdateMove(struct EwramData_EntityData *entity)
         entity->hidden = 0;
     switch (entity->subState)
     {
-    case 0:
+    case GIANT_GHOST_MOVE_CHOOSE:
         entity->flipX = Entity_IsTargetRight(entity);
         x = RandomNumberGenerator() % 3;
         if (x == 0 && Target_IsInRect((s16)(entity->posX.part16.integer - 0x50), (s16)(entity->posY.part16.integer - 0x50), 0xA0, 0xA0))
@@ -225,11 +244,11 @@ void GiantGhost_UpdateMove(struct EwramData_EntityData *entity)
             Anim_StartIndexed(entity, 3, 0, 0);
         }
         break;
-    case 1:
+    case GIANT_GHOST_MOVE_APPROACH:
         hit1 = (s8)entity->ext.giantGhost.hitPlayer;
         if (hit1)
         {
-            entity->subState = 10;
+            entity->subState = GIANT_GHOST_MOVE_START_RETREAT;
             entity->ext.giantGhost.hitPlayer = 0;
             Anim_StartIndexed(entity, 2, 0, 1);
             break;
@@ -244,11 +263,11 @@ void GiantGhost_UpdateMove(struct EwramData_EntityData *entity)
             entity->timer = hit1;
         }
         break;
-    case 2:
+    case GIANT_GHOST_MOVE_COAST:
         x = (s8)entity->ext.giantGhost.hitPlayer;
         if (x)
         {
-            entity->subState = 10;
+            entity->subState = GIANT_GHOST_MOVE_START_RETREAT;
             entity->ext.giantGhost.hitPlayer = 0;
             Anim_StartIndexed(entity, 2, 0, 1);
             break;
@@ -261,11 +280,11 @@ void GiantGhost_UpdateMove(struct EwramData_EntityData *entity)
             Anim_StartIndexed(entity, 0, 0, 1);
         }
         break;
-    case 3:
+    case GIANT_GHOST_MOVE_BRAKE:
         hit3 = (s8)entity->ext.giantGhost.hitPlayer;
         if (hit3)
         {
-            entity->subState = 10;
+            entity->subState = GIANT_GHOST_MOVE_START_RETREAT;
             entity->ext.giantGhost.hitPlayer = 0;
             Anim_StartIndexed(entity, 2, 0, 1);
             break;
@@ -280,11 +299,11 @@ void GiantGhost_UpdateMove(struct EwramData_EntityData *entity)
             entity->timer = hit3;
         }
         break;
-    case 10:
+    case GIANT_GHOST_MOVE_START_RETREAT:
         entity->ext.giantGhost.speed = 0;
         entity->subState++;
         entity->timer = 0;
-    case 11:
+    case GIANT_GHOST_MOVE_RETREAT:
         if (entity->ext.giantGhost.speed < 0xC000)
             entity->ext.giantGhost.speed += 0x1000;
         AIM_AT_PLAYER(entity);
@@ -297,11 +316,11 @@ void GiantGhost_UpdateMove(struct EwramData_EntityData *entity)
             entity->timer = 0;
         }
         break;
-    case 12:
+    case GIANT_GHOST_MOVE_RETREAT_COAST:
         x = (s8)entity->ext.giantGhost.hitPlayer;
         if (x)
         {
-            entity->subState = 10;
+            entity->subState = GIANT_GHOST_MOVE_START_RETREAT;
             entity->ext.giantGhost.hitPlayer = 0;
             break;
         }
@@ -313,11 +332,11 @@ void GiantGhost_UpdateMove(struct EwramData_EntityData *entity)
             Anim_StartIndexed(entity, 0, 0, 1);
         }
         break;
-    case 13:
+    case GIANT_GHOST_MOVE_RETREAT_BRAKE:
         hit13 = (s8)entity->ext.giantGhost.hitPlayer;
         if (hit13)
         {
-            entity->subState = 10;
+            entity->subState = GIANT_GHOST_MOVE_START_RETREAT;
             entity->ext.giantGhost.hitPlayer = 0;
             break;
         }
@@ -460,7 +479,7 @@ void GiantGhost_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
         Anim_StartIndexed(entity, 5, 0, 0);
         entity->palette = entity->basePalette;
         entity->timer = 0x5A;
-        entity->state = 2;
+        entity->state = GIANT_GHOST_STATE_DEATH;
         entity->subState = 0;
         entity->objMode = 1;
         for (i = 0; i < 4; i++)
@@ -487,7 +506,7 @@ void GiantGhostAura_Update(struct EwramData_EntityData *entity)
 {
     u8 collision[16];
     struct EwramData_EntityData *parent = ENTITY_OWNER(entity);
-    if (entity->state == 0)
+    if (entity->state == GIANT_GHOST_PART_STATE_ACTIVE)
     {
         s32 pulse;
         if (parent && parent->updateFunc && parent->enemyId == ENEMY_ID_GIANT_GHOST)
@@ -514,9 +533,9 @@ void GiantGhostAura_Update(struct EwramData_EntityData *entity)
             entity->velX.whole = pulse + 0x1B000;
             entity->velY.whole = pulse + 0x1D000;
             ObjAffine_SetBiased(0, entity->velX.whole, entity->velY.whole, entity->flipX, entity->flipY, entity->affineIndex);
-            if (parent->state == 2)
+            if (parent->state == GIANT_GHOST_STATE_DEATH)
             {
-                entity->state = 1;
+                entity->state = GIANT_GHOST_PART_STATE_DEATH;
                 entity->subState = 0;
                 entity->timer = 110;
             }
@@ -567,7 +586,7 @@ void GiantGhostHandA_Update(struct EwramData_EntityData *entity)
     s32 y;
     u16 angle;
 
-    if (entity->state == 0)
+    if (entity->state == GIANT_GHOST_PART_STATE_ACTIVE)
     {
         if (parent && parent->updateFunc && parent->enemyId == ENEMY_ID_GIANT_GHOST)
         {
@@ -631,9 +650,9 @@ void GiantGhostHandA_Update(struct EwramData_EntityData *entity)
             }
             entity->posX.whole = parent->posX.whole + entity->velX.whole;
             entity->posY.whole = parent->posY.whole + entity->velY.whole;
-            if (parent->state == 2)
+            if (parent->state == GIANT_GHOST_STATE_DEATH)
             {
-                entity->state = 1;
+                entity->state = GIANT_GHOST_PART_STATE_DEATH;
                 entity->deleteRequested = 1;
             }
             return;
@@ -657,7 +676,7 @@ void GiantGhostHandB_Update(struct EwramData_EntityData *entity)
     s32 y;
     u16 angle;
 
-    if (entity->state == 0)
+    if (entity->state == GIANT_GHOST_PART_STATE_ACTIVE)
     {
         if (parent && parent->updateFunc && parent->enemyId == ENEMY_ID_GIANT_GHOST)
         {
@@ -721,9 +740,9 @@ void GiantGhostHandB_Update(struct EwramData_EntityData *entity)
             }
             entity->posX.whole = parent->posX.whole + entity->velX.whole;
             entity->posY.whole = parent->posY.whole + entity->velY.whole;
-            if (parent->state == 2)
+            if (parent->state == GIANT_GHOST_STATE_DEATH)
             {
-                entity->state = 1;
+                entity->state = GIANT_GHOST_PART_STATE_DEATH;
                 entity->deleteRequested = 1;
             }
             return;

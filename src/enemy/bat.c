@@ -24,6 +24,21 @@ enum {
     BAT_STATE_WAITING = 1,
     BAT_STATE_FLIGHT = 2,
     BAT_STATE_DEATH = 3,
+    BAT_STATE_PREVIEW = 4,
+};
+
+/* entity->subState of Bat_UpdateWaiting */
+enum {
+    BAT_WAITING_START = 0,
+    BAT_WAITING_HANG = 1,
+    BAT_WAITING_WAKE = 2,
+};
+
+/* entity->subState of Bat_UpdateFlight */
+enum {
+    BAT_FLIGHT_DROP = 0,
+    BAT_FLIGHT_APPROACH = 1,
+    BAT_FLIGHT_SWOOP = 2,
 };
 
 void EnemyBatCreate(struct EwramData_EntityData *entity)
@@ -74,13 +89,13 @@ void Bat_UpdateWaiting(struct EwramData_EntityData *entity)
     Entity_FaceTarget(entity);
     switch (entity->subState)
     {
-    case 0:
+    case BAT_WAITING_START:
         if (entity->animScriptIndex != 0) Anim_StartIndexed(entity, 0, 0, 1);
         entity->state = BAT_STATE_WAITING;
         entity->stage = 0;
         entity->subState = 0;
         /* fall through */
-    case 1:
+    case BAT_WAITING_HANG:
         if (Bat_IsTargetBelow(entity, 0xE0, 0xA0))
         {
             if (Bat_IsTargetBelow(entity, 0xC0, 0x70))
@@ -93,12 +108,12 @@ void Bat_UpdateWaiting(struct EwramData_EntityData *entity)
         }
         else if (!(RandomNumberGenerator() & 0x7F))
         {
-            entity->subState = 2;
+            entity->subState = BAT_WAITING_WAKE;
             entity->stage = 0;
         }
         else if (entity->animScriptIndex != 0) Anim_StartIndexed(entity, 0, 0, 1);
         break;
-    case 2:
+    case BAT_WAITING_WAKE:
         switch (entity->stage)
         {
         case 0:
@@ -108,7 +123,7 @@ void Bat_UpdateWaiting(struct EwramData_EntityData *entity)
         case 1:
             if (entity->animDone)
             {
-                entity->subState = 1;
+                entity->subState = BAT_WAITING_HANG;
                 entity->stage = 0;
             }
             break;
@@ -126,7 +141,7 @@ void Bat_UpdateFlight(struct EwramData_EntityData *entity)
     s32 distance;
     switch (entity->subState)
     {
-    case 0:
+    case BAT_FLIGHT_DROP:
         switch (entity->stage)
         {
         case 0:
@@ -142,13 +157,13 @@ void Bat_UpdateFlight(struct EwramData_EntityData *entity)
         case 1:
             if ((u8)--entity->timer == 0xFF)
             {
-                entity->subState = 1;
+                entity->subState = BAT_FLIGHT_APPROACH;
                 entity->stage = 0;
             }
             break;
         }
         break;
-    case 1:
+    case BAT_FLIGHT_APPROACH:
         switch (entity->stage)
         {
         case 0:
@@ -163,13 +178,13 @@ void Bat_UpdateFlight(struct EwramData_EntityData *entity)
             if (distance < 0) distance = -distance;
             if (distance <= 0x27)
             {
-                entity->subState = 2;
+                entity->subState = BAT_FLIGHT_SWOOP;
                 entity->stage = 0;
             }
             break;
         }
         break;
-    case 2:
+    case BAT_FLIGHT_SWOOP:
         switch (entity->stage)
         {
         case 0:
@@ -230,7 +245,7 @@ void Bat_UpdateDeath(struct EwramData_EntityData *entity)
 
 void EnemyBatUpdate(struct EwramData_EntityData *entity)
 {
-    if (entity->state == 4) Bat_UpdateState4Animation(entity);
+    if (entity->state == BAT_STATE_PREVIEW) Bat_UpdateState4Animation(entity);
     else if (entity->state == BAT_STATE_DEATH) Bat_UpdateDeath(entity);
     else if (!Enemy_PreUpdate(entity))
     {

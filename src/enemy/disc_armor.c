@@ -26,6 +26,7 @@
 #include "sound.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "constants/entity_states.h"
 
 
 void DiscArmorRing_Draw(struct EwramData_EntityData *);
@@ -40,7 +41,40 @@ void DiscArmor_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit
 enum {
     DISC_ARMOR_STATE_WALK = 0,
     DISC_ARMOR_STATE_THROW = 1,
+    DISC_ARMOR_STATE_DEATH = 2,
     DISC_ARMOR_STATE_ANIM_ONLY = 3,
+};
+
+/* States of DiscArmorRing (entity->state). */
+enum {
+    DISC_ARMOR_RING_STATE_INIT = 0,
+    DISC_ARMOR_RING_STATE_DELETE = 2,
+};
+
+/* States of DiscArmorDisc (entity->state). */
+enum {
+    DISC_ARMOR_DISC_STATE_INIT = 0,
+    DISC_ARMOR_DISC_STATE_ORBIT = 1,
+    DISC_ARMOR_DISC_STATE_DROP = 2,
+    DISC_ARMOR_DISC_STATE_DROP_LOW = 3,
+    DISC_ARMOR_DISC_STATE_GROUND = 4,
+    DISC_ARMOR_DISC_STATE_RETURN = 5,
+    DISC_ARMOR_DISC_STATE_LEAVE = 6,
+    DISC_ARMOR_DISC_STATE_FADE = 7,
+};
+
+/* entity->subState of DiscArmor_UpdateWalk */
+enum {
+    DISC_ARMOR_WALK_START = 0,
+    DISC_ARMOR_WALK_CHOOSE = 1,
+    DISC_ARMOR_WALK_WALK = 2,
+};
+
+/* entity->subState of DiscArmor_UpdateThrow */
+enum {
+    DISC_ARMOR_THROW_START = 0,
+    DISC_ARMOR_THROW_THROW = 1,
+    DISC_ARMOR_THROW_RECOVER = 2,
 };
 
 /* State 0 loads graphics, starts the animation selected by anim and sets
@@ -50,7 +84,7 @@ void DiscArmorSpark_Update(struct EwramData_EntityData *entity)
 {
     switch (entity->state)
     {
-    case 0:
+    case OBJ_STATE_INIT:
         if (!Entity_LoadGraphics(entity, sDiscArmorGfx, sDiscArmorPalette, 0, sDiscArmorSpriteSheet))
         {
             EntityDelete(entity);
@@ -60,7 +94,7 @@ void DiscArmorSpark_Update(struct EwramData_EntityData *entity)
         entity->spriteLayer = 0x12;
         entity->scrollWithBg = 1;
         entity->state++;
-    case 1:
+    case OBJ_STATE_ACTIVE:
         EntityAccelerateAndMove(entity, 0x80000);
     }
     if (Anim_Update(entity) == 3)
@@ -82,7 +116,7 @@ void DiscArmorRing_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-    case 0:
+    case DISC_ARMOR_RING_STATE_INIT:
         if (Entity_LoadGraphics(entity, sDiscArmorGfx, sDiscArmorPalette, 0, sDiscArmorSpriteSheet))
         {
             u16 matrix = ObjAffine_Alloc(1);
@@ -102,7 +136,7 @@ void DiscArmorRing_Update(struct EwramData_EntityData *entity)
         }
         EntityDelete(entity);
         return;
-    case 2:
+    case DISC_ARMOR_RING_STATE_DELETE:
         if (entity->affine)
             ObjAffine_Free(entity->affineIndex);
         EntityDelete(entity);
@@ -207,7 +241,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
     s32 amp;
     u16 xu;
 
-    if (entity->state <= 5)
+    if (entity->state <= DISC_ARMOR_DISC_STATE_RETURN)
     {
         amp = DiscArmorRing_Aim(ring, entity, owner);
         if (amp > 0x600000 || (s16)owner->hp <= 0 || (ENEMY_STATUS(owner) & ENEMY_STATUS_PETRIFIED))
@@ -218,9 +252,9 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
                 DISC_ARMOR_DISC_LAST_DX(entity) += -0x10000;
             else
                 DISC_ARMOR_DISC_LAST_DX(entity) += 0x10000;
-            if (entity->state == 5)
+            if (entity->state == DISC_ARMOR_DISC_STATE_RETURN)
                 DISC_ARMOR_DISC_LAST_DX(entity) = 0;
-            entity->state = 6;
+            entity->state = DISC_ARMOR_DISC_STATE_LEAVE;
             entity->ext.discArmorDisc.phase = DISC_ARMOR_DISC_LAST_DX(entity);
             entity->velY.whole = (s32)DISC_ARMOR_DISC_LAST_DY(entity);
             entity->accelY.whole = 0x4000;
@@ -231,7 +265,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
             if (entity->affine)
                 ObjAffine_Free(entity->affineIndex);
             if (entity->ext.discArmorDisc.ring != NULL)
-                entity->ext.discArmorDisc.ring->state = 2;
+                entity->ext.discArmorDisc.ring->state = DISC_ARMOR_RING_STATE_DELETE;
             EntityDelete(entity);
             return;
         }
@@ -242,7 +276,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-    case 0:
+    case DISC_ARMOR_DISC_STATE_INIT:
     {
         u16 matrix;
 
@@ -284,9 +318,9 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
         Afterimage_Create(entity, 0x60, 0xC, 2);
         Afterimage_Create(entity, 0x60, 6, 2);
         PlaySong(0x74);
-        entity->state = 1;
+        entity->state = DISC_ARMOR_DISC_STATE_ORBIT;
     }
-    case 1:
+    case DISC_ARMOR_DISC_STATE_ORBIT:
     {
         u16 yu;
         s16 x, y;
@@ -316,7 +350,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
         {
             entity->posX.whole += push << 16;
             entity->ext.discArmorDisc.phase = 0;
-            entity->state = 2;
+            entity->state = DISC_ARMOR_DISC_STATE_DROP;
             break;
         }
         push3 = Collision_GetPushLeft(x + 16, y);
@@ -324,7 +358,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
         {
             entity->posX.whole += push3 << 16;
             entity->ext.discArmorDisc.phase = push;
-            entity->state = 2;
+            entity->state = DISC_ARMOR_DISC_STATE_DROP;
         }
         else
         {
@@ -338,11 +372,11 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
                 entity->ext.discArmorDisc.phase = push3;
             }
             entity->ext.discArmorDisc.phase = push3;
-            entity->state = 3;
+            entity->state = DISC_ARMOR_DISC_STATE_DROP_LOW;
         }
         break;
     }
-    case 2:
+    case DISC_ARMOR_DISC_STATE_DROP:
     {
         u16 yu;
         s16 push;
@@ -358,10 +392,10 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
         if (PushOutOfFloor(entity, xu, yu + 16) == 0)
             break;
         entity->ext.discArmorDisc.phase = 0;
-        entity->state = 3;
+        entity->state = DISC_ARMOR_DISC_STATE_DROP_LOW;
         break;
     }
-    case 3:
+    case DISC_ARMOR_DISC_STATE_DROP_LOW:
     {
         u16 yu;
         s16 push;
@@ -381,7 +415,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
         PlaySong(0x104);
         if (entity->accelY.whole < 0x8000)
         {
-            entity->state = 4;
+            entity->state = DISC_ARMOR_DISC_STATE_GROUND;
             entity->accelY.whole = 0x4000;
             entity->velY.whole = 0;
         }
@@ -392,7 +426,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
         }
         break;
     }
-    case 4:
+    case DISC_ARMOR_DISC_STATE_GROUND:
     {
         s32 res;
         s32 dx, dy;
@@ -410,7 +444,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
             if (res & three)
             {
                 owner->ext.discArmor.flags |= 2;
-                entity->state = 5;
+                entity->state = DISC_ARMOR_DISC_STATE_RETURN;
             }
             asm("" :: "r"(three)); /* FAKEMATCH: extra ref so the mask outranks res (r2) */
             if ((res & 8) && !(u8)(entity->timer & three))
@@ -419,7 +453,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
         if (ABS_DIFF((s16)owner->posX.part16.integer, (s16)entity->posX.part16.integer) <= 0x2F)
         {
             owner->ext.discArmor.flags |= 2;
-            entity->state = 5;
+            entity->state = DISC_ARMOR_DISC_STATE_RETURN;
             entity->ext.discArmorDisc.orbitAngle = ArcTan2(
                 PixelDelta(entity->posX.part16.integer, owner->ext.discArmorHand.x),
                 entity->posY.part16.integer - INT_TOWARD_ZERO(owner->ext.discArmorHand.y));
@@ -435,7 +469,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
         }
         break;
     }
-    case 5:
+    case DISC_ARMOR_DISC_STATE_RETURN:
     {
         s32 turn;
 
@@ -460,7 +494,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
         entity->ext.discArmorDisc.orbitAngle += amp;
         break;
     }
-    case 6:
+    case DISC_ARMOR_DISC_STATE_LEAVE:
     {
         s32 res;
         s32 speed;
@@ -468,7 +502,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
         if (entity->ext.discArmorDisc.ring != NULL)
         {
             ring = entity->ext.discArmorDisc.ring;
-            ring->state = 2;
+            ring->state = DISC_ARMOR_RING_STATE_DELETE;
             entity->ext.discArmorDisc.ring = NULL;
         }
         if (EntityIsOutsideScreen(entity, 4))
@@ -488,7 +522,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
             {
                 entity->ext.discArmorDisc.phase = 0;
                 entity->timer = 0x20;
-                entity->state = 7;
+                entity->state = DISC_ARMOR_DISC_STATE_FADE;
             }
         }
         else
@@ -497,7 +531,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
             {
                 entity->ext.discArmorDisc.phase = 0;
                 entity->timer = 0x20;
-                entity->state = 7;
+                entity->state = DISC_ARMOR_DISC_STATE_FADE;
             }
         }
         speed = entity->ext.discArmorDisc.phase;
@@ -506,7 +540,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
             entity->ext.discArmorDisc.phase = -speed / 2;
         break;
     }
-    case 7:
+    case DISC_ARMOR_DISC_STATE_FADE:
         entity->hit.flags |= HIT_NO_ATTACK;
         entity->drawSkip = 1;
         if (entity->timer == 0)
@@ -519,7 +553,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
         break;
     }
 
-    if (entity->state <= 5)
+    if (entity->state <= DISC_ARMOR_DISC_STATE_RETURN)
     {
         DiscArmorRing_Aim(ring, entity, owner);
         if (entity->flipX)
@@ -540,23 +574,23 @@ void DiscArmor_UpdateWalk(struct EwramData_EntityData *entity)
     s32 result;
     s32 attack;
 
-    if (entity->subState == 0)
+    if (entity->subState == DISC_ARMOR_WALK_START)
     {
         if (entity->spawnParam0 == 0)
         {
-            entity->subState = 1;
+            entity->subState = DISC_ARMOR_WALK_CHOOSE;
             Anim_StartIndexed(entity, 0, 0, 1);
         }
         else
         {
-            entity->subState = 2;
+            entity->subState = DISC_ARMOR_WALK_WALK;
             Anim_StartIndexed(entity, 1, 0, 1);
         }
         entity->timer = 0;
     }
     switch (entity->subState)
     {
-    case 2:
+    case DISC_ARMOR_WALK_WALK:
         frame = entity->animStep % 9;
         speed = WalkSpeed(frame, 0x1000);
         if (frame > 6)
@@ -573,7 +607,7 @@ void DiscArmor_UpdateWalk(struct EwramData_EntityData *entity)
             return;
         if (entity->animStep != 0x11)
             return;
-    case 1:
+    case DISC_ARMOR_WALK_CHOOSE:
         if (Entity_GetTargetDistance(entity) > 0x4F)
         {
             attack = Entity_IsTargetInFrontWithin(entity, 0x8B);
@@ -601,15 +635,15 @@ void DiscArmor_UpdateThrow(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-    case 0:
+    case DISC_ARMOR_THROW_START:
         Entity_FaceTarget(entity);
         Anim_StartIndexed(entity, 2, 0, 0);
-        entity->subState = 1;
+        entity->subState = DISC_ARMOR_THROW_THROW;
         entity->ext.discArmor.flags = 1;
         entity->ext.discArmorHand.offsetX = -20;
         entity->ext.discArmorHand.offsetY = -36;
         break;
-    case 1:
+    case DISC_ARMOR_THROW_THROW:
         if (*(u16 *)&entity->animStep == 0x10C)
         {
             disc = Entity_CreateObject(DiscArmorDisc_Update);
@@ -623,10 +657,10 @@ void DiscArmor_UpdateThrow(struct EwramData_EntityData *entity)
         if (entity->ext.discArmor.flags & 2)
         {
             Anim_StartIndexed(entity, 3, 0, 0);
-            entity->subState = 2;
+            entity->subState = DISC_ARMOR_THROW_RECOVER;
         }
         break;
-    case 2:
+    case DISC_ARMOR_THROW_RECOVER:
         if (entity->ext.discArmorHand.offsetX < -10)
             entity->ext.discArmorHand.offsetX++;
         if (entity->ext.discArmorHand.offsetY < -16)
@@ -736,7 +770,7 @@ void EnemyDiscArmorUpdate(struct EwramData_EntityData *entity)
     {
     case DISC_ARMOR_STATE_WALK: DiscArmor_UpdateWalk(entity); break;
     case DISC_ARMOR_STATE_THROW: DiscArmor_UpdateThrow(entity); break;
-    case 2:
+    case DISC_ARMOR_STATE_DEATH:
         if (DiscArmor_UpdateDeath(entity))
         {
             EntityDelete(entity);
@@ -745,7 +779,7 @@ void EnemyDiscArmorUpdate(struct EwramData_EntityData *entity)
         break;
     case DISC_ARMOR_STATE_ANIM_ONLY: Anim_Update(entity); return;
     }
-    if (entity->state != 2) Hit_CheckWithPlayer(&result, entity);
+    if (entity->state != DISC_ARMOR_STATE_DEATH) Hit_CheckWithPlayer(&result, entity);
     Entity_AnimateWithBoxes(entity);
 }
 
@@ -763,7 +797,7 @@ void DiscArmor_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit
     {
         Enemy_DropRewards(entity);
         entity->palette = entity->basePalette;
-        entity->state = 2;
+        entity->state = DISC_ARMOR_STATE_DEATH;
         entity->stage = 0;
         entity->subState = 0;
     }

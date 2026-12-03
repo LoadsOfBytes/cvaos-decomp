@@ -46,6 +46,31 @@ struct WarpLightPaletteStep
 
 extern const struct WarpLightPaletteStep sWarpLightPaletteSteps[12];
 
+/* States of WarpRoom (entity->state). */
+enum {
+    WARP_ROOM_STATE_INIT = 0,
+    WARP_ROOM_STATE_WAIT_FOR_PLAYER = 1,
+    WARP_ROOM_STATE_CHECK_DESTINATION = 2,
+    WARP_ROOM_STATE_FADE_OUT = 3,
+    WARP_ROOM_STATE_JUMP_ROOM = 4,
+    WARP_ROOM_STATE_START_FADE_IN = 5,
+    WARP_ROOM_STATE_FADE_IN = 6,
+    WARP_ROOM_STATE_CLOSE_WINDOW = 8,
+};
+
+/* States of WarpGate (entity->state). */
+enum {
+    WARP_GATE_STATE_RESET = 0,
+    WARP_GATE_STATE_CLOSED = 1,
+    WARP_GATE_STATE_DELAY = 2,
+    WARP_GATE_STATE_SHAKE = 3,
+    WARP_GATE_STATE_OPEN = 4,
+    WARP_GATE_STATE_HIDDEN = 5,
+    WARP_GATE_STATE_ARRIVAL_WAIT = 6,
+    WARP_GATE_STATE_ARRIVAL_DELAY = 7,
+    WARP_GATE_STATE_CLOSE = 8,
+};
+
 /**
  * @brief Warp room (object 0x1F): on Up at the warp spot open the warp menu;
  * a different destination starts the warp sequence. With
@@ -58,7 +83,7 @@ void WarpRoom_Update(struct EwramData_EntityData *e)
 
     switch (e->state)
     {
-    case 0:
+    case WARP_ROOM_STATE_INIT:
         if (gEwramData->gameState.stateFlags & STATE_WARP_ACTIVE)
         {
             gIwramData.dispCnt |= 0x2000;
@@ -67,19 +92,19 @@ void WarpRoom_Update(struct EwramData_EntityData *e)
             gDisplayRegisters.winOut_L = 0x3F;
             gDisplayRegisters.winOut_H = 0x1E;
             gEwramData->playerState.player->posY.part16.integer = 0x60;
-            e->state = 5;
+            e->state = WARP_ROOM_STATE_START_FADE_IN;
             gEwramData->startPauseEnabled = 0;
         }
         else
         {
             gIwramData.dispCnt &= 0xDFFF;
             gEwramData->gameState.stateFlags &= ~STATE_EVENT_RUNNING;
-            e->state = 1;
+            e->state = WARP_ROOM_STATE_WAIT_FOR_PLAYER;
             gEwramData->startPauseEnabled = 1;
         }
         e->timer = 0;
         break;
-    case 1:
+    case WARP_ROOM_STATE_WAIT_FOR_PLAYER:
         switch (e->subState)
         {
         case 0:
@@ -116,10 +141,10 @@ void WarpRoom_Update(struct EwramData_EntityData *e)
         }
         }
         break;
-    case 2:
+    case WARP_ROOM_STATE_CHECK_DESTINATION:
         if (gEwramData->gameState.selectedWarpIndex == -1)
         {
-            e->state = 0;
+            e->state = WARP_ROOM_STATE_INIT;
             e->subState = 0;
             break;
         }
@@ -132,9 +157,9 @@ void WarpRoom_Update(struct EwramData_EntityData *e)
             break;
         }
         e->subState = 0;
-        e->state = 0;
+        e->state = WARP_ROOM_STATE_INIT;
         break;
-    case 3:
+    case WARP_ROOM_STATE_FADE_OUT:
         if (e->timer & 3)
             gEwramData->playerState.player->palette = 4;
         else
@@ -147,7 +172,7 @@ void WarpRoom_Update(struct EwramData_EntityData *e)
             e->state++;
         }
         break;
-    case 4:
+    case WARP_ROOM_STATE_JUMP_ROOM:
         if (e->timer++ > 0x3E)
         {
             gEwramData->gameState.stateFlags |= STATE_WARP_ACTIVE;
@@ -165,7 +190,7 @@ void WarpRoom_Update(struct EwramData_EntityData *e)
             Room_StoreEntryPosition(gameState);
         }
         break;
-    case 5:
+    case WARP_ROOM_STATE_START_FADE_IN:
         BgPalette_StopColorFade();
         ObjPalette_StopColorFade();
         BgPalette_StartColorFade(0x1F, 0x1F, 0x1F, 0, 0x10000, 0x40);
@@ -174,7 +199,7 @@ void WarpRoom_Update(struct EwramData_EntityData *e)
         e->state++;
         gEwramData->playerState.player->palette = 0;
         break;
-    case 6:
+    case WARP_ROOM_STATE_FADE_IN:
         if (e->timer++ > 0x3F)
         {
             BgPalette_StopColorFade();
@@ -185,7 +210,7 @@ void WarpRoom_Update(struct EwramData_EntityData *e)
             Music_PlayAreaQuiet();
         }
         break;
-    case 8:
+    case WARP_ROOM_STATE_CLOSE_WINDOW:
         gEwramData->startPauseEnabled = 1;
         if ((u8)(e->timer++ % 3) == 0)
         {
@@ -193,20 +218,20 @@ void WarpRoom_Update(struct EwramData_EntityData *e)
             {
                 e->ext.warpRoom.windowBottom = 0x24;
                 e->timer = 0;
-                e->state = 0;
+                e->state = WARP_ROOM_STATE_INIT;
             }
         }
         break;
     }
 
-    if (e->state >= 3 && e->state <= 5)
+    if (e->state >= WARP_ROOM_STATE_FADE_OUT && e->state <= WARP_ROOM_STATE_START_FADE_IN)
     {
         gEwramData->startPauseEnabled = 0;
         Player_StartScriptedAnimation(0x20, 1, 0, 0xFFFFE000);
     }
-    if (e->state >= 2 && e->state <= 7)
+    if (e->state >= WARP_ROOM_STATE_CHECK_DESTINATION && e->state <= 7)
         SetPlayerInput(1, 0);
-    if (e->state > 4)
+    if (e->state > WARP_ROOM_STATE_JUMP_ROOM)
     {
         s32 h = (s16)e->ext.warpRoom.windowBottom;
         gDisplayRegisters.win0H = 0x5898;
@@ -263,7 +288,7 @@ void WarpRoom_ResetGatePart(struct EwramData_EntityData *entity)
 
     entity->posX.part16.integer = 0x78;
     entity->posY.part16.integer = 0x48;
-    entity->state = 1;
+    entity->state = WARP_GATE_STATE_CLOSED;
     if (entity->animFrame == 0)
         entity->timer = entity->animFrame * 5;
     else
@@ -293,7 +318,7 @@ void WarpRoom_ResetGatePart(struct EwramData_EntityData *entity)
         if (entity->timer++ > limit)
             entity->ext.warpGate.pos += entity->ext.warpGate.step;
     } while (entity->ext.warpGate.dist > 0);
-    entity->state = 6;
+    entity->state = WARP_GATE_STATE_ARRIVAL_WAIT;
     entity->ext.warpGate.step *= -1;
     entity->ext.warpGate.speed *= -1;
     entity->ext.warpGate.accel *= -1;
@@ -317,14 +342,14 @@ void WarpRoom_UpdateGatePart(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-    case 0:
+    case WARP_GATE_STATE_RESET:
         WarpRoom_ResetGatePart(entity);
         break;
-    case 1:
-        if (parent->state == 3)
+    case WARP_GATE_STATE_CLOSED:
+        if (parent->state == WARP_ROOM_STATE_FADE_OUT)
             entity->state++;
         break;
-    case 2:
+    case WARP_GATE_STATE_DELAY:
         if (--entity->timer == 0xFF)
         {
             entity->affine = 1;
@@ -334,7 +359,7 @@ void WarpRoom_UpdateGatePart(struct EwramData_EntityData *entity)
             entity->timer = 0;
         }
         break;
-    case 3:
+    case WARP_GATE_STATE_SHAKE:
         if (entity->animFrame == 0)
         {
             if (entity->timer & 1)
@@ -360,7 +385,7 @@ void WarpRoom_UpdateGatePart(struct EwramData_EntityData *entity)
             entity->state++;
         }
         break;
-    case 4:
+    case WARP_GATE_STATE_OPEN:
         entity->shrinkPartOffsets = 1;
         entity->ext.warpGate.dist -= entity->ext.warpGate.speed;
         entity->ext.warpGate.speed += entity->ext.warpGate.accel;
@@ -378,14 +403,14 @@ void WarpRoom_UpdateGatePart(struct EwramData_EntityData *entity)
         if (entity->ext.warpGate.dist <= 0)
             entity->state++;
         break;
-    case 5:
+    case WARP_GATE_STATE_HIDDEN:
         entity->hidden = 1;
         break;
-    case 6:
-        if (parent->state == 5)
+    case WARP_GATE_STATE_ARRIVAL_WAIT:
+        if (parent->state == WARP_ROOM_STATE_START_FADE_IN)
             entity->state++;
         break;
-    case 7:
+    case WARP_GATE_STATE_ARRIVAL_DELAY:
         if (--entity->timer == 0xFF)
         {
             entity->affine = 1;
@@ -394,7 +419,7 @@ void WarpRoom_UpdateGatePart(struct EwramData_EntityData *entity)
             entity->state++;
         }
         break;
-    case 8:
+    case WARP_GATE_STATE_CLOSE:
         entity->shrinkPartOffsets = 1;
         entity->ext.warpGate.dist -= entity->ext.warpGate.speed;
         entity->ext.warpGate.speed += entity->ext.warpGate.accel;
@@ -413,11 +438,11 @@ void WarpRoom_UpdateGatePart(struct EwramData_EntityData *entity)
         {
             if (entity->animFrame != 0)
             {
-                entity->state = 0;
+                entity->state = WARP_GATE_STATE_RESET;
             }
             else
             {
-                entity->state = 0;
+                entity->state = WARP_GATE_STATE_RESET;
                 parent->state++;
             }
             gEwramData->gameState.stateFlags &= ~STATE_WARP_ACTIVE;
@@ -487,7 +512,7 @@ void WarpRoom_UpdateSideLight(struct EwramData_EntityData *entity)
         break;
     case 1:
         found = Entity_IsInRect(gEwramData->playerState.player, 0x55, 0x7F, 0x49, 2);
-        if (found == 0 && other->state <= 2)
+        if (found == 0 && other->state <= WARP_ROOM_STATE_CHECK_DESTINATION)
         {
             ObjPalette_LoadRange(sWarpRoomPalette, 4, 1, 0xB);
             entity->state = found;

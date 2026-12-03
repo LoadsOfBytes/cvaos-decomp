@@ -31,6 +31,7 @@
 #include "math_inline.h"
 #include "damage_numbers.h"
 #include "constants/hit_flags.h"
+#include "constants/entity_states.h"
 
 extern const s8 sEntityVisibilityPattern[40];
 
@@ -649,7 +650,7 @@ void AnimationPaletteViewer_Update(struct EwramData_EntityData *entity)
  */
 void HitEffect_Update(struct EwramData_EntityData *entity)
 {
-    if (entity->state == 0)
+    if (entity->state == OBJ_STATE_INIT)
     {
         const struct HitEffectEntry *entry = &sHitEffects[entity->subState];
         s32 graphics = ObjGfx_Find(sCommonObjectGfx);

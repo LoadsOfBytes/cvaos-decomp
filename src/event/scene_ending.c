@@ -24,6 +24,34 @@
 struct OrbitPoint { u16 angle; u8 radiusX,radiusY; u16 scale; u16 padding; };
 extern struct OrbitPoint sEventSceneEndingOrbitPoints[];
 
+/* entity->subState of EventSceneEnding_PlayTransformation */
+enum {
+    TRANSFORMATION_SETUP = 0,
+    TRANSFORMATION_LOAD_GRAPHICS = 1,
+    TRANSFORMATION_FADE_IN = 2,
+    TRANSFORMATION_RUN = 3,
+    TRANSFORMATION_FADE_OUT = 4,
+    TRANSFORMATION_CLEAR = 5,
+    TRANSFORMATION_DONE = 6,
+};
+
+/* States of PieceEmitter (entity->state). */
+enum {
+    PIECE_EMITTER_STATE_DELAY = 0,
+    PIECE_EMITTER_STATE_EMIT = 1,
+};
+
+/* States of EndingFragment (entity->state). */
+enum {
+    ENDING_FRAGMENT_STATE_LEAVE = 1,
+};
+
+/* States of EndingSpark (entity->state). */
+enum {
+    ENDING_SPARK_STATE_DELAY = 0,
+    ENDING_SPARK_STATE_MOVE = 1,
+};
+
 /**
  * @brief Event scene 30 sequence: set up the BG layers and graphics, run
  * EventSceneEnding_UpdateTransformation with brightness fade-in, wait, fade
@@ -34,7 +62,7 @@ s32 EventSceneEnding_PlayTransformation(struct EwramData_EntityData *entity)
     s32 done=0;
     switch(entity->subState)
     {
-    case 0:
+    case TRANSFORMATION_SETUP:
         if(entity->stage==0){entity->timer=4;entity->stage++;}
         gIwramData.dispCnt=0;
         gDisplayRegisters.bgOfs[0].hOfs=0;gDisplayRegisters.bgOfs[0].vOfs=0;
@@ -42,9 +70,9 @@ s32 EventSceneEnding_PlayTransformation(struct EwramData_EntityData *entity)
         gDisplayRegisters.bgOfs[2].hOfs=0;gDisplayRegisters.bgOfs[2].vOfs=0;
         gDisplayRegisters.bldCnt=255;gDisplayRegisters.bldY=16;{u16 alpha=0x1000;gDisplayRegisters.bldAlpha=alpha;}
         gEwramData->gameModeCounter=0;gEwramData->gameModeTimer=0;
-        if(--entity->timer==255){BgPalette_StopColorFade();ObjPalette_StopColorFade();entity->subState=1;}
+        if(--entity->timer==255){BgPalette_StopColorFade();ObjPalette_StopColorFade();entity->subState=TRANSFORMATION_LOAD_GRAPHICS;}
         break;
-    case 1:
+    case TRANSFORMATION_LOAD_GRAPHICS:
         gIwramData.dispCnt=0x1E01;
         gDisplayRegisters.bgCnt[1]=0x1D09;gDisplayRegisters.bgCnt[2]=0x5E80;
         Obj_SetBgLayer(22,1);Obj_SetBgLayer(6,2);Bg_SyncPriorities();
@@ -52,41 +80,41 @@ s32 EventSceneEnding_PlayTransformation(struct EwramData_EntityData *entity)
         Gfx_CopyResource(sSavePointBgResource,(void *)(VRAM_BASE + 0x8000),0);
         BgPalette_LoadRange(sEventSceneEndingTransformationPalette,0,16,0);
         BgMap_Setup(1,&sEventSceneEndingBgMap,0,48);BgMap_Setup(2,&sEventSceneEndingTransformationBg2Map,0,0);
-        entity->subState=2;
+        entity->subState=TRANSFORMATION_FADE_IN;
         break;
-    case 2:
+    case TRANSFORMATION_FADE_IN:
         EventSceneEnding_UpdateTransformation(entity);EventSceneEnding_UploadFrame();
         gDisplayRegisters.bldY=16-(gEwramData->gameModeTimer>>1);
         if(gDisplayRegisters.bldY)
         {if(entity->timer%8==0)gEwramData->gameModeTimer++;}
-        else {gDisplayRegisters.bldCnt=0x3F40;gEwramData->gameModeTimer=0;entity->subState=3;}
+        else {gDisplayRegisters.bldCnt=0x3F40;gEwramData->gameModeTimer=0;entity->subState=TRANSFORMATION_RUN;}
         entity->timer++;
         break;
-    case 3:
+    case TRANSFORMATION_RUN:
         EventSceneEnding_UpdateTransformation(entity);EventSceneEnding_UploadFrame();
         if(entity->ext.event30.phase==10)
-        {if(gEwramData->gameModeTimer++>50){gEwramData->gameModeTimer=0;entity->subState=4;}}
+        {if(gEwramData->gameModeTimer++>50){gEwramData->gameModeTimer=0;entity->subState=TRANSFORMATION_FADE_OUT;}}
         break;
-    case 4:
+    case TRANSFORMATION_FADE_OUT:
         EventSceneEnding_UpdateTransformation(entity);EventSceneEnding_UploadFrame();
         if(gEwramData->gameModeTimer++>128)
         {
             BgPalette_StopColorFade();ObjPalette_StopColorFade();
             BgPalette_StartColorFade(31,31,31,0x10000,0,64);ObjPalette_StartColorFade(31,31,31,0x10000,0,64);
-            gEwramData->gameModeTimer=0;entity->subState=5;
+            gEwramData->gameModeTimer=0;entity->subState=TRANSFORMATION_CLEAR;
         }
         break;
-    case 5:
+    case TRANSFORMATION_CLEAR:
         EventSceneEnding_UpdateTransformation(entity);EventSceneEnding_UploadFrame();
         if(++gEwramData->gameModeTimer>64)
         {
             DMA_FILL_32(3,0,(void *)(BG_SCREEN_ADDR(29)),0x800);
             DMA_FILL_32(3,0,(void *)(BG_SCREEN_ADDR(30)),0x800);
             DMA_FILL_32(3,0,(void *)(BG_SCREEN_ADDR(31)),0x800);
-            entity->subState=6;
+            entity->subState=TRANSFORMATION_DONE;
         }
         break;
-    case 6:
+    case TRANSFORMATION_DONE:
         done=1;
         break;
     }
@@ -227,7 +255,7 @@ void EventSceneEndingFloatingFragment_Update(struct EwramData_EntityData *entity
             entity->accelY.whole=state;entity->velY.whole=state;
         }
     }
-    else if(state==1)
+    else if(state==ENDING_FRAGMENT_STATE_LEAVE)
     {
         entity->velY.whole=Sin((u16)entity->ext.event30Fragment.phase+0x4000)/4;
         entity->ext.event30Fragment.phase+=0x400;
@@ -251,7 +279,7 @@ void EventSceneEndingFloatingFragment_Update(struct EwramData_EntityData *entity
         if(entity->timer)
         {entity->ext.event30Effect.scale-=0x1000;entity->timer--;}
     }
-    if(entity->state==1)
+    if(entity->state==ENDING_FRAGMENT_STATE_LEAVE)
     {
         entity->velX.whole=Sin(DRIFT_ANGLE(entity)+0x4000)*2;
         entity->velY.whole=Sin(DRIFT_ANGLE(entity))*2;
@@ -326,11 +354,11 @@ struct EwramData_EntityData *EventSceneEnding_SpawnDriftFragment(s16 x,s16 y,s32
  */
 void EventSceneEndingSpark_Update(struct EwramData_EntityData *entity)
 {
-    if(entity->state==0)
+    if(entity->state==ENDING_SPARK_STATE_DELAY)
     {
         if(--entity->timer==255){entity->hidden=0;entity->state++;}
     }
-    else if(entity->state==1)
+    else if(entity->state==ENDING_SPARK_STATE_MOVE)
     {
         entity->posX.whole+=entity->velX.whole;
         entity->posY.whole+=entity->velY.whole;
@@ -656,11 +684,11 @@ void EventSceneEndingPieceEmitter_Update(struct EwramData_EntityData *entity)
     variant=RandomNumberGenerator()%3;
     switch(entity->state)
     {
-    case 0:
-        if(entity->timer==0)entity->state=1;
+    case PIECE_EMITTER_STATE_DELAY:
+        if(entity->timer==0)entity->state=PIECE_EMITTER_STATE_EMIT;
         else entity->timer--;
         break;
-    case 1:
+    case PIECE_EMITTER_STATE_EMIT:
     {
         struct EwramData_EntityData *effect=EventSceneEnding_CreateEffectSprite(1);
         if(effect)
@@ -679,7 +707,7 @@ void EventSceneEndingPieceEmitter_Update(struct EwramData_EntityData *entity)
             effect->ext.event30Effect.spin=0x400;
             effect->ext.event30Effect.scale=0x10000;
             entity->stage++;
-            entity->state=0;
+            entity->state=PIECE_EMITTER_STATE_DELAY;
             entity->timer=4;
         }
         break;
@@ -800,11 +828,11 @@ void EventSceneEndingPieceEmitterAlt_Update(struct EwramData_EntityData *entity)
     variant=RandomNumberGenerator()%3;
     switch(entity->state)
     {
-    case 0:
-        if(entity->timer==0)entity->state=1;
+    case PIECE_EMITTER_STATE_DELAY:
+        if(entity->timer==0)entity->state=PIECE_EMITTER_STATE_EMIT;
         else entity->timer--;
         break;
-    case 1:
+    case PIECE_EMITTER_STATE_EMIT:
     {
         struct EwramData_EntityData *effect=EventSceneEnding_CreateEffectSprite(1);
         if(effect)
@@ -824,7 +852,7 @@ void EventSceneEndingPieceEmitterAlt_Update(struct EwramData_EntityData *entity)
             effect->ext.event30Effect.spin=0x200;
             effect->ext.event30Effect.scale=step*0x9000;
             entity->stage++;
-            entity->state=0;
+            entity->state=PIECE_EMITTER_STATE_DELAY;
             entity->timer=16;
         }
         break;

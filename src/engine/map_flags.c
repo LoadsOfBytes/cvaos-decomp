@@ -16,6 +16,14 @@
 #include "data/data_118B48.h"
 #include "bg_and_collision.h"
 
+/* States of ItemIcon (entity->state). */
+enum {
+    ITEM_ICON_STATE_INIT = 0,
+    ITEM_ICON_STATE_LOAD = 1,
+    ITEM_ICON_STATE_SHOW = 2,
+    ITEM_ICON_STATE_RELEASE = 3,
+};
+
 /**
  * @brief Count set visited-cell bits across the 64 by 40 map grid.
  */
@@ -439,12 +447,12 @@ void ItemIconEntity_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+        case ITEM_ICON_STATE_INIT:
             entity->drawFunc = Sprite_DrawEntity;
             entity->spriteLayer = 13;
             entity->ext.itemIcon.palette = 6;
             /* fallthrough */
-        case 1:
+        case ITEM_ICON_STATE_LOAD:
             gEwramData->itemIconCacheFlags &= ~2;
             slot = ItemIconCache_Load(entity->ext.itemIcon.id);
             palette = (s8)entity->ext.itemIcon.palette;
@@ -455,14 +463,14 @@ void ItemIconEntity_Update(struct EwramData_EntityData *entity)
                 entity->animFrame = 0;
             }
             entity->scrollWithBg = 1;
-            entity->state = 2;
+            entity->state = ITEM_ICON_STATE_SHOW;
             break;
 
-        case 3:
+        case ITEM_ICON_STATE_RELEASE:
             gEwramData->itemIconIds[(s8)entity->ext.itemIcon.slot] = 0;
             Sprite_Free(entity, 0);
             /* fallthrough */
-        case 2:
+        case ITEM_ICON_STATE_SHOW:
             break;
     }
 }

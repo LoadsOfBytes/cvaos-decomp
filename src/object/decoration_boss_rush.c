@@ -31,6 +31,30 @@
 void BossRushTimer_Update(struct EwramData_EntityData *entity);
 void RoomDecorationVariant2_Draw(struct EwramData_EntityData *entity);
 
+/* States of BossRushResult (entity->state). */
+enum {
+    BOSS_RUSH_RESULT_STATE_WAIT = 0,
+    BOSS_RUSH_RESULT_STATE_DELAY = 1,
+    BOSS_RUSH_RESULT_STATE_LOAD = 2,
+    BOSS_RUSH_RESULT_STATE_DONE = 3,
+};
+
+/* States of RoomDecoration (entity->state). */
+enum {
+    ROOM_DECORATION_STATE_START = 0,
+    ROOM_DECORATION_STATE_IDLE = 1,
+    ROOM_DECORATION_STATE_MOVE = 2,
+    ROOM_DECORATION_STATE_PAUSE = 3,
+    ROOM_DECORATION_STATE_RETURN = 4,
+};
+
+/* States of WreckingBall (entity->state). */
+enum {
+    WRECKING_BALL_STATE_INIT = 0,
+    WRECKING_BALL_STATE_ACTIVE = 1,
+    WRECKING_BALL_STATE_DELETE = 255,
+};
+
 /**
  * @brief Draw function of the result object (0x10): call
  * Game_SetMenusEnabled(0), keep the player input set in state 3 and, unless
@@ -47,7 +71,7 @@ void BossRushResult_Draw(struct EwramData_EntityData *entity)
     t = &gEwramData->entityData[ENTITY_SLOT_BOSS_RUSH_TIMER];
     time = t->ext.bossRushTimer.time;
     Game_SetMenusEnabled(0);
-    if (entity->state == 3)
+    if (entity->state == BOSS_RUSH_RESULT_STATE_DONE)
         SetPlayerInput(1, 0);
     if (*(ENTITY_RENDER_FLAGS_ADDRESS(entity)) & 0x20)
         return;
@@ -177,22 +201,22 @@ void BossRushResultUpdate(struct EwramData_EntityData *entity)
 
     switch (state)
     {
-    case 0:
+    case BOSS_RUSH_RESULT_STATE_WAIT:
         if (gEwramData->gameState.stateFlags & STATE_BOSS_RUSH_CLEARED)
         {
             entity->timer = 0x80;
-            entity->state = 1;
+            entity->state = BOSS_RUSH_RESULT_STATE_DELAY;
             entity->hidden = 0;
         }
         break;
-    case 1:
+    case BOSS_RUSH_RESULT_STATE_DELAY:
         SetPlayerInput(1, 0);
         if (entity->timer != 0)
         {
             entity->timer--;
             break;
         }
-        entity->state = 2;
+        entity->state = BOSS_RUSH_RESULT_STATE_LOAD;
         SaveData_LoadSlotFromSram(gEwramData->gameState.currentSaveSlot);
         ItemInventory_AddOneByGlobalId(entity->ext.bossRushResult.rewardItem);
         SaveData_UpdateSlotSummary(&gEwramData->gameState);
@@ -204,11 +228,11 @@ void BossRushResultUpdate(struct EwramData_EntityData *entity)
             data->bestBossRushTimeFrames = value;
         SaveData_SaveSlotToSram(gEwramData->gameState.currentSaveSlot);
         break;
-    case 2:
+    case BOSS_RUSH_RESULT_STATE_LOAD:
         SetPlayerInput(1, 0);
         gEwramData->gameState.subMode = state;
         gEwramData->gameState.subModeStep = 0;
-        entity->state = 3;
+        entity->state = BOSS_RUSH_RESULT_STATE_DONE;
         break;
     }
 }
@@ -251,11 +275,11 @@ void RoomDecorationVariant0_Update(struct EwramData_EntityData *entity)
 {
     switch (entity->state)
     {
-        case 0:
+        case ROOM_DECORATION_STATE_START:
             Anim_Start(entity, (struct AnimScript *)sRoomDecorationVariant0AnimScript0, 0, 0);
             entity->timer = (RandomNumberGenerator() & 0x7F) + 8;
             entity->state++;
-        case 1:
+        case ROOM_DECORATION_STATE_IDLE:
             if (entity->timer != 0)
             {
                 entity->timer--;
@@ -264,14 +288,14 @@ void RoomDecorationVariant0_Update(struct EwramData_EntityData *entity)
             Anim_Start(entity, (struct AnimScript *)sRoomDecorationVariant0AnimScript1, 0, 0);
             entity->state++;
             break;
-        case 2:
+        case ROOM_DECORATION_STATE_MOVE:
             if (entity->animFlags & 4)
             {
                 entity->timer = (RandomNumberGenerator() & 0x7F) + 0x10;
                 entity->state++;
             }
             break;
-        case 3:
+        case ROOM_DECORATION_STATE_PAUSE:
             if (entity->timer != 0)
             {
                 entity->timer--;
@@ -280,9 +304,9 @@ void RoomDecorationVariant0_Update(struct EwramData_EntityData *entity)
             Anim_Start(entity, (struct AnimScript *)sRoomDecorationVariant0AnimScript2, 0, 0);
             entity->state++;
             break;
-        case 4:
+        case ROOM_DECORATION_STATE_RETURN:
             if (entity->animFlags & 4)
-                entity->state = 0;
+                entity->state = ROOM_DECORATION_STATE_START;
             break;
     }
     Anim_Update(entity);
@@ -417,11 +441,11 @@ void WreckingBallSegment_Update(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *other = &gEwramData->entityData[self->ownerSlot];
     struct WreckingBallArmView *a = ARM(other);
 
-    if (other->state == 0xFF)
-        entity->state = 0xFF;
+    if (other->state == WRECKING_BALL_STATE_DELETE)
+        entity->state = WRECKING_BALL_STATE_DELETE;
     switch (entity->state)
     {
-    case 0:
+    case WRECKING_BALL_STATE_INIT:
         if (!Entity_LoadGraphics(entity, sArenaTrapGfx, sAreaPropsPalette, 0, sArenaTrapSpriteSheet))
         {
             EntityDelete(entity);
@@ -431,7 +455,7 @@ void WreckingBallSegment_Update(struct EwramData_EntityData *entity)
         Anim_Update(entity);
         entity->spriteLayer = 3;
         entity->state++;
-    case 1:
+    case WRECKING_BALL_STATE_ACTIVE:
         self->angle = a->angle;
         {
         struct WreckingBallArmView *a2 = ARM(entity), *p2 = ARM(p);
@@ -443,7 +467,7 @@ void WreckingBallSegment_Update(struct EwramData_EntityData *entity)
         a2->y += p2->y;
         }
         break;
-    case 0xFF:
+    case WRECKING_BALL_STATE_DELETE:
         ObjAffine_Free(entity->affineIndex);
         EntityDelete(entity);
         return;
@@ -482,11 +506,11 @@ void WreckingBallTip_Update(struct EwramData_EntityData *entity)
     struct HitResult res;
     s32 tx, ty, v, mode, r;
 
-    if (other->state == 0xFF)
-        entity->state = 0xFF;
+    if (other->state == WRECKING_BALL_STATE_DELETE)
+        entity->state = WRECKING_BALL_STATE_DELETE;
     switch (entity->state)
     {
-    case 0:
+    case WRECKING_BALL_STATE_INIT:
         if (!Entity_LoadGraphics(entity, sArenaTrapGfx, sAreaPropsPalette, 0, sArenaTrapSpriteSheet))
         {
             EntityDelete(entity);
@@ -500,7 +524,7 @@ void WreckingBallTip_Update(struct EwramData_EntityData *entity)
         HitBox_SetAttackRaw(entity, HITBOX(-16, -12, 32, 32));
         entity->hit.flags |= HIT_NO_ATTACK;
         entity->state++;
-    case 1:
+    case WRECKING_BALL_STATE_ACTIVE:
         r = 0x60;
         tx = Sin(a->tipTargetAngle + 0x8000) * r + a->x;
         ty = Sin(a->tipTargetAngle + 0x4000) * r + a->y;
@@ -539,7 +563,7 @@ void WreckingBallTip_Update(struct EwramData_EntityData *entity)
         else
             other->accelX.whole -= 0x60;
         break;
-    case 0xFF:
+    case WRECKING_BALL_STATE_DELETE:
         EntityDelete(entity);
         break;
     }
@@ -560,11 +584,11 @@ void WreckingBallCreate(struct EwramData_EntityData *entity)
         struct EwramData_EntityData *child;
         if (i != 10) child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, WreckingBallSegment_Update);
         else child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, WreckingBallTip_Update);
-        if (child == NULL) { entity->state = 0xFF; break; }
+        if (child == NULL) { entity->state = WRECKING_BALL_STATE_DELETE; break; }
         if (i != 10)
         {
             u16 slot = ObjAffine_Alloc(1);
-            if ((s16)slot < 0) { entity->state = 0xFF; break; }
+            if ((s16)slot < 0) { entity->state = WRECKING_BALL_STATE_DELETE; break; }
             child->affineIndex = slot;
             child->affine = 1;
         }
@@ -583,7 +607,7 @@ void WreckingBallCreate(struct EwramData_EntityData *entity)
 void WreckingBallUpdate(struct EwramData_EntityData *entity)
 {
     struct WreckingBallArmView *arm = ARM(entity);
-    if (entity->state == 0xFF)
+    if (entity->state == WRECKING_BALL_STATE_DELETE)
     {
         if (entity->timer > 1) { EntityDelete(entity); return; }
         entity->timer++;

@@ -42,6 +42,44 @@ struct DebugSioTestCallbacks sDebugSioTestCallbacks[] = {
     }
 };
 
+/* States of DebugSioTest1 (entity->state). */
+enum {
+    DEBUG_SIO_TEST1_STATE_START = 0,
+    DEBUG_SIO_TEST1_STATE_TITLE = 1,
+    DEBUG_SIO_TEST1_STATE_START_LINK = 2,
+    DEBUG_SIO_TEST1_STATE_CONNECT_CHECK = 3,
+    DEBUG_SIO_TEST1_STATE_MAIN = 4,
+    DEBUG_SIO_TEST1_STATE_STOP_LINK = 5,
+    DEBUG_SIO_TEST1_STATE_EXIT = 6,
+};
+
+/* entity->subState of DebugSioTest1_UpdateTitle */
+enum {
+    DEBUG_SIO_TEST1_TITLE_DRAW = 0,
+    DEBUG_SIO_TEST1_TITLE_INPUT = 1,
+};
+
+/* entity->subState of DebugSioTest1_UpdateConnectCheck */
+enum {
+    DEBUG_SIO_TEST1_CONNECT_DRAW = 0,
+    DEBUG_SIO_TEST1_CONNECT_WAIT = 1,
+    DEBUG_SIO_TEST1_CONNECT_STABLE = 2,
+    DEBUG_SIO_TEST1_CONNECT_CANCEL = 3,
+};
+
+/* entity->subState of DebugSioTest1_UpdateMain */
+enum {
+    DEBUG_SIO_TEST1_MAIN_DRAW = 0,
+    DEBUG_SIO_TEST1_MAIN_EDIT = 1,
+    DEBUG_SIO_TEST1_MAIN_CONFIRM_EXIT = 2,
+    DEBUG_SIO_TEST1_MAIN_CONFIRM_SEND = 3,
+    DEBUG_SIO_TEST1_MAIN_SEND = 4,
+    DEBUG_SIO_TEST1_MAIN_SENDING = 5,
+    DEBUG_SIO_TEST1_MAIN_SENT = 6,
+    DEBUG_SIO_TEST1_MAIN_LINK_ERROR = 7,
+    DEBUG_SIO_TEST1_MAIN_EXIT = 8,
+};
+
 /**
  * @brief Run SIO test 0 or 1 through its init/update/exit callbacks; Select+B
  * or a finished update exits. Return 1 when done.
@@ -199,12 +237,12 @@ s32 DebugSioTest1_Update(struct DebugSioTestState *test)
 
     switch (test->state)
     {
-        case 0:
-            test->state = 1;
+        case DEBUG_SIO_TEST1_STATE_START:
+            test->state = DEBUG_SIO_TEST1_STATE_TITLE;
             test->subState = 0;
             break;
 
-        case 1:
+        case DEBUG_SIO_TEST1_STATE_TITLE:
             titleResult = DebugSioTest1_UpdateTitle(test);
             if (titleResult != 0)
             {
@@ -216,13 +254,13 @@ s32 DebugSioTest1_Update(struct DebugSioTestState *test)
             }
             break;
 
-        case 2:
+        case DEBUG_SIO_TEST1_STATE_START_LINK:
             Link_Start();
-            test->state = 3;
+            test->state = DEBUG_SIO_TEST1_STATE_CONNECT_CHECK;
             test->subState = 0;
             break;
 
-        case 3:
+        case DEBUG_SIO_TEST1_STATE_CONNECT_CHECK:
             connectResult = DebugSioTest1_UpdateConnectCheck(test);
             if (connectResult != 0)
             {
@@ -232,20 +270,20 @@ s32 DebugSioTest1_Update(struct DebugSioTestState *test)
             }
             break;
 
-        case 4:
+        case DEBUG_SIO_TEST1_STATE_MAIN:
             if (DebugSioTest1_UpdateMain(test) != 0)
             {
-                test->state = 5;
+                test->state = DEBUG_SIO_TEST1_STATE_STOP_LINK;
                 test->subState = 0;
             }
             break;
 
-        case 5:
+        case DEBUG_SIO_TEST1_STATE_STOP_LINK:
             Link_Stop();
-            test->state = 0;
+            test->state = DEBUG_SIO_TEST1_STATE_START;
             break;
 
-        case 6:
+        case DEBUG_SIO_TEST1_STATE_EXIT:
             running = 0;
             break;
     }
@@ -266,7 +304,7 @@ s32 DebugSioTest1_UpdateTitle(struct DebugSioTestState *test)
 
     switch (test->subState)
     {
-        case 0:
+        case DEBUG_SIO_TEST1_TITLE_DRAW:
             DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
             DMA_FILL_32(3, 0, BG_SCREEN_ADDR(29), 0x800);
             DMA_FILL_32(3, 0, BG_SCREEN_ADDR(30), 0x800);
@@ -288,10 +326,10 @@ s32 DebugSioTest1_UpdateTitle(struct DebugSioTestState *test)
             BgCmdBuffer_WriteStringWide(11, 14, 2, ">");
 
             test->titleChoice = 0;
-            test->subState = 1;
+            test->subState = DEBUG_SIO_TEST1_TITLE_INPUT;
             break;
 
-        case 1:
+        case DEBUG_SIO_TEST1_TITLE_INPUT:
             if (gEwramData->inputData.newInput & (0x80 | 0x40))
             {
                 test->titleChoice ^= 1;
@@ -347,28 +385,28 @@ s32 DebugSioTest1_UpdateConnectCheck(struct DebugSioTestState *test)
 
     switch (test->subState)
     {
-        case 0:
+        case DEBUG_SIO_TEST1_CONNECT_DRAW:
             BgCmdBuffer_WriteStringWide(4, 4, 1, "Connect Check");
             BgCmdBuffer_WriteStringWide(4, 7, 1, "Push B Button To Cancel");
-            test->subState = 1;
+            test->subState = DEBUG_SIO_TEST1_CONNECT_WAIT;
             break;
 
-        case 1:
+        case DEBUG_SIO_TEST1_CONNECT_WAIT:
             connected = (Link_IsConnected() != 0) && (Link_IsPeerActive() != 0);
             if (connected != 0)
             {
                 BgCmdBuffer_WriteStringWide(4, 4, 1, "CONNECT OK   ");
                 test->stageOrTimer.timer = 0;
-                test->subState = 2;
+                test->subState = DEBUG_SIO_TEST1_CONNECT_STABLE;
             }
             break;
 
-        case 2:
+        case DEBUG_SIO_TEST1_CONNECT_STABLE:
             connected2 = (Link_IsConnected() != 0) && (Link_IsPeerActive() != 0);
             if (connected2 == 0)
             {
                 BgCmdBuffer_WriteStringWide(4, 4, 1, "CONNECT ERROR");
-                test->subState = 1;
+                test->subState = DEBUG_SIO_TEST1_CONNECT_WAIT;
                 break;
             }
 
@@ -378,7 +416,7 @@ s32 DebugSioTest1_UpdateConnectCheck(struct DebugSioTestState *test)
             }
             break;
 
-        case 3:
+        case DEBUG_SIO_TEST1_CONNECT_CANCEL:
             Link_Stop();
             result = -1;
             break;
@@ -386,7 +424,7 @@ s32 DebugSioTest1_UpdateConnectCheck(struct DebugSioTestState *test)
 
     if (gEwramData->inputData.newInput & 2)
     {
-        test->subState = 3;
+        test->subState = DEBUG_SIO_TEST1_CONNECT_CANCEL;
     }
 
     return result;
@@ -407,17 +445,17 @@ s32 DebugSioTest1_UpdateMain(struct DebugSioTestState *test)
 
     switch (test->subState)
     {
-        case 0:
+        case DEBUG_SIO_TEST1_MAIN_DRAW:
             BgCmdBuffer_WriteStringWide(1, 1, 0, "SIO TEST MAIN");
             BgCmdBuffer_WriteStringWide(2, 19, 1, "PUSH SELECT BUTTON TO EXIT.");
 
             test->stageOrTimer.timer = 0;
             test->unused_5 = 0;
             test->editIndex = 0;
-            test->subState = 1;
+            test->subState = DEBUG_SIO_TEST1_MAIN_EDIT;
             break;
 
-        case 1:
+        case DEBUG_SIO_TEST1_MAIN_EDIT:
             if (gEwramData->inputData.heldInput & KEY_LEFT)
             {
                 test->sendBytes[test->editIndex] -= 1;
@@ -439,13 +477,13 @@ s32 DebugSioTest1_UpdateMain(struct DebugSioTestState *test)
             if (test->editIndex < 0)
             {
                 BgCmdBuffer_WriteStringWide(2, 4, 1, "A To Exit. B To Main");
-                test->subState = 2;
+                test->subState = DEBUG_SIO_TEST1_MAIN_CONFIRM_EXIT;
                 test->editIndex = 0;
             }
             else if (test->editIndex > 5)
             {
                 BgCmdBuffer_WriteStringWide(2, 4, 1, "OK ? (A:OK, B:NG)");
-                test->subState = 3;
+                test->subState = DEBUG_SIO_TEST1_MAIN_CONFIRM_SEND;
                 test->editIndex = 5;
             }
 
@@ -471,44 +509,44 @@ s32 DebugSioTest1_UpdateMain(struct DebugSioTestState *test)
             }
             break;
 
-        case 2:
+        case DEBUG_SIO_TEST1_MAIN_CONFIRM_EXIT:
             if (gEwramData->inputData.newInput & 1)
             {
                 BgCmdBuffer_WriteStringWide(2, 4, 1, "                              ");
-                test->subState = 8;
+                test->subState = DEBUG_SIO_TEST1_MAIN_EXIT;
             }
             else if (gEwramData->inputData.newInput & 2)
             {
                 BgCmdBuffer_WriteStringWide(2, 4, 1, "                              ");
-                test->subState = 1;
+                test->subState = DEBUG_SIO_TEST1_MAIN_EDIT;
             }
             break;
 
-        case 3:
+        case DEBUG_SIO_TEST1_MAIN_CONFIRM_SEND:
             if (gEwramData->inputData.newInput & 1)
             {
                 BgCmdBuffer_WriteStringWide(2, 4, 1, "Please wait ...  ");
-                test->subState = 4;
+                test->subState = DEBUG_SIO_TEST1_MAIN_SEND;
             }
             else if (gEwramData->inputData.newInput & 2)
             {
                 BgCmdBuffer_WriteStringWide(2, 4, 1, "                 ");
-                test->subState = 1;
+                test->subState = DEBUG_SIO_TEST1_MAIN_EDIT;
             }
             break;
 
-        case 4:
+        case DEBUG_SIO_TEST1_MAIN_SEND:
             test->sendMarker = 0x01234567;
             Link_QueueSendBytes(test->sendBytes, 0xC);
             Link_CopyReceivedBytes(test->receivedBytes, 0xC);
             if (test->receivedMarker == 0x01234567)
             {
                 test->sendMarker = 0;
-                test->subState = 5;
+                test->subState = DEBUG_SIO_TEST1_MAIN_SENDING;
             }
             break;
 
-        case 5:
+        case DEBUG_SIO_TEST1_MAIN_SENDING:
             BgCmdBuffer_WriteStringWide(2, 4, 1, "Now Sending      ");
             switch ((test->stageOrTimer.timer++ >> 4) & 3)
             {
@@ -527,31 +565,31 @@ s32 DebugSioTest1_UpdateMain(struct DebugSioTestState *test)
             {
                 BgCmdBuffer_WriteStringWide(2, 4, 1, "Send End         ");
                 test->stageOrTimer.timer = 0;
-                test->subState = 6;
+                test->subState = DEBUG_SIO_TEST1_MAIN_SENT;
             }
             break;
 
-        case 6:
+        case DEBUG_SIO_TEST1_MAIN_SENT:
             if (test->stageOrTimer.timer++ > 0xB4)
             {
                 BgCmdBuffer_WriteStringWide(2, 4, 1, "                 ");
-                test->subState = 0;
+                test->subState = DEBUG_SIO_TEST1_MAIN_DRAW;
             }
             break;
 
-        case 7:
+        case DEBUG_SIO_TEST1_MAIN_LINK_ERROR:
             if (test->stageOrTimer.timer++ > 0x3C)
             {
-                test->subState = 8;
+                test->subState = DEBUG_SIO_TEST1_MAIN_EXIT;
             }
             break;
 
-        case 8:
+        case DEBUG_SIO_TEST1_MAIN_EXIT:
             result = 1;
             break;
     }
 
-    if (test->subState <= 6 || test->subState >= 9)
+    if (test->subState <= DEBUG_SIO_TEST1_MAIN_SENT || test->subState >= 9)
     {
         connected = (Link_IsConnected() != 0) && (Link_IsPeerActive() != 0);
         if (connected == 0)
@@ -559,7 +597,7 @@ s32 DebugSioTest1_UpdateMain(struct DebugSioTestState *test)
             BgCmdBuffer_WriteStringWide(4, 9, 1, "SIO ERROR : NOT CONNECT !!");
             test->unused_5 = 0;
             test->stageOrTimer.timer = 0;
-            test->subState = 7;
+            test->subState = DEBUG_SIO_TEST1_MAIN_LINK_ERROR;
         }
     }
 

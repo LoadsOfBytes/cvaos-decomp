@@ -42,7 +42,35 @@ void WingedSkeletonShot_DamagePlayerOnContact(struct EwramData_EntityData *entit
 enum {
     WINGED_SKELETON_STATE_FLY = 0,
     WINGED_SKELETON_STATE_ATTACK = 1,
+    WINGED_SKELETON_STATE_DEATH = 2,
+    WINGED_SKELETON_STATE_SPAWNER = 3,
     WINGED_SKELETON_STATE_ANIM_ONLY = 4,
+};
+
+/* entity->subState of WingedSkeleton_UpdateFly */
+enum {
+    WINGED_SKELETON_FLY_APPROACH = 0,
+    WINGED_SKELETON_FLY_TURN_START = 1,
+    WINGED_SKELETON_FLY_TURN = 2,
+    WINGED_SKELETON_FLY_TRACK = 3,
+    WINGED_SKELETON_FLY_LEAVE = 4,
+};
+
+/* entity->subState of WingedSkeleton_UpdateAttack */
+enum {
+    WINGED_SKELETON_ATTACK_CHOOSE = 0,
+    WINGED_SKELETON_ATTACK_RAISE = 1,
+    WINGED_SKELETON_ATTACK_THROW = 2,
+    WINGED_SKELETON_ATTACK_END = 3,
+    WINGED_SKELETON_ATTACK_THROW_2_START = 10,
+    WINGED_SKELETON_ATTACK_THROW_2 = 11,
+    WINGED_SKELETON_ATTACK_THROW_2_END = 12,
+};
+
+/* States of WingedSkeletonShot (entity->state). */
+enum {
+    WINGED_SKELETON_SHOT_STATE_FLY = 0,
+    WINGED_SKELETON_SHOT_STATE_BLINK_OUT = 1,
 };
 
 /**
@@ -62,19 +90,19 @@ void EnemyWingedSkeletonUpdate(struct EwramData_EntityData *entity)
     s32 x;
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
 
-    if (entity->state != 3)
+    if (entity->state != WINGED_SKELETON_STATE_SPAWNER)
     {
-        if (entity->state != 2 && Entity_IsInRect(entity, -16, 0, 272, 176))
+        if (entity->state != WINGED_SKELETON_STATE_DEATH && Entity_IsInRect(entity, -16, 0, 272, 176))
             Player_TrackEntity(entity);
         if (EntityIsOutsideScreen(entity, 4))
         {
-            entity->state = 2;
+            entity->state = WINGED_SKELETON_STATE_DEATH;
             entity->timer = 1;
         }
     }
     if (Enemy_IsStunned(entity))
     {
-        if (entity->state != 2)
+        if (entity->state != WINGED_SKELETON_STATE_DEATH)
             Hit_CheckWithPlayer(&result, entity);
         return;
     }
@@ -86,7 +114,7 @@ void EnemyWingedSkeletonUpdate(struct EwramData_EntityData *entity)
     case WINGED_SKELETON_STATE_ATTACK:
         WingedSkeleton_UpdateAttack(entity);
         break;
-    case 2:
+    case WINGED_SKELETON_STATE_DEATH:
         entity->timer = 1;
         if ((s16)entity->hp <= 0)
             WingedSkeleton_SpawnDeathPieces(entity);
@@ -99,7 +127,7 @@ void EnemyWingedSkeletonUpdate(struct EwramData_EntityData *entity)
                 parent->ext.wingedSkeletonSpawner.childCount--;
         }
         break;
-    case 3:
+    case WINGED_SKELETON_STATE_SPAWNER:
         if ((RandomNumberGenerator() & 0x1F) == 0 && (s32)entity->ext.wingedSkeletonSpawner.childCount < entity->spawnParam0)
         {
             head = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EntityUpdateNothing);
@@ -155,7 +183,7 @@ void EnemyWingedSkeletonCreate(struct EwramData_EntityData *entity)
     Entity_UpdateBoxes(entity);
     if (entity->spawnParam1 != 0)
     {
-        entity->state = 3;
+        entity->state = WINGED_SKELETON_STATE_SPAWNER;
         entity->hidden = 1;
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->hit.flags |= HIT_NO_ATTACK;
@@ -293,12 +321,12 @@ void WingedSkeleton_UpdateFly(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-    case 0:
+    case WINGED_SKELETON_FLY_APPROACH:
         EntityMove(entity);
         ANIMATE()
         if (ANIM552 == 0 && Abs((s16)Entity_GetTargetDistanceXWide(entity)) <= Abs((s16)Entity_GetTargetDistanceYWide(entity)) + 0x20)
         {
-            entity->subState = 1;
+            entity->subState = WINGED_SKELETON_FLY_TURN_START;
             Anim_StartIndexed(entity, 3, 0, 0);
             entity->animDone = 0;
             break;
@@ -308,7 +336,7 @@ void WingedSkeleton_UpdateFly(struct EwramData_EntityData *entity)
         else
             TURN(10)
         break;
-    case 1:
+    case WINGED_SKELETON_FLY_TURN_START:
         if (entity->animDone)
         {
             Anim_StartIndexed(entity, 4, 0, 1);
@@ -316,7 +344,7 @@ void WingedSkeleton_UpdateFly(struct EwramData_EntityData *entity)
         }
         EntityMove(entity);
         break;
-    case 2:
+    case WINGED_SKELETON_FLY_TURN:
         EntityMove(entity);
         if (entity->animStep == 0 && entity->animTimer == 0)
         {
@@ -324,7 +352,7 @@ void WingedSkeleton_UpdateFly(struct EwramData_EntityData *entity)
             {
                 if ((s16)Target_GetPixelX(entity) - (s16)entity->posX.part16.integer < -0x10)
                 {
-                    entity->subState = 3;
+                    entity->subState = WINGED_SKELETON_FLY_TRACK;
                     Anim_StartIndexed(entity, 2, 0, 1);
                     entity->animDone = 0;
                     break;
@@ -332,7 +360,7 @@ void WingedSkeleton_UpdateFly(struct EwramData_EntityData *entity)
             }
             else if ((s16)Target_GetPixelX(entity) - (s16)entity->posX.part16.integer > 0x10)
             {
-                entity->subState = 3;
+                entity->subState = WINGED_SKELETON_FLY_TRACK;
                 Anim_StartIndexed(entity, 2, 0, 1);
                 entity->animDone = 0;
                 break;
@@ -343,7 +371,7 @@ void WingedSkeleton_UpdateFly(struct EwramData_EntityData *entity)
         else
             TURN(0)
         break;
-    case 3:
+    case WINGED_SKELETON_FLY_TRACK:
         EntityMove(entity);
         ANIMATE()
         if (entity->ext.wingedSkeleton.blocked == 0)
@@ -351,7 +379,7 @@ void WingedSkeleton_UpdateFly(struct EwramData_EntityData *entity)
         else
             TURN(10)
         break;
-    case 4:
+    case WINGED_SKELETON_FLY_LEAVE:
         EntityMove(entity);
         break;
     }
@@ -368,29 +396,29 @@ void WingedSkeleton_UpdateAttack(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-    case 0:
+    case WINGED_SKELETON_ATTACK_CHOOSE:
         if (Entity_GetTargetDistance(entity) > 0x50)
         {
-            entity->subState = 1;
+            entity->subState = WINGED_SKELETON_ATTACK_RAISE;
             Anim_StartIndexed(entity, 5, 0, 0);
             entity->animDone = 0;
         }
         else
         {
-            entity->subState = 2;
+            entity->subState = WINGED_SKELETON_ATTACK_THROW;
             Anim_StartIndexed(entity, 6, 0, 0);
             entity->animDone = 0;
         }
         break;
-    case 1:
+    case WINGED_SKELETON_ATTACK_RAISE:
         if (entity->animDone)
         {
-            entity->subState = 2;
+            entity->subState = WINGED_SKELETON_ATTACK_THROW;
             Anim_StartIndexed(entity, 6, 0, 0);
             entity->animDone = 0;
         }
         break;
-    case 2:
+    case WINGED_SKELETON_ATTACK_THROW:
         if (entity->animStep > 2)
         {
             entity->subState++;
@@ -399,11 +427,11 @@ void WingedSkeleton_UpdateAttack(struct EwramData_EntityData *entity)
             PlaySong(SE_SWING);
         }
         break;
-    case 10:
+    case WINGED_SKELETON_ATTACK_THROW_2_START:
         Anim_StartIndexed(entity, 7, 0, 1);
-        entity->subState = 11;
+        entity->subState = WINGED_SKELETON_ATTACK_THROW_2;
         break;
-    case 11:
+    case WINGED_SKELETON_ATTACK_THROW_2:
         if (entity->animStep > 2)
         {
             entity->subState++;
@@ -412,13 +440,13 @@ void WingedSkeleton_UpdateAttack(struct EwramData_EntityData *entity)
             PlaySong(SE_SWING);
         }
         break;
-    case 3:
-    case 12:
+    case WINGED_SKELETON_ATTACK_END:
+    case WINGED_SKELETON_ATTACK_THROW_2_END:
         if (entity->animDone)
         {
             Anim_StartIndexed(entity, 1, 0, 1);
             entity->state = WINGED_SKELETON_STATE_FLY;
-            entity->subState = 4;
+            entity->subState = WINGED_SKELETON_FLY_LEAVE;
         }
         break;
     }
@@ -446,7 +474,7 @@ void WingedSkeleton_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16
         PlaySong(0x6B);
         entity->palette = entity->basePalette;
         entity->timer = 0x28;
-        entity->state = 2;
+        entity->state = WINGED_SKELETON_STATE_DEATH;
         entity->subState = 0;
     }
 }
@@ -509,7 +537,7 @@ void WingedSkeletonShot_Update(struct EwramData_EntityData *entity)
     u8 m;
     switch (entity->state)
     {
-    case 0:
+    case WINGED_SKELETON_SHOT_STATE_FLY:
         entity->timer++;
         m = entity->timer % 3;
         if (m == 0)
@@ -526,7 +554,7 @@ void WingedSkeletonShot_Update(struct EwramData_EntityData *entity)
         }
         if (r & 7)
         {
-            entity->state = 1;
+            entity->state = WINGED_SKELETON_SHOT_STATE_BLINK_OUT;
             entity->subState = 0;
             entity->timer = 0x3C;
             entity->hit.flags |= HIT_NO_DAMAGE;
@@ -534,7 +562,7 @@ void WingedSkeletonShot_Update(struct EwramData_EntityData *entity)
             return;
         }
         break;
-    case 1:
+    case WINGED_SKELETON_SHOT_STATE_BLINK_OUT:
         t = entity->timer--;
         if (t <= 0x28)
         {
@@ -547,7 +575,7 @@ void WingedSkeletonShot_Update(struct EwramData_EntityData *entity)
         }
         break;
     }
-    if (entity->state == 0)
+    if (entity->state == WINGED_SKELETON_SHOT_STATE_FLY)
         Hit_CheckWithPlayer(&result, entity);
     Anim_Update(entity);
 }

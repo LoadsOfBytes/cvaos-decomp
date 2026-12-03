@@ -26,6 +26,38 @@ void HeadStackProjectile_ClearHealth(struct EwramData_EntityData *);
 void HeadStackDebris_Update(struct EwramData_EntityData *entity);
 void HeadStackSegment_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
 
+/* States of HeadStackSegment (entity->state). */
+enum {
+    HEAD_STACK_SEGMENT_STATE_WAIT = 0,
+    HEAD_STACK_SEGMENT_STATE_ATTACK = 1,
+    HEAD_STACK_SEGMENT_STATE_DEATH = 2,
+    HEAD_STACK_SEGMENT_STATE_PREVIEW = 3,
+};
+
+/* States of HeadStackEmitter (entity->state). */
+enum {
+    HEAD_STACK_EMITTER_STATE_INIT = 0,
+    HEAD_STACK_EMITTER_STATE_ANIMATE = 1,
+    HEAD_STACK_EMITTER_STATE_EMIT = 2,
+};
+
+/* entity->subState of HeadStackSegment_UpdateAttack */
+enum {
+    HEAD_STACK_ATTACK_START = 0,
+    HEAD_STACK_ATTACK_OPEN = 1,
+    HEAD_STACK_ATTACK_BITE = 2,
+    HEAD_STACK_ATTACK_SHOOT = 3,
+    HEAD_STACK_ATTACK_WAIT = 4,
+    HEAD_STACK_ATTACK_TURN = 5,
+    HEAD_STACK_ATTACK_COOLDOWN = 6,
+};
+
+/* entity->subState of HeadStackSegment_UpdateDeath */
+enum {
+    HEAD_STACK_DEATH_START = 0,
+    HEAD_STACK_DEATH_HIDE = 1,
+};
+
 /* Falling debris and the short-lived emitter that spawns it. */
 /* Keep the table index as an inline parameter: agbcc then reproduces
  * the original base-plus-0x10 calculation instead of a relocated pointer. */
@@ -85,7 +117,7 @@ void HeadStackEffect_UpdateEmitter(struct EwramData_EntityData *entity)
 {
     switch (entity->state)
     {
-    case 0:
+    case HEAD_STACK_EMITTER_STATE_INIT:
         {
             if (!LoadDebrisGraphics(entity, sHeadStackDebrisGraphics, 1))
             { EntityDelete(entity); return; }
@@ -94,15 +126,15 @@ void HeadStackEffect_UpdateEmitter(struct EwramData_EntityData *entity)
             entity->spriteLayer = 9;
             entity->state++;
         }
-    case 1:
+    case HEAD_STACK_EMITTER_STATE_ANIMATE:
         if (Anim_Update(entity) == 3)
         {
             entity->hidden = 1;
             entity->timer = 0x20;
-            entity->state = 2;
+            entity->state = HEAD_STACK_EMITTER_STATE_EMIT;
         }
         break;
-    case 2:
+    case HEAD_STACK_EMITTER_STATE_EMIT:
         if (entity->timer != 0)
         {
             if (!(entity->timer & 0xF))
@@ -212,7 +244,7 @@ void HeadStackEffect_UpdateAttack(struct EwramData_EntityData *entity)
         break;
     }
     Hit_CheckWithPlayer(&result, entity);
-    if (Anim_Update(entity) == 3 || owner->state == 2)
+    if (Anim_Update(entity) == 3 || owner->state == HEAD_STACK_SEGMENT_STATE_DEATH)
         entity->deleteRequested = 1;
 }
 
@@ -294,22 +326,22 @@ void HeadStackSegment_UpdateAttack(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-    case 0:
+    case HEAD_STACK_ATTACK_START:
         Anim_StartIndexed(entity, 1, 0, 0);
-        entity->subState = 1;
+        entity->subState = HEAD_STACK_ATTACK_OPEN;
         return;
-    case 1:
+    case HEAD_STACK_ATTACK_OPEN:
         if (!(entity->animFlags & 4))
             break;
         Anim_StartIndexed(entity, 3, 0, 0);
         if (!(entity->ext.headStack.level & 1))
         {
-            entity->subState = 2;
+            entity->subState = HEAD_STACK_ATTACK_BITE;
             return;
         }
-        entity->subState = 3;
+        entity->subState = HEAD_STACK_ATTACK_SHOOT;
         return;
-    case 2:
+    case HEAD_STACK_ATTACK_BITE:
         if (entity->animStep == 2 && entity->animTimer == 0)
         {
             spawned = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadStackEffect_UpdateAttack);
@@ -360,10 +392,10 @@ void HeadStackSegment_UpdateAttack(struct EwramData_EntityData *entity)
         if (entity->animFlags & 4)
         {
             entity->timer = 0x20;
-            entity->subState = 4;
+            entity->subState = HEAD_STACK_ATTACK_WAIT;
         }
         break;
-    case 3:
+    case HEAD_STACK_ATTACK_SHOOT:
         if (entity->animStep == 2 && entity->animTimer == 0)
         {
             spawned = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadStackProjectile_Update);
@@ -377,10 +409,10 @@ void HeadStackSegment_UpdateAttack(struct EwramData_EntityData *entity)
         if (entity->animFlags & 4)
         {
             entity->timer = 0x20;
-            entity->subState = 4;
+            entity->subState = HEAD_STACK_ATTACK_WAIT;
         }
         break;
-    case 4:
+    case HEAD_STACK_ATTACK_WAIT:
         if (entity->timer != 0)
         {
             entity->timer--;
@@ -396,32 +428,32 @@ void HeadStackSegment_UpdateAttack(struct EwramData_EntityData *entity)
         if (entity->flipX != dx)
         {
             Anim_StartIndexed(entity, 2, 0, 0);
-            entity->subState = 5;
+            entity->subState = HEAD_STACK_ATTACK_TURN;
         }
         else
         {
             Anim_StartIndexed(entity, 0, 0, 1);
-            entity->subState = 6;
+            entity->subState = HEAD_STACK_ATTACK_COOLDOWN;
             entity->timer = 0x80;
         }
         break;
-    case 5:
+    case HEAD_STACK_ATTACK_TURN:
         if (entity->animFlags & 4)
         {
             entity->flipX ^= 1;
-            entity->state = 0;
+            entity->state = HEAD_STACK_SEGMENT_STATE_WAIT;
             entity->stage = 0;
             entity->subState = 0;
             Anim_StartIndexed(entity, 0, 0, 1);
         }
         break;
-    case 6:
+    case HEAD_STACK_ATTACK_COOLDOWN:
         if (entity->timer != 0)
         {
             entity->timer--;
             break;
         }
-        entity->state = 0;
+        entity->state = HEAD_STACK_SEGMENT_STATE_WAIT;
         entity->stage = 0;
         entity->subState = 0;
         break;
@@ -440,7 +472,7 @@ s32 HeadStackSegment_UpdateDeath(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-    case 0:
+    case HEAD_STACK_DEATH_START:
         PlaySong(0x6B);
         for (i = info->lastDebrisFrame; i >= info->firstDebrisFrame; i--)
         {
@@ -461,9 +493,9 @@ s32 HeadStackSegment_UpdateDeath(struct EwramData_EntityData *entity)
             }
         }
         entity->timer = 8;
-        entity->subState = 1;
+        entity->subState = HEAD_STACK_DEATH_HIDE;
         break;
-    case 1:
+    case HEAD_STACK_DEATH_HIDE:
         entity->hidden = 1;
         if (entity->timer == 0)
             return 1;
@@ -535,7 +567,7 @@ void HeadStackSegment_Update(struct EwramData_EntityData *entity)
     struct HitResult result;
     struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
 
-    if (entity->state != 2)
+    if (entity->state != HEAD_STACK_SEGMENT_STATE_DEATH)
     {
         if (owner->ext.headStack.onScreen == 0)
             return;
@@ -543,36 +575,36 @@ void HeadStackSegment_Update(struct EwramData_EntityData *entity)
     }
     if (Enemy_IsStunned(entity) != 0)
     {
-        if (entity->state != 2)
+        if (entity->state != HEAD_STACK_SEGMENT_STATE_DEATH)
             Hit_CheckWithPlayer(&result, entity);
         return;
     }
     switch (entity->state)
     {
-    case 0:
+    case HEAD_STACK_SEGMENT_STATE_WAIT:
         if (entity->subState == 0
             && Target_IsInRect((s16)(entity->posX.part16.integer - 0x50), (s16)(entity->posY.part16.integer - 0x3C), 0xA0, 0x78))
         {
-            entity->state = 1;
+            entity->state = HEAD_STACK_SEGMENT_STATE_ATTACK;
             entity->stage = 0;
             entity->subState = 0;
         }
         break;
-    case 1:
+    case HEAD_STACK_SEGMENT_STATE_ATTACK:
         HeadStackSegment_UpdateAttack(entity);
         break;
-    case 2:
+    case HEAD_STACK_SEGMENT_STATE_DEATH:
         if (HeadStackSegment_UpdateDeath(entity) != 0)
         {
             EntityDelete(entity);
             return;
         }
         break;
-    case 3:
+    case HEAD_STACK_SEGMENT_STATE_PREVIEW:
         Anim_Update(entity);
         return;
     }
-    if (entity->state != 2)
+    if (entity->state != HEAD_STACK_SEGMENT_STATE_DEATH)
         Hit_CheckWithPlayer(&result, entity);
     Anim_Update(entity);
 }
@@ -653,11 +685,11 @@ body:
         child->scrollWithBg = 1;
         if (gEwramData->gameState.bestiaryPreview)
         {
-            child->state = 3;
+            child->state = HEAD_STACK_SEGMENT_STATE_PREVIEW;
         }
         else
         {
-            child->state = 0;
+            child->state = HEAD_STACK_SEGMENT_STATE_WAIT;
             Hit_Enable(child, 8, Enemy_OnContact, HeadStackSegment_OnHit);
             HitBox_SetAttackRaw(child, HITBOX(-14, -20, 28, 20));
             HitBox_SetBodyRaw(child, HITBOX(-14, -20, 28, 20));
@@ -712,7 +744,7 @@ void HeadStack_Update(struct EwramData_EntityData *entity)
         {
             struct EwramData_EntityData *e = &gEwramData->entityData[*slot];
 
-            if (e->state == 2)
+            if (e->state == HEAD_STACK_SEGMENT_STATE_DEATH)
                 *slot = 0;
             else if (!found)
             {
@@ -735,7 +767,7 @@ void HeadStackSegment_OnHit(struct EwramData_EntityData *entity, s32 attacker, u
     {
         Enemy_DropRewards(entity);
         entity->palette = entity->basePalette;
-        entity->state = 2;
+        entity->state = HEAD_STACK_SEGMENT_STATE_DEATH;
         entity->stage = 0;
         entity->subState = 0;
     }

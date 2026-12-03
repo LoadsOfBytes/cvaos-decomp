@@ -23,6 +23,27 @@
 #include "entity_motion.h"
 #include "constants/songs.h"
 
+/* entity->subState of Arachne_UpdateWalk */
+enum {
+    ARACHNE_WALK_WAIT_FOR_TARGET = 0,
+    ARACHNE_WALK_FORWARD = 1,
+    ARACHNE_WALK_BACKWARD = 2,
+};
+
+/* entity->subState of Arachne_UpdateAttack */
+enum {
+    ARACHNE_ATTACK_START = 0,
+    ARACHNE_ATTACK_REAR_UP = 1,
+    ARACHNE_ATTACK_BEAM = 2,
+    ARACHNE_ATTACK_RETURN_TO_REAR_UP = 10,
+};
+
+/* States of ArachneLegs (entity->state). */
+enum {
+    ARACHNE_LEGS_STATE_INIT = 0,
+    ARACHNE_LEGS_STATE_ACTIVE = 1,
+};
+
 static inline s32 AddOffset(s32 pos, s32 offset)
 {
     return pos + offset;
@@ -67,7 +88,7 @@ void EnemyArachneUpdate(struct EwramData_EntityData *entity)
         Hit_CheckWithPlayer(&result,entity);
         return;
     }
-    if(entity->hitFlashTimer && entity->state!=3 && entity->state != ARACHNE_STATE_DEATH)
+    if(entity->hitFlashTimer && entity->state!=ARACHNE_STATE_RECOIL && entity->state != ARACHNE_STATE_DEATH)
     {
         Hit_CheckWithPlayer(&result,entity);
         return;
@@ -158,22 +179,22 @@ void Arachne_UpdateWalk(struct EwramData_EntityData *entity)
     u32 flipped;
     switch(state)
     {
-    case 0:
+    case ARACHNE_WALK_WAIT_FOR_TARGET:
         entity->flipX=Entity_IsTargetRight(entity);
         if(Target_IsInRect((s16)(entity->posX.part16.integer-80),(s16)(entity->posY.part16.integer-80),160,160) || Enemy_IsDamaged(entity))
         {
-            entity->subState=1; entity->ext.arachne.gait=1;
+            entity->subState=ARACHNE_WALK_FORWARD; entity->ext.arachne.gait=1;
             entity->ext.arachne.walkPhase=state;
             entity->ext.arachne.walkSpeed=state;
             entity->velX.whole=state;
             entity->timer=state;
             if(Target_IsInRect((s16)(entity->posX.part16.integer-60),(s16)(entity->posY.part16.integer-80),120,160))
-            { entity->ext.arachne.gait=2; entity->subState=2; }
+            { entity->ext.arachne.gait=2; entity->subState=ARACHNE_WALK_BACKWARD; }
             else if(Target_IsInRect((s16)(entity->posX.part16.integer-100),(s16)(entity->posY.part16.integer-80),200,160)) { entity->velY.whole=0x10000; entity->accelY.whole=0x2800; return; }
-            else { entity->ext.arachne.gait=1; entity->subState=1; }
+            else { entity->ext.arachne.gait=1; entity->subState=ARACHNE_WALK_FORWARD; }
         }
         break;
-    case 1:
+    case ARACHNE_WALK_FORWARD:
     {
         s32 target;
         u32 random;
@@ -191,9 +212,9 @@ void Arachne_UpdateWalk(struct EwramData_EntityData *entity)
         Entity_MoveWithCollision(entity,0x10000,-0x200000,0x80000,12);
         target=Target_IsInRect((s16)(entity->posX.part16.integer-60),(s16)(entity->posY.part16.integer-80),120,160);
         if(target)
-        { entity->ext.arachne.gait=2; entity->subState=2; entity->timer=0; entity->velY.whole=0x10000; entity->accelY.whole=0x2800; return; }
+        { entity->ext.arachne.gait=2; entity->subState=ARACHNE_WALK_BACKWARD; entity->timer=0; entity->velY.whole=0x10000; entity->accelY.whole=0x2800; return; }
         if(Entity_ClampXToRoom(entity,1))
-        { entity->ext.arachne.gait=2; entity->subState=2; entity->timer=target; entity->velY.whole=0x10000; entity->accelY.whole=0x2800; return; }
+        { entity->ext.arachne.gait=2; entity->subState=ARACHNE_WALK_BACKWARD; entity->timer=target; entity->velY.whole=0x10000; entity->accelY.whole=0x2800; return; }
         if(entity->ext.arachne.wait) entity->ext.arachne.wait--;
         else
         {
@@ -203,7 +224,7 @@ void Arachne_UpdateWalk(struct EwramData_EntityData *entity)
         }
         break;
     }
-    case 2:
+    case ARACHNE_WALK_BACKWARD:
     {
         u32 random;
         if(entity->ext.arachne.walkSpeed>-0x10000) entity->ext.arachne.walkSpeed-=0x2000;
@@ -219,7 +240,7 @@ void Arachne_UpdateWalk(struct EwramData_EntityData *entity)
         else if(entity->velX.whole>=0x8000)entity->accelX.whole=flipped;
         if((Entity_MoveWithCollision(entity,0x10000,-0x200000,0x80000,12)&3) ||
             !Target_IsInRect((s16)(entity->posX.part16.integer-100),(s16)(entity->posY.part16.integer-80),200,160) || Entity_ClampXToRoom(entity,1))
-        { entity->ext.arachne.gait=1; entity->subState=1; entity->timer=0;
+        { entity->ext.arachne.gait=1; entity->subState=ARACHNE_WALK_FORWARD; entity->timer=0;
             entity->velY.whole=0x10000;
             entity->accelY.whole=0x2800;
             return;
@@ -228,7 +249,7 @@ void Arachne_UpdateWalk(struct EwramData_EntityData *entity)
         {
             random=RandomNumberGenerator()&31;
             if(!random && Target_IsInRect((s16)(entity->posX.part16.integer-80),(s16)(entity->posY.part16.integer-80),160,160))
-            { entity->ext.arachne.gait=3; entity->state = ARACHNE_STATE_ATTACK; entity->subState=10; entity->timer=random; }
+            { entity->ext.arachne.gait=3; entity->state = ARACHNE_STATE_ATTACK; entity->subState=ARACHNE_ATTACK_RETURN_TO_REAR_UP; entity->timer=random; }
         }
         else entity->ext.arachne.wait--;
         break;
@@ -268,7 +289,7 @@ void Arachne_UpdateAttack(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-    case 0:
+    case ARACHNE_ATTACK_START:
         HOVER(entity)
         if (entity->timer++ > 7)
         {
@@ -277,7 +298,7 @@ void Arachne_UpdateAttack(struct EwramData_EntityData *entity)
             Anim_StartIndexed(entity, 1, 0, 0);
         }
         break;
-    case 1:
+    case ARACHNE_ATTACK_REAR_UP:
         if (*(ENTITY_RENDER_FLAGS_HIGH_ADDRESS(entity)) & 1)
         {
             entity->timer = 0;
@@ -290,7 +311,7 @@ void Arachne_UpdateAttack(struct EwramData_EntityData *entity)
             Sound_PlayTracked(0x82);
         }
         break;
-    case 2:
+    case ARACHNE_ATTACK_BEAM:
     {
         s32 x, y;
         struct EwramData_EntityData *p;
@@ -379,7 +400,7 @@ void Arachne_UpdateAttack(struct EwramData_EntityData *entity)
         if (entity->timer > 0x3B)
         {
             entity->state = ARACHNE_STATE_WALK;
-            entity->subState = 1;
+            entity->subState = ARACHNE_WALK_FORWARD;
             entity->timer = 0;
             entity->ext.arachne.wait = (RandomNumberGenerator() % 64) + 0x3C;
             entity->velX.whole = 0;
@@ -391,12 +412,12 @@ void Arachne_UpdateAttack(struct EwramData_EntityData *entity)
         }
         break;
     }
-    case 10:
+    case ARACHNE_ATTACK_RETURN_TO_REAR_UP:
         HOVER(entity)
         if (entity->timer++ > 7)
         {
             entity->timer = 0;
-            entity->subState = 1;
+            entity->subState = ARACHNE_ATTACK_REAR_UP;
             Anim_StartIndexed(entity, 1, 0, 0);
         }
         break;
@@ -438,7 +459,7 @@ void Arachne_UpdateRecoil(struct EwramData_EntityData *entity)
         {
             entity->ext.arachne.gait=1;
             entity->state = ARACHNE_STATE_WALK;
-            entity->subState=1;
+            entity->subState=ARACHNE_WALK_FORWARD;
             entity->velY.whole=0x10000;
             entity->accelY.whole=0x2800;
             Anim_StartIndexed(entity,0,0,1);
@@ -491,7 +512,7 @@ void Arachne_OnHit(struct EwramData_EntityData *entity,struct EwramData_EntityDa
         entity->state = ARACHNE_STATE_DEATH;
         entity->subState=0;
     }
-    else if(entity->state!=1 && (attack->type == 3 || attack->type == 4))
+    else if(entity->state!=ARACHNE_STATE_ATTACK && (attack->type == 3 || attack->type == 4))
     {
         Anim_StartIndexed(entity,3,0,0);
         entity->state = ARACHNE_STATE_RECOIL;
@@ -517,7 +538,7 @@ void ArachneLegs_Update(struct EwramData_EntityData *entity)
     s8 *ownerGait;
     s8 *index;
     memcpy(frames,sArachneLegsFrames,36);
-    if(entity->state==0)
+    if(entity->state==ARACHNE_LEGS_STATE_INIT)
     {
         if(owner && owner->updateFunc && owner->enemyId==ENEMY_ID_ARACHNE)
         {
@@ -576,7 +597,7 @@ void ArachneLegs_Update(struct EwramData_EntityData *entity)
             }
             index=&entity->ext.arachne.legIndex;
             if(*index&1) entity->animFrame+=4;
-            if(owner->state==2) { entity->state=1; entity->subState=0; entity->timer=90; }
+            if(owner->state==ARACHNE_STATE_DEATH) { entity->state=ARACHNE_LEGS_STATE_ACTIVE; entity->subState=0; entity->timer=90; }
             return;
         }
         EntityDelete(entity);

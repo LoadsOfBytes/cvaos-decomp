@@ -27,12 +27,27 @@
 #include "bg_and_collision.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "constants/entity_states.h"
 
 void Effect_DrawAtOffsetPair(struct EwramData_EntityData *);
 void Effect_DrawPlayerFlash(struct EwramData_EntityData *entity);
 void Effect_UpdateDelayedParticle(struct EwramData_EntityData *);
 s32 Pickup_TrySpawnOnHit(struct EwramData_EntityData *entity, s32 offsetY, u8 kind, s32 amount);
 void PickupSource_LoadIcon(s32);
+
+/* States of Afterimage (entity->state). */
+enum {
+    AFTERIMAGE_STATE_INIT = 0,
+    AFTERIMAGE_STATE_DELAY = 1,
+    AFTERIMAGE_STATE_ACTIVE = 2,
+    AFTERIMAGE_STATE_END = 3,
+};
+
+/* States of PickupSource (entity->state). */
+enum {
+    PICKUP_SOURCE_STATE_INTACT = 0,
+    PICKUP_SOURCE_STATE_BROKEN = 1,
+};
 
 /**
  * @brief Initialize a table-selected frame, random secondary draw offset and
@@ -43,7 +58,7 @@ void Effect_UpdateTimedDoubleParticle(struct EwramData_EntityData *entity)
     struct ParticleAnimEntry *info = &sParticleAnimEntries[entity->ext.particleTable.index];
     switch (entity->state)
     {
-    case 0:
+    case OBJ_STATE_INIT:
     {
         s32 graphics = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(entity, sCommonObjectSpriteSheet, graphics, entity->palette);
@@ -53,11 +68,11 @@ void Effect_UpdateTimedDoubleParticle(struct EwramData_EntityData *entity)
         entity->animFrame = info->frame;
         entity->velY.whole = -0x10000;
         entity->timer = info->life;
-        entity->state = 1;
+        entity->state = OBJ_STATE_ACTIVE;
         entity->scrollWithBg = 1;
         break;
     }
-    case 1:
+    case OBJ_STATE_ACTIVE:
         entity->posX.whole += entity->velX.whole;
         entity->posY.whole += entity->velY.whole;
         entity->velX.whole += entity->accelX.whole;
@@ -77,17 +92,17 @@ void Effect_UpdateTableAnimation(struct EwramData_EntityData *entity)
     struct ParticleAnimEntry *info = &sParticleAnimEntries[entity->ext.particleTable.index];
     switch (entity->state)
     {
-    case 0:
+    case OBJ_STATE_INIT:
     {
         s32 graphics = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(entity, sCommonObjectSpriteSheet, graphics, entity->palette);
         Anim_Start(entity, info->anim, 0, 0);
         entity->drawFunc = Sprite_DrawEntity;
-        entity->state = 1;
+        entity->state = OBJ_STATE_ACTIVE;
         entity->scrollWithBg = 1;
         break;
     }
-    case 1:
+    case OBJ_STATE_ACTIVE:
         entity->posX.whole += entity->velX.whole;
         entity->posY.whole += entity->velY.whole;
         entity->velX.whole += entity->accelX.whole;
@@ -113,7 +128,7 @@ void Effect_UpdateAttachedAnimation(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case 0:
+    case OBJ_STATE_INIT:
     {
         s32 graphics;
         PlaySong(0xBF);
@@ -124,7 +139,7 @@ void Effect_UpdateAttachedAnimation(struct EwramData_EntityData *entity)
         entity->scrollWithBg = 1;
         entity->state++;
     }
-    case 1:
+    case OBJ_STATE_ACTIVE:
         entity->posX.whole = parent->posX.whole + entity->accelX.whole;
         entity->posY.whole = parent->posY.whole + entity->accelY.whole;
         break;
@@ -403,17 +418,17 @@ void Afterimage_Update(struct EwramData_EntityData *entity)
     s32 i;
     struct BgLayerState *bg;
     if (!owner || !owner->updateFunc || ((entity->ext.afterimage.flags & 0x20) && (s16)owner->hp <= 0))
-        entity->state = 3;
+        entity->state = AFTERIMAGE_STATE_END;
     switch (entity->state)
     {
-    case 0:
+    case AFTERIMAGE_STATE_INIT:
         if (entity->ext.afterimage.delay != 0)
-            entity->state = 1;
+            entity->state = AFTERIMAGE_STATE_DELAY;
         else
-            entity->state = 2;
+            entity->state = AFTERIMAGE_STATE_ACTIVE;
         entity->drawFunc = Sprite_DrawEntity;
         break;
-    case 1:
+    case AFTERIMAGE_STATE_DELAY:
         if (entity->ext.afterimage.delay)
             entity->ext.afterimage.delay--;
         else
@@ -423,7 +438,7 @@ void Afterimage_Update(struct EwramData_EntityData *entity)
             return;
         }
         break;
-    case 3:
+    case AFTERIMAGE_STATE_END:
         Heap_Free(entity->ext.afterimage.history.ptr);
         EntityDelete(entity);
         return;
@@ -445,7 +460,7 @@ void Afterimage_Update(struct EwramData_EntityData *entity)
     {
         if (entity->subState == 0 || --entity->subState == 0)
         {
-            entity->state = 3;
+            entity->state = AFTERIMAGE_STATE_END;
             return;
         }
     }
@@ -647,10 +662,10 @@ s32 SoulAcquisition_CreateEffect(s32 kind)
  */
 void Effect_UpdateSharedAnimation(struct EwramData_EntityData *entity)
 {
-    if (entity->state == 0)
+    if (entity->state == OBJ_STATE_INIT)
     {
         entity->drawFunc = Sprite_DrawEntity;
-        entity->state = 1;
+        entity->state = OBJ_STATE_ACTIVE;
     }
     entity->posX.whole += entity->velX.whole;
     entity->velX.whole += entity->accelX.whole;
@@ -728,7 +743,7 @@ struct EwramData_EntityData *Effect_CreateSharedFrame(s32 x, s32 y, s32 frame, u
 void Entity_EndIfActive(struct EwramData_EntityData *entity)
 {
     if (entity->updateFunc != NULL)
-        entity->state = 3;
+        entity->state = AFTERIMAGE_STATE_END;
 }
 
 /**
@@ -751,7 +766,7 @@ void Effect_DrawAtOffsetPair(struct EwramData_EntityData *entity)
  */
 void Effect_UpdateDelayedParticle(struct EwramData_EntityData *entity)
 {
-    if (entity->state == 0)
+    if (entity->state == OBJ_STATE_INIT)
     {
         entity->hidden = 1;
         if (entity->timer != 0)
@@ -781,7 +796,7 @@ void PickupSource_Update(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-        case 0:
+        case PICKUP_SOURCE_STATE_INTACT:
             entity->hidden = 0;
             if (Pickup_TrySpawnOnHit(entity, 0, entity->enemyId, entity->spawnParam1) != 0)
             {
@@ -791,7 +806,7 @@ void PickupSource_Update(struct EwramData_EntityData *entity)
                 entity->state++;
             }
             break;
-        case 1:
+        case PICKUP_SOURCE_STATE_BROKEN:
             if (entity->timer > 0x1E && (entity->timer & 3) == 0)
                 Effect_SpawnRandom(entity->posX.whole, entity->posY.whole, 0x80000, 0x80000, entity->spriteLayer - 1);
             if (--entity->timer == 0xFF)

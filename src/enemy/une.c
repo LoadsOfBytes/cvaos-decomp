@@ -31,7 +31,20 @@ void UneDebris_Update(struct EwramData_EntityData *);
 enum {
     UNE_STATE_GROW = 0,
     UNE_STATE_IDLE = 1,
+    UNE_STATE_DEATH = 2,
+    UNE_STATE_SPAWNER = 3,
     UNE_STATE_ANIM_ONLY = 4,
+};
+
+/* entity->subState of Une_UpdateGrow */
+enum {
+    UNE_GROW_FALL = 0,
+    UNE_GROW_SPROUT = 1,
+    UNE_GROW_GROW = 2,
+    UNE_GROW_WAIT_TO_SPREAD = 3,
+    UNE_GROW_SPREAD = 4,
+    UNE_GROW_WITHER = 5,
+    UNE_GROW_FALL_CHILD = 10,
 };
 
 /**
@@ -47,9 +60,9 @@ void EnemyUneUpdate(struct EwramData_EntityData *entity)
     struct HitResult result;
     struct EwramData_EntityData *parent;
 
-    if (entity->state != 3)
+    if (entity->state != UNE_STATE_SPAWNER)
     {
-        if (entity->state != 2 && Entity_IsInRect(entity, -16, 0, 272, 176))
+        if (entity->state != UNE_STATE_DEATH && Entity_IsInRect(entity, -16, 0, 272, 176))
             Player_TrackEntity(entity);
         if (EntityIsOutsideScreen(entity, 4))
             entity->hidden = 1;
@@ -57,13 +70,13 @@ void EnemyUneUpdate(struct EwramData_EntityData *entity)
             entity->hidden = 0;
         if (Entity_IsOutsideRoomMap(entity))
         {
-            entity->state = 2;
+            entity->state = UNE_STATE_DEATH;
             entity->timer = 1;
         }
     }
     if (Enemy_IsStunned(entity))
     {
-        if (entity->state != 2)
+        if (entity->state != UNE_STATE_DEATH)
             Hit_CheckWithPlayer(&result, entity);
         return;
     }
@@ -75,7 +88,7 @@ void EnemyUneUpdate(struct EwramData_EntityData *entity)
     case UNE_STATE_IDLE:
         Une_UpdateIdle(entity);
         break;
-    case 2:
+    case UNE_STATE_DEATH:
         entity->hidden = Entity_GetVisibilityPattern(entity->timer);
         if ((s8)--entity->timer <= 0)
             entity->deleteRequested = 1;
@@ -87,7 +100,7 @@ void EnemyUneUpdate(struct EwramData_EntityData *entity)
                 parent->ext.uneSpawner.count--;
         }
         break;
-    case 3:
+    case UNE_STATE_SPAWNER:
         if (entity->ext.uneSpawner.count == 0)
             entity->deleteRequested = 1;
         break;
@@ -132,7 +145,7 @@ void EnemyUneCreate(struct EwramData_EntityData *entity)
         Entity_SnapToGround(entity);
         if (entity->spawnParam1 != 0)
         {
-            entity->state = 3;
+            entity->state = UNE_STATE_SPAWNER;
             entity->hidden = 1;
             entity->hit.flags |= HIT_NO_DAMAGE;
             entity->hit.flags |= HIT_NO_ATTACK;
@@ -185,8 +198,8 @@ void Une_UpdateGrow(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-    case 0:
-    case 10:
+    case UNE_GROW_FALL:
+    case UNE_GROW_FALL_CHILD:
         if (entity->accelY.whole)
         {
             res = Entity_MoveWithPointCollision(entity, 0x10000, -0x80000);
@@ -204,9 +217,9 @@ void Une_UpdateGrow(struct EwramData_EntityData *entity)
         entity->velX.whole = 0;
         entity->velY.whole = 0x10000;
         entity->accelY.whole = 0;
-        if (entity->subState == 10)
+        if (entity->subState == UNE_GROW_FALL_CHILD)
         {
-            entity->subState = 1;
+            entity->subState = UNE_GROW_SPROUT;
             Anim_StartIndexed(entity, 1, 0, 0);
             entity->animDone = 0;
         }
@@ -218,7 +231,7 @@ void Une_UpdateGrow(struct EwramData_EntityData *entity)
         }
         entity->ext.une.spreadTimer = RandomNumberGenerator() % 200 + 0x118;
         break;
-    case 1:
+    case UNE_GROW_SPROUT:
         if (entity->animDone)
         {
             Anim_StartIndexed(entity, 2, 0, 0);
@@ -226,7 +239,7 @@ void Une_UpdateGrow(struct EwramData_EntityData *entity)
             entity->animDone = 0;
         }
         break;
-    case 2:
+    case UNE_GROW_GROW:
         if (entity->animDone)
         {
             Anim_StartIndexed(entity, 3, 0, 1);
@@ -237,7 +250,7 @@ void Une_UpdateGrow(struct EwramData_EntityData *entity)
                 entity->timer = 10;
         }
         break;
-    case 3:
+    case UNE_GROW_WAIT_TO_SPREAD:
         t = entity->timer--;
         if (t == 0)
         {
@@ -258,7 +271,7 @@ void Une_UpdateGrow(struct EwramData_EntityData *entity)
             break;
         if ((s32)parent->ext.uneSpawner.count >= parent->spawnParam0)
         {
-            entity->subState = 5;
+            entity->subState = UNE_GROW_WITHER;
             Anim_StartIndexed(entity, 5, 0, 0);
             entity->animDone = 0;
         }
@@ -267,11 +280,11 @@ void Une_UpdateGrow(struct EwramData_EntityData *entity)
             entity->ext.une.spreadTimer = 0x8C;
         }
         break;
-    case 4:
+    case UNE_GROW_SPREAD:
         if (entity->timer++ > 0x1D)
         {
             entity->timer = RandomNumberGenerator() % 40 + 100;
-            entity->subState = 3;
+            entity->subState = UNE_GROW_WAIT_TO_SPREAD;
         }
         if (entity->timer == 0xF)
         {
@@ -295,7 +308,7 @@ void Une_UpdateGrow(struct EwramData_EntityData *entity)
                 child->velY.whole = -0x30000 - (RandomNumberGenerator() & 0x1FFFF);
                 child->accelX.whole = 0;
                 child->accelY.whole = 0x2800;
-                child->subState = 10;
+                child->subState = UNE_GROW_FALL_CHILD;
                 child->ext.une.spawner = parent;
                 parent->ext.uneSpawner.count++;
                 child->ext.une.original = 0;
@@ -314,10 +327,10 @@ void Une_UpdateGrow(struct EwramData_EntityData *entity)
             Une_SpawnDebris(entity->posX.whole, entity->posY.whole, vx, vy, entity->spriteLayer - 1);
         }
         break;
-    case 5:
+    case UNE_GROW_WITHER:
         if (entity->animDone)
         {
-            entity->state = 2;
+            entity->state = UNE_STATE_DEATH;
             entity->timer = 1;
         }
         break;
@@ -341,7 +354,7 @@ void Une_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData 
         Enemy_DropRewards(entity);
         entity->palette = entity->basePalette;
         entity->timer = 0x28;
-        entity->state = 2;
+        entity->state = UNE_STATE_DEATH;
         entity->subState = 0;
     }
 }

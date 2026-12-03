@@ -1,8 +1,8 @@
 # Contributing
 
-Thank you for your interest. This is an unofficial, AI-assisted fork of
+Thank you for your interest. This is an independent, AI-assisted project based on
 [testyourmine/cvaos](https://github.com/testyourmine/cvaos). Contributions here are
-**not** contributions to upstream, and nothing from this fork should be submitted
+**not** contributions to upstream, and nothing from this repository should be submitted
 upstream (the upstream project does not accept AI-generated code).
 
 ## Rules for pull requests

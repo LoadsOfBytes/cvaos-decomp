@@ -493,7 +493,7 @@ void Witch_UpdateWait(struct EwramData_EntityData *entity)
             left = 1;
         if (facing == left
             && (RandomNumberGenerator() & 2)
-            && ABS((s16)Target_GetPixelY(entity) - ({ s32 t_ = entity->posY.part16.integer + 0x30; t_; })) < 0x20)
+            && ABS((s16)Target_GetPixelY(entity) - 0x30 - entity->posY.part16.integer) < 0x20)
         {
             entity->state = WITCH_STATE_CHARGE;
             entity->stage = 0;

@@ -30,6 +30,12 @@
 #include "soul_skill_inline.h"
 #include "constants/hit_flags.h"
 
+/* Random offset in [-range / 2, range / 2); range is a power of two. */
+static inline s32 RandomSpread(s32 range)
+{
+    return (RandomNumberGenerator() & (range - 1)) - range / 2;
+}
+
 /* Red soul skill parameters (sRedSoulShotInfo, 0x18 bytes, indexed by the
  * soul's parameter). */
 struct RedSoulShotInfo {
@@ -325,8 +331,7 @@ void Skill_Skeleton_ZombieSoldier_RockArmor_WaiterSkeleton_GiantSkeleton_BomberA
             {
                 struct EwramData_EntityData *debris;
 
-                debris = Effect_SpawnShared(entity->posX.whole + ({ s32 t = (RandomNumberGenerator() & 0x7FFFF) + -0x40000; t; }),
-                                      /* -k: offset reloaded from the pool */ entity->posY.whole + ({ s32 t = (RandomNumberGenerator() & 0x7FFFF) + ({ s32 k = 0x40000; -k; }); t; }), 4, 6);
+                debris = Effect_SpawnShared(entity->posX.whole + RandomSpread(0x80000), entity->posY.whole + RandomSpread(0x80000), 4, 6);
                 if (debris != NULL)
                     debris->accelY.whole = (RandomNumberGenerator() & 0x3FF) + -0x1A00;
             }
@@ -412,9 +417,9 @@ void Skill_Skeleton_ZombieSoldier_RockArmor_WaiterSkeleton_GiantSkeleton_BomberA
 
                     if (bone == NULL)
                         break;
-                    { s32 t = (RandomNumberGenerator() & 7) - 4; bone->posX.part16.integer += t; }
-                    { s32 t = (RandomNumberGenerator() & 7) - 4; bone->posY.part16.integer += t; }
-                    bone->velX.whole = ({ s32 t = (RandomNumberGenerator() & 0xFF) - 0x80; -entity->velX.whole / 2 + (t << 9); });
+                    bone->posX.part16.integer += RandomSpread(8);
+                    bone->posY.part16.integer += RandomSpread(8);
+                    bone->velX.whole = -entity->velX.whole / 2 + (RandomSpread(0x100) << 9);
                     bone->velY.whole = RandomNumberGenerator() | 0xFFFF8000;
                     bone->accelY.whole = 0x4000;
                     bone->posX.whole = entity->posX.whole;
@@ -1606,19 +1611,7 @@ void SkillKillerFishUse(struct EwramData_EntityData *entity)
         EntityAccelerateAndMove(entity, 0x80000);
         entity->timer++;
         if ((entity->timer & 3) == 0)
-        {
-            s32 x, y;
-            {
-                s32 d = (RandomNumberGenerator() & 0x7FFFF) - 0x40000;
-                x = entity->posX.whole + d;
-            }
-            {
-                /* -k keeps the offset out of CSE (reloaded from the pool as in the original) */
-                s32 d = (RandomNumberGenerator() & 0x7FFFF) + ({ s32 k = 0x40000; -k; });
-                y = entity->posY.whole + d;
-            }
-            Effect_SpawnShared(x, y, 0, 7);
-        }
+        Effect_SpawnShared(entity->posX.whole + RandomSpread(0x80000), entity->posY.whole + RandomSpread(0x80000), 0, 7);
         break;
     case 3:
     {
@@ -2290,9 +2283,9 @@ void SkillArachneUse(struct EwramData_EntityData *entity)
 
             if (bone == NULL)
                 break;
-            { s32 t = (RandomNumberGenerator() & 7) - 4; bone->posX.part16.integer += t; }
-            { s32 t = (RandomNumberGenerator() & 7) - 4; bone->posY.part16.integer += t; }
-            bone->velX.whole = ({ s32 t = (RandomNumberGenerator() & 0xFF) - 0x80; -entity->velX.whole / 2 + (t << 9); });
+            bone->posX.part16.integer += RandomSpread(8);
+            bone->posY.part16.integer += RandomSpread(8);
+            bone->velX.whole = -entity->velX.whole / 2 + (RandomSpread(0x100) << 9);
             bone->velY.whole = RandomNumberGenerator() | 0xFFFF8000;
             bone->accelY.whole = 0x4000;
             bone->posX.whole = entity->posX.whole;
@@ -2623,7 +2616,7 @@ void SkillFleamanUse(struct EwramData_EntityData *entity)
             if (RandomNumberGenerator() & 3)
                 entity->velY.whole = -0x10000;
             else
-                entity->velY.whole = (RandomNumberGenerator() & 0xFFFF) + ({ s32 k = 0x50000; -k; });
+                entity->velY.whole = RandomSpread(0x10000) - 0x48000;
         }
         if (entity->timer != 0)
         {
@@ -2637,19 +2630,7 @@ void SkillFleamanUse(struct EwramData_EntityData *entity)
         break;
     case 2:
         if (!(entity->timer & 3))
-        {
-            s32 x, y;
-            {
-                s32 d = (RandomNumberGenerator() & 0x7FFFF) - 0x40000;
-                x = entity->posX.whole + d;
-            }
-            {
-                /* -k keeps the offset out of CSE (reloaded from the pool as in the original) */
-                s32 d = (RandomNumberGenerator() & 0x7FFFF) + ({ s32 k = 0x40000; -k; });
-                y = entity->posY.whole + d;
-            }
-            Effect_SpawnShared(x, y, 0, 7);
-        }
+        Effect_SpawnShared(entity->posX.whole + RandomSpread(0x80000), entity->posY.whole + RandomSpread(0x80000), 0, 7);
         Anim_Update(entity);
         if (entity->timer == 0)
         {

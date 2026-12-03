@@ -771,13 +771,13 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
                             if (d > 0) e->ext.manticoreTail.link.value -= 0x40;
                             else e->ext.manticoreTail.link.value += 0x40;
                         }
-                        if (e->flipX) { t = e->ext.manticoreTail.timer; angle = ({ s32 a_ = -0x2000 - ((~t & 7) << 9); a_; }) - e->ext.manticoreTail.link.value; }
-                        else { t = e->ext.manticoreTail.timer; angle = e->ext.manticoreTail.link.value + ({ s32 a_ = ((~t & 7) << 9) + 0x12000; a_; }); }
+                        if (e->flipX) { t = e->ext.manticoreTail.timer; angle = -0x2000 - e->ext.manticoreTail.link.value - ((~t & 7) << 9); }
+                        else { t = e->ext.manticoreTail.timer; angle = 0x12000 + e->ext.manticoreTail.link.value + ((~t & 7) << 9); }
                     }
                     else
                     {
-                        if (e->flipX) { angle = ({ s32 a_ = -0x2000 - ((t & 7) << 9); a_; }) - e->ext.manticoreTail.link.value; }
-                        else { angle = e->ext.manticoreTail.link.value + ({ s32 a_ = ((t & 7) << 9) + 0x12000; a_; }); }
+                        if (e->flipX) angle = -0x2000 - e->ext.manticoreTail.link.value - ((t & 7) << 9);
+                        else angle = 0x12000 + e->ext.manticoreTail.link.value + ((t & 7) << 9);
                     }
                     e->velY.whole = angle;
                     if ((u8)t > 0x1F)

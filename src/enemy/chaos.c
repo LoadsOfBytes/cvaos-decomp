@@ -2939,8 +2939,8 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                 EntityMove(e);
                 e->timer++;
                 e->ext.chaosSnake.timer++;
-                ox = (u8)e->posX.part16.integer - ({ s32 t_ = (s8)ox; t_; });
-                oy = (u8)e->posY.part16.integer - ({ s32 t_ = (s8)oy; t_; });
+                ox = (s8)e->posX.part16.integer - (s8)ox;
+                oy = (s8)e->posY.part16.integer - (s8)oy;
                 SHIFT_TRAIL(trail);
                 trail[0] = ox;
                 trail[1] = oy;

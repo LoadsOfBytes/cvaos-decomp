@@ -28,6 +28,14 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 
+static inline s32 GetRoomY(struct BgLayerState *camera, struct EwramData_EntityData *entity)
+{
+    s32 y = (u16)camera->yPos.part16.integer;
+
+    y += (u16)entity->posY.part16.integer;
+    return (s16)y;
+}
+
 void Stolas_UpdateMove(struct EwramData_EntityData *entity);
 void Stolas_UpdateAttack(struct EwramData_EntityData *entity);
 void Stolas_SpawnDebris(struct EwramData_EntityData *entity, s32 x, s32 y, s32 vx, s32 vy);
@@ -410,13 +418,7 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
                             x = camera->xPos.part16.integer + *entityX + distance;
                         else
                             x = camera->xPos.part16.integer + *entityX - distance;
-                        /* The statement expression delays Y evaluation until after
-                         * X narrowing; unsigned component loads narrow only at the end. */
-                        if (!Tile_Classify((s16)x, ({
-                            s32 y = (u16)camera->yPos.part16.integer;
-                            y += (u16)entity->posY.part16.integer;
-                            (s16)y;
-                        }))) break;
+                        if (!Tile_Classify((s16)x, GetRoomY(camera, entity))) break;
                     }
                     entity->ext.stolas.beamLength = distance;
                     if (distance >= 0 && (s16)entity->ext.stolas.freeSlots > 0)

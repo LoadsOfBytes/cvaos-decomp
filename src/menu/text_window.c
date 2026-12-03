@@ -206,8 +206,9 @@ static inline void DrawRow(s32 x, s32 y, u16 tile, s32 count)
 
 static inline void DrawCursor(s32 blink)
 {
-    u16 *p = (u16 *)((gDisplayRegisters.bgOfs[0].hOfs >> 3) * 2
-                     + ({ u32 t_ = (gDisplayRegisters.bgOfs[0].vOfs >> 3) * 64 + (BG_SCREEN_ADDR_INT(28) + 0x4B6); t_; }));
+    u32 column = (gDisplayRegisters.bgOfs[0].hOfs >> 3) * 2;
+    u32 row = (gDisplayRegisters.bgOfs[0].vOfs >> 3) * 64 + (BG_SCREEN_ADDR_INT(28) + 0x4B6);
+    u16 *p = (u16 *)(column + row);
     if (blink == -1)
     {
         *p = 0x100;

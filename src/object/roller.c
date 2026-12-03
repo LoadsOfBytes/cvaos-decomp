@@ -73,7 +73,7 @@ void Roller_SpawnDebris(struct EwramData_EntityData *parent)
             entity->animFrame = 3;
             entity->posX.part16.integer = (s16)parent->posX.part16.integer + (i * 16 - 16);
             entity->posY.part16.integer = parent->posY.part16.integer;
-            entity->velX.whole = (i << 17) + ((RandomSigned(8) << 12) + ({ s32 k_ = 0x10000; -k_; }));
+            entity->velX.whole = (i << 17) - 0x10000 + (RandomSigned(8) << 12);
             entity->velY.whole = (RandomSigned(0x10) << 12) - 0x30000;
             entity->accelY.whole = 0x2000;
             entity->spriteLayer = parent->spriteLayer;

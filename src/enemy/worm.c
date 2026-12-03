@@ -388,7 +388,7 @@ s32 Worm_GetSlopeAngle(struct EwramData_EntityData *e)
     s16 h;
     for (i = 0; i < 32; i += 8)
     {
-        h = Collision_GetPushUp(x1, y1 + ({ s32 t_ = i + 10; t_; }));
+        h = Collision_GetPushUp(x1, y1 + 10 + i);
         if (h != 0)
         {
             y1 = y1 + h + i;

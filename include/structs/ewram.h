@@ -1360,7 +1360,8 @@ struct PlayerStatus {
     /* 0x1339A */ u16 jumpButton;
     /* 0x1339C */ u16 abilityButton;
     /* 0x1339E */ u16 guardianButton;
-    /* 0x133A0 */ u32 enemyFlags[12]; /* bit per enemy id: [0..3] defeated (Bestiary_IsEnemyDefeated), [4..7] and [8..11] drops 1 and 2 obtained */
+    /* 0x133A0 */ u32 enemyDefeatedFlags[4]; /* bit per enemy id (Bestiary_IsEnemyDefeated) */
+    /* 0x133B0 */ u32 enemyDropFlags[2][4]; /* bit per enemy id: drop 1 / drop 2 obtained */
     /* 0x133D0 */ u8 weaponList[4];
     /* 0x133D4 */ u8 armorList[4];
     /* 0x133D8 */ u8 accessoryList[4];

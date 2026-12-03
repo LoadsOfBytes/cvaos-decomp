@@ -442,13 +442,9 @@ void BestiaryMenu_DrawEntry(struct EwramData_EntityData *page)
     }
 }
 
-/* Bit N of a u32 set; the word offset is computed before the set address,
- * as in the original. */
-#define TestBit(SET, N) ({ u32 o_ = ((N) >> 5) * 4; u32 *b_ = (SET); *(u32 *)((u8 *)b_ + o_) & (1 << ((N) & 0x1F)); })
-
 /**
  * @brief Print the two drop item names of the selected enemy; a drop not yet
- * obtained (bit sets enemyFlags[4..7] / [8..11]) prints text 10, no drop
+ * obtained (enemyDropFlags) prints text 10, no drop
  * prints the none text 0x34F.
  */
 void BestiaryMenu_PrintDrops(struct EwramData_EntityData *menu)
@@ -463,7 +459,7 @@ void BestiaryMenu_PrintDrops(struct EwramData_EntityData *menu)
     Text8_ClearRegion();
     if (template->dropItem0 == 0)
         text = 0x34F;
-    else if (TestBit(&ewram->playerStatus.enemyFlags[4], index))
+    else if (player->enemyDropFlags[0][index >> 5] & (1 << (index & 0x1F)))
         text = sItemNameTextIds[template->dropItem0 - 1];
     else
         text = 10;
@@ -473,7 +469,7 @@ void BestiaryMenu_PrintDrops(struct EwramData_EntityData *menu)
     Text8_SetPixelCursor(0x80, 9);
     if (template->dropItem1 == 0)
         text = 0x34F;
-    else if (TestBit(&player->enemyFlags[8], index))
+    else if (player->enemyDropFlags[1][index >> 5] & (1 << (index & 0x1F)))
         text = sItemNameTextIds[template->dropItem1 - 1];
     else
         text = 10;
@@ -612,7 +608,7 @@ s32 BestiaryMenu_DrawDescription(s32 id, s32 mode)
 
 static inline s32 IsSeen(s32 id)
 {
-    s32 v = gEwramData->playerStatus.enemyFlags[id >> 5] & (1 << (id & 0x1F));
+    s32 v = gEwramData->playerStatus.enemyDefeatedFlags[id >> 5] & (1 << (id & 0x1F));
     return (u32)(-v | v) >> 31;
 }
 
@@ -787,11 +783,11 @@ void BestiaryMenu_DrawList(struct EwramData_EntityData *page)
 
 /**
  * @brief Return 1 when the defeated flag of enemy id is set (bit set
- * enemyFlags[0..3], set by Enemy_DropRewards), else 0.
+ * enemyDefeatedFlags, set by Enemy_DropRewards), else 0.
  */
 s32 Bestiary_IsEnemyDefeated(s32 id)
 {
-    s32 bit = gEwramData->playerStatus.enemyFlags[id >> 5] & (1 << (id & 0x1F));
+    s32 bit = gEwramData->playerStatus.enemyDefeatedFlags[id >> 5] & (1 << (id & 0x1F));
     return (u32)(-bit | bit) >> 31; /* bit != 0 */
 }
 

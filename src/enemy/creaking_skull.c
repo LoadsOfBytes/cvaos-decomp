@@ -637,7 +637,7 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
                 step = -0x100000;\
                 base = -0x8000;\
             }\
-            vx = (RandomNumberGenerator() & 0xFFFF) + ({ s32 t = base + -0x8000; t; });\
+            vx = (RandomNumberGenerator() & 0xFFFF) - 0x8000 + base;\
             vy = -(RandomNumberGenerator() & 0xFFFF) - ((entity->timer - 2) << 16);\
             Effect_SpawnFallingPiece(entity->posX.whole + bx + i * step, entity->posY.whole, vx, vy,\
                          entity->spriteLayer - 1, RandomNumberGenerator() & 1);\

@@ -456,7 +456,9 @@ void MinotaurAxe_Update(struct EwramData_EntityData *entity)
         if (entity->drawSkip && !(entity->timer & 3))
         {
             s32 x = entity->posX.whole + (RandomSigned(0x100) << 13);
-            s32 y = entity->posY.whole + ({ s32 t = (RandomSigned(0x100) << 13) + 0x100000; t; });
+            s32 dy = (RandomSigned(0x100) << 13) + 0x100000;
+            s32 y = entity->posY.whole + dy;
+
             Effect_SpawnShared(x, y, RandomNumberGenerator() & 1, 8);
         }
         if (entity->timer != 0)

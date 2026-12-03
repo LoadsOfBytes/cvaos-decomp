@@ -29,6 +29,11 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 
+static inline void Entity_AddY(struct EwramData_EntityData *entity, s16 dy)
+{
+    entity->posY.part16.integer += dy;
+}
+
 extern struct WeaponInfo sWeaponInfo[]; // weapons, see player/player_core.c
 extern const struct ArmorInfo sArmorInfo[];
 
@@ -368,7 +373,9 @@ void Pickup_UpdateBouncing(struct EwramData_EntityData *e)
         x = r;
         if ((s16)r)
         {
-            *px = ({ s32 t_ = (s16)x; t_; }) + *px;
+            s32 dx = (s16)x;
+
+            *px = dx + *px;
             e->velX.whole = -e->velX.whole / 2;
         }
     }
@@ -378,7 +385,9 @@ void Pickup_UpdateBouncing(struct EwramData_EntityData *e)
         x = r;
         if ((s16)r)
         {
-            *px = ({ s32 t_ = (s16)x; t_; }) + *px;
+            s32 dx = (s16)x;
+
+            *px = dx + *px;
             e->velX.whole = -e->velX.whole / 2;
         }
     }
@@ -394,7 +403,7 @@ void Pickup_UpdateBouncing(struct EwramData_EntityData *e)
         if ((s16)r)
         {
             PlaySong(0x14F);
-            e->posY.part16.integer += ({ s32 t_ = (s16)x; t_; });
+            Entity_AddY(e, x);
             if (e->velY.whole <= 0x7FFF)
             {
                 e->velY.whole = 0;
@@ -412,7 +421,7 @@ void Pickup_UpdateBouncing(struct EwramData_EntityData *e)
         x = r;
         if ((s16)r)
         {
-            e->posY.part16.integer += ({ s32 t_ = (s16)x; t_; });
+            Entity_AddY(e, x);
             e->velY.whole = 0;
         }
     }

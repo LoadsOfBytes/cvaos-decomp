@@ -11,8 +11,8 @@ struct EwramData_EntityData;
 struct EntityTemplate {
     void (*createFunc)(struct EwramData_EntityData *);
     EntityFunc updateFunc;
-    u16 dropItem0; // item id + 1 shown by BestiaryMenu_PrintDrops (bit set enemyFlags[4..7])
-    u16 dropItem1; // item id + 1 shown by BestiaryMenu_PrintDrops (bit set enemyFlags[8..11])
+    u16 dropItem0; // item id + 1 shown by BestiaryMenu_PrintDrops (bit set enemyDropFlags[0])
+    u16 dropItem1; // item id + 1 shown by BestiaryMenu_PrintDrops (bit set enemyDropFlags[1])
     u16 hp; // initial/base enemy HP, copied to runtime entity HP
     u16 mp; /* enemy MP (record order hp, mp, exp); copied to entity mp by Enemy_ResetFromTemplate */
     u16 exp; // experience, shown by the bestiary

@@ -144,7 +144,7 @@ void Enemy_DropRewards(struct EwramData_EntityData *entity)
     if (stats->currentCharacter)
         return;
 
-    ew->playerStatus.enemyFlags[id >> 5] |= 1 << (id & 0x1F);
+    ew->playerStatus.enemyDefeatedFlags[id >> 5] |= 1 << (id & 0x1F);
     range = info->exp;
     if (ew->playerStatus.soulStateFlags & SOUL_STATE_EXP_BONUS)
         range = (u32)(range * 0x133) >> 8;
@@ -214,11 +214,7 @@ void Enemy_DropRewards(struct EwramData_EntityData *entity)
         if ((u32)range < chance)
         {
             Pickup_CreateItem(x, y, 0xFF, item, 0);
-            {
-                s32 offset = (id >> 5) * 4 + which * 16; /* bit sets enemyFlags[4..7] and [8..11] */
-                u8 *bits = (u8 *)&stats->enemyFlags[4];
-                *(u32 *)(bits + offset) |= 1 << (id & 0x1F);
-            }
+            stats->enemyDropFlags[which][id >> 5] |= 1 << (id & 0x1F);
             return;
         }
     }

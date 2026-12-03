@@ -604,7 +604,7 @@ void GreatArmor_UpdateWalk(struct EwramData_EntityData *entity)
         for (i = 0; i <= 2;) \
         { \
             s32 step, vx, vy, rx, ry, delta; s32 next; \
-            if (entity->flipX) { dx = 0x440000; step = 0x20000; vx = ({ s32 k = 0x10000; u32 r = RandomNumberGenerator() & 0x7FFF; r + k; }); } \
+            if (entity->flipX) { dx = 0x440000; step = 0x20000; vx = 0x10000 + (RandomNumberGenerator() & 0x7FFF); } \
             else { dx = -0x440000; step = -0x20000; vx = -(RandomNumberGenerator() & 0x7FFF) - 0x10000; } \
             vy = -0x8000 - (RandomNumberGenerator() & 0x7FFF); \
             Effect_SpawnParticleWithDamping(entity->posX.whole + dx + (delta = i * step), entity->posY.whole, vx, vy, entity->spriteLayer - 1, 0, 8, 15, 6); \

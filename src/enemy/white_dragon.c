@@ -297,7 +297,8 @@ void WhiteDragon_UpdateIdle(struct EwramData_EntityData *entity)
             dx=Target_GetPixelX(entity); dx-=entity->posX.part16.integer;
         }
         dx<<=16; dx>>=16;
-        dy=Target_GetPixelY(entity)-({ u32 t_ = (u16)entity->posY.part16.integer+20; t_; }); dy<<=16; dy>>=16; entity->accelX.part16.integer=ArcTan2Wide(dx,dy);
+        dy = (s16)(Target_GetPixelY(entity) - 20 - (u16)entity->posY.part16.integer);
+        entity->accelX.part16.integer=ArcTan2Wide(dx,dy);
     }
     else entity->ext.whiteDragon.shotTimer=RandomNumberGenerator()%30+30;
 }
@@ -411,8 +412,7 @@ void WhiteDragon_UpdateAttack(register struct EwramData_EntityData *entity)
                 dx=Target_GetPixelX(entity);
                 dx-=entity->posX.part16.integer;
                 dx<<=16; dx>>=16;
-                dy=Target_GetPixelY(entity);
-                dy-=({ s32 t_=(u16)entity->posY.part16.integer; t_+=20; t_; });
+                dy = Target_GetPixelY(entity) - 20 - (u16)entity->posY.part16.integer;
                 angle=(u16)ArcTan2Wide((s16)dx,(s16)dy);
                 target=(u16)SHOT_ANGLE(entity);
                 if(angle<0x4000) angle+=0x10000;

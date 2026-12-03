@@ -26,6 +26,12 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 
+/* Aim at the room X of the target plus offset. */
+static inline void Devil_SetTargetX(struct EwramData_EntityData *entity, struct BgLayerState *bg, s32 offset)
+{
+    entity->ext.devil.targetX = Target_GetX(entity) + (bg->xPos.whole + offset);
+}
+
 extern void *memcpy(void *dst, const void *src, unsigned long size);
 
 void Devil_UpdateApproach(struct EwramData_EntityData *entity);
@@ -331,9 +337,9 @@ void Devil_UpdateApproach(struct EwramData_EntityData *entity)
         entity->subState++;
         entity->stage = 0;
         if (entity->flipX)
-            entity->ext.devil.targetX = Target_GetX(entity) + ({ s32 t = bg->xPos.whole + -0x280000; t; });
+            Devil_SetTargetX(entity, bg, -0x280000);
         else
-            entity->ext.devil.targetX = Target_GetX(entity) + ({ s32 t = bg->xPos.whole + 0x280000; t; });
+            Devil_SetTargetX(entity, bg, 0x280000);
         entity->ext.devil.targetY = Target_GetY(entity) - (RandomNumberGenerator() & 0x7FFFF) + bg->yPos.whole;
         Anim_StartIndexed(entity, entity->animScriptIndex + 1, 0, 1);
         entity->timer = 0x16;
@@ -408,9 +414,9 @@ void Devil_UpdateApproach(struct EwramData_EntityData *entity)
         {
             entity->subState = 1;
             if (entity->flipX)
-                entity->ext.devil.targetX = Target_GetX(entity) + ({ s32 t = bg->xPos.whole + -0x280000; t; });
+                Devil_SetTargetX(entity, bg, -0x280000);
             else
-                entity->ext.devil.targetX = Target_GetX(entity) + ({ s32 t = bg->xPos.whole + 0x280000; t; });
+                Devil_SetTargetX(entity, bg, 0x280000);
             entity->ext.devil.targetY = Target_GetY(entity) - (RandomNumberGenerator() & 0x7FFFF) + bg->yPos.whole;
             entity->ext.devil.speed = 0;
         }
@@ -495,9 +501,9 @@ void Devil_UpdateApproach(struct EwramData_EntityData *entity)
         entity->timer = 0x16;
         entity->subState = 1;
         if (entity->flipX)
-            entity->ext.devil.targetX = Target_GetX(entity) + ({ s32 t = bg->xPos.whole + -0x280000; t; });
+            Devil_SetTargetX(entity, bg, -0x280000);
         else
-            entity->ext.devil.targetX = Target_GetX(entity) + ({ s32 t = bg->xPos.whole + 0x280000; t; });
+            Devil_SetTargetX(entity, bg, 0x280000);
         entity->ext.devil.targetY = Target_GetY(entity) - (RandomNumberGenerator() & 0x7FFFF) + bg->yPos.whole;
         entity->ext.joint.pose = 1;
         DevilPart_Attach(entity, 1, 0, -0xA00, 0xA0000);
@@ -620,9 +626,9 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
         entity->ext.joint.pose = 1;
         entity->ext.devil.speed = 0;
         if (entity->flipX)
-            entity->ext.devil.targetX = Target_GetX(entity) + ({ s32 t = bg->xPos.whole + -0x280000; t; });
+            Devil_SetTargetX(entity, bg, -0x280000);
         else
-            entity->ext.devil.targetX = Target_GetX(entity) + ({ s32 t = bg->xPos.whole + 0x280000; t; });
+            Devil_SetTargetX(entity, bg, 0x280000);
         entity->ext.devil.targetY = Target_GetY(entity) - (RandomNumberGenerator() & 0x7FFFF) + bg->yPos.whole;
         DevilPart_Attach(entity, 1, 0, -0xA00, 0xA0000);
         DevilPart_Attach(entity, 2, 0, -0xA00, 0xD0000);
@@ -653,7 +659,9 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
         if (entity->timer == 0x1E)
         {
             s32 dx = Target_GetX(entity) - entity->posX.whole;
-            s32 dy = Target_GetY(entity) - ({ s32 t = entity->posY.whole + -0x200000; t; });
+            s32 targetY = Target_GetY(entity);
+            s32 y = entity->posY.whole - 0x200000;
+            s32 dy = targetY - y;
             u16 angle = ArcTan2(dx < 0 ? -(-dx >> 16) : dx >> 16, dy < 0 ? -(-dy >> 16) : dy >> 16);
 
             dx = Sin(angle + 0x4000);
@@ -718,9 +726,9 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
         entity->ext.joint.pose = 1;
         entity->ext.devil.speed = 0;
         if (entity->flipX)
-            entity->ext.devil.targetX = Target_GetX(entity) + ({ s32 t = bg->xPos.whole + -0x280000; t; });
+            Devil_SetTargetX(entity, bg, -0x280000);
         else
-            entity->ext.devil.targetX = Target_GetX(entity) + ({ s32 t = bg->xPos.whole + 0x280000; t; });
+            Devil_SetTargetX(entity, bg, 0x280000);
         entity->ext.devil.targetY = Target_GetY(entity) - (RandomNumberGenerator() & 0x7FFFF) + bg->yPos.whole;
         DevilPart_Attach(entity, 1, 0, -0xA00, 0xA0000);
         DevilPart_Attach(entity, 2, 0, -0xA00, 0xD0000);

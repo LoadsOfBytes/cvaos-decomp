@@ -307,22 +307,14 @@ void Merman_UpdateMove(struct EwramData_EntityData *entity)
                 s32 offset;
                 entity->ext.merman.leapSplashed = 1;
                 offset = Collision_FindWaterSurfaceOffset((s16)entity->posX.part16.integer, entity->posY.part16.integer - 32);
-                Effect_SpawnStationaryAnimation(entity->posX.whole, entity->posY.whole + ({
-                    /* Keep the offset calculation grouped after the X load. */
-                    s32 adjusted = (offset << 16) - 0x200000;
-                    adjusted;
-                }), entity->spriteLayer - 1);
+                Effect_SpawnStationaryAnimation(entity->posX.whole, entity->posY.whole - 0x200000 + (offset << 16), entity->spriteLayer - 1);
             }
             if (entity->velY.whole > 0 && entity->ext.merman.landSplashed == 0 && (flags & 0x40))
             {
                 s32 offset;
                 entity->ext.merman.landSplashed = 1;
                 offset = Collision_FindWaterSurfaceOffset((s16)entity->posX.part16.integer, entity->posY.part16.integer - 7);
-                Effect_SpawnStationaryAnimation(entity->posX.whole, entity->posY.whole + ({
-                    /* Keep the offset calculation grouped after the X load. */
-                    s32 adjusted = (offset << 16) - 0x70000;
-                    adjusted;
-                }), entity->spriteLayer - 1);
+                Effect_SpawnStationaryAnimation(entity->posX.whole, entity->posY.whole - 0x70000 + (offset << 16), entity->spriteLayer - 1);
                 entity->subState = 9;
             }
             if (flags & 4)
@@ -351,11 +343,7 @@ void Merman_UpdateMove(struct EwramData_EntityData *entity)
                 s32 offset;
                 entity->ext.merman.landSplashed = 1;
                 offset = Collision_FindWaterSurfaceOffset((s16)entity->posX.part16.integer, entity->posY.part16.integer - 7);
-                Effect_SpawnStationaryAnimation(entity->posX.whole, entity->posY.whole + ({
-                    /* Keep the offset calculation grouped after the X load. */
-                    s32 adjusted = (offset << 16) - 0x70000;
-                    adjusted;
-                }), entity->spriteLayer - 1);
+                Effect_SpawnStationaryAnimation(entity->posX.whole, entity->posY.whole - 0x70000 + (offset << 16), entity->spriteLayer - 1);
                 entity->subState = 9;
             }
             else if (!(flags & 4)) entity->subState = 9;
@@ -395,11 +383,7 @@ void Merman_UpdateMove(struct EwramData_EntityData *entity)
                 s32 offset;
                 entity->ext.merman.landSplashed = 1;
                 offset = Collision_FindWaterSurfaceOffset((s16)entity->posX.part16.integer, entity->posY.part16.integer - 7);
-                Effect_SpawnStationaryAnimation(entity->posX.whole, entity->posY.whole + ({
-                    /* Keep the offset calculation grouped after the X load. */
-                    s32 adjusted = (offset << 16) - 0x70000;
-                    adjusted;
-                }), entity->spriteLayer - 1);
+                Effect_SpawnStationaryAnimation(entity->posX.whole, entity->posY.whole - 0x70000 + (offset << 16), entity->spriteLayer - 1);
             }
             break;
         }
@@ -411,11 +395,7 @@ void Merman_UpdateMove(struct EwramData_EntityData *entity)
                 s32 offset;
                 entity->ext.merman.landSplashed = 1;
                 offset = Collision_FindWaterSurfaceOffset((s16)entity->posX.part16.integer, entity->posY.part16.integer - 7);
-                Effect_SpawnStationaryAnimation(entity->posX.whole, entity->posY.whole + ({
-                    /* Keep the offset calculation grouped after the X load. */
-                    s32 adjusted = (offset << 16) - 0x70000;
-                    adjusted;
-                }), entity->spriteLayer - 1);
+                Effect_SpawnStationaryAnimation(entity->posX.whole, entity->posY.whole - 0x70000 + (offset << 16), entity->spriteLayer - 1);
             }
             if (entity->timer++ > 59)
             {

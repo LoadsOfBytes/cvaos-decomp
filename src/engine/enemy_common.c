@@ -47,22 +47,21 @@ extern const s8 sEntityVisibilityPattern[40];
  * -fno-expensive-optimizations exception of Entity_MoveWithBoxCollision):
  * - tile is one function-scope variable shared by all eight corner tests
  *   (a single pseudo for global allocation), which keeps the original
- *   zero extension, mask and compare registers.
- * - Final corners: the entity+camera sum is truncated to s16 directly, so
- *   agbcc adds the two halfword memory operands without extending them (the
- *   spilled camera pointer is then reloaded for every component).
- * - FINAL_X0/FINAL_Y0: the statement expression delays the offset's sign
- *   extension until after the sum, and its halfword result makes agbcc put
- *   the offset first in the addition. */
+ *   zero extension, mask and compare registers. */
 
-static inline s16 TruncatedSignedOffset(u16 v) { s32 x = (s16)v; return x; }
 #define ROOM_X ((s16)camera->xPos.part16.integer + (s16)entity->posX.part16.integer)
 #define ROOM_Y ((s16)camera->yPos.part16.integer + (s16)entity->posY.part16.integer)
 
-#define FINAL_X0 ((s16)((s16)(camera->xPos.part16.integer + entity->posX.part16.integer) + ({ TruncatedSignedOffset(xOffset); })))
-#define FINAL_Y0 ((s16)((s16)(camera->yPos.part16.integer + entity->posY.part16.integer) + ({ TruncatedSignedOffset(yOffset); })))
-#define FINAL_X(extra) ((s16)((extra) + (SignExtendOffset(xOffset) + (s16)(camera->xPos.part16.integer + entity->posX.part16.integer))))
-#define FINAL_Y(extra) ((s16)((extra) + (SignExtendOffset(yOffset) + (s16)(camera->yPos.part16.integer + entity->posY.part16.integer))))
+static inline s16 CornerX(struct BgLayerState *camera, struct EwramData_EntityData *entity, s16 offset, s32 extra)
+{
+    return extra + ((s16)(camera->xPos.part16.integer + entity->posX.part16.integer) + offset);
+}
+
+static inline s16 CornerY(struct BgLayerState *camera, struct EwramData_EntityData *entity, s16 offset, s32 extra)
+{
+    return extra + ((s16)(camera->yPos.part16.integer + entity->posY.part16.integer) + offset);
+}
+
 /**
  * @brief Resolve four-corner box movement while excluding corners whose tile
  * flags satisfy (flags & 3) == 1.
@@ -199,10 +198,10 @@ s32 Entity_MoveWithFilteredBoxCollision(struct EwramData_EntityData *entity, s32
             }
         }
     }
-    corners[0] = Tile_Classify(FINAL_X0, FINAL_Y0);
-    corners[1] = Tile_Classify(FINAL_X(width), FINAL_Y0);
-    corners[2] = Tile_Classify(FINAL_X0, FINAL_Y(height));
-    corners[3] = Tile_Classify(FINAL_X(width), FINAL_Y(height));
+    corners[0] = Tile_Classify(CornerX(camera, entity, xOffset, 0), CornerY(camera, entity, yOffset, 0));
+    corners[1] = Tile_Classify(CornerX(camera, entity, xOffset, width), CornerY(camera, entity, yOffset, 0));
+    corners[2] = Tile_Classify(CornerX(camera, entity, xOffset, 0), CornerY(camera, entity, yOffset, height));
+    corners[3] = Tile_Classify(CornerX(camera, entity, xOffset, width), CornerY(camera, entity, yOffset, height));
     if (corners[0] == 3 && corners[1] == 3) flags |= 0x80;
     if (corners[2] == 3 && corners[3] == 3) flags |= 0x40;
     if (corners[0] == 3 && corners[2] == 3) flags |= 0x20;
@@ -265,6 +264,11 @@ static inline s32 TemplateBlocksUpdate(struct EwramData_EntityData *entity)
     if (entry->flags_1C & 0x400)
         return 0;
     return 1;
+}
+
+static inline void SetEnemyStatus(struct EwramData_EntityData *entity, u32 attributes, u32 mask)
+{
+    ENEMY_STATUS(entity) = attributes & mask;
 }
 
 s32 Enemy_IsStunned(struct EwramData_EntityData *entity)
@@ -814,8 +818,7 @@ static inline u16 ResolveDamage(struct EwramData_EntityData *entity, s32 damage,
     {
         if (ENEMY_STATUS(entity) == 0)
         {
-            /* SImode mask register (a plain constant is narrowed to HImode). */
-            ENEMY_STATUS(entity) = weakness & ({ u32 k_ = 0xFC0; k_; });
+            SetEnemyStatus(entity, weakness, 0xFC0);
             if (ENEMY_STATUS(entity) & ENEMY_STATUS_PETRIFIED)
                 return 0;
             if (ENEMY_STATUS(entity) & 0x800)
@@ -1101,53 +1104,46 @@ void Enemy_UpdateFragmentDeathWithSpread(struct EwramData_EntityData *entity, s3
         entity->deleteRequested = 1;
 }
 
-/* Is the selected target within RANGE of the entity on both axes? */
 /* Position of the selected target (playerState.player when enemyFlags bit 2 is set,
- * otherwise linkTargetProxy or enemyTarget; without a target the entity itself).
- * The two spellings give the two code shapes of the original. */
-#define TARGET_POS_A(entity, AXIS)                                   \
-    ({                                                               \
-        struct EwramData_EntityData *t_;                             \
-        s32 v_;                                                      \
-        if ((entity)->enemyFlags & 4)                                   \
-            v_ = gEwramData->playerState.player->AXIS.whole;        \
-        else if (!gEwramData->gameState.linkPlay)                      \
-        {                                                            \
-            t_ = gEwramData->playerState.enemyTarget;                    \
-            if (t_ == NULL)                                          \
-                v_ = (entity)->AXIS.whole;                           \
-            else                                                     \
-                v_ = t_->AXIS.whole;                                 \
-        }                                                            \
-        else                                                         \
-            v_ = gEwramData->playerState.linkTargetProxy->AXIS.whole;        \
-        v_;                                                          \
-    })
+ * otherwise linkTargetProxy or enemyTarget; without a target the entity itself). */
+static inline s32 GetTargetOrOwnX(struct EwramData_EntityData *entity)
+{
+    struct EwramData_EntityData *target;
 
-#define TARGET_POS_B(entity, AXIS)                                   \
-    ({                                                               \
-        struct EwramData_EntityData *t_;                             \
-        s32 v_;                                                      \
-        if ((entity)->enemyFlags & 4)                                   \
-            v_ = gEwramData->playerState.player->AXIS.whole;        \
-        else if (!gEwramData->gameState.linkPlay)                      \
-        {                                                            \
-            t_ = gEwramData->playerState.enemyTarget;                    \
-            v_ = (entity)->AXIS.whole;                               \
-            if (t_ != NULL)                                          \
-                v_ = t_->AXIS.whole;                                 \
-        }                                                            \
-        else                                                         \
-            v_ = gEwramData->playerState.linkTargetProxy->AXIS.whole;        \
-        v_;                                                          \
-    })
+    if (entity->enemyFlags & 4)
+        return gEwramData->playerState.player->posX.whole;
+    if (!gEwramData->gameState.linkPlay)
+    {
+        target = gEwramData->playerState.enemyTarget;
+        if (target == NULL)
+            return entity->posX.whole;
+        return target->posX.whole;
+    }
+    return gEwramData->playerState.linkTargetProxy->posX.whole;
+}
 
-/* |pos - target| along AXIS; the ?: inside the condition makes each arm
- * compare against RANGE on its own. */
-#define TARGET_DIST(entity, AXIS)                                    \
-    ((entity)->AXIS.whole - TARGET_POS_A(entity, AXIS) < 0           \
-         ? TARGET_POS_B(entity, AXIS) - (entity)->AXIS.whole         \
-         : (entity)->AXIS.whole - TARGET_POS_B(entity, AXIS))
+static inline s32 GetTargetOrOwnY(struct EwramData_EntityData *entity)
+{
+    struct EwramData_EntityData *target;
+
+    if (entity->enemyFlags & 4)
+        return gEwramData->playerState.player->posY.whole;
+    if (!gEwramData->gameState.linkPlay)
+    {
+        target = gEwramData->playerState.enemyTarget;
+        if (target == NULL)
+            return entity->posY.whole;
+        return target->posY.whole;
+    }
+    return gEwramData->playerState.linkTargetProxy->posY.whole;
+}
+
+/* |pos - target|; the ?: inside the condition makes each arm compare against
+ * the range on its own. */
+#define TARGET_DIST(entity, pos, GetTarget)                  \
+    ((entity)->pos.whole - GetTarget(entity) < 0             \
+         ? GetTarget(entity) - (entity)->pos.whole           \
+         : (entity)->pos.whole - GetTarget(entity))
 
 /**
  * @brief Test both absolute fixed-point axis distances against the inclusive
@@ -1155,7 +1151,7 @@ void Enemy_UpdateFragmentDeathWithSpread(struct EwramData_EntityData *entity, s3
  */
 u8 Entity_IsTargetWithinRange(struct EwramData_EntityData *entity, u32 range)
 {
-    if (TARGET_DIST(entity, posX) <= range && TARGET_DIST(entity, posY) <= range)
+    if (TARGET_DIST(entity, posX, GetTargetOrOwnX) <= range && TARGET_DIST(entity, posY, GetTargetOrOwnY) <= range)
         return 1;
     return 0;
 }

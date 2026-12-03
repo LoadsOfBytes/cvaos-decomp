@@ -343,8 +343,11 @@ void HeadStackSegment_UpdateAttack(struct EwramData_EntityData *entity)
                 spawned = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadStackEffect_UpdateParticle);
                 if (spawned != NULL)
                 {
+                    s32 dy;
+
                     spawned->posX.part16.integer = entity->posX.part16.integer + offset + RandomSigned(0x10);
-                    spawned->posY.part16.integer = ({ s32 t = RandomSigned(0x10) - 0x10; t; }) /* keep order */ + entity->posY.part16.integer;
+                    dy = RandomSigned(0x10) - 0x10;
+                    spawned->posY.part16.integer = dy + entity->posY.part16.integer;
                     spawned->velY.whole = RandomSigned(0x4000) - 0x1000;
                     spawned->accelY.whole = -0x800;
                     spawned->scrollWithBg = 1;
@@ -474,11 +477,12 @@ s32 HeadStackSegment_UpdateDeath(struct EwramData_EntityData *entity)
 /* old + (s16)(target - old): move a u16 coordinate onto target. */
 static inline s32 Approach(s32 target, u16 old) { return (s16)(target - old) + old; }
 
-/* posY of entity slot idx; the offset is computed before gEwramData is read. */
+/* posY of entity slot idx. */
 static inline s32 SlotY(u32 idx)
 {
-    return ((struct EwramData_EntityData *)(({ u32 o_ = idx * sizeof(struct EwramData_EntityData); o_; })
-                                            + (u32)gEwramData + 0x4E4))->posY.part16.integer;
+    struct EwramData_EntityData *slot = &gEwramData->entityData[idx];
+
+    return slot->posY.part16.integer;
 }
 
 static inline s32 HeadStack_GetSupportY(struct EwramData_EntityData *owner, u8 *slots, s32 level)

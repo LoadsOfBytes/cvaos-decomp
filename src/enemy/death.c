@@ -34,6 +34,21 @@
 #include "constants/songs.h"
 #include "constants/hit_flags.h"
 
+static inline s32 Entity_GetPixelX(struct EwramData_EntityData *entity)
+{
+    return (s16)entity->posX.part16.integer;
+}
+
+static inline s32 Entity_GetPixelY(struct EwramData_EntityData *entity)
+{
+    return (s16)entity->posY.part16.integer;
+}
+
+static inline s32 Square(s32 value)
+{
+    return value * value;
+}
+
 void DeathWeapon_DamagePlayerOnContact(struct EwramData_EntityData *);
 
 #define TO_PIXELS(d) ((d) < 0 ? -(-(d) >> 16) : (d) >> 16)
@@ -570,7 +585,7 @@ void DeathFloatingWeaponHitBox_Update(struct EwramData_EntityData *entity)
         u16 angle;                                                                       \
         x0 = entity->posX.whole;                                                         \
         y0 = entity->posY.whole;                                                         \
-        dist = Sqrt(({ s32 d = (x0 - (tx)) >> 16; d * d; }) + ({ s32 d = (y0 - (ty)) >> 16; d * d; })) << 16; \
+        dist = Sqrt(Square((x0 - (tx)) >> 16) + Square((y0 - (ty)) >> 16)) << 16;              \
         angle = ANGLE(tx, ty); \
         dist >>= (shift);                                                                \
         Entity_AccelerateAlongAngle(entity, angle, dist, 0, 0, 0);                                      \
@@ -582,7 +597,7 @@ void DeathFloatingWeaponHitBox_Update(struct EwramData_EntityData *entity)
 #define DIV16(x) ((x) < 0 ? -(-(x) >> 16) : (x) >> 16)
 #define BOX(x, y) (((DIV16(x) - 8) & 0xFF) + (((DIV16(y) - 8) & 0xFF) << 8) + 0x10100000)
 
-#define ANGLE(tx, ty) ArcTan2(DIV16(tx) - (s16)entity->posX.part16.integer, DIV16(ty) - ({ s32 py = (s16)entity->posY.part16.integer; py; }))
+#define ANGLE(tx, ty) ArcTan2(DIV16(tx) - Entity_GetPixelX(entity), DIV16(ty) - Entity_GetPixelY(entity))
 /* Case 4 copy: posY value pinned to r2, so dx takes r3 and the ldrsh scratch is r1; otherwise r3
    joins the function-wide spill register set and the reload rotation drifts. */
 #define ANGLE3(tx, ty) ArcTan2(DIV16(tx) - (s16)entity->posX.part16.integer, DIV16(ty) - ({ register s32 py asm("r2") = (s16)entity->posY.part16.integer; /* FAKEMATCH: posY value in r2 */ asm("" : "+r"(py)); /* FAKEMATCH */ py; }))
@@ -736,14 +751,13 @@ void DeathFloatingWeapon_Update(struct EwramData_EntityData *entity)
     }
     case 7:
     {
-        u8 t = entity->timer;
-        if (t & 1)
+        if (entity->timer & 1)
         {
-            u16 a = entity->ext.deathWeapon.angle - 0x4000;
-            if (({ s32 m_ = 2; m_ &= t; m_; }))
-                a = (u32)((a << 16) + 0x80000000) >> 16;
-            sx = (entity->timer >> 1) * Sin((s16)a + 0x4000);
-            sy = (entity->timer >> 1) * Sin((s16)a);
+            s16 a = entity->ext.deathWeapon.angle - 0x4000;
+            if (entity->timer & 2)
+                a += 0x8000;
+            sx = (entity->timer >> 1) * Sin(a + 0x4000);
+            sy = (entity->timer >> 1) * Sin(a);
             Effect_SpawnRandom(entity->posX.whole + sx, entity->posY.whole + sy, 0x40000, 0x40000, entity->spriteLayer);
         }
         if (entity->timer <= 0x2F)
@@ -846,8 +860,8 @@ void DeathBlade_Update(struct EwramData_EntityData *entity)
         entity->posY.part16.integer = y;
         player = gEwramData->playerState.player;
         {
-            s16 dx = ({ s32 px = (s16)player->posX.part16.integer; px; }) - entity->posX.part16.integer;
-            entity->ext.deathBlade.heading = ArcTan2(dx, ({ s32 py = (s16)player->posY.part16.integer; py; }) - y - 0x10);
+            s16 dx = Entity_GetPixelX(player) - entity->posX.part16.integer;
+            entity->ext.deathBlade.heading = ArcTan2(dx, Entity_GetPixelY(player) - y - 0x10);
         }
     }
         entity->flipX = RandomNumberGenerator() & 1;

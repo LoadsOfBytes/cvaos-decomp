@@ -146,7 +146,7 @@ s32 EventSceneEnding_Update(struct EwramData_EntityData *entity)
             x += (random & 0x7FFFF) * 4;
             {
                 u32 r2 = RandomNumberGenerator();
-                y = gEwramData->playerState.player->posY.whole + ({ s32 t = (r2 & 0x7FFFF) * 2 - 0xC0000; t; });
+                y = gEwramData->playerState.player->posY.whole - 0xC0000 + (r2 & 0x7FFFF) * 2;
             }
             Effect_CreateFromTable(x, y, 0, -0x2000, 7, 9);
         }

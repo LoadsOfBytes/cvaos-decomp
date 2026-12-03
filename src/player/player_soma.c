@@ -41,6 +41,26 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 
+static inline s32 CeilingCorrectionAt(s16 x, s16 y, s32 dx, s32 dy)
+{
+    return CeilingCorrection(x + dx, y + dy);
+}
+
+static inline s32 AddOffset(s16 pos, s32 offset)
+{
+    return pos + offset;
+}
+
+static inline s32 TestBits(s32 value, s32 bits)
+{
+    return value & bits;
+}
+
+static inline void Entity_AddY(struct EwramData_EntityData *entity, s16 dy)
+{
+    entity->posY.part16.integer += dy;
+}
+
 extern void (*sPlayerInitFuncs[])(struct EwramData_EntityData *);
 extern EntityFunc sPlayerUpdateFuncs[];
 
@@ -643,7 +663,9 @@ void Soma_ResolveBatExitCollision(struct EwramData_EntityData *entity)
     }
     for (i = 15; i <= 31; i += 16)
     {
-        d = CeilingCorrection(X, ({ s32 t_ = Y; t_; }) - i);
+        s32 top = Y;
+
+        d = CeilingCorrection(X, top - i);
 
         if (d != 0)
             goto found;
@@ -655,7 +677,7 @@ walls:
     count = offsets[0];
     for (i = 0; i < count; i++)
     {
-        s16 d = WallLeftCorrection(({ s32 t_ = X; t_; }) - 8, ({ s32 o_ = offsets[i + 1]; (Y) + o_; }));
+        s16 d = WallLeftCorrection(AddOffset(X, -8), AddOffset(Y, offsets[i + 1]));
 
         probe = d;
         if (d != 0)
@@ -676,7 +698,7 @@ walls:
     {
         for (i = 0; i < count; i++)
         {
-            s16 d = WallRightCorrection(({ s32 t_ = X; t_; }) + 8, ({ s32 o_ = offsets[i + 1]; (Y) + o_; }));
+            s16 d = WallRightCorrection(AddOffset(X, 8), AddOffset(Y, offsets[i + 1]));
 
             if (d != 0)
             {
@@ -1222,7 +1244,7 @@ void Soma_UpdateVerticalMovement(struct EwramData_EntityData *entity)
             corr = cs;
             if (cs != 0)
             {
-                entity->posY.part16.integer += ({ s32 t = (s16)corr; t; });
+                Entity_AddY(entity, corr);
                 if (entity->velY.whole < 0)
                 {
                     if (Soma_TryCeilingImpact(entity))
@@ -1237,7 +1259,7 @@ void Soma_UpdateVerticalMovement(struct EwramData_EntityData *entity)
                 corr = cs;
                 if (cs != 0)
                 {
-                    entity->posY.part16.integer += ({ s32 t = (s16)corr; t; });
+                    Entity_AddY(entity, corr);
                     if (entity->velY.whole < 0)
                     {
                         if (Soma_TryCeilingImpact(entity))
@@ -1264,7 +1286,7 @@ void Soma_UpdateVerticalMovement(struct EwramData_EntityData *entity)
             corr = cs;
             if (cs != 0)
             {
-                entity->posY.part16.integer += ({ s32 t = (s16)corr; t; });
+                Entity_AddY(entity, corr);
                 if (entity->velY.whole < 0)
                 {
                     if (Soma_TryCeilingImpact(entity))
@@ -1279,7 +1301,7 @@ void Soma_UpdateVerticalMovement(struct EwramData_EntityData *entity)
                 corr = cs;
                 if (cs != 0)
                 {
-                    entity->posY.part16.integer += ({ s32 t = (s16)corr; t; });
+                    Entity_AddY(entity, corr);
                     if (entity->velY.whole < 0)
                     {
                         if (Soma_TryCeilingImpact(entity))
@@ -2020,8 +2042,8 @@ void Soma_UpdateBatForm(struct EwramData_EntityData *entity)
         x = GetEntityRoomXPositionInteger(entity);
         y = GetEntityRoomYPositionInteger(entity);
         if ((s16)FloorProbe(X, Y + 1, 0) != 0
-            || (s16)FloorProbe(({ s32 t_ = X; t_; }) - 8, ({ s32 t_ = Y; t_; }) + 1, 0) != 0
-            || (s16)FloorProbe(({ s32 t_ = X; t_; }) + 8, ({ s32 t_ = Y; t_; }) + 1, 0) != 0)
+            || (s16)FloorProbe(AddOffset(X, -8), AddOffset(Y, 1), 0) != 0
+            || (s16)FloorProbe(AddOffset(X, 8), AddOffset(Y, 1), 0) != 0)
             FLAGS(entity) = (FLAGS(entity) & ~PLAYER_ACTION_ANY_AIR) | PLAYER_ACTION_ON_GROUND;
         entity->state = 0;
         break;
@@ -2102,7 +2124,7 @@ void Soma_UpdateTransformationDash(struct EwramData_EntityData *entity)
             }
             if (entity->timer <= 0xF)
             {
-                if (entity->timer & ({ s32 k = 2; k; }))
+                if (TestBits(entity->timer, 2))
                     entity->palette = 4;
                 else
                     entity->palette = 0;
@@ -2163,8 +2185,8 @@ void Soma_UpdateTransformationDash(struct EwramData_EntityData *entity)
         x = GetEntityRoomXPositionInteger(entity);
         y = GetEntityRoomYPositionInteger(entity);
         if ((s16)CeilingCorrection(X, Y - 0x37) != 0
-            || (s16)CeilingCorrection(({ s32 t_ = X; t_; }) + 8, ({ s32 t_ = Y; t_; }) - 0x32) != 0
-            || (s16)CeilingCorrection(({ s32 t_ = X; t_; }) - 8, ({ s32 t_ = Y; t_; }) - 0x32) != 0)
+            || (s16)CeilingCorrectionAt(X, Y, 8, -0x32) != 0
+            || (s16)CeilingCorrectionAt(X, Y, -8, -0x32) != 0)
             BlueSoul_StopAll();
         break;
     }

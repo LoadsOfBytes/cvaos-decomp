@@ -209,7 +209,7 @@ static inline s16 PlatformFloor(s16 x, s16 y, u16 c)
             up = platform->velY.part16.integer + 1;
         if (*state & 4)
             extra = 8;
-        if (x >= px && x <= right && y >= py - up && y <= py + ({ s32 height = extra + 8; height; }))
+        if (x >= px && x <= right && y >= py - up && y <= py + 8 + extra)
         {
             c = py - y;
             ewram->playerState.standingPlatform = platform;

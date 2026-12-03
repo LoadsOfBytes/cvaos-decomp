@@ -197,9 +197,9 @@ static inline void DrawTileRow2(s32 x, s32 y, s32 tile, s32 count)
     u16 t = tile;
     s32 i;
     s32 xo = x << 1;
-    s32 yo = y << 6;
+    s32 row = (y << 6) + BG_SCREEN_ADDR_INT(28);
 
-    map = (u16 *)(xo + ({ s32 t_ = yo + BG_SCREEN_ADDR_INT(28); t_; }));
+    map = (u16 *)(xo + row);
     for (i = 0; i < count; i++)
     {
         *map = t;
@@ -211,9 +211,9 @@ static inline void DrawTileRow2(s32 x, s32 y, s32 tile, s32 count)
 static inline u16 *BgMapAddr2(s32 x, s32 y)
 {
     s32 xo = x << 1;
-    s32 yo = y << 6;
+    s32 row = (y << 6) + BG_SCREEN_ADDR_INT(28);
 
-    return (u16 *)(xo + ({ s32 t_ = yo + BG_SCREEN_ADDR_INT(28); t_; }));
+    return (u16 *)(xo + row);
 }
 
 static inline s32 DrawStatNumber(s32 x, s32 y, s32 value, s32 digits, s32 attr, s32 zeroPad)
@@ -387,8 +387,9 @@ void Menu_DrawAttackDefense(s32 x, s32 y)
 static inline u16 *MapAddr(s32 x, s32 y)
 {
     s32 xo = x << 1;
-    s32 yo = y << 6;
-    return (u16 *)(xo + ({ s32 t_ = yo + BG_MAP_VRAM; t_; }));
+    s32 row = (y << 6) + BG_MAP_VRAM;
+
+    return (u16 *)(xo + row);
 }
 static inline void DrawRow(s32 x, s32 y, s32 tile, s32 count)
 {

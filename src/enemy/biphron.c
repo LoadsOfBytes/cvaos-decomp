@@ -269,12 +269,11 @@ void BiphronShot_SpawnFlame(struct EwramData_EntityData *entity, s32 offsetX, s3
     }
 }
 
-/* x and y are function-level variables (globally allocated, as in the original);
- * the statement expression keeps -0x100000 next to the random part. */
+/* x and y are function-level variables (globally allocated, as in the original). */
 #define EMIT()                                                                                    \
     {                                                                                             \
         x = entity->posX.whole + (RandomNumberGenerator() & 0x7FFFF) - 0x40000;                   \
-        y = entity->posY.whole + ({ s32 d = (RandomNumberGenerator() & 0x7FFFF) - 0x100000; d; }); \
+        y = entity->posY.whole - 0x100000 + (RandomNumberGenerator() & 0x7FFFF);                \
         Effect_SpawnTimedFrameParticle(x, y, 0, -0x2000, entity->spriteLayer - 1, 0, 0, 7, 0x18);                       \
     }
 

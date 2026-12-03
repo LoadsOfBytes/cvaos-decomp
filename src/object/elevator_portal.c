@@ -429,14 +429,8 @@ void ElevatorCreate(struct EwramData_EntityData *entity)
             if (e == NULL)
                 break;
             e->scrollWithBg = 1;
-            {
-                const u16 *tx = sElevatorXs;
-                e->posX.part16.integer = tx[i] - ({ Bg1(); })->xPos.part16.integer;
-            }
-            {
-                const u16 *ty = sElevatorYs;
-                e->posY.part16.integer = ty[j] - ({ Bg1(); })->yPos.part16.integer;
-            }
+            e->posX.part16.integer = sElevatorXs[i] - (&gEwramData->bgInfo[1])->xPos.part16.integer;
+            e->posY.part16.integer = sElevatorYs[j] - (&gEwramData->bgInfo[1])->yPos.part16.integer;
             e->flipX = i;
             e->subState = i + 4;
         }

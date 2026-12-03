@@ -30,6 +30,11 @@
 #include "math_inline.h"
 #include "soul_skill_inline.h"
 #include "constants/hit_flags.h"
+
+static inline void Entity_AddY(struct EwramData_EntityData *entity, s16 dy)
+{
+    entity->posY.part16.integer += dy;
+}
 /* from player_core.h (not included: see the module notes) */
 extern s32 Player_IsBossTargetLowHp(void);
 extern void Player_StartContactImmunity(u8 frames);
@@ -840,13 +845,14 @@ void SkillGladiatorUse(struct EwramData_EntityData *entity)
     case 2:
         if (!(entity->timer & 3))
         {
-            s32 d, x, d2, y;
+            s32 d, x, d2, y, half;
             register u32 m asm("r6"); /* FAKEMATCH: mask register */
             d = RandomNumberGenerator();
             m = 0x1FFFFF;
             d = (d & m) - 0x100000;
             x = entity->posX.whole + d;
-            d2 = (RandomNumberGenerator() & m) + ({ s32 k = 0x100000; -k; });
+            half = 0x100000;
+            d2 = (RandomNumberGenerator() & m) - half;
             y = entity->posY.whole + d2;
             Effect_SpawnShared(x, y, 0, 7);
         }
@@ -1710,7 +1716,7 @@ void SkillSlimeMoveAndBounce(struct EwramData_EntityData *entity)
         if (r != 0)
         {
             tile = gIwramData.collisionProbeFlags;
-            entity->posY.part16.integer += ({ s32 t_ = (s16)c; t_; });
+            Entity_AddY(entity, c);
             wall = 2;
         }
     }
@@ -1721,7 +1727,7 @@ void SkillSlimeMoveAndBounce(struct EwramData_EntityData *entity)
         if (r != 0)
         {
             tile = gIwramData.collisionProbeFlags;
-            entity->posY.part16.integer += ({ s32 t_ = (s16)c; t_; });
+            Entity_AddY(entity, c);
             wall = 2;
         }
     }
@@ -1732,7 +1738,10 @@ void SkillSlimeMoveAndBounce(struct EwramData_EntityData *entity)
         c = r;
         if (r != 0)
         {
-            entity->posX.part16.integer += ({ s32 t_ = (s16)c; t_; });
+            u16 *px = &entity->posX.part16.integer;
+            s32 dx = (s16)c;
+
+            *px += dx;
             if (wall == 0)
                 wall = 1;
         }
@@ -1743,7 +1752,10 @@ void SkillSlimeMoveAndBounce(struct EwramData_EntityData *entity)
         c = r;
         if (r != 0)
         {
-            entity->posX.part16.integer += ({ s32 t_ = (s16)c; t_; });
+            u16 *px = &entity->posX.part16.integer;
+            s32 dx = (s16)c;
+
+            *px += dx;
             if (wall == 0)
                 wall = 1;
         }
@@ -1775,7 +1787,11 @@ void SkillSlimeMoveAndBounce(struct EwramData_EntityData *entity)
         SKILL_SLIME_ANGLE(entity) = -0x8000 - SKILL_SLIME_ANGLE(entity);
     else
         SKILL_SLIME_ANGLE(entity) = -SKILL_SLIME_ANGLE(entity);
-    SKILL_SLIME_ANGLE(entity) += ({ s32 t_ = (s16)slope; t_; });
+    {
+        s32 turn = (s16)slope;
+
+        SKILL_SLIME_ANGLE(entity) += turn;
+    }
 }
 
 /**

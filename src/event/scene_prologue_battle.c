@@ -707,7 +707,7 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
                 break;
             }
             Hud_DrawWindowPrompt();
-            if (({ s32 t = entity->timer - 1; entity->timer = t; t; }) & 1)
+            if (--entity->timer % 2 != 0)
                 gEwramData->playerState.player->palette = 4;
             else
                 gEwramData->playerState.player->palette = 0;

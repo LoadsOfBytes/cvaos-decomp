@@ -2467,12 +2467,16 @@ void GrahamSpiralProjectile_Update(struct EwramData_EntityData *entity)
                 entity->ext.grahamSpiral.angle = 0;
                 index = (u8)entity->ext.grahamSpiral.index;
                 sin = Sin(index * (0x10000 / entity->ext.grahamSpiral.count));
-                cos = Sin(index * (0x10000 / entity->ext.grahamSpiral.count) + ({ s32 a_ = entity->ext.grahamSpiral.angle; a_ + 0x4000; }));
+                cos = Sin(index * (0x10000 / entity->ext.grahamSpiral.count) + 0x4000 + entity->ext.grahamSpiral.angle);
                 radius = GRAHAM_SPIRAL_RADIUS_PIXELS(entity);
                 sin *= radius;
                 cos *= radius;
                 entity->posX.whole = owner->posX.whole + cos;
-                entity->posY.whole = owner->posY.whole + ({ s32 t = sin - 0x400000; t; }) + 0x200000;
+                {
+                    s32 dy = sin - 0x400000;
+
+                    entity->posY.whole = owner->posY.whole + dy + 0x200000;
+                }
                 entity->subState++;
             }
             if (entity->ext.grahamSpiral.scale <= 0xFFFF) entity->ext.grahamSpiral.scale += 0x800;
@@ -2489,7 +2493,7 @@ void GrahamSpiralProjectile_Update(struct EwramData_EntityData *entity)
 
                 index = (u8)entity->ext.grahamSpiral.index;
                 sin = Sin(index * (0x10000 / entity->ext.grahamSpiral.count) + entity->ext.grahamSpiral.angle);
-                cos = Sin(index * (0x10000 / entity->ext.grahamSpiral.count) + ({ s32 a_ = entity->ext.grahamSpiral.angle; a_ + 0x4000; }));
+                cos = Sin(index * (0x10000 / entity->ext.grahamSpiral.count) + 0x4000 + entity->ext.grahamSpiral.angle);
                 radius = entity->ext.grahamSpiral.radius >> 16;
                 sin *= radius;
                 cos *= radius;

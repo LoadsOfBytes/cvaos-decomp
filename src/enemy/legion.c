@@ -1388,7 +1388,7 @@ void LegionCorpse_Update(struct EwramData_EntityData *entity)
         if (!entity->animDone)
             break;
         entity->subState++;
-        TARGET_X = owner->posX.whole + (RandomNumberGenerator() & 0x7FFFFF) + ({ s32 b = bg->xPos.whole - 0x400000; b; });
+        TARGET_X = owner->posX.whole + (RandomNumberGenerator() & 0x7FFFFF) - 0x400000 + bg->xPos.whole;
         TARGET_Y = owner->posY.whole - (RandomNumberGenerator() & 0x3FFFFF) + bg->yPos.whole;
         entity->velX.whole = 0;
         entity->timer = 40;
@@ -1406,8 +1406,8 @@ void LegionCorpse_Update(struct EwramData_EntityData *entity)
             dy /= t - 1;
             if (t == 20)
             {
-                TARGET_X = owner->posX.whole + (RandomNumberGenerator() & 0xFFFFF) + ({ s32 b = bg->xPos.whole - 0x80000; b; });
-                TARGET_Y = owner->posY.whole + (RandomNumberGenerator() & 0xFFFFF) + ({ s32 b = bg->yPos.whole - 0x80000; b; });
+                TARGET_X = owner->posX.whole + (RandomNumberGenerator() & 0xFFFFF) - 0x80000 + bg->xPos.whole;
+                TARGET_Y = owner->posY.whole + (RandomNumberGenerator() & 0xFFFFF) - 0x80000 + bg->yPos.whole;
             }
         }
         else
@@ -1701,14 +1701,14 @@ void LegionCorePart_Update(struct EwramData_EntityData *entity)
         {
             if ((FLAGS & 4) && (entity->ext.legionPart.tick & 0x1F) < 1)
             {
-                x = RandomNumberGenerator() % 0x300000 + ({ s32 t = entity->posX.whole - 0x180000; t; });
+                x = RandomNumberGenerator() % 0x300000 - 0x180000 + entity->posX.whole;
                 y = entity->posY.whole + 0x180000;
                 vx = -(RandomNumberGenerator() & 0x7FFF);
                 SPAWN(vx, vy);
             }
             if ((FLAGS & 2) && TICK == 4)
             {
-                y = RandomNumberGenerator() % 0x300000 + ({ s32 t = entity->posY.whole - 0x180000; t; });
+                y = RandomNumberGenerator() % 0x300000 - 0x180000 + entity->posY.whole;
                 x = entity->posX.whole + 0x180000;
                 vx = (RandomNumberGenerator() & 0x3FFF) + 0x8000;
                 SPAWN(vx, 0);
@@ -1718,13 +1718,13 @@ void LegionCorePart_Update(struct EwramData_EntityData *entity)
         {
             if ((FLAGS & 8) && TICK == 8)
             {
-                x = RandomNumberGenerator() % 0x300000 + ({ s32 t = entity->posX.whole - 0x180000; t; });
+                x = RandomNumberGenerator() % 0x300000 - 0x180000 + entity->posX.whole;
                 y = entity->posY.whole + 0x180000;
                 SPAWN(RandomNumberGenerator() & 0x7FFF, 0);
             }
             if ((FLAGS & 1) && TICK == 0xC)
             {
-                y = RandomNumberGenerator() % 0x300000 + ({ s32 t = entity->posY.whole - 0x180000; t; });
+                y = RandomNumberGenerator() % 0x300000 - 0x180000 + entity->posY.whole;
                 x = entity->posX.whole - 0x180000;
                 vx = -0x8000 - (RandomNumberGenerator() & 0x3FFF);
                 SPAWN(vx, 0);
@@ -1734,14 +1734,14 @@ void LegionCorePart_Update(struct EwramData_EntityData *entity)
         {
             if ((FLAGS & 1) && TICK == 0x10)
             {
-                x = RandomNumberGenerator() % 0x300000 + ({ s32 t = entity->posX.whole - 0x180000; t; });
+                x = RandomNumberGenerator() % 0x300000 - 0x180000 + entity->posX.whole;
                 y = entity->posY.whole - 0x180000;
                 vx = -(RandomNumberGenerator() & 0x7FFF);
                 SPAWN(vx, -(RandomNumberGenerator() & 0x7FFF));
             }
             if ((FLAGS & 8) && TICK == 0x14)
             {
-                y = RandomNumberGenerator() % 0x300000 + ({ s32 t = entity->posY.whole - 0x180000; t; });
+                y = RandomNumberGenerator() % 0x300000 - 0x180000 + entity->posY.whole;
                 x = entity->posX.whole + 0x180000;
                 vx = (RandomNumberGenerator() & 0x3FFF) + 0x8000;
                 SPAWN(vx, 0);
@@ -1751,14 +1751,14 @@ void LegionCorePart_Update(struct EwramData_EntityData *entity)
         {
             if ((FLAGS & 2) && TICK == 0x18)
             {
-                x = RandomNumberGenerator() % 0x300000 + ({ s32 t = entity->posX.whole - 0x180000; t; });
+                x = RandomNumberGenerator() % 0x300000 - 0x180000 + entity->posX.whole;
                 y = entity->posY.whole - 0x180000;
                 vx = RandomNumberGenerator() & 0x7FFF;
                 SPAWN(vx, -(RandomNumberGenerator() & 0x7FFF));
             }
             if ((FLAGS & 4) && TICK == 0x1C)
             {
-                y = RandomNumberGenerator() % 0x300000 + ({ s32 t = entity->posY.whole - 0x180000; t; });
+                y = RandomNumberGenerator() % 0x300000 - 0x180000 + entity->posY.whole;
                 x = entity->posX.whole - 0x180000;
                 vx = -0x8000 - (RandomNumberGenerator() & 0x3FFF);
                 SPAWN(vx, 0);
@@ -1849,32 +1849,32 @@ void LegionCorePart_OnHit(struct EwramData_EntityData *entity, struct EwramData_
         type = entity->ext.legionPart.kind;
         if (type == 0)
         {
-            x = (RandomNumberGenerator() & 0x1FFFFF) + ({ s32 t = entity->posX.whole - 0x100000; t; });
-            y = (RandomNumberGenerator() & 0x1FFFFF) + ({ s32 t = entity->posY.whole - 0x100000; t; });
+            x = (RandomNumberGenerator() & 0x1FFFFF) - 0x100000 + entity->posX.whole;
+            y = (RandomNumberGenerator() & 0x1FFFFF) - 0x100000 + entity->posY.whole;
             vx = -(RandomNumberGenerator() & 0x7FFF);
             vy = -(RandomNumberGenerator() & 0x7FFF);
             Legion_SpawnDestructibleFragment(entity->ext.legionPart.owner, x, y, vx, vy, entity->ext.legionPart.tiles);
         }
         else if (type == 1)
         {
-            x = (RandomNumberGenerator() & 0x1FFFFF) + ({ s32 t = entity->posX.whole - 0x100000; t; });
-            y = (RandomNumberGenerator() & 0x1FFFFF) + ({ s32 t = entity->posY.whole - 0x100000; t; });
+            x = (RandomNumberGenerator() & 0x1FFFFF) - 0x100000 + entity->posX.whole;
+            y = (RandomNumberGenerator() & 0x1FFFFF) - 0x100000 + entity->posY.whole;
             vx = RandomNumberGenerator() & 0x7FFF;
             vy = -(RandomNumberGenerator() & 0x7FFF);
             Legion_SpawnDestructibleFragment(entity->ext.legionPart.owner, x, y, vx, vy, entity->ext.legionPart.tiles);
         }
         else if (type == 2)
         {
-            x = (RandomNumberGenerator() & 0x1FFFFF) + ({ s32 t = entity->posX.whole - 0x100000; t; });
-            y = (RandomNumberGenerator() & 0x1FFFFF) + ({ s32 t = entity->posY.whole - 0x100000; t; });
+            x = (RandomNumberGenerator() & 0x1FFFFF) - 0x100000 + entity->posX.whole;
+            y = (RandomNumberGenerator() & 0x1FFFFF) - 0x100000 + entity->posY.whole;
             vx = -(RandomNumberGenerator() & 0x7FFF);
             vy = -(RandomNumberGenerator() & 0x7FFF);
             Legion_SpawnDestructibleFragment(entity->ext.legionPart.owner, x, y, vx, vy, entity->ext.legionPart.tiles);
         }
         else
         {
-            x = (RandomNumberGenerator() & 0x1FFFFF) + ({ s32 t = entity->posX.whole - 0x100000; t; });
-            y = (RandomNumberGenerator() & 0x1FFFFF) + ({ s32 t = entity->posY.whole - 0x100000; t; });
+            x = (RandomNumberGenerator() & 0x1FFFFF) - 0x100000 + entity->posX.whole;
+            y = (RandomNumberGenerator() & 0x1FFFFF) - 0x100000 + entity->posY.whole;
             vx = RandomNumberGenerator() & 0x7FFF;
             vy = -(RandomNumberGenerator() & 0x7FFF);
             Legion_SpawnDestructibleFragment(entity->ext.legionPart.owner, x, y, vx, vy, entity->ext.legionPart.tiles);
@@ -2303,7 +2303,7 @@ void LegionShellPart_Update(struct EwramData_EntityData *entity)
             entity->posY.whole = center->posY.whole + y;
         }
         if (KIND == 5)
-            ObjAffine_SetBiased(ANGLE + ({ s32 t = shell->angleOffset - 0x4000; t; }), 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
+            ObjAffine_SetBiased(ANGLE - 0x4000 + shell->angleOffset, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
         if (entity->state == 0 && owner->state == 2 && --entity->ext.legionShell.delay == 0)
         {
             entity->state = 1;

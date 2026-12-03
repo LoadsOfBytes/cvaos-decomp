@@ -23,6 +23,11 @@
 #include "entity_motion.h"
 #include "constants/songs.h"
 
+static inline s32 AddOffset(s32 pos, s32 offset)
+{
+    return pos + offset;
+}
+
 void Arachne_UpdateWalk(struct EwramData_EntityData *);
 void Arachne_UpdateAttack(struct EwramData_EntityData *);
 void Arachne_UpdateRecoil(struct EwramData_EntityData *);
@@ -291,7 +296,8 @@ void Arachne_UpdateAttack(struct EwramData_EntityData *entity)
         struct EwramData_EntityData *p;
         u8 *flags58;
 
-        if (!(({ s32 t = entity->timer + 1; entity->timer = t; t; }) & 3))
+        entity->timer++;
+        if (!(entity->timer & 3))
             Sound_PlayTrackedIfAbsent(0x82);
         x = entity->posX.whole;
         y = entity->posY.whole - 0x2B0000;
@@ -365,9 +371,9 @@ void Arachne_UpdateAttack(struct EwramData_EntityData *entity)
 
             y = (RandomNumberGenerator() & 0x3FFFF) - 0x2E0000;
             f = *flags58 & 0x40;
-            x = rx - 0xC0000;
+            x = AddOffset(rx, -0xC0000);
             if (f)
-                { register s32 k asm("r2") = 0x80000; x = rx + k; } /* FAKEMATCH: pinned register */
+                x = AddOffset(rx, 0x80000);
             Arachne_SpawnEffect(entity, entity->posX.whole + x, entity->posY.whole + y, 4, 4);
         }
         if (entity->timer > 0x3B)

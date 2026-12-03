@@ -32,7 +32,7 @@ Measured on 2026-12-03 from the build output and source scans.
 | Structure fields named | 🔄 97.4 % (3,170 / 3,253) |
 | Hard-coded ROM and RAM addresses | ✅ none |
 | Functions free of compiler tricks and `goto` | 🔄 97.3 % |
-| Compiler tricks left (`FAKEMATCH`) | 🔄 98 lines (from 272) |
+| Compiler tricks left (`FAKEMATCH`) | 🔄 98 lines in 36 of 179 C files |
 
 Details, known limitations and planned work: **[STATUS.md](STATUS.md)**.
 

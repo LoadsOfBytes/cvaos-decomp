@@ -351,10 +351,8 @@ void LegionWalkingCorpse_OnHit(struct EwramData_EntityData *entity, s32 attacker
     s32 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)attacker, hit, Player_CalculateAttackPower(hit[2]));
 
     entity->hitFlashTimer = 8;
-    // (s16)damage, written so that agbcc sign-extends in place
-    damage <<= 16;
-    damage >>= 16;
-    Entity_ShowDamage(entity, (s16)damage, 0);
+    damage = (s16)damage;
+    Entity_ShowDamage(entity, damage, 0);
     entity->hp -= damage;
     if ((s16)entity->hp <= 0)
     {

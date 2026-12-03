@@ -338,26 +338,30 @@ void DeathWeaponTrail_Update(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case 0:
-        if (Entity_LoadGraphics(entity, sDeathGfx, sDeathPalette, 0, sDeathSpriteSheet))
-        {
-            u16 matrix = ObjAffine_Alloc(1);
+    {
+        u16 matrix;
 
-            if ((s16)matrix >= 0)
-            {
-                entity->affineIndex = matrix;
-                entity->affine = 1;
-                entity->spriteLayer = 0x14;
-                Anim_StartIndexed(entity, 0xC, 2, 0);
-                Anim_Update(entity);
-                entity->timer = 10;
-                entity->state = 1;
-                goto active;
-            }
+        if (!Entity_LoadGraphics(entity, sDeathGfx, sDeathPalette, 0, sDeathSpriteSheet))
+        {
+            EntityDelete(entity);
+            return;
         }
-        EntityDelete(entity);
-        return;
+        matrix = ObjAffine_Alloc(1);
+        if ((s16)matrix < 0)
+        {
+            EntityDelete(entity);
+            return;
+        }
+        entity->affineIndex = matrix;
+        entity->affine = 1;
+        entity->spriteLayer = 0x14;
+        Anim_StartIndexed(entity, 0xC, 2, 0);
+        Anim_Update(entity);
+        entity->timer = 10;
+        entity->state = 1;
+    }
+        /* fall through */
     case 1:
-    active:
         if (entity->timer == 8)
             entity->objMode = 1;
         if (entity->timer == 4)
@@ -1422,7 +1426,7 @@ void Death_UpdateWeaponTransition(struct EwramData_EntityData *entity)
             ay = 0x60 - (s16)entity->posY.part16.integer;
             ay <<= 16;
             ay >>= 16;
-            angle = ((u16 (*)(s32, s32))ArcTan2)(ax, ay);
+            angle = ArcTan2Wide(ax, ay);
             dist >>= 6;
             Entity_AccelerateAlongAngle(entity, angle, dist, 0, 0, 0);
             entity->velX.whole = entity->posX.whole - oldX;

@@ -94,7 +94,10 @@ void BossDefeatEffect_Update(struct EwramData_EntityData *entity)
         case 1:
             timer=entity->timer;
             if(timer!=0)
-                goto tick;
+            {
+                entity->timer=timer-1;
+                break;
+            }
             entity->timer=64;
             entity->state++;
             break;
@@ -144,11 +147,11 @@ void BossDefeatEffect_Update(struct EwramData_EntityData *entity)
             break;
         case 3:
             timer=entity->timer;
-            if(timer==0) goto finished;
-tick:
-            entity->timer=timer-1;
-            break;
-finished:
+            if(timer!=0)
+            {
+                entity->timer=timer-1;
+                break;
+            }
             RestoreEffectGraphics();
             EntityDelete(entity);
             return;
@@ -322,7 +325,10 @@ void ChaosDefeatEffect_Update(struct EwramData_EntityData *entity)
         case 1:
             timer=entity->timer;
             if(timer!=0)
-                goto tick;
+            {
+                entity->timer=timer-1;
+                break;
+            }
             entity->timer=64;
             entity->state++;
             break;
@@ -372,11 +378,11 @@ void ChaosDefeatEffect_Update(struct EwramData_EntityData *entity)
             break;
         case 3:
             timer=entity->timer;
-            if(timer==0) goto finished;
-tick:
-            entity->timer=timer-1;
-            break;
-finished:
+            if(timer!=0)
+            {
+                entity->timer=timer-1;
+                break;
+            }
             RestoreEffectGraphics();
             EntityDelete(entity);
             return;

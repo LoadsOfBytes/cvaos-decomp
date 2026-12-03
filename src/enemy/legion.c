@@ -185,7 +185,7 @@ void EnemyLegionCreate(struct EwramData_EntityData *entity)
     else
     {
         if (!Legion_CreateCorePart(entity, 0x170000, 0x180000, 3))
-            goto delete;
+            { EntityDelete(entity); return; }
     }
     if (!Legion_CreateCorePart(entity, 0x180000, -0x180000, 1))
         { EntityDelete(entity); return; }
@@ -228,7 +228,6 @@ void EnemyLegionCreate(struct EwramData_EntityData *entity)
         { EntityDelete(entity); return; }
     if (!Legion_CreateCorpse(entity, 0x1190000, 0x1BF0000, 3))
     {
-    delete:
         EntityDelete(entity);
         return;
     }
@@ -1850,8 +1849,14 @@ void LegionCorePart_OnHit(struct EwramData_EntityData *entity, struct EwramData_
         state->pieceCount++;
         type = entity->ext.legionPart.kind;
         if (type == 0)
-            goto negative;
-        if (type == 1)
+        {
+            x = (RandomNumberGenerator() & 0x1FFFFF) + ({ s32 t = entity->posX.whole - 0x100000; t; });
+            y = (RandomNumberGenerator() & 0x1FFFFF) + ({ s32 t = entity->posY.whole - 0x100000; t; });
+            vx = -(RandomNumberGenerator() & 0x7FFF);
+            vy = -(RandomNumberGenerator() & 0x7FFF);
+            Legion_SpawnDestructibleFragment(entity->ext.legionPart.owner, x, y, vx, vy, entity->ext.legionPart.tiles);
+        }
+        else if (type == 1)
         {
             x = (RandomNumberGenerator() & 0x1FFFFF) + ({ s32 t = entity->posX.whole - 0x100000; t; });
             y = (RandomNumberGenerator() & 0x1FFFFF) + ({ s32 t = entity->posY.whole - 0x100000; t; });
@@ -1861,7 +1866,6 @@ void LegionCorePart_OnHit(struct EwramData_EntityData *entity, struct EwramData_
         }
         else if (type == 2)
         {
-        negative:
             x = (RandomNumberGenerator() & 0x1FFFFF) + ({ s32 t = entity->posX.whole - 0x100000; t; });
             y = (RandomNumberGenerator() & 0x1FFFFF) + ({ s32 t = entity->posY.whole - 0x100000; t; });
             vx = -(RandomNumberGenerator() & 0x7FFF);
@@ -2161,8 +2165,9 @@ struct EwramData_EntityData *Legion_CreateShellPart(struct EwramData_EntityData 
             palette = ObjAffine_Alloc(1);
             if ((s16)palette < 0)
             {
-                /* the original returns whatever EntityDelete leaves in r0 */
-                return ((struct EwramData_EntityData *(*)(struct EwramData_EntityData *))EntityDelete)(part);
+                /* no return value: the caller gets whatever EntityDelete leaves in r0 */
+                EntityDelete(part);
+                return;
             }
             part->affineIndex = palette;
             part->affine = 1;

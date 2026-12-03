@@ -6,6 +6,7 @@
 #include "types.h"
 #include "structs/ewram.h"
 #include "structs/main.h"
+#include "entity_common.h"
 
 extern s32 Entity_AdjustSpeedForSlope(struct EwramData_EntityData *entity, s32 speed);
 extern s32 Enemy_IsStunned(struct EwramData_EntityData *entity);
@@ -45,5 +46,17 @@ extern void Entity_FaceTarget(struct EwramData_EntityData *entity);
 /* The same function for a caller compiled without a prototype that passes
  * two extra (unused) arguments (DiscArmor_OnHit). */
 extern void Entity_FaceTargetWide(struct EwramData_EntityData *entity, s32 attacker, u16 *hit) asm("Entity_FaceTarget");
+
+/* Nonzero when the target is in front of entity and at most range away. */
+static inline s32 Entity_IsTargetInFrontWithin(struct EwramData_EntityData *entity, s32 range)
+{
+    if ((entity->flipX && (s8)Entity_GetTargetDirection(entity) == 1)
+        || (!entity->flipX && (s8)Entity_GetTargetDirection(entity) == -1))
+    {
+        if (Entity_GetTargetDistance(entity) <= range)
+            return 1;
+    }
+    return 0;
+}
 
 #endif /* ENEMY_COMMON_H */

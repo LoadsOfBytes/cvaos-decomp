@@ -409,7 +409,6 @@ s32 Worm_GetSlopeAngle(struct EwramData_EntityData *e)
 
 /* Enemy update: counted hops with random/target-based facing, knockback fall and despawn states. */
 
-static inline struct EwramData_EntityData *CurV(struct EwramData *ew) { return *(struct EwramData_EntityData * volatile *)&ew->playerState.enemyTarget; }
 void Worm_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
@@ -453,7 +452,7 @@ void Worm_Update(struct EwramData_EntityData *entity)
             entity->ext.worm.crawlDir = RandomNumberGenerator() & 1;
         else if (!(ew = gEwramData)->playerState.enemyTarget)
             entity->ext.worm.crawlDir = RandomNumberGenerator() & 1;
-        else if (CurV(ew)->posX.whole < entity->posX.whole)
+        else if ((ew = gEwramData)->playerState.enemyTarget->posX.whole < entity->posX.whole)
             entity->ext.worm.crawlDir = 0;
         else
             entity->ext.worm.crawlDir = 1;

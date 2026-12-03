@@ -428,7 +428,7 @@ void Witch_SpawnMovementParticle(struct EwramData_EntityData *entity)
     if (child != NULL)
     {
         offset = 0x10;
-        if (entity->flipX) offset = (-(u32)offset << 16) >> 16;
+        if (entity->flipX) offset = -(u32)offset;
         {
             s32 randomX = RandomSigned(4);
             u16 *position = &entity->posX.part16.integer;

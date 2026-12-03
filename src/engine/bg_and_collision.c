@@ -396,7 +396,7 @@ struct DmaQueueInfo* DmaQueue_IndirectCopy(u32 size, u32 *src, u32 *dst)
     dmaQueueInfo = gUnk_03002CB0.dmaQueueEnd;
 
     // check if enough room in queue
-    if ((u32) ((u8*)dmaQueueInfo + 0x10) >= (u32) (&gUnk_03002CB0.dmaQueue[0x80]))
+    if (dmaQueueInfo + 1 >= &gUnk_03002CB0.dmaQueue[0x80])
     {
         return NULL;
     }
@@ -406,7 +406,7 @@ struct DmaQueueInfo* DmaQueue_IndirectCopy(u32 size, u32 *src, u32 *dst)
     dmaQueueInfo->directSize = 0;
     dmaQueueInfo->dataOrSize.indirectSize = size;
 
-    gUnk_03002CB0.dmaQueueEnd = (struct DmaQueueInfo*)((u32)((u8*)dmaQueueInfo + 0x10 + 3) & ~3);
+    gUnk_03002CB0.dmaQueueEnd = (struct DmaQueueInfo *)(((u32)(dmaQueueInfo + 1) + 3) & ~3);
     return gUnk_03002CB0.dmaQueueEnd;
 }
 
@@ -616,8 +616,7 @@ u32 BgMap_GetTileEntry(struct BgMapMetadata *metadata, u16 tileX, u16 tileY)
     {
         tiles = gEwramData->sharedBgTileCache;
     }
-    // entry = (void*)(tileIndex*2 + (u32)tiles); // alternative
-    entry = tiles - - tileIndex; // - - instead of + to match
+    entry = (u16 *)(tileIndex * 2 + (u32)tiles);
     return (gUnk_03002CB0.blockFlipFlags << 8) ^ *entry;
 }
 

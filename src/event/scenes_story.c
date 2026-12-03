@@ -841,11 +841,10 @@ s32 EventSceneYokoPlansTrap_Update(struct EwramData_EntityData *entity)
         Music_UpdateRoom(g);
         GameFlag_Set(FLAG_YOKO_PLANS_TRAP);
         Interaction_End(entity, 1);
-        goto end;
+        return;
     }
     Anim_Update(entity);
     return ret;
-end:
 }
 
 /**
@@ -2465,7 +2464,7 @@ s32 EventSceneChaoticRealmMessages_Update(struct EwramData_EntityData *entity)
         if (GameFlag_GetMask(FLAG_CHAOTIC_REALM_MESSAGES))
         {
             entity->deleteRequested = 1;
-            goto end;
+            return;
         }
         gEwramData->gameState.stateFlags |= 1;
         entity->state++;
@@ -2490,7 +2489,7 @@ s32 EventSceneChaoticRealmMessages_Update(struct EwramData_EntityData *entity)
             Sound_Play(MUSIC_PLAYER_MUTE(1));
             gEwramData->musicOverrideSong = 0x2D;
             PlaySong(0x2D);
-            goto end;
+            return;
         }
         switch (entity->subState)
         {
@@ -2528,7 +2527,6 @@ s32 EventSceneChaoticRealmMessages_Update(struct EwramData_EntityData *entity)
         break;
     }
     return ret;
-end:
 }
 
 /**

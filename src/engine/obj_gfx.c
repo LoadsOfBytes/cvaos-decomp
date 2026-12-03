@@ -1951,24 +1951,52 @@ static inline void MarkObjPaletteDirty(s32 slot)
     gEwramData->objPalette.dirtyMask |= 1 << slot;
 }
 
+/* Inline copy of ObjPalette_LoadRange (palette.c). */
+static inline void LoadPaletteRange(u8 *palette, u16 first, u16 count, u16 slot)
+{
+    s32 i;
+    s32 n;
+
+    n = count;
+    if (n > 0x10)
+        n = 0x10;
+
+    if (slot + n > 0x10)
+    {
+        n = 0x10 - slot;
+        if (n == 0)
+            return;
+    }
+    if (first + n > palette[2])
+    {
+        n = palette[2] - first;
+        if (n == 0)
+            return;
+    }
+
+    if (n != 0)
+    {
+        DMA_COPY_16(3, palette + 4 + first * 0x20, &gEwramData->objPalette.base[slot], n * 0x20);
+        gEwramData->objPalette.uploaded = 0;
+    }
+
+    for (i = slot; i < slot + n; i++)
+        MarkObjPaletteDirty(i);
+}
+
 /**
  * @brief 3C150 | Advance all palette animations by one frame
  *
  * On the first frame of each animation step the step's palette is copied
- * from the resource into the animation's objPalette slot (same clamping as
- * ObjPalette_LoadRange with count 1).
+ * from the resource into the animation's objPalette slot (LoadPaletteRange
+ * with count 1).
  */
 void PaletteAnim_Update(void)
 {
     u8 *step;
-    s32 unused;
     u8 *palette;
-    s32 n;
     struct PaletteAnimSlot *anim;
-    s32 slot_2;
-    s32 first;
     s32 slot;
-    s64 tmp;
 
     if (gEwramData->paletteAnimSkipFrame)
     {
@@ -1989,28 +2017,7 @@ void PaletteAnim_Update(void)
         /* Current step: 4-byte entries after the u16 step count at +0. */
         step = anim->script + ((anim->frame * 4) + 4);
         if (anim->timer == 0)
-        {
-            first = step[0];
-            tmp = (u16)slot; // needed to match
-            slot_2 = (u16)slot;
-            n = 1;
-            if ((((s32) (slot_2 + 1) <= 0x10)) || (n = 0x10 - slot_2, (n != 0)))
-            {
-                if ((((first + n) <= palette[2])) || (n = palette[2] - first, (n != 0)))
-                {
-                    if (n != 0)
-                    {
-                        DMA_COPY_16(3, palette + 4 + first * 0x20, &gEwramData->objPalette.base[slot_2], n * 0x20);
-                        gEwramData->objPalette.uploaded = 0;
-                    }
-
-                    for (first = slot_2; first < (slot_2 + n); first++)
-                    {
-                        MarkObjPaletteDirty(first);
-                    }
-                }
-            }
-        }
+            LoadPaletteRange(palette, step[0], 1, slot);
 
         anim->timer += 1;
         if (anim->timer >= step[1])

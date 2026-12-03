@@ -235,10 +235,7 @@ void ZombieSoldier_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 
     entity->hitFlashTimer = 8;
     {
         u16 hp = entity->hp;
-
-        // (s16)damage, written so that agbcc sign-extends after the HP load
-        damage <<= 16;
-        damage >>= 16;
+        damage = (s16)damage;
         entity->hp = hp - damage;
     }
     Entity_ShowDamage(entity, (s16)damage, 0);
@@ -330,7 +327,7 @@ void ZombieSoldierGrenade_Update(struct EwramData_EntityData *entity)
             return;
         }
         if (EntityIsOutsideScreen(entity, 2))
-            goto delete;
+            { EntityDelete(entity); return; }
         Hit_CheckWithPlayer(&result, entity);
         return;
     }
@@ -395,7 +392,6 @@ void ZombieSoldierGrenade_Update(struct EwramData_EntityData *entity)
         }
         if (entity->timer > 0x17)
         {
-        delete:
             EntityDelete(entity);
             return;
         }

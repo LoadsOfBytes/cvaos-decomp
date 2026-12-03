@@ -102,11 +102,24 @@ void BossRushResult_Draw(struct EwramData_EntityData *entity)
     }
 }
 
+/* The first reward whose time limit value meets and which is not owned yet,
+ * else item 1. */
+static inline s32 BossRush_SelectReward(u32 value)
+{
+    struct BossRushReward *reward;
+    s32 i;
+
+    for (reward = sBossRushRewards, i = 0; i <= 2; i++, reward++)
+    {
+        if (value <= reward->maxValue && *ItemInventory_GetCountPtr(Item_GetTypeByGlobalId(reward->item), Item_GetIndexByGlobalId(reward->item)) == 0)
+            return reward->item;
+    }
+    return 1;
+}
+
 void BossRushResultCreate(struct EwramData_EntityData *entity)
 {
     u32 value;
-    struct BossRushReward *reward;
-    s32 i;
     s32 item;
     struct EwramData_EntityData *child;
 
@@ -135,16 +148,7 @@ void BossRushResultCreate(struct EwramData_EntityData *entity)
     }
     child = &gEwramData->entityData[ENTITY_SLOT_BOSS_RUSH_TIMER];
     value = child->ext.bossRushTimer.time;
-    for (reward = sBossRushRewards, i = 0; i <= 2; i++, reward++)
-    {
-        if (value <= reward->maxValue && *ItemInventory_GetCountPtr(Item_GetTypeByGlobalId(reward->item), Item_GetIndexByGlobalId(reward->item)) == 0)
-        {
-            item = reward->item;
-            goto found;
-        }
-    }
-    item = 1;
-found:
+    item = BossRush_SelectReward(value);
     entity->ext.bossRushResult.rewardItem = item;
     child = Pickup_CreateItem(entity->posX.part16.integer, (u16)entity->posY.part16.integer, 0xFF, item, 1);
     if (child != NULL)
@@ -552,7 +556,7 @@ void WreckingBallCreate(struct EwramData_EntityData *entity)
     previous = entity;
     for (i = 0; i <= 10; i++)
     {
-        u8 *data;
+        struct WreckingBallArmView *arm;
         struct EwramData_EntityData *child;
         if (i != 10) child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, WreckingBallSegment_Update);
         else child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, WreckingBallTip_Update);
@@ -565,13 +569,11 @@ void WreckingBallCreate(struct EwramData_EntityData *entity)
             child->affine = 1;
         }
         child->scrollWithBg = 1;
-        /* General-purpose slots: previous part, zeroed value at +4,
-         * part index at +0x14 and the owner's value at +0x15. */
-        data = (u8 *)&child->ext.raw.unk_4FC;
-        child->ext.raw.unk_4FC.unk_4FC_entity = previous;
-        *(s32 *)(data + 4) = 0;
-        data[0x14] = i;
-        data[0x15] = ENTITY_INDEX(entity);
+        arm = ARM(child);
+        arm->parent = previous;
+        arm->angle = 0;
+        arm->segmentIndex = i;
+        arm->ownerSlot = ENTITY_INDEX(entity);
         previous = child;
     }
 
@@ -580,7 +582,7 @@ void WreckingBallCreate(struct EwramData_EntityData *entity)
 /* WreckingBallUpdate. */
 void WreckingBallUpdate(struct EwramData_EntityData *entity)
 {
-    s32 *data = (s32 *)&entity->ext.raw.unk_4FC;
+    struct WreckingBallArmView *arm = ARM(entity);
     if (entity->state == 0xFF)
     {
         if (entity->timer > 1) { EntityDelete(entity); return; }
@@ -627,8 +629,8 @@ void WreckingBallUpdate(struct EwramData_EntityData *entity)
         entity->accelX.whole = 0;
         entity->velX.whole = 0;
     }
-    data[1] = data[2];
-    data[2] = (Sin(entity->velX.whole) * entity->accelX.whole) / 0x10000;
-    data[3] = entity->posX.whole;
-    { u32 tmp_ = entity->posY.whole; data[4] = tmp_; }
+    arm->angle = arm->tipTargetAngle;
+    arm->tipTargetAngle = (Sin(entity->velX.whole) * entity->accelX.whole) / 0x10000;
+    arm->x = entity->posX.whole;
+    arm->y = entity->posY.whole;
 }

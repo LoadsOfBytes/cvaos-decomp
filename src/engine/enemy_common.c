@@ -934,30 +934,27 @@ u16 Entity_GetTargetAngleAbove16(struct EwramData_EntityData *entity)
     return ArcTan2(x - (s16)entity->posX.part16.integer, y - entity->posY.part16.integer - 16);
 }
 
+/* X of the selected target: the player for player-targeting enemies, else the
+ * link proxy or the enemy target (own x when there is none). */
+static inline s32 SelectedTargetX(struct EwramData_EntityData *entity)
+{
+    if (entity->enemyFlags & 4)
+        return gEwramData->playerState.player->posX.whole;
+    if (!gEwramData->gameState.linkPlay)
+    {
+        if (gEwramData->playerState.enemyTarget == NULL)
+            return entity->posX.whole;
+        return gEwramData->playerState.enemyTarget->posX.whole;
+    }
+    return gEwramData->playerState.linkTargetProxy->posX.whole;
+}
+
 /* 1 when the target is to the right, -1 to the left, 0 at the same x. */
 s32 Entity_GetTargetDirection(struct EwramData_EntityData *entity)
 {
-    struct EwramData_EntityData *target;
-    s32 targetX;
-    s32 selfX;
+    s32 targetX = SelectedTargetX(entity);
+    s32 selfX = entity->posX.whole;
 
-    if (entity->enemyFlags & 4)
-        target = gEwramData->playerState.player;
-    else if (!gEwramData->gameState.linkPlay)
-    {
-        target = gEwramData->playerState.enemyTarget;
-        if (target == NULL)
-        {
-            targetX = entity->posX.whole;
-            selfX = targetX;
-            goto compare;
-        }
-    }
-    else
-        target = gEwramData->playerState.linkTargetProxy;
-    targetX = target->posX.whole;
-    selfX = entity->posX.whole;
-compare:
     if (selfX < targetX)
         return 1;
     if (selfX > targetX)
@@ -968,34 +965,11 @@ compare:
 /* Face the selected target, retaining the facing when their x is equal. */
 void Entity_FaceTarget(struct EwramData_EntityData *entity)
 {
-    struct EwramData_EntityData *target;
-    s32 targetX;
-    s32 selfX;
+    s32 targetX = SelectedTargetX(entity);
+    s32 selfX = entity->posX.whole;
 
-    if (entity->enemyFlags & 4)
-        target = gEwramData->playerState.player;
-    else if (!gEwramData->gameState.linkPlay)
-    {
-        target = gEwramData->playerState.enemyTarget;
-        if (target == NULL)
-        {
-            targetX = entity->posX.whole;
-            selfX = targetX;
-            goto compare;
-        }
-    }
-    else
-        target = gEwramData->playerState.linkTargetProxy;
-    targetX = target->posX.whole;
-    selfX = entity->posX.whole;
-compare:
     if (targetX != selfX)
-    {
-        s32 facing = 0;
-        if (selfX < targetX)
-            facing = 1;
-        entity->flipX = facing;
-    }
+        entity->flipX = selfX < targetX;
 }
 
 /**
@@ -1039,35 +1013,40 @@ s32 Entity_IsFacingTarget(struct EwramData_EntityData *entity)
 
 /* Signed pixel distance from the selected target. */
 
+static inline s32 SelectedTargetPixelX(struct EwramData_EntityData *entity)
+{
+    if (!gEwramData->gameState.linkPlay)
+    {
+        if (gEwramData->playerState.enemyTarget == NULL)
+            return (s16)entity->posX.part16.integer;
+        return (s16)gEwramData->playerState.enemyTarget->posX.part16.integer;
+    }
+    return (s16)gEwramData->playerState.linkTargetProxy->posX.part16.integer;
+}
+
 s16 Entity_GetTargetDistanceX(struct EwramData_EntityData *entity)
 {
     u16 targetX;
     if (entity->enemyFlags & 4)
         targetX = gEwramData->playerState.player->posX.part16.integer;
     else
-    {
-        struct EwramData_EntityData *target;
-        s32 x;
-        if (!gEwramData->gameState.linkPlay)
-        {
-            target = gEwramData->playerState.enemyTarget;
-            if (target == NULL)
-            {
-                x = (s16)entity->posX.part16.integer;
-                goto convert;
-            }
-        }
-        else
-            target = gEwramData->playerState.linkTargetProxy;
-        x = (s16)target->posX.part16.integer;
-    convert:
-        targetX = x;
-    }
+        targetX = SelectedTargetPixelX(entity);
     {
         s32 distance = entity->posX.part16.integer - (s16)targetX;
         distance <<= 16;
         return distance >> 16;
     }
+}
+
+static inline s32 SelectedTargetPixelY(struct EwramData_EntityData *entity)
+{
+    if (!gEwramData->gameState.linkPlay)
+    {
+        if (gEwramData->playerState.enemyTarget == NULL)
+            return (s16)entity->posY.part16.integer;
+        return (s16)gEwramData->playerState.enemyTarget->posY.part16.integer;
+    }
+    return (s16)gEwramData->playerState.linkTargetProxy->posY.part16.integer;
 }
 
 /**
@@ -1080,24 +1059,7 @@ s16 Entity_GetTargetDistanceY(struct EwramData_EntityData *entity)
     if (entity->enemyFlags & 4)
         targetY = gEwramData->playerState.player->posY.part16.integer;
     else
-    {
-        struct EwramData_EntityData *target;
-        s32 y;
-        if (!gEwramData->gameState.linkPlay)
-        {
-            target = gEwramData->playerState.enemyTarget;
-            if (target == NULL)
-            {
-                y = (s16)entity->posY.part16.integer;
-                goto convert;
-            }
-        }
-        else
-            target = gEwramData->playerState.linkTargetProxy;
-        y = (s16)target->posY.part16.integer;
-    convert:
-        targetY = y;
-    }
+        targetY = SelectedTargetPixelY(entity);
     {
         s32 distance = (u16)entity->posY.part16.integer - (s16)targetY;
         distance <<= 16;

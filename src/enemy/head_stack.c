@@ -484,6 +484,17 @@ static inline s32 SlotY(u32 idx)
                                             + (u32)gEwramData + 0x4E4))->posY.part16.integer;
 }
 
+static inline s32 HeadStack_GetSupportY(struct EwramData_EntityData *owner, u8 *slots, s32 level)
+{
+    s32 i;
+    for (i = level; i > 0; i--)
+    {
+        if (slots[i - 1] != 0)
+            return SlotY(slots[i - 1]);
+    }
+    return owner->posY.part16.integer;
+}
+
 /**
  * @brief Fall onto a position 22 pixels above the highest occupied lower
  * segment, or above the controller.
@@ -492,20 +503,10 @@ void HeadStackSegment_Settle(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
     u8 *slots = owner->ext.headStack.slots;
-    s32 i;
     s32 y;
     u16 old;
 
-    for (i = entity->ext.headStack.level; i > 0; i--)
-    {
-        if (slots[i - 1] != 0)
-        {
-            y = SlotY(slots[i - 1]);
-            goto found;
-        }
-    }
-    y = owner->posY.part16.integer;
-found:
+    y = HeadStack_GetSupportY(owner, slots, entity->ext.headStack.level);
     y -= 22;
     entity->posY.whole += entity->velY.whole;
     old = entity->posY.part16.integer;

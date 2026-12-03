@@ -539,7 +539,6 @@ void DiscArmor_UpdateWalk(struct EwramData_EntityData *entity)
     s32 speed;
     s32 result;
     s32 attack;
-    s32 distance;
 
     if (entity->subState == 0)
     {
@@ -577,16 +576,7 @@ void DiscArmor_UpdateWalk(struct EwramData_EntityData *entity)
     case 1:
         if (Entity_GetTargetDistance(entity) > 0x4F)
         {
-            if ((entity->flipX && (s8)Entity_GetTargetDirection(entity) == 1)
-                || (!entity->flipX && (s8)Entity_GetTargetDirection(entity) == -1))
-            {
-                distance = Entity_GetTargetDistance(entity);
-                attack = 1;
-                if (distance <= 0x8B)
-                    goto test;
-            }
-            attack = 0;
-        test:
+            attack = Entity_IsTargetInFrontWithin(entity, 0x8B);
             if (!attack)
                 return;
         }

@@ -364,7 +364,7 @@ void Link_ApplyPartnerHit(void)
     struct EwramData_EntityData* whipChain;
     struct LinkReceivedPlayerRecord* receivedState;
     struct EntityHit* targetHit;
-    void* hurtFunc;
+    void (*hurtFunc)(struct EwramData_EntityData *self, struct EwramData_EntityData *other, void *result);
     struct SpriteBox* boxes;
     struct LinkPartnerHitResult hitInfo;
 
@@ -387,7 +387,7 @@ void Link_ApplyPartnerHit(void)
         hurtFunc = targetHit->onHurt;
         if (hurtFunc != NULL)
         {
-            ((void (*)(struct EwramData_EntityData*, struct EwramData_EntityData*, void*)) hurtFunc)(gEwramData->playerState.selectedTarget, whipChain, &hitInfo);
+            hurtFunc(gEwramData->playerState.selectedTarget, whipChain, &hitInfo);
         }
     }
 }
@@ -880,7 +880,7 @@ void JuliusHolyWater_Update(struct EwramData_EntityData *entity)
     s32 walkResult;
     struct EwramData_EntityData *child;
     struct EwramData_EntityData *owner;
-    s32 tmp = 0x10000;
+    s32 walkSpeed = 0x10000;
 
     owner = entity->ext.redSoul.owner;
 
@@ -912,7 +912,7 @@ void JuliusHolyWater_Update(struct EwramData_EntityData *entity)
             Entity_PlaceRelativeToWide(entity, owner, 0x14, -0x1A);
             entity->velY.whole = -0x8000;
             entity->accelY.whole = 0x4000;
-            entity->ext.subweapon.walkSpeed = tmp; // needed to match
+            entity->ext.subweapon.walkSpeed = walkSpeed;
             entity->scrollWithBg = 1;
             entity->state = 2;
             break;

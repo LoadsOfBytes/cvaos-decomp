@@ -161,7 +161,10 @@ void Chronomage_UpdateCast(struct EwramData_EntityData *entity)
         }
         break;
     case 4:
-        if (gEwramData->gameState.timeStopTimer == 0)
+    {
+        s32 stopped = gEwramData->gameState.timeStopTimer;
+
+        if (stopped == 0)
         {
             gEwramData->paletteInvert = entity->timer << 12;
             if (entity->timer <= 0xF)
@@ -169,15 +172,19 @@ void Chronomage_UpdateCast(struct EwramData_EntityData *entity)
                 entity->timer++;
                 break;
             }
-            if (!Player_HasAbilityOneBased(6)) goto menu;
         }
-        BgPalette_StartColorFade(0x1F, 0x1F, 0x1F, 0x8000, 0x10000, 0x10);
-        entity->subState = 6;
+        if (stopped != 0 || Player_HasAbilityOneBased(6))
+        {
+            BgPalette_StartColorFade(0x1F, 0x1F, 0x1F, 0x8000, 0x10000, 0x10);
+            entity->subState = 6;
+        }
+        else
+        {
+            entity->subState = 5;
+            Game_SetMenusEnabled(0);
+        }
         break;
-menu:
-        entity->subState = 5;
-        Game_SetMenusEnabled(0);
-        break;
+    }
     case 5:
         RoomJump_SetDestination(sChronomageDestinationRoom, 0, 0x100, 0x20, 0x70);
         RoomJump_Begin(&gEwramData->gameState);

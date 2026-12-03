@@ -206,22 +206,26 @@ void BaloreOverlay_Update(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case 0:
-        if (BaloreOverlay_SetupSprite(entity) == 0)
-        {
-            u16 matrix = ObjAffine_Alloc(1);
+    {
+        u16 matrix;
 
-            if ((s16)matrix >= 0)
-            {
-                entity->affineIndex = matrix;
-                entity->affine = 1;
-                entity->state = 1;
-                goto active;
-            }
+        if (BaloreOverlay_SetupSprite(entity) != 0)
+        {
+            EntityDelete(entity);
+            return;
         }
-        EntityDelete(entity);
-        return;
+        matrix = ObjAffine_Alloc(1);
+        if ((s16)matrix < 0)
+        {
+            EntityDelete(entity);
+            return;
+        }
+        entity->affineIndex = matrix;
+        entity->affine = 1;
+        entity->state = 1;
+    }
+        /* fall through */
     case 1:
-    active:
         BaloreOverlay_UpdateSprite(entity);
         entity->posX.whole = parent->posX.whole;
         entity->posY.whole = parent->posY.whole;

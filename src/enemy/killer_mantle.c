@@ -554,7 +554,6 @@ void CockatriceFamily_UpdateAttack(struct EwramData_EntityData *entity)
     u8 frame;
     s32 speed;
     s32 attack;
-    s32 distance;
     struct EwramData_EntityData *child;
 
     switch (entity->subState)
@@ -570,16 +569,7 @@ void CockatriceFamily_UpdateAttack(struct EwramData_EntityData *entity)
             // animStep and animTimer read together
             if (*(u16 *)&entity->animStep == 0)
             {
-                if ((entity->flipX && (s8)Entity_GetTargetDirection(entity) == 1)
-                    || (!entity->flipX && (s8)Entity_GetTargetDirection(entity) == -1))
-                {
-                    distance = Entity_GetTargetDistance(entity);
-                    attack = 1;
-                    if (distance <= 119)
-                        goto test;
-                }
-                attack = 0;
-            test:
+                attack = Entity_IsTargetInFrontWithin(entity, 119);
                 if (attack && !(gEwramData->playerStatus.statusEffects & 4))
                 {
                     entity->subState = 2;

@@ -525,8 +525,8 @@ const struct SoundTestTrackRecord sSoundTestTracks[95] = {
     },
 };
 
-// similar to GameModeSoulTradeMenu_inline_1, but uses unk_4FC instead of unk_508
-static inline void GameModeSoundTestMenu_inline_0(struct EwramData_EntityData *textEntity, s32 entry)
+/* Same as SoulTrade_DrawTextEntry (soul_trade.c), but the shown entry is kept in ext.soundTestText. */
+static inline void SoundTest_DrawText(struct EwramData_EntityData *textEntity, s32 entry)
 {
     s32 baseRow;
     u8 *script;
@@ -597,7 +597,7 @@ static inline void SoundTestMenu_AdjustValueFast(u32 incKey, u32 decKey, u32 inc
         *value = max;
 }
 
-static inline void GameModeSoundTestMenu_inline_3(s32 song, s32 channel)
+static inline void SoundTest_SetPlaying(s32 song, s32 channel)
 {
     SOUND_TEST_PLAYING(gEwramData->entityData[2], channel) = song;
 }
@@ -731,7 +731,7 @@ s32 GameModeSoundTestMenu(void)
                             PlaySong(SOUND_TEST_PLAYING(gEwramData->entityData[2], (gEwramData->entityData[2]).ext.soundTestMenu.row) | STOP_SONG);
                         }
 
-                        GameModeSoundTestMenu_inline_3(song, (gEwramData->entityData[2]).ext.soundTestMenu.row);
+                        SoundTest_SetPlaying(song, (gEwramData->entityData[2]).ext.soundTestMenu.row);
                         PlaySong(song);
                         break;
                     
@@ -745,14 +745,14 @@ s32 GameModeSoundTestMenu(void)
 
             if ((gEwramData->entityData[2]).ext.soundTestMenu.row == 0)
             {
-                GameModeSoundTestMenu_inline_0(textEntity, sSoundTestTracks[SOUND_TEST_TRACK(gEwramData->entityData[2], (gEwramData->entityData[2]).ext.soundTestMenu.row)].titleTextId);
+                SoundTest_DrawText(textEntity, sSoundTestTracks[SOUND_TEST_TRACK(gEwramData->entityData[2], (gEwramData->entityData[2]).ext.soundTestMenu.row)].titleTextId);
             }
 
             if (gEwramData->inputData.newInput & 2)
             {
                 for (i = 0; i < 3; i++)
                 {
-                    GameModeSoundTestMenu_inline_3(0, i);
+                    SoundTest_SetPlaying(0, i);
                 }
                 PlaySong(AUDIO_STOP);
             }
@@ -804,7 +804,7 @@ s32 GameModeSoundTestMenu(void)
     return gameMode;
 }
 
-static inline void GameModeInGameUpdate_inline_0(s32 enabled)
+static inline void SetMenusEnabled(s32 enabled)
 {
     gEwramData->startPauseEnabled = enabled;
 }
@@ -828,7 +828,7 @@ s32 GameModeInGameUpdate(void)
     switch (gameState->subMode)
     {
         case 0:
-            GameModeInGameUpdate_inline_0(0);
+            SetMenusEnabled(0);
             gEwramData->paused = 0;
 
             switch (gameState->subModeStep)
@@ -882,7 +882,7 @@ s32 GameModeInGameUpdate(void)
                         BgPalette_StopColorFade();
                         ObjPalette_StopColorFade();
 
-                        GameModeInGameUpdate_inline_0(1);
+                        SetMenusEnabled(1);
                         gEwramData->paused = 0;
 
                         gameState->subModeStep = 0;
@@ -902,7 +902,7 @@ s32 GameModeInGameUpdate(void)
                             Link_Init();
                             Link_Start();
                             gameState->subModeCounter = 0x10;
-                            GameModeInGameUpdate_inline_0(1);
+                            SetMenusEnabled(1);
                         }
                     }
                     break;
@@ -968,7 +968,7 @@ s32 GameModeInGameUpdate(void)
                 if (!gEwramData->gameState.linkPlay)
                 {
                     gameState->subMode = 1;
-                    GameModeInGameUpdate_inline_0(1);
+                    SetMenusEnabled(1);
                 }
                 else
                 {
@@ -1186,7 +1186,7 @@ s32 GameModeInGameUpdate(void)
  */
 s32 Game_SetMenusEnabled(s32 enabled)
 {
-    /* Same code as GameModeInGameUpdate_inline_0. */
+    /* Same code as the inline SetMenusEnabled. */
     gEwramData->startPauseEnabled = enabled;
     return enabled;
 }

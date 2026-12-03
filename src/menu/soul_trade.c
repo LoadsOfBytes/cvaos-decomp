@@ -225,7 +225,7 @@ static inline void SoulTrade_SetAcknowledge(s32 val_0, s32 val_1)
     soulIds[1] = val_1;
 }
 
-static inline void GameModeSoulTradeMenu_inline_1(struct EwramData_EntityData *menu, s32 entry)
+static inline void SoulTrade_DrawTextEntry(struct EwramData_EntityData *menu, s32 entry)
 {
     s32 baseRow;
     u8 *script;
@@ -520,7 +520,7 @@ void SoulTrade_OpenSoulList(struct EwramData_EntityData *entity)
 
     baseEntry = sSoulTradeListTextBases[entity->ext.soulTrade.listKind];
 
-    GameModeSoulTradeMenu_inline_1(entity, baseEntry + entity->ext.soulTrade.selected.value);
+    SoulTrade_DrawTextEntry(entity, baseEntry + entity->ext.soulTrade.selected.value);
 
     for (i = 0; i < 8; i++)
     {
@@ -672,7 +672,7 @@ s32 SoulTrade_HandleSoulListInput(struct EwramData_EntityData *entity)
     if (prevSoul != entity->ext.soulTrade.selected.value)
     {
         PlaySong(SE_MENU_CURSOR);
-        GameModeSoulTradeMenu_inline_1(entity, baseEntry + entity->ext.soulTrade.selected.value);
+        SoulTrade_DrawTextEntry(entity, baseEntry + entity->ext.soulTrade.selected.value);
     }
     if (scrolled != 0)
     {
@@ -772,45 +772,6 @@ static inline void SoulTrade_ExchangeStatusInline(u8 status)
     (&gEwramData->soulTradePackets[0])->handshakeFlags = status;
     Link_QueueSendBytes((u8 *)&gEwramData->soulTradePackets[0], 4);
     Link_CopyReceivedBytes((u8 *)&gEwramData->soulTradePackets[1], 4);
-}
-
-static inline void SoulTrade_DrawTextEntry(struct EwramData_EntityData *menu, s32 entry)
-{
-    s32 baseRow;
-    u8 *script;
-    s32 col;
-    s32 code;
-    u8 *text;
-    s32 more;
-    s32 pos;
-
-    text = Text_GetLocalizedEntry(entry);
-    col = 0;
-    baseRow = 1;
-    more = 0;
-    pos = -1;
-    if (menu->ext.soulTrade.shownText != entry)
-    {
-        menu->ext.soulTrade.shownText = entry;
-        Text12_SetRegion(0U, 1U, 0x20U, 4U);
-        Text12_ClearRegion();
-        Text12_SetRegion(0U, 1U, 0x1EU, 4U);
-        Text12_SetCursor(0, 1);
-        
-        do
-        {
-            script = text;
-            script += 2;
-            Text12_SetCursor(col, baseRow + more);
-            pos = Text12_Print(text, pos + 1);
-            code = script[pos];
-            more += 1;
-            if (code != 6)
-            {
-                more = 0;
-            }
-        } while (more != 0);
-    }
 }
 
 s32 GameModeSoulTradeMenu(void)
@@ -1543,7 +1504,7 @@ void SoulTrade_ClearMessageWindow(struct EwramData_EntityData *entity)
  */
 void SoulTrade_PrintDescription(struct EwramData_EntityData *entity, s32 entry)
 {
-    /* Same code as GameModeSoulTradeMenu_inline_1. */
+    /* Same code as SoulTrade_DrawTextEntry. */
     s32 baseRow;
     u8 *script;
     s32 col;
@@ -1587,7 +1548,7 @@ void SoulTrade_PrintDescription(struct EwramData_EntityData *entity, s32 entry)
  */
 void SoulTrade_ExchangeStatus(u8 status)
 {
-    /* Same code as GameModeSoulTradeMenu_inline_0. */
+    /* Same code as SoulTrade_ExchangeStatusInline. */
     (&gEwramData->soulTradePackets[0])->packetTag = 0xD;
     (&gEwramData->soulTradePackets[0])->handshakeFlags = status;
     Link_QueueSendBytes((u8*)&gEwramData->soulTradePackets[0], 4);

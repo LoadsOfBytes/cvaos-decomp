@@ -2672,6 +2672,24 @@ void SkillFleamanUse(struct EwramData_EntityData *entity)
     Skill_SetFrameHitBox(entity);
 }
 
+/* The selected target, else the first tracked entity from a random start slot. */
+static inline struct EwramData_EntityData *TinyDevil_PickTarget(s32 mask)
+{
+    s32 i, j;
+
+    if (gEwramData->playerState.selectedTarget != NULL)
+        return gEwramData->playerState.selectedTarget;
+    i = 0;
+    j = RandomNumberGenerator() & mask;
+    for (; i <= 3; i++)
+    {
+        if (gEwramData->playerState.trackedEntities[j] != NULL)
+            return gEwramData->playerState.trackedEntities[j];
+        j = (j + 1) & 3;
+    }
+    return NULL;
+}
+
 /* Homing bat of SkillTinyDevilUse: when the animation ends it targets
  * selectedTarget or a random non-empty entry of trackedEntities and turns
  * towards it for up to 64 frames, then flies straight. */
@@ -2680,7 +2698,7 @@ void SkillTinyDevilUpdate(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *target;
     struct EwramData_EntityData *child;
     struct EwramData_EntityData *victim;
-    s32 r, i, j;
+    s32 r;
     s32 angle, diff;
     s32 timer;
 
@@ -2702,24 +2720,7 @@ void SkillTinyDevilUpdate(struct EwramData_EntityData *entity)
         r = Anim_Update(entity);
         if (r != 3)
             break;
-        if (gEwramData->playerState.selectedTarget != NULL)
-            target = gEwramData->playerState.selectedTarget;
-        else
-        {
-            i = 0;
-            j = RandomNumberGenerator() & r;
-            for (; i <= 3; i++)
-            {
-                if (gEwramData->playerState.trackedEntities[j] != NULL)
-                {
-                    target = gEwramData->playerState.trackedEntities[j];
-                    goto found;
-                }
-                j = (j + 1) & 3;
-            }
-            target = NULL;
-        }
-    found:
+        target = TinyDevil_PickTarget(r);
         entity->ext.skillHoming.target = target;
         if (target != NULL)
             entity->state = 2;

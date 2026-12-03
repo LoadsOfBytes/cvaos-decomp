@@ -903,7 +903,6 @@ void AxeArmor_UpdateWalking(struct EwramData_EntityData *entity)
     s32 speed;
     s32 result;
     s32 attack;
-    s32 distance;
 
     if (entity->subState != 0)
         return;
@@ -925,18 +924,7 @@ void AxeArmor_UpdateWalking(struct EwramData_EntityData *entity)
     {
         if (entity->animStep != 0x11)
             return;
-        // attack = target in front && distance <= 99, spelled out for the
-        // original flag order
-        if ((entity->flipX && (s8)Entity_GetTargetDirection(entity) == 1)
-            || (!entity->flipX && (s8)Entity_GetTargetDirection(entity) == -1))
-        {
-            distance = Entity_GetTargetDistance(entity);
-            attack = 1;
-            if (distance <= 99)
-                goto test;
-        }
-        attack = 0;
-    test:
+        attack = Entity_IsTargetInFrontWithin(entity, 99);
         if (attack)
         {
             entity->state = 1;

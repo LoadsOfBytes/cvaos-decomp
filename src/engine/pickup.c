@@ -389,37 +389,35 @@ struct EwramData_EntityData *Pickup_CreateItem(s32 x, s32 y, s32 type, s32 id, s
     if (type == 1)
     {
         entity = Pickup_CreateGold(x, y, id);
-        if (!entity)
-            goto done;
-        if (hidden)
+        if (entity && hidden)
             entity->state = 0x63;
         return entity;
     }
     entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Pickup_Update);
-    if (!entity)
-        goto done;
-    if (type != 0xFF)
-        info = LocalInfo(type, id);
-    else
+    if (entity)
     {
-        info = GlobalInfo(id);
-        type = GlobalType(id);
-        id = LocalId(id);
+        if (type != 0xFF)
+            info = LocalInfo(type, id);
+        else
+        {
+            info = GlobalInfo(id);
+            type = GlobalType(id);
+            id = LocalId(id);
+        }
+        entity->spriteLayer = 0x13;
+        ItemIcon_AttachSprite(entity, ItemIconCache_Load(info->icon), info->palette);
+        entity->drawFunc = Sprite_DrawEntity;
+        Hit_Enable(entity, 0xB, Pickup_Collect, 0);
+        entity->hit.flags |= HIT_NO_DAMAGE;
+        HitBox_SetAttackRaw(entity, 0x1010F8F8);
+        entity->posX.part16.integer = x;
+        entity->posY.part16.integer = y;
+        entity->scrollWithBg = 1;
+        entity->enemyId = type;
+        entity->spawnParam1 = id;
+        if (hidden)
+            entity->state = 0x63;
     }
-    entity->spriteLayer = 0x13;
-    ItemIcon_AttachSprite(entity, ItemIconCache_Load(info->icon), info->palette);
-    entity->drawFunc = Sprite_DrawEntity;
-    Hit_Enable(entity, 0xB, Pickup_Collect, 0);
-    entity->hit.flags |= HIT_NO_DAMAGE;
-    HitBox_SetAttackRaw(entity, 0x1010F8F8);
-    entity->posX.part16.integer = x;
-    entity->posY.part16.integer = y;
-    entity->scrollWithBg = 1;
-    entity->enemyId = type;
-    entity->spawnParam1 = id;
-    if (hidden)
-        entity->state = 0x63;
-done:
     return entity;
 }
 

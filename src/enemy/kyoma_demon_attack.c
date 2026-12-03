@@ -94,7 +94,6 @@ void KyomaDemon_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
 
 /* Draw the player inside this effect's horizontal window, with a temporary
  * position, priority and facing, then restore the saved player state. */
-static inline struct EwramData_EntityData *CtxV(void) { return *(struct EwramData_EntityData * volatile *)&gEwramData->playerState.player; }
 void KyomaDemon_Draw(struct EwramData_EntityData *entity)
 {
     struct EwramData *ewram = gEwramData;
@@ -103,10 +102,11 @@ void KyomaDemon_Draw(struct EwramData_EntityData *entity)
     if (entity->state == 2)
     {
         s32 center = entity->ext.kyomaDemon.homeX;
-        s32 x = CtxV()->posX.whole;
-        s32 b_ = bg->xPos.whole;
-        s32 offset = 0x80000;
-        s32 screenX;
+        s32 x, b_, offset, screenX;
+        ewram = gEwramData;
+        x = ewram->playerState.player->posX.whole;
+        b_ = bg->xPos.whole;
+        offset = 0x80000;
         b_ += offset;
         screenX = (x + b_) >> 16;
         if (screenX > (s16)center - 32 && screenX < (s16)center + 32)
@@ -118,7 +118,7 @@ void KyomaDemon_Draw(struct EwramData_EntityData *entity)
             u8 old2 = player->drawSkipCounter;
             u8 old3 = player->drawSkip;
             player->posX.whole = x + offset;
-            player->posY.whole = CtxV()->posY.whole;
+            player->posY.whole = ewram->playerState.player->posY.whole;
             player->spriteLayer = 29;
             if (gEwramData->playerStatus.currentCharacter == 1)
                 player->flipX ^= 1;

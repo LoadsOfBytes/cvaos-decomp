@@ -64,17 +64,17 @@ struct EwramData_EntityData *BlueSoul_CreateEntity(struct EwramData_EntityData *
     s8 slot = FindFreeSoulSlot();
     struct EwramData_EntityData *entity;
     if (slot < 0)
-    {
-fail:
         return NULL;
-    }
     entity = EntityCreateInRange(ENTITY_SLOT_WEAPON_FIRST, ENTITY_SLOT_WEAPON_LAST, update);
-    if (entity == NULL) goto fail;
-    entity->ext.blueSoul.owner = owner;
-    entity->ext.blueSoul.slot = slot;
-    gEwramData->playerState.activeBlueSoulEntities[slot] = entity;
-    entity->roomActive = 1;
-    return entity;
+    if (entity != NULL)
+    {
+        entity->ext.blueSoul.owner = owner;
+        entity->ext.blueSoul.slot = slot;
+        gEwramData->playerState.activeBlueSoulEntities[slot] = entity;
+        entity->roomActive = 1;
+        return entity;
+    }
+    return NULL;
 }
 
 static inline void ReleaseAffineSlot(struct EwramData_EntityData *entity)
@@ -1869,10 +1869,8 @@ void SkillCreakingSkullSegmentUpdate(struct EwramData_EntityData *entity)
         if ((s16)matrix < 0)
         {
             FreeMatrix(entity);
-            /* Dead store; it keeps a block boundary after the call so that
-             * cross-jumping merges this copy with the one in case 4. */
-            radius = 0;
-            goto remove;
+            Destroy(entity);
+            return;
         }
         {
             u8 *graphics = sBlueSoulSkillGfx + 0x804;
@@ -1920,7 +1918,6 @@ void SkillCreakingSkullSegmentUpdate(struct EwramData_EntityData *entity)
     case 4:
         if (ENTITY_RENDER_FLAGS16(entity) & 0x101F)
             ObjAffine_Free(entity->affineIndex);
-    remove:
         Destroy(entity);
         return;
     }
@@ -1940,7 +1937,7 @@ void SkillCreakingSkullSegmentUpdate(struct EwramData_EntityData *entity)
     }
     angle = SKILL_CREAKING_SKULL_SEGMENT_ANGLE(entity);
     if (entity->flipX)
-        angle = -(angle << 16) >> 16; /* negated in the upper half */
+        angle = -(u32)angle;
     ObjAffine_Set((s16)angle, soul->ext.skillCreakingSkull.scale, soul->ext.skillCreakingSkull.scale, entity->flipX, 0, entity->affineIndex);
 }
 
@@ -2573,7 +2570,7 @@ void SkillAlastorUse(struct EwramData_EntityData *entity)
         u16 dx = FIXED_TO_INT(Sin((s16)a + 0x4000) << 4);
         u16 dy = FIXED_TO_INT(Sin((s16)a) << 4);
         if (entity->flipX)
-            dx = (u32)-(s32)(dx << 16) >> 16;
+            dx = -(u32)dx;
         HitBox_SetAttackRaw(entity, ((((s16)dx - 10) & 0xFF) + ((((s16)dy - 10) & 0xFF) << 8)) + 0x14140000);
     }
     ObjAffine_Set(SKILL_ALASTOR_ANGLE(entity), entity->ext.skillAlastor.scale, entity->ext.skillAlastor.scale, entity->flipX, 0, entity->affineIndex);

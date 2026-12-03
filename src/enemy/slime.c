@@ -179,8 +179,8 @@ s32 Slime_UpdateSurfaceSupport(struct EwramData_EntityData *entity, u16 step)
     normalY = SLIME_FIXED_INTEGER(6 * Sin((s16)angle));
     if (entity->ext.slime.speed <= 0)
     {
-        dx = -(u32)((u32)dx << 16) >> 16;
-        dy = -(u32)((u32)dy << 16) >> 16;
+        dx = -(u32)dx;
+        dy = -(u32)dy;
     }
     centerX = (s16)roomX;
     tangentX = (s16)dx;
@@ -391,8 +391,8 @@ void Slime_UpdateCrawl(struct EwramData_EntityData *entity)
     dy = SLIME_FIXED_INTEGER(9 * Sin((s16)angle));
     if (entity->ext.slime.speed <= 0)
     {
-        dx = -(u32)((u32)dx << 16) >> 16;
-        dy = -(u32)((u32)dy << 16) >> 16;
+        dx = -(u32)dx;
+        dy = -(u32)dy;
     }
     angle = sSlimeSurfaceTurnTargets[entity->stage] - 0x4000;
     normalX = SLIME_FIXED_INTEGER(3 * Sin((s16)angle + 0x4000));

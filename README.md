@@ -2,7 +2,7 @@
 
 ![Matching](https://img.shields.io/badge/Matching-byte%20for%20byte%2C%20100%25%20C-brightgreen)
 ![Naming](https://img.shields.io/badge/Naming-functions%2099.9%25%20descriptive%20%C2%B7%20fields%2097.4%25-green)
-![Clean C](https://img.shields.io/badge/Clean%20C-95.8%25%20of%20functions-green)
+![Clean C](https://img.shields.io/badge/Clean%20C-97.3%25%20of%20functions-green)
 ![FAKEMATCH](https://img.shields.io/badge/FAKEMATCH-98%20lines-orange)
 
 > **Read this first**
@@ -23,7 +23,7 @@ decompilation projects), rebuilds **byte for byte**:
 
 ## Status
 
-Measured on 2026-12-02 from the build output and source scans.
+Measured on 2026-12-03 from the build output and source scans.
 
 | Step | Progress |
 |---|---|
@@ -34,10 +34,10 @@ Measured on 2026-12-02 from the build output and source scans.
 | Functions with a descriptive name | 🔄 **99.9 %** (3,413 / 3,417 C functions) – only 4 particle spawners are still named by the animation number they play (`Effect_SpawnParticleAnim11` …, see *Known limitations*). All 56 room-object types (doors, candles, breakable blocks, moving / crumbling / pendulum platforms, elevator, save point, wrecking ball, Legion's walking corpses, the Chaotic Realm portal, …; two types are empty), all 32 event scenes (named after their dialogue: `EventSceneMeetYoko`, `EventSceneGrahamBattleStart`, `EventSceneJuliusModeEnding` …) and the debug modes (`GameModeDebugEventMenuUpdate`; the debug menu labels them only `4531`, `2739`, `2229`, `1967`) have descriptive names |
 | Local variables and parameters named | ✅ **100 %** (15,743 / 15,743) |
 | Structure fields named | 🔄 **97.4 %** (3,170 / 3,253 declared; 99.98 % of accesses) – most of the rest are the offset-named slots of the raw work-area view; fields that the code only writes are named `unused_*` |
-| Entity work area as typed structures | 🔄 372 per-type structures; 6 lines (a word read and views that run past the work area) and 3 macros still use the raw offset view |
+| Entity work area as typed structures | 🔄 372 per-type structures; 3 lines (a word read, an unreferenced helper and the view that runs past the work area) and 3 macros still use the raw offset view |
 | Source files grouped into modules | 🔄 **96 %** – the 1,701 ROM-address files (`code_XXXXXXXX.c`) are 170 named files: 163 complete modules and 7 small files still split off only for build reasons (see *File layout*); no `code_XXXXXXXX` name left |
 | Declarations in headers | 🔄 each module's functions used by other files are declared in `include/<module>.h`; no implicit declarations; calls compiled without a prototype in the original use a declared `...Wide` alias (28 functions); functions whose code returns a halfword are declared with that result type (`Entity_GetTargetDistanceX` / `Y`, `Hit_CheckWithPlayer` …, 67 caller casts removed); 3 more aliases declare the real narrower type for the callers that used it (`Target_GetPixelXShort` / `YShort`, `Witch_SpawnOrbitParticlesSigned`); 12 functions keep caller-specific prototypes (17 local declarations); file-internal forward declarations in one block at the top of each file; ROM data declared in `include/data/` (18 tables still local; see *Known limitations*) |
-| Code cleanup | 🔄 entity callbacks typed (`EntityFunc`), file-local entity accessor macros (`#define SPEED(e) …`) replaced by the structure fields they alias (303 → 92; fields that were read through a cast now have that type; the rest name a reused generic field, such as `velX` holding an angle, or wrap a test or statement), duplicated local structures (hit boxes, OAM entry, matrix) moved to headers, comments reviewed (one doc comment per function, notes about the decompilation process removed, `TODO` 126 → 24 open questions about types), duplicated `static inline` helpers merged into shared headers, `goto` rewritten as structured `if`/`else`, `switch`, `while` or direct `return` where the compiler output stays identical (627 → 131); 95.8 % of functions use neither compiler tricks nor matching-only constructs such as `goto` (131 `goto` left); shift-based sign tricks (`(x << 16) >> 16`, `(x << 16) < 0`) rewritten as casts where the output stays identical (51 → 20) |
+| Code cleanup | 🔄 entity callbacks typed (`EntityFunc`), file-local entity accessor macros (`#define SPEED(e) …`) replaced by the structure fields they alias (303 → 92; fields that were read through a cast now have that type; the rest name a reused generic field, such as `velX` holding an angle, or wrap a test or statement), duplicated local structures (hit boxes, OAM entry, matrix) moved to headers, comments reviewed (one doc comment per function, notes about the decompilation process removed, `TODO` 126 → 24 open questions about types), duplicated `static inline` helpers merged into shared headers, `goto` rewritten as structured `if`/`else`, `switch`, `while` or direct `return` where the compiler output stays identical (627 → 97); 97.3 % of functions use neither compiler tricks nor matching-only constructs such as `goto` (97 `goto` left); shift-based sign tricks (`(x << 16) >> 16`, `(x << 16) < 0`) rewritten as casts where the output stays identical (51 → 10) |
 | Hard-coded addresses | ✅ none for ROM data and RAM variables – every table, graphics, palette, map and room used from C is referenced by a symbol (223 data labels added), all of them with descriptive names (no `sUnk_…` left; tables that only exist as unused data are named `…Unused…`); VRAM tilemap blocks and OBJ tiles are written as `BG_SCREEN_ADDR(n)` / `VRAM_OBJ` (integer forms `BG_SCREEN_ADDR_INT(n)`, `VRAM_ADDR + offset` where the code computes on integers) |
 | Magic numbers as named constants | ✅ story and conversation flags (`FLAG_MET_GRAHAM` …), all runtime state bits (`STATE_BOSS_FIGHT` …) and defeated-boss bits (`BOSS_DEFEATED_DEATH` …), hit flags (`HIT_NO_DAMAGE` …), entity slot ranges (`ENTITY_SLOT_EFFECT_FIRST` …), music tracks and audio commands, the states of 81 entities (`MANTICORE_STATE_WALK` …) and 19 sound effects whose role is the same at every call site (`SE_MENU_CURSOR`, `SE_DOOR` …); about 277 other sound effects keep their number (naming them needs listening) |
 | Removing compiler tricks (`FAKEMATCH`) | 🔄 98 lines left in 36 of 179 C files (272 → 98): most turned out to have a natural cause that plain C reproduces – division instead of a shift, dead stores, branch tails duplicated in the source and merged by the compiler, small inline helpers, the type of a local variable, one variable reused in several blocks of a function (see Known limitations for the rest) |
@@ -85,12 +85,12 @@ name or comment describes the game correctly. Corrections are very welcome.
 - **Matching-driven style** – some functions use `goto`, odd temporaries or casts to
   reproduce the original instruction order. Where the original code read the same
   bytes both signed and unsigned, two structures describe them (e.g. `MenuListWork` /
-  `MenuListUWork`); four file-local views remain (`CameraXView`, `Object13ArmView`,
+  `MenuListUWork`); four file-local views remain (`CameraXView`, `WreckingBallArmView`,
   `SingleSpriteOamView`, `SoulTypeIcons`).
 - **Entity work area** – the per-entity area `0x4F4` … `0x50F` is a
   `union EntityWork` with one structure per entity type
   (`include/structs/entity_work.h`). The split is reconstructed from usage; a few
-  views that a nested union cannot express remain as accessor macros. 6 lines
+  views that a nested union cannot express remain as accessor macros. 3 lines
   still go through the raw offset view: an unreferenced generic helper, a word
   read the byte field would change, and the wrecking-ball chain whose block
   extends past the work area.

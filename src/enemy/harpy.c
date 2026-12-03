@@ -201,7 +201,6 @@ void Harpy_UpdateApproach(struct EwramData_EntityData *entity)
  */
 void Harpy_UpdateAttack(struct EwramData_EntityData *entity)
 {
-    s32 song;
     switch(entity->subState)
     {
         case 0:
@@ -279,13 +278,16 @@ void Harpy_UpdateAttack(struct EwramData_EntityData *entity)
                     Harpy_ThrowFeather(entity,2);
                     Harpy_ThrowFeather(entity,4);
                     PlaySong(SE_THROW);
-                    goto advance;
                 }
-                Harpy_ThrowWavyFeather(entity,0);
-                Harpy_ThrowWavyFeather(entity,1);
-                Harpy_ThrowWavyFeather(entity,2);
-                song=0x137;
-                goto play_song;
+                else
+                {
+                    Harpy_ThrowWavyFeather(entity,0);
+                    Harpy_ThrowWavyFeather(entity,1);
+                    Harpy_ThrowWavyFeather(entity,2);
+                    PlaySong(0x137);
+                }
+                entity->subState++;
+                entity->timer=0;
             }
             break;
         case 11:
@@ -295,11 +297,8 @@ void Harpy_UpdateAttack(struct EwramData_EntityData *entity)
                 {
                     Harpy_ThrowFeather(entity,1);
                     Harpy_ThrowFeather(entity,3);
-                    song=0x89;
-play_song:
-                    PlaySong(song);
+                    PlaySong(0x89);
                 }
-advance:
                 entity->subState++;
                 entity->timer=0;
             }

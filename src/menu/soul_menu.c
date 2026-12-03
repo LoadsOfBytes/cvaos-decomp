@@ -1213,7 +1213,6 @@ void SoulMenu_DrawEquippedSoulValue(struct SoulMenu *menu)
     s32 value;
     s32 skip;
     s32 row;
-    s32 cur;
 
     equip = &gEwramData->playerStatus;
     value = 0;
@@ -1221,45 +1220,42 @@ void SoulMenu_DrawEquippedSoulValue(struct SoulMenu *menu)
     HudMap_ClearTiles(1, 0x10, 4);
     HudMap_ClearTiles(1, 0x11, 4);
     HudMap_ClearTiles(1, 0x12, 4);
-    cur = menu->cursor;
-    if (cur == 2)
+    if (menu->cursor == 2)
         return;
-    if (menu->cursor == 0)
-        goto case0;
-    if (menu->cursor == 1)
-        goto case1;
-    goto tail;
-case0:
-    if (equip->equippedRedSoul == 0)
-        skip = 1;
-    else
+    switch (menu->cursor)
     {
-    value = sSomaRedSoulInfo[equip->equippedRedSoul].mpCost;
-    FillRow((u16 *)(BG_SCREEN_ADDR(28) + 0x442), 0x33AB);
-    HudMap_ClearTiles(1, 0x12, 4);
-    }
-    goto tail;
-case1:
-    if (equip->equippedBlueSoul == 0)
-        skip = 1;
-    else
-    {
-    value = sBlueSoulInfo[equip->equippedBlueSoul].value;
-    row = sBlueSoulInfo[equip->equippedBlueSoul].row >> 1;
-    FillRow((u16 *)(BG_SCREEN_ADDR(28) + 0x442), 0x33BB);
-    {
-        u16 *dst = (u16 *)(BG_SCREEN_ADDR(28) + 0x482);
-        s32 tile = row * 16 + 0x33CB;
-        s32 i;
-        for (i = 3; i >= 0; i--)
+    case 0:
+        if (equip->equippedRedSoul == 0)
+            skip = 1;
+        else
         {
-            *dst = tile;
-            dst++;
-            tile++;
+            value = sSomaRedSoulInfo[equip->equippedRedSoul].mpCost;
+            FillRow((u16 *)(BG_SCREEN_ADDR(28) + 0x442), 0x33AB);
+            HudMap_ClearTiles(1, 0x12, 4);
         }
+        break;
+    case 1:
+        if (equip->equippedBlueSoul == 0)
+            skip = 1;
+        else
+        {
+            value = sBlueSoulInfo[equip->equippedBlueSoul].value;
+            row = sBlueSoulInfo[equip->equippedBlueSoul].row >> 1;
+            FillRow((u16 *)(BG_SCREEN_ADDR(28) + 0x442), 0x33BB);
+            {
+                u16 *dst = (u16 *)(BG_SCREEN_ADDR(28) + 0x482);
+                s32 tile = row * 16 + 0x33CB;
+                s32 i;
+                for (i = 3; i >= 0; i--)
+                {
+                    *dst = tile;
+                    dst++;
+                    tile++;
+                }
+            }
+        }
+        break;
     }
-    }
-tail:
     if (skip == 0)
         HudMap_PrintNumber(4, 0x10, value, 3, 3, skip);
 }

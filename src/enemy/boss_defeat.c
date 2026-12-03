@@ -527,7 +527,7 @@ void BossRecoveryPickup_Update(struct EwramData_EntityData *entity)
                 s32 y;
                 x+=(s16)bg->xPos.part16.integer;
                 y=(s16)entity->posY.part16.integer+(s16)bg->yPos.part16.integer;
-                if(Collision_GetPushUp(x,y+57) && (gUnk_03002CB0.collisionProbeFlags & 2))
+                if(Collision_GetPushUp(x,y+57) && (gIwramData.collisionProbeFlags & 2))
                 {
                     entity->accelY.whole=0;
                     entity->ext.bossPickup.landed=1;
@@ -558,17 +558,14 @@ void BossRecoveryPickup_Update(struct EwramData_EntityData *entity)
             }
             break;
         case 4:
-        {
-            s32 zero;
             if(EVENT(entity))
                 Player_ApplyJuliusStatGrowth();
             Player_RestoreHPAndMP();
-            zero=0;
             entity->stage=64;
             entity->subState=1;
             Game_SetMenusEnabled(0);
             gEwramData->paused=1;
-            entity->timer=zero;
+            entity->timer=0;
             entity->state=5;
             if(EVENT(entity))
             {
@@ -576,7 +573,6 @@ void BossRecoveryPickup_Update(struct EwramData_EntityData *entity)
                 gEwramData->gameState.stateFlags&=~STATE_BOSS_FIGHT;
             }
             break;
-        }
         case 5:
             entity->subState=0;
             if(gEwramData->gameState.hudHP<gEwramData->playerStatus.currentHP ||
@@ -639,7 +635,7 @@ void BossRecoveryPickup_Spawn(u16 x,u16 y,s32 event,s32 delay,s32 special)
         entity->accelY.whole=0x3000;
         entity->timer=delay;
         Hit_Enable(entity,11,0,0);
-        HitBox_SetAttackRaw(entity,0x1010F8F8);
+        HitBox_SetAttackRaw(entity,HITBOX(-8, -8, 16, 16));
         entity->hit.flags|=HIT_NO_ATTACK;
         entity->hit.flags|=HIT_NO_DAMAGE;
         entity->hidden=1;

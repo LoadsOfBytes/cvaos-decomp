@@ -239,14 +239,14 @@ s32 DebugMenu_Update(struct NestedDebugMenuState *menu, u16 tileIndex, u16 rowOf
     chosen = 0xFF;
 
     cursor = &menu->cursors[menu->depth];
-    if (gEwramData->inputData.playerNewInput & 0x40)
+    if (gEwramData->inputData.playerNewInput & KEY_UP)
     {
         if (--*cursor < 0)
         {
             *cursor = count - 1;
         }
     }
-    if (gEwramData->inputData.playerNewInput & 0x80)
+    if (gEwramData->inputData.playerNewInput & KEY_DOWN)
     {
         if (++*cursor > (count - 1))
         {

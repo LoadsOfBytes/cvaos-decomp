@@ -818,7 +818,7 @@ s32 GameModeSoulTradeMenu(void)
         case 0:
             DMA_FILL_32(3, 0, &gEwramData->soulTradePackets[0], 4);
             DMA_FILL_32(3, 0, &gEwramData->soulTradePackets[1], 4);
-            gUnk_03002CB0.dispCnt = 0x1F00;
+            gIwramData.dispCnt = 0x1F00;
             gDisplayRegisters.bldCnt = 0x844;
             gDisplayRegisters.bldAlpha = 0xA06;
             gDisplayRegisters.bldY = 0x10;
@@ -858,7 +858,7 @@ s32 GameModeSoulTradeMenu(void)
             else if (status != 0)
             {
                 PlaySong(0xF4U);
-                gUnk_03002CB0.dispCnt &= 0xFBFF;
+                gIwramData.dispCnt &= 0xFBFF;
                 gDisplayRegisters.bldCnt = 0x853;
                 gDisplayRegisters.bldAlpha = 0x10;
                 gEwramData->gameModeTimer = 0;
@@ -883,7 +883,7 @@ s32 GameModeSoulTradeMenu(void)
                 gEwramData->hBlankEffect.requestStop = 1;
                 SaveSelect_Close(&gEwramData->entityData[4]);
                 gDisplayRegisters.bldCnt = 0x853;
-                gUnk_03002CB0.dispCnt &= 0xFBFF;
+                gIwramData.dispCnt &= 0xFBFF;
                 SoulTrade_SetupMessageWindow(0);
                 EntityDelete(&gEwramData->entityData[3]);
                 EntityDelete(&gEwramData->entityData[6]);
@@ -935,7 +935,7 @@ s32 GameModeSoulTradeMenu(void)
             }
             else
             {
-                gUnk_03002CB0.dispCnt |= 0xF00;
+                gIwramData.dispCnt |= 0xF00;
                 gDisplayRegisters.bldCnt = 0x844;
                 gDisplayRegisters.bldAlpha = 0xA06;
                 gEwramData->gameModeUpdateStage = 6;
@@ -1170,7 +1170,7 @@ s32 GameModeSoulTradeMenu(void)
             }
     block_102:
             Entity_UpdateAll();
-            if (gEwramData->inputData.repeatedInput & 0x30)
+            if (gEwramData->inputData.repeatedInput & (KEY_LEFT | KEY_RIGHT))
             {
                 PlaySong(0xF1U);
                 gEwramData->gameModeSubStage ^= 1;

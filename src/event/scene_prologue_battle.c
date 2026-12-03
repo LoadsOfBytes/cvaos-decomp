@@ -186,7 +186,7 @@ s32 EventScenePrologueBattle_ScrollCamera(struct EwramData_EntityData *entity)
  * sEventSceneCreateFuncs[3]). Create step of a scene object: unless
  * FLAG_PROLOGUE_DONE is set (GameFlag_GetMask), create its three helper
  * entities (Entity_CreateFromObjectTable kinds 0, 1 and 8) into
- * unk_4F8/unk_4FC/unk_500; if all exist start it
+ * actor0/actor1/actor8; if all exist start it
  * (EventScenePrologueBattle_Start, gameState.stateFlags bit 0, byte 0x51C = 5
  * when the camera x is past 0x1F), else delete the ones created and itself.
  */
@@ -265,7 +265,7 @@ s32 EventScenePrologueBattle_Update(struct EwramData_EntityData *entity)
         {
             if (!EventScenePrologueBattle_UpdateMosaic(entity))
             {
-                gUnk_03002CB0.dispCnt &= 0xDFFF;
+                gIwramData.dispCnt &= 0xDFFF;
                 entity->stage++;
             }
         }
@@ -672,14 +672,14 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
                 Effect_SpawnAt(o->posX.whole, o->posY.whole, o->spriteLayer - 1);
                 EventScenePrologueBattle_SpawnPartDebris(entity->ext.event03.actor8);
                 PlaySong(0x6B);
-                gUnk_03002CB0.dispCnt &= 0xFEFF;
+                gIwramData.dispCnt &= 0xFEFF;
             }
             if (entity->timer == 0x8F)
             {
                 Hud_EndEventTextLayer();
                 gEwramData->gameState.stateFlags &= ~STATE_HUD_MESSAGES_BLOCKED;
                 Hud_ShowSoulAcquiredMessage(0, 0, 1);
-                gUnk_03002CB0.dispCnt |= 0x100;
+                gIwramData.dispCnt |= 0x100;
             }
             if (entity->timer <= 0x8F)
             {
@@ -698,24 +698,21 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
             entity->timer--;
             break;
         case 3:
-        {
-            struct EwramData **ew2 = &gEwramData;
-            if ((*ew2)->inputData.newInput & 1)
+            if (gEwramData->inputData.newInput & 1)
             {
                 PlaySong(0x132);
-                gUnk_03002CB0.dispCnt &= 0xFEFF;
+                gIwramData.dispCnt &= 0xFEFF;
                 entity->timer = 0;
                 entity->stage++;
                 break;
             }
             Hud_DrawWindowPrompt();
             if (({ s32 t = entity->timer - 1; entity->timer = t; t; }) & 1)
-                (*ew2)->playerState.player->palette = 4;
+                gEwramData->playerState.player->palette = 4;
             else
                 gEwramData->playerState.player->palette = 0;
             Player_StartScriptedAnimation(0x52, 0, 0, 0);
             break;
-        }
         case 4:
             Hud_BeginEventTextLayer();
             entity->stage++;
@@ -723,7 +720,7 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
             Player_StartScriptedAnimation(0x52, 0, 0, 0);
             if ((u8)--entity->timer == 0xFF)
             {
-                gUnk_03002CB0.dispCnt |= 0x100;
+                gIwramData.dispCnt |= 0x100;
                 gEwramData->playerState.player->palette = 0;
                 entity->timer = 0;
                 entity->stage = 6;
@@ -1139,7 +1136,7 @@ void EventScenePrologueBattleAttachedHelper_Update(struct EwramData_EntityData *
 /**
  * @brief 5E260 | Spawn an effect entity (Entity_CreateFromObjectTable(8),
  * update EventScenePrologueBattleFlyingPart_Update) at (x, y) with parent's
- * unk_4F4 in unk_4F5, a random phase in unk_50A, animation 4, facing the
+ * unk_4F4 in unk_4F5, a random phase in wave, animation 4, facing the
  * player.
  */
 struct EwramData_EntityData *EventScenePrologueBattle_SpawnFlyingPart(struct EwramData_EntityData *parent, s32 x, s32 y)
@@ -1162,7 +1159,7 @@ struct EwramData_EntityData *EventScenePrologueBattle_SpawnFlyingPart(struct Ewr
 
 /**
  * @brief 5E2D8 | Event part like EventScenePrologueBattleMainPart_Update: bobs
- * (sine on unk_50A) while in states 0-2, advances on owner flags 8 / 2, in
+ * (sine on wave) while in states 0-2, advances on owner flags 8 / 2, in
  * state 3 flies along a sine path (velX doubled, velY / 3) facing its
  * direction; state 4 blinks the palette and bursts at random (Rng % 7
  * == attack) with sound 0x6B and debris via
@@ -1287,7 +1284,7 @@ void EventScenePrologueBattleFlyingPart_Update(struct EwramData_EntityData *enti
 /**
  * @brief 5E528 | Spawn an effect entity (Entity_CreateFromObjectTable(10),
  * update EventScenePrologueBattleRisingPart_Update) at (x, y) with parent's
- * unk_4F4 in unk_4F5 and flags in unk_4F7; flag 4 moves it 8 px down (16 steps
+ * unk_4F4 in unk_4F5 and flags in flags; flag 4 moves it 8 px down (16 steps
  * of 0x8000) into layer 0x17. Animation 0, facing the player.
  */
 struct EwramData_EntityData *EventScenePrologueBattle_SpawnRisingPart(struct EwramData_EntityData *parent, s32 x, s32 y, s32 flags)
@@ -1567,7 +1564,7 @@ struct EwramData_EntityData *EventScenePrologueBattle_SpawnSoulOrb(s32 x, s32 y,
         entity->drawFunc = Sprite_DrawEntity;
         Hit_Enable(entity, 0xB, EventScenePrologueBattleSoulOrb_OnPlayerContact, 0);
         entity->hit.flags |= HIT_NO_DAMAGE;
-        HitBox_SetAttackRaw(entity, 0x0C0CFAFA);
+        HitBox_SetAttackRaw(entity, HITBOX(-6, -6, 12, 12));
         entity->posX.part16.integer = x;
         entity->posY.part16.integer = y;
         entity->scrollWithBg = 1;
@@ -1658,7 +1655,7 @@ struct EwramData_EntityData *EventScenePrologueBattle_SpawnTargetOrb(s32 x, s32 
         entity->drawFunc = Sprite_DrawEntity;
         Hit_Enable(entity, 0xB, EventScenePrologueBattleTargetOrb_OnContact, 0);
         entity->hit.flags |= HIT_NO_DAMAGE;
-        HitBox_SetAttackRaw(entity, 0x0C0CFAFA);
+        HitBox_SetAttackRaw(entity, HITBOX(-6, -6, 12, 12));
         entity->posX.part16.integer = x;
         entity->posY.part16.integer = y;
         entity->scrollWithBg = 1;
@@ -1732,8 +1729,8 @@ void EventScenePrologueBattleTargetOrb_Update(struct EwramData_EntityData *entit
 }
 
 /**
- * @brief Finish event scene 3: animation 5 on helper unk_4F8, animation 1 on
- * helper unk_4FC and delete helper unk_500.
+ * @brief Finish event scene 3: animation 5 on helper actor0, animation 1 on
+ * helper actor1 and delete helper actor8.
  */
 s32 EventScenePrologueBattle_EndParts(struct EwramData_EntityData *entity)
 {

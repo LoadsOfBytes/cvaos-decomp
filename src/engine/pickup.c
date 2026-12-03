@@ -5,6 +5,7 @@
 #include "core.h"
 #include "graphics.h"
 #include "gameplay.h"
+#include "hitbox.h"
 #include "bg_and_collision.h"
 #include "entity_hit.h"
 #include "map_flags.h"
@@ -122,7 +123,7 @@ struct EwramData_EntityData *Pickup_CreateMana(s32 x, s32 y, s32 large, s32 jump
         entity->drawFunc = Sprite_DrawEntity;
         Hit_Enable(entity, 0xB, Pickup_Collect, 0);
         entity->hit.flags |= HIT_NO_DAMAGE;
-        HitBox_SetAttackRaw(entity, 0x0808FCFC);
+        HitBox_SetAttackRaw(entity, HITBOX(-4, -4, 8, 8));
         entity->posX.part16.integer = x;
         entity->posY.part16.integer = y;
         entity->scrollWithBg = 1;
@@ -312,7 +313,7 @@ struct EwramData_EntityData *Pickup_CreateGold(s32 x, s32 y, s32 index)
             entity->animFrame = info->frame;
         Hit_Enable(entity, 0xB, Pickup_Collect, 0);
         entity->hit.flags |= HIT_NO_DAMAGE;
-        HitBox_SetAttackRaw(entity, 0x1010F8F8);
+        HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
         entity->posX.part16.integer = x;
         entity->posY.part16.integer = y;
         entity->scrollWithBg = 1;
@@ -409,7 +410,7 @@ struct EwramData_EntityData *Pickup_CreateItem(s32 x, s32 y, s32 type, s32 id, s
         entity->drawFunc = Sprite_DrawEntity;
         Hit_Enable(entity, 0xB, Pickup_Collect, 0);
         entity->hit.flags |= HIT_NO_DAMAGE;
-        HitBox_SetAttackRaw(entity, 0x1010F8F8);
+        HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
         entity->posX.part16.integer = x;
         entity->posY.part16.integer = y;
         entity->scrollWithBg = 1;
@@ -533,13 +534,12 @@ void Pickup_Collect(struct EwramData_EntityData *e)
     case 8:
     {
         s32 soul = e->spawnParam1;
-        u8 *type = &e->enemyId;
-        s32 kind = *type - 5;
+        s32 kind = e->enemyId - 5;
         if (SoulInventory_GetSoulTotal(kind, soul) == 0)
         {
             SoulAcquisition_CreateEffect(kind);
             isNew = 1;
-            if (*type == 8)
+            if (e->enemyId == 8)
                 Player_SetAbility(soul, 1);
         }
         else

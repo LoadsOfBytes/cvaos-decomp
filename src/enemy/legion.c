@@ -133,18 +133,18 @@ struct LegionData {
 /**
  * @brief 9C6BC | Legion create: with spawnParam0 set it is deleted once beaten
  * (bossEventFlags bit 5) unless in the boss rush mode; a 0x1C-byte state block
- * in unk_4F8, animation sLegionAnimScript0 with its own palette and identity
+ * in data, animation sLegionAnimScript0 with its own palette and identity
  * affine matrix, four core parts Legion_CreateCorePart (part 3 instead of 10
- * when spawnParam0 is set and time runs); frozen time gives state 3, otherwise
+ * when spawnParam0 is set and time runs); frozen time gives state LEGION_STATE_PREVIEW, otherwise
  * box 0x2020F0F0 (boxes off) and song 0x10; without spawnParam0 the HP bar
  * (Player_SetSelectedTarget), with it five shell parts Legion_CreateCorpse;
- * then unk_506 = 6 and the block starts at the room position with a random
+ * then flags = 6 and the block starts at the room position with a random
  * 120..247 timer.
  */
 void EnemyLegionCreate(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
-    u32 box = 0x2020F0F0;
+    u32 box = HITBOX(-16, -16, 32, 32);
     struct LegionData *data;
     u16 palette;
     u8 frozen;
@@ -802,9 +802,8 @@ void Legion_UpdateBounce(struct EwramData_EntityData *entity)
         data->shells[1].state = 0;
         data->shells[2].state = 0;
         {
-            u8 two = 2;
             u32 dir;
-            entity->subState = two;
+            entity->subState = 2;
             entity->state = LEGION_STATE_CIRCLE;
             entity->velX.whole = 0;
             entity->velY.whole = 0;
@@ -818,7 +817,7 @@ void Legion_UpdateBounce(struct EwramData_EntityData *entity)
             if (dir == 0)
             {
                 if (Entity_IsTargetRight(entity))
-                    entity->ext.legion.circleDir = two;
+                    entity->ext.legion.circleDir = 2;
                 else
                     entity->ext.legion.circleDir = 1;
             }
@@ -972,7 +971,7 @@ void Legion_UpdateDeath(struct EwramData_EntityData *entity)
             break;
         entity->subState++;
         entity->timer = 0x40;
-        SoulPickup_SpawnFromEnemyDefinition((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer, 0x6C, 5);
+        SoulPickup_SpawnFromEnemyDefinition((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer, ENEMY_ID_LEGION, 5);
         BossRecoveryPickup_SpawnWide(0x100 - (s16)bg->xPos.part16.integer, 0x170 - (s16)bg->yPos.part16.integer, 5, 0x20, 1);
         break;
     case 10:
@@ -1166,8 +1165,8 @@ s32 Legion_UpdateIntro(struct EwramData_EntityData *entity)
 
 /**
  * @brief Load the graphics 081190C0 / 082258FC with the two palette variants of
- * 0820AC4C (unk_504 / unk_505, the second also as basePalette) and record the
- * graphics slot and both variants in the shared data block at unk_4F8; 0 when
+ * 0820AC4C (animPalette / bodyPalette, the second also as basePalette) and record the
+ * graphics slot and both variants in the shared data block at data; 0 when
  * the graphics are not loaded.
  */
 s32 Legion_LoadGraphics(struct EwramData_EntityData *entity)
@@ -1213,10 +1212,10 @@ void Legion_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
 /**
  * @brief 9DF7C | Create a Legion shell part LegionCorpse_Update at room
  * position (x, y) (screen position minus bgInfo[1], x also kept in unk_4F8 /
- * unk_4FC): index in unk_504, palette slot 3 below the owner, graphics
+ * targetY): index in unk_504, palette slot 3 below the owner, graphics
  * sLegionSpriteSheet with the owner's tiles (first word of its state block) and
  * palette (owner unk_504), animation sLegionAnimScript1, random phase animTimer
- * and facing (velX 0x4000 away), velY 0x40000, boxes off; owner in unk_4F4;
+ * and facing (velX 0x4000 away), velY 0x40000, boxes off; owner set;
  * index > 9 starts in state 1.5 with animation sLegionAnimScript2. Returns the
  * part or NULL.
  */
@@ -1469,7 +1468,7 @@ static inline struct EwramData_EntityData *Legion_FinishCorePart(struct EwramDat
 struct EwramData_EntityData *Legion_CreateCorePart(struct EwramData_EntityData *entity, s32 x, s32 y, s32 kind)
 {
     struct EwramData_EntityData *part = Entity_CreateObject(LegionCorePart_Update);
-    u32 box = 0x1010F0F0;
+    u32 box = HITBOX(-16, -16, 16, 16);
     s32 *data = (s32 *)entity->ext.legion.data.value;
     u16 palette;
     s32 tiles;
@@ -1886,9 +1885,9 @@ void LegionCorePart_OnHit(struct EwramData_EntityData *entity, struct EwramData_
 /**
  * @brief 9F0D0 | Create a Legion core part LegionCoreDetail_Update (file
  * 0x0809E0C0) at offset (x, y) from the owner, shifted per kind 0..4 (+1/-37,
- * -22/+2, -3/-21, +28/-1, -3/+20 px; kept in unk_4F8 / unk_4FC): kind in
- * unk_504, layer +4, owner's palette, graphics sLegionSpriteSheet with the
- * given tiles, frame kind + 4, animMode = 2, owner in unk_4F4, boxes off.
+ * -22/+2, -3/-21, +28/-1, -3/+20 px; kept in offsetX / offsetY): kind in
+ * kind, layer +4, owner's palette, graphics sLegionSpriteSheet with the
+ * given tiles, frame kind + 4, animMode = 2, owner set, boxes off.
  * Returns the part or NULL.
  */
 struct EwramData_EntityData *LegionCorePart_CreateDetail(struct EwramData_EntityData *entity, s32 x, s32 y, s32 kind, s32 tiles)
@@ -1903,22 +1902,22 @@ struct EwramData_EntityData *LegionCorePart_CreateDetail(struct EwramData_Entity
     {
     case 0:
         part->ext.legionPart.offsetX += 0x10000;
-        part->ext.legionPart.offsetY += -0x250000;
+        part->ext.legionPart.offsetY -= 0x250000;
         break;
     case 1:
-        part->ext.legionPart.offsetX += -0x160000;
+        part->ext.legionPart.offsetX -= 0x160000;
         part->ext.legionPart.offsetY += 0x20000;
         break;
     case 2:
-        part->ext.legionPart.offsetX += -0x30000;
-        part->ext.legionPart.offsetY += -0x150000;
+        part->ext.legionPart.offsetX -= 0x30000;
+        part->ext.legionPart.offsetY -= 0x150000;
         break;
     case 3:
         part->ext.legionPart.offsetX += 0x1C0000;
-        part->ext.legionPart.offsetY += -0x10000;
+        part->ext.legionPart.offsetY -= 0x10000;
         break;
     case 4:
-        part->ext.legionPart.offsetX += -0x30000;
+        part->ext.legionPart.offsetX -= 0x30000;
         part->ext.legionPart.offsetY += 0x140000;
         break;
     }
@@ -1977,7 +1976,7 @@ void Legion_SpawnFragment(struct EwramData_EntityData *owner, s32 x, s32 y, s32 
 /* Spawn a destructible fragment (HP 200, hit callbacks
  * LegionDestructibleFragment_DamagePlayerOnContact /
  * LegionDestructibleFragment_OnHit) at (x, y) with velocity (vx, vy),
- * animation 08528328, palette from the owner unk_504, facing the direction
+ * animation 08528328, palette from the owner animPalette, facing the direction
  * of vx. */
 void Legion_SpawnDestructibleFragment(struct EwramData_EntityData *owner, s32 x, s32 y, s32 vx, s32 vy, s32 graphics)
 {
@@ -2044,7 +2043,7 @@ void LegionDestructibleFragment_Update(struct EwramData_EntityData *entity)
         s32 y;
         x = entity->posX.whole + bg->xPos.whole;
         y = entity->posY.whole + bg->yPos.whole;
-        if ((u32)(x - 0xA00000) <= 0xC00000 && y > 0xCFFFFF && y <= 0x1600000) {
+        if (x >= 0xA00000 && x <= 0x1600000 && y > 0xCFFFFF && y <= 0x1600000) {
             EntityAccelerateAndMove(entity, accelerationLimit);
         } else if ((res = Entity_MoveWithCollisionDefault(entity, 0x40000, -0x200000)) & 4) {
             entity->state++;
@@ -2094,16 +2093,13 @@ void LegionDestructibleFragment_Update(struct EwramData_EntityData *entity)
             Anim_Update(entity);
             return;
         }
-        {
-            s32 zero = 0;
-            entity->state = 10;
-            entity->subState = zero;
-            entity->hp = zero;
-            entity->palette = entity->basePalette;
-            entity->timer = 40;
-            entity->hitFlashTimer = zero;
-            Anim_Start(entity, (struct AnimScript *)sLegionFragmentBreakAnimScript, 2, 1);
-        }
+        entity->state = 10;
+        entity->subState = 0;
+        entity->hp = 0;
+        entity->palette = entity->basePalette;
+        entity->timer = 40;
+        entity->hitFlashTimer = 0;
+        Anim_Start(entity, (struct AnimScript *)sLegionFragmentBreakAnimScript, 2, 1);
     } else if (state == 10) {
         if (!(entity->timer & 3))
             Effect_SpawnRandom(entity->posX.whole, entity->posY.whole - accelerationLimit, 0x100000, 0xC0000, entity->spriteLayer - 1);
@@ -2140,8 +2136,8 @@ void LegionDestructibleFragment_OnHit(struct EwramData_EntityData *entity, struc
  * @brief 9F764 | Create a Legion part LegionShellPart_Update at the owner: layer +1,
  * graphics sLegionSpriteSheet with the owner's tiles (first word of its state
  * block) and palette (owner unk_504); kind 5 gets its own palette,
- * blending and an affine matrix from unk_502; hidden, owner in unk_4F4,
- * param_1 in unk_504, kind in unk_501, owner's attack. Returns the part;
+ * blending and an affine matrix from angle; hidden, owner set,
+ * param_1 in unk_504, kind in kind, owner's attack. Returns the part;
  * when the palette allocation fails the part is deleted and the original
  * returns whatever EntityDelete leaves in r0.
  */
@@ -2206,7 +2202,7 @@ void LegionShellPart_Update(struct EwramData_EntityData *entity)
         { EntityDelete(entity); return; }
     if (entity->state == 0)
     {
-        if (owner == NULL || owner->updateFunc == NULL || owner->enemyId != 0x6C)
+        if (owner == NULL || owner->updateFunc == NULL || owner->enemyId != ENEMY_ID_LEGION)
             { EntityDelete(entity); return; }
         if (shell->state != 4)
         {
@@ -2351,7 +2347,6 @@ void LegionShellPart_Update(struct EwramData_EntityData *entity)
 
 void LegionShellPart_FireShot(struct EwramData_EntityData *owner, s32 dx, s32 dy, s32 unused, s32 angle)
 {
-    s32 speed = 0x80000;
     u8 zero = 0;
     struct SpriteBox box = {-4, -4, 8, 8};
     struct EwramData_EntityData *shot = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, LegionShot_Update);
@@ -2365,8 +2360,8 @@ void LegionShellPart_FireShot(struct EwramData_EntityData *owner, s32 dx, s32 dy
         return;
     shot->posX.whole = owner->posX.whole + dx;
     shot->posY.whole = owner->posY.whole + dy;
-    vx = FixedMultiply(Sin(angle + 0x4000), speed);
-    vy = FixedMultiply(Sin(angle), speed);
+    vx = FixedMultiply(Sin(angle + 0x4000), 0x80000);
+    vy = FixedMultiply(Sin(angle), 0x80000);
     shot->velX.whole = vx;
     shot->velY.whole = vy;
     shot->spriteLayer = owner->spriteLayer + 1;
@@ -2438,7 +2433,7 @@ void LegionDestructibleFragment_DamagePlayerOnContact(struct EwramData_EntityDat
 }
 
 /**
- * @brief 9FE78 | Follow the parent (unk_4F4) at offset (unk_4F8, unk_4FC)
+ * @brief 9FE78 | Follow the parent (owner) at offset (offsetX, offsetY)
  * with its visibility; delete when the parent is gone or changed type
  * (enemyId).
  */
@@ -2536,7 +2531,7 @@ void LegionShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief A005C | Substate 0: PaletteAnim_Start with palette (s8)unk_504; then
+ * @brief A005C | Substate 0: PaletteAnim_Start with palette (s8)animPalette; then
  * advance the phase in velX by 0x200 and bob posY by sin(phase) / 16.
  */
 void Legion_UpdatePreview(struct EwramData_EntityData *entity)

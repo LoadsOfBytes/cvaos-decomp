@@ -265,7 +265,7 @@ void Bat_UpdateState4Animation(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Apply damage and enter death state 3 when Enemy_TakeDamage reports
+ * @brief Apply damage and enter death state BAT_STATE_DEATH when Enemy_TakeDamage reports
  * death.
  */
 void Bat_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hitData)

@@ -63,7 +63,7 @@ struct EwramData_EntityData *SoulPickup_Create(s32 x, s32 y, s32 palette, s32 so
         entity->drawFunc = Sprite_DrawEntity;
         Hit_Enable(entity, 0xB, Pickup_Collect, 0);
         entity->hit.flags |= HIT_NO_DAMAGE;
-        HitBox_SetAttackRaw(entity, 0x1010F8F8);
+        HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
         entity->posX.part16.integer = x;
         entity->posY.part16.integer = y;
         entity->scrollWithBg = 1;
@@ -73,7 +73,7 @@ struct EwramData_EntityData *SoulPickup_Create(s32 x, s32 y, s32 palette, s32 so
             s32 px = player->posX.whole;
             s32 py = player->posY.whole;
             py -= (RandomNumberGenerator() & 0x7F) << 12;
-            py += -0x80000;
+            py -= 0x80000;
             entity->ext.soulPickup.angle = (Entity_AngleToPoint(entity, px, py) + 0x8000) & 0xFFFF;
             entity->ext.soulPickup.turn = stationary;
             entity->ext.soulPickup.speed = 0x30000;
@@ -227,7 +227,7 @@ struct EwramData_EntityData *SoulPickup_CreateContainer(s32 x, s32 y, s32 varian
         entity->drawFunc = Sprite_DrawEntity;
         Hit_Enable(entity, 0, NULL, 0);
         entity->hit.flags |= HIT_NO_ATTACK;
-        HitBox_SetBodyRaw(entity, 0x2010E0F8);
+        HitBox_SetBodyRaw(entity, HITBOX(-8, -32, 16, 32));
         entity->posX.part16.integer = x;
         entity->posY.part16.integer = y;
         Entity_SnapToGround(entity);
@@ -512,11 +512,9 @@ s32 Item_GetIndexByGlobalId(s32 globalId)
  */
 void Player_AddGold(s32 amount)
 {
-    u32 *gold = &gEwramData->playerStatus.currentGold;
-
-    *gold += amount;
-    if (*gold > GOLD_MAX)
-        *gold = GOLD_MAX;
+    gEwramData->playerStatus.currentGold += amount;
+    if (gEwramData->playerStatus.currentGold > GOLD_MAX)
+        gEwramData->playerStatus.currentGold = GOLD_MAX;
 }
 
 /**

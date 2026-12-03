@@ -18,7 +18,7 @@ s32 BestiaryMenu_MoveCursor(struct EwramData_EntityData *page, s32 input)
     s32 cursor;
     s32 top;
 
-    if (input & 0x30)
+    if (input & (KEY_LEFT | KEY_RIGHT))
     {
         if (page->ext.menuList.cursor + 1 < page->ext.menuList.count || (page->ext.menuList.cursor & 1))
         {
@@ -26,7 +26,7 @@ s32 BestiaryMenu_MoveCursor(struct EwramData_EntityData *page, s32 input)
             moved = 1;
         }
     }
-    else if (input & 0x40)
+    else if (input & KEY_UP)
     {
         if (page->ext.menuList.cursor - 2 >= page->ext.menuList.top && page->ext.menuList.cursor > 1)
         {
@@ -36,7 +36,7 @@ s32 BestiaryMenu_MoveCursor(struct EwramData_EntityData *page, s32 input)
             moved = 1;
         }
     }
-    else if (input & 0x80)
+    else if (input & KEY_DOWN)
     {
         cursor = page->ext.menuList.cursor;
         {

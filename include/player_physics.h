@@ -7,6 +7,7 @@
  * The including file declares Anim_StartIndexed itself (the two files use
  * different prototypes). */
 
+#include "gba/keys.h"
 #include "types.h"
 #include "structs/ewram.h"
 
@@ -22,7 +23,7 @@ struct SolidObjectCallbacks {
 
 #define FUNCS(object) ((struct SolidObjectCallbacks *)object->ext.solidObject.callbacks.words)
 #define FLAGS(e) (e->ext.player.actionFlags)
-#define TILE_FLAGS (gUnk_03002CB0.collisionProbeFlags)
+#define TILE_FLAGS (gIwramData.collisionProbeFlags)
 #define TIMER(e) (*(u16 *)&e->ext.player.dropThroughTimer)
 #define X ((s16)x)
 #define Y ((s16)y)
@@ -150,13 +151,13 @@ static inline void UpdateFloorKind(s16 c)
 static inline void UpdateFloorFlags(struct EwramData_EntityData *entity)
 {
     if (IsSoftFloor())
-        FLAGS(entity) &= ~0x1000;
+        FLAGS(entity) &= ~PLAYER_ACTION_ON_DROP_THROUGH_FLOOR;
     if (TILE_FLAGS & 0xC0)
     {
         if (TILE_FLAGS & 4)
-            FLAGS(entity) |= 0x4000;
+            FLAGS(entity) |= PLAYER_ACTION_SLOPE_UP_RIGHT;
         else
-            FLAGS(entity) |= 0x2000;
+            FLAGS(entity) |= PLAYER_ACTION_SLOPE_UP_LEFT;
     }
     if ((u8)entity->ext.player.slopeLevel < (TILE_FLAGS >> 6))
         entity->ext.player.slopeLevel = TILE_FLAGS >> 6;
@@ -214,7 +215,7 @@ static inline s16 PlatformFloor(s16 x, s16 y, u16 c)
             ewram->playerState.standingPlatform = platform;
             if (ewram->playerState.collisionQueueFlags[i] & 1)
                 ewram->playerState.collisionQueueFlags[i] |= 8;
-            gUnk_03002CB0.objectFloorContact = 1;
+            gIwramData.objectFloorContact = 1;
             return c;
         }
     }
@@ -239,8 +240,8 @@ static inline u16 FloorProbe(s16 x, s16 y, s32 flag)
             if (d < r)
             {
                 c = d;
-                gUnk_03002CB0.collisionProbeFlags |= 2;
-                gUnk_03002CB0.objectFloorContact = 1;
+                gIwramData.collisionProbeFlags |= 2;
+                gIwramData.objectFloorContact = 1;
             }
         }
     }
@@ -249,7 +250,8 @@ static inline u16 FloorProbe(s16 x, s16 y, s32 flag)
     {
         struct EwramData_EntityData *player = gEwramData->playerState.player;
 
-        if (player->velY.whole >= 0 && (!(player->ext.player.actionFlags & 2) || player->ext.player.airTime == 0x10))
+        if (player->velY.whole >= 0 && (!(player->ext.player.actionFlags & PLAYER_ACTION_AIRBORNE)
+            || player->ext.player.airTime == 0x10))
             c = PlatformFloor(x, y, c);
     }
     UpdateFloorKind(c);
@@ -289,12 +291,12 @@ static inline s32 IsWithinStep(struct EwramData_EntityData *entity, s32 c)
 
 static inline s32 FlagBit20(struct EwramData_EntityData *entity)
 {
-    return FLAGS(entity) & 0x100000;
+    return FLAGS(entity) & PLAYER_ACTION_ON_GROUND;
 }
 
 static inline s32 FlagBit12(struct EwramData_EntityData *entity)
 {
-    return FLAGS(entity) & 0x1000;
+    return FLAGS(entity) & PLAYER_ACTION_ON_DROP_THROUGH_FLOOR;
 }
 
 static inline s32 StepOk(struct EwramData_EntityData *entity, s32 c)
@@ -319,7 +321,7 @@ static inline s32 IsLanding(struct EwramData_EntityData *entity, s32 c)
     if (entity->velY.whole > 0)
     {
         result = 1;
-        if (c == 0 && (FLAGS(entity) & 0x6000))
+        if (c == 0 && (FLAGS(entity) & PLAYER_ACTION_ON_SLOPE))
             result = 0;
     }
     else
@@ -332,12 +334,12 @@ static inline void SetPlayerAnimBox(struct EwramData_EntityData *entity, u8 anim
     struct PlayerBodyBox box = table[0];
     s32 pal;
 
-    if (!(gEwramData->playerState.actionLockFlags & 0x800) && entity->animScriptIndex != anim)
+    if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != anim)
     {
         Anim_StartIndexed(entity, anim, 3, flag);
         HitBox_SetBody(entity, &box);
         entity->ext.player.requestedAnim = 0xFF;
-        entity->ext.player.actionFlags &= ~0x200000;
+        entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
         pal = sSomaAnimPalettes[anim];
         if (entity->ext.player.animPalette != pal)
         {
@@ -474,9 +476,9 @@ static inline void Decel(struct EwramData_EntityData *entity, s32 k)
 
 static inline void AirControl(struct EwramData_EntityData *entity, u32 flags, s32 max)
 {
-    if (flags & 2)
+    if (flags & PLAYER_ACTION_AIRBORNE)
     {
-        u32 left = HELD & 0x20;
+        u32 left = HELD & KEY_LEFT;
 
         if (left)
         {
@@ -484,7 +486,7 @@ static inline void AirControl(struct EwramData_EntityData *entity, u32 flags, s3
             entity->accelX.whole = 0;
             return;
         }
-        if (HELD & 0x10)
+        if (HELD & KEY_RIGHT)
         {
             entity->velX.whole = max;
             entity->accelX.whole = left;
@@ -496,7 +498,7 @@ static inline void AirControl(struct EwramData_EntityData *entity, u32 flags, s3
 
 static inline void GroundControl(struct EwramData_EntityData *entity, s32 max)
 {
-    u32 left = HELD & 0x20;
+    u32 left = HELD & KEY_LEFT;
 
     if (left)
     {
@@ -505,7 +507,7 @@ static inline void GroundControl(struct EwramData_EntityData *entity, s32 max)
         entity->accelX.whole = 0;
         return;
     }
-    if (HELD & 0x10)
+    if (HELD & KEY_RIGHT)
     {
         entity->flipX = 0;
         entity->velX.whole = max;
@@ -517,7 +519,8 @@ static inline void GroundControl(struct EwramData_EntityData *entity, s32 max)
 
 static inline void TrySlide(struct EwramData_EntityData *entity)
 {
-    if (Player_HasAbility(1) && !(FLAGS(entity) & 0x1122) && (HELD & 0x80)
+    if (Player_HasAbility(1) && !(FLAGS(entity) & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_WEAPON_ATTACK
+        | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_ON_DROP_THROUGH_FLOOR)) && (HELD & KEY_DOWN)
         && (NEW & gEwramData->playerStatus.jumpButton))
     {
         entity->state = 3;
@@ -530,7 +533,8 @@ static inline void TrySlide(struct EwramData_EntityData *entity)
             entity->velX.whole = -0x32000;
         entity->accelX.whole = (entity->velX.whole < 0) ? 0x1800 : -0x1800;
         entity->timer = 0;
-        FLAGS(entity) = (FLAGS(entity) | 0x20000420) & ~0x10000000;
+        FLAGS(entity) = (FLAGS(entity) | PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_CROUCHING | PLAYER_ACTION_CEILING_ABOVE)
+            & ~PLAYER_ACTION_BACKDASHING;
         HitBox_SetAttack(entity, &sSomaCrouchBodyBoxes[3]);
         entity->hit.type = 4;
         PlaySong(0xBD);

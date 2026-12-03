@@ -37,8 +37,8 @@ enum {
 
 /**
  * @brief 93714 | Medusa Head update: a head (states 0 / 1, MedusaHead_UpdateFly
- * / MedusaHead_UpdateIdle) dies off screen (state 2) and then decrements the
- * head count of its spawner (unk_500, enemyId 0x39); the spawner (state 3)
+ * / MedusaHead_UpdateIdle) dies off screen (state MEDUSA_HEAD_STATE_FRAGMENT_DEATH) and then decrements the
+ * head count of its spawner (spawner, ENEMY_ID_MEDUSA_HEAD); the spawner (state 3)
  * stays at x 120 and with 1/32 chance creates a head below the limit
  * spawnParam0: x off the left or right room edge depending on Target_GetPixelX
  * / Target_GetFlipXOrOpposite, y 64..127, template unk_C / unk_E from
@@ -80,7 +80,7 @@ void EnemyMedusaHeadUpdate(struct EwramData_EntityData *entity)
         if (entity->deleteRequested)
         {
             parent = entity->ext.medusaHead.spawner;
-            if (parent != NULL && parent->updateFunc != NULL && parent->enemyId == 0x39
+            if (parent != NULL && parent->updateFunc != NULL && parent->enemyId == ENEMY_ID_MEDUSA_HEAD
                 && parent->ext.medusaHead.childCount != 0)
                 parent->ext.medusaHead.childCount--;
         }
@@ -124,15 +124,15 @@ void EnemyMedusaHeadUpdate(struct EwramData_EntityData *entity)
 
 /**
  * @brief 938E8 | Medusa Head create: deleted when MedusaHead_LoadGraphics fails;
- * frozen time gives state 4; otherwise palette 3, box slot 8 (MedusaHead_DamagePlayerOnContact
+ * frozen time gives state MEDUSA_HEAD_STATE_ANIM_ONLY; otherwise palette 3, box slot 8 (MedusaHead_DamagePlayerOnContact
  * / MedusaHead_OnHit) with box 0x0A0AFBFB; with spawnParam1 bit 1 it is the hidden
- * spawner (state 3, boxes off), else state 0 facing Entity_IsTargetRight with velX
+ * spawner (state 3, boxes off), else state MEDUSA_HEAD_STATE_FLY facing Entity_IsTargetRight with velX
  * 0xC000..0xFFFF towards it, accelY 0xC00 and a random wave phase
  * (unk_504..506).
  */
 void EnemyMedusaHeadCreate(struct EwramData_EntityData *entity)
 {
-    u32 box = 0x0A0AFBFB;
+    u32 box = HITBOX(-5, -5, 10, 10);
     u32 r;
 
     if ((u8)MedusaHead_LoadGraphics(entity) == 0)
@@ -179,7 +179,7 @@ void EnemyMedusaHeadCreate(struct EwramData_EntityData *entity)
 
 /**
  * @brief Flight state (state 0): weave up and down (velY +- accelY, direction
- * flipped every unk_506 frames) while moving horizontally.
+ * flipped every waveLength frames) while moving horizontally.
  */
 void MedusaHead_UpdateFly(struct EwramData_EntityData *entity)
 {
@@ -206,7 +206,7 @@ void MedusaHead_UpdateFly(struct EwramData_EntityData *entity)
 /**
  * @brief 93AE0 | Hit: flash (hitFlashTimer = 8), subtract the damage from the
  * HP and show it; at HP <= 0 die (Enemy_DropRewards, song 0x72, animation 3,
- * palette into 0x53E bits 3-6, timer 0x28, state 2). Same template as
+ * palette into 0x53E bits 3-6, timer 0x28, state MEDUSA_HEAD_STATE_FRAGMENT_DEATH). Same template as
  * WingedSkeleton_OnHit.
  */
 void MedusaHead_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)

@@ -35,12 +35,11 @@ static inline void SaveAllBasePalettes(void *base, u16 *savedMask)
 /* Same as PaletteAnim_SaveAll. */
 static inline void SaveAllPaletteAnims(struct EwramData *e)
 {
-    s32 *p = &e->paletteAnim.savedMask;
-    if (!(*p & 0xFFFF))
+    if (!(e->paletteAnim.savedMask & 0xFFFF))
     {
         DMA_COPY_16(3, &e->paletteAnim.anims, &e->paletteAnim.savedAnims, 0xC0);
         DMA_FILL_16(3, 0, &e->paletteAnim.anims, 0xC0);
-        *p |= 0xFFFF;
+        e->paletteAnim.savedMask |= 0xFFFF;
     }
 }
 

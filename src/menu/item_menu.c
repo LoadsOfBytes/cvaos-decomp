@@ -269,7 +269,7 @@ s32 ItemMenu_UseItem(struct PlayerStatus *stats, struct EwramData_EntityData *me
         return 0;
     info = &sConsumableInfo[(u8)menu->ext.menuPage.item];
     effect = info->effect;
-    if (effect == 3 && Player_TestSoulStateFlags(0x100000)) effect = 0;
+    if (effect == 3 && Player_TestSoulStateFlags(SOUL_STATE_EAT_ROTTEN_FOOD)) effect = 0;
     switch (effect)
     {
     case 0:
@@ -400,7 +400,7 @@ void ItemMenu_DrawList(struct PlayerStatus *stats, struct EwramData_EntityData *
 /**
  * @brief 4B648 | Count the owned item kinds (itemInventory, 32 entries)
  * into unk_4F8 of the item menu entity and store the item under the cursor
- * row unk_4F9 in unk_4FB, at most eight rows from the list top unk_4FA
+ * row unk_4F9 in item, at most eight rows from the list top unk_4FA
  * (same scheme as SoulMenu_CountList; plain while loops keep the entry tests).
  */
 void ItemMenu_CountList(struct PlayerStatus *menu, struct EwramData_EntityData *entity)

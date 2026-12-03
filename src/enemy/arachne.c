@@ -83,9 +83,9 @@ void EnemyArachneUpdate(struct EwramData_EntityData *entity)
  * @brief 799FC | Arachne create: six legs
  * Entity_CreateObject(ArachneLegs_Update) with graphics sArachneSpriteSheet,
  * odd ones in front (palette +1, animFrame 0x19) and even ones behind (0x15),
- * leg index in unk_504 and velX (i / 2 * 7) << 16 as the spread; frozen time
- * gives state 4, otherwise box slot 8 (Hit_EnableContact), Entity_UpdateBoxes /
- * Entity_SnapToGround and state 0. A failed allocation deletes it.
+ * leg index in legIndex and velX (i / 2 * 7) << 16 as the spread; frozen time
+ * gives state ARACHNE_STATE_PREVIEW, otherwise box slot 8 (Hit_EnableContact), Entity_UpdateBoxes /
+ * Entity_SnapToGround and state ARACHNE_STATE_WALK. A failed allocation deletes it.
  */
 void EnemyArachneCreate(struct EwramData_EntityData *entity)
 {
@@ -144,7 +144,7 @@ void EnemyArachneCreate(struct EwramData_EntityData *entity)
 /**
  * @brief Walk state machine (state 0): wake when the target is in the 160 x 160
  * box or the Arachne is damaged, then crawl with the gait tables toward or
- * away from it and start the beam attack (state 1).
+ * away from it and start the beam attack (state ARACHNE_STATE_ATTACK).
  */
 void Arachne_UpdateWalk(struct EwramData_EntityData *entity)
 {
@@ -255,11 +255,11 @@ void Arachne_UpdateWalk(struct EwramData_EntityData *entity)
  * @brief Attack state machine (state 1): rear up and sweep a beam traced from
  * the mouth to the first wall each frame (contact
  * ArachneBeam_DamagePlayerOnContact, sparks via Arachne_SpawnEffect) for 60
- * frames; then back to state 0.
+ * frames; then back to state ARACHNE_STATE_WALK.
  */
 void Arachne_UpdateAttack(struct EwramData_EntityData *entity)
 {
-    u32 box = 0x0404FEFE;
+    u32 box = HITBOX(-2, -2, 4, 4);
 
     switch (entity->subState)
     {
@@ -399,7 +399,7 @@ void Arachne_UpdateAttack(struct EwramData_EntityData *entity)
 
 /**
  * @brief Recoil state machine (state 3, after a hit of type 3 / 4): back off
- * from the target, then return to state 0.
+ * from the target, then return to state ARACHNE_STATE_WALK.
  */
 void Arachne_UpdateRecoil(struct EwramData_EntityData *entity)
 {
@@ -451,28 +451,26 @@ void Arachne_UpdateDeath(struct EwramData_EntityData *entity)
     if(!(entity->timer&3)) Effect_SpawnRandom(entity->posX.whole,entity->posY.whole-0x180000,0x100000,0x100000,entity->spriteLayer-1);
     if(Entity_GetVisibilityPattern(entity->timer)) entity->palette=5;
     else entity->palette=entity->basePalette;
-    if((u8)(entity->timer-9)<=80) entity->posY.whole+=0x2000;
+    if(entity->timer >= 9 && entity->timer <= 89) entity->posY.whole+=0x2000;
     if((s8)--entity->timer<=0) entity->deleteRequested=1;
 }
 
 /**
  * @brief Hit: resolve, flash, subtract and show the damage; at HP <= 0 stop
  * sound 0x82, drop the rewards and die (song 0x6E, animation 3, 90 frames,
- * state 2); outside the attack a hit of type 3 / 4 starts the recoil (state 3).
+ * state ARACHNE_STATE_DEATH); outside the attack a hit of type 3 / 4 starts the recoil (state ARACHNE_STATE_RECOIL).
  */
 void Arachne_OnHit(struct EwramData_EntityData *entity,struct EwramData_EntityData *attacker,u16 *info)
 {
     s32 power=Player_CalculateAttackPower(info[2]);
     struct EntityHit *attack=&attacker->hit;
     s32 damage=Hit_ResolveDamage(entity,attacker,info,power);
-    s32 zero;
     entity->hitFlashTimer=8;
     {
         u16 hp=entity->hp;
         damage=(u32)damage<<16;
         damage>>=16;
         hp-=damage;
-        zero=0;
         entity->hp=hp;
     }
     Entity_ShowDamage(entity,damage,0);
@@ -485,13 +483,13 @@ void Arachne_OnHit(struct EwramData_EntityData *entity,struct EwramData_EntityDa
         entity->palette=entity->basePalette;
         entity->timer=90;
         entity->state = ARACHNE_STATE_DEATH;
-        entity->subState=zero;
+        entity->subState=0;
     }
-    else if(entity->state!=1 && (u8)(attack->type-3)<=1)
+    else if(entity->state!=1 && (attack->type == 3 || attack->type == 4))
     {
         Anim_StartIndexed(entity,3,0,0);
         entity->state = ARACHNE_STATE_RECOIL;
-        entity->subState=zero;
+        entity->subState=0;
     }
 }
 
@@ -515,7 +513,7 @@ void ArachneLegs_Update(struct EwramData_EntityData *entity)
     memcpy(frames,sArachneLegsFrames,36);
     if(entity->state==0)
     {
-        if(owner && owner->updateFunc && owner->enemyId==23)
+        if(owner && owner->updateFunc && owner->enemyId==ENEMY_ID_ARACHNE)
         {
             entity->hidden=owner->hidden;
             entity->palette=owner->palette;
@@ -554,7 +552,7 @@ void ArachneLegs_Update(struct EwramData_EntityData *entity)
                 if(entity->ext.arachne.gait==1) entity->subState=1;
                 if(entity->subState==0)
                 {
-                    if((u32)(step-1)>21) step=0;
+                    if(step < 1 || step > 22) step=0;
                     else entity->subState=1;
                 }
                 if(step<0) step+=36;

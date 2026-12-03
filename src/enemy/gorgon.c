@@ -339,17 +339,16 @@ void Gorgon_UpdateAttack(struct EwramData_EntityData *entity)
     case 2:
         entity->timer++;
         if (entity->timer == 30 || entity->timer == 50) PlaySong(0x67);
-        if ((u8)(entity->timer - 30) <= 40 && !(entity->timer & 1))
+        if (entity->timer >= 30 && entity->timer <= 70 && !(entity->timer & 1))
         {
-            s32 x, y, vx, vy, speed;
+            s32 x, y, vx, vy;
             if (entity->flipX) x = 0x2A0000;
             else x = -0x2A0000;
             y = -0x120000;
             vx = Sin((u16)entity->ext.gorgon.breathAngle + 0x4000);
             vy = Sin((u16)entity->ext.gorgon.breathAngle);
-            speed = 0x30000;
-            vx = FixedMultiply(vx, speed);
-            vy = FixedMultiply(vy, speed);
+            vx = FixedMultiply(vx, 0x30000);
+            vy = FixedMultiply(vy, 0x30000);
             GorgonBreath_Spawn(entity, x, y, vx, vy);
             if ((s8)entity->ext.gorgon.breathDir == 0)
                 entity->ext.gorgon.breathAngle += 0x400;
@@ -362,15 +361,14 @@ void Gorgon_UpdateAttack(struct EwramData_EntityData *entity)
         }
         if (entity->animDone)
         {
-            s32 zero = 0;
-            entity->state = zero;
+            entity->state = 0;
             entity->subState = 1;
-            entity->ext.gorgon.clock = zero;
-            entity->ext.gorgon.gait = zero;
-            entity->velX.whole = zero;
-            entity->accelX.whole = zero;
-            entity->accelY.whole = zero;
-            entity->timer = zero;
+            entity->ext.gorgon.clock = 0;
+            entity->ext.gorgon.gait = 0;
+            entity->velX.whole = 0;
+            entity->accelX.whole = 0;
+            entity->accelY.whole = 0;
+            entity->timer = 0;
         }
         break;
     }
@@ -378,17 +376,15 @@ void Gorgon_UpdateAttack(struct EwramData_EntityData *entity)
 
 /**
  * @brief Hit: resolve the damage, flash (hitFlashTimer = 8), subtract it from
- * the HP and show it, mark the Gorgon as hit (unk_500 = 1); at HP <= 0 drop the
+ * the HP and show it, mark the Gorgon as hit (hit = 1); at HP <= 0 drop the
  * rewards and die (song 0x71, 60 frames, state 2).
  */
 void Gorgon_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
     s16 damage = Hit_ResolveDamage(entity, attacker, hit, Player_CalculateAttackPower(hit[2]));
-    s32 zero;
     entity->hitFlashTimer = 8;
     {
         s32 hp = entity->hp;
-        zero = 0;
         entity->hp = hp - damage;
     }
     Entity_ShowDamage(entity, damage, 0);
@@ -400,8 +396,8 @@ void Gorgon_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
         entity->palette = entity->basePalette;
         entity->timer = 60;
         entity->state = 2;
-        entity->subState = zero;
-        entity->stage = zero;
+        entity->subState = 0;
+        entity->stage = 0;
     }
 }
 
@@ -539,7 +535,7 @@ u8 Gorgon_LoadGraphics(struct EwramData_EntityData *entity)
 {
     s32 graphics = ObjGfx_LoadResource(sGorgonGfx, 0);
     if (graphics < 0) return 0;
-    if (entity->enemyId == 0x33)
+    if (entity->enemyId == ENEMY_ID_GORGON)
         entity->basePalette = ObjPalette_FindOrLoadVariant(sGorgonPalette, 0);
     else
         entity->basePalette = ObjPalette_FindOrLoadVariant(sGorgonPalette, 1);

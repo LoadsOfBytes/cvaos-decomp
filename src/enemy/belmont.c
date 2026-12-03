@@ -320,7 +320,6 @@ void Belmont_UpdateCombat(struct EwramData_EntityData *entity)
 {
     s32 facing=entity->flipX;
     u32 work;
-    s32 next;
     switch(entity->subState)
     {
         case 0:
@@ -393,7 +392,7 @@ u8 mask=entity->ext.belmont.flags&8; if(mask==0){ entity->state = BELMONT_STATE_
                     return;
                 }
             }
-            else if((Player_GetFocusedActionFlags()&2) && RandomNumberGenerator()%60==20)
+            else if((Player_GetFocusedActionFlags()&PLAYER_ACTION_AIRBORNE) && RandomNumberGenerator()%60==20)
             {
                 entity->state = BELMONT_STATE_JUMP_ATTACK;
                 entity->stage=nearby;
@@ -419,7 +418,8 @@ u8 mask=entity->ext.belmont.flags&8; if(mask==0){ entity->state = BELMONT_STATE_
             }
             Entity_TryWalk(entity,0x4000,0x10000,0x10000,0);
             roll=RandomNumberGenerator()&3;
-            if(roll==0 && Entity_IsTargetInCenteredBox(entity,32,256) && (Player_GetFocusedActionFlags()&4))
+            if(roll==0 && Entity_IsTargetInCenteredBox(entity,32,256)
+                && (Player_GetFocusedActionFlags()&PLAYER_ACTION_AIR_JUMP_USED))
             {
                 entity->state = BELMONT_STATE_JUMP_ATTACK;
                 entity->stage=roll;
@@ -446,7 +446,7 @@ void Belmont_UpdateMeleeAttack(struct EwramData_EntityData *entity)
     switch(entity->subState)
     {
         case 0:
-            if(Player_GetFocusedActionFlags() & 0x400)
+            if(Player_GetFocusedActionFlags() & PLAYER_ACTION_CROUCHING)
             {
                 if(entity->animScriptIndex!=6)
                     Anim_StartIndexed(entity,6,1,0);
@@ -459,16 +459,14 @@ void Belmont_UpdateMeleeAttack(struct EwramData_EntityData *entity)
             entity->subState++;
             entity->stage=0;
         case 1:
-        {
-            u8 *frame=&entity->animStep;
-            if(*frame==4)
+            if(entity->animStep==4)
             {
                 u16 *songs=sBelmontMeleeSounds;
                 PlaySong(songs[RandomNumberGenerator()%2]);
             }
-            if(*frame==8)
+            if(entity->animStep==8)
                 PlaySong(0xFC);
-            if(*frame>7)
+            if(entity->animStep>7)
                 entity->attack=entity->ext.belmont.attack;
             else
                 entity->attack=0;
@@ -480,7 +478,6 @@ void Belmont_UpdateMeleeAttack(struct EwramData_EntityData *entity)
                 entity->attack=entity->ext.belmont.attackOff;
             }
             break;
-        }
     }
 }
 
@@ -992,7 +989,6 @@ struct EwramData_EntityData *Belmont_CreatePowerParticle(struct EwramData_Entity
     struct EwramData_EntityData *effect=EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST,BelmontPowerParticle_Update);
     if(effect)
     {
-        u32 random;
         s32 graphics=ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(effect,sCommonObjectSpriteSheet,graphics,6);
         effect->animFrame=64;
@@ -1995,7 +1991,7 @@ void BelmontSubweapon3_Update(struct EwramData_EntityData *entity)
 
 /**
  * @brief Unreferenced: spawn the five fragments of sFragmentSpecs
- * (FragmentSet_Update) from the entity, counting them in its unk_4F7.
+ * (FragmentSet_Update) from the entity, counting them in its count.
  */
 void Entity_SpawnFragmentSet(struct EwramData_EntityData *entity)
 {
@@ -2056,14 +2052,13 @@ void FragmentSet_Update(struct EwramData_EntityData *entity)
     }
 }
 /**
- * @brief Entry state (3): select combat state 2 and reset its counters.
+ * @brief Entry state (3): select combat state BELMONT_STATE_COMBAT and reset its counters.
  */
 void Belmont_EnterCombat(struct EwramData_EntityData *entity)
 {
-    s32 zero=0;
     entity->state = BELMONT_STATE_COMBAT;
-    entity->stage=zero;
-    entity->subState=zero;
+    entity->stage=0;
+    entity->subState=0;
 }
 
 /**

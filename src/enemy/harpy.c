@@ -74,7 +74,6 @@ void EnemyHarpyCreate(struct EwramData_EntityData *entity)
 }
 
 /* Ground waiting, animation-timed wingbeats and the transition into flight. */
-#define FRAME_PAIR(e) (*(u16 *)&(e)->animStep)
 static inline s32 TargetDistanceX(struct EwramData_EntityData *entity)
 {
     s32 distance=Entity_GetTargetDistanceX(entity);
@@ -84,7 +83,7 @@ static inline s32 TargetDistanceX(struct EwramData_EntityData *entity)
 /**
  * @brief Approach state machine (state 0): face the target and wait until it is
  * within 89 px horizontally or the Harpy is damaged, then fly around it and
- * start the attack (state 1).
+ * start the attack (state HARPY_STATE_ATTACK).
  */
 void Harpy_UpdateApproach(struct EwramData_EntityData *entity)
 {
@@ -92,7 +91,7 @@ void Harpy_UpdateApproach(struct EwramData_EntityData *entity)
     switch(state)
     {
         case 0:
-            if(FRAME_PAIR(entity)==0)
+            if(entity->animStep == 0 && entity->animTimer == 0)
                 entity->flipX=Entity_IsTargetRight(entity);
             if(TargetDistanceX(entity)<=89 || Enemy_IsDamaged(entity))
             {
@@ -109,7 +108,7 @@ void Harpy_UpdateApproach(struct EwramData_EntityData *entity)
             entity->flipX=Entity_IsTargetRight(entity);
             EntityDampVelocityX(entity,12);
             EntityAccelerateAndMove(entity,0x80000);
-            if(FRAME_PAIR(entity)==1)
+            if(entity->animStep == 1 && entity->animTimer == 0)
             {
                 u32 beat=entity->stage;
                 if((u8)beat==0)
@@ -135,18 +134,12 @@ void Harpy_UpdateApproach(struct EwramData_EntityData *entity)
             }
             break;
         case 10:
-        {
-            u16 *frame;
-            u32 mask=0xFFFF;
-            u32 current=(u16)(FRAME_PAIR(entity) & mask);
-            frame=(u16 *)&entity->animStep;
-            if(!current)
+            if(entity->animStep == 0 && entity->animTimer == 0)
                 entity->flipX=Entity_IsTargetRight(entity);
-            if((mask &= *frame)==1)
+            if(entity->animStep == 1 && entity->animTimer == 0)
             {
                 s32 targetY;
                 s16 *height;
-                s32 zero,one;
                 s32 limit;
                 if(entity->flipX)
                     entity->velX.whole=0x14000;
@@ -162,17 +155,15 @@ void Harpy_UpdateApproach(struct EwramData_EntityData *entity)
                 else
                     entity->velY.whole=-0xC000;
                 entity->accelY.whole=0x1000;
-                zero=0;
-                one=1;
-                entity->stage=one;
+                entity->stage=1;
                 if(TargetDistanceX(entity)<=80 &&
                    (s16)Target_GetPixelY(entity)-*height>31 &&
                    (s16)Target_GetPixelY(entity)-*height<=64)
                 {
                     Anim_StartIndexed(entity,1,0,1);
-                    entity->subState=one;
-                    entity->stage=zero;
-                    entity->timer=zero;
+                    entity->subState=1;
+                    entity->stage=0;
+                    entity->timer=0;
                     entity->velY.whole=-0x20000;
                     entity->accelY.whole=0x1800;
                     return;
@@ -181,7 +172,7 @@ void Harpy_UpdateApproach(struct EwramData_EntityData *entity)
             }
             if(entity->stage)
             {
-                if(*(u8 *)frame==1)
+                if(entity->animStep==1)
                     entity->accelY.whole=0;
                 else
                     entity->accelY.whole=0x1000;
@@ -189,7 +180,6 @@ void Harpy_UpdateApproach(struct EwramData_EntityData *entity)
             EntityDampVelocityX(entity,32);
             EntityAccelerateAndMove(entity,0x80000);
             break;
-        }
     }
 }
 
@@ -197,7 +187,7 @@ void Harpy_UpdateApproach(struct EwramData_EntityData *entity)
  * @brief Attack state machine (state 1): wind up (animation 2, sound 0x87),
  * then throw a fan of feathers - three straight ones (Harpy_ThrowFeather kinds
  * 0 / 2 / 4, sound 0x89), three wavy ones (Harpy_ThrowWavyFeather) or two
- * straight ones (kinds 1 / 3); then back to state 0.
+ * straight ones (kinds 1 / 3); then back to state HARPY_STATE_APPROACH.
  */
 void Harpy_UpdateAttack(struct EwramData_EntityData *entity)
 {
@@ -270,9 +260,9 @@ void Harpy_UpdateAttack(struct EwramData_EntityData *entity)
             }
             break;
         case 10:
-            if(FRAME_PAIR(entity)==1 && ++entity->timer>3)
+            if(entity->animStep == 1 && entity->animTimer == 0 && ++entity->timer>3)
             {
-                if(entity->enemyId==56)
+                if(entity->enemyId==ENEMY_ID_HARPY)
                 {
                     Harpy_ThrowFeather(entity,0);
                     Harpy_ThrowFeather(entity,2);
@@ -291,9 +281,9 @@ void Harpy_UpdateAttack(struct EwramData_EntityData *entity)
             }
             break;
         case 11:
-            if(FRAME_PAIR(entity)==1)
+            if(entity->animStep == 1 && entity->animTimer == 0)
             {
-                if(entity->enemyId==56)
+                if(entity->enemyId==ENEMY_ID_HARPY)
                 {
                     Harpy_ThrowFeather(entity,1);
                     Harpy_ThrowFeather(entity,3);
@@ -304,17 +294,15 @@ void Harpy_UpdateAttack(struct EwramData_EntityData *entity)
             }
             break;
         case 12:
-            if(FRAME_PAIR(entity)==1)
+            if(entity->animStep == 1 && entity->animTimer == 0)
             {
-                s32 zero;
                 u8 timer=++entity->timer;
-                zero=0;
                 if(timer>2)
                 {
                     Anim_StartIndexed(entity,0,0,1);
-                    entity->state=zero;
+                    entity->state=0;
                     entity->subState=10;
-                    entity->stage=zero;
+                    entity->stage=0;
                 }
             }
             break;
@@ -366,14 +354,12 @@ void Harpy_OnHit(struct EwramData_EntityData *entity,struct EwramData_EntityData
 {
     struct EntityHit *attack=&attacker->hit;
     s32 damage=Hit_ResolveDamage(entity,attacker,info,Player_CalculateAttackPower(info[2]));
-    s32 zero;
     entity->hitFlashTimer=8;
     {
         u16 hp=entity->hp;
         damage=(u32)damage<<16;
         damage>>=16;
         hp-=damage;
-        zero=0;
         entity->hp=hp;
     }
     Entity_ShowDamage(entity,damage,0);
@@ -385,19 +371,19 @@ void Harpy_OnHit(struct EwramData_EntityData *entity,struct EwramData_EntityData
         entity->palette=entity->basePalette;
         entity->timer=40;
         entity->state = HARPY_STATE_DEATH;
-        entity->subState=zero;
+        entity->subState=0;
         Harpy_SpawnDeathFeather(entity,entity->posX.whole,entity->posY.whole);
         Harpy_SpawnDeathFeather(entity,entity->posX.whole,entity->posY.whole);
         Harpy_SpawnDeathFeather(entity,entity->posX.whole,entity->posY.whole);
         Harpy_SpawnDeathFeather(entity,entity->posX.whole,entity->posY.whole);
     }
-    else if((u8)(attack->type-3)<=1)
+    else if(attack->type == 3 || attack->type == 4)
     {
         Anim_StartIndexed(entity,3,0,1);
         Anim_Update(entity);
         Entity_UpdateBoxes(entity);
         entity->state = HARPY_STATE_RECOIL;
-        entity->subState=zero;
+        entity->subState=0;
     }
 }
 
@@ -410,15 +396,13 @@ void Harpy_SpawnDeathFeather(struct EwramData_EntityData *owner,s32 x,s32 y)
     struct EwramData_EntityData *fragment=EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST,HarpyDeathFeather_Update);
     if(fragment)
     {
-        s32 zero;
         s32 graphics;
         fragment->posX.whole=x;
         fragment->posY.whole=y;
         fragment->velX.whole=(RandomNumberGenerator() & 0x3FFFF)-0x20000;
         fragment->velY.whole=(RandomNumberGenerator() & 0x3FFFF)-0x20000;
-        zero=0;
-        fragment->accelX.whole=zero;
-        fragment->accelY.whole=zero;
+        fragment->accelX.whole=0;
+        fragment->accelY.whole=0;
         fragment->spriteLayer=owner->spriteLayer-1;
         graphics=ObjGfx_Find(sHarpyGfx);
         Sprite_Attach(fragment,sHarpySpriteSheet,graphics,owner->basePalette);
@@ -426,7 +410,7 @@ void Harpy_SpawnDeathFeather(struct EwramData_EntityData *owner,s32 x,s32 y)
         fragment->flipX=RandomNumberGenerator()%2;
         fragment->scrollWithBg=1;
         fragment->drawFunc=Sprite_DrawEntity;
-        fragment->timer=zero;
+        fragment->timer=0;
     }
 }
 
@@ -608,7 +592,7 @@ void HarpyWavyFeather_Update(struct EwramData_EntityData *entity)
  */
 void HarpyFeather_EnableHitBoxes(struct EwramData_EntityData *entity)
 {
-    u32 box = 0x0606FDFD;
+    u32 box = HITBOX(-3, -3, 6, 6);
 
     Hit_Enable(entity, 8, HarpyFeather_DamagePlayerOnContact, HarpyFeather_OnHit);
     HitBox_SetBody(entity, &box);
@@ -622,7 +606,7 @@ u8 Harpy_LoadGraphics(struct EwramData_EntityData *entity)
 {
     s32 graphics=ObjGfx_LoadResource(sHarpyGfx,0);
     if(graphics<0) return 0;
-    if(entity->enemyId==56)
+    if(entity->enemyId==ENEMY_ID_HARPY)
         entity->basePalette=ObjPalette_FindOrLoadVariant(sHarpyPalette,0);
     else
         entity->basePalette=ObjPalette_FindOrLoadVariant(sHarpyPalette,1);
@@ -706,9 +690,7 @@ u8 HarpyFeather_LoadGraphics(struct EwramData_EntityData *entity, struct EwramDa
 void HarpyFeather_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
     struct PlayerContactDamage hit;
-    s32 zero;
     hit.attack=entity->attack;
-    zero=0;
     hit.attributes=0;
     hit.unused=0;
     hit.reaction=0;
@@ -716,7 +698,7 @@ void HarpyFeather_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     hit.sourceY=entity->posY.whole;
     Player_ApplyContactDamage(&hit);
     entity->state=2;
-    entity->subState=zero;
+    entity->subState=0;
 }
 
 /**

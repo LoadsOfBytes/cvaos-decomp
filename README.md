@@ -28,7 +28,7 @@ Measured on 2026-12-03 from the build output and source scans.
 | Game functions in C | ✅ 100 % (except one 8-byte ARM/Thumb stub with no C equivalent) |
 | All ROM code (`.text`) from C | 97.06 % – the rest is platform and library code |
 | Functions with a descriptive name | 🔄 99.9 % (3,413 / 3,417) |
-| Local variables and parameters named | ✅ 100 % (15,743) |
+| Local variables and parameters named | ✅ 100 % (15,457) |
 | Structure fields named | 🔄 97.4 % (3,170 / 3,253) |
 | Hard-coded ROM and RAM addresses | ✅ none |
 | Functions free of compiler tricks and `goto` | 🔄 97.3 % |

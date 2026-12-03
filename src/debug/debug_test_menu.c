@@ -102,14 +102,14 @@ s32 GameModeDebugTestMenuUpdate(void)
             break;
 
         case 1:
-            if (gEwramData->inputData.repeatedInput & 0x80)
+            if (gEwramData->inputData.repeatedInput & KEY_DOWN)
             {
                 if (gEwramData->gameModeSubStage < 3)
                 {
                     gEwramData->gameModeSubStage += 1;
                 }
             }
-            else if (gEwramData->inputData.repeatedInput & 0x40)
+            else if (gEwramData->inputData.repeatedInput & KEY_UP)
             {
                 if (gEwramData->gameModeSubStage != 0)
                 {
@@ -369,11 +369,11 @@ s32 DebugTestMenu_EnemyTest(void)
             InGame_InitScene();
             (&gEwramData->debugMenuWork)->state = 3;
 
-            if (gEwramData->inputData.heldInput & 0x100)
+            if (gEwramData->inputData.heldInput & KEY_R)
             {
                 Player_SetLevel(0x1E);
             }
-            else if (gEwramData->inputData.heldInput & 0x200)
+            else if (gEwramData->inputData.heldInput & KEY_L)
             {
                 Player_SetLevel(0x14);
             }
@@ -527,11 +527,11 @@ void DebugTestMenuObjTestViewer_Update(struct EwramData_EntityData *entity)
             entity->state += 1;
             /* fallthrough */
         case 1:
-            if (gEwramData->inputData.newInput & 0x40)
+            if (gEwramData->inputData.newInput & KEY_UP)
             {
                 entity->subState -= 1;
             }
-            if (gEwramData->inputData.newInput & 0x80)
+            if (gEwramData->inputData.newInput & KEY_DOWN)
             {
                 entity->subState += 1;
             }
@@ -737,8 +737,8 @@ void DebugTestEnemy_Update(struct EwramData_EntityData *entity)
 
             Hit_Enable(entity, 9, &DebugTestEnemy_OnPlayerContact, DebugTestEnemy_OnHit);
             Hit_SetTimerOverride(3, 0xA);
-            HitBox_SetBodyRaw(entity, 0x2014E0F6);
-            HitBox_SetAttackRaw(entity, 0x2014E0F6);
+            HitBox_SetBodyRaw(entity, HITBOX(-10, -32, 20, 32));
+            HitBox_SetAttackRaw(entity, HITBOX(-10, -32, 20, 32));
 
             entity->drawFunc = Sprite_DrawEntity;
             entity->hp = 0x64;

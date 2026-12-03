@@ -39,7 +39,7 @@ SECTIONS {
         . = 0x000028D8; SoundMainRAM_Buffer = .;
 
         . = 0x00002C60; gDisplayRegisters = .;
-        . = 0x00002CB0; gUnk_03002CB0 = .;
+        . = 0x00002CB0; gIwramData = .;
 
         . = 0x00003CD0; gIntrMainBuffer = .;
 

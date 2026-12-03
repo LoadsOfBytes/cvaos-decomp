@@ -39,7 +39,7 @@ void SoulMenu_DrawCategoryIcon(struct EwramData_EntityData *entity);
 struct Tbl12 { u8 pad[4]; u8 value; s8 row; u8 pad2[6]; };
 extern const struct Tbl12 sBlueSoulInfo[];
 
-/* Page-title entity (slot 20) state machine (state at unk_508): state 1
+/* Page-title entity (slot 20) state machine (state at state): state 1
  * places the entity at (0x35, 9) and moves to state 2; state 2 enables
  * affine slot ENTITY_HALF_510 on the first frame and grows the scale by
  * 0x1000 per frame for 16 frames, then disables the affine flag; both draw
@@ -461,8 +461,8 @@ void CursorSprite_Update(struct EwramData_EntityData *entity)
 /**
  * @brief 48D84 | Set up the soul/equipment menu screen for entity: reset
  * entityData[21] and [20], clear 0x2000 bytes at 0x3200 and 0x3300 (as
- * written in the original), reset the cursor state (unk_4F8 = 3, unk_4F9 =
- * unk_4F7), draw the headers, frames and the eight 10-tile rows, then the
+ * written in the original), reset the cursor state (unk_4F8 = 3, cursor =
+ * category), draw the headers, frames and the eight 10-tile rows, then the
  * lists and the equipped souls.
  */
 void SoulMenu_Open(struct EwramData_EntityData *entity)
@@ -502,7 +502,7 @@ void SoulMenu_Open(struct EwramData_EntityData *entity)
  * red/blue/yellow category with up/down (A opens it, B closes the page), 2 =
  * pick a soul in the list (MenuGrid_MoveCursor moves the cursor, A equips via
  * SoulMenu_EquipSelected, A/B go back). The category row and list top are
- * swapped between unk_4F9/unk_4FA and unk_4F7/byte 0x51D on entering/leaving
+ * swapped between cursor/top and category/byte 0x51D on entering/leaving
  * the list. Returns -1 once the page has closed, else 0.
  */
 s32 SoulMenu_Update(struct EwramData_EntityData *entity)
@@ -656,7 +656,7 @@ s32 SoulMenu_Update(struct EwramData_EntityData *entity)
  * @brief 49148 | Rebuild the soul list of category kind (0 red, 1 blue,
  * 2 yellow) for the menu entity: the equipped souls first, then every
  * other owned soul; counts the rows into unk_4F8 and stores the soul under
- * the cursor row unk_4F9 in unk_4FB, at most eight rows from the list top
+ * the cursor row unk_4F9 in item, at most eight rows from the list top
  * unk_4FA. The bound n = 4 must be a variable (constant only after
  * reload, as in the original: entry tests `cmp rX, #4` stay unfolded).
  */
@@ -780,7 +780,7 @@ void SoulMenu_CountList(struct EwramData_EntityData *entity, s32 kind)
 /**
  * @brief 4933C | Draw the category icon entityData[21] at (0x15, 0x20):
  * frame 0x1B/0x1C/0x1D with palette 10/11/12 for the red/blue/yellow soul
- * category (unk_4F7 while a list is open, else the cursor row unk_4F9).
+ * category (category while a list is open, else the cursor row unk_4F9).
  */
 void SoulMenu_DrawCategoryIcon(struct EwramData_EntityData *entity)
 {
@@ -1137,7 +1137,6 @@ void SoulMenu_EquipSelected(struct SoulMenu *menu)
     struct PlayerStatus *equip;
     u8 *slot;
     s32 type;
-    u8 sel;
     u8 count;
 
     equip = &gEwramData->playerStatus;
@@ -1411,7 +1410,7 @@ void SoulMenu_PrintEquippedName(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 49E4C | Menu_PrintSoulName(unk_4F7, unk_4FB), then
+ * @brief 49E4C | Menu_PrintSoulName(category, item), then
  * SoulMenu_DrawStatPreview.
  */
 void SoulMenu_ShowSelection(struct EwramData_EntityData *entity)

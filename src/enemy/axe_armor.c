@@ -176,9 +176,9 @@ s32 AxeArmor_UpdateDeath(struct EwramData_EntityData *entity)
 
 /**
  * @brief B12C4 | Axe Armor create: load the graphics (delete the enemy when
- * that fails), hit boxes, layer 0x13, sprite 0; state 3 when bestiaryPreview is
+ * that fails), hit boxes, layer 0x13, sprite 0; state AXE_ARMOR_STATE_ANIM_ONLY when bestiaryPreview is
  * set, otherwise collision callbacks, boxes, one pixel lower, 0x53D bit 1 and
- * state 0.
+ * state AXE_ARMOR_STATE_WALKING.
  */
 void EnemyAxeArmorCreate(struct EwramData_EntityData *entity)
 {

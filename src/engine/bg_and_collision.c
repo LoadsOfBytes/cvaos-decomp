@@ -33,8 +33,8 @@ void BgCmdBuffer_TransferToVram(void)
     s32 newDst;
     u16 *src;
 
-    buf = gUnk_03002CB0.bgCmdBuffer;
-    while (buf < gUnk_03002CB0.pBgCmdBuffer)
+    buf = gIwramData.bgCmdBuffer;
+    while (buf < gIwramData.pBgCmdBuffer)
     {
         bgCmd = (*buf >> 8) & 0xFF;
         length = (u8)(*buf);
@@ -73,7 +73,7 @@ void BgCmdBuffer_TransferToVram(void)
             buf = src;
         }
     }
-    gUnk_03002CB0.pBgCmdBuffer = gUnk_03002CB0.bgCmdBuffer;
+    gIwramData.pBgCmdBuffer = gIwramData.bgCmdBuffer;
 }
 
 /**
@@ -120,9 +120,9 @@ u16* BgCmdBuffer_WriteString(u16 tileIndex, u16 rowOffset, u8 tileInfo, const u8
         vramAddr = vramTileBase + (rowOffset << 6);
     }
     src = gEwramData->sharedScratchBuffer;
-    dst = gUnk_03002CB0.pBgCmdBuffer;
+    dst = gIwramData.pBgCmdBuffer;
 
-    if ((u32) (&dst[length] + 2) >= (u32) &gUnk_03002CB0.bgCmdBuffer[sizeof(gUnk_03002CB0.bgCmdBuffer)/sizeof(u16)])
+    if ((u32) (&dst[length] + 2) >= (u32) &gIwramData.bgCmdBuffer[sizeof(gIwramData.bgCmdBuffer)/sizeof(u16)])
     {
         end = NULL;
     }
@@ -132,7 +132,7 @@ u16* BgCmdBuffer_WriteString(u16 tileIndex, u16 rowOffset, u8 tileInfo, const u8
         *dst++ = vramAddr;
         DMA_SET(3, src, dst, C_32_2_16(DMA_ENABLE, length));
         dst += length;
-        gUnk_03002CB0.pBgCmdBuffer = dst;
+        gIwramData.pBgCmdBuffer = dst;
         end = dst;
     }
     return end;
@@ -210,9 +210,9 @@ u16* BgCmdBuffer_WriteNumber(u16 tileIndex, u16 rowOffset, u8 palNum, s32 numCha
     }
     length = numChars;
     src = gEwramData->sharedScratchBuffer;
-    dst = gUnk_03002CB0.pBgCmdBuffer;
+    dst = gIwramData.pBgCmdBuffer;
 
-    if ((u32) (&dst[length] + 2) >= (u32) &gUnk_03002CB0.bgCmdBuffer[sizeof(gUnk_03002CB0.bgCmdBuffer)/sizeof(u16)])
+    if ((u32) (&dst[length] + 2) >= (u32) &gIwramData.bgCmdBuffer[sizeof(gIwramData.bgCmdBuffer)/sizeof(u16)])
     {
         end = NULL;
     }
@@ -222,7 +222,7 @@ u16* BgCmdBuffer_WriteNumber(u16 tileIndex, u16 rowOffset, u8 palNum, s32 numCha
         *dst++ = vramAddr;
         DMA_SET(3, src, dst, C_32_2_16(DMA_ENABLE, length));
         dst += length;
-        gUnk_03002CB0.pBgCmdBuffer = dst;
+        gIwramData.pBgCmdBuffer = dst;
         end = dst;
     }
     return end;
@@ -272,9 +272,9 @@ u16* BgCmdBuffer_WriteString_Duplicate(u16 tileIndex, u16 rowOffset, u8 tileInfo
         vramAddr = vramTileBase + (rowOffset << 6);
     }
     src = gEwramData->sharedScratchBuffer;
-    dst = gUnk_03002CB0.pBgCmdBuffer;
+    dst = gIwramData.pBgCmdBuffer;
 
-    if ((u32) (&dst[length] + 2) >= (u32) &gUnk_03002CB0.bgCmdBuffer[sizeof(gUnk_03002CB0.bgCmdBuffer)/sizeof(u16)])
+    if ((u32) (&dst[length] + 2) >= (u32) &gIwramData.bgCmdBuffer[sizeof(gIwramData.bgCmdBuffer)/sizeof(u16)])
     {
         end = NULL;
     }
@@ -284,7 +284,7 @@ u16* BgCmdBuffer_WriteString_Duplicate(u16 tileIndex, u16 rowOffset, u8 tileInfo
         *dst++ = vramAddr;
         DMA_SET(3, src, dst, C_32_2_16(DMA_ENABLE, length));
         dst += length;
-        gUnk_03002CB0.pBgCmdBuffer = dst;
+        gIwramData.pBgCmdBuffer = dst;
         end = dst;
     }
     return end;
@@ -304,14 +304,14 @@ u16* BgCmdBuffer_WriteData(u8 bgCmd, u8 length, u8* src, u32 vramAddr)
     u16 *dst;
     u16 *end;
 
-    dst = gUnk_03002CB0.pBgCmdBuffer;
-    if ((u32) (&dst[length] + 2) < (u32) &gUnk_03002CB0.bgCmdBuffer[sizeof(gUnk_03002CB0.bgCmdBuffer)/sizeof(u16)])
+    dst = gIwramData.pBgCmdBuffer;
+    if ((u32) (&dst[length] + 2) < (u32) &gIwramData.bgCmdBuffer[sizeof(gIwramData.bgCmdBuffer)/sizeof(u16)])
     {
         *dst++ = (bgCmd << 8) | length;
         *dst++ = vramAddr;
         DMA_SET(3, src, dst, C_32_2_16(DMA_ENABLE, length));
         dst += length;
-        gUnk_03002CB0.pBgCmdBuffer = dst;
+        gIwramData.pBgCmdBuffer = dst;
         end = dst;
     }
     else
@@ -330,9 +330,9 @@ void DmaQueue_Process(void)
     struct DmaQueueInfo *dmaQueueInfo;
     u8 *nextDmaEntry;
 
-    dmaQueueInfo = gUnk_03002CB0.dmaQueue;
+    dmaQueueInfo = gIwramData.dmaQueue;
 
-    while (dmaQueueInfo < gUnk_03002CB0.dmaQueueEnd)
+    while (dmaQueueInfo < gIwramData.dmaQueueEnd)
     {
         if (dmaQueueInfo->directSize != 0)
         {
@@ -349,7 +349,7 @@ void DmaQueue_Process(void)
         dmaQueueInfo = (struct DmaQueueInfo *)((s32)(nextDmaEntry + 3) & ~3);
     }
 
-    gUnk_03002CB0.dmaQueueEnd = &gUnk_03002CB0.dmaQueue[0];
+    gIwramData.dmaQueueEnd = &gIwramData.dmaQueue[0];
 }
 
 /**
@@ -364,10 +364,10 @@ struct DmaQueueInfo* DmaQueue_DirectCopy(u16 size, u32 *src, u32 *dst)
 {
     struct DmaQueueInfo *dmaQueueInfo;
 
-    dmaQueueInfo = gUnk_03002CB0.dmaQueueEnd;
+    dmaQueueInfo = gIwramData.dmaQueueEnd;
 
     // check if enough room in queue and size is nonzero
-    if (((s32) ((u8*)dmaQueueInfo + (size + 0xC)) >= (s32) (&gUnk_03002CB0.dmaQueue[0x80])) || (size == 0))
+    if (((s32) ((u8*)dmaQueueInfo + (size + 0xC)) >= (s32) (&gIwramData.dmaQueue[0x80])) || (size == 0))
     {
         return NULL;
     }
@@ -377,8 +377,8 @@ struct DmaQueueInfo* DmaQueue_DirectCopy(u16 size, u32 *src, u32 *dst)
     dmaQueueInfo->directSize = size;
     DMA_COPY_16(3, src, dmaQueueInfo->src, size);
 
-    gUnk_03002CB0.dmaQueueEnd = (struct DmaQueueInfo*)((u32)((u8*)dmaQueueInfo + size + 0xC + 3) & ~3);
-    return gUnk_03002CB0.dmaQueueEnd;
+    gIwramData.dmaQueueEnd = (struct DmaQueueInfo*)((u32)((u8*)dmaQueueInfo + size + 0xC + 3) & ~3);
+    return gIwramData.dmaQueueEnd;
 }
 
 /**
@@ -393,10 +393,10 @@ struct DmaQueueInfo* DmaQueue_IndirectCopy(u32 size, u32 *src, u32 *dst)
 {
     struct DmaQueueInfo *dmaQueueInfo;
 
-    dmaQueueInfo = gUnk_03002CB0.dmaQueueEnd;
+    dmaQueueInfo = gIwramData.dmaQueueEnd;
 
     // check if enough room in queue
-    if (dmaQueueInfo + 1 >= &gUnk_03002CB0.dmaQueue[0x80])
+    if (dmaQueueInfo + 1 >= &gIwramData.dmaQueue[0x80])
     {
         return NULL;
     }
@@ -406,8 +406,8 @@ struct DmaQueueInfo* DmaQueue_IndirectCopy(u32 size, u32 *src, u32 *dst)
     dmaQueueInfo->directSize = 0;
     dmaQueueInfo->dataOrSize.indirectSize = size;
 
-    gUnk_03002CB0.dmaQueueEnd = (struct DmaQueueInfo *)(((u32)(dmaQueueInfo + 1) + 3) & ~3);
-    return gUnk_03002CB0.dmaQueueEnd;
+    gIwramData.dmaQueueEnd = (struct DmaQueueInfo *)(((u32)(dmaQueueInfo + 1) + 3) & ~3);
+    return gIwramData.dmaQueueEnd;
 }
 
 /**
@@ -489,7 +489,7 @@ s32 BgMap_GetBlockTileIndex(struct BgMapMetadata *metadata, u16 tileX, u16 tileY
     blockY = tileY >> 0x2;
     block = metadata->blockMap[blockX + ((blockY << 0x3) * metadata->widthCells)];
     flip = block & 0xC000;
-    gUnk_03002CB0.blockFlipFlags = flip >> 0xC;
+    gIwramData.blockFlipFlags = flip >> 0xC;
 
     block = block & 0x3FFF;
     if (block == 0)
@@ -617,7 +617,7 @@ u32 BgMap_GetTileEntry(struct BgMapMetadata *metadata, u16 tileX, u16 tileY)
         tiles = gEwramData->sharedBgTileCache;
     }
     entry = (u16 *)(tileIndex * 2 + (u32)tiles);
-    return (gUnk_03002CB0.blockFlipFlags << 8) ^ *entry;
+    return (gIwramData.blockFlipFlags << 8) ^ *entry;
 }
 
 /**
@@ -625,7 +625,7 @@ u32 BgMap_GetTileEntry(struct BgMapMetadata *metadata, u16 tileX, u16 tileY)
  *
  * Flags: bit 1 solid, bit 3 (with bit 0) platform-like, bits 6-7 slope
  * steepness, bit 2 slope mirrored, bits 4-5 slope base; 0xFF = solid 16x16.
- * Slopes are mirrored by the room flip flags (gUnk_03002CB0.blockFlipFlags).
+ * Slopes are mirrored by the room flip flags (gIwramData.blockFlipFlags).
  * Collision_SetBlock cells make empty or platform tiles solid (3).
  *
  * @param x Room x in pixels
@@ -715,11 +715,11 @@ u8 Collision_GetTile(s32 x, s32 y)
 
         if (flag != 0)
         {
-            if (gUnk_03002CB0.blockFlipFlags & 4)
+            if (gIwramData.blockFlipFlags & 4)
             {
                 tile ^= 4;
             }
-            if (gUnk_03002CB0.blockFlipFlags & 3)
+            if (gIwramData.blockFlipFlags & 3)
             {
                 tile ^= 2;
             }
@@ -777,7 +777,6 @@ s16 Collision_GetSlopeHeight(u8 tile, s16 x)
 {
     s32 isSlope;
     s16 height;
-    u32 tmp;
 
     height = (tile & 0x30) >> 3;
 
@@ -896,7 +895,7 @@ u8 Collision_FilterTile(u8 tile, s16 mode)
 /**
  * @brief 1C1C | Pixels to move down until the point leaves solid tiles (max ~8)
  *
- * Also stores the first tile's flags in gUnk_03002CB0.collisionProbeFlags.
+ * Also stores the first tile's flags in gIwramData.collisionProbeFlags.
  *
  * @param x Room x
  * @param y Room y
@@ -915,7 +914,7 @@ s16 Collision_GetPushDown(s32 x, s32 y)
 
         if (push == 0)
         {
-            gUnk_03002CB0.collisionProbeFlags = tile;
+            gIwramData.collisionProbeFlags = tile;
         }
 
         if ((tile & 2) == 0)
@@ -981,7 +980,7 @@ s16 Collision_GetPushDownFiltered(s32 x, s32 y, s32 mode)
 
         if (push == 0)
         {
-            gUnk_03002CB0.collisionProbeFlags = tile;
+            gIwramData.collisionProbeFlags = tile;
         }
 
         tile = Collision_FilterTile(tile, mode);
@@ -1050,7 +1049,7 @@ s16 Collision_GetPushUp(s32 x, s32 y)
 
         if (push == 0)
         {
-            gUnk_03002CB0.collisionProbeFlags = tile;
+            gIwramData.collisionProbeFlags = tile;
         }
 
         if ((tile & 1) == 0)
@@ -1116,7 +1115,7 @@ s16 Collision_GetPushUpFiltered(s32 x, s32 y, s32 mode)
 
         if (push == 0)
         {
-            gUnk_03002CB0.collisionProbeFlags = tile;
+            gIwramData.collisionProbeFlags = tile;
         }
 
         tile = Collision_FilterTile(tile, mode);
@@ -1582,7 +1581,7 @@ void Window1_SetCircle(s16 centerX, s16 centerY, s16 radius)
  */
 void Window1_EnableHBlank(void)
 {
-    gUnk_03002CB0.dispCnt |= DCNT_WIN1;
+    gIwramData.dispCnt |= DCNT_WIN1;
     HBlankEffectSetup(160, SCREEN_SIZE_Y - 1, 2, REG_WIN1H);
 }
 
@@ -1591,6 +1590,6 @@ void Window1_EnableHBlank(void)
  */
 void Window1_Disable(void)
 {
-    gUnk_03002CB0.dispCnt &= ~DCNT_WIN1;
+    gIwramData.dispCnt &= ~DCNT_WIN1;
     gEwramData->hBlankEffect.requestStop = 1;
 }

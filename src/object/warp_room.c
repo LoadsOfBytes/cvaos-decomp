@@ -61,7 +61,7 @@ void WarpRoom_Update(struct EwramData_EntityData *e)
     case 0:
         if (gEwramData->gameState.stateFlags & STATE_WARP_ACTIVE)
         {
-            gUnk_03002CB0.dispCnt |= 0x2000;
+            gIwramData.dispCnt |= 0x2000;
             e->ext.warpRoom.windowBottom = 0x74;
             gDisplayRegisters.winIn_L = 0x1B;
             gDisplayRegisters.winOut_L = 0x3F;
@@ -72,7 +72,7 @@ void WarpRoom_Update(struct EwramData_EntityData *e)
         }
         else
         {
-            gUnk_03002CB0.dispCnt &= 0xDFFF;
+            gIwramData.dispCnt &= 0xDFFF;
             gEwramData->gameState.stateFlags &= ~STATE_EVENT_RUNNING;
             e->state = 1;
             gEwramData->startPauseEnabled = 1;
@@ -83,7 +83,7 @@ void WarpRoom_Update(struct EwramData_EntityData *e)
         switch (e->subState)
         {
         case 0:
-            if (!(input & 0x40))
+            if (!(input & KEY_UP))
                 break;
             if (!Entity_IsInRect(gEwramData->playerState.player, 0x55, 0x7F, 0x49, 2))
                 break;
@@ -513,7 +513,7 @@ void WarpRoom_UpdateFadeExit(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case 0:
-        if (!(gEwramData->inputData.heldInput & 0x40))
+        if (!(gEwramData->inputData.heldInput & KEY_UP))
             return;
         if (g->subMode != 1)
             return;
@@ -657,7 +657,7 @@ void WarpRoomCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Get (or load) the graphics set sWarpRoomGfx into unk_4FC and switch
+ * @brief Get (or load) the graphics set sWarpRoomGfx into unusedGfx and switch
  * the update to WarpRoom_Update; delete the entity when that fails
  * (no return value then).
  */
@@ -687,8 +687,7 @@ s32 WarpRoom_LoadGraphics(struct EwramData_EntityData *entity)
  */
 void CrusherCreate(struct EwramData_EntityData *entity)
 {
-    struct EwramData **ewramRef = &gEwramData;
-    struct BgLayerState *bg = &(*ewramRef)->bgInfo[1];
+    struct BgLayerState *bg = &gEwramData->bgInfo[1];
     struct SpriteBox box = { -30, 41, 0x3C, 0x14 };
 
     if (!Crusher_LoadGraphics(entity))
@@ -703,9 +702,9 @@ void CrusherCreate(struct EwramData_EntityData *entity)
     Anim_StartIndexed(entity, 0, 0, 1);
     Anim_Update(entity);
     {
-        s32 power = ((*ewramRef)->playerState.equipmentDefenseBonus >> 1) + ((*ewramRef)->playerState.equipmentDefenseBonus >> 2);
+        s32 power = (gEwramData->playerState.equipmentDefenseBonus >> 1) + (gEwramData->playerState.equipmentDefenseBonus >> 2);
 
-        power += (*ewramRef)->playerStatus.maxHP >> 4;
+        power += gEwramData->playerStatus.maxHP >> 4;
         entity->attack = power;
     }
     entity->spriteLayer = 0x12;

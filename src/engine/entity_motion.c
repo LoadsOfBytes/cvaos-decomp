@@ -95,8 +95,6 @@ static inline s32 Sq(s32 v) { return v * v; }
 s32 Entity_ComputeArcVelocity(struct EwramData_EntityData *entity, s32 x, s32 y, s32 targetX, s32 targetY, s32 height, s32 maxSpeed, u16 gravity, u16 time)
 {
     s32 dist;
-    s32 dx;
-    s32 dy;
     u16 angle;
     u16 t;
     s16 s;
@@ -527,9 +525,9 @@ void SharedObjPalette_ResetSlots(void)
 }
 
 /**
- * @brief Generic particle update; option bits in unk_4FC: bit 0/1 damp the
- * x/y velocity, then fall (max 0x80000); unk_4FD bit 0/1 randomize
- * flipX/flipY each frame; unk_4FC bit 2 blinks out over 40 frames.
+ * @brief Generic particle update; option bits in flags: bit 0/1 damp the
+ * x/y velocity, then fall (max 0x80000); flipFlags bit 0/1 randomize
+ * flipX/flipY each frame; flags bit 2 blinks out over 40 frames.
  * Deleted when the animation ends, otherwise animated.
  */
 void Effect_UpdateParticle(struct EwramData_EntityData *entity)
@@ -639,7 +637,7 @@ void Effect_UpdateAffineParticle(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Use unk_4FE as the optional damping divisor, move and apply
+ * @brief Use damping as the optional damping divisor, move and apply
  * random flips. Saturate the timer at 250, optionally hide after
  * 40 and optionally animate every other update; delete on animDone.
  */
@@ -1042,7 +1040,7 @@ s32 Entity_MoveAndCollide(struct EwramData_EntityData *entity, s32 sideOffset, s
     struct BgLayerState *background = &gEwramData->bgInfo[1];
     s32 flags = 0;
     s16 correction;
-    register s32 queryX;
+    s32 queryX;
     EntityAccelerateAndMoveX(entity, speedLimit);
     if (entity->velX.whole <= 0)
     {

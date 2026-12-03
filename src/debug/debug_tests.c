@@ -123,25 +123,25 @@ void DebugBgDispTest_Update(struct DebugDisplayTestState *test)
     deltaY = 0;
 
     speed = 0x20000;
-    if (gEwramData->inputData.playerHeldInput & 0x100)
+    if (gEwramData->inputData.playerHeldInput & KEY_R)
     {
         speed *= 2;
     }
 
-    if (gEwramData->inputData.playerHeldInput & 0x20)
+    if (gEwramData->inputData.playerHeldInput & KEY_LEFT)
     {
         deltaX = -speed;
     }
-    else if (gEwramData->inputData.playerHeldInput & 0x10)
+    else if (gEwramData->inputData.playerHeldInput & KEY_RIGHT)
     {
         deltaX = speed;
     }
 
-    if (gEwramData->inputData.playerHeldInput & 0x40)
+    if (gEwramData->inputData.playerHeldInput & KEY_UP)
     {
         deltaY -= speed;
     }
-    else if (gEwramData->inputData.playerHeldInput & 0x80)
+    else if (gEwramData->inputData.playerHeldInput & KEY_DOWN)
     {
         deltaY += speed;
     }
@@ -237,13 +237,13 @@ void DebugHitTestCursor_Update(struct EwramData_EntityData *entity)
 
         case 1:
             entity->accelX.whole = 0;
-            if (gEwramData->inputData.playerHeldInput & 0x20)
+            if (gEwramData->inputData.playerHeldInput & KEY_LEFT)
             {
                 entity->posX.whole -= entity->velX.whole;
                 entity->accelX.whole = -entity->velX.whole;
                 entity->flipX = 1;
             }
-            else if (gEwramData->inputData.playerHeldInput & 0x10)
+            else if (gEwramData->inputData.playerHeldInput & KEY_RIGHT)
             {
                 entity->posX.whole += entity->velX.whole;
                 entity->accelX.whole = entity->velX.whole;
@@ -251,14 +251,14 @@ void DebugHitTestCursor_Update(struct EwramData_EntityData *entity)
             }
 
             entity->accelY.whole = 0;
-            if (gEwramData->inputData.playerHeldInput & 0x40)
+            if (gEwramData->inputData.playerHeldInput & KEY_UP)
             {
                 entity->posY.whole -= entity->velY.whole;
                 entity->accelY.whole = -entity->velY.whole;                
             }
             else
             {
-                if (gEwramData->inputData.playerHeldInput & 0x80)
+                if (gEwramData->inputData.playerHeldInput & KEY_DOWN)
                 {
                     entity->posY.whole += entity->velY.whole;
                     entity->accelY.whole = entity->velY.whole;
@@ -267,7 +267,7 @@ void DebugHitTestCursor_Update(struct EwramData_EntityData *entity)
             break;
     }
     
-    if (gEwramData->inputData.playerHeldInput & 0x100)
+    if (gEwramData->inputData.playerHeldInput & KEY_R)
     {
         speed = 0x40000;
     }
@@ -500,13 +500,13 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
             if (e)
                 slopeType = 0;
             entity->accelX.whole = 0;
-            if (e->inputData.playerHeldInput & 0x20)
+            if (e->inputData.playerHeldInput & KEY_LEFT)
             {
                 entity->posX.whole -= entity->velX.whole;
                 entity->accelX.whole = -entity->velX.whole;
                 entity->flipX = 1;
             }
-            if (gEwramData->inputData.playerHeldInput & 0x10)
+            if (gEwramData->inputData.playerHeldInput & KEY_RIGHT)
             {
                 entity->posX.whole += entity->velX.whole;
                 entity->accelX.whole = entity->velX.whole;
@@ -522,7 +522,7 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
                     entity->accelY.whole = 0;           
                 }
             }
-            if ((gEwramData->inputData.playerNewInput & 1) && (gEwramData->inputData.playerHeldInput & 0x40))
+            if ((gEwramData->inputData.playerNewInput & 1) && (gEwramData->inputData.playerHeldInput & KEY_UP))
             {
                 entity->ext.debugWalker.airState = 1;
                 entity->velY.whole = -0xA0000;
@@ -609,7 +609,7 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
             roomY = GetEntityRoomYPositionInteger(entity);
             roomX = GetEntityRoomXPositionInteger(entity);
             ground = Collision_GetPushUpFiltered(roomX, roomY, filter);
-            if ((gUnk_03002CB0.blockFlipFlags & 3) == 3)
+            if ((gIwramData.blockFlipFlags & 3) == 3)
             {
                 if ((Collision_GetPushDown(roomX, roomY - 0x20) == 0) && (Collision_GetPushDown(roomX, roomY - 0x10) == 0))
                 {
@@ -690,7 +690,7 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
         }
     }
 
-    if (gEwramData->inputData.playerHeldInput & 0x100)
+    if (gEwramData->inputData.playerHeldInput & KEY_R)
     {
         entity->velX.whole = 0x40000;
     }
@@ -843,13 +843,13 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
             if (e)
                 slopeType = 0;
             entity->accelX.whole = 0;
-            if (e->inputData.playerHeldInput & 0x20)
+            if (e->inputData.playerHeldInput & KEY_LEFT)
             {
                 entity->posX.whole -= entity->velX.whole;
                 entity->accelX.whole = -entity->velX.whole;
                 entity->flipX = 1;
             }
-            if (gEwramData->inputData.playerHeldInput & 0x10)
+            if (gEwramData->inputData.playerHeldInput & KEY_RIGHT)
             {
                 entity->posX.whole += entity->velX.whole;
                 entity->accelX.whole = entity->velX.whole;
@@ -865,7 +865,7 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
                     entity->accelY.whole = 0;
                 }
             }
-            if ((gEwramData->inputData.playerNewInput & 1) && (gEwramData->inputData.playerHeldInput & 0x80))
+            if ((gEwramData->inputData.playerNewInput & 1) && (gEwramData->inputData.playerHeldInput & KEY_DOWN))
             {
                 entity->ext.debugWalker.airState = 1;
                 entity->velY.whole = -0xA0000;
@@ -960,7 +960,7 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
             roomY = GetEntityRoomYPositionInteger(entity);
             roomX = GetEntityRoomXPositionInteger(entity);
             ground = Collision_GetPushDownFiltered(roomX, roomY, 0);
-            if ((gUnk_03002CB0.blockFlipFlags & 3) == 3)
+            if ((gIwramData.blockFlipFlags & 3) == 3)
             {
                 entity->posY.part16.integer += ground;
                 entity->posY.part16.fraction = 0;
@@ -1031,7 +1031,7 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
         }
     }
 
-    if (gEwramData->inputData.playerHeldInput & 0x100)
+    if (gEwramData->inputData.playerHeldInput & KEY_R)
     {
         entity->velX.whole = 0x40000;
     }

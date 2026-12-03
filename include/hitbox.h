@@ -38,6 +38,9 @@ extern void HitBox_ClearAll(void);
 extern void Hit_Disable(struct EwramData_EntityData *entity);
 extern s32 HitBox_SetAttack(struct EwramData_EntityData *entity, void *box);
 extern s32 HitBox_SetBody(struct EwramData_EntityData *entity, void *box);
+/* Box packed in one word: offset from the entity position, width and height. */
+#define HITBOX(x, y, width, height)     ((u8)(x) | (u8)(y) << 8 | (u8)(width) << 16 | (u8)(height) << 24)
+
 extern s32 HitBox_SetBodyRaw(struct EwramData_EntityData *entity, s32 box);
 extern u16 Hit_CheckWithPlayer(struct HitResult *res, struct EwramData_EntityData *entity);
 extern s32 HitBox_SetAttackRaw(struct EwramData_EntityData *entity, s32 box);

@@ -110,9 +110,9 @@ void EnemyGolemUpdate(struct EwramData_EntityData *entity)
     }
     parts = (s32 *)entity->ext.golem.parts;
     if (entity->flipX)
-        box.x = -TO_PIXELS(parts[4 * 8 + 0]) - 8;
+        box.x = -TO_PIXELS(parts[4 * 8]) - 8;
     else
-        box.x = TO_PIXELS(parts[4 * 8 + 0]) - 8;
+        box.x = TO_PIXELS(parts[4 * 8]) - 8;
     box.y = TO_PIXELS(parts[4 * 8 + 1]) - 8;
     box.w = 0x10;
     box.h = box.y < 0 ? -box.y : box.y;
@@ -165,7 +165,7 @@ void EnemyGolemCreate(struct EwramData_EntityData *entity)
     }
     entity->hidden = 1;
     entity->flipX = 0;
-    if (entity->enemyId == 0x50)
+    if (entity->enemyId == ENEMY_ID_FLESH_GOLEM)
         entity->ext.joint.pose = 0;
     else
         entity->ext.joint.pose = 7;
@@ -174,7 +174,7 @@ void EnemyGolemCreate(struct EwramData_EntityData *entity)
     {
         s32 graphics;
 
-        if (entity->enemyId == 0x50)
+        if (entity->enemyId == ENEMY_ID_FLESH_GOLEM)
             index = order50[i];
         else
             index = order[i];
@@ -182,7 +182,7 @@ void EnemyGolemCreate(struct EwramData_EntityData *entity)
         if (part != NULL)
         {
         part->spriteLayer = entity->spriteLayer;
-        if (entity->enemyId == 0x50)
+        if (entity->enemyId == ENEMY_ID_FLESH_GOLEM)
             graphics = ObjGfx_LoadResource(sGolemGfxEnemy50, 0);
         else
             graphics = ObjGfx_LoadResource(sGolemGfx, 0);
@@ -198,11 +198,11 @@ void EnemyGolemCreate(struct EwramData_EntityData *entity)
         part->ext.jointPart.anchor = anchors[index];
         part->posX.whole = entity->posX.whole;
         part->posY.whole = entity->posY.whole;
-        if (entity->enemyId == 0x50)
+        if (entity->enemyId == ENEMY_ID_FLESH_GOLEM)
             part->animFrame = frames50[index];
-        else if (entity->enemyId == 0x65)
+        else if (entity->enemyId == ENEMY_ID_IRON_GOLEM)
             part->animFrame = frames65[index];
-        else if (entity->enemyId == 0x22)
+        else if (entity->enemyId == ENEMY_ID_WOODEN_GOLEM)
         {
             if ((RandomNumberGenerator() & 0xF) == 0)
                 part->animFrame = frames22Rare[index];
@@ -258,7 +258,7 @@ void EnemyGolemCreate(struct EwramData_EntityData *entity)
     if (frozen)
     {
         entity->state = GOLEM_STATE_BESTIARY_PREVIEW;
-        if (entity->enemyId == 0x50)
+        if (entity->enemyId == ENEMY_ID_FLESH_GOLEM)
             entity->subState = 0x28;
         else
             entity->subState = 0x14;
@@ -269,22 +269,22 @@ void EnemyGolemCreate(struct EwramData_EntityData *entity)
     Golem_FaceTarget(entity);
     Entity_SnapToGround(entity);
     entity->state = frozen;
-    if (entity->enemyId == 0x50)
+    if (entity->enemyId == ENEMY_ID_FLESH_GOLEM)
         entity->subState = 0x28;
     else
         entity->subState = 0x14;
     switch (entity->enemyId)
     {
-    case 0x35:
+    case ENEMY_ID_GOLEM:
         kindIndex = 0;
         break;
-    case 0x65:
+    case ENEMY_ID_IRON_GOLEM:
         kindIndex = 1;
         break;
-    case 0x22:
+    case ENEMY_ID_WOODEN_GOLEM:
         kindIndex = 2;
         break;
-    case 0x50:
+    case ENEMY_ID_FLESH_GOLEM:
         kindIndex = 3;
         break;
     default:
@@ -629,7 +629,7 @@ void Golem_UpdateAttack(struct EwramData_EntityData *entity)
     switch (STATE)
     {
     case 0:
-        if (entity->enemyId != 0x65) { STATE = 0x28; break; }
+        if (entity->enemyId != ENEMY_ID_IRON_GOLEM) { STATE = 0x28; break; }
         Golem_FaceTarget(entity);
         if ((s8)FRAME == 2)
         {
@@ -1021,9 +1021,8 @@ void Golem_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
         break;
     case 41:
         if ((u8)entity->timer++ > 59) {
-            s32 zero = 0;
             entity->subState = 40;
-            entity->timer = zero;
+            entity->timer = 0;
         }
         break;
     }
@@ -1205,16 +1204,16 @@ void Golem_AttachPart(struct EwramData_EntityData *entity, s32 partIndex, s32 an
 u8 Golem_LoadGraphics(struct EwramData_EntityData *entity)
 {
     s32 graphics;
-    if (entity->enemyId == 0x50) graphics = ObjGfx_LoadResource(sGolemGfxEnemy50, 0);
+    if (entity->enemyId == ENEMY_ID_FLESH_GOLEM) graphics = ObjGfx_LoadResource(sGolemGfxEnemy50, 0);
     else graphics = ObjGfx_LoadResource(sGolemGfx, 0);
     if (graphics < 0) return 0;
-    if (entity->enemyId == 0x35)
+    if (entity->enemyId == ENEMY_ID_GOLEM)
         entity->basePalette = ObjPalette_FindOrLoadVariant(sGolemPalette, 0);
-    else if (entity->enemyId == 0x65)
+    else if (entity->enemyId == ENEMY_ID_IRON_GOLEM)
         entity->basePalette = ObjPalette_FindOrLoadVariant(sGolemPalette, 1);
-    else if (entity->enemyId == 0x22)
+    else if (entity->enemyId == ENEMY_ID_WOODEN_GOLEM)
         entity->basePalette = ObjPalette_FindOrLoadVariant(sGolemPalette, 2);
-    else if (entity->enemyId == 0x50)
+    else if (entity->enemyId == ENEMY_ID_FLESH_GOLEM)
         entity->basePalette = ObjPalette_FindOrLoadVariant(sGolemPalette, 3);
     Sprite_Attach(entity, sGolemSpriteSheet, graphics, entity->basePalette);
     entity->drawFunc = Sprite_DrawEntity;
@@ -1251,7 +1250,7 @@ void Golem_OnDamaged(struct EwramData_EntityData *entity, s32 attacker, u16 *hit
 /**
  * @brief Contact callback of a golem segment: Player_ApplyContactDamage with
  * the segment's attack value at its position; reaction 1, or in the parent's
- * attack mode unk_4FC == 1 reaction 3 with a knockback velocity. The call after
+ * attack mode attackPhase == 1 reaction 3 with a knockback velocity. The call after
  * the mode switch applies the damage again in every mode (kept).
  */
 void GolemSegment_DamagePlayerOnContact(struct EwramData_EntityData *entity)
@@ -1296,7 +1295,7 @@ void GolemSegment_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  * the owner's part ext.jointPart.index, turn towards part ext.jointPart.anchor
  * (or take the part's angle),
  * hurt the player with a box at the rotated end when the owner's mask
- * unk_506 has the part's bit; when the owner dies, fall spinning and blink
+ * hurtMask has the part's bit; when the owner dies, fall spinning and blink
  * out. */
 void GolemSegment_Update(struct EwramData_EntityData *entity)
 {
@@ -1413,7 +1412,7 @@ void GolemSegment_Update(struct EwramData_EntityData *entity)
  * (GolemDebris_DamagePlayerOnContact / GolemDebris_OnKilled). */
 void Golem_ThrowDebris(struct EwramData_EntityData *owner, s32 x, s32 y, s32 vx, s32 vy)
 {
-    u32 box = 0x0808FCFC;
+    u32 box = HITBOX(-4, -4, 8, 8);
     struct EwramData_EntityData *debris = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, GolemDebris_Update);
     s32 graphics;
 
@@ -1553,7 +1552,7 @@ void Golem_ResetPartAngles(struct EwramData_EntityData *entity, s32 partIndex)
     parts[partIndex].swingAngle = 0;
 }
 
-/* 819D4 | Pass a hit on to the parent entity unk_500 (Golem_OnDamaged). */
+/* 819D4 | Pass a hit on to the parent entity owner (Golem_OnDamaged). */
 void GolemSegment_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
     Golem_OnDamaged(entity->ext.jointPart.owner, attacker, hit);

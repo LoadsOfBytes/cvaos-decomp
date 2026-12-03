@@ -49,7 +49,7 @@ enum {
  * @brief 74910 | Winged Skeleton update (as EnemyMedusaHeadUpdate): a skeleton
  * (states 0 / 1, WingedSkeleton_UpdateFly / WingedSkeleton_UpdateAttack) dies
  * off screen (state 2, WingedSkeleton_SpawnDeathPieces when HP is gone) and
- * then decrements the count of its spawner (unk_4FC, enemyId 0x14); the spawner
+ * then decrements the count of its spawner (ENEMY_ID_WINGED_SKELETON); the spawner
  * (state 3) with 1/32 chance creates one below the limit spawnParam0: x off the
  * room edge farther from the player, y above / below / in the view depending on
  * the vertical camera speed of bgInfo[1].
@@ -94,7 +94,7 @@ void EnemyWingedSkeletonUpdate(struct EwramData_EntityData *entity)
         if (entity->deleteRequested)
         {
             parent = entity->ext.wingedSkeleton.spawner;
-            if (parent != NULL && parent->updateFunc != NULL && parent->enemyId == 0x14
+            if (parent != NULL && parent->updateFunc != NULL && parent->enemyId == ENEMY_ID_WINGED_SKELETON
                 && parent->ext.wingedSkeletonSpawner.childCount != 0)
                 parent->ext.wingedSkeletonSpawner.childCount--;
         }
@@ -318,7 +318,7 @@ void WingedSkeleton_UpdateFly(struct EwramData_EntityData *entity)
         break;
     case 2:
         EntityMove(entity);
-        if (ANIM552 == 0)
+        if (entity->animStep == 0 && entity->animTimer == 0)
         {
             if (entity->velX.whole > 0)
             {
@@ -501,9 +501,9 @@ void WingedSkeleton_ThrowShot(struct EwramData_EntityData *entity)
 void WingedSkeletonShot_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    u32 box0 = 0x0404FC00;
-    u32 box1 = 0x0404F00C;
-    u32 box2 = 0x0404E418;
+    u32 box0 = HITBOX(0, -4, 4, 4);
+    u32 box1 = HITBOX(12, -16, 4, 4);
+    u32 box2 = HITBOX(24, -28, 4, 4);
     s32 r;
     s8 t;
     u8 m;
@@ -628,7 +628,7 @@ s32 WingedSkeletonShot_LoadGraphics(struct EwramData_EntityData *entity, struct 
  */
 void WingedSkeletonShot_EnableHitBoxes(struct EwramData_EntityData *entity)
 {
-    u32 box = 0x0404FC00;
+    u32 box = HITBOX(0, -4, 4, 4);
 
     Hit_Enable(entity, 8, WingedSkeletonShot_DamagePlayerOnContact, 0);
     HitBox_SetAttack(entity, &box);

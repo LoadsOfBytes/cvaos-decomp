@@ -54,14 +54,14 @@ void DebugRoom_FrameHook(void)
 
 /**
  * @brief Hit callback (player body and Julius whip strike): set player
- * contact flag 0x80000.
+ * PLAYER_ACTION_ATTACK_CONNECTED.
  */
 void Player_MarkAttackContact(void)
 {
     struct EwramData_EntityData *player;
 
     player = gEwramData->playerState.player;
-    player->ext.player.actionFlags |= 0x80000;
+    player->ext.player.actionFlags |= PLAYER_ACTION_ATTACK_CONNECTED;
 }
 
 /**
@@ -128,7 +128,7 @@ u8 Player_HasAbilityOneBased(s32 abilityIndexOneBased)
 
 /**
  * @brief Return 0 only when the player is in state 0 with |velX| at most
- * 0x8000 and flags 0x30000120 clear; otherwise nonzero.
+ * 0x8000 and no attack, red soul, backdash or ceiling above; otherwise nonzero.
  */
 s32 Player_IsBusy(void)
 {
@@ -145,7 +145,8 @@ s32 Player_IsBusy(void)
         }
         if (speed <= 0x8000)
         {
-            return player->ext.player.actionFlags & 0x30000120;
+            return player->ext.player.actionFlags & (PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_RED_SOUL
+                | PLAYER_ACTION_BACKDASHING | PLAYER_ACTION_CEILING_ABOVE);
         }
     }
     return 1;
@@ -213,13 +214,13 @@ s32 Player_IsBossTargetLowHp(void)
 }
 
 /**
- * @brief If flag 0x800 is clear and the animation index differs, start the
+ * @brief Unless ACTION_LOCK_ANIMATION is set and the animation index differs, start the
  * requested animation and reset the associated attack markers; return 1 only
  * when started.
  */
 s32 Player_TryStartAnimation(struct EwramData_EntityData *entity, u8 animationIndex, u8 flags)
 {
-    if (gEwramData->playerState.actionLockFlags & 0x800)
+    if (gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION)
     {
         return 0;
     }
@@ -227,14 +228,14 @@ s32 Player_TryStartAnimation(struct EwramData_EntityData *entity, u8 animationIn
     {
         Anim_StartIndexed(entity, animationIndex, 1, flags);
         entity->ext.player.requestedAnim = 0xFF;
-        entity->ext.player.actionFlags &= ~0x200000;
+        entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
         return 1;
     }
     return 0;
 }
 
 /**
- * @brief Temporarily add signed byte offsets from unk_508 to position, draw the
+ * @brief Temporarily add signed byte offsets from drawOffsetX to position, draw the
  * entity and restore its full fixed-point coordinates.
  */
 void Player_DrawWithOffset(struct EwramData_EntityData *entity)
@@ -385,7 +386,7 @@ void Player_ApplyContactDamage(struct PlayerContactDamage *contactDamage)
         damage = 1;
     }
 
-    if ((gEwramData->playerStatus.soulStateFlags & 0x2000))
+    if ((gEwramData->playerStatus.soulStateFlags & SOUL_STATE_INVINCIBLE))
     {
         PlaySong(0x13B);
         Player_ShowDamage(0, 0);
@@ -415,11 +416,11 @@ void Player_ApplyContactDamage(struct PlayerContactDamage *contactDamage)
     gEwramData->playerState.hitSourceX = contactDamage->sourceX;
     gEwramData->playerState.hitSourceY = contactDamage->sourceY;
     gEwramData->playerState.hitReaction = contactDamage->reaction;
-    if (gEwramData->playerStatus.soulStateFlags & 0x40000)
+    if (gEwramData->playerStatus.soulStateFlags & SOUL_STATE_DAMAGE_TO_GOLD)
     {
         Player_AddGold(damage * 5);
     }
-    if (gEwramData->playerStatus.soulStateFlags & 0x80000)
+    if (gEwramData->playerStatus.soulStateFlags & SOUL_STATE_DAMAGE_TO_MP)
     {
         Player_RestoreMP(damage * 2);
     }
@@ -482,7 +483,7 @@ s32 Player_TrackEntity(struct EwramData_EntityData *entity)
     {
         gEwramData->playerState.trackedEntities[freeSlot] = entity;
         counters[freeSlot * 2 + 1] = 1;
-        counters[freeSlot * 2 + 0] = 0;
+        counters[freeSlot * 2] = 0;
         return 1;
     }
     return 0;
@@ -697,15 +698,15 @@ void Player_PruneTrackedEntities(void)
     {
         if (tracked[i] != 0)
         {
-            if (counters[i * 2 + 0] == counters[i * 2 + 1])
+            if (counters[i * 2] == counters[i * 2 + 1])
             {
                 tracked[i] = NULL;
-                counters[i * 2 + 0] = 0;
+                counters[i * 2] = 0;
                 counters[i * 2 + 1] = 0;
             }
             else
             {
-                counters[i * 2 + 0] = counters[i * 2 + 1];
+                counters[i * 2] = counters[i * 2 + 1];
             }
         }
     } 
@@ -745,7 +746,7 @@ void Player_UnusedStub2(void)
 
 /**
  * @brief Return playerStatus.soulStateFlags masked by the argument (soul state
- * bits such as 0x200 bat form and 0x1000 transformation dash).
+ * bits SOUL_STATE_*).
  */
 s32 Player_TestSoulStateFlags(s32 mask)
 {
@@ -910,7 +911,7 @@ void Player_ConsumeMP(s32 amount)
 
 /**
  * @brief If playerState.solidObject is empty, store the entity there with
- * its collision-callback table in unk_4F4 and return 1; otherwise
+ * its collision-callback table in callbacks and return 1; otherwise
  * return 0. Player world collision consults this object.
  */
 s32 Player_RegisterSolidObject(struct EwramData_EntityData *entity, void *callbackTable)
@@ -1003,12 +1004,12 @@ void Player_ResetContactImmunity(void)
 }
 
 /**
- * @brief Set playerState.actionLockFlags bits 0x700 and cancel all red, blue
+ * @brief Set ACTION_LOCK_ALL_SOULS and cancel all red, blue
  * and yellow soul effects.
  */
 void Player_LockAndCancelAllSouls(void)
 {
-    gEwramData->playerState.actionLockFlags |= 0x700;
+    gEwramData->playerState.actionLockFlags |= ACTION_LOCK_ALL_SOULS;
     RedSoul_CancelAll();
     BlueSoul_StopAll();
     YellowSoul_Stop();
@@ -1111,14 +1112,14 @@ void WeaponMelee_Update(struct EwramData_EntityData *entity)
             entity->drawFunc = Sprite_DrawEntity;
             entity->timer = 0;
             entity->state += 1;
-            if (owner->ext.player.actionFlags & 0x400)
+            if (owner->ext.player.actionFlags & PLAYER_ACTION_CROUCHING)
             {
                 entity->velY.part16.integer = 0xD;
             }
             /* fallthrough */
         case 1:
             entity->roomActive = 1;
-            if ((owner->ext.player.actionFlags & 0x20) == 0)
+            if ((owner->ext.player.actionFlags & PLAYER_ACTION_WEAPON_ATTACK) == 0)
             {
                 gEwramData->playerState.weaponEntities[owner->ext.player.weaponSlot] = 0;
                 EntityDelete(entity);
@@ -1162,7 +1163,7 @@ void WeaponMelee_Update(struct EwramData_EntityData *entity)
 /**
  * @brief Attack entity for weapon type 1 (great swords, katanas, axes and
  * hammers): rotate the affine weapon sprite through its swing arc
- * (angle step unk_504 for subState updates) while stepping up to 3 px
+ * (angle step swingSpeed for subState updates) while stepping up to 3 px
  * forward, taking frame attack boxes; free the affine slot on exit.
  */
 void WeaponHeavy_Update(struct EwramData_EntityData *entity)
@@ -1274,7 +1275,7 @@ void WeaponHeavy_Update(struct EwramData_EntityData *entity)
                 entity->ext.weapon.swingSpeed = -entity->ext.weapon.swingSpeed;
             }
             entity->velY.part16.integer = -0x19;
-            if (owner->ext.player.actionFlags & 0x400)
+            if (owner->ext.player.actionFlags & PLAYER_ACTION_CROUCHING)
             {
                 entity->velY.part16.integer += 0xC;
             }
@@ -1283,7 +1284,7 @@ void WeaponHeavy_Update(struct EwramData_EntityData *entity)
             /* fallthrough */
         case 1:
             entity->roomActive = 1;
-            if ((owner->ext.player.actionFlags & 0x20) == 0)
+            if ((owner->ext.player.actionFlags & PLAYER_ACTION_WEAPON_ATTACK) == 0)
             {
                 gEwramData->playerState.weaponEntities[owner->ext.player.weaponSlot] = 0;
                 ObjAffine_Free(entity->affineIndex);
@@ -1525,7 +1526,7 @@ void WeaponGun_Update(struct EwramData_EntityData *entity)
                 entity->accelX.whole = -entity->accelX.whole;
             }
             entity->velX.whole += entity->accelX.whole;
-            if ((owner->ext.player.actionFlags & 0x400) != 0)
+            if ((owner->ext.player.actionFlags & PLAYER_ACTION_CROUCHING) != 0)
             {
                 entity->velY.part16.integer = 0xC;
             }
@@ -1552,7 +1553,7 @@ void WeaponGun_Update(struct EwramData_EntityData *entity)
             /* fallthrough */
         case 1:
             entity->roomActive = 1;
-            if ((owner->ext.player.actionFlags & 0x20) == 0)
+            if ((owner->ext.player.actionFlags & PLAYER_ACTION_WEAPON_ATTACK) == 0)
             {
                 gEwramData->playerState.weaponEntities[owner->ext.player.weaponSlot] = 0;
                 EntityDelete(entity);
@@ -1691,7 +1692,7 @@ void WeaponValmanway_Update(struct EwramData_EntityData *entity)
             }
 
             entity->drawFunc = Sprite_DrawEntity;
-            if (owner->ext.player.actionFlags & 0x400)
+            if (owner->ext.player.actionFlags & PLAYER_ACTION_CROUCHING)
             {
                 entity->velY.part16.integer = 0xD;
             }
@@ -1737,7 +1738,7 @@ void WeaponValmanway_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Create the attack entity for the attacker slot (unk_50C) from
+ * @brief Create the attack entity for the attacker slot (weaponSlot) from
  * sWeaponAttackUpdateFuncs indexed by the weapon type (info unk_8), store it in
  * playerState.weaponEntities[slot] with owner and facing, and return it.
  */
@@ -1796,7 +1797,7 @@ void JuliusWhipAttack_Update(struct EwramData_EntityData *entity)
             }
 
             entity->roomActive = 1;
-            if ((owner->ext.player.actionFlags & 0x20) == 0)
+            if ((owner->ext.player.actionFlags & PLAYER_ACTION_WEAPON_ATTACK) == 0)
             {
                 gEwramData->playerState.weaponEntities[owner->ext.player.weaponSlot] = 0;
                 EntityDelete(entity);
@@ -1915,7 +1916,7 @@ u8 Weapon_GetPlayerAttackAnim(s32 attackType)
 
 /**
  * @brief Return equipped weapon flag 0x2000; when set, landing keeps the
- * attack flags 0x20/0x40 instead of clearing them.
+ * attack flags (PLAYER_ACTION_ANY_WEAPON) instead of clearing them.
  */
 s32 Weapon_KeepsAttackOnLanding(void)
 {
@@ -1939,7 +1940,7 @@ void WeaponAttack_OnHit(struct EwramData_EntityData *entity, struct EwramData_En
 {
     if (!(gEwramData->gameState.linkPlay) || (attacker == gEwramData->playerState.selectedTarget))
     {
-        gEwramData->playerState.player->ext.player.actionFlags |= 0x80000;
+        gEwramData->playerState.player->ext.player.actionFlags |= PLAYER_ACTION_ATTACK_CONNECTED;
     }
 }
 
@@ -1954,7 +1955,7 @@ void WeaponGun_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entit
 
     if (!(gEwramData->gameState.linkPlay) || (attacker == gEwramData->playerState.selectedTarget))
     {
-        gEwramData->playerState.player->ext.player.actionFlags |= 0x80000;
+        gEwramData->playerState.player->ext.player.actionFlags |= PLAYER_ACTION_ATTACK_CONNECTED;
     }
 }
 
@@ -2090,8 +2091,8 @@ void RedSoul_CancelAll(void)
         if ((gEwramData->playerState.player->state == 2) && (gEwramData->playerState.player->subState != 0))
         {
             gEwramData->playerState.player->subState = gEwramData->playerStatus.currentCharacter;
-            gEwramData->playerState.player->ext.player.actionFlags |= 0x200000;
-            gEwramData->playerState.player->ext.player.actionFlags &= ~0x100;
+            gEwramData->playerState.player->ext.player.actionFlags |= PLAYER_ACTION_ANIM_FINISHED;
+            gEwramData->playerState.player->ext.player.actionFlags &= ~PLAYER_ACTION_RED_SOUL;
         }
     }
 }
@@ -2147,9 +2148,9 @@ void RedSoulTrail_Update(struct EwramData_EntityData *entity)
 
     for (i = 7; i > 0; i--)
     {
-        frameHistory[i * 1 + 0] = frameHistory[i * 1 - 1];
+        frameHistory[i] = frameHistory[i - 1];
 
-        posHistory[i * 2 + 0] = posHistory[i * 2 - 2];
+        posHistory[i * 2] = posHistory[i * 2 - 2];
         posHistory[i * 2 + 1] = posHistory[i * 2 - 1];
     }
 
@@ -2256,8 +2257,8 @@ s32 Entity_DropToFloor(struct EwramData_EntityData *entity)
 /**
  * @brief Keep the owner soul entity at its hit target plus the stored offset
  * (accelX/accelY). Delete when no red soul is active, the owner is
- * gone or reused; when the target HP (hp) is not positive, set
- * unk_508 to signal the owner instead.
+ * gone or reused; when the target HP is not positive, set
+ * targetDead to signal the owner instead.
  */
 void RedSoulAnchor_Update(struct EwramData_EntityData *entity)
 {
@@ -2350,7 +2351,7 @@ void Skill_EvilButcher_Ripper_Use(struct EwramData_EntityData *entity)
                 entity->velX.whole = 0x60000;
             }
             Hit_Enable(entity, 5, RedSoul_AnchorToHitTargetTimed, 0);
-            HitBox_SetAttackRaw(entity, 0x0202FFFF);
+            HitBox_SetAttackRaw(entity, HITBOX(-1, -1, 2, 2));
             entity->hit.flags |= HIT_NO_DAMAGE;
             PlaySong(0xE6U);
             gEwramData->playerState.nbrActiveRedSoulEntities += 1;
@@ -2529,7 +2530,7 @@ void SkillBoomerangProjectileUpdate(struct EwramData_EntityData *entity)
                 entity->ext.skillBoomerang.spinDir = 1;
             }
             Hit_Enable(entity, 5, NULL, 0);
-            HitBox_SetAttackRaw(entity, 0x1414F6F6);
+            HitBox_SetAttackRaw(entity, HITBOX(-10, -10, 20, 20));
             entity->hit.flags |= HIT_NO_DAMAGE;
             gEwramData->playerState.nbrActiveRedSoulEntities += 1;
             /* fallthrough */
@@ -2616,7 +2617,7 @@ void SkillAxeArmorTrailUpdate(struct EwramData_EntityData *entity)
 
             for (i = 9; i > 0; i--)
             {
-                history[i + 0] = history[i - 1];
+                history[i] = history[i - 1];
             }
             history[0] = GetEntityRoomXPositionInteger(owner);
 
@@ -2691,7 +2692,7 @@ void SkillAxeArmorUse(struct EwramData_EntityData *entity)
             }
 
             Hit_Enable(entity, 5, NULL, 0);
-            HitBox_SetAttackRaw(entity, 0x1414F6F6);
+            HitBox_SetAttackRaw(entity, HITBOX(-10, -10, 20, 20));
             entity->hit.flags |= HIT_NO_DAMAGE;
             PlaySong(0xE3);
             gEwramData->playerState.nbrActiveRedSoulEntities += 1;
@@ -2830,7 +2831,7 @@ void HomingSoulProjectile_Update(struct EwramData_EntityData *entity)
             entity->spriteLayer = 0xD;
             Hit_SetTimerOverride(1, 0x1E);
             Hit_Enable(entity, 5, HomingSoulProjectile_OnPlayerContact, 0);
-            HitBox_SetAttackRaw(entity, 0x1414F6F6);
+            HitBox_SetAttackRaw(entity, HITBOX(-10, -10, 20, 20));
             collisionFlags = entity->hit.flags;
             entity->hit.flags = collisionFlags | 4;
             gEwramData->playerState.nbrActiveRedSoulEntities += 1;

@@ -312,7 +312,7 @@ struct EwramData_EntityData *Graham_CreateSceneProjectile(s32 xInput,s32 yInput,
         {
             Hit_Enable(effect,11,GrahamSceneProjectile_OnContact,0);
             effect->hit.flags|=HIT_NO_DAMAGE;
-            HitBox_SetAttackRaw(effect,0x0C0CFAFA);
+            HitBox_SetAttackRaw(effect,HITBOX(-6, -6, 12, 12));
         }
         else
         {
@@ -502,10 +502,9 @@ void Graham_UpdateDefeatScene(struct EwramData_EntityData *entity)
                 case 0:
                     if(gEwramData->gameState.bossRushMode==0)
                     {
-                        u32 *flags=&gEwramData->gameState.stateFlags;
-                        *flags|=0x20;
+                        gEwramData->gameState.stateFlags|=0x20;
                         DMA_FILL_32(3,inner,(u8 *)VRAM_BASE+0x4000,0x2000);
-                        *flags|=0x10000;
+                        gEwramData->gameState.stateFlags|=0x10000;
                         if((entity->ext.graham.flags&8) ? Graham_CreateSceneObject(entity,3) : Graham_CreateSceneObject(entity,7))
                         {
                             entity->stage++;
@@ -714,7 +713,7 @@ void Graham_UpdateDefeatScene(struct EwramData_EntityData *entity)
             }
             entity->timer++;
         }
-        if((u8)(entity->subState-2)<=1 && gEwramData->gameState.bossRushMode==0)
+        if((entity->subState == 2 || entity->subState == 3) && gEwramData->gameState.bossRushMode==0)
         {
             s32 input=0;
             s32 x=170;
@@ -902,18 +901,15 @@ void GrahamBodyOverlay_Update(struct EwramData_EntityData *entity)
     { Anim_Update(entity); return; }
     if(owner)
     {
-        s32 zero;
-        u16 flags;
         if(owner->enemyId!=entity->enemyId)
         { entity->deleteRequested=1; return; }
-        zero=0;
         entity->ext.graham.flags=owner->ext.graham.flags;
         if((entity->ext.graham.flags & 0x10) && mode<=0xDF)
         {
             entity->enemyFlags|=2;
             entity->state=0xE0;
-            entity->stage=zero;
-            entity->subState=zero;
+            entity->stage=0;
+            entity->subState=0;
         }
     }
     {
@@ -949,12 +945,10 @@ void GrahamBodyOverlay_Update(struct EwramData_EntityData *entity)
         struct EwramData_EntityData *second;
         if(first->stage==8)
         {
-            u32 mask=0xFFFF;
-            u32 firstState=(u16)(STATE_WORD(first)&mask);
-            if(firstState==0x102)
+            if(first->state == 2 && first->subState == 1)
             {
                 second=(void *)GRAHAM_SIDE_PART_1(entity);
-                if(second->stage==8 && (mask &= STATE_WORD(second))==firstState)
+                if(second->stage==8 && second->state == 2 && second->subState == 1)
                     PlaySong(0x10E);
                 else
                     PlaySong(0x10F);
@@ -962,7 +956,7 @@ void GrahamBodyOverlay_Update(struct EwramData_EntityData *entity)
             }
         }
         second=(void *)GRAHAM_SIDE_PART_1(entity);
-        if(second->stage==8 && STATE_WORD(second)==0x102)
+        if(second->stage==8 && second->state == 2 && second->subState == 1)
             PlaySong(0x10F);
     }
 }
@@ -1034,19 +1028,17 @@ void GrahamSidePart_Update(struct EwramData_EntityData *entity)
     }
     if (owner)
     {
-        s32 zero;
         if (owner->enemyId != entity->enemyId)
         {
             entity->deleteRequested = 1;
             return;
         }
-        zero = 0;
         entity->ext.graham.flags = owner->ext.graham.flags;
         if ((entity->ext.graham.flags & 0x10) && mode <= 0xDF)
         {
             entity->state = 0xE0;
-            entity->stage = zero;
-            entity->subState = zero;
+            entity->stage = 0;
+            entity->subState = 0;
         }
     }
     {
@@ -1135,11 +1127,11 @@ void GrahamSidePart_Update(struct EwramData_EntityData *entity)
                             dx = -dx;
                         r = RandomNumberGenerator();
                         x = entity->posX.whole + dx;
-                        x += -0x40000;
+                        x -= 0x40000;
                         x += r & 0x7FFFF;
                         r = RandomNumberGenerator();
                         y = entity->posY.whole;
-                        y += -0x40000;
+                        y -= 0x40000;
                         y += r & 0x7FFFF;
                         Effect_CreateFromTable(x, y, 0, -0x2000, 4, 9);
                     }
@@ -1624,9 +1616,8 @@ void GrahamFirstForm_Update(struct EwramData_EntityData *entity)
                         }
                         case 2:
                         {
-                            u8 *animation=&entity->animScriptIndex;
                             u8 *frame;
-                            if(*animation!=5)
+                            if(entity->animScriptIndex!=5)
                                 Anim_StartIndexed(entity,5,0,0);
                             frame=&entity->animStep;
                             if(*frame<=14)
@@ -1637,7 +1628,7 @@ void GrahamFirstForm_Update(struct EwramData_EntityData *entity)
                             if(entity->animDone)
                             {
                                 SET_PALETTE(0);
-                                if(*animation!=0)
+                                if(entity->animScriptIndex!=0)
                                     Anim_StartIndexed(entity,0,0,1);
                                 entity->posY.part16.integer+=32;
                                 entity->stage++;
@@ -1827,19 +1818,16 @@ void GrahamFirstForm_UpdateAttacks(struct EwramData_EntityData *entity)
             }
             break;
         case 7:
-        {
-            u8 *animation=&entity->animScriptIndex;
-            if(*animation!=7)
+            if(entity->animScriptIndex!=7)
                 Anim_StartIndexed(entity,7,0,1);
             if(entity->animDone)
             {
-                if(*animation!=1)
+                if(entity->animScriptIndex!=1)
                     Anim_StartIndexed(entity,1,0,1);
                 entity->flipX=1-entity->flipX;
                 entity->subState=entity->ext.grahamTurn.resume;
             }
             break;
-        }
         case 8:
             if(--entity->timer==255)
             {
@@ -2320,7 +2308,7 @@ void GrahamShotPart_Update(struct EwramData_EntityData *entity)
             case 2:
             {
                 s16 zero;
-                s32 step,scale,angle;
+                s32 step, angle;
                 entity->posX.whole+=entity->velX.whole;
                 entity->posY.whole+=entity->velY.whole;
                 entity->velX.whole+=entity->accelX.whole;
@@ -2332,16 +2320,14 @@ void GrahamShotPart_Update(struct EwramData_EntityData *entity)
                     entity->ext.grahamSpread.step=-step;
                 entity->ext.grahamSpread.angle+=entity->ext.grahamSpread.step;
                 angle=(s16)entity->ext.grahamSpread.angle;
-                scale=0x10000;
-                ObjAffine_Set(angle,scale,scale,entity->flipX,0,entity->affineIndex);
+                ObjAffine_Set(angle,0x10000,0x10000,entity->flipX,0,entity->affineIndex);
                 if((u8)(entity->timer%10)==0)
                 {
                     s32 offset=(10-RandomNumberGenerator()%20)<<16;
                     s32 x=entity->posX.whole;
                     s32 y=entity->posY.whole-offset;
-                    u8 *layer=&entity->spriteLayer;
-                    Effect_SpawnAt(x,y,*layer-1);
-                    Effect_SpawnRisingParticle(entity->posX.whole,entity->posY.whole-offset,*layer-1,0);
+                    Effect_SpawnAt(x,y,entity->spriteLayer-1);
+                    Effect_SpawnRisingParticle(entity->posX.whole,entity->posY.whole-offset,entity->spriteLayer-1,0);
                 }
                 entity->timer++;
                 if(EntityIsOutsideScreen(entity,4))
@@ -2583,7 +2569,7 @@ void BossDefeat_EmitParticleWavesUnused(struct EwramData_EntityData *entity)
                 entity->state++;
                 break;
             }
-            if ((u8)((u32)*(vu8 *)&entity->timer % 3) == 0 && entity->stage <= 14)
+            if ((u8)((u32)entity->timer % 3) == 0 && entity->stage <= 14)
             {
                 s32 row, side;
                 for (row = 0; row <= 3; row++)

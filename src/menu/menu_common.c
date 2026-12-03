@@ -32,7 +32,7 @@ s32 MenuGrid_MoveCursor(struct MenuGrid *page, s32 input)
     s32 oldTop = page->top;
     s32 result = 0;
 
-    if (input & 0x30)
+    if (input & (KEY_LEFT | KEY_RIGHT))
     {
         if (page->cursor + 1 < page->count || (page->cursor & 1))
         {
@@ -40,7 +40,7 @@ s32 MenuGrid_MoveCursor(struct MenuGrid *page, s32 input)
             result = 1;
         }
     }
-    else if (input & 0x40)
+    else if (input & KEY_UP)
     {
         if (page->cursor > 1)
         {
@@ -50,7 +50,7 @@ s32 MenuGrid_MoveCursor(struct MenuGrid *page, s32 input)
             result = 1;
         }
     }
-    else if (input & 0x80)
+    else if (input & KEY_DOWN)
     {
         if (page->cursor < page->count - 1)
         {
@@ -62,7 +62,7 @@ s32 MenuGrid_MoveCursor(struct MenuGrid *page, s32 input)
             result = 1;
         }
     }
-    else if (input & 0x100)
+    else if (input & KEY_R)
     {
         if (oldTop + 8 < page->count)
         {
@@ -78,7 +78,7 @@ s32 MenuGrid_MoveCursor(struct MenuGrid *page, s32 input)
             result = 1;
         }
     }
-    else if (input & 0x200)
+    else if (input & KEY_L)
     {
         if (page->top > 7)
         {
@@ -783,7 +783,7 @@ void HudMap_ZeroTiles(s32 x, s32 y, s32 count)
 }
 
 /**
- * @brief Set the menu page mode unk_4F9 and clear unk_4FA.
+ * @brief Set the menu page mode cursor and clear top.
  */
 void MenuPage_SetMode(struct EwramData_EntityData *entity, u8 mode)
 {

@@ -209,8 +209,8 @@ s32 UkobackFireball_Initialize(struct EwramData_EntityData *entity, struct Ewram
     Anim_StartIndexed(entity, 1, 0, 1);
     Anim_Update(entity);
     Hit_Enable(entity, 8, UkobackFireball_OnContact, UkobackFireball_OnHit);
-    HitBox_SetAttackRaw(entity, 0x0C08F6FC);
-    HitBox_SetBodyRaw(entity, 0x0C08F6FC);
+    HitBox_SetAttackRaw(entity, HITBOX(-4, -10, 8, 12));
+    HitBox_SetBodyRaw(entity, HITBOX(-4, -10, 8, 12));
     slot = ObjAffine_Alloc(1);
     if (slot < 0)
     {
@@ -526,7 +526,7 @@ s32 Ukoback_SpawnDeathPiece(struct EwramData_EntityData *entity)
  * @brief C664C | Nemesis create: load the graphics (delete the enemy when that
  * fails), hit boxes, layer 3; state 7 when bestiaryPreview is set. Otherwise
  * ends (0x53D bit 3) when Nemesis_CreatePartner fails, sets the hit box
- * callbacks and boxes, unk_4FA 0, unk_4FB 9, unk_508 3, faces left and runs
+ * callbacks and boxes, attackSet 0, attackIndex 9, hitsBeforeReact 3, faces left and runs
  * Nemesis_UpdateAppearance, Nemesis_CreateAfterimages and
  * Nemesis_SetAfterimagesHidden(1).
  */
@@ -552,8 +552,8 @@ void EnemyNemesisCreate(struct EwramData_EntityData *entity)
     if (!Nemesis_CreatePartner(entity))
         entity->deleteRequested = 1;
     Hit_Enable(entity, 8, Nemesis_OnContact, Nemesis_OnHit);
-    HitBox_SetAttackRaw(entity, 0x080804FC);
-    HitBox_SetBodyRaw(entity, 0x1010F8F8);
+    HitBox_SetAttackRaw(entity, HITBOX(-4, 4, 8, 8));
+    HitBox_SetBodyRaw(entity, HITBOX(-8, -8, 16, 16));
     entity->animFrame = 0;
     entity->ext.nemesis.attackSet = 0;
     entity->ext.nemesis.attackIndex = 9;
@@ -600,9 +600,9 @@ s32 Nemesis_LoadGraphics(struct EwramData_EntityData *entity)
 /**
  * @brief C67CC | Nemesis update: state 7 Nemesis_UpdateState7, 0xFF
  * Nemesis_UpdateDeath. Otherwise Player_TrackEntity; when Enemy_IsStunned
- * holds, it waits in state 0 unless Entity_IsTargetWithinRange(0x50 pixels) and
- * else only collides (unless unk_4FC bit 5). Runs the state (0..6), then
- * collision unless unk_4FC bit 5.
+ * holds, it waits in state NEMESIS_STATE_APPEARANCE unless Entity_IsTargetWithinRange(0x50 pixels) and
+ * else only collides (unless flags bit 5). Runs the state (0..6), then
+ * collision unless flags bit 5.
  */
 void EnemyNemesisUpdate(struct EwramData_EntityData *entity)
 {
@@ -663,7 +663,7 @@ void EnemyNemesisUpdate(struct EwramData_EntityData *entity)
 
 /**
  * @brief Hide the entity and partner until the proximity check succeeds, then
- * run the timed blinking appearance sequence and enter state 1.
+ * run the timed blinking appearance sequence and enter state NEMESIS_STATE_POSITIONING.
  */
 void Nemesis_UpdateAppearance(struct EwramData_EntityData *entity)
 {

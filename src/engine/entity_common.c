@@ -335,7 +335,7 @@ s32 Entity_MoveWithCollisionProfile(struct EwramData_EntityData *entity, s16 *pr
             s32 filterMask = 2;
             if (flags & filterMask)
             {
-                s32 tile = gUnk_03002CB0.collisionProbeFlags;
+                s32 tile = gIwramData.collisionProbeFlags;
                 s32 allowed = 0;
                 if ((tile & filterMask) || (tile & 0xC0))
                 {
@@ -356,18 +356,18 @@ s32 Entity_MoveWithCollisionProfile(struct EwramData_EntityData *entity, s16 *pr
         entity->posY.whole += ((s16)delta + (s16)step) << 16;
         result |= 8;
         entity->velY.whole = 0;
-        entity->floorFlags = gUnk_03002CB0.collisionProbeFlags;
-        if (gUnk_03002CB0.collisionProbeFlags & 0xC0)
+        entity->floorFlags = gIwramData.collisionProbeFlags;
+        if (gIwramData.collisionProbeFlags & 0xC0)
         {
             result |= 0x10;
-            if ((entity->velX.whole > 0 && (gUnk_03002CB0.collisionProbeFlags & 4))
-                || (entity->velX.whole < 0 && !(gUnk_03002CB0.collisionProbeFlags & 4)))
+            if ((entity->velX.whole > 0 && (gIwramData.collisionProbeFlags & 4))
+                || (entity->velX.whole < 0 && !(gIwramData.collisionProbeFlags & 4)))
                 result |= 0x40;
             else
                 result |= 0x20;
         }
         if ((flags & 1) && Collision_GetPushUp((s16)x, (s16)y + profile[2]) != 0
-            && (gUnk_03002CB0.collisionProbeFlags & 0xC0))
+            && (gIwramData.collisionProbeFlags & 0xC0))
             result |= 0x10;
     }
     return result;
@@ -385,7 +385,7 @@ s32 Entity_Walk(struct EwramData_EntityData *entity, s32 speed, void *profile, s
     register s32 collisionFlags asm("r10") = 0; /* FAKEMATCH: pinned register */
     s32 hit;
     s32 support;
-    if ((flags & 1) && *(u16 *)&entity->animStep == 0)
+    if ((flags & 1) && entity->animStep == 0 && entity->animTimer == 0)
         Entity_FaceTarget(entity);
     if (!(flags & 2) && !entity->flipX)
         entity->velX.whole = -speed;
@@ -1183,7 +1183,7 @@ void Effect_SpawnParticleAnim11(s32 x, s32 y, s32 vx, s32 vy, s32 layer)
 /**
  * @brief Create a countdown particle with frame 0x35, supplied position,
  * velocity, layer, palette, control flags and timer. Preserve the
- * separately stored unk_4FE byte even though this callback ignores it.
+ * separately stored damping byte even though this callback ignores it.
  */
 void Effect_SpawnTimedFrameParticle(s32 x, s32 y, s32 vx, s32 vy, s32 layer, s32 damping, s32 flags, s32 palette, s32 duration)
 {

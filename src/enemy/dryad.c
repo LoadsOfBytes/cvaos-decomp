@@ -227,8 +227,8 @@ void DryadSeed_Update(struct EwramData_EntityData *entity)
     case 0:
         Entity_LoadGraphics(entity, sDryadGfx, sDryadPalette, 0, sDryadSpriteSheet);
         Hit_Enable(entity, 8, DryadSeed_OnContact, DryadSeed_OnHit);
-        HitBox_SetBodyRaw(entity, 0x0404FEFE);
-        HitBox_SetAttackRaw(entity, 0x0404FEFE);
+        HitBox_SetBodyRaw(entity, HITBOX(-2, -2, 4, 4));
+        HitBox_SetAttackRaw(entity, HITBOX(-2, -2, 4, 4));
         entity->spriteLayer = 17;
         Anim_StartIndexed(entity, 8, 0, 1);
         entity->scrollWithBg = 1;

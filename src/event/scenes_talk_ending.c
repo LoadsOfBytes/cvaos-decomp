@@ -179,7 +179,7 @@ void Room_LoadEndingRoomBackground(void)
     struct RoomBgLayerDefinition *layer;
     s32 index;
     u16 *bgControl;
-    gUnk_03002CB0.dispCnt=room->displayControl;
+    gIwramData.dispCnt=room->displayControl;
     Room_LoadGraphics(room);Room_LoadPalettes(room);
     layer=room->bgLayers;
     bgControl=gDisplayRegisters.bgCnt;
@@ -587,7 +587,7 @@ s32 EventSceneHammerTalk_Update(struct EwramData_EntityData *entity)
             if (Entity_IsInRect(gEwramData->playerState.player,
                             (s16)(entity->posX.part16.integer - 32),
                             (s16)(entity->posY.part16.integer - 32), 64, 64)
-                && (input & 0x42) && gEwramData->gameState.timeStopTimer == 0)
+                && (input & (KEY_UP | KEY_B)) && gEwramData->gameState.timeStopTimer == 0)
             {
                 s32 facing;
                 struct PlayerState *actors = &gEwramData->playerState;
@@ -683,7 +683,8 @@ s32 Player_IsInteractionBlocked(void)
         if (speed < 0)
             speed = -speed;
         if (speed <= 0x8000)
-            return player->ext.player.actionFlags & 0x30010000;
+            return player->ext.player.actionFlags & (PLAYER_ACTION_HEAVY_LANDING | PLAYER_ACTION_BACKDASHING
+                | PLAYER_ACTION_CEILING_ABOVE);
     }
     return 1;
 }
@@ -711,7 +712,7 @@ void EventSceneMinaTalk_Init(struct EwramData_EntityData *entity)
  * the player input mask. Town character update (returns 0x10 while it walks
  * away): waits for the player to press up/talk inside its 0x30 x 0x40 box,
  * stops the player, picks the conversation
- * (EventSceneMinaTalk_PickConversation, the Hammer branch with unk_4FC set, or
+ * (EventSceneMinaTalk_PickConversation, the Hammer branch with heal set, or
  * 0x44 / EventSceneMinaTalk_SelectScript36), faces away from the player and
  * runs it (TextWindow_Begin); after the text (TextWindow_Update) restores the
  * area music 0x26 and either returns to waiting or (state 3) walks off until it
@@ -734,7 +735,7 @@ s32 EventSceneMinaTalk_Update(struct EwramData_EntityData *entity)
     case 1:
         if (Entity_IsInRect(gEwramData->playerState.player, (s16)(entity->posX.part16.integer - 0x10),
                          (s16)(entity->posY.part16.integer - 0x20), 0x30, 0x40)
-            && (input & 0x42) && gEwramData->gameState.timeStopTimer == 0)
+            && (input & (KEY_UP | KEY_B)) && gEwramData->gameState.timeStopTimer == 0)
         {
             s32 facing;
             struct EwramData *data;
@@ -853,7 +854,7 @@ static inline void NextEntry(struct ConversationState *state, u8 *index, struct 
 }
 
 /**
- * @brief 66308 | Pick the conversation of a town character into unk_4F8: story
+ * @brief 66308 | Pick the conversation of a town character into textId: story
  * scripts first (flags FLAG_MINA_TALK_AWAKENED/FLAG_MINA_TALK_ITEMS with three
  * inventory items, FLAG_YOKO_RESCUED, 0x2E, 0x21, 0x20 via GameFlag_GetMask /
  * GameFlag_TestAndSet). Otherwise small talk 0x45: group 0..6 by progress,
@@ -1065,11 +1066,10 @@ void Conversation_Reset(void)
 void EventSceneMinaTalk_SelectScript36(struct EwramData_EntityData *entity)
 {
     struct ConversationState *state = (struct ConversationState *)&gEwramData->sharedScratchBuffer[0x500];
-    s32 zero = 0;
     entity->ext.event27.textId = 0x36;
     state->script = 0x36;
-    state->step = zero;
-    state->entry = zero;
+    state->step = 0;
+    state->entry = 0;
     if (GameFlag_GetMask(FLAG_MET_HAMMER))
     {
         if (GameFlag_GetMask(FLAG_YOKO_RESCUED))
@@ -1103,7 +1103,7 @@ s32 EventSceneUnconsciousYoko_Update(struct EwramData_EntityData *entity)
             if (Entity_IsInRect(gEwramData->playerState.player,
                             (s16)(entity->posX.part16.integer - 24),
                             (s16)(entity->posY.part16.integer - 32), 36, 64)
-                && (input & 0x42) && gEwramData->gameState.timeStopTimer == 0)
+                && (input & (KEY_UP | KEY_B)) && gEwramData->gameState.timeStopTimer == 0)
             {
                 struct PlayerState *actors = &gEwramData->playerState;
                 actors->player->velX.whole = 0;

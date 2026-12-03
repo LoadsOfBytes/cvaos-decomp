@@ -64,7 +64,7 @@ void KickerSkeleton_UpdateKick(struct EwramData_EntityData *entity)
     case 4:
         Entity_Walk(entity, entity->ext.kickerSkeleton.speed, sKickerSkeletonWalkProfile, 0);
         /* The ROM tests the frame and its adjacent byte as one halfword. */
-        if (*(u16 *)&entity->animStep != 5) break;
+        if (entity->animStep != 5 || entity->animTimer != 0) break;
         Anim_StartIndexed(entity, 5, 0, 0);
         Afterimage_Create(entity, 0x30, 0xC, 0x11);
         Afterimage_Create(entity, 0x30, 6, 0x10);

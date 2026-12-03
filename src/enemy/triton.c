@@ -135,7 +135,6 @@ void Triton_UpdateMove(struct EwramData_EntityData *entity)
     }
 }
 
-#define FRAME_PAIR(e) (*(u16 *)&(e)->animStep)
 /**
  * @brief Attack state machine (state 1): randomly thrust the spear, fire a
  * homing shot (Triton_SpawnHomingShot) or send wave particles
@@ -159,7 +158,7 @@ void Triton_UpdateAttack(struct EwramData_EntityData *entity)
         break;
     case 1:
         Entity_MoveWithCollision(entity, 0x10000, 0, 0x8000, 32);
-        if (FRAME_PAIR(entity) == 1)
+        if (entity->animStep == 1 && entity->animTimer == 0)
         {
             if (entity->flipX) Triton_SpawnHomingShot(entity, -0xC0000, -0xA0000);
             else Triton_SpawnHomingShot(entity, 0xE0000, -0xA0000);
@@ -176,7 +175,7 @@ void Triton_UpdateAttack(struct EwramData_EntityData *entity)
         EntityDampVelocityX(entity, 0x20);
         EntityDampVelocityY(entity, 0x20);
         Entity_MoveWithCollision(entity, 0x10000, 0, 0x8000, 32);
-        if (FRAME_PAIR(entity) == 0)
+        if (entity->animStep == 0 && entity->animTimer == 0)
         {
             Anim_StartIndexed(entity, 3, 0, 0);
             entity->timer = 0;
@@ -333,7 +332,7 @@ void TritonSpear_Update(struct EwramData_EntityData *spear)
 
     memcpy(offsets, sTritonSpearOffsets, sizeof(offsets));
     if (!owner) return;
-    if (owner->updateFunc && owner->enemyId == 0x43)
+    if (owner->updateFunc && owner->enemyId == ENEMY_ID_TRITON)
     {
         if (spear->state == 0 && owner->state == 2)
         {
@@ -505,10 +504,9 @@ void TritonSpear_Update(struct EwramData_EntityData *spear)
                     if (owner->posY.whole - 0x300000 >= spear->posY.whole)
                     {
                         /* Keep the shared zero to reproduce the original stores. */
-                        s32 zero = 0;
                         spear->ext.triton.thrust = 1;
-                        owner->ext.triton.thrust = zero;
-                        spear->subState = zero;
+                        owner->ext.triton.thrust = 0;
+                        spear->subState = 0;
                         spear->scrollWithBg = 0;
                         goto restart;
                     }

@@ -69,7 +69,7 @@ s32 EventSceneEnding_Update(struct EwramData_EntityData *entity)
         break;
     case 2:
         if (entity->subState == 0) {
-            gUnk_03002CB0.dispCnt &= 0xF1FF;
+            gIwramData.dispCnt &= 0xF1FF;
             entity->subState++;
             entity->stage = 0;
         } else if (entity->subState == 1) {
@@ -85,7 +85,7 @@ s32 EventSceneEnding_Update(struct EwramData_EntityData *entity)
             entity->subState++;
             entity->stage = 0;
         } else if (ObjPalette_GetPendingFades() == 0) {
-            gUnk_03002CB0.dispCnt &= 0xF1FF;
+            gIwramData.dispCnt &= 0xF1FF;
             entity->state++;
             entity->stage = 0;
             entity->subState = 0;
@@ -171,30 +171,25 @@ s32 EventSceneEnding_Update(struct EwramData_EntityData *entity)
  */
 s32 EventSceneOpening_Update(struct EwramData_EntityData *entity)
 {
-    struct EwramData **ewp;
     struct EwramData_EntityData *player;
     s32 ret;
 
-    ewp = &gEwramData;
-    player = (*ewp)->playerState.player;
+    player = gEwramData->playerState.player;
     ret = 0;
     switch (entity->state)
     {
     case 0:
-    {
-        u16 *px = &player->posX.part16.integer;
-        if ((s16)*px > 0x4F)
-            *px = 0x4F;
+        if ((s16)player->posX.part16.integer > 0x4F)
+            player->posX.part16.integer = 0x4F;
         player->flipX = 0;
         entity->flipX = 1;
         TextWindow_Begin(0xC);
         entity->state++;
         break;
-    }
     case 1:
         if (entity->subState != 3 && TextWindow_Update())
         {
-            (*ewp)->gameState.stateFlags &= ~STATE_EVENT_RUNNING;
+            gEwramData->gameState.stateFlags &= ~STATE_EVENT_RUNNING;
             entity->state++;
         }
         if (entity->subState == 1)
@@ -234,7 +229,7 @@ s32 EventSceneOpening_Update(struct EwramData_EntityData *entity)
             break;
         case 6:
             entity->posX.whole += 0x40000;
-            entity->posY.whole += -0x8000;
+            entity->posY.whole -= 0x8000;
             if ((s16)entity->posX.part16.integer > 0x100)
                 entity->subState++;
             ret = 0x10;
@@ -281,12 +276,12 @@ s32 EventSceneUnusedOpening_Update(struct EwramData_EntityData *entity)
             Interaction_End(entity, 1);
         break;
     case 0x80:
-        gUnk_03002CB0.dispCnt &= ~DCNT_BG0;
+        gIwramData.dispCnt &= ~DCNT_BG0;
         entity->state++;
         break;
     case 0x81:
         Interaction_End(entity, 1);
-        gUnk_03002CB0.dispCnt |= DCNT_BG0;
+        gIwramData.dispCnt |= DCNT_BG0;
         break;
     }
     return 0;
@@ -342,7 +337,7 @@ void EventSceneJuliusModeEnding_Init(struct EwramData_EntityData *entity)
     ObjPalette_StartColorFade(0x1F, 0x1F, 0x1F, 0, 0x10000, 0x80);
     DMA_FILL_32(3, 0, VRAM_BASE + 0x4000, 0x2000);
     DMA_FILL_16(3, 0, BG_SCREEN_ADDR(28), 0x800);
-    gUnk_03002CB0.dispCnt &= ~0x100;
+    gIwramData.dispCnt &= ~0x100;
 }
 
 /**
@@ -373,13 +368,13 @@ s32 EventSceneJuliusModeEnding_Update(struct EwramData_EntityData *entity)
             }
             else
             {
-                gUnk_03002CB0.dispCnt &= ~0x100;
+                gIwramData.dispCnt &= ~0x100;
             }
             break;
         case 1:
             DMA_FILL_32(3, ret, VRAM_BASE + 0x4000, 0x2000);
             DMA_FILL_16(3, ret, BG_SCREEN_ADDR(28), 0x800);
-            gUnk_03002CB0.dispCnt |= 0x100;
+            gIwramData.dispCnt |= 0x100;
             entity->timer = 0xFF;
             entity->state++;
             entity->stage = 0;
@@ -392,7 +387,7 @@ s32 EventSceneJuliusModeEnding_Update(struct EwramData_EntityData *entity)
         {
             BgPalette_StartColorFade(0, 0, 0, 0x10000, ret, 0x80);
             ObjPalette_StartColorFade(0, 0, 0, 0x10000, ret, 0x80);
-            gUnk_03002CB0.dispCnt &= ~0x100;
+            gIwramData.dispCnt &= ~0x100;
             GameFlag_Set(FLAG_ENDING_SEEN);
             entity->state++;
             entity->stage = 0;
@@ -599,8 +594,6 @@ void EventSceneJuliusKeepsPromise_Init(struct EwramData_EntityData *entity)
     struct EwramData *ewram;
     struct BgLayerState *bg;
     struct EwramData_EntityData *child;
-    s32 zero;
-    s32 fill;
 
     if (Entity_SetupFromObjectTable(entity, 7) == 0)
         { entity->deleteRequested = 1; return; }
@@ -609,8 +602,6 @@ void EventSceneJuliusKeepsPromise_Init(struct EwramData_EntityData *entity)
     {
     struct BgLayerState *bg1 = &gEwramData->bgInfo[1];
     entity->posX.part16.integer = 0xFF - bg1->xPos.part16.integer;
-    zero = 0;
-    fill = 0;
     entity->posY.part16.integer = 0xBF - bg1->yPos.part16.integer;
     }
     entity->flipX = 0;
@@ -639,11 +630,11 @@ void EventSceneJuliusKeepsPromise_Init(struct EwramData_EntityData *entity)
     BgPalette_StartColorFade(0, 0, 0, 0, 0x10000, 0x80);
     ObjPalette_StartColorFade(0, 0, 0, 0, 0x10000, 0x80);
     entity->state = 1;
-    entity->stage = zero;
-    entity->subState = zero;
-    DMA_FILL_32(3, fill, VRAM_BASE + 0x4000, 0x2000);
-    DMA_FILL_16(3, fill, BG_SCREEN_ADDR(28), 0x800);
-    gUnk_03002CB0.dispCnt &= ~0x100;
+    entity->stage = 0;
+    entity->subState = 0;
+    DMA_FILL_32(3, 0, VRAM_BASE + 0x4000, 0x2000);
+    DMA_FILL_16(3, 0, BG_SCREEN_ADDR(28), 0x800);
+    gIwramData.dispCnt &= ~0x100;
 }
 
 struct SignedCamera { void *metadata; u16 xFraction; s16 x; u16 yFraction; s16 y; };
@@ -680,13 +671,13 @@ s32 EventSceneJuliusKeepsPromise_Update(struct EwramData_EntityData *entity)
             ObjPalette_StopColorFade();
             DMA_FILL_32(3, 0, VRAM_BASE + 0x4000, 0x2000);
             DMA_FILL_16(3, 0, BG_SCREEN_ADDR(28), 0x800);
-            gUnk_03002CB0.dispCnt |= 0x100;
+            gIwramData.dispCnt |= 0x100;
             entity->timer = 255;
             entity->state++;
             entity->stage = 0;
             entity->subState = 0;
         } else
-            gUnk_03002CB0.dispCnt &= 0xFEFF;
+            gIwramData.dispCnt &= 0xFEFF;
         break;
     case 2:
         switch (entity->subState) {
@@ -825,7 +816,7 @@ s32 EventSceneJuliusKeepsPromise_Update(struct EwramData_EntityData *entity)
         if (entity->stage == 0) {
             BgPalette_StartColorFade(0, 0, 0, 0x10000, 0, 128);
             ObjPalette_StartColorFade(0, 0, 0, 0x10000, 0, 128);
-            gUnk_03002CB0.dispCnt &= 0xFEFF;
+            gIwramData.dispCnt &= 0xFEFF;
             GameFlag_Set(FLAG_ENDING_SEEN);
             entity->stage++;
             entity->timer = 128;

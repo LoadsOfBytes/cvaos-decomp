@@ -75,8 +75,8 @@ void EvilButcherProjectile_Update(struct EwramData_EntityData *entity)
         entity->state = 1;
         entity->hp = 1;
         Hit_Enable(entity, 10, Enemy_OnContactMask1, EvilButcherProjectile_OnHit);
-        HitBox_SetAttackRaw(entity, 0x0810FCF8);
-        HitBox_SetBodyRaw(entity, 0x0810FCF8);
+        HitBox_SetAttackRaw(entity, HITBOX(-8, -4, 16, 8));
+        HitBox_SetBodyRaw(entity, HITBOX(-8, -4, 16, 8));
         break;
     case 1:
         EntityAccelerateAndMove(entity, 0x80000);
@@ -196,14 +196,14 @@ void EvilButcherDebris_Update(struct EwramData_EntityData *entity)
 
 /**
  * @brief Walk state (0): vary speed by animation, turn after cycles or
- * terrain obstruction, and enter throw state 1 when the target is near.
+ * terrain obstruction, and enter throw state EVIL_BUTCHER_STATE_THROW when the target is near.
  */
 void EvilButcher_UpdateWalk(struct EwramData_EntityData *entity)
 {
     s32 speed;
     s32 odd;
     if (entity->subState != 0) return;
-    if (*(u16 *)&entity->animStep == 0)
+    if (entity->animStep == 0 && entity->animTimer == 0)
     {
         if (Target_IsNearEntity(entity, 0xA0, 0x78))
         {
@@ -245,7 +245,7 @@ void EvilButcher_UpdateThrow(struct EwramData_EntityData *entity)
         entity->subState = 1;
         break;
     case 1:
-        if (*(u16 *)&entity->animStep == 0x202)
+        if (entity->animStep == 2 && entity->animTimer == 2)
         {
             projectile = Entity_CreateObject(EvilButcherProjectile_Update);
             if (projectile != NULL)

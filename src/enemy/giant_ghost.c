@@ -77,7 +77,7 @@ void EnemyGiantGhostUpdate(struct EwramData_EntityData *entity)
  * palette, the first one in front with its own palette (ObjAffine_Alloc) and
  * blending; frozen time keeps the parts 32 px left and 40 px up and gives state
  * 3; otherwise box slot 8 (Hit_EnableContact when Anim_GetMaxBoxCount > 1),
- * state 0 and GiantGhost_ResetAnimation. Any failed allocation deletes it.
+ * state GIANT_GHOST_STATE_MOVE and GiantGhost_ResetAnimation. Any failed allocation deletes it.
  */
 void EnemyGiantGhostCreate(struct EwramData_EntityData *entity)
 {
@@ -339,9 +339,9 @@ void GiantGhost_UpdateMove(struct EwramData_EntityData *entity)
 /**
  * @brief 7D65C | Swooping enemy attack (subState): backs away from the player
  * (Entity_AimVelocityAtPoint towards the player 0x10 px up, velocity negated)
- * accelerating unk_4F8 up to 0xC000, coasts, backs away decelerating, turns to
+ * accelerating speed up to 0xC000, coasts, backs away decelerating, turns to
  * the player, then (song 0x87, animation 3) dives at the stored player position
- * (unk_4FC / unk_500, 0x20 px up, speed 2 px), brakes for 45 frames and returns
+ * (diveX / diveY, 0x20 px up, speed 2 px), brakes for 45 frames and returns
  * to idle (state = 0) after 30 frames.
  */
 void GiantGhost_UpdateAttack(struct EwramData_EntityData *entity)
@@ -435,7 +435,7 @@ void GiantGhost_UpdateAttack(struct EwramData_EntityData *entity)
 
 /**
  * @brief 7D88C | Hit callback: flash (hitFlashTimer = 8), subtract the damage
- * (Hit_ResolveDamage) from the HP in hp and show it (Entity_ShowDamage); at 0
+ * (Hit_ResolveDamage) from the HP and show it (Entity_ShowDamage); at 0
  * HP release the hit box, play song 0x6B, animation 5, palette from
  * basePalette, death state 2 (timer 0x5A) and burst into four random fragments
  * (GiantGhost_SpawnFragment) one layer below.
@@ -490,7 +490,7 @@ void GiantGhostAura_Update(struct EwramData_EntityData *entity)
     if (entity->state == 0)
     {
         s32 pulse;
-        if (parent && parent->updateFunc && parent->enemyId == 0x13)
+        if (parent && parent->updateFunc && parent->enemyId == ENEMY_ID_GIANT_GHOST)
         {
             entity->hidden = parent->hidden;
             entity->palette = parent->palette;
@@ -553,7 +553,7 @@ void GiantGhostAura_Update(struct EwramData_EntityData *entity)
 /**
  * @brief 7DBB4 | Giant Ghost hand (owner type 0x13 in enemyId): copies the
  * owner's visibility, palette and facing; while gEwramData bestiaryPreview is
- * set it sways a target point (unk_4FC / unk_500, direction unk_506 flipped
+ * set it sways a target point (pointX / pointY, direction swayDir flipped
  * every 60 frames) and moves towards it at 3x sine speed from the owner (1 /
  * 0x1E px above), otherwise (unless Enemy_IsStunnedNoFlash) it reaches for the
  * player (Target_GetX / Target_GetY) from 1 px in front of the owner. Vanishes
@@ -566,12 +566,10 @@ void GiantGhostHandA_Update(struct EwramData_EntityData *entity)
     s32 x;
     s32 y;
     u16 angle;
-    s32 c;
-    s32 s;
 
     if (entity->state == 0)
     {
-        if (parent && parent->updateFunc && parent->enemyId == 0x13)
+        if (parent && parent->updateFunc && parent->enemyId == ENEMY_ID_GIANT_GHOST)
         {
             entity->hidden = parent->hidden;
             entity->palette = parent->palette;
@@ -658,12 +656,10 @@ void GiantGhostHandB_Update(struct EwramData_EntityData *entity)
     s32 x;
     s32 y;
     u16 angle;
-    s32 c;
-    s32 s;
 
     if (entity->state == 0)
     {
-        if (parent && parent->updateFunc && parent->enemyId == 0x13)
+        if (parent && parent->updateFunc && parent->enemyId == ENEMY_ID_GIANT_GHOST)
         {
             entity->hidden = parent->hidden;
             entity->palette = parent->palette;
@@ -852,7 +848,7 @@ u8 GiantGhost_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Contact: mark it (unk_505 = 1) and Player_ApplyContactDamage with
+ * @brief Contact: mark it (hitPlayer = 1) and Player_ApplyContactDamage with
  * attribute 0x10 at the entity position.
  */
 void GiantGhost_DamagePlayerOnContact(struct EwramData_EntityData *entity)

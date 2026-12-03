@@ -99,12 +99,8 @@ void Werejaguar_UpdateWalk(struct EwramData_EntityData *entity)
 {
     s32 state = entity->subState;
     s32 res;
-    s32 speed;
-    s32 speed2;
-    s32 accel;
     s32 h;
     s32 d;
-    s32 v;
 
     switch (state)
     {
@@ -134,16 +130,14 @@ void Werejaguar_UpdateWalk(struct EwramData_EntityData *entity)
         entity->flipX = Entity_IsTargetRight(entity);
         entity->velX.whole = res;
         entity->accelX.whole = res;
-        speed = 0x20000;
-        entity->velY.whole = speed;
-        accel = 0x2800;
-        entity->accelY.whole = accel;
-        d = Entity_MoveWithCollision(entity, speed, -0x200000, 0x80000, 8);
+        entity->velY.whole = 0x20000;
+        entity->accelY.whole = 0x2800;
+        d = Entity_MoveWithCollision(entity, 0x20000, -0x200000, 0x80000, 8);
         if (!(d & 4))
             break;
         if (entity->animStep != 3)
             break;
-        h = entity->enemyId == 0x4B ? 0x28 : 0x78;
+        h = entity->enemyId == ENEMY_ID_WEREJAGUAR ? 0x28 : 0x78;
         if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x3C), (s16)(entity->posY.part16.integer - h), 0x78, (s16)(h * 2)))
         {
             Anim_StartIndexed(entity, 0, 0, 1);
@@ -152,11 +146,11 @@ void Werejaguar_UpdateWalk(struct EwramData_EntityData *entity)
             entity->timer = res;
             entity->velX.whole = res;
             entity->accelX.whole = res;
-            entity->velY.whole = speed;
-            entity->accelY.whole = accel;
+            entity->velY.whole = 0x20000;
+            entity->accelY.whole = 0x2800;
             break;
         }
-        if ((Player_GetFocusedActionFlags() & 0x360) && Dist(entity) <= 0x4F)
+        if ((Player_GetFocusedActionFlags() & (PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_BLUE_SOUL)) && Dist(entity) <= 0x4F)
         {
             if (entity->flipX)
                 entity->velX.whole = -0x10000;
@@ -205,15 +199,14 @@ void Werejaguar_UpdateWalk(struct EwramData_EntityData *entity)
         break;
     case 2:
         entity->animFlags |= 2;
-        speed2 = 0x20000;
-        d = Entity_MoveWithCollision(entity, speed2, -0x200000, 0x80000, 8);
+        d = Entity_MoveWithCollision(entity, 0x20000, -0x200000, 0x80000, 8);
         if (d & 4)
         {
             entity->animFlags &= ~2;
             entity->animTimer = 0xFA;
             entity->velX.whole = 0;
             entity->accelX.whole = 0;
-            entity->velY.whole = speed2;
+            entity->velY.whole = 0x20000;
             entity->accelY.whole = 0x2800;
             entity->subState = 1;
             Anim_StartIndexed(entity, 6, 0, 1);
@@ -238,19 +231,16 @@ void Werejaguar_UpdateWalk(struct EwramData_EntityData *entity)
 void Werejaguar_UpdateAttack(struct EwramData_EntityData *entity)
 {
     s32 r;
-    s32 speed;
-    s32 zero;
     s32 d;
 
     switch (entity->subState)
     {
     case 0:
         entity->flipX = Entity_IsTargetRight(entity);
-        speed = 0x20000;
-        d = Entity_MoveWithCollision(entity, speed, -0x200000, 0x80000, 8);
+        d = Entity_MoveWithCollision(entity, 0x20000, -0x200000, 0x80000, 8);
         if (!(d & 4))
             break;
-        if (entity->timer++ > 0x1D || (Player_GetFocusedActionFlags() & 0x360))
+        if (entity->timer++ > 0x1D || (Player_GetFocusedActionFlags() & (PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_BLUE_SOUL)))
         {
             entity->timer = 0;
             entity->subState++;
@@ -263,12 +253,12 @@ void Werejaguar_UpdateAttack(struct EwramData_EntityData *entity)
             entity->velY.whole = 0x40000;
             entity->accelY.whole = 0x2800;
             if (entity->flipX)
-                entity->velX.whole = speed;
+                entity->velX.whole = 0x20000;
             else
                 entity->velX.whole = -0x20000;
             break;
         }
-        if (entity->enemyId != 0x54)
+        if (entity->enemyId != ENEMY_ID_WERETIGER)
             break;
         if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x3C), (s16)(entity->posY.part16.integer - 0x78), 0x78, 0x6E))
         {
@@ -323,7 +313,7 @@ void Werejaguar_UpdateAttack(struct EwramData_EntityData *entity)
                 break;
             }
             entity->subState = 3;
-            if (entity->enemyId == 0x4B)
+            if (entity->enemyId == ENEMY_ID_WEREJAGUAR)
             {
                 if (RandomNumberGenerator() % 3)
                     Anim_StartIndexed(entity, 3, 0, 0);
@@ -364,7 +354,7 @@ void Werejaguar_UpdateAttack(struct EwramData_EntityData *entity)
             s32 hop = HOP_FLAG;
             if (hop != 0)
             {
-                if (entity->enemyId == 0x4B)
+                if (entity->enemyId == ENEMY_ID_WEREJAGUAR)
                 {
                     entity->subState = 5;
                     entity->timer = 0;
@@ -416,7 +406,7 @@ void Werejaguar_UpdateAttack(struct EwramData_EntityData *entity)
     case 5:
         if (entity->timer++ > 7)
         {
-            if (entity->enemyId == 0x4B)
+            if (entity->enemyId == ENEMY_ID_WEREJAGUAR)
             {
                 if (ROLL == 0 && !(RandomNumberGenerator() & 3))
                 {
@@ -444,7 +434,6 @@ void Werejaguar_UpdateAttack(struct EwramData_EntityData *entity)
         entity->ext.werejaguar.contactKind = 1;
         break;
     case 6:
-        zero = 0;
         entity->ext.werejaguar.manualAnim = 1;
         r = Entity_MoveWithCollision(entity, 0x40000, -0x200000, 0x80000, 8) & 4;
         if (!r)
@@ -458,9 +447,9 @@ void Werejaguar_UpdateAttack(struct EwramData_EntityData *entity)
         if (entity->timer++ <= 0xB)
             break;
         entity->subState = 2;
-        entity->velX.whole = zero;
-        entity->animFrame = zero;
-        entity->timer = zero;
+        entity->velX.whole = 0;
+        entity->animFrame = 0;
+        entity->timer = 0;
         Entity_UpdateBoxes(entity);
         break;
     case 10:
@@ -488,13 +477,12 @@ void Werejaguar_UpdateAttack(struct EwramData_EntityData *entity)
         break;
     case 11:
         {
-            s32 z = 0;
             s32 v;
             entity->ext.werejaguar.contactKind = 3;
             if (entity->animStep == 3)
             {
                 entity->animFlags |= 2;
-                entity->ext.werejaguar.contactKind = z;
+                entity->ext.werejaguar.contactKind = 0;
             }
             v = 0x20000;
             d = Entity_MoveWithCollision(entity, v, -0x200000, 0x80000, 8);
@@ -502,12 +490,12 @@ void Werejaguar_UpdateAttack(struct EwramData_EntityData *entity)
                 break;
             entity->animFlags &= ~2;
             entity->animTimer = 0xFA;
-            entity->velX.whole = z;
-            entity->accelX.whole = z;
+            entity->velX.whole = 0;
+            entity->accelX.whole = 0;
             entity->velY.whole = v;
             entity->accelY.whole = 0x2800;
             entity->subState++;
-            entity->timer = z;
+            entity->timer = 0;
             break;
         }
     case 12:
@@ -518,7 +506,6 @@ void Werejaguar_UpdateAttack(struct EwramData_EntityData *entity)
         entity->subState = 1;
         break;
     case 13:
-        zero = 0;
         entity->ext.werejaguar.manualAnim = 1;
         r = Entity_MoveWithCollision(entity, 0x40000, -0x200000, 0x80000, 8) & 4;
         if (r)
@@ -526,9 +513,9 @@ void Werejaguar_UpdateAttack(struct EwramData_EntityData *entity)
             if (entity->timer++ <= 3)
                 break;
             entity->subState = 5;
-            entity->timer = zero;
+            entity->timer = 0;
             Anim_StartIndexed(entity, 0, 0, 0);
-            entity->ext.werejaguar.manualAnim = zero;
+            entity->ext.werejaguar.manualAnim = 0;
             break;
         }
         entity->state = r;
@@ -558,12 +545,11 @@ void Werejaguar_UpdateRecoil(struct EwramData_EntityData *entity)
         case 1:
             if(Entity_MoveWithCollision(entity,0x40000,-0x200000,0x80000,8)&4)
             {
-                s32 zero=0;
-                entity->state=zero;
+                entity->state=0;
                 entity->subState=1;
                 Anim_StartIndexed(entity,6,0,1);
-                entity->velX.whole=zero;
-                entity->accelX.whole=zero;
+                entity->velX.whole=0;
+                entity->accelX.whole=0;
                 entity->velY.whole=0x20000;
                 entity->accelY.whole=0x2800;
             }
@@ -642,18 +628,16 @@ void Werejaguar_OnHit(struct EwramData_EntityData *entity,struct EwramData_Entit
     s32 power=Player_CalculateAttackPower(info[2]);
     struct EntityHit *attack=&attacker->hit;
     s32 damage=Hit_ResolveDamage(entity,attacker,info,power);
-    s32 zero;
     entity->hitFlashTimer=8;
     {
         u16 hp=entity->hp;
         damage=(u32)damage<<16;
         damage>>=16;
         hp-=damage;
-        zero=0;
         entity->hp=hp;
     }
     Entity_ShowDamage(entity,damage,0);
-    entity->ext.werejaguar.manualAnim=zero;
+    entity->ext.werejaguar.manualAnim=0;
     if((s16)entity->hp<=0)
     {
         Enemy_DropRewards(entity);
@@ -662,13 +646,13 @@ void Werejaguar_OnHit(struct EwramData_EntityData *entity,struct EwramData_Entit
         entity->palette=entity->basePalette;
         entity->timer=40;
         entity->state = WEREJAGUAR_STATE_DEATH;
-        entity->subState=zero;
+        entity->subState=0;
     }
-    else if(entity->state==1 && entity->subState!=0 && (u8)(attack->type-3)<=1)
+    else if(entity->state==1 && entity->subState!=0 && (attack->type == 3 || attack->type == 4))
     {
         Anim_StartIndexed(entity,5,0,1);
         entity->state = WEREJAGUAR_STATE_RECOIL;
-        entity->subState=zero;
+        entity->subState=0;
     }
 }
 
@@ -735,7 +719,7 @@ u8 Werejaguar_LoadGraphics(struct EwramData_EntityData *entity)
 {
     s32 graphics=ObjGfx_LoadResource(sWerejaguarGfx,0);
     if(graphics<0) return 0;
-    if(entity->enemyId==75)
+    if(entity->enemyId==ENEMY_ID_WEREJAGUAR)
         entity->basePalette=ObjPalette_FindOrLoadVariant(sWerejaguarPalette,0);
     else
         entity->basePalette=ObjPalette_FindOrLoadVariant(sWerejaguarPalette,1);
@@ -746,7 +730,7 @@ u8 Werejaguar_LoadGraphics(struct EwramData_EntityData *entity)
 
 /**
  * @brief 796F0 | Werejaguar create: load the graphics (delete the enemy
- * when that fails), start the animation and set up the hit boxes; state 4
+ * when that fails), start the animation and set up the hit boxes; state WEREJAGUAR_STATE_ANIM_ONLY
  * instead when bestiaryPreview is set.
  */
 void EnemyWerejaguarCreate(struct EwramData_EntityData *entity)

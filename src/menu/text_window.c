@@ -100,7 +100,7 @@ s32 TextWindow_AdjustOpening(s32 delta)
     gDisplayRegisters.bldCnt = (gDisplayRegisters.bldCnt & 0xFF3F) | 0xC0;
     gDisplayRegisters.bldCnt |= 0x3F;
     gDisplayRegisters.bldCnt &= 0xFFFE;
-    gUnk_03002CB0.dispCnt |= 0x2100;
+    gIwramData.dispCnt |= 0x2100;
     gEwramData->gameState.textWindowOpening += delta;
     amount = gEwramData->gameState.textWindowOpening;
     if (amount > 35) { amount = 36; finished = 1; }
@@ -116,8 +116,8 @@ s32 TextWindow_AdjustOpening(s32 delta)
  */
 void TextWindow_Close(void)
 {
-    gUnk_03002CB0.dispCnt&=0x9FFF;
-    gUnk_03002CB0.dispCnt&=0x1FFF;
+    gIwramData.dispCnt&=0x9FFF;
+    gIwramData.dispCnt&=0x1FFF;
     gDisplayRegisters.bldY=0;
     if(gEwramData->gameState.stateFlags&STATE_ENDING_SEQUENCE)
     {DMA_FILL_32(3,0,(void *)(BG_SCREEN_ADDR(28)),0x800);}
@@ -133,7 +133,7 @@ void TextWindow_Close(void)
 void TextWindow_Begin(s32 textId)
 {
     struct EwramData *ram = gEwramData;
-    gUnk_03002CB0.dispCnt &= 0xFEFF;
+    gIwramData.dispCnt &= 0xFEFF;
     ram->gameState.stateFlags |= (STATE_EVENT_RUNNING | STATE_HUD_HIDDEN);
     Text_SetTileBuffer((void *)(VRAM_BASE + 0x4000));
     Text_SetBackgroundColor(0);
@@ -417,12 +417,12 @@ s32 TextWindow_Update(void)
     case 4:
         break;
     case 5:
-        gUnk_03002CB0.dispCnt &= 0xFEFF;
+        gIwramData.dispCnt &= 0xFEFF;
         event->textWindowState++;
         break;
     case 6:
         TextWindow_Close();
-        gUnk_03002CB0.dispCnt |= 0x100;
+        gIwramData.dispCnt |= 0x100;
         ret = 1;
         break;
     }

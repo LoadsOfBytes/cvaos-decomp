@@ -39,7 +39,7 @@ void BreakableCoinContainer_OnHit(struct EwramData_EntityData *entity, struct Ew
 
 /**
  * @brief Sprite of object 0x15 placed around its owner at the owner angle
- * unk_4FC and radius unk_500.
+ * angle and radius radius.
  */
 void ChaoticRealmPortalOrbiter_Update(struct EwramData_EntityData *entity)
 {
@@ -96,7 +96,7 @@ void ChaoticRealmPortalUpdate(struct EwramData_EntityData *entity)
     {
     case 1:
         if (!Entity_IsInRect(gEwramData->playerState.player, 0x60, 0x7F, 0x20, 0x10)) break;
-        if (!(gEwramData->inputData.playerHeldInput & 0x40)) break;
+        if (!(gEwramData->inputData.playerHeldInput & KEY_UP)) break;
         if (Player_IsBusy()) break;
         entity->state = 2;
         gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
@@ -191,7 +191,6 @@ void ChaoticRealmVortexUpdate(struct EwramData_EntityData *entity)
     struct BgAffineSrcData src;
     struct EwramData_EntityData *child;
     struct EwramData_EntityData *player;
-    s32 input;
     s32 t;
     u32 r;
 
@@ -276,7 +275,7 @@ void ChaoticRealmVortexUpdate(struct EwramData_EntityData *entity)
                 if ((RandomNumberGenerator() & 0x3F) <= 0xF)
                 {
                     child->subState = 1;
-                    child->velY.whole += -0x1C000;
+                    child->velY.whole -= 0x1C000;
                 }
                 child->posX.whole += RandomSigned(4) << 16;
             }
@@ -292,8 +291,8 @@ void ChaoticRealmVortexUpdate(struct EwramData_EntityData *entity)
 
 /**
  * @brief 52F6C | Object 0x16 create: load the graphics, palette
- * sChaoticRealmVortexPaletteAnim, layer 0x12, unk_500 = 0xF00, unk_504 = 0,
- * unk_508 = 0x40, unk_4F8 = 0x100.
+ * sChaoticRealmVortexPaletteAnim, layer 0x12, scale = 0xF00, angle = 0,
+ * spin = 0x40, timer = 0x100.
  */
 void ChaoticRealmVortexCreate(struct EwramData_EntityData *entity)
 {
@@ -457,9 +456,6 @@ void ElevatorUpdate(struct EwramData_EntityData *entity)
 {
     s32 y;
     u16 yi;
-    u8 t;
-    u8 t3;
-    u8 x;
     struct BgLayerState *bg;
     s16 *tbl;
     struct EwramData_EntityData *player;
@@ -484,13 +480,13 @@ void ElevatorUpdate(struct EwramData_EntityData *entity)
             entity->ext.elevator.holdFrames = 0;
             break;
         }
-        if (gEwramData->inputData.playerHeldInput & 0xC0)
+        if (gEwramData->inputData.playerHeldInput & (KEY_UP | KEY_DOWN))
             entity->ext.elevator.holdFrames++;
         else
             entity->ext.elevator.holdFrames = 0;
         if ((u8)entity->ext.elevator.holdFrames <= 2)
             break;
-        if ((gEwramData->inputData.playerHeldInput & 0x80) && entity->subState <= 1)
+        if ((gEwramData->inputData.playerHeldInput & KEY_DOWN) && entity->subState <= 1)
         {
             entity->subState++;
             entity->stage = 0;
@@ -498,7 +494,7 @@ void ElevatorUpdate(struct EwramData_EntityData *entity)
             entity->timer = 0x20;
             SetPlayerInput(1, 0);
         }
-        if ((gEwramData->inputData.playerHeldInput & 0x40) && entity->subState != 0)
+        if ((gEwramData->inputData.playerHeldInput & KEY_UP) && entity->subState != 0)
         {
             entity->subState--;
             entity->stage = 1;
@@ -660,7 +656,7 @@ void ElevatorEffect_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Follow the entity in unk_4F8 and advance the animation.
+ * @brief Follow the entity in owner and advance the animation.
  */
 void ElevatorFollower_Update(struct EwramData_EntityData *entity)
 {
@@ -765,7 +761,7 @@ void BreakableCoinContainerCreate(struct EwramData_EntityData *entity)
     Anim_Update(entity);
     Hit_Enable(entity, 0, NULL, BreakableCoinContainer_OnHit);
     entity->hit.flags |= HIT_NO_ATTACK;
-    HitBox_SetBodyRaw(entity, 0x1820E8F0);
+    HitBox_SetBodyRaw(entity, HITBOX(-16, -24, 32, 24));
     Entity_SnapToGround(entity);
     entity->scrollWithBg = 1;
 }
@@ -843,7 +839,7 @@ void BreakableCoinContainerUpdate(struct EwramData_EntityData *entity)
     case 2:
         if (!(entity->timer & 3))
         {
-            info = &sEnemyData[0x4A];
+            info = &sEnemyData[ENEMY_ID_RIPPER];
             e = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EntityUpdateNothing);
             if (e != NULL)
             {
@@ -853,7 +849,7 @@ void BreakableCoinContainerUpdate(struct EwramData_EntityData *entity)
                     dy -= 0x18;
                     e->posY.part16.integer = dy + entity->posY.part16.integer;
                 }
-                e->enemyId = 0x4A;
+                e->enemyId = ENEMY_ID_RIPPER;
                 e->hp = info->hp;
                 e->updateFunc = info->updateFunc;
                 e->scrollWithBg = 1;

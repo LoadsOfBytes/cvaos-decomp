@@ -3148,12 +3148,9 @@ struct ChaosDebrisWork {
 };
 
 /* Player entity (entity slot 0, Soma and Julius code; the link partner
- * entity keeps the same action bits): action flags = the player state bit
- * field (bit 1 airborne, 0x10 double jump / ability jump used, 0x20 weapon
- * attack, 0x400 crouching, 0x1000 standing on a solid floor, 0x2000/0x4000
- * on a slope, 0x80000 an attack connected this frame, 0x200000 the requested
- * animation has been started, ...; weapons, souls and enemies read it
- * through the owner pointer); air time = frames since leaving the floor,
+ * entity keeps the same action bits): action flags = the player state bits
+ * PLAYER_ACTION_* (constants/player_action_flags.h; weapons, souls and
+ * enemies read them through the owner pointer); air time = frames since leaving the floor,
  * counted up to 16 (a jump sets it to 16; a ground jump is still allowed
  * while it is <= 3); drop-through timer = set to 16 (32) by down + jump,
  * while nonzero the floor probes are skipped and no jump starts; wall probes

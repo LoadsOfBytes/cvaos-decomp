@@ -435,8 +435,8 @@ void SkeletonProjectile_Update(struct EwramData_EntityData *entity)
         entity->mp = 1;
         entity->affineIndex = parent->ext.skeleton.affine;
         Hit_Enable(entity, 0xA, SkeletonProjectile_DamagePlayerOnContact, SkeletonProjectile_OnHit);
-        HitBox_SetBodyRaw(entity, 0x1010F8F8);
-        HitBox_SetAttackRaw(entity, 0x0202FFFF);
+        HitBox_SetBodyRaw(entity, HITBOX(-8, -8, 16, 16));
+        HitBox_SetAttackRaw(entity, HITBOX(-1, -1, 2, 2));
         entity->attack = parent->attack;
         entity->state++;
     case 1:
@@ -749,7 +749,7 @@ void SkeletonAttachedPart_Update(struct EwramData_EntityData *entity)
     case 1:
         entity->state = 2;
     case 2:
-        if ((*(u32 *)&parent->animFlags & 0xFFFF00) == 0x30600)
+        if (parent->animScriptIndex == 6 && parent->animStep == 3)
         {
             if (entity->hidden)
                 entity->hidden = 0;

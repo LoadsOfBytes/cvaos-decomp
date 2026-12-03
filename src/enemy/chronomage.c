@@ -98,7 +98,7 @@ void ChronomageCastEffect_Update(struct EwramData_EntityData *entity)
 
 /**
  * @brief Wait state (0): enter escape while the global stop timer is active;
- * otherwise begin casting on player proximity or player flags 0x360.
+ * otherwise begin casting on player proximity or a player attack or soul.
  */
 void Chronomage_UpdateWait(struct EwramData_EntityData *entity)
 {
@@ -112,7 +112,8 @@ void Chronomage_UpdateWait(struct EwramData_EntityData *entity)
         entity->stage = 0;
         entity->subState = 0;
     }
-    else if (distance <= 0x6F || (gEwramData->playerState.player->ext.player.actionFlags & 0x360))
+    else if (distance <= 0x6F || (gEwramData->playerState.player->ext.player.actionFlags & (PLAYER_ACTION_ANY_ATTACK
+        | PLAYER_ACTION_BLUE_SOUL)))
     {
         entity->state = CHRONOMAGE_STATE_CAST;
         entity->stage = 0;
@@ -133,7 +134,7 @@ void Chronomage_UpdateCast(struct EwramData_EntityData *entity)
     switch (entity->subState)
     {
     case 0:
-        if (gEwramData->playerState.player->ext.player.actionFlags & 0x360)
+        if (gEwramData->playerState.player->ext.player.actionFlags & (PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_BLUE_SOUL))
         {
             entity->subState = 2;
             break;
@@ -297,8 +298,8 @@ void EnemyChronomageCreate(struct EwramData_EntityData *entity)
     else
     {
         Hit_Enable(entity, 8, Enemy_OnContact, Chronomage_OnHit);
-        HitBox_SetBodyRaw(entity, 0x2008E0FC);
-        HitBox_SetAttackRaw(entity, 0x2008E0FC);
+        HitBox_SetBodyRaw(entity, HITBOX(-4, -32, 8, 32));
+        HitBox_SetAttackRaw(entity, HITBOX(-4, -32, 8, 32));
         entity->hit.flags |= HIT_NO_DAMAGE;
         Entity_SnapToGround(entity);
         entity->posY.part16.integer++;

@@ -44,7 +44,7 @@ void InputChallengePlatformCreate(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     u8 state = 0; /* the original keeps this zero in its own register */
-    u32 box = 0x0C20FFF0;
+    u32 box = HITBOX(-16, -1, 32, 12);
 
     if (!InputChallengePlatform_LoadGraphics(entity))
     {

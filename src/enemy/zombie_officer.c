@@ -118,7 +118,7 @@ void EnemyZombieOfficerCreate(struct EwramData_EntityData *entity)
 
 /**
  * @brief Walk state (state 0): on the step frames 3 / 7 face the target and
- * attack (state 1) when it is in the 100 x 70 box; otherwise keep walking.
+ * attack (state ZOMBIE_OFFICER_STATE_ATTACK) when it is in the 100 x 70 box; otherwise keep walking.
  */
 void ZombieOfficer_UpdateWalk(struct EwramData_EntityData *entity)
 {
@@ -143,11 +143,10 @@ void ZombieOfficer_UpdateWalk(struct EwramData_EntityData *entity)
 
 /* ZombieOfficer_UpdateAttack. */
 /* animStep and animTimer read as one halfword (as in enemy/harpy.c). */
-#define FRAME_PAIR(e) (*(u16 *)&(e)->animStep)
 
 /**
  * @brief 924AC | Attack: animation 1, sound 0x85 at frame 4; when it ends
- * go back to state 0 with animation 0 and a hop (velX +-0xA000 by facing,
+ * go back to state ZOMBIE_OFFICER_STATE_WALK with animation 0 and a hop (velX +-0xA000 by facing,
  * velY 0x10000, accelY 0x2800).
  */
 void ZombieOfficer_UpdateAttack(struct EwramData_EntityData *entity)
@@ -159,7 +158,7 @@ void ZombieOfficer_UpdateAttack(struct EwramData_EntityData *entity)
             entity->subState++;
             break;
         case 1:
-            if (FRAME_PAIR(entity) == 4)
+            if (entity->animStep == 4 && entity->animTimer == 0)
                 PlaySong(SE_SWING);
             if (entity->animDone)
             {
@@ -209,7 +208,7 @@ void ZombieOfficer_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 
 /**
  * @brief 925B4 | Spawn a ZombieOfficerPiece_Update projectile at entity's
  * position + (x, y) with velocity (vx, vy), animFrame frame, gravity 0x1800,
- * entity's facing and palette, one layer below; unk_500 keeps entity's y.
+ * entity's facing and palette, one layer below; floorY keeps entity's y.
  */
 void ZombieOfficer_SpawnPiece(struct EwramData_EntityData *entity, s32 x, s32 y, s32 vx, s32 vy, s32 frame)
 {

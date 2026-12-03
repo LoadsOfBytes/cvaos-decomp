@@ -608,7 +608,7 @@ void Room_Load(struct RoomDefinition *room, u16 cameraX, u16 cameraY)
     }
     room = def;
 
-    gUnk_03002CB0.dispCnt = room->displayControl;
+    gIwramData.dispCnt = room->displayControl;
 
     graphicsLoad = room->graphicsLoads;
     while (graphicsLoad->resource != 0)
@@ -932,7 +932,7 @@ void AreaName_Show(struct GameState *gameState, s32 area)
         return;
     }
 
-    gUnk_03002CB0.dispCnt |= DCNT_WIN0;
+    gIwramData.dispCnt |= DCNT_WIN0;
     gDisplayRegisters.bldY = BLDALPHA_MAX_VALUE / 2;
     gDisplayRegisters.bldCnt &= ~BLDCNT_BG0_FIRST_TARGET_PIXEL;
     gDisplayRegisters.bldCnt |= BLDCNT_SCREEN_SECOND_TARGET;
@@ -995,7 +995,7 @@ s32 AreaName_Update(struct GameState *gameState)
     if (gameState->areaNameState == 0)
     {
         gEwramData->gameState.stateFlags |= STATE_AREA_NAME_SHOWN;
-        gUnk_03002CB0.dispCnt = gameState->currentRoomDefinition->displayControl;
+        gIwramData.dispCnt = gameState->currentRoomDefinition->displayControl;
         Game_SetMenusEnabled(0);
         gEwramData->paused = 1;
         gameState->subModeCounter = 0x3E;
@@ -1064,7 +1064,7 @@ void AreaName_Hide(struct GameState *gameState)
     DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28) + 0x280, 0x80);
     DMA_FILL_32(3, 0, &gEwramData->hBlankEffect.hBlankBuffer, sizeof(gEwramData->hBlankEffect.hBlankBuffer[0]));
 
-    gUnk_03002CB0.dispCnt &= ~DCNT_WIN0;
+    gIwramData.dispCnt &= ~DCNT_WIN0;
     if (gameState->areaNameOwnsHBlank)
     {
         gEwramData->hBlankEffect.requestStop = 1;
@@ -1110,7 +1110,7 @@ void RoomTransition_Begin(struct GameState *gameState)
 
     gEwramData->screenShakeOffsetX = gEwramData->screenShakeOffsetY = 0;
     gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
-    gUnk_03002CB0.dispCnt &= ~DCNT_WIN0;
+    gIwramData.dispCnt &= ~DCNT_WIN0;
     gDisplayRegisters.bldY = BLDY_MAX_VALUE;
 
     gEwramData->startPauseEnabled = 0;
@@ -1279,7 +1279,7 @@ s32 RoomTransition_Update(struct GameState *gameState)
     else if (gameState->subModeStep == 1)
     {
         Room_LoadAtPlayerPosition(gameState);
-        gUnk_03002CB0.dispCnt = 0;
+        gIwramData.dispCnt = 0;
         gameState->subModeStep += 1;
     }
 
@@ -1295,7 +1295,7 @@ s32 RoomTransition_Update(struct GameState *gameState)
                 gEwramData->gameState.stateFlags |= STATE_AREA_NAME_SHOWN;
             }
 
-            gUnk_03002CB0.dispCnt = gameState->currentRoomDefinition->displayControl;
+            gIwramData.dispCnt = gameState->currentRoomDefinition->displayControl;
             gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 0;
             display = gameState->currentRoomDefinition;
             gDisplayRegisters.bldCnt = display->blendControl;

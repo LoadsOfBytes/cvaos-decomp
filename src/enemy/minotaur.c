@@ -140,9 +140,9 @@ void Minotaur_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entity
 }
 
 /**
- * @brief B0064 | Affine-rotated companion sprite of the parent (unk_4F8):
+ * @brief B0064 | Affine-rotated companion sprite of the parent (animStep):
  * allocates an affine slot, follows the parent while its frame animScriptIndex
- * is 4 and its pose (unk_4F8 - 4) is 0 or 1, swinging on a rotating arc and
+ * is 4 and its pose (animStep - 4) is 0 or 1, swinging on a rotating arc and
  * growing over 7 frames; freed with its slot when the parent id changes.
  */
 void MinotaurSwingTrail_Update(struct EwramData_EntityData *entity)
@@ -182,7 +182,7 @@ void MinotaurSwingTrail_Update(struct EwramData_EntityData *entity)
             entity->hidden = 1;
             return;
         }
-        if ((u8)(parent->ext.minotaur.animStep - 4) > 1)
+        if (parent->ext.minotaur.animStep < 4 || parent->ext.minotaur.animStep > 5)
         {
             entity->timer = 0;
             entity->hidden = 1;
@@ -200,7 +200,7 @@ void MinotaurSwingTrail_Update(struct EwramData_EntityData *entity)
         entity->flipX = parent->flipX;
         entity->posX.part16.integer = parent->posX.part16.integer;
         entity->posY.part16.integer = parent->posY.part16.integer - 0x10;
-        entity->ext.minotaurTrail.angle += -0x400;
+        entity->ext.minotaurTrail.angle -= 0x400;
         rot = entity->ext.minotaurTrail.angle;
         angle = (rot - 0x6000) & 0xFFFF;
         dx = Sin(angle + 0x4000) * 56;
@@ -235,7 +235,7 @@ void MinotaurAxeHitBox_Update(struct EwramData_EntityData *entity)
     {
     case 0:
         Hit_Enable(entity, 8, MinotaurAxe_DamagePlayerOnContact, 0);
-        HitBox_SetAttackRaw(entity, 0x1414F6F6);
+        HitBox_SetAttackRaw(entity, HITBOX(-10, -10, 20, 20));
         entity->hit.flags = (entity->hit.flags & ~HIT_NO_ATTACK) | HIT_NO_DAMAGE;
         entity->state++;
         /* fall through */
@@ -403,7 +403,7 @@ void MinotaurAxe_Update(struct EwramData_EntityData *entity)
             break;
         }
         angle = (u16)entity->ext.minotaurAxe.spin;
-        if ((u32)(angle - 0x9000) > 0x2000)
+        if (angle < 0x9000 || angle > 0xB000)
             break;
         angle = entity->ext.minotaurAxe.spin;
         if (entity->flipX)
@@ -537,7 +537,7 @@ void Minotaur_UpdateApproach(struct EwramData_EntityData *entity)
         }
         break;
     case 3:
-        if (*(u16 *)&entity->animStep == 3)
+        if (entity->animStep == 3 && entity->animTimer == 0)
             PlaySong(0x86);
         if (entity->animFlags & 4)
         {
@@ -635,7 +635,7 @@ void Minotaur_UpdateAttack(struct EwramData_EntityData *entity)
         }
         break;
     case 5:
-        if (*(u16 *)&entity->animStep == 3)
+        if (entity->animStep == 3 && entity->animTimer == 0)
             PlaySong(0x86);
         if (entity->animFlags & 4)
         {
@@ -876,8 +876,8 @@ void AxeArmorAxe_Update(struct EwramData_EntityData *entity)
             PlaySong(0x86);
             entity->hp = 1;
             Hit_Enable(entity, 10, Enemy_OnContactMask1, AxeArmorAxe_ClearHealth);
-            HitBox_SetAttackRaw(entity, 0x1010F8F8);
-            HitBox_SetBodyRaw(entity, 0x1010F8F8);
+            HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
+            HitBox_SetBodyRaw(entity, HITBOX(-8, -8, 16, 16));
             break;
         case 1:
             EntityAccelerateAndMoveX(entity, 0x28000);
@@ -907,7 +907,7 @@ void AxeArmor_UpdateWalking(struct EwramData_EntityData *entity)
     if (entity->subState != 0)
         return;
     // animStep and animTimer read together: frame 0x11 and animTimer 0
-    if (*(u16 *)&entity->animStep == 0x11 && entity->spawnParam0 != 0
+    if (entity->animStep == 17 && entity->animTimer == 0 && entity->spawnParam0 != 0
         && entity->timer++ > entity->spawnParam0)
     {
         entity->timer = entity->subState;

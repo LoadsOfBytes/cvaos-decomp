@@ -34,7 +34,7 @@ enum {
  * @brief 8EC64 | Skeleton Knight create: load the graphics (delete the
  * enemy when that fails), start the animation and set up the hit boxes
  * (Hit_EnableContact when a box record has a value > 1 at offset 4, else
- * Hit_Enable); state 3 instead when bestiaryPreview is set.
+ * Hit_Enable); state SKELETON_KNIGHT_STATE_ANIM_ONLY instead when bestiaryPreview is set.
  */
 void EnemySkeletonKnightCreate(struct EwramData_EntityData *entity)
 {
@@ -63,15 +63,13 @@ void EnemySkeletonKnightCreate(struct EwramData_EntityData *entity)
 /**
  * @brief 8ECF8 | Enemy walk AI like DeadCrusader_UpdateWalk without the crouch:
  * wakes on the player box 0xB4 x 0x60 (or Enemy_IsDamaged), walks towards
- * (state 1) / away from (state 2) the player at half speed, turning every 60
+ * (state SKELETON_KNIGHT_STATE_ATTACK) / away from (state 2) the player at half speed, turning every 60
  * frames and on walls (Entity_ClampXToRoom); attacks (state = 1) at random when
  * the player is in the 0x50 box.
  */
 void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
 {
     s32 state = entity->subState;
-    s32 speed;
-    s32 speed2;
     s32 res;
     s32 found;
     s32 m;
@@ -99,8 +97,7 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
             entity->velX.whole = 0x8000;
         else
             entity->velX.whole = -0x8000;
-        speed = 0x10000;
-        res = Entity_MoveWithCollision(entity, speed, -0x200000, 0x80000, 8);
+        res = Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
         if (!(res & 4))
             break;
         found = Target_IsInRect((s16)(entity->posX.part16.integer - 0x28), (s16)(entity->posY.part16.integer - 0x28), 0x50, 0x50);
@@ -116,7 +113,7 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
             entity->flipX = Entity_IsTargetRight(entity);
             entity->subState = 2;
             entity->timer = 0;
-            entity->velY.whole = speed;
+            entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x2800;
             break;
         }
@@ -126,7 +123,7 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
             entity->flipX = Entity_IsTargetRight(entity);
             entity->subState = 2;
             entity->timer = found;
-            entity->velY.whole = speed;
+            entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x2800;
             break;
         }
@@ -146,8 +143,7 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
             entity->velX.whole = -0x8000;
         else
             entity->velX.whole = 0x8000;
-        speed2 = 0x10000;
-        res = Entity_MoveWithCollision(entity, speed2, -0x200000, 0x80000, 8);
+        res = Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
         if (!(res & 4))
             break;
         if (!Target_IsInRect((s16)(entity->posX.part16.integer - 0x3C), (s16)(entity->posY.part16.integer - 0x28), 0x78, 0x50) || entity->timer > 0x3B)
@@ -155,7 +151,7 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
             entity->flipX = Entity_IsTargetRight(entity);
             entity->subState = 1;
             entity->timer = 0;
-            entity->velY.whole = speed2;
+            entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x2800;
             break;
         }
@@ -164,7 +160,7 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
             entity->flipX = Entity_IsTargetRight(entity);
             entity->subState = 1;
             entity->timer = 0;
-            entity->velY.whole = speed2;
+            entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x2800;
             break;
         }
@@ -183,7 +179,7 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
  * @brief 8EFD8 | Enemy attack sub-state (file 0x0808ECF8): faces the
  * player and plays animation 2, after 44 frames animation 3, then
  * animation 4 with song 0x85 on frame 11, after 30 frames animation 3 for
- * 20 more frames; then back to state 0 (animation 1, velY 0x10000, accelY
+ * 20 more frames; then back to state SKELETON_KNIGHT_STATE_WALK (animation 1, velY 0x10000, accelY
  * 0x2800).
  */
 void SkeletonKnight_UpdateAttack(struct EwramData_EntityData *entity)
@@ -233,7 +229,7 @@ void SkeletonKnight_UpdateAttack(struct EwramData_EntityData *entity)
 /**
  * @brief 8F0A4 | Hit: flash (hitFlashTimer = 8), subtract the damage from the
  * HP and show it; at HP <= 0 die (Enemy_DropRewards, song 0x72, palette into
- * 0x53E bits 3-6, timer 0x28, state 2). Same template as WingedSkeleton_OnHit.
+ * 0x53E bits 3-6, timer 0x28, state SKELETON_KNIGHT_STATE_FRAGMENT_DEATH). Same template as WingedSkeleton_OnHit.
  */
 void SkeletonKnight_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {

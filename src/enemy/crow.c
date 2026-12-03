@@ -139,16 +139,14 @@ void BlueCrow_UpdateMovement(struct EwramData_EntityData *entity)
                         entity->stage++;
                     break;
                 case 3:
-                {
-                    u8 *animation = &entity->animScriptIndex;
-                    if (*animation != 1)
+                    if (entity->animScriptIndex != 1)
                         Anim_StartIndexed(entity, 1, 0, 1);
                     zero = -0x200000;
                     if (gEwramData->playerState.player->flipX)
                         zero = -zero;
                     if (Entity_AimVelocityAtPoint(entity, targetX + zero, targetY, 0x1A000))
                     {
-                        if (*animation != 2)
+                        if (entity->animScriptIndex != 2)
                             Anim_StartIndexed(entity, 2, 0, 1);
                         entity->accelX.whole = 0;
                         entity->velX.whole = 0;
@@ -157,7 +155,6 @@ void BlueCrow_UpdateMovement(struct EwramData_EntityData *entity)
                         entity->stage--;
                     }
                     break;
-                }
             }
             break;
     }
@@ -375,15 +372,12 @@ void RedCrow_UpdateMovement(struct EwramData_EntityData *entity)
     switch (entity->subState)
     {
         case 0:
-        {
-            s32 zero = 0;
-            entity->ext.redCrow.phase = zero;
+            entity->ext.redCrow.phase = 0;
             Entity_FaceTarget(entity);
             ANIM(entity, 0, 1);
             entity->subState = 1;
-            entity->stage = zero;
-            entity->timer = zero;
-        }
+            entity->stage = 0;
+            entity->timer = 0;
         case 1:
             if (Entity_IsTargetWithinRange(entity, 0x3C0000))
             {

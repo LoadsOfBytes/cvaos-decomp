@@ -146,7 +146,7 @@ void Enemy_DropRewards(struct EwramData_EntityData *entity)
 
     ew->playerStatus.enemyFlags[id >> 5] |= 1 << (id & 0x1F);
     range = info->exp;
-    if (ew->playerStatus.soulStateFlags & 0x2000000)
+    if (ew->playerStatus.soulStateFlags & SOUL_STATE_EXP_BONUS)
         range = (u32)(range * 0x133) >> 8;
     if (range)
     {

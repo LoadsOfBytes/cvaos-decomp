@@ -139,7 +139,7 @@ void Witch_SpawnOrbitParticles(struct EwramData_EntityData *entity, u16 phase)
             child->flipX = entity->flipX;
             if (child->flipX)
             {
-                child->ext.witchOrbit.spin = -(u16)child->ext.witchOrbit.spin;
+                child->ext.witchOrbit.spin = -child->ext.witchOrbit.spin;
                 child->accelX.part16.integer += 0x20;
             }
             else child->accelX.part16.integer -= 0x20;
@@ -231,8 +231,8 @@ void WitchSpell_Update(struct EwramData_EntityData *entity)
         entity->spriteLayer = 3;
         Anim_StartIndexed(entity, 4, 0, 1);
         Hit_Enable(entity, 8, WitchSpell_DamagePlayerOnContact, 0);
-        HitBox_SetBodyRaw(entity, 0x2020F0F0);
-        HitBox_SetAttackRaw(entity, 0x2020F0F0);
+        HitBox_SetBodyRaw(entity, HITBOX(-16, -16, 32, 32));
+        HitBox_SetAttackRaw(entity, HITBOX(-16, -16, 32, 32));
         entity->hit.flags |= HIT_NO_DAMAGE;
         offset = 0xFFE0;
         entity->velX.whole = -0x18000;
@@ -473,7 +473,7 @@ void Witch_UpdateWait(struct EwramData_EntityData *entity)
         height += 180;
         width = 240;
     }
-    if (*(u16 *)&entity->animStep == 0 && Target_IsNearEntity(entity, height, width))
+    if (entity->animStep == 0 && entity->animTimer == 0 && Target_IsNearEntity(entity, height, width))
     {
         s32 facing;
         s32 left;
@@ -632,7 +632,7 @@ void Witch_UpdateCast(struct EwramData_EntityData *entity)
             entity->timer = 0x40;
             entity->subState = 5;
             Anim_StartIndexed(entity, 3, 0, 1);
-            *(u8 *)&entity->ext.witch.flags |= 2;
+            entity->ext.witch.flags |= 2;
             SPAWN(WitchCastEffect_Update);
             PlaySong(0x81);
         }
@@ -684,7 +684,7 @@ void Witch_UpdateCharge(struct EwramData_EntityData *entity)
                 entity->velX.whole = -entity->velX.whole;
                 entity->accelX.whole = -entity->accelX.whole;
             }
-            *(u8 *)&entity->ext.witch.flags |= 3;
+            entity->ext.witch.flags |= 3;
             child = Entity_CreateObject(WitchCastEffect_Update);
             if (child != NULL)
             {

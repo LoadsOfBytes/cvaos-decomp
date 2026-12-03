@@ -135,7 +135,7 @@ void EnemyPeepingEyeUpdate(struct EwramData_EntityData *entity)
  * that swing in one of two random directions. */
 void EnemyPeepingEyeCreate(struct EwramData_EntityData *entity)
 {
-    u32 box = 0x0E0EF9F9; /* bytes x -7, y -7, w 14, h 14; not an address */
+    u32 box = HITBOX(-7, -7, 14, 14); /* bytes x -7, y -7, w 14, h 14; not an address */
     struct EwramData_EntityData *link;
     s32 reverse;
     s32 i;
@@ -465,7 +465,7 @@ void PeepingEyePupil_Update(struct EwramData_EntityData *entity)
     s32 bounds[4];
     if (entity->state == 0)
     {
-        if (owner && owner->updateFunc && owner->enemyId == 6)
+        if (owner && owner->updateFunc && owner->enemyId == ENEMY_ID_PEEPING_EYE)
         {
             entity->hidden = owner->hidden;
             entity->palette = owner->palette;
@@ -511,7 +511,7 @@ void PeepingEyePupil_Update(struct EwramData_EntityData *entity)
                 if (y <= 0x3FFF)
                     entity->velY.whole = dy;
                 else if (delta > 0)
-                    entity->velY.whole += -0x4000;
+                    entity->velY.whole -= 0x4000;
                 else
                     entity->velY.whole += 0x4000;
             }
@@ -537,7 +537,7 @@ void PeepingEyeEyeball_Update(struct EwramData_EntityData *entity)
     s32 bounds[4];
     if (entity->state == 0)
     {
-        if (owner && owner->updateFunc && owner->enemyId == 6)
+        if (owner && owner->updateFunc && owner->enemyId == ENEMY_ID_PEEPING_EYE)
         {
             entity->hidden = owner->hidden;
             entity->palette = owner->palette;
@@ -616,7 +616,7 @@ void PeepingEyeChainLink_Update(struct EwramData_EntityData *entity)
     s32 x, y;
     s32 bounds[4];
 
-    if (owner && owner->updateFunc && owner->enemyId == 6)
+    if (owner && owner->updateFunc && owner->enemyId == ENEMY_ID_PEEPING_EYE)
     {
         entity->palette = owner->palette;
         if (!Enemy_IsStunnedNoFlash(owner))
@@ -739,7 +739,7 @@ struct EwramData_EntityData *PeepingEye_CreatePupil(struct EwramData_EntityData 
 /**
  * @brief 88D98 | Create the eyeball (PeepingEyeEyeball_Update) at the Peeping
  * Eye's position, one layer above, with its palette, frame 0xF and the parent
- * in unk_500; returns it (NULL when no slot is free).
+ * in owner; returns it (NULL when no slot is free).
  */
 struct EwramData_EntityData *EnemyPeepingEyeCreateEyeball(struct EwramData_EntityData *entity)
 {

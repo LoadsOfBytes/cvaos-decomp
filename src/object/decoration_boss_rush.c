@@ -163,8 +163,8 @@ void BossRushResultCreate(struct EwramData_EntityData *entity)
 /**
  * @brief 511F0 | Object 0x10 (save point?): when stateFlags bit 10 is set, wait
  * 128 frames with the player input cleared, then reload the current save slot
- * (SaveData_LoadSlotFromSram), call ItemInventory_AddOneByGlobalId(unk_4FC) and
- * SaveData_UpdateSlotSummary, store entity 26's unk_4F8 into
+ * (SaveData_LoadSlotFromSram), call ItemInventory_AddOneByGlobalId(rewardItem) and
+ * SaveData_UpdateSlotSummary, store entity 26's time into
  * bestBossRushTimeFrames when bestBossRushTimeFrames is 0 or larger, and write
  * the slot back (SaveData_SaveSlotToSram); finally set subMode = 2, subModeStep
  * = 0 (state 3).
@@ -231,7 +231,7 @@ void BossRushTimerStarterUpdate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Timer entity (slot 26): count unk_4F8 up to 0x34BBE (one hour at 60
+ * @brief Timer entity (slot 26): count time up to 0x34BBE (one hour at 60
  * frames per second) while bit 1 of stateFlags (no saving) is set.
  */
 void BossRushTimer_Update(struct EwramData_EntityData *entity)
@@ -496,8 +496,8 @@ void WreckingBallTip_Update(struct EwramData_EntityData *entity)
         Anim_Update(entity);
         entity->spriteLayer = 3;
         Hit_Enable(entity, 8, 0, 0);
-        HitBox_SetBodyRaw(entity, 0x2020F4F0);
-        HitBox_SetAttackRaw(entity, 0x2020F4F0);
+        HitBox_SetBodyRaw(entity, HITBOX(-16, -12, 32, 32));
+        HitBox_SetAttackRaw(entity, HITBOX(-16, -12, 32, 32));
         entity->hit.flags |= HIT_NO_ATTACK;
         entity->state++;
     case 1:
@@ -524,7 +524,7 @@ void WreckingBallTip_Update(struct EwramData_EntityData *entity)
             break;
         HitEffect_Spawn((s16)entity->posX.part16.integer + RandomSigned(0x10), (s16)entity->posY.part16.integer + RandomSigned(0x10), 0);
         PlaySong(SE_METAL_HIT);
-        if ((u32)(v - 0x4001) <= 0x7FFE)
+        if (v >= 0x4001 && v <= 0xBFFF)
             mode = 1;
         else if (other->accelX.whole != 0)
             mode = 2;

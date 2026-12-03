@@ -43,7 +43,7 @@ enum {
     DISC_ARMOR_STATE_ANIM_ONLY = 3,
 };
 
-/* State 0 loads graphics, starts the animation selected by unk_4F8 and sets
+/* State 0 loads graphics, starts the animation selected by anim and sets
  * spriteLayer = 0x12 and scrollWithBg.  Every frame (including the first) it then
  * accelerates with 0x80000 and sets deleteRequested when the animation returns 3. */
 void DiscArmorSpark_Update(struct EwramData_EntityData *entity)
@@ -72,8 +72,8 @@ void DiscArmorSpark_Update(struct EwramData_EntityData *entity)
  * allocates an affine matrix (affineIndex, flag affine), sets the draw
  * callback DiscArmorRing_Draw, animation 7, spriteLayer = 0x14 and scrollWithBg; failure
  * deletes the entity.  State 2 frees the matrix and deletes the entity.
- * Otherwise the ring scale follows the distance unk_504 (capped at 0x600000,
- * divided by 3 and 32): unk_4FC/unk_500 become cos/sin of the angle unk_4F8
+ * Otherwise the ring scale follows the distance length (capped at 0x600000,
+ * divided by 3 and 32): stepX/stepY become cos/sin of the angle
  * times the scale and the matrix is rotated/scaled accordingly.
  */
 void DiscArmorRing_Update(struct EwramData_EntityData *entity)
@@ -135,8 +135,8 @@ static inline s32 PixelDelta(s16 pos, s32 centre)
 
 /**
  * @brief B15EC | Disc Armor disc aiming: point `disc` from `owner`'s stored
- * centre (unk_4FC/unk_500, 16.16) towards `entity`.  unk_4F8 gets the angle,
- * unk_504 the distance (16.16 pixels) and the disc is moved onto the centre.
+ * centre (x/y, 16.16) towards `entity`.  angle gets the angle,
+ * length the distance (16.16 pixels) and the disc is moved onto the centre.
  * Returns that distance, or 0 without a disc.
  */
 s32 DiscArmorRing_Aim(struct EwramData_EntityData *disc, struct EwramData_EntityData *entity,
@@ -278,8 +278,8 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
         entity->posX.whole = owner->ext.discArmorHand.x;
         entity->posY.whole = owner->ext.discArmorHand.y;
         Hit_Enable(entity, 8, DiscArmorDisc_DamagePlayerOnContact, 0);
-        HitBox_SetAttackRaw(entity, 0x1818F4F4);
-        HitBox_SetBodyRaw(entity, 0x1818F4F4);
+        HitBox_SetAttackRaw(entity, HITBOX(-12, -12, 24, 24));
+        HitBox_SetBodyRaw(entity, HITBOX(-12, -12, 24, 24));
         entity->scrollWithBg = 1;
         Afterimage_Create(entity, 0x60, 0xC, 2);
         Afterimage_Create(entity, 0x60, 6, 2);
@@ -588,12 +588,12 @@ void DiscArmor_UpdateWalk(struct EwramData_EntityData *entity)
 
 /**
  * @brief B205C | Disc Armor throw (attack state).  State 0 faces the player,
- * starts animation 2 and sets unk_4F8 = 1 and the hitbox-like pair
- * unk_504/unk_506 = -20/-36.  State 1 spawns the disc DiscArmorDisc_Update at
- * animation frame 0x10C (owner in unk_4F4, same facing, attack * 1.25) and
- * switches to animation 3 / state 2 once unk_4F8 bit 1 is set (by the disc).
+ * starts animation 2 and sets flags = 1 and the hitbox-like pair
+ * offsetX/offsetY = -20/-36.  State 1 spawns the disc DiscArmorDisc_Update at
+ * animation frame 0x10C (owner set, same facing, attack * 1.25) and
+ * switches to animation 3 / state 2 once flags bit 1 is set (by the disc).
  * State 2 eases the pair back to -10/-16 and, when the animation reports
- * flag 4, clears unk_4F8 and the states and faces the player again.
+ * flag 4, clears flags and the states and faces the player again.
  */
 void DiscArmor_UpdateThrow(struct EwramData_EntityData *entity)
 {
@@ -750,7 +750,7 @@ void EnemyDiscArmorUpdate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief B2370 | Hit: Entity_FaceTarget in state 0; when killed
+ * @brief B2370 | Hit: Entity_FaceTarget in state DISC_ARMOR_STATE_WALK; when killed
  * (Enemy_TakeDamage), Enemy_DropRewards, palette into 0x53E bits 3-6 and state
  * 2.
  */
@@ -771,7 +771,7 @@ void DiscArmor_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit
 
 /**
  * @brief B23C4 | Like Entity_DrawWithVelocityCopies, but 3 copies with the step
- * unk_4FC / unk_500.
+ * stepX / stepY.
  */
 void DiscArmorRing_Draw(struct EwramData_EntityData *entity)
 {

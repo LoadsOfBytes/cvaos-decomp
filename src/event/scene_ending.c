@@ -36,7 +36,7 @@ s32 EventSceneEnding_PlayTransformation(struct EwramData_EntityData *entity)
     {
     case 0:
         if(entity->stage==0){entity->timer=4;entity->stage++;}
-        gUnk_03002CB0.dispCnt=0;
+        gIwramData.dispCnt=0;
         gDisplayRegisters.bgOfs[0].hOfs=0;gDisplayRegisters.bgOfs[0].vOfs=0;
         gDisplayRegisters.bgOfs[1].hOfs=0;gDisplayRegisters.bgOfs[1].vOfs=0;
         gDisplayRegisters.bgOfs[2].hOfs=0;gDisplayRegisters.bgOfs[2].vOfs=0;
@@ -45,7 +45,7 @@ s32 EventSceneEnding_PlayTransformation(struct EwramData_EntityData *entity)
         if(--entity->timer==255){BgPalette_StopColorFade();ObjPalette_StopColorFade();entity->subState=1;}
         break;
     case 1:
-        gUnk_03002CB0.dispCnt=0x1E01;
+        gIwramData.dispCnt=0x1E01;
         gDisplayRegisters.bgCnt[1]=0x1D09;gDisplayRegisters.bgCnt[2]=0x5E80;
         Obj_SetBgLayer(22,1);Obj_SetBgLayer(6,2);Bg_SyncPriorities();
         Gfx_CopyResource(sEventSceneEndingTransformationGfx,(void *)VRAM_BASE,0);
@@ -273,14 +273,12 @@ void EventSceneEnding_SpawnFloatingFragment(struct EwramData_EntityData *owner,s
     struct EwramData_EntityData *entity=EventSceneEnding_CreateEffectSprite(1);
     if(entity)
     {
-        u8 zero;
         entity->updateFunc=EventSceneEndingFloatingFragment_Update;
         ENTITY_PARENT_INDEX(entity)=ENTITY_INDEX(owner);
-        zero=0;
         entity->ext.event30Effect.scale=0x12000;
         entity->posX.part16.integer=x;entity->posY.part16.integer=y;
-        entity->velX.whole=zero;entity->velY.whole=0x4000;
-        entity->accelX.whole=zero;entity->accelY.whole=0x800;
+        entity->velX.whole=0;entity->velY.whole=0x4000;
+        entity->accelX.whole=0;entity->accelY.whole=0x800;
         entity->spriteLayer=17;entity->timer=20;entity->group=1;
         if(!alternate)entity->animFrame=RandomNumberGenerator()%5+9;
         else entity->animFrame=RandomNumberGenerator()%7+2;
@@ -667,10 +665,9 @@ void EventSceneEndingPieceEmitter_Update(struct EwramData_EntityData *entity)
         struct EwramData_EntityData *effect=EventSceneEnding_CreateEffectSprite(1);
         if(effect)
         {
-            s32 zero,xSpeed,ySpeed;
+            s32 xSpeed, ySpeed;
             effect->updateFunc=EventSceneEndingEffect_UpdateSpinning;
             effect->posX.part16.integer=(u16)(entity->posX.part16.integer+8)-(RandomNumberGenerator()%16);
-            zero=0;
             effect->posY.part16.integer=(u16)entity->posY.part16.integer+8-(RandomNumberGenerator()%16);
             xSpeed=0x18000; ySpeed=-0x4000;
             effect->accelX.whole=0x800;
@@ -682,7 +679,7 @@ void EventSceneEndingPieceEmitter_Update(struct EwramData_EntityData *entity)
             effect->ext.event30Effect.spin=0x400;
             effect->ext.event30Effect.scale=0x10000;
             entity->stage++;
-            entity->state=zero;
+            entity->state=0;
             entity->timer=4;
         }
         break;
@@ -702,14 +699,13 @@ void EventSceneEndingOrbitRing_Update(struct EwramData_EntityData *entity)
     if((u8)stage==0)
     {
         u32 angle=(u16)entity->ext.event30Ring.angle;
-        s32 quarter=0x4000;
-        Sin(angle+quarter);
+        Sin(angle+0x4000);
         Sin((u16)entity->ext.event30Ring.angle);
         entity->posX.part16.integer=entity->ext.event30Ring.centerX;
         entity->posY.part16.integer=entity->ext.event30Ring.centerY;
-        entity->posX.part16.integer+=(Sin((u16)entity->ext.event30Ring.angle+quarter)*entity->ext.event30Ring.radiusX)>>13;
+        entity->posX.part16.integer+=(Sin((u16)entity->ext.event30Ring.angle+0x4000)*entity->ext.event30Ring.radiusX)>>13;
         entity->posY.part16.integer+=(Sin((u16)entity->ext.event30Ring.angle)*entity->ext.event30Ring.radiusY)>>13;
-        entity->velX.whole=Sin((u16)entity->ext.event30Ring.angle+quarter)>>1;
+        entity->velX.whole=Sin((u16)entity->ext.event30Ring.angle+0x4000)>>1;
         entity->velY.whole=Sin((u16)entity->ext.event30Ring.angle)>>1;
         entity->posX.whole+=entity->ext.event30Ring.spread*entity->velX.whole;
         entity->posY.whole+=entity->ext.event30Ring.spread*entity->velY.whole;
@@ -718,7 +714,7 @@ void EventSceneEndingOrbitRing_Update(struct EwramData_EntityData *entity)
         if(owner->attack&2)
         {
             u32 index;
-            entity->velX.whole=Sin((u16)entity->ext.event30Ring.angle+quarter)>>2;
+            entity->velX.whole=Sin((u16)entity->ext.event30Ring.angle+0x4000)>>2;
             entity->velY.whole=Sin((u16)entity->ext.event30Ring.angle)>>2;
             entity->state++;
             index=entity->ext.event30Ring.index;
@@ -813,10 +809,9 @@ void EventSceneEndingPieceEmitterAlt_Update(struct EwramData_EntityData *entity)
         struct EwramData_EntityData *effect=EventSceneEnding_CreateEffectSprite(1);
         if(effect)
         {
-            s32 zero,xSpeed,ySpeed,step;
+            s32 xSpeed, ySpeed, step;
             effect->updateFunc=EventSceneEndingEffect_UpdateSpinningKeepSlot;
             effect->posX.part16.integer=(u16)(entity->posX.part16.integer+8)-(RandomNumberGenerator()%16);
-            zero=0;
             effect->posY.part16.integer=(u16)entity->posY.part16.integer+8-(RandomNumberGenerator()%16);
             xSpeed=0x18000; ySpeed=-0x4000;
             effect->accelX.whole=0x800;
@@ -829,7 +824,7 @@ void EventSceneEndingPieceEmitterAlt_Update(struct EwramData_EntityData *entity)
             effect->ext.event30Effect.spin=0x200;
             effect->ext.event30Effect.scale=step*0x9000;
             entity->stage++;
-            entity->state=zero;
+            entity->state=0;
             entity->timer=16;
         }
         break;
@@ -966,7 +961,6 @@ void EventSceneEnding_CreateCenterEffect(struct EwramData_EntityData *owner)
 {
     EntityFunc callback=EventSceneEndingCenterEffect_Update;
     struct EwramData_EntityData *effect=EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST,callback);
-    u8 zero;
     if(effect)
     {
         s32 slot=ObjGfx_LoadResource(sEventSceneEndingGfx,0);
@@ -976,7 +970,6 @@ void EventSceneEnding_CreateCenterEffect(struct EwramData_EntityData *owner)
             return;
         }
         effect->basePalette=14;
-        zero=0;
         Sprite_Attach(effect,sEventSceneEndingSpriteSheet,slot,14);
         effect->drawFunc=Sprite_DrawEntity;
         ENTITY_PARENT_INDEX(effect)=ENTITY_INDEX(owner);
@@ -989,10 +982,10 @@ void EventSceneEnding_CreateCenterEffect(struct EwramData_EntityData *owner)
         }
         effect->affineIndex=slot;
         effect->affine=1;
-        ObjAffine_Set(0x10000,effect->ext.event30Effect.scale,effect->ext.event30Effect.scale,0,zero,effect->affineIndex);
+        ObjAffine_Set(0x10000,effect->ext.event30Effect.scale,effect->ext.event30Effect.scale,0,0,effect->affineIndex);
         effect->updateFunc=callback;
         effect->timer=32;
-        effect->ext.event30Effect.unused_4FC=zero;
+        effect->ext.event30Effect.unused_4FC=0;
         effect->posX.part16.integer=130;
         effect->posY.part16.integer=28;
         effect->velX.whole=-0x800;
@@ -1001,7 +994,7 @@ void EventSceneEnding_CreateCenterEffect(struct EwramData_EntityData *owner)
         effect->accelY.whole=0x100;
         effect->ext.event30Effect.spin=(s16)0xFE00;
         effect->spriteLayer=3;
-        effect->animFrame=zero;
+        effect->animFrame=0;
     }
 }
 
@@ -1078,7 +1071,6 @@ void EventSceneEndingHalo_Update(struct EwramData_EntityData *entity)
 void EventSceneEnding_CreateHalo(struct EwramData_EntityData *owner)
 {
     struct EwramData_EntityData *effect=EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST,EventSceneEndingHalo_Update);
-    u8 zero;
     if(effect)
     {
         s32 slot=ObjGfx_LoadResource(sEventSceneEndingGfx,0);
@@ -1088,7 +1080,6 @@ void EventSceneEnding_CreateHalo(struct EwramData_EntityData *owner)
             return;
         }
         effect->basePalette=14;
-        zero=0;
         Sprite_Attach(effect,sEventSceneEndingSpriteSheet,slot,14);
         effect->drawFunc=Sprite_DrawEntity;
         ENTITY_PARENT_INDEX(effect)=ENTITY_INDEX(owner);
@@ -1101,15 +1092,15 @@ void EventSceneEnding_CreateHalo(struct EwramData_EntityData *owner)
         }
         effect->affineIndex=slot;
         effect->affine=1;
-        ObjAffine_Set(0x10000,effect->ext.event30Effect.scale,effect->ext.event30Effect.scale,0,zero,effect->affineIndex);
-        effect->ext.event30Fragment.phase=zero;
+        ObjAffine_Set(0x10000,effect->ext.event30Effect.scale,effect->ext.event30Effect.scale,0,0,effect->affineIndex);
+        effect->ext.event30Fragment.phase=0;
         effect->posX.part16.integer=(owner->ext.event30.jitterX-48)+owner->ext.event30.centerX;
         effect->posY.part16.integer=(s16)(owner->ext.event30.jitterY+8)+owner->ext.event30.centerY;
         effect->velX.whole=-1000;
         effect->velY.whole=0x1000;
         effect->accelX.whole=-0x800;
         effect->accelY.whole=0x600;
-        EVENT30_EFFECT_ANGLE(effect)=zero;
+        EVENT30_EFFECT_ANGLE(effect)=0;
         effect->ext.event30Effect.spin=(s16)0xFF56;
         effect->spriteLayer=3;
         effect->animFrame=24;
@@ -1127,21 +1118,18 @@ void EventSceneEnding_StepPaletteTransition(struct EwramData_EntityData *entity)
     struct PaletteTransition *table=sEventSceneEndingPaletteTransitions;
     if(*index<=5 && (s16)EVENT30_PALETTE_TIMER(entity)++>step->duration)
     {
-        s32 zero=0;
-        EVENT30_PALETTE_TIMER(entity)=zero;
+        EVENT30_PALETTE_TIMER(entity)=0;
         BgPalette_LoadRange(step->data,step->count,1,0);
         ObjPalette_LoadRange(step->data,step->count,1,14);
         if(++*index<=5)
         {
-            s32 scale;
             void *data;
             s32 count;
             step=&table[*index];
             data=step->data;
             count=step->count;
-            scale=0x10000;
-            BgPalette_StartBlend(0,data,count,scale,zero,step->duration);
-            ObjPalette_StartBlend(entity->basePalette,step->data,step->count,scale,zero,step->duration);
+            BgPalette_StartBlend(0,data,count,0x10000,0,step->duration);
+            ObjPalette_StartBlend(entity->basePalette,step->data,step->count,0x10000,0,step->duration);
         }
     }
 }

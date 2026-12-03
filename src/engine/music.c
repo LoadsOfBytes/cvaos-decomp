@@ -511,7 +511,7 @@ s32 GameModeGameOverUpdate(void)
     {
         case 0:
             DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
-            gUnk_03002CB0.dispCnt = DCNT_OBJ | DCNT_BG1;
+            gIwramData.dispCnt = DCNT_OBJ | DCNT_BG1;
             gDisplayRegisters.bgCnt[1] = CREATE_BGCNT(0, 29, BGCNT_HIGH_MID_PRIORITY, BGCNT_SIZE_256x256) | BGCNT_256_COLOR;
             Gfx_CopyResource((u8 *)sGameOverGfx, VRAM_BASE, 0);
             Gfx_CopyResource((u8 *)sGameOverGfx2, VRAM_BASE + 0x4000, 0);
@@ -619,7 +619,7 @@ s32 GameModeGameOverUpdate(void)
                 gDisplayRegisters.bldAlpha = 0;
                 gDisplayRegisters.bldY = 0;
                 gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 0;
-                gUnk_03002CB0.dispCnt = DCNT_BLANK;
+                gIwramData.dispCnt = DCNT_BLANK;
                 gameMode = GAME_MODE_KONAMI_LOGO;
                 DMA_FILL_32(3, 0, VRAM_BASE, 0x18000);
             }
@@ -659,11 +659,11 @@ s32 GameModeCreditsUpdate(void)
         case 0:
             if (gEwramData->gameState.stateFlags & STATE_ENDING_CHAOS)
             {
-                gUnk_03002CB0.dispCnt = DCNT_BG3 | DCNT_BG2 | DCNT_BG1;
+                gIwramData.dispCnt = DCNT_BG3 | DCNT_BG2 | DCNT_BG1;
             }
             else
             {
-                gUnk_03002CB0.dispCnt = DCNT_BG2 | DCNT_BG1;
+                gIwramData.dispCnt = DCNT_BG2 | DCNT_BG1;
             }
 
             gDisplayRegisters.bgCnt[1] = CREATE_BGCNT(0, 29, BGCNT_LOW_PRIORITY, BGCNT_SIZE_256x256);

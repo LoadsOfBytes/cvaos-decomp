@@ -94,7 +94,7 @@ void Slime_SpawnParticles(struct EwramData_EntityData *entity, s32 count, s32 vx
 s16 Slime_GetFloorCorrection(s32 x, s32 y)
 {
     u16 height = Collision_GetPushUp(x, y);
-    s32 flags = gUnk_03002CB0.collisionProbeFlags;
+    s32 flags = gIwramData.collisionProbeFlags;
     s32 valid = 0;
     s32 type;
     s32 result;
@@ -669,8 +669,8 @@ void EnemySlimeCreate(struct EwramData_EntityData *entity)
         return;
     }
     Hit_Enable(entity, 8, Slime_DamagePlayerOnContact, Slime_OnHit);
-    HitBox_SetBodyRaw(entity, 0x1010F8F8);
-    HitBox_SetAttackRaw(entity, 0x1010F8F8);
+    HitBox_SetBodyRaw(entity, HITBOX(-8, -8, 16, 16));
+    HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
     if (entity->spawnParam0 == 0) Entity_SnapToGround(entity);
     else
     {

@@ -64,7 +64,7 @@ enum {
  * on screen (Player_TrackEntity), hidden more than 0x20 px above or
  * 0xF0 px below the screen, states 0 / 1 (Manticore_UpdateWalk /
  * Manticore_UpdateAttack), 2 dying (Enemy_UpdateFragmentDeath), 3 animation
- * only; contact tests for itself and its tail part (unk_4F8) except while
+ * only; contact tests for itself and its tail part (tailTip) except while
  * dying.
  */
 void EnemyManticoreUpdate(struct EwramData_EntityData *entity)
@@ -102,10 +102,9 @@ void EnemyManticoreUpdate(struct EwramData_EntityData *entity)
         return;
     }
     {
-        u8 *frame = &entity->animFrame;
-        u8 previous = *frame;
+        u8 previous = entity->animFrame;
         Anim_Update(entity);
-        if (previous != *frame)
+        if (previous != entity->animFrame)
             Entity_UpdateBoxes(entity);
     }
     if (entity->state != MANTICORE_STATE_FRAGMENT_DEATH)
@@ -119,8 +118,8 @@ void EnemyManticoreUpdate(struct EwramData_EntityData *entity)
  * @brief 72854 | Manticore create: the boss version (spawnParam0) is deleted
  * once beaten (bossEventFlags bit 10) unless in the boss rush mode
  * bossRushMode, where it gets +1000 HP and +20 to attack; palette 0x11; the
- * tail head Manticore_CreateTailTip (unk_4F8) and six segments
- * Manticore_CreateTailSegment linked through unk_504; frozen time gives state
+ * tail head Manticore_CreateTailTip (tailTip) and six segments
+ * Manticore_CreateTailSegment linked through link; frozen time gives state
  * 3, otherwise any failed allocation deletes it. The boss version starts song
  * 0x10 and the boss HP bar (Player_SetSelectedTarget).
  */
@@ -204,7 +203,7 @@ void EnemyManticoreCreate(struct EwramData_EntityData *entity)
 /**
  * @brief Walk state machine (state 0): wake when the target is in the 240 x 80 box
  * or the Manticore is damaged, then walk at 1.5 px per frame and turn;
- * start the attack (state 1) at random when the target is in front within
+ * start the attack (state MANTICORE_STATE_ATTACK) at random when the target is in front within
  * 0x40 / 0x60 / 0x80 px.
  */
 void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
@@ -257,7 +256,7 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
         }
         res = Entity_MoveWithCollision(entity, 0x20000, -0x200000, 0x80000, 0x10);
         EntityDampVelocityX(entity, 4);
-        if ((res & 4) && *(u16 *)&entity->animStep == 10)
+        if ((res & 4) && entity->animStep == 10 && entity->animTimer == 0)
         {
             if (entity->flipX != Entity_IsTargetRight(entity))
             {
@@ -360,15 +359,13 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
 
 /* Manticore_UpdateAttack: enemy attack sequence that spawns two projectiles on frame 14. */
 
-#define FRAME_PAIR(e) (*(u16 *)&(e)->animStep)
-
 struct FramePairBits { u16 value:16; };
 struct FramePairBits32 { u32 value:16; };
 
 /**
  * @brief Attack state machine (state 1): animations 2 and 3, then the breath
  * (Manticore_SpawnShot + Manticore_SpawnShotFlash, sounds 0x7A / 0x77);
- * back to state 0.
+ * back to state MANTICORE_STATE_WALK.
  */
 void Manticore_UpdateAttack(struct EwramData_EntityData *entity)
 {
@@ -420,17 +417,14 @@ void Manticore_UpdateAttack(struct EwramData_EntityData *entity)
             entity->ext.manticore.shotTotal = (RandomNumberGenerator() % 2) + 2;
         break;
     case 11:
-    {
-        u32 m = 0xFFFF;
-        if ((FRAME_PAIR(entity) & m) == 0xE)
+        if (entity->animStep == 14 && entity->animTimer == 0)
         {
             PlaySong(0x7A);
             Manticore_SpawnShot(entity);
             Manticore_SpawnShotFlash(entity);
             PlaySong(0x77);
         }
-        m &= FRAME_PAIR(entity);
-        if (m == 0x14)
+        if (entity->animStep == 20 && entity->animTimer == 0)
         {
             if ((s8)++entity->ext.manticore.shotCount < (s8)entity->ext.manticore.shotTotal)
             {
@@ -445,7 +439,6 @@ void Manticore_UpdateAttack(struct EwramData_EntityData *entity)
             entity->timer = 0;
         }
         break;
-    }
     case 12:
         if (entity->timer++ <= 3)
             break;
@@ -457,9 +450,9 @@ void Manticore_UpdateAttack(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 72F40 | Enemy damage callback: subtract the damage from HP (hp), flash
+ * @brief 72F40 | Enemy damage callback: subtract the damage from HP, flash
  * (hitFlashTimer = 8); at 0 HP: Enemy_DropRewards, song 0x72, death animation 7
- * with palette basePalette, state 2 for 40 frames; with a drop id (spawnParam0)
+ * with palette basePalette, state MANTICORE_STATE_FRAGMENT_DEATH for 40 frames; with a drop id (spawnParam0)
  * spawn BossDefeatEffect_Spawn and the item BossRecoveryPickup_Spawn (id 10) at
  * its x / 0x20, or at room (0x100, 0x350) when bossRushMode is 0, then
  * Player_SetSelectedTarget(NULL).
@@ -520,7 +513,7 @@ struct EwramData_EntityData *Manticore_CreateOverlay(struct EwramData_EntityData
 void ManticoreOverlay_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *parent = ENTITY_CREATOR(entity);
-    if (parent != NULL && parent->updateFunc != NULL && parent->enemyId == 0x36)
+    if (parent != NULL && parent->updateFunc != NULL && parent->enemyId == ENEMY_ID_MANTICORE)
     {
         entity->posX.whole = parent->posX.whole;
         entity->posY.whole = parent->posY.whole;
@@ -576,7 +569,7 @@ struct EwramData_EntityData *Manticore_CreateTailTip(struct EwramData_EntityData
 void ManticoreTailTip_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
-    if (owner != NULL && owner->updateFunc != NULL && owner->enemyId == 0x36)
+    if (owner != NULL && owner->updateFunc != NULL && owner->enemyId == ENEMY_ID_MANTICORE)
     {
         entity->posX.whole = owner->posX.whole;
         entity->posY.whole = owner->posY.whole;
@@ -641,7 +634,7 @@ void ManticoreTailSegment_Update(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
     struct EwramData_EntityData *next;
     s32 zero, i, x, y, angle;
-    if (owner != NULL && owner->updateFunc != NULL && owner->enemyId == 0x36)
+    if (owner != NULL && owner->updateFunc != NULL && owner->enemyId == ENEMY_ID_MANTICORE)
     {
         if (entity->ext.manticoreTail.kind == 0)
         {
@@ -753,7 +746,7 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
                 SETANGLE(e);
             }
         }
-        else if ((u8)(owner->animScriptIndex - 2) <= 1)
+        else if (owner->animScriptIndex == 2 || owner->animScriptIndex == 3)
         {
             if (e->ext.manticoreTail.kind == 6)
             {
@@ -1097,8 +1090,8 @@ void Manticore_SpawnShotFlash(struct EwramData_EntityData *owner)
 void ManticoreTail_EnableHitBoxes(struct EwramData_EntityData *entity)
 {
     Hit_Enable(entity, 8, ManticoreTail_DamagePlayerOnContact, ManticoreTail_OnHit);
-    HitBox_SetBodyRaw(entity, 0x0C0CFAFA); /* box {-6, -6, 12, 12} */
-    HitBox_SetAttackRaw(entity, 0x0C0CFAFA);
+    HitBox_SetBodyRaw(entity, HITBOX(-6, -6, 12, 12)); /* box {-6, -6, 12, 12} */
+    HitBox_SetAttackRaw(entity, HITBOX(-6, -6, 12, 12));
     entity->hit.flags &= ~HIT_NO_DAMAGE;
     entity->hit.flags &= ~HIT_NO_ATTACK;
 }
@@ -1126,7 +1119,7 @@ void ManticoreTail_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 
 /**
  * @brief 73EE8 | A part was hit: compute the damage for the parent
- * (unk_4F8) as if it stood at the part's position, show it on the part
+ * (owner) as if it stood at the part's position, show it on the part
  * (Entity_ShowDamage) and pass the hit on to the parent (Manticore_OnDamaged).
  */
 void ManticoreTail_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
@@ -1172,8 +1165,8 @@ s32 ManticoreShot_LoadGraphics(struct EwramData_EntityData *entity, struct Ewram
 void ManticoreShot_EnableHitBoxes(struct EwramData_EntityData *entity)
 {
     Hit_Enable(entity, 10, ManticoreShot_DamagePlayerOnContact, ManticoreShot_OnHit);
-    HitBox_SetBodyRaw(entity, 0x1818F4F4);
-    HitBox_SetAttackRaw(entity, 0x1818F4F4);
+    HitBox_SetBodyRaw(entity, HITBOX(-12, -12, 24, 24));
+    HitBox_SetAttackRaw(entity, HITBOX(-12, -12, 24, 24));
     entity->hit.flags |= HIT_NO_DAMAGE;
     entity->hit.flags |= HIT_NO_ATTACK;
 }

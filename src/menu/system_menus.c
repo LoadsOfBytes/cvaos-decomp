@@ -147,7 +147,7 @@ s32 AbilityMenu_Update(struct EwramData_EntityData *page)
 }
 
 /**
- * @brief 4BCA0 | Show the name of ability soul unk_4F9 when it is owned,
+ * @brief 4BCA0 | Show the name of ability soul cursor when it is owned,
  * otherwise text 0x34F.
  *
  * Declared without the u16 tile parameter here: the original passes the tile
@@ -168,7 +168,7 @@ void AbilityMenu_PrintSelectedName(struct EwramData_EntityData *entity)
 
 /**
  * @brief 4BCDC | Draw the on/off marker of every owned ability soul
- * (two columns, unk_4F8 entries).
+ * (two columns, count entries).
  */
 void AbilityMenu_DrawMarkers(struct EwramData_EntityData *entity)
 {

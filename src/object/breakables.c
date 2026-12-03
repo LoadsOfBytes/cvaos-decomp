@@ -41,8 +41,7 @@ void Candle_Draw(struct EwramData_EntityData *entity);
  */
 void DebrisPiece_Update(struct EwramData_EntityData *entity)
 {
-    struct EwramData **ewram = &gEwramData;
-    struct EwramData_EntityData *player = (*ewram)->playerState.player;
+    struct EwramData_EntityData *player = gEwramData->playerState.player;
     switch (entity->state)
     {
     case 0:
@@ -54,7 +53,7 @@ void DebrisPiece_Update(struct EwramData_EntityData *entity)
     case 1:
     {
         s32 x = (s16)entity->posX.part16.integer;
-        struct BgLayerState *camera = &(*ewram)->bgInfo[1];
+        struct BgLayerState *camera = &gEwramData->bgInfo[1];
         if ((u16)Collision_GetGroundOffsetWide(x + (s16)camera->xPos.part16.integer,
                          (s16)entity->posY.part16.integer + (s16)camera->yPos.part16.integer + 4))
         {
@@ -202,7 +201,7 @@ void BreakableBlock_SpawnDust(struct EwramData_EntityData *entity)
  * @brief 4FCA0 | Call Collision_SetBlock for every 16 px tile of the area of
  * variant spawnParam0 around the entity: a column (mode 1, mode 2 shifted 16 px
  * left), a row (modes 3 / 4) or the whole rectangle (mode 0); the mode is
- * unk_4F8.
+ * kind.
  */
 void BreakableBlock_SetCollision(struct EwramData_EntityData *entity)
 {
@@ -257,7 +256,7 @@ void BreakableBlock_SetCollision(struct EwramData_EntityData *entity)
  * @brief 4FE20 | Call Collision_ClearBlock for every 16 px tile of the area of
  * variant spawnParam0 around the entity: a column (mode 1, mode 2 shifted 16 px
  * left), a row (modes 3 / 4) or the whole rectangle (mode 0); the mode is
- * unk_4F8.
+ * kind.
  */
 void BreakableBlock_ClearCollision(struct EwramData_EntityData *entity)
 {
@@ -357,7 +356,7 @@ void BreakableBlockUpdate(struct EwramData_EntityData *entity)
 
     if (entity->spawnParam1 == 0)
         return;
-    if (Player_TestSoulStateFlags(0x1000000))
+    if (Player_TestSoulStateFlags(SOUL_STATE_SEE_BREAKABLES))
     {
         entity->timer++;
         if ((entity->timer & 0xF) == 0)
@@ -457,7 +456,7 @@ void CrumblingWallUpdate(struct EwramData_EntityData *entity)
     u16 x, y;
     const struct BreakableBlockVariant *info;
 
-    if (Player_TestSoulStateFlags(0x1000000))
+    if (Player_TestSoulStateFlags(SOUL_STATE_SEE_BREAKABLES))
     {
         entity->timer++;
         if ((entity->timer & 0xF) == 0)
@@ -564,8 +563,8 @@ void GameFlagEnemySpawnerUpdate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Trigger type 2: when bit 9 of soulStateFlags or player flag 0x400000
- * is set, set player flag 0x4000000 and either mark
+ * @brief Trigger type 2: when SOUL_STATE_BAT_FORM or PLAYER_ACTION_SUBMERGED
+ * is set, set PLAYER_ACTION_IN_CURRENT and either mark
  * ext.player.invulnerableTimer or start the scripted player motion
  * (hitReaction.. fields) with speed 0x30000 left (value 0) or right, copying
  * that speed to the entity velX.
@@ -574,11 +573,11 @@ void TriggerZone_LaunchPlayerTrigger(struct EwramData_EntityData *entity, struct
 {
     s32 speed = 0x30000;
     struct EwramData *ewram = gEwramData;
-    if ((ewram->playerStatus.soulStateFlags & 0x200)
-        || (ewram->playerState.player->ext.player.actionFlags & 0x400000))
+    if ((ewram->playerStatus.soulStateFlags & SOUL_STATE_BAT_FORM)
+        || (ewram->playerState.player->ext.player.actionFlags & PLAYER_ACTION_SUBMERGED))
     {
         struct EwramData_EntityData **player = &ewram->playerState.player;
-        (*player)->ext.player.actionFlags |= 0x4000000;
+        (*player)->ext.player.actionFlags |= PLAYER_ACTION_IN_CURRENT;
         if ((*player)->ext.player.invulnerableTimer != 0)
             (*player)->ext.player.invulnerableTimer = 1;
         else
@@ -636,22 +635,22 @@ void TriggerZoneUpdate(struct EwramData_EntityData *entity)
 }
 
 /* Copy the second word of the supplied data to velX when the player's
- * unk_4F4 flag 0x400000 is active. */
+ * PLAYER_ACTION_SUBMERGED is set. */
 void TriggerZone_ApplyTriggerVelocity(struct EwramData_EntityData *entity, s32 *data)
 {
-    if (gEwramData->playerState.player->ext.player.actionFlags & 0x400000)
+    if (gEwramData->playerState.player->ext.player.actionFlags & PLAYER_ACTION_SUBMERGED)
         entity->velX.whole = data[1];
 }
 
 /**
- * @brief Trigger type 1: when the player has flag 0x400000 in unk_4F4, also set
+ * @brief Trigger type 1: when the player has PLAYER_ACTION_SUBMERGED, also set
  * flag 0x4000000.
  */
 void TriggerZone_SetPlayerTriggerFlag(void)
 {
     struct EwramData_EntityData *player = gEwramData->playerState.player;
-    if (player->ext.player.actionFlags & 0x400000)
-        player->ext.player.actionFlags |= 0x4000000;
+    if (player->ext.player.actionFlags & PLAYER_ACTION_SUBMERGED)
+        player->ext.player.actionFlags |= PLAYER_ACTION_IN_CURRENT;
 }
 
 /**
@@ -689,7 +688,7 @@ void SwingingPlatformCreate(struct EwramData_EntityData *entity)
     Anim_StartIndexed(entity, 0, 0, 1);
     Anim_Update(entity);
     Hit_Enable(entity, 8, NULL, 0);
-    HitBox_SetBodyRaw(entity, 0x122006F0);
+    HitBox_SetBodyRaw(entity, HITBOX(-16, 6, 32, 18));
     entity->hit.flags |= HIT_NO_ATTACK;
     entity->hit.flags &= (u8)~HIT_NO_DAMAGE;
     entity->scrollWithBg = 1;
@@ -699,7 +698,7 @@ void SwingingPlatformCreate(struct EwramData_EntityData *entity)
  * @brief 507BC | Swinging object (object 0x0D, hangs from the ceiling): hidden
  * below y 0xA8; when the player lands on it (standingPlatform) or hits it
  * (Hit_CheckWithPlayer flags 0x1A) it gets a swing impulse of 0x100 away from
- * the player (sound 0x112, amplitude unk_504 = 0x100). The angle unk_4FC swings
+ * the player (sound 0x112, amplitude = 0x100). The angle swings
  * back towards 0 with acceleration 0x10, losing 0x20 of amplitude at each zero
  * crossing; speed and angle (+-0x1000) are clamped and drawn with
  * ObjAffine_Set.
@@ -960,7 +959,7 @@ void CandleCreate(struct EwramData_EntityData *entity)
     Hit_Enable(entity, 0, 0, 0);
     entity->hit.flags |= HIT_NO_ATTACK;
     /* Packed box {-6, -8, 12, 8}, passed by value. */
-    HitBox_SetBodyRaw(entity, 0x080CF8FA);
+    HitBox_SetBodyRaw(entity, HITBOX(-6, -8, 12, 8));
     entity->drawFunc = Candle_Draw;
 }
 

@@ -97,7 +97,7 @@ void AgbMain(void)
             BgCmdBuffer_TransferToVram();
             Palette_TransferToPalram();
             Obj_TransferToOam();
-            WRITE_16(REG_DISPCNT, gUnk_03002CB0.dispCnt);
+            WRITE_16(REG_DISPCNT, gIwramData.dispCnt);
             ScreenShake_RemoveBgOffsets();
         }
         SoftReset(RESET_ALL);
@@ -122,7 +122,7 @@ void VblankInterrupt(void)
         DMA_SET(0, &hBlankEffect->hBlankBuffer[hBlankEffect->currentBuffer][hBlankEffect->writeSize >> 1], hBlankEffect->destReg,
             C_32_2_16(DMA_ENABLE | DMA_START_HBLANK | DMA_16BIT | DMA_REPEAT | DMA_SRC_INC | DMA_DEST_RELOAD, hBlankEffect->writeSize / sizeof(u16)));
 
-        gUnk_03002CB0.vcountDmaMode = 2;
+        gIwramData.vcountDmaMode = 2;
         WRITE_16(REG_DISPSTAT, C_16_2_8(hBlankEffect->vcountSetting, DSTAT_IF_VCOUNT | DSTAT_IF_VBLANK));
     }
 
@@ -191,7 +191,7 @@ void EmptyInterrupt(void)
  */
 void VcountInterrupt(void)
 {
-    if (gUnk_03002CB0.vcountDmaMode == 2)
+    if (gIwramData.vcountDmaMode == 2)
     {
         DMA_STOP(0);
     }
@@ -358,8 +358,8 @@ void Game_ResetAll(void)
 {
     DMA_FILL_32(3, 0, gEwramData, sizeof(struct EwramData));
 
-    gUnk_03002CB0.pBgCmdBuffer = &gUnk_03002CB0.bgCmdBuffer[0];
-    gUnk_03002CB0.dmaQueueEnd = &gUnk_03002CB0.dmaQueue[0];
+    gIwramData.pBgCmdBuffer = &gIwramData.bgCmdBuffer[0];
+    gIwramData.dmaQueueEnd = &gIwramData.dmaQueue[0];
 
     DMA_COPY_32(3, &sDebugFontTiles, VRAM_BASE + 0x6000, sizeof(sDebugFontTiles));
     DMA_COPY_32(3, &sDebugFontExtraTiles, VRAM_BASE + 0x8000, sizeof(sDebugFontExtraTiles));
@@ -385,7 +385,7 @@ void Game_ResetAll(void)
     SaveData_LoadSystemFlags();
     SaveData_LoadLanguage();
 
-    gUnk_03002CB0.dispCnt = DCNT_OBJ | DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
+    gIwramData.dispCnt = DCNT_OBJ | DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
     SetGameMode(GAME_MODE_KONAMI_LOGO);
     SetGameMode(GAME_MODE_RESET);
 }

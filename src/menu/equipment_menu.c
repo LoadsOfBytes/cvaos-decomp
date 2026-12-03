@@ -39,7 +39,6 @@ void EquipmentMenu_PrintEquippedNames(void)
     s32 j;
     s32 odd;
     u8 *items;
-    u8 item;
     struct PlayerStatus *equip;
 
     ew = gEwramData;
@@ -772,12 +771,11 @@ static inline void CalculateStats(s32 category, s32 item)
  */
 void Player_RefreshEquipmentStats(void)
 {
-    struct EwramData **ewram = &gEwramData;
-    struct EwramData *data = *ewram;
+    struct EwramData *data = gEwramData;
     struct EquipmentStats *preview = (struct EquipmentStats *)data->sharedScratchBuffer;
     CalculateStats(-1, 0);
     {
-        struct EwramData *current = *ewram;
+        struct EwramData *current = gEwramData;
         current->playerState.preparedStats[0] = preview->stats[0];
         current->playerState.preparedStats[1] = preview->stats[1];
         current->playerState.preparedStats[2] = preview->stats[2];

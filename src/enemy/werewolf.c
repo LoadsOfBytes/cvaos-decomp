@@ -88,7 +88,7 @@ void EnemyWerewolfUpdate(struct EwramData_EntityData *entity)
 
 /**
  * @brief Walk state machine (state 0): land, face the target and wait until it
- * is in the 160 x 160 box, then approach and start the attack (state 1).
+ * is in the 160 x 160 box, then approach and start the attack (state WEREWOLF_STATE_ATTACK).
  */
 void Werewolf_UpdateWalk(struct EwramData_EntityData *entity)
 {
@@ -154,7 +154,7 @@ void Werewolf_UpdateWalk(struct EwramData_EntityData *entity)
 /**
  * @brief Attack state machine (state 1): randomly a dash (sound 0x77) or a
  * ground slam spawning shockwaves (Werewolf_SpawnShockwave at 0x40, then 0x30
- * and 0x50 px, sound 0x79); then back to state 0.
+ * and 0x50 px, sound 0x79); then back to state WEREWOLF_STATE_WALK.
  */
 void Werewolf_UpdateAttack(struct EwramData_EntityData *entity)
 {
@@ -344,7 +344,7 @@ void Werewolf_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     effect.attack = entity->attack >> 1;
     effect.reaction = 0;
     entity->ext.werewolf.dashHit = 0;
-    if (entity->state == 1 && (u8)(entity->subState - 1) <= 1)
+    if (entity->state == 1 && (entity->subState == 1 || entity->subState == 2))
     {
         effect.attack = entity->attack;
         effect.reaction = 1;
@@ -357,8 +357,8 @@ void Werewolf_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 
 /**
  * @brief Hit: resolve, flash, subtract and show the damage; at HP <= 0 drop the
- * rewards and die (song 0x6E, animation 4, state 2); a hit of type 3 / 4
- * during the dash makes it recoil (state 3).
+ * rewards and die (song 0x6E, animation 4, state WEREWOLF_STATE_DEATH); a hit of type 3 / 4
+ * during the dash makes it recoil (state WEREWOLF_STATE_RECOIL).
  */
 void Werewolf_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hitData)
 {
@@ -383,8 +383,8 @@ void Werewolf_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entity
         entity->state = WEREWOLF_STATE_DEATH;
         entity->subState = 0;
     }
-    else if (entity->state == 1 && (u8)(entity->subState - 1) <= 1
-             && (u8)(hit->type - 3) <= 1)
+    else if (entity->state == 1 && (entity->subState == 1 || entity->subState == 2)
+             && (hit->type == 3 || hit->type == 4))
     {
         Anim_StartIndexed(entity, 4, 0, 1);
         entity->state = WEREWOLF_STATE_RECOIL;
@@ -435,7 +435,7 @@ void WerewolfShockwave_Update(struct EwramData_EntityData *entity)
             entity->state = 2;
             break;
         case 2:
-            if ((u8)(entity->animStep - 1) <= 4)
+            if (entity->animStep >= 1 && entity->animStep <= 5)
                 Hit_CheckWithPlayer(&result, entity);
             if (Anim_Update(entity) == 3)
                 entity->state = 3;
@@ -471,7 +471,7 @@ u8 WerewolfShockwave_LoadGraphics(struct EwramData_EntityData *entity)
 void WerewolfShockwave_EnableHitBoxes(struct EwramData_EntityData *entity)
 {
     Hit_Enable(entity, 8, WerewolfShockwave_DamagePlayerOnContact, 0);
-    HitBox_SetAttackRaw(entity, 0x1810E8F8);
+    HitBox_SetAttackRaw(entity, HITBOX(-8, -24, 16, 24));
     entity->hit.flags &= ~HIT_NO_ATTACK;
     entity->hit.flags |= HIT_NO_DAMAGE;
 }
@@ -501,7 +501,7 @@ void WerewolfShockwave_DamagePlayerOnContact(struct EwramData_EntityData *entity
 
 /**
  * @brief 6F7A4 | Werewolf create: load the graphics (delete the enemy
- * when that fails), start the animation and set up the hit boxes; state 4
+ * when that fails), start the animation and set up the hit boxes; state WEREWOLF_STATE_ANIM_ONLY
  * instead when bestiaryPreview is set.
  */
 void EnemyWerewolfCreate(struct EwramData_EntityData *entity)

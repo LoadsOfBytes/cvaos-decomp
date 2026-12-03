@@ -463,7 +463,11 @@ struct EntityWorkRaw {
 }; /* size = 0x1C */
 
 #include "structs/entity_work.h"
+#include "constants/action_lock_flags.h"
+#include "constants/enemy_ids.h"
 #include "constants/game_state_flags.h"
+#include "constants/player_action_flags.h"
+#include "constants/soul_state_flags.h"
 
 union EntityWork {
     struct EntityWorkRaw raw;
@@ -872,7 +876,7 @@ struct EwramData_EntityData {
     /* 0x00514 */ s16 spawnParam0; /* RoomEntityRecord.spawnParam0 (Room entity spawner); code-spawned entities reuse it (variant, event, type) */
     /* 0x00516 */ s16 spawnParam1; /* RoomEntityRecord.spawnParam1; also reused per entity type (index, count, item id) */
     /* 0x00518 */ u16 hp; /* enemy HP (sEnemyData[enemyId].hp); other entity types reuse it (e.g. an angle) */
-    /* 0x0051A */ u8 enemyId; /* index into sEnemyData, copied from the owner to its parts */
+    /* 0x0051A */ u8 enemyId; /* ENEMY_ID_*: index into sEnemyData, copied from the owner to its parts */
     /* 0x0051B */ u8 spawnIndex; /* RoomEntityRecord.spawnIndex, copied to parts/projectiles; some types reuse it (tile, event) */
     /* 0x0051C */ s32 enemyStatus; /* enemies: status word in the low half (ENEMY_STATUS, enemy_status.h); other types reuse it (bytes, an affine angle accumulator in EventSceneEndingEffect_UpdateSpinning) */
     /* 0x00520 */ u8 attack; /* contact attack strength, passed to Player_ApplyContactDamage */
@@ -1260,7 +1264,7 @@ struct PlayerState {
     /* 0x131AD */ u8 pad_131AD[0x131B4 - 0x131AD];
     /* 0x131B4 */ u8 collisionQueueCount;
     /* 0x131B5 */ u8 pad_131B5[0x131B8 - 0x131B5];
-    /* 0x131B8 */ u32 actionLockFlags;
+    /* 0x131B8 */ u32 actionLockFlags; /* ACTION_LOCK_* (constants/action_lock_flags.h) */
     /* 0x131BC */ u16 unusedHalfword; /* never written; read only by the unreferenced PlayerState_GetUnusedHalfword */
     /* 0x131BE */ u8 nbrActiveRedSoulEntities;
     /* 0x131BF */ u8 lastUsedRedSoul;
@@ -1318,7 +1322,7 @@ struct PlayerState {
  * button config and bestiary flags. */
 struct PlayerStatus {
     /* 0x1325C */ u32 inputOverrides; /* bit 0 acts as Down held, bit 1 as attack pressed; cleared after the player update */
-    /* 0x13260 */ u32 soulStateFlags; /* active soul states (Player_TestSoulStateFlags), e.g. 0x200 bat form */
+    /* 0x13260 */ u32 soulStateFlags; /* active soul states SOUL_STATE_* (Player_TestSoulStateFlags) */
     /* 0x13264 */ u16 totalNbrSoulsCollected;
     /* 0x13266 */ u8 currentCharacter; // 0: Soma, >= 1: Julius 
     /* 0x13267 */ u8 unused_13267; /* never written by the game code; copied into the save header */

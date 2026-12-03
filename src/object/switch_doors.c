@@ -52,7 +52,7 @@ void SwingDoorChild_Update(struct EwramData_EntityData *);
 void FloorSwitchGateCreate(struct EwramData_EntityData *entity)
 {
     struct EwramData *ewram = gEwramData;
-    u32 box = 0x0C10E8F8;
+    u32 box = HITBOX(-8, -24, 16, 12);
     s32 x;
     s32 y;
 
@@ -171,7 +171,7 @@ void FloorSwitchGate_UpdateState(struct EwramData_EntityData *entity)
             s32 phase;
 
             EntityMoveY(entity);
-            gUnk_03002CB0.dispCnt |= 0x8000;
+            gIwramData.dispCnt |= 0x8000;
             entity->ext.floorSwitchGate.pressed = 1;
             phase = entity->timer & 7;
             if (phase == 0)
@@ -197,7 +197,7 @@ void FloorSwitchGate_UpdateState(struct EwramData_EntityData *entity)
             break;
         }
         case 12:
-            gUnk_03002CB0.dispCnt &= 0x7FFF;
+            gIwramData.dispCnt &= 0x7FFF;
             break;
     }
 }
@@ -206,7 +206,7 @@ void FloorSwitchGate_UpdateState(struct EwramData_EntityData *entity)
  * @brief 5A50C | Spawn the child part of parent (slots 0x49..0xCF, update
  * FloorSwitchGateChild_Update): same position, one layer below, graphics
  * sFloorSwitchGateGfx with palette sFloorSwitchGateSpriteSheet and parent's
- * palette slot, frame 3, linked to parent through unk_504.
+ * palette slot, frame 3, linked to parent through owner.
  */
 void FloorSwitchGate_SpawnChild(struct EwramData_EntityData *parent)
 {
@@ -252,8 +252,8 @@ void FloorSwitchGateChild_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 5A5C0 | Draw; when unk_500 is set first draw a copy as OBJ window
- * (0x53E mode 2) at y = unk_4F8 + 0x30.
+ * @brief 5A5C0 | Draw; when pressed is set first draw a copy as OBJ window
+ * (0x53E mode 2) at y = homeY + 0x30.
  */
 void FloorSwitchGate_Draw(struct EwramData_EntityData *entity)
 {
@@ -262,7 +262,7 @@ void FloorSwitchGate_Draw(struct EwramData_EntityData *entity)
     if (entity->ext.floorSwitchGate.pressed != 0)
     {
         entity->objMode = 2;
-        gUnk_03002CB0.dispCnt |= DCNT_WINOBJ;
+        gIwramData.dispCnt |= DCNT_WINOBJ;
         entity->posY.whole = entity->ext.floorSwitchGate.homeY + 0x300000;
         Sprite_Draw(entity);
         entity->objMode = 0;
@@ -293,8 +293,8 @@ u8 FloorSwitchGate_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 5A678 | Object 0x36 update: rotate BG2 (angle unk_4F8, scale
- * unk_500) around the entity position, then advance the angle by unk_4FE.
+ * @brief 5A678 | Object 0x36 update: rotate BG2 (angle, scale
+ * scale) around the entity position, then advance the angle by spin.
  */
 void RotatingPlatformUpdate(struct EwramData_EntityData *entity)
 {
@@ -464,7 +464,7 @@ s32 RotatingPlatform_GetCarryVelocity(struct EwramData_EntityData *entity, u16 t
         if (dist >= radius)
             return 0;
     }
-    if (gEwramData->playerState.player->ext.player.actionFlags & 2)
+    if (gEwramData->playerState.player->ext.player.actionFlags & PLAYER_ACTION_AIRBORNE)
         return 0;
     t = ex - sx;
     a = ArcTan2(t, dy);
@@ -505,7 +505,6 @@ void SwingDoorCreate(struct EwramData_EntityData *entity)
 {
     struct EwramData **ewram = &gEwramData;
     u16 graphics;
-    s32 scale;
     s32 x, y;
     if (!SwingDoor_LoadGraphics(entity))
     {
@@ -523,8 +522,7 @@ void SwingDoorCreate(struct EwramData_EntityData *entity)
     }
     entity->affineIndex = graphics;
     entity->affine = 1;
-    scale = 0x10000;
-    ObjAffine_Set(0, scale, scale, entity->flipX, entity->flipY, entity->affineIndex);
+    ObjAffine_Set(0, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
     entity->hit.flags |= HIT_NO_DAMAGE;
     entity->hit.flags |= HIT_NO_ATTACK;
     entity->state = 0;
@@ -533,7 +531,7 @@ void SwingDoorCreate(struct EwramData_EntityData *entity)
     {
         entity->ext.swingDoor.angle = 0x3000;
         entity->subState = 1;
-        ObjAffine_Set(0x3000, scale, scale, entity->flipX, entity->flipY, entity->affineIndex);
+        ObjAffine_Set(0x3000, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
         entity->ext.swingDoor.closed = 0;
     }
     else
@@ -633,7 +631,6 @@ void SwingDoor_SpawnChild(struct EwramData_EntityData *owner)
     struct EwramData **ewram = &gEwramData;
     s32 graphics;
     u16 transform;
-    s32 two, scale;
     if (!entity)
         return;
     entity->posX.whole = owner->posX.whole;
@@ -666,7 +663,7 @@ void SwingDoor_SpawnChild(struct EwramData_EntityData *owner)
 }
 
 /**
- * @brief 5AD9C | Copy subState from the parent (unk_4F8); move unk_4FC toward
+ * @brief 5AD9C | Copy subState from the parent (owner); move angle toward
  * 0 (subState 0) or -0x2000 (subState 1) by 0xAA per frame and use it as the
  * rotation of ObjAffine_Set.
  */
@@ -729,7 +726,7 @@ void Shop_SetupBackgrounds(void)
 {
     u8 *localizedGfx;
 
-    gUnk_03002CB0.dispCnt &= 0x13FF;
+    gIwramData.dispCnt &= 0x13FF;
     gDisplayRegisters.bgCnt[0] = 0x1C04;
     gDisplayRegisters.bgCnt[1] = 0x1D01;
     gDisplayRegisters.bgOfs[0].hOfs = 0;

@@ -50,7 +50,7 @@ s32 SavePoint_SpawnAnimParts(struct EwramData_EntityData *parent)
 
     for (i = 0; i <= 3; i++)
     {
-        if ((u32)(i - 1) <= 1)
+        if (i >= 1 && i <= 2)
             continue;
         entity = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EntityUpdateNothing);
         if (entity == NULL)

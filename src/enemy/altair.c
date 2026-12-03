@@ -146,7 +146,8 @@ void EnemyAltairUpdate(struct EwramData_EntityData *entity)
     if (entity->deleteRequested)
     {
         parent = entity->ext.altair.spawner;
-        if (parent != NULL && parent->updateFunc != NULL && parent->enemyId == 0x2C && parent->ext.altair.spawnCount != 0)
+        if (parent != NULL && parent->updateFunc != NULL && parent->enemyId == ENEMY_ID_ALTAIR
+            && parent->ext.altair.spawnCount != 0)
             parent->ext.altair.spawnCount--;
     }
 }
@@ -335,7 +336,7 @@ void Altair_UpdateSpawner(struct EwramData_EntityData *entity)
 
 /**
  * @brief Resolve damage, apply hit flash and subtract HP; on defeat drop
- * rewards, restore the palette, reset movement and enter death state 2.
+ * rewards, restore the palette, reset movement and enter death state ALTAIR_STATE_DEATH.
  */
 void Altair_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
@@ -605,7 +606,7 @@ void AltairFeather_SetPhase(struct EwramData_EntityData *entity, u8 phase)
 
 /**
  * @brief C1E0C | Fleaman create: load the graphics, layer 0x14, state 1, hit
- * boxes; state 3 when bestiaryPreview is set. unk_4F8 = 1 when spawnParam0 and
+ * boxes; state 3 when bestiaryPreview is set. airborne = 1 when spawnParam0 and
  * spawnParam1 both have all low bits set (then no Entity_SnapToGround),
  * collision callbacks Fleaman_DamagePlayerOnContact / Fleaman_OnHit.
  */

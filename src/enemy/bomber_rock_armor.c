@@ -63,8 +63,8 @@ void BomberArmorBomb_Update(struct EwramData_EntityData *entity)
         Anim_StartIndexed(entity, 3, 0, 1);
         entity->spriteLayer = 0x13;
         Hit_Enable(entity, 8, BomberArmorBomb_DamagePlayerOnContact, ArmorProjectile_OnHit);
-        HitBox_SetAttackRaw(entity, 0x3030E8E8);
-        HitBox_SetBodyRaw(entity, 0x1010F8F8);
+        HitBox_SetAttackRaw(entity, HITBOX(-24, -24, 48, 48));
+        HitBox_SetBodyRaw(entity, HITBOX(-8, -8, 16, 16));
         entity->hit.flags |= HIT_NO_ATTACK;
         entity->ext.bomberArmorBomb.speed = -0x2000 - (Entity_GetTargetDistance(entity) << 10);
         entity->posY.whole += -0x3A0000;

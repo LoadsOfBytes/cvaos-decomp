@@ -50,8 +50,8 @@ void Nightmare_UpdateRun(struct EwramData_EntityData *entity)
             Anim_StartIndexed(entity, (u16)(entity->spawnParam0 + 2), 0, 0);
             if (entity->spawnParam0 == 0)
             {
-                HitBox_SetBodyRaw(entity, 0x1810E0F8);
-                HitBox_SetAttackRaw(entity, 0x1810E0F8);
+                HitBox_SetBodyRaw(entity, HITBOX(-8, -32, 16, 24));
+                HitBox_SetAttackRaw(entity, HITBOX(-8, -32, 16, 24));
             }
             PlaySong(0x127);
             entity->subState = 2;
@@ -81,8 +81,8 @@ void Nightmare_UpdateRun(struct EwramData_EntityData *entity)
             Anim_StartIndexed(entity, (u16)entity->spawnParam0, 0, 1);
             if (entity->spawnParam0 == 0)
             {
-                HitBox_SetBodyRaw(entity, 0x1838E0F0);
-                HitBox_SetAttackRaw(entity, 0x1838E0F0);
+                HitBox_SetBodyRaw(entity, HITBOX(-16, -32, 56, 24));
+                HitBox_SetAttackRaw(entity, HITBOX(-16, -32, 56, 24));
             }
             entity->subState = 0;
             entity->flipX ^= 1;
@@ -176,14 +176,14 @@ void EnemyNightmareCreate(struct EwramData_EntityData *entity)
     if (entity->spawnParam0 == 0)
     {
         Hit_Enable(entity, 8, Enemy_OnContact, Nightmare_OnHit);
-        HitBox_SetBodyRaw(entity, 0x1838E0F0);
-        HitBox_SetAttackRaw(entity, 0x1838E0F0);
+        HitBox_SetBodyRaw(entity, HITBOX(-16, -32, 56, 24));
+        HitBox_SetAttackRaw(entity, HITBOX(-16, -32, 56, 24));
     }
     else
     {
         Hit_EnableContact(entity, 8, Enemy_OnContact, Nightmare_OnHit);
-        HitBox_SetBodyRaw(entity, 0x1838E0F0);
-        HitBox_SetAttackRaw(entity, 0x2010C400);
+        HitBox_SetBodyRaw(entity, HITBOX(-16, -32, 56, 24));
+        HitBox_SetAttackRaw(entity, HITBOX(0, -60, 16, 32));
     }
     Entity_SnapToGround(entity);
     entity->posY.part16.integer++;

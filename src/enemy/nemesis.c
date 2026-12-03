@@ -52,7 +52,7 @@ void Nemesis_UpdatePositioning(struct EwramData_EntityData *entity)
     {
         case 0:
             entity->objMode=0;
-            HitBox_SetAttackRaw(entity,0x1010F8F8);
+            HitBox_SetAttackRaw(entity,HITBOX(-8, -8, 16, 16));
             entity->velX.whole=0x8000;
             entity->velY.whole=0x8000;
             if (Entity_GetTargetDistanceX(entity)>0)
@@ -111,7 +111,7 @@ void Nemesis_UpdatePositioning(struct EwramData_EntityData *entity)
             if (Entity_GetTargetDistanceX(entity)>0)
                 entity->ext.nemesis.angle+=0x1000;
             else
-                entity->ext.nemesis.angle+=-0x1000;
+                entity->ext.nemesis.angle-=0x1000;
             {
                 u32 phase=(u16)entity->ext.nemesis.phase;
                 entity->ext.nemesis.phase=phase+0x200;
@@ -705,7 +705,7 @@ void NemesisPartner_Update(struct EwramData_EntityData *entity)
                     entity->timer=0;
                     entity->subState++;
                 case 1:
-                    entity->hidden=((u32)-(u8)((u32)entity->timer%3))>>31;
+                    entity->hidden=(entity->timer % 3) != 0;
                     if (entity->timer++>30)
                     {
                         SetState(entity, 0);

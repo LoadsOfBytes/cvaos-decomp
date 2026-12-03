@@ -428,8 +428,8 @@ const struct Unk_080E10F0 sItemIconSpriteSheet[] = {
 };
 
 /**
- * @brief (Unused) Icon entity: load icon unk_4F8 into the cache, attach its
- * cache-slot sprite with palette unk_4F9 (default 6); state 3 releases the
+ * @brief (Unused) Icon entity: load icon id into the cache, attach its
+ * cache-slot sprite with palette palette (default 6); state 3 releases the
  * slot and frees the sprite.
  */
 void ItemIconEntity_Update(struct EwramData_EntityData *entity)

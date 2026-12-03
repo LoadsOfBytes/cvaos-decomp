@@ -1427,7 +1427,6 @@ s32 ObjGfx_LoadResource(u8 *resource, s32 flags)
 s32 ObjGfx_GetFrame(s32 tileSlot, s32 index)
 {
     s32 entryIndex;
-    s32 unused;
     struct ObjGfxEntry *entry;
 
     entryIndex = ObjGfx_FindEntry(tileSlot);

@@ -60,14 +60,13 @@ void EnemyKyomaDemonUpdate(struct EwramData_EntityData *entity)
 
 void EnemyKyomaDemonCreate(struct EwramData_EntityData *entity)
 {
-    struct EwramData **ewram = &gEwramData;
-    struct BgLayerState *camera = &(*ewram)->bgInfo[1];
+    struct BgLayerState *camera = &gEwramData->bgInfo[1];
     s32 random;
     if (!KyomaDemon_LoadGraphics(entity)) { EntityDelete(entity); return; }
     Anim_StartIndexed(entity, 1, 0, 1);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
-    if ((*ewram)->gameState.bestiaryPreview) { entity->state = KYOMA_DEMON_STATE_ANIM_ONLY; return; }
+    if (gEwramData->gameState.bestiaryPreview) { entity->state = KYOMA_DEMON_STATE_ANIM_ONLY; return; }
     if (Anim_GetMaxBoxCount(entity) > 1) Hit_EnableContact(entity, 8, KyomaDemon_DamagePlayerOnContact, KyomaDemon_OnHit);
     else Hit_Enable(entity, 8, KyomaDemon_DamagePlayerOnContact, KyomaDemon_OnHit);
     Entity_UpdateBoxes(entity);
@@ -103,7 +102,7 @@ struct EntityFlags58
 
 /**
  * @brief Lurk state (state 0): hide behind the scenery and wait (random timer
- * in unk_4FE), then appear near the target and start the attack (state 1).
+ * in lurkTimer), then appear near the target and start the attack (state 1).
  */
 void KyomaDemon_UpdateLurk(struct EwramData_EntityData *entity)
 {
@@ -137,7 +136,7 @@ void KyomaDemon_UpdateLurk(struct EwramData_EntityData *entity)
             break;
         }
         entity->hidden = 0;
-        if (ew->playerState.player->ext.player.actionFlags & 2)
+        if (ew->playerState.player->ext.player.actionFlags & PLAYER_ACTION_AIRBORNE)
         {
             Anim_Start(entity, (struct AnimScript *)sKyomaDemonEmergeAnimScript, 0, 0);
             entity->subState = one;
@@ -183,7 +182,7 @@ void KyomaDemon_UpdateLurk(struct EwramData_EntityData *entity)
             entity->hidden = 1;
         else
             entity->hidden = 0;
-        if (!(gEwramData->playerState.player->ext.player.actionFlags & 2))
+        if (!(gEwramData->playerState.player->ext.player.actionFlags & PLAYER_ACTION_AIRBORNE))
         {
             Anim_StartIndexed(entity, 1, 0, 1);
             entity->subState = 0;

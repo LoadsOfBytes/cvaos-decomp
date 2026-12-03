@@ -234,7 +234,7 @@ void GhostDancer_UpdateUnusedState(struct EwramData_EntityData *entity)
             break;
         }
         case 2:
-            if((*(u32 *)&entity->animFlags & 0xFFFFFF00)==0x100)
+            if(entity->animScriptIndex == 1 && entity->animStep == 0 && entity->animTimer == 0)
             {
                 Anim_StartIndexed(entity,0,0,1);
                 entity->subState--;
@@ -317,7 +317,7 @@ void GhostDancer_UpdateDeath(struct EwramData_EntityData *entity)
 
 /**
  * @brief Resolve and display damage with hit flash; on defeat drop rewards,
- * restore the palette, play the death sound and start death state 3.
+ * restore the palette, play the death sound and start death state GHOST_DANCER_STATE_DEATH.
  */
 void GhostDancer_OnHit(struct EwramData_EntityData *entity,s32 hit,u16 *info)
 {
@@ -375,7 +375,6 @@ void EnemySkeletonCreate(struct EwramData_EntityData *entity)
     u8 *graphics = sSkeletonGfx;
     s32 affine;
     s32 x;
-    s32 zero;
     s32 zero2;
     struct EwramData_EntityData *child;
 
@@ -385,7 +384,6 @@ void EnemySkeletonCreate(struct EwramData_EntityData *entity)
         return;
     }
     entity->ext.skeleton.flags |= 1;
-    zero = 0;
     if (Entity_CreateLinkedAndHide(entity, SkeletonLinkedPart_Update) == NULL)
     {
         EntityDelete(entity);
@@ -396,8 +394,8 @@ void EnemySkeletonCreate(struct EwramData_EntityData *entity)
     if (gEwramData->gameState.bestiaryPreview)
     {
         entity->state = 5;
-        entity->stage = zero;
-        entity->subState = zero;
+        entity->stage = 0;
+        entity->subState = 0;
         return;
     }
     affine = ObjAffine_Alloc(1);
@@ -440,7 +438,7 @@ void EnemySkeletonCreate(struct EwramData_EntityData *entity)
 void EnemySkeletonUpdate(struct EwramData_EntityData *entity)
 {
     if (!entity->flipX)
-        entity->ext.skeleton.spinAngle += -0x708;
+        entity->ext.skeleton.spinAngle -= 0x708;
     else
         entity->ext.skeleton.spinAngle += 0x708;
     ObjAffine_Set(entity->ext.skeleton.spinAngle, 0x10000, 0x10000, 0, 0, entity->ext.skeleton.affine);

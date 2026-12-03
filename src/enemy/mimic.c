@@ -69,7 +69,7 @@ void EnemyMimicUpdate(struct EwramData_EntityData *entity)
  * paths. */
 void EnemyMimicCreate(struct EwramData_EntityData *entity)
 {
-    u32 box = 0x0E10F2F8;
+    u32 box = HITBOX(-8, -14, 16, 14);
     if (!Mimic_LoadGraphics(entity)) { EntityDelete(entity); return; }
     Enemy_ResetFromTemplate(entity);
     entity->flipX = 0;
@@ -108,7 +108,7 @@ void EnemyMimicCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 990D8 | Enemy sub-state machine (subState) with flags in unk_4FC: 0
+ * @brief 990D8 | Enemy sub-state machine (subState) with flags in flags: 0
  * hidden; 1-2 falls (Entity_MoveWithCollisionAlt, accelY 0x2000) until it lands
  * (bit 2), then the 0x0E10F2F8 box with contact on; 3 waits for the player
  * within a 32x20 area above it (Target_IsInRect), then animation 0; 4 animation
@@ -116,7 +116,7 @@ void EnemyMimicCreate(struct EwramData_EntityData *entity)
  */
 void Mimic_UpdateWait(struct EwramData_EntityData *entity)
 {
-    u32 box = 0x0E10F2F8;
+    u32 box = HITBOX(-8, -14, 16, 14);
 
     switch (entity->subState)
     {
@@ -197,12 +197,12 @@ void Mimic_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDat
  * @brief Spawn a fragment at owner + (x, y): graphics 081C15F4 / 0820ED60
  * (palette 7, animation 3, priority 20), hurt box 0x100CF8FA (bytes x -6, y -8,
  * w 12, h 16; not an address), hit callback MimicTrigger_OnHit; it keeps the
- * owner (unk_500) and its type byte.
+ * owner and its type byte.
  */
 void Mimic_SpawnTrigger(struct EwramData_EntityData *owner, s32 x, s32 y)
 {
     struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, MimicTrigger_Update);
-    u32 box = 0x100CF8FA;
+    u32 box = HITBOX(-6, -8, 12, 16);
     s32 graphics;
 
     if (child == NULL)
@@ -226,7 +226,6 @@ void Mimic_SpawnTrigger(struct EwramData_EntityData *owner, s32 x, s32 y)
 
 /* MimicTrigger_Update and MimicTrigger_OnHit. */
 /* state and subState read as one halfword (as in enemy/graham.c). */
-#define STATE_WORD(e) (*(u16 *)&(e)->state)
 
 /**
  * @brief 9937C | State 0: hitbox. State 1: hidden; while the timer
@@ -267,7 +266,7 @@ void MimicTrigger_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *
     entity->timer = 0x28;
     if (mimic != NULL && mimic->updateFunc != NULL
         && mimic->enemyId == entity->enemyId
-        && STATE_WORD(mimic) == 0)
+        && mimic->state == 0 && mimic->subState == 0)
         mimic->subState++;
 }
 

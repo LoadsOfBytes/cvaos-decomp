@@ -96,7 +96,7 @@ void EnemyAlastorCreate(struct EwramData_EntityData *entity)
     if (!Alastor_CreateLinkedPart(entity))
         entity->deleteRequested=1;
     Hit_Enable(entity,8,Enemy_OnContactMask1, Alastor_OnHit);
-    HitBox_SetBodyRaw(entity,0x1010F8F8);
+    HitBox_SetBodyRaw(entity,HITBOX(-8, -8, 16, 16));
     Alastor_UpdateHitBoxes(entity);
     entity->ext.alastor.attackSet=display;
     entity->ext.alastor.attackIndex=9;
@@ -152,7 +152,7 @@ void EnemyAlastorUpdate(struct EwramData_EntityData *entity)
 static inline u32 Blink(u32 timer) { return ((u32)-(u8)(timer%3))>>31; }
 /**
  * @brief Appearance state (0): hide the owner and linked part, wait for
- * proximity, blink them into view and hand off to approach state 1.
+ * proximity, blink them into view and hand off to approach state ALASTOR_STATE_APPROACH.
  */
 void Alastor_UpdateAppear(struct EwramData_EntityData *entity)
 {
@@ -227,7 +227,7 @@ void Alastor_UpdateAppear(struct EwramData_EntityData *entity)
 #define ABS(x) ((x)<0?-(x):(x))
 /**
  * @brief Approach state (1): move beside and above the target while rocking the
- * angle; enter attack selection state 2 on reaching both axes.
+ * angle; enter attack selection state ALASTOR_STATE_ATTACK_SELECTION on reaching both axes.
  */
 void Alastor_UpdateApproach(struct EwramData_EntityData *entity)
 {
@@ -302,7 +302,7 @@ void Alastor_UpdateApproach(struct EwramData_EntityData *entity)
             if (Entity_GetTargetDistanceX(entity)>0)
                 entity->ext.alastor.angle+=0x1000;
             else
-                entity->ext.alastor.angle+=-0x1000;
+                entity->ext.alastor.angle-=0x1000;
             {
                 u32 phase=(u16)entity->ext.alastor.phase;
                 entity->ext.alastor.phase=phase+0x200;
@@ -427,7 +427,7 @@ void Alastor_UpdateHitBoxes(struct EwramData_EntityData *entity)
         horizontal+=0x8000;
     if (vertical>0xA000)
         side=vertical-0x8000;
-    if ((u32)(side-0x2001)<=0x3FFE)
+    if (side >= 0x2001 && side <= 0x5FFF)
     {
         width=8;
         height=48;
@@ -595,7 +595,6 @@ void Alastor_UpdatePatternAttack(struct EwramData_EntityData *entity)
         case 2:
         {
             s32 zero;
-            u16 step;
             entity->posX.whole+=entity->velX.whole;
             entity->posY.whole+=entity->velY.whole;
             entity->ext.alastor.angle+=entity->ext.alastor.turn;
@@ -945,7 +944,7 @@ void Alastor_UpdateDeath(struct EwramData_EntityData *entity)
 /**
  * @brief Resolve/display damage and apply hit flash. Count surviving hits;
  * on the reaction threshold or defeat, coordinate linked-part state 3
- * and enter recoil state 7. Drop rewards on defeat and reveal the owner.
+ * and enter recoil state ALASTOR_STATE_RECOIL. Drop rewards on defeat and reveal the owner.
  */
 void Alastor_OnHit(struct EwramData_EntityData *entity,s32 kind,u16 *hit)
 {
@@ -997,7 +996,6 @@ s32 Alastor_CreateLinkedPart(struct EwramData_EntityData *entity)
         if (Sprite_Attach(part,sprite,graphic,slot))
         {
             s32 index=ENTITY_INDEX(entity);
-            s32 zero=0;
             ENTITY_PARENT_INDEX(part)=index;
             entity->ext.alastorPart.index=ENTITY_INDEX(part);
             part->objMode=1;
@@ -1005,8 +1003,8 @@ s32 Alastor_CreateLinkedPart(struct EwramData_EntityData *entity)
             part->scrollWithBg=1;
             part->spriteLayer=entity->spriteLayer+2;
             part->state=1;
-            part->stage=zero;
-            part->subState=zero;
+            part->stage=0;
+            part->subState=0;
             update(part);
             return 1;
         }
@@ -1097,7 +1095,7 @@ void AlastorPart_Update(struct EwramData_EntityData *entity)
                     entity->timer=0;
                     entity->subState++;
                 case 1:
-                    entity->hidden=((u32)-(u8)((u32)entity->timer%3))>>31;
+                    entity->hidden=(entity->timer % 3) != 0;
                     if (entity->timer++>30)
                     {
                         entity->state=0;

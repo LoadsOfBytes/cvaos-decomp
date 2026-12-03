@@ -101,7 +101,7 @@ s32 GameModeBossRushMenuUpdate(void)
             Text_Initialize();
             HitBox_ClearAll();
             gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 3;
-            gUnk_03002CB0.dispCnt = DCNT_BG0;
+            gIwramData.dispCnt = DCNT_BG0;
             gDisplayRegisters.bldCnt = BLDCNT_SCREEN_SECOND_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT | BLDCNT_SCREEN_FIRST_TARGET;
             gDisplayRegisters.bldY = BLDY_MAX_VALUE;
             gEwramData->gameModeUpdateStage = 5;
@@ -194,7 +194,7 @@ s32 GameModeIntroCutsceneUpdate(void)
             Text_Initialize();
             HitBox_ClearAll();
             DMA_COPY_32(3, &gDisplayRegisters.bgCnt[1], saved->bgControlBytes, sizeof(saved->bgControlBytes));
-            gUnk_03002CB0.dispCnt = DCNT_OBJ | DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
+            gIwramData.dispCnt = DCNT_OBJ | DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
             BgPalette_Load((u8 *)sIntroCutsceneBgPalette);
             Gfx_CopyResource((u8 *)sIntroCutsceneGfx, VRAM_BASE + 0x8000, 0);
             Gfx_CopyResource((u8 *)sIntroCutsceneGfx2, VRAM_BASE + 0xA000, 0);

@@ -99,8 +99,6 @@ void Biphron_UpdateWalk(struct EwramData_EntityData *entity)
     }
 }
 
-#define FRAME(e) (*(u16 *)&(e)->animStep)
-
 /**
  * @brief 99DB8 | Enemy attack animation: on frame 1 spawn two dust puffs
  * (Effect_SpawnParticleAnim0), on frame 6 start an 0x50-frame phase that every
@@ -114,7 +112,7 @@ void Biphron_UpdateDeath(struct EwramData_EntityData *entity)
     switch (entity->subState)
     {
     case 0:
-        if (FRAME(entity) == 1)
+        if (entity->animStep == 1 && entity->animTimer == 0)
         {
             Effect_SpawnParticleAnim0(entity->posX.whole, entity->posY.whole, 0, -0x6000, entity->spriteLayer - 1);
             x = entity->posX.whole + (RandomNumberGenerator() & 0x7FFFF) - 0x40000;
@@ -124,7 +122,7 @@ void Biphron_UpdateDeath(struct EwramData_EntityData *entity)
         }
         break;
     case 1:
-        if (FRAME(entity) == 6)
+        if (entity->animStep == 6 && entity->animTimer == 0)
         {
             entity->subState = 2;
             entity->timer = 0x50;
@@ -147,12 +145,11 @@ void Biphron_UpdateDeath(struct EwramData_EntityData *entity)
 }
 
 /* animStep and animTimer read as one halfword (as in enemy/harpy.c). */
-#define FRAME_PAIR(e) (*(u16 *)&(e)->animStep)
 
 /**
  * @brief 99ED8 | Attack: animation 1; at frame 4 spawn the projectile
  * (Biphron_ThrowShot) 0x1A px in front and play sound 0x78; when the
- * animation ends go back to state 0 with animation 0.
+ * animation ends go back to state BIPHRON_STATE_WALK with animation 0.
  */
 void Biphron_UpdateAttack(struct EwramData_EntityData *entity)
 {
@@ -163,7 +160,7 @@ void Biphron_UpdateAttack(struct EwramData_EntityData *entity)
             entity->subState++;
             break;
         case 1:
-            if (FRAME_PAIR(entity) == 4)
+            if (entity->animStep == 4 && entity->animTimer == 0)
             {
                 Biphron_ThrowShot(entity, entity->flipX ? 0x1A0000 : -0x1A0000, 0);
                 PlaySong(0x78);
@@ -181,7 +178,7 @@ void Biphron_UpdateAttack(struct EwramData_EntityData *entity)
 /**
  * @brief 99F50 | Hit: flash (hitFlashTimer = 8), subtract the damage from the
  * HP and show it; at HP <= 0 die (Enemy_DropRewards, animation 3, palette into
- * 0x53E bits 3-6, state 2).
+ * 0x53E bits 3-6, state BIPHRON_STATE_DEATH).
  */
 void Biphron_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -288,25 +285,17 @@ void BiphronShot_SpawnFlame(struct EwramData_EntityData *entity, s32 offsetX, s3
 void BiphronFlame_Update(struct EwramData_EntityData *entity)
 {
     u8 unused[0x10];
-    s32 one;
-    u16 *frame;
-    u32 mask;
     s32 x, y;
 
     {
         u32 r = RandomNumberGenerator();
-        one = 1;
-        r &= one;
+        r &= 1;
         entity->flipX = r;
     }
-    frame = (u16 *)&entity->animStep;
-    mask = 0xFFFF;
-    if (*frame == 1)
+    if (entity->animStep == 1 && entity->animTimer == 0)
         EMIT();
-    mask &= *frame;
-    if (mask == 0x101)
+    if (entity->animStep == 1 && entity->animTimer == 1)
         EMIT();
-    /* animDone; cse tests it with the shared constant 1 (r9) */
     if (entity->animDone)
         EntityDelete(entity);
     else
@@ -405,9 +394,9 @@ void Biphron_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 9A450 | Biphron update: state 0..2 run Biphron_UpdateWalk /
+ * @brief 9A450 | Biphron update: states 1..2 run Biphron_UpdateWalk /
  * Biphron_UpdateAttack / Biphron_UpdateDeath then movement
- * (Entity_AnimateWithBoxes, Enemy_CheckHitPlayer); state 3 only Anim_Update.
+ * (Entity_AnimateWithBoxes, Enemy_CheckHitPlayer); state BIPHRON_STATE_ANIM_ONLY only Anim_Update.
  * Nothing while Enemy_PreUpdate reports the entity inactive.
  */
 void EnemyBiphronUpdate(struct EwramData_EntityData *entity)

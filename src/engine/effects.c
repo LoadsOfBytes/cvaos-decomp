@@ -99,8 +99,8 @@ void Effect_UpdateTableAnimation(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Effect pinned to the entity at unk_4FC at offset (accelX, accelY) with
- * sound 0xBF and animation unk_4F8 until the animation ends; removed at once
+ * @brief Effect pinned to the entity at parent at offset (accelX, accelY) with
+ * sound 0xBF and animation anim until the animation ends; removed at once
  * without a parent.
  */
 void Effect_UpdateAttachedAnimation(struct EwramData_EntityData *entity)
@@ -856,7 +856,7 @@ void PickupSource_Init(struct EwramData_EntityData *entity)
     Anim_Update(entity);
     Hit_Enable(entity, 0, NULL, 0);
     entity->hit.flags |= HIT_NO_ATTACK;
-    HitBox_SetBodyRaw(entity, 0x140CF4FA);
+    HitBox_SetBodyRaw(entity, HITBOX(-6, -12, 12, 20));
     entity->drawFunc = PickupSource_Draw;
 }
 

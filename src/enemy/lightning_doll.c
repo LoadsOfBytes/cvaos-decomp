@@ -125,7 +125,7 @@ void EnemyLightningDollUpdate(struct EwramData_EntityData *entity)
         if (Anim_Update(entity) && frame != entity->animFrame)
         {
             if (entity->animScriptIndex == 4)
-                HitBox_SetAttackRaw(entity, 0x1C1EE0F2);
+                HitBox_SetAttackRaw(entity, HITBOX(-14, -32, 30, 28));
             else
                 Entity_UpdateBoxes(entity);
         }
@@ -660,15 +660,11 @@ void LightningDoll_ResolveMovementBounds(struct EwramData_EntityData *entity)
     s32 size;
     s32 tile;
     s32 limit;
-    s32 outside;
-    s32 outsideY;
     s32 correction;
     s16 *position;
-    struct EwramData **state;
 
     GetEntityRoomYPositionIntegerWide(entity);
-    state = &gEwramData;
-    size = ((u8 *)(*state)->bgInfo[1].pBgMetadata)[0];
+    size = ((u8 *)gEwramData->bgInfo[1].pBgMetadata)[0];
     tile = GetEntityRoomXPositionIntegerWide(entity) / 8;
     limit = RoomLimit(size,30);
     if (tile < 0 || AtLimit(tile,limit))
@@ -700,8 +696,7 @@ void LightningDoll_ResolveMovementBounds(struct EwramData_EntityData *entity)
     }
 
     GetEntityRoomXPositionIntegerWide(entity);
-    state = &gEwramData;
-    size = ((u8 *)(*state)->bgInfo[1].pBgMetadata)[1];
+    size = ((u8 *)gEwramData->bgInfo[1].pBgMetadata)[1];
     tile = GetEntityRoomYPositionIntegerWide(entity) / 8;
     limit = RoomLimit(size,26);
     if (tile < 0 || AtLimit(tile,limit))
@@ -734,23 +729,22 @@ void LightningDoll_ResolveMovementBounds(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Clear velocity and acceleration, snap to ground and enter state 1 with
+ * @brief Clear velocity and acceleration, snap to ground and enter state LIGHTNING_DOLL_STATE_ACTIVE with
  * randomized movement and floor-wait countdowns.
  */
 void LightningDoll_ResetActive(struct EwramData_EntityData *entity)
 {
-    s32 zero = 0;
-    entity->accelX.whole = zero;
-    entity->velX.whole = zero;
-    entity->accelY.whole = zero;
-    entity->velY.whole = zero;
+    entity->accelX.whole = 0;
+    entity->velX.whole = 0;
+    entity->accelY.whole = 0;
+    entity->velY.whole = 0;
     Entity_SnapToGround(entity);
     entity->state = LIGHTNING_DOLL_STATE_ACTIVE;
-    entity->stage = zero;
-    entity->subState = zero;
+    entity->stage = 0;
+    entity->subState = 0;
     entity->ext.lightningDoll.attackTimer = RandomNumberGenerator() % 0x20 + 0x10;
     entity->ext.lightningDoll.restTimer = RandomNumberGenerator() % 0x400 + 0x200;
-    entity->ext.lightningDoll.moveTimer = zero;
+    entity->ext.lightningDoll.moveTimer = 0;
 }
 
 /**
@@ -790,7 +784,7 @@ void LightningDoll_OnContact(struct EwramData_EntityData *entity)
     effect.sourceX = entity->posX.whole;
     effect.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&effect);
-    if ((u8)(entity->animScriptIndex - 3) <= 1)
+    if (entity->animScriptIndex == 3 || entity->animScriptIndex == 4)
         LightningDoll_SpawnPlayerEffect();
 }
 

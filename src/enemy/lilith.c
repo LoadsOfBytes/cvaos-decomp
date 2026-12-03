@@ -105,14 +105,11 @@ void EnemyLilithCreate(struct EwramData_EntityData *entity)
  * wakes (animation 4, visible, song 0x1C8) on the player box 0x64 x 0x50, then
  * walks towards (state 2) / away from (state 3) the player with accelX +-0x800,
  * lunging after a landing like Succubus_UpdateWalk; every 60 frames of walking
- * (unk_4FC) a distant player (0xC8 px) triggers attack 10 (state = 1), a close
+ * (walkFrame) a distant player (0xC8 px) triggers attack 10 (state = 1), a close
  * one attack 0.
  */
 void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
 {
-    s32 speed;
-    s32 speed2;
-    s32 speed3;
     s32 found;
     s32 found2;
     s32 land;
@@ -148,7 +145,7 @@ void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
         if (entity->flipX == (s8)Target_GetFlipXOrOpposite(entity)
             && Target_IsInRect((s16)(entity->posX.part16.integer - 0x32), (s16)(entity->posY.part16.integer - 0x28), 0x64, 0x50))
         {
-            land = Player_GetFocusedActionFlags() & 0x60;
+            land = Player_GetFocusedActionFlags() & PLAYER_ACTION_ANY_WEAPON;
             if (!land)
             {
                 entity->ext.lilith.dodgeChecked = land;
@@ -177,8 +174,7 @@ void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
             entity->accelX.whole = 0x800;
         else
             entity->accelX.whole = -0x800;
-        speed = 0x10000;
-        Entity_MoveWithCollision(entity, speed, -0x200000, 0x6000, 8);
+        Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x6000, 8);
         found = Target_IsInRect((s16)(entity->posX.part16.integer - 0x28), (s16)(entity->posY.part16.integer - 0x28), 0x50, 0x50);
         if (found)
         {
@@ -191,7 +187,7 @@ void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
             }
             entity->subState = 3;
             entity->timer = 0;
-            entity->velY.whole = speed;
+            entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x1800;
             break;
         }
@@ -200,7 +196,7 @@ void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
         {
             entity->subState = 3;
             entity->timer = found;
-            entity->velY.whole = speed;
+            entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x1800;
             break;
         }
@@ -224,7 +220,7 @@ void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
         if (entity->flipX == (s8)Target_GetFlipXOrOpposite(entity)
             && Target_IsInRect((s16)(entity->posX.part16.integer - 0x32), (s16)(entity->posY.part16.integer - 0x28), 0x64, 0x50))
         {
-            land = Player_GetFocusedActionFlags() & 0x60;
+            land = Player_GetFocusedActionFlags() & PLAYER_ACTION_ANY_WEAPON;
             if (!land)
             {
                 entity->ext.lilith.dodgeChecked = land;
@@ -251,8 +247,7 @@ void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
             entity->accelX.whole = -0x800;
         else
             entity->accelX.whole = 0x800;
-        speed2 = 0x10000;
-        Entity_MoveWithCollision(entity, speed2, -0x200000, 0x6000, 8);
+        Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x6000, 8);
         found2 = Target_IsInRect((s16)(entity->posX.part16.integer - 0x46), (s16)(entity->posY.part16.integer - 0x28), 0x8C, 0x50);
         if (!found2)
         {
@@ -260,7 +255,7 @@ void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
             {
                 entity->subState = 2;
                 entity->timer = found2;
-                entity->velY.whole = speed2;
+                entity->velY.whole = 0x10000;
                 entity->accelY.whole = 0x1800;
                 break;
             }
@@ -273,7 +268,7 @@ void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
         {
             entity->subState = 2;
             entity->timer = 0;
-            entity->velY.whole = speed2;
+            entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x1800;
             break;
         }
@@ -301,8 +296,7 @@ void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
         break;
     case 4:
         EntityDampVelocityX(entity, 0x18);
-        speed3 = 0x10000;
-        Entity_MoveWithCollision(entity, speed3, -0x200000, 0x40000, 8);
+        Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x40000, 8);
         Entity_ClampXToRoom(entity, 4);
         if (entity->timer++ > 0x27)
         {
@@ -310,7 +304,7 @@ void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
             entity->timer = 0;
             entity->velX.whole = 0;
             entity->accelX.whole = 0;
-            entity->velY.whole = speed3;
+            entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x1800;
             entity->ext.lilith.dodgeChecked = 0;
         }
@@ -328,8 +322,6 @@ void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
  */
 void Lilith_UpdateAttack(struct EwramData_EntityData *entity)
 {
-    s32 speed;
-
     switch (entity->subState)
     {
     case 0:
@@ -356,8 +348,7 @@ void Lilith_UpdateAttack(struct EwramData_EntityData *entity)
         break;
     case 2:
         EntityDampVelocityX(entity, 0x18);
-        speed = 0x10000;
-        Entity_MoveWithCollision(entity, speed, -0x200000, 0x40000, 8);
+        Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x40000, 8);
         Entity_ClampXToRoom(entity, 4);
         if (*(s8 *)&entity->ext.lilithLunge.hit)
             entity->animTimer = 0x64;
@@ -381,14 +372,13 @@ void Lilith_UpdateAttack(struct EwramData_EntityData *entity)
         entity->timer = 0;
         entity->velX.whole = 0;
         entity->accelX.whole = 0;
-        entity->velY.whole = speed;
+        entity->velY.whole = 0x10000;
         entity->accelY.whole = 0x1800;
         Anim_StartIndexed(entity, 5, 0, 1);
         break;
     case 3:
         EntityDampVelocityX(entity, 0x18);
-        speed = 0x10000;
-        Entity_MoveWithCollision(entity, speed, -0x200000, 0x40000, 8);
+        Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x40000, 8);
         Entity_ClampXToRoom(entity, 4);
         if (entity->timer++ > 0x1D)
         {
@@ -397,7 +387,7 @@ void Lilith_UpdateAttack(struct EwramData_EntityData *entity)
             entity->timer = 0;
             entity->velX.whole = 0;
             entity->accelX.whole = 0;
-            entity->velY.whole = speed;
+            entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x1800;
             entity->ext.lilith.dodgeChecked = 0;
             Anim_StartIndexed(entity, 5, 0, 1);
@@ -421,8 +411,7 @@ void Lilith_UpdateAttack(struct EwramData_EntityData *entity)
         break;
     case 12:
         EntityDampVelocityX(entity, 0x18);
-        speed = 0x10000;
-        Entity_MoveWithCollision(entity, speed, -0x200000, 0x40000, 8);
+        Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x40000, 8);
         Entity_ClampXToRoom(entity, 4);
         if (entity->animDone)
         {
@@ -432,7 +421,7 @@ void Lilith_UpdateAttack(struct EwramData_EntityData *entity)
             entity->timer = 0;
             entity->velX.whole = 0;
             entity->accelX.whole = 0;
-            entity->velY.whole = speed;
+            entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x1800;
             Anim_StartIndexed(entity, 5, 0, 1);
         }
@@ -471,7 +460,7 @@ void Lilith_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
 void Lilith_SpawnShot(struct EwramData_EntityData *owner, s32 dx, s32 dy)
 {
     struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, LilithShot_Update);
-    u32 box = 0x0A0AFBFB;
+    u32 box = HITBOX(-5, -5, 10, 10);
     if (entity != NULL)
     {
         s32 graphics;

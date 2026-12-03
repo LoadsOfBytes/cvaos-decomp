@@ -303,7 +303,7 @@ void SkullMillioneFamily_UpdateAttack(struct EwramData_EntityData *entity)
         }
         break;
     case 5:
-        if (*(u16 *)&entity->animStep == 0) Entity_FaceTarget(entity);
+        if (entity->animStep == 0 && entity->animTimer == 0) Entity_FaceTarget(entity);
         if (Target_GetX(entity) > entity->posX.whole) entity->accelX.whole = 0x3000;
         else entity->accelX.whole = -0x3000;
         if (Target_GetY(entity) - 0x680000 > entity->posY.whole)
@@ -369,7 +369,7 @@ s32 SkullMillioneFamily_UpdateDeath(struct EwramData_EntityData *entity)
 /**
  * @brief Initialize variant 0 (Skull Millione), 1 (Cagnazzo), or 2 (Lubicant).
  * Set up graphics, hit callbacks and an optional attached part; bestiary
- * preview uses state 4. Return 0 on success, 1 on failure.
+ * preview uses state SKULL_MILLIONE_FAMILY_STATE_ANIM_ONLY. Return 0 on success, 1 on failure.
  */
 s32 SkullMillioneFamily_Init(struct EwramData_EntityData *entity, u8 variant)
 {

@@ -51,10 +51,9 @@ void EnemyZombieUpdate(struct EwramData_EntityData *entity)
             Player_TrackEntity(entity);
         if (EntityIsOutsideScreen(entity, 4))
         {
-            s32 zero = 0;
             entity->state = ZOMBIE_STATE_FRAGMENT_DEATH;
             entity->timer = 1;
-            entity->hp = zero;
+            entity->hp = 0;
         }
     }
     if (Enemy_IsStunned(entity))
@@ -72,7 +71,7 @@ void EnemyZombieUpdate(struct EwramData_EntityData *entity)
         if (entity->deleteRequested)
         {
             struct EwramData_EntityData *controller = entity->ext.zombie.spawner;
-            if (controller && controller->updateFunc && controller->enemyId == 1
+            if (controller && controller->updateFunc && controller->enemyId == ENEMY_ID_ZOMBIE
                 && controller->ext.zombieSpawner.childCount != 0)
                 controller->ext.zombieSpawner.childCount--;
         }
@@ -112,10 +111,9 @@ void EnemyZombieUpdate(struct EwramData_EntityData *entity)
         return;
     }
     {
-        u8 *frame = &entity->animFrame;
-        u8 previous = *frame;
+        u8 previous = entity->animFrame;
         Anim_Update(entity);
-        if (previous != *frame) Entity_UpdateBoxes(entity);
+        if (previous != entity->animFrame) Entity_UpdateBoxes(entity);
     }
     if (entity->state == 0 && (entity->subState == 0 || entity->subState == 3))
         entity->hit.flags |= HIT_NO_ATTACK;
@@ -158,23 +156,21 @@ void EnemyZombieCreate(struct EwramData_EntityData *entity)
     Entity_UpdateBoxes(entity);
     {
         s32 previousY = entity->posY.whole;
-        s32 zero;
         Entity_SnapToGround(entity);
-        zero = 0;
-        entity->state = zero;
+        entity->state = 0;
         entity->flipX = Entity_IsTargetRight(entity);
         if (Collision_IsSlopeTile((s16)(background->xPos.part16.integer + entity->posX.part16.integer),
                          (s16)(background->yPos.part16.integer + entity->posY.part16.integer)))
         {
             entity->state = ZOMBIE_STATE_FRAGMENT_DEATH;
             entity->timer = 1;
-            entity->hp = zero;
+            entity->hp = 0;
         }
         if (entity->posY.whole <= previousY - 0x80000)
         {
             entity->state = ZOMBIE_STATE_FRAGMENT_DEATH;
             entity->timer = 1;
-            entity->hp = zero;
+            entity->hp = 0;
         }
     }
 }
@@ -197,7 +193,7 @@ static inline void BeginSinking(struct EwramData_EntityData *entity, s32 x, s32 
 }
 /**
  * @brief Wait for emergence, walk with collision, then pause and sink before
- * entering removal state 1.
+ * entering removal state ZOMBIE_STATE_FRAGMENT_DEATH.
  */
 void Zombie_UpdateEmergingWalkingSinking(struct EwramData_EntityData *entity)
 {
@@ -300,10 +296,9 @@ void Zombie_UpdateEmergingWalkingSinking(struct EwramData_EntityData *entity)
     case 3:
         if (entity->animDone)
         {
-            s32 zero = 0;
             entity->state = ZOMBIE_STATE_FRAGMENT_DEATH;
             entity->timer = 1;
-            entity->hp = zero;
+            entity->hp = 0;
         }
         break;
     }
@@ -357,7 +352,7 @@ static inline s32 Offset(s32 value, s32 delta)
 
 /**
  * @brief Hit: resolve, flash, subtract and show the damage; at HP <= 0 drop the
- * rewards and die (song 0x70, animation 3, state 1), throwing two pieces
+ * rewards and die (song 0x70, animation 3, state ZOMBIE_STATE_FRAGMENT_DEATH), throwing two pieces
  * (Zombie_SpawnPiece).
  */
 void Zombie_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
@@ -468,16 +463,14 @@ void Zombie_SpawnTemporarySprite(struct EwramData_EntityData *parent, s32 x, s32
     struct EwramData_EntityData *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ZombieTemporarySprite_Update);
     if (part)
     {
-        s32 zero;
         s32 graphics;
         part->posX.whole = x;
         part->posY.whole = y;
         part->flipX = parent->flipX;
         part->spriteLayer = parent->spriteLayer + 1;
-        zero = 0;
         graphics = ObjGfx_Find(sZombieGfx);
         Sprite_Attach(part, sZombieSpriteSheet, graphics, parent->basePalette);
-        part->animFrame = zero;
+        part->animFrame = 0;
         part->ext.zombieSprite.lifetime = 120;
         part->scrollWithBg = 1;
         part->drawFunc = Sprite_DrawEntity;

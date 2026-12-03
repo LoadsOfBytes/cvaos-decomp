@@ -87,7 +87,7 @@ void EnemyQuezlcoatlUpdate(struct EwramData_EntityData *entity)
 void EnemyQuezlcoatlCreate(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
-    u32 box = 0x0C10F8F8;
+    u32 box = HITBOX(-8, -8, 16, 12);
     s32 index;
     u8 demo;
 
@@ -310,7 +310,7 @@ void QuezlcoatlSegment_Update(struct EwramData_EntityData *entity)
     if(entity->state==0)
     {
         s8 *history;
-        if(owner && owner->updateFunc && owner->enemyId==26)
+        if(owner && owner->updateFunc && owner->enemyId==ENEMY_ID_QUEZLCOATL)
         {
             history=(s8 *)owner->ext.quezlcoatl.history;
             entity->hidden=owner->hidden;
@@ -370,7 +370,7 @@ void QuezlcoatlSegment_Update(struct EwramData_EntityData *entity)
  */
 void QuezlcoatlSegment_EnableHitBoxes(struct EwramData_EntityData *entity)
 {
-    u32 box = 0x0808FCFC;
+    u32 box = HITBOX(-4, -4, 8, 8);
 
     Hit_Enable(entity, 8, QuezlcoatlSegment_DamagePlayerOnContact, 0);
     HitBox_SetBody(entity, &box);

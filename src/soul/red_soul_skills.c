@@ -80,7 +80,7 @@ void SkillStudentWitchUse(struct EwramData_EntityData *entity)
             entity->velY.whole = 0;
             entity->scrollWithBg = 1;
             Hit_Enable(entity, 5, NULL, 0);
-            HitBox_SetAttackRaw(entity, 0x1018F0F4);
+            HitBox_SetAttackRaw(entity, HITBOX(-12, -16, 24, 16));
             entity->hit.flags = Enable(entity->hit.flags);
             Hit_SetTimerOverride(1, 10);
             CONTEXT->nbrActiveRedSoulEntities++;
@@ -281,14 +281,14 @@ void Skill_Skeleton_ZombieSoldier_RockArmor_WaiterSkeleton_GiantSkeleton_BomberA
         Hit_Enable(entity, 5, BoneSoul_OnPlayerContact, 0);
         if (info->flags & 0x60)
         {
-            HitBox_SetAttackRaw(entity, 0x2838E2E4);
+            HitBox_SetAttackRaw(entity, HITBOX(-28, -30, 56, 40));
             entity->hit.flags |= HIT_NO_ATTACK;
             entity->timer = 0x50;
         }
         else if (info->flags & 0x200)
             Skill_SetFrameHitBox(entity);
         else
-            HitBox_SetAttackRaw(entity, 0x1010F8F8);
+            HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
         entity->hit.flags |= HIT_NO_DAMAGE;
         Hit_SetTimerOverride(1, 0x1E);
         if (info->flags & 0x400)
@@ -473,7 +473,7 @@ void Skill_Skeleton_ZombieSoldier_RockArmor_WaiterSkeleton_GiantSkeleton_BomberA
 
 /**
  * @brief Child of SkillWingedSkeletonUse: attack box 0x1010F8F8 (slot 5,
- * timer override 20) kept at the owner position plus its unk_508/unk_50C
+ * timer override 20) kept at the owner position plus its tipX/tipY
  * offset; frees its red soul slot when the owner reaches state 3.
  */
 void SkillWingedSkeletonHitBoxUpdate(struct EwramData_EntityData *entity)
@@ -491,7 +491,7 @@ void SkillWingedSkeletonHitBoxUpdate(struct EwramData_EntityData *entity)
     {
         Hit_SetTimerOverride(1, 20);
         Hit_Enable(entity, 5, NULL, 0);
-        HitBox_SetAttackRaw(entity, 0x1010F8F8);
+        HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->state = 1;
     }
@@ -506,7 +506,7 @@ void SkillWingedSkeletonHitBoxUpdate(struct EwramData_EntityData *entity)
  * the SkillWingedSkeletonHitBoxUpdate child, placed at the caster (8 / -0x1A), song 0xE4. It
  * flies off at 0x40000 / -0x12000 (gravity 0x2000) with the sprite angle
  * ENTITY_HALF_510 turning by mp = 0x100 from -0x800 towards 0x4000 (mirrored);
- * its velocity unk_508 / unk_50C follows the angle. When the point one step
+ * its velocity tipX / tipY follows the angle. When the point one step
  * ahead hits a solid tile (Collision_GetTile, not Collision_IsPointSolid) it waits 32
  * frames, then frees its slot.
  */
@@ -595,7 +595,7 @@ void SkillWingedSkeletonUse(struct EwramData_EntityData *entity)
         }
         angle = SKILL_WINGED_SKELETON_ANGLE(entity);
         if (entity->flipX)
-            angle += -0x8000;
+            angle -= 0x8000;
         entity->ext.skillWingedSkeleton.tipX = Sin(angle + 0x4000) << 4;
         entity->ext.skillWingedSkeleton.tipY = Sin(angle) << 4;
         EntityAccelerateAndMoveX(entity, 0x80000);
@@ -631,10 +631,10 @@ void SkillWingedSkeletonUse(struct EwramData_EntityData *entity)
 
 /**
  * @brief 26368 | Siren red soul: a note (graphics set 0, frame 2/3; with
- * unk_502 set graphics set 7, frame 4/5 and accelX 0x800) chosen at random
+ * param set graphics set 7, frame 4/5 and accelX 0x800) chosen at random
  * together with its song (sSkillSirenNotes), placed at the caster (8 / -0x1A),
- * flying at 1 px per frame with a sine wave in velY (phase unk_508 random, +=
- * 0x400), box 0x0808FCFC in slot 5 with SoulAttack_MarkHit on hit; with unk_502
+ * flying at 1 px per frame with a sine wave in velY (phase phase random, +=
+ * 0x400), box 0x0808FCFC in slot 5 with SoulAttack_MarkHit on hit; with param
  * set it also gives RedSoul_CreateTrailCopy(7) / (3) objMode = 1. Ends on hit
  * or off screen.
  */
@@ -685,7 +685,7 @@ void SkillSirenUse(struct EwramData_EntityData *entity)
         entity->state++;
         Hit_SetTimerOverride(1, 10);
         Hit_Enable(entity, 5, SoulAttack_MarkHit, 0);
-        HitBox_SetAttackRaw(entity, 0x0808FCFC);
+        HitBox_SetAttackRaw(entity, HITBOX(-4, -4, 8, 8));
         entity->hit.flags |= HIT_NO_DAMAGE;
         gEwramData->playerState.nbrActiveRedSoulEntities++;
         entity->ext.skillSiren.phase = RandomNumberGenerator();
@@ -722,9 +722,9 @@ void SkillSirenUse(struct EwramData_EntityData *entity)
 /**
  * @brief 265C0 | Une red soul: a seed (graphics set 0, animation 3) thrown
  * from the caster (8 / -0x1A) with velY -0x18000, gravity 0x2000 and
- * horizontal speed unk_508 = 0xA000, box slot 5 (SoulAttack_MarkHit on hit,
+ * horizontal speed = 0xA000, box slot 5 (SoulAttack_MarkHit on hit,
  * disabled), Hit_SetTimerOverride(1, 20). It moves with Entity_Walk (probe
- * sSkillUneWalkProfile), halving and reversing unk_508 on wall contact (bits 0-1);
+ * sSkillUneWalkProfile), halving and reversing speed on wall contact (bits 0-1);
  * on landing (bit 3, song 0xE0) it waits 0x80 frames or until hit, then
  * sprouts (animation 4, song 0xE8) with the frame hit box until it ends.
  */
@@ -825,7 +825,7 @@ void SkillRedMinotaurHitBoxUpdate(struct EwramData_EntityData *entity)
     case 0:
         Hit_SetTimerOverride(1, 60);
         Hit_Enable(entity, 5, 0, 0);
-        HitBox_SetAttackRaw(entity, 0x4040E0E0);
+        HitBox_SetAttackRaw(entity, HITBOX(-32, -32, 64, 64));
         entity->hit.flags |= HIT_NO_ATTACK;
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->state = 1;
@@ -862,9 +862,9 @@ void SkillRedMinotaurHitBoxUpdate(struct EwramData_EntityData *entity)
  * @brief 269BC | Red Minotaur red soul: an affine axe (graphics set 5, frame 0)
  * at the caster (0 / -0x1A) with the orbiting hit box
  * SkillRedMinotaurHitBoxUpdate; songs 0x1A0 and 0xCF. Angle ENTITY_HALF_510
- * starts at 0x4000 with turn speed mp = -0x800 and acceleration unk_50C = 0x40
- * (all mirrored when flipped); the scale unk_508 grows by 0x2000 up to 0x20000,
- * the swing lasts 0x50 frames, then it decelerates by 2 * unk_50C while
+ * starts at 0x4000 with turn speed mp = -0x800 and acceleration swingAccel = 0x40
+ * (all mirrored when flipped); the scale grows by 0x2000 up to 0x20000,
+ * the swing lasts 0x50 frames, then it decelerates by 2 * swingAccel while
  * shrinking.
  */
 void SkillRedMinotaurUse(struct EwramData_EntityData *entity)
@@ -1030,7 +1030,7 @@ void SkillMermanProjectileUpdate(struct EwramData_EntityData *entity)
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
         Hit_Enable(entity, 5, 0, 0);
-        HitBox_SetAttackRaw(entity, 0x1010F8F8);
+        HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->timer = 0x10;
         entity->state++;
@@ -1211,16 +1211,16 @@ void SkillDiscArmorScaledSpriteUpdate(struct EwramData_EntityData *entity)
  * layer 0xD, box 0x2020F0F0 in slot 5, Hit_SetTimerOverride(1, 10), song 0xD4)
  * with the SkillDiscArmorScaledSpriteUpdate trail. For 27 frames it circles a
  * point 0x18 px above the caster: angle ENTITY_HALF_510 from 0x2000 (0x6000
- * flipped) turning by mp = -0x276 (mirrored), radius unk_508 = 60 * sin(timer *
+ * flipped) turning by mp = -0x276 (mirrored), radius radius = 60 * sin(timer *
  * 1260) px; it spins by spawnParam0 += 0x1B00 and is scaled by the same sine
- * (unk_50C).
+ * (scale).
  */
 void SkillDiscArmorUse(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
     u16 slot;
     s32 dx, dy;
-    s32 scale, rot;
+    s32 rot;
 
     entity->roomActive = 1;
     switch (entity->state)
@@ -1256,7 +1256,7 @@ void SkillDiscArmorUse(struct EwramData_EntityData *entity)
         }
         Hit_SetTimerOverride(1, 10);
         Hit_Enable(entity, 5, 0, 0);
-        HitBox_SetAttackRaw(entity, 0x2020F0F0);
+        HitBox_SetAttackRaw(entity, HITBOX(-16, -16, 32, 32));
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->timer = 0x1A;
         entity->state = 1;
@@ -1294,9 +1294,9 @@ void SkillDiscArmorUse(struct EwramData_EntityData *entity)
 
 /**
  * @brief 27608 | Werejaguar / Weretiger red soul: graphics set 8 with the
- * animation in unk_502, layer 0xE, Hit_SetTimerOverride(1, 15), box slot 5 (no
+ * animation in param, layer 0xE, Hit_SetTimerOverride(1, 15), box slot 5 (no
  * callback), song 0xEB; follows the caster with the current frame's hit box
- * while the caster's unk_4F4 & 0x180 equals 0x100, until the animation ends.
+ * while the caster has RED_SOUL without HURT, until the animation ends.
  */
 void Skill_Werejaguar_Weretiger_Use(struct EwramData_EntityData *entity)
 {
@@ -1325,7 +1325,7 @@ void Skill_Werejaguar_Weretiger_Use(struct EwramData_EntityData *entity)
         entity->state = 1;
     case 1:
         Entity_PlaceRelativeToWide(entity, parent, 0, 0);
-        if ((parent->ext.player.actionFlags & 0x180) == 0x100)
+        if ((parent->ext.player.actionFlags & (PLAYER_ACTION_HURT | PLAYER_ACTION_RED_SOUL)) == PLAYER_ACTION_RED_SOUL)
             break;
     case 2:
         gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
@@ -1348,7 +1348,7 @@ void Skill_Werejaguar_Weretiger_Use(struct EwramData_EntityData *entity)
  * layer 0xE, Hit_SetTimerOverride(1, 10), box slot 5, random vertical flip, placed
  * at the caster (0x10 / -0x1C) with the caster's facing kept in stage;
  * song 0x1A2 or 0x1A9 (Player_IsBossTargetLowHp) and 0xE9. Follows the caster while
- * its unk_4F4 bit 8 is set during the first frames, then the box width
+ * PLAYER_ACTION_RED_SOUL is set during the first frames, then the box width
  * (timer, from 0x10) grows by 8 per frame; on frame 8 the palette
  * sSkillLightningDollPalette is loaded once. Ends with the animation or off screen.
  */
@@ -1388,7 +1388,7 @@ void SkillLightningDollUse(struct EwramData_EntityData *entity)
     case 1:
         if (entity->animStep > 3 && (s8)entity->timer >= 0)
             entity->timer += 8;
-        if (entity->animStep <= 3 && (parent->ext.player.actionFlags & 0x100))
+        if (entity->animStep <= 3 && (parent->ext.player.actionFlags & PLAYER_ACTION_RED_SOUL))
             Entity_PlaceRelativeToWide(entity, parent, 0x10, -0x1C);
         entity->flipX = entity->stage;
         HitBox_SetAttackRaw(entity, (entity->timer << 16) + 0x2000F000);
@@ -1452,7 +1452,7 @@ void SkillAltairUse(struct EwramData_EntityData *entity)
         entity->scrollWithBg = 1;
         entity->state = 1;
         Hit_Enable(entity, 5, 0, 0);
-        HitBox_SetAttackRaw(entity, 0x1020F8F0);
+        HitBox_SetAttackRaw(entity, HITBOX(-16, -8, 32, 16));
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->hit.flags |= HIT_NO_ATTACK;
         gEwramData->playerState.nbrActiveRedSoulEntities++;
@@ -1482,7 +1482,7 @@ void SkillAltairUse(struct EwramData_EntityData *entity)
         break;
     case 3:
         EntityAccelerateAndMoveX(entity, 0x80000);
-        if (*(u16 *)&entity->animStep == 2)
+        if (entity->animStep == 2 && entity->animTimer == 0)
             PlaySong(0xEE);
         break;
     }
@@ -1554,7 +1554,7 @@ void SkillKillerFishUse(struct EwramData_EntityData *entity)
         entity->scrollWithBg = 1;
         entity->state = 1;
         Hit_Enable(entity, 5, 0, 0);
-        HitBox_SetAttackRaw(entity, 0x2030F0E8);
+        HitBox_SetAttackRaw(entity, HITBOX(-24, -16, 48, 32));
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->hit.flags |= HIT_NO_ATTACK;
         PlaySong(0x19C);
@@ -1734,7 +1734,7 @@ void SkillNeedlesUse(struct EwramData_EntityData *entity)
         Entity_PlaceRelativeToWide(entity, parent, 0x14, -0x1A);
         entity->scrollWithBg = 1;
         Hit_Enable(entity, 5, SoulAttack_MarkHit, 0);
-        HitBox_SetAttackRaw(entity, 0x1010F8F8);
+        HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->timer = 0x80;
         gEwramData->playerState.nbrActiveRedSoulEntities++;
@@ -1819,7 +1819,7 @@ void SkillDryadUse(struct EwramData_EntityData *entity)
         entity->roomActive = 1;
         Hit_SetTimerOverride(1, 20);
         Hit_Enable(entity, 5, RedSoul_AnchorToHitTargetTimed, 0);
-        HitBox_SetAttackRaw(entity, 0x0202FFFF);
+        HitBox_SetAttackRaw(entity, HITBOX(-1, -1, 2, 2));
         entity->hit.flags |= HIT_NO_DAMAGE;
         Entity_PlaceRelativeToWide(entity, parent, 0x14, -0x1A);
         entity->velY.whole = -0x20000;
@@ -1986,7 +1986,7 @@ void SkillBiphronAttackUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 28800 | Biphron red soul: graphics set 15 at the caster (0x14 / -0xA),
  * needs Entity_DropToFloor; Hit_SetTimerOverride(1, 12), song 0x1A4. For 65
- * frames it moves with Entity_Walk (probe sRedSoulWalkProbe) at a speed unk_508
+ * frames it moves with Entity_Walk (probe sRedSoulWalkProbe) at a speed
  * growing from 0x8000 by 0x1000 up to 0x20000, turning around on walls, and
  * spawns a SkillBiphronAttackUpdate attack at its position every 8 frames.
  */
@@ -2089,7 +2089,7 @@ void SkillBeamSkeletonUse(struct EwramData_EntityData *entity)
     case 1:
         entity->posX.part16.integer = parent->posX.part16.integer + entity->velX.part16.integer;
         entity->posY.part16.integer = parent->posY.part16.integer + entity->velY.part16.integer;
-        if (*(u16 *)&entity->animStep == 10)
+        if (entity->animStep == 10 && entity->animTimer == 0)
             Sound_PlayTracked(0xCE);
         if (Anim_Update(entity) == 3)
             entity->state = 2;
@@ -2130,7 +2130,7 @@ void SkillSkullArcherArrowUpdate(struct EwramData_EntityData *entity)
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
         Hit_Enable(entity, 5, RedSoul_AnchorToHitTarget, 0);
-        HitBox_SetAttackRaw(entity, 0x0202FF08);
+        HitBox_SetAttackRaw(entity, HITBOX(8, -1, 2, 2));
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->velX.whole = 0x60000;
         if (entity->flipX)
@@ -2203,7 +2203,7 @@ void SkillSkullArcherUse(struct EwramData_EntityData *entity)
         gEwramData->playerState.nbrActiveRedSoulEntities++;
         entity->state++;
     case 1:
-        if (*(u16 *)&entity->animStep == 0xE)
+        if (entity->animStep == 14 && entity->animTimer == 0)
         {
             struct EwramData_EntityData *child = RedSoul_CreateEntity(entity, SkillSkullArcherArrowUpdate);
             if (child != NULL)
@@ -2358,7 +2358,7 @@ void SkillFlameDemonProjectileUpdate(struct EwramData_EntityData *entity)
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
         Hit_Enable(entity, 5, SoulAttack_MarkHit, 0);
-        HitBox_SetAttackRaw(entity, 0x1010F8F8);
+        HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->state++;
     case 1:
@@ -2727,7 +2727,7 @@ void SkillTinyDevilUpdate(struct EwramData_EntityData *entity)
         else
             entity->state = 3;
         Hit_Enable(entity, 5, SoulAttack_MarkHit, 0);
-        HitBox_SetAttackRaw(entity, 0x1010F8F8);
+        HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->timer = 0x40;
         child = RedSoul_CreateTrailCopy(entity, 7);
@@ -2855,7 +2855,7 @@ void SkillTinyDevilUse(struct EwramData_EntityData *entity)
  * @brief 2A0DC | Ukoback red soul: affine fireball (graphics set 22, animation
  * 1, layer 0xD) at the caster (8 / -0x1A), box 0x1010F8F8 in slot 5 with
  * SoulAttack_MarkHit on hit, Hit_SetTimerOverride(1, 20), song 0xDC. Grows
- * (scale unk_508 += 0x1000 up to 0x10000) and stays 240 frames or until hit,
+ * (scale += 0x1000 up to 0x10000) and stays 240 frames or until hit,
  * then shrinks by 0x2000 per frame and ends; also ends off screen.
  */
 void SkillUkobackUse(struct EwramData_EntityData *entity)
@@ -2889,7 +2889,7 @@ void SkillUkobackUse(struct EwramData_EntityData *entity)
         Entity_PlaceRelativeToWide(entity, parent, 8, -0x1A);
         Hit_SetTimerOverride(1, 20);
         Hit_Enable(entity, 5, SoulAttack_MarkHit, 0);
-        HitBox_SetAttackRaw(entity, 0x1010F8F8);
+        HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->timer = 0xF0;
         PlaySong(0xDC);

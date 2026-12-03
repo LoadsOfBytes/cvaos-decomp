@@ -92,7 +92,7 @@ void KillerMantle_UpdateHover(struct EwramData_EntityData *entity)
             if (entity->stage)
                 speed = -speed;
             entity->timer = 0;
-            if ((Player_GetFocusedActionFlags() & 0x360)
+            if ((Player_GetFocusedActionFlags() & (PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_BLUE_SOUL))
                 && ABS((s16)Target_GetPixelX(entity) - (s16)entity->posX.part16.integer) <= 79)
             {
                 back = entity->stage;
@@ -135,12 +135,12 @@ void KillerMantle_UpdateHover(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief BB518 | Jump attack (state 2): crouch (sprite 3, unk_4FE bit 0) until
+ * @brief BB518 | Jump attack (state 2): crouch (sprite 3, flags bit 0) until
  * the animation ends, then jump (sprite 4, velY about -0x1A000, gravity 0x1000,
- * forward speed unk_4F8 0x48000..0x49F00, box slot bit 1 off, song 0x89)
+ * forward speed 0x48000..0x49F00, box slot bit 1 off, song 0x89)
  * slowing by 0x2000 per frame; on landing spawn
  * KillerMantleLandingEffect_Update, box slot bit 1 on, sprite 5 and slow down
- * by 0x1000 per frame until the animation ends, then state 1.
+ * by 0x1000 per frame until the animation ends, then state KILLER_MANTLE_STATE_HOVER.
  */
 void KillerMantle_UpdateJumpAttack(struct EwramData_EntityData *entity)
 {
@@ -239,7 +239,7 @@ s32 KillerMantle_UpdateDeath(struct EwramData_EntityData *entity)
 
 /**
  * @brief BB70C | Create: load the graphics (delete the enemy when that fails),
- * hit boxes, layer 0x13, sprite 0; state 4 when bestiaryPreview is set,
+ * hit boxes, layer 0x13, sprite 0; state KILLER_MANTLE_STATE_ANIM_ONLY when bestiaryPreview is set,
  * otherwise box callbacks (Enemy_OnContactMask1 / KillerMantle_OnHit), boxes,
  * its part KillerMantlePart_Update and state 0.
  */
@@ -262,8 +262,8 @@ void EnemyKillerMantleCreate(struct EwramData_EntityData *entity)
         return;
     }
     Hit_EnableContact(entity, 8, Enemy_OnContactMask1, KillerMantle_OnHit);
-    HitBox_SetBodyRaw(entity, 0x1010F8F8);
-    HitBox_SetAttackRaw(entity, 0x1414F6EC);
+    HitBox_SetBodyRaw(entity, HITBOX(-8, -8, 16, 16));
+    HitBox_SetAttackRaw(entity, HITBOX(-20, -10, 20, 20));
     entity->hit.flags |= HIT_NO_ATTACK;
     child = Entity_CreateObject(KillerMantlePart_Update);
     if (child != NULL)
@@ -294,9 +294,9 @@ void KillerMantle_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *
 
 /**
  * @brief BB824 | Cockatrice/Basilisk update: unless Enemy_PreUpdate handles the
- * frame, state 0 waits for the target within 0xDC x 0xA0 (then state 1), states
+ * frame, state 0 waits for the target within 0xDC x 0xA0 (then state KILLER_MANTLE_STATE_HOVER), states
  * 1/2 run KillerMantle_UpdateHover / KillerMantle_UpdateJumpAttack, state 3
- * deletes the enemy when KillerMantle_UpdateDeath says so, state 4 only
+ * deletes the enemy when KillerMantle_UpdateDeath says so, state KILLER_MANTLE_STATE_ANIM_ONLY only
  * animates; then Enemy_CheckHitPlayer and animate.
  */
 void EnemyKillerMantleUpdate(struct EwramData_EntityData *entity)
@@ -455,7 +455,7 @@ void CockatriceFamilyAttack_Update(struct EwramData_EntityData *entity)
                 entity->ext.cockatriceBeam.angle = angle;
             }
             Hit_Enable(entity, 8, CockatriceFamilyAttack_DamagePlayerOnContact, 0);
-            HitBox_SetAttackRaw(entity, 0x10440CBC);
+            HitBox_SetAttackRaw(entity, HITBOX(-68, 12, 68, 16));
             entity->hit.flags |= HIT_NO_DAMAGE;
             entity->objMode = 1;
             entity->state = 1;
@@ -517,7 +517,7 @@ void CockatriceFamily_UpdatePatrol(struct EwramData_EntityData *entity)
             if (entity->velX.part16.integer != 0)
                 entity->flipX ^= 1;
         }
-        else if (*(u16 *)&entity->animStep == 0)
+        else if (entity->animStep == 0 && entity->animTimer == 0)
         {
             if (entity->stage++ > 2)
             {
@@ -567,7 +567,7 @@ void CockatriceFamily_UpdateAttack(struct EwramData_EntityData *entity)
                 speed = 0;
             Entity_Walk(entity, speed, sCockatriceFamilyWalkProfile, 20);
             // animStep and animTimer read together
-            if (*(u16 *)&entity->animStep == 0)
+            if (entity->animStep == 0 && entity->animTimer == 0)
             {
                 attack = Entity_IsTargetInFrontWithin(entity, 119);
                 if (attack && !(gEwramData->playerStatus.statusEffects & 4))
@@ -579,7 +579,7 @@ void CockatriceFamily_UpdateAttack(struct EwramData_EntityData *entity)
             }
             break;
         case 2:
-            if (*(u16 *)&entity->animStep == 10 && (child = Entity_CreateObject(CockatriceFamilyAttack_Update)) != NULL)
+            if (entity->animStep == 10 && entity->animTimer == 0 && (child = Entity_CreateObject(CockatriceFamilyAttack_Update)) != NULL)
             {
                 ENTITY_OWNER(child) = entity;
                 child->scrollWithBg = 1;
@@ -927,8 +927,7 @@ s32 DeathWeapon_UpdateWallTraversal(struct EwramData_EntityData *entity, struct 
     u16 *px = &entity->posX.part16.integer;
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     u16 x = *px + bg->xPos.part16.integer;
-    u16 *py = &entity->posY.part16.integer;
-    u16 y = *py + bg->yPos.part16.integer;
+    u16 y = entity->posY.part16.integer + bg->yPos.part16.integer;
 
     switch (entity->stage)
     {

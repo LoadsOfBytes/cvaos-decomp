@@ -80,7 +80,7 @@ void Curly_UpdateWalk(struct EwramData_EntityData *entity)
             entity->subState++;
             break;
         }
-        if ((u8)(entity->animStep - 4) > 3)
+        if (entity->animStep < 4 || entity->animStep > 7)
         {
             if (!entity->animTimer)
             {
@@ -104,7 +104,7 @@ void Curly_UpdateWalk(struct EwramData_EntityData *entity)
         {
             entity->velX.whole = 0;
         }
-        if (*(u16 *)&entity->animStep == 4)
+        if (entity->animStep == 4 && entity->animTimer == 0)
             PlaySong(SE_SWING);
         res = Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
         if (!(res & 4))
@@ -125,7 +125,7 @@ void Curly_UpdateWalk(struct EwramData_EntityData *entity)
         }
         break;
     case 1:
-        if ((u8)(entity->animStep - 4) > 3)
+        if (entity->animStep < 4 || entity->animStep > 7)
         {
             if (!entity->animTimer)
             {
@@ -150,7 +150,7 @@ void Curly_UpdateWalk(struct EwramData_EntityData *entity)
         {
             entity->velX.whole = 0;
         }
-        if (*(u16 *)&entity->animStep == 4)
+        if (entity->animStep == 4 && entity->animTimer == 0)
             PlaySong(SE_SWING);
         Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
         break;
@@ -161,7 +161,7 @@ void Curly_UpdateWalk(struct EwramData_EntityData *entity)
  * @brief 93460 | Enemy attack sub-state (Zombie / Medusa family, file
  * 0x08093218): for 8 frames it lunges at 0x10000 / frame in its facing
  * (Entity_AdjustSpeedForSlope), then stops; moves via Entity_MoveWithCollision;
- * at the end of the animation it returns to state 0 walking at 0x8000;
+ * at the end of the animation it returns to state CURLY_STATE_WALK walking at 0x8000;
  * otherwise song 0x85 on frames 4, 7, 10 and 13.
  */
 void Curly_UpdateAttack(struct EwramData_EntityData *entity)
@@ -205,14 +205,14 @@ u8 Curly_LoadGraphics(struct EwramData_EntityData *entity)
     u16 x, y;
     s32 room;
     if (slot < 0) return 0;
-    if (entity->enemyId == 0x2B)
+    if (entity->enemyId == ENEMY_ID_CURLY)
         entity->basePalette = ObjPalette_FindOrLoadVariant(sCurlyPalette, 1);
     else entity->basePalette = ObjPalette_FindOrLoadVariant(sCurlyPalette, 0);
     Sprite_Attach(entity, sCurlySpriteSheet, slot, entity->basePalette);
     x = GetEntityRoomXPositionInteger(entity);
     y = GetEntityRoomYPositionInteger(entity);
     room = GetRoomFromMapPosition((s16)x, (s16)y);
-    if (GetAreaFromMapPosition((s16)x, (s16)y) == 4 && (u32)(room - 12) <= 1)
+    if (GetAreaFromMapPosition((s16)x, (s16)y) == 4 && (room == 12 || room == 13))
         entity->drawFunc = Entity_DrawWithOffsetCopy;
     else entity->drawFunc = Sprite_DrawEntity;
     return 1;

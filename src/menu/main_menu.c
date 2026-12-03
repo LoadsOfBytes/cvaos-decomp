@@ -36,7 +36,7 @@
  */
 void MainMenu_SetHighlightWindow(u8 arg0, u8 arg1, u8 arg2, u8 arg3)
 {
-    gUnk_03002CB0.dispCnt |= DCNT_WIN0;
+    gIwramData.dispCnt |= DCNT_WIN0;
     gDisplayRegisters.bldCnt = BLDCNT_SCREEN_SECOND_TARGET | BLDCNT_BRIGHTNESS_INCREASE_EFFECT | BLDCNT_SCREEN_FIRST_TARGET;
 
     gDisplayRegisters.winIn_L = WIN0_ALL;
@@ -734,7 +734,7 @@ void MainMenu_Draw(struct EwramData_EntityData *entity)
 
 /**
  * @brief Load the language-specific menu graphics and palette, attach the
- * menu sprite with draw callback MainMenu_Draw and record in unk_4F5 a
+ * menu sprite with draw callback MainMenu_Draw and record in savedSlots a
  * bit for each of the six save slots that holds data.
  */
 void MainMenu_InitEntity(struct EwramData_EntityData *entity)
@@ -1857,7 +1857,7 @@ void SaveSelect_InitScreen(struct EwramData_EntityData *entity)
     gDisplayRegisters.bgCnt[3] = CREATE_BGCNT(0, 31, BGCNT_LOW_PRIORITY, BGCNT_SIZE_256x256);
 
     gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 0;
-    gUnk_03002CB0.dispCnt = DCNT_OBJ | DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
+    gIwramData.dispCnt = DCNT_OBJ | DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
     gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG2_FIRST_TARGET_PIXEL;
     gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
     gDisplayRegisters.bldY = 0;
@@ -2045,7 +2045,7 @@ void MainMenu_OpenNameEntry(struct EwramData_EntityData *entity)
     {
         *hBlankBuf++ = scroll;
     }
-    gUnk_03002CB0.dispCnt = DCNT_WIN1 | DCNT_WIN0 | DCNT_OBJ | DCNT_BG3 | DCNT_BG1;
+    gIwramData.dispCnt = DCNT_WIN1 | DCNT_WIN0 | DCNT_OBJ | DCNT_BG3 | DCNT_BG1;
     gDisplayRegisters.bldCnt = BLDCNT_SCREEN_SECOND_TARGET | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL;
     entity->ext.mainMenu.nameCursor = 0;
     entity->ext.mainMenu.cursor = 0;
@@ -2146,17 +2146,17 @@ s32 MainMenu_UpdateNameEntry(struct EwramData_EntityData *entity)
     {
         action = 3;
     }
-    else if (input & 0x300)
+    else if (input & (KEY_L | KEY_R))
     {
         PlaySong(0xF2);
         textCursor = entity->ext.mainMenu.nameCursor;
-        entity->ext.mainMenu.nameCursor = (input & 0x100) ? (textCursor + 1) : (textCursor - 1);
+        entity->ext.mainMenu.nameCursor = (input & KEY_R) ? (textCursor + 1) : (textCursor - 1);
     }
-    else if (input & 0x30)
+    else if (input & (KEY_LEFT | KEY_RIGHT))
     {
         row = Div(key, 9);
         
-        if (input & 0x10)
+        if (input & KEY_RIGHT)
         {
             nextColumn = key + 1;
         }
@@ -2166,9 +2166,9 @@ s32 MainMenu_UpdateNameEntry(struct EwramData_EntityData *entity)
         }
         key = (row * 9) + Mod(nextColumn, 9);
     }
-    else if (input & 0xC0)
+    else if (input & (KEY_UP | KEY_DOWN))
     {
-        if (input & 0x40)
+        if (input & KEY_UP)
         {
             nextKey = key + 27;
         }

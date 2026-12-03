@@ -119,8 +119,8 @@ void EnemyZombieSoldierCreate(struct EwramData_EntityData *entity)
 /**
  * @brief 928FC | Zombie Soldier state 0 (walk): while on the ground
  * (animStep 1 / 5, animTimer clear) it faces the player and, with the player
- * in an 80x70 area in front, attacks with 1/2 chance (state 1, animation
- * 1), or with 1/4 chance when within 220x70 (state 1 with sub-state 10,
+ * in an 80x70 area in front, attacks with 1/2 chance (state ZOMBIE_SOLDIER_STATE_ATTACK, animation
+ * 1), or with 1/4 chance when within 220x70 (state ZOMBIE_SOLDIER_STATE_ATTACK with sub-state 10,
  * animation 2); otherwise walks at 0x4000 / frame. Stopped in the air
  * (animStep 0 / 4); moves via Entity_MoveWithCollision.
  */
@@ -174,7 +174,7 @@ void ZombieSoldier_UpdateAttack(struct EwramData_EntityData *entity)
             entity->subState = 1;
             break;
         case 1:
-            if (*(u16 *)&entity->animStep == 2)
+            if (entity->animStep == 2 && entity->animTimer == 0)
                 PlaySong(SE_SWING);
             if (entity->animDone)
             {
@@ -188,7 +188,7 @@ void ZombieSoldier_UpdateAttack(struct EwramData_EntityData *entity)
             break;
         case 10:
             entity->flipX = Entity_IsTargetRight(entity);
-            if (*(u16 *)&entity->animStep == 10)
+            if (entity->animStep == 10 && entity->animTimer == 0)
             {
                 s32 offset;
                 s32 vx;
@@ -304,7 +304,6 @@ void ZombieSoldierGrenade_Update(struct EwramData_EntityData *entity)
     struct HitBoxBits rect = { -12, -12, 24, 24 };
     s32 res;
     s32 r, a, b;
-    s32 v;
     
     if (entity->state == 0)
     {
@@ -432,7 +431,7 @@ void ZombieSoldier_SpawnPiece(struct EwramData_EntityData *entity, s32 x, s32 y,
 }
 
 /**
- * @brief 93078 | Fall (max 0x80000); delete below y unk_500.
+ * @brief 93078 | Fall (max 0x80000); delete below y floorY.
  */
 void ZombieSoldierPiece_Update(struct EwramData_EntityData *entity)
 {

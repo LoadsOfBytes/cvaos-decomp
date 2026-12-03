@@ -418,11 +418,11 @@ s32 DebugSioTest1_UpdateMain(struct DebugSioTestState *test)
             break;
 
         case 1:
-            if (gEwramData->inputData.heldInput & 0x20)
+            if (gEwramData->inputData.heldInput & KEY_LEFT)
             {
                 test->sendBytes[test->editIndex] -= 1;
             }
-            else if (gEwramData->inputData.heldInput & 0x10)
+            else if (gEwramData->inputData.heldInput & KEY_RIGHT)
             {
                 test->sendBytes[test->editIndex] += 1;
             }

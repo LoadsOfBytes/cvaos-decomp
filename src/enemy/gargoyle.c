@@ -231,7 +231,7 @@ u8 Gargoyle_LoadGraphics(struct EwramData_EntityData *entity)
 
     if (graphics < 0)
         return 0;
-    if (entity->enemyId == 0x57)
+    if (entity->enemyId == ENEMY_ID_GARGOYLE)
         entity->basePalette = ObjPalette_FindOrLoadVariant(sGargoylePalette, 0);
     else
         entity->basePalette = ObjPalette_FindOrLoadVariant(sGargoylePalette, 1);

@@ -84,7 +84,7 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
     s32 zero;
     u8 t;
 
-    if ((u8)(entity->state - 3) <= 4 && (owner->enemyFlags & 2))
+    if (entity->state >= 3 && entity->state <= 7 && (owner->enemyFlags & 2))
     {
         Sound_StopTracked(0x105);
         entity->attack = 0x28;
@@ -309,8 +309,7 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
     }
     {
         s32 ang = (s16)(-0x4000 + entity->ext.deathWeapon.angle);
-        s32 q = 0x4000;
-        dx = Sin(ang + q) * 24;
+        dx = Sin(ang + 0x4000) * 24;
         dy = Sin(ang) * 24;
         {
             u16 a = entity->ext.deathWeapon.angle;
@@ -318,7 +317,7 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
                 a = (a << 16) + 0x80000000 >> 16;
             angle = (s16)a;
         }
-        dx += Sin(angle + q) << 4;
+        dx += Sin(angle + 0x4000) << 4;
         dy += Sin(angle) << 4;
     }
     HitBox_SetAttackRaw(entity, ((TO_PIXELS(dx) - 16) & 0xFF) + (((TO_PIXELS(dy) - 16) & 0xFF) << 8) + 0x20200000);
@@ -381,7 +380,7 @@ void DeathWeaponTrail_Update(struct EwramData_EntityData *entity)
 
 /**
  * @brief BCFC8 | One-shot effect drawn just above its owner (entity slot
- * unk_4F8, priority + 1).  State 0 loads graphics sDeathGfx /
+ * ownerIndex, priority + 1).  State 0 loads graphics sDeathGfx /
  * sDeathPalette / sDeathSpriteSheet (palette 2), plays animation subState and
  * starts a 12-frame counter (timer) with drawSkip = 1; at 8 it sets
  * objMode = 1 and clears drawSkip, at 4 sets drawSkip again, and at 0 (or
@@ -497,7 +496,7 @@ void DeathIntroEffect_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief BD20C | Sprite used as OBJ window, owned by entity slot unk_4F8.
+ * @brief BD20C | Sprite used as OBJ window, owned by entity slot ownerIndex.
  * Keeps DISPCNT bit 15 set every frame.  State 0 sets WINOUT to 0x2F3F,
  * loads the graphics (sCommonObjectGfx / sCommonObjectSpriteSheet, palette 6), priority
  * 0x12, frame 0x3F, draw callback Sprite_DrawEntity, objMode = 2 and places
@@ -509,7 +508,7 @@ void DeathFloatingWeaponWindow_Update(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *owner = &gEwramData->entityData[(u8)entity->ext.deathHelper.ownerIndex];
     s32 slot;
 
-    gUnk_03002CB0.dispCnt |= 0x8000; /* OBJ window on */
+    gIwramData.dispCnt |= 0x8000; /* OBJ window on */
     switch (entity->state)
     {
     case 0:
@@ -532,8 +531,8 @@ void DeathFloatingWeaponWindow_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief BD2D0 | Attached hitbox: the owner is entity slot unk_4F8 (byte).
- * Deleted as soon as the owner's HP (hp) drops to 0.  State 0 registers
+ * @brief BD2D0 | Attached hitbox: the owner is entity slot ownerIndex (byte).
+ * Deleted as soon as the owner's HP drops to 0.  State 0 registers
  * box slot 8 with callback DeathFloatingWeaponHitBox_OnHit (Hit_Enable) and sets bit 1 of
  * flags; state 1 follows the owner's position, copies its current box
  * (Hit_GetEntityBoxes) with HitBox_SetBodyRaw and runs the collision check
@@ -759,7 +758,7 @@ void DeathFloatingWeapon_Update(struct EwramData_EntityData *entity)
         return;
     }
 
-    if ((u8)(entity->state - 2) <= 4)
+    if (entity->state >= 2 && entity->state <= 6)
     {
         if (++entity->subState == 3)
         {
@@ -809,8 +808,7 @@ void DeathFloatingWeapon_Update(struct EwramData_EntityData *entity)
  * the player, accelerating, until it is hit or its parent finishes. */
 void DeathBlade_Update(struct EwramData_EntityData *entity)
 {
-    struct EwramData **ew = &gEwramData;
-    struct EwramData_EntityData *parent = &(*ew)->entityData[(u8)entity->ext.deathHelper.ownerIndex];
+    struct EwramData_EntityData *parent = &gEwramData->entityData[(u8)entity->ext.deathHelper.ownerIndex];
     struct HitResult res;
     u16 slot;
     s16 angle;
@@ -832,8 +830,8 @@ void DeathBlade_Update(struct EwramData_EntityData *entity)
         entity->attack = parent->attack * 7 / 10;
         entity->hp = 1;
         Hit_Enable(entity, 10, Enemy_OnContactMask1, DeathBlade_OnHit);
-        HitBox_SetBodyRaw(entity, 0x1010F8F8);
-        HitBox_SetAttackRaw(entity, 0x1010F8F8);
+        HitBox_SetBodyRaw(entity, HITBOX(-8, -8, 16, 16));
+        HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
         entity->hit.flags |= HIT_NO_ATTACK;
         entity->affineIndex = slot;
         entity->affine = 1;
@@ -906,8 +904,7 @@ void DeathBlade_Update(struct EwramData_EntityData *entity)
  * shrinks along a sine while throwing debris; hits during frames 15..17. */
 void DeathPillar_Update(struct EwramData_EntityData *entity)
 {
-    struct EwramData **ew = &gEwramData;
-    struct EwramData_EntityData *parent = &(*ew)->entityData[(u8)entity->ext.deathHelper.ownerIndex];
+    struct EwramData_EntityData *parent = &gEwramData->entityData[(u8)entity->ext.deathHelper.ownerIndex];
     struct HitResult res;
     u16 slot;
 
@@ -925,7 +922,7 @@ void DeathPillar_Update(struct EwramData_EntityData *entity)
             EntityDelete(entity);
             return;
         }
-        entity->posX.whole = (*ew)->playerState.player->posX.whole;
+        entity->posX.whole = gEwramData->playerState.player->posX.whole;
         entity->posY.part16.integer = 0x90;
         entity->attack = parent->attack + (parent->attack >> 2);
         entity->hp = 1;
@@ -936,7 +933,7 @@ void DeathPillar_Update(struct EwramData_EntityData *entity)
         Anim_Update(entity);
         entity->ext.deathPillar.scaleX = 0x1000;
         Hit_Enable(entity, 8, DeathPillar_DamagePlayerOnContact, 0);
-        HitBox_SetAttackRaw(entity, 0x800880FC);
+        HitBox_SetAttackRaw(entity, HITBOX(-4, -128, 8, 128));
         entity->hit.flags |= HIT_NO_DAMAGE;
         PlaySong(0x11F);
         entity->state = 1;
@@ -963,7 +960,7 @@ void DeathPillar_Update(struct EwramData_EntityData *entity)
         }
         if (entity->timer == 0)
             goto destroy;
-        if ((u8)(entity->timer - 0xF) <= 2)
+        if (entity->timer >= 0xF && entity->timer <= 0x11)
             Hit_CheckWithPlayer(&res, entity);
         entity->timer--;
         break;
@@ -1031,7 +1028,7 @@ void DeathRewardEffect_Update(struct EwramData_EntityData *entity)
             entity->timer--;
             break;
         }
-        SoulPickup_SpawnFromEnemyDefinition((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer, 0x6B, 1);
+        SoulPickup_SpawnFromEnemyDefinition((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer, ENEMY_ID_DEATH, 1);
         BossRecoveryPickup_SpawnWide((s16)entity->posX.part16.integer, 0x20, 1, 0x60, 1);
         entity->state = 3;
         break;
@@ -1235,7 +1232,7 @@ void Death_UpdateIntro(struct EwramData_EntityData *entity)
         break;
     }
     }
-    if ((u8)(entity->subState - 1) <= 1)
+    if (entity->subState == 1 || entity->subState == 2)
     {
         s32 input = 0;
         if ((s16)(ew = gEwramData)->playerState.player->posX.part16.integer + (s16)((&ew->bgInfo[1]))->xPos.part16.integer > 0x7F)
@@ -1397,7 +1394,7 @@ void Death_UpdateFirstPhase(struct EwramData_EntityData *e)
 /**
  * @brief Transition state (2): move toward the center position, animate and
  * create the primary and mirrored weapon instances at animation step 0x30.
- * Enter hover state 3 when the animation finishes.
+ * Enter hover state DEATH_STATE_HOVER when the animation finishes.
  */
 void Death_UpdateWeaponTransition(struct EwramData_EntityData *entity)
 {
@@ -1442,20 +1439,17 @@ void Death_UpdateWeaponTransition(struct EwramData_EntityData *entity)
             entity->subState = 2;
             break;
         case 2:
-            {
-            s16 mask = -1;
-            if ((u16)(*(u16 *)&entity->animStep & mask) == 0x25)
+            if (entity->animStep == 37 && entity->animTimer == 0)
                 PlaySong(0x124);
-            if ((u16)(*(u16 *)&entity->animStep & mask) == 0x2B)
+            if (entity->animStep == 43 && entity->animTimer == 0)
                 PlaySong(0x124);
-            if ((u16)(*(u16 *)&entity->animStep & mask) == 0x30)
+            if (entity->animStep == 48 && entity->animTimer == 0)
             {
                 PlaySong(0x124);
                 a = Death_CreateHelper(entity, DeathWeapon_Update);
                 b = Death_CreateHelper(entity, DeathWeapon_Update);
                 b->ext.deathWeapon.primaryIndex = ENTITY_INDEX(a);
                 b->ext.deathWeapon.mirror = 1;
-            }
             }
             if (entity->animFlags & 4)
             {
@@ -1803,7 +1797,7 @@ void Death_UpdateThrowAttack(struct EwramData_EntityData *entity)
 /**
  * @brief Wall attack state (6): play animation 0x19 and set weapon flag
  * 0x10. Wait for the animation and for the weapon wall-traversal helper
- * to clear that flag, then return to hover state 3.
+ * to clear that flag, then return to hover state DEATH_STATE_HOVER.
  */
 void Death_UpdateWallAttack(struct EwramData_EntityData *entity)
 {
@@ -1907,10 +1901,10 @@ s32 Death_UpdateDeath(struct EwramData_EntityData *entity)
 /**
  * @brief BF2E8 | Death create: the boss version (spawnParam0) is deleted once
  * beaten (bossEventFlags bit 1) unless in the boss rush mode; sprite layer
- * 0x13, animation 1, child DeathOverlay_Update; bestiary preview gives state 8;
+ * 0x13, animation 1, child DeathOverlay_Update; bestiary preview gives state DEATH_STATE_ANIM_ONLY;
  * otherwise box slot 8 (Hit_EnableContact) with box 0x3230CEE8, boxes off; the
- * boss version starts in state 0 at room position (128, 32) on screen with song
- * 0x1010 and child DeathIntroEffect_Update, else state 1 with song 0x10; HP
+ * boss version starts in state DEATH_STATE_INTRO at room position (128, 32) on screen with song
+ * 0x1010 and child DeathIntroEffect_Update, else state DEATH_STATE_FIRST_PHASE with song 0x10; HP
  * 0x98C, child DeathFloatingWeapon_Update and the boss HP bar.
  */
 void EnemyDeathCreate(struct EwramData_EntityData *entity)
@@ -1942,8 +1936,8 @@ void EnemyDeathCreate(struct EwramData_EntityData *entity)
         return;
     }
     Hit_EnableContact(entity, 8, Enemy_OnContact, Death_OnHit);
-    HitBox_SetBodyRaw(entity, 0x3230CEE8);
-    HitBox_SetAttackRaw(entity, 0x3230CEE8);
+    HitBox_SetBodyRaw(entity, HITBOX(-24, -50, 48, 50));
+    HitBox_SetAttackRaw(entity, HITBOX(-24, -50, 48, 50));
     entity->hit.flags |= HIT_NO_DAMAGE;
     entity->hit.flags |= HIT_NO_ATTACK;
     if (entity->spawnParam0 != 0)

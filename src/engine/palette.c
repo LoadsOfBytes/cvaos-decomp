@@ -1254,9 +1254,8 @@ s32 ObjTiles_GetSlotTile(s32 slot)
     s32 tileStride;
     s32 lowBitMask;
 
-    /* OBJ_TILES_BITMAP contributes a tile-number offset of 0x200. Retain the
-     * sign-propagation expression for the original instruction sequence. */
-    tileNumber = (-(OBJ_TILES_BITMAP & gEwramData->objTileFlags) >> 0x1F) & 0x200;
+    /* Bitmap OBJ modes only have the upper half of the OBJ tiles. */
+    tileNumber = (OBJ_TILES_BITMAP & gEwramData->objTileFlags) ? 0x200 : 0;
     tileStride = 0x40;
     /* This mask is used by both shifted-bit comparisons below. Keeping
      * it in a local prevents agbcc from folding == 1 into a zero test. */

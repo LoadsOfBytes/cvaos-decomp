@@ -58,7 +58,7 @@ void MenuText_ClearAndPrint(s32 index)
 }
 
 /**
- * @brief Clear the menu page cursor bytes unk_4F7..unk_4FB.
+ * @brief Clear the menu page cursor bytes unk_4F7..item.
  */
 void MenuPage_Reset(struct EwramData_EntityData *entity)
 {
@@ -190,7 +190,7 @@ void PauseMenu_Enter(struct GameState *gameState)
     ObjGfx_SaveState();
     ItemIconCache_Save();
     Palette_SaveState();
-    gUnk_03002CB0.dispCnt &= ~0x2000;
+    gIwramData.dispCnt &= ~0x2000;
     gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 3;
     gDisplayRegisters.bldCnt = 0xFF;
     gEwramData->startPauseEnabled = 0;
@@ -291,7 +291,7 @@ void PauseMenu_LoadGraphics(void)
     Gfx_CopyResource(c, (void *)(VRAM_BASE + 0xA000), 0);
     gDisplayRegisters.bgCnt[0] = 0x1C04;
     gDisplayRegisters.bgCnt[1] = 0x1D00;
-    gUnk_03002CB0.dispCnt &= 0x13FF;
+    gIwramData.dispCnt &= 0x13FF;
     MenuCursor_LoadGraphics(&gEwramData->entityData[18]);
     Cursor_StartAnimation();
 }
@@ -462,7 +462,7 @@ s32 PauseMenu_Update(struct GameState *gameState)
         ret = 1;
         break;
     }
-    if ((u8)(gEwramData->pauseMenuPage - 1) <= 1)
+    if (gEwramData->pauseMenuPage >= 1 && gEwramData->pauseMenuPage <= 2)
     {
         MenuItemIcon_Draw();
         MenuSlotIcons_Draw();
@@ -496,7 +496,7 @@ void PauseMenu_Exit(void)
     ItemIconCache_Restore();
     ObjGfx_RestoreState();
     ObjAffine_RestoreState();
-    gUnk_03002CB0.dispCnt = 0;
+    gIwramData.dispCnt = 0;
     Room_LoadGraphics(room);
     Room_LoadPalettes(room);
     Display_RestoreState();
@@ -568,7 +568,7 @@ void PauseMenu_DrawPageList(void)
 /**
  * @brief 47CC8 | Draw the list scroll arrows of entity at x 8 (frame 0x18):
  * the up arrow at y 0x54 when unk_4FA (presumably the first shown row) is
- * not 0, the down arrow (flipped) at y 0x6C when unk_4F8 (row count?)
+ * not 0, the down arrow (flipped) at y 0x6C when bytes (row count?)
  * > unk_4FA + 8.
  */
 void MenuCursor_DrawScrollArrows(struct EwramData_EntityData *entity)
@@ -637,7 +637,6 @@ void ButtonConfigMenu_DrawCursor(struct PlayerStatus *menu, struct EwramData_Ent
     u32 t = gEwramData->frameCounter >> 1;
     s32 jitter;
     s32 i;
-    s32 y;
 
     if (t & 8)
         jitter = 3 - (t & 7);
@@ -658,7 +657,7 @@ void ButtonConfigMenu_DrawCursor(struct PlayerStatus *menu, struct EwramData_Ent
 
 /**
  * @brief 47E6C | Draw entity as the cursor for mode subState: 1 = two
- * columns 128 px apart by bit 0 of unk_4FA, row unk_4F9; 2 = as
+ * columns 128 px apart by bit 0 of top, row unk_4F9; 2 = as
  * ItemMenu_DrawCursor with the scroll arrows.
  */
 void BestiaryMenu_DrawCursor(struct PlayerStatus *menu, struct EwramData_EntityData *entity)
@@ -701,7 +700,7 @@ void BestiaryMenu_DrawCursor(struct PlayerStatus *menu, struct EwramData_EntityD
 }
 
 /**
- * @brief 47F34 | Load the language dependent graphics set into unk_4F5 and set
+ * @brief 47F34 | Load the language dependent graphics set into gfxSlot and set
  * up five ObjPalette_LoadRange entries (1, k) = 10..14 of sMenuCursorPalette.
  */
 void MenuCursor_LoadGraphics(struct EwramData_EntityData *entity)
@@ -1172,7 +1171,7 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
 
 /**
  * @brief 486E0 | Set the direction byte 0x51D to dir (-1 or 1) and
- * point unk_4F6 and the rotation step that way (negative for -1); in state 3 a
+ * point unusedSpin and the rotation step that way (negative for -1); in state 3 a
  * change of a set direction marks byte 0x51C. Next state.
  */
 void SoulTypeSelector_SetDirection(struct EwramData_EntityData *entity, s8 dir)

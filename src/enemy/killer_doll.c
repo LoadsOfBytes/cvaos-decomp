@@ -99,21 +99,19 @@ s32 KillerDoll_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Clear velocity and acceleration, snap to ground and enter state 1 with
+ * @brief Clear velocity and acceleration, snap to ground and enter state KILLER_DOLL_STATE_ACTIVE with
  * three randomized behavior countdowns.
  */
 void KillerDoll_ResetActive(struct EwramData_EntityData *entity)
 {
-    s32 zero = 0;
-
-    entity->accelX.whole = zero;
-    entity->velX.whole = zero;
-    entity->accelY.whole = zero;
-    entity->velY.whole = zero;
+    entity->accelX.whole = 0;
+    entity->velX.whole = 0;
+    entity->accelY.whole = 0;
+    entity->velY.whole = 0;
     Entity_SnapToGround(entity);
     entity->state = KILLER_DOLL_STATE_ACTIVE;
-    entity->stage = zero;
-    entity->subState = zero;
+    entity->stage = 0;
+    entity->subState = 0;
     entity->ext.killerDoll.lungeTimer = (RandomNumberGenerator() % 0x800) + 0x80;
     entity->ext.killerDoll.turnTimer = (RandomNumberGenerator() % 0x100) + 0x20;
     entity->ext.killerDoll.restTimer = (RandomNumberGenerator() % 0x200) + 0x100;
@@ -553,11 +551,9 @@ void KillerDoll_ResolveMovementBounds(struct EwramData_EntityData *entity)
     s32 outside;
     s32 outsideY;
     s32 correction;
-    struct EwramData **state;
 
     GetEntityRoomYPositionIntegerWide(entity);
-    state = &gEwramData;
-    size = ((u8 *)(*state)->bgInfo[1].pBgMetadata)[0];
+    size = ((u8 *)gEwramData->bgInfo[1].pBgMetadata)[0];
     tile = GetEntityRoomXPositionIntegerWide(entity) / 8;
     limit = 30;
     if (size != 1)
@@ -585,8 +581,7 @@ void KillerDoll_ResolveMovementBounds(struct EwramData_EntityData *entity)
     }
 
     GetEntityRoomXPositionIntegerWide(entity);
-    state = &gEwramData;
-    size = ((u8 *)(*state)->bgInfo[1].pBgMetadata)[1];
+    size = ((u8 *)gEwramData->bgInfo[1].pBgMetadata)[1];
     tile = GetEntityRoomYPositionIntegerWide(entity) / 8;
     limit = 26;
     if (size != 1)

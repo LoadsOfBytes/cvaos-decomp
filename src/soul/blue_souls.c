@@ -106,13 +106,13 @@ void BlueSoul_ReleaseActiveResources(struct EwramData_EntityData *entity)
         ObjGfx_Unload(gEwramData->playerState.blueSoulGfx);
         gEwramData->playerState.blueSoulGfx = -1;
     }
-    gEwramData->playerStatus.soulStateFlags &= ~0x3F00;
-    gEwramData->playerState.player->ext.player.actionFlags &= ~0x200;
+    gEwramData->playerStatus.soulStateFlags &= ~SOUL_STATE_BLUE_SOUL_MASK;
+    gEwramData->playerState.player->ext.player.actionFlags &= ~PLAYER_ACTION_BLUE_SOUL;
 }
 
 /**
- * @brief 2DE5C | Whether an active blue soul ends this frame: every unk_504
- * frames (counter unk_506) it costs 1 MP and ends at 0 MP; a hold-type soul
+ * @brief 2DE5C | Whether an active blue soul ends this frame: every mpInterval
+ * frames (counter mpCounter) it costs 1 MP and ends at 0 MP; a hold-type soul
  * (info activationFlags bit 1 clear) ends when the guardian button is released, a
  * toggle-type one when it is pressed again after the first state; also ends
  * when stateFlags bit 0 is set without bit 8. Sets roomActive;
@@ -201,8 +201,8 @@ s32 BlueSoul_CheckEndCondition(struct EwramData_EntityData *entity)
 /**
  * @brief 2DFF0 | For Soma (currentCharacter 0): delete all active blue soul
  * entities (releasing their affine slots as BlueSoul_DeleteEntity), then
- * Sound_StopTracked(0x9C), clear soulStateFlags bits 8-13 and the player's
- * unk_4F4 bit 9, and free the blue soul graphics blueSoulGfx.
+ * Sound_StopTracked(0x9C), clear SOUL_STATE_BLUE_SOUL_MASK and the player's
+ * PLAYER_ACTION_BLUE_SOUL, and free the blue soul graphics blueSoulGfx.
  */
 void BlueSoul_StopAll(void)
 {
@@ -222,8 +222,8 @@ void BlueSoul_StopAll(void)
         }
     }
     Sound_StopTracked(0x9C);
-    gEwramData->playerStatus.soulStateFlags &= ~0x3F00;
-    gEwramData->playerState.player->ext.player.actionFlags &= ~0x200;
+    gEwramData->playerStatus.soulStateFlags &= ~SOUL_STATE_BLUE_SOUL_MASK;
+    gEwramData->playerState.player->ext.player.actionFlags &= ~PLAYER_ACTION_BLUE_SOUL;
     if (gEwramData->playerState.blueSoulGfx != -1)
     {
         ObjGfx_Unload(gEwramData->playerState.blueSoulGfx);
@@ -243,7 +243,7 @@ static inline u8 GetBlueSoulId(void)
  * @brief Activate the equipped blue soul when its button is held (or newly
  * pressed for trigger-type souls), no blue-soul entity is active, the
  * scene permits it and MP exceeds maxMP / 128. Create and register the
- * soul entity and set player flag 0x200.
+ * soul entity and set PLAYER_ACTION_BLUE_SOUL.
  */
 void Soma_HandleBlueSoulInput(struct EwramData_EntityData *entity)
 {
@@ -253,7 +253,7 @@ void Soma_HandleBlueSoulInput(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *soul;
     u16 button;
 
-    if (ew->playerState.actionLockFlags & 0x200)
+    if (ew->playerState.actionLockFlags & ACTION_LOCK_BLUE_SOUL)
         return;
     if ((ew->gameState.gameFlagsTail[0] & 0x200000) && ew->playerStatus.equippedBlueSoul > 3)
         return;
@@ -285,7 +285,7 @@ void Soma_HandleBlueSoulInput(struct EwramData_EntityData *entity)
     soul->ext.blueSoul.slot = (u32)active;
     soul->ext.blueSoul.value = info->effectValue;
     soul->ext.blueSoul.mpInterval = 60 / info->mpPerSecond;
-    entity->ext.player.actionFlags |= 0x200;
+    entity->ext.player.actionFlags |= PLAYER_ACTION_BLUE_SOUL;
 }
 
 /* Update the attack box when animation advances to another sprite frame. */
@@ -373,7 +373,7 @@ void SkillFlyingArmorUse(struct EwramData_EntityData *entity)
             particle->accelY.whole = -particle->velY.whole / 64 + r;
         }
     }
-    gEwramData->playerStatus.soulStateFlags |= 0x100;
+    gEwramData->playerStatus.soulStateFlags |= SOUL_STATE_SLOW_FALL;
 }
 
 void SkillBlackPantherUse(struct EwramData_EntityData *entity)
@@ -390,7 +390,7 @@ void SkillBlackPantherUse(struct EwramData_EntityData *entity)
     case 0:
         entity->scrollWithBg = 1;
         Hit_Enable(entity, 6, 0, 0);
-        HitBox_SetAttackRaw(entity, 0x3030D8F4);
+        HitBox_SetAttackRaw(entity, HITBOX(-12, -40, 48, 48));
         entity->hit.flags |= HIT_NO_DAMAGE;
         Hit_SetTimerOverride(2, 0x3C);
         {
@@ -462,7 +462,7 @@ void SkillCagnazzoUse(struct EwramData_EntityData *entity)
         entity->scrollWithBg = 1;
         entity->state++;
         Hit_Enable(entity, 6, 0, 0);
-        HitBox_SetAttackRaw(entity, 0x1414050A);
+        HitBox_SetAttackRaw(entity, HITBOX(10, 5, 20, 20));
         entity->hit.flags |= HIT_NO_DAMAGE;
         Hit_SetTimerOverride(2, 0x14);
         PlaySong(0x1AA);
@@ -500,7 +500,7 @@ void SkillBonePillarProjectileUpdate(struct EwramData_EntityData *entity)
             entity->spriteLayer = 0xD;
             entity->drawFunc = Sprite_DrawEntity;
             Hit_Enable(entity, 6, NULL, 0);
-            HitBox_SetAttackRaw(entity, 0x1414F6F6);
+            HitBox_SetAttackRaw(entity, HITBOX(-10, -10, 20, 20));
             entity->hit.flags |= HIT_NO_DAMAGE;
             entity->timer = 0x1A;
             entity->scrollWithBg = 1;
@@ -538,7 +538,7 @@ static inline void LoadGfx(struct EwramData_EntityData *entity, u8 paletteSlot, 
 
 /**
  * @brief 2E730 | Bone Pillar blue soul (ends via BlueSoul_ShouldEnd or when the
- * caster leaves the 0x100000 state of unk_4F4 & 0x1001A2): graphics
+ * caster leaves the ground, attacks or is hurt): graphics
  * sSkillBonePillarGfx / sSkillBonePillarPalette /
  * sSkillBonePillarProjectileSpriteSheet (slot 3), hidden,
  * Hit_SetTimerOverride(2, 15), skillBaseAttack/skillAttackAttributes = 0x14 /
@@ -546,7 +546,7 @@ static inline void LoadGfx(struct EwramData_EntityData *entity, u8 paletteSlot, 
  * px in front of and 28 px above the caster and every 5 frames throws a
  * SkillBonePillarProjectileUpdate bone (song 0x91 on throw 0 and 50 % on throw
  * 2 of 5) with speed 0x18000 + caster velX, deceleration 0x400 and vertical
- * speed sSkillProjectileLaunchVelocities[unk_50A] + 0x14000 (unk_50A cycles
+ * speed sSkillProjectileLaunchVelocities[shot] + 0x14000 (shot cycles
  * 0..2).
  */
 void SkillBonePillarUse(struct EwramData_EntityData *entity)
@@ -558,13 +558,14 @@ void SkillBonePillarUse(struct EwramData_EntityData *entity)
         EntityDelete(entity);
         return;
     }
-    if ((parent->ext.player.actionFlags & 0x1001A2) != 0x100000)
+    if ((parent->ext.player.actionFlags & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_HURT
+        | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_ON_GROUND)) != PLAYER_ACTION_ON_GROUND)
     {
         BlueSoul_ReleaseActiveResources(entity);
         EntityDelete(entity);
         return;
     }
-    gEwramData->playerState.actionLockFlags |= 0x820;
+    gEwramData->playerState.actionLockFlags |= ACTION_LOCK_HORIZONTAL_MOVE | ACTION_LOCK_ANIMATION;
     switch (entity->state)
     {
     case 0:
@@ -584,7 +585,7 @@ void SkillBonePillarUse(struct EwramData_EntityData *entity)
         }
         gEwramData->playerState.player->state = 0xA;
         Anim_StartIndexed(gEwramData->playerState.player, 0x35, 3, 1);
-        parent->ext.player.actionFlags &= 0xEFFFFBFF;
+        parent->ext.player.actionFlags &= ~(PLAYER_ACTION_CROUCHING | PLAYER_ACTION_BACKDASHING);
         entity->state++;
     case 1:
         Follow(entity, parent, 0x10, -0x1C);
@@ -713,10 +714,10 @@ void SkillAluraUneUse(struct EwramData_EntityData *entity)
 /**
  * @brief 2EB84 | Giant Bat blue soul (bat transformation; ends via
  * BlueSoul_ShouldEnd, or BlueSoul_ReleaseActiveResources while the player has
- * unk_4F4 & 0x10001A0): on start clamps the player's speed to +-0x40000, stops
+ * attack, red soul, damage or water): on start clamps the player's speed to +-0x40000, stops
  * its acceleration, song 0x8F; for 16 frames spawns Effect_CreateFromTable bats
  * (type 6) at random angles 16 px above the player. Keeps the player in state
- * 8, soulStateFlags bit 9 and actionLockFlags bits 0-1.
+ * 8, SOUL_STATE_BAT_FORM, ACTION_LOCK_WORLD_COLLISION and _WALL_PROBES.
  */
 void SkillGiantBatUse(struct EwramData_EntityData *entity)
 {
@@ -729,7 +730,8 @@ void SkillGiantBatUse(struct EwramData_EntityData *entity)
         EntityDelete(entity);
         return;
     }
-    if (PLAYER->ext.player.actionFlags & 0x010001A0)
+    if (PLAYER->ext.player.actionFlags & (PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_HURT | PLAYER_ACTION_RED_SOUL
+        | PLAYER_ACTION_TOUCHING_WATER))
     {
         BlueSoul_ReleaseActiveResources(entity);
         EntityDelete(entity);
@@ -747,7 +749,7 @@ void SkillGiantBatUse(struct EwramData_EntityData *entity)
             PLAYER->velY.whole = -0x40000;
         PLAYER->accelX.whole = 0;
         PLAYER->accelY.whole = 0;
-        PLAYER->ext.player.actionFlags &= ~0x20;
+        PLAYER->ext.player.actionFlags &= ~PLAYER_ACTION_WEAPON_ATTACK;
         PlaySong(0x8F);
         entity->state = 1;
         PLAYER->subState = 0;
@@ -775,8 +777,8 @@ void SkillGiantBatUse(struct EwramData_EntityData *entity)
         }
     }
     PLAYER->state = 8;
-    gEwramData->playerStatus.soulStateFlags |= 0x200;
-    gEwramData->playerState.actionLockFlags |= 3;
+    gEwramData->playerStatus.soulStateFlags |= SOUL_STATE_BAT_FORM;
+    gEwramData->playerState.actionLockFlags |= ACTION_LOCK_WORLD_COLLISION | ACTION_LOCK_WALL_PROBES;
 }
 
 /**
@@ -896,9 +898,9 @@ void PlayerAfterimage_Update(struct EwramData_EntityData *entity)
 /**
  * @brief 2EFB0 | Devil / Manticore / Curly blue soul (transformation; ends via
  * BlueSoul_ShouldEnd, or BlueSoul_ReleaseActiveResources while the player has
- * unk_4F4 & 0x81A2): follows the caster, keeps the player in state 9 and
- * soulStateFlags bit 12. State 0 stops the player and selects form
- * sBlueSoulInfo[equipped blue soul].unk_8 (player unk_50B); when the player
+ * airborne, attack, red soul, damage or low ceiling): follows the caster, keeps the player in state 9 and
+ * SOUL_STATE_TRANSFORMED. State 0 stops the player and selects form
+ * sBlueSoulInfo[equipped blue soul].unk_8 (player transformForm); when the player
  * reaches step 3 the form's entity (sBlueSoulForms) is spawned, box 0x4430C0E8
  * in slot 6, skillBaseAttack/skillAttackAttributes from the form, its song
  * (0x19F if Player_IsBossTargetLowHp) and a white flash.
@@ -917,7 +919,8 @@ void Skill_Devil_Manticore_Curly_Use(struct EwramData_EntityData *entity)
         return;
     }
     ctx = &gEwramData->playerState;
-    if (ctx->player->ext.player.actionFlags & 0x81A2)
+    if (ctx->player->ext.player.actionFlags & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_HURT
+        | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_LOW_CEILING))
     {
         BlueSoul_ReleaseActiveResources(entity);
         EntityDelete(entity);
@@ -929,7 +932,7 @@ void Skill_Devil_Manticore_Curly_Use(struct EwramData_EntityData *entity)
     case 0:
         ctx->player->accelX.whole = 0;
         ctx->player->accelY.whole = 0;
-        ctx->player->ext.player.actionFlags &= ~0x20;
+        ctx->player->ext.player.actionFlags &= ~PLAYER_ACTION_WEAPON_ATTACK;
         entity->state = 1;
         ctx->player->subState = 0;
         gEwramData->playerState.player->ext.player.transformForm = info->effectValue;
@@ -940,7 +943,7 @@ void Skill_Devil_Manticore_Curly_Use(struct EwramData_EntityData *entity)
             form = &sBlueSoulForms[info2->effectValue];
             BlueSoul_CreateEntity(parent, form->func);
             Hit_Enable(entity, 6, 0, 0);
-            HitBox_SetAttackRaw(entity, 0x4430C0E8);
+            HitBox_SetAttackRaw(entity, HITBOX(-24, -64, 48, 68));
             entity->hit.flags |= HIT_NO_DAMAGE;
             entity->hit.flags &= ~HIT_NO_ATTACK;
             Hit_SetTimerOverride(2, 0xF);
@@ -961,12 +964,12 @@ void Skill_Devil_Manticore_Curly_Use(struct EwramData_EntityData *entity)
     case 2:
         if (!BgPalette_GetPendingFades())
             BgPalette_StopColorFade();
-        gEwramData->playerState.actionLockFlags |= 0xE;
+        gEwramData->playerState.actionLockFlags |= ACTION_LOCK_WALL_PROBES | ACTION_LOCK_WALK | ACTION_LOCK_LANDING;
         entity->timer++;
         break;
     }
     gEwramData->playerState.player->state = 9;
-    gEwramData->playerStatus.soulStateFlags |= 0x1000;
+    gEwramData->playerStatus.soulStateFlags |= SOUL_STATE_TRANSFORMED;
 }
 
 static inline void SpawnBubble(struct EwramData_EntityData *entity, s32 type)
@@ -990,7 +993,7 @@ static inline void SpawnBubble(struct EwramData_EntityData *entity, s32 type)
 
 /**
  * @brief 2F1A4 | Sky Fish blue soul (ends via BlueSoul_CheckEndCondition or
- * caster state unk_4F4 & 0x1A2; not started while & 0x82): graphics
+ * caster airborne, attacking or hurt; not started while airborne or hurt): graphics
  * sSkillSkyFishGfx / sSkillSkyFishPalette / sSkillSkyFishSpriteSheet, song
  * 0x99. For 16 frames two Effect_CreateFromTable bubbles per frame at random
  * angles 40 px above, then the player takes animation 0x34 (actionLockFlags bit
@@ -1005,18 +1008,19 @@ void SkillSkyFishUse(struct EwramData_EntityData *entity)
     s16 *str = &gEwramData->playerState.currentStats[0];
 
     entity->roomActive = 1;
-    if ((u8)(entity->state - 1) <= 2)
+    if (entity->state >= 1 && entity->state <= 3)
     {
         if (BlueSoul_CheckEndCondition(entity))
             entity->state = 4;
-        if (parent->ext.player.actionFlags & 0x1A2)
+        if (parent->ext.player.actionFlags & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_HURT
+            | PLAYER_ACTION_RED_SOUL))
             entity->state = 4;
     }
     Follow(entity, parent, 0, 0);
     switch (entity->state)
     {
     case 0:
-        if (parent->ext.player.actionFlags & 0x82)
+        if (parent->ext.player.actionFlags & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_HURT))
         {
             BlueSoul_ReleaseActiveResources(entity);
             EntityDelete(entity);
@@ -1045,7 +1049,7 @@ void SkillSkyFishUse(struct EwramData_EntityData *entity)
             Anim_StartIndexed(entity, 0, 0, 1);
             entity->state = 2;
             entity->spawnParam0 = 1;
-            gEwramData->playerState.actionLockFlags |= 0x800;
+            gEwramData->playerState.actionLockFlags |= ACTION_LOCK_ANIMATION;
             Anim_StartIndexed(gEwramData->playerState.player, 0x34, 3, 0);
             PlaySong(0x1A8);
             break;
@@ -1053,7 +1057,7 @@ void SkillSkyFishUse(struct EwramData_EntityData *entity)
         entity->timer--;
         break;
     case 2:
-        gEwramData->playerState.actionLockFlags |= 0x800;
+        gEwramData->playerState.actionLockFlags |= ACTION_LOCK_ANIMATION;
         gEwramData->playerStatus.inputOverrides |= 1;
         if ((s16)(entity->spawnParam1 % 60) == 0)
             PlaySong(0x95);
@@ -1068,7 +1072,7 @@ void SkillSkyFishUse(struct EwramData_EntityData *entity)
         if (entity->spawnParam0 != 0)
         {
             entity->timer = 0xF0;
-            if (parent->ext.player.actionFlags & 0x20)
+            if (parent->ext.player.actionFlags & PLAYER_ACTION_WEAPON_ATTACK)
                 PlaySong(0x1A2);
         }
         else
@@ -1197,7 +1201,7 @@ void SkillWitchGiantGhostProjectileUpdate(struct EwramData_EntityData *entity)
     {
     case 0:
         Hit_Enable(entity, 6, BlueSoulProjectile_IgnoreContact, 0);
-        HitBox_SetAttackRaw(entity, 0x0808FCFC);
+        HitBox_SetAttackRaw(entity, HITBOX(-4, -4, 8, 8));
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->scrollWithBg = 1;
         entity->state++;
@@ -1242,13 +1246,13 @@ void SkillWitchGiantGhost_OnContact(struct EwramData_EntityData *entity, struct 
 }
 
 /**
- * @brief 2F96C | Witch / Giant Ghost blue soul (unk_500 = 0 / 1, ends via
+ * @brief 2F96C | Witch / Giant Ghost blue soul (value = 0 / 1, ends via
  * BlueSoul_CheckEndCondition): affine slot, box slot 7 with callback
  * SkillWitchGiantGhost_OnContact, Hit_SetTimerOverride(2, 10),
  * skillBaseAttack/skillAttackAttributes = 0x1E / 0x20. Witch: graphics
  * sSkillWitchGfx (layer 0xD, box 0x2010E010, song 0x97); Giant Ghost: graphics
  * sSkillGiantGhostGfx drawn by BlueSoul_DrawAlternatingLayer (layer 0xE, box
- * 0x2830D8E8, song 0x8D). Grows (scale unk_50C += 0x2000 up to 0x10000) at the
+ * 0x2830D8E8, song 0x8D). Grows (scale += 0x2000 up to 0x10000) at the
  * caster, then on the end shrinks by 0x2000 per frame and calls
  * BlueSoul_ReleaseActiveResources.
  */
@@ -1289,7 +1293,7 @@ void Skill_Witch_GiantGhost_Use(struct EwramData_EntityData *entity)
             entity->drawFunc = Sprite_DrawEntity;
             entity->spriteLayer = 0xD;
             Anim_StartIndexed(entity, 0, 0, 1);
-            HitBox_SetAttackRaw(entity, 0x2010E010);
+            HitBox_SetAttackRaw(entity, HITBOX(16, -32, 16, 32));
             PlaySong(0x97);
         }
         else
@@ -1301,7 +1305,7 @@ void Skill_Witch_GiantGhost_Use(struct EwramData_EntityData *entity)
             entity->drawFunc = BlueSoul_DrawAlternatingLayer;
             entity->spriteLayer = 0xE;
             Anim_StartIndexed(entity, 1, 0, 1);
-            HitBox_SetAttackRaw(entity, 0x2830D8E8);
+            HitBox_SetAttackRaw(entity, HITBOX(-24, -40, 48, 40));
             PlaySong(0x8D);
         }
         entity->affineIndex = slot;
@@ -1374,7 +1378,8 @@ void SkillFinalGuardUse(struct EwramData_EntityData *entity)
             EntityDelete(entity);
             return;
         }
-        if ((parent->ext.player.actionFlags & 0x1001A2) != 0x100000)
+        if ((parent->ext.player.actionFlags & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_HURT
+            | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_ON_GROUND)) != PLAYER_ACTION_ON_GROUND)
         {
             BlueSoul_ReleaseActiveResources(entity);
             EntityDelete(entity);
@@ -1392,20 +1397,21 @@ void SkillFinalGuardUse(struct EwramData_EntityData *entity)
         entity->scrollWithBg = 1;
         gEwramData->playerState.player->state = 10;
         Anim_StartIndexed(gEwramData->playerState.player, 0x35, 3, 1);
-        parent->ext.player.actionFlags &= 0xEFFFFBFF;
+        parent->ext.player.actionFlags &= ~(PLAYER_ACTION_CROUCHING | PLAYER_ACTION_BACKDASHING);
         PlaySong(0x1A7);
         entity->state++;
     case 1:
         entity->state++;
     default:
-        if ((parent->ext.player.actionFlags & 0x1001A2) != 0x100000)
+        if ((parent->ext.player.actionFlags & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_HURT
+            | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_ON_GROUND)) != PLAYER_ACTION_ON_GROUND)
         {
             BlueSoul_ReleaseActiveResources(entity);
             EntityDelete(entity);
             return;
         }
-        gEwramData->playerStatus.soulStateFlags |= 0x2000;
-        gEwramData->playerState.actionLockFlags |= 0x820;
+        gEwramData->playerStatus.soulStateFlags |= SOUL_STATE_INVINCIBLE;
+        gEwramData->playerState.actionLockFlags |= ACTION_LOCK_HORIZONTAL_MOVE | ACTION_LOCK_ANIMATION;
         FollowParent3(entity, parent, 0, 0);
         Anim_Update(entity);
     }
@@ -1440,7 +1446,7 @@ void SkillBuerOrbitUpdate(struct EwramData_EntityData *entity)
         entity->drawFunc = Sprite_DrawEntity;
         entity->scrollWithBg = 1;
         Hit_Enable(entity, 6, 0, 0);
-        HitBox_SetAttackRaw(entity, 0x1414F6F6);
+        HitBox_SetAttackRaw(entity, HITBOX(-10, -10, 20, 20));
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->state++;
     case 1:
@@ -1474,7 +1480,7 @@ void SkillBuerOrbitUpdate(struct EwramData_EntityData *entity)
  * 2, two orbiting children SkillBuerOrbitUpdate (angles 0 and 0x8000, speed
  * 0x200 against the caster's facing), songs 0x1A5 and 0x92; follows the caster
  * with a vertical offset (velY) moving towards -20 px, or -8 px while the
- * caster has unk_4F4 bit 10, while spawnParam0 counts up to 28; on ending
+ * caster is crouching, while spawnParam0 counts up to 28; on ending
  * spawnParam0 counts down by 2 per frame, then BlueSoul_ReleaseActiveResources
  * and delete.
  */
@@ -1527,7 +1533,7 @@ void SkillBuerUse(struct EwramData_EntityData *entity)
             SIZE(entity)++;
         entity->posX.part16.integer = parent->posX.part16.integer;
         entity->posY.part16.integer = parent->posY.part16.integer + entity->velY.part16.integer;
-        if (parent->ext.player.actionFlags & 0x400)
+        if (parent->ext.player.actionFlags & PLAYER_ACTION_CROUCHING)
         {
             if (entity->velY.whole < -0x80000)
                 entity->velY.whole += 0x4000;
@@ -1590,9 +1596,8 @@ void SkillPersephoneUse(struct EwramData_EntityData *entity)
         Hit_SetTimerOverride(2, 0x14);
         {
             u16 a = 0xA;
-            u16 b = 0;
             gEwramData->playerState.skillBaseAttack = a;
-            gEwramData->playerState.skillAttackAttributes = b;
+            gEwramData->playerState.skillAttackAttributes = 0;
         }
         entity->state++;
         Sound_PlayTrackedIfAbsent(0x9C);
@@ -1691,7 +1696,7 @@ void SkillDeathSickleUpdate(struct EwramData_EntityData *entity)
         else
             entity->state = r;
         Hit_Enable(entity, 6, 0, 0);
-        HitBox_SetAttackRaw(entity, 0x1010F8F8);
+        HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->timer = 0x40;
         break;
@@ -1802,7 +1807,7 @@ void SkillCreakingSkullHitBoxUpdate(struct EwramData_EntityData *entity)
     if (entity->state == 0)
     {
         Hit_Enable(entity, 6, 0, 0);
-        HitBox_SetAttackRaw(entity, 0x2020F0F0);
+        HitBox_SetAttackRaw(entity, HITBOX(-16, -16, 32, 32));
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->state++;
         entity->scrollWithBg = 1;
@@ -2060,7 +2065,8 @@ void SkillMedusaHeadUse(struct EwramData_EntityData *entity)
     s32 velocity;
     if (entity->state == 0)
     {
-        if ((parent->ext.player.actionFlags & 0x01008082) != 2)
+        if ((parent->ext.player.actionFlags & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_HURT | PLAYER_ACTION_LOW_CEILING
+            | PLAYER_ACTION_TOUCHING_WATER)) != PLAYER_ACTION_AIRBORNE)
         {
             BlueSoul_ReleaseActiveResources(entity);
             EntityDelete(entity);
@@ -2082,7 +2088,8 @@ void SkillMedusaHeadUse(struct EwramData_EntityData *entity)
         EntityDelete(entity);
         return;
     }
-    if ((parent->ext.player.actionFlags & 0x01008082) != 2)
+    if ((parent->ext.player.actionFlags & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_HURT | PLAYER_ACTION_LOW_CEILING
+        | PLAYER_ACTION_TOUCHING_WATER)) != PLAYER_ACTION_AIRBORNE)
     {
         parent->velY.whole = entity->velY.whole;
         parent->accelY.whole = entity->accelY.whole;
@@ -2090,7 +2097,7 @@ void SkillMedusaHeadUse(struct EwramData_EntityData *entity)
         EntityDelete(entity);
         return;
     }
-    gEwramData->playerState.actionLockFlags |= 0x20;
+    gEwramData->playerState.actionLockFlags |= ACTION_LOCK_HORIZONTAL_MOVE;
     gEwramData->playerState.player->velY.whole = done;
     gEwramData->playerState.player->accelY.whole = done;
 }
@@ -2110,7 +2117,7 @@ void SkillCatoblepasProjectileUpdate(struct EwramData_EntityData *entity)
             entity->spriteLayer = 0xD;
             entity->drawFunc = Sprite_DrawEntity;
             Hit_Enable(entity, 6, NULL, 0);
-            HitBox_SetAttackRaw(entity, 0x1414F6F6);
+            HitBox_SetAttackRaw(entity, HITBOX(-10, -10, 20, 20));
             entity->hit.flags |= HIT_NO_DAMAGE;
             entity->timer = 0x1A;
             entity->scrollWithBg = 1;
@@ -2135,7 +2142,7 @@ void SkillCatoblepasProjectileUpdate(struct EwramData_EntityData *entity)
  * skillBaseAttack/skillAttackAttributes = 10 / 0x100. Every 5 frames breathes a
  * SkillCatoblepasProjectileUpdate projectile (song 0x8E every other one) at the
  * head, speed 0x18000 + caster velX, deceleration 0x400, vertical speed
- * sSkillProjectileLaunchVelocities[unk_50A] + 0x8000 and vertical acceleration
+ * sSkillProjectileLaunchVelocities[shotIndex] + 0x8000 and vertical acceleration
  * 0x200.
  */
 void SkillCatoblepasUse(struct EwramData_EntityData *entity)
@@ -2147,13 +2154,14 @@ void SkillCatoblepasUse(struct EwramData_EntityData *entity)
         EntityDelete(entity);
         return;
     }
-    if ((parent->ext.player.actionFlags & 0x1001A2) != 0x100000)
+    if ((parent->ext.player.actionFlags & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_HURT
+        | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_ON_GROUND)) != PLAYER_ACTION_ON_GROUND)
     {
         BlueSoul_ReleaseActiveResources(entity);
         EntityDelete(entity);
         return;
     }
-    gEwramData->playerState.actionLockFlags |= 0x820;
+    gEwramData->playerState.actionLockFlags |= ACTION_LOCK_HORIZONTAL_MOVE | ACTION_LOCK_ANIMATION;
     switch (entity->state)
     {
     case 0:
@@ -2173,7 +2181,7 @@ void SkillCatoblepasUse(struct EwramData_EntityData *entity)
         }
         gEwramData->playerState.player->state = 0xA;
         Anim_StartIndexed(gEwramData->playerState.player, 0x35, 3, 1);
-        parent->ext.player.actionFlags &= 0xEFFFFBFF;
+        parent->ext.player.actionFlags &= ~(PLAYER_ACTION_CROUCHING | PLAYER_ACTION_BACKDASHING);
         entity->state++;
     case 1:
         Follow(entity, parent, 0x10, -0x1C);
@@ -2675,9 +2683,8 @@ void SkillBigGolemUse(struct EwramData_EntityData *entity)
         Hit_SetTimerOverride(2, 0x3C);
         {
             u16 a = 0x1E;
-            u16 b = 0;
             gEwramData->playerState.skillBaseAttack = a;
-            gEwramData->playerState.skillAttackAttributes = b;
+            gEwramData->playerState.skillAttackAttributes = 0;
         }
         PlaySong(0x1A6);
     case 1:
@@ -2703,7 +2710,7 @@ void SkillBigGolemUse(struct EwramData_EntityData *entity)
         }
         break;
     case 3:
-        if (*(u16 *)&entity->animStep == 4)
+        if (entity->animStep == 4 && entity->animTimer == 0)
             PlaySong(0xC5);
         if (entity->animFlags & 4)
         {
@@ -2832,7 +2839,7 @@ void PersephoneSoul_OnHit(struct EwramData_EntityData *entity, struct EwramData_
 
 /**
  * @brief 31F3C | Create the entity of the equipped yellow soul (slot 0x11,
- * linked to param_0) unless one exists, actionLockFlags bit 10 is set, or the
+ * linked to param_0) unless one exists, ACTION_LOCK_YELLOW_SOUL is set, or the
  * flag gameFlagsTail[0] bit 21 is set and the soul is > 2.
  */
 /* The original used these as inline functions; YellowSoul_GetInfo, YellowSoul_Stop
@@ -2844,7 +2851,7 @@ static inline const struct YellowSoulInfo *GetYellowSoulInfo(u8 soul)
 
 static inline void StopYellowSoul(void)
 {
-    gEwramData->playerStatus.soulStateFlags &= 0xF8003FFF;
+    gEwramData->playerStatus.soulStateFlags &= ~SOUL_STATE_YELLOW_SOUL_MASK;
     if (gEwramData->playerState.activeYellowSoulEntity != NULL)
     {
         EntityDelete(gEwramData->playerState.activeYellowSoulEntity);
@@ -2865,7 +2872,7 @@ void YellowSoul_CreateEquippedEntity(struct EwramData_EntityData *entity)
     const struct YellowSoulInfo *yellowSoul = GetYellowSoul();
     struct EwramData_EntityData *child;
 
-    if (gEwramData->playerState.actionLockFlags & 0x400)
+    if (gEwramData->playerState.actionLockFlags & ACTION_LOCK_YELLOW_SOUL)
         return;
     if ((gEwramData->gameState.gameFlagsTail[0] & 0x200000) && gEwramData->playerStatus.equippedYellowSoul > 2)
         return;
@@ -2889,7 +2896,7 @@ void YellowSoul_Restart(u8 soul, s32 force)
 
     if (yellowSoul->updateFunc == NULL)
         return;
-    if (gEwramData->playerState.actionLockFlags & 0x400)
+    if (gEwramData->playerState.actionLockFlags & ACTION_LOCK_YELLOW_SOUL)
         return;
     if ((gEwramData->gameState.gameFlagsTail[0] & 0x200000) && gEwramData->playerStatus.equippedYellowSoul > 2)
         return;
@@ -2924,7 +2931,7 @@ void SkillGiantWormUse(struct EwramData_EntityData *entity)
     if (gEwramData->playerStatus.currentHP >= gEwramData->playerStatus.maxHP)
         return;
     player = gEwramData->playerState.player;
-    if (player->velX.whole != 0 || (player->ext.player.actionFlags & 0x360))
+    if (player->velX.whole != 0 || (player->ext.player.actionFlags & (PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_BLUE_SOUL)))
         return;
     if ((u8)++entity->timer > 0x3C)
     {
@@ -2962,7 +2969,7 @@ void YellowSoul_Stop(void)
 }
 
 /**
- * @brief 32204 | Souls setting effect bits: soulStateFlags |= unk_500.
+ * @brief 32204 | Souls setting effect bits: soulStateFlags |= value.
  */
 void Skill_Undine_Skula_ZombieOfficer_IronGolem_DeadWarrior_PeepingEye_Succubus_FleshGolem_Tsuchinoko_Erinys_Mimic_ArcDemon_Use(struct EwramData_EntityData *entity)
 {
@@ -2984,7 +2991,7 @@ void YellowSoul_DoubleAttackOrDefense(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 3226C | Souls raising a stat: currentStats[unk_4FE] += unk_500.
+ * @brief 3226C | Souls raising a stat: currentStats[param] += value.
  */
 void Skill_SkeletonKnight_Minotaur_Golem_Triton_WhiteDragon_Quezlcoatl_Gorgon_DeadCrusader_RedCrow_Lilith_Bael_Stolas_GhostDancer_Gremlin_Use(struct EwramData_EntityData *entity)
 {
@@ -2997,8 +3004,8 @@ void Skill_SkeletonKnight_Minotaur_Golem_Triton_WhiteDragon_Quezlcoatl_Gorgon_De
 }
 
 /**
- * @brief 322A0 | Souls giving resistances: resistances |= unk_500 (and
- * Player_ClearStatusEffects(unk_500 >> 6) when statusEffects is set).
+ * @brief 322A0 | Souls giving resistances: resistances |= value (and
+ * Player_ClearStatusEffects(value >> 6) when statusEffects is set).
  */
 void Skill_PoisonWorm_Ectoplasm_Gargoyle_Use(struct EwramData_EntityData *entity)
 {

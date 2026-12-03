@@ -80,8 +80,8 @@ void SpinningBladeCreate(struct EwramData_EntityData *entity)
     entity->affine = 1;
     entity->spriteLayer = 10;
     Hit_Enable(entity, 8, SpinningBlade_OnPlayerContact, SpinningBlade_OnHit);
-    HitBox_SetAttackRaw(entity, 0x0C0CFAFA);
-    HitBox_SetBodyRaw(entity, 0x0C0CFAFA);
+    HitBox_SetAttackRaw(entity, HITBOX(-6, -6, 12, 12));
+    HitBox_SetBodyRaw(entity, HITBOX(-6, -6, 12, 12));
     entity->ext.spinningBlade.spin = 0x400;
     entity->flipX = entity->spawnParam1;
     entity->spawnParam1 = entity->flipX;
@@ -178,7 +178,7 @@ void ConveyorSwitchCreate(struct EwramData_EntityData *entity)
     Anim_Update(entity);
     entity->spriteLayer = 3;
     Hit_Enable(entity, 11, NULL, 0);
-    HitBox_SetBodyRaw(entity, 0x1010F0F8);
+    HitBox_SetBodyRaw(entity, HITBOX(-8, -16, 16, 16));
     entity->hit.flags |= HIT_NO_ATTACK;
     entity->hit.flags |= HIT_NO_DAMAGE;
     gEwramData->gameState.conveyorSpeed = -0x14000;
@@ -196,7 +196,7 @@ void ConveyorSwitchUpdate(struct EwramData_EntityData *entity)
         if (gEwramData->playerState.standingPlatform == entity)
         {
             entity->subState ^= 1;
-            HitBox_SetBodyRaw(entity, 0x0C10F4F8);
+            HitBox_SetBodyRaw(entity, HITBOX(-8, -12, 16, 12));
             Anim_StartIndexed(entity, entity->subState + 2, 0, 0);
             PlaySong(0x133);
             entity->state = 1;
@@ -389,7 +389,7 @@ void SavePoint_FillPromptHBlankBuffer(s32 offset)
 
 /**
  * @brief Draw the prompt sprite parts at fixed screen positions; frames
- * 0x16/0x17 and 0x19/0x18 follow the yes/no choice unk_4FA of the save
+ * 0x16/0x17 and 0x19/0x18 follow the yes/no choice yesSelected of the save
  * point in slot unk_4F5.
  */
 void SavePoint_DrawPromptMarkers(struct EwramData_EntityData *entity)
@@ -421,7 +421,7 @@ void SavePoint_DrawPromptMarkers(struct EwramData_EntityData *entity)
 /**
  * @brief Unreferenced fade step next to the save point code: fade the sprite in
  * (state 0, loading save point palette row 5) or out (state 1, restoring
- * the shared row) in 0x2000 steps of unk_4F8; return 1 when finished.
+ * the shared row) in 0x2000 steps of fade; return 1 when finished.
  */
 s32 SavePoint_StepPromptFade(struct EwramData_EntityData *entity)
 {
@@ -480,9 +480,9 @@ s32 SavePoint_StepPromptFade(struct EwramData_EntityData *entity)
 /**
  * @brief 5464C | Object 0x1C init: Hud_CloseMessageWindow,
  * Text_SetTileBuffer(VRAM 0x06005000), graphics sSaveWarpRoomGfx (ObjGfx_Find
- * or newly loaded, deleted when neither works) in unk_4FC, palette
- * sSaveWarpRoomPalette to slot 10 (unk_4FE), affine slot in unk_4FB with scale
- * unk_500, screen position (0x78, 0x50), layer 0x11, Entity_SnapToGround /
+ * or newly loaded, deleted when neither works) in graphics, palette
+ * sSaveWarpRoomPalette to slot 10 (frameBase), affine slot in affine with scale
+ * scale, screen position (0x78, 0x50), layer 0x11, Entity_SnapToGround /
  * SavePoint_SpawnAnimParts; plus a helper entity (layer 3, hidden, drawn by
  * SavePoint_DrawPromptMarkers with sprite sSaveWarpRoomSpriteSheet) whose
  * unk_4F4 byte is kept in byte 1 of hp.
@@ -547,7 +547,7 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
         u8 sub = entity->subState;
         if (sub == 0)
         {
-            if ((pressed & 0x40) && Entity_IsInRect((*ew)->playerState.player, 0x68, 0x80, 0x20, 0x37))
+            if ((pressed & KEY_UP) && Entity_IsInRect((*ew)->playerState.player, 0x68, 0x80, 0x20, 0x37))
             {
                 entity->subState++;
                 entity->timer = sub;
@@ -632,13 +632,13 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
             entity->state++;
             break;
         }
-        if ((held & 0x10) && entity->ext.savePoint.yesSelected)
+        if ((held & KEY_RIGHT) && entity->ext.savePoint.yesSelected)
         {
             PlaySong(SE_MENU_CURSOR);
             entity->ext.savePoint.yesSelected = ab;
             break;
         }
-        if (!(held & 0x20))
+        if (!(held & KEY_LEFT))
             break;
         if (entity->ext.savePoint.yesSelected)
             break;

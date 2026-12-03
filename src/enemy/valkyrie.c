@@ -38,7 +38,7 @@ enum {
  * @brief 6E714 | Valkyrie create: load the graphics (delete the
  * enemy when that fails), start the animation and set up the hit boxes
  * (Hit_EnableContact when a box record has a value > 1 at offset 4, else
- * Hit_Enable), layer 3; state 4 instead when bestiaryPreview is set.
+ * Hit_Enable), layer 3; state VALKYRIE_STATE_ANIM_ONLY instead when bestiaryPreview is set.
  */
 void EnemyValkyrieCreate(struct EwramData_EntityData *entity)
 {
@@ -67,7 +67,7 @@ void EnemyValkyrieCreate(struct EwramData_EntityData *entity)
 /**
  * @brief Approach state machine (state 0): face the target and wait until it is
  * within 0x78 px or the Valkyrie is damaged, then fly to a point 0x40 px
- * beside the target and start the attack (state 1).
+ * beside the target and start the attack (state VALKYRIE_STATE_ATTACK).
  */
 void Valkyrie_UpdateApproach(struct EwramData_EntityData *entity)
 {
@@ -112,7 +112,7 @@ void Valkyrie_UpdateApproach(struct EwramData_EntityData *entity)
 
 /**
  * @brief Attack state machine (state 1): spear thrust (animation 1) with damped
- * flight, then back to state 0.
+ * flight, then back to state VALKYRIE_STATE_APPROACH.
  */
 void Valkyrie_UpdateAttack(struct EwramData_EntityData *entity)
 {
@@ -236,7 +236,7 @@ u8 Valkyrie_LoadGraphics(struct EwramData_EntityData *entity)
     s32 y;
     s32 room;
     if (graphics < 0) return 0;
-    if (entity->enemyId == 0x29)
+    if (entity->enemyId == ENEMY_ID_VALKYRIE)
         entity->basePalette = ObjPalette_FindOrLoadVariant(sValkyriePalette, 0);
     else
         entity->basePalette = ObjPalette_FindOrLoadVariant(sValkyriePalette, 1);
@@ -244,7 +244,7 @@ u8 Valkyrie_LoadGraphics(struct EwramData_EntityData *entity)
     x = GetEntityRoomXPositionInteger(entity);
     y = GetEntityRoomYPositionInteger(entity);
     room = GetRoomFromMapPosition((s16)x, (s16)y);
-    if (GetAreaFromMapPosition((s16)x, (s16)y) == 4 && (u32)(room - 0xC) <= 1)
+    if (GetAreaFromMapPosition((s16)x, (s16)y) == 4 && (room == 0xC || room == 0xD))
         entity->drawFunc = Entity_DrawWithOffsetCopy;
     else
         entity->drawFunc = Sprite_DrawEntity;
@@ -254,7 +254,7 @@ u8 Valkyrie_LoadGraphics(struct EwramData_EntityData *entity)
 /**
  * @brief Hit: resolve, flash, subtract and show the damage; at HP <= 0 drop the
  * rewards and die (song 0x1CD, animation 2, state 2); type 0x29 hit by a
- * hit of type 3 / 4 during the attack recoils (state 3).
+ * hit of type 3 / 4 during the attack recoils (state VALKYRIE_STATE_RECOIL).
  */
 void Valkyrie_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hitData)
 {
@@ -279,8 +279,8 @@ void Valkyrie_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entity
         entity->accelX.whole = 0;
         entity->accelY.whole = 0x1000;
     }
-    else if (entity->enemyId == 0x29
-             && (u8)(hit->type - 3) <= 1 && entity->state == VALKYRIE_STATE_ATTACK)
+    else if (entity->enemyId == ENEMY_ID_VALKYRIE
+             && (hit->type == 3 || hit->type == 4) && entity->state == VALKYRIE_STATE_ATTACK)
     {
         Anim_StartIndexed(entity, 0, 0, 1);
         entity->state = VALKYRIE_STATE_RECOIL;

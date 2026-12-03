@@ -55,7 +55,7 @@ s32 Shop_HandleListInput(struct GameState *owner, struct EwramData_EntityData *m
     top = menu->ext.shopPage.scroll;
     ret = 0;
 
-    if ((input & 0x10) && *quantity != 0)
+    if ((input & KEY_RIGHT) && *quantity != 0)
     {
         if (menu->state == 2)
         {
@@ -71,12 +71,12 @@ s32 Shop_HandleListInput(struct GameState *owner, struct EwramData_EntityData *m
             ret = 1;
         }
     }
-    else if ((input & 0x20) && *quantity > 1)
+    else if ((input & KEY_LEFT) && *quantity > 1)
     {
         (*quantity)--;
         ret = 1;
     }
-    else if (input & 0x40)
+    else if (input & KEY_UP)
     {
         if (menu->ext.shopPage.cursor != 0)
         {
@@ -86,7 +86,7 @@ s32 Shop_HandleListInput(struct GameState *owner, struct EwramData_EntityData *m
             ret = 2;
         }
     }
-    else if (input & 0x80)
+    else if (input & KEY_DOWN)
     {
         if (menu->ext.shopPage.cursor < menu->ext.shopPage.count - 1)
         {
@@ -96,7 +96,7 @@ s32 Shop_HandleListInput(struct GameState *owner, struct EwramData_EntityData *m
             ret = 2;
         }
     }
-    else if (input & 0x100)
+    else if (input & KEY_R)
     {
         if (menu->ext.shopPage.cursor < menu->ext.shopPage.count - 1)
         {
@@ -110,7 +110,7 @@ s32 Shop_HandleListInput(struct GameState *owner, struct EwramData_EntityData *m
             ret = 2;
         }
     }
-    else if (input & 0x200)
+    else if (input & KEY_L)
     {
         if (menu->ext.shopPage.cursor != 0)
         {
@@ -619,7 +619,7 @@ void Shop_ShowConfirmWindow(void)
     { s16 v = 0x40; s32 n = 0x40; s16 *p = &rows[1]; for (i = 1; i < n; i++) *p++ = v; }
     rows[i] = 0;
     gEwramData->hBlankEffect.requestStart = 1;
-    gUnk_03002CB0.dispCnt |= DCNT_WIN0;
+    gIwramData.dispCnt |= DCNT_WIN0;
     {
         struct DisplayRegisters *dr = &gDisplayRegisters;
         u8 *out = &dr->winOut_L;
@@ -627,7 +627,7 @@ void Shop_ShowConfirmWindow(void)
         dr->winIn_L = 0x3E;
         dr->win0H = 0x28F0;
         gDisplayRegisters.win0V = 0x7898;
-        gUnk_03002CB0.dispCnt |= DCNT_WIN1;
+        gIwramData.dispCnt |= DCNT_WIN1;
         *out = v;
         dr->winIn_H = 0x2F;
         dr->win1H = 0x28;
@@ -758,24 +758,24 @@ s32 Shop_UpdateList(struct GameState *owner, struct EwramData_EntityData *menu)
         Shop_DrawList(owner, menu, stats, list, 3);
         HudMap_ZeroTiles(0xA, 3, 9 - HudMap_PrintNumber(0x11, 9, stats->currentGold, 6, 6, 0));
         gEwramData->hBlankEffect.requestStop = 1;
-        gUnk_03002CB0.dispCnt &= ~0x2000;
-        gUnk_03002CB0.dispCnt &= ~0x4000;
+        gIwramData.dispCnt &= ~0x2000;
+        gIwramData.dispCnt &= ~0x4000;
         menu->stage = 0;
     }
     else if (input & 3)
     {
         PlaySong(SE_MENU_BACK);
         gEwramData->hBlankEffect.requestStop = 1;
-        gUnk_03002CB0.dispCnt &= ~0x2000;
-        gUnk_03002CB0.dispCnt &= ~0x4000;
+        gIwramData.dispCnt &= ~0x2000;
+        gIwramData.dispCnt &= ~0x4000;
         menu->stage = 0;
     }
-    else if ((input & 0x10) && menu->timer == 0)
+    else if ((input & KEY_RIGHT) && menu->timer == 0)
     {
         PlaySong(SE_MENU_CURSOR);
         menu->timer++;
     }
-    else if ((input & 0x20) && menu->timer != 0)
+    else if ((input & KEY_LEFT) && menu->timer != 0)
     {
         PlaySong(SE_MENU_CURSOR);
         menu->timer = 0;

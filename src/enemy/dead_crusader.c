@@ -112,15 +112,14 @@ void EnemyDeadCrusaderCreate(struct EwramData_EntityData *entity)
 
 /**
  * @brief 8F364 | Enemy walk AI like Persephone_UpdateWalk (subState): wakes on
- * the player box 0xB4 x 0x60 (or Enemy_IsDamaged), walks towards (state 1) /
+ * the player box 0xB4 x 0x60 (or Enemy_IsDamaged), walks towards (state DEAD_CRUSADER_STATE_ATTACK) /
  * away from (state 2) the player at 0.75 px, turning every 60 frames; landing
- * with Player_GetFocusedActionFlags & 0x360 makes it stop and crouch (animation
- * 7, state 5, unk_505 = 1) for 60 frames. Attacks (state = 1) at random when
+ * with a player attack or soul makes it stop and crouch (animation
+ * 7, state 5, guarding = 1) for 60 frames. Attacks (state = 1) at random when
  * the player is in the 0x50 box.
  */
 void DeadCrusader_UpdateWalk(struct EwramData_EntityData *entity)
 {
-    s32 speed;
     s32 res;
     s32 found;
     s32 t;
@@ -147,11 +146,10 @@ void DeadCrusader_UpdateWalk(struct EwramData_EntityData *entity)
             entity->velX.whole = 0xC000;
         else
             entity->velX.whole = -0xC000;
-        speed = 0x10000;
-        res = Entity_MoveWithCollision(entity, speed, -0x200000, 0x80000, 8);
+        res = Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
         if (!(res & 4))
             break;
-        res = Player_GetFocusedActionFlags() & 0x360;
+        res = Player_GetFocusedActionFlags() & (PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_BLUE_SOUL);
         if (res)
         {
             Anim_StartIndexed(entity, 7, 0, 0);
@@ -160,7 +158,7 @@ void DeadCrusader_UpdateWalk(struct EwramData_EntityData *entity)
             entity->ext.deadCrusader.guarding = 1;
             entity->velX.whole = 0;
             entity->accelX.whole = 0;
-            entity->velY.whole = speed;
+            entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x2800;
             break;
         }
@@ -176,7 +174,7 @@ void DeadCrusader_UpdateWalk(struct EwramData_EntityData *entity)
             }
             entity->subState = 2;
             entity->timer = res;
-            entity->velY.whole = speed;
+            entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x2800;
             break;
         }
@@ -185,7 +183,7 @@ void DeadCrusader_UpdateWalk(struct EwramData_EntityData *entity)
         {
             entity->subState = 2;
             entity->timer = found;
-            entity->velY.whole = speed;
+            entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x2800;
             break;
         }
@@ -208,7 +206,7 @@ void DeadCrusader_UpdateWalk(struct EwramData_EntityData *entity)
         res = Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
         if (!(res & 4))
             break;
-        t = Player_GetFocusedActionFlags() & 0x360;
+        t = Player_GetFocusedActionFlags() & (PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_BLUE_SOUL);
         if (t)
         {
             Anim_StartIndexed(entity, 7, 0, 0);
@@ -250,8 +248,7 @@ void DeadCrusader_UpdateWalk(struct EwramData_EntityData *entity)
     case 5:
         entity->flipX = Entity_IsTargetRight(entity);
         entity->ext.deadCrusader.guarding = 1;
-        speed = 0x10000;
-        res = Entity_MoveWithCollision(entity, speed, -0x200000, 0x80000, 8);
+        res = Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
         if (!(res & 4))
             break;
         if (entity->timer++ > 0x3B)
@@ -259,7 +256,7 @@ void DeadCrusader_UpdateWalk(struct EwramData_EntityData *entity)
             Anim_StartIndexed(entity, 1, 0, 1);
             entity->subState = 1;
             entity->timer = 0;
-            entity->velY.whole = speed;
+            entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x2800;
         }
         break;
@@ -271,7 +268,7 @@ void DeadCrusader_UpdateWalk(struct EwramData_EntityData *entity)
  * 0x0808F364): animation 2 facing the player, after 38 frames animation 3
  * and with 1/2 chance animation 4 (song 0x85 on frame 11, 30 frames) then
  * 20 frames of animation 3, or else animation 6 repeated four times (song
- * 0x85 on frame 11, 12 frames each); then back to state 0.
+ * 0x85 on frame 11, 12 frames each); then back to state DEAD_CRUSADER_STATE_WALK.
  */
 void DeadCrusader_UpdateAttack(struct EwramData_EntityData *entity)
 {

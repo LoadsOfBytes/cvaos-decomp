@@ -623,7 +623,7 @@ s32 GameModeSoundTestMenu(void)
     switch (gEwramData->gameModeUpdateStage)
     {
         case 0:
-            gUnk_03002CB0.dispCnt = DCNT_OBJ | DCNT_BG3 | DCNT_BG1 | DCNT_BG0;
+            gIwramData.dispCnt = DCNT_OBJ | DCNT_BG3 | DCNT_BG1 | DCNT_BG0;
             gDisplayRegisters.bldCnt = BLDCNT_SCREEN_SECOND_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT | BLDCNT_SCREEN_FIRST_TARGET;
             gDisplayRegisters.bldY = BLDY_MAX_VALUE;
 
@@ -640,7 +640,7 @@ s32 GameModeSoundTestMenu(void)
             DMA_FILL_32(3, 0, BG_SCREEN_ADDR(30), 0x800);
             DMA_FILL_32(3, 0, BG_SCREEN_ADDR(31), 0x800);
 
-            gUnk_03002CB0.dispCnt &= ~DCNT_BG2;
+            gIwramData.dispCnt &= ~DCNT_BG2;
             gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL;
             gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
             gDisplayRegisters.bldY = 0;
@@ -686,7 +686,7 @@ s32 GameModeSoundTestMenu(void)
             }
             else
             {
-                gUnk_03002CB0.dispCnt |= DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
+                gIwramData.dispCnt |= DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
                 gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG2_FIRST_TARGET_PIXEL;
                 gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
                 gEwramData->gameModeUpdateStage = 3;
@@ -766,7 +766,7 @@ s32 GameModeSoundTestMenu(void)
         case 4:
             gEwramData->gameModeUpdateStage = 5;
             gEwramData->gameModeSubStage = 0;
-            gUnk_03002CB0.dispCnt &= ~DCNT_BG2;
+            gIwramData.dispCnt &= ~DCNT_BG2;
             gDisplayRegisters.bldCnt = BLDCNT_SCREEN_SECOND_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT | BLDCNT_SCREEN_FIRST_TARGET;
             gDisplayRegisters.bldY = BLDY_MAX_VALUE;
             gEwramData->gameModeTimer = 0;
@@ -783,7 +783,7 @@ s32 GameModeSoundTestMenu(void)
             }
             else
             {
-                gUnk_03002CB0.dispCnt |= DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
+                gIwramData.dispCnt |= DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
                 gameMode = GAME_MODE_TITLE_SCREEN;
             }
             break;
@@ -1355,7 +1355,7 @@ void Game_ResetSystems(struct GameState *gameState)
     Text_Initialize();
     HitBox_ClearAll();
 
-    gUnk_03002CB0.dispCnt = DCNT_OBJ | DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
+    gIwramData.dispCnt = DCNT_OBJ | DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
 
     DMA_FILL_32(3, 0, &gEwramData->gameState, sizeof(gEwramData->gameState));
     DMA_FILL_32(3, 0, &gEwramData->playerState.player, 0x14C);

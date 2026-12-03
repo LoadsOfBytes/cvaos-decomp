@@ -77,7 +77,7 @@ void EnemyMermanUpdate(struct EwramData_EntityData *entity)
             if (entity->deleteRequested)
             {
                 parent = entity->ext.merman.spawner;
-                if (parent && parent->updateFunc && parent->enemyId == 3)
+                if (parent && parent->updateFunc && parent->enemyId == ENEMY_ID_MERMAN)
                 {
                     if (parent->ext.mermanSpawner.childCount) parent->ext.mermanSpawner.childCount--;
                 }
@@ -185,7 +185,7 @@ void EnemyMermanCreate(struct EwramData_EntityData *entity)
 
 /**
  * @brief Movement state machine (state 0): swim, jump out of the water, land
- * and walk; starts the shot attack (state 1).
+ * and walk; starts the shot attack (state MERMAN_STATE_ATTACK).
  */
 void Merman_UpdateMove(struct EwramData_EntityData *entity)
 {
@@ -573,7 +573,7 @@ void Merman_SpawnShot(struct EwramData_EntityData *parent)
  */
 void MermanShot_EnableHitBoxes(struct EwramData_EntityData *entity)
 {
-    u32 box = 0x0810FCF8;
+    u32 box = HITBOX(-8, -4, 16, 8);
 
     Hit_Enable(entity, 0xA, MermanShot_DamagePlayerOnContact, MermanShot_OnHit);
     HitBox_SetBody(entity, &box);

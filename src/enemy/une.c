@@ -39,7 +39,7 @@ enum {
  * screen test (except while dying), hidden off screen (hidden) and
  * Entity_IsOutsideRoomMap starting the dying state 2; states 0 / 1
  * (Une_UpdateGrow / Une_UpdateIdle), 2 blinks one frame then sets
- * deleteRequested and decrements the count of the parent (enemyId 0x3D, counter
+ * deleteRequested and decrements the count of the parent (ENEMY_ID_UNE, counter
  * unk_4FC), 3 finishes once its own counter unk_4FC is zero, 4 animation only.
  */
 void EnemyUneUpdate(struct EwramData_EntityData *entity)
@@ -82,7 +82,7 @@ void EnemyUneUpdate(struct EwramData_EntityData *entity)
         if (entity->deleteRequested)
         {
             parent = entity->ext.une.spawner;
-            if (parent != NULL && parent->updateFunc != NULL && parent->enemyId == 0x3D
+            if (parent != NULL && parent->updateFunc != NULL && parent->enemyId == ENEMY_ID_UNE
                 && parent->ext.uneSpawner.count != 0)
                 parent->ext.uneSpawner.count--;
         }
@@ -101,11 +101,11 @@ void EnemyUneUpdate(struct EwramData_EntityData *entity)
 
 /**
  * @brief 7427C | Une create: deleted when Une_LoadGraphics fails; frozen time
- * (bestiaryPreview) gives state 4 with animation 3; otherwise
+ * (bestiaryPreview) gives state UNE_STATE_ANIM_ONLY with animation 3; otherwise
  * Entity_EnableBoxes callbacks, and when spawnParam1 is set (also after
  * Entity_SnapToGround) it becomes the waiting state 3 hidden and without boxes,
  * creating a child Une of the same template that it counts in unk_4FC (child
- * unk_500 = 1); else state 0 with timer 60. accelY = 0x2800.
+ * original = 1); else state UNE_STATE_GROW with timer 60. accelY = 0x2800.
  */
 void EnemyUneCreate(struct EwramData_EntityData *entity)
 {
@@ -169,7 +169,7 @@ void EnemyUneCreate(struct EwramData_EntityData *entity)
  * @brief 743B4 | Une spawner AI: falls/bounces until it lands
  * (Entity_MoveWithPointCollision), wakes on the player box 0xC8 x 0x140 (state
  * 10 = spawned child, straight to state 1), opens (animations 1-3) and waits;
- * when the timer unk_504 runs out it checks the parent enemy 0x3D's child count
+ * when the timer spreadTimer runs out it checks the parent enemy 0x3D's child count
  * (unk_4FC vs spawnParam0) and either keeps spawning (state 4: a child Une
  * every 30 frames via EnemyUneCreate, with debris Une_SpawnDebris) or closes
  * (animation 5, then state = 2).
@@ -177,7 +177,6 @@ void EnemyUneCreate(struct EwramData_EntityData *entity)
 void Une_UpdateGrow(struct EwramData_EntityData *entity)
 {
     s32 res;
-    s32 speed;
     struct EwramData_EntityData *parent;
     struct EwramData_EntityData *child;
     u8 t;
@@ -190,12 +189,11 @@ void Une_UpdateGrow(struct EwramData_EntityData *entity)
     case 10:
         if (entity->accelY.whole)
         {
-            speed = 0x10000;
-            res = Entity_MoveWithPointCollision(entity, speed, -0x80000);
+            res = Entity_MoveWithPointCollision(entity, 0x10000, -0x80000);
             if (res & 3)
                 entity->velX.whole = -entity->velX.whole;
             if (res & 8)
-                entity->velY.whole += speed;
+                entity->velY.whole += 0x10000;
         }
         else
         {
@@ -244,7 +242,7 @@ void Une_UpdateGrow(struct EwramData_EntityData *entity)
         if (t == 0)
         {
             parent = entity->ext.une.spawner;
-            if (parent != NULL && parent->updateFunc != NULL && parent->enemyId == 0x3D
+            if (parent != NULL && parent->updateFunc != NULL && parent->enemyId == ENEMY_ID_UNE
                 && (s32)parent->ext.uneSpawner.count < parent->spawnParam0)
             {
                 entity->timer = t;
@@ -256,7 +254,7 @@ void Une_UpdateGrow(struct EwramData_EntityData *entity)
         if (--entity->ext.une.spreadTimer > 0)
             break;
         parent = entity->ext.une.spawner;
-        if (parent == NULL || parent->updateFunc == NULL || parent->enemyId != 0x3D)
+        if (parent == NULL || parent->updateFunc == NULL || parent->enemyId != ENEMY_ID_UNE)
             break;
         if ((s32)parent->ext.uneSpawner.count >= parent->spawnParam0)
         {
@@ -305,7 +303,7 @@ void Une_UpdateGrow(struct EwramData_EntityData *entity)
             else
             {
                 parent = entity->ext.une.spawner;
-                if (parent != NULL && parent->updateFunc != NULL && parent->enemyId == 0x3D)
+                if (parent != NULL && parent->updateFunc != NULL && parent->enemyId == ENEMY_ID_UNE)
                     parent->ext.uneSpawner.count--;
             }
         }

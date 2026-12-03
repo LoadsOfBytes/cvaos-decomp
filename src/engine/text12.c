@@ -359,7 +359,7 @@ void Text8_BlitGlyphAcrossColumns(u16 ch, u32 skip, u32 width)
 
     for (i = 0; i < 8; i++)
     {
-        left = ((u32*)(tile))[i + 0];
+        left = ((u32*)(tile))[i];
         right = ((u32*)(tile))[i + 8];
 
         left &= keepMask;
@@ -368,7 +368,7 @@ void Text8_BlitGlyphAcrossColumns(u16 ch, u32 skip, u32 width)
         left |= ((gTextGlyphRows[i] << (pixelX * 4)) & mask);
         right |= ((gTextGlyphRows[i] >> ((8 - pixelX) * 4)) & rightMask);
 
-        ((u32*)(tile))[i + 0] = left;
+        ((u32*)(tile))[i] = left;
         ((u32*)(tile))[i + 8] = right;
     }
 }
@@ -399,9 +399,9 @@ void Text8_ClearWithinColumn(u32 width)
 
     for (i = 0; i < 8; i++)
     {
-        word = ((s32*)(tile))[i + 0];
+        word = ((s32*)(tile))[i];
         word &= keepMask;
-        ((s32*)(tile))[i + 0] = word;
+        ((s32*)(tile))[i] = word;
     }
 }
 
@@ -441,13 +441,13 @@ void Text8_ClearAcrossColumns(u32 width)
 
     for (i = 0; i < 8; i++)
     {
-        left = ((s32*)tile)[i + 0];
+        left = ((s32*)tile)[i];
         right = ((s32*)tile)[i + 8];
 
         left &= keepMask;
         right &= keepRightMask;
 
-        ((s32*)tile)[i + 0] = left;
+        ((s32*)tile)[i] = left;
         ((s32*)tile)[i + 8] = right;
     }
 }

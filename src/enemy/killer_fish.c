@@ -64,7 +64,7 @@ void EnemyKillerFishUpdate(struct EwramData_EntityData *entity)
     else entity->hidden = 0;
     if (Enemy_IsStunned(entity))
     {
-        if ((u8)(entity->state - 2) > 1)
+        if (entity->state != 2 && entity->state != 3)
             Hit_CheckWithPlayer(&result, entity);
         return;
     }
@@ -78,14 +78,13 @@ void EnemyKillerFishUpdate(struct EwramData_EntityData *entity)
     case KILLER_FISH_STATE_ANIM_ONLY: Anim_Update(entity); return;
     }
     {
-        u8 *frame = &entity->animFrame;
-        u8 previous = *frame;
-        if ((u8)(entity->state - 2) > 1)
+        u8 previous = entity->animFrame;
+        if (entity->state != 2 && entity->state != 3)
             Anim_Update(entity);
-        if (previous != *frame)
+        if (previous != entity->animFrame)
             Entity_UpdateBoxes(entity);
     }
-    if ((u8)(entity->state - 2) > 1)
+    if (entity->state != 2 && entity->state != 3)
         Hit_CheckWithPlayer(&result, entity);
 }
 
@@ -260,8 +259,6 @@ void KillerFish_UpdateAttack(struct EwramData_EntityData *entity)
     switch (entity->subState)
     {
     case 0:
-        {
-            s32 targetX;
             entity->flipX = Entity_IsTargetRight(entity);
             entity->velX.whole = 0;
             entity->accelX.whole = 0;
@@ -271,7 +268,6 @@ void KillerFish_UpdateAttack(struct EwramData_EntityData *entity)
             entity->ext.killerFish.attackX = background->xPos.part16.integer + Target_GetPixelXShort(entity) + (RandomNumberGenerator() % 8) - 4;
             entity->ext.killerFish.attackY = background->yPos.part16.integer + Target_GetPixelYShort(entity) - 16;
             entity->subState++;
-        }
         break;
     case 1:
         if (entity->timer++ > 39)
@@ -499,7 +495,7 @@ void KillerFishSwarm_Update(struct EwramData_EntityData *entity)
     }
     if (EntityIsOutsideScreen(entity, 4)) entity->hidden = 1;
     else entity->hidden = 0;
-    if (owner && owner->updateFunc && owner->enemyId == 7)
+    if (owner && owner->updateFunc && owner->enemyId == ENEMY_ID_KILLER_FISH)
     {
         if (owner->state == 4) entity->ext.killerFishSwarm.scatter = 1;
         if ((s16)owner->hp <= 0 || entity->spawnIndex != owner->spawnIndex)
@@ -667,7 +663,7 @@ restart:
  */
 void KillerFishSwarm_EnableHitBoxes(struct EwramData_EntityData *entity)
 {
-    u32 box = 0x0808FCFC;
+    u32 box = HITBOX(-4, -4, 8, 8);
 
     Hit_Enable(entity, 8, KillerFishSwarm_DamagePlayerOnContact, KillerFishSwarm_OnHit);
     HitBox_SetBody(entity, &box);
@@ -774,7 +770,7 @@ u8 KillerFishSwarm_LoadGraphics(struct EwramData_EntityData *parent, struct Ewra
 }
 
 /**
- * @brief Contact: mark the bite (unk_500 = 1) and
+ * @brief Contact: mark the bite (bitPlayer = 1) and
  * Player_ApplyContactDamage(attack, 0, 0, 1) at the fish position.
  */
 void KillerFishSwarm_DamagePlayerOnContact(struct EwramData_EntityData *entity)

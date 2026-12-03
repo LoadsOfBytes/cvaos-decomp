@@ -285,7 +285,7 @@ void EnemyStolasCreate(struct EwramData_EntityData *entity)
 /**
  * @brief Movement state machine (state 0): face the target, wake when it is
  * within 160 px or Stolas is damaged, then fly with the joint poses and start
- * the attack (state 1).
+ * the attack (state STOLAS_STATE_ATTACK).
  */
 void Stolas_UpdateMove(struct EwramData_EntityData *entity)
 {
@@ -403,7 +403,6 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
                     /* Keep the X pointer in the original callee-saved register;
                      * automatic allocation swaps camera/X/Y storage. */
                     register u16 *entityX asm("r8") = &entity->posX.part16.integer; /* FAKEMATCH: pinned register */
-                    s16 *entityY = &entity->posY.part16.integer;
                     for (; distance > 0; distance -= 8)
                     {
                         s32 x;
@@ -415,7 +414,7 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
                          * X narrowing; unsigned component loads narrow only at the end. */
                         if (!Tile_Classify((s16)x, ({
                             s32 y = (u16)camera->yPos.part16.integer;
-                            y += (u16)*entityY;
+                            y += (u16)entity->posY.part16.integer;
                             (s16)y;
                         }))) break;
                     }
@@ -468,7 +467,7 @@ struct StolasParts {
 /**
  * @brief Attack state machine (state 1): cast effect (Stolas_SpawnCastEffect),
  * a column of five beam segments in front (Stolas_SpawnBeamSegment) and at
- * frame 73 the impact (Stolas_SpawnBeamImpact); then back to state 0.
+ * frame 73 the impact (Stolas_SpawnBeamImpact); then back to state STOLAS_STATE_MOVE.
  */
 void Stolas_UpdateAttack(struct EwramData_EntityData *entity)
 {
@@ -1030,8 +1029,8 @@ void StolasPart_Update(struct EwramData_EntityData *entity)
  * @brief 9BD5C | Create an effect StolasCastEffect_Update of the owner (file
  * 0x0809B9D4) at (dx, dy) from it: graphics sStolasSpriteSheet / sStolasGfx
  * with the owner's palette, frame 0xC, boxes off, layer one below the
- * owner, owner in unk_500, its facing; own palette with blending and an
- * affine matrix with angle unk_4F8 - 0x8000. Deleted when the graphics or
+ * owner, owner set, its facing; own palette with blending and an
+ * affine matrix with angle castAngle - 0x8000. Deleted when the graphics or
  * the palette cannot be allocated.
  */
 void Stolas_SpawnCastEffect(struct EwramData_EntityData *entity, s32 dx, s32 dy)
@@ -1076,7 +1075,7 @@ void Stolas_SpawnCastEffect(struct EwramData_EntityData *entity, s32 dx, s32 dy)
  * @brief 9BE78 | Effect created by Stolas_SpawnCastEffect: freed (palette and
  * entity) when its owner is gone or no longer entity 0x61; copies the
  * owner's blending 4 or uses its own palette index; after 15 frames the
- * affine angle unk_4F8 turns by 0x800 per frame up to +-0x10000 depending
+ * affine angle castAngle turns by 0x800 per frame up to +-0x10000 depending
  * on the facing; freed after 60 frames or when the owner dies; affine
  * matrix from the angle.
  */
@@ -1085,7 +1084,7 @@ void StolasCastEffect_Update(struct EwramData_EntityData *entity)
     u8 unused[16];
     struct EwramData_EntityData *owner = entity->ext.stolasEffect.owner;
 
-    if (owner != NULL && owner->updateFunc != NULL && owner->enemyId == 0x61)
+    if (owner != NULL && owner->updateFunc != NULL && owner->enemyId == ENEMY_ID_STOLAS)
     {
         if (entity->state == 0)
         {
@@ -1101,7 +1100,7 @@ void StolasCastEffect_Update(struct EwramData_EntityData *entity)
                         entity->ext.stolasEffect.castAngle += 0x800;
                 }
                 else if (entity->ext.stolasEffect.castAngle > -0x10000)
-                    entity->ext.stolasEffect.castAngle += -0x800;
+                    entity->ext.stolasEffect.castAngle -= 0x800;
             }
             if (entity->timer++ > 0x3B || owner->state == 2)
             {
@@ -1165,7 +1164,7 @@ void StolasBeamSegment_Update(struct EwramData_EntityData *entity)
     u8 collision[0x10];
     struct EwramData_EntityData *stolas = entity->ext.stolasEffect.owner;
 
-    if (stolas != NULL && stolas->updateFunc != NULL && stolas->enemyId == 0x61)
+    if (stolas != NULL && stolas->updateFunc != NULL && stolas->enemyId == ENEMY_ID_STOLAS)
     {
         if (entity->state == 0)
         {
@@ -1224,7 +1223,7 @@ void Stolas_SpawnBeamImpact(struct EwramData_EntityData *entity, s32 offsetX, s3
 }
 
 /**
- * @brief 9C1A0 | Deleted when the parent (unk_500) is gone or no longer of
+ * @brief 9C1A0 | Deleted when the parent (owner) is gone or no longer of
  * type 0x61; in state 0 switch the frame at 8 / 16 / 24 / 40 frames (0x24
  * .. 0x27) and delete after 48 frames or when the parent is in state 2.
  */
@@ -1233,7 +1232,7 @@ void StolasBeamImpact_Update(struct EwramData_EntityData *entity)
     u8 collision[0x10];
     struct EwramData_EntityData *stolas = entity->ext.stolasEffect.owner;
 
-    if (stolas != NULL && stolas->updateFunc != NULL && stolas->enemyId == 0x61)
+    if (stolas != NULL && stolas->updateFunc != NULL && stolas->enemyId == ENEMY_ID_STOLAS)
     {
         if (entity->state == 0)
         {
@@ -1260,7 +1259,7 @@ void StolasBeamImpact_Update(struct EwramData_EntityData *entity)
  * entity's position + (offsetX, offsetY) with velocity (velocityX, velocityY),
  * gravity 0x800, timer 40, the already loaded graphics sStolasGfx (deleted
  * when they are not loaded), frame 0x1E, one layer above, entity's palette,
- * type enemyId and facing; the parent is kept in unk_500.
+ * type enemyId and facing; the parent is kept in owner.
  */
 void Stolas_SpawnDebris(struct EwramData_EntityData *entity, s32 offsetX, s32 offsetY, s32 velocityX, s32 velocityY)
 {
@@ -1409,7 +1408,7 @@ void Stolas_OnContact(struct EwramData_EntityData *entity)
 
 /**
  * @brief 9C41C | Hit on a part: compute the damage at the part's position
- * for the body (unk_500), show the number and pass it to Stolas_OnDamaged.
+ * for the body (owner), show the number and pass it to Stolas_OnDamaged.
  */
 void StolasPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -1499,8 +1498,8 @@ void Stolas_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief 9C5AC | Draw at the whole-pixel position offset by (unk_4F8,
- * unk_4FA), then restore posX / posY.
+ * @brief 9C5AC | Draw at the whole-pixel position offset by (drawOffsetX,
+ * drawOffsetY), then restore posX / posY.
  */
 void Stolas_Draw(struct EwramData_EntityData *entity)
 {

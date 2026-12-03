@@ -4,6 +4,7 @@
 #include "player_core.h"
 #include "graphics.h"
 #include "gameplay.h"
+#include "hitbox.h"
 #include "entity_util.h"
 #include "sound.h"
 #include "gba.h"
@@ -254,13 +255,14 @@ void LinkPartner_Update(struct EwramData_EntityData *entity)
             entity->ext.player.actionFlags = 0;
             if (receivedState->flags & 2)
             {
-                entity->ext.player.actionFlags = 0x20;
+                entity->ext.player.actionFlags = PLAYER_ACTION_WEAPON_ATTACK;
             }
             if (receivedState->flags & 4)
             {
-                entity->ext.player.actionFlags |= 0x400;
+                entity->ext.player.actionFlags |= PLAYER_ACTION_CROUCHING;
             }
-            if ((entity->ext.player.actionFlags & 0x20) && !(prevFlags & 0x20) && (gEwramData->playerState.weaponEntities[entity->ext.player.weaponSlot] == NULL))
+            if ((entity->ext.player.actionFlags & PLAYER_ACTION_WEAPON_ATTACK) && !(prevFlags & PLAYER_ACTION_WEAPON_ATTACK)
+                && (gEwramData->playerState.weaponEntities[entity->ext.player.weaponSlot] == NULL))
             {
                 Weapon_CreateAttackEntity(entity);
             }
@@ -282,7 +284,7 @@ void LinkPartner_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Add the hit flag (player flag 0x80000) and the frame counter to the
+ * @brief Add the hit flag (PLAYER_ACTION_ATTACK_CONNECTED) and the frame counter to the
  * own 8-byte state record (unk_4D4), queue it for sending and copy the
  * partner record (unk_4DC).
  */
@@ -297,7 +299,7 @@ void Link_ExchangePlayerState(void)
     player = gEwramData->playerState.player;
 
     receivedState->flags = 0;
-    if (player->ext.player.actionFlags & 0x80000)
+    if (player->ext.player.actionFlags & PLAYER_ACTION_ATTACK_CONNECTED)
     {
         sendState->flags |= 8;
     }
@@ -423,11 +425,11 @@ void Link_UpdatePlayerSync(void)
     sendState->animFrame = player->animFrame;
 
     sendState->flags = player->flipX;
-    if ((player->state != 3) && (player->ext.player.actionFlags & 0x20))
+    if ((player->state != 3) && (player->ext.player.actionFlags & PLAYER_ACTION_WEAPON_ATTACK))
     {
         sendState->flags |= 2;
     }
-    if (player->ext.player.actionFlags & 0x400)
+    if (player->ext.player.actionFlags & PLAYER_ACTION_CROUCHING)
     {
         sendState->flags |= 4;
     }
@@ -497,14 +499,14 @@ void Player_SetSelectedTarget(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief In link play, set player flag 0x80000 so the hit is reported to the
+ * @brief In link play, set PLAYER_ACTION_ATTACK_CONNECTED so the hit is reported to the
  * partner (used by CreakingSkull and Gladiator damage handlers).
  */
 void Link_MarkEnemyDamaged(void)
 {
     if (gEwramData->gameState.linkPlay)
     {
-        gEwramData->playerState.player->ext.player.actionFlags |= 0x80000;
+        gEwramData->playerState.player->ext.player.actionFlags |= PLAYER_ACTION_ATTACK_CONNECTED;
     }
 }
 
@@ -606,7 +608,7 @@ void Julius_UpdateSubweaponIcon(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief On up + new attack press, unless flags 0x540 block it, cast the
+ * @brief On up + new attack press, unless an air attack, a red soul or crouching blocks it, cast the
  * sub-weapon selected by equippedRedSoul from Julius's RedSoul_GetInfo
  * table when MP exceeds its cost and the active limit allows. Enter
  * state 2 (animation 0x17), or state 10 for entries with unk_4 set.
@@ -617,12 +619,12 @@ void Julius_HandleSubweaponInput(struct EwramData_EntityData *entity)
     s8 slot;
     const struct RedSoulInfo *info;
 
-    if (entity->ext.player.actionFlags & 0x540)
+    if (entity->ext.player.actionFlags & (PLAYER_ACTION_AIR_ATTACK | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_CROUCHING))
     {
         return;
     }
 
-    if (!(gEwramData->inputData.playerHeldInput & 0x40))
+    if (!(gEwramData->inputData.playerHeldInput & KEY_UP))
     {
         return;
     }
@@ -691,13 +693,13 @@ void Julius_HandleSubweaponInput(struct EwramData_EntityData *entity)
         entity->timer = 0x20;
     }
 
-    entity->ext.player.actionFlags |= 0x100;
+    entity->ext.player.actionFlags |= PLAYER_ACTION_RED_SOUL;
     child->ext.redSoul.owner = entity;
     child->ext.redSoul.slot = slot;
     child->ext.redSoul.id = gEwramData->playerStatus.equippedRedSoul;
     child->ext.redSoul.param = info->param;
     child->roomActive = 1;
-    entity->ext.player.actionFlags &= ~0x200060;
+    entity->ext.player.actionFlags &= ~(PLAYER_ACTION_ANY_WEAPON | PLAYER_ACTION_ANIM_FINISHED);
 }
 
 /**
@@ -722,7 +724,7 @@ void JuliusCross_Update(struct EwramData_EntityData *entity)
             entity->state = 1;
             /* fallthrough */
         case 1:
-            if (owner->ext.player.actionFlags & 0x80)
+            if (owner->ext.player.actionFlags & PLAYER_ACTION_HURT)
             {
                 RedSoul_RemoveActiveEntity(entity);
                 EntityDelete(entity);
@@ -765,7 +767,7 @@ void JuliusCross_Update(struct EwramData_EntityData *entity)
                 }
 
                 Hit_Enable(entity, 5, NULL, 0);
-                HitBox_SetAttackRaw(entity, 0x1414F6F6);
+                HitBox_SetAttackRaw(entity, HITBOX(-10, -10, 20, 20));
                 entity->hit.flags |= HIT_NO_DAMAGE;
                 entity->scrollWithBg = 1;
                 entity->state = 2;
@@ -892,7 +894,7 @@ void JuliusHolyWater_Update(struct EwramData_EntityData *entity)
             entity->state = 1;
             /* fallthrough */
         case 1:
-            if (owner->ext.player.actionFlags & 0x80)
+            if (owner->ext.player.actionFlags & PLAYER_ACTION_HURT)
             {
                 RedSoul_RemoveActiveEntity(entity);
                 EntityDelete(entity);
@@ -1007,7 +1009,7 @@ void JuliusAxeProjectile_Update(struct EwramData_EntityData *entity)
             {
                 case 0:
                     Hit_Enable(entity, 5, NULL, 0);
-                    HitBox_SetAttackRaw(entity, 0x1414F6F6);
+                    HitBox_SetAttackRaw(entity, HITBOX(-10, -10, 20, 20));
                     entity->hit.flags |= HIT_NO_DAMAGE;
                     break;
                 case 2:
@@ -1060,7 +1062,7 @@ void JuliusAxe_Update(struct EwramData_EntityData *entity)
             break;
 
         case 1:
-            if ((owner->ext.player.actionFlags & 0x80))
+            if ((owner->ext.player.actionFlags & PLAYER_ACTION_HURT))
             {
                 RedSoul_RemoveActiveEntity(entity);
                 EntityDelete(entity);
@@ -1130,7 +1132,7 @@ void JuliusGrandCross_Update(struct EwramData_EntityData *entity)
             entity->state = 1;
             /* fallthrough */
         case 1:
-            if (owner->ext.player.actionFlags & 0x80)
+            if (owner->ext.player.actionFlags & PLAYER_ACTION_HURT)
             {
                 RedSoul_RemoveActiveEntity(entity);
                 EntityDelete(entity);
@@ -1208,11 +1210,11 @@ void JuliusGrandCross_Update(struct EwramData_EntityData *entity)
                 entity->hit.flags &= ~HIT_NO_ATTACK;
                 if (entity->timer & 1)
                 {
-                    HitBox_SetAttackRaw(entity, 0x783088E8);
+                    HitBox_SetAttackRaw(entity, HITBOX(-24, -120, 48, 120));
                 }
                 else
                 {
-                    HitBox_SetAttackRaw(entity, 0x2878B0C4);
+                    HitBox_SetAttackRaw(entity, HITBOX(-60, -80, 120, 40));
                 }
             }
 
@@ -1292,7 +1294,7 @@ void Whip_UpdateChainHitSegment(struct EwramData_EntityData *entity)
     {
         case 0:
             Hit_Enable(entity, 6, NULL, 0);
-            HitBox_SetAttackRaw(entity, 0x0404FEFE);
+            HitBox_SetAttackRaw(entity, HITBOX(-2, -2, 4, 4));
             entity->hit.flags |= HIT_NO_DAMAGE;
             entity->hit.flags |= HIT_NO_ATTACK;
             entity->state = 1;
@@ -1521,7 +1523,7 @@ void Entity_DeleteWithChild(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Set the chain active flag (unk_500), enabling update, drawing
+ * @brief Set the chain active flag (active), enabling update, drawing
  * and node hits. Called each update of the held-whip substates.
  */
 void Whip_ActivateChain(struct EwramData_EntityData *entity)
@@ -1530,7 +1532,7 @@ void Whip_ActivateChain(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Clear the chain active flag (unk_500).
+ * @brief Clear the chain active flag (active).
  */
 void Whip_DeactivateChain(struct EwramData_EntityData *entity)
 {
@@ -1732,7 +1734,7 @@ s16 DebugPlatform_FloorCorrection(struct EwramData_EntityData *entity, s32 x, s3
         return 0;
 
     entity->ext.debug.platformCarrying = 1;
-    gUnk_03002CB0.collisionProbeFlags = 2;
+    gIwramData.collisionProbeFlags = 2;
     return correction;
 }
 

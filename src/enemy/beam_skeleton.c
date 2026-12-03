@@ -122,7 +122,7 @@ void EnemyBeamSkeletonUpdate(struct EwramData_EntityData *entity)
 
 /**
  * @brief Patrol state (0): walk within the stored range, turn at terrain
- * or room bounds and enter approach state 1 near the target.
+ * or room bounds and enter approach state BEAM_SKELETON_STATE_APPROACH near the target.
  */
 void BeamSkeleton_UpdatePatrol(struct EwramData_EntityData *entity)
 {
@@ -173,7 +173,7 @@ void BeamSkeleton_UpdatePatrol(struct EwramData_EntityData *entity)
 
 /**
  * @brief Approach state (1): vary target-relative movement and wait, then
- * select firing state 3 when aligned or idle state 2 from distance
+ * select firing state 3 when aligned or idle state BEAM_SKELETON_STATE_IDLE from distance
  * and randomness. Return to patrol when the vertical distance is too large.
  */
 void BeamSkeleton_UpdateApproach(struct EwramData_EntityData *entity)
@@ -249,7 +249,7 @@ void BeamSkeleton_UpdateApproach(struct EwramData_EntityData *entity)
 
 /**
  * @brief Idle state (2): play animation 0 for a 60-update countdown, then
- * return to approach state 1. Same as Skeleton_UpdateIdle.
+ * return to approach state BEAM_SKELETON_STATE_APPROACH. Same as Skeleton_UpdateIdle.
  */
 void BeamSkeleton_UpdateIdle(struct EwramData_EntityData *entity)
 {
@@ -437,7 +437,7 @@ void BeamSkeleton_CreateBeam(struct EwramData_EntityData *entity)
             beam->attack = entity->attack * 3 / 2;
             beam->defense = entity->defense;
             Hit_Enable(beam,8,Enemy_OnContact,0);
-            HitBox_SetAttackRaw(beam,0x0C08FAFC);
+            HitBox_SetAttackRaw(beam,HITBOX(-4, -6, 8, 12));
             beam->hit.flags |= HIT_NO_DAMAGE;
             beam->timer = i;
         }
@@ -732,7 +732,6 @@ void EnemyNeedlesCreate(struct EwramData_EntityData *entity)
     void *palette = sNeedlesPalette;
     void *sprite = sNeedlesSpriteSheet;
     u8 *graphics = sNeedlesGfx;
-    s32 zero;
     if (!Entity_LoadGraphics(entity,graphics,palette,0,sprite))
     {
         EntityDelete(entity);
@@ -740,20 +739,19 @@ void EnemyNeedlesCreate(struct EwramData_EntityData *entity)
     }
     Anim_StartIndexed(entity,0,0,1);
     entity->spriteLayer = 17;
-    zero = 0;
     Enemy_ResetFromTemplate(entity);
     entity->flipX = 0;
     entity->state = 1;
-    entity->stage = zero;
-    entity->subState = zero;
+    entity->stage = 0;
+    entity->subState = 0;
     if (gEwramData->gameState.bestiaryPreview)
     {
         entity->state = 3;
         return;
     }
     Hit_Enable(entity,8,Enemy_OnContact, Needles_OnHit);
-    HitBox_SetAttackRaw(entity,0x1010F8F8);
-    HitBox_SetBodyRaw(entity,0x1010F8F8);
+    HitBox_SetAttackRaw(entity,HITBOX(-8, -8, 16, 16));
+    HitBox_SetBodyRaw(entity,HITBOX(-8, -8, 16, 16));
     if (entity->spawnParam0 != 0)
         entity->ext.needles.bobPhase = RandomNumberGenerator() % 0xFFFF;
 }

@@ -70,7 +70,7 @@ void EnemyAluraUneCreate(struct EwramData_EntityData *entity)
  * @brief 7C150 | Boss AI (subState), always facing the player: wakes on the
  * player box 0xB4 x 0x60 (first time straight to the entrance, state 10), then
  * picks at random between an animation 1 / 3 / 4 sequence with a random 60-119
- * frame wait (unk_505 cuts it short), attack mode (state = 1) or the roar
+ * frame wait (hit cuts it short), attack mode (state = 1) or the roar
  * (state 0xB): states 10-13 spawn eight debris pieces (AluraUne_SpawnThorn),
  * shake the screen (ScreenShake_RequestOffset) and play sound 0x105
  * (Sound_PlayTracked / Sound_PlayTrackedIfAbsent / Sound_StopTracked).
@@ -240,7 +240,7 @@ void AluraUne_UpdateIdle(struct EwramData_EntityData *entity)
  * @brief Attack state machine (state 1): animation 1, then rows of thorns at
  * random gaps on both sides (AluraUne_SpawnThorn) or two root waves along
  * the floor in both directions (AluraUne_SpawnRootWave); then back to
- * state 0.
+ * state ALURA_UNE_STATE_IDLE.
  */
 void AluraUne_UpdateAttack(struct EwramData_EntityData *entity)
 {
@@ -390,17 +390,15 @@ void AluraUne_UpdateAttack(struct EwramData_EntityData *entity)
             Anim_StartIndexed(entity, 6, 0, 1);
             break;
         }
-        m = 0xFFFF;
-        if ((*(u16 *)&entity->animStep & m) == 3)
+        if (entity->animStep == 3 && entity->animTimer == 0)
         {
             AluraUne_SpawnRootWave(entity, 0, entity->flipX);
-            AluraUne_SpawnRootWave(entity, 0, ~(*(ENTITY_RENDER_FLAGS_ADDRESS(entity)) >> 6) & 1);
+            AluraUne_SpawnRootWave(entity, 0, !entity->flipX);
         }
-        m &= *(u16 *)&entity->animStep;
-        if (m == 4)
+        if (entity->animStep == 4 && entity->animTimer == 0)
         {
             AluraUne_SpawnRootWave(entity, 1, entity->flipX);
-            AluraUne_SpawnRootWave(entity, 1, ~(*(ENTITY_RENDER_FLAGS_ADDRESS(entity)) >> 6) & 1);
+            AluraUne_SpawnRootWave(entity, 1, !entity->flipX);
         }
         break;
     case 13:
@@ -471,7 +469,7 @@ void AluraUne_UpdatePreview(struct EwramData_EntityData *entity)
 
 /**
  * @brief Hit: no damage while closed (animation 0, sound 0x6A), else subtract
- * and show it; mark the hit (unk_505 = 1, cuts the idle wait short); at HP <= 0
+ * and show it; mark the hit (hit = 1, cuts the idle wait short); at HP <= 0
  * die.
  */
 void AluraUne_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
@@ -568,7 +566,7 @@ void AluraUneThorn_Update(struct EwramData_EntityData *entity)
     case 1:
         if (entity->animDone)
         {
-            if (parent && parent->updateFunc && parent->enemyId == 0x4D && parent->state != 2)
+            if (parent && parent->updateFunc && parent->enemyId == ENEMY_ID_ALURA_UNE && parent->state != 2)
             {
                 entity->state++;
                 entity->timer = 0;
@@ -606,7 +604,7 @@ void AluraUneThorn_Update(struct EwramData_EntityData *entity)
             entity->state++;
             Anim_StartIndexed(entity, 13, 0, 0);
         }
-        if (!parent || !parent->updateFunc || parent->enemyId != 0x4D || parent->state == 2)
+        if (!parent || !parent->updateFunc || parent->enemyId != ENEMY_ID_ALURA_UNE || parent->state == 2)
         {
             Anim_StartIndexed(entity, 13, 0, 0);
             entity->state++;
@@ -681,7 +679,7 @@ void AluraUneRootWave_Update(struct EwramData_EntityData *entity)
             entity->hidden = 1;
             entity->timer = 0;
             entity->hit.flags |= HIT_NO_ATTACK;
-            if (!parent || !parent->updateFunc || parent->enemyId != 0x4D || parent->state == 2)
+            if (!parent || !parent->updateFunc || parent->enemyId != ENEMY_ID_ALURA_UNE || parent->state == 2)
             {
                 entity->deleteRequested = 1;
                 return;
@@ -701,7 +699,7 @@ void AluraUneRootWave_Update(struct EwramData_EntityData *entity)
             entity->state = 0;
             entity->hit.flags &= ~HIT_NO_ATTACK;
         }
-        if (!parent || !parent->updateFunc || parent->enemyId != 0x4D || parent->state == 2)
+        if (!parent || !parent->updateFunc || parent->enemyId != ENEMY_ID_ALURA_UNE || parent->state == 2)
         {
             entity->deleteRequested = 1;
             return;

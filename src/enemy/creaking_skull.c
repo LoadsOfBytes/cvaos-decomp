@@ -68,7 +68,7 @@ enum {
 
 /**
  * @brief 95320 | Creaking Skull update (as EnemyGreatArmorUpdate): clears
- * unk_505, skipped off screen unless dying; states 0 / 1
+ * unusedFlag, skipped off screen unless dying; states 0 / 1
  * (CreakingSkull_UpdateMovement / CreakingSkull_UpdateAttack), 2 dying frees
  * the parts (Heap_Free) when done, 3 CreakingSkull_UpdateBestiaryPreview; the
  * hit box (0x2C wide) follows part 5 of the 13 parts (mirrored by flipX).
@@ -258,10 +258,10 @@ void EnemyCreakingSkullCreate(struct EwramData_EntityData *entity)
     entity->ext.joint.hurtMask = 0x106;
     switch (entity->enemyId)
     {
-    case 0x21:
+    case ENEMY_ID_CREAKING_SKULL:
         entity->ext.creakingSkull.variant = 0;
         break;
-    case 0x5C:
+    case ENEMY_ID_GIANT_SKELETON:
         entity->ext.creakingSkull.variant = 1;
         break;
     }
@@ -394,7 +394,7 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
             CreakingSkull_AttachJointSetAngle(entity, 2, 1, 0x1D000, 0x1C0000);
             break;
         }
-        if (entity->enemyId == 0x21 && (RandomNumberGenerator2() & 0x7F) <= 0x1F)
+        if (entity->enemyId == ENEMY_ID_CREAKING_SKULL && (RandomNumberGenerator2() & 0x7F) <= 0x1F)
         { ATTACK(20) break; }
         DISTANCE()
         if (distance <= 99)
@@ -437,7 +437,7 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
             CreakingSkull_AttachJointSetAngle(entity, 2, 1, 0x1D000, 0x1C0000);
             break;
         }
-        if (entity->enemyId == 0x21 && (RandomNumberGenerator2() & 0x7F) <= 0x1F)
+        if (entity->enemyId == ENEMY_ID_CREAKING_SKULL && (RandomNumberGenerator2() & 0x7F) <= 0x1F)
         { ATTACK(20) break; }
         DISTANCE()
         if (distance <= 99)
@@ -479,7 +479,7 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
         }
         if ((RandomNumberGenerator2() & 0x7F) <= 0x3F)
         { DISTANCE() if (distance <= 99) { ATTACK(0) break; } }
-        else if ((RandomNumberGenerator2() & 0x7F) <= 0x1F && entity->enemyId == 0x21)
+        else if ((RandomNumberGenerator2() & 0x7F) <= 0x1F && entity->enemyId == ENEMY_ID_CREAKING_SKULL)
         { ATTACK(20) break; }
         CreakingSkull_FaceTarget(entity);
         TIMER = times0[entity->ext.creakingSkull.variant]; PHASE = 4; FRAME = 8;
@@ -514,7 +514,7 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
         }
         if ((RandomNumberGenerator2() & 0x7F) <= 0x3F)
         { DISTANCE() if (distance <= 99) { ATTACK(0) break; } }
-        else if ((RandomNumberGenerator2() & 0x7F) <= 0x1F && entity->enemyId == 0x21)
+        else if ((RandomNumberGenerator2() & 0x7F) <= 0x1F && entity->enemyId == ENEMY_ID_CREAKING_SKULL)
         { ATTACK(20) break; }
         CreakingSkull_FaceTarget(entity);
         FORWARD()
@@ -1330,7 +1330,7 @@ void CreakingSkullPart_Update(struct EwramData_EntityData *entity)
             entity->timer++;
             entity->posX.whole = parent->posX.whole + parts[entity->ext.jointPart.index].offsetX;
             entity->posY.whole = parent->posY.whole + parts[entity->ext.jointPart.index].offsetY;
-            if (entity->enemyId == 0x5C && entity->ext.jointPart.index == 5)
+            if (entity->enemyId == ENEMY_ID_GIANT_SKELETON && entity->ext.jointPart.index == 5)
                 entity->hidden = 1;
             if ((u8)entity->ext.jointPart.index <= 1 || entity->ext.jointPart.index == 11)
             {
@@ -1444,7 +1444,7 @@ void CreakingSkullPart_Update(struct EwramData_EntityData *entity)
             entity->scrollWithBg = 1;
         }
         entity->hidden = Entity_GetVisibilityPattern(entity->timer);
-        if (entity->enemyId == 0x5C && entity->ext.jointPart.index == 5)
+        if (entity->enemyId == ENEMY_ID_GIANT_SKELETON && entity->ext.jointPart.index == 5)
             entity->hidden = 1;
         if (entity->timer <= 50)
         {
@@ -1575,7 +1575,7 @@ void CreakingSkullGuidedEffect_Update(struct EwramData_EntityData *entity)
  */
 void CreakingSkull_SpawnProjectile(struct EwramData_EntityData *owner, s32 x, s32 y, s32 vx, s32 vy)
 {
-    u32 box = 0x0808FCFC;
+    u32 box = HITBOX(-4, -4, 8, 8);
     s32 i, particleX, particleY, graphics;
     struct EwramData_EntityData *entity;
     for (i = 0; i < 8; i++)
@@ -1867,9 +1867,9 @@ u8 CreakingSkull_LoadGraphics(struct EwramData_EntityData *entity)
 
     if (gfx < 0)
         return 0;
-    if (entity->enemyId == 0x21)
+    if (entity->enemyId == ENEMY_ID_CREAKING_SKULL)
         entity->basePalette = ObjPalette_FindOrLoadVariant(sCreakingSkullPalette, 0);
-    else if (entity->enemyId == 0x5C)
+    else if (entity->enemyId == ENEMY_ID_GIANT_SKELETON)
         entity->basePalette = ObjPalette_FindOrLoadVariant(sCreakingSkullPalette, 1);
     Sprite_Attach(entity, sCreakingSkullSpriteSheet, gfx, entity->basePalette);
     entity->drawFunc = Sprite_DrawEntity;

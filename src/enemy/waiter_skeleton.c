@@ -140,7 +140,7 @@ void WaiterSkeletonThrownTray_Update(struct EwramData_EntityData *entity)
             entity->state = 5;
             break;
         }
-        if ((u8)(parent->animScriptIndex - 2) <= 4) {
+        if (parent->animScriptIndex >= 2 && parent->animScriptIndex <= 6) {
             const struct PartOffset *point = &sWaiterSkeletonTrayOffsets[parent->animScriptIndex];
             Sprite_GetPartCornerOffset(parent, point->index, offset);
             entity->flipX = parent->flipX;
@@ -630,8 +630,8 @@ void SkullArcher_UpdateShoot(struct EwramData_EntityData *entity)
                     arrow->attack = entity->attack;
                     arrow->hp = 1;
                     Hit_Enable(arrow, 10, SkullArcherArrow_DamagePlayerOnContact, SkullArcherArrow_OnHit);
-                    HitBox_SetAttackRaw(arrow, 0x0202E8EE);
-                    HitBox_SetBodyRaw(arrow, 0x0202E8EE);
+                    HitBox_SetAttackRaw(arrow, HITBOX(-18, -24, 2, 2));
+                    HitBox_SetBodyRaw(arrow, HITBOX(-18, -24, 2, 2));
                     arrow->hit.flags &= ~HIT_NO_DAMAGE;
                 }
                 pattern += 4;

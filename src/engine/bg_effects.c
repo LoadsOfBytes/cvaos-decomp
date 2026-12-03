@@ -367,10 +367,10 @@ void Display_SaveState(void)
     gameState = &gEwramData->gameState;
     saved = &gameState->savedDisplay;
 
-    saved->displayControl = gUnk_03002CB0.dispCnt;
+    saved->displayControl = gIwramData.dispCnt;
     saved->blendControl = gDisplayRegisters.bldCnt;
     saved->blendAlpha = gDisplayRegisters.bldAlpha;
-    saved->vcountDmaMode = gUnk_03002CB0.vcountDmaMode;
+    saved->vcountDmaMode = gIwramData.vcountDmaMode;
     saved->hBlankRequestStart = gEwramData->hBlankEffect.requestStart;
     saved->hBlankVcountSetting = gEwramData->hBlankEffect.vcountSetting;
 
@@ -389,10 +389,10 @@ void Display_RestoreState(void)
     gameState = &gEwramData->gameState;
     saved = &gameState->savedDisplay;
 
-    gUnk_03002CB0.dispCnt = saved->displayControl;
+    gIwramData.dispCnt = saved->displayControl;
     gDisplayRegisters.bldCnt = saved->blendControl;
     gDisplayRegisters.bldAlpha = saved->blendAlpha;
-    gUnk_03002CB0.vcountDmaMode = saved->vcountDmaMode;
+    gIwramData.vcountDmaMode = saved->vcountDmaMode;
     gEwramData->hBlankEffect.requestStart = saved->hBlankRequestStart;
     gEwramData->hBlankEffect.vcountSetting = saved->hBlankVcountSetting;
     
@@ -535,7 +535,7 @@ void Bg_UpdateScrollModes(void)
             case 19:
                 if (!(gEwramData->gameState.bossRushMode) && (gEwramData->gameState.gameFlagsTail[GAME_FLAG_WORD(FLAG_HEADHUNTER_ROOM_CLEARED) - 2] & GAME_FLAG_BIT(FLAG_HEADHUNTER_ROOM_CLEARED)))
                 {
-                    gUnk_03002CB0.dispCnt &= ~DCNT_BG2;
+                    gIwramData.dispCnt &= ~DCNT_BG2;
                 }
                 BgMap_ScrollWithMargin(bgNum, scrollX, scrollY);
                 break;
@@ -582,7 +582,7 @@ void Bg_UpdateScrollModes(void)
                 }
                 else
                 {
-                    gUnk_03002CB0.dispCnt &= ~DCNT_BG2;
+                    gIwramData.dispCnt &= ~DCNT_BG2;
                 }
                 break;
 
@@ -1649,7 +1649,7 @@ void Room_LoadAtCamera(u16 cameraX, u16 cameraY)
             cameraY = (room->bgLayers->dimensions->heightCells << 0x8) + 0xFF00;
         }
         Room_Load(room, cameraX, cameraY);
-        gUnk_03002CB0.dispCnt = room->displayControl;
+        gIwramData.dispCnt = room->displayControl;
         gDisplayRegisters.bldCnt = room->blendControl;
         Display_SetDefaultBlend();
         Bg_UpdateScrollModes();

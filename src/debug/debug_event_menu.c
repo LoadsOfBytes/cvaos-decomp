@@ -323,7 +323,7 @@ s32 DebugEventMenu_UpdateEventMenu(void)
         return ret;
     }
 
-    if (input & 0x40)
+    if (input & KEY_UP)
     {
         if ((gEwramData->debugEventMenuSubStage % 17) != 0)
         {
@@ -334,7 +334,7 @@ s32 DebugEventMenu_UpdateEventMenu(void)
             gEwramData->debugEventMenuSubStage = ((u32*)&gEwramData->debugMenuWork)[1] - 1;
         }
     }
-    else if (input & 0x80)
+    else if (input & KEY_DOWN)
     {
         if ((((gEwramData->debugEventMenuSubStage + 1) % 17) == 0) || ((gEwramData->debugEventMenuSubStage + 1) >= ((s32*)&gEwramData->debugMenuWork)[1]))
         {
@@ -345,7 +345,7 @@ s32 DebugEventMenu_UpdateEventMenu(void)
             gEwramData->debugEventMenuSubStage += 1;
         }
     }
-    else if (input & 0x100)
+    else if (input & KEY_R)
     {
         if ((gEwramData->debugEventMenuSubStage + 0x11) < index)
         {
@@ -356,7 +356,7 @@ s32 DebugEventMenu_UpdateEventMenu(void)
             gEwramData->debugEventMenuSubStage = index - 1;
         }
     }
-    else if (input & 0x200)
+    else if (input & KEY_L)
     {
         if (gEwramData->debugEventMenuSubStage > 0x11)
         {
@@ -495,7 +495,7 @@ s32 DebugEventMenu_RunEventGame(void)
             }
 
             result = GameModeInGameUpdate();
-            if (((gEwramData->inputData.heldInput & 0x300) == 0x300) && ((gEwramData->inputData.newInput & 0x8) == 0x8))
+            if (((gEwramData->inputData.heldInput & (KEY_L | KEY_R)) == 0x300) && ((gEwramData->inputData.newInput & KEY_START) == 0x8))
             {
                 if (gEwramData->debugEventMenuFlags & 4)
                 {
@@ -507,7 +507,7 @@ s32 DebugEventMenu_RunEventGame(void)
                 }
             }
 
-            if (((gEwramData->inputData.heldInput & 0x300) == 0x300) && ((gEwramData->inputData.newInput & 0x2) == 0x2))
+            if (((gEwramData->inputData.heldInput & (KEY_L | KEY_R)) == 0x300) && ((gEwramData->inputData.newInput & KEY_B) == 0x2))
             {
                 if (gEwramData->paused)
                 {

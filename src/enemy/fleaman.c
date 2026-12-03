@@ -266,8 +266,8 @@ void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
 /**
  * @brief C2388 | Death: sub-state 0 plays song 0x72, animation 2, palette
  * into 0x53E bits 3-6, timer 50, state 0xFF, no velocity, accelY 0x2000;
- * sub-state 1 decrements unk_4FD of the entity unk_4F6 (counter of the
- * spawner) when unk_4FD is set. Then Enemy_UpdateFragmentDeathWithSpread (fall).
+ * sub-state 1 decrements count of the entity spawnerIndex (counter of the
+ * spawner) when count is set. Then Enemy_UpdateFragmentDeathWithSpread (fall).
  */
 void Fleaman_UpdateDeath(struct EwramData_EntityData *entity)
 {

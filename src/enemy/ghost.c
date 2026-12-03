@@ -51,10 +51,9 @@ void EnemyGhostUpdate(struct EwramData_EntityData *entity)
         }
         if (EntityIsOutsideScreen(entity, 4))
         {
-            s32 zero = 0;
             entity->state = GHOST_STATE_FRAGMENT_DEATH;
             entity->timer = 1;
-            entity->hp = zero;
+            entity->hp = 0;
         }
     }
     if (EntityIsOutsideScreen(entity, 4)) entity->hidden = 1;
@@ -77,7 +76,7 @@ void EnemyGhostUpdate(struct EwramData_EntityData *entity)
         if (entity->deleteRequested)
         {
             struct EwramData_EntityData *controller = ENTITY_OWNER(entity);
-            if (controller && controller->updateFunc && controller->enemyId == 14
+            if (controller && controller->updateFunc && controller->enemyId == ENEMY_ID_GHOST
                 && controller->ext.ghostSpawner.childCount != 0)
                 controller->ext.ghostSpawner.childCount--;
         }
@@ -265,7 +264,7 @@ void Ghost_DamagePlayerOnContact(struct EwramData_EntityData *entity, struct Ewr
 
 /**
  * @brief Hit: resolve and show the damage, flash and bounce off the attacker;
- * at HP <= 0 drop the rewards and die (song 0x6E, state 1).
+ * at HP <= 0 drop the rewards and die (song 0x6E, state GHOST_STATE_FRAGMENT_DEATH).
  */
 void Ghost_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {

@@ -135,8 +135,8 @@ void ManEaterProjectile_Update(struct EwramData_EntityData *entity)
         entity->scrollWithBg = 1;
         entity->hp = 1;
         Hit_Enable(entity, 0xA, ManEaterProjectile_DamagePlayerOnContact, ManEaterProjectile_OnHit);
-        HitBox_SetBodyRaw(entity, 0x0C0CFAFA);
-        HitBox_SetAttackRaw(entity, 0x0C0CFAFA);
+        HitBox_SetBodyRaw(entity, HITBOX(-6, -6, 12, 12));
+        HitBox_SetAttackRaw(entity, HITBOX(-6, -6, 12, 12));
         angle = (s16)Entity_GetTargetAngleAbove16(entity);
         entity->velX.whole = (Sin(angle + 0x4000) >> 8) << 6;
         entity->velY.whole = (Sin(angle) >> 8) << 6;
@@ -292,8 +292,8 @@ void ManEaterSegment_Update(struct EwramData_EntityData *entity)
         }
         entity->spriteLayer = 0x11;
         Hit_Enable(entity, 8, Enemy_OnContact, ManEaterPart_OnHit);
-        HitBox_SetBodyRaw(entity, 0x1010F8F8);
-        HitBox_SetAttackRaw(entity, 0x1010F8F8);
+        HitBox_SetBodyRaw(entity, HITBOX(-8, -8, 16, 16));
+        HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
         break;
     case 1:
         entity->ext.manEater.angle += entity->ext.manEaterLink.swingSpeed;
@@ -394,8 +394,7 @@ void ManEaterHead_Update(struct EwramData_EntityData *entity)
     s32 i;
     s16 a, b;
     u16 angle;
-    s32 dx, dy, lim;
-    u32 ang;
+    s32 dx, dy;
     s32 x, y;
 
     if (entity->enemyFlags & 2)
@@ -435,8 +434,8 @@ void ManEaterHead_Update(struct EwramData_EntityData *entity)
         Enemy_ResetFromTemplate(entity);
         entity->spriteLayer = 0x12;
         Hit_Enable(entity, 8, Enemy_OnContact, ManEaterPart_OnHit);
-        HitBox_SetBodyRaw(entity, 0x1010F8F8);
-        HitBox_SetAttackRaw(entity, 0x1010F8F8);
+        HitBox_SetBodyRaw(entity, HITBOX(-8, -8, 16, 16));
+        HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
         i = 0;
         while (i <= 5 && (link = Entity_CreateObject(ManEaterSegment_Update)) != NULL)
         {
@@ -632,7 +631,6 @@ void EnemyManEaterCreate(struct EwramData_EntityData *entity)
 void EnemyManEaterUpdate(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *child;
-    s32 angle;
     s32 x;
     s32 y;
     s32 offset;
@@ -770,7 +768,7 @@ void ManEaterProjectile_OnHit(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief BB054 | Landing dust of the jump (owner in unk_4F8): sprite 8,
+ * @brief BB054 | Landing dust of the jump (owner set): sprite 8,
  * layer 0x14, 0x53E bits 1-2 = 1, follows the owner at (-12, 4) until its
  * animation ends.
  */

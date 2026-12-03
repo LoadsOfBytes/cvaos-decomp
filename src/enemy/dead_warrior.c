@@ -39,7 +39,7 @@ void DeadWarrior_UpdateCharge(struct EwramData_EntityData *entity)
         entity->subState = 1;
         /* fall through */
     case 1:
-        if (Target_IsNearEntity(entity, 0x64, 0x3C) && *(u16 *)&entity->animStep == 0x100)
+        if (Target_IsNearEntity(entity, 0x64, 0x3C) && entity->animStep == 0 && entity->animTimer == 1)
         {
             Anim_StartIndexed(entity, 1, 0, 1);
             entity->subState = 2;
@@ -52,7 +52,7 @@ void DeadWarrior_UpdateCharge(struct EwramData_EntityData *entity)
         if ((s32)entity->ext.deadWarrior.speed <= 0x1FFFF)
             entity->ext.deadWarrior.speed += 0x4000;
         entity->ext.deadWarrior.chargeFrame++;
-        if (*(u16 *)&entity->animStep == 0x101) entity->stage++;
+        if (entity->animStep == 1 && entity->animTimer == 1) entity->stage++;
         if (entity->ext.deadWarrior.chargeFrame > 0x64)
         {
             PlaySong(0x127);

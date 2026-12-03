@@ -53,8 +53,8 @@ void WitchGroundProjectile_Update(struct EwramData_EntityData *entity)
         else Anim_StartIndexed(entity, 6, 0, 1);
         entity->spriteLayer = 0x13;
         Hit_Enable(entity, 8, Enemy_OnContact, WitchGroundProjectile_OnHit);
-        HitBox_SetBodyRaw(entity, 0x1018F0F4);
-        HitBox_SetAttackRaw(entity, 0x1018F0F4);
+        HitBox_SetBodyRaw(entity, HITBOX(-12, -16, 24, 16));
+        HitBox_SetAttackRaw(entity, HITBOX(-12, -16, 24, 16));
         entity->accelY.whole = 0x2000;
         entity->velY.whole = 0;
         if (entity->subState & 2) entity->hit.flags |= HIT_NO_ATTACK;

@@ -56,7 +56,7 @@ struct DmaQueueInfo {
     } dataOrSize;
 };
 
-struct Unk_03002CB0 {
+struct IwramData {
     /* 0x0000 */ u16 dispCnt;
     /* 0x0002 */ u8 vcountDmaMode;
     /* 0x0003 */ u8 pad_3[0x4 - 0x3];
@@ -69,7 +69,7 @@ struct Unk_03002CB0 {
     /* 0x100E */ u8 objectFloorContact;
 };
 
-extern struct Unk_03002CB0 gUnk_03002CB0;
+extern struct IwramData gIwramData;
 
 extern u8 gIntrMainBuffer[0x880];
 

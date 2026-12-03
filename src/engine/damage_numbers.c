@@ -270,12 +270,11 @@ void NumberIndicator_DrawCentered(struct EwramData_EntityData *entity)
         output = &entity->animFrame;
         {
             u8 *base = entries;
-            s32 delta = -0x28000;
             for (; i < 11; i++)
             {
                 u8 *entry = &base[i % 4 + ((i >> 2) + 2) * 4];
                 if (*entry != 12)
-                    entity->posX.whole += delta;
+                    entity->posX.whole -= 0x28000;
             }
         }
         for (i = 0; i < 11; i++)
@@ -384,13 +383,11 @@ void NumberIndicator_Draw(struct EwramData_EntityData *entity)
  */
 void HudHPNumber_Update(struct EwramData_EntityData *entity)
 {
-    struct EwramData **ewram;
     entity->roomActive = 1;
-    ewram = &gEwramData;
-    if ((*ewram)->gameState.hudHP != HUD_HP_SHOWN(entity))
+    if (gEwramData->gameState.hudHP != HUD_HP_SHOWN(entity))
     {
-        NumberIndicator_Format(entity, (*ewram)->gameState.hudHP);
-        HUD_HP_SHOWN(entity) = (*ewram)->gameState.hudHP;
+        NumberIndicator_Format(entity, gEwramData->gameState.hudHP);
+        HUD_HP_SHOWN(entity) = gEwramData->gameState.hudHP;
     }
 }
 

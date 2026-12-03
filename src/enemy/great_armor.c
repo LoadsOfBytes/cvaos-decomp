@@ -178,7 +178,7 @@ void EnemyGreatArmorCreate(struct EwramData_EntityData *entity)
     }
     entity->hidden = 1;
     entity->flipX = 0;
-    if (entity->enemyId == 0x3C)
+    if (entity->enemyId == ENEMY_ID_GREAT_ARMOR)
         entity->ext.joint.pose = 0;
     else
         entity->ext.joint.pose = 0;
@@ -188,11 +188,11 @@ void EnemyGreatArmorCreate(struct EwramData_EntityData *entity)
         entity->hp += 1000;
         entity->attack += 20;
     }
-    if (entity->enemyId == 0x3C)
+    if (entity->enemyId == ENEMY_ID_GREAT_ARMOR)
         frames = frames3C;
-    else if (entity->enemyId == 0x67)
+    else if (entity->enemyId == ENEMY_ID_FINAL_GUARD)
         frames = frames67;
-    else if (entity->enemyId == 0x69)
+    else if (entity->enemyId == ENEMY_ID_SHADOW_KNIGHT)
         frames = frames69;
     for (i = 0; i <= 13; i++)
     {
@@ -298,13 +298,13 @@ void EnemyGreatArmorCreate(struct EwramData_EntityData *entity)
     }
     switch (entity->enemyId)
     {
-    case 0x3C:
+    case ENEMY_ID_GREAT_ARMOR:
         entity->ext.greatArmor.variant = 0;
         break;
-    case 0x67:
+    case ENEMY_ID_FINAL_GUARD:
         entity->ext.greatArmor.variant = 1;
         break;
-    case 0x69:
+    case ENEMY_ID_SHADOW_KNIGHT:
         entity->ext.greatArmor.variant = 2;
         break;
     }
@@ -353,8 +353,9 @@ void EnemyGreatArmorCreate(struct EwramData_EntityData *entity)
         } \
     }
 #define SPECIAL() \
-    if (entity->enemyId != 0x3C && (RandomNumberGenerator2() & 0x7F) < 0x20) ATTACK(0x28) \
-    if (entity->enemyId == 0x67 && (Player_GetFocusedActionFlags() & 0x360)) { STATE = 0x1E; break; }
+    if (entity->enemyId != ENEMY_ID_GREAT_ARMOR && (RandomNumberGenerator2() & 0x7F) < 0x20) ATTACK(0x28) \
+    if (entity->enemyId == ENEMY_ID_FINAL_GUARD \
+        && (Player_GetFocusedActionFlags() & (PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_BLUE_SOUL))) { STATE = 0x1E; break; }
 #define BACK_TURN(S, F, A) \
     { \
         dx = entity->flipX ? -30 : 30; \
@@ -1097,11 +1098,11 @@ u8 GreatArmor_LoadGraphics(struct EwramData_EntityData *entity)
     s32 graphics = ObjGfx_LoadResource(sGreatArmorGfx, 0);
     if (graphics < 0)
         return 0;
-    if (entity->enemyId == 0x3C)
+    if (entity->enemyId == ENEMY_ID_GREAT_ARMOR)
         entity->basePalette = ObjPalette_FindOrLoadVariant(sGreatArmorPalette, 0);
-    else if (entity->enemyId == 0x67)
+    else if (entity->enemyId == ENEMY_ID_FINAL_GUARD)
         entity->basePalette = ObjPalette_FindOrLoadVariant(sGreatArmorPalette, 1);
-    else if (entity->enemyId == 0x69)
+    else if (entity->enemyId == ENEMY_ID_SHADOW_KNIGHT)
         entity->basePalette = ObjPalette_FindOrLoadVariant(sGreatArmorPalette, 2);
     Sprite_Attach(entity, sGreatArmorSpriteSheet, graphics, entity->basePalette);
     entity->drawFunc = Sprite_DrawEntity;
@@ -1110,7 +1111,7 @@ u8 GreatArmor_LoadGraphics(struct EwramData_EntityData *entity)
 
 /**
  * @brief Hit: resolve the damage, flash (hitFlashTimer = 8), subtract it from
- * the HP and show it, count the hit (unk_4FD, unk_4FE = 1); at HP <= 0 drop the
+ * the HP and show it, count the hit (hitCount, hit = 1); at HP <= 0 drop the
  * rewards and crumble (state 2, timer 0xFF), running the boss-defeat effects
  * BossDefeatEffect_Spawn / BossRecoveryPickup_Spawn when spawnParam0 is set.
  */
@@ -1307,7 +1308,7 @@ void GreatArmorPart_Update(struct EwramData_EntityData *entity)
 void GreatArmor_SpawnShockwave(struct EwramData_EntityData *owner, s32 dx, s32 dy)
 {
     struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, GreatArmorShockwave_Update);
-    u32 box = 0x1008F0FC;
+    u32 box = HITBOX(-4, -16, 8, 16);
     if (entity != NULL)
     {
         s32 graphics;
@@ -1538,7 +1539,7 @@ void GreatArmorSlashEffect_Update(struct EwramData_EntityData *entity)
 
 /**
  * @brief 8EB90 | Player_ApplyContactDamage at the entity position with (attack,
- * 1, 0, 1) for attack 12 (unk_504), else (attack, 0, 0, 0).
+ * 1, 0, 1) for attack 12 (index), else (attack, 0, 0, 0).
  */
 void GreatArmorPart_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {

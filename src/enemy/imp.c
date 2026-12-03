@@ -62,7 +62,7 @@ enum {
  * @brief C47F8 | Tiny Devil update: state 4 only runs
  * Imp_UpdateState4Animation. Otherwise Player_TrackEntity, then collision
  * (Hit_CheckWithPlayer) and done when Enemy_IsStunned holds outside states 3
- * and 0xFF. State 2 at the target position becomes state 1; run the state (0/1
+ * and 0xFF. State 2 at the target position becomes state IMP_STATE_FLIGHT; run the state (0/1
  * Imp_UpdateFlight, 2 Imp_UpdateAttack, 3 Imp_UpdateGrab, 0xFF
  * Imp_UpdateDeath), then Entity_AnimateWithBoxes and collision unless the state
  * became 0xFF or 3.
@@ -118,7 +118,7 @@ void EnemyImpUpdate(struct EwramData_EntityData *entity)
 
 /**
  * @brief Approach and brake near the target, bob vertically and enter attack
- * state 2 when the flight countdown expires on screen.
+ * state IMP_STATE_ATTACK when the flight countdown expires on screen.
  */
 void Imp_UpdateFlight(struct EwramData_EntityData *entity)
 {
@@ -595,21 +595,19 @@ void ImpDeathPiece_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Clear velocity and acceleration, face the target and reset state 1
+ * @brief Clear velocity and acceleration, face the target and reset state IMP_STATE_FLIGHT
  * with zero stage and substate.
  */
 void Imp_ResetFlight(struct EwramData_EntityData *entity)
 {
-    s32 zero = 0;
-
-    entity->velX.whole = zero;
-    entity->velY.whole = zero;
-    entity->accelX.whole = zero;
-    entity->accelY.whole = zero;
+    entity->velX.whole = 0;
+    entity->velY.whole = 0;
+    entity->accelX.whole = 0;
+    entity->accelY.whole = 0;
     Entity_FaceTarget(entity);
     entity->state = IMP_STATE_FLIGHT;
-    entity->stage = zero;
-    entity->subState = zero;
+    entity->stage = 0;
+    entity->subState = 0;
 }
 
 /**
@@ -687,7 +685,7 @@ s32 Imp_SpawnDeathPiece(struct EwramData_EntityData *entity)
 
 /**
  * @brief C52F4 | Tiny Devil create: load the graphics (delete the enemy
- * when that fails), sprite 1, hit boxes, layer 4, state 1; state 3
+ * when that fails), sprite 1, hit boxes, layer 4, state TINY_DEVIL_STATE_FLIGHT; state 3
  * instead when bestiaryPreview is set.
  */
 void EnemyTinyDevilCreate(struct EwramData_EntityData *entity)
@@ -719,7 +717,7 @@ void EnemyTinyDevilCreate(struct EwramData_EntityData *entity)
 /**
  * @brief C5384 | Tiny Devil update: state 3 TinyDevil_UpdateState3Animation, 0xFF
  * TinyDevil_UpdateDeath. Otherwise Player_TrackEntity on the screen, collision and done
- * when Enemy_IsStunned holds; state 2 at the target position becomes state 1;
+ * when Enemy_IsStunned holds; state TINY_DEVIL_STATE_ATTACK at the target position becomes state TINY_DEVIL_STATE_FLIGHT;
  * run the state (1 TinyDevil_UpdateFlight, 2 TinyDevil_UpdateAttack), Entity_AnimateWithBoxes and
  * Enemy_CheckHitPlayer.
  */
@@ -768,7 +766,7 @@ void EnemyTinyDevilUpdate(struct EwramData_EntityData *entity)
 
 /**
  * @brief Oscillate around the target using randomized axis turning points;
- * enter attack state 2 when the flight countdown expires on screen.
+ * enter attack state TINY_DEVIL_STATE_ATTACK when the flight countdown expires on screen.
  */
 void TinyDevil_UpdateFlight(struct EwramData_EntityData *entity)
 {
@@ -1087,7 +1085,7 @@ struct EwramData_EntityData *TinyDevil_SpawnProjectile(struct EwramData_EntityDa
     Anim_StartIndexed(child, 4, 0, 0);
     Anim_Update(child);
     Hit_Enable(child, 10, TinyDevilProjectile_OnContact, 0);
-    HitBox_SetAttackRaw(child, 0x0A0AFBFB);
+    HitBox_SetAttackRaw(child, HITBOX(-5, -5, 10, 10));
     slot = ObjAffine_Alloc(1);
     if (slot < 0)
     {

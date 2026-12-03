@@ -145,7 +145,7 @@ void RollerVariant0_Update(struct EwramData_EntityData *entity)
         entity->ext.roller.prevY = entity->ext.roller.roomY;
         entity->velX.whole = 0x8000;
         Hit_Enable(entity, 8, 0, 0);
-        HitBox_SetBodyRaw(entity, 0x103000E8);
+        HitBox_SetBodyRaw(entity, HITBOX(-24, 0, 48, 16));
         entity->hit.flags |= HIT_NO_ATTACK;
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->state = 1;
@@ -170,10 +170,9 @@ void RollerVariant0_Update(struct EwramData_EntityData *entity)
             if (entity->velY.whole > 0x40000)
                 entity->state = 4;
             else {
-                s32 zero = 0;
                 entity->state = 2;
-                entity->velY.whole = zero;
-                entity->accelY.whole = zero;
+                entity->velY.whole = 0;
+                entity->accelY.whole = 0;
             }
         }
         break;
@@ -369,7 +368,7 @@ void RollerVariant1_Update(struct EwramData_EntityData *entity)
         entity->ext.roller.prevX = entity->ext.roller.roomX;
         entity->ext.roller.prevY = entity->ext.roller.roomY;
         Hit_Enable(entity, 8, 0, 0);
-        HitBox_SetBodyRaw(entity, 0x102EFEE8);
+        HitBox_SetBodyRaw(entity, HITBOX(-24, -2, 46, 16));
         entity->hit.flags |= HIT_NO_ATTACK;
         entity->hit.flags |= HIT_NO_DAMAGE;
         Player_RegisterSolidObject(entity, sRollerVariant1SolidCallbacks);
@@ -406,7 +405,7 @@ void RollerVariant1_Update(struct EwramData_EntityData *entity)
             Sound_StopTracked(0x136);
             entity->state = 3;
             entity->accelY.whole = 0x400;
-            entity->velY.whole += -0x74000;
+            entity->velY.whole -= 0x74000;
         }
         break;
     case 3: {
@@ -470,8 +469,6 @@ void RollerVariant2_Update(struct EwramData_EntityData *entity)
     s16 x;
     s16 y;
     struct BgLayerState *bg;
-    s32 probeX;
-    s32 probeY;
     s32 speed;
 
     if (Entity_IsInRect(entity, -0x80, -0x40, 0x1F0, 0x120) != 0)
@@ -492,7 +489,7 @@ void RollerVariant2_Update(struct EwramData_EntityData *entity)
         entity->ext.roller.prevX = entity->ext.roller.roomX;
         entity->ext.roller.prevY = entity->ext.roller.roomY;
         Hit_Enable(entity, 8, NULL, 0);
-        HitBox_SetBodyRaw(entity, 0x103000E8);
+        HitBox_SetBodyRaw(entity, HITBOX(-24, 0, 48, 16));
         entity->hit.flags |= HIT_NO_ATTACK;
         entity->hit.flags |= HIT_NO_DAMAGE;
         if (RandomNumberGenerator() & 1)
@@ -525,7 +522,7 @@ void RollerVariant2_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 527E4 | Draw at the room position in unk_500 / unk_502 (made
+ * @brief 527E4 | Draw at the room position in prevX / prevY (made
  * screen relative to BG 1), then store the current room position there.
  */
 void Roller_Draw(struct EwramData_EntityData *entity)

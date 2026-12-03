@@ -573,7 +573,7 @@ void MandragoraDeathPart_Update(struct EwramData_EntityData *entity)
  * @brief CF99C | Mandragora update: state 3 ->
  * Mandragora_UpdateBestiaryPreview, state 0xF0 -> Mandragora_UpdateDeath;
  * otherwise (unless Enemy_PreUpdate intervenes while animation is not 2) run
- * state 1 / 2 and animate.
+ * state MANDRAGORA_STATE_WAIT / 2 and animate.
  */
 void EnemyMandragoraUpdate(struct EwramData_EntityData *entity)
 {

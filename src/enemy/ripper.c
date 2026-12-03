@@ -257,16 +257,12 @@ void Ripper_UpdateMovement(struct EwramData_EntityData *entity)
             }
             if (entity->ext.ripper.anim == 1)
             {
-                /* m doubles as the mask and the second reading (register allocation) */
-                u16 *p = (u16 *)&entity->animStep;
-                s32 m = 0xFFFF;
-                s32 a = *p & m;
-                if (a == 3)
+                if (entity->animStep == 3 && entity->animTimer == 0)
                 {
                     Anim_StartIndexed(entity, 3, 0, 1);
-                    entity->ext.ripper.anim = a;
+                    entity->ext.ripper.anim = 3;
                 }
-                if ((m &= *p) == 2 && entity->ext.ripper.thrown != 0)
+                if (entity->animStep == 2 && entity->animTimer == 0 && entity->ext.ripper.thrown != 0)
                 {
                     Ripper_CreateProjectile(entity);
                     entity->ext.ripper.thrown = 0;
@@ -371,8 +367,8 @@ struct EwramData_EntityData *Ripper_CreateProjectile(struct EwramData_EntityData
         e->scrollWithBg = 1;
         e->animFrame = 0xB;
         Hit_Enable(e, 10, RipperProjectile_DamagePlayerOnContact, RipperProjectile_OnHit);
-        HitBox_SetAttackRaw(e, 0x0808FCFC);
-        HitBox_SetBodyRaw(e, 0x0808FCFC);
+        HitBox_SetAttackRaw(e, HITBOX(-4, -4, 8, 8));
+        HitBox_SetBodyRaw(e, HITBOX(-4, -4, 8, 8));
         e->hit.flags &= ~HIT_NO_DAMAGE;
         e->hit.flags &= ~HIT_NO_ATTACK;
     }
@@ -515,13 +511,11 @@ void Ripper_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
  */
 void RipperProjectile_OnHit(struct EwramData_EntityData *entity)
 {
-    s32 zero;
     entity->hitFlashTimer=8;
-    zero=0;
     PlaySong(0x13A);
     entity->hit.flags|=HIT_NO_DAMAGE;
     entity->hit.flags|=HIT_NO_ATTACK;
     entity->state=5;
-    entity->stage=zero;
-    entity->subState=zero;
+    entity->stage=0;
+    entity->subState=0;
 }

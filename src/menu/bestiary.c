@@ -84,7 +84,7 @@ void BestiaryMenu_UpdateDetailScreen(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 4CA18 | Spawn the object of template unk_4F9 (of menu) at
+ * @brief 4CA18 | Spawn the object of template cursor (of menu) at
  * (0x40, 0x58) plus the template offset: reset the cursor entityData[18],
  * allocate an entity with EntityUpdateNothing, copy hp, updateFunc and
  * the template index, then call the template's createFunc. Non-void in
@@ -134,7 +134,7 @@ void BestiaryMenu_UpdateDetail(struct EwramData_EntityData *page)
     new = gEwramData->inputData.newInput;
     repeated = gEwramData->inputData.repeatedInput;
     if (page->timer == 0)
-        gUnk_03002CB0.dispCnt |= 0x1000;
+        gIwramData.dispCnt |= 0x1000;
     else
         page->timer--;
     if (entry->soulIndex != 0 && (new & 0xC0))
@@ -173,7 +173,7 @@ void BestiaryMenu_UpdateDetail(struct EwramData_EntityData *page)
         if (page->ext.menuList.cursor != oldCursor)
         {
             page->subState = 2;
-            gUnk_03002CB0.dispCnt &= 0xEFFF;
+            gIwramData.dispCnt &= 0xEFFF;
         }
     }
     else if (repeated & 0x220)
@@ -190,12 +190,12 @@ void BestiaryMenu_UpdateDetail(struct EwramData_EntityData *page)
         if (page->ext.menuList.cursor != oldCursor)
         {
             page->subState = 2;
-            gUnk_03002CB0.dispCnt &= 0xEFFF;
+            gIwramData.dispCnt &= 0xEFFF;
         }
     }
     else if ((gEwramData->inputData.newInput & 2) && page->timer == 0)
     {
-        gUnk_03002CB0.dispCnt |= 0x1000;
+        gIwramData.dispCnt |= 0x1000;
         PlaySong(SE_MENU_BACK);
         page->subState = 6;
         page->stage = 0;
@@ -289,13 +289,13 @@ s32 MenuText_Measure(s32 text, s32 mode)
     {
         u8 *p = Text_GetLocalizedEntry(text) + 2;
         s32 i = 0;
-        u16 a = 0xFF00, b = 0xF000;
+        u16 a = 0xFF00;
         s32 c, v;
         do
         {
             c = p[i++];
             v = (u8)c & a;
-            if (v == b) v = c & 0xFF; else v = -1;
+            if (v == 0xF000) v = c & 0xFF; else v = -1;
         } while (v == -1);
         return i - 1;
     }

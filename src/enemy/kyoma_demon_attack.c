@@ -17,13 +17,11 @@
 #include "enemy_common.h"
 #include "constants/songs.h"
 
-#define FRAME(e) (*(u16 *)&(e)->animStep)
-
 /**
  * @brief A04B0 | Enemy sub-state (file 0x080A02AC): animation 2 facing the
  * player, layer 0x11, 16 px higher; song 0x85 on frame 4, then animation 3 and
  * 40 frames of blinking (Entity_GetVisibilityPattern); then back to state 0
- * hidden behind (layer 0x1D) with a random 64..127 timer in unk_4FE and unk_4FC
+ * hidden behind (layer 0x1D) with a random 64..127 timer in lurkTimer and hidden
  * = 1.
  */
 void KyomaDemon_UpdateAttack(struct EwramData_EntityData *entity)
@@ -42,7 +40,7 @@ void KyomaDemon_UpdateAttack(struct EwramData_EntityData *entity)
         entity->posY.whole -= 0x100000;
         break;
     case 1:
-        if (FRAME(entity) == 4)
+        if (entity->animStep == 4 && entity->animTimer == 0)
             PlaySong(SE_SWING);
         if (entity->animDone)
         {
@@ -102,12 +100,11 @@ void KyomaDemon_Draw(struct EwramData_EntityData *entity)
     if (entity->state == 2)
     {
         s32 center = entity->ext.kyomaDemon.homeX;
-        s32 x, b_, offset, screenX;
+        s32 x, b_, screenX;
         ewram = gEwramData;
         x = ewram->playerState.player->posX.whole;
         b_ = bg->xPos.whole;
-        offset = 0x80000;
-        b_ += offset;
+        b_ += 0x80000;
         screenX = (x + b_) >> 16;
         if (screenX > (s16)center - 32 && screenX < (s16)center + 32)
         {
@@ -117,7 +114,7 @@ void KyomaDemon_Draw(struct EwramData_EntityData *entity)
             s32 oldFlip = player->flipX;
             u8 old2 = player->drawSkipCounter;
             u8 old3 = player->drawSkip;
-            player->posX.whole = x + offset;
+            player->posX.whole = x + 0x80000;
             player->posY.whole = ewram->playerState.player->posY.whole;
             player->spriteLayer = 29;
             if (gEwramData->playerStatus.currentCharacter == 1)

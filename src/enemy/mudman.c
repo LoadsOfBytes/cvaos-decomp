@@ -86,7 +86,7 @@ static inline void Emerge(struct EwramData_EntityData *entity)
 /**
  * @brief Walk state machine (state 0): wait under the ground until the target
  * is in the 120 x 80 box (or as configured by spawnParam1), emerge, then
- * alternate walking toward the target with the mud-throw attack (state 1).
+ * alternate walking toward the target with the mud-throw attack (state MUDMAN_STATE_ATTACK).
  */
 void Mudman_UpdateWalk(struct EwramData_EntityData *entity)
 {
@@ -153,7 +153,7 @@ void Mudman_UpdateWalk(struct EwramData_EntityData *entity)
 
 /**
  * @brief Attack state machine (state 1): animation 3, from its second step
- * Mudman_ThrowShot with sound 0x85; then back to state 0.
+ * Mudman_ThrowShot with sound 0x85; then back to state MUDMAN_STATE_WALK.
  */
 void Mudman_UpdateAttack(struct EwramData_EntityData *entity)
 {
@@ -230,7 +230,7 @@ static inline void EmitRight(struct EwramData_EntityData *entity)
 
 /**
  * @brief Hurt state machine (state 3): face the target, hop with two mud pieces
- * thrown backwards and return to state 0 on landing.
+ * thrown backwards and return to state MUDMAN_STATE_WALK on landing.
  */
 void Mudman_UpdateHurt(struct EwramData_EntityData *entity)
 {
@@ -315,20 +315,18 @@ void Mudman_UpdateDeath(struct EwramData_EntityData *entity)
 
 /**
  * @brief Hit: resolve, flash, subtract and show the damage; at HP <= 0 drop the
- * rewards and die (song 0x70, animation 4, state 2); a hit of type 3 or 4
- * starts the hurt state 3.
+ * rewards and die (song 0x70, animation 4, state MUDMAN_STATE_DEATH); a hit of type 3 or 4
+ * starts the hurt state MUDMAN_STATE_HURT.
  */
 void Mudman_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
     s32 power = Player_CalculateAttackPower(hit[2]);
     u8 *value554 = &attacker->hit.type;
     s16 damage = Hit_ResolveDamage(entity, attacker, hit, power);
-    s32 zero;
     entity->hitFlashTimer = 8;
     {
         s32 hp = entity->hp;
 
-        zero = 0;
         entity->hp = hp - damage;
     }
     Entity_ShowDamage(entity, damage, 0);
@@ -341,14 +339,14 @@ void Mudman_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
         entity->palette = entity->basePalette;
         entity->timer = 40;
         entity->state = MUDMAN_STATE_DEATH;
-        entity->subState = zero;
+        entity->subState = 0;
     }
     else if ((u8)(*value554 - 3) <= 1)
     {
         Anim_StartIndexed(entity, 1, 0, 0);
         entity->animDone = 0;
         entity->state = MUDMAN_STATE_HURT;
-        entity->subState = zero;
+        entity->subState = 0;
     }
 }
 
@@ -489,7 +487,7 @@ void MudmanShot_Update(struct EwramData_EntityData *entity)
  */
 void MudmanShot_EnableHitBoxes(struct EwramData_EntityData *entity)
 {
-    u32 box = 0x0808FCFC;
+    u32 box = HITBOX(-4, -4, 8, 8);
 
     Hit_Enable(entity, 0xA, MudmanShot_DamagePlayerOnContact, MudmanShot_OnHit);
     HitBox_SetBody(entity, &box);
@@ -507,9 +505,7 @@ void MudmanShot_DamagePlayerOnContact(struct EwramData_EntityData *entity, struc
 {
     struct BgLayerState *background = &gEwramData->bgInfo[1];
     struct PlayerContactDamage effect;
-    s32 zero;
     effect.attack = entity->attack;
-    zero = 0;
     effect.attributes = 0;
     effect.unused = 0;
     effect.reaction = 0;
@@ -520,7 +516,7 @@ void MudmanShot_DamagePlayerOnContact(struct EwramData_EntityData *entity, struc
     entity->ext.mudmanShot.ownerX = attacker->posX.whole + background->xPos.whole;
     entity->ext.mudmanShot.ownerY = attacker->posY.whole + background->yPos.whole;
     entity->state = 2;
-    entity->subState = zero;
+    entity->subState = 0;
     Anim_StartIndexed(entity, 6, 0, 0);
     Anim_Update(entity);
     entity->animDone = 0;

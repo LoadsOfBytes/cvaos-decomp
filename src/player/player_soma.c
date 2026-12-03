@@ -112,12 +112,12 @@ void Soma_InitEntity(struct EwramData_EntityData *entity)
     Sprite_Attach(entity, sSomaSpriteSheet, gfx, 0);
     entity->animScriptIndex = 0xFF;
     unk_0 = *sSomaStandingBodyBox;
-    if (!(gEwramData->playerState.actionLockFlags & 0x800) && (entity->animScriptIndex != 0))
+    if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && (entity->animScriptIndex != 0))
     {
         Anim_StartIndexed(entity, 0, 3, 1);
         HitBox_SetBody(entity, &unk_0);
         entity->ext.player.requestedAnim = 0xFF;
-        entity->ext.player.actionFlags &= ~0x200000;
+        entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
         palette = sSomaAnimPalettes[0];
         if (entity->ext.player.animPalette != palette)
         {
@@ -160,7 +160,7 @@ void Julius_InitEntity(struct EwramData_EntityData *entity)
     Hit_Enable(entity, 1, Player_MarkAttackContact, 0);
     Entity_UpdateBoxes(entity);
 
-    gEwramData->playerStatus.soulStateFlags = 0x8000;
+    gEwramData->playerStatus.soulStateFlags = SOUL_STATE_SINK_IN_WATER;
     Player_SetAbility(5, 1);
 
     for (i = 0; i < 8; i++)
@@ -218,7 +218,7 @@ void Player_Create(s32 unused)
     Player_ClearStatusEffects(7);
     player->scrollWithBg = 1;
     player->spriteLayer = 0xE;
-    player->ext.player.actionFlags = 0x300000;
+    player->ext.player.actionFlags = PLAYER_ACTION_ON_GROUND | PLAYER_ACTION_ANIM_FINISHED;
     /* address of the default wall probe offset list (s8 offsets) */
     player->ext.player.wallProbes = (u32)sSomaWallProbesStand;
 
@@ -262,13 +262,13 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
     s32 i;
     u32 flagsA, flagsB, flagsC, flagsD, flagsE;
 
-    gUnk_03002CB0.objectFloorContact = 0;
+    gIwramData.objectFloorContact = 0;
     x = GetEntityRoomXPositionInteger(entity);
     y = GetEntityRoomYPositionInteger(entity);
-    FLAGS(entity) &= 0xD7FFF7FF;
+    FLAGS(entity) &= ~(PLAYER_ACTION_HEAD_ABOVE_WATER | PLAYER_ACTION_SNAPPED_TO_FLOOR | PLAYER_ACTION_CEILING_ABOVE);
     if (CeilingCorrection(X, Y - 0x21) != 0)
-        FLAGS(entity) |= 0x20000000;
-    if (gEwramData->playerStatus.soulStateFlags & 0x4000)
+        FLAGS(entity) |= PLAYER_ACTION_CEILING_ABOVE;
+    if (gEwramData->playerStatus.soulStateFlags & SOUL_STATE_WALK_ON_WATER)
     {
         if (Collision_IsPointSolid(X - 5, Y - 7) == 0 && Collision_IsPointSolid(X + 5, Y - 7) == 0)
             flag = 1;
@@ -320,17 +320,17 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
             {
                 entity->posX.whole += d << 16;
                 flagsA = FLAGS(entity);
-                if (flagsA & 0x80)
+                if (flagsA & PLAYER_ACTION_HURT)
                 {
                     entity->accelX.whole = 0;
                     entity->velX.whole = 0;
-                    FLAGS(entity) = flagsA | 0x40000;
+                    FLAGS(entity) = flagsA | PLAYER_ACTION_TOUCHING_WALL;
                     break;
                 }
                 entity->velX.whole = -entity->velX.whole;
                 entity->velX.whole /= 4;
                 entity->accelX.whole = -entity->accelX.whole;
-                FLAGS(entity) = flagsA | 0x40000;
+                FLAGS(entity) = flagsA | PLAYER_ACTION_TOUCHING_WALL;
                 break;
             }
         }
@@ -346,17 +346,17 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
             {
                 entity->posX.whole += d << 16;
                 flagsB = FLAGS(entity);
-                if (flagsB & 0x80)
+                if (flagsB & PLAYER_ACTION_HURT)
                 {
                     entity->accelX.whole = 0;
                     entity->velX.whole = 0;
-                    FLAGS(entity) = flagsB | 0x40000;
+                    FLAGS(entity) = flagsB | PLAYER_ACTION_TOUCHING_WALL;
                     break;
                 }
                 entity->velX.whole = -entity->velX.whole;
                 entity->velX.whole /= 4;
                 entity->accelX.whole = -entity->accelX.whole;
-                FLAGS(entity) = flagsB | 0x40000;
+                FLAGS(entity) = flagsB | PLAYER_ACTION_TOUCHING_WALL;
                 break;
             }
         }
@@ -364,57 +364,58 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
     }
     x = GetEntityRoomXPositionInteger(entity);
     if (CeilingCorrection(X - 5, Y - 0x14) != 0 || CeilingCorrection(X + 5, Y - 0x14) != 0)
-        FLAGS(entity) |= 0x20008000;
+        FLAGS(entity) |= PLAYER_ACTION_LOW_CEILING | PLAYER_ACTION_CEILING_ABOVE;
     else
-        FLAGS(entity) &= 0xFFFF7FFF;
+        FLAGS(entity) &= ~PLAYER_ACTION_LOW_CEILING;
     if (TIMER(entity) != 0)
         TIMER(entity)--;
     probe = SolidPair(X, Y - 0x19);
     if (SolidPair(X, Y - 8))
     {
-        if (!(FLAGS(entity) & 0x1000000))
+        if (!(FLAGS(entity) & PLAYER_ACTION_TOUCHING_WATER))
         {
             if (entity->velY.whole > 0x18000)
                 Player_SpawnSurfaceEffect(0);
-            if (entity->velY.whole > 0 && (gEwramData->playerStatus.soulStateFlags & 0x8000))
+            if (entity->velY.whole > 0 && (gEwramData->playerStatus.soulStateFlags & SOUL_STATE_SINK_IN_WATER))
             {
                 entity->velY.whole >>= 2;
                 entity->accelY.whole = 0;
             }
         }
-        FLAGS(entity) |= 0x1000000;
+        FLAGS(entity) |= PLAYER_ACTION_TOUCHING_WATER;
     }
     else
     {
-        if (probe == 0 && (FLAGS(entity) & 0x1000000) && entity->velY.whole < -0x18000)
+        if (probe == 0 && (FLAGS(entity) & PLAYER_ACTION_TOUCHING_WATER) && entity->velY.whole < -0x18000)
             Player_SpawnSurfaceEffect(2);
-        FLAGS(entity) &= ~0x1000000;
+        FLAGS(entity) &= ~PLAYER_ACTION_TOUCHING_WATER;
     }
     if (probe != 0)
     {
-        FLAGS(entity) = (FLAGS(entity) & 0xFF7FFFFB) | 0xC00000;
+        FLAGS(entity) = (FLAGS(entity) & ~(PLAYER_ACTION_AIR_JUMP_USED | PLAYER_ACTION_SWIMMING))
+            | PLAYER_ACTION_SUBMERGED | PLAYER_ACTION_SWIMMING;
         if (Collision_IsPointSolid(X, Y - 0x1A) == 0)
-            FLAGS(entity) |= 0x800;
+            FLAGS(entity) |= PLAYER_ACTION_HEAD_ABOVE_WATER;
     }
     else
     {
         flagsC = FLAGS(entity);
-        if (flagsC & 0x800000)
-        if (!(flagsC & 0x10))
+        if (flagsC & PLAYER_ACTION_SWIMMING)
+        if (!(flagsC & PLAYER_ACTION_HIGH_JUMP))
         {
-            if (!(flagsC & 0x2000000))
+            if (!(flagsC & PLAYER_ACTION_SWIM_STROKE))
                 entity->velY.whole = 0;
-            FLAGS(entity) &= ~0x2000000;
+            FLAGS(entity) &= ~PLAYER_ACTION_SWIM_STROKE;
         }
-        FLAGS(entity) &= ~0xC00000;
+        FLAGS(entity) &= ~(PLAYER_ACTION_SUBMERGED | PLAYER_ACTION_SWIMMING);
     }
     flagsD = FLAGS(entity);
-    if (flagsD & 0x800000)
+    if (flagsD & PLAYER_ACTION_SWIMMING)
     {
-        if ((gEwramData->playerStatus.soulStateFlags & 0x8000) || (flagsD & 0x4000000))
-            FLAGS(entity) = flagsD & ~0x800000;
+        if ((gEwramData->playerStatus.soulStateFlags & SOUL_STATE_SINK_IN_WATER) || (flagsD & PLAYER_ACTION_IN_CURRENT))
+            FLAGS(entity) = flagsD & ~PLAYER_ACTION_SWIMMING;
         else
-            FLAGS(entity) = flagsD & ~0x400;
+            FLAGS(entity) = flagsD & ~PLAYER_ACTION_CROUCHING;
     }
     entity->ext.player.onStairs = 0;
     if (dir != 0)
@@ -434,13 +435,13 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
             probe += dir;
         }
     }
-    if (!(FLAGS(entity) & 0x100000))
+    if (!(FLAGS(entity) & PLAYER_ACTION_ON_GROUND))
     {
         if (entity->velY.whole <= 0)
         {
             probe = FloorProbe(X, Y, flag);
 
-            if (IsSoftFloor() && probe != 0 && gUnk_03002CB0.objectFloorContact == 0)
+            if (IsSoftFloor() && probe != 0 && gIwramData.objectFloorContact == 0)
                 entity->posY.whole += probe << 16;
         }
     }
@@ -449,7 +450,7 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
     if (TIMER(entity) != 0)
         return;
     dir = 0;
-    FLAGS(entity) = (FLAGS(entity) & 0xFFFF9FFF) | 0x1000;
+    FLAGS(entity) = (FLAGS(entity) & ~PLAYER_ACTION_ON_SLOPE) | PLAYER_ACTION_ON_DROP_THROUGH_FLOOR;
     entity->ext.player.slopeLevel = 0;
     c = FloorProbe(X, Y + 1, flag);
     UpdateFloorFlags(entity);
@@ -470,12 +471,12 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
         UpdateFloorFlags(entity);
     }
     flagsE = FLAGS(entity);
-    if (flagsE & 0x800000)
+    if (flagsE & PLAYER_ACTION_SWIMMING)
     {
-        FLAGS(entity) = flagsE | 2;
+        FLAGS(entity) = flagsE | PLAYER_ACTION_AIRBORNE;
         if (Collision_IsPointSolid(X, Y) != 0)
         {
-            if (FLAGS(entity) & 0x800)
+            if (FLAGS(entity) & PLAYER_ACTION_HEAD_ABOVE_WATER)
                 return;
             if (Collision_IsPointSolid(X, Y - 0x1E) != 0)
                 return;
@@ -490,10 +491,10 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
 
             entity->posY.whole += dy;
             dir = 1;
-            FLAGS(entity) |= 0x8000000;
+            FLAGS(entity) |= PLAYER_ACTION_SNAPPED_TO_FLOOR;
         }
     }
-    if (!(FLAGS(entity) & 2))
+    if (!(FLAGS(entity) & PLAYER_ACTION_AIRBORNE))
     {
         c = FloorProbe(X, Y + 7, flag);
         if (dir == 0)
@@ -502,7 +503,7 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
             {
                 entity->posY.whole += (c + 7) << 16;
                 dir = 1;
-                FLAGS(entity) |= 0x8000000;
+                FLAGS(entity) |= PLAYER_ACTION_SNAPPED_TO_FLOOR;
             }
         }
     }
@@ -512,7 +513,7 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
 
         if (sl != 0 && CanSnap(entity, sl))
         {
-            if (!(FLAGS(entity) & 0x6000))
+            if (!(FLAGS(entity) & PLAYER_ACTION_ON_SLOPE))
             {
                 s32 dy = (left << 16) + 0x10000;
                 entity->posY.whole += dy;
@@ -525,7 +526,7 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
 
             if (sr != 0 && CanSnap(entity, sr))
             {
-                if (!(FLAGS(entity) & 0x6000))
+                if (!(FLAGS(entity) & PLAYER_ACTION_ON_SLOPE))
                 {
                     s32 dy = (right << 16) + 0x10000;
                     entity->posY.whole += dy;
@@ -544,42 +545,43 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
             return;
         if (!IsLanding(entity, sc))
             return;
-        FLAGS(entity) |= 0x100000;
+        FLAGS(entity) |= PLAYER_ACTION_ON_GROUND;
         entity->ext.player.airTime = 0;
         if (Weapon_KeepsAttackOnLanding() == 0)
             goto plainLanding;
-        FLAGS(entity) &= 0xFFDFFCE1;
+        FLAGS(entity) &= ~(PLAYER_ACTION_ANY_AIR | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_BLUE_SOUL
+            | PLAYER_ACTION_ANIM_FINISHED);
         goto landed;
     noFloor:
-        FLAGS(entity) &= ~0x100000;
+        FLAGS(entity) &= ~PLAYER_ACTION_ON_GROUND;
         return;
     plainLanding:
-        FLAGS(entity) &= 0xFFDFFE81;
+        FLAGS(entity) &= ~(PLAYER_ACTION_ANY_AIR | PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_ANIM_FINISHED);
     landed:
         entity->timer = 0;
         PlaySong(0xBB);
         entity->posY.part16.fraction = 0;
-        if ((gEwramData->playerState.actionLockFlags & 8) || (gEwramData->playerStatus.statusEffects & 4))
+        if ((gEwramData->playerState.actionLockFlags & ACTION_LOCK_LANDING) || (gEwramData->playerStatus.statusEffects & 4))
         {
             entity->velY.whole = 0;
             entity->accelY.whole = 0;
             return;
         }
-        if (entity->velY.whole > 0x64000 || (FLAGS(entity) & 0x80))
+        if (entity->velY.whole > 0x64000 || (FLAGS(entity) & PLAYER_ACTION_HURT))
         {
-            FLAGS(entity) |= 0x10000;
+            FLAGS(entity) |= PLAYER_ACTION_HEAVY_LANDING;
             if (Weapon_KeepsAttackOnLanding() != 0)
-                FLAGS(entity) &= 0xFFFFFE9F;
+                FLAGS(entity) &= ~PLAYER_ACTION_ANY_ATTACK;
             PlaySong(0xBB);
             SetPlayerAnimBox(entity, 0x13, sSomaCrouchBodyBoxes, 0);
             entity->state = 4;
         }
-        else if (!(FLAGS(entity) & 0x20) || Weapon_KeepsAttackOnLanding() == 0)
+        else if (!(FLAGS(entity) & PLAYER_ACTION_WEAPON_ATTACK) || Weapon_KeepsAttackOnLanding() == 0)
         {
-            if (!(gEwramData->inputData.playerHeldInput & 0xF0)
+            if (!(gEwramData->inputData.playerHeldInput & KEY_ALL_DIRECTIONS)
              && !((gEwramData->playerStatus.jumpButton | gEwramData->playerStatus.attackButton | gEwramData->playerStatus.abilityButton | gEwramData->playerStatus.guardianButton) & gEwramData->inputData.playerNewInput))
                 SetPlayerBox(entity, 0xD, sSomaAirborneBodyBox);
-            if (gEwramData->inputData.playerHeldInput & 0x30)
+            if (gEwramData->inputData.playerHeldInput & (KEY_LEFT | KEY_RIGHT))
                 SetPlayerAnimBox(entity, 1, sSomaStandingBodyBox, 1);
             entity->state = 0;
         }
@@ -601,7 +603,7 @@ void Soma_ResolveWorldCollision(struct EwramData_EntityData *entity)
  * @brief Push the player out of terrain when leaving bat state 8:
  * floor probe at +7 px, ceiling probes at -15/-31 px and walls
  * at +-8 px from the sSomaOffsets offsets. A wall bounce reverses and
- * quarters velX unless flag 0x80 is set; sets wall-contact bit 0x40000.
+ * quarters velX unless HURT; sets TOUCHING_WALL.
  */
 void Soma_ResolveBatExitCollision(struct EwramData_EntityData *entity)
 {
@@ -660,13 +662,13 @@ walls:
         {
             entity->posX.whole += d << 16;
             flags = FLAGS(entity);
-            if (flags & 0x80)
+            if (flags & PLAYER_ACTION_HURT)
                 goto zero_left;
             entity->velX.whole = -entity->velX.whole;
             entity->velX.whole /= 4;
             entity->accelX.whole = -entity->accelX.whole;
         hit_left:
-            FLAGS(entity) = flags | 0x40000;
+            FLAGS(entity) = flags | PLAYER_ACTION_TOUCHING_WALL;
             break;
         }
     }
@@ -680,13 +682,13 @@ walls:
             {
                 entity->posX.whole += d << 16;
                 flags = FLAGS(entity);
-                if (flags & 0x80)
+                if (flags & PLAYER_ACTION_HURT)
                     goto zero_right;
                 entity->velX.whole = -entity->velX.whole;
                 entity->velX.whole /= 4;
                 entity->accelX.whole = -entity->accelX.whole;
             hit_right:
-                FLAGS(entity) = flags | 0x40000;
+                FLAGS(entity) = flags | PLAYER_ACTION_TOUCHING_WALL;
                 break;
             }
         }
@@ -713,7 +715,7 @@ static inline s32 HardFloor(void)
         entity->posX.whole += (d) << 16;             \
         entity->accelX.whole = 0;              \
         entity->velX.whole = 0;                      \
-        FLAGS(entity) |= 0x40000;                    \
+        FLAGS(entity) |= PLAYER_ACTION_TOUCHING_WALL;                    \
     }
 
 #define CEIL_HIT(c)                                  \
@@ -756,13 +758,14 @@ void Soma_ResolveBatFormCollision(struct EwramData_EntityData *entity)
     s32 i;
     s32 probe; /* last probe result (u16); may be unset if count <= 0 */
 
-    gUnk_03002CB0.objectFloorContact = side;
-    FLAGS(entity) = (FLAGS(entity) & 0xFEEFFBFF) | 2;
+    gIwramData.objectFloorContact = side;
+    FLAGS(entity) = (FLAGS(entity) & ~(PLAYER_ACTION_CROUCHING | PLAYER_ACTION_ON_GROUND | PLAYER_ACTION_TOUCHING_WATER))
+        | PLAYER_ACTION_AIRBORNE;
     entity->ext.player.onStairs = side;
     x = GetEntityRoomXPositionInteger(entity);
     y = GetEntityRoomYPositionInteger(entity);
     if (Collision_IsPointSolid(X, Y - 8) != 0)
-        FLAGS(entity) |= 0x1000000;
+        FLAGS(entity) |= PLAYER_ACTION_TOUCHING_WATER;
     offsets = (s8 *)entity->ext.player.wallProbes;
     count = offsets[0];
     if (velX < 0)
@@ -850,7 +853,7 @@ void Soma_ResolveBatFormCollision(struct EwramData_EntityData *entity)
         }
     }
 
-    off = ((-hits | hits) >> 31) & 2;
+    off = hits != 0 ? 2 : 0;
     probe = (u16)FloorProbe(X, Y + off, 0);
     SOFT_HIT(probe)
     if ((s16)probe == 0)
@@ -881,7 +884,7 @@ void Soma_ResolveBatFormCollision(struct EwramData_EntityData *entity)
 
 /**
  * @brief Called after a ceiling correction while rising. When velY is at
- * least 0x4F000 upward with flag 0x10 but not 0x80, play sound 0xB8,
+ * least 0x4F000 upward with HIGH_JUMP but not HURT, play sound 0xB8,
  * animation 0x25, shake the screen, stop motion, enter state 6 and
  * return 1; otherwise return 0. It is not a hard-landing handler.
  */
@@ -890,17 +893,18 @@ s32 Soma_TryCeilingImpact(struct EwramData_EntityData *entity)
     struct PlayerBodyBox box;
     s32 pal;
 
-    if (entity->velY.whole <= -0x4F000 && (entity->ext.player.actionFlags & 0x90) == 0x10)
+    if (entity->velY.whole <= -0x4F000
+        && (entity->ext.player.actionFlags & (PLAYER_ACTION_HIGH_JUMP | PLAYER_ACTION_HURT)) == PLAYER_ACTION_HIGH_JUMP)
     {
         PlaySong(SE_PLAYER_HEAD_BUMP);
         Effect_SpawnDebrisBurst(entity);
         box = sSomaStandingBodyBox[0];
-        if (!(gEwramData->playerState.actionLockFlags & 0x800) && entity->animScriptIndex != 0x25)
+        if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != 0x25)
         {
             Anim_StartIndexed(entity, 0x25, 3, 0);
             HitBox_SetBody(entity, &box);
             entity->ext.player.requestedAnim = 0xFF;
-            entity->ext.player.actionFlags &= ~0x200000;
+            entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
             pal = sSomaAnimPalettes[0x25];
             if (entity->ext.player.animPalette != pal)
             {
@@ -926,12 +930,12 @@ static inline void SetSlideAnim(struct EwramData_EntityData *entity, s32 anim)
     struct PlayerBodyBox box = sSomaAirborneBodyBox[0];
     s32 pal;
 
-    if (!(gEwramData->playerState.actionLockFlags & 0x800) && entity->animScriptIndex != anim)
+    if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != anim)
     {
         Anim_StartIndexed(entity, anim, 3, 1);
         HitBox_SetBody(entity, &box);
         entity->ext.player.requestedAnim = 0xFF;
-        entity->ext.player.actionFlags &= ~0x200000;
+        entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
         pal = sSomaAnimPalettes[anim];
         if (entity->ext.player.animPalette != pal)
         {
@@ -942,9 +946,9 @@ static inline void SetSlideAnim(struct EwramData_EntityData *entity, s32 anim)
 }
 
 /**
- * @brief When ability check 3 passes, the entity is airborne (flag 2)
- * with flag 4 but not 0x800000, and down + new jump is pressed,
- * enter state 7 with downward velY 0x4E000, optional +-0x40000 X,
+ * @brief When ability check 3 passes, the entity is airborne
+ * with AIR_JUMP_USED but not SWIMMING, and down + new jump is pressed,
+ * enter state SOMA_STATE_DIVE_ATTACK with downward velY 0x4E000, optional +-0x40000 X,
  * animation 0x26/0x27 and attack box by speed, and sound 0xA9.
  * The old slide description was incorrect.
  */
@@ -956,12 +960,12 @@ void Soma_TryStartDiveAttack(struct EwramData_EntityData *entity)
 
     if (!Player_HasAbility(3))
         return;
-    if (!(entity->ext.player.actionFlags & 2))
+    if (!(entity->ext.player.actionFlags & PLAYER_ACTION_AIRBORNE))
         return;
-    if ((entity->ext.player.actionFlags & 0x800004) != 4)
+    if ((entity->ext.player.actionFlags & (PLAYER_ACTION_AIR_JUMP_USED | PLAYER_ACTION_SWIMMING)) != PLAYER_ACTION_AIR_JUMP_USED)
         return;
     ew = gEwramData;
-    if (!(ew->inputData.playerHeldInput & 0x80))
+    if (!(ew->inputData.playerHeldInput & KEY_DOWN))
         return;
     if (!(ew->inputData.playerNewInput & ew->playerStatus.jumpButton))
         return;
@@ -969,13 +973,13 @@ void Soma_TryStartDiveAttack(struct EwramData_EntityData *entity)
     entity->state = SOMA_STATE_DIVE_ATTACK;
     entity->velY.whole = 0x4E000;
     entity->accelY.whole = 0x2000;
-    if ((key = ew->inputData.playerHeldInput & 0x20))
+    if ((key = ew->inputData.playerHeldInput & KEY_LEFT))
     {
         entity->flipX = 1;
         entity->velX.whole = -0x40000;
         entity->accelX.whole = 0;
     }
-    else if (ew->inputData.playerHeldInput & 0x10)
+    else if (ew->inputData.playerHeldInput & KEY_RIGHT)
     {
         entity->flipX = 0;
         entity->velX.whole = 0x40000;
@@ -996,7 +1000,7 @@ void Soma_TryStartDiveAttack(struct EwramData_EntityData *entity)
         SetSlideAnim(entity, 0x27);
         HitBox_SetAttack(entity, sSomaDiveAttackBoxSlow);
     }
-    gEwramData->playerState.actionLockFlags |= 4;
+    gEwramData->playerState.actionLockFlags |= ACTION_LOCK_WALK;
     PlaySong(0xA9);
 }
 
@@ -1008,21 +1012,22 @@ static inline void SetBox(struct EwramData_EntityData *entity, s16 n)
 }
 
 /**
- * @brief Update state 7: end on flag 0x400000; on contact flag 0x80000 rebound
- * upward (velY -0x38000), set flag 8, clear flag 4, play sound 0xB9 and return
- * to state 0; otherwise set actionLockFlags |= 4.
+ * @brief Update state 7: end in water (SUBMERGED); on ATTACK_CONNECTED rebound
+ * upward (velY -0x38000), set LAUNCHED_UP, clear AIR_JUMP_USED, play sound 0xB9 and return
+ * to state 0; otherwise set ACTION_LOCK_WALK.
  */
 void Soma_UpdateDiveAttack(struct EwramData_EntityData *entity)
 {
-    if (entity->ext.player.actionFlags & 0x400000)
+    if (entity->ext.player.actionFlags & PLAYER_ACTION_SUBMERGED)
     {
         entity->state = 0;
         return;
     }
     entity->hit.flags &= ~HIT_NO_ATTACK;
-    if (entity->ext.player.actionFlags & 0x80000)
+    if (entity->ext.player.actionFlags & PLAYER_ACTION_ATTACK_CONNECTED)
     {
-        entity->ext.player.actionFlags = (entity->ext.player.actionFlags | 8) & ~4;
+        entity->ext.player.actionFlags = (entity->ext.player.actionFlags | PLAYER_ACTION_LAUNCHED_UP)
+            & ~PLAYER_ACTION_AIR_JUMP_USED;
         entity->ext.player.requestedAnim = 0x14;
         SetBox(entity, 0x14);
         PlaySong(SE_PLAYER_JUMP);
@@ -1031,7 +1036,7 @@ void Soma_UpdateDiveAttack(struct EwramData_EntityData *entity)
         entity->state = 0;
     }
     else
-        gEwramData->playerState.actionLockFlags |= 4;
+        gEwramData->playerState.actionLockFlags |= ACTION_LOCK_WALK;
 }
 
 /* Soma_UpdateVerticalMovement (Soma variant of the vertical physics; Julius
@@ -1048,13 +1053,13 @@ static inline void SetAnim(struct EwramData_EntityData *entity, u8 anim, s32 mod
     struct PlayerBodyBox box;
 
     box = BOX(boxIndex);
-    if (!(gEwramData->playerState.actionLockFlags & 0x800) && entity->animScriptIndex != anim)
+    if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != anim)
     {
         s32 pal;
         Anim_StartIndexed(entity, anim, 3, mode);
         HitBox_SetBody(entity, &box);
         entity->ext.player.requestedAnim = 0xFF;
-        FLAGS(entity) &= ~0x200000;
+        FLAGS(entity) &= ~PLAYER_ACTION_ANIM_FINISHED;
         pal = sSomaAnimPalettes[anim];
         if (entity->ext.player.animPalette != pal)
         {
@@ -1084,17 +1089,17 @@ void Soma_UpdateVerticalMovement(struct EwramData_EntityData *entity)
     s32 landed;
     u16 c;
 
-    if (!(FLAGS(entity) & 0x100002))
+    if (!(FLAGS(entity) & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_ON_GROUND)))
     {
-        FLAGS(entity) |= 2;
+        FLAGS(entity) |= PLAYER_ACTION_AIRBORNE;
         entity->velY.whole = corr;
         entity->accelY.whole = -0x1000;
     }
     flags = FLAGS(entity);
-    if ((flags & 0x800010) == 0x800000)
+    if ((flags & (PLAYER_ACTION_HIGH_JUMP | PLAYER_ACTION_SWIMMING)) == PLAYER_ACTION_SWIMMING)
     {
-        FLAGS(entity) = flags & 0xEFEFFFFF;
-        if (FLAGS(entity) & 0x2000000)
+        FLAGS(entity) = flags & ~(PLAYER_ACTION_ON_GROUND | PLAYER_ACTION_BACKDASHING);
+        if (FLAGS(entity) & PLAYER_ACTION_SWIM_STROKE)
         {
             if (entity->velY.whole < -0x10000)
             {
@@ -1102,7 +1107,7 @@ void Soma_UpdateVerticalMovement(struct EwramData_EntityData *entity)
                 if (entity->velY.whole > -0x10000)
                 {
                     entity->velY.whole = -0x10000;
-                    FLAGS(entity) &= ~0x2000000;
+                    FLAGS(entity) &= ~PLAYER_ACTION_SWIM_STROKE;
                 }
             }
             else if (entity->velY.whole > -0x10000)
@@ -1111,17 +1116,17 @@ void Soma_UpdateVerticalMovement(struct EwramData_EntityData *entity)
                 if (entity->velY.whole < -0x10000)
                 {
                     entity->velY.whole = -0x10000;
-                    FLAGS(entity) &= ~0x2000000;
+                    FLAGS(entity) &= ~PLAYER_ACTION_SWIM_STROKE;
                 }
             }
         }
         {
         u32 t = FLAGS(entity);
-        u32 m = t & 0x08000800;
+        u32 m = t & (PLAYER_ACTION_HEAD_ABOVE_WATER | PLAYER_ACTION_SNAPPED_TO_FLOOR);
         f2 = t;
         if (!m)
         {
-            if (!(f2 & 0x2000000))
+            if (!(f2 & PLAYER_ACTION_SWIM_STROKE))
             {
                 entity->accelY.whole = 0;
                 entity->velY.whole -= 0x8000;
@@ -1148,10 +1153,10 @@ void Soma_UpdateVerticalMovement(struct EwramData_EntityData *entity)
                 }
             }
         }
-        else if (entity->velY.whole < 0 && !(f2 & 0x2000000))
+        else if (entity->velY.whole < 0 && !(f2 & PLAYER_ACTION_SWIM_STROKE))
             entity->velY.whole = 0;
         }
-        if (f2 & 0x800)
+        if (f2 & PLAYER_ACTION_HEAD_ABOVE_WATER)
         {
             cs = FC(-0x50000, -0x200000);
             corr = cs;
@@ -1193,7 +1198,7 @@ void Soma_UpdateVerticalMovement(struct EwramData_EntityData *entity)
                 }
             }
         }
-        if (FLAGS(entity) & 0x1E0)
+        if (FLAGS(entity) & (PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_HURT))
             return;
         if ((u16)entity->ext.player.requestedAnim == 0x29)
             return;
@@ -1201,10 +1206,10 @@ void Soma_UpdateVerticalMovement(struct EwramData_EntityData *entity)
     }
     else
     {
-        if (!(flags & 0x1E))
+        if (!(flags & PLAYER_ACTION_ANY_AIR))
             return;
-        FLAGS(entity) = flags & 0xEFEFFBFF;
-        if (FLAGS(entity) & 0x4000000)
+        FLAGS(entity) = flags & ~(PLAYER_ACTION_CROUCHING | PLAYER_ACTION_ON_GROUND | PLAYER_ACTION_BACKDASHING);
+        if (FLAGS(entity) & PLAYER_ACTION_IN_CURRENT)
         {
             entity->velY.whole += 0x6000;
             entity->accelY.whole = corr;
@@ -1253,7 +1258,7 @@ void Soma_UpdateVerticalMovement(struct EwramData_EntityData *entity)
             if (entity->accelY.whole > 0x1000)
                 entity->accelY.whole = 0x1000;
         }
-        if (FLAGS(entity) & 0x10)
+        if (FLAGS(entity) & PLAYER_ACTION_HIGH_JUMP)
         {
             cs = FC(-0x50000, -0x180000);
             corr = cs;
@@ -1285,32 +1290,32 @@ void Soma_UpdateVerticalMovement(struct EwramData_EntityData *entity)
                 }
             }
             flags = FLAGS(entity);
-            if (!(flags & 0x400000))
+            if (!(flags & PLAYER_ACTION_SUBMERGED))
             {
                 if (entity->velY.whole > 0x12000)
-                    FLAGS(entity) = flags & ~0x10;
+                    FLAGS(entity) = flags & ~PLAYER_ACTION_HIGH_JUMP;
             }
             else if (entity->velY.whole > 0x8000)
-                FLAGS(entity) = flags & ~0x10;
+                FLAGS(entity) = flags & ~PLAYER_ACTION_HIGH_JUMP;
         }
         {
             u32 t = FLAGS(entity);
-            u32 m = t & 0x1E0;
+            u32 m = t & (PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_HURT);
             f2 = t;
             if (m)
                 return;
         }
-        if (gEwramData->playerState.actionLockFlags & 4)
+        if (gEwramData->playerState.actionLockFlags & ACTION_LOCK_WALK)
             return;
-        if ((gEwramData->playerStatus.soulStateFlags & 0x400) && entity->velX.whole != 0)
+        if ((gEwramData->playerStatus.soulStateFlags & SOUL_STATE_DASH) && entity->velX.whole != 0)
         {
             SetAnim(entity, 3, 1, 0);
         }
         else if (entity->velY.whole <= 0x3FFF)
         {
-            if ((f2 & 4) && (u16)entity->ext.player.requestedAnim != 0xFF)
+            if ((f2 & PLAYER_ACTION_AIR_JUMP_USED) && (u16)entity->ext.player.requestedAnim != 0xFF)
                 return;
-            if (!(f2 & 0x10))
+            if (!(f2 & PLAYER_ACTION_HIGH_JUMP))
             {
                 if (entity->velX.whole != 0)
                     SetAnim(entity, 0xB, 0, 1);
@@ -1327,7 +1332,7 @@ void Soma_UpdateVerticalMovement(struct EwramData_EntityData *entity)
 
 /**
  * @brief Used by Soma_HandleJumpInput: when the jump button is pressed in the
- * air state (flag 0x800000 or not 0x04000004) start the extra jump with
+ * air state (SWIMMING, or neither AIR_JUMP_USED nor IN_CURRENT) start the extra jump with
  * its hit box, sound 0xB9 and upward velocity. Return 1 when started.
  */
 s32 Soma_TryAirJump(struct EwramData_EntityData *entity)
@@ -1335,7 +1340,8 @@ s32 Soma_TryAirJump(struct EwramData_EntityData *entity)
     struct PlayerBodyBox box;
     u16 zero;
 
-    if ((entity->ext.player.actionFlags & 0x800000) || !(entity->ext.player.actionFlags & 0x04000004))
+    if ((entity->ext.player.actionFlags & PLAYER_ACTION_SWIMMING)
+        || !(entity->ext.player.actionFlags & (PLAYER_ACTION_AIR_JUMP_USED | PLAYER_ACTION_IN_CURRENT)))
     {
         if ((gEwramData->inputData.playerNewInput & gEwramData->playerStatus.jumpButton)
             && (zero = entity->ext.player.dropThroughTimer) == 0)
@@ -1345,8 +1351,9 @@ s32 Soma_TryAirJump(struct EwramData_EntityData *entity)
             entity->ext.player.requestedAnim = time;
             HitBox_SetBody(entity, &box);
             PlaySong(SE_PLAYER_JUMP);
-            entity->ext.player.actionFlags = (entity->ext.player.actionFlags | 4) & ~0x10;
-            if (!(entity->ext.player.actionFlags & 0x400000))
+            entity->ext.player.actionFlags = (entity->ext.player.actionFlags | PLAYER_ACTION_AIR_JUMP_USED)
+                & ~PLAYER_ACTION_HIGH_JUMP;
+            if (!(entity->ext.player.actionFlags & PLAYER_ACTION_SUBMERGED))
             {
                 entity->velY.whole = -0x42000;
                 entity->accelY.whole = 0x1400;
@@ -1372,18 +1379,19 @@ void Soma_HandleJumpInput(struct EwramData_EntityData *entity)
     u32 flags = entity->ext.player.actionFlags;
     u32 zero;
 
-    if (flags & 0x20000000)
+    if (flags & PLAYER_ACTION_CEILING_ABOVE)
         return;
-    if (flags & 0x160)
+    if (flags & PLAYER_ACTION_ANY_ATTACK)
         return;
-    if (!(zero = flags & 2) && (flags & 0x1000)
-        && (gEwramData->inputData.playerHeldInput & 0x80)
+    if (!(zero = flags & PLAYER_ACTION_AIRBORNE) && (flags & PLAYER_ACTION_ON_DROP_THROUGH_FLOOR)
+        && (gEwramData->inputData.playerHeldInput & KEY_DOWN)
         && (gEwramData->inputData.playerNewInput & gEwramData->playerStatus.jumpButton))
     {
         entity->ext.player.dropThroughTimer = 0x10;
-        if (flags & 0x1000000)
+        if (flags & PLAYER_ACTION_TOUCHING_WATER)
             entity->ext.player.dropThroughTimer = 0x20;
-        entity->ext.player.actionFlags = (entity->ext.player.actionFlags | 2) & ~0x11000;
+        entity->ext.player.actionFlags = (entity->ext.player.actionFlags | PLAYER_ACTION_AIRBORNE)
+            & ~(PLAYER_ACTION_ON_DROP_THROUGH_FLOOR | PLAYER_ACTION_HEAVY_LANDING);
         entity->velX.whole = zero;
         entity->velY.whole = zero;
         entity->accelY.whole = -0x1000;
@@ -1391,14 +1399,16 @@ void Soma_HandleJumpInput(struct EwramData_EntityData *entity)
     if (Player_HasAbility(4) && (gEwramData->inputData.playerNewInput & gEwramData->playerStatus.abilityButton))
     {
         flags = entity->ext.player.actionFlags;
-        if (((flags & 2) || (gEwramData->inputData.playerHeldInput & 0x40)) && !(zero = flags & 0x10))
+        if (((flags & PLAYER_ACTION_AIRBORNE) || (gEwramData->inputData.playerHeldInput & KEY_UP))
+            && !(zero = flags & PLAYER_ACTION_HIGH_JUMP))
         {
             entity->ext.player.requestedAnim = 0xFF;
             entity->state = 5;
             PlaySong(0xBA);
-            entity->ext.player.actionFlags = (entity->ext.player.actionFlags | 0x12) & ~0x100404;
+            entity->ext.player.actionFlags = (entity->ext.player.actionFlags | PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_HIGH_JUMP)
+                & ~(PLAYER_ACTION_AIR_JUMP_USED | PLAYER_ACTION_CROUCHING | PLAYER_ACTION_ON_GROUND);
             entity->accelY.whole = zero;
-            if (!(entity->ext.player.actionFlags & 0x4000000))
+            if (!(entity->ext.player.actionFlags & PLAYER_ACTION_IN_CURRENT))
                 entity->velY.whole = -0xA0000;
             else
                 entity->velY.whole = -0x28000;
@@ -1410,17 +1420,18 @@ void Soma_HandleJumpInput(struct EwramData_EntityData *entity)
     if ((u16)entity->ext.player.dropThroughTimer != 0)
         return;
     flags = entity->ext.player.actionFlags;
-    if (!(zero = flags & 0x800000))
+    if (!(zero = flags & PLAYER_ACTION_SWIMMING))
     {
-        if (!(flags & 2) || entity->ext.player.airTime <= 3)
+        if (!(flags & PLAYER_ACTION_AIRBORNE) || entity->ext.player.airTime <= 3)
         {
             if (gEwramData->inputData.playerNewInput & gEwramData->playerStatus.jumpButton)
             {
                 PlaySong(SE_PLAYER_JUMP);
-                entity->ext.player.actionFlags = (entity->ext.player.actionFlags | 2) & ~0x100400;
+                entity->ext.player.actionFlags = (entity->ext.player.actionFlags | PLAYER_ACTION_AIRBORNE)
+                    & ~(PLAYER_ACTION_CROUCHING | PLAYER_ACTION_ON_GROUND);
                 entity->ext.player.airTime = 0x10;
                 entity->accelY.whole = zero;
-                if (!(entity->ext.player.actionFlags & 0x4000000))
+                if (!(entity->ext.player.actionFlags & PLAYER_ACTION_IN_CURRENT))
                     entity->velY.whole = -0x4F400;
                 else
                     entity->velY.whole = -0x13C00;
@@ -1429,12 +1440,13 @@ void Soma_HandleJumpInput(struct EwramData_EntityData *entity)
         else if (Player_HasAbility(2) && Soma_TryAirJump(entity))
             return;
     }
-    else if (!(zero = flags & 0x2000000))
+    else if (!(zero = flags & PLAYER_ACTION_SWIM_STROKE))
     {
         if (gEwramData->inputData.playerNewInput & gEwramData->playerStatus.jumpButton)
         {
             entity->accelY.whole = zero;
-            entity->ext.player.actionFlags = (flags | 0x02000002) & ~0x100408;
+            entity->ext.player.actionFlags = (flags | PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_SWIM_STROKE)
+                & ~(PLAYER_ACTION_LAUNCHED_UP | PLAYER_ACTION_CROUCHING | PLAYER_ACTION_ON_GROUND);
             if (entity->velY.whole > 0x10000)
                 entity->velY.whole -= 0x4E000;
             else
@@ -1448,17 +1460,17 @@ void Soma_HandleJumpInput(struct EwramData_EntityData *entity)
 /**
  * @brief Apply held/released-jump vertical control and existing ability
  * flag adjustments, then call Soma vertical movement. Return early
- * under player flag 0x10; preserve the asymmetric speed thresholds.
+ * under HIGH_JUMP; preserve the asymmetric speed thresholds.
  */
 void Soma_UpdateJumpControl(struct EwramData_EntityData *entity)
 {
     struct EwramData *ew = gEwramData;
 
-    if (ew->playerState.actionLockFlags & 0x10)
+    if (ew->playerState.actionLockFlags & ACTION_LOCK_JUMP_CONTROL)
         return;
-    if (entity->ext.player.actionFlags & 0x1E)
+    if (entity->ext.player.actionFlags & PLAYER_ACTION_ANY_AIR)
     {
-        if (!(entity->ext.player.actionFlags & 0x18))
+        if (!(entity->ext.player.actionFlags & (PLAYER_ACTION_LAUNCHED_UP | PLAYER_ACTION_HIGH_JUMP)))
         {
             if (entity->velY.whole < -0x4000 && !(ew->inputData.playerHeldInput & ew->playerStatus.jumpButton))
             {
@@ -1473,9 +1485,10 @@ void Soma_UpdateJumpControl(struct EwramData_EntityData *entity)
                     entity->accelY.whole = -0x2000;
             }
         }
-        if (((gEwramData->playerStatus.soulStateFlags & 0x100) || (entity->ext.player.actionFlags & 0x400000)) && entity->velY.whole > 0x2800)
+        if (((gEwramData->playerStatus.soulStateFlags & SOUL_STATE_SLOW_FALL)
+            || (entity->ext.player.actionFlags & PLAYER_ACTION_SUBMERGED)) && entity->velY.whole > 0x2800)
             entity->velY.whole -= 0x2800;
-        if (gEwramData->playerStatus.soulStateFlags & 0x800)
+        if (gEwramData->playerStatus.soulStateFlags & SOUL_STATE_HOVER)
         {
             entity->velY.whole = 0;
             entity->accelY.whole = 0;
@@ -1494,12 +1507,12 @@ static inline void SetPlayerAnimBox2(struct EwramData_EntityData *entity, u8 ani
     struct PlayerBodyBox box = table[0];
     s32 pal;
 
-    if (!(gEwramData->playerState.actionLockFlags & 0x800) && entity->animScriptIndex != anim)
+    if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != anim)
     {
         Anim_StartIndexed(entity, anim, 3, 0);
         HitBox_SetBody(entity, &box);
         entity->ext.player.requestedAnim = 0xFF;
-        entity->ext.player.actionFlags &= ~0x200000;
+        entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
         pal = sSomaAnimPalettes[anim];
         if (entity->ext.player.animPalette != pal)
         {
@@ -1521,7 +1534,7 @@ void Soma_CastEquippedRedSoul(struct EwramData_EntityData *entity, s32 noAnim)
     s8 slot;
     u8 anim;
 
-    if (gEwramData->playerState.actionLockFlags & 0x100)
+    if (gEwramData->playerState.actionLockFlags & ACTION_LOCK_RED_SOUL)
         return;
     if (gEwramData->gameState.gameFlagsTail[0] & 0x200000)
         return;
@@ -1561,7 +1574,7 @@ void Soma_CastEquippedRedSoul(struct EwramData_EntityData *entity, s32 noAnim)
     if (noAnim)
         return;
     entity->subState = 0;
-    if (!(entity->ext.player.actionFlags & 2))
+    if (!(entity->ext.player.actionFlags & PLAYER_ACTION_AIRBORNE))
     {
         anim = RedSoul_GetCastAnim(0);
         SetPlayerAnimBox2(entity, anim, sSomaStandingBodyBox);
@@ -1571,7 +1584,8 @@ void Soma_CastEquippedRedSoul(struct EwramData_EntityData *entity, s32 noAnim)
         {
             u8 v = 0x10;
             gEwramData->playerState.player->ext.player.invulnerableTimer = v;
-            entity->ext.player.actionFlags = (entity->ext.player.actionFlags | 0xA) & ~0x100400;
+            entity->ext.player.actionFlags = (entity->ext.player.actionFlags | PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_LAUNCHED_UP)
+                & ~(PLAYER_ACTION_CROUCHING | PLAYER_ACTION_ON_GROUND);
             entity->velY.whole = -0x38000;
             entity->accelY.whole = -0x1000;
             break;
@@ -1605,7 +1619,8 @@ void Soma_CastEquippedRedSoul(struct EwramData_EntityData *entity, s32 noAnim)
             gEwramData->playerState.player->ext.player.invulnerableTimer = v;
         }
     }
-    entity->ext.player.actionFlags = (entity->ext.player.actionFlags & ~0x200060) | 0x100;
+    entity->ext.player.actionFlags = (entity->ext.player.actionFlags & ~(PLAYER_ACTION_ANY_WEAPON | PLAYER_ACTION_ANIM_FINISHED))
+        | PLAYER_ACTION_RED_SOUL;
     entity->state = 2;
 }
 
@@ -1617,11 +1632,11 @@ void Soma_CastEquippedRedSoul(struct EwramData_EntityData *entity, s32 noAnim)
 void Soma_HandleWeaponAttackInput(struct EwramData_EntityData *entity)
 {
 
-    if (gEwramData->playerState.actionLockFlags & 0x80)
+    if (gEwramData->playerState.actionLockFlags & ACTION_LOCK_WEAPON_ATTACK)
         return;
     if (!(gEwramData->inputData.playerNewInput & gEwramData->playerStatus.attackButton) && !(gEwramData->playerStatus.inputOverrides & 2))
         return;
-    if (entity->ext.player.actionFlags & 0x160)
+    if (entity->ext.player.actionFlags & PLAYER_ACTION_ANY_ATTACK)
         return;
     if (gEwramData->playerState.weaponEntities[0] != NULL)
         return;
@@ -1629,12 +1644,12 @@ void Soma_HandleWeaponAttackInput(struct EwramData_EntityData *entity)
         return;
     if (Weapon_GetEquippedInfo()->attackAnimKind == 5)
         return;
-    if (entity->ext.player.actionFlags & 2)
+    if (entity->ext.player.actionFlags & PLAYER_ACTION_AIRBORNE)
     {
-        entity->ext.player.actionFlags |= 0x40;
+        entity->ext.player.actionFlags |= PLAYER_ACTION_AIR_ATTACK;
         SetPlayerAnimBox2(entity, Weapon_GetPlayerAttackAnim(2), sSomaAirborneBodyBox);
     }
-    else if (!(entity->ext.player.actionFlags & 0x400))
+    else if (!(entity->ext.player.actionFlags & PLAYER_ACTION_CROUCHING))
     {
         SetPlayerAnimBox2(entity, Weapon_GetPlayerAttackAnim(0), sSomaStandingBodyBox);
     }
@@ -1642,7 +1657,7 @@ void Soma_HandleWeaponAttackInput(struct EwramData_EntityData *entity)
     {
         SetPlayerAnimBox2(entity, Weapon_GetPlayerAttackAnim(1), sSomaCrouchBodyBoxes);
     }
-    entity->ext.player.actionFlags |= 0x20;
+    entity->ext.player.actionFlags |= PLAYER_ACTION_WEAPON_ATTACK;
     entity->state = 1;
 }
 
@@ -1658,7 +1673,7 @@ void Soma_UpdateKnockback(struct EwramData_EntityData *entity)
     u16 x;
     s16 y;
 
-    entity->ext.player.actionFlags &= 0xEFFFFE9F;
+    entity->ext.player.actionFlags &= ~(PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_BACKDASHING);
     x = GetEntityRoomXPositionInteger(entity);
     y = GetEntityRoomYPositionInteger(entity);
     hit = 0;
@@ -1675,17 +1690,20 @@ void Soma_UpdateKnockback(struct EwramData_EntityData *entity)
         entity->velX.whole = 0;
         entity->accelX.whole = 0;
     }
-    if (!(entity->ext.player.actionFlags & 2) || (hit && (entity->ext.player.actionFlags & 0x200000)))
+    if (!(entity->ext.player.actionFlags & PLAYER_ACTION_AIRBORNE)
+        || (hit && (entity->ext.player.actionFlags & PLAYER_ACTION_ANIM_FINISHED)))
     {
-        entity->ext.player.actionFlags = entity->ext.player.actionFlags & 0xFFFEFF7F;
+        entity->ext.player.actionFlags = entity->ext.player.actionFlags & ~(PLAYER_ACTION_HURT | PLAYER_ACTION_HEAVY_LANDING);
         entity->state = 0;
     }
-    else if ((gEwramData->playerStatus.soulStateFlags & 0x400000) && (gEwramData->inputData.playerNewInput & gEwramData->playerStatus.jumpButton))
+    else if ((gEwramData->playerStatus.soulStateFlags & SOUL_STATE_JUMP_OUT_OF_KNOCKBACK)
+        && (gEwramData->inputData.playerNewInput & gEwramData->playerStatus.jumpButton))
     {
         entity->accelY.whole = 0;
-        entity->ext.player.actionFlags = entity->ext.player.actionFlags & 0xFFEFFB7F;
+        entity->ext.player.actionFlags = entity->ext.player.actionFlags & ~(PLAYER_ACTION_HURT | PLAYER_ACTION_CROUCHING
+            | PLAYER_ACTION_ON_GROUND);
         PlaySong(SE_PLAYER_JUMP);
-        entity->ext.player.actionFlags |= 6;
+        entity->ext.player.actionFlags |= PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_AIR_JUMP_USED;
         entity->velY.whole = 0;
         entity->state = 0;
     }
@@ -1707,14 +1725,14 @@ void Soma_UpdateKnockbackFromImpulse(struct EwramData_EntityData *entity)
     u16 x;
     s16 y;
 
-    entity->ext.player.actionFlags &= 0xEFFFFE9F;
+    entity->ext.player.actionFlags &= ~(PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_BACKDASHING);
     box = sSomaStandingBodyBox[0];
-    if (!(gEwramData->playerState.actionLockFlags & 0x800) && entity->animScriptIndex != 0x11)
+    if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != 0x11)
     {
         Anim_StartIndexed(entity, 0x11, 3, 0);
         HitBox_SetBody(entity, &box);
         entity->ext.player.requestedAnim = 0xFF;
-        entity->ext.player.actionFlags &= ~0x200000;
+        entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
         pal = sSomaAnimPalettes[0x11];
         if (entity->ext.player.animPalette != pal)
         {
@@ -1738,9 +1756,10 @@ void Soma_UpdateKnockbackFromImpulse(struct EwramData_EntityData *entity)
         entity->velX.whole = 0;
         entity->accelX.whole = 0;
     }
-    if (!(entity->ext.player.actionFlags & 2) || (hit && (entity->ext.player.actionFlags & 0x200000)))
+    if (!(entity->ext.player.actionFlags & PLAYER_ACTION_AIRBORNE)
+        || (hit && (entity->ext.player.actionFlags & PLAYER_ACTION_ANIM_FINISHED)))
     {
-        entity->ext.player.actionFlags &= 0xFFFEFF7F;
+        entity->ext.player.actionFlags &= ~(PLAYER_ACTION_HURT | PLAYER_ACTION_HEAVY_LANDING);
         entity->state = 0;
     }
     Soma_UpdateVerticalMovement(entity);
@@ -1750,18 +1769,18 @@ void Soma_UpdateKnockbackFromImpulse(struct EwramData_EntityData *entity)
 /* Soma_UpdateStatusReaction. */
 
 /* Switch the player animation (with hitbox and palette from the per-animation
- * tables) unless actionLockFlags bit 11 or it is already active. */
+ * tables) unless ACTION_LOCK_ANIMATION or it is already active. */
 static inline void SetPlayerAnim(struct EwramData_EntityData *entity, s32 anim)
 {
     struct PlayerBodyBox box = sSomaStandingBodyBox[0];
     s32 pal;
 
-    if (!(gEwramData->playerState.actionLockFlags & 0x800) && entity->animScriptIndex != anim)
+    if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != anim)
     {
         Anim_StartIndexed(entity, anim, 3, 0);
         HitBox_SetBody(entity, &box);
         entity->ext.player.requestedAnim = 0xFF;
-        entity->ext.player.actionFlags &= ~0x200000;
+        entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
         pal = sSomaAnimPalettes[anim];
         if (entity->ext.player.animPalette != pal)
         {
@@ -1784,8 +1803,8 @@ void Soma_UpdateStatusReaction(struct EwramData_EntityData *entity)
 
     if (!flag)
     {
-        entity->ext.player.actionFlags &= 0xFFFEFF7F;
-        entity->ext.player.actionFlags &= 0xEFFFFE9F;
+        entity->ext.player.actionFlags &= ~(PLAYER_ACTION_HURT | PLAYER_ACTION_HEAVY_LANDING);
+        entity->ext.player.actionFlags &= ~(PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_BACKDASHING);
         entity->state = flag;
         return;
     }
@@ -1796,7 +1815,7 @@ void Soma_UpdateStatusReaction(struct EwramData_EntityData *entity)
         SetPlayerAnim(entity, 0x49);
     else
         SetPlayerAnim(entity, 0x4A);
-    if (!(entity->ext.player.actionFlags & 2))
+    if (!(entity->ext.player.actionFlags & PLAYER_ACTION_AIRBORNE))
     {
         entity->velX.whole = 0;
         entity->accelX.whole = 0;
@@ -1813,12 +1832,12 @@ static inline void SetFlyAnim(struct EwramData_EntityData *entity, s32 anim, u8 
     struct PlayerBodyBox box = sSomaBatFormBodyBoxes[0];
     s32 pal;
 
-    if (!(gEwramData->playerState.actionLockFlags & 0x800) && entity->animScriptIndex != anim)
+    if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != anim)
     {
         Anim_StartIndexed(entity, anim, 3, 1);
         HitBox_SetBody(entity, &box);
         entity->ext.player.requestedAnim = 0xFF;
-        entity->ext.player.actionFlags &= ~0x200000;
+        entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
         pal = sSomaAnimPalettes[anim];
         if (entity->ext.player.animPalette != pal)
         {
@@ -1842,13 +1861,13 @@ void Soma_HandleBatFlightInput(struct EwramData_EntityData *entity)
     s32 old, new;
 
     entity->ext.player.wallProbes = (u32)sSomaWallProbesBat;
-    if ((key = gEwramData->inputData.playerHeldInput & 0x20))
+    if ((key = gEwramData->inputData.playerHeldInput & KEY_LEFT))
     {
         entity->flipX = 1;
         entity->velX.whole = -0x20000;
         entity->accelX.whole = 0;
     }
-    else if (gEwramData->inputData.playerHeldInput & 0x10)
+    else if (gEwramData->inputData.playerHeldInput & KEY_RIGHT)
     {
         entity->flipX = 0;
         entity->velX.whole = 0x20000;
@@ -1864,12 +1883,12 @@ void Soma_HandleBatFlightInput(struct EwramData_EntityData *entity)
         entity->velX.whole = 0;
         entity->accelX.whole = 0;
     }
-    if ((key2 = gEwramData->inputData.playerHeldInput & 0x40))
+    if ((key2 = gEwramData->inputData.playerHeldInput & KEY_UP))
     {
         entity->velY.whole = -0x20000;
         entity->accelY.whole = 0;
     }
-    else if (gEwramData->inputData.playerHeldInput & 0x80)
+    else if (gEwramData->inputData.playerHeldInput & KEY_DOWN)
     {
         entity->velY.whole = 0x20000;
         entity->accelY.whole = key2;
@@ -1886,7 +1905,7 @@ void Soma_HandleBatFlightInput(struct EwramData_EntityData *entity)
     }
     if ((u16)entity->ext.player.requestedAnim == 0xFF)
     {
-        if (!(gEwramData->inputData.playerHeldInput & 0xF0))
+        if (!(gEwramData->inputData.playerHeldInput & KEY_ALL_DIRECTIONS))
             SetFlyAnim(entity, 0x1B, saved);
         else
             SetFlyAnim(entity, 0x1C, saved);
@@ -1907,14 +1926,14 @@ static inline void StartAnim(struct EwramData_EntityData *entity, u16 anim)
 }
 
 /**
- * @brief Player state 8 entered by SkillGiantBatUse (soulStateFlags bit 0x200).
+ * @brief Player state 8 entered by SkillGiantBatUse (SOUL_STATE_BAT_FORM).
  * While the bat flag remains, process flight input, optional red-soul
  * cast and bat-form collision; once cleared, enter substate 2, resolve
  * exit collision with horizontal-only control and return to state 0.
  */
 void Soma_UpdateBatForm(struct EwramData_EntityData *entity)
 {
-    if (entity->subState != 2 && !(gEwramData->playerStatus.soulStateFlags & 0x200))
+    if (entity->subState != 2 && !(gEwramData->playerStatus.soulStateFlags & SOUL_STATE_BAT_FORM))
     {
         struct PlayerBodyBox box;
 
@@ -1922,22 +1941,22 @@ void Soma_UpdateBatForm(struct EwramData_EntityData *entity)
         entity->accelX.whole = 0;
         entity->velY.whole = 0;
         entity->accelY.whole = 0;
-        FLAGS(entity) &= ~0x200000;
-        FLAGS(entity) &= 0xEFFFFE9F;
+        FLAGS(entity) &= ~PLAYER_ACTION_ANIM_FINISHED;
+        FLAGS(entity) &= ~(PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_BACKDASHING);
         entity->ext.player.wallProbes = (u32)sSomaWallProbesBat;
         Soma_ResolveBatExitCollision(entity);
-        if (FLAGS(entity) & 0x01000080)
+        if (FLAGS(entity) & (PLAYER_ACTION_HURT | PLAYER_ACTION_TOUCHING_WATER))
             entity->state = 0;
         entity->subState = 2;
         box = sSomaBatFormBodyBoxes[0];
-        if (!(gEwramData->playerState.actionLockFlags & 0x800) && entity->animScriptIndex != 0x1E)
+        if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != 0x1E)
         {
             s32 pal;
 
             Anim_StartIndexed(entity, 0x1E, 3, 0);
             HitBox_SetBody(entity, &box);
             entity->ext.player.requestedAnim = 0xFF;
-            entity->ext.player.actionFlags &= ~0x200000;
+            entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
             pal = sSomaAnimPalettes[0x1E];
             if (entity->ext.player.animPalette != pal)
             {
@@ -1969,14 +1988,14 @@ void Soma_UpdateBatForm(struct EwramData_EntityData *entity)
         s32 old, new;
         u16 x, y;
 
-        gEwramData->playerState.actionLockFlags |= 3;
-        if ((key = gEwramData->inputData.playerHeldInput & 0x20))
+        gEwramData->playerState.actionLockFlags |= ACTION_LOCK_WORLD_COLLISION | ACTION_LOCK_WALL_PROBES;
+        if ((key = gEwramData->inputData.playerHeldInput & KEY_LEFT))
         {
             entity->flipX = 1;
             entity->velX.whole = -0x20000;
             entity->accelX.whole = 0;
         }
-        else if (gEwramData->inputData.playerHeldInput & 0x10)
+        else if (gEwramData->inputData.playerHeldInput & KEY_RIGHT)
         {
             entity->flipX = 0;
             entity->velX.whole = 0x20000;
@@ -1996,14 +2015,14 @@ void Soma_UpdateBatForm(struct EwramData_EntityData *entity)
         entity->accelY.whole = 0;
         entity->ext.player.wallProbes = (u32)sSomaWallProbesBat;
         Soma_ResolveBatExitCollision(entity);
-        if (!(FLAGS(entity) & 0x200000))
+        if (!(FLAGS(entity) & PLAYER_ACTION_ANIM_FINISHED))
             return;
         x = GetEntityRoomXPositionInteger(entity);
         y = GetEntityRoomYPositionInteger(entity);
         if ((s16)FloorProbe(X, Y + 1, 0) != 0
             || (s16)FloorProbe(({ s32 t_ = X; t_; }) - 8, ({ s32 t_ = Y; t_; }) + 1, 0) != 0
             || (s16)FloorProbe(({ s32 t_ = X; t_; }) + 8, ({ s32 t_ = Y; t_; }) + 1, 0) != 0)
-            FLAGS(entity) = (FLAGS(entity) & ~0x1E) | 0x100000;
+            FLAGS(entity) = (FLAGS(entity) & ~PLAYER_ACTION_ANY_AIR) | PLAYER_ACTION_ON_GROUND;
         entity->state = 0;
         break;
     }
@@ -2014,7 +2033,7 @@ void Soma_UpdateBatForm(struct EwramData_EntityData *entity)
  * sparks, dash with ceiling probes, stop). Helpers copied from
  * this file. */
 
-/* Function table of the object in solidObject (pointer at its unk_4F4). */
+/* Function table of the object in solidObject (pointer at its actionFlags). */
 
 
 static inline void SetAnim2(struct EwramData_EntityData *entity, u8 anim, s32 flag)
@@ -2022,12 +2041,12 @@ static inline void SetAnim2(struct EwramData_EntityData *entity, u8 anim, s32 fl
     struct PlayerBodyBox box = sSomaStandingBodyBox[0];
     s32 pal;
 
-    if (!(gEwramData->playerState.actionLockFlags & 0x800) && entity->animScriptIndex != anim)
+    if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != anim)
     {
         Anim_StartIndexed(entity, anim, 3, flag);
         HitBox_SetBody(entity, &box);
         entity->ext.player.requestedAnim = 0xFF;
-        entity->ext.player.actionFlags &= ~0x200000;
+        entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
         pal = sSomaAnimPalettes[anim];
         if (entity->ext.player.animPalette != pal)
         {
@@ -2039,7 +2058,7 @@ static inline void SetAnim2(struct EwramData_EntityData *entity, u8 anim, s32 fl
 
 /**
  * @brief Player state 9 entered by Skill_Devil_Manticore_Curly_Use
- * (soulStateFlags bit 0x1000): charge animation with sparks and flashing,
+ * (SOUL_STATE_TRANSFORMED): charge animation with sparks and flashing,
  * per-form animations from sSomaDashFormAnims, accelerating dash to
  * +-0x60000, ceiling checks that stop blue souls, then deceleration.
  */
@@ -2052,7 +2071,7 @@ void Soma_UpdateTransformationDash(struct EwramData_EntityData *entity)
         anims = tbl[entity->ext.player.transformForm];
     }
 
-    if (entity->subState <= 3 && !(gEwramData->playerStatus.soulStateFlags & 0x1000))
+    if (entity->subState <= 3 && !(gEwramData->playerStatus.soulStateFlags & SOUL_STATE_TRANSFORMED))
         entity->subState = 4;
 
     switch (entity->subState)
@@ -2064,7 +2083,7 @@ void Soma_UpdateTransformationDash(struct EwramData_EntityData *entity)
         SetAnim2(entity, 0x20, 1);
         entity->timer = 0x2D;
         entity->subState++;
-        FLAGS(entity) &= ~0x400;
+        FLAGS(entity) &= ~PLAYER_ACTION_CROUCHING;
         break;
     case 1:
     {
@@ -2101,7 +2120,7 @@ void Soma_UpdateTransformationDash(struct EwramData_EntityData *entity)
         }
     }
     case 2:
-        if (FLAGS(entity) & 0x200000)
+        if (FLAGS(entity) & PLAYER_ACTION_ANIM_FINISHED)
         {
             entity->subState = 3;
             SetAnim2(entity, anims[1], 1);
@@ -2122,7 +2141,7 @@ void Soma_UpdateTransformationDash(struct EwramData_EntityData *entity)
             entity->timer++;
             if (entity->flipX)
             {
-                entity->velX.whole += -0x1000;
+                entity->velX.whole -= 0x1000;
                 if (entity->velX.whole < -0x60000)
                     entity->velX.whole = -0x60000;
             }
@@ -2135,7 +2154,8 @@ void Soma_UpdateTransformationDash(struct EwramData_EntityData *entity)
             speed = entity->velX.whole;
             if (speed < 0)
                 speed = -speed;
-            if ((FLAGS(entity) & 0x1400000) == 0x1000000 && speed > 0xC000 && !(entity->timer & 3))
+            if ((FLAGS(entity) & (PLAYER_ACTION_SUBMERGED | PLAYER_ACTION_TOUCHING_WATER)) == PLAYER_ACTION_TOUCHING_WATER
+                && speed > 0xC000 && !(entity->timer & 3))
                 Player_SpawnSurfaceEffect(1);
             entity->ext.player.wallProbes = (u32)sSomaWallProbesDash;
             Soma_UpdateVerticalMovement(entity);
@@ -2149,12 +2169,12 @@ void Soma_UpdateTransformationDash(struct EwramData_EntityData *entity)
         break;
     }
     case 4:
-        FLAGS(entity) &= ~0x200000;
+        FLAGS(entity) &= ~PLAYER_ACTION_ANIM_FINISHED;
         entity->timer = 0;
         if (entity->stage)
             SetAnim2(entity, anims[2], 0);
         else
-            FLAGS(entity) |= 0x200000;
+            FLAGS(entity) |= PLAYER_ACTION_ANIM_FINISHED;
         entity->subState++;
     case 5:
     {
@@ -2169,13 +2189,13 @@ void Soma_UpdateTransformationDash(struct EwramData_EntityData *entity)
             entity->velX.whole = 0;
             entity->accelX.whole = 0;
         }
-        if (!(FLAGS(entity) & 0x200000))
+        if (!(FLAGS(entity) & PLAYER_ACTION_ANIM_FINISHED))
         {
             {
                 u8 two = 2;
                 gEwramData->playerState.player->ext.player.invulnerableTimer = two;
             }
-            gEwramData->playerState.actionLockFlags |= 6;
+            gEwramData->playerState.actionLockFlags |= ACTION_LOCK_WALL_PROBES | ACTION_LOCK_WALK;
             entity->timer++;
             entity->palette = 4;
             entity->ext.player.drawOffsetY = 0xF0;
@@ -2187,7 +2207,7 @@ void Soma_UpdateTransformationDash(struct EwramData_EntityData *entity)
         entity->velY.whole = 0;
         entity->accelX.whole = 0;
         entity->accelY.whole = 0;
-        FLAGS(entity) &= 0xEFFFFE9F;
+        FLAGS(entity) &= ~(PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_BACKDASHING);
         entity->palette = 0;
         entity->state = 0;
         break;
@@ -2207,8 +2227,8 @@ void Soma_StartDeath(struct EwramData_EntityData *entity)
     SetPlayerAnim(entity, 0x33);
     entity->hit.flags |= HIT_NO_DAMAGE;
     BlueSoul_StopAll();
-    entity->ext.player.actionFlags &= 0xEFFFFE9F;
-    gEwramData->playerState.actionLockFlags |= 0xE;
+    entity->ext.player.actionFlags &= ~(PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_BACKDASHING);
+    gEwramData->playerState.actionLockFlags |= ACTION_LOCK_WALL_PROBES | ACTION_LOCK_WALK | ACTION_LOCK_LANDING;
     gEwramData->playerState.pendingHitDamage = 0;
     if (!entity->flipX)
         entity->velX.whole = -0x10000;
@@ -2269,12 +2289,12 @@ static inline void SetPlayerAnimBoxFlags(struct EwramData_EntityData *entity, u8
     struct PlayerBodyBox box = table[0];
     s32 pal;
 
-    if (!(*playerFlags & 0x800) && entity->animScriptIndex != anim)
+    if (!(*playerFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != anim)
     {
         Anim_StartIndexed(entity, anim, 3, flag);
         HitBox_SetBody(entity, &box);
         entity->ext.player.requestedAnim = 0xFF;
-        entity->ext.player.actionFlags &= ~0x200000;
+        entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
         pal = sSomaAnimPalettes[anim];
         if (entity->ext.player.animPalette != pal)
         {
@@ -2286,12 +2306,13 @@ static inline void SetPlayerAnimBoxFlags(struct EwramData_EntityData *entity, u8
 
 static inline s32 TryBackdash(struct EwramData_EntityData *entity)
 {
-    if ((NEW & gEwramData->playerStatus.abilityButton) && !(HELD & 0x40) && Player_HasAbility(0)
-        && !(FLAGS(entity) & 0x10008402))
+    if ((NEW & gEwramData->playerStatus.abilityButton) && !(HELD & KEY_UP) && Player_HasAbility(0)
+        && !(FLAGS(entity) & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_CROUCHING | PLAYER_ACTION_LOW_CEILING
+            | PLAYER_ACTION_BACKDASHING)))
     {
         entity->ext.player.requestedAnim = 0x15;
         SetPlayerBox(entity, 0x15, sSomaStandingBodyBox);
-        FLAGS(entity) = (FLAGS(entity) & ~0x200000) | 0x10000000;
+        FLAGS(entity) = (FLAGS(entity) & ~PLAYER_ACTION_ANIM_FINISHED) | PLAYER_ACTION_BACKDASHING;
         entity->timer = 0;
         if (!entity->flipX)
             entity->velX.whole = -0x3C000;
@@ -2326,14 +2347,14 @@ static inline void RefreshPlayerAnim(struct EwramData_EntityData *entity)
 
     struct PlayerBodyBox box = sSomaStandingBodyBox[0];
     s32 value = gEwramData->playerState.actionLockFlags;
-    value &= 0x800;
+    value &= ACTION_LOCK_ANIMATION;
 
     if (!value && entity->animScriptIndex != anim)
     {
         Anim_StartIndexed(entity, anim, 3, 0);
         HitBox_SetBody(entity, &box);
         entity->ext.player.requestedAnim = 0xFF;
-        entity->ext.player.actionFlags &= ~0x200000;
+        entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
         value = sSomaAnimPalettes[anim];
         if (entity->ext.player.animPalette != value)
         {
@@ -2362,7 +2383,7 @@ static inline struct PlayerBodyBox *GetSlideBox(void)
  */
 void Soma_Update(struct EwramData_EntityData *entity)
 {
-    register struct EwramData *hurtData;
+    struct EwramData *hurtData;
     u32 *hurtFlags;
     s32 maxAir;
     s32 maxSpeed;
@@ -2372,16 +2393,15 @@ void Soma_Update(struct EwramData_EntityData *entity)
     /* HI mode retains the temporary -1 and copy shared with the Julius twin. */
     register s16 none asm("r5"); /* FAKEMATCH: pinned register */
     u8 kind;
-    u16 left;
 
     maxAir = 0x18000;
     if (gEwramData->playerState.standingPlatform != NULL)
         gEwramData->playerState.standingPlatform = NULL;
-    FLAGS(entity) &= ~0x240000;
+    FLAGS(entity) &= ~(PLAYER_ACTION_TOUCHING_WALL | PLAYER_ACTION_ANIM_FINISHED);
     if (entity->animFlags & 4)
     {
-        FLAGS(entity) |= 0x200000;
-        FLAGS(entity) &= ~0x10000000;
+        FLAGS(entity) |= PLAYER_ACTION_ANIM_FINISHED;
+        FLAGS(entity) &= ~PLAYER_ACTION_BACKDASHING;
     }
     entity->hit.flags |= HIT_NO_ATTACK;
     Player_PruneTrackedEntities();
@@ -2397,7 +2417,7 @@ void Soma_Update(struct EwramData_EntityData *entity)
     {
         x = GetEntityRoomXPositionInteger(entity);
         y = GetEntityRoomYPositionInteger(entity) - 4;
-        if ((FLAGS(entity) & 0x400) || (gEwramData->playerStatus.soulStateFlags & 0x200))
+        if ((FLAGS(entity) & PLAYER_ACTION_CROUCHING) || (gEwramData->playerStatus.soulStateFlags & SOUL_STATE_BAT_FORM))
             count = 1;
         if (count != 0)
         {
@@ -2443,7 +2463,7 @@ void Soma_Update(struct EwramData_EntityData *entity)
     {
         if (gEwramData->playerStatus.currentHP <= 0)
         {
-            gEwramData->playerState.actionLockFlags &= ~0x820;
+            gEwramData->playerState.actionLockFlags &= ~(ACTION_LOCK_HORIZONTAL_MOVE | ACTION_LOCK_ANIMATION);
             Soma_StartDeath(entity);
         }
         else if (gEwramData->playerStatus.statusEffects & 4)
@@ -2452,8 +2472,8 @@ void Soma_Update(struct EwramData_EntityData *entity)
                 Soma_ResolveBatExitCollision(entity);
             entity->palette = 0;
             entity->state = SOMA_STATE_STATUS_REACTION;
-            FLAGS(entity) |= 0x80;
-            if (FLAGS(entity) & 2)
+            FLAGS(entity) |= PLAYER_ACTION_HURT;
+            if (FLAGS(entity) & PLAYER_ACTION_AIRBORNE)
             {
                 s32 accel;
 
@@ -2470,9 +2490,9 @@ void Soma_Update(struct EwramData_EntityData *entity)
                 entity->accelX.whole = accel;
                 entity->velY.whole = -0x20000;
                 entity->accelY.whole = -0x1000;
-                FLAGS(entity) |= 2;
+                FLAGS(entity) |= PLAYER_ACTION_AIRBORNE;
             }
-            FLAGS(entity) &= ~0x200000;
+            FLAGS(entity) &= ~PLAYER_ACTION_ANIM_FINISHED;
         }
         else if (gEwramData->playerState.hitReaction == 3)
         {
@@ -2482,23 +2502,23 @@ void Soma_Update(struct EwramData_EntityData *entity)
             if (entity->state == SOMA_STATE_BAT_FORM)
                 Soma_ResolveBatExitCollision(entity);
             ewram = gEwramData;
-            ewram->playerState.actionLockFlags &= ~0x820;
+            ewram->playerState.actionLockFlags &= ~(ACTION_LOCK_HORIZONTAL_MOVE | ACTION_LOCK_ANIMATION);
             ewram->playerState.player->velX.whole = ewram->playerState.knockbackVelocityX;
             ewram->playerState.player->velY.whole = ewram->playerState.knockbackVelocityY;
             player = ewram->playerState.player;
             player->accelX.whole = (player->velX.whole < 0) ? 0x1000 : -0x1000;
             {
                 u8 state = 0xE;
-                FLAGS(entity) |= 0x82;
+                FLAGS(entity) |= PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_HURT;
                 entity->state = state;
             }
-            FLAGS(entity) &= ~0x200000;
+            FLAGS(entity) &= ~PLAYER_ACTION_ANIM_FINISHED;
             PlaySong(0x196);
             entity->palette = 0;
         }
         else if (gEwramData->playerState.hitReaction != 2)
         {
-            if ((gEwramData->playerStatus.soulStateFlags & 0x20200) == 0x20000)
+            if ((gEwramData->playerStatus.soulStateFlags & (SOUL_STATE_BAT_FORM | SOUL_STATE_STEADFAST)) == SOUL_STATE_STEADFAST)
             {
                 SetHitTimer(entity, 8, 30);
             }
@@ -2509,12 +2529,12 @@ void Soma_Update(struct EwramData_EntityData *entity)
                 entity->palette = 0;
                 hurtData = gEwramData;
                 hurtFlags = &hurtData->playerState.actionLockFlags;
-                hurtData->playerState.actionLockFlags &= ~0x820;
-                if (GetDamageType(hurtData) == 0 && !(FLAGS(entity) & 2))
+                hurtData->playerState.actionLockFlags &= ~(ACTION_LOCK_HORIZONTAL_MOVE | ACTION_LOCK_ANIMATION);
+                if (GetDamageType(hurtData) == 0 && !(FLAGS(entity) & PLAYER_ACTION_AIRBORNE))
                 {
                     none |= entity->animScriptIndex;
                     entity->animScriptIndex = none;
-                    if (!(FLAGS(entity) & 0x400))
+                    if (!(FLAGS(entity) & PLAYER_ACTION_CROUCHING))
                     {
                         if ((!entity->flipX && GetHitX(hurtData) > entity->posX.whole)
                             || (entity->flipX && GetHitX(hurtData) < entity->posX.whole))
@@ -2527,7 +2547,7 @@ void Soma_Update(struct EwramData_EntityData *entity)
                         SetPlayerAnimBoxFlags(entity, 0xF, sSomaCrouchBodyBoxes, 0, hurtFlags);
                     }
                     SetHitTimer(entity, 8, 50);
-                    FLAGS(entity) |= 0x80;
+                    FLAGS(entity) |= PLAYER_ACTION_HURT;
                     entity->state = 0xC;
                     PlaySong(0x19B);
                 }
@@ -2556,17 +2576,17 @@ void Soma_Update(struct EwramData_EntityData *entity)
                     entity->accelX.whole = accel;
                     entity->velY.whole = -0x20000;
                     entity->accelY.whole = -0x1000;
-                    FLAGS(entity) |= 0x82;
+                    FLAGS(entity) |= PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_HURT;
                     entity->state = SOMA_STATE_KNOCKBACK;
                     PlaySong(0x195);
                 }
-                FLAGS(entity) &= ~0x200000;
+                FLAGS(entity) &= ~PLAYER_ACTION_ANIM_FINISHED;
             }
         }
     }
-    if (!(gEwramData->playerState.actionLockFlags & 1))
+    if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_WORLD_COLLISION))
         Soma_ResolveWorldCollision(entity);
-    gEwramData->playerState.actionLockFlags &= ~1;
+    gEwramData->playerState.actionLockFlags &= ~ACTION_LOCK_WORLD_COLLISION;
     gEwramData->playerState.cachedPlayerX = entity->posX.whole;
     gEwramData->playerState.cachedPlayerY = entity->posY.whole;
 
@@ -2577,24 +2597,24 @@ void Soma_Update(struct EwramData_EntityData *entity)
             speed = entity->velX.whole;
             if (speed < 0)
                 speed = -speed;
-            if (!(FLAGS(entity) & 0x10000002))
+            if (!(FLAGS(entity) & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_BACKDASHING)))
             {
-                if (!(FLAGS(entity) & 0x1000000))
+                if (!(FLAGS(entity) & PLAYER_ACTION_TOUCHING_WATER))
                 {
                     if (speed > maxSpeed)
                     {
-                        if (!(HELD & 0x30) || (HELD & 0x80))
+                        if (!(HELD & (KEY_RIGHT | KEY_LEFT)) || (HELD & KEY_DOWN))
                         {
                             if (!(entity->timer & 3))
                                 Player_SpawnEffectSet(2, !gEwramData->playerState.player->flipX);
                         }
-                        else if ((HELD & 0x20) && entity->velX.whole > maxSpeed)
+                        else if ((HELD & KEY_LEFT) && entity->velX.whole > maxSpeed)
                             Player_SpawnEffectSet(2, !gEwramData->playerState.player->flipX);
-                        else if ((HELD & 0x10) && entity->velX.whole < -0x18000)
+                        else if ((HELD & KEY_RIGHT) && entity->velX.whole < -0x18000)
                             Player_SpawnEffectSet(2, !gEwramData->playerState.player->flipX);
                     }
                 }
-                else if (!(FLAGS(entity) & 0x400000))
+                else if (!(FLAGS(entity) & PLAYER_ACTION_SUBMERGED))
                 {
                     if (speed > maxSpeed)
                     {
@@ -2608,75 +2628,76 @@ void Soma_Update(struct EwramData_EntityData *entity)
                     }
                 }
             }
-            if (gEwramData->playerStatus.soulStateFlags & 0x400)
+            if (gEwramData->playerStatus.soulStateFlags & SOUL_STATE_DASH)
                 maxSpeed = 0x40000;
             TryBackdash(entity);
-            if (!(FLAGS(entity) & 0x10008400))
+            if (!(FLAGS(entity) & (PLAYER_ACTION_CROUCHING | PLAYER_ACTION_LOW_CEILING | PLAYER_ACTION_BACKDASHING)))
             {
-                if (((HELD & 0x10) && entity->flipX) || ((HELD & 0x20) && !entity->flipX))
+                if (((HELD & KEY_RIGHT) && entity->flipX) || ((HELD & KEY_LEFT) && !entity->flipX))
                 {
-                    if (!(FLAGS(entity) & 2))
+                    if (!(FLAGS(entity) & PLAYER_ACTION_AIRBORNE))
                         SetPlayerBox(entity, 0x18, sSomaStandingBodyBox);
-                    else if ((FLAGS(entity) & 0x800010) == 0x800000)
+                    else if ((FLAGS(entity) & (PLAYER_ACTION_HIGH_JUMP | PLAYER_ACTION_SWIMMING)) == PLAYER_ACTION_SWIMMING)
                         SetPlayerBox(entity, 0x29, sSomaStandingBodyBox);
                 }
                 GroundControl(entity, maxSpeed);
-                if (!(FLAGS(entity) & 2))
+                if (!(FLAGS(entity) & PLAYER_ACTION_AIRBORNE))
                 {
-                    if ((entity->velX.whole > 0 && (FLAGS(entity) & 0x4000))
-                        || (entity->velX.whole < 0 && (FLAGS(entity) & 0x2000)))
+                    if ((entity->velX.whole > 0 && (FLAGS(entity) & PLAYER_ACTION_SLOPE_UP_RIGHT))
+                        || (entity->velX.whole < 0 && (FLAGS(entity) & PLAYER_ACTION_SLOPE_UP_LEFT)))
                         SlopeSlowdown(entity, 0x18, 0x14, 0x12);
                 }
             }
-            else if (!(FLAGS(entity) & 0x10000000))
+            else if (!(FLAGS(entity) & PLAYER_ACTION_BACKDASHING))
             {
-                if (HELD & 0x20)
+                if (HELD & KEY_LEFT)
                     entity->flipX = 1;
-                else if (HELD & 0x10)
+                else if (HELD & KEY_RIGHT)
                     entity->flipX = 0;
                 entity->accelX.whole = (entity->velX.whole < 0) ? 0x4000 : -0x4000;
             }
             else
             {
-                if (!(FLAGS(entity) & 2) && speed > 0x18000)
+                if (!(FLAGS(entity) & PLAYER_ACTION_AIRBORNE) && speed > 0x18000)
                 {
                     if (!(entity->timer & 3))
                         Player_SpawnEffectSet(2, !gEwramData->playerState.player->flipX);
-                    if (!(FLAGS(entity) & 2))
+                    if (!(FLAGS(entity) & PLAYER_ACTION_AIRBORNE))
                     {
-                        if ((entity->velX.whole > 0 && (FLAGS(entity) & 0x4000))
-                            || (entity->velX.whole < 0 && (FLAGS(entity) & 0x2000)))
+                        if ((entity->velX.whole > 0 && (FLAGS(entity) & PLAYER_ACTION_SLOPE_UP_RIGHT))
+                            || (entity->velX.whole < 0 && (FLAGS(entity) & PLAYER_ACTION_SLOPE_UP_LEFT)))
                             SlopeSlowdown(entity, 0x17, 0x13, 0x11);
                     }
                 }
                 entity->accelX.whole = (entity->velX.whole < 0) ? 0x2800 : -0x2800;
             }
             ApplyAccelX(entity);
-            if (FLAGS(entity) & 0x100000)
+            if (FLAGS(entity) & PLAYER_ACTION_ON_GROUND)
             {
                 entity->timer++;
-                if (!(FLAGS(entity) & 0x1000001E))
+                if (!(FLAGS(entity) & (PLAYER_ACTION_ANY_AIR | PLAYER_ACTION_BACKDASHING)))
                 {
-                    if ((HELD & 0x80) || (FLAGS(entity) & 0x8000) || (gEwramData->playerStatus.inputOverrides & 1))
+                    if ((HELD & KEY_DOWN) || (FLAGS(entity) & PLAYER_ACTION_LOW_CEILING)
+                        || (gEwramData->playerStatus.inputOverrides & 1))
                     {
-                        if (!(FLAGS(entity) & 0x400))
+                        if (!(FLAGS(entity) & PLAYER_ACTION_CROUCHING))
                         {
-                            FLAGS(entity) = (FLAGS(entity) | 0x400) & ~0x10000000;
+                            FLAGS(entity) = (FLAGS(entity) | PLAYER_ACTION_CROUCHING) & ~PLAYER_ACTION_BACKDASHING;
                             SetPlayerBox(entity, 9, sSomaCrouchBodyBoxes);
                         }
                         if (REQ(entity) == 0xFF)
                             SetPlayerAnimBox(entity, 2, sSomaCrouchBodyBoxes, 1);
                     }
-                    else if (HELD & 0x30)
+                    else if (HELD & (KEY_RIGHT | KEY_LEFT))
                     {
-                        if (!(FLAGS(entity) & 0x10000000) && REQ(entity) != 0x18)
+                        if (!(FLAGS(entity) & PLAYER_ACTION_BACKDASHING) && REQ(entity) != 0x18)
                         {
-                            if (!(gEwramData->playerStatus.soulStateFlags & 0x400))
+                            if (!(gEwramData->playerStatus.soulStateFlags & SOUL_STATE_DASH))
                             {
 
                                 if (entity->animScriptIndex != 1 && entity->animScriptIndex != 0x1A && entity->animScriptIndex != 0x18)
                                     SetPlayerAnimBox(entity, 0x1A, sSomaStandingBodyBox, 0);
-                                if (FLAGS(entity) & 0x200000)
+                                if (FLAGS(entity) & PLAYER_ACTION_ANIM_FINISHED)
                                     SetPlayerAnimBox(entity, 1, sSomaStandingBodyBox, 1);
                             }
                             else
@@ -2685,7 +2706,7 @@ void Soma_Update(struct EwramData_EntityData *entity)
                     }
                     else
                     {
-                        if (!(FLAGS(entity) & 0x400) && (HELD & 0x40))
+                        if (!(FLAGS(entity) & PLAYER_ACTION_CROUCHING) && (HELD & KEY_UP))
                         {
                             if (entity->ext.player.upHoldTimer < 4)
                                 entity->ext.player.upHoldTimer++;
@@ -2697,7 +2718,7 @@ void Soma_Update(struct EwramData_EntityData *entity)
                         }
                         else
                             entity->ext.player.upHoldTimer = 0;
-                        if (!(FLAGS(entity) & 0x10000000))
+                        if (!(FLAGS(entity) & PLAYER_ACTION_BACKDASHING))
                         {
                             u8 anim = entity->animScriptIndex;
 
@@ -2706,20 +2727,22 @@ void Soma_Update(struct EwramData_EntityData *entity)
                         }
                         if (REQ(entity) == 0xFF || entity->animScriptIndex == 0x1A)
                         {
-                            FLAGS(entity) &= ~0x10000000;
+                            FLAGS(entity) &= ~PLAYER_ACTION_BACKDASHING;
                             SetPlayerAnimBox(entity, 0, sSomaStandingBodyBox, 1);
                         }
                     }
-                    if ((FLAGS(entity) & 0x8400) == 0x400 && !(gEwramData->playerStatus.inputOverrides & 1)
-                        && !(HELD & 0x80))
+                    if ((FLAGS(entity) & (PLAYER_ACTION_CROUCHING | PLAYER_ACTION_LOW_CEILING)) == PLAYER_ACTION_CROUCHING
+                        && !(gEwramData->playerStatus.inputOverrides & 1)
+                        && !(HELD & KEY_DOWN))
                     {
-                        FLAGS(entity) &= ~0x400;
+                        FLAGS(entity) &= ~PLAYER_ACTION_CROUCHING;
                         SetPlayerBox(entity, 0xA, sSomaStandingBodyBox);
                     }
                 }
             }
         ground_actions:
-            if ((HELD & 0x40) && (NEW & gEwramData->playerStatus.attackButton) && !(FLAGS(entity) & 0x540))
+            if ((HELD & KEY_UP) && (NEW & gEwramData->playerStatus.attackButton)
+                && !(FLAGS(entity) & (PLAYER_ACTION_AIR_ATTACK | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_CROUCHING)))
                 Soma_CastEquippedRedSoul(entity, 0);
             Soma_HandleWeaponAttackInput(entity);
             TrySlide(entity);
@@ -2728,27 +2751,28 @@ void Soma_Update(struct EwramData_EntityData *entity)
             Soma_HandleBlueSoulInput(entity);
             break;
         case 1:
-            if (gEwramData->playerStatus.soulStateFlags & 0x400)
+            if (gEwramData->playerStatus.soulStateFlags & SOUL_STATE_DASH)
                 maxAir = 0x40000;
             AirControl(entity, FLAGS(entity), maxAir);
             ApplyAccelX(entity);
-            if ((gEwramData->playerStatus.soulStateFlags & 0x800000) && (HELD & 0x40)
-                && (NEW & gEwramData->playerStatus.attackButton) && !(FLAGS(entity) & 0x540))
+            if ((gEwramData->playerStatus.soulStateFlags & SOUL_STATE_CAST_DURING_ATTACK) && (HELD & KEY_UP)
+                && (NEW & gEwramData->playerStatus.attackButton)
+                    && !(FLAGS(entity) & (PLAYER_ACTION_AIR_ATTACK | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_CROUCHING)))
                 Soma_CastEquippedRedSoul(entity, 0);
-            if (Weapon_KeepsAttackOnLanding() && (FLAGS(entity) & 0x40))
-            if (FLAGS(entity) & 0x100000)
+            if (Weapon_KeepsAttackOnLanding() && (FLAGS(entity) & PLAYER_ACTION_AIR_ATTACK))
+            if (FLAGS(entity) & PLAYER_ACTION_ON_GROUND)
             {
                 RefreshPlayerAnim(entity);
-                FLAGS(entity) &= ~0x40;
+                FLAGS(entity) &= ~PLAYER_ACTION_AIR_ATTACK;
             }
-            if (FLAGS(entity) & 0x200000)
+            if (FLAGS(entity) & PLAYER_ACTION_ANIM_FINISHED)
             {
-                u32 flags = FLAGS(entity) & ~0x200060;
+                u32 flags = FLAGS(entity) & ~(PLAYER_ACTION_ANY_WEAPON | PLAYER_ACTION_ANIM_FINISHED);
 
                 FLAGS(entity) = flags;
-                if (!(flags & 2))
+                if (!(flags & PLAYER_ACTION_AIRBORNE))
                 {
-                    if (!(flags & 0x400))
+                    if (!(flags & PLAYER_ACTION_CROUCHING))
                         SetPlayerBoxIfFree(entity, Weapon_GetPlayerAttackAnim(3), sSomaStandingBodyBox);
                     else
                         SetPlayerBoxIfFree(entity, Weapon_GetPlayerAttackAnim(4), sSomaCrouchBodyBoxes);
@@ -2757,7 +2781,7 @@ void Soma_Update(struct EwramData_EntityData *entity)
             }
             else if (TryBackdash(entity))
             {
-                FLAGS(entity) &= ~0x200060;
+                FLAGS(entity) &= ~(PLAYER_ACTION_ANY_WEAPON | PLAYER_ACTION_ANIM_FINISHED);
                 entity->state = 0;
             }
             Soma_UpdateJumpControl(entity);
@@ -2767,7 +2791,7 @@ void Soma_Update(struct EwramData_EntityData *entity)
         {
             u32 flags;
 
-            if (gEwramData->playerStatus.soulStateFlags & 0x400)
+            if (gEwramData->playerStatus.soulStateFlags & SOUL_STATE_DASH)
                 maxAir = 0x40000;
             if (entity->subState && entity->animStep == 3)
             {
@@ -2781,9 +2805,9 @@ void Soma_Update(struct EwramData_EntityData *entity)
             flags = FLAGS(entity);
             AirControl(entity, FLAGS(entity), maxAir);
             ApplyAccelX(entity);
-            if (FLAGS(entity) & 0x200000)
+            if (FLAGS(entity) & PLAYER_ACTION_ANIM_FINISHED)
             {
-                FLAGS(entity) &= ~0x200100;
+                FLAGS(entity) &= ~(PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_ANIM_FINISHED);
                 entity->state = 0;
             }
             Soma_UpdateJumpControl(entity);
@@ -2800,22 +2824,23 @@ void Soma_Update(struct EwramData_EntityData *entity)
             u32 frame = *sourceFrame;
             u8 *sourceTimer = &entity->animTimer;
             u32 timer = *sourceTimer;
-            u32 slope = FLAGS(entity) & 0x2000;
+            u32 slope = FLAGS(entity) & PLAYER_ACTION_SLOPE_UP_LEFT;
             register u8 *framePtr asm("r5") = sourceFrame; /* FAKEMATCH: pinned register */
             u8 *timerPtr = sourceTimer;
             s32 abs;
             u32 flags;
-            if ((slope && (u8)entity->ext.player.slopeLevel == 1 && !entity->flipX) || ((FLAGS(entity) & 0x4000) && (u8)entity->ext.player.slopeLevel == 1 && entity->flipX))
+            if ((slope && (u8)entity->ext.player.slopeLevel == 1 && !entity->flipX)
+                || ((FLAGS(entity) & PLAYER_ACTION_SLOPE_UP_RIGHT) && (u8)entity->ext.player.slopeLevel == 1 && entity->flipX))
             {
                 struct PlayerBodyBox box = *GetSlideBox();
                 s32 pal;
 
-                if (!(gEwramData->playerState.actionLockFlags & 0x800) && entity->animScriptIndex != 0x2E)
+                if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != 0x2E)
                 {
                     Anim_StartIndexed(entity, 0x2E, 3, 0);
                     HitBox_SetBody(entity, &box);
                     entity->ext.player.requestedAnim = 0xFF;
-                    entity->ext.player.actionFlags &= ~0x200000;
+                    entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
                     pal = sSomaAnimPalettes[0x2E];
                     if (entity->ext.player.animPalette != pal)
                     {
@@ -2831,12 +2856,12 @@ void Soma_Update(struct EwramData_EntityData *entity)
                 struct PlayerBodyBox box = *GetSlideBox();
                 s32 pal;
 
-                if (!(gEwramData->playerState.actionLockFlags & 0x800) && entity->animScriptIndex != 0x1F)
+                if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != 0x1F)
                 {
                     Anim_StartIndexed(entity, 0x1F, 3, 0);
                     HitBox_SetBody(entity, &box);
                     entity->ext.player.requestedAnim = 0xFF;
-                    entity->ext.player.actionFlags &= ~0x200000;
+                    entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
                     pal = sSomaAnimPalettes[0x1F];
                     if (entity->ext.player.animPalette != pal)
                     {
@@ -2855,11 +2880,11 @@ void Soma_Update(struct EwramData_EntityData *entity)
                 Player_SpawnEffectSet(2, DUST_SIDE);
             ApplyAccelX(entity);
             flags = FLAGS(entity);
-            if (flags & 2)
+            if (flags & PLAYER_ACTION_AIRBORNE)
                 entity->timer = 0x20;
             if (++entity->timer > 0x1F)
             {
-                FLAGS(entity) &= ~0x20;
+                FLAGS(entity) &= ~PLAYER_ACTION_WEAPON_ATTACK;
                 entity->state = 0;
             }
             Soma_UpdateVerticalMovement(entity);
@@ -2875,7 +2900,7 @@ void Soma_Update(struct EwramData_EntityData *entity)
             t = entity->timer;
             if (t <= 7)
             {
-                if ((FLAGS(entity) & 0x80) && t == 6)
+                if ((FLAGS(entity) & PLAYER_ACTION_HURT) && t == 6)
                 {
                     s32 abs = entity->velX.whole;
 
@@ -2889,26 +2914,26 @@ void Soma_Update(struct EwramData_EntityData *entity)
                 entity->timer++;
             }
             flags = FLAGS(entity);
-            if (flags & 0x10000)
+            if (flags & PLAYER_ACTION_HEAVY_LANDING)
             {
-                u32 f2 = flags | 0x400;
+                u32 f2 = flags | PLAYER_ACTION_CROUCHING;
 
                 FLAGS(entity) = f2;
-                if ((f2 & 0x300000) != 0x100000)
+                if ((f2 & (PLAYER_ACTION_ON_GROUND | PLAYER_ACTION_ANIM_FINISHED)) != PLAYER_ACTION_ON_GROUND)
                 {
-                    FLAGS(entity) = f2 & ~0x10080;
+                    FLAGS(entity) = f2 & ~(PLAYER_ACTION_HURT | PLAYER_ACTION_HEAVY_LANDING);
                     entity->state = 0;
                 }
-                else if (f2 & 0x80)
+                else if (f2 & PLAYER_ACTION_HURT)
                 {
                     Soma_HandleWeaponAttackInput(entity);
                     TrySlide(entity);
                     Soma_HandleJumpInput(entity);
                     Soma_UpdateJumpControl(entity);
-                    if (FLAGS(entity) & 2)
+                    if (FLAGS(entity) & PLAYER_ACTION_AIRBORNE)
                         entity->state = 0;
                     if (entity->state != 4)
-                        FLAGS(entity) &= ~0x10080;
+                        FLAGS(entity) &= ~(PLAYER_ACTION_HURT | PLAYER_ACTION_HEAVY_LANDING);
                 }
             }
             Soma_HandleBlueSoulInput(entity);
@@ -2921,7 +2946,7 @@ void Soma_Update(struct EwramData_EntityData *entity)
             Soma_HandleBlueSoulInput(entity);
             break;
         case 6:
-            if (FLAGS(entity) & 0x200000)
+            if (FLAGS(entity) & PLAYER_ACTION_ANIM_FINISHED)
                 entity->state = 0;
             break;
         case SOMA_STATE_DIVE_ATTACK:
@@ -2932,12 +2957,12 @@ void Soma_Update(struct EwramData_EntityData *entity)
         {
             u32 flags;
 
-            FLAGS(entity) &= 0xEFFFFE9F;
+            FLAGS(entity) &= ~(PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_BACKDASHING);
             Decel(entity, 0x8000);
             flags = FLAGS(entity);
-            if (flags & 0x200000)
+            if (flags & PLAYER_ACTION_ANIM_FINISHED)
             {
-                FLAGS(entity) = flags & ~0x80;
+                FLAGS(entity) = flags & ~PLAYER_ACTION_HURT;
                 entity->state = 0;
             }
             Soma_UpdateVerticalMovement(entity);
@@ -2974,7 +2999,7 @@ void Soma_Update(struct EwramData_EntityData *entity)
             Player_UpdateDeath(entity);
             break;
         case 17:
-            FLAGS(gEwramData->playerState.player) &= 0x40000000;
+            FLAGS(gEwramData->playerState.player) &= PLAYER_ACTION_SCRIPTED_MOTION;
             entity->state = 0;
             break;
     }
@@ -2996,7 +3021,8 @@ void Soma_Update(struct EwramData_EntityData *entity)
         gEwramData->playerState.player->ext.player.invulnerableTimer = two;
     }
     else if (!(entity->ext.player.frameCounter & 7) && gEwramData->playerStatus.equippedAccessory == 0x2A
-        && gEwramData->startPauseEnabled && !(FLAGS(entity) & 0x40002) && (HELD & 0x30))
+        && gEwramData->startPauseEnabled && !(FLAGS(entity) & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_TOUCHING_WALL))
+            && (HELD & (KEY_RIGHT | KEY_LEFT)))
     {
         if (++gEwramData->playerStatus.currentExperience > 99999999)
             gEwramData->playerStatus.currentExperience = 99999999;
@@ -3010,15 +3036,15 @@ void Soma_Update(struct EwramData_EntityData *entity)
         if (PLAYER_BLINK_TIMER(entity) == 0)
             entity->drawSkip = 0;
     }
-    if (!(gEwramData->playerState.actionLockFlags & 2))
+    if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_WALL_PROBES))
     {
         u32 ptr;
 
-        if (entity->state == 3 || (FLAGS(entity) & 0x8000))
+        if (entity->state == 3 || (FLAGS(entity) & PLAYER_ACTION_LOW_CEILING))
             ptr = (u32)sSomaWallProbesSet3;
-        else if (FLAGS(entity) & 0x800000)
+        else if (FLAGS(entity) & PLAYER_ACTION_SWIMMING)
             ptr = (u32)sSomaWallProbesSet2;
-        else if (!(FLAGS(entity) & 2))
+        else if (!(FLAGS(entity) & PLAYER_ACTION_AIRBORNE))
             ptr = (u32)sSomaWallProbesStand;
         else
         {
@@ -3038,14 +3064,14 @@ void Soma_Update(struct EwramData_EntityData *entity)
         }
         entity->ext.player.wallProbes = ptr;
     }
-    if (!(gEwramData->playerState.actionLockFlags & 0x800) && REQ(entity) != 0xFF)
+    if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && REQ(entity) != 0xFF)
     {
         if (entity->animScriptIndex != REQ(entity))
         {
             Anim_StartIndexed(entity, REQ(entity), 3, 0);
-            FLAGS(entity) &= ~0x200000;
+            FLAGS(entity) &= ~PLAYER_ACTION_ANIM_FINISHED;
         }
-        else if (FLAGS(entity) & 0x200000)
+        else if (FLAGS(entity) & PLAYER_ACTION_ANIM_FINISHED)
             entity->ext.player.requestedAnim = 0xFF;
     }
     Anim_Update(entity);
@@ -3055,19 +3081,19 @@ void Soma_Update(struct EwramData_EntityData *entity)
     Player_UpdateStatusAndRegen(entity);
     Player_RecalculateAttackDefense();
     gEwramData->playerState.collisionQueueCount = 0;
-    if (gEwramData->playerState.actionLockFlags & 0x20)
+    if (gEwramData->playerState.actionLockFlags & ACTION_LOCK_HORIZONTAL_MOVE)
     {
         entity->velX.whole = 0;
         entity->accelX.whole = 0;
     }
     if (gEwramData->playerStatus.inputOverrides != 0)
         gEwramData->playerStatus.inputOverrides = 0;
-    if (gEwramData->playerStatus.soulStateFlags != 0 && (gEwramData->playerStatus.soulStateFlags & 0x10000)
-        && (FLAGS(entity) & 0x80000))
+    if (gEwramData->playerStatus.soulStateFlags != 0 && (gEwramData->playerStatus.soulStateFlags & SOUL_STATE_ABSORB_HP)
+        && (FLAGS(entity) & PLAYER_ACTION_ATTACK_CONNECTED))
         Player_RestoreHP(5);
     gEwramData->playerState.pendingHitDamage = 0;
-    FLAGS(entity) &= ~0x4080000;
-    gEwramData->playerState.actionLockFlags &= ~0x8FE;
+    FLAGS(entity) &= ~(PLAYER_ACTION_ATTACK_CONNECTED | PLAYER_ACTION_IN_CURRENT);
+    gEwramData->playerState.actionLockFlags &= ~ACTION_LOCK_FRAME_MASK;
     Camera_ScrollWithPriority(0, ((s16)entity->posX.part16.integer - gEwramData->playerState.cameraAnchorX) << 16,
         ((s16)entity->posY.part16.integer - gEwramData->playerState.cameraAnchorY) << 16);
     entity->ext.player.frameCounter++;
@@ -3088,12 +3114,12 @@ s16 Player_GetOverheadY(void)
     struct EwramData *ew = gEwramData;
     s32 y;
 
-    if (ew->playerStatus.soulStateFlags & 0x200)
+    if (ew->playerStatus.soulStateFlags & SOUL_STATE_BAT_FORM)
     {
         y = (s16)ReadPlayer(ew)->posY.part16.integer - 0x10;
         return y;
     }
-    if ((ReadPlayer(ew))->ext.player.actionFlags & 0x400)
+    if ((ReadPlayer(ew))->ext.player.actionFlags & PLAYER_ACTION_CROUCHING)
     {
         y = (s16)ReadPlayer(ew)->posY.part16.integer - 0x16;
     }
@@ -3123,12 +3149,12 @@ s32 Player_StartScriptedAnimation(u16 anim, u16 flags, s32 velX, s32 velY)
         struct PlayerBodyBox box = sSomaStandingBodyBox[0];
         s32 pal;
 
-        if (!(gEwramData->playerState.actionLockFlags & 0x800) && player->animScriptIndex != a)
+        if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && player->animScriptIndex != a)
         {
             Anim_StartIndexed(player, a, 3, mode);
             HitBox_SetBody(player, &box);
             player->ext.player.requestedAnim = 0xFF;
-            player->ext.player.actionFlags &= ~0x200000;
+            player->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
             pal = sSomaAnimPalettes[a];
             if (player->ext.player.animPalette != pal)
             {
@@ -3162,7 +3188,7 @@ s32 Player_StartScriptedAnimation(u16 anim, u16 flags, s32 velX, s32 velY)
     if (right)
         gEwramData->playerState.player->flipX = 0;
     gEwramData->playerState.player->state = 0x11;
-    gEwramData->playerState.player->ext.player.actionFlags |= 0x40000000;
+    gEwramData->playerState.player->ext.player.actionFlags |= PLAYER_ACTION_SCRIPTED_MOTION;
     if (left)
         gEwramData->playerState.player->flipX = 1;
     else if (right)

@@ -305,7 +305,7 @@ s32 GameModeDebugExitUpdate(void)
     switch (gEwramData->gameModeUpdateStage)
     {
         case 0:
-            gUnk_03002CB0.dispCnt = DCNT_BG0;
+            gIwramData.dispCnt = DCNT_BG0;
             DMA_COPY_32(3, &sDebugFontTiles, VRAM_BASE + 0x6000, sizeof(sDebugFontTiles));
             DMA_COPY_32(3, &sDebugFontExtraTiles, VRAM_BASE + 0x8000, sizeof(sDebugFontExtraTiles));
             DMA_COPY_32(3, &sDebugPalette, PALRAM_BASE, sizeof(sDebugPalette));
@@ -465,7 +465,7 @@ s32 GameModeKonamiLogoUpdate(void)
     switch (gEwramData->gameModeUpdateStage)
     {
         case 0:
-            gUnk_03002CB0.dispCnt = DCNT_BG0;
+            gIwramData.dispCnt = DCNT_BG0;
             gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(0, 28, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256);
             gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_INCREASE_EFFECT;
             gDisplayRegisters.bldY = BLDY_MAX_VALUE;
@@ -554,7 +554,7 @@ s32 GameModeLicensedByNintendoUpdate(void)
     switch (gEwramData->gameModeUpdateStage)
     {
         case 0:
-            gUnk_03002CB0.dispCnt = DCNT_BG0;
+            gIwramData.dispCnt = DCNT_BG0;
             gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(0, 28, BGCNT_LOW_MID_PRIORITY, BGCNT_SIZE_256x256);
             gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_INCREASE_EFFECT;
             gDisplayRegisters.bldY = BLDY_MAX_VALUE;
@@ -639,7 +639,7 @@ s32 GameModeResetUpdate(void)
             break;
     
         case 1:
-            gUnk_03002CB0.dispCnt = DCNT_BG0;
+            gIwramData.dispCnt = DCNT_BG0;
             gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(0, 28, BGCNT_LOW_MID_PRIORITY, BGCNT_SIZE_256x256);
             gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_INCREASE_EFFECT;
             gDisplayRegisters.bldY = BLDY_MAX_VALUE;
@@ -967,7 +967,7 @@ s32 GameModeTitleScreenUpdate(void)
     switch (gEwramData->gameModeUpdateStage)
     {
         case 0:
-            gUnk_03002CB0.dispCnt = 0;
+            gIwramData.dispCnt = 0;
             gDisplayRegisters.bgOfs[0].hOfs = 0;
             gDisplayRegisters.bgOfs[0].vOfs = 0;
             gDisplayRegisters.bgOfs[1].hOfs = 0;
@@ -999,7 +999,7 @@ s32 GameModeTitleScreenUpdate(void)
             ObjPalette_StopColorFade();
             BgPalette_StopColorFade();
 
-            gUnk_03002CB0.dispCnt = DCNT_WINOBJ | DCNT_OBJ | DCNT_BG2 | DCNT_MODE_1;
+            gIwramData.dispCnt = DCNT_WINOBJ | DCNT_OBJ | DCNT_BG2 | DCNT_MODE_1;
             gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(2, 28, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256);
             gDisplayRegisters.bgCnt[1] = CREATE_BGCNT(2, 29, BGCNT_HIGH_MID_PRIORITY, BGCNT_SIZE_256x256);
             gDisplayRegisters.bgCnt[2] = CREATE_BGCNT(0, 30, BGCNT_LOW_MID_PRIORITY, BGCNT_SIZE_512x256) | BGCNT_256_COLOR;
@@ -1124,7 +1124,7 @@ s32 GameModeTitleScreenUpdate(void)
                 overlay->ext.titleEffects.flags |= 4;
                 gDisplayRegisters.bldAlpha = C_16_2_8(BLDALPHA_MAX_VALUE, 0);
                 gDisplayRegisters.bldCnt = BLDCNT_SCREEN_SECOND_TARGET | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG1_FIRST_TARGET_PIXEL;
-                gUnk_03002CB0.dispCnt |= DCNT_BG1;
+                gIwramData.dispCnt |= DCNT_BG1;
                 gEwramData->gameModeUpdateStage = 7;
                 gEwramData->gameModeSubStage = 0;
             }
@@ -1156,7 +1156,7 @@ s32 GameModeTitleScreenUpdate(void)
             else
             {
                 EntityDeleteGroup(1);
-                gUnk_03002CB0.dispCnt |= DCNT_BG0;
+                gIwramData.dispCnt |= DCNT_BG0;
                 logo->hidden = 1;
                 logo->objMode = 0;
                 TitleScreenMenu_Create();
@@ -1238,7 +1238,7 @@ s32 GameModeTitleScreenUpdate(void)
     if ((gEwramData->gameModeUpdateStage >= 2 && gEwramData->gameModeUpdateStage <= 7) && (gEwramData->inputData.newInput & (KEY_START | KEY_A)))
     {
         gDisplayRegisters.bldCnt = BLDCNT_OBJ_SECOND_TARGET_PIXEL | BLDCNT_BG2_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG1_FIRST_TARGET_PIXEL;
-        gUnk_03002CB0.dispCnt |= DCNT_BG1 | DCNT_BG0;
+        gIwramData.dispCnt |= DCNT_BG1 | DCNT_BG0;
         logo->posX.part16.integer = 0x78;
         logo->posY.part16.integer = 0x50;
         logo->ext.titleLogo.distance = 0;
@@ -2239,7 +2239,7 @@ s32 MainMenu_HandleChoiceInput(struct EwramData_EntityData *entity)
  */
 void MainMenu_Close(struct EwramData_EntityData *entity)
 {
-    gUnk_03002CB0.dispCnt &= ~(DCNT_OBJ | DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0 | DCNT_BLANK | DCNT_OBJ_1D | DCNT_OAM_HBL | DCNT_PAGE | DCNT_CGB | 7);
+    gIwramData.dispCnt &= ~(DCNT_OBJ | DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0 | DCNT_BLANK | DCNT_OBJ_1D | DCNT_OAM_HBL | DCNT_PAGE | DCNT_CGB | 7);
     gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
     gDisplayRegisters.bldY = BLDY_MAX_VALUE;
     DMA_FILL_32(3, 0, BG_SCREEN_ADDR(30), 0x800);
@@ -2346,7 +2346,7 @@ s32 GameModeMainMenuUpdate(void)
     switch (gEwramData->gameModeUpdateStage)
     {
         case 0x0:
-            gUnk_03002CB0.dispCnt = DCNT_OBJ | DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
+            gIwramData.dispCnt = DCNT_OBJ | DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
             gDisplayRegisters.bldCnt = BLDCNT_SCREEN_SECOND_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT | BLDCNT_SCREEN_FIRST_TARGET;
             gDisplayRegisters.bldY = BLDY_MAX_VALUE;
             PlaySong(MUS_NAME_ENTRY);
@@ -2387,8 +2387,8 @@ s32 GameModeMainMenuUpdate(void)
         case 0x2:
             BgPalette_StartColorFade(0, 0, 0, 0, 0x10000, 0x20);
             ObjPalette_StartColorFade(0, 0, 0, 0, 0x10000, 0x20);
-            gUnk_03002CB0.dispCnt &= ~(DCNT_WINOBJ | DCNT_WIN1 | DCNT_WIN0); 
-            gUnk_03002CB0.dispCnt |= DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
+            gIwramData.dispCnt &= ~(DCNT_WINOBJ | DCNT_WIN1 | DCNT_WIN0); 
+            gIwramData.dispCnt |= DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
             gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
             gDisplayRegisters.bldY = 0;
             gEwramData->gameModeUpdateStage += 1;
@@ -2402,7 +2402,7 @@ s32 GameModeMainMenuUpdate(void)
             if (choice < 0)
             {
                 PlaySong(SONG_MUTE);
-                gUnk_03002CB0.dispCnt &= ~(DCNT_WIN1 | DCNT_WIN0);
+                gIwramData.dispCnt &= ~(DCNT_WIN1 | DCNT_WIN0);
                 gDisplayRegisters.bldY = BLDY_MAX_VALUE;
                 BgPalette_StartColorFade(0, 0, 0, 0x10000, 0, 0x20);
                 ObjPalette_StartColorFade(0, 0, 0, 0x10000, 0, 0x20);
@@ -2422,12 +2422,12 @@ s32 GameModeMainMenuUpdate(void)
             break;
     
         case 0x28:
-            gUnk_03002CB0.dispCnt &= ~DCNT_BG2;
+            gIwramData.dispCnt &= ~DCNT_BG2;
             gDisplayRegisters.bldAlpha = C_16_2_8(BLDALPHA_MAX_VALUE, 0);
             gEwramData->gameModeTimer = 0x10;
             gEwramData->gameModeUpdateStage = 0x29;
             gEwramData->gameModeSubStage = 0;
-            gUnk_03002CB0.dispCnt &= ~DCNT_BG2;
+            gIwramData.dispCnt &= ~DCNT_BG2;
             gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL;
             gDisplayRegisters.bldAlpha = C_16_2_8(0, BLDALPHA_MAX_VALUE);
             gEwramData->gameModeTimer = 0;
@@ -2443,7 +2443,7 @@ s32 GameModeMainMenuUpdate(void)
             }
             else
             {
-                gUnk_03002CB0.dispCnt &= ~DCNT_BG2;
+                gIwramData.dispCnt &= ~DCNT_BG2;
                 gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL;
                 gDisplayRegisters.bldAlpha = C_16_2_8(0, BLDALPHA_MAX_VALUE);
                 gEwramData->gameModeTimer = 0;
@@ -2464,7 +2464,7 @@ s32 GameModeMainMenuUpdate(void)
             }
             else
             {
-                gUnk_03002CB0.dispCnt |= DCNT_BG0;
+                gIwramData.dispCnt |= DCNT_BG0;
                 menu->state = 1;
                 gEwramData->hBlankEffect.requestStop = 1;
                 sMainMenuSubmenuInitFuncs[menu->subState](menu);
@@ -2482,7 +2482,7 @@ s32 GameModeMainMenuUpdate(void)
             }
             else
             {
-                gUnk_03002CB0.dispCnt |= DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
+                gIwramData.dispCnt |= DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
                 gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG2_FIRST_TARGET_PIXEL;
                 gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
                 gEwramData->gameModeUpdateStage = 6;
@@ -2545,7 +2545,7 @@ s32 GameModeMainMenuUpdate(void)
                 }
                 break;
             }
-            gUnk_03002CB0.dispCnt |= DCNT_BG0;
+            gIwramData.dispCnt |= DCNT_BG0;
             gEwramData->hBlankEffect.requestStop = 1;
             sMainMenuSubmenuInitFuncs[menu->subState](menu);
             menu->stage = 0;
@@ -2578,7 +2578,7 @@ s32 GameModeMainMenuUpdate(void)
             else if (submenuResult == 1)
             {
                 PlaySong(SE_MENU_CONFIRM);
-                gUnk_03002CB0.dispCnt &= ~DCNT_BG2;
+                gIwramData.dispCnt &= ~DCNT_BG2;
                 gDisplayRegisters.bldCnt |= (BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL);
                 gEwramData->gameModeUpdateStage += 1;
                 gEwramData->gameModeSubStage = 0;
@@ -2586,7 +2586,7 @@ s32 GameModeMainMenuUpdate(void)
             else if (submenuResult == -2)
             {
                 PlaySong(SE_MENU_CONFIRM);
-                gUnk_03002CB0.dispCnt &= ~DCNT_BG2;
+                gIwramData.dispCnt &= ~DCNT_BG2;
                 gDisplayRegisters.bldCnt = BLDCNT_SCREEN_SECOND_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT | BLDCNT_SCREEN_FIRST_TARGET;
                 gEwramData->gameModeUpdateStage = 0x14;
                 gEwramData->gameModeSubStage = 0;
@@ -2617,7 +2617,7 @@ s32 GameModeMainMenuUpdate(void)
                 }
                 if (gDisplayRegisters.bldAlpha == C_16_2_8(BLDALPHA_MAX_VALUE, 0))
                 {
-                    gUnk_03002CB0.dispCnt &= ~(DCNT_BG2 | DCNT_BG0);
+                    gIwramData.dispCnt &= ~(DCNT_BG2 | DCNT_BG0);
                 }
             }
             else
@@ -2636,7 +2636,7 @@ s32 GameModeMainMenuUpdate(void)
                 GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
                 break;
             }
-            gUnk_03002CB0.dispCnt |= DCNT_BG2;
+            gIwramData.dispCnt |= DCNT_BG2;
             gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
             gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BACKDROP_FIRST_TARGET_PIXEL | BLDCNT_BG3_FIRST_TARGET_PIXEL | BLDCNT_BG2_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL;
             gEwramData->hBlankEffect.requestStop = 1;
@@ -2684,9 +2684,9 @@ s32 GameModeMainMenuUpdate(void)
             break;
     
         case 0xA:
-            gUnk_03002CB0.dispCnt &= ~(DCNT_WINOBJ | DCNT_WIN1 | DCNT_WIN0);
-            gUnk_03002CB0.dispCnt |= DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
-            gUnk_03002CB0.dispCnt &= ~DCNT_BG0;
+            gIwramData.dispCnt &= ~(DCNT_WINOBJ | DCNT_WIN1 | DCNT_WIN0);
+            gIwramData.dispCnt |= DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
+            gIwramData.dispCnt &= ~DCNT_BG0;
             gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG2_FIRST_TARGET_PIXEL;
             gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
             gEwramData->gameModeTimer = 0xA;
@@ -2705,8 +2705,8 @@ s32 GameModeMainMenuUpdate(void)
                 }
                 break;
             }
-            gUnk_03002CB0.dispCnt &= ~(DCNT_WINOBJ | DCNT_WIN1 | DCNT_WIN0);
-            gUnk_03002CB0.dispCnt |= DCNT_BG0;
+            gIwramData.dispCnt &= ~(DCNT_WINOBJ | DCNT_WIN1 | DCNT_WIN0);
+            gIwramData.dispCnt |= DCNT_BG0;
             gEwramData->hBlankEffect.requestStop = 1;
             BgMap_Setup(1, (struct BgMapMetadata *)sMainMenuBgMap5, 0, 0);
             BgMap_Setup(2, (struct BgMapMetadata *)sMainMenuBgMap6, 0, 0);
@@ -2728,7 +2728,7 @@ s32 GameModeMainMenuUpdate(void)
                 GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
                 break;
             }
-            gUnk_03002CB0.dispCnt |= DCNT_BG2;
+            gIwramData.dispCnt |= DCNT_BG2;
             gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
             gDisplayRegisters.bldCnt &= ~(BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL);
             gEwramData->gameModeUpdateStage = 3;
@@ -2737,7 +2737,7 @@ s32 GameModeMainMenuUpdate(void)
     
         case 0x32:
         case 0x3C:
-            gUnk_03002CB0.dispCnt = (gUnk_03002CB0.dispCnt & 0x1FFF) | 0xF00;
+            gIwramData.dispCnt = (gIwramData.dispCnt & 0x1FFF) | 0xF00;
             gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG2_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL;
             gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
             gEwramData->gameModeTimer = 0xA;
@@ -2783,12 +2783,12 @@ s32 GameModeMainMenuUpdate(void)
             break;
     
         case 0x46:
-            gUnk_03002CB0.dispCnt &= ~DCNT_BG2;
+            gIwramData.dispCnt &= ~DCNT_BG2;
             gDisplayRegisters.bldAlpha = C_16_2_8(BLDALPHA_MAX_VALUE, 0);
             gEwramData->gameModeTimer = 0x10;
             gEwramData->gameModeUpdateStage = 0x29;
             gEwramData->gameModeSubStage = 0;
-            gUnk_03002CB0.dispCnt &= ~DCNT_BG2;
+            gIwramData.dispCnt &= ~DCNT_BG2;
             gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL;
             gDisplayRegisters.bldAlpha = C_16_2_8(0, BLDALPHA_MAX_VALUE);
             gEwramData->gameModeTimer = 0;
@@ -2803,7 +2803,7 @@ s32 GameModeMainMenuUpdate(void)
                 GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
                 break;
             }
-            gUnk_03002CB0.dispCnt &= ~DCNT_BG2;
+            gIwramData.dispCnt &= ~DCNT_BG2;
             gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL;
             gDisplayRegisters.bldAlpha = C_16_2_8(0, BLDALPHA_MAX_VALUE);
             gEwramData->gameModeTimer = 0;
@@ -2842,7 +2842,7 @@ s32 GameModeMainMenuUpdate(void)
                 GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
                 break;
             }
-            gUnk_03002CB0.dispCnt |= DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
+            gIwramData.dispCnt |= DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
             gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG2_FIRST_TARGET_PIXEL;
             gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
             gEwramData->gameModeUpdateStage = 3;

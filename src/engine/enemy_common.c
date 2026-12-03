@@ -6,6 +6,7 @@
 #include "entity_util.h"
 #include "structs/ewram.h"
 #include "core.h"
+#include "gba/keys.h"
 #include "enemy_status.h"
 #include "structs/entity_template.h"
 #include <string.h>
@@ -517,14 +518,14 @@ void AnimationViewer_Update(struct EwramData_EntityData *entity)
 
     if ((s8)entity->ext.animViewer.frameMode == 0)
     {
-        if ((gEwramData->inputData.playerNewInput & 0x40) && entity->animScriptIndex != 0)
+        if ((gEwramData->inputData.playerNewInput & KEY_UP) && entity->animScriptIndex != 0)
             Anim_StartIndexed(entity, entity->animScriptIndex - 1, 0, 0);
-        if (gEwramData->inputData.playerNewInput & 0x80)
+        if (gEwramData->inputData.playerNewInput & KEY_DOWN)
             Anim_StartIndexed(entity, entity->animScriptIndex + 1, 0, 0);
         if (gEwramData->inputData.playerNewInput & 1)
             Anim_StartIndexed(entity, entity->animScriptIndex, 0, 0);
         Anim_Update(entity);
-        if (gEwramData->inputData.playerNewInput & 0x104)
+        if (gEwramData->inputData.playerNewInput & (KEY_SELECT | KEY_R))
         {
             entity->ext.animViewer.frameMode = 1;
             entity->ext.animViewer.frame = 0;
@@ -534,13 +535,13 @@ void AnimationViewer_Update(struct EwramData_EntityData *entity)
     else
     {
         entity->animTimer = 0;
-        if (gEwramData->inputData.playerNewInput & 0x40)
+        if (gEwramData->inputData.playerNewInput & KEY_UP)
         {
             if ((s8)entity->ext.animViewer.frame != 0)
                 entity->ext.animViewer.frame--;
             entity->animTimer = 100;
         }
-        if (gEwramData->inputData.playerNewInput & 0x80)
+        if (gEwramData->inputData.playerNewInput & KEY_DOWN)
         {
             entity->ext.animViewer.frame++;
             entity->animTimer = 100;
@@ -551,7 +552,7 @@ void AnimationViewer_Update(struct EwramData_EntityData *entity)
             entity->ext.animViewer.frame = 0;
             entity->animTimer = 100;
         }
-        if (ewram->inputData.playerNewInput & 0x208)
+        if (ewram->inputData.playerNewInput & (KEY_START | KEY_L))
         {
             entity->ext.animViewer.frameMode = 0;
             Anim_StartIndexed(entity, 0, 0, 0);
@@ -579,18 +580,18 @@ void AnimationPaletteViewer_Update(struct EwramData_EntityData *entity)
 
     if ((s8)entity->ext.animViewer.frameMode == 0)
     {
-        if ((gEwramData->inputData.playerNewInput & 0x40) && entity->animScriptIndex != 0)
+        if ((gEwramData->inputData.playerNewInput & KEY_UP) && entity->animScriptIndex != 0)
             Anim_StartIndexed(entity, entity->animScriptIndex - 1, 2, 0);
-        if (gEwramData->inputData.playerNewInput & 0x80)
+        if (gEwramData->inputData.playerNewInput & KEY_DOWN)
             Anim_StartIndexed(entity, entity->animScriptIndex + 1, 2, 0);
-        if (gEwramData->inputData.playerNewInput & 0x20)
+        if (gEwramData->inputData.playerNewInput & KEY_LEFT)
             entity->palette--;
-        if (gEwramData->inputData.playerNewInput & 0x10)
+        if (gEwramData->inputData.playerNewInput & KEY_RIGHT)
             entity->palette++;
         if (gEwramData->inputData.playerNewInput & 1)
             Anim_StartIndexed(entity, entity->animScriptIndex, 2, 0);
         Anim_Update(entity);
-        if (gEwramData->inputData.playerNewInput & 0x104)
+        if (gEwramData->inputData.playerNewInput & (KEY_SELECT | KEY_R))
         {
             entity->ext.animViewer.frameMode = 1;
             entity->ext.animViewer.frame = 0;
@@ -600,13 +601,13 @@ void AnimationPaletteViewer_Update(struct EwramData_EntityData *entity)
     else
     {
         entity->animTimer = 0;
-        if (gEwramData->inputData.playerNewInput & 0x40)
+        if (gEwramData->inputData.playerNewInput & KEY_UP)
         {
             if ((s8)entity->ext.animViewer.frame != 0)
                 entity->ext.animViewer.frame--;
             entity->animTimer = 100;
         }
-        if (gEwramData->inputData.playerNewInput & 0x80)
+        if (gEwramData->inputData.playerNewInput & KEY_DOWN)
         {
             entity->ext.animViewer.frame++;
             entity->animTimer = 100;
@@ -617,11 +618,11 @@ void AnimationPaletteViewer_Update(struct EwramData_EntityData *entity)
             entity->ext.animViewer.frame = 0;
             entity->animTimer = 100;
         }
-        if (ewram->inputData.playerNewInput & 0x20)
+        if (ewram->inputData.playerNewInput & KEY_LEFT)
             entity->palette--;
-        if (ewram->inputData.playerNewInput & 0x10)
+        if (ewram->inputData.playerNewInput & KEY_RIGHT)
             entity->palette++;
-        if (gEwramData->inputData.playerNewInput & 0x208)
+        if (gEwramData->inputData.playerNewInput & (KEY_START | KEY_L))
         {
             entity->ext.animViewer.frameMode = 0;
             Anim_StartIndexed(entity, 0, 2, 0);
@@ -1269,7 +1270,6 @@ void *Heap_Alloc(u16 words)
 void Room_ResetTransientState(void)
 {
     struct EntityHeapBlock *heap;
-    s32 zero;
     gEwramData->gameState.conveyorSpeed = -0x8000;
     gEwramData->gameState.cachedPickupIcon = 0xFF;
     gEwramData->gameState.stateFlags &= ~(STATE_ROOM_EFFECT | STATE_MUSIC_COMMAND_SENT | STATE_BOSS_DOOR_KEEPS_MUSIC);
@@ -1283,9 +1283,8 @@ void Room_ResetTransientState(void)
     Player_ClearSolidObject();
     SharedObjPalette_ResetSlots();
     heap = (struct EntityHeapBlock *)gEwramData->entityScratchBuffer;
-    zero = 0;
-    DMA_FILL_32(3, zero, heap, 0x800);
-    heap->tag = zero;
+    DMA_FILL_32(3, 0, heap, 0x800);
+    heap->tag = 0;
     heap->words = 511;
     ScreenShake_Clear();
     Hud_CloseMessageWindow();

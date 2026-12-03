@@ -1553,7 +1553,7 @@ void BigGolemPart_OnContact(struct EwramData_EntityData *entity)
     contact.attack = entity->attack;
     contact.attributes = 0;
     contact.unused = 0;
-    if (parent->state == 1 && parent->subState <= 19 && (u8)(entity->ext.jointPart.index - 12) <= 1)
+    if (parent->state == 1 && parent->subState <= 19 && (entity->ext.jointPart.index == 12 || entity->ext.jointPart.index == 13))
     {
         s32 vx;
         contact.reaction = 3;
@@ -1754,7 +1754,7 @@ void BigGolemPart_Update(struct EwramData_EntityData *entity)
                 entity->accelY.whole = 0;
                 entity->ext.bigGolemPart.spin = 0;
                 entity->subState++;
-                if ((u8)(entity->ext.jointPart.index - 1) > 2
+                if ((entity->ext.jointPart.index < 1 || entity->ext.jointPart.index > 3)
                     && entity->ext.jointPart.index != 7)
                     PlaySong(0x71);
             }
@@ -1947,7 +1947,7 @@ void BigGolemPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *
 {
     struct EwramData_EntityData *parent = entity->ext.jointPart.owner;
     s32 x, y, damage;
-    if ((u8)(entity->ext.jointPart.index - 12) <= 1)
+    if (entity->ext.jointPart.index == 12 || entity->ext.jointPart.index == 13)
     {
         x = parent->posX.whole;
         y = parent->posY.whole;

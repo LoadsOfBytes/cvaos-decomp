@@ -199,7 +199,7 @@ void HeadStackEffect_UpdateAttack(struct EwramData_EntityData *entity)
             }
         }
         Hit_Enable(entity, 8, HeadStackProjectile_DamagePlayerOnContact, 0);
-        HitBox_SetAttackRaw(entity, 0x1032F8CE);
+        HitBox_SetAttackRaw(entity, HITBOX(-50, -8, 50, 16));
         entity->hit.flags |= HIT_NO_ATTACK;
         entity->hit.flags |= HIT_NO_DAMAGE;
         PlaySong(SE_ENEMY_DEATH);
@@ -247,8 +247,8 @@ void HeadStackProjectile_Update(struct EwramData_EntityData *entity)
         PlaySong(0x7A);
         entity->hp = 1;
         Hit_Enable(entity, 10, HeadStackProjectile_DamagePlayerOnContact, HeadStackProjectile_ClearHealth);
-        HitBox_SetAttackRaw(entity, 0x0808FCFC);
-        HitBox_SetBodyRaw(entity, 0x0808FCFC);
+        HitBox_SetAttackRaw(entity, HITBOX(-4, -4, 8, 8));
+        HitBox_SetBodyRaw(entity, HITBOX(-4, -4, 8, 8));
         entity->state++;
     case 1:
         timer = entity->timer + 1;
@@ -280,8 +280,6 @@ void HeadStackProjectile_Update(struct EwramData_EntityData *entity)
     if (EntityIsOutsideScreen(entity, 1)) entity->deleteRequested = 1;
 }
 
-#define FRAME_PAIR(e) (*(u16 *)&(e)->animStep)
-
 /**
  * @brief Attack routine of a spawner enemy: spawns HeadStackEffect_UpdateAttack
  * / HeadStackEffect_UpdateParticle / HeadStackProjectile_Update on animation
@@ -293,7 +291,6 @@ void HeadStackSegment_UpdateAttack(struct EwramData_EntityData *entity)
     s32 dx; /* also reused as the facing flag in state 4 */
     s32 offset;
     s32 i;
-    u8 timer;
 
     switch (entity->subState)
     {
@@ -313,7 +310,7 @@ void HeadStackSegment_UpdateAttack(struct EwramData_EntityData *entity)
         entity->subState = 3;
         return;
     case 2:
-        if (FRAME_PAIR(entity) == 2)
+        if (entity->animStep == 2 && entity->animTimer == 0)
         {
             spawned = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadStackEffect_UpdateAttack);
             if (spawned != NULL)
@@ -335,7 +332,7 @@ void HeadStackSegment_UpdateAttack(struct EwramData_EntityData *entity)
                 ENTITY_OWNER(spawned) = entity;
             }
         }
-        if (FRAME_PAIR(entity) == 0x2802)
+        if (entity->animStep == 2 && entity->animTimer == 40)
         {
             dx = -12;
             if (entity->flipX)
@@ -364,7 +361,7 @@ void HeadStackSegment_UpdateAttack(struct EwramData_EntityData *entity)
         }
         break;
     case 3:
-        if (FRAME_PAIR(entity) == 2)
+        if (entity->animStep == 2 && entity->animTimer == 0)
         {
             spawned = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadStackProjectile_Update);
             if (spawned != NULL)
@@ -658,8 +655,8 @@ body:
         {
             child->state = 0;
             Hit_Enable(child, 8, Enemy_OnContact, HeadStackSegment_OnHit);
-            HitBox_SetAttackRaw(child, 0x141CECF2);
-            HitBox_SetBodyRaw(child, 0x141CECF2);
+            HitBox_SetAttackRaw(child, HITBOX(-14, -20, 28, 20));
+            HitBox_SetBodyRaw(child, HITBOX(-14, -20, 28, 20));
         }
         i++;
         slot++;

@@ -61,8 +61,7 @@ void EnemyEctoplasmUpdate(struct EwramData_EntityData *entity)
 
 void EnemyEctoplasmCreate(struct EwramData_EntityData *entity)
 {
-    struct EwramData **ewram = &gEwramData;
-    struct BgLayerState *background = &(*ewram)->bgInfo[1];
+    struct BgLayerState *background = &gEwramData->bgInfo[1];
     if (!Ectoplasm_LoadGraphics(entity))
     {
         EntityDelete(entity);
@@ -71,7 +70,7 @@ void EnemyEctoplasmCreate(struct EwramData_EntityData *entity)
     Anim_StartIndexed(entity, 0, 0, 1);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
-    if ((*ewram)->gameState.bestiaryPreview)
+    if (gEwramData->gameState.bestiaryPreview)
     {
         entity->ext.ectoplasm.pointX = entity->posX.whole + background->xPos.whole;
         entity->ext.ectoplasm.pointY = entity->posY.whole + background->yPos.whole;
@@ -112,7 +111,6 @@ void Ectoplasm_UpdateFloat(struct EwramData_EntityData *entity)
     s32 state = entity->subState;
     s32 d;
     s32 dy;
-    s32 speed;
 
     switch (state)
     {
@@ -160,13 +158,12 @@ void Ectoplasm_UpdateFloat(struct EwramData_EntityData *entity)
             entity->accelY.whole = 0;
         EntityDampVelocityX(entity, 0x20);
         EntityDampVelocityY(entity, 0x20);
-        speed = 0x10000;
-        EntityAccelerateAndMove(entity, speed);
-        if (Player_GetFocusedActionFlags() & 0x360)
+        EntityAccelerateAndMove(entity, 0x10000);
+        if (Player_GetFocusedActionFlags() & (PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_BLUE_SOUL))
         {
             EntityDampVelocityX(entity, 0x20);
             EntityDampVelocityY(entity, 0x20);
-            EntityAccelerateAndMove(entity, speed);
+            EntityAccelerateAndMove(entity, 0x10000);
         }
         if ((d < 0 ? -d : d) <= 0x3FFFF && (dy < 0 ? -dy : dy) <= 0x3FFFF)
             entity->subState = 1;
@@ -192,12 +189,10 @@ void Ectoplasm_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entit
         s32 dx = entity->posX.whole - attacker->posX.whole;
         s32 dy = entity->posY.whole - attacker->posY.whole;
         u16 angle = ArcTan2(dx < 0 ? -((-dx) >> 16) : dx >> 16, dy < 0 ? -((-dy) >> 16) : dy >> 16);
-        s32 speed;
         dx = Sin(angle + 0x4000);
         dy = Sin(angle);
-        speed = 0x10000;
-        entity->velX.whole = FixedMultiply(dx, speed);
-        entity->velY.whole = FixedMultiply(dy, speed);
+        entity->velX.whole = FixedMultiply(dx, 0x10000);
+        entity->velY.whole = FixedMultiply(dy, 0x10000);
     }
     if ((s16)entity->hp <= 0)
     {
@@ -232,8 +227,8 @@ u8 Ectoplasm_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 99A3C | Substate 0: follow the room position (unk_4F8, unk_4FC)
- * relative to background 1, bobbing vertically by 3 * cos(unk_500).
+ * @brief 99A3C | Substate 0: follow the room position (pointX, pointY)
+ * relative to background 1, bobbing vertically by 3 * cos(bobPhase).
  */
 void Ectoplasm_UpdatePreview(struct EwramData_EntityData *entity)
 {

@@ -96,7 +96,7 @@ void Tsuchinoko_UpdateJump(struct EwramData_EntityData *entity)
         }
         break;
     case 1:
-        if (*(u16 *)&entity->animStep == 2)
+        if (entity->animStep == 2 && entity->animTimer == 0)
         {
             if (Target_IsInRect((s16)(entity->posX.part16.integer - 60), (s16)(entity->posY.part16.integer - 100), 120, 200))
                 entity->flipX = !Entity_IsTargetRight(entity);
@@ -145,7 +145,7 @@ void Tsuchinoko_UpdateJump(struct EwramData_EntityData *entity)
         entity->subState++;
         break;
     case 11:
-        if (*(u16 *)&entity->animStep == 0x1403)
+        if (entity->animStep == 3 && entity->animTimer == 20)
         {
             Anim_StartIndexed(entity, 3, 0, 0);
             entity->subState++;
@@ -193,7 +193,7 @@ void Tsuchinoko_UpdateAttack(struct EwramData_EntityData *entity)
         entity->subState++;
         break;
     case 1:
-        if (*(u16 *)&entity->animStep == 3)
+        if (entity->animStep == 3 && entity->animTimer == 0)
         {
             Tsuchinoko_SpitShot(entity);
             PlaySong(SE_SWING);
@@ -334,7 +334,7 @@ void Tsuchinoko_SpitShot(struct EwramData_EntityData *parent)
  */
 void TsuchinokoShot_EnableHitBoxes(struct EwramData_EntityData *entity)
 {
-    u32 box = 0x0808FCFC;
+    u32 box = HITBOX(-4, -4, 8, 8);
 
     Hit_Enable(entity, 0xA, TsuchinokoShot_DamagePlayerOnContact, TsuchinokoShot_OnHit);
     HitBox_SetBody(entity, &box);

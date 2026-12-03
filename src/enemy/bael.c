@@ -283,8 +283,8 @@ void EnemyBaelCreate(struct EwramData_EntityData *entity)
         return;
     }
     Hit_Enable(entity, 8, Bael_DamagePlayerOnContact, Bael_OnHit);
-    HitBox_SetAttackRaw(entity, 0x2828ECEC);
-    HitBox_SetBodyRaw(entity, 0x2828ECEC);
+    HitBox_SetAttackRaw(entity, HITBOX(-20, -20, 40, 40));
+    HitBox_SetBodyRaw(entity, HITBOX(-20, -20, 40, 40));
     Entity_SnapToGround(entity);
     entity->posY.part16.integer -= 24;
 }
@@ -637,14 +637,12 @@ void Bael_UpdateDeath(struct EwramData_EntityData *entity)
             }
             else
             {
-                s32 zero;
                 part->posX.part16.integer -= part->ext.wheelDeath.shake[0];
                 part->posY.part16.integer -= part->ext.wheelDeath.shake[1];
-                zero = 0;
                 if (part->ext.wheelDeath.shake[0] != 0)
-                    part->ext.wheelDeath.shake[0] = zero;
+                    part->ext.wheelDeath.shake[0] = 0;
                 if (part->ext.wheelDeath.shake[1] != 0)
-                    part->ext.wheelDeath.shake[1] = zero;
+                    part->ext.wheelDeath.shake[1] = 0;
             }
             if ((s32)entity->ext.wheel.speed >= 0)
             {
@@ -851,7 +849,7 @@ void BaelHead_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Check cleanup, move with mode 1 and enter active state 2 when the
+ * @brief Check cleanup, move with mode 1 and enter active state BAEL_STATE_ACTIVE when the
  * downward probe at offset 92 succeeds.
  */
 void Bael_UpdateEntry(struct EwramData_EntityData *entity)
@@ -907,7 +905,7 @@ void Bael_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Apply damage; on death drop rewards and enter state 3. A hit in state
+ * @brief Apply damage; on death drop rewards and enter state BAEL_STATE_DEATH. A hit in state
  * 2/substate 0 advances to substate 1.
  */
 void Bael_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)

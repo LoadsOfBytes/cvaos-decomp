@@ -88,9 +88,9 @@ void EnemySkullArcherCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief AFD3C | Hit by attacker: when killed (Enemy_TakeDamage), unk_504 is
+ * @brief AFD3C | Hit by attacker: when killed (Enemy_TakeDamage), hitSide is
  * the direction away from attacker (1 / -1), palette into 0x53E bits 3-6,
- * state 3.
+ * state SKULL_ARCHER_STATE_SPAWN_DEATH_PIECES.
  */
 void SkullArcher_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {

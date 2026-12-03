@@ -92,9 +92,9 @@ void BaloreHandHitBox_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 
 /**
  * @brief B3FC4 | Sprite-data setup used by BaloreOverlay_Update: allocates three
- * blocks (unk_4FC 4 words, unk_500 4 words, unk_504 0x20 words), links them
+ * blocks (sheet 4 words, frame 4 words, parts 0x20 words), links them
  * (A -> B -> C) and registers them with Sprite_Attach using byte 0x17 and
- * 0x2C of the template unk_4F8; then animation 0, draw callback
+ * 0x2C of the template info; then animation 0, draw callback
  * Sprite_DrawEntity.  Returns 1 if an allocation failed, else 0.
  */
 s32 BaloreOverlay_SetupSprite(struct EwramData_EntityData *entity)
@@ -189,13 +189,13 @@ void BaloreOverlay_UpdateSprite(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief B4114 | Overlay that follows its parent unk_4F8.  State 0 sets up
+ * @brief B4114 | Overlay that follows its owner.  State 0 sets up
  * the sprite data (BaloreOverlay_SetupSprite) and an affine matrix (affineIndex, flag
  * affine); on failure the entity is deleted.  State 1 runs BaloreOverlay_UpdateSprite,
  * copies the parent's position and palette bits palette.  Bit 2 of the
- * parent's unk_502 forces state 2, which frees the matrix and deletes the
- * entity.  Each living frame the matrix gets the parent's angle unk_500 and
- * scale unk_504 (both axes) with ext.baloreOverlay.mirror.
+ * parent's flags forces state 2, which frees the matrix and deletes the
+ * entity.  Each living frame the matrix gets the parent's angle and
+ * scale (both axes) with ext.baloreOverlay.mirror.
  */
 void BaloreOverlay_Update(struct EwramData_EntityData *entity)
 {
@@ -249,9 +249,9 @@ void BaloreOverlay_Update(struct EwramData_EntityData *entity)
  * sBaloreSpriteSheet with the owner's tiles and palette, palette slot 0x1F
  * (state 3 when time is frozen); in state 1 it points from the owner
  * towards the player (ArcTan2 of the pixel distance, 32 / 16 px offset)
- * and is placed 3 * cos / 2 * sin + 2 px times the owner's unk_504 scale
- * from it; deleted with the owner's unk_502 bit 2. Animation 0x24 +
- * sBaloreEyeAnimOffsets[owner unk_4F6].
+ * and is placed 3 * cos / 2 * sin + 2 px times the owner's scale
+ * from it; deleted with the owner's flags bit 2. Animation 0x24 +
+ * sBaloreEyeAnimOffsets[owner eyeAnim].
  */
 void BaloreEye_Update(struct EwramData_EntityData *entity)
 {
@@ -367,11 +367,11 @@ void BalorePart_Update(struct EwramData_EntityData *entity)
 
 /**
  * @brief B44C4 | Balore part (created by EnemyBaloreCreate, owner in
- * unk_4FC): graphics sBaloreSpriteSheet with the owner's tiles and palette,
+ * body): graphics sBaloreSpriteSheet with the owner's tiles and palette,
  * palette slot 0x1C; shown while the owner is not in state 3, hidden for
- * 16 frames when the owner's unk_502 bit 0 is set, deleted with bit 1;
+ * 16 frames when the owner's flags bit 0 is set, deleted with bit 1;
  * follows the owner's position and blending, animation 9 +
- * sBaloreEyeAnimOffsets[owner unk_4F6].
+ * sBaloreEyeAnimOffsets[owner eyeAnim].
  */
 void BaloreBodyPart_Update(struct EwramData_EntityData *entity)
 {
@@ -421,7 +421,7 @@ void BaloreBodyPart_Update(struct EwramData_EntityData *entity)
 /**
  * @brief B45C0 | Graphics setup: palette slot from ObjGfx_LoadResource (0 on
  * failure), sprite set sBalorePalette variant 7 (0 with the bestiaryPreview
- * mode flag) into unk_4F8 byte 0 and basePalette, slot into unk_4FB, registers
+ * mode flag) into palette byte 0 and basePalette, slot into gfx, registers
  * sBaloreSpriteSheet with Sprite_Attach, draw callback Sprite_DrawEntity,
  * scrollWithBg. Same shape as Crusher_LoadGraphics.
  */
@@ -447,10 +447,10 @@ u8 Balore_LoadGraphics(struct EwramData_EntityData *entity)
 #define SPEED(e) (*(s32 *)&(e)->spawnParam0)
 
 /**
- * @brief B4640 | Step the speed spawnParam0 and the value unk_4F4 towards the
- * targets of @p p (clamped, never overshooting), turn the angle unk_500 by
+ * @brief B4640 | Step the speed spawnParam0 and the value armLength towards the
+ * targets of @p p (clamped, never overshooting), turn the angle armAngle by
  * turnStep towards targetAngle and aim the velocity at the point
- * (unk_508 + offsetX, unk_50A + offsetY); offsetX and targetAngle are
+ * (homeX + offsetX, homeY + offsetY); offsetX and targetAngle are
  * mirrored when the entity is not flipX.  Moves the entity (EntityMove) and
  * returns 0 while on the way; returns 1 without moving once the point is
  * within reach.
@@ -738,8 +738,8 @@ void BaloreHandHitBox_Update(struct EwramData_EntityData *entity)
         Anim_Update(entity);
         entity->drawFunc = Sprite_DrawEntity;
         Hit_Enable(entity, 8, BaloreHandHitBox_DamagePlayerOnContact, BaloreHandHitBox_OnHit);
-        HitBox_SetAttackRaw(entity, 0x2828ECEC);
-        HitBox_SetBodyRaw(entity, 0x2828ECEC);
+        HitBox_SetAttackRaw(entity, HITBOX(-20, -20, 40, 40));
+        HitBox_SetBodyRaw(entity, HITBOX(-20, -20, 40, 40));
         entity->state = 1;
         break;
     case 1:
@@ -1044,7 +1044,7 @@ void BaloreAffineEffect_Update(struct EwramData_EntityData *entity)
     case 3:
         if (entity->ext.baloreEffect.scale > 0)
         {
-            entity->ext.baloreEffect.scale += -0x400;
+            entity->ext.baloreEffect.scale -= 0x400;
             break;
         }
     case 4:
@@ -1079,7 +1079,7 @@ void BaloreSpark_Update(struct EwramData_EntityData *entity)
         Anim_StartIndexed(entity, 0x33, 2, 0);
         entity->spriteLayer = 0x13;
         Hit_Enable(entity, 8, BaloreSpark_DamagePlayerOnContact, 0);
-        HitBox_SetAttackRaw(entity, 0x2810D8F8);
+        HitBox_SetAttackRaw(entity, HITBOX(-8, -40, 16, 40));
         entity->hit.flags |= HIT_NO_ATTACK;
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->hidden = 1;
@@ -1230,7 +1230,7 @@ void BaloreEmitter_Update(struct EwramData_EntityData *entity)
     case 2:
         if (entity->ext.baloreEmitter.scaleY > 0)
         {
-            entity->ext.baloreEmitter.scaleY += -0x400;
+            entity->ext.baloreEmitter.scaleY -= 0x400;
             break;
         }
     case 3:
@@ -1260,7 +1260,7 @@ void BaloreEmitter_Update(struct EwramData_EntityData *entity)
  * @brief B569C | Phase of the entity whose hands Balore_CreateHand creates
  * (code next to EnemyBaloreCreate).  State 0/1 counts 0x40 frames down in
  * timer and spawns a hand at (0x40, 0x80) flipped at 0x38 and one at
- * (0x1C0, 0x80) at 0x18; then sound 0x1D4 and state 2.  State 2 sinks by
+ * (0x1C0, 0x80) at 0x18; then sound 0x1D4 and state BALORE_STATE_HOVER.  State 2 sinks by
  * 0x4000 per frame while the palette basePalette fades (level counter / 8 via
  * ObjPalette_LoadRange, cached in sharedObjPaletteVariants); at the end it clears bit 2 of flags
  * and switches to state = 2.
@@ -1317,12 +1317,12 @@ void Balore_UpdateEnter(struct EwramData_EntityData *entity)
 
 /**
  * @brief B577C | Hover phase.  State 1 bobs vertically (sine of
- * timer << 8, / 8 per frame), leans 0..8 (unk_4F6) after the horizontal
+ * timer << 8, / 8 per frame), leans 0..8 (eyeAnim) after the horizontal
  * distance to the target (Target_GetX) in 16-pixel steps and sets
- * unk_4FC = 5; at HP (hp) <= 1999 it moves on to state 2 (unk_4FC = 7),
- * which waits for bit 5 of unk_502, clears it, recentres the lean and
+ * handCommand = 5; at HP <= 1999 it moves on to state 2 (handCommand = 7),
+ * which waits for bit 5 of flags, clears it, recentres the lean and
  * switches to state = 3.  State 3 counts timer down and restarts
- * state 1 with unk_4FC = 1 and timer = 0xF0.
+ * state 1 with handCommand = 1 and timer = 0xF0.
  */
 void Balore_UpdateHover(struct EwramData_EntityData *entity)
 {
@@ -1395,7 +1395,7 @@ void Balore_UpdateAttack(struct EwramData_EntityData *entity)
         }
         PlaySong(0x1D5);
         entity->defense = 10;
-        HitBox_SetBodyRaw(entity, 0x1010F0F0);
+        HitBox_SetBodyRaw(entity, HITBOX(-16, -16, 16, 16));
         entity->subState = 1;
         entity->timer = 0x60;
     case 1:
@@ -1603,7 +1603,7 @@ void EnemyBaloreCreate(struct EwramData_EntityData *entity)
         return;
     }
     Hit_Enable(entity, 8, NULL, Balore_OnHit);
-    HitBox_SetBodyRaw(entity, 0x1010F010);
+    HitBox_SetBodyRaw(entity, HITBOX(16, -16, 16, 16));
     entity->hit.flags |= HIT_NO_ATTACK;
     entity->hit.flags |= HIT_NO_DAMAGE;
     Player_SetSelectedTarget(entity);
@@ -1671,8 +1671,8 @@ void BaloreDebris_Update(struct EwramData_EntityData *entity)
 #define ORBIT_SPEED_Y ((const s16 *)((const u8 *)sBaloreIntroPieceOrbitSpeeds + 2))
 
 /**
- * @brief B5F1C | Orbiting part of a boss (parent unk_4FC): spawn with the
- * parent graphics, fly out along angle unk_504 when the parent reaches state
+ * @brief B5F1C | Orbiting part of a boss (owner): spawn with the
+ * parent graphics, fly out along angle index when the parent reaches state
  * 3, then circle it with a shrinking radius from state 4 and delete itself;
  * deleted at once when the parent enters state 10.
  */
@@ -2067,7 +2067,7 @@ static inline u8 LoadGfx(struct EwramData_EntityData *entity)
  * @brief B67A8 | Create: update becomes BaloreIntro_Update, graphics
  * (sBaloreGfx2 / sBalorePalette variant 0x11 / sBaloreSpriteSheet2) or delete,
  * animation 4, priority 0x14, hidden.  Then up to 32 children
- * BaloreIntroPiece_Update (slots 0x49..0xCF) with owner unk_4FC, index i in unk_504,
+ * BaloreIntroPiece_Update (slots 0x49..0xCF) with owner owner, index i in index,
  * X = own X - 0x80 + 8 * i and Y = 0x20; stops at the first failure.
  */
 void Balore_CreateIntro(struct EwramData_EntityData *entity)
@@ -2244,7 +2244,7 @@ void BaloreIntro_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief B6AE8 | Hit: set bit 0 of unk_502; when killed (Enemy_TakeDamage)
+ * @brief B6AE8 | Hit: set bit 0 of flags; when killed (Enemy_TakeDamage)
  * also bit 1, Enemy_DropRewards, palette into 0x53E bits 3-6, state 4 and
  * Player_SetSelectedTarget(NULL).
  */

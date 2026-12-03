@@ -524,11 +524,11 @@ s32 MapScreen_Update(struct GameState *gameState)
             break;
 
         case 1:
-            gUnk_03002CB0.dispCnt = DCNT_BG0;
+            gIwramData.dispCnt = DCNT_BG0;
             gDisplayRegisters.bldY -= 4;
             if (gDisplayRegisters.bldY == 0)
             {
-                gUnk_03002CB0.dispCnt |= DCNT_WIN1;
+                gIwramData.dispCnt |= DCNT_WIN1;
                 gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_INCREASE_EFFECT;
                 gDisplayRegisters.winIn_H = WIN1_ALL >> 8;
                 gDisplayRegisters.winOut_L = WIN0_ALL_NO_COLOR_EFFECT;
@@ -563,7 +563,7 @@ s32 MapScreen_Update(struct GameState *gameState)
             Hud_Init();
             bg = &gEwramData->bgInfo[1];
             BgMap_Setup(1, (struct BgMapMetadata *) bg->pBgMetadata, bg->xPos.part16.integer, bg->yPos.part16.integer);
-            gUnk_03002CB0.dispCnt = 0;
+            gIwramData.dispCnt = 0;
             Room_LoadGraphics(room);
             Room_LoadPalettes(room);
             gameState->subModeStep += 1;
@@ -608,7 +608,7 @@ void MapScreen_Open(struct GameState *gameState)
 {
     Display_SaveState();
     gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
-    gUnk_03002CB0.dispCnt &= ~DCNT_WIN0;
+    gIwramData.dispCnt &= ~DCNT_WIN0;
     gDisplayRegisters.bldY = BLDY_MAX_VALUE;
     gEwramData->startPauseEnabled = 0;
     gEwramData->paused = 1;
@@ -771,7 +771,7 @@ s32 WarpMenu_Update(struct GameState *gameState)
             break;
 
         case 1:
-            gUnk_03002CB0.dispCnt = DCNT_WIN1 | DCNT_BG0;
+            gIwramData.dispCnt = DCNT_WIN1 | DCNT_BG0;
             gDisplayRegisters.bldY -= 4;
             if (gDisplayRegisters.bldY == 0)
             {
@@ -829,7 +829,7 @@ s32 WarpMenu_Update(struct GameState *gameState)
             Hud_Init();
             bg = &gEwramData->bgInfo[1];
             BgMap_Setup(1, (struct BgMapMetadata *) bg->pBgMetadata, bg->xPos.part16.integer, bg->yPos.part16.integer);
-            gUnk_03002CB0.dispCnt = 0;
+            gIwramData.dispCnt = 0;
             Room_LoadGraphics(room);
             Room_LoadPalettes(room);
             gameState->subModeStep += 1;
@@ -922,7 +922,7 @@ void RoomJump_Begin(struct GameState *gameState)
 {
     gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
     gDisplayRegisters.bldY = BLDY_MAX_VALUE;
-    gUnk_03002CB0.dispCnt &= ~DCNT_WIN0;
+    gIwramData.dispCnt &= ~DCNT_WIN0;
     gEwramData->startPauseEnabled = 0;
     gEwramData->paused = 1;
     gameState->subMode = 8;
@@ -975,7 +975,7 @@ s32 RoomJump_Update(struct GameState *gameState)
             gEwramData->gameState.stateFlags &= ~STATE_ROOM_JUMP_NO_PAUSE;
             gEwramData->paused = 0;
             gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 0;
-            gUnk_03002CB0.dispCnt = room->displayControl;
+            gIwramData.dispCnt = room->displayControl;
             gDisplayRegisters.bldY = BLDY_MAX_VALUE / 2;
             gDisplayRegisters.bldCnt = room->blendControl;
             Display_SetDefaultBlend();

@@ -482,7 +482,7 @@ const struct SolidObjectCallbackStorage sPushBlockSolidCallbacks = {
 /**
  * @brief PushBlockGroup creation: register the group as the player solid object
  * and, for a valid variant (spawnParam0), create its 1 or 3 blocks at
- * the table room positions, storing their slots in unk_4F8.
+ * the table room positions, storing their slots in groupSlots.
  */
 void PushBlockGroup_Create(struct EwramData_EntityData *entity)
 {
@@ -910,7 +910,7 @@ static inline s32 PushBlockGroup_WallRightCorrectionInline(struct EwramData_Enti
     s32 pushing;
 
     player = gEwramData->playerState.player;
-    pushing = player->ext.player.actionFlags & 0x100000;
+    pushing = player->ext.player.actionFlags & PLAYER_ACTION_ON_GROUND;
     nearest = NULL;
     correction = 0;
     roomX = x;
@@ -947,7 +947,7 @@ static inline s32 PushBlockGroup_WallRightCorrectionInline(struct EwramData_Enti
     }
 
     playerEntity = gEwramData->playerState.player;
-    if ((playerEntity->ext.player.actionFlags & 0x400) && (playerEntity->state != 3))
+    if ((playerEntity->ext.player.actionFlags & PLAYER_ACTION_CROUCHING) && (playerEntity->state != 3))
     {
         correction = 0;
     }
@@ -988,7 +988,7 @@ static inline s32 PushBlockGroup_WallLeftCorrectionInline(struct EwramData_Entit
     s32 pushing;
 
     player = gEwramData->playerState.player;
-    pushing = player->ext.player.actionFlags & 0x100000;
+    pushing = player->ext.player.actionFlags & PLAYER_ACTION_ON_GROUND;
     nearest = NULL;
     correction = 0;
     roomX = x;
@@ -1025,7 +1025,7 @@ static inline s32 PushBlockGroup_WallLeftCorrectionInline(struct EwramData_Entit
     }
 
     playerEntity = gEwramData->playerState.player;
-    if ((playerEntity->ext.player.actionFlags & 0x400) && (playerEntity->state != 3))
+    if ((playerEntity->ext.player.actionFlags & PLAYER_ACTION_CROUCHING) && (playerEntity->state != 3))
     {
         correction = 0;
     }

@@ -61,7 +61,6 @@ void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity)
         {PlaySong(358);entity->ext.event30.timer=0;entity->ext.event30.phase+=2;entity->ext.event30.phaseInit=0;}
         break;
     case 2:
-    {
         if(entity->ext.event30.phaseInit==0)
         {
             entity->ext.event30.timer=670;entity->ext.event30.phaseInit++;
@@ -91,7 +90,7 @@ void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity)
         if(entity->ext.event30.timer==287){EMIT_CENTER(1);EMIT_CENTER(2);entity->timer=1;}
         if(entity->ext.event30.timer==255){FLASH(0,0x10000,16);}
         else if(entity->ext.event30.timer==239){FLASH(0,0x10000,32);}
-        if((u16)(entity->ext.event30.timer-161)<=93)
+        if(entity->ext.event30.timer >= 161 && entity->ext.event30.timer <= 254)
         {
             s32 next=(u8)entity->ext.event30.angle-1;
             if((u8)next>247)
@@ -117,7 +116,6 @@ void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity)
         if(--entity->ext.event30.timer==-1)
         {entity->ext.event30.timer=0;entity->timer=0;entity->ext.event30.phase++;entity->ext.event30.phaseInit=0;}
         break;
-    }
     case 3:
         if(entity->ext.event30.phaseInit==0)
         {
@@ -197,7 +195,7 @@ void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity)
                 y=(s16)(146-(RandomNumberGenerator()&31));
                 EventSceneEnding_SpawnDriftFragment(x,y,1,0);
             }
-            if((u16)(entity->ext.event30.timer-72)<=16)
+            if(entity->ext.event30.timer >= 72 && entity->ext.event30.timer <= 88)
             {
                 s32 x=(s16)(178-(RandomNumberGenerator()&15));
                 s32 y=(s16)(128-(RandomNumberGenerator()&15));EventSceneEnding_SpawnDriftFragment(x,y,1,0);
@@ -207,12 +205,12 @@ void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity)
                 struct EwramData_EntityData *child=EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST,EventSceneEndingPieceEmitter_Update);
                 if(child){child->posX.part16.integer=140;child->posY.part16.integer=50;child->timer=4;}
             }
-            if((u16)(entity->ext.event30.timer-112)<=8)
+            if(entity->ext.event30.timer >= 112 && entity->ext.event30.timer <= 120)
             {
                 s32 x=(s16)(158-(RandomNumberGenerator()%16));
                 s32 y=(s16)(112-(RandomNumberGenerator()%8));EventSceneEnding_SpawnDriftFragment(x,y,1,0);
             }
-            if((u16)(entity->ext.event30.timer-128)<=16 && (RandomNumberGenerator()&1)==0)
+            if(entity->ext.event30.timer >= 128 && entity->ext.event30.timer <= 144 && (RandomNumberGenerator()&1)==0)
             {
                 s32 x=(s16)(72-(RandomNumberGenerator()&7));
                 s32 y=(s16)(78-(RandomNumberGenerator()&7));EventSceneEnding_SpawnDriftFragment(x,y,0,0);

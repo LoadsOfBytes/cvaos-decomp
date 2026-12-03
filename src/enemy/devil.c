@@ -61,7 +61,7 @@ enum {
 /**
  * @brief 8F964 | Devil update (pattern of EnemyKillerFishUpdate): wake when on
  * screen, states 0 / 1 (Devil_UpdateApproach / Devil_UpdateAttack), 2 dying, 3
- * (Devil_UpdateHover + animation); contact test unless dying or unk_50A is set.
+ * (Devil_UpdateHover + animation); contact test unless dying or intangible is set.
  * The original compares the frame against an uninitialised "previous frame"
  * register before calling Entity_UpdateBoxes.
  */
@@ -151,13 +151,13 @@ void EnemyDevilCreate(struct EwramData_EntityData *entity)
         entity->ext.joint.pose = stopped;
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 4;
-    if (entity->enemyId == 0x30)
+    if (entity->enemyId == ENEMY_ID_DEVIL)
         frames = frames30;
-    else if (entity->enemyId == 0x68)
+    else if (entity->enemyId == ENEMY_ID_FLAME_DEMON)
         frames = frames68;
-    else if (entity->enemyId == 0x48)
+    else if (entity->enemyId == ENEMY_ID_ARC_DEMON)
         frames = frames48;
-    else if (entity->enemyId == 0x66)
+    else if (entity->enemyId == ENEMY_ID_DEMON_LORD)
         frames = frames66;
     for (i = 0; i <= 7; i++)
     {
@@ -218,13 +218,13 @@ void EnemyDevilCreate(struct EwramData_EntityData *entity)
         parts[index].offsetY = pose[index * 2 + 1] << 16;
         parts[index].rotationAngle = angles[index];
     }
-    if (entity->enemyId == 0x30)
+    if (entity->enemyId == ENEMY_ID_DEVIL)
         Anim_StartIndexed(entity, 10, 0, 1);
-    else if (entity->enemyId == 0x68)
+    else if (entity->enemyId == ENEMY_ID_FLAME_DEMON)
         Anim_StartIndexed(entity, 10, 0, 1);
-    else if (entity->enemyId == 0x48)
+    else if (entity->enemyId == ENEMY_ID_ARC_DEMON)
         Anim_StartIndexed(entity, 2, 0, 1);
-    else if (entity->enemyId == 0x66)
+    else if (entity->enemyId == ENEMY_ID_DEMON_LORD)
         Anim_StartIndexed(entity, 6, 0, 1);
     Anim_Update(entity);
     frozen = GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW;
@@ -310,7 +310,7 @@ void EnemyDevilCreate(struct EwramData_EntityData *entity)
  * (Entity_MoveTowardPoint) to a point 0x28 px beside the target and 0..7 px
  * above it; on arrival, or once the target is close (|dx| < 0x2C,
  * |dy| < 0x10 px), switch to the attack state. Further sub-states drift and
- * retreat. Hidden (unk_50B) while above the screen top; DEVIL_WINGS flaps.
+ * retreat. Hidden while above the screen top; DEVIL_WINGS flaps.
  */
 void Devil_UpdateApproach(struct EwramData_EntityData *entity)
 {
@@ -525,7 +525,7 @@ static inline void DevilStep(struct EwramData_EntityData *entity)
  * @brief Attack state machine (state 1): types other than 0x30 randomly raise
  * the wings and throw a projectile at the target (DevilProjectile_Spawn, sound
  * 0x78; types 0x48 / 0x66 first show DevilChargeEffect_Spawn above the head);
- * otherwise a wing-beat lunge. Both end in state 0 aimed at a new point beside
+ * otherwise a wing-beat lunge. Both end in state DEVIL_STATE_APPROACH aimed at a new point beside
  * the target.
  */
 void Devil_UpdateAttack(struct EwramData_EntityData *entity)
@@ -535,7 +535,7 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
     switch (entity->subState)
     {
     case 0:
-        if (entity->enemyId != 0x30 && (RandomNumberGenerator() & 0x7F) > 0x40)
+        if (entity->enemyId != ENEMY_ID_DEVIL && (RandomNumberGenerator() & 0x7F) > 0x40)
         {
             entity->ext.joint.pose = 4;
             entity->timer = 0xE;
@@ -648,21 +648,19 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
             Anim_StartIndexed(entity, entity->animScriptIndex + 1, 0, 1);
         }
         if (entity->timer == 0x28
-            && (entity->enemyId == 0x48 || entity->enemyId == 0x66))
+            && (entity->enemyId == ENEMY_ID_ARC_DEMON || entity->enemyId == ENEMY_ID_DEMON_LORD))
             DevilChargeEffect_Spawn(entity, 0, -0x300000, entity->timer);
         if (entity->timer == 0x1E)
         {
             s32 dx = Target_GetX(entity) - entity->posX.whole;
             s32 dy = Target_GetY(entity) - ({ s32 t = entity->posY.whole + -0x200000; t; });
             u16 angle = ArcTan2(dx < 0 ? -(-dx >> 16) : dx >> 16, dy < 0 ? -(-dy >> 16) : dy >> 16);
-            s32 speed;
 
             dx = Sin(angle + 0x4000);
             dy = Sin(angle);
-            speed = 0x20000;
-            dx = FixedMultiply(dx, speed);
-            dy = FixedMultiply(dy, speed);
-            DevilProjectile_Spawn(entity, entity->flipX ? speed : -0x20000, -0x360000, dx, dy, entity->timer);
+            dx = FixedMultiply(dx, 0x20000);
+            dy = FixedMultiply(dy, 0x20000);
+            DevilProjectile_Spawn(entity, entity->flipX ? 0x20000 : -0x20000, -0x360000, dx, dy, entity->timer);
             PlaySong(0x78);
         }
         if ((s8)--entity->timer > 0)
@@ -736,7 +734,7 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
 
 /**
  * @brief 91204 | Swinging body-part controller: every 22 frames (timer)
- * flips the swing direction (unk_504 = 1 / 2) and re-launches the six parts
+ * flips the swing direction (pose = 1 / 2) and re-launches the six parts
  * via DevilPart_Attach (index, parent, angular speed +-0xA00 / +-0x800, radius
  * 0xA0000 / 0xD0000 / 0xB0000); states 1 and 3 pause until the counter
  * drops to 2. Devil_UpdateAllParts updates the parts every frame.
@@ -810,13 +808,13 @@ u8 Devil_LoadGraphics(struct EwramData_EntityData *entity)
     s32 graphics = ObjGfx_LoadResource(sDevilGfx, 0);
     if (graphics < 0)
         return 0;
-    if (entity->enemyId == 0x30)
+    if (entity->enemyId == ENEMY_ID_DEVIL)
         entity->basePalette = ObjPalette_FindOrLoadVariant(sDevilPalette, 2);
-    else if (entity->enemyId == 0x68)
+    else if (entity->enemyId == ENEMY_ID_FLAME_DEMON)
         entity->basePalette = ObjPalette_FindOrLoadVariant(sDevilPalette, 3);
-    else if (entity->enemyId == 0x48)
+    else if (entity->enemyId == ENEMY_ID_ARC_DEMON)
         entity->basePalette = ObjPalette_FindOrLoadVariant(sDevilPalette, 0);
-    else if (entity->enemyId == 0x66)
+    else if (entity->enemyId == ENEMY_ID_DEMON_LORD)
         entity->basePalette = ObjPalette_FindOrLoadVariant(sDevilPalette, 1);
     Sprite_Attach(entity, sDevilSpriteSheet, graphics, entity->basePalette);
     entity->drawFunc = Devil_Draw;
@@ -1067,7 +1065,7 @@ void DevilPart_Update(struct EwramData_EntityData *entity)
             entity->scrollWithBg = 1;
         }
         entity->hidden = Entity_GetVisibilityPattern(entity->timer);
-        if ((u8)(entity->timer - 0x14) <= 0x14 && (entity->timer & 3) == 0)
+        if (entity->timer >= 0x14 && entity->timer <= 0x28 && (entity->timer & 3) == 0)
             Effect_SpawnRandom(entity->posX.whole, entity->posY.whole, 0x100000, 0x100000, entity->spriteLayer - 1);
         if (HAS_SPRITE(entity))
             ObjAffine_Set(entity->ext.devilPart.angle, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
@@ -1119,15 +1117,15 @@ void DevilProjectile_Spawn(struct EwramData_EntityData *owner, s32 x, s32 y, s32
     }
 }
 
-/* Ride on the owner at (unk_4F8, unk_4FC) while the timer runs
+/* Ride on the owner at (offsetX, offsetY) while the timer runs
  * (sound 0x12A and two flashes when it expires; for types 0x48 / 0x66 the
  * hurt box 0x1818F4F4 = x -12, y -12, w 24, h 24 switches on at frame
- * unk_504), then fall; delete off screen. */
+ * release), then fall; delete off screen. */
 void DevilProjectile_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
     struct EwramData_EntityData *owner = entity->ext.devilProjectile.owner;
-    u32 box = 0x1818F4F4;
+    u32 box = HITBOX(-12, -12, 24, 24);
 
     if (entity->timer == 0)
     {
@@ -1145,7 +1143,7 @@ void DevilProjectile_Update(struct EwramData_EntityData *entity)
             Afterimage_Create(entity, 0x7FFF, 12, 16);
             Afterimage_Create(entity, 0x7FFF, 6, 16);
         }
-        if ((entity->enemyId == 0x48 || entity->enemyId == 0x66)
+        if ((entity->enemyId == ENEMY_ID_ARC_DEMON || entity->enemyId == ENEMY_ID_DEMON_LORD)
             && entity->ext.devilProjectile.release == entity->timer)
         {
             Anim_StartIndexed(entity, 0, 0, 1);
@@ -1161,8 +1159,8 @@ void DevilProjectile_Update(struct EwramData_EntityData *entity)
     }
 }
 
-/* Spawn a part attached to owner at offset (dx, dy) (kept in unk_4F8 /
- * unk_4FC) in the owner palette, timer, the owner type byte and
+/* Spawn a part attached to owner at offset (dx, dy) (kept in offsetX /
+ * offsetY) in the owner palette, timer, the owner type byte and
  * attack; updated by DevilChargeEffect_Update. */
 void DevilChargeEffect_Spawn(struct EwramData_EntityData *owner, s32 dx, s32 dy, u8 timer)
 {
@@ -1320,7 +1318,7 @@ void DevilProjectile_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 92018 | Follow the entity ext.devilCharge.owner at offset (unk_4F8, unk_4FC);
+ * @brief 92018 | Follow the entity ext.devilCharge.owner at offset (offsetX, offsetY);
  * delete when the timer ends.
  */
 void DevilChargeEffect_Update(struct EwramData_EntityData *entity)
@@ -1335,7 +1333,7 @@ void DevilChargeEffect_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Draw the Devil unless it is hidden above the screen top (unk_50B).
+ * @brief Draw the Devil unless it is hidden above the screen top (hidden).
  */
 void Devil_Draw(struct EwramData_EntityData *entity)
 {
@@ -1364,7 +1362,7 @@ void Devil_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 }
 
 /**
- * @brief 920D8 | Subtract damage from the HP in hp; at 0 die (state 2,
+ * @brief 920D8 | Subtract damage from the HP; at 0 die (state DEVIL_STATE_FRAGMENT_DEATH,
  * sound 0x72, 0x28 frames).
  */
 void Devil_OnDamaged(struct EwramData_EntityData *entity, s32 attacker, u16 *hit, s32 damage)

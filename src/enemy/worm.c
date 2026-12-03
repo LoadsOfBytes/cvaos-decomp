@@ -142,8 +142,8 @@ void Worm_Init(struct EwramData_EntityData *root, s32 variant)
         Hit_Enable(root, 8, Worm_DamagePlayerOnContact, Worm_OnHit);
     else
         Hit_Enable(root, 8, PoisonWorm_DamagePlayerOnContact, Worm_OnHit);
-    HitBox_SetBodyRaw(root, 0x1010F8F8);
-    HitBox_SetAttackRaw(root, 0x1010F8F8);
+    HitBox_SetBodyRaw(root, HITBOX(-8, -8, 16, 16));
+    HitBox_SetAttackRaw(root, HITBOX(-8, -8, 16, 16));
 }
 
 /**
@@ -306,8 +306,8 @@ void WormSegment_Update(struct EwramData_EntityData *entity)
             Hit_Enable(entity, 8, Worm_DamagePlayerOnContact, Worm_OnHit);
         else
             Hit_Enable(entity, 8, PoisonWorm_DamagePlayerOnContact, Worm_OnHit);
-        HitBox_SetBodyRaw(entity, 0x1010F8F8);
-        HitBox_SetAttackRaw(entity, 0x1010F8F8);
+        HitBox_SetBodyRaw(entity, HITBOX(-8, -8, 16, 16));
+        HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
         entity->state++;
     case 1:
         Worm_StepCrawl(entity, owner->ext.worm.crawlDir, target->timer, 1);
@@ -551,19 +551,18 @@ void EnemyPoisonWormUpdate(struct EwramData_EntityData *entity)
 
 /**
  * @brief AE390 | Draw up to 5 body segments, following the chain of slots
- * in unk_504 until an empty entity.
+ * in nextIndex until an empty entity.
  */
 void Worm_Draw(struct EwramData_EntityData *entity)
 {
     s32 i = 0;
-    struct EwramData **ewramRef = &gEwramData;
 
     do
     {
         if (entity->updateFunc == NULL)
             break;
         Sprite_Draw(entity);
-        entity = &(*ewramRef)->entityData[entity->ext.worm.nextIndex];
+        entity = &gEwramData->entityData[entity->ext.worm.nextIndex];
     } while (++i <= 4);
 }
 

@@ -63,8 +63,8 @@ void EnemyBuerCreate(struct EwramData_EntityData *entity)
     else
     {
         Hit_Enable(entity, 8, Buer_DamagePlayerOnContact, Buer_OnHit);
-        HitBox_SetAttackRaw(entity, 0x2828ECEC);
-        HitBox_SetBodyRaw(entity, 0x2828ECEC);
+        HitBox_SetAttackRaw(entity, HITBOX(-20, -20, 40, 40));
+        HitBox_SetBodyRaw(entity, HITBOX(-20, -20, 40, 40));
         Entity_SnapToGround(entity);
         entity->posY.part16.integer -= 24;
     }
@@ -110,7 +110,6 @@ void Buer_UpdateActive(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *other = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     // zero and timer: explicit temporaries for the original register use
-    s32 zero;
     s32 timer;
 
     if (Buer_CheckCleanup(entity))
@@ -127,14 +126,13 @@ void Buer_UpdateActive(struct EwramData_EntityData *entity)
                 entity->stage = 0;
             }
             timer = entity->timer + 1;
-            zero = 0;
             entity->timer = timer;
             if ((u8)timer == 0xFF)
             {
-                entity->timer = zero;
+                entity->timer = 0;
                 if (!(RandomNumberGenerator() % 2))
                     entity->subState = 2;
-                entity->stage = zero;
+                entity->stage = 0;
                 return;
             }
             break;
@@ -157,15 +155,14 @@ void Buer_UpdateActive(struct EwramData_EntityData *entity)
                         entity->stage = 0;
                     }
                     timer = entity->timer - 1;
-                    zero = 0;
                     entity->timer = timer;
                     if ((u8)timer == 0xFF)
                     {
                         if (RandomNumberGenerator() % 2)
                             goto restart;
-                        entity->subState = zero;
-                        entity->stage = zero;
-                        entity->timer = zero;
+                        entity->subState = 0;
+                        entity->stage = 0;
+                        entity->timer = 0;
                         // unk_4FC is read as signed here
                         if (other->flipX)
                             *(s32 *)&entity->ext.wheel.speed = ABS(*(s32 *)&entity->ext.wheel.speed);
@@ -178,7 +175,7 @@ void Buer_UpdateActive(struct EwramData_EntityData *entity)
     }
     return;
 restart:
-    entity->stage = zero;
+    entity->stage = 0;
 }
 
 /**
@@ -315,14 +312,12 @@ void Buer_UpdateDeath(struct EwramData_EntityData *entity)
             }
             else
             {
-                s32 zero;
                 part->posX.part16.integer -= part->ext.wheelDeath.shake[0];
                 part->posY.part16.integer -= part->ext.wheelDeath.shake[1];
-                zero = 0;
                 if (part->ext.wheelDeath.shake[0] != 0)
-                    part->ext.wheelDeath.shake[0] = zero;
+                    part->ext.wheelDeath.shake[0] = 0;
                 if (part->ext.wheelDeath.shake[1] != 0)
-                    part->ext.wheelDeath.shake[1] = zero;
+                    part->ext.wheelDeath.shake[1] = 0;
             }
             if ((s32)entity->ext.wheel.speed >= 0)
             {

@@ -1062,7 +1062,7 @@ void Soma_UpdateDiveAttack(struct EwramData_EntityData *entity)
         SetBox(entity, 0x14);
         PlaySong(SE_PLAYER_JUMP);
         entity->velY.whole = -Q16(3.5);
-        entity->accelY.whole = -Q16(0.125);
+        entity->accelY.whole = PLAYER_FALL_ACCEL_MIN;
         entity->state = PLAYER_STATE_NORMAL;
     }
     else
@@ -1099,8 +1099,9 @@ static inline void SetAnim(struct EwramData_EntityData *entity, u8 anim, s32 mod
     }
 }
 
-#define FC(dx, dy) CeilingCorrection(((x << 16) + (dx)) >> 16, ((y << 16) + (dy)) >> 16)
-#define FP(dx) FloorProbe(((x << 16) + (dx)) >> 16, ((y << 16) + 0x10000) >> 16, 0)
+/* Ceiling / floor probe dx, dy pixels from Soma's feet. */
+#define CEILING_AT(dx, dy) CeilingCorrection(((x << 16) + Q16(dx)) >> 16, ((y << 16) + Q16(dy)) >> 16)
+#define FLOOR_AT(dx) FloorProbe(((x << 16) + Q16(dx)) >> 16, ((y << 16) + 0x10000) >> 16, 0)
 
 /**
  * @brief Update Soma grounded/airborne vertical motion, gravity,
@@ -1163,7 +1164,7 @@ void Soma_UpdateVerticalMovement(struct EwramData_EntityData *entity)
                 if (entity->velY.whole < -Q16(1))
                     entity->velY.whole = -Q16(1);
             }
-            cs = FC(-0x50000, -0x200000);
+            cs = CEILING_AT(-PLAYER_PROBE_HALF_WIDTH, PLAYER_HEAD_Y);
             corr = cs;
             if (cs != 0)
             {
@@ -1173,7 +1174,7 @@ void Soma_UpdateVerticalMovement(struct EwramData_EntityData *entity)
             }
             else
             {
-                cs = FC(0x50000, -0x200000);
+                cs = CEILING_AT(PLAYER_PROBE_HALF_WIDTH, PLAYER_HEAD_Y);
                 corr = cs;
                 f2 = FLAGS(entity);
                 if (cs != 0)
@@ -1188,16 +1189,16 @@ void Soma_UpdateVerticalMovement(struct EwramData_EntityData *entity)
         }
         if (f2 & PLAYER_ACTION_HEAD_ABOVE_WATER)
         {
-            cs = FC(-0x50000, -0x200000);
+            cs = CEILING_AT(-PLAYER_PROBE_HALF_WIDTH, PLAYER_HEAD_Y);
             corr = cs;
             if (cs == 0)
-                cs = FC(0x50000, -0x200000);
+                cs = CEILING_AT(PLAYER_PROBE_HALF_WIDTH, PLAYER_HEAD_Y);
             corr = cs;
             if (cs != 0)
                 entity->posY.whole += corr << 16;
         }
         landed = 0;
-        c = FP(0);
+        c = FLOOR_AT(0);
         {
             s32 d = (s16)c;
             if (d != 0)
@@ -1208,8 +1209,8 @@ void Soma_UpdateVerticalMovement(struct EwramData_EntityData *entity)
         }
         if (entity->velY.whole < 0)
         {
-            c1 = FP(-0x50000);
-            c = FP(0x50000);
+            c1 = FLOOR_AT(-PLAYER_PROBE_HALF_WIDTH);
+            c = FLOOR_AT(PLAYER_PROBE_HALF_WIDTH);
             if (!landed)
             {
                 {
@@ -1248,7 +1249,7 @@ void Soma_UpdateVerticalMovement(struct EwramData_EntityData *entity)
             entity->ext.player.airTime++;
         if (entity->velY.whole <= 0 || entity->velX.whole != 0)
         {
-            cs = FC(-0x50000, -0x200000);
+            cs = CEILING_AT(-PLAYER_PROBE_HALF_WIDTH, PLAYER_HEAD_Y);
             corr = cs;
             if (cs != 0)
             {
@@ -1257,13 +1258,13 @@ void Soma_UpdateVerticalMovement(struct EwramData_EntityData *entity)
                 {
                     if (Soma_TryCeilingImpact(entity))
                         return;
-                    entity->velY.whole = 0x1000;
-                    entity->accelY.whole = -Q16(0.125);
+                    entity->velY.whole = PLAYER_CEILING_BOUNCE_VEL;
+                    entity->accelY.whole = PLAYER_FALL_ACCEL_MIN;
                 }
             }
             else
             {
-                cs = FC(0x50000, -0x200000);
+                cs = CEILING_AT(PLAYER_PROBE_HALF_WIDTH, PLAYER_HEAD_Y);
                 corr = cs;
                 if (cs != 0)
                 {
@@ -1272,25 +1273,25 @@ void Soma_UpdateVerticalMovement(struct EwramData_EntityData *entity)
                     {
                         if (Soma_TryCeilingImpact(entity))
                             return;
-                        entity->velY.whole = 0x1000;
-                        entity->accelY.whole = -Q16(0.125);
+                        entity->velY.whole = PLAYER_CEILING_BOUNCE_VEL;
+                        entity->accelY.whole = PLAYER_FALL_ACCEL_MIN;
                     }
                 }
             }
         }
         if (entity->velY.whole <= 0x1FFF)
             entity->velY.whole += Q16(0.125);
-        entity->velY.whole += 0x1A00;
+        entity->velY.whole += 0x1A00; /* gravity (Julius: 0x1800) */
         if (entity->velY.whole > 0)
         {
             entity->velY.whole += entity->accelY.whole;
             entity->accelY.whole += 0x400;
-            if (entity->accelY.whole > 0x1000)
-                entity->accelY.whole = 0x1000;
+            if (entity->accelY.whole > PLAYER_FALL_ACCEL_MAX)
+                entity->accelY.whole = PLAYER_FALL_ACCEL_MAX;
         }
         if (FLAGS(entity) & PLAYER_ACTION_HIGH_JUMP)
         {
-            cs = FC(-0x50000, -0x180000);
+            cs = CEILING_AT(-PLAYER_PROBE_HALF_WIDTH, PLAYER_HEAD_Y_HIGH_JUMP);
             corr = cs;
             if (cs != 0)
             {
@@ -1299,13 +1300,13 @@ void Soma_UpdateVerticalMovement(struct EwramData_EntityData *entity)
                 {
                     if (Soma_TryCeilingImpact(entity))
                         return;
-                    entity->velY.whole = 0x1000;
-                    entity->accelY.whole = -Q16(0.125);
+                    entity->velY.whole = PLAYER_CEILING_BOUNCE_VEL;
+                    entity->accelY.whole = PLAYER_FALL_ACCEL_MIN;
                 }
             }
             else
             {
-                cs = FC(0x50000, -0x180000);
+                cs = CEILING_AT(PLAYER_PROBE_HALF_WIDTH, PLAYER_HEAD_Y_HIGH_JUMP);
                 corr = cs;
                 if (cs != 0)
                 {
@@ -1314,8 +1315,8 @@ void Soma_UpdateVerticalMovement(struct EwramData_EntityData *entity)
                     {
                         if (Soma_TryCeilingImpact(entity))
                             return;
-                        entity->velY.whole = 0x1000;
-                        entity->accelY.whole = -Q16(0.125);
+                        entity->velY.whole = PLAYER_CEILING_BOUNCE_VEL;
+                        entity->accelY.whole = PLAYER_FALL_ACCEL_MIN;
                     }
                 }
             }
@@ -1505,14 +1506,14 @@ void Soma_UpdateJumpControl(struct EwramData_EntityData *entity)
             if (entity->velY.whole < -Q16(0.25) && !(ew->inputData.playerHeldInput & ew->playerStatus.jumpButton))
             {
                 entity->velY.whole = -Q16(0.25);
-                entity->accelY.whole = -Q16(0.125);
+                entity->accelY.whole = PLAYER_FALL_ACCEL_MIN;
             }
             if (entity->velY.whole >= -0x1BFFF && entity->velY.whole <= 0x1FFF
                 && (gEwramData->inputData.playerHeldInput & gEwramData->playerStatus.jumpButton))
             {
                 entity->accelY.whole -= 0x800;
-                if (entity->accelY.whole < -Q16(0.125))
-                    entity->accelY.whole = -Q16(0.125);
+                if (entity->accelY.whole < PLAYER_FALL_ACCEL_MIN)
+                    entity->accelY.whole = PLAYER_FALL_ACCEL_MIN;
             }
         }
         if (((gEwramData->playerStatus.soulStateFlags & SOUL_STATE_SLOW_FALL)

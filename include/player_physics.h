@@ -11,6 +11,26 @@
 #include "types.h"
 #include "structs/ewram.h"
 
+#include "fixed_point.h"
+
+/*
+ * Probe points relative to the player's feet (room pixels), shared by Soma and
+ * Julius. The names are ours; the original wrote the offsets in 16.16, hence
+ * the (x << 16) - 0x50000 arithmetic kept in the probes.
+ */
+#define PLAYER_PROBE_HALF_WIDTH 5    /* left/right probes, inside the 12 px body box */
+#define PLAYER_HEAD_Y           (-32) /* top of the body box */
+#define PLAYER_HEAD_Y_HIGH_JUMP (-24) /* top of the body during a high jump */
+
+/*
+ * Falling: once velY > 0, accelY is added to velY each frame and grows by
+ * 0x400 up to PLAYER_FALL_ACCEL_MAX. Jumps and ceiling hits restart it at
+ * PLAYER_FALL_ACCEL_MIN, which makes the player hang briefly at the apex.
+ */
+#define PLAYER_FALL_ACCEL_MIN   (-Q16(0.125))
+#define PLAYER_FALL_ACCEL_MAX   Q16(0.0625)
+#define PLAYER_CEILING_BOUNCE_VEL Q16(0.0625) /* velY after hitting the ceiling */
+
 /* Function table of the object in solidObject (pointer at its unk_4F4). */
 struct SolidObjectCallbacks {
     void *flags;

@@ -85,7 +85,7 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
         FLAGS(entity) |= PLAYER_ACTION_CEILING_ABOVE;
     if (gEwramData->playerStatus.soulStateFlags & SOUL_STATE_WALK_ON_WATER)
     {
-        if (Collision_IsPointSolid(X - 5, Y - 7) == 0 && Collision_IsPointSolid(X + 5, Y - 7) == 0)
+        if (Collision_IsPointSolid(X - PLAYER_PROBE_HALF_WIDTH, Y - 7) == 0 && Collision_IsPointSolid(X + PLAYER_PROBE_HALF_WIDTH, Y - 7) == 0)
             flag = 1;
     }
     below = FloorProbe(X, Y + 1, 0);
@@ -178,7 +178,7 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
         dir = 1;
     }
     x = GetEntityRoomXPositionInteger(entity);
-    if (CeilingCorrection(X - 5, Y - 0x14) != 0 || CeilingCorrection(X + 5, Y - 0x14) != 0)
+    if (CeilingCorrection(X - PLAYER_PROBE_HALF_WIDTH, Y - 0x14) != 0 || CeilingCorrection(X + PLAYER_PROBE_HALF_WIDTH, Y - 0x14) != 0)
         FLAGS(entity) |= PLAYER_ACTION_LOW_CEILING | PLAYER_ACTION_CEILING_ABOVE;
     else
         FLAGS(entity) &= ~PLAYER_ACTION_LOW_CEILING;
@@ -273,16 +273,16 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
         c = below;
     if (!useObjects)
     {
-        left = TileFloorProbe(X - 5, Y + 1, flag);
+        left = TileFloorProbe(X - PLAYER_PROBE_HALF_WIDTH, Y + 1, flag);
         UpdateFloorFlags(entity);
-        right = TileFloorProbe(X + 5, Y + 1, flag);
+        right = TileFloorProbe(X + PLAYER_PROBE_HALF_WIDTH, Y + 1, flag);
         UpdateFloorFlags(entity);
     }
     else
     {
-        left = FloorProbe(X - 5, Y + 1, flag);
+        left = FloorProbe(X - PLAYER_PROBE_HALF_WIDTH, Y + 1, flag);
         UpdateFloorFlags(entity);
-        right = FloorProbe(X + 5, Y + 1, flag);
+        right = FloorProbe(X + PLAYER_PROBE_HALF_WIDTH, Y + 1, flag);
         UpdateFloorFlags(entity);
     }
     flagsE = FLAGS(entity);
@@ -582,7 +582,7 @@ void Julius_UpdateDiveAttack(struct EwramData_EntityData *entity)
         entity->ext.player.requestedAnim = 3;
         PlaySong(SE_PLAYER_JUMP);
         entity->velY.whole = -Q16(3.75);
-        entity->accelY.whole = -Q16(0.125);
+        entity->accelY.whole = PLAYER_FALL_ACCEL_MIN;
         entity->state = PLAYER_STATE_NORMAL;
     }
     else
@@ -722,27 +722,7 @@ void Julius_HandleJumpInput(struct EwramData_EntityData *entity)
 /* Julius_UpdateVerticalMovement. */
 
 /* Function table of the object in solidObject (pointer at its ext.solidObject.callbacks). */
-struct SolidObjectCallbacks2 {
-    void *flags;
-    s16 (*floorCorrection)(struct EwramData_EntityData *object, s32 x, s32 y);
-};
-
 /* Animation switch without hitbox (flags 1, 1). */
-
-/* Floor correction at room pixel (x, y): the tile map value (Collision_GetPushDown),
- * or the larger one reported by the object in solidObject. */
-static inline s16 FloorCorrection(s16 x, s16 y)
-{
-    u16 c = Collision_GetPushDown(x, y);
-    struct EwramData_EntityData *object = gEwramData->playerState.solidObject;
-
-    if (object != NULL)
-    {
-        s16 d = ((struct SolidObjectCallbacks2 *)object->ext.solidObject.callbacks.words)->floorCorrection(object, x, y);
-        return ((s16)c < d) ? d : c;
-    }
-    return c;
-}
 
 /**
  * @brief Update Julius airborne gravity, floor correction, landing feedback and
@@ -759,7 +739,7 @@ void Julius_UpdateVerticalMovement(struct EwramData_EntityData *entity)
     {
         entity->ext.player.actionFlags |= PLAYER_ACTION_AIRBORNE;
         entity->velY.whole = corr;
-        entity->accelY.whole = -Q16(0.125);
+        entity->accelY.whole = PLAYER_FALL_ACCEL_MIN;
     }
     if (!(entity->ext.player.actionFlags & PLAYER_ACTION_ANY_AIR))
         return;
@@ -773,11 +753,10 @@ void Julius_UpdateVerticalMovement(struct EwramData_EntityData *entity)
         entity->ext.player.airTime++;
     if (entity->velY.whole <= 0 || entity->velX.whole != 0)
     {
-        /* (x - 5, y - 0x20) and (x + 5, y - 0x20), written in 16.16 as in the
-         * original arithmetic. */
-        corr = FloorCorrection(((x << 16) - 0x50000) >> 16, ((y << 16) - 0x200000) >> 16);
+        /* Left and right corner of the head, in 16.16 as in the original arithmetic. */
+        corr = CeilingCorrection(((x << 16) - Q16(PLAYER_PROBE_HALF_WIDTH)) >> 16, ((y << 16) + Q16(PLAYER_HEAD_Y)) >> 16);
         if (corr == 0)
-            corr = FloorCorrection(((x << 16) + 0x50000) >> 16, ((y << 16) - 0x200000) >> 16);
+            corr = CeilingCorrection(((x << 16) + Q16(PLAYER_PROBE_HALF_WIDTH)) >> 16, ((y << 16) + Q16(PLAYER_HEAD_Y)) >> 16);
         if (corr != 0)
         {
             entity->posY.part16.integer += corr;
@@ -789,20 +768,20 @@ void Julius_UpdateVerticalMovement(struct EwramData_EntityData *entity)
             }
             if (entity->velY.whole < 0)
             {
-                entity->velY.whole = 0x1000;
-                entity->accelY.whole = -Q16(0.125);
+                entity->velY.whole = PLAYER_CEILING_BOUNCE_VEL;
+                entity->accelY.whole = PLAYER_FALL_ACCEL_MIN;
             }
         }
     }
     if (entity->velY.whole <= 0x1FFF)
         entity->velY.whole += Q16(0.125);
-    entity->velY.whole += 0x1800;
+    entity->velY.whole += 0x1800; /* gravity (Soma: 0x1A00) */
     if (entity->velY.whole > 0)
     {
         entity->velY.whole += entity->accelY.whole;
         entity->accelY.whole += 0x400;
-        if (entity->accelY.whole > 0x1000)
-            entity->accelY.whole = 0x1000;
+        if (entity->accelY.whole > PLAYER_FALL_ACCEL_MAX)
+            entity->accelY.whole = PLAYER_FALL_ACCEL_MAX;
     }
     flags = entity->ext.player.actionFlags;
     if (flags & PLAYER_ACTION_HIGH_JUMP)
@@ -847,13 +826,13 @@ void Julius_UpdateJumpControl(struct EwramData_EntityData *entity)
         if (entity->velY.whole < -Q16(0.25) && !(ew->inputData.playerHeldInput & ew->playerStatus.jumpButton))
         {
             entity->velY.whole = -Q16(0.25);
-            entity->accelY.whole = -Q16(0.125);
+            entity->accelY.whole = PLAYER_FALL_ACCEL_MIN;
         }
         if (entity->velY.whole > -Q16(2) && entity->velY.whole < Q16(0.125) && (gEwramData->inputData.playerHeldInput & gEwramData->playerStatus.jumpButton))
         {
             entity->accelY.whole -= 0x800;
-            if (entity->accelY.whole < -Q16(0.125))
-                entity->accelY.whole = -Q16(0.125);
+            if (entity->accelY.whole < PLAYER_FALL_ACCEL_MIN)
+                entity->accelY.whole = PLAYER_FALL_ACCEL_MIN;
         }
         if ((entity->ext.player.actionFlags & PLAYER_ACTION_SUBMERGED) && entity->velY.whole > 0x1800)
             entity->velY.whole -= 0x1800;

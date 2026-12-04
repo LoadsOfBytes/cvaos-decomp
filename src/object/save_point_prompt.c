@@ -623,7 +623,7 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
                     Text_SetDefaultColors();
                     entity->timer = 0;
                     entity->state = SAVE_POINT_STATE_START_SAVE_EFFECT;
-                    entity->ext.savePoint.flags |= 2;
+                    entity->ext.savePoint.flags |= SAVE_POINT_FLAG_SAVED;
                     PlaySong(SE_MENU_SELECT);
                     owner = OWNER(entity);
                     ObjPalette_LoadRange(sSavePointPalette, 5, 1, 0xE);

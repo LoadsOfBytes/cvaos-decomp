@@ -128,7 +128,7 @@ void EnemyBelmontCreate(struct EwramData_EntityData *entity)
     {
         if (!gEwramData->gameState.bestiaryPreview)
         {
-            entity->ext.belmont.flags |= 0x10;
+            entity->ext.belmont.flags |= BELMONT_FLAG_SCENE_OBJECTS;
             if (gEwramData->gameState.bossEventFlags & BOSS_DEFEATED_JULIUS)
             {
                 EntityDelete(entity);
@@ -155,7 +155,7 @@ void EnemyBelmontCreate(struct EwramData_EntityData *entity)
     Anim_StartIndexed(entity, 0, 1, 1);
     Anim_Update(entity);
     entity->spriteLayer = 17;
-    entity->enemyFlags |= 4;
+    entity->enemyFlags |= ENEMY_FLAG_TARGET_PLAYER;
     entity->flipX = 0;
     if (gEwramData->gameState.bestiaryPreview)
     {
@@ -176,14 +176,14 @@ void EnemyBelmontCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief When scene flag 0x10 is set, create the indexed table-configured
+ * @brief When BELMONT_FLAG_SCENE_OBJECTS is set, create the indexed table-configured
  * object 0x20, link it to Belmont and set its event bit. Retain room-
  * relative positioning for entry 0 and owner positioning for later entries.
  */
 void Belmont_CreateSceneObject(struct EwramData_EntityData *entity, s32 index)
 {
     struct BelmontSceneObject *info = &sBelmontSceneObjects[index];
-    if (entity->ext.belmont.flags & 0x10)
+    if (entity->ext.belmont.flags & BELMONT_FLAG_SCENE_OBJECTS)
     {
         struct EwramData_EntityData *object = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EntityUpdateNothing);
         if (object)
@@ -348,7 +348,7 @@ void EnemyBelmontUpdate(struct EwramData_EntityData *entity)
         Entity_AnimateWithBoxes(entity);
         return;
     }
-    if (!(entity->enemyFlags & 2))
+    if (!(entity->enemyFlags & ENEMY_FLAG_DEFEATED))
     {
         if (Entity_IsInRect(entity, -16, 0, 272, 176))
             Player_TrackEntity(entity);
@@ -417,13 +417,13 @@ void Belmont_UpdateCombat(struct EwramData_EntityData *entity)
                 return;
             }
             {
-                u8 mask = entity->ext.belmont.flags & 8;
+                u8 mask = entity->ext.belmont.flags & BELMONT_FLAG_POWERED;
                 if (mask == 0)
                 {
                     entity->state = BELMONT_STATE_POWERED_PHASE;
                     entity->stage = mask;
                     entity->subState = mask;
-                    entity->ext.belmont.flags |= 8;
+                    entity->ext.belmont.flags |= BELMONT_FLAG_POWERED;
                     gEwramData->gameState.stateFlags |= STATE_JULIUS_ARENA;
                     break;
                 }
@@ -515,7 +515,7 @@ void Belmont_UpdateCombat(struct EwramData_EntityData *entity)
                 break;
             }
         }
-        if ((entity->ext.belmont.flags & 8) && Entity_IsTargetInCenteredBox(entity, 256, 128) && RandomNumberGenerator() % 30 == 0 && (u16)entity->ext.belmont.cooldown == 0)
+        if ((entity->ext.belmont.flags & BELMONT_FLAG_POWERED) && Entity_IsTargetInCenteredBox(entity, 256, 128) && RandomNumberGenerator() % 30 == 0 && (u16)entity->ext.belmont.cooldown == 0)
         {
             entity->ext.belmont.cooldown = RandomNumberGenerator() % 4;
             entity->state = BELMONT_STATE_SUBWEAPON_ATTACK;
@@ -1760,7 +1760,7 @@ void Belmont_OnHit(struct EwramData_EntityData *entity, s32 kind, u16 *hit)
     }
     else
     {
-        u8 mask = entity->ext.belmont.flags & 8;
+        u8 mask = entity->ext.belmont.flags & BELMONT_FLAG_POWERED;
         if (mask == 0 && hit[0] == 2)
         {
             if (entity->ext.belmont.hits > 2)

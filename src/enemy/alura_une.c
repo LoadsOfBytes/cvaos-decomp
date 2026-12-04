@@ -121,10 +121,10 @@ void EnemyAluraUneCreate(struct EwramData_EntityData *entity)
 
 /**
  * @brief 7C150 | Boss AI (subState), always facing the player: wakes on the
- * player box 0xB4 x 0x60 (first time straight to the entrance, state 10), then
+ * player box 0xB4 x 0x60 (first time straight to the entrance, ALURA_UNE_IDLE_ENTRANCE_THORNS), then
  * picks at random between an animation 1 / 3 / 4 sequence with a random 60-119
  * frame wait (hit cuts it short), attack mode (state = 1) or the roar
- * (state 0xB): states 10-13 spawn eight debris pieces (AluraUne_SpawnThorn),
+ * (ALURA_UNE_IDLE_ENTRANCE_START): ALURA_UNE_IDLE_ENTRANCE_THORNS .. _END spawn eight debris pieces (AluraUne_SpawnThorn),
  * shake the screen (ScreenShake_RequestOffset) and play sound 0x105
  * (Sound_PlayTracked / Sound_PlayTrackedIfAbsent / Sound_StopTracked).
  */

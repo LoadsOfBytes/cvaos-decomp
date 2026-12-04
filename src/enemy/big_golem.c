@@ -56,7 +56,7 @@ void BigGolemRock_DamagePlayerOnContact(struct EwramData_EntityData *);
 void BigGolemRock_OnKilled(struct EwramData_EntityData *, s32, u16 *);
 
 /* Big Golem update (like EnemyGolemUpdate): screen/hit checks unless dying;
- * states 0 / 1 (BigGolem_UpdateWalk / BigGolem_UpdateAttack), 2 dying: dust every 4th frame
+ * BIG_GOLEM_STATE_WALK / _ATTACK (BigGolem_UpdateWalk / BigGolem_UpdateAttack), BIG_GOLEM_STATE_DEATH: dust every 4th frame
  * while timer is in 0x79..0xD6, then frees the parts; otherwise
  * Entity_ClampXToRoom and a 1-in-4 chance to clear hit. */
 
@@ -767,7 +767,7 @@ void BigGolem_UpdateWalk(struct EwramData_EntityData *entity)
     }
 }
 
-/* Big Golem attack state machine (state == 1): punch (states 0-19, two variants) and rock throw (20-39). */
+/* Big Golem attack state machine (BIG_GOLEM_STATE_ATTACK): punch (substates 0-19, two variants) and rock throw (20-39). */
 
 /* Joint A hangs off joint B at ANGLE and distance LEN, reached in T frames (A*: eased). */
 #define A(A, B, ANGLE, LEN) BigGolem_AttachPartEased(entity, A, B, ANGLE, LEN, entity->timer)

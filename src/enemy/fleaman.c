@@ -51,8 +51,8 @@ enum {
  * @brief C1F1C | Fleaman update. State 3: start the animation once, then only
  * animate. Otherwise (Enemy_UpdateHitFlash unless FLEAMAN_STATE_DEATH) skip the state
  * and only run Hit_CheckWithPlayer while Entity_IsTimeStopped says so or
- * hitFlashTimer is set (not in states 2 / 0xFF); states 1
- * Fleaman_UpdateMovement, 0xFF Fleaman_UpdateDeath.
+ * hitFlashTimer is set (not in FLEAMAN_STATE_FALL / _DEATH); FLEAMAN_STATE_MOVEMENT
+ * Fleaman_UpdateMovement, FLEAMAN_STATE_DEATH Fleaman_UpdateDeath.
  */
 void EnemyFleamanUpdate(struct EwramData_EntityData *entity)
 {
@@ -283,9 +283,9 @@ void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief C2388 | Death: sub-state 0 plays song 0x72, animation 2, set palette,
+ * @brief C2388 | Death: FLEAMAN_DEATH_START plays song 0x72, animation 2, set palette,
  * timer 50, FLEAMAN_STATE_DEATH, no velocity, accelY 0x2000;
- * sub-state 1 decrements count of the entity spawnerIndex (counter of the
+ * FLEAMAN_DEATH_NOTIFY_SPAWNER decrements count of the entity spawnerIndex (counter of the
  * spawner) when count is set. Then Enemy_UpdateFragmentDeathWithSpread (fall).
  */
 void Fleaman_UpdateDeath(struct EwramData_EntityData *entity)

@@ -116,8 +116,8 @@ static inline s32 Dist(struct EwramData_EntityData *entity)
  * the 0xA0 box (or Enemy_IsDamaged), then (WEREJAGUAR_STATE_ATTACK) jumps at the player in
  * animation frame 3 – straight when Player_GetFocusedActionFlags reports a
  * matching input, otherwise a short hop (1/4) or a back jump, faster when far –
- * and attacks (state = 1) when the player is close; state 2 waits for the
- * landing, state 3 plays sound 0x85 during the attack animation.
+ * and attacks (WEREJAGUAR_STATE_ATTACK) when the player is close; WEREJAGUAR_WALK_JUMP waits for the
+ * landing, WEREJAGUAR_WALK_TURN plays sound 0x85 during the attack animation.
  */
 void Werejaguar_UpdateWalk(struct EwramData_EntityData *entity)
 {

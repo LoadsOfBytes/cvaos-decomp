@@ -172,7 +172,7 @@ void EnemyLegionUpdate(struct EwramData_EntityData *entity)
     case LEGION_STATE_PREVIEW: Legion_UpdatePreview(entity); Anim_Update(entity); return;
     }
     Anim_Update(entity);
-    if (entity->state != LEGION_STATE_DEATH && !(entity->ext.legion.flags & 1))
+    if (entity->state != LEGION_STATE_DEATH && !(entity->ext.legion.flags & LEGION_FLAG_NO_CONTACT))
         Hit_CheckWithPlayer(results, entity);
 }
 
@@ -259,7 +259,7 @@ void EnemyLegionCreate(struct EwramData_EntityData *entity)
     Music_SetCurrent(MUS_CONFRONTATION);
     if (entity->spawnParam0 == 0)
     {
-        entity->ext.legion.flags = 6;
+        entity->ext.legion.flags = LEGION_FLAG_BOB | LEGION_FLAG_ROTATE;
         data->roomX = entity->posX.whole + bg->xPos.whole;
         data->roomY = entity->posY.whole + bg->yPos.whole;
         data->bobPhase = 0;
@@ -285,7 +285,7 @@ void EnemyLegionCreate(struct EwramData_EntityData *entity)
         EntityDelete(entity);
         return;
     }
-    entity->ext.legion.flags = 6;
+    entity->ext.legion.flags = LEGION_FLAG_BOB | LEGION_FLAG_ROTATE;
     data->roomX = entity->posX.whole + bg->xPos.whole;
     data->roomY = entity->posY.whole + bg->yPos.whole;
     data->bobPhase = 0;
@@ -333,7 +333,7 @@ void Legion_UpdateCircle(struct EwramData_EntityData *entity)
         if (Legion_UpdateIntro(entity))
         {
             entity->subState++;
-            entity->ext.legion.flags = 4;
+            entity->ext.legion.flags = LEGION_FLAG_ROTATE;
         }
         break;
     case 1:
@@ -516,7 +516,7 @@ void Legion_UpdateCircle(struct EwramData_EntityData *entity)
                 break;
             }
         }
-        if (!(entity->ext.legion.flags & 8) && (entity->ext.legion.brokenCores & 0xF))
+        if (!(entity->ext.legion.flags & LEGION_FLAG_SHELL_RING_1) && (entity->ext.legion.brokenCores & 0xF))
         {
             part = entity;
             for (i = 0; i <= 5; i++)
@@ -554,9 +554,9 @@ void Legion_UpdateCircle(struct EwramData_EntityData *entity)
             data->shells[0].state = LEGION_SHELL_STATE_OPENING;
             data->shells[0].actionState = 2;
             data->shells[0].timer = (RandomNumberGenerator() % 128) + 0x78;
-            entity->ext.legion.flags |= 8;
+            entity->ext.legion.flags |= LEGION_FLAG_SHELL_RING_1;
         }
-        if (!(entity->ext.legion.flags & 0x10) && (entity->ext.legion.brokenCores & 0xF) == 0xF)
+        if (!(entity->ext.legion.flags & LEGION_FLAG_SHELL_RING_2) && (entity->ext.legion.brokenCores & 0xF) == 0xF)
         {
             part = entity;
             for (i = 0; i <= 5; i++)
@@ -594,9 +594,9 @@ void Legion_UpdateCircle(struct EwramData_EntityData *entity)
             data->shells[1].state = LEGION_SHELL_STATE_OPENING;
             data->shells[1].actionState = 2;
             data->shells[1].timer = (RandomNumberGenerator() % 128) + 0x78;
-            entity->ext.legion.flags |= 0x10;
+            entity->ext.legion.flags |= LEGION_FLAG_SHELL_RING_2;
         }
-        if (!(entity->ext.legion.flags & 0x20) && (entity->ext.legion.brokenCores & 0xF) == 0xF)
+        if (!(entity->ext.legion.flags & LEGION_FLAG_SHELL_RING_3) && (entity->ext.legion.brokenCores & 0xF) == 0xF)
         {
             part = entity;
             for (i = 0; i <= 5; i++)
@@ -635,7 +635,7 @@ void Legion_UpdateCircle(struct EwramData_EntityData *entity)
             data->shells[2].state = LEGION_SHELL_STATE_OPENING;
             data->shells[2].actionState = 2;
             data->shells[2].timer = (RandomNumberGenerator() % 128) + 0x78;
-            entity->ext.legion.flags |= 0x20;
+            entity->ext.legion.flags |= LEGION_FLAG_SHELL_RING_3;
         }
         if (data->shells[0].state == LEGION_SHELL_STATE_OPENING && data->shells[0].actionState == 0)
             data->shells[0].state = LEGION_SHELL_STATE_SPINNING;
@@ -661,11 +661,11 @@ void Legion_UpdateCircle(struct EwramData_EntityData *entity)
                 {
                     /* the spawned-flag test reuses dir (its own callee-saved register) */
                     if (i == 0)
-                        dir = entity->ext.legion.flags & 8;
+                        dir = entity->ext.legion.flags & LEGION_FLAG_SHELL_RING_1;
                     else if (i == 1)
-                        dir = entity->ext.legion.flags & 0x10;
+                        dir = entity->ext.legion.flags & LEGION_FLAG_SHELL_RING_2;
                     else
-                        dir = entity->ext.legion.flags & 0x20;
+                        dir = entity->ext.legion.flags & LEGION_FLAG_SHELL_RING_3;
                     if (dir && shell->timer != 0 && --shell->timer == 0)
                     {
                         shell->state = LEGION_SHELL_STATE_ATTACK;
@@ -716,7 +716,7 @@ void Legion_UpdateCircle(struct EwramData_EntityData *entity)
         }
         break;
     }
-    if (entity->ext.legion.flags & 2)
+    if (entity->ext.legion.flags & LEGION_FLAG_BOB)
     {
         data->bobPhase += 0x180;
         entity->posX.whole = data->roomX - bg->xPos.whole;
@@ -727,7 +727,7 @@ void Legion_UpdateCircle(struct EwramData_EntityData *entity)
         entity->posX.whole = data->roomX - bg->xPos.whole;
         entity->posY.whole = data->roomY - bg->yPos.whole;
     }
-    if (entity->ext.legion.flags & 4)
+    if (entity->ext.legion.flags & LEGION_FLAG_ROTATE)
     {
         data->rotationAngle += data->angularVelocity;
         ObjAffine_Set(data->rotationAngle, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
@@ -888,7 +888,7 @@ void Legion_UpdateBounce(struct EwramData_EntityData *entity)
     data->shells[2].angleOffset += 0xC3;
     data->rotationAngle += data->angularVelocity;
     ObjAffine_Set(data->rotationAngle, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
-    if (entity->ext.legion.flags & 2)
+    if (entity->ext.legion.flags & LEGION_FLAG_BOB)
     {
         data->bobPhase += 0x180;
         entity->posX.whole = data->roomX - bg->xPos.whole;
@@ -981,7 +981,7 @@ void Legion_UpdateDeath(struct EwramData_EntityData *entity)
             PlaySong(SE_ENEMY_DEATH);
         }
         ANIM(0xAC);
-        entity->ext.legion.flags &= 0xFB;
+        entity->ext.legion.flags &= ~LEGION_FLAG_ROTATE;
         ObjAffine_Free(entity->affineIndex);
         entity->affine = 0;
         DEBRIS(0x33)
@@ -1046,12 +1046,12 @@ void Legion_UpdateDeath(struct EwramData_EntityData *entity)
     data->shells[0].angleOffset += 0x87;
     data->shells[1].angleOffset -= 0x76;
     data->shells[2].angleOffset += 0xC3;
-    if (entity->ext.legion.flags & 4)
+    if (entity->ext.legion.flags & LEGION_FLAG_ROTATE)
     {
         data->rotationAngle += data->angularVelocity;
         ObjAffine_Set(data->rotationAngle, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
     }
-    if (entity->ext.legion.flags & 2)
+    if (entity->ext.legion.flags & LEGION_FLAG_BOB)
     {
         data->bobPhase += 0x180;
         entity->posX.whole = data->roomX - bg->xPos.whole;
@@ -2045,7 +2045,7 @@ void Legion_SpawnDestructibleFragment(struct EwramData_EntityData *owner, s32 x,
     entity->timer = 0x3C;
     entity->attack = owner->attack;
     entity->hp = 200;
-    entity->enemyFlags |= 1;
+    entity->enemyFlags |= ENEMY_FLAG_NAME_SHOWN;
     Hit_Enable(entity, 8, LegionDestructibleFragment_DamagePlayerOnContact, LegionDestructibleFragment_OnHit);
     entity->hit.flags |= HIT_NO_DAMAGE;
     entity->hit.flags |= HIT_NO_ATTACK;
@@ -2449,7 +2449,7 @@ void Legion_SpawnDebris(struct EwramData_EntityData *owner, s32 x, s32 y, s32 vx
     entity->velY.whole = vy;
     entity->accelY.whole = Q16(0.125);
     entity->timer = 0x3C;
-    entity->ext.particle.flags = 4;
+    entity->ext.particle.flags = PARTICLE_FLAG_BLINK;
     entity->spriteLayer = owner->spriteLayer - 1;
     graphics = data[0];
     entity->basePalette = data[9];

@@ -3068,7 +3068,7 @@ void SkillWoodenGolemUse(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 32310 | Zombie soul: STR, CON, INT * 5.5 when statusEffects bit 0.
+ * @brief 32310 | Zombie soul: STR, CON, INT * 5.5 when poisoned (STATUS_EFFECT_POISON).
  */
 void SkillZombieUse(struct EwramData_EntityData *entity)
 {

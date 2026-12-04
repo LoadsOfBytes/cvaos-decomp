@@ -343,7 +343,7 @@ void GhostDancer_OnHit(struct EwramData_EntityData *entity,s32 hit,u16 *info)
 
 /**
  * @brief Bestiary state (5): start animation 0 once, then update it. Same as
- * Imp_UpdateState4Animation.
+ * Imp_UpdateBestiaryPreview.
  */
 void GhostDancer_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 {
@@ -385,7 +385,7 @@ void EnemySkeletonCreate(struct EwramData_EntityData *entity)
         EntityDelete(entity);
         return;
     }
-    entity->ext.skeleton.flags |= 1;
+    entity->ext.skeleton.flags |= SKELETON_FLAG_LINKED_PART;
     if (Entity_CreateLinkedAndHide(entity, SkeletonLinkedPart_Update) == NULL)
     {
         EntityDelete(entity);
@@ -426,7 +426,7 @@ void EnemySkeletonCreate(struct EwramData_EntityData *entity)
     if (child == NULL)
         return;
     child->hidden = 0;
-    entity->ext.skeleton.flags |= 4;
+    entity->ext.skeleton.flags |= SKELETON_FLAG_ATTACHED_PART;
     if (RandomNumberGenerator() & 1)
         entity->state = SKELETON_STATE_COMBAT_MOVEMENT;
     else
@@ -445,7 +445,7 @@ void EnemySkeletonUpdate(struct EwramData_EntityData *entity)
         entity->ext.skeleton.spinAngle += 0x708;
     ObjAffine_Set(entity->ext.skeleton.spinAngle, 0x10000, 0x10000, 0, 0, entity->ext.skeleton.affine);
     if (entity->state == SKELETON_STATE_PREVIEW)
-        Skeleton_UpdateState5Animation(entity);
+        Skeleton_UpdateBestiaryPreview(entity);
     else if (entity->state == SKELETON_STATE_DEATH)
         Skeleton_UpdateDeath(entity);
     else if (Enemy_PreUpdate(entity) == 0)

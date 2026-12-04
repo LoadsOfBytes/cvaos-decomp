@@ -415,7 +415,7 @@ void Afterimage_Update(struct EwramData_EntityData *entity)
     struct TrailSample *history = (struct TrailSample *)entity->ext.afterimage.history.ptr;
     s32 i;
     struct BgLayerState *bg;
-    if (!owner || !owner->updateFunc || ((entity->ext.afterimage.flags & 0x20) && (s16)owner->hp <= 0))
+    if (!owner || !owner->updateFunc || ((entity->ext.afterimage.flags & AFTERIMAGE_FLAG_END_WITH_OWNER) && (s16)owner->hp <= 0))
         entity->state = AFTERIMAGE_STATE_END;
     switch (entity->state)
     {
@@ -454,7 +454,7 @@ void Afterimage_Update(struct EwramData_EntityData *entity)
     history[0].frame = owner->animFrame;
     history[0].flip = owner->flipX;
     entity->timer++;
-    if ((entity->ext.afterimage.flags & 0x10) && (entity->timer & 3) == 0)
+    if ((entity->ext.afterimage.flags & AFTERIMAGE_FLAG_SHRINK) && (entity->timer & 3) == 0)
     {
         if (entity->subState == 0 || --entity->subState == 0)
         {
@@ -462,12 +462,12 @@ void Afterimage_Update(struct EwramData_EntityData *entity)
             return;
         }
     }
-    if (entity->ext.afterimage.flags & 4)
+    if (entity->ext.afterimage.flags & AFTERIMAGE_FLAG_OWNER_FRAME)
         entity->animFrame = owner->animFrame;
     else
         entity->animFrame = history[entity->subState].frame;
     entity->flipX = history[entity->subState].flip;
-    if (entity->ext.afterimage.flags & 0x80)
+    if (entity->ext.afterimage.flags & AFTERIMAGE_FLAG_FLIP)
         entity->flipX ^= 1;
     {
         s32 offset = entity->subState * 8; struct TrailSample *sample; offset += (u32)history; sample = (struct TrailSample *)offset;

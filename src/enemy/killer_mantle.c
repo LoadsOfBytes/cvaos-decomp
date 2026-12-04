@@ -209,7 +209,7 @@ void KillerMantle_UpdateHover(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief BB518 | Jump attack (KILLER_MANTLE_STATE_JUMP_ATTACK): crouch (sprite 3, flags bit 0) until
+ * @brief BB518 | Jump attack (KILLER_MANTLE_STATE_JUMP_ATTACK): crouch (sprite 3, KILLER_MANTLE_FLAG_JUMP_ATTACK) until
  * the animation ends, then jump (sprite 4, velY about -0x1A000, gravity 0x1000,
  * forward speed 0x48000..0x49F00, box slot bit 1 off, song 0x89)
  * slowing by 0x2000 per frame; on landing spawn
@@ -225,7 +225,7 @@ void KillerMantle_UpdateJumpAttack(struct EwramData_EntityData *entity)
         case KILLER_MANTLE_JUMP_START:
             Entity_FaceTarget(entity);
             Anim_StartIndexed(entity, 3, 0, 0);
-            entity->ext.killerMantle.flags |= 1;
+            entity->ext.killerMantle.flags |= KILLER_MANTLE_FLAG_JUMP_ATTACK;
             entity->subState = KILLER_MANTLE_JUMP_CROUCH;
         case KILLER_MANTLE_JUMP_CROUCH:
             if (!(entity->animFlags & ANIM_FLAG_FINISHED))
@@ -251,7 +251,7 @@ void KillerMantle_UpdateJumpAttack(struct EwramData_EntityData *entity)
                 ENTITY_OWNER(child) = entity;
             }
             entity->hit.flags |= HIT_NO_ATTACK;
-            entity->ext.killerMantle.flags &= ~1;
+            entity->ext.killerMantle.flags &= ~KILLER_MANTLE_FLAG_JUMP_ATTACK;
             entity->subState = KILLER_MANTLE_JUMP_LAND;
             Anim_StartIndexed(entity, 5, 0, 0);
             break;
@@ -927,8 +927,8 @@ void EnemyBasiliskUpdate(struct EwramData_EntityData *entity)
 }
 
 /* Death boss overlay part (DeathOverlay_Update): follows its owner, hidden
- * while the owner is in state 4 or flagged; deleted when the owner reaches
- * state 7. */
+ * while the owner is in DEATH_STATE_DASH_ATTACK or has DEATH_FLAG_HIDE_OVERLAY; deleted when the owner reaches
+ * DEATH_STATE_DEATH. */
 
 void DeathOverlay_Update(struct EwramData_EntityData *entity)
 {
@@ -952,7 +952,7 @@ void DeathOverlay_Update(struct EwramData_EntityData *entity)
         entity->scrollWithBg = 1;
         entity->state = OBJ_STATE_ACTIVE;
     case OBJ_STATE_ACTIVE:
-        if (owner->state == DEATH_STATE_DASH_ATTACK || (owner->ext.death.flags & 0x80))
+        if (owner->state == DEATH_STATE_DASH_ATTACK || (owner->ext.death.flags & DEATH_FLAG_HIDE_OVERLAY))
             entity->hidden = 1;
         else
             entity->hidden = 0;

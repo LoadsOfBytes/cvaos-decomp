@@ -25,14 +25,14 @@
 #include "constants/songs.h"
 
 
-void Imp_UpdateState4Animation(struct EwramData_EntityData *entity);
+void Imp_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
 void Imp_UpdateFlight(struct EwramData_EntityData *entity);
 void Imp_UpdateAttack(struct EwramData_EntityData *entity);
 void Imp_UpdateGrab(struct EwramData_EntityData *entity);
 void Imp_UpdateDeath(struct EwramData_EntityData *entity);
 s32 Imp_SpawnDeathPiece(struct EwramData_EntityData *entity);
 void TinyDevil_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
-void TinyDevil_UpdateState3Animation(struct EwramData_EntityData *entity);
+void TinyDevil_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
 void TinyDevil_UpdateDeath(struct EwramData_EntityData *entity);
 void TinyDevil_UpdateFlight(struct EwramData_EntityData *entity);
 void TinyDevil_UpdateAttack(struct EwramData_EntityData *entity);
@@ -124,9 +124,9 @@ enum {
 
 /**
  * @brief C47F8 | Tiny Devil update: IMP_STATE_PREVIEW only runs
- * Imp_UpdateState4Animation. Otherwise Player_TrackEntity, then collision
- * (Hit_CheckWithPlayer) and done when Enemy_IsStunned holds outside states 3
- * and 0xFF. State 2 at the target position becomes state IMP_STATE_FLIGHT; run the state (0/1
+ * Imp_UpdateBestiaryPreview. Otherwise Player_TrackEntity, then collision
+ * (Hit_CheckWithPlayer) and done when Enemy_IsStunned holds outside IMP_STATE_GRAB
+ * and IMP_STATE_DEATH. IMP_STATE_ATTACK at the target position becomes state IMP_STATE_FLIGHT; run the state (0/1
  * Imp_UpdateFlight, 2 Imp_UpdateAttack, 3 Imp_UpdateGrab, 0xFF
  * Imp_UpdateDeath), then Entity_AnimateWithBoxes and collision unless the state
  * became 0xFF or 3.
@@ -137,7 +137,7 @@ void EnemyImpUpdate(struct EwramData_EntityData *entity)
 
     if (entity->state == IMP_STATE_PREVIEW)
     {
-        Imp_UpdateState4Animation(entity);
+        Imp_UpdateBestiaryPreview(entity);
         return;
     }
     Player_TrackEntity(entity);
@@ -675,10 +675,10 @@ void Imp_ResetFlight(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Start animation 0 once and then advance it. The gameplay purpose of
- * state 4 remains unresolved.
+ * @brief Start animation 0 once and then advance it. Bestiary preview
+ * (IMP_STATE_PREVIEW).
  */
-void Imp_UpdateState4Animation(struct EwramData_EntityData *entity)
+void Imp_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
@@ -779,7 +779,7 @@ void EnemyTinyDevilCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief C5384 | Tiny Devil update: TINY_DEVIL_STATE_PREVIEW TinyDevil_UpdateState3Animation, 0xFF
+ * @brief C5384 | Tiny Devil update: TINY_DEVIL_STATE_PREVIEW TinyDevil_UpdateBestiaryPreview, 0xFF
  * TinyDevil_UpdateDeath. Otherwise Player_TrackEntity on the screen, collision and done
  * when Enemy_IsStunned holds; state TINY_DEVIL_STATE_ATTACK at the target position becomes state TINY_DEVIL_STATE_FLIGHT;
  * run the state (1 TinyDevil_UpdateFlight, 2 TinyDevil_UpdateAttack), Entity_AnimateWithBoxes and
@@ -791,7 +791,7 @@ void EnemyTinyDevilUpdate(struct EwramData_EntityData *entity)
 
     if (entity->state == TINY_DEVIL_STATE_PREVIEW)
     {
-        TinyDevil_UpdateState3Animation(entity);
+        TinyDevil_UpdateBestiaryPreview(entity);
         return;
     }
     if (entity->state == TINY_DEVIL_STATE_DEATH)
@@ -874,34 +874,34 @@ void TinyDevil_UpdateFlight(struct EwramData_EntityData *entity)
             {
                 entity->ext.tinyDevil.offsetX = RandomNumberGenerator() % 25 - 25;
                 entity->accelX.whole = -entity->accelX.whole;
-                entity->ext.tinyDevil.flags &= ~4;
+                entity->ext.tinyDevil.flags &= ~TINY_DEVIL_FLAG_X_POSITIVE;
             }
             else
             {
                 entity->ext.tinyDevil.offsetX = 25 - RandomNumberGenerator() % 25;
-                entity->ext.tinyDevil.flags |= 4;
+                entity->ext.tinyDevil.flags |= TINY_DEVIL_FLAG_X_POSITIVE;
             }
             if (dy > 25)
             {
                 entity->ext.tinyDevil.offsetY = RandomNumberGenerator() % 25 - 20;
                 entity->accelY.whole = -entity->accelY.whole;
-                entity->ext.tinyDevil.flags &= ~8;
+                entity->ext.tinyDevil.flags &= ~TINY_DEVIL_FLAG_Y_UPPER;
             }
             else
             {
                 entity->ext.tinyDevil.offsetY = -70 - RandomNumberGenerator() % 25;
-                entity->ext.tinyDevil.flags |= 8;
+                entity->ext.tinyDevil.flags |= TINY_DEVIL_FLAG_Y_UPPER;
             }
             entity->subState++;
             break;
         case 1:
-            if (entity->ext.tinyDevil.flags & 4)
+            if (entity->ext.tinyDevil.flags & TINY_DEVIL_FLAG_X_POSITIVE)
             {
-                if (entity->ext.tinyDevil.flags & 1)
+                if (entity->ext.tinyDevil.flags & TINY_DEVIL_FLAG_X_REACHED)
                 {
                     if (entity->velX.whole <= 0)
                     {
-                        entity->ext.tinyDevil.flags &= ~1;
+                        entity->ext.tinyDevil.flags &= ~TINY_DEVIL_FLAG_X_REACHED;
                         entity->subState = 0;
                     }
                 }
@@ -911,7 +911,7 @@ void TinyDevil_UpdateFlight(struct EwramData_EntityData *entity)
                         entity->velX.whole = Q16(1.5);
                     if (dx >= entity->ext.tinyDevil.offsetX)
                     {
-                        entity->ext.tinyDevil.flags |= 1;
+                        entity->ext.tinyDevil.flags |= TINY_DEVIL_FLAG_X_REACHED;
                         if (entity->velX.whole > Q16(1))
                             entity->accelX.whole = -(entity->accelX.whole * 3);
                         else
@@ -921,11 +921,11 @@ void TinyDevil_UpdateFlight(struct EwramData_EntityData *entity)
             }
             else
             {
-                if (entity->ext.tinyDevil.flags & 1)
+                if (entity->ext.tinyDevil.flags & TINY_DEVIL_FLAG_X_REACHED)
                 {
                     if (entity->velX.whole >= 0)
                     {
-                        entity->ext.tinyDevil.flags &= ~1;
+                        entity->ext.tinyDevil.flags &= ~TINY_DEVIL_FLAG_X_REACHED;
                         entity->subState = 0;
                     }
                 }
@@ -935,7 +935,7 @@ void TinyDevil_UpdateFlight(struct EwramData_EntityData *entity)
                         entity->velX.whole = -Q16(1.5);
                     if (dx <= entity->ext.tinyDevil.offsetX)
                     {
-                        entity->ext.tinyDevil.flags |= 1;
+                        entity->ext.tinyDevil.flags |= TINY_DEVIL_FLAG_X_REACHED;
                         if (entity->velX.whole < -Q16(1))
                             entity->accelX.whole = -(entity->accelX.whole * 3);
                         else
@@ -944,13 +944,13 @@ void TinyDevil_UpdateFlight(struct EwramData_EntityData *entity)
                 }
             }
 
-            if (entity->ext.tinyDevil.flags & 8)
+            if (entity->ext.tinyDevil.flags & TINY_DEVIL_FLAG_Y_UPPER)
             {
-                if (entity->ext.tinyDevil.flags & 2)
+                if (entity->ext.tinyDevil.flags & TINY_DEVIL_FLAG_Y_REACHED)
                 {
                     if (entity->velY.whole <= 0)
                     {
-                        entity->ext.tinyDevil.flags &= ~2;
+                        entity->ext.tinyDevil.flags &= ~TINY_DEVIL_FLAG_Y_REACHED;
                         entity->subState = 0;
                     }
                 }
@@ -960,7 +960,7 @@ void TinyDevil_UpdateFlight(struct EwramData_EntityData *entity)
                         entity->velY.whole = Q16(0.5);
                     if (dy >= entity->ext.tinyDevil.offsetY)
                     {
-                        entity->ext.tinyDevil.flags |= 2;
+                        entity->ext.tinyDevil.flags |= TINY_DEVIL_FLAG_Y_REACHED;
                         if (entity->velY.whole > Q16(1))
                             entity->accelY.whole = -(entity->accelY.whole * 3);
                         else
@@ -970,11 +970,11 @@ void TinyDevil_UpdateFlight(struct EwramData_EntityData *entity)
             }
             else
             {
-                if (entity->ext.tinyDevil.flags & 2)
+                if (entity->ext.tinyDevil.flags & TINY_DEVIL_FLAG_Y_REACHED)
                 {
                     if (entity->velY.whole >= 0)
                     {
-                        entity->ext.tinyDevil.flags &= ~2;
+                        entity->ext.tinyDevil.flags &= ~TINY_DEVIL_FLAG_Y_REACHED;
                         entity->subState = 0;
                     }
                 }
@@ -984,7 +984,7 @@ void TinyDevil_UpdateFlight(struct EwramData_EntityData *entity)
                         entity->velY.whole = -Q16(0.5);
                     if (dy <= entity->ext.tinyDevil.offsetY)
                     {
-                        entity->ext.tinyDevil.flags |= 2;
+                        entity->ext.tinyDevil.flags |= TINY_DEVIL_FLAG_Y_REACHED;
                         if (entity->velY.whole < -Q16(1))
                             entity->accelY.whole = -(entity->accelY.whole * 3);
                         else
@@ -1208,10 +1208,10 @@ void TinyDevilProjectile_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Start animation 1 once, then advance it. The gameplay purpose of state
- * 3 remains unresolved.
+ * @brief Start animation 1 once, then advance it. Bestiary preview
+ * (TINY_DEVIL_STATE_PREVIEW).
  */
-void TinyDevil_UpdateState3Animation(struct EwramData_EntityData *entity)
+void TinyDevil_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 {
     if (entity->subState == 0)
     {

@@ -65,7 +65,7 @@ void EnemyMimicUpdate(struct EwramData_EntityData *entity)
         return;
     }
     frame = entity->animFrame;
-    if (entity->ext.mimic.flags & 2)
+    if (entity->ext.mimic.flags & MIMIC_FLAG_HELD_FRAME)
     {
         Anim_Start(entity, (struct AnimScript *)&animation, 0, 1);
         animation.bytes[4] = entity->ext.mimic.heldFrame;
@@ -73,7 +73,7 @@ void EnemyMimicUpdate(struct EwramData_EntityData *entity)
     }
     else Anim_Update(entity);
     if (frame != entity->animFrame) Entity_UpdateBoxes(entity);
-    if (entity->state != MIMIC_STATE_FRAGMENT_DEATH && !(entity->ext.mimic.flags & 1)) Hit_CheckWithPlayer(&result, entity);
+    if (entity->state != MIMIC_STATE_FRAGMENT_DEATH && !(entity->ext.mimic.flags & MIMIC_FLAG_NO_CONTACT)) Hit_CheckWithPlayer(&result, entity);
 }
 
 /* Mimic initialization, including the dormant and alternate room-start
@@ -95,7 +95,7 @@ void EnemyMimicCreate(struct EwramData_EntityData *entity)
     else Hit_Enable(entity, 8, Mimic_DamagePlayerOnContact, Mimic_OnHit);
     if (entity->spawnParam0 != 0)
     {
-        entity->ext.mimic.flags |= 2;
+        entity->ext.mimic.flags |= MIMIC_FLAG_HELD_FRAME;
         entity->ext.mimic.heldFrame = 0;
         entity->animFrame = 0;
         HitBox_SetBody(entity, &box);
@@ -132,7 +132,7 @@ void Mimic_UpdateWait(struct EwramData_EntityData *entity)
     switch (entity->subState)
     {
     case 0:
-        entity->ext.mimic.flags |= 1;
+        entity->ext.mimic.flags |= MIMIC_FLAG_NO_CONTACT;
         entity->hidden = 1;
         break;
     case 1:
@@ -140,7 +140,7 @@ void Mimic_UpdateWait(struct EwramData_EntityData *entity)
         entity->hidden = 0;
         entity->accelY.whole = Q16(0.125);
     case 2:
-        entity->ext.mimic.flags |= 3;
+        entity->ext.mimic.flags |= MIMIC_FLAG_NO_CONTACT | MIMIC_FLAG_HELD_FRAME;
         entity->ext.mimic.heldFrame = 0;
         entity->animFrame = 0;
         if (Entity_MoveWithCollisionAlt(entity, 0x10000, -0x100000, 0x40000) & 4)
@@ -153,7 +153,7 @@ void Mimic_UpdateWait(struct EwramData_EntityData *entity)
         }
         break;
     case 3:
-        entity->ext.mimic.flags |= 2;
+        entity->ext.mimic.flags |= MIMIC_FLAG_HELD_FRAME;
         entity->ext.mimic.heldFrame = 0;
         entity->animFrame = 0;
         if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x10), (s16)(entity->posY.part16.integer - 0x14), 0x20, 0x14))
@@ -264,7 +264,7 @@ void MimicTrigger_Update(struct EwramData_EntityData *entity)
 /**
  * @brief 993EC | Hit callback: Player_CalculateAttackPower(hit[2]), go to state
  * 1 with timer 0x28 and advance the substate of the parent (owner)
- * when it is alive, of the same type (enemyId) and in state 0 / substate 0.
+ * when it is alive, of the same type (enemyId) and in MIMIC_STATE_WAIT / substate 0.
  */
 void MimicTrigger_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {

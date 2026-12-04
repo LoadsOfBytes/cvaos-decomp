@@ -229,7 +229,7 @@ static inline void SpawnSpark(struct EwramData_EntityData *entity, u8 type)
 /**
  * @brief Thrown disc update: fly out from the owner and back along its path
  * with the ring effect (DiscArmorRing_Update) and sparks, signal the owner
- * (bit 1 of its flags) when it returns.
+ * (DISC_ARMOR_FLAG_DISC_BACK) when it returns.
  */
 void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
 {
@@ -247,7 +247,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
         if (amp > 0x600000 || (s16)owner->hp <= 0 || (ENEMY_STATUS(owner) & ENEMY_STATUS_PETRIFIED))
         {
             if (amp > 0x600000)
-                owner->ext.discArmor.flags |= 2;
+                owner->ext.discArmor.flags |= DISC_ARMOR_FLAG_DISC_BACK;
             if (entity->flipX)
                 DISC_ARMOR_DISC_LAST_DX(entity) += -0x10000;
             else
@@ -260,7 +260,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
             entity->accelY.whole = Q16(0.25);
             entity->accelX.whole = 0;
         }
-        else if (!(owner->ext.discArmor.flags & 1))
+        else if (!(owner->ext.discArmor.flags & DISC_ARMOR_FLAG_DISC_OUT))
         {
             if (entity->affine)
                 ObjAffine_Free(entity->affineIndex);
@@ -442,7 +442,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
             s8 three = 3; /* the mask is a variable: and in QImode puts it first */
             if (res & three)
             {
-                owner->ext.discArmor.flags |= 2;
+                owner->ext.discArmor.flags |= DISC_ARMOR_FLAG_DISC_BACK;
                 entity->state = DISC_ARMOR_DISC_STATE_RETURN;
             }
             asm("" :: "r"(three)); /* FAKEMATCH: extra ref so the mask outranks res (r2) */
@@ -451,7 +451,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
         }
         if (ABS_DIFF((s16)owner->posX.part16.integer, (s16)entity->posX.part16.integer) <= 0x2F)
         {
-            owner->ext.discArmor.flags |= 2;
+            owner->ext.discArmor.flags |= DISC_ARMOR_FLAG_DISC_BACK;
             entity->state = DISC_ARMOR_DISC_STATE_RETURN;
             entity->ext.discArmorDisc.orbitAngle = ArcTan2(
                 PixelDelta(entity->posX.part16.integer, owner->ext.discArmorHand.x),
@@ -624,7 +624,7 @@ void DiscArmor_UpdateWalk(struct EwramData_EntityData *entity)
  * starts animation 2 and sets flags = 1 and the hitbox-like pair
  * offsetX/offsetY = -20/-36.  State 1 spawns the disc DiscArmorDisc_Update at
  * animation frame 0x10C (owner set, same facing, attack * 1.25) and
- * switches to animation 3 / DISC_ARMOR_STATE_DEATH once flags bit 1 is set (by the disc).
+ * switches to animation 3 / DISC_ARMOR_STATE_DEATH once DISC_ARMOR_FLAG_DISC_BACK is set (by the disc).
  * State 2 eases the pair back to -10/-16 and, when the animation reports
  * flag 4, clears flags and the states and faces the player again.
  */
@@ -638,7 +638,7 @@ void DiscArmor_UpdateThrow(struct EwramData_EntityData *entity)
         Entity_FaceTarget(entity);
         Anim_StartIndexed(entity, 2, 0, 0);
         entity->subState = DISC_ARMOR_THROW_THROW;
-        entity->ext.discArmor.flags = 1;
+        entity->ext.discArmor.flags = DISC_ARMOR_FLAG_DISC_OUT;
         entity->ext.discArmorHand.offsetX = -20;
         entity->ext.discArmorHand.offsetY = -36;
         break;
@@ -653,7 +653,7 @@ void DiscArmor_UpdateThrow(struct EwramData_EntityData *entity)
                 disc->attack = entity->attack + (entity->attack >> 2);
             }
         }
-        if (entity->ext.discArmor.flags & 2)
+        if (entity->ext.discArmor.flags & DISC_ARMOR_FLAG_DISC_BACK)
         {
             Anim_StartIndexed(entity, 3, 0, 0);
             entity->subState = DISC_ARMOR_THROW_RECOVER;

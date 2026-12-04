@@ -255,7 +255,7 @@ static inline s32 Roller_WallLeftCorrectionInline(struct EwramData_EntityData *e
         return 0;
     if (band > 0x80000)
         return 0;
-    entity->ext.roller.flags |= 2;
+    entity->ext.roller.flags |= ROLLER_FLAG_LEFT_CONTACT;
     {
         s32 v = band;
         return (v < 0) ? (s16)(-(-v >> 0x10)) : (s16)(v >> 0x10);
@@ -265,7 +265,7 @@ static inline s32 Roller_WallLeftCorrectionInline(struct EwramData_EntityData *e
 /**
  * @brief 520FC | Contact test against a point given in screen pixels: when
  * the entity is within 8 px below it and at most 8 px to the right of the
- * 24 px left band edge, set bit 1 of flags and return the band offset in
+ * 24 px left band edge, set ROLLER_FLAG_LEFT_CONTACT and return the band offset in
  * pixels; otherwise 0.
  */
 s16 Roller_WallLeftCorrection(struct EwramData_EntityData *entity, s16 x, s16 y)
@@ -294,7 +294,7 @@ static inline s32 Roller_WallRightCorrectionInline(struct EwramData_EntityData *
         return 0;
     if (band <= 0x27FFFF)
         return 0;
-    entity->ext.roller.flags |= 1;
+    entity->ext.roller.flags |= ROLLER_FLAG_PUSHED;
     {
         s32 v = dx - 0x180000;
         return (v < 0) ? (s16)(-(-v >> 0x10)) : (s16)(v >> 0x10);
@@ -303,7 +303,7 @@ static inline s32 Roller_WallRightCorrectionInline(struct EwramData_EntityData *
 
 /**
  * @brief 52180 | Right-hand counterpart of Roller_WallLeftCorrection: within
- * the last 8 px of the 48 px band set bit 0 of flags and return the signed
+ * the last 8 px of the 48 px band set ROLLER_FLAG_PUSHED and return the signed
  * offset from the band centre in pixels; otherwise 0.
  */
 s16 Roller_WallRightCorrection(struct EwramData_EntityData *entity, s16 x, s16 y)
@@ -399,7 +399,7 @@ void RollerVariant1_Update(struct EwramData_EntityData *entity)
         entity->state = ROLLER1_STATE_WAIT;
     }
     case ROLLER1_STATE_WAIT:
-        if (entity->ext.roller.flags & 1) {
+        if (entity->ext.roller.flags & ROLLER_FLAG_PUSHED) {
             if (entity->velX.whole == 0)
                 Sound_PlayTracked(0x136);
             entity->stage++;

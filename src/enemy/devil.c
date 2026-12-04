@@ -113,7 +113,7 @@ enum {
 
 /**
  * @brief 8F964 | Devil update (pattern of EnemyKillerFishUpdate): wake when on
- * screen, states 0 / 1 (Devil_UpdateApproach / Devil_UpdateAttack), 2 dying, 3
+ * screen, DEVIL_STATE_APPROACH / _ATTACK (Devil_UpdateApproach / Devil_UpdateAttack), _FRAGMENT_DEATH, _HOVER
  * (Devil_UpdateHover + animation); contact test unless dying or intangible is set.
  * The original compares the frame against an uninitialised "previous frame"
  * register before calling Entity_UpdateBoxes.

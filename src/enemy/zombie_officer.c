@@ -36,8 +36,8 @@ enum {
 };
 
 /**
- * @brief 92174 | Zombie Officer update (as EnemyZombieSoldierUpdate): states 0
- * / 1 (ZombieOfficer_UpdateWalk / ZombieOfficer_UpdateAttack), 2 dying: on
+ * @brief 92174 | Zombie Officer update (as EnemyZombieSoldierUpdate): ZOMBIE_OFFICER_STATE_WALK
+ * / _ATTACK (ZombieOfficer_UpdateWalk / ZombieOfficer_UpdateAttack), _DEATH: on
  * frame 0x28 three body parts ZombieOfficer_SpawnPiece (frames 0x10, 0x11
  * random, 0xF the head 6 px in front and 13 px up), 3 animation only.
  */

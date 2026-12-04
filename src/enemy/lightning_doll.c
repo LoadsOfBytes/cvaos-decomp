@@ -27,7 +27,7 @@ s32 LightningDoll_LoadGraphics(struct EwramData_EntityData *entity);
 void LightningDoll_ResetActive(struct EwramData_EntityData *entity);
 void LightningDoll_OnContact(struct EwramData_EntityData *entity);
 void LightningDoll_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 *data);
-void LightningDoll_UpdateState2Animation(struct EwramData_EntityData *entity);
+void LightningDoll_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
 void LightningDoll_UpdateActive(struct EwramData_EntityData *entity);
 void LightningDoll_UpdateDeath(struct EwramData_EntityData *entity);
 void LightningDoll_ResolveMovementBounds(struct EwramData_EntityData *entity);
@@ -111,7 +111,7 @@ void EnemyLightningDollUpdate(struct EwramData_EntityData *entity)
     struct HitResult result;
     if (entity->state == LIGHTNING_DOLL_STATE_PREVIEW)
     {
-        LightningDoll_UpdateState2Animation(entity);
+        LightningDoll_UpdateBestiaryPreview(entity);
         return;
     }
     Player_TrackEntity(entity);
@@ -606,9 +606,9 @@ void LightningDollPart_Update(struct EwramData_EntityData *entity)
 
 /**
  * @brief Cycle through six animation phases with completion and timer checks.
- * The gameplay purpose of state 2 remains unresolved.
+ * Bestiary preview (LIGHTNING_DOLL_STATE_PREVIEW).
  */
-void LightningDoll_UpdateState2Animation(struct EwramData_EntityData *entity)
+void LightningDoll_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {

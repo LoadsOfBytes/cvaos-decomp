@@ -110,16 +110,16 @@ void ManEaterPart_OnHit(struct EwramData_EntityData *entity, struct EwramData_En
     struct EwramData_EntityData *part = &gEwramData->entityData[(u8)entity->ext.manEater.ownerIndex];
     s32 strength = Player_CalculateAttackPower(hit[2]);
     s32 damage;
-    if (!(part->enemyFlags & 2))
+    if (!(part->enemyFlags & ENEMY_FLAG_DEFEATED))
     {
-        if (part->enemyFlags & 1)
+        if (part->enemyFlags & ENEMY_FLAG_NAME_SHOWN)
         {
-            entity->enemyFlags |= 1;
+            entity->enemyFlags |= ENEMY_FLAG_NAME_SHOWN;
             damage = Hit_ResolveDamageWide(entity, attacker, hit, (s16)strength);
         }
         else
         {
-            part->enemyFlags |= 1;
+            part->enemyFlags |= ENEMY_FLAG_NAME_SHOWN;
             damage = Hit_ResolveDamageWide(entity, attacker, hit, (s16)strength);
         }
         part->ext.manEater.headFlags |= 2;
@@ -133,7 +133,7 @@ void ManEaterPart_OnHit(struct EwramData_EntityData *entity, struct EwramData_En
         {
             struct EwramData_EntityData *parent = &gEwramData->entityData[(u8)part->ext.manEater.ownerIndex];
             parent->ext.manEaterBody.headCount--;
-            part->enemyFlags |= 2;
+            part->enemyFlags |= ENEMY_FLAG_DEFEATED;
             part->palette = part->basePalette;
         }
     }
@@ -459,7 +459,7 @@ void ManEaterHead_Update(struct EwramData_EntityData *entity)
     s32 dx, dy;
     s32 x, y;
 
-    if (entity->enemyFlags & 2)
+    if (entity->enemyFlags & ENEMY_FLAG_DEFEATED)
     {
         if (entity->ext.manEater.headFlags & 4)
         {
@@ -896,14 +896,14 @@ void KillerMantlePart_Update(struct EwramData_EntityData *entity)
             entity->hidden = 1;
             entity->state = KILLER_MANTLE_PART_STATE_HIDDEN;
         case KILLER_MANTLE_PART_STATE_HIDDEN:
-            if (!(owner->ext.killerMantle.flags & 1))
+            if (!(owner->ext.killerMantle.flags & KILLER_MANTLE_FLAG_JUMP_ATTACK))
                 return;
             entity->ext.killerMantlePart.scaleX = 0;
             entity->ext.killerMantlePart.angle = -0x3000; // 0xD000
             entity->hidden = 0;
             entity->state = KILLER_MANTLE_PART_STATE_SPIN;
         case KILLER_MANTLE_PART_STATE_SPIN:
-            if (!(owner->ext.killerMantle.flags & 1))
+            if (!(owner->ext.killerMantle.flags & KILLER_MANTLE_FLAG_JUMP_ATTACK))
             {
                 entity->timer = 8;
                 entity->state = KILLER_MANTLE_PART_STATE_SHRINK;

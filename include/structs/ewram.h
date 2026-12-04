@@ -469,6 +469,7 @@ struct EntityWorkRaw {
 #include "constants/game_state_flags.h"
 #include "constants/input_overrides.h"
 #include "constants/status_effects.h"
+#include "constants/enemy_flags.h"
 #include "constants/player_action_flags.h"
 #include "constants/soul_state_flags.h"
 #include "fixed_point.h"
@@ -885,7 +886,7 @@ struct EwramData_EntityData {
     /* 0x0051C */ s32 enemyStatus; /* enemies: status word in the low half (ENEMY_STATUS, enemy_status.h); other types reuse it (bytes, an affine angle accumulator in EventSceneEndingEffect_UpdateSpinning) */
     /* 0x00520 */ u8 attack; /* contact attack strength, passed to Player_ApplyContactDamage */
     /* 0x00521 */ u8 defense; // active damage-mitigation byte used by Hit_ResolveDamage, not padding
-    /* 0x00522 */ u8 enemyFlags; /* bit 0: HUD name consumed/suppressed; bit 1: skips drops/collision; bit 2: force player target */
+    /* 0x00522 */ u8 enemyFlags; /* ENEMY_FLAG_* (constants/enemy_flags.h): name shown, defeated, target player */
     /* 0x00523 */ u8 floorFlags; /* last floor tile flags (Entity_MoveWithCollisionProfile; 0xC0 = slope) */
     /* 0x00524 */ union EntityPosX posX; // 16.16
     /* 0x00528 */ union EntityPosY posY; // 16.16

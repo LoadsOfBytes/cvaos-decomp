@@ -61,7 +61,7 @@ void EnemyGorgonUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
     struct SingleFrameAnimation animation = sGorgonFrameAnim;
-    entity->ext.gorgon.flags = (u8)entity->ext.gorgon.flags & 0xFE;
+    entity->ext.gorgon.flags = (u8)entity->ext.gorgon.flags & ~GORGON_FLAG_FORCED_FRAME;
     if (entity->state != GORGON_STATE_DEATH)
     {
         if (EntityIsOutsideScreen(entity, 4)) return;
@@ -90,7 +90,7 @@ void EnemyGorgonUpdate(struct EwramData_EntityData *entity)
             entity->stage = 1;
             Gorgon_SpawnDeathPieces(entity);
         }
-        entity->ext.gorgon.flags |= 1;
+        entity->ext.gorgon.flags |= GORGON_FLAG_FORCED_FRAME;
         entity->ext.gorgon.forcedFrame = 23;
         if ((entity->timer & 3) == 0)
         {
@@ -108,7 +108,7 @@ void EnemyGorgonUpdate(struct EwramData_EntityData *entity)
     {
         u8 *initial = &entity->animFrame;
         u8 previous = *initial;
-        s32 override = entity->ext.gorgon.flags & 1;
+        s32 override = entity->ext.gorgon.flags & GORGON_FLAG_FORCED_FRAME;
         u8 *frame = initial;
         if (override)
         {
@@ -185,7 +185,7 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
     case 1:
     {
         s32 offset;
-        entity->ext.gorgon.flags |= 1;
+        entity->ext.gorgon.flags |= GORGON_FLAG_FORCED_FRAME;
         entity->ext.gorgon.clock++;
         if (entity->ext.gorgon.clock >= walk[(s8)entity->ext.gorgon.gait * 2 + 1])
         {
@@ -243,7 +243,7 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
     }
     case 2:
     {
-        entity->ext.gorgon.flags |= 1;
+        entity->ext.gorgon.flags |= GORGON_FLAG_FORCED_FRAME;
         entity->ext.gorgon.clock++;
         if (entity->ext.gorgon.clock >= turn[(s8)entity->ext.gorgon.gait * 2 + 1])
         {
@@ -257,7 +257,7 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
                 entity->accelX.whole = 0;
                 entity->accelY.whole = 0;
                 entity->flipX ^= 1;
-                entity->ext.gorgon.flags |= 1;
+                entity->ext.gorgon.flags |= GORGON_FLAG_FORCED_FRAME;
                 entity->ext.gorgon.forcedFrame = walk[(s8)entity->ext.gorgon.gait * 2];
                 break;
             }
@@ -294,7 +294,7 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
         break;
     }
     case 3:
-        entity->ext.gorgon.flags |= 1;
+        entity->ext.gorgon.flags |= GORGON_FLAG_FORCED_FRAME;
         entity->ext.gorgon.clock++;
         if (entity->ext.gorgon.clock >= walk[(s8)entity->ext.gorgon.gait * 2 + 1])
         {

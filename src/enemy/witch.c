@@ -410,7 +410,7 @@ void WitchCastEffect_Update(struct EwramData_EntityData *entity)
         }
         break;
     case WITCH_CAST_EFFECT_STATE_ACTIVE:
-        if (!(parent->ext.witch.flags & 2))
+        if (!(parent->ext.witch.flags & WITCH_FLAG_CASTING))
         {
             entity->state = WITCH_CAST_EFFECT_STATE_FADE;
             entity->timer = 0x10;
@@ -511,7 +511,7 @@ void Witch_UpdateWait(struct EwramData_EntityData *entity)
     s32 width = 160;
     s32 height = 220;
 
-    if (entity->ext.witch.flags & 4)
+    if (entity->ext.witch.flags & WITCH_FLAG_WAIT_SET)
     {
         height += 180;
         width = 240;
@@ -524,7 +524,7 @@ void Witch_UpdateWait(struct EwramData_EntityData *entity)
         s32 x;
         s16 *px;
 
-        entity->ext.witch.flags |= 4;
+        entity->ext.witch.flags |= WITCH_FLAG_WAIT_SET;
         facing = entity->flipX;
         px = &entity->posX.part16.integer;
         t = Target_GetPixelX(entity);
@@ -674,7 +674,7 @@ void Witch_UpdateCast(struct EwramData_EntityData *entity)
             entity->timer = 0x40;
             entity->subState = WITCH_CAST_CAST;
             Anim_StartIndexed(entity, 3, 0, 1);
-            entity->ext.witch.flags |= 2;
+            entity->ext.witch.flags |= WITCH_FLAG_CASTING;
             SPAWN(WitchCastEffect_Update);
             PlaySong(0x81);
         }
@@ -691,7 +691,7 @@ void Witch_UpdateCast(struct EwramData_EntityData *entity)
         entity->timer--;
         break;
         }
-        entity->ext.witch.flags &= 0xFD;
+        entity->ext.witch.flags &= ~WITCH_FLAG_CASTING;
         Anim_StartIndexed(entity, 2, 0, 0);
         entity->subState = WITCH_CAST_END;
         break;
@@ -726,7 +726,7 @@ void Witch_UpdateCharge(struct EwramData_EntityData *entity)
                 entity->velX.whole = -entity->velX.whole;
                 entity->accelX.whole = -entity->accelX.whole;
             }
-            entity->ext.witch.flags |= 3;
+            entity->ext.witch.flags |= WITCH_FLAG_INVULNERABLE | WITCH_FLAG_CASTING;
             child = Entity_CreateObject(WitchCastEffect_Update);
             if (child != NULL)
             {
@@ -767,7 +767,7 @@ void Witch_UpdateCharge(struct EwramData_EntityData *entity)
                 entity->timer--;
                 break;
             }
-            entity->ext.witch.flags &= 0xFC;
+            entity->ext.witch.flags &= ~(WITCH_FLAG_INVULNERABLE | WITCH_FLAG_CASTING);
             entity->timer = 0x20;
             entity->subState = WITCH_CHARGE_BRAKE;
             break;
@@ -908,7 +908,7 @@ void StudentWitch_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *
  */
 void Witch_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
-    s32 invulnerable = entity->ext.witch.flags & 1;
+    s32 invulnerable = entity->ext.witch.flags & WITCH_FLAG_INVULNERABLE;
 
     if (invulnerable)
     {

@@ -37,7 +37,7 @@ enum {
 };
 
 /**
- * @brief 93714 | Medusa Head update: a head (states 0 / 1, MedusaHead_UpdateFly
+ * @brief 93714 | Medusa Head update: a head (MEDUSA_HEAD_STATE_FLY / _IDLE, MedusaHead_UpdateFly
  * / MedusaHead_UpdateIdle) dies off screen (state MEDUSA_HEAD_STATE_FRAGMENT_DEATH) and then decrements the
  * head count of its spawner (spawner, ENEMY_ID_MEDUSA_HEAD); the spawner (MEDUSA_HEAD_STATE_SPAWNER)
  * stays at x 120 and with 1/32 chance creates a head below the limit

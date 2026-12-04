@@ -55,8 +55,8 @@ enum {
 
 /**
  * @brief 93C34 | Succubus update (as EnemyDevilUpdate): skipped while off
- * screen unless dying, hidden off screen (hidden), states 0 / 1
- * (Succubus_UpdateWalk / Succubus_UpdateAttack), 2 dying, 3 animation only;
+ * screen unless dying, hidden off screen (hidden), SUCCUBUS_STATE_WALK / _ATTACK
+ * (Succubus_UpdateWalk / Succubus_UpdateAttack), _FRAGMENT_DEATH, _ANIM_ONLY;
  * contact test unless dying or holding is set. The "previous frame" compared
  * before Entity_UpdateBoxes is uninitialised in the original.
  */
@@ -151,8 +151,8 @@ void EnemySuccubusCreate(struct EwramData_EntityData *entity)
  * towards (SUCCUBUS_STATE_FRAGMENT_DEATH) / away from (SUCCUBUS_STATE_ANIM_ONLY) the player at 0.375 px, turning
  * every 30 frames. Facing the player (Target_GetFlipXOrOpposite) within 0x32 px, after a
  * landing (PLAYER_ACTION_ANY_WEAPON) it may lunge (velX 2.5 px, two dust puffs
- * via Afterimage_Create, state 4 for 40 frames) once per landing (dodgeChecked);
- * attacks (state = 1) at random when the player is in the 0x50 box.
+ * via Afterimage_Create, SUCCUBUS_WALK_PAUSE for 40 frames) once per landing (dodgeChecked);
+ * attacks (SUCCUBUS_STATE_ATTACK) at random when the player is in the 0x50 box.
  */
 void Succubus_UpdateWalk(struct EwramData_EntityData *entity)
 {
@@ -327,7 +327,7 @@ void Succubus_UpdateWalk(struct EwramData_EntityData *entity)
 /**
  * @brief Attack state machine (SUCCUBUS_STATE_ATTACK): dash at 3 px per frame (sound 0x1C6)
  * in grab mode (lunging = 1); when Succubus_DamagePlayerOnContact latched on
- * (grabbed) hold the player (sub-states 10.., sound 0x7B), then let go (grabbed
+ * (grabbed) hold the player (SUCCUBUS_ATTACK_GRAB.., sound 0x7B), then let go (grabbed
  * = holding = 0) and return to state SUCCUBUS_STATE_WALK.
  */
 void Succubus_UpdateAttack(struct EwramData_EntityData *entity)

@@ -925,7 +925,7 @@ static inline s16 TargetY(struct EwramData_EntityData *entity)
 u16 Entity_GetTargetAngleAbove16(struct EwramData_EntityData *entity)
 {
     s16 x, y;
-    if (entity->enemyFlags & 4)
+    if (entity->enemyFlags & ENEMY_FLAG_TARGET_PLAYER)
     {
         struct EwramData_EntityData *player = gEwramData->playerState.player;
         x = player->posX.part16.integer;
@@ -943,7 +943,7 @@ u16 Entity_GetTargetAngleAbove16(struct EwramData_EntityData *entity)
  * link proxy or the enemy target (own x when there is none). */
 static inline s32 SelectedTargetX(struct EwramData_EntityData *entity)
 {
-    if (entity->enemyFlags & 4)
+    if (entity->enemyFlags & ENEMY_FLAG_TARGET_PLAYER)
         return gEwramData->playerState.player->posX.whole;
     if (!gEwramData->gameState.linkPlay)
     {
@@ -979,7 +979,7 @@ void Entity_FaceTarget(struct EwramData_EntityData *entity)
 
 /**
  * @brief Return 1 when the selected target lies strictly ahead of the
- * entity facing. Honor forced-player bit enemyFlags & 4, alternate
+ * entity facing. Honor ENEMY_FLAG_TARGET_PLAYER, alternate
  * target mode and primary-target fallback; equal X returns 0.
  */
 s32 Entity_IsFacingTarget(struct EwramData_EntityData *entity)
@@ -988,7 +988,7 @@ s32 Entity_IsFacingTarget(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *target;
     s32 targetX;
 
-    if (entity->enemyFlags & 4)
+    if (entity->enemyFlags & ENEMY_FLAG_TARGET_PLAYER)
     {
         target = gEwramData->playerState.player;
         targetX = target->posX.whole;
@@ -1032,7 +1032,7 @@ static inline s32 SelectedTargetPixelX(struct EwramData_EntityData *entity)
 s16 Entity_GetTargetDistanceX(struct EwramData_EntityData *entity)
 {
     u16 targetX;
-    if (entity->enemyFlags & 4)
+    if (entity->enemyFlags & ENEMY_FLAG_TARGET_PLAYER)
         targetX = gEwramData->playerState.player->posX.part16.integer;
     else
         targetX = SelectedTargetPixelX(entity);
@@ -1060,7 +1060,7 @@ static inline s32 SelectedTargetPixelY(struct EwramData_EntityData *entity)
 s16 Entity_GetTargetDistanceY(struct EwramData_EntityData *entity)
 {
     u16 targetY;
-    if (entity->enemyFlags & 4)
+    if (entity->enemyFlags & ENEMY_FLAG_TARGET_PLAYER)
         targetY = gEwramData->playerState.player->posY.part16.integer;
     else
         targetY = SelectedTargetPixelY(entity);
@@ -1103,13 +1103,13 @@ void Enemy_UpdateFragmentDeathWithSpread(struct EwramData_EntityData *entity, s3
         entity->deleteRequested = 1;
 }
 
-/* Position of the selected target (playerState.player when enemyFlags bit 2 is set,
+/* Position of the selected target (playerState.player when ENEMY_FLAG_TARGET_PLAYER is set,
  * otherwise linkTargetProxy or enemyTarget; without a target the entity itself). */
 static inline s32 GetTargetOrOwnX(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *target;
 
-    if (entity->enemyFlags & 4)
+    if (entity->enemyFlags & ENEMY_FLAG_TARGET_PLAYER)
         return gEwramData->playerState.player->posX.whole;
     if (!gEwramData->gameState.linkPlay)
     {
@@ -1125,7 +1125,7 @@ static inline s32 GetTargetOrOwnY(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *target;
 
-    if (entity->enemyFlags & 4)
+    if (entity->enemyFlags & ENEMY_FLAG_TARGET_PLAYER)
         return gEwramData->playerState.player->posY.whole;
     if (!gEwramData->gameState.linkPlay)
     {
@@ -1165,7 +1165,7 @@ s32 Entity_IsTargetInCenteredBox(struct EwramData_EntityData *entity, u16 width,
     struct EwramData_EntityData *target;
     u16 x;
     u16 y;
-    if (entity->enemyFlags & 4)
+    if (entity->enemyFlags & ENEMY_FLAG_TARGET_PLAYER)
         target = gEwramData->playerState.player;
     else
         target = gEwramData->playerState.enemyTarget;

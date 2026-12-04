@@ -602,7 +602,7 @@ void MenuCursor_DrawScrollArrows(struct EwramData_EntityData *entity)
 /**
  * @brief 47D24 | Draw the cursor of entity on the two-column grid at slot
  * cursor - top, bobbing 3 px with frameCounter, then the scroll arrows
- * and at (0x80, 0x38) the frame chosen by bits 2/1/0 of statusEffects.
+ * and at (0x80, 0x38) the frame chosen by STATUS_EFFECT_PETRIFY / CURSE / POISON.
  */
 void ItemMenu_DrawCursor(struct PlayerStatus *menu, struct EwramData_EntityData *entity)
 {

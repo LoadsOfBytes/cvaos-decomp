@@ -56,7 +56,7 @@ enum {
 /**
  * @brief 8F1F4 | Dead Crusader update: clears ext.deadCrusader.guarding, wakes when on screen
  * (Player_TrackEntity; skipped entirely while off screen unless dying), hidden
- * off screen (hidden), Enemy_UpdateHitFlash unless dying, states 0 / 1
+ * off screen (hidden), Enemy_UpdateHitFlash unless dying, DEAD_CRUSADER_STATE_WALK / _ATTACK
  * (DeadCrusader_UpdateWalk / DeadCrusader_UpdateAttack), 2 dying (Enemy_UpdateFragmentDeath), 3 animation only;
  * then Entity_AnimateWithBoxes and Enemy_CheckHitPlayer.
  */
@@ -134,7 +134,7 @@ void EnemyDeadCrusaderCreate(struct EwramData_EntityData *entity)
  * the player box 0xB4 x 0x60 (or Enemy_IsDamaged), walks towards (state DEAD_CRUSADER_STATE_ATTACK) /
  * away from (DEAD_CRUSADER_STATE_FRAGMENT_DEATH) the player at 0.75 px, turning every 60 frames; landing
  * with a player attack or soul makes it stop and crouch (animation
- * 7, state 5, guarding = 1) for 60 frames. Attacks (state = 1) at random when
+ * 7, DEAD_CRUSADER_WALK_GUARD, guarding = 1) for 60 frames. Attacks (DEAD_CRUSADER_STATE_ATTACK) at random when
  * the player is in the 0x50 box.
  */
 void DeadCrusader_UpdateWalk(struct EwramData_EntityData *entity)

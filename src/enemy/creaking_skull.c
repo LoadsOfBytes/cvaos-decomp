@@ -129,7 +129,7 @@ enum {
 
 /**
  * @brief 95320 | Creaking Skull update (as EnemyGreatArmorUpdate): clears
- * unusedFlag, skipped off screen unless dying; states 0 / 1
+ * unusedFlag, skipped off screen unless dying; CREAKING_SKULL_STATE_MOVEMENT / _ATTACK
  * (CreakingSkull_UpdateMovement / CreakingSkull_UpdateAttack), 2 dying frees
  * the parts (Heap_Free) when done, 3 CreakingSkull_UpdateBestiaryPreview; the
  * hit box (0x2C wide) follows part 5 of the 13 parts (mirrored by flipX).

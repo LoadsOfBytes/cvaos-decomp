@@ -1534,7 +1534,7 @@ void Hud_ShowSoulAcquiredMessage(s32 arg0, s32 arg1, s32 arg2)
 }
 
 /**
- * @brief Once per enemy (enemyFlags bit 0), dismiss the area-name banner
+ * @brief Once per enemy (ENEMY_FLAG_NAME_SHOWN), dismiss the area-name banner
  * and request the enemy name text from sEnemyNameTextIds[enemy id] unless
  * messages are blocked. Called by Hit_ResolveDamage.
  */
@@ -1543,7 +1543,7 @@ void Hud_RequestEnemyName(struct EwramData_EntityData *enemy)
     u16 hudMessageId;
     struct GameState *gameState;
 
-    if (!(enemy->enemyFlags & 1))
+    if (!(enemy->enemyFlags & ENEMY_FLAG_NAME_SHOWN))
     {
         AreaName_Dismiss(&gEwramData->gameState);
         hudMessageId = sEnemyNameTextIds[enemy->enemyId];
@@ -1553,7 +1553,7 @@ void Hud_RequestEnemyName(struct EwramData_EntityData *enemy)
             gameState->hudMessageRequest = 2;
             gameState->hudMessageId = hudMessageId;
         }
-        enemy->enemyFlags |= 1;
+        enemy->enemyFlags |= ENEMY_FLAG_NAME_SHOWN;
     }
 }
 

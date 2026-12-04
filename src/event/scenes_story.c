@@ -1858,7 +1858,7 @@ s32 EventSceneSomaAwakens_Update(struct EwramData_EntityData *entity)
 /**
  * @brief Init of event scene variant 16 (Object 0x20 spawnParam0 = 16,
  * sEventSceneCreateFuncs[16]). Create step: deleted once STATE_ENDING_SEQUENCE is set;
- * else animation 4 at room (0x50, 0xC0) facing left with enemyFlags bit 2.
+ * else animation 4 at room (0x50, 0xC0) facing left with ENEMY_FLAG_TARGET_PLAYER.
  */
 void EventSceneArikadoChaosPath_Init(struct EwramData_EntityData *entity)
 {
@@ -1880,7 +1880,7 @@ void EventSceneArikadoChaosPath_Init(struct EwramData_EntityData *entity)
     entity->posX.part16.integer = 0x50 - bg->xPos.part16.integer;
     entity->posY.part16.integer = 0xC0 - bg->yPos.part16.integer;
     entity->flipX = 1;
-    entity->enemyFlags |= 4;
+    entity->enemyFlags |= ENEMY_FLAG_TARGET_PLAYER;
 }
 
 /**

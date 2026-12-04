@@ -951,7 +951,7 @@ struct EwramData_EntityData *EventScenePrologueBattle_SpawnUnusedPart(struct Ewr
     entity->enemyId = 0xFF;
     Entity_SnapToGround(entity);
     Anim_StartIndexed(entity, 0, 0, 1);
-    if (entity->ext.event03Part.flags & 4)
+    if (entity->ext.event03Part.flags & EVENT03_PART_FLAG_LOWER)
     {
         for (i = 16; i != 0; i--)
             entity->posY.whole += 0x8000;
@@ -995,7 +995,7 @@ void EventScenePrologueBattleUnusedPart_Update(struct EwramData_EntityData *enti
         {
             if (RandomNumberGenerator() % 7 == entity->attack)
             {
-                if ((u8)(entity->ext.event03Part.flags & 2))
+                if ((u8)(entity->ext.event03Part.flags & EVENT03_PART_FLAG_ATTACKS))
                 {
                     entity->state = PROLOGUE_UNUSED_PART_STATE_ATTACK;
                     entity->stage = 0;
@@ -1037,12 +1037,12 @@ void EventScenePrologueBattleUnusedPart_Update(struct EwramData_EntityData *enti
         }
         break;
     case PROLOGUE_UNUSED_PART_STATE_ATTACK:
-        if (entity->ext.event03Part.flags & 8)
+        if (entity->ext.event03Part.flags & EVENT03_PART_FLAG_WALK)
         {
             switch (entity->subState)
             {
             case 0:
-                if (entity->ext.event03Part.flags & 16)
+                if (entity->ext.event03Part.flags & EVENT03_PART_FLAG_ALT_POSE)
                 {
                     child = Entity_CreateFromObjectTable(9);
                     child->updateFunc = EventScenePrologueBattleAttachedHelper_Update;
@@ -1354,7 +1354,7 @@ struct EwramData_EntityData *EventScenePrologueBattle_SpawnRisingPart(struct Ewr
     entity->ext.event03Part.flags = flags;
     entity->enemyId = 0xFF;
     Anim_StartIndexed(entity, 0, 0, 1);
-    if (entity->ext.event03Part.flags & 4)
+    if (entity->ext.event03Part.flags & EVENT03_PART_FLAG_LOWER)
     {
         s32 i;
 
@@ -1386,7 +1386,7 @@ void EventScenePrologueBattleRisingPart_Update(struct EwramData_EntityData *enti
         {
             if (RandomNumberGenerator() % 7 == entity->attack)
             {
-                if ((u8)(entity->ext.event03Part.flags & 2))
+                if ((u8)(entity->ext.event03Part.flags & EVENT03_PART_FLAG_ATTACKS))
                 {
                     entity->state = PROLOGUE_RISING_PART_STATE_ATTACK;
                     entity->stage = 0;
@@ -1428,7 +1428,7 @@ void EventScenePrologueBattleRisingPart_Update(struct EwramData_EntityData *enti
         }
         break;
     case PROLOGUE_RISING_PART_STATE_ATTACK:
-        if (entity->ext.event03Part.flags & 8)
+        if (entity->ext.event03Part.flags & EVENT03_PART_FLAG_WALK)
         {
             switch (entity->subState)
             {
@@ -1448,7 +1448,7 @@ void EventScenePrologueBattleRisingPart_Update(struct EwramData_EntityData *enti
                 break;
             }
         }
-        else if (entity->ext.event03Part.flags & 16)
+        else if (entity->ext.event03Part.flags & EVENT03_PART_FLAG_ALT_POSE)
         {
             if (entity->subState == 0)
             {

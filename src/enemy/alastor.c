@@ -165,7 +165,7 @@ void EnemyAlastorUpdate(struct EwramData_EntityData *entity)
     {
         if (!Entity_IsTargetWithinRange(entity, 0x500000) && entity->state == ALASTOR_STATE_APPEAR)
             return;
-        if (!(entity->ext.alastor.flags & 0x20) && entity->state != ALASTOR_STATE_APPEAR)
+        if (!(entity->ext.alastor.flags & ALASTOR_FLAG_DEAD) && entity->state != ALASTOR_STATE_APPEAR)
         {
             Hit_CheckWithPlayer(&result, entity);
             return;
@@ -184,7 +184,7 @@ void EnemyAlastorUpdate(struct EwramData_EntityData *entity)
     }
     if (entity->ext.alastor.angle != previous || entity->flipX != facing)
         Alastor_UpdateHitBoxes(entity);
-    if (!(entity->ext.alastor.flags & 0x20))
+    if (!(entity->ext.alastor.flags & ALASTOR_FLAG_DEAD))
         Hit_CheckWithPlayer(&result, entity);
 }
 
@@ -279,9 +279,9 @@ void Alastor_UpdateApproach(struct EwramData_EntityData *entity)
     reachedX = 0;
     reachedY = 0;
     if (Entity_GetTargetDistanceX(entity) > 0)
-        entity->ext.alastor.flags |= 2;
+        entity->ext.alastor.flags |= ALASTOR_FLAG_TARGET_RIGHT;
     else
-        entity->ext.alastor.flags &= ~2;
+        entity->ext.alastor.flags &= ~ALASTOR_FLAG_TARGET_RIGHT;
     Entity_FaceTarget(entity);
     switch (entity->subState)
     {
@@ -363,7 +363,7 @@ void Alastor_UpdateApproach(struct EwramData_EntityData *entity)
 #define ATTACK(e) (sAlastorAttackSets[e->ext.alastor.attackSet][e->ext.alastor.attackIndex])
 /**
  * @brief Selection state (2): coordinate linked-part poses and rotate
- * toward preparatory angles, then choose states 3 through 6 from the
+ * toward preparatory angles, then choose ALASTOR_STATE_RUSH_ATTACK .. ALASTOR_STATE_SPINNING_LEAP from the
  * selected attack table and advance its index.
  */
 void Alastor_UpdateAttackSelection(struct EwramData_EntityData *entity)
@@ -388,7 +388,7 @@ void Alastor_UpdateAttackSelection(struct EwramData_EntityData *entity)
             entity->ext.alastor.attackIndex++;
             break;
         }
-        if (!(entity->ext.alastor.flags & 2))
+        if (!(entity->ext.alastor.flags & ALASTOR_FLAG_TARGET_RIGHT))
         {
             speed = -speed;
             target = 0x10000 - target;
@@ -409,7 +409,7 @@ void Alastor_UpdateAttackSelection(struct EwramData_EntityData *entity)
         break;
     case 2:
         target = 0xAC00;
-        if (!(entity->ext.alastor.flags & 2))
+        if (!(entity->ext.alastor.flags & ALASTOR_FLAG_TARGET_RIGHT))
             target = 0x5400;
         if (Angle_TurnTowards(&entity->ext.alastor.angle, (u16)ABS(entity->ext.alastor.turn << 4), (u16)target))
         {
@@ -422,7 +422,7 @@ void Alastor_UpdateAttackSelection(struct EwramData_EntityData *entity)
         break;
     case 3:
         target = 0x4000;
-        if (!(entity->ext.alastor.flags & 2))
+        if (!(entity->ext.alastor.flags & ALASTOR_FLAG_TARGET_RIGHT))
             target = 0xC000;
         if (Angle_TurnTowards(&entity->ext.alastor.angle, (u16)ABS(entity->ext.alastor.turn << 5), (u16)target))
             entity->subState++;
@@ -640,7 +640,7 @@ void Alastor_UpdatePatternAttack(struct EwramData_EntityData *entity)
         s32 facing;
         timer = (entity->timer = segment[3]);
         x = segment[0];
-        facing = (s16)(entity->ext.alastor.flags & 2);
+        facing = (s16)(entity->ext.alastor.flags & ALASTOR_FLAG_TARGET_RIGHT);
         if (facing)
             x = -x;
         x <<= 16;
@@ -886,8 +886,8 @@ static inline s32 Scale(s32 a, s32 b)
 { return (a >> 8) * (b >> 8); }
 /**
  * @brief Reaction state (7): move away while coordinating the linked
- * part reaction; when it rests, return to approach or death state 0xFF
- * according to HP. Set flags 0x20 while defeated.
+ * part reaction; when it rests, return to ALASTOR_STATE_APPROACH or ALASTOR_STATE_DEATH
+ * according to HP. Set ALASTOR_FLAG_DEAD while defeated.
  */
 void Alastor_UpdateRecoil(struct EwramData_EntityData *entity)
 {
@@ -898,9 +898,9 @@ void Alastor_UpdateRecoil(struct EwramData_EntityData *entity)
         entity->timer = 0;
         entity->ext.alastor.phase = 0;
         if (gEwramData->playerState.player->posX.whole < entity->posX.whole)
-            entity->ext.alastor.flags |= 8;
+            entity->ext.alastor.flags |= ALASTOR_FLAG_PLAYER_LEFT;
         else
-            entity->ext.alastor.flags &= ~8;
+            entity->ext.alastor.flags &= ~ALASTOR_FLAG_PLAYER_LEFT;
         entity->subState++;
     case 1:
     {
@@ -908,7 +908,7 @@ void Alastor_UpdateRecoil(struct EwramData_EntityData *entity)
         s32 speed = 0x20000;
         s32 amplitude = 0x18000;
         u16 phase = entity->ext.alastor.phase;
-        if (!(entity->ext.alastor.flags & 8))
+        if (!(entity->ext.alastor.flags & ALASTOR_FLAG_PLAYER_LEFT))
             speed = -speed;
         entity->posX.whole += Wave(angle + ANGLE_90, speed);
         entity->posY.whole += Scale(amplitude, Sin(angle)) + Multiply((s16)phase, 0xF00);
@@ -933,7 +933,7 @@ void Alastor_UpdateRecoil(struct EwramData_EntityData *entity)
     }
     }
     if ((s16)entity->hp <= 0)
-        entity->ext.alastor.flags |= 0x20;
+        entity->ext.alastor.flags |= ALASTOR_FLAG_DEAD;
 }
 
 /**

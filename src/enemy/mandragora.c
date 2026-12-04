@@ -99,7 +99,7 @@ void EnemyMandragoraCreate(struct EwramData_EntityData *entity)
         EntityDelete(entity);
         return;
     }
-    entity->enemyFlags|=1;
+    entity->enemyFlags|=ENEMY_FLAG_NAME_SHOWN;
 }
 
 /**
@@ -166,7 +166,7 @@ void MandragoraPart_Update(struct EwramData_EntityData *entity)
         case MANDRAGORA_PART_STATE_APPEAR:
             if(entity->subState==0)
             {
-                owner->ext.mandragora.flags|=2;
+                owner->ext.mandragora.flags|=MANDRAGORA_FLAG_APPEARED;
                 entity->hp=owner->hp;
                 if(entity->animScriptIndex!=3)
                     Anim_StartIndexed(entity,3,0,1);
@@ -199,22 +199,22 @@ void MandragoraPart_Update(struct EwramData_EntityData *entity)
             entity->state=MANDRAGORA_PART_STATE_RETRACT;
             entity->stage=0;
             entity->subState=0;
-            owner->ext.mandragora.flags|=0x20;
+            owner->ext.mandragora.flags|=MANDRAGORA_FLAG_KILLED;
         case MANDRAGORA_PART_STATE_RETRACT:
             if(entity->subState==0)
             {
-                if(owner->ext.mandragora.flags&0x20)
+                if(owner->ext.mandragora.flags&MANDRAGORA_FLAG_KILLED)
                 {
                     tip->state=MANDRAGORA_TIP_STATE_HIDDEN;
                     tip->stage=0;
                     tip->subState=0;
                 }
-                owner->ext.mandragora.flags|=8;
+                owner->ext.mandragora.flags|=MANDRAGORA_FLAG_RETRACTING;
                 entity->drawSkip=1;
                 entity->subState++;
                 entity->stage=0;
             }
-            if((u8)((u32)entity->timer++%7)==0 && (owner->ext.mandragora.flags&0x20))
+            if((u8)((u32)entity->timer++%7)==0 && (owner->ext.mandragora.flags&MANDRAGORA_FLAG_KILLED))
             {
                 s32 x=-0x80000;
                 if(entity->flipX)
@@ -278,7 +278,7 @@ s32 Mandragora_CreateTerminalPart(struct EwramData_EntityData *entity)
 
 /**
  * @brief Sequence the scream animation, BG/OBJ palette flashes, expanded attack
- * box and root owner flag 0x10. Reset when the intermediate part finishes.
+ * box and root owner MANDRAGORA_FLAG_TIP_ATTACK. Reset when the intermediate part finishes.
  */
 void MandragoraTerminalPart_Update(struct EwramData_EntityData *entity)
 {
@@ -306,7 +306,7 @@ void MandragoraTerminalPart_Update(struct EwramData_EntityData *entity)
                 entity->subState++;
                 entity->stage=state;
                 entity->hidden=1;
-                owner->ext.mandragora.flags&=0xEF;
+                owner->ext.mandragora.flags&= ~MANDRAGORA_FLAG_TIP_ATTACK;
             }
             break;
         }
@@ -354,7 +354,7 @@ void MandragoraTerminalPart_Update(struct EwramData_EntityData *entity)
                 HitBox_SetAttackRaw(entity,sMandragoraTerminalPartAttackBox[0]);
                 entity->subState++;
                 entity->stage=state;
-                owner->ext.mandragora.flags|=0x10;
+                owner->ext.mandragora.flags|=MANDRAGORA_FLAG_TIP_ATTACK;
             }
             if(part->state>0xEF)
             {
@@ -477,7 +477,7 @@ void Mandragora_UpdateScream(struct EwramData_EntityData *entity)
                 case 2:
                     if(part->state==MANDRAGORA_PART_STATE_SCREAM && part->timer<=7)
                         entity->animFrame=10;
-                    if(entity->ext.mandragora.flags & 0x18)
+                    if(entity->ext.mandragora.flags & (MANDRAGORA_FLAG_RETRACTING | MANDRAGORA_FLAG_TIP_ATTACK))
                     {
                         entity->state=MANDRAGORA_STATE_DEATH;
                         entity->stage=0;
@@ -505,17 +505,17 @@ void Mandragora_UpdateDeath(struct EwramData_EntityData *entity)
             entity->palette=entity->basePalette;
             Mandragora_SpawnDeathParts(entity);
             entity->subState++;
-            if(!(entity->ext.mandragora.flags&2))
+            if(!(entity->ext.mandragora.flags&MANDRAGORA_FLAG_APPEARED))
                 PlaySong(0x6B);
         case 1:
-            if(!(entity->ext.mandragora.flags&2))
+            if(!(entity->ext.mandragora.flags&MANDRAGORA_FLAG_APPEARED))
             {
                 if(entity->ext.mandragoraDeath.parts==0)
                     Mandragora_RequestLinkedDeletion(entity);
             }
             else
             {
-                if(part->hidden && !(entity->ext.mandragora.flags&0x10) && entity->ext.mandragoraDeath.parts==0)
+                if(part->hidden && !(entity->ext.mandragora.flags&MANDRAGORA_FLAG_TIP_ATTACK) && entity->ext.mandragoraDeath.parts==0)
                     Mandragora_RequestLinkedDeletion(entity);
             }
             break;
@@ -634,7 +634,7 @@ void EnemyMandragoraUpdate(struct EwramData_EntityData *entity)
 
 /**
  * @brief Apply enemy damage to the intermediate part; on defeat enter
- * its state 0xF0 with substate counters reset.
+ * MANDRAGORA_PART_STATE_DEATH with substate counters reset.
  */
 void MandragoraPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {

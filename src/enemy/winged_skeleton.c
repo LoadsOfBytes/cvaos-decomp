@@ -75,7 +75,7 @@ enum {
 
 /**
  * @brief 74910 | Winged Skeleton update (as EnemyMedusaHeadUpdate): a skeleton
- * (states 0 / 1, WingedSkeleton_UpdateFly / WingedSkeleton_UpdateAttack) dies
+ * (WINGED_SKELETON_STATE_FLY / _ATTACK, WingedSkeleton_UpdateFly / WingedSkeleton_UpdateAttack) dies
  * off screen (WINGED_SKELETON_STATE_DEATH, WingedSkeleton_SpawnDeathPieces when HP is gone) and
  * then decrements the count of its spawner (ENEMY_ID_WINGED_SKELETON); the spawner
  * (WINGED_SKELETON_STATE_SPAWNER) with 1/32 chance creates one below the limit spawnParam0: x off the
@@ -388,9 +388,9 @@ void WingedSkeleton_UpdateFly(struct EwramData_EntityData *entity)
 /**
  * @brief 75078 | Winged Skeleton attack sub-state machine (subState): animation
  * 5 (player farther than 0x50) or 6, then on frame 3 of the throw animation
- * spawn the projectile WingedSkeleton_ThrowShot (song 0x85); states 10..12 do
+ * spawn the projectile WingedSkeleton_ThrowShot (song 0x85); WINGED_SKELETON_ATTACK_THROW_2_START .. do
  * the same with animation 7. When the animation ends (animDone) animation 1 is
- * set and the main state returns to 0 with sub-state 4.
+ * set and the main state returns to WINGED_SKELETON_STATE_FLY with WINGED_SKELETON_FLY_LEAVE.
  */
 void WingedSkeleton_UpdateAttack(struct EwramData_EntityData *entity)
 {

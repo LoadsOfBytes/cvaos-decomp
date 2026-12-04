@@ -99,7 +99,7 @@ void WaiterSkeletonTray_Update(struct EwramData_EntityData *entity)
 {
     u16 offset[2];
     struct EwramData_EntityData *parent = entity->ext.waiterTray.owner;
-    if (parent->state == WAITER_SKELETON_STATE_DEATH || !(parent->ext.waiterSkeleton.flags & 2))
+    if (parent->state == WAITER_SKELETON_STATE_DEATH || !(parent->ext.waiterSkeleton.flags & WAITER_SKELETON_FLAG_TRAY_ITEM))
     {
         entity->deleteRequested = 1;
         return;
@@ -124,7 +124,7 @@ void WaiterSkeletonTray_Update(struct EwramData_EntityData *entity)
             entity->flipX = parent->flipX;
             entity->posX.part16.integer = parent->posX.part16.integer + offset[0];
             entity->posY.part16.integer = parent->posY.part16.integer + partOffset[1];
-            if ((parent->ext.waiterSkeleton.flags & 8) && entity->animScriptIndex != 8)
+            if ((parent->ext.waiterSkeleton.flags & WAITER_SKELETON_FLAG_TRAY_HIT) && entity->animScriptIndex != 8)
                 Anim_StartIndexed(entity, 8, 0, 1);
             break;
         }
@@ -185,7 +185,7 @@ void WaiterSkeletonThrownTray_Update(struct EwramData_EntityData *entity)
           x += parentX;
           entity->posX.part16.integer = x; }
         entity->posY.part16.integer = parent->posY.part16.integer - 16;
-        if (parent->ext.waiterSkeleton.flags & 1) {
+        if (parent->ext.waiterSkeleton.flags & WAITER_SKELETON_FLAG_TRAY_THROWN) {
             entity->hidden = 1;
             entity->state = WAITER_SKELETON_THROWN_TRAY_STATE_CARRIED;
             break;
@@ -212,7 +212,7 @@ void WaiterSkeletonThrownTray_Update(struct EwramData_EntityData *entity)
             else
                 entity->posX.part16.integer += point->x;
             entity->posY.part16.integer += point->y;
-            if (parent->ext.waiterSkeleton.flags & 4) {
+            if (parent->ext.waiterSkeleton.flags & WAITER_SKELETON_FLAG_WALK_STEP) {
                 s32 vx;
                 entity->state = WAITER_SKELETON_THROWN_TRAY_STATE_FLY;
                 PlaySong(SE_THROW);
@@ -302,7 +302,7 @@ void WaiterSkeleton_UpdateThrow(struct EwramData_EntityData *entity)
     switch (entity->subState)
     {
     case WAITER_SKELETON_THROW_CHOOSE:
-        if ((entity->ext.waiterSkeleton.flags & 2) && RandomNumberGenerator() % 4 == 0)
+        if ((entity->ext.waiterSkeleton.flags & WAITER_SKELETON_FLAG_TRAY_ITEM) && RandomNumberGenerator() % 4 == 0)
             entity->subState = WAITER_SKELETON_THROW_THROW_TRAY;
         else
             entity->subState = WAITER_SKELETON_THROW_THROW_PLATE;
@@ -323,7 +323,7 @@ void WaiterSkeleton_UpdateThrow(struct EwramData_EntityData *entity)
         }
         break;
     case WAITER_SKELETON_THROW_TRAY_END:
-        entity->ext.waiterSkeleton.flags &= ~2;
+        entity->ext.waiterSkeleton.flags &= ~WAITER_SKELETON_FLAG_TRAY_ITEM;
         if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             Anim_StartIndexed(entity, 3, 0, 1);
@@ -341,7 +341,7 @@ void WaiterSkeleton_UpdateThrow(struct EwramData_EntityData *entity)
                 ENTITY_INDEX(child) = ENTITY_INDEX(entity);
                 child->attack = entity->attack;
                 child->hp = entity->hp;
-                entity->ext.waiterSkeleton.flags |= 1;
+                entity->ext.waiterSkeleton.flags |= WAITER_SKELETON_FLAG_TRAY_THROWN;
                 child->ext.waiterTray.anim = 9;
             }
             Anim_StartIndexed(entity, 7, 0, 0);
@@ -392,10 +392,10 @@ void WaiterSkeleton_UpdateWalk(struct EwramData_EntityData *entity)
         break;
     case WAITER_SKELETON_WALK_STRIKE:
         if (entity->animStep == 2)
-            entity->ext.waiterSkeleton.flags |= 4;
+            entity->ext.waiterSkeleton.flags |= WAITER_SKELETON_FLAG_WALK_STEP;
         if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
-            entity->ext.waiterSkeleton.flags &= ~5;
+            entity->ext.waiterSkeleton.flags &= ~(WAITER_SKELETON_FLAG_TRAY_THROWN | WAITER_SKELETON_FLAG_WALK_STEP);
             entity->subState = WAITER_SKELETON_WALK_RETREAT;
             Anim_StartIndexed(entity, 1, 0, 1);
             entity->timer = (RandomNumberGenerator() & 15) + 60;
@@ -445,7 +445,7 @@ s32 WaiterSkeleton_SpawnDeathPieces(struct EwramData_EntityData *entity)
             s32 frame;
             PlaySong(0x6B);
             frame = 10;
-            if (!(entity->ext.waiterSkeleton.flags & 2))
+            if (!(entity->ext.waiterSkeleton.flags & WAITER_SKELETON_FLAG_TRAY_ITEM))
                 frame = 11;
             for (; frame <= 16; frame++)
             {
@@ -487,7 +487,7 @@ void EnemyWaiterSkeletonCreate(struct EwramData_EntityData *entity)
 
     if (!Entity_LoadGraphics(entity, sWaiterSkeletonGfx, sSkeletonWaiterSkeletonPalette, 0, sWaiterSkeletonSpriteSheet))
         { EntityDelete(entity); return; }
-    entity->ext.waiterSkeleton.flags |= 2;
+    entity->ext.waiterSkeleton.flags |= WAITER_SKELETON_FLAG_TRAY_ITEM;
     effect = Entity_CreateObject(WaiterSkeletonTray_Update);
     if (effect == NULL)
     {
@@ -572,7 +572,7 @@ void WaiterSkeletonThrownTray_DamagePlayerOnContact(struct EwramData_EntityData 
     effect.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&effect);
     if (ENTITY_INDEX(parent) == ENTITY_INDEX(entity))
-        parent->ext.waiterSkeleton.flags |= 8;
+        parent->ext.waiterSkeleton.flags |= WAITER_SKELETON_FLAG_TRAY_HIT;
 }
 
 void WaiterSkeletonThrownTray_OnHit(struct EwramData_EntityData *entity)

@@ -137,9 +137,9 @@ void Enemy_DropRewards(struct EwramData_EntityData *entity)
     ew = gEwramData;
     stats = &ew->playerStatus;
     player = &ew->playerState;
-    if (entity->enemyFlags & 2)
+    if (entity->enemyFlags & ENEMY_FLAG_DEFEATED)
         return;
-    entity->enemyFlags |= 2;
+    entity->enemyFlags |= ENEMY_FLAG_DEFEATED;
     if (ew->gameState.bossRushMode)
         return;
     if (stats->currentCharacter)

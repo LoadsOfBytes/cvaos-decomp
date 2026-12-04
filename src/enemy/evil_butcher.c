@@ -441,7 +441,7 @@ void KickerSkeleton_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     s32 speed;
     effect.attributes = 0;
     effect.unused = 0;
-    if (entity->ext.kickerSkeleton.flags & 1)
+    if (entity->ext.kickerSkeleton.flags & KICKER_SKELETON_FLAG_KICKING)
     {
         effect.attack = entity->attack + (entity->attack >> 2);
         effect.reaction = 3;

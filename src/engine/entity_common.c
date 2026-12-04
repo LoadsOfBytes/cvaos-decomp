@@ -424,7 +424,7 @@ s32 Enemy_PreUpdate(struct EwramData_EntityData *entity)
     struct EntityTemplate *entry = (struct EntityTemplate *)(templateOffset + (u32)sEnemyData);
     if (entry->previewOffsetY == 0)
         Entity_HideAboveY(entity, -16);
-    if (entity->enemyFlags & 2)
+    if (entity->enemyFlags & ENEMY_FLAG_DEFEATED)
         return 0;
     if (Entity_IsInRect(entity, -128, -64, 496, 288))
     {
@@ -1077,7 +1077,7 @@ void Effect_SpawnParticleAnim0(s32 x, s32 y, s32 vx, s32 vy, s32 layer)
         entity->velY.whole = vy;
         entity->spriteLayer = layer;
         entity->timer = 0;
-        entity->ext.particle.flags = 3;
+        entity->ext.particle.flags = PARTICLE_FLAG_DAMP_X | PARTICLE_FLAG_DAMP_Y;
         gfx = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 7);
         Anim_StartIndexed(entity, 0, 0, 0);
@@ -1103,7 +1103,7 @@ void Effect_SpawnParticleAnim11(s32 x, s32 y, s32 vx, s32 vy, s32 layer)
         entity->velY.whole = vy;
         entity->spriteLayer = layer;
         entity->timer = 0;
-        entity->ext.particle.flags = 3;
+        entity->ext.particle.flags = PARTICLE_FLAG_DAMP_X | PARTICLE_FLAG_DAMP_Y;
         entity->flipX = RandomNumberGenerator() % 2;
         gfx = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 7);
@@ -1159,7 +1159,7 @@ void Effect_SpawnRisingParticle(s32 x, s32 y, s32 layer, s32 mode)
         entity->velY.whole = -Q16(0.25);
         entity->spriteLayer = layer;
         entity->timer = 0;
-        entity->ext.particle.flags = 4;
+        entity->ext.particle.flags = PARTICLE_FLAG_BLINK;
         gfx = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 6);
         if (mode == 0)
@@ -1195,7 +1195,7 @@ void Effect_SpawnFadingParticle(s32 x, s32 y, s32 velX, s32 velY, s32 layer, s32
     child->velY.whole = velY;
     child->spriteLayer = layer;
     child->timer = 0;
-    child->ext.particle.flags = 7;
+    child->ext.particle.flags = PARTICLE_FLAG_DAMP_X | PARTICLE_FLAG_DAMP_Y | PARTICLE_FLAG_BLINK;
     gfx = ObjGfx_Find(sCommonObjectGfx);
     Sprite_Attach(child, sCommonObjectSpriteSheet, gfx, 6);
     if (variant == 0)
@@ -1294,7 +1294,7 @@ void Effect_SpawnFadingParticleCopy(s32 x, s32 y, s32 velX, s32 velY, s32 layer,
     child->velY.whole = velY;
     child->spriteLayer = layer;
     child->timer = 0;
-    child->ext.particle.flags = 7;
+    child->ext.particle.flags = PARTICLE_FLAG_DAMP_X | PARTICLE_FLAG_DAMP_Y | PARTICLE_FLAG_BLINK;
     gfx = ObjGfx_Find(sCommonObjectGfx);
     Sprite_Attach(child, sCommonObjectSpriteSheet, gfx, 6);
     if (variant == 0)
@@ -1429,7 +1429,7 @@ void Effect_SpawnParticleAnim13(s32 x, s32 y, s32 velX, s32 velY, s32 layer, s32
     child->velY.whole = velY;
     child->flipX = RandomNumberGenerator() % 2;
     child->spriteLayer = layer;
-    child->ext.particle.flags = 3;
+    child->ext.particle.flags = PARTICLE_FLAG_DAMP_X | PARTICLE_FLAG_DAMP_Y;
     gfx = ObjGfx_Find(sCommonObjectGfx);
     Sprite_Attach(child, sCommonObjectSpriteSheet, gfx, paletteOffset + 6);
     Anim_StartIndexed(child, 0xD, 0, 0);
@@ -1460,14 +1460,14 @@ void Effect_SpawnTimedEntity(s32 x, s32 y, s32 unused2, s32 unused3, s32 unused4
 
 /**
  * @brief Return entity X minus selected target X in fixed-point units.
- * Honor forced-player bit enemyFlags & 4 and alternate-target mode;
+ * Honor ENEMY_FLAG_TARGET_PLAYER and alternate-target mode;
  * return 0 when the normal primary target is NULL.
  */
 s32 Entity_GetTargetOffsetX(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *target;
     s32 x, current;
-    if (entity->enemyFlags & 4)
+    if (entity->enemyFlags & ENEMY_FLAG_TARGET_PLAYER)
         target = gEwramData->playerState.player;
     else
     {
@@ -1490,14 +1490,14 @@ s32 Entity_GetTargetOffsetX(struct EwramData_EntityData *entity)
 
 /**
  * @brief Return entity Y minus selected target Y in fixed-point units.
- * Honor forced-player bit enemyFlags & 4 and alternate-target mode;
+ * Honor ENEMY_FLAG_TARGET_PLAYER and alternate-target mode;
  * return 0 when the normal primary target is NULL.
  */
 s32 Entity_GetTargetOffsetY(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *target;
     s32 x, current;
-    if (entity->enemyFlags & 4)
+    if (entity->enemyFlags & ENEMY_FLAG_TARGET_PLAYER)
         target = gEwramData->playerState.player;
     else
     {
@@ -1787,14 +1787,14 @@ s32 Target_IsNearEntity(struct EwramData_EntityData *entity, u16 width, u16 heig
 }
 
 /**
- * @brief 6E314 | Unless enemyFlags bit 1 is set: Hit_CheckWithPlayer when the
+ * @brief 6E314 | Unless ENEMY_FLAG_DEFEATED is set: Hit_CheckWithPlayer when the
  * box (-16, 0, 0x110, 0xB0) test of Entity_IsInRect succeeds.
  */
 void Enemy_CheckHitPlayer(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
 
-    if (!(entity->enemyFlags & 2) && Entity_IsInRect(entity, -0x10, 0, 0x110, 0xB0))
+    if (!(entity->enemyFlags & ENEMY_FLAG_DEFEATED) && Entity_IsInRect(entity, -0x10, 0, 0x110, 0xB0))
         Hit_CheckWithPlayer(&result, entity);
 }
 

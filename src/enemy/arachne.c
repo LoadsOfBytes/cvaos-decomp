@@ -252,7 +252,7 @@ void Arachne_UpdateWalk(struct EwramData_EntityData *entity)
     }
 }
 
-/* Arachne_UpdateAttack: breath attack (hover states 0 / 10, wind-up state 1, state 2 traces the breath projectile until it hits a wall). */
+/* Arachne_UpdateAttack: breath attack (hover ARACHNE_ATTACK_START / 10, wind-up ARACHNE_ATTACK_REAR_UP, ARACHNE_ATTACK_BEAM traces the breath projectile until it hits a wall). */
 
 #define HOVER(entity)                                                       \
     {                                                                       \

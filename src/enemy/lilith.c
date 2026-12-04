@@ -336,9 +336,9 @@ void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
 
 /**
  * @brief 94D28 | Enemy attack AI (state != 0 branch), all states damp velX and
- * apply gravity (Entity_MoveWithCollision): states 0-2 lunge in animation 7
+ * apply gravity (Entity_MoveWithCollision): LILITH_ATTACK_LUNGE .. _LUNGE_HIT lunge in animation 7
  * (dust via Afterimage_Create, sound 0x85; ext.lilithLunge.hit chains a second
- * lunge), LILITH_STATE_ANIM_ONLY recovers for 30 frames; states 10-12 fire a projectile
+ * lunge), LILITH_ATTACK_LUNGE_RECOVER recovers for 30 frames; LILITH_ATTACK_SHOOT .. _SHOOT_END fire a projectile
  * (Lilith_SpawnShot, sound 0x7B) in animation 6. Both paths return to the walk
  * animation 5.
  */

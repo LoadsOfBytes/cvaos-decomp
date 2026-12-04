@@ -290,7 +290,7 @@ void LegionWalkingCorpseCreate(struct EwramData_EntityData *entity)
     entity->hit.flags |= HIT_NO_ATTACK;
     Anim_Start(entity, (struct AnimScript *)sLegionWalkingCorpseAnimScript0, 0, 0);
     Anim_Update(entity);
-    entity->enemyFlags |= 1;
+    entity->enemyFlags |= ENEMY_FLAG_NAME_SHOWN;
     entity->attack = 0x28;
     entity->hp = 0xC8;
     entity->spriteLayer = 0x14;
@@ -1174,7 +1174,7 @@ void ProximityBurst_SpawnRisingParticle(struct EwramData_EntityData *entity, s32
     child->velY.whole = -Q16(1);
     child->spriteLayer = entity->spriteLayer - 1;
     child->timer = 0;
-    child->ext.particle.flags = 2;
+    child->ext.particle.flags = PARTICLE_FLAG_DAMP_Y;
     gfx = ObjGfx_Find(sCommonObjectGfx);
     Sprite_Attach(child, sCommonObjectSpriteSheet, gfx, 7);
     Anim_Start(child, (struct AnimScript *)sProximityBurstAnimScript, 0, 0);

@@ -155,7 +155,7 @@ void Skeleton_UpdateCombatMovement(struct EwramData_EntityData *entity)
             }
         }
         entity->ext.skeleton.cooldown = RandomNumberGenerator() % 32;
-        if ((entity->ext.skeleton.flags & 0xA) == 0xA)
+        if ((entity->ext.skeleton.flags & (SKELETON_FLAG_LINKED_THROW | SKELETON_FLAG_STILL_THROW)) == (SKELETON_FLAG_LINKED_THROW | SKELETON_FLAG_STILL_THROW))
             entity->ext.skeleton.cooldown = 0x40;
         entity->ext.skeleton.cooldown = 1;
         entity->subState++;
@@ -167,10 +167,10 @@ void Skeleton_UpdateCombatMovement(struct EwramData_EntityData *entity)
             entity->velX.whole = -entity->velX.whole;
         if (Entity_IsTargetInCenteredBox(entity, RandomNumberGenerator() % 64 + 0x80, 0x80))
             entity->ext.skeleton.walkSpeed = -entity->ext.skeleton.walkSpeed;
-        anim = (entity->ext.skeleton.flags & 8) ? 2 : 1;
+        anim = (entity->ext.skeleton.flags & SKELETON_FLAG_STILL_THROW) ? 2 : 1;
         if (entity->animScriptIndex != anim)
             Anim_StartIndexed(entity, anim, 0, 1);
-        if ((entity->ext.skeleton.flags & 0xA) == 0xA)
+        if ((entity->ext.skeleton.flags & (SKELETON_FLAG_LINKED_THROW | SKELETON_FLAG_STILL_THROW)) == (SKELETON_FLAG_LINKED_THROW | SKELETON_FLAG_STILL_THROW))
         {
             entity->velX.whole = 0;
             entity->animFlags |= ANIM_FLAG_PAUSED;
@@ -185,12 +185,12 @@ void Skeleton_UpdateCombatMovement(struct EwramData_EntityData *entity)
     case 2:
         if (entity->ext.skeleton.cooldown)
             entity->ext.skeleton.cooldown--;
-        if ((entity->ext.skeleton.flags & 6) && !(RandomNumberGenerator() % 16))
-            entity->ext.skeleton.flags |= 0x20;
+        if ((entity->ext.skeleton.flags & (SKELETON_FLAG_LINKED_THROW | SKELETON_FLAG_ATTACHED_PART)) && !(RandomNumberGenerator() % 16))
+            entity->ext.skeleton.flags |= SKELETON_FLAG_FLOURISH;
         else
-            entity->ext.skeleton.flags &= ~0x20;
+            entity->ext.skeleton.flags &= ~SKELETON_FLAG_FLOURISH;
         entity->ext.skeleton.walkSpeed -= entity->ext.skeleton.walkSpeed >> 4;
-        if ((entity->ext.skeleton.flags & 0xA) == 0xA && entity->ext.skeleton.cooldown == 0)
+        if ((entity->ext.skeleton.flags & (SKELETON_FLAG_LINKED_THROW | SKELETON_FLAG_STILL_THROW)) == (SKELETON_FLAG_LINKED_THROW | SKELETON_FLAG_STILL_THROW) && entity->ext.skeleton.cooldown == 0)
         {
             r = RandomNumberGenerator() & 3;
             if (r)
@@ -211,7 +211,7 @@ void Skeleton_UpdateCombatMovement(struct EwramData_EntityData *entity)
         {
             if (entity->ext.skeleton.cooldown == 0 && Entity_IsTargetInCenteredBox(entity, 0xC4, 0x80))
             {
-                if (entity->ext.skeleton.flags & 6)
+                if (entity->ext.skeleton.flags & (SKELETON_FLAG_LINKED_THROW | SKELETON_FLAG_ATTACHED_PART))
                 {
                     entity->state = SKELETON_STATE_THROW;
                     entity->stage = 0;
@@ -290,10 +290,10 @@ void Skeleton_UpdateAttackPreparation(struct EwramData_EntityData *entity)
     switch (entity->subState)
     {
     case 0:
-        if ((RandomNumberGenerator() & 7) == 0 && (entity->ext.skeleton.flags & 1))
+        if ((RandomNumberGenerator() & 7) == 0 && (entity->ext.skeleton.flags & SKELETON_FLAG_LINKED_PART))
         {
             Anim_StartIndexed(entity, 5, 0, 0);
-            entity->ext.skeleton.flags = (entity->ext.skeleton.flags & ~1) | 2;
+            entity->ext.skeleton.flags = (entity->ext.skeleton.flags & ~SKELETON_FLAG_LINKED_PART) | SKELETON_FLAG_LINKED_THROW;
         }
         else
         {
@@ -306,7 +306,7 @@ void Skeleton_UpdateAttackPreparation(struct EwramData_EntityData *entity)
                 entity->subState = 0;
                 break;
             }
-            entity->ext.skeleton.flags |= 4;
+            entity->ext.skeleton.flags |= SKELETON_FLAG_ATTACHED_PART;
         }
         entity->subState++;
     case 1:
@@ -322,7 +322,7 @@ void Skeleton_UpdateAttackPreparation(struct EwramData_EntityData *entity)
 
 /* Attack phase spawning a projectile. */
 
-/* attack flags: bit 3 alternate animation, bits 1/2 pending shots */
+/* SKELETON_FLAG_STILL_THROW picks animation 3; SKELETON_FLAG_LINKED_THROW / _ATTACHED_PART are the pending shots */
 #undef FLAGS
 
 /**
@@ -338,10 +338,10 @@ void Skeleton_UpdateThrow(struct EwramData_EntityData *entity)
     case SKELETON_THROW_START:
         entity->subState = SKELETON_THROW_ANIMATE;
     case SKELETON_THROW_ANIMATE:
-        if (entity->ext.skeleton.flags & 8)
+        if (entity->ext.skeleton.flags & SKELETON_FLAG_STILL_THROW)
         {
             Anim_StartIndexed(entity, 3, 0, 0);
-            entity->ext.skeleton.flags &= ~8;
+            entity->ext.skeleton.flags &= ~SKELETON_FLAG_STILL_THROW;
         }
         else
             Anim_StartIndexed(entity, 4, 0, 0);
@@ -353,15 +353,15 @@ void Skeleton_UpdateThrow(struct EwramData_EntityData *entity)
             if (e != NULL)
             {
                 e->ext.skeletonPiece.ownerIndex = ENTITY_INDEX_PAIR(entity);
-                if (entity->ext.skeleton.flags & 2)
+                if (entity->ext.skeleton.flags & SKELETON_FLAG_LINKED_THROW)
                     e->ext.skeletonBone.kind = 1;
                 entity->ext.skeleton.throwCount++;
             }
             entity->subState++;
-            if (entity->ext.skeleton.flags & 2)
-                entity->ext.skeleton.flags &= ~2;
+            if (entity->ext.skeleton.flags & SKELETON_FLAG_LINKED_THROW)
+                entity->ext.skeleton.flags &= ~SKELETON_FLAG_LINKED_THROW;
             else
-                entity->ext.skeleton.flags &= ~4;
+                entity->ext.skeleton.flags &= ~SKELETON_FLAG_ATTACHED_PART;
         }
         break;
     case SKELETON_THROW_END:
@@ -557,7 +557,7 @@ void Skeleton_SpawnDeathPieces(struct EwramData_EntityData *owner)
     s32 i, x, graphics;
     struct EwramData_EntityData *child;
     owner->hidden = 1;
-    if ((owner->ext.skeleton.flags & 1) || (owner->ext.skeleton.flags & 2))
+    if ((owner->ext.skeleton.flags & SKELETON_FLAG_LINKED_PART) || (owner->ext.skeleton.flags & SKELETON_FLAG_LINKED_THROW))
         i = 0;
     else
         i = 1;
@@ -683,7 +683,7 @@ void SkeletonLinkedPart_Update(struct EwramData_EntityData *entity)
         entity->deleteRequested = 1;
         return;
     }
-    if (!(parent->ext.skeleton.flags & 3))
+    if (!(parent->ext.skeleton.flags & (SKELETON_FLAG_LINKED_PART | SKELETON_FLAG_LINKED_THROW)))
     {
         entity->deleteRequested = 1;
         return;
@@ -709,7 +709,7 @@ void SkeletonLinkedPart_Update(struct EwramData_EntityData *entity)
         entity->flipX = parent->flipX;
         entity->posX.part16.integer = parent->posX.part16.integer + pt.x;
         entity->posY.part16.integer = parent->posY.part16.integer + pt.y;
-        if (!(parent->ext.skeleton.flags & 1))
+        if (!(parent->ext.skeleton.flags & SKELETON_FLAG_LINKED_PART))
             entity->state++;
         break;
     case SKELETON_PART_STATE_FOLLOW:
@@ -725,7 +725,7 @@ void SkeletonLinkedPart_Update(struct EwramData_EntityData *entity)
         entity->posY.part16.integer += t->dy;
         break;
     }
-    if (parent->ext.skeleton.flags & 0x20)
+    if (parent->ext.skeleton.flags & SKELETON_FLAG_FLOURISH)
     {
         if (entity->animScriptIndex != 7)
             Anim_StartIndexed(entity, 7, 0, 1);
@@ -769,7 +769,7 @@ void SkeletonAttachedPart_Update(struct EwramData_EntityData *entity)
         entity->deleteRequested = 1;
         return;
     }
-    if (!(parent->ext.skeleton.flags & 4))
+    if (!(parent->ext.skeleton.flags & SKELETON_FLAG_ATTACHED_PART))
     {
         entity->deleteRequested = 1;
         return;
@@ -817,10 +817,10 @@ void SkeletonAttachedPart_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Start animation 0, clear hidden and advance animation. The gameplay
- * meaning of state 5 remains unresolved.
+ * @brief Start animation 0, clear hidden and advance animation. Bestiary
+ * preview (SKELETON_STATE_PREVIEW).
  */
-void Skeleton_UpdateState5Animation(struct EwramData_EntityData *entity)
+void Skeleton_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {

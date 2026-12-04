@@ -406,7 +406,7 @@ void BaloreOverlay_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *parent = ENTITY_OWNER(entity);
 
-    if (parent->ext.balore.flags & 4)
+    if (parent->ext.balore.flags & BALORE_FLAG_DYING)
         entity->state = BALORE_OVERLAY_STATE_DELETE;
     switch (entity->state)
     {
@@ -451,10 +451,10 @@ void BaloreOverlay_Update(struct EwramData_EntityData *entity)
 /**
  * @brief B41E0 | Balore part that follows the player: graphics
  * sBaloreSpriteSheet with the owner's tiles and palette, palette slot 0x1F
- * (state 3 when time is frozen); in state 1 it points from the owner
+ * (BALORE_EYE_STATE_PREVIEW when time is frozen); in BALORE_EYE_STATE_FOLLOW_TARGET it points from the owner
  * towards the player (ArcTan2 of the pixel distance, 32 / 16 px offset)
  * and is placed 3 * cos / 2 * sin + 2 px times the owner's scale
- * from it; deleted with the owner's flags bit 2. Animation 0x24 +
+ * from it; deleted with the owner's BALORE_FLAG_DYING. Animation 0x24 +
  * sBaloreEyeAnimOffsets[owner eyeAnim].
  */
 void BaloreEye_Update(struct EwramData_EntityData *entity)
@@ -465,7 +465,7 @@ void BaloreEye_Update(struct EwramData_EntityData *entity)
     s32 o;
     s16 angle;
 
-    if (owner->ext.balore.flags & 4)
+    if (owner->ext.balore.flags & BALORE_FLAG_DYING)
         entity->state = BALORE_EYE_STATE_DELETE;
     switch (entity->state)
     {
@@ -482,7 +482,7 @@ void BaloreEye_Update(struct EwramData_EntityData *entity)
     case BALORE_EYE_STATE_FOLLOW_TARGET:
         if (owner->state == BALORE_STATE_ATTACK)
             entity->state = BALORE_EYE_STATE_CLOSED;
-        if (owner->ext.balore.flags & 2)
+        if (owner->ext.balore.flags & BALORE_FLAG_KILLED)
             entity->state = BALORE_EYE_STATE_HIT;
         o = (s16)owner->posX.part16.integer;
         dx = (s16)(Q16_TO_INT(Target_GetX(owner)) - o - 0x20);
@@ -511,7 +511,7 @@ void BalorePart_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *owner = entity->ext.balorePart.body;
 
-    if (owner->ext.balore.flags & 2)
+    if (owner->ext.balore.flags & BALORE_FLAG_KILLED)
         entity->state = BALORE_PART_STATE_DELETE;
     switch (entity->state)
     {
@@ -573,7 +573,7 @@ void BalorePart_Update(struct EwramData_EntityData *entity)
  * @brief B44C4 | Balore part (created by EnemyBaloreCreate, owner in
  * body): graphics sBaloreSpriteSheet with the owner's tiles and palette,
  * palette slot 0x1C; shown while the owner is not in BALORE_STATE_ATTACK, hidden for
- * 16 frames when the owner's flags bit 0 is set, deleted with bit 1;
+ * 16 frames when the owner's BALORE_FLAG_HIT is set, deleted with BALORE_FLAG_KILLED;
  * follows the owner's position and blending, animation 9 +
  * sBaloreEyeAnimOffsets[owner eyeAnim].
  */
@@ -581,7 +581,7 @@ void BaloreBodyPart_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *owner = entity->ext.balorePart.body;
 
-    if (owner->ext.balore.flags & 2)
+    if (owner->ext.balore.flags & BALORE_FLAG_KILLED)
         entity->state = BALORE_BODY_PART_STATE_DELETE;
     switch (entity->state)
     {
@@ -598,7 +598,7 @@ void BaloreBodyPart_Update(struct EwramData_EntityData *entity)
             break;
         }
         entity->hidden = 1;
-        if (owner->ext.balore.flags & 1)
+        if (owner->ext.balore.flags & BALORE_FLAG_HIT)
         {
             entity->hidden = 0;
             entity->timer = 0x10;
@@ -1023,7 +1023,7 @@ void BaloreHand_Update(struct EwramData_EntityData *entity)
     u8 state = entity->state;
     u8 pal, level, index;
 
-    if (state != BALORE_HAND_STATE_INIT && (body->ext.balore.flags & 2) && state <= BALORE_HAND_STATE_DIVE)
+    if (state != BALORE_HAND_STATE_INIT && (body->ext.balore.flags & BALORE_FLAG_KILLED) && state <= BALORE_HAND_STATE_DIVE)
         entity->state = BALORE_HAND_STATE_RETRACT;
     switch (entity->state)
     {
@@ -1092,10 +1092,10 @@ void BaloreHand_Update(struct EwramData_EntityData *entity)
     case BALORE_HAND_STATE_RETRACT:
         FLAGS(entity) &= 0xFB;
         if (entity->flipX)
-            body->ext.balore.flags |= 8;
+            body->ext.balore.flags |= BALORE_FLAG_LEFT_HAND_DONE;
         else
-            body->ext.balore.flags |= 16;
-        if ((body->ext.balore.flags & 24) != 24)
+            body->ext.balore.flags |= BALORE_FLAG_RIGHT_HAND_DONE;
+        if ((body->ext.balore.flags & (BALORE_FLAG_LEFT_HAND_DONE | BALORE_FLAG_RIGHT_HAND_DONE)) != (BALORE_FLAG_LEFT_HAND_DONE | BALORE_FLAG_RIGHT_HAND_DONE))
             break;
         entity->timer = 16;
         entity->state = BALORE_HAND_STATE_FADE_OUT;
@@ -1116,9 +1116,9 @@ void BaloreHand_Update(struct EwramData_EntityData *entity)
         }
         if (BaloreHand_SteerToPoint(entity, sBaloreHandSteeringParams0))
         {
-            u16 flags = body->ext.balore.flags | 32;
-            body->ext.balore.flags = flags & ~24;
-            if (body->ext.balore.flags & 2)
+            u16 flags = body->ext.balore.flags | BALORE_FLAG_HANDS_BACK;
+            body->ext.balore.flags = flags & ~(BALORE_FLAG_LEFT_HAND_DONE | BALORE_FLAG_RIGHT_HAND_DONE);
+            if (body->ext.balore.flags & BALORE_FLAG_KILLED)
                 entity->state = BALORE_HAND_STATE_DELETE;
             else
             {
@@ -1199,7 +1199,7 @@ void BaloreAffineEffect_Update(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *owner = entity->ext.balorePart.body;
     u16 matrix;
     s32 state = entity->state;
-    if (state != BALORE_AFFINE_EFFECT_STATE_INIT && entity->state <= BALORE_AFFINE_EFFECT_STATE_GROW_SMALL && (owner->ext.balore.flags & 2))
+    if (state != BALORE_AFFINE_EFFECT_STATE_INIT && entity->state <= BALORE_AFFINE_EFFECT_STATE_GROW_SMALL && (owner->ext.balore.flags & BALORE_FLAG_KILLED))
         entity->state = BALORE_AFFINE_EFFECT_STATE_SHRINK;
     switch (entity->state)
     {
@@ -1369,7 +1369,7 @@ void BaloreEmitter_Update(struct EwramData_EntityData *entity)
 
     if (entity->state != BALORE_EMITTER_STATE_INIT)
     {
-        if (entity->state <= BALORE_EMITTER_STATE_SWEEP && (parent->ext.balore.flags & 2))
+        if (entity->state <= BALORE_EMITTER_STATE_SWEEP && (parent->ext.balore.flags & BALORE_FLAG_KILLED))
             entity->state = BALORE_EMITTER_STATE_FADE;
     }
     switch (entity->state)
@@ -1523,7 +1523,7 @@ void Balore_UpdateEnter(struct EwramData_EntityData *entity)
  * timer << 8, / 8 per frame), leans 0..8 (eyeAnim) after the horizontal
  * distance to the target (Target_GetX) in 16-pixel steps and sets
  * handCommand = 5; at HP <= 1999 it moves on to BALORE_STATE_HOVER (handCommand = 7),
- * which waits for bit 5 of flags, clears it, recentres the lean and
+ * which waits for BALORE_FLAG_HANDS_BACK, clears it, recentres the lean and
  * switches to state = 3.  State 3 counts timer down and restarts
  * BALORE_STATE_ENTER with handCommand = 1 and timer = 0xF0.
  */
@@ -1553,10 +1553,10 @@ void Balore_UpdateHover(struct EwramData_EntityData *entity)
         break;
     case BALORE_HOVER_RETRACT_HANDS:
         entity->ext.balore.handCommand = 7;
-        if (entity->ext.balore.flags & 0x20)
+        if (entity->ext.balore.flags & BALORE_FLAG_HANDS_BACK)
         {
             /* u16 view of the flags keeps the 0xFFDF mask */
-            entity->ext.balore.flags = (u16)entity->ext.balore.flags & 0xFFDF;
+            entity->ext.balore.flags = (u16)entity->ext.balore.flags & ~BALORE_FLAG_HANDS_BACK;
             entity->ext.balore.eyeAnim = 4;
             entity->state = BALORE_STATE_ATTACK;
             entity->subState = 0;
@@ -1730,7 +1730,7 @@ s32 Balore_UpdateDeath(struct EwramData_EntityData *entity)
                 break;
             }
         }
-        entity->ext.balore.flags |= 4;
+        entity->ext.balore.flags |= BALORE_FLAG_DYING;
         entity->subState = BALORE_DEATH_FALL;
         entity->timer = 0x20;
         break;
@@ -1836,7 +1836,7 @@ void EnemyBaloreUpdate(struct EwramData_EntityData *entity)
         }
         break;
     }
-    entity->ext.balore.flags &= 0xFFFE;
+    entity->ext.balore.flags &= ~BALORE_FLAG_HIT;
     if (entity->state != BALORE_STATE_DEATH && Entity_IsInRect(entity, -8, 0, 0x100, 0xB0))
         Hit_CheckWithPlayer(&result, entity);
     Anim_StartIndexed(entity, sBaloreEyeAnimOffsets[(s8)entity->ext.balore.eyeAnim], 2, 0);
@@ -1877,7 +1877,7 @@ void BaloreDebris_Update(struct EwramData_EntityData *entity)
  * @brief B5F1C | Orbiting part of a boss (owner): spawn with the
  * parent graphics, fly out along angle index when the parent reaches state
  * 3, then circle it with a shrinking radius from state 4 and delete itself;
- * deleted at once when the parent enters state 10.
+ * deleted at once when the parent enters BALORE_INTRO_STATE_HIDE.
  */
 void BaloreIntroPiece_Update(struct EwramData_EntityData *entity)
 {
@@ -1962,7 +1962,7 @@ void BaloreIntroPiece_Update(struct EwramData_EntityData *entity)
  * @brief B60EC | Boss part next to BaloreIntroPiece_Update: appear with the
  * parent graphics, flash its palette slot (sBaloreIntroFlashPalettes) while counting down,
  * then jump up, fly sideways and delete itself after the animation ends;
- * deleted at once when the parent enters state 10.
+ * deleted at once when the parent enters BALORE_INTRO_STATE_HIDE.
  */
 void BaloreIntroPart_Update(struct EwramData_EntityData *entity)
 {
@@ -2447,16 +2447,16 @@ void BaloreIntro_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief B6AE8 | Hit: set bit 0 of flags; when killed (Enemy_TakeDamage)
- * also bit 1, Enemy_DropRewards, set palette, BALORE_STATE_DEATH and
+ * @brief B6AE8 | Hit: set BALORE_FLAG_HIT; when killed (Enemy_TakeDamage)
+ * also BALORE_FLAG_KILLED, Enemy_DropRewards, set palette, BALORE_STATE_DEATH and
  * Player_SetSelectedTarget(NULL).
  */
 void Balore_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
-    entity->ext.balore.flags |= 1;
+    entity->ext.balore.flags |= BALORE_FLAG_HIT;
     if (Enemy_TakeDamage(entity, attacker, hit))
     {
-        entity->ext.balore.flags |= 2;
+        entity->ext.balore.flags |= BALORE_FLAG_KILLED;
         Enemy_DropRewards(entity);
         entity->palette = entity->basePalette;
         entity->state = BALORE_STATE_DEATH;

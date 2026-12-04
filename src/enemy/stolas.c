@@ -176,7 +176,7 @@ void EnemyStolasUpdate(struct EwramData_EntityData *entity)
     box.h = 0x48;
     HitBox_SetAttack(entity, &box);
     HitBox_SetBody(entity, &box);
-    if (entity->ext.stolas.flags & 1)
+    if (entity->ext.stolas.flags & STOLAS_FLAG_HELD_FRAME)
     {
         Anim_Start(entity, (struct AnimScript *)&anim, 0, 1);
         anim.frame = entity->ext.stolas.heldFrame;
@@ -513,13 +513,13 @@ void Stolas_UpdateAttack(struct EwramData_EntityData *entity)
         Stolas_SpawnCastEffect(entity, entity->flipX ? 0xC0000 : -0xC0000, -0x2E0000);
         /* fall through */
     case STOLAS_ATTACK_CAST_HOLD:
-        entity->ext.stolas.flags |= 1;
+        entity->ext.stolas.flags |= STOLAS_FLAG_HELD_FRAME;
         entity->ext.stolas.heldFrame = 13;
         if (entity->timer++ > 59)
         {
             entity->timer = 0;
             entity->subState++;
-            entity->ext.stolas.flags = (u8)entity->ext.stolas.flags & 0xFE;
+            entity->ext.stolas.flags = (u8)entity->ext.stolas.flags & ~STOLAS_FLAG_HELD_FRAME;
             Anim_StartIndexed(entity, 2, 0, 0);
             Stolas_SpawnBeamSegment(entity, entity->ext.stolas.beamLength, 1);
             Stolas_SpawnBeamSegment(entity, entity->ext.stolas.beamLength, -31);
@@ -581,7 +581,7 @@ void Stolas_UpdateAttack(struct EwramData_EntityData *entity)
             entity->state = STOLAS_STATE_MOVE;
             entity->timer = 36;
             entity->subState = STOLAS_MOVE_STEP_A;
-            entity->ext.stolas.flags = (u8)entity->ext.stolas.flags & 0xFE;
+            entity->ext.stolas.flags = (u8)entity->ext.stolas.flags & ~STOLAS_FLAG_HELD_FRAME;
             Anim_StartIndexed(entity, 1, 0, 0);
             entity->ext.joint.pose = 1;
             Stolas_AttachJoint(entity, 1, 0, 0x14800, 0x80000);

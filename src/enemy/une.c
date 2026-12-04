@@ -50,8 +50,8 @@ enum {
 /**
  * @brief 74130 | Une update: unless UNE_STATE_SPAWNER (waiting for its parent), the on-
  * screen test (except while dying), hidden off screen (hidden) and
- * Entity_IsOutsideRoomMap starting the dying UNE_STATE_DEATH; states 0 / 1
- * (Une_UpdateGrow / Une_UpdateIdle), 2 blinks one frame then sets
+ * Entity_IsOutsideRoomMap starting the dying UNE_STATE_DEATH; UNE_STATE_GROW / _IDLE
+ * (Une_UpdateGrow / Une_UpdateIdle), UNE_STATE_DEATH blinks one frame then sets
  * deleteRequested and decrements the count of the parent (ENEMY_ID_UNE, counter
  * count), 3 finishes once its own count is zero, 4 animation only.
  */

@@ -99,9 +99,9 @@ void Nemesis_UpdatePositioning(struct EwramData_EntityData *entity)
     reachedX=0;
     reachedY=0;
     if (Entity_GetTargetDistanceX(entity)>0)
-        entity->ext.nemesis.flags|=2;
+        entity->ext.nemesis.flags|=NEMESIS_FLAG_TARGET_RIGHT;
     else
-        entity->ext.nemesis.flags&=~2;
+        entity->ext.nemesis.flags&=~NEMESIS_FLAG_TARGET_RIGHT;
     switch(entity->subState)
     {
         case NEMESIS_POSITION_START:
@@ -197,7 +197,7 @@ static inline void SetState(struct EwramData_EntityData *entity, u8 state)
 }
 
 /**
- * @brief Read the randomized attack sequence, coordinate partner state 2 with
+ * @brief Read the randomized attack sequence, coordinate partner NEMESIS_PARTNER_STATE_ATTACK with
  * angular transitions and dispatch the selected attack state.
  */
 void Nemesis_UpdateAttackSelection(struct EwramData_EntityData *entity)
@@ -222,7 +222,7 @@ void Nemesis_UpdateAttackSelection(struct EwramData_EntityData *entity)
     switch (entity->subState)
     {
         case 0:
-            if (!(entity->ext.nemesis.flags & 2))
+            if (!(entity->ext.nemesis.flags & NEMESIS_FLAG_TARGET_RIGHT))
             {
                 speed = -speed;
                 target = 0x10000 - target;
@@ -241,7 +241,7 @@ void Nemesis_UpdateAttackSelection(struct EwramData_EntityData *entity)
             break;
         case 2:
             target = 0x9800;
-            if (!(entity->ext.nemesis.flags & 2))
+            if (!(entity->ext.nemesis.flags & NEMESIS_FLAG_TARGET_RIGHT))
                 target = 0x6800;
             if (Angle_TurnTowards(&entity->ext.nemesis.angle, (u16)ABS(entity->ext.nemesis.turn << 4), (u16)target))
                 entity->subState++;
@@ -249,7 +249,7 @@ void Nemesis_UpdateAttackSelection(struct EwramData_EntityData *entity)
             break;
         case 3:
             target = 0x2800;
-            if (!(entity->ext.nemesis.flags & 2))
+            if (!(entity->ext.nemesis.flags & NEMESIS_FLAG_TARGET_RIGHT))
                 target = 0xD800;
             if (Angle_TurnTowards(&entity->ext.nemesis.angle, (u16)ABS(entity->ext.nemesis.turn << 4), (u16)target))
                 entity->subState++;
@@ -314,7 +314,7 @@ void Nemesis_UpdateTurningAttack(struct EwramData_EntityData *entity)
         entity->subState++;
     case NEMESIS_TURNING_ATTACK_NEXT_PASS:
         entity->ext.nemesis.turn = turn[3 - entity->ext.nemesis.attackStep];
-        if (!(entity->ext.nemesis.flags & 2))
+        if (!(entity->ext.nemesis.flags & NEMESIS_FLAG_TARGET_RIGHT))
             entity->ext.nemesis.turn = -GetTurn(entity);
         EntitySetVelocityFromAngle(entity, entity->ext.nemesis.angle + ANGLE_90, 0x10000);
         entity->timer = 0;
@@ -395,7 +395,7 @@ void Nemesis_UpdateScriptedAttack(struct EwramData_EntityData *entity)
     case NEMESIS_SCRIPTED_ATTACK_NEXT_STEP:
         frames = entity->timer = step->frames;
         dx = step->dx;
-        mirrored = entity->ext.nemesis.flags & 2;
+        mirrored = entity->ext.nemesis.flags & NEMESIS_FLAG_TARGET_RIGHT;
         if (mirrored)
             dx = -dx;
         dx <<= 16;
@@ -521,7 +521,7 @@ static inline s32 Mul(s32 a, s32 b)
 }
 
 /**
- * @brief Move along an arc while the partner reacts, then await partner state 0
+ * @brief Move along an arc while the partner reacts, then await partner NEMESIS_PARTNER_STATE_HIDDEN
  * and return to positioning or death according to health.
  */
 void Nemesis_UpdatePartnerFlight(struct EwramData_EntityData *entity)
@@ -539,15 +539,15 @@ void Nemesis_UpdatePartnerFlight(struct EwramData_EntityData *entity)
         entity->timer = 0;
         entity->ext.nemesis.phase = 0;
         if (gEwramData->playerState.player->posX.whole < entity->posX.whole)
-            entity->ext.nemesis.flags |= 8;
+            entity->ext.nemesis.flags |= NEMESIS_FLAG_PLAYER_LEFT;
         else
-            entity->ext.nemesis.flags &= ~8;
+            entity->ext.nemesis.flags &= ~NEMESIS_FLAG_PLAYER_LEFT;
         entity->subState++;
     case 1:
         angle = 0xD000;
         speedX = 0x20000;
         t = entity->ext.nemesis.phase;
-        if (!(entity->ext.nemesis.flags & 8))
+        if (!(entity->ext.nemesis.flags & NEMESIS_FLAG_PLAYER_LEFT))
             speedX = -speedX;
         entity->posX.whole += FixMul(speedX, Cos(angle));
         entity->posY.whole += FixMulR(speedY, Sin(angle)) + Mul(t, 0xF00);
@@ -577,7 +577,7 @@ void Nemesis_UpdatePartnerFlight(struct EwramData_EntityData *entity)
         break;
     }
     if ((s16)entity->hp <= 0)
-        entity->ext.nemesis.flags |= 0x20;
+        entity->ext.nemesis.flags |= NEMESIS_FLAG_DEAD;
 }
 
 /**
@@ -844,9 +844,9 @@ void Nemesis_DeleteAfterimages(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Empty state-7 handler. Its gameplay purpose remains unresolved.
+ * @brief Bestiary preview (NEMESIS_STATE_PREVIEW): Nemesis does nothing.
  */
-void Nemesis_UpdateState7(struct EwramData_EntityData *entity)
+void Nemesis_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 {
 }
 

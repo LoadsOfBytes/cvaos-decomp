@@ -272,7 +272,7 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
         }
         if ((s8)--e->timer <= 0)
         {
-            e->ext.inputChallengePlatform.flags |= 1;
+            e->ext.inputChallengePlatform.flags |= INPUT_CHALLENGE_PLATFORM_FLAG_DEQUEUED;
             e->timer = 0x28;
             e->subState++;
         }
@@ -364,7 +364,7 @@ void InputChallengePlatformUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
 
-    if (!(entity->ext.inputChallengePlatform.flags & 1))
+    if (!(entity->ext.inputChallengePlatform.flags & INPUT_CHALLENGE_PLATFORM_FLAG_DEQUEUED))
         Player_QueueEntity(entity, 1);
     if (entity->state == 0)
         InputChallengePlatform_UpdateState(entity);

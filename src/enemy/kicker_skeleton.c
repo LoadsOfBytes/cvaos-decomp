@@ -90,7 +90,7 @@ void KickerSkeleton_UpdateKick(struct EwramData_EntityData *entity)
         Afterimage_Create(entity, 0x30, 6, 0x10);
         entity->ext.kickerSkeleton.speed = 0x28000;
         entity->velY.whole = Q16(3);
-        entity->ext.kickerSkeleton.flags |= 1;
+        entity->ext.kickerSkeleton.flags |= KICKER_SKELETON_FLAG_KICKING;
         PlaySong(SE_DASH);
         entity->subState = KICKER_SKELETON_KICK_DIVE;
         break;
@@ -99,7 +99,7 @@ void KickerSkeleton_UpdateKick(struct EwramData_EntityData *entity)
         if (flags & 8)
         {
             Anim_StartIndexed(entity, 3, 0, 0);
-            entity->ext.kickerSkeleton.flags &= ~1;
+            entity->ext.kickerSkeleton.flags &= ~KICKER_SKELETON_FLAG_KICKING;
             PlaySong(0x127);
             entity->subState = KICKER_SKELETON_KICK_BRAKE;
         }

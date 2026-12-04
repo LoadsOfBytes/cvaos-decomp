@@ -623,7 +623,7 @@ void HarpyWavyFeather_Update(struct EwramData_EntityData *entity)
 /**
  * @brief 76244 | Activate box slot 8 with HarpyFeather_DamagePlayerOnContact /
  * HarpyFeather_OnHit and set both boxes to the bytes of 0x0606FDFD (x -3, y -3,
- * w 6, h 6 - not a ROM address); clear flags bits 2 and 1.
+ * w 6, h 6 - not a ROM address); clear HIT_NO_DAMAGE and HIT_NO_ATTACK.
  */
 void HarpyFeather_EnableHitBoxes(struct EwramData_EntityData *entity)
 {

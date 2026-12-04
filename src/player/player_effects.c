@@ -612,7 +612,7 @@ static inline s32 OverlapBelow(struct EwramData_EntityData *block)
         {
             s32 overlap;
 
-            other->ext.pushBlock.flags |= 4;
+            other->ext.pushBlock.flags |= PUSH_BLOCK_FLAG_CARRYING;
             overlap = dy - 0x200000;
             if (push > overlap)
                 push = overlap;
@@ -655,20 +655,20 @@ void PushBlock_Update(struct EwramData_EntityData *block)
         if (Collision_GetPushLeft(roomX + 0x1E, roomY - 0x10) != 0)
         {
             if (dx > -0x190000 && dx < 0)
-                block->ext.pushBlock.flags |= 1;
+                block->ext.pushBlock.flags |= PUSH_BLOCK_FLAG_PUSHED_LEFT;
         }
         else if (Collision_GetPushRight(roomX - 0x1E, roomY - 0x10) != 0)
         {
             if (dx > 0 && dx < 0x190000)
-                block->ext.pushBlock.flags |= 2;
+                block->ext.pushBlock.flags |= PUSH_BLOCK_FLAG_PUSHED_RIGHT;
         }
     }
 
-    if (!(block->ext.pushBlock.flags & 0xC))
+    if (!(block->ext.pushBlock.flags & (PUSH_BLOCK_FLAG_CARRYING | PUSH_BLOCK_FLAG_FALLING)))
     {
-        if (block->ext.pushBlock.flags & 1)
+        if (block->ext.pushBlock.flags & PUSH_BLOCK_FLAG_PUSHED_LEFT)
             block->posX.whole -= 0x8000;
-        if (block->ext.pushBlock.flags & 2)
+        if (block->ext.pushBlock.flags & PUSH_BLOCK_FLAG_PUSHED_RIGHT)
             block->posX.whole += 0x8000;
     }
 
@@ -677,7 +677,7 @@ void PushBlock_Update(struct EwramData_EntityData *block)
         block->velY.whole = Q16(6);
     block->posY.whole += block->velY.whole;
 
-    if (block->ext.pushBlock.flags & 1)
+    if (block->ext.pushBlock.flags & PUSH_BLOCK_FLAG_PUSHED_LEFT)
     {
         push = OverlapLeft(block);
         if (push != 0)
@@ -696,7 +696,7 @@ void PushBlock_Update(struct EwramData_EntityData *block)
             block->posX.part16.integer += push;
         }
     }
-    if (block->ext.pushBlock.flags & 2)
+    if (block->ext.pushBlock.flags & PUSH_BLOCK_FLAG_PUSHED_RIGHT)
     {
         push = OverlapRight(block);
         if (push != 0)
@@ -753,31 +753,31 @@ void PushBlock_Update(struct EwramData_EntityData *block)
     if (falling)
     {
         block->accelY.whole = Q16(0.125);
-        block->ext.pushBlock.flags |= 8;
+        block->ext.pushBlock.flags |= PUSH_BLOCK_FLAG_FALLING;
     }
     else
     {
-        if (block->ext.pushBlock.flags & 8)
+        if (block->ext.pushBlock.flags & PUSH_BLOCK_FLAG_FALLING)
             PlaySong(0x14D);
-        block->ext.pushBlock.flags &= ~8;
+        block->ext.pushBlock.flags &= ~PUSH_BLOCK_FLAG_FALLING;
     }
 
     if (startX != block->posX.whole)
     {
-        if (!(block->ext.pushBlock.flags & 0x10))
+        if (!(block->ext.pushBlock.flags & PUSH_BLOCK_FLAG_SCRAPE_SOUND))
         {
             Sound_PlayTracked(0x136);
-            block->ext.pushBlock.flags |= 0x10;
+            block->ext.pushBlock.flags |= PUSH_BLOCK_FLAG_SCRAPE_SOUND;
         }
     }
     else
     {
-        if (block->ext.pushBlock.flags & 0x10)
+        if (block->ext.pushBlock.flags & PUSH_BLOCK_FLAG_SCRAPE_SOUND)
             Sound_StopTracked(0x136);
-        block->ext.pushBlock.flags &= ~0x10;
+        block->ext.pushBlock.flags &= ~PUSH_BLOCK_FLAG_SCRAPE_SOUND;
     }
 
-    block->ext.pushBlock.flags &= ~7;
+    block->ext.pushBlock.flags &= ~(PUSH_BLOCK_FLAG_PUSHED_LEFT | PUSH_BLOCK_FLAG_PUSHED_RIGHT | PUSH_BLOCK_FLAG_CARRYING);
     block->roomActive = 1;
 }
 
@@ -961,7 +961,7 @@ static inline s32 PushBlockGroup_WallRightCorrectionInline(struct EwramData_Enti
     }
     if ((pushing) && (nearest != NULL))
     {
-        nearest->ext.pushBlock.flags |= 2;
+        nearest->ext.pushBlock.flags |= PUSH_BLOCK_FLAG_PUSHED_RIGHT;
     }
 
     return (correction < 0) ? (s16)(-(-correction >> 0x10)) : (s16)(correction >> 0x10);
@@ -1039,7 +1039,7 @@ static inline s32 PushBlockGroup_WallLeftCorrectionInline(struct EwramData_Entit
     }
     if ((pushing) && (nearest != NULL))
     {
-        nearest->ext.pushBlock.flags |= 1;
+        nearest->ext.pushBlock.flags |= PUSH_BLOCK_FLAG_PUSHED_LEFT;
     }
 
     return (correction < 0) ? (s16)(-(-correction >> 0x10)) : (s16)(correction >> 0x10);

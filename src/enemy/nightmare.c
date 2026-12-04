@@ -221,7 +221,7 @@ void EnemyNightmareUpdate(struct EwramData_EntityData *entity)
     entity->ext.nightmare.roomX = GetEntityRoomXPositionInteger(entity);
     entity->ext.nightmare.roomY = GetEntityRoomYPositionInteger(entity);
     Entity_HideAboveY(entity, -0x20);
-    if (!(entity->enemyFlags & 2))
+    if (!(entity->enemyFlags & ENEMY_FLAG_DEFEATED))
     {
         if (!Entity_IsInRect(entity, -0x100, -0x60, 0x2F0, 0x160)) return;
         Player_TrackEntity(entity);

@@ -90,9 +90,8 @@ enum {
 /**
  * @brief 72768 | Manticore update (pattern of EnemyKillerFishUpdate): wake when
  * on screen (Player_TrackEntity), hidden more than 0x20 px above or
- * 0xF0 px below the screen, states 0 / 1 (Manticore_UpdateWalk /
- * Manticore_UpdateAttack), 2 dying (Enemy_UpdateFragmentDeath), 3 animation
- * only; contact tests for itself and its tail part (tailTip) except while
+ * 0xF0 px below the screen, MANTICORE_STATE_WALK / _ATTACK (Manticore_UpdateWalk /
+ * Manticore_UpdateAttack), _FRAGMENT_DEATH (Enemy_UpdateFragmentDeath), _ANIM_ONLY; contact tests for itself and its tail part (tailTip) except while
  * dying.
  */
 void EnemyManticoreUpdate(struct EwramData_EntityData *entity)

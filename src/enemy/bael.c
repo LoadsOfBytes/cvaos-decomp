@@ -39,7 +39,7 @@ void Bael_SpawnChargeEffect(u16 x, u16 y, u8 kind, u32 flip);
  * (implicit int): the arguments are not narrowed. */
 extern void Bael_SpawnChargeEffectWide(s32 x, s32 y, s32 kind, s32 flip) asm("Bael_SpawnChargeEffect");
 s32 Bael_OffsetBySign(s32 value,s32 step);
-void Bael_UpdateState4Rotation(struct EwramData_EntityData *entity);
+void Bael_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
 void Bael_UpdateEntry(struct EwramData_EntityData *entity);
 s32 Bael_CheckCleanup(struct EwramData_EntityData *entity);
 
@@ -130,10 +130,10 @@ void Buer_UpdateEntry(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Move upward 32 pixels once and rotate frame 0 by 0x100 per tick. The
- * gameplay purpose of state 4 remains unresolved.
+ * @brief Move upward 32 pixels once and rotate frame 0 by 0x100 per tick.
+ * Bestiary preview (BUER_STATE_PREVIEW).
  */
-void Buer_UpdateState4Rotation(struct EwramData_EntityData *entity)
+void Buer_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
@@ -166,8 +166,8 @@ void Buer_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Apply damage; on death drop rewards and enter BUER_STATE_DEATH. A hit in state
- * 2/substate 0 advances to substate 1.
+ * @brief Apply damage; on death drop rewards and enter BUER_STATE_DEATH. A hit in
+ * BUER_STATE_ACTIVE / BUER_ACTIVE_PATROL advances to BUER_ACTIVE_CHARGE.
  */
 void Buer_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -829,7 +829,7 @@ void EnemyBaelUpdate(struct EwramData_EntityData *entity)
     struct HitResult result;
     if (entity->state == BAEL_STATE_PREVIEW)
     {
-        Bael_UpdateState4Rotation(entity);
+        Bael_UpdateBestiaryPreview(entity);
         return;
     }
     if (entity->state == BAEL_STATE_DEATH)
@@ -888,10 +888,10 @@ void Bael_UpdateEntry(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Move upward 32 pixels once and rotate frame 0 by 0x100 per tick. The
- * gameplay purpose of state 4 remains unresolved.
+ * @brief Move upward 32 pixels once and rotate frame 0 by 0x100 per tick.
+ * Bestiary preview (BAEL_STATE_PREVIEW).
  */
-void Bael_UpdateState4Rotation(struct EwramData_EntityData *entity)
+void Bael_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
@@ -924,8 +924,8 @@ void Bael_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Apply damage; on death drop rewards and enter state BAEL_STATE_DEATH. A hit in state
- * 2/substate 0 advances to substate 1.
+ * @brief Apply damage; on death drop rewards and enter state BAEL_STATE_DEATH. A hit in
+ * BAEL_STATE_ACTIVE / BAEL_ACTIVE_PATROL advances to BAEL_ACTIVE_CHARGE.
  */
 void Bael_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {

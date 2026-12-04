@@ -248,7 +248,7 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
     s32 zero;
     u8 t;
 
-    if (entity->state >= DEATH_WEAPON_STATE_FOLLOW && entity->state <= DEATH_WEAPON_STATE_CATCH && (owner->enemyFlags & 2))
+    if (entity->state >= DEATH_WEAPON_STATE_FOLLOW && entity->state <= DEATH_WEAPON_STATE_CATCH && (owner->enemyFlags & ENEMY_FLAG_DEFEATED))
     {
         Sound_StopTracked(0x105);
         entity->attack = 0x28;
@@ -320,7 +320,7 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
         break;
     case DEATH_WEAPON_STATE_FOLLOW:
     {
-        u32 flags = (u16)(owner->ext.death.flags & 8);
+        u32 flags = (u16)(owner->ext.death.flags & DEATH_FLAG_WEAPON_THROWN);
         if (flags)
         {
             entity->attack = 0x41;
@@ -340,7 +340,7 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
             entity->state = DEATH_WEAPON_STATE_THROWN;
             break;
         }
-        if (owner->ext.death.flags & 0x10)
+        if (owner->ext.death.flags & DEATH_FLAG_WALL_ATTACK)
         {
             entity->attack = 0x46;
             entity->hidden = 0;
@@ -370,7 +370,7 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
         entity->ext.deathWeapon.angle += entity->ext.deathWeapon.spin;
         if (!(entity->subState & 0x1F))
             PlaySong(0x135);
-        if (owner->ext.death.flags & 4)
+        if (owner->ext.death.flags & DEATH_FLAG_WEAPON_ATTACK)
             entity->state = DEATH_WEAPON_STATE_RETURN;
         break;
     case DEATH_WEAPON_STATE_RETURN:
@@ -386,7 +386,7 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
             zero = entity->posX.whole - owner->posX.whole;
         if (zero > 0x1FFFF)
             break;
-        owner->ext.death.flags &= ~0xC;
+        owner->ext.death.flags &= ~(DEATH_FLAG_WEAPON_ATTACK | DEATH_FLAG_WEAPON_THROWN);
         entity->timer = 0x34;
         entity->state = DEATH_WEAPON_STATE_CATCH;
         break;
@@ -410,7 +410,7 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
     case DEATH_WEAPON_STATE_WALL_TRAVERSAL:
         if (DeathWeapon_UpdateWallTraversal(entity, owner))
         {
-            owner->ext.death.flags &= ~0x10;
+            owner->ext.death.flags &= ~DEATH_FLAG_WALL_ATTACK;
             entity->state = DEATH_WEAPON_STATE_FOLLOW;
         }
         break;
@@ -613,7 +613,7 @@ void DeathIntroEffect_Update(struct EwramData_EntityData *entity)
                 entity->posX.whole = entity->velX.whole - bg->xPos.whole / 2;
                 entity->posY.whole = entity->velY.whole - bg->yPos.whole / 2;
             }
-            if (owner->ext.death.flags & 0x20)
+            if (owner->ext.death.flags & DEATH_FLAG_INTRO_DONE)
             {
                 entity->timer = 0x30;
                 entity->state = DEATH_INTRO_EFFECT_STATE_DELAY;
@@ -805,7 +805,7 @@ void DeathFloatingWeapon_Update(struct EwramData_EntityData *entity)
         break;
     }
     case DEATH_FLOATING_WEAPON_STATE_WAIT_SIGNAL:
-        if (parent->ext.death.flags & 0x20)
+        if (parent->ext.death.flags & DEATH_FLAG_INTRO_DONE)
         {
             entity->state = DEATH_FLOATING_WEAPON_STATE_MOVE_OUT;
             entity->ext.deathFloatingWeapon.timer = 0x20;
@@ -847,8 +847,8 @@ void DeathFloatingWeapon_Update(struct EwramData_EntityData *entity)
 
         s32 off, y0;
         s32 tx, ty;
-        if (!(parent->ext.death.flags & 0x40) && (s16)entity->hp <= 0x4AF)
-            parent->ext.death.flags |= 0x40;
+        if (!(parent->ext.death.flags & DEATH_FLAG_WEAPON_DAMAGED) && (s16)entity->hp <= 0x4AF)
+            parent->ext.death.flags |= DEATH_FLAG_WEAPON_DAMAGED;
         off = 0x200000;
         {
             s32 px = gEwramData->playerState.player->posX.whole;
@@ -859,7 +859,7 @@ void DeathFloatingWeapon_Update(struct EwramData_EntityData *entity)
         ty = parent->posY.whole - 0x200000;
         MOVE_TO_A(off, y0, tx, ty, 4, ANGLE3);
         entity->ext.deathWeapon.angle += (entity->velX.whole + entity->velY.whole) / 256;
-        if (parent->ext.death.flags & 4)
+        if (parent->ext.death.flags & DEATH_FLAG_WEAPON_ATTACK)
         {
             entity->state = DEATH_FLOATING_WEAPON_STATE_SPIN;
             entity->ext.deathFloatingWeapon.timer = 0x40;
@@ -953,14 +953,14 @@ void DeathFloatingWeapon_Update(struct EwramData_EntityData *entity)
         HitBox_SetAttackRaw(entity, BOX(sx, sy));
     }
     entity->timer++;
-    if (!(entity->enemyFlags & 2))
+    if (!(entity->enemyFlags & ENEMY_FLAG_DEFEATED))
     {
         Enemy_UpdateHitFlash(entity);
         Hit_CheckWithPlayer(&res, entity);
         return;
     }
     PlaySong(SE_ENEMY_DEATH);
-    parent->ext.death.flags |= 1;
+    parent->ext.death.flags |= DEATH_FLAG_WEAPON_DESTROYED;
     entity->state = DEATH_FLOATING_WEAPON_STATE_DESTROYED;
     entity->timer = 0;
 }
@@ -1040,7 +1040,7 @@ void DeathBlade_Update(struct EwramData_EntityData *entity)
         Hit_CheckWithPlayer(&res, entity);
         if ((s16)entity->hp == 0)
             entity->state = DEATH_BLADE_STATE_BREAK;
-        if (parent->ext.death.flags & 1)
+        if (parent->ext.death.flags & DEATH_FLAG_WEAPON_DESTROYED)
             entity->state = DEATH_BLADE_STATE_BREAK;
         break;
     case DEATH_BLADE_STATE_BREAK:
@@ -1359,7 +1359,7 @@ void Death_UpdateIntro(struct EwramData_EntityData *entity)
         Game_SetMenusEnabled(0);
         if ((s16)(ew = gEwramData)->playerState.player->posX.part16.integer + (s16)((&ew->bgInfo[1]))->xPos.part16.integer > 0xC0)
             break;
-        entity->ext.death.flags |= 0x20;
+        entity->ext.death.flags |= DEATH_FLAG_INTRO_DONE;
         entity->ext.deathFloatingWeapon.timer = 0x60;
         entity->subState = DEATH_INTRO_DELAY;
         break;
@@ -1450,7 +1450,7 @@ void Death_UpdateFirstPhase(struct EwramData_EntityData *e)
         EntityAccelerateAndMove(e, 0x10000);
         if ((++e->ext.deathFloatingWeapon.timer & 0xFF) != 0)
             break;
-        if ((e->ext.death.flags & 0x40) && (RandomNumberGenerator() & 7))
+        if ((e->ext.death.flags & DEATH_FLAG_WEAPON_DAMAGED) && (RandomNumberGenerator() & 7))
         {
             e->subState = DEATH_FIRST_PHASE_BLADE_START;
             Anim_StartIndexed(e, 3, 2, 0);
@@ -1459,7 +1459,7 @@ void Death_UpdateFirstPhase(struct EwramData_EntityData *e)
         e->subState = DEATH_FIRST_PHASE_WEAPON_COMMAND;
         e->stage = 0;
         Anim_StartIndexed(e, sDeathFirstPhaseAnims[0], 2, 0);
-        e->ext.death.flags |= 4;
+        e->ext.death.flags |= DEATH_FLAG_WEAPON_ATTACK;
         break;
     case DEATH_FIRST_PHASE_BLADE_START:
         e->accelX.whole = 0;
@@ -1532,7 +1532,7 @@ void Death_UpdateFirstPhase(struct EwramData_EntityData *e)
             break;
         }
         Anim_StartIndexed(e, sDeathFirstPhaseAnims[e->stage], 2, 0);
-        e->ext.death.flags &= ~4;
+        e->ext.death.flags &= ~DEATH_FLAG_WEAPON_ATTACK;
         break;
     }
     {
@@ -1541,7 +1541,7 @@ void Death_UpdateFirstPhase(struct EwramData_EntityData *e)
         if (!(t & (gEwramData->gameState.difficultyMode == 0 ? 0x7F : 0x3F)))
             Death_CreateHelper(e, DeathBlade_Update);
     }
-    if (e->ext.death.flags & 1)
+    if (e->ext.death.flags & DEATH_FLAG_WEAPON_DESTROYED)
     {
         e->state = DEATH_STATE_WEAPON_TRANSITION;
         e->stage = 0;
@@ -1917,7 +1917,7 @@ void Death_UpdateThrowAttack(struct EwramData_EntityData *entity)
         if (MoveToward3(entity, tx, ty) <= 0x3FFF)
         {
             Anim_StartIndexed(entity, 0x19, 2, 0);
-            entity->ext.death.flags |= 8;
+            entity->ext.death.flags |= DEATH_FLAG_WEAPON_THROWN;
             entity->subState = DEATH_THROW_THROW;
         }
         break;
@@ -1926,14 +1926,14 @@ void Death_UpdateThrowAttack(struct EwramData_EntityData *entity)
         if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             Anim_StartIndexed(entity, 0x1A, 2, 0);
-            entity->ext.death.flags |= 0x84;
+            entity->ext.death.flags |= DEATH_FLAG_WEAPON_ATTACK | DEATH_FLAG_HIDE_OVERLAY;
             entity->subState = DEATH_THROW_WAIT_RETURN;
         }
         break;
     case DEATH_THROW_WAIT_RETURN:
-        if (!(entity->ext.death.flags & 4))
+        if (!(entity->ext.death.flags & DEATH_FLAG_WEAPON_ATTACK))
         {
-            entity->ext.death.flags &= 0xFF7F;
+            entity->ext.death.flags &= ~DEATH_FLAG_HIDE_OVERLAY;
             entity->flipX = 0;
             Anim_StartIndexed(entity, 0x19, 2, 0);
             entity->subState = DEATH_THROW_RECOVER;
@@ -1962,7 +1962,7 @@ void Death_UpdateWallAttack(struct EwramData_EntityData *entity)
     {
     case DEATH_WALL_START:
         Anim_StartIndexed(entity, 0x19, 2, 0);
-        entity->ext.death.flags |= 0x10;
+        entity->ext.death.flags |= DEATH_FLAG_WALL_ATTACK;
         entity->subState = DEATH_WALL_ANIMATE;
         break;
     case DEATH_WALL_ANIMATE:
@@ -1970,7 +1970,7 @@ void Death_UpdateWallAttack(struct EwramData_EntityData *entity)
             entity->subState = DEATH_WALL_WAIT_WEAPON;
         break;
     case DEATH_WALL_WAIT_WEAPON:
-        if (!(entity->ext.death.flags & 0x10))
+        if (!(entity->ext.death.flags & DEATH_FLAG_WALL_ATTACK))
         {
             Anim_StartIndexed(entity, 7, 2, 1);
             entity->state = DEATH_STATE_HOVER;
@@ -2123,7 +2123,7 @@ void EnemyDeathCreate(struct EwramData_EntityData *entity)
  */
 void Death_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
-    entity->ext.death.flags |= 2;
+    entity->ext.death.flags |= DEATH_FLAG_HIT;
     if (Enemy_TakeDamage(entity, attacker, hit))
     {
         Enemy_DropRewards(entity);
@@ -2143,7 +2143,7 @@ void DeathFloatingWeapon_OnHit(struct EwramData_EntityData *entity, s32 attacker
 {
     if (Enemy_TakeDamage(entity, attacker, hit))
     {
-        entity->enemyFlags |= 2;
+        entity->enemyFlags |= ENEMY_FLAG_DEFEATED;
         entity->palette = entity->basePalette;
     }
 }
@@ -2200,7 +2200,7 @@ void DeathFloatingWeaponHitBox_OnHit(struct EwramData_EntityData *entity, s32 at
 
     if (Enemy_TakeDamage(weapon, attacker, hit))
     {
-        weapon->enemyFlags |= 2;
+        weapon->enemyFlags |= ENEMY_FLAG_DEFEATED;
         weapon->palette = weapon->basePalette;
     }
 }
@@ -2226,7 +2226,7 @@ void EnemyDeathUpdate(struct EwramData_EntityData *entity)
         break;
     case DEATH_STATE_ANIM_ONLY: Anim_Update(entity); return;
     }
-    if (!(entity->enemyFlags & 2))
+    if (!(entity->enemyFlags & ENEMY_FLAG_DEFEATED))
     {
         Enemy_UpdateHitFlash(entity);
         Hit_CheckWithPlayer(&result, entity);

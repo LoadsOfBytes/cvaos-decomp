@@ -126,8 +126,8 @@ enum {
 
 /**
  * @brief 7E35C | Golem update (as EnemyGreatArmorUpdate): skipped off screen
- * unless dying; states 0 / 1 (Golem_UpdateMovement / Golem_UpdateAttack), 2
- * dying: dust every 4th frame within +-20 px (Effect_SpawnRisingParticle),
+ * unless dying; GOLEM_STATE_MOVEMENT / _ATTACK (Golem_UpdateMovement / Golem_UpdateAttack),
+ * GOLEM_STATE_DEATH: dust every 4th frame within +-20 px (Effect_SpawnRisingParticle),
  * frees the parts (Heap_Free) when done, 3 Golem_UpdateBestiaryPreview; the 16
  * px hit box follows part 4 (mirrored by flipX).
  */
@@ -623,7 +623,7 @@ void Golem_UpdateMovement(struct EwramData_EntityData *entity)
     }
 }
 
-/* Golem attack state machine (state == 1): overhead punches (states 0-17), ground smashes with rocks
+/* Golem attack state machine (GOLEM_STATE_ATTACK): overhead punches (substates 0-17), ground smashes with rocks
    (20-35) and the repeated jab (40-56). */
 
 #define STATE entity->subState

@@ -445,7 +445,7 @@ void Werewolf_SpawnShockwave(struct EwramData_EntityData *entity, s32 offsetX)
 }
 
 /**
- * @brief 6F678 | Effect: states 0 / 1 go to 2; WEREWOLF_SHOCKWAVE_STATE_ACTIVE runs Hit_CheckWithPlayer
+ * @brief 6F678 | Effect: WEREWOLF_SHOCKWAVE_STATE_INIT / _INIT_2 go to _ACTIVE; WEREWOLF_SHOCKWAVE_STATE_ACTIVE runs Hit_CheckWithPlayer
  * while animStep is 1..5 and animates until the end (WEREWOLF_SHOCKWAVE_STATE_DELETE); WEREWOLF_SHOCKWAVE_STATE_DELETE sets
  * deleteRequested.
  */
@@ -490,8 +490,8 @@ u8 WerewolfShockwave_LoadGraphics(struct EwramData_EntityData *entity)
 
 /**
  * @brief 6F71C | Box slot 8 with WerewolfShockwave_DamagePlayerOnContact and
- * the box 0x1810E8F8 (x -8, y -24, w 16, h 24 - not a ROM address); clear flags
- * bit 1, set bit 2.
+ * the box 0x1810E8F8 (x -8, y -24, w 16, h 24 - not a ROM address); clear
+ * HIT_NO_ATTACK, set HIT_NO_DAMAGE.
  */
 void WerewolfShockwave_EnableHitBoxes(struct EwramData_EntityData *entity)
 {

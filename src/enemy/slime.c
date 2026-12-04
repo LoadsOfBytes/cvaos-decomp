@@ -321,15 +321,15 @@ void Slime_UpdateCrawl(struct EwramData_EntityData *entity)
     u16 normalX;
     u16 normalY;
     s32 lostGround;
-    if (entity->ext.slime.flags & 1)
+    if (entity->ext.slime.flags & SLIME_FLAG_HIT)
     {
-        entity->ext.slime.flags = (entity->ext.slime.flags & ~1) | 2;
+        entity->ext.slime.flags = (entity->ext.slime.flags & ~SLIME_FLAG_HIT) | SLIME_FLAG_HURT_ANIM;
         Anim_StartIndexed(entity, 4, 0, 0);
         Slime_SpawnParticles(entity, 4, 0, -0x18000);
     }
-    if ((entity->ext.slime.flags & 2) && (entity->animFlags & ANIM_FLAG_FINISHED))
+    if ((entity->ext.slime.flags & SLIME_FLAG_HURT_ANIM) && (entity->animFlags & ANIM_FLAG_FINISHED))
     {
-        entity->ext.slime.flags &= ~2;
+        entity->ext.slime.flags &= ~SLIME_FLAG_HURT_ANIM;
         Anim_StartIndexed(entity, 0, 0, 1);
     }
     switch (entity->subState)
@@ -502,7 +502,7 @@ void Slime_UpdateDetach(struct EwramData_EntityData *entity)
     case SLIME_DETACH_PEEL_OFF:
         if (!(entity->animFlags & ANIM_FLAG_FINISHED)) break;
         Anim_StartIndexed(entity, 2, 0, 1);
-        entity->ext.slime.flags |= 4;
+        entity->ext.slime.flags |= SLIME_FLAG_FALLING;
         switch (entity->stage)
         {
         case 2:
@@ -558,7 +558,7 @@ void Slime_UpdateDetach(struct EwramData_EntityData *entity)
     case SLIME_DETACH_LAND:
         PlaySong(0x163);
         entity->ext.slime.angle = sSlimeSurfaceTurnTargets[entity->stage];
-        entity->ext.slime.flags &= ~4;
+        entity->ext.slime.flags &= ~SLIME_FLAG_FALLING;
         Slime_UpdateSurfaceSupport(entity, 0x4000);
         Anim_StartIndexed(entity, 3, 0, 0);
         entity->subState = SLIME_DETACH_RECOVER;
@@ -595,7 +595,7 @@ s32 Slime_UpdateDeath(struct EwramData_EntityData *entity)
     case SLIME_DEATH_START:
         PlaySong(SE_ENEMY_DEATH_SOFT);
         Anim_StartIndexed(entity, 0, 0, 1);
-        if (entity->ext.slime.flags & 4)
+        if (entity->ext.slime.flags & SLIME_FLAG_FALLING)
         {
             entity->accelY.whole = Q16(0.125);
             entity->ext.slime.angle = 0;
@@ -603,11 +603,11 @@ s32 Slime_UpdateDeath(struct EwramData_EntityData *entity)
         entity->subState = SLIME_DEATH_SHRINK;
         /* fall through */
     case SLIME_DEATH_SHRINK:
-        if (entity->ext.slime.flags & 4)
+        if (entity->ext.slime.flags & SLIME_FLAG_FALLING)
         {
             if (Entity_Walk(entity, entity->ext.slime.speed, sSlimeWalkProfile, 0x22) & 8)
             {
-                entity->ext.slime.flags &= ~4;
+                entity->ext.slime.flags &= ~SLIME_FLAG_FALLING;
                 entity->ext.slime.speed = 0;
                 {
                     s32 correction = (0x10000 - entity->ext.slime.scaleY) >> 8;
@@ -751,7 +751,7 @@ void Slime_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  */
 void Slime_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
-    entity->ext.slime.flags |= 1;
+    entity->ext.slime.flags |= SLIME_FLAG_HIT;
     if (Enemy_TakeDamage(entity, attacker, hit))
     {
         Enemy_DropRewards(entity);

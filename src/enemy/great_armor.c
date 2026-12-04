@@ -1488,7 +1488,7 @@ void GreatArmor_SpawnParticle(s32 x, s32 y, s32 velocityX, s32 velocityY, s32 la
     child->velY.whole = velocityY;
     child->spriteLayer = layer;
     child->timer = 0;
-    child->ext.particle.flags = 3;
+    child->ext.particle.flags = PARTICLE_FLAG_DAMP_X | PARTICLE_FLAG_DAMP_Y;
     gfx = ObjGfx_Find(sCommonObjectGfx);
     Sprite_Attach(child, sCommonObjectSpriteSheet, gfx, 7);
     Anim_StartIndexed(child, 0xF, 0, 0);

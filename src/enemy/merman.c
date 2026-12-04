@@ -569,7 +569,7 @@ void Merman_SpawnShot(struct EwramData_EntityData *parent)
 /**
  * @brief 7171C | Activate box slot 0xA with MermanShot_DamagePlayerOnContact /
  * MermanShot_OnHit and set both boxes to the bytes of 0x0810FCF8 (x -8, y -4, w
- * 16, h 8 - not a ROM address); clear flags bits 1 and 2.
+ * 16, h 8 - not a ROM address); clear HIT_NO_ATTACK and HIT_NO_DAMAGE.
  */
 void MermanShot_EnableHitBoxes(struct EwramData_EntityData *entity)
 {

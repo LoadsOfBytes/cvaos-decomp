@@ -166,6 +166,15 @@ struct PushBlockWork {
     /* 0x4FC */ u32 flags;
 };
 
+/* Bits of PushBlockWork.flags. */
+enum {
+    PUSH_BLOCK_FLAG_PUSHED_LEFT  = 1, /* pushed from the left this frame */
+    PUSH_BLOCK_FLAG_PUSHED_RIGHT = 2, /* pushed from the right this frame */
+    PUSH_BLOCK_FLAG_CARRYING     = 4, /* carrying a block */
+    PUSH_BLOCK_FLAG_FALLING      = 8, /* falling */
+    PUSH_BLOCK_FLAG_SCRAPE_SOUND = 0x10, /* scraping sound playing */
+};
+
 /* Needles: bob phase of the floating variant (spawn parameter 0 nonzero;
  * random start, +0x400 per frame).
  */
@@ -210,6 +219,11 @@ struct KickerSkeletonWork {
     /* 0x504 */ s32 hitSide;
 };
 
+/* Bits of KickerSkeletonWork.flags. */
+enum {
+    KICKER_SKELETON_FLAG_KICKING = 1, /* kicking (stronger contact damage with knockback) */
+};
+
 /* Mimic (EnemyMimic*, Mimic_*): per-frame flags (bit 0 = no contact damage,
  * bit 1 = show the held frame of sMimicAnimation) and the held frame. Its
  * trigger (MimicTrigger_*) links back to it through trigger owner.
@@ -218,6 +232,12 @@ struct MimicWork {
     /* 0x4F4 */ u8 pad_4F4[0x4FC - 0x4F4];
     /* 0x4FC */ s8 flags;
     /* 0x4FD */ u8 heldFrame;
+};
+
+/* Bits of MimicWork.flags. */
+enum {
+    MIMIC_FLAG_NO_CONTACT = 1, /* no contact damage */
+    MIMIC_FLAG_HELD_FRAME = 2, /* show the held frame of sMimicAnimation */
 };
 
 /* Mimic (EnemyMimic*, Mimic_*): per-frame flags (bit 0 = no contact damage,
@@ -283,6 +303,14 @@ struct MandragoraWork {
     /* 0x4F6 */ u8 linkIndex;
     /* 0x4F7 */ u8 pad_4F7[0x504 - 0x4F7];
     /* 0x504 */ u8 flags;
+};
+
+/* Bits of MandragoraWork.flags. */
+enum {
+    MANDRAGORA_FLAG_APPEARED   = 2, /* the stem appeared */
+    MANDRAGORA_FLAG_RETRACTING = 8, /* the stem retracts: the scream ends */
+    MANDRAGORA_FLAG_TIP_ATTACK = 0x10, /* the tip attacks (cleared when it hides again) */
+    MANDRAGORA_FLAG_KILLED     = 0x20, /* the stem was killed (rewards given) */
 };
 
 /* Mandragora (Mandragora_*, MandragoraPart_*): the body and each stem part
@@ -466,6 +494,14 @@ struct WaiterSkeletonWork {
     /* 0x504 */ s32 flags;
 };
 
+/* Bits of WaiterSkeletonWork.flags. */
+enum {
+    WAITER_SKELETON_FLAG_TRAY_THROWN = 1, /* the tray was thrown */
+    WAITER_SKELETON_FLAG_TRAY_ITEM   = 2, /* the tray still carries its item */
+    WAITER_SKELETON_FLAG_WALK_STEP   = 4, /* set from the walk's third animation step */
+    WAITER_SKELETON_FLAG_TRAY_HIT    = 8, /* a thrown tray hit the player */
+};
+
 /* Trays (WaiterSkeletonTray_Update, WaiterSkeletonThrownTray_*): owner,
  * animation script of the thrown object (17 = item, 9 = tray) and the affine
  * angle of the spinning thrown tray.
@@ -589,6 +625,11 @@ struct KillerMantleWork {
     /* 0x4F8 */ s32 speed;
     /* 0x4FC */ s16 swayFrame;
     /* 0x4FE */ s16 flags;
+};
+
+/* Bits of KillerMantleWork.flags. */
+enum {
+    KILLER_MANTLE_FLAG_JUMP_ATTACK = 1, /* jump attack (spreads the cape part) */
 };
 
 /* Cape part (KillerMantlePart_Update): affine angle and x scale. */
@@ -853,6 +894,12 @@ struct MinotaurWork {
     /* 0x4FC */ u32 flags;
 };
 
+/* Bits of MinotaurWork.flags. */
+enum {
+    MINOTAUR_FLAG_AXE_IN_HAND = 1, /* the axe follows the hand */
+    MINOTAUR_FLAG_HAS_AXE     = 2, /* it still has its axe */
+};
+
 /* Axe (MinotaurAxe_Update; spin, spin speed and dropped flag are TU macros
  * there): its angle, read by MinotaurAxeHitBox_Update. Swing trail
  * (MinotaurSwingTrail_Update): affine angle.
@@ -894,6 +941,11 @@ struct StolasWork {
     /* 0x4FE */ u8 pad_4FE[0x508 - 0x4FE];
     /* 0x508 */ s16 beamLength;
     /* 0x50A */ s16 freeSlots;
+};
+
+/* Bits of StolasWork.flags. */
+enum {
+    STOLAS_FLAG_HELD_FRAME = 1, /* show the held frame instead of the animation */
 };
 
 /* Stolas effects (Stolas_SpawnCastEffect, beam segments and impacts):
@@ -1050,6 +1102,12 @@ struct BelmontWork {
     /* 0x504 */ u8 hits;
     /* 0x505 */ u8 pad_505[0x506 - 0x505];
     /* 0x506 */ s16 cooldown;
+};
+
+/* Bits of BelmontWork.flags. */
+enum {
+    BELMONT_FLAG_POWERED       = 8, /* powered phase entered (no more hit reactions) */
+    BELMONT_FLAG_SCENE_OBJECTS = 0x10, /* real fight, not the bestiary preview: scene objects are created */
 };
 
 /* Belmont (boss) work slots: - attack: contact attack power from the
@@ -1228,6 +1286,13 @@ struct AlastorWork {
     /* 0x502 */ s16 turn;
     /* 0x504 */ u8 pad_504[0x508 - 0x504];
     /* 0x508 */ u8 hitsBeforeReact;
+};
+
+/* Bits of AlastorWork.flags. */
+enum {
+    ALASTOR_FLAG_TARGET_RIGHT = 2, /* target is to the right (mirrors the attack paths) */
+    ALASTOR_FLAG_PLAYER_LEFT  = 8, /* player was to the left when the recoil started */
+    ALASTOR_FLAG_DEAD         = 0x20, /* hp ran out: no more contact damage */
 };
 
 /* Work slots of Alastor (same layout as Nemesis, see nemesis_entity.h): -
@@ -1470,6 +1535,14 @@ struct Event03PartWork {
     /* 0x50A */ s16 wave;
 };
 
+/* Bits of Event03PartWork.flags (spawn parameter). */
+enum {
+    EVENT03_PART_FLAG_ATTACKS = 2, /* may switch to the attack state */
+    EVENT03_PART_FLAG_LOWER = 4, /* placed 8 px lower on sprite layer 0x17 */
+    EVENT03_PART_FLAG_WALK = 8, /* attack: walk towards the player */
+    EVENT03_PART_FLAG_ALT_POSE = 0x10, /* attack: animation 2 (the unused part also spawns a helper) */
+};
+
 /* Work slots of the Slime enemy (crawls along floors, walls and ceilings): -
  * speed: signed crawl speed along the surface (the sign is the direction); -
  * angle: surface angle (affine rotation), turned towards
@@ -1494,6 +1567,13 @@ struct SlimeWork {
     /* 0x50A */ s16 frontSupportY;
     /* 0x50C */ s16 backSupportX;
     /* 0x50E */ s16 backSupportY;
+};
+
+/* Bits of SlimeWork.flags. */
+enum {
+    SLIME_FLAG_HIT       = 1, /* was hit: start the hurt animation */
+    SLIME_FLAG_HURT_ANIM = 2, /* hurt animation playing */
+    SLIME_FLAG_FALLING   = 4, /* detached and falling */
 };
 
 /* Work slots of Nemesis (and of its partner entity, which runs the same
@@ -1525,6 +1605,13 @@ struct NemesisWork {
     /* 0x508 */ u8 hitsBeforeReact;
 };
 
+/* Bits of NemesisWork.flags. */
+enum {
+    NEMESIS_FLAG_TARGET_RIGHT = 2, /* target is to the right (mirrors the attack paths) */
+    NEMESIS_FLAG_PLAYER_LEFT  = 8, /* player was to the left when the recoil started */
+    NEMESIS_FLAG_DEAD         = 0x20, /* hp ran out: no more contact damage */
+};
+
 /* Graham family state flags: set on the main entity and copied every frame
  * to the body parts through their owner pointers (2 = first form hit
  * reaction, 4 / 8 = transition steps, 0x10 / 0x20 = attack phases read by
@@ -1538,6 +1625,17 @@ struct GrahamWork {
     /* 0x4FA */ s16 flags;
     /* 0x4FC */ u8 pad_4FC[0x50C - 0x4FC];
     /* 0x50C */ s32 sidePart0;
+};
+
+/* Bits of GrahamWork.flags. */
+enum {
+    GRAHAM_FLAG_FIRST_FORM_HIT  = 2, /* first form already reacted to running out of hp once */
+    GRAHAM_FLAG_FIRST_FORM_DONE = 4, /* first form transition finished */
+    GRAHAM_FLAG_SOUL_SET        = 8, /* final blow with the souls 0x2C / 2 / 7 equipped (other defeat scene) */
+    GRAHAM_FLAG_DEFEAT_START    = 0x10, /* defeat scene started: the parts stop attacking */
+    GRAHAM_FLAG_BREAKUP         = 0x20, /* body breaks up: the parts fade out */
+    GRAHAM_FLAG_DEFEAT_DONE     = 0x40, /* defeat scene over: the parts are deleted */
+    GRAHAM_FLAG_SCENE_OBJECTS   = 0x80, /* real fight, not the bestiary preview: scene objects are created */
 };
 
 /* Graham family state flags: set on the main entity and copied every frame
@@ -1776,6 +1874,15 @@ struct SkeletonWork {
     /* 0x508 */ s32 walkSpeed;
 };
 
+/* Bits of SkeletonWork.flags. */
+enum {
+    SKELETON_FLAG_LINKED_PART   = 1, /* linked part (SkeletonLinkedPart_Update) is on the body */
+    SKELETON_FLAG_LINKED_THROW  = 2, /* linked part taken in hand: the next throw throws it */
+    SKELETON_FLAG_ATTACHED_PART = 4, /* attached part (SkeletonAttachedPart_Update) held */
+    SKELETON_FLAG_STILL_THROW = 8, /* never set: walk animation 2, throws standing still with the linked part */
+    SKELETON_FLAG_FLOURISH = 0x20, /* random per frame while armed: attached part plays animation 7 */
+};
+
 /* Death pieces (Skeleton_SpawnDeathPieces, SkeletonDeathPiece_UpdateUnused):
  * the dead skeleton counts its live pieces in death pieces (the throw count
  * slot); a piece keeps the skeleton's entity index and its piece index (row
@@ -1816,6 +1923,13 @@ struct WitchWork {
     /* 0x4F9 */ u8 pad_4F9[0x500 - 0x4F9];
     /* 0x500 */ s32 moveX;
     /* 0x504 */ s32 moveY;
+};
+
+/* Bits of WitchWork.flags. */
+enum {
+    WITCH_FLAG_INVULNERABLE = 1, /* invulnerable while charging */
+    WITCH_FLAG_CASTING      = 2, /* casting */
+    WITCH_FLAG_WAIT_SET     = 4, /* wait set up */
 };
 
 /* Spell (WitchSpell_*): affine scale, angle and spin, homing delay, the room
@@ -1861,6 +1975,12 @@ struct WitchCastWork {
 struct DiscArmorWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
     /* 0x4F8 */ s32 flags;
+};
+
+/* Bits of DiscArmorWork.flags. */
+enum {
+    DISC_ARMOR_FLAG_DISC_OUT  = 1, /* disc thrown */
+    DISC_ARMOR_FLAG_DISC_BACK = 2, /* disc is back (set by the disc) */
 };
 
 /* Disc Armor (EnemyDiscArmorUpdate, DiscArmor_UpdateThrow): - flags: bit 0 =
@@ -2014,6 +2134,14 @@ struct AfterimageWork {
     /* 0x500 */ u8 pad_500[0x502 - 0x500];
     /* 0x502 */ u16 delay;
     /* 0x504 */ s32 flags;
+};
+
+/* Bits of AfterimageWork.flags. */
+enum {
+    AFTERIMAGE_FLAG_OWNER_FRAME    = 4, /* draw the owner's current frame, not the recorded one */
+    AFTERIMAGE_FLAG_SHRINK         = 0x10, /* shorten the trail every 4 frames, end at length 0 */
+    AFTERIMAGE_FLAG_END_WITH_OWNER = 0x20, /* end when the owner's hp runs out */
+    AFTERIMAGE_FLAG_FLIP           = 0x80, /* mirror the recorded flip */
 };
 
 /* Une spawner (the room entity, EnemyUneCreate): number of live plants,
@@ -2172,6 +2300,11 @@ struct GorgonWork {
     /* 0x506 */ s16 breathAngle;
 };
 
+/* Bits of GorgonWork.flags. */
+enum {
+    GORGON_FLAG_FORCED_FRAME = 1, /* show the forced frame instead of the animation (cleared every update) */
+};
+
 /* Great Armor (EnemyGreatArmor*, GreatArmor_*; joint slots in
  * joint_entity.h): variant = index into the per-variant timing tables (0..2
  * by enemy id; the TU macros VARIANT read it as s8); hit / hit count: set
@@ -2307,6 +2440,18 @@ struct DeathWork {
     /* 0x4FE */ u8 pad_4FE[0x500 - 0x4FE];
     /* 0x500 */ s16 targetX;
     /* 0x502 */ s16 targetY;
+};
+
+/* Bits of DeathWork.flags. */
+enum {
+    DEATH_FLAG_WEAPON_DESTROYED = 1, /* first-phase floating weapon destroyed */
+    DEATH_FLAG_HIT              = 2, /* hit taken */
+    DEATH_FLAG_WEAPON_ATTACK    = 4, /* weapon attack running (Death waits until it is cleared) */
+    DEATH_FLAG_WEAPON_THROWN    = 8, /* throw attack: the weapon leaves the hand */
+    DEATH_FLAG_WALL_ATTACK      = 0x10, /* wall attack: the weapon runs along the walls */
+    DEATH_FLAG_INTRO_DONE       = 0x20, /* intro finished: the floating weapon moves out */
+    DEATH_FLAG_WEAPON_DAMAGED   = 0x40, /* floating weapon below 1200 hp: blade attacks get more frequent */
+    DEATH_FLAG_HIDE_OVERLAY     = 0x80, /* overlay hidden while the throw waits for the weapon */
 };
 
 /* Death's helper entities (weapons, blades, pillars, effects) keep the
@@ -2527,6 +2672,14 @@ struct ParticleWork {
     /* 0x4FE */ u8 damping;
 };
 
+/* Bits of ParticleWork.flags. */
+enum {
+    PARTICLE_FLAG_DAMP_X  = 1, /* damp the x velocity */
+    PARTICLE_FLAG_DAMP_Y  = 2, /* damp the y velocity */
+    PARTICLE_FLAG_BLINK   = 4, /* blink out (Entity_GetVisibilityPattern) */
+    PARTICLE_FLAG_ANIMATE = 8, /* animate (timed particle) / animate every other update (damped particle) */
+};
+
 /* Timed particles drawn by Effect_DrawTimedParticle (flags in ext.particle):
  * lifetime in frames and the mode (0 = rise, 1 = step back through
  * sTimedParticleFrames).
@@ -2652,6 +2805,16 @@ struct LegionWork {
     /* 0x507 */ u8 introStage;
 };
 
+/* Bits of LegionWork.flags. */
+enum {
+    LEGION_FLAG_NO_CONTACT   = 1, /* no contact damage */
+    LEGION_FLAG_BOB          = 2, /* bob up and down */
+    LEGION_FLAG_ROTATE       = 4, /* rotate the affine sprite */
+    LEGION_FLAG_SHELL_RING_1 = 8, /* shell ring 1 spawned */
+    LEGION_FLAG_SHELL_RING_2 = 0x10, /* shell ring 2 spawned */
+    LEGION_FLAG_SHELL_RING_3 = 0x20, /* shell ring 3 spawned */
+};
+
 /* Legion core parts (Legion_CreateCorePart) and their details
  * (LegionCorePart_CreateDetail): the entity they hang on (shell parts keep
  * their owner here too), their offset from it (16.16), the tile data passed
@@ -2717,6 +2880,14 @@ struct HeadhunterWork {
     /* 0x505 */ u8 palette1;
     /* 0x506 */ s8 palette2;
     /* 0x507 */ u8 palette3;
+};
+
+/* Bits of HeadhunterWork.flags. */
+enum {
+    HEADHUNTER_FLAG_NO_CONTACT   = 1, /* no contact damage this frame (cleared every update) */
+    HEADHUNTER_FLAG_FORCED_FRAME = 2, /* show the forced frame instead of the animation (cleared every update) */
+    HEADHUNTER_FLAG_SWAY_X       = 4, /* horizontal sway is in its second half */
+    HEADHUNTER_FLAG_SWAY_Y       = 8, /* vertical sway is in its second half */
 };
 
 /* Headhunter effects, shots and parts (lightning, waves, orbiting particles
@@ -2885,6 +3056,16 @@ struct BaloreWork {
     /* 0x504 */ s32 scale;
 };
 
+/* Bits of BaloreWork.flags. */
+enum {
+    BALORE_FLAG_HIT             = 1, /* hit this frame (cleared every update) */
+    BALORE_FLAG_KILLED          = 2, /* killing hit taken: parts and effects end */
+    BALORE_FLAG_DYING           = 4, /* death fall started: overlay and eye are deleted */
+    BALORE_FLAG_LEFT_HAND_DONE  = 8, /* left hand finished its move */
+    BALORE_FLAG_RIGHT_HAND_DONE = 0x10, /* right hand finished its move */
+    BALORE_FLAG_HANDS_BACK      = 0x20, /* both hands are back (set by the hands, cleared by the hover) */
+};
+
 /* Balore parts (BalorePart_Update) and hands: pointer to the body; parts:
  * animation base (0x12 / 0x1B while flashing).
  */
@@ -2981,6 +3162,11 @@ struct SavePointWork {
     /* 0x500 */ s32 scale;
     /* 0x504 */ u8 pad_504[0x508 - 0x504];
     /* 0x508 */ s16 flags;
+};
+
+/* Bits of SavePointWork.flags. */
+enum {
+    SAVE_POINT_FLAG_SAVED = 2, /* the game was saved */
 };
 
 /* Save point prompt (SavePoint_StepPromptFade): fade level 0..0x10000. */
@@ -3462,6 +3648,12 @@ struct RollerWork {
     /* 0x508 */ s32 scale;
 };
 
+/* Bits of RollerWork.flags. */
+enum {
+    ROLLER_FLAG_PUSHED = 1, /* pushed by the player (variant 1; Roller_WallRightCorrection) */
+    ROLLER_FLAG_LEFT_CONTACT = 2, /* touched by Roller_WallLeftCorrection; never read */
+};
+
 /* Object 0x14 variant 2 (RollerVariant2_Update; room / previous position
  * in ext.roller): swing angle and its random speed.
  */
@@ -3645,6 +3837,11 @@ struct InputChallengePlatformWork {
     /* 0x507 */ u8 flags;
 };
 
+/* Bits of InputChallengePlatformWork.flags. */
+enum {
+    INPUT_CHALLENGE_PLATFORM_FLAG_DEQUEUED = 1, /* no longer queued as a platform */
+};
+
 /* Object 0x22 falling part: the platform. */
 struct InputChallengePlatformPartWork {
     /* 0x4F4 */ u8 pad_4F4[0x4FC - 0x4F4];
@@ -3762,6 +3959,12 @@ struct TitleLogoWork {
     /* 0x50A */ s16 wobblePhase;
 };
 
+/* Bits of TitleLogoWork.flags. */
+enum {
+    TITLE_LOGO_FLAG_FADE_IN      = 1, /* approach nearly done: start the palette fade-in */
+    TITLE_LOGO_FLAG_FADE_IN_DONE = 2, /* palette fade-in done */
+};
+
 /* Title effect group (entityData[0x13], TitleScreen_CreateEffects): the fade
  * timer of the blend in front of the children and flags read by them (1 =
  * show the particles, 2 = start the spiral sprite, 4 = particles become
@@ -3771,6 +3974,13 @@ struct TitleEffectsWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
     /* 0x4F8 */ s32 fadeTimer;
     /* 0x4FC */ s16 flags;
+};
+
+/* Bits of TitleEffectsWork.flags. */
+enum {
+    TITLE_EFFECTS_FLAG_SHOW_PARTICLES   = 1, /* show the particles */
+    TITLE_EFFECTS_FLAG_START_SPIRAL     = 2, /* start the spiral sprite */
+    TITLE_EFFECTS_FLAG_OPAQUE_PARTICLES = 4, /* particles become opaque */
 };
 
 /* Title particles: 16.16 drift added to the position every frame and the two
@@ -4349,6 +4559,14 @@ struct TinyDevilWork {
     /* 0x4FE */ u8 pad_4FE[0x500 - 0x4FE];
     /* 0x500 */ s32 offsetX;
     /* 0x504 */ s32 offsetY;
+};
+
+/* Bits of TinyDevilWork.flags. */
+enum {
+    TINY_DEVIL_FLAG_X_REACHED  = 1, /* x offset reached */
+    TINY_DEVIL_FLAG_Y_REACHED  = 2, /* y offset reached */
+    TINY_DEVIL_FLAG_X_POSITIVE = 4, /* x offset lies on the positive side */
+    TINY_DEVIL_FLAG_Y_UPPER    = 8, /* y offset lies on the upper side */
 };
 
 /* Blue Crow: dives made since the approach started; never read. */

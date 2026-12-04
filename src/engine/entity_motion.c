@@ -525,23 +525,23 @@ void SharedObjPalette_ResetSlots(void)
 }
 
 /**
- * @brief Generic particle update; option bits in flags: bit 0/1 damp the
+ * @brief Generic particle update; flags: PARTICLE_FLAG_DAMP_X / _Y damp the
  * x/y velocity, then fall (max 0x80000); flipFlags bit 0/1 randomize
- * flipX/flipY each frame; flags bit 2 blinks out over 40 frames.
+ * flipX/flipY each frame; PARTICLE_FLAG_BLINK blinks out over 40 frames.
  * Deleted when the animation ends, otherwise animated.
  */
 void Effect_UpdateParticle(struct EwramData_EntityData *entity)
 {
-    if (entity->ext.particle.flags & 1)
+    if (entity->ext.particle.flags & PARTICLE_FLAG_DAMP_X)
         EntityDampVelocityX(entity, 8);
-    if (entity->ext.particle.flags & 2)
+    if (entity->ext.particle.flags & PARTICLE_FLAG_DAMP_Y)
         EntityDampVelocityY(entity, 8);
     EntityAccelerateAndMove(entity, 0x80000);
     if (entity->ext.particle.flipFlags & 1)
         entity->flipX = RandomNumberGenerator() % 2;
     if (entity->ext.particle.flipFlags & 2)
         entity->flipY = RandomNumberGenerator() % 2;
-    if (entity->ext.particle.flags & 4)
+    if (entity->ext.particle.flags & PARTICLE_FLAG_BLINK)
     {
         if (entity->timer < 40)
             entity->timer++;
@@ -559,16 +559,16 @@ void Effect_UpdateParticle(struct EwramData_EntityData *entity)
  */
 void Effect_UpdateRandomlyAnimatedParticle(struct EwramData_EntityData *entity)
 {
-    if (entity->ext.particle.flags & 1)
+    if (entity->ext.particle.flags & PARTICLE_FLAG_DAMP_X)
         EntityDampVelocityX(entity, 8);
-    if (entity->ext.particle.flags & 2)
+    if (entity->ext.particle.flags & PARTICLE_FLAG_DAMP_Y)
         EntityDampVelocityY(entity, 8);
     EntityAccelerateAndMove(entity, 0x80000);
     if (entity->ext.particle.flipFlags & 1)
         entity->flipX = RandomNumberGenerator() % 2;
     if (entity->ext.particle.flipFlags & 2)
         entity->flipY = RandomNumberGenerator() % 2;
-    if (entity->ext.particle.flags & 4)
+    if (entity->ext.particle.flags & PARTICLE_FLAG_BLINK)
     {
         if (entity->timer < 40 && (RandomNumberGenerator() % 128) > 32)
             entity->timer++;
@@ -587,9 +587,9 @@ void Effect_UpdateRandomlyAnimatedParticle(struct EwramData_EntityData *entity)
  */
 void Effect_UpdateTimedParticle(struct EwramData_EntityData *entity)
 {
-    if (entity->ext.particle.flags & 1)
+    if (entity->ext.particle.flags & PARTICLE_FLAG_DAMP_X)
         EntityDampVelocityX(entity, 8);
-    if (entity->ext.particle.flags & 2)
+    if (entity->ext.particle.flags & PARTICLE_FLAG_DAMP_Y)
         EntityDampVelocityY(entity, 8);
     EntityAccelerateAndMove(entity, 0x80000);
     if (entity->ext.particle.flipFlags & 1)
@@ -597,11 +597,11 @@ void Effect_UpdateTimedParticle(struct EwramData_EntityData *entity)
     if (entity->ext.particle.flipFlags & 2)
         entity->flipY = RandomNumberGenerator() % 2;
     entity->timer--;
-    if (entity->ext.particle.flags & 4)
+    if (entity->ext.particle.flags & PARTICLE_FLAG_BLINK)
         entity->hidden = Entity_GetVisibilityPattern(entity->timer);
     if (entity->timer == 0)
         EntityDelete(entity);
-    else if (entity->ext.particle.flags & 8)
+    else if (entity->ext.particle.flags & PARTICLE_FLAG_ANIMATE)
         Anim_Update(entity);
 }
 
@@ -612,16 +612,16 @@ void Effect_UpdateTimedParticle(struct EwramData_EntityData *entity)
  */
 void Effect_UpdateAffineParticle(struct EwramData_EntityData *entity)
 {
-    if (entity->ext.particle.flags & 1)
+    if (entity->ext.particle.flags & PARTICLE_FLAG_DAMP_X)
         EntityDampVelocityX(entity, 8);
-    if (entity->ext.particle.flags & 2)
+    if (entity->ext.particle.flags & PARTICLE_FLAG_DAMP_Y)
         EntityDampVelocityY(entity, 8);
     EntityAccelerateAndMove(entity, 0x80000);
     if (entity->ext.particle.flipFlags & 1)
         entity->flipX = RandomNumberGenerator() % 2;
     if (entity->ext.particle.flipFlags & 2)
         entity->flipY = RandomNumberGenerator() % 2;
-    if (entity->ext.particle.flags & 4)
+    if (entity->ext.particle.flags & PARTICLE_FLAG_BLINK)
     {
         if (entity->timer < 40)
             entity->timer++;
@@ -643,9 +643,9 @@ void Effect_UpdateAffineParticle(struct EwramData_EntityData *entity)
  */
 void Effect_UpdateParticleWithDamping(struct EwramData_EntityData *entity)
 {
-    if (entity->ext.particle.flags & 1)
+    if (entity->ext.particle.flags & PARTICLE_FLAG_DAMP_X)
         EntityDampVelocityX(entity, entity->ext.particle.damping);
-    if (entity->ext.particle.flags & 2)
+    if (entity->ext.particle.flags & PARTICLE_FLAG_DAMP_Y)
         EntityDampVelocityY(entity, entity->ext.particle.damping);
     EntityAccelerateAndMove(entity, 0x80000);
     if (entity->ext.particle.flipFlags & 1)
@@ -654,7 +654,7 @@ void Effect_UpdateParticleWithDamping(struct EwramData_EntityData *entity)
         entity->flipY = RandomNumberGenerator() % 2;
     if (entity->timer < 250)
         entity->timer++;
-    if (entity->ext.particle.flags & 4)
+    if (entity->ext.particle.flags & PARTICLE_FLAG_BLINK)
     {
         if (entity->timer <= 40)
             entity->hidden = Entity_GetVisibilityPattern(40 - entity->timer);
@@ -663,7 +663,7 @@ void Effect_UpdateParticleWithDamping(struct EwramData_EntityData *entity)
     }
     if (entity->animDone)
         EntityDelete(entity);
-    else if (entity->ext.particle.flags & 8)
+    else if (entity->ext.particle.flags & PARTICLE_FLAG_ANIMATE)
     {
         if (entity->timer & 1)
             Anim_Update(entity);

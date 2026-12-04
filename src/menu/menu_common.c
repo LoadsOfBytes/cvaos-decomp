@@ -962,7 +962,7 @@ void HudMap_DrawStatChangeIndicator(s32 x, s32 y, s32 index)
     }
 }
 
-/* Draw the 4-tile indicator selected by bits 0..2 of statusEffects at (x,
+/* Draw the 4-tile indicator selected by STATUS_EFFECT_* of statusEffects at (x,
  * y). */
 void HudMap_DrawStatusConditionIcon(s32 x, s32 y)
 {

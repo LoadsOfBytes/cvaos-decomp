@@ -474,7 +474,7 @@ void EnemyBuerUpdate(struct EwramData_EntityData *entity)
     struct HitResult result;
     if (entity->state == BUER_STATE_PREVIEW)
     {
-        Buer_UpdateState4Rotation(entity);
+        Buer_UpdateBestiaryPreview(entity);
         return;
     }
     if (entity->state == BUER_STATE_DEATH)

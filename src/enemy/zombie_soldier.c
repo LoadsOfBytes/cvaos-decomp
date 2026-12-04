@@ -56,8 +56,8 @@ enum {
 };
 
 /**
- * @brief 926F8 | Zombie Soldier update: skipped by Enemy_PreUpdate; states 0 /
- * 1 (ZombieSoldier_UpdateWalk / ZombieSoldier_UpdateAttack), 2 dying: on frame
+ * @brief 926F8 | Zombie Soldier update: skipped by Enemy_PreUpdate; ZOMBIE_SOLDIER_STATE_WALK /
+ * _ATTACK (ZombieSoldier_UpdateWalk / ZombieSoldier_UpdateAttack), _DEATH: on frame
  * 0x28 two random body parts ZombieSoldier_SpawnPiece (frames 0x13 / 0x14, velX
  * away from the facing), 3 animation only. The 0x30-byte stack buffer is unused
  * in the original.
@@ -136,7 +136,7 @@ void EnemyZombieSoldierCreate(struct EwramData_EntityData *entity)
  * @brief 928FC | Zombie Soldier ZOMBIE_SOLDIER_STATE_WALK (walk): while on the ground
  * (animStep 1 / 5, animTimer clear) it faces the player and, with the player
  * in an 80x70 area in front, attacks with 1/2 chance (state ZOMBIE_SOLDIER_STATE_ATTACK, animation
- * 1), or with 1/4 chance when within 220x70 (state ZOMBIE_SOLDIER_STATE_ATTACK with sub-state 10,
+ * 1), or with 1/4 chance when within 220x70 (state ZOMBIE_SOLDIER_STATE_ATTACK with ZOMBIE_SOLDIER_ATTACK_GRENADE_THROW,
  * animation 2); otherwise walks at 0x4000 / frame. Stopped in the air
  * (animStep 0 / 4); moves via Entity_MoveWithCollision.
  */
@@ -176,8 +176,8 @@ void ZombieSoldier_UpdateWalk(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Attack state machine (ZOMBIE_SOLDIER_STATE_ATTACK): melee swing (sound 0x85) or, from sub-
- * state 10, throw a grenade (ZombieSoldier_ThrowGrenade); then back to the walk
+ * @brief Attack state machine (ZOMBIE_SOLDIER_STATE_ATTACK): melee swing (sound 0x85) or, from
+ * ZOMBIE_SOLDIER_ATTACK_GRENADE_THROW, throw a grenade (ZombieSoldier_ThrowGrenade); then back to the walk
  * state.
  */
 void ZombieSoldier_UpdateAttack(struct EwramData_EntityData *entity)

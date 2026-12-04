@@ -536,7 +536,7 @@ u8 Altair_LoadGraphics(struct EwramData_EntityData *entity)
 
 /**
  * @brief Bestiary state (4): start animation 0 once, then update it. Same as
- * Imp_UpdateState4Animation.
+ * Imp_UpdateBestiaryPreview.
  */
 void Altair_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 {

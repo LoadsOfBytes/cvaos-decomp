@@ -337,7 +337,7 @@ void Tsuchinoko_SpitShot(struct EwramData_EntityData *parent)
  * @brief A785C | Activate box slot 0xA with
  * TsuchinokoShot_DamagePlayerOnContact / TsuchinokoShot_OnHit and set both
  * boxes to the bytes of 0x0808FCFC (x -4, y -4, w 8, h 8 - not a ROM address);
- * clear flags bits 1 and 2.
+ * clear HIT_NO_ATTACK and HIT_NO_DAMAGE.
  */
 void TsuchinokoShot_EnableHitBoxes(struct EwramData_EntityData *entity)
 {

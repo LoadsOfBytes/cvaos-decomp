@@ -718,7 +718,7 @@ void BeamSkeletonDeathPiece_UpdateUnused(struct EwramData_EntityData *entity)
 
 /**
  * @brief Bestiary state (4): start animation 0 once, then update it. Same as
- * Imp_UpdateState4Animation.
+ * Imp_UpdateBestiaryPreview.
  */
 void BeamSkeleton_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 {

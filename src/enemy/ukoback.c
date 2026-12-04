@@ -28,7 +28,7 @@ s32 Ukoback_SpawnDeathPiece(struct EwramData_EntityData *entity);
 void UkobackFireball_OnContact(struct EwramData_EntityData *entity);
 void UkobackFireball_OnHit(struct EwramData_EntityData *entity);
 void UkobackSparkle_Update(struct EwramData_EntityData *entity);
-void Ukoback_UpdateState1Animation(struct EwramData_EntityData *entity);
+void Ukoback_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
 void Nemesis_UpdateAppearance(struct EwramData_EntityData *entity);
 s32 Nemesis_LoadGraphics(struct EwramData_EntityData *entity);
 
@@ -398,7 +398,7 @@ void UkobackSparkle_Update(struct EwramData_EntityData *entity)
 
 /**
  * @brief C6480 | Ukoback update: UKOBACK_STATE_PREVIEW only runs
- * Ukoback_UpdateState1Animation. Otherwise Player_TrackEntity, collision and
+ * Ukoback_UpdateBestiaryPreview. Otherwise Player_TrackEntity, collision and
  * done when Enemy_IsStunned holds outside UKOBACK_STATE_DEATH; run the state (0
  * Ukoback_UpdateFlight, 0xFF Ukoback_UpdateDeath), Entity_AnimateWithBoxes
  * unless dying, and Enemy_CheckHitPlayer.
@@ -409,7 +409,7 @@ void EnemyUkobackUpdate(struct EwramData_EntityData *entity)
 
     if (entity->state == UKOBACK_STATE_PREVIEW)
     {
-        Ukoback_UpdateState1Animation(entity);
+        Ukoback_UpdateBestiaryPreview(entity);
         return;
     }
     Player_TrackEntity(entity);
@@ -433,10 +433,10 @@ void EnemyUkobackUpdate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Start animation 0 once and then advance it. The gameplay purpose of
- * state 1 remains unresolved.
+ * @brief Start animation 0 once and then advance it. Bestiary preview
+ * (UKOBACK_STATE_PREVIEW).
  */
-void Ukoback_UpdateState1Animation(struct EwramData_EntityData *entity)
+void Ukoback_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 {
     if (entity->subState == 0)
     {
@@ -619,11 +619,11 @@ s32 Nemesis_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief C67CC | Nemesis update: NEMESIS_STATE_PREVIEW Nemesis_UpdateState7, 0xFF
+ * @brief C67CC | Nemesis update: NEMESIS_STATE_PREVIEW Nemesis_UpdateBestiaryPreview, 0xFF
  * Nemesis_UpdateDeath. Otherwise Player_TrackEntity; when Enemy_IsStunned
  * holds, it waits in state NEMESIS_STATE_APPEARANCE unless Entity_IsTargetWithinRange(0x50 pixels) and
- * else only collides (unless flags bit 5). Runs the state (0..6), then
- * collision unless flags bit 5.
+ * else only collides (unless NEMESIS_FLAG_DEAD). Runs the state (0..6), then
+ * collision unless NEMESIS_FLAG_DEAD.
  */
 void EnemyNemesisUpdate(struct EwramData_EntityData *entity)
 {
@@ -631,7 +631,7 @@ void EnemyNemesisUpdate(struct EwramData_EntityData *entity)
 
     if (entity->state == NEMESIS_STATE_PREVIEW)
     {
-        Nemesis_UpdateState7(entity);
+        Nemesis_UpdateBestiaryPreview(entity);
         return;
     }
     if (entity->state == NEMESIS_STATE_DEATH)
@@ -644,7 +644,7 @@ void EnemyNemesisUpdate(struct EwramData_EntityData *entity)
     {
         if (!Entity_IsTargetWithinRange(entity, 0x500000) && entity->state == NEMESIS_STATE_APPEARANCE)
             return;
-        if (!(entity->ext.nemesis.flags & 0x20) && entity->state != NEMESIS_STATE_APPEARANCE)
+        if (!(entity->ext.nemesis.flags & NEMESIS_FLAG_DEAD) && entity->state != NEMESIS_STATE_APPEARANCE)
         {
             Hit_CheckWithPlayer(&result, entity);
             return;
@@ -674,7 +674,7 @@ void EnemyNemesisUpdate(struct EwramData_EntityData *entity)
             Nemesis_UpdatePartnerFlight(entity);
             break;
     }
-    if (!(entity->ext.nemesis.flags & 0x20))
+    if (!(entity->ext.nemesis.flags & NEMESIS_FLAG_DEAD))
         Hit_CheckWithPlayer(&result, entity);
 }
 

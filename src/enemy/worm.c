@@ -279,7 +279,7 @@ void Worm_StepCrawl(struct EwramData_EntityData *entity, s32 direction, s32 dist
 
 /* Body segment of a worm: crawl after the previous segment along the ground
  * with the root's palette and hit state; when the root turns aggressive,
- * jump off in an arc (state 2). */
+ * jump off in an arc (WORM_SEGMENT_STATE_DEATH). */
 void WormSegment_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *target = entity->ext.worm.previous;

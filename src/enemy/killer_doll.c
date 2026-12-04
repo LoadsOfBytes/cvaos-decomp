@@ -26,7 +26,7 @@ void KillerDoll_OnContact(struct EwramData_EntityData *entity);
 void KillerDoll_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 *data);
 void KillerDoll_ResetActive(struct EwramData_EntityData *entity);
 void KillerDoll_SpawnDeathParts(struct EwramData_EntityData *entity);
-void KillerDoll_UpdateState2Animation(struct EwramData_EntityData *entity);
+void KillerDoll_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
 void KillerDoll_UpdateActive(struct EwramData_EntityData *entity);
 void KillerDoll_UpdateDeath(struct EwramData_EntityData *entity);
 void KillerDoll_ResolveMovementBounds(struct EwramData_EntityData *entity);
@@ -628,7 +628,7 @@ void EnemyKillerDollUpdate(struct EwramData_EntityData *entity)
 
     if (entity->state == KILLER_DOLL_STATE_PREVIEW)
     {
-        KillerDoll_UpdateState2Animation(entity);
+        KillerDoll_UpdateBestiaryPreview(entity);
         return;
     }
     Player_TrackEntity(entity);
@@ -676,10 +676,10 @@ void KillerDoll_UpdateDeath(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Start animation 0 once and then advance it. The gameplay purpose of
- * state 2 remains unresolved. Same as Ukoback_UpdateState1Animation.
+ * @brief Start animation 0 once and then advance it. Bestiary preview
+ * (KILLER_DOLL_STATE_PREVIEW). Same as Ukoback_UpdateBestiaryPreview.
  */
-void KillerDoll_UpdateState2Animation(struct EwramData_EntityData *entity)
+void KillerDoll_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 {
     if (entity->subState == 0)
     {

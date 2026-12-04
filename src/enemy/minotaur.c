@@ -108,7 +108,7 @@ s32 Minotaur_CheckAttackChance(struct EwramData_EntityData *entity, s32 mask)
     u16 x, y, result;
     if (!entity->ext.minotaur.variant || (RandomNumberGenerator2() & mask) != 0)
         return 1;
-    if (!(entity->ext.minotaur.flags & 2))
+    if (!(entity->ext.minotaur.flags & MINOTAUR_FLAG_HAS_AXE))
         return 0;
     if (Target_IsNearEntity(entity, 160, 120))
         return 1;
@@ -178,8 +178,8 @@ void Minotaur_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entity
         entity->hp = hp - damage;
     }
     Entity_ShowDamage(entity, (s16)damage, 0);
-    if ((s16)entity->hp < 100 && !(entity->ext.minotaur.flags & 1))
-        entity->ext.minotaur.flags &= ~2;
+    if ((s16)entity->hp < 100 && !(entity->ext.minotaur.flags & MINOTAUR_FLAG_AXE_IN_HAND))
+        entity->ext.minotaur.flags &= ~MINOTAUR_FLAG_HAS_AXE;
     if ((s16)entity->hp <= 0)
     {
         Enemy_DropRewards(entity);
@@ -187,7 +187,7 @@ void Minotaur_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entity
         entity->timer = 0x28;
         entity->state = MINOTAUR_STATE_DEATH;
         Anim_StartIndexed(entity, 7, 0, 0);
-        entity->ext.minotaur.flags &= ~1;
+        entity->ext.minotaur.flags &= ~MINOTAUR_FLAG_AXE_IN_HAND;
         if (entity->spawnParam0 != 0)
         {
             Player_SetSelectedTarget(NULL);
@@ -344,7 +344,7 @@ void MinotaurAxe_Update(struct EwramData_EntityData *entity)
             entity->ext.minotaurAxe.dropped = 1;
         if (entity->ext.minotaurAxe.dropped == 0 && entity->state == MINOTAUR_AXE_STATE_FLY
             && ENTITY_INDEX(parent) == ENTITY_PARENT_INDEX(entity)
-            && (parent->ext.minotaur.flags & 1))
+            && (parent->ext.minotaur.flags & MINOTAUR_FLAG_AXE_IN_HAND))
         {
             entity->state = MINOTAUR_AXE_STATE_HELD;
             PlaySong(SE_METAL_HIT);
@@ -399,7 +399,7 @@ void MinotaurAxe_Update(struct EwramData_EntityData *entity)
             break;
         }
 
-        if (!(parent->ext.minotaur.flags & 1))
+        if (!(parent->ext.minotaur.flags & MINOTAUR_FLAG_AXE_IN_HAND))
         {
             entity->state = MINOTAUR_AXE_STATE_THROW;
             break;
@@ -454,7 +454,7 @@ void MinotaurAxe_Update(struct EwramData_EntityData *entity)
         if (entity->velY.whole > Q16(6) && EntityIsOutsideScreen(entity, 4))
         {
             if (entity->ext.minotaurAxe.dropped == 0)
-                parent->ext.minotaur.flags &= ~2;
+                parent->ext.minotaur.flags &= ~MINOTAUR_FLAG_HAS_AXE;
             entity->state = MINOTAUR_AXE_STATE_DELETE;
             break;
         }
@@ -495,7 +495,7 @@ void MinotaurAxe_Update(struct EwramData_EntityData *entity)
         if (i <= 3 && (piece = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, MinotaurAxePiece_Update)) != NULL)
             goto loop;
         if (ENTITY_INDEX(parent) == ENTITY_PARENT_INDEX(entity))
-            parent->ext.minotaur.flags &= ~2;
+            parent->ext.minotaur.flags &= ~MINOTAUR_FLAG_HAS_AXE;
         entity->posY.whole += drop;
         entity->state = MINOTAUR_AXE_STATE_BREAK;
         entity->timer = 0xC0;
@@ -551,7 +551,7 @@ void Minotaur_UpdateIdle(struct EwramData_EntityData *entity)
             entity->stage = result;
             entity->subState = result;
         }
-        else if (entity->ext.minotaur.flags & 2)
+        else if (entity->ext.minotaur.flags & MINOTAUR_FLAG_HAS_AXE)
         {
             entity->state = MINOTAUR_STATE_APPROACH;
             entity->stage = 0;
@@ -618,7 +618,7 @@ void Minotaur_UpdateAttack(struct EwramData_EntityData *entity)
     {
     case MINOTAUR_ATTACK_START:
         {
-            s32 flag = entity->ext.minotaur.flags & 2;
+            s32 flag = entity->ext.minotaur.flags & MINOTAUR_FLAG_HAS_AXE;
             if (flag == 0)
             {
                 Anim_StartIndexed(entity, 5, 0, 1);
@@ -627,7 +627,7 @@ void Minotaur_UpdateAttack(struct EwramData_EntityData *entity)
             }
             else
             {
-                entity->ext.minotaur.flags &= ~1;
+                entity->ext.minotaur.flags &= ~MINOTAUR_FLAG_AXE_IN_HAND;
                 Anim_StartIndexed(entity, 7, 0, 0);
                 entity->subState = MINOTAUR_ATTACK_THROW;
             }
@@ -661,7 +661,7 @@ void Minotaur_UpdateAttack(struct EwramData_EntityData *entity)
             Anim_StartIndexed(entity, 6, 0, 0);
         if (entity->timer > 40)
         {
-            if (!(entity->ext.minotaur.flags & 2))
+            if (!(entity->ext.minotaur.flags & MINOTAUR_FLAG_HAS_AXE))
             {
                 entity->subState = MINOTAUR_ATTACK_RECOVER;
                 entity->timer = 48;
@@ -670,7 +670,7 @@ void Minotaur_UpdateAttack(struct EwramData_EntityData *entity)
             {
                 entity->subState = MINOTAUR_ATTACK_SWING;
                 Anim_StartIndexed(entity, 4, 0, 0);
-                entity->ext.minotaur.flags |= 1;
+                entity->ext.minotaur.flags |= MINOTAUR_FLAG_AXE_IN_HAND;
             }
         }
         break;
@@ -749,7 +749,7 @@ void Minotaur_Init(struct EwramData_EntityData *entity, s32 variant)
         return;
     }
     AttachChild(child, entity);
-    entity->ext.minotaur.flags |= 3;
+    entity->ext.minotaur.flags |= MINOTAUR_FLAG_AXE_IN_HAND | MINOTAUR_FLAG_HAS_AXE;
     Anim_StartIndexed(entity, 1, 0, 1);
     Anim_Update(entity);
     if (gEwramData->gameState.bestiaryPreview)

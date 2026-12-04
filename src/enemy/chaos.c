@@ -1117,7 +1117,7 @@ void ChaosOrb_SpawnSeedShot(struct EwramData_EntityData *orb, s32 x, s32 y, s32 
         shot->timer = delay;
         shot->hidden = 1;
         shot->attack = 100;
-        shot->enemyFlags |= 1;
+        shot->enemyFlags |= ENEMY_FLAG_NAME_SHOWN;
         shot->drawFunc = Sprite_DrawEntity;
     }
 }
@@ -1598,7 +1598,7 @@ void Chaos_CreateMark(struct EwramData_EntityData *core, s32 kind)
 
 /**
  * @brief Mark update: stay next to the player at the offset of its orb kind,
- * step through its show sequence (states 0 / 1) and blink out (CHAOS_MARK_STATE_BLINK_OUT).
+ * step through its show sequence (CHAOS_MARK_STATE_APPEAR / _HOLD) and blink out (CHAOS_MARK_STATE_BLINK_OUT).
  */
 void ChaosMark_Update(struct EwramData_EntityData *entity)
 {
@@ -2285,7 +2285,7 @@ void Chaos2_CreatePart(struct EwramData_EntityData *core, s32 x, s32 y, s32 mirr
         part->scrollWithBg = 0;
         part->attack = 0x55;
         part->hp = 3000;
-        part->enemyFlags |= 1;
+        part->enemyFlags |= ENEMY_FLAG_NAME_SHOWN;
         Hit_Enable(part, 8, Chaos2Part_DamagePlayerOnContact, Chaos2Part_OnHit);
         HitBox_SetBody(part, &box);
         HitBox_SetAttack(part, &box);
@@ -2482,7 +2482,7 @@ void Chaos2_SummonPart(struct EwramData_EntityData *core, s32 x, s32 y, s32 vx, 
         part->scrollWithBg = 0;
         part->attack = 0x6E;
         part->hp = 600;
-        part->enemyFlags |= 1;
+        part->enemyFlags |= ENEMY_FLAG_NAME_SHOWN;
         Hit_Enable(part, 9, Chaos2SummonedPart_OnContact, Chaos2SummonedPart_OnHit);
         Hit_SetTimerOverride(3, 2);
         HitBox_SetBody(part, &box);
@@ -2494,8 +2494,8 @@ void Chaos2_SummonPart(struct EwramData_EntityData *core, s32 x, s32 y, s32 vx, 
 }
 
 /* Summoned part: home in on the target (enemyTarget), become harmless once
- * slow, break after 1500 frames or when the core is gone; state 9 bursts
- * into sparks, state 10 blinks out. */
+ * slow, break after 1500 frames or when the core is gone; CHAOS2_PART_STATE_CONTACT bursts
+ * into sparks, CHAOS2_PART_STATE_DESTROYED blinks out. */
 void Chaos2SummonedPart_Update(struct EwramData_EntityData *part)
 {
     struct HitResult result;
@@ -3301,7 +3301,7 @@ void Chaos2SnakeSegment_Update(struct EwramData_EntityData *seg)
 /**
  * @brief A657C | Activate box slot 8 with Chaos2SnakeSegment_DamagePlayerOnContact and set both boxes to
  * the bytes of 0x0808FCFC (x -4, y -4, w 8, h 8 - not a ROM address);
- * clear flags bit 1, set bit 2.
+ * clear HIT_NO_ATTACK, set HIT_NO_DAMAGE.
  */
 void Chaos2SnakeSegment_EnableHitBoxes(struct EwramData_EntityData *entity)
 {
@@ -3733,7 +3733,7 @@ void Chaos2_SpawnShard(struct EwramData_EntityData *parent, s32 angle, s32 speed
 /**
  * @brief A6ED4 | Chaos (second form) update: outside state CHAOS2_STATE_DEFEAT react to the
  * player in range (Entity_IsInRect -> Player_TrackEntity) and
- * Enemy_UpdateHitFlash; then states 0..3 (Chaos2_UpdateIntro /
+ * Enemy_UpdateHitFlash; then CHAOS2_STATE_INTRO .. _DEFEAT (Chaos2_UpdateIntro /
  * Chaos2_UpdateAttack / Chaos2_UpdateIdle / Chaos2_UpdateDefeat), animation and
  * Enemy_CheckHitPlayer.
  */

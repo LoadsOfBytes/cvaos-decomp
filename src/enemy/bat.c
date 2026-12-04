@@ -17,7 +17,7 @@
 
 void Bat_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hitData);
 s32 Bat_IsTargetBelow(struct EwramData_EntityData *, u16, u16);
-void Bat_UpdateState4Animation(struct EwramData_EntityData *);
+void Bat_UpdateBestiaryPreview(struct EwramData_EntityData *);
 
 /* States of Bat (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -245,7 +245,7 @@ void Bat_UpdateDeath(struct EwramData_EntityData *entity)
 
 void EnemyBatUpdate(struct EwramData_EntityData *entity)
 {
-    if (entity->state == BAT_STATE_PREVIEW) Bat_UpdateState4Animation(entity);
+    if (entity->state == BAT_STATE_PREVIEW) Bat_UpdateBestiaryPreview(entity);
     else if (entity->state == BAT_STATE_DEATH) Bat_UpdateDeath(entity);
     else if (!Enemy_PreUpdate(entity))
     {
@@ -261,10 +261,10 @@ void EnemyBatUpdate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Start animation 1 once, then advance it. The gameplay meaning of state
- * 4 is unresolved.
+ * @brief Start animation 1 once, then advance it. Bestiary preview
+ * (BAT_STATE_PREVIEW).
  */
-void Bat_UpdateState4Animation(struct EwramData_EntityData *entity)
+void Bat_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {

@@ -1081,7 +1081,7 @@ s32 GameModeTitleScreenUpdate(void)
 
                 if (logo->ext.titleLogo.distance < 0x30000)
                 {
-                    logo->ext.titleLogo.flags |= 1;
+                    logo->ext.titleLogo.flags |= TITLE_LOGO_FLAG_FADE_IN;
                     gEwramData->gameModeUpdateStage = 4;
                     gEwramData->gameModeSubStage = 0;
                 }
@@ -1102,7 +1102,7 @@ s32 GameModeTitleScreenUpdate(void)
                 TitleScreenSetAffine_inline(0x108 - logo->ext.titleLogo.distance / 0x8000);
             }
 
-            if ((logo->ext.titleLogo.flags & 2))
+            if ((logo->ext.titleLogo.flags & TITLE_LOGO_FLAG_FADE_IN_DONE))
             {
                 gEwramData->gameModeUpdateStage = 5;
                 gEwramData->gameModeSubStage = 0;
@@ -1110,7 +1110,7 @@ s32 GameModeTitleScreenUpdate(void)
             case 5:
                 TitleScreenStep(&gEwramData->entityData[0x12]);
                 TitleScreenSetAffine_inline(0x118 - logo->ext.titleLogo.zoomStep);
-                if (logo->ext.titleLogo.flags & 2)
+                if (logo->ext.titleLogo.flags & TITLE_LOGO_FLAG_FADE_IN_DONE)
                 {
                     logo->objMode = 2;
                 }
@@ -1123,7 +1123,7 @@ s32 GameModeTitleScreenUpdate(void)
                 {
                     overlay->ext.titleEffects.fadeTimer = 0x88;
                     gDisplayRegisters.bldAlpha = C_16_2_8(BLDALPHA_MAX_VALUE, 0);
-                    overlay->ext.titleEffects.flags |= 1;
+                    overlay->ext.titleEffects.flags |= TITLE_EFFECTS_FLAG_SHOW_PARTICLES;
                     gEwramData->gameModeUpdateStage = 6;
                     gEwramData->gameModeSubStage = 0;
                 }
@@ -1144,7 +1144,7 @@ s32 GameModeTitleScreenUpdate(void)
             }
             else
             {
-                overlay->ext.titleEffects.flags |= 4;
+                overlay->ext.titleEffects.flags |= TITLE_EFFECTS_FLAG_OPAQUE_PARTICLES;
                 gDisplayRegisters.bldAlpha = C_16_2_8(BLDALPHA_MAX_VALUE, 0);
                 gDisplayRegisters.bldCnt = BLDCNT_SCREEN_SECOND_TARGET | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG1_FIRST_TARGET_PIXEL;
                 gIwramData.dispCnt |= DCNT_BG1;
@@ -1161,9 +1161,9 @@ s32 GameModeTitleScreenUpdate(void)
 
             if (logo->ext.titleLogo.waveAmplitude != 0)
             {
-                if (!(overlay->ext.titleEffects.flags & 2) && (logo->ext.titleLogo.waveAmplitude <= 0x37F))
+                if (!(overlay->ext.titleEffects.flags & TITLE_EFFECTS_FLAG_START_SPIRAL) && (logo->ext.titleLogo.waveAmplitude <= 0x37F))
                 {
-                    overlay->ext.titleEffects.flags |= 2;
+                    overlay->ext.titleEffects.flags |= TITLE_EFFECTS_FLAG_START_SPIRAL;
                 }
 
                 logo->ext.titleLogo.waveAmplitude -= 2 + logo->ext.titleLogo.waveAmplitude / 256 * 256 / 80;
@@ -1299,16 +1299,16 @@ void TitleScreenParticle_Update(struct EwramData_EntityData *entity)
     s32 y;
 
     logo = &gEwramData->entityData[0x13];
-    if (entity->state == OBJ_STATE_INIT && !(logo->ext.titleEffects.flags & 1))
+    if (entity->state == OBJ_STATE_INIT && !(logo->ext.titleEffects.flags & TITLE_EFFECTS_FLAG_SHOW_PARTICLES))
         return;
 
-    else if (entity->state == OBJ_STATE_INIT && (logo->ext.titleEffects.flags & 1))
+    else if (entity->state == OBJ_STATE_INIT && (logo->ext.titleEffects.flags & TITLE_EFFECTS_FLAG_SHOW_PARTICLES))
     {
         entity->state = OBJ_STATE_ACTIVE;
         entity->hidden = 0;
     }
 
-    if ((entity->objMode != 0) && (logo->ext.titleEffects.flags & 4))
+    if ((entity->objMode != 0) && (logo->ext.titleEffects.flags & TITLE_EFFECTS_FLAG_OPAQUE_PARTICLES))
     {
         entity->objMode = 0;
     }
@@ -1461,7 +1461,7 @@ void TitleScreenSpiralSprite_Update(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
         case TITLE_SPIRAL_STATE_WAIT:
-            if (unk_4E4->ext.titleEffects.flags & 2)
+            if (unk_4E4->ext.titleEffects.flags & TITLE_EFFECTS_FLAG_START_SPIRAL)
             {
                 entity->hidden = 0;
                 entity->state = TITLE_SPIRAL_STATE_SPIRAL;
@@ -1651,7 +1651,7 @@ void TitleScreenLogo_Update(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
         case TITLE_LOGO_STATE_WAIT:
-            if (!(entity->ext.titleLogo.flags & 1))
+            if (!(entity->ext.titleLogo.flags & TITLE_LOGO_FLAG_FADE_IN))
             {
                 break;
             }
@@ -1703,7 +1703,7 @@ void TitleScreenLogo_Update(struct EwramData_EntityData *entity)
                 {
                     entity->subState = tick3;
                     entity->timer = tick3;
-                    entity->ext.titleLogo.flags |= 2;
+                    entity->ext.titleLogo.flags |= TITLE_LOGO_FLAG_FADE_IN_DONE;
                     entity->state = TITLE_LOGO_STATE_FADE_4;
                     break;
                 }

@@ -152,8 +152,9 @@ Measured on 2026-12-04 from the build output and source scans.
   music tracks, audio commands and 19 sound effects whose role is clear from
   every call site (`constants/songs.h`), and the states of 81 entities whose
   dispatcher calls one update function per state (local `enum`s), animation,
-  status effect and forced input bits (`constants/anim_flags.h`,
-  `status_effects.h`, `input_overrides.h`), 16-bit angles (`ANGLE_90`, `Cos`)
+  status effect, forced input, enemy and per-entity flag bits (`constants/anim_flags.h`,
+  `status_effects.h`, `input_overrides.h`, `enemy_flags.h`, `enum`s after the work
+  structures in `structs/entity_work.h`), 16-bit angles (`ANGLE_90`, `Cos`)
   and 16.16 fixed-point speeds (`Q16(1.5)`, `fixed_point.h`). Still
   numeric: the other ~277 sound effects (they need listening to name) and
   states without a dispatcher function.

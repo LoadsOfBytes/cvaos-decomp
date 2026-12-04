@@ -46,7 +46,6 @@ void AxeArmor_UpdateAttack(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *axe;
     u16 dx;
-    s32 distance;
     s32 m1;
     u8 frame;
     s32 speed;
@@ -90,16 +89,12 @@ void AxeArmor_UpdateAttack(struct EwramData_EntityData *entity)
         }
         if (!(entity->animFlags & ANIM_FLAG_FINISHED))
             break;
-        if ((entity->flipX && (s8)Entity_GetTargetDirection(entity) == 1)
-            || (!entity->flipX && (s8)Entity_GetTargetDirection(entity) == m1))
-        {
-            distance = Entity_GetTargetDistance(entity);
+        if (((entity->flipX && (s8)Entity_GetTargetDirection(entity) == 1)
+             || (!entity->flipX && (s8)Entity_GetTargetDirection(entity) == m1))
+            && Entity_GetTargetDistance(entity) <= 99)
             attack = 1;
-            if (distance <= 99)
-                goto test;
-        }
-        attack = 0;
-    test:
+        else
+            attack = 0;
         if (attack)
         {
             Anim_StartIndexed(entity, 0, 0, 0);

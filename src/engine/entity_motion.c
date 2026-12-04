@@ -66,21 +66,22 @@ u8 Angle_TurnTowards(u16 *angle, u16 step, u16 target)
             return 1;
         case 1:
             *angle += step;
-            if (AngleTurnDirection2(*angle, target) == 1)
-                goto turning;
+            if (AngleTurnDirection2(*angle, target) != 1)
+            {
+                // overshot: snap to the target
+                *angle = target;
+                return 1;
+            }
             break;
         case -1:
             *angle -= step;
-            if (AngleTurnDirection2(*angle, target) == -1)
-                return 0;
+            if (AngleTurnDirection2(*angle, target) != -1)
+            {
+                *angle = target;
+                return 1;
+            }
             break;
-        default:
-            return 0;
     }
-    // overshot: snap to the target
-    *angle = target;
-    return 1;
-turning:
     return 0;
 }
 

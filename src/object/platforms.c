@@ -331,30 +331,29 @@ void InputChallengePlatformFallingPart_Update(struct EwramData_EntityData *entit
 {
     struct HitResult result;
     struct EwramData_EntityData *owner = entity->ext.inputChallengePlatformPart.owner;
-    if (owner == NULL || owner->updateFunc == NULL || owner->enemyId != entity->enemyId)
-        goto remove;
-    if (entity->state == 0)
+    if (owner != NULL && owner->updateFunc != NULL && owner->enemyId == entity->enemyId)
     {
-        CopyBit(entity, owner->hidden);
-        entity->posY.whole += entity->velY.whole;
-        if (entity->posY.whole >= owner->posY.whole)
+        if (entity->state == 0)
         {
-            entity->posY.whole = owner->posY.whole;
-            entity->state++;
+            CopyBit(entity, owner->hidden);
+            entity->posY.whole += entity->velY.whole;
+            if (entity->posY.whole >= owner->posY.whole)
+            {
+                entity->posY.whole = owner->posY.whole;
+                entity->state++;
+            }
+            Hit_CheckWithPlayer(&result, entity);
+            return;
         }
-        Hit_CheckWithPlayer(&result, entity);
+        if (entity->state == 1)
+        {
+            CopyBit(entity, owner->hidden);
+            entity->posX.whole = owner->posX.whole;
+            entity->posY.whole = owner->posY.whole;
+            return;
+        }
     }
-    else if (entity->state == 1)
-    {
-        CopyBit(entity, owner->hidden);
-        entity->posX.whole = owner->posX.whole;
-        entity->posY.whole = owner->posY.whole;
-    }
-    else
-    {
-    remove:
-        EntityDelete(entity);
-    }
+    EntityDelete(entity);
 }
 
 /**

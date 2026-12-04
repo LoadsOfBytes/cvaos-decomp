@@ -464,20 +464,15 @@ s32 Collision_IsWalkBlocked(s32 x_, s32 y_)
     u8 tile;
     if (Collision_GetTile(x, y) == 0)
     {
-        if (Collision_GetTile(x, y + 8) != 0)
-        {
-            if (Collision_GetTile(x, y - 7) == 0)
-                goto empty;
-        }
+        if (Collision_GetTile(x, y + 8) == 0 || Collision_GetTile(x, y - 7) != 0)
+            return 1;
     }
     else
     {
         tile = Collision_GetTile(x, y - 7);
-        if (tile == 0 || (tile & 0xC0))
-            return 0;
+        if (tile != 0 && !(tile & 0xC0))
+            return 1;
     }
-    return 1;
-empty:
     return 0;
 }
 

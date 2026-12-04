@@ -346,10 +346,28 @@ void EnemyChronomageCreate(struct EwramData_EntityData *entity)
     }
 }
 
+/* Death: start the fragment animation, then report 1 once it has finished. */
+static inline s32 Chronomage_UpdateDeath(struct EwramData_EntityData *entity)
+{
+    switch (entity->subState)
+    {
+    case 0:
+        Anim_StartIndexed(entity, 1, 0, 0);
+        entity->subState = 1;
+        entity->timer = 0x28;
+        break;
+    case 1:
+        Enemy_UpdateFragmentDeath(entity);
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
+            return 1;
+        break;
+    }
+    return 0;
+}
+
 void EnemyChronomageUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    s32 done;
     if (entity->state != CHRONOMAGE_STATE_DEATH) Enemy_UpdateHitFlash(entity);
     switch (entity->state)
     {
@@ -357,26 +375,7 @@ void EnemyChronomageUpdate(struct EwramData_EntityData *entity)
     case CHRONOMAGE_STATE_CAST: Chronomage_UpdateCast(entity); break;
     case CHRONOMAGE_STATE_ESCAPE: Chronomage_UpdateEscape(entity); break;
     case CHRONOMAGE_STATE_DEATH:
-        switch (entity->subState)
-        {
-        case 0:
-            Anim_StartIndexed(entity, 1, 0, 0);
-            entity->subState = 1;
-            entity->timer = 0x28;
-            goto alive;
-        case 1:
-            Enemy_UpdateFragmentDeath(entity);
-            if (entity->animFlags & ANIM_FLAG_FINISHED)
-            {
-                done = 1;
-                break;
-            }
-        default:
-alive:
-            done = 0;
-            break;
-        }
-        if (done)
+        if (Chronomage_UpdateDeath(entity))
         {
             EntityDelete(entity);
             return;

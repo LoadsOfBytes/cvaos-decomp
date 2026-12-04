@@ -504,7 +504,7 @@ void WreckingBallTip_Update(struct EwramData_EntityData *entity)
     struct WreckingBallArmView *a = ARM(other);
     struct EwramData_EntityData *player;
     struct HitResult res;
-    s32 tx, ty, v, mode, r;
+    s32 tx, ty, v, mode, radius;
 
     if (other->state == WRECKING_BALL_STATE_DELETE)
         entity->state = WRECKING_BALL_STATE_DELETE;
@@ -525,9 +525,9 @@ void WreckingBallTip_Update(struct EwramData_EntityData *entity)
         entity->hit.flags |= HIT_NO_ATTACK;
         entity->state++;
     case WRECKING_BALL_STATE_ACTIVE:
-        r = 0x60;
-        tx = Sin(a->tipTargetAngle + 0x8000) * r + a->x;
-        ty = Sin(a->tipTargetAngle + 0x4000) * r + a->y;
+        radius = 0x60;
+        tx = Sin(a->tipTargetAngle + 0x8000) * radius + a->x;
+        ty = Sin(a->tipTargetAngle + 0x4000) * radius + a->y;
         self->angle = a->angle;
         ArmPlace(entity, p);
         entity->velX.whole = tx - entity->posX.whole;

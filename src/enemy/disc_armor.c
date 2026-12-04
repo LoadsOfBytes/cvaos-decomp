@@ -300,13 +300,12 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
         entity->ext.discArmorDisc.ring = ring;
         entity->ext.discArmorDisc.orbitAngle = 0x8000;
         {
-            s32 turn = 0x80;
 
-            entity->ext.discArmorDisc.turn = turn;
+            entity->ext.discArmorDisc.turn = 0x80;
             if (entity->flipX)
             {
                 entity->ext.discArmorDisc.orbitAngle = 0;
-                entity->ext.discArmorDisc.turn = -turn;
+                entity->ext.discArmorDisc.turn = -entity->ext.discArmorDisc.turn;
             }
         }
         entity->posX.whole = owner->ext.discArmorHand.x;

@@ -68,4 +68,20 @@ static inline void Entity_SetStateAndStage(struct EwramData_EntityData *entity, 
     entity->subState = 0;
 }
 
+static inline void Entity_SetAnimFrame(struct EwramData_EntityData *entity, u8 frame)
+{
+    entity->animFrame = frame;
+}
+
+static inline void Entity_SetSubState(struct EwramData_EntityData *entity, u8 subState)
+{
+    entity->subState = subState;
+}
+
+static inline void Entity_SetScreenPos(struct EwramData_EntityData *entity, s32 x, s32 y)
+{
+    entity->posX.part16.integer = x;
+    entity->posY.part16.integer = y;
+}
+
 #endif // ENTITY_INLINE_H

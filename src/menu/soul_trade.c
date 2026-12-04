@@ -26,6 +26,7 @@
 #include "data/data_4F0B18.h"
 #include "data/data_0E5364.h"
 #include "data/data_118B48.h"
+#include "entity_inline.h"
 
 u32 sSoulTypeCounts[4] = {
     0x37, 0x18, 0x23, 0x8
@@ -801,8 +802,6 @@ s32 GameModeSoulTradeMenu(void)
     u32 linked10;
     s32 choice;
     struct EwramData_EntityData *cursor;
-    s32 cursorY;
-    s32 cursorX;
     s32 peerFlags;
     s32 peerDone;
     s32 peerFlagsB;
@@ -1178,12 +1177,7 @@ s32 GameModeSoulTradeMenu(void)
     
             choice = gEwramData->gameModeSubStage;
             cursor = &gEwramData->entityData[6];
-            cursorX = (choice * 0x3C) + 0x50;
-            cursorY = 0x8E;
-            gEwramData->entityData[6].posX.part16.integer = cursorX;
-            gEwramData->entityData[6].posY.part16.integer = cursorY;
-            // gEwramData->entityData[6].posX.part16.integer = (gEwramData->gameModeSubStage * 0x3C) + 0x50;
-            // gEwramData->entityData[6].posY.part16.integer = 0x8E;
+            Entity_SetScreenPos(cursor, choice * 0x3C + 0x50, 0x8E);
     
             if (gEwramData->inputData.repeatedInput & 1)
             {

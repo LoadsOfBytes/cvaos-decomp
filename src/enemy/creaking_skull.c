@@ -786,7 +786,6 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
     s32 step;
     s32 vx, vy;
     register s32 bx asm("r9"); /* FAKEMATCH: pinned register */
-    s32 zero;
     s32 by;
 
     memcpy(swingTimes, sCreakingSkullSwingTimes, sizeof(swingTimes));
@@ -802,20 +801,22 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
         CreakingSkull_SaveJointPositions(entity);
         if ((s8)entity->ext.joint.pose == 5)
         {
-            zero = 0;
             entity->ext.joint.pose = 0xD;
             entity->subState = CREAKING_SKULL_ATTACK_SMASH_A_LIFT;
+            CreakingSkull_AttachJointSetAngle(entity, 0xC, 0xB, 0, 0x1F0000);
+            ARMS(0x5000, 0x1000, , )
+            entity->ext.jointAttack.phase = 0;
+            entity->timer = swingTimes[entity->ext.creakingSkull.variant];
         }
         else
         {
-            zero = 0;
             entity->ext.joint.pose = 0x11;
             entity->subState = CREAKING_SKULL_ATTACK_SMASH_B_LIFT;
+            CreakingSkull_AttachJointSetAngle(entity, 0xC, 0xB, 0, 0x1F0000);
+            ARMS(0x5000, 0x1000, , )
+            entity->ext.jointAttack.phase = 0;
+            entity->timer = swingTimes[entity->ext.creakingSkull.variant];
         }
-        CreakingSkull_AttachJointSetAngle(entity, 0xC, 0xB, 0, 0x1F0000);
-        ARMS(0x5000, 0x1000, , )
-        entity->ext.jointAttack.phase = zero;
-        entity->timer = swingTimes[entity->ext.creakingSkull.variant];
         break;
     case CREAKING_SKULL_ATTACK_SMASH_A_LIFT:
         COUNTDOWN()
@@ -946,21 +947,24 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
         CreakingSkull_SaveJointPositions(entity);
         if ((s8)entity->ext.joint.pose == 5)
         {
-            zero = 0;
             entity->ext.joint.pose = 0x16;
             entity->subState = CREAKING_SKULL_ATTACK_SPIT_A_LIFT;
+            CreakingSkull_AttachJointSetAngle(entity, 0xC, 0xB, 0, 0x1F0000);
+            ARMS(0, 0, , )
+            entity->ext.jointAttack.phase = 0;
+            entity->timer = spitTimes[entity->ext.creakingSkull.variant];
+            entity->ext.creakingSkull.poseDelay = entity->timer / 2;
         }
         else
         {
-            zero = 0;
             entity->ext.joint.pose = 0x1A;
             entity->subState = CREAKING_SKULL_ATTACK_SPIT_B_LIFT;
+            CreakingSkull_AttachJointSetAngle(entity, 0xC, 0xB, 0, 0x1F0000);
+            ARMS(0, 0, , )
+            entity->ext.jointAttack.phase = 0;
+            entity->timer = spitTimes[entity->ext.creakingSkull.variant];
+            entity->ext.creakingSkull.poseDelay = entity->timer / 2;
         }
-        CreakingSkull_AttachJointSetAngle(entity, 0xC, 0xB, 0, 0x1F0000);
-        ARMS(0, 0, , )
-        entity->ext.jointAttack.phase = zero;
-        entity->timer = spitTimes[entity->ext.creakingSkull.variant];
-        entity->ext.creakingSkull.poseDelay = entity->timer / 2;
         break;
     case CREAKING_SKULL_ATTACK_SPIT_A_LIFT:
         if ((s8)--*(s8 *)&entity->ext.creakingSkull.poseDelay <= 0)
@@ -1191,21 +1195,16 @@ void CreakingSkull_FaceTarget(struct EwramData_EntityData *entity)
     s32 facing = entity->flipX;
     if (facing != Entity_IsTargetRight(entity))
     {
-        struct EntityJointPart *p;
         struct EntityJointPart *parts;
-        s32 turn;
+        s32 i;
         entity->flipX ^= 1;
-        turn = 0x20000;
         parts = entity->ext.joint.parts;
-        p = parts;
-        do
+        for (i = 0; i < 13; i++)
         {
-            p->offsetX = -p->offsetX;
-            if (p <= parts + 2 || p == parts + 8 || p == parts + 11)
-                p->rotationAngle = turn - p->rotationAngle;
-            p++;
-        /* The original loop tests the addresses with a signed branch. */
-        } while ((s32)p <= (s32)(parts + 12));
+            parts[i].offsetX = -parts[i].offsetX;
+            if (i == 0 || i == 1 || i == 2 || i == 8 || i == 11)
+                parts[i].rotationAngle = 0x20000 - parts[i].rotationAngle;
+        }
     }
 }
 

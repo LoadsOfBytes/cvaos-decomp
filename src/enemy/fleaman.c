@@ -120,10 +120,9 @@ void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
         entity->ext.fleaman.anim = 0;
         entity->animFlags |= 2;
         {
-            s32 v = 0x8000;
-            entity->velX.whole = v;
+            entity->velX.whole = 0x8000;
             if (!entity->flipX)
-                entity->velX.whole = -v;
+                entity->velX.whole = -entity->velX.whole;
         }
         st = entity->ext.fleaman.airborne;
         if (st != 1)

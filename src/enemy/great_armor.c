@@ -796,12 +796,19 @@ void GreatArmor_UpdateAttack(struct EwramData_EntityData *entity)
 
     case 40:
     {
-        s32 zero;
         GreatArmor_FaceTarget(entity); GreatArmor_SaveParts(entity);
-        if ((s8)FRAME == 3) { zero = 0; FRAME = 24; STATE = 41; }
-        else { zero = 0; FRAME = 28; STATE = 51; }
-        SLOW_POSE(0x16800, 0x11000)
-        entity->ext.jointAttack.phase = zero; TIMER = t6[VARIANT];
+        if ((s8)FRAME == 3)
+        {
+            FRAME = 24; STATE = 41;
+            SLOW_POSE(0x16800, 0x11000)
+            entity->ext.jointAttack.phase = 0; TIMER = t6[VARIANT];
+        }
+        else
+        {
+            FRAME = 28; STATE = 51;
+            SLOW_POSE(0x16800, 0x11000)
+            entity->ext.jointAttack.phase = 0; TIMER = t6[VARIANT];
+        }
         break;
     }
     case 41:

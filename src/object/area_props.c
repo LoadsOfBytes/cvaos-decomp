@@ -849,14 +849,13 @@ void DriftingCloudsCreate(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *child;
     s32 i;
-    s32 zero;
 
-    for (i = 0, zero = 0; i <= 3; i++)
+    for (i = 0; i <= 3; i++)
     {
         child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, DriftingCloudsLayer_Update);
         if (child == NULL)
             continue;
-        child->spawnIndex = zero;
+        child->spawnIndex = 0;
         child->enemyId = entity->enemyId;
         child->drawFunc = Sprite_DrawEntity;
         DriftingClouds_SetupLayer(child);
@@ -866,7 +865,7 @@ void DriftingCloudsCreate(struct EwramData_EntityData *entity)
             case 0:
                 child->posY.part16.integer = 0x1E;
                 child->velX.whole = 0x4000;
-                child->animFrame = zero;
+                child->animFrame = 0;
                 break;
             case 1:
                 child->posY.part16.integer = 0x3E;

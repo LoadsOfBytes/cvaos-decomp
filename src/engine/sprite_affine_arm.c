@@ -3,6 +3,12 @@
 #include "structs/ewram.h"
 #include "data/data_0E1CD0.h"
 #include "structs/render_slots.h"
+/* Multiply a 16.16 position by scale / 256. */
+static inline void ScalePosition(s32 *position, s32 scale)
+{
+    position[0] = (position[0] >> 8) * scale;
+    position[1] = (position[1] >> 8) * scale;
+}
 
 struct ObjEntry;
 extern void (*gObjAffineGetMatrixFunc)(struct Matrix2 *, s32);
@@ -136,9 +142,7 @@ s32 Sprite_DrawPartsAffineArm(struct EwramData_EntityData *entity)
             position[1] = part->y << 16;
             if (entity->shrinkPartOffsets)
             {
-                s32 k = 0xE8;
-                position[0] = (position[0] >> 8) * k;
-                position[1] = (position[1] >> 8) * k;
+                ScalePosition(position, 0xE8);
             }
             if (flipX | flipY)
                 Mirror(position, position, origin, shape, size, flipX, flipY);

@@ -98,11 +98,10 @@ void SkullArcher_OnHit(struct EwramData_EntityData *entity, struct EwramData_Ent
     {
         Enemy_DropRewards(entity);
         {
-            s32 speed = 1;
 
-            entity->ext.skullArcher.hitSide = speed;
+            entity->ext.skullArcher.hitSide = 1;
             if (entity->posX.whole < attacker->posX.whole)
-                entity->ext.skullArcher.hitSide = -speed;
+                entity->ext.skullArcher.hitSide = -entity->ext.skullArcher.hitSide;
         }
         entity->palette = entity->basePalette;
         entity->state = SKULL_ARCHER_STATE_SPAWN_DEATH_PIECES;

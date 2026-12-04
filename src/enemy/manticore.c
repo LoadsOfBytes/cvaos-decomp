@@ -258,9 +258,8 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
             entity->velY.whole = 0x20000;
             entity->velX.whole = 0;
         }
-        speed = 0x20000;
-        entity->velY.whole = speed;
-        Entity_MoveWithCollision(entity, speed, -0x200000, 0x80000, 0x10);
+        entity->velY.whole = 0x20000;
+        Entity_MoveWithCollision(entity, entity->velY.whole, -0x200000, 0x80000, 0x10);
         break;
     case MANTICORE_WALK_WALK:
         if (entity->flipX)
@@ -661,16 +660,15 @@ void ManticoreTailSegment_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
     struct EwramData_EntityData *next;
-    s32 zero, i, x, y, angle;
+    s32 i, x, y, angle;
     if (owner != NULL && owner->updateFunc != NULL && owner->enemyId == ENEMY_ID_MANTICORE)
     {
         if (entity->ext.manticoreTail.kind == 0)
         {
             next = entity;
-            zero = 0;
-            for (i = 5; i >= 0; i--)
+            for (i = 0; i < 6; i++)
             {
-                next->ext.manticoreTail.updated = zero;
+                next->ext.manticoreTail.updated = 0;
                 next = next->ext.manticoreTail.link.next;
             }
         }

@@ -255,7 +255,6 @@ void HeadStackEffect_UpdateAttack(struct EwramData_EntityData *entity)
 void HeadStackProjectile_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    s32 vx;
     u32 timer;
     struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
     struct EwramData_EntityData *child;
@@ -273,9 +272,8 @@ void HeadStackProjectile_Update(struct EwramData_EntityData *entity)
         Anim_StartIndexed(entity, 5, 0, 1);
         entity->spriteLayer = 9;
         Entity_PlaceRelativeToCopy(entity, owner, -8, -12);
-        vx = -0x20000;
-        entity->velX.whole = vx;
-        if (entity->flipX) entity->velX.whole = -vx;
+        entity->velX.whole = -0x20000;
+        if (entity->flipX) entity->velX.whole = -entity->velX.whole;
         PlaySong(0x7A);
         entity->hp = 1;
         Hit_Enable(entity, 10, HeadStackProjectile_DamagePlayerOnContact, HeadStackProjectile_ClearHealth);
@@ -370,7 +368,7 @@ void HeadStackSegment_UpdateAttack(struct EwramData_EntityData *entity)
             if (entity->flipX)
                 dx = 12;
             offset = dx * 2;
-            for (i = 2; i >= 0; i--)
+            for (i = 0; i < 3; i++)
             {
                 spawned = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadStackEffect_UpdateParticle);
                 if (spawned != NULL)

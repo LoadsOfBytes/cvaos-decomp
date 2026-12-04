@@ -446,39 +446,25 @@ void SkillNightmareUse(struct EwramData_EntityData *entity)
         }
         entity->affineIndex = slot;
         entity->affine = 1;
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(23);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 23);
         Anim_StartIndexed(entity, 0, 0, 1);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
         entity->scrollWithBg = 1;
         Entity_PlaceRelativeTo(entity, parent, 8, 0);
     {
-        s32 vx = 0x4000;
-        s32 vy;
-        entity->velX.whole = vx;
-        vy = 0x2000;
-        entity->accelX.whole = vy;
+        entity->velX.whole = 0x4000;
+        entity->accelX.whole = 0x2000;
         if (entity->flipX)
         {
-            entity->velX.whole = -vx;
-            entity->accelX.whole = -vy;
+            entity->velX.whole = -entity->velX.whole;
+            entity->accelX.whole = -entity->accelX.whole;
         }
     }
         entity->flipX ^= 1;
         Hit_SetTimerOverride(1, 20);
         Hit_Enable(entity, 5, 0, 0);
-    {
-        u8 zero = 0;
-        entity->hit.flags |= HIT_NO_DAMAGE;
-        entity->hit.flags |= zero;
-        entity->hit.flags &= ~HIT_NO_ATTACK;
-    }
+        Hit_SetAttackOnly(entity, 0);
         PlaySong(0x19C);
         PlaySong(0xE1);
         gEwramData->playerState.nbrActiveRedSoulEntities++;
@@ -549,13 +535,7 @@ void SkillMandragoraUse(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case MANDRAGORA_SKILL_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(25);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 25);
         Anim_StartIndexed(entity, 0, 0, 0);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xF;
@@ -649,13 +629,7 @@ void SkillSkullMillioneSkullUpdate(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case SKILL_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(7);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 7);
         Anim_StartIndexed(entity, 0, 0, 0);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
@@ -699,13 +673,7 @@ void SkillSkullMillioneUse(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case SKILL_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(7);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 7);
         entity->scrollWithBg = 1;
         Hit_SetTimerOverride(1, 12);
         gEwramData->playerState.nbrActiveRedSoulEntities++;
@@ -758,13 +726,7 @@ void SkillFishHeadUse(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case OBJ_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(17);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 17);
         Anim_StartIndexed(entity, 0, 0, 1);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
@@ -957,11 +919,7 @@ void SkillDurgaUse(struct EwramData_EntityData *entity)
     {
     case OBJ_STATE_INIT:
     {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(24);
-        s32 zero;
-        zero = 0;
-        /* the OR with this zero variable survives in the original */
-        Skill_AttachGraphics(entity, zero, t->graphics, t->palette, t->spriteSheet);
+        Skill_LoadGraphicsSet(entity, 0, 24);
         entity->animFrame = 2;
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
@@ -973,7 +931,7 @@ void SkillDurgaUse(struct EwramData_EntityData *entity)
         Hit_SetTimerOverride(1, 30);
         Hit_Enable(entity, 5, 0, 0);
         entity->hit.flags |= HIT_NO_DAMAGE;
-        entity->hit.flags |= zero;
+        Hit_AddFlags(entity, 0);
         Skill_SetFrameHitBox(entity);
     }
         gEwramData->playerState.nbrActiveRedSoulEntities++;
@@ -1004,13 +962,7 @@ void SkillKillerMantleUse(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case SKILL_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(26);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 26);
         Anim_StartIndexed(entity, 0, 0, 0);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
@@ -1066,13 +1018,7 @@ void SkillKyomaDemonUse(struct EwramData_EntityData *entity)
         }
         entity->affineIndex = slot;
         entity->affine = 1;
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(27);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 27);
         entity->animFrame = 0;
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
@@ -1119,7 +1065,6 @@ void SkillKyomaDemonUse(struct EwramData_EntityData *entity)
 void SkillFlameDemonUpdate(struct EwramData_EntityData *entity)
 {
     u16 slot;
-    s32 spin;
     s32 timer;
     struct EwramData_EntityData *flame;
 
@@ -1137,23 +1082,18 @@ void SkillFlameDemonUpdate(struct EwramData_EntityData *entity)
         entity->affineIndex = slot;
         entity->affine = 1;
     {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(28);
-        s32 zero;
-        zero = 0;
-        /* the OR with this zero variable survives in the original */
-        Skill_AttachGraphics(entity, zero, t->graphics, t->palette, t->spriteSheet);
+        Skill_LoadGraphicsSet(entity, 0, 28);
         entity->animFrame = 9;
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
         Hit_Enable(entity, 5, 0, 0);
         entity->hit.flags |= HIT_NO_DAMAGE;
-        entity->hit.flags |= zero;
+        Hit_AddFlags(entity, 0);
         Skill_SetFrameHitBox(entity);
     }
-        spin = 0x234;
-        SKILL_FLAME_DEMON_SPIN(entity) = spin;
+        SKILL_FLAME_DEMON_SPIN(entity) = 0x234;
         if (entity->flipX)
-            SKILL_FLAME_DEMON_SPIN(entity) = -spin;
+            SKILL_FLAME_DEMON_SPIN(entity) = -SKILL_FLAME_DEMON_SPIN(entity);
         entity->state++;
     case OBJ_STATE_ACTIVE:
         SKILL_FLAME_DEMON_ANGLE(entity) += SKILL_FLAME_DEMON_SPIN(entity);
@@ -1203,13 +1143,7 @@ void SkillDemonLordUse(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case OBJ_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(28);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 28);
         Anim_StartIndexed(entity, 0, 0, 0);
         entity->spriteLayer = 0xD;
         entity->drawFunc = Sprite_DrawEntity;
@@ -1225,17 +1159,14 @@ void SkillDemonLordUse(struct EwramData_EntityData *entity)
             child = RedSoul_CreateEntity(entity, SkillFlameDemonUpdate);
             if (child != NULL)
             {
-                s32 speed, accel;
                 PlaySong(0x12A);
                 Entity_PlaceRelativeTo(child, entity, 0xA, -2);
-                speed = 0x18000;
-                child->velX.whole = speed;
-                accel = 0x400;
-                child->accelX.whole = accel;
+                child->velX.whole = 0x18000;
+                child->accelX.whole = 0x400;
                 if (child->flipX)
                 {
-                    child->velX.whole = -speed;
-                    child->accelX.whole = -accel;
+                    child->velX.whole = -child->velX.whole;
+                    child->accelX.whole = -child->accelX.whole;
                 }
             }
         }
@@ -1266,13 +1197,7 @@ void SkillLegionUse(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case OBJ_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(29);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 29);
         Anim_StartIndexed(entity, 0, 0, 0);
         entity->spriteLayer = 0xE;
         entity->drawFunc = Sprite_DrawEntity;
@@ -1326,13 +1251,7 @@ void SkillBaloreUse(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case SKILL_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(30);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 30);
         Anim_StartIndexed(entity, 0, 0, 0);
         entity->spriteLayer = 0xE;
         entity->drawFunc = Sprite_DrawEntity;
@@ -1387,13 +1306,7 @@ void SkillBlueCrowUse(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case SKILL_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(31);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 31);
         Anim_StartIndexed(entity, 2, 0, 1);
         entity->spriteLayer = 0xD;
         entity->drawFunc = Sprite_DrawEntity;
@@ -1403,8 +1316,7 @@ void SkillBlueCrowUse(struct EwramData_EntityData *entity)
         SKILL_BLUE_CROW_TURN(entity) = 0xFEB9;
         if (entity->flipX)
         {
-            angle = -0x9000;
-            SKILL_BLUE_CROW_ANGLE(entity) = angle;
+            SKILL_BLUE_CROW_ANGLE(entity) = 0x8000 - SKILL_BLUE_CROW_ANGLE(entity);
             SKILL_BLUE_CROW_TURN(entity) = -SKILL_BLUE_CROW_TURN(entity);
         }
         entity->flipX ^= 1;
@@ -1453,13 +1365,7 @@ void SkillManEaterUse(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case MAN_EATER_SKILL_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(32);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 32);
         RandomNumberGenerator();
         entity->subState = RandomNumberGenerator() % 3;
         entity->stage = entity->subState * 5;
@@ -1622,13 +1528,7 @@ void SkillHarpyProjectileUpdate(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case HARPY_FEATHER_SKILL_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(24);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 24);
         entity->animFrame = 1;
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
@@ -1875,13 +1775,7 @@ void SkillSlimeUse(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case SKILL_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(33);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 33);
         Anim_StartIndexed(entity, 0, 0, 1);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
@@ -1915,7 +1809,7 @@ void SkillSlimeUse(struct EwramData_EntityData *entity)
         Hit_SetTimerOverride(1, 15);
         Hit_Enable(entity, 5, 0, 0);
         HitBox_SetAttackRaw(entity, HITBOX(-4, -4, 8, 8));
-        { u8 zero = 0; entity->hit.flags |= HIT_NO_DAMAGE; entity->hit.flags |= zero; entity->hit.flags &= ~HIT_NO_ATTACK; }
+        Hit_SetAttackOnly(entity, 0);
         entity->ext.skillSlime.timer = 0x100;
         entity->accelX.part16.integer = 4;
         entity->accelY.part16.integer = 4;

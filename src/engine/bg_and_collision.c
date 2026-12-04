@@ -479,7 +479,6 @@ s32 BgMap_GetBlockTileIndex(struct BgMapMetadata *metadata, u16 tileX, u16 tileY
 {
     u16 block;
     u16 flip;
-    u8 mask;
     u8 subX;
     u8 blockX;
     u8 blockY;
@@ -498,15 +497,13 @@ s32 BgMap_GetBlockTileIndex(struct BgMapMetadata *metadata, u16 tileX, u16 tileY
     }
 
     block -= 1;
-    mask = 3;
-
-    subX = tileX & mask;
+    subX = tileX % 4;
     if (flip & 0x4000)
     {
         subX = 3 - subX;
     }
 
-    subY = tileY & mask;
+    subY = tileY % 4;
     if (flip & 0x8000)
     {
         subY = 3 - subY;

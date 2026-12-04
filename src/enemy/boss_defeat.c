@@ -134,7 +134,7 @@ void BossDefeatEffect_Update(struct EwramData_EntityData *entity)
                         sweepY=entity->timer<<15;
                         sweepY-=0xC0000;
                         particle->posY.whole=positionY+sweepY;
-                        { s32 velocity=0x4000; particle->velY.whole=RandomSigned(velocity)+velocity; }
+                        { particle->velY.whole=RandomSigned(0x4000)+0x4000; }
                         particle->accelY.whole-=0x2000;
                         if((entity->timer & 7)==0)
                             PlaySong(0x77);

@@ -244,15 +244,13 @@ void Buer_UpdateCharge(struct EwramData_EntityData *entity)
             if ((u8)(timer % 3) == 0 && timer > 50)
             {
                 s16 *x;
-                u16 *y;
                 s32 initialX;
                 if ((u8)(timer % 9) == 0)
                     PlaySong(0x84);
                 x = (s16 *)&entity->posX.part16.integer;
                 initialX = *x;
-                y = &entity->posY.part16.integer;
-                Buer_SpawnChargeEffect(initialX,(s16)(*y+24),0,entity->ext.wheel.direction==0);
-                Buer_SpawnChargeEffect(*x,(s16)(*y+24),1,entity->ext.wheel.direction==0);
+                Buer_SpawnChargeEffect(initialX,(s16)(entity->posY.part16.integer+24),0,entity->ext.wheel.direction==0);
+                Buer_SpawnChargeEffect(*x,(s16)(entity->posY.part16.integer+24),1,entity->ext.wheel.direction==0);
             }
             if (--entity->timer == 0xFF)
             {

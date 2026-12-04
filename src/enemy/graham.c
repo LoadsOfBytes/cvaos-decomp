@@ -208,21 +208,19 @@ void EnemyGrahamCreate(struct EwramData_EntityData *entity)
     {
         if(!gEwramData->gameState.bestiaryPreview && gEwramData->playerStatus.currentCharacter!=1)
         {
-            s32 zero;
             entity->ext.graham.flags|=0x80;
-            zero=0;
             if(gEwramData->gameState.bossEventFlags & BOSS_DEFEATED_GRAHAM)
             {
                 Graham_CreateSceneObject(entity,5);
                 entity->state=GRAHAM_STATE_ALREADY_DEFEATED;
-                entity->stage=zero;
-                entity->subState=zero;
+                entity->stage=0;
+                entity->subState=0;
                 return;
             }
             Game_SetMenusEnabled(0);
             entity->state=GRAHAM_STATE_INTRO;
-            entity->stage=zero;
-            entity->subState=zero;
+            entity->stage=0;
+            entity->subState=0;
             return;
         }
     }
@@ -236,14 +234,12 @@ void EnemyGrahamCreate(struct EwramData_EntityData *entity)
     entity->spriteLayer=20;
     if(gEwramData->gameState.bestiaryPreview)
     {
-        s32 zero;
         entity->posX.part16.integer-=56;
-        zero=0;
         entity->posY.part16.integer-=64;
         Graham_CreateCombatBody(entity);
         entity->state=GRAHAM_STATE_PREVIEW;
-        entity->stage=zero;
-        entity->subState=zero;
+        entity->stage=0;
+        entity->subState=0;
         return;
     }
     if((gEwramData->gameState.bossEventFlags & BOSS_DEFEATED_GRAHAM) && gEwramData->gameState.bossRushMode==0)
@@ -404,16 +400,13 @@ struct EwramData_EntityData *Graham_CreateSceneProjectile(s32 xInput,s32 yInput,
     struct EwramData_EntityData *effect=EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST,GrahamSceneProjectile_Update);
     if(effect)
     {
-        s32 zero;
         s32 graphics;
         s32 targetX,targetY;
         u8 *kind;
-        u8 *layer=&effect->spriteLayer;
-        zero=0;
-        *layer=zero+3;
+        effect->spriteLayer=3;
         graphics=ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(effect,sCommonObjectSpriteSheet,graphics,5);
-        Anim_StartIndexed(effect,6,zero,1);
+        Anim_StartIndexed(effect,6,0,1);
         Anim_Update(effect);
         effect->stage=1;
         effect->drawFunc=Sprite_DrawEntity;
@@ -430,9 +423,7 @@ struct EwramData_EntityData *Graham_CreateSceneProjectile(s32 xInput,s32 yInput,
         }
         {
         s32 turn;
-        u16 *positionX=&effect->posX.part16.integer;
-        turn=0;
-        *positionX=x;
+        effect->posX.part16.integer=x;
         effect->posY.part16.integer=y;
         effect->scrollWithBg=1;
         effect->group=64;
@@ -444,7 +435,7 @@ struct EwramData_EntityData *Graham_CreateSceneProjectile(s32 xInput,s32 yInput,
         targetY-=0x80000;
         effect->ext.grahamShot.angle=Entity_AngleToPointWide(effect,targetX,targetY);
         effect->ext.grahamShot.angle=(effect->ext.grahamShot.angle+(RandomNumberGenerator()&0xFFFF))&0xFFFF;
-        effect->ext.grahamShot.turn=turn;
+        effect->ext.grahamShot.turn=0;
         effect->ext.grahamShot.speed=0x30000;
         if(*kind)
             effect->timer=200;
@@ -563,13 +554,12 @@ void Graham_SpawnSceneProjectile(struct EwramData_EntityData *entity)
         s32 random=RandomNumberGenerator();
         s32 finalX=x+16;
         s32 finalY;
-        s32 mask=31;
-        finalX-=(random&mask);
+        finalX-=(random&31);
         finalX=(u32)finalX<<16;
         finalX>>=16;
         random=RandomNumberGenerator();
         finalY=y+16;
-        finalY-=(random&mask);
+        finalY-=(random&31);
         finalY=(u32)finalY<<16;
         finalY>>=16;
         Graham_CreateSceneProjectile(finalX,finalY,1);
@@ -579,13 +569,12 @@ void Graham_SpawnSceneProjectile(struct EwramData_EntityData *entity)
         s32 random=RandomNumberGenerator();
         s32 finalX=x+16;
         s32 finalY;
-        s32 mask=31;
-        finalX-=(random&mask);
+        finalX-=(random&31);
         finalX=(u32)finalX<<16;
         finalX>>=16;
         random=RandomNumberGenerator();
         finalY=y+16;
-        finalY-=(random&mask);
+        finalY-=(random&31);
         finalY=(u32)finalY<<16;
         finalY>>=16;
         Graham_CreateSceneProjectile(finalX,finalY,0);
@@ -2259,10 +2248,9 @@ void GrahamSpreadProjectile_Update(struct EwramData_EntityData *entity)
     {
         case GRAHAM_SPREAD_STATE_INIT:
         {
-            s32 velocity=0x18000;
-            entity->velX.whole=velocity;
+            entity->velX.whole=0x18000;
             if(entity->flipX)
-                entity->velX.whole=-velocity;
+                entity->velX.whole=-entity->velX.whole;
             switch((u8)entity->ext.grahamSpread.index)
             {
                 case 0: entity->velY.whole=-0x3800; break;
@@ -2416,17 +2404,14 @@ void GrahamShotPart_Update(struct EwramData_EntityData *entity)
                 break;
             case GRAHAM_SHOT_PART_STATE_FLY:
             {
-                s16 zero;
                 s32 step, angle;
                 entity->posX.whole+=entity->velX.whole;
                 entity->posY.whole+=entity->velY.whole;
                 entity->velX.whole+=entity->accelX.whole;
                 entity->velY.whole+=entity->accelY.whole;
-                zero=0;
-                step=zero+0x2C0;
-                entity->ext.grahamSpread.step=step;
+                entity->ext.grahamSpread.step=0x2C0;
                 if(!entity->flipX)
-                    entity->ext.grahamSpread.step=-step;
+                    entity->ext.grahamSpread.step=-entity->ext.grahamSpread.step;
                 entity->ext.grahamSpread.angle+=entity->ext.grahamSpread.step;
                 angle=(s16)entity->ext.grahamSpread.angle;
                 ObjAffine_Set(angle,0x10000,0x10000,entity->flipX,0,entity->affineIndex);
@@ -2442,8 +2427,8 @@ void GrahamShotPart_Update(struct EwramData_EntityData *entity)
                 if(EntityIsOutsideScreen(entity,4))
                 {
                     entity->state=GRAHAM_SHOT_PART_STATE_REMOVE;
-                    entity->stage=zero;
-                    entity->subState=zero;
+                    entity->stage=0;
+                    entity->subState=0;
                 }
                 break;
             }

@@ -24,6 +24,10 @@
 #include "data/data_118B48.h"
 /* from graphics.h (not included: see the module notes) */
 #include "player_physics.h"
+static inline void Hit_SetType(struct EwramData_EntityData *entity, u8 type)
+{
+    entity->hit.type = type;
+}
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 #include "constants/player_states.h"
@@ -569,10 +573,7 @@ void Julius_UpdateDiveAttack(struct EwramData_EntityData *entity)
         entity->state = PLAYER_STATE_NORMAL;
         return;
     }
-    {
-        u8 two = 2;
-        entity->hit.type = two;
-    }
+    Hit_SetType(entity, 2);
     entity->hit.flags &= ~HIT_NO_ATTACK;
     if (entity->ext.player.actionFlags & PLAYER_ACTION_ATTACK_CONNECTED)
     {
@@ -886,10 +887,7 @@ void Julius_StartDeath(struct EwramData_EntityData *entity)
     entity->velY.whole = -0x18000;
     entity->accelY.whole = 0x2000;
     entity->state = PLAYER_STATE_DEATH;
-    {
-        u8 two = 2;
-        gEwramData->playerState.player->ext.player.invulnerableTimer = two;
-    }
+    Player_SetInvulnerable(2);
     PlaySong(0x1E9);
 }
 
@@ -1004,10 +1002,7 @@ void Julius_UpdateAbilityDash(struct EwramData_EntityData *entity)
 {
     s32 old, new;
 
-    {
-        u8 two = 2;
-        gEwramData->playerState.player->ext.player.invulnerableTimer = two;
-    }
+    Player_SetInvulnerable(2);
     entity->drawSkip = 1;
     old = entity->velX.whole;
     new = old + entity->accelX.whole;
@@ -1033,10 +1028,7 @@ void Julius_UpdateAbilityDash(struct EwramData_EntityData *entity)
  */
 void Julius_UpdateGrandCrossCast(struct EwramData_EntityData *entity)
 {
-    {
-        u8 four = 4;
-        gEwramData->playerState.player->ext.player.invulnerableTimer = four;
-    }
+    Player_SetInvulnerable(4);
     gEwramData->playerState.actionLockFlags |= ACTION_LOCK_HORIZONTAL_MOVE;
     entity->velY.whole = 0;
     entity->accelY.whole = 0;
@@ -1147,10 +1139,7 @@ void Julius_Update(struct EwramData_EntityData *entity)
 
     entity->drawSkip = 0;
     Whip_DeactivateChain(gEwramData->playerState.whipChain);
-    {
-        u8 one = 1;
-        entity->hit.type = one;
-    }
+    Hit_SetType(entity, 1);
     entity->hit.flags |= HIT_NO_ATTACK;
     gEwramData->playerState.standingPlatform = NULL;
     FLAGS(entity) &= ~(PLAYER_ACTION_TOUCHING_WALL | PLAYER_ACTION_ANIM_FINISHED);
@@ -1225,11 +1214,7 @@ void Julius_Update(struct EwramData_EntityData *entity)
             ewram->playerState.player->velY.whole = ewram->playerState.knockbackVelocityY;
             player = ewram->playerState.player;
             player->accelX.whole = (player->velX.whole < 0) ? 0x1000 : -0x1000;
-            {
-                u8 state = 0xE;
-                FLAGS(entity) |= PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_HURT;
-                entity->state = state;
-            }
+            Player_SetHurtState(entity, PLAYER_STATE_KNOCKBACK_FROM_IMPULSE);
             FLAGS(entity) &= ~PLAYER_ACTION_ANIM_FINISHED;
             PlaySong(0x1E9);
         }
@@ -1530,10 +1515,7 @@ void Julius_Update(struct EwramData_EntityData *entity)
             s32 abs;
             u32 flags;
 
-            {
-                u8 four = 4;
-                entity->hit.type = four;
-            }
+            Hit_SetType(entity, 4);
             entity->hit.flags &= ~HIT_NO_ATTACK;
             abs = entity->velX.whole;
             if (abs < 0)
@@ -1600,10 +1582,7 @@ void Julius_Update(struct EwramData_EntityData *entity)
         case PLAYER_STATE_HIGH_JUMP:
             if (entity->velY.whole > 0)
                 entity->state = PLAYER_STATE_NORMAL;
-            {
-                u8 four = 4;
-                entity->hit.type = four;
-            }
+            Hit_SetType(entity, 4);
             entity->hit.flags &= ~HIT_NO_ATTACK;
             Julius_UpdateJumpControl(entity);
             break;
@@ -1634,9 +1613,7 @@ void Julius_Update(struct EwramData_EntityData *entity)
             break;
         case PLAYER_STATE_DEATH:
         {
-            u8 four = 4;
-
-            gEwramData->playerState.player->ext.player.invulnerableTimer = four;
+            Player_SetInvulnerable(4);
             Player_UpdateDeath(entity);
             break;
         }
@@ -1658,11 +1635,7 @@ void Julius_Update(struct EwramData_EntityData *entity)
         s->hitTimer[0] = 0;
     }
     if (gEwramData->gameState.stateFlags & STATE_EVENT_RUNNING)
-    {
-        u8 two = 2;
-
-        gEwramData->playerState.player->ext.player.invulnerableTimer = two;
-    }
+    Player_SetInvulnerable(2);
     if (PLAYER_BLINK_TIMER(entity) != 0)
     {
         entity->drawSkip = 1;

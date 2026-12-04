@@ -88,17 +88,14 @@ void EvilButcherProjectile_Update(struct EwramData_EntityData *entity)
         entity->spriteLayer = 0x13;
         entity->scrollWithBg = 1;
     {
-        s32 vx = -0x28000;
-        s16 spin;
-        entity->velX.whole = vx;
+        entity->velX.whole = -0x28000;
         entity->ext.evilButcherProjectile.probeX = -6;
-        spin = 0x1234;
-        entity->ext.evilButcherProjectile.spin = spin;
+        entity->ext.evilButcherProjectile.spin = 0x1234;
         if (entity->flipX)
         {
-            entity->velX.whole = -vx;
+            entity->velX.whole = -entity->velX.whole;
             entity->ext.evilButcherProjectile.probeX = 6;
-            entity->ext.evilButcherProjectile.spin = -spin;
+            entity->ext.evilButcherProjectile.spin = -entity->ext.evilButcherProjectile.spin;
         }
     }
         PlaySong(SE_THROW);

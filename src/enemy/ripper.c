@@ -163,10 +163,9 @@ void Ripper_UpdateMovement(struct EwramData_EntityData *entity)
         Anim_StartIndexed(entity, 0, 0, 1);
         entity->ext.ripper.anim = 0;
         {
-            s32 v = 0x8000;
-            entity->velX.whole = v;
+            entity->velX.whole = 0x8000;
             if (!entity->flipX)
-                entity->velX.whole = -v;
+                entity->velX.whole = -entity->velX.whole;
         }
         st = entity->ext.ripper.airborne;
         if (st != 1)

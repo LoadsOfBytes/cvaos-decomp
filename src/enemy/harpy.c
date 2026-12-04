@@ -171,7 +171,6 @@ void Harpy_UpdateApproach(struct EwramData_EntityData *entity)
             if(entity->animStep == 1 && entity->animTimer == 0)
             {
                 s32 targetY;
-                s16 *height;
                 s32 limit;
                 if(entity->flipX)
                     entity->velX.whole=0x14000;
@@ -181,7 +180,6 @@ void Harpy_UpdateApproach(struct EwramData_EntityData *entity)
                 limit=entity->posY.part16.integer;
                 limit+=32;
                 targetY-=limit;
-                height=&entity->posY.part16.integer;
                 if(targetY<0)
                     entity->velY.whole=-0x1A000;
                 else
@@ -189,8 +187,8 @@ void Harpy_UpdateApproach(struct EwramData_EntityData *entity)
                 entity->accelY.whole=0x1000;
                 entity->stage=1;
                 if(TargetDistanceX(entity)<=80 &&
-                   (s16)Target_GetPixelY(entity)-*height>31 &&
-                   (s16)Target_GetPixelY(entity)-*height<=64)
+                   (s16)Target_GetPixelY(entity)-entity->posY.part16.integer>31 &&
+                   (s16)Target_GetPixelY(entity)-entity->posY.part16.integer<=64)
                 {
                     Anim_StartIndexed(entity,1,0,1);
                     entity->subState=HARPY_APPROACH_BRAKE;
@@ -675,7 +673,7 @@ void Harpy_UpdateDeath(struct EwramData_EntityData *entity)
             if(entity->flipX) entity->velX.whole=-0x10000;
             else entity->velX.whole=0x10000;
             entity->velY.whole=-0x20000;
-            { s16 zero=0; entity->accelX.whole=zero; }
+            { entity->accelX.whole=0; }
             entity->accelY.whole=0x2000;
             entity->subState++;
         case 1:

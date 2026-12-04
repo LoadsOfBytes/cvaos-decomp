@@ -93,7 +93,6 @@ void Triton_UpdateMove(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     s32 flags;
-    s32 range;
     switch (entity->subState)
     {
     case TRITON_MOVE_WAIT_FOR_TARGET:
@@ -119,8 +118,7 @@ void Triton_UpdateMove(struct EwramData_EntityData *entity)
             entity->subState = TRITON_MOVE_DIVE_START_TURN;
             break;
         }
-        range = 0x640000;
-        if (Target_IsWithinDistance(entity, range) || Enemy_IsDamaged(entity)) entity->subState++;
+        if (Target_IsWithinDistance(entity, 0x640000) || Enemy_IsDamaged(entity)) entity->subState++;
         break;
     case TRITON_MOVE_DIVE_SWIM:
         if (entity->flipX != Entity_IsTargetRight(entity))
@@ -346,16 +344,12 @@ struct EwramData_EntityData *Triton_CreateSpear(struct EwramData_EntityData *own
         part->attack = owner->attack;
         if (!gEwramData->gameState.bestiaryPreview)
         {
-            s32 zero = 0;
             box.x = -3;
             box.y = -15;
             box.width = 6;
             box.height = 6;
             HitBox_SetAttack(part, &box);
-            /* an OR with a zero variable survives in the original */
-            part->hit.flags |= HIT_NO_DAMAGE;
-            part->hit.flags |= zero;
-            part->hit.flags &= ~HIT_NO_ATTACK;
+            Hit_SetAttackOnly(part, 0);
             Hit_Enable(part, 8, TritonSpear_DamagePlayerOnContact, 0);
         }
         part->ext.tritonSpear.owner = owner;

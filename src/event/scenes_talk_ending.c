@@ -803,27 +803,27 @@ s32 EventSceneMinaTalk_Update(struct EwramData_EntityData *entity)
         if (TextWindow_Update())
         {
             struct EwramData *data;
-            u16 *song;
-            s32 zero;
             if (entity->ext.event27.heal)
                 entity->ext.event27.heal = result;
             PlaySong(0x1B5);
             data = gEwramData;
-            song = &data->musicOverrideSong;
-            zero = 0;
-            *song = 0x26;
+            data->musicOverrideSong = 0x26;
             data->gameState.currentSong = result;
             PlaySong(0x26);
             Sound_Play(MUSIC_PLAYER_MUTE(1));
             if (GameFlag_IsSomaAwakened())
+            {
                 entity->state++;
+                entity->stage = 0;
+                entity->subState = 0;
+            }
             else
             {
                 Interaction_End(entity, 0);
                 entity->state = MINA_TALK_STATE_WAIT_FOR_PLAYER;
+                entity->stage = 0;
+                entity->subState = 0;
             }
-            entity->stage = zero;
-            entity->subState = zero;
         }
         break;
     case MINA_TALK_STATE_RETURN:

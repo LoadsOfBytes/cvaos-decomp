@@ -2553,9 +2553,8 @@ void HeadhunterOrbitingParticle_Update(struct EwramData_EntityData *entity)
     else
     {
         s32 offset = (entity->timer - 26) << 16;
-        s32 base = 0x200000;
-        x = FixedMultiply(x, offset + base);
-        y = FixedMultiply(y, ((entity->timer - 26) << 16) + base);
+        x = FixedMultiply(x, offset + 0x200000);
+        y = FixedMultiply(y, ((entity->timer - 26) << 16) + 0x200000);
     }
     entity->posX.whole = entity->velX.whole + x;
     entity->posY.whole = entity->velY.whole + y;

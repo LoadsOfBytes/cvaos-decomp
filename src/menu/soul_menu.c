@@ -901,7 +901,7 @@ void SoulMenu_DrawEquippedNames(struct SoulMenu *menu)
         if (menu->cursor != i)
             pal = 0x3000;
         mask = 0xFFF;
-        for (j = 9; j >= 0; j--)
+        for (j = 0; j < 10; j++)
         {
             *dst = (*dst & mask) | pal; asm("" :: "r"(text)); /* FAKEMATCH: text outlives, lowers its priority (r9) */
             dst++;
@@ -1227,7 +1227,7 @@ void SoulMenu_EquipSelected(struct SoulMenu *menu)
 static inline void FillRow(u16 *dst, s32 tile)
 {
     s32 i;
-    for (i = 3; i >= 0; i--)
+    for (i = 0; i < 4; i++)
     {
         *dst = tile;
         dst++;
@@ -1279,7 +1279,7 @@ void SoulMenu_DrawEquippedSoulValue(struct SoulMenu *menu)
                 u16 *dst = (u16 *)(BG_SCREEN_ADDR(28) + 0x482);
                 s32 tile = row * 16 + 0x33CB;
                 s32 i;
-                for (i = 3; i >= 0; i--)
+                for (i = 0; i < 4; i++)
                 {
                     *dst = tile;
                     dst++;
@@ -1328,7 +1328,7 @@ void SoulMenu_DrawSelectedSoulValue(struct SoulMenu *menu)
             u16 *dst = (u16 *)(BG_SCREEN_ADDR(28) + 0x482);
             s32 tile = row * 16 + 0x33CB;
             s32 i;
-            for (i = 3; i >= 0; i--)
+            for (i = 0; i < 4; i++)
             {
                 *dst = tile;
                 dst++;

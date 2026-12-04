@@ -248,11 +248,10 @@ void KickerSkeleton_OnHit(struct EwramData_EntityData *entity, struct EwramData_
     {
         Enemy_DropRewards(entity);
         {
-            s32 speed = 1;
 
-            entity->ext.kickerSkeleton.hitSide = speed;
+            entity->ext.kickerSkeleton.hitSide = 1;
             if (entity->posX.whole < attacker->posX.whole)
-                entity->ext.kickerSkeleton.hitSide = -speed;
+                entity->ext.kickerSkeleton.hitSide = -entity->ext.kickerSkeleton.hitSide;
         }
         entity->palette = entity->basePalette;
         entity->state = KICKER_SKELETON_STATE_DEATH;

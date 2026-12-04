@@ -902,11 +902,10 @@ void BreakableCoinContainerUpdate(struct EwramData_EntityData *entity)
  */
 void BreakableCoinContainer_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker)
 {
-    s32 speed = 1;
 
-    entity->velX.whole = speed;
+    entity->velX.whole = 1;
     if (entity->posX.whole < attacker->posX.whole)
-        entity->velX.whole = -speed;
+        entity->velX.whole = -entity->velX.whole;
 }
 
 /**

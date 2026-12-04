@@ -109,26 +109,20 @@ void EnemyAlastorCreate(struct EwramData_EntityData *entity)
     u8 *graphics=sAlastorGfx;
     u8 display;
     u16 affine;
-    s32 layer;
-    s32 zero;
-    u8 *layerPtr;
     if (!Entity_LoadGraphics(entity,graphics,palette,0,sprite))
     {
         EntityDelete(entity);
         return;
     }
     Enemy_ResetFromTemplate(entity);
-    layerPtr=&entity->spriteLayer;
-    zero=0;
-    layer=3;
-    *layerPtr=layer;
-    entity->animFrame=zero;
+    entity->spriteLayer=3;
+    entity->animFrame=0;
     display=((u8 *)&gEwramData->gameState)[0x2E] & 0x40;
     if (display)
     {
         entity->state=ALASTOR_STATE_PREVIEW;
-        entity->stage=zero;
-        entity->subState=zero;
+        entity->stage=0;
+        entity->subState=0;
         return;
     }
     affine=ObjAffine_Alloc(1);
@@ -147,7 +141,7 @@ void EnemyAlastorCreate(struct EwramData_EntityData *entity)
     Alastor_UpdateHitBoxes(entity);
     entity->ext.alastor.attackSet=display;
     entity->ext.alastor.attackIndex=9;
-    entity->ext.alastor.hitsBeforeReact=layer;
+    entity->ext.alastor.hitsBeforeReact=3;
     Alastor_UpdateAppear(entity);
 }
 
@@ -783,44 +777,38 @@ void Alastor_UpdateSpinningLeap(struct EwramData_EntityData *entity)
     {
         case 0:
         {
-            s32 speed;
-            u16 step;
             entity->ext.alastorPattern.step=0;
             entity->subState++;
-            entity->velX.whole=(speed=-0x40000);
+            entity->velX.whole=-0x40000;
             entity->velY.whole=-0x20000;
             entity->accelY.whole=0x4000;
-            entity->ext.alastor.turn=(step=0xF880);
+            entity->ext.alastor.turn=0xF880;
             entity->timer=16;
             if(entity->flipX)
             {
-                entity->velX.whole=-speed;
-                entity->ext.alastor.turn=-step;
+                entity->velX.whole=-entity->velX.whole;
+                entity->ext.alastor.turn=-entity->ext.alastor.turn;
             }
             PlaySong(0x1BB);
             PlaySong(0x86);
         }
         case 1:
         {
-            s32 z;
-            u16 zero;
             Alastor_CreateAfterimage(entity,5);
             entity->posX.whole+=entity->velX.whole;
             entity->posY.whole+=entity->velY.whole;
             entity->velY.whole+=entity->accelY.whole;
             {
                 u16 a=entity->ext.alastor.angle+entity->ext.alastor.turn;
-                /* Assigning zero from z sets the two zero registers in the original order. */
-                z=0; zero=z;
                 entity->ext.alastor.angle=a;
-                ObjAffine_Set(entity->ext.alastor.angle,0x10000,0x10000,entity->flipX,z,entity->affineIndex);
+                ObjAffine_Set(entity->ext.alastor.angle,0x10000,0x10000,entity->flipX,0,entity->affineIndex);
             }
             if(--entity->timer==0xFF)
             {
                 if(Alastor_IsTargetInLowerBox(entity,128,256))
-                    Advance(entity,1,zero);
+                    Advance(entity,1,0);
                 else
-                    Advance(entity,2,zero);
+                    Advance(entity,2,0);
 
             }
             break;
@@ -949,10 +937,9 @@ void Alastor_UpdateDeath(struct EwramData_EntityData *entity)
                     s32 x=FixedMultiply(Sin(angle+0x4000),radius);
                     s32 y=FixedMultiply(Sin(angle),radius);
                     u8 *layer=&entity->spriteLayer;
-                    s32 scale=0x100000;
                     s32 i;
-                    for(i=2;i>=0;i--)
-                        Effect_SpawnRandom(entity->posX.whole+x,entity->posY.whole+y+0x60000,scale,scale,*layer-1);
+                    for(i=0;i<3;i++)
+                        Effect_SpawnRandom(entity->posX.whole+x,entity->posY.whole+y+0x60000,0x100000,0x100000,*layer-1);
                     if(--entity->timer==0xFF)
                         entity->stage++;
                     break;

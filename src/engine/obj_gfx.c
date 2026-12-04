@@ -1304,7 +1304,6 @@ s32 ObjTiles_LoadFrame(s32 firstSlot, struct ObjTileFrameSource *src, u32 varian
     u16 vramOffset;
     u32 i;
     u8 *source;
-    s32 one;
     s32 halfSize;
     s32 srcOffset;
     s32 slot;
@@ -1313,7 +1312,6 @@ s32 ObjTiles_LoadFrame(s32 firstSlot, struct ObjTileFrameSource *src, u32 varian
     s32 halfwords;
     u8 *tmp;
 
-    one = 1;
     slotSize = gEwramData->objTileSlots[(s16)firstSlot].size;
     if ((tileOffset + count) > slotSize)
     {
@@ -1321,7 +1319,7 @@ s32 ObjTiles_LoadFrame(s32 firstSlot, struct ObjTileFrameSource *src, u32 varian
     }
 
     frameSize = 0x200;
-    if ((((u16) gEwramData->objTileFlags >> 1) & one) == 1)
+    if ((((u16) gEwramData->objTileFlags >> 1) % 2) == 1)
     {
         frameSize *= 2;
     }

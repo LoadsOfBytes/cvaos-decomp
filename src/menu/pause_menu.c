@@ -847,6 +847,27 @@ struct SoulTypeIcons
     u8 owned;          /* 0x65 */
 };
 
+/* Position of a soul type icon after icon->step steps of (dx, dy) from (x, y). */
+static inline void Icon_MoveRightDown(struct SoulTypeIcons *icon, s32 x, s32 y, s32 dx, s32 dy)
+{
+    icon->posX = x + icon->step * dx;
+    icon->posY = y + icon->step * dy;
+}
+static inline void Icon_MoveLeftDown(struct SoulTypeIcons *icon, s32 x, s32 y, s32 dx, s32 dy)
+{
+    icon->posX = x - icon->step * dx;
+    icon->posY = y + icon->step * dy;
+}
+static inline void Icon_MoveRightUp(struct SoulTypeIcons *icon, s32 x, s32 y, s32 dx, s32 dy)
+{
+    icon->posX = x + icon->step * dx;
+    icon->posY = y - icon->step * dy;
+}
+static inline void Icon_MoveLeftUp(struct SoulTypeIcons *icon, s32 x, s32 y, s32 dx, s32 dy)
+{
+    icon->posX = x - icon->step * dx;
+    icon->posY = y - icon->step * dy;
+}
 /**
  * @brief 48108 | Soul type selector (three rotating icons for the red,
  * blue and yellow soul): set up, rotate by one position per 16 frames in
@@ -921,20 +942,9 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
         e->posX = 0x150000;
         e->posY = 0x200000;
         if (e->dir >= 0)
-        {
-            s32 kx = 0xA000;
-            s32 ky = 0x1C000;
-
-            e->posX = e->step * kx + 0x150000;
-            e->posY = e->step * ky + 0x200000;
-        }
+            Icon_MoveRightDown(e, 0x150000, 0x200000, 0xA000, 0x1C000);
         else
-        {
-            s32 kx = 0xA000;
-
-            e->posX = 0x150000 - e->step * kx;
-            e->posY = (e->step << 16) + 0x200000;
-        }
+            Icon_MoveLeftDown(e, 0x150000, 0x200000, 0xA000, 0x10000);
         found = 0;
         switch (e->sel)
         {
@@ -990,20 +1000,9 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
         e->posX = 0xB0000;
         e->posY = 0x300000;
         if (e->dir >= 0)
-        {
-            s32 kx = 0xA000;
-
-            e->posX = e->step * kx + 0xB0000;
-            e->posY = 0x300000 - (e->step << 16);
-        }
+            Icon_MoveRightUp(e, 0xB0000, 0x300000, 0xA000, 0x10000);
         else
-        {
-            s32 kx = 0x14000;
-            s32 ky = 0xC000;
-
-            e->posX = e->step * kx + 0xB0000;
-            e->posY = e->step * ky + 0x300000;
-        }
+            Icon_MoveRightDown(e, 0xB0000, 0x300000, 0x14000, 0xC000);
         found2 = 0;
         switch (e->sel)
         {
@@ -1058,27 +1057,12 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
             ObjAffine_Set(0, 0x8000, 0x8000, 0, 0, e->matrix[2]);
             e->acc[2] = 0;
         }
-        {
-            s32 x0, y0;
-            s32 kx, ky;
-
-            x0 = 0x1F0000;
-            e->posX = x0;
-            y0 = 0x3C0000;
-            e->posY = y0;
-            if (e->dir >= 0)
-            {
-                kx = 0x14000;
-                ky = 0xC000;
-            }
-            else
-            {
-                kx = 0xA000;
-                ky = 0x1C000;
-            }
-            e->posX = x0 - e->step * kx;
-            e->posY = y0 - e->step * ky;
-        }
+        e->posX = 0x1F0000;
+        e->posY = 0x3C0000;
+        if (e->dir >= 0)
+            Icon_MoveLeftUp(e, 0x1F0000, 0x3C0000, 0x14000, 0xC000);
+        else
+            Icon_MoveLeftUp(e, 0x1F0000, 0x3C0000, 0xA000, 0x1C000);
         found2 = 0;
         switch (e->sel)
         {

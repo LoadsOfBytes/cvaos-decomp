@@ -511,7 +511,7 @@ void UkobackFireball_OnContact(struct EwramData_EntityData *entity)
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);
-    for (i = 9; i >= 0; i--)
+    for (i = 0; i < 10; i++)
         Ukoback_SpawnContactSparkle();
     entity->hitFlashTimer = 8;
     entity->state = UKOBACK_FIREBALL_STATE_DISSOLVE;

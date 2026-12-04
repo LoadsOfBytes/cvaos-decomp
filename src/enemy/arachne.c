@@ -535,7 +535,6 @@ void ArachneLegs_Update(struct EwramData_EntityData *entity)
     s32 step;
     s32 gait;
     u8 current;
-    s8 *ownerGait;
     s8 *index;
     memcpy(frames,sArachneLegsFrames,36);
     if(entity->state==ARACHNE_LEGS_STATE_INIT)
@@ -550,13 +549,12 @@ void ArachneLegs_Update(struct EwramData_EntityData *entity)
             if(entity->flipX) entity->posX.part16.integer-=entity->velX.part16.integer;
             else entity->posX.part16.integer+=entity->velX.part16.integer;
             gait=owner->ext.arachne.gait;
-            ownerGait=&owner->ext.arachne.gait;
             switch(gait)
             {
             case 0:
                 entity->animFrame=21;
                 entity->subState=0;
-                current=*ownerGait; entity->ext.arachne.gait=current;
+                current=owner->ext.arachne.gait; entity->ext.arachne.gait=current;
                 break;
             case 1:
                 step=FIXED_INTEGER((s32)owner->ext.arachne.walkPhase);
@@ -565,12 +563,12 @@ void ArachneLegs_Update(struct EwramData_EntityData *entity)
                 if(entity->ext.arachne.gait==2) entity->subState=1;
                 if(entity->subState==0)
                 {
-                    if(step>=0) { entity->subState=1; current=*ownerGait; entity->ext.arachne.gait=current; }
+                    if(step>=0) { entity->subState=1; current=owner->ext.arachne.gait; entity->ext.arachne.gait=current; }
                     else step=0;
                 }
                 else if(step<0) step+=36;
                 entity->animFrame=frames[step];
-                current=*ownerGait; entity->ext.arachne.gait=current;
+                current=owner->ext.arachne.gait; entity->ext.arachne.gait=current;
                 break;
             case 2:
                 step=FIXED_INTEGER((s32)owner->ext.arachne.walkPhase);
@@ -584,7 +582,7 @@ void ArachneLegs_Update(struct EwramData_EntityData *entity)
                 }
                 if(step<0) step+=36;
                 entity->animFrame=frames[step];
-                current=*ownerGait; entity->ext.arachne.gait=current;
+                current=owner->ext.arachne.gait; entity->ext.arachne.gait=current;
                 break;
             case 3:
                 step=FIXED_INTEGER((s32)owner->ext.arachne.walkPhase);
@@ -592,7 +590,7 @@ void ArachneLegs_Update(struct EwramData_EntityData *entity)
                 step-=(*index/2)*7;
                 if(step<0)step+=36;
                 entity->animFrame=frames[step];
-                current=*ownerGait; entity->ext.arachne.gait=current;
+                current=owner->ext.arachne.gait; entity->ext.arachne.gait=current;
                 break;
             }
             index=&entity->ext.arachne.legIndex;

@@ -290,7 +290,6 @@ s32 EventScenePrologueBattle_Update(struct EwramData_EntityData *entity)
     s32 convo;
     s32 z;
     s32 v;
-    s32 sz;
     struct EwramData *ew;
     struct EwramData_EntityData *other;
     struct EwramData_EntityData *player;
@@ -359,12 +358,12 @@ s32 EventScenePrologueBattle_Update(struct EwramData_EntityData *entity)
         ret = EventScenePrologueBattle_RunSequence(entity);
         break;
     case PROLOGUE_BATTLE_STATE_WAIT_FOR_PLAYER:
-        if (Entity_IsInRect(gEwramData->playerState.player, (s16)(entity->ext.event03.actor1->posX.part16.integer - 0x20), (s16)(entity->ext.event03.actor1->posY.part16.integer - 0x20), 0x40, (u16)(sz = 0x40)))
+        if (Entity_IsInRect(gEwramData->playerState.player, (s16)(entity->ext.event03.actor1->posX.part16.integer - 0x20), (s16)(entity->ext.event03.actor1->posY.part16.integer - 0x20), 0x40, 0x40))
         {
             found = 1;
             convo = 0xE;
         }
-        else if (Entity_IsInRect(gEwramData->playerState.player, (s16)(entity->ext.event03.actor0->posX.part16.integer - 0x20), (s16)(entity->ext.event03.actor0->posY.part16.integer - 0x20), 0x40, (u16)sz))
+        else if (Entity_IsInRect(gEwramData->playerState.player, (s16)(entity->ext.event03.actor0->posX.part16.integer - 0x20), (s16)(entity->ext.event03.actor0->posY.part16.integer - 0x20), 0x40, 0x40))
         {
             found = 1;
             convo = 0xD;

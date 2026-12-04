@@ -32,6 +32,17 @@ struct SolidObjectCallbacks {
 #define REQ(e) (*(u16 *)&e->ext.player.requestedAnim)
 #define CanSnap(e, c) (FlagBit20(e) || !FlagBit12(e) || StepOk(e, c))
 
+static inline void Player_SetInvulnerable(u8 frames)
+{
+    gEwramData->playerState.player->ext.player.invulnerableTimer = frames;
+}
+
+static inline void Player_SetHurtState(struct EwramData_EntityData *entity, u8 state)
+{
+    FLAGS(entity) |= PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_HURT;
+    entity->state = state;
+}
+
 static inline s16 CeilingCorrection(s16 x, s16 y)
 {
     u16 c = Collision_GetPushDown(x, y);

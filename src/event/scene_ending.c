@@ -52,6 +52,10 @@ enum {
     ENDING_SPARK_STATE_MOVE = 1,
 };
 
+static inline void SetBlendAlpha(u16 alpha)
+{
+    gDisplayRegisters.bldAlpha = alpha;
+}
 /**
  * @brief Event scene 30 sequence: set up the BG layers and graphics, run
  * EventSceneEnding_UpdateTransformation with brightness fade-in, wait, fade
@@ -68,7 +72,8 @@ s32 EventSceneEnding_PlayTransformation(struct EwramData_EntityData *entity)
         gDisplayRegisters.bgOfs[0].hOfs=0;gDisplayRegisters.bgOfs[0].vOfs=0;
         gDisplayRegisters.bgOfs[1].hOfs=0;gDisplayRegisters.bgOfs[1].vOfs=0;
         gDisplayRegisters.bgOfs[2].hOfs=0;gDisplayRegisters.bgOfs[2].vOfs=0;
-        gDisplayRegisters.bldCnt=255;gDisplayRegisters.bldY=16;{u16 alpha=0x1000;gDisplayRegisters.bldAlpha=alpha;}
+        gDisplayRegisters.bldCnt=255;gDisplayRegisters.bldY=16;
+        SetBlendAlpha(0x1000);
         gEwramData->gameModeCounter=0;gEwramData->gameModeTimer=0;
         if(--entity->timer==255){BgPalette_StopColorFade();ObjPalette_StopColorFade();entity->subState=TRANSFORMATION_LOAD_GRAPHICS;}
         break;
@@ -389,17 +394,15 @@ void EventSceneEnding_SpawnSparkBurst(s16 x,s16 y)
 {
     struct BurstFrames frames=sEventSceneEndingBurstFrames;
     s32 count;
-    s32 mask;
     flashAt2(x,y);
-    mask=7;
-    for(count=2;count>=0;count--)
+    for(count=0;count<3;count++)
     {
         struct EwramData_EntityData *effect=EventSceneEnding_CreateEffectSprite(0);
         if(effect)
         {
             effect->updateFunc=EventSceneEndingSpark_Update;
-            effect->posX.part16.integer=(u16)((u16)x+4)-(RandomNumberGenerator()&mask);
-            effect->posY.part16.integer=(u16)y+4-(RandomNumberGenerator()&mask);
+            effect->posX.part16.integer=(u16)((u16)x+4)-(RandomNumberGenerator()%8);
+            effect->posY.part16.integer=(u16)y+4-(RandomNumberGenerator()%8);
             effect->velY.whole=0x14000-(RandomNumberGenerator()&0x7FFF);
             effect->accelY.whole=(RandomNumberGenerator()&0x7FF)+0x800;
             effect->velY.whole/=8;
@@ -436,7 +439,7 @@ void EventSceneEnding_SpawnSparkBurstSmall(s16 x,s16 y)
     struct BurstAnimations animations=sEventSceneEndingBurstAnimations;
     s32 count;
     flashAt3(x,y,animations.frame[RandomNumberGenerator()%5]);
-    for(count=1;count>=0;count--)
+    for(count=0;count<2;count++)
     {
         struct EwramData_EntityData *effect=EventSceneEnding_CreateEffectSprite(0);
         if(effect)
@@ -531,15 +534,14 @@ void EventSceneEndingEmitterB_Update(struct EwramData_EntityData *entity)
     else
     {
         u32 random=RandomNumberGenerator();
-        s32 x,y,mask;
+        s32 x, y;
         struct EffectStep *step;
         u16 *coordinate;
         step=&steps[entity->stage];
         coordinate=&entity->posX.part16.integer;
         x=*coordinate;
         x+=step->x;
-        mask=3;
-        random=(random&mask)-2;
+        random=(random&3)-2;
         x-=random;
         x=(u32)x<<16;
         x>>=16;
@@ -547,7 +549,7 @@ void EventSceneEndingEmitterB_Update(struct EwramData_EntityData *entity)
         step=&steps[entity->stage];
         coordinate=(u16 *)&entity->posY.part16.integer;
         y=step->y+*coordinate;
-        random=(random&mask)-2;
+        random=(random&3)-2;
         y=(s16)(y-random);
         EventSceneEnding_SpawnSparkBurstSmall(x,y);
         entity->state=0;
@@ -605,15 +607,14 @@ void EventSceneEndingEmitterD_Update(struct EwramData_EntityData *entity)
     else
     {
         u32 random=RandomNumberGenerator();
-        s32 x,y,mask;
+        s32 x, y;
         struct EffectStep *step;
         u16 *coordinate;
         step=&steps[entity->stage];
         coordinate=&entity->posX.part16.integer;
         x=*coordinate;
         x+=step->x;
-        mask=3;
-        random=(random&mask)-2;
+        random=(random&3)-2;
         x-=random;
         x=(u32)x<<16;
         x>>=16;
@@ -621,7 +622,7 @@ void EventSceneEndingEmitterD_Update(struct EwramData_EntityData *entity)
         step=&steps[entity->stage];
         coordinate=(u16 *)&entity->posY.part16.integer;
         y=step->y+*coordinate;
-        random=(random&mask)-2;
+        random=(random&3)-2;
         y=(s16)(y-random);
         EventSceneEnding_SpawnSparkBurstSmall(x,y);
         entity->state=0;
@@ -672,6 +673,13 @@ void EventSceneEndingEmitterE_Update(struct EwramData_EntityData *entity)
     if(entity->stage==5)entity->deleteRequested=1;
 }
 
+static inline void EndingPiece_SetMotion(struct EwramData_EntityData *entity, u32 variant, s32 xSpeed, s32 ySpeed)
+{
+    entity->accelX.whole = 0x800;
+    entity->accelY.whole = -0x100;
+    entity->velX.whole = (variant + 1) * xSpeed;
+    entity->velY.whole = (variant + 1) * ySpeed;
+}
 /**
  * @brief After its delay, spawn spinning pieces
  * (EventSceneEndingEffect_UpdateSpinning) with random frames.
@@ -693,15 +701,10 @@ void EventSceneEndingPieceEmitter_Update(struct EwramData_EntityData *entity)
         struct EwramData_EntityData *effect=EventSceneEnding_CreateEffectSprite(1);
         if(effect)
         {
-            s32 xSpeed, ySpeed;
             effect->updateFunc=EventSceneEndingEffect_UpdateSpinning;
             effect->posX.part16.integer=(u16)(entity->posX.part16.integer+8)-(RandomNumberGenerator()%16);
             effect->posY.part16.integer=(u16)entity->posY.part16.integer+8-(RandomNumberGenerator()%16);
-            xSpeed=0x18000; ySpeed=-0x4000;
-            effect->accelX.whole=0x800;
-            effect->accelY.whole=-0x100;
-            effect->velX.whole=(variant+1)*xSpeed;
-            effect->velY.whole=(variant+1)*ySpeed;
+            EndingPiece_SetMotion(effect,variant,0x18000,-0x4000);
             effect->spriteLayer=3;
             effect->animFrame=frames[entity->stage];
             effect->ext.event30Effect.spin=0x400;
@@ -837,20 +840,14 @@ void EventSceneEndingPieceEmitterAlt_Update(struct EwramData_EntityData *entity)
         struct EwramData_EntityData *effect=EventSceneEnding_CreateEffectSprite(1);
         if(effect)
         {
-            s32 xSpeed, ySpeed, step;
             effect->updateFunc=EventSceneEndingEffect_UpdateSpinningKeepSlot;
             effect->posX.part16.integer=(u16)(entity->posX.part16.integer+8)-(RandomNumberGenerator()%16);
             effect->posY.part16.integer=(u16)entity->posY.part16.integer+8-(RandomNumberGenerator()%16);
-            xSpeed=0x18000; ySpeed=-0x4000;
-            effect->accelX.whole=0x800;
-            effect->accelY.whole=-0x100;
-            step=variant+1;
-            effect->velX.whole=step*xSpeed;
-            effect->velY.whole=step*ySpeed;
+            EndingPiece_SetMotion(effect,variant,0x18000,-0x4000);
             effect->spriteLayer=17;
             effect->animFrame=frames[entity->stage];
             effect->ext.event30Effect.spin=0x200;
-            effect->ext.event30Effect.scale=step*0x9000;
+            effect->ext.event30Effect.scale=(variant+1)*0x9000;
             entity->stage++;
             entity->state=PIECE_EMITTER_STATE_DELAY;
             entity->timer=16;
@@ -941,8 +938,8 @@ void EventSceneEndingCenterEffect_Update(struct EwramData_EntityData *entity)
         entity->posY.whole+=entity->velY.whole;
         entity->velX.whole+=entity->accelX.whole;
         entity->velY.whole+=entity->accelY.whole;
-        { u32 spin=0xFFF0; entity->ext.event30Effect.spin=spin-1;
-        EVENT30_EFFECT_ANGLE(entity)+=(s16)spin; }
+        entity->ext.event30Effect.spin=-16;
+        EVENT30_EFFECT_ANGLE(entity)+=(s16)entity->ext.event30Effect.spin--;
         if(owner->ext.event30.timer==0)
         {entity->timer=0;entity->state++;}
         else entity->timer--;

@@ -346,13 +346,7 @@ static inline struct EwramData_EntityData *SpawnBone(s32 x, s32 y, u8 frame)
 
     if (bone == NULL)
         return NULL;
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(17);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(bone, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(bone, 0, 17);
     bone->animFrame = frame;
     bone->drawFunc = Sprite_DrawEntity;
     bone->spriteLayer = 0xD;
@@ -523,13 +517,7 @@ void Skill_Skeleton_ZombieSoldier_RockArmor_WaiterSkeleton_GiantSkeleton_BomberA
                 fx = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, RedSoulEffect_UpdateAccelerated);
                 if (fx != NULL)
                 {
-                    {
-                        struct SoulGraphicsResources *t = SkillGraphics_GetSet(17);
-                        void *gfx = t->graphics;
-                        void *pal = t->palette;
-                        void *oam = t->spriteSheet;
-                        Skill_AttachGraphics(fx, 0, gfx, pal, oam);
-                    }
+                    Skill_LoadGraphicsSet(fx, 0, 17);
                     Anim_StartIndexed(fx, 2, 0, 0);
                     fx->spriteLayer = 0xD;
                     fx->posX.whole = x;
@@ -653,13 +641,7 @@ void SkillWingedSkeletonUse(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case WINGED_SKELETON_SKILL_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(0);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 0);
         entity->animFrame = 0;
         slot = ObjAffine_Alloc(0);
         if ((s16)slot < 0)
@@ -686,21 +668,16 @@ void SkillWingedSkeletonUse(struct EwramData_EntityData *entity)
         entity->spriteLayer = 0xD;
         entity->state++;
     {
-        u16 angle, step;
-        s32 vx;
-        angle = 0xF800;
-        SKILL_WINGED_SKELETON_ANGLE(entity) = angle;
-        step = 0x100;
-        SKILL_WINGED_SKELETON_TURN_STEP(entity) = step;
-        vx = 0x40000;
-        entity->velX.whole = vx;
+        SKILL_WINGED_SKELETON_ANGLE(entity) = 0xF800;
+        SKILL_WINGED_SKELETON_TURN_STEP(entity) = 0x100;
+        entity->velX.whole = 0x40000;
         entity->velY.whole = -0x12000;
         entity->accelY.whole = 0x2000;
         if (entity->flipX)
         {
-            SKILL_WINGED_SKELETON_ANGLE(entity) = -angle;
-            SKILL_WINGED_SKELETON_TURN_STEP(entity) = -step;
-            entity->velX.whole = -vx;
+            SKILL_WINGED_SKELETON_ANGLE(entity) = -SKILL_WINGED_SKELETON_ANGLE(entity);
+            SKILL_WINGED_SKELETON_TURN_STEP(entity) = -SKILL_WINGED_SKELETON_TURN_STEP(entity);
+            entity->velX.whole = -entity->velX.whole;
         }
     }
         PlaySong(0xE4);
@@ -785,24 +762,12 @@ void SkillSirenUse(struct EwramData_EntityData *entity)
         note = RandomNumberGenerator() & 1;
         if ((u16)entity->ext.redSoul.param == 0)
         {
-            {
-                struct SoulGraphicsResources *t = SkillGraphics_GetSet(0);
-                void *gfx = t->graphics;
-                void *pal = t->palette;
-                void *oam = t->spriteSheet;
-                Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-            }
+            Skill_LoadGraphicsSet(entity, 0, 0);
             entity->animFrame = note + 2;
         }
         else
         {
-            {
-                struct SoulGraphicsResources *t = SkillGraphics_GetSet(7);
-                void *gfx = t->graphics;
-                void *pal = t->palette;
-                void *oam = t->spriteSheet;
-                Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-            }
+            Skill_LoadGraphicsSet(entity, 0, 7);
             entity->animFrame = note + 4;
             entity->accelX.whole = 0x800;
         }
@@ -872,13 +837,7 @@ void SkillUneUse(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case UNE_SKILL_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(0);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 0);
         Anim_StartIndexed(entity, 3, 0, 1);
         entity->drawFunc = Sprite_DrawEntity;
         Entity_PlaceRelativeToWide(entity, parent, 8, -0x1A);
@@ -1007,26 +966,17 @@ void SkillRedMinotaurUse(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
     struct EwramData_EntityData *child;
-    s32 zero;
     u16 slot;
-    s32 angle, speed, accel;
 
     switch (entity->state)
     {
     case MINOTAUR_SKILL_STATE_INIT:
-        zero = 0;
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(5);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
-        entity->animFrame = zero;
+        Skill_LoadGraphicsSet(entity, 0, 5);
+        entity->animFrame = 0;
         slot = ObjAffine_Alloc(0);
         if ((s16)slot < 0)
         {
-            gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = (void *)zero;
+            gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
             EntityDelete(entity);
             return;
         }
@@ -1046,17 +996,14 @@ void SkillRedMinotaurUse(struct EwramData_EntityData *entity)
         Entity_PlaceRelativeToWide(entity, parent, 0, -0x1A);
         entity->scrollWithBg = 1;
         entity->state++;
-        angle = 0x4000;
-        SKILL_RED_MINOTAUR_ANGLE(entity) = angle;
-        speed = 0xF800;
-        SKILL_RED_MINOTAUR_SWING_SPEED(entity) = speed;
-        accel = 0x40;
-        entity->ext.skillRedMinotaur.swingAccel = accel;
+        SKILL_RED_MINOTAUR_ANGLE(entity) = 0x4000;
+        SKILL_RED_MINOTAUR_SWING_SPEED(entity) = 0xF800;
+        entity->ext.skillRedMinotaur.swingAccel = 0x40;
         if (entity->flipX)
         {
-            SKILL_RED_MINOTAUR_ANGLE(entity) = -angle;
-            SKILL_RED_MINOTAUR_SWING_SPEED(entity) = -speed;
-            entity->ext.skillRedMinotaur.swingAccel = -accel;
+            SKILL_RED_MINOTAUR_ANGLE(entity) = -SKILL_RED_MINOTAUR_ANGLE(entity);
+            SKILL_RED_MINOTAUR_SWING_SPEED(entity) = -SKILL_RED_MINOTAUR_SWING_SPEED(entity);
+            entity->ext.skillRedMinotaur.swingAccel = -entity->ext.skillRedMinotaur.swingAccel;
         }
         entity->timer = 0x50;
         gEwramData->playerState.nbrActiveRedSoulEntities++;
@@ -1111,13 +1058,7 @@ void SkillBatUse(struct EwramData_EntityData *entity)
 
     if (entity->state == OBJ_STATE_INIT)
     {
-        {
-            struct SoulGraphicsResources *t = SkillGraphics_GetSet(3);
-            void *gfx = t->graphics;
-            void *pal = t->palette;
-            void *oam = t->spriteSheet;
-            Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-        }
+        Skill_LoadGraphicsSet(entity, 0, 3);
         Anim_StartIndexed(entity, 0, 0, 0);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
@@ -1155,13 +1096,7 @@ void SkillMermanProjectileUpdate(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case MERMAN_PROJECTILE_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(0);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 0);
         Anim_StartIndexed(entity, 6, 0, 1);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
@@ -1234,13 +1169,7 @@ void SkillMermanUse(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case SKILL_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(0);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 0);
         Anim_StartIndexed(entity, 0, 0, 0);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
@@ -1293,13 +1222,7 @@ void SkillDiscArmorScaledSpriteUpdate(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case SKILL_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(7);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 7);
         slot = ObjAffine_Alloc(0);
         if ((s16)slot < 0)
         {
@@ -1362,13 +1285,7 @@ void SkillDiscArmorUse(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case SKILL_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(7);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 7);
         entity->animFrame = 1;
         slot = ObjAffine_Alloc(0);
         if ((s16)slot < 0)
@@ -1442,13 +1359,7 @@ void Skill_Werejaguar_Weretiger_Use(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case SKILL_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(8);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 8);
         Anim_StartIndexed(entity, entity->ext.redSoul.param, 0, 0);
         entity->spriteLayer = 0xE;
         entity->drawFunc = Sprite_DrawEntity;
@@ -1496,13 +1407,7 @@ void SkillLightningDollUse(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case OBJ_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(9);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 9);
         Anim_StartIndexed(entity, 0, 0, 0);
         entity->spriteLayer = 0xE;
         entity->drawFunc = Sprite_DrawEntity;
@@ -1569,13 +1474,7 @@ void SkillAltairUse(struct EwramData_EntityData *entity)
     switch (state)
     {
     case ALTAIR_SKILL_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(10);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 10);
         Anim_StartIndexed(entity, 1, 0, 0);
         entity->spriteLayer = 0xD;
         entity->drawFunc = Sprite_DrawEntity;
@@ -1668,13 +1567,7 @@ void SkillKillerFishUse(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case KILLER_FISH_SKILL_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(11);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 11);
         Anim_StartIndexed(entity, 1, 0, 0);
         entity->spriteLayer = 0xD;
         entity->drawFunc = Sprite_DrawEntity;
@@ -1682,10 +1575,9 @@ void SkillKillerFishUse(struct EwramData_EntityData *entity)
         Entity_PlaceRelativeToWide(entity, parent, 0x14, -0xC);
         entity->flipX ^= 1;
     {
-        s32 vx = -0x28000;
-        entity->velX.whole = vx;
+        entity->velX.whole = -0x28000;
         if (entity->flipX)
-            entity->velX.whole = -vx;
+            entity->velX.whole = -entity->velX.whole;
     }
         entity->scrollWithBg = 1;
         entity->state = KILLER_FISH_SKILL_STATE_APPEAR;
@@ -1844,13 +1736,7 @@ void SkillNeedlesUse(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case NEEDLES_SKILL_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(12);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 12);
         Anim_StartIndexed(entity, 0, 0, 1);
         entity->spriteLayer = 0xD;
         entity->drawFunc = SkillNeedlesDraw;
@@ -1922,21 +1808,13 @@ void SkillDryadUse(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
     struct EwramData_EntityData *link;
     struct EwramData_EntityData *target;
-    s32 zero;
     s32 r;
 
     switch (entity->state)
     {
     case DRYAD_SKILL_STATE_INIT:
-        zero = 0;
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(13);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
-        entity->animFrame = zero;
+        Skill_LoadGraphicsSet(entity, 0, 13);
+        entity->animFrame = 0;
         entity->spriteLayer = 0xD;
         entity->drawFunc = Sprite_DrawEntity;
         entity->scrollWithBg = 1;
@@ -2031,13 +1909,7 @@ void SkillWerewolfUse(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case OBJ_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(14);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 14);
         Anim_StartIndexed(entity, 0, 0, 0);
         entity->spriteLayer = 0xD;
         entity->drawFunc = Sprite_DrawEntity;
@@ -2081,13 +1953,7 @@ void SkillBiphronAttackUpdate(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case OBJ_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(15);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 15);
         Anim_StartIndexed(entity, 0, 0, 0);
         entity->spriteLayer = 0xF;
         entity->drawFunc = Sprite_DrawEntity;
@@ -2123,13 +1989,7 @@ void SkillBiphronUse(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case OBJ_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(15);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 15);
         entity->scrollWithBg = 1;
         gEwramData->playerState.nbrActiveRedSoulEntities++;
         Entity_PlaceRelativeToWide(entity, parent, 0x14, -0xA);
@@ -2187,13 +2047,7 @@ void SkillBeamSkeletonUse(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case SKILL_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(19);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 19);
         Anim_StartIndexed(entity, 0, 0, 0);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
@@ -2243,13 +2097,7 @@ void SkillSkullArcherArrowUpdate(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case SKULL_ARROW_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(18);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 18);
         entity->animFrame = 1;
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
@@ -2311,13 +2159,7 @@ void SkillSkullArcherUse(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case SKILL_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(18);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 18);
         Anim_StartIndexed(entity, 0, 0, 0);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
@@ -2471,13 +2313,7 @@ void SkillFlameDemonProjectileUpdate(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case OBJ_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(17);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 17);
         Anim_StartIndexed(entity, 3, 0, 1);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
@@ -2516,13 +2352,7 @@ void SkillFlameDemonUse(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case OBJ_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(17);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 17);
         entity->scrollWithBg = 1;
         Entity_PlaceRelativeToWide(entity, parent, 8, -0x10);
         Hit_SetTimerOverride(1, 4);
@@ -2572,13 +2402,7 @@ void SkillCockatriceEffectUpdate(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case OBJ_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(27);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 27);
         Anim_StartIndexed(entity, 0, 0, 0);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
@@ -2629,13 +2453,7 @@ void SkillCockatriceUse(struct EwramData_EntityData *entity)
         }
         entity->affineIndex = slot;
         entity->affine = 1;
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(27);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 27);
         entity->scrollWithBg = 1;
         entity->animFrame = 1;
         entity->drawFunc = SkillCockatriceDraw;
@@ -2712,13 +2530,7 @@ void SkillFleamanUse(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case FLEAMAN_SKILL_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(20);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 20);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
         entity->scrollWithBg = 1;
@@ -2928,13 +2740,7 @@ void SkillTinyDevilUse(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case OBJ_STATE_INIT:
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(21);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 21);
         entity->scrollWithBg = 1;
         Entity_PlaceRelativeToWide(entity, parent, 8, -0x1A);
         Hit_SetTimerOverride(1, 20);
@@ -2987,13 +2793,7 @@ void SkillUkobackUse(struct EwramData_EntityData *entity)
         }
         entity->affineIndex = slot;
         entity->affine = 1;
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(22);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
-    }
+        Skill_LoadGraphicsSet(entity, 0, 22);
         Anim_StartIndexed(entity, 1, 0, 1);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;

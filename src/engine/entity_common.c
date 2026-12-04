@@ -28,6 +28,57 @@
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
 #include "constants/entity_states.h"
+static inline void AccelerateX(struct EwramData_EntityData *entity, s32 maxSpeed)
+{
+    entity->velX.whole += entity->accelX.whole;
+    if (maxSpeed != 0)
+    {
+        if (entity->accelX.whole >= 0)
+        {
+            if (entity->velX.whole > maxSpeed)
+                entity->velX.whole = maxSpeed;
+        }
+        else if (entity->velX.whole < -maxSpeed)
+        {
+            entity->velX.whole = -maxSpeed;
+        }
+    }
+}
+static inline void AccelerateY(struct EwramData_EntityData *entity, s32 maxSpeed)
+{
+    entity->velY.whole += entity->accelY.whole;
+    if (maxSpeed != 0)
+    {
+        if (entity->accelY.whole >= 0)
+        {
+            if (entity->velY.whole > maxSpeed)
+                entity->velY.whole = maxSpeed;
+        }
+        else if (entity->velY.whole < -maxSpeed)
+        {
+            entity->velY.whole = -maxSpeed;
+        }
+    }
+}
+static inline void MoveX(struct EwramData_EntityData *entity)
+{
+    entity->posX.whole += entity->velX.whole;
+}
+static inline void MoveY(struct EwramData_EntityData *entity)
+{
+    entity->posY.whole += entity->velY.whole;
+}
+static inline void AccelerateAndMove(struct EwramData_EntityData *entity, s32 maxSpeed)
+{
+    AccelerateX(entity, maxSpeed);
+    AccelerateY(entity, maxSpeed);
+    MoveX(entity);
+    MoveY(entity);
+}
+static inline void DampVelocityX(struct EwramData_EntityData *entity, s32 factor)
+{
+    entity->velX.whole = entity->velX.whole * (factor - 1) / factor;
+}
 
 extern const u8 sEntityVisibilityPattern[];
 extern void Hit_GetContactPoint(s32 a, struct EwramData_EntityData *b, s16 *outX, s16 *outY);
@@ -119,30 +170,8 @@ void Sprite_GetPartOriginOffset(struct EwramData_EntityData *entity, s32 index, 
 void Effect_UpdateSpriteDebris(struct EwramData_EntityData *entity)
 {
     s16 offset[2];
-    s32 factor = 79;
-    s32 speed = entity->velX.whole;
-    s32 limit;
-    speed *= factor;
-    speed /= 80;
-    limit = 0x80000;
-    entity->velX.whole = speed + entity->accelX.whole;
-    if (entity->accelX.whole >= 0)
-    {
-        if (entity->velX.whole > limit)
-            entity->velX.whole = limit;
-    }
-    else if (entity->velX.whole < -0x80000)
-        entity->velX.whole = -0x80000;
-    entity->velY.whole += entity->accelY.whole;
-    if (entity->accelY.whole >= 0)
-    {
-        if (entity->velY.whole > limit)
-            entity->velY.whole = limit;
-    }
-    else if (entity->velY.whole < -0x80000)
-        entity->velY.whole = -0x80000;
-    entity->posX.whole += entity->velX.whole;
-    entity->posY.whole += entity->velY.whole;
+    DampVelocityX(entity, 80);
+    AccelerateAndMove(entity, 0x80000);
     if (entity->state == 0)
     {
         s16 *point = offset;
@@ -189,30 +218,8 @@ void Effect_UpdateDebrisWithTileImpact(struct EwramData_EntityData *entity)
     u16 x = *selfX + (u16)background->xPos.part16.integer;
     u16 *selfY = (u16 *)&entity->posY.part16.integer;
     u16 y = *selfY + (u16)background->yPos.part16.integer;
-    s32 factor = 39;
-    s32 speed = entity->velX.whole;
-    s32 limit;
-    speed *= factor;
-    speed /= 40;
-    limit = 0x80000;
-    entity->velX.whole = speed + entity->accelX.whole;
-    if (entity->accelX.whole >= 0)
-    {
-        if (entity->velX.whole > limit)
-            entity->velX.whole = limit;
-    }
-    else if (entity->velX.whole < -0x80000)
-        entity->velX.whole = -0x80000;
-    entity->velY.whole += entity->accelY.whole;
-    if (entity->accelY.whole >= 0)
-    {
-        if (entity->velY.whole > limit)
-            entity->velY.whole = limit;
-    }
-    else if (entity->velY.whole < -0x80000)
-        entity->velY.whole = -0x80000;
-    entity->posX.whole += entity->velX.whole;
-    entity->posY.whole += entity->velY.whole;
+    DampVelocityX(entity, 40);
+    AccelerateAndMove(entity, 0x80000);
     if ((s16)Collision_GetGroundOffset((s16)x, (s16)y))
     {
         if (!Collision_IsPointSolid((s16)x, (s16)y))
@@ -243,20 +250,9 @@ s32 Entity_MoveWithCollisionProfile(struct EwramData_EntityData *entity, s16 *pr
     s32 result = 0;
     u16 x = GetEntityRoomXPositionInteger(entity);
     u16 y = GetEntityRoomYPositionInteger(entity);
-    s32 limit = 0x80000;
-    s32 limitY;
-    s32 zero;
     s32 i;
-    u8 *tileFlags;
 
-    entity->velX.whole += entity->accelX.whole;
-    if (entity->accelX.whole >= 0)
-    {
-        if (entity->velX.whole > limit)
-            entity->velX.whole = limit;
-    }
-    else if (entity->velX.whole < -0x80000)
-        entity->velX.whole = -0x80000;
+    AccelerateX(entity, 0x80000);
     entity->posX.whole += entity->velX.whole;
     if (entity->velX.whole < 0)
     {
@@ -300,21 +296,11 @@ s32 Entity_MoveWithCollisionProfile(struct EwramData_EntityData *entity, s16 *pr
             } while (i < count);
         }
     }
-    limitY = 0x80000;
-    entity->velY.whole += entity->accelY.whole;
-    if (entity->accelY.whole >= 0)
-    {
-        if (entity->velY.whole > limitY)
-            entity->velY.whole = limitY;
-    }
-    else if (entity->velY.whole < -0x80000)
-        entity->velY.whole = -0x80000;
+    AccelerateY(entity, 0x80000);
     entity->posY.whole += entity->velY.whole;
     x = GetEntityRoomXPositionInteger(entity);
     y = GetEntityRoomYPositionInteger(entity);
-    tileFlags = &entity->floorFlags;
-    zero = 0;
-    *tileFlags = zero;
+    entity->floorFlags = 0;
     if (entity->velY.whole < 0)
     {
         s32 delta = Collision_GetPushDown((s16)x, (s16)y + profile[1]);
@@ -323,7 +309,7 @@ s32 Entity_MoveWithCollisionProfile(struct EwramData_EntityData *entity, s16 *pr
             s32 correction = delta << 16;
             entity->posY.whole += correction;
             result |= 4;
-            entity->velY.whole = zero;
+            entity->velY.whole = 0;
         }
     }
     else
@@ -381,7 +367,6 @@ s32 Entity_Walk(struct EwramData_EntityData *entity, s32 speed, void *profile, s
 {
     u32 oldX = entity->posX.whole;
     u32 oldY = entity->posY.whole;
-    s32 supportMask;
     /* Preserve the original high-register assignment across the collision call. */
     register s32 collisionFlags asm("r10") = 0; /* FAKEMATCH: pinned register */
     s32 hit;
@@ -409,8 +394,7 @@ s32 Entity_Walk(struct EwramData_EntityData *entity, s32 speed, void *profile, s
             }
         }
     }
-    supportMask = 0x10;
-    support = flags & supportMask;
+    support = flags & 0x10;
     if (support)
         collisionFlags |= 1;
     if (flags & 0x20)
@@ -422,7 +406,7 @@ s32 Entity_Walk(struct EwramData_EntityData *entity, s32 speed, void *profile, s
         if (hit & 8)
             entity->posY.whole = oldY;
     }
-    else if (support && (hit & supportMask))
+    else if (support && (hit & 0x10))
     {
         entity->posX.whole = oldX;
         entity->posY.whole = oldY;
@@ -889,50 +873,6 @@ s32 Entity_GetRoomPointDistance(struct EwramData_EntityData *entity, s32 x, s32 
 
 /* 0x28 signed bytes at ROM sEntityVisibilityPattern, copied by Entity_GetVisibilityPattern. Declared as
  * bytes: the original calls memcpy instead of an inline copy. */
-
-static inline void AccelerateX(struct EwramData_EntityData *entity, s32 maxSpeed)
-{
-    entity->velX.whole += entity->accelX.whole;
-    if (maxSpeed != 0)
-    {
-        if (entity->accelX.whole >= 0)
-        {
-            if (entity->velX.whole > maxSpeed)
-                entity->velX.whole = maxSpeed;
-        }
-        else if (entity->velX.whole < -maxSpeed)
-        {
-            entity->velX.whole = -maxSpeed;
-        }
-    }
-}
-
-static inline void AccelerateY(struct EwramData_EntityData *entity, s32 maxSpeed)
-{
-    entity->velY.whole += entity->accelY.whole;
-    if (maxSpeed != 0)
-    {
-        if (entity->accelY.whole >= 0)
-        {
-            if (entity->velY.whole > maxSpeed)
-                entity->velY.whole = maxSpeed;
-        }
-        else if (entity->velY.whole < -maxSpeed)
-        {
-            entity->velY.whole = -maxSpeed;
-        }
-    }
-}
-
-static inline void MoveX(struct EwramData_EntityData *entity)
-{
-    entity->posX.whole += entity->velX.whole;
-}
-
-static inline void MoveY(struct EwramData_EntityData *entity)
-{
-    entity->posY.whole += entity->velY.whole;
-}
 
 /**
  * @brief 6D2F8 | Set the velocity from an angle (0x10000 = full turn) and a

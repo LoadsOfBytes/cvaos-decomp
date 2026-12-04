@@ -549,14 +549,13 @@ void PaletteAnim_Stop(u16 slot)
 s32 PaletteAnim_SaveAll(void)
 {
     struct PaletteAnimState *state = &gEwramData->paletteAnim;
-    s32 mask = 0xFFFF;
 
-    if (state->savedMask & mask)
+    if (state->savedMask & 0xFFFF)
         return 0;
 
     DMA_COPY_16(3, &gEwramData->paletteAnim.anims, &gEwramData->paletteAnim.savedAnims, 0xC0);
     DMA_FILL_16(3, 0, &gEwramData->paletteAnim.anims, 0xC0);
-    gEwramData->paletteAnim.savedMask |= mask;
+    gEwramData->paletteAnim.savedMask |= 0xFFFF;
     return 1;
 }
 
@@ -1252,24 +1251,20 @@ s32 ObjTiles_GetSlotTile(s32 slot)
 {
     s32 tileNumber;
     s32 tileStride;
-    s32 lowBitMask;
 
     /* Bitmap OBJ modes only have the upper half of the OBJ tiles. */
     tileNumber = (OBJ_TILES_BITMAP & gEwramData->objTileFlags) ? 0x200 : 0;
     tileStride = 0x40;
-    /* This mask is used by both shifted-bit comparisons below. Keeping
-     * it in a local prevents agbcc from folding == 1 into a zero test. */
-    lowBitMask = 1;
     if ((gEwramData->objTileFlags & OBJ_TILES_GRID) == 0)
     {
-        if (((gEwramData->objTileFlags >> 1) & lowBitMask) == 1)
+        if (((gEwramData->objTileFlags >> 1) % 2) == 1)
         {
             tileStride = 0x80;
         }
         tileNumber = tileNumber + (tileStride * slot);
         return tileNumber;
     }
-    if (((gEwramData->objTileFlags >> 1) & lowBitMask) == 1)
+    if (((gEwramData->objTileFlags >> 1) % 2) == 1)
     {
         tileStride = sObjTileGrid8bpp[slot];
     }

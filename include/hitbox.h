@@ -6,6 +6,7 @@
 #include "types.h"
 #include "structs/ewram.h"
 #include "structs/main.h"
+#include "constants/hit_flags.h"
 
 struct HitResult;
 
@@ -46,5 +47,18 @@ extern u16 Hit_CheckWithPlayer(struct HitResult *res, struct EwramData_EntityDat
 extern s32 HitBox_SetAttackRaw(struct EwramData_EntityData *entity, s32 box);
 extern s32 Hit_EnableContact(struct EwramData_EntityData *entity, s32 type, void *onHit, void *onHurt);
 extern s32 Hit_Enable(struct EwramData_EntityData *entity, s32 type, void *onHit, void *onHurt);
+
+static inline void Hit_AddFlags(struct EwramData_EntityData *entity, u16 flags)
+{
+    entity->hit.flags |= flags;
+}
+
+/* The entity hurts others but cannot be hurt itself. */
+static inline void Hit_SetAttackOnly(struct EwramData_EntityData *entity, u16 extraFlags)
+{
+    entity->hit.flags |= HIT_NO_DAMAGE;
+    entity->hit.flags |= extraFlags;
+    entity->hit.flags &= ~HIT_NO_ATTACK;
+}
 
 #endif /* HITBOX_H */

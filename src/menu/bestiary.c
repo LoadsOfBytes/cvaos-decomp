@@ -298,12 +298,11 @@ s32 MenuText_Measure(s32 text, s32 mode)
     {
         u8 *p = Text_GetLocalizedEntry(text) + 2;
         s32 i = 0;
-        u16 a = 0xFF00;
         s32 c, v;
         do
         {
             c = p[i++];
-            v = (u8)c & a;
+            v = (u8)c & 0xFF00;
             if (v == 0xF000) v = c & 0xFF; else v = -1;
         } while (v == -1);
         return i - 1;

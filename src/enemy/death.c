@@ -324,20 +324,19 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
         u32 flags = (u16)(owner->ext.death.flags & 8);
         if (flags)
         {
-            s32 speed, vx, ax;
-            { u8 *p_ = &entity->attack; u8 v_; flags = 0; v_ = 0x41; *p_ = v_; }
+            entity->attack = 0x41;
             entity->hidden = 0;
-            entity->ext.deathWeapon.spin = speed = 0x7A0;
-            entity->velX.whole = vx = 0x48000;
-            entity->accelX.whole = ax = -0x1000;
-            entity->velY.whole = flags;
-            entity->accelY.whole = flags;
+            entity->ext.deathWeapon.spin = 0x7A0;
+            entity->velX.whole = 0x48000;
+            entity->accelX.whole = -0x1000;
+            entity->velY.whole = 0;
+            entity->accelY.whole = 0;
             entity->timer = 0x10;
             if (!owner->flipX)
             {
-                entity->ext.deathWeapon.spin = -speed;
-                entity->velX.whole = -vx;
-                entity->accelX.whole = -ax;
+                entity->ext.deathWeapon.spin = -entity->ext.deathWeapon.spin;
+                entity->velX.whole = -entity->velX.whole;
+                entity->accelX.whole = -entity->accelX.whole;
             }
             entity->state = DEATH_WEAPON_STATE_THROWN;
             break;
@@ -1004,9 +1003,8 @@ void DeathBlade_Update(struct EwramData_EntityData *entity)
     {
         struct EwramData_EntityData *player;
         s32 y;
-        s32 mask;
-        { u32 r = RandomNumberGenerator(); mask = 0x7F; entity->posX.part16.integer = (r & mask) + 0x40; }
-        y = (RandomNumberGenerator() & mask) + 0x10;
+        entity->posX.part16.integer = (RandomNumberGenerator() % 0x80) + 0x40;
+        y = (RandomNumberGenerator() % 0x80) + 0x10;
         entity->posY.part16.integer = y;
         player = gEwramData->playerState.player;
         {
@@ -1804,15 +1802,12 @@ void Death_UpdateDashAttack(struct EwramData_EntityData *entity)
         Anim_StartIndexed(entity, 0xA, 2, 1);
         entity->subState = DEATH_DASH_WIND_UP;
         {
-            s32 vx = -0x50000;
-            s32 ax;
-            entity->velX.whole = vx;
-            ax = 0xF00;
-            entity->accelX.whole = ax;
+            entity->velX.whole = -0x50000;
+            entity->accelX.whole = 0xF00;
             if (entity->flipX)
             {
-                entity->velX.whole = -vx;
-                entity->accelX.whole = -ax;
+                entity->velX.whole = -entity->velX.whole;
+                entity->accelX.whole = -entity->accelX.whole;
             }
         }
         entity->velY.whole = 0;

@@ -71,7 +71,6 @@ void EnemySkyFishUpdate(struct EwramData_EntityData *entity)
 
 void EnemySkyFishCreate(struct EwramData_EntityData *entity)
 {
-    s32 one;
     if (!SkyFish_LoadGraphics(entity))
     {
         EntityDelete(entity);
@@ -95,16 +94,10 @@ void EnemySkyFishCreate(struct EwramData_EntityData *entity)
     Entity_UpdateBoxes(entity);
     Entity_SnapToGround(entity);
     entity->state = SKY_FISH_STATE_FLY;
-    one = 1;
-    entity->ext.skyFish.darting = one;
-    {
-        u32 random = RandomNumberGenerator();
-        s32 mask = 0x3F;
-        mask &= random;
-        entity->ext.skyFish.delay = mask + 0x40;
-    }
+    entity->ext.skyFish.darting = 1;
+    entity->ext.skyFish.delay = RandomNumberGenerator() % 64 + 64;
     entity->hidden = 1;
-    entity->ext.skyFish.fromRight = RandomNumberGenerator() & one;
+    entity->ext.skyFish.fromRight = RandomNumberGenerator() % 2;
 }
 
 /* Fast traversal; SkillChronomageUse sets and decrements the global 0x4BE

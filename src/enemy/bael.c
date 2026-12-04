@@ -263,28 +263,30 @@ void EnemyBaelCreate(struct EwramData_EntityData *entity)
     void *palette = sBaelBuerPalette;
     void *sprite = sBaelBuerSpriteSheet;
     u8 *graphics = sBaelBuerGfx;
-    s32 zero;
     u16 affine;
-    u8 *layer;
     if (!Entity_LoadGraphics(entity, graphics, palette, 1, sprite))
     {
         EntityDelete(entity);
         return;
     }
-    layer = &entity->spriteLayer;
-    zero = 0;
-    *layer = 20;
+    entity->spriteLayer = 20;
     Enemy_ResetFromTemplate(entity);
-    entity->animFrame = zero;
+    entity->animFrame = 0;
     entity->scrollWithBg = 1;
     entity->ext.wheel.speed = 0x8000;
     entity->accelY.whole = 0x4000;
     if (entity->spawnParam0 == 0)
+    {
         entity->state = BAEL_STATE_ENTRY;
+        entity->stage = 0;
+        entity->subState = 0;
+    }
     else
+    {
         entity->state = BAEL_STATE_ACTIVE;
-    entity->stage = zero;
-    entity->subState = zero;
+        entity->stage = 0;
+        entity->subState = 0;
+    }
     Bael_CreateHead(entity);
     affine = ObjAffine_Alloc(1);
     if ((s16)affine < 0)
@@ -294,17 +296,12 @@ void EnemyBaelCreate(struct EwramData_EntityData *entity)
     }
     SetAffine(entity, affine);
     entity->affine = 1;
-    {
-        /* the scale in a local and the reloaded zero fix the order of "movs r4, #0" */
-        s32 scale = 0x10000;
-        zero = 0;
-        ObjAffine_Set(scale, scale, scale, 0, 0, entity->affineIndex);
-    }
+    ObjAffine_Set(0x10000, 0x10000, 0x10000, 0, 0, entity->affineIndex);
     if (gEwramData->gameState.bestiaryPreview)
     {
         entity->state = BAEL_STATE_PREVIEW;
-        entity->stage = zero;
-        entity->subState = zero;
+        entity->stage = 0;
+        entity->subState = 0;
         return;
     }
     Hit_Enable(entity, 8, Bael_DamagePlayerOnContact, Bael_OnHit);
@@ -571,15 +568,13 @@ void Bael_UpdateCharge(struct EwramData_EntityData *entity)
             if ((u8)(timer % 3) == 0 && timer > 50)
             {
                 s16 *x;
-                u16 *y;
                 s32 initialX;
                 if ((u8)(timer % 9) == 0)
                     PlaySong(0x84);
                 x = (s16 *)&entity->posX.part16.integer;
                 initialX = *x;
-                y = &entity->posY.part16.integer;
-                Bael_SpawnChargeEffectWide(initialX,(s16)(*y+24),0,entity->ext.wheel.direction==0);
-                Bael_SpawnChargeEffectWide(*x,(s16)(*y+24),1,entity->ext.wheel.direction==0);
+                Bael_SpawnChargeEffectWide(initialX,(s16)(entity->posY.part16.integer+24),0,entity->ext.wheel.direction==0);
+                Bael_SpawnChargeEffectWide(*x,(s16)(entity->posY.part16.integer+24),1,entity->ext.wheel.direction==0);
             }
             if (--entity->timer == 0xFF)
             {

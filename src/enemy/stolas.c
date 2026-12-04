@@ -648,13 +648,11 @@ void Stolas_UpdateAttack(struct EwramData_EntityData *entity)
         EntityMoveX(entity);
         if ((s8)--entity->timer <= 0)
         {
-            s32 one;
             entity->state = STOLAS_STATE_MOVE;
-            /* Retain this local to order the state/timer stores as in ROM. */
-            one = 1;
+            entity->subState = 1;
             entity->timer = 36;
-            entity->subState = one;
-            entity->ext.joint.pose = one;
+            entity->subState = 1;
+            entity->ext.joint.pose = 1;
             Stolas_AttachJoint(entity, 1, 0, 0x14800, 0x80000);
             Stolas_AttachJoint(entity, 2, 1, 0x16800, 0xd0000);
             Stolas_AttachJoint(entity, 4, 3, 0x13000, 0x80000);
@@ -772,15 +770,12 @@ void Stolas_FaceTarget(struct EwramData_EntityData *entity)
     {
         struct EntityJointPart *part;
         s32 i;
-        s32 halfTurn;
         entity->flipX ^= 1;
-        halfTurn = 0x20000;
         part = entity->ext.joint.parts;
-        for (i = 5; i >= 0; i--)
+        for (i = 0; i < 6; i++)
         {
-            part->offsetX = -part->offsetX;
-            part->rotationAngle = halfTurn - part->rotationAngle;
-            part++;
+            part[i].offsetX = -part[i].offsetX;
+            part[i].rotationAngle = 0x20000 - part[i].rotationAngle;
         }
     }
 }
@@ -919,8 +914,6 @@ void Stolas_OnDamaged(struct EwramData_EntityData *entity, s32 attacker, u16 *hi
     if ((s16)entity->hp <= 0)
     {
         s32 i;
-        u32 range;
-        s32 offset;
         Enemy_DropRewards(entity);
         Anim_StartIndexed(entity, 3, 0, 1);
         PlaySong(SE_ENEMY_DEATH);
@@ -928,12 +921,10 @@ void Stolas_OnDamaged(struct EwramData_EntityData *entity, s32 attacker, u16 *hi
         entity->timer = 60;
         entity->state = STOLAS_STATE_DEATH;
         entity->subState = 0;
-        range = 0x60000;
-        offset = -0x30000;
-        for (i = 5; i >= 0; i--)
+        for (i = 0; i < 6; i++)
         {
-            s32 vx = RandomNumberGenerator() % range + offset;
-            s32 vy = RandomNumberGenerator() % range + offset;
+            s32 vx = RandomNumberGenerator() % 0x60000 - 0x30000;
+            s32 vy = RandomNumberGenerator() % 0x60000 - 0x30000;
             Stolas_SpawnDebris(entity, 0, -0x1D0000, vx, vy);
         }
     }
@@ -951,7 +942,7 @@ void StolasPart_Update(struct EwramData_EntityData *entity)
     struct HitBoxBytes box;
     struct EwramData_EntityData *parent = entity->ext.jointPart.owner;
     struct EntityJointPart *parts;
-    s32 size = 8;
+    s32 reach = 8;
     s32 x;
     s32 y;
     u16 angle;
@@ -1022,8 +1013,8 @@ void StolasPart_Update(struct EwramData_EntityData *entity)
                         x = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0xC000);
                         y = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0x8000);
                     }
-                    { s32 px = x * size; box.x = FIX_INT(px) - 3; }
-                    { s32 py = y * size; box.y = FIX_INT(py) - 3; }
+                    { s32 px = x * reach; box.x = FIX_INT(px) - 3; }
+                    { s32 py = y * reach; box.y = FIX_INT(py) - 3; }
                     box.w = 8;
                     box.h = 8;
                     HitBox_SetAttack(entity, &box);
@@ -1364,16 +1355,14 @@ void Stolas_InterpolateJointsInOrder(struct EwramData_EntityData *entity, s8 *or
 void Stolas_TurnAround(struct EwramData_EntityData *entity)
 {
     struct EntityJointPart *parts;
-    s32 halfTurn;
     s32 i;
 
     entity->flipX ^= 1;
-    halfTurn = 0x20000;
     parts = entity->ext.joint.parts;
-    for (i = STOLAS_PART_COUNT - 1; i >= 0; parts++, i--)
+    for (i = 0; i < STOLAS_PART_COUNT; i++)
     {
-        parts->offsetX = -parts->offsetX;
-        parts->rotationAngle = halfTurn - parts->rotationAngle;
+        parts[i].offsetX = -parts[i].offsetX;
+        parts[i].rotationAngle = 0x20000 - parts[i].rotationAngle;
     }
 }
 

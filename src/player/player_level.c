@@ -37,6 +37,7 @@
 #include "constants/hit_flags.h"
 #include "constants/player_states.h"
 #include "constants/entity_states.h"
+#include "math_inline.h"
 
 /* States of JuliusCross (entity->state). */
 enum {
@@ -1152,7 +1153,7 @@ void JuliusGrandCross_Update(struct EwramData_EntityData *entity)
     s32 x;
     struct EwramData_EntityData *owner;
     u16 affineIndex;
-    s32 tmp = 0x10000;
+    s32 initialScale = 0x10000;
 
     owner = entity->ext.redSoul.owner;
 
@@ -1198,7 +1199,7 @@ void JuliusGrandCross_Update(struct EwramData_EntityData *entity)
             Hit_Enable(entity, 5, NULL, 0);
             entity->hit.flags |= HIT_NO_DAMAGE;
             entity->hit.flags |= HIT_NO_ATTACK;
-            entity->ext.grandCross.scale = tmp;
+            entity->ext.grandCross.scale = initialScale;
             Sound_StopTracked(0xFA);
             Sound_PlayTracked(0xFB);
             PlaySong(0x1E6U);
@@ -1367,13 +1368,9 @@ void Whip_ConstrainChainNode(struct WhipChainNode *node, struct WhipChainNode *p
     s32 length;
     s32 dy2;
     s32 scale;
-    s32 tmp;
 
-    node->velX = (node->velX >> 8);
-    node->velX *= 0xD0;
-    node->velY = node->velY >> 8;
-    tmp = 0xE0;
-    node->velY *= tmp;
+    node->velX = FixedMulFast(node->velX, 0xD000);
+    node->velY = FixedMulFast(node->velY, 0xE000);
     Vec2_Add((s32*)&pos, (s32*)node, (s32*)&node->velX);
 
     pos[0] += 0x200;

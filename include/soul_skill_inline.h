@@ -36,4 +36,11 @@ static inline void Skill_AttachGraphics(struct EwramData_EntityData *entity, u8 
     Sprite_Attach(entity, sheet, gEwramData->playerState.redSoulGfx, 2);
 }
 
+static inline void Skill_LoadGraphicsSet(struct EwramData_EntityData *entity, s32 paletteSlot, s32 index)
+{
+    struct SoulGraphicsResources *set = SkillGraphics_GetSet(index);
+
+    Skill_AttachGraphics(entity, paletteSlot, set->graphics, set->palette, set->spriteSheet);
+}
+
 #endif // SOUL_SKILL_INLINE_H

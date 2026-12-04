@@ -577,19 +577,16 @@ void PersephoneAttackBox_Update(struct EwramData_EntityData *entity)
  */
 void Persephone_UpdateKnockdown(struct EwramData_EntityData *entity)
 {
-    s32 gravity = 0x2800;
-    s32 initialSpeed;
-    entity->accelY.whole = gravity;
+    entity->accelY.whole = 0x2800;
     entity->velX.whole = 0;
     entity->accelX.whole = 0;
-    initialSpeed = 0x10000;
-    if (Entity_MoveWithCollision(entity, initialSpeed, -0x200000, 0x80000, 8) & 4)
+    if (Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8) & 4)
     {
         entity->state = PERSEPHONE_STATE_WALK;
         entity->subState = PERSEPHONE_WALK_BACK_OFF;
         entity->timer = 0;
-        entity->velY.whole = initialSpeed;
-        entity->accelY.whole = gravity;
+        entity->velY.whole = 0x10000;
+        entity->accelY.whole = 0x2800;
         Anim_StartIndexed(entity, 5, 0, 1);
     }
 }

@@ -2382,7 +2382,7 @@ void Chaos2_SpawnShot(struct EwramData_EntityData *parent, s32 dx, s32 dy, s32 a
     struct ChaosShotGfx *gfx = (struct ChaosShotGfx *)parent->ext.chaos.data.ptr;
     if (child != NULL)
     {
-        s32 vx, vy, tiles, index, zero;
+        s32 vx, vy, tiles, index;
         child->posX.whole = parent->posX.whole + dx;
         child->posY.whole = parent->posY.whole + dy;
         vx = FixedMultiply(Sin(angle + 0x4000), 0x30000);
@@ -2403,14 +2403,11 @@ void Chaos2_SpawnShot(struct EwramData_EntityData *parent, s32 dx, s32 dy, s32 a
             child->flipY = 1;
         child->enemyId = parent->enemyId;
         child->ext.chaosChild.link = parent;
-        zero = 0;
-        child->scrollWithBg = zero;
+        child->scrollWithBg = 0;
         child->attack = 0x64;
         Hit_Enable(child, 8, Chaos2Shot_DamagePlayerOnContact, 0);
         HitBox_SetAttack(child, &collision);
-        child->hit.flags |= HIT_NO_DAMAGE;
-        child->hit.flags |= zero;
-        child->hit.flags &= ~HIT_NO_ATTACK;
+        Hit_SetAttackOnly(child, 0);
         child->drawFunc = Sprite_DrawEntity;
         child->timer = 78;
     }

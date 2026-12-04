@@ -900,13 +900,12 @@ void PickupSource_Draw(struct EwramData_EntityData *entity)
  */
 void PickupSource_LoadIcon(s32 icon)
 {
-    struct GameState *data = &gEwramData->gameState;
     u8 *src;
     s32 tile;
 
-    if (data->cachedPickupIcon == icon)
+    if (gEwramData->gameState.cachedPickupIcon == icon)
         return;
-    data->cachedPickupIcon = icon;
+    gEwramData->gameState.cachedPickupIcon = icon;
     src = sPickupIconTiles;
     tile = ObjTiles_GetSlotTile((u8)ObjGfx_Find(sCommonObjectGfx)) << 5;
     src += (icon & 1) * 0x100 + (icon / 2) * 0x400;

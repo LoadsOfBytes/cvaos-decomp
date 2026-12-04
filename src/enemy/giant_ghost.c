@@ -820,19 +820,15 @@ void GiantGhost_SpawnFragment(s32 x, s32 y, s32 vx, s32 vy, s32 priority, s32 ty
     struct EwramData_EntityData *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateTimedParticle);
     if (part)
     {
-        s32 zero;
         s32 graphics;
-        u8 *priorityField;
         part->posX.whole = x;
         part->posY.whole = y;
         part->velX.whole = vx;
         part->velY.whole = vy;
         part->accelY.whole = 0x2000;
-        priorityField = &part->spriteLayer;
-        zero = 0;
-        *priorityField = priority;
+        part->spriteLayer = priority;
         part->timer = 200;
-        part->ext.particle.flags = zero;
+        part->ext.particle.flags = 0;
         part->ext.particle.flipFlags = 3;
         graphics = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(part, sCommonObjectSpriteSheet, graphics, 6);

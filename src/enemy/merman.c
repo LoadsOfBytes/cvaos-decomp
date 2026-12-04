@@ -512,9 +512,7 @@ void Merman_UpdateAttack(struct EwramData_EntityData *entity)
 void Merman_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
     s32 damage = Hit_ResolveDamage(entity, attacker, hit, Player_CalculateAttackPower(hit[2]));
-    u8 *flashTimer = &entity->hitFlashTimer;
-    s32 zero = 0;
-    *flashTimer = 8;
+    entity->hitFlashTimer = 8;
     {
         s32 hp = entity->hp;
         damage = (s16)damage;
@@ -529,9 +527,9 @@ void Merman_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
         entity->palette = entity->basePalette;
         entity->timer = 40;
         entity->state = MERMAN_STATE_DEATH;
-        entity->velX.whole = zero;
-        entity->accelX.whole = zero;
-        entity->velY.whole = zero;
+        entity->velX.whole = 0;
+        entity->accelX.whole = 0;
+        entity->velY.whole = 0;
         entity->accelY.whole = 0x2000;
     }
 }

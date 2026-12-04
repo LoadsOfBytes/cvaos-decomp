@@ -18,6 +18,7 @@
 #include "structs/main.h"
 #include "entity_common.h"
 #include "math_anim.h"
+#include "entity_inline.h"
 #include "obj_gfx.h"
 #include "music.h"
 #include "data/data_118B48.h"
@@ -347,7 +348,6 @@ void Effect_UpdatePlayerSurfaceEffect(struct EwramData_EntityData *entity)
 void Effect_UpdateFallingDebris(struct EwramData_EntityData *entity)
 {
     s32 gfx;
-    s32 frame;
 
     switch (entity->state)
     {
@@ -355,8 +355,7 @@ void Effect_UpdateFallingDebris(struct EwramData_EntityData *entity)
             gfx = ObjGfx_Find((u8 *)sCommonObjectGfx);
             Sprite_Attach(entity, (u8 *)sCommonObjectSpriteSheet, gfx, 6);
             entity->drawFunc = Sprite_DrawEntity;
-            frame = 0x40;
-            entity->animFrame = frame;
+            Entity_SetAnimFrame(entity, 0x40);
             entity->flipX = RandomNumberGenerator() & 1;
             entity->spriteLayer = 0xD;
             entity->scrollWithBg = 1;

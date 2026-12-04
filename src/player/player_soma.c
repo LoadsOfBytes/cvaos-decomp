@@ -1612,8 +1612,7 @@ void Soma_CastEquippedRedSoul(struct EwramData_EntityData *entity, s32 noAnim)
         {
         case 1:
         {
-            u8 v = 0x10;
-            gEwramData->playerState.player->ext.player.invulnerableTimer = v;
+            Player_SetInvulnerable(0x10);
             entity->ext.player.actionFlags = (entity->ext.player.actionFlags | PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_LAUNCHED_UP)
                 & ~(PLAYER_ACTION_CROUCHING | PLAYER_ACTION_ON_GROUND);
             entity->velY.whole = -0x38000;
@@ -1622,8 +1621,7 @@ void Soma_CastEquippedRedSoul(struct EwramData_EntityData *entity, s32 noAnim)
         }
         case 2:
         {
-            u8 v = 0x10;
-            gEwramData->playerState.player->ext.player.invulnerableTimer = v;
+            Player_SetInvulnerable(0x10);
             if (!entity->flipX)
                 entity->velX.whole = 0x30000;
             else
@@ -1632,8 +1630,7 @@ void Soma_CastEquippedRedSoul(struct EwramData_EntityData *entity, s32 noAnim)
         }
         case 3:
         {
-            u8 v = 0x32;
-            gEwramData->playerState.player->ext.player.invulnerableTimer = v;
+            Player_SetInvulnerable(0x32);
             entity->subState = 1;
             break;
         }
@@ -1644,10 +1641,7 @@ void Soma_CastEquippedRedSoul(struct EwramData_EntityData *entity, s32 noAnim)
         anim = RedSoul_GetCastAnim(1);
         SetPlayerAnimBox2(entity, anim, sSomaAirborneBodyBox);
         if (info->castAnimKind == 3)
-        {
-            u8 v = 0x14;
-            gEwramData->playerState.player->ext.player.invulnerableTimer = v;
-        }
+        Player_SetInvulnerable(0x14);
     }
     entity->ext.player.actionFlags = (entity->ext.player.actionFlags & ~(PLAYER_ACTION_ANY_WEAPON | PLAYER_ACTION_ANIM_FINISHED))
         | PLAYER_ACTION_RED_SOUL;
@@ -2159,10 +2153,7 @@ void Soma_UpdateTransformationDash(struct EwramData_EntityData *entity)
     {
         u16 x, y;
 
-        {
-            u8 two = 2;
-            gEwramData->playerState.player->ext.player.invulnerableTimer = two;
-        }
+        Player_SetInvulnerable(2);
         entity->ext.player.drawOffsetY = 0xF0;
         if (entity->subState == TRANSFORM_DASH_DASH)
         {
@@ -2221,10 +2212,7 @@ void Soma_UpdateTransformationDash(struct EwramData_EntityData *entity)
         }
         if (!(FLAGS(entity) & PLAYER_ACTION_ANIM_FINISHED))
         {
-            {
-                u8 two = 2;
-                gEwramData->playerState.player->ext.player.invulnerableTimer = two;
-            }
+            Player_SetInvulnerable(2);
             gEwramData->playerState.actionLockFlags |= ACTION_LOCK_WALL_PROBES | ACTION_LOCK_WALK;
             entity->timer++;
             entity->palette = 4;
@@ -2267,10 +2255,7 @@ void Soma_StartDeath(struct EwramData_EntityData *entity)
     entity->velY.whole = -0x18000;
     entity->accelY.whole = 0x2000;
     entity->state = PLAYER_STATE_DEATH;
-    {
-        u8 two = 2;
-        gEwramData->playerState.player->ext.player.invulnerableTimer = two;
-    }
+    Player_SetInvulnerable(2);
     PlaySong(0x197);
 }
 
@@ -2537,11 +2522,7 @@ void Soma_Update(struct EwramData_EntityData *entity)
             ewram->playerState.player->velY.whole = ewram->playerState.knockbackVelocityY;
             player = ewram->playerState.player;
             player->accelX.whole = (player->velX.whole < 0) ? 0x1000 : -0x1000;
-            {
-                u8 state = 0xE;
-                FLAGS(entity) |= PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_HURT;
-                entity->state = state;
-            }
+            Player_SetHurtState(entity, PLAYER_STATE_KNOCKBACK_FROM_IMPULSE);
             FLAGS(entity) &= ~PLAYER_ACTION_ANIM_FINISHED;
             PlaySong(0x196);
             entity->palette = 0;
@@ -3022,10 +3003,7 @@ void Soma_Update(struct EwramData_EntityData *entity)
             }
             break;
         case PLAYER_STATE_DEATH:
-        {
-            u8 four = 4;
-            gEwramData->playerState.player->ext.player.invulnerableTimer = four;
-        }
+        Player_SetInvulnerable(4);
             Player_UpdateDeath(entity);
             break;
         case PLAYER_STATE_SCRIPTED_ANIMATION:
@@ -3046,10 +3024,7 @@ void Soma_Update(struct EwramData_EntityData *entity)
         s->hitTimer[0] = 0;
     }
     if (gEwramData->gameState.stateFlags & STATE_EVENT_RUNNING)
-    {
-        u8 two = 2;
-        gEwramData->playerState.player->ext.player.invulnerableTimer = two;
-    }
+    Player_SetInvulnerable(2);
     else if (!(entity->ext.player.frameCounter & 7) && gEwramData->playerStatus.equippedAccessory == 0x2A
         && gEwramData->startPauseEnabled && !(FLAGS(entity) & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_TOUCHING_WALL))
             && (HELD & (KEY_RIGHT | KEY_LEFT)))

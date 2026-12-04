@@ -939,11 +939,10 @@ void BreakablePropUpdate(struct EwramData_EntityData *entity)
  */
 void BreakableProp_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker)
 {
-    s32 speed = 1;
 
-    entity->velX.whole = speed;
+    entity->velX.whole = 1;
     if (entity->posX.whole < attacker->posX.whole)
-        entity->velX.whole = -speed;
+        entity->velX.whole = -entity->velX.whole;
 }
 
 /* Object 0x0F: select the palette from the high byte of the placement

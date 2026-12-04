@@ -145,12 +145,12 @@ void KillerMantle_UpdateHover(struct EwramData_EntityData *entity)
         case KILLER_MANTLE_HOVER_START:
             Anim_StartIndexed(entity, 1, 0, 0);
             {
-                u8 one = 1;
+                entity->subState = KILLER_MANTLE_HOVER_RISE;
                 entity->velY.whole = 0;
                 entity->accelY.whole = 0;
                 entity->stage = 0;
                 entity->ext.killerMantle.swayFrame = 0;
-                entity->subState = one;
+                entity->subState = KILLER_MANTLE_HOVER_RISE;
             }
         case KILLER_MANTLE_HOVER_RISE:
             if (!(entity->animFlags & 4))
@@ -523,11 +523,7 @@ void CockatriceFamilyAttack_Update(struct EwramData_EntityData *entity)
             Entity_PlaceRelativeToCopy(entity, parent, -24, -33);
             entity->ext.cockatriceBeam.angle = 0x6C00;
             if (entity->flipX)
-            {
-                s32 angle = -0xEC00; // 0x8000 - 0x6C00 in 16 bits
-
-                entity->ext.cockatriceBeam.angle = angle;
-            }
+                entity->ext.cockatriceBeam.angle = 0x8000 - entity->ext.cockatriceBeam.angle;
             Hit_Enable(entity, 8, CockatriceFamilyAttack_DamagePlayerOnContact, 0);
             HitBox_SetAttackRaw(entity, HITBOX(-68, 12, 68, 16));
             entity->hit.flags |= HIT_NO_DAMAGE;

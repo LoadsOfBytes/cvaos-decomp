@@ -27,6 +27,7 @@
 #include "data/data_118B48.h"
 #include "data/data_4F1444.h"
 #include "math_inline.h"
+#include "entity_inline.h"
 #include "damage_numbers.h"
 #include "entity_hit.h"
 #include "constants/songs.h"
@@ -344,15 +345,12 @@ void Legion_UpdateCircle(struct EwramData_EntityData *entity)
             data->roomY += 0x8000;
             break;
         }
-        {
-            u8 two = 2;
-            entity->subState = two;
-            entity->stage = 0;
-            entity->scrollWithBg = 0;
-            entity->velX.whole = 0;
-            entity->velY.whole = 0;
-            entity->accelY.whole = 0;
-        }
+        Entity_SetSubState(entity, 2);
+        entity->stage = 0;
+        entity->scrollWithBg = 0;
+        entity->velX.whole = 0;
+        entity->velY.whole = 0;
+        entity->accelY.whole = 0;
         if (Entity_IsTargetRight(entity))
             entity->ext.legion.circleDir = 2;
         else
@@ -1092,10 +1090,9 @@ s32 Legion_UpdateIntro(struct EwramData_EntityData *entity)
     case 1: {
         u32 *flags = &(*ew)->gameState.stateFlags;
         u32 value = *flags;
-        s32 one = 1;
-        if (!(value & one)) {
+        if (!(value & 1)) {
             STAGE++;
-            *flags |= one;
+            *flags |= 1;
             (*ew)->startPauseEnabled = 0;
             (*ew)->gameState.stateFlags |= STATE_BOSS_FIGHT;
             Player_SetSelectedTarget(entity);
@@ -1114,12 +1111,11 @@ s32 Legion_UpdateIntro(struct EwramData_EntityData *entity)
     case 3:
         SetPlayerInput(2, 0);
         if ((u8)entity->timer++ > 9) {
-            s32 zero = 0;
-            entity->timer = zero;
+            entity->timer = 0;
             STAGE++;
-            entity->stage = zero;
+            entity->stage = 0;
             gEwramData->gameState.cameraScrollMinPriority = 1;
-            CYCLE = zero;
+            CYCLE = 0;
         }
         break;
     case 4:
@@ -1152,25 +1148,21 @@ s32 Legion_UpdateIntro(struct EwramData_EntityData *entity)
         }
         entity->timer++;
         if (bg->yPos.whole <= 0xC00000) {
-            s32 zero;
             STAGE++;
-            zero = 0;
-            entity->stage = zero;
+            entity->stage = 0;
             POSE = 6;
-            CYCLE = zero;
+            CYCLE = 0;
         }
         break;
     case 5:
         Camera_ScrollWithPriority(1, 0, 0);
         SetPlayerInput(2, 0);
         if ((u8)CYCLE != 0) {
-            s32 zero;
             STAGE++;
-            zero = 0;
-            entity->timer = zero;
-            entity->stage = zero;
+            entity->timer = 0;
+            entity->stage = 0;
             POSE = 7;
-            CYCLE = zero;
+            CYCLE = 0;
         }
         break;
     case 6:
@@ -1201,13 +1193,11 @@ s32 Legion_UpdateIntro(struct EwramData_EntityData *entity)
     case 9:
         SetPlayerInput(2, 0);
         if (bg->yPos.whole > 0x12FFFFF) {
-            s32 zero;
             STAGE++;
-            zero = 0;
-            entity->timer = zero;
+            entity->timer = 0;
             gEwramData->gameState.stateFlags &= ~STATE_EVENT_RUNNING;
             gEwramData->startPauseEnabled = 1;
-            gEwramData->gameState.cameraScrollMinPriority = zero;
+            gEwramData->gameState.cameraScrollMinPriority = 0;
             return 1;
         }
         Camera_ScrollWithPriority(1, 0, 0x10000);
@@ -2402,7 +2392,6 @@ void LegionShellPart_Update(struct EwramData_EntityData *entity)
 
 void LegionShellPart_FireShot(struct EwramData_EntityData *owner, s32 dx, s32 dy, s32 unused, s32 angle)
 {
-    u8 zero = 0;
     struct SpriteBox box = {-4, -4, 8, 8};
     struct EwramData_EntityData *shot = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, LegionShot_Update);
     struct ShotFrames frames = sLegionShotFrames;
@@ -2442,9 +2431,7 @@ void LegionShellPart_FireShot(struct EwramData_EntityData *owner, s32 dx, s32 dy
     shot->attack = parent->attack + (parent->attack >> 2);
     Hit_Enable(shot, 8, LegionShot_DamagePlayerOnContact, 0);
     HitBox_SetAttack(shot, &box);
-    shot->hit.flags |= HIT_NO_DAMAGE;
-    shot->hit.flags |= zero;
-    shot->hit.flags &= ~HIT_NO_ATTACK;
+    Hit_SetAttackOnly(shot, 0);
     shot->drawFunc = Sprite_DrawEntity;
 }
 

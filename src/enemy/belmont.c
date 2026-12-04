@@ -118,8 +118,6 @@ void EnemyBelmontCreate(struct EwramData_EntityData *entity)
     u8 *graphics=sBelmontGfx;
     s32 kind=entity->spawnParam0;
     u8 display;
-    s32 zero;
-    u8 *layer;
     if(kind==1)
     {
         if(!gEwramData->gameState.bestiaryPreview)
@@ -152,17 +150,15 @@ void EnemyBelmontCreate(struct EwramData_EntityData *entity)
     }
     Anim_StartIndexed(entity,0,1,1);
     Anim_Update(entity);
-    layer=&entity->spriteLayer;
-    zero=0;
-    *layer=17;
+    entity->spriteLayer=17;
     entity->enemyFlags|=4;
-    entity->flipX=zero;
+    entity->flipX=0;
     display=((u8 *)&gEwramData->gameState)[0x2E]&0x40;
     if(display)
     {
         entity->state=BELMONT_STATE_PREVIEW;
-        entity->stage=zero;
-        entity->subState=zero;
+        entity->stage=0;
+        entity->subState=0;
         return;
     }
     Enemy_ResetFromTemplate(entity);
@@ -546,21 +542,17 @@ void Belmont_UpdateJumpAttack(struct EwramData_EntityData *entity)
     {
         case BELMONT_JUMP_LEAP:
         {
-            s32 zero;
-            s32 speed;
             PlaySong(0x125);
-            zero=0;
-            entity->accelX.whole=zero;
-            entity->accelY.whole=zero;
-            entity->velY.whole=zero;
-            speed=0x10000;
-            entity->velX.whole=speed;
+            entity->accelX.whole=0;
+            entity->accelY.whole=0;
+            entity->velY.whole=0;
+            entity->velX.whole=0x10000;
             if(entity->flipX)
-                entity->velX.whole=-speed;
+                entity->velX.whole=-entity->velX.whole;
             entity->accelY.whole=0x1800;
             entity->velY.whole=entity->accelY.whole * -35;
             entity->subState++;
-            entity->stage=zero;
+            entity->stage=0;
             if(entity->animScriptIndex!=3)
                 Anim_StartIndexed(entity,3,1,0);
             break;
@@ -594,14 +586,13 @@ void Belmont_UpdateJumpAttack(struct EwramData_EntityData *entity)
                     u32 roll=RandomNumberGenerator() & 1;
                     if(roll==0)
                     {
-                        s32 speed=-0x30000;
-                        entity->velX.whole=speed;
+                        entity->velX.whole=-0x30000;
                         entity->velY.whole=0x20000;
                         entity->accelX.whole=-0x400;
                         entity->accelY.whole=0x400;
                         if(entity->flipX)
                         {
-                            entity->velX.whole=-speed;
+                            entity->velX.whole=-entity->velX.whole;
                             entity->accelX.whole=0x400;
                         }
                         entity->attack=80;
@@ -677,15 +668,13 @@ void Belmont_UpdateJumpAttack(struct EwramData_EntityData *entity)
             s32 zero=entity->stage;
             if(zero==0)
             {
-                s32 speed;
                 PlaySong(0x125);
                 entity->accelX.whole=zero;
                 entity->accelY.whole=zero;
                 entity->velY.whole=zero;
-                speed=-0x10000;
-                entity->velX.whole=speed;
+                entity->velX.whole=-0x10000;
                 if(entity->flipX)
-                    entity->velX.whole=-speed;
+                    entity->velX.whole=-entity->velX.whole;
                 entity->accelY.whole=0x1800;
                 entity->velY.whole=entity->accelY.whole * -35;
                 if(entity->animScriptIndex!=3)
@@ -1341,16 +1330,13 @@ void Belmont_UpdateJumpSlide(struct EwramData_EntityData *entity)
             break;
         case 1:
         {
-            s32 zero;
-            u8 *damage=&entity->attack;
-            zero=0;
-            *damage=zero;
+            entity->attack=0;
             PlaySong(0x127);
             PlaySong(0x1E0);
             if(entity->animScriptIndex!=4)
                 Anim_StartIndexed(entity,4,1,0);
             entity->subState++;
-            entity->stage=zero;
+            entity->stage=0;
         }
         /* The original intentionally continues through the following phases. */
         case 2:
@@ -1375,17 +1361,15 @@ void Belmont_UpdateJumpSlide(struct EwramData_EntityData *entity)
             }
         case 3:
         {
-            s32 zero;
             entity->attack=75;
-            zero=0;
             collision=Entity_MoveWithCollisionProfile(entity,sBelmontMoveProfile,4,0);
             if(!(collision & 8))
                 entity->posY.whole+=0x20000;
             if(collision & 3)
             {
                 if(entity->flipX)
-                    { entity->velX.whole=zero;
-                            entity->accelX.whole=zero; }
+                    { entity->velX.whole=0;
+                            entity->accelX.whole=0; }
                 else
                     { entity->velX.whole=0;
                             entity->accelX.whole=0; }
@@ -1460,16 +1444,12 @@ void Belmont_UpdateHitReaction(struct EwramData_EntityData *entity)
             }
             else
             {
-                s32 speed;
-                s32 acceleration;
-                speed=-0x18000;
-                entity->velX.whole=speed;
-                acceleration=-0x800;
-                entity->accelX.whole=acceleration;
+                entity->velX.whole=-0x18000;
+                entity->accelX.whole=-0x800;
                 if(gEwramData->playerState.player->posX.whole<entity->posX.whole)
                 {
-                    entity->velX.whole=-speed;
-                    entity->accelX.whole=-acceleration;
+                    entity->velX.whole=-entity->velX.whole;
+                    entity->accelX.whole=-entity->accelX.whole;
                 }
                 entity->velY.whole=-0x10000;
                 entity->accelY.whole=0x2000;
@@ -1498,18 +1478,14 @@ void Belmont_UpdateHitReaction(struct EwramData_EntityData *entity)
             }
             if(collision & 8)
             {
-                s32 speed;
-                s32 acceleration;
                 if(entity->animScriptIndex!=18)
                     Anim_StartIndexed(entity,18,1,0);
-                speed=-0x18000;
-                entity->velX.whole=speed;
-                acceleration=0x800;
-                entity->accelX.whole=acceleration;
+                entity->velX.whole=-0x18000;
+                entity->accelX.whole=0x800;
                 if(gEwramData->playerState.player->posX.whole<entity->posX.whole)
                 {
-                    entity->velX.whole=-speed;
-                    entity->accelX.whole=-acceleration;
+                    entity->velX.whole=-entity->velX.whole;
+                    entity->accelX.whole=-entity->accelX.whole;
                 }
                 entity->velY.whole=0;
                 entity->accelY.whole=0;
@@ -1835,8 +1811,6 @@ void BelmontSubweapon0_Update(struct EwramData_EntityData *entity)
         case BELMONT_SUBWEAPON_STATE_INIT:
         {
             u16 affine=ObjAffine_Alloc(1);
-            s32 speed;
-            u16 step;
             if((s16)affine<0)
             {
                 EntityDelete(entity);
@@ -1844,13 +1818,13 @@ void BelmontSubweapon0_Update(struct EwramData_EntityData *entity)
             }
             entity->affineIndex=affine;
             entity->affine=1;
-            STEP(entity)=(step=0xB00);
+            STEP(entity)=0xB00;
             if(!entity->flipX)
-                STEP(entity)=-step;
-            BELMONT_SUBWEAPON_SPEED(entity)=(void *)(u32)(speed=0x16000);
-            entity->velX.whole=speed;
+                STEP(entity)=-STEP(entity);
+            BELMONT_SUBWEAPON_SPEED(entity)=(void *)0x16000;
+            entity->velX.whole=0x16000;
             if(!entity->flipX)
-                entity->velX.whole=-speed;
+                entity->velX.whole=-entity->velX.whole;
             entity->velY.whole=-0x38000;
             entity->accelY.whole=0x2000;
             entity->hidden=0;
@@ -1891,8 +1865,6 @@ void BelmontSubweapon1_Update(struct EwramData_EntityData *entity)
         case BELMONT_SUBWEAPON_STATE_INIT:
         {
             s32 affine=ObjAffine_Alloc(1);
-            s32 speed;
-            s32 acceleration;
             if(affine<0)
             {
                 EntityDelete(entity);
@@ -1901,12 +1873,12 @@ void BelmontSubweapon1_Update(struct EwramData_EntityData *entity)
             entity->affineIndex=affine;
             entity->affine=1;
             entity->posY.part16.integer-=16;
-            entity->velX.whole=(speed=0x34000);
-            entity->accelX.whole=(acceleration=-0x1000);
+            entity->velX.whole=0x34000;
+            entity->accelX.whole=-0x1000;
             if(!entity->flipX)
             {
-                entity->velX.whole=-speed;
-                entity->accelX.whole=-acceleration;
+                entity->velX.whole=-entity->velX.whole;
+                entity->accelX.whole=-entity->accelX.whole;
             }
             entity->hidden=0;
             entity->state++;
@@ -1916,7 +1888,6 @@ void BelmontSubweapon1_Update(struct EwramData_EntityData *entity)
         {
             s32 speed;
             s32 acceleration;
-            u16 step;
             entity->posX.whole+=entity->velX.whole;
             speed=entity->velX.whole;
             acceleration=entity->accelX.whole;
@@ -1936,9 +1907,9 @@ void BelmontSubweapon1_Update(struct EwramData_EntityData *entity)
                 if(trail)
                     trail->spriteLayer=entity->spriteLayer+1;
             }
-            STEP(entity)=(step=0x580);
+            STEP(entity)=0x580;
             if(!entity->flipX)
-                STEP(entity)=-step;
+                STEP(entity)=-STEP(entity);
             ANGLE(entity)+=STEP(entity);
             ObjAffine_Set((s16)ANGLE(entity),0x10000,0x10000,entity->flipX,0,entity->affineIndex);
             entity->ext.subweaponUnused.sum+=entity->ext.subweaponUnused.step;
@@ -1964,11 +1935,10 @@ void BelmontSubweapon2_Update(struct EwramData_EntityData *entity)
     {
         case BELMONT_SUBWEAPON_STATE_INIT:
         {
-            s32 speed=0x24000;
-            BELMONT_SUBWEAPON_SPEED(entity)=(void *)(u32)speed;
-            entity->velX.whole=speed;
+            BELMONT_SUBWEAPON_SPEED(entity)=(void *)0x24000;
+            entity->velX.whole=0x24000;
             if(!entity->flipX)
-                entity->velX.whole=-speed;
+                entity->velX.whole=-entity->velX.whole;
             entity->velY.whole=-0x6000;
             entity->accelY.whole=0x4000;
             entity->hidden=0;

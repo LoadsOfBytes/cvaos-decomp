@@ -677,7 +677,6 @@ void WhiteDragon_SpawnBreath(struct EwramData_EntityData *owner)
     struct EwramData_EntityData *projectile=EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST,WhiteDragonBreath_Update);
     if(projectile)
     {
-        s16 *direction;
         s32 horizontal, vertical;
         if(!WhiteDragonBreath_LoadGraphics(owner,projectile)) EntityDelete(projectile);
         projectile->scrollWithBg=1;
@@ -690,9 +689,8 @@ void WhiteDragon_SpawnBreath(struct EwramData_EntityData *owner)
         else
             projectile->posX.part16.integer=owner->posX.part16.integer;
         projectile->posY.part16.integer=owner->posY.part16.integer;
-        direction=&owner->accelX.part16.integer;
-        horizontal=Sin(*direction+0x4000);
-        vertical=Sin(*direction);
+        horizontal=Sin(owner->accelX.part16.integer+0x4000);
+        vertical=Sin(owner->accelX.part16.integer);
         projectile->velX.whole=FixedMultiply(horizontal,0x40000);
         projectile->velY.whole=FixedMultiply(vertical,0x40000);
         projectile->spawnIndex=owner->spawnIndex;
@@ -707,21 +705,12 @@ void WhiteDragonBreath_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
     u32 box0,box1,box2;
-    u8 *flags;
-    u32 random;
-    s32 one;
-    u32 vertical;
     u32 *box;
     box0=0x0A0AFBFB;
     box1=0x1010F8F8;
     box2=0x0A0AFBFB;
-    random=RandomNumberGenerator();
-    one=1;
-    flags=ENTITY_RENDER_FLAGS_ADDRESS(entity);
-    entity->flipX=random & one;
-    vertical=RandomNumberGenerator() & one;
-    vertical<<=7;
-    *flags=(*flags & 0x7F) | vertical;
+    entity->flipX=RandomNumberGenerator() % 2;
+    entity->flipY=RandomNumberGenerator() % 2;
     switch(entity->state)
     {
         case 0:

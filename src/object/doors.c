@@ -430,7 +430,6 @@ void BossDoorCreate(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *player;
     struct EwramData_EntityData **pp;
     struct BgLayerState *bg;
-    s32 zero;
     s32 found;
     s32 x, y;
 
@@ -441,13 +440,8 @@ void BossDoorCreate(struct EwramData_EntityData *entity)
         return;
     }
     Door_SetupGraphics(entity);
-    {
-        struct DisplayRegisters *regs = &gDisplayRegisters;
-        u8 *win = &regs->winOut_L;
-        zero = 0;
-        *win = 0x3F;
-        regs->winOut_H = 0x2F;
-    }
+    gDisplayRegisters.winOut_L = 0x3F;
+    gDisplayRegisters.winOut_H = 0x2F;
     if (entity->spawnParam1 == 7)
     {
         entity->ext.door.palette = 9;
@@ -465,13 +459,20 @@ void BossDoorCreate(struct EwramData_EntityData *entity)
         player = *pp;
         if ((s16)player->posX.part16.integer <= 0x77)
         {
-            if (player->velX.whole >= 0)
-                return;
+            if (player->velX.whole < 0)
+            {
+                player->velX.whole = 0;
+                (*pp)->accelX.whole = 0;
+            }
         }
-        else if (player->velX.whole <= 0)
-            return;
-        player->velX.whole = zero;
-        (*pp)->accelX.whole = zero;
+        else
+        {
+            if (player->velX.whole > 0)
+            {
+                player->velX.whole = 0;
+                (*pp)->accelX.whole = 0;
+            }
+        }
         return;
     }
     x = (s16)entity->posX.part16.integer;

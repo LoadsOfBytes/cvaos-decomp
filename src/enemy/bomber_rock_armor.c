@@ -233,7 +233,6 @@ void RockArmorRock_Update(struct EwramData_EntityData *entity)
     struct HitResult result;
     s32 i;
     struct EwramData_EntityData *piece;
-    s32 box;
 
     Hit_CheckWithPlayer(&result, entity);
     if (entity->state != ROCK_ARMOR_ROCK_STATE_INIT)
@@ -255,9 +254,8 @@ void RockArmorRock_Update(struct EwramData_EntityData *entity)
         Anim_Update(entity);
         entity->spriteLayer = 0x13;
         Hit_Enable(entity, 10, RockArmorRock_DamagePlayerOnContact, ArmorProjectile_OnHit);
-        box = 0x2020F0F0;
-        HitBox_SetAttackRaw(entity, box);
-        HitBox_SetBodyRaw(entity, box);
+        HitBox_SetAttackRaw(entity, 0x2020F0F0);
+        HitBox_SetBodyRaw(entity, 0x2020F0F0);
         entity->ext.rockArmorRock.speed = -0x2000 - (Entity_GetTargetDistance(entity) << 10);
         entity->posY.whole += -0x3A0000;
         if (entity->flipX)

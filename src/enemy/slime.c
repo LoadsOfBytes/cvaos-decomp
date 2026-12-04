@@ -586,6 +586,10 @@ void Slime_UpdateDetach(struct EwramData_EntityData *entity)
     }
 }
 
+static inline s32 Scale(s32 value, s32 scale)
+{
+    return value * scale;
+}
 /**
  * @brief Death state (2): land if detached, shrink while moving along the
  * surface normal and emit particles. Return nonzero when the scale
@@ -597,7 +601,6 @@ s32 Slime_UpdateDeath(struct EwramData_EntityData *entity)
     s32 timer;
     s32 dx;
     s32 dy;
-    s32 scale;
     switch (entity->subState)
     {
     case SLIME_DEATH_START:
@@ -629,12 +632,9 @@ s32 Slime_UpdateDeath(struct EwramData_EntityData *entity)
         {
             {
                 s32 value = Sin(angle + 0x4000) >> 8;
-                scale = 0x12;
-                dx = value;
-                dx *= scale;
+                dx = Scale(value, 0x12);
                 value = Sin(angle) >> 8;
-                dy = value;
-                dy *= scale;
+                dy = Scale(value, 0x12);
                 {
                     s32 x = entity->posX.whole;
                     x += dx;

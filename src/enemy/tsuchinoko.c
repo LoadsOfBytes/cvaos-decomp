@@ -239,15 +239,11 @@ void Tsuchinoko_UpdateDeath(struct EwramData_EntityData *entity)
             {
                 s32 vx = RandomNumberGenerator();
                 s32 vy;
-                u32 velMask;
-                s32 velOffset;
-                velMask = 0x1FFFF;
-                vx &= velMask;
-                velOffset = -0x10000;
-                vx += velOffset;
+                vx &= 0x1FFFF;
+                vx += -0x10000;
                 vy = RandomNumberGenerator();
-                vy &= velMask;
-                vy += velOffset;
+                vy &= 0x1FFFF;
+                vy += -0x10000;
                 Effect_SpawnParticleAnim13(x, y, vx, vy, entity->spriteLayer - 1, 2);
             }
         }
@@ -262,15 +258,11 @@ void Tsuchinoko_UpdateDeath(struct EwramData_EntityData *entity)
             {
                 s32 vx = RandomNumberGenerator();
                 s32 vy;
-                u32 velMask;
-                s32 velOffset;
-                velMask = 0x1FFFF;
-                vx &= velMask;
-                velOffset = -0x10000;
-                vx += velOffset;
+                vx &= 0x1FFFF;
+                vx += -0x10000;
                 vy = RandomNumberGenerator();
-                vy &= velMask;
-                vy += velOffset;
+                vy &= 0x1FFFF;
+                vy += -0x10000;
                 Effect_SpawnParticleAnim13(x, y, vx, vy, entity->spriteLayer - 1, 2);
             }
         }
@@ -375,14 +367,10 @@ void Tsuchinoko_SpawnDroplet(struct EwramData_EntityData *parent)
     struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, TsuchinokoDroplet_Update);
     if (child != NULL)
     {
-        s32 zero;
-        u8 *frame;
         if (!LoadTsuchinokoGraphics(parent, child))
             EntityDelete(child);
         child->scrollWithBg = 1;
-        frame = &child->animFrame;
-        zero = 0;
-        *frame = 18;
+        child->animFrame = 18;
         {
             u8 flags = child->hit.flags;
             flags |= 2;
@@ -397,7 +385,7 @@ void Tsuchinoko_SpawnDroplet(struct EwramData_EntityData *parent)
         child->posY.part16.integer = parent->posY.part16.integer;
         child->velX.whole = (RandomNumberGenerator() % 0x20000) - 0x10000;
         child->velY.whole = -0x10000 - (RandomNumberGenerator() % 0x10000);
-        child->accelX.whole = zero;
+        child->accelX.whole = 0;
         child->accelY.whole = 0x1800;
         child->spawnIndex = parent->spawnIndex;
         child->basePalette = parent->basePalette;

@@ -144,7 +144,7 @@ void Triton_UpdateMove(struct EwramData_EntityData *entity)
                          (s16)(camera->yPos.part16.integer + entity->posY.part16.integer)) == 3)
             entity->accelY.whole = 0x800;
         else
-            entity->accelY.whole = 0x2000;
+            entity->accelY.whole = Q16(0.125);
         break;
     case TRITON_MOVE_DIVE_START_TURN:
         Anim_StartIndexed(entity, 5, 0, 0);
@@ -159,7 +159,7 @@ void Triton_UpdateMove(struct EwramData_EntityData *entity)
                          (s16)(camera->yPos.part16.integer + entity->posY.part16.integer)) == 3)
             entity->accelY.whole = 0x800;
         else
-            entity->accelY.whole = 0x2000;
+            entity->accelY.whole = Q16(0.125);
         break;
     case TRITON_MOVE_DIVE_TURN:
         EntityDampVelocityX(entity, 0x10);
@@ -176,7 +176,7 @@ void Triton_UpdateMove(struct EwramData_EntityData *entity)
                          (s16)(camera->yPos.part16.integer + entity->posY.part16.integer)) == 3)
             entity->accelY.whole = 0x800;
         else
-            entity->accelY.whole = 0x2000;
+            entity->accelY.whole = Q16(0.125);
         break;
     }
 }
@@ -614,7 +614,7 @@ void Triton_SpawnHomingShot(struct EwramData_EntityData *owner, s32 x, s32 y)
         shot->posX.whole = owner->posX.whole + x;
         shot->posY.whole = owner->posY.whole + y;
         shot->flipX = Entity_IsTargetRight(shot);
-        shot->velX.whole = shot->flipX ? 0x8000 : -0x8000;
+        shot->velX.whole = shot->flipX ? Q16(0.5) : -Q16(0.5);
         shot->velY.whole = 0;
         SHOT_ACCEL(shot) = 0x800;
         SHOT_MAX_SPEED(shot) = 0xC000;

@@ -138,7 +138,7 @@ void Mimic_UpdateWait(struct EwramData_EntityData *entity)
     case 1:
         entity->subState++;
         entity->hidden = 0;
-        entity->accelY.whole = 0x2000;
+        entity->accelY.whole = Q16(0.125);
     case 2:
         entity->ext.mimic.flags |= 3;
         entity->ext.mimic.heldFrame = 0;

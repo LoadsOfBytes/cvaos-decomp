@@ -447,7 +447,6 @@ void BaloreOverlay_Update(struct EwramData_EntityData *entity)
 
 /* called with int arguments here (no re-extension of the s16 values) */
 
-#define FIXED_TO_INT(v) ((v) < 0 ? -(-(v) >> 16) : (v) >> 16)
 
 /**
  * @brief B41E0 | Balore part that follows the player: graphics
@@ -486,13 +485,13 @@ void BaloreEye_Update(struct EwramData_EntityData *entity)
         if (owner->ext.balore.flags & 2)
             entity->state = BALORE_EYE_STATE_HIT;
         o = (s16)owner->posX.part16.integer;
-        dx = (s16)(FIXED_TO_INT(Target_GetX(owner)) - o - 0x20);
+        dx = (s16)(Q16_TO_INT(Target_GetX(owner)) - o - 0x20);
         o = owner->posY.part16.integer;
-        angle = ArcTan2Wide(dx, (s16)(FIXED_TO_INT(Target_GetY(owner)) - o - 0x10));
+        angle = ArcTan2Wide(dx, (s16)(Q16_TO_INT(Target_GetY(owner)) - o - 0x10));
         dx = Cos(angle) * 3;
         dy = Sin(angle) * 2 + 0x20000;
-        dx = FIXED_TO_INT(dx) * owner->ext.balore.scale;
-        dy = FIXED_TO_INT(dy) * owner->ext.balore.scale;
+        dx = Q16_TO_INT(dx) * owner->ext.balore.scale;
+        dy = Q16_TO_INT(dy) * owner->ext.balore.scale;
         break;
     case BALORE_EYE_STATE_CLOSED:
     case BALORE_EYE_STATE_PREVIEW:
@@ -847,7 +846,7 @@ s32 BaloreHand_UpdateDive(struct EwramData_EntityData *entity)
         dx = Target_GetX(entity) - entity->posX.whole;
         if (!entity->flipX)
             dx = -dx;
-        p->offsetX = (dx < 0 ? -(-dx >> 16) : dx >> 16) - 0x20;
+        p->offsetX = Q16_TO_INT(dx) - 0x20;
         if ((s16)p->offsetX < 0)
             p->offsetX = 0;
         else if ((s16)p->offsetX > 0x60)
@@ -910,7 +909,6 @@ s32 BaloreHand_UpdateDive(struct EwramData_EntityData *entity)
 }
 
 #define HIT_FLAGS(e) (BALORE_HAND_HIT_FLAGS((e)))
-#define TO_PIXELS(x) ((x) < 0 ? -(-(x) >> 16) : (x) >> 16)
 
 /* Balore hand's attached collision part: follows its angle and extension. */
 void BaloreHandHitBox_Update(struct EwramData_EntityData *entity)
@@ -976,7 +974,7 @@ void BaloreHandHitBox_Update(struct EwramData_EntityData *entity)
         angle = hand->ext.baloreHand.armAngle;
     else
         angle = hand->ext.baloreHand.armAngle + ANGLE_180;
-    radius = TO_PIXELS(hand->ext.baloreHand.armLength);
+    radius = Q16_TO_INT(hand->ext.baloreHand.armLength);
     x = radius * Cos(angle);
     entity->posX.whole = hand->posX.whole + x;
     y = Sin(angle) * radius;
@@ -1011,7 +1009,7 @@ struct HandBytes
 
 static inline s32 ToPixels(s32 x)
 {
-    return x < 0 ? -(-x >> 16) : x >> 16;
+    return Q16_TO_INT(x);
 }
 
 /**
@@ -2030,11 +2028,11 @@ void BaloreIntroPart_Update(struct EwramData_EntityData *entity)
         entity->accelY.whole = 0;
         Anim_StartIndexed(entity, 6, 2, 0);
         entity->state = BALORE_INTRO_PART_STATE_LEAVE;
-        entity->velX.whole = 0x60000;
-        entity->accelX.whole = -0x8000;
+        entity->velX.whole = Q16(6);
+        entity->accelX.whole = -Q16(0.5);
         break;
     case BALORE_INTRO_PART_STATE_LEAVE:
-        if (entity->velX.whole > 0x20000)
+        if (entity->velX.whole > Q16(2))
             EntityAccelerateAndMoveX(entity, 0x80000);
         if (!(entity->animFlags & ANIM_FLAG_FINISHED))
             break;
@@ -2131,7 +2129,7 @@ void BaloreHandBHitBox_Update(struct EwramData_EntityData *entity)
         x = hand->ext.baloreHand.armAngle;
     else
         x = hand->ext.baloreHand.armAngle + ANGLE_180;
-    y = TO_PIXELS(hand->ext.baloreHand.armLength);
+    y = Q16_TO_INT(hand->ext.baloreHand.armLength);
     entity->posX.whole = hand->posX.whole + y * Cos(x);
     entity->posY.whole = hand->posY.whole + y * Sin(x);
     ObjAffine_Set(hand->ext.baloreHand.armAngle, 0x10000, 0x10000, hand->flipX, 0, entity->affineIndex);
@@ -2495,7 +2493,6 @@ void BaloreHandHitBox_OnHit(struct EwramData_EntityData *entity, s32 attacker)
 }
 
 /* Integer part of a 16.16 value, rounded towards zero. */
-#define FIXED_TO_INT_TRUNC(a) (((a) < 0) ? -(-(a) >> 16) : ((a) >> 16))
 
 /**
  * @brief B6B80 | Angle from the entity (offset by 0x20, 0x10) to the
@@ -2504,11 +2501,11 @@ void BaloreHandHitBox_OnHit(struct EwramData_EntityData *entity, s32 attacker)
 u16 Balore_GetAngleToTarget(struct EwramData_EntityData *entity)
 {
     s16 pos = entity->posX.part16.integer;
-    s32 dx = (s16)(FIXED_TO_INT_TRUNC(Target_GetX(entity)) - pos - 0x20);
+    s32 dx = (s16)(Q16_TO_INT(Target_GetX(entity)) - pos - 0x20);
     s32 dy;
 
     pos = entity->posY.part16.integer;
-    dy = (s16)(FIXED_TO_INT_TRUNC(Target_GetY(entity)) - pos - 0x10);
+    dy = (s16)(Q16_TO_INT(Target_GetY(entity)) - pos - 0x10);
     return ArcTan2(dx, dy);
 }
 

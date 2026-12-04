@@ -80,9 +80,9 @@ void Worm_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData
         parent->palette = parent->basePalette;
         parent->state = WORM_STATE_DEATH;
         parent->timer = 0x40;
-        parent->velX.whole = -0x8000;
+        parent->velX.whole = -Q16(0.5);
         if (gEwramData->playerState.player->posX.whole > parent->posX.whole) parent->velX.whole = -parent->velX.whole;
-        parent->velY.whole = -0x30000;
+        parent->velY.whole = -Q16(3);
     }
 }
 
@@ -240,12 +240,12 @@ void Worm_StepCrawl(struct EwramData_EntityData *entity, s32 direction, s32 dist
         {
             if (direction != 0)
             {
-                entity->velX.whole = 0x8000;
+                entity->velX.whole = Q16(0.5);
                 entity->accelX.whole = -0x300;
             }
             else
             {
-                entity->velX.whole = -0x8000;
+                entity->velX.whole = -Q16(0.5);
                 entity->accelX.whole = 0x300;
             }
             entity->subState = WORM_CRAWL_SLIDE;
@@ -348,13 +348,13 @@ void WormSegment_Update(struct EwramData_EntityData *entity)
             entity->velX.whole = (entity->ext.worm.segmentIndex << 15) - 0x6000;
             if (gEwramData->playerState.player->posX.whole > entity->posX.whole)
                 entity->velX.whole = -entity->velX.whole;
-            entity->velY.whole = -0x30000;
+            entity->velY.whole = -Q16(3);
         }
         break;
     case WORM_SEGMENT_STATE_DEATH:
         entity->posX.whole += entity->velX.whole;
         entity->posY.whole += entity->velY.whole;
-        entity->velY.whole += 0x2000;
+        entity->velY.whole += Q16(0.125);
         if (entity->flipX)
             entity->accelY.whole -= 0x100;
         else
@@ -494,7 +494,7 @@ void Worm_Update(struct EwramData_EntityData *entity)
         entity->ext.worm.aggressive = 1;
         entity->posX.whole += entity->velX.whole;
         entity->posY.whole += entity->velY.whole;
-        entity->velY.whole += 0x2000;
+        entity->velY.whole += Q16(0.125);
         if (entity->flipX)
             entity->accelY.whole -= 0x100;
         else

@@ -167,7 +167,7 @@ void FloorSwitchGate_UpdateState(struct EwramData_EntityData *entity)
             break;
         case FLOOR_SWITCH_SINK:
             EntityMoveY(entity);
-            entity->velY.whole = 0x10000;
+            entity->velY.whole = Q16(1);
             if (entity->timer++ > 4)
             {
                 entity->subState++;
@@ -178,7 +178,7 @@ void FloorSwitchGate_UpdateState(struct EwramData_EntityData *entity)
             if (gEwramData->gameState.gameFlagsTail[FLAG(entity) >> 5] & (1 << (FLAG(entity) & 0x1F)))
             {
                 entity->subState++;
-                entity->velY.whole = 0x8000;
+                entity->velY.whole = Q16(0.5);
                 entity->timer = 0;
                 PlaySong(SE_DOOR);
             }
@@ -347,8 +347,7 @@ void RotatingPlatformCreate(struct EwramData_EntityData *entity)
 
 /* RotatingPlatform_FloorCorrection: landing depth of a point on top of a round
  * object. */
-#define TO_PIXELS(d) ((d) < 0 ? -(-(d) >> 16) : (d) >> 16)
-static inline s32 ToPixels(s32 x) { return TO_PIXELS(x); }
+static inline s32 ToPixels(s32 x) { return Q16_TO_INT(x); }
 
 /**
  * @brief Floor correction slot of the object 0x36 solid table: return the

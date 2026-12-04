@@ -195,8 +195,8 @@ void LightningDoll_UpdateActive(struct EwramData_EntityData *entity)
                         case 0:
                         case 1:
                         case 2:
-                            entity->velX.whole = 0x8000;
-                            entity->velY.whole = 0x8000;
+                            entity->velX.whole = Q16(0.5);
+                            entity->velY.whole = Q16(0.5);
                             if (Entity_GetTargetDistanceX(entity) > 0)
                                 entity->velX.whole = -entity->velX.whole;
                             if (Entity_GetTargetDistanceY(entity) > 0)
@@ -205,7 +205,7 @@ void LightningDoll_UpdateActive(struct EwramData_EntityData *entity)
                             break;
                         case 3:
                             entity->flipX = 1 - entity->flipX;
-                            entity->velX.whole = 0x4000;
+                            entity->velX.whole = Q16(0.25);
                             if (Entity_GetTargetDistanceX(entity) < 0)
                                 entity->velX.whole = -entity->velX.whole;
                             entity->ext.lightningDoll.moveTimer = RandomNumberGenerator() % 0x100 + 0x80;
@@ -215,7 +215,7 @@ void LightningDoll_UpdateActive(struct EwramData_EntityData *entity)
                         {
                             u16 angle = Entity_GetTargetAngleAbove16(entity);
                             entity->velX.whole = FixedMultiply(Sin(angle + 0x14000), 0x10000);
-                            entity->velY.whole = FixedMultiply(Sin(angle + 0x10000), 0x10000);
+                            entity->velY.whole = FixedMultiply(Sin(angle + ANGLE_360), 0x10000);
                             entity->ext.lightningDoll.moveTimer = ABS((Target_GetX(entity) - entity->posX.whole) / entity->velX.whole);
                             break;
                         }

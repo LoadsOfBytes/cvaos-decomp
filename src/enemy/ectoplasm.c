@@ -310,7 +310,7 @@ void Ectoplasm_SpawnParticle(struct EwramData_EntityData *entity, s32 offsetX, s
         Sprite_Attach(child, sEctoplasmSpriteSheet, gfx, entity->basePalette);
         child->animFrame = frame;
         child->flipX = RandomNumberGenerator() % 2;
-        child->velY.whole = -0x10000;
+        child->velY.whole = -Q16(1);
         child->accelY.whole = -0x400;
         child->scrollWithBg = 1;
         child->drawFunc = Sprite_DrawEntity;

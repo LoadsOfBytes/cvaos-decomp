@@ -293,7 +293,7 @@ void WitchSpell_Update(struct EwramData_EntityData *entity)
         HitBox_SetAttackRaw(entity, HITBOX(-16, -16, 32, 32));
         entity->hit.flags |= HIT_NO_DAMAGE;
         offset = 0xFFE0;
-        entity->velX.whole = -0x18000;
+        entity->velX.whole = -Q16(1.5);
         entity->ext.witchSpell.spin = 0xFD00;
         if (entity->flipX)
         {
@@ -719,7 +719,7 @@ void Witch_UpdateCharge(struct EwramData_EntityData *entity)
     {
         case WITCH_CHARGE_START:
             entity->timer = 0x40;
-            entity->velX.whole = 0x18000;
+            entity->velX.whole = Q16(1.5);
             entity->accelX.whole = -0x600;
             if (entity->flipX)
             {
@@ -743,9 +743,9 @@ void Witch_UpdateCharge(struct EwramData_EntityData *entity)
                 entity->timer--;
                 break;
             }
-            entity->velX.whole = -0x38000;
+            entity->velX.whole = -Q16(3.5);
             entity->accelX.whole = 0x600;
-            entity->velY.whole = 0x1C000;
+            entity->velY.whole = Q16(1.75);
             entity->accelY.whole = -0xA00;
             if (entity->flipX)
             {
@@ -821,7 +821,7 @@ s32 Witch_UpdateDeath(struct EwramData_EntityData *entity)
             particle = Effect_SpawnShared(entity->posX.whole + (Sin(timer << 13) << 3), entity->posY.whole + y, 5, 6);
             if (particle != NULL)
             {
-                particle->velY.whole = -0x18000;
+                particle->velY.whole = -Q16(1.5);
                 particle->accelY.whole = 0x800;
                 particle->spriteLayer = 3;
             }

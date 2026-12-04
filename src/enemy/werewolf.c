@@ -125,7 +125,7 @@ void Werewolf_UpdateWalk(struct EwramData_EntityData *entity)
         entity->flipX = Entity_IsTargetRight(entity);
         entity->velX.whole = 0;
         entity->accelX.whole = 0;
-        entity->velY.whole = 0x20000;
+        entity->velY.whole = Q16(2);
         entity->accelY.whole = 0x2800;
         flags = Entity_MoveWithCollision(entity, 0x20000, -0x200000, 0x80000, 0xA);
         if (flags & 4)
@@ -146,9 +146,9 @@ void Werewolf_UpdateWalk(struct EwramData_EntityData *entity)
             if (entity->animTimer == 0)
             {
                 if (entity->flipX)
-                    entity->velX.whole = 0x10000;
+                    entity->velX.whole = Q16(1);
                 else
-                    entity->velX.whole = -0x10000;
+                    entity->velX.whole = -Q16(1);
                 if (entity->animStep == 3)
                     entity->velX.whole *= 4;
             }
@@ -223,10 +223,10 @@ void Werewolf_UpdateAttack(struct EwramData_EntityData *entity)
     case WEREWOLF_ATTACK_DASH_START:
         if (entity->animStep <= 1) break;
         entity->subState++;
-        if (entity->flipX) entity->velX.whole = 0x50000;
-        else entity->velX.whole = -0x50000;
+        if (entity->flipX) entity->velX.whole = Q16(5);
+        else entity->velX.whole = -Q16(5);
         entity->accelX.whole = 0;
-        entity->velY.whole = 0x20000;
+        entity->velY.whole = Q16(2);
         entity->accelY.whole = 0x2800;
         entity->timer = 0;
         entity->ext.werewolf.dashHit = 0;
@@ -244,7 +244,7 @@ void Werewolf_UpdateAttack(struct EwramData_EntityData *entity)
         {
             entity->velX.whole = 0;
             entity->accelX.whole = 0;
-            entity->velY.whole = 0x20000;
+            entity->velY.whole = Q16(2);
             entity->accelY.whole = 0x2800;
             Entity_MoveWithCollision(entity, 0x20000, -0x200000, 0x80000, 0xA);
             entity->state = WEREWOLF_STATE_WALK;
@@ -294,10 +294,10 @@ void Werewolf_UpdateAttack(struct EwramData_EntityData *entity)
         break;
     case WEREWOLF_ATTACK_SLAM:
         if (entity->animStep <= 3) break;
-        if (entity->flipX) entity->velX.whole = 0x160000;
-        else entity->velX.whole = -0x160000;
+        if (entity->flipX) entity->velX.whole = Q16(22);
+        else entity->velX.whole = -Q16(22);
         entity->accelX.whole = 0;
-        entity->velY.whole = 0x20000;
+        entity->velY.whole = Q16(2);
         entity->accelY.whole = 0x2800;
         Entity_MoveWithCollision(entity, 0x20000, -0x200000, 0x80000, 0xA);
         entity->subState++;
@@ -306,7 +306,7 @@ void Werewolf_UpdateAttack(struct EwramData_EntityData *entity)
     case WEREWOLF_ATTACK_SLAM_END:
         if (!entity->animDone) break;
         entity->accelX.whole = 0;
-        entity->velY.whole = 0x20000;
+        entity->velY.whole = Q16(2);
         entity->accelY.whole = 0x2800;
         Entity_MoveWithCollision(entity, 0x20000, -0x200000, 0x80000, 0xA);
         Anim_StartIndexed(entity, 0, 0, 1);
@@ -337,11 +337,11 @@ void Werewolf_UpdateRecoil(struct EwramData_EntityData *entity)
     case 0:
         entity->flipX = Entity_IsTargetRight(entity);
         if (entity->flipX)
-            entity->velX.whole = -0x18000;
+            entity->velX.whole = -Q16(1.5);
         else
-            entity->velX.whole = 0x18000;
+            entity->velX.whole = Q16(1.5);
         entity->accelX.whole = 0;
-        entity->velY.whole = -0x24000;
+        entity->velY.whole = -Q16(2.25);
         entity->accelY.whole = 0x3000;
         entity->subState++;
         /* fall through */

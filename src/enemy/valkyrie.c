@@ -164,9 +164,9 @@ void Valkyrie_UpdateAttack(struct EwramData_EntityData *entity)
         if (entity->animStep <= 2) break;
         entity->subState++;
         PlaySong(SE_DASH);
-        if (entity->flipX) entity->velX.whole = 0x30000;
-        else entity->velX.whole = -0x30000;
-        entity->velY.whole = 0x28000;
+        if (entity->flipX) entity->velX.whole = Q16(3);
+        else entity->velX.whole = -Q16(3);
+        entity->velY.whole = Q16(2.5);
         entity->accelX.whole = 0;
         entity->accelY.whole = 0;
         /* fall through */
@@ -175,7 +175,7 @@ void Valkyrie_UpdateAttack(struct EwramData_EntityData *entity)
         if (entity->animStep > 7)
         {
             entity->subState++;
-            entity->accelY.whole = -0x4000;
+            entity->accelY.whole = -Q16(0.25);
         }
         break;
     case VALKYRIE_ATTACK_RISE:
@@ -227,18 +227,18 @@ void Valkyrie_UpdateRecoil(struct EwramData_EntityData *entity)
     {
     case 0:
         entity->flipX = Entity_IsTargetRight(entity) ^ 1;
-        if (entity->flipX) entity->velX.whole = 0x30000;
-        else entity->velX.whole = -0x30000;
-        entity->velY.whole = -0x30000;
+        if (entity->flipX) entity->velX.whole = Q16(3);
+        else entity->velX.whole = -Q16(3);
+        entity->velY.whole = -Q16(3);
         entity->subState++;
         break;
     case 1:
         EntityDampVelocityX(entity, 0xC);
         EntityDampVelocityY(entity, 0xC);
         EntityMove(entity);
-        if (entity->velY.whole > -0x14000)
+        if (entity->velY.whole > -Q16(1.25))
             entity->flipX = Entity_IsTargetRight(entity);
-        if (entity->velY.whole > -0x2000)
+        if (entity->velY.whole > -Q16(0.125))
         {
             entity->state = VALKYRIE_STATE_APPROACH;
             entity->subState = 0;

@@ -99,7 +99,7 @@ void Roller_SpawnDebris(struct EwramData_EntityData *parent)
             entity->posY.part16.integer = parent->posY.part16.integer;
             entity->velX.whole = (i << 17) - 0x10000 + (RandomSigned(8) << 12);
             entity->velY.whole = (RandomSigned(0x10) << 12) - 0x30000;
-            entity->accelY.whole = 0x2000;
+            entity->accelY.whole = Q16(0.125);
             entity->spriteLayer = parent->spriteLayer;
             entity->flipX = i;
             entity->scrollWithBg = 1;
@@ -118,7 +118,7 @@ void Roller_SpawnDebris(struct EwramData_EntityData *parent)
             entity->posY.part16.integer = parent->posY.part16.integer + RandomSigned(0x10);
             entity->velX.whole = RandomSigned(0x10) << 12;
             entity->velY.whole = (RandomSigned(0x20) << 12) - 0x30000;
-            entity->accelY.whole = 0x2000;
+            entity->accelY.whole = Q16(0.125);
             entity->spriteLayer = parent->spriteLayer;
             entity->flipX = RandomNumberGenerator() & 1;
             flipY = RandomNumberGenerator() & 1;
@@ -136,7 +136,7 @@ static inline struct EwramData_EntityData *Player(struct EwramData **ew)
 
 static inline s32 PackY(s32 value, u8 mask)
 {
-    return ((value < 0 ? -(-value >> 16) : value >> 16) & mask) << 8;
+    return (Q16_TO_INT(value) & mask) << 8;
 }
 
 /**
@@ -167,7 +167,7 @@ void RollerVariant0_Update(struct EwramData_EntityData *entity)
         entity->ext.roller.roomY = GetEntityRoomYPositionIntegerWide(entity);
         entity->ext.roller.prevX = entity->ext.roller.roomX;
         entity->ext.roller.prevY = entity->ext.roller.roomY;
-        entity->velX.whole = 0x8000;
+        entity->velX.whole = Q16(0.5);
         Hit_Enable(entity, 8, 0, 0);
         HitBox_SetBodyRaw(entity, HITBOX(-24, 0, 48, 16));
         entity->hit.flags |= HIT_NO_ATTACK;
@@ -186,12 +186,12 @@ void RollerVariant0_Update(struct EwramData_EntityData *entity)
     case ROLLER0_STATE_ROLL:
         if (!Roller_MoveOnTerrain(entity, 2)) {
             entity->state = ROLLER0_STATE_FALL;
-            entity->accelY.whole = 0x2000;
+            entity->accelY.whole = Q16(0.125);
         }
         break;
     case ROLLER0_STATE_FALL:
         if (Roller_MoveOnTerrain(entity, 1)) {
-            if (entity->velY.whole > 0x40000)
+            if (entity->velY.whole > Q16(4))
                 entity->state = ROLLER0_STATE_BREAK;
             else {
                 entity->state = ROLLER0_STATE_ROLL;
@@ -223,8 +223,8 @@ void RollerVariant0_Update(struct EwramData_EntityData *entity)
     if (Player(&gEwramData)->posX.whole < entity->posX.whole)
         length = -length;
     radius = entity->ext.roller.angle == 0 ? 10 : 12;
-    x = (length < 0 ? -(-length >> 16) : length >> 16) * Cos(entity->ext.roller.angle);
-    y = (length < 0 ? -(-length >> 16) : length >> 16) * Sin(entity->ext.roller.angle);
+    x = Q16_TO_INT(length) * Cos(entity->ext.roller.angle);
+    y = Q16_TO_INT(length) * Sin(entity->ext.roller.angle);
     { s32 left = -radius;
       length = radius << 16;
       if (x < 0) left -= -x >> 16; else left += x >> 16;
@@ -403,7 +403,7 @@ void RollerVariant1_Update(struct EwramData_EntityData *entity)
             if (entity->velX.whole == 0)
                 Sound_PlayTracked(0x136);
             entity->stage++;
-            entity->velX.whole = 0x4000;
+            entity->velX.whole = Q16(0.25);
         } else {
             if (entity->velX.whole != 0)
                 Sound_StopTracked(0x136);
@@ -429,7 +429,7 @@ void RollerVariant1_Update(struct EwramData_EntityData *entity)
             Sound_StopTracked(0x136);
             entity->state = ROLLER1_STATE_FALL;
             entity->accelY.whole = 0x400;
-            entity->velY.whole -= 0x74000;
+            entity->velY.whole -= Q16(7.25);
         }
         break;
     case ROLLER1_STATE_FALL: {
@@ -462,9 +462,9 @@ void RollerVariant1_Update(struct EwramData_EntityData *entity)
             length = 0xC0000;
         if (Player(&gEwramData)->posX.whole < entity->posX.whole)
             length = -length;
-        x = (length < 0 ? -(-length >> 16) : length >> 16) * Cos(entity->ext.roller.angle);
-        y = Sin(entity->ext.roller.angle) * (length < 0 ? -(-length >> 16) : length >> 16);
-        HitBox_SetBodyRaw(entity, (((x < 0 ? -(-x >> 16) : x >> 16) - 8) & 0xFF) + (((y < 0 ? -(-y >> 16) : y >> 16) & 0xFF) << 8) + 0x14140000);
+        x = Q16_TO_INT(length) * Cos(entity->ext.roller.angle);
+        y = Sin(entity->ext.roller.angle) * Q16_TO_INT(length);
+        HitBox_SetBodyRaw(entity, ((Q16_TO_INT(x) - 8) & 0xFF) + ((Q16_TO_INT(y) & 0xFF) << 8) + 0x14140000);
     }
 }
 

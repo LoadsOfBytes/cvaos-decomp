@@ -42,7 +42,7 @@ void SkullArcher_SpawnDeathPieces(struct EwramData_EntityData *entity)
             fragment->posY.whole = entity->posY.whole;
             fragment->velX.whole = entity->ext.skullArcher.hitSide * (((RandomNumberGenerator() & 15) << 13) + 0x8000);
             fragment->velY.whole = ((RandomNumberGenerator() & 31) << 12) - 0x38000;
-            fragment->accelY.whole = 0x2000;
+            fragment->accelY.whole = Q16(0.125);
             fragment->spriteLayer = entity->spriteLayer;
             graphics = ObjGfx_Find(sSkullArcherGfx);
             Sprite_Attach(fragment, sSkullArcherSpriteSheet, graphics, entity->basePalette);

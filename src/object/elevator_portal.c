@@ -315,7 +315,7 @@ void ChaoticRealmVortexUpdate(struct EwramData_EntityData *entity)
                 if ((RandomNumberGenerator() & 0x3F) <= 0xF)
                 {
                     child->subState = 1;
-                    child->velY.whole -= 0x1C000;
+                    child->velY.whole -= Q16(1.75);
                 }
                 child->posX.whole += RandomSigned(4) << 16;
             }
@@ -558,16 +558,16 @@ void ElevatorUpdate(struct EwramData_EntityData *entity)
             if (entity->velY.whole <= 0x2FFFF)
                 entity->velY.whole += 0x1000;
             y = AddBgY(entity->posY.whole + entity->velY.whole);
-            yi = y < 0 ? -(-y >> 16) : y >> 16;
+            yi = Q16_TO_INT(y);
             if ((s16)yi < sElevatorFloorY[entity->subState])
                 break;
         }
         else
         {
-            if (entity->velY.whole > -0x30000)
+            if (entity->velY.whole > -Q16(3))
                 entity->velY.whole -= 0x1000;
             y = AddBgY(entity->posY.whole + entity->velY.whole);
-            yi = y < 0 ? -(-y >> 16) : y >> 16;
+            yi = Q16_TO_INT(y);
             if ((s16)yi > sElevatorFloorY[entity->subState])
                 break;
         }
@@ -778,7 +778,7 @@ void BreakableCoinContainer_SpawnDebris(struct EwramData_EntityData *parent)
         entity->posY.part16.integer -= p[1] / 4;
         entity->velX.whole = parent->velX.whole * ((RandomNumberGenerator() & 0xFFFF) + 0x10000);
         entity->velY.whole = -0x20000 - RandomSigned(0x20000);
-        entity->accelY.whole = 0x2000;
+        entity->accelY.whole = Q16(0.125);
         entity->scrollWithBg = 1;
     }
 }
@@ -851,7 +851,7 @@ void BreakableCoinContainerUpdate(struct EwramData_EntityData *entity)
                 e->updateFunc = Pickup_UpdateBouncing;
                 e->velX.whole = RandomSigned(0x100) << 10;
                 e->velY.whole = RandomSigned(0x8000) - 0x20000;
-                e->accelY.whole = 0x2000;
+                e->accelY.whole = Q16(0.125);
             }
         }
         else

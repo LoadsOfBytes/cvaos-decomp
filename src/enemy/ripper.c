@@ -163,7 +163,7 @@ void Ripper_UpdateMovement(struct EwramData_EntityData *entity)
         Anim_StartIndexed(entity, 0, 0, 1);
         entity->ext.ripper.anim = 0;
         {
-            entity->velX.whole = 0x8000;
+            entity->velX.whole = Q16(0.5);
             if (!entity->flipX)
                 entity->velX.whole = -entity->velX.whole;
         }
@@ -172,8 +172,8 @@ void Ripper_UpdateMovement(struct EwramData_EntityData *entity)
             st = 4;
         entity->subState = st;
     case RIPPER_MOVEMENT_CARRIED:
-        entity->velY.whole = 0x2000;
-        entity->accelY.whole = 0x2000;
+        entity->velY.whole = Q16(0.125);
+        entity->accelY.whole = Q16(0.125);
         if (link != NULL)
             break;
         entity->subState++;
@@ -218,14 +218,14 @@ void Ripper_UpdateMovement(struct EwramData_EntityData *entity)
         {
         case 0: case 1: case 2: default:
             entity->velX.whole = 0xD000;
-            entity->velY.whole = -0x30000;
-            entity->accelY.whole = 0xA000;
+            entity->velY.whole = -Q16(3);
+            entity->accelY.whole = Q16(0.625);
             Anim_StartIndexed(entity, 0, 0, 1);
             st = 6;
             break;
         case 3:
-            entity->velX.whole = 0x1A000;
-            entity->velY.whole = -0x30000;
+            entity->velX.whole = Q16(1.625);
+            entity->velY.whole = -Q16(3);
             entity->accelY.whole = 0x2800;
             Anim_StartIndexed(entity, 3, 0, 1);
             entity->ext.ripper.anim = 3;
@@ -234,7 +234,7 @@ void Ripper_UpdateMovement(struct EwramData_EntityData *entity)
             break;
         case 4:
             entity->velX.whole = 0xD000;
-            entity->velY.whole = -0x30000;
+            entity->velY.whole = -Q16(3);
             entity->accelY.whole = 0x1400;
             Anim_StartIndexed(entity, 3, 0, 1);
             entity->ext.ripper.anim = 3;
@@ -359,7 +359,7 @@ void Ripper_UpdateDeath(struct EwramData_EntityData *entity)
             entity->velX.whole = 0;
             entity->accelX.whole = 0;
             entity->velY.whole = 0;
-            entity->accelY.whole = 0x2000;
+            entity->accelY.whole = Q16(0.125);
             entity->subState = 1;
         case RIPPER_DEATH_NOTIFY_SPAWNER:
             if (entity->ext.altairDrop.count)
@@ -432,7 +432,7 @@ void RipperProjectile_Update(struct EwramData_EntityData *entity)
     case RIPPER_PROJECTILE_STATE_INIT:
         entity->state++;
     case RIPPER_PROJECTILE_STATE_SET_SPEED:
-        entity->velX.whole = 0x30000;
+        entity->velX.whole = Q16(3);
         entity->velY.whole = 0;
         entity->accelX.whole = 0x50;
         entity->accelY.whole = 0;
@@ -462,7 +462,7 @@ void RipperProjectile_Update(struct EwramData_EntityData *entity)
         {
             entity->accelX.whole = 0;
             entity->velX.whole = 0;
-            entity->velY.whole = 0x8000;
+            entity->velY.whole = Q16(0.5);
             entity->accelY.whole = 0x1000;
             entity->subState++;
             entity->stage = 0;

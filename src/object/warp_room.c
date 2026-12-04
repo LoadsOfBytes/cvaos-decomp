@@ -618,13 +618,13 @@ void WarpRoomUnusedPart_Update(struct EwramData_EntityData *entity)
             limit = 0;
         if (entity->posX.part16.integer < 0x80)
         {
-            entity->velX.whole += 0x4000;
+            entity->velX.whole += Q16(0.25);
             if (entity->velX.whole > limit)
                 entity->velX.whole = limit;
         }
         else
         {
-            entity->velX.whole -= 0x4000;
+            entity->velX.whole -= Q16(0.25);
             if (entity->velX.whole < -limit)
                 entity->velX.whole = -limit;
         }
@@ -653,7 +653,7 @@ void WarpRoomUnusedPart_Update(struct EwramData_EntityData *entity)
             entity->state++;
         break;
     case 11:
-        entity->velY.whole += 0x6000;
+        entity->velY.whole += Q16(0.375);
         entity->posY.whole += entity->velY.whole;
         if ((u16)entity->posY.part16.integer > 0x83)
         {
@@ -754,7 +754,7 @@ void Crusher_UpdateState(struct EwramData_EntityData *entity)
         if ((s16)entity->posY.part16.integer >= 0x7F - (s16)bg->yPos.part16.integer)
         {
             entity->posY.part16.integer = 0x7F - bg->yPos.part16.integer;
-            entity->velY.whole = -0x14000;
+            entity->velY.whole = -Q16(1.25);
             entity->subState++;
             entity->timer = 0;
             PlaySong(0x7F);
@@ -778,7 +778,7 @@ void Crusher_UpdateState(struct EwramData_EntityData *entity)
         }
         break;
     case 3:
-        entity->velY.whole = -0x10000;
+        entity->velY.whole = -Q16(1);
         entity->posY.whole += entity->velY.whole;
         if (entity->animScriptIndex == 3 && (s16)entity->posY.part16.integer <= 0x24 - (s16)bg->yPos.part16.integer)
             Anim_StartIndexed(entity, 0, 0, 1);

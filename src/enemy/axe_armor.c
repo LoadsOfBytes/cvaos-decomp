@@ -140,7 +140,7 @@ s32 AxeArmor_UpdateDeath(struct EwramData_EntityData *entity)
     case 0:
         Anim_StartIndexed(entity, 4, 0, 0);
         entity->subState = 1;
-        entity->velY.whole = -0x280000;
+        entity->velY.whole = -Q16(40);
         entity->velX.whole = state;
         PlaySong(0x6F);
         break;
@@ -151,7 +151,7 @@ s32 AxeArmor_UpdateDeath(struct EwramData_EntityData *entity)
         timer = entity->timer + 1;
         entity->timer = timer;
         y = entity->posY.whole + entity->velY.whole;
-        entity->velY.whole += 0x12000;
+        entity->velY.whole += Q16(1.125);
         phase = entity->velX.whole;
         entity->velX.whole = phase + 0x5000;
         if (entity->animFlags & ANIM_FLAG_FINISHED)
@@ -166,7 +166,7 @@ s32 AxeArmor_UpdateDeath(struct EwramData_EntityData *entity)
             debris = Effect_SpawnShared(x, y, 1, 8);
             if (debris != NULL)
             {
-                debris->velY.whole = 0x8000;
+                debris->velY.whole = Q16(0.5);
                 debris->accelY.whole = -0x1000;
             }
         }

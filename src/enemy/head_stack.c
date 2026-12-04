@@ -86,7 +86,7 @@ void HeadStackEffect_UpdateFallingPiece(struct EwramData_EntityData *entity)
         entity->animFrame = 0x1B;
         entity->spriteLayer = 9;
         entity->timer = 0x80;
-        entity->velY.whole = -0x4000;
+        entity->velY.whole = -Q16(0.25);
         entity->state++;
     case 1:
         EntityAccelerateAndMove(entity, 0x80000);
@@ -273,7 +273,7 @@ void HeadStackProjectile_Update(struct EwramData_EntityData *entity)
         Anim_StartIndexed(entity, 5, 0, 1);
         entity->spriteLayer = 9;
         Entity_PlaceRelativeToCopy(entity, owner, -8, -12);
-        entity->velX.whole = -0x20000;
+        entity->velX.whole = -Q16(2);
         if (entity->flipX) entity->velX.whole = -entity->velX.whole;
         PlaySong(0x7A);
         entity->hp = 1;
@@ -481,7 +481,7 @@ s32 HeadStackSegment_UpdateDeath(struct EwramData_EntityData *entity)
                 piece->posY.part16.integer = entity->posY.part16.integer;
                 piece->velX.whole = RandomSigned(0x10) << 13;
                 piece->velY.whole = (RandomSigned(0x10) << 12) - 0x30000;
-                piece->accelY.whole = 0x2000;
+                piece->accelY.whole = Q16(0.125);
                 piece->spriteLayer = entity->spriteLayer;
                 piece->flipX = entity->flipX;
                 piece->scrollWithBg = 1;

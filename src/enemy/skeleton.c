@@ -418,8 +418,8 @@ void SkeletonProjectile_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 
         entity->timer = 0x32;
         entity->velX.whole = 0;
         entity->accelX.whole = 0;
-        entity->velY.whole = 0x4000;
-        entity->accelY.whole = 0x2000;
+        entity->velY.whole = Q16(0.25);
+        entity->accelY.whole = Q16(0.125);
         PlaySong(0x151);
     }
     else
@@ -494,7 +494,7 @@ void SkeletonProjectile_Update(struct EwramData_EntityData *entity)
         }
         entity->posX.part16.integer = parent->posX.part16.integer;
         entity->posY.part16.integer = parent->posY.part16.integer - 0x1E;
-        entity->velY.whole = -0x30000;
+        entity->velY.whole = -Q16(3);
         entity->scrollWithBg = 1;
         if (parent->flipX)
             entity->velX.whole = 0x8AAA;

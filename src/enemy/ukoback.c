@@ -104,7 +104,7 @@ void Ukoback_UpdateFlight(struct EwramData_EntityData *entity)
     switch (entity->subState)
     {
         case 0:
-            entity->velX.whole = entity->velY.whole = 0xC000;
+            entity->velX.whole = entity->velY.whole = Q16(0.75);
             if (Entity_GetTargetDistanceX(entity) > 0)
                 entity->velX.whole = -entity->velX.whole;
             if (Entity_GetTargetDistanceY(entity) < 0)
@@ -184,7 +184,7 @@ void Ukoback_UpdateDeath(struct EwramData_EntityData *entity)
             entity->state = UKOBACK_STATE_DEATH;
             entity->subState++;
             entity->animFrame = 9;
-            entity->velY.whole = 0x8000;
+            entity->velY.whole = Q16(0.5);
             Ukoback_SpawnDeathPiece(entity);
         case 1:
             entity->posY.whole += entity->velY.whole;

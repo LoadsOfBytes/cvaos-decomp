@@ -461,8 +461,8 @@ void SkillNightmareUse(struct EwramData_EntityData *entity)
         entity->scrollWithBg = 1;
         Entity_PlaceRelativeTo(entity, parent, 8, 0);
     {
-        entity->velX.whole = 0x4000;
-        entity->accelX.whole = 0x2000;
+        entity->velX.whole = Q16(0.25);
+        entity->accelX.whole = Q16(0.125);
         if (entity->flipX)
         {
             entity->velX.whole = -entity->velX.whole;
@@ -740,7 +740,7 @@ void SkillFishHeadUse(struct EwramData_EntityData *entity)
         entity->spriteLayer = 0xD;
         entity->scrollWithBg = 1;
         Entity_PlaceRelativeTo(entity, parent, 8, -0x1A);
-        entity->velX.whole = 0x20000;
+        entity->velX.whole = Q16(2);
         if (entity->flipX)
             entity->velX.whole = -entity->velX.whole;
         entity->accelX.whole = entity->velX.whole / 32;
@@ -809,8 +809,8 @@ void SkillGladiatorUse(struct EwramData_EntityData *entity)
         entity->spriteLayer = 0xD;
         entity->scrollWithBg = 1;
         Entity_PlaceRelativeTo(entity, parent, 8, -0x1A);
-        entity->accelY.whole = 0x2000;
-        entity->velY.whole = -0x28000;
+        entity->accelY.whole = Q16(0.125);
+        entity->velY.whole = -Q16(2.5);
         entity->ext.skillGladiator.speed = -0x20000;
         if (entity->flipX)
             entity->ext.skillGladiator.speed = -entity->ext.skillGladiator.speed;
@@ -933,7 +933,7 @@ void SkillDurgaUse(struct EwramData_EntityData *entity)
         entity->spriteLayer = 0xD;
         entity->scrollWithBg = 1;
         Entity_PlaceRelativeTo(entity, parent, 8, -0x1A);
-        entity->velX.whole = 0x40000;
+        entity->velX.whole = Q16(4);
         if (entity->flipX)
             entity->velX.whole = -entity->velX.whole;
         Hit_SetTimerOverride(1, 30);
@@ -1169,7 +1169,7 @@ void SkillDemonLordUse(struct EwramData_EntityData *entity)
             {
                 PlaySong(0x12A);
                 Entity_PlaceRelativeTo(child, entity, 0xA, -2);
-                child->velX.whole = 0x18000;
+                child->velX.whole = Q16(1.5);
                 child->accelX.whole = 0x400;
                 if (child->flipX)
                 {
@@ -1294,7 +1294,6 @@ void SkillBaloreUse(struct EwramData_EntityData *entity)
     Skill_SetFrameHitBox(entity);
 }
 
-#define FIXED_TO_INT(v) ((v) < 0 ? -(-(v) >> 16) : (v) >> 16)
 
 /**
  * @brief 2C488 | Blue Crow red soul: graphics set 31, animation 2, layer 0xD,
@@ -1335,7 +1334,7 @@ void SkillBlueCrowUse(struct EwramData_EntityData *entity)
         gEwramData->playerState.nbrActiveRedSoulEntities++;
         entity->state++;
     case SKILL_STATE_ACTIVE:
-        entity->ext.skillBlueCrow.radius = FIXED_TO_INT(Sin(entity->timer * 0x28F) * 60);
+        entity->ext.skillBlueCrow.radius = Q16_TO_INT(Sin(entity->timer * 0x28F) * 60);
         SKILL_BLUE_CROW_ANGLE(entity) += SKILL_BLUE_CROW_TURN(entity);
         dx = entity->ext.skillBlueCrow.radius * Cos(SKILL_BLUE_CROW_ANGLE(entity));
         dy = entity->ext.skillBlueCrow.radius * Sin(SKILL_BLUE_CROW_ANGLE(entity));
@@ -1380,7 +1379,7 @@ void SkillManEaterUse(struct EwramData_EntityData *entity)
         entity->spriteLayer = 0xD;
         entity->scrollWithBg = 1;
         Entity_PlaceRelativeTo(entity, parent, 8, -0x1A);
-        entity->velX.whole = 0x12000;
+        entity->velX.whole = Q16(1.125);
         if (entity->flipX)
             entity->velX.whole = -entity->velX.whole;
         Hit_SetTimerOverride(1, 20);
@@ -1608,7 +1607,7 @@ void SkillHarpyUse(struct EwramData_EntityData *entity)
             if (child == NULL) break;
             child->posX.whole = entity->posX.whole;
             child->posY.whole = entity->posY.whole;
-            child->velX.whole = 0x50000;
+            child->velX.whole = Q16(5);
             child->flipX = i;
         }
         entity->state = SKILL_STATE_END;
@@ -1852,7 +1851,6 @@ void SkillSlimeUse(struct EwramData_EntityData *entity)
  * u8, but the original returns a sign-extended s8 (-1 when no slot is free).
  * Changing the header would change callers. */
 
-#define INT_TOWARD_ZERO(v) ((v) < 0 ? -((-(v)) >> 16) : (v) >> 16)
 
 /**
  * @brief Return the cast animation for pose 0 (ground) or 1 (air) from the
@@ -1942,8 +1940,8 @@ u16 Entity_AngleToEntity(struct EwramData_EntityData *entity, struct EwramData_E
  */
 u16 Entity_AngleToPoint(struct EwramData_EntityData *entity, s32 x, s32 y)
 {
-    return ArcTan2(INT_TOWARD_ZERO(x) - (s16)entity->posX.part16.integer,
-                   INT_TOWARD_ZERO(y) - entity->posY.part16.integer);
+    return ArcTan2(Q16_TO_INT(x) - (s16)entity->posX.part16.integer,
+                   Q16_TO_INT(y) - entity->posY.part16.integer);
 }
 
 /**
@@ -1964,8 +1962,8 @@ s32 Entity_DistanceSquaredToEntity(struct EwramData_EntityData *entity, struct E
  */
 s32 Entity_DistanceSquaredToPoint(struct EwramData_EntityData *entity, s32 x, s32 y)
 {
-    s32 dx = INT_TOWARD_ZERO(x) - (s16)entity->posX.part16.integer;
-    s32 dy = INT_TOWARD_ZERO(y) - entity->posY.part16.integer;
+    s32 dx = Q16_TO_INT(x) - (s16)entity->posX.part16.integer;
+    s32 dy = Q16_TO_INT(y) - entity->posY.part16.integer;
 
     return dx * dx + dy * dy;
 }
@@ -1974,15 +1972,14 @@ s32 Entity_DistanceSquaredToPoint(struct EwramData_EntityData *entity, s32 x, s3
  * The step is not clamped to the remaining angle; equal angles retain the
  * original subtract branch. Target pixel conversion truncates toward zero. */
 #undef INT_TOWARD_ZERO
-#define INT_TOWARD_ZERO(x) ((x) < 0 ? -(-(x) >> 16) : (x) >> 16)
 /**
  * @brief Add or subtract the supplied turn toward the target angle and wrap to
  * 16 bits.
  */
 u32 Entity_StepAngleTowardPoint(struct EwramData_EntityData *entity, s32 x, s32 y, s32 angle, s32 turn)
 {
-    s32 dx = (s16)(INT_TOWARD_ZERO(x) - (s16)entity->posX.part16.integer);
-    s32 dy = (s16)(INT_TOWARD_ZERO(y) - entity->posY.part16.integer);
+    s32 dx = (s16)(Q16_TO_INT(x) - (s16)entity->posX.part16.integer);
+    s32 dy = (s16)(Q16_TO_INT(y) - entity->posY.part16.integer);
     s32 delta = (u16)ArcTan2(dx, dy) - angle;
     if (delta > 0 ? delta <= 0x7FFF : delta < -0x8000)
         angle += turn;

@@ -567,7 +567,6 @@ void GiantGhostAura_Update(struct EwramData_EntityData *entity)
     }
 }
 
-#define FIXED_TO_INT(v) ((v) < 0 ? -(-(v) >> 16) : (v) >> 16)
 
 /**
  * @brief 7DBB4 | Giant Ghost hand (owner type 0x13 in enemyId): copies the
@@ -619,7 +618,7 @@ void GiantGhostHandA_Update(struct EwramData_EntityData *entity)
                 y = parent->posY.whole - 0x1E0000;
                 x = entity->ext.giantGhostHand.pointX - x;
                 y = entity->ext.giantGhostHand.pointY - y;
-                angle = ArcTan2(FIXED_TO_INT(x), FIXED_TO_INT(y));
+                angle = ArcTan2(Q16_TO_INT(x), Q16_TO_INT(y));
                 x = Cos(angle);
                 y = Sin(angle);
                 entity->velX.whole = x * 3;
@@ -638,7 +637,7 @@ void GiantGhostHandA_Update(struct EwramData_EntityData *entity)
                 y = parent->posY.whole - 0x10000;
                 x = Target_GetX(entity) - x;
                 y = Target_GetY(entity) - y;
-                angle = ArcTan2(FIXED_TO_INT(x), FIXED_TO_INT(y));
+                angle = ArcTan2(Q16_TO_INT(x), Q16_TO_INT(y));
                 x = Cos(angle);
                 y = Sin(angle);
                 entity->velX.whole = x * 3;
@@ -709,7 +708,7 @@ void GiantGhostHandB_Update(struct EwramData_EntityData *entity)
                 y = parent->posY.whole - 0x240000;
                 x = entity->ext.giantGhostHand.pointX - x;
                 y = entity->ext.giantGhostHand.pointY - y;
-                angle = ArcTan2(FIXED_TO_INT(x), FIXED_TO_INT(y));
+                angle = ArcTan2(Q16_TO_INT(x), Q16_TO_INT(y));
                 x = Cos(angle);
                 y = Sin(angle);
                 entity->velX.whole = x * 2;
@@ -728,7 +727,7 @@ void GiantGhostHandB_Update(struct EwramData_EntityData *entity)
                 y = parent->posY.whole - 0x40000;
                 x = Target_GetX(entity) - x;
                 y = Target_GetY(entity) - y;
-                angle = ArcTan2(FIXED_TO_INT(x), FIXED_TO_INT(y));
+                angle = ArcTan2(Q16_TO_INT(x), Q16_TO_INT(y));
                 x = Cos(angle);
                 y = Sin(angle);
                 entity->velX.whole = x * 2;
@@ -825,7 +824,7 @@ void GiantGhost_SpawnFragment(s32 x, s32 y, s32 vx, s32 vy, s32 priority, s32 ty
         part->posY.whole = y;
         part->velX.whole = vx;
         part->velY.whole = vy;
-        part->accelY.whole = 0x2000;
+        part->accelY.whole = Q16(0.125);
         part->spriteLayer = priority;
         part->timer = 200;
         part->ext.particle.flags = 0;

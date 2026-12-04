@@ -257,7 +257,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
             entity->state = DISC_ARMOR_DISC_STATE_LEAVE;
             entity->ext.discArmorDisc.phase = DISC_ARMOR_DISC_LAST_DX(entity);
             entity->velY.whole = (s32)DISC_ARMOR_DISC_LAST_DY(entity);
-            entity->accelY.whole = 0x4000;
+            entity->accelY.whole = Q16(0.25);
             entity->accelX.whole = 0;
         }
         else if (!(owner->ext.discArmor.flags & 1))
@@ -331,9 +331,9 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
         if (entity->ext.discArmorDisc.phase > 0x4000)
         {
             entity->ext.discArmorDisc.phase = 0x4000;
-            entity->accelY.whole += 0x4000;
-            if (entity->accelY.whole > 0x80000)
-                entity->accelY.whole = 0x80000;
+            entity->accelY.whole += Q16(0.25);
+            if (entity->accelY.whole > Q16(8))
+                entity->accelY.whole = Q16(8);
             entity->velY.whole += entity->accelY.whole;
         }
         else
@@ -367,7 +367,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
             entity->velY.whole += push2 << 16;
             if (entity->ext.discArmorDisc.phase < 0x4000)
             {
-                entity->accelY.whole = -0x30000;
+                entity->accelY.whole = -Q16(3);
                 entity->ext.discArmorDisc.phase = push3;
             }
             entity->ext.discArmorDisc.phase = push3;
@@ -380,9 +380,9 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
         u16 yu;
         s16 push;
 
-        entity->accelY.whole += 0x4000;
-        if (entity->accelY.whole > 0x80000)
-            entity->accelY.whole = 0x80000;
+        entity->accelY.whole += Q16(0.25);
+        if (entity->accelY.whole > Q16(8))
+            entity->accelY.whole = Q16(8);
         entity->velY.whole += entity->accelY.whole;
         entity->posX.whole = owner->ext.discArmorHand.x + entity->velX.whole;
         entity->posY.whole = owner->ext.discArmorHand.y + entity->velY.whole;
@@ -399,9 +399,9 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
         u16 yu;
         s16 push;
 
-        entity->accelY.whole += 0x4000;
-        if (entity->accelY.whole > 0x80000)
-            entity->accelY.whole = 0x80000;
+        entity->accelY.whole += Q16(0.25);
+        if (entity->accelY.whole > Q16(8))
+            entity->accelY.whole = Q16(8);
         entity->velY.whole += entity->accelY.whole;
         entity->posX.whole = owner->ext.discArmorHand.x + entity->velX.whole;
         entity->posY.whole = owner->ext.discArmorHand.y + entity->velY.whole;
@@ -412,10 +412,10 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
             break;
         SpawnSpark(entity, 5);
         PlaySong(0x104);
-        if (entity->accelY.whole < 0x8000)
+        if (entity->accelY.whole < Q16(0.5))
         {
             entity->state = DISC_ARMOR_DISC_STATE_GROUND;
-            entity->accelY.whole = 0x4000;
+            entity->accelY.whole = Q16(0.25);
             entity->velY.whole = 0;
         }
         else
@@ -691,7 +691,7 @@ s32 DiscArmor_UpdateDeath(struct EwramData_EntityData *entity)
     case 0:
         Anim_StartIndexed(entity, 8, 0, 0);
         entity->subState = 1;
-        entity->velY.whole = -0x280000;
+        entity->velY.whole = -Q16(40);
         entity->velX.whole = state;
         PlaySong(0x6F);
         break;
@@ -702,7 +702,7 @@ s32 DiscArmor_UpdateDeath(struct EwramData_EntityData *entity)
         timer = entity->timer + 1;
         entity->timer = timer;
         y = entity->posY.whole + entity->velY.whole;
-        entity->velY.whole += 0x12000;
+        entity->velY.whole += Q16(1.125);
         phase = entity->velX.whole;
         entity->velX.whole = phase + 0x5000;
         if ((timer & state) == 0)
@@ -713,7 +713,7 @@ s32 DiscArmor_UpdateDeath(struct EwramData_EntityData *entity)
             debris = Effect_SpawnShared(x, y, 1, 7);
             if (debris != NULL)
             {
-                debris->velY.whole = 0x8000;
+                debris->velY.whole = Q16(0.5);
                 debris->accelY.whole = -0x1000;
             }
         }

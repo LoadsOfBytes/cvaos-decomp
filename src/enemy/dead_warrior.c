@@ -99,7 +99,7 @@ void DeadWarrior_UpdateCharge(struct EwramData_EntityData *entity)
             if (particle != NULL)
             {
                 particle->drawSkip = 1;
-                particle->velX.whole = 0x8000;
+                particle->velX.whole = Q16(0.5);
                 if (entity->flipX) particle->velX.whole = -particle->velX.whole;
             }
         }
@@ -128,10 +128,10 @@ s32 DeadWarrior_UpdateDeath(struct EwramData_EntityData *entity)
     case DEAD_WARRIOR_DEATH_START:
         Anim_StartIndexed(entity, 3, 0, 0);
         entity->subState = DEAD_WARRIOR_DEATH_FLY;
-        entity->velX.whole = -0x28000;
+        entity->velX.whole = -Q16(2.5);
         if (entity->flipX) entity->velX.whole = -entity->velX.whole;
-        entity->velY.whole = -0x28000;
-        entity->accelY.whole = 0x2000;
+        entity->velY.whole = -Q16(2.5);
+        entity->accelY.whole = Q16(0.125);
         entity->timer = 0;
         /* fall through */
     case DEAD_WARRIOR_DEATH_FLY:

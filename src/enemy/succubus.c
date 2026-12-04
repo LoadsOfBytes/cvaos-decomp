@@ -141,7 +141,7 @@ void EnemySuccubusCreate(struct EwramData_EntityData *entity)
         entity->ext.succubus.intro = 0;
         entity->ext.succubus.holding = 0;
     }
-    entity->velY.whole = 0x10000;
+    entity->velY.whole = Q16(1);
     entity->accelY.whole = 0x1800;
 }
 
@@ -194,9 +194,9 @@ void Succubus_UpdateWalk(struct EwramData_EntityData *entity)
             entity->timer = 0;
             entity->flipX = Entity_IsTargetRight(entity);
             if (entity->flipX)
-                entity->velX.whole = 0x6000;
+                entity->velX.whole = Q16(0.375);
             else
-                entity->velX.whole = -0x6000;
+                entity->velX.whole = -Q16(0.375);
         }
         if (entity->flipX == (s8)Target_GetFlipXOrOpposite(entity)
             && Target_IsInRect((s16)(entity->posX.part16.integer - 0x32), (s16)(entity->posY.part16.integer - 0x50), 0x64, 0xA0))
@@ -211,9 +211,9 @@ void Succubus_UpdateWalk(struct EwramData_EntityData *entity)
                 if (!(RandomNumberGenerator() & 1))
                 {
                     if (entity->flipX)
-                        entity->velX.whole = -0x28000;
+                        entity->velX.whole = -Q16(2.5);
                     else
-                        entity->velX.whole = 0x28000;
+                        entity->velX.whole = Q16(2.5);
                     entity->subState = SUCCUBUS_WALK_PAUSE;
                     entity->timer = 0;
                     Afterimage_Create(entity, 0x38, 0xC, 0x10);
@@ -237,7 +237,7 @@ void Succubus_UpdateWalk(struct EwramData_EntityData *entity)
             }
             entity->subState = SUCCUBUS_WALK_BACK_OFF;
             entity->timer = 0;
-            entity->velY.whole = 0x10000;
+            entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x1800;
             break;
         }
@@ -245,7 +245,7 @@ void Succubus_UpdateWalk(struct EwramData_EntityData *entity)
         {
             entity->subState = SUCCUBUS_WALK_BACK_OFF;
             entity->timer = 0;
-            entity->velY.whole = 0x10000;
+            entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x1800;
         }
         break;
@@ -255,9 +255,9 @@ void Succubus_UpdateWalk(struct EwramData_EntityData *entity)
             entity->timer = 0;
             entity->flipX = Entity_IsTargetRight(entity);
             if (entity->flipX)
-                entity->velX.whole = -0x6000;
+                entity->velX.whole = -Q16(0.375);
             else
-                entity->velX.whole = 0x6000;
+                entity->velX.whole = Q16(0.375);
         }
         if (entity->flipX == (s8)Target_GetFlipXOrOpposite(entity)
             && Target_IsInRect((s16)(entity->posX.part16.integer - 0x32), (s16)(entity->posY.part16.integer - 0x50), 0x64, 0xA0))
@@ -271,9 +271,9 @@ void Succubus_UpdateWalk(struct EwramData_EntityData *entity)
                 if (!(RandomNumberGenerator() & 1))
                 {
                     if (entity->flipX)
-                        entity->velX.whole = -0x28000;
+                        entity->velX.whole = -Q16(2.5);
                     else
-                        entity->velX.whole = 0x28000;
+                        entity->velX.whole = Q16(2.5);
                     entity->subState = SUCCUBUS_WALK_PAUSE;
                     entity->timer = 0;
                     Afterimage_Create(entity, 0x38, 0xC, 0x10);
@@ -289,7 +289,7 @@ void Succubus_UpdateWalk(struct EwramData_EntityData *entity)
         {
             entity->subState = SUCCUBUS_WALK_WALK;
             entity->timer = found2;
-            entity->velY.whole = 0x10000;
+            entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x1800;
             break;
         }
@@ -297,7 +297,7 @@ void Succubus_UpdateWalk(struct EwramData_EntityData *entity)
         {
             entity->subState = SUCCUBUS_WALK_WALK;
             entity->timer = 0;
-            entity->velY.whole = 0x10000;
+            entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x1800;
             break;
         }
@@ -316,7 +316,7 @@ void Succubus_UpdateWalk(struct EwramData_EntityData *entity)
         {
             entity->subState = SUCCUBUS_WALK_WALK;
             entity->timer = 0;
-            entity->velY.whole = 0x10000;
+            entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x1800;
             entity->ext.succubus.dodgeChecked = 0;
         }
@@ -358,9 +358,9 @@ void Succubus_UpdateAttack(struct EwramData_EntityData *entity)
         if (entity->animStep > 2)
         {
             if (entity->flipX)
-                entity->velX.whole = 0x30000;
+                entity->velX.whole = Q16(3);
             else
-                entity->velX.whole = -0x30000;
+                entity->velX.whole = -Q16(3);
             entity->subState++;
             entity->timer = 0;
             entity->ext.succubus.lunging = 1;
@@ -388,7 +388,7 @@ void Succubus_UpdateAttack(struct EwramData_EntityData *entity)
             entity->state = 0;
             entity->subState = SUCCUBUS_WALK_WALK;
             entity->timer = 0;
-            entity->velY.whole = 0x10000;
+            entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x1800;
             entity->ext.succubus.lunging = 0;
             entity->ext.succubus.drainCount = 0;
@@ -453,11 +453,11 @@ void Succubus_UpdateAttack(struct EwramData_EntityData *entity)
         {
             Anim_StartIndexed(entity, 3, 0, 0);
             if (entity->flipX)
-                entity->velX.whole = -0x28000;
+                entity->velX.whole = -Q16(2.5);
             else
-                entity->velX.whole = 0x28000;
+                entity->velX.whole = Q16(2.5);
             entity->accelX.whole = 0;
-            entity->velY.whole = 0x10000;
+            entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x1800;
             entity->subState++;
             entity->timer = 0;
@@ -478,7 +478,7 @@ void Succubus_UpdateAttack(struct EwramData_EntityData *entity)
             entity->state = SUCCUBUS_STATE_WALK;
             entity->subState = SUCCUBUS_WALK_WALK;
             entity->timer = 0;
-            entity->velY.whole = 0x10000;
+            entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x1800;
             entity->ext.succubus.dodgeChecked = 0;
         }

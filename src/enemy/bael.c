@@ -274,7 +274,7 @@ void EnemyBaelCreate(struct EwramData_EntityData *entity)
     entity->animFrame = 0;
     entity->scrollWithBg = 1;
     entity->ext.wheel.speed = 0x8000;
-    entity->accelY.whole = 0x4000;
+    entity->accelY.whole = Q16(0.25);
     if (entity->spawnParam0 == 0)
     {
         entity->state = BAEL_STATE_ENTRY;
@@ -367,7 +367,7 @@ void Bael_UpdateActive(struct EwramData_EntityData *entity)
             else
             {
                 Bael_MoveAndRotate(entity,1);
-                entity->accelY.whole=0x4000;
+                entity->accelY.whole=Q16(0.25);
             }
             if (Entity_IsOffsetOutsideRoom(entity,0,32))
             {
@@ -426,7 +426,7 @@ void Bael_UpdateActive(struct EwramData_EntityData *entity)
                     entity->stage++;
                     speed=0x6000/((RandomNumberGenerator() & 3)+1);
                     entity->velX.whole=speed;
-                    entity->velY.whole=-0x10000;
+                    entity->velY.whole=-Q16(1);
                     entity->accelY.whole=(-entity->velY.whole*2)/(s32)entity->timer;
                     entity->ext.wheel.speed=0x8000;
                     if (!part->flipX)

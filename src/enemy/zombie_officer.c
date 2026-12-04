@@ -134,9 +134,9 @@ void ZombieOfficer_UpdateWalk(struct EwramData_EntityData *entity)
             entity->subState = 0;
             return;
         }
-        if (entity->flipX) entity->velX.whole = 0xA000;
-        else entity->velX.whole = -0xA000;
-        entity->velY.whole = 0x10000;
+        if (entity->flipX) entity->velX.whole = Q16(0.625);
+        else entity->velX.whole = -Q16(0.625);
+        entity->velY.whole = Q16(1);
         entity->accelY.whole = 0x2800;
     }
     if ((entity->animStep == 2 || entity->animStep == 6) && entity->animTimer == 0) entity->velX.whole = 0;
@@ -168,10 +168,10 @@ void ZombieOfficer_UpdateAttack(struct EwramData_EntityData *entity)
                 entity->state = ZOMBIE_OFFICER_STATE_WALK;
                 entity->subState = 0;
                 if (entity->flipX)
-                    entity->velX.whole = 0xA000;
+                    entity->velX.whole = Q16(0.625);
                 else
-                    entity->velX.whole = -0xA000;
-                entity->velY.whole = 0x10000;
+                    entity->velX.whole = -Q16(0.625);
+                entity->velY.whole = Q16(1);
                 entity->accelY.whole = 0x2800;
             }
             break;

@@ -543,9 +543,9 @@ void PeepingEyePupil_Update(struct EwramData_EntityData *entity)
                 if (y <= 0x3FFF)
                     entity->velY.whole = dy;
                 else if (delta > 0)
-                    entity->velY.whole -= 0x4000;
+                    entity->velY.whole -= Q16(0.25);
                 else
-                    entity->velY.whole += 0x4000;
+                    entity->velY.whole += Q16(0.25);
             }
             entity->posX.whole = owner->posX.whole + entity->velX.whole;
             entity->posY.whole = owner->posY.whole + entity->velY.whole;

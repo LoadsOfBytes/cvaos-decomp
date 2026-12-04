@@ -476,7 +476,7 @@ static inline void ResetBeam(struct EwramData_EntityData *entity)
         entity->posX.whole = -entity->posX.whole;
     entity->posX.whole += owner->posX.whole;
     entity->animFrame = 22;
-    entity->velX.whole = 0xC0000;
+    entity->velX.whole = Q16(12);
     if (!entity->flipX)
     {
         entity->velX.whole = -entity->velX.whole;

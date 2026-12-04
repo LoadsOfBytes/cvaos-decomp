@@ -588,7 +588,7 @@ void GladiatorSpinner_Update(struct EwramData_EntityData *entity)
             entity->subState = 0;
             entity->timer = 0x40;
             entity->velX.whole = owner->velX.whole;
-            entity->velY.whole = -0xC000;
+            entity->velY.whole = -Q16(0.75);
             entity->accelX.whole = 0;
             entity->accelY.whole = 0x1000;
             if (entity->hidden)
@@ -674,7 +674,6 @@ void GladiatorArm_FireShot(struct EwramData_EntityData *entity, s32 dx, s32 dy, 
     GladiatorShot_CreateTip(shot);
 }
 
-#define FIXED_TO_INT(v) ((v) < 0 ? -(-(v) >> 16) : (v) >> 16)
 
 /**
  * @brief A1740 | Homing projectile: turn the angle by 0x100 per frame
@@ -699,8 +698,8 @@ void GladiatorShot_Update(struct EwramData_EntityData *entity)
         EntityMove(entity);
         x = FixedMultiply(Cos((u16)entity->ext.gladiatorShot.angle), 0x80000);
         y = FixedMultiply(Sin((u16)entity->ext.gladiatorShot.angle), 0x80000);
-        x = FIXED_TO_INT(x + entity->posX.whole + bg->xPos.whole);
-        y = FIXED_TO_INT(y + entity->posY.whole + bg->yPos.whole);
+        x = Q16_TO_INT(x + entity->posX.whole + bg->xPos.whole);
+        y = Q16_TO_INT(y + entity->posY.whole + bg->yPos.whole);
         if (Tile_Classify(x, y) != 1)
         {
             entity->state = GLADIATOR_SHOT_STATE_DEBRIS;

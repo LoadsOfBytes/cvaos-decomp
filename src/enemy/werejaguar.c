@@ -131,7 +131,7 @@ void Werejaguar_UpdateWalk(struct EwramData_EntityData *entity)
         entity->flipX = Entity_IsTargetRight(entity);
         entity->velX.whole = state;
         entity->accelX.whole = state;
-        entity->velY.whole = 0x20000;
+        entity->velY.whole = Q16(2);
         entity->accelY.whole = 0x2800;
         d = Entity_MoveWithCollision(entity, 0x20000, -0x200000, 0x80000, 8);
         if (!(d & 4))
@@ -152,7 +152,7 @@ void Werejaguar_UpdateWalk(struct EwramData_EntityData *entity)
         entity->flipX = Entity_IsTargetRight(entity);
         entity->velX.whole = 0;
         entity->accelX.whole = 0;
-        entity->velY.whole = 0x20000;
+        entity->velY.whole = Q16(2);
         entity->accelY.whole = 0x2800;
         d = Entity_MoveWithCollision(entity, 0x20000, -0x200000, 0x80000, 8);
         if (!(d & 4))
@@ -168,18 +168,18 @@ void Werejaguar_UpdateWalk(struct EwramData_EntityData *entity)
             entity->timer = 0;
             entity->velX.whole = 0;
             entity->accelX.whole = 0;
-            entity->velY.whole = 0x20000;
+            entity->velY.whole = Q16(2);
             entity->accelY.whole = 0x2800;
             break;
         }
         if ((Player_GetFocusedActionFlags() & (PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_BLUE_SOUL)) && Dist(entity) <= 0x4F)
         {
             if (entity->flipX)
-                entity->velX.whole = -0x10000;
+                entity->velX.whole = -Q16(1);
             else
-                entity->velX.whole = 0x10000;
+                entity->velX.whole = Q16(1);
             entity->accelX.whole = 0;
-            entity->velY.whole = -0x18000;
+            entity->velY.whole = -Q16(1.5);
             entity->accelY.whole = 0x3000;
             entity->subState++;
             entity->animFlags |= ANIM_FLAG_PAUSED;
@@ -192,9 +192,9 @@ void Werejaguar_UpdateWalk(struct EwramData_EntityData *entity)
                 if (RandomNumberGenerator() % 3 != 0)
                 {
                     if (entity->flipX)
-                        entity->velX.whole = -0x8000;
+                        entity->velX.whole = -Q16(0.5);
                     else
-                        entity->velX.whole = 0x8000;
+                        entity->velX.whole = Q16(0.5);
                 }
                 else
                 {
@@ -206,15 +206,15 @@ void Werejaguar_UpdateWalk(struct EwramData_EntityData *entity)
             else
             {
                 if (entity->flipX)
-                    entity->velX.whole = 0x10000;
+                    entity->velX.whole = Q16(1);
                 else
-                    entity->velX.whole = -0x10000;
+                    entity->velX.whole = -Q16(1);
             }
             if (Dist(entity) > 0x63)
                 entity->velX.whole += entity->velX.whole / 2;
         }
         entity->accelX.whole = 0;
-        entity->velY.whole = -0x18000;
+        entity->velY.whole = -Q16(1.5);
         entity->accelY.whole = 0x3000;
         entity->subState++;
         entity->animFlags |= ANIM_FLAG_PAUSED;
@@ -228,7 +228,7 @@ void Werejaguar_UpdateWalk(struct EwramData_EntityData *entity)
             entity->animTimer = 0xFA;
             entity->velX.whole = 0;
             entity->accelX.whole = 0;
-            entity->velY.whole = 0x20000;
+            entity->velY.whole = Q16(2);
             entity->accelY.whole = 0x2800;
             entity->subState = WEREJAGUAR_WALK_WALK;
             Anim_StartIndexed(entity, 6, 0, 1);
@@ -272,12 +272,12 @@ void Werejaguar_UpdateAttack(struct EwramData_EntityData *entity)
             entity->animFrame = 0x10;
             Entity_UpdateBoxes(entity);
             entity->accelX.whole = 0;
-            entity->velY.whole = 0x40000;
+            entity->velY.whole = Q16(4);
             entity->accelY.whole = 0x2800;
             if (entity->flipX)
-                entity->velX.whole = 0x20000;
+                entity->velX.whole = Q16(2);
             else
-                entity->velX.whole = -0x20000;
+                entity->velX.whole = -Q16(2);
             break;
         }
         if (entity->enemyId != ENEMY_ID_WERETIGER)
@@ -326,12 +326,12 @@ void Werejaguar_UpdateAttack(struct EwramData_EntityData *entity)
                 entity->animFrame = 0x10;
                 Entity_UpdateBoxes(entity);
                 entity->accelX.whole = 0;
-                entity->velY.whole = 0x40000;
+                entity->velY.whole = Q16(4);
                 entity->accelY.whole = 0x2800;
                 if (entity->flipX)
-                    entity->velX.whole = -0x20000;
+                    entity->velX.whole = -Q16(2);
                 else
-                    entity->velX.whole = 0x20000;
+                    entity->velX.whole = Q16(2);
                 break;
             }
             entity->subState = WEREJAGUAR_ATTACK_CLOSE_IN;
@@ -363,12 +363,12 @@ void Werejaguar_UpdateAttack(struct EwramData_EntityData *entity)
             entity->animFrame = 0x10;
             Entity_UpdateBoxes(entity);
             entity->accelX.whole = 0;
-            entity->velY.whole = 0x40000;
+            entity->velY.whole = Q16(4);
             entity->accelY.whole = 0x2800;
             if (entity->flipX)
-                entity->velX.whole = -0x20000;
+                entity->velX.whole = -Q16(2);
             else
-                entity->velX.whole = 0x20000;
+                entity->velX.whole = Q16(2);
             break;
         }
         if (entity->animDone)
@@ -390,12 +390,12 @@ void Werejaguar_UpdateAttack(struct EwramData_EntityData *entity)
                 Entity_UpdateBoxes(entity);
                 entity->accelX.whole = 0;
                 {
-                    entity->velY.whole = 0x20000;
+                    entity->velY.whole = Q16(2);
                     entity->accelY.whole = 0x2800;
                     if (entity->flipX)
-                        entity->velX.whole = -0x20000;
+                        entity->velX.whole = -Q16(2);
                     else
-                        entity->velX.whole = 0x20000;
+                        entity->velX.whole = Q16(2);
                 }
                 break;
             }
@@ -481,16 +481,16 @@ void Werejaguar_UpdateAttack(struct EwramData_EntityData *entity)
         entity->velY.whole = 0;
         entity->accelY.whole = 0;
         if (entity->flipX)
-            entity->velX.whole = 0x100000;
+            entity->velX.whole = Q16(16);
         else
-            entity->velX.whole = -0x100000;
+            entity->velX.whole = -Q16(16);
         EntityAccelerateAndMove(entity, 0x100000);
         entity->ext.werejaguar.contactKind = 3;
         if (entity->flipX)
-            entity->velX.whole = 0x10000;
+            entity->velX.whole = Q16(1);
         else
-            entity->velX.whole = -0x10000;
-        entity->velY.whole = -0x40000;
+            entity->velX.whole = -Q16(1);
+        entity->velY.whole = -Q16(4);
         entity->accelY.whole = 0x3000;
         PlaySong(0x86);
         Afterimage_Create(entity, 0x38, 0xC, 1);
@@ -511,7 +511,7 @@ void Werejaguar_UpdateAttack(struct EwramData_EntityData *entity)
             entity->animTimer = 0xFA;
             entity->velX.whole = 0;
             entity->accelX.whole = 0;
-            entity->velY.whole = 0x20000;
+            entity->velY.whole = Q16(2);
             entity->accelY.whole = 0x2800;
             entity->subState++;
             entity->timer = 0;
@@ -555,10 +555,10 @@ void Werejaguar_UpdateRecoil(struct EwramData_EntityData *entity)
     {
         case 0:
             entity->flipX=Entity_IsTargetRight(entity);
-            if(entity->flipX) entity->velX.whole=-0x18000;
-            else entity->velX.whole=0x18000;
+            if(entity->flipX) entity->velX.whole=-Q16(1.5);
+            else entity->velX.whole=Q16(1.5);
             entity->accelX.whole=0;
-            entity->velY.whole=-0x24000;
+            entity->velY.whole=-Q16(2.25);
             entity->accelY.whole=0x3000;
             entity->subState++;
         case 1:
@@ -569,7 +569,7 @@ void Werejaguar_UpdateRecoil(struct EwramData_EntityData *entity)
                 Anim_StartIndexed(entity,6,0,1);
                 entity->velX.whole=0;
                 entity->accelX.whole=0;
-                entity->velY.whole=0x20000;
+                entity->velY.whole=Q16(2);
                 entity->accelY.whole=0x2800;
             }
             break;
@@ -674,7 +674,6 @@ void Werejaguar_OnHit(struct EwramData_EntityData *entity,struct EwramData_Entit
 }
 
 /* Allocate a rising death particle and save its screen and camera origin. */
-#define FIXED_INTEGER(x) ((x)<0 ? -(-(x)>>16) : (x)>>16)
 /**
  * @brief Spawn a death effect at (x, y) on layer that circles from angle
  * (WerejaguarDeathEffect_Update).
@@ -690,9 +689,9 @@ void Werejaguar_SpawnDeathEffect(s32 x,s32 y,s32 layer,s32 angle)
         effect->spriteLayer=layer;
         effect->ext.werejaguarEffect.angle=angle;
         effect->ext.werejaguarEffect.layer=layer;
-        effect->ext.werejaguarEffect.x=FIXED_INTEGER(x);
+        effect->ext.werejaguarEffect.x=Q16_TO_INT(x);
         effect->ext.werejaguarEffect.cameraX=camera->xPos.part16.integer;
-        effect->ext.werejaguarEffect.y=FIXED_INTEGER(y);
+        effect->ext.werejaguarEffect.y=Q16_TO_INT(y);
         effect->ext.werejaguarEffect.cameraY=camera->yPos.part16.integer;
     }
 }

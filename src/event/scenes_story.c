@@ -130,7 +130,7 @@ void EventSceneMeetGraham_Init(struct EwramData_EntityData *entity)
     bg = &ewram->bgInfo[1];
     entity->posX.part16.integer = 0xA0 - bg->xPos.part16.integer;
     entity->posY.part16.integer = 0xC0 - bg->yPos.part16.integer;
-    entity->velX.whole = 0xC000;
+    entity->velX.whole = Q16(0.75);
     entity->flipX = 0;
     ewram->gameState.stateFlags |= STATE_EVENT_RUNNING;
 }
@@ -430,7 +430,7 @@ s32 EventSceneMeetYoko_Update(struct EwramData_EntityData *entity)
             case 0:
                 Sound_Play(MUSIC_PLAYER_MUTE(0));
                 ew->gameState.textWindowPause = step;
-                entity->velX.whole = 0x8000;
+                entity->velX.whole = Q16(0.5);
                 entity->flipX = 1 - gEwramData->playerState.player->flipX;
                 if (entity->animScriptIndex != 1)
                     Anim_StartIndexed(entity, 1, 0, 1);
@@ -860,7 +860,7 @@ s32 EventSceneYokoPlansTrap_Update(struct EwramData_EntityData *entity)
             case 0:
                 Sound_Play(MUSIC_PLAYER_MUTE(0));
                 ew->gameState.textWindowPause = state;
-                entity->velX.whole = -0x8000;
+                entity->velX.whole = -Q16(0.5);
                 entity->flipX = 0;
                 if (entity->animScriptIndex != 1)
                     Anim_StartIndexed(entity, 1, 0, 1);
@@ -933,7 +933,7 @@ void EventSceneRescueYoko_Init(struct EwramData_EntityData *self)
     Anim_Update(entity->ext.event09.actor5);
     entity->ext.event09.actor5->posX.part16.integer = entity->posX.part16.integer + 0x13;
     entity->ext.event09.actor5->posY.part16.integer = entity->posY.part16.integer;
-    entity->ext.event09.actor5->velX.whole = -0x18000;
+    entity->ext.event09.actor5->velX.whole = -Q16(1.5);
     entity->ext.event09.actor5->flipX = 1 - entity->flipX;
     entity->ext.event09.actor5->spriteLayer = entity->spriteLayer + 1;
     slot = ObjAffine_Alloc(1);
@@ -958,7 +958,7 @@ void EventSceneRescueYoko_Init(struct EwramData_EntityData *self)
     Anim_Update(entity->ext.event09.actor1);
     { struct EwramData_EntityData *c = entity->ext.event09.actor1; struct BgLayerState *b = &gEwramData->bgInfo[1]; c->posX.part16.integer = 0xFF - b->xPos.part16.integer; }
     entity->ext.event09.actor1->posY.part16.integer = entity->posY.part16.integer;
-    entity->ext.event09.actor1->velX.whole = -0x6000;
+    entity->ext.event09.actor1->velX.whole = -Q16(0.375);
     entity->ext.event09.actor1->flipX = 0;
     gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
 }
@@ -1336,7 +1336,7 @@ s32 EventSceneJRegainsMemories_Update(struct EwramData_EntityData *entity)
             case 0:
                 Sound_Play(MUSIC_PLAYER_MUTE(0));
                 context->textWindowPause = 1;
-                entity->velX.whole = 0x18000;
+                entity->velX.whole = Q16(1.5);
                 entity->flipX = 1;
                 if (entity->animScriptIndex != 1)
                     Anim_StartIndexed(entity, 1, 1, 1);
@@ -1491,7 +1491,7 @@ void EventSceneOpenPortal_Init(struct EwramData_EntityData *entity)
 
             entity->posY.part16.integer = 0xA0 - bg->yPos.part16.integer;
         }
-        entity->velX.whole = 0x4000;
+        entity->velX.whole = Q16(0.25);
         entity->flipX = 1;
     }
     gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
@@ -2129,7 +2129,7 @@ void EventSceneJuliusBattleStart_Init(struct EwramData_EntityData *entity)
         cam = (struct BgLayerState *)((u32)cam + OFFSET_OF(struct EwramData, bgInfo[1]));
         entity->posX.part16.integer = 0x150 - cam->xPos.part16.integer;
     }
-    entity->velX.whole = -0x10000;
+    entity->velX.whole = -Q16(1);
     entity->flipX = 0;
     entity->hidden = 1;
     Anim_StartIndexed(entity, 1, 1, 1);
@@ -2233,7 +2233,7 @@ s32 EventSceneJuliusBattleStart_Update(struct EwramData_EntityData *entity)
                     {
                         if (entity->animScriptIndex != 2)
                             Anim_StartIndexed(entity, 2, 1, 0);
-                        entity->velX.whole = -0x8000;
+                        entity->velX.whole = -Q16(0.5);
                     }
                     entity->posX.whole += entity->velX.whole;
                 }

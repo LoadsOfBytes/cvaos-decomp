@@ -623,11 +623,11 @@ void ItemMenu_DrawCursor(struct PlayerStatus *menu, struct EwramData_EntityData 
     MenuCursor_DrawScrollArrows(entity);
 
     flags = gEwramData->playerStatus.statusEffects;
-    if (flags & 4)
+    if (flags & STATUS_EFFECT_PETRIFY)
         kind = 0x31;
-    else if (flags & 2)
+    else if (flags & STATUS_EFFECT_CURSE)
         kind = 2;
-    else if (flags & 1)
+    else if (flags & STATUS_EFFECT_POISON)
         kind = 3;
     else
         kind = 1;

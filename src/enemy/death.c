@@ -200,7 +200,6 @@ static inline s32 Square(s32 value)
 
 void DeathWeapon_DamagePlayerOnContact(struct EwramData_EntityData *);
 
-#define TO_PIXELS(d) ((d) < 0 ? -(-(d) >> 16) : (d) >> 16)
 
 void DeathFloatingWeaponHitBox_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
 void DeathFloatingWeapon_OnHit(struct EwramData_EntityData *, s32, u16 *);
@@ -254,10 +253,10 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
         Sound_StopTracked(0x105);
         entity->attack = 0x28;
         entity->state = DEATH_WEAPON_STATE_FLY_AWAY;
-        entity->velX.whole = 0x18000;
+        entity->velX.whole = Q16(1.5);
         entity->accelX.whole = 0;
-        entity->velY.whole = -0x40000;
-        entity->accelY.whole = 0x2000;
+        entity->velY.whole = -Q16(4);
+        entity->accelY.whole = Q16(0.125);
         entity->hidden = 0;
     }
     switch (entity->state)
@@ -327,7 +326,7 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
             entity->attack = 0x41;
             entity->hidden = 0;
             entity->ext.deathWeapon.spin = 0x7A0;
-            entity->velX.whole = 0x48000;
+            entity->velX.whole = Q16(4.5);
             entity->accelX.whole = -0x1000;
             entity->velY.whole = 0;
             entity->accelY.whole = 0;
@@ -484,7 +483,7 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
         dx += Cos(angle) << 4;
         dy += Sin(angle) << 4;
     }
-    HitBox_SetAttackRaw(entity, ((TO_PIXELS(dx) - 16) & 0xFF) + (((TO_PIXELS(dy) - 16) & 0xFF) << 8) + 0x20200000);
+    HitBox_SetAttackRaw(entity, ((Q16_TO_INT(dx) - 16) & 0xFF) + (((Q16_TO_INT(dy) - 16) & 0xFF) << 8) + 0x20200000);
     Hit_CheckWithPlayer(&result, entity);
 }
 
@@ -604,8 +603,8 @@ void DeathIntroEffect_Update(struct EwramData_EntityData *entity)
             entity->spriteLayer = 0x19;
             Anim_StartIndexed(entity, 0x18, 2, 1);
             entity->scrollWithBg = 0;
-            entity->velX.whole = 0x800000;
-            entity->velY.whole = 0x600000;
+            entity->velX.whole = Q16(128);
+            entity->velY.whole = Q16(96);
             entity->state = DEATH_INTRO_EFFECT_STATE_WAIT;
             /* Fall through. */
         case DEATH_INTRO_EFFECT_STATE_WAIT:
@@ -630,8 +629,8 @@ void DeathIntroEffect_Update(struct EwramData_EntityData *entity)
             {
                 entity->state = DEATH_INTRO_EFFECT_STATE_LEAVE;
                 entity->timer = 0x20;
-                entity->velY.whole = -0x10000;
-                entity->accelY.whole = -0x2000;
+                entity->velY.whole = -Q16(1);
+                entity->accelY.whole = -Q16(0.125);
                 break;
             }
             entity->timer--;
@@ -743,13 +742,12 @@ void DeathFloatingWeaponHitBox_Update(struct EwramData_EntityData *entity)
     }
 
 #define MOVE_TO(x0, y0, tx, ty, shift) MOVE_TO_A(x0, y0, tx, ty, shift, ANGLE)
-#define DIV16(x) ((x) < 0 ? -(-(x) >> 16) : (x) >> 16)
-#define BOX(x, y) (((DIV16(x) - 8) & 0xFF) + (((DIV16(y) - 8) & 0xFF) << 8) + 0x10100000)
+#define BOX(x, y) (((Q16_TO_INT(x) - 8) & 0xFF) + (((Q16_TO_INT(y) - 8) & 0xFF) << 8) + 0x10100000)
 
-#define ANGLE(tx, ty) ArcTan2(DIV16(tx) - Entity_GetPixelX(entity), DIV16(ty) - Entity_GetPixelY(entity))
+#define ANGLE(tx, ty) ArcTan2(Q16_TO_INT(tx) - Entity_GetPixelX(entity), Q16_TO_INT(ty) - Entity_GetPixelY(entity))
 /* Case 4 copy: posY value pinned to r2, so dx takes r3 and the ldrsh scratch is r1; otherwise r3
    joins the function-wide spill register set and the reload rotation drifts. */
-#define ANGLE3(tx, ty) ArcTan2(DIV16(tx) - (s16)entity->posX.part16.integer, DIV16(ty) - ({ register s32 py asm("r2") = (s16)entity->posY.part16.integer; /* FAKEMATCH: posY value in r2 */ asm("" : "+r"(py)); /* FAKEMATCH */ py; }))
+#define ANGLE3(tx, ty) ArcTan2(Q16_TO_INT(tx) - (s16)entity->posX.part16.integer, Q16_TO_INT(ty) - ({ register s32 py asm("r2") = (s16)entity->posY.part16.integer; /* FAKEMATCH: posY value in r2 */ asm("" : "+r"(py)); /* FAKEMATCH */ py; }))
 /**
  * @brief Create the destructible affine weapon with an OBJ window and shared-
  * history hitbox. Follow the boss, spin and approach the player from owner
@@ -1581,7 +1579,7 @@ void Death_UpdateWeaponTransition(struct EwramData_EntityData *entity)
             oldY = entity->posY.whole;
             dist = Sqrt(((oldX - targetX) >> 16) * ((oldX - targetX) >> 16)
                         + ((oldY - 0x600000) >> 16) * ((oldY - 0x600000) >> 16)) << 16;
-            ax = (s16)((targetX < 0 ? -(-targetX >> 16) : targetX >> 16) - (s16)entity->posX.part16.integer);
+            ax = (s16)(Q16_TO_INT(targetX) - (s16)entity->posX.part16.integer);
             ay = 0x60 - (s16)entity->posY.part16.integer;
             ay <<= 16;
             ay >>= 16;
@@ -1802,7 +1800,7 @@ void Death_UpdateDashAttack(struct EwramData_EntityData *entity)
         Anim_StartIndexed(entity, 0xA, 2, 1);
         entity->subState = DEATH_DASH_WIND_UP;
         {
-            entity->velX.whole = -0x50000;
+            entity->velX.whole = -Q16(5);
             entity->accelX.whole = 0xF00;
             if (entity->flipX)
             {

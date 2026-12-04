@@ -591,7 +591,7 @@ void IntroCutscene_UpdateShrinkingSprite(struct EwramData_EntityData *entity)
             entity->ext.introSprite.scale = 0x20000;
             entity->posX.part16.integer = 0x78;
             entity->posY.part16.integer = 0xB4;
-            entity->velY.whole = -0x16000;
+            entity->velY.whole = -Q16(1.375);
             entity->state += 1;
             /* fallthrough */
         case INTRO_SHRINKING_STATE_WAIT:

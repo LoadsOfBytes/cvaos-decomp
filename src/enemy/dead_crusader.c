@@ -149,7 +149,7 @@ void DeadCrusader_UpdateWalk(struct EwramData_EntityData *entity)
         {
             entity->subState++;
             Anim_StartIndexed(entity, 1, 0, 1);
-            entity->velY.whole = 0x10000;
+            entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x2800;
         }
         break;
@@ -160,9 +160,9 @@ void DeadCrusader_UpdateWalk(struct EwramData_EntityData *entity)
             entity->flipX = Entity_IsTargetRight(entity);
         }
         if (entity->flipX)
-            entity->velX.whole = 0xC000;
+            entity->velX.whole = Q16(0.75);
         else
-            entity->velX.whole = -0xC000;
+            entity->velX.whole = -Q16(0.75);
         res = Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
         if (!(res & 4))
             break;
@@ -175,7 +175,7 @@ void DeadCrusader_UpdateWalk(struct EwramData_EntityData *entity)
             entity->ext.deadCrusader.guarding = 1;
             entity->velX.whole = 0;
             entity->accelX.whole = 0;
-            entity->velY.whole = 0x10000;
+            entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x2800;
             break;
         }
@@ -190,7 +190,7 @@ void DeadCrusader_UpdateWalk(struct EwramData_EntityData *entity)
             }
             entity->subState = DEAD_CRUSADER_WALK_RETREAT;
             entity->timer = res;
-            entity->velY.whole = 0x10000;
+            entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x2800;
             break;
         }
@@ -199,7 +199,7 @@ void DeadCrusader_UpdateWalk(struct EwramData_EntityData *entity)
         {
             entity->subState = DEAD_CRUSADER_WALK_RETREAT;
             entity->timer = 0;
-            entity->velY.whole = 0x10000;
+            entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x2800;
             break;
         }
@@ -216,9 +216,9 @@ void DeadCrusader_UpdateWalk(struct EwramData_EntityData *entity)
             entity->flipX = Entity_IsTargetRight(entity);
         }
         if (entity->flipX)
-            entity->velX.whole = -0xC000;
+            entity->velX.whole = -Q16(0.75);
         else
-            entity->velX.whole = 0xC000;
+            entity->velX.whole = Q16(0.75);
         res = Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
         if (!(res & 4))
             break;
@@ -230,7 +230,7 @@ void DeadCrusader_UpdateWalk(struct EwramData_EntityData *entity)
             entity->ext.deadCrusader.guarding = 1;
             entity->velX.whole = 0;
             entity->accelX.whole = 0;
-            entity->velY.whole = 0x10000;
+            entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x2800;
             break;
         }
@@ -239,7 +239,7 @@ void DeadCrusader_UpdateWalk(struct EwramData_EntityData *entity)
             entity->flipX = Entity_IsTargetRight(entity);
             entity->subState = DEAD_CRUSADER_WALK_ADVANCE;
             entity->timer = 0;
-            entity->velY.whole = 0x10000;
+            entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x2800;
             break;
         }
@@ -248,7 +248,7 @@ void DeadCrusader_UpdateWalk(struct EwramData_EntityData *entity)
             entity->flipX = Entity_IsTargetRight(entity);
             entity->subState = DEAD_CRUSADER_WALK_ADVANCE;
             entity->timer = 0;
-            entity->velY.whole = 0x10000;
+            entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x2800;
             break;
         }
@@ -271,7 +271,7 @@ void DeadCrusader_UpdateWalk(struct EwramData_EntityData *entity)
             Anim_StartIndexed(entity, 1, 0, 1);
             entity->subState = DEAD_CRUSADER_WALK_ADVANCE;
             entity->timer = 0;
-            entity->velY.whole = 0x10000;
+            entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x2800;
         }
         break;
@@ -323,7 +323,7 @@ void DeadCrusader_UpdateAttack(struct EwramData_EntityData *entity)
             entity->state = DEAD_CRUSADER_STATE_WALK;
             entity->subState = DEAD_CRUSADER_WALK_ADVANCE;
             entity->timer = 0;
-            entity->velY.whole = 0x10000;
+            entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x2800;
         }
         break;
@@ -349,7 +349,7 @@ void DeadCrusader_UpdateAttack(struct EwramData_EntityData *entity)
                 entity->state = DEAD_CRUSADER_STATE_WALK;
                 entity->subState = DEAD_CRUSADER_WALK_ADVANCE;
                 entity->timer = 0;
-                entity->velY.whole = 0x10000;
+                entity->velY.whole = Q16(1);
                 entity->accelY.whole = 0x2800;
             }
             else

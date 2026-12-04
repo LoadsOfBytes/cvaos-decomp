@@ -92,7 +92,7 @@ void WitchGroundProjectile_Update(struct EwramData_EntityData *entity)
         Hit_Enable(entity, 8, Enemy_OnContact, WitchGroundProjectile_OnHit);
         HitBox_SetBodyRaw(entity, HITBOX(-12, -16, 24, 16));
         HitBox_SetAttackRaw(entity, HITBOX(-12, -16, 24, 16));
-        entity->accelY.whole = 0x2000;
+        entity->accelY.whole = Q16(0.125);
         entity->velY.whole = 0;
         if (entity->subState & 2) entity->hit.flags |= HIT_NO_ATTACK;
         entity->hp = 1;
@@ -328,7 +328,7 @@ void StudentWitch_UpdateAirAttack(struct EwramData_EntityData *entity)
                     {
                         Afterimage_Create(entity, 0, 0x17, 0x11);
                         Afterimage_Create(entity, 0, 0x10, 0x10);
-                        entity->velY.whole -= 0xC000;
+                        entity->velY.whole -= Q16(0.75);
                         entity->stage = 1;
                     }
                 }
@@ -366,7 +366,7 @@ void StudentWitch_UpdateAirAttack(struct EwramData_EntityData *entity)
         entity->subState = 0;
         break;
     }
-    if (entity->velY.whole > 0x10000) entity->velY.whole = 0x10000;
+    if (entity->velY.whole > Q16(1)) entity->velY.whole = Q16(1);
 }
 
 /**
@@ -392,7 +392,7 @@ s32 StudentWitch_UpdateDeath(struct EwramData_EntityData *entity)
             particle = Effect_SpawnShared(entity->posX.whole + (Sin(timer << 13) << 3), entity->posY.whole + y, 5, 6);
             if (particle != NULL)
             {
-                particle->velY.whole = -0x18000;
+                particle->velY.whole = -Q16(1.5);
                 particle->accelY.whole = 0x800;
             }
         }

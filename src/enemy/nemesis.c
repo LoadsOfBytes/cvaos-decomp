@@ -107,8 +107,8 @@ void Nemesis_UpdatePositioning(struct EwramData_EntityData *entity)
         case NEMESIS_POSITION_START:
             entity->objMode=0;
             HitBox_SetAttackRaw(entity,HITBOX(-8, -8, 16, 16));
-            entity->velX.whole=0x8000;
-            entity->velY.whole=0x8000;
+            entity->velX.whole=Q16(0.5);
+            entity->velY.whole=Q16(0.5);
             if (Entity_GetTargetDistanceX(entity)>0)
                 entity->velX.whole=-entity->velX.whole;
             if (Entity_GetTargetDistanceY(entity)>0)
@@ -132,8 +132,8 @@ void Nemesis_UpdatePositioning(struct EwramData_EntityData *entity)
             ObjAffine_Set(entity->ext.nemesis.angle,0x10000,0x10000,0,0,entity->affineIndex);
             break;
         case NEMESIS_POSITION_MOVE:
-            entity->velY.whole=0x8000;
-            entity->velX.whole=0x8000;
+            entity->velY.whole=Q16(0.5);
+            entity->velX.whole=Q16(0.5);
             if (Entity_GetTargetDistanceX(entity)>0)
                 entity->velX.whole=-ABS(entity->velX.whole);
             if (Entity_GetTargetDistanceY(entity)+32>0)
@@ -591,7 +591,7 @@ void Nemesis_UpdateDeath(struct EwramData_EntityData *entity)
     case 0:
         PlaySong(0x72);
         entity->palette = entity->basePalette;
-        entity->velY.whole = 0x8000;
+        entity->velY.whole = Q16(0.5);
         entity->accelY.whole = 0x800;
         entity->timer = 0;
         entity->subState++;

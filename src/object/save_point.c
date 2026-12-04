@@ -273,7 +273,7 @@ void SaveSparkle_Update(struct EwramData_EntityData *entity)
             Anim_StartIndexed(entity, 3, 0, 1);
             entity->timer = 0xC;
             entity->scrollWithBg = 1;
-            entity->velY.whole = -0x10000;
+            entity->velY.whole = -Q16(1);
             entity->state++;
             break;
         case SAVE_SPARKLE_STATE_FLY:

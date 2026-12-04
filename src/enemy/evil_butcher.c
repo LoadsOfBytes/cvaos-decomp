@@ -88,7 +88,7 @@ void EvilButcherProjectile_Update(struct EwramData_EntityData *entity)
         entity->spriteLayer = 0x13;
         entity->scrollWithBg = 1;
     {
-        entity->velX.whole = -0x28000;
+        entity->velX.whole = -Q16(2.5);
         entity->ext.evilButcherProjectile.probeX = -6;
         entity->ext.evilButcherProjectile.spin = 0x1234;
         if (entity->flipX)
@@ -134,7 +134,7 @@ void EvilButcherProjectile_Update(struct EwramData_EntityData *entity)
         entity->affine = 1;
         entity->velX.whole = -(entity->velX.whole / 2 + (RandomNumberGenerator() & 0x7FFF));
         entity->velY.whole = RandomSigned(0x8000) - 0x18000;
-        entity->accelY.whole = 0x2000;
+        entity->accelY.whole = Q16(0.125);
         entity->state = EVIL_BUTCHER_PROJECTILE_STATE_DEFLECTED;
     case EVIL_BUTCHER_PROJECTILE_STATE_DEFLECTED:
         EntityAccelerateAndMove(entity, 0x80000);
@@ -181,7 +181,7 @@ void EvilButcherDebris_Update(struct EwramData_EntityData *entity)
             entity->ext.evilButcherDebris.angle = ANGLE_270;
             entity->state = EVIL_BUTCHER_DEBRIS_STATE_FALL;
             entity->velY.whole = 0;
-            entity->accelY.whole = 0x2000;
+            entity->accelY.whole = Q16(0.125);
             break;
         case EVIL_BUTCHER_DEBRIS_STATE_FALL:
             EntityAccelerateAndMove(entity, 0x80000);

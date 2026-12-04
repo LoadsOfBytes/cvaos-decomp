@@ -167,9 +167,9 @@ void KillerFish_UpdateSwimming(struct EwramData_EntityData *entity)
     {
     case 0:
         if (entity->flipX)
-            entity->velX.whole = 0x4000;
+            entity->velX.whole = Q16(0.25);
         else
-            entity->velX.whole = -0x4000;
+            entity->velX.whole = -Q16(0.25);
         entity->accelX.whole = 0;
         entity->velY.whole = 0;
         entity->accelY.whole = 0x400;
@@ -180,9 +180,9 @@ void KillerFish_UpdateSwimming(struct EwramData_EntityData *entity)
         break;
     case 1:
         res = Entity_MoveAndCollide(entity, 0x80000, -0x70000, 1, 0x40000);
-        if (entity->velY.whole > 0x4000)
+        if (entity->velY.whole > Q16(0.25))
             entity->accelY.whole = -0x400;
-        else if (entity->velY.whole < -0x4000)
+        else if (entity->velY.whole < -Q16(0.25))
             entity->accelY.whole = 0x400;
         if (res & 4)
             entity->accelY.whole = -0x400;
@@ -199,9 +199,9 @@ void KillerFish_UpdateSwimming(struct EwramData_EntityData *entity)
                 {
                     entity->flipX ^= 1;
                     if (entity->flipX)
-                        entity->velX.whole = 0x4000;
+                        entity->velX.whole = Q16(0.25);
                     else
-                        entity->velX.whole = -0x4000;
+                        entity->velX.whole = -Q16(0.25);
                     entity->ext.killerFish.stallTimer = 0;
                     entity->ext.killerFish.lastX = 0;
                     entity->velY.whole = 0;
@@ -222,9 +222,9 @@ void KillerFish_UpdateSwimming(struct EwramData_EntityData *entity)
                 {
                     entity->flipX ^= 1;
                     if (entity->flipX)
-                        entity->velX.whole = 0x4000;
+                        entity->velX.whole = Q16(0.25);
                     else
-                        entity->velX.whole = -0x4000;
+                        entity->velX.whole = -Q16(0.25);
                     entity->ext.killerFish.stallTimer = 0;
                     entity->ext.killerFish.lastX = 0;
                     entity->velY.whole = 0;
@@ -381,7 +381,7 @@ void KillerFish_UpdateDeath(struct EwramData_EntityData *entity)
     case 1:
         {
             s32 flags = Entity_MoveAndCollide(entity, 0, -0x70000, 1, 0x40000);
-            if (entity->velY.whole < -0x4000) entity->velY.whole = -0x4000;
+            if (entity->velY.whole < -Q16(0.25)) entity->velY.whole = -Q16(0.25);
             if ((flags & 0x88) != 0x80)
             {
                 entity->posY.part16.integer += Collision_FindWaterSurfaceOffset((s16)entity->posX.part16.integer, entity->posY.part16.integer - 7);
@@ -399,8 +399,8 @@ void KillerFish_UpdateDeath(struct EwramData_EntityData *entity)
         {
             s32 x, y;
             EntityAccelerateAndMove(entity, 0x20000);
-            if (entity->velY.whole > 0x2000) entity->accelY.whole = -0x200;
-            else if (entity->velY.whole < -0x2000) entity->accelY.whole = 0x200;
+            if (entity->velY.whole > Q16(0.125)) entity->accelY.whole = -0x200;
+            else if (entity->velY.whole < -Q16(0.125)) entity->accelY.whole = 0x200;
             x = entity->posX.whole + (RandomNumberGenerator() & 0x1FFFFF) - 0x100000;
             y = entity->posY.whole + (RandomNumberGenerator() & 0xFFFFF) - 0x80000;
             KillerFish_SpawnRisingSprite(entity, x, y, 15);
@@ -738,8 +738,8 @@ void KillerFishEffect_UpdateOscillating(struct EwramData_EntityData *entity)
         EntityDampVelocityX(entity, 8);
         if ((entity->timer & 7) == 0)
         {
-            if (entity->timer & 8) entity->velX.whole = -0x4000;
-            else entity->velX.whole = 0x4000;
+            if (entity->timer & 8) entity->velX.whole = -Q16(0.25);
+            else entity->velX.whole = Q16(0.25);
         }
         if ((Entity_MoveWithClassifiedPointCollision(entity, 0, -0x20000, 1) & 0x88) != 0x80)
             EntityDelete(entity);
@@ -763,10 +763,10 @@ void KillerFishEffect_UpdateRising(struct EwramData_EntityData *entity)
         entity->timer++;
         if ((entity->timer & 7) == 0)
         {
-            if (entity->timer & 8) entity->velX.whole = -0x4000;
-            else entity->velX.whole = 0x4000;
+            if (entity->timer & 8) entity->velX.whole = -Q16(0.25);
+            else entity->velX.whole = Q16(0.25);
         }
-        entity->velY.whole = -0x4000;
+        entity->velY.whole = -Q16(0.25);
         EntityMove(entity);
         if (entity->timer == 6) entity->animFrame--;
         if (entity->timer > 11) EntityDelete(entity);

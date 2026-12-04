@@ -127,12 +127,12 @@ void Tsuchinoko_UpdateJump(struct EwramData_EntityData *entity)
             else if (!Target_IsInRect((s16)(entity->posX.part16.integer - 100), (s16)(entity->posY.part16.integer - 100), 200, 200))
                 entity->flipX = Entity_IsTargetRight(entity);
             entity->subState++;
-            entity->velY.whole = -0x18000;
+            entity->velY.whole = -Q16(1.5);
             entity->accelY.whole = 0x2800;
             if (entity->flipX)
-                entity->velX.whole = 0x10000;
+                entity->velX.whole = Q16(1);
             else
-                entity->velX.whole = -0x10000;
+                entity->velX.whole = -Q16(1);
         }
         break;
     case TSUCHINOKO_JUMP_AIR:
@@ -321,10 +321,10 @@ void Tsuchinoko_SpitShot(struct EwramData_EntityData *parent)
             child->posX.part16.integer = parent->posX.part16.integer;
         child->posY.part16.integer = parent->posY.part16.integer - 26;
         if (parent->flipX)
-            child->velX.whole = 0x30000;
+            child->velX.whole = Q16(3);
         else
-            child->velX.whole = -0x30000;
-        child->velY.whole = -0x10000;
+            child->velX.whole = -Q16(3);
+        child->velY.whole = -Q16(1);
         child->accelX.whole = 0;
         child->accelY.whole = 0x1800;
         child->spawnIndex = parent->spawnIndex;

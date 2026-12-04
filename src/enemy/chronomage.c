@@ -273,7 +273,7 @@ void Chronomage_UpdateEscape(struct EwramData_EntityData *entity)
         break;
     case CHRONOMAGE_ESCAPE_START_RUN:
         entity->flipX = 0;
-        entity->accelY.whole = 0x2000;
+        entity->accelY.whole = Q16(0.125);
         if (Target_GetX(entity) > entity->posX.whole) Anim_StartIndexed(entity, 4, 0, 1);
         else Anim_StartIndexed(entity, 5, 0, 1);
         entity->subState = CHRONOMAGE_ESCAPE_RUN;
@@ -283,7 +283,7 @@ void Chronomage_UpdateEscape(struct EwramData_EntityData *entity)
         if (entity->animScriptIndex == 4) { speed = entity->ext.chronomage.escapeSpeed; speed = -speed; }
         else speed = entity->ext.chronomage.escapeSpeed;
         flags = Entity_Walk(entity, speed, sChronomageWalkProfile, 2);
-        if ((flags & 8) && (flags & 3)) entity->velY.whole -= 0x30000;
+        if ((flags & 8) && (flags & 3)) entity->velY.whole -= Q16(3);
         break;
     }
     if (EntityIsOutsideScreen(entity, 3)) entity->deleteRequested = 1;

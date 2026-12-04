@@ -1134,9 +1134,9 @@ void RoomTransition_Begin(struct GameState *gameState)
             gEwramData->playerState.player->accelX.whole = 0;
         }
 
-        if (gEwramData->playerState.player->velY.whole < -0x50000)
+        if (gEwramData->playerState.player->velY.whole < -Q16(5))
         {
-            gEwramData->playerState.player->velY.whole = -0x10000;
+            gEwramData->playerState.player->velY.whole = -Q16(1);
         }
     }
 }

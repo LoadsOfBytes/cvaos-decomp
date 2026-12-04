@@ -121,9 +121,9 @@ void SkyFish_UpdateFly(struct EwramData_EntityData *entity)
             entity->subState++;
             entity->hidden = 0;
             if (entity->flipX)
-                entity->velX.whole = 0x1A0000;
+                entity->velX.whole = Q16(26);
             else
-                entity->velX.whole = -0x1A0000;
+                entity->velX.whole = -Q16(26);
         }
         break;
     case SKY_FISH_FLY_FLY:
@@ -138,9 +138,9 @@ void SkyFish_UpdateFly(struct EwramData_EntityData *entity)
                 entity->ext.skyFish.darting = 0;
                 Anim_StartIndexed(entity, 0, 0, 1);
                 if (entity->flipX)
-                    entity->velX.whole = 0x10000;
+                    entity->velX.whole = Q16(1);
                 else
-                    entity->velX.whole = -0x10000;
+                    entity->velX.whole = -Q16(1);
             }
             else if (EntityIsOutsideScreen(entity, 6))
                 entity->deleteRequested = 1;
@@ -154,9 +154,9 @@ void SkyFish_UpdateFly(struct EwramData_EntityData *entity)
             entity->subState = SKY_FISH_FLY_FLY;
             entity->ext.skyFish.darting = 1;
             if (entity->flipX)
-                entity->velX.whole = 0x1A0000;
+                entity->velX.whole = Q16(26);
             else
-                entity->velX.whole = -0x1A0000;
+                entity->velX.whole = -Q16(26);
         }
         break;
     }
@@ -171,7 +171,7 @@ void SkyFish_UpdateDeath(struct EwramData_EntityData *entity)
         entity->velX.whole = 0;
         entity->velY.whole = 0;
         entity->accelX.whole = 0;
-        entity->accelY.whole = 0x2000;
+        entity->accelY.whole = Q16(0.125);
     }
     EntityAccelerateAndMove(entity, 0x40000);
     entity->hidden = Entity_GetVisibilityPattern(entity->timer);
@@ -217,7 +217,7 @@ void SkyFish_SpawnTrail(struct EwramData_EntityData *parent, s32 x, s32 y, s32 p
         child->posX.whole = x;
         child->posY.whole = y;
         child->velX.whole = 0;
-        child->velY.whole = 0x4000;
+        child->velY.whole = Q16(0.25);
         child->accelX.whole = 0;
         child->accelY.whole = 0;
         child->ext.particle.damping = 0x20;
@@ -225,9 +225,9 @@ void SkyFish_SpawnTrail(struct EwramData_EntityData *parent, s32 x, s32 y, s32 p
         child->timer = 0;
         child->ext.particle.flags = param;
         if (parent->flipX)
-            child->velX.whole = 0x20000;
+            child->velX.whole = Q16(2);
         else
-            child->velX.whole = -0x20000;
+            child->velX.whole = -Q16(2);
         tiles = ObjGfx_Find(sSkyFishGfx);
         child->basePalette = parent->basePalette;
         Sprite_Attach(child, sSkyFishSpriteSheet, tiles, child->basePalette);

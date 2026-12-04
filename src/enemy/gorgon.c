@@ -170,8 +170,8 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
     switch (phase)
     {
     case 0:
-        entity->velY.whole = 0x10000;
-        entity->accelY.whole = 0x2000;
+        entity->velY.whole = Q16(1);
+        entity->accelY.whole = Q16(0.125);
         if (!(Entity_MoveWithCollision(entity, 0x40000, -0x200000, 0x80000, 24) & 4)) break;
         if (Target_IsInRect((s16)(entity->posX.part16.integer - 90),
                          (s16)(entity->posY.part16.integer - 60), 180, 120) || Enemy_IsDamaged(entity))
@@ -238,7 +238,7 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
         }
         Entity_MoveWithCollision(entity, 0x40000, -0x200000, 0x80000, 24);
         if (entity->ext.gorgon.forcedFrame == 4 || entity->ext.gorgon.forcedFrame == 7) entity->velX.whole = 0;
-        else entity->velX.whole = entity->flipX ? 0x8000 : -0x8000;
+        else entity->velX.whole = entity->flipX ? Q16(0.5) : -Q16(0.5);
         break;
     }
     case 2:
@@ -278,7 +278,7 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
         }
         if ((GORGON_WALK_WORD(entity) & 0xFF00FF00) == 0x300)
         {
-            entity->velX.whole = entity->flipX ? 0x10000 : -0x10000;
+            entity->velX.whole = entity->flipX ? Q16(1) : -Q16(1);
             entity->ext.gorgon.forcedFrame--;
         }
         if ((GORGON_WALK_WORD(entity) & 0xFF00FF00) == 0x400)
@@ -288,7 +288,7 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
         }
         if ((GORGON_WALK_WORD(entity) & 0xFF00FF00) == 0x500)
         {
-            entity->velX.whole = entity->flipX ? -0x10000 : 0x10000;
+            entity->velX.whole = entity->flipX ? -Q16(1) : Q16(1);
             entity->ext.gorgon.forcedFrame--;
         }
         break;
@@ -315,7 +315,7 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
                 break;
             }
         }
-        else entity->velX.whole = entity->flipX ? -0x8000 : 0x8000;
+        else entity->velX.whole = entity->flipX ? -Q16(0.5) : Q16(0.5);
         if (++entity->timer > 59) entity->timer = 60;
         break;
     }

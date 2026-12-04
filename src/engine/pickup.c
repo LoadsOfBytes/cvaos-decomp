@@ -158,7 +158,7 @@ struct EwramData_EntityData *Pickup_CreateMana(s32 x, s32 y, s32 large, s32 jump
             entity->spawnParam1 = 3;
         }
         if (jump)
-            entity->velY.whole = -0x20000;
+            entity->velY.whole = -Q16(2);
     }
     return entity;
 }
@@ -181,13 +181,13 @@ void Pickup_UpdateDriftingMana(struct EwramData_EntityData *entity)
             entity->state = DRIFTING_MANA_STATE_DRIFT;
         else
         {
-            entity->velY.whole += 0x2000;
+            entity->velY.whole += Q16(0.125);
             entity->posY.whole += entity->velY.whole;
         }
         break;
     case DRIFTING_MANA_STATE_DRIFT:
     {
-        entity->velY.whole = 0x4000;
+        entity->velY.whole = Q16(0.25);
         entity->velX.whole = Cos((entity->timer << 9)) >> 1;
         entity->posX.whole += entity->velX.whole;
         entity->posY.whole += entity->velY.whole;
@@ -237,9 +237,9 @@ void Pickup_Update(struct EwramData_EntityData *entity)
         y = ToRoomY((s16)entity->posY.part16.integer);
         h = entity->accelY.part16.integer;
         dy = (s16)Collision_GetPushUp(x, entity->enemyId <= 1 ? y + 8 + h : y + h);
-        entity->velY.whole += 0x2000;
-        if ((u32)entity->velY.whole > 0x40000)
-            entity->velY.whole = 0x40000;
+        entity->velY.whole += Q16(0.125);
+        if ((u32)entity->velY.whole > Q16(4))
+            entity->velY.whole = Q16(4);
         if (entity->ext.pickup.delay != 0)
             entity->ext.pickup.delay--;
         if (dy != 0)

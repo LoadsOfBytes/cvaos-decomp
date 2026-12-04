@@ -120,7 +120,7 @@ void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
         entity->ext.fleaman.anim = 0;
         entity->animFlags |= ANIM_FLAG_PAUSED;
         {
-            entity->velX.whole = 0x8000;
+            entity->velX.whole = Q16(0.5);
             if (!entity->flipX)
                 entity->velX.whole = -entity->velX.whole;
         }
@@ -129,8 +129,8 @@ void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
             st = 4;
         entity->subState = st;
     case FLEAMAN_MOVEMENT_CARRIED:
-        entity->velY.whole = 0x2000;
-        entity->accelY.whole = 0x2000;
+        entity->velY.whole = Q16(0.125);
+        entity->accelY.whole = Q16(0.125);
         if (link != NULL)
             break;
         entity->subState++;
@@ -175,7 +175,7 @@ void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
         {
         default:
             entity->velX.whole = 0;
-            entity->velY.whole = -0x30000;
+            entity->velY.whole = -Q16(3);
             entity->accelY.whole = 0x5000;
             Anim_StartIndexed(entity, 3, 0, 1);
             entity->animTimer = 0;
@@ -194,14 +194,14 @@ void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
         case 8:
         case 9:
             entity->velX.whole = 0xD000;
-            entity->velY.whole = -0x30000;
-            entity->accelY.whole = 0xA000;
+            entity->velY.whole = -Q16(3);
+            entity->accelY.whole = Q16(0.625);
             Anim_StartIndexed(entity, 0, 0, 1);
             st = 6;
             break;
         case 10:
-            entity->velX.whole = 0x1A000;
-            entity->velY.whole = -0x30000;
+            entity->velX.whole = Q16(1.625);
+            entity->velY.whole = -Q16(3);
             entity->accelY.whole = 0x2800;
             Anim_StartIndexed(entity, 3, 0, 1);
             entity->ext.fleaman.anim = 3;
@@ -212,7 +212,7 @@ void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
         case 12:
         case 13:
             entity->velX.whole = 0xD000;
-            entity->velY.whole = -0x50000;
+            entity->velY.whole = -Q16(5);
             entity->accelY.whole = 0x3C00;
             Anim_StartIndexed(entity, 3, 0, 1);
             entity->ext.fleaman.anim = 3;
@@ -303,7 +303,7 @@ void Fleaman_UpdateDeath(struct EwramData_EntityData *entity)
             entity->velX.whole = 0;
             entity->accelX.whole = 0;
             entity->velY.whole = 0;
-            entity->accelY.whole = 0x2000;
+            entity->accelY.whole = Q16(0.125);
             entity->subState = 1;
         case FLEAMAN_DEATH_NOTIFY_SPAWNER:
             if (entity->ext.altairDrop.count)

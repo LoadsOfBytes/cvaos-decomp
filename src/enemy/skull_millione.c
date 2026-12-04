@@ -143,7 +143,7 @@ void SkullMillioneFamilyPart_Update(struct EwramData_EntityData *entity)
         entity->posX.part16.integer = Pos_AddOffset(&parent->posX.part16.integer, offset);
         entity->posY.part16.integer = parent->posY.part16.integer - 6;
         entity->velY.whole = (RandomSigned(0x10) << 12) - 0x38000;
-        entity->accelY.whole = 0x2000;
+        entity->accelY.whole = Q16(0.125);
         entity->velX.whole = RandomSigned(0x40) << 12;
         entity->accelX.whole = 0;
         entity->ext.skullMillionePart.angle = 0;
@@ -288,7 +288,7 @@ void SkullMillioneFamily_UpdateAttack(struct EwramData_EntityData *entity)
         /* fall through */
     case SKULL_MILLIONE_FAMILY_ATTACK_WIND_UP:
         Anim_StartIndexed(entity, 1, 0, 0);
-        entity->velY.whole = -0x20000;
+        entity->velY.whole = -Q16(2);
         entity->accelY.whole = 0x1000;
         entity->accelX.whole = -entity->velX.whole / 16;
         entity->subState = SKULL_MILLIONE_FAMILY_ATTACK_RISE;
@@ -307,7 +307,7 @@ void SkullMillioneFamily_UpdateAttack(struct EwramData_EntityData *entity)
         {
             entity->subState = SKULL_MILLIONE_FAMILY_ATTACK_DIVE;
             entity->velY.whole = info->diveSpeed;
-            entity->accelY.whole = -0x2000;
+            entity->accelY.whole = -Q16(0.125);
             PlaySong(SE_DASH);
             if ((u8)entity->ext.skullMillione.variant == 1) PlaySong(0x1BA);
         }
@@ -316,7 +316,7 @@ void SkullMillioneFamily_UpdateAttack(struct EwramData_EntityData *entity)
         EntityAccelerateAndMoveY(entity, 0x30000);
         if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
-            entity->accelY.whole = -0x2000;
+            entity->accelY.whole = -Q16(0.125);
             entity->subState = SKULL_MILLIONE_FAMILY_ATTACK_RECOVER;
         }
         break;
@@ -381,7 +381,7 @@ s32 SkullMillioneFamily_UpdateDeath(struct EwramData_EntityData *entity)
         if (entity->timer != 0) entity->timer--;
         else
         {
-            entity->velY.whole = -0x8000;
+            entity->velY.whole = -Q16(0.5);
             entity->accelY.whole = 0x1000;
             entity->subState = SKULL_MILLIONE_FAMILY_DEATH_FALL;
             entity->timer = 0x32;

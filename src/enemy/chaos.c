@@ -524,7 +524,6 @@ void Chaos_UpdateDefeat(struct EwramData_EntityData *core)
 
 /* Chaos core damage (2454) and its rotating background (24D4). */
 
-#define TO_PIXELS(d) ((d) < 0 ? -(-(d) >> 16) : (d) >> 16)
 
 /* Core hit: lose HP; at 0 start dying (state CHAOS_STATE_DEFEAT, BossDefeatEffect_Spawn at
  * the core). */
@@ -564,8 +563,8 @@ void ChaosBackground_Update(struct EwramData_EntityData *entity)
         return;
     src.texX = 0x8000;
     src.texY = 0x8000;
-    src.scrX = TO_PIXELS(FixedMultiply(Cos(data->bgAngle), data->bgRadius)) + 0x78;
-    src.scrY = TO_PIXELS(FixedMultiply(Sin(data->bgAngle), data->bgRadius)) + 0x50;
+    src.scrX = Q16_TO_INT(FixedMultiply(Cos(data->bgAngle), data->bgRadius)) + 0x78;
+    src.scrY = Q16_TO_INT(FixedMultiply(Sin(data->bgAngle), data->bgRadius)) + 0x50;
     src.sx = data->bgScale;
     src.sy = src.sx;
     src.alpha = data->bgRotation;
@@ -817,7 +816,7 @@ void ChaosOrb_Update(struct EwramData_EntityData *entity)
         {
             x = (Cos(data->bgAngle) >> 14) + entity->ext.chaosOrb.offsetX + 2;
             y = (Sin(data->bgAngle) >> 14) + entity->ext.chaosOrb.offsetY - 12;
-            entity->posX.whole = Sin(ANGLE_90 - (data->bgRotation + (u16)entity->ext.chaosOrb.angle)) * 60;
+            entity->posX.whole = Cos(-(data->bgRotation + (u16)entity->ext.chaosOrb.angle)) * 60;
             entity->posY.whole = Sin(-(data->bgRotation + (u16)entity->ext.chaosOrb.angle)) * 60;
             entity->posX.part16.integer += x;
             entity->posY.part16.integer += y;
@@ -940,7 +939,7 @@ void ChaosOrb_Update(struct EwramData_EntityData *entity)
         {
             x = (Cos(data->bgAngle) >> 14) + entity->ext.chaosOrb.offsetX + 2;
             y = (Sin(data->bgAngle) >> 14) + entity->ext.chaosOrb.offsetY - 12;
-            entity->posX.whole = Sin(ANGLE_90 - (data->bgRotation + (u16)entity->ext.chaosOrb.angle)) * 60;
+            entity->posX.whole = Cos(-(data->bgRotation + (u16)entity->ext.chaosOrb.angle)) * 60;
             entity->posY.whole = Sin(-(data->bgRotation + (u16)entity->ext.chaosOrb.angle)) * 60;
             entity->posX.part16.integer += x;
             entity->posY.part16.integer += y;
@@ -1070,7 +1069,7 @@ void ChaosShellPiece_Update(struct EwramData_EntityData *entity)
         if ((s8)--entity->timer <= 0)
         {
             entity->state++;
-            entity->accelY.whole = 0x2000;
+            entity->accelY.whole = Q16(0.125);
             entity->timer = 60;
         }
     }
@@ -1191,7 +1190,7 @@ void ChaosSeedShot_OnHit(struct EwramData_EntityData *entity, struct EwramData_E
     entity->ext.chaosShot.reflected = 1;
     dx = entity->posX.whole - attacker->posX.whole;
     dy = entity->posY.whole - attacker->posY.whole;
-    angle = ArcTan2(TO_PIXELS(dx), TO_PIXELS(dy));
+    angle = ArcTan2(Q16_TO_INT(dx), Q16_TO_INT(dy));
     dx = Cos(angle);
     dy = Sin(angle);
     entity->velX.whole = FixedMultiply(dx, 0x30000);
@@ -1484,14 +1483,14 @@ void ChaosSoulShot_Update(struct EwramData_EntityData *entity)
                     {
                         entity->velX.whole = state;
                         if (entity->velY.whole <= 0x2FFFF)
-                            entity->velY.whole = 0x30000;
+                            entity->velY.whole = Q16(3);
                     }
                 }
                 else if (entity->velX.whole > 0)
                 {
                     entity->velX.whole = state;
                     if (entity->velY.whole <= 0x2FFFF)
-                        entity->velY.whole = 0x30000;
+                        entity->velY.whole = Q16(3);
                 }
                 PlaySong(0x148);
                 return;
@@ -2518,7 +2517,7 @@ void Chaos2SummonedPart_Update(struct EwramData_EntityData *part)
             s32 ty = target->posY.whole;
             s32 py = part->posY.whole + 0x100000;
             s32 dy = ty - py;
-            u16 angle = ArcTan2(TO_PIXELS(dx), TO_PIXELS(dy));
+            u16 angle = ArcTan2(Q16_TO_INT(dx), Q16_TO_INT(dy));
 
             dx = Cos(angle);
             dy = Sin(angle);
@@ -2600,7 +2599,7 @@ void Chaos2SummonedPart_OnHit(struct EwramData_EntityData *part, struct EwramDat
 
     dx = part->posX.whole - attacker->posX.whole;
     dy = part->posY.whole - attacker->posY.whole;
-    angle = ArcTan2(TO_PIXELS(dx), TO_PIXELS(dy));
+    angle = ArcTan2(Q16_TO_INT(dx), Q16_TO_INT(dy));
     dx = Cos(angle);
     dy = Sin(angle);
     part->velX.whole = FixedMultiply(dx, 0x20000);
@@ -2985,25 +2984,25 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                 }
                 else if (dist > 0x20)
                 {
-                    if (e->accelX.whole > 0x20000)
+                    if (e->accelX.whole > Q16(2))
                         e->accelX.whole -= e->accelY.whole * 3;
                 }
                 else if (dist > 0x18)
                 {
-                    if (e->accelX.whole > 0x18000)
+                    if (e->accelX.whole > Q16(1.5))
                         e->accelX.whole -= e->accelY.whole * 2;
                 }
                 else if (dist > 0xC)
                 {
-                    if (e->accelX.whole > 0x10000)
+                    if (e->accelX.whole > Q16(1))
                         e->accelX.whole -= e->accelY.whole * 2;
                 }
                 else if (dist > 4)
                 {
-                    if (e->accelX.whole > 0x8000)
+                    if (e->accelX.whole > Q16(0.5))
                         e->accelX.whole -= e->accelY.whole * 2;
                 }
-                else if (e->accelX.whole > 0x4000)
+                else if (e->accelX.whole > Q16(0.25))
                     e->accelX.whole -= e->accelY.whole * 2;
                 else if (e->accelX.whole > 0x1000)
                     e->accelX.whole -= e->accelY.whole;
@@ -3117,7 +3116,7 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                     e->velX.whole = 0;
                     e->velY.whole = 0;
                     e->accelX.whole = 0;
-                    e->accelY.whole = 0x2000;
+                    e->accelY.whole = Q16(0.125);
                     e->timer = 0x28;
                 }
                 break;
@@ -3165,7 +3164,7 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
             e->timer = 0x28;
             e->hitFlashTimer = 0;
             e->accelX.whole = 0;
-            e->accelY.whole = 0x2000;
+            e->accelY.whole = Q16(0.125);
         }
     }
     else if (e->state == CHAOS2_SNAKE_STATE_DESTROYED)
@@ -3276,7 +3275,7 @@ void Chaos2SnakeSegment_Update(struct EwramData_EntityData *seg)
             seg->state = 1;
             seg->subState = 0;
             seg->accelX.whole = 0;
-            seg->accelY.whole = 0x2000;
+            seg->accelY.whole = Q16(0.125);
             seg->timer = RandomNumberGenerator() % 4 + 60;
         }
         }
@@ -3453,7 +3452,7 @@ void Chaos2AffineEffect_Update(struct EwramData_EntityData *entity)
                 entity->velY.whole += 0x100;
                 if (entity->velY.whole > 0xFFFF)
                 {
-                    entity->velY.whole = 0x10000;
+                    entity->velY.whole = Q16(1);
                     entity->stage++;
                 }
             }
@@ -3499,7 +3498,7 @@ void Chaos2AffineEffect_Update(struct EwramData_EntityData *entity)
                 entity->velY.whole += 0x400;
                 if (entity->velY.whole > 0xFFFF)
                 {
-                    entity->velY.whole = 0x10000;
+                    entity->velY.whole = Q16(1);
                     entity->stage++;
                 }
             }
@@ -3541,7 +3540,7 @@ void Chaos2AffineEffect_Update(struct EwramData_EntityData *entity)
                 entity->velY.whole += 0x200;
                 if (entity->velY.whole > 0xFFFF)
                 {
-                    entity->velY.whole = 0x10000;
+                    entity->velY.whole = Q16(1);
                     entity->stage++;
                 }
             }
@@ -3571,9 +3570,9 @@ void Chaos2AffineEffect_Update(struct EwramData_EntityData *entity)
         else if (entity->state == 3)
         {
             entity->velY.whole -= 0x200;
-            if (entity->velY.whole <= 0x8000)
+            if (entity->velY.whole <= Q16(0.5))
             {
-                entity->velY.whole = 0x8000;
+                entity->velY.whole = Q16(0.5);
                 parent->ext.chaos2.defeatReady = 1;
                 entity->hidden = 1;
             }

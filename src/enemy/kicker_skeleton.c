@@ -67,14 +67,14 @@ void KickerSkeleton_UpdateKick(struct EwramData_EntityData *entity)
         if (!(entity->animFlags & ANIM_FLAG_FINISHED)) break;
         Anim_StartIndexed(entity, 4, 0, 0);
         entity->ext.kickerSkeleton.speed = 0x8000;
-        entity->velY.whole = -0x30000;
+        entity->velY.whole = -Q16(3);
         entity->accelY.whole = 0x1000;
         entity->subState = KICKER_SKELETON_KICK_RISE;
         break;
     case KICKER_SKELETON_KICK_RISE:
         flags = Entity_Walk(entity, entity->ext.kickerSkeleton.speed, sKickerSkeletonWalkProfile, 0);
         if (flags & 4) entity->subState = KICKER_SKELETON_KICK_LAND;
-        else if (entity->velY.whole >= -0x18000)
+        else if (entity->velY.whole >= -Q16(1.5))
         {
             Entity_FaceTarget(entity);
             Anim_StartIndexed(entity, 6, 0, 0);
@@ -89,7 +89,7 @@ void KickerSkeleton_UpdateKick(struct EwramData_EntityData *entity)
         Afterimage_Create(entity, 0x30, 0xC, 0x11);
         Afterimage_Create(entity, 0x30, 6, 0x10);
         entity->ext.kickerSkeleton.speed = 0x28000;
-        entity->velY.whole = 0x30000;
+        entity->velY.whole = Q16(3);
         entity->ext.kickerSkeleton.flags |= 1;
         PlaySong(SE_DASH);
         entity->subState = KICKER_SKELETON_KICK_DIVE;
@@ -131,7 +131,7 @@ void KickerSkeleton_UpdateKick(struct EwramData_EntityData *entity)
         particle = Effect_SpawnShared(x, y, (RandomNumberGenerator() & 1) + 4, 6);
         if (particle == NULL) break;
         particle->drawSkip = 1;
-        particle->velX.whole = 0x8000;
+        particle->velX.whole = Q16(0.5);
         if (entity->flipX) particle->velX.whole = -particle->velX.whole;
         particle->accelY.whole = -(RandomNumberGenerator() & 0x3FF);
         break;
@@ -167,7 +167,7 @@ s32 KickerSkeleton_UpdateDeath(struct EwramData_EntityData *entity)
         fragment->posY.whole = entity->posY.whole;
         fragment->velX.whole = entity->ext.kickerSkeleton.hitSide * (((RandomNumberGenerator() & 7) << 14) + 0x8000);
         fragment->velY.whole = (((RandomNumberGenerator() & 0xF) - 8) << 12) - 0x28000;
-        fragment->accelY.whole = 0x2000;
+        fragment->accelY.whole = Q16(0.125);
         fragment->spriteLayer = entity->spriteLayer;
         graphics = ObjGfx_Find(sKickerSkeletonGfx);
         Sprite_Attach(fragment, sKickerSkeletonSpriteSheet, graphics, entity->basePalette);

@@ -790,7 +790,7 @@ void JuliusCross_Update(struct EwramData_EntityData *entity)
                 }
                 PlaySong(0xE4);
 
-                entity->velX.whole = 0x34000;
+                entity->velX.whole = Q16(3.25);
                 entity->accelX.whole = -0x1000;
                 entity->ext.subweapon.spinSpeed = 0x678;
                 if (owner->flipX)
@@ -839,12 +839,12 @@ void JuliusCross_Update(struct EwramData_EntityData *entity)
             {
                 if (!entity->flipX)
                 {
-                    if (entity->velX.whole < -0x10000)
+                    if (entity->velX.whole < -Q16(1))
                     {
                         entity->subState = 1;
                     }
                 }
-                else if (entity->velX.whole > 0x10000)
+                else if (entity->velX.whole > Q16(1))
                 {
                     entity->subState = 1;
                 }
@@ -946,8 +946,8 @@ void JuliusHolyWater_Update(struct EwramData_EntityData *entity)
             entity->spriteLayer = 0xD;
             Hit_SetTimerOverride(1, 0x14);
             Entity_PlaceRelativeToWide(entity, owner, 0x14, -0x1A);
-            entity->velY.whole = -0x8000;
-            entity->accelY.whole = 0x4000;
+            entity->velY.whole = -Q16(0.5);
+            entity->accelY.whole = Q16(0.25);
             entity->ext.subweapon.walkSpeed = walkSpeed;
             entity->scrollWithBg = 1;
             entity->state = JULIUS_HOLY_WATER_STATE_FALL;
@@ -1029,9 +1029,9 @@ void JuliusAxeProjectile_Update(struct EwramData_EntityData *entity)
 
             entity->affineIndex = affineIndex;
             entity->affine = 1;
-            entity->velY.whole = -0x58000;
+            entity->velY.whole = -Q16(5.5);
             entity->accelY.whole = 0x3000;
-            entity->velX.whole = -0x12000;
+            entity->velX.whole = -Q16(1.125);
             entity->ext.subweapon.spinSpeed = -0xABC;
             if (!entity->flipX)
             {

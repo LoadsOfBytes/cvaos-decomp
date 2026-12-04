@@ -19,7 +19,6 @@ extern void (*gObjAddToLayerFunc)(u16 *, u32);
 extern void (*gMatrixMultiplyVec2Func)(s32 *, struct Matrix2 *, s32 *);
 extern s32 (*gObjTilesGetTileFunc)(s32, s32, s32);
 
-#define WHOLE(v) ((v) < 0 ? -(-(v) >> 16) : (v) >> 16)
 
 static inline void Mirror(s32 *dst, s32 *src, s32 *origin, s32 shape, s32 size, s32 flipX, s32 flipY)
 {
@@ -153,8 +152,8 @@ s32 Sprite_DrawPartsAffineArm(struct EwramData_EntityData *entity)
                 result[0] = (result[0] >> 8) * k;
                 result[1] = (result[1] >> 8) * k;
             }
-            *output++ = (shape << 14) | baseAttributes | (WHOLE(result[1] + entity->posY.whole) & 0xFF);
-            *output++ = (size << 14) | affine | (WHOLE(result[0] + entity->posX.whole) & 0x1FF);
+            *output++ = (shape << 14) | baseAttributes | (Q16_TO_INT(result[1] + entity->posY.whole) & 0xFF);
+            *output++ = (size << 14) | affine | (Q16_TO_INT(result[0] + entity->posX.whole) & 0x1FF);
             *output = ((entity->palette + (part->paletteOffset & entity->paletteMask)) << 12)
                 | gObjTilesGetTileFunc(part->gfxFrame ? graphics + paletteOffset : graphics, part->tileX, part->tileY);
             gObjAddToLayerFunc(slot, entity->spriteLayer);

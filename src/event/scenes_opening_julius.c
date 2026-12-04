@@ -266,7 +266,7 @@ s32 EventSceneOpening_Update(struct EwramData_EntityData *entity)
             {
                 Anim_StartIndexed(entity, 3, 2, 0);
                 entity->subState++;
-                entity->velX.whole = -0x20000;
+                entity->velX.whole = -Q16(2);
                 entity->accelX.whole = 0x800;
             }
             break;
@@ -275,7 +275,7 @@ s32 EventSceneOpening_Update(struct EwramData_EntityData *entity)
                 entity->animFlags |= ANIM_FLAG_PAUSED;
             entity->posX.whole += entity->velX.whole;
             entity->velX.whole += entity->accelX.whole;
-            if (entity->velX.whole > -0x18000)
+            if (entity->velX.whole > -Q16(1.5))
                 ret = 0x200;
             if (entity->velX.whole > -0x1000)
             {
@@ -502,7 +502,7 @@ s32 EventSceneJuliusKeepsPromise_SpawnBlockDebris(s16 x, s16 y)
             entity->velY.whole = -(info->vy << 12);
             entity->animFrame = info->frame;
             entity->timer = info->initialTimer;
-            entity->accelY.whole = 0x2000;
+            entity->accelY.whole = Q16(0.125);
             entity->updateFunc = (EntityFunc)EventSceneJuliusKeepsPromiseDebris_Update;
         }
     }
@@ -613,8 +613,8 @@ s32 EventSceneJuliusKeepsPromiseBlockHolder_Update(struct EwramData_EntityData *
                 {
                     block->posX.part16.integer = x;
                     block->posY.part16.integer = y;
-                    block->velX.whole = -0xA000;
-                    block->velY.whole = 0x2000;
+                    block->velX.whole = -Q16(0.625);
+                    block->velY.whole = Q16(0.125);
                     block->accelX.whole = 0x100;
                     block->accelY.whole = 0x1000;
                     block->animFrame = 3;

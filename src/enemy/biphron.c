@@ -79,9 +79,9 @@ void Biphron_UpdateWalk(struct EwramData_EntityData *entity)
     {
     case 0:
         entity->flipX = Entity_IsTargetRight(entity);
-        if (entity->flipX) entity->velX.whole = 0x4000;
-        else entity->velX.whole = -0x4000;
-        entity->velY.whole = 0x10000;
+        if (entity->flipX) entity->velX.whole = Q16(0.25);
+        else entity->velX.whole = -Q16(0.25);
+        entity->velY.whole = Q16(1);
         entity->accelY.whole = 0x2800;
         entity->subState++;
         /* fall through */
@@ -240,10 +240,10 @@ void Biphron_ThrowShot(struct EwramData_EntityData *entity, s32 offsetX, s32 off
         child->drawFunc = Sprite_DrawEntity;
         child->flipX = entity->flipX;
         if (child->flipX)
-            child->velX.whole = 0x20000;
+            child->velX.whole = Q16(2);
         else
-            child->velX.whole = -0x20000;
-        child->velY.whole = 0x40000;
+            child->velX.whole = -Q16(2);
+        child->velY.whole = Q16(4);
         child->accelY.whole = 0x2800;
     }
 }
@@ -360,7 +360,7 @@ void Biphron_SpawnDebris(struct EwramData_EntityData *parent, s32 x, s32 y, s32 
         effect->posX.whole = x;
         effect->posY.whole = y;
         effect->velX.whole = 0;
-        effect->velY.whole = -0x10000;
+        effect->velY.whole = -Q16(1);
         effect->accelX.whole = 0;
         effect->accelY.whole = 0;
         effect->spriteLayer = layer;

@@ -197,9 +197,9 @@ void Quezlcoatl_UpdateFly(struct EwramData_EntityData *entity)
             else turn=Entity_GetHorizontalRoomEdge(entity,entity->spawnParam0);
             if(turn==1) { entity->flipX=1; entity->ext.quezlcoatl.bounceCount=0; }
             else if(turn==2) { entity->flipX=0; entity->ext.quezlcoatl.bounceCount=0; }
-            if(entity->flipX) entity->velX.whole=0x20000;
-            else entity->velX.whole=-0x20000;
-            entity->velY.whole=-0x40000;
+            if(entity->flipX) entity->velX.whole=Q16(2);
+            else entity->velX.whole=-Q16(2);
+            entity->velY.whole=-Q16(4);
             entity->accelY.whole=0x2800;
             entity->subState++;
             entity->timer=0;
@@ -254,9 +254,9 @@ void Quezlcoatl_UpdatePreview(struct EwramData_EntityData *entity)
             x=(s16)entity->posX.part16.integer;
             if(x<=24) entity->flipX=1;
             else if(x>119) entity->flipX=0;
-            if(entity->flipX) entity->velX.whole=0x8000;
-            else entity->velX.whole=-0x8000;
-            entity->velY.whole=-0x20000;
+            if(entity->flipX) entity->velX.whole=Q16(0.5);
+            else entity->velX.whole=-Q16(0.5);
+            entity->velY.whole=-Q16(2);
             entity->accelY.whole=0x1800;
             entity->subState++;
             entity->timer=0;
@@ -363,7 +363,7 @@ void QuezlcoatlSegment_Update(struct EwramData_EntityData *entity)
                 entity->state=QUEZLCOATL_SEGMENT_STATE_DEATH;
                 entity->subState=0;
                 entity->accelX.whole=0;
-                entity->accelY.whole=0x2000;
+                entity->accelY.whole=Q16(0.125);
                 entity->timer=RandomNumberGenerator()%4+60;
                 entity->velX.part16.integer=history[entity->ext.whiteDragonSegment.index*8+8];
                 entity->velY.part16.integer=history[entity->ext.whiteDragonSegment.index*8+9];
@@ -417,7 +417,7 @@ void Quezlcoatl_SpawnDeathPiece(struct EwramData_EntityData *owner,s32 x,s32 y,s
         effect->animFrame=frame;
         effect->velX.whole=owner->velX.whole+(RandomNumberGenerator()&0x7FFF)-0x4000;
         effect->velY.whole=(RandomNumberGenerator()&0x7FFF)-0x24000;
-        effect->accelY.whole=0x2000;
+        effect->accelY.whole=Q16(0.125);
         effect->timer=RandomNumberGenerator()%4+60;
         effect->scrollWithBg=1;
         effect->drawFunc=Sprite_DrawEntity;

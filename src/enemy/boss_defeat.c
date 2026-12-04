@@ -100,7 +100,7 @@ void BossDefeatEffect_Update(struct EwramData_EntityData *entity)
     {
         case 0:
             entity->timer=8;
-            entity->accelX.whole=0x24000;
+            entity->accelX.whole=Q16(2.25);
             entity->state++;
         case 1:
             timer=entity->timer;
@@ -135,7 +135,7 @@ void BossDefeatEffect_Update(struct EwramData_EntityData *entity)
                         sweepY-=0xC0000;
                         particle->posY.whole=positionY+sweepY;
                         { particle->velY.whole=RandomSigned(0x4000)+0x4000; }
-                        particle->accelY.whole-=0x2000;
+                        particle->accelY.whole-=Q16(0.125);
                         if((entity->timer & 7)==0)
                             PlaySong(0x77);
                     }
@@ -223,7 +223,7 @@ void HeadhunterDefeatEffect_Update(struct EwramData_EntityData *entity)
     {
         case 0:
             entity->timer=8;
-            entity->accelX.whole=0x20000;
+            entity->accelX.whole=Q16(2);
             entity->state++;
         case 1:
             timer=entity->timer;
@@ -255,8 +255,8 @@ void HeadhunterDefeatEffect_Update(struct EwramData_EntityData *entity)
                         y=((random&7)<<3)+128;
                         y-=camera->yPos.part16.integer;
                         particle->posY.part16.integer=y;
-                        particle->velY.whole=0x4000;
-                        particle->accelY.whole-=0x2000;
+                        particle->velY.whole=Q16(0.25);
+                        particle->accelY.whole-=Q16(0.125);
                     }
                 }
                 entity->accelX.whole-=0x600;
@@ -331,7 +331,7 @@ void ChaosDefeatEffect_Update(struct EwramData_EntityData *entity)
     {
         case 0:
             entity->timer=8;
-            entity->accelX.whole=0x20000;
+            entity->accelX.whole=Q16(2);
             entity->state++;
         case 1:
             timer=entity->timer;
@@ -365,8 +365,8 @@ void ChaosDefeatEffect_Update(struct EwramData_EntityData *entity)
                         sweepY=entity->timer<<14;
                         sweepY-=0x80000;
                         particle->posY.whole=positionY+sweepY;
-                        particle->velY.whole=0x4000;
-                        particle->accelY.whole-=0x2000;
+                        particle->velY.whole=Q16(0.25);
+                        particle->accelY.whole-=Q16(0.125);
                         if((entity->timer & 7)==0)
                             PlaySong(0x77);
                     }

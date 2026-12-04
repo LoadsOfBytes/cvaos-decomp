@@ -53,7 +53,7 @@ void EnemyCurlyCreate(struct EwramData_EntityData *entity)
     Entity_UpdateBoxes(entity);
     Entity_SnapToGround(entity);
     entity->state = CURLY_STATE_WALK;
-    entity->velY.whole = 0x10000;
+    entity->velY.whole = Q16(1);
     entity->accelY.whole = 0x2800;
 }
 
@@ -176,7 +176,7 @@ void Curly_UpdateAttack(struct EwramData_EntityData *entity)
             entity->velX.whole = Entity_AdjustSpeedForSlope(entity, 0x10000);
         else
             entity->velX.whole = Entity_AdjustSpeedForSlope(entity, -0x10000);
-        entity->velY.whole = 0x10000;
+        entity->velY.whole = Q16(1);
     }
     else
         entity->velX.whole = 0;
@@ -191,7 +191,7 @@ void Curly_UpdateAttack(struct EwramData_EntityData *entity)
             entity->velX.whole = Entity_AdjustSpeedForSlope(entity, 0x8000);
         else
             entity->velX.whole = Entity_AdjustSpeedForSlope(entity, -0x8000);
-        entity->velY.whole = 0x10000;
+        entity->velY.whole = Q16(1);
         entity->accelY.whole = 0x2800;
         return;
     }

@@ -969,11 +969,11 @@ void HudMap_DrawStatusConditionIcon(s32 x, s32 y)
     s32 n = 0;
     s32 flags = gEwramData->playerStatus.statusEffects;
 
-    if (flags & 1)
+    if (flags & STATUS_EFFECT_POISON)
         n = 2;
-    else if (flags & 2)
+    else if (flags & STATUS_EFFECT_CURSE)
         n = 3;
-    else if (flags & 4)
+    else if (flags & STATUS_EFFECT_PETRIFY)
         n = 1;
 
     DrawTileRow(x, y, (n << 4) | 0x330A, 4);

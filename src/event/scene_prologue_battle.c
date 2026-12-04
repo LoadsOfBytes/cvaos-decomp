@@ -438,7 +438,7 @@ s32 EventScenePrologueBattle_Start(struct EwramData_EntityData *entity)
     }
     entity->ext.event03.actor1->posY.part16.integer = 0x2C0 - bg2->yPos.part16.integer;
     Anim_StartIndexed(entity->ext.event03.actor1, 1, 0, 1);
-    entity->ext.event03.actor1->velX.whole = -0x6000;
+    entity->ext.event03.actor1->velX.whole = -Q16(0.375);
     ENTITY_PARENT_INDEX(entity->ext.event03.actor1) = ENTITY_INDEX(entity);
 
     {

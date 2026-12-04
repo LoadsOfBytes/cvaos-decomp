@@ -59,7 +59,7 @@ void EnemyBuerCreate(struct EwramData_EntityData *entity)
     entity->animFrame = 0;
     entity->scrollWithBg = 1;
     entity->ext.wheel.speed = 0x8000;
-    entity->accelY.whole = 0x4000;
+    entity->accelY.whole = Q16(0.25);
     if (entity->spawnParam0 == 0) Entity_SetStateAndStage(entity, 0, 1);
     else Entity_SetStateAndStage(entity, 0, 2);
     Buer_CreateHead(entity);

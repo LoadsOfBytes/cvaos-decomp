@@ -310,7 +310,7 @@ void EventSceneEnding_SpawnFloatingFragment(struct EwramData_EntityData *owner,s
         ENTITY_PARENT_INDEX(entity)=ENTITY_INDEX(owner);
         entity->ext.event30Effect.scale=0x12000;
         entity->posX.part16.integer=x;entity->posY.part16.integer=y;
-        entity->velX.whole=0;entity->velY.whole=0x4000;
+        entity->velX.whole=0;entity->velY.whole=Q16(0.25);
         entity->accelX.whole=0;entity->accelY.whole=0x800;
         entity->spriteLayer=17;entity->timer=20;entity->group=1;
         if(!alternate)entity->animFrame=RandomNumberGenerator()%5+9;
@@ -333,8 +333,8 @@ struct EwramData_EntityData *EventSceneEnding_SpawnDriftFragment(s16 x,s16 y,s32
         effect->updateFunc=EventSceneEndingEffect_UpdateBallistic;
         effect->posX.part16.integer=x;
         effect->posY.part16.integer=y;
-        effect->velX.whole=0x30000;
-        effect->velY.whole=-0x8000;
+        effect->velX.whole=Q16(3);
+        effect->velY.whole=-Q16(0.5);
         effect->accelX.whole=0x800;
         effect->accelY.whole=-0x100;
         if(reverse)
@@ -871,7 +871,7 @@ struct EwramData_EntityData *EventSceneEnding_SpawnFastDriftFragment(u16 x, u16 
         effect->updateFunc = EventSceneEndingEffect_UpdateBallistic;
         effect->posX.part16.integer = x;
         effect->posY.part16.integer = y;
-        effect->velX.whole = 0x60000;
+        effect->velX.whole = Q16(6);
         effect->velY.whole = 0;
         effect->accelX.whole = 0x800;
         effect->accelY.whole = -0x100;
@@ -958,9 +958,9 @@ void EventSceneEndingCenterEffect_Update(struct EwramData_EntityData *entity)
         if((s8)entity->timer>=0)entity->timer++;
         if(entity->timer==72)
         {
-            entity->velX.whole=0x10000;
+            entity->velX.whole=Q16(1);
             entity->velY.whole=-0x1200;
-            entity->accelX.whole=0x2000;
+            entity->accelX.whole=Q16(0.125);
             entity->accelY.whole=-0x200;
         }
         EVENT30_EFFECT_ANGLE(entity)+=entity->ext.event30Effect.spin;
@@ -1077,8 +1077,8 @@ void EventSceneEndingHalo_Update(struct EwramData_EntityData *entity)
         ObjAffine_Set(EVENT30_EFFECT_ANGLE(entity),scale,scale,0,0,entity->affineIndex);
         if(entity->timer==104)
         {
-            entity->velX.whole=-0x40000;entity->velY.whole=0x10000;
-            entity->accelX.whole=-0x10000;entity->accelY.whole=0x800;
+            entity->velX.whole=-Q16(4);entity->velY.whole=Q16(1);
+            entity->accelX.whole=-Q16(1);entity->accelY.whole=0x800;
             entity->ext.event30Effect.spin=0x400;
         }
         else entity->timer++;

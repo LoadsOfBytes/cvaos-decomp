@@ -89,7 +89,7 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
             entity->subState++;
             entity->timer = state;
             Anim_StartIndexed(entity, 1, 0, 1);
-            entity->velY.whole = 0x10000;
+            entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x2800;
         }
         break;
@@ -100,9 +100,9 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
             entity->flipX = Entity_IsTargetRight(entity);
         }
         if (entity->flipX)
-            entity->velX.whole = 0x8000;
+            entity->velX.whole = Q16(0.5);
         else
-            entity->velX.whole = -0x8000;
+            entity->velX.whole = -Q16(0.5);
         res = Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
         if (!(res & 4))
             break;
@@ -118,7 +118,7 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
             entity->flipX = Entity_IsTargetRight(entity);
             entity->subState = SKELETON_KNIGHT_WALK_RETREAT;
             entity->timer = 0;
-            entity->velY.whole = 0x10000;
+            entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x2800;
             break;
         }
@@ -127,7 +127,7 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
             entity->flipX = Entity_IsTargetRight(entity);
             entity->subState = SKELETON_KNIGHT_WALK_RETREAT;
             entity->timer = 0;
-            entity->velY.whole = 0x10000;
+            entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x2800;
             break;
         }
@@ -144,9 +144,9 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
             entity->flipX = Entity_IsTargetRight(entity);
         }
         if (entity->flipX)
-            entity->velX.whole = -0x8000;
+            entity->velX.whole = -Q16(0.5);
         else
-            entity->velX.whole = 0x8000;
+            entity->velX.whole = Q16(0.5);
         res = Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
         if (!(res & 4))
             break;
@@ -155,7 +155,7 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
             entity->flipX = Entity_IsTargetRight(entity);
             entity->subState = SKELETON_KNIGHT_WALK_ADVANCE;
             entity->timer = 0;
-            entity->velY.whole = 0x10000;
+            entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x2800;
             break;
         }
@@ -164,7 +164,7 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
             entity->flipX = Entity_IsTargetRight(entity);
             entity->subState = SKELETON_KNIGHT_WALK_ADVANCE;
             entity->timer = 0;
-            entity->velY.whole = 0x10000;
+            entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x2800;
             break;
         }
@@ -223,7 +223,7 @@ void SkeletonKnight_UpdateAttack(struct EwramData_EntityData *entity)
             entity->state = SKELETON_KNIGHT_STATE_WALK;
             entity->subState = SKELETON_KNIGHT_WALK_ADVANCE;
             entity->timer = 0;
-            entity->velY.whole = 0x10000;
+            entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x2800;
         }
         break;

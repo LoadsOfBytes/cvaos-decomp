@@ -492,7 +492,7 @@ s32 EventSceneMeetHammer_Update(struct EwramData_EntityData *entity)
                     {
                         case 0:
                             event->textWindowPause = 1;
-                            entity->velX.whole = 0x8000;
+                            entity->velX.whole = Q16(0.5);
                             entity->flipX = gEwramData->playerState.player->flipX;
                             if (entity->animScriptIndex != 0)
                                 Anim_StartIndexed(entity, 0, 0, 1);

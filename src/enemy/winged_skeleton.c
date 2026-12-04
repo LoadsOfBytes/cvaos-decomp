@@ -502,15 +502,15 @@ void WingedSkeleton_ThrowShot(struct EwramData_EntityData *entity)
     if (entity->flipX)
     {
         child->posX.part16.integer = entity->posX.part16.integer + 0x15;
-        child->velX.whole = 0x20000;
+        child->velX.whole = Q16(2);
     }
     else
     {
         child->posX.part16.integer = entity->posX.part16.integer - 0x15;
-        child->velX.whole = -0x20000;
+        child->velX.whole = -Q16(2);
     }
     child->posY.part16.integer = entity->posY.part16.integer - 9;
-    child->velY.whole = 0x20000;
+    child->velY.whole = Q16(2);
     child->accelX.whole = 0;
     child->accelY.whole = 0;
     child->spawnIndex = entity->spawnIndex;

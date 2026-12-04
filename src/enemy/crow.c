@@ -223,7 +223,7 @@ void BlueCrow_UpdateDeath(struct EwramData_EntityData *entity)
             entity->accelX.whole = 0;
             entity->velX.whole = 0;
             entity->accelY.whole = 0;
-            entity->velY.whole = 0x8000;
+            entity->velY.whole = Q16(0.5);
             entity->palette = entity->basePalette;
             entity->timer = 0x40;
             entity->subState = BLUE_CROW_DEATH_FALL;
@@ -283,8 +283,8 @@ void BlueCrowDeathPart_Update(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
         case 0:
-            entity->velX.whole = 0x4000;
-            entity->velY.whole = 0x2000;
+            entity->velX.whole = Q16(0.25);
+            entity->velY.whole = Q16(0.125);
             entity->accelX.whole = -0x300;
             if (entity->spawnParam0 != 0)
             {
@@ -433,8 +433,8 @@ void RedCrow_UpdateMovement(struct EwramData_EntityData *entity)
             {
                 case 0:
                     ANIM(entity, 1, 1);
-                    entity->velX.whole = 0x8000;
-                    entity->velY.whole = 0x20000;
+                    entity->velX.whole = Q16(0.5);
+                    entity->velY.whole = Q16(2);
                     entity->accelX.whole = 0x1000;
                     entity->accelY.whole = -0x1000;
                     if (!entity->flipX)
@@ -537,7 +537,7 @@ void RedCrow_UpdateDeath(struct EwramData_EntityData *entity)
             entity->accelX.whole = 0;
             entity->velX.whole = 0;
             entity->accelY.whole = 0;
-            entity->velY.whole = 0x8000;
+            entity->velY.whole = Q16(0.5);
             entity->palette = entity->basePalette;
             entity->timer = 0x40;
             entity->subState = RED_CROW_DEATH_FALL;
@@ -597,8 +597,8 @@ void RedCrowDeathPart_Update(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
         case 0:
-            entity->velX.whole = 0x4000;
-            entity->velY.whole = 0x2000;
+            entity->velX.whole = Q16(0.25);
+            entity->velY.whole = Q16(0.125);
             entity->accelX.whole = -0x300;
             if (entity->spawnParam0 != 0)
             {

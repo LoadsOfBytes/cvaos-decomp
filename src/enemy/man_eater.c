@@ -777,7 +777,7 @@ void EnemyManEaterUpdate(struct EwramData_EntityData *entity)
                 }
                 child->velX.whole = RandomSigned(0x20000);
                 child->velY.whole = RandomSigned(0x8000) - 0x18000;
-                child->accelY.whole = 0x2000;
+                child->accelY.whole = Q16(0.125);
                 child->spriteLayer = entity->spriteLayer;
                 Entity_LoadGraphics(child, sManEaterGfx, sManEaterPalette, 0, sManEaterSpriteSheet);
                 child->animFrame = RandomNumberGenerator() % 3 + 0x12;

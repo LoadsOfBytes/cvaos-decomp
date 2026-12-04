@@ -359,10 +359,10 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
             entity->timer = 0;
             entity->stage = 0;
             entity->accelX.whole = 0;
-            entity->velY.whole = 0x10000;
+            entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x2800;
-            if (entity->flipX) entity->velX.whole = 0x6000;
-            else entity->velX.whole = -0x6000;
+            if (entity->flipX) entity->velX.whole = Q16(0.375);
+            else entity->velX.whole = -Q16(0.375);
             found = IN_BOX(entity, 8, 40, 16, 80);
             if (!found && IN_BOX(entity, 40, 40, 80, 80))
             {
@@ -389,10 +389,10 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
                 entity->flipX = Entity_IsTargetRight(entity);
                 entity->timer = 0;
                 entity->accelX.whole = 0;
-                entity->velY.whole = 0x10000;
+                entity->velY.whole = Q16(1);
                 entity->accelY.whole = 0x2800;
-                if (entity->flipX) entity->velX.whole = -0x8000;
-                else entity->velX.whole = 0x8000;
+                if (entity->flipX) entity->velX.whole = -Q16(0.5);
+                else entity->velX.whole = Q16(0.5);
             }
         }
         Entity_MoveWithCollisionDefault(entity, 0x40000, -0x200000);
@@ -539,9 +539,9 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
         entity->velX.whole = 0;
         entity->accelX.whole = 0;
         entity->velY.whole = 0;
-        entity->accelY.whole = 0x2000;
-        if (entity->posX.whole + camera->xPos.whole <= 0x67FFFF) entity->velX.whole = 0x4000;
-        if (entity->posX.whole + camera->xPos.whole > 0x1970000) entity->velX.whole = -0x4000;
+        entity->accelY.whole = Q16(0.125);
+        if (entity->posX.whole + camera->xPos.whole <= 0x67FFFF) entity->velX.whole = Q16(0.25);
+        if (entity->posX.whole + camera->xPos.whole > 0x1970000) entity->velX.whole = -Q16(0.25);
         entity->subState++;
         entity->stage = 0;
         break;
@@ -589,7 +589,7 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
     case HEADHUNTER_MOVE_FORM3_START:
         entity->accelX.whole = 0;
         entity->velX.whole = 0;
-        entity->velY.whole = 0x10000;
+        entity->velY.whole = Q16(1);
         entity->accelY.whole = 0x1000;
         entity->palette = entity->basePalette;
         entity->flipX = Entity_IsTargetRight(entity);
@@ -610,7 +610,7 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
         break;
     case HEADHUNTER_MOVE_FORM3_RUN:
         entity->flipX = Entity_IsTargetRight(entity);
-        entity->velX.whole = entity->flipX ? 0x10000 : -0x10000;
+        entity->velX.whole = entity->flipX ? Q16(1) : -Q16(1);
         Entity_MoveWithCollisionDefault(entity, 0x40000, -0x200000);
         if (++entity->timer > 19 && IN_BOX(entity, 60, 150, 120, 150))
         {
@@ -637,7 +637,7 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
             entity->ext.headhunter.forcedFrame = 0x39;
             entity->accelX.whole = 0;
             entity->velX.whole = 0;
-            entity->velY.whole = -0x50000;
+            entity->velY.whole = -Q16(5);
             entity->accelY.whole = 0x1000;
         }
         break;
@@ -669,7 +669,7 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
             entity->accelX.whole = 0;
             entity->velY.whole = 0;
             entity->accelY.whole = 0;
-            entity->velX.whole = entity->flipX ? 0x20000 : -0x20000;
+            entity->velX.whole = entity->flipX ? Q16(2) : -Q16(2);
             entity->timer = 20;
         }
         else if (r == 3)
@@ -684,8 +684,8 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
             entity->stage = 0;
             entity->accelX.whole = 0;
             entity->velX.whole = 0;
-            entity->velY.whole = 0x10000;
-            entity->accelY.whole = 0x2000;
+            entity->velY.whole = Q16(1);
+            entity->accelY.whole = Q16(0.125);
         }
         else
         {
@@ -756,9 +756,9 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
                     entity->subState = HEADHUNTER_MOVE_JUMP_TO_WALL;
                     entity->accelX.whole = 0;
                     entity->flipX = 0;
-                    entity->velX.whole = -0x30000;
-                    entity->velY.whole = -0x40000;
-                    entity->accelY.whole = 0x2000;
+                    entity->velX.whole = -Q16(3);
+                    entity->velY.whole = -Q16(4);
+                    entity->accelY.whole = Q16(0.125);
                     entity->ext.headhunter.flags |= 2;
                     entity->ext.headhunter.forcedFrame = 0x3A;
                     break;
@@ -768,9 +768,9 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
                     entity->subState = HEADHUNTER_MOVE_JUMP_TO_WALL;
                     entity->accelX.whole = 0;
                     entity->flipX = 1;
-                    entity->velX.whole = entity->flipX ? 0x30000 : -0x30000;
-                    entity->velY.whole = -0x40000;
-                    entity->accelY.whole = 0x2000;
+                    entity->velX.whole = entity->flipX ? Q16(3) : -Q16(3);
+                    entity->velY.whole = -Q16(4);
+                    entity->accelY.whole = Q16(0.125);
                     entity->ext.headhunter.flags |= 2;
                     entity->ext.headhunter.forcedFrame = 0x3A;
                     break;
@@ -782,7 +782,7 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
             entity->accelX.whole = 0;
             entity->velY.whole = 0;
             entity->accelY.whole = 0;
-            entity->velX.whole = entity->flipX ? 0x20000 : -0x20000;
+            entity->velX.whole = entity->flipX ? Q16(2) : -Q16(2);
             entity->timer = 16;
         }
         else if (r == 3 || r == 4)
@@ -797,7 +797,7 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
             entity->timer = 0;
             entity->accelX.whole = 0;
             entity->velX.whole = 0;
-            entity->velY.whole = -0x50000;
+            entity->velY.whole = -Q16(5);
             entity->accelY.whole = 0x1000;
             entity->ext.headhunter.flags |= 2;
             entity->ext.headhunter.forcedFrame = 0x39;
@@ -898,8 +898,8 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
             entity->accelX.whole = 0;
             entity->velX.whole = 0;
             entity->accelY.whole = 0;
-            if (entity->posY.whole + camera->yPos.whole > 0x980000) entity->velY.whole = -0x10000;
-            else entity->velY.whole = 0x10000;
+            if (entity->posY.whole + camera->yPos.whole > 0x980000) entity->velY.whole = -Q16(1);
+            else entity->velY.whole = Q16(1);
             entity->timer = 20;
         }
         else if (r == 3)
@@ -915,9 +915,9 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
             else entity->posX.whole += 0x50000;
             entity->flipX ^= 1;
             entity->accelX.whole = 0;
-            entity->velX.whole = entity->flipX ? 0x30000 : -0x30000;
-            entity->velY.whole = -0x38000;
-            entity->accelY.whole = 0x2000;
+            entity->velX.whole = entity->flipX ? Q16(3) : -Q16(3);
+            entity->velY.whole = -Q16(3.5);
+            entity->accelY.whole = Q16(0.125);
             entity->subState = HEADHUNTER_MOVE_JUMP_TO_WALL;
             entity->ext.headhunter.flags |= 2;
             entity->ext.headhunter.forcedFrame = 0x3A;
@@ -1017,7 +1017,6 @@ s32 Headhunter_UpdateIntro(struct EwramData_EntityData *entity)
     return 0;
 }
 
-#define TO_PIXELS(d) ((d) < 0 ? -(-(d) >> 16) : (d) >> 16)
 #define PIXEL_DIFF(a, b) ((a) - (b) < 0 ? -(((b) - (a)) >> 16) : ((a) - (b)) >> 16)
 
 /**
@@ -1043,10 +1042,10 @@ void Headhunter_UpdateAttack(struct EwramData_EntityData *entity)
         if (entity->animStep == 2 && entity->animTimer == 0)
         {
             entity->accelX.whole = 0;
-            entity->velY.whole = 0x10000;
+            entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x2800;
-            if (entity->flipX) entity->velX.whole = 0x18000;
-            else entity->velX.whole = -0x18000;
+            if (entity->flipX) entity->velX.whole = Q16(1.5);
+            else entity->velX.whole = -Q16(1.5);
             PlaySong(SE_SWING);
         }
         if (entity->animStep == 4 && entity->animTimer == 0)
@@ -1211,7 +1210,7 @@ void Headhunter_UpdateAttack(struct EwramData_EntityData *entity)
                 py = player->posY.whole;
                 vy = py - (entity->posY.whole + (y + 0x100000));
             }
-            angle = ArcTan2(TO_PIXELS(vx), TO_PIXELS(vy));
+            angle = ArcTan2(Q16_TO_INT(vx), Q16_TO_INT(vy));
             vx = Cos(angle);
             vy = Sin(angle);
             vx = FixedMultiply(vx, 0x28000);
@@ -1252,7 +1251,7 @@ void Headhunter_UpdateAttack(struct EwramData_EntityData *entity)
                 py = player->posY.whole;
                 vy = py - (entity->posY.whole + (y + 0x100000));
             }
-            angle = ArcTan2(TO_PIXELS(vx), TO_PIXELS(vy));
+            angle = ArcTan2(Q16_TO_INT(vx), Q16_TO_INT(vy));
             Headhunter_SpawnExtendingAttack(entity, x, y, angle);
             PlaySong(0x130);
             entity->subState++;
@@ -1292,7 +1291,7 @@ void Headhunter_UpdateAttack(struct EwramData_EntityData *entity)
                 py = player->posY.whole;
                 vy = py - (entity->posY.whole + (y + 0x100000));
             }
-            angle = ArcTan2(TO_PIXELS(vx), TO_PIXELS(vy));
+            angle = ArcTan2(Q16_TO_INT(vx), Q16_TO_INT(vy));
             vx = Cos(angle);
             vy = Sin(angle);
             vx = FixedMultiply(vx, 0x28000);
@@ -1331,7 +1330,7 @@ void Headhunter_UpdateAttack(struct EwramData_EntityData *entity)
                 py = player->posY.whole;
                 vy = py - (entity->posY.whole + (y + 0x100000));
             }
-            angle = ArcTan2(TO_PIXELS(vx), TO_PIXELS(vy));
+            angle = ArcTan2(Q16_TO_INT(vx), Q16_TO_INT(vy));
             Headhunter_SpawnExtendingAttack(entity, x, y, angle);
             PlaySong(0x130);
             entity->subState++;
@@ -1367,8 +1366,8 @@ void Headhunter_UpdateDeath(struct EwramData_EntityData *entity)
         Headhunter_SpawnFallingPart(entity, entity->flipX ? 0xE0000 : -0xE0000, -0x130000, 2);
         entity->velX.whole = 0;
         entity->accelX.whole = 0;
-        entity->velY.whole = 0x10000;
-        entity->accelY.whole = 0x2000;
+        entity->velY.whole = Q16(1);
+        entity->accelY.whole = Q16(0.125);
         entity->subState++;
         break;
     case 1:
@@ -1990,7 +1989,7 @@ void HeadhunterFallingPart_Update(struct EwramData_EntityData *entity)
         {
             entity->subState++;
             entity->timer = 60;
-            entity->velX.whole = entity->flipX ? 0x10000 : -0x10000;
+            entity->velX.whole = entity->flipX ? Q16(1) : -Q16(1);
             ROTATION(entity) = 0;
             entity->velY.whole = 0;
             entity->accelY.whole = 0x1800;
@@ -2006,7 +2005,7 @@ void HeadhunterFallingPart_Update(struct EwramData_EntityData *entity)
         if (entity->posY.whole + camera->yPos.whole > 0xB70000)
         {
             entity->posY.whole = 0xB70000 - camera->yPos.whole;
-            entity->velY.whole = 0x10000;
+            entity->velY.whole = Q16(1);
             EntityDampVelocityX(entity, 8);
         }
         if (entity->posX.whole + camera->xPos.whole < 0x670000)
@@ -2303,12 +2302,12 @@ void Headhunter_SpawnWave(struct EwramData_EntityData *owner, s32 x, s32 y, s32 
         {
         case 0:
             wave->flipX = 1;
-            wave->velX.whole = -0x30000;
+            wave->velX.whole = -Q16(3);
             ACCEL(wave) = 0x2000;
             break;
         case 1:
             wave->flipX = 0;
-            wave->velX.whole = 0x30000;
+            wave->velX.whole = Q16(3);
             ACCEL(wave) = -0x2000;
             break;
         }

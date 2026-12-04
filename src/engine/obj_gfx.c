@@ -226,7 +226,6 @@ void ObjGfx_DecompressSet(struct ObjGfxFrameSet *set)
 
 /* Draw one entity's sprite parts through an affine matrix (rotated/scaled OAM). */
 
-#define WHOLE(v) ((v) < 0 ? -(-(v) >> 16) : (v) >> 16)
 
 static inline void Mirror(s32 *dst, s32 *src, s32 *origin, s32 shape, s32 size, s32 flipX, s32 flipY)
 {
@@ -315,8 +314,8 @@ s32 Sprite_DrawParts(struct EwramData_EntityData *entity)
             position[1] = part->y << 16;
             if (flipX | flipY)
                 Mirror(position, position, origin, shape, size, flipX, flipY);
-            *output++ = (shape << 14) | baseAttributes | (WHOLE(position[1] + entity->posY.whole) & 0xFF);
-            *output++ = (size << 14) | ((flipY ^ (part->flip & 1)) << 13) | (((part->flip & 2) ? flipX ^ 1 : flipX) << 12) | (WHOLE(position[0] + entity->posX.whole) & 0x1FF);
+            *output++ = (shape << 14) | baseAttributes | (Q16_TO_INT(position[1] + entity->posY.whole) & 0xFF);
+            *output++ = (size << 14) | ((flipY ^ (part->flip & 1)) << 13) | (((part->flip & 2) ? flipX ^ 1 : flipX) << 12) | (Q16_TO_INT(position[0] + entity->posX.whole) & 0x1FF);
             *output = ((entity->palette + (part->paletteOffset & entity->paletteMask)) << 12)
                 | gObjTilesGetTileFunc(part->gfxFrame ? graphics + paletteOffset : graphics, part->tileX, part->tileY);
             gObjAddToLayerFunc(slot, entity->spriteLayer);
@@ -441,8 +440,8 @@ s32 Sprite_DrawPartsAffine(struct EwramData_EntityData *entity)
                 result[0] = (result[0] >> 8) * 0xF6;
                 result[1] = (result[1] >> 8) * 0xF6;
             }
-            *output++ = (shape << 14) | baseAttributes | (WHOLE(result[1] + entity->posY.whole) & 0xFF);
-            *output++ = (size << 14) | affine | (WHOLE(result[0] + entity->posX.whole) & 0x1FF);
+            *output++ = (shape << 14) | baseAttributes | (Q16_TO_INT(result[1] + entity->posY.whole) & 0xFF);
+            *output++ = (size << 14) | affine | (Q16_TO_INT(result[0] + entity->posX.whole) & 0x1FF);
             *output = ((entity->palette + (part->paletteOffset & entity->paletteMask)) << 12)
                 | gObjTilesGetTileFunc(part->gfxFrame ? graphics + paletteOffset : graphics, part->tileX, part->tileY);
             gObjAddToLayerFunc(slot, entity->spriteLayer);
@@ -1033,8 +1032,8 @@ s32 Sprite_BuildSingle(struct EwramData_EntityData *entity)
         Mirror(position, position, origin, shape, size, flipX, flipY);
     gEwramData->singleSpriteX = position[0];
     gEwramData->singleSpriteY = position[1];
-    *output++ = (shape << 14) | baseAttributes | (WHOLE(position[1] + entity->posY.whole) & 0xFF);
-    *output++ = (size << 14) | ((flipY ^ (part->flip & 1)) << 13) | (((part->flip & 2) ? flipX ^ 1 : flipX) << 12) | (WHOLE(position[0] + entity->posX.whole) & 0x1FF);
+    *output++ = (shape << 14) | baseAttributes | (Q16_TO_INT(position[1] + entity->posY.whole) & 0xFF);
+    *output++ = (size << 14) | ((flipY ^ (part->flip & 1)) << 13) | (((part->flip & 2) ? flipX ^ 1 : flipX) << 12) | (Q16_TO_INT(position[0] + entity->posX.whole) & 0x1FF);
     *output = ((entity->palette + (part->paletteOffset & entity->paletteMask)) << 12)
         | ObjTiles_GetTile(part->gfxFrame ? graphics + paletteOffset : graphics, part->tileX, part->tileY);
     return 1;

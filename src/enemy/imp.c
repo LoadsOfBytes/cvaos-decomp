@@ -251,10 +251,10 @@ void Imp_UpdateFlight(struct EwramData_EntityData *entity)
             }
             else if (dx > 70 || dx < -70)
             {
-                if (entity->velX.whole > 0x20000)
-                    entity->velX.whole = 0x20000;
-                if (entity->velX.whole < -0x20000)
-                    entity->velX.whole = -0x20000;
+                if (entity->velX.whole > Q16(2))
+                    entity->velX.whole = Q16(2);
+                if (entity->velX.whole < -Q16(2))
+                    entity->velX.whole = -Q16(2);
                 entity->accelX.whole = 0x1000;
                 if (dx > 70)
                     entity->accelX.whole = -entity->accelX.whole;
@@ -290,10 +290,10 @@ void Imp_UpdateFlight(struct EwramData_EntityData *entity)
             }
             else if (dy > -60 || dy < -80)
             {
-                if (entity->velY.whole > 0x14000)
-                    entity->velY.whole = 0x14000;
-                if (entity->velY.whole < -0x14000)
-                    entity->velY.whole = -0x14000;
+                if (entity->velY.whole > Q16(1.25))
+                    entity->velY.whole = Q16(1.25);
+                if (entity->velY.whole < -Q16(1.25))
+                    entity->velY.whole = -Q16(1.25);
                 entity->accelY.whole = 0x1000;
                 if (dy > -60)
                     entity->accelY.whole = -entity->accelY.whole;
@@ -363,13 +363,13 @@ void Imp_UpdateAttack(struct EwramData_EntityData *entity)
         case IMP_ATTACK_START:
             entity->velY.whole = 0;
             entity->accelY.whole = 0;
-            entity->velX.whole = 0x10000;
+            entity->velX.whole = Q16(1);
             entity->accelX.whole = 0x800;
             if (dx > 0)
                 entity->accelX.whole = -entity->accelX.whole;
             else
                 entity->velX.whole = -entity->velX.whole;
-            entity->velY.whole = 0x10000;
+            entity->velY.whole = Q16(1);
             entity->accelY.whole = -0x800;
             entity->timer = 0;
             entity->subState = IMP_ATTACK_SPRING;
@@ -486,10 +486,10 @@ void Imp_UpdateGrab(struct EwramData_EntityData *entity)
                 && (u8)entity->ext.imp.grabTimer++ > 19)
             {
                 if (entity->velX.whole > 0)
-                    entity->velX.whole = -0x10000;
+                    entity->velX.whole = -Q16(1);
                 else
-                    entity->velX.whole = 0x10000;
-                entity->velY.whole = -0x10000;
+                    entity->velX.whole = Q16(1);
+                entity->velY.whole = -Q16(1);
                 other->state++;
                 other->stage = 0;
                 other->subState = 0;
@@ -535,7 +535,7 @@ void Imp_UpdateDeath(struct EwramData_EntityData *entity)
             entity->subState++;
             entity->animFrame = 20;
             other->deleteRequested = 1;
-            entity->velY.whole = 0x8000;
+            entity->velY.whole = Q16(0.5);
             Imp_SpawnDeathPiece(entity);
         case 1:
             entity->posY.whole += entity->velY.whole;
@@ -907,12 +907,12 @@ void TinyDevil_UpdateFlight(struct EwramData_EntityData *entity)
                 }
                 else
                 {
-                    if (entity->velX.whole > 0x18000)
-                        entity->velX.whole = 0x18000;
+                    if (entity->velX.whole > Q16(1.5))
+                        entity->velX.whole = Q16(1.5);
                     if (dx >= entity->ext.tinyDevil.offsetX)
                     {
                         entity->ext.tinyDevil.flags |= 1;
-                        if (entity->velX.whole > 0x10000)
+                        if (entity->velX.whole > Q16(1))
                             entity->accelX.whole = -(entity->accelX.whole * 3);
                         else
                             entity->accelX.whole = -entity->accelX.whole;
@@ -931,12 +931,12 @@ void TinyDevil_UpdateFlight(struct EwramData_EntityData *entity)
                 }
                 else
                 {
-                    if (entity->velX.whole < -0x18000)
-                        entity->velX.whole = -0x18000;
+                    if (entity->velX.whole < -Q16(1.5))
+                        entity->velX.whole = -Q16(1.5);
                     if (dx <= entity->ext.tinyDevil.offsetX)
                     {
                         entity->ext.tinyDevil.flags |= 1;
-                        if (entity->velX.whole < -0x10000)
+                        if (entity->velX.whole < -Q16(1))
                             entity->accelX.whole = -(entity->accelX.whole * 3);
                         else
                             entity->accelX.whole = -entity->accelX.whole;
@@ -956,12 +956,12 @@ void TinyDevil_UpdateFlight(struct EwramData_EntityData *entity)
                 }
                 else
                 {
-                    if (entity->velY.whole > 0x8000)
-                        entity->velY.whole = 0x8000;
+                    if (entity->velY.whole > Q16(0.5))
+                        entity->velY.whole = Q16(0.5);
                     if (dy >= entity->ext.tinyDevil.offsetY)
                     {
                         entity->ext.tinyDevil.flags |= 2;
-                        if (entity->velY.whole > 0x10000)
+                        if (entity->velY.whole > Q16(1))
                             entity->accelY.whole = -(entity->accelY.whole * 3);
                         else
                             entity->accelY.whole = -entity->accelY.whole;
@@ -980,12 +980,12 @@ void TinyDevil_UpdateFlight(struct EwramData_EntityData *entity)
                 }
                 else
                 {
-                    if (entity->velY.whole < -0x8000)
-                        entity->velY.whole = -0x8000;
+                    if (entity->velY.whole < -Q16(0.5))
+                        entity->velY.whole = -Q16(0.5);
                     if (dy <= entity->ext.tinyDevil.offsetY)
                     {
                         entity->ext.tinyDevil.flags |= 2;
-                        if (entity->velY.whole < -0x10000)
+                        if (entity->velY.whole < -Q16(1))
                             entity->accelY.whole = -(entity->accelY.whole * 3);
                         else
                             entity->accelY.whole = -entity->accelY.whole;
@@ -1027,13 +1027,13 @@ void TinyDevil_UpdateAttack(struct EwramData_EntityData *entity)
         case TINY_DEVIL_ATTACK_START:
             entity->velY.whole = 0;
             entity->accelY.whole = 0;
-            entity->velX.whole = 0x10000;
+            entity->velX.whole = Q16(1);
             entity->accelX.whole = 0x800;
             if (dx > 0)
                 entity->accelX.whole = -entity->accelX.whole;
             else
                 entity->velX.whole = -entity->velX.whole;
-            entity->velY.whole = -0x10000;
+            entity->velY.whole = -Q16(1);
             entity->accelY.whole = 0x800;
             entity->timer = 0;
             entity->subState = TINY_DEVIL_ATTACK_SPRING;
@@ -1093,7 +1093,7 @@ void TinyDevil_UpdateDeath(struct EwramData_EntityData *entity)
             entity->state = TINY_DEVIL_STATE_DEATH;
             entity->subState++;
             entity->animFrame = 20;
-            entity->velY.whole = 0x8000;
+            entity->velY.whole = Q16(0.5);
         case 1:
             entity->posY.whole += entity->velY.whole;
             if (entity->posY.part16.integer > 170)

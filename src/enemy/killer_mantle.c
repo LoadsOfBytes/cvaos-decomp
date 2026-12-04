@@ -640,7 +640,7 @@ void CockatriceFamily_UpdateAttack(struct EwramData_EntityData *entity)
             if (entity->animStep == 0 && entity->animTimer == 0)
             {
                 attack = Entity_IsTargetInFrontWithin(entity, 119);
-                if (attack && !(gEwramData->playerStatus.statusEffects & 4))
+                if (attack && !(gEwramData->playerStatus.statusEffects & STATUS_EFFECT_PETRIFY))
                 {
                     entity->subState = COCKATRICE_FAMILY_ATTACK_SPAWN;
                     Anim_StartIndexed(entity, 1, 0, 0);
@@ -698,7 +698,7 @@ s32 CockatriceFamily_UpdateDeath(struct EwramData_EntityData *entity)
             entity->timer = 0x40;
             entity->subState = COCKATRICE_FAMILY_DEATH_BURN;
         case COCKATRICE_FAMILY_DEATH_BURN:
-            entity->velY.whole -= 0x6000;
+            entity->velY.whole -= Q16(0.375);
             entity->velX.whole += 0x3A00;
             if (!(entity->timer & 7))
                 PlaySong(SE_ENEMY_DEATH);
@@ -709,7 +709,7 @@ s32 CockatriceFamily_UpdateDeath(struct EwramData_EntityData *entity)
                 spark = Effect_SpawnShared(entity->posX.whole + wave * 24 + jitter, entity->posY.whole + entity->velY.whole, 1, 7);
                 if (spark != NULL)
                 {
-                    spark->velY.whole = 0x8000;
+                    spark->velY.whole = Q16(0.5);
                     spark->accelY.whole = -0x1000;
                 }
             }
@@ -981,7 +981,7 @@ static inline void Debris(struct EwramData_EntityData *entity, s16 dx, s16 dy, s
         if (p != NULL)
         {
             p->velY.whole = RandomSigned(0x8000) + vy;
-            p->accelY.whole = 0x2000;
+            p->accelY.whole = Q16(0.125);
             p->velX.whole = RandomSigned(0x20000) + vx;
         }
     }
@@ -1003,7 +1003,7 @@ s32 DeathWeapon_UpdateWallTraversal(struct EwramData_EntityData *entity, struct 
         SPEED = 0;
         SPIN_SPEED = 0;
         entity->stage = 1;
-        entity->velY.whole = -0x18000;
+        entity->velY.whole = -Q16(1.5);
         entity->velX.whole = 0;
         entity->accelX.whole = 0;
         break;
@@ -1104,8 +1104,8 @@ s32 DeathWeapon_UpdateWallTraversal(struct EwramData_EntityData *entity, struct 
         ey = entity->posY.whole;
         dist = Sqrt(((ex - tx) >> 16) * ((ex - tx) >> 16) + ((ey - ty) >> 16) * ((ey - ty) >> 16)) << 16;
         Entity_AccelerateAlongAngle(entity,
-                     ArcTan2((tx < 0 ? -(-tx >> 16) : tx >> 16) - (s16)entity->posX.part16.integer,
-                             (ty < 0 ? -(-ty >> 16) : ty >> 16) - (s16)entity->posY.part16.integer),
+                     ArcTan2(Q16_TO_INT(tx) - (s16)entity->posX.part16.integer,
+                             Q16_TO_INT(ty) - (s16)entity->posY.part16.integer),
                      speed = dist >> 4, 0, 0, 0);
         entity->velX.whole = entity->posX.whole - ex;
         entity->velY.whole = entity->posY.whole - ey;

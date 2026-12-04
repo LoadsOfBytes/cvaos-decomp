@@ -331,7 +331,6 @@ static inline struct WeaponFrame *FindFrame(struct WeaponFrame *frame, struct Ew
 static inline s32 ScreenY(u16 y) { struct BgLayerState *bg = &gEwramData->bgInfo[1]; s32 b = bg->yPos.part16.integer; return (s16)y - b; }
 static inline s32 ScreenX(s32 x) { struct BgLayerState *bg = &gEwramData->bgInfo[1]; return x - bg->xPos.part16.integer; }
 
-#define TO_PIXELS(d) ((d) < 0 ? -(-(d) >> 16) : (d) >> 16)
 
 void MinotaurAxe_Update(struct EwramData_EntityData *entity)
 {
@@ -426,18 +425,18 @@ void MinotaurAxe_Update(struct EwramData_EntityData *entity)
         break;
     case MINOTAUR_AXE_STATE_THROW:
         PlaySong(0x86);
-        entity->velX.whole = -0x8000;
+        entity->velX.whole = -Q16(0.5);
         if (entity->flipX)
             entity->velX.whole = -entity->velX.whole;
-        entity->velY.whole = -0x42000;
+        entity->velY.whole = -Q16(4.125);
         entity->accelY.whole = 0x1800;
         entity->ext.minotaurAxe.spinSpeed = 0xF200;
         entity->state = MINOTAUR_AXE_STATE_FLY;
         break;
     case MINOTAUR_AXE_STATE_DROP:
         entity->velX.part16.integer = 0;
-        entity->velY.whole = -0x30000;
-        entity->accelY.whole = 0x2000;
+        entity->velY.whole = -Q16(3);
+        entity->accelY.whole = Q16(0.125);
         entity->ext.minotaurAxe.spinSpeed = 0xF800;
         entity->state = MINOTAUR_AXE_STATE_FLY;
         break;
@@ -452,7 +451,7 @@ void MinotaurAxe_Update(struct EwramData_EntityData *entity)
         EntityMove(entity);
         if (entity->velY.whole <= 0x2FFFF)
             break;
-        if (entity->velY.whole > 0x60000 && EntityIsOutsideScreen(entity, 4))
+        if (entity->velY.whole > Q16(6) && EntityIsOutsideScreen(entity, 4))
         {
             if (entity->ext.minotaurAxe.dropped == 0)
                 parent->ext.minotaur.flags &= ~2;
@@ -470,8 +469,8 @@ void MinotaurAxe_Update(struct EwramData_EntityData *entity)
         angle -= ANGLE_90;
         dx = Cos(angle) << 4;
         dy = Sin(angle) << 4;
-        rx = (s16)rx + TO_PIXELS(dx);
-        ry = (s16)ry + TO_PIXELS(dy);
+        rx = (s16)rx + Q16_TO_INT(dx);
+        ry = (s16)ry + Q16_TO_INT(dy);
         hit = Collision_GetPushUp((s16)rx, (s16)ry + 10) << 16;
         if (hit == 0)
             break;
@@ -917,7 +916,7 @@ void AxeArmorAxe_Update(struct EwramData_EntityData *entity)
             Anim_Update(entity);
             entity->spriteLayer = 0x14;
             entity->scrollWithBg = 1;
-            entity->velX.whole = -0x28000;
+            entity->velX.whole = -Q16(2.5);
             entity->accelX.whole = 0x800;
             entity->ext.axeArmorAxe.spin = 0x800;
             if (entity->stage == 1)

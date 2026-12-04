@@ -92,7 +92,7 @@ void Nightmare_UpdateRun(struct EwramData_EntityData *entity)
             if (effect != NULL)
             {
                 effect->drawSkip = 1;
-                effect->velX.whole = 0x8000;
+                effect->velX.whole = Q16(0.5);
                 if (entity->flipX) effect->velX.whole = -effect->velX.whole;
             }
         }
@@ -137,10 +137,10 @@ s32 Nightmare_UpdateDeath(struct EwramData_EntityData *entity)
         }
         Anim_StartIndexed(entity, (u16)(entity->spawnParam0 + 2), 0, 0);
         entity->subState = NIGHTMARE_DEATH_FLY;
-        entity->velX.whole = -0x28000;
+        entity->velX.whole = -Q16(2.5);
         if (entity->flipX) entity->velX.whole = -entity->velX.whole;
-        entity->velY.whole = -0x28000;
-        entity->accelY.whole = 0x2000;
+        entity->velY.whole = -Q16(2.5);
+        entity->accelY.whole = Q16(0.125);
         entity->timer = 0;
         /* fall through */
     case NIGHTMARE_DEATH_FLY:

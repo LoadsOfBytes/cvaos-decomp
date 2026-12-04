@@ -467,8 +467,11 @@ struct EntityWorkRaw {
 #include "constants/anim_flags.h"
 #include "constants/enemy_ids.h"
 #include "constants/game_state_flags.h"
+#include "constants/input_overrides.h"
+#include "constants/status_effects.h"
 #include "constants/player_action_flags.h"
 #include "constants/soul_state_flags.h"
+#include "fixed_point.h"
 
 union EntityWork {
     struct EntityWorkRaw raw;
@@ -1322,7 +1325,7 @@ struct PlayerState {
  * save slot): equipment, inventories, level, HP/MP, stats, status effects,
  * button config and bestiary flags. */
 struct PlayerStatus {
-    /* 0x1325C */ u32 inputOverrides; /* bit 0 acts as Down held, bit 1 as attack pressed; cleared after the player update */
+    /* 0x1325C */ u32 inputOverrides; /* INPUT_OVERRIDE_* (constants/input_overrides.h): Down held, attack pressed; cleared after the player update */
     /* 0x13260 */ u32 soulStateFlags; /* active soul states SOUL_STATE_* (Player_TestSoulStateFlags) */
     /* 0x13264 */ u16 totalNbrSoulsCollected;
     /* 0x13266 */ u8 currentCharacter; // 0: Soma, >= 1: Julius 
@@ -1334,7 +1337,7 @@ struct PlayerStatus {
     /* 0x1326C */ u8 equippedArmor;
     /* 0x1326D */ u8 equippedAccessory;
     /* 0x1326E */ u8 pad_1326E[0x13270 - 0x1326E];
-    /* 0x13270 */ u16 statusEffects; /* bits 0..2: status effects set by Player_SetStatusEffects; bit 0 quarters STR/CON/INT, bit 2 petrified (double damage) */
+    /* 0x13270 */ u16 statusEffects; /* STATUS_EFFECT_* (constants/status_effects.h): poison, curse, petrify */
     /* 0x13272 */ s16 statusEffectTimers[2]; /* countdowns of effects 0 and 1; index 2 is petrifyCounter */
     /* 0x13276 */ s16 petrifyCounter; /* lowered by button presses; the stone breaks at 0 */
     /* 0x13278 */ u8 pad_13278[0x13279 - 0x13278];

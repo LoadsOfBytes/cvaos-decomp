@@ -196,7 +196,7 @@ void Altair_UpdateFlight(struct EwramData_EntityData *entity)
             Anim_StartIndexed(entity, 1, 0, 1);
             entity->ext.altair.flightPhase = 1;
         }
-        entity->velX.whole = 0xA000;
+        entity->velX.whole = Q16(0.625);
         entity->velY.whole = 0;
         if (!entity->flipX) entity->velX.whole = -entity->velX.whole;
         entity->timer = 0x30;
@@ -315,7 +315,7 @@ void Altair_UpdateDeath(struct EwramData_EntityData *entity)
         PlaySong(0x72);
         Anim_StartIndexed(entity, 3, 0, 1);
         entity->ext.altair.flightPhase = 3;
-        entity->velY.whole = 0xC000;
+        entity->velY.whole = Q16(0.75);
         entity->timer = 0x3F;
         entity->subState++;
         /* fall through */
@@ -381,7 +381,7 @@ void Altair_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
         entity->velX.whole = 0;
         entity->accelX.whole = 0;
         entity->velY.whole = 0;
-        entity->accelY.whole = 0x2000;
+        entity->accelY.whole = Q16(0.125);
     }
 }
 

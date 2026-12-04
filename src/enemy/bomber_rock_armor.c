@@ -116,8 +116,8 @@ void BomberArmorBomb_Update(struct EwramData_EntityData *entity)
         entity->posY.whole += -0x3A0000;
         if (entity->flipX)
             entity->ext.bomberArmorBomb.speed = -entity->ext.bomberArmorBomb.speed;
-        entity->velY.whole = -0x28000;
-        entity->accelY.whole = 0x2000;
+        entity->velY.whole = -Q16(2.5);
+        entity->accelY.whole = Q16(0.125);
         entity->attack += entity->attack >> 2;
         entity->scrollWithBg = 1;
         entity->state = BOMBER_ARMOR_BOMB_STATE_FLY;
@@ -210,12 +210,12 @@ void RockArmorRockPiece_Update(struct EwramData_EntityData *entity)
         }
         entity->posX.whole += entity->velX.whole;
         entity->posY.whole += entity->velY.whole;
-        entity->velY.whole += 0x4000;
+        entity->velY.whole += Q16(0.25);
         break;
     case ROCK_ARMOR_PIECE_STATE_LEAVE:
         entity->posX.whole += entity->velX.whole;
         entity->posY.whole += entity->velY.whole;
-        entity->velY.whole += 0x4000;
+        entity->velY.whole += Q16(0.25);
         break;
     }
     if (!Entity_IsInRect(entity, -16, -16, 0x110, 0xC0))
@@ -260,8 +260,8 @@ void RockArmorRock_Update(struct EwramData_EntityData *entity)
         entity->posY.whole += -0x3A0000;
         if (entity->flipX)
             entity->ext.rockArmorRock.speed = -entity->ext.rockArmorRock.speed;
-        entity->velY.whole = -0x20000;
-        entity->accelY.whole = 0x2000;
+        entity->velY.whole = -Q16(2);
+        entity->accelY.whole = Q16(0.125);
         entity->attack += entity->attack >> 2;
         entity->scrollWithBg = 1;
         entity->state = ROCK_ARMOR_ROCK_STATE_FLY;
@@ -440,7 +440,7 @@ s32 BomberRockArmor_UpdateDeath(struct EwramData_EntityData *entity)
     case 0:
         Anim_StartIndexed(entity, 2, 0, 0);
         entity->subState = 1;
-        entity->velY.whole = -0x280000;
+        entity->velY.whole = -Q16(40);
         entity->velX.whole = state;
         PlaySong(0x6F);
         break;
@@ -449,7 +449,7 @@ s32 BomberRockArmor_UpdateDeath(struct EwramData_EntityData *entity)
             s32 x, y;
             entity->timer++;
             y = entity->posY.whole + entity->velY.whole;
-            entity->velY.whole += 0x8000;
+            entity->velY.whole += Q16(0.5);
             entity->velX.whole += 0x5000;
             if (!(entity->timer & 3))
             {
@@ -461,8 +461,8 @@ s32 BomberRockArmor_UpdateDeath(struct EwramData_EntityData *entity)
                 effect = Effect_SpawnShared(x, y, 0xF, 7);
                 if (effect != NULL)
                 {
-                    effect->velY.whole = 0x8000;
-                    effect->accelY.whole = -0x2000;
+                    effect->velY.whole = Q16(0.5);
+                    effect->accelY.whole = -Q16(0.125);
                 }
             }
             if (!(entity->timer & 7))

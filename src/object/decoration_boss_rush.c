@@ -555,7 +555,7 @@ void WreckingBallTip_Update(struct EwramData_EntityData *entity)
         if (mode == 0)
         {
             if (PX < EX)
-                other->velX.whole = 0x8000;
+                other->velX.whole = Q16(0.5);
             other->accelX.whole += 0x300;
         }
         else if ((mode == 1 && PX < EX && IsNotFlippedX(PL) == mode) || (mode == 2 && PX > EX && !IsNotFlippedX(PL)))

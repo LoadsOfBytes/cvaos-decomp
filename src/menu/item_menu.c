@@ -7,6 +7,7 @@
 #include "structs/ewram.h"
 #include "structs/equipment_stats.h"
 #include "types.h"
+#include "gba.h"
 #include "player_core.h"
 #include "menu_entity.h"
 #include "blue_souls.h"
@@ -355,7 +356,7 @@ void ItemMenu_DrawList(struct PlayerStatus *stats, struct EwramData_EntityData *
             info = &sConsumableInfo[i];
             while (1)
             {
-                s32 v = *(vu16 *)0x04000006;
+                s32 v = READ_16(REG_VCOUNT);
                 if (v <= 0x40 || v >= limit)
                     break;
             }

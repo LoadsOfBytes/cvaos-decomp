@@ -90,7 +90,7 @@ void Slime_SpawnParticles(struct EwramData_EntityData *entity, s32 count, s32 vx
             child->posY.part16.integer = Pos_AddRandom(&entity->posY.part16.integer, RandomSigned(0x10));
             child->velX.whole = vx + RandomSigned(0x20000);
             child->velY.whole = RandomSigned(0x10000) + vy;
-            child->accelY.whole = 0x2000;
+            child->accelY.whole = Q16(0.125);
         }
         else return;
         index++;
@@ -529,7 +529,7 @@ void Slime_UpdateDetach(struct EwramData_EntityData *entity)
             break;
         }
         PlaySong(0x164);
-        entity->accelY.whole = 0x2000;
+        entity->accelY.whole = Q16(0.125);
         entity->subState = SLIME_DETACH_FALL;
         /* fall through */
     case SLIME_DETACH_FALL:
@@ -597,7 +597,7 @@ s32 Slime_UpdateDeath(struct EwramData_EntityData *entity)
         Anim_StartIndexed(entity, 0, 0, 1);
         if (entity->ext.slime.flags & 4)
         {
-            entity->accelY.whole = 0x2000;
+            entity->accelY.whole = Q16(0.125);
             entity->ext.slime.angle = 0;
         }
         entity->subState = SLIME_DEATH_SHRINK;

@@ -404,7 +404,7 @@ void Player_ApplyContactDamage(struct PlayerContactDamage *contactDamage)
     {
         damage = reduced >> 2;
     }
-    if (gEwramData->playerStatus.statusEffects & 4)
+    if (gEwramData->playerStatus.statusEffects & STATUS_EFFECT_PETRIFY)
     {
         damage *= 2;
     }
@@ -552,7 +552,7 @@ void Player_UpdateStatusAndRegen(struct EwramData_EntityData *entity)
         if (gEwramData->playerStatus.petrifyCounter <= 0)
         {
             gEwramData->playerStatus.petrifyCounter = 0;
-            gEwramData->playerStatus.statusEffects &= ~0x4;
+            gEwramData->playerStatus.statusEffects &= ~STATUS_EFFECT_PETRIFY;
             PlaySong(0xAF);
 
             for (i = 0; i < 4; i++)
@@ -570,7 +570,7 @@ void Player_UpdateStatusAndRegen(struct EwramData_EntityData *entity)
                     shard->velX.whole = -shard->velX.whole;
                 }
                 shard->velY.whole = RandomSigned(0x4000) - 0x20000;
-                shard->accelY.whole = 0x2000;
+                shard->accelY.whole = Q16(0.125);
             }
         }
     }
@@ -587,14 +587,14 @@ void Player_UpdateStatusAndRegen(struct EwramData_EntityData *entity)
         }
     }
 
-    if (gEwramData->playerStatus.statusEffects & 1)
+    if (gEwramData->playerStatus.statusEffects & STATUS_EFFECT_POISON)
     {
         gEwramData->playerState.currentStats[0] >>= 2;
         gEwramData->playerState.currentStats[1] >>= 2;
         gEwramData->playerState.currentStats[2] >>= 2;
     }
 
-    if (gEwramData->playerStatus.statusEffects & 2)
+    if (gEwramData->playerStatus.statusEffects & STATUS_EFFECT_CURSE)
     {
         if (!(gEwramData->playerStatus.statusEffectTimers[1] & 3))
         {
@@ -664,12 +664,12 @@ void PlayerStatusIcon_Update(struct EwramData_EntityData *entity)
             entity->spriteLayer = 0xD;
             entity->scrollWithBg = 1;
             entity->state = OBJ_STATE_ACTIVE;
-            entity->velX.whole = 0x01000000;
+            entity->velX.whole = Q16(256);
             /* fallthrough */
         case OBJ_STATE_ACTIVE:
             if (entity->velX.whole > 0)
             {
-                entity->velX.whole -= 0x80000;
+                entity->velX.whole -= Q16(8);
             }
             shake = entity->velX.whole;
             if (entity->timer & 1)
@@ -1539,7 +1539,7 @@ void WeaponGun_Update(struct EwramData_EntityData *entity)
             Hit_SetTimerOverride(index, (s32) attackerInfo->hitTimer);
 
             entity->drawFunc = WeaponGun_Draw;
-            entity->accelX.whole = 0x80000;
+            entity->accelX.whole = Q16(8);
             if (entity->flipX)
             {
                 /* Same flip block as the heavy weapons (angle and speed of the
@@ -2357,11 +2357,11 @@ void Skill_EvilButcher_Ripper_Use(struct EwramData_EntityData *entity)
             ObjAffine_Set(0, 0x10000, 0x10000, entity->flipX, 0, entity->affineIndex);
             if (entity->flipX)
             {
-                entity->velX.whole = -0x60000;
+                entity->velX.whole = -Q16(6);
             }
             else
             {
-                entity->velX.whole = 0x60000;
+                entity->velX.whole = Q16(6);
             }
             Hit_Enable(entity, 5, RedSoul_AnchorToHitTargetTimed, 0);
             HitBox_SetAttackRaw(entity, HITBOX(-1, -1, 2, 2));
@@ -2431,14 +2431,14 @@ void Skill_EvilButcher_Ripper_Use(struct EwramData_EntityData *entity)
                     }
                     if (entity->flipX)
                     {
-                        entity->velX.whole = 0x18000;
+                        entity->velX.whole = Q16(1.5);
                     }
                     else
                     {
-                        entity->velX.whole = -0x18000;
+                        entity->velX.whole = -Q16(1.5);
                     }
-                    entity->velY.whole = -0x20000;
-                    entity->accelY.whole = 0x2000;
+                    entity->velY.whole = -Q16(2);
+                    entity->accelY.whole = Q16(0.125);
                 }
 block_33:
                 if ((EntityIsOutsideScreen(entity, 4) != 0) || !(entity->roomActive))
@@ -2532,13 +2532,13 @@ void SkillBoomerangProjectileUpdate(struct EwramData_EntityData *entity)
             entity->state += 1;
             if (owner->flipX)
             {
-                entity->velX.whole = -0x34000;
+                entity->velX.whole = -Q16(3.25);
                 entity->accelX.whole = 0x1000;
                 entity->ext.skillBoomerang.spinDir = -1;
             }
             else
             {
-                entity->velX.whole = 0x34000;
+                entity->velX.whole = Q16(3.25);
                 entity->accelX.whole = -0x1000;
                 entity->ext.skillBoomerang.spinDir = 1;
             }
@@ -2549,11 +2549,11 @@ void SkillBoomerangProjectileUpdate(struct EwramData_EntityData *entity)
             /* fallthrough */
         case SKILL_STATE_ACTIVE:
             entity->posX.whole += entity->velX.whole;
-            if ((entity->accelX.whole < 0) && (entity->velX.whole > -0x80000))
+            if ((entity->accelX.whole < 0) && (entity->velX.whole > -Q16(8)))
             {
                 entity->velX.whole += entity->accelX.whole;
             }
-            else if ((entity->accelX.whole > 0) && (entity->velX.whole < 0x80000))
+            else if ((entity->accelX.whole > 0) && (entity->velX.whole < Q16(8)))
             {
                 entity->velX.whole += entity->accelX.whole;
             }
@@ -2689,13 +2689,13 @@ void SkillAxeArmorUse(struct EwramData_EntityData *entity)
             entity->state += 1;
             if (owner->flipX)
             {
-                entity->velX.whole = -0x34000;
+                entity->velX.whole = -Q16(3.25);
                 entity->accelX.whole = 0x1000;
                 entity->ext.skillBoomerang.spinDir = -1;
             }
             else
             {
-                entity->velX.whole = 0x34000;
+                entity->velX.whole = Q16(3.25);
                 entity->accelX.whole = -0x1000;
                 entity->ext.skillBoomerang.spinDir = 1;
             }
@@ -2726,11 +2726,11 @@ void SkillAxeArmorUse(struct EwramData_EntityData *entity)
             /* fallthrough */
         case SKILL_STATE_ACTIVE:
             entity->posX.whole += entity->velX.whole;
-            if ((entity->accelX.whole < 0) && (entity->velX.whole > -0x80000))
+            if ((entity->accelX.whole < 0) && (entity->velX.whole > -Q16(8)))
             {
                 entity->velX.whole = entity->velX.whole + entity->accelX.whole;
             }
-            else if ((entity->accelX.whole > 0) && (entity->velX.whole < 0x80000))
+            else if ((entity->accelX.whole > 0) && (entity->velX.whole < Q16(8)))
             {
                 entity->velX.whole = entity->velX.whole + entity->accelX.whole;
             }
@@ -3267,13 +3267,13 @@ void SkillKillerDollUse(struct EwramData_EntityData *entity)
             gEwramData->playerState.nbrActiveRedSoulEntities += 1;
             gEwramData->playerState.enemyTarget = entity;
             Entity_PlaceRelativeToWide(entity, anchor, 8, -0x10);
-            entity->velX.whole = 0x18000;
+            entity->velX.whole = Q16(1.5);
             if (entity->flipX)
             {
                 entity->velX.whole = -entity->velX.whole;
             }
 
-            entity->velY.whole = -0x28000;
+            entity->velY.whole = -Q16(2.5);
             entity->timer = 0xB4;
             entity->state += 1;
             /* fallthrough */
@@ -3283,9 +3283,9 @@ void SkillKillerDollUse(struct EwramData_EntityData *entity)
             roomX = GetEntityRoomXPositionInteger(entity);
             roomY = GetEntityRoomYPositionInteger(entity);
             entity->velY.whole = entity->velY.whole + 0x2000;
-            if (entity->velY.whole > 0x80000)
+            if (entity->velY.whole > Q16(8))
             {
-                entity->velY.whole = 0x80000;
+                entity->velY.whole = Q16(8);
             }
 
             if (entity->velY.whole >= 0)

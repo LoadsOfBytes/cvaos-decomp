@@ -230,7 +230,7 @@ void DebugHitTestCursor_Update(struct EwramData_EntityData *entity)
             entity->posX.part16.integer = 0x64;
             entity->posY.part16.integer = 0x90;
             entity->scrollWithBg = 1;
-            entity->velX.whole = 0x18000;
+            entity->velX.whole = Q16(1.5);
             entity->velY.whole = 0;
             entity->state += 1;
             entity->spriteLayer = 0x10;
@@ -489,7 +489,7 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
             entity->posX.part16.integer = 0x64;
             entity->posY.part16.integer = 0x90;
             entity->scrollWithBg = 1;
-            entity->velX.whole = 0x18000;
+            entity->velX.whole = Q16(1.5);
             entity->velY.whole = 0;
             entity->state += 1;
             entity->spriteLayer = 0x10;
@@ -519,14 +519,14 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
                 if ((entity->ext.debugWalker.airState == 1) && (gEwramData->inputData.playerNewInput & 1))
                 {
                     entity->ext.debugWalker.airState = 2;
-                    entity->velY.whole = -0x40000;
+                    entity->velY.whole = -Q16(4);
                     entity->accelY.whole = 0;           
                 }
             }
             if ((gEwramData->inputData.playerNewInput & 1) && (gEwramData->inputData.playerHeldInput & KEY_UP))
             {
                 entity->ext.debugWalker.airState = 1;
-                entity->velY.whole = -0xA0000;
+                entity->velY.whole = -Q16(10);
                 entity->accelY.whole = 0;
             }
 
@@ -546,7 +546,7 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
                     if (gEwramData->inputData.playerNewInput & 1)
                     {
                         entity->ext.debugWalker.airState = 1;
-                        entity->velY.whole = -0x52000;
+                        entity->velY.whole = -Q16(5.125);
                         entity->accelY.whole = 0;
                     }
                     if (entity->ext.debugWalker.airState == 0)
@@ -567,19 +567,19 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
                 }
             }
 
-            if (entity->velY.whole < -0x4000)
+            if (entity->velY.whole < -Q16(0.25))
             {
                 if (!(gEwramData->inputData.playerHeldInput & 1))
                 {
-                    entity->velY.whole = -0x4000;
-                    entity->accelY.whole = -0x2000;
+                    entity->velY.whole = -Q16(0.25);
+                    entity->accelY.whole = -Q16(0.125);
                 }
             }
-            if (entity->velY.whole < 0x2000)
+            if (entity->velY.whole < Q16(0.125))
             {
-                entity->velY.whole += 0x2000;
+                entity->velY.whole += Q16(0.125);
             }
-            if (entity->velY.whole > -0x20000 && entity->velY.whole < 0x2000)
+            if (entity->velY.whole > -Q16(2) && entity->velY.whole < Q16(0.125))
             {
                 if (gEwramData->inputData.playerHeldInput & 1)
                 {
@@ -591,7 +591,7 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
                 }
             }
 
-            entity->velY.whole += 0x2000;
+            entity->velY.whole += Q16(0.125);
             if (entity->velY.whole > 0)
             {
                 entity->velY.whole += entity->accelY.whole;
@@ -601,9 +601,9 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
                     entity->accelY.whole = 0x1000;
                 }
             }
-            if (entity->velY.whole > 0x80000)
+            if (entity->velY.whole > Q16(8))
             {
-                entity->velY.whole = 0x80000;
+                entity->velY.whole = Q16(8);
             }
             entity->posY.whole += entity->velY.whole;
 
@@ -693,11 +693,11 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
 
     if (gEwramData->inputData.playerHeldInput & KEY_R)
     {
-        entity->velX.whole = 0x40000;
+        entity->velX.whole = Q16(4);
     }
     else
     {
-        entity->velX.whole = 0x18000;
+        entity->velX.whole = Q16(1.5);
     }
 
     entity->timer += 1;
@@ -828,7 +828,7 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
             entity->posX.part16.integer = 0x64;
             entity->posY.part16.integer = 0x80;
             entity->scrollWithBg = 1;
-            entity->velX.whole = 0x18000;
+            entity->velX.whole = Q16(1.5);
             entity->velY.whole = 0;
             entity->state += 1;
             entity->spriteLayer = 0x10;
@@ -862,14 +862,14 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
                 if ((entity->ext.debugWalker.airState == 1) && (gEwramData->inputData.playerNewInput & 1))
                 {
                     entity->ext.debugWalker.airState = 2;
-                    entity->velY.whole = -0x40000;
+                    entity->velY.whole = -Q16(4);
                     entity->accelY.whole = 0;
                 }
             }
             if ((gEwramData->inputData.playerNewInput & 1) && (gEwramData->inputData.playerHeldInput & KEY_DOWN))
             {
                 entity->ext.debugWalker.airState = 1;
-                entity->velY.whole = -0xA0000;
+                entity->velY.whole = -Q16(10);
                 entity->accelY.whole = 0;
             }
             
@@ -889,7 +889,7 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
                     if (gEwramData->inputData.playerNewInput & 1)
                     {
                         entity->ext.debugWalker.airState = 1;
-                        entity->velY.whole = -0x52000;
+                        entity->velY.whole = -Q16(5.125);
                         entity->accelY.whole = 0;
                     }
                     if (entity->ext.debugWalker.airState == 0)
@@ -918,19 +918,19 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
                 }
             }
 
-            if (entity->velY.whole < -0x4000)
+            if (entity->velY.whole < -Q16(0.25))
             {
                 if (!(gEwramData->inputData.playerHeldInput & 1))
                 {
-                    entity->velY.whole = -0x4000;
-                    entity->accelY.whole = -0x2000;
+                    entity->velY.whole = -Q16(0.25);
+                    entity->accelY.whole = -Q16(0.125);
                 }
             }
-            if (entity->velY.whole < 0x2000)
+            if (entity->velY.whole < Q16(0.125))
             {
-                entity->velY.whole += 0x2000;
+                entity->velY.whole += Q16(0.125);
             }
-            if (entity->velY.whole > -0x20000 && entity->velY.whole < 0x2000)
+            if (entity->velY.whole > -Q16(2) && entity->velY.whole < Q16(0.125))
             {
                 if (gEwramData->inputData.playerHeldInput & 1)
                 {
@@ -942,7 +942,7 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
                 }
             }
 
-            entity->velY.whole += 0x2000;
+            entity->velY.whole += Q16(0.125);
             if (entity->velY.whole > 0)
             {
                 entity->velY.whole += entity->accelY.whole;
@@ -952,9 +952,9 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
                     entity->accelY.whole = 0x1000;
                 }
             }
-            if (entity->velY.whole > 0x80000)
+            if (entity->velY.whole > Q16(8))
             {
-                entity->velY.whole = 0x80000;
+                entity->velY.whole = Q16(8);
             }
             entity->posY.whole -= entity->velY.whole;
 
@@ -1034,11 +1034,11 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
 
     if (gEwramData->inputData.playerHeldInput & KEY_R)
     {
-        entity->velX.whole = 0x40000;
+        entity->velX.whole = Q16(4);
     }
     else
     {
-        entity->velX.whole = 0x18000;
+        entity->velX.whole = Q16(1.5);
     }
 
     entity->timer += 1;

@@ -1487,9 +1487,9 @@ void BigGolem_AttachPartAbsolute(struct EwramData_EntityData *entity, s32 partIn
     }
     dx = parts[partIndex].offsetX - parts[anchorIndex].offsetX;
     dy = parts[partIndex].offsetY - parts[anchorIndex].offsetY;
-    angle = ArcTan2(dx < 0 ? -(-dx >> 16) : dx >> 16, dy < 0 ? -(-dy >> 16) : dy >> 16);
+    angle = ArcTan2(Q16_TO_INT(dx), Q16_TO_INT(dy));
     anglePart = (struct BigGolemPart *)(partIndex * sizeof(struct BigGolemPart) + (u32)parts);
-    anglePart->swingAngle = baseAngle = (u16)angle + 0x10000;
+    anglePart->swingAngle = baseAngle = (u16)angle + ANGLE_360;
     if ((angleSpec < 0 ? -angleSpec : angleSpec) > 0xFFFF)
     {
         if (entity->flipX)
@@ -1557,9 +1557,9 @@ void BigGolem_AttachPart(struct EwramData_EntityData *entity, s32 partIndex, s32
     }
     dx = parts[partIndex].offsetX - parts[anchorIndex].offsetX;
     dy = parts[partIndex].offsetY - parts[anchorIndex].offsetY;
-    angle = ArcTan2(dx < 0 ? -(-dx >> 16) : dx >> 16, dy < 0 ? -(-dy >> 16) : dy >> 16);
+    angle = ArcTan2(Q16_TO_INT(dx), Q16_TO_INT(dy));
     anglePart = (struct BigGolemPart *)(partIndex * sizeof(struct BigGolemPart) + (u32)parts);
-    anglePart->swingAngle = baseAngle = (u16)angle + 0x10000;
+    anglePart->swingAngle = baseAngle = (u16)angle + ANGLE_360;
     if ((angleSpec < 0 ? -angleSpec : angleSpec) > 0xFFFF)
     {
         if (entity->flipX)
@@ -1639,7 +1639,6 @@ void BigGolemPart_OnContact(struct EwramData_EntityData *entity)
 }
 
 /* Big Golem part update: joint following, weapon collision and death motion. */
-#define FIX_INT(v) ((v) < 0 ? -(-(v) >> 16) : (v) >> 16)
 #define HAS_SPRITE(e) (e->ext.jointPart.index == 2 || e->ext.jointPart.index == 4 || e->ext.jointPart.index == 5 || e->ext.jointPart.index == 8 || e->ext.jointPart.index == 12 || e->ext.jointPart.index == 13)
 #define HAD_SPRITE(e) (e->ext.jointPart.index == 2 || e->ext.jointPart.index == 5 || e->ext.jointPart.index == 8 || e->ext.jointPart.index == 11 || e->ext.jointPart.index == 12 || e->ext.jointPart.index == 13)
 
@@ -1682,7 +1681,7 @@ void BigGolemPart_Update(struct EwramData_EntityData *entity)
                 x -= parts[entity->ext.jointPart.index].offsetX;
                 y = parts[entity->ext.jointPart.anchor].offsetY;
                 y -= parts[entity->ext.jointPart.index].offsetY;
-                angle = ArcTan2(FIX_INT(x), FIX_INT(y));
+                angle = ArcTan2(Q16_TO_INT(x), Q16_TO_INT(y));
                 if (entity->ext.jointPart.index == 4)
                 {
                     if (entity->flipX)
@@ -1725,8 +1724,8 @@ void BigGolemPart_Update(struct EwramData_EntityData *entity)
                         x = Sin(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_180);
                         y = Cos(parts[entity->ext.jointPart.index].rotationAngle);
                     }
-                    box.x = FIX_INT(size * x) - 10;
-                    box.y = FIX_INT(size * y) - 10;
+                    box.x = Q16_TO_INT(size * x) - 10;
+                    box.y = Q16_TO_INT(size * y) - 10;
                     box.w = 20;
                     box.h = 20;
                     HitBox_SetAttack(entity, &box);
@@ -1775,8 +1774,8 @@ void BigGolemPart_Update(struct EwramData_EntityData *entity)
                         x = Sin(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_180);
                         y = Cos(parts[entity->ext.jointPart.index].rotationAngle);
                     }
-                    box.x = FIX_INT(size * x) - 9;
-                    box.y = FIX_INT(size * y) - 9;
+                    box.x = Q16_TO_INT(size * x) - 9;
+                    box.y = Q16_TO_INT(size * y) - 9;
                     box.w = 18;
                     box.h = 18;
                     HitBox_SetAttack(entity, &box);
@@ -1875,7 +1874,7 @@ void BigGolem_SpawnRock(struct EwramData_EntityData *parent, s32 x, s32 y, s32 v
         shot->posY.whole = y;
         shot->velX.whole = vx;
         shot->velY.whole = vy;
-        shot->accelY.whole = 0x2000;
+        shot->accelY.whole = Q16(0.125);
         shot->flipX = parent->flipX;
         shot->attack = parent->attack;
     }

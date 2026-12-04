@@ -95,7 +95,7 @@ void Gargoyle_UpdateFly(struct EwramData_EntityData *entity)
     {
     case GARGOYLE_FLY_START:
         entity->flipX = Entity_IsTargetRight(entity);
-        entity->velX.whole = entity->flipX ? 0x8000 : -0x8000;
+        entity->velX.whole = entity->flipX ? Q16(0.5) : -Q16(0.5);
         entity->velY.whole = 0;
         ACCEL(entity) = 0x1000;
         MAX_SPEED(entity) = 0x10000;

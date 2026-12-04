@@ -31,7 +31,6 @@ void Golem_UpdateAttack(struct EwramData_EntityData *entity);
 void Golem_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
 
 
-#define TO_PIXELS(d) ((d) < 0 ? -(-(d) >> 16) : (d) >> 16)
 
 extern void *memcpy(void *dst, const void *src, unsigned long size);
 
@@ -175,10 +174,10 @@ void EnemyGolemUpdate(struct EwramData_EntityData *entity)
     }
     parts = (s32 *)entity->ext.golem.parts;
     if (entity->flipX)
-        box.x = -TO_PIXELS(parts[4 * 8]) - 8;
+        box.x = -Q16_TO_INT(parts[4 * 8]) - 8;
     else
-        box.x = TO_PIXELS(parts[4 * 8]) - 8;
-    box.y = TO_PIXELS(parts[4 * 8 + 1]) - 8;
+        box.x = Q16_TO_INT(parts[4 * 8]) - 8;
+    box.y = Q16_TO_INT(parts[4 * 8 + 1]) - 8;
     box.w = 0x10;
     box.h = box.y < 0 ? -box.y : box.y;
     HitBox_SetAttack(entity, &box);
@@ -437,7 +436,7 @@ void Golem_UpdateMovement(struct EwramData_EntityData *entity)
     case GOLEM_MOVEMENT_WAIT_FOR_TARGET:
         Golem_FaceTarget(entity);
         entity->velX.whole = 0;
-        entity->velY.whole = 0x10000;
+        entity->velY.whole = Q16(1);
         entity->accelY.whole = 0x2800;
         Entity_MoveWithCollisionDefault(entity, 0x10000, -0x300000);
         if (!Target_IsInRect((s16)(entity->posX.part16.integer - 0x50), (s16)(entity->posY.part16.integer - 0x50), 0xA0, 0xA0)
@@ -447,7 +446,7 @@ void Golem_UpdateMovement(struct EwramData_EntityData *entity)
         entity->timer = hopTimes[entity->ext.golem.variant];
         entity->ext.joint.pose = 2;
         GOLEM_HOP_SPEED(entity)
-        entity->velY.whole = 0x10000;
+        entity->velY.whole = Q16(1);
         entity->accelY.whole = 0x2800;
         break;
     case GOLEM_MOVEMENT_LAND_RIGHT:
@@ -508,7 +507,7 @@ void Golem_UpdateMovement(struct EwramData_EntityData *entity)
         GOLEM_WAIT(entity->subState = GOLEM_MOVEMENT_HOP_RIGHT, 1, 7, 3)
     case GOLEM_MOVEMENT_STARTUP:
         Golem_FaceTarget(entity);
-        entity->velY.whole = 0x10000;
+        entity->velY.whole = Q16(1);
         entity->accelY.whole = 0x2800;
         Entity_MoveWithCollisionDefault(entity, 0x10000, -0x300000);
         if (!Target_IsInRect((s16)(entity->posX.part16.integer - 0x50), (s16)(entity->posY.part16.integer - 0x50), 0xA0, 0xA0)
@@ -588,7 +587,7 @@ void Golem_UpdateMovement(struct EwramData_EntityData *entity)
     case GOLEM_MOVEMENT_IDLE:
         Golem_FaceTarget(entity);
         entity->velX.whole = 0;
-        entity->velY.whole = 0x10000;
+        entity->velY.whole = Q16(1);
         entity->accelY.whole = 0x2800;
         Entity_MoveWithCollisionDefault(entity, 0x10000, -0x300000);
         if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x50), (s16)(entity->posY.part16.integer - 0x50), 0xA0, 0xA0)
@@ -599,7 +598,7 @@ void Golem_UpdateMovement(struct EwramData_EntityData *entity)
             entity->ext.joint.pose = 2;
             GOLEM_HOP_SPEED(entity)
         hop:
-            entity->velY.whole = 0x10000;
+            entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x2800;
             break;
         }
@@ -612,7 +611,7 @@ void Golem_UpdateMovement(struct EwramData_EntityData *entity)
     case GOLEM_MOVEMENT_IDLE_PAUSE:
         Golem_FaceTarget(entity);
         entity->velX.whole = 0;
-        entity->velY.whole = 0x10000;
+        entity->velY.whole = Q16(1);
         entity->accelY.whole = 0x2800;
         Entity_MoveWithCollisionDefault(entity, 0x10000, -0x300000);
         if (entity->timer++ > 0x13)
@@ -1234,9 +1233,9 @@ void Golem_AttachPart(struct EwramData_EntityData *entity, s32 partIndex, s32 an
     }
     dx = parts[partIndex].offsetX - parts[anchorIndex].offsetX;
     dy = parts[partIndex].offsetY - parts[anchorIndex].offsetY;
-    angle = ArcTan2(dx < 0 ? -(-dx >> 16) : dx >> 16, dy < 0 ? -(-dy >> 16) : dy >> 16);
+    angle = ArcTan2(Q16_TO_INT(dx), Q16_TO_INT(dy));
     anglePart = (struct GolemPart *)(partIndex * sizeof(struct GolemPart) + (u32)parts);
-    anglePart->swingAngle = baseAngle = (u16)angle + 0x10000;
+    anglePart->swingAngle = baseAngle = (u16)angle + ANGLE_360;
     if (angleSpec > 0xFFFF)
     {
         if (entity->flipX)
@@ -1391,7 +1390,7 @@ void GolemSegment_Update(struct EwramData_EntityData *entity)
                 dx -= parts[entity->ext.jointPart.index].offsetX;
                 dy = parts[entity->ext.jointPart.anchor].offsetY;
                 dy -= parts[entity->ext.jointPart.index].offsetY;
-                ANGLE(entity) = ArcTan2(TO_PIXELS(dx), TO_PIXELS(dy)) - 0x4000;
+                ANGLE(entity) = ArcTan2(Q16_TO_INT(dx), Q16_TO_INT(dy)) - 0x4000;
             }
             else
                 /* This branch implies owner GOLEM_STATE_MOVEMENT; reuse that known zero. */
@@ -1423,10 +1422,10 @@ void GolemSegment_Update(struct EwramData_EntityData *entity)
             dx = Sin(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_180);
             dy = Cos(parts[entity->ext.jointPart.index].rotationAngle);
             if (entity->flipX)
-                box.x = -(TO_PIXELS(dx << 4) + 4);
+                box.x = -(Q16_TO_INT(dx << 4) + 4);
             else
-                box.x = TO_PIXELS(dx << 4) - 4;
-            box.y = TO_PIXELS(dy << 4) - 4;
+                box.x = Q16_TO_INT(dx << 4) - 4;
+            box.y = Q16_TO_INT(dy << 4) - 4;
             box.w = 8;
             box.h = 8;
             HitBox_SetAttack(entity, &box);
@@ -1502,7 +1501,7 @@ void Golem_ThrowDebris(struct EwramData_EntityData *owner, s32 x, s32 y, s32 vx,
     debris->posY.whole = y;
     debris->velX.whole = vx;
     debris->velY.whole = vy;
-    debris->accelY.whole = 0x2000;
+    debris->accelY.whole = Q16(0.125);
     debris->flipX = owner->flipX;
     debris->attack = owner->attack;
 }

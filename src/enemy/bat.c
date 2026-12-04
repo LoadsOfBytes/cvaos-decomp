@@ -146,8 +146,8 @@ void Bat_UpdateFlight(struct EwramData_EntityData *entity)
         {
         case 0:
             if (entity->animScriptIndex != 2) Anim_StartIndexed(entity, 2, 0, 1);
-            entity->velX.whole = 0x8000;
-            entity->velY.whole = 0x2000;
+            entity->velX.whole = Q16(0.5);
+            entity->velY.whole = Q16(0.125);
             Entity_FaceTarget(entity);
             Entity_SetVelocityXFromFacing(entity, entity->velX.whole);
             entity->velX.whole = -entity->velX.whole;
@@ -167,8 +167,8 @@ void Bat_UpdateFlight(struct EwramData_EntityData *entity)
         switch (entity->stage)
         {
         case 0:
-            entity->velX.whole = 0x6000;
-            entity->velY.whole = 0x6000;
+            entity->velX.whole = Q16(0.375);
+            entity->velY.whole = Q16(0.375);
             Entity_SetVelocityXFromFacing(entity, 0x6000);
             entity->stage++;
             /* fall through */
@@ -188,7 +188,7 @@ void Bat_UpdateFlight(struct EwramData_EntityData *entity)
         switch (entity->stage)
         {
         case 0:
-            entity->velX.whole = 0xC000;
+            entity->velX.whole = Q16(0.75);
             entity->velY.whole = 0x200;
             entity->accelX.whole = 0x50;
             entity->accelY.whole = 0x25;
@@ -230,7 +230,7 @@ void Bat_UpdateDeath(struct EwramData_EntityData *entity)
         Anim_StartIndexed(entity, 2, 0, 1);
         entity->animStep = 2;
         Anim_Update(entity);
-        entity->velY.whole = 0x8000;
+        entity->velY.whole = Q16(0.5);
         entity->flipY = 1;
         entity->palette = entity->basePalette;
         entity->timer = 0x40;

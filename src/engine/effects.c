@@ -67,7 +67,7 @@ void Effect_UpdateTimedDoubleParticle(struct EwramData_EntityData *entity)
         entity->ext.particlePair.offsetY = ((RandomNumberGenerator() & 0x1F) << 16) - 0x100000;
         entity->drawFunc = Effect_DrawAtOffsetPair;
         entity->animFrame = info->frame;
-        entity->velY.whole = -0x10000;
+        entity->velY.whole = -Q16(1);
         entity->timer = info->life;
         entity->state = OBJ_STATE_ACTIVE;
         entity->scrollWithBg = 1;

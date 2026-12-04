@@ -35,7 +35,6 @@ void GreatArmor_UpdateWalk(struct EwramData_EntityData *);
 void GreatArmor_UpdateAttack(struct EwramData_EntityData *);
 
 
-#define TO_PIXELS(d) ((d) < 0 ? -(-(d) >> 16) : (d) >> 16)
 /* set by the AI when the shield arm (part 4) is up: makes box 2 harmless */
 
 extern void *memcpy(void *dst, const void *src, unsigned long size);
@@ -116,10 +115,10 @@ void EnemyGreatArmorUpdate(struct EwramData_EntityData *entity)
     }
     parts = (s32 *)entity->ext.greatArmor.parts;
     if (entity->flipX)
-        box.x = -TO_PIXELS(parts[4 * 10 + 0]) - 8;
+        box.x = -Q16_TO_INT(parts[4 * 10 + 0]) - 8;
     else
-        box.x = TO_PIXELS(parts[4 * 10 + 0]) - 8;
-    box.y = TO_PIXELS(parts[4 * 10 + 1]) - 8;
+        box.x = Q16_TO_INT(parts[4 * 10 + 0]) - 8;
+    box.y = Q16_TO_INT(parts[4 * 10 + 1]) - 8;
     box.w = 0x18;
     box.h = box.y < 0 ? -box.y : box.y;
     if (!gEwramData->gameState.bestiaryPreview)
@@ -333,7 +332,7 @@ void EnemyGreatArmorCreate(struct EwramData_EntityData *entity)
     GreatArmor_AttachPartSetAngle(entity, 10, 11, B, 0x80000);
 #define POSE3(A) POSE(A,A)
 #define VELX() if (entity->flipX) entity->velX.whole = 0x140000 / (TIMER * 2); else entity->velX.whole = -0x140000 / (TIMER * 2);
-#define LAND() entity->velY.whole = 0x10000; entity->accelY.whole = 0x2800;
+#define LAND() entity->velY.whole = Q16(1); entity->accelY.whole = 0x2800;
 #define PROBE(D) Tile_Classify(camera->xPos.part16.integer + entity->posX.part16.integer + (D), camera->yPos.part16.integer + entity->posY.part16.integer)
 #define NEAR(N) (Abs((s16)Target_GetPixelX(entity) - (s16)entity->posX.part16.integer) <= (N))
 #define SHAKE() if (TIMER >= t1[VARIANT] - 10 && !(TIMER & 3)) ScreenShake_RequestOffset(0, 0, 1);
@@ -1016,9 +1015,9 @@ void GreatArmor_AttachPartSetAngle(struct EwramData_EntityData *entity, s32 part
     }
     dx = parts[partIndex].offsetX - parts[anchorIndex].offsetX;
     dy = parts[partIndex].offsetY - parts[anchorIndex].offsetY;
-    angle = ArcTan2(dx < 0 ? -(-dx >> 16) : dx >> 16, dy < 0 ? -(-dy >> 16) : dy >> 16);
+    angle = ArcTan2(Q16_TO_INT(dx), Q16_TO_INT(dy));
     anglePart = (struct GreatArmorPart *)(partIndex * sizeof(struct GreatArmorPart) + (u32)parts);
-    anglePart->swingAngle = baseAngle = (u16)angle + 0x10000;
+    anglePart->swingAngle = baseAngle = (u16)angle + ANGLE_360;
     if ((angleSpec < 0 ? -angleSpec : angleSpec) > 0xFFFF)
     {
         if (entity->flipX)
@@ -1075,9 +1074,9 @@ void GreatArmor_AttachPart(struct EwramData_EntityData *entity, s32 partIndex, s
     }
     dx = parts[partIndex].offsetX - parts[anchorIndex].offsetX;
     dy = parts[partIndex].offsetY - parts[anchorIndex].offsetY;
-    angle = ArcTan2(dx < 0 ? -(-dx >> 16) : dx >> 16, dy < 0 ? -(-dy >> 16) : dy >> 16);
+    angle = ArcTan2(Q16_TO_INT(dx), Q16_TO_INT(dy));
     anglePart = (struct GreatArmorPart *)(partIndex * sizeof(struct GreatArmorPart) + (u32)parts);
-    anglePart->swingAngle = baseAngle = (u16)angle + 0x10000;
+    anglePart->swingAngle = baseAngle = (u16)angle + ANGLE_360;
     if ((angleSpec < 0 ? -angleSpec : angleSpec) > 0xFFFF)
     {
         if (entity->flipX)
@@ -1158,7 +1157,6 @@ void GreatArmor_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
 }
 
 /* Great Armor part update: joint following, weapon collision and death motion. */
-#define FIX_INT(v) ((v) < 0 ? -(-(v) >> 16) : (v) >> 16)
 #define HAS_SPRITE(e) (e->ext.jointPart.index == 2 || e->ext.jointPart.index == 5 || e->ext.jointPart.index == 8 || e->ext.jointPart.index == 11 || e->ext.jointPart.index == 12 || e->ext.jointPart.index == 13)
 
 /**
@@ -1196,7 +1194,7 @@ void GreatArmorPart_Update(struct EwramData_EntityData *entity)
                 /* Keep both coordinate loads separate for matching agbcc allocation. */
                 y = parts[entity->ext.jointPart.anchor].offsetY;
                 y -= parts[entity->ext.jointPart.index].offsetY;
-                entity->velX.whole = ArcTan2(FIX_INT(x), FIX_INT(y)) - 0x4000;
+                entity->velX.whole = ArcTan2(Q16_TO_INT(x), Q16_TO_INT(y)) - 0x4000;
             }
             else if (entity->ext.jointPart.index == 5 || entity->ext.jointPart.index == 12 || entity->ext.jointPart.index == 13)
                 entity->velX.whole = parts[entity->ext.jointPart.index].rotationAngle;
@@ -1233,15 +1231,15 @@ void GreatArmorPart_Update(struct EwramData_EntityData *entity)
                     }
                     if ((entity->timer & 3) == 0)
                     {
-                        box.x = FIX_INT(size * x) - 6;
-                        box.y = FIX_INT(size * y) - 6;
+                        box.x = Q16_TO_INT(size * x) - 6;
+                        box.y = Q16_TO_INT(size * y) - 6;
                         box.w = 12;
                         box.h = 16;
                     }
                     else
                     {
-                        box.x = FIX_INT(size * x) - 4;
-                        box.y = FIX_INT(size * y) - 4;
+                        box.x = Q16_TO_INT(size * x) - 4;
+                        box.y = Q16_TO_INT(size * y) - 4;
                         box.w = 8;
                         box.h = 8;
                     }
@@ -1341,9 +1339,9 @@ void GreatArmor_SpawnShockwave(struct EwramData_EntityData *owner, s32 dx, s32 d
         entity->scrollWithBg = 1;
         entity->drawFunc = Sprite_DrawEntity;
         entity->flipX = owner->flipX;
-        if (entity->flipX) entity->velX.whole = 0x38000;
-        else entity->velX.whole = -0x38000;
-        entity->velY.whole = 0x40000;
+        if (entity->flipX) entity->velX.whole = Q16(3.5);
+        else entity->velX.whole = -Q16(3.5);
+        entity->velY.whole = Q16(4);
         entity->accelY.whole = 0x2800;
     }
 }

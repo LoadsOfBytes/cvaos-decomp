@@ -365,7 +365,7 @@ void Effect_UpdateFallingDebris(struct EwramData_EntityData *entity)
         case 1:
             entity->posX.whole += entity->velX.whole;
             entity->posY.whole += entity->velY.whole;
-            entity->velY.whole += 0x2000;
+            entity->velY.whole += Q16(0.125);
             break;
     }
 
@@ -673,8 +673,8 @@ void PushBlock_Update(struct EwramData_EntityData *block)
     }
 
     block->velY.whole += block->accelY.whole;
-    if (block->velY.whole > 0x60000)
-        block->velY.whole = 0x60000;
+    if (block->velY.whole > Q16(6))
+        block->velY.whole = Q16(6);
     block->posY.whole += block->velY.whole;
 
     if (block->ext.pushBlock.flags & 1)
@@ -752,7 +752,7 @@ void PushBlock_Update(struct EwramData_EntityData *block)
 
     if (falling)
     {
-        block->accelY.whole = 0x2000;
+        block->accelY.whole = Q16(0.125);
         block->ext.pushBlock.flags |= 8;
     }
     else

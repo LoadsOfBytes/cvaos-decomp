@@ -167,7 +167,7 @@ void KillerDoll_UpdateActive(struct EwramData_EntityData *entity)
             if (entity->animDone)
             {
                 ANIM(entity, 2, 0);
-                entity->velY.whole = -0x4000;
+                entity->velY.whole = -Q16(0.25);
                 entity->timer = 0;
                 entity->subState++;
             }
@@ -194,7 +194,7 @@ void KillerDoll_UpdateActive(struct EwramData_EntityData *entity)
                     {
                         Entity_FaceTarget(entity);
                         entity->flipX = 1 - entity->flipX;
-                        entity->velX.whole = 0x4000;
+                        entity->velX.whole = Q16(0.25);
                         if (Entity_GetTargetDistanceX(entity) < 0)
                             entity->velX.whole = -entity->velX.whole;
                     }
@@ -255,7 +255,7 @@ void KillerDoll_UpdateActive(struct EwramData_EntityData *entity)
                     ANIM(entity, 5, 0);
                     angle = Entity_GetTargetAngleAbove16(entity);
                     entity->velX.whole = FixedMultiply(Sin(angle + 0x14000), 0x10000);
-                    entity->velY.whole = FixedMultiply(Sin(angle + 0x10000), 0x10000);
+                    entity->velY.whole = FixedMultiply(Sin(angle + ANGLE_360), 0x10000);
                     entity->timer = ABS((Target_GetX(entity) - entity->posX.whole) / entity->velX.whole);
                     entity->stage++;
                 }

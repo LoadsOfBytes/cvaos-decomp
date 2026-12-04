@@ -17,9 +17,11 @@ s32 Sin(s32 angle);
 #define ANGLE_225 0xA000
 #define ANGLE_270 0xC000
 #define ANGLE_315 0xE000
+#define ANGLE_360 0x10000
 
 /* Cosine through the sine table (a quarter turn ahead). */
 #define Cos(angle) Sin((angle) + ANGLE_90)
+
 u32 RandomNumberGenerator(void);
 u32 RandomNumberGenerator2(void);
 struct EwramData_EntityData* EntityCreate(EntityFunc updateFunc);

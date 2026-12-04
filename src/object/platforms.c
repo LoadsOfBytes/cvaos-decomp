@@ -106,7 +106,7 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
                 e->subState++;
                 e->ext.inputChallengePlatform.level = 1;
                 e->timer = 0;
-                e->velX.whole = 0x10000;
+                e->velX.whole = Q16(1);
             }
         }
         else
@@ -256,7 +256,7 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
             else
             {
                 e->timer = 0;
-                e->velX.whole = 0x10000;
+                e->velX.whole = Q16(1);
                 e->subState = CHALLENGE_PLATFORM_MOVE;
             }
         }
@@ -302,7 +302,7 @@ void InputChallengePlatform_SpawnFallingPart(struct EwramData_EntityData *owner)
     {
         child->posX.whole = owner->posX.whole;
         child->posY.whole = 0;
-        child->velY.whole = 0x60000;
+        child->velY.whole = Q16(6);
         child->spriteLayer = owner->spriteLayer + 1;
         graphics = ObjGfx_Find(sInputChallengePlatformGfx);
         child->basePalette = ObjPalette_FindOrLoadVariant(sAreaPropsPalette, 1);
@@ -505,7 +505,7 @@ void VerticalPlatform_UpdateMovement(struct EwramData_EntityData *entity)
             }
             else if (dist > 0xFFFFF)
             {
-                if (entity->velY.whole > -0x10000)
+                if (entity->velY.whole > -Q16(1))
                     entity->velY.whole -= 0x800;
             }
             else
@@ -552,7 +552,7 @@ void VerticalPlatform_UpdateMovement(struct EwramData_EntityData *entity)
             }
             else if (dist > 0xFFFFF)
             {
-                if (entity->velY.whole > -0x10000)
+                if (entity->velY.whole > -Q16(1))
                     entity->velY.whole -= 0x800;
             }
             else

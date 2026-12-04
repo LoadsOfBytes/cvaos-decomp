@@ -139,7 +139,7 @@ void Mudman_UpdateWalk(struct EwramData_EntityData *entity)
             entity->animDone = 0;
             Anim_StartIndexed(entity, 2, 0, 1);
             entity->timer = 100;
-            entity->velY.whole = 0x20000;
+            entity->velY.whole = Q16(2);
         }
         break;
     case MUDMAN_WALK_WALK:
@@ -153,8 +153,8 @@ void Mudman_UpdateWalk(struct EwramData_EntityData *entity)
                 entity->subState = 0;
                 return;
             }
-            if (entity->flipX) entity->velX.whole = 0x4000;
-            else entity->velX.whole = -0x4000;
+            if (entity->flipX) entity->velX.whole = Q16(0.25);
+            else entity->velX.whole = -Q16(0.25);
         }
         if (EntityIsOutsideScreen(entity, 4))
         {
@@ -195,7 +195,7 @@ void Mudman_UpdateAttack(struct EwramData_EntityData *entity)
             entity->animDone = 0;
             entity->timer = 100;
             entity->subState = substate;
-            entity->velY.whole = 0x20000;
+            entity->velY.whole = Q16(2);
         }
         break;
     }
@@ -255,7 +255,7 @@ void Mudman_UpdateHurt(struct EwramData_EntityData *entity)
             entity->flipX = Entity_IsTargetRight(entity);
             entity->velX.whole = substate;
             entity->accelX.whole = substate;
-            entity->velY.whole = 0x20000;
+            entity->velY.whole = Q16(2);
             entity->accelY.whole = 0x2800;
             entity->subState++;
             if (entity->flipX)
@@ -287,7 +287,7 @@ void Mudman_UpdateDeath(struct EwramData_EntityData *entity)
             entity->flipX = Entity_IsTargetRight(entity);
             entity->velX.whole = substate;
             entity->accelX.whole = substate;
-            entity->velY.whole = 0x20000;
+            entity->velY.whole = Q16(2);
             entity->accelY.whole = 0x2800;
             entity->subState++;
             entity->timer = substate;
@@ -382,15 +382,15 @@ void Mudman_ThrowShot(struct EwramData_EntityData *parent)
         if (parent->flipX)
         {
             projectile->posX.part16.integer = parent->posX.part16.integer + 16;
-            projectile->velX.whole = 0x20000;
+            projectile->velX.whole = Q16(2);
         }
         else
         {
             projectile->posX.part16.integer = parent->posX.part16.integer - 16;
-            projectile->velX.whole = -0x20000;
+            projectile->velX.whole = -Q16(2);
         }
         projectile->posY.part16.integer = parent->posY.part16.integer - 24;
-        projectile->velY.whole = -0x10000;
+        projectile->velY.whole = -Q16(1);
         projectile->accelX.whole = 0;
         projectile->accelY.whole = 0x1800;
         projectile->spawnIndex = parent->spawnIndex;

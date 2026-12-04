@@ -857,7 +857,7 @@ void BreakableProp_SpawnPieces(struct EwramData_EntityData *owner)
         entity->posY.part16.integer -= pos.y / 4;
         entity->velX.whole = owner->velX.whole * ((RandomNumberGenerator() & 0xFFFF) + 0x10000);
         entity->velY.whole = -0x20000 - RandomSigned(0x20000);
-        entity->accelY.whole = 0x2000;
+        entity->accelY.whole = Q16(0.125);
         entity->scrollWithBg = 1;
     }
 }

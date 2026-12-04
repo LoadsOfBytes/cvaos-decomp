@@ -301,8 +301,8 @@ void LegionWalkingCorpseCreate(struct EwramData_EntityData *entity)
         entity->subState = WALKING_CORPSE_WALK;
         Anim_Start(entity, (struct AnimScript *)sLegionWalkingCorpseAnimScript1, 0, 1);
         Anim_Update(entity);
-        entity->velX.whole = 0x4000;
-        entity->velY.whole = 0x40000;
+        entity->velX.whole = Q16(0.25);
+        entity->velY.whole = Q16(4);
         entity->spriteLayer--;
     }
 }
@@ -326,22 +326,22 @@ void LegionWalkingCorpse_UpdateState(struct EwramData_EntityData *entity)
                 break;
             entity->subState = WALKING_CORPSE_WALK;
             Anim_Start(entity, (struct AnimScript *)sLegionWalkingCorpseAnimScript1, 0, 1);
-            entity->velX.whole = 0x4000;
-            entity->velY.whole = 0x40000;
+            entity->velX.whole = Q16(0.25);
+            entity->velY.whole = Q16(4);
             entity->spriteLayer--;
             break;
         case WALKING_CORPSE_WALK:
-            entity->velX.whole = 0x4000;
+            entity->velX.whole = Q16(0.25);
             EntityMoveX(entity);
             entity->velX.whole = 0;
             if (entity->spawnParam0 != 2)
             {
-                entity->velY.whole = 0x40000;
+                entity->velY.whole = Q16(4);
                 Entity_MoveWithCollisionDefault(entity, 0x40000, -0x200000);
             }
             else if (entity->posX.whole + bg->xPos.whole <= 0xD00000)
             {
-                entity->velY.whole = 0x40000;
+                entity->velY.whole = Q16(4);
                 Entity_MoveWithCollisionDefault(entity, 0x40000, -0x200000);
             }
             Enemy_UpdateHitFlash(entity);
@@ -571,16 +571,16 @@ void PopUpTrapSmall_UpdateState(struct EwramData_EntityData *entity)
             controller->ext.popUpTrap.clock28 = zero;
             entity->subState++;
             entity->hidden = 0;
-            entity->velX.whole = 0xC000;
+            entity->velX.whole = Q16(0.75);
             break;
         case 1:
-            if (entity->velX.whole < 0x10000)
+            if (entity->velX.whole < Q16(1))
             {
                 entity->velX.whole += 0x800;
             }
             else
             {
-                entity->velX.whole = 0x10000;
+                entity->velX.whole = Q16(1);
                 entity->subState++;
                 entity->timer = 0x1E;
                 HitBox_SetAttack(entity, &hitBox);
@@ -595,7 +595,7 @@ void PopUpTrapSmall_UpdateState(struct EwramData_EntityData *entity)
             entity->hit.flags |= HIT_NO_ATTACK;
             break;
         case 3:
-            if (entity->velX.whole > 0xC000)
+            if (entity->velX.whole > Q16(0.75))
             {
                 entity->velX.whole -= 0x800;
             }
@@ -712,16 +712,16 @@ void PopUpTrapLarge_UpdateState(struct EwramData_EntityData *entity)
             controller->ext.popUpTrap.clock27 = zero;
             entity->subState++;
             entity->hidden = 0;
-            entity->velX.whole = 0xC000;
+            entity->velX.whole = Q16(0.75);
             break;
         case 1:
-            if (entity->velX.whole < 0x10000)
+            if (entity->velX.whole < Q16(1))
             {
                 entity->velX.whole += 0x800;
             }
             else
             {
-                entity->velX.whole = 0x10000;
+                entity->velX.whole = Q16(1);
                 entity->subState++;
                 entity->timer = 0x1E;
                 HitBox_SetAttack(entity, &hitBox);
@@ -736,7 +736,7 @@ void PopUpTrapLarge_UpdateState(struct EwramData_EntityData *entity)
             entity->hit.flags |= HIT_NO_ATTACK;
             break;
         case 3:
-            if (entity->velX.whole > 0xC000)
+            if (entity->velX.whole > Q16(0.75))
             {
                 entity->velX.whole -= 0x800;
             }
@@ -862,7 +862,7 @@ void DriftingCloudsCreate(struct EwramData_EntityData *entity)
         {
             case 0:
                 child->posY.part16.integer = 0x1E;
-                child->velX.whole = 0x4000;
+                child->velX.whole = Q16(0.25);
                 child->animFrame = 0;
                 break;
             case 1:
@@ -872,7 +872,7 @@ void DriftingCloudsCreate(struct EwramData_EntityData *entity)
                 break;
             case 2:
                 child->posY.part16.integer = 0x56;
-                child->velX.whole = 0x2000;
+                child->velX.whole = Q16(0.125);
                 child->animFrame = i;
                 break;
             case 3:
@@ -1171,7 +1171,7 @@ void ProximityBurst_SpawnRisingParticle(struct EwramData_EntityData *entity, s32
         return;
     child->posX.whole = x;
     child->posY.whole = y;
-    child->velY.whole = -0x10000;
+    child->velY.whole = -Q16(1);
     child->spriteLayer = entity->spriteLayer - 1;
     child->timer = 0;
     child->ext.particle.flags = 2;
@@ -1287,11 +1287,11 @@ void LeafSpawner_SpawnFallingLeaf(struct EwramData_EntityData *entity)
     child->hit.flags |= HIT_NO_ATTACK;
     child->flipX = RandomNumberGenerator() % 2;
     if (child->ext.fallingLeaf.kind == 0)
-        child->velY.whole = 0xA000;
+        child->velY.whole = Q16(0.625);
     else if (child->ext.fallingLeaf.kind == 1)
-        child->velY.whole = 0x8000;
+        child->velY.whole = Q16(0.5);
     else
-        child->velY.whole = 0xC000;
+        child->velY.whole = Q16(0.75);
     child->accelY.whole = (RandomNumberGenerator() & 0x3FF) - 0x200;
     child->ext.fallingLeaf.scrollX = bg->xPos.whole;
     child->scrollWithBg = 0;

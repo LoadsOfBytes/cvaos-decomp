@@ -193,9 +193,9 @@ void EnemyZombieCreate(struct EwramData_EntityData *entity)
 /* Zombie's emerging, walking and sinking states. */
 static inline void WalkVelocity(struct EwramData_EntityData *entity)
 {
-    if (entity->flipX) entity->velX.whole = 0x20000;
-    else entity->velX.whole = -0x20000;
-    entity->velY.whole = 0x10000;
+    if (entity->flipX) entity->velX.whole = Q16(2);
+    else entity->velX.whole = -Q16(2);
+    entity->velY.whole = Q16(1);
     entity->accelY.whole = 0x2800;
 }
 static inline void BeginSinking(struct EwramData_EntityData *entity, s32 x, s32 y, u8 zero)

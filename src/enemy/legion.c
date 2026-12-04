@@ -996,7 +996,7 @@ void Legion_UpdateDeath(struct EwramData_EntityData *entity)
         entity->subState++;
         entity->timer = 0x40;
         entity->velX.whole = 0;
-        entity->velY.whole = -0x8000;
+        entity->velY.whole = -Q16(0.5);
         entity->accelX.whole = 0;
         entity->accelY.whole = 0;
         break;
@@ -1288,10 +1288,10 @@ struct EwramData_EntityData *Legion_CreateCorpse(struct EwramData_EntityData *en
     r = RandomNumberGenerator() & 1;
     child->flipX = r;
     if (child->flipX)
-        child->velX.whole = -0x4000;
+        child->velX.whole = -Q16(0.25);
     else
-        child->velX.whole = 0x4000;
-    child->velY.whole = 0x40000;
+        child->velX.whole = Q16(0.25);
+    child->velY.whole = Q16(4);
     child->accelY.whole = 0x2800;
     child->hit.flags |= HIT_NO_DAMAGE;
     child->hit.flags |= HIT_NO_ATTACK;
@@ -1345,7 +1345,7 @@ void LegionCorpse_Update(struct EwramData_EntityData *entity)
             if (entity->posX.whole + bg->xPos.whole >= (s32)TARGET_Y)
             {
                 TARGET_Y = TARGET_X - (RandomNumberGenerator() & 0xFFFFF) - 0x80000;
-                entity->velX.whole = -0x4000;
+                entity->velX.whole = -Q16(0.25);
                 entity->flipX = 1;
             }
         }
@@ -1354,7 +1354,7 @@ void LegionCorpse_Update(struct EwramData_EntityData *entity)
             if (entity->posX.whole + bg->xPos.whole <= (s32)TARGET_Y)
             {
                 TARGET_Y = TARGET_X + (RandomNumberGenerator() & 0xFFFFF) + 0x80000;
-                entity->velX.whole = 0x4000;
+                entity->velX.whole = Q16(0.25);
                 entity->flipX = 0;
             }
         }
@@ -1552,8 +1552,8 @@ struct EwramData_EntityData *Legion_CreateCorePart(struct EwramData_EntityData *
             break;
         case 3:
             part->animFrame = 0x36;
-            part->velX.whole = 0xC000;
-            part->velY.whole = 0xC000;
+            part->velX.whole = Q16(0.75);
+            part->velY.whole = Q16(0.75);
             CORE(3);
             CORE(4);
             palette = ObjAffine_Alloc(1);
@@ -1646,8 +1646,8 @@ void LegionCorePart_Update(struct EwramData_EntityData *entity)
                     entity->velY.whole += 0x80;
                     if (entity->velX.whole > 0xDFFF)
                     {
-                        entity->velX.whole = 0xE000;
-                        entity->velY.whole = 0xE000;
+                        entity->velX.whole = Q16(0.875);
+                        entity->velY.whole = Q16(0.875);
                         entity->subState++;
                     }
                     break;
@@ -1686,8 +1686,8 @@ void LegionCorePart_Update(struct EwramData_EntityData *entity)
                     entity->velY.whole += 0x80;
                     if (entity->velX.whole > 0xFFFF)
                     {
-                        entity->velX.whole = 0x10000;
-                        entity->velY.whole = 0x10000;
+                        entity->velX.whole = Q16(1);
+                        entity->velY.whole = Q16(1);
                         entity->subState = 0;
                         FRAME = 0x14;
                         entity->state = 0;
@@ -1814,28 +1814,28 @@ void LegionCorePart_Update(struct EwramData_EntityData *entity)
         {
             if (entity->state == LEGION_CORE_STATE_DESTROYED)
                 FLAGS |= 1;
-            entity->velX.whole = -0x4000;
-            entity->velY.whole = -0x10000;
+            entity->velX.whole = -Q16(0.25);
+            entity->velY.whole = -Q16(1);
         }
         else if (FRAME == 1)
         {
             if (entity->state == LEGION_CORE_STATE_DESTROYED)
                 FLAGS |= 2;
-            entity->velX.whole = 0x4000;
-            entity->velY.whole = -0x10000;
+            entity->velX.whole = Q16(0.25);
+            entity->velY.whole = -Q16(1);
         }
         else if (FRAME == 2)
         {
             if (entity->state == LEGION_CORE_STATE_DESTROYED)
                 FLAGS |= 4;
-            entity->velX.whole = -0x4000;
+            entity->velX.whole = -Q16(0.25);
             entity->velY.whole = 0;
         }
         else
         {
             if (entity->state == LEGION_CORE_STATE_DESTROYED)
                 FLAGS |= 8;
-            entity->velX.whole = 0x4000;
+            entity->velX.whole = Q16(0.25);
             entity->velY.whole = 0;
         }
         entity->posX.whole = owner->posX.whole + entity->ext.legionPart.offsetX;
@@ -2098,16 +2098,16 @@ void LegionDestructibleFragment_Update(struct EwramData_EntityData *entity)
             HitBox_SetAttack(entity, &box);
             *(u8 *)&entity->hit.flags &= (u8)~HIT_NO_DAMAGE;
             *(u8 *)&entity->hit.flags &= (u8)~HIT_NO_ATTACK;
-            entity->velY.whole = 0x40000;
+            entity->velY.whole = Q16(4);
             entity->accelY.whole = 0x1800;
             entity->accelX.whole = 0;
         }
     } else if (state == LEGION_STATE_DEATH) {
         register u32 flags asm("r9"); /* FAKEMATCH: priority vs. the flipX byte pointer (sb/sl) */
         if (entity->flipX)
-            entity->velX.whole = -0x4000;
+            entity->velX.whole = -Q16(0.25);
         else
-            entity->velX.whole = 0x4000;
+            entity->velX.whole = Q16(0.25);
         res = Entity_MoveWithCollisionDefault(entity, 0x40000, -0x200000);
         do { /* FAKEMATCH: raises the refs of x (global-alloc priority) */
             u32 b_ = *(ENTITY_RENDER_FLAGS_ADDRESS(entity)) & ENTITY_RENDER_FLIP_X;
@@ -2447,7 +2447,7 @@ void Legion_SpawnDebris(struct EwramData_EntityData *owner, s32 x, s32 y, s32 vx
     entity->posY.whole = y;
     entity->velX.whole = vx;
     entity->velY.whole = vy;
-    entity->accelY.whole = 0x2000;
+    entity->accelY.whole = Q16(0.125);
     entity->timer = 0x3C;
     entity->ext.particle.flags = 4;
     entity->spriteLayer = owner->spriteLayer - 1;

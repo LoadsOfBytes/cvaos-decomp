@@ -225,10 +225,10 @@ void WaiterSkeletonThrownTray_Update(struct EwramData_EntityData *entity)
                 else
                     vx = -0x14000 - ((Target_GetX(entity) - entity->posX.whole) >> 6);
                 entity->velX.whole = vx;
-                entity->accelY.whole = 0x2000;
+                entity->accelY.whole = Q16(0.125);
                 if (entity->flipX)
                     entity->velX.whole = -vx;
-                entity->velY.whole = -0x20000;
+                entity->velY.whole = -Q16(2);
             }
         }
         break;
@@ -266,11 +266,11 @@ void WaiterSkeletonThrownTray_Update(struct EwramData_EntityData *entity)
         }
         break;
     case WAITER_SKELETON_THROWN_TRAY_STATE_DROP:
-        entity->velX.whole = 0x8000;
+        entity->velX.whole = Q16(0.5);
         if (entity->flipX)
             entity->velX.whole = -entity->velX.whole;
-        entity->velY.whole = -0x28000;
-        entity->accelY.whole = 0x2000;
+        entity->velY.whole = -Q16(2.5);
+        entity->accelY.whole = Q16(0.125);
         PlaySong(SE_THROW);
         entity->state = WAITER_SKELETON_THROWN_TRAY_STATE_FLY;
     case WAITER_SKELETON_THROWN_TRAY_STATE_FLY:
@@ -457,7 +457,7 @@ s32 WaiterSkeleton_SpawnDeathPieces(struct EwramData_EntityData *entity)
                     part->posY.whole = entity->posY.whole;
                     part->velX.whole = ((RandomNumberGenerator() & 15) - 8) << 14;
                     part->velY.whole = (((RandomNumberGenerator() & 15) - 8) << 12) - 0x28000;
-                    part->accelY.whole = 0x2000;
+                    part->accelY.whole = Q16(0.125);
                     part->spriteLayer = entity->spriteLayer;
                     tiles = ObjGfx_Find(sWaiterSkeletonGfx);
                     Sprite_Attach(part, sWaiterSkeletonSpriteSheet, tiles, entity->basePalette);

@@ -705,7 +705,7 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
             s32 targetY = Target_GetY(entity);
             s32 y = entity->posY.whole - 0x200000;
             s32 dy = targetY - y;
-            u16 angle = ArcTan2(dx < 0 ? -(-dx >> 16) : dx >> 16, dy < 0 ? -(-dy >> 16) : dy >> 16);
+            u16 angle = ArcTan2(Q16_TO_INT(dx), Q16_TO_INT(dy));
 
             dx = Cos(angle);
             dy = Sin(angle);
@@ -964,9 +964,9 @@ void DevilPart_Attach(struct EwramData_EntityData *entity, s32 partIndex, s32 an
     }
     dx = parts[partIndex].offsetX - parts[anchorIndex].offsetX;
     dy = parts[partIndex].offsetY - parts[anchorIndex].offsetY;
-    angle = ArcTan2(dx < 0 ? -(-dx >> 16) : dx >> 16, dy < 0 ? -(-dy >> 16) : dy >> 16);
+    angle = ArcTan2(Q16_TO_INT(dx), Q16_TO_INT(dy));
     anglePart = (struct DevilPart *)(partIndex * sizeof(struct DevilPart) + (u32)parts);
-    anglePart->swingAngle = baseAngle = (u16)angle + 0x10000;
+    anglePart->swingAngle = baseAngle = (u16)angle + ANGLE_360;
     if ((angleSpec < 0 ? -angleSpec : angleSpec) > 0xFFFF)
         anglePart->targetSwingAngle = angleSpec;
     else
@@ -1011,7 +1011,6 @@ void DevilPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit
  * sprite along the bone, maintains the hit box and blinks away on death. */
 
 
-#define FIX_INT(v) ((v) < 0 ? -(-(v) >> 16) : (v) >> 16)
 #define HAS_SPRITE(e) (e->ext.jointPart.index == 0 || e->ext.jointPart.index == 2 || e->ext.jointPart.index == 3 || e->ext.jointPart.index == 4 || e->ext.jointPart.index == 6 || e->ext.jointPart.index == 7)
 
 /**
@@ -1049,7 +1048,7 @@ void DevilPart_Update(struct EwramData_EntityData *entity)
                 x -= parts[entity->ext.jointPart.index].offsetX;
                 y = parts[entity->ext.jointPart.anchor].offsetY;
                 y -= parts[entity->ext.jointPart.index].offsetY;
-                entity->velX.whole = ArcTan2(FIX_INT(x), FIX_INT(y)) - 0x4000;
+                entity->velX.whole = ArcTan2(Q16_TO_INT(x), Q16_TO_INT(y)) - 0x4000;
             }
             else if (entity->ext.jointPart.index == 0 || entity->ext.jointPart.index == 3 || entity->ext.jointPart.index == 4 || entity->ext.jointPart.index == 7)
             {
@@ -1069,10 +1068,10 @@ void DevilPart_Update(struct EwramData_EntityData *entity)
                 x = Sin(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_180);
                 y = Cos(parts[entity->ext.jointPart.index].rotationAngle);
                 if (entity->flipX)
-                    box.x = -(FIX_INT(x * size) + 4);
+                    box.x = -(Q16_TO_INT(x * size) + 4);
                 else
-                    box.x = FIX_INT(x * size) - 4;
-                box.y = FIX_INT(y * size) - 4;
+                    box.x = Q16_TO_INT(x * size) - 4;
+                box.y = Q16_TO_INT(y * size) - 4;
                 box.w = 8;
                 box.h = 8;
                 HitBox_SetBody(entity, &box);
@@ -1082,10 +1081,10 @@ void DevilPart_Update(struct EwramData_EntityData *entity)
                     x = Sin(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_180);
                     y = Cos(parts[entity->ext.jointPart.index].rotationAngle);
                     if (entity->flipX)
-                        box.x = -(FIX_INT(x * size) + 4);
+                        box.x = -(Q16_TO_INT(x * size) + 4);
                     else
-                        box.x = FIX_INT(x * size) - 4;
-                    box.y = FIX_INT(y * size) - 4;
+                        box.x = Q16_TO_INT(x * size) - 4;
+                    box.y = Q16_TO_INT(y * size) - 4;
                     box.w = 12;
                     box.h = 12;
                 }

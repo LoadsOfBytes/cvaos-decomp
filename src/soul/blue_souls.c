@@ -713,12 +713,12 @@ void SkillBonePillarUse(struct EwramData_EntityData *entity)
                 ENTITY_INDEX(child) = ENTITY_INDEX(entity);
                 if (parent->flipX)
                 {
-                    child->velX.whole = -0x18000;
+                    child->velX.whole = -Q16(1.5);
                     child->accelX.whole = -0x400;
                 }
                 else
                 {
-                    child->velX.whole = 0x18000;
+                    child->velX.whole = Q16(1.5);
                     child->accelX.whole = 0x400;
                 }
                 child->velX.whole += parent->velX.whole;
@@ -846,14 +846,14 @@ void SkillGiantBatUse(struct EwramData_EntityData *entity)
     }
     if (entity->state == OBJ_STATE_INIT)
     {
-        if (PLAYER->velX.whole > 0x40000)
-            PLAYER->velX.whole = 0x40000;
-        else if (PLAYER->velX.whole < -0x40000)
-            PLAYER->velX.whole = -0x40000;
-        if (PLAYER->velY.whole > 0x40000)
-            PLAYER->velY.whole = 0x40000;
-        else if (PLAYER->velY.whole < -0x40000)
-            PLAYER->velY.whole = -0x40000;
+        if (PLAYER->velX.whole > Q16(4))
+            PLAYER->velX.whole = Q16(4);
+        else if (PLAYER->velX.whole < -Q16(4))
+            PLAYER->velX.whole = -Q16(4);
+        if (PLAYER->velY.whole > Q16(4))
+            PLAYER->velY.whole = Q16(4);
+        else if (PLAYER->velY.whole < -Q16(4))
+            PLAYER->velY.whole = -Q16(4);
         PLAYER->accelX.whole = 0;
         PLAYER->accelY.whole = 0;
         PLAYER->ext.player.actionFlags &= ~PLAYER_ACTION_WEAPON_ATTACK;
@@ -1140,7 +1140,7 @@ void SkillSkyFishUse(struct EwramData_EntityData *entity)
         PlaySong(0x99);
         break;
     case SKY_FISH_SKILL_STATE_CHARGE:
-        gEwramData->playerStatus.inputOverrides |= 1;
+        gEwramData->playerStatus.inputOverrides |= INPUT_OVERRIDE_DOWN;
         SpawnBubble(entity, 8);
         SpawnBubble(entity, 8);
         if (entity->timer == 0)
@@ -1157,7 +1157,7 @@ void SkillSkyFishUse(struct EwramData_EntityData *entity)
         break;
     case SKY_FISH_SKILL_STATE_RUN:
         gEwramData->playerState.actionLockFlags |= ACTION_LOCK_ANIMATION;
-        gEwramData->playerStatus.inputOverrides |= 1;
+        gEwramData->playerStatus.inputOverrides |= INPUT_OVERRIDE_DOWN;
         if ((s16)(entity->spawnParam1 % 60) == 0)
             PlaySong(0x95);
         if (entity->spawnParam1 <= 299)
@@ -1589,7 +1589,7 @@ void SkillBuerUse(struct EwramData_EntityData *entity)
         Hit_SetTimerOverride(2, 0x18);
         Skill_SetAttack(0xC, 2);
         entity->scrollWithBg = 1;
-        entity->velY.whole = -0x100000;
+        entity->velY.whole = -Q16(16);
         speed = 0x200;
         if (parent->flipX)
             speed = -speed;
@@ -1615,11 +1615,11 @@ void SkillBuerUse(struct EwramData_EntityData *entity)
         entity->posY.part16.integer = parent->posY.part16.integer + entity->velY.part16.integer;
         if (parent->ext.player.actionFlags & PLAYER_ACTION_CROUCHING)
         {
-            if (entity->velY.whole < -0x80000)
-                entity->velY.whole += 0x4000;
+            if (entity->velY.whole < -Q16(8))
+                entity->velY.whole += Q16(0.25);
         }
-        else if (entity->velY.whole > -0x140000)
-            entity->velY.whole -= 0x4000;
+        else if (entity->velY.whole > -Q16(20))
+            entity->velY.whole -= Q16(0.25);
         break;
     case SKILL_STATE_END:
         if (SIZE(entity) > 0)
@@ -1901,7 +1901,6 @@ void SkillCreakingSkullHitBoxUpdate(struct EwramData_EntityData *entity)
     entity->posY.whole = parent->posY.whole + radius * Sin((s16)angle);
 }
 
-#define TO_PIXELS(x) ((x) < 0 ? -(-(x) >> 16) : (x) >> 16)
 
 static inline void FreeMatrix(struct EwramData_EntityData *entity)
 {
@@ -1996,7 +1995,7 @@ void SkillCreakingSkullSegmentUpdate(struct EwramData_EntityData *entity)
     }
     if (SKILL_CREAKING_SKULL_SEGMENT(entity) != 0)
     {
-        radius = TO_PIXELS(sSkillCreakingSkullSegmentRadii[SKILL_CREAKING_SKULL_SEGMENT(entity)] * soul->ext.skillCreakingSkull.scale);
+        radius = Q16_TO_INT(sSkillCreakingSkullSegmentRadii[SKILL_CREAKING_SKULL_SEGMENT(entity)] * soul->ext.skillCreakingSkull.scale);
         angle = -ANGLE_180 + SKILL_CREAKING_SKULL_ANGLE(parent);
         if (entity->flipX)
             angle = -SKILL_CREAKING_SKULL_ANGLE(parent);
@@ -2251,7 +2250,7 @@ void SkillCatoblepasUse(struct EwramData_EntityData *entity)
                     PlaySong(0x8E);
                 entity->subState ^= 1;
                 Follow(child, entity, 0, 0);
-                child->velX.whole = 0x18000;
+                child->velX.whole = Q16(1.5);
                 child->accelX.whole = 0x400;
                 if (child->flipX)
                 {
@@ -2314,7 +2313,7 @@ void SkillImpUse(struct EwramData_EntityData *entity)
         entity->flipX = parent->flipX;
         entity->posX.part16.integer = parent->posX.part16.integer;
         entity->posY.part16.integer = parent->posY.part16.integer - 0x10;
-        entity->velY.whole = -0x4000;
+        entity->velY.whole = -Q16(0.25);
         Hit_Enable(entity, 6, 0, 0);
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->hit.flags |= HIT_NO_ATTACK;
@@ -2463,7 +2462,6 @@ struct EwramData_EntityData *BlueSoul_CreateAfterimage(struct EwramData_EntityDa
     return NULL;
 }
 
-#define FIXED_TO_INT(v) ((v) < 0 ? -(-(v) >> 16) : (v) >> 16)
 
 /* Alastor familiar attack. Only matches without -f2003-patch
  * (NO_2003_PATCH_SRCS in the Makefile). */
@@ -2614,8 +2612,8 @@ void SkillAlastorUse(struct EwramData_EntityData *entity)
     if (entity->state == ALASTOR_SKILL_STATE_ATTACK)
     {
         u16 a = SKILL_ALASTOR_ANGLE(entity) - 0x4000;
-        s16 dx = FIXED_TO_INT(Cos((s16)a) << 4);
-        u16 dy = FIXED_TO_INT(Sin((s16)a) << 4);
+        s16 dx = Q16_TO_INT(Cos((s16)a) << 4);
+        u16 dy = Q16_TO_INT(Sin((s16)a) << 4);
         if (entity->flipX)
             dx = -dx;
         HitBox_SetAttackRaw(entity, ((((s16)dx - 10) & 0xFF) + ((((s16)dy - 10) & 0xFF) << 8)) + 0x14140000);
@@ -2943,7 +2941,7 @@ void YellowSoul_Restart(u8 soul, s32 force)
     child->ext.yellowSoul.param = yellowSoul->effectParam;
     child->ext.yellowSoul.value = yellowSoul->effectValue;
     gEwramData->playerState.activeYellowSoulEntity = child;
-    if (soul == 0xC && (gEwramData->playerStatus.statusEffects & 1))
+    if (soul == 0xC && (gEwramData->playerStatus.statusEffects & STATUS_EFFECT_POISON))
     {
         gEwramData->playerState.currentStats[0] >>= 2;
         gEwramData->playerState.currentStats[1] >>= 2;
@@ -3078,7 +3076,7 @@ void SkillZombieUse(struct EwramData_EntityData *entity)
     s32 i;
 
     entity->roomActive = 1;
-    if (gEwramData->playerStatus.statusEffects & 1)
+    if (gEwramData->playerStatus.statusEffects & STATUS_EFFECT_POISON)
     {
         for (i = 2; i >= 0; stats++, i--)
             *stats += (*stats << 2) + (*stats >> 1);

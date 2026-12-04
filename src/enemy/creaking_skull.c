@@ -37,7 +37,6 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity);
 void CreakingSkull_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
 
 
-#define TO_PIXELS(d) ((d) < 0 ? -(-(d) >> 16) : (d) >> 16)
 
 extern void *memcpy(void *dst, const void *src, unsigned long size);
 
@@ -174,10 +173,10 @@ void EnemyCreakingSkullUpdate(struct EwramData_EntityData *entity)
     }
     parts = (s32 *)entity->ext.joint.parts;
     if (entity->flipX)
-        box.x = -TO_PIXELS(parts[5 * 12 + 0]) - 0x14;
+        box.x = -Q16_TO_INT(parts[5 * 12 + 0]) - 0x14;
     else
-        box.x = TO_PIXELS(parts[5 * 12 + 0]) - 0x14;
-    box.y = TO_PIXELS(parts[5 * 12 + 1]) - 0x14;
+        box.x = Q16_TO_INT(parts[5 * 12 + 0]) - 0x14;
+    box.y = Q16_TO_INT(parts[5 * 12 + 1]) - 0x14;
     box.w = 0x2C;
     box.h = box.y < 0 ? -box.y : box.y;
     HitBox_SetAttack(entity, &box);
@@ -291,7 +290,7 @@ void EnemyCreakingSkullCreate(struct EwramData_EntityData *entity)
         if (index == 2)
             parts[2].rotationAngle = angles[0];
         else
-            parts[index].rotationAngle = 0x10000;
+            parts[index].rotationAngle = ANGLE_360;
     }
     entity->timer = 1;
     CreakingSkull_AttachJointSetAngle(entity, 12, 11, -0x4000, 0x1F0000);
@@ -345,7 +344,7 @@ void EnemyCreakingSkullCreate(struct EwramData_EntityData *entity)
 #define POSE(A,B) \
     CreakingSkull_AttachJointSetAngle(entity, 12, 11, A, 0x1F0000); \
     ARMS(B)
-#define GRAVITY() entity->velY.whole = 0x10000; entity->accelY.whole = 0x2800;
+#define GRAVITY() entity->velY.whole = Q16(1); entity->accelY.whole = 0x2800;
 #define SPEED() \
     if (entity->flipX) entity->velX.whole = 0x190000 / (TIMER * 2 - 4); \
     else entity->velX.whole = -0x190000 / (TIMER * 2 - 4);
@@ -1239,9 +1238,9 @@ void CreakingSkull_AttachJointSetAngle(struct EwramData_EntityData *entity, s32 
     }
     dx = parts[partIndex].offsetX - parts[anchorIndex].offsetX;
     dy = parts[partIndex].offsetY - parts[anchorIndex].offsetY;
-    angle = ArcTan2(dx < 0 ? -(-dx >> 16) : dx >> 16, dy < 0 ? -(-dy >> 16) : dy >> 16);
+    angle = ArcTan2(Q16_TO_INT(dx), Q16_TO_INT(dy));
     anglePart = (struct EntityJointPart *)(partIndex * sizeof(struct EntityJointPart) + (u32)parts);
-    anglePart->swingAngle = baseAngle = (u16)angle + 0x10000;
+    anglePart->swingAngle = baseAngle = (u16)angle + ANGLE_360;
     if (angleSpec > 0xFFFF)
     {
         if (entity->flipX)
@@ -1304,9 +1303,9 @@ void CreakingSkull_AttachJoint(struct EwramData_EntityData *entity, s32 partInde
     }
     dx = parts[partIndex].offsetX - parts[anchorIndex].offsetX;
     dy = parts[partIndex].offsetY - parts[anchorIndex].offsetY;
-    angle = ArcTan2(dx < 0 ? -(-dx >> 16) : dx >> 16, dy < 0 ? -(-dy >> 16) : dy >> 16);
+    angle = ArcTan2(Q16_TO_INT(dx), Q16_TO_INT(dy));
     anglePart = (struct EntityJointPart *)(partIndex * sizeof(struct EntityJointPart) + (u32)parts);
-    anglePart->swingAngle = baseAngle = (u16)angle + 0x10000;
+    anglePart->swingAngle = baseAngle = (u16)angle + ANGLE_360;
     if ((angleSpec < 0 ? -angleSpec : angleSpec) > 0xFFFF)
     {
         if (entity->flipX)
@@ -1359,7 +1358,6 @@ void CreakingSkull_ApplyResolvedDamage(struct EwramData_EntityData *entity, s32 
 }
 
 /* Creaking Skull part update and death motion. */
-#define FIX_INT(v) ((v) < 0 ? -(-(v) >> 16) : (v) >> 16)
 #define HAS_SPRITE(e) ((u8)e->ext.jointPart.index <= 2 || e->ext.jointPart.index == 8 || e->ext.jointPart.index == 11)
 
 /**
@@ -1396,7 +1394,7 @@ void CreakingSkullPart_Update(struct EwramData_EntityData *entity)
                 x = parts[entity->ext.jointPart.anchor].offsetX;
                 x -= parts[entity->ext.jointPart.index].offsetX;
                 y = parts[entity->ext.jointPart.anchor].offsetY - parts[entity->ext.jointPart.index].offsetY;
-                angle = ArcTan2(FIX_INT(x), FIX_INT(y));
+                angle = ArcTan2(Q16_TO_INT(x), Q16_TO_INT(y));
                 if (entity->flipX)
                     entity->velX.whole = angle;
                 else
@@ -1451,8 +1449,8 @@ void CreakingSkullPart_Update(struct EwramData_EntityData *entity)
                         x = Sin(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_270);
                         y = Sin(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_180);
                     }
-                    box.x = FIX_INT(x * size) - 3;
-                    box.y = FIX_INT(y * size) - 3;
+                    box.x = Q16_TO_INT(x * size) - 3;
+                    box.y = Q16_TO_INT(y * size) - 3;
                     box.w = 6;
                     box.h = 6;
                     HitBox_SetAttack(entity, &box);
@@ -1473,8 +1471,8 @@ void CreakingSkullPart_Update(struct EwramData_EntityData *entity)
                         x = Sin(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_270);
                         y = Sin(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_180);
                     }
-                    box.x = FIX_INT(x * size) - 3;
-                    box.y = FIX_INT(y * size) - 3;
+                    box.x = Q16_TO_INT(x * size) - 3;
+                    box.y = Q16_TO_INT(y * size) - 3;
                     box.w = 6;
                     box.h = 6;
                     HitBox_SetAttack(entity, &box);

@@ -254,10 +254,10 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
             Anim_Start(entity, &sManticoreWalkAnimScript, 0, 1);
             entity->animStep = 9;
             entity->timer = 0x64;
-            entity->velY.whole = 0x20000;
+            entity->velY.whole = Q16(2);
             entity->velX.whole = 0;
         }
-        entity->velY.whole = 0x20000;
+        entity->velY.whole = Q16(2);
         Entity_MoveWithCollision(entity, entity->velY.whole, -0x200000, 0x80000, 0x10);
         break;
     case MANTICORE_WALK_WALK:
@@ -375,7 +375,7 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
             entity->flipX ^= 1;
             entity->subState = MANTICORE_WALK_WALK;
             Anim_Start(entity, &sManticoreWalkAnimScript, 0, 1);
-            entity->velY.whole = 0x20000;
+            entity->velY.whole = Q16(2);
             entity->velX.whole = 0;
         }
         break;
@@ -953,7 +953,7 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
         x = FixedMultiply(e->velX.whole, x + 0x4000);
         x = FixedDivide(x, 0x4000);
         e->velX.whole = x;
-        if (e->flipX) angle = 0x10000 - e->ext.manticoreTail.link.value;
+        if (e->flipX) angle = ANGLE_360 - e->ext.manticoreTail.link.value;
         else angle = e->ext.manticoreTail.link.value;
         x = Cos(angle);
         y = Sin(angle);
@@ -1011,12 +1011,12 @@ void Manticore_SpawnShot(struct EwramData_EntityData *entity)
     if (entity->flipX)
     {
         shot->posX.part16.integer = entity->posX.part16.integer + 0x2C;
-        shot->velX.whole = 0x40000;
+        shot->velX.whole = Q16(4);
     }
     else
     {
         shot->posX.part16.integer = entity->posX.part16.integer - 0x2C;
-        shot->velX.whole = -0x40000;
+        shot->velX.whole = -Q16(4);
     }
     shot->posY.part16.integer = entity->posY.part16.integer - 0xF;
     shot->velY.whole = 0;

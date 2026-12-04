@@ -1156,7 +1156,7 @@ void Effect_SpawnRisingParticle(s32 x, s32 y, s32 layer, s32 mode)
     {
         entity->posX.whole = x;
         entity->posY.whole = y;
-        entity->velY.whole = -0x4000;
+        entity->velY.whole = -Q16(0.25);
         entity->spriteLayer = layer;
         entity->timer = 0;
         entity->ext.particle.flags = 4;
@@ -1396,7 +1396,7 @@ void Effect_SpawnFallingPiece(s32 x, s32 y, s32 velX, s32 velY, s32 layer, s32 p
     child->posY.whole = y;
     child->velX.whole = velX;
     child->velY.whole = velY;
-    child->accelY.whole = 0x2000;
+    child->accelY.whole = Q16(0.125);
     child->spriteLayer = layer;
     child->timer = 0xC8;
     child->ext.particle.flags = 0;

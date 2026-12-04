@@ -703,7 +703,7 @@ void DebugTestEnemy_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16
     {
         entity->timer = 0x3C;
         entity->state = DEBUG_TEST_ENEMY_STATE_DEATH;
-        entity->velY.whole = -0x4000;
+        entity->velY.whole = -Q16(0.25);
         entity->accelY.whole = 0x1000;
         entity->palette = entity->basePalette;
         Anim_SelectScript(entity, 2, 1);
@@ -782,7 +782,7 @@ void DebugTestEnemy_Update(struct EwramData_EntityData *entity)
             if (entity->accelX.whole > 0)
             {
                 entity->velX.whole += entity->accelX.whole;
-                entity->accelX.whole -= 0x8000;
+                entity->accelX.whole -= Q16(0.5);
                 if (entity->accelX.whole < 0)
                 {
                     entity->accelX.whole = 0;
@@ -791,7 +791,7 @@ void DebugTestEnemy_Update(struct EwramData_EntityData *entity)
             else if (entity->accelX.whole < 0)
             {
                 entity->velX.whole += entity->accelX.whole;
-                entity->accelX.whole += 0x8000;
+                entity->accelX.whole += Q16(0.5);
                 if (entity->accelX.whole > 0)
                 {
                     entity->accelX.whole = 0;

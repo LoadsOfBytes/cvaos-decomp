@@ -206,7 +206,7 @@ void Une_UpdateGrow(struct EwramData_EntityData *entity)
             if (res & 3)
                 entity->velX.whole = -entity->velX.whole;
             if (res & 8)
-                entity->velY.whole += 0x10000;
+                entity->velY.whole += Q16(1);
         }
         else
         {
@@ -215,7 +215,7 @@ void Une_UpdateGrow(struct EwramData_EntityData *entity)
         if (!(res & 4))
             break;
         entity->velX.whole = 0;
-        entity->velY.whole = 0x10000;
+        entity->velY.whole = Q16(1);
         entity->accelY.whole = 0;
         if (entity->subState == UNE_GROW_FALL_CHILD)
         {

@@ -235,7 +235,7 @@ s32 DebugTestMenu_StartGame(void)
     switch ((&gEwramData->debugMenuWork)->state)
     {
         case DEBUG_START_GAME_STATE_LOAD:
-            gEwramData->gameState.currentRoomDefinition = (struct RoomDefinition *)sRealm13;
+            gEwramData->gameState.currentRoomDefinition = &sRealm13;
             Player_SetLevel(0x63);
             Player_EquipSoulsAndRestore(5, 3, 2);
             Player_EquipItem(2, 0x19);
@@ -395,7 +395,7 @@ s32 DebugTestMenu_EnemyTest(void)
 
             (&gEwramData->debugMenuWork)->state = 2;
         case DEBUG_ENEMY_TEST_STATE_LOAD:
-            gEwramData->gameState.currentRoomDefinition = (struct RoomDefinition *)sDebugTestMenuRoom;
+            gEwramData->gameState.currentRoomDefinition = &sDebugTestMenuRoom;
             playerStatus->currentLevel = 0;
             InGame_InitScene();
             (&gEwramData->debugMenuWork)->state = 3;

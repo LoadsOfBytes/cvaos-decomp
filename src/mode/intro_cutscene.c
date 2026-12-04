@@ -149,7 +149,7 @@ s32 GameModeBossRushMenuUpdate(void)
     
         case 5:
             gEwramData->gameState.bossRushMode = 1;
-            gEwramData->gameState.currentRoomDefinition = (struct RoomDefinition *)sBossRushMenuRoom;
+            gEwramData->gameState.currentRoomDefinition = &sBossRushMenuRoom;
             gameMode = GAME_MODE_IN_GAME;
             break;
     }

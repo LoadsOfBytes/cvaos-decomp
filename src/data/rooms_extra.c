@@ -7,6 +7,7 @@
  */
 #include "types.h"
 #include "structs/ewram.h"
+#include "data/rooms.h"
 #include "constants/enemy_ids.h"
 #include "constants/areas.h"
 #include "constants/item_categories.h"

@@ -9,6 +9,23 @@
  * Hammer's or Mina's talk was already shown.
  */
 
+/* Breakable walls (BreakableBlock, CrumblingWall): set when the wall is
+ * broken; the map then shows a door at the wall's edge (sBreakableWallMapEdges).
+ * Named after the area and the rooms on both sides. */
+#define FLAG_BROKEN_WALL_TOP_FLOOR_05_06          0 /* Top Floor rooms 5 / 6 */
+#define FLAG_BROKEN_WALL_TOP_FLOOR_02_03          1 /* Top Floor rooms 2 / 3 */
+#define FLAG_BROKEN_WALL_CLOCK_TOWER_04_27        2 /* Clock Tower rooms 4 / 27 */
+#define FLAG_BROKEN_WALL_DANCE_HALL_01_05         3 /* Dance Hall rooms 1 / 5 */
+#define FLAG_BROKEN_WALL_DANCE_HALL_13_16         4 /* Dance Hall rooms 13 / 16 */
+#define FLAG_BROKEN_WALL_QUARTERS_04_05           5 /* Inner Quarters rooms 4 / 5 */
+#define FLAG_BROKEN_WALL_QUARTERS_05_09           6 /* Inner Quarters rooms 5 / 9 */
+#define FLAG_BROKEN_WALL_CHAPEL_08_09             7 /* Chapel rooms 8 / 9 */
+#define FLAG_BROKEN_WALL_CORRIDOR_11_35           8 /* Castle Corridor rooms 11 / 35 */
+#define FLAG_BROKEN_WALL_STUDY_00_01              9 /* Study rooms 0 / 1 */
+#define FLAG_BROKEN_WALL_RESERVOIR_30_32         10 /* Underground Reservoir rooms 30 / 32 */
+#define FLAG_BROKEN_WALL_FORBIDDEN_04_05         11 /* Forbidden Area rooms 4 / 5 */
+#define FLAG_BROKEN_WALL_RESERVOIR_09_10         12 /* Underground Reservoir rooms 9 / 10 */
+
 #define FLAG_PROLOGUE_DONE              0x20 /* EventScenePrologueBattle; also set by the debug menus */
 #define FLAG_MET_GRAHAM                 0x21 /* EventSceneMeetGraham */
 #define FLAG_MET_YOKO                   0x22 /* EventSceneMeetYoko */

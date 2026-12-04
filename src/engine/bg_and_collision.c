@@ -1,5 +1,6 @@
 #include "bg_and_collision.h"
 #include "gba.h"
+#include "constants/castle_map.h"
 #include "macros.h"
 #include "syscalls.h"
 
@@ -446,17 +447,17 @@ s32 CheckRoomTransition(s32 xOffset, s32 yOffset)
 {
     u16 room;
     u16 area;
-    u32 *roomPtr;
+    struct RoomDefinition *roomPtr;
     u32 i;
     u32 isTransitionRoom;
 
     isTransitionRoom = FALSE;
 
     area = sMapCellRoomInfo[(gEwramData->gameState.roomMapXPos + (xOffset >> 8)) + ((gEwramData->gameState.roomMapYPos + (yOffset >> 8)) << 6)];
-    area = (area >> 6) & 0xF;
+    area = MAP_CELL_AREA(area);
 
     room = sMapCellRoomInfo[(gEwramData->gameState.roomMapXPos + (xOffset >> 8)) + ((gEwramData->gameState.roomMapYPos + (yOffset >> 8)) << 6)];
-    room = room & 0x3F;
+    room = MAP_CELL_ROOM(room);
 
     roomPtr = GetRoomPointer(area, room);
     for (i = 0; sTransitionRooms[i] != 0; i++)
@@ -524,7 +525,7 @@ s32 GetAreaFromMapPosition(s32 xOffset, s32 yOffset)
     u16 tmp;
 
     tmp = sMapCellRoomInfo[gEwramData->gameState.roomMapXPos + (xOffset >> 8) + ((gEwramData->gameState.roomMapYPos + (yOffset >> 8)) << 6)];
-    return (tmp >> 6) & 0xF;
+    return MAP_CELL_AREA(tmp);
 }
 
 /**
@@ -539,7 +540,7 @@ s32 GetRoomFromMapPosition(s32 xOffset, s32 yOffset)
     u16 tmp;
 
     tmp = sMapCellRoomInfo[gEwramData->gameState.roomMapXPos + (xOffset >> 8) + ((gEwramData->gameState.roomMapYPos + (yOffset >> 8)) << 6)];
-    return tmp & 0x3F;
+    return MAP_CELL_ROOM(tmp);
 }
 
 /**
@@ -579,7 +580,7 @@ s32 GetWarpRoomFlagFromMapPosition(s32 xOffset, s32 yOffset)
  * @param room Room
  * @return u32* Pointer to room
  */
-u32* GetRoomPointer(s32 area, s32 room)
+struct RoomDefinition *GetRoomPointer(s32 area, s32 room)
 {
     return sAreaRoomTables[area][room];
 }

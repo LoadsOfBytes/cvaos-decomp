@@ -103,9 +103,9 @@ extern u8 sIntroCutsceneBgMap3[];
 extern u8 sLicensedByNintendoBgMap[];
 extern u8 sGameOverBgMap[];
 extern u8 sKonamiLogoBgMap[];
-extern u16 sMapCellRoomInfo[]; // map info
-extern u8 sMapCellEdges[];
-extern s8 sGameFlagMapCoordinates[][2];
+extern const u16 sMapCellRoomInfo[]; /* castle map cells, see constants/castle_map.h */
+extern const u8 sMapCellEdges[];
+extern const s8 sBreakableWallMapEdges[][2]; /* indexed by FLAG_BROKEN_WALL_* */
 extern u8 sMapScreenBgPalette[];
 extern u8 sTextBgPalette[];
 extern const s32 sHudMapTiles[3];

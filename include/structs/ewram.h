@@ -1156,7 +1156,7 @@ struct GameState {
     /* 0x0037E */ u16 bossEventFlags; // defeated bosses BOSS_DEFEATED_* (constants/game_state_flags.h); gates doors, respawns, music and scenes
     /* 0x00380 */ u8 unk_380;
     /* 0x00381 */ u8 pad_381[0x3CC - 0x381];
-    /* 0x003CC */ u32 *roomData; /* GetRoomPointer(currentArea, currentRoom) */
+    /* 0x003CC */ struct RoomDefinition *roomData; /* GetRoomPointer(currentArea, currentRoom) */
     /* 0x003D0 */ struct RoomEntitySpawnState roomEntitySpawn;
     /* 0x003E0 */ s32 sharedObjPaletteSources[4]; // pointer bits in s32 storage; hardware palette banks 10..13
     /* 0x003F0 */ u8 sharedObjPaletteVariants[4]; // variant paired with the corresponding palette source

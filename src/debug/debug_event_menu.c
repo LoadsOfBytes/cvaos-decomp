@@ -21,7 +21,6 @@
 #include "main_menu.h"
 #include "data/data_4F1444.h"
 #include "constants/game_flags.h"
-extern struct RoomDefinition sEndingRoomDefinition; /* read as u8[] by graham.c */
 extern int sprintf(char *, const char *, ...);
 
 const u16 sDebugEventMenuPalette[] = {
@@ -43,24 +42,24 @@ s32 GameModeDebugEventMenuUpdate(void)
 
     // 080E2668
     void *subroutine_arg0[] = {
-        (void*)sTopFloor04,
-        (void*)sCorridor25,
-        (void*)sStudy14,
-        (void*)sCorridor07,
-        (void*)sClockTower34,
-        (void*)sClockTower12,
-        (void*)sReservoir10,
-        (void*)sArena00,
-        (void*)sTopFloor11,
-        (void*)sGarden07,
-        (void*)sRealm13,
-        (void*)sStudy15,
-        (void*)sCorridor03,
-        (void*)&sEndingRoomDefinition,
-        (void*)sRealm40,
-        (void*)&sEndingRoomDefinition,
-        (void*)sTopFloor04,
-        (void*)sChaosFightDeathRoom,
+        &sTopFloor04,
+        &sCorridor25,
+        &sStudy14,
+        &sCorridor07,
+        &sClockTower34,
+        &sClockTower12,
+        &sReservoir10,
+        &sArena00,
+        &sTopFloor11,
+        &sGarden07,
+        &sRealm13,
+        &sStudy15,
+        &sCorridor03,
+        &sEndingRoomDefinition,
+        &sRealm40,
+        &sEndingRoomDefinition,
+        &sTopFloor04,
+        &sChaosFightDeathRoom,
     };
 
     gameMode = GAME_MODE_SAME_MODE;
@@ -190,7 +189,7 @@ s32 GameModeDebugEventMenuUpdate(void)
 
         if (gEwramData->inputData.newInput & 8)
         {
-            gEwramData->gameState.currentRoomDefinition = (struct RoomDefinition *)sCorridor01;
+            gEwramData->gameState.currentRoomDefinition = &sCorridor01;
             return 4;
         }
     }
@@ -456,7 +455,7 @@ s32 DebugEventMenu_RunEventGame(void)
             Player_SetAbility(5, 1);
 
             Player_ClearEquipmentAndSoulLists();
-            gEwramData->gameState.currentRoomDefinition = (struct RoomDefinition *)sGarden07;
+            gEwramData->gameState.currentRoomDefinition = &sGarden07;
             gEwramData->debugEventMenuSubStage = 1;
             break;
 
@@ -551,7 +550,7 @@ s32 DebugEventMenu_SelectSaveSlot(void)
                     break;
 
                 case 1:
-                    gEwramData->gameState.currentRoomDefinition = (struct RoomDefinition *)sDebugEventMenuRoom2;
+                    gEwramData->gameState.currentRoomDefinition = &sDebugEventMenuRoom2;
                     result = 4;
                     break;
             }

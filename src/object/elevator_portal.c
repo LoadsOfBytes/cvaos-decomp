@@ -160,8 +160,8 @@ void ChaoticRealmPortalUpdate(struct EwramData_EntityData *entity)
         break;
     case PORTAL_STATE_JUMP_ROOM:
         SetPlayerInput(1, gEwramData->playerStatus.jumpButton);
-        if (entity->spawnParam0 == 0) RoomJump_SetDestination(sChaoticRealmPortalDestinationRoom1, 0, 0, 0x78, 0x50);
-        else RoomJump_SetDestination(sChaoticRealmPortalDestinationRoom0, 0, 0, 0x78, 0x50);
+        if (entity->spawnParam0 == 0) RoomJump_SetDestination(&sChaoticRealmPortalDestinationRoom1, 0, 0, 0x78, 0x50);
+        else RoomJump_SetDestination(&sChaoticRealmPortalDestinationRoom0, 0, 0, 0x78, 0x50);
         RoomJump_Begin(&gEwramData->gameState);
         gEwramData->gameState.stateFlags &= ~STATE_EVENT_RUNNING;
         BgPalette_StartColorFade(31, 31, 31, 0, 0x10000, 8);
@@ -293,7 +293,7 @@ void ChaoticRealmVortexUpdate(struct EwramData_EntityData *entity)
     case VORTEX_STATE_JUMP_ROOM:
         SetPlayerInput(1, 0);
         gEwramData->gameState.stateFlags &= ~STATE_EVENT_RUNNING;
-        RoomJump_SetDestination((void *)sRealm20, 0, 0, 0x78, 0x6F);
+        RoomJump_SetDestination(&sRealm20, 0, 0, 0x78, 0x6F);
         RoomJump_Begin(&gEwramData->gameState);
         gEwramData->gameState.stateFlags |= STATE_ROOM_JUMP_NO_PAUSE;
         break;

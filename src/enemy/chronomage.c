@@ -225,7 +225,7 @@ void Chronomage_UpdateCast(struct EwramData_EntityData *entity)
         break;
     }
     case CHRONOMAGE_CAST_JUMP_ROOM:
-        RoomJump_SetDestination(sChronomageDestinationRoom, 0, 0x100, 0x20, 0x70);
+        RoomJump_SetDestination(&sChronomageDestinationRoom, 0, 0x100, 0x20, 0x70);
         RoomJump_Begin(&gEwramData->gameState);
         break;
     case CHRONOMAGE_CAST_RESTORE:

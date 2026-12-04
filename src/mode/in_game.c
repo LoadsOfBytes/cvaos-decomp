@@ -1422,7 +1422,7 @@ s32 InGame_UpdateDeath(void)
                 {
                     gEwramData->startPauseEnabled = 0;
                     gEwramData->gameState.stateFlags |= STATE_ROOM_JUMP_NO_PAUSE;
-                    RoomJump_SetDestination((void *)sChaosFightDeathRoom, 0, 0, 0, 0);
+                    RoomJump_SetDestination(&sChaosFightDeathRoom, 0, 0, 0, 0);
                     RoomJump_Begin(&gEwramData->gameState);
                     gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
                     gameMode = GAME_MODE_IN_GAME;

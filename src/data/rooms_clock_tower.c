@@ -8,6 +8,7 @@
  */
 #include "types.h"
 #include "structs/ewram.h"
+#include "data/rooms.h"
 #include "constants/enemy_ids.h"
 #include "constants/areas.h"
 #include "constants/item_categories.h"
@@ -755,7 +756,7 @@ struct RoomDefinition sClockTower14 = {
     .mapY = 13,
 };
 
-/* Room 15: map cell (39, 11), 1 x 1 screen. */
+/* Room 15: map cell (39, 11), 1 x 1 screen. Save room. */
 struct RoomBgLayerDefinition sClockTower15Layers[] = {
     { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D17C },  /* BG1 */
     { .layer = 27, .scrollMode = 35, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D20C },  /* BG2 */
@@ -789,7 +790,7 @@ struct RoomDefinition sClockTower15 = {
     .mapY = 11,
 };
 
-/* Room 16: map cell (39, 15), 1 x 1 screen. */
+/* Room 16: map cell (39, 15), 1 x 1 screen. Warp room. */
 struct RoomBgLayerDefinition sClockTower16Layers[] = {
     { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D32C },  /* BG1 */
     { .layer = 27, .scrollMode = 36, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D3BC },  /* BG2 */
@@ -1371,7 +1372,7 @@ struct RoomDefinition sClockTower30 = {
     .mapY = 11,
 };
 
-/* Room 31: map cell (38, 5), 1 x 1 screen. */
+/* Room 31: map cell (38, 5), 1 x 1 screen. Save room. */
 struct RoomBgLayerDefinition sClockTower31Layers[] = {
     { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D17C },  /* BG1 */
     { .layer = 27, .scrollMode = 35, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D20C },  /* BG2 */

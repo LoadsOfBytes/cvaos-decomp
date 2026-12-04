@@ -40,7 +40,6 @@
 #include "constants/hit_flags.h"
 #include "constants/entity_states.h"
 
-extern u8 sEndingRoomDefinition[];
 extern void *memcpy(void *, const void *, unsigned long);
 
 s32 Graham_CreateSceneObject(struct EwramData_EntityData *, s32);
@@ -792,7 +791,7 @@ void Graham_UpdateDefeatScene(struct EwramData_EntityData *entity)
                 gEwramData->gameState.stateFlags |= STATE_ENDING_JULIUS;
             gEwramData->startPauseEnabled = 0;
             gEwramData->gameState.stateFlags |= STATE_ROOM_JUMP_NO_PAUSE;
-            RoomJump_SetDestination(sEndingRoomDefinition, 0, 0, 0, 0);
+            RoomJump_SetDestination(&sEndingRoomDefinition, 0, 0, 0, 0);
             RoomJump_Begin(&gEwramData->gameState);
             Player_SetSelectedTarget(0);
             gEwramData->gameState.stateFlags &= ~STATE_BOSS_FIGHT;

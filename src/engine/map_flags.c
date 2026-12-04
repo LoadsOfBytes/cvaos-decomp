@@ -128,9 +128,9 @@ void Map_DrawCompletion(struct GameState *gameState, s32 unused, s32 column, s32
  * @brief Store the destination room definition, camera position and player
  * position for the next room jump (roomJumpDestination..roomJumpPlayerY).
  */
-void RoomJump_SetDestination(void *room, s32 cameraX, s32 cameraY, s32 playerX, s32 playerY)
+void RoomJump_SetDestination(struct RoomDefinition *room, s32 cameraX, s32 cameraY, s32 playerX, s32 playerY)
 {
-    gEwramData->gameState.roomJumpDestination = (struct RoomDefinition *) room;
+    gEwramData->gameState.roomJumpDestination = room;
     gEwramData->gameState.roomJumpCameraX = cameraX;
     gEwramData->gameState.roomJumpCameraY = cameraY;
     gEwramData->gameState.roomJumpPlayerX = playerX;
@@ -257,16 +257,16 @@ s32 GameFlag_TestAndSet(s32 flag)
 }
 
 /**
- * @brief Search the signed-byte coordinate table for the supplied map X/Y pair;
- * return its flag index or -1.
+ * @brief Return the breakable wall (FLAG_BROKEN_WALL_*) whose map edge is the
+ * top edge of cell (x, y), or the left edge for y = -cell y; -1 if none.
  */
 s32 GameFlag_FindMapCoordinate(s32 x, s32 y)
 {
     s32 i;
 
-    for (i = 0; sGameFlagMapCoordinates[i][0] >= 0; i++)
+    for (i = 0; sBreakableWallMapEdges[i][0] >= 0; i++)
     {
-        if ((x == sGameFlagMapCoordinates[i][0]) && (y == sGameFlagMapCoordinates[i][1]))
+        if ((x == sBreakableWallMapEdges[i][0]) && (y == sBreakableWallMapEdges[i][1]))
         {
             return i;
         }
@@ -303,9 +303,9 @@ s32 GameFlag_FindRoomCoordinate(s32 x, s32 y, s32 side)
             break;
     }
 
-    for (i = 0; sGameFlagMapCoordinates[i][0] >= 0; i++)
+    for (i = 0; sBreakableWallMapEdges[i][0] >= 0; i++)
     {
-        if ((cellX == sGameFlagMapCoordinates[i][0]) && (cellY == sGameFlagMapCoordinates[i][1]))
+        if ((cellX == sBreakableWallMapEdges[i][0]) && (cellY == sBreakableWallMapEdges[i][1]))
         {
             return i;
         }

@@ -8,6 +8,7 @@
  */
 #include "types.h"
 #include "structs/ewram.h"
+#include "data/rooms.h"
 #include "constants/enemy_ids.h"
 #include "constants/areas.h"
 #include "constants/item_categories.h"
@@ -265,7 +266,7 @@ struct RoomDefinition sCorridor00 = {
     .mapY = 19,
 };
 
-/* Room 1: map cell (2, 20), 1 x 1 screen. */
+/* Room 1: map cell (2, 20), 1 x 1 screen. Warp room. */
 struct RoomBgLayerDefinition sCorridor01Layers[] = {
     { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D32C },  /* BG1 */
     { .layer = 27, .scrollMode = 36, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D3BC },  /* BG2 */
@@ -765,7 +766,7 @@ struct RoomDefinition sCorridor13 = {
     .mapY = 16,
 };
 
-/* Room 14: map cell (17, 21), 1 x 1 screen. */
+/* Room 14: map cell (17, 21), 1 x 1 screen. Save room. */
 struct RoomBgLayerDefinition sCorridor14Layers[] = {
     { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D17C },  /* BG1 */
     { .layer = 27, .scrollMode = 35, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D20C },  /* BG2 */
@@ -1407,7 +1408,7 @@ struct RoomDefinition sCorridor30 = {
     .mapY = 15,
 };
 
-/* Room 31: map cell (40, 16), 1 x 1 screen. */
+/* Room 31: map cell (40, 16), 1 x 1 screen. Save room. */
 struct RoomBgLayerDefinition sCorridor31Layers[] = {
     { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D17C },  /* BG1 */
     { .layer = 27, .scrollMode = 35, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D20C },  /* BG2 */
@@ -1591,7 +1592,7 @@ struct RoomDefinition sCorridor35 = {
     .mapY = 21,
 };
 
-/* Room 36: map cell (9, 22), 1 x 1 screen. */
+/* Room 36: map cell (9, 22), 1 x 1 screen. Save room. */
 struct RoomBgLayerDefinition sCorridor36Layers[] = {
     { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D17C },  /* BG1 */
     { .layer = 27, .scrollMode = 35, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D20C },  /* BG2 */

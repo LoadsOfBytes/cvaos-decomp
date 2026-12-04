@@ -33,7 +33,7 @@ s32 GameModeDebugRoomUpdate(void)
     {
         case 0:
             gEwramData->gameModeSubStage = 1;
-            gEwramData->gameState.currentRoomDefinition = (struct RoomDefinition *)sClockTower05;
+            gEwramData->gameState.currentRoomDefinition = &sClockTower05;
             InGame_InitScene();
             ScreenShake_Clear();
             break;

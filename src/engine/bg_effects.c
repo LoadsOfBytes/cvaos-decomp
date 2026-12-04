@@ -1607,7 +1607,7 @@ void Room_LoadInitial(void)
 {
     if (gEwramData->gameState.roomData != NULL)
     {
-        gEwramData->gameState.currentRoomDefinition = (struct RoomDefinition *)gEwramData->gameState.roomData;
+        gEwramData->gameState.currentRoomDefinition = gEwramData->gameState.roomData;
         gEwramData->playerState.player->posX.part16.integer = gEwramData->gameState.savedPlayerX;
         gEwramData->playerState.player->posY.part16.integer = gEwramData->gameState.savedPlayerY;
 

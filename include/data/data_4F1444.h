@@ -6,6 +6,7 @@
 #include "types.h"
 #include "doors.h"
 #include "structs/ewram.h"
+#include "data/rooms.h"
 
 /* Flight parameters, e.g. sBaloreHandSteeringParams1 (BaloreHand_FadeIn). */
 struct BaloreFlightSteeringParameters {
@@ -232,46 +233,6 @@ extern const u16 sItemNameTextIds[]; /* name text ids */
 extern const u16 sItemDescriptionTextIds[]; /* description text ids */
 extern u8 sText8Font[][10]; // TODO: array or struct?
 extern u8 sText12Font[][14]; // TODO: array or struct?
-extern u32 *sTransitionRooms[]; // transition rooms list
-extern u32 **sAreaRoomTables[]; // List of room pointers
-extern u8 sCorridor00[];
-extern u8 sCorridor01[];
-extern u8 sCorridor03[];
-extern u8 sCorridor07[];
-extern u8 sCorridor25[];
-extern u8 sChapel14[];
-extern u8 sStudy12[];
-extern u8 sStudy14[];
-extern u8 sStudy15[];
-extern u8 sDanceHall18[];
-extern u8 sChronomageDestinationRoom[];
-extern u8 sQuarters06[];
-extern u8 sQuarters20[];
-extern u8 sGarden07[];
-extern u8 sChaoticRealmPortalDestinationRoom0[];
-extern u8 sClockTower05[];
-extern u8 sClockTower12[];
-extern u8 sClockTower31[];
-extern u8 sClockTower34[];
-extern u8 sReservoir10[];
-extern u8 sReservoir12[];
-extern u8 sReservoir36[];
-extern u8 sArena00[];
-extern u8 sArena05[];
-extern u8 sTopFloor04[];
-extern u8 sTopFloor11[];
-extern u8 sTopFloor22[];
-extern u8 sRealm13[];
-extern u8 sRealm20[];
-extern u8 sChaosDestinationRoom[];
-extern u8 sRealm30[];
-extern u8 sChaoticRealmPortalDestinationRoom1[];
-extern u8 sRealm40[];
-extern u8 sChaosFightDeathRoom[];
-extern u8 sDebugEventMenuRoom2[];
-extern u8 sDebugTestMenuRoom[];
-extern u8 sBossRushMenuRoom[];
-extern u8 sBossRushResultRoom[];
 extern const struct GoldDrop sGoldDrops[];
 extern const u8 sTimedParticleFrames[];
 extern struct ParticleAnimEntry sParticleAnimEntries[];

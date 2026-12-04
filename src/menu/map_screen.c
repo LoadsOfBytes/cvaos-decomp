@@ -10,6 +10,9 @@
 #include "macros.h"
 
 #include "constants/main.h"
+#include "constants/areas.h"
+#include "constants/castle_map.h"
+#include "constants/item_ids.h"
 #include "constants/songs.h"
 
 #include "data/interrupt_table.h"
@@ -42,7 +45,7 @@ void MapScreen_DrawCellTopEdge(s32 x, s32 y, s32 color, s32 border, s32 edge)
     u16 *pixel;
     s32 tile;
 
-    if (sMapCellRoomInfo[(y << 6) + x] == 0xFFFF)
+    if (sMapCellRoomInfo[(y << 6) + x] == MAP_CELL_EMPTY)
     {
         color = 0;
     }
@@ -109,7 +112,7 @@ void MapScreen_DrawCellLeftEdge(s32 x, s32 y, s32 color, s32 border, s32 edge)
     s32 tile;
     s32 below;
 
-    if (sMapCellRoomInfo[(y << 6) + x] == 0xFFFF)
+    if (sMapCellRoomInfo[(y << 6) + x] == MAP_CELL_EMPTY)
     {
         color = 0;
     }
@@ -375,19 +378,19 @@ void MapScreen_DrawMap(struct GameState *gameState)
         for (j = 0; j < 0x40; j++)
         {
             cellType = sMapCellRoomInfo[j + (i << 6)];
-            if (cellType == 0xFFFF)
+            if (cellType == MAP_CELL_EMPTY)
             {
                 continue;
             }
 
-            cellType = (cellType >> 6) & 0xF;
+            cellType = MAP_CELL_AREA(cellType);
             if (gameState->mapCells[j >> 5][i].visited & (1 << (j & 0x1F)))
             {
                 MapScreen_DrawCell(gameState, j, i, 4);
             }
             else
             {
-                if ((gEwramData->playerStatus.itemInventory[0x1D] != 0) && (cellType == 0 || cellType == 1))
+                if ((gEwramData->playerStatus.itemInventory[ITEM_ID_CASTLE_MAP_1] != 0) && (cellType == AREA_CORRIDOR || cellType == AREA_CHAPEL))
                 {
                     if (MapScreen_IsCellNotExcluded(gameState, j, i))
                     {
@@ -396,7 +399,7 @@ void MapScreen_DrawMap(struct GameState *gameState)
                     }
                 }
 
-                if ((gEwramData->playerStatus.itemInventory[0x1E] != 0) && (cellType == 3))
+                if ((gEwramData->playerStatus.itemInventory[ITEM_ID_CASTLE_MAP_2] != 0) && (cellType == AREA_DANCE_HALL))
                 {
                     if (MapScreen_IsCellNotExcluded(gameState, j, i))
                     {
@@ -405,7 +408,7 @@ void MapScreen_DrawMap(struct GameState *gameState)
                     }
                 }
 
-                if ((gEwramData->playerStatus.itemInventory[0x1F] != 0) && (cellType == 5))
+                if ((gEwramData->playerStatus.itemInventory[ITEM_ID_CASTLE_MAP_3] != 0) && (cellType == AREA_GARDEN))
                 {
                     if (MapScreen_IsCellNotExcluded(gameState, j, i))
                     {
@@ -422,13 +425,12 @@ void MapScreen_DrawMap(struct GameState *gameState)
         for (j = 0; j < 0x40; j++)
         {
             cellInfo = sMapCellRoomInfo[(i << 6) + j];
-            if (cellInfo == 0xFFFF)
+            if (cellInfo == MAP_CELL_EMPTY)
                 continue;
 
             if (gameState->mapCells[j >> 5][i].visitedThisRun & (1 << (j & 0x1F)))
             {
-                // Is save room
-                if (cellInfo & 0x4000)
+                if (cellInfo & MAP_CELL_WARP)
                 {
                     roomColor = 3;
                 }
@@ -437,8 +439,7 @@ void MapScreen_DrawMap(struct GameState *gameState)
                     roomColor = 9;
                 }
 
-                // Is warp room
-                if (!(cellInfo & 0x8000))
+                if (!(cellInfo & MAP_CELL_SAVE))
                 {
                     color = roomColor;
                 }
@@ -469,7 +470,7 @@ void MapScreen_UpdatePlayerMarker(struct GameState *gameState)
     s32 radius;
 
     entity = Get_unk_13110();
-    if (GetAreaFromMapPosition(GetEntityRoomXPositionInteger(gEwramData->playerState.player), GetEntityRoomYPositionInteger(Get_unk_13110())) != 11)
+    if (GetAreaFromMapPosition(GetEntityRoomXPositionInteger(gEwramData->playerState.player), GetEntityRoomYPositionInteger(Get_unk_13110())) != AREA_REALM)
     {
         bossRush = gEwramData->gameState.bossRushMode != 0;
         if (!bossRush)

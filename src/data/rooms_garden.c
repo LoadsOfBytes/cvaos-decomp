@@ -8,6 +8,7 @@
  */
 #include "types.h"
 #include "structs/ewram.h"
+#include "data/rooms.h"
 #include "constants/enemy_ids.h"
 #include "constants/areas.h"
 #include "constants/item_categories.h"
@@ -531,7 +532,7 @@ struct RoomDefinition sGarden10 = {
     .mapY = 6,
 };
 
-/* Room 11: map cell (19, 1), 1 x 1 screen. */
+/* Room 11: map cell (19, 1), 1 x 1 screen. Save room. */
 struct RoomBgLayerDefinition sGarden11Layers[] = {
     { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D17C },  /* BG1 */
     { .layer = 27, .scrollMode = 35, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D20C },  /* BG2 */
@@ -565,7 +566,7 @@ struct RoomDefinition sGarden11 = {
     .mapY = 1,
 };
 
-/* Room 12: map cell (29, 20), 1 x 1 screen. */
+/* Room 12: map cell (29, 20), 1 x 1 screen. Save room. */
 struct RoomBgLayerDefinition sGarden12Layers[] = {
     { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D17C },  /* BG1 */
     { .layer = 27, .scrollMode = 35, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D20C },  /* BG2 */

@@ -41,7 +41,6 @@
 
 /* Per-scanline affine transition driven by the owner's event phase. */
 
-extern struct RoomDefinition sEndingRoomDefinition;
 
 void EventSceneMinaTalk_PickConversation(struct EwramData_EntityData *entity);
 void EventSceneMinaTalk_SelectScript36(struct EwramData_EntityData *entity);

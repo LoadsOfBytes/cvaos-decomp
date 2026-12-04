@@ -361,6 +361,8 @@ SECTIONS {
         asm/data/data_0E5364.o(.rodata);
         src/data/enemy_data.o(.rodata);
         asm/data/data_0EA70C.o(.rodata);
+        src/data/castle_map.o(.rodata);
+        asm/data/data_1183CC.o(.rodata);
         src/data/bestiary_unused.o(.rodata);
         asm/data/data_118520.o(.rodata);
         src/data/room_objects.o(.rodata);

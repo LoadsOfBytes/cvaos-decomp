@@ -27,7 +27,6 @@
 #include "constants/songs.h"
 #include "constants/entity_states.h"
 
-extern struct RoomDefinition sEndingRoomDefinition;
 
 s32 EventSceneJuliusKeepsPromiseDebris_Update(struct EwramData_EntityData *entity);
 

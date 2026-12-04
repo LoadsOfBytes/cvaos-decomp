@@ -8,6 +8,7 @@
  */
 #include "types.h"
 #include "structs/ewram.h"
+#include "data/rooms.h"
 #include "constants/enemy_ids.h"
 #include "constants/areas.h"
 #include "constants/item_categories.h"
@@ -593,7 +594,7 @@ struct RoomDefinition sStudy11 = {
     .mapY = 26,
 };
 
-/* Room 12: map cell (39, 26), 1 x 1 screen. */
+/* Room 12: map cell (39, 26), 1 x 1 screen. Save room. */
 struct RoomBgLayerDefinition sStudy12Layers[] = {
     { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D17C },  /* BG1 */
     { .layer = 27, .scrollMode = 35, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D20C },  /* BG2 */

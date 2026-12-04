@@ -164,9 +164,9 @@ void DebugLinkTest_Init(struct DebugDisplayTestState *test)
     InGame_LoadCommonObjectGraphics();
 
     test->player = EntityCreate(DebugLinkTestWalker_Update);
-    test->target.roomDefinition = (void*)sCorridor01;
+    test->target.roomDefinition = &sCorridor01;
     test->clearBgIndex = 1;
-    Room_Load((struct RoomDefinition *)sCorridor01, 0, 0);
+    Room_Load(&sCorridor01, 0, 0);
     gEwramData->playerState.player = test->player;
     gEwramData->playerState.unused_131EA = 0x100;
     gEwramData->playerState.unused_131EC = 0x100;
@@ -183,9 +183,9 @@ void DebugLinkTest_Init(struct DebugDisplayTestState *test)
 void DebugHitTest_Init(struct DebugDisplayTestState *test)
 {
     test->player = EntityCreate(DebugHitTestCursor_Update);
-    test->target.roomDefinition = (void *)sCorridor00;
+    test->target.roomDefinition = &sCorridor00;
     test->clearBgIndex = 1;
-    Room_Load((struct RoomDefinition *)sCorridor00, 0, 0);
+    Room_Load(&sCorridor00, 0, 0);
     gEwramData->playerState.player = test->player;
     gEwramData->playerState.unused_131EA = 0x100;
     gEwramData->playerState.unused_131EC = 0x100;

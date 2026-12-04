@@ -29,7 +29,7 @@ s32 GetAreaFromMapPosition(s32 xOffset, s32 yOffset);
 s32 GetRoomFromMapPosition(s32 xOffset, s32 yOffset);
 s32 GetSaveRoomFlagFromMapPosition(s32 xOffset, s32 yOffset);
 s32 GetWarpRoomFlagFromMapPosition(s32 xOffset, s32 yOffset);
-u32* GetRoomPointer(s32 area, s32 room);
+struct RoomDefinition *GetRoomPointer(s32 area, s32 room);
 u32 BgMap_GetTileEntry(struct BgMapMetadata *metadata, u16 tileX, u16 tileY);
 u8 Collision_GetTile(s32 arg0, s32 arg1);
 s16 Collision_GetSlopeHeight(u8 arg0, s16 arg1);

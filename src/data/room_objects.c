@@ -1,6 +1,9 @@
 /*
+ * Room decoration animations, roller, elevator and conveyor switch data.
+ *
  * Generated from the ROM (9 tables).
  * Struct fields that are zero are left out.
+ * Tables that lie next to each other in the ROM share one file (link order).
  */
 #include "types.h"
 #include "anim_script_data.h"

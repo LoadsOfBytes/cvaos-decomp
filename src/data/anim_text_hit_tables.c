@@ -1,6 +1,9 @@
 /*
+ * Animation step functions, 12 px and 8 px font glyph metrics and hit timers.
+ *
  * Generated from the ROM (4 tables).
  * Struct fields that are zero are left out.
+ * Tables that lie next to each other in the ROM share one file (link order).
  */
 #include "types.h"
 #include "data/data_0E1CD0.h"

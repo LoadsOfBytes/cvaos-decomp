@@ -1,6 +1,9 @@
 /*
+ * Buer and Bael walk profiles, Alastor attack segments, Mandragora attack boxes.
+ *
  * Generated from the ROM (6 tables).
  * Struct fields that are zero are left out.
+ * Tables that lie next to each other in the ROM share one file (link order).
  */
 #include "types.h"
 #include "data/data_4F1444.h"

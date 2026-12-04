@@ -1,6 +1,9 @@
 /*
+ * Headhunter, Triton, Peeping Eye and Gorgon animations, Great Armor parts.
+ *
  * Generated from the ROM (26 tables).
  * Struct fields that are zero are left out.
+ * Tables that lie next to each other in the ROM share one file (link order).
  */
 #include "types.h"
 #include "data/data_118B48.h"

@@ -1,6 +1,9 @@
 /*
+ * Balore hand steering parameters, Chronomage and Dead Warrior walk profiles.
+ *
  * Generated from the ROM (5 tables).
  * Struct fields that are zero are left out.
+ * Tables that lie next to each other in the ROM share one file (link order).
  */
 #include "types.h"
 #include "data/data_4F1444.h"

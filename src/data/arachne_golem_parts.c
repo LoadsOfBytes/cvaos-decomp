@@ -1,6 +1,9 @@
 /*
+ * Arachne leg frames, Golem part layouts and timers.
+ *
  * Generated from the ROM (17 tables).
  * Struct fields that are zero are left out.
+ * Tables that lie next to each other in the ROM share one file (link order).
  */
 #include "types.h"
 #include "data/data_118B48.h"

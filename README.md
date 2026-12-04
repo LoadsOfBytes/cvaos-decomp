@@ -26,7 +26,7 @@ Measured on 2026-12-04 from the build output and source scans.
 |---|---|
 | ROM rebuilds byte for byte | ✅ done (`sha1: abd71fe01ebb201bcc133074db1dd8c5253776c7`) |
 | Game functions in C | ✅ 100 % (except one 8-byte ARM/Thumb stub with no C equivalent) |
-| Game data tables in C (enemy stats, items, souls, rooms) | ⏳ RPG tables 19 of 19 + 249 smaller tables; rooms and maps still `.incbin` ([details](STATUS.md#planned-work)) |
+| Game data tables in C (enemy stats, items, souls, rooms) | ⏳ RPG tables 19 of 19 + 249 smaller tables + all 368 room definitions; maps still `.incbin` ([details](STATUS.md#planned-work)) |
 | All ROM code (`.text`) from C | 97.06 % – the rest is platform and library code |
 | Functions with a descriptive name | 🔄 99.9 % (3,413 / 3,417) |
 | Local variables and parameters named | ✅ 100 % (15,125) |

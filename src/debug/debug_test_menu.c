@@ -227,7 +227,7 @@ void DebugTestMenu_UpdateTestEnemySpawner(struct DebugEnemySpawnerState *spawner
 }
 
 /**
- * @brief START entry: load room sDebugEventRoom10 with level 99 and fixed souls
+ * @brief START entry: load room sRealm13 with level 99 and fixed souls
  * and equipment, then run entities, HUD and room transitions.
  */
 s32 DebugTestMenu_StartGame(void)
@@ -235,7 +235,7 @@ s32 DebugTestMenu_StartGame(void)
     switch ((&gEwramData->debugMenuWork)->state)
     {
         case DEBUG_START_GAME_STATE_LOAD:
-            gEwramData->gameState.currentRoomDefinition = (struct RoomDefinition *)sDebugEventRoom10;
+            gEwramData->gameState.currentRoomDefinition = (struct RoomDefinition *)sRealm13;
             Player_SetLevel(0x63);
             Player_EquipSoulsAndRestore(5, 3, 2);
             Player_EquipItem(2, 0x19);

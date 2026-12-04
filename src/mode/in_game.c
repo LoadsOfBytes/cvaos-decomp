@@ -1374,7 +1374,7 @@ void Game_ResetSystems(struct GameState *gameState)
 /**
  * @brief In-game sub-mode 2 (entered by Soma_StartDeath/Julius_StartDeath):
  * close the message window, cancel souls, fade out; then either jump to room
- * sDebugEventRoom17 (STATE_CHAOS_FIGHT) or reset systems and return
+ * sChaosFightDeathRoom (STATE_CHAOS_FIGHT) or reset systems and return
  * GAME_MODE_GAME_OVER.
  */
 s32 InGame_UpdateDeath(void)
@@ -1422,7 +1422,7 @@ s32 InGame_UpdateDeath(void)
                 {
                     gEwramData->startPauseEnabled = 0;
                     gEwramData->gameState.stateFlags |= STATE_ROOM_JUMP_NO_PAUSE;
-                    RoomJump_SetDestination((void *)sDebugEventRoom17, 0, 0, 0, 0);
+                    RoomJump_SetDestination((void *)sChaosFightDeathRoom, 0, 0, 0, 0);
                     RoomJump_Begin(&gEwramData->gameState);
                     gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
                     gameMode = GAME_MODE_IN_GAME;

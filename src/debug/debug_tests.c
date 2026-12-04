@@ -153,7 +153,7 @@ void DebugBgDispTest_Update(struct DebugDisplayTestState *test)
 }
 
 /**
- * @brief Load the object graphics and room sDebugEventMenuRoom and create the
+ * @brief Load the object graphics and room sCorridor01 and create the
  * DebugLinkTestWalker player stand-in.
  */
 void DebugLinkTest_Init(struct DebugDisplayTestState *test)
@@ -164,9 +164,9 @@ void DebugLinkTest_Init(struct DebugDisplayTestState *test)
     InGame_LoadCommonObjectGraphics();
 
     test->player = EntityCreate(DebugLinkTestWalker_Update);
-    test->target.roomDefinition = (void*)sDebugEventMenuRoom;
+    test->target.roomDefinition = (void*)sCorridor01;
     test->clearBgIndex = 1;
-    Room_Load((struct RoomDefinition *)sDebugEventMenuRoom, 0, 0);
+    Room_Load((struct RoomDefinition *)sCorridor01, 0, 0);
     gEwramData->playerState.player = test->player;
     gEwramData->playerState.unused_131EA = 0x100;
     gEwramData->playerState.unused_131EC = 0x100;
@@ -178,14 +178,14 @@ void DebugLinkTest_Init(struct DebugDisplayTestState *test)
 }
 
 /**
- * @brief Load room sDebugHitTestRoom and create the DebugHitTestCursor.
+ * @brief Load room sCorridor00 and create the DebugHitTestCursor.
  */
 void DebugHitTest_Init(struct DebugDisplayTestState *test)
 {
     test->player = EntityCreate(DebugHitTestCursor_Update);
-    test->target.roomDefinition = (void *)sDebugHitTestRoom;
+    test->target.roomDefinition = (void *)sCorridor00;
     test->clearBgIndex = 1;
-    Room_Load((struct RoomDefinition *)sDebugHitTestRoom, 0, 0);
+    Room_Load((struct RoomDefinition *)sCorridor00, 0, 0);
     gEwramData->playerState.player = test->player;
     gEwramData->playerState.unused_131EA = 0x100;
     gEwramData->playerState.unused_131EC = 0x100;

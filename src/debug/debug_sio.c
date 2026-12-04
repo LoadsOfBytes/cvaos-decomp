@@ -152,7 +152,7 @@ s32 DebugSioTest0_Update(struct DebugSioTestState *test)
             gEwramData->startPauseEnabled = 1;
             PlaySong(MUS_CLOCK_TOWER);
             InGame_InitScene();
-            Room_Load((struct RoomDefinition *)sDebugEventRoom12, 0, 0);
+            Room_Load((struct RoomDefinition *)sCorridor03, 0, 0);
             Link_Start();
             gEwramData->bgPalette.base[0][0] = 0xFFFF;
             gEwramData->bgPalette.uploaded = 0;

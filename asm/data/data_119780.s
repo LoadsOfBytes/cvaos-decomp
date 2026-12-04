@@ -7,7 +7,23 @@
 
     .global sGrahamBreakupFragmentPoints
 sGrahamBreakupFragmentPoints: @ 0x08119780
-    .incbin "cvaos_us_baserom.gba", 0x119780, 0x110
+    .incbin "cvaos_us_baserom.gba", 0x119780, 0xF0
+
+    .global sRoomGfx_08119870
+sRoomGfx_08119870: @ 0x08119870
+    .incbin "cvaos_us_baserom.gba", 0x119870, 0x8
+
+    .global sRoomGfx_08119878
+sRoomGfx_08119878: @ 0x08119878
+    .incbin "cvaos_us_baserom.gba", 0x119878, 0x8
+
+    .global sRoomGfx_08119880
+sRoomGfx_08119880: @ 0x08119880
+    .incbin "cvaos_us_baserom.gba", 0x119880, 0x8
+
+    .global sRoomGfx_08119888
+sRoomGfx_08119888: @ 0x08119888
+    .incbin "cvaos_us_baserom.gba", 0x119888, 0x8
 
     .global sEventSceneEndingTransformationGfx
 sEventSceneEndingTransformationGfx: @ 0x08119890
@@ -15,19 +31,3291 @@ sEventSceneEndingTransformationGfx: @ 0x08119890
 
     .global sSavePointBgResource
 sSavePointBgResource: @ 0x08119898
-    .incbin "cvaos_us_baserom.gba", 0x119898, 0x57C
+    .incbin "cvaos_us_baserom.gba", 0x119898, 0x8
+
+    .global sRoomGfx_081198A0
+sRoomGfx_081198A0: @ 0x081198A0
+    .incbin "cvaos_us_baserom.gba", 0x1198A0, 0x8
+
+    .global sRoomGfx_081198A8
+sRoomGfx_081198A8: @ 0x081198A8
+    .incbin "cvaos_us_baserom.gba", 0x1198A8, 0x8
+
+    .global sRoomGfx_081198B0
+sRoomGfx_081198B0: @ 0x081198B0
+    .incbin "cvaos_us_baserom.gba", 0x1198B0, 0x8
+
+    .global sRoomGfx_081198B8
+sRoomGfx_081198B8: @ 0x081198B8
+    .incbin "cvaos_us_baserom.gba", 0x1198B8, 0x8
+
+    .global sRoomGfx_081198C0
+sRoomGfx_081198C0: @ 0x081198C0
+    .incbin "cvaos_us_baserom.gba", 0x1198C0, 0x8
+
+    .global sRoomGfx_081198C8
+sRoomGfx_081198C8: @ 0x081198C8
+    .incbin "cvaos_us_baserom.gba", 0x1198C8, 0x8
+
+    .global sRoomGfx_081198D0
+sRoomGfx_081198D0: @ 0x081198D0
+    .incbin "cvaos_us_baserom.gba", 0x1198D0, 0x8
+
+    .global sRoomGfx_081198D8
+sRoomGfx_081198D8: @ 0x081198D8
+    .incbin "cvaos_us_baserom.gba", 0x1198D8, 0x8
+
+    .global sRoomGfx_081198E0
+sRoomGfx_081198E0: @ 0x081198E0
+    .incbin "cvaos_us_baserom.gba", 0x1198E0, 0x8
+
+    .global sRoomGfx_081198E8
+sRoomGfx_081198E8: @ 0x081198E8
+    .incbin "cvaos_us_baserom.gba", 0x1198E8, 0x8
+
+    .global sRoomGfx_081198F0
+sRoomGfx_081198F0: @ 0x081198F0
+    .incbin "cvaos_us_baserom.gba", 0x1198F0, 0x8
+
+    .global sRoomGfx_081198F8
+sRoomGfx_081198F8: @ 0x081198F8
+    .incbin "cvaos_us_baserom.gba", 0x1198F8, 0x8
+
+    .global sRoomGfx_08119900
+sRoomGfx_08119900: @ 0x08119900
+    .incbin "cvaos_us_baserom.gba", 0x119900, 0x8
+
+    .global sRoomGfx_08119908
+sRoomGfx_08119908: @ 0x08119908
+    .incbin "cvaos_us_baserom.gba", 0x119908, 0x8
+
+    .global sRoomGfx_08119910
+sRoomGfx_08119910: @ 0x08119910
+    .incbin "cvaos_us_baserom.gba", 0x119910, 0x8
+
+    .global sRoomGfx_08119918
+sRoomGfx_08119918: @ 0x08119918
+    .incbin "cvaos_us_baserom.gba", 0x119918, 0x8
+
+    .global sRoomGfx_08119920
+sRoomGfx_08119920: @ 0x08119920
+    .incbin "cvaos_us_baserom.gba", 0x119920, 0x8
+
+    .global sRoomGfx_08119928
+sRoomGfx_08119928: @ 0x08119928
+    .incbin "cvaos_us_baserom.gba", 0x119928, 0x8
+
+    .global sRoomGfx_08119930
+sRoomGfx_08119930: @ 0x08119930
+    .incbin "cvaos_us_baserom.gba", 0x119930, 0x8
+
+    .global sRoomGfx_08119938
+sRoomGfx_08119938: @ 0x08119938
+    .incbin "cvaos_us_baserom.gba", 0x119938, 0x8
+
+    .global sRoomGfx_08119940
+sRoomGfx_08119940: @ 0x08119940
+    .incbin "cvaos_us_baserom.gba", 0x119940, 0x8
+
+    .global sRoomGfx_08119948
+sRoomGfx_08119948: @ 0x08119948
+    .incbin "cvaos_us_baserom.gba", 0x119948, 0x8
+
+    .global sRoomGfx_08119950
+sRoomGfx_08119950: @ 0x08119950
+    .incbin "cvaos_us_baserom.gba", 0x119950, 0x8
+
+    .global sRoomGfx_08119958
+sRoomGfx_08119958: @ 0x08119958
+    .incbin "cvaos_us_baserom.gba", 0x119958, 0x8
+
+    .global sRoomGfx_08119960
+sRoomGfx_08119960: @ 0x08119960
+    .incbin "cvaos_us_baserom.gba", 0x119960, 0x8
+
+    .global sRoomGfx_08119968
+sRoomGfx_08119968: @ 0x08119968
+    .incbin "cvaos_us_baserom.gba", 0x119968, 0x8
+
+    .global sRoomGfx_08119970
+sRoomGfx_08119970: @ 0x08119970
+    .incbin "cvaos_us_baserom.gba", 0x119970, 0x8
+
+    .global sRoomGfx_08119978
+sRoomGfx_08119978: @ 0x08119978
+    .incbin "cvaos_us_baserom.gba", 0x119978, 0x8
+
+    .global sRoomGfx_08119980
+sRoomGfx_08119980: @ 0x08119980
+    .incbin "cvaos_us_baserom.gba", 0x119980, 0x8
+
+    .global sRoomGfx_08119988
+sRoomGfx_08119988: @ 0x08119988
+    .incbin "cvaos_us_baserom.gba", 0x119988, 0x8
+
+    .global sRoomGfx_08119990
+sRoomGfx_08119990: @ 0x08119990
+    .incbin "cvaos_us_baserom.gba", 0x119990, 0x8
+
+    .global sRoomGfx_08119998
+sRoomGfx_08119998: @ 0x08119998
+    .incbin "cvaos_us_baserom.gba", 0x119998, 0x8
+
+    .global sRoomGfx_081199A0
+sRoomGfx_081199A0: @ 0x081199A0
+    .incbin "cvaos_us_baserom.gba", 0x1199A0, 0x8
+
+    .global sRoomGfx_081199A8
+sRoomGfx_081199A8: @ 0x081199A8
+    .incbin "cvaos_us_baserom.gba", 0x1199A8, 0x8
+
+    .global sRoomGfx_081199B0
+sRoomGfx_081199B0: @ 0x081199B0
+    .incbin "cvaos_us_baserom.gba", 0x1199B0, 0x8
+
+    .global sRoomGfx_081199B8
+sRoomGfx_081199B8: @ 0x081199B8
+    .incbin "cvaos_us_baserom.gba", 0x1199B8, 0x8
+
+    .global sRoomGfx_081199C0
+sRoomGfx_081199C0: @ 0x081199C0
+    .incbin "cvaos_us_baserom.gba", 0x1199C0, 0x8
+
+    .global sRoomGfx_081199C8
+sRoomGfx_081199C8: @ 0x081199C8
+    .incbin "cvaos_us_baserom.gba", 0x1199C8, 0x8
+
+    .global sRoomGfx_081199D0
+sRoomGfx_081199D0: @ 0x081199D0
+    .incbin "cvaos_us_baserom.gba", 0x1199D0, 0x8
+
+    .global sRoomGfx_081199D8
+sRoomGfx_081199D8: @ 0x081199D8
+    .incbin "cvaos_us_baserom.gba", 0x1199D8, 0x8
+
+    .global sRoomGfx_081199E0
+sRoomGfx_081199E0: @ 0x081199E0
+    .incbin "cvaos_us_baserom.gba", 0x1199E0, 0x8
+
+    .global sRoomGfx_081199E8
+sRoomGfx_081199E8: @ 0x081199E8
+    .incbin "cvaos_us_baserom.gba", 0x1199E8, 0x8
+
+    .global sRoomGfx_081199F0
+sRoomGfx_081199F0: @ 0x081199F0
+    .incbin "cvaos_us_baserom.gba", 0x1199F0, 0x8
+
+    .global sRoomGfx_081199F8
+sRoomGfx_081199F8: @ 0x081199F8
+    .incbin "cvaos_us_baserom.gba", 0x1199F8, 0x8
+
+    .global sRoomGfx_08119A00
+sRoomGfx_08119A00: @ 0x08119A00
+    .incbin "cvaos_us_baserom.gba", 0x119A00, 0x8
+
+    .global sRoomGfx_08119A08
+sRoomGfx_08119A08: @ 0x08119A08
+    .incbin "cvaos_us_baserom.gba", 0x119A08, 0x8
+
+    .global sRoomGfx_08119A10
+sRoomGfx_08119A10: @ 0x08119A10
+    .incbin "cvaos_us_baserom.gba", 0x119A10, 0x8
+
+    .global sRoomGfx_08119A18
+sRoomGfx_08119A18: @ 0x08119A18
+    .incbin "cvaos_us_baserom.gba", 0x119A18, 0x8
+
+    .global sRoomGfx_08119A20
+sRoomGfx_08119A20: @ 0x08119A20
+    .incbin "cvaos_us_baserom.gba", 0x119A20, 0x8
+
+    .global sRoomGfx_08119A28
+sRoomGfx_08119A28: @ 0x08119A28
+    .incbin "cvaos_us_baserom.gba", 0x119A28, 0x8
+
+    .global sRoomGfx_08119A30
+sRoomGfx_08119A30: @ 0x08119A30
+    .incbin "cvaos_us_baserom.gba", 0x119A30, 0x8
+
+    .global sRoomGfx_08119A38
+sRoomGfx_08119A38: @ 0x08119A38
+    .incbin "cvaos_us_baserom.gba", 0x119A38, 0x8
+
+    .global sRoomGfx_08119A40
+sRoomGfx_08119A40: @ 0x08119A40
+    .incbin "cvaos_us_baserom.gba", 0x119A40, 0x8
+
+    .global sRoomGfx_08119A48
+sRoomGfx_08119A48: @ 0x08119A48
+    .incbin "cvaos_us_baserom.gba", 0x119A48, 0x8
+
+    .global sRoomGfx_08119A50
+sRoomGfx_08119A50: @ 0x08119A50
+    .incbin "cvaos_us_baserom.gba", 0x119A50, 0x8
+
+    .global sRoomGfx_08119A58
+sRoomGfx_08119A58: @ 0x08119A58
+    .incbin "cvaos_us_baserom.gba", 0x119A58, 0x8
+
+    .global sRoomGfx_08119A60
+sRoomGfx_08119A60: @ 0x08119A60
+    .incbin "cvaos_us_baserom.gba", 0x119A60, 0x8
+
+    .global sRoomGfx_08119A68
+sRoomGfx_08119A68: @ 0x08119A68
+    .incbin "cvaos_us_baserom.gba", 0x119A68, 0x8
+
+    .global sRoomGfx_08119A70
+sRoomGfx_08119A70: @ 0x08119A70
+    .incbin "cvaos_us_baserom.gba", 0x119A70, 0x8
+
+    .global sRoomGfx_08119A78
+sRoomGfx_08119A78: @ 0x08119A78
+    .incbin "cvaos_us_baserom.gba", 0x119A78, 0x8
+
+    .global sRoomGfx_08119A80
+sRoomGfx_08119A80: @ 0x08119A80
+    .incbin "cvaos_us_baserom.gba", 0x119A80, 0x8
+
+    .global sRoomGfx_08119A88
+sRoomGfx_08119A88: @ 0x08119A88
+    .incbin "cvaos_us_baserom.gba", 0x119A88, 0x8
+
+    .global sRoomGfx_08119A90
+sRoomGfx_08119A90: @ 0x08119A90
+    .incbin "cvaos_us_baserom.gba", 0x119A90, 0x8
+
+    .global sRoomGfx_08119A98
+sRoomGfx_08119A98: @ 0x08119A98
+    .incbin "cvaos_us_baserom.gba", 0x119A98, 0x8
+
+    .global sRoomGfx_08119AA0
+sRoomGfx_08119AA0: @ 0x08119AA0
+    .incbin "cvaos_us_baserom.gba", 0x119AA0, 0x8
+
+    .global sRoomGfx_08119AA8
+sRoomGfx_08119AA8: @ 0x08119AA8
+    .incbin "cvaos_us_baserom.gba", 0x119AA8, 0x8
+
+    .global sRoomGfx_08119AB0
+sRoomGfx_08119AB0: @ 0x08119AB0
+    .incbin "cvaos_us_baserom.gba", 0x119AB0, 0x8
+
+    .global sRoomGfx_08119AB8
+sRoomGfx_08119AB8: @ 0x08119AB8
+    .incbin "cvaos_us_baserom.gba", 0x119AB8, 0x8
+
+    .global sRoomGfx_08119AC0
+sRoomGfx_08119AC0: @ 0x08119AC0
+    .incbin "cvaos_us_baserom.gba", 0x119AC0, 0x8
+
+    .global sRoomGfx_08119AC8
+sRoomGfx_08119AC8: @ 0x08119AC8
+    .incbin "cvaos_us_baserom.gba", 0x119AC8, 0x8
+
+    .global sRoomGfx_08119AD0
+sRoomGfx_08119AD0: @ 0x08119AD0
+    .incbin "cvaos_us_baserom.gba", 0x119AD0, 0x8
+
+    .global sRoomGfx_08119AD8
+sRoomGfx_08119AD8: @ 0x08119AD8
+    .incbin "cvaos_us_baserom.gba", 0x119AD8, 0x8
+
+    .global sRoomGfx_08119AE0
+sRoomGfx_08119AE0: @ 0x08119AE0
+    .incbin "cvaos_us_baserom.gba", 0x119AE0, 0x8
+
+    .global sRoomGfx_08119AE8
+sRoomGfx_08119AE8: @ 0x08119AE8
+    .incbin "cvaos_us_baserom.gba", 0x119AE8, 0x8
+
+    .global sRoomGfx_08119AF0
+sRoomGfx_08119AF0: @ 0x08119AF0
+    .incbin "cvaos_us_baserom.gba", 0x119AF0, 0x8
+
+    .global sRoomGfx_08119AF8
+sRoomGfx_08119AF8: @ 0x08119AF8
+    .incbin "cvaos_us_baserom.gba", 0x119AF8, 0x8
+
+    .global sRoomGfx_08119B00
+sRoomGfx_08119B00: @ 0x08119B00
+    .incbin "cvaos_us_baserom.gba", 0x119B00, 0x8
+
+    .global sRoomGfx_08119B08
+sRoomGfx_08119B08: @ 0x08119B08
+    .incbin "cvaos_us_baserom.gba", 0x119B08, 0x8
+
+    .global sRoomGfx_08119B10
+sRoomGfx_08119B10: @ 0x08119B10
+    .incbin "cvaos_us_baserom.gba", 0x119B10, 0x8
+
+    .global sRoomGfx_08119B18
+sRoomGfx_08119B18: @ 0x08119B18
+    .incbin "cvaos_us_baserom.gba", 0x119B18, 0x8
+
+    .global sRoomGfx_08119B20
+sRoomGfx_08119B20: @ 0x08119B20
+    .incbin "cvaos_us_baserom.gba", 0x119B20, 0x8
+
+    .global sRoomGfx_08119B28
+sRoomGfx_08119B28: @ 0x08119B28
+    .incbin "cvaos_us_baserom.gba", 0x119B28, 0x8
+
+    .global sRoomGfx_08119B30
+sRoomGfx_08119B30: @ 0x08119B30
+    .incbin "cvaos_us_baserom.gba", 0x119B30, 0x8
+
+    .global sRoomGfx_08119B38
+sRoomGfx_08119B38: @ 0x08119B38
+    .incbin "cvaos_us_baserom.gba", 0x119B38, 0x8
+
+    .global sRoomGfx_08119B40
+sRoomGfx_08119B40: @ 0x08119B40
+    .incbin "cvaos_us_baserom.gba", 0x119B40, 0x8
+
+    .global sRoomGfx_08119B48
+sRoomGfx_08119B48: @ 0x08119B48
+    .incbin "cvaos_us_baserom.gba", 0x119B48, 0x8
+
+    .global sRoomGfx_08119B50
+sRoomGfx_08119B50: @ 0x08119B50
+    .incbin "cvaos_us_baserom.gba", 0x119B50, 0x8
+
+    .global sRoomGfx_08119B58
+sRoomGfx_08119B58: @ 0x08119B58
+    .incbin "cvaos_us_baserom.gba", 0x119B58, 0x8
+
+    .global sRoomGfx_08119B60
+sRoomGfx_08119B60: @ 0x08119B60
+    .incbin "cvaos_us_baserom.gba", 0x119B60, 0x8
+
+    .global sRoomGfx_08119B68
+sRoomGfx_08119B68: @ 0x08119B68
+    .incbin "cvaos_us_baserom.gba", 0x119B68, 0x8
+
+    .global sRoomGfx_08119B70
+sRoomGfx_08119B70: @ 0x08119B70
+    .incbin "cvaos_us_baserom.gba", 0x119B70, 0x8
+
+    .global sRoomGfx_08119B78
+sRoomGfx_08119B78: @ 0x08119B78
+    .incbin "cvaos_us_baserom.gba", 0x119B78, 0x8
+
+    .global sRoomGfx_08119B80
+sRoomGfx_08119B80: @ 0x08119B80
+    .incbin "cvaos_us_baserom.gba", 0x119B80, 0x8
+
+    .global sRoomGfx_08119B88
+sRoomGfx_08119B88: @ 0x08119B88
+    .incbin "cvaos_us_baserom.gba", 0x119B88, 0x8
+
+    .global sRoomGfx_08119B90
+sRoomGfx_08119B90: @ 0x08119B90
+    .incbin "cvaos_us_baserom.gba", 0x119B90, 0x8
+
+    .global sRoomGfx_08119B98
+sRoomGfx_08119B98: @ 0x08119B98
+    .incbin "cvaos_us_baserom.gba", 0x119B98, 0x8
+
+    .global sRoomGfx_08119BA0
+sRoomGfx_08119BA0: @ 0x08119BA0
+    .incbin "cvaos_us_baserom.gba", 0x119BA0, 0x8
+
+    .global sRoomGfx_08119BA8
+sRoomGfx_08119BA8: @ 0x08119BA8
+    .incbin "cvaos_us_baserom.gba", 0x119BA8, 0x8
+
+    .global sRoomGfx_08119BB0
+sRoomGfx_08119BB0: @ 0x08119BB0
+    .incbin "cvaos_us_baserom.gba", 0x119BB0, 0x8
+
+    .global sRoomGfx_08119BB8
+sRoomGfx_08119BB8: @ 0x08119BB8
+    .incbin "cvaos_us_baserom.gba", 0x119BB8, 0x8
+
+    .global sRoomGfx_08119BC0
+sRoomGfx_08119BC0: @ 0x08119BC0
+    .incbin "cvaos_us_baserom.gba", 0x119BC0, 0x8
+
+    .global sRoomGfx_08119BC8
+sRoomGfx_08119BC8: @ 0x08119BC8
+    .incbin "cvaos_us_baserom.gba", 0x119BC8, 0x8
+
+    .global sRoomGfx_08119BD0
+sRoomGfx_08119BD0: @ 0x08119BD0
+    .incbin "cvaos_us_baserom.gba", 0x119BD0, 0x8
+
+    .global sRoomGfx_08119BD8
+sRoomGfx_08119BD8: @ 0x08119BD8
+    .incbin "cvaos_us_baserom.gba", 0x119BD8, 0x8
+
+    .global sRoomGfx_08119BE0
+sRoomGfx_08119BE0: @ 0x08119BE0
+    .incbin "cvaos_us_baserom.gba", 0x119BE0, 0x8
+
+    .global sRoomGfx_08119BE8
+sRoomGfx_08119BE8: @ 0x08119BE8
+    .incbin "cvaos_us_baserom.gba", 0x119BE8, 0x8
+
+    .global sRoomGfx_08119BF0
+sRoomGfx_08119BF0: @ 0x08119BF0
+    .incbin "cvaos_us_baserom.gba", 0x119BF0, 0x8
+
+    .global sRoomGfx_08119BF8
+sRoomGfx_08119BF8: @ 0x08119BF8
+    .incbin "cvaos_us_baserom.gba", 0x119BF8, 0x8
+
+    .global sRoomGfx_08119C00
+sRoomGfx_08119C00: @ 0x08119C00
+    .incbin "cvaos_us_baserom.gba", 0x119C00, 0x8
+
+    .global sRoomGfx_08119C08
+sRoomGfx_08119C08: @ 0x08119C08
+    .incbin "cvaos_us_baserom.gba", 0x119C08, 0x8
+
+    .global sRoomPalette_08119C10
+sRoomPalette_08119C10: @ 0x08119C10
+    .incbin "cvaos_us_baserom.gba", 0x119C10, 0x204
 
     .global sWarpRoomPalette
 sWarpRoomPalette: @ 0x08119E14
-    .incbin "cvaos_us_baserom.gba", 0x119E14, 0x1C8
+    .incbin "cvaos_us_baserom.gba", 0x119E14, 0x144
+
+    .global sRoomPalette_08119F58
+sRoomPalette_08119F58: @ 0x08119F58
+    .incbin "cvaos_us_baserom.gba", 0x119F58, 0x84
 
     .global sEventSceneEndingTransformationPalette
 sEventSceneEndingTransformationPalette: @ 0x08119FDC
-    .incbin "cvaos_us_baserom.gba", 0x119FDC, 0x2A88
+    .incbin "cvaos_us_baserom.gba", 0x119FDC, 0x344
+
+    .global sRoomPalette_0811A320
+sRoomPalette_0811A320: @ 0x0811A320
+    .incbin "cvaos_us_baserom.gba", 0x11A320, 0x6C4
+
+    .global sRoomPalette_0811A9E4
+sRoomPalette_0811A9E4: @ 0x0811A9E4
+    .incbin "cvaos_us_baserom.gba", 0x11A9E4, 0x524
+
+    .global sRoomPalette_0811AF08
+sRoomPalette_0811AF08: @ 0x0811AF08
+    .incbin "cvaos_us_baserom.gba", 0x11AF08, 0x164
+
+    .global sRoomPalette_0811B06C
+sRoomPalette_0811B06C: @ 0x0811B06C
+    .incbin "cvaos_us_baserom.gba", 0x11B06C, 0x524
+
+    .global sRoomPalette_0811B590
+sRoomPalette_0811B590: @ 0x0811B590
+    .incbin "cvaos_us_baserom.gba", 0x11B590, 0x524
+
+    .global sRoomPalette_0811BAB4
+sRoomPalette_0811BAB4: @ 0x0811BAB4
+    .incbin "cvaos_us_baserom.gba", 0x11BAB4, 0x524
+
+    .global sRoomPalette_0811BFD8
+sRoomPalette_0811BFD8: @ 0x0811BFD8
+    .incbin "cvaos_us_baserom.gba", 0x11BFD8, 0x524
+
+    .global sRoomPalette_0811C4FC
+sRoomPalette_0811C4FC: @ 0x0811C4FC
+    .incbin "cvaos_us_baserom.gba", 0x11C4FC, 0x544
+
+    .global sRoomPalette_0811CA40
+sRoomPalette_0811CA40: @ 0x0811CA40
+    .incbin "cvaos_us_baserom.gba", 0x11CA40, 0x24
 
     .global sConveyorSwitchBgPalette
 sConveyorSwitchBgPalette: @ 0x0811CA64
-    .incbin "cvaos_us_baserom.gba", 0x11CA64, 0x41378
+    .incbin "cvaos_us_baserom.gba", 0x11CA64, 0x524
+
+    .global sRoomPalette_0811CF88
+sRoomPalette_0811CF88: @ 0x0811CF88
+    .incbin "cvaos_us_baserom.gba", 0x11CF88, 0x524
+
+    .global sRoomPalette_0811D4AC
+sRoomPalette_0811D4AC: @ 0x0811D4AC
+    .incbin "cvaos_us_baserom.gba", 0x11D4AC, 0x24
+
+    .global sRoomPalette_0811D4D0
+sRoomPalette_0811D4D0: @ 0x0811D4D0
+    .incbin "cvaos_us_baserom.gba", 0x11D4D0, 0x124
+
+    .global sRoomPalette_0811D5F4
+sRoomPalette_0811D5F4: @ 0x0811D5F4
+    .incbin "cvaos_us_baserom.gba", 0x11D5F4, 0xA4
+
+    .global sRoomPalette_0811D698
+sRoomPalette_0811D698: @ 0x0811D698
+    .incbin "cvaos_us_baserom.gba", 0x11D698, 0x484
+
+    .global sRoomBgMap_0811DB1C
+sRoomBgMap_0811DB1C: @ 0x0811DB1C
+    .incbin "cvaos_us_baserom.gba", 0x11DB1C, 0x310
+
+    .global sRoomBgMap_0811DE2C
+sRoomBgMap_0811DE2C: @ 0x0811DE2C
+    .incbin "cvaos_us_baserom.gba", 0x11DE2C, 0x90
+
+    .global sRoomBgMap_0811DEBC
+sRoomBgMap_0811DEBC: @ 0x0811DEBC
+    .incbin "cvaos_us_baserom.gba", 0x11DEBC, 0x410
+
+    .global sRoomBgMap_0811E2CC
+sRoomBgMap_0811E2CC: @ 0x0811E2CC
+    .incbin "cvaos_us_baserom.gba", 0x11E2CC, 0x410
+
+    .global sRoomBgMap_0811E6DC
+sRoomBgMap_0811E6DC: @ 0x0811E6DC
+    .incbin "cvaos_us_baserom.gba", 0x11E6DC, 0x90
+
+    .global sRoomBgMap_0811E76C
+sRoomBgMap_0811E76C: @ 0x0811E76C
+    .incbin "cvaos_us_baserom.gba", 0x11E76C, 0x290
+
+    .global sRoomBgMap_0811E9FC
+sRoomBgMap_0811E9FC: @ 0x0811E9FC
+    .incbin "cvaos_us_baserom.gba", 0x11E9FC, 0x190
+
+    .global sRoomBgMap_0811EB8C
+sRoomBgMap_0811EB8C: @ 0x0811EB8C
+    .incbin "cvaos_us_baserom.gba", 0x11EB8C, 0x90
+
+    .global sRoomBgMap_0811EC1C
+sRoomBgMap_0811EC1C: @ 0x0811EC1C
+    .incbin "cvaos_us_baserom.gba", 0x11EC1C, 0x210
+
+    .global sRoomBgMap_0811EE2C
+sRoomBgMap_0811EE2C: @ 0x0811EE2C
+    .incbin "cvaos_us_baserom.gba", 0x11EE2C, 0x210
+
+    .global sRoomBgMap_0811F03C
+sRoomBgMap_0811F03C: @ 0x0811F03C
+    .incbin "cvaos_us_baserom.gba", 0x11F03C, 0x210
+
+    .global sRoomBgMap_0811F24C
+sRoomBgMap_0811F24C: @ 0x0811F24C
+    .incbin "cvaos_us_baserom.gba", 0x11F24C, 0x190
+
+    .global sRoomBgMap_0811F3DC
+sRoomBgMap_0811F3DC: @ 0x0811F3DC
+    .incbin "cvaos_us_baserom.gba", 0x11F3DC, 0x110
+
+    .global sRoomBgMap_0811F4EC
+sRoomBgMap_0811F4EC: @ 0x0811F4EC
+    .incbin "cvaos_us_baserom.gba", 0x11F4EC, 0x90
+
+    .global sRoomBgMap_0811F57C
+sRoomBgMap_0811F57C: @ 0x0811F57C
+    .incbin "cvaos_us_baserom.gba", 0x11F57C, 0x90
+
+    .global sRoomBgMap_0811F60C
+sRoomBgMap_0811F60C: @ 0x0811F60C
+    .incbin "cvaos_us_baserom.gba", 0x11F60C, 0x90
+
+    .global sRoomBgMap_0811F69C
+sRoomBgMap_0811F69C: @ 0x0811F69C
+    .incbin "cvaos_us_baserom.gba", 0x11F69C, 0x610
+
+    .global sRoomBgMap_0811FCAC
+sRoomBgMap_0811FCAC: @ 0x0811FCAC
+    .incbin "cvaos_us_baserom.gba", 0x11FCAC, 0x610
+
+    .global sRoomBgMap_081202BC
+sRoomBgMap_081202BC: @ 0x081202BC
+    .incbin "cvaos_us_baserom.gba", 0x1202BC, 0x90
+
+    .global sRoomBgMap_0812034C
+sRoomBgMap_0812034C: @ 0x0812034C
+    .incbin "cvaos_us_baserom.gba", 0x12034C, 0x110
+
+    .global sRoomBgMap_0812045C
+sRoomBgMap_0812045C: @ 0x0812045C
+    .incbin "cvaos_us_baserom.gba", 0x12045C, 0x110
+
+    .global sRoomBgMap_0812056C
+sRoomBgMap_0812056C: @ 0x0812056C
+    .incbin "cvaos_us_baserom.gba", 0x12056C, 0x90
+
+    .global sRoomBgMap_081205FC
+sRoomBgMap_081205FC: @ 0x081205FC
+    .incbin "cvaos_us_baserom.gba", 0x1205FC, 0x90
+
+    .global sRoomBgMap_0812068C
+sRoomBgMap_0812068C: @ 0x0812068C
+    .incbin "cvaos_us_baserom.gba", 0x12068C, 0x90
+
+    .global sRoomBgMap_0812071C
+sRoomBgMap_0812071C: @ 0x0812071C
+    .incbin "cvaos_us_baserom.gba", 0x12071C, 0x290
+
+    .global sRoomBgMap_081209AC
+sRoomBgMap_081209AC: @ 0x081209AC
+    .incbin "cvaos_us_baserom.gba", 0x1209AC, 0x290
+
+    .global sRoomBgMap_08120C3C
+sRoomBgMap_08120C3C: @ 0x08120C3C
+    .incbin "cvaos_us_baserom.gba", 0x120C3C, 0x90
+
+    .global sRoomBgMap_08120CCC
+sRoomBgMap_08120CCC: @ 0x08120CCC
+    .incbin "cvaos_us_baserom.gba", 0x120CCC, 0x90
+
+    .global sRoomBgMap_08120D5C
+sRoomBgMap_08120D5C: @ 0x08120D5C
+    .incbin "cvaos_us_baserom.gba", 0x120D5C, 0x90
+
+    .global sRoomBgMap_08120DEC
+sRoomBgMap_08120DEC: @ 0x08120DEC
+    .incbin "cvaos_us_baserom.gba", 0x120DEC, 0x90
+
+    .global sRoomBgMap_08120E7C
+sRoomBgMap_08120E7C: @ 0x08120E7C
+    .incbin "cvaos_us_baserom.gba", 0x120E7C, 0x310
+
+    .global sRoomBgMap_0812118C
+sRoomBgMap_0812118C: @ 0x0812118C
+    .incbin "cvaos_us_baserom.gba", 0x12118C, 0x310
+
+    .global sRoomBgMap_0812149C
+sRoomBgMap_0812149C: @ 0x0812149C
+    .incbin "cvaos_us_baserom.gba", 0x12149C, 0x210
+
+    .global sRoomBgMap_081216AC
+sRoomBgMap_081216AC: @ 0x081216AC
+    .incbin "cvaos_us_baserom.gba", 0x1216AC, 0x290
+
+    .global sRoomBgMap_0812193C
+sRoomBgMap_0812193C: @ 0x0812193C
+    .incbin "cvaos_us_baserom.gba", 0x12193C, 0x290
+
+    .global sRoomBgMap_08121BCC
+sRoomBgMap_08121BCC: @ 0x08121BCC
+    .incbin "cvaos_us_baserom.gba", 0x121BCC, 0x290
+
+    .global sRoomBgMap_08121E5C
+sRoomBgMap_08121E5C: @ 0x08121E5C
+    .incbin "cvaos_us_baserom.gba", 0x121E5C, 0x110
+
+    .global sRoomBgMap_08121F6C
+sRoomBgMap_08121F6C: @ 0x08121F6C
+    .incbin "cvaos_us_baserom.gba", 0x121F6C, 0x110
+
+    .global sRoomBgMap_0812207C
+sRoomBgMap_0812207C: @ 0x0812207C
+    .incbin "cvaos_us_baserom.gba", 0x12207C, 0x390
+
+    .global sRoomBgMap_0812240C
+sRoomBgMap_0812240C: @ 0x0812240C
+    .incbin "cvaos_us_baserom.gba", 0x12240C, 0x390
+
+    .global sRoomBgMap_0812279C
+sRoomBgMap_0812279C: @ 0x0812279C
+    .incbin "cvaos_us_baserom.gba", 0x12279C, 0x210
+
+    .global sRoomBgMap_081229AC
+sRoomBgMap_081229AC: @ 0x081229AC
+    .incbin "cvaos_us_baserom.gba", 0x1229AC, 0x90
+
+    .global sRoomBgMap_08122A3C
+sRoomBgMap_08122A3C: @ 0x08122A3C
+    .incbin "cvaos_us_baserom.gba", 0x122A3C, 0x90
+
+    .global sRoomBgMap_08122ACC
+sRoomBgMap_08122ACC: @ 0x08122ACC
+    .incbin "cvaos_us_baserom.gba", 0x122ACC, 0x310
+
+    .global sRoomBgMap_08122DDC
+sRoomBgMap_08122DDC: @ 0x08122DDC
+    .incbin "cvaos_us_baserom.gba", 0x122DDC, 0x310
+
+    .global sRoomBgMap_081230EC
+sRoomBgMap_081230EC: @ 0x081230EC
+    .incbin "cvaos_us_baserom.gba", 0x1230EC, 0x210
+
+    .global sRoomBgMap_081232FC
+sRoomBgMap_081232FC: @ 0x081232FC
+    .incbin "cvaos_us_baserom.gba", 0x1232FC, 0x90
+
+    .global sRoomBgMap_0812338C
+sRoomBgMap_0812338C: @ 0x0812338C
+    .incbin "cvaos_us_baserom.gba", 0x12338C, 0x90
+
+    .global sRoomBgMap_0812341C
+sRoomBgMap_0812341C: @ 0x0812341C
+    .incbin "cvaos_us_baserom.gba", 0x12341C, 0x290
+
+    .global sRoomBgMap_081236AC
+sRoomBgMap_081236AC: @ 0x081236AC
+    .incbin "cvaos_us_baserom.gba", 0x1236AC, 0x290
+
+    .global sRoomBgMap_0812393C
+sRoomBgMap_0812393C: @ 0x0812393C
+    .incbin "cvaos_us_baserom.gba", 0x12393C, 0x190
+
+    .global sRoomBgMap_08123ACC
+sRoomBgMap_08123ACC: @ 0x08123ACC
+    .incbin "cvaos_us_baserom.gba", 0x123ACC, 0x110
+
+    .global sRoomBgMap_08123BDC
+sRoomBgMap_08123BDC: @ 0x08123BDC
+    .incbin "cvaos_us_baserom.gba", 0x123BDC, 0x110
+
+    .global sRoomBgMap_08123CEC
+sRoomBgMap_08123CEC: @ 0x08123CEC
+    .incbin "cvaos_us_baserom.gba", 0x123CEC, 0x90
+
+    .global sRoomBgMap_08123D7C
+sRoomBgMap_08123D7C: @ 0x08123D7C
+    .incbin "cvaos_us_baserom.gba", 0x123D7C, 0x190
+
+    .global sRoomBgMap_08123F0C
+sRoomBgMap_08123F0C: @ 0x08123F0C
+    .incbin "cvaos_us_baserom.gba", 0x123F0C, 0x190
+
+    .global sRoomBgMap_0812409C
+sRoomBgMap_0812409C: @ 0x0812409C
+    .incbin "cvaos_us_baserom.gba", 0x12409C, 0x110
+
+    .global sRoomBgMap_081241AC
+sRoomBgMap_081241AC: @ 0x081241AC
+    .incbin "cvaos_us_baserom.gba", 0x1241AC, 0x110
+
+    .global sRoomBgMap_081242BC
+sRoomBgMap_081242BC: @ 0x081242BC
+    .incbin "cvaos_us_baserom.gba", 0x1242BC, 0x110
+
+    .global sRoomBgMap_081243CC
+sRoomBgMap_081243CC: @ 0x081243CC
+    .incbin "cvaos_us_baserom.gba", 0x1243CC, 0x90
+
+    .global sRoomBgMap_0812445C
+sRoomBgMap_0812445C: @ 0x0812445C
+    .incbin "cvaos_us_baserom.gba", 0x12445C, 0x110
+
+    .global sRoomBgMap_0812456C
+sRoomBgMap_0812456C: @ 0x0812456C
+    .incbin "cvaos_us_baserom.gba", 0x12456C, 0x110
+
+    .global sRoomBgMap_0812467C
+sRoomBgMap_0812467C: @ 0x0812467C
+    .incbin "cvaos_us_baserom.gba", 0x12467C, 0x110
+
+    .global sRoomBgMap_0812478C
+sRoomBgMap_0812478C: @ 0x0812478C
+    .incbin "cvaos_us_baserom.gba", 0x12478C, 0x90
+
+    .global sRoomBgMap_0812481C
+sRoomBgMap_0812481C: @ 0x0812481C
+    .incbin "cvaos_us_baserom.gba", 0x12481C, 0x90
+
+    .global sRoomBgMap_081248AC
+sRoomBgMap_081248AC: @ 0x081248AC
+    .incbin "cvaos_us_baserom.gba", 0x1248AC, 0x110
+
+    .global sRoomBgMap_081249BC
+sRoomBgMap_081249BC: @ 0x081249BC
+    .incbin "cvaos_us_baserom.gba", 0x1249BC, 0x110
+
+    .global sRoomBgMap_08124ACC
+sRoomBgMap_08124ACC: @ 0x08124ACC
+    .incbin "cvaos_us_baserom.gba", 0x124ACC, 0x190
+
+    .global sRoomBgMap_08124C5C
+sRoomBgMap_08124C5C: @ 0x08124C5C
+    .incbin "cvaos_us_baserom.gba", 0x124C5C, 0x190
+
+    .global sRoomBgMap_08124DEC
+sRoomBgMap_08124DEC: @ 0x08124DEC
+    .incbin "cvaos_us_baserom.gba", 0x124DEC, 0x110
+
+    .global sRoomBgMap_08124EFC
+sRoomBgMap_08124EFC: @ 0x08124EFC
+    .incbin "cvaos_us_baserom.gba", 0x124EFC, 0x310
+
+    .global sRoomBgMap_0812520C
+sRoomBgMap_0812520C: @ 0x0812520C
+    .incbin "cvaos_us_baserom.gba", 0x12520C, 0x310
+
+    .global sRoomBgMap_0812551C
+sRoomBgMap_0812551C: @ 0x0812551C
+    .incbin "cvaos_us_baserom.gba", 0x12551C, 0x210
+
+    .global sRoomBgMap_0812572C
+sRoomBgMap_0812572C: @ 0x0812572C
+    .incbin "cvaos_us_baserom.gba", 0x12572C, 0x90
+
+    .global sRoomBgMap_081257BC
+sRoomBgMap_081257BC: @ 0x081257BC
+    .incbin "cvaos_us_baserom.gba", 0x1257BC, 0x90
+
+    .global sRoomBgMap_0812584C
+sRoomBgMap_0812584C: @ 0x0812584C
+    .incbin "cvaos_us_baserom.gba", 0x12584C, 0x90
+
+    .global sRoomBgMap_081258DC
+sRoomBgMap_081258DC: @ 0x081258DC
+    .incbin "cvaos_us_baserom.gba", 0x1258DC, 0x90
+
+    .global sRoomBgMap_0812596C
+sRoomBgMap_0812596C: @ 0x0812596C
+    .incbin "cvaos_us_baserom.gba", 0x12596C, 0x90
+
+    .global sRoomBgMap_081259FC
+sRoomBgMap_081259FC: @ 0x081259FC
+    .incbin "cvaos_us_baserom.gba", 0x1259FC, 0x90
+
+    .global sRoomBgMap_08125A8C
+sRoomBgMap_08125A8C: @ 0x08125A8C
+    .incbin "cvaos_us_baserom.gba", 0x125A8C, 0x90
+
+    .global sRoomBgMap_08125B1C
+sRoomBgMap_08125B1C: @ 0x08125B1C
+    .incbin "cvaos_us_baserom.gba", 0x125B1C, 0x90
+
+    .global sRoomBgMap_08125BAC
+sRoomBgMap_08125BAC: @ 0x08125BAC
+    .incbin "cvaos_us_baserom.gba", 0x125BAC, 0x190
+
+    .global sRoomBgMap_08125D3C
+sRoomBgMap_08125D3C: @ 0x08125D3C
+    .incbin "cvaos_us_baserom.gba", 0x125D3C, 0x190
+
+    .global sRoomBgMap_08125ECC
+sRoomBgMap_08125ECC: @ 0x08125ECC
+    .incbin "cvaos_us_baserom.gba", 0x125ECC, 0x190
+
+    .global sRoomBgMap_0812605C
+sRoomBgMap_0812605C: @ 0x0812605C
+    .incbin "cvaos_us_baserom.gba", 0x12605C, 0x210
+
+    .global sRoomBgMap_0812626C
+sRoomBgMap_0812626C: @ 0x0812626C
+    .incbin "cvaos_us_baserom.gba", 0x12626C, 0x210
+
+    .global sRoomBgMap_0812647C
+sRoomBgMap_0812647C: @ 0x0812647C
+    .incbin "cvaos_us_baserom.gba", 0x12647C, 0x210
+
+    .global sRoomBgMap_0812668C
+sRoomBgMap_0812668C: @ 0x0812668C
+    .incbin "cvaos_us_baserom.gba", 0x12668C, 0x90
+
+    .global sRoomBgMap_0812671C
+sRoomBgMap_0812671C: @ 0x0812671C
+    .incbin "cvaos_us_baserom.gba", 0x12671C, 0x90
+
+    .global sRoomBgMap_081267AC
+sRoomBgMap_081267AC: @ 0x081267AC
+    .incbin "cvaos_us_baserom.gba", 0x1267AC, 0x110
+
+    .global sRoomBgMap_081268BC
+sRoomBgMap_081268BC: @ 0x081268BC
+    .incbin "cvaos_us_baserom.gba", 0x1268BC, 0x110
+
+    .global sRoomBgMap_081269CC
+sRoomBgMap_081269CC: @ 0x081269CC
+    .incbin "cvaos_us_baserom.gba", 0x1269CC, 0x90
+
+    .global sRoomBgMap_08126A5C
+sRoomBgMap_08126A5C: @ 0x08126A5C
+    .incbin "cvaos_us_baserom.gba", 0x126A5C, 0x90
+
+    .global sRoomBgMap_08126AEC
+sRoomBgMap_08126AEC: @ 0x08126AEC
+    .incbin "cvaos_us_baserom.gba", 0x126AEC, 0x190
+
+    .global sRoomBgMap_08126C7C
+sRoomBgMap_08126C7C: @ 0x08126C7C
+    .incbin "cvaos_us_baserom.gba", 0x126C7C, 0x190
+
+    .global sRoomBgMap_08126E0C
+sRoomBgMap_08126E0C: @ 0x08126E0C
+    .incbin "cvaos_us_baserom.gba", 0x126E0C, 0x810
+
+    .global sRoomBgMap_0812761C
+sRoomBgMap_0812761C: @ 0x0812761C
+    .incbin "cvaos_us_baserom.gba", 0x12761C, 0x810
+
+    .global sRoomBgMap_08127E2C
+sRoomBgMap_08127E2C: @ 0x08127E2C
+    .incbin "cvaos_us_baserom.gba", 0x127E2C, 0x90
+
+    .global sRoomBgMap_08127EBC
+sRoomBgMap_08127EBC: @ 0x08127EBC
+    .incbin "cvaos_us_baserom.gba", 0x127EBC, 0x210
+
+    .global sRoomBgMap_081280CC
+sRoomBgMap_081280CC: @ 0x081280CC
+    .incbin "cvaos_us_baserom.gba", 0x1280CC, 0x210
+
+    .global sRoomBgMap_081282DC
+sRoomBgMap_081282DC: @ 0x081282DC
+    .incbin "cvaos_us_baserom.gba", 0x1282DC, 0x310
+
+    .global sRoomBgMap_081285EC
+sRoomBgMap_081285EC: @ 0x081285EC
+    .incbin "cvaos_us_baserom.gba", 0x1285EC, 0x310
+
+    .global sRoomBgMap_081288FC
+sRoomBgMap_081288FC: @ 0x081288FC
+    .incbin "cvaos_us_baserom.gba", 0x1288FC, 0x310
+
+    .global sRoomBgMap_08128C0C
+sRoomBgMap_08128C0C: @ 0x08128C0C
+    .incbin "cvaos_us_baserom.gba", 0x128C0C, 0x410
+
+    .global sRoomBgMap_0812901C
+sRoomBgMap_0812901C: @ 0x0812901C
+    .incbin "cvaos_us_baserom.gba", 0x12901C, 0x410
+
+    .global sRoomBgMap_0812942C
+sRoomBgMap_0812942C: @ 0x0812942C
+    .incbin "cvaos_us_baserom.gba", 0x12942C, 0x410
+
+    .global sRoomBgMap_0812983C
+sRoomBgMap_0812983C: @ 0x0812983C
+    .incbin "cvaos_us_baserom.gba", 0x12983C, 0x310
+
+    .global sRoomBgMap_08129B4C
+sRoomBgMap_08129B4C: @ 0x08129B4C
+    .incbin "cvaos_us_baserom.gba", 0x129B4C, 0x310
+
+    .global sRoomBgMap_08129E5C
+sRoomBgMap_08129E5C: @ 0x08129E5C
+    .incbin "cvaos_us_baserom.gba", 0x129E5C, 0x490
+
+    .global sRoomBgMap_0812A2EC
+sRoomBgMap_0812A2EC: @ 0x0812A2EC
+    .incbin "cvaos_us_baserom.gba", 0x12A2EC, 0x490
+
+    .global sRoomBgMap_0812A77C
+sRoomBgMap_0812A77C: @ 0x0812A77C
+    .incbin "cvaos_us_baserom.gba", 0x12A77C, 0x90
+
+    .global sRoomBgMap_0812A80C
+sRoomBgMap_0812A80C: @ 0x0812A80C
+    .incbin "cvaos_us_baserom.gba", 0x12A80C, 0x90
+
+    .global sRoomBgMap_0812A89C
+sRoomBgMap_0812A89C: @ 0x0812A89C
+    .incbin "cvaos_us_baserom.gba", 0x12A89C, 0x90
+
+    .global sRoomBgMap_0812A92C
+sRoomBgMap_0812A92C: @ 0x0812A92C
+    .incbin "cvaos_us_baserom.gba", 0x12A92C, 0x110
+
+    .global sRoomBgMap_0812AA3C
+sRoomBgMap_0812AA3C: @ 0x0812AA3C
+    .incbin "cvaos_us_baserom.gba", 0x12AA3C, 0x110
+
+    .global sRoomBgMap_0812AB4C
+sRoomBgMap_0812AB4C: @ 0x0812AB4C
+    .incbin "cvaos_us_baserom.gba", 0x12AB4C, 0x110
+
+    .global sRoomBgMap_0812AC5C
+sRoomBgMap_0812AC5C: @ 0x0812AC5C
+    .incbin "cvaos_us_baserom.gba", 0x12AC5C, 0x110
+
+    .global sRoomBgMap_0812AD6C
+sRoomBgMap_0812AD6C: @ 0x0812AD6C
+    .incbin "cvaos_us_baserom.gba", 0x12AD6C, 0x110
+
+    .global sRoomBgMap_0812AE7C
+sRoomBgMap_0812AE7C: @ 0x0812AE7C
+    .incbin "cvaos_us_baserom.gba", 0x12AE7C, 0x110
+
+    .global sRoomBgMap_0812AF8C
+sRoomBgMap_0812AF8C: @ 0x0812AF8C
+    .incbin "cvaos_us_baserom.gba", 0x12AF8C, 0x110
+
+    .global sRoomBgMap_0812B09C
+sRoomBgMap_0812B09C: @ 0x0812B09C
+    .incbin "cvaos_us_baserom.gba", 0x12B09C, 0x110
+
+    .global sRoomBgMap_0812B1AC
+sRoomBgMap_0812B1AC: @ 0x0812B1AC
+    .incbin "cvaos_us_baserom.gba", 0x12B1AC, 0x90
+
+    .global sRoomBgMap_0812B23C
+sRoomBgMap_0812B23C: @ 0x0812B23C
+    .incbin "cvaos_us_baserom.gba", 0x12B23C, 0x90
+
+    .global sRoomBgMap_0812B2CC
+sRoomBgMap_0812B2CC: @ 0x0812B2CC
+    .incbin "cvaos_us_baserom.gba", 0x12B2CC, 0x90
+
+    .global sRoomBgMap_0812B35C
+sRoomBgMap_0812B35C: @ 0x0812B35C
+    .incbin "cvaos_us_baserom.gba", 0x12B35C, 0x210
+
+    .global sRoomBgMap_0812B56C
+sRoomBgMap_0812B56C: @ 0x0812B56C
+    .incbin "cvaos_us_baserom.gba", 0x12B56C, 0x210
+
+    .global sRoomBgMap_0812B77C
+sRoomBgMap_0812B77C: @ 0x0812B77C
+    .incbin "cvaos_us_baserom.gba", 0x12B77C, 0x210
+
+    .global sRoomBgMap_0812B98C
+sRoomBgMap_0812B98C: @ 0x0812B98C
+    .incbin "cvaos_us_baserom.gba", 0x12B98C, 0x290
+
+    .global sRoomBgMap_0812BC1C
+sRoomBgMap_0812BC1C: @ 0x0812BC1C
+    .incbin "cvaos_us_baserom.gba", 0x12BC1C, 0x290
+
+    .global sRoomBgMap_0812BEAC
+sRoomBgMap_0812BEAC: @ 0x0812BEAC
+    .incbin "cvaos_us_baserom.gba", 0x12BEAC, 0x290
+
+    .global sRoomBgMap_0812C13C
+sRoomBgMap_0812C13C: @ 0x0812C13C
+    .incbin "cvaos_us_baserom.gba", 0x12C13C, 0x290
+
+    .global sRoomBgMap_0812C3CC
+sRoomBgMap_0812C3CC: @ 0x0812C3CC
+    .incbin "cvaos_us_baserom.gba", 0x12C3CC, 0x290
+
+    .global sRoomBgMap_0812C65C
+sRoomBgMap_0812C65C: @ 0x0812C65C
+    .incbin "cvaos_us_baserom.gba", 0x12C65C, 0x90
+
+    .global sRoomBgMap_0812C6EC
+sRoomBgMap_0812C6EC: @ 0x0812C6EC
+    .incbin "cvaos_us_baserom.gba", 0x12C6EC, 0x90
+
+    .global sRoomBgMap_0812C77C
+sRoomBgMap_0812C77C: @ 0x0812C77C
+    .incbin "cvaos_us_baserom.gba", 0x12C77C, 0x90
+
+    .global sRoomBgMap_0812C80C
+sRoomBgMap_0812C80C: @ 0x0812C80C
+    .incbin "cvaos_us_baserom.gba", 0x12C80C, 0x90
+
+    .global sRoomBgMap_0812C89C
+sRoomBgMap_0812C89C: @ 0x0812C89C
+    .incbin "cvaos_us_baserom.gba", 0x12C89C, 0x90
+
+    .global sRoomBgMap_0812C92C
+sRoomBgMap_0812C92C: @ 0x0812C92C
+    .incbin "cvaos_us_baserom.gba", 0x12C92C, 0x90
+
+    .global sRoomBgMap_0812C9BC
+sRoomBgMap_0812C9BC: @ 0x0812C9BC
+    .incbin "cvaos_us_baserom.gba", 0x12C9BC, 0x110
+
+    .global sRoomBgMap_0812CACC
+sRoomBgMap_0812CACC: @ 0x0812CACC
+    .incbin "cvaos_us_baserom.gba", 0x12CACC, 0x110
+
+    .global sRoomBgMap_0812CBDC
+sRoomBgMap_0812CBDC: @ 0x0812CBDC
+    .incbin "cvaos_us_baserom.gba", 0x12CBDC, 0x110
+
+    .global sRoomBgMap_0812CCEC
+sRoomBgMap_0812CCEC: @ 0x0812CCEC
+    .incbin "cvaos_us_baserom.gba", 0x12CCEC, 0x110
+
+    .global sRoomBgMap_0812CDFC
+sRoomBgMap_0812CDFC: @ 0x0812CDFC
+    .incbin "cvaos_us_baserom.gba", 0x12CDFC, 0x110
+
+    .global sRoomBgMap_0812CF0C
+sRoomBgMap_0812CF0C: @ 0x0812CF0C
+    .incbin "cvaos_us_baserom.gba", 0x12CF0C, 0x90
+
+    .global sRoomBgMap_0812CF9C
+sRoomBgMap_0812CF9C: @ 0x0812CF9C
+    .incbin "cvaos_us_baserom.gba", 0x12CF9C, 0x90
+
+    .global sRoomBgMap_0812D02C
+sRoomBgMap_0812D02C: @ 0x0812D02C
+    .incbin "cvaos_us_baserom.gba", 0x12D02C, 0x90
+
+    .global sRoomBgMap_0812D0BC
+sRoomBgMap_0812D0BC: @ 0x0812D0BC
+    .incbin "cvaos_us_baserom.gba", 0x12D0BC, 0x110
+
+    .global sRoomBgMap_0812D1CC
+sRoomBgMap_0812D1CC: @ 0x0812D1CC
+    .incbin "cvaos_us_baserom.gba", 0x12D1CC, 0x110
+
+    .global sRoomBgMap_0812D2DC
+sRoomBgMap_0812D2DC: @ 0x0812D2DC
+    .incbin "cvaos_us_baserom.gba", 0x12D2DC, 0x210
+
+    .global sRoomBgMap_0812D4EC
+sRoomBgMap_0812D4EC: @ 0x0812D4EC
+    .incbin "cvaos_us_baserom.gba", 0x12D4EC, 0x210
+
+    .global sRoomBgMap_0812D6FC
+sRoomBgMap_0812D6FC: @ 0x0812D6FC
+    .incbin "cvaos_us_baserom.gba", 0x12D6FC, 0x210
+
+    .global sRoomBgMap_0812D90C
+sRoomBgMap_0812D90C: @ 0x0812D90C
+    .incbin "cvaos_us_baserom.gba", 0x12D90C, 0x210
+
+    .global sRoomBgMap_0812DB1C
+sRoomBgMap_0812DB1C: @ 0x0812DB1C
+    .incbin "cvaos_us_baserom.gba", 0x12DB1C, 0x210
+
+    .global sRoomBgMap_0812DD2C
+sRoomBgMap_0812DD2C: @ 0x0812DD2C
+    .incbin "cvaos_us_baserom.gba", 0x12DD2C, 0x210
+
+    .global sRoomBgMap_0812DF3C
+sRoomBgMap_0812DF3C: @ 0x0812DF3C
+    .incbin "cvaos_us_baserom.gba", 0x12DF3C, 0x210
+
+    .global sRoomBgMap_0812E14C
+sRoomBgMap_0812E14C: @ 0x0812E14C
+    .incbin "cvaos_us_baserom.gba", 0x12E14C, 0x210
+
+    .global sRoomBgMap_0812E35C
+sRoomBgMap_0812E35C: @ 0x0812E35C
+    .incbin "cvaos_us_baserom.gba", 0x12E35C, 0x110
+
+    .global sRoomBgMap_0812E46C
+sRoomBgMap_0812E46C: @ 0x0812E46C
+    .incbin "cvaos_us_baserom.gba", 0x12E46C, 0x110
+
+    .global sRoomBgMap_0812E57C
+sRoomBgMap_0812E57C: @ 0x0812E57C
+    .incbin "cvaos_us_baserom.gba", 0x12E57C, 0x110
+
+    .global sRoomBgMap_0812E68C
+sRoomBgMap_0812E68C: @ 0x0812E68C
+    .incbin "cvaos_us_baserom.gba", 0x12E68C, 0x110
+
+    .global sRoomBgMap_0812E79C
+sRoomBgMap_0812E79C: @ 0x0812E79C
+    .incbin "cvaos_us_baserom.gba", 0x12E79C, 0x110
+
+    .global sRoomBgMap_0812E8AC
+sRoomBgMap_0812E8AC: @ 0x0812E8AC
+    .incbin "cvaos_us_baserom.gba", 0x12E8AC, 0x90
+
+    .global sRoomBgMap_0812E93C
+sRoomBgMap_0812E93C: @ 0x0812E93C
+    .incbin "cvaos_us_baserom.gba", 0x12E93C, 0x90
+
+    .global sRoomBgMap_0812E9CC
+sRoomBgMap_0812E9CC: @ 0x0812E9CC
+    .incbin "cvaos_us_baserom.gba", 0x12E9CC, 0x90
+
+    .global sRoomBgMap_0812EA5C
+sRoomBgMap_0812EA5C: @ 0x0812EA5C
+    .incbin "cvaos_us_baserom.gba", 0x12EA5C, 0x90
+
+    .global sRoomBgMap_0812EAEC
+sRoomBgMap_0812EAEC: @ 0x0812EAEC
+    .incbin "cvaos_us_baserom.gba", 0x12EAEC, 0x90
+
+    .global sRoomBgMap_0812EB7C
+sRoomBgMap_0812EB7C: @ 0x0812EB7C
+    .incbin "cvaos_us_baserom.gba", 0x12EB7C, 0x90
+
+    .global sRoomBgMap_0812EC0C
+sRoomBgMap_0812EC0C: @ 0x0812EC0C
+    .incbin "cvaos_us_baserom.gba", 0x12EC0C, 0x110
+
+    .global sRoomBgMap_0812ED1C
+sRoomBgMap_0812ED1C: @ 0x0812ED1C
+    .incbin "cvaos_us_baserom.gba", 0x12ED1C, 0x110
+
+    .global sRoomBgMap_0812EE2C
+sRoomBgMap_0812EE2C: @ 0x0812EE2C
+    .incbin "cvaos_us_baserom.gba", 0x12EE2C, 0x110
+
+    .global sRoomBgMap_0812EF3C
+sRoomBgMap_0812EF3C: @ 0x0812EF3C
+    .incbin "cvaos_us_baserom.gba", 0x12EF3C, 0x110
+
+    .global sRoomBgMap_0812F04C
+sRoomBgMap_0812F04C: @ 0x0812F04C
+    .incbin "cvaos_us_baserom.gba", 0x12F04C, 0x110
+
+    .global sRoomBgMap_0812F15C
+sRoomBgMap_0812F15C: @ 0x0812F15C
+    .incbin "cvaos_us_baserom.gba", 0x12F15C, 0x110
+
+    .global sRoomBgMap_0812F26C
+sRoomBgMap_0812F26C: @ 0x0812F26C
+    .incbin "cvaos_us_baserom.gba", 0x12F26C, 0x110
+
+    .global sRoomBgMap_0812F37C
+sRoomBgMap_0812F37C: @ 0x0812F37C
+    .incbin "cvaos_us_baserom.gba", 0x12F37C, 0x110
+
+    .global sRoomBgMap_0812F48C
+sRoomBgMap_0812F48C: @ 0x0812F48C
+    .incbin "cvaos_us_baserom.gba", 0x12F48C, 0x110
+
+    .global sRoomBgMap_0812F59C
+sRoomBgMap_0812F59C: @ 0x0812F59C
+    .incbin "cvaos_us_baserom.gba", 0x12F59C, 0x90
+
+    .global sRoomBgMap_0812F62C
+sRoomBgMap_0812F62C: @ 0x0812F62C
+    .incbin "cvaos_us_baserom.gba", 0x12F62C, 0x90
+
+    .global sRoomBgMap_0812F6BC
+sRoomBgMap_0812F6BC: @ 0x0812F6BC
+    .incbin "cvaos_us_baserom.gba", 0x12F6BC, 0x90
+
+    .global sRoomBgMap_0812F74C
+sRoomBgMap_0812F74C: @ 0x0812F74C
+    .incbin "cvaos_us_baserom.gba", 0x12F74C, 0x90
+
+    .global sRoomBgMap_0812F7DC
+sRoomBgMap_0812F7DC: @ 0x0812F7DC
+    .incbin "cvaos_us_baserom.gba", 0x12F7DC, 0x90
+
+    .global sRoomBgMap_0812F86C
+sRoomBgMap_0812F86C: @ 0x0812F86C
+    .incbin "cvaos_us_baserom.gba", 0x12F86C, 0x90
+
+    .global sRoomBgMap_0812F8FC
+sRoomBgMap_0812F8FC: @ 0x0812F8FC
+    .incbin "cvaos_us_baserom.gba", 0x12F8FC, 0x90
+
+    .global sRoomBgMap_0812F98C
+sRoomBgMap_0812F98C: @ 0x0812F98C
+    .incbin "cvaos_us_baserom.gba", 0x12F98C, 0x90
+
+    .global sRoomBgMap_0812FA1C
+sRoomBgMap_0812FA1C: @ 0x0812FA1C
+    .incbin "cvaos_us_baserom.gba", 0x12FA1C, 0x90
+
+    .global sRoomBgMap_0812FAAC
+sRoomBgMap_0812FAAC: @ 0x0812FAAC
+    .incbin "cvaos_us_baserom.gba", 0x12FAAC, 0x210
+
+    .global sRoomBgMap_0812FCBC
+sRoomBgMap_0812FCBC: @ 0x0812FCBC
+    .incbin "cvaos_us_baserom.gba", 0x12FCBC, 0x210
+
+    .global sRoomBgMap_0812FECC
+sRoomBgMap_0812FECC: @ 0x0812FECC
+    .incbin "cvaos_us_baserom.gba", 0x12FECC, 0x210
+
+    .global sRoomBgMap_081300DC
+sRoomBgMap_081300DC: @ 0x081300DC
+    .incbin "cvaos_us_baserom.gba", 0x1300DC, 0x90
+
+    .global sRoomBgMap_0813016C
+sRoomBgMap_0813016C: @ 0x0813016C
+    .incbin "cvaos_us_baserom.gba", 0x13016C, 0x90
+
+    .global sRoomBgMap_081301FC
+sRoomBgMap_081301FC: @ 0x081301FC
+    .incbin "cvaos_us_baserom.gba", 0x1301FC, 0x210
+
+    .global sRoomBgMap_0813040C
+sRoomBgMap_0813040C: @ 0x0813040C
+    .incbin "cvaos_us_baserom.gba", 0x13040C, 0x210
+
+    .global sRoomBgMap_0813061C
+sRoomBgMap_0813061C: @ 0x0813061C
+    .incbin "cvaos_us_baserom.gba", 0x13061C, 0x210
+
+    .global sRoomBgMap_0813082C
+sRoomBgMap_0813082C: @ 0x0813082C
+    .incbin "cvaos_us_baserom.gba", 0x13082C, 0x210
+
+    .global sRoomBgMap_08130A3C
+sRoomBgMap_08130A3C: @ 0x08130A3C
+    .incbin "cvaos_us_baserom.gba", 0x130A3C, 0x210
+
+    .global sRoomBgMap_08130C4C
+sRoomBgMap_08130C4C: @ 0x08130C4C
+    .incbin "cvaos_us_baserom.gba", 0x130C4C, 0x210
+
+    .global sRoomBgMap_08130E5C
+sRoomBgMap_08130E5C: @ 0x08130E5C
+    .incbin "cvaos_us_baserom.gba", 0x130E5C, 0x110
+
+    .global sRoomBgMap_08130F6C
+sRoomBgMap_08130F6C: @ 0x08130F6C
+    .incbin "cvaos_us_baserom.gba", 0x130F6C, 0x110
+
+    .global sRoomBgMap_0813107C
+sRoomBgMap_0813107C: @ 0x0813107C
+    .incbin "cvaos_us_baserom.gba", 0x13107C, 0x110
+
+    .global sRoomBgMap_0813118C
+sRoomBgMap_0813118C: @ 0x0813118C
+    .incbin "cvaos_us_baserom.gba", 0x13118C, 0x190
+
+    .global sRoomBgMap_0813131C
+sRoomBgMap_0813131C: @ 0x0813131C
+    .incbin "cvaos_us_baserom.gba", 0x13131C, 0x190
+
+    .global sRoomBgMap_081314AC
+sRoomBgMap_081314AC: @ 0x081314AC
+    .incbin "cvaos_us_baserom.gba", 0x1314AC, 0x190
+
+    .global sRoomBgMap_0813163C
+sRoomBgMap_0813163C: @ 0x0813163C
+    .incbin "cvaos_us_baserom.gba", 0x13163C, 0x90
+
+    .global sRoomBgMap_081316CC
+sRoomBgMap_081316CC: @ 0x081316CC
+    .incbin "cvaos_us_baserom.gba", 0x1316CC, 0x90
+
+    .global sRoomBgMap_0813175C
+sRoomBgMap_0813175C: @ 0x0813175C
+    .incbin "cvaos_us_baserom.gba", 0x13175C, 0x90
+
+    .global sRoomBgMap_081317EC
+sRoomBgMap_081317EC: @ 0x081317EC
+    .incbin "cvaos_us_baserom.gba", 0x1317EC, 0x110
+
+    .global sRoomBgMap_081318FC
+sRoomBgMap_081318FC: @ 0x081318FC
+    .incbin "cvaos_us_baserom.gba", 0x1318FC, 0x110
+
+    .global sRoomBgMap_08131A0C
+sRoomBgMap_08131A0C: @ 0x08131A0C
+    .incbin "cvaos_us_baserom.gba", 0x131A0C, 0x110
+
+    .global sRoomBgMap_08131B1C
+sRoomBgMap_08131B1C: @ 0x08131B1C
+    .incbin "cvaos_us_baserom.gba", 0x131B1C, 0x90
+
+    .global sRoomBgMap_08131BAC
+sRoomBgMap_08131BAC: @ 0x08131BAC
+    .incbin "cvaos_us_baserom.gba", 0x131BAC, 0x90
+
+    .global sRoomBgMap_08131C3C
+sRoomBgMap_08131C3C: @ 0x08131C3C
+    .incbin "cvaos_us_baserom.gba", 0x131C3C, 0x90
+
+    .global sRoomBgMap_08131CCC
+sRoomBgMap_08131CCC: @ 0x08131CCC
+    .incbin "cvaos_us_baserom.gba", 0x131CCC, 0x290
+
+    .global sRoomBgMap_08131F5C
+sRoomBgMap_08131F5C: @ 0x08131F5C
+    .incbin "cvaos_us_baserom.gba", 0x131F5C, 0x290
+
+    .global sRoomBgMap_081321EC
+sRoomBgMap_081321EC: @ 0x081321EC
+    .incbin "cvaos_us_baserom.gba", 0x1321EC, 0x290
+
+    .global sRoomBgMap_0813247C
+sRoomBgMap_0813247C: @ 0x0813247C
+    .incbin "cvaos_us_baserom.gba", 0x13247C, 0x190
+
+    .global sRoomBgMap_0813260C
+sRoomBgMap_0813260C: @ 0x0813260C
+    .incbin "cvaos_us_baserom.gba", 0x13260C, 0x190
+
+    .global sRoomBgMap_0813279C
+sRoomBgMap_0813279C: @ 0x0813279C
+    .incbin "cvaos_us_baserom.gba", 0x13279C, 0x190
+
+    .global sRoomBgMap_0813292C
+sRoomBgMap_0813292C: @ 0x0813292C
+    .incbin "cvaos_us_baserom.gba", 0x13292C, 0x110
+
+    .global sRoomBgMap_08132A3C
+sRoomBgMap_08132A3C: @ 0x08132A3C
+    .incbin "cvaos_us_baserom.gba", 0x132A3C, 0x110
+
+    .global sRoomBgMap_08132B4C
+sRoomBgMap_08132B4C: @ 0x08132B4C
+    .incbin "cvaos_us_baserom.gba", 0x132B4C, 0x110
+
+    .global sRoomBgMap_08132C5C
+sRoomBgMap_08132C5C: @ 0x08132C5C
+    .incbin "cvaos_us_baserom.gba", 0x132C5C, 0x110
+
+    .global sRoomBgMap_08132D6C
+sRoomBgMap_08132D6C: @ 0x08132D6C
+    .incbin "cvaos_us_baserom.gba", 0x132D6C, 0x110
+
+    .global sRoomBgMap_08132E7C
+sRoomBgMap_08132E7C: @ 0x08132E7C
+    .incbin "cvaos_us_baserom.gba", 0x132E7C, 0x110
+
+    .global sRoomBgMap_08132F8C
+sRoomBgMap_08132F8C: @ 0x08132F8C
+    .incbin "cvaos_us_baserom.gba", 0x132F8C, 0x110
+
+    .global sRoomBgMap_0813309C
+sRoomBgMap_0813309C: @ 0x0813309C
+    .incbin "cvaos_us_baserom.gba", 0x13309C, 0x110
+
+    .global sRoomBgMap_081331AC
+sRoomBgMap_081331AC: @ 0x081331AC
+    .incbin "cvaos_us_baserom.gba", 0x1331AC, 0x110
+
+    .global sRoomBgMap_081332BC
+sRoomBgMap_081332BC: @ 0x081332BC
+    .incbin "cvaos_us_baserom.gba", 0x1332BC, 0x110
+
+    .global sRoomBgMap_081333CC
+sRoomBgMap_081333CC: @ 0x081333CC
+    .incbin "cvaos_us_baserom.gba", 0x1333CC, 0x110
+
+    .global sRoomBgMap_081334DC
+sRoomBgMap_081334DC: @ 0x081334DC
+    .incbin "cvaos_us_baserom.gba", 0x1334DC, 0x110
+
+    .global sRoomBgMap_081335EC
+sRoomBgMap_081335EC: @ 0x081335EC
+    .incbin "cvaos_us_baserom.gba", 0x1335EC, 0x90
+
+    .global sRoomBgMap_0813367C
+sRoomBgMap_0813367C: @ 0x0813367C
+    .incbin "cvaos_us_baserom.gba", 0x13367C, 0x90
+
+    .global sRoomBgMap_0813370C
+sRoomBgMap_0813370C: @ 0x0813370C
+    .incbin "cvaos_us_baserom.gba", 0x13370C, 0x90
+
+    .global sRoomBgMap_0813379C
+sRoomBgMap_0813379C: @ 0x0813379C
+    .incbin "cvaos_us_baserom.gba", 0x13379C, 0x110
+
+    .global sRoomBgMap_081338AC
+sRoomBgMap_081338AC: @ 0x081338AC
+    .incbin "cvaos_us_baserom.gba", 0x1338AC, 0x110
+
+    .global sRoomBgMap_081339BC
+sRoomBgMap_081339BC: @ 0x081339BC
+    .incbin "cvaos_us_baserom.gba", 0x1339BC, 0x110
+
+    .global sRoomBgMap_08133ACC
+sRoomBgMap_08133ACC: @ 0x08133ACC
+    .incbin "cvaos_us_baserom.gba", 0x133ACC, 0x110
+
+    .global sRoomBgMap_08133BDC
+sRoomBgMap_08133BDC: @ 0x08133BDC
+    .incbin "cvaos_us_baserom.gba", 0x133BDC, 0x110
+
+    .global sRoomBgMap_08133CEC
+sRoomBgMap_08133CEC: @ 0x08133CEC
+    .incbin "cvaos_us_baserom.gba", 0x133CEC, 0x110
+
+    .global sRoomBgMap_08133DFC
+sRoomBgMap_08133DFC: @ 0x08133DFC
+    .incbin "cvaos_us_baserom.gba", 0x133DFC, 0x110
+
+    .global sRoomBgMap_08133F0C
+sRoomBgMap_08133F0C: @ 0x08133F0C
+    .incbin "cvaos_us_baserom.gba", 0x133F0C, 0x110
+
+    .global sRoomBgMap_0813401C
+sRoomBgMap_0813401C: @ 0x0813401C
+    .incbin "cvaos_us_baserom.gba", 0x13401C, 0x110
+
+    .global sRoomBgMap_0813412C
+sRoomBgMap_0813412C: @ 0x0813412C
+    .incbin "cvaos_us_baserom.gba", 0x13412C, 0x110
+
+    .global sRoomBgMap_0813423C
+sRoomBgMap_0813423C: @ 0x0813423C
+    .incbin "cvaos_us_baserom.gba", 0x13423C, 0x110
+
+    .global sRoomBgMap_0813434C
+sRoomBgMap_0813434C: @ 0x0813434C
+    .incbin "cvaos_us_baserom.gba", 0x13434C, 0x110
+
+    .global sRoomBgMap_0813445C
+sRoomBgMap_0813445C: @ 0x0813445C
+    .incbin "cvaos_us_baserom.gba", 0x13445C, 0x210
+
+    .global sRoomBgMap_0813466C
+sRoomBgMap_0813466C: @ 0x0813466C
+    .incbin "cvaos_us_baserom.gba", 0x13466C, 0x210
+
+    .global sRoomBgMap_0813487C
+sRoomBgMap_0813487C: @ 0x0813487C
+    .incbin "cvaos_us_baserom.gba", 0x13487C, 0x210
+
+    .global sRoomBgMap_08134A8C
+sRoomBgMap_08134A8C: @ 0x08134A8C
+    .incbin "cvaos_us_baserom.gba", 0x134A8C, 0x110
+
+    .global sRoomBgMap_08134B9C
+sRoomBgMap_08134B9C: @ 0x08134B9C
+    .incbin "cvaos_us_baserom.gba", 0x134B9C, 0x310
+
+    .global sRoomBgMap_08134EAC
+sRoomBgMap_08134EAC: @ 0x08134EAC
+    .incbin "cvaos_us_baserom.gba", 0x134EAC, 0x310
+
+    .global sRoomBgMap_081351BC
+sRoomBgMap_081351BC: @ 0x081351BC
+    .incbin "cvaos_us_baserom.gba", 0x1351BC, 0x210
+
+    .global sRoomBgMap_081353CC
+sRoomBgMap_081353CC: @ 0x081353CC
+    .incbin "cvaos_us_baserom.gba", 0x1353CC, 0x110
+
+    .global sRoomBgMap_081354DC
+sRoomBgMap_081354DC: @ 0x081354DC
+    .incbin "cvaos_us_baserom.gba", 0x1354DC, 0x110
+
+    .global sRoomBgMap_081355EC
+sRoomBgMap_081355EC: @ 0x081355EC
+    .incbin "cvaos_us_baserom.gba", 0x1355EC, 0x110
+
+    .global sRoomBgMap_081356FC
+sRoomBgMap_081356FC: @ 0x081356FC
+    .incbin "cvaos_us_baserom.gba", 0x1356FC, 0x110
+
+    .global sRoomBgMap_0813580C
+sRoomBgMap_0813580C: @ 0x0813580C
+    .incbin "cvaos_us_baserom.gba", 0x13580C, 0x110
+
+    .global sRoomBgMap_0813591C
+sRoomBgMap_0813591C: @ 0x0813591C
+    .incbin "cvaos_us_baserom.gba", 0x13591C, 0x110
+
+    .global sRoomBgMap_08135A2C
+sRoomBgMap_08135A2C: @ 0x08135A2C
+    .incbin "cvaos_us_baserom.gba", 0x135A2C, 0x210
+
+    .global sRoomBgMap_08135C3C
+sRoomBgMap_08135C3C: @ 0x08135C3C
+    .incbin "cvaos_us_baserom.gba", 0x135C3C, 0x210
+
+    .global sRoomBgMap_08135E4C
+sRoomBgMap_08135E4C: @ 0x08135E4C
+    .incbin "cvaos_us_baserom.gba", 0x135E4C, 0x110
+
+    .global sRoomBgMap_08135F5C
+sRoomBgMap_08135F5C: @ 0x08135F5C
+    .incbin "cvaos_us_baserom.gba", 0x135F5C, 0x90
+
+    .global sRoomBgMap_08135FEC
+sRoomBgMap_08135FEC: @ 0x08135FEC
+    .incbin "cvaos_us_baserom.gba", 0x135FEC, 0x90
+
+    .global sRoomBgMap_0813607C
+sRoomBgMap_0813607C: @ 0x0813607C
+    .incbin "cvaos_us_baserom.gba", 0x13607C, 0x90
+
+    .global sRoomBgMap_0813610C
+sRoomBgMap_0813610C: @ 0x0813610C
+    .incbin "cvaos_us_baserom.gba", 0x13610C, 0x90
+
+    .global sRoomBgMap_0813619C
+sRoomBgMap_0813619C: @ 0x0813619C
+    .incbin "cvaos_us_baserom.gba", 0x13619C, 0x90
+
+    .global sRoomBgMap_0813622C
+sRoomBgMap_0813622C: @ 0x0813622C
+    .incbin "cvaos_us_baserom.gba", 0x13622C, 0x90
+
+    .global sRoomBgMap_081362BC
+sRoomBgMap_081362BC: @ 0x081362BC
+    .incbin "cvaos_us_baserom.gba", 0x1362BC, 0x90
+
+    .global sRoomBgMap_0813634C
+sRoomBgMap_0813634C: @ 0x0813634C
+    .incbin "cvaos_us_baserom.gba", 0x13634C, 0x90
+
+    .global sRoomBgMap_081363DC
+sRoomBgMap_081363DC: @ 0x081363DC
+    .incbin "cvaos_us_baserom.gba", 0x1363DC, 0x310
+
+    .global sRoomBgMap_081366EC
+sRoomBgMap_081366EC: @ 0x081366EC
+    .incbin "cvaos_us_baserom.gba", 0x1366EC, 0x310
+
+    .global sRoomBgMap_081369FC
+sRoomBgMap_081369FC: @ 0x081369FC
+    .incbin "cvaos_us_baserom.gba", 0x1369FC, 0x90
+
+    .global sRoomBgMap_08136A8C
+sRoomBgMap_08136A8C: @ 0x08136A8C
+    .incbin "cvaos_us_baserom.gba", 0x136A8C, 0x90
+
+    .global sRoomBgMap_08136B1C
+sRoomBgMap_08136B1C: @ 0x08136B1C
+    .incbin "cvaos_us_baserom.gba", 0x136B1C, 0x90
+
+    .global sRoomBgMap_08136BAC
+sRoomBgMap_08136BAC: @ 0x08136BAC
+    .incbin "cvaos_us_baserom.gba", 0x136BAC, 0x790
+
+    .global sRoomBgMap_0813733C
+sRoomBgMap_0813733C: @ 0x0813733C
+    .incbin "cvaos_us_baserom.gba", 0x13733C, 0x90
+
+    .global sRoomBgMap_081373CC
+sRoomBgMap_081373CC: @ 0x081373CC
+    .incbin "cvaos_us_baserom.gba", 0x1373CC, 0x110
+
+    .global sRoomBgMap_081374DC
+sRoomBgMap_081374DC: @ 0x081374DC
+    .incbin "cvaos_us_baserom.gba", 0x1374DC, 0x110
+
+    .global sRoomBgMap_081375EC
+sRoomBgMap_081375EC: @ 0x081375EC
+    .incbin "cvaos_us_baserom.gba", 0x1375EC, 0x110
+
+    .global sRoomBgMap_081376FC
+sRoomBgMap_081376FC: @ 0x081376FC
+    .incbin "cvaos_us_baserom.gba", 0x1376FC, 0x110
+
+    .global sRoomBgMap_0813780C
+sRoomBgMap_0813780C: @ 0x0813780C
+    .incbin "cvaos_us_baserom.gba", 0x13780C, 0x110
+
+    .global sRoomBgMap_0813791C
+sRoomBgMap_0813791C: @ 0x0813791C
+    .incbin "cvaos_us_baserom.gba", 0x13791C, 0x210
+
+    .global sRoomBgMap_08137B2C
+sRoomBgMap_08137B2C: @ 0x08137B2C
+    .incbin "cvaos_us_baserom.gba", 0x137B2C, 0x210
+
+    .global sRoomBgMap_08137D3C
+sRoomBgMap_08137D3C: @ 0x08137D3C
+    .incbin "cvaos_us_baserom.gba", 0x137D3C, 0x210
+
+    .global sRoomBgMap_08137F4C
+sRoomBgMap_08137F4C: @ 0x08137F4C
+    .incbin "cvaos_us_baserom.gba", 0x137F4C, 0x410
+
+    .global sRoomBgMap_0813835C
+sRoomBgMap_0813835C: @ 0x0813835C
+    .incbin "cvaos_us_baserom.gba", 0x13835C, 0x210
+
+    .global sRoomBgMap_0813856C
+sRoomBgMap_0813856C: @ 0x0813856C
+    .incbin "cvaos_us_baserom.gba", 0x13856C, 0x210
+
+    .global sRoomBgMap_0813877C
+sRoomBgMap_0813877C: @ 0x0813877C
+    .incbin "cvaos_us_baserom.gba", 0x13877C, 0x210
+
+    .global sRoomBgMap_0813898C
+sRoomBgMap_0813898C: @ 0x0813898C
+    .incbin "cvaos_us_baserom.gba", 0x13898C, 0x90
+
+    .global sRoomBgMap_08138A1C
+sRoomBgMap_08138A1C: @ 0x08138A1C
+    .incbin "cvaos_us_baserom.gba", 0x138A1C, 0x90
+
+    .global sRoomBgMap_08138AAC
+sRoomBgMap_08138AAC: @ 0x08138AAC
+    .incbin "cvaos_us_baserom.gba", 0x138AAC, 0x90
+
+    .global sRoomBgMap_08138B3C
+sRoomBgMap_08138B3C: @ 0x08138B3C
+    .incbin "cvaos_us_baserom.gba", 0x138B3C, 0x190
+
+    .global sRoomBgMap_08138CCC
+sRoomBgMap_08138CCC: @ 0x08138CCC
+    .incbin "cvaos_us_baserom.gba", 0x138CCC, 0x190
+
+    .global sRoomBgMap_08138E5C
+sRoomBgMap_08138E5C: @ 0x08138E5C
+    .incbin "cvaos_us_baserom.gba", 0x138E5C, 0x110
+
+    .global sRoomBgMap_08138F6C
+sRoomBgMap_08138F6C: @ 0x08138F6C
+    .incbin "cvaos_us_baserom.gba", 0x138F6C, 0x110
+
+    .global sRoomBgMap_0813907C
+sRoomBgMap_0813907C: @ 0x0813907C
+    .incbin "cvaos_us_baserom.gba", 0x13907C, 0x110
+
+    .global sRoomBgMap_0813918C
+sRoomBgMap_0813918C: @ 0x0813918C
+    .incbin "cvaos_us_baserom.gba", 0x13918C, 0x110
+
+    .global sRoomBgMap_0813929C
+sRoomBgMap_0813929C: @ 0x0813929C
+    .incbin "cvaos_us_baserom.gba", 0x13929C, 0x110
+
+    .global sRoomBgMap_081393AC
+sRoomBgMap_081393AC: @ 0x081393AC
+    .incbin "cvaos_us_baserom.gba", 0x1393AC, 0x110
+
+    .global sRoomBgMap_081394BC
+sRoomBgMap_081394BC: @ 0x081394BC
+    .incbin "cvaos_us_baserom.gba", 0x1394BC, 0x310
+
+    .global sRoomBgMap_081397CC
+sRoomBgMap_081397CC: @ 0x081397CC
+    .incbin "cvaos_us_baserom.gba", 0x1397CC, 0x310
+
+    .global sRoomBgMap_08139ADC
+sRoomBgMap_08139ADC: @ 0x08139ADC
+    .incbin "cvaos_us_baserom.gba", 0x139ADC, 0x310
+
+    .global sRoomBgMap_08139DEC
+sRoomBgMap_08139DEC: @ 0x08139DEC
+    .incbin "cvaos_us_baserom.gba", 0x139DEC, 0x310
+
+    .global sRoomBgMap_0813A0FC
+sRoomBgMap_0813A0FC: @ 0x0813A0FC
+    .incbin "cvaos_us_baserom.gba", 0x13A0FC, 0x310
+
+    .global sRoomBgMap_0813A40C
+sRoomBgMap_0813A40C: @ 0x0813A40C
+    .incbin "cvaos_us_baserom.gba", 0x13A40C, 0x310
+
+    .global sRoomBgMap_0813A71C
+sRoomBgMap_0813A71C: @ 0x0813A71C
+    .incbin "cvaos_us_baserom.gba", 0x13A71C, 0x310
+
+    .global sRoomBgMap_0813AA2C
+sRoomBgMap_0813AA2C: @ 0x0813AA2C
+    .incbin "cvaos_us_baserom.gba", 0x13AA2C, 0x310
+
+    .global sRoomBgMap_0813AD3C
+sRoomBgMap_0813AD3C: @ 0x0813AD3C
+    .incbin "cvaos_us_baserom.gba", 0x13AD3C, 0x90
+
+    .global sRoomBgMap_0813ADCC
+sRoomBgMap_0813ADCC: @ 0x0813ADCC
+    .incbin "cvaos_us_baserom.gba", 0x13ADCC, 0x310
+
+    .global sRoomBgMap_0813B0DC
+sRoomBgMap_0813B0DC: @ 0x0813B0DC
+    .incbin "cvaos_us_baserom.gba", 0x13B0DC, 0x310
+
+    .global sRoomBgMap_0813B3EC
+sRoomBgMap_0813B3EC: @ 0x0813B3EC
+    .incbin "cvaos_us_baserom.gba", 0x13B3EC, 0x90
+
+    .global sRoomBgMap_0813B47C
+sRoomBgMap_0813B47C: @ 0x0813B47C
+    .incbin "cvaos_us_baserom.gba", 0x13B47C, 0x810
+
+    .global sRoomBgMap_0813BC8C
+sRoomBgMap_0813BC8C: @ 0x0813BC8C
+    .incbin "cvaos_us_baserom.gba", 0x13BC8C, 0x810
+
+    .global sRoomBgMap_0813C49C
+sRoomBgMap_0813C49C: @ 0x0813C49C
+    .incbin "cvaos_us_baserom.gba", 0x13C49C, 0x90
+
+    .global sRoomBgMap_0813C52C
+sRoomBgMap_0813C52C: @ 0x0813C52C
+    .incbin "cvaos_us_baserom.gba", 0x13C52C, 0x310
+
+    .global sRoomBgMap_0813C83C
+sRoomBgMap_0813C83C: @ 0x0813C83C
+    .incbin "cvaos_us_baserom.gba", 0x13C83C, 0x310
+
+    .global sRoomBgMap_0813CB4C
+sRoomBgMap_0813CB4C: @ 0x0813CB4C
+    .incbin "cvaos_us_baserom.gba", 0x13CB4C, 0x90
+
+    .global sRoomBgMap_0813CBDC
+sRoomBgMap_0813CBDC: @ 0x0813CBDC
+    .incbin "cvaos_us_baserom.gba", 0x13CBDC, 0x110
+
+    .global sRoomBgMap_0813CCEC
+sRoomBgMap_0813CCEC: @ 0x0813CCEC
+    .incbin "cvaos_us_baserom.gba", 0x13CCEC, 0x90
+
+    .global sRoomBgMap_0813CD7C
+sRoomBgMap_0813CD7C: @ 0x0813CD7C
+    .incbin "cvaos_us_baserom.gba", 0x13CD7C, 0x90
+
+    .global sRoomBgMap_0813CE0C
+sRoomBgMap_0813CE0C: @ 0x0813CE0C
+    .incbin "cvaos_us_baserom.gba", 0x13CE0C, 0x90
+
+    .global sRoomBgMap_0813CE9C
+sRoomBgMap_0813CE9C: @ 0x0813CE9C
+    .incbin "cvaos_us_baserom.gba", 0x13CE9C, 0x90
+
+    .global sRoomBgMap_0813CF2C
+sRoomBgMap_0813CF2C: @ 0x0813CF2C
+    .incbin "cvaos_us_baserom.gba", 0x13CF2C, 0x90
+
+    .global sRoomBgMap_0813CFBC
+sRoomBgMap_0813CFBC: @ 0x0813CFBC
+    .incbin "cvaos_us_baserom.gba", 0x13CFBC, 0x490
+
+    .global sRoomBgMap_0813D44C
+sRoomBgMap_0813D44C: @ 0x0813D44C
+    .incbin "cvaos_us_baserom.gba", 0x13D44C, 0x490
+
+    .global sRoomBgMap_0813D8DC
+sRoomBgMap_0813D8DC: @ 0x0813D8DC
+    .incbin "cvaos_us_baserom.gba", 0x13D8DC, 0x90
+
+    .global sRoomBgMap_0813D96C
+sRoomBgMap_0813D96C: @ 0x0813D96C
+    .incbin "cvaos_us_baserom.gba", 0x13D96C, 0x490
+
+    .global sRoomBgMap_0813DDFC
+sRoomBgMap_0813DDFC: @ 0x0813DDFC
+    .incbin "cvaos_us_baserom.gba", 0x13DDFC, 0x490
+
+    .global sRoomBgMap_0813E28C
+sRoomBgMap_0813E28C: @ 0x0813E28C
+    .incbin "cvaos_us_baserom.gba", 0x13E28C, 0x90
+
+    .global sRoomBgMap_0813E31C
+sRoomBgMap_0813E31C: @ 0x0813E31C
+    .incbin "cvaos_us_baserom.gba", 0x13E31C, 0x490
+
+    .global sRoomBgMap_0813E7AC
+sRoomBgMap_0813E7AC: @ 0x0813E7AC
+    .incbin "cvaos_us_baserom.gba", 0x13E7AC, 0x490
+
+    .global sRoomBgMap_0813EC3C
+sRoomBgMap_0813EC3C: @ 0x0813EC3C
+    .incbin "cvaos_us_baserom.gba", 0x13EC3C, 0x90
+
+    .global sRoomBgMap_0813ECCC
+sRoomBgMap_0813ECCC: @ 0x0813ECCC
+    .incbin "cvaos_us_baserom.gba", 0x13ECCC, 0x90
+
+    .global sRoomBgMap_0813ED5C
+sRoomBgMap_0813ED5C: @ 0x0813ED5C
+    .incbin "cvaos_us_baserom.gba", 0x13ED5C, 0x110
+
+    .global sRoomBgMap_0813EE6C
+sRoomBgMap_0813EE6C: @ 0x0813EE6C
+    .incbin "cvaos_us_baserom.gba", 0x13EE6C, 0x110
+
+    .global sRoomBgMap_0813EF7C
+sRoomBgMap_0813EF7C: @ 0x0813EF7C
+    .incbin "cvaos_us_baserom.gba", 0x13EF7C, 0x90
+
+    .global sRoomBgMap_0813F00C
+sRoomBgMap_0813F00C: @ 0x0813F00C
+    .incbin "cvaos_us_baserom.gba", 0x13F00C, 0x90
+
+    .global sRoomBgMap_0813F09C
+sRoomBgMap_0813F09C: @ 0x0813F09C
+    .incbin "cvaos_us_baserom.gba", 0x13F09C, 0x110
+
+    .global sRoomBgMap_0813F1AC
+sRoomBgMap_0813F1AC: @ 0x0813F1AC
+    .incbin "cvaos_us_baserom.gba", 0x13F1AC, 0x90
+
+    .global sRoomBgMap_0813F23C
+sRoomBgMap_0813F23C: @ 0x0813F23C
+    .incbin "cvaos_us_baserom.gba", 0x13F23C, 0x90
+
+    .global sRoomBgMap_0813F2CC
+sRoomBgMap_0813F2CC: @ 0x0813F2CC
+    .incbin "cvaos_us_baserom.gba", 0x13F2CC, 0x110
+
+    .global sRoomBgMap_0813F3DC
+sRoomBgMap_0813F3DC: @ 0x0813F3DC
+    .incbin "cvaos_us_baserom.gba", 0x13F3DC, 0x110
+
+    .global sRoomBgMap_0813F4EC
+sRoomBgMap_0813F4EC: @ 0x0813F4EC
+    .incbin "cvaos_us_baserom.gba", 0x13F4EC, 0x110
+
+    .global sRoomBgMap_0813F5FC
+sRoomBgMap_0813F5FC: @ 0x0813F5FC
+    .incbin "cvaos_us_baserom.gba", 0x13F5FC, 0x110
+
+    .global sRoomBgMap_0813F70C
+sRoomBgMap_0813F70C: @ 0x0813F70C
+    .incbin "cvaos_us_baserom.gba", 0x13F70C, 0x110
+
+    .global sRoomBgMap_0813F81C
+sRoomBgMap_0813F81C: @ 0x0813F81C
+    .incbin "cvaos_us_baserom.gba", 0x13F81C, 0x110
+
+    .global sRoomBgMap_0813F92C
+sRoomBgMap_0813F92C: @ 0x0813F92C
+    .incbin "cvaos_us_baserom.gba", 0x13F92C, 0x190
+
+    .global sRoomBgMap_0813FABC
+sRoomBgMap_0813FABC: @ 0x0813FABC
+    .incbin "cvaos_us_baserom.gba", 0x13FABC, 0x190
+
+    .global sRoomBgMap_0813FC4C
+sRoomBgMap_0813FC4C: @ 0x0813FC4C
+    .incbin "cvaos_us_baserom.gba", 0x13FC4C, 0x110
+
+    .global sRoomBgMap_0813FD5C
+sRoomBgMap_0813FD5C: @ 0x0813FD5C
+    .incbin "cvaos_us_baserom.gba", 0x13FD5C, 0x190
+
+    .global sRoomBgMap_0813FEEC
+sRoomBgMap_0813FEEC: @ 0x0813FEEC
+    .incbin "cvaos_us_baserom.gba", 0x13FEEC, 0x110
+
+    .global sRoomBgMap_0813FFFC
+sRoomBgMap_0813FFFC: @ 0x0813FFFC
+    .incbin "cvaos_us_baserom.gba", 0x13FFFC, 0x110
+
+    .global sRoomBgMap_0814010C
+sRoomBgMap_0814010C: @ 0x0814010C
+    .incbin "cvaos_us_baserom.gba", 0x14010C, 0x110
+
+    .global sRoomBgMap_0814021C
+sRoomBgMap_0814021C: @ 0x0814021C
+    .incbin "cvaos_us_baserom.gba", 0x14021C, 0x110
+
+    .global sRoomBgMap_0814032C
+sRoomBgMap_0814032C: @ 0x0814032C
+    .incbin "cvaos_us_baserom.gba", 0x14032C, 0x110
+
+    .global sRoomBgMap_0814043C
+sRoomBgMap_0814043C: @ 0x0814043C
+    .incbin "cvaos_us_baserom.gba", 0x14043C, 0x110
+
+    .global sRoomBgMap_0814054C
+sRoomBgMap_0814054C: @ 0x0814054C
+    .incbin "cvaos_us_baserom.gba", 0x14054C, 0x110
+
+    .global sRoomBgMap_0814065C
+sRoomBgMap_0814065C: @ 0x0814065C
+    .incbin "cvaos_us_baserom.gba", 0x14065C, 0x110
+
+    .global sRoomBgMap_0814076C
+sRoomBgMap_0814076C: @ 0x0814076C
+    .incbin "cvaos_us_baserom.gba", 0x14076C, 0x90
+
+    .global sRoomBgMap_081407FC
+sRoomBgMap_081407FC: @ 0x081407FC
+    .incbin "cvaos_us_baserom.gba", 0x1407FC, 0x90
+
+    .global sRoomBgMap_0814088C
+sRoomBgMap_0814088C: @ 0x0814088C
+    .incbin "cvaos_us_baserom.gba", 0x14088C, 0x90
+
+    .global sRoomBgMap_0814091C
+sRoomBgMap_0814091C: @ 0x0814091C
+    .incbin "cvaos_us_baserom.gba", 0x14091C, 0x110
+
+    .global sRoomBgMap_08140A2C
+sRoomBgMap_08140A2C: @ 0x08140A2C
+    .incbin "cvaos_us_baserom.gba", 0x140A2C, 0x110
+
+    .global sRoomBgMap_08140B3C
+sRoomBgMap_08140B3C: @ 0x08140B3C
+    .incbin "cvaos_us_baserom.gba", 0x140B3C, 0x110
+
+    .global sRoomBgMap_08140C4C
+sRoomBgMap_08140C4C: @ 0x08140C4C
+    .incbin "cvaos_us_baserom.gba", 0x140C4C, 0x110
+
+    .global sRoomBgMap_08140D5C
+sRoomBgMap_08140D5C: @ 0x08140D5C
+    .incbin "cvaos_us_baserom.gba", 0x140D5C, 0x90
+
+    .global sRoomBgMap_08140DEC
+sRoomBgMap_08140DEC: @ 0x08140DEC
+    .incbin "cvaos_us_baserom.gba", 0x140DEC, 0x90
+
+    .global sRoomBgMap_08140E7C
+sRoomBgMap_08140E7C: @ 0x08140E7C
+    .incbin "cvaos_us_baserom.gba", 0x140E7C, 0x90
+
+    .global sRoomBgMap_08140F0C
+sRoomBgMap_08140F0C: @ 0x08140F0C
+    .incbin "cvaos_us_baserom.gba", 0x140F0C, 0x90
+
+    .global sRoomBgMap_08140F9C
+sRoomBgMap_08140F9C: @ 0x08140F9C
+    .incbin "cvaos_us_baserom.gba", 0x140F9C, 0x110
+
+    .global sRoomBgMap_081410AC
+sRoomBgMap_081410AC: @ 0x081410AC
+    .incbin "cvaos_us_baserom.gba", 0x1410AC, 0x90
+
+    .global sRoomBgMap_0814113C
+sRoomBgMap_0814113C: @ 0x0814113C
+    .incbin "cvaos_us_baserom.gba", 0x14113C, 0x110
+
+    .global sRoomBgMap_0814124C
+sRoomBgMap_0814124C: @ 0x0814124C
+    .incbin "cvaos_us_baserom.gba", 0x14124C, 0x110
+
+    .global sRoomBgMap_0814135C
+sRoomBgMap_0814135C: @ 0x0814135C
+    .incbin "cvaos_us_baserom.gba", 0x14135C, 0x110
+
+    .global sRoomBgMap_0814146C
+sRoomBgMap_0814146C: @ 0x0814146C
+    .incbin "cvaos_us_baserom.gba", 0x14146C, 0x110
+
+    .global sRoomBgMap_0814157C
+sRoomBgMap_0814157C: @ 0x0814157C
+    .incbin "cvaos_us_baserom.gba", 0x14157C, 0x90
+
+    .global sRoomBgMap_0814160C
+sRoomBgMap_0814160C: @ 0x0814160C
+    .incbin "cvaos_us_baserom.gba", 0x14160C, 0x90
+
+    .global sRoomBgMap_0814169C
+sRoomBgMap_0814169C: @ 0x0814169C
+    .incbin "cvaos_us_baserom.gba", 0x14169C, 0x90
+
+    .global sRoomBgMap_0814172C
+sRoomBgMap_0814172C: @ 0x0814172C
+    .incbin "cvaos_us_baserom.gba", 0x14172C, 0x90
+
+    .global sRoomBgMap_081417BC
+sRoomBgMap_081417BC: @ 0x081417BC
+    .incbin "cvaos_us_baserom.gba", 0x1417BC, 0x90
+
+    .global sRoomBgMap_0814184C
+sRoomBgMap_0814184C: @ 0x0814184C
+    .incbin "cvaos_us_baserom.gba", 0x14184C, 0x90
+
+    .global sRoomBgMap_081418DC
+sRoomBgMap_081418DC: @ 0x081418DC
+    .incbin "cvaos_us_baserom.gba", 0x1418DC, 0x90
+
+    .global sRoomBgMap_0814196C
+sRoomBgMap_0814196C: @ 0x0814196C
+    .incbin "cvaos_us_baserom.gba", 0x14196C, 0x90
+
+    .global sRoomBgMap_081419FC
+sRoomBgMap_081419FC: @ 0x081419FC
+    .incbin "cvaos_us_baserom.gba", 0x1419FC, 0x90
+
+    .global sRoomBgMap_08141A8C
+sRoomBgMap_08141A8C: @ 0x08141A8C
+    .incbin "cvaos_us_baserom.gba", 0x141A8C, 0x90
+
+    .global sRoomBgMap_08141B1C
+sRoomBgMap_08141B1C: @ 0x08141B1C
+    .incbin "cvaos_us_baserom.gba", 0x141B1C, 0x90
+
+    .global sRoomBgMap_08141BAC
+sRoomBgMap_08141BAC: @ 0x08141BAC
+    .incbin "cvaos_us_baserom.gba", 0x141BAC, 0x90
+
+    .global sRoomBgMap_08141C3C
+sRoomBgMap_08141C3C: @ 0x08141C3C
+    .incbin "cvaos_us_baserom.gba", 0x141C3C, 0x90
+
+    .global sRoomBgMap_08141CCC
+sRoomBgMap_08141CCC: @ 0x08141CCC
+    .incbin "cvaos_us_baserom.gba", 0x141CCC, 0x90
+
+    .global sRoomBgMap_08141D5C
+sRoomBgMap_08141D5C: @ 0x08141D5C
+    .incbin "cvaos_us_baserom.gba", 0x141D5C, 0x90
+
+    .global sRoomBgMap_08141DEC
+sRoomBgMap_08141DEC: @ 0x08141DEC
+    .incbin "cvaos_us_baserom.gba", 0x141DEC, 0x90
+
+    .global sRoomBgMap_08141E7C
+sRoomBgMap_08141E7C: @ 0x08141E7C
+    .incbin "cvaos_us_baserom.gba", 0x141E7C, 0x90
+
+    .global sRoomBgMap_08141F0C
+sRoomBgMap_08141F0C: @ 0x08141F0C
+    .incbin "cvaos_us_baserom.gba", 0x141F0C, 0x90
+
+    .global sRoomBgMap_08141F9C
+sRoomBgMap_08141F9C: @ 0x08141F9C
+    .incbin "cvaos_us_baserom.gba", 0x141F9C, 0x90
+
+    .global sRoomBgMap_0814202C
+sRoomBgMap_0814202C: @ 0x0814202C
+    .incbin "cvaos_us_baserom.gba", 0x14202C, 0x110
+
+    .global sRoomBgMap_0814213C
+sRoomBgMap_0814213C: @ 0x0814213C
+    .incbin "cvaos_us_baserom.gba", 0x14213C, 0x110
+
+    .global sRoomBgMap_0814224C
+sRoomBgMap_0814224C: @ 0x0814224C
+    .incbin "cvaos_us_baserom.gba", 0x14224C, 0x510
+
+    .global sRoomBgMap_0814275C
+sRoomBgMap_0814275C: @ 0x0814275C
+    .incbin "cvaos_us_baserom.gba", 0x14275C, 0x510
+
+    .global sRoomBgMap_08142C6C
+sRoomBgMap_08142C6C: @ 0x08142C6C
+    .incbin "cvaos_us_baserom.gba", 0x142C6C, 0x410
+
+    .global sRoomBgMap_0814307C
+sRoomBgMap_0814307C: @ 0x0814307C
+    .incbin "cvaos_us_baserom.gba", 0x14307C, 0x110
+
+    .global sRoomBgMap_0814318C
+sRoomBgMap_0814318C: @ 0x0814318C
+    .incbin "cvaos_us_baserom.gba", 0x14318C, 0x110
+
+    .global sRoomBgMap_0814329C
+sRoomBgMap_0814329C: @ 0x0814329C
+    .incbin "cvaos_us_baserom.gba", 0x14329C, 0x90
+
+    .global sRoomBgMap_0814332C
+sRoomBgMap_0814332C: @ 0x0814332C
+    .incbin "cvaos_us_baserom.gba", 0x14332C, 0x90
+
+    .global sRoomBgMap_081433BC
+sRoomBgMap_081433BC: @ 0x081433BC
+    .incbin "cvaos_us_baserom.gba", 0x1433BC, 0x110
+
+    .global sRoomBgMap_081434CC
+sRoomBgMap_081434CC: @ 0x081434CC
+    .incbin "cvaos_us_baserom.gba", 0x1434CC, 0x110
+
+    .global sRoomBgMap_081435DC
+sRoomBgMap_081435DC: @ 0x081435DC
+    .incbin "cvaos_us_baserom.gba", 0x1435DC, 0x110
+
+    .global sRoomBgMap_081436EC
+sRoomBgMap_081436EC: @ 0x081436EC
+    .incbin "cvaos_us_baserom.gba", 0x1436EC, 0x210
+
+    .global sRoomBgMap_081438FC
+sRoomBgMap_081438FC: @ 0x081438FC
+    .incbin "cvaos_us_baserom.gba", 0x1438FC, 0x210
+
+    .global sRoomBgMap_08143B0C
+sRoomBgMap_08143B0C: @ 0x08143B0C
+    .incbin "cvaos_us_baserom.gba", 0x143B0C, 0x210
+
+    .global sRoomBgMap_08143D1C
+sRoomBgMap_08143D1C: @ 0x08143D1C
+    .incbin "cvaos_us_baserom.gba", 0x143D1C, 0x90
+
+    .global sRoomBgMap_08143DAC
+sRoomBgMap_08143DAC: @ 0x08143DAC
+    .incbin "cvaos_us_baserom.gba", 0x143DAC, 0x90
+
+    .global sRoomBgMap_08143E3C
+sRoomBgMap_08143E3C: @ 0x08143E3C
+    .incbin "cvaos_us_baserom.gba", 0x143E3C, 0x90
+
+    .global sRoomBgMap_08143ECC
+sRoomBgMap_08143ECC: @ 0x08143ECC
+    .incbin "cvaos_us_baserom.gba", 0x143ECC, 0x90
+
+    .global sRoomBgMap_08143F5C
+sRoomBgMap_08143F5C: @ 0x08143F5C
+    .incbin "cvaos_us_baserom.gba", 0x143F5C, 0x90
+
+    .global sRoomBgMap_08143FEC
+sRoomBgMap_08143FEC: @ 0x08143FEC
+    .incbin "cvaos_us_baserom.gba", 0x143FEC, 0x90
+
+    .global sRoomBgMap_0814407C
+sRoomBgMap_0814407C: @ 0x0814407C
+    .incbin "cvaos_us_baserom.gba", 0x14407C, 0x90
+
+    .global sRoomBgMap_0814410C
+sRoomBgMap_0814410C: @ 0x0814410C
+    .incbin "cvaos_us_baserom.gba", 0x14410C, 0x90
+
+    .global sRoomBgMap_0814419C
+sRoomBgMap_0814419C: @ 0x0814419C
+    .incbin "cvaos_us_baserom.gba", 0x14419C, 0x90
+
+    .global sRoomBgMap_0814422C
+sRoomBgMap_0814422C: @ 0x0814422C
+    .incbin "cvaos_us_baserom.gba", 0x14422C, 0x90
+
+    .global sRoomBgMap_081442BC
+sRoomBgMap_081442BC: @ 0x081442BC
+    .incbin "cvaos_us_baserom.gba", 0x1442BC, 0x90
+
+    .global sRoomBgMap_0814434C
+sRoomBgMap_0814434C: @ 0x0814434C
+    .incbin "cvaos_us_baserom.gba", 0x14434C, 0x90
+
+    .global sRoomBgMap_081443DC
+sRoomBgMap_081443DC: @ 0x081443DC
+    .incbin "cvaos_us_baserom.gba", 0x1443DC, 0x210
+
+    .global sRoomBgMap_081445EC
+sRoomBgMap_081445EC: @ 0x081445EC
+    .incbin "cvaos_us_baserom.gba", 0x1445EC, 0x110
+
+    .global sRoomBgMap_081446FC
+sRoomBgMap_081446FC: @ 0x081446FC
+    .incbin "cvaos_us_baserom.gba", 0x1446FC, 0x110
+
+    .global sRoomBgMap_0814480C
+sRoomBgMap_0814480C: @ 0x0814480C
+    .incbin "cvaos_us_baserom.gba", 0x14480C, 0x390
+
+    .global sRoomBgMap_08144B9C
+sRoomBgMap_08144B9C: @ 0x08144B9C
+    .incbin "cvaos_us_baserom.gba", 0x144B9C, 0x110
+
+    .global sRoomBgMap_08144CAC
+sRoomBgMap_08144CAC: @ 0x08144CAC
+    .incbin "cvaos_us_baserom.gba", 0x144CAC, 0x210
+
+    .global sRoomBgMap_08144EBC
+sRoomBgMap_08144EBC: @ 0x08144EBC
+    .incbin "cvaos_us_baserom.gba", 0x144EBC, 0x410
+
+    .global sRoomBgMap_081452CC
+sRoomBgMap_081452CC: @ 0x081452CC
+    .incbin "cvaos_us_baserom.gba", 0x1452CC, 0x410
+
+    .global sRoomBgMap_081456DC
+sRoomBgMap_081456DC: @ 0x081456DC
+    .incbin "cvaos_us_baserom.gba", 0x1456DC, 0x310
+
+    .global sRoomBgMap_081459EC
+sRoomBgMap_081459EC: @ 0x081459EC
+    .incbin "cvaos_us_baserom.gba", 0x1459EC, 0x110
+
+    .global sRoomBgMap_08145AFC
+sRoomBgMap_08145AFC: @ 0x08145AFC
+    .incbin "cvaos_us_baserom.gba", 0x145AFC, 0x110
+
+    .global sRoomBgMap_08145C0C
+sRoomBgMap_08145C0C: @ 0x08145C0C
+    .incbin "cvaos_us_baserom.gba", 0x145C0C, 0x510
+
+    .global sRoomBgMap_0814611C
+sRoomBgMap_0814611C: @ 0x0814611C
+    .incbin "cvaos_us_baserom.gba", 0x14611C, 0x510
+
+    .global sRoomBgMap_0814662C
+sRoomBgMap_0814662C: @ 0x0814662C
+    .incbin "cvaos_us_baserom.gba", 0x14662C, 0x510
+
+    .global sRoomBgMap_08146B3C
+sRoomBgMap_08146B3C: @ 0x08146B3C
+    .incbin "cvaos_us_baserom.gba", 0x146B3C, 0x90
+
+    .global sRoomBgMap_08146BCC
+sRoomBgMap_08146BCC: @ 0x08146BCC
+    .incbin "cvaos_us_baserom.gba", 0x146BCC, 0x90
+
+    .global sRoomBgMap_08146C5C
+sRoomBgMap_08146C5C: @ 0x08146C5C
+    .incbin "cvaos_us_baserom.gba", 0x146C5C, 0x90
+
+    .global sRoomBgMap_08146CEC
+sRoomBgMap_08146CEC: @ 0x08146CEC
+    .incbin "cvaos_us_baserom.gba", 0x146CEC, 0x210
+
+    .global sRoomBgMap_08146EFC
+sRoomBgMap_08146EFC: @ 0x08146EFC
+    .incbin "cvaos_us_baserom.gba", 0x146EFC, 0x210
+
+    .global sRoomBgMap_0814710C
+sRoomBgMap_0814710C: @ 0x0814710C
+    .incbin "cvaos_us_baserom.gba", 0x14710C, 0x790
+
+    .global sRoomBgMap_0814789C
+sRoomBgMap_0814789C: @ 0x0814789C
+    .incbin "cvaos_us_baserom.gba", 0x14789C, 0x790
+
+    .global sRoomBgMap_0814802C
+sRoomBgMap_0814802C: @ 0x0814802C
+    .incbin "cvaos_us_baserom.gba", 0x14802C, 0x790
+
+    .global sRoomBgMap_081487BC
+sRoomBgMap_081487BC: @ 0x081487BC
+    .incbin "cvaos_us_baserom.gba", 0x1487BC, 0x110
+
+    .global sRoomBgMap_081488CC
+sRoomBgMap_081488CC: @ 0x081488CC
+    .incbin "cvaos_us_baserom.gba", 0x1488CC, 0x110
+
+    .global sRoomBgMap_081489DC
+sRoomBgMap_081489DC: @ 0x081489DC
+    .incbin "cvaos_us_baserom.gba", 0x1489DC, 0x310
+
+    .global sRoomBgMap_08148CEC
+sRoomBgMap_08148CEC: @ 0x08148CEC
+    .incbin "cvaos_us_baserom.gba", 0x148CEC, 0x310
+
+    .global sRoomBgMap_08148FFC
+sRoomBgMap_08148FFC: @ 0x08148FFC
+    .incbin "cvaos_us_baserom.gba", 0x148FFC, 0x110
+
+    .global sRoomBgMap_0814910C
+sRoomBgMap_0814910C: @ 0x0814910C
+    .incbin "cvaos_us_baserom.gba", 0x14910C, 0x190
+
+    .global sRoomBgMap_0814929C
+sRoomBgMap_0814929C: @ 0x0814929C
+    .incbin "cvaos_us_baserom.gba", 0x14929C, 0x190
+
+    .global sRoomBgMap_0814942C
+sRoomBgMap_0814942C: @ 0x0814942C
+    .incbin "cvaos_us_baserom.gba", 0x14942C, 0x190
+
+    .global sRoomBgMap_081495BC
+sRoomBgMap_081495BC: @ 0x081495BC
+    .incbin "cvaos_us_baserom.gba", 0x1495BC, 0x190
+
+    .global sRoomBgMap_0814974C
+sRoomBgMap_0814974C: @ 0x0814974C
+    .incbin "cvaos_us_baserom.gba", 0x14974C, 0x190
+
+    .global sRoomBgMap_081498DC
+sRoomBgMap_081498DC: @ 0x081498DC
+    .incbin "cvaos_us_baserom.gba", 0x1498DC, 0x190
+
+    .global sRoomBgMap_08149A6C
+sRoomBgMap_08149A6C: @ 0x08149A6C
+    .incbin "cvaos_us_baserom.gba", 0x149A6C, 0x90
+
+    .global sRoomBgMap_08149AFC
+sRoomBgMap_08149AFC: @ 0x08149AFC
+    .incbin "cvaos_us_baserom.gba", 0x149AFC, 0x90
+
+    .global sRoomBgMap_08149B8C
+sRoomBgMap_08149B8C: @ 0x08149B8C
+    .incbin "cvaos_us_baserom.gba", 0x149B8C, 0x110
+
+    .global sRoomBgMap_08149C9C
+sRoomBgMap_08149C9C: @ 0x08149C9C
+    .incbin "cvaos_us_baserom.gba", 0x149C9C, 0x110
+
+    .global sRoomBgMap_08149DAC
+sRoomBgMap_08149DAC: @ 0x08149DAC
+    .incbin "cvaos_us_baserom.gba", 0x149DAC, 0x90
+
+    .global sRoomBgMap_08149E3C
+sRoomBgMap_08149E3C: @ 0x08149E3C
+    .incbin "cvaos_us_baserom.gba", 0x149E3C, 0x90
+
+    .global sRoomBgMap_08149ECC
+sRoomBgMap_08149ECC: @ 0x08149ECC
+    .incbin "cvaos_us_baserom.gba", 0x149ECC, 0x410
+
+    .global sRoomBgMap_0814A2DC
+sRoomBgMap_0814A2DC: @ 0x0814A2DC
+    .incbin "cvaos_us_baserom.gba", 0x14A2DC, 0x410
+
+    .global sRoomBgMap_0814A6EC
+sRoomBgMap_0814A6EC: @ 0x0814A6EC
+    .incbin "cvaos_us_baserom.gba", 0x14A6EC, 0x210
+
+    .global sRoomBgMap_0814A8FC
+sRoomBgMap_0814A8FC: @ 0x0814A8FC
+    .incbin "cvaos_us_baserom.gba", 0x14A8FC, 0x90
+
+    .global sRoomBgMap_0814A98C
+sRoomBgMap_0814A98C: @ 0x0814A98C
+    .incbin "cvaos_us_baserom.gba", 0x14A98C, 0x90
+
+    .global sRoomBgMap_0814AA1C
+sRoomBgMap_0814AA1C: @ 0x0814AA1C
+    .incbin "cvaos_us_baserom.gba", 0x14AA1C, 0x90
+
+    .global sRoomBgMap_0814AAAC
+sRoomBgMap_0814AAAC: @ 0x0814AAAC
+    .incbin "cvaos_us_baserom.gba", 0x14AAAC, 0x90
+
+    .global sRoomBgMap_0814AB3C
+sRoomBgMap_0814AB3C: @ 0x0814AB3C
+    .incbin "cvaos_us_baserom.gba", 0x14AB3C, 0x90
+
+    .global sRoomBgMap_0814ABCC
+sRoomBgMap_0814ABCC: @ 0x0814ABCC
+    .incbin "cvaos_us_baserom.gba", 0x14ABCC, 0x110
+
+    .global sRoomBgMap_0814ACDC
+sRoomBgMap_0814ACDC: @ 0x0814ACDC
+    .incbin "cvaos_us_baserom.gba", 0x14ACDC, 0x90
+
+    .global sRoomBgMap_0814AD6C
+sRoomBgMap_0814AD6C: @ 0x0814AD6C
+    .incbin "cvaos_us_baserom.gba", 0x14AD6C, 0x490
+
+    .global sRoomBgMap_0814B1FC
+sRoomBgMap_0814B1FC: @ 0x0814B1FC
+    .incbin "cvaos_us_baserom.gba", 0x14B1FC, 0x490
+
+    .global sRoomBgMap_0814B68C
+sRoomBgMap_0814B68C: @ 0x0814B68C
+    .incbin "cvaos_us_baserom.gba", 0x14B68C, 0x210
+
+    .global sRoomBgMap_0814B89C
+sRoomBgMap_0814B89C: @ 0x0814B89C
+    .incbin "cvaos_us_baserom.gba", 0x14B89C, 0x110
+
+    .global sRoomBgMap_0814B9AC
+sRoomBgMap_0814B9AC: @ 0x0814B9AC
+    .incbin "cvaos_us_baserom.gba", 0x14B9AC, 0x110
+
+    .global sRoomBgMap_0814BABC
+sRoomBgMap_0814BABC: @ 0x0814BABC
+    .incbin "cvaos_us_baserom.gba", 0x14BABC, 0x90
+
+    .global sRoomBgMap_0814BB4C
+sRoomBgMap_0814BB4C: @ 0x0814BB4C
+    .incbin "cvaos_us_baserom.gba", 0x14BB4C, 0x110
+
+    .global sRoomBgMap_0814BC5C
+sRoomBgMap_0814BC5C: @ 0x0814BC5C
+    .incbin "cvaos_us_baserom.gba", 0x14BC5C, 0x110
+
+    .global sRoomBgMap_0814BD6C
+sRoomBgMap_0814BD6C: @ 0x0814BD6C
+    .incbin "cvaos_us_baserom.gba", 0x14BD6C, 0x90
+
+    .global sRoomBgMap_0814BDFC
+sRoomBgMap_0814BDFC: @ 0x0814BDFC
+    .incbin "cvaos_us_baserom.gba", 0x14BDFC, 0x90
+
+    .global sRoomBgMap_0814BE8C
+sRoomBgMap_0814BE8C: @ 0x0814BE8C
+    .incbin "cvaos_us_baserom.gba", 0x14BE8C, 0x90
+
+    .global sRoomBgMap_0814BF1C
+sRoomBgMap_0814BF1C: @ 0x0814BF1C
+    .incbin "cvaos_us_baserom.gba", 0x14BF1C, 0x510
+
+    .global sRoomBgMap_0814C42C
+sRoomBgMap_0814C42C: @ 0x0814C42C
+    .incbin "cvaos_us_baserom.gba", 0x14C42C, 0x510
+
+    .global sRoomBgMap_0814C93C
+sRoomBgMap_0814C93C: @ 0x0814C93C
+    .incbin "cvaos_us_baserom.gba", 0x14C93C, 0x110
+
+    .global sRoomBgMap_0814CA4C
+sRoomBgMap_0814CA4C: @ 0x0814CA4C
+    .incbin "cvaos_us_baserom.gba", 0x14CA4C, 0x210
+
+    .global sRoomBgMap_0814CC5C
+sRoomBgMap_0814CC5C: @ 0x0814CC5C
+    .incbin "cvaos_us_baserom.gba", 0x14CC5C, 0x210
+
+    .global sRoomBgMap_0814CE6C
+sRoomBgMap_0814CE6C: @ 0x0814CE6C
+    .incbin "cvaos_us_baserom.gba", 0x14CE6C, 0x110
+
+    .global sRoomBgMap_0814CF7C
+sRoomBgMap_0814CF7C: @ 0x0814CF7C
+    .incbin "cvaos_us_baserom.gba", 0x14CF7C, 0x110
+
+    .global sRoomBgMap_0814D08C
+sRoomBgMap_0814D08C: @ 0x0814D08C
+    .incbin "cvaos_us_baserom.gba", 0x14D08C, 0x90
+
+    .global sRoomBgMap_0814D11C
+sRoomBgMap_0814D11C: @ 0x0814D11C
+    .incbin "cvaos_us_baserom.gba", 0x14D11C, 0x90
+
+    .global sRoomBgMap_0814D1AC
+sRoomBgMap_0814D1AC: @ 0x0814D1AC
+    .incbin "cvaos_us_baserom.gba", 0x14D1AC, 0x210
+
+    .global sRoomBgMap_0814D3BC
+sRoomBgMap_0814D3BC: @ 0x0814D3BC
+    .incbin "cvaos_us_baserom.gba", 0x14D3BC, 0x90
+
+    .global sRoomBgMap_0814D44C
+sRoomBgMap_0814D44C: @ 0x0814D44C
+    .incbin "cvaos_us_baserom.gba", 0x14D44C, 0x90
+
+    .global sRoomBgMap_0814D4DC
+sRoomBgMap_0814D4DC: @ 0x0814D4DC
+    .incbin "cvaos_us_baserom.gba", 0x14D4DC, 0x90
+
+    .global sRoomBgMap_0814D56C
+sRoomBgMap_0814D56C: @ 0x0814D56C
+    .incbin "cvaos_us_baserom.gba", 0x14D56C, 0x210
+
+    .global sRoomBgMap_0814D77C
+sRoomBgMap_0814D77C: @ 0x0814D77C
+    .incbin "cvaos_us_baserom.gba", 0x14D77C, 0x110
+
+    .global sRoomBgMap_0814D88C
+sRoomBgMap_0814D88C: @ 0x0814D88C
+    .incbin "cvaos_us_baserom.gba", 0x14D88C, 0x110
+
+    .global sRoomBgMap_0814D99C
+sRoomBgMap_0814D99C: @ 0x0814D99C
+    .incbin "cvaos_us_baserom.gba", 0x14D99C, 0x110
+
+    .global sRoomBgMap_0814DAAC
+sRoomBgMap_0814DAAC: @ 0x0814DAAC
+    .incbin "cvaos_us_baserom.gba", 0x14DAAC, 0x110
+
+    .global sRoomBgMap_0814DBBC
+sRoomBgMap_0814DBBC: @ 0x0814DBBC
+    .incbin "cvaos_us_baserom.gba", 0x14DBBC, 0x310
+
+    .global sRoomBgMap_0814DECC
+sRoomBgMap_0814DECC: @ 0x0814DECC
+    .incbin "cvaos_us_baserom.gba", 0x14DECC, 0x310
+
+    .global sRoomBgMap_0814E1DC
+sRoomBgMap_0814E1DC: @ 0x0814E1DC
+    .incbin "cvaos_us_baserom.gba", 0x14E1DC, 0x110
+
+    .global sRoomBgMap_0814E2EC
+sRoomBgMap_0814E2EC: @ 0x0814E2EC
+    .incbin "cvaos_us_baserom.gba", 0x14E2EC, 0x90
+
+    .global sRoomBgMap_0814E37C
+sRoomBgMap_0814E37C: @ 0x0814E37C
+    .incbin "cvaos_us_baserom.gba", 0x14E37C, 0x90
+
+    .global sRoomBgMap_0814E40C
+sRoomBgMap_0814E40C: @ 0x0814E40C
+    .incbin "cvaos_us_baserom.gba", 0x14E40C, 0x210
+
+    .global sRoomBgMap_0814E61C
+sRoomBgMap_0814E61C: @ 0x0814E61C
+    .incbin "cvaos_us_baserom.gba", 0x14E61C, 0x210
+
+    .global sRoomBgMap_0814E82C
+sRoomBgMap_0814E82C: @ 0x0814E82C
+    .incbin "cvaos_us_baserom.gba", 0x14E82C, 0x110
+
+    .global sRoomBgMap_0814E93C
+sRoomBgMap_0814E93C: @ 0x0814E93C
+    .incbin "cvaos_us_baserom.gba", 0x14E93C, 0x110
+
+    .global sRoomBgMap_0814EA4C
+sRoomBgMap_0814EA4C: @ 0x0814EA4C
+    .incbin "cvaos_us_baserom.gba", 0x14EA4C, 0x110
+
+    .global sRoomBgMap_0814EB5C
+sRoomBgMap_0814EB5C: @ 0x0814EB5C
+    .incbin "cvaos_us_baserom.gba", 0x14EB5C, 0x90
+
+    .global sRoomBgMap_0814EBEC
+sRoomBgMap_0814EBEC: @ 0x0814EBEC
+    .incbin "cvaos_us_baserom.gba", 0x14EBEC, 0x90
+
+    .global sRoomBgMap_0814EC7C
+sRoomBgMap_0814EC7C: @ 0x0814EC7C
+    .incbin "cvaos_us_baserom.gba", 0x14EC7C, 0x90
+
+    .global sRoomBgMap_0814ED0C
+sRoomBgMap_0814ED0C: @ 0x0814ED0C
+    .incbin "cvaos_us_baserom.gba", 0x14ED0C, 0x90
+
+    .global sRoomBgMap_0814ED9C
+sRoomBgMap_0814ED9C: @ 0x0814ED9C
+    .incbin "cvaos_us_baserom.gba", 0x14ED9C, 0x90
+
+    .global sRoomBgMap_0814EE2C
+sRoomBgMap_0814EE2C: @ 0x0814EE2C
+    .incbin "cvaos_us_baserom.gba", 0x14EE2C, 0x90
+
+    .global sRoomBgMap_0814EEBC
+sRoomBgMap_0814EEBC: @ 0x0814EEBC
+    .incbin "cvaos_us_baserom.gba", 0x14EEBC, 0x110
+
+    .global sRoomBgMap_0814EFCC
+sRoomBgMap_0814EFCC: @ 0x0814EFCC
+    .incbin "cvaos_us_baserom.gba", 0x14EFCC, 0x110
+
+    .global sRoomBgMap_0814F0DC
+sRoomBgMap_0814F0DC: @ 0x0814F0DC
+    .incbin "cvaos_us_baserom.gba", 0x14F0DC, 0x210
+
+    .global sRoomBgMap_0814F2EC
+sRoomBgMap_0814F2EC: @ 0x0814F2EC
+    .incbin "cvaos_us_baserom.gba", 0x14F2EC, 0x210
+
+    .global sRoomBgMap_0814F4FC
+sRoomBgMap_0814F4FC: @ 0x0814F4FC
+    .incbin "cvaos_us_baserom.gba", 0x14F4FC, 0x210
+
+    .global sRoomBgMap_0814F70C
+sRoomBgMap_0814F70C: @ 0x0814F70C
+    .incbin "cvaos_us_baserom.gba", 0x14F70C, 0x210
+
+    .global sRoomBgMap_0814F91C
+sRoomBgMap_0814F91C: @ 0x0814F91C
+    .incbin "cvaos_us_baserom.gba", 0x14F91C, 0x90
+
+    .global sRoomBgMap_0814F9AC
+sRoomBgMap_0814F9AC: @ 0x0814F9AC
+    .incbin "cvaos_us_baserom.gba", 0x14F9AC, 0x90
+
+    .global sRoomBgMap_0814FA3C
+sRoomBgMap_0814FA3C: @ 0x0814FA3C
+    .incbin "cvaos_us_baserom.gba", 0x14FA3C, 0x90
+
+    .global sRoomBgMap_0814FACC
+sRoomBgMap_0814FACC: @ 0x0814FACC
+    .incbin "cvaos_us_baserom.gba", 0x14FACC, 0x90
+
+    .global sRoomBgMap_0814FB5C
+sRoomBgMap_0814FB5C: @ 0x0814FB5C
+    .incbin "cvaos_us_baserom.gba", 0x14FB5C, 0x110
+
+    .global sRoomBgMap_0814FC6C
+sRoomBgMap_0814FC6C: @ 0x0814FC6C
+    .incbin "cvaos_us_baserom.gba", 0x14FC6C, 0x110
+
+    .global sRoomBgMap_0814FD7C
+sRoomBgMap_0814FD7C: @ 0x0814FD7C
+    .incbin "cvaos_us_baserom.gba", 0x14FD7C, 0x110
+
+    .global sRoomBgMap_0814FE8C
+sRoomBgMap_0814FE8C: @ 0x0814FE8C
+    .incbin "cvaos_us_baserom.gba", 0x14FE8C, 0x310
+
+    .global sRoomBgMap_0815019C
+sRoomBgMap_0815019C: @ 0x0815019C
+    .incbin "cvaos_us_baserom.gba", 0x15019C, 0x310
+
+    .global sRoomBgMap_081504AC
+sRoomBgMap_081504AC: @ 0x081504AC
+    .incbin "cvaos_us_baserom.gba", 0x1504AC, 0x310
+
+    .global sRoomBgMap_081507BC
+sRoomBgMap_081507BC: @ 0x081507BC
+    .incbin "cvaos_us_baserom.gba", 0x1507BC, 0x190
+
+    .global sRoomBgMap_0815094C
+sRoomBgMap_0815094C: @ 0x0815094C
+    .incbin "cvaos_us_baserom.gba", 0x15094C, 0x190
+
+    .global sRoomBgMap_08150ADC
+sRoomBgMap_08150ADC: @ 0x08150ADC
+    .incbin "cvaos_us_baserom.gba", 0x150ADC, 0x190
+
+    .global sRoomBgMap_08150C6C
+sRoomBgMap_08150C6C: @ 0x08150C6C
+    .incbin "cvaos_us_baserom.gba", 0x150C6C, 0x90
+
+    .global sRoomBgMap_08150CFC
+sRoomBgMap_08150CFC: @ 0x08150CFC
+    .incbin "cvaos_us_baserom.gba", 0x150CFC, 0x90
+
+    .global sRoomBgMap_08150D8C
+sRoomBgMap_08150D8C: @ 0x08150D8C
+    .incbin "cvaos_us_baserom.gba", 0x150D8C, 0x190
+
+    .global sRoomBgMap_08150F1C
+sRoomBgMap_08150F1C: @ 0x08150F1C
+    .incbin "cvaos_us_baserom.gba", 0x150F1C, 0x190
+
+    .global sRoomBgMap_081510AC
+sRoomBgMap_081510AC: @ 0x081510AC
+    .incbin "cvaos_us_baserom.gba", 0x1510AC, 0x190
+
+    .global sRoomBgMap_0815123C
+sRoomBgMap_0815123C: @ 0x0815123C
+    .incbin "cvaos_us_baserom.gba", 0x15123C, 0x210
+
+    .global sRoomBgMap_0815144C
+sRoomBgMap_0815144C: @ 0x0815144C
+    .incbin "cvaos_us_baserom.gba", 0x15144C, 0x210
+
+    .global sRoomBgMap_0815165C
+sRoomBgMap_0815165C: @ 0x0815165C
+    .incbin "cvaos_us_baserom.gba", 0x15165C, 0x110
+
+    .global sRoomBgMap_0815176C
+sRoomBgMap_0815176C: @ 0x0815176C
+    .incbin "cvaos_us_baserom.gba", 0x15176C, 0x210
+
+    .global sRoomBgMap_0815197C
+sRoomBgMap_0815197C: @ 0x0815197C
+    .incbin "cvaos_us_baserom.gba", 0x15197C, 0x210
+
+    .global sRoomBgMap_08151B8C
+sRoomBgMap_08151B8C: @ 0x08151B8C
+    .incbin "cvaos_us_baserom.gba", 0x151B8C, 0x210
+
+    .global sRoomBgMap_08151D9C
+sRoomBgMap_08151D9C: @ 0x08151D9C
+    .incbin "cvaos_us_baserom.gba", 0x151D9C, 0x90
+
+    .global sRoomBgMap_08151E2C
+sRoomBgMap_08151E2C: @ 0x08151E2C
+    .incbin "cvaos_us_baserom.gba", 0x151E2C, 0x90
+
+    .global sRoomBgMap_08151EBC
+sRoomBgMap_08151EBC: @ 0x08151EBC
+    .incbin "cvaos_us_baserom.gba", 0x151EBC, 0x90
+
+    .global sRoomBgMap_08151F4C
+sRoomBgMap_08151F4C: @ 0x08151F4C
+    .incbin "cvaos_us_baserom.gba", 0x151F4C, 0x210
+
+    .global sRoomBgMap_0815215C
+sRoomBgMap_0815215C: @ 0x0815215C
+    .incbin "cvaos_us_baserom.gba", 0x15215C, 0x210
+
+    .global sRoomBgMap_0815236C
+sRoomBgMap_0815236C: @ 0x0815236C
+    .incbin "cvaos_us_baserom.gba", 0x15236C, 0x210
+
+    .global sRoomBgMap_0815257C
+sRoomBgMap_0815257C: @ 0x0815257C
+    .incbin "cvaos_us_baserom.gba", 0x15257C, 0x210
+
+    .global sRoomBgMap_0815278C
+sRoomBgMap_0815278C: @ 0x0815278C
+    .incbin "cvaos_us_baserom.gba", 0x15278C, 0x210
+
+    .global sRoomBgMap_0815299C
+sRoomBgMap_0815299C: @ 0x0815299C
+    .incbin "cvaos_us_baserom.gba", 0x15299C, 0x210
+
+    .global sRoomBgMap_08152BAC
+sRoomBgMap_08152BAC: @ 0x08152BAC
+    .incbin "cvaos_us_baserom.gba", 0x152BAC, 0x210
+
+    .global sRoomBgMap_08152DBC
+sRoomBgMap_08152DBC: @ 0x08152DBC
+    .incbin "cvaos_us_baserom.gba", 0x152DBC, 0x210
+
+    .global sRoomBgMap_08152FCC
+sRoomBgMap_08152FCC: @ 0x08152FCC
+    .incbin "cvaos_us_baserom.gba", 0x152FCC, 0x210
+
+    .global sRoomBgMap_081531DC
+sRoomBgMap_081531DC: @ 0x081531DC
+    .incbin "cvaos_us_baserom.gba", 0x1531DC, 0x110
+
+    .global sRoomBgMap_081532EC
+sRoomBgMap_081532EC: @ 0x081532EC
+    .incbin "cvaos_us_baserom.gba", 0x1532EC, 0x110
+
+    .global sRoomBgMap_081533FC
+sRoomBgMap_081533FC: @ 0x081533FC
+    .incbin "cvaos_us_baserom.gba", 0x1533FC, 0x190
+
+    .global sRoomBgMap_0815358C
+sRoomBgMap_0815358C: @ 0x0815358C
+    .incbin "cvaos_us_baserom.gba", 0x15358C, 0x190
+
+    .global sRoomBgMap_0815371C
+sRoomBgMap_0815371C: @ 0x0815371C
+    .incbin "cvaos_us_baserom.gba", 0x15371C, 0x190
+
+    .global sRoomBgMap_081538AC
+sRoomBgMap_081538AC: @ 0x081538AC
+    .incbin "cvaos_us_baserom.gba", 0x1538AC, 0x190
+
+    .global sRoomBgMap_08153A3C
+sRoomBgMap_08153A3C: @ 0x08153A3C
+    .incbin "cvaos_us_baserom.gba", 0x153A3C, 0x190
+
+    .global sRoomBgMap_08153BCC
+sRoomBgMap_08153BCC: @ 0x08153BCC
+    .incbin "cvaos_us_baserom.gba", 0x153BCC, 0x190
+
+    .global sRoomBgMap_08153D5C
+sRoomBgMap_08153D5C: @ 0x08153D5C
+    .incbin "cvaos_us_baserom.gba", 0x153D5C, 0x90
+
+    .global sRoomBgMap_08153DEC
+sRoomBgMap_08153DEC: @ 0x08153DEC
+    .incbin "cvaos_us_baserom.gba", 0x153DEC, 0x90
+
+    .global sRoomBgMap_08153E7C
+sRoomBgMap_08153E7C: @ 0x08153E7C
+    .incbin "cvaos_us_baserom.gba", 0x153E7C, 0x90
+
+    .global sRoomBgMap_08153F0C
+sRoomBgMap_08153F0C: @ 0x08153F0C
+    .incbin "cvaos_us_baserom.gba", 0x153F0C, 0x90
+
+    .global sRoomBgMap_08153F9C
+sRoomBgMap_08153F9C: @ 0x08153F9C
+    .incbin "cvaos_us_baserom.gba", 0x153F9C, 0x90
+
+    .global sRoomBgMap_0815402C
+sRoomBgMap_0815402C: @ 0x0815402C
+    .incbin "cvaos_us_baserom.gba", 0x15402C, 0x310
+
+    .global sRoomBgMap_0815433C
+sRoomBgMap_0815433C: @ 0x0815433C
+    .incbin "cvaos_us_baserom.gba", 0x15433C, 0x310
+
+    .global sRoomBgMap_0815464C
+sRoomBgMap_0815464C: @ 0x0815464C
+    .incbin "cvaos_us_baserom.gba", 0x15464C, 0x310
+
+    .global sRoomBgMap_0815495C
+sRoomBgMap_0815495C: @ 0x0815495C
+    .incbin "cvaos_us_baserom.gba", 0x15495C, 0x90
+
+    .global sRoomBgMap_081549EC
+sRoomBgMap_081549EC: @ 0x081549EC
+    .incbin "cvaos_us_baserom.gba", 0x1549EC, 0x90
+
+    .global sRoomBgMap_08154A7C
+sRoomBgMap_08154A7C: @ 0x08154A7C
+    .incbin "cvaos_us_baserom.gba", 0x154A7C, 0x90
+
+    .global sRoomBgMap_08154B0C
+sRoomBgMap_08154B0C: @ 0x08154B0C
+    .incbin "cvaos_us_baserom.gba", 0x154B0C, 0x90
+
+    .global sRoomBgMap_08154B9C
+sRoomBgMap_08154B9C: @ 0x08154B9C
+    .incbin "cvaos_us_baserom.gba", 0x154B9C, 0x90
+
+    .global sRoomBgMap_08154C2C
+sRoomBgMap_08154C2C: @ 0x08154C2C
+    .incbin "cvaos_us_baserom.gba", 0x154C2C, 0x410
+
+    .global sRoomBgMap_0815503C
+sRoomBgMap_0815503C: @ 0x0815503C
+    .incbin "cvaos_us_baserom.gba", 0x15503C, 0x410
+
+    .global sRoomBgMap_0815544C
+sRoomBgMap_0815544C: @ 0x0815544C
+    .incbin "cvaos_us_baserom.gba", 0x15544C, 0x110
+
+    .global sRoomBgMap_0815555C
+sRoomBgMap_0815555C: @ 0x0815555C
+    .incbin "cvaos_us_baserom.gba", 0x15555C, 0x90
+
+    .global sRoomBgMap_081555EC
+sRoomBgMap_081555EC: @ 0x081555EC
+    .incbin "cvaos_us_baserom.gba", 0x1555EC, 0x90
+
+    .global sRoomBgMap_0815567C
+sRoomBgMap_0815567C: @ 0x0815567C
+    .incbin "cvaos_us_baserom.gba", 0x15567C, 0x90
+
+    .global sRoomBgMap_0815570C
+sRoomBgMap_0815570C: @ 0x0815570C
+    .incbin "cvaos_us_baserom.gba", 0x15570C, 0x210
+
+    .global sRoomBgMap_0815591C
+sRoomBgMap_0815591C: @ 0x0815591C
+    .incbin "cvaos_us_baserom.gba", 0x15591C, 0x210
+
+    .global sRoomBgMap_08155B2C
+sRoomBgMap_08155B2C: @ 0x08155B2C
+    .incbin "cvaos_us_baserom.gba", 0x155B2C, 0x210
+
+    .global sRoomBgMap_08155D3C
+sRoomBgMap_08155D3C: @ 0x08155D3C
+    .incbin "cvaos_us_baserom.gba", 0x155D3C, 0x90
+
+    .global sRoomBgMap_08155DCC
+sRoomBgMap_08155DCC: @ 0x08155DCC
+    .incbin "cvaos_us_baserom.gba", 0x155DCC, 0x90
+
+    .global sRoomBgMap_08155E5C
+sRoomBgMap_08155E5C: @ 0x08155E5C
+    .incbin "cvaos_us_baserom.gba", 0x155E5C, 0x90
+
+    .global sRoomBgMap_08155EEC
+sRoomBgMap_08155EEC: @ 0x08155EEC
+    .incbin "cvaos_us_baserom.gba", 0x155EEC, 0x110
+
+    .global sRoomBgMap_08155FFC
+sRoomBgMap_08155FFC: @ 0x08155FFC
+    .incbin "cvaos_us_baserom.gba", 0x155FFC, 0x110
+
+    .global sRoomBgMap_0815610C
+sRoomBgMap_0815610C: @ 0x0815610C
+    .incbin "cvaos_us_baserom.gba", 0x15610C, 0x90
+
+    .global sRoomBgMap_0815619C
+sRoomBgMap_0815619C: @ 0x0815619C
+    .incbin "cvaos_us_baserom.gba", 0x15619C, 0x90
+
+    .global sRoomBgMap_0815622C
+sRoomBgMap_0815622C: @ 0x0815622C
+    .incbin "cvaos_us_baserom.gba", 0x15622C, 0x110
+
+    .global sRoomBgMap_0815633C
+sRoomBgMap_0815633C: @ 0x0815633C
+    .incbin "cvaos_us_baserom.gba", 0x15633C, 0x110
+
+    .global sRoomBgMap_0815644C
+sRoomBgMap_0815644C: @ 0x0815644C
+    .incbin "cvaos_us_baserom.gba", 0x15644C, 0x110
+
+    .global sRoomBgMap_0815655C
+sRoomBgMap_0815655C: @ 0x0815655C
+    .incbin "cvaos_us_baserom.gba", 0x15655C, 0x110
+
+    .global sRoomBgMap_0815666C
+sRoomBgMap_0815666C: @ 0x0815666C
+    .incbin "cvaos_us_baserom.gba", 0x15666C, 0x110
+
+    .global sRoomBgMap_0815677C
+sRoomBgMap_0815677C: @ 0x0815677C
+    .incbin "cvaos_us_baserom.gba", 0x15677C, 0x90
+
+    .global sRoomBgMap_0815680C
+sRoomBgMap_0815680C: @ 0x0815680C
+    .incbin "cvaos_us_baserom.gba", 0x15680C, 0x110
+
+    .global sRoomBgMap_0815691C
+sRoomBgMap_0815691C: @ 0x0815691C
+    .incbin "cvaos_us_baserom.gba", 0x15691C, 0x110
+
+    .global sRoomBgMap_08156A2C
+sRoomBgMap_08156A2C: @ 0x08156A2C
+    .incbin "cvaos_us_baserom.gba", 0x156A2C, 0x90
+
+    .global sRoomBgMap_08156ABC
+sRoomBgMap_08156ABC: @ 0x08156ABC
+    .incbin "cvaos_us_baserom.gba", 0x156ABC, 0x110
+
+    .global sRoomBgMap_08156BCC
+sRoomBgMap_08156BCC: @ 0x08156BCC
+    .incbin "cvaos_us_baserom.gba", 0x156BCC, 0x110
+
+    .global sRoomBgMap_08156CDC
+sRoomBgMap_08156CDC: @ 0x08156CDC
+    .incbin "cvaos_us_baserom.gba", 0x156CDC, 0x110
+
+    .global sRoomBgMap_08156DEC
+sRoomBgMap_08156DEC: @ 0x08156DEC
+    .incbin "cvaos_us_baserom.gba", 0x156DEC, 0x90
+
+    .global sRoomBgMap_08156E7C
+sRoomBgMap_08156E7C: @ 0x08156E7C
+    .incbin "cvaos_us_baserom.gba", 0x156E7C, 0x110
+
+    .global sRoomBgMap_08156F8C
+sRoomBgMap_08156F8C: @ 0x08156F8C
+    .incbin "cvaos_us_baserom.gba", 0x156F8C, 0x110
+
+    .global sRoomBgMap_0815709C
+sRoomBgMap_0815709C: @ 0x0815709C
+    .incbin "cvaos_us_baserom.gba", 0x15709C, 0x90
+
+    .global sRoomBgMap_0815712C
+sRoomBgMap_0815712C: @ 0x0815712C
+    .incbin "cvaos_us_baserom.gba", 0x15712C, 0x210
+
+    .global sRoomBgMap_0815733C
+sRoomBgMap_0815733C: @ 0x0815733C
+    .incbin "cvaos_us_baserom.gba", 0x15733C, 0x210
+
+    .global sRoomBgMap_0815754C
+sRoomBgMap_0815754C: @ 0x0815754C
+    .incbin "cvaos_us_baserom.gba", 0x15754C, 0x90
+
+    .global sRoomBgMap_081575DC
+sRoomBgMap_081575DC: @ 0x081575DC
+    .incbin "cvaos_us_baserom.gba", 0x1575DC, 0x110
+
+    .global sRoomBgMap_081576EC
+sRoomBgMap_081576EC: @ 0x081576EC
+    .incbin "cvaos_us_baserom.gba", 0x1576EC, 0x110
+
+    .global sRoomBgMap_081577FC
+sRoomBgMap_081577FC: @ 0x081577FC
+    .incbin "cvaos_us_baserom.gba", 0x1577FC, 0x210
+
+    .global sRoomBgMap_08157A0C
+sRoomBgMap_08157A0C: @ 0x08157A0C
+    .incbin "cvaos_us_baserom.gba", 0x157A0C, 0x210
+
+    .global sRoomBgMap_08157C1C
+sRoomBgMap_08157C1C: @ 0x08157C1C
+    .incbin "cvaos_us_baserom.gba", 0x157C1C, 0x210
+
+    .global sRoomBgMap_08157E2C
+sRoomBgMap_08157E2C: @ 0x08157E2C
+    .incbin "cvaos_us_baserom.gba", 0x157E2C, 0x90
+
+    .global sRoomBgMap_08157EBC
+sRoomBgMap_08157EBC: @ 0x08157EBC
+    .incbin "cvaos_us_baserom.gba", 0x157EBC, 0x90
+
+    .global sRoomBgMap_08157F4C
+sRoomBgMap_08157F4C: @ 0x08157F4C
+    .incbin "cvaos_us_baserom.gba", 0x157F4C, 0x90
+
+    .global sRoomBgMap_08157FDC
+sRoomBgMap_08157FDC: @ 0x08157FDC
+    .incbin "cvaos_us_baserom.gba", 0x157FDC, 0x90
+
+    .global sRoomBgMap_0815806C
+sRoomBgMap_0815806C: @ 0x0815806C
+    .incbin "cvaos_us_baserom.gba", 0x15806C, 0x90
+
+    .global sRoomBgMap_081580FC
+sRoomBgMap_081580FC: @ 0x081580FC
+    .incbin "cvaos_us_baserom.gba", 0x1580FC, 0x90
+
+    .global sRoomBgMap_0815818C
+sRoomBgMap_0815818C: @ 0x0815818C
+    .incbin "cvaos_us_baserom.gba", 0x15818C, 0x190
+
+    .global sRoomBgMap_0815831C
+sRoomBgMap_0815831C: @ 0x0815831C
+    .incbin "cvaos_us_baserom.gba", 0x15831C, 0x190
+
+    .global sRoomBgMap_081584AC
+sRoomBgMap_081584AC: @ 0x081584AC
+    .incbin "cvaos_us_baserom.gba", 0x1584AC, 0x110
+
+    .global sRoomBgMap_081585BC
+sRoomBgMap_081585BC: @ 0x081585BC
+    .incbin "cvaos_us_baserom.gba", 0x1585BC, 0x190
+
+    .global sRoomBgMap_0815874C
+sRoomBgMap_0815874C: @ 0x0815874C
+    .incbin "cvaos_us_baserom.gba", 0x15874C, 0x190
+
+    .global sRoomBgMap_081588DC
+sRoomBgMap_081588DC: @ 0x081588DC
+    .incbin "cvaos_us_baserom.gba", 0x1588DC, 0x190
+
+    .global sRoomBgMap_08158A6C
+sRoomBgMap_08158A6C: @ 0x08158A6C
+    .incbin "cvaos_us_baserom.gba", 0x158A6C, 0x90
+
+    .global sRoomBgMap_08158AFC
+sRoomBgMap_08158AFC: @ 0x08158AFC
+    .incbin "cvaos_us_baserom.gba", 0x158AFC, 0x90
+
+    .global sRoomBgMap_08158B8C
+sRoomBgMap_08158B8C: @ 0x08158B8C
+    .incbin "cvaos_us_baserom.gba", 0x158B8C, 0x90
+
+    .global sRoomBgMap_08158C1C
+sRoomBgMap_08158C1C: @ 0x08158C1C
+    .incbin "cvaos_us_baserom.gba", 0x158C1C, 0x90
+
+    .global sRoomBgMap_08158CAC
+sRoomBgMap_08158CAC: @ 0x08158CAC
+    .incbin "cvaos_us_baserom.gba", 0x158CAC, 0x90
+
+    .global sRoomBgMap_08158D3C
+sRoomBgMap_08158D3C: @ 0x08158D3C
+    .incbin "cvaos_us_baserom.gba", 0x158D3C, 0x90
+
+    .global sRoomBgMap_08158DCC
+sRoomBgMap_08158DCC: @ 0x08158DCC
+    .incbin "cvaos_us_baserom.gba", 0x158DCC, 0x810
+
+    .global sRoomBgMap_081595DC
+sRoomBgMap_081595DC: @ 0x081595DC
+    .incbin "cvaos_us_baserom.gba", 0x1595DC, 0x810
+
+    .global sRoomBgMap_08159DEC
+sRoomBgMap_08159DEC: @ 0x08159DEC
+    .incbin "cvaos_us_baserom.gba", 0x159DEC, 0x210
+
+    .global sRoomBgMap_08159FFC
+sRoomBgMap_08159FFC: @ 0x08159FFC
+    .incbin "cvaos_us_baserom.gba", 0x159FFC, 0x210
+
+    .global sRoomBgMap_0815A20C
+sRoomBgMap_0815A20C: @ 0x0815A20C
+    .incbin "cvaos_us_baserom.gba", 0x15A20C, 0x210
+
+    .global sRoomBgMap_0815A41C
+sRoomBgMap_0815A41C: @ 0x0815A41C
+    .incbin "cvaos_us_baserom.gba", 0x15A41C, 0x90
+
+    .global sRoomBgMap_0815A4AC
+sRoomBgMap_0815A4AC: @ 0x0815A4AC
+    .incbin "cvaos_us_baserom.gba", 0x15A4AC, 0x90
+
+    .global sRoomBgMap_0815A53C
+sRoomBgMap_0815A53C: @ 0x0815A53C
+    .incbin "cvaos_us_baserom.gba", 0x15A53C, 0x110
+
+    .global sRoomBgMap_0815A64C
+sRoomBgMap_0815A64C: @ 0x0815A64C
+    .incbin "cvaos_us_baserom.gba", 0x15A64C, 0x110
+
+    .global sRoomBgMap_0815A75C
+sRoomBgMap_0815A75C: @ 0x0815A75C
+    .incbin "cvaos_us_baserom.gba", 0x15A75C, 0x110
+
+    .global sRoomBgMap_0815A86C
+sRoomBgMap_0815A86C: @ 0x0815A86C
+    .incbin "cvaos_us_baserom.gba", 0x15A86C, 0x290
+
+    .global sRoomBgMap_0815AAFC
+sRoomBgMap_0815AAFC: @ 0x0815AAFC
+    .incbin "cvaos_us_baserom.gba", 0x15AAFC, 0x290
+
+    .global sRoomBgMap_0815AD8C
+sRoomBgMap_0815AD8C: @ 0x0815AD8C
+    .incbin "cvaos_us_baserom.gba", 0x15AD8C, 0x290
+
+    .global sRoomBgMap_0815B01C
+sRoomBgMap_0815B01C: @ 0x0815B01C
+    .incbin "cvaos_us_baserom.gba", 0x15B01C, 0x90
+
+    .global sRoomBgMap_0815B0AC
+sRoomBgMap_0815B0AC: @ 0x0815B0AC
+    .incbin "cvaos_us_baserom.gba", 0x15B0AC, 0x90
+
+    .global sRoomBgMap_0815B13C
+sRoomBgMap_0815B13C: @ 0x0815B13C
+    .incbin "cvaos_us_baserom.gba", 0x15B13C, 0x90
+
+    .global sRoomBgMap_0815B1CC
+sRoomBgMap_0815B1CC: @ 0x0815B1CC
+    .incbin "cvaos_us_baserom.gba", 0x15B1CC, 0x310
+
+    .global sRoomBgMap_0815B4DC
+sRoomBgMap_0815B4DC: @ 0x0815B4DC
+    .incbin "cvaos_us_baserom.gba", 0x15B4DC, 0x310
+
+    .global sRoomBgMap_0815B7EC
+sRoomBgMap_0815B7EC: @ 0x0815B7EC
+    .incbin "cvaos_us_baserom.gba", 0x15B7EC, 0x310
+
+    .global sRoomBgMap_0815BAFC
+sRoomBgMap_0815BAFC: @ 0x0815BAFC
+    .incbin "cvaos_us_baserom.gba", 0x15BAFC, 0x90
+
+    .global sRoomBgMap_0815BB8C
+sRoomBgMap_0815BB8C: @ 0x0815BB8C
+    .incbin "cvaos_us_baserom.gba", 0x15BB8C, 0x90
+
+    .global sRoomBgMap_0815BC1C
+sRoomBgMap_0815BC1C: @ 0x0815BC1C
+    .incbin "cvaos_us_baserom.gba", 0x15BC1C, 0x90
+
+    .global sRoomBgMap_0815BCAC
+sRoomBgMap_0815BCAC: @ 0x0815BCAC
+    .incbin "cvaos_us_baserom.gba", 0x15BCAC, 0x90
+
+    .global sRoomBgMap_0815BD3C
+sRoomBgMap_0815BD3C: @ 0x0815BD3C
+    .incbin "cvaos_us_baserom.gba", 0x15BD3C, 0x90
+
+    .global sRoomBgMap_0815BDCC
+sRoomBgMap_0815BDCC: @ 0x0815BDCC
+    .incbin "cvaos_us_baserom.gba", 0x15BDCC, 0x90
+
+    .global sRoomBgMap_0815BE5C
+sRoomBgMap_0815BE5C: @ 0x0815BE5C
+    .incbin "cvaos_us_baserom.gba", 0x15BE5C, 0x110
+
+    .global sRoomBgMap_0815BF6C
+sRoomBgMap_0815BF6C: @ 0x0815BF6C
+    .incbin "cvaos_us_baserom.gba", 0x15BF6C, 0x110
+
+    .global sRoomBgMap_0815C07C
+sRoomBgMap_0815C07C: @ 0x0815C07C
+    .incbin "cvaos_us_baserom.gba", 0x15C07C, 0x110
+
+    .global sRoomBgMap_0815C18C
+sRoomBgMap_0815C18C: @ 0x0815C18C
+    .incbin "cvaos_us_baserom.gba", 0x15C18C, 0x410
+
+    .global sRoomBgMap_0815C59C
+sRoomBgMap_0815C59C: @ 0x0815C59C
+    .incbin "cvaos_us_baserom.gba", 0x15C59C, 0x410
+
+    .global sRoomBgMap_0815C9AC
+sRoomBgMap_0815C9AC: @ 0x0815C9AC
+    .incbin "cvaos_us_baserom.gba", 0x15C9AC, 0x410
+
+    .global sRoomBgMap_0815CDBC
+sRoomBgMap_0815CDBC: @ 0x0815CDBC
+    .incbin "cvaos_us_baserom.gba", 0x15CDBC, 0x110
+
+    .global sRoomBgMap_0815CECC
+sRoomBgMap_0815CECC: @ 0x0815CECC
+    .incbin "cvaos_us_baserom.gba", 0x15CECC, 0x110
+
+    .global sRoomBgMap_0815CFDC
+sRoomBgMap_0815CFDC: @ 0x0815CFDC
+    .incbin "cvaos_us_baserom.gba", 0x15CFDC, 0x110
+
+    .global sRoomBgMap_0815D0EC
+sRoomBgMap_0815D0EC: @ 0x0815D0EC
+    .incbin "cvaos_us_baserom.gba", 0x15D0EC, 0x90
+
+    .global sRoomBgMap_0815D17C
+sRoomBgMap_0815D17C: @ 0x0815D17C
+    .incbin "cvaos_us_baserom.gba", 0x15D17C, 0x90
+
+    .global sRoomBgMap_0815D20C
+sRoomBgMap_0815D20C: @ 0x0815D20C
+    .incbin "cvaos_us_baserom.gba", 0x15D20C, 0x90
+
+    .global sRoomBgMap_0815D29C
+sRoomBgMap_0815D29C: @ 0x0815D29C
+    .incbin "cvaos_us_baserom.gba", 0x15D29C, 0x90
+
+    .global sRoomBgMap_0815D32C
+sRoomBgMap_0815D32C: @ 0x0815D32C
+    .incbin "cvaos_us_baserom.gba", 0x15D32C, 0x90
+
+    .global sRoomBgMap_0815D3BC
+sRoomBgMap_0815D3BC: @ 0x0815D3BC
+    .incbin "cvaos_us_baserom.gba", 0x15D3BC, 0x90
+
+    .global sRoomBgMap_0815D44C
+sRoomBgMap_0815D44C: @ 0x0815D44C
+    .incbin "cvaos_us_baserom.gba", 0x15D44C, 0x90
+
+    .global sRoomBgMap_0815D4DC
+sRoomBgMap_0815D4DC: @ 0x0815D4DC
+    .incbin "cvaos_us_baserom.gba", 0x15D4DC, 0x90
+
+    .global sRoomBgMap_0815D56C
+sRoomBgMap_0815D56C: @ 0x0815D56C
+    .incbin "cvaos_us_baserom.gba", 0x15D56C, 0x90
+
+    .global sRoomBgMap_0815D5FC
+sRoomBgMap_0815D5FC: @ 0x0815D5FC
+    .incbin "cvaos_us_baserom.gba", 0x15D5FC, 0x90
+
+    .global sRoomBgMap_0815D68C
+sRoomBgMap_0815D68C: @ 0x0815D68C
+    .incbin "cvaos_us_baserom.gba", 0x15D68C, 0x90
+
+    .global sRoomBgMap_0815D71C
+sRoomBgMap_0815D71C: @ 0x0815D71C
+    .incbin "cvaos_us_baserom.gba", 0x15D71C, 0x90
+
+    .global sRoomBgMap_0815D7AC
+sRoomBgMap_0815D7AC: @ 0x0815D7AC
+    .incbin "cvaos_us_baserom.gba", 0x15D7AC, 0x90
+
+    .global sRoomBgMap_0815D83C
+sRoomBgMap_0815D83C: @ 0x0815D83C
+    .incbin "cvaos_us_baserom.gba", 0x15D83C, 0x90
+
+    .global sRoomBgMap_0815D8CC
+sRoomBgMap_0815D8CC: @ 0x0815D8CC
+    .incbin "cvaos_us_baserom.gba", 0x15D8CC, 0x90
+
+    .global sRoomBgMap_0815D95C
+sRoomBgMap_0815D95C: @ 0x0815D95C
+    .incbin "cvaos_us_baserom.gba", 0x15D95C, 0x90
+
+    .global sRoomBgMap_0815D9EC
+sRoomBgMap_0815D9EC: @ 0x0815D9EC
+    .incbin "cvaos_us_baserom.gba", 0x15D9EC, 0x90
+
+    .global sRoomBgMap_0815DA7C
+sRoomBgMap_0815DA7C: @ 0x0815DA7C
+    .incbin "cvaos_us_baserom.gba", 0x15DA7C, 0x90
+
+    .global sRoomBgMap_0815DB0C
+sRoomBgMap_0815DB0C: @ 0x0815DB0C
+    .incbin "cvaos_us_baserom.gba", 0x15DB0C, 0x90
+
+    .global sRoomBgMap_0815DB9C
+sRoomBgMap_0815DB9C: @ 0x0815DB9C
+    .incbin "cvaos_us_baserom.gba", 0x15DB9C, 0x90
+
+    .global sRoomBgMap_0815DC2C
+sRoomBgMap_0815DC2C: @ 0x0815DC2C
+    .incbin "cvaos_us_baserom.gba", 0x15DC2C, 0x90
+
+    .global sRoomBgMap_0815DCBC
+sRoomBgMap_0815DCBC: @ 0x0815DCBC
+    .incbin "cvaos_us_baserom.gba", 0x15DCBC, 0x90
+
+    .global sRoomBgMap_0815DD4C
+sRoomBgMap_0815DD4C: @ 0x0815DD4C
+    .incbin "cvaos_us_baserom.gba", 0x15DD4C, 0x90
 
     .global sEventSceneEndingTransformationBg2Map
 sEventSceneEndingTransformationBg2Map: @ 0x0815DDDC
@@ -35,7 +3323,19 @@ sEventSceneEndingTransformationBg2Map: @ 0x0815DDDC
 
     .global sEventSceneEndingBgMap
 sEventSceneEndingBgMap: @ 0x0815DE6C
-    .incbin "cvaos_us_baserom.gba", 0x15DE6C, 0x15E02C - 0x15DE6C
+    .incbin "cvaos_us_baserom.gba", 0x15DE6C, 0x90
+
+    .global sRoomBgMap_0815DEFC
+sRoomBgMap_0815DEFC: @ 0x0815DEFC
+    .incbin "cvaos_us_baserom.gba", 0x15DEFC, 0x90
+
+    .global sRoomBgMap_0815DF8C
+sRoomBgMap_0815DF8C: @ 0x0815DF8C
+    .incbin "cvaos_us_baserom.gba", 0x15DF8C, 0x90
+
+    .global sRoomBgMap_0815E01C
+sRoomBgMap_0815E01C: @ 0x0815E01C
+    .incbin "cvaos_us_baserom.gba", 0x15E01C, 0x10
 
     .global sPauseMenuBgGfx
 sPauseMenuBgGfx: @ 0x0815E02C

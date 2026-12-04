@@ -107,79 +107,79 @@ struct DebugExitOptions sDebugExitOptions[] = {
     [0] = {
         .gameMode = GAME_MODE_IN_GAME,
         .saveFile = 0,
-        .roomDefinition = (u32*)sDebugEventRoom12,
+        .roomDefinition = (u32*)sCorridor03,
         .text = "0.Entrance"
     },
     [1] = {
         .gameMode = GAME_MODE_IN_GAME,
         .saveFile = 0,
-        .roomDefinition = (u32*)sDebugExitOptionsRoom1,
+        .roomDefinition = (u32*)sChapel14,
         .text = "1.Adoration Hall"
     },
     [2] = {
         .gameMode = GAME_MODE_IN_GAME,
         .saveFile = 0,
-        .roomDefinition = (u32*)sDebugExitOptionsRoom2,
+        .roomDefinition = (u32*)sStudy12,
         .text = "2.Library"
     },
     [3] = {
         .gameMode = GAME_MODE_IN_GAME,
         .saveFile = 0,
-        .roomDefinition = (u32*)sDebugExitOptionsRoom3,
+        .roomDefinition = (u32*)sDanceHall18,
         .text = "3.Dance Hall"
     },
     [4] = {
         .gameMode = GAME_MODE_IN_GAME,
         .saveFile = 0,
-        .roomDefinition = (u32*)sDebugExitOptionsRoom4,
+        .roomDefinition = (u32*)sQuarters20,
         .text = "4.Harem"
     },
     [5] = {
         .gameMode = GAME_MODE_IN_GAME,
         .saveFile = 0,
-        .roomDefinition = (u32*)sDebugEventRoom9,
+        .roomDefinition = (u32*)sGarden07,
         .text = "5.Babylon"
     },
     [6] = {
         .gameMode = GAME_MODE_IN_GAME,
         .saveFile = 0,
-        .roomDefinition = (u32*)sDebugExitOptionsRoom6,
+        .roomDefinition = (u32*)sClockTower31,
         .text = "6.Clock Tower"
     },
     [7] = {
         .gameMode = GAME_MODE_IN_GAME,
         .saveFile = 0,
-        .roomDefinition = (u32*)sDebugExitOptionsRoom7,
+        .roomDefinition = (u32*)sReservoir12,
         .text = "7.Water Vein"
     },
     [8] = {
         .gameMode = GAME_MODE_IN_GAME,
         .saveFile = 0,
-        .roomDefinition = (u32*)sDebugExitOptionsRoom8,
+        .roomDefinition = (u32*)sArena05,
         .text = "8.Arena"
     },
     [9] = {
         .gameMode = GAME_MODE_IN_GAME,
         .saveFile = 0,
-        .roomDefinition = (u32*)sDebugExitOptionsRoom9,
+        .roomDefinition = (u32*)sTopFloor22,
         .text = "9.Saijo-kai"
     },
     [10] = {
         .gameMode = GAME_MODE_IN_GAME,
         .saveFile = 0,
-        .roomDefinition = (u32*)sDebugExitOptionsRoom10,
+        .roomDefinition = (u32*)sRealm30,
         .text = " Chaos Start"
     },
     [11] = {
         .gameMode = GAME_MODE_IN_GAME,
         .saveFile = 0,
-        .roomDefinition = (u32*)sDebugExitOptionsRoom11,
+        .roomDefinition = (u32*)sRealm20,
         .text = " Chaos Boss"
     },
     [12] = {
         .gameMode = GAME_MODE_IN_GAME,
         .saveFile = 0,
-        .roomDefinition = (u32*)sDebugExitOptionsRoom12,
+        .roomDefinition = (u32*)sBossRushResultRoom,
         .text = " Boss Rush 1P"
     },
     [13] = {
@@ -191,19 +191,19 @@ struct DebugExitOptions sDebugExitOptions[] = {
     [14] = {
         .gameMode = GAME_MODE_IN_GAME,
         .saveFile = 0,
-        .roomDefinition = (u32*)sDebugExitOptionsRoom14,
+        .roomDefinition = (u32*)sReservoir36,
         .text = "  VS Legion"
     },
     [15] = {
         .gameMode = GAME_MODE_IN_GAME,
         .saveFile = 0,
-        .roomDefinition = (u32*)sDebugEventRoom7,
+        .roomDefinition = (u32*)sArena00,
         .text = "  VS Balor"
     },
     [16] = {
         .gameMode = GAME_MODE_IN_GAME,
         .saveFile = 0,
-        .roomDefinition = (u32*)sDebugExitOptionsRoom16,
+        .roomDefinition = (u32*)sQuarters06,
         .text = "  VS Collector"
     },
 };
@@ -421,7 +421,7 @@ s32 GameModeDebugExitUpdate(void)
                     }
                     else
                     {
-                        gEwramData->gameState.currentRoomDefinition = (struct RoomDefinition *)sDebugEventRoom12;
+                        gEwramData->gameState.currentRoomDefinition = (struct RoomDefinition *)sCorridor03;
                     }
                 }
 
@@ -438,7 +438,7 @@ s32 GameModeDebugExitUpdate(void)
             gEwramData->gameState.bossRushMode = 0;
             gEwramData->gameState.activatedWarpFlags[0] = -1;
 
-            if (sDebugExitOptions[gEwramData->gameModeSubStage].roomDefinition != (u32*)sDebugEventRoom12)
+            if (sDebugExitOptions[gEwramData->gameModeSubStage].roomDefinition != (u32*)sCorridor03)
             {
                 GameFlag_Set(FLAG_PROLOGUE_DONE);
             }
@@ -2621,7 +2621,7 @@ s32 GameModeMainMenuUpdate(void)
                 gDisplayRegisters.winOut_L = WIN0_ALL;
                 gameState = &gEwramData->gameState;
                 ButtonConfig_ResetDefaults();
-                gameState->currentRoomDefinition = (struct RoomDefinition *)sDebugEventMenuRoom;
+                gameState->currentRoomDefinition = (struct RoomDefinition *)sCorridor01;
                 gEwramData->gameModeUpdateStage = 0x1E;
                 gEwramData->gameModeSubStage = 0;
             }
@@ -2697,7 +2697,7 @@ s32 GameModeMainMenuUpdate(void)
                     gDisplayRegisters.winOut_L = WIN0_ALL;
                     nameGameState = &gEwramData->gameState;
                     ButtonConfig_ResetDefaults();
-                    nameGameState->currentRoomDefinition = (struct RoomDefinition *)sDebugEventMenuRoom;
+                    nameGameState->currentRoomDefinition = (struct RoomDefinition *)sCorridor01;
                     gEwramData->gameModeUpdateStage = 0x1E;
                     gEwramData->gameModeSubStage = 0;
                 }

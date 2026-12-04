@@ -33,6 +33,7 @@
 #include "save_point_prompt.h"
 #include "platforms.h"
 #include "area_props.h"
+#include "constants/areas.h"
 #include "switch_doors.h"
 #include "palette.h"
 #include "pickup.h"
@@ -46,122 +47,122 @@
 #include "constants/game_flags.h"
 #include "constants/room_entities.h"
 
-void (*sObjectCreateFuncs[56])(struct EwramData_EntityData *) = {
-    [0] = GateCreate,
-    [1] = PushBlockGroupCreate,
-    [2] = BossDoorCreate,
-    [3] = LinkPlayDoorCreate,
-    [4] = OneWayBossDoorCreate,
-    [5] = ProximityDoorCreate,
-    [6] = BarrierDoorCreate,
-    [7] = RoomEffectCreate,
-    [8] = BreakableBlockCreate,
-    [9] = CrumblingWallCreate,
-    [10] = BossFlagEnemySpawnerCreate,
-    [11] = GameFlagEnemySpawnerCreate,
-    [12] = TriggerZoneCreate,
-    [13] = SwingingPlatformCreate,
-    [14] = BreakablePropCreate,
-    [15] = CandleCreate,
-    [16] = BossRushResultCreate,
-    [17] = BossRushTimerStarterCreate,
-    [18] = RoomDecorationCreate,
-    [19] = WreckingBallCreate,
-    [20] = RollerCreate,
-    [21] = ChaoticRealmPortalCreate,
-    [22] = ChaoticRealmVortexCreate,
-    [23] = ElevatorCreate,
-    [24] = BreakableCoinContainerCreate,
-    [25] = SpinningBladeCreate,
-    [26] = EmptyObject1ACreate,
-    [27] = ConveyorSwitchCreate,
-    [28] = SavePointCreate,
-    [29] = SaveWarpRoomWallCreate,
-    [30] = EmptyObject1ECreate,
-    [31] = WarpRoomCreate,
-    [32] = EventSceneControllerCreate,
-    [33] = CrusherCreate,
-    [34] = InputChallengePlatformCreate,
-    [35] = ArenaAnimatedPropCreate,
-    [36] = FlickeringFlameCreate,
-    [37] = LegionWalkingCorpseCreate,
-    [38] = PopUpTrapCreate,
-    [39] = PopUpTrapLargeCreate,
-    [40] = PopUpTrapSmallCreate,
-    [41] = VerticalPlatformCreate,
-    [42] = HorizontalPlatformCreate,
-    [43] = GardenAnimatedPropCreate,
-    [44] = DriftingCloudsCreate,
-    [45] = ReactivePropCreate,
-    [46] = ProximityBurstCreate,
-    [47] = JuliusArenaPropCreate,
-    [48] = LeafSpawnerCreate,
-    [49] = JuliusArenaDebrisCreate,
-    [50] = CrumblingPlatformCreate,
-    [51] = SparkEmitterCreate,
-    [52] = PendulumPlatformCreate,
-    [53] = FloorSwitchGateCreate,
-    [54] = RotatingPlatformCreate,
-    [55] = SwingDoorCreate,
+void (*sObjectCreateFuncs[OBJECT_ID_COUNT])(struct EwramData_EntityData *) = {
+    [OBJECT_ID_GATE] = GateCreate,
+    [OBJECT_ID_PUSH_BLOCK_GROUP] = PushBlockGroupCreate,
+    [OBJECT_ID_BOSS_DOOR] = BossDoorCreate,
+    [OBJECT_ID_LINK_PLAY_DOOR] = LinkPlayDoorCreate,
+    [OBJECT_ID_ONE_WAY_BOSS_DOOR] = OneWayBossDoorCreate,
+    [OBJECT_ID_PROXIMITY_DOOR] = ProximityDoorCreate,
+    [OBJECT_ID_BARRIER_DOOR] = BarrierDoorCreate,
+    [OBJECT_ID_ROOM_EFFECT] = RoomEffectCreate,
+    [OBJECT_ID_BREAKABLE_BLOCK] = BreakableBlockCreate,
+    [OBJECT_ID_CRUMBLING_WALL] = CrumblingWallCreate,
+    [OBJECT_ID_BOSS_SPAWNER] = BossFlagEnemySpawnerCreate,
+    [OBJECT_ID_FLAG_SPAWNER] = GameFlagEnemySpawnerCreate,
+    [OBJECT_ID_TRIGGER_ZONE] = TriggerZoneCreate,
+    [OBJECT_ID_SWINGING_PLATFORM] = SwingingPlatformCreate,
+    [OBJECT_ID_BREAKABLE_PROP] = BreakablePropCreate,
+    [OBJECT_ID_CANDLE] = CandleCreate,
+    [OBJECT_ID_BOSS_RUSH_RESULT] = BossRushResultCreate,
+    [OBJECT_ID_BOSS_RUSH_TIMER_STARTER] = BossRushTimerStarterCreate,
+    [OBJECT_ID_ROOM_DECORATION] = RoomDecorationCreate,
+    [OBJECT_ID_WRECKING_BALL] = WreckingBallCreate,
+    [OBJECT_ID_ROLLER] = RollerCreate,
+    [OBJECT_ID_CHAOTIC_REALM_PORTAL] = ChaoticRealmPortalCreate,
+    [OBJECT_ID_CHAOTIC_REALM_VORTEX] = ChaoticRealmVortexCreate,
+    [OBJECT_ID_ELEVATOR] = ElevatorCreate,
+    [OBJECT_ID_BREAKABLE_COIN_CONTAINER] = BreakableCoinContainerCreate,
+    [OBJECT_ID_SPINNING_BLADE] = SpinningBladeCreate,
+    [OBJECT_ID_EMPTY_1A] = EmptyObject1ACreate,
+    [OBJECT_ID_CONVEYOR_SWITCH] = ConveyorSwitchCreate,
+    [OBJECT_ID_SAVE_POINT] = SavePointCreate,
+    [OBJECT_ID_SAVE_WARP_ROOM_WALL] = SaveWarpRoomWallCreate,
+    [OBJECT_ID_EMPTY_1E] = EmptyObject1ECreate,
+    [OBJECT_ID_WARP_ROOM] = WarpRoomCreate,
+    [OBJECT_ID_EVENT_SCENE_CONTROLLER] = EventSceneControllerCreate,
+    [OBJECT_ID_CRUSHER] = CrusherCreate,
+    [OBJECT_ID_INPUT_CHALLENGE_PLATFORM] = InputChallengePlatformCreate,
+    [OBJECT_ID_ARENA_ANIMATED_PROP] = ArenaAnimatedPropCreate,
+    [OBJECT_ID_FLICKERING_FLAME] = FlickeringFlameCreate,
+    [OBJECT_ID_LEGION_WALKING_CORPSE] = LegionWalkingCorpseCreate,
+    [OBJECT_ID_POP_UP_TRAP] = PopUpTrapCreate,
+    [OBJECT_ID_POP_UP_TRAP_LARGE] = PopUpTrapLargeCreate,
+    [OBJECT_ID_POP_UP_TRAP_SMALL] = PopUpTrapSmallCreate,
+    [OBJECT_ID_VERTICAL_PLATFORM] = VerticalPlatformCreate,
+    [OBJECT_ID_HORIZONTAL_PLATFORM] = HorizontalPlatformCreate,
+    [OBJECT_ID_GARDEN_ANIMATED_PROP] = GardenAnimatedPropCreate,
+    [OBJECT_ID_DRIFTING_CLOUDS] = DriftingCloudsCreate,
+    [OBJECT_ID_REACTIVE_PROP] = ReactivePropCreate,
+    [OBJECT_ID_PROXIMITY_BURST] = ProximityBurstCreate,
+    [OBJECT_ID_JULIUS_ARENA_PROP] = JuliusArenaPropCreate,
+    [OBJECT_ID_LEAF_SPAWNER] = LeafSpawnerCreate,
+    [OBJECT_ID_JULIUS_ARENA_DEBRIS] = JuliusArenaDebrisCreate,
+    [OBJECT_ID_CRUMBLING_PLATFORM] = CrumblingPlatformCreate,
+    [OBJECT_ID_SPARK_EMITTER] = SparkEmitterCreate,
+    [OBJECT_ID_PENDULUM_PLATFORM] = PendulumPlatformCreate,
+    [OBJECT_ID_FLOOR_SWITCH_GATE] = FloorSwitchGateCreate,
+    [OBJECT_ID_ROTATING_PLATFORM] = RotatingPlatformCreate,
+    [OBJECT_ID_SWING_DOOR] = SwingDoorCreate,
 };
 
-EntityFunc sObjectUpdateFuncs[56] = {
-    [0] = GateUpdate,
-    [1] = PushBlockGroupUpdate,
-    [2] = BossDoorUpdate,
-    [3] = LinkPlayDoorUpdate,
-    [4] = OneWayBossDoorUpdate,
-    [5] = ProximityDoorUpdate,
-    [6] = BarrierDoorUpdate,
-    [7] = RoomEffectUpdate,
-    [8] = BreakableBlockUpdate,
-    [9] = CrumblingWallUpdate,
-    [10] = BossFlagEnemySpawnerUpdate,
-    [11] = GameFlagEnemySpawnerUpdate,
-    [12] = TriggerZoneUpdate,
-    [13] = SwingingPlatformUpdate,
-    [14] = BreakablePropUpdate,
-    [15] = CandleUpdate,
-    [16] = BossRushResultUpdate,
-    [17] = BossRushTimerStarterUpdate,
-    [18] = RoomDecorationUpdate,
-    [19] = WreckingBallUpdate,
-    [20] = RollerUpdate,
-    [21] = ChaoticRealmPortalUpdate,
-    [22] = ChaoticRealmVortexUpdate,
-    [23] = ElevatorUpdate,
-    [24] = BreakableCoinContainerUpdate,
-    [25] = SpinningBladeUpdate,
-    [26] = EmptyObject1AUpdate,
-    [27] = ConveyorSwitchUpdate,
-    [28] = SavePointUpdate,
-    [29] = SaveWarpRoomWallUpdate,
-    [30] = EmptyObject1EUpdate,
-    [31] = WarpRoom_UpdateFadeExit,
-    [32] = EventSceneControllerUpdate,
-    [33] = CrusherUpdate,
-    [34] = InputChallengePlatformUpdate,
-    [35] = ArenaAnimatedPropUpdate,
-    [36] = FlickeringFlameUpdate,
-    [37] = LegionWalkingCorpseUpdate,
-    [38] = PopUpTrapUpdate,
-    [39] = PopUpTrapLargeUpdate,
-    [40] = PopUpTrapSmallUpdate,
-    [41] = VerticalPlatformUpdate,
-    [42] = HorizontalPlatformUpdate,
-    [43] = GardenAnimatedPropUpdate,
-    [44] = DriftingCloudsUpdate,
-    [45] = ReactivePropUpdate,
-    [46] = ProximityBurstUpdate,
-    [47] = JuliusArenaPropUpdate,
-    [48] = LeafSpawnerUpdate,
-    [49] = JuliusArenaDebrisUpdate,
-    [50] = CrumblingPlatformUpdate,
-    [51] = SparkEmitterUpdate,
-    [52] = PendulumPlatformUpdate,
-    [53] = FloorSwitchGateUpdate,
-    [54] = RotatingPlatformUpdate,
-    [55] = SwingDoorUpdate,
+EntityFunc sObjectUpdateFuncs[OBJECT_ID_COUNT] = {
+    [OBJECT_ID_GATE] = GateUpdate,
+    [OBJECT_ID_PUSH_BLOCK_GROUP] = PushBlockGroupUpdate,
+    [OBJECT_ID_BOSS_DOOR] = BossDoorUpdate,
+    [OBJECT_ID_LINK_PLAY_DOOR] = LinkPlayDoorUpdate,
+    [OBJECT_ID_ONE_WAY_BOSS_DOOR] = OneWayBossDoorUpdate,
+    [OBJECT_ID_PROXIMITY_DOOR] = ProximityDoorUpdate,
+    [OBJECT_ID_BARRIER_DOOR] = BarrierDoorUpdate,
+    [OBJECT_ID_ROOM_EFFECT] = RoomEffectUpdate,
+    [OBJECT_ID_BREAKABLE_BLOCK] = BreakableBlockUpdate,
+    [OBJECT_ID_CRUMBLING_WALL] = CrumblingWallUpdate,
+    [OBJECT_ID_BOSS_SPAWNER] = BossFlagEnemySpawnerUpdate,
+    [OBJECT_ID_FLAG_SPAWNER] = GameFlagEnemySpawnerUpdate,
+    [OBJECT_ID_TRIGGER_ZONE] = TriggerZoneUpdate,
+    [OBJECT_ID_SWINGING_PLATFORM] = SwingingPlatformUpdate,
+    [OBJECT_ID_BREAKABLE_PROP] = BreakablePropUpdate,
+    [OBJECT_ID_CANDLE] = CandleUpdate,
+    [OBJECT_ID_BOSS_RUSH_RESULT] = BossRushResultUpdate,
+    [OBJECT_ID_BOSS_RUSH_TIMER_STARTER] = BossRushTimerStarterUpdate,
+    [OBJECT_ID_ROOM_DECORATION] = RoomDecorationUpdate,
+    [OBJECT_ID_WRECKING_BALL] = WreckingBallUpdate,
+    [OBJECT_ID_ROLLER] = RollerUpdate,
+    [OBJECT_ID_CHAOTIC_REALM_PORTAL] = ChaoticRealmPortalUpdate,
+    [OBJECT_ID_CHAOTIC_REALM_VORTEX] = ChaoticRealmVortexUpdate,
+    [OBJECT_ID_ELEVATOR] = ElevatorUpdate,
+    [OBJECT_ID_BREAKABLE_COIN_CONTAINER] = BreakableCoinContainerUpdate,
+    [OBJECT_ID_SPINNING_BLADE] = SpinningBladeUpdate,
+    [OBJECT_ID_EMPTY_1A] = EmptyObject1AUpdate,
+    [OBJECT_ID_CONVEYOR_SWITCH] = ConveyorSwitchUpdate,
+    [OBJECT_ID_SAVE_POINT] = SavePointUpdate,
+    [OBJECT_ID_SAVE_WARP_ROOM_WALL] = SaveWarpRoomWallUpdate,
+    [OBJECT_ID_EMPTY_1E] = EmptyObject1EUpdate,
+    [OBJECT_ID_WARP_ROOM] = WarpRoom_UpdateFadeExit,
+    [OBJECT_ID_EVENT_SCENE_CONTROLLER] = EventSceneControllerUpdate,
+    [OBJECT_ID_CRUSHER] = CrusherUpdate,
+    [OBJECT_ID_INPUT_CHALLENGE_PLATFORM] = InputChallengePlatformUpdate,
+    [OBJECT_ID_ARENA_ANIMATED_PROP] = ArenaAnimatedPropUpdate,
+    [OBJECT_ID_FLICKERING_FLAME] = FlickeringFlameUpdate,
+    [OBJECT_ID_LEGION_WALKING_CORPSE] = LegionWalkingCorpseUpdate,
+    [OBJECT_ID_POP_UP_TRAP] = PopUpTrapUpdate,
+    [OBJECT_ID_POP_UP_TRAP_LARGE] = PopUpTrapLargeUpdate,
+    [OBJECT_ID_POP_UP_TRAP_SMALL] = PopUpTrapSmallUpdate,
+    [OBJECT_ID_VERTICAL_PLATFORM] = VerticalPlatformUpdate,
+    [OBJECT_ID_HORIZONTAL_PLATFORM] = HorizontalPlatformUpdate,
+    [OBJECT_ID_GARDEN_ANIMATED_PROP] = GardenAnimatedPropUpdate,
+    [OBJECT_ID_DRIFTING_CLOUDS] = DriftingCloudsUpdate,
+    [OBJECT_ID_REACTIVE_PROP] = ReactivePropUpdate,
+    [OBJECT_ID_PROXIMITY_BURST] = ProximityBurstUpdate,
+    [OBJECT_ID_JULIUS_ARENA_PROP] = JuliusArenaPropUpdate,
+    [OBJECT_ID_LEAF_SPAWNER] = LeafSpawnerUpdate,
+    [OBJECT_ID_JULIUS_ARENA_DEBRIS] = JuliusArenaDebrisUpdate,
+    [OBJECT_ID_CRUMBLING_PLATFORM] = CrumblingPlatformUpdate,
+    [OBJECT_ID_SPARK_EMITTER] = SparkEmitterUpdate,
+    [OBJECT_ID_PENDULUM_PLATFORM] = PendulumPlatformUpdate,
+    [OBJECT_ID_FLOOR_SWITCH_GATE] = FloorSwitchGateUpdate,
+    [OBJECT_ID_ROTATING_PLATFORM] = RotatingPlatformUpdate,
+    [OBJECT_ID_SWING_DOOR] = SwingDoorUpdate,
 };
 
 /**
@@ -231,7 +232,7 @@ s32 RoomEntity_Spawn(struct RoomEntityRecord *record)
                 PickupSource_Init((struct EwramData_EntityData *) child);
                 break;
 
-            case 4:
+            case ROOM_ENTITY_KIND_ITEM:
                 if (gEwramData->playerStatus.currentCharacter != 0)
                 {
                     EntityDelete((struct EwramData_EntityData *) child);
@@ -240,13 +241,13 @@ s32 RoomEntity_Spawn(struct RoomEntityRecord *record)
 
                 if (!(gEwramData->gameState.collectedPickupFlags[child->spawnParam0 >> 5] & (1 << (child->spawnParam0 & 0x1F))))
                 {
-                    if (child->enemyId < 5)
+                    if (child->enemyId < ROOM_ITEM_SOUL_BASE)
                     {
                         pickup = Pickup_CreateItem(child->posX.part16.integer, (u16)child->posY.part16.integer, child->enemyId, child->spawnParam1, 1);
                     }
                     else
                     {
-                        pickup = SoulPickup_CreateContainer(child->posX.part16.integer, (u16)child->posY.part16.integer, child->enemyId - 5, child->spawnParam1 - 1);
+                        pickup = SoulPickup_CreateContainer(child->posX.part16.integer, (u16)child->posY.part16.integer, child->enemyId - ROOM_ITEM_SOUL_BASE, child->spawnParam1 - 1);
                     }
                     if (pickup != 0)
                     {
@@ -256,12 +257,12 @@ s32 RoomEntity_Spawn(struct RoomEntityRecord *record)
                 EntityDelete((struct EwramData_EntityData *) child);
                 break;
 
-            case 5:
+            case ROOM_ENTITY_KIND_HARD_MODE_ITEM:
                 if ((gEwramData->gameState.difficultyMode) && (gEwramData->playerStatus.currentCharacter == 0))
                 {
                     if (!(gEwramData->gameState.collectedPickupFlags[child->spawnParam0 >> 5] & (1 << (child->spawnParam0 & 0x1F))))
                     {
-                        if (child->enemyId < 5)
+                        if (child->enemyId < ROOM_ITEM_SOUL_BASE)
                         {
                             modeItem = Pickup_CreateItem(child->posX.part16.integer, (u16)child->posY.part16.integer, child->enemyId, child->spawnParam1, 1);
                         }
@@ -274,7 +275,7 @@ s32 RoomEntity_Spawn(struct RoomEntityRecord *record)
                 EntityDelete((struct EwramData_EntityData *) child);
                 break;
 
-            case 6:
+            case ROOM_ENTITY_KIND_COMPLETION_ITEM:
                 if (gEwramData->playerStatus.currentCharacter != 0)
                 {
                     EntityDelete((struct EwramData_EntityData *) child);
@@ -715,55 +716,55 @@ struct AreaNameSuppressedRoom {
 
 const struct AreaNameSuppressedRoom sAreaNameSuppressedRooms[13] = {
     [0] = {
-        .area = 0,
+        .area = AREA_CORRIDOR,
         .room = 0
     },
     [1] = {
-        .area = 0,
+        .area = AREA_CORRIDOR,
         .room = 26
     },
     [2] = {
-        .area = 2,
+        .area = AREA_STUDY,
         .room = 4
     },
     [3] = {
-        .area = 2,
+        .area = AREA_STUDY,
         .room = 8
     },
     [4] = {
-        .area = 2,
+        .area = AREA_STUDY,
         .room = 5
     },
     [5] = {
-        .area = 4,
+        .area = AREA_QUARTERS,
         .room = 6
     },
     [6] = {
-        .area = 4,
+        .area = AREA_QUARTERS,
         .room = 14
     },
     [7] = {
-        .area = 5,
+        .area = AREA_GARDEN,
         .room = 6
     },
     [8] = {
-        .area = 6,
+        .area = AREA_CLOCK_TOWER,
         .room = 30
     },
     [9] = {
-        .area = 7,
+        .area = AREA_RESERVOIR,
         .room = 7
     },
     [10] = {
-        .area = 8,
+        .area = AREA_ARENA,
         .room = 12
     },
     [11] = {
-        .area = 11,
+        .area = AREA_REALM,
         .room = 11
     },
     [12] = {
-        .area = 11,
+        .area = AREA_REALM,
         .room = 32
     },
 };
@@ -814,13 +815,13 @@ s32 AreaName_GetPendingArea(struct GameState *gameState)
 
     area = GetAreaFromMapPosition(x, y);
 
-    if (GetRoomFromMapPosition(x, y) == 13 && area == 7)
-        area = 12;
-    else if (GetRoomFromMapPosition(x, y) == 9 && area == 8)
+    if (GetRoomFromMapPosition(x, y) == 13 && area == AREA_RESERVOIR)
+        area = AREA_CEMETERY;
+    else if (GetRoomFromMapPosition(x, y) == 9 && area == AREA_ARENA)
         area = 13;
-    else if (GetRoomFromMapPosition(x, y) == 10 && area == 8)
+    else if (GetRoomFromMapPosition(x, y) == 10 && area == AREA_ARENA)
         area = 14;
-    else if (GetRoomFromMapPosition(x, y) == 11 && area == 8)
+    else if (GetRoomFromMapPosition(x, y) == 11 && area == AREA_ARENA)
         area = 15;
     
     if (!((gameState->shownAreaNameFlags >> area) & 1))

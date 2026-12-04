@@ -43,24 +43,24 @@ s32 GameModeDebugEventMenuUpdate(void)
 
     // 080E2668
     void *subroutine_arg0[] = {
-        (void*)sDebugEventRoom0,
-        (void*)sDebugEventRoom1,
-        (void*)sDebugEventRoom2,
-        (void*)sDebugEventRoom3,
-        (void*)sDebugEventRoom4,
-        (void*)sDebugEventRoom5,
-        (void*)sDebugEventRoom6,
-        (void*)sDebugEventRoom7,
-        (void*)sDebugEventRoom8,
-        (void*)sDebugEventRoom9,
-        (void*)sDebugEventRoom10,
-        (void*)sDebugEventRoom11,
-        (void*)sDebugEventRoom12,
+        (void*)sTopFloor04,
+        (void*)sCorridor25,
+        (void*)sStudy14,
+        (void*)sCorridor07,
+        (void*)sClockTower34,
+        (void*)sClockTower12,
+        (void*)sReservoir10,
+        (void*)sArena00,
+        (void*)sTopFloor11,
+        (void*)sGarden07,
+        (void*)sRealm13,
+        (void*)sStudy15,
+        (void*)sCorridor03,
         (void*)&sEndingRoomDefinition,
-        (void*)sDebugEventRoom14,
+        (void*)sRealm40,
         (void*)&sEndingRoomDefinition,
-        (void*)sDebugEventRoom0,
-        (void*)sDebugEventRoom17,
+        (void*)sTopFloor04,
+        (void*)sChaosFightDeathRoom,
     };
 
     gameMode = GAME_MODE_SAME_MODE;
@@ -190,7 +190,7 @@ s32 GameModeDebugEventMenuUpdate(void)
 
         if (gEwramData->inputData.newInput & 8)
         {
-            gEwramData->gameState.currentRoomDefinition = (struct RoomDefinition *)sDebugEventMenuRoom;
+            gEwramData->gameState.currentRoomDefinition = (struct RoomDefinition *)sCorridor01;
             return 4;
         }
     }
@@ -456,7 +456,7 @@ s32 DebugEventMenu_RunEventGame(void)
             Player_SetAbility(5, 1);
 
             Player_ClearEquipmentAndSoulLists();
-            gEwramData->gameState.currentRoomDefinition = (struct RoomDefinition *)sDebugEventRoom9;
+            gEwramData->gameState.currentRoomDefinition = (struct RoomDefinition *)sGarden07;
             gEwramData->debugEventMenuSubStage = 1;
             break;
 

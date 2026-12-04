@@ -2194,7 +2194,7 @@ void Chaos2_UpdateDefeat(struct EwramData_EntityData *entity)
         gEwramData->gameState.bossEventFlags |= BOSS_DEFEATED_CHAOS;
         Player_SetSelectedTarget(NULL);
         gEwramData->gameState.stateFlags = (gEwramData->gameState.stateFlags & ~STATE_BOSS_FIGHT) | STATE_ENDING_CHAOS;
-        RoomJump_SetDestination((void *)sDebugEventRoom14, 0, 0, 0x80, 0x70);
+        RoomJump_SetDestination((void *)sRealm40, 0, 0, 0x80, 0x70);
         RoomJump_Begin(&gEwramData->gameState);
         gEwramData->gameState.stateFlags = (gEwramData->gameState.stateFlags & ~STATE_EVENT_RUNNING) | STATE_ROOM_JUMP_NO_PAUSE;
         gEwramData->startPauseEnabled = 0;

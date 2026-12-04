@@ -1064,9 +1064,9 @@ struct RoomDefinition {
     struct RoomResourceLoad *paletteLoads;
     void *entityRecords; // RoomEntity_InitList consumes this as RoomEntityRecord; retain void * declaration
     struct RoomTransitionPart *roomParts;
-    u8 pad_1C[0x1E - 0x1C];
+    u16 unk_1C;
     u16 blendControl; // BLDCNT value restored after room loading
-    u8 pad_20[0x22 - 0x20];
+    u16 unk_20;
     u16 mapX:7; // room origin in map cells
     u16 mapY:7;
     u16 unk_23_0:1;

@@ -310,7 +310,7 @@ struct EwramData_EntityData *Effect_CreateHomingOrb(struct EwramData_EntityData 
  */
 void Effect_UpdateHomingOrb(struct EwramData_EntityData *entity)
 {
-    u32 unused[4]; /* The original reserves 16 unused stack bytes. */
+    struct HitResult result;
     struct EwramData_EntityData *target = entity->ext.homingOrb.target;
     if (entity->state <= SOUL_PICKUP_STATE_EXPIRE)
     {

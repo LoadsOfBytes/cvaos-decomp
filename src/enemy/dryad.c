@@ -64,8 +64,7 @@ void Dryad_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDat
     entity->hitFlashTimer = 8;
     {
         u16 hp = entity->hp;
-        damage <<= 16;
-        damage >>= 16;
+        damage = (s16)damage;
         entity->hp = hp - damage;
     }
     Entity_ShowDamage(entity, (s16)damage, 0);

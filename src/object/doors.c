@@ -165,14 +165,12 @@ void Gate_SetupGraphics(struct EwramData_EntityData *entity, s32 opened)
 void GateCreate(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *player;
-    s32 found;
     s32 x, y;
     struct BgLayerState *bg;
 
     Gate_SetupGraphics(entity, entity->spawnParam0);
     player = gEwramData->playerState.player;
-    found = Entity_IsInRect(entity, (s16)(player->posX.part16.integer - 0x14), player->posY.part16.integer, 0x28, 0x28);
-    if (found)
+    if (Entity_IsInRect(entity, (s16)(player->posX.part16.integer - 0x14), player->posY.part16.integer, 0x28, 0x28))
     {
         gEwramData->gameState.stateFlags |= (STATE_EVENT_RUNNING | STATE_DOOR_ACTIVE);
         Game_SetMenusEnabled(0);
@@ -188,8 +186,8 @@ void GateCreate(struct EwramData_EntityData *entity)
     Collision_SetBlock(x, y - 8);
     Collision_SetBlock(x, y - 0x18);
     Collision_SetBlock(x, y - 0x28);
-    entity->ext.gate.openAngle = found;
-    entity->state = found;
+    entity->ext.gate.openAngle = 0;
+    entity->state = 0;
 }
 
 /**
@@ -208,21 +206,19 @@ void GateUpdate(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *player;
     struct BgLayerState *bg;
     s32 near;
-    /* the original keeps &gEwramData and 0x13110 in registers from the start */
-    struct EwramData **ew = &gEwramData;
-    u32 off = 0x13110;
+    struct EwramData_EntityData *unused = gEwramData->playerState.player;
 
     entity->hidden = Entity_IsInRect(entity, -0x20, 0, 0x130, 0xD0) ? 0 : 1;
     if (!entity->roomActive)
         entity->state = GATE_STATE_DELETE;
     if (entity->state <= 9)
     {
-        player = *(struct EwramData_EntityData **)((u8 *)*ew + off);
+        player = gEwramData->playerState.player;
         near = Entity_IsInRect(entity, (s16)(player->posX.part16.integer - 0x14), (s16)player->posY.part16.integer, 0x28, 2);
     }
     else
     {
-        player = *(struct EwramData_EntityData **)((u8 *)*ew + off);
+        player = gEwramData->playerState.player;
         near = Entity_IsInRect(entity, (s16)(player->posX.part16.integer - 0x14), (s16)player->posY.part16.integer, 0x28, 0x28);
     }
     switch (entity->state)
@@ -372,8 +368,7 @@ void Gate_CreateFlagControlled(struct EwramData_EntityData *entity)
 void Door_Draw(struct EwramData_EntityData *entity)
 {
     u32 savedFrame = entity->animFrame;
-    u16 *yPtr = &entity->posY.part16.integer;
-    u32 savedY = *yPtr;
+    u32 savedY = (u16)entity->posY.part16.integer;
 
     if (entity->ext.door.openHeight > 0x2F)
     {
@@ -384,14 +379,14 @@ void Door_Draw(struct EwramData_EntityData *entity)
     {
         entity->objMode = 2;
         gIwramData.dispCnt |= DCNT_WINOBJ;
-        *yPtr -= 0x30;
+        entity->posY.part16.integer -= 0x30;
         Sprite_Draw(entity);
         entity->objMode = 0;
-        *yPtr = savedY - entity->ext.door.openHeight;
+        entity->posY.part16.integer = savedY - entity->ext.door.openHeight;
     }
     entity->animFrame = savedFrame;
     Sprite_Draw(entity);
-    *yPtr = savedY;
+    entity->posY.part16.integer = savedY;
 }
 
 /**

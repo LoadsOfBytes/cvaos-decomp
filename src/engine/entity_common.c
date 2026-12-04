@@ -28,6 +28,8 @@
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
 #include "constants/entity_states.h"
+#include "sprite_slot.h"
+
 static inline void AccelerateX(struct EwramData_EntityData *entity, s32 maxSpeed)
 {
     entity->velX.whole += entity->accelX.whole;
@@ -90,8 +92,7 @@ void TimedEntity_Update(struct EwramData_EntityData *entity);
 /* Offset to the far corner of a part, counting parts in reverse order. */
 void Sprite_GetPartCornerOffset(struct EwramData_EntityData *entity, s32 index, s16 *offset)
 {
-    u8 *graphics = &entity->spriteSlot;
-    struct SpriteSheet *animation = gEwramData->spriteSlots[*graphics].sheet;
+    struct SpriteSheet *animation = SpriteSlot_GetSheet(&entity->spriteSlot);
     u8 frameIndex = entity->animFrame;
     struct SpriteFrame *frames = animation->frames;
     struct SpriteFrame *frame = (struct SpriteFrame *)(frameIndex * sizeof(*frames) + (u32)frames);
@@ -116,8 +117,7 @@ void Sprite_GetPartCornerOffset(struct EwramData_EntityData *entity, s32 index, 
  */
 void Sprite_GetPartCenterOffset(struct EwramData_EntityData *entity, s32 index, s16 *offset)
 {
-    u8 *graphics = &entity->spriteSlot;
-    struct SpriteSheet *animation = gEwramData->spriteSlots[*graphics].sheet;
+    struct SpriteSheet *animation = SpriteSlot_GetSheet(&entity->spriteSlot);
     u8 frameIndex = entity->animFrame;
     struct SpriteFrame *frames = animation->frames;
     struct SpriteFrame *frame = (struct SpriteFrame *)(frameIndex * sizeof(*frames) + (u32)frames);
@@ -142,8 +142,7 @@ void Sprite_GetPartCenterOffset(struct EwramData_EntityData *entity, s32 index, 
  */
 void Sprite_GetPartOriginOffset(struct EwramData_EntityData *entity, s32 index, s16 *offset)
 {
-    u8 *graphics = &entity->spriteSlot;
-    struct SpriteSheet *animation = gEwramData->spriteSlots[*graphics].sheet;
+    struct SpriteSheet *animation = SpriteSlot_GetSheet(&entity->spriteSlot);
     u8 frameIndex = entity->animFrame;
     struct SpriteFrame *frames = animation->frames;
     struct SpriteFrame *frame = (struct SpriteFrame *)(frameIndex * sizeof(*frames) + (u32)frames);
@@ -213,11 +212,8 @@ void Effect_UpdateSpriteDebris(struct EwramData_EntityData *entity)
  */
 void Effect_UpdateDebrisWithTileImpact(struct EwramData_EntityData *entity)
 {
-    u16 *selfX = &entity->posX.part16.integer;
-    struct BgLayerState *background = &gEwramData->bgInfo[1];
-    u16 x = *selfX + (u16)background->xPos.part16.integer;
-    u16 *selfY = (u16 *)&entity->posY.part16.integer;
-    u16 y = *selfY + (u16)background->yPos.part16.integer;
+    u16 x = ScreenToRoomX(&entity->posX.part16.integer);
+    u16 y = ScreenToRoomY(&entity->posY.part16.integer);
     DampVelocityX(entity, 40);
     AccelerateAndMove(entity, 0x80000);
     if ((s16)Collision_GetGroundOffset((s16)x, (s16)y))
@@ -781,11 +777,9 @@ s32 Entity_GetHorizontalRoomEdge(struct EwramData_EntityData *entity, s32 margin
  */
 void Entity_ApplyFlipToRect32(struct EwramData_EntityData *entity, struct FlipRect32 *rect)
 {
-    u8 *flags = (u8 *)&entity->accelY + 4;
-
-    if (*flags & 0x40)
+    if (entity->flipX)
         rect->x = -(rect->width + rect->x);
-    if (*flags & 0x80)
+    if (entity->flipY)
         rect->y = -(rect->height + rect->y);
 }
 
@@ -795,15 +789,14 @@ void Entity_ApplyFlipToRect32(struct EwramData_EntityData *entity, struct FlipRe
  */
 void Entity_ApplyFlipToSpriteBox(struct EwramData_EntityData *entity, struct SpriteBox *box)
 {
-    u8 *flags = (u8 *)&entity->accelY + 4;
     s32 extent;
 
-    if (*flags & 0x40)
+    if (entity->flipX)
     {
         extent = box->x + box->width;
         box->x = -extent;
     }
-    if (*flags & 0x80)
+    if (entity->flipY)
     {
         extent = box->y + box->height;
         box->height = -extent;
@@ -1963,7 +1956,7 @@ void Effect_UpdateStationaryAnimation(struct EwramData_EntityData *entity)
  */
 void TimedEntity_Update(struct EwramData_EntityData *entity)
 {
-    u8 collision[0x10];
+    struct HitResult result;
 
     if ((s8)--entity->timer <= 0)
         EntityDelete(entity);

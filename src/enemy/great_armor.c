@@ -157,7 +157,6 @@ void EnemyGreatArmorCreate(struct EwramData_EntityData *entity)
     const u8 *pose;
     const s32 *angles;
     u8 *frames;
-    u8 frozen;
     struct EwramData **ewram = &gEwramData;
 
     memcpy(frames3C, sGreatArmorPartOrder, sizeof(frames3C));
@@ -284,8 +283,7 @@ void EnemyGreatArmorCreate(struct EwramData_EntityData *entity)
     GreatArmor_ResetPartAngles(entity, 12);
     GreatArmor_ResetPartAngles(entity, 13);
     GreatArmor_ResetPartAngles(entity, 10);
-    frozen = GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW;
-    if (frozen)
+    if (gEwramData->gameState.bestiaryPreview)
     {
         entity->state = GREAT_ARMOR_STATE_PREVIEW;
         entity->subState = 0;
@@ -295,7 +293,7 @@ void EnemyGreatArmorCreate(struct EwramData_EntityData *entity)
     Hit_Enable(entity, 8, GreatArmor_DamagePlayerOnContact, GreatArmor_OnHit);
     GreatArmor_FaceTarget(entity);
     Entity_SnapToGround(entity);
-    entity->state = frozen;
+    entity->state = 0;
     entity->subState = 0x14;
     entity->ext.joint.hurtMask = 0x1001;
     if (entity->spawnParam0 != 0)
@@ -1137,8 +1135,7 @@ void GreatArmor_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
     entity->hitFlashTimer = 8;
     {
         u16 hp = entity->hp;
-        damage <<= 16;
-        damage >>= 16;
+        damage = (s16)damage;
         entity->hp = hp - damage;
     }
     Entity_ShowDamage(entity, (s16)damage, 0);

@@ -73,7 +73,7 @@ void BossRushResult_Draw(struct EwramData_EntityData *entity)
     Game_SetMenusEnabled(0);
     if (entity->state == BOSS_RUSH_RESULT_STATE_DONE)
         SetPlayerInput(1, 0);
-    if (*(ENTITY_RENDER_FLAGS_ADDRESS(entity)) & 0x20)
+    if (entity->hidden)
         return;
     entity->animFrame = 1;
 
@@ -625,7 +625,7 @@ void WreckingBallUpdate(struct EwramData_EntityData *entity)
         {
             if (entity->spawnParam0 == 0)
             {
-                if (entity->accelX.whole > 0x2100 && (u32)(entity->velX.whole - 0xAC01) <= 0x7FE)
+                if (entity->accelX.whole > 0x2100 && (entity->velX.whole >= 0xAC01 && entity->velX.whole <= 0xB3FF))
                 {
                     entity->velX.whole -= 0x40;
                     entity->accelX.whole -= 0x100;
@@ -634,7 +634,7 @@ void WreckingBallUpdate(struct EwramData_EntityData *entity)
             }
             else
             {
-                if (entity->accelX.whole > 0x1200 && (u32)(entity->velX.whole - 0xAC01) <= 0x7FE)
+                if (entity->accelX.whole > 0x1200 && (entity->velX.whole >= 0xAC01 && entity->velX.whole <= 0xB3FF))
                 {
                     entity->velX.whole -= 0x40;
                     entity->accelX.whole -= 0x100;

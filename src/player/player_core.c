@@ -42,6 +42,7 @@
 #include "constants/songs.h"
 #include "constants/player_states.h"
 #include "constants/entity_states.h"
+#include "sprite_slot.h"
 
 extern EntityFunc sWeaponAttackUpdateFuncs[];
 extern struct WeaponInfo sWeaponInfo[];
@@ -1073,7 +1074,6 @@ void WeaponMelee_Update(struct EwramData_EntityData *entity)
     u32 paletteSlot;
     u8 frame;
     u8 *ownerSlot;
-    s32 spriteSlot;
 
     owner = entity->ext.weapon.owner;
     switch (entity->state)
@@ -1165,10 +1165,9 @@ void WeaponMelee_Update(struct EwramData_EntityData *entity)
                 }
                 else if (frame != entity->animFrame)
                 {
-                    spriteSlot = entity->spriteSlot;
-                    if (gEwramData->spriteSlots[entity->spriteSlot].sheet->frames[entity->animFrame].boxCount)
+                    if (SpriteSlot_GetSheet(&entity->spriteSlot)->frames[entity->animFrame].boxCount)
                     {
-                        HitBox_SetAttack(entity, gEwramData->spriteSlots[entity->spriteSlot].sheet->frames[entity->animFrame].boxes);
+                        HitBox_SetAttack(entity, SpriteSlot_GetSheet(&entity->spriteSlot)->frames[entity->animFrame].boxes);
                         entity->hit.flags &= ~HIT_NO_ATTACK;
                     }
                     else
@@ -1207,7 +1206,6 @@ void WeaponHeavy_Update(struct EwramData_EntityData *entity)
     u32 paletteSlot;
     u8 frame;
     u8 *ownerSlot;
-    s32 spriteSlot;
 
     owner = entity->ext.weapon.owner;
     info = Weapon_GetAttackerInfo(owner->ext.player.weaponSlot);
@@ -1348,10 +1346,9 @@ void WeaponHeavy_Update(struct EwramData_EntityData *entity)
             {
                 if (frame != entity->animFrame)
                 {
-                    spriteSlot = entity->spriteSlot;
-                    if (gEwramData->spriteSlots[entity->spriteSlot].sheet->frames[entity->animFrame].boxCount)
+                    if (SpriteSlot_GetSheet(&entity->spriteSlot)->frames[entity->animFrame].boxCount)
                     {
-                        HitBox_SetAttack(entity, gEwramData->spriteSlots[entity->spriteSlot].sheet->frames[entity->animFrame].boxes);
+                        HitBox_SetAttack(entity, SpriteSlot_GetSheet(&entity->spriteSlot)->frames[entity->animFrame].boxes);
                         entity->hit.flags &= ~HIT_NO_ATTACK;
                     }
                     else
@@ -1648,7 +1645,6 @@ void WeaponValmanway_Update(struct EwramData_EntityData *entity)
     s32 paletteSlot;
     u8 frame;
     u8 *ownerSlot;
-    s32 spriteSlot;
     struct EwramData_EntityData *spawner;
 
     owner = entity->ext.weapon.owner;
@@ -1744,10 +1740,9 @@ void WeaponValmanway_Update(struct EwramData_EntityData *entity)
         }
         else if (frame != entity->animFrame)
         {
-            spriteSlot = entity->spriteSlot;
-            if (gEwramData->spriteSlots[entity->spriteSlot].sheet->frames[entity->animFrame].boxCount)
+            if (SpriteSlot_GetSheet(&entity->spriteSlot)->frames[entity->animFrame].boxCount)
             {
-                HitBox_SetAttack(entity, gEwramData->spriteSlots[entity->spriteSlot].sheet->frames[entity->animFrame].boxes);
+                HitBox_SetAttack(entity, SpriteSlot_GetSheet(&entity->spriteSlot)->frames[entity->animFrame].boxes);
                 entity->hit.flags &= ~HIT_NO_ATTACK;
             }
             else
@@ -1797,7 +1792,6 @@ struct EwramData_EntityData* Weapon_CreateAttackEntity(struct EwramData_EntityDa
 void JuliusWhipAttack_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *owner;
-    s32 spriteSlot;
 
     owner = entity->ext.weapon.owner;
 
@@ -1834,11 +1828,10 @@ void JuliusWhipAttack_Update(struct EwramData_EntityData *entity)
             entity->posY.whole = owner->posY.whole;
             entity->flipX = owner->flipX ^ 1;
 
-            spriteSlot = owner->spriteSlot;
-            if (gEwramData->spriteSlots[owner->spriteSlot].sheet->frames[owner->animFrame].boxCount == 2)
+            if (SpriteSlot_GetSheet(&owner->spriteSlot)->frames[owner->animFrame].boxCount == 2)
             {
                 // Next 4-byte record (+4 bytes in the original); the draft predates unk_8 becoming a typed pointer.
-                HitBox_SetAttack(entity, gEwramData->spriteSlots[owner->spriteSlot].sheet->frames[owner->animFrame].boxes + 1);
+                HitBox_SetAttack(entity, SpriteSlot_GetSheet(&owner->spriteSlot)->frames[owner->animFrame].boxes + 1);
                 entity->hit.flags &= ~HIT_NO_ATTACK;
             }
             else
@@ -2150,8 +2143,6 @@ void RedSoulTrail_Update(struct EwramData_EntityData *entity)
     u8 *frameHistory;
     s32 noneActive;
     s32 i;
-    struct BgLayerState *bg;
-    s32 histX;
     s32 curState;
 
     posHistory = entity->ext.redSoulTrail.posHistory;
@@ -2185,10 +2176,8 @@ void RedSoulTrail_Update(struct EwramData_EntityData *entity)
     frameHistory[0] = source->animFrame;
     entity->animFrame = frameHistory[entity->subState];
 
-    histX = posHistory[entity->subState * 2 + 0];
-    bg = &gEwramData->bgInfo[1];
-    entity->posX.part16.integer = posHistory[entity->subState * 2 + 0] - bg->xPos.part16.integer;
-    entity->posY.part16.integer = posHistory[entity->subState * 2 + 1] - bg->yPos.part16.integer;
+    entity->posX.part16.integer = RoomToScreenX(&posHistory[entity->subState * 2 + 0]);
+    entity->posY.part16.integer = RoomToScreenY(&posHistory[entity->subState * 2 + 1]);
 }
 
 /**
@@ -2204,11 +2193,9 @@ struct EwramData_EntityData* RedSoul_CreateTrailCopy(struct EwramData_EntityData
     struct SpriteSheet *sheet;
     struct SpriteSheet *attachSheet;
     u8 *frames;
-    u8 *spriteSlot;
 
     tileSlot = Sprite_GetTileSlot(entity);
-    spriteSlot = &entity->spriteSlot;
-    sheet = (gEwramData->spriteSlots[*spriteSlot].sheet);
+    sheet = SpriteSlot_GetSheet(&entity->spriteSlot);
     attachSheet = sheet;
 
     trail = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, RedSoulTrail_Update);
@@ -2599,8 +2586,6 @@ void SkillAxeArmorTrailUpdate(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *owner;
     u16 *history;
     u16 affineIndex;
-    struct BgLayerState *bg;
-    s32 x;
 
     owner = entity->ext.axeArmorTrail.owner;
     history = entity->ext.axeArmorTrail.xHistory;
@@ -2647,9 +2632,7 @@ void SkillAxeArmorTrailUpdate(struct EwramData_EntityData *entity)
             }
             history[0] = GetEntityRoomXPositionInteger(owner);
 
-            x = history[entity->subState];
-            bg = &gEwramData->bgInfo[1];
-            entity->posX.part16.integer = history[entity->subState] - bg->xPos.part16.integer;
+            entity->posX.part16.integer = RoomToScreenX(&history[entity->subState]);
             entity->posY.part16.integer = owner->posY.part16.integer;
 
             entity->velX.whole += entity->accelX.whole;
@@ -2982,7 +2965,7 @@ void HomingSoulProjectile_Update(struct EwramData_EntityData *entity)
     {
         entity->state = HOMING_SOUL_STATE_END;
     }
-    if (!(entity->roomActive))
+    if (!entity->roomActive)
     {
         entity->state = HOMING_SOUL_STATE_END;
     }
@@ -3118,12 +3101,10 @@ void SkillChronomageUse(struct EwramData_EntityData *entity)
 s32 Sprite_GetFirstBoxCenter(struct EwramData_EntityData *entity, u32 *outX, u32 *outY)
 {
     struct SpriteBox *boxes;
-    s32 spriteSlot;
     s16 x;
     s16 y;
 
-    spriteSlot = entity->spriteSlot;
-    boxes = gEwramData->spriteSlots[entity->spriteSlot].sheet->frames[entity->animFrame].boxes;
+    boxes = SpriteSlot_GetSheet(&entity->spriteSlot)->frames[entity->animFrame].boxes;
     if (boxes != NULL)
     {
         x = boxes->x + (boxes->width >> 1);
@@ -3163,7 +3144,6 @@ void SkillValkyrieUse(struct EwramData_EntityData *entity)
     struct SoulGraphicsResources *info;
     struct SoulGraphicsResources *infos;
     struct SpriteBox *boxes;
-    s32 spriteSlot;
     s32 offsetY;
 
     anchor = entity->ext.redSoul.owner;
@@ -3239,8 +3219,7 @@ void SkillValkyrieUse(struct EwramData_EntityData *entity)
         entity->drawSkip = 1;
     }
 
-    spriteSlot = entity->spriteSlot;
-    boxes = gEwramData->spriteSlots[entity->spriteSlot].sheet->frames[entity->animFrame].boxes;
+    boxes = SpriteSlot_GetSheet(&entity->spriteSlot)->frames[entity->animFrame].boxes;
     if (boxes != NULL)
     {
         entity->hit.flags &= ~HIT_NO_ATTACK;

@@ -386,10 +386,8 @@ u8 Player_IsFacingEntity(struct EwramData_EntityData *target)
     }
     else
     {
-        /* flipX != 0, read as the whole byte 0x53C (entity offset 0x58);
-         * written out because only this form gives the original
-         * negs/lsrs #31 sequence. */
-        facing = (u32)-(u8)(*ENTITY_RENDER_FLAGS_ADDRESS(player) & ENTITY_RENDER_FLIP_X) >> 31;
+        u8 flipBit = *ENTITY_RENDER_FLAGS_ADDRESS(player) & ENTITY_RENDER_FLIP_X;
+        facing = flipBit != 0;
     }
     return facing;
 }
@@ -416,10 +414,10 @@ s32 Player_GetZoneAroundX(u16 centerX, u16 innerWidth, u16 outerWidth)
  */
 u32 GameFlag_IsSomaAwakened(void)
 {
-    s32 mask = GameFlag_GetMask(FLAG_SOMA_AWAKENED);
-
-    /* mask != 0, written out for the original negs/orrs/lsrs #31. */
-    return (u32)(mask | -mask) >> 31;
+    u32 result = 0;
+    if (GameFlag_GetMask(FLAG_SOMA_AWAKENED))
+        result = 1;
+    return result;
 }
 
 /**

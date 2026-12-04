@@ -6,6 +6,7 @@
 #include "types.h"
 #include "structs/ewram.h"
 #include "hitbox.h"
+#include "sprite_slot.h"
 #include "data/data_0E0B68.h"
 
 static inline struct SoulGraphicsResources *SkillGraphics_GetSet(s32 index)
@@ -15,8 +16,7 @@ static inline struct SoulGraphicsResources *SkillGraphics_GetSet(s32 index)
 
 static inline void Skill_SetFrameHitBox(struct EwramData_EntityData *entity)
 {
-    u8 *spriteSlot = &entity->spriteSlot;
-    struct SpriteBox *boxes = gEwramData->spriteSlots[*spriteSlot].sheet->frames[entity->animFrame].boxes;
+    struct SpriteBox *boxes = SpriteSlot_GetSheet(&entity->spriteSlot)->frames[entity->animFrame].boxes;
 
     if (boxes != NULL)
     {

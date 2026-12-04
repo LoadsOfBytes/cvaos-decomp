@@ -629,8 +629,7 @@ void Nemesis_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 *data)
     /* hp read before the sign extension, as in Werewolf_OnHit */
     {
         u16 hp = entity->hp;
-        damage <<= 16;
-        damage >>= 16;
+        damage = (s16)damage;
         entity->hp = hp - damage;
     }
     Entity_ShowDamage(entity, (s16)damage, 0);

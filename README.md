@@ -20,7 +20,7 @@ decompilation projects, it rebuilds the original ROM **byte for byte**.
 
 ## Status
 
-Measured on 2026-12-03 from the build output and source scans.
+Measured on 2026-12-04 from the build output and source scans.
 
 | Area | Progress |
 |---|---|
@@ -31,7 +31,7 @@ Measured on 2026-12-03 from the build output and source scans.
 | Local variables and parameters named | ✅ 100 % (15,125) |
 | Structure fields named | 🔄 97.4 % (3,171 / 3,254) |
 | Hard-coded ROM and RAM addresses | ✅ none |
-| Functions free of compiler tricks and `goto` | 🔄 97.5 %, **under review** – a stricter scan that also counts unlabelled workarounds gives about 90 % (see [STATUS.md](STATUS.md#known-limitations)) |
+| Functions free of compiler tricks and `goto` | 🔄 97.5 %, **under review** – a stricter scan that also counts unlabelled workarounds gives about 93.6 % (see [STATUS.md](STATUS.md#known-limitations)) |
 | Compiler tricks left (`FAKEMATCH`) | 🔄 97 lines in 36 of 179 C files |
 
 Details, known limitations and planned work: **[STATUS.md](STATUS.md)**.

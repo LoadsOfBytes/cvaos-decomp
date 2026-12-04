@@ -22,6 +22,7 @@
 #include "hitbox.h"
 #include "entity_hit.h"
 #include "constants/songs.h"
+#include "entity_position.h"
 
 extern s32 Target_GetVelocityX(void);
 
@@ -128,12 +129,7 @@ void SkullMillioneFamilyPart_Update(struct EwramData_EntityData *entity)
             offset = 12;
             rotation = -(s16)rotation;
         }
-        {
-            u16 *position = &parent->posX.part16.integer;
-            value = (s16)offset;
-            value += *position;
-            entity->posX.part16.integer = value;
-        }
+        entity->posX.part16.integer = Pos_AddOffset(&parent->posX.part16.integer, offset);
         entity->posY.part16.integer = parent->posY.part16.integer - 6;
         value = (s16)rotation;
         value += (u16)entity->ext.skullMillionePart.angle;
@@ -144,12 +140,7 @@ void SkullMillioneFamilyPart_Update(struct EwramData_EntityData *entity)
         entity->flipX = parent->flipX;
         offset = -12;
         if (entity->flipX) offset = 12;
-        {
-            u16 *position = &parent->posX.part16.integer;
-            value = (s16)offset;
-            value += *position;
-            entity->posX.part16.integer = value;
-        }
+        entity->posX.part16.integer = Pos_AddOffset(&parent->posX.part16.integer, offset);
         entity->posY.part16.integer = parent->posY.part16.integer - 6;
         entity->velY.whole = (RandomSigned(0x10) << 12) - 0x38000;
         entity->accelY.whole = 0x2000;

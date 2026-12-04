@@ -994,10 +994,8 @@ static inline void Debris(struct EwramData_EntityData *entity, s16 dx, s16 dy, s
  */
 s32 DeathWeapon_UpdateWallTraversal(struct EwramData_EntityData *entity, struct EwramData_EntityData *target)
 {
-    u16 *px = &entity->posX.part16.integer;
-    struct BgLayerState *bg = &gEwramData->bgInfo[1];
-    u16 x = *px + bg->xPos.part16.integer;
-    u16 y = entity->posY.part16.integer + bg->yPos.part16.integer;
+    u16 x = ScreenToRoomX(&entity->posX.part16.integer);
+    u16 y = ScreenToRoomY(&entity->posY.part16.integer);
 
     switch (entity->stage)
     {

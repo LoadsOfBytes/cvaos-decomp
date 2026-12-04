@@ -1291,8 +1291,7 @@ void Julius_Update(struct EwramData_EntityData *entity)
                         Player_SpawnSurfaceEffect(1);
                 }
             }
-            mask = FLAGS(entity) & (PLAYER_ACTION_CROUCHING | PLAYER_ACTION_LOW_CEILING | PLAYER_ACTION_BACKDASHING);
-            if (!mask)
+            if (!(FLAGS(entity) & (PLAYER_ACTION_CROUCHING | PLAYER_ACTION_LOW_CEILING | PLAYER_ACTION_BACKDASHING)))
             {
                 u32 left = HELD & KEY_LEFT;
 
@@ -1300,7 +1299,7 @@ void Julius_Update(struct EwramData_EntityData *entity)
                 {
                     entity->flipX = 1;
                     entity->velX.whole = -0x20000;
-                    entity->accelX.whole = mask;
+                    entity->accelX.whole = 0;
                 }
                 else if (HELD & KEY_RIGHT)
                 {

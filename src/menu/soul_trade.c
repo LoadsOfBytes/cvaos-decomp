@@ -778,7 +778,6 @@ static inline void SoulTrade_ExchangeStatusInline(u8 status)
 s32 GameModeSoulTradeMenu(void)
 {
     s32 result;
-    s32 linkId;
     s32 gfx;
     s32 ready8;
     s32 ready10;
@@ -1328,7 +1327,7 @@ s32 GameModeSoulTradeMenu(void)
                     { register u32 x_ asm("r0") = unk_25484_4_32(1); peerReady = x_ & status; } /* FAKEMATCH: pinned register (copy before the AND keeps this tail from cross-jumping with case 6) */
                     // var_4 = var_4 & 1;
                     // temp_r1_10 = unk_25484_4_32(1);
-                    if (!(peerReady))
+                    if (!peerReady)
                     {
                         gEwramData->gameModeUpdateStage = 0x14;
                         gEwramData->gameModeSubStage = peerReady;
@@ -1354,12 +1353,11 @@ s32 GameModeSoulTradeMenu(void)
                     }
                     else
                     {
-                        linkId = MultiSioSyncGetId();
-                        if (linkId == 0)
+                        if (!MultiSioSyncGetId())
                         {
                             if (++trade->ext.soulTrade.syncCount > 4)
                             {
-                                trade->ext.soulTrade.waitCounter = linkId;
+                                trade->ext.soulTrade.waitCounter = 0;
                                 gEwramData->gameModeUpdateStage = 0xF;
                                 gEwramData->gameModeSubStage = 0;
                             }

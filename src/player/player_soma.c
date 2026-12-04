@@ -2115,14 +2115,13 @@ void Soma_UpdateTransformationDash(struct EwramData_EntityData *entity)
 
         if (entity->timer != 0)
         {
-            s32 t;
 
-            if (entity->timer <= 0x1D && !(t = c & 3))
+            if (entity->timer <= 0x1D && !(c & 3))
             {
                 s32 px = entity->posX.whole + (RandomSigned(8) << 16);
                 s32 py = entity->posY.whole - (((RandomNumberGenerator() & 7) + 8) << 16);
 
-                Effect_CreateFromTable(px, py, 0, ((RandomNumberGenerator() & 0x1F) << 4) - 0x3000, t, 6);
+                Effect_CreateFromTable(px, py, 0, ((RandomNumberGenerator() & 0x1F) << 4) - 0x3000, 0, 6);
             }
             if (entity->timer <= 0xF)
             {

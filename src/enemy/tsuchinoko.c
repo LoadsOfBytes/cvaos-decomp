@@ -240,10 +240,10 @@ void Tsuchinoko_UpdateDeath(struct EwramData_EntityData *entity)
                 s32 vx = RandomNumberGenerator();
                 s32 vy;
                 vx &= 0x1FFFF;
-                vx += -0x10000;
+                vx -= 0x10000;
                 vy = RandomNumberGenerator();
                 vy &= 0x1FFFF;
-                vy += -0x10000;
+                vy -= 0x10000;
                 Effect_SpawnParticleAnim13(x, y, vx, vy, entity->spriteLayer - 1, 2);
             }
         }
@@ -259,10 +259,10 @@ void Tsuchinoko_UpdateDeath(struct EwramData_EntityData *entity)
                 s32 vx = RandomNumberGenerator();
                 s32 vy;
                 vx &= 0x1FFFF;
-                vx += -0x10000;
+                vx -= 0x10000;
                 vy = RandomNumberGenerator();
                 vy &= 0x1FFFF;
-                vy += -0x10000;
+                vy -= 0x10000;
                 Effect_SpawnParticleAnim13(x, y, vx, vy, entity->spriteLayer - 1, 2);
             }
         }
@@ -281,8 +281,7 @@ void Tsuchinoko_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
     entity->hitFlashTimer = 8;
     {
         u16 hp = entity->hp;
-        damage <<= 16;
-        damage >>= 16;
+        damage = (s16)damage;
         entity->hp = hp - damage;
     }
     Entity_ShowDamage(entity, (s16)damage, 0);
@@ -462,7 +461,7 @@ void TsuchinokoShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16
  */
 void TsuchinokoDroplet_Update(struct EwramData_EntityData *entity)
 {
-    u32 collision[4];
+    struct HitResult result;
 
     if (entity->state == 0)
     {

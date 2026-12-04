@@ -290,7 +290,7 @@ void BiphronShot_SpawnFlame(struct EwramData_EntityData *entity, s32 offsetX, s3
  */
 void BiphronFlame_Update(struct EwramData_EntityData *entity)
 {
-    u8 unused[0x10];
+    struct HitResult result;
     s32 x, y;
 
     {
@@ -407,7 +407,7 @@ void Biphron_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  */
 void EnemyBiphronUpdate(struct EwramData_EntityData *entity)
 {
-    u8 unused[0x30]; /* stack frame reserved by the original */
+    struct HitResult results[3];
 
     if (Enemy_PreUpdate(entity))
         return;

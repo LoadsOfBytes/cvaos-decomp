@@ -13,6 +13,7 @@
 #include "structs/entity_template.h"
 #include "soul_pickup.h"
 #include "effects.h"
+#include "entity_hit.h"
 
 extern s32 Player_GetEquippedItem(s32 kind);
 
@@ -113,7 +114,7 @@ static inline s32 IsSolid(u8 t)
 
 void Enemy_DropRewards(struct EwramData_EntityData *entity)
 {
-    u8 unused[0x10];
+    struct HitResult result;
     s32 id;
     const struct EntityTemplate *info;
     struct EwramData *ew;

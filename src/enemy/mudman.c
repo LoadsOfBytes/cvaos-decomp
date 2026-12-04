@@ -335,7 +335,7 @@ void Mudman_UpdateDeath(struct EwramData_EntityData *entity)
 void Mudman_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
     s32 power = Player_CalculateAttackPower(hit[2]);
-    u8 *value554 = &attacker->hit.type;
+    struct EntityHit *attackerHit = &attacker->hit;
     s16 damage = Hit_ResolveDamage(entity, attacker, hit, power);
     entity->hitFlashTimer = 8;
     {
@@ -355,7 +355,7 @@ void Mudman_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
         entity->state = MUDMAN_STATE_DEATH;
         entity->subState = 0;
     }
-    else if ((u8)(*value554 - 3) <= 1)
+    else if ((attackerHit->type == 3 || attackerHit->type == 4))
     {
         Anim_StartIndexed(entity, 1, 0, 0);
         entity->animDone = 0;
@@ -608,7 +608,6 @@ void MudmanShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hi
 /* Mudman begins its spawn animation or the display-mode idle animation. */
 void EnemyMudmanCreate(struct EwramData_EntityData *entity)
 {
-    u8 demo;
     if(!Mudman_LoadGraphics(entity))
     {
         EntityDelete(entity);
@@ -617,8 +616,7 @@ void EnemyMudmanCreate(struct EwramData_EntityData *entity)
     Anim_StartIndexed(entity,0,0,2);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
-    demo=GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW;
-    if(demo)
+    if (gEwramData->gameState.bestiaryPreview)
     {
         entity->state = MUDMAN_STATE_ANIM_ONLY;
         Anim_StartIndexed(entity,2,0,1);
@@ -628,7 +626,7 @@ void EnemyMudmanCreate(struct EwramData_EntityData *entity)
     {
         Entity_EnableBoxes(entity,Mudman_DamagePlayerOnContact,Mudman_OnHit);
         Entity_SnapToGround(entity);
-        entity->state=demo;
+        entity->state=0;
     }
 }
 

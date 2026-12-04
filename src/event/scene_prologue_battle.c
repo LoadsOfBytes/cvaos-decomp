@@ -1731,7 +1731,7 @@ struct EwramData_EntityData *EventScenePrologueBattle_SpawnTargetOrb(s32 x, s32 
  */
 void EventScenePrologueBattleTargetOrb_Update(struct EwramData_EntityData *entity)
 {
-    u32 unused[4]; /* The original reserves 16 unused stack bytes. */
+    struct HitResult result;
     struct EwramData_EntityData *target = entity->ext.event03Orb.target;
     if (entity->state <= ORB_STATE_EXPIRE)
     {

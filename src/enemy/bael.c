@@ -362,7 +362,6 @@ void Bael_UpdateActive(struct EwramData_EntityData *entity)
         {
             s32 row;
             s32 zero;
-            s32 firstX;
             if (Entity_IsOffsetOutsideRoom(entity,0,88))
                 Bael_MoveAndRotate(entity,0);
             else

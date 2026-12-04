@@ -20,6 +20,7 @@
 #include "data/data_4F1444.h"
 #include "entity_motion.h"
 #include "constants/songs.h"
+#include "entity_position.h"
 
 extern s32 __divsi3(s32, s32);
 
@@ -85,20 +86,8 @@ void Slime_SpawnParticles(struct EwramData_EntityData *entity, s32 count, s32 vx
             child->flipX = RandomNumberGenerator() & 1;
             child->flipY = RandomNumberGenerator() & 1;
             child->scrollWithBg = 1;
-            {
-                s32 random = RandomSigned(0x10);
-                u16 *position = &entity->posX.part16.integer;
-                s32 x = *position;
-                x += random;
-                child->posX.part16.integer = x;
-            }
-            {
-                s32 random = RandomSigned(0x10);
-                u16 *position = (u16 *)&entity->posY.part16.integer;
-                s32 y = *position;
-                y += random;
-                child->posY.part16.integer = y;
-            }
+            child->posX.part16.integer = Pos_AddRandom(&entity->posX.part16.integer, RandomSigned(0x10));
+            child->posY.part16.integer = Pos_AddRandom(&entity->posY.part16.integer, RandomSigned(0x10));
             child->velX.whole = vx + RandomSigned(0x20000);
             child->velY.whole = RandomSigned(0x10000) + vy;
             child->accelY.whole = 0x2000;
@@ -176,8 +165,8 @@ s32 Slime_UpdateSurfaceSupport(struct EwramData_EntityData *entity, u16 step)
     u16 roomX;
     u16 roomY;
     s32 lostGround = 0;
-    u16 dx;
-    u16 dy;
+    s16 dx;
+    s16 dy;
     u16 normalX;
     u16 normalY;
     s32 height;
@@ -201,8 +190,8 @@ s32 Slime_UpdateSurfaceSupport(struct EwramData_EntityData *entity, u16 step)
     normalY = SLIME_FIXED_INTEGER(6 * Sin((s16)angle));
     if (entity->ext.slime.speed <= 0)
     {
-        dx = -(u32)dx;
-        dy = -(u32)dy;
+        dx = -dx;
+        dy = -dy;
     }
     centerX = (s16)roomX;
     tangentX = (s16)dx;
@@ -293,7 +282,7 @@ s32 Slime_UpdateSurfaceSupport(struct EwramData_EntityData *entity, u16 step)
     }
     if (entity->ext.slime.speed > 0)
     {
-        edgeX = (s16)((u16)entity->ext.slime.frontSupportX - (u16)entity->ext.slime.backSupportX);
+        edgeX = (s16)((u16)entity->ext.slime.frontSupportX - entity->ext.slime.backSupportX);
         {
             firstY = (u16)entity->ext.slime.frontSupportY;
             secondY = (u16)entity->ext.slime.backSupportY;
@@ -301,7 +290,7 @@ s32 Slime_UpdateSurfaceSupport(struct EwramData_EntityData *entity, u16 step)
     }
     else
     {
-        edgeX = (s16)((u16)entity->ext.slime.backSupportX - (u16)entity->ext.slime.frontSupportX);
+        edgeX = (s16)((u16)entity->ext.slime.backSupportX - entity->ext.slime.frontSupportX);
         {
             firstY = (u16)entity->ext.slime.backSupportY;
             secondY = (u16)entity->ext.slime.frontSupportY;
@@ -327,8 +316,8 @@ void Slime_UpdateCrawl(struct EwramData_EntityData *entity)
     u16 angle = entity->ext.slime.angle;
     u16 roomX;
     u16 roomY;
-    u16 dx;
-    u16 dy;
+    s16 dx;
+    s16 dy;
     u16 normalX;
     u16 normalY;
     s32 lostGround;
@@ -413,8 +402,8 @@ void Slime_UpdateCrawl(struct EwramData_EntityData *entity)
     dy = SLIME_FIXED_INTEGER(9 * Sin((s16)angle));
     if (entity->ext.slime.speed <= 0)
     {
-        dx = -(u32)dx;
-        dy = -(u32)dy;
+        dx = -dx;
+        dy = -dy;
     }
     angle = sSlimeSurfaceTurnTargets[entity->stage] - 0x4000;
     normalX = SLIME_FIXED_INTEGER(3 * Sin((s16)angle + 0x4000));

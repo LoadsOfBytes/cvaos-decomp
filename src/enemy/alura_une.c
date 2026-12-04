@@ -298,7 +298,6 @@ void AluraUne_UpdateIdle(struct EwramData_EntityData *entity)
 void AluraUne_UpdateAttack(struct EwramData_EntityData *entity)
 {
     u32 r;
-    u32 m;
     s32 i;
     s32 skip1, skip2;
 
@@ -812,7 +811,7 @@ void AluraUne_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 /* Update Alura Une and clear the room event when she leaves its bounds. */
 void EnemyAluraUneUpdate(struct EwramData_EntityData *entity)
 {
-    u8 collision[16];
+    struct HitResult result;
     if (Enemy_PreUpdate(entity))
     {
         if (!Entity_IsInRect(entity, -128, -64, 496, 288)) Sound_StopTracked(0x105);

@@ -1838,7 +1838,7 @@ void EnemyBaloreUpdate(struct EwramData_EntityData *entity)
         }
         break;
     }
-    *(u16 *)&entity->ext.balore.flags &= 0xFFFE;
+    entity->ext.balore.flags &= 0xFFFE;
     if (entity->state != BALORE_STATE_DEATH && Entity_IsInRect(entity, -8, 0, 0x100, 0xB0))
         Hit_CheckWithPlayer(&result, entity);
     Anim_StartIndexed(entity, sBaloreEyeAnimOffsets[(s8)entity->ext.balore.eyeAnim], 2, 0);

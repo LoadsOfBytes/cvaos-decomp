@@ -143,7 +143,7 @@ void Chronomage_UpdateWait(struct EwramData_EntityData *entity)
     s32 playerX = (s16)gEwramData->playerState.player->posX.part16.integer;
     s16 distance;
     if (playerX - (s16)entity->posX.part16.integer < 0) distance = (u16)entity->posX.part16.integer - playerX;
-    else distance = playerX - (u16)entity->posX.part16.integer;
+    else distance = playerX - entity->posX.part16.integer;
     if (gEwramData->gameState.timeStopTimer != 0)
     {
         entity->state = CHRONOMAGE_STATE_ESCAPE;

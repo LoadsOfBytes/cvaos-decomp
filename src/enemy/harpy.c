@@ -80,7 +80,6 @@ enum {
 /* Harpy setup randomizes its animation phase before enabling movement. */
 void EnemyHarpyCreate(struct EwramData_EntityData *entity)
 {
-    u8 demo;
     if(!Harpy_LoadGraphics(entity))
     {
         EntityDelete(entity);
@@ -91,17 +90,16 @@ void EnemyHarpyCreate(struct EwramData_EntityData *entity)
     entity->animStep=RandomNumberGenerator()%5;
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
-    demo=GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW;
-    if(demo)
+    if (gEwramData->gameState.bestiaryPreview)
         entity->state = HARPY_STATE_ANIM_ONLY;
     else
     {
         entity->spriteLayer=3;
         Hit_EnableContact(entity,8,Harpy_DamagePlayerOnContact,Harpy_OnHit);
         Entity_UpdateBoxes(entity);
-        entity->state=demo;
+        entity->state=0;
         entity->subState=HARPY_APPROACH_FLAP;
-        entity->stage=demo;
+        entity->stage=0;
     }
 }
 
@@ -260,14 +258,12 @@ void Harpy_UpdateAttack(struct EwramData_EntityData *entity)
             break;
         case HARPY_ATTACK_CLIMB:
         {
-            s32 result;
             EntityAccelerateAndMove(entity,0x30000);
             EntityDampVelocityX(entity,64);
-            result=Target_IsWithinDistance(entity,0x780000);
-            if(!result)
+            if (!Target_IsWithinDistance(entity,0x780000))
             {
                 entity->subState++;
-                entity->accelY.whole=result;
+                entity->accelY.whole=0;
             }
             else if(++entity->timer>59)
             {
@@ -481,7 +477,6 @@ void Harpy_ThrowFeather(struct EwramData_EntityData *owner,s32 kind)
     if(projectile)
     {
         u32 angle;
-        u32 flipped;
         if(!HarpyFeather_LoadGraphics(owner,projectile))
             EntityDelete(projectile);
         projectile->scrollWithBg=1;
@@ -501,27 +496,23 @@ void Harpy_ThrowFeather(struct EwramData_EntityData *owner,s32 kind)
                 projectile->animFrame=12;
                 break;
             case 1:
-                flipped=*(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(projectile)) & ENTITY_RENDER_FLIP_X;
-                angle=0x5000;
-                if(flipped) angle=0x3000;
+                if (projectile->flipX) angle = 0x3000;
+                else angle = 0x5000;
                 projectile->animFrame=11;
                 break;
             case 2:
-                flipped=*(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(projectile)) & ENTITY_RENDER_FLIP_X;
-                angle=0x6000;
-                if(flipped) angle=0x2000;
+                if (projectile->flipX) angle = 0x2000;
+                else angle = 0x6000;
                 projectile->animFrame=10;
                 break;
             case 3:
-                flipped=*(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(projectile)) & ENTITY_RENDER_FLIP_X;
-                angle=0x7000;
-                if(flipped) angle=0x1000;
+                if (projectile->flipX) angle = 0x1000;
+                else angle = 0x7000;
                 projectile->animFrame=9;
                 break;
             case 4:
-                flipped=*(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(projectile)) & ENTITY_RENDER_FLIP_X;
-                angle=0x8000;
-                if(flipped) angle=0;
+                if (projectile->flipX) angle = 0;
+                else angle = 0x8000;
                 projectile->animFrame=8;
                 break;
         }
@@ -540,7 +531,6 @@ void Harpy_ThrowWavyFeather(struct EwramData_EntityData *owner,s32 kind)
     if(projectile)
     {
         u32 angle;
-        u32 flipped;
         if(!HarpyFeather_LoadGraphics(owner,projectile))
             EntityDelete(projectile);
         projectile->scrollWithBg=1;
@@ -556,21 +546,18 @@ void Harpy_ThrowWavyFeather(struct EwramData_EntityData *owner,s32 kind)
         switch(kind)
         {
             case 0:
-                flipped=*(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(projectile)) & ENTITY_RENDER_FLIP_X;
-                angle=0x438E;
-                if(flipped) angle=0x3C72;
+                if (projectile->flipX) angle = 0x3C72;
+                else angle = 0x438E;
                 projectile->animFrame=14;
                 break;
             case 1:
-                flipped=*(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(projectile)) & ENTITY_RENDER_FLIP_X;
-                angle=0x6000;
-                if(flipped) angle=0x2000;
+                if (projectile->flipX) angle = 0x2000;
+                else angle = 0x6000;
                 projectile->animFrame=13;
                 break;
             case 2:
-                flipped=*(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(projectile)) & ENTITY_RENDER_FLIP_X;
-                angle=0x7C72;
-                if(flipped) angle=0x38E;
+                if (projectile->flipX) angle = 0x38E;
+                else angle = 0x7C72;
                 projectile->animFrame=14;
                 break;
         }
@@ -745,7 +732,7 @@ void HarpyFeather_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *
 /* Harpy/Siren dispatch share movement states and collision processing. */
 void EnemyHarpyUpdate(struct EwramData_EntityData *entity)
 {
-    s32 scratch[4];
+    struct HitResult result;
     if(Enemy_PreUpdate(entity)) return;
     switch(entity->state)
     {

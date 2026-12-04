@@ -422,7 +422,6 @@ struct EwramData_EntityData *Graham_CreateSceneProjectile(s32 xInput,s32 yInput,
             effect->hit.flags|=HIT_NO_DAMAGE;
         }
         {
-        s32 turn;
         effect->posX.part16.integer=x;
         effect->posY.part16.integer=y;
         effect->scrollWithBg=1;
@@ -1827,11 +1826,10 @@ void GrahamFirstForm_UpdateAttacks(struct EwramData_EntityData *entity)
             }
             else
             {
-                random=RandomNumberGenerator()%3;
-                if(!random)
+                if (!(RandomNumberGenerator()%3))
                 {
                     PlaySong(0x1D7);
-                    entity->timer=random;
+                    entity->timer=0;
                     entity->subState=GRAHAM_ATTACK_PAIRS;
                     entity->stage=4;
                 }

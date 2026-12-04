@@ -1686,7 +1686,7 @@ void HeadhunterTransformationPart_Update(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     s32 i;
-    s32 unused[4]; /* only reserves 16 bytes of stack like the original */
+    struct HitResult result;
     if (entity->state == 0)
     {
         if (owner != NULL && owner->updateFunc != NULL && owner->enemyId == ENEMY_ID_HEADHUNTER)

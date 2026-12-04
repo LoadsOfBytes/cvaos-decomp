@@ -142,9 +142,6 @@ void EnemyPersephoneCreate(struct EwramData_EntityData *entity)
  */
 void Persephone_UpdateWalk(struct EwramData_EntityData *entity)
 {
-    s32 found;
-    s32 r;
-    s32 found2;
 
     switch (entity->subState)
     {
@@ -219,8 +216,7 @@ void Persephone_UpdateWalk(struct EwramData_EntityData *entity)
         else
             entity->velX.whole = -0x8000;
         Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
-        found = Target_IsInRect((s16)(entity->posX.part16.integer - 0x28), (s16)(entity->posY.part16.integer - 0x30), 0x50, 0x60);
-        if (found)
+        if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x28), (s16)(entity->posY.part16.integer - 0x30), 0x50, 0x60))
         {
             if (!(RandomNumberGenerator() & 1))
             {
@@ -235,11 +231,10 @@ void Persephone_UpdateWalk(struct EwramData_EntityData *entity)
             entity->accelY.whole = 0x2800;
             break;
         }
-        r = Entity_ClampXToRoom(entity, 1);
-        if (r)
+        if (Entity_ClampXToRoom(entity, 1))
         {
             entity->subState = PERSEPHONE_WALK_BACK_OFF;
-            entity->timer = found;
+            entity->timer = 0;
             entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x2800;
             break;
@@ -247,7 +242,7 @@ void Persephone_UpdateWalk(struct EwramData_EntityData *entity)
         if (EntityIsOutsideScreen(entity, 4))
         {
             Anim_StartIndexed(entity, 0, 0, 1);
-            entity->subState = r;
+            entity->subState = 0;
         }
         break;
     case PERSEPHONE_WALK_BACK_OFF:
@@ -257,11 +252,10 @@ void Persephone_UpdateWalk(struct EwramData_EntityData *entity)
         else
             entity->velX.whole = 0x8000;
         Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
-        found2 = Target_IsInRect((s16)(entity->posX.part16.integer - 0x3C), (s16)(entity->posY.part16.integer - 0x30), 0x78, 0x60);
-        if (!found2)
+        if (!Target_IsInRect((s16)(entity->posX.part16.integer - 0x3C), (s16)(entity->posY.part16.integer - 0x30), 0x78, 0x60))
         {
             entity->subState = PERSEPHONE_WALK_APPROACH;
-            entity->timer = found2;
+            entity->timer = 0;
             entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x2800;
             break;
@@ -292,7 +286,6 @@ void Persephone_UpdateWalk(struct EwramData_EntityData *entity)
 void Persephone_UpdateAttack(struct EwramData_EntityData *entity)
 {
     s32 v;
-    s32 found;
     s32 r;
     s32 res;
 
@@ -370,12 +363,11 @@ void Persephone_UpdateAttack(struct EwramData_EntityData *entity)
         else
             entity->velX.whole = 0x8000;
         Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
-        found = Target_IsInRect((s16)(entity->posX.part16.integer - 0x3C), (s16)(entity->posY.part16.integer - 0x30), 0x78, 0x60);
-        if (!found)
+        if (!Target_IsInRect((s16)(entity->posX.part16.integer - 0x3C), (s16)(entity->posY.part16.integer - 0x30), 0x78, 0x60))
         {
-            entity->state = found;
+            entity->state = 0;
             entity->subState = PERSEPHONE_WALK_APPROACH;
-            entity->timer = found;
+            entity->timer = 0;
             entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x2800;
             break;
@@ -502,7 +494,7 @@ u8 Persephone_LoadGraphics(struct EwramData_EntityData *entity)
 void Persephone_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
     s32 attack = Player_CalculateAttackPower(hit[2]);
-    u8 *attackType = &attacker->hit.type;
+    struct EntityHit *attackerHit = &attacker->hit;
     s16 damage = Hit_ResolveDamage(entity, attacker, hit, attack);
     entity->hitFlashTimer = 8;
     {
@@ -521,7 +513,7 @@ void Persephone_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
         entity->state = PERSEPHONE_STATE_DEATH;
         entity->subState = 0;
     }
-    else if ((u8)(*attackType - 3) <= 1 && (RandomNumberGenerator() & 255) <= 63)
+    else if ((attackerHit->type == 3 || attackerHit->type == 4) && (RandomNumberGenerator() & 255) <= 63)
     {
         Anim_StartIndexed(entity, 6, 0, 0);
         entity->state = PERSEPHONE_STATE_KNOCKDOWN;

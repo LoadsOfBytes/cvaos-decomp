@@ -1352,7 +1352,8 @@ static inline TitleObject_LoadGraphics(u8 *ptr0, u8 *ptr1, struct EwramData_Enti
         entity->basePalette = palette;
         Sprite_Attach(entity, ptr1, gfx, palette);
         entity->drawFunc = Sprite_DrawEntity;
-        loaded = entity->group = 1;
+        entity->group = 1;
+        loaded = 1;
     }
     return loaded != none;
 }
@@ -1372,7 +1373,8 @@ static inline TitleObject_LoadGraphicsAlt(u8 *ptr0, u8 *ptr1, struct EwramData_E
         entity->basePalette = palette;
         Sprite_Attach(entity, ptr1, gfx, palette);
         entity->drawFunc = Sprite_DrawEntity;
-        loaded = entity->group = 1;
+        entity->group = 1;
+        loaded = 1;
     }
     return loaded != 0;
 }
@@ -1638,7 +1640,6 @@ void TitleScreen_SpawnFlash(s32 skipBlend, s32 scale, u16 spin)
  */
 void TitleScreenLogo_Update(struct EwramData_EntityData *entity)
 {
-    u8 tick;
     u8 tick3;
     u8 tick2;
 
@@ -1657,16 +1658,15 @@ void TitleScreenLogo_Update(struct EwramData_EntityData *entity)
             entity->state = TITLE_LOGO_STATE_FADE_1;
             /* fallthrough */
         case TITLE_LOGO_STATE_FADE_1:
-            tick = entity->timer;
-            if (tick == 0)
+            if (!entity->timer)
             {
                 ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, entity->subState + 3, 1, 4);
                 entity->subState += 1;
                 entity->timer = 1;
                 if (entity->subState > 0xE)
                 {
-                    entity->subState = tick;
-                    entity->timer = tick;
+                    entity->subState = 0;
+                    entity->timer = 0;
                     entity->state = TITLE_LOGO_STATE_FADE_2;
                     break;
                 }
@@ -1877,10 +1877,8 @@ void TitleScreenMenu_Draw(struct EwramData_EntityData *entity)
  */
 void TitleScreenMenu_Update(struct EwramData_EntityData *entity)
 {
-    u8 busy;
 
-    busy = entity->ext.titleMenu.confirmed;
-    if (busy == 0)
+    if (!entity->ext.titleMenu.confirmed)
     {
         switch (entity->ext.titleMenu.slidePhase)
         {
@@ -1895,7 +1893,7 @@ void TitleScreenMenu_Update(struct EwramData_EntityData *entity)
                     }
                     else
                     {
-                        entity->ext.titleMenu.first = busy;
+                        entity->ext.titleMenu.first = 0;
                         entity->ext.titleMenu.count = 3;
                     }
 
@@ -1907,9 +1905,9 @@ void TitleScreenMenu_Update(struct EwramData_EntityData *entity)
                 entity->ext.titleMenu.slideOffset -= 0x100000;
                 if (entity->ext.titleMenu.slideOffset <= 0)
                 {
-                    entity->ext.titleMenu.slideOffset = busy;
-                    entity->ext.titleMenu.slidePhase = busy;
-                    entity->ext.titleMenu.sliding = busy;
+                    entity->ext.titleMenu.slideOffset = 0;
+                    entity->ext.titleMenu.slidePhase = 0;
+                    entity->ext.titleMenu.sliding = 0;
                 }
                 break;
         }

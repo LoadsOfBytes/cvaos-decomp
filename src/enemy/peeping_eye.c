@@ -494,7 +494,7 @@ void PeepingEye_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
 void PeepingEyePupil_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *owner = entity->ext.peepingEye.owner;
-    s32 bounds[4];
+    struct HitResult result;
     if (entity->state == PEEPING_EYE_PART_STATE_ACTIVE)
     {
         if (owner && owner->updateFunc && owner->enemyId == ENEMY_ID_PEEPING_EYE)
@@ -566,7 +566,7 @@ void PeepingEyePupil_Update(struct EwramData_EntityData *entity)
 void PeepingEyeEyeball_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *owner = entity->ext.peepingEye.owner;
-    s32 bounds[4];
+    struct HitResult result;
     if (entity->state == PEEPING_EYE_PART_STATE_ACTIVE)
     {
         if (owner && owner->updateFunc && owner->enemyId == ENEMY_ID_PEEPING_EYE)
@@ -646,7 +646,7 @@ void PeepingEyeChainLink_Update(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *previous = entity->ext.peepingEyeLink.prevLink;
     s32 angle;
     s32 x, y;
-    s32 bounds[4];
+    struct HitResult result;
 
     if (owner && owner->updateFunc && owner->enemyId == ENEMY_ID_PEEPING_EYE)
     {

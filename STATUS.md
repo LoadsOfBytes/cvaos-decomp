@@ -5,7 +5,7 @@ Full progress numbers, known limitations and planned work. For an overview see t
 
 ## Progress
 
-Measured on 2026-12-03 from the build output and source scans.
+Measured on 2026-12-04 from the build output and source scans.
 
 | Step | Progress |
 |---|---|
@@ -43,12 +43,21 @@ Measured on 2026-12-03 from the build output and source scans.
   also counts unlabelled shapes which are valid C but were probably not written that
   way (a constant or a pointer to the entity's own field kept in a local variable,
   a field read through a cast, an expression that only moves an instruction) finds
-  some in about 10 % of the functions, so the strict figure is about 90 %. The scan
+  some in about 6.4 % of the functions, so the strict figure is about 93.6 %
+  (about 90 % in the previous version). The scan
   overcounts (some of these shapes are ordinary C) and is meant as a lower bound.
   Constants in local variables went from 349 to 151 (113 functions): the causes found
   include a sign flip written as `x = -x`, `% 2` instead of `& 1`, a loop counting up,
   the same statements in both branches, and arguments of small inline functions.
   Part of the remaining 151 is ordinary code (`palette`, `row`, `margin` …).
+  Other shapes removed the same way: raw stack padding arrays are unused
+  `struct HitResult` locals (the type neighbouring functions use), byte reads of
+  the flag bytes are the bit fields (`flipX`, `bestiaryPreview` …), pointers to a
+  field are arguments of small inline helpers (`ScreenToRoomX(&e->posX…)`), a
+  tested value reused as 0 is a plain `0` after `if (…) return;`, and a pointer to
+  the global work area (`struct EwramData **`) is an unused `ew = gEwramData` local. Chained
+  assignments (`a = b = 0`, 23 functions) are still counted although they are
+  ordinary C.
 - **Placeholder names** – earlier versions of the README reported "functions
   named 100 % (3,842 / 3,842)". That count included assembly labels of the sound
   engine and libgcc (`_080D86D6`, `Loop1` …) and treated every name without a

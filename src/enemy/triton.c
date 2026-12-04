@@ -719,7 +719,7 @@ void Triton_SpawnWaveParticle(struct EwramData_EntityData *owner, s32 x, s32 y)
  * and despawn after 60 frames or off screen. */
 void TritonWaveParticle_Update(struct EwramData_EntityData *entity)
 {
-    s32 bounds[4];
+    struct HitResult result;
     if (entity->state == 0)
     {
         u32 time = (u8)++entity->timer;

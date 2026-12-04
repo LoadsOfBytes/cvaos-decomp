@@ -28,6 +28,7 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 #include "structs/entity_render_flags.h"
+#include "entity_hit.h"
 
 /* FloorSwitchGateCreate (0x0805A18C). */
 u8 FloorSwitchGate_LoadGraphics(struct EwramData_EntityData *entity);
@@ -184,19 +185,17 @@ void FloorSwitchGate_UpdateState(struct EwramData_EntityData *entity)
             break;
         case FLOOR_SWITCH_GATE_OPENING:
         {
-            s32 phase;
 
             EntityMoveY(entity);
             gIwramData.dispCnt |= 0x8000;
             entity->ext.floorSwitchGate.pressed = 1;
-            phase = entity->timer & 7;
-            if (phase == 0)
+            if (!(entity->timer & 7))
             {
                 s32 vx = (RandomNumberGenerator() & 0x7FFF) - 0x4000;
                 s32 vy = -0x8000 - (RandomNumberGenerator() & 0x7FFF);
 
                 Effect_SpawnParticleWithDamping(entity->ext.floorSwitchGate.homeX, entity->ext.floorSwitchGate.homeY, vx, vy,
-                             entity->spriteLayer - 1, phase, 0x20, 0xF, 6);
+                             entity->spriteLayer - 1, 0, 0x20, 0xF, 6);
             }
             if (entity->timer++ > 0x5F)
             {
@@ -252,7 +251,7 @@ void FloorSwitchGate_SpawnChild(struct EwramData_EntityData *parent)
  */
 void FloorSwitchGateUpdate(struct EwramData_EntityData *entity)
 {
-    u8 hitInfo[0x10];
+    struct HitResult result;
 
     if (entity->spawnParam0 == 0)
         Player_QueueEntity(entity, 1);
@@ -644,7 +643,7 @@ void SwingDoor_UpdateState(struct EwramData_EntityData *entity)
 void SwingDoor_SpawnChild(struct EwramData_EntityData *owner)
 {
     struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, SwingDoorChild_Update);
-    struct EwramData **ewram = &gEwramData;
+    struct EwramData *ew = gEwramData;
     s32 graphics;
     u16 transform;
     if (!entity)
@@ -670,7 +669,7 @@ void SwingDoor_SpawnChild(struct EwramData_EntityData *owner)
     ENTITY_OWNER(entity) = owner;
     entity->scrollWithBg = 1;
     entity->drawFunc = Sprite_DrawEntity;
-    if (Abs(entity->posX.whole - (*ewram)->playerState.player->posX.whole) < 0x300000)
+    if (Abs(entity->posX.whole - gEwramData->playerState.player->posX.whole) < 0x300000)
     {
         entity->ext.swingDoorChild.angle = -0x2000;
         entity->subState = SWING_DOOR_OPEN;
@@ -713,7 +712,7 @@ void SwingDoorChild_Update(struct EwramData_EntityData *entity)
  */
 void SwingDoorUpdate(struct EwramData_EntityData *entity)
 {
-    u32 collision[4];
+    struct HitResult result;
 
     if (entity->state == 0)
         SwingDoor_UpdateState(entity);

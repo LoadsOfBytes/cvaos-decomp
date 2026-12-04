@@ -122,7 +122,6 @@ static inline s32 Dist(struct EwramData_EntityData *entity)
 void Werejaguar_UpdateWalk(struct EwramData_EntityData *entity)
 {
     s32 state = entity->subState;
-    s32 res;
     s32 h;
     s32 d;
 
@@ -144,16 +143,15 @@ void Werejaguar_UpdateWalk(struct EwramData_EntityData *entity)
         }
         break;
     case WEREJAGUAR_WALK_WALK:
-        res = EntityIsOutsideScreen(entity, 4);
-        if (res)
+        if (EntityIsOutsideScreen(entity, 4))
         {
             Anim_StartIndexed(entity, 0, 0, 1);
             entity->subState = WEREJAGUAR_WALK_WAIT_FOR_TARGET;
             break;
         }
         entity->flipX = Entity_IsTargetRight(entity);
-        entity->velX.whole = res;
-        entity->accelX.whole = res;
+        entity->velX.whole = 0;
+        entity->accelX.whole = 0;
         entity->velY.whole = 0x20000;
         entity->accelY.whole = 0x2800;
         d = Entity_MoveWithCollision(entity, 0x20000, -0x200000, 0x80000, 8);
@@ -166,10 +164,10 @@ void Werejaguar_UpdateWalk(struct EwramData_EntityData *entity)
         {
             Anim_StartIndexed(entity, 0, 0, 1);
             entity->state = state;
-            entity->subState = res;
-            entity->timer = res;
-            entity->velX.whole = res;
-            entity->accelX.whole = res;
+            entity->subState = 0;
+            entity->timer = 0;
+            entity->velX.whole = 0;
+            entity->accelX.whole = 0;
             entity->velY.whole = 0x20000;
             entity->accelY.whole = 0x2800;
             break;

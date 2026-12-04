@@ -78,7 +78,6 @@ void EnemyBeamSkeletonCreate(struct EwramData_EntityData *entity)
     void *palette = sBeamSkeletonPalette;
     void *sprite = sBeamSkeletonSpriteSheet;
     u8 *graphics = sBeamSkeletonGfx;
-    u8 display;
     u16 affine;
     s32 x;
     if (!Entity_LoadGraphics(entity,graphics,palette,0,sprite))
@@ -88,9 +87,7 @@ void EnemyBeamSkeletonCreate(struct EwramData_EntityData *entity)
     }
     Anim_StartIndexed(entity,0,0,1);
     Anim_Update(entity);
-    /* Read the whole flag byte: this caller retains mask 0x40 in display. */
-    display = ((u8 *)&gEwramData->gameState)[0x2E] & 0x40;
-    if (display != 0)
+    if (gEwramData->gameState.bestiaryPreview)
     {
         entity->state = BEAM_SKELETON_STATE_PREVIEW;
         entity->stage = 0;
@@ -105,12 +102,12 @@ void EnemyBeamSkeletonCreate(struct EwramData_EntityData *entity)
     }
     SetAffine(entity,affine);
     entity->affine = 0;
-    ObjAffine_Set(0,0x10000,0x10000,entity->flipX,display,entity->affineIndex);
+    ObjAffine_Set(0,0x10000,0x10000,entity->flipX,0,entity->affineIndex);
     entity->spriteLayer = 17;
     Enemy_ResetFromTemplate(entity);
-    entity->state = display;
-    entity->stage = display;
-    entity->subState = display;
+    entity->state = 0;
+    entity->stage = 0;
+    entity->subState = 0;
     Entity_EnableBoxes(entity,Enemy_OnContact, BeamSkeleton_OnHit);
     Entity_SnapToGround(entity);
     x = GetEntityRoomXPositionIntegerWide(entity);

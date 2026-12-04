@@ -29,6 +29,13 @@
 #include "constants/hit_flags.h"
 #include "constants/player_states.h"
 
+/* Move a pixel coordinate by a random -7..+8. */
+static inline void JitterPosition(u16 *pos, u32 random)
+{
+    s32 jitter = (random & 15) - 8;
+    *pos -= jitter;
+}
+
 void Belmont_OnHit(struct EwramData_EntityData *entity,s32 kind,u16 *hit);
 void Belmont_UpdateBestiaryPreview(struct EwramData_EntityData *);
 void Belmont_UpdateDefeat(struct EwramData_EntityData *);
@@ -117,23 +124,20 @@ void EnemyBelmontCreate(struct EwramData_EntityData *entity)
     void *sprite=sJuliusSpriteSheet;
     u8 *graphics=sBelmontGfx;
     s32 kind=entity->spawnParam0;
-    u8 display;
     if(kind==1)
     {
         if(!gEwramData->gameState.bestiaryPreview)
         {
-            u16 completed;
             entity->ext.belmont.flags|=0x10;
-            completed=gEwramData->gameState.bossEventFlags & BOSS_DEFEATED_JULIUS;
-            if(completed)
+            if (gEwramData->gameState.bossEventFlags & BOSS_DEFEATED_JULIUS)
             {
                 EntityDelete(entity);
                 return;
             }
             Game_SetMenusEnabled(0);
             entity->state=kind;
-            entity->stage=completed;
-            entity->subState=completed;
+            entity->stage=0;
+            entity->subState=0;
             return;
         }
     }
@@ -153,8 +157,7 @@ void EnemyBelmontCreate(struct EwramData_EntityData *entity)
     entity->spriteLayer=17;
     entity->enemyFlags|=4;
     entity->flipX=0;
-    display=((u8 *)&gEwramData->gameState)[0x2E]&0x40;
-    if(display)
+    if (gEwramData->gameState.bestiaryPreview)
     {
         entity->state=BELMONT_STATE_PREVIEW;
         entity->stage=0;
@@ -163,11 +166,11 @@ void EnemyBelmontCreate(struct EwramData_EntityData *entity)
     }
     Enemy_ResetFromTemplate(entity);
     entity->state = BELMONT_STATE_ENTER_COMBAT;
-    entity->stage=display;
-    entity->subState=display;
+    entity->stage=0;
+    entity->subState=0;
     entity->ext.belmont.attack=entity->attack;
-    entity->ext.belmont.attackOff=display;
-    entity->attack=display;
+    entity->ext.belmont.attackOff=0;
+    entity->attack=0;
     Entity_SnapToGround(entity);
     Entity_EnableBoxes(entity,Enemy_OnContact, Belmont_OnHit);
 }
@@ -425,12 +428,11 @@ u8 mask=entity->ext.belmont.flags&8; if(mask==0){ entity->state = BELMONT_STATE_
                 }
                 work=RandomNumberGenerator()%10;
                 if(work==0) { entity->state = BELMONT_STATE_MELEE_ATTACK; entity->stage=work; entity->subState=work; return; }
-                work=RandomNumberGenerator()%50;
-                if(work==0)
+                if (!(RandomNumberGenerator()%50))
                 {
                     entity->state = BELMONT_STATE_JUMP_SLIDE;
-                    entity->stage=work;
-                    entity->subState=work;
+                    entity->stage=0;
+                    entity->subState=0;
                     return;
                 }
             }
@@ -648,10 +650,7 @@ void Belmont_UpdateJumpAttack(struct EwramData_EntityData *entity)
                     if((u8)(entity->timer % 5)==0)
                     {
                         struct EwramData_EntityData *effect=Belmont_CreateMovementEffect(entity);
-                        u32 random=RandomNumberGenerator();
-                        u16 *x=&effect->posX.part16.integer;
-                        s32 jitter=(random & 15)-8;
-                        *x-=jitter;
+                        JitterPosition(&effect->posX.part16.integer, RandomNumberGenerator());
                         effect->posY.part16.integer+=2;
                     }
                     if(--entity->timer==255)
@@ -1430,13 +1429,11 @@ void Belmont_UpdateHitReaction(struct EwramData_EntityData *entity)
     {
         case BELMONT_HIT_REACTION_START:
         {
-            s32 ground;
             entity->accelX.whole=state;
             entity->velX.whole=state;
             entity->accelY.whole=state;
             entity->velY.whole=state;
-            ground=Entity_MoveWithCollisionProfile(entity,sBelmontMoveProfile,4,0) & 8;
-            if(ground)
+            if (Entity_MoveWithCollisionProfile(entity,sBelmontMoveProfile,4,0) & 8)
             {
                 entity->timer=24;
                 entity->subState=BELMONT_HIT_REACTION_RECOVER;
@@ -1454,7 +1451,7 @@ void Belmont_UpdateHitReaction(struct EwramData_EntityData *entity)
                 entity->velY.whole=-0x10000;
                 entity->accelY.whole=0x2000;
                 entity->subState++;
-                entity->stage=ground;
+                entity->stage=0;
             }
             if(entity->animScriptIndex!=12)
                 Anim_StartIndexed(entity,12,1,0);

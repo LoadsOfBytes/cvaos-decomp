@@ -28,6 +28,7 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 #include "constants/entity_states.h"
+#include "sprite_slot.h"
 
 void Effect_DrawAtOffsetPair(struct EwramData_EntityData *);
 void Effect_DrawPlayerFlash(struct EwramData_EntityData *entity);
@@ -182,7 +183,7 @@ void Effect_DrawTimedParticle(struct EwramData_EntityData *entity)
  */
 void Effect_SpawnPlayerOutwardParticle(u8 frame, u8 palette)
 {
-    struct EwramData **ewram = &gEwramData;
+    struct EwramData *ew = gEwramData;
     struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, EntityUpdateNothing);
     s32 graphics, angle, vy;
 
@@ -196,7 +197,7 @@ void Effect_SpawnPlayerOutwardParticle(u8 frame, u8 palette)
     entity->spriteLayer = 3;
     entity->ext.particleTimed.lifetime = 0x14;
     {
-        struct PlayerState *player = &(*ewram)->playerState;
+        struct PlayerState *player = &gEwramData->playerState;
         entity->posX.whole = player->player->posX.whole;
         entity->posY.whole = player->player->posY.whole - 0x60000;
     }
@@ -215,7 +216,7 @@ void Effect_SpawnPlayerOutwardParticle(u8 frame, u8 palette)
  */
 void Effect_SpawnPlayerInwardParticle(u8 palette)
 {
-    struct EwramData **ewram = &gEwramData;
+    struct EwramData *ew = gEwramData;
     struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, EntityUpdateNothing);
     s32 graphics, angle, c, s, vx, vy;
 
@@ -234,7 +235,7 @@ void Effect_SpawnPlayerInwardParticle(u8 palette)
     c = Sin(angle + 0x4000);
     s = Sin(angle);
     {
-        struct PlayerState *player = &(*ewram)->playerState;
+        struct PlayerState *player = &gEwramData->playerState;
         entity->posX.whole = player->player->posX.whole + c * 48;
         entity->posY.whole = player->player->posY.whole + s * 48 - 0x100000;
     }
@@ -282,10 +283,7 @@ void Effect_DrawPlayerFlash(struct EwramData_EntityData *entity)
 
     scaleX = GrowX(entity->timer);
     scaleY = GrowY(entity->timer);
-    {
-        u8 *flags = (u8 *)&entity->accelY + 5;
-        *flags |= 4;
-    }
+    entity->roomActive = 1;
     if (entity->timer <= entity->ext.playerFlash.duration)
         entity->timer++;
     if (entity->timer <= 2)
@@ -500,14 +498,12 @@ struct EwramData_EntityData *Afterimage_Create(struct EwramData_EntityData *enti
     s32 gfx;
     void *anim;
     void *anim2;
-    u8 *index;
     struct EwramData_EntityData *e;
     struct AfterimageFrame *p;
     s32 i;
 
     gfx = Sprite_GetTileSlot(entity);
-    index = &entity->spriteSlot;
-    anim = gEwramData->spriteSlots[*index].sheet;
+    anim = SpriteSlot_GetSheet(&entity->spriteSlot);
     anim2 = anim;
     e = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Afterimage_Update);
     if (e == NULL)

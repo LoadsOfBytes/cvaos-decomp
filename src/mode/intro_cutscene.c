@@ -60,7 +60,6 @@ s32 GameModeBossRushMenuUpdate(void)
 {
     struct EwramData_EntityData *entity;
     s32 gameMode;
-    s32 pendingFades;
     s32 choice;
     s32 i;
 
@@ -79,13 +78,12 @@ s32 GameModeBossRushMenuUpdate(void)
     
         case 1:
             Entity_UpdateAll();
-            pendingFades = BgPalette_GetPendingFades();
-            if (pendingFades == 0)
+            if (!BgPalette_GetPendingFades())
             {
                 ObjPalette_StopColorFade();
                 BgPalette_StopColorFade();
                 gEwramData->gameModeUpdateStage = 3;
-                gEwramData->gameModeSubStage = pendingFades;
+                gEwramData->gameModeSubStage = 0;
             }
             break;
     
@@ -585,7 +583,8 @@ void IntroCutscene_UpdateShrinkingSprite(struct EwramData_EntityData *entity)
                 break;
             }
             entity->affineIndex = affineIndex;
-            entity->doubleSize = entity->affine = 1;
+            entity->affine = 1;
+            entity->doubleSize = 1;
             entity->spriteLayer = 0x1A;
             Anim_StartIndexed(entity, 1, 0, 1);
             Anim_Update(entity);
@@ -644,7 +643,8 @@ void IntroCutscene_UpdateFloatingSprite(struct EwramData_EntityData *entity)
                 break;
             }
             entity->affineIndex = affineIndex;
-            entity->doubleSize = entity->affine = 1;
+            entity->affine = 1;
+            entity->doubleSize = 1;
             entity->posX.part16.integer = 0xD2;
             entity->posY.part16.integer = 0x87;
             entity->ext.introSprite.scale = 0x10000;

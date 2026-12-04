@@ -24,6 +24,7 @@
 #include "bg_and_collision.h"
 #include "constants/songs.h"
 #include "constants/entity_states.h"
+#include "sprite_slot.h"
 
 s32 Alastor_CreateLinkedPart(struct EwramData_EntityData *);
 void Alastor_OnHit(struct EwramData_EntityData *entity,s32 kind,u16 *hit);
@@ -107,7 +108,6 @@ void EnemyAlastorCreate(struct EwramData_EntityData *entity)
     void *palette=sAlastorPalette;
     void *sprite=sAlastorSpriteSheet;
     u8 *graphics=sAlastorGfx;
-    u8 display;
     u16 affine;
     if (!Entity_LoadGraphics(entity,graphics,palette,0,sprite))
     {
@@ -117,8 +117,7 @@ void EnemyAlastorCreate(struct EwramData_EntityData *entity)
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer=3;
     entity->animFrame=0;
-    display=((u8 *)&gEwramData->gameState)[0x2E] & 0x40;
-    if (display)
+    if (gEwramData->gameState.bestiaryPreview)
     {
         entity->state=ALASTOR_STATE_PREVIEW;
         entity->stage=0;
@@ -133,13 +132,13 @@ void EnemyAlastorCreate(struct EwramData_EntityData *entity)
     }
     SetAffine(entity,affine);
     entity->affine=1;
-    ObjAffine_Set(0x10000,0x10000,0x10000,0,display,entity->affineIndex);
+    ObjAffine_Set(0x10000,0x10000,0x10000,0,0,entity->affineIndex);
     if (!Alastor_CreateLinkedPart(entity))
         entity->deleteRequested=1;
     Hit_Enable(entity,8,Enemy_OnContactMask1, Alastor_OnHit);
     HitBox_SetBodyRaw(entity,HITBOX(-8, -8, 16, 16));
     Alastor_UpdateHitBoxes(entity);
-    entity->ext.alastor.attackSet=display;
+    entity->ext.alastor.attackSet=0;
     entity->ext.alastor.attackIndex=9;
     entity->ext.alastor.hitsBeforeReact=3;
     Alastor_UpdateAppear(entity);
@@ -190,7 +189,10 @@ void EnemyAlastorUpdate(struct EwramData_EntityData *entity)
 }
 
 /* Alastor appearance and blink sequence. */
-static inline u32 Blink(u32 timer) { return ((u32)-(u8)(timer%3))>>31; }
+static inline u8 Blink(u8 timer)
+{
+    return timer % 3 != 0;
+}
 /**
  * @brief Appearance state (0): hide the owner and linked part, wait for
  * proximity, blink them into view and hand off to approach state ALASTOR_STATE_APPROACH.
@@ -731,8 +733,7 @@ void Alastor_UpdateAimedCharge(struct EwramData_EntityData *entity)
 struct EwramData_EntityData *Alastor_CreateAfterimage(struct EwramData_EntityData *entity,u8 timer)
 {
     s32 graphics=Sprite_GetTileSlot(entity);
-    u8 *graphicsIndex=&entity->spriteSlot;
-    struct SpriteSheet *source=gEwramData->spriteSlots[*graphicsIndex].sheet;
+    struct SpriteSheet *source=SpriteSlot_GetSheet(&entity->spriteSlot);
     struct SpriteSheet *sprite=source;
     struct EwramData_EntityData *copy=EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST,AlastorAfterimage_Update);
     s32 affine;
@@ -936,10 +937,9 @@ void Alastor_UpdateDeath(struct EwramData_EntityData *entity)
                     s32 radius=0x2A0000-entity->timer*0x54000;
                     s32 x=FixedMultiply(Sin(angle+0x4000),radius);
                     s32 y=FixedMultiply(Sin(angle),radius);
-                    u8 *layer=&entity->spriteLayer;
                     s32 i;
                     for(i=0;i<3;i++)
-                        Effect_SpawnRandom(entity->posX.whole+x,entity->posY.whole+y+0x60000,0x100000,0x100000,*layer-1);
+                        Effect_SpawnRandom(entity->posX.whole+x,entity->posY.whole+y+0x60000,0x100000,0x100000,entity->spriteLayer-1);
                     if(--entity->timer==0xFF)
                         entity->stage++;
                     break;
@@ -985,8 +985,7 @@ void Alastor_OnHit(struct EwramData_EntityData *entity,s32 kind,u16 *hit)
     s32 damage=Hit_ResolveDamageWide(entity,(struct EwramData_EntityData *)kind,hit,(s16)Player_CalculateAttackPower(hit[2]));
     {
         u16 hp=entity->hp;
-        damage<<=16;
-        damage>>=16;
+        damage = (s16)damage;
         entity->hp=hp-damage;
     }
     Entity_ShowDamage(entity,damage,0);

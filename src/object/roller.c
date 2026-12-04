@@ -75,7 +75,7 @@ s32 Roller_MoveOnTerrain(struct EwramData_EntityData *entity, s32 mode)
         dx = -dx;
     d2 = Collision_GetPushUpFiltered(x + dx, y + off, mode);
     if (d2 != 0)
-        { s32 angle = ArcTan2(dx, off + d2); Angle_TurnTowards((u16 *)&entity->ext.roller.angle, 0x80, angle); }
+        { s32 angle = ArcTan2(dx, off + d2); Angle_TurnTowards(&entity->ext.roller.angle, 0x80, angle); }
     return d;
 }
 
@@ -362,7 +362,7 @@ s16 Roller_MoveOnTerrainSolid(struct EwramData_EntityData *entity, s32 layer)
             h = ((h << 16) + 0xFFF80000) >> 16; 
         {
              s32 a = ArcTan2(dir, h);
-            Angle_TurnTowards((u16 *)&entity->ext.roller.angle, 0x400, a);
+            Angle_TurnTowards(&entity->ext.roller.angle, 0x400, a);
         }
     }
     return ground;

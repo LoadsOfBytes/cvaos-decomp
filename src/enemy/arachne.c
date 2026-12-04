@@ -176,7 +176,6 @@ void Arachne_UpdateWalk(struct EwramData_EntityData *entity)
 {
     s32 state=entity->subState;
     s32 phase;
-    u32 flipped;
     switch(state)
     {
     case ARACHNE_WALK_WAIT_FOR_TARGET:
@@ -196,7 +195,6 @@ void Arachne_UpdateWalk(struct EwramData_EntityData *entity)
         break;
     case ARACHNE_WALK_FORWARD:
     {
-        s32 target;
         u32 random;
         if(entity->ext.arachne.walkSpeed<0x10000) entity->ext.arachne.walkSpeed+=0x2000;
         phase=entity->ext.arachne.walkPhase+entity->ext.arachne.walkSpeed;
@@ -206,15 +204,13 @@ void Arachne_UpdateWalk(struct EwramData_EntityData *entity)
         if(entity->timer++>29) { entity->flipX=Entity_IsTargetRight(entity); entity->timer=0; }
         if(entity->flipX) entity->accelX.whole=0x1000;
         else entity->accelX.whole=-0x1000;
-        flipped=*(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(entity))&0x40;
-        if((u8)flipped) { if(entity->velX.whole>=0x8000)entity->accelX.whole=0; }
-        else if(entity->velX.whole<=-0x8000)entity->accelX.whole=flipped;
+        if (entity->flipX) { if(entity->velX.whole>=0x8000)entity->accelX.whole=0; }
+        else if(entity->velX.whole<=-0x8000)entity->accelX.whole=0;
         Entity_MoveWithCollision(entity,0x10000,-0x200000,0x80000,12);
-        target=Target_IsInRect((s16)(entity->posX.part16.integer-60),(s16)(entity->posY.part16.integer-80),120,160);
-        if(target)
+        if (Target_IsInRect((s16)(entity->posX.part16.integer-60),(s16)(entity->posY.part16.integer-80),120,160))
         { entity->ext.arachne.gait=2; entity->subState=ARACHNE_WALK_BACKWARD; entity->timer=0; entity->velY.whole=0x10000; entity->accelY.whole=0x2800; return; }
         if(Entity_ClampXToRoom(entity,1))
-        { entity->ext.arachne.gait=2; entity->subState=ARACHNE_WALK_BACKWARD; entity->timer=target; entity->velY.whole=0x10000; entity->accelY.whole=0x2800; return; }
+        { entity->ext.arachne.gait=2; entity->subState=ARACHNE_WALK_BACKWARD; entity->timer=0; entity->velY.whole=0x10000; entity->accelY.whole=0x2800; return; }
         if(entity->ext.arachne.wait) entity->ext.arachne.wait--;
         else
         {
@@ -235,9 +231,8 @@ void Arachne_UpdateWalk(struct EwramData_EntityData *entity)
         entity->flipX=Entity_IsTargetRight(entity);
         if(entity->flipX) entity->accelX.whole=-0x1000;
         else entity->accelX.whole=0x1000;
-        flipped=*(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(entity))&0x40;
-        if((u8)flipped) { if(entity->velX.whole<=-0x8000)entity->accelX.whole=0; }
-        else if(entity->velX.whole>=0x8000)entity->accelX.whole=flipped;
+        if (entity->flipX) { if(entity->velX.whole<=-0x8000)entity->accelX.whole=0; }
+        else if(entity->velX.whole>=0x8000)entity->accelX.whole=0;
         if((Entity_MoveWithCollision(entity,0x10000,-0x200000,0x80000,12)&3) ||
             !Target_IsInRect((s16)(entity->posX.part16.integer-100),(s16)(entity->posY.part16.integer-80),200,160) || Entity_ClampXToRoom(entity,1))
         { entity->ext.arachne.gait=1; entity->subState=ARACHNE_WALK_FORWARD; entity->timer=0;
@@ -299,7 +294,7 @@ void Arachne_UpdateAttack(struct EwramData_EntityData *entity)
         }
         break;
     case ARACHNE_ATTACK_REAR_UP:
-        if (*(ENTITY_RENDER_FLAGS_HIGH_ADDRESS(entity)) & 1)
+        if (entity->animDone)
         {
             entity->timer = 0;
             entity->subState++;
@@ -341,7 +336,8 @@ void Arachne_UpdateAttack(struct EwramData_EntityData *entity)
 
             Hit_Enable(p, 8, ArachneBeam_DamagePlayerOnContact, 0);
             HitBox_SetAttack(p, &box);
-            *((u8 *)p + 0x72) = (*((u8 *)p + 0x72) & 0xFD) | 4;
+            p->hit.flags &= ~HIT_NO_ATTACK;
+            p->hit.flags |= HIT_NO_DAMAGE;
             p->posX.whole = x;
             p->posY.whole = y;
             { u8 t = entity->attack; p->attack = t; }
@@ -439,19 +435,17 @@ void Arachne_UpdateRecoil(struct EwramData_EntityData *entity)
     case 1:
     {
         s32 phase=entity->ext.arachne.walkPhase+entity->ext.arachne.walkSpeed;
-        u32 flipped;
         entity->ext.arachne.walkPhase=phase;
         if(phase>=0x240000) entity->ext.arachne.walkPhase=phase-0x240000;
         else if(phase<0) entity->ext.arachne.walkPhase=phase+0x240000;
         entity->flipX=Entity_IsTargetRight(entity);
         if(entity->flipX) entity->accelX.whole=-0x4000;
         else entity->accelX.whole=0x4000;
-        flipped=*(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(entity))&0x40;
-        if((u8)flipped)
+        if (entity->flipX)
         {
             if(entity->velX.whole<=-0x20000) entity->accelX.whole=0;
         }
-        else if(entity->velX.whole>=0x20000) entity->accelX.whole=flipped;
+        else if(entity->velX.whole>=0x20000) entity->accelX.whole=0;
         if(entity->animDone && entity->animScriptIndex==3) Anim_StartIndexed(entity,0,0,1);
         if((Entity_MoveWithCollision(entity,0x10000,-0x200000,0x80000,12)&3) ||
            !Target_IsInRect((s16)(entity->posX.part16.integer-100),(s16)(entity->posY.part16.integer-80),200,160) ||
@@ -530,7 +524,7 @@ void Arachne_OnHit(struct EwramData_EntityData *entity,struct EwramData_EntityDa
 void ArachneLegs_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *owner=ENTITY_OWNER(entity);
-    u8 scratch[16]; /* Stack workspace reserved by the original routine. */
+    struct HitResult result;
     u8 frames[36];
     s32 step;
     s32 gait;

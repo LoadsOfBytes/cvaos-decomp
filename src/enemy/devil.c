@@ -173,9 +173,7 @@ void EnemyDevilCreate(struct EwramData_EntityData *entity)
     const s8 *pose;
     const s32 *angles;
     u8 *frames;
-    u8 frozen;
-    u8 stopped;
-    struct EwramData **ewram = &gEwramData;
+    struct EwramData *ew = gEwramData;
 
     memcpy(frames30, sDevilFrames30, sizeof(frames30));
     memcpy(frames68, sDevilFrames30, sizeof(frames68));
@@ -197,11 +195,10 @@ void EnemyDevilCreate(struct EwramData_EntityData *entity)
         return;
     }
     entity->flipX = 0;
-    stopped = GAME_STATE_BYTE_8E(*ewram) & GAME_STATE_BESTIARY_PREVIEW;
-    if (stopped)
+    if (gEwramData->gameState.bestiaryPreview)
         entity->ext.joint.pose = 2;
     else
-        entity->ext.joint.pose = stopped;
+        entity->ext.joint.pose = 0;
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 4;
     if (entity->enemyId == ENEMY_ID_DEVIL)
@@ -280,8 +277,7 @@ void EnemyDevilCreate(struct EwramData_EntityData *entity)
     else if (entity->enemyId == ENEMY_ID_DEMON_LORD)
         Anim_StartIndexed(entity, 6, 0, 1);
     Anim_Update(entity);
-    frozen = GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW;
-    if (frozen)
+    if (gEwramData->gameState.bestiaryPreview)
     {
         entity->state = DEVIL_STATE_HOVER;
         entity->subState = 0;
@@ -296,7 +292,7 @@ void EnemyDevilCreate(struct EwramData_EntityData *entity)
     Devil_ResetPartAngles(entity, 3);
     Devil_ResetPartAngles(entity, 7);
     Entity_UpdateBoxes(entity);
-    entity->state = frozen;
+    entity->state = 0;
     entity->subState = DEVIL_APPROACH_AMBUSH_WAIT;
     entity->hidden = 1;
     entity->ext.joint.hurtMask = 0x88;
@@ -1379,7 +1375,7 @@ void DevilProjectile_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 void DevilChargeEffect_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *devil = entity->ext.devilCharge.owner;
-    u32 collision[4];
+    struct HitResult result;
 
     entity->posX.whole = devil->posX.whole + entity->ext.devilCharge.offsetX;
     entity->posY.whole = devil->posY.whole + entity->ext.devilCharge.offsetY;

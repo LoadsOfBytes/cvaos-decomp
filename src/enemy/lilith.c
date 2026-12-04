@@ -137,10 +137,8 @@ void EnemyLilithCreate(struct EwramData_EntityData *entity)
  */
 void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
 {
-    s32 found;
     s32 found2;
     s32 land;
-    s32 wall;
 
     switch (entity->subState)
     {
@@ -202,8 +200,7 @@ void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
         else
             entity->accelX.whole = -0x800;
         Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x6000, 8);
-        found = Target_IsInRect((s16)(entity->posX.part16.integer - 0x28), (s16)(entity->posY.part16.integer - 0x28), 0x50, 0x50);
-        if (found)
+        if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x28), (s16)(entity->posY.part16.integer - 0x28), 0x50, 0x50))
         {
             if (!(RandomNumberGenerator() & 1))
             {
@@ -218,18 +215,17 @@ void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
             entity->accelY.whole = 0x1800;
             break;
         }
-        wall = Entity_ClampXToRoom(entity, 4);
-        if (wall)
+        if (Entity_ClampXToRoom(entity, 4))
         {
             entity->subState = LILITH_WALK_APPROACH;
-            entity->timer = found;
+            entity->timer = 0;
             entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x1800;
             break;
         }
         if (entity->ext.lilith.walkFrame++ > 0x3B)
         {
-            entity->ext.lilith.walkFrame = wall;
+            entity->ext.lilith.walkFrame = 0;
             if (Target_IsInRect((s16)(entity->posX.part16.integer - 0xC8), (s16)(entity->posY.part16.integer - 0x28), 0x190, 0x50))
             {
                 s32 r = RandomNumberGenerator() & 1;
@@ -247,10 +243,9 @@ void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
         if (entity->flipX == (s8)Target_GetFlipXOrOpposite(entity)
             && Target_IsInRect((s16)(entity->posX.part16.integer - 0x32), (s16)(entity->posY.part16.integer - 0x28), 0x64, 0x50))
         {
-            land = Player_GetFocusedActionFlags() & PLAYER_ACTION_ANY_WEAPON;
-            if (!land)
+            if (!(Player_GetFocusedActionFlags() & PLAYER_ACTION_ANY_WEAPON))
             {
-                entity->ext.lilith.dodgeChecked = land;
+                entity->ext.lilith.dodgeChecked = 0;
             }
             else if (!entity->ext.lilith.dodgeChecked)
             {
@@ -463,8 +458,7 @@ void Lilith_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
     entity->hitFlashTimer = 8;
     {
         u16 hp = entity->hp;
-        damage <<= 16;
-        damage >>= 16;
+        damage = (s16)damage;
         entity->hp = hp - damage;
     }
     Entity_ShowDamage(entity, (s16)damage, 0);

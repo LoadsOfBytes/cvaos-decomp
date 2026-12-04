@@ -11,6 +11,7 @@
 #include "oam.h"
 #include "obj_gfx.h"
 #include "data/data_0E1CD0.h"
+#include "sprite_slot.h"
 
 /**
  * @brief 3E820 | Multiply two 8.8 fixed-point numbers
@@ -666,15 +667,10 @@ s32 Anim_StepInlineBoxes(struct AnimScript *script, struct EwramData_EntityData 
 }
 
 /* Sprite sheet of the sprite slot *index (entity->spriteSlot). */
-static inline struct SpriteSheet *SpriteSheetOf(u8 *index)
-{
-    return gEwramData->spriteSlots[*index].sheet;
-}
-
 /* Run the current animation script command of the entity; returns its result (0 = none). */
 static inline s32 RunAnimationScript(struct EwramData_EntityData *entity)
 {
-    struct SpriteSheet *graphics = SpriteSheetOf(&entity->spriteSlot);
+    struct SpriteSheet *graphics = SpriteSlot_GetSheet(&entity->spriteSlot);
     struct AnimScript *script;
 
     if (graphics == NULL)
@@ -779,9 +775,9 @@ s32 Anim_UpdateStreamed(struct EwramData_EntityData *entity)
     u8 tile;
     u8 bank;
 
-    if (SpriteSheetOf(&entity->spriteSlot) == NULL)
+    if (SpriteSlot_GetSheet(&entity->spriteSlot) == NULL)
         return 0;
-    sheet = gEwramData->objGfx[gEwramData->spriteSlots[entity->spriteSlot].gfxEntry].source;
+    sheet = SpriteSlot_GetGfxSource(&entity->spriteSlot);
     if (sheet == NULL)
         return 0;
     if (*sheet != 2)
@@ -811,7 +807,7 @@ s32 Anim_UpdateStreamed(struct EwramData_EntityData *entity)
 s32 Anim_Start(struct EwramData_EntityData *entity, struct AnimScript *script, u8 mode, u8 flags)
 {
     entity->animMode = mode;
-    if (SpriteSheetOf(&entity->spriteSlot) == NULL)
+    if (SpriteSlot_GetSheet(&entity->spriteSlot) == NULL)
         return 0;
 
     entity->animScript = script;
@@ -873,7 +869,7 @@ s32 Anim_GetStepDuration(struct EwramData_EntityData *entity)
     s32 value = 0;
     u8 *bytes;
     u16 *halves;
-    struct SpriteSheet *graphics = SpriteSheetOf(&entity->spriteSlot);
+    struct SpriteSheet *graphics = SpriteSlot_GetSheet(&entity->spriteSlot);
 
     if (graphics == NULL)
         return 0;
@@ -915,7 +911,7 @@ s32 Anim_StartIndexed(struct EwramData_EntityData *entity, u16 script, u8 mode, 
     struct SpriteSheet *graphics;
 
     asm("" : "+r"(flags)); /* FAKEMATCH: second set of flags defeats reg_is_remote_constant_p in regmove */
-    { register struct SpriteSheet *g_ asm("r0") = SpriteSheetOf(&entity->spriteSlot); asm("" : "+r"(g_)); graphics = g_; } /* FAKEMATCH: load into r0, then copy */
+    { register struct SpriteSheet *g_ asm("r0") = SpriteSlot_GetSheet(&entity->spriteSlot); asm("" : "+r"(g_)); graphics = g_; } /* FAKEMATCH: load into r0, then copy */
 
     if (graphics->scriptTable != NULL && script < graphics->scriptCount)
     {
@@ -941,7 +937,7 @@ s32 Anim_StartIndexed(struct EwramData_EntityData *entity, u16 script, u8 mode, 
  */
 s32 Anim_SelectScript(struct EwramData_EntityData *entity, u8 script, u8 flags)
 {
-    struct SpriteSheet *graphics = SpriteSheetOf(&entity->spriteSlot);
+    struct SpriteSheet *graphics = SpriteSlot_GetSheet(&entity->spriteSlot);
 
     if (graphics != NULL && script < graphics->scriptCount)
     {
@@ -964,7 +960,7 @@ s32 Anim_SelectScript(struct EwramData_EntityData *entity, u8 script, u8 flags)
  */
 s32 Anim_SwitchScript(struct EwramData_EntityData *entity, struct AnimScript *script, u8 flags)
 {
-    if (SpriteSheetOf(&entity->spriteSlot) == NULL)
+    if (SpriteSlot_GetSheet(&entity->spriteSlot) == NULL)
         return 0;
 
     entity->animScript = script;

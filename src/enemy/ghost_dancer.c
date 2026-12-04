@@ -53,7 +53,6 @@ void EnemyGhostDancerCreate(struct EwramData_EntityData *input)
     register struct EwramData_EntityData *entity asm("r4") = input; /* FAKEMATCH: pinned register */
     if (GhostDancer_LoadGraphics(entity))
     {
-        u8 flags;
         entity->spriteLayer = 3;
         Enemy_ResetFromTemplate(entity);
         entity->state = GHOST_DANCER_STATE_START;
@@ -61,12 +60,11 @@ void EnemyGhostDancerCreate(struct EwramData_EntityData *input)
         entity->subState = 0;
         /* The byte temporary retains the original narrowing and provides the
          * zero halfword written below when this test is false. */
-        flags = GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW;
-        if (flags)
+        if (gEwramData->gameState.bestiaryPreview)
             entity->state = GHOST_DANCER_STATE_PREVIEW;
         else
         {
-            entity->ext.ghostDancer.phase = flags;
+            entity->ext.ghostDancer.phase = 0;
             entity->ext.ghostDancer.cycles = 0;
             entity->ext.ghostDancer.side = 1;
             entity->objMode = 1;

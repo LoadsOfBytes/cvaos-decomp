@@ -135,7 +135,7 @@ enum {
 
 void EnemyBigGolemUpdate(struct EwramData_EntityData *entity)
 {
-    u8 unused[48];
+    struct HitResult results[3];
 
     if (entity->state != BIG_GOLEM_STATE_DEATH)
     {
@@ -196,8 +196,7 @@ void EnemyBigGolemCreate(struct EwramData_EntityData *entity)
     s32 *parts; /* struct BigGolemPart viewed as 14 words */
     const s16 *pose;
     const s32 *angles;
-    s32 frozen;
-    struct EwramData **ewram = &gEwramData;
+    struct EwramData *ew = gEwramData;
 
     memcpy(frames, sBigGolemFrames, sizeof(frames));
     memcpy(anchors, sBigGolemAnchors, sizeof(anchors));
@@ -212,7 +211,7 @@ void EnemyBigGolemCreate(struct EwramData_EntityData *entity)
     altPalette[1] = 1;
     altPalette[2] = 1;
 
-    if (entity->spawnParam0 != 0 && !(*ewram)->gameState.bossRushMode && ((*ewram)->gameState.bossEventFlags & BOSS_DEFEATED_BIG_GOLEM))
+    if (entity->spawnParam0 != 0 && !gEwramData->gameState.bossRushMode && (gEwramData->gameState.bossEventFlags & BOSS_DEFEATED_BIG_GOLEM))
     {
         EntityDelete(entity);
         return;
@@ -298,8 +297,7 @@ void EnemyBigGolemCreate(struct EwramData_EntityData *entity)
     }
     entity->hidden = 1;
     entity->animFrame = 0;
-    frozen = (u8)(GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW);
-    if (frozen)
+    if ((u8)(gEwramData->gameState.bestiaryPreview))
     {
         /* same joint set-up as below; the ROM has it twice */
         entity->timer = 1;
@@ -363,8 +361,8 @@ void EnemyBigGolemCreate(struct EwramData_EntityData *entity)
     BigGolem_FaceTarget(entity);
     entity->ext.bigGolem.heading = entity->flipX;
     Entity_SnapToGround(entity);
-    entity->state = frozen;
-    entity->subState = frozen;
+    entity->state = 0;
+    entity->subState = 0;
     entity->ext.joint.hurtMask = 0x312C;
     if (entity->spawnParam0 != 0)
     {

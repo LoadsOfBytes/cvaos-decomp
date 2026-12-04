@@ -64,7 +64,7 @@ enum {
  */
 void EnemyZombieSoldierUpdate(struct EwramData_EntityData *entity)
 {
-    u8 unused[0x30];
+    struct HitResult results[3];
     s32 x, y, vx;
 
     if (Enemy_PreUpdate(entity))

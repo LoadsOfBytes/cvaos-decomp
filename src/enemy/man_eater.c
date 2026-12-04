@@ -266,7 +266,7 @@ void ManEaterChainAnchor_Update(struct EwramData_EntityData *entity)
         break;
     case MAN_EATER_ANCHOR_STATE_AIM:
         dx = (s16)(Target_GetPixelX(entity) - entity->posX.part16.integer);
-        dy = (s16)(Target_GetPixelY(entity) - (u16)entity->posY.part16.integer);
+        dy = (s16)(Target_GetPixelY(entity) - entity->posY.part16.integer);
         angle = ArcTan2(dx, dy);
         {
             s32 offsetX = Sin(angle + 0x4000);
@@ -419,7 +419,7 @@ void ManEaterSegment_Update(struct EwramData_EntityData *entity)
         angle = (s16)(head->ext.manEater.angle + (prev->ext.manEater.angle + entity->ext.manEater.angle));
         entity->posX.whole = prev->posX.whole + Sin(angle + 0x4000) / 256 * amplitude;
         entity->posY.whole = prev->posY.whole + Sin(angle) / 256 * amplitude;
-        if (*(u8 *)&entity->ext.manEaterLink.drops && (s16)head->hp <= 0xC7
+        if (entity->ext.manEaterLink.drops && (s16)head->hp <= 0xC7
             && entity->animStep <= 2 && entity->animTimer == 0 && (RandomNumberGenerator() & 7))
         {
             struct EwramData_EntityData *drop = Entity_CreateObject(ManEaterProjectile_Update);

@@ -73,7 +73,6 @@ void EnemyMandragoraCreate(struct EwramData_EntityData *entity)
     void *palette=sMandragoraPalette;
     void *sprite=sMandragoraSpriteSheet;
     u8 *graphics=sMandragoraGfx;
-    u8 display;
     if(!Entity_LoadGraphics(entity,graphics,palette,0,sprite))
     {
         EntityDelete(entity);
@@ -81,8 +80,7 @@ void EnemyMandragoraCreate(struct EwramData_EntityData *entity)
     }
     Anim_StartIndexed(entity,0,0,1);
     Anim_Update(entity);
-    display=((u8 *)&gEwramData->gameState)[0x2E]&0x40;
-    if(display)
+    if (gEwramData->gameState.bestiaryPreview)
     {
         entity->state=MANDRAGORA_STATE_PREVIEW;
         entity->stage=0;
@@ -92,8 +90,8 @@ void EnemyMandragoraCreate(struct EwramData_EntityData *entity)
     entity->spriteLayer=17;
     Enemy_ResetFromTemplate(entity);
     entity->state = MANDRAGORA_STATE_WAIT;
-    entity->stage=display;
-    entity->subState=display;
+    entity->stage=0;
+    entity->subState=0;
     Entity_EnableBoxes(entity,Enemy_OnContact, Mandragora_OnHit);
     Entity_SnapToGround(entity);
     if(!Mandragora_CreateLinkedPart(entity))

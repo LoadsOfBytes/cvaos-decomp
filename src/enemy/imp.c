@@ -788,7 +788,6 @@ void EnemyTinyDevilCreate(struct EwramData_EntityData *entity)
 void EnemyTinyDevilUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    s32 stunned;
 
     if (entity->state == TINY_DEVIL_STATE_PREVIEW)
     {
@@ -802,8 +801,7 @@ void EnemyTinyDevilUpdate(struct EwramData_EntityData *entity)
     }
     if (Entity_IsInRect(entity, (s16)(-16), 0, 272, 176))
         Player_TrackEntity(entity);
-    stunned = Enemy_IsStunned(entity);
-    if (stunned)
+    if (Enemy_IsStunned(entity))
     {
         Hit_CheckWithPlayer(&result, entity);
         return;
@@ -812,8 +810,8 @@ void EnemyTinyDevilUpdate(struct EwramData_EntityData *entity)
         && entity->state == TINY_DEVIL_STATE_ATTACK)
     {
         entity->state = TINY_DEVIL_STATE_FLIGHT;
-        entity->stage = stunned;
-        entity->subState = stunned;
+        entity->stage = 0;
+        entity->subState = 0;
     }
     switch (entity->state)
     {
@@ -1019,7 +1017,6 @@ void TinyDevil_UpdateFlight(struct EwramData_EntityData *entity)
 void TinyDevil_UpdateAttack(struct EwramData_EntityData *entity)
 {
     s32 dx;
-    s32 atEdge;
 
     Target_GetX(entity);
     Target_GetY(entity);
@@ -1042,8 +1039,7 @@ void TinyDevil_UpdateAttack(struct EwramData_EntityData *entity)
             entity->subState = TINY_DEVIL_ATTACK_SPRING;
         case TINY_DEVIL_ATTACK_SPRING:
             Entity_FaceTarget(entity);
-            atEdge = Entity_IsNearScreenEdge(entity, 8);
-            if (atEdge)
+            if (Entity_IsNearScreenEdge(entity, 8))
             {
                 entity->state = TINY_DEVIL_STATE_FLIGHT;
                 entity->stage = 0;
@@ -1055,11 +1051,11 @@ void TinyDevil_UpdateAttack(struct EwramData_EntityData *entity)
                 if (entity->animScriptIndex != 2)
                     Anim_StartIndexed(entity, 2, 0, 1);
                 TinyDevil_SpawnProjectile(entity);
-                entity->velX.whole = atEdge;
-                entity->accelX.whole = atEdge;
-                entity->velY.whole = atEdge;
-                entity->accelY.whole = atEdge;
-                entity->timer = atEdge;
+                entity->velX.whole = 0;
+                entity->accelX.whole = 0;
+                entity->velY.whole = 0;
+                entity->accelY.whole = 0;
+                entity->timer = 0;
                 entity->subState = TINY_DEVIL_ATTACK_THROW;
             }
             break;

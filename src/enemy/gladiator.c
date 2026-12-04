@@ -543,7 +543,7 @@ void GladiatorArm_Update(struct EwramData_EntityData *entity)
  */
 void GladiatorSpinner_Update(struct EwramData_EntityData *entity)
 {
-    u8 unused[0x10];
+    struct HitResult result;
     struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
 
     if (entity->state == GLADIATOR_SPINNER_STATE_ATTACHED)

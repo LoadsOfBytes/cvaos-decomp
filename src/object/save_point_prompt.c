@@ -615,15 +615,13 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
             if ((held & 1) && entity->ext.savePoint.yesSelected)
             {
                 struct EwramData *base = *ew;
-                s32 res;
                 SaveData_StorePlayerPosition(&base->gameState);
                 SaveData_UpdateSlotSummary(&base->gameState);
-                res = SaveData_SaveSlotToSram(base->gameState.currentSaveSlot);
-                if (res == 0)
+                if (!SaveData_SaveSlotToSram(base->gameState.currentSaveSlot))
                 {
                     struct EwramData_EntityData *owner;
                     Text_SetDefaultColors();
-                    entity->timer = res;
+                    entity->timer = 0;
                     entity->state = SAVE_POINT_STATE_START_SAVE_EFFECT;
                     entity->ext.savePoint.flags |= 2;
                     PlaySong(SE_MENU_SELECT);

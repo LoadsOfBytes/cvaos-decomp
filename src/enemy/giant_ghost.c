@@ -21,6 +21,7 @@
 #include "damage_numbers.h"
 #include "hitbox.h"
 #include "constants/songs.h"
+#include "entity_hit.h"
 
 void GiantGhost_UpdateMove(struct EwramData_EntityData *);
 void GiantGhost_UpdateAttack(struct EwramData_EntityData *);
@@ -63,7 +64,7 @@ enum {
 /* Dispatch Giant Ghost states and emit particles during its death fade. */
 void EnemyGiantGhostUpdate(struct EwramData_EntityData *entity)
 {
-    u8 collision[16];
+    struct HitResult result;
     if (Enemy_PreUpdate(entity)) return;
     switch (entity->state)
     {
@@ -467,8 +468,7 @@ void GiantGhost_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
     entity->hitFlashTimer = 8;
     {
         u16 hp = entity->hp;
-        damage <<= 16;
-        damage >>= 16;
+        damage = (s16)damage;
         entity->hp = hp - damage;
     }
     Entity_ShowDamage(entity, (s16)damage, 0);
@@ -504,7 +504,7 @@ static inline s32 Shrink(s32 value, s32 duration) { return value - value / durat
  */
 void GiantGhostAura_Update(struct EwramData_EntityData *entity)
 {
-    u8 collision[16];
+    struct HitResult result;
     struct EwramData_EntityData *parent = ENTITY_OWNER(entity);
     if (entity->state == GIANT_GHOST_PART_STATE_ACTIVE)
     {
@@ -580,7 +580,7 @@ void GiantGhostAura_Update(struct EwramData_EntityData *entity)
  */
 void GiantGhostHandA_Update(struct EwramData_EntityData *entity)
 {
-    u8 collision[16];
+    struct HitResult result;
     struct EwramData_EntityData *parent = ENTITY_OWNER(entity);
     s32 x;
     s32 y;
@@ -670,7 +670,7 @@ void GiantGhostHandA_Update(struct EwramData_EntityData *entity)
  */
 void GiantGhostHandB_Update(struct EwramData_EntityData *entity)
 {
-    u8 collision[16];
+    struct HitResult result;
     struct EwramData_EntityData *parent = ENTITY_OWNER(entity);
     s32 x;
     s32 y;

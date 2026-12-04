@@ -30,6 +30,9 @@
 #include "constants/hit_flags.h"
 #include "constants/player_states.h"
 #include "constants/entity_states.h"
+#include "sprite_slot.h"
+
+
 static inline s32 BlueSoul_TryEnd(struct EwramData_EntityData *entity, u8 endState)
 {
     if (entity->state < endState && BlueSoul_CheckEndCondition(entity))
@@ -408,7 +411,6 @@ void Soma_HandleBlueSoulInput(struct EwramData_EntityData *entity)
 }
 
 /* Update the attack box when animation advances to another sprite frame. */
-static inline struct SpriteSheet *Graphics(u8 *index) { return gEwramData->spriteSlots[*index].sheet; }
 /**
  * @brief Advance the animation; when the sprite frame changes, use its first
  * box as attack box and enable hits, or disable hits for a frame
@@ -416,7 +418,7 @@ static inline struct SpriteSheet *Graphics(u8 *index) { return gEwramData->sprit
  */
 void Anim_UpdateWithFrameAttackBox(struct EwramData_EntityData *entity)
 {
-    struct SpriteSheet *graphics = Graphics(&entity->spriteSlot);
+    struct SpriteSheet *graphics = SpriteSlot_GetSheet(&entity->spriteSlot);
     u8 frame = entity->animFrame;
     Anim_Update(entity);
     if (frame != entity->animFrame)
@@ -1747,7 +1749,7 @@ void SkillDeathSickleUpdate(struct EwramData_EntityData *entity)
         SKILL_DEATH_SICKLE_HEADING(entity) = r;
         SKILL_DEATH_SICKLE_SPIN_SPEED(entity) = 0xF700;
         { s32 r2 = RandomNumberGenerator(); s32 f = r2 & 1; entity->flipX = f; }
-        if (*(ENTITY_RENDER_FLAGS_ADDRESS(entity)) & ENTITY_RENDER_FLIP_X)
+        if (entity->flipX)
             SKILL_DEATH_SICKLE_SPIN_SPEED(entity) = -SKILL_DEATH_SICKLE_SPIN_SPEED(entity);
         PlaySong(0x96);
         entity->state = 1;
@@ -1925,7 +1927,7 @@ void SkillCreakingSkullSegmentUpdate(struct EwramData_EntityData *entity)
     u16 count = *angles;
     u16 matrix;
     s32 radius;
-    u16 angle;
+    s16 angle;
     s16 a;
 
     angles += 2;
@@ -2008,7 +2010,7 @@ void SkillCreakingSkullSegmentUpdate(struct EwramData_EntityData *entity)
     }
     angle = SKILL_CREAKING_SKULL_SEGMENT_ANGLE(entity);
     if (entity->flipX)
-        angle = -(u32)angle;
+        angle = -angle;
     ObjAffine_Set((s16)angle, soul->ext.skillCreakingSkull.scale, soul->ext.skillCreakingSkull.scale, entity->flipX, 0, entity->affineIndex);
 }
 
@@ -2123,7 +2125,6 @@ void SkillCreakingSkullUse(struct EwramData_EntityData *entity)
 void SkillMedusaHeadUse(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *parent = entity->ext.blueSoul.owner;
-    s32 done;
     s32 velocity;
     if (entity->state == OBJ_STATE_INIT)
     {
@@ -2142,8 +2143,7 @@ void SkillMedusaHeadUse(struct EwramData_EntityData *entity)
         PlaySong(0x8C);
         entity->state = OBJ_STATE_ACTIVE;
     }
-    done = BlueSoul_ShouldEnd(entity);
-    if (done)
+    if (BlueSoul_ShouldEnd(entity))
     {
         parent->velY.whole = entity->velY.whole;
         parent->accelY.whole = entity->accelY.whole;
@@ -2160,8 +2160,8 @@ void SkillMedusaHeadUse(struct EwramData_EntityData *entity)
         return;
     }
     gEwramData->playerState.actionLockFlags |= ACTION_LOCK_HORIZONTAL_MOVE;
-    gEwramData->playerState.player->velY.whole = done;
-    gEwramData->playerState.player->accelY.whole = done;
+    gEwramData->playerState.player->velY.whole = 0;
+    gEwramData->playerState.player->accelY.whole = 0;
 }
 
 /**
@@ -2443,8 +2443,7 @@ void BlueSoulAfterimage_Update(struct EwramData_EntityData *entity)
 struct EwramData_EntityData *BlueSoul_CreateAfterimage(struct EwramData_EntityData *owner)
 {
     s32 graphics = Sprite_GetTileSlot(owner);
-    u8 *index = &owner->spriteSlot;
-    struct SpriteSheet *sprite = gEwramData->spriteSlots[*index].sheet;
+    struct SpriteSheet *sprite = SpriteSlot_GetSheet(&owner->spriteSlot);
     struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BlueSoulAfterimage_Update);
     if (entity != NULL)
     {
@@ -2615,10 +2614,10 @@ void SkillAlastorUse(struct EwramData_EntityData *entity)
     if (entity->state == ALASTOR_SKILL_STATE_ATTACK)
     {
         u16 a = SKILL_ALASTOR_ANGLE(entity) - 0x4000;
-        u16 dx = FIXED_TO_INT(Sin((s16)a + 0x4000) << 4);
+        s16 dx = FIXED_TO_INT(Sin((s16)a + 0x4000) << 4);
         u16 dy = FIXED_TO_INT(Sin((s16)a) << 4);
         if (entity->flipX)
-            dx = -(u32)dx;
+            dx = -dx;
         HitBox_SetAttackRaw(entity, ((((s16)dx - 10) & 0xFF) + ((((s16)dy - 10) & 0xFF) << 8)) + 0x14140000);
     }
     ObjAffine_Set(SKILL_ALASTOR_ANGLE(entity), entity->ext.skillAlastor.scale, entity->ext.skillAlastor.scale, entity->flipX, 0, entity->affineIndex);

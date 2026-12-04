@@ -24,6 +24,7 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 #include "constants/entity_states.h"
+#include "entity_position.h"
 
 /* Witch homing motion and orbiting particle. */
 #define ABS_MOTION(v) ((v) < 0 ? -(v) : (v))
@@ -266,7 +267,7 @@ void WitchSpell_Update(struct EwramData_EntityData *entity)
     struct BgLayerState *bg;
     struct HitResult result;
     u16 affine;
-    u16 offset;
+    s16 offset;
     s32 timer;
     s32 random;
     switch (entity->state)
@@ -301,11 +302,7 @@ void WitchSpell_Update(struct EwramData_EntityData *entity)
             entity->ext.witchSpell.spin = -entity->ext.witchSpell.spin;
         }
         {
-            u16 *x = &parent->posX.part16.integer;
-            s32 value = (s16)offset;
-            value += *x;
-            x = &entity->posX.part16.integer;
-            *x = value;
+            entity->posX.part16.integer = Pos_AddOffset(&parent->posX.part16.integer, offset);
         }
         entity->posY.part16.integer = (u16)parent->posY.part16.integer - 0x10;
         PlaySong(0x12A);
@@ -480,28 +477,17 @@ void WitchMovementParticle_Update(struct EwramData_EntityData *entity)
 void Witch_SpawnMovementParticle(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, WitchMovementParticle_Update);
-    u16 offset;
+    s16 offset;
     s32 random;
     if (child != NULL)
     {
         offset = 0x10;
-        if (entity->flipX) offset = -(u32)offset;
+        if (entity->flipX) offset = -offset;
         {
             s32 randomX = RandomSigned(4);
-            u16 *position = &entity->posX.part16.integer;
-            s32 x = (s16)offset;
-            x += *position;
-            x += randomX;
-            position = &child->posX.part16.integer;
-            *position = x;
+            child->posX.part16.integer = Pos_AddOffset(&entity->posX.part16.integer, offset) + randomX;
         }
-        {
-            s32 y = RandomSigned(4);
-            u16 *position = (u16 *)&entity->posY.part16.integer;
-            y -= 4;
-            y += *position;
-            child->posY.part16.integer = y;
-        }
+        child->posY.part16.integer = Pos_AddRandom(&entity->posY.part16.integer, RandomSigned(4) - 4);
         child->velX.whole = -entity->velX.whole / 2;
         random = RandomSigned(8);
         child->velY.whole = -entity->velY.whole / 4 + (random << 14);
@@ -592,8 +578,7 @@ static inline s32 Home(struct EwramData_EntityData *entity, s32 dx, s32 dy)
 
 static inline u8 PlayerIsRight(struct EwramData_EntityData *e)
 {
-    s16 *x = &e->posX.part16.integer;
-    if (*x >= (s16)Target_GetPixelX(e))
+    if ((s16)e->posX.part16.integer >= (s16)Target_GetPixelX(e))
         return 0;
     return 1;
 }
@@ -706,7 +691,7 @@ void Witch_UpdateCast(struct EwramData_EntityData *entity)
         entity->timer--;
         break;
         }
-        *(u8 *)&entity->ext.witch.flags &= 0xFD;
+        entity->ext.witch.flags &= 0xFD;
         Anim_StartIndexed(entity, 2, 0, 0);
         entity->subState = WITCH_CAST_END;
         break;
@@ -782,7 +767,7 @@ void Witch_UpdateCharge(struct EwramData_EntityData *entity)
                 entity->timer--;
                 break;
             }
-            *(u8 *)&entity->ext.witch.flags &= 0xFC;
+            entity->ext.witch.flags &= 0xFC;
             entity->timer = 0x20;
             entity->subState = WITCH_CHARGE_BRAKE;
             break;

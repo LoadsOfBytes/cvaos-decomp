@@ -19,6 +19,7 @@
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "entity_position.h"
 
 void HeadStackEffect_UpdateFallingPiece(struct EwramData_EntityData *);
 void HeadStackProjectile_DamagePlayerOnContact(struct EwramData_EntityData *entity);
@@ -350,11 +351,7 @@ void HeadStackSegment_UpdateAttack(struct EwramData_EntityData *entity)
                 if (entity->flipX)
                     off = 4;
                 {
-                    u16 *x = &entity->posX.part16.integer;
-                    s32 value = (s16)off;
-                    value += *x;
-                    x = &spawned->posX.part16.integer;
-                    *x = value;
+                    spawned->posX.part16.integer = Pos_AddOffset(&entity->posX.part16.integer, off);
                 }
                 spawned->posY.part16.integer = entity->posY.part16.integer - 10;
                 spawned->scrollWithBg = 1;

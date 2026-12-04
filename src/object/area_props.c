@@ -118,7 +118,7 @@ enum {
  */
 void ArenaAnimatedPropUpdate(struct EwramData_EntityData *entity)
 {
-    u32 collision[4];
+    struct HitResult result;
 
     Anim_Update(entity);
 }
@@ -183,7 +183,7 @@ void FlickeringFlameCreate(struct EwramData_EntityData *entity)
  */
 void FlickeringFlameUpdate(struct EwramData_EntityData *entity)
 {
-    u32 collision[4];
+    struct HitResult result;
 
     if ((RandomNumberGenerator() & 0xFF) < 0xE0)
         Anim_Update(entity);
@@ -219,9 +219,8 @@ void LegionWalkingCorpseUpdate(struct EwramData_EntityData *entity)
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     struct EwramData_EntityData *child;
     const struct LegionWalkingCorpsePoint *points;
-    u32 randomValue;
     u32 pointIndex;
-    u32 collision[4];
+    struct HitResult result;
 
     switch (entity->state)
     {
@@ -232,8 +231,7 @@ void LegionWalkingCorpseUpdate(struct EwramData_EntityData *entity)
             if (entity->timer++ < 0x78)
                 break;
             entity->timer = 0;
-            randomValue = RandomNumberGenerator() % 2;
-            if (randomValue != 0)
+            if (RandomNumberGenerator() % 2)
                 break;
             if ((s32)entity->ext.legionWalkingCorpseSpawner.childCount > 9)
                 break;
@@ -247,9 +245,9 @@ void LegionWalkingCorpseUpdate(struct EwramData_EntityData *entity)
             child->posX.whole = points[pointIndex].x - bg->xPos.whole;
             child->posY.whole = points[pointIndex].y - bg->yPos.whole;
             child->scrollWithBg = 1;
-            child->spawnIndex = randomValue;
+            child->spawnIndex = 0;
             child->enemyId = entity->enemyId;
-            child->spawnParam1 = randomValue;
+            child->spawnParam1 = 0;
             child->spawnParam0 = entity->spawnParam0;
             child->drawFunc = Sprite_DrawEntity;
             child->updateFunc = entity->updateFunc;
@@ -469,7 +467,7 @@ void PopUpTrapCreate(struct EwramData_EntityData *entity)
  */
 void PopUpTrapUpdate(struct EwramData_EntityData *entity)
 {
-    u32 collision[4];
+    struct HitResult result;
 
     if (entity->state == 0)
         PopUpTrap_UpdateState(entity);
@@ -519,7 +517,7 @@ void PopUpTrap_UpdateState(struct EwramData_EntityData *entity)
  */
 void PopUpTrapSmallCreate(struct EwramData_EntityData *entity)
 {
-    struct EwramData **ewramRef = &gEwramData;
+    struct EwramData *ew = gEwramData;
     u16 affineIndex;
     u16 attack;
 
@@ -534,8 +532,8 @@ void PopUpTrapSmallCreate(struct EwramData_EntityData *entity)
     Anim_StartIndexed(entity, 4, 0, 1);
     Anim_Update(entity);
     // Same contact damage formula as in Player_ApplyContactDamage.
-    attack = ((*ewramRef)->playerState.equipmentDefenseBonus >> 1) + ((*ewramRef)->playerState.equipmentDefenseBonus >> 2)
-        + ((*ewramRef)->playerStatus.maxHP >> 4);
+    attack = (gEwramData->playerState.equipmentDefenseBonus >> 1) + (gEwramData->playerState.equipmentDefenseBonus >> 2)
+        + (gEwramData->playerStatus.maxHP >> 4);
     entity->attack = attack;
     entity->spriteLayer = 0x12;
     entity->flipX = 0;
@@ -662,7 +660,7 @@ void PopUpTrapSmall_OnPlayerContact(struct EwramData_EntityData *entity)
  */
 void PopUpTrapLargeCreate(struct EwramData_EntityData *entity)
 {
-    struct EwramData **ewramRef = &gEwramData;
+    struct EwramData *ew = gEwramData;
     u16 affineIndex;
     u16 attack;
 
@@ -677,8 +675,8 @@ void PopUpTrapLargeCreate(struct EwramData_EntityData *entity)
     Anim_StartIndexed(entity, 2, 0, 1);
     Anim_Update(entity);
     // Same contact damage formula as in Player_ApplyContactDamage.
-    attack = ((*ewramRef)->playerState.equipmentDefenseBonus >> 1) + ((*ewramRef)->playerState.equipmentDefenseBonus >> 2)
-        + ((*ewramRef)->playerStatus.maxHP >> 4);
+    attack = (gEwramData->playerState.equipmentDefenseBonus >> 1) + (gEwramData->playerState.equipmentDefenseBonus >> 2)
+        + (gEwramData->playerStatus.maxHP >> 4);
     entity->attack = attack;
     entity->spriteLayer = 0x12;
     entity->flipX = 0;
@@ -818,7 +816,7 @@ void GardenAnimatedPropCreate(struct EwramData_EntityData *entity)
  */
 void GardenAnimatedPropUpdate(struct EwramData_EntityData *entity)
 {
-    u32 collision[4];
+    struct HitResult result;
 
     Anim_Update(entity);
 }
@@ -891,7 +889,7 @@ void DriftingCloudsCreate(struct EwramData_EntityData *entity)
  */
 void DriftingCloudsUpdate(struct EwramData_EntityData *entity)
 {
-    u32 collision[4];
+    struct HitResult result;
 }
 
 /**
@@ -1037,7 +1035,7 @@ void ReactivePropCreate(struct EwramData_EntityData *entity)
  */
 void ReactivePropUpdate(struct EwramData_EntityData *entity)
 {
-    u32 collision[4];
+    struct HitResult result;
 
     if (entity->state == 0)
         ReactiveProp_UpdateState(entity);
@@ -1111,7 +1109,7 @@ void ProximityBurstCreate(struct EwramData_EntityData *entity)
  */
 void ProximityBurstUpdate(struct EwramData_EntityData *entity)
 {
-    u32 collision[4];
+    struct HitResult result;
 
     if (entity->state == 0)
         ProximityBurst_UpdateState(entity);
@@ -1155,7 +1153,7 @@ void ProximityBurst_UpdateState(struct EwramData_EntityData *entity)
  */
 void ProximityBurstPiece_Update(struct EwramData_EntityData *entity)
 {
-    u32 collision[4];
+    struct HitResult result;
 
     Anim_Update(entity);
 }
@@ -1191,13 +1189,13 @@ void ProximityBurst_SpawnRisingParticle(struct EwramData_EntityData *entity, s32
  */
 void JuliusArenaPropCreate(struct EwramData_EntityData *entity)
 {
-    struct EwramData **ewramRef = &gEwramData;
+    struct EwramData *ew = gEwramData;
     u16 xs[3];
     u16 ys[3];
 
     memcpy(xs, sJuliusArenaPropXs, sizeof(xs));
     memcpy(ys, sJuliusArenaPropYs, sizeof(ys));
-    if (((*ewramRef)->gameState.bossEventFlags & BOSS_DEFEATED_JULIUS) || !JuliusArenaProp_LoadGraphics(entity))
+    if ((gEwramData->gameState.bossEventFlags & BOSS_DEFEATED_JULIUS) || !JuliusArenaProp_LoadGraphics(entity))
     {
         EntityDelete(entity);
         return;
@@ -1217,7 +1215,7 @@ void JuliusArenaPropCreate(struct EwramData_EntityData *entity)
  */
 void JuliusArenaPropUpdate(struct EwramData_EntityData *entity)
 {
-    u32 collision[4];
+    struct HitResult result;
 
     if (entity->state == 0)
         JuliusArenaProp_UpdateState(entity);
@@ -1356,7 +1354,7 @@ void LeafSpawnerCreate(struct EwramData_EntityData *entity)
  */
 void LeafSpawnerUpdate(struct EwramData_EntityData *entity)
 {
-    u32 collision[4];
+    struct HitResult result;
 
     if (entity->state == 0)
         LeafSpawner_UpdateState(entity);
@@ -1407,7 +1405,7 @@ void LeafSpawner_UpdateState(struct EwramData_EntityData *entity)
  */
 void JuliusArenaDebrisCreate(struct EwramData_EntityData *entity)
 {
-    struct EwramData **ewramRef = &gEwramData;
+    struct EwramData *ew = gEwramData;
     u16 xs[4];
     u16 ys[4];
     u16 anims[4];
@@ -1418,7 +1416,7 @@ void JuliusArenaDebrisCreate(struct EwramData_EntityData *entity)
     memcpy(ys, sJuliusArenaDebrisYs, sizeof(ys));
     memcpy(anims, sJuliusArenaDebrisAnims, sizeof(anims));
     values = sJuliusArenaDebrisValues;
-    if (((*ewramRef)->gameState.bossEventFlags & BOSS_DEFEATED_JULIUS) || !JuliusArenaDebris_LoadGraphics(entity))
+    if ((gEwramData->gameState.bossEventFlags & BOSS_DEFEATED_JULIUS) || !JuliusArenaDebris_LoadGraphics(entity))
     {
         EntityDelete(entity);
         return;
@@ -1521,7 +1519,7 @@ void JuliusArenaDebris_UpdateState(struct EwramData_EntityData *entity)
  */
 void JuliusArenaDebrisUpdate(struct EwramData_EntityData *entity)
 {
-    u32 collision[4];
+    struct HitResult result;
 
     if (entity->state == 0)
         JuliusArenaDebris_UpdateState(entity);
@@ -1859,7 +1857,7 @@ void SparkEmitter_SpawnFallingSpark(struct EwramData_EntityData *entity)
  */
 void SparkEmitterUpdate(struct EwramData_EntityData *entity)
 {
-    u32 collision[4];
+    struct HitResult result;
 
     if (entity->state == 0)
         SparkEmitter_UpdateState(entity);
@@ -2141,7 +2139,7 @@ void PendulumPlatformPart_Update(struct EwramData_EntityData *entity)
  */
 void PendulumPlatformUpdate(struct EwramData_EntityData *entity)
 {
-    u32 collision[4];
+    struct HitResult result;
 
     if (entity->state == 0)
         PendulumPlatform_UpdateSwing(entity);

@@ -17,6 +17,7 @@
 #include "entity_motion.h"
 #include "hitbox.h"
 #include "constants/songs.h"
+#include "entity_hit.h"
 
 void ZombieOfficer_UpdateWalk(struct EwramData_EntityData *entity);
 void ZombieOfficer_UpdateAttack(struct EwramData_EntityData *entity);
@@ -42,7 +43,7 @@ enum {
  */
 void EnemyZombieOfficerUpdate(struct EwramData_EntityData *entity)
 {
-    u8 unused[0x10];
+    struct HitResult result;
     s32 x, y, vx;
 
     if (Enemy_PreUpdate(entity))

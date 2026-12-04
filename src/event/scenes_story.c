@@ -724,16 +724,12 @@ s32 EventSceneGrahamClaimsDracula_Update(struct EwramData_EntityData *entity)
             break;
         case 2:
         {
-            u8 *flag = &g->textWindowPause;
-            {
-                s32 one = 1;
-                *flag = one;
-                Camera_ScrollWithPriority(one, 0x8000, 0);
-            }
+            g->textWindowPause = 1;
+            Camera_ScrollWithPriority(1, 0x8000, 0);
             Sound_Play(MUSIC_PLAYER_MUTE(0));
             if ((s16)gEwramData->playerState.player->posX.part16.integer == 0x78)
             {
-                *flag = 0;
+                g->textWindowPause = 0;
                 g->textWindowState = 5;
                 entity->stage++;
             }
@@ -1199,11 +1195,9 @@ s32 EventSceneRescueYoko_Update(struct EwramData_EntityData *entity)
  */
 void EventSceneJRegainsMemories_Init(struct EwramData_EntityData *entity)
 {
-    s32 r;
     struct BgLayerState *cam;
 
-    r = GameFlag_GetMask(FLAG_J_REGAINS_MEMORIES);
-    if (r != 0)
+    if (GameFlag_GetMask(FLAG_J_REGAINS_MEMORIES))
     {
         entity->deleteRequested = 1;
         return;
@@ -1219,7 +1213,7 @@ void EventSceneJRegainsMemories_Init(struct EwramData_EntityData *entity)
         return;
     }
     gEwramData->hBlankEffect.requestStop = 1;
-    DMA_FILL_32(3, r, gEwramData->hBlankEffect.hBlankBuffer, 0xA00);
+    DMA_FILL_32(3, 0, gEwramData->hBlankEffect.hBlankBuffer, 0xA00);
     if (!Entity_SetupFromObjectTable(entity, 7))
     {
         EntityDelete(entity);

@@ -98,14 +98,12 @@ void EnemyWhiteDragonUpdate(struct EwramData_EntityData *entity)
                 if(entity->deleteRequested)
                 {
                     s32 offset;
-                    u32 flipped;
                     entity->deleteRequested=0;
                     entity->hidden=1;
                     entity->subState=1;
                     entity->timer=phase;
-                    flipped=*(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(entity)) & ENTITY_RENDER_FLIP_X;
-                    offset=0x80000;
-                    if(flipped) offset=-0x80000;
+                    if (entity->flipX) offset = -0x80000;
+                    else offset = 0x80000;
                     PlaySong(0x6B);
                     WhiteDragon_SpawnDeathPiece(entity,entity->posX.whole+offset,entity->posY.whole,10);
                     WhiteDragon_SpawnDeathPiece(entity,entity->posX.whole+offset,entity->posY.whole,11);
@@ -134,7 +132,6 @@ void EnemyWhiteDragonCreate(struct EwramData_EntityData *entity)
     s32 index;
     u16 *angularSpeed;
     u8 *palette;
-    u8 demo;
     if(!WhiteDragon_LoadGraphics(entity))
     {
         EntityDelete(entity);
@@ -196,8 +193,7 @@ void EnemyWhiteDragonCreate(struct EwramData_EntityData *entity)
         previous=part;
         index--;
     } while(index>=0);
-    demo=GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW;
-    if(demo)
+    if (gEwramData->gameState.bestiaryPreview)
     {
         entity->state = WHITE_DRAGON_STATE_IDLE_4;
         StoreRate(0x400,angularSpeed);
@@ -206,14 +202,14 @@ void EnemyWhiteDragonCreate(struct EwramData_EntityData *entity)
     Hit_Enable(entity,8,WhiteDragon_DamagePlayerOnContact, WhiteDragon_OnHit);
     HitBox_SetBody(entity,&box);
     HitBox_SetAttack(entity,&box);
-    entity->state=demo;
+    entity->state=0;
     return;
     EntityDelete(entity);
     return;
     Hit_Enable(entity,8,WhiteDragon_DamagePlayerOnContact, WhiteDragon_OnHit);
     HitBox_SetBody(entity,&box);
     HitBox_SetAttack(entity,&box);
-    entity->state=demo;
+    entity->state=0;
 }
 
 /**
@@ -310,7 +306,7 @@ void WhiteDragon_UpdateIdle(struct EwramData_EntityData *entity)
             dx=Target_GetPixelX(entity); dx-=entity->posX.part16.integer;
         }
         dx<<=16; dx>>=16;
-        dy = (s16)(Target_GetPixelY(entity) - 20 - (u16)entity->posY.part16.integer);
+        dy = (s16)(Target_GetPixelY(entity) - 20 - entity->posY.part16.integer);
         entity->accelX.part16.integer=ArcTan2Wide(dx,dy);
     }
     else entity->ext.whiteDragon.shotTimer=RandomNumberGenerator()%30+30;

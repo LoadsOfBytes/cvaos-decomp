@@ -32,6 +32,7 @@
 #include "damage_numbers.h"
 #include "constants/hit_flags.h"
 #include "constants/entity_states.h"
+#include "sprite_slot.h"
 
 extern const s8 sEntityVisibilityPattern[40];
 
@@ -483,8 +484,7 @@ empty:
 /* Refresh the entity's collision boxes for the current sprite frame. */
 void Entity_UpdateBoxes(struct EwramData_EntityData *entity)
 {
-    u8 *bank = &entity->spriteSlot;
-    struct SpriteSheet *graphics = gEwramData->spriteSlots[*bank].sheet;
+    struct SpriteSheet *graphics = SpriteSlot_GetSheet(&entity->spriteSlot);
     u8 frameIndex = entity->animFrame;
     struct SpriteFrame *frames = graphics->frames;
     struct SpriteFrame *frame = (struct SpriteFrame *)((u32)frameIndex * sizeof(*frame) + (u32)frames);
@@ -1038,8 +1038,7 @@ s16 Entity_GetTargetDistanceX(struct EwramData_EntityData *entity)
         targetX = SelectedTargetPixelX(entity);
     {
         s32 distance = entity->posX.part16.integer - (s16)targetX;
-        distance <<= 16;
-        return distance >> 16;
+        return (s16)distance;
     }
 }
 
@@ -1067,8 +1066,7 @@ s16 Entity_GetTargetDistanceY(struct EwramData_EntityData *entity)
         targetY = SelectedTargetPixelY(entity);
     {
         s32 distance = (u16)entity->posY.part16.integer - (s16)targetY;
-        distance <<= 16;
-        return distance >> 16;
+        return (s16)distance;
     }
 }
 

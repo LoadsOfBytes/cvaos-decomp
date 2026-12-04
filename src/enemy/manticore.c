@@ -239,7 +239,6 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
     struct BgLayerState *bg;
     s32 dx;
     s32 res;
-    s32 found;
     s32 speed;
     do { /* FAKEMATCH: weights the refs of bg (allocated before the shared 0x40 mask) */
         bg = gEwramData->bgInfo + 1;
@@ -297,8 +296,7 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
                 dx = 0;
             else
                 dx = -0x40;
-            found = Target_IsInRect((s16)(entity->posX.part16.integer + dx), (s16)(entity->posY.part16.integer - 0x3C), 0x40, 0x46);
-            if (found)
+            if (Target_IsInRect((s16)(entity->posX.part16.integer + dx), (s16)(entity->posY.part16.integer - 0x3C), 0x40, 0x46))
             {
                 if ((RandomNumberGenerator() & 0xFF) <= 0x7F)
                 {
@@ -318,8 +316,8 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
                 if (Target_IsInRect((s16)(entity->posX.part16.integer + dx), (s16)(entity->posY.part16.integer - 0x3C), 0x60, 0x46) && (RandomNumberGenerator() & 0xFF) <= 0x3F)
                 {
                     entity->state = MANTICORE_STATE_ATTACK;
-                    do { /* FAKEMATCH: weights the refs of found (r4 before the 0x40 mask) */
-                        entity->subState = found;
+                    do { /* FAKEMATCH: weights the refs of 0 (r4 before the 0x40 mask) */
+                        entity->subState = 0;
                     } while (0);
                     break;
                 }
@@ -560,7 +558,7 @@ void ManticoreOverlay_Update(struct EwramData_EntityData *entity)
 struct EwramData_EntityData *Manticore_CreateTailTip(struct EwramData_EntityData *owner)
 {
     struct EwramData_EntityData *entity = Entity_CreateObject(ManticoreTailTip_Update);
-    struct EwramData **ewram = &gEwramData;
+    struct EwramData *ew = gEwramData;
     if (entity != NULL)
     {
         s32 graphics;
@@ -582,7 +580,7 @@ struct EwramData_EntityData *Manticore_CreateTailTip(struct EwramData_EntityData
         if ((s16)slot < 0) { EntityDelete(entity); return NULL; }
         entity->affineIndex = slot;
         entity->affine = 1;
-        if (!(*ewram)->gameState.bestiaryPreview) ManticoreTail_EnableHitBoxes(entity);
+        if (!gEwramData->gameState.bestiaryPreview) ManticoreTail_EnableHitBoxes(entity);
         return entity;
     }
     return NULL;

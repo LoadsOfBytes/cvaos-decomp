@@ -1812,7 +1812,7 @@ struct SkeletonBoneWork {
  */
 struct WitchWork {
     /* 0x4F4 */ u8 pad_4F4[0x4F8 - 0x4F4];
-    /* 0x4F8 */ s8 flags;
+    /* 0x4F8 */ u8 flags;
     /* 0x4F9 */ u8 pad_4F9[0x500 - 0x4F9];
     /* 0x500 */ s32 moveX;
     /* 0x504 */ s32 moveY;
@@ -1960,7 +1960,7 @@ struct ManEaterLinkWork {
     /* 0x4F4 */ u8 pad_4F4[0x4FE - 0x4F4];
     /* 0x4FE */ s16 swingSpeed;
     /* 0x500 */ u8 savedState;
-    /* 0x501 */ s8 drops;
+    /* 0x501 */ u8 drops;
     /* 0x502 */ s16 unusedPhase;
     /* 0x504 */ s32 unusedSpeed;
 };
@@ -2643,12 +2643,12 @@ struct LegionWork {
     /* 0x4FE */ u8 brokenCores;
     /* 0x4FF */ u8 pad_4FF[0x500 - 0x4FF];
     /* 0x500 */ u8 circleDir;
-    /* 0x501 */ s8 circleSide; /* Legion_UpdateCircle: side of the circle 0..3 */
+    /* 0x501 */ u8 circleSide; /* Legion_UpdateCircle: side of the circle 0..3 */
     /* 0x502 */ u8 retargetTimer;
     /* 0x503 */ u8 pad_503[0x504 - 0x503];
     /* 0x504 */ u8 animPalette;
     /* 0x505 */ u8 bodyPalette;
-    /* 0x506 */ s8 flags;
+    /* 0x506 */ u8 flags;
     /* 0x507 */ u8 introStage;
 };
 
@@ -2881,7 +2881,7 @@ struct BaloreWork {
     /* 0x4FC */ s8 handCommand;
     /* 0x4FD */ u8 pad_4FD[0x500 - 0x4FD];
     /* 0x500 */ s16 angle;
-    /* 0x502 */ s16 flags;
+    /* 0x502 */ u16 flags;
     /* 0x504 */ s32 scale;
 };
 

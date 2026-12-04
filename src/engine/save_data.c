@@ -28,24 +28,23 @@ static inline void SaveData_StoreHeaderSummary(struct GameState *gameState)
     gameState->saveUnused = gEwramData->playerStatus.unused_13267;
 }
 
-/* Keep the address of the global pointer, rather than a snapshot of its
- * value, so buffer accesses still reload it after SRAM calls. The local
- * also preserves agbcc's early symbol-address materialization. */
+/* Write the player status, name and map of the slot to SRAM; return the
+ * first failing address (0 = OK). */
 static inline u32 SaveData_SaveSlotToSram_inline(s32 saveSlot)
 {
-    struct EwramData **ewramAddress = &gEwramData;
+    struct EwramData *ew = gEwramData;
     void *sramSaveSlot;
     u32 error_addr;
 
     sramSaveSlot = SRAM_BASE + 0x10 + saveSlot * 0x47C;
     SramLockSaveSlot(saveSlot);
-    error_addr = WriteAndVerifySramFast(&(*ewramAddress)->playerStatus, sramSaveSlot, 0x190);
+    error_addr = WriteAndVerifySramFast(&gEwramData->playerStatus, sramSaveSlot, 0x190);
     if (error_addr == 0)
     {
-        error_addr = WriteAndVerifySramFast(&(*ewramAddress)->gameState.playerName, sramSaveSlot + 0x190, 0x20);
+        error_addr = WriteAndVerifySramFast(&gEwramData->gameState.playerName, sramSaveSlot + 0x190, 0x20);
         if (error_addr == 0)
         {
-            error_addr = WriteAndVerifySramFast(&(*ewramAddress)->gameState.mapCells, sramSaveSlot + 0x190 + 0x20, 0x2CC);
+            error_addr = WriteAndVerifySramFast(&gEwramData->gameState.mapCells, sramSaveSlot + 0x190 + 0x20, 0x2CC);
         }
     }
     SramUnlockSaveSlot(saveSlot);
@@ -97,7 +96,7 @@ static inline s32 SaveSlot_ReadHeader(s32 saveSlot, s32 bufferIndex)
  */
 s32 SaveData_LoadSlotFromSram(s32 saveSlot)
 {
-    struct EwramData **ewramAddress = &gEwramData;
+    struct EwramData *ew = gEwramData;
     s32 saveValid;
     void *sramSaveSlot;
 
@@ -108,11 +107,11 @@ s32 SaveData_LoadSlotFromSram(s32 saveSlot)
         saveValid = SramCheckSaveSlotUnlocked(saveSlot);
         if (saveValid)
         {
-            gReadSramFast(sramSaveSlot, &(*ewramAddress)->playerStatus, 0x190);
-            gReadSramFast(sramSaveSlot + 0x190, &(*ewramAddress)->gameState.playerName, 0x20);
-            gReadSramFast(sramSaveSlot + 0x190 + 0x20, &(*ewramAddress)->gameState.mapCells, 0x2CC);
+            gReadSramFast(sramSaveSlot, &gEwramData->playerStatus, 0x190);
+            gReadSramFast(sramSaveSlot + 0x190, &gEwramData->gameState.playerName, 0x20);
+            gReadSramFast(sramSaveSlot + 0x190 + 0x20, &gEwramData->gameState.mapCells, 0x2CC);
 
-            if (((*ewramAddress)->gameState.savedPlayerX | (*ewramAddress)->gameState.savedPlayerY) != 0)
+            if ((gEwramData->gameState.savedPlayerX | gEwramData->gameState.savedPlayerY) != 0)
                return saveValid;
         }
         saveValid = FALSE;
@@ -524,20 +523,20 @@ void SaveData_UpdateSlotSummary(struct GameState *gameState)
  */
 u32 SaveData_SaveSlotToSram(s32 saveSlot)
 {
-    struct EwramData **ewramAddress = &gEwramData;
+    struct EwramData *ew = gEwramData;
     // todo: SaveData_SaveSlotToSram is the same as SaveData_SaveSlotToSram_inline
     void *sramSaveSlot;
     u32 error_addr;
 
     sramSaveSlot = SRAM_BASE + 0x10 + saveSlot * 0x47C;
     SramLockSaveSlot(saveSlot);
-    error_addr = WriteAndVerifySramFast(&(*ewramAddress)->playerStatus, sramSaveSlot, 0x190);
+    error_addr = WriteAndVerifySramFast(&gEwramData->playerStatus, sramSaveSlot, 0x190);
     if (error_addr == 0)
     {
-        error_addr = WriteAndVerifySramFast(&(*ewramAddress)->gameState.playerName, sramSaveSlot + 0x190, 0x20);
+        error_addr = WriteAndVerifySramFast(&gEwramData->gameState.playerName, sramSaveSlot + 0x190, 0x20);
         if (error_addr == 0)
         {
-            error_addr = WriteAndVerifySramFast(&(*ewramAddress)->gameState.mapCells, sramSaveSlot + 0x190 + 0x20, 0x2CC);
+            error_addr = WriteAndVerifySramFast(&gEwramData->gameState.mapCells, sramSaveSlot + 0x190 + 0x20, 0x2CC);
         }
     }
     SramUnlockSaveSlot(saveSlot);
@@ -576,7 +575,7 @@ s32 SaveData_ClearSlotInSram(s32 saveSlot)
  */
 s32 SaveData_ReadSlotHeader(s32 saveSlot, s32 bufferIndex)
 {
-    struct EwramData **ewramAddress = &gEwramData;
+    struct EwramData *ew = gEwramData;
     // todo: SaveData_ReadSlotHeader is the same as SaveSlot_ReadHeader
     s32 saveValid;
     s32 sramSaveSlotOffset;
@@ -588,11 +587,11 @@ s32 SaveData_ReadSlotHeader(s32 saveSlot, s32 bufferIndex)
         saveValid = SramCheckSaveSlotUnlocked(saveSlot);
         if (saveValid)
         {
-            gReadSramFast(SRAM_BASE + 0x10 + 0x190 + sramSaveSlotOffset, &(*ewramAddress)->saveHeaders[bufferIndex], sizeof((*ewramAddress)->saveHeaders[bufferIndex]));
+            gReadSramFast(SRAM_BASE + 0x10 + 0x190 + sramSaveSlotOffset, &gEwramData->saveHeaders[bufferIndex], sizeof(gEwramData->saveHeaders[bufferIndex]));
         }
         else
         {
-            DMA_FILL_32(3, 0, &(*ewramAddress)->saveHeaders[bufferIndex], sizeof((*ewramAddress)->saveHeaders[bufferIndex]));
+            DMA_FILL_32(3, 0, &gEwramData->saveHeaders[bufferIndex], sizeof(gEwramData->saveHeaders[bufferIndex]));
         }
     }
     return saveValid;
@@ -604,13 +603,13 @@ s32 SaveData_ReadSlotHeader(s32 saveSlot, s32 bufferIndex)
  */
 u32 SaveData_SaveSystemFlags(void)
 {
-    struct EwramData **ewramAddress = &gEwramData;
+    struct EwramData *ew = gEwramData;
     u32 error_addr;
     void *dst;
 
     dst = SRAM_BASE + 0x10 + 0x47C * 6 + 0;
     SramLockSaveSlot(6);
-    error_addr = WriteAndVerifySramFast(&(*ewramAddress)->gameState, dst, 4);
+    error_addr = WriteAndVerifySramFast(&gEwramData->gameState, dst, 4);
     SramUnlockSaveSlot(6);
     return error_addr;
 }
@@ -621,7 +620,7 @@ u32 SaveData_SaveSystemFlags(void)
  */
 u32 SaveData_LoadSystemFlags(void)
 {
-    struct EwramData **ewramAddress = &gEwramData;
+    struct EwramData *ew = gEwramData;
     s32 saveValid;
     void *sramAddr;
 
@@ -632,7 +631,7 @@ u32 SaveData_LoadSystemFlags(void)
         saveValid = SramCheckSaveSlotUnlocked(6);
         if (saveValid)
         {
-            gReadSramFast(sramAddr, &(*ewramAddress)->gameState.systemFlags, sizeof((*ewramAddress)->gameState.systemFlags));
+            gReadSramFast(sramAddr, &gEwramData->gameState.systemFlags, sizeof(gEwramData->gameState.systemFlags));
         }
     }
     return saveValid;
@@ -715,13 +714,13 @@ s32 SaveData_IsSlotUsed(s32 saveSlot, s32 headerIndex)
  */
 u32 SaveData_SaveLanguage(void)
 {
-    struct EwramData **ewramAddress = &gEwramData;
+    struct EwramData *ew = gEwramData;
     u32 error_addr;
     void *sramLanguageOffset;
 
     sramLanguageOffset = SRAM_BASE + 0x10 + 0x47C * 6 + 4;
     SramLockSaveSlot(6);
-    error_addr = WriteAndVerifySramFast(&(*ewramAddress)->gameState.language, sramLanguageOffset, sizeof((*ewramAddress)->gameState.language));
+    error_addr = WriteAndVerifySramFast(&gEwramData->gameState.language, sramLanguageOffset, sizeof(gEwramData->gameState.language));
     SramUnlockSaveSlot(6);
     return error_addr;
 }
@@ -733,7 +732,7 @@ u32 SaveData_SaveLanguage(void)
  */
 s32 SaveData_LoadLanguage(void)
 {
-    struct EwramData **ewramAddress = &gEwramData;
+    struct EwramData *ew = gEwramData;
     s32 saveValid;
     void *sramLanguageOffset;
 
@@ -744,7 +743,7 @@ s32 SaveData_LoadLanguage(void)
         saveValid = SramCheckSaveSlotUnlocked(6);
         if (saveValid)
         {
-            gReadSramFast(sramLanguageOffset, &(*ewramAddress)->gameState.language, sizeof((*ewramAddress)->gameState.language));
+            gReadSramFast(sramLanguageOffset, &gEwramData->gameState.language, sizeof(gEwramData->gameState.language));
         }
     }
     return saveValid;

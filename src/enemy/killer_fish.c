@@ -660,12 +660,11 @@ restart:
             else if (entity->velX.whole < 0) entity->flipX = 0;
             EntityDampVelocityX(entity, 20);
             EntityDampVelocityY(entity, 20);
-            distance = Entity_MoveWithBoxCollision(entity, 0, -4, -4, 8, 8, 0x60000) & 0x80;
-            if (!distance)
+            if (!(Entity_MoveWithBoxCollision(entity, 0, -4, -4, 8, 8, 0x60000) & 0x80))
             {
                 s32 correction = Collision_FindWaterSurfaceOffset((s16)entity->posX.part16.integer, entity->posY.part16.integer - 3);
                 entity->posY.part16.integer += correction;
-                entity->velY.whole = distance;
+                entity->velY.whole = 0;
             }
             if (entity->timer > 5) entity->state = KILLER_FISH_SWARM_STATE_SWIM_AFTER_SCATTER;
             if (entity->ext.killerFishSwarm.bitPlayer) entity->state = KILLER_FISH_SWARM_STATE_SWIM_AFTER_SCATTER;

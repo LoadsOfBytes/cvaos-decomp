@@ -103,7 +103,7 @@ enum {
 
 void EnemyStolasUpdate(struct EwramData_EntityData *entity)
 {
-    u8 unused[48];
+    struct HitResult results[3];
     struct HitBoxBits box;
     struct StolasPreviewAnimation anim = sStolasPreviewAnimation;
     s32 *parts;
@@ -203,7 +203,6 @@ void EnemyStolasCreate(struct EwramData_EntityData *entity)
     struct EntityJointPart *parts;
     const u8 *pose;
     const s32 *angles;
-    u8 frozen;
 
     memcpy(frames0, sStolasFrames0, sizeof(frames0));
     memcpy(anchors, sStolasAnchors, sizeof(anchors));
@@ -297,8 +296,7 @@ void EnemyStolasCreate(struct EwramData_EntityData *entity)
     Stolas_AttachJointSetAngle(entity, 5, 4, 0, 0xD0000);
     entity->timer = 1;
     Stolas_InterpolateJointsInOrder(entity, chain);
-    frozen = GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW;
-    if (frozen)
+    if (gEwramData->gameState.bestiaryPreview)
     {
         entity->state = STOLAS_STATE_PREVIEW;
         entity->timer = 0;
@@ -309,7 +307,7 @@ void EnemyStolasCreate(struct EwramData_EntityData *entity)
     Hit_Enable(entity, 8, Stolas_DamagePlayerOnContact, Stolas_OnHit);
     Stolas_FaceTarget(entity);
     Entity_SnapToGround(entity);
-    entity->ext.stolas.drawOffsetX = frozen;
+    entity->ext.stolas.drawOffsetX = 0;
     entity->ext.stolas.drawOffsetY = -29;
     entity->ext.joint.hurtMask = 1;
     if (entity->spawnParam0 == 0)
@@ -1104,7 +1102,7 @@ void Stolas_SpawnCastEffect(struct EwramData_EntityData *entity, s32 dx, s32 dy)
  */
 void StolasCastEffect_Update(struct EwramData_EntityData *entity)
 {
-    u8 unused[16];
+    struct HitResult result;
     struct EwramData_EntityData *owner = entity->ext.stolasEffect.owner;
 
     if (owner != NULL && owner->updateFunc != NULL && owner->enemyId == ENEMY_ID_STOLAS)
@@ -1184,7 +1182,7 @@ void Stolas_SpawnBeamSegment(struct EwramData_EntityData *entity, s32 offsetX, s
  */
 void StolasBeamSegment_Update(struct EwramData_EntityData *entity)
 {
-    u8 collision[0x10];
+    struct HitResult result;
     struct EwramData_EntityData *stolas = entity->ext.stolasEffect.owner;
 
     if (stolas != NULL && stolas->updateFunc != NULL && stolas->enemyId == ENEMY_ID_STOLAS)
@@ -1252,7 +1250,7 @@ void Stolas_SpawnBeamImpact(struct EwramData_EntityData *entity, s32 offsetX, s3
  */
 void StolasBeamImpact_Update(struct EwramData_EntityData *entity)
 {
-    u8 collision[0x10];
+    struct HitResult result;
     struct EwramData_EntityData *stolas = entity->ext.stolasEffect.owner;
 
     if (stolas != NULL && stolas->updateFunc != NULL && stolas->enemyId == ENEMY_ID_STOLAS)
@@ -1453,7 +1451,7 @@ void StolasPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hi
  */
 void StolasDebris_Update(struct EwramData_EntityData *entity)
 {
-    u32 collision[4];
+    struct HitResult result;
 
     if (entity->state == 0)
     {

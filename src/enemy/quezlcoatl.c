@@ -77,12 +77,10 @@ void EnemyQuezlcoatlUpdate(struct EwramData_EntityData *entity)
         case QUEZLCOATL_STATE_DEATH:
             if(entity->subState==0)
             {
-                u32 flipped;
                 s32 offset;
                 entity->subState++;
-                flipped=*(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(entity))&0x40;
-                offset=0x80000;
-                if(flipped) offset=-0x80000;
+                if (entity->flipX) offset = -0x80000;
+                else offset = 0x80000;
                 Quezlcoatl_SpawnDeathPiece(entity,entity->posX.whole+offset,entity->posY.whole-0x80000,18);
                 Quezlcoatl_SpawnDeathPiece(entity,entity->posX.whole+offset,entity->posY.whole-0x80000,11);
                 Effect_SpawnAt(entity->posX.whole,entity->posY.whole,entity->spriteLayer-1);
@@ -111,7 +109,6 @@ void EnemyQuezlcoatlCreate(struct EwramData_EntityData *entity)
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     u32 box = HITBOX(-8, -8, 16, 12);
     s32 index;
-    u8 demo;
 
     if (!Quezlcoatl_LoadGraphics(entity))
     {
@@ -170,8 +167,7 @@ void EnemyQuezlcoatlCreate(struct EwramData_EntityData *entity)
         EntityDelete(entity);
         return;
     } while (--index >= 0);
-    demo = GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW;
-    if (demo)
+    if (gEwramData->gameState.bestiaryPreview)
     {
         entity->state = QUEZLCOATL_STATE_PREVIEW;
         return;
@@ -180,7 +176,7 @@ void EnemyQuezlcoatlCreate(struct EwramData_EntityData *entity)
     HitBox_SetBody(entity, &box);
     HitBox_SetAttack(entity, &box);
     entity->flipX = Entity_IsTargetRight(entity);
-    entity->state = demo;
+    entity->state = 0;
 }
 
 /**

@@ -244,7 +244,7 @@ s32 EntityDistance(struct EwramData_EntityData *entity, struct EwramData_EntityD
 u16 Entity_AngleToPointAbovePlayer(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *player = gEwramData->playerState.player;
-    s32 x = (s16)player->posX.part16.integer - (u16)entity->posX.part16.integer;
+    s32 x = (s16)player->posX.part16.integer - entity->posX.part16.integer;
     s32 y;
     x = (s32)((u32)x << 16);
     x >>= 16;

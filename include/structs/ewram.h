@@ -1779,14 +1779,4 @@ struct EwramData {
 
 extern struct EwramData *gEwramData;
 
-/*
- * The game-state bitfield byte at EWRAM offset 0x8E (unk_8E_0 ..
- * bestiaryPreview, unk_8E_7) read as a whole byte. Code that keeps the masked
- * value (frozen = ... & GAME_STATE_BESTIARY_PREVIEW) reads it this way; the
- * bitfield would yield 0 / 1 and change the generated code. ew is a
- * struct EwramData pointer.
- */
-#define GAME_STATE_BYTE_8E(ew) (*((u8 *)(ew) + 0x8E))
-#define GAME_STATE_BESTIARY_PREVIEW 0x40 /* gameState.bestiaryPreview */
-
 #endif /* EWRAM_STRUCTS_H */

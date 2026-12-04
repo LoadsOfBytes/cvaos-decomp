@@ -202,8 +202,7 @@ void StudentWitch_UpdateWalk(struct EwramData_EntityData *entity)
             result = Target_IsNearEntity(entity, 0xA0, 0x3C);
             if (result)
             {
-                result = RandomNumberGenerator() & 4;
-                if (result)
+                if (RandomNumberGenerator() & 4)
                 {
                     entity->state = STUDENT_WITCH_STATE_GROUND_ATTACK;
                     entity->stage = 0;
@@ -212,15 +211,15 @@ void StudentWitch_UpdateWalk(struct EwramData_EntityData *entity)
                 else
                 {
                     entity->state = STUDENT_WITCH_STATE_AIR_ATTACK;
-                    entity->stage = result;
-                    entity->subState = result;
+                    entity->stage = 0;
+                    entity->subState = 0;
                 }
             }
             else
             {
                 if (++entity->stage > 4)
                 {
-                    entity->stage = result;
+                    entity->stage = 0;
                     entity->flipX ^= 1;
                 }
             }

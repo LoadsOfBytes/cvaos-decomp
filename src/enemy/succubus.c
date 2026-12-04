@@ -156,7 +156,6 @@ void EnemySuccubusCreate(struct EwramData_EntityData *entity)
  */
 void Succubus_UpdateWalk(struct EwramData_EntityData *entity)
 {
-    s32 found;
     s32 found2;
     s32 land;
 
@@ -227,8 +226,7 @@ void Succubus_UpdateWalk(struct EwramData_EntityData *entity)
             }
         }
         Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x40000, 8);
-        found = Target_IsInRect((s16)(entity->posX.part16.integer - 0x28), (s16)(entity->posY.part16.integer - 0x50), 0x50, 0xA0);
-        if (found)
+        if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x28), (s16)(entity->posY.part16.integer - 0x50), 0x50, 0xA0))
         {
             if (!(RandomNumberGenerator() & 1))
             {
@@ -246,7 +244,7 @@ void Succubus_UpdateWalk(struct EwramData_EntityData *entity)
         if (Entity_ClampXToRoom(entity, 4))
         {
             entity->subState = SUCCUBUS_WALK_BACK_OFF;
-            entity->timer = found;
+            entity->timer = 0;
             entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x1800;
         }
@@ -264,10 +262,9 @@ void Succubus_UpdateWalk(struct EwramData_EntityData *entity)
         if (entity->flipX == (s8)Target_GetFlipXOrOpposite(entity)
             && Target_IsInRect((s16)(entity->posX.part16.integer - 0x32), (s16)(entity->posY.part16.integer - 0x50), 0x64, 0xA0))
         {
-            land = Player_GetFocusedActionFlags() & PLAYER_ACTION_ANY_WEAPON;
-            if (!land)
+            if (!(Player_GetFocusedActionFlags() & PLAYER_ACTION_ANY_WEAPON))
             {
-                entity->ext.succubus.dodgeChecked = land;
+                entity->ext.succubus.dodgeChecked = 0;
             }
             else if (!entity->ext.succubus.dodgeChecked)
             {
@@ -335,7 +332,6 @@ void Succubus_UpdateWalk(struct EwramData_EntityData *entity)
  */
 void Succubus_UpdateAttack(struct EwramData_EntityData *entity)
 {
-    s32 hit;
     s32 dx;
     s32 v;
 
@@ -377,8 +373,7 @@ void Succubus_UpdateAttack(struct EwramData_EntityData *entity)
         EntityDampVelocityX(entity, 0x18);
         Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x40000, 8);
         Entity_ClampXToRoom(entity, 4);
-        hit = entity->ext.succubus.grabbed;
-        if (hit)
+        if (entity->ext.succubus.grabbed)
         {
             entity->subState = SUCCUBUS_ATTACK_GRAB;
             entity->timer = 0x10;
@@ -390,14 +385,14 @@ void Succubus_UpdateAttack(struct EwramData_EntityData *entity)
         if (entity->timer++ > 0x1D)
         {
             Anim_StartIndexed(entity, 1, 0, 1);
-            entity->state = hit;
+            entity->state = 0;
             entity->subState = SUCCUBUS_WALK_WALK;
-            entity->timer = hit;
+            entity->timer = 0;
             entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x1800;
-            entity->ext.succubus.lunging = hit;
-            entity->ext.succubus.drainCount = hit;
-            entity->ext.succubus.drainTimer = hit;
+            entity->ext.succubus.lunging = 0;
+            entity->ext.succubus.drainCount = 0;
+            entity->ext.succubus.drainTimer = 0;
         }
         break;
     case SUCCUBUS_ATTACK_GRAB:
@@ -503,8 +498,7 @@ void Succubus_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entity
     entity->ext.succubus.provoked = 1;
     {
         u16 hp = entity->hp;
-        damage <<= 16;
-        damage >>= 16;
+        damage = (s16)damage;
         entity->hp = hp - damage;
     }
     Entity_ShowDamage(entity, (s16)damage, 0);

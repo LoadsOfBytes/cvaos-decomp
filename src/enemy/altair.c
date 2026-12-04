@@ -100,9 +100,7 @@ void EnemyAltairCreate(struct EwramData_EntityData *entity)
     Entity_EnableBoxes(entity, Altair_DamagePlayerOnContact, Altair_OnHit);
     if (entity->spawnParam0 == 2)
     {
-        s32 x = -(u16)entity->velX.part16.integer;
-        x -= 0x10;
-        entity->posX.part16.integer = x;
+        entity->posX.part16.integer = -entity->velX.part16.integer - 0x10;
     }
     else if (entity->spawnParam0 == 3)
         entity->posX.part16.integer = 0x100 + (u16)entity->velX.part16.integer;
@@ -227,7 +225,7 @@ void Altair_UpdateFlight(struct EwramData_EntityData *entity)
             }
             else if (distance > 4) entity->ext.altair.dropReady = 1;
         }
-        if ((u8)entity->ext.altair.dropReady == 1 && (u16)(entity->posX.part16.integer - 0x21) <= 0xAE)
+        if ((u8)entity->ext.altair.dropReady == 1 && (entity->posX.part16.integer >= 0x21 && entity->posX.part16.integer <= 0xCF))
         {
             entity->subState++;
             entity->timer = 0;
@@ -369,8 +367,7 @@ void Altair_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
     entity->hitFlashTimer = 8;
     {
         u16 hp = entity->hp;
-        damage <<= 16;
-        damage >>= 16;
+        damage = (s16)damage;
         entity->hp = hp - damage;
     }
     Entity_ShowDamage(entity, (s16)damage, 0);

@@ -455,7 +455,7 @@ void CrumblingWallCreate(struct EwramData_EntityData *entity)
  */
 void CrumblingWallUpdate(struct EwramData_EntityData *entity)
 {
-    u8 unused[16];
+    struct HitResult result;
     struct EwramData_EntityData *dust;
     struct EwramData_EntityData *piece;
     s32 i, j, r;

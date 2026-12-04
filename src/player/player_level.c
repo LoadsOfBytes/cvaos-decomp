@@ -38,6 +38,7 @@
 #include "constants/player_states.h"
 #include "constants/entity_states.h"
 #include "math_inline.h"
+#include "sprite_slot.h"
 
 /* States of JuliusCross (entity->state). */
 enum {
@@ -306,8 +307,7 @@ void LinkPartner_Update(struct EwramData_EntityData *entity)
 
     if (entity->animFrame != frame)
     {
-        u8 *index = &entity->spriteSlot;
-        u8 *sheet = gEwramData->objGfx[gEwramData->spriteSlots[*index].gfxEntry].source;
+        u8 *sheet = SpriteSlot_GetGfxSource(&entity->spriteSlot);
         void **tiles = (void **)(sheet + 4);
         s32 bank;
 
@@ -1194,7 +1194,8 @@ void JuliusGrandCross_Update(struct EwramData_EntityData *entity)
                 return;
             }
             entity->affineIndex = affineIndex;
-            entity->doubleSize = entity->affine = 1;
+            entity->affine = 1;
+            entity->doubleSize = 1;
 
             Hit_Enable(entity, 5, NULL, 0);
             entity->hit.flags |= HIT_NO_DAMAGE;
@@ -1522,7 +1523,8 @@ struct EwramData_EntityData* Whip_CreateChain(s32 x, s32 y, u8 *resource, struct
     chain->spriteLayer = 0xE;
     chain->ext.whipChain.active = 1;
     chain->ext.whipChain.settle = 0;
-    chain->roomActive = chain->scrollWithBg = 1;
+    chain->scrollWithBg = 1;
+    chain->roomActive = 1;
     return chain;
 }
 
@@ -1548,7 +1550,7 @@ struct EwramData_EntityData* Julius_CreateOverlaySprite(void)
  */
 void Entity_DeleteWithChild(struct EwramData_EntityData *entity)
 {
-    EntityDelete(entity->ext.raw.unk_4F8.unk_4F8_entity);
+    EntityDelete(ENTITY_OWNER(entity));
     EntityDelete(entity);
 }
 

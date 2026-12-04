@@ -233,8 +233,7 @@ void Zombie_UpdateEmergingWalkingSinking(struct EwramData_EntityData *entity)
         EntityDampVelocityX(entity, 4);
         previousX = entity->posX.whole;
         previousY = entity->posY.whole;
-        impact = Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8) & 3;
-        if (impact)
+        if (Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8) & 3)
         {
             BeginSinking(entity, previousX, previousY, 0);
             break;
@@ -244,7 +243,7 @@ void Zombie_UpdateEmergingWalkingSinking(struct EwramData_EntityData *entity)
                              (s16)(background->yPos.part16.integer + entity->posY.part16.integer));
         if (tile)
         {
-            BeginSinking(entity, previousX, previousY, impact);
+            BeginSinking(entity, previousX, previousY, 0);
             break;
         }
         if (entity->ext.zombie.timer-- <= 0)
@@ -377,8 +376,7 @@ void Zombie_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
     entity->hitFlashTimer = 8;
     {
         u16 hp = entity->hp;
-        damage <<= 16;
-        damage >>= 16;
+        damage = (s16)damage;
         entity->hp = hp - damage;
     }
     Entity_ShowDamage(entity, damage, 0);

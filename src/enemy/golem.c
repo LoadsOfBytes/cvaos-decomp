@@ -134,7 +134,7 @@ enum {
  */
 void EnemyGolemUpdate(struct EwramData_EntityData *entity)
 {
-    u8 unused[48];
+    struct HitResult results[3];
     struct HitBoxBits box;
     s32 *parts; /* GolemPart viewed as 8 words (needed for the addressing) */
 
@@ -206,7 +206,6 @@ void EnemyGolemCreate(struct EwramData_EntityData *entity)
     s32 *parts;
     const u8 *pose;
     const s32 *angles;
-    u8 frozen;
 
     memcpy(frames, sGolemFrames, sizeof(frames));
     memcpy(frames65, sGolemFrames65, sizeof(frames65));
@@ -319,8 +318,7 @@ void EnemyGolemCreate(struct EwramData_EntityData *entity)
         else if (index == 10)
             parts[index * 8 + 2] = angles[5];
     }
-    frozen = GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW;
-    if (frozen)
+    if (gEwramData->gameState.bestiaryPreview)
     {
         entity->state = GOLEM_STATE_BESTIARY_PREVIEW;
         if (entity->enemyId == ENEMY_ID_FLESH_GOLEM)
@@ -333,7 +331,7 @@ void EnemyGolemCreate(struct EwramData_EntityData *entity)
     Hit_Enable(entity, 8, Golem_DamagePlayerOnContact, Golem_OnDamaged);
     Golem_FaceTarget(entity);
     Entity_SnapToGround(entity);
-    entity->state = frozen;
+    entity->state = 0;
     if (entity->enemyId == ENEMY_ID_FLESH_GOLEM)
         entity->subState = GOLEM_MOVEMENT_IDLE;
     else

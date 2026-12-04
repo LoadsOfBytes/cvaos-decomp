@@ -31,6 +31,14 @@
 #include "soul_skill_inline.h"
 #include "constants/hit_flags.h"
 #include "constants/entity_states.h"
+#include "sprite_slot.h"
+
+/* Move a pixel coordinate by a collision push-out distance (signed 16-bit). */
+static inline void Pos_AddPush(u16 *pos, s32 push)
+{
+    s32 delta = (s16)push;
+    *pos += delta;
+}
 
 /* States of GhostSpirit (entity->state). */
 enum {
@@ -1300,7 +1308,6 @@ void SkillBlueCrowUse(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
     s32 dx, dy;
-    s32 angle;
 
     entity->roomActive = 1;
     switch (entity->state)
@@ -1702,10 +1709,7 @@ void SkillSlimeMoveAndBounce(struct EwramData_EntityData *entity)
         c = r;
         if (r != 0)
         {
-            u16 *px = &entity->posX.part16.integer;
-            s32 dx = (s16)c;
-
-            *px += dx;
+            Pos_AddPush(&entity->posX.part16.integer, c);
             if (wall == 0)
                 wall = 1;
         }
@@ -1716,10 +1720,7 @@ void SkillSlimeMoveAndBounce(struct EwramData_EntityData *entity)
         c = r;
         if (r != 0)
         {
-            u16 *px = &entity->posX.part16.integer;
-            s32 dx = (s16)c;
-
-            *px += dx;
+            Pos_AddPush(&entity->posX.part16.integer, c);
             if (wall == 0)
                 wall = 1;
         }
@@ -2068,8 +2069,7 @@ s32 Entity_IsOffscreenOrInactive(struct EwramData_EntityData *entity, s32 margin
  */
 void Entity_SetAttackBoxFromFrame(struct EwramData_EntityData *entity)
 {
-    u8 *spriteSlot = &entity->spriteSlot;
-    struct SpriteBox *boxes = gEwramData->spriteSlots[*spriteSlot].sheet->frames[entity->animFrame].boxes;
+    struct SpriteBox *boxes = SpriteSlot_GetSheet(&entity->spriteSlot)->frames[entity->animFrame].boxes;
 
     if (boxes != NULL)
     {

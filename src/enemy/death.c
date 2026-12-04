@@ -1149,7 +1149,7 @@ static inline s32 FixedToInt(s32 v)
  */
 void DeathRewardEffect_Update(struct EwramData_EntityData *entity)
 {
-    struct EwramData **ew = &gEwramData; /* address loaded before the switch */
+    struct EwramData *ewUnused = gEwramData; /* address loaded before the switch */
     u16 slot;
 
     switch (entity->state)
@@ -1165,7 +1165,7 @@ void DeathRewardEffect_Update(struct EwramData_EntityData *entity)
         if ((s16)slot < 0)
             goto delete;
     {
-        struct BgLayerState *camera = &(*ew)->bgInfo[1];
+        struct BgLayerState *camera = &gEwramData->bgInfo[1];
         entity->posX.part16.integer = 0x100 - camera->xPos.part16.integer;
         entity->posY.part16.integer = 0x80 - camera->yPos.part16.integer;
     }
@@ -2069,7 +2069,6 @@ s32 Death_UpdateDeath(struct EwramData_EntityData *entity)
 void EnemyDeathCreate(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *bg;
-    u8 frozen;
 
     if (entity->spawnParam0 != 0 && !gEwramData->gameState.bossRushMode
         && (gEwramData->gameState.bossEventFlags & BOSS_DEFEATED_DEATH))
@@ -2088,8 +2087,7 @@ void EnemyDeathCreate(struct EwramData_EntityData *entity)
     Anim_StartIndexed(entity, 1, 2, 1);
     Anim_Update(entity);
     Death_CreateHelper(entity, DeathOverlay_Update);
-    frozen = GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW;
-    if (frozen)
+    if (gEwramData->gameState.bestiaryPreview)
     {
         entity->state = DEATH_STATE_ANIM_ONLY;
         return;

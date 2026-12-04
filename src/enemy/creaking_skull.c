@@ -137,7 +137,7 @@ enum {
  */
 void EnemyCreakingSkullUpdate(struct EwramData_EntityData *entity)
 {
-    u8 unused[48];
+    struct HitResult results[3];
     struct HitBoxBits box;
     s32 *parts; /* EntityJointPart viewed as 12 words (needed for the addressing) */
 
@@ -202,8 +202,7 @@ void EnemyCreakingSkullCreate(struct EwramData_EntityData *entity)
     const u8 *pose;
     const s32 *angles;
     u8 *frames;
-    s32 frozen;
-    struct EwramData **ewram = &gEwramData;
+    struct EwramData *ew = gEwramData;
 
     memcpy(frames0, sCreakingSkullFrames0, sizeof(frames0));
     memcpy(frames1, sCreakingSkullFrames0, sizeof(frames1));
@@ -211,7 +210,7 @@ void EnemyCreakingSkullCreate(struct EwramData_EntityData *entity)
     memcpy(order, sCreakingSkullOrder, sizeof(order));
     memcpy(chain, sCreakingSkullChain, sizeof(chain));
 
-    if (entity->spawnParam0 != 0 && !(*ewram)->gameState.bossRushMode && ((*ewram)->gameState.bossEventFlags & BOSS_DEFEATED_CREAKING_SKULL))
+    if (entity->spawnParam0 != 0 && !gEwramData->gameState.bossRushMode && (gEwramData->gameState.bossEventFlags & BOSS_DEFEATED_CREAKING_SKULL))
     {
         EntityDelete(entity);
         return;
@@ -304,8 +303,7 @@ void EnemyCreakingSkullCreate(struct EwramData_EntityData *entity)
     CreakingSkull_AttachJointSetAngle(entity, 2, 1, 0, 0x1C0000);
     entity->timer = 1;
     CreakingSkull_InterpolateJointsInOrder(entity, chain);
-    frozen = (u8)(GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW);
-    if (frozen)
+    if ((u8)(gEwramData->gameState.bestiaryPreview))
     {
         entity->state = CREAKING_SKULL_STATE_BESTIARY_PREVIEW;
         entity->subState = 0x14;
@@ -315,7 +313,7 @@ void EnemyCreakingSkullCreate(struct EwramData_EntityData *entity)
     Hit_Enable(entity, 8, CreakingSkull_DamagePlayerOnContact, CreakingSkull_OnHit);
     CreakingSkull_FaceTarget(entity);
     Entity_SnapToGround(entity);
-    entity->state = frozen;
+    entity->state = 0;
     entity->subState = 0x14;
     entity->ext.joint.hurtMask = 0x106;
     switch (entity->enemyId)
@@ -1513,7 +1511,7 @@ void CreakingSkullPart_Update(struct EwramData_EntityData *entity)
             entity->ext.creakingSkullPart.angle += entity->ext.creakingSkullPart.spin;
         }
         if (parent->spawnParam0 == 0
-            && (u8)(entity->timer - 20) <= 20 && (entity->timer & 3) == 0)
+            && (entity->timer >= 20 && entity->timer <= 40) && (entity->timer & 3) == 0)
             Effect_SpawnRandom(entity->posX.whole, entity->posY.whole - 0x40000, 0x100000, 0x100000, entity->spriteLayer - 1);
         if ((u8)entity->ext.jointPart.index <= 2 || entity->ext.jointPart.index == 11)
             ObjAffine_Set(entity->ext.creakingSkullPart.angle, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
@@ -1546,7 +1544,7 @@ void CreakingSkullPart_Update(struct EwramData_EntityData *entity)
             }
         }
         if (parent->spawnParam0 == 0
-            && (u8)(entity->timer - 20) <= 20 && (entity->timer & 3) == 0)
+            && (entity->timer >= 20 && entity->timer <= 40) && (entity->timer & 3) == 0)
             Effect_SpawnRandom(entity->posX.whole, entity->posY.whole - 0x40000, 0x100000, 0x100000, entity->spriteLayer - 1);
         if ((s8)--entity->timer <= 0) entity->timer = 1;
         if (entity->subState == 2)

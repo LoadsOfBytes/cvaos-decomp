@@ -603,7 +603,7 @@ s32 BestiaryMenu_DrawDescription(s32 id, s32 mode)
  *   it), which global-alloc leaves without a register, so reload
  *   rematerialises the zero (movs r0, #0; cmp r0, rN).  The constant 1 and
  *   the tile `t` are set after the guard in that order.
- * - `z = i = 0;` after the switch keeps `i` referenced last, so CSE keeps it
+ * - `i = 0; z = 0;` after the switch keeps `i` as the first zero, so CSE keeps it
  *   as the head of the zero class: the case 1 guard compares i instead of j,
  *   j loses one reference and its priority drops below the constant 1
  *   (j in sl, 1 in sb).
@@ -616,8 +616,10 @@ s32 BestiaryMenu_DrawDescription(s32 id, s32 mode)
 
 static inline s32 IsSeen(s32 id)
 {
-    s32 v = gEwramData->playerStatus.enemyDefeatedFlags[id >> 5] & (1 << (id & 0x1F));
-    return (u32)(-v | v) >> 31;
+    s32 result = 0;
+    if (gEwramData->playerStatus.enemyDefeatedFlags[id >> 5] & (1 << (id & 0x1F)))
+        result = 1;
+    return result;
 }
 
 /**
@@ -752,7 +754,8 @@ void BestiaryMenu_DrawList(struct EwramData_EntityData *page)
         HudMap_WriteTilesWide(0x1A, 0x11, 0xF3EE, 1);
         HudMap_WriteTilesWide(0x1B, 0x11, 0xF3EF, 1);
     }
-    z = i = 0;
+    i = 0;
+    z = 0;
     Text8_SetRegion(0x15, 0xE, 0x12, 1);
     Text8_ClearRegion();
     Text8_SetPixelCursor(0x80, 0xE);
@@ -795,8 +798,10 @@ void BestiaryMenu_DrawList(struct EwramData_EntityData *page)
  */
 s32 Bestiary_IsEnemyDefeated(s32 id)
 {
-    s32 bit = gEwramData->playerStatus.enemyDefeatedFlags[id >> 5] & (1 << (id & 0x1F));
-    return (u32)(-bit | bit) >> 31; /* bit != 0 */
+    s32 result = 0;
+    if (gEwramData->playerStatus.enemyDefeatedFlags[id >> 5] & (1 << (id & 0x1F)))
+        result = 1;
+    return result;
 }
 
 /**

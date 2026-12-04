@@ -87,4 +87,31 @@ void Window1_SetCircle(s16 centerX, s16 centerY, s16 radius);
 void Window1_EnableHBlank(void);
 void Window1_Disable(void);
 
+/* Room coordinate of a screen coordinate (pass &entity->posX.part16.integer):
+ * add the scroll of background layer 1. */
+static inline u16 ScreenToRoomX(const u16 *screenX)
+{
+    struct BgLayerState *bg = &gEwramData->bgInfo[1];
+    return *screenX + bg->xPos.part16.integer;
+}
+
+static inline u16 ScreenToRoomY(const u16 *screenY)
+{
+    struct BgLayerState *bg = &gEwramData->bgInfo[1];
+    return *screenY + bg->yPos.part16.integer;
+}
+
+/* Screen coordinate of a room coordinate: subtract the scroll of background layer 1. */
+static inline u16 RoomToScreenX(const u16 *roomX)
+{
+    struct BgLayerState *bg = &gEwramData->bgInfo[1];
+    return *roomX - bg->xPos.part16.integer;
+}
+
+static inline u16 RoomToScreenY(const u16 *roomY)
+{
+    struct BgLayerState *bg = &gEwramData->bgInfo[1];
+    return *roomY - bg->yPos.part16.integer;
+}
+
 #endif /* BG_AND_COLLISION_H */

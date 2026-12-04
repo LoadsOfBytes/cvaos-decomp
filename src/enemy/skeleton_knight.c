@@ -17,6 +17,7 @@
 #include "entity_motion.h"
 #include "hitbox.h"
 #include "constants/songs.h"
+#include "entity_hit.h"
 
 u8 SkeletonKnight_LoadGraphics(struct EwramData_EntityData *entity);
 void SkeletonKnight_DamagePlayerOnContact(struct EwramData_EntityData *entity);
@@ -78,9 +79,7 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
 {
     s32 state = entity->subState;
     s32 res;
-    s32 found;
     s32 m;
-    s32 found2;
 
     switch (state)
     {
@@ -107,8 +106,7 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
         res = Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
         if (!(res & 4))
             break;
-        found = Target_IsInRect((s16)(entity->posX.part16.integer - 0x28), (s16)(entity->posY.part16.integer - 0x28), 0x50, 0x50);
-        if (found)
+        if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x28), (s16)(entity->posY.part16.integer - 0x28), 0x50, 0x50))
         {
             if ((RandomNumberGenerator() & 0x7F) <= 0x40)
             {
@@ -124,12 +122,11 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
             entity->accelY.whole = 0x2800;
             break;
         }
-        found2 = Entity_ClampXToRoom(entity, 1);
-        if (found2)
+        if (Entity_ClampXToRoom(entity, 1))
         {
             entity->flipX = Entity_IsTargetRight(entity);
             entity->subState = SKELETON_KNIGHT_WALK_RETREAT;
-            entity->timer = found;
+            entity->timer = 0;
             entity->velY.whole = 0x10000;
             entity->accelY.whole = 0x2800;
             break;
@@ -137,7 +134,7 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
         if (EntityIsOutsideScreen(entity, 4))
         {
             Anim_StartIndexed(entity, 0, 0, 1);
-            entity->subState = found2;
+            entity->subState = 0;
         }
         break;
     case SKELETON_KNIGHT_WALK_RETREAT:
@@ -291,7 +288,7 @@ void SkeletonKnight_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  */
 void EnemySkeletonKnightUpdate(struct EwramData_EntityData *entity)
 {
-    u32 collision[4];
+    struct HitResult result;
 
     if (Enemy_PreUpdate(entity))
         return;

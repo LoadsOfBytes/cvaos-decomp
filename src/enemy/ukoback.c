@@ -678,9 +678,11 @@ void EnemyNemesisUpdate(struct EwramData_EntityData *entity)
         Hit_CheckWithPlayer(&result, entity);
 }
 
-/* (u8)(t % 3) != 0 (hidden on two of three frames), written so that agbcc
- * emits `negs` + `lsrs #31` like the original. */
-#define IS_BLINK_FRAME(t) (-(s32)(u8)((t) % 3) < 0)
+/* Hidden on two of three frames. */
+static inline u8 Blink(u8 timer)
+{
+    return timer % 3 != 0;
+}
 
 /**
  * @brief Hide the entity and partner until the proximity check succeeds, then
@@ -713,8 +715,8 @@ void Nemesis_UpdateAppearance(struct EwramData_EntityData *entity)
             entity->subState++;
             break;
         case 2:
-            entity->hidden = IS_BLINK_FRAME(entity->timer);
-            other->hidden = IS_BLINK_FRAME(entity->timer);
+            entity->hidden = Blink(entity->timer);
+            other->hidden = Blink(entity->timer);
             entity->objMode = 1;
             if (entity->timer++ > 40)
             {
@@ -734,7 +736,7 @@ void Nemesis_UpdateAppearance(struct EwramData_EntityData *entity)
             }
             break;
         case 4:
-            other->hidden = IS_BLINK_FRAME(entity->timer);
+            other->hidden = Blink(entity->timer);
             if (entity->timer++ > 40)
             {
                 other->hidden = 1;

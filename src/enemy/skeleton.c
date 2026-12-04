@@ -843,8 +843,7 @@ void Skeleton_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
     s32 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)attacker, hit, Player_CalculateAttackPower(hit[2]));
 
     u16 hp = entity->hp; // HP, loaded first
-    damage <<= 16;
-    damage >>= 16;
+    damage = (s16)damage;
     entity->hp = hp - damage;
     Entity_ShowDamage(entity, (s16)damage, 0);
     entity->hitFlashTimer = 8;

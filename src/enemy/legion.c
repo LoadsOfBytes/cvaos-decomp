@@ -203,7 +203,6 @@ void EnemyLegionCreate(struct EwramData_EntityData *entity)
     u32 box = HITBOX(-16, -16, 32, 32);
     struct LegionData *data;
     u16 palette;
-    u8 frozen;
 
     if (entity->spawnParam0 != 0 && !gEwramData->gameState.bossRushMode
         && (gEwramData->gameState.bossEventFlags & BOSS_DEFEATED_LEGION))
@@ -247,8 +246,7 @@ void EnemyLegionCreate(struct EwramData_EntityData *entity)
         { EntityDelete(entity); return; }
     if (!Legion_CreateCorePart(entity, -0x180000, -0x180000, 0))
         { EntityDelete(entity); return; }
-    frozen = GAME_STATE_BYTE_8E(gEwramData) & GAME_STATE_BESTIARY_PREVIEW;
-    if (frozen)
+    if (gEwramData->gameState.bestiaryPreview)
     {
         entity->state = LEGION_STATE_PREVIEW;
         return;
@@ -319,7 +317,6 @@ struct LegionState {
     struct LegionShell shells[3];
 };
 
-#define DIR (*(u8 *)&entity->ext.legion.circleSide)
 
 void Legion_UpdateCircle(struct EwramData_EntityData *entity)
 {
@@ -360,7 +357,7 @@ void Legion_UpdateCircle(struct EwramData_EntityData *entity)
     case 2:
         if (entity->ext.legion.circleDir == 1)
         {
-            switch (DIR)
+            switch (entity->ext.legion.circleSide)
             {
             case 0:
                 entity->accelX.whole = -0x800;
@@ -370,7 +367,7 @@ void Legion_UpdateCircle(struct EwramData_EntityData *entity)
                 if (data->roomX <= 0x700000)
                 {
                     data->roomX = 0x700000;
-                    DIR = 1;
+                    entity->ext.legion.circleSide = 1;
                 }
                 break;
             case 1:
@@ -381,7 +378,7 @@ void Legion_UpdateCircle(struct EwramData_EntityData *entity)
                 if (data->roomY <= 0x700000)
                 {
                     data->roomY = 0x700000;
-                    DIR = 2;
+                    entity->ext.legion.circleSide = 2;
                 }
                 break;
             case 2:
@@ -392,7 +389,7 @@ void Legion_UpdateCircle(struct EwramData_EntityData *entity)
                 if (data->roomX > 0x18FFFFF)
                 {
                     data->roomX = 0x1900000;
-                    DIR = 3;
+                    entity->ext.legion.circleSide = 3;
                 }
                 break;
             case 3:
@@ -403,14 +400,14 @@ void Legion_UpdateCircle(struct EwramData_EntityData *entity)
                 if (data->roomY > 0x18FFFFF)
                 {
                     data->roomY = 0x1900000;
-                    DIR = 0;
+                    entity->ext.legion.circleSide = 0;
                 }
                 break;
             }
         }
         else
         {
-            switch (DIR)
+            switch (entity->ext.legion.circleSide)
             {
             case 0:
                 entity->accelX.whole = 0x800;
@@ -420,7 +417,7 @@ void Legion_UpdateCircle(struct EwramData_EntityData *entity)
                 if (data->roomX > 0x18FFFFF)
                 {
                     data->roomX = 0x1900000;
-                    DIR = 3;
+                    entity->ext.legion.circleSide = 3;
                 }
                 break;
             case 1:
@@ -431,7 +428,7 @@ void Legion_UpdateCircle(struct EwramData_EntityData *entity)
                 if (data->roomY > 0x18FFFFF)
                 {
                     data->roomY = 0x1900000;
-                    DIR = 0;
+                    entity->ext.legion.circleSide = 0;
                 }
                 break;
             case 2:
@@ -442,7 +439,7 @@ void Legion_UpdateCircle(struct EwramData_EntityData *entity)
                 if (data->roomX <= 0x700000)
                 {
                     data->roomX = 0x700000;
-                    DIR = 1;
+                    entity->ext.legion.circleSide = 1;
                 }
                 break;
             case 3:
@@ -453,7 +450,7 @@ void Legion_UpdateCircle(struct EwramData_EntityData *entity)
                 if (data->roomY <= 0x700000)
                 {
                     data->roomY = 0x700000;
-                    DIR = 2;
+                    entity->ext.legion.circleSide = 2;
                 }
                 break;
             }
@@ -463,7 +460,7 @@ void Legion_UpdateCircle(struct EwramData_EntityData *entity)
             entity->ext.legion.retargetTimer = (RandomNumberGenerator() % 64) + 0x3C;
             dir = Legion_GetPathEdge(Target_GetX(entity) + bg->xPos.whole,
                                Target_GetY(entity) + bg->yPos.whole + -0x300000, 0x300000);
-            switch (DIR)
+            switch (entity->ext.legion.circleSide)
             {
             case 0:
                 if (dir == 1)
@@ -664,11 +661,11 @@ void Legion_UpdateCircle(struct EwramData_EntityData *entity)
                 {
                     /* the spawned-flag test reuses dir (its own callee-saved register) */
                     if (i == 0)
-                        dir = *(u8 *)&entity->ext.legion.flags & 8;
+                        dir = entity->ext.legion.flags & 8;
                     else if (i == 1)
-                        dir = *(u8 *)&entity->ext.legion.flags & 0x10;
+                        dir = entity->ext.legion.flags & 0x10;
                     else
-                        dir = *(u8 *)&entity->ext.legion.flags & 0x20;
+                        dir = entity->ext.legion.flags & 0x20;
                     if (dir && shell->timer != 0 && --shell->timer == 0)
                     {
                         shell->state = LEGION_SHELL_STATE_ATTACK;
@@ -865,7 +862,7 @@ void Legion_UpdateBounce(struct EwramData_EntityData *entity)
             entity->posX.whole = data->roomX - bg->xPos.whole;
             entity->posY.whole = data->roomY - bg->yPos.whole;
             r = Legion_GetPathEdge(entity->posX.whole + bg->xPos.whole, entity->posY.whole + bg->yPos.whole, 0x300000);
-            DIR = r;
+            entity->ext.legion.circleSide = r;
             dir = (u8)r;
             if (dir == 0)
             {
@@ -984,7 +981,7 @@ void Legion_UpdateDeath(struct EwramData_EntityData *entity)
             PlaySong(SE_ENEMY_DEATH);
         }
         ANIM(0xAC);
-        *(u8 *)&entity->ext.legion.flags &= 0xFB;
+        entity->ext.legion.flags &= 0xFB;
         ObjAffine_Free(entity->affineIndex);
         entity->affine = 0;
         DEBRIS(0x33)
@@ -1238,8 +1235,7 @@ void Legion_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
     entity->hitFlashTimer = 8;
     {
         u16 hp = entity->hp;
-        damage <<= 16;
-        damage >>= 16;
+        damage = (s16)damage;
         entity->hp = hp - damage;
     }
     Entity_ShowDamage(entity, (s16)damage, 0);
@@ -2235,7 +2231,7 @@ void LegionShellPart_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *owner = entity->ext.legionPart.owner;
     struct EwramData_EntityData *center = entity->ext.legionShell.center;
-    u8 unused[0x10];
+    struct HitResult result;
     struct ShellRadii radii = sLegionShellRadii;
     struct LegionState *data = (struct LegionState *)owner->ext.legion.data.value;
     s32 k = (s8)entity->ext.legionShell.index * 6 + 10;

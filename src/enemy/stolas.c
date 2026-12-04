@@ -570,7 +570,7 @@ void Stolas_UpdateAttack(struct EwramData_EntityData *entity)
                 child->enemyId = type;
                 child->drawFunc = Sprite_DrawEntity;
                 {
-                    struct EntityTemplate *template = &sEnemyData[type];
+                    const struct EntityTemplate *template = &sEnemyData[type];
                     child->updateFunc = template->updateFunc;
                     template->createFunc(child);
                 }

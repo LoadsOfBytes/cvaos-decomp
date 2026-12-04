@@ -112,7 +112,7 @@ enum {
     BELMONT_SUBWEAPON_STATE_BURN = 3,
 };
 
-/* States of BelmontSceneObject (entity->state). */
+/* States of a Belmont scene object (entity->state). */
 enum {
     BELMONT_SCENE_OBJECT_STATE_DONE = 127,
 };
@@ -182,7 +182,7 @@ void EnemyBelmontCreate(struct EwramData_EntityData *entity)
  */
 void Belmont_CreateSceneObject(struct EwramData_EntityData *entity, s32 index)
 {
-    struct BelmontSceneObject *info = &sBelmontSceneObjects[index];
+    const struct RoomEntityRecord *info = &sBelmontSceneObjects[index];
     if (entity->ext.belmont.flags & BELMONT_FLAG_SCENE_OBJECTS)
     {
         struct EwramData_EntityData *object = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EntityUpdateNothing);
@@ -208,14 +208,14 @@ void Belmont_CreateSceneObject(struct EwramData_EntityData *entity, s32 index)
                 facing = 1;
             object->flipX = facing;
             object->scrollWithBg = 1;
-            object->spawnParam0 = info->param1;
-            object->spawnParam1 = info->param2;
-            object->spawnIndex = info->event;
-            object->enemyId = info->kind;
+            object->spawnParam0 = info->spawnParam0;
+            object->spawnParam1 = info->spawnParam1;
+            object->spawnIndex = info->spawnIndex;
+            object->enemyId = info->entityId;
             object->drawFunc = Sprite_DrawEntity;
             object->updateFunc = EventSceneControllerUpdate;
             EventSceneControllerCreate(object);
-            gEwramData->gameState.roomEntitySpawn.spawnedFlags[info->event >> 5] |= 1 << (info->event & 31);
+            gEwramData->gameState.roomEntitySpawn.spawnedFlags[info->spawnIndex >> 5] |= 1 << (info->spawnIndex & 31);
         }
     }
 }
@@ -574,7 +574,7 @@ void Belmont_UpdateMeleeAttack(struct EwramData_EntityData *entity)
     case 1:
         if (entity->animStep == 4)
         {
-            u16 *songs = sBelmontMeleeSounds;
+            const u16 *songs = sBelmontMeleeSounds;
             PlaySong(songs[RandomNumberGenerator() % 2]);
         }
         if (entity->animStep == 8)
@@ -1143,7 +1143,7 @@ void Belmont_UpdatePoweredPhase(struct EwramData_EntityData *entity)
         entity->stage = state;
         weapon = &gEwramData->entityData[entity->ext.belmontWeapon.index];
         if (weapon->enemyId == entity->enemyId && weapon)
-            Player_RegisterSolidObject(weapon, sBelmontWeaponSolidCallbacks);
+            Player_RegisterSolidObject(weapon, &sBelmontWeaponSolidCallbacks);
         break;
     case 1:
         if (entity->stage == 0)

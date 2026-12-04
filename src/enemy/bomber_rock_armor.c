@@ -132,7 +132,7 @@ void BomberArmorBomb_Update(struct EwramData_EntityData *entity)
             }
         }
         entity->timer++;
-        result = Entity_Walk(entity, entity->ext.bomberArmorBomb.speed, (void *)sBomberArmorBombWalkProfile, 2);
+        result = Entity_Walk(entity, entity->ext.bomberArmorBomb.speed, sBomberArmorBombWalkProfile, 2);
         if (result & 3)
             entity->ext.bomberArmorBomb.speed = -(s32)entity->ext.bomberArmorBomb.speed / 2;
         if (result & 8)
@@ -266,7 +266,7 @@ void RockArmorRock_Update(struct EwramData_EntityData *entity)
         entity->scrollWithBg = 1;
         entity->state = ROCK_ARMOR_ROCK_STATE_FLY;
     case ROCK_ARMOR_ROCK_STATE_FLY:
-        if (Entity_Walk(entity, entity->ext.rockArmorRock.speed, (void *)sBomberArmorBombWalkProfile, 2))
+        if (Entity_Walk(entity, entity->ext.rockArmorRock.speed, sBomberArmorBombWalkProfile, 2))
             entity->state = ROCK_ARMOR_ROCK_STATE_BREAK;
         break;
     case ROCK_ARMOR_ROCK_STATE_BREAK:

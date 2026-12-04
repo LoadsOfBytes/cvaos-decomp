@@ -219,7 +219,7 @@ void EventSceneEndingOrbitFragment_Update(struct EwramData_EntityData *entity)
  */
 void EventSceneEnding_SpawnOrbitFragments(struct EwramData_EntityData *owner)
 {
-    struct TimedFragment *item=sEventSceneEndingTimedFragments;
+    const struct TimedFragment *item=sEventSceneEndingTimedFragments;
     s32 index;
     for(index=0;index<9;index++,item++)
     {

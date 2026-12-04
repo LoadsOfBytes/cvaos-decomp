@@ -44,8 +44,7 @@
 #include "constants/entity_states.h"
 #include "sprite_slot.h"
 
-extern EntityFunc sWeaponAttackUpdateFuncs[];
-extern struct WeaponInfo sWeaponInfo[];
+extern const EntityFunc sWeaponAttackUpdateFuncs[];
 
 /* States of GunCasing (entity->state). */
 enum {
@@ -941,7 +940,7 @@ void Player_ConsumeMP(s32 amount)
  * its collision-callback table in callbacks and return 1; otherwise
  * return 0. Player world collision consults this object.
  */
-s32 Player_RegisterSolidObject(struct EwramData_EntityData *entity, void *callbackTable)
+s32 Player_RegisterSolidObject(struct EwramData_EntityData *entity, const struct SolidObjectCallbackStorage *callbackTable)
 {
     if (gEwramData->playerState.solidObject == NULL)
     {
@@ -1070,7 +1069,7 @@ void WeaponMelee_Update(struct EwramData_EntityData *entity)
     s32 index;
     struct EwramData_EntityData *owner;
     struct EwramData_EntityData *spawner;
-    struct WeaponInfo *attackerInfo;
+    const struct WeaponInfo *attackerInfo;
     u32 paletteSlot;
     u8 frame;
     u8 *ownerSlot;
@@ -1193,13 +1192,13 @@ void WeaponMelee_Update(struct EwramData_EntityData *entity)
  */
 void WeaponHeavy_Update(struct EwramData_EntityData *entity)
 {
-    struct WeaponInfo *info;
+    const struct WeaponInfo *info;
     s32 gfx;
     s32 type;
     s32 index;
     struct EwramData_EntityData *owner;
     struct EwramData_EntityData *spawner;
-    struct WeaponInfo *attackerInfo;
+    const struct WeaponInfo *attackerInfo;
     u16 affineIndex;
     u16 step;
     u32 offsetX;
@@ -1467,8 +1466,8 @@ void WeaponGun_Update(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *owner;
     struct EwramData_EntityData *child;
     struct EwramData_EntityData *spawner;
-    struct WeaponInfo *info;
-    struct WeaponInfo *attackerInfo;
+    const struct WeaponInfo *info;
+    const struct WeaponInfo *attackerInfo;
     s16 roomY;
     s16 roomX;
     s32 paletteSlot;
@@ -1641,7 +1640,7 @@ void WeaponValmanway_Update(struct EwramData_EntityData *entity)
     s32 type;
     s32 index;
     struct EwramData_EntityData *owner;
-    struct WeaponInfo *attackerInfo;
+    const struct WeaponInfo *attackerInfo;
     s32 paletteSlot;
     u8 frame;
     u8 *ownerSlot;
@@ -1765,7 +1764,7 @@ void WeaponValmanway_Update(struct EwramData_EntityData *entity)
  */
 struct EwramData_EntityData* Weapon_CreateAttackEntity(struct EwramData_EntityData *entity)
 {
-    struct WeaponInfo *attackerInfo;
+    const struct WeaponInfo *attackerInfo;
 
     attackerInfo = Weapon_GetAttackerInfo(entity->ext.player.weaponSlot);
     if (attackerInfo == NULL)
@@ -1861,7 +1860,7 @@ struct EwramData_EntityData* Julius_CreateWhipAttackEntity(struct EwramData_Enti
     return gEwramData->playerState.weaponEntities[entity->ext.player.weaponSlot];
 }
 
-static inline struct WeaponInfo *Weapon_GetInfoInline(s32 equippedWeapon)
+static inline const struct WeaponInfo *Weapon_GetInfoInline(s32 equippedWeapon)
 {
     if (equippedWeapon != 0xFF)
     {
@@ -1874,7 +1873,7 @@ static inline struct WeaponInfo *Weapon_GetInfoInline(s32 equippedWeapon)
  * @brief Return the weapon table entry for id, or the bare-hand entry
  * sUnarmedWeaponInfo for 0xFF.
  */
-struct WeaponInfo* Weapon_GetInfo(u8 weaponId)
+const struct WeaponInfo * Weapon_GetInfo(u8 weaponId)
 {
     if (weaponId != 0xFF)
     {
@@ -1886,7 +1885,7 @@ struct WeaponInfo* Weapon_GetInfo(u8 weaponId)
 /**
  * @brief Return Weapon_GetInfo of the equipped weapon.
  */
-struct WeaponInfo* Weapon_GetEquippedInfo(void)
+const struct WeaponInfo * Weapon_GetEquippedInfo(void)
 {
     return Weapon_GetInfoInline(gEwramData->playerStatus.equippedWeapon);
 }
@@ -1895,7 +1894,7 @@ struct WeaponInfo* Weapon_GetEquippedInfo(void)
  * @brief Return the weapon info for attacker slot 0 (equipped weapon) or
  * slot 1, the link play partner (linkPartnerWeapon).
  */
-struct WeaponInfo* Weapon_GetAttackerInfo(s32 slot)
+const struct WeaponInfo * Weapon_GetAttackerInfo(s32 slot)
 {
     if (slot == 0)
     {
@@ -1912,7 +1911,7 @@ struct WeaponInfo* Weapon_GetAttackerInfo(s32 slot)
  */
 u8 Weapon_GetPlayerAttackAnim(s32 attackType)
 {
-    struct WeaponInfo *attackerInfo;
+    const struct WeaponInfo *attackerInfo;
     u8 *anims;
 
     attackerInfo = Weapon_GetInfoInline(gEwramData->playerStatus.equippedWeapon);
@@ -1939,7 +1938,7 @@ u8 Weapon_GetPlayerAttackAnim(s32 attackType)
  */
 s32 Weapon_KeepsAttackOnLanding(void)
 {
-    struct WeaponInfo *attackerInfo;
+    const struct WeaponInfo *attackerInfo;
 
     attackerInfo = Weapon_GetInfoInline(gEwramData->playerStatus.equippedWeapon);
     if (attackerInfo != NULL)
@@ -2316,7 +2315,7 @@ void Skill_EvilButcher_Ripper_Use(struct EwramData_EntityData *entity)
     s32 push;
     struct EwramData_EntityData *anchor;
     struct EwramData_EntityData *owner;
-    struct BladeSoulVariant *info;
+    const struct BladeSoulVariant *info;
     u16 affineIndex;
     s16 roomY;
     s16 roomX;

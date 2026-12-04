@@ -130,7 +130,7 @@ void BossRushResult_Draw(struct EwramData_EntityData *entity)
  * else item 1. */
 static inline s32 BossRush_SelectReward(u32 value)
 {
-    struct BossRushReward *reward;
+    const struct BossRushReward *reward;
     s32 i;
 
     for (reward = sBossRushRewards, i = 0; i <= 2; i++, reward++)

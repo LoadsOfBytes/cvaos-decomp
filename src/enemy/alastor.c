@@ -624,8 +624,8 @@ void Alastor_UpdateRushAttack(struct EwramData_EntityData *entity)
  */
 void Alastor_UpdatePatternAttack(struct EwramData_EntityData *entity)
 {
-    s16(*segments)[4] = sAlastorAttackSegments;
-    s16 *segment = segments[entity->ext.alastorPattern.step];
+    const s16(*segments)[4] = sAlastorAttackSegments;
+    const s16 *segment = segments[entity->ext.alastorPattern.step];
     switch (entity->subState)
     {
     case ALASTOR_PATTERN_START:

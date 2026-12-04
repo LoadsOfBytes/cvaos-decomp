@@ -3,6 +3,7 @@
  */
 #include "structs/ewram.h"
 #include "core.h"
+#include "constants/item_categories.h"
 #include "graphics.h"
 #include "gameplay.h"
 #include "hitbox.h"
@@ -55,11 +56,11 @@ static inline s32 Item_GetTypeByGlobalId(s32 globalId)
         return 0;
     globalId--;
     if (globalId <= 0x1F)
-        type = 2;
+        type = ITEM_CATEGORY_CONSUMABLE;
     else if (globalId <= 0x5A)
-        type = 3;
+        type = ITEM_CATEGORY_WEAPON;
     else if (globalId <= 0x87)
-        type = 4;
+        type = ITEM_CATEGORY_ARMOR;
     return type;
 }
 
@@ -314,7 +315,7 @@ struct EwramData_EntityData *Pickup_CreateGold(s32 x, s32 y, s32 index)
     struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Pickup_Update);
     if (entity != NULL)
     {
-        struct GoldDrop *info = &sGoldDrops[index];
+        const struct GoldDrop *info = &sGoldDrops[index];
         s32 graphics;
         entity->spriteLayer = 9;
         graphics = ObjGfx_Find(sCommonObjectGfx);

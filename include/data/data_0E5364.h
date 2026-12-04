@@ -6,7 +6,7 @@
 #include "types.h"
 
 /* Spawn spots of EventScenePrologueBattle_SpawnPartsA: room x and flags for EventScenePrologueBattle_SpawnRisingPart. */
-struct Unk_081187AC {
+struct PrologueBattleSpot {
     s32 x;
     s32 flags;
 };
@@ -25,7 +25,7 @@ struct EffectSequence { struct EffectStep steps[5]; };
 
 struct BestiaryUnusedWords
 {
-    s32 unk[4];
+    s32 values[4]; /* copied by BestiaryMenu_DrawList, never read */
 };
 
 struct FourBoxes { u32 box[4]; };
@@ -111,18 +111,18 @@ extern u8 sTextBgPalette[];
 extern const s32 sHudMapTiles[3];
 extern const s32 sHudMapPalettes[3];
 extern const struct BestiaryUnusedWords sBestiaryUnusedWords;
-extern u8 sTriggerZoneSolidCallbacks[];
-extern u8 sRoomDecorationVariant0AnimScript0[];
-extern u8 sRoomDecorationVariant0AnimScript1[];
-extern u8 sRoomDecorationVariant0AnimScript2[];
-extern u8 sRollerVariant1SolidCallbacks[];
+extern const struct SolidObjectCallbackStorage sTriggerZoneSolidCallbacks;
+extern const u8 sRoomDecorationVariant0AnimScript0[];
+extern const u8 sRoomDecorationVariant0AnimScript1[];
+extern const u8 sRoomDecorationVariant0AnimScript2[];
+extern const struct SolidObjectCallbackStorage sRollerVariant1SolidCallbacks;
 extern const s16 sElevatorFloorY[];
-extern u8 sElevatorSolidCallbacks[];
+extern const struct SolidObjectCallbackStorage sElevatorSolidCallbacks;
 extern const u16 sElevatorXs[];
 extern const u16 sElevatorYs[];
-extern u16 sConveyorSwitchColors[];
-extern struct FourBoxes sVerticalPlatformBoxes;
-extern struct FourBoxes sHorizontalPlatformBoxes;
+extern const u16 sConveyorSwitchColors[];
+extern const struct FourBoxes sVerticalPlatformBoxes;
+extern const struct FourBoxes sHorizontalPlatformBoxes;
 /* Start x / y of object 0x2F per variant (spawnParam0). */
 extern const u16 sJuliusArenaPropXs[3];
 extern const u16 sJuliusArenaPropYs[3];
@@ -131,21 +131,21 @@ extern const u16 sJuliusArenaDebrisYs[4];
 extern const u16 sJuliusArenaDebrisAnims[4];
 extern const struct JuliusArenaDebrisWords sJuliusArenaDebrisValues;
 extern const struct CrumblingPlatformBoxes sCrumblingPlatformBoxes;
-extern u8 sRotatingPlatformSolidCallbacks[];
+extern const struct SolidObjectCallbackStorage sRotatingPlatformSolidCallbacks;
 /* Object 0x36 per variant: { rotation speed * 2 / scale step, rotation speed }. */
 extern const s16 sRotatingPlatformShapes[9][2];
 extern struct ObjectTableGraphics sObjectTableGraphics[12];
-extern const struct Unk_081187AC sEventScenePrologueBattleSpotsA[5];
-extern const struct Unk_081187AC sEventScenePrologueBattleSpotsB[2];
-extern u8 sEventSceneSomaAwakensPeriods[];
+extern const struct PrologueBattleSpot sEventScenePrologueBattleSpotsA[5];
+extern const struct PrologueBattleSpot sEventScenePrologueBattleSpotsB[2];
+extern const u8 sEventSceneSomaAwakensPeriods[];
 extern u8 sEventSceneJuliusBattleStartGfx[];
-extern struct FragmentFrames sEventSceneEndingFragmentFrames;
-extern struct BurstFrames sEventSceneEndingBurstFrames;
-extern struct BurstAnimations sEventSceneEndingBurstAnimations;
-extern struct BurstPosition sEventSceneEndingBurstPositions[15];
-extern struct EffectStep sEventSceneEndingEmitterBSteps[];
-extern struct EffectSequence sEventSceneEndingEmitterCSequence;
-extern struct EffectStep sEventSceneEndingEmitterDSteps[];
-extern struct EffectSequence sEventSceneEndingEmitterESequence;
+extern const struct FragmentFrames sEventSceneEndingFragmentFrames;
+extern const struct BurstFrames sEventSceneEndingBurstFrames;
+extern const struct BurstAnimations sEventSceneEndingBurstAnimations;
+extern const struct BurstPosition sEventSceneEndingBurstPositions[15];
+extern const struct EffectStep sEventSceneEndingEmitterBSteps[];
+extern const struct EffectSequence sEventSceneEndingEmitterCSequence;
+extern const struct EffectStep sEventSceneEndingEmitterDSteps[];
+extern const struct EffectSequence sEventSceneEndingEmitterESequence;
 
 #endif /* DATA_0E5364_H */

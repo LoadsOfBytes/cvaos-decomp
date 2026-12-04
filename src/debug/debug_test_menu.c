@@ -65,9 +65,13 @@ struct DebugTestMenuMenuEntry sDebugTestMenuMenuEntries[] = {
 
 const u8 pad_080e1f72[] = {0, 0};
 
-const u8 sDebugPlatformCallbacks[24] = {
-    0x01, 0x00, 0x00, 0x00, 0xF1, 0x20, 0x02, 0x08, 0xB9, 0x57, 0x03, 0x08, 0xF1, 0x20, 0x02, 0x08, 
-    0xF1, 0x20, 0x02, 0x08, 0x6D, 0x63, 0x03, 0x08, 
+const struct SolidObjectCallbackStorage sDebugPlatformCallbacks = {
+    .flags = 1,
+    .ceilingCorrection = SolidObject_NoCorrection,
+    .floorCorrection = DebugPlatform_FloorCorrection,
+    .wallRightCorrection = SolidObject_NoCorrection,
+    .wallLeftCorrection = SolidObject_NoCorrection,
+    .push = DebugPlatform_GetCarryVelocity,
 };
 
 extern const u16 sEnemyNameTextIds[];

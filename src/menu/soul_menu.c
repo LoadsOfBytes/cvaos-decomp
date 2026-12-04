@@ -24,6 +24,7 @@
 #include "text12.h"
 #include "data/data_118B48.h"
 #include "red_soul_skills_shared.h"
+#include "data/data_0E0B68.h"
 #include "constants/songs.h"
 
 extern s32 MenuGrid_MoveCursor(struct EwramData_EntityData *entity, u16 input);
@@ -36,8 +37,6 @@ void SoulMenu_ShowSelection(struct EwramData_EntityData *entity);
 void SoulMenu_CountList(struct EwramData_EntityData *entity, s32 kind);
 void SoulMenu_DrawCategoryIcon(struct EwramData_EntityData *entity);
 
-struct Tbl12 { u8 pad[4]; u8 value; s8 row; u8 pad2[6]; };
-extern const struct Tbl12 sBlueSoulInfo[];
 
 /* entity->subState of SoulMenu_Update */
 enum {
@@ -1272,8 +1271,8 @@ void SoulMenu_DrawEquippedSoulValue(struct SoulMenu *menu)
             skip = 1;
         else
         {
-            value = sBlueSoulInfo[equip->equippedBlueSoul].value;
-            row = sBlueSoulInfo[equip->equippedBlueSoul].row >> 1;
+            value = sBlueSoulInfo[equip->equippedBlueSoul].mpPerSecond;
+            row = sBlueSoulInfo[equip->equippedBlueSoul].activationFlags >> 1;
             FillRow((u16 *)(BG_SCREEN_ADDR(28) + 0x442), 0x33BB);
             {
                 u16 *dst = (u16 *)(BG_SCREEN_ADDR(28) + 0x482);
@@ -1321,8 +1320,8 @@ void SoulMenu_DrawSelectedSoulValue(struct SoulMenu *menu)
         HudMap_ClearTiles(1, 0x12, 4);
         break;
     case 1:
-        value = sBlueSoulInfo[menu->selected].value;
-        row = sBlueSoulInfo[menu->selected].row >> 1;
+        value = sBlueSoulInfo[menu->selected].mpPerSecond;
+        row = sBlueSoulInfo[menu->selected].activationFlags >> 1;
         FillRow((u16 *)(BG_SCREEN_ADDR(28) + 0x442), 0x33BB);
         {
             u16 *dst = (u16 *)(BG_SCREEN_ADDR(28) + 0x482);

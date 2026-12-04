@@ -504,7 +504,7 @@ void PushBlockGroup_Create(struct EwramData_EntityData *entity)
     struct BgLayerState *bg;
 
     group = entity->spawnParam0;
-    if ((Player_RegisterSolidObject(entity, (struct SolidObjectCallbackStorage*)&sPushBlockSolidCallbacks) != 0) && (group <= sPushBlockGroupLayouts.maxGroupIndex))
+    if ((Player_RegisterSolidObject(entity, &sPushBlockSolidCallbacks) != 0) && (group <= sPushBlockGroupLayouts.maxGroupIndex))
     {
         layout = sPushBlockGroupLayouts.layouts[group];
         count = layout->blockCount;

@@ -378,8 +378,8 @@ void Nemesis_UpdateTurningAttack(struct EwramData_EntityData *entity)
  */
 void Nemesis_UpdateScriptedAttack(struct EwramData_EntityData *entity)
 {
-    struct Unk_C70F0_Step *table = sNemesisScriptedAttackSteps;
-    struct Unk_C70F0_Step *step = &table[entity->ext.nemesis.attackStep];
+    const struct NemesisAttackStep *table = sNemesisScriptedAttackSteps;
+    const struct NemesisAttackStep *step = &table[entity->ext.nemesis.attackStep];
     u8 frames;
     s32 mirrored;
     s32 dx;

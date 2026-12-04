@@ -8,8 +8,8 @@
 #include "structs/main.h"
 
 extern void Effect_UpdateSpriteDebris(struct EwramData_EntityData *entity);
-extern s32 Entity_MoveWithCollisionProfile(struct EwramData_EntityData *entity, s16 *profile, u16 stepSize, s32 flags);
-extern s32 Entity_Walk(struct EwramData_EntityData *entity, s32 speed, void *profile, s32 flags); // TODO: param_2 type
+extern s32 Entity_MoveWithCollisionProfile(struct EwramData_EntityData *entity, const s16 *profile, u16 stepSize, s32 flags);
+extern s32 Entity_Walk(struct EwramData_EntityData *entity, s32 speed, const void *profile, s32 flags);
 extern s32 Enemy_PreUpdate(struct EwramData_EntityData *entity);
 extern u32 RandomModuloAtLeast(u32 modulus, u32 minimum);
 extern void GiantGhost_ResetAnimation(struct EwramData_EntityData *entity);

@@ -430,7 +430,7 @@ void Game_ResetProgressForNewGame(void)
 {
     s32 j;
     s32 i;
-    struct SoulKey *soul;
+    const struct SoulKey *soul;
     u32 keepNoUse;
     u32 keepNoSoul;
 

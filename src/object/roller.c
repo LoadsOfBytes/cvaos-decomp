@@ -395,7 +395,7 @@ void RollerVariant1_Update(struct EwramData_EntityData *entity)
         HitBox_SetBodyRaw(entity, HITBOX(-24, -2, 46, 16));
         entity->hit.flags |= HIT_NO_ATTACK;
         entity->hit.flags |= HIT_NO_DAMAGE;
-        Player_RegisterSolidObject(entity, sRollerVariant1SolidCallbacks);
+        Player_RegisterSolidObject(entity, &sRollerVariant1SolidCallbacks);
         entity->state = ROLLER1_STATE_WAIT;
     }
     case ROLLER1_STATE_WAIT:

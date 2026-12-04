@@ -1789,7 +1789,7 @@ void DebugPlatform_Update(struct EwramData_EntityData *entity)
             entity->animFrame = 0;
             entity->scrollWithBg = 1;
             entity->drawFunc = Sprite_DrawEntity;
-            Player_RegisterSolidObject(entity, (void *)sDebugPlatformCallbacks);
+            Player_RegisterSolidObject(entity, &sDebugPlatformCallbacks);
             entity->roomActive = 1;
             entity->state += 1;
             /* fallthrough */

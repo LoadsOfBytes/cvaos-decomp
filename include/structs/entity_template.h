@@ -31,6 +31,6 @@ struct EntityTemplate {
     s16 unk_22;
 };
 
-extern struct EntityTemplate sEnemyData[];
+extern const struct EntityTemplate sEnemyData[];
 
 #endif

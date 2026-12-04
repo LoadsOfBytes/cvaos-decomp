@@ -397,7 +397,7 @@ s32 Altair_CreateCarriedEnemy(struct EwramData_EntityData *entity, u8 type, u16 
     entity->ext.altair.carried = child;
     if (child != NULL)
     {
-        struct EntityTemplate *entry;
+        const struct EntityTemplate *entry;
         struct EwramData_EntityData *parent;
         s32 x;
         entity->ext.altair.carrying = 1;
@@ -411,7 +411,7 @@ s32 Altair_CreateCarriedEnemy(struct EwramData_EntityData *entity, u8 type, u16 
         child->spawnIndex = entity->spawnIndex;
         child->enemyId = type;
         child->drawFunc = Sprite_DrawEntity;
-        entry = (struct EntityTemplate *)(type * sizeof(*entry) + (u32)sEnemyData);
+        entry = (const struct EntityTemplate *)(type * sizeof(*entry) + (u32)sEnemyData);
         child->hp = entry->hp;
         child->updateFunc = entry->updateFunc;
         entry->createFunc(child);

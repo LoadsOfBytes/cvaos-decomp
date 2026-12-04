@@ -3,6 +3,7 @@
  */
 #include "soul_pickup.h"
 #include "core.h"
+#include "constants/item_categories.h"
 #include "graphics.h"
 #include "soul_inventory.h"
 #include "structs/ewram.h"
@@ -47,19 +48,9 @@ static inline void Entity_AddY(struct EwramData_EntityData *entity, s16 dy)
     entity->posY.part16.integer += dy;
 }
 
-extern struct WeaponInfo sWeaponInfo[]; // weapons, see player/player_core.c
-extern const struct ArmorInfo sArmorInfo[];
-
 void SoulPickup_Update(struct EwramData_EntityData *);
 void SoulPickup_UpdateContainerAnimation(struct EwramData_EntityData *);
 void Effect_UpdateHomingOrb(struct EwramData_EntityData *);
-
-/* Usable item info (16-byte records). */
-struct ItemInfo {
-    u8 pad_0[0x10];
-};
-
-extern const struct ItemInfo sConsumableInfo[];
 
 /**
  * @brief Create an animated soul pickup with soul kind/id and collection
@@ -457,13 +448,13 @@ const void *Item_GetInfo(s32 category, s32 index)
 
     switch (category)
     {
-        case 2:
+        case ITEM_CATEGORY_CONSUMABLE:
             info = &sConsumableInfo[index];
             break;
-        case 3:
+        case ITEM_CATEGORY_WEAPON:
             info = &sWeaponInfo[index];
             break;
-        case 4:
+        case ITEM_CATEGORY_ARMOR:
             info = &sArmorInfo[index];
             break;
     }
@@ -500,11 +491,11 @@ s32 Item_GetTypeByGlobalId(s32 globalId)
         return 0;
     globalId--;
     if (globalId <= 0x1F)
-        type = 2;
+        type = ITEM_CATEGORY_CONSUMABLE;
     else if (globalId <= 0x5A)
-        type = 3;
+        type = ITEM_CATEGORY_WEAPON;
     else if (globalId <= 0x87)
-        type = 4;
+        type = ITEM_CATEGORY_ARMOR;
     return type;
 }
 

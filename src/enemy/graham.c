@@ -35,6 +35,7 @@
 #include "damage_numbers.h"
 #include "red_soul_skills_shared.h"
 #include "entity_hit.h"
+#include "constants/room_entities.h"
 #include "constants/songs.h"
 #include "constants/hit_flags.h"
 #include "constants/entity_states.h"
@@ -261,7 +262,7 @@ void EnemyGrahamCreate(struct EwramData_EntityData *entity)
  */
 s32 Graham_CreateSceneObject(struct EwramData_EntityData *entity, s32 index)
 {
-    struct GrahamSceneObject *info = &sGrahamSceneObjects[index];
+    const struct RoomEntityRecord *info = &sGrahamSceneObjects[index];
     struct EwramData_EntityData *object;
     s32 facing;
     if (!(entity->ext.graham.flags & GRAHAM_FLAG_SCENE_OBJECTS))
@@ -290,10 +291,10 @@ s32 Graham_CreateSceneObject(struct EwramData_EntityData *entity, s32 index)
         facing = 1;
     object->flipX = facing;
     object->scrollWithBg = 1;
-    object->spawnParam0 = info->param1;
-    object->spawnParam1 = info->param2;
+    object->spawnParam0 = info->spawnParam0;
+    object->spawnParam1 = info->spawnParam1;
     object->spawnIndex = index;
-    object->enemyId = 32;
+    object->enemyId = OBJECT_ID_EVENT_SCENE_CONTROLLER;
     object->drawFunc = Sprite_DrawEntity;
     object->updateFunc = EventSceneControllerUpdate;
     EventSceneControllerCreate(object);

@@ -12,6 +12,22 @@ struct SoulKey {
     u8 pad_2[0x4 - 0x2];
 };
 
+/* Red soul skill parameters (sRedSoulShotInfo, 0x18 bytes, indexed by the
+ * soul's parameter). */
+struct RedSoulShotInfo {
+    s32 velX;
+    s32 velY;
+    s32 accelY; // gravity
+    u8 graphicsIndex; // into sSkillGraphicsSets
+    u8 frame;
+    u8 animation;
+    u8 param; // palette (bone souls) / animation flags (skill shots)
+    u16 song;
+    u16 flags;
+    u16 spin;
+    u16 pad_16;
+};
+
 struct BladeSoulVariant {
     void *graphics;
     void *palette;
@@ -27,18 +43,19 @@ extern u8 sPlayerStatusIconPalettes[];
 extern void *sWeaponGfxTable[];
 extern void *sWeaponSpriteSheetTable[];
 extern u8 *sWeaponAttackAnims[];
-extern u16 sWeaponSwingSounds[];
-extern u16 sJuliusWhipSounds[];
-extern struct WeaponInfo sUnarmedWeaponInfo;
-extern struct BladeSoulVariant sBladeSoulVariants[];
-extern u8 sSkillStudentWitchWalkProfile[];
-extern u16 sSkillSirenNotes[];
-extern u8 sSkillUneWalkProfile[];
-extern u8 sRedSoulWalkProbe[];
-extern u8 sSkillGladiatorWalkProfile[];
+extern const u16 sWeaponSwingSounds[];
+extern const u16 sJuliusWhipSounds[];
+extern const struct WeaponInfo sUnarmedWeaponInfo;
+extern const struct BladeSoulVariant sBladeSoulVariants[];
+extern const struct RedSoulShotInfo sRedSoulShotInfo[];
+extern const s16 sSkillStudentWitchWalkProfile[];
+extern const u16 sSkillSirenNotes[];
+extern const u8 sSkillUneWalkProfile[];
+extern const s16 sRedSoulWalkProbe[];
+extern const s16 sSkillGladiatorWalkProfile[];
 extern u8 sSkillCreakingSkullFrames[];
 extern u8 sSkillCreakingSkullBiteFrames[];
-extern struct SoulKey sKeySouls[];
-extern u8 sJuliusHolyWaterFlameWalkProfile[];
+extern const struct SoulKey sKeySouls[];
+extern const s16 sJuliusHolyWaterFlameWalkProfile[];
 
 #endif /* DATA_4F0B18_H */

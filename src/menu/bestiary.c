@@ -102,7 +102,7 @@ void BestiaryMenu_UpdateDetailScreen(struct EwramData_EntityData *entity)
 s32 BestiaryMenu_SpawnEnemyPreview(struct EwramData_EntityData *menu)
 {
     u8 index = menu->ext.menuPage.cursor;
-    struct EntityTemplate *template = &sEnemyData[index];
+    const struct EntityTemplate *template = &sEnemyData[index];
     struct EwramData_EntityData *entity;
 
     Heap_Reset();
@@ -460,7 +460,7 @@ void BestiaryMenu_PrintDrops(struct EwramData_EntityData *menu)
     struct EwramData *ewram = gEwramData;
     struct PlayerStatus *player = &ewram->playerStatus;
     u8 index = menu->ext.menuPage.cursor;
-    struct EntityTemplate *template = &sEnemyData[index];
+    const struct EntityTemplate *template = &sEnemyData[index];
     s32 text;
 
     Text8_SetRegion(0, 9, 14, 1);

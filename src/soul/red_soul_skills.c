@@ -167,23 +167,6 @@ static inline s32 RandomSpread(s32 range)
     return (RandomNumberGenerator() & (range - 1)) - range / 2;
 }
 
-/* Red soul skill parameters (sRedSoulShotInfo, 0x18 bytes, indexed by the
- * soul's parameter). */
-struct RedSoulShotInfo {
-    s32 velX;
-    s32 velY;
-    s32 accelY; // gravity
-    u8 graphicsIndex; // into sSkillGraphicsSets
-    u8 frame;
-    u8 animation;
-    u8 param; // palette (bone souls) / animation flags (skill shots)
-    u16 song;
-    u16 flags;
-    u16 spin;
-    u16 pad_16;
-};
-
-extern struct RedSoulShotInfo sRedSoulShotInfo[];
 #define CONTEXT ((struct PlayerState *)((u8 *)gEwramData + OFFSET_OF(struct EwramData, playerState)))
 
 static inline u8 Enable(u8 value) { return value | 4; }
@@ -320,7 +303,7 @@ struct EffectPoint { s16 x, y; };
  */
 void BoneSoul_SpawnFlyingEffect(struct EwramData_EntityData *owner)
 {
-    struct RedSoulShotInfo *info = &sRedSoulShotInfo[(u16)owner->ext.redSoul.param];
+    const struct RedSoulShotInfo *info = &sRedSoulShotInfo[(u16)owner->ext.redSoul.param];
     struct EwramData_EntityData *entity = RedSoul_CreateEntity(owner, BoneSoulEffect_Update);
     struct EffectPoint point;
     if (entity != NULL)
@@ -358,7 +341,7 @@ static inline struct EwramData_EntityData *SpawnBone(s32 x, s32 y, u8 frame)
 
 void Skill_Skeleton_ZombieSoldier_RockArmor_WaiterSkeleton_GiantSkeleton_BomberArmor_Use(struct EwramData_EntityData *entity)
 {
-    struct RedSoulShotInfo *info = &sRedSoulShotInfo[(u16)entity->ext.redSoul.param];
+    const struct RedSoulShotInfo *info = &sRedSoulShotInfo[(u16)entity->ext.redSoul.param];
     struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
     s32 result;
 
@@ -2195,7 +2178,7 @@ void SkillSkullArcherUse(struct EwramData_EntityData *entity)
 /* Arachne red soul: spawn bones and scatter them as in the skeleton skill. */
 void SkillArachneUse(struct EwramData_EntityData *entity)
 {
-    struct RedSoulShotInfo *info = &sRedSoulShotInfo[(u16)entity->ext.redSoul.param];
+    const struct RedSoulShotInfo *info = &sRedSoulShotInfo[(u16)entity->ext.redSoul.param];
     struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
     u32 v;
     s32 i;
@@ -2516,7 +2499,7 @@ void SkillCockatriceUse(struct EwramData_EntityData *entity)
  * 0xD) from the caster (8 / -0x1A) facing the other way, gravity 0x2000,
  * box slot 5 (no callback) with the current frame's hit box,
  * Hit_SetTimerOverride(1, 20), song 0x19C. For 160 frames it moves with
- * Entity_Walk (speed 0x18000, probe sRedSoulWalkProbe + 0xA): frame by velY, turns
+ * Entity_Walk (speed 0x18000, probe sRedSoulWalkProbe + 5): frame by velY, turns
  * on walls, hops again on landing (velY -0x10000, or 1 in 4 a random
  * -5..-4 px). Then animation 1 with drawSkip set and random Effect_SpawnShared
  * flames every 4 frames for 16 frames.
@@ -2544,7 +2527,7 @@ void SkillFleamanUse(struct EwramData_EntityData *entity)
         PlaySong(0x19C);
         entity->state = FLEAMAN_SKILL_STATE_HOP;
     case FLEAMAN_SKILL_STATE_HOP:
-        r = Entity_Walk(entity, 0x18000, sRedSoulWalkProbe + 0xA, 8);
+        r = Entity_Walk(entity, 0x18000, sRedSoulWalkProbe + 5, 8);
         if (entity->velY.whole < -Q16(0.5))
             entity->animFrame = 0;
         else if (entity->velY.whole > Q16(0.5))

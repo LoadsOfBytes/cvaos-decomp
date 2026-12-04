@@ -238,10 +238,10 @@ void Effect_UpdateDebrisWithTileImpact(struct EwramData_EntityData *entity)
  * wall samples, optional floor filtering and step size. Return
  * wall/ceiling/floor/slope bits and store the landing tile flags.
  */
-s32 Entity_MoveWithCollisionProfile(struct EwramData_EntityData *entity, s16 *profile, u16 stepSize, s32 flags)
+s32 Entity_MoveWithCollisionProfile(struct EwramData_EntityData *entity, const s16 *profile, u16 stepSize, s32 flags)
 {
     s32 count = profile[0];
-    s16 *sample = profile + 4;
+    const s16 *sample = profile + 4;
     s32 step = 0;
     s32 result = 0;
     u16 x = GetEntityRoomXPositionInteger(entity);
@@ -359,7 +359,7 @@ s32 Entity_MoveWithCollisionProfile(struct EwramData_EntityData *entity, s16 *pr
 /* Walk with facing/slope adjustment and restore position when collision
  * or the requested floor-support condition rejects movement. */
 
-s32 Entity_Walk(struct EwramData_EntityData *entity, s32 speed, void *profile, s32 flags)
+s32 Entity_Walk(struct EwramData_EntityData *entity, s32 speed, const void *profile, s32 flags)
 {
     u32 oldX = entity->posX.whole;
     u32 oldY = entity->posY.whole;
@@ -421,7 +421,7 @@ s32 Enemy_PreUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
     u32 templateOffset = entity->enemyId * sizeof(struct EntityTemplate);
-    struct EntityTemplate *entry = (struct EntityTemplate *)(templateOffset + (u32)sEnemyData);
+    const struct EntityTemplate *entry = (const struct EntityTemplate *)(templateOffset + (u32)sEnemyData);
     if (entry->previewOffsetY == 0)
         Entity_HideAboveY(entity, -16);
     if (entity->enemyFlags & ENEMY_FLAG_DEFEATED)

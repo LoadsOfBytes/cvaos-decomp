@@ -19,6 +19,7 @@
 #include "text12.h"
 #include "shop.h"
 #include "data/data_4F1444.h"
+#include "constants/item_categories.h"
 #include "constants/songs.h"
 
 void PlaySong(u32 song);
@@ -175,10 +176,10 @@ void Shop_PreviewEquipStats(void *unused, s32 type, s32 id)
     saved[1] = *accessory;
     switch (type)
     {
-    case 3:
+    case ITEM_CATEGORY_WEAPON:
         *weapon = id;
         break;
-    case 4:
+    case ITEM_CATEGORY_ARMOR:
         if (sArmorInfo[id].type == 0)
             *armor = id;
         else
@@ -245,13 +246,13 @@ static inline u8 ShopItemAt(u8 *items, s32 row)
 #define SHOP_ENTRY_NAME(name, entry) \
     switch ((entry)->type) \
     { \
-    case 3: \
+    case ITEM_CATEGORY_WEAPON: \
         name = sWeaponInfo[(entry)->id].name; \
         break; \
-    case 4: \
+    case ITEM_CATEGORY_ARMOR: \
         name = sArmorInfo[(entry)->id].name; \
         break; \
-    case 2: \
+    case ITEM_CATEGORY_CONSUMABLE: \
     default: \
         name = sConsumableInfo[(entry)->id].name; \
         break; \
@@ -357,7 +358,7 @@ void Shop_DrawList(struct GameState *owner, struct EwramData_EntityData *menu, s
         }
         {
             const struct ShopStockEntry *entry = &sShopStock[ShopItemAt(list->items, row)];
-            if (entry->type != 2)
+            if (entry->type != ITEM_CATEGORY_CONSUMABLE)
             {
                 Shop_PreviewEquipStats(menu, entry->type, entry->id);
             }
@@ -434,13 +435,13 @@ void Shop_BuildSellList(struct GameState *owner, void *unusedMenu, void *unusedS
         Item_GetInfo(type, id);
         switch (type)
         {
-        case 2:
+        case ITEM_CATEGORY_CONSUMABLE:
             owned = ram->playerStatus.itemInventory[id];
             break;
-        case 3:
+        case ITEM_CATEGORY_WEAPON:
             owned = ram->playerStatus.weaponInventory[id];
             break;
-        case 4:
+        case ITEM_CATEGORY_ARMOR:
             owned = ram->playerStatus.armorInventory[id];
             break;
         }
@@ -485,7 +486,7 @@ void Shop_SellItem(struct GameState *owner, struct EwramData_EntityData *menu, s
 
     switch (entry->type)
     {
-    case 3:
+    case ITEM_CATEGORY_WEAPON:
         n = stats->weaponInventory[entry->id];
         n -= count;
         if (n <= 0)
@@ -499,7 +500,7 @@ void Shop_SellItem(struct GameState *owner, struct EwramData_EntityData *menu, s
         }
         stats->weaponInventory[entry->id] = n;
         break;
-    case 4:
+    case ITEM_CATEGORY_ARMOR:
     {
         s32 slot = kind != 0;
         n = stats->armorInventory[entry->id];
@@ -548,10 +549,10 @@ void Shop_BuyItem(struct GameState *owner, struct EwramData_EntityData *menu, st
 
     switch (entry->type)
     {
-    case 3:
+    case ITEM_CATEGORY_WEAPON:
         stats->weaponInventory[entry->id] += count;
         break;
-    case 4:
+    case ITEM_CATEGORY_ARMOR:
         stats->armorInventory[entry->id] += count;
         break;
     default:
@@ -791,15 +792,18 @@ s32 Shop_UpdateList(struct GameState *owner, struct EwramData_EntityData *menu)
 /**
  * @brief Return the owned count of a consumable, weapon or armor (types 2..4).
  */
-u32 Inventory_GetOwnedCount(s32 category,s32 index)
+u32 Inventory_GetOwnedCount(s32 category, s32 index)
 {
-    struct EwramData *ram=gEwramData;
-    u32 result=(u32)Item_GetInfo(category,index);
-    switch(category)
+    struct EwramData *ram = gEwramData;
+    u32 result = (u32)Item_GetInfo(category, index);
+    switch (category)
     {
-    case 2:return ram->playerStatus.itemInventory[index];
-    case 3:return ram->playerStatus.weaponInventory[index];
-    case 4:return ram->playerStatus.armorInventory[index];
+    case ITEM_CATEGORY_CONSUMABLE:
+        return ram->playerStatus.itemInventory[index];
+    case ITEM_CATEGORY_WEAPON:
+        return ram->playerStatus.weaponInventory[index];
+    case ITEM_CATEGORY_ARMOR:
+        return ram->playerStatus.armorInventory[index];
     }
     return result;
 }

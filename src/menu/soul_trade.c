@@ -43,7 +43,7 @@ s16 SoulTrade_BuildSoulList(s32 soulType)
     s32 j;
     s32 i;
     s32 count;
-    struct SoulKey *excluded;
+    const struct SoulKey *excluded;
     s32 soulCount;
     s32 keep;
 

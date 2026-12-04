@@ -209,7 +209,7 @@ void ConveyorSwitchUpdate(struct EwramData_EntityData *entity)
 {
     s32 index;
     u16 color;
-    u16 *colors;
+    const u16 *colors;
     Player_QueueEntity(entity, 0);
     switch (entity->state)
     {

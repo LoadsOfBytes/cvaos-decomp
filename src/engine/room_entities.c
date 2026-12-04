@@ -44,6 +44,7 @@
 #include "structs/entity_template.h"
 #include "menu_common.h"
 #include "constants/game_flags.h"
+#include "constants/room_entities.h"
 
 void (*sObjectCreateFuncs[56])(struct EwramData_EntityData *) = {
     [0] = GateCreate,
@@ -176,7 +177,7 @@ s32 RoomEntity_Spawn(struct RoomEntityRecord *record)
     struct EwramData_EntityData *bonusItem;
     struct EwramData_EntityData *pickup;
     struct EwramData_EntityData *modeItem;
-    struct EntityTemplate *enemy;
+    const struct EntityTemplate *enemy;
     struct BgLayerState *bg;
     s32 flip;
     s32 spawned;
@@ -213,19 +214,19 @@ s32 RoomEntity_Spawn(struct RoomEntityRecord *record)
         child->drawFunc = Sprite_DrawEntity;
         switch (record->kind)
         {
-            case 1:
+            case ROOM_ENTITY_KIND_ENEMY:
                 enemy = &sEnemyData[record->entityId];
                 child->hp = enemy->hp;
                 child->updateFunc = enemy->updateFunc;
                 enemy->createFunc(child);
                 break;
 
-            case 2:
+            case ROOM_ENTITY_KIND_OBJECT:
                 child->updateFunc = sObjectUpdateFuncs[record->entityId];
                 sObjectCreateFuncs[record->entityId](child);
                 break;
 
-            case 3:
+            case ROOM_ENTITY_KIND_PICKUP_SOURCE:
                 child->updateFunc = PickupSource_Update;
                 PickupSource_Init((struct EwramData_EntityData *) child);
                 break;

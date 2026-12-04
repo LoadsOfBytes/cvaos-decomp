@@ -899,14 +899,14 @@ void Hit_Disable(struct EwramData_EntityData *entity)
  * @param box SpriteBox (byte aligned, copied byte by byte)
  * @return 0 when the hit block is inactive, otherwise 1
  */
-s32 HitBox_SetAttack(struct EwramData_EntityData *entity, void *box)
+s32 HitBox_SetAttack(struct EwramData_EntityData *entity, const void *box)
 {
     struct EntityHit *hit = &entity->hit;
 
     if (hit->flags & HIT_ACTIVE)
     {
         struct EntityBoxes *dst = &gEntityBoxes[entity->hit.boxSlot];
-        struct SpriteBox *src = box;
+        const struct SpriteBox *src = box;
 
         // Byte-wise copy (the record has byte alignment).
         dst->attack.box.x = src->x;

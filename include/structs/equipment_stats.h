@@ -12,26 +12,39 @@ struct EquipmentStats {
     u16 pad;
 };
 
-/* 0x14-byte armor/accessory record; weapons share the bonus prefix. */
+/*
+ * Item records (sConsumableInfo, sWeaponInfo, sArmorInfo) share the first
+ * eight bytes: the item id (ITEM_ID_*), a one-based icon, its palette and the
+ * shop price (selling gives half). Weapons and armor also share the bonus
+ * fields at 0x8..0x11, which the equipment code reads through struct ArmorInfo.
+ */
+
+/* 0x14-byte armor/accessory record. */
 struct ArmorInfo {
-    u16 name; // index into sItemDescriptionTextIds (EquipmentMenu_ShowSlotDescription)
-    u8 pad_2[0x8 - 0x2];
-    u8 type; // equipment slot kind (armor / accessory), compared by the equipment lists
+    u16 name; // ITEM_ID_*: index into sItemNameTextIds / sItemDescriptionTextIds
+    u8 oneBasedIconId;
+    u8 iconPalette;
+    s32 price;
+    u8 type; // equipment slot kind: 0 body armor, 1 accessory
     u8 pad_9;
     u8 attack;
     u8 defense;
-    s8 stats[4];
+    s8 stats[4]; // STR, CON, INT, LCK
     u16 flags;
     u8 pad_12[2];
 };
 
-/* 0x1C-byte weapon record (sWeaponInfo); the armor bonus fields (attack ..
- * flags at 0xA..0x11) are read through struct ArmorInfo. */
+/* 0x1C-byte weapon record (sWeaponInfo). */
 struct WeaponInfo {
-    u16 name; // index into sItemDescriptionTextIds (EquipmentMenu_ShowSlotDescription)
-    u8 pad_2[0x8 - 0x2];
-    u8 attackAnimKind;
-    u8 pad_9[0x10 - 0x9];
+    u16 name; // ITEM_ID_*: index into sItemNameTextIds / sItemDescriptionTextIds
+    u8 oneBasedIconId;
+    u8 iconPalette;
+    s32 price;
+    u8 attackAnimKind; // weapon type: index into sWeaponAttackUpdateFuncs
+    u8 pad_9;
+    u8 attack;
+    u8 defense;
+    s8 stats[4]; // STR, CON, INT, LCK
     u16 attackAttributes;
     u8 graphicsIndex;
     u8 spriteSheetIndex;
@@ -45,13 +58,18 @@ struct WeaponInfo {
 
 /* 0x10-byte usable item record (sConsumableInfo, Item_GetInfo type 2). */
 struct ConsumableInfo {
-    u16 name; // index into sItemNameTextIds
+    u16 name; // ITEM_ID_*: index into sItemNameTextIds
     u8 oneBasedIconId;
-    u8 pad_3[0x8 - 0x3];
+    u8 iconPalette;
+    s32 price;
     u8 effect; // ItemMenu_UseItem: 1 HP, 2 MP, 3 status cure, ...
     u8 pad_9;
     u16 value;
     u8 pad_C[0x10 - 0xC];
 };
+
+extern const struct ConsumableInfo sConsumableInfo[];
+extern const struct WeaponInfo sWeaponInfo[];
+extern const struct ArmorInfo sArmorInfo[];
 
 #endif

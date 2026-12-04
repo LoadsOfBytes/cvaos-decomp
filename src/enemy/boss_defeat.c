@@ -735,7 +735,7 @@ void SoulPickup_SpawnFromEnemyDefinition(s32 x_, s32 y_, s32 enemyId, s32 spawnP
 {
     u16 x = x_;
     u16 y = y_;
-    struct EntityTemplate *enemyDef = &sEnemyData[enemyId];
+    const struct EntityTemplate *enemyDef = &sEnemyData[enemyId];
     u8 palette = enemyDef->soulType;
     u8 soulId = enemyDef->soulIndex;
 

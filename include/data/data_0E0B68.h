@@ -34,6 +34,15 @@ struct BlueSoulForm {
     u16 pad_A;
 };
 
+/* Blue soul info, indexed by equippedBlueSoul (12-byte records). */
+struct BlueSoulInfo {
+    EntityFunc updateFunc;
+    u8 mpPerSecond;
+    s8 activationFlags; // bit 1: active while the button is held (soul menu icon row)
+    u16 effectParam;
+    u32 effectValue; // e.g. the transformation form
+};
+
 /* Yellow soul info, indexed by equippedYellowSoul (12-byte records). */
 struct YellowSoulInfo {
     EntityFunc updateFunc; // update function of the soul entity
@@ -49,29 +58,30 @@ extern u8 sJuliusFrameList[];
 /* Wall probe sets: a count, then that many y offsets (px) tested against walls.
  * Stand is the default; Set2 is used while action flag 0x800000 is set, Set3 in
  * state 3 or with action flag 0x8000; Set1 is not referenced. */
-extern u8 sSomaWallProbesStand[];
-extern u8 sSomaWallProbesSet1[];
-extern u8 sSomaWallProbesSet2[];
-extern u8 sSomaWallProbesSet3[];
-extern u8 sSomaWallProbesBat[];
-extern u8 sSomaWallProbesDash[];
-extern u8 sSomaOffsets[];
-extern struct PlayerBodyBox sSomaStandingBodyBox[];
-extern struct PlayerBodyBox sSomaAirborneBodyBox[];
-extern struct PlayerBodyBox sSomaCrouchBodyBoxes[];
-extern struct PlayerBodyBox sSomaBatFormBodyBoxes[];
-extern u8 sSomaDiveAttackBoxFast[];
-extern u8 sSomaDiveAttackBoxSlow[];
-extern u16 sAttackPowerMultipliers[]; // array or struct?
-extern struct StatusEffectApplication sStatusEffectApplications[];
+extern const u8 sSomaWallProbesStand[];
+extern const u8 sSomaWallProbesSet1[];
+extern const u8 sSomaWallProbesSet2[];
+extern const u8 sSomaWallProbesSet3[];
+extern const u8 sSomaWallProbesBat[];
+extern const u8 sSomaWallProbesDash[];
+extern const u8 sSomaOffsets[];
+extern const struct PlayerBodyBox sSomaStandingBodyBox[];
+extern const struct PlayerBodyBox sSomaAirborneBodyBox[];
+extern const struct PlayerBodyBox sSomaCrouchBodyBoxes[];
+extern const struct PlayerBodyBox sSomaBatFormBodyBoxes[];
+extern const u8 sSomaDiveAttackBoxFast[];
+extern const u8 sSomaDiveAttackBoxSlow[];
+extern const u16 sAttackPowerMultipliers[];
+extern const struct StatusEffectApplication sStatusEffectApplications[];
 extern const u8 sWeaponAttackEndTimes[];
 extern struct SoulGraphicsResources sSkillGraphicsSets[];
 extern const u8 sRedSoulCastAnims[][2];
-extern s32 sSkillProjectileLaunchVelocities[];
+extern const s32 sSkillProjectileLaunchVelocities[];
 extern struct BlueSoulForm sBlueSoulForms[];
 extern u8 sSkillCreakingSkullAngles[];
-extern u8 sSkillCreakingSkullSegmentFrames[];
-extern s16 sSkillCreakingSkullSegmentRadii[];
+extern const u8 sSkillCreakingSkullSegmentFrames[];
+extern const s16 sSkillCreakingSkullSegmentRadii[];
+extern const struct BlueSoulInfo sBlueSoulInfo[];
 extern const struct YellowSoulInfo sYellowSoulInfo[];
 
 #endif /* DATA_0E0B68_H */

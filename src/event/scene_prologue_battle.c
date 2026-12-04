@@ -462,7 +462,7 @@ s32 EventScenePrologueBattle_Start(struct EwramData_EntityData *entity)
  */
 void EventScenePrologueBattle_SpawnPartsA(struct EwramData_EntityData *entity)
 {
-    struct Unk_081187AC spots[5];
+    struct PrologueBattleSpot spots[5];
     s32 i;
 
     memcpy(spots, sEventScenePrologueBattleSpotsA, sizeof(spots));
@@ -488,7 +488,7 @@ void EventScenePrologueBattle_SpawnPartsA(struct EwramData_EntityData *entity)
  */
 void EventScenePrologueBattle_SpawnPartsB(struct EwramData_EntityData *entity)
 {
-    struct Unk_081187AC spots[2];
+    struct PrologueBattleSpot spots[2];
     s32 i;
 
     memcpy(spots, sEventScenePrologueBattleSpotsB, sizeof(spots));

@@ -80,7 +80,7 @@ static inline void Entity_AddY(struct EwramData_EntityData *entity, s16 dy)
 }
 
 extern void (*sPlayerInitFuncs[])(struct EwramData_EntityData *);
-extern EntityFunc sPlayerUpdateFuncs[];
+extern const EntityFunc sPlayerUpdateFuncs[];
 
 s32 Soma_TryAirJump(struct EwramData_EntityData *entity);
 void Soma_TryStartDiveAttack(struct EwramData_EntityData *entity);
@@ -1532,7 +1532,7 @@ void Soma_UpdateJumpControl(struct EwramData_EntityData *entity)
 
 /* Animation switch of the player states (as SetPlayerAnim in
  * this file) with the hitbox copied from table[0]. */
-static inline void SetPlayerAnimBox2(struct EwramData_EntityData *entity, u8 anim, struct PlayerBodyBox *table)
+static inline void SetPlayerAnimBox2(struct EwramData_EntityData *entity, u8 anim, const struct PlayerBodyBox *table)
 {
     struct PlayerBodyBox box = table[0];
     s32 pal;
@@ -2298,7 +2298,7 @@ void Player_UpdateDeath(struct EwramData_EntityData *entity)
 
 /* Player (Soma) main update: damage reactions, collision, state machine. */
 
-static inline void SetPlayerAnimBoxFlags(struct EwramData_EntityData *entity, u8 anim, struct PlayerBodyBox *table, s32 flag, u32 *playerFlags)
+static inline void SetPlayerAnimBoxFlags(struct EwramData_EntityData *entity, u8 anim, const struct PlayerBodyBox *table, s32 flag, u32 *playerFlags)
 {
     struct PlayerBodyBox box = table[0];
     s32 pal;
@@ -2385,7 +2385,7 @@ static inline s32 GetHitX(struct EwramData *data)
     return data->playerState.hitSourceX;
 }
 
-static inline struct PlayerBodyBox *GetSlideBox(void)
+static inline const struct PlayerBodyBox *GetSlideBox(void)
 {
     return &sSomaCrouchBodyBoxes[1];
 }

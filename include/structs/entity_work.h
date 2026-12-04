@@ -3385,7 +3385,7 @@ struct PlayerWork {
  * alias FUNCS of the player TUs).
  */
 struct SolidObjectWork {
-    /* 0x4F4 */ union { s32 *words; struct EwramData_EntityData *table; } callbacks;
+    /* 0x4F4 */ union { s32 *words; const struct SolidObjectCallbackStorage *table; } callbacks;
 };
 
 /* Ghost spirit / Tiny Devil homing shots and the homing soul projectile

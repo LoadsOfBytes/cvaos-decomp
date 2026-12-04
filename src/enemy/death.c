@@ -243,7 +243,7 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
     struct EwramData_EntityData *owner = &gEwramData->entityData[(u8)entity->ext.deathHelper.ownerIndex];
-    struct ArmPose *pose = &sDeathWeaponArmPoses[(u8)owner->ext.death.dashStep];
+    const struct ArmPose *pose = &sDeathWeaponArmPoses[(u8)owner->ext.death.dashStep];
     s32 dx, dy, angle;
     s32 zero;
     u8 t;

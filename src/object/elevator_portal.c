@@ -423,7 +423,7 @@ void ElevatorCreate(struct EwramData_EntityData *entity)
     bg = &gEwramData->bgInfo[1];
     entity->posX.part16.integer = 0x78 - bg->xPos.part16.integer;
     entity->posY.part16.integer = sElevatorFloorY[entity->subState] - bg->yPos.part16.integer;
-    Player_RegisterSolidObject(entity, (void *)sElevatorSolidCallbacks);
+    Player_RegisterSolidObject(entity, &sElevatorSolidCallbacks);
     entity->roomActive = 1;
     e = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ElevatorFollower_Update);
     if (e != NULL)

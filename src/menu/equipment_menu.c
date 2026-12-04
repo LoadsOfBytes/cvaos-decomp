@@ -24,8 +24,6 @@
 #include "item_menu.h"
 #include "constants/songs.h"
 
-extern struct WeaponInfo sWeaponInfo[];
-extern const struct ArmorInfo sArmorInfo[];
 
 /* States of EquipmentMenu (entity->state). */
 enum {
@@ -52,7 +50,7 @@ void EquipmentMenu_PrintEquippedNames(void)
     text = 0x34F;
     if (equip->equippedWeapon != 0xFF)
     {
-        struct WeaponInfo *w = &((struct WeaponInfo *)sWeaponInfo)[equip->equippedWeapon];
+        const struct WeaponInfo *w = &((const struct WeaponInfo *)sWeaponInfo)[equip->equippedWeapon];
         text = sItemNameTextIds[w->name];
     }
     Text8_SetRegion(0x15, 8, 0xE, 1);
@@ -112,7 +110,7 @@ void EquipmentMenu_ShowSlotDescription(struct PlayerStatus *stats, struct EwramD
         if (stats->equippedWeapon != 0xFF)
         {
             s32 id = stats->equippedWeapon;
-            struct WeaponInfo *info = &sWeaponInfo[id];
+            const struct WeaponInfo *info = &sWeaponInfo[id];
             text = sItemDescriptionTextIds[info->name];
             type = 3;
             item = id;

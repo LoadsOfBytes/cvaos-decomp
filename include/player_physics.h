@@ -340,7 +340,7 @@ static inline s32 IsLanding(struct EwramData_EntityData *entity, s32 c)
     return result;
 }
 
-static inline void SetPlayerAnimBox(struct EwramData_EntityData *entity, u8 anim, struct PlayerBodyBox *table, s32 flag)
+static inline void SetPlayerAnimBox(struct EwramData_EntityData *entity, u8 anim, const struct PlayerBodyBox *table, s32 flag)
 {
     struct PlayerBodyBox box = table[0];
     s32 pal;
@@ -360,7 +360,7 @@ static inline void SetPlayerAnimBox(struct EwramData_EntityData *entity, u8 anim
     }
 }
 
-static inline void SetPlayerBox(struct EwramData_EntityData *entity, s32 value, struct PlayerBodyBox *table)
+static inline void SetPlayerBox(struct EwramData_EntityData *entity, s32 value, const struct PlayerBodyBox *table)
 {
     struct PlayerBodyBox box = table[0];
 
@@ -456,7 +456,7 @@ static inline void SlopeSlowdown(struct EwramData_EntityData *entity, s32 d1, s3
     }
 }
 
-static inline void SetPlayerBoxIfFree(struct EwramData_EntityData *entity, u8 value, struct PlayerBodyBox *table)
+static inline void SetPlayerBoxIfFree(struct EwramData_EntityData *entity, u8 value, const struct PlayerBodyBox *table)
 {
     struct PlayerBodyBox box = table[0];
 

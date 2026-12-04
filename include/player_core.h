@@ -71,7 +71,7 @@ extern void Player_ApplyPreparedStats(void);
 extern void Player_RestoreHP(s32 amount);
 extern void Player_RestoreMP(s32 amount);
 extern void Player_ConsumeMP(s32 amount);
-extern s32 Player_RegisterSolidObject(struct EwramData_EntityData *entity, void *callbackTable);
+extern s32 Player_RegisterSolidObject(struct EwramData_EntityData *entity, const struct SolidObjectCallbackStorage *callbackTable);
 extern void Player_ClearSolidObject(void);
 extern s32 Player_GetSolidObjectFlags(void);
 extern s32 SolidObject_NoCorrection(void);
@@ -91,9 +91,9 @@ extern struct EwramData_EntityData* Weapon_CreateAttackEntity(struct EwramData_E
 extern void JuliusWhipAttack_Update(struct EwramData_EntityData *entity);
 extern struct EwramData_EntityData* Julius_CreateWhipAttackEntity(struct EwramData_EntityData *entity);
 
-extern struct WeaponInfo* Weapon_GetInfo(u8 weaponId);
-extern struct WeaponInfo* Weapon_GetEquippedInfo(void);
-extern struct WeaponInfo* Weapon_GetAttackerInfo(s32 slot);
+extern const struct WeaponInfo * Weapon_GetInfo(u8 weaponId);
+extern const struct WeaponInfo * Weapon_GetEquippedInfo(void);
+extern const struct WeaponInfo * Weapon_GetAttackerInfo(s32 slot);
 
 extern u8 Weapon_GetPlayerAttackAnim(s32 attackType);
 extern s32 Weapon_KeepsAttackOnLanding(void);

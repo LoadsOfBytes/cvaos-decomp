@@ -262,7 +262,7 @@ static inline s32 TemplateBlocksUpdate(struct EwramData_EntityData *entity)
 {
     u32 base = (u32)sEnemyData;
     u8 index = entity->enemyId;
-    struct EntityTemplate *entry = (struct EntityTemplate *)(index * sizeof(*entry) + base);
+    const struct EntityTemplate *entry = (const struct EntityTemplate *)(index * sizeof(*entry) + base);
     if (entry->flags_1C & 0x400)
         return 0;
     return 1;
@@ -775,7 +775,7 @@ static inline u16 ResolveDamage(struct EwramData_EntityData *entity, s32 damage,
 
     if (flags & 2)
     {
-        struct WeaponInfo *weapon = Weapon_GetEquippedInfo();
+        const struct WeaponInfo *weapon = Weapon_GetEquippedInfo();
 
         if (weapon != NULL)
         {
@@ -797,7 +797,7 @@ static inline u16 ResolveDamage(struct EwramData_EntityData *entity, s32 damage,
     }
     else if (flags & 8)
     {
-        struct WeaponInfo *weapon = Weapon_GetAttackerInfo(1);
+        const struct WeaponInfo *weapon = Weapon_GetAttackerInfo(1);
 
         if (weapon != NULL)
         {

@@ -19,7 +19,7 @@ struct RedSoulInfo {
     /* 0x08 */ u8 activeEntityLimit;
     /* 0x09 */ u8 pad_9;
     /* 0x0A */ u16 baseAttack;
-    /* 0x0C */ u8 pad_C[0xE - 0xC];
+    /* 0x0C */ u16 attackAttributes; // single attribute bits like WeaponInfo.attackAttributes (inferred from the values)
     /* 0x0E */ u16 param;
 }; /* size = 0x10 */
 

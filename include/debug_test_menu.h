@@ -31,6 +31,6 @@ s32 DebugTestEnemy_UpdateHitFlash(struct EwramData_EntityData *entity);
 void DebugTestEnemy_Update(struct EwramData_EntityData *entity);
 void DebugTestEnemy_OnPlayerContact(struct EwramData_EntityData *entity);
 
-extern const u8 sDebugPlatformCallbacks[24];
+extern const struct SolidObjectCallbackStorage sDebugPlatformCallbacks;
 
 #endif /* DEBUG_TEST_MENU_H */

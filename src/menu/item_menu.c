@@ -26,10 +26,7 @@
 
 struct ItemInfo { u16 name; };
 
-extern struct WeaponInfo sWeaponInfo[];
-extern const struct ArmorInfo sArmorInfo[];
 extern s32 MenuGrid_MoveCursor(void *page, s32 input);
-extern const struct ConsumableInfo sConsumableInfo[];
 
 /* States of EquipmentMenu (entity->state). */
 enum {

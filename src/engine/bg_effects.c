@@ -26,7 +26,7 @@
 #include "data/data_118B48.h"
 #include "constants/game_flags.h"
 
-extern u16 sEnemyNameTextIds[];
+extern const u16 sEnemyNameTextIds[];
 
 /**
  * @brief BG scroll mode 14: H-blank BG3 horizontal offsets scaled by the play

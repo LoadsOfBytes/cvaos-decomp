@@ -102,7 +102,7 @@ void SkullMillioneFamilyPart_Update(struct EwramData_EntityData *entity)
         if (parent->state == SKULL_MILLIONE_FAMILY_STATE_DEATH) entity->state = SKULL_MILLIONE_FAMILY_PART_STATE_DETACH;
         else if (gEwramData->gameState.timeStopTimer != 0)
         {
-            struct EntityTemplate *entry = (struct EntityTemplate *)(parent->enemyId * sizeof(*entry) + (u32)sEnemyData);
+            const struct EntityTemplate *entry = (const struct EntityTemplate *)(parent->enemyId * sizeof(*entry) + (u32)sEnemyData);
             if (!(entry->flags_1C & 0x400)) return;
         }
     }

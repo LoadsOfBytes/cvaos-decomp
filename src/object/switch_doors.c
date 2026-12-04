@@ -342,7 +342,7 @@ void RotatingPlatformCreate(struct EwramData_EntityData *entity)
     entity->ext.rotatingPlatform.radius = shapes[entity->spawnParam0][0] / 2;
     entity->ext.rotatingPlatform.spin = shapes[entity->spawnParam0][1];
     entity->ext.rotatingPlatform.scale = 0x200 - shapes[entity->spawnParam0][0] * 2;
-    Player_RegisterSolidObject(entity, sRotatingPlatformSolidCallbacks);
+    Player_RegisterSolidObject(entity, &sRotatingPlatformSolidCallbacks);
 }
 
 /* RotatingPlatform_FloorCorrection: landing depth of a point on top of a round

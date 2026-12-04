@@ -94,7 +94,7 @@ void CrumblingWallDebris_Update(struct EwramData_EntityData *entity)
     {
     case 0:
     {
-        struct BreakableBlockVariant *kind = &sBreakableBlockVariants[entity->spawnParam0];
+        const struct BreakableBlockVariant *kind = &sBreakableBlockVariants[entity->spawnParam0];
         struct BreakableBlockGraphics *graphics = &sBreakableBlockGraphics[kind->graphicsIndex];
         if (!Entity_LoadGraphics(entity, graphics->graphics, graphics->palette, kind->paletteIndex, graphics->spriteSheet))
         {
@@ -211,7 +211,7 @@ void BreakableBlock_SpawnDust(struct EwramData_EntityData *entity)
  */
 void BreakableBlock_SetCollision(struct EwramData_EntityData *entity)
 {
-    struct BreakableBlockVariant *def = &sBreakableBlockVariants[entity->spawnParam0];
+    const struct BreakableBlockVariant *def = &sBreakableBlockVariants[entity->spawnParam0];
     s32 offsetX = def->collisionOffsetX;
     s32 offsetY = def->collisionOffsetY;
     s32 i;
@@ -266,7 +266,7 @@ void BreakableBlock_SetCollision(struct EwramData_EntityData *entity)
  */
 void BreakableBlock_ClearCollision(struct EwramData_EntityData *entity)
 {
-    struct BreakableBlockVariant *def = &sBreakableBlockVariants[entity->spawnParam0];
+    const struct BreakableBlockVariant *def = &sBreakableBlockVariants[entity->spawnParam0];
     s32 offsetX = def->collisionOffsetX;
     s32 offsetY = def->collisionOffsetY;
     s32 i;
@@ -316,7 +316,7 @@ void BreakableBlock_ClearCollision(struct EwramData_EntityData *entity)
 /* Object 08: persistent flag, per-kind graphics and a centred hit box. */
 void BreakableBlockCreate(struct EwramData_EntityData *entity)
 {
-    struct BreakableBlockVariant *kind;
+    const struct BreakableBlockVariant *kind;
     struct BreakableBlockGraphics *graphics;
     u32 box;
     if (entity->spawnParam1 != 0 && (gEwramData->gameState.gameFlagsTail[(entity->spawnParam1) >> 5] & (1 << ((entity->spawnParam1) & 31))))
@@ -421,7 +421,7 @@ void BreakableBlockUpdate(struct EwramData_EntityData *entity)
 void CrumblingWallCreate(struct EwramData_EntityData *entity)
 {
     struct EwramData *ewram = gEwramData;
-    struct BreakableBlockVariant *def;
+    const struct BreakableBlockVariant *def;
     struct BreakableBlockGraphics *gfxDef;
 
     if (OBJECT_FLAG(ewram, entity->spawnParam1))
@@ -532,9 +532,9 @@ void BossFlagEnemySpawnerCreate(struct EwramData_EntityData *entity)
         EntityDelete(entity);
     else
     {
-        struct EntityTemplate *entry;
+        const struct EntityTemplate *entry;
         entity->enemyId = entity->spawnParam0;
-        entry = (struct EntityTemplate *)(entity->enemyId * sizeof(*entry) + (u32)sEnemyData);
+        entry = (const struct EntityTemplate *)(entity->enemyId * sizeof(*entry) + (u32)sEnemyData);
         entity->hp = entry->hp;
         entity->spawnParam0 = 0;
         entity->spawnParam1 = 0;
@@ -553,9 +553,9 @@ void GameFlagEnemySpawnerCreate(struct EwramData_EntityData *entity)
         EntityDelete(entity);
     else
     {
-        struct EntityTemplate *entry;
+        const struct EntityTemplate *entry;
         entity->enemyId = entity->spawnParam0;
-        entry = (struct EntityTemplate *)(entity->enemyId * sizeof(*entry) + (u32)sEnemyData);
+        entry = (const struct EntityTemplate *)(entity->enemyId * sizeof(*entry) + (u32)sEnemyData);
         entity->hp = entry->hp;
         entity->spawnParam0 = 0;
         entity->spawnParam1 = 0;
@@ -670,7 +670,7 @@ s32 TriggerZone_GetCarryVelocity(struct EwramData_EntityData *entity)
 
 void TriggerZoneCreate(struct EwramData_EntityData *entity)
 {
-    Player_RegisterSolidObject(entity, sTriggerZoneSolidCallbacks);
+    Player_RegisterSolidObject(entity, &sTriggerZoneSolidCallbacks);
     entity->roomActive = 1;
 }
 
@@ -868,7 +868,7 @@ void BreakableProp_SpawnPieces(struct EwramData_EntityData *owner)
  */
 void BreakableProp_Draw(struct EwramData_EntityData *entity)
 {
-    struct BreakablePropVariant *info;
+    const struct BreakablePropVariant *info;
     if (entity->hidden) return;
     info = &sBreakablePropVariants[entity->spawnParam0];
     Anim_Update(entity);
@@ -886,7 +886,7 @@ void BreakableProp_Draw(struct EwramData_EntityData *entity)
 
 void BreakablePropCreate(struct EwramData_EntityData *entity)
 {
-    struct BreakablePropVariant *variant = &sBreakablePropVariants[entity->spawnParam0];
+    const struct BreakablePropVariant *variant = &sBreakablePropVariants[entity->spawnParam0];
     struct BreakablePropGraphics *graphics = &sBreakablePropGraphics[variant->graphics];
     if (!Entity_LoadGraphics(entity, graphics->graphics, graphics->palette, variant->palette, graphics->sprites))
     {
@@ -906,7 +906,7 @@ void BreakablePropCreate(struct EwramData_EntityData *entity)
 
 void BreakablePropUpdate(struct EwramData_EntityData *entity)
 {
-    u8 *entry;
+    const u8 *entry;
     if (!Entity_IsInRect(entity, -0x20, -0x20, 0x130, 0x120))
     {
         entity->hidden = 1;

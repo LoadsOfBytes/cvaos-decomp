@@ -55,17 +55,6 @@ void SkillWitchGiantGhostProjectileUpdate(struct EwramData_EntityData *entity);
 void BlueSoul_DrawAlternatingLayer(struct EwramData_EntityData *);
 void PersephoneSoul_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker);
 
-/* Blue soul info, indexed by equippedBlueSoul. */
-struct BlueSoulInfo {
-    EntityFunc updateFunc;
-    u8 mpPerSecond;
-    u8 activationFlags;
-    u16 effectParam;
-    u32 effectValue; // e.g. the transformation form
-};
-
-extern const struct BlueSoulInfo sBlueSoulInfo[];
-
 /* States of DevilForm (entity->state). */
 enum {
     DEVIL_FORM_STATE_INIT = 0,

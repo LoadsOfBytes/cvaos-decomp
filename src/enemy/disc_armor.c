@@ -437,7 +437,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
         entity->timer++;
         if (entity->ext.discArmorDisc.phase < 0x40000)
             entity->ext.discArmorDisc.phase += 0x1000;
-        res = Entity_Walk(entity, -entity->ext.discArmorDisc.phase, sDiscArmorWalkProfile + 12, 8);
+        res = Entity_Walk(entity, -entity->ext.discArmorDisc.phase, sDiscArmorWalkProfile + 6, 8);
         {
             s8 three = 3; /* the mask is a variable: and in QImode puts it first */
             if (res & three)
@@ -510,7 +510,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
             EntityDelete(entity);
             return;
         }
-        res = Entity_Walk(entity, entity->ext.discArmorDisc.phase, sDiscArmorWalkProfile + 12, 2);
+        res = Entity_Walk(entity, entity->ext.discArmorDisc.phase, sDiscArmorWalkProfile + 6, 2);
         if (res & 0x40)
             entity->ext.discArmorDisc.phase = entity->ext.discArmorDisc.phase > 0 ? entity->ext.discArmorDisc.phase - 0x2000 : entity->ext.discArmorDisc.phase + 0x2000;
         else if (res & 0x20)

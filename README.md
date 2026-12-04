@@ -1,8 +1,8 @@
 # Castlevania: Aria of Sorrow – matching decompilation (AI-assisted)
 
-![Matching](https://img.shields.io/badge/Matching-byte%20for%20byte%2C%20100%25%20C-brightgreen)
+![Matching](https://img.shields.io/badge/Matching-byte%20for%20byte%2C%20100%25%20of%20functions%20in%20C-brightgreen)
 ![Naming](https://img.shields.io/badge/Naming-functions%2099.9%25%20descriptive%20%C2%B7%20fields%2097.4%25-green)
-![Clean C](https://img.shields.io/badge/Clean%20C-97.5%25%20of%20functions%20(under%20review)-yellowgreen)
+![Clean C](https://img.shields.io/badge/Clean%20C-97.6%25%20of%20functions%20(under%20review)-yellowgreen)
 ![FAKEMATCH](https://img.shields.io/badge/FAKEMATCH-97%20lines-orange)
 
 The complete game code of *Castlevania: Aria of Sorrow* (Game Boy Advance, USA) as
@@ -26,12 +26,13 @@ Measured on 2026-12-04 from the build output and source scans.
 |---|---|
 | ROM rebuilds byte for byte | ✅ done (`sha1: abd71fe01ebb201bcc133074db1dd8c5253776c7`) |
 | Game functions in C | ✅ 100 % (except one 8-byte ARM/Thumb stub with no C equivalent) |
+| Game data tables in C (enemy stats, items, souls, rooms) | ⏳ 0 % – still `.incbin` references into your baserom; conversion to C is planned (see [STATUS.md](STATUS.md#planned-work)) |
 | All ROM code (`.text`) from C | 97.06 % – the rest is platform and library code |
 | Functions with a descriptive name | 🔄 99.9 % (3,413 / 3,417) |
 | Local variables and parameters named | ✅ 100 % (15,125) |
 | Structure fields named | 🔄 97.4 % (3,171 / 3,254) |
 | Hard-coded ROM and RAM addresses | ✅ none |
-| Functions free of compiler tricks and `goto` | 🔄 97.5 %, **under review** – a stricter scan that also counts unlabelled workarounds gives about 93.6 % (see [STATUS.md](STATUS.md#known-limitations)) |
+| Functions free of compiler tricks and `goto` | 🔄 97.6 %, **under review** – a stricter scan that also counts unlabelled workarounds gives about 93.6 % (see [STATUS.md](STATUS.md#known-limitations)) |
 | Compiler tricks left (`FAKEMATCH`) | 🔄 97 lines in 36 of 179 C files |
 
 Details, known limitations and planned work: **[STATUS.md](STATUS.md)**.

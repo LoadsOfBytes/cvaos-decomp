@@ -314,7 +314,7 @@ void SkullMillioneFamily_UpdateAttack(struct EwramData_EntityData *entity)
         break;
     case SKULL_MILLIONE_FAMILY_ATTACK_DIVE:
         EntityAccelerateAndMoveY(entity, 0x30000);
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             entity->accelY.whole = -0x2000;
             entity->subState = SKULL_MILLIONE_FAMILY_ATTACK_RECOVER;
@@ -463,7 +463,7 @@ void SkullMillioneFamily_Update(struct EwramData_EntityData *entity)
 
 /**
  * @brief Apply enemy damage; on defeat drop rewards, restore the palette
- * and enter death state 3 with the substate counters reset.
+ * and enter death SKULL_MILLIONE_FAMILY_STATE_DEATH with the substate counters reset.
  */
 void SkullMillioneFamily_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {

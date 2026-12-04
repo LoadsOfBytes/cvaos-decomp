@@ -56,7 +56,7 @@ enum {
 };
 
 /**
- * @brief 864A0 | Gargoyle create: like EnemyValkyrieCreate, but state 2 when
+ * @brief 864A0 | Gargoyle create: like EnemyValkyrieCreate, but GARGOYLE_STATE_PREVIEW when
  * bestiaryPreview is set.
  */
 void EnemyGargoyleCreate(struct EwramData_EntityData *entity)
@@ -223,7 +223,7 @@ void Gargoyle_UpdateFly(struct EwramData_EntityData *entity)
     }
 }
 
-/* Gargoyle hit: flash, subtract HP; at 0 HP start falling (state 1). */
+/* Gargoyle hit: flash, subtract HP; at 0 HP start falling (GARGOYLE_STATE_DEATH). */
 void Gargoyle_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
     s32 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)attacker, hit, Player_CalculateAttackPower(hit[2]));

@@ -1316,7 +1316,7 @@ void TitleScreenParticle_Update(struct EwramData_EntityData *entity)
     entity->ext.titleParticle.phaseX += entity->velX.part16.integer;
     entity->ext.titleParticle.phaseY += entity->velY.part16.integer;
 
-    waveX = entity->accelX.whole * Sin(entity->ext.titleParticle.phaseX + 0x4000);
+    waveX = entity->accelX.whole * Cos(entity->ext.titleParticle.phaseX);
     if (waveX < 0)
     {
         waveX += 0xFFF;
@@ -1415,7 +1415,7 @@ void TitleScreenParticle_Init(struct EwramData_EntityData *entity)
     entity->accelY.whole = ((RandomNumberGenerator() & 0xFF) * 0x10) + 0x400;
 
     angle = ArcTan2(entity->posX.part16.integer - 0x78, entity->posY.part16.integer - 0x60);
-    entity->ext.titleParticle.driftX = Sin(angle + 0x4000);
+    entity->ext.titleParticle.driftX = Cos(angle);
     entity->ext.titleParticle.driftY = Sin(angle);
     entity->posX.whole += entity->ext.titleParticle.driftX << 5;
     entity->posY.whole += entity->ext.titleParticle.driftY << 5;
@@ -1484,7 +1484,7 @@ void TitleScreenSpiralSprite_Update(struct EwramData_EntityData *entity)
                 }
                 entity->ext.titleSpiral.scale = (entity->ext.titleSpiral.radius / 160) + 0x10000;
                 // inlines?
-                cosA = Sin(angle + 0x4000);
+                cosA = Cos(angle);
                 radiusX = entity->ext.titleSpiral.radius;
                 entity->posX.whole = ((cosA >> 8) * (radiusX >> 8)) + 0x7A0000;
                 sinA = Sin(angle);
@@ -2144,7 +2144,7 @@ void BgEffect_Bg2InterlacedWave(void)
             *hBlankBuf = Sin(angle) >> 0xF;
 
         hBlankBuf++;
-        angle -= 0x2000;
+        angle -= ANGLE_45;
     }
 
     gEwramData->hBlankEffect.requestStart = 1;

@@ -656,7 +656,7 @@ void IntroCutscene_UpdateFloatingSprite(struct EwramData_EntityData *entity)
         case 1:
             entity->ext.introSprite.swayX += 0x600;
             entity->ext.introSprite.swayY += 0x800;
-            swayX = Sin(entity->ext.introSprite.swayX + 0x4000) * 0xA0;
+            swayX = Cos(entity->ext.introSprite.swayX) * 0xA0;
             if (swayX < 0)
             {
                 swayX += 0xFF;

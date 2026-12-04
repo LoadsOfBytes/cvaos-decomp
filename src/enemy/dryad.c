@@ -114,7 +114,7 @@ void Dryad_UpdateAttack(struct EwramData_EntityData *entity)
     switch (entity->subState)
     {
     case DRYAD_ATTACK_OPEN:
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             Anim_StartIndexed(entity, 2, 0, 1);
             entity->subState = DRYAD_ATTACK_WAIT;
@@ -157,13 +157,13 @@ void Dryad_UpdateAttack(struct EwramData_EntityData *entity)
                 Dryad_ThrowSeed(entity);
             }
         }
-        if (entity->animFlags & 4) entity->subState = DRYAD_ATTACK_WAIT;
+        if (entity->animFlags & ANIM_FLAG_FINISHED) entity->subState = DRYAD_ATTACK_WAIT;
         break;
     }
 }
 
 /**
- * @brief Death state (state 3): effects with sound 0x6E every 8 frames for 64
+ * @brief Death state (DRYAD_STATE_DEATH): effects with sound 0x6E every 8 frames for 64
  * frames, then free the affine slot and request deletion.
  */
 void Dryad_UpdateDeath(struct EwramData_EntityData *entity)
@@ -226,7 +226,7 @@ static inline u8 AdvanceDryadEffect(struct EwramData_EntityData *entity)
 {
     if (sDryadEffectAnimList[entity->subState] == 0xFF)
         return 1;
-    if (entity->subState == 0 || (entity->animFlags & 4))
+    if (entity->subState == 0 || (entity->animFlags & ANIM_FLAG_FINISHED))
     {
         u8 index = entity->subState++;
         Anim_StartIndexed(entity, sDryadEffectAnimList[index], 0, 0);
@@ -403,7 +403,7 @@ void EnemyDryadUpdate(struct EwramData_EntityData *entity)
     case DRYAD_STATE_IDLE: Dryad_UpdateIdle(entity); break;
     case DRYAD_STATE_ATTACK: Dryad_UpdateAttack(entity); break;
     case DRYAD_STATE_HIT:
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             entity->state = DRYAD_STATE_IDLE;
             entity->subState = 0;

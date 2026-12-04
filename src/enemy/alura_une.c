@@ -290,7 +290,7 @@ void AluraUne_UpdateIdle(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Attack state machine (state 1): animation 1, then rows of thorns at
+ * @brief Attack state machine (ALURA_UNE_STATE_ATTACK): animation 1, then rows of thorns at
  * random gaps on both sides (AluraUne_SpawnThorn) or two root waves along
  * the floor in both directions (AluraUne_SpawnRootWave); then back to
  * state ALURA_UNE_STATE_IDLE.
@@ -487,7 +487,7 @@ void AluraUne_UpdateAttack(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Bestiary preview state (state 3): every 60 frames open (animations 1
+ * @brief Bestiary preview state (ALURA_UNE_STATE_PREVIEW): every 60 frames open (animations 1
  * and 3) and close again.
  */
 void AluraUne_UpdatePreview(struct EwramData_EntityData *entity)

@@ -406,7 +406,7 @@ void ObjAffine_Set(s32 angle, s32 scaleX, s32 scaleY, u16 flipX, u16 flipY, u16 
     s32 invScaleY;
 
     sin = Sin(angle);
-    cos = Sin(angle + 0x4000);
+    cos = Cos(angle);
     if (index >= 0x20)
     {
         return;
@@ -475,7 +475,7 @@ void ObjAffine_SetBiased(s32 angle, s32 scaleX, s32 scaleY, u16 flipX, u16 flipY
     s32 invScaleY;
 
     sin = Sin(angle);
-    cos = Sin(angle + 0x4000);
+    cos = Cos(angle);
     if (index >= 0x20)
     {
         return;

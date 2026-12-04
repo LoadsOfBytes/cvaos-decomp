@@ -154,7 +154,7 @@ u8 Player_HasAbilityOneBased(s32 abilityIndexOneBased)
 }
 
 /**
- * @brief Return 0 only when the player is in state 0 with |velX| at most
+ * @brief Return 0 only when the player is in PLAYER_STATE_NORMAL with |velX| at most
  * 0x8000 and no attack, red soul, backdash or ceiling above; otherwise nonzero.
  */
 s32 Player_IsBusy(void)
@@ -220,7 +220,7 @@ void Player_RestoreHPAndMP(void)
 }
 
 /**
- * @brief Return 1 during a boss fight (stateFlags bit 2) when the selected
+ * @brief Return 1 during a boss fight (STATE_BOSS_FIGHT) when the selected
  * target has 1..199 HP.
  */
 s32 Player_IsBossTargetLowHp(void)
@@ -1760,7 +1760,7 @@ void WeaponValmanway_Update(struct EwramData_EntityData *entity)
 
 /**
  * @brief Create the attack entity for the attacker slot (weaponSlot) from
- * sWeaponAttackUpdateFuncs indexed by the weapon type (info unk_8), store it in
+ * sWeaponAttackUpdateFuncs indexed by the weapon type (info attackAnimKind), store it in
  * playerState.weaponEntities[slot] with owner and facing, and return it.
  */
 struct EwramData_EntityData* Weapon_CreateAttackEntity(struct EwramData_EntityData *entity)
@@ -2912,7 +2912,7 @@ void HomingSoulProjectile_Update(struct EwramData_EntityData *entity)
             angleDelta = ArcTan2(steeringDx, steeringComponent) - angle;
             if (angleDelta > 0)
             {
-                if (angleDelta < 0x8000)
+                if (angleDelta < ANGLE_180)
                 {
                     angle += 0x400;
                 }
@@ -2921,7 +2921,7 @@ void HomingSoulProjectile_Update(struct EwramData_EntityData *entity)
                     angle -= 0x400;
                 }
             }
-            else if (angleDelta < -0x8000)
+            else if (angleDelta < -ANGLE_180)
             {
                 angle += 0x400;
             }
@@ -2951,7 +2951,7 @@ void HomingSoulProjectile_Update(struct EwramData_EntityData *entity)
             return;
     }
 
-    cosine = Sin(HOMING_SOUL_HEADING(entity) + 0x4000);
+    cosine = Cos(HOMING_SOUL_HEADING(entity));
     speed = HOMING_SOUL_SPEED(entity);
     moveX = (cosine >> 8) * (speed >> 8);
     sine = Sin(HOMING_SOUL_HEADING(entity));

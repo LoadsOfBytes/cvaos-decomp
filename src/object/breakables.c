@@ -650,7 +650,7 @@ void TriggerZone_ApplyTriggerVelocity(struct EwramData_EntityData *entity, s32 *
 
 /**
  * @brief Trigger type 1: when the player has PLAYER_ACTION_SUBMERGED, also set
- * flag 0x4000000.
+ * PLAYER_ACTION_IN_CURRENT.
  */
 void TriggerZone_SetPlayerTriggerFlag(void)
 {
@@ -783,7 +783,7 @@ void SwingingPlatformUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 50920 | Fall; on hitting solid ground (Collision_GetGroundOffset)
  * spawn a bouncing piece (Effect_SpawnShared) and dust (Effect_SpawnRandom),
- * play song 0x158 or 0x159 at random and finish (0x53D bit 3); also finish when
+ * play song 0x158 or 0x159 at random and finish (deleteRequested); also finish when
  * far off screen.
  */
 void BreakablePropPiece_Update(struct EwramData_EntityData *entity)

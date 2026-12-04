@@ -206,7 +206,7 @@ void EnemyMermanCreate(struct EwramData_EntityData *entity)
 #define ROOM_Y(e,c) ((e)->posY.part16.integer + (s16)(c)->yPos.part16.integer)
 
 /**
- * @brief Movement state machine (state 0): swim, jump out of the water, land
+ * @brief Movement state machine (MERMAN_STATE_MOVE): swim, jump out of the water, land
  * and walk; starts the shot attack (state MERMAN_STATE_ATTACK).
  */
 void Merman_UpdateMove(struct EwramData_EntityData *entity)
@@ -477,8 +477,8 @@ static inline void RestartSwim(struct EwramData_EntityData *entity)
     entity->timer = 0;
 }
 /**
- * @brief Attack state machine (state 1): animation 3 and, from its fourth step,
- * sound 0x7A and Merman_SpawnShot; then back to state 0.
+ * @brief Attack state machine (MERMAN_STATE_ATTACK): animation 3 and, from its fourth step,
+ * sound 0x7A and Merman_SpawnShot; then back to MERMAN_STATE_MOVE.
  */
 void Merman_UpdateAttack(struct EwramData_EntityData *entity)
 {
@@ -583,7 +583,7 @@ void MermanShot_EnableHitBoxes(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Shot update: fly until off screen (state 0); state 2 bursts into two
+ * @brief Shot update: fly until off screen (MERMAN_SHOT_STATE_FLY); MERMAN_SHOT_STATE_BURST bursts into two
  * random effects and deletes the shot.
  */
 void MermanShot_Update(struct EwramData_EntityData *entity)
@@ -629,7 +629,7 @@ u8 MermanShot_LoadGraphics(struct EwramData_EntityData *entity, struct EwramData
 
 /**
  * @brief 71830 | Contact: Player_ApplyContactDamage(attack, 2, 0, 1), then
- * state 2 with a 0x28 frame timer.
+ * MERMAN_SHOT_STATE_BURST with a 0x28 frame timer.
  */
 void MermanShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -648,7 +648,7 @@ void MermanShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 71870 | Hit: hit effect, then state 2 with a 0x28 frame timer.
+ * @brief 71870 | Hit: hit effect, then MERMAN_SHOT_STATE_BURST with a 0x28 frame timer.
  */
 void MermanShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {

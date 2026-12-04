@@ -63,7 +63,7 @@ extern const struct ItemInfo sConsumableInfo[];
 
 /**
  * @brief Create an animated soul pickup with soul kind/id and collection
- * callback; select homing initialization or state 0x63 from the supplied
+ * callback; select homing initialization or SOUL_PICKUP_STATE_WAIT from the supplied
  * variant.
  */
 struct EwramData_EntityData *SoulPickup_Create(s32 x, s32 y, s32 palette, s32 soulId, s32 stationary)
@@ -125,7 +125,7 @@ void SoulPickup_Update(struct EwramData_EntityData *entity)
         if (entity->ext.soulPickup.turn > 0x4000) entity->ext.soulPickup.turn = 0x4000;
         entity->ext.soulPickup.speed += 0x1800;
         if (entity->ext.soulPickup.speed > 0x80000) entity->ext.soulPickup.speed = 0x80000;
-        entity->velX.whole = FixedMulFast(Sin(entity->ext.soulPickup.angle + 0x4000), entity->ext.soulPickup.speed);
+        entity->velX.whole = FixedMulFast(Cos(entity->ext.soulPickup.angle), entity->ext.soulPickup.speed);
         entity->velY.whole = FixedMulFast(Sin(entity->ext.soulPickup.angle), entity->ext.soulPickup.speed);
         entity->posX.whole += entity->velX.whole;
         entity->posY.whole += entity->velY.whole;
@@ -291,7 +291,7 @@ struct EwramData_EntityData *Effect_CreateHomingOrb(struct EwramData_EntityData 
         entity->scrollWithBg = 1;
         entity->ext.homingOrb.angle = Entity_AngleToPoint(entity, owner->posX.whole, owner->posY.whole + dy);
         if (owner == gEwramData->playerState.player)
-            entity->ext.homingOrb.angle += 0x6000 + (RandomNumberGenerator() & 0x3FFF);
+            entity->ext.homingOrb.angle += ANGLE_135 + (RandomNumberGenerator() & 0x3FFF);
         else
             entity->ext.homingOrb.angle += -0x1000 + (RandomNumberGenerator() & 0x1FFF);
         entity->ext.homingOrb.angle = (u16)entity->ext.homingOrb.angle;
@@ -320,7 +320,7 @@ void Effect_UpdateHomingOrb(struct EwramData_EntityData *entity)
         if (entity->ext.homingOrb.turn > 0x4000) entity->ext.homingOrb.turn = 0x4000;
         entity->ext.homingOrb.speed += 0x1800;
         if (entity->ext.homingOrb.speed > 0x80000) entity->ext.homingOrb.speed = 0x80000;
-        entity->velX.whole = FixedMulFast(Sin(entity->ext.homingOrb.angle + 0x4000), entity->ext.homingOrb.speed);
+        entity->velX.whole = FixedMulFast(Cos(entity->ext.homingOrb.angle), entity->ext.homingOrb.speed);
         entity->velY.whole = FixedMulFast(Sin(entity->ext.homingOrb.angle), entity->ext.homingOrb.speed);
         entity->posX.whole += entity->velX.whole;
         entity->posY.whole += entity->velY.whole;

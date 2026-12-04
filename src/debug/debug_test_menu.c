@@ -777,7 +777,7 @@ void DebugTestEnemy_Update(struct EwramData_EntityData *entity)
             entity->posY.whole += entity->velY.whole;
             entity->ext.debug.testEnemyAngle += 0x400;
             entity->velY.whole = Sin(entity->ext.debug.testEnemyAngle);
-            entity->velX.whole = Sin(entity->ext.debug.testEnemyAngle + 0x4000);
+            entity->velX.whole = Cos(entity->ext.debug.testEnemyAngle);
 
             if (entity->accelX.whole > 0)
             {

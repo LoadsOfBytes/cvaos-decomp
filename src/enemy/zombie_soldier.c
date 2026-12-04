@@ -133,7 +133,7 @@ void EnemyZombieSoldierCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 928FC | Zombie Soldier state 0 (walk): while on the ground
+ * @brief 928FC | Zombie Soldier ZOMBIE_SOLDIER_STATE_WALK (walk): while on the ground
  * (animStep 1 / 5, animTimer clear) it faces the player and, with the player
  * in an 80x70 area in front, attacks with 1/2 chance (state ZOMBIE_SOLDIER_STATE_ATTACK, animation
  * 1), or with 1/4 chance when within 220x70 (state ZOMBIE_SOLDIER_STATE_ATTACK with sub-state 10,
@@ -176,7 +176,7 @@ void ZombieSoldier_UpdateWalk(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Attack state machine (state 1): melee swing (sound 0x85) or, from sub-
+ * @brief Attack state machine (ZOMBIE_SOLDIER_STATE_ATTACK): melee swing (sound 0x85) or, from sub-
  * state 10, throw a grenade (ZombieSoldier_ThrowGrenade); then back to the walk
  * state.
  */
@@ -241,7 +241,7 @@ void ZombieSoldier_UpdateAttack(struct EwramData_EntityData *entity)
 /**
  * @brief 92B38 | Hit: flash (hitFlashTimer = 8), subtract the damage from the
  * HP and show it; at HP <= 0 die (Enemy_DropRewards, song 0x70, animation 3,
- * palette into 0x53E bits 3-6, timer 0x28, state 2). Same template as
+ * set palette, timer 0x28, ZOMBIE_SOLDIER_STATE_DEATH). Same template as
  * WingedSkeleton_OnHit.
  */
 void ZombieSoldier_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
@@ -305,13 +305,13 @@ void ZombieSoldier_ThrowGrenade(struct EwramData_EntityData *owner, s32 x, s32 y
 
 
 /**
- * @brief 92CCC | Falling spark bomb: state 0 bounces with
+ * @brief 92CCC | Falling spark bomb: ZOMBIE_SOLDIER_GRENADE_STATE_BOUNCE bounces with
  * Entity_MoveWithPointCollision (velY / 3, ceiling -0x40000), reversing velY on
- * bit 2 (song 0x11B on the first bounce) and exploding (state 2, song 0x76) on
+ * bit 2 (song 0x11B on the first bounce) and exploding (ZOMBIE_SOLDIER_GRENADE_STATE_BURST, song 0x76) on
  * the second bounce or on landing; deleted off screen. States 1/2 emit random
  * sparks (Effect_SpawnFadingParticle, every odd frame
  * Effect_SpawnParticleAnim0, a burst Effect_SpawnConfiguredParticle on frame
- * 3); state 2 also grows a centred hit box (corner -2 - frame / 2) for 15
+ * 3); ZOMBIE_SOLDIER_GRENADE_STATE_BURST also grows a centred hit box (corner -2 - frame / 2) for 15
  * frames and dies after 0x17 frames.
  */
 void ZombieSoldierGrenade_Update(struct EwramData_EntityData *entity)
@@ -351,7 +351,7 @@ void ZombieSoldierGrenade_Update(struct EwramData_EntityData *entity)
         entity->hidden = 1;
         entity->timer++;
         r = RandomNumberGenerator() & 0xFFFF;
-        a = Sin(r + 0x4000);
+        a = Cos(r);
         b = Sin(r);
         a = FixedMultiply(a, 0x10000);
         b = FixedMultiply(b, 0x10000);
@@ -361,7 +361,7 @@ void ZombieSoldierGrenade_Update(struct EwramData_EntityData *entity)
         if (entity->timer & 1)
         {
             r = RandomNumberGenerator() & 0xFFFF;
-            a = Sin(r + 0x4000);
+            a = Cos(r);
             b = Sin(r);
             a = FixedMultiply(a, 0x10000);
             b = FixedMultiply(b, 0x10000);
@@ -379,7 +379,7 @@ void ZombieSoldierGrenade_Update(struct EwramData_EntityData *entity)
         if (entity->timer <= 8)
         {
             r = RandomNumberGenerator() & 0xFFFF;
-            a = Sin(r + 0x4000);
+            a = Cos(r);
             b = Sin(r);
             a = FixedMultiply(a, 0x10000);
             b = FixedMultiply(b, 0x10000);
@@ -389,7 +389,7 @@ void ZombieSoldierGrenade_Update(struct EwramData_EntityData *entity)
             if (entity->timer & 1)
             {
                 r = RandomNumberGenerator() & 0xFFFF;
-                a = Sin(r + 0x4000);
+                a = Cos(r);
                 b = Sin(r);
                 a = FixedMultiply(a, 0x10000);
                 b = FixedMultiply(b, 0x10000);
@@ -458,7 +458,7 @@ void ZombieSoldierPiece_Update(struct EwramData_EntityData *entity)
 
 /**
  * @brief 93098 | Contact: Player_ApplyContactDamage(attack, 2, 0, 1); from
- * state 0 go to state 1 with sound 0x76.
+ * ZOMBIE_SOLDIER_GRENADE_STATE_BOUNCE go to ZOMBIE_SOLDIER_GRENADE_STATE_EXPLODE with sound 0x76.
  */
 void ZombieSoldierGrenade_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -480,7 +480,7 @@ void ZombieSoldierGrenade_DamagePlayerOnContact(struct EwramData_EntityData *ent
 }
 
 /**
- * @brief 930E0 | Hit: hit effect, sound 0x76, state 1.
+ * @brief 930E0 | Hit: hit effect, sound 0x76, ZOMBIE_SOLDIER_GRENADE_STATE_EXPLODE.
  */
 void ZombieSoldierGrenade_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {

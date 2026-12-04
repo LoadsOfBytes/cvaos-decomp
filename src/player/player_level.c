@@ -266,7 +266,7 @@ void LinkPartner_Create(void)
 
 /**
  * @brief Show the partner animation frame and facing received over the link
- * (unk_4DC) and create its weapon attack when the partner starts one.
+ * (linkReceivedState) and create its weapon attack when the partner starts one.
  */
 void LinkPartner_Update(struct EwramData_EntityData *entity)
 {
@@ -319,8 +319,8 @@ void LinkPartner_Update(struct EwramData_EntityData *entity)
 
 /**
  * @brief Add the hit flag (PLAYER_ACTION_ATTACK_CONNECTED) and the frame counter to the
- * own 8-byte state record (unk_4D4), queue it for sending and copy the
- * partner record (unk_4DC).
+ * own 8-byte state record (linkSendState), queue it for sending and copy the
+ * partner record (linkReceivedState).
  */
 void Link_ExchangePlayerState(void)
 {
@@ -601,7 +601,7 @@ const u8 sLinkPartnerUnusedData[44] = {
 /**
  * @brief Julius HUD icon at (120, 12) showing the selected sub-weapon
  * (equippedRedSoul, cycled 0..3 by the guardian button) with frame and palette
- * from sJuliusSubweaponIcons; hidden by gameState.stateFlags bit 0x20.
+ * from sJuliusSubweaponIcons; hidden by STATE_HUD_HIDDEN.
  */
 void Julius_UpdateSubweaponIcon(struct EwramData_EntityData *entity)
 {
@@ -645,7 +645,7 @@ void Julius_UpdateSubweaponIcon(struct EwramData_EntityData *entity)
  * @brief On up + new attack press, unless an air attack, a red soul or crouching blocks it, cast the
  * sub-weapon selected by equippedRedSoul from Julius's RedSoul_GetInfo
  * table when MP exceeds its cost and the active limit allows. Enter
- * state 2 (animation 0x17), or state 10 for entries with unk_4 set.
+ * PLAYER_STATE_SKILL_CAST (animation 0x17), or JULIUS_STATE_GRAND_CROSS_CAST for entries with castAnimKind set.
  */
 void Julius_HandleSubweaponInput(struct EwramData_EntityData *entity)
 {
@@ -1546,7 +1546,7 @@ struct EwramData_EntityData* Julius_CreateOverlaySprite(void)
 }
 
 /**
- * @brief Unreferenced: delete the child entity in unk_4F8 and the entity.
+ * @brief Unreferenced: delete the child entity (ENTITY_OWNER) and the entity.
  */
 void Entity_DeleteWithChild(struct EwramData_EntityData *entity)
 {
@@ -1797,7 +1797,7 @@ void DebugPlatform_Update(struct EwramData_EntityData *entity)
             entity->posX.whole += entity->velX.whole;
             entity->velX.whole = Sin(entity->timer << 0xA) * 3;
             entity->posY.whole += entity->velY.whole;
-            entity->velY.whole = Sin((entity->timer << 0xA) + 0x4000) * 3;
+            entity->velY.whole = Cos((entity->timer << 0xA)) * 3;
             entity->timer += 1;
 
             if (!entity->roomActive)

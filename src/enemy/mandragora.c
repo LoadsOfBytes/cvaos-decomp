@@ -394,7 +394,7 @@ void MandragoraTerminalPart_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Waiting state (1): play animation 0, then select scream state 2
+ * @brief Waiting state (MANDRAGORA_STATE_WAIT): play animation 0, then select MANDRAGORA_STATE_SCREAM
  * after the target enters the proximity box.
  */
 void Mandragora_UpdateWait(struct EwramData_EntityData *entity)
@@ -424,7 +424,7 @@ void Mandragora_UpdateWait(struct EwramData_EntityData *entity)
 /**
  * @brief Scream state (2): sequence root animations and sound, activate
  * the intermediate part and wait for its timing/owner flags before
- * entering death state 0xF0.
+ * entering MANDRAGORA_STATE_DEATH.
  */
 void Mandragora_UpdateScream(struct EwramData_EntityData *entity)
 {
@@ -469,7 +469,7 @@ void Mandragora_UpdateScream(struct EwramData_EntityData *entity)
                 case 1:
                     if(entity->animDone)
                     {
-                        entity->animFlags|=2;
+                        entity->animFlags|=ANIM_FLAG_PAUSED;
                         entity->animFrame=10;
                         entity->stage++;
                     }
@@ -601,8 +601,8 @@ void MandragoraDeathPart_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief CF99C | Mandragora update: state 3 ->
- * Mandragora_UpdateBestiaryPreview, state 0xF0 -> Mandragora_UpdateDeath;
+ * @brief CF99C | Mandragora update: MANDRAGORA_STATE_PREVIEW ->
+ * Mandragora_UpdateBestiaryPreview, MANDRAGORA_STATE_DEATH -> Mandragora_UpdateDeath;
  * otherwise (unless Enemy_PreUpdate intervenes while animation is not 2) run
  * state MANDRAGORA_STATE_WAIT / 2 and animate.
  */
@@ -662,7 +662,7 @@ void Mandragora_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 
 /**
  * @brief Apply enemy damage to the root owner; on defeat enter death
- * state 0xF0 with substate counters reset.
+ * MANDRAGORA_STATE_DEATH with substate counters reset.
  */
 void Mandragora_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {

@@ -708,8 +708,8 @@ void SkillWingedSkeletonUse(struct EwramData_EntityData *entity)
         }
         angle = SKILL_WINGED_SKELETON_ANGLE(entity);
         if (entity->flipX)
-            angle -= 0x8000;
-        entity->ext.skillWingedSkeleton.tipX = Sin(angle + 0x4000) << 4;
+            angle -= ANGLE_180;
+        entity->ext.skillWingedSkeleton.tipX = Cos(angle) << 4;
         entity->ext.skillWingedSkeleton.tipY = Sin(angle) << 4;
         EntityAccelerateAndMoveX(entity, 0x80000);
         EntityAccelerateAndMoveY(entity, 0x80000);
@@ -874,7 +874,7 @@ void SkillUneUse(struct EwramData_EntityData *entity)
         break;
     case UNE_SKILL_STATE_BLOOM:
         Skill_SetFrameHitBox(entity);
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
             entity->state = UNE_SKILL_STATE_END;
         break;
     case UNE_SKILL_STATE_END:
@@ -938,7 +938,7 @@ void SkillRedMinotaurHitBoxUpdate(struct EwramData_EntityData *entity)
         break;
     }
     angle = SKILL_RED_MINOTAUR_ANGLE(parent);
-    angle2 = angle - 0x4000;
+    angle2 = angle - ANGLE_90;
     dx = Sin(angle) * 80;
     dy = Sin(angle2) * 80;
     entity->posX.whole = parent->posX.whole + dx;
@@ -1209,7 +1209,7 @@ void SkillMermanUse(struct EwramData_EntityData *entity)
  * @brief Child of SkillDiscArmorUse: affine sprite (graphics set 7, frame 2)
  * at the owner target point, moving along the owner angle and drawn
  * rotated by it and stretched by the owner distance (at most 64 px).
- * Ends with owner state 2; the scale is uninitialised outside state 1.
+ * Ends with owner state 2; the scale is uninitialised outside SKILL_STATE_ACTIVE.
  */
 void SkillDiscArmorScaledSpriteUpdate(struct EwramData_EntityData *entity)
 {
@@ -1249,7 +1249,7 @@ void SkillDiscArmorScaledSpriteUpdate(struct EwramData_EntityData *entity)
         if (d > 0x400000)
             d = 0x400000;
         scale = (d >> 1) / 32;
-        entity->velX.whole = Sin(SKILL_DISC_ARMOR_ANGLE(parent) + 0x4000) << 5;
+        entity->velX.whole = Cos(SKILL_DISC_ARMOR_ANGLE(parent)) << 5;
         entity->velY.whole = Sin(SKILL_DISC_ARMOR_ANGLE(parent)) << 5;
         entity->velX.whole = entity->velX.whole / 0x10000 * scale;
         entity->velY.whole = entity->velY.whole / 0x10000 * scale;
@@ -1322,7 +1322,7 @@ void SkillDiscArmorUse(struct EwramData_EntityData *entity)
         entity->ext.skillDiscArmor.radius = FIXED_TO_INT(Sin(entity->timer * 1260) * 60);
         SKILL_DISC_ARMOR_ANGLE(entity) += SKILL_DISC_ARMOR_TURN(entity);
         entity->spawnParam0 += 0x1B00;
-        dx = entity->ext.skillDiscArmor.radius * Sin(SKILL_DISC_ARMOR_ANGLE(entity) + 0x4000);
+        dx = entity->ext.skillDiscArmor.radius * Cos(SKILL_DISC_ARMOR_ANGLE(entity));
         dy = entity->ext.skillDiscArmor.radius * Sin(SKILL_DISC_ARMOR_ANGLE(entity));
         entity->posX.whole = entity->accelX.whole + dx;
         entity->posY.whole = entity->accelY.whole + dy;
@@ -1459,7 +1459,7 @@ void SkillLightningDollUse(struct EwramData_EntityData *entity)
  * @brief 27A04 | Altair red soul: graphics set 10, animation 1, layer 0xD,
  * Hit_SetTimerOverride(1, 30), placed at the caster (0x14 / -0x1A) facing the
  * other way, velX -0x28000 (mirrored), box 0x1020F8F0 in slot 5 disabled, song
- * 0xD6. When the animation ends (animFlags bit 2) it switches to animation 2
+ * 0xD6. When the animation ends (ANIM_FLAG_FINISHED) it switches to animation 2
  * with blinking palette (2 / 4), then to the looping animation 0 with the box
  * enabled, flying off at 0x80000 acceleration (song 0xEE on frame 2).
  */
@@ -1493,7 +1493,7 @@ void SkillAltairUse(struct EwramData_EntityData *entity)
         gEwramData->playerState.nbrActiveRedSoulEntities++;
         PlaySong(0xD6);
     case ALTAIR_SKILL_STATE_APPEAR:
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             entity->palette = 4;
             Anim_StartIndexed(entity, 2, 0, 0);
@@ -1507,7 +1507,7 @@ void SkillAltairUse(struct EwramData_EntityData *entity)
             entity->palette = 2;
         else
             entity->palette = 4;
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             entity->palette = 2;
             Anim_StartIndexed(entity, 0, 0, 1);
@@ -1588,7 +1588,7 @@ void SkillKillerFishUse(struct EwramData_EntityData *entity)
         PlaySong(0x19C);
         gEwramData->playerState.nbrActiveRedSoulEntities++;
     case KILLER_FISH_SKILL_STATE_APPEAR:
-        if (!(entity->animFlags & 4))
+        if (!(entity->animFlags & ANIM_FLAG_FINISHED))
             break;
     {
         s16 x = GetEntityRoomXPositionInteger(entity);
@@ -1673,8 +1673,8 @@ struct Unk_08028018 {
     s16 angle;
 };
 
-/* Four (radius 8.8, angle) pairs at entity offset 0x20 (unk_504..basePalette);
- * addressed from unk_4F4 + 0x10 like the original. */
+/* Four (radius 8.8, angle) pairs at entity offset 0x20 (0x504..basePalette);
+ * addressed from the start of ext + 0x10 like the original. */
 struct Unk_08028018_Block {
     u8 pad_0[0x10];
     struct Unk_08028018 parts[4];
@@ -1706,7 +1706,7 @@ void SkillNeedlesDraw(struct EwramData_EntityData *entity)
         {
             s32 r = block->parts[i].radius / 256;
             s32 a = block->parts[i].angle;
-            entity->posX.whole = r * Sin(a + 0x4000) + x;
+            entity->posX.whole = r * Cos(a) + x;
             entity->posY.whole = r * Sin(a) + y;
             entity->animFrame = i;
             Sprite_Draw(entity);
@@ -1797,7 +1797,7 @@ void SkillNeedlesUse(struct EwramData_EntityData *entity)
  * @brief 282DC | Dryad red soul: a seed (graphics set 13, frame 0, layer 0xD)
  * thrown from the caster (0x14 / -0x1A) with velX 0x10000 (mirrored), velY
  * -0x20000 and gravity 0x2000, box 0x0202FFFF in slot 5 with
- * RedSoul_AnchorToHitTargetTimed on hit (linked entity in unk_504),
+ * RedSoul_AnchorToHitTargetTimed on hit (linked entity in anchor),
  * Hit_SetTimerOverride(1, 20), song 0xE5. After a hit it plays animation 0
  * (song 0xD5 and Player_RestoreHP(8) on the first frame) for up to 21 frames
  * while the link holds and the target keeps its box, then stays 16 frames with
@@ -2370,7 +2370,7 @@ void SkillFlameDemonUse(struct EwramData_EntityData *entity)
             if (child == NULL)
                 break;
             Entity_PlaceRelativeToWide(child, entity, 0, 0);
-            child->velX.whole = Sin(entity->velX.whole + 0x4000) << 1;
+            child->velX.whole = Cos(entity->velX.whole) << 1;
             child->velY.whole = Sin(entity->velX.whole) << 1;
             if (child->flipX)
                 child->velX.whole = -child->velX.whole;
@@ -2482,7 +2482,7 @@ void SkillCockatriceUse(struct EwramData_EntityData *entity)
         SKILL_COCKATRICE_ANGLE(entity) += SKILL_COCKATRICE_TURN(entity);
         entity->posX.whole = parent->posX.whole + entity->velX.whole;
         entity->posY.whole = parent->posY.whole + entity->velY.whole;
-        entity->accelX.whole = Sin(SKILL_COCKATRICE_ANGLE(entity) + 0x4000) << 5;
+        entity->accelX.whole = Cos(SKILL_COCKATRICE_ANGLE(entity)) << 5;
         entity->accelY.whole = Sin(SKILL_COCKATRICE_ANGLE(entity)) << 5;
         bx = FIXED_TO_INT(entity->accelX.whole) * (entity->timer & 7);
         by = FIXED_TO_INT(entity->accelY.whole) * (entity->timer & 7);
@@ -2691,7 +2691,7 @@ void SkillTinyDevilUpdate(struct EwramData_EntityData *entity)
                 angle -= 0x100;
         }
         SKILL_TINY_DEVIL_HEADING(entity) = angle;
-        entity->velX.whole = FixedMulFast(Sin((s16)SKILL_TINY_DEVIL_HEADING(entity) + 0x4000), entity->ext.skillHoming.speed);
+        entity->velX.whole = FixedMulFast(Cos((s16)SKILL_TINY_DEVIL_HEADING(entity)), entity->ext.skillHoming.speed);
         entity->velY.whole = FixedMulFast(Sin((s16)SKILL_TINY_DEVIL_HEADING(entity)), entity->ext.skillHoming.speed);
         EntityAccelerateAndMove(entity, 0x80000);
         timer = entity->timer - 1;
@@ -2702,7 +2702,7 @@ void SkillTinyDevilUpdate(struct EwramData_EntityData *entity)
     case TINY_DEVIL_PROJECTILE_STATE_FLY:
         if (entity->ext.skillHoming.speed <= 0x4FFFF)
             entity->ext.skillHoming.speed += 0x4000;
-        entity->velX.whole = FixedMulFast(Sin((s16)SKILL_TINY_DEVIL_HEADING(entity) + 0x4000), entity->ext.skillHoming.speed);
+        entity->velX.whole = FixedMulFast(Cos((s16)SKILL_TINY_DEVIL_HEADING(entity)), entity->ext.skillHoming.speed);
         entity->velY.whole = FixedMulFast(Sin((s16)SKILL_TINY_DEVIL_HEADING(entity)), entity->ext.skillHoming.speed);
         EntityAccelerateAndMove(entity, 0x80000);
         break;

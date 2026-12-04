@@ -94,11 +94,11 @@ void EnemyMudmanUpdate(struct EwramData_EntityData *entity)
 static inline void Emerge(struct EwramData_EntityData *entity)
 {
     entity->subState++;
-    entity->animFlags &= ~2;
+    entity->animFlags &= ~ANIM_FLAG_PAUSED;
     entity->animDone = 0;
 }
 /**
- * @brief Walk state machine (state 0): wait under the ground until the target
+ * @brief Walk state machine (MUDMAN_STATE_WALK): wait under the ground until the target
  * is in the 120 x 80 box (or as configured by spawnParam1), emerge, then
  * alternate walking toward the target with the mud-throw attack (state MUDMAN_STATE_ATTACK).
  */
@@ -166,7 +166,7 @@ void Mudman_UpdateWalk(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Attack state machine (state 1): animation 3, from its second step
+ * @brief Attack state machine (MUDMAN_STATE_ATTACK): animation 3, from its second step
  * Mudman_ThrowShot with sound 0x85; then back to state MUDMAN_STATE_WALK.
  */
 void Mudman_UpdateAttack(struct EwramData_EntityData *entity)
@@ -243,7 +243,7 @@ static inline void EmitRight(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Hurt state machine (state 3): face the target, hop with two mud pieces
+ * @brief Hurt state machine (MUDMAN_STATE_HURT): face the target, hop with two mud pieces
  * thrown backwards and return to state MUDMAN_STATE_WALK on landing.
  */
 void Mudman_UpdateHurt(struct EwramData_EntityData *entity)
@@ -275,7 +275,7 @@ void Mudman_UpdateHurt(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Death state machine (state 2): fall apart with splashing mud pieces,
+ * @brief Death state machine (MUDMAN_STATE_DEATH): fall apart with splashing mud pieces,
  * then request deletion.
  */
 void Mudman_UpdateDeath(struct EwramData_EntityData *entity)
@@ -425,7 +425,7 @@ static inline void EmitDebris(struct EwramData_EntityData *parent, s32 x, s32 y,
 }
 /**
  * @brief Mud shot update: fly with gravity and collision; on a wall or the
- * floor splash into a piece and vanish; state 1 (struck) splashes; state 2
+ * floor splash into a piece and vanish; MUDMAN_SHOT_STATE_SPLASH (struck) splashes; MUDMAN_SHOT_STATE_STUCK
  * sticks to the entity it hit until the splat animation ends.
  */
 void MudmanShot_Update(struct EwramData_EntityData *entity)
@@ -513,7 +513,7 @@ void MudmanShot_EnableHitBoxes(struct EwramData_EntityData *entity)
 /**
  * @brief Contact: Player_ApplyContactDamage(attack, 0, 0, 0), remember the
  * entity hit and its room position (ENTITY_OWNER / ext.mudmanShot.ownerX / _Y)
- * and stick to it (state 2).
+ * and stick to it (MUDMAN_SHOT_STATE_STUCK).
  */
 void MudmanShot_DamagePlayerOnContact(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
@@ -596,7 +596,7 @@ u8 MudmanShot_LoadGraphics(struct EwramData_EntityData *entity, struct EwramData
 
 /**
  * @brief 72658 | Hit: call Player_CalculateAttackPower on the damage value
- * (result unused) and go to state 1.
+ * (result unused) and go to MUDMAN_SHOT_STATE_SPLASH.
  */
 void MudmanShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {

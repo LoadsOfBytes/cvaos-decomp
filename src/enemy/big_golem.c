@@ -58,7 +58,7 @@ void BigGolemRock_OnKilled(struct EwramData_EntityData *, s32, u16 *);
 /* Big Golem update (like EnemyGolemUpdate): screen/hit checks unless dying;
  * states 0 / 1 (BigGolem_UpdateWalk / BigGolem_UpdateAttack), 2 dying: dust every 4th frame
  * while timer is in 0x79..0xD6, then frees the parts; otherwise
- * Entity_ClampXToRoom and a 1-in-4 chance to clear unk_4FE. */
+ * Entity_ClampXToRoom and a 1-in-4 chance to clear hit. */
 
 /* States of BigGolem (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -513,7 +513,7 @@ void EnemyBigGolemCreate(struct EwramData_EntityData *entity)
     }
 
 /**
- * @brief Walk state machine (state 0): wake when the target is near or the
+ * @brief Walk state machine (BIG_GOLEM_STATE_WALK): wake when the target is near or the
  * golem is damaged, shift weight from foot to foot, stomp (dust, shake) and
  * turn at walls.
  */
@@ -873,7 +873,7 @@ void BigGolem_UpdateWalk(struct EwramData_EntityData *entity)
     BigGolem_RestoreParts(entity);
 
 /**
- * @brief Attack state machine (state 1): punch (substates 0-19, two variants
+ * @brief Attack state machine (BIG_GOLEM_STATE_ATTACK): punch (substates 0-19, two variants
  * chosen at random) and rock throw (substates 20-39).
  */
 void BigGolem_UpdateAttack(struct EwramData_EntityData *entity)
@@ -1426,7 +1426,7 @@ void BigGolem_UpdatePart(struct EwramData_EntityData *entity, s32 index)
 
 /**
  * @brief AC298 | Face the direction given by Entity_IsTargetRight; when turning
- * around mirror the x offsets of all 14 parts and the angle unk_8 of parts
+ * around mirror the x offsets of all 14 parts and the angle rotationAngle of parts
  * 2, 4, 5, 8, 12 and 13.
  */
 void BigGolem_FaceTarget(struct EwramData_EntityData *entity)
@@ -1691,7 +1691,7 @@ void BigGolemPart_Update(struct EwramData_EntityData *entity)
                         entity->velX.whole = angle + 0x5900;
                 }
                 else
-                    entity->velX.whole = angle - 0x4000;
+                    entity->velX.whole = angle - ANGLE_90;
                 parts[entity->ext.jointPart.index].rotationAngle = entity->velX.whole;
             }
             else if (entity->ext.jointPart.index == 5 || entity->ext.jointPart.index == 12)
@@ -1717,13 +1717,13 @@ void BigGolemPart_Update(struct EwramData_EntityData *entity)
                     size = ((entity->timer & 1) + 1) * 21;
                     if (entity->flipX)
                     {
-                        x = Sin(0x8000 - parts[entity->ext.jointPart.index].rotationAngle);
-                        y = Sin(0x4000 - parts[entity->ext.jointPart.index].rotationAngle);
+                        x = Sin(ANGLE_180 - parts[entity->ext.jointPart.index].rotationAngle);
+                        y = Sin(ANGLE_90 - parts[entity->ext.jointPart.index].rotationAngle);
                     }
                     else
                     {
-                        x = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0x8000);
-                        y = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0x4000);
+                        x = Sin(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_180);
+                        y = Cos(parts[entity->ext.jointPart.index].rotationAngle);
                     }
                     box.x = FIX_INT(size * x) - 10;
                     box.y = FIX_INT(size * y) - 10;
@@ -1767,13 +1767,13 @@ void BigGolemPart_Update(struct EwramData_EntityData *entity)
                     size = 21;
                     if (entity->flipX)
                     {
-                        x = Sin(0x8000 - parts[entity->ext.jointPart.index].rotationAngle);
-                        y = Sin(0x4000 - parts[entity->ext.jointPart.index].rotationAngle);
+                        x = Sin(ANGLE_180 - parts[entity->ext.jointPart.index].rotationAngle);
+                        y = Sin(ANGLE_90 - parts[entity->ext.jointPart.index].rotationAngle);
                     }
                     else
                     {
-                        x = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0x8000);
-                        y = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0x4000);
+                        x = Sin(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_180);
+                        y = Cos(parts[entity->ext.jointPart.index].rotationAngle);
                     }
                     box.x = FIX_INT(size * x) - 9;
                     box.y = FIX_INT(size * y) - 9;
@@ -2043,7 +2043,7 @@ void BigGolemPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *
 
 /**
  * @brief AD0B8 | State 0: fall (max 0x40000) with a hitbox owned by
- * unk_4F8_entity; delete when off screen.
+ * ENTITY_OWNER; delete when off screen.
  */
 void BigGolemRock_Update(struct EwramData_EntityData *entity)
 {

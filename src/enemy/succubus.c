@@ -148,7 +148,7 @@ void EnemySuccubusCreate(struct EwramData_EntityData *entity)
 /**
  * @brief 93E04 | Enemy AI (subState): growls (song 0x1C7) once the player is
  * near and wakes when provoked is set or the player is in front; walks
- * towards (state 2) / away from (state 3) the player at 0.375 px, turning
+ * towards (SUCCUBUS_STATE_FRAGMENT_DEATH) / away from (SUCCUBUS_STATE_ANIM_ONLY) the player at 0.375 px, turning
  * every 30 frames. Facing the player (Target_GetFlipXOrOpposite) within 0x32 px, after a
  * landing (PLAYER_ACTION_ANY_WEAPON) it may lunge (velX 2.5 px, two dust puffs
  * via Afterimage_Create, state 4 for 40 frames) once per landing (dodgeChecked);
@@ -325,7 +325,7 @@ void Succubus_UpdateWalk(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Attack state machine (state 1): dash at 3 px per frame (sound 0x1C6)
+ * @brief Attack state machine (SUCCUBUS_STATE_ATTACK): dash at 3 px per frame (sound 0x1C6)
  * in grab mode (lunging = 1); when Succubus_DamagePlayerOnContact latched on
  * (grabbed) hold the player (sub-states 10.., sound 0x7B), then let go (grabbed
  * = holding = 0) and return to state SUCCUBUS_STATE_WALK.

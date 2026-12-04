@@ -74,7 +74,7 @@ void EnemyWerejaguarUpdate(struct EwramData_EntityData *entity)
     else entity->hidden=0;
     entity->ext.werejaguar.contactKind=0;
     entity->ext.werejaguar.manualAnim=0;
-    entity->animFlags&=0xFD;
+    entity->animFlags &= ~ANIM_FLAG_PAUSED;
     if(entity->state != WEREJAGUAR_STATE_DEATH) Enemy_UpdateHitFlash(entity);
     if(Entity_IsTimeStopped(entity) && entity->state != WEREJAGUAR_STATE_DEATH)
     {
@@ -113,7 +113,7 @@ static inline s32 Dist(struct EwramData_EntityData *entity)
 
 /**
  * @brief 78880 | Hopping enemy AI: waits on the ground until the player is in
- * the 0xA0 box (or Enemy_IsDamaged), then (state 1) jumps at the player in
+ * the 0xA0 box (or Enemy_IsDamaged), then (WEREJAGUAR_STATE_ATTACK) jumps at the player in
  * animation frame 3 – straight when Player_GetFocusedActionFlags reports a
  * matching input, otherwise a short hop (1/4) or a back jump, faster when far –
  * and attacks (state = 1) when the player is close; state 2 waits for the
@@ -182,7 +182,7 @@ void Werejaguar_UpdateWalk(struct EwramData_EntityData *entity)
             entity->velY.whole = -0x18000;
             entity->accelY.whole = 0x3000;
             entity->subState++;
-            entity->animFlags |= 2;
+            entity->animFlags |= ANIM_FLAG_PAUSED;
             break;
         }
         else
@@ -217,14 +217,14 @@ void Werejaguar_UpdateWalk(struct EwramData_EntityData *entity)
         entity->velY.whole = -0x18000;
         entity->accelY.whole = 0x3000;
         entity->subState++;
-        entity->animFlags |= 2;
+        entity->animFlags |= ANIM_FLAG_PAUSED;
         break;
     case WEREJAGUAR_WALK_JUMP:
-        entity->animFlags |= 2;
+        entity->animFlags |= ANIM_FLAG_PAUSED;
         d = Entity_MoveWithCollision(entity, 0x20000, -0x200000, 0x80000, 8);
         if (d & 4)
         {
-            entity->animFlags &= ~2;
+            entity->animFlags &= ~ANIM_FLAG_PAUSED;
             entity->animTimer = 0xFA;
             entity->velX.whole = 0;
             entity->accelX.whole = 0;
@@ -501,13 +501,13 @@ void Werejaguar_UpdateAttack(struct EwramData_EntityData *entity)
             entity->ext.werejaguar.contactKind = 3;
             if (entity->animStep == 3)
             {
-                entity->animFlags |= 2;
+                entity->animFlags |= ANIM_FLAG_PAUSED;
                 entity->ext.werejaguar.contactKind = 0;
             }
             d = Entity_MoveWithCollision(entity, 0x20000, -0x200000, 0x80000, 8);
             if (!(d & 4))
                 break;
-            entity->animFlags &= ~2;
+            entity->animFlags &= ~ANIM_FLAG_PAUSED;
             entity->animTimer = 0xFA;
             entity->velX.whole = 0;
             entity->accelX.whole = 0;
@@ -546,7 +546,7 @@ void Werejaguar_UpdateAttack(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Recoil state (state 3): hop back from the target and resume on
+ * @brief Recoil state (WEREJAGUAR_STATE_RECOIL): hop back from the target and resume on
  * landing.
  */
 void Werejaguar_UpdateRecoil(struct EwramData_EntityData *entity)
@@ -577,7 +577,7 @@ void Werejaguar_UpdateRecoil(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Death state (state 2, also used by the Werewolf): spiral effects every
+ * @brief Death state (WEREJAGUAR_STATE_DEATH, also used by the Werewolf): spiral effects every
  * 4 frames (Werejaguar_SpawnDeathEffect), flash and request deletion when the
  * timer ends.
  */
@@ -718,7 +718,7 @@ void WerejaguarDeathEffect_Update(struct EwramData_EntityData *entity)
         {
             s32 x,y;
             entity->ext.werejaguarEffect.angle+=0x1000;
-            x=Sin(entity->ext.werejaguarEffect.angle+0x4000)*16;
+            x=Cos(entity->ext.werejaguarEffect.angle)*16;
             y=Sin(entity->ext.werejaguarEffect.angle)*2;
             entity->ext.werejaguarEffect.y-=2;
             entity->posX.whole=(entity->ext.werejaguarEffect.x<<16)+x-(((s16)camera->xPos.part16.integer-entity->ext.werejaguarEffect.cameraX)<<16);
@@ -781,7 +781,7 @@ void EnemyWeretigerUpdate(struct EwramData_EntityData *entity)
     else entity->hidden=0;
     entity->ext.werejaguar.contactKind=0;
     entity->ext.werejaguar.manualAnim=0;
-    entity->animFlags&=0xFD;
+    entity->animFlags &= ~ANIM_FLAG_PAUSED;
     if(entity->state!=WEREJAGUAR_STATE_DEATH) Enemy_UpdateHitFlash(entity);
     if(Entity_IsTimeStopped(entity) && entity->state!=WEREJAGUAR_STATE_DEATH)
     {

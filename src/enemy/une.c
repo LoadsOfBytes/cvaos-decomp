@@ -48,12 +48,12 @@ enum {
 };
 
 /**
- * @brief 74130 | Une update: unless state 3 (waiting for its parent), the on-
+ * @brief 74130 | Une update: unless UNE_STATE_SPAWNER (waiting for its parent), the on-
  * screen test (except while dying), hidden off screen (hidden) and
- * Entity_IsOutsideRoomMap starting the dying state 2; states 0 / 1
+ * Entity_IsOutsideRoomMap starting the dying UNE_STATE_DEATH; states 0 / 1
  * (Une_UpdateGrow / Une_UpdateIdle), 2 blinks one frame then sets
  * deleteRequested and decrements the count of the parent (ENEMY_ID_UNE, counter
- * unk_4FC), 3 finishes once its own counter unk_4FC is zero, 4 animation only.
+ * count), 3 finishes once its own count is zero, 4 animation only.
  */
 void EnemyUneUpdate(struct EwramData_EntityData *entity)
 {
@@ -116,8 +116,8 @@ void EnemyUneUpdate(struct EwramData_EntityData *entity)
  * @brief 7427C | Une create: deleted when Une_LoadGraphics fails; frozen time
  * (bestiaryPreview) gives state UNE_STATE_ANIM_ONLY with animation 3; otherwise
  * Entity_EnableBoxes callbacks, and when spawnParam1 is set (also after
- * Entity_SnapToGround) it becomes the waiting state 3 hidden and without boxes,
- * creating a child Une of the same template that it counts in unk_4FC (child
+ * Entity_SnapToGround) it becomes the waiting UNE_STATE_SPAWNER hidden and without boxes,
+ * creating a child Une of the same template that it counts in count (child
  * original = 1); else state UNE_STATE_GROW with timer 60. accelY = 0x2800.
  */
 void EnemyUneCreate(struct EwramData_EntityData *entity)
@@ -181,9 +181,9 @@ void EnemyUneCreate(struct EwramData_EntityData *entity)
 /**
  * @brief 743B4 | Une spawner AI: falls/bounces until it lands
  * (Entity_MoveWithPointCollision), wakes on the player box 0xC8 x 0x140 (state
- * 10 = spawned child, straight to state 1), opens (animations 1-3) and waits;
+ * 10 = spawned child, straight to UNE_STATE_IDLE), opens (animations 1-3) and waits;
  * when the timer spreadTimer runs out it checks the parent enemy 0x3D's child count
- * (unk_4FC vs spawnParam0) and either keeps spawning (state 4: a child Une
+ * (count vs spawnParam0) and either keeps spawning (UNE_STATE_ANIM_ONLY: a child Une
  * every 30 frames via EnemyUneCreate, with debris Une_SpawnDebris) or closes
  * (animation 5, then state = 2).
  */

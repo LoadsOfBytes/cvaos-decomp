@@ -1333,7 +1333,7 @@ void CreakingSkull_AttachJoint(struct EwramData_EntityData *entity, s32 partInde
 
 /**
  * @brief Apply already-resolved damage and hit flash to the root. On
- * defeat drop rewards, enter death state 2 and optionally start boss
+ * defeat drop rewards, enter death CREAKING_SKULL_STATE_DEATH and optionally start boss
  * defeat effects and clear selected-target tracking.
  */
 void CreakingSkull_ApplyResolvedDamage(struct EwramData_EntityData *entity, s32 unused1, u16 *unused2, s32 damage)
@@ -1400,7 +1400,7 @@ void CreakingSkullPart_Update(struct EwramData_EntityData *entity)
                 if (entity->flipX)
                     entity->velX.whole = angle;
                 else
-                    entity->velX.whole = angle - 0x8000;
+                    entity->velX.whole = angle - ANGLE_180;
                 parts[entity->ext.jointPart.index].rotationAngle = entity->velX.whole;
             }
             else if (entity->ext.jointPart.index == 2 || entity->ext.jointPart.index == 8)
@@ -1443,13 +1443,13 @@ void CreakingSkullPart_Update(struct EwramData_EntityData *entity)
                     size = (entity->timer & 3) * 12;
                     if (entity->flipX)
                     {
-                        x = Sin(-(parts[entity->ext.jointPart.index].rotationAngle + 0x8000) + 0x4000);
-                        y = Sin(-(parts[entity->ext.jointPart.index].rotationAngle + 0x8000));
+                        x = Cos(-(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_180));
+                        y = Sin(-(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_180));
                     }
                     else
                     {
-                        x = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0xC000);
-                        y = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0x8000);
+                        x = Sin(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_270);
+                        y = Sin(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_180);
                     }
                     box.x = FIX_INT(x * size) - 3;
                     box.y = FIX_INT(y * size) - 3;
@@ -1465,13 +1465,13 @@ void CreakingSkullPart_Update(struct EwramData_EntityData *entity)
                     size = ((entity->timer & 3) + 1) * 13;
                     if (entity->flipX)
                     {
-                        x = Sin(-(parts[entity->ext.jointPart.index].rotationAngle + 0x8000) + 0x4000);
-                        y = Sin(-(parts[entity->ext.jointPart.index].rotationAngle + 0x8000));
+                        x = Cos(-(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_180));
+                        y = Sin(-(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_180));
                     }
                     else
                     {
-                        x = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0xC000);
-                        y = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0x8000);
+                        x = Sin(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_270);
+                        y = Sin(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_180);
                     }
                     box.x = FIX_INT(x * size) - 3;
                     box.y = FIX_INT(y * size) - 3;
@@ -1565,7 +1565,7 @@ void CreakingSkullPart_Update(struct EwramData_EntityData *entity)
             }
             if (entity->flipX)
             {
-                if ((s32)entity->ext.creakingSkullPart.angle > 0xE000) entity->ext.creakingSkullPart.angle -= 0x400;
+                if ((s32)entity->ext.creakingSkullPart.angle > ANGLE_315) entity->ext.creakingSkullPart.angle -= 0x400;
             }
             else if ((s32)entity->ext.creakingSkullPart.angle < 0x12000) entity->ext.creakingSkullPart.angle += 0x400;
         }
@@ -1676,7 +1676,7 @@ void CreakingSkull_SpawnProjectile(struct EwramData_EntityData *owner, s32 x, s3
 
 /**
  * @brief Move the projectile with its animated trail and contact checks; on hit
- * state 1 emit six effects and remove. Delete when outside the screen during
+ * CREAKING_SKULL_PROJECTILE_STATE_BURST emit six effects and remove. Delete when outside the screen during
  * normal motion.
  */
 void CreakingSkullProjectile_Update(struct EwramData_EntityData *entity)
@@ -1708,12 +1708,12 @@ void CreakingSkullProjectile_Update(struct EwramData_EntityData *entity)
         b += 0x20000;
         if (entity->flipX)
         {
-            a = -Sin(entity->ext.creakingSkullProjectile.orbit + 0x4000) * 4;
+            a = -Cos(entity->ext.creakingSkullProjectile.orbit) * 4;
             a += 0xC0000;
         }
         else
         {
-            a = Sin(entity->ext.creakingSkullProjectile.orbit + 0x4000) * 4;
+            a = Cos(entity->ext.creakingSkullProjectile.orbit) * 4;
             a -= 0xC0000;
         }
         r = (u16)entity->ext.creakingSkullProjectile.orbit;
@@ -1727,13 +1727,13 @@ void CreakingSkullProjectile_Update(struct EwramData_EntityData *entity)
         for (i = 0; i < 3; i++)
         {
             r = RandomNumberGenerator() & 0xFFFF;
-            a = Sin(r + 0x4000);
+            a = Cos(r);
             b = Sin(r);
             a = FixedMultiply(a, 0x10000);
             b = FixedMultiply(b, 0x10000);
             Effect_SpawnFadingParticle(entity->posX.whole, entity->posY.whole, a, b, entity->spriteLayer, 1);
             r = RandomNumberGenerator() & 0xFFFF;
-            a = Sin(r + 0x4000);
+            a = Cos(r);
             b = Sin(r);
             a = FixedMultiply(a, 0x10000);
             b = FixedMultiply(b, 0x10000);
@@ -1889,7 +1889,7 @@ void CreakingSkull_SpawnGuidedEffect(struct EwramData_EntityData *entity, s32 la
 
 /**
  * @brief Apply stored damage with effect type 0 and flags 1, then
- * select burst state 1 and play sound 0x76.
+ * select burst CREAKING_SKULL_PROJECTILE_STATE_BURST and play sound 0x76.
  */
 void CreakingSkullProjectile_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -1907,7 +1907,7 @@ void CreakingSkullProjectile_DamagePlayerOnContact(struct EwramData_EntityData *
 }
 
 /**
- * @brief Select burst state 1 and play sound 0x76.
+ * @brief Select burst CREAKING_SKULL_PROJECTILE_STATE_BURST and play sound 0x76.
  */
 void CreakingSkullProjectile_OnHit(struct EwramData_EntityData *entity)
 {

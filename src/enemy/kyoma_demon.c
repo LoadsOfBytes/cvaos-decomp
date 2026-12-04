@@ -92,7 +92,7 @@ void EnemyKyomaDemonCreate(struct EwramData_EntityData *entity)
  * -fno-cse-follow-jumps (Makefile): the target recomputes ew + 0x13110 after
  * the range check instead of reusing it across the jump. */
 
-/* Byte 0x58 of an entity (unk_53C) viewed as plain u8 bitfields. */
+/* Byte 0x58 of an entity (offset 0x53C) viewed as plain u8 bitfields. */
 struct EntityFlags58
 {
     u8 low:6;
@@ -101,8 +101,8 @@ struct EntityFlags58
 };
 
 /**
- * @brief Lurk state (state 0): hide behind the scenery and wait (random timer
- * in lurkTimer), then appear near the target and start the attack (state 1).
+ * @brief Lurk state (KYOMA_DEMON_STATE_LURK): hide behind the scenery and wait (random timer
+ * in lurkTimer), then appear near the target and start the attack (KYOMA_DEMON_STATE_ATTACK).
  */
 void KyomaDemon_UpdateLurk(struct EwramData_EntityData *entity)
 {

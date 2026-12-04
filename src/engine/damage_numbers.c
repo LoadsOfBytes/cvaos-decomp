@@ -253,7 +253,7 @@ void EntityDamageIndicator_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief When flag 0x20 is clear, center and draw nonblank entries from eleven
+ * @brief When STATE_HUD_HIDDEN is clear, center and draw nonblank entries from eleven
  * packed glyph slots at five-pixel spacing, then restore X.
  */
 void NumberIndicator_DrawCentered(struct EwramData_EntityData *entity)

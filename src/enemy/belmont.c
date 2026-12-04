@@ -865,7 +865,7 @@ void Belmont_UpdateWaveAttack(struct EwramData_EntityData *entity)
             {
                 entity->subState++;
                 entity->stage=state;
-                entity->animFlags|=2;
+                entity->animFlags|=ANIM_FLAG_PAUSED;
             }
             break;
         case 1:
@@ -931,10 +931,10 @@ void Belmont_UpdateSubweaponAttack(struct EwramData_EntityData *entity)
             break;
         case 1:
             if(entity->animStep==4)
-                entity->animFlags|=2;
+                entity->animFlags|=ANIM_FLAG_PAUSED;
             if(--entity->timer==255)
             {
-                entity->animFlags&=0xFD;
+                entity->animFlags &= ~ANIM_FLAG_PAUSED;
                 entity->subState++;
             }
             if((entity->timer & 3)==0)
@@ -1418,7 +1418,7 @@ struct EwramData_EntityData *Belmont_CreateMovementEffect(struct EwramData_Entit
 
 /**
  * @brief Hit-reaction state (11): handle airborne knockback, landing,
- * sliding and recovery. Select defeat state 0xF0 when HP is exhausted
+ * sliding and recovery. Select defeat BELMONT_STATE_DEFEAT when HP is exhausted
  * or return to combat/dodge according to the existing room tests.
  */
 void Belmont_UpdateHitReaction(struct EwramData_EntityData *entity)

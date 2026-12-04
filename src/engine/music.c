@@ -481,7 +481,7 @@ void Music_StopOverride(void)
 }
 
 /**
- * @brief Set flag 0x40000 and submit the supplied audio command only when that
+ * @brief Set STATE_MUSIC_COMMAND_SENT and submit the supplied audio command only when that
  * flag was clear; current callers supply player-0 mute command 0x1040.
  */
 void Music_SubmitCommandOnce(s32 song)

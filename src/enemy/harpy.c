@@ -111,7 +111,7 @@ static inline s32 TargetDistanceX(struct EwramData_EntityData *entity)
     return distance;
 }
 /**
- * @brief Approach state machine (state 0): face the target and wait until it is
+ * @brief Approach state machine (HARPY_STATE_APPROACH): face the target and wait until it is
  * within 89 px horizontally or the Harpy is damaged, then fly around it and
  * start the attack (state HARPY_STATE_ATTACK).
  */
@@ -212,7 +212,7 @@ void Harpy_UpdateApproach(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Attack state machine (state 1): wind up (animation 2, sound 0x87),
+ * @brief Attack state machine (HARPY_STATE_ATTACK): wind up (animation 2, sound 0x87),
  * then throw a fan of feathers - three straight ones (Harpy_ThrowFeather kinds
  * 0 / 2 / 4, sound 0x89), three wavy ones (Harpy_ThrowWavyFeather) or two
  * straight ones (kinds 1 / 3); then back to state HARPY_STATE_APPROACH.
@@ -336,7 +336,7 @@ void Harpy_UpdateAttack(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Recoil state machine (state 3): fly up and away from the target,
+ * @brief Recoil state machine (HARPY_STATE_RECOIL): fly up and away from the target,
  * slowing down, then resume.
  */
 void Harpy_UpdateRecoil(struct EwramData_EntityData *entity)
@@ -492,7 +492,7 @@ void Harpy_ThrowFeather(struct EwramData_EntityData *owner,s32 kind)
         switch(kind)
         {
             case 0:
-                angle=0x4000;
+                angle=ANGLE_90;
                 projectile->animFrame=12;
                 break;
             case 1:
@@ -501,8 +501,8 @@ void Harpy_ThrowFeather(struct EwramData_EntityData *owner,s32 kind)
                 projectile->animFrame=11;
                 break;
             case 2:
-                if (projectile->flipX) angle = 0x2000;
-                else angle = 0x6000;
+                if (projectile->flipX) angle = ANGLE_45;
+                else angle = ANGLE_135;
                 projectile->animFrame=10;
                 break;
             case 3:
@@ -512,7 +512,7 @@ void Harpy_ThrowFeather(struct EwramData_EntityData *owner,s32 kind)
                 break;
             case 4:
                 if (projectile->flipX) angle = 0;
-                else angle = 0x8000;
+                else angle = ANGLE_180;
                 projectile->animFrame=8;
                 break;
         }
@@ -551,8 +551,8 @@ void Harpy_ThrowWavyFeather(struct EwramData_EntityData *owner,s32 kind)
                 projectile->animFrame=14;
                 break;
             case 1:
-                if (projectile->flipX) angle = 0x2000;
-                else angle = 0x6000;
+                if (projectile->flipX) angle = ANGLE_45;
+                else angle = ANGLE_135;
                 projectile->animFrame=13;
                 break;
             case 2:
@@ -649,7 +649,7 @@ void Harpy_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Death state (state 2): fall away from the target under gravity.
+ * @brief Death state (HARPY_STATE_DEATH): fall away from the target under gravity.
  */
 void Harpy_UpdateDeath(struct EwramData_EntityData *entity)
 {
@@ -720,7 +720,7 @@ void HarpyFeather_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 
 /**
  * @brief 76464 | Hit: call Player_CalculateAttackPower on the damage value
- * (result unused) and go to state 1.
+ * (result unused) and go to HARPY_FEATHER_STATE_HIT.
  */
 void HarpyFeather_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {

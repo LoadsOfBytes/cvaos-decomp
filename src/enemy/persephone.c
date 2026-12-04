@@ -279,7 +279,7 @@ void Persephone_UpdateWalk(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Attack state machine (state 1): approach (animation 4, sound 0x1CA)
+ * @brief Attack state machine (PERSEPHONE_STATE_ATTACK): approach (animation 4, sound 0x1CA)
  * and swing, spawning a one-frame hit box in front (Persephone_SpawnAttackBox,
  * sound 0x85); then back to state PERSEPHONE_STATE_WALK.
  */
@@ -408,7 +408,7 @@ void Persephone_UpdateAttack(struct EwramData_EntityData *entity)
         break;
     case PERSEPHONE_ATTACK_HOP_SWING:
         if (entity->animStep > 4)
-            entity->animFlags |= 2;
+            entity->animFlags |= ANIM_FLAG_PAUSED;
         res = Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
         if (res & 4)
         {
@@ -434,7 +434,7 @@ void Persephone_UpdateAttack(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Bestiary preview state (state 4): every 120 frames play animation 1
+ * @brief Bestiary preview state (PERSEPHONE_STATE_PREVIEW): every 120 frames play animation 1
  * once, then idle again.
  */
 void Persephone_UpdatePreview(struct EwramData_EntityData *entity)
@@ -488,7 +488,7 @@ u8 Persephone_LoadGraphics(struct EwramData_EntityData *entity)
 
 /**
  * @brief Hit: resolve, flash, subtract and show the damage; at HP <= 0 drop the
- * rewards and die (song 0x1CC, 70 frames, state 2); a hit of type 3 / 4
+ * rewards and die (song 0x1CC, 70 frames, PERSEPHONE_STATE_DEATH); a hit of type 3 / 4
  * knocks it down with 1/4 chance (animation 6, state PERSEPHONE_STATE_KNOCKDOWN).
  */
 void Persephone_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
@@ -564,7 +564,7 @@ void PersephoneAttackBox_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Knock-down state (state 3): fall with gravity and, on landing, resume
+ * @brief Knock-down state (PERSEPHONE_STATE_KNOCKDOWN): fall with gravity and, on landing, resume
  * the walk state (sub-state 6, animation 5).
  */
 void Persephone_UpdateKnockdown(struct EwramData_EntityData *entity)

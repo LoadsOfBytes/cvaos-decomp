@@ -88,7 +88,7 @@ enum {
 };
 
 /* Triton movement: wait for the target in range, walk/swim towards it,
- * turn around, and switch to the attack (state 1) when close enough. */
+ * turn around, and switch to the attack (TRITON_STATE_ATTACK) when close enough. */
 void Triton_UpdateMove(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
@@ -182,9 +182,9 @@ void Triton_UpdateMove(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Attack state machine (state 1): randomly thrust the spear, fire a
+ * @brief Attack state machine (TRITON_STATE_ATTACK): randomly thrust the spear, fire a
  * homing shot (Triton_SpawnHomingShot) or send wave particles
- * (Triton_SpawnWaveParticle); then back to state 0.
+ * (Triton_SpawnWaveParticle); then back to TRITON_STATE_MOVE.
  */
 void Triton_UpdateAttack(struct EwramData_EntityData *entity)
 {
@@ -287,7 +287,7 @@ void Triton_UpdateAttack(struct EwramData_EntityData *entity)
 /**
  * @brief 87138 | Hit: flash (hitFlashTimer = 8), subtract the damage from the
  * HP and show it; at HP <= 0 die (Enemy_DropRewards, song 0x6d, animation 0,
- * palette into 0x53E bits 3-6, timer 0x28, state 2). Same template as
+ * set palette, timer 0x28, TRITON_STATE_DEATH). Same template as
  * WingedSkeleton_OnHit.
  */
 void Triton_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
@@ -499,7 +499,7 @@ void TritonSpear_Update(struct EwramData_EntityData *spear)
                     if (++spear->timer == 11)
                     {
                         angle = spear->ext.tritonSpear.angle;
-                        x = Sin(angle + 0x4000);
+                        x = Cos(angle);
                         y = Sin(angle);
                         angle = 0xB0000;
                         x = FixedMultiply(x, angle);
@@ -510,7 +510,7 @@ void TritonSpear_Update(struct EwramData_EntityData *spear)
                     {
                         spear->subState++;
                         angle = spear->ext.tritonSpear.angle;
-                        x = Sin(angle + 0x4000);
+                        x = Cos(angle);
                         y = Sin(angle);
                         angle = 0x40000;
                         spear->velX.whole = FixedMultiply(x, angle);
@@ -557,7 +557,7 @@ void TritonSpear_Update(struct EwramData_EntityData *spear)
             }
         }
         angle = spear->ext.tritonSpear.angle;
-        x = Sin(angle + 0x4000);
+        x = Cos(angle);
         y = Sin(angle);
         angle = 0xC0000;
         x = FixedMultiply(x, angle);

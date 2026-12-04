@@ -49,7 +49,7 @@ enum {
 
 /**
  * @brief C1F1C | Fleaman update. State 3: start the animation once, then only
- * animate. Otherwise (Enemy_UpdateHitFlash unless state 0xFF) skip the state
+ * animate. Otherwise (Enemy_UpdateHitFlash unless FLEAMAN_STATE_DEATH) skip the state
  * and only run Hit_CheckWithPlayer while Entity_IsTimeStopped says so or
  * hitFlashTimer is set (not in states 2 / 0xFF); states 1
  * Fleaman_UpdateMovement, 0xFF Fleaman_UpdateDeath.
@@ -118,7 +118,7 @@ void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
         entity->spriteLayer = 0x14;
         Anim_StartIndexed(entity, 0, 0, 1);
         entity->ext.fleaman.anim = 0;
-        entity->animFlags |= 2;
+        entity->animFlags |= ANIM_FLAG_PAUSED;
         {
             entity->velX.whole = 0x8000;
             if (!entity->flipX)
@@ -142,7 +142,7 @@ void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
             entity->ext.fleaman.anim = 3;
             entity->animTimer = 0;
             entity->animStep = 3;
-            entity->animFlags |= 2;
+            entity->animFlags |= ANIM_FLAG_PAUSED;
         }
         entity->posX.whole += entity->velX.whole;
         entity->posY.whole += entity->velY.whole;
@@ -157,7 +157,7 @@ void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
     case FLEAMAN_MOVEMENT_LAND:
         entity->animTimer = 0;
         entity->animStep = 0;
-        entity->animFlags |= 2;
+        entity->animFlags |= ANIM_FLAG_PAUSED;
         if (++entity->timer > 0xF)
         {
             entity->subState++;
@@ -180,7 +180,7 @@ void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
             Anim_StartIndexed(entity, 3, 0, 1);
             entity->animTimer = 0;
             entity->animStep = 1;
-            entity->animFlags |= 2;
+            entity->animFlags |= ANIM_FLAG_PAUSED;
             st = 5;
             break;
         case 0:
@@ -205,7 +205,7 @@ void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
             entity->accelY.whole = 0x2800;
             Anim_StartIndexed(entity, 3, 0, 1);
             entity->ext.fleaman.anim = 3;
-            entity->animFlags |= 2;
+            entity->animFlags |= ANIM_FLAG_PAUSED;
             st = 5;
             break;
         case 11:
@@ -216,7 +216,7 @@ void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
             entity->accelY.whole = 0x3C00;
             Anim_StartIndexed(entity, 3, 0, 1);
             entity->ext.fleaman.anim = 3;
-            entity->animFlags |= 2;
+            entity->animFlags |= ANIM_FLAG_PAUSED;
             st = 5;
             break;
         }
@@ -235,19 +235,19 @@ void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
             {
                 entity->animTimer = 0;
                 entity->animStep = 2;
-                entity->animFlags |= 2;
+                entity->animFlags |= ANIM_FLAG_PAUSED;
             }
             else if (entity->animStep == 0)
             {
                 entity->animTimer = 0;
                 entity->animStep = 1;
-                entity->animFlags |= 2;
+                entity->animFlags |= ANIM_FLAG_PAUSED;
             }
             else if (entity->animStep == 2)
             {
                 entity->animTimer = 0;
                 entity->animStep = 3;
-                entity->animFlags |= 2;
+                entity->animFlags |= ANIM_FLAG_PAUSED;
             }
         }
         y = GetEntityRoomYPositionInteger(entity);
@@ -283,8 +283,8 @@ void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief C2388 | Death: sub-state 0 plays song 0x72, animation 2, palette
- * into 0x53E bits 3-6, timer 50, state 0xFF, no velocity, accelY 0x2000;
+ * @brief C2388 | Death: sub-state 0 plays song 0x72, animation 2, set palette,
+ * timer 50, FLEAMAN_STATE_DEATH, no velocity, accelY 0x2000;
  * sub-state 1 decrements count of the entity spawnerIndex (counter of the
  * spawner) when count is set. Then Enemy_UpdateFragmentDeathWithSpread (fall).
  */

@@ -202,7 +202,7 @@ void Effect_SpawnPlayerOutwardParticle(u8 frame, u8 palette)
         entity->posY.whole = player->player->posY.whole - 0x60000;
     }
     angle = (RandomNumberGenerator() & 0xFF) << 8;
-    entity->velX.whole = Sin(angle + 0x4000) * 24 / 16;
+    entity->velX.whole = Cos(angle) * 24 / 16;
     vy = Sin(angle) * 24 / 16;
     entity->velY.whole = vy;
     entity->accelX.whole = -entity->velX.whole / 64;
@@ -232,7 +232,7 @@ void Effect_SpawnPlayerInwardParticle(u8 palette)
     entity->spriteLayer = 3;
     entity->ext.particleTimed.lifetime = 0x14;
     angle = (RandomNumberGenerator() & 0xFF) << 8;
-    c = Sin(angle + 0x4000);
+    c = Cos(angle);
     s = Sin(angle);
     {
         struct PlayerState *player = &gEwramData->playerState;
@@ -253,7 +253,7 @@ static inline s32 GrowX(s32 t)
     s32 r;
 
     if (t <= 15)
-        r = 0x10000 - Sin((t << 10) + 0x4000);
+        r = 0x10000 - Cos((t << 10));
     else
         r = 0x10000;
     return r;
@@ -734,7 +734,7 @@ struct EwramData_EntityData *Effect_CreateSharedFrame(s32 x, s32 y, s32 frame, u
 }
 
 /**
- * @brief Put a live entity into state 3.
+ * @brief Put a live entity into AFTERIMAGE_STATE_END.
  */
 void Entity_EndIfActive(struct EwramData_EntityData *entity)
 {

@@ -283,7 +283,7 @@ void StudentWitch_UpdateGroundAttack(struct EwramData_EntityData *entity)
                 if (entity->ext.studentWitch.speed < 0) entity->ext.studentWitch.speed = 0;
             }
         }
-        if (!(entity->animFlags & 4)) break;
+        if (!(entity->animFlags & ANIM_FLAG_FINISHED)) break;
         entity->subState = 3;
         /* fall through */
     case STUDENT_WITCH_GROUND_ATTACK_END:
@@ -351,7 +351,7 @@ void StudentWitch_UpdateAirAttack(struct EwramData_EntityData *entity)
             Witch_SpawnGroundProjectileWide(entity, -0xC, -0x14, 0);
             entity->stage = 1;
         }
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             Anim_StartIndexed(entity, 8, 0, 1);
             entity->subState = STUDENT_WITCH_AIR_ATTACK_JUMP;

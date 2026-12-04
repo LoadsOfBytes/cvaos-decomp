@@ -271,7 +271,7 @@ void GhostDancer_UpdateMovement(struct EwramData_EntityData *entity)
             entity->subState++;
             break;
         case 1:
-            entity->velX.whole=(u32)Sin(entity->ext.ghostDancer.phase+0x4000)<<1;
+            entity->velX.whole=(u32)Cos(entity->ext.ghostDancer.phase)<<1;
             entity->posX.whole+=entity->velX.whole;
             entity->posY.whole+=entity->velY.whole+Sin(entity->ext.ghostDancer.phase*4);
             entity->ext.ghostDancer.phase+=128;

@@ -155,7 +155,7 @@ void WitchOrbitParticle_Update(struct EwramData_EntityData *entity)
         radiusValue = entity->ext.witchOrbit.radius;
         if (radiusValue < 0) radiusValue = -((-radiusValue) >> 16) << 16;
         radius = (u32)radiusValue >> 16;
-        value = Sin((s16)entity->ext.witchOrbit.angle + 0x4000);
+        value = Cos((s16)entity->ext.witchOrbit.angle);
         radius = (s16)radius;
         product = radius * value;
         value = product;
@@ -640,7 +640,7 @@ void Witch_UpdateCast(struct EwramData_EntityData *entity)
         entity->ext.witch.moveY = Target_GetY(entity) - 0x380000;
         dx = entity->ext.witch.moveX - entity->posX.whole;
         Home(entity, dx, entity->ext.witch.moveY - entity->posY.whole);
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             Anim_StartIndexed(entity, 0, 0, 1);
             entity->subState = WITCH_CAST_HOVER;
@@ -669,7 +669,7 @@ void Witch_UpdateCast(struct EwramData_EntityData *entity)
         entity->subState = WITCH_CAST_RAISE;
         break;
     case WITCH_CAST_RAISE:
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             entity->timer = 0x40;
             entity->subState = WITCH_CAST_CAST;
@@ -696,7 +696,7 @@ void Witch_UpdateCast(struct EwramData_EntityData *entity)
         entity->subState = WITCH_CAST_END;
         break;
     case WITCH_CAST_END:
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             Anim_StartIndexed(entity, 0, 0, 1);
             entity->state = WITCH_STATE_WAIT;
@@ -888,7 +888,7 @@ void EnemyWitchUpdate(struct EwramData_EntityData *entity)
 
 /**
  * @brief Apply enemy damage; on defeat drop rewards, restore the palette
- * and enter death state 4 with substate counters reset.
+ * and enter death STUDENT_WITCH_STATE_DEATH with substate counters reset.
  */
 void StudentWitch_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -904,7 +904,7 @@ void StudentWitch_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *
 
 /**
  * @brief While guard flag 1 is set, play the clank and show zero damage.
- * Otherwise apply enemy damage and enter death state 3 on defeat.
+ * Otherwise apply enemy damage and enter death WITCH_STATE_DEATH on defeat.
  */
 void Witch_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {

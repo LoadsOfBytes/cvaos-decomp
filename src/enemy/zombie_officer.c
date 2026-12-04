@@ -119,7 +119,7 @@ void EnemyZombieOfficerCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Walk state (state 0): on the step frames 3 / 7 face the target and
+ * @brief Walk state (ZOMBIE_OFFICER_STATE_WALK): on the step frames 3 / 7 face the target and
  * attack (state ZOMBIE_OFFICER_STATE_ATTACK) when it is in the 100 x 70 box; otherwise keep walking.
  */
 void ZombieOfficer_UpdateWalk(struct EwramData_EntityData *entity)
@@ -181,7 +181,7 @@ void ZombieOfficer_UpdateAttack(struct EwramData_EntityData *entity)
 /**
  * @brief 9252C | Hit: flash (hitFlashTimer = 8), subtract the damage from the
  * HP and show it; at HP <= 0 die (Enemy_DropRewards, song 0x70, animation 2,
- * palette into 0x53E bits 3-6, timer 0x28, state 2). Same template as
+ * set palette, timer 0x28, ZOMBIE_OFFICER_STATE_DEATH). Same template as
  * WingedSkeleton_OnHit.
  */
 void ZombieOfficer_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)

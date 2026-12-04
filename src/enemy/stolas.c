@@ -319,7 +319,7 @@ void EnemyStolasCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Movement state machine (state 0): face the target, wake when it is
+ * @brief Movement state machine (STOLAS_STATE_MOVE): face the target, wake when it is
  * within 160 px or Stolas is damaged, then fly with the joint poses and start
  * the attack (state STOLAS_STATE_ATTACK).
  */
@@ -495,7 +495,7 @@ struct StolasParts {
 #define TYPE_A(e) ((e)->spawnParam0)
 #define TYPE_B(e) ((e)->spawnParam1)
 /**
- * @brief Attack state machine (state 1): cast effect (Stolas_SpawnCastEffect),
+ * @brief Attack state machine (STOLAS_STATE_ATTACK): cast effect (Stolas_SpawnCastEffect),
  * a column of five beam segments in front (Stolas_SpawnBeamSegment) and at
  * frame 73 the impact (Stolas_SpawnBeamImpact); then back to state STOLAS_STATE_MOVE.
  */
@@ -970,7 +970,7 @@ void StolasPart_Update(struct EwramData_EntityData *entity)
                 if (entity->flipX)
                     entity->velX.whole = angle;
                 else
-                    entity->velX.whole = angle - 0x8000;
+                    entity->velX.whole = angle - ANGLE_180;
                 parts[entity->ext.jointPart.index].rotationAngle = entity->velX.whole;
             }
             else if (entity->ext.jointPart.index == 2 || entity->ext.jointPart.index == 5)
@@ -1003,13 +1003,13 @@ void StolasPart_Update(struct EwramData_EntityData *entity)
 
                     if (entity->flipX)
                     {
-                        x = Sin(-(parts[entity->ext.jointPart.index].rotationAngle + 0x8000) + 0x4000);
-                        y = Sin(-(parts[entity->ext.jointPart.index].rotationAngle + 0x8000));
+                        x = Cos(-(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_180));
+                        y = Sin(-(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_180));
                     }
                     else
                     {
-                        x = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0xC000);
-                        y = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0x8000);
+                        x = Sin(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_270);
+                        y = Sin(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_180);
                     }
                     { s32 px = x * reach; box.x = FIX_INT(px) - 3; }
                     { s32 py = y * reach; box.y = FIX_INT(py) - 3; }
@@ -1051,7 +1051,7 @@ void StolasPart_Update(struct EwramData_EntityData *entity)
  * 0x0809B9D4) at (dx, dy) from it: graphics sStolasSpriteSheet / sStolasGfx
  * with the owner's palette, frame 0xC, boxes off, layer one below the
  * owner, owner set, its facing; own palette with blending and an
- * affine matrix with angle castAngle - 0x8000. Deleted when the graphics or
+ * affine matrix with angle castAngle - ANGLE_180. Deleted when the graphics or
  * the palette cannot be allocated.
  */
 void Stolas_SpawnCastEffect(struct EwramData_EntityData *entity, s32 dx, s32 dy)
@@ -1089,7 +1089,7 @@ void Stolas_SpawnCastEffect(struct EwramData_EntityData *entity, s32 dx, s32 dy)
     }
     child->affineIndex = palette;
     child->affine = 1;
-    ObjAffine_Set(child->ext.stolasEffect.castAngle - 0x8000, 0x10000, 0x10000, child->flipX, child->flipY, child->affineIndex);
+    ObjAffine_Set(child->ext.stolasEffect.castAngle - ANGLE_180, 0x10000, 0x10000, child->flipX, child->flipY, child->affineIndex);
 }
 
 /**
@@ -1177,8 +1177,8 @@ void Stolas_SpawnBeamSegment(struct EwramData_EntityData *entity, s32 offsetX, s
 
 /**
  * @brief 9C054 | Deleted when the parent (ext.stolasEffect.owner) is gone or no
- * longer of type 0x61; in state 0 switch the frame at 8 / 16 / 82 frames (0x20
- * .. 0x22) and delete after 90 frames or when the parent is in state 2.
+ * longer of type 0x61; in STOLAS_STATE_MOVE switch the frame at 8 / 16 / 82 frames (0x20
+ * .. 0x22) and delete after 90 frames or when the parent is in STOLAS_STATE_DEATH.
  */
 void StolasBeamSegment_Update(struct EwramData_EntityData *entity)
 {
@@ -1245,8 +1245,8 @@ void Stolas_SpawnBeamImpact(struct EwramData_EntityData *entity, s32 offsetX, s3
 
 /**
  * @brief 9C1A0 | Deleted when the parent (owner) is gone or no longer of
- * type 0x61; in state 0 switch the frame at 8 / 16 / 24 / 40 frames (0x24
- * .. 0x27) and delete after 48 frames or when the parent is in state 2.
+ * type 0x61; in STOLAS_STATE_MOVE switch the frame at 8 / 16 / 24 / 40 frames (0x24
+ * .. 0x27) and delete after 48 frames or when the parent is in STOLAS_STATE_DEATH.
  */
 void StolasBeamImpact_Update(struct EwramData_EntityData *entity)
 {
@@ -1481,7 +1481,7 @@ u8 Stolas_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Bestiary preview state (state 3): nothing.
+ * @brief Bestiary preview state (STOLAS_STATE_PREVIEW): nothing.
  */
 void Stolas_UpdatePreview(struct EwramData_EntityData *entity)
 {

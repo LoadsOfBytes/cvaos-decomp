@@ -104,8 +104,8 @@ void EnemyTsuchinokoCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Jump state machine (state 0): hop toward the target, drop debris
- * (Tsuchinoko_SpawnDroplet) and start the spit attack (state 1) at random.
+ * @brief Jump state machine (TSUCHINOKO_STATE_JUMP): hop toward the target, drop debris
+ * (Tsuchinoko_SpawnDroplet) and start the spit attack (TSUCHINOKO_STATE_ATTACK) at random.
  */
 void Tsuchinoko_UpdateJump(struct EwramData_EntityData *entity)
 {
@@ -430,7 +430,7 @@ s32 TsuchinokoShot_LoadGraphics(struct EwramData_EntityData *entity, struct Ewra
 
 /**
  * @brief A7A54 | Contact: Player_ApplyContactDamage(attack, 0x40, 0, 0), then
- * end (0x53D bit 3).
+ * end (deleteRequested).
  */
 void TsuchinokoShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -447,7 +447,7 @@ void TsuchinokoShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief A7A90 | Hit: hit effect and end (0x53D bit 3).
+ * @brief A7A90 | Hit: hit effect and end (deleteRequested).
  */
 void TsuchinokoShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {

@@ -334,8 +334,8 @@ void BomberRockArmor_UpdateWalk(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Attack state machine (state 1): animation 1 and at step 7 throw a
- * bouncing bomb (BomberArmorBomb_Update, sound 0x88); back to state 0 when
+ * @brief Attack state machine (BOMBER_ROCK_ARMOR_STATE_ATTACK): animation 1 and at step 7 throw a
+ * bouncing bomb (BomberArmorBomb_Update, sound 0x88); back to BOMBER_ROCK_ARMOR_STATE_WALK when
  * the animation ends.
  */
 void BomberArmor_UpdateAttack(struct EwramData_EntityData *entity)
@@ -363,7 +363,7 @@ void BomberArmor_UpdateAttack(struct EwramData_EntityData *entity)
                 child->attack = entity->attack;
             }
         }
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             if (CanAttack(entity, 99))
             {
@@ -379,7 +379,7 @@ void BomberArmor_UpdateAttack(struct EwramData_EntityData *entity)
             s32 speed = Speed(phase, 0x2000);
             if (phase > 3) speed = 0;
             Entity_Walk(entity, -speed, sBomberRockArmorWalkProfile, 0x14);
-            if (entity->animFlags & 4) entity->subState = BOMBER_ARMOR_ATTACK_START;
+            if (entity->animFlags & ANIM_FLAG_FINISHED) entity->subState = BOMBER_ARMOR_ATTACK_START;
         }
         break;
     case BOMBER_ARMOR_ATTACK_END:
@@ -416,7 +416,7 @@ void RockArmor_UpdateAttack(struct EwramData_EntityData *entity)
                 child->attack = entity->attack;
             }
         }
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             if (CanAttack(entity, 99))
                 entity->subState = ROCK_ARMOR_ATTACK_START;
@@ -455,7 +455,7 @@ s32 BomberRockArmor_UpdateDeath(struct EwramData_EntityData *entity)
             {
                 struct EwramData_EntityData *effect;
                 s32 offset;
-                x = Sin(entity->velX.whole + 0x4000);
+                x = Cos(entity->velX.whole);
                 offset = RandomSigned(0x40000);
                 x <<= 4; x = entity->posX.whole + x + offset;
                 effect = Effect_SpawnShared(x, y, 0xF, 7);
@@ -472,7 +472,7 @@ s32 BomberRockArmor_UpdateDeath(struct EwramData_EntityData *entity)
                 y += RandomSigned(4) << 16;
                 Effect_SpawnShared(x, y, 0x10, 6);
             }
-            if (entity->animFlags & 4)
+            if (entity->animFlags & ANIM_FLAG_FINISHED)
                 return 1;
         }
         break;
@@ -584,7 +584,7 @@ void RockArmorRock_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief B2FC4 | One-shot effect: state 0 loads graphics (deleting the entity
+ * @brief B2FC4 | One-shot effect: OBJ_STATE_INIT loads graphics (deleting the entity
  * on failure), starts animation 4 and sets spriteLayer = 0x12 and scrollWithBg.
  * Every frame deleteRequested is set once the animation returns 3.
  */

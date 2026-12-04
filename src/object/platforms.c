@@ -407,7 +407,7 @@ void InputChallengePlatformEffect_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 57004 | Like GreatArmorShockwave_DamagePlayerOnContact, but unk_2 = 1.
+ * @brief 57004 | Like GreatArmorShockwave_DamagePlayerOnContact, but attributes = 1.
  */
 void InputChallengePlatformFallingPart_OnPlayerContact(struct EwramData_EntityData *entity)
 {

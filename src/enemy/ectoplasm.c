@@ -125,7 +125,7 @@ void Ectoplasm_UpdateFloat(struct EwramData_EntityData *entity)
     case ECTOPLASM_FLOAT_BOB:
         { s32 bx_ = bg->xPos.whole; entity->posX.whole = entity->ext.ectoplasm.pointX - bx_; }
         dy = entity->ext.ectoplasm.pointY - (entity->posY.whole + bg->yPos.whole);
-        entity->posY.whole += dy + Sin(entity->ext.ectoplasm.bobPhase + 0x4000) * 3;
+        entity->posY.whole += dy + Cos(entity->ext.ectoplasm.bobPhase) * 3;
         entity->ext.ectoplasm.bobPhase += 0x200;
         entity->timer++;
         if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x5A), (s16)(entity->posY.part16.integer - 0x64), 0xB4, 0xC8))
@@ -196,7 +196,7 @@ void Ectoplasm_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entit
         s32 dx = entity->posX.whole - attacker->posX.whole;
         s32 dy = entity->posY.whole - attacker->posY.whole;
         u16 angle = ArcTan2(dx < 0 ? -((-dx) >> 16) : dx >> 16, dy < 0 ? -((-dy) >> 16) : dy >> 16);
-        dx = Sin(angle + 0x4000);
+        dx = Cos(angle);
         dy = Sin(angle);
         entity->velX.whole = FixedMultiply(dx, 0x10000);
         entity->velY.whole = FixedMultiply(dy, 0x10000);
@@ -246,7 +246,7 @@ void Ectoplasm_UpdatePreview(struct EwramData_EntityData *entity)
     {
         entity->posX.whole = entity->ext.ectoplasm.pointX - bg->xPos.whole;
         baseY = entity->ext.ectoplasm.pointY - bg->yPos.whole;
-        entity->posY.whole = baseY + Sin(entity->ext.ectoplasm.bobPhase + 0x4000) * 3;
+        entity->posY.whole = baseY + Cos(entity->ext.ectoplasm.bobPhase) * 3;
         entity->ext.ectoplasm.bobPhase += 0x200;
         entity->timer++;
     }

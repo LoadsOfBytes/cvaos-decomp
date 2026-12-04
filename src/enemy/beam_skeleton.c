@@ -195,7 +195,7 @@ void BeamSkeleton_UpdatePatrol(struct EwramData_EntityData *entity)
 
 /**
  * @brief Approach state (1): vary target-relative movement and wait, then
- * select firing state 3 when aligned or idle state BEAM_SKELETON_STATE_IDLE from distance
+ * select firing BEAM_SKELETON_STATE_FIRE when aligned or idle state BEAM_SKELETON_STATE_IDLE from distance
  * and randomness. Return to patrol when the vertical distance is too large.
  */
 void BeamSkeleton_UpdateApproach(struct EwramData_EntityData *entity)
@@ -734,7 +734,7 @@ void BeamSkeleton_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Apply enemy damage; on defeat enter state 0xFF, immediately run
+ * @brief Apply enemy damage; on defeat enter BEAM_SKELETON_STATE_DEATH, immediately run
  * the death helper and play the death sound.
  */
 void BeamSkeleton_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
@@ -801,14 +801,14 @@ void Needles_UpdateIdle(struct EwramData_EntityData *entity)
                         entity->stage = 1;
                         entity->timer = RandomNumberGenerator() % 128;
                         entity->animDone = 0;
-                        entity->animFlags |= 2;
+                        entity->animFlags |= ANIM_FLAG_PAUSED;
                     }
                     break;
                 case 1:
                     if (--entity->timer == 0xFF)
                     {
                         entity->stage = 0;
-                        entity->animFlags &= 0xFD;
+                        entity->animFlags &= ~ANIM_FLAG_PAUSED;
                     }
                     break;
             }
@@ -818,7 +818,7 @@ void Needles_UpdateIdle(struct EwramData_EntityData *entity)
     }
     if (entity->spawnParam0 != 0)
     {
-        s32 vy = Sin((u16)entity->ext.needles.bobPhase + 0x4000) / 4;
+        s32 vy = Cos((u16)entity->ext.needles.bobPhase) / 4;
         entity->ext.needles.bobPhase += 0x400;
         entity->posX.whole += entity->velX.whole;
         entity->posY.whole += vy;
@@ -907,8 +907,8 @@ void NeedlesPart_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief CB854 | Needles update: state 3 -> Needles_UpdateBestiaryPreview,
- * state 2 -> Needles_UpdateDeath, otherwise Needles_UpdateIdle unless
+ * @brief CB854 | Needles update: NEEDLES_STATE_PREVIEW -> Needles_UpdateBestiaryPreview,
+ * NEEDLES_STATE_DEATH -> Needles_UpdateDeath, otherwise Needles_UpdateIdle unless
  * Enemy_PreUpdate says otherwise.
  */
 void EnemyNeedlesUpdate(struct EwramData_EntityData *entity)
@@ -966,7 +966,7 @@ void Needles_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Apply enemy damage; on defeat enter death state 2 with substate
+ * @brief Apply enemy damage; on defeat enter death NEEDLES_STATE_DEATH with substate
  * counters reset. Reward drops belong to the death helper.
  */
 void Needles_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)

@@ -196,7 +196,7 @@ void EnemyGiantGhostCreate(struct EwramData_EntityData *entity)
 }
 
 /* Flying enemy that circles the player: approach / coast / brake, and after
- * being hit (unk_505) the same three phases away from the player. */
+ * being hit (hitPlayer) the same three phases away from the player. */
 
 /* Aim the velocity at a point 0x30 px above the player.  `px` must be a
  * block-local variable: it lives inside one basic block, so local-alloc
@@ -457,7 +457,7 @@ void GiantGhost_UpdateAttack(struct EwramData_EntityData *entity)
  * @brief 7D88C | Hit callback: flash (hitFlashTimer = 8), subtract the damage
  * (Hit_ResolveDamage) from the HP and show it (Entity_ShowDamage); at 0
  * HP release the hit box, play song 0x6B, animation 5, palette from
- * basePalette, death state 2 (timer 0x5A) and burst into four random fragments
+ * basePalette, death GIANT_GHOST_STATE_DEATH (timer 0x5A) and burst into four random fragments
  * (GiantGhost_SpawnFragment) one layer below.
  */
 void GiantGhost_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *other, u16 *hit)
@@ -499,7 +499,7 @@ static inline s32 Shrink(s32 value, s32 duration) { return value - value / durat
 /**
  * @brief Aura part update: sit above the owner (type 0x13) with its visibility,
  * palette and facing, pulse its affine scale and leave fading trails
- * (GiantGhost_SpawnAuraTrail) every 4 frames; when the owner dies (state 2)
+ * (GiantGhost_SpawnAuraTrail) every 4 frames; when the owner dies (GIANT_GHOST_STATE_DEATH)
  * fade out for 110 frames.
  */
 void GiantGhostAura_Update(struct EwramData_EntityData *entity)
@@ -576,7 +576,7 @@ void GiantGhostAura_Update(struct EwramData_EntityData *entity)
  * every 60 frames) and moves towards it at 3x sine speed from the owner (1 /
  * 0x1E px above), otherwise (unless Enemy_IsStunnedNoFlash) it reaches for the
  * player (Target_GetX / Target_GetY) from 1 px in front of the owner. Vanishes
- * (deleteRequested) when the owner enters state 2.
+ * (deleteRequested) when the owner enters GIANT_GHOST_STATE_DEATH.
  */
 void GiantGhostHandA_Update(struct EwramData_EntityData *entity)
 {
@@ -620,7 +620,7 @@ void GiantGhostHandA_Update(struct EwramData_EntityData *entity)
                 x = entity->ext.giantGhostHand.pointX - x;
                 y = entity->ext.giantGhostHand.pointY - y;
                 angle = ArcTan2(FIXED_TO_INT(x), FIXED_TO_INT(y));
-                x = Sin(angle + 0x4000);
+                x = Cos(angle);
                 y = Sin(angle);
                 entity->velX.whole = x * 3;
                 entity->velY.whole = y * 2;
@@ -639,7 +639,7 @@ void GiantGhostHandA_Update(struct EwramData_EntityData *entity)
                 x = Target_GetX(entity) - x;
                 y = Target_GetY(entity) - y;
                 angle = ArcTan2(FIXED_TO_INT(x), FIXED_TO_INT(y));
-                x = Sin(angle + 0x4000);
+                x = Cos(angle);
                 y = Sin(angle);
                 entity->velX.whole = x * 3;
                 entity->velY.whole = y * 2;
@@ -710,7 +710,7 @@ void GiantGhostHandB_Update(struct EwramData_EntityData *entity)
                 x = entity->ext.giantGhostHand.pointX - x;
                 y = entity->ext.giantGhostHand.pointY - y;
                 angle = ArcTan2(FIXED_TO_INT(x), FIXED_TO_INT(y));
-                x = Sin(angle + 0x4000);
+                x = Cos(angle);
                 y = Sin(angle);
                 entity->velX.whole = x * 2;
                 entity->velY.whole = y * 2;
@@ -729,7 +729,7 @@ void GiantGhostHandB_Update(struct EwramData_EntityData *entity)
                 x = Target_GetX(entity) - x;
                 y = Target_GetY(entity) - y;
                 angle = ArcTan2(FIXED_TO_INT(x), FIXED_TO_INT(y));
-                x = Sin(angle + 0x4000);
+                x = Cos(angle);
                 y = Sin(angle);
                 entity->velX.whole = x * 2;
                 entity->velY.whole = y * 2;

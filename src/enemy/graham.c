@@ -359,7 +359,7 @@ void Graham_UpdateIntro(struct EwramData_EntityData *entity)
 /**
  * @brief Root state (3): wait for flag 4, create the later combat body,
  * then watch its defeat flag. Drop root rewards and enter defeat
- * scene state 0xF0 when that linked body is defeated.
+ * scene GRAHAM_STATE_DEFEAT when that linked body is defeated.
  */
 void Graham_UpdatePhaseMonitor(struct EwramData_EntityData *entity)
 {
@@ -467,7 +467,7 @@ void GrahamSceneProjectile_Update(struct EwramData_EntityData *entity)
         entity->ext.grahamShot.speed+=0x1800;
         if(entity->ext.grahamShot.speed>0x80000)
             entity->ext.grahamShot.speed=0x80000;
-        { s32 sine=Sin(entity->ext.grahamShot.angle+0x4000);
+        { s32 sine=Cos(entity->ext.grahamShot.angle);
             s32 speed=entity->ext.grahamShot.speed;
             entity->velX.whole=(sine>>8)*(speed>>8); }
         { s32 sine=Sin(entity->ext.grahamShot.angle);
@@ -1321,7 +1321,7 @@ struct EwramData_EntityData *Graham_CreateAttacker(struct EwramData_EntityData *
 
 /**
  * @brief Wait, move toward target X and sequence an attack effect with
- * timed recovery. Dispatch its death routine at state 0xF0 and mirror
+ * timed recovery. Dispatch its death routine at GRAHAM_PART_STATE_DEATH and mirror
  * owner defeat progression; bestiary only animates.
  */
 void GrahamAttacker_Update(struct EwramData_EntityData *entity)
@@ -1633,8 +1633,8 @@ struct EwramData_EntityData *GrahamFirstForm_Create(struct EwramData_EntityData 
 /* Graham core: vanish/reappear palette sequence, reposition, then combat. */
 #define SET_PALETTE(n) ObjPalette_LoadRange(sGrahamPalette1,n,1,entity->palette)
 /**
- * @brief Dispatch first-form teleport/reappearance state 3, attacks in
- * state 6/0xE0 and transition state 5. Apply palette events, target
+ * @brief Dispatch first-form teleport/reappearance GRAHAM_FIRST_FORM_STATE_TELEPORT, attacks in
+ * GRAHAM_FIRST_FORM_STATE_ATTACK/0xE0 and transition GRAHAM_FIRST_FORM_STATE_TRANSITION. Apply palette events, target
  * facing, hit-box animation and contact checks; bestiary only animates.
  */
 void GrahamFirstForm_Update(struct EwramData_EntityData *entity)
@@ -1770,7 +1770,7 @@ void GrahamFirstForm_Update(struct EwramData_EntityData *entity)
 /**
  * @brief Attack state (6): turn toward the target, choose spread or paired
  * projectile volleys with timed recovery and optional mid-volley turns,
- * then return to teleport state 3.
+ * then return to teleport GRAHAM_FIRST_FORM_STATE_TELEPORT.
  */
 void GrahamFirstForm_UpdateAttacks(struct EwramData_EntityData *entity)
 {
@@ -2148,7 +2148,7 @@ static inline s32 SoulsDiffer(u8 red, u8 blue, u8 yellow)
 
 /**
  * @brief Apply linked-part damage. First HP exhaustion sets flag 2 and
- * restarts teleport; later exhaustion starts transition state 5. On
+ * restarts teleport; later exhaustion starts GRAHAM_FIRST_FORM_STATE_TRANSITION. On
  * that transition, equipment soul IDs 0x2C/2/7 set root flag 8.
  */
 void GrahamFirstForm_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 *data)
@@ -2559,7 +2559,7 @@ void GrahamSpiralProjectile_Update(struct EwramData_EntityData *entity)
                 entity->ext.grahamSpiral.angle = 0;
                 index = (u8)entity->ext.grahamSpiral.index;
                 sin = Sin(index * (0x10000 / entity->ext.grahamSpiral.count));
-                cos = Sin(index * (0x10000 / entity->ext.grahamSpiral.count) + 0x4000 + entity->ext.grahamSpiral.angle);
+                cos = Sin(index * (0x10000 / entity->ext.grahamSpiral.count) + ANGLE_90 + entity->ext.grahamSpiral.angle);
                 radius = GRAHAM_SPIRAL_RADIUS_PIXELS(entity);
                 sin *= radius;
                 cos *= radius;
@@ -2585,7 +2585,7 @@ void GrahamSpiralProjectile_Update(struct EwramData_EntityData *entity)
 
                 index = (u8)entity->ext.grahamSpiral.index;
                 sin = Sin(index * (0x10000 / entity->ext.grahamSpiral.count) + entity->ext.grahamSpiral.angle);
-                cos = Sin(index * (0x10000 / entity->ext.grahamSpiral.count) + 0x4000 + entity->ext.grahamSpiral.angle);
+                cos = Sin(index * (0x10000 / entity->ext.grahamSpiral.count) + ANGLE_90 + entity->ext.grahamSpiral.angle);
                 radius = entity->ext.grahamSpiral.radius >> 16;
                 sin *= radius;
                 cos *= radius;
@@ -2981,7 +2981,7 @@ void Graham_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Apply enemy damage; on defeat mark flag 2 and select state 0xE0
+ * @brief Apply enemy damage; on defeat mark flag 2 and select GRAHAM_PART_STATE_DEFEAT
  * with substate counters reset.
  */
 void GrahamCombatBody_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
@@ -2997,7 +2997,7 @@ void GrahamCombatBody_OnHit(struct EwramData_EntityData *entity, s32 attacker, u
 
 /**
  * @brief Apply the shared linked-part damage helper; on defeat select
- * state 0xF0 with substate counters reset.
+ * GRAHAM_PART_STATE_DEATH with substate counters reset.
  */
 void GrahamAttacker_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -3010,7 +3010,7 @@ void GrahamAttacker_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16
 }
 
 /**
- * @brief Select removal state 0xF0 and reset its counters.
+ * @brief Select removal GRAHAM_SPREAD_STATE_REMOVE and reset its counters.
  */
 void GrahamSpreadProjectile_OnHit(struct EwramData_EntityData *entity)
 {
@@ -3201,7 +3201,7 @@ void GrahamTransitionPart_Update(struct EwramData_EntityData *entity)
 
 /**
  * @brief Apply stored damage with effect type 2 and zero flags, then
- * select removal state 0xF0 with counters reset.
+ * select removal GRAHAM_SPREAD_STATE_REMOVE with counters reset.
  */
 void GrahamSpreadProjectile_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {

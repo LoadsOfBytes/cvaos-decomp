@@ -64,7 +64,7 @@ void KickerSkeleton_UpdateKick(struct EwramData_EntityData *entity)
         entity->subState = KICKER_SKELETON_KICK_LEAP;
         break;
     case KICKER_SKELETON_KICK_LEAP:
-        if (!(entity->animFlags & 4)) break;
+        if (!(entity->animFlags & ANIM_FLAG_FINISHED)) break;
         Anim_StartIndexed(entity, 4, 0, 0);
         entity->ext.kickerSkeleton.speed = 0x8000;
         entity->velY.whole = -0x30000;
@@ -240,7 +240,7 @@ void EnemyKickerSkeletonUpdate(struct EwramData_EntityData *entity)
 
 /**
  * @brief Apply enemy damage; on defeat drop rewards, store the attacker-
- * relative fragment direction, restore the palette and enter death state 2.
+ * relative fragment direction, restore the palette and enter death KICKER_SKELETON_STATE_DEATH.
  */
 void KickerSkeleton_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {

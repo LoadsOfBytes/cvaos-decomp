@@ -970,7 +970,7 @@ static inline s32 PushBlockGroup_WallRightCorrectionInline(struct EwramData_Enti
 /**
  * @brief Solid-object right-wall callback: return the leftward push out of
  * the nearest group block and mark it to move right. No push
- * while the player is crouching outside state 3.
+ * while the player is crouching outside PLAYER_STATE_SLIDE.
  */
 s16 PushBlockGroup_WallRightCorrection(struct EwramData_EntityData *entity, s16 x, s16 y)
 {
@@ -1048,7 +1048,7 @@ static inline s32 PushBlockGroup_WallLeftCorrectionInline(struct EwramData_Entit
 /**
  * @brief Solid-object left-wall callback: return the rightward push out of
  * the nearest group block and mark it to move left. No push
- * while the player is crouching outside state 3.
+ * while the player is crouching outside PLAYER_STATE_SLIDE.
  */
 s16 PushBlockGroup_WallLeftCorrection(struct EwramData_EntityData *entity, s16 x, s16 y)
 {
@@ -1056,7 +1056,7 @@ s16 PushBlockGroup_WallLeftCorrection(struct EwramData_EntityData *entity, s16 x
 }
 
 /**
- * @brief Unreferenced: delete the push-block group unless its 0x53D bit 2
+ * @brief Unreferenced: delete the push-block group unless its roomActive
  * (keep-alive) is set.
  */
 void PushBlockGroup_DeleteIfOffscreen(struct EwramData_EntityData *entity)

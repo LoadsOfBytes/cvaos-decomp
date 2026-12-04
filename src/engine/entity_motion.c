@@ -127,7 +127,7 @@ static inline s32 MoveAngle(struct EwramData_EntityData *entity, u16 angle, s32 
     s32 step = speed + time * acceleration;
     if ((target > speed && step > target) || (target < speed && step < target))
         step = target;
-    entity->posX.whole += (step >> 8) * (Sin(angle + 0x4000) >> 8);
+    entity->posX.whole += (step >> 8) * (Cos(angle) >> 8);
     entity->posY.whole += (step >> 8) * (Sin(angle) >> 8);
     return step;
 }
@@ -388,12 +388,12 @@ s32 AngleTurnDirection(u16 from, u16 to)
  */
 void Entity_RotateAroundPoint(struct EwramData_EntityData *entity, u16 angle, s32 centerX, s32 centerY)
 {
-    s32 cosine = Sin(angle + 0x4000);
+    s32 cosine = Cos(angle);
     s32 x = ((entity->posX.whole - centerX) >> 8) * (cosine >> 8)
           - ((entity->posY.whole - centerY) >> 8) * (Sin(angle) >> 8) + centerX;
     s32 sine = Sin(angle);
     entity->posY.whole = ((entity->posX.whole - centerX) >> 8) * (sine >> 8)
-                      + ((entity->posY.whole - centerY) >> 8) * (Sin(angle + 0x4000) >> 8) + centerY;
+                      + ((entity->posY.whole - centerY) >> 8) * (Cos(angle) >> 8) + centerY;
     entity->posX.whole = x;
 }
 
@@ -436,7 +436,7 @@ s32 Entity_AccelerateAlongAngle(struct EwramData_EntityData *entity, u16 angle, 
     s32 step = speed + time * acceleration;
     if ((target > speed && step > target) || (target < speed && step < target))
         step = target;
-    entity->posX.whole += (step >> 8) * (Sin(angle + 0x4000) >> 8);
+    entity->posX.whole += (step >> 8) * (Cos(angle) >> 8);
     entity->posY.whole += (step >> 8) * (Sin(angle) >> 8);
     return step;
 }
@@ -452,7 +452,7 @@ void Entity_MoveWithTimedAngle(struct EwramData_EntityData *entity, u16 angle, s
     s32 step = speed + acceleration * time;
     if ((target > speed && step > target) || (target < speed && step < target))
         step = target;
-    entity->posX.whole += (step >> 8) * (Sin(direction + 0x4000) >> 8);
+    entity->posX.whole += (step >> 8) * (Cos(direction) >> 8);
     entity->posY.whole += (step >> 8) * (Sin(direction) >> 8);
 }
 
@@ -468,7 +468,7 @@ void Entity_SetCircularPositionAtTime(struct EwramData_EntityData *entity, s32 c
     if ((target > 0 && current > target) || (target < 0 && current < target))
         current = target;
     direction = current * time;
-    entity->posX.whole = centerX + (radius >> 8) * (Sin(direction + 0x4000) >> 8);
+    entity->posX.whole = centerX + (radius >> 8) * (Cos(direction) >> 8);
     entity->posY.whole = centerY + (radius >> 8) * (Sin(direction) >> 8);
 }
 
@@ -479,19 +479,19 @@ void Entity_SetCircularPositionAtTime(struct EwramData_EntityData *entity, s32 c
  */
 void Entity_MoveAtAngleWithVerticalStep(struct EwramData_EntityData *entity, u16 angle, s32 speed, s16 vertical, u16 time)
 {
-    entity->posX.whole += (speed >> 8) * (Sin(angle + 0x4000) >> 8);
+    entity->posX.whole += (speed >> 8) * (Cos(angle) >> 8);
     entity->posY.whole += (speed >> 8) * (Sin(angle) >> 8) + vertical * time;
 }
 
 /* Rotate an entity position around a fixed center using 8.8 products. */
 static inline void RotateAround(struct EwramData_EntityData *entity, u16 angle, s32 centerX, s32 centerY)
 {
-    s32 cosine = Sin(angle + 0x4000);
+    s32 cosine = Cos(angle);
     s32 x = ((entity->posX.whole - centerX) >> 8) * (cosine >> 8)
           - ((entity->posY.whole - centerY) >> 8) * (Sin(angle) >> 8) + centerX;
     s32 sine = Sin(angle);
     entity->posY.whole = ((entity->posX.whole - centerX) >> 8) * (sine >> 8)
-                      + ((entity->posY.whole - centerY) >> 8) * (Sin(angle + 0x4000) >> 8) + centerY;
+                      + ((entity->posY.whole - centerY) >> 8) * (Cos(angle) >> 8) + centerY;
     entity->posX.whole = x;
 }
 
@@ -715,7 +715,7 @@ s32 Entity_AimVelocityAtPoint(struct EwramData_EntityData *entity, s32 targetX, 
     dx = PixelDiff(targetX, bg->xPos.whole + entity->posX.whole);
     dy = PixelDiff(targetY, bg->yPos.whole + entity->posY.whole);
     angle = (u16)ArcTan2((s16)dx, (s16)dy);
-    dx = Sin(angle + 0x4000);
+    dx = Cos(angle);
     dy = Sin(angle);
     outX = FixedMultiply(dx, speed);
     outY = FixedMultiply(dy, speed);
@@ -748,7 +748,7 @@ s32 Entity_AimAccelerationAtPoint(struct EwramData_EntityData *entity, s32 targe
     dx = PixelDiff(targetX, bg->xPos.whole + entity->posX.whole);
     dy = PixelDiff(targetY, bg->yPos.whole + entity->posY.whole);
     angle = (u16)ArcTan2((s16)dx, (s16)dy);
-    dx = Sin(angle + 0x4000);
+    dx = Cos(angle);
     dy = Sin(angle);
     outX = FixedMultiply(dx, speed);
     outY = FixedMultiply(dy, speed);

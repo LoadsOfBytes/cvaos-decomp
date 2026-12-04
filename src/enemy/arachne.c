@@ -168,7 +168,7 @@ void EnemyArachneCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Walk state machine (state 0): wake when the target is in the 160 x 160
+ * @brief Walk state machine (ARACHNE_STATE_WALK): wake when the target is in the 160 x 160
  * box or the Arachne is damaged, then crawl with the gait tables toward or
  * away from it and start the beam attack (state ARACHNE_STATE_ATTACK).
  */
@@ -273,7 +273,7 @@ void Arachne_UpdateWalk(struct EwramData_EntityData *entity)
     }
 
 /**
- * @brief Attack state machine (state 1): rear up and sweep a beam traced from
+ * @brief Attack state machine (ARACHNE_STATE_ATTACK): rear up and sweep a beam traced from
  * the mouth to the first wall each frame (contact
  * ArachneBeam_DamagePlayerOnContact, sparks via Arachne_SpawnEffect) for 60
  * frames; then back to state ARACHNE_STATE_WALK.
@@ -421,7 +421,7 @@ void Arachne_UpdateAttack(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Recoil state machine (state 3, after a hit of type 3 / 4): back off
+ * @brief Recoil state machine (ARACHNE_STATE_RECOIL, after a hit of type 3 / 4): back off
  * from the target, then return to state ARACHNE_STATE_WALK.
  */
 void Arachne_UpdateRecoil(struct EwramData_EntityData *entity)
@@ -464,7 +464,7 @@ void Arachne_UpdateRecoil(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Death state (state 2): random effects above it every 4 frames, flash,
+ * @brief Death state (ARACHNE_STATE_DEATH): random effects above it every 4 frames, flash,
  * sink and request deletion when the timer ends.
  */
 void Arachne_UpdateDeath(struct EwramData_EntityData *entity)
@@ -630,7 +630,7 @@ void Arachne_SpawnEffect(struct EwramData_EntityData *owner,s32 x,s32 y,s32 anim
 
 /**
  * @brief 7A900 | Animate; with timer == 0x80 delete once the animation
- * ended (0x53D bit 0), otherwise count timer down and delete at 0.
+ * ended (animDone), otherwise count timer down and delete at 0.
  */
 void ArachneEffect_Update(struct EwramData_EntityData *entity)
 {
@@ -679,7 +679,7 @@ u8 Arachne_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Bestiary preview state (state 4): nothing (the caller animates).
+ * @brief Bestiary preview state (ARACHNE_STATE_PREVIEW): nothing (the caller animates).
  */
 void Arachne_UpdatePreview(struct EwramData_EntityData *entity)
 {

@@ -200,7 +200,7 @@ void ManEaterProjectile_Update(struct EwramData_EntityData *entity)
         HitBox_SetBodyRaw(entity, HITBOX(-6, -6, 12, 12));
         HitBox_SetAttackRaw(entity, HITBOX(-6, -6, 12, 12));
         angle = (s16)Entity_GetTargetAngleAbove16(entity);
-        entity->velX.whole = (Sin(angle + 0x4000) >> 8) << 6;
+        entity->velX.whole = (Cos(angle) >> 8) << 6;
         entity->velY.whole = (Sin(angle) >> 8) << 6;
         entity->accelX.whole = entity->velX.whole / 32;
         entity->accelY.whole = entity->velY.whole / 32;
@@ -269,7 +269,7 @@ void ManEaterChainAnchor_Update(struct EwramData_EntityData *entity)
         dy = (s16)(Target_GetPixelY(entity) - entity->posY.part16.integer);
         angle = ArcTan2(dx, dy);
         {
-            s32 offsetX = Sin(angle + 0x4000);
+            s32 offsetX = Cos(angle);
             s32 x = entity->posX.whole;
             x += offsetX;
             entity->posX.whole = x;
@@ -338,11 +338,11 @@ void ManEaterSegment_Update(struct EwramData_EntityData *entity)
         entity->ext.manEaterLink.unusedSpeed = 0x60000;
         entity->ext.manEaterLink.swingSpeed = 0x60;
         entity->ext.manEaterLink.unusedPhase = entity->ext.manEater.orbitSlot * 8;
-        if (entity->ext.manEater.angle <= 0x2000)
+        if (entity->ext.manEater.angle <= ANGLE_45)
             entity->state = MAN_EATER_SEGMENT_STATE_SWING_UP;
         else
         {
-            entity->ext.manEater.angle = 0x4000 - entity->ext.manEater.angle;
+            entity->ext.manEater.angle = ANGLE_90 - entity->ext.manEater.angle;
             entity->state = MAN_EATER_SEGMENT_STATE_SWING_DOWN;
         }
         entity->enemyId = head->enemyId;
@@ -359,17 +359,17 @@ void ManEaterSegment_Update(struct EwramData_EntityData *entity)
         break;
     case MAN_EATER_SEGMENT_STATE_SWING_UP:
         entity->ext.manEater.angle += entity->ext.manEaterLink.swingSpeed;
-        if (entity->ext.manEater.angle > 0x2000)
+        if (entity->ext.manEater.angle > ANGLE_45)
         {
-            entity->ext.manEater.angle = 0x2000;
+            entity->ext.manEater.angle = ANGLE_45;
             entity->state = MAN_EATER_SEGMENT_STATE_SWING_DOWN;
         }
         break;
     case MAN_EATER_SEGMENT_STATE_SWING_DOWN:
         entity->ext.manEater.angle -= entity->ext.manEaterLink.swingSpeed;
-        if (entity->ext.manEater.angle < -0x2000)
+        if (entity->ext.manEater.angle < -ANGLE_45)
         {
-            entity->ext.manEater.angle = -0x2000;
+            entity->ext.manEater.angle = -ANGLE_45;
             entity->state = MAN_EATER_SEGMENT_STATE_SWING_UP;
         }
         break;
@@ -417,7 +417,7 @@ void ManEaterSegment_Update(struct EwramData_EntityData *entity)
         else
             amplitude = 0;
         angle = (s16)(head->ext.manEater.angle + (prev->ext.manEater.angle + entity->ext.manEater.angle));
-        entity->posX.whole = prev->posX.whole + Sin(angle + 0x4000) / 256 * amplitude;
+        entity->posX.whole = prev->posX.whole + Cos(angle) / 256 * amplitude;
         entity->posY.whole = prev->posY.whole + Sin(angle) / 256 * amplitude;
         if (entity->ext.manEaterLink.drops && (s16)head->hp <= 0xC7
             && entity->animStep <= 2 && entity->animTimer == 0 && (RandomNumberGenerator() & 7))
@@ -504,7 +504,7 @@ void ManEaterHead_Update(struct EwramData_EntityData *entity)
             angle = i + entity->ext.manEater.orbitSlot * 4;
             link->ext.manEater.ownerIndex = ENTITY_INDEX(entity);
             link->ext.manEater.prevIndex = ENTITY_INDEX(prev);
-            link->ext.manEater.angle = 0xAAA * angle - 0x2000;
+            link->ext.manEater.angle = 0xAAA * angle - ANGLE_45;
             link->ext.manEater.orbitSlot = i;
             link->ext.manEater.baseIndex = ENTITY_INDEX(base);
             prev = link;
@@ -541,10 +541,10 @@ void ManEaterHead_Update(struct EwramData_EntityData *entity)
         dy = (s16)(Target_GetPixelY(entity) - entity->posY.part16.integer);
         angle = ArcTan2(dx, dy);
         Angle_TurnTowards((u16 *)&entity->ext.manEater.angle, 0x40, angle);
-        if (entity->ext.manEater.angle > entity->ext.manEater.homeAngle + 0x2000)
-            entity->ext.manEater.angle = entity->ext.manEater.homeAngle + 0x2000;
-        else if (entity->ext.manEater.angle < entity->ext.manEater.homeAngle - 0x2000)
-            entity->ext.manEater.angle = entity->ext.manEater.homeAngle - 0x2000;
+        if (entity->ext.manEater.angle > entity->ext.manEater.homeAngle + ANGLE_45)
+            entity->ext.manEater.angle = entity->ext.manEater.homeAngle + ANGLE_45;
+        else if (entity->ext.manEater.angle < entity->ext.manEater.homeAngle - ANGLE_45)
+            entity->ext.manEater.angle = entity->ext.manEater.homeAngle - ANGLE_45;
         break;
     case MAN_EATER_HEAD_STATE_ATTACK:
         if ((RandomNumberGenerator() & 1) && (entity->ext.manEater.headFlags & 2))
@@ -567,10 +567,10 @@ void ManEaterHead_Update(struct EwramData_EntityData *entity)
     }
     entity->ext.manEater.headFlags &= ~2;
     a = parent->ext.manEaterBody.angle + orbit->angle;
-    x = parent->posX.whole + Sin(a + 0x4000) * orbit->radius;
+    x = parent->posX.whole + Cos(a) * orbit->radius;
     y = parent->posY.whole + Sin(a) * orbit->radius;
     b = entity->ext.manEater.baseAngle + parent->ext.manEaterBody.angle;
-    entity->posX.whole = x + Sin(b + 0x4000) * 10;
+    entity->posX.whole = x + Cos(b) * 10;
     entity->posY.whole = y + Sin(b) * 10;
     Anim_Update(entity);
 }
@@ -735,7 +735,7 @@ void EnemyManEaterUpdate(struct EwramData_EntityData *entity)
             }
             child->ext.manEater.orbitSlot = entity->subState;
             {
-                s32 offsetX = Sin(child->ext.manEater.angle + 0x4000) << 4;
+                s32 offsetX = Cos(child->ext.manEater.angle) << 4;
                 s32 x = entity->posX.whole;
                 x += offsetX;
                 child->posX.whole = x;
@@ -831,7 +831,7 @@ void ManEaterProjectile_OnHit(struct EwramData_EntityData *entity)
 
 /**
  * @brief BB054 | Landing dust of the jump (owner set): sprite 8,
- * layer 0x14, 0x53E bits 1-2 = 1, follows the owner at (-12, 4) until its
+ * layer 0x14, objMode = 1, follows the owner at (-12, 4) until its
  * animation ends.
  */
 void KillerMantleLandingEffect_Update(struct EwramData_EntityData *entity)
@@ -853,7 +853,7 @@ void KillerMantleLandingEffect_Update(struct EwramData_EntityData *entity)
         case OBJ_STATE_ACTIVE:
             Entity_PlaceRelativeToCopy(entity, owner, -12, 4);
             Anim_Update(entity);
-            if (entity->animFlags & 4)
+            if (entity->animFlags & ANIM_FLAG_FINISHED)
                 EntityDelete(entity);
             break;
     }

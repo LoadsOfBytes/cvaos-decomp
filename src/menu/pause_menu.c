@@ -68,7 +68,7 @@ void MenuText_ClearAndPrint(s32 index)
 }
 
 /**
- * @brief Clear the menu page cursor bytes unk_4F7..item.
+ * @brief Clear the menu page cursor bytes category..item.
  */
 void MenuPage_Reset(struct EwramData_EntityData *entity)
 {
@@ -186,7 +186,7 @@ void HudMap_FillTiles(s32 x, s32 y, u16 tile, s32 count)
 }
 
 /**
- * @brief 473F4 | Enter the menu: unless stateFlags bit 0 is set, reset the
+ * @brief 473F4 | Enter the menu: unless STATE_EVENT_RUNNING is set, reset the
  * game screen, set up blending / BG offsets and remember the equipped
  * blue and yellow souls in sharedScratchBuffer[0x14..0x15].
  */
@@ -577,9 +577,9 @@ void PauseMenu_DrawPageList(void)
 
 /**
  * @brief 47CC8 | Draw the list scroll arrows of entity at x 8 (frame 0x18):
- * the up arrow at y 0x54 when unk_4FA (presumably the first shown row) is
+ * the up arrow at y 0x54 when top (the first shown row) is
  * not 0, the down arrow (flipped) at y 0x6C when bytes (row count?)
- * > unk_4FA + 8.
+ * > top + 8.
  */
 void MenuCursor_DrawScrollArrows(struct EwramData_EntityData *entity)
 {
@@ -601,7 +601,7 @@ void MenuCursor_DrawScrollArrows(struct EwramData_EntityData *entity)
 
 /**
  * @brief 47D24 | Draw the cursor of entity on the two-column grid at slot
- * unk_4F9 - unk_4FA, bobbing 3 px with frameCounter, then the scroll arrows
+ * cursor - top, bobbing 3 px with frameCounter, then the scroll arrows
  * and at (0x80, 0x38) the frame chosen by bits 2/1/0 of statusEffects.
  */
 void ItemMenu_DrawCursor(struct PlayerStatus *menu, struct EwramData_EntityData *entity)
@@ -638,8 +638,8 @@ void ItemMenu_DrawCursor(struct PlayerStatus *menu, struct EwramData_EntityData 
 }
 
 /**
- * @brief 47DD4 | Draw entity as the cursor at (0x18 +- 3, 0x24 + 16 * unk_4F9),
- * then at x 0xAC the four frames sButtonConfigCursorFrames[unk_4FC..4FF] at y
+ * @brief 47DD4 | Draw entity as the cursor at (0x18 +- 3, 0x24 + 16 * cursor),
+ * then at x 0xAC the four frames sButtonConfigCursorFrames[pageButtons[0..3]] at y
  * 0x24 + 16 * i.
  */
 void ButtonConfigMenu_DrawCursor(struct PlayerStatus *menu, struct EwramData_EntityData *entity)
@@ -667,7 +667,7 @@ void ButtonConfigMenu_DrawCursor(struct PlayerStatus *menu, struct EwramData_Ent
 
 /**
  * @brief 47E6C | Draw entity as the cursor for mode subState: 1 = two
- * columns 128 px apart by bit 0 of top, row unk_4F9; 2 = as
+ * columns 128 px apart by bit 0 of top, row cursor; 2 = as
  * ItemMenu_DrawCursor with the scroll arrows.
  */
 void BestiaryMenu_DrawCursor(struct PlayerStatus *menu, struct EwramData_EntityData *entity)
@@ -871,7 +871,7 @@ static inline void Icon_MoveLeftUp(struct SoulTypeIcons *icon, s32 x, s32 y, s32
 /**
  * @brief 48108 | Soul type selector (three rotating icons for the red,
  * blue and yellow soul): set up, rotate by one position per 16 frames in
- * state 3 (direction from dir), mark the icon of an equipped type.
+ * SOUL_TYPE_SELECTOR_STATE_ROTATE (direction from dir), mark the icon of an equipped type.
  */
 void SoulTypeSelector_Update(struct SoulTypeIcons *e)
 {
@@ -1165,7 +1165,7 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
 
 /**
  * @brief 486E0 | Set the direction byte 0x51D to dir (-1 or 1) and
- * point unusedSpin and the rotation step that way (negative for -1); in state 3 a
+ * point unusedSpin and the rotation step that way (negative for -1); in SOUL_TYPE_SELECTOR_STATE_ROTATE a
  * change of a set direction marks byte 0x51C. Next state.
  */
 void SoulTypeSelector_SetDirection(struct EwramData_EntityData *entity, s8 dir)

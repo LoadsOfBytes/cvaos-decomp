@@ -104,7 +104,7 @@ static const u16 sSineTable[0x400] = {
 /**
  * @brief 9E4 | Sine from the quarter-wave table sSineTable
  *
- * Cos(a) is Sin(a + 0x4000).
+ * Cos(a) is Cos(a).
  *
  * @param angle Angle (0x10000 = full turn, low 4 bits are rounded away)
  * @return s32 sin(angle) (16.16)

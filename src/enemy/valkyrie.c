@@ -83,7 +83,7 @@ void EnemyValkyrieCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Approach state machine (state 0): face the target and wait until it is
+ * @brief Approach state machine (VALKYRIE_STATE_APPROACH): face the target and wait until it is
  * within 0x78 px or the Valkyrie is damaged, then fly to a point 0x40 px
  * beside the target and start the attack (state VALKYRIE_STATE_ATTACK).
  */
@@ -129,7 +129,7 @@ void Valkyrie_UpdateApproach(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Attack state machine (state 1): spear thrust (animation 1) with damped
+ * @brief Attack state machine (VALKYRIE_STATE_ATTACK): spear thrust (animation 1) with damped
  * flight, then back to state VALKYRIE_STATE_APPROACH.
  */
 void Valkyrie_UpdateAttack(struct EwramData_EntityData *entity)
@@ -218,7 +218,7 @@ void Valkyrie_UpdateAttack(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Recoil state machine (state 3): fly up and away from the target,
+ * @brief Recoil state machine (VALKYRIE_STATE_RECOIL): fly up and away from the target,
  * slowing down, then resume.
  */
 void Valkyrie_UpdateRecoil(struct EwramData_EntityData *entity)
@@ -271,7 +271,7 @@ u8 Valkyrie_LoadGraphics(struct EwramData_EntityData *entity)
 
 /**
  * @brief Hit: resolve, flash, subtract and show the damage; at HP <= 0 drop the
- * rewards and die (song 0x1CD, animation 2, state 2); type 0x29 hit by a
+ * rewards and die (song 0x1CD, animation 2, VALKYRIE_STATE_DEATH); type 0x29 hit by a
  * hit of type 3 / 4 during the attack recoils (state VALKYRIE_STATE_RECOIL).
  */
 void Valkyrie_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hitData)
@@ -307,7 +307,7 @@ void Valkyrie_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entity
 
 /**
  * @brief Contact: Player_ApplyContactDamage with half the attack, the full
- * attack during the thrust frames (state 1, animation 1, steps 4..6).
+ * attack during the thrust frames (VALKYRIE_STATE_ATTACK, animation 1, steps 4..6).
  */
 void Valkyrie_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {

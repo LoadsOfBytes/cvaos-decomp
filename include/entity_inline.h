@@ -23,7 +23,7 @@ static inline void Bounce(struct EwramData_EntityData *entity, struct EwramData_
     else pixelY = y >> 16;
     direction = ArcTan2(pixelX, pixelY);
     parameter = direction;
-    x = Sin(parameter + 0x4000);
+    x = Cos(parameter);
     y = Sin(parameter);
     /* The direction has been consumed; reuse the temporary for speed. */
     parameter = 0x20000;

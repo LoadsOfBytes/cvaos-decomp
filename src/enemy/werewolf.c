@@ -113,7 +113,7 @@ void EnemyWerewolfUpdate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Walk state machine (state 0): land, face the target and wait until it
+ * @brief Walk state machine (WEREWOLF_STATE_WALK): land, face the target and wait until it
  * is in the 160 x 160 box, then approach and start the attack (state WEREWOLF_STATE_ATTACK).
  */
 void Werewolf_UpdateWalk(struct EwramData_EntityData *entity)
@@ -178,7 +178,7 @@ void Werewolf_UpdateWalk(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Attack state machine (state 1): randomly a dash (sound 0x77) or a
+ * @brief Attack state machine (WEREWOLF_STATE_ATTACK): randomly a dash (sound 0x77) or a
  * ground slam spawning shockwaves (Werewolf_SpawnShockwave at 0x40, then 0x30
  * and 0x50 px, sound 0x79); then back to state WEREWOLF_STATE_WALK.
  */
@@ -327,7 +327,7 @@ void Werewolf_UpdateAttack(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Recoil state machine (state 3): hop back from the target and resume on
+ * @brief Recoil state machine (WEREWOLF_STATE_RECOIL): hop back from the target and resume on
  * landing.
  */
 void Werewolf_UpdateRecoil(struct EwramData_EntityData *entity)
@@ -359,7 +359,7 @@ void Werewolf_UpdateRecoil(struct EwramData_EntityData *entity)
 
 /**
  * @brief Contact: Player_ApplyContactDamage with half the attack, the full
- * attack and knockback mode 1 during the dash (state 1, sub-states 1..2;
+ * attack and knockback mode 1 during the dash (WEREWOLF_STATE_ATTACK, sub-states 1..2;
  * ext.werewolf.dashHit records it).
  */
 void Werewolf_DamagePlayerOnContact(struct EwramData_EntityData *entity)
@@ -445,9 +445,9 @@ void Werewolf_SpawnShockwave(struct EwramData_EntityData *entity, s32 offsetX)
 }
 
 /**
- * @brief 6F678 | Effect: states 0 / 1 go to 2; state 2 runs Hit_CheckWithPlayer
- * while animStep is 1..5 and animates until the end (state 3); state 3 sets
- * 0x53D bit 3.
+ * @brief 6F678 | Effect: states 0 / 1 go to 2; WEREWOLF_SHOCKWAVE_STATE_ACTIVE runs Hit_CheckWithPlayer
+ * while animStep is 1..5 and animates until the end (WEREWOLF_SHOCKWAVE_STATE_DELETE); WEREWOLF_SHOCKWAVE_STATE_DELETE sets
+ * deleteRequested.
  */
 void WerewolfShockwave_Update(struct EwramData_EntityData *entity)
 {

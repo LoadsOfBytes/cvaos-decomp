@@ -90,8 +90,8 @@ struct EquippedItemIds {
 
 /**
  * @brief Show the description and icon of the equipment slot under the cursor
- * (unk_B): slot 0 shows weapon unk_C[0] (type 3), slots 1-2 the armor/accessory
- * unk_C[slot + 3] (type 4), each named through sItemDescriptionTextIds; an
+ * (subState): slot 0 shows equippedWeapon (type 3), slots 1-2 the armor/accessory
+ * of the equipped item ids[slot + 3] (type 4), each named through sItemDescriptionTextIds; an
  * empty slot (0xFF) shows text 0x351 and hides the icon
  * (MenuItemIcon_SetHidden(1)).
  */
@@ -564,7 +564,7 @@ void EquipmentMenu_CountList(struct PlayerStatus *stats, struct EwramData_Entity
 }
 
 /**
- * @brief 4A95C | Open the equipment page for slot unk_B (0 weapon,
+ * @brief 4A95C | Open the equipment page for slot subState (0 weapon,
  * 1 armor, 2 accessory): draw the frame and labels, the item list and the
  * stat preview.
  */
@@ -616,7 +616,7 @@ void EquipmentMenu_Open(struct EwramData_EntityData *page)
 
 /**
  * @brief 4AAF0 | Equipment page update: A opens the item list of the
- * current slot (EquipmentMenu_UpdateList while unk_A == 0xA), up/down switches the
+ * current slot (EquipmentMenu_UpdateList while state == EQUIPMENT_MENU_STATE_LIST), up/down switches the
  * slot (weapon / armor / accessory), B leaves.
  *
  * @return -1 when the page is left, 0 otherwise

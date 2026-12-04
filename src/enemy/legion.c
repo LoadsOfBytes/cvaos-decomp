@@ -188,7 +188,7 @@ struct LegionData {
 
 /**
  * @brief 9C6BC | Legion create: with spawnParam0 set it is deleted once beaten
- * (bossEventFlags bit 5) unless in the boss rush mode; a 0x1C-byte state block
+ * (BOSS_DEFEATED_LEGION) unless in the boss rush mode; a 0x1C-byte state block
  * in data, animation sLegionAnimScript0 with its own palette and identity
  * affine matrix, four core parts Legion_CreateCorePart (part 3 instead of 10
  * when spawnParam0 is set and time runs); frozen time gives state LEGION_STATE_PREVIEW, otherwise
@@ -294,7 +294,7 @@ void EnemyLegionCreate(struct EwramData_EntityData *entity)
     entity->state = LEGION_STATE_CIRCLE;
 }
 
-/* Legion (state 0): circling movement and shell part spawning. */
+/* Legion (LEGION_STATE_CIRCLE): circling movement and shell part spawning. */
 struct LegionShell {
     s32 state;
     s32 actionState;
@@ -924,7 +924,7 @@ void Legion_UpdateBounce(struct EwramData_EntityData *entity)
     }
 
 /**
- * @brief Death state (state 2): debris (Legion_SpawnDebris), sounds 0x6E /
+ * @brief Death state (LEGION_STATE_DEATH): debris (Legion_SpawnDebris), sounds 0x6E /
  * 0x6F, then request deletion (the update frees the state block).
  */
 void Legion_UpdateDeath(struct EwramData_EntityData *entity)
@@ -1252,10 +1252,10 @@ void Legion_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
 
 /**
  * @brief 9DF7C | Create a Legion shell part LegionCorpse_Update at room
- * position (x, y) (screen position minus bgInfo[1], x also kept in unk_4F8 /
- * targetY): index in unk_504, palette slot 3 below the owner, graphics
+ * position (x, y) (screen position minus bgInfo[1], x also kept in targetX /
+ * targetY): index in frame, palette slot 3 below the owner, graphics
  * sLegionSpriteSheet with the owner's tiles (first word of its state block) and
- * palette (owner unk_504), animation sLegionAnimScript1, random phase animTimer
+ * palette (owner animPalette), animation sLegionAnimScript1, random phase animTimer
  * and facing (velX 0x4000 away), velY 0x40000, boxes off; owner set;
  * index > 9 starts in state 1.5 with animation sLegionAnimScript2. Returns the
  * part or NULL.
@@ -2176,9 +2176,9 @@ void LegionDestructibleFragment_OnHit(struct EwramData_EntityData *entity, struc
 /**
  * @brief 9F764 | Create a Legion part LegionShellPart_Update at the owner: layer +1,
  * graphics sLegionSpriteSheet with the owner's tiles (first word of its state
- * block) and palette (owner unk_504); kind 5 gets its own palette,
+ * block) and palette (owner animPalette); kind 5 gets its own palette,
  * blending and an affine matrix from angle; hidden, owner set,
- * param_1 in unk_504, kind in kind, owner's attack. Returns the part;
+ * param_1 in center, kind in kind, owner's attack. Returns the part;
  * when the palette allocation fails the part is deleted and the original
  * returns whatever EntityDelete leaves in r0.
  */
@@ -2336,7 +2336,7 @@ void LegionShellPart_Update(struct EwramData_EntityData *entity)
         a += shell->angleOffset;
         {
             s32 x, y;
-            x = Sin(a + 0x4000);
+            x = Cos(a);
             x = FixedMultiply(x, RADIUS);
             y = Sin(a);
             y = FixedMultiply(y, RADIUS);
@@ -2400,7 +2400,7 @@ void LegionShellPart_FireShot(struct EwramData_EntityData *owner, s32 dx, s32 dy
         return;
     shot->posX.whole = owner->posX.whole + dx;
     shot->posY.whole = owner->posY.whole + dy;
-    vx = FixedMultiply(Sin(angle + 0x4000), 0x80000);
+    vx = FixedMultiply(Cos(angle), 0x80000);
     vy = FixedMultiply(Sin(angle), 0x80000);
     shot->velX.whole = vx;
     shot->velY.whole = vy;

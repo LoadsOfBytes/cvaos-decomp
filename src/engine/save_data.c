@@ -127,7 +127,7 @@ const u32 sFlagsClearedAfterEnding[] = {
  * @brief Reload the slot (or the default first save room when empty), keep the
  * current play time, restore HP/MP, apply the ending-specific flag resets
  * (afterClear: listed game flags; else FLAG_GRAHAM_BATTLE_STARTED and
- * bossEventFlags bit 0), refresh the summary and save. Return the SRAM error.
+ * BOSS_DEFEATED_GRAHAM), refresh the summary and save. Return the SRAM error.
  */
 s32 SaveData_ResaveSlotAfterEnding(s32 saveSlot, s32 fullClear)
 {
@@ -502,7 +502,7 @@ s32 SaveData_CreateNewGameSlot(void)
 }
 
 /**
- * @brief Store gold, level, map completion tenths, character and unk_13267 in
+ * @brief Store gold, level, map completion tenths, character and unused_13267 in
  * the slot summary fields of the given gameState block.
  */
 void SaveData_UpdateSlotSummary(struct GameState *gameState)
@@ -566,7 +566,7 @@ s32 SaveData_ClearSlotInSram(s32 saveSlot)
 }
 
 /**
- * @brief Read the SRAM header of saveSlot into menu buffer unk_20[bufferIndex], or
+ * @brief Read the SRAM header of saveSlot into saveHeaders[bufferIndex], or
  * clear that buffer when the slot is locked.
  *
  * @param saveSlot Save slot index into SRAM
@@ -674,7 +674,7 @@ s32 SaveData_RecordFullClear(void)
 
 /**
  * @brief Read the slot header into menu buffer 0 (cleared when locked) and
- * return 1 when SRAM is valid and buffer[index].unk_38 marks data.
+ * return 1 when SRAM is valid and the playTime of saveHeaders[0] is nonzero.
  * No source caller.
  */
 s32 SaveData_IsSlotUsed(s32 saveSlot, s32 headerIndex)

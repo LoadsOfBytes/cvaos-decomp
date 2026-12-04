@@ -200,8 +200,8 @@ s32 Shop_Update(struct GameState *context)
 
 /**
  * @brief 5B42C | Object 0x20 create. Deleted unless (HP > 0 or stateFlags bit
- * 0x200000), unk_8E_7 clear and (Soma or stateFlags bit 0x8000); runs the
- * create of its variant, then (unless 0x53D bit 3 is set) sets stateFlags bit
+ * 0x200000), unk_8E_7 clear and (Soma or STATE_ENDING_JULIUS); runs the
+ * create of its variant, then (unless deleteRequested is set) sets stateFlags bit
  * 0x200, stores itself in sceneController and releases the player input.
  */
 void EventSceneControllerCreate(struct EwramData_EntityData *entity)
@@ -236,7 +236,7 @@ void EventSceneControllerCreate(struct EwramData_EntityData *entity)
 
 /**
  * @brief 5B510 | Object 0x20 update: run the update of its variant and feed
- * its result to SetPlayerInput while stateFlags bit 0 is set.
+ * its result to SetPlayerInput while STATE_EVENT_RUNNING is set.
  */
 void EventSceneControllerUpdate(struct EwramData_EntityData *entity)
 {
@@ -269,7 +269,7 @@ void EventSceneControllerUpdate(struct EwramData_EntityData *entity)
 
 /**
  * @brief 5B5E8 | Create an entity running ObjectTable_UpdateAnimation, set up
- * from entry kind of sObjectTableGraphics (layer 0x11, 0x53D bit 1); NULL on
+ * from entry kind of sObjectTableGraphics (layer 0x11, scrollWithBg); NULL on
  * failure (the entity is then deleted twice, as in the original).
  */
 struct EwramData_EntityData *Entity_CreateFromObjectTable(s32 kind)
@@ -353,7 +353,7 @@ void ObjectTable_UpdateAnimation(struct EwramData_EntityData *entity)
 
 /**
  * @brief 5B754 | Set up entity from entry kind of sObjectTableGraphics
- * (layer 0x11, 0x53D bit 1); delete it and return 0 on failure.
+ * (layer 0x11, scrollWithBg); delete it and return 0 on failure.
  */
 s32 Entity_SetupFromObjectTable(struct EwramData_EntityData *entity, s32 kind)
 {
@@ -432,7 +432,7 @@ void Sound_Play(u16 song)
  * @brief Init of event scene variant 30 (Object 0x20 spawnParam0 = 30,
  * sEventSceneCreateFuncs[30]). Set STATE_ENDING_SCENE, STATE_HUD_HIDDEN and
  * STATE_EVENT_RUNNING, call Hud_ClearGraphics, play song 0x1000 and place the
- * player at (0x78, 0x50) with zero velocity (integer parts) and 0x53C bit 5
+ * player at (0x78, 0x50) with zero velocity (integer parts) and hidden
  * set.
  */
 void EventSceneEnding_Init(void)

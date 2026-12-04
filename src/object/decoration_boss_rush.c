@@ -57,7 +57,7 @@ enum {
 
 /**
  * @brief Draw function of the result object (0x10): call
- * Game_SetMenusEnabled(0), keep the player input set in state 3 and, unless
+ * Game_SetMenusEnabled(0), keep the player input set in BOSS_RUSH_RESULT_STATE_DONE and, unless
  * hidden, draw the labels, the record frame when the timer (entity 26) beats
  * the stored best bestBossRushTimeFrames or none is stored, and the time with
  * hundredths, seconds and minutes.
@@ -185,13 +185,13 @@ void BossRushResultCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 511F0 | Object 0x10 (save point?): when stateFlags bit 10 is set, wait
+ * @brief 511F0 | Object 0x10 (save point?): when STATE_BOSS_RUSH_CLEARED is set, wait
  * 128 frames with the player input cleared, then reload the current save slot
  * (SaveData_LoadSlotFromSram), call ItemInventory_AddOneByGlobalId(rewardItem) and
  * SaveData_UpdateSlotSummary, store entity 26's time into
  * bestBossRushTimeFrames when bestBossRushTimeFrames is 0 or larger, and write
  * the slot back (SaveData_SaveSlotToSram); finally set subMode = 2, subModeStep
- * = 0 (state 3).
+ * = 0 (BOSS_RUSH_RESULT_STATE_DONE).
  */
 void BossRushResultUpdate(struct EwramData_EntityData *entity)
 {
@@ -256,7 +256,7 @@ void BossRushTimerStarterUpdate(struct EwramData_EntityData *entity)
 
 /**
  * @brief Timer entity (slot 26): count time up to 0x34BBE (one hour at 60
- * frames per second) while bit 1 of stateFlags (no saving) is set.
+ * frames per second) while STATE_BOSS_FIGHT (no saving) is set.
  */
 void BossRushTimer_Update(struct EwramData_EntityData *entity)
 {
@@ -289,7 +289,7 @@ void RoomDecorationVariant0_Update(struct EwramData_EntityData *entity)
             entity->state++;
             break;
         case ROOM_DECORATION_STATE_MOVE:
-            if (entity->animFlags & 4)
+            if (entity->animFlags & ANIM_FLAG_FINISHED)
             {
                 entity->timer = (RandomNumberGenerator() & 0x7F) + 0x10;
                 entity->state++;
@@ -305,7 +305,7 @@ void RoomDecorationVariant0_Update(struct EwramData_EntityData *entity)
             entity->state++;
             break;
         case ROOM_DECORATION_STATE_RETURN:
-            if (entity->animFlags & 4)
+            if (entity->animFlags & ANIM_FLAG_FINISHED)
                 entity->state = ROOM_DECORATION_STATE_START;
             break;
     }
@@ -415,7 +415,7 @@ void RoomDecorationUpdate(struct EwramData_EntityData *entity)
 }
 
 /* WreckingBallArmView segment object: copies the angle of entity[hitFlashTimer], places itself
- * at half the (cos, sin) * 8 offset from its parent (unk_4FC) and keeps the
+ * at half the (cos, sin) * 8 offset from its parent (ARM view at ext offset 0x4FC) and keeps the
  * full offset for the next segment; rotated via ObjAffine_Set. */
 
 struct WreckingBallArmView
@@ -459,8 +459,8 @@ void WreckingBallSegment_Update(struct EwramData_EntityData *entity)
         self->angle = a->angle;
         {
         struct WreckingBallArmView *a2 = ARM(entity), *p2 = ARM(p);
-        a2->y = Sin(a2->angle + 0x4000) << 3;
-        a2->x = Sin(a2->angle + 0x8000) << 3;
+        a2->y = Cos(a2->angle) << 3;
+        a2->x = Sin(a2->angle + ANGLE_180) << 3;
         entity->posX.whole = (a2->x >> 1) + p2->x;
         entity->posY.whole = a2->y / 2 + p2->y;
         a2->x += p2->x;
@@ -485,8 +485,8 @@ void WreckingBallSegment_Update(struct EwramData_EntityData *entity)
 static inline void ArmPlace(struct EwramData_EntityData *entity, struct WreckingBallArmView *p)
 {
     struct WreckingBallArmView *a2 = ARM(entity), *p2 = ARM(p);
-    a2->y = Sin(a2->angle + 0x4000) << 5;
-    a2->x = Sin(a2->angle + 0x8000) << 5;
+    a2->y = Cos(a2->angle) << 5;
+    a2->x = Sin(a2->angle + ANGLE_180) << 5;
     entity->posX.whole = (a2->x >> 1) + p2->x;
     entity->posY.whole = a2->y / 2 + p2->y;
     a2->x += p2->x;
@@ -526,8 +526,8 @@ void WreckingBallTip_Update(struct EwramData_EntityData *entity)
         entity->state++;
     case WRECKING_BALL_STATE_ACTIVE:
         radius = 0x60;
-        tx = Sin(a->tipTargetAngle + 0x8000) * radius + a->x;
-        ty = Sin(a->tipTargetAngle + 0x4000) * radius + a->y;
+        tx = Sin(a->tipTargetAngle + ANGLE_180) * radius + a->x;
+        ty = Cos(a->tipTargetAngle) * radius + a->y;
         self->angle = a->angle;
         ArmPlace(entity, p);
         entity->velX.whole = tx - entity->posX.whole;

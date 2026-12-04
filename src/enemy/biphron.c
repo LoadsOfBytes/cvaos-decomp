@@ -184,8 +184,8 @@ void Biphron_UpdateAttack(struct EwramData_EntityData *entity)
 
 /**
  * @brief 99F50 | Hit: flash (hitFlashTimer = 8), subtract the damage from the
- * HP and show it; at HP <= 0 die (Enemy_DropRewards, animation 3, palette into
- * 0x53E bits 3-6, state BIPHRON_STATE_DEATH).
+ * HP and show it; at HP <= 0 die (Enemy_DropRewards, animation 3, set palette,
+ * state BIPHRON_STATE_DEATH).
  */
 void Biphron_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {

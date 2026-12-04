@@ -180,7 +180,7 @@ void EnemyQuezlcoatlCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Flight state machine (state 0): fly across the room toward the target,
+ * @brief Flight state machine (QUEZLCOATL_STATE_FLY): fly across the room toward the target,
  * turning at the room edges (spawnParam0 or 15 px margin) with a wave motion,
  * and record the position history that the body segments follow.
  */
@@ -240,7 +240,7 @@ void Quezlcoatl_UpdateFly(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Bestiary preview state (state 3): swing between x 24 and 119 px with
+ * @brief Bestiary preview state (QUEZLCOATL_STATE_PREVIEW): swing between x 24 and 119 px with
  * the same wave motion, recording the position history for the segments.
  */
 void Quezlcoatl_UpdatePreview(struct EwramData_EntityData *entity)

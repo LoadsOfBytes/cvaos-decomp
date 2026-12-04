@@ -176,7 +176,7 @@ void SpinningBlade_OnHit(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Draw frame 0 without and frame 1 with bit 4 of 0x53D.
+ * @brief Draw frame 0 without and frame 1 with affine.
  */
 void SpinningBlade_Draw(struct EwramData_EntityData *entity)
 {
@@ -411,7 +411,7 @@ void SavePoint_FillPromptHBlankBuffer(s32 offset)
 /**
  * @brief Draw the prompt sprite parts at fixed screen positions; frames
  * 0x16/0x17 and 0x19/0x18 follow the yes/no choice yesSelected of the save
- * point in slot unk_4F5.
+ * point in slot ENTITY_PARENT_INDEX.
  */
 void SavePoint_DrawPromptMarkers(struct EwramData_EntityData *entity)
 {
@@ -441,7 +441,7 @@ void SavePoint_DrawPromptMarkers(struct EwramData_EntityData *entity)
 
 /**
  * @brief Unreferenced fade step next to the save point code: fade the sprite in
- * (state 0, loading save point palette row 5) or out (state 1, restoring
+ * (SAVE_POINT_STATE_WAIT_FOR_PLAYER, loading save point palette row 5) or out (SAVE_POINT_STATE_SHOW_PROMPT, restoring
  * the shared row) in 0x2000 steps of fade; return 1 when finished.
  */
 s32 SavePoint_StepPromptFade(struct EwramData_EntityData *entity)
@@ -506,7 +506,7 @@ s32 SavePoint_StepPromptFade(struct EwramData_EntityData *entity)
  * scale, screen position (0x78, 0x50), layer 0x11, Entity_SnapToGround /
  * SavePoint_SpawnAnimParts; plus a helper entity (layer 3, hidden, drawn by
  * SavePoint_DrawPromptMarkers with sprite sSaveWarpRoomSpriteSheet) whose
- * unk_4F4 byte is kept in byte 1 of hp.
+ * ENTITY_INDEX is kept in byte 1 of hp (SAVE_POINT_MARKERS_INDEX).
  */
 void SavePointCreate(struct EwramData_EntityData *entity)
 {

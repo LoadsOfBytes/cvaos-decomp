@@ -628,7 +628,7 @@ void Soma_ResolveWorldCollision(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Push the player out of terrain when leaving bat state 8:
+ * @brief Push the player out of terrain when leaving PLAYER_STATE_BAT_FORM:
  * floor probe at +7 px, ceiling probes at -15/-31 px and walls
  * at +-8 px from the sSomaOffsets offsets. A wall bounce reverses and
  * quarters velX unless HURT; sets TOUCHING_WALL.
@@ -726,7 +726,7 @@ walls:
 }
 
 /* Soma bat-form flight collision with the tile map and the carrying object. */
-/* Function table of the object in solidObject (pointer at its unk_4F4). */
+/* Function table of the object in solidObject (pointer at its ext.solidObject.callbacks). */
 
 /* Always 0: the slope kind is at most 2, so combine folds "kind & 4" only after
    the (then dead) kind computation has been emitted. */
@@ -915,7 +915,7 @@ void Soma_ResolveBatFormCollision(struct EwramData_EntityData *entity)
 /**
  * @brief Called after a ceiling correction while rising. When velY is at
  * least 0x4F000 upward with HIGH_JUMP but not HURT, play sound 0xB8,
- * animation 0x25, shake the screen, stop motion, enter state 6 and
+ * animation 0x25, shake the screen, stop motion, enter PLAYER_STATE_CEILING_IMPACT and
  * return 1; otherwise return 0. It is not a hard-landing handler.
  */
 s32 Soma_TryCeilingImpact(struct EwramData_EntityData *entity)
@@ -1042,9 +1042,9 @@ static inline void SetBox(struct EwramData_EntityData *entity, s16 n)
 }
 
 /**
- * @brief Update state 7: end in water (SUBMERGED); on ATTACK_CONNECTED rebound
+ * @brief Update PLAYER_STATE_DIVE_ATTACK: end in water (SUBMERGED); on ATTACK_CONNECTED rebound
  * upward (velY -0x38000), set LAUNCHED_UP, clear AIR_JUMP_USED, play sound 0xB9 and return
- * to state 0; otherwise set ACTION_LOCK_WALK.
+ * to PLAYER_STATE_NORMAL; otherwise set ACTION_LOCK_WALK.
  */
 void Soma_UpdateDiveAttack(struct EwramData_EntityData *entity)
 {
@@ -1073,7 +1073,7 @@ void Soma_UpdateDiveAttack(struct EwramData_EntityData *entity)
  * uses Julius_UpdateVerticalMovement). 0x08018B98 is only the target of a far
  * jump inside this function. */
 
-/* Function table of the object in solidObject (pointer at its unk_4F4). */
+/* Function table of the object in solidObject (pointer at its ext.solidObject.callbacks). */
 
 #define BOX(i) ((i) ? sSomaAirborneBodyBox[0] : sSomaStandingBodyBox[0])
 
@@ -1555,7 +1555,7 @@ static inline void SetPlayerAnimBox2(struct EwramData_EntityData *entity, u8 ani
 /**
  * @brief Validate equipped red soul, MP, active limit and entity slot,
  * create and register its entity and deduct MP. Unless noAnim,
- * apply cast animation/motion and enter casting state 2.
+ * apply cast animation/motion and enter casting PLAYER_STATE_SKILL_CAST.
  */
 void Soma_CastEquippedRedSoul(struct EwramData_EntityData *entity, s32 noAnim)
 {
@@ -1651,7 +1651,7 @@ void Soma_CastEquippedRedSoul(struct EwramData_EntityData *entity, s32 noAnim)
 /**
  * @brief On a permitted attack request with no active attack entity,
  * start the weapon helper and choose standing/crouching/air animation
- * and box, then enter weapon attack state 1 under existing guards.
+ * and box, then enter weapon attack PLAYER_STATE_WEAPON_ATTACK under existing guards.
  */
 void Soma_HandleWeaponAttackInput(struct EwramData_EntityData *entity)
 {
@@ -1686,7 +1686,7 @@ void Soma_HandleWeaponAttackInput(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Update damage-reaction state 13: damp horizontal motion without
+ * @brief Update damage-reaction PLAYER_STATE_KNOCKBACK: damp horizontal motion without
  * crossing zero, recover on landing or tile/animation completion and
  * allow the existing ability-gated jump cancel. Update vertical motion.
  */
@@ -1736,7 +1736,7 @@ void Soma_UpdateKnockback(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Update damage-reaction state 14, entered with stored external
+ * @brief Update damage-reaction PLAYER_STATE_KNOCKBACK_FROM_IMPULSE, entered with stored external
  * impulse velocities. Select animation 0x11, damp horizontal motion,
  * recover on landing/completion and update vertical motion.
  */
@@ -1815,7 +1815,7 @@ static inline void SetPlayerAnim(struct EwramData_EntityData *entity, s32 anim)
 }
 
 /**
- * @brief Update state 15 while status bit statusEffects & 4 remains set.
+ * @brief Update PLAYER_STATE_STATUS_REACTION while status bit statusEffects & 4 remains set.
  * Select animation 0x49/0x4A from the existing status flag, stop
  * grounded horizontal motion and update vertical movement.
  */
@@ -1936,10 +1936,10 @@ void Soma_HandleBatFlightInput(struct EwramData_EntityData *entity)
     }
 }
 
-/* Soma bat-form state 8 and its exit path (three floor probes at x, x - 8,
+/* Soma PLAYER_STATE_BAT_FORM and its exit path (three floor probes at x, x - 8,
  * x + 8). Helpers copied from this file. */
 
-/* Function table of the object in solidObject (pointer at its unk_4F4). */
+/* Function table of the object in solidObject (pointer at its ext.solidObject.callbacks). */
 
 static inline void StartAnim(struct EwramData_EntityData *entity, u16 anim)
 {
@@ -1950,10 +1950,10 @@ static inline void StartAnim(struct EwramData_EntityData *entity, u16 anim)
 }
 
 /**
- * @brief Player state 8 entered by SkillGiantBatUse (SOUL_STATE_BAT_FORM).
+ * @brief PLAYER_STATE_BAT_FORM, entered by SkillGiantBatUse (SOUL_STATE_BAT_FORM).
  * While the bat flag remains, process flight input, optional red-soul
  * cast and bat-form collision; once cleared, enter substate 2, resolve
- * exit collision with horizontal-only control and return to state 0.
+ * exit collision with horizontal-only control and return to PLAYER_STATE_NORMAL.
  */
 void Soma_UpdateBatForm(struct EwramData_EntityData *entity)
 {
@@ -2053,7 +2053,7 @@ void Soma_UpdateBatForm(struct EwramData_EntityData *entity)
     }
 }
 
-/* Soma transformation-dash state 9 (Devil/Manticore/Curly souls: charge,
+/* Soma PLAYER_STATE_TRANSFORMATION_DASH (Devil/Manticore/Curly souls: charge,
  * sparks, dash with ceiling probes, stop). Helpers copied from
  * this file. */
 
@@ -2081,7 +2081,7 @@ static inline void SetAnim2(struct EwramData_EntityData *entity, u8 anim, s32 fl
 }
 
 /**
- * @brief Player state 9 entered by Skill_Devil_Manticore_Curly_Use
+ * @brief PLAYER_STATE_TRANSFORMATION_DASH, entered by Skill_Devil_Manticore_Curly_Use
  * (SOUL_STATE_TRANSFORMED): charge animation with sparks and flashing,
  * per-form animations from sSomaDashFormAnims, accelerating dash to
  * +-0x60000, ceiling checks that stop blue souls, then deceleration.
@@ -2233,7 +2233,7 @@ void Soma_UpdateTransformationDash(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Enter death state 16 from the main update when HP is nonpositive: set
+ * @brief Enter death PLAYER_STATE_DEATH from the main update when HP is nonpositive: set
  * the scene flags, animation 0x33, stop blue souls and apply the existing
  * recoil velocity, hit flags and sound.
  */
@@ -2259,7 +2259,7 @@ void Soma_StartDeath(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Shared Soma/Julius death state 16: decelerate X/Y without
+ * @brief Shared Soma/Julius death PLAYER_STATE_DEATH: decelerate X/Y without
  * crossing zero and, while visible, emit randomized shared particles
  * every fourth update. Preserve visibility-dependent timer advance.
  */
@@ -2412,7 +2412,7 @@ void Soma_Update(struct EwramData_EntityData *entity)
     if (gEwramData->playerState.standingPlatform != NULL)
         gEwramData->playerState.standingPlatform = NULL;
     FLAGS(entity) &= ~(PLAYER_ACTION_TOUCHING_WALL | PLAYER_ACTION_ANIM_FINISHED);
-    if (entity->animFlags & 4)
+    if (entity->animFlags & ANIM_FLAG_FINISHED)
     {
         FLAGS(entity) |= PLAYER_ACTION_ANIM_FINISHED;
         FLAGS(entity) &= ~PLAYER_ACTION_BACKDASHING;

@@ -8,6 +8,18 @@
 
 u32 SetPlayerInput(s32 priority, s32 playerInputs);
 s32 Sin(s32 angle);
+
+/* Angles are 16-bit: 0x10000 is a full turn. */
+#define ANGLE_45  0x2000
+#define ANGLE_90  0x4000
+#define ANGLE_135 0x6000
+#define ANGLE_180 0x8000
+#define ANGLE_225 0xA000
+#define ANGLE_270 0xC000
+#define ANGLE_315 0xE000
+
+/* Cosine through the sine table (a quarter turn ahead). */
+#define Cos(angle) Sin((angle) + ANGLE_90)
 u32 RandomNumberGenerator(void);
 u32 RandomNumberGenerator2(void);
 struct EwramData_EntityData* EntityCreate(EntityFunc updateFunc);

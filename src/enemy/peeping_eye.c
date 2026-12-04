@@ -122,7 +122,7 @@ void EnemyPeepingEyeUpdate(struct EwramData_EntityData *entity)
         PeepingEye_UpdateIdle(entity);
         break;
     case PEEPING_EYE_STATE_DEATH:
-        entity->ext.peepingEyeBody.animFlags |= 1;
+        entity->ext.peepingEyeBody.animFlags |= ANIM_FLAG_LOOP;
         entity->ext.peepingEyeBody.animFrame = 0;
         entity->hidden = 1;
         if (entity->stage == 0)
@@ -143,7 +143,7 @@ void EnemyPeepingEyeUpdate(struct EwramData_EntityData *entity)
         break;
     case PEEPING_EYE_STATE_PREVIEW:
         PeepingEye_UpdatePreview(entity);
-        if (entity->ext.peepingEyeBody.animFlags & 1)
+        if (entity->ext.peepingEyeBody.animFlags & ANIM_FLAG_LOOP)
         {
             Anim_Start(entity, (struct AnimScript *)&animation, 0, 1);
             animation.frame = entity->ext.peepingEyeBody.animFrame;
@@ -151,7 +151,7 @@ void EnemyPeepingEyeUpdate(struct EwramData_EntityData *entity)
         Anim_Update(entity);
         return;
     }
-    if (entity->ext.peepingEyeBody.animFlags & 1)
+    if (entity->ext.peepingEyeBody.animFlags & ANIM_FLAG_LOOP)
     {
         Anim_Start(entity, (struct AnimScript *)&animation, 0, 1);
         animation.frame = entity->ext.peepingEyeBody.animFrame;
@@ -275,7 +275,7 @@ void PeepingEye_UpdateMove(struct EwramData_EntityData *entity)
         }
         break;
     case PEEPING_EYE_MOVE_OPEN:
-        entity->ext.peepingEyeBody.animFlags |= 1;
+        entity->ext.peepingEyeBody.animFlags |= ANIM_FLAG_LOOP;
         entity->ext.peepingEyeBody.animClock++;
         if (entity->ext.peepingEyeBody.animClock >= STEP_DURATION(sPeepingEyeMoveSteps, entity->ext.peepingEyeBody.animIndex))
         {
@@ -285,7 +285,7 @@ void PeepingEye_UpdateMove(struct EwramData_EntityData *entity)
             if (STEP_FRAME(sPeepingEyeMoveSteps, entity->ext.peepingEyeBody.animIndex) == 0xFF)
             {
                 entity->subState++;
-                entity->ext.peepingEyeBody.animFlags |= 2;
+                entity->ext.peepingEyeBody.animFlags |= ANIM_FLAG_PAUSED;
                 entity->ext.peepingEyeBody.animIndex = index;
                 entity->ext.peepingEyeBody.animFrame = STEP_FRAME(sPeepingEyeMoveSteps, entity->ext.peepingEyeBody.animIndex);
                 entity->ext.peepingEyeBody.animIndex = 0;
@@ -332,7 +332,7 @@ void PeepingEye_UpdateMove(struct EwramData_EntityData *entity)
         entity->timer = 0;
     }
     case PEEPING_EYE_MOVE_FLY:
-        entity->ext.peepingEyeBody.animFlags |= 1;
+        entity->ext.peepingEyeBody.animFlags |= ANIM_FLAG_LOOP;
         entity->ext.peepingEyeBody.animClock++;
         anim = sPeepingEyeAnimSets[entity->ext.peepingEyeBody.animSet];
         if (entity->ext.peepingEyeBody.animClock >= STEP_DURATION(anim, entity->ext.peepingEyeBody.animIndex))
@@ -405,7 +405,7 @@ void PeepingEye_UpdateMove(struct EwramData_EntityData *entity)
     }
 }
 
-/* Opening and idle/look animations without movement: state 4 of
+/* Opening and idle/look animations without movement: PEEPING_EYE_STATE_PREVIEW of
  * EnemyPeepingEyeUpdate, chosen by EnemyPeepingEyeCreate when
  * bestiaryPreview is set. */
 void PeepingEye_UpdatePreview(struct EwramData_EntityData *entity)
@@ -419,7 +419,7 @@ void PeepingEye_UpdatePreview(struct EwramData_EntityData *entity)
         if (entity->timer++ > 29) entity->subState++;
         break;
     case 1:
-        entity->ext.peepingEyeBody.animFlags |= 1;
+        entity->ext.peepingEyeBody.animFlags |= ANIM_FLAG_LOOP;
         entity->ext.peepingEyeBody.animClock++;
         if (entity->ext.peepingEyeBody.animClock >= STEP_DURATION(sPeepingEyeMoveSteps, entity->ext.peepingEyeBody.animIndex))
         {
@@ -429,7 +429,7 @@ void PeepingEye_UpdatePreview(struct EwramData_EntityData *entity)
             if (STEP_FRAME(sPeepingEyeMoveSteps, entity->ext.peepingEyeBody.animIndex) == 0xFF)
             {
                 entity->subState++;
-                entity->ext.peepingEyeBody.animFlags |= 2;
+                entity->ext.peepingEyeBody.animFlags |= ANIM_FLAG_PAUSED;
                 entity->ext.peepingEyeBody.animIndex = index;
                 entity->ext.peepingEyeBody.animFrame = STEP_FRAME(sPeepingEyeMoveSteps, entity->ext.peepingEyeBody.animIndex);
                 entity->ext.peepingEyeBody.animIndex = 0;
@@ -443,7 +443,7 @@ void PeepingEye_UpdatePreview(struct EwramData_EntityData *entity)
         break;
     case 2:
     case 3:
-        entity->ext.peepingEyeBody.animFlags |= 1;
+        entity->ext.peepingEyeBody.animFlags |= ANIM_FLAG_LOOP;
         entity->ext.peepingEyeBody.animClock++;
         anim = sPeepingEyeAnimSets[entity->ext.peepingEyeBody.animSet];
         if (entity->ext.peepingEyeBody.animClock >= STEP_DURATION(anim, entity->ext.peepingEyeBody.animIndex))
@@ -507,7 +507,7 @@ void PeepingEyePupil_Update(struct EwramData_EntityData *entity)
                 entity->posX.whole = owner->posX.whole;
                 entity->posY.whole = owner->posY.whole;
             }
-            else if (owner->ext.peepingEyeBody.animFlags & 2)
+            else if (owner->ext.peepingEyeBody.animFlags & ANIM_FLAG_PAUSED)
             {
                 s32 x = owner->posX.whole + 0x10000;
                 /* y holds the owner Y first, later the distance on each axis */
@@ -526,7 +526,7 @@ void PeepingEyePupil_Update(struct EwramData_EntityData *entity)
                 if (dy < 0) pixelY = (s16)(-((-dy) >> 16));
                 else pixelY = dy >> 16;
                 direction = ArcTan2(pixelX, pixelY);
-                x = Sin(direction + 0x4000);
+                x = Cos(direction);
                 dy = Sin(direction);
                 x *= 3;
                 dy *= 3;
@@ -656,7 +656,7 @@ void PeepingEyeChainLink_Update(struct EwramData_EntityData *entity)
             switch (entity->subState)
             {
             case PEEPING_EYE_CHAIN_WAIT:
-                if (owner->ext.peepingEyeBody.animFlags & 2) entity->subState = PEEPING_EYE_CHAIN_SWING_UP;
+                if (owner->ext.peepingEyeBody.animFlags & ANIM_FLAG_PAUSED) entity->subState = PEEPING_EYE_CHAIN_SWING_UP;
                 break;
             case PEEPING_EYE_CHAIN_SWING_UP:
                 entity->ext.peepingEyeLink.angle += 500;
@@ -675,7 +675,7 @@ void PeepingEyeChainLink_Update(struct EwramData_EntityData *entity)
                 }
                 break;
             }
-            if (owner->ext.peepingEyeBody.animFlags & 2)
+            if (owner->ext.peepingEyeBody.animFlags & ANIM_FLAG_PAUSED)
             {
                 entity->hidden = 0;
                 if (entity->ext.peepingEyeLink.length < entity->ext.peepingEyeLink.maxLength)
@@ -689,19 +689,19 @@ void PeepingEyeChainLink_Update(struct EwramData_EntityData *entity)
                 entity->hidden = 1;
         }
         if (entity->ext.peepingEyeLink.index == 0)
-            angle = entity->ext.peepingEyeLink.angle - (entity->ext.peepingEyeLink.angle - 0x4000) / 4;
+            angle = entity->ext.peepingEyeLink.angle - (entity->ext.peepingEyeLink.angle - ANGLE_90) / 4;
         else if (entity->ext.peepingEyeLink.index == 1)
             angle = entity->ext.peepingEyeLink.angle;
         else
-            angle = entity->ext.peepingEyeLink.angle + (entity->ext.peepingEyeLink.angle - 0x4000) / 4;
-        x = Sin(angle + 0x4000);
+            angle = entity->ext.peepingEyeLink.angle + (entity->ext.peepingEyeLink.angle - ANGLE_90) / 4;
+        x = Cos(angle);
         x = FixedMultiply(x, entity->ext.peepingEyeLink.length);
         y = Sin(angle);
         y = FixedMultiply(y, entity->ext.peepingEyeLink.length);
         entity->posX.whole = previous->posX.whole + x;
         entity->posY.whole = previous->posY.whole + y;
         if (entity->ext.peepingEyeLink.index == 5)
-            ObjAffine_SetBiased(entity->ext.peepingEyeLink.angle + (entity->ext.peepingEyeLink.angle - 0x4000) / 2, 0x10000, 0x10000,
+            ObjAffine_SetBiased(entity->ext.peepingEyeLink.angle + (entity->ext.peepingEyeLink.angle - ANGLE_90) / 2, 0x10000, 0x10000,
                          entity->flipX, entity->flipY, entity->affineIndex);
         if (entity->state == PEEPING_EYE_CHAIN_STATE_ACTIVE && owner->state == PEEPING_EYE_STATE_DEATH)
         {

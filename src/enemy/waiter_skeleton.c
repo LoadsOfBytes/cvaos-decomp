@@ -324,7 +324,7 @@ void WaiterSkeleton_UpdateThrow(struct EwramData_EntityData *entity)
         break;
     case WAITER_SKELETON_THROW_TRAY_END:
         entity->ext.waiterSkeleton.flags &= ~2;
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             Anim_StartIndexed(entity, 3, 0, 1);
             entity->state = WAITER_SKELETON_STATE_WALK;
@@ -349,7 +349,7 @@ void WaiterSkeleton_UpdateThrow(struct EwramData_EntityData *entity)
         }
         break;
     case WAITER_SKELETON_THROW_PLATE_END:
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             Anim_StartIndexed(entity, 3, 0, 1);
             entity->state = WAITER_SKELETON_STATE_WALK;
@@ -393,7 +393,7 @@ void WaiterSkeleton_UpdateWalk(struct EwramData_EntityData *entity)
     case WAITER_SKELETON_WALK_STRIKE:
         if (entity->animStep == 2)
             entity->ext.waiterSkeleton.flags |= 4;
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             entity->ext.waiterSkeleton.flags &= ~5;
             entity->subState = WAITER_SKELETON_WALK_RETREAT;
@@ -559,7 +559,7 @@ void WaiterSkeleton_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16
     }
 }
 
-/* Notify the parent when its low unk_4F4 byte still matches the child's. */
+/* Notify the parent when its ENTITY_INDEX still matches the child's. */
 void WaiterSkeletonThrownTray_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
     struct PlayerContactDamage effect;
@@ -694,7 +694,7 @@ void SkullArcher_UpdateShoot(struct EwramData_EntityData *entity)
                 pattern += 4;
                 entity->ext.skullArcher.pattern = (s32)pattern;
             }
-            if (entity->animFlags & 4)
+            if (entity->animFlags & ANIM_FLAG_FINISHED)
             {
                 entity->subState = SKULL_ARCHER_SHOOT_COOLDOWN;
                 entity->timer = 0x20;
@@ -725,7 +725,7 @@ void SkullArcher_UpdateShoot(struct EwramData_EntityData *entity)
  * @brief AFA9C | Skull Archer patrol: substate 0 walks (Entity_Walk,
  * turning every 128 frames) until the target is in front (Entity_GetTargetDirection
  * 1 when facing right, -1 when facing left) and closer than 80 pixels;
- * substate 1 backs off until 100 pixels away and then shoots (state 1,
+ * substate 1 backs off until 100 pixels away and then shoots (SKULL_ARCHER_STATE_SHOOT,
  * one of the patterns in sSkullArcherPatterns, sprite 2 + pattern).
  * Only matches without -f2003-patch. */
 void SkullArcher_UpdatePatrol(struct EwramData_EntityData *entity)

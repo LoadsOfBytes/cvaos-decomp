@@ -357,7 +357,7 @@ void BgEffect_Bg2RotateAndPulse(s32 scrX, s32 scrY, s32 rotateSpeed)
 
 /**
  * @brief Save display control, blend settings, H-blank state, BG control and
- * window registers in gameState.unk_68/unk_78 before a menu screen.
+ * window registers in gameState.savedDisplay / savedWindowRegisters before a menu screen.
  */
 void Display_SaveState(void)
 {
@@ -406,7 +406,7 @@ static inline s32 Bg_ScaleScroll(s32 value, s32 range, s32 scale, s32 valueOffse
 }
 
 /**
- * @brief Per-frame BG update: apply the scroll mode (bgInfo unk_18) of BG1
+ * @brief Per-frame BG update: apply the scroll mode (bgInfo scrollMode) of BG1
  * (mode 0x1A) and BG2/BG3 - parallax ratios, autoscroll, H-blank
  * waves and affine effects - from the BG1 scroll velocity.
  */
@@ -1227,7 +1227,7 @@ static inline s32 Hud_IsWindowAreaFree()
 
 /**
  * @brief Draw the two prompt tiles at the window edge: blinking with the
- * play timer while the large window is open (stateFlags bit 0x01000000),
+ * play timer while the large window is open (STATE_LARGE_WINDOW_OPEN),
  * static otherwise; the row depends on the player height check.
  */
 void Hud_DrawWindowPrompt(void)
@@ -1274,7 +1274,7 @@ void Hud_DrawWindowPrompt(void)
 }
 
 /**
- * @brief Open the large message window (stateFlags bit 0x01000000) and print
+ * @brief Open the large message window (STATE_LARGE_WINDOW_OPEN) and print
  * menu text base[kind] + n - 1 (n > 0) or text 0x361 (n == 0),
  * then draw the window frame rows.
  */
@@ -1534,7 +1534,7 @@ void Hud_ShowSoulAcquiredMessage(s32 arg0, s32 arg1, s32 arg2)
 }
 
 /**
- * @brief Once per enemy (flag unk_3E bit 0), dismiss the area-name banner
+ * @brief Once per enemy (enemyFlags bit 0), dismiss the area-name banner
  * and request the enemy name text from sEnemyNameTextIds[enemy id] unless
  * messages are blocked. Called by Hit_ResolveDamage.
  */
@@ -1558,7 +1558,7 @@ void Hud_RequestEnemyName(struct EwramData_EntityData *enemy)
 }
 
 /**
- * @brief If the window is open, mark it closed (stateFlags bit 0x02000000),
+ * @brief If the window is open, mark it closed (STATE_MESSAGE_WINDOW_CLOSED),
  * clear its tilemap rows through the DMA queue and reset the request
  * and timer.
  */
@@ -1907,7 +1907,7 @@ void Hud_UpdateMessageWindow(struct GameState *gameState)
 
 /**
  * @brief Restore BG0 as the HUD text layer (font at VRAM 0x06004000, text
- * tiles at 0x06005000) and clear stateFlags bit 0x200.
+ * tiles at 0x06005000) and clear STATE_HUD_MESSAGES_BLOCKED.
  */
 void Hud_EndEventTextLayer(void)
 {
@@ -1922,7 +1922,7 @@ void Hud_EndEventTextLayer(void)
 
 /**
  * @brief Switch BG0 to the event text layout (text tiles at 0x06004000),
- * clear its VRAM and set stateFlags bit 0x200, which blocks HUD messages.
+ * clear its VRAM and set STATE_HUD_MESSAGES_BLOCKED, which blocks HUD messages.
  */
 void Hud_BeginEventTextLayer(void)
 {
@@ -1995,7 +1995,7 @@ void Hud_DrawGauge(s32 x, s32 y, s32 value, s32 max, s32 style)
 
 /**
  * @brief Unreferenced copy of the window placement test: 0 when an event
- * (stateFlags bit 0) runs with the player below y 0x70, else 1.
+ * (STATE_EVENT_RUNNING) runs with the player below y 0x70, else 1.
  */
 s32 Hud_UseBottomWindow(void)
 {

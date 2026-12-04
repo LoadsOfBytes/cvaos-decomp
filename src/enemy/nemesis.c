@@ -283,8 +283,8 @@ void Nemesis_UpdateAttackSelection(struct EwramData_EntityData *entity)
  */
 void Nemesis_UpdateRotatedBoxes(struct EwramData_EntityData *entity)
 {
-    s8 x = FixedMultiply(Sin(entity->ext.nemesis.angle + 0x8000), 0x100000) >> 16;
-    u8 y = FixedMultiply(Sin(entity->ext.nemesis.angle + 0x4000), 0x80000) >> 16;
+    s8 x = FixedMultiply(Sin(entity->ext.nemesis.angle + ANGLE_180), 0x100000) >> 16;
+    u8 y = FixedMultiply(Cos(entity->ext.nemesis.angle), 0x80000) >> 16;
     u32 packed;
     if (x > 0) x -= 0x10;
     packed = ((u8)x | (y << 8)) + 0x08100000;
@@ -298,7 +298,7 @@ static inline s16 GetTurn(struct EwramData_EntityData *e)
 { return e->ext.nemesis.turn; }
 /**
  * @brief Run three table-driven turning passes with translation and affine
- * rotation, then pause and return to positioning state 1.
+ * rotation, then pause and return to positioning NEMESIS_STATE_POSITIONING.
  */
 void Nemesis_UpdateTurningAttack(struct EwramData_EntityData *entity)
 {
@@ -316,7 +316,7 @@ void Nemesis_UpdateTurningAttack(struct EwramData_EntityData *entity)
         entity->ext.nemesis.turn = turn[3 - entity->ext.nemesis.attackStep];
         if (!(entity->ext.nemesis.flags & 2))
             entity->ext.nemesis.turn = -GetTurn(entity);
-        EntitySetVelocityFromAngle(entity, entity->ext.nemesis.angle + 0x4000, 0x10000);
+        EntitySetVelocityFromAngle(entity, entity->ext.nemesis.angle + ANGLE_90, 0x10000);
         entity->timer = 0;
         entity->subState++;
     case NEMESIS_TURNING_ATTACK_MOVE:
@@ -352,7 +352,7 @@ void Nemesis_UpdateTurningAttack(struct EwramData_EntityData *entity)
         }
         entity->ext.nemesis.angle += entity->ext.nemesis.turn;
         ObjAffine_Set(entity->ext.nemesis.angle, 0x10000, 0x10000, 0, 0, entity->affineIndex);
-        EntitySetVelocityFromAngle(entity, entity->ext.nemesis.angle + 0x4000, 0x10000);
+        EntitySetVelocityFromAngle(entity, entity->ext.nemesis.angle + ANGLE_90, 0x10000);
         entity->posX.whole -= entity->velX.whole * 6;
         entity->posY.whole -= entity->velY.whole * 6;
         break;
@@ -469,8 +469,8 @@ void Nemesis_UpdateSpinLunge(struct EwramData_EntityData *entity)
         {
             entity->ext.nemesis.turn = 0;
             entity->ext.nemesis.angle = (u32)Entity_GetTargetAngleAbove16(entity) + 0xC000;
-            entity->velX.whole = FixedMultiply(Sin(entity->ext.nemesis.angle + 0x8000), 0x20000);
-            entity->velY.whole = FixedMultiply(Sin(entity->ext.nemesis.angle + 0x4000), 0x20000);
+            entity->velX.whole = FixedMultiply(Sin(entity->ext.nemesis.angle + ANGLE_180), 0x20000);
+            entity->velY.whole = FixedMultiply(Cos(entity->ext.nemesis.angle), 0x20000);
             entity->timer = ABS((Target_GetX(entity) - entity->posX.whole) / entity->velX.whole);
             entity->subState++;
             PlaySong(SE_SWING);
@@ -549,7 +549,7 @@ void Nemesis_UpdatePartnerFlight(struct EwramData_EntityData *entity)
         t = entity->ext.nemesis.phase;
         if (!(entity->ext.nemesis.flags & 8))
             speedX = -speedX;
-        entity->posX.whole += FixMul(speedX, Sin(angle + 0x4000));
+        entity->posX.whole += FixMul(speedX, Cos(angle));
         entity->posY.whole += FixMulR(speedY, Sin(angle)) + Mul(t, 0xF00);
         entity->ext.nemesis.phase++;
         if (partner->state == NEMESIS_PARTNER_STATE_BLINK_OUT)
@@ -614,12 +614,12 @@ void Nemesis_UpdateDeath(struct EwramData_EntityData *entity)
 
 /* Hit callback of a two-part enemy. */
 
-/* the partner entity, slot unk_4F6 (see Nemesis_CreatePartner) */
+/* the partner entity, slot partnerIndex (see Nemesis_CreatePartner) */
 #define LINKED(e) (*(gEwramData->entityData + e->ext.nemesis.partnerIndex))
 
 /**
  * @brief Apply damage and flash; when the hit counter or health condition
- * requires it, start partner reaction and state 6, then reveal self and
+ * requires it, start partner reaction and NEMESIS_STATE_PARTNER_FLIGHT, then reveal self and
  * afterimages.
  */
 void Nemesis_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 *data)
@@ -687,7 +687,7 @@ s32 Nemesis_CreatePartner(struct EwramData_EntityData *parent)
 
 /**
  * @brief Follow the owner in the initial pose or execute owner-triggered
- * attack/reaction poses and a timed blinking return to hidden state 0.
+ * attack/reaction poses and a timed blinking return to hidden NEMESIS_PARTNER_STATE_HIDDEN.
  */
 void NemesisPartner_Update(struct EwramData_EntityData *entity)
 {
@@ -773,8 +773,8 @@ void NemesisPartner_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief C799C | Follow the parent (entity unk_4F5) at the offset returned
- * by HitBox_GetBoxes; state 0 first takes the loaded graphics sCommonObjectGfx
+ * @brief C799C | Follow the parent (ENTITY_PARENT_INDEX) at the offset returned
+ * by HitBox_GetBoxes; OBJ_STATE_INIT first takes the loaded graphics sCommonObjectGfx
  * (palette 7, animation 0).
  */
 void Effect_FollowParentHitBox(struct EwramData_EntityData *entity)

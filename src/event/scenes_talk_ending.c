@@ -261,7 +261,7 @@ void BgEffect_Bg2InterlacedWaveCopy(void)
             *hBlankBuf = Sin(angle) >> 0xF;
 
         hBlankBuf++;
-        angle -= 0x2000;
+        angle -= ANGLE_45;
     }
 
     gEwramData->hBlankEffect.requestStart = 1;
@@ -332,7 +332,7 @@ void EventSceneEndingWakeUp_Init(struct EwramData_EntityData *entity)
     }
 }
 
-/* Upload a frame selected by unk_6, advancing once every two counts. */
+/* Upload a frame selected by gameModeCounter, advancing once every two counts. */
 void EventSceneEnding_UploadFrame(void)
 {
     struct ParticleFrames *frames = &sEventSceneEndingParticleFrames;
@@ -740,7 +740,7 @@ void EventSceneMinaTalk_Init(struct EwramData_EntityData *entity)
  * (EventSceneMinaTalk_PickConversation, the Hammer branch with heal set, or
  * 0x44 / EventSceneMinaTalk_SelectScript36), faces away from the player and
  * runs it (TextWindow_Begin); after the text (TextWindow_Update) restores the
- * area music 0x26 and either returns to waiting or (state 3) walks off until it
+ * area music 0x26 and either returns to waiting or (MINA_TALK_STATE_RETURN) walks off until it
  * is 0x30 px past the player.
  */
 s32 EventSceneMinaTalk_Update(struct EwramData_EntityData *entity)

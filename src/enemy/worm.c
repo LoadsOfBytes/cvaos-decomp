@@ -339,7 +339,7 @@ void WormSegment_Update(struct EwramData_EntityData *entity)
         Worm_StepCrawl(entity, owner->ext.worm.crawlDir, target->timer, 1);
         Worm_FollowGround(entity);
         if (!entity->flipX)
-            angle = 0x8000;
+            angle = ANGLE_180;
         if (owner->ext.worm.aggressive != 0)
         {
             entity->state = WORM_SEGMENT_STATE_DEATH;
@@ -376,7 +376,7 @@ void WormSegment_Update(struct EwramData_EntityData *entity)
     if (entity->state == WORM_SEGMENT_STATE_UNUSED)
     {
         if (!entity->flipX)
-            angle = 0x8000;
+            angle = ANGLE_180;
         if (owner->ext.worm.variant != 0)
         {
             amp = ABS(Sin((u16)entity->ext.worm.wavePhase) * 0x6000 / 0x10000);

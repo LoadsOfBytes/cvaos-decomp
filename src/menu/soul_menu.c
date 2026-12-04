@@ -73,8 +73,8 @@ enum {
     SHOP_MENU_STATE_SELL = 2,
 };
 
-/* Page-title entity (slot 20) state machine (state at state): state 1
- * places the entity at (0x35, 9) and moves to state 2; state 2 enables
+/* Page-title entity (slot 20) state machine (state at state): MENU_TITLE_STATE_START
+ * places the entity at (0x35, 9) and moves to MENU_TITLE_STATE_SPIN; MENU_TITLE_STATE_SPIN enables
  * affine slot ENTITY_HALF_510 on the first frame and grows the scale by
  * 0x1000 per frame for 16 frames, then disables the affine flag; both draw
  * via Sprite_Draw. */
@@ -495,7 +495,7 @@ void CursorSprite_Update(struct EwramData_EntityData *entity)
 /**
  * @brief 48D84 | Set up the soul/equipment menu screen for entity: reset
  * entityData[21] and [20], clear 0x2000 bytes at 0x3200 and 0x3300 (as
- * written in the original), reset the cursor state (unk_4F8 = 3, cursor =
+ * written in the original), reset the cursor state (count = 3, cursor =
  * category), draw the headers, frames and the eight 10-tile rows, then the
  * lists and the equipped souls.
  */
@@ -689,9 +689,9 @@ s32 SoulMenu_Update(struct EwramData_EntityData *entity)
 /**
  * @brief 49148 | Rebuild the soul list of category kind (0 red, 1 blue,
  * 2 yellow) for the menu entity: the equipped souls first, then every
- * other owned soul; counts the rows into unk_4F8 and stores the soul under
- * the cursor row unk_4F9 in item, at most eight rows from the list top
- * unk_4FA. The bound n = 4 must be a variable (constant only after
+ * other owned soul; counts the rows into count and stores the soul under
+ * the cursor row cursor in item, at most eight rows from the list top
+ * top. The bound n = 4 must be a variable (constant only after
  * reload, as in the original: entry tests `cmp rX, #4` stay unfolded).
  */
 void SoulMenu_CountList(struct EwramData_EntityData *entity, s32 kind)
@@ -814,7 +814,7 @@ void SoulMenu_CountList(struct EwramData_EntityData *entity, s32 kind)
 /**
  * @brief 4933C | Draw the category icon entityData[21] at (0x15, 0x20):
  * frame 0x1B/0x1C/0x1D with palette 10/11/12 for the red/blue/yellow soul
- * category (category while a list is open, else the cursor row unk_4F9).
+ * category (category while a list is open, else the cursor row cursor).
  */
 void SoulMenu_DrawCategoryIcon(struct EwramData_EntityData *entity)
 {

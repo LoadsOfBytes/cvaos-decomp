@@ -474,7 +474,7 @@ static inline void SetPlayerAnim(struct EwramData_EntityData *entity, s32 anim)
  * @brief On a new attack press (or playerStatus.inputOverrides bit 1), unless
  * ACTION_LOCK_WEAPON_ATTACK or PLAYER_ACTION_ANY_ATTACK block it, select animation 0x18 (0x1A
  * when crouching), play sound 0x122, set PLAYER_ACTION_WEAPON_ATTACK, enter
- * state 1 and start the whip helper.
+ * PLAYER_STATE_WEAPON_ATTACK and start the whip helper.
  */
 void Julius_HandleWhipAttackInput(struct EwramData_EntityData *entity)
 {
@@ -562,9 +562,9 @@ void Julius_TryStartDiveAttack(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Update state 7: end in water (SUBMERGED); on ATTACK_CONNECTED
+ * @brief Update PLAYER_STATE_DIVE_ATTACK: end in water (SUBMERGED); on ATTACK_CONNECTED
  * rebound upward (velY -0x3C000), set LAUNCHED_UP, clear AIR_JUMP_USED, play
- * sound 0xB9 and return to state 0; otherwise set ACTION_LOCK_WALK.
+ * sound 0xB9 and return to PLAYER_STATE_NORMAL; otherwise set ACTION_LOCK_WALK.
  */
 void Julius_UpdateDiveAttack(struct EwramData_EntityData *entity)
 {
@@ -592,7 +592,7 @@ void Julius_UpdateDiveAttack(struct EwramData_EntityData *entity)
 /**
  * @brief 1F2C8 | Cast the equipped red soul on up + attack: switching soul
  * frees the old graphics (redSoulGfx); checks MP, the soul limit and a free
- * slot, spawns the soul entity, pays MP and plays animation 0x17 (state 2).
+ * slot, spawns the soul entity, pays MP and plays animation 0x17 (PLAYER_STATE_SKILL_CAST).
  */
 void Soma_TryCastRedSoulUnused(struct EwramData_EntityData *entity)
 {
@@ -652,7 +652,7 @@ void Soma_TryCastRedSoulUnused(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Process the ability-button high jump (state 5, requires AIRBORNE),
+ * @brief Process the ability-button high jump (PLAYER_STATE_HIGH_JUMP, requires AIRBORNE),
  * the ordinary jump and both additional-jump variants (AIR_JUMP_USED or
  * SWIM_STROKE marks use), then fall through to the dive-attack
  * start check unless the 0x800000 variant was taken.
@@ -721,7 +721,7 @@ void Julius_HandleJumpInput(struct EwramData_EntityData *entity)
 
 /* Julius_UpdateVerticalMovement. */
 
-/* Function table of the object in solidObject (pointer at its unk_4F4). */
+/* Function table of the object in solidObject (pointer at its ext.solidObject.callbacks). */
 struct SolidObjectCallbacks2 {
     void *flags;
     s16 (*floorCorrection)(struct EwramData_EntityData *object, s32 x, s32 y);
@@ -862,7 +862,7 @@ void Julius_UpdateJumpControl(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Enter death state 16 from the Julius main update at nonpositive
+ * @brief Enter death PLAYER_STATE_DEATH from the Julius main update at nonpositive
  * HP: set scene flags, animation 0xC, stop blue souls and apply
  * the existing recoil velocity, player flags and sound.
  */
@@ -892,8 +892,8 @@ void Julius_StartDeath(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Update damage-reaction state 13: damp horizontal motion by
- * +-0x1000 on the tile check without crossing zero, return to state 0
+ * @brief Update damage-reaction PLAYER_STATE_KNOCKBACK: damp horizontal motion by
+ * +-0x1000 on the tile check without crossing zero, return to PLAYER_STATE_NORMAL
  * when the airborne flag clears, then update vertical movement.
  */
 void Julius_UpdateKnockback(struct EwramData_EntityData *entity)
@@ -924,7 +924,7 @@ void Julius_UpdateKnockback(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Update damage-reaction state 14, entered with stored external
+ * @brief Update damage-reaction PLAYER_STATE_KNOCKBACK_FROM_IMPULSE, entered with stored external
  * impulse velocities: select animation 0xC, then damp and recover as
  * Julius_UpdateKnockback and update vertical movement.
  */
@@ -994,8 +994,8 @@ void Julius_TryStartAbilityDash(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Update state 11: set drawSkip, decelerate X without crossing zero,
- * stop vertical motion, flip facing at timer 8 and return to state 0
+ * @brief Update JULIUS_STATE_ABILITY_DASH: set drawSkip, decelerate X without crossing zero,
+ * stop vertical motion, flip facing at timer 8 and return to PLAYER_STATE_NORMAL
  * after 0x40 updates.
  */
 void Julius_UpdateAbilityDash(struct EwramData_EntityData *entity)
@@ -1021,10 +1021,10 @@ void Julius_UpdateAbilityDash(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Julius state 10, entered for the sub-weapon entry with unk_4 set
+ * @brief Julius JULIUS_STATE_GRAND_CROSS_CAST, entered for the sub-weapon entry with castAnimKind set
  * (entry 3, Grand Cross): converging particles and animation 0xA,
  * then animation 0xB for 0x10 updates, then 0xA until return to
- * state 0. Vertical motion is held at zero.
+ * PLAYER_STATE_NORMAL. Vertical motion is held at zero.
  */
 void Julius_UpdateGrandCrossCast(struct EwramData_EntityData *entity)
 {
@@ -1039,7 +1039,7 @@ void Julius_UpdateGrandCrossCast(struct EwramData_EntityData *entity)
         {
             s16 angle = RandomNumberGenerator();
             s32 radius = (RandomNumberGenerator() & 0x3F) + 0x40;
-            s32 dx = radius * Sin(angle + 0x4000);
+            s32 dx = radius * Cos(angle);
             s32 dy = radius * Sin(angle);
             s32 x = entity->posX.whole + dx;
             s32 y = dy - 0x100000;
@@ -1143,7 +1143,7 @@ void Julius_Update(struct EwramData_EntityData *entity)
     entity->hit.flags |= HIT_NO_ATTACK;
     gEwramData->playerState.standingPlatform = NULL;
     FLAGS(entity) &= ~(PLAYER_ACTION_TOUCHING_WALL | PLAYER_ACTION_ANIM_FINISHED);
-    if (entity->animFlags & 4)
+    if (entity->animFlags & ANIM_FLAG_FINISHED)
     {
         FLAGS(entity) |= PLAYER_ACTION_ANIM_FINISHED;
         FLAGS(entity) &= ~PLAYER_ACTION_BACKDASHING;

@@ -330,7 +330,7 @@ void HeadStackSegment_UpdateAttack(struct EwramData_EntityData *entity)
         entity->subState = HEAD_STACK_ATTACK_OPEN;
         return;
     case HEAD_STACK_ATTACK_OPEN:
-        if (!(entity->animFlags & 4))
+        if (!(entity->animFlags & ANIM_FLAG_FINISHED))
             break;
         Anim_StartIndexed(entity, 3, 0, 0);
         if (!(entity->ext.headStack.level & 1))
@@ -384,7 +384,7 @@ void HeadStackSegment_UpdateAttack(struct EwramData_EntityData *entity)
             }
         }
         entity->timer++;
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             entity->timer = 0x20;
             entity->subState = HEAD_STACK_ATTACK_WAIT;
@@ -401,7 +401,7 @@ void HeadStackSegment_UpdateAttack(struct EwramData_EntityData *entity)
                 ENTITY_OWNER(spawned) = entity;
             }
         }
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             entity->timer = 0x20;
             entity->subState = HEAD_STACK_ATTACK_WAIT;
@@ -433,7 +433,7 @@ void HeadStackSegment_UpdateAttack(struct EwramData_EntityData *entity)
         }
         break;
     case HEAD_STACK_ATTACK_TURN:
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             entity->flipX ^= 1;
             entity->state = HEAD_STACK_SEGMENT_STATE_WAIT;
@@ -754,7 +754,7 @@ void HeadStack_Update(struct EwramData_EntityData *entity)
 
 /**
  * @brief Apply damage; on death drop rewards, restore the palette and enter
- * state 2.
+ * HEAD_STACK_SEGMENT_STATE_DEATH.
  */
 void HeadStackSegment_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {

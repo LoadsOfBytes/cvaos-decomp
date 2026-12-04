@@ -130,7 +130,7 @@ void EnemyLilithCreate(struct EwramData_EntityData *entity)
 /**
  * @brief 948DC | Enemy AI like Succubus_UpdateWalk driven by acceleration:
  * wakes (animation 4, visible, song 0x1C8) on the player box 0x64 x 0x50, then
- * walks towards (state 2) / away from (state 3) the player with accelX +-0x800,
+ * walks towards (LILITH_STATE_FRAGMENT_DEATH) / away from (LILITH_STATE_ANIM_ONLY) the player with accelX +-0x800,
  * lunging after a landing like Succubus_UpdateWalk; every 60 frames of walking
  * (walkFrame) a distant player (0xC8 px) triggers attack 10 (state = 1), a close
  * one attack 0.
@@ -338,7 +338,7 @@ void Lilith_UpdateWalk(struct EwramData_EntityData *entity)
  * @brief 94D28 | Enemy attack AI (state != 0 branch), all states damp velX and
  * apply gravity (Entity_MoveWithCollision): states 0-2 lunge in animation 7
  * (dust via Afterimage_Create, sound 0x85; ext.lilithLunge.hit chains a second
- * lunge), state 3 recovers for 30 frames; states 10-12 fire a projectile
+ * lunge), LILITH_STATE_ANIM_ONLY recovers for 30 frames; states 10-12 fire a projectile
  * (Lilith_SpawnShot, sound 0x7B) in animation 6. Both paths return to the walk
  * animation 5.
  */
@@ -508,7 +508,7 @@ void Lilith_SpawnShot(struct EwramData_EntityData *owner, s32 dx, s32 dy)
         }
         else
         {
-            entity->ext.lilithShot.angle = 0x8000;
+            entity->ext.lilithShot.angle = ANGLE_180;
             entity->timer = 7;
         }
         entity->ext.lilithShot.trail0 = Afterimage_Create(entity, 0, 10, 0);
@@ -565,7 +565,7 @@ void LilithShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 
 /**
  * @brief 95288 | Hit: call Player_CalculateAttackPower on the damage value
- * (result unused) and go to state 1.
+ * (result unused) and go to LILITH_SHOT_STATE_HIT.
  */
 void LilithShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {

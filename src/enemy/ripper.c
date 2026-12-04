@@ -185,7 +185,7 @@ void Ripper_UpdateMovement(struct EwramData_EntityData *entity)
             entity->ext.ripper.anim = 3;
             entity->animTimer = 0;
             entity->animStep = 3;
-            entity->animFlags |= 2;
+            entity->animFlags |= ANIM_FLAG_PAUSED;
         }
         entity->posX.whole += entity->velX.whole;
         entity->posY.whole += entity->velY.whole;
@@ -200,7 +200,7 @@ void Ripper_UpdateMovement(struct EwramData_EntityData *entity)
     case RIPPER_MOVEMENT_LAND:
         entity->animTimer = 0;
         entity->animStep = 0;
-        entity->animFlags |= 2;
+        entity->animFlags |= ANIM_FLAG_PAUSED;
         if (++entity->timer > 0xF)
         {
             entity->subState++;
@@ -229,7 +229,7 @@ void Ripper_UpdateMovement(struct EwramData_EntityData *entity)
             entity->accelY.whole = 0x2800;
             Anim_StartIndexed(entity, 3, 0, 1);
             entity->ext.ripper.anim = 3;
-            entity->animFlags |= 2;
+            entity->animFlags |= ANIM_FLAG_PAUSED;
             st = 5;
             break;
         case 4:
@@ -238,7 +238,7 @@ void Ripper_UpdateMovement(struct EwramData_EntityData *entity)
             entity->accelY.whole = 0x1400;
             Anim_StartIndexed(entity, 3, 0, 1);
             entity->ext.ripper.anim = 3;
-            entity->animFlags |= 2;
+            entity->animFlags |= ANIM_FLAG_PAUSED;
             st = 5;
             break;
         }
@@ -270,19 +270,19 @@ void Ripper_UpdateMovement(struct EwramData_EntityData *entity)
                 {
                     entity->animTimer = 0;
                     entity->animStep = 2;
-                    entity->animFlags |= 2;
+                    entity->animFlags |= ANIM_FLAG_PAUSED;
                 }
                 else if (entity->animStep == 0)
                 {
                     entity->animTimer = 0;
                     entity->animStep = 1;
-                    entity->animFlags |= 2;
+                    entity->animFlags |= ANIM_FLAG_PAUSED;
                 }
                 else if (entity->animStep == 2)
                 {
                     entity->animTimer = 0;
                     entity->animStep = 3;
-                    entity->animFlags |= 2;
+                    entity->animFlags |= ANIM_FLAG_PAUSED;
                 }
             }
             if (entity->ext.ripper.anim == 1)
@@ -407,7 +407,7 @@ struct EwramData_EntityData *Ripper_CreateProjectile(struct EwramData_EntityData
 
 /**
  * @brief Place the projectile relative to its owner and accelerate it
- * horizontally. Hit state 5 falls; contact state 6 counts down to removal.
+ * horizontally. Hit RIPPER_PROJECTILE_STATE_FALL falls; contact RIPPER_PROJECTILE_STATE_VANISH counts down to removal.
  * Keep collision checks during stun/time stop and the timer-underflow test.
  */
 void RipperProjectile_Update(struct EwramData_EntityData *entity)
@@ -491,7 +491,7 @@ void RipperProjectile_Update(struct EwramData_EntityData *entity)
 
 /**
  * @brief Apply stored contact damage with zero effect type/flags, set hit
- * flash and hit flags 2/4, then enter timed removal state 6.
+ * flash and hit flags 2/4, then enter timed removal RIPPER_PROJECTILE_STATE_VANISH.
  */
 void RipperProjectile_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -536,7 +536,7 @@ void Ripper_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 
 /**
  * @brief Play the hit sound, set hit flash and flags 2/4, and enter falling
- * state 5 with substate counters reset. This callback belongs to the
+ * RIPPER_PROJECTILE_STATE_FALL with substate counters reset. This callback belongs to the
  * Ripper projectile, not Ghost Dancer.
  */
 void RipperProjectile_OnHit(struct EwramData_EntityData *entity)

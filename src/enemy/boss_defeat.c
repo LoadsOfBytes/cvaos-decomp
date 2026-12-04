@@ -189,7 +189,7 @@ static inline void BossDefeat_LoadEffectTilesOnce(void)
 
 /**
  * @brief Create the shared boss-defeat sweep at the supplied fixed-point
- * position, start white palette fades unless flag 0x10 blocks them,
+ * position, start white palette fades unless STATE_PLAYER_DEAD blocks them,
  * and install its temporary effect tiles through the inline copy.
  */
 void BossDefeatEffect_Spawn(s32 x, s32 y)
@@ -432,7 +432,7 @@ void BossRecoveryPickupParticle_Update(struct EwramData_EntityData *entity)
                 EntityDelete(entity);
                 return;
             }
-            sine=Sin((s16)entity->ext.bossPickupParticle.angle+0x4000);
+            sine=Cos((s16)entity->ext.bossPickupParticle.angle);
             radius=entity->ext.bossPickupParticle.radius;
             offset=(radius>>8)*(sine>>8);
             entity->posX.whole=entity->accelX.whole-camera->xPos.whole+offset;

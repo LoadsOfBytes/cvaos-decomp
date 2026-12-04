@@ -193,7 +193,7 @@ s32 EventSceneEnding_Update(struct EwramData_EntityData *entity)
         break;
     }
     if (entity->state > EVENT_ENDING_STATE_TRANSFORMATION) {
-        s32 sine = Sin((u16)entity->ext.event30Driver.floatPhase + 0x4000);
+        s32 sine = Cos((u16)entity->ext.event30Driver.floatPhase);
         Player_StartScriptedAnimation(51, 0, 0, sine / 4);
         entity->ext.event30Driver.floatPhase += 0x200;
         { u8 previous = entity->timer--;
@@ -272,7 +272,7 @@ s32 EventSceneOpening_Update(struct EwramData_EntityData *entity)
             break;
         case OPENING_BRAKE:
             if (entity->animStep == 1)
-                entity->animFlags |= 2;
+                entity->animFlags |= ANIM_FLAG_PAUSED;
             entity->posX.whole += entity->velX.whole;
             entity->velX.whole += entity->accelX.whole;
             if (entity->velX.whole > -0x18000)
@@ -306,7 +306,7 @@ s32 EventSceneOpening_Update(struct EwramData_EntityData *entity)
 /**
  * @brief Update of event scene variant 1 (sEventSceneUpdateFuncs[1]); returns
  * the player input mask. Event step (state): once the player stands at
- * room X 0x81..0x11F set stateFlags bit 0; then TextWindow_Begin(0xC); then
+ * room X 0x81..0x11F set STATE_EVENT_RUNNING; then TextWindow_Begin(0xC); then
  * wait for TextWindow_Update and finish via Interaction_End(entity, 1). States
  * 0x80/0x81 hide BG0 and show it again on finishing.
  *
@@ -365,9 +365,9 @@ void EventSceneUnusedOpening_Init(void)
 
 /**
  * @brief Init of event scene variant 29 (Object 0x20 spawnParam0 = 29,
- * sEventSceneCreateFuncs[29]). Scene object setup (only while stateFlags bit 15
+ * sEventSceneCreateFuncs[29]). Scene object setup (only while STATE_ENDING_JULIUS
  * is set): place it at room (0x40, 0xBF) facing right, put the player 0x18 px
- * to its right, set stateFlags bit 0, fade palettes and clear BG VRAM, hide
+ * to its right, set STATE_EVENT_RUNNING, fade palettes and clear BG VRAM, hide
  * BG0.
  */
 void EventSceneJuliusModeEnding_Init(struct EwramData_EntityData *entity)
@@ -578,10 +578,10 @@ s32 EventSceneJuliusKeepsPromise_StepPaletteAnim(struct EwramData_EntityData *en
 }
 
 /**
- * @brief 5C39C | Update of the block holder: state 1 waits for animDone, state
+ * @brief 5C39C | Update of the block holder: BLOCK_HOLDER_STATE_RELEASE waits for animDone, state
  * 2 drops the block (EventSceneJuliusKeepsPromiseFallingBlock_Update) and waits
- * 0x20 frames, state 3 runs the palette animation
- * (EventSceneJuliusKeepsPromise_StepPaletteAnim), then state 0x80. States 0 and
+ * 0x20 frames, BLOCK_HOLDER_STATE_FADE_PALETTE runs the palette animation
+ * (EventSceneJuliusKeepsPromise_StepPaletteAnim), then BLOCK_HOLDER_STATE_DONE. States 0 and
  * 1 run Anim_Update while idle.
  */
 s32 EventSceneJuliusKeepsPromiseBlockHolder_Update(struct EwramData_EntityData *entity)
@@ -644,7 +644,7 @@ s32 EventSceneJuliusKeepsPromiseBlockHolder_Update(struct EwramData_EntityData *
  * @brief 5C49C | Scene setup (needs Entity_SetupFromObjectTable(entity, 7)):
  * place the object at room (0xFF, 0xBF) facing left, create helper 0xB at
  * (0x78, 0xB0) with update EventSceneJuliusKeepsPromiseBlockHolder_Update, move
- * the player to (0xA0, 0xBF), set stateFlags bits 0 and 16, fade palettes,
+ * the player to (0xA0, 0xBF), set STATE_EVENT_RUNNING and STATE_ENDING_SEQUENCE, fade palettes,
  * clear BG VRAM and hide BG0.
  */
 void EventSceneJuliusKeepsPromise_Init(struct EwramData_EntityData *entity)

@@ -354,7 +354,7 @@ void EnemyDevilCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Flight state machine (state 0): face the target and wait until it is
+ * @brief Flight state machine (DEVIL_STATE_APPROACH): face the target and wait until it is
  * within 0x50 px or the Devil is damaged, then fly with rising speed
  * (Entity_MoveTowardPoint) to a point 0x28 px beside the target and 0..7 px
  * above it; on arrival, or once the target is close (|dx| < 0x2C,
@@ -571,7 +571,7 @@ static inline void DevilStep(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Attack state machine (state 1): types other than 0x30 randomly raise
+ * @brief Attack state machine (DEVIL_STATE_ATTACK): types other than 0x30 randomly raise
  * the wings and throw a projectile at the target (DevilProjectile_Spawn, sound
  * 0x78; types 0x48 / 0x66 first show DevilChargeEffect_Spawn above the head);
  * otherwise a wing-beat lunge. Both end in state DEVIL_STATE_APPROACH aimed at a new point beside
@@ -601,7 +601,7 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
             EntityMove(entity);
             break;
         }
-        entity->animFlags |= 2;
+        entity->animFlags |= ANIM_FLAG_PAUSED;
         entity->ext.joint.pose = 0;
         entity->timer = 0xE;
         DevilPart_Attach(entity, 1, 0, 0x12000, 0xA0000);
@@ -707,7 +707,7 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
             s32 dy = targetY - y;
             u16 angle = ArcTan2(dx < 0 ? -(-dx >> 16) : dx >> 16, dy < 0 ? -(-dy >> 16) : dy >> 16);
 
-            dx = Sin(angle + 0x4000);
+            dx = Cos(angle);
             dy = Sin(angle);
             dx = FixedMultiply(dx, 0x20000);
             dy = FixedMultiply(dy, 0x20000);
@@ -1066,8 +1066,8 @@ void DevilPart_Update(struct EwramData_EntityData *entity)
             if ((parent->ext.joint.hurtMask >> entity->ext.jointPart.index) & 1)
             {
                 size = 8;
-                x = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0x8000);
-                y = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0x4000);
+                x = Sin(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_180);
+                y = Cos(parts[entity->ext.jointPart.index].rotationAngle);
                 if (entity->flipX)
                     box.x = -(FIX_INT(x * size) + 4);
                 else
@@ -1079,8 +1079,8 @@ void DevilPart_Update(struct EwramData_EntityData *entity)
                 if (entity->animFrame == 3)
                 {
                     size = 0x14;
-                    x = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0x8000);
-                    y = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0x4000);
+                    x = Sin(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_180);
+                    y = Cos(parts[entity->ext.jointPart.index].rotationAngle);
                     if (entity->flipX)
                         box.x = -(FIX_INT(x * size) + 4);
                     else
@@ -1273,7 +1273,7 @@ void Devil_UpdateParts(struct EwramData_EntityData *entity, s8 *order)
 
 /**
  * @brief 91F20 | Face the direction given by Entity_IsTargetRight; when turning
- * around mirror all parts (x offset and unk_8).
+ * around mirror all parts (x offset and rotationAngle).
  */
 void Devil_FaceTarget(struct EwramData_EntityData *entity)
 {
@@ -1294,7 +1294,7 @@ void Devil_FaceTarget(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 91F70 | Clear unk_10 and unk_14 of part partIndex.
+ * @brief 91F70 | Clear targetSwingAngle and swingAngle of part partIndex.
  */
 void Devil_ResetPartAngles(struct EwramData_EntityData *entity, s32 partIndex)
 {

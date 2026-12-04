@@ -260,7 +260,7 @@ void MinotaurSwingTrail_Update(struct EwramData_EntityData *entity)
         entity->ext.minotaurTrail.angle -= 0x400;
         rot = entity->ext.minotaurTrail.angle;
         angle = (rot - 0x6000) & 0xFFFF;
-        dx = Sin(angle + 0x4000) * 56;
+        dx = Cos(angle) * 56;
         dy = Sin(angle) << 6;
         if (entity->flipX)
         {
@@ -299,7 +299,7 @@ void MinotaurAxeHitBox_Update(struct EwramData_EntityData *entity)
     case OBJ_STATE_ACTIVE:
         {
             s32 angle = parent->ext.minotaurAxe.angle;
-            s32 yAngle = angle - 0x4000;
+            s32 yAngle = angle - ANGLE_90;
             s32 dx = Sin(angle) << 4;
             s32 dy = Sin(yAngle) << 4;
             entity->posX.whole = parent->posX.whole + dx;
@@ -467,8 +467,8 @@ void MinotaurAxe_Update(struct EwramData_EntityData *entity)
             angle = -angle;
         rx = GetEntityRoomXPositionIntegerWide(entity);
         ry = GetEntityRoomYPositionIntegerWide(entity);
-        angle -= 0x4000;
-        dx = Sin(angle + 0x4000) << 4;
+        angle -= ANGLE_90;
+        dx = Cos(angle) << 4;
         dy = Sin(angle) << 4;
         rx = (s16)rx + TO_PIXELS(dx);
         ry = (s16)ry + TO_PIXELS(dy);
@@ -581,7 +581,7 @@ void Minotaur_UpdateApproach(struct EwramData_EntityData *entity)
         entity->subState = MINOTAUR_APPROACH_ROAR;
         break;
     case MINOTAUR_APPROACH_ROAR:
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             Anim_StartIndexed(entity, 3, 0, 1);
             entity->subState = MINOTAUR_APPROACH_WALK;
@@ -598,7 +598,7 @@ void Minotaur_UpdateApproach(struct EwramData_EntityData *entity)
     case MINOTAUR_APPROACH_SWING:
         if (entity->animStep == 3 && entity->animTimer == 0)
             PlaySong(0x86);
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             Anim_StartIndexed(entity, 1, 0, 1);
             entity->state = MINOTAUR_STATE_IDLE;
@@ -635,7 +635,7 @@ void Minotaur_UpdateAttack(struct EwramData_EntityData *entity)
         }
         break;
     case MINOTAUR_ATTACK_THROW:
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             entity->subState = MINOTAUR_ATTACK_WAIT;
             entity->timer = 8;
@@ -696,7 +696,7 @@ void Minotaur_UpdateAttack(struct EwramData_EntityData *entity)
     case MINOTAUR_ATTACK_SWING:
         if (entity->animStep == 3 && entity->animTimer == 0)
             PlaySong(0x86);
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             Anim_StartIndexed(entity, 1, 0, 1);
             entity->state = MINOTAUR_STATE_IDLE;
@@ -709,12 +709,12 @@ void Minotaur_UpdateAttack(struct EwramData_EntityData *entity)
 
 /* Minotaur initialisation shared by Minotaur (variant 0) and Red Minotaur
  * (variant 1).  Loads graphics for the variant,
- * stores the variant in unk_4F9, creates the two helper entities MinotaurAxe_Update
+ * stores the variant in variant, creates the two helper entities MinotaurAxe_Update
  * and MinotaurSwingTrail_Update (any failure deletes the Minotaur), starts animation 1 and
- * either enters state 4 (bestiaryPreview set) or registers the hit/death callbacks
- * and enters state 0. */
+ * either enters MINOTAUR_STATE_ANIM_ONLY (bestiaryPreview set) or registers the hit/death callbacks
+ * and enters MINOTAUR_STATE_IDLE. */
 
-/* Two child entities inherit the parent pointer, low unk_4F4 byte, attack
+/* Two child entities inherit the parent pointer, ENTITY_INDEX, attack
  * and the hp value of the Minotaur. */
 static inline void AttachChild(struct EwramData_EntityData *child, struct EwramData_EntityData *entity)
 {
@@ -953,7 +953,7 @@ void AxeArmorAxe_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Walk at animation-dependent speed; turn or enter attack state 1 at the
+ * @brief Walk at animation-dependent speed; turn or enter attack AXE_ARMOR_STATE_ATTACK at the
  * designated animation step.
  */
 void AxeArmor_UpdateWalking(struct EwramData_EntityData *entity)

@@ -144,7 +144,7 @@ void EnemyManticoreUpdate(struct EwramData_EntityData *entity)
 
 /**
  * @brief 72854 | Manticore create: the boss version (spawnParam0) is deleted
- * once beaten (bossEventFlags bit 10) unless in the boss rush mode
+ * once beaten (BOSS_DEFEATED_MANTICORE) unless in the boss rush mode
  * bossRushMode, where it gets +1000 HP and +20 to attack; palette 0x11; the
  * tail head Manticore_CreateTailTip (tailTip) and six segments
  * Manticore_CreateTailSegment linked through link; frozen time gives state
@@ -229,7 +229,7 @@ void EnemyManticoreCreate(struct EwramData_EntityData *entity)
 #define STEP() do { s32 v = 0x18000; entity->velX.whole = v; if (!entity->flipX) entity->velX.whole = -v; } while (0)
 
 /**
- * @brief Walk state machine (state 0): wake when the target is in the 240 x 80 box
+ * @brief Walk state machine (MANTICORE_STATE_WALK): wake when the target is in the 240 x 80 box
  * or the Manticore is damaged, then walk at 1.5 px per frame and turn;
  * start the attack (state MANTICORE_STATE_ATTACK) at random when the target is in front within
  * 0x40 / 0x60 / 0x80 px.
@@ -388,7 +388,7 @@ struct FramePairBits { u16 value:16; };
 struct FramePairBits32 { u32 value:16; };
 
 /**
- * @brief Attack state machine (state 1): animations 2 and 3, then the breath
+ * @brief Attack state machine (MANTICORE_STATE_ATTACK): animations 2 and 3, then the breath
  * (Manticore_SpawnShot + Manticore_SpawnShotFlash, sounds 0x7A / 0x77);
  * back to state MANTICORE_STATE_WALK.
  */
@@ -406,13 +406,13 @@ void Manticore_UpdateAttack(struct EwramData_EntityData *entity)
     case MANTICORE_ATTACK_STING_HOLD:
         if (entity->animStep == 0)
             break;
-        entity->animFlags |= 2;
+        entity->animFlags |= ANIM_FLAG_PAUSED;
         entity->subState++;
         break;
     case MANTICORE_ATTACK_STING_RELEASE:
         if (parent->ext.manticoreTail.step <= 2)
             break;
-        entity->animFlags &= ~2;
+        entity->animFlags &= ~ANIM_FLAG_PAUSED;
         entity->subState++;
         break;
     case MANTICORE_ATTACK_STING_STRIKE:
@@ -703,7 +703,7 @@ void ManticoreTailSegment_Update(struct EwramData_EntityData *entity)
         x = ToPixels(x);
         y = ToPixels(y);
         angle = (u16)ArcTan2Wide(x, y);
-        if (!entity->flipX) angle += 0x8000;
+        if (!entity->flipX) angle += ANGLE_180;
         ObjAffine_Set(angle, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
         return;
     }
@@ -714,7 +714,7 @@ void ManticoreTailSegment_Update(struct EwramData_EntityData *entity)
 #undef STEP
 #define SETANGLE(e) \
     do { \
-        if ((e)->flipX) angle = -0x2000 - e->ext.manticoreTail.link.value; \
+        if ((e)->flipX) angle = -ANGLE_45 - e->ext.manticoreTail.link.value; \
         else angle = e->ext.manticoreTail.link.value + 0x12000; \
         (e)->velY.whole = angle; \
     } while (0)
@@ -795,12 +795,12 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
                             if (d > 0) e->ext.manticoreTail.link.value -= 0x40;
                             else e->ext.manticoreTail.link.value += 0x40;
                         }
-                        if (e->flipX) { t = e->ext.manticoreTail.timer; angle = -0x2000 - e->ext.manticoreTail.link.value - ((~t & 7) << 9); }
+                        if (e->flipX) { t = e->ext.manticoreTail.timer; angle = -ANGLE_45 - e->ext.manticoreTail.link.value - ((~t & 7) << 9); }
                         else { t = e->ext.manticoreTail.timer; angle = 0x12000 + e->ext.manticoreTail.link.value + ((~t & 7) << 9); }
                     }
                     else
                     {
-                        if (e->flipX) angle = -0x2000 - e->ext.manticoreTail.link.value - ((t & 7) << 9);
+                        if (e->flipX) angle = -ANGLE_45 - e->ext.manticoreTail.link.value - ((t & 7) << 9);
                         else angle = 0x12000 + e->ext.manticoreTail.link.value + ((t & 7) << 9);
                     }
                     e->velY.whole = angle;
@@ -955,7 +955,7 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
         e->velX.whole = x;
         if (e->flipX) angle = 0x10000 - e->ext.manticoreTail.link.value;
         else angle = e->ext.manticoreTail.link.value;
-        x = Sin(angle + 0x4000);
+        x = Cos(angle);
         y = Sin(angle);
         x = FixedMultiply(x, e->velX.whole);
         y = FixedMultiply(y, e->velX.whole);
@@ -976,7 +976,7 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
         e->velX.whole = x;
         do { if (!e->flipX) r = 0x10000 - r; } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
         e->velY.whole = angle;
-        x = Sin(r + 0x4000);
+        x = Cos(r);
         do { y = Sin(r); } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
         x = FixedMultiply(x, e->velX.whole);
         y = FixedMultiply(y, e->velX.whole);
@@ -991,7 +991,7 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
  * @brief 73B54 | Create a shot ManticoreShot_Update of the Manticore code
  * (0x08073xxx): set up by ManticoreShot_LoadGraphics (deleted when that fails,
  * but still initialised afterwards as in the original) and
- * ManticoreShot_EnableHitBoxes, layer one below the owner (unk_4F4), 44 px in
+ * ManticoreShot_EnableHitBoxes, layer one below the owner (ENTITY_CREATOR), 44 px in
  * front and 15 px above it, velX 0x40000 in its facing, hidden,
  * owner's spawnIndex, palette and attack.
  */
@@ -1029,8 +1029,8 @@ void Manticore_SpawnShot(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Projectile: wait 16 frames, then (state 1) fall until off screen; in
- * state 2 it falls emitting two random sparks per frame
+ * @brief Projectile: wait 16 frames, then (MANTICORE_SHOT_STATE_FALL) fall until off screen; in
+ * MANTICORE_SHOT_STATE_BURST it falls emitting two random sparks per frame
  * (Effect_SpawnFadingParticle / Effect_SpawnParticleAnim0) and vanishes after a
  * few frames.
  */
@@ -1122,7 +1122,7 @@ void ManticoreTail_EnableHitBoxes(struct EwramData_EntityData *entity)
 
 /**
  * @brief Contact of a tail part: Player_ApplyContactDamage with attribute 0x40,
- * the owner's full attack during the sting (state 1, sub-states <= 4), else
+ * the owner's full attack during the sting (MANTICORE_STATE_ATTACK, sub-states <= 4), else
  * half of it.
  */
 void ManticoreTail_DamagePlayerOnContact(struct EwramData_EntityData *entity)
@@ -1197,7 +1197,7 @@ void ManticoreShot_EnableHitBoxes(struct EwramData_EntityData *entity)
 
 /**
  * @brief 73FE4 | Contact: Player_ApplyContactDamage(attack, 2, 0, 1), then go
- * to state 2 with sound 0x76.
+ * to MANTICORE_SHOT_STATE_BURST with sound 0x76.
  */
 void ManticoreShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
@@ -1217,7 +1217,7 @@ void ManticoreShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 74028 | Hit: hit effect, then go to state 2 with sound 0x76.
+ * @brief 74028 | Hit: hit effect, then go to MANTICORE_SHOT_STATE_BURST with sound 0x76.
  */
 void ManticoreShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -1229,7 +1229,7 @@ void ManticoreShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 
 }
 
 /**
- * @brief 74048 | Delete the entity when 0x53D bit 0 is set, else animate
+ * @brief 74048 | Delete the entity when animDone is set, else animate
  * (same as Chaos2Effect_Update).
  */
 void ManticoreEffect_Update(struct EwramData_EntityData *entity)

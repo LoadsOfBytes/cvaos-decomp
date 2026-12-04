@@ -73,7 +73,7 @@ enum {
 };
 
 /**
- * @brief Patrol the stored room bounds; turn on obstacles and enter state 1
+ * @brief Patrol the stored room bounds; turn on obstacles and enter SKELETON_STATE_COMBAT_MOVEMENT
  * when the target is near.
  *
  * Keep -f2003-patch disabled: signed distance comparisons must retain asrs.
@@ -173,11 +173,11 @@ void Skeleton_UpdateCombatMovement(struct EwramData_EntityData *entity)
         if ((entity->ext.skeleton.flags & 0xA) == 0xA)
         {
             entity->velX.whole = 0;
-            entity->animFlags |= 2;
+            entity->animFlags |= ANIM_FLAG_PAUSED;
         }
         else
         {
-            entity->animFlags &= ~2;
+            entity->animFlags &= ~ANIM_FLAG_PAUSED;
         }
         entity->timer = RandomNumberGenerator() % 8 + 1;
         entity->subState++;
@@ -259,7 +259,7 @@ void Skeleton_UpdateCombatMovement(struct EwramData_EntityData *entity)
 
 /**
  * @brief Start animation 0 and count down 60 ticks before returning to combat
- * movement state 1.
+ * movement SKELETON_STATE_COMBAT_MOVEMENT.
  */
 void Skeleton_UpdateIdle(struct EwramData_EntityData *entity)
 {
@@ -283,7 +283,7 @@ void Skeleton_UpdateIdle(struct EwramData_EntityData *entity)
 
 /**
  * @brief Select preparation animation 5 or 6 and pending attack flags;
- * optionally create an attached part, then return to state 1.
+ * optionally create an attached part, then return to SKELETON_STATE_COMBAT_MOVEMENT.
  */
 void Skeleton_UpdateAttackPreparation(struct EwramData_EntityData *entity)
 {
@@ -310,7 +310,7 @@ void Skeleton_UpdateAttackPreparation(struct EwramData_EntityData *entity)
         }
         entity->subState++;
     case 1:
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             entity->state = SKELETON_STATE_COMBAT_MOVEMENT;
             entity->stage = 0;
@@ -327,7 +327,7 @@ void Skeleton_UpdateAttackPreparation(struct EwramData_EntityData *entity)
 
 /**
  * @brief Start animation 3 or 4, create a counted projectile on step 2 and
- * return to state 1 when the animation finishes.
+ * return to SKELETON_STATE_COMBAT_MOVEMENT when the animation finishes.
  */
 void Skeleton_UpdateThrow(struct EwramData_EntityData *entity)
 {
@@ -365,7 +365,7 @@ void Skeleton_UpdateThrow(struct EwramData_EntityData *entity)
         }
         break;
     case SKELETON_THROW_END:
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             entity->state = SKELETON_STATE_COMBAT_MOVEMENT;
             entity->stage = 0;
@@ -892,8 +892,8 @@ struct EwramData_EntityData *Entity_CreateLinkedAndHide(struct EwramData_EntityD
 
 /**
  * @brief C46EC | Tiny Devil create: load the graphics (delete the enemy when
- * that fails), layer 4, hit boxes and Imp_ResetFlight; state 4 instead when
- * bestiaryPreview is set. Ends (0x53D bit 3) when Imp_CreateGrabIndicator
+ * that fails), layer 4, hit boxes and Imp_ResetFlight; IMP_STATE_PREVIEW instead when
+ * bestiaryPreview is set. Ends (deleteRequested) when Imp_CreateGrabIndicator
  * fails.
  */
 void EnemyImpCreate(struct EwramData_EntityData *entity)

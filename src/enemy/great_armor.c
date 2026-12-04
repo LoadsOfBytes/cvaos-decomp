@@ -435,8 +435,8 @@ void EnemyGreatArmorCreate(struct EwramData_EntityData *entity)
     break;
 
 /**
- * @brief Walk state machine (state 0): steps with dust and screen shake, turns
- * at ledges and walls and starts the attacks of state 1.
+ * @brief Walk state machine (GREAT_ARMOR_STATE_WALK): steps with dust and screen shake, turns
+ * at ledges and walls and starts the attacks of GREAT_ARMOR_STATE_ATTACK.
  */
 void GreatArmor_UpdateWalk(struct EwramData_EntityData *entity)
 {
@@ -584,8 +584,8 @@ void GreatArmor_UpdateWalk(struct EwramData_EntityData *entity)
     { \
         s32 magnitude = RandomNumberGenerator() % 40 + 16; \
         s32 dy; \
-        if (entity->flipX) { dx = Sin(parts[0x7A] + 0x4000); dy = Sin(parts[0x7A]); } \
-        else { dx = Sin(parts[0x7A] + 0xC000); dy = Sin(parts[0x7A] + 0x8000); } \
+        if (entity->flipX) { dx = Cos(parts[0x7A]); dy = Sin(parts[0x7A]); } \
+        else { dx = Sin(parts[0x7A] + ANGLE_270); dy = Sin(parts[0x7A] + ANGLE_180); } \
         dx *= magnitude; dy *= magnitude; \
         magnitude = entity->posX.whole + parts[0x78]; y = entity->posY.whole + parts[0x79]; \
         GreatArmorSlashEffect_Spawn(entity, magnitude + dx, y + dy, dx, dy, entity->spriteLayer - 1); \
@@ -627,7 +627,7 @@ void GreatArmor_UpdateWalk(struct EwramData_EntityData *entity)
     PlaySong(0x7F);
 
 /**
- * @brief Attack state machine (state 1): weapon swings posed through the arm
+ * @brief Attack state machine (GREAT_ARMOR_STATE_ATTACK): weapon swings posed through the arm
  * chain (parts 12, 13, 10 on 11), slash effects along part 12 and the ground
  * shockwave; returns to the walk state.
  */
@@ -872,10 +872,10 @@ void GreatArmor_UpdateAttack(struct EwramData_EntityData *entity)
 }
 
 /* Move Great Armor body part `index` 1/timer of the way to its pose: without
- * a swing (unk_C and unk_10 zero) toward the kind's offset (mirrored with
- * the entity), otherwise turn the swing angle unk_10 toward unk_C and hang
- * the part at distance unk_24 from its anchor (part unk_18, or the point
- * unk_14/unk_18 unless unk_14 is 0x80000000). Parts 2, 5, 8, 11, 12 and 13
+ * a swing (targetSwingAngle and swingAngle zero) toward the kind's offset (mirrored with
+ * the entity), otherwise turn the swing angle swingAngle toward targetSwingAngle and hang
+ * the part at distance linkLength from its anchor (part anchorYOrPartIndex, or the point
+ * anchorXOrSentinel/anchorYOrPartIndex unless anchorXOrSentinel is 0x80000000). Parts 2, 5, 8, 11, 12 and 13
  * also turn toward their resting angle (clone of the golem
  * Golem_UpdatePart). */
 void GreatArmor_UpdatePart(struct EwramData_EntityData *entity, s32 index)
@@ -959,7 +959,7 @@ void GreatArmor_UpdatePart(struct EwramData_EntityData *entity, s32 index)
 
 /**
  * @brief 8DD38 | Face the direction given by Entity_IsTargetRight; when turning
- * around mirror the x offsets of all 14 parts and the angle unk_8 of parts
+ * around mirror the x offsets of all 14 parts and the angle rotationAngle of parts
  * 2, 5, 8, 11, 12 and 13.
  */
 void GreatArmor_FaceTarget(struct EwramData_EntityData *entity)
@@ -984,9 +984,9 @@ void GreatArmor_FaceTarget(struct EwramData_EntityData *entity)
 /**
  * @brief 8DDB4 | Hang part partIndex from part anchorIndex: store the parent,
  * the distance (length, or measured when 0), the angle to the parent + 0x10000
- * (unk_10) and the swing base unk_C from angleSpec (mirrored when facing
+ * (swingAngle) and the swing base targetSwingAngle from angleSpec (mirrored when facing
  * right); a angleSpec with |angleSpec| > 0xFFFF is an absolute angle, also
- * copied to unk_10.
+ * copied to swingAngle.
  */
 void GreatArmor_AttachPartSetAngle(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length)
 {
@@ -1044,7 +1044,7 @@ void GreatArmor_AttachPartSetAngle(struct EwramData_EntityData *entity, s32 part
 /**
  * @brief 8DEEC | Hang part partIndex from part anchorIndex: store the parent,
  * the distance (length, or measured when 0), the angle to the parent + 0x10000
- * (unk_10) and the swing base unk_C from angleSpec (mirrored when facing
+ * (swingAngle) and the swing base targetSwingAngle from angleSpec (mirrored when facing
  * right).
  */
 void GreatArmor_AttachPart(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length)
@@ -1125,7 +1125,7 @@ u8 GreatArmor_LoadGraphics(struct EwramData_EntityData *entity)
 /**
  * @brief Hit: resolve the damage, flash (hitFlashTimer = 8), subtract it from
  * the HP and show it, count the hit (hitCount, hit = 1); at HP <= 0 drop the
- * rewards and crumble (state 2, timer 0xFF), running the boss-defeat effects
+ * rewards and crumble (GREAT_ARMOR_STATE_DEATH, timer 0xFF), running the boss-defeat effects
  * BossDefeatEffect_Spawn / BossRecoveryPickup_Spawn when spawnParam0 is set.
  */
 void GreatArmor_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
@@ -1223,13 +1223,13 @@ void GreatArmorPart_Update(struct EwramData_EntityData *entity)
                     size = ((entity->timer & 3) + 1) * 14;
                     if (entity->flipX)
                     {
-                        x = Sin(-(parts[entity->ext.jointPart.index].rotationAngle + 0x8000) + 0x4000);
-                        y = Sin(-(parts[entity->ext.jointPart.index].rotationAngle + 0x8000));
+                        x = Cos(-(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_180));
+                        y = Sin(-(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_180));
                     }
                     else
                     {
-                        x = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0xC000);
-                        y = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0x8000);
+                        x = Sin(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_270);
+                        y = Sin(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_180);
                     }
                     if ((entity->timer & 3) == 0)
                     {
@@ -1416,7 +1416,7 @@ void GreatArmor_UpdateParts(struct EwramData_EntityData *entity, s8 *order)
 }
 
 /**
- * @brief 8E994 | Clear unk_C and unk_10 of part partIndex.
+ * @brief 8E994 | Clear targetSwingAngle and swingAngle of part partIndex.
  */
 void GreatArmor_ResetPartAngles(struct EwramData_EntityData *entity, s32 partIndex)
 {
@@ -1531,8 +1531,8 @@ void GreatArmorSlashEffect_Spawn(struct EwramData_EntityData *entity, s32 x, s32
 }
 
 /**
- * @brief 8EB3C | Follow the parent (unk_500) at the offset of its part 12 plus
- * velX/velY; delete when 0x53D bit 0 is set or the parent is in state 2.
+ * @brief 8EB3C | Follow the parent (owner) at the offset of its part 12 plus
+ * velX/velY; delete when animDone is set or the parent is in GREAT_ARMOR_STATE_DEATH.
  */
 void GreatArmorSlashEffect_Update(struct EwramData_EntityData *entity)
 {

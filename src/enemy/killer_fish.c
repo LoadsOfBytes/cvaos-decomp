@@ -807,7 +807,7 @@ void KillerFishSwarm_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Hit: rising sprite 15 at the fish position, then state 2 (40 frames).
+ * @brief Hit: rising sprite 15 at the fish position, then KILLER_FISH_SWARM_STATE_DEATH (40 frames).
  */
 void KillerFishSwarm_OnHit(struct EwramData_EntityData *entity, void *attacker, u16 *hit)
 {

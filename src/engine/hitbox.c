@@ -704,7 +704,7 @@ void HitBox_UpdatePlayerRects(void)
  * @brief 426B0 | Count down the three hit timers of an entity
  *
  * A recent hit (hitBy[i]) is forgotten when its timer reaches zero. Only
- * while the entity's hit block is active (flags bit 0).
+ * while the entity's hit block is active (HIT_ACTIVE).
  *
  * @param entity Entity
  */

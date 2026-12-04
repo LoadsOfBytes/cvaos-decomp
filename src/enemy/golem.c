@@ -417,7 +417,7 @@ void EnemyGolemCreate(struct EwramData_EntityData *entity)
         break;
 
 /**
- * @brief Movement state 0 for the shared Golem family: wait, hop, turn at
+ * @brief Movement GOLEM_STATE_MOVEMENT for the shared Golem family: wait, hop, turn at
  * obstacles and select nearby attacks. The Flesh Golem idle branch may spawn
  * its visual effect.
  */
@@ -672,7 +672,7 @@ void Golem_UpdateMovement(struct EwramData_EntityData *entity)
 #define SHAKE() if (!(TIMER & 3)) ScreenShake_RequestOffset(0, 0, 1);
 
 /**
- * @brief Attack state 1: coordinate joint poses for overhead strikes, ground
+ * @brief Attack GOLEM_STATE_ATTACK: coordinate joint poses for overhead strikes, ground
  * smashes with debris and repeated jabs, then return to movement.
  */
 void Golem_UpdateAttack(struct EwramData_EntityData *entity)
@@ -917,8 +917,8 @@ void Golem_UpdateAttack(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Animation-only state 3 selected by the bestiary flag at
- * EWRAM offset 0x8E bit 6. Cycle timed joint poses and the Flesh Golem
+ * @brief Animation-only GOLEM_STATE_BESTIARY_PREVIEW selected by the bestiary flag at
+ * gameState.bestiaryPreview. Cycle timed joint poses and the Flesh Golem
  * idle effect before returning to the shared pose loop.
  */
 void Golem_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
@@ -1092,10 +1092,10 @@ void Golem_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 }
 
 /* Move golem body part `index` 1/timer of the way to its pose: without a
- * swing (unk_C and unk_10 zero) toward the kind's offset (mirrored with the
- * entity), otherwise turn the swing angle unk_10 toward unk_C and hang the
- * part at distance unk_1C from its anchor (part unk_18, or the point
- * unk_14/unk_18 unless unk_14 is 0x80000000). Parts 1, 3, 4, 5, 8 and 10
+ * swing (targetSwingAngle and swingAngle zero) toward the kind's offset (mirrored with the
+ * entity), otherwise turn the swing angle swingAngle toward targetSwingAngle and hang the
+ * part at distance linkLength from its anchor (part anchorYOrPartIndex, or the point
+ * anchorXOrSentinel/anchorYOrPartIndex unless anchorXOrSentinel is 0x80000000). Parts 1, 3, 4, 5, 8 and 10
  * also turn toward their resting angle (cf. Stolas Stolas_InterpolateJoint). */
 void Golem_UpdatePart(struct EwramData_EntityData *entity, s32 index)
 {
@@ -1178,7 +1178,7 @@ void Golem_UpdatePart(struct EwramData_EntityData *entity, s32 index)
 
 /**
  * @brief Face the direction given by Entity_IsTargetRight; when turning around
- * mirror the x offsets of all 11 parts and the angle unk_8 of parts
+ * mirror the x offsets of all 11 parts and the angle rotationAngle of parts
  * 1, 3, 4, 5, 8 and 10.
  */
 void Golem_FaceTarget(struct EwramData_EntityData *entity)
@@ -1202,9 +1202,9 @@ void Golem_FaceTarget(struct EwramData_EntityData *entity)
 /**
  * @brief 81018 | Hang part partIndex from part anchorIndex: store the parent,
  * the distance (length, or measured when 0), the angle to the parent + 0x10000
- * (unk_10) and the swing base unk_C from angleSpec (mirrored when facing
+ * (swingAngle) and the swing base targetSwingAngle from angleSpec (mirrored when facing
  * right); a angleSpec above 0xFFFF is an absolute angle, also
- * copied to unk_10.
+ * copied to swingAngle.
  */
 void Golem_AttachPart(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length)
 {
@@ -1285,8 +1285,8 @@ u8 Golem_LoadGraphics(struct EwramData_EntityData *entity)
 
 /**
  * @brief 811CC | Hit: flash (hitFlashTimer = 8), subtract the damage from the
- * HP and show it; at HP <= 0 die (Enemy_DropRewards, song 0x71, palette into
- * 0x53E bits 3-6, timer 0x4a, state 2). Same template as WingedSkeleton_OnHit.
+ * HP and show it; at HP <= 0 die (Enemy_DropRewards, song 0x71, set palette,
+ * timer 0x4a, GOLEM_STATE_DEATH). Same template as WingedSkeleton_OnHit.
  */
 void Golem_OnDamaged(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -1347,14 +1347,14 @@ void GolemSegment_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 }
 
 /* Golem part update: follows its skeleton joint, maintains collision,
- * then falls and spins after the parent enters state 2. */
+ * then falls and spins after the parent enters GOLEM_STATE_DEATH. */
 
 
 #define ANGLE(e) ((e)->velX.whole)
 /* parts 0-5 and 7-10 have an affine sprite */
 #define HAS_AFFINE(i) (((i) >= 0 && (i) <= 5) || (i) == 7 || (i) == 8 || (i) == 9 || (i) == 10)
 
-/* Body segment of a golem (the owner unk_500 holds 0x20-byte parts): follow
+/* Body segment of a golem (the owner's parts holds 0x20-byte entries): follow
  * the owner's part ext.jointPart.index, turn towards part ext.jointPart.anchor
  * (or take the part's angle),
  * hurt the player with a box at the rotated end when the owner's mask
@@ -1394,7 +1394,7 @@ void GolemSegment_Update(struct EwramData_EntityData *entity)
                 ANGLE(entity) = ArcTan2(TO_PIXELS(dx), TO_PIXELS(dy)) - 0x4000;
             }
             else
-                /* This branch implies owner state 0; reuse that known zero. */
+                /* This branch implies owner GOLEM_STATE_MOVEMENT; reuse that known zero. */
                 ANGLE(entity) = 0;
         }
         else if (entity->ext.jointPart.index == 1 || entity->ext.jointPart.index == 3 || entity->ext.jointPart.index == 4 || entity->ext.jointPart.index == 5 || entity->ext.jointPart.index == 8 || entity->ext.jointPart.index == 10)
@@ -1420,8 +1420,8 @@ void GolemSegment_Update(struct EwramData_EntityData *entity)
         }
         if ((owner->ext.joint.hurtMask >> entity->ext.jointPart.index) & 1)
         {
-            dx = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0x8000);
-            dy = Sin(parts[entity->ext.jointPart.index].rotationAngle + 0x4000);
+            dx = Sin(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_180);
+            dy = Cos(parts[entity->ext.jointPart.index].rotationAngle);
             if (entity->flipX)
                 box.x = -(TO_PIXELS(dx << 4) + 4);
             else
@@ -1605,7 +1605,7 @@ void Golem_UpdateParts(struct EwramData_EntityData *entity, s8 *order)
     }
 }
 
-/* 819C4 | Clear unk_C and unk_10 of part param_1 (like
+/* 819C4 | Clear targetSwingAngle and swingAngle of part param_1 (like
  * GreatArmor_ResetPartAngles). */
 void Golem_ResetPartAngles(struct EwramData_EntityData *entity, s32 partIndex)
 {

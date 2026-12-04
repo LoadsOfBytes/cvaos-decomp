@@ -223,7 +223,7 @@ void RollerVariant0_Update(struct EwramData_EntityData *entity)
     if (Player(&gEwramData)->posX.whole < entity->posX.whole)
         length = -length;
     radius = entity->ext.roller.angle == 0 ? 10 : 12;
-    x = (length < 0 ? -(-length >> 16) : length >> 16) * Sin(entity->ext.roller.angle + 0x4000);
+    x = (length < 0 ? -(-length >> 16) : length >> 16) * Cos(entity->ext.roller.angle);
     y = (length < 0 ? -(-length >> 16) : length >> 16) * Sin(entity->ext.roller.angle);
     { s32 left = -radius;
       length = radius << 16;
@@ -265,7 +265,7 @@ static inline s32 Roller_WallLeftCorrectionInline(struct EwramData_EntityData *e
 /**
  * @brief 520FC | Contact test against a point given in screen pixels: when
  * the entity is within 8 px below it and at most 8 px to the right of the
- * 24 px left band edge, set bit 1 of unk_4F8 and return the band offset in
+ * 24 px left band edge, set bit 1 of flags and return the band offset in
  * pixels; otherwise 0.
  */
 s16 Roller_WallLeftCorrection(struct EwramData_EntityData *entity, s16 x, s16 y)
@@ -303,7 +303,7 @@ static inline s32 Roller_WallRightCorrectionInline(struct EwramData_EntityData *
 
 /**
  * @brief 52180 | Right-hand counterpart of Roller_WallLeftCorrection: within
- * the last 8 px of the 48 px band set bit 0 of unk_4F8 and return the signed
+ * the last 8 px of the 48 px band set bit 0 of flags and return the signed
  * offset from the band centre in pixels; otherwise 0.
  */
 s16 Roller_WallRightCorrection(struct EwramData_EntityData *entity, s16 x, s16 y)
@@ -462,7 +462,7 @@ void RollerVariant1_Update(struct EwramData_EntityData *entity)
             length = 0xC0000;
         if (Player(&gEwramData)->posX.whole < entity->posX.whole)
             length = -length;
-        x = (length < 0 ? -(-length >> 16) : length >> 16) * Sin(entity->ext.roller.angle + 0x4000);
+        x = (length < 0 ? -(-length >> 16) : length >> 16) * Cos(entity->ext.roller.angle);
         y = Sin(entity->ext.roller.angle) * (length < 0 ? -(-length >> 16) : length >> 16);
         HitBox_SetBodyRaw(entity, (((x < 0 ? -(-x >> 16) : x >> 16) - 8) & 0xFF) + (((y < 0 ? -(-y >> 16) : y >> 16) & 0xFF) << 8) + 0x14140000);
     }
@@ -517,7 +517,7 @@ void RollerVariant2_Update(struct EwramData_EntityData *entity)
         entity->hit.flags |= HIT_NO_ATTACK;
         entity->hit.flags |= HIT_NO_DAMAGE;
         if (RandomNumberGenerator() & 1)
-            entity->ext.rollerSwing.angle = 0x8000;
+            entity->ext.rollerSwing.angle = ANGLE_180;
         entity->ext.rollerSwing.speed = (RandomNumberGenerator() & 0x3F) + 0x40;
         entity->state = ROLLER2_STATE_MOVE;
     case ROLLER2_STATE_MOVE:
@@ -565,7 +565,7 @@ void Roller_Draw(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 52834 | Slow down sideways, fall (max 0x80000), end (0x53D bit 3)
+ * @brief 52834 | Slow down sideways, fall (max 0x80000), end (deleteRequested)
  * outside the screen.
  */
 void RollerDebris_Update(struct EwramData_EntityData *entity)

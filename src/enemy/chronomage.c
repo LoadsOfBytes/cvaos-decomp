@@ -181,7 +181,7 @@ void Chronomage_UpdateCast(struct EwramData_EntityData *entity)
         entity->subState = CHRONOMAGE_CAST_RAISE;
         /* fall through */
     case CHRONOMAGE_CAST_RAISE:
-        if (entity->animFlags & 4) entity->subState = CHRONOMAGE_CAST_START_STOP;
+        if (entity->animFlags & ANIM_FLAG_FINISHED) entity->subState = CHRONOMAGE_CAST_START_STOP;
         break;
     case CHRONOMAGE_CAST_START_STOP:
         Anim_StartIndexed(entity, 3, 0, 0);
@@ -230,7 +230,7 @@ void Chronomage_UpdateCast(struct EwramData_EntityData *entity)
         break;
     case CHRONOMAGE_CAST_RESTORE:
         gEwramData->paletteInvert = 1;
-        if (!(entity->animFlags & 4)) break;
+        if (!(entity->animFlags & ANIM_FLAG_FINISHED)) break;
         effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ChronomageCastEffect_Update);
         if (effect != NULL)
         {
@@ -269,7 +269,7 @@ void Chronomage_UpdateEscape(struct EwramData_EntityData *entity)
         entity->subState = CHRONOMAGE_ESCAPE_TURN;
         /* fall through */
     case CHRONOMAGE_ESCAPE_TURN:
-        if (entity->animFlags & 4) entity->subState = CHRONOMAGE_ESCAPE_START_RUN;
+        if (entity->animFlags & ANIM_FLAG_FINISHED) entity->subState = CHRONOMAGE_ESCAPE_START_RUN;
         break;
     case CHRONOMAGE_ESCAPE_START_RUN:
         entity->flipX = 0;
@@ -311,7 +311,7 @@ void Chronomage_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
         }
         break;
     case CHRONOMAGE_PREVIEW_RAISE:
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             Anim_StartIndexed(entity, 2, 0, 0);
             entity->subState = CHRONOMAGE_PREVIEW_HOLD;
@@ -366,7 +366,7 @@ void EnemyChronomageUpdate(struct EwramData_EntityData *entity)
             goto alive;
         case 1:
             Enemy_UpdateFragmentDeath(entity);
-            if (entity->animFlags & 4)
+            if (entity->animFlags & ANIM_FLAG_FINISHED)
             {
                 done = 1;
                 break;
@@ -392,7 +392,7 @@ alive:
 
 /**
  * @brief Apply enemy damage; on defeat drop rewards, restore the palette and
- * enter death state 3 with the substate counters reset. Same as
+ * enter death CHRONOMAGE_STATE_DEATH with the substate counters reset. Same as
  * SkullMillioneFamily_OnHit.
  */
 void Chronomage_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)

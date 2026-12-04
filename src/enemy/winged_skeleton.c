@@ -76,9 +76,9 @@ enum {
 /**
  * @brief 74910 | Winged Skeleton update (as EnemyMedusaHeadUpdate): a skeleton
  * (states 0 / 1, WingedSkeleton_UpdateFly / WingedSkeleton_UpdateAttack) dies
- * off screen (state 2, WingedSkeleton_SpawnDeathPieces when HP is gone) and
+ * off screen (WINGED_SKELETON_STATE_DEATH, WingedSkeleton_SpawnDeathPieces when HP is gone) and
  * then decrements the count of its spawner (ENEMY_ID_WINGED_SKELETON); the spawner
- * (state 3) with 1/32 chance creates one below the limit spawnParam0: x off the
+ * (WINGED_SKELETON_STATE_SPAWNER) with 1/32 chance creates one below the limit spawnParam0: x off the
  * room edge farther from the player, y above / below / in the view depending on
  * the vertical camera speed of bgInfo[1].
  */
@@ -312,8 +312,8 @@ void EnemyWingedSkeletonCreate(struct EwramData_EntityData *entity)
     }
 
 /**
- * @brief Flight state machine (state 0): fly across the view toward the target
- * and turn; start the throw (state 1) when the target is roughly diagonal.
+ * @brief Flight state machine (WINGED_SKELETON_STATE_FLY): fly across the view toward the target
+ * and turn; start the throw (WINGED_SKELETON_STATE_ATTACK) when the target is roughly diagonal.
  */
 void WingedSkeleton_UpdateFly(struct EwramData_EntityData *entity)
 {
@@ -454,8 +454,8 @@ void WingedSkeleton_UpdateAttack(struct EwramData_EntityData *entity)
 
 /**
  * @brief 751B4 | Hit: flash (hitFlashTimer = 8), subtract the damage from the
- * HP and show it; at HP <= 0 die (Enemy_DropRewards, song 0x6B, palette into
- * 0x53E bits 3-6, timer 40, state 2).
+ * HP and show it; at HP <= 0 die (Enemy_DropRewards, song 0x6B, set palette,
+ * timer 40, WINGED_SKELETON_STATE_DEATH).
  */
 void WingedSkeleton_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -481,7 +481,7 @@ void WingedSkeleton_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16
 
 /**
  * @brief 75230 | Spawn a WingedSkeletonShot_Update projectile (Winged Skeleton graphics) from entity (its owner in
- * unk_4F4): graphics via WingedSkeletonShot_LoadGraphics (deleted if that fails, though setup
+ * ENTITY_CREATOR): graphics via WingedSkeletonShot_LoadGraphics (deleted if that fails, though setup
  * continues), WingedSkeletonShot_EnableHitBoxes, layer + 1, facing of the owner, 0x15 px in
  * front and 9 px above it, velX +-0x20000, velY 0x20000, no acceleration;
  * copies spawnIndex, basePalette and attack from the owner.

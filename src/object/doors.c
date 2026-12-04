@@ -25,7 +25,7 @@
 #include "bg_and_collision.h"
 #include "constants/songs.h"
 
-/* Draw the entity twice with mirrored affine matrices (rotation from unk_4F8), restoring position, frame and flip. */
+/* Draw the entity twice with mirrored affine matrices (rotation from openAngle), restoring position, frame and flip. */
 
 void Door_Draw(struct EwramData_EntityData *entity);
 
@@ -77,7 +77,7 @@ void Gate_Draw(struct EwramData_EntityData *e)
     p549 = &e->animFrame;
     saved549 = *p549;
     savedFlip = e->flipX;
-    if (e->ext.gate.openAngle == 0x4000)
+    if (e->ext.gate.openAngle == ANGLE_90)
     {
         e->affine = 0;
         e->flipX ^= 1;
@@ -90,7 +90,7 @@ void Gate_Draw(struct EwramData_EntityData *e)
             ObjAffine_Set(0, Sin(e->ext.gate.openAngle), 0x10000, e->flipX ^ 1, 0, e->ext.gateDraw.affine[0]);
             e->affineIndex = e->ext.gateDraw.affine[0];
             Sprite_Draw(e);
-            ObjAffine_Set(0, Sin(e->ext.gate.openAngle + 0x4000), 0x10000, e->flipX, 0, e->ext.gateDraw.affine[1]);
+            ObjAffine_Set(0, Cos(e->ext.gate.openAngle), 0x10000, e->flipX, 0, e->ext.gateDraw.affine[1]);
             e->affineIndex = e->ext.gateDraw.affine[1];
             d = (Sin(e->ext.gate.openAngle) << 5) - 0x10000;
             {
@@ -158,7 +158,7 @@ void Gate_SetupGraphics(struct EwramData_EntityData *entity, s32 opened)
  * @brief 4D9DC | Object 0 init: Gate_SetupGraphics with spawnParam0; when the
  * player is inside the 0x28 x 0x28 area 0x14 px to its left (Entity_IsInRect),
  * set bits 0 and 8 of stateFlags, call Game_SetMenusEnabled(0), set openAngle to
- * 0x4000, state 10 and force player input 0x10 (0x20 when flipped); otherwise
+ * 0x4000, GATE_STATE_ENTER and force player input 0x10 (0x20 when flipped); otherwise
  * mark three tiles (Collision_SetBlock) 8 / 0x18 / 0x28 px above its room
  * position and reset openAngle and the state.
  */
@@ -174,7 +174,7 @@ void GateCreate(struct EwramData_EntityData *entity)
     {
         gEwramData->gameState.stateFlags |= (STATE_EVENT_RUNNING | STATE_DOOR_ACTIVE);
         Game_SetMenusEnabled(0);
-        entity->ext.gate.openAngle = 0x4000;
+        entity->ext.gate.openAngle = ANGLE_90;
         entity->state = GATE_STATE_ENTER;
         SetPlayerInput(1, entity->flipX ? 0x20 : 0x10);
         return;
@@ -191,15 +191,15 @@ void GateCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 4DAB4 | Gate object (object 0x00): hidden off screen, state 0x63
+ * @brief 4DAB4 | Gate object (object 0x00): hidden off screen, GATE_STATE_DELETE
  * once roomActive is clear (releases the player input, frees the two affine
  * slots affine0 / affine1). State 0 waits for the player to stand in the
  * 0x28 x 2 box facing it (not in bat form (SOUL_STATE_BAT_FORM) or while
  * PLAYER_ACTION_BACKDASHING), takes the input (stateFlags |= (STATE_EVENT_RUNNING | STATE_DOOR_ACTIVE), sound 0x115);
- * state 1 counts openAngle up to 0x4000 and clears the gate tiles
- * (Collision_ClearBlock at three heights); state 2 walks the player through.
+ * GATE_STATE_OPEN counts openAngle up to 0x4000 and clears the gate tiles
+ * (Collision_ClearBlock at three heights); GATE_STATE_WALK_THROUGH walks the player through.
  * States 10/11 close it again behind the player (sound 0x114,
- * Collision_SetBlock) and return to state 0.
+ * Collision_SetBlock) and return to GATE_STATE_CLOSED.
  */
 void GateUpdate(struct EwramData_EntityData *entity)
 {
@@ -329,8 +329,8 @@ void Gate_UpdateFlagControlled(struct EwramData_EntityData *entity)
     if (gEwramData->gameState.gameFlagsTail[entity->spawnParam0 >> 5] & (1 << (entity->spawnParam0 & 0x1F)))
     {
         entity->ext.gate.openAngle += 0x400;
-        if (entity->ext.gate.openAngle > 0x4000)
-            entity->ext.gate.openAngle = 0x4000;
+        if (entity->ext.gate.openAngle > ANGLE_90)
+            entity->ext.gate.openAngle = ANGLE_90;
         Collision_ClearBlock(x, y - 8);
         Collision_ClearBlock(x, y - 0x18);
         Collision_ClearBlock(x, y - 0x28);
@@ -351,13 +351,13 @@ void Gate_UpdateFlagControlled(struct EwramData_EntityData *entity)
 
 /**
  * @brief (Unused, no pointer in the ROM) Set up the gate graphics; start fully
- * open (openAngle = 0x4000) when the object flag spawnParam0 is set.
+ * open (openAngle = ANGLE_90) when the object flag spawnParam0 is set.
  */
 void Gate_CreateFlagControlled(struct EwramData_EntityData *entity)
 {
     Gate_SetupGraphics(entity, 0);
     if (OBJECT_FLAG(gEwramData, entity->spawnParam0))
-        entity->ext.gate.openAngle = 0x4000;
+        entity->ext.gate.openAngle = ANGLE_90;
 }
 
 /**
@@ -415,7 +415,7 @@ void Door_SetupGraphics(struct EwramData_EntityData *entity)
  * spawnParam0 <= 1 and bit spawnParam1 of bossEventFlags is set;
  * Door_SetupGraphics, window outside 0x3F / 0x2F, variant 7 uses palette 9
  * (palette, palette). When the player is inside the 0x38 x 0x22 area 0x1C px to
- * its left: openHeight = 0x30, state 10, clear player input, RedSoul_CancelAll,
+ * its left: openHeight = 0x30, BOSS_DOOR_STATE_ENTER, clear player input, RedSoul_CancelAll,
  * and stop the player (velX, accelX) when moving towards the room centre (x
  * 0x78); otherwise mark three tiles above it and pick the state from
  * spawnParam0.
@@ -497,7 +497,7 @@ void BossDoorCreate(struct EwramData_EntityData *entity)
 /**
  * @brief 4E0F8 | Shutter door (object 0x02): like OneWayBossDoorUpdate, but
  * variant 7 throws sparks (Effect_SpawnShared) every fourth frame while closed,
- * state 10 closes once the player is out of the 0x38 x 0x22 box and state 11
+ * BOSS_DOOR_STATE_ENTER closes once the player is out of the 0x38 x 0x22 box and BOSS_DOOR_STATE_CLOSE
  * also clears bit 15 of DISPCNT.
  */
 void BossDoorUpdate(struct EwramData_EntityData *entity)
@@ -654,12 +654,12 @@ void LinkPlayDoorCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 4E52C | Door object (object 0x03): hidden off screen; in state 0 it
+ * @brief 4E52C | Door object (object 0x03): hidden off screen; in BARRIER_DOOR_STATE_WAIT it
  * walks the player towards it (SetPlayerInput) when the event flag linkPlay is
  * set and the player (and both followers linkPartner / linkTargetProxy) stand
- * within 0x13 px, then waits 4 frames (state 1) and opens (state 2): clears the
+ * within 0x13 px, then waits 4 frames (BARRIER_DOOR_STATE_WALK_TO_DOOR) and opens (BARRIER_DOOR_STATE_OPEN): clears the
  * door tiles (Collision_ClearBlock at three heights, sound 0x113), clears
- * stateFlags bits 0 and 8 after 48 frames and keeps the player walking (state
+ * STATE_EVENT_RUNNING and STATE_DOOR_ACTIVE after 48 frames and keeps the player walking (state
  * 3).
  */
 void LinkPlayDoorUpdate(struct EwramData_EntityData *entity)
@@ -741,7 +741,7 @@ void LinkPlayDoorUpdate(struct EwramData_EntityData *entity)
  * spawnParam0 <= 1 and bit spawnParam1 of bossEventFlags is set;
  * Door_SetupGraphics, window outside 0x3F / 0x2F. The player counts as passing
  * when at most 0x18 px right of it (onRight == 0) or at most 0x18 px left of it
- * (otherwise): then openHeight = 0x30, state 10, clear player input,
+ * (otherwise): then openHeight = 0x30, BOSS_DOOR_STATE_ENTER, clear player input,
  * RedSoul_CancelAll and stop the player when moving towards the room centre;
  * otherwise mark three tiles above it and pick the state from spawnParam0.
  */
@@ -839,8 +839,8 @@ static inline s32 IsBeside(struct EwramData_EntityData *entity)
  * it while the player is within 0x28 px (tiles cleared with
  * Collision_ClearBlock, sound 0x113, counter openHeight up to 0x30) and closes it
  * again (Collision_SetBlock) when the player has left; states 10/11 close it
- * behind the player and go to 0x63 / 0x14 (spawnParam0); state 20 waits for its
- * boss flag (bit spawnParam1 of bossEventFlags, map reveal 0x1040) and state 21
+ * behind the player and go to 0x63 / 0x14 (spawnParam0); BOSS_DOOR_STATE_LOCKED waits for its
+ * boss flag (bit spawnParam1 of bossEventFlags, map reveal 0x1040) and BOSS_DOOR_STATE_OPEN
  * opens it for good.
  */
 void OneWayBossDoorUpdate(struct EwramData_EntityData *entity)
@@ -960,8 +960,8 @@ void OneWayBossDoorUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 4EC3C | Object 6 init (as GateCreate): Door_SetupGraphics, palette
  * palette = 5, window outside 0x3F / 0x2F; when the player is inside the 0x38 x
- * 0x22 area 0x1C px to its left or bossEventFlags bit 2 is set, set openHeight to
- * 0x30, state 10 and clear player input; otherwise mark three tiles above it
+ * 0x22 area 0x1C px to its left or BOSS_DEFEATED_JULIUS is set, set openHeight to
+ * 0x30, BOSS_DOOR_STATE_ENTER and clear player input; otherwise mark three tiles above it
  * (Collision_SetBlock), reset openHeight and pick the state from spawnParam0 (1:
  * 0x14, 3: 0x63, else 0).
  */
@@ -1204,7 +1204,7 @@ void BgParticle_Update(struct EwramData_EntityData *entity)
             else
             {
                 entity->ext.bgParticle.angleY += 0xA00;
-                entity->velX.whole = Sin(entity->ext.bgParticle.angleX + 0x4000) * entity->accelX.whole / 0x1000;
+                entity->velX.whole = Cos(entity->ext.bgParticle.angleX) * entity->accelX.whole / 0x1000;
                 vy = entity->accelY.whole * Sin(entity->ext.bgParticle.angleY) / 0x1000;
             }
             entity->velY.whole = vy;

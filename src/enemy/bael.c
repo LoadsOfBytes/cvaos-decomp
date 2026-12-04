@@ -110,7 +110,7 @@ void Buer_AllocateAffine(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Check cleanup, move with mode 1 and enter active state 2 when the
+ * @brief Check cleanup, move with mode 1 and enter active BUER_STATE_ACTIVE when the
  * downward probe at offset 92 succeeds.
  */
 void Buer_UpdateEntry(struct EwramData_EntityData *entity)
@@ -166,7 +166,7 @@ void Buer_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Apply damage; on death drop rewards and enter state 3. A hit in state
+ * @brief Apply damage; on death drop rewards and enter BUER_STATE_DEATH. A hit in state
  * 2/substate 0 advances to substate 1.
  */
 void Buer_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)

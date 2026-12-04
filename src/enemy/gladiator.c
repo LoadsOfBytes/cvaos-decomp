@@ -314,7 +314,7 @@ void Gladiator_OnDamaged(struct EwramData_EntityData *entity, s32 unused1, u16 *
  * @brief A0DEC | Gladiator body part (owner type 0x5D in enemyId): follows the
  * owner at offset offsetX / offsetY with its facing, palette (4 while the owner
  * flashes) and hidden; during the owner's animation 0xC the vertical offset
- * comes from sGladiatorBodyDy per frame. When the owner dies (state 1) it bursts
+ * comes from sGladiatorBodyDy per frame. When the owner dies (GLADIATOR_STATE_DEATH) it bursts
  * into fragments (Gladiator_SpawnFragments) at the owner + the sGladiatorBodyDx
  * offset. Otherwise animation 4 / 0x11 and, in animation 0xC, a hit box against
  * the owner (Hit_CheckWithPlayerSharedHistory). State 1: blink and expire.
@@ -661,7 +661,7 @@ void GladiatorArm_FireShot(struct EwramData_EntityData *entity, s32 dx, s32 dy, 
     if (entity->flipX)
         shot->ext.gladiatorShot.angle = 0;
     else
-        shot->ext.gladiatorShot.angle = 0x8000;
+        shot->ext.gladiatorShot.angle = ANGLE_180;
     palette = ObjAffine_Alloc(1);
     if ((s16)palette < 0)
     {
@@ -670,7 +670,7 @@ void GladiatorArm_FireShot(struct EwramData_EntityData *entity, s32 dx, s32 dy, 
     }
     shot->affineIndex = palette;
     shot->affine = 1;
-    ObjAffine_Set((u16)shot->ext.gladiatorShot.angle - 0x8000, 0x10000, 0x10000, shot->flipX, shot->flipY, shot->affineIndex);
+    ObjAffine_Set((u16)shot->ext.gladiatorShot.angle - ANGLE_180, 0x10000, 0x10000, shot->flipX, shot->flipY, shot->affineIndex);
     GladiatorShot_CreateTip(shot);
 }
 
@@ -691,13 +691,13 @@ void GladiatorShot_Update(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case GLADIATOR_SHOT_STATE_FLY:
-        if ((u16)entity->ext.gladiatorShot.angle > 0x4000)
+        if ((u16)entity->ext.gladiatorShot.angle > ANGLE_90)
             entity->ext.gladiatorShot.angle -= 0x100;
-        else if ((u16)entity->ext.gladiatorShot.angle < 0x4000)
+        else if ((u16)entity->ext.gladiatorShot.angle < ANGLE_90)
             entity->ext.gladiatorShot.angle += 0x100;
         EntitySetVelocityFromAngle(entity, (u16)entity->ext.gladiatorShot.angle, 0x30000);
         EntityMove(entity);
-        x = FixedMultiply(Sin((u16)entity->ext.gladiatorShot.angle + 0x4000), 0x80000);
+        x = FixedMultiply(Cos((u16)entity->ext.gladiatorShot.angle), 0x80000);
         y = FixedMultiply(Sin((u16)entity->ext.gladiatorShot.angle), 0x80000);
         x = FIXED_TO_INT(x + entity->posX.whole + bg->xPos.whole);
         y = FIXED_TO_INT(y + entity->posY.whole + bg->yPos.whole);
@@ -732,14 +732,14 @@ void GladiatorShot_Update(struct EwramData_EntityData *entity)
         Hit_CheckWithPlayer(&result, entity);
         break;
     }
-    ObjAffine_Set((u16)entity->ext.gladiatorShot.angle - 0x8000, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
+    ObjAffine_Set((u16)entity->ext.gladiatorShot.angle - ANGLE_180, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
 }
 
 /* Create the follower of owner: graphics 081CC0AC / 08229104, animation 15,
  * hit callbacks GladiatorShotTip_DamagePlayerOnContact /
  * GladiatorShotTip_OnHit, box 0x0806FAFD (bytes x -3, y -6, w 6, h 8; not an
  * address), one priority level above the owner and placed eight pixels from
- * it along the owner's angle. The original clears unk_53D bit 1
+ * it along the owner's angle. The original clears scrollWithBg
  * through a byte AND with a -3 kept in r5 since the prologue, hence the
  * explicit mask local. */
 void GladiatorShot_CreateTip(struct EwramData_EntityData *owner)
@@ -767,13 +767,13 @@ void GladiatorShot_CreateTip(struct EwramData_EntityData *owner)
     HitBox_SetBody(child, &box);
     child->hit.flags &= ~HIT_NO_DAMAGE;
     child->hit.flags &= ~HIT_NO_ATTACK;
-    mask &= *((u8 *)&child->accelY + 5); /* unk_53D: clear scrollWithBg */
+    mask &= *((u8 *)&child->accelY + 5); /* byte 0x53D: clear scrollWithBg */
     *((u8 *)&child->accelY + 5) = mask;
     child->spriteLayer = owner->spriteLayer - 1;
     child->basePalette = owner->basePalette;
     ENTITY_OWNER(child) = owner;
     child->attack = owner->attack;
-    x = FixedMultiply(Sin((u16)owner->ext.gladiatorShot.angle + 0x4000), 0x80000);
+    x = FixedMultiply(Cos((u16)owner->ext.gladiatorShot.angle), 0x80000);
     y = FixedMultiply(Sin((u16)owner->ext.gladiatorShot.angle), 0x80000);
     child->posX.whole = x + owner->posX.whole;
     child->posY.whole = y + owner->posY.whole;
@@ -790,7 +790,7 @@ void GladiatorShotTip_Update(struct EwramData_EntityData *entity)
         entity->hidden = owner->hidden;
         Anim_Update(entity);
         Hit_CheckWithPlayer(&result, entity);
-        x = FixedMultiply(Sin((u16)owner->ext.gladiatorShot.angle + 0x4000), 0x80000);
+        x = FixedMultiply(Cos((u16)owner->ext.gladiatorShot.angle), 0x80000);
         y = FixedMultiply(Sin((u16)owner->ext.gladiatorShot.angle), 0x80000);
         entity->posX.whole = x + owner->posX.whole;
         entity->posY.whole = y + owner->posY.whole;
@@ -827,7 +827,7 @@ void Gladiator_SpawnFragments(struct EwramData_EntityData *entity, s32 x, s32 y)
 }
 
 /**
- * @brief A1B3C | Hit callback: Player_CalculateAttackPower(hit[2]) and state 1.
+ * @brief A1B3C | Hit callback: Player_CalculateAttackPower(hit[2]) and GLADIATOR_SHOT_STATE_DELETE.
  */
 void GladiatorShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -853,7 +853,7 @@ void GladiatorShotTip_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 
 /**
  * @brief A1B80 | Hit callback: Player_CalculateAttackPower(hit[2]) and put the
- * parent (unk_4F8_entity) into state 1.
+ * parent (ENTITY_OWNER) into state 1.
  */
 void GladiatorShotTip_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -862,7 +862,7 @@ void GladiatorShotTip_OnHit(struct EwramData_EntityData *entity, s32 attacker, u
 }
 
 /**
- * @brief A1B98 | Slow down and fall; blink (bit 5 of 0x53C) during the
+ * @brief A1B98 | Slow down and fall; blink (hidden) during the
  * last 0x28 frames of the timer and delete when it runs out.
  */
 void GladiatorFragment_Update(struct EwramData_EntityData *entity)

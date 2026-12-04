@@ -188,7 +188,7 @@ void Pickup_UpdateDriftingMana(struct EwramData_EntityData *entity)
     case DRIFTING_MANA_STATE_DRIFT:
     {
         entity->velY.whole = 0x4000;
-        entity->velX.whole = Sin((entity->timer << 9) + 0x4000) >> 1;
+        entity->velX.whole = Cos((entity->timer << 9)) >> 1;
         entity->posX.whole += entity->velX.whole;
         entity->posY.whole += entity->velY.whole;
         entity->timer++;
@@ -399,7 +399,7 @@ static inline s32 LocalId(s32 id)
 
 /**
  * @brief Create gold or an item pickup, resolving type 0xFF through the global
- * item identifier and optionally selecting state 0x63.
+ * item identifier and optionally selecting PICKUP_STATE_GLOW_START.
  */
 struct EwramData_EntityData *Pickup_CreateItem(s32 x, s32 y, s32 type, s32 id, s32 hidden)
 {

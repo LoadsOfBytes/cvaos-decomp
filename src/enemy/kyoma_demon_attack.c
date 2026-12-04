@@ -26,7 +26,7 @@ enum {
 /**
  * @brief A04B0 | Enemy sub-state (file 0x080A02AC): animation 2 facing the
  * player, layer 0x11, 16 px higher; song 0x85 on frame 4, then animation 3 and
- * 40 frames of blinking (Entity_GetVisibilityPattern); then back to state 0
+ * 40 frames of blinking (Entity_GetVisibilityPattern); then back to KYOMA_DEMON_STATE_LURK
  * hidden behind (layer 0x1D) with a random 64..127 timer in lurkTimer and hidden
  * = 1.
  */

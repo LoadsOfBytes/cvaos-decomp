@@ -155,7 +155,7 @@ static inline s32 TileAhead(struct EwramData_EntityData *entity, struct BgLayerS
                        (s16)(background->yPos.part16.integer + entity->posY.part16.integer));
 }
 /**
- * @brief Walk state machine (state 0): fall to the ground, wake when the target
+ * @brief Walk state machine (GORGON_STATE_WALK): fall to the ground, wake when the target
  * is in the 180 x 120 box or the Gorgon is damaged, then walk with the gait
  * tables sGorgonWalk / sGorgonTurn and start the breath attack.
  */
@@ -322,9 +322,9 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Attack state machine (state 1): play animation 2 and, from its first
+ * @brief Attack state machine (GORGON_STATE_ATTACK): play animation 2 and, from its first
  * step on, emit breath puffs (GorgonBreath_Spawn) for the attack duration, then
- * return to state 0.
+ * return to GORGON_STATE_WALK.
  */
 void Gorgon_UpdateAttack(struct EwramData_EntityData *entity)
 {
@@ -346,7 +346,7 @@ void Gorgon_UpdateAttack(struct EwramData_EntityData *entity)
             }
             else
             {
-                entity->ext.gorgon.breathAngle = 0x8000;
+                entity->ext.gorgon.breathAngle = ANGLE_180;
                 entity->ext.gorgon.breathDir = 0;
             }
             entity->ext.gorgon.breathStep = 3;
@@ -361,7 +361,7 @@ void Gorgon_UpdateAttack(struct EwramData_EntityData *entity)
             if (entity->flipX) x = 0x2A0000;
             else x = -0x2A0000;
             y = -0x120000;
-            vx = Sin((u16)entity->ext.gorgon.breathAngle + 0x4000);
+            vx = Cos((u16)entity->ext.gorgon.breathAngle);
             vy = Sin((u16)entity->ext.gorgon.breathAngle);
             vx = FixedMultiply(vx, 0x30000);
             vy = FixedMultiply(vy, 0x30000);
@@ -393,7 +393,7 @@ void Gorgon_UpdateAttack(struct EwramData_EntityData *entity)
 /**
  * @brief Hit: resolve the damage, flash (hitFlashTimer = 8), subtract it from
  * the HP and show it, mark the Gorgon as hit (hit = 1); at HP <= 0 drop the
- * rewards and die (song 0x71, 60 frames, state 2).
+ * rewards and die (song 0x71, 60 frames, GORGON_STATE_DEATH).
  */
 void Gorgon_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
@@ -513,7 +513,7 @@ void Gorgon_SpawnDeathPieces(struct EwramData_EntityData *parent)
 }
 
 /**
- * @brief 899CC | Like ArachneBeam_DamagePlayerOnContact, but unk_2 = 0x100.
+ * @brief 899CC | Like ArachneBeam_DamagePlayerOnContact, but attributes = 0x100.
  */
 void GorgonBreath_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {

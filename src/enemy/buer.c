@@ -171,7 +171,7 @@ void Buer_UpdateActive(struct EwramData_EntityData *entity)
                         entity->subState = BUER_ACTIVE_PATROL;
                         entity->stage = 0;
                         entity->timer = 0;
-                        // unk_4FC is read as signed here
+                        // speed is read as signed here
                         if (other->flipX)
                             *(s32 *)&entity->ext.wheel.speed = ABS(*(s32 *)&entity->ext.wheel.speed);
                         else

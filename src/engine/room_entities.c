@@ -975,7 +975,7 @@ void AreaName_Show(struct GameState *gameState, s32 area)
 }
 
 /**
- * @brief Banner state machine while stateFlags bit 0x80 is set: pause, show,
+ * @brief Banner state machine while STATE_AREA_NAME_SHOWN is set: pause, show,
  * wave in, hold, wave out with fade and hide; return 1 when finished.
  */
 s32 AreaName_Update(struct GameState *gameState)
@@ -1455,7 +1455,7 @@ void Room_LoadGraphics(struct RoomDefinition *room)
 
 /**
  * @brief Load every BG palette range listed by the room definition and apply
- * the tinted grayscale when stateFlags bit 0x800 is set.
+ * the tinted grayscale when STATE_ROOM_EFFECT is set.
  */
 void Room_LoadPalettes(struct RoomDefinition *room)
 {
@@ -1474,7 +1474,7 @@ void Room_LoadPalettes(struct RoomDefinition *room)
 }
 
 /**
- * @brief If the banner is active, hide it and clear stateFlags bit 0x80.
+ * @brief If the banner is active, hide it and clear STATE_AREA_NAME_SHOWN.
  */
 void AreaName_Dismiss(struct GameState *gameState)
 {

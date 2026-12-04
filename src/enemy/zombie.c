@@ -201,7 +201,7 @@ static inline void WalkVelocity(struct EwramData_EntityData *entity)
 static inline void BeginSinking(struct EwramData_EntityData *entity, s32 x, s32 y, u8 zero)
 {
     entity->subState++;
-    entity->animFlags |= 2;
+    entity->animFlags |= ANIM_FLAG_PAUSED;
     entity->posX.whole = x;
     entity->posY.whole = y;
     entity->timer = zero;
@@ -299,7 +299,7 @@ void Zombie_UpdateEmergingWalkingSinking(struct EwramData_EntityData *entity)
         break;
     }
     case ZOMBIE_WALK_STOP:
-        entity->animFlags |= 2;
+        entity->animFlags |= ANIM_FLAG_PAUSED;
         if (entity->timer++ > 59)
         {
             Anim_StartIndexed(entity, 2, 0, 0);

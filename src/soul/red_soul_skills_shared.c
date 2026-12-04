@@ -318,7 +318,7 @@ void SkillGhostSpiritUpdate(struct EwramData_EntityData *entity)
         else
             angle -= 0x300;
         SKILL_GHOST_HEADING(entity) = angle;
-        entity->velX.whole = FixedMulFast(Sin(SKILL_GHOST_HEADING(entity) + 0x4000), entity->ext.skillHoming.speed);
+        entity->velX.whole = FixedMulFast(Cos(SKILL_GHOST_HEADING(entity)), entity->ext.skillHoming.speed);
         entity->velY.whole = FixedMulFast(Sin(SKILL_GHOST_HEADING(entity)), entity->ext.skillHoming.speed);
         EntityAccelerateAndMove(entity, 0x80000);
         entity->timer--;
@@ -353,7 +353,7 @@ void SkillGhostSpiritUpdate(struct EwramData_EntityData *entity)
         else
             angle -= 0x300;
         SKILL_GHOST_HEADING(entity) = angle;
-        entity->velX.whole = FixedMulFast(Sin(SKILL_GHOST_HEADING(entity) + 0x4000), entity->ext.skillHoming.speed);
+        entity->velX.whole = FixedMulFast(Cos(SKILL_GHOST_HEADING(entity)), entity->ext.skillHoming.speed);
         entity->velY.whole = FixedMulFast(Sin(SKILL_GHOST_HEADING(entity)), entity->ext.skillHoming.speed);
         EntityAccelerateAndMove(entity, 0x80000);
         if (--entity->timer == 0)
@@ -363,7 +363,7 @@ void SkillGhostSpiritUpdate(struct EwramData_EntityData *entity)
     case GHOST_SPIRIT_STATE_FLY:
         if (entity->ext.skillHoming.speed <= 0x3FFFF)
             entity->ext.skillHoming.speed += 0x2000;
-        entity->velX.whole = FixedMulFast(Sin(SKILL_GHOST_HEADING(entity) + 0x4000), entity->ext.skillHoming.speed);
+        entity->velX.whole = FixedMulFast(Cos(SKILL_GHOST_HEADING(entity)), entity->ext.skillHoming.speed);
         entity->velY.whole = FixedMulFast(Sin(SKILL_GHOST_HEADING(entity)), entity->ext.skillHoming.speed);
         EntityAccelerateAndMove(entity, 0x80000);
         break;
@@ -406,7 +406,7 @@ void SkillGhostUse(struct EwramData_EntityData *entity)
         PlaySong(0xD6);
         entity->state = SKILL_STATE_ACTIVE;
     case SKILL_STATE_ACTIVE:
-        for (i = 0, angle = 0; i <= 1; angle += 0x6000, i++)
+        for (i = 0, angle = 0; i <= 1; angle += ANGLE_135, i++)
         {
             struct EwramData_EntityData *child = RedSoul_CreateEntity(entity, SkillGhostSpiritUpdate);
             if (child == NULL)
@@ -415,7 +415,7 @@ void SkillGhostUse(struct EwramData_EntityData *entity)
                 s32 offset = (s32)(RandomNumberGenerator() % 0x1000) - 0x7800;
                 SKILL_GHOST_HEADING(child) = angle + offset;
             }
-            child->posX.whole = entity->posX.whole + (Sin(SKILL_GHOST_HEADING(child) + 0x4000) << 4);
+            child->posX.whole = entity->posX.whole + (Cos(SKILL_GHOST_HEADING(child)) << 4);
             child->posY.whole = entity->posY.whole + (Sin(SKILL_GHOST_HEADING(child)) << 4);
         }
         entity->state = SKILL_STATE_END;
@@ -491,7 +491,7 @@ void SkillNightmareUse(struct EwramData_EntityData *entity)
             u16 angle = (RandomNumberGenerator() & 0x3FFF) - 0x2000;
             if (entity->flipX)
                 angle = (u32)((angle << 16) + 0x80000000) >> 16;
-            child->accelX.whole = Sin((s16)angle + 0x4000) / 32;
+            child->accelX.whole = Cos((s16)angle) / 32;
             child->accelY.whole = Sin((s16)angle) / 32;
         }
         if (entity->ext.skillNightmare.scaleX <= 0xFFFF)
@@ -583,7 +583,7 @@ void SkillMandragoraUse(struct EwramData_EntityData *entity)
                 }
             }
         }
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             BgPalette_StopColorFade();
             ObjPalette_StopColorFade();
@@ -1004,7 +1004,7 @@ void SkillKillerMantleUse(struct EwramData_EntityData *entity)
 /**
  * @brief 2BB44 | Kyoma Demon red soul: affine sprite (graphics set 27, frame 0,
  * layer 0xD, objMode = 1) on the caster, song 0x97; for 33 frames scaled
- * vertically by sin(timer << 10) (unk_508), then calls
+ * vertically by sin(timer << 10) (scaleX), then calls
  * Player_StartContactImmunity(180) on the player, sets hidden and waits 180
  * frames before freeing its affine slot and red soul slot.
  */
@@ -1337,7 +1337,7 @@ void SkillBlueCrowUse(struct EwramData_EntityData *entity)
     case SKILL_STATE_ACTIVE:
         entity->ext.skillBlueCrow.radius = FIXED_TO_INT(Sin(entity->timer * 0x28F) * 60);
         SKILL_BLUE_CROW_ANGLE(entity) += SKILL_BLUE_CROW_TURN(entity);
-        dx = entity->ext.skillBlueCrow.radius * Sin(SKILL_BLUE_CROW_ANGLE(entity) + 0x4000);
+        dx = entity->ext.skillBlueCrow.radius * Cos(SKILL_BLUE_CROW_ANGLE(entity));
         dy = entity->ext.skillBlueCrow.radius * Sin(SKILL_BLUE_CROW_ANGLE(entity));
         entity->posX.whole = parent->posX.whole + dx;
         entity->posY.whole = parent->posY.whole + dy - 0x120000;
@@ -1818,7 +1818,7 @@ void SkillSlimeUse(struct EwramData_EntityData *entity)
         RedSoul_CreateHistoryTrail(entity, SkillSlimeTrailUpdate, SkillSlimeTrailDraw);
         entity->state = SKILL_STATE_ACTIVE;
     case SKILL_STATE_ACTIVE:
-        entity->velX.whole = FixedMulFast(Sin(SKILL_SLIME_ANGLE_WORD(entity) + 0x4000), SKILL_SLIME_SPEED(entity));
+        entity->velX.whole = FixedMulFast(Cos(SKILL_SLIME_ANGLE_WORD(entity)), SKILL_SLIME_SPEED(entity));
         entity->velY.whole = FixedMulFast(Sin(SKILL_SLIME_ANGLE_WORD(entity)), SKILL_SLIME_SPEED(entity));
         SkillSlimeMoveAndBounce(entity);
         entity->ext.skillSlime.timer--;
@@ -1904,7 +1904,7 @@ const struct RedSoulInfo *RedSoul_GetInfo(u8 soul)
 }
 
 /**
- * @brief Return the active-entity limit (unk_8) of lastUsedRedSoul from the
+ * @brief Return the active-entity limit (activeEntityLimit) of lastUsedRedSoul from the
  * current character's table (Soma sSomaRedSoulInfo, Julius
  * sJuliusSubweaponInfo).
  */
@@ -2049,8 +2049,8 @@ struct EwramData_EntityData *Player_GetSelectedOrRandomTarget(void)
 }
 
 /**
- * @brief Return 1 (and set flag 0x53D bit 2) when the entity is outside the
- * screen by the given margin or its 0x53D bit 2 is clear; else 0.
+ * @brief Return 1 (and set flag roomActive) when the entity is outside the
+ * screen by the given margin or its roomActive is clear; else 0.
  */
 s32 Entity_IsOffscreenOrInactive(struct EwramData_EntityData *entity, s32 margin)
 {
@@ -2064,8 +2064,8 @@ s32 Entity_IsOffscreenOrInactive(struct EwramData_EntityData *entity, s32 margin
 
 /**
  * @brief 2D590 | Take the hit box of the current animation frame (spriteSlot /
- * animFrame): activate it with HitBox_SetAttack (flags bit 1 cleared), or set
- * flags bit 1 when the frame has none.
+ * animFrame): activate it with HitBox_SetAttack (HIT_NO_ATTACK cleared), or set
+ * HIT_NO_ATTACK when the frame has none.
  */
 void Entity_SetAttackBoxFromFrame(struct EwramData_EntityData *entity)
 {
@@ -2305,7 +2305,7 @@ void RedSoul_AnchorToHitTargetTimed(struct EwramData_EntityData *entity, struct 
 
 /**
  * @brief Contact callback of the homing soul projectile: switch it to its
- * release state 3.
+ * release HOMING_SOUL_STATE_END.
  */
 void HomingSoulProjectile_OnPlayerContact(struct EwramData_EntityData *entity)
 {
@@ -2313,8 +2313,8 @@ void HomingSoulProjectile_OnPlayerContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Draw callback (SkillChronomageUse): outside mode 6 and with unk_A074
- * bit 0 copy ext.skillChronomage.invert to paletteInvert, then draw.
+ * @brief Draw callback (SkillChronomageUse): outside mode 6 and while paused
+ * copy ext.skillChronomage.invert to paletteInvert, then draw.
  */
 void Soul_DrawWithPaletteInvert(struct EwramData_EntityData *entity)
 {
@@ -2408,7 +2408,7 @@ void Entity_DrawWithVelocityCopies(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Hit callback: unless the projectile already has an anchor (unk_504),
+ * @brief Hit callback: unless the projectile already has an anchor (ext.redSoul.anchor),
  * create a RedSoulAnchor_Update entity linking it to the hit target with
  * their current offset, and set hit flag 2.
  */
@@ -2458,7 +2458,7 @@ void SkillCockatriceDraw(struct EwramData_EntityData *entity)
 
 /**
  * @brief Draw frames 0x10..0x14 at 5 points of the 10-entry room position
- * history (every second entry from unk_4F4).
+ * history (every second entry from the start of ext).
  */
 void RedSoulHistoryTrail_Draw(struct EwramData_EntityData *entity)
 {
@@ -2478,7 +2478,7 @@ void RedSoulHistoryTrail_Draw(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Draw frames 3..5 at 3 history points stored from unk_4F8.
+ * @brief Draw frames 3..5 at 3 history points stored from ext + 4.
  */
 void SkillHarpyTrailDraw(struct EwramData_EntityData *entity)
 {
@@ -2498,7 +2498,7 @@ void SkillHarpyTrailDraw(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Draw frames 2, 2, 3, 3 .. 5 at 8 history points stored from unk_4F8.
+ * @brief Draw frames 2, 2, 3, 3 .. 5 at 8 history points stored from ext + 4.
  */
 void SkillSlimeTrailDraw(struct EwramData_EntityData *entity)
 {

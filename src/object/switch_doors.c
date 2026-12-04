@@ -484,9 +484,9 @@ s32 RotatingPlatform_GetCarryVelocity(struct EwramData_EntityData *entity, u16 t
     t = ex - sx;
     a = ArcTan2(t, dy);
     b = a - entity->ext.rotatingPlatform.spin;
-    r = Sin(a + 0x4000);
+    r = Cos(a);
     r *= (s16)entity->ext.rotatingPlatform.radius;
-    t = Sin(b + 0x4000);
+    t = Cos(b);
     t *= (s16)entity->ext.rotatingPlatform.radius;
     return r - t;
 }
@@ -671,7 +671,7 @@ void SwingDoor_SpawnChild(struct EwramData_EntityData *owner)
     entity->drawFunc = Sprite_DrawEntity;
     if (Abs(entity->posX.whole - gEwramData->playerState.player->posX.whole) < 0x300000)
     {
-        entity->ext.swingDoorChild.angle = -0x2000;
+        entity->ext.swingDoorChild.angle = -ANGLE_45;
         entity->subState = SWING_DOOR_OPEN;
         ObjAffine_Set(-0x2000, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
     }
@@ -696,11 +696,11 @@ void SwingDoorChild_Update(struct EwramData_EntityData *entity)
             }
             break;
         case 1:
-            if ((s32)entity->ext.swingDoorChild.angle > -0x2000)
+            if ((s32)entity->ext.swingDoorChild.angle > -ANGLE_45)
             {
                 entity->ext.swingDoorChild.angle -= 0xAA;
-                if ((s32)entity->ext.swingDoorChild.angle < -0x2000)
-                    entity->ext.swingDoorChild.angle = -0x2000;
+                if ((s32)entity->ext.swingDoorChild.angle < -ANGLE_45)
+                    entity->ext.swingDoorChild.angle = -ANGLE_45;
             }
             break;
     }

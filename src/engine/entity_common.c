@@ -875,12 +875,12 @@ void EntitySetVelocityFromAngle(struct EwramData_EntityData *entity, s32 angle, 
 {
     if (speed == 0x10000)
     {
-        entity->velX.whole = Sin(angle + 0x4000);
+        entity->velX.whole = Cos(angle);
         entity->velY.whole = Sin(angle);
     }
     else
     {
-        entity->velX.whole = FixedMultiply(Sin(angle + 0x4000), speed);
+        entity->velX.whole = FixedMultiply(Cos(angle), speed);
         entity->velY.whole = FixedMultiply(Sin(angle), speed);
     }
 }
@@ -982,8 +982,8 @@ void EntityDampVelocityY(struct EwramData_EntityData *entity, s32 factor)
 }
 
 /**
- * @brief 6D4C0 | 1 when EWRAM 0x8E bit 6 is clear, timeStopTimer is non-zero
- * and the entity type's info has bit 10 of unk_1C clear; otherwise 0.
+ * @brief 6D4C0 | 1 when gameState.bestiaryPreview is clear, timeStopTimer is non-zero
+ * and the entity type's info has bit 10 (0x400) of flags_1C clear; otherwise 0.
  */
 s32 Entity_IsTimeStopped(struct EwramData_EntityData *entity)
 {
@@ -1011,7 +1011,7 @@ s32 Entity_GetVisibilityPattern(s32 step)
 }
 
 /**
- * @brief 6D54C | 1 when the entity's 0x518 value is below unk_C of its type
+ * @brief 6D54C | 1 when the entity's 0x518 value is below the hp of its type
  * info, else 0.
  */
 s32 Enemy_IsDamaged(struct EwramData_EntityData *entity)
@@ -1440,7 +1440,7 @@ void Effect_SpawnParticleAnim13(s32 x, s32 y, s32 velX, s32 velY, s32 layer, s32
 
 /**
  * @brief 6DE04 | Spawn a TimedEntity_Update entity at (x, y) on
- * the given layer with flags bits 2 and 1 and 0x53D bit 1 set (param_2 ..
+ * the given layer with flags bits 2 and 1 and scrollWithBg set (param_2 ..
  * param_4 are not used).
  */
 void Effect_SpawnTimedEntity(s32 x, s32 y, s32 unused2, s32 unused3, s32 unused4, s32 layer)
@@ -1582,7 +1582,7 @@ void Entity_OnPlayerContactDamage(struct EwramData_EntityData *entity)
 
 /**
  * @brief 6DFF8 | Create an entity with update function updateFunc in slots
- * 0x1B..0x48, or 0xD0..0xDF when unk_8E bit 6 is set.
+ * 0x1B..0x48, or 0xD0..0xDF when gameState.bestiaryPreview is set.
  */
 struct EwramData_EntityData *Entity_CreateObject(EntityFunc updateFunc)
 {
@@ -1889,7 +1889,7 @@ u32 Entity_StepTowardPoint(struct EwramData_EntityData *entity, s32 x, s32 y, u8
 }
 
 /**
- * @brief 6E4F8 | Hide (0x53C bit 5) while above the y minY, show
+ * @brief 6E4F8 | Hide (hidden) while above the y minY, show
  * otherwise.
  */
 void Entity_HideAboveY(struct EwramData_EntityData *entity, s32 minY)
@@ -1901,7 +1901,7 @@ void Entity_HideAboveY(struct EwramData_EntityData *entity, s32 minY)
 }
 
 /**
- * @brief 6E524 | Rising effect: state 0 takes the loaded graphics
+ * @brief 6E524 | Rising effect: OBJ_STATE_INIT takes the loaded graphics
  * sCommonObjectGfx (palette 7, animation 0); then rise 0.5 px per frame;
  * deleted when the animation ends.
  */

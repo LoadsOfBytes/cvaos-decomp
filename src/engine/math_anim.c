@@ -277,7 +277,7 @@ void Matrix_SetRotationScale(struct Matrix2 *m, s32 angle, s32 scaleX, s32 scale
 
         default:
             sin = Sin(angle);
-            cos = Sin(angle + 0x4000);
+            cos = Cos(angle);
             m->a = (scaleX >> 8) * (cos >> 8);
             m->b = (scaleX >> 8) * (-sin >> 8);
             m->c = (scaleY >> 8) * (sin >> 8);
@@ -446,8 +446,8 @@ void Matrix_Multiply(s32 *dst, s32 *m1, s32 *m2)
  *
  * Sets entity->animFrame from the current step; counts animTimer up to
  * the step duration, then moves to the next step. At the end the script loops
- * (animFlags bit 0) or stops on its last step (animFlags |= 4); animDone is
- * set in both cases. Nothing advances while animFlags bit 1 (pause) is set.
+ * (ANIM_FLAG_LOOP) or stops on its last step (animFlags |= ANIM_FLAG_FINISHED); animDone is
+ * set in both cases. Nothing advances while ANIM_FLAG_PAUSED (pause) is set.
  *
  * @param script Animation script
  * @param entity Entity
@@ -462,12 +462,12 @@ s32 Anim_StepList(struct AnimScript *script, struct EwramData_EntityData *entity
     step = script->steps;
     step = &step[entity->animStep];
     entity->animFrame = step->frame;
-    if (entity->animFlags & 4)
+    if (entity->animFlags & ANIM_FLAG_FINISHED)
     {
         return 3;
     }
 
-    if ((entity->animFlags & (4 | 2)) == 0)
+    if ((entity->animFlags & (ANIM_FLAG_FINISHED | ANIM_FLAG_PAUSED)) == 0)
     {
         entity->animTimer += 1;
         if (entity->animTimer >= step->duration)
@@ -478,7 +478,7 @@ s32 Anim_StepList(struct AnimScript *script, struct EwramData_EntityData *entity
 
             if (entity->animStep >= script->stepCount)
             {
-                if (entity->animFlags & 1)
+                if (entity->animFlags & ANIM_FLAG_LOOP)
                 {
                     entity->animStep = 0;
                     result = 4;
@@ -487,7 +487,7 @@ s32 Anim_StepList(struct AnimScript *script, struct EwramData_EntityData *entity
                 {
                     entity->animStep = script->stepCount - 1;
                     result = 3;
-                    entity->animFlags |= 4;
+                    entity->animFlags |= ANIM_FLAG_FINISHED;
                 }
                 entity->animDone = 1;
             }
@@ -501,8 +501,8 @@ s32 Anim_StepList(struct AnimScript *script, struct EwramData_EntityData *entity
  *
  * Sets entity->animFrame from the current step; counts animTimer up to
  * the step duration, then moves to the next step. At the end the script loops
- * (animFlags bit 0) or stops on its last step (animFlags |= 4); animDone is
- * set in both cases. Nothing advances while animFlags bit 1 (pause) is set.
+ * (ANIM_FLAG_LOOP) or stops on its last step (animFlags |= ANIM_FLAG_FINISHED); animDone is
+ * set in both cases. Nothing advances while ANIM_FLAG_PAUSED (pause) is set.
  *
  * @param script Animation script
  * @param entity Entity
@@ -517,12 +517,12 @@ s32 Anim_StepInline(struct AnimScript *script, struct EwramData_EntityData *enti
     step = &script->steps;
     step = &step[entity->animStep];
     entity->animFrame = ((struct AnimStep *)step)->frame;
-    if (entity->animFlags & 4)
+    if (entity->animFlags & ANIM_FLAG_FINISHED)
     {
         return 3;
     }
 
-    if ((entity->animFlags & (4 | 2)) == 0)
+    if ((entity->animFlags & (ANIM_FLAG_FINISHED | ANIM_FLAG_PAUSED)) == 0)
     {
         entity->animTimer += 1;
         if (entity->animTimer >= ((struct AnimStep *)step)->duration)
@@ -533,7 +533,7 @@ s32 Anim_StepInline(struct AnimScript *script, struct EwramData_EntityData *enti
 
             if (entity->animStep >= script->stepCount)
             {
-                if (entity->animFlags & 1)
+                if (entity->animFlags & ANIM_FLAG_LOOP)
                 {
                     entity->animStep = 0;
                     result = 4;
@@ -542,7 +542,7 @@ s32 Anim_StepInline(struct AnimScript *script, struct EwramData_EntityData *enti
                 {
                     entity->animStep = script->stepCount - 1;
                     result = 3;
-                    entity->animFlags |= 4;
+                    entity->animFlags |= ANIM_FLAG_FINISHED;
                 }
                 entity->animDone = 1;
             }
@@ -557,8 +557,8 @@ s32 Anim_StepInline(struct AnimScript *script, struct EwramData_EntityData *enti
  * The step also sets the entity's attack box (HitBox_SetAttackRaw).
  * Sets entity->animFrame from the current step; counts animTimer up to
  * the step duration, then moves to the next step. At the end the script loops
- * (animFlags bit 0) or stops on its last step (animFlags |= 4); animDone is
- * set in both cases. Nothing advances while animFlags bit 1 (pause) is set.
+ * (ANIM_FLAG_LOOP) or stops on its last step (animFlags |= ANIM_FLAG_FINISHED); animDone is
+ * set in both cases. Nothing advances while ANIM_FLAG_PAUSED (pause) is set.
  *
  * @param script Animation script
  * @param entity Entity
@@ -574,12 +574,12 @@ s32 Anim_StepInlineBox(struct AnimScript *script, struct EwramData_EntityData *e
     step = &step[entity->animStep * 2];
     entity->animFrame = READ_16(&((struct AnimStep *)step)->frame);
     HitBox_SetAttackRaw(entity, ((struct AnimStep *)step)->attackBox);
-    if (entity->animFlags & 4)
+    if (entity->animFlags & ANIM_FLAG_FINISHED)
     {
         return 3;
     }
 
-    if ((entity->animFlags & (4 | 2)) == 0)
+    if ((entity->animFlags & (ANIM_FLAG_FINISHED | ANIM_FLAG_PAUSED)) == 0)
     {
         entity->animTimer = entity->animTimer + 1;
         if (entity->animTimer >= ((struct AnimStep *)step)->wideDuration)
@@ -590,7 +590,7 @@ s32 Anim_StepInlineBox(struct AnimScript *script, struct EwramData_EntityData *e
 
             if (entity->animStep >= script->stepCount)
             {
-                if (entity->animFlags & 1)
+                if (entity->animFlags & ANIM_FLAG_LOOP)
                 {
                     entity->animStep = 0;
                     result = 4;
@@ -599,7 +599,7 @@ s32 Anim_StepInlineBox(struct AnimScript *script, struct EwramData_EntityData *e
                 {
                     entity->animStep = script->stepCount - 1;
                     result = 3;
-                    entity->animFlags |= 4;
+                    entity->animFlags |= ANIM_FLAG_FINISHED;
                 }
                 entity->animDone = 1;
             }
@@ -614,8 +614,8 @@ s32 Anim_StepInlineBox(struct AnimScript *script, struct EwramData_EntityData *e
  * The step also sets the attack and body boxes (HitBox_SetAttackRaw, HitBox_SetBodyRaw).
  * Sets entity->animFrame from the current step; counts animTimer up to
  * the step duration, then moves to the next step. At the end the script loops
- * (animFlags bit 0) or stops on its last step (animFlags |= 4); animDone is
- * set in both cases. Nothing advances while animFlags bit 1 (pause) is set.
+ * (ANIM_FLAG_LOOP) or stops on its last step (animFlags |= ANIM_FLAG_FINISHED); animDone is
+ * set in both cases. Nothing advances while ANIM_FLAG_PAUSED (pause) is set.
  *
  * @param script Animation script
  * @param entity Entity
@@ -632,12 +632,12 @@ s32 Anim_StepInlineBoxes(struct AnimScript *script, struct EwramData_EntityData 
     entity->animFrame = READ_16(&((struct AnimStep *)step)->frame);
     HitBox_SetAttackRaw(entity, ((struct AnimStep *)step)->attackBox);
     HitBox_SetBodyRaw(entity, ((struct AnimStep *)step)->bodyBox);
-    if (entity->animFlags & 4)
+    if (entity->animFlags & ANIM_FLAG_FINISHED)
     {
         return 3;
     }
 
-    if ((entity->animFlags & (4 | 2)) == 0)
+    if ((entity->animFlags & (ANIM_FLAG_FINISHED | ANIM_FLAG_PAUSED)) == 0)
     {
         entity->animTimer = entity->animTimer + 1;
         if (entity->animTimer >= ((struct AnimStep *)step)->wideDuration)
@@ -648,7 +648,7 @@ s32 Anim_StepInlineBoxes(struct AnimScript *script, struct EwramData_EntityData 
 
             if (entity->animStep >= script->stepCount)
             {
-                if (entity->animFlags & 1)
+                if (entity->animFlags & ANIM_FLAG_LOOP)
                 {
                     entity->animStep = 0;
                     result = 4;
@@ -657,7 +657,7 @@ s32 Anim_StepInlineBoxes(struct AnimScript *script, struct EwramData_EntityData 
                 {
                     entity->animStep = script->stepCount - 1;
                     result = 3;
-                    entity->animFlags |= 4;
+                    entity->animFlags |= ANIM_FLAG_FINISHED;
                 }
                 entity->animDone = 1;
             }
@@ -675,7 +675,7 @@ static inline s32 RunAnimationScript(struct EwramData_EntityData *entity)
 
     if (graphics == NULL)
         return 0;
-    if (entity->animFlags & 8)
+    if (entity->animFlags & ANIM_FLAG_DIRECT_SCRIPT)
         script = entity->animScript;
     else
         script = graphics->scripts + entity->animScriptIndex;
@@ -874,7 +874,7 @@ s32 Anim_GetStepDuration(struct EwramData_EntityData *entity)
     if (graphics == NULL)
         return 0;
 
-    if (entity->animFlags & 8)
+    if (entity->animFlags & ANIM_FLAG_DIRECT_SCRIPT)
         script = entity->animScript;
     else
         script = graphics->scripts + entity->animScriptIndex;
@@ -964,7 +964,7 @@ s32 Anim_SwitchScript(struct EwramData_EntityData *entity, struct AnimScript *sc
         return 0;
 
     entity->animScript = script;
-    entity->animFlags &= ~(4 | 1);
+    entity->animFlags &= ~(ANIM_FLAG_FINISHED | ANIM_FLAG_LOOP);
     entity->animFlags |= flags | 8;
     entity->animDone = 0;
     return 1;
@@ -1659,7 +1659,7 @@ void Gfx_CopyResourceBlocks(void *resource, s32 destinationIndex, s32 sourceInde
 }
 
 /**
- * @brief Return zero when unk_A074_2 exceeds the supplied level; otherwise
+ * @brief Return zero when bgControlMinWriteLevel exceeds the supplied level; otherwise
  * write the cached BG control entry selected by register offset and return one.
  */
 s32 Bg_SetControlIfLevelAllows(s32 level, s32 reg, s32 value_)

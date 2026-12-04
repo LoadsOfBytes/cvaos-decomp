@@ -377,7 +377,7 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
         {
             entity->subState++;
             entity->timer = 0;
-            entity->animFlags |= 2;
+            entity->animFlags |= ANIM_FLAG_PAUSED;
             break;
         }
         if (entity->stage == 0)
@@ -954,7 +954,7 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Boss intro: after 8 frames lock the room (stateFlags bits 0/1, HUD
+ * @brief Boss intro: after 8 frames lock the room (STATE_EVENT_RUNNING and STATE_BOSS_FIGHT, HUD
  * flag startPauseEnabled off), walk the player to within 0x30 px of x 0x100
  * (only when spawnParam0 is set), wait a second, play the intro voice and hand
  * back control. Returns 1 when the intro is over.
@@ -1212,7 +1212,7 @@ void Headhunter_UpdateAttack(struct EwramData_EntityData *entity)
                 vy = py - (entity->posY.whole + (y + 0x100000));
             }
             angle = ArcTan2(TO_PIXELS(vx), TO_PIXELS(vy));
-            vx = Sin(angle + 0x4000);
+            vx = Cos(angle);
             vy = Sin(angle);
             vx = FixedMultiply(vx, 0x28000);
             vy = FixedMultiply(vy, 0x28000);
@@ -1293,7 +1293,7 @@ void Headhunter_UpdateAttack(struct EwramData_EntityData *entity)
                 vy = py - (entity->posY.whole + (y + 0x100000));
             }
             angle = ArcTan2(TO_PIXELS(vx), TO_PIXELS(vy));
-            vx = Sin(angle + 0x4000);
+            vx = Cos(angle);
             vy = Sin(angle);
             vx = FixedMultiply(vx, 0x28000);
             vy = FixedMultiply(vy, 0x28000);
@@ -1346,7 +1346,7 @@ void Headhunter_UpdateAttack(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Defeat state 2: shed the last part, fall to room Y 0xC0, flash BG2,
+ * @brief Defeat HEADHUNTER_STATE_DEATH: shed the last part, fall to room Y 0xC0, flash BG2,
  * set the boss flag and create the soul/drop event.
  */
 void Headhunter_UpdateDeath(struct EwramData_EntityData *entity)
@@ -1679,7 +1679,7 @@ void HeadhunterTransformationArc_Update(struct EwramData_EntityData *entity)
  * flies next to the owner, slashes four arcs
  * (Headhunter_SpawnTransformationArc), then either ends the phase-0
  * transformation or bursts into particles and switches the owner to the next
- * form (palette unk_505 / palette2).
+ * form (palette1 / palette2).
  */
 void HeadhunterTransformationPart_Update(struct EwramData_EntityData *entity)
 {
@@ -2755,7 +2755,7 @@ void HeadhunterAttackTip_Update(struct EwramData_EntityData *head)
     }
     else if (head->subState == HEADHUNTER_TIP_EXTEND)
     {
-        x = Sin(ANGLE(head) + 0x4000);
+        x = Cos(ANGLE(head));
         y = Sin(ANGLE(head));
         x = FixedMultiply(x, SPEED(head));
         y = FixedMultiply(y, SPEED(head));
@@ -2772,7 +2772,7 @@ void HeadhunterAttackTip_Update(struct EwramData_EntityData *head)
     else if (head->subState == HEADHUNTER_TIP_DECELERATE)
     {
         SPEED(head) -= 0x8000;
-        x = Sin(ANGLE(head) + 0x4000);
+        x = Cos(ANGLE(head));
         y = Sin(ANGLE(head));
         x = FixedMultiply(x, SPEED(head));
         y = FixedMultiply(y, SPEED(head));
@@ -2784,7 +2784,7 @@ void HeadhunterAttackTip_Update(struct EwramData_EntityData *head)
     }
     else if (head->subState == HEADHUNTER_TIP_RETRACT)
     {
-        x = Sin(ANGLE(head) + 0x4000);
+        x = Cos(ANGLE(head));
         y = Sin(ANGLE(head));
         x = FixedMultiply(x, SPEED(head));
         y = FixedMultiply(y, SPEED(head));

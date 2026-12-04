@@ -73,7 +73,7 @@ enum {
 
 /**
  * @brief C9A6C | Blue Crow create: load the graphics (delete the enemy when
- * that fails), start the animation, layer 3, state 1, hit boxes; state 3
+ * that fails), start the animation, layer 3, BLUE_CROW_STATE_FLIGHT, hit boxes; BLUE_CROW_STATE_PREVIEW
  * instead when bestiaryPreview is set.
  */
 void EnemyBlueCrowCreate(struct EwramData_EntityData *entity)
@@ -315,8 +315,8 @@ void BlueCrowDeathPart_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief C9FA4 | Blue Crow update: state 3 -> BlueCrow_UpdateBestiaryPreview,
- * state 2 -> BlueCrow_UpdateDeath, otherwise the normal behaviour
+ * @brief C9FA4 | Blue Crow update: BLUE_CROW_STATE_PREVIEW -> BlueCrow_UpdateBestiaryPreview,
+ * BLUE_CROW_STATE_DEATH -> BlueCrow_UpdateDeath, otherwise the normal behaviour
  * (BlueCrow_UpdateMovement) unless Enemy_IsStunned says otherwise.
  */
 void EnemyBlueCrowUpdate(struct EwramData_EntityData *entity)
@@ -362,7 +362,7 @@ void BlueCrow_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Apply enemy damage; on defeat enter death state 2 with the
+ * @brief Apply enemy damage; on defeat enter death BLUE_CROW_STATE_DEATH with the
  * substate counters reset. The death helper owns reward drops.
  */
 void BlueCrow_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
@@ -674,7 +674,7 @@ void RedCrow_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Apply enemy damage; on defeat enter death state 2 with the
+ * @brief Apply enemy damage; on defeat enter death RED_CROW_STATE_DEATH with the
  * substate counters reset. The death helper owns reward drops.
  */
 void RedCrow_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)

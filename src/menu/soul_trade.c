@@ -687,7 +687,7 @@ s32 SoulTrade_HandleSoulListInput(struct EwramData_EntityData *entity)
     ewram->entityData[3].posX.part16.integer = cursorX;
     ewram->entityData[3].posY.part16.integer = cursorY;
     // gEwramData->unk_4E4[3].posX.part16.integer = 0x7C;
-    // gEwramData->unk_4E4[3].posY.part16.integer = (entity->ext.raw.unk_50C * 8) + 0x24;
+    // gEwramData->unk_4E4[3].posY.part16.integer = (entity->ext.soulTrade.listRow * 8) + 0x24;
 
     if (gEwramData->inputData.repeatedInput & KEY_A)
     {

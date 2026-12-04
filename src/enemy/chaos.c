@@ -36,7 +36,7 @@
 #include "constants/entity_states.h"
 
 /* Chaos core creation. */
-/* allocation of 10 words in the Chaos core's unk_504 */
+/* allocation of 10 words in the Chaos core's ext.chaos.data */
 struct ChaosData {
     s32 graphics;
     s32 palette;
@@ -227,7 +227,7 @@ enum {
 
 /* Create the Chaos core with its background, two rings and three orbs
  * (spawnParam1 set: the other form Chaos_StartSecondForm); after the fight
- * only the frozen state 4. */
+ * only the frozen CHAOS_STATE_ANIM_ONLY. */
 void EnemyChaosCreate(struct EwramData_EntityData *core)
 {
     struct ChaosData *data;
@@ -318,7 +318,7 @@ void EnemyChaosCreate(struct EwramData_EntityData *core)
 }
 
 /* Fight: turn the background, let each living orb attack after a random
- * pause; when all three orbs are broken switch to state 3. */
+ * pause; when all three orbs are broken switch to CHAOS_STATE_DEFEAT. */
 void Chaos_UpdateFight(struct EwramData_EntityData *core)
 {
     struct ChaosData *data = (struct ChaosData *)core->ext.chaos.data.value;
@@ -564,7 +564,7 @@ void ChaosBackground_Update(struct EwramData_EntityData *entity)
         return;
     src.texX = 0x8000;
     src.texY = 0x8000;
-    src.scrX = TO_PIXELS(FixedMultiply(Sin(data->bgAngle + 0x4000), data->bgRadius)) + 0x78;
+    src.scrX = TO_PIXELS(FixedMultiply(Cos(data->bgAngle), data->bgRadius)) + 0x78;
     src.scrY = TO_PIXELS(FixedMultiply(Sin(data->bgAngle), data->bgRadius)) + 0x50;
     src.sx = data->bgScale;
     src.sy = src.sx;
@@ -612,8 +612,8 @@ struct EwramData_EntityData *Chaos_CreateOuterRing(struct EwramData_EntityData *
     return ring;
 }
 
-/* Outer ring: spin and orbit (unless the game is paused by stateFlags bit 0),
- * blink out for 60 frames once the owner enters state 3. */
+/* Outer ring: spin and orbit (unless the game is paused by STATE_EVENT_RUNNING),
+ * blink out for 60 frames once the owner enters CHAOS_STATE_DEFEAT. */
 void ChaosOuterRing_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *owner = entity->ext.chaosChild.link;
@@ -647,7 +647,7 @@ void ChaosOuterRing_Update(struct EwramData_EntityData *entity)
                 return;
             }
         }
-        x = Sin(entity->ext.chaosRing.orbit + entity->ext.chaosRing.orbitOffset + 0x4000) * entity->ext.chaosRing.radius;
+        x = Cos(entity->ext.chaosRing.orbit + entity->ext.chaosRing.orbitOffset) * entity->ext.chaosRing.radius;
         y = Sin(entity->ext.chaosRing.orbit + entity->ext.chaosRing.orbitOffset) * entity->ext.chaosRing.radius;
         entity->posX.whole = (entity->ext.chaosRing.centerX << 16) + x;
         entity->posY.whole = (entity->ext.chaosRing.centerY << 16) + y;
@@ -732,7 +732,7 @@ void ChaosInnerRing_Update(struct EwramData_EntityData *entity)
                 return;
             }
         }
-        x = Sin(entity->ext.chaosRing.orbit + entity->ext.chaosRing.orbitOffset + 0x4000) * entity->ext.chaosRing.radius;
+        x = Cos(entity->ext.chaosRing.orbit + entity->ext.chaosRing.orbitOffset) * entity->ext.chaosRing.radius;
         y = Sin(entity->ext.chaosRing.orbit + entity->ext.chaosRing.orbitOffset) * entity->ext.chaosRing.radius;
         entity->posX.whole = (entity->ext.chaosRing.centerX << 16) + x;
         entity->posY.whole = (entity->ext.chaosRing.centerY << 16) + y;
@@ -800,7 +800,7 @@ struct EwramData_EntityData *Chaos_CreateOrb(struct EwramData_EntityData *owner,
 /**
  * @brief Orb update: ride on the core's circle with its halo and aura, attack
  * when the core allows it (seed shots, sparks or soul shots by kind) and
- * break apart when its HP is gone (state 10, shell pieces); delete with
+ * break apart when its HP is gone (CHAOS_ORB_STATE_DESTROYED, shell pieces); delete with
  * the core.
  */
 void ChaosOrb_Update(struct EwramData_EntityData *entity)
@@ -815,9 +815,9 @@ void ChaosOrb_Update(struct EwramData_EntityData *entity)
     {
         if (entity->state == CHAOS_ORB_STATE_INIT)
         {
-            x = (Sin(data->bgAngle + 0x4000) >> 14) + entity->ext.chaosOrb.offsetX + 2;
+            x = (Cos(data->bgAngle) >> 14) + entity->ext.chaosOrb.offsetX + 2;
             y = (Sin(data->bgAngle) >> 14) + entity->ext.chaosOrb.offsetY - 12;
-            entity->posX.whole = Sin(0x4000 - (data->bgRotation + (u16)entity->ext.chaosOrb.angle)) * 60;
+            entity->posX.whole = Sin(ANGLE_90 - (data->bgRotation + (u16)entity->ext.chaosOrb.angle)) * 60;
             entity->posY.whole = Sin(-(data->bgRotation + (u16)entity->ext.chaosOrb.angle)) * 60;
             entity->posX.part16.integer += x;
             entity->posY.part16.integer += y;
@@ -938,9 +938,9 @@ void ChaosOrb_Update(struct EwramData_EntityData *entity)
         }
         else if (entity->state == CHAOS_ORB_STATE_DESTROYED)
         {
-            x = (Sin(data->bgAngle + 0x4000) >> 14) + entity->ext.chaosOrb.offsetX + 2;
+            x = (Cos(data->bgAngle) >> 14) + entity->ext.chaosOrb.offsetX + 2;
             y = (Sin(data->bgAngle) >> 14) + entity->ext.chaosOrb.offsetY - 12;
-            entity->posX.whole = Sin(0x4000 - (data->bgRotation + (u16)entity->ext.chaosOrb.angle)) * 60;
+            entity->posX.whole = Sin(ANGLE_90 - (data->bgRotation + (u16)entity->ext.chaosOrb.angle)) * 60;
             entity->posY.whole = Sin(-(data->bgRotation + (u16)entity->ext.chaosOrb.angle)) * 60;
             entity->posX.part16.integer += x;
             entity->posY.part16.integer += y;
@@ -1008,7 +1008,7 @@ struct HitBox {
     u8 h;
 };
 
-/* Orb hit: lose HP; at 0 switch to the breaking state 10. */
+/* Orb hit: lose HP; at 0 switch to the breaking CHAOS_ORB_STATE_DESTROYED. */
 void ChaosOrb_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
     s32 damage = Hit_ResolveDamage(entity, attacker, hit, Player_CalculateAttackPower(hit[2]));
@@ -1192,7 +1192,7 @@ void ChaosSeedShot_OnHit(struct EwramData_EntityData *entity, struct EwramData_E
     dx = entity->posX.whole - attacker->posX.whole;
     dy = entity->posY.whole - attacker->posY.whole;
     angle = ArcTan2(TO_PIXELS(dx), TO_PIXELS(dy));
-    dx = Sin(angle + 0x4000);
+    dx = Cos(angle);
     dy = Sin(angle);
     entity->velX.whole = FixedMultiply(dx, 0x30000);
     entity->velY.whole = FixedMultiply(dy, 0x30000);
@@ -1599,7 +1599,7 @@ void Chaos_CreateMark(struct EwramData_EntityData *core, s32 kind)
 
 /**
  * @brief Mark update: stay next to the player at the offset of its orb kind,
- * step through its show sequence (states 0 / 1) and blink out (state 2).
+ * step through its show sequence (states 0 / 1) and blink out (CHAOS_MARK_STATE_BLINK_OUT).
  */
 void ChaosMark_Update(struct EwramData_EntityData *entity)
 {
@@ -1881,7 +1881,7 @@ void Chaos_UpdateIdle(struct EwramData_EntityData *entity)
     }
 }
 
-/* allocation of 10 words in the core's unk_504 (second form) */
+/* allocation of 10 words in the core's ext.chaos.data (second form) */
 struct Chaos2Data {
     s32 graphics;
     s32 palette;
@@ -1997,7 +1997,7 @@ void Chaos2_UpdateAttack(struct EwramData_EntityData *core)
             s32 x, y;
 
             core->timer = 0;
-            x = Sin(ANGLE(core) + 0x4000);
+            x = Cos(ANGLE(core));
             x = FixedMultiply(x, 0x180000);
             y = Sin(ANGLE(core));
             y = FixedMultiply(y, 0x180000);
@@ -2042,7 +2042,7 @@ void Chaos2_UpdateAttack(struct EwramData_EntityData *core)
  * sequence sChaos2PaletteSequence1 while Chaos2_StepPaletteSequence animates
  * the core for 60 + 120 frames, then fades back in, places the four parts
  * (Chaos2_CreatePart) and after 40 frames ends the fades, releases the input
- * (stateFlags bit 0), sets startPauseEnabled and starts the fight (state 1,
+ * (STATE_EVENT_RUNNING), sets startPauseEnabled and starts the fight (CHAOS2_STATE_ATTACK,
  * Chaos2_CreateSnake). Step 10 does the same once the fade
  * ObjPalette_GetPendingFades has finished.
  */
@@ -2136,7 +2136,7 @@ void Chaos2_UpdateIntro(struct EwramData_EntityData *core)
     }
 
 /**
- * @brief Defeat state (state 3): hold the player, run the palette sequence and
+ * @brief Defeat state (CHAOS2_STATE_DEFEAT): hold the player, run the palette sequence and
  * scatter spinning debris and shards (Chaos2_SpawnSpinningDebris /
  * Chaos2_SpawnShard) before the ending.
  */
@@ -2343,7 +2343,7 @@ void Chaos2Part_Update(struct EwramData_EntityData *part)
     Anim_Update(part);
 }
 
-/* Part hit: flash (ext.chaos2Part.flash = 30), lose HP; at 0 break (state 10)
+/* Part hit: flash (ext.chaos2Part.flash = 30), lose HP; at 0 break (CHAOS2_PART_STATE_DESTROYED)
  * and lower the core's ext.chaos2.partCount. */
 void Chaos2Part_OnHit(struct EwramData_EntityData *part, struct EwramData_EntityData *attacker, u16 *hit)
 {
@@ -2382,7 +2382,7 @@ void Chaos2_SpawnShot(struct EwramData_EntityData *parent, s32 dx, s32 dy, s32 a
         s32 vx, vy, tiles, index;
         child->posX.whole = parent->posX.whole + dx;
         child->posY.whole = parent->posY.whole + dy;
-        vx = FixedMultiply(Sin(angle + 0x4000), 0x30000);
+        vx = FixedMultiply(Cos(angle), 0x30000);
         vy = FixedMultiply(Sin(angle), 0x30000);
         child->velX.whole = vx;
         child->velY.whole = vy;
@@ -2520,7 +2520,7 @@ void Chaos2SummonedPart_Update(struct EwramData_EntityData *part)
             s32 dy = ty - py;
             u16 angle = ArcTan2(TO_PIXELS(dx), TO_PIXELS(dy));
 
-            dx = Sin(angle + 0x4000);
+            dx = Cos(angle);
             dy = Sin(angle);
             dx = FixedMultiply(dx, 0x3000);
             dy = FixedMultiply(dy, 0x3000);
@@ -2591,7 +2591,7 @@ void Chaos2SummonedPart_Update(struct EwramData_EntityData *part)
 }
 
 /* Summoned part hit: bounce away from the attacker (speed 2 px), lose HP;
- * at 0 break (state 10). */
+ * at 0 break (CHAOS2_PART_STATE_DESTROYED). */
 void Chaos2SummonedPart_OnHit(struct EwramData_EntityData *part, struct EwramData_EntityData *attacker, u16 *hit)
 {
     u16 damage = Hit_ResolveDamage(part, attacker, hit, Player_CalculateAttackPower(hit[2]));
@@ -2601,7 +2601,7 @@ void Chaos2SummonedPart_OnHit(struct EwramData_EntityData *part, struct EwramDat
     dx = part->posX.whole - attacker->posX.whole;
     dy = part->posY.whole - attacker->posY.whole;
     angle = ArcTan2(TO_PIXELS(dx), TO_PIXELS(dy));
-    dx = Sin(angle + 0x4000);
+    dx = Cos(angle);
     dy = Sin(angle);
     part->velX.whole = FixedMultiply(dx, 0x20000);
     part->velY.whole = FixedMultiply(dy, 0x20000);
@@ -2642,7 +2642,7 @@ void Chaos2_SpawnSpark(struct EwramData_EntityData *core)
         spark->drawFunc = Sprite_DrawEntity;
         spark->timer = 20;
         angle = (RandomNumberGenerator() % 256) << 8;
-        c = Sin(angle + 0x4000);
+        c = Cos(angle);
         s = Sin(angle);
         spark->ext.chaosShot.offsetX = c * 48;
         spark->ext.chaosShot.offsetY = s * 48 - 0x100000;
@@ -2703,7 +2703,7 @@ void Chaos2_CreateSnake(struct EwramData_EntityData *core, s32 x, s32 y, s32 unu
         head->hit.flags &= ~HIT_NO_ATTACK;
         head->drawFunc = Sprite_DrawEntity;
         head->flipX = 0;
-        head->ext.chaosSnake.angle = 0x4000;
+        head->ext.chaosSnake.angle = ANGLE_90;
         slot = ObjAffine_Alloc(1);
         if ((s16)slot < 0)
         {
@@ -2759,7 +2759,7 @@ void Chaos2_CreateSnake(struct EwramData_EntityData *core, s32 x, s32 y, s32 unu
                     }
                     seg->affineIndex = slot;
                     seg->affine = 1;
-                    ObjAffine_Set(seg->ext.chaosSnake.angle - 0x8000, 0xC000, 0xC000, seg->flipX, seg->flipY, seg->affineIndex);
+                    ObjAffine_Set(seg->ext.chaosSnake.angle - ANGLE_180, 0xC000, 0xC000, seg->flipX, seg->flipY, seg->affineIndex);
                 }
                 continue;
             }
@@ -2972,10 +2972,10 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                     if (e->timer > 9 && e->animFrame == 6)
                         e->animFrame = 5;
                 }
-                dx = Sin(e->ext.chaosSnake.angle + 0x4000);
+                dx = Cos(e->ext.chaosSnake.angle);
                 dy = Sin(e->ext.chaosSnake.angle);
                 if (e->animFrame != 11)
-                    ObjAffine_Set(e->ext.chaosSnake.angle - 0x8000, 0x10000, 0x10000, e->flipX, e->flipY, e->affineIndex);
+                    ObjAffine_Set(e->ext.chaosSnake.angle - ANGLE_180, 0x10000, 0x10000, e->flipX, e->flipY, e->affineIndex);
                 else
                     ObjAffine_Set(0, 0x10000, 0x10000, e->flipX, e->flipY, e->affineIndex);
                 if (dist > 0x28)
@@ -3185,7 +3185,7 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
 }
 
 /* Chaos second form: body segment update (62B8). */
-/* The head's position history (unk_508): 120 entries of 6 bytes
+/* The head's position history (trail): 120 entries of 6 bytes
  * (dx, dy, animation, priority, angle high, angle low). */
 #define TRAIL_DX 0
 #define TRAIL_DY 1
@@ -3198,7 +3198,7 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
 
 /* Segment index of the body: follow the head's trail 8 entries per
  * segment, compensating camera movement; the last segment (7) also takes
- * the rotation. When the head breaks (state 10) fall and blink out. */
+ * the rotation. When the head breaks (CHAOS2_SNAKE_STATE_DESTROYED) fall and blink out. */
 void Chaos2SnakeSegment_Update(struct EwramData_EntityData *seg)
 {
     struct HitResult result;
@@ -3332,13 +3332,13 @@ void Chaos2SnakeHead_FireShot(struct EwramData_EntityData *parent, s32 angle)
     if (child != NULL)
     {
         s32 x, y, tiles;
-        x = Sin(angle + 0x4000);
+        x = Cos(angle);
         x = FixedMultiply(x, 0x1C0000);
         y = Sin(angle);
         y = FixedMultiply(y, 0x1C0000);
         child->posX.whole = parent->posX.whole + x;
         child->posY.whole = parent->posY.whole + y;
-        x = Sin(angle + 0x4000);
+        x = Cos(angle);
         x = FixedMultiply(x, 0x30000);
         y = Sin(angle);
         y = FixedMultiply(y, 0x30000);
@@ -3672,7 +3672,7 @@ void Chaos2_SpawnSpinningDebris(struct EwramData_EntityData *parent, s32 angle, 
 
 /* Chaos2SpinningDebris_Update, Chaos2_SpawnShard, EnemyChaos2Update. */
 
-/* Graphics of the parent (unk_504 points at it) used by its shards. */
+/* Graphics of the parent (its ext.chaos.data points at it) used by its shards. */
 struct ShardGfx {
     s32 gfx;
     s32 palette;
@@ -3800,7 +3800,7 @@ void Chaos2Shot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief A6FC0 | Switch to state 9 with a 60 frame timer, set 0x53C bit 5
+ * @brief A6FC0 | Switch to CHAOS2_PART_STATE_CONTACT with a 60 frame timer, set hidden
  * and play sound 0x67.
  */
 void Chaos2SummonedPart_OnContact(struct EwramData_EntityData *entity)
@@ -3865,7 +3865,7 @@ void Chaos2SnakeShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief A70CC | Delete the entity when 0x53D bit 0 is set, else animate it.
+ * @brief A70CC | Delete the entity when animDone is set, else animate it.
  */
 void Chaos2Effect_Update(struct EwramData_EntityData *entity)
 {
@@ -3877,7 +3877,7 @@ void Chaos2Effect_Update(struct EwramData_EntityData *entity)
 
 /**
  * @brief A70F0 | Move by the velocity; once outside the screen (margin set 2)
- * release the affine slot in 0x53C bits 0-4 and delete the entity.
+ * release the affine slot in affineIndex and delete the entity.
  */
 void Chaos2Shard_Update(struct EwramData_EntityData *entity)
 {

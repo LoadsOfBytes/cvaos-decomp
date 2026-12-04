@@ -183,10 +183,10 @@ s32 Slime_UpdateSurfaceSupport(struct EwramData_EntityData *entity, u16 step)
     s32 secondY;
     roomX = (u16)GetEntityRoomXPositionInteger(entity);
     roomY = (u16)GetEntityRoomYPositionInteger(entity);
-    dx = SLIME_FIXED_INTEGER(6 * Sin((s16)angle + 0x4000));
+    dx = SLIME_FIXED_INTEGER(6 * Cos((s16)angle));
     dy = SLIME_FIXED_INTEGER(6 * Sin((s16)angle));
     angle = (((u32)angle << 16) + 0x40000000) >> 16;
-    normalX = SLIME_FIXED_INTEGER(6 * Sin((s16)angle + 0x4000));
+    normalX = SLIME_FIXED_INTEGER(6 * Cos((s16)angle));
     normalY = SLIME_FIXED_INTEGER(6 * Sin((s16)angle));
     if (entity->ext.slime.speed <= 0)
     {
@@ -327,7 +327,7 @@ void Slime_UpdateCrawl(struct EwramData_EntityData *entity)
         Anim_StartIndexed(entity, 4, 0, 0);
         Slime_SpawnParticles(entity, 4, 0, -0x18000);
     }
-    if ((entity->ext.slime.flags & 2) && (entity->animFlags & 4))
+    if ((entity->ext.slime.flags & 2) && (entity->animFlags & ANIM_FLAG_FINISHED))
     {
         entity->ext.slime.flags &= ~2;
         Anim_StartIndexed(entity, 0, 0, 1);
@@ -347,7 +347,7 @@ void Slime_UpdateCrawl(struct EwramData_EntityData *entity)
         break;
     case SLIME_CRAWL_TURN:
         {
-            s32 trig = Sin((s16)angle + 0x4000);
+            s32 trig = Cos((s16)angle);
             s32 speed = entity->ext.slime.speed;
             trig >>= 8;
             speed >>= 8;
@@ -381,7 +381,7 @@ void Slime_UpdateCrawl(struct EwramData_EntityData *entity)
     EntityMoveX(entity);
     EntityMoveY(entity);
     {
-        s32 trig = Sin((s16)angle + 0x4000);
+        s32 trig = Cos((s16)angle);
         s32 speed = entity->ext.slime.speed;
         trig >>= 8;
         speed >>= 8;
@@ -398,7 +398,7 @@ void Slime_UpdateCrawl(struct EwramData_EntityData *entity)
     }
     roomX = GetEntityRoomXPositionInteger(entity);
     roomY = GetEntityRoomYPositionInteger(entity);
-    dx = SLIME_FIXED_INTEGER(9 * Sin((s16)angle + 0x4000));
+    dx = SLIME_FIXED_INTEGER(9 * Cos((s16)angle));
     dy = SLIME_FIXED_INTEGER(9 * Sin((s16)angle));
     if (entity->ext.slime.speed <= 0)
     {
@@ -406,7 +406,7 @@ void Slime_UpdateCrawl(struct EwramData_EntityData *entity)
         dy = -dy;
     }
     angle = sSlimeSurfaceTurnTargets[entity->stage] - 0x4000;
-    normalX = SLIME_FIXED_INTEGER(3 * Sin((s16)angle + 0x4000));
+    normalX = SLIME_FIXED_INTEGER(3 * Cos((s16)angle));
     normalY = SLIME_FIXED_INTEGER(3 * Sin((s16)angle));
     dx = (u32)(((s16)dx + (s16)normalX) << 16) >> 16;
     dy = (u32)(((s16)dy + (s16)normalY) << 16) >> 16;
@@ -500,7 +500,7 @@ void Slime_UpdateDetach(struct EwramData_EntityData *entity)
         entity->subState = SLIME_DETACH_PEEL_OFF;
         /* fall through */
     case SLIME_DETACH_PEEL_OFF:
-        if (!(entity->animFlags & 4)) break;
+        if (!(entity->animFlags & ANIM_FLAG_FINISHED)) break;
         Anim_StartIndexed(entity, 2, 0, 1);
         entity->ext.slime.flags |= 4;
         switch (entity->stage)
@@ -564,7 +564,7 @@ void Slime_UpdateDetach(struct EwramData_EntityData *entity)
         entity->subState = SLIME_DETACH_RECOVER;
         /* fall through */
     case SLIME_DETACH_RECOVER:
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             Anim_StartIndexed(entity, 0, 0, 1);
             entity->state = SLIME_STATE_CRAWL;
@@ -586,7 +586,7 @@ static inline s32 Scale(s32 value, s32 scale)
  */
 s32 Slime_UpdateDeath(struct EwramData_EntityData *entity)
 {
-    s32 angle = entity->ext.slime.angle + 0x4000;
+    s32 angle = entity->ext.slime.angle + ANGLE_90;
     s32 timer;
     s32 dx;
     s32 dy;
@@ -620,7 +620,7 @@ s32 Slime_UpdateDeath(struct EwramData_EntityData *entity)
         if (entity->ext.slime.scaleY > 0)
         {
             {
-                s32 value = Sin(angle + 0x4000) >> 8;
+                s32 value = Cos(angle) >> 8;
                 dx = Scale(value, 0x12);
                 value = Sin(angle) >> 8;
                 dy = Scale(value, 0x12);
@@ -697,7 +697,7 @@ void EnemySlimeCreate(struct EwramData_EntityData *entity)
         }
         entity->posY.part16.integer = height + ((u16)entity->posY.part16.integer + 5);
         entity->stage = 2;
-        entity->ext.slime.angle = 0x8000;
+        entity->ext.slime.angle = ANGLE_180;
     }
     ObjAffine_Set(entity->ext.slime.angle, entity->ext.slime.scaleX, entity->ext.slime.scaleY, entity->flipX, 0, entity->affineIndex);
     entity->scrollWithBg = 1;
@@ -747,7 +747,7 @@ void Slime_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 
 /**
  * @brief Mark the hit-reaction flag and apply enemy damage; on defeat drop
- * rewards, restore the palette and enter death state 2.
+ * rewards, restore the palette and enter death SLIME_STATE_DEATH.
  */
 void Slime_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {

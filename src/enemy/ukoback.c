@@ -375,14 +375,14 @@ void UkobackSparkle_Update(struct EwramData_EntityData *entity)
             entity->scrollWithBg = 1;
             entity->drawFunc = Sprite_DrawEntity;
             entity->state++;
-            entity->animFlags |= 2;
+            entity->animFlags |= ANIM_FLAG_PAUSED;
             entity->hidden = 1;
             entity->timer = RandomNumberGenerator() % 64;
             break;
         case 1:
             if ((s8)entity->timer-- == 0)
             {
-                entity->animFlags &= ~2;
+                entity->animFlags &= ~ANIM_FLAG_PAUSED;
                 entity->hidden = 0;
                 entity->state++;
             }
@@ -397,9 +397,9 @@ void UkobackSparkle_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief C6480 | Ukoback update: state 1 only runs
+ * @brief C6480 | Ukoback update: UKOBACK_STATE_PREVIEW only runs
  * Ukoback_UpdateState1Animation. Otherwise Player_TrackEntity, collision and
- * done when Enemy_IsStunned holds outside state 0xFF; run the state (0
+ * done when Enemy_IsStunned holds outside UKOBACK_STATE_DEATH; run the state (0
  * Ukoback_UpdateFlight, 0xFF Ukoback_UpdateDeath), Entity_AnimateWithBoxes
  * unless dying, and Enemy_CheckHitPlayer.
  */
@@ -497,7 +497,7 @@ s32 Ukoback_SpawnFireball(struct EwramData_EntityData *entity)
 
 /**
  * @brief Submit the attack contact record, create ten player-following sparkles
- * and enter dissolving state 0xFF with hit flash.
+ * and enter dissolving UKOBACK_FIREBALL_STATE_DISSOLVE with hit flash.
  */
 void UkobackFireball_OnContact(struct EwramData_EntityData *entity)
 {
@@ -518,7 +518,7 @@ void UkobackFireball_OnContact(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Set an eight-tick hit flash and enter dissolving state 0xFF.
+ * @brief Set an eight-tick hit flash and enter dissolving UKOBACK_FIREBALL_STATE_DISSOLVE.
  */
 void UkobackFireball_OnHit(struct EwramData_EntityData *entity)
 {
@@ -545,8 +545,8 @@ s32 Ukoback_SpawnDeathPiece(struct EwramData_EntityData *entity)
 
 /**
  * @brief C664C | Nemesis create: load the graphics (delete the enemy when that
- * fails), hit boxes, layer 3; state 7 when bestiaryPreview is set. Otherwise
- * ends (0x53D bit 3) when Nemesis_CreatePartner fails, sets the hit box
+ * fails), hit boxes, layer 3; NEMESIS_STATE_PREVIEW when bestiaryPreview is set. Otherwise
+ * ends (deleteRequested) when Nemesis_CreatePartner fails, sets the hit box
  * callbacks and boxes, attackSet 0, attackIndex 9, hitsBeforeReact 3, faces left and runs
  * Nemesis_UpdateAppearance, Nemesis_CreateAfterimages and
  * Nemesis_SetAfterimagesHidden(1).
@@ -619,7 +619,7 @@ s32 Nemesis_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief C67CC | Nemesis update: state 7 Nemesis_UpdateState7, 0xFF
+ * @brief C67CC | Nemesis update: NEMESIS_STATE_PREVIEW Nemesis_UpdateState7, 0xFF
  * Nemesis_UpdateDeath. Otherwise Player_TrackEntity; when Enemy_IsStunned
  * holds, it waits in state NEMESIS_STATE_APPEARANCE unless Entity_IsTargetWithinRange(0x50 pixels) and
  * else only collides (unless flags bit 5). Runs the state (0..6), then

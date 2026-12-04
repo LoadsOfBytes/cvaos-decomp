@@ -178,7 +178,7 @@ void EvilButcherDebris_Update(struct EwramData_EntityData *entity)
             entity->animFrame = 8;
             entity->spriteLayer = 0x12;
             entity->scrollWithBg = 1;
-            entity->ext.evilButcherDebris.angle = 0xC000;
+            entity->ext.evilButcherDebris.angle = ANGLE_270;
             entity->state = EVIL_BUTCHER_DEBRIS_STATE_FALL;
             entity->velY.whole = 0;
             entity->accelY.whole = 0x2000;
@@ -289,7 +289,7 @@ void EvilButcher_UpdateThrow(struct EwramData_EntityData *entity)
                 projectile->spawnParam1 = entity->spawnParam1;
             }
         }
-        if (entity->animFlags & 4) entity->subState = EVIL_BUTCHER_THROW_END;
+        if (entity->animFlags & ANIM_FLAG_FINISHED) entity->subState = EVIL_BUTCHER_THROW_END;
         break;
     case EVIL_BUTCHER_THROW_END:
         entity->state = EVIL_BUTCHER_STATE_WALK;
@@ -386,7 +386,7 @@ void EnemyEvilButcherCreate(struct EwramData_EntityData *entity)
 
 /**
  * @brief Apply enemy damage; on defeat drop rewards, restore the palette and
- * enter death state 2 with substate counters reset. Same as
+ * enter death EVIL_BUTCHER_STATE_DEATH with substate counters reset. Same as
  * HeadStackSegment_OnHit.
  */
 void EvilButcher_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)

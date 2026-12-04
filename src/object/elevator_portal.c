@@ -91,7 +91,7 @@ void ChaoticRealmPortalOrbiter_Update(struct EwramData_EntityData *entity)
         entity->spriteLayer = 31;
         entity->state = OBJ_STATE_ACTIVE;
     }
-    entity->velX.whole = FixedMulFast(Sin(owner->ext.chaoticRealmPortal.angle + 0x4000), owner->ext.chaoticRealmPortal.radius);
+    entity->velX.whole = FixedMulFast(Cos(owner->ext.chaoticRealmPortal.angle), owner->ext.chaoticRealmPortal.radius);
     entity->velY.whole = FixedMulFast(Sin(owner->ext.chaoticRealmPortal.angle), owner->ext.chaoticRealmPortal.radius);
     entity->posX.whole = owner->posX.whole + entity->velX.whole;
     entity->posY.whole = owner->posY.whole + entity->velY.whole;
@@ -115,7 +115,7 @@ void ChaoticRealmPortalCreate(struct EwramData_EntityData *entity)
     }
     child->scrollWithBg = 1;
     ENTITY_OWNER(child) = entity;
-    entity->ext.chaoticRealmPortal.angle = 0x6000;
+    entity->ext.chaoticRealmPortal.angle = ANGLE_135;
     entity->ext.chaoticRealmPortal.radius = 0x200000;
     if ((gEwramData->gameState.gameFlagsTail[1] & 0x0A000000) == 0x02000000)
     {
@@ -271,7 +271,7 @@ void ChaoticRealmVortexUpdate(struct EwramData_EntityData *entity)
         SetPlayerInput(1, 0);
         if (entity->ext.chaoticRealmVortex.timer > 0)
         {
-            entity->ext.chaoticRealmVortex.scale = 0x1000 - Sin((entity->ext.chaoticRealmVortex.timer << 6) + 0x4000) / 16;
+            entity->ext.chaoticRealmVortex.scale = 0x1000 - Cos((entity->ext.chaoticRealmVortex.timer << 6)) / 16;
             entity->ext.chaoticRealmVortex.timer--;
             entity->ext.chaoticRealmVortex.spin += 2;
             if (entity->ext.chaoticRealmVortex.timer == 0x40)
@@ -352,7 +352,7 @@ void ChaoticRealmVortexCreate(struct EwramData_EntityData *entity)
 
 /**
  * @brief Follow the parent and mirror its states: show with animation 2 when
- * it enters state 1, animation 3 at state 3, hide again at state 0.
+ * it enters ELEVATOR_STATE_START, animation 3 at ELEVATOR_STATE_ARRIVED, hide again at ELEVATOR_STATE_IDLE.
  */
 void ElevatorOverlay_Update(struct EwramData_EntityData *entity)
 {

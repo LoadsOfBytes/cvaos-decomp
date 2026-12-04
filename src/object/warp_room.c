@@ -74,7 +74,7 @@ enum {
 /**
  * @brief Warp room (object 0x1F): on Up at the warp spot open the warp menu;
  * a different destination starts the warp sequence. With
- * stateFlags bit 0x40 start in the arrival state.
+ * STATE_WARP_ACTIVE start in the arrival state.
  */
 void WarpRoom_Update(struct EwramData_EntityData *e)
 {
@@ -280,7 +280,7 @@ s32 WarpRoom_CreateGateParts(struct EwramData_EntityData *owner)
 
 /**
  * @brief Reset a gate part to its closed animation; on arrival (stateFlags bit
- * 0x40) fast-forward it to the open state 6.
+ * 0x40) fast-forward it to the open WARP_GATE_STATE_ARRIVAL_WAIT.
  */
 void WarpRoom_ResetGatePart(struct EwramData_EntityData *entity)
 {

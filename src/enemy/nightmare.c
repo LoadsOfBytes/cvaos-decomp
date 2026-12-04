@@ -96,7 +96,7 @@ void Nightmare_UpdateRun(struct EwramData_EntityData *entity)
                 if (entity->flipX) effect->velX.whole = -effect->velX.whole;
             }
         }
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             entity->ext.nightmare.runTimer = 0;
             Anim_StartIndexed(entity, (u16)entity->spawnParam0, 0, 1);
@@ -167,7 +167,7 @@ s32 Nightmare_UpdateDeath(struct EwramData_EntityData *entity)
             Effect_SpawnShared(x, y, 1, 7);
         }
         EntityAccelerateAndMove(entity, 0x80000);
-        if (!Entity_IsInRect(entity, -0x80, -0x40, 0x1F0, 0x120) || ((entity->animFlags & 4) && entity->timer <= 0x80)) return 1;
+        if (!Entity_IsInRect(entity, -0x80, -0x40, 0x1F0, 0x120) || ((entity->animFlags & ANIM_FLAG_FINISHED) && entity->timer <= 0x80)) return 1;
         break;
     }
     return 0;
@@ -269,7 +269,7 @@ void EnemyNightmareUpdate(struct EwramData_EntityData *entity)
 
 /**
  * @brief Apply enemy damage; on defeat drop rewards, restore the palette and
- * enter death state 2 with the substate counters reset. Same as
+ * enter death NIGHTMARE_STATE_DEATH with the substate counters reset. Same as
  * HeadStackSegment_OnHit.
  */
 void Nightmare_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)

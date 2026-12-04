@@ -54,7 +54,7 @@ enum {
 
 /**
  * @brief C7B9C | Killer Doll create: load the graphics (delete the enemy when
- * that fails), layer 9, hit boxes and KillerDoll_ResetActive; state 2 instead
+ * that fails), layer 9, hit boxes and KillerDoll_ResetActive; KILLER_DOLL_STATE_PREVIEW instead
  * when bestiaryPreview is set.
  */
 void EnemyKillerDollCreate(struct EwramData_EntityData *entity)

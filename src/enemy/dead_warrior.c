@@ -103,7 +103,7 @@ void DeadWarrior_UpdateCharge(struct EwramData_EntityData *entity)
                 if (entity->flipX) particle->velX.whole = -particle->velX.whole;
             }
         }
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             entity->ext.deadWarrior.chargeFrame = 0;
             Anim_StartIndexed(entity, 0, 0, 1);
@@ -150,7 +150,7 @@ s32 DeadWarrior_UpdateDeath(struct EwramData_EntityData *entity)
         }
         EntityAccelerateAndMove(entity, 0x80000);
         if (!Entity_IsInRect(entity, -0x80, -0x40, 0x1F0, 0x120)
-            || ((entity->animFlags & 4) && entity->timer <= 0x80)) return 1;
+            || ((entity->animFlags & ANIM_FLAG_FINISHED) && entity->timer <= 0x80)) return 1;
         break;
     }
     return 0;
@@ -183,7 +183,7 @@ void EnemyDeadWarriorCreate(struct EwramData_EntityData *entity)
 
 /**
  * @brief Apply enemy damage; on defeat drop rewards, restore the palette
- * and enter death state 1 with the substate counters reset.
+ * and enter death DEAD_WARRIOR_STATE_DEATH with the substate counters reset.
  */
 void DeadWarrior_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -223,7 +223,7 @@ void EnemyDeadWarriorUpdate(struct EwramData_EntityData *entity)
 
 /**
  * @brief Apply contact damage using the selected variant record; enable its
- * effect type only in attack state 2. Variant 2 adds the existing
+ * effect type only in attack SKULL_MILLIONE_FAMILY_STATE_ATTACK. Variant 2 adds the existing
  * player-stat-derived amount to the entity damage value.
  */
 void SkullMillioneFamily_DamagePlayerOnContact(struct EwramData_EntityData *entity)

@@ -86,7 +86,7 @@ struct EwramData_unk500_16 {
     s16 unk_502;
 }; 
 
-// Devil body part, 8 of them are pointed to by unk_500 (0x080914C4..0x08091FB7;
+// Devil body part, 8 of them are pointed to by ext.*.parts (offset 0x500) (0x080914C4..0x08091FB7;
 // shared by Flame Demon, Arc Demon and Demon Lord). Only used fields named.
 struct DevilPart {
     /* 0x00 */ s32 offsetX; // x offset, 16.16 (negated when turning around)
@@ -102,7 +102,7 @@ struct DevilPart {
     /* 0x28 */ s32 linkLength; // supplied or measured attachment length; native scale retained
 }; /* size = 0x2C */
 
-// 0x20-byte body part pointed to by unk_500 (enemy code around
+// 0x20-byte body part pointed to by ext.*.parts (offset 0x500) (enemy code around
 // 0x080809C0..0x08081128, 11 parts, see Golem_UpdateParts). Only used fields named.
 struct GolemPart {
     /* 0x00 */ s32 offsetX; // x offset, 16.16
@@ -115,7 +115,7 @@ struct GolemPart {
     /* 0x1C */ s32 linkLength; // supplied or measured attachment length; native scale retained
 }; /* size = 0x20 */
 
-// Great Armor body part, 14 of them are pointed to by unk_500
+// Great Armor body part, 14 of them are pointed to by ext.*.parts (offset 0x500)
 // (0x0808DAFC..0x0808EA0F, GreatArmorSlashEffect_Update). Only used fields named.
 struct GreatArmorPart {
     /* 0x00 */ s32 offsetX; // x offset, 16.16
@@ -130,7 +130,7 @@ struct GreatArmorPart {
     /* 0x24 */ s32 linkLength; // supplied or measured attachment length; native scale retained
 }; /* size = 0x28 */
 
-// 0x30-byte body part pointed to by unk_500: Stolas has 6 of them
+// 0x30-byte body part pointed to by ext.*.parts (offset 0x500): Stolas has 6 of them
 // (0x0809B478..0x0809C41B), Creaking Skull 13 (0x08097B94..0x08098C83);
 // both use machine-identical helper code.
 struct EntityJointPart {
@@ -148,7 +148,7 @@ struct EntityJointPart {
     /* 0x2C */ u8 pad_2C[0x30 - 0x2C];
 }; /* size = 0x30 */
 
-// Big Golem body part (joint), 14 of them are pointed to by unk_500
+// Big Golem body part (joint), 14 of them are pointed to by ext.*.parts (offset 0x500)
 // (0x080AC014..0x080AD00B). Only the fields used so far are named.
 struct BigGolemPart {
     /* 0x00 */ s32 offsetX; // x offset, 16.16
@@ -464,6 +464,7 @@ struct EntityWorkRaw {
 
 #include "structs/entity_work.h"
 #include "constants/action_lock_flags.h"
+#include "constants/anim_flags.h"
 #include "constants/enemy_ids.h"
 #include "constants/game_state_flags.h"
 #include "constants/player_action_flags.h"

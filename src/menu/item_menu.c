@@ -36,7 +36,7 @@ enum {
 };
 
 /* Equipment menu input handler: A equips the highlighted item (weapon or
- * armor/accessory slot unk_B - 1), A/B closes the list and redraws the page,
+ * armor/accessory slot subState - 1), A/B closes the list and redraws the page,
  * cursor moves refresh the item description. */
 s32 EquipmentMenu_UpdateList(struct EwramData_EntityData *page)
 {
@@ -404,8 +404,8 @@ void ItemMenu_DrawList(struct PlayerStatus *stats, struct EwramData_EntityData *
 
 /**
  * @brief 4B648 | Count the owned item kinds (itemInventory, 32 entries)
- * into unk_4F8 of the item menu entity and store the item under the cursor
- * row unk_4F9 in item, at most eight rows from the list top unk_4FA
+ * into count of the item menu entity and store the item under the cursor
+ * row cursor in item, at most eight rows from the list top (top)
  * (same scheme as SoulMenu_CountList; plain while loops keep the entry tests).
  */
 void ItemMenu_CountList(struct PlayerStatus *menu, struct EwramData_EntityData *entity)

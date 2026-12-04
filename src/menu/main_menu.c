@@ -227,7 +227,7 @@ static inline s32 SaveMenuCursorOffset(u32 frame)
 
 /**
  * @brief Draw the save slot list with the cursor and slot summaries for the
- * game start (state 2) and data delete (state 5) screens.
+ * game start (MAIN_MENU_STATE_GAME_START) and data delete (MAIN_MENU_STATE_DATA_DELETE) screens.
  */
 void MainMenu_DrawSlotList(struct EwramData_EntityData *entity)
 {
@@ -410,7 +410,7 @@ void MainMenu_DrawSlotList(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Draw the save slot list of the data copy screen (state 4) with the
+ * @brief Draw the save slot list of the data copy screen (MAIN_MENU_STATE_DATA_COPY) with the
  * source and destination cursors.
  */
 void MainMenu_DrawCopySlotList(struct EwramData_EntityData *entity)
@@ -523,7 +523,7 @@ void MainMenu_DrawCopySlotList(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Draw the name entry screen (state 6): frame, blinking text cursor,
+ * @brief Draw the name entry screen (MAIN_MENU_STATE_NAME_ENTRY): frame, blinking text cursor,
  * keyboard cursor, the entered name and the 9x4 character grid.
  */
 void MainMenu_DrawNameEntry(struct EwramData_EntityData *entity)
@@ -579,7 +579,7 @@ void MainMenu_DrawNameEntry(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Draw the save select screen (state 7): the slot cursor and the slot
+ * @brief Draw the save select screen (MAIN_MENU_STATE_SAVE_SELECT): the slot cursor and the slot
  * markers, including linked slots and the soul trade variant.
  */
 void SaveSelect_Draw(struct EwramData_EntityData *entity)
@@ -689,7 +689,7 @@ void MainMenu_DrawSelectionMarkers(struct EwramData_EntityData *entity, s16 x, s
 }
 
 /**
- * @brief Draw callback: in state 1 draw the three menu entries with the
+ * @brief Draw callback: in MAIN_MENU_STATE_CHOICE draw the three menu entries with the
  * selected one highlighted and its markers; in later states delegate
  * to the slot and submenu draw helpers.
  */
@@ -2031,7 +2031,7 @@ void SaveSelect_Close(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Load the name entry backgrounds and windows and enter menu state 6.
+ * @brief Load the name entry backgrounds and windows and enter menu MAIN_MENU_STATE_NAME_ENTRY.
  */
 void MainMenu_OpenNameEntry(struct EwramData_EntityData *entity)
 {

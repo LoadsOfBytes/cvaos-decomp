@@ -458,8 +458,8 @@ void Alastor_UpdateAttackSelection(struct EwramData_EntityData *entity)
 void Alastor_UpdateHitBoxes(struct EwramData_EntityData *entity)
 {
     s32 angle=entity->ext.alastor.angle;
-    s32 horizontal=(angle+0x4000)&0xFFFF;
-    s32 vertical=(angle+0xC000)&0xFFFF;
+    s32 horizontal=(angle+ANGLE_90)&0xFFFF;
+    s32 vertical=(angle+ANGLE_270)&0xFFFF;
     s32 side=vertical;
     s8 width=48;
     s8 height=8;
@@ -475,7 +475,7 @@ void Alastor_UpdateHitBoxes(struct EwramData_EntityData *entity)
         width=8;
         height=48;
     }
-    x=FixedMultiply(Sin(horizontal+0x4000),0x2A0000)>>16;
+    x=FixedMultiply(Cos(horizontal),0x2A0000)>>16;
     y=FixedMultiply(Sin(vertical),0x2A0000)>>16;
     if ((s8)x>0)
         x-=width;
@@ -697,7 +697,7 @@ void Alastor_UpdateAimedCharge(struct EwramData_EntityData *entity)
                 entity->ext.alastor.turn=0;
                 entity->ext.alastor.angle=Entity_GetTargetAngleAbove16(entity)+0x4000;
                 entity->velX.whole=FixedMultiply(Sin(entity->ext.alastor.angle+0x10000),0x20000);
-                entity->velY.whole=FixedMultiply(Sin(entity->ext.alastor.angle+0xC000),0x20000);
+                entity->velY.whole=FixedMultiply(Sin(entity->ext.alastor.angle+ANGLE_270),0x20000);
                 entity->timer=ABS((Target_GetX(entity)-entity->posX.whole)/entity->velX.whole);
                 entity->subState++;
                 PlaySong(0x86);
@@ -861,7 +861,7 @@ static inline s32 Scale(s32 a,s32 b) { return (a>>8)*(b>>8); }
 /**
  * @brief Reaction state (7): move away while coordinating the linked
  * part reaction; when it rests, return to approach or death state 0xFF
- * according to HP. Mark flag 0x20 while defeated.
+ * according to HP. Set flags 0x20 while defeated.
  */
 void Alastor_UpdateRecoil(struct EwramData_EntityData *entity)
 {
@@ -884,7 +884,7 @@ void Alastor_UpdateRecoil(struct EwramData_EntityData *entity)
             u16 phase=entity->ext.alastor.phase;
             if(!(entity->ext.alastor.flags&8))
                 speed=-speed;
-            entity->posX.whole+=Wave(angle+0x4000,speed);
+            entity->posX.whole+=Wave(angle+ANGLE_90,speed);
             entity->posY.whole+=Scale(amplitude,Sin(angle))+Multiply((s16)phase,0xF00);
             entity->ext.alastor.phase++;
             if(part->state==ALASTOR_PART_STATE_BLINK_OUT)
@@ -933,9 +933,9 @@ void Alastor_UpdateDeath(struct EwramData_EntityData *entity)
                     entity->stage++;
                 case 1:
                 {
-                    s32 angle=(entity->ext.alastor.angle+0xC000)&0xFFFF;
+                    s32 angle=(entity->ext.alastor.angle+ANGLE_270)&0xFFFF;
                     s32 radius=0x2A0000-entity->timer*0x54000;
-                    s32 x=FixedMultiply(Sin(angle+0x4000),radius);
+                    s32 x=FixedMultiply(Cos(angle),radius);
                     s32 y=FixedMultiply(Sin(angle),radius);
                     s32 i;
                     for(i=0;i<3;i++)
@@ -977,7 +977,7 @@ void Alastor_UpdateDeath(struct EwramData_EntityData *entity)
 #define PART(e) (&gEwramData->entityData[e->ext.alastorPart.index])
 /**
  * @brief Resolve/display damage and apply hit flash. Count surviving hits;
- * on the reaction threshold or defeat, coordinate linked-part state 3
+ * on the reaction threshold or defeat, coordinate linked-part ALASTOR_STATE_RUSH_ATTACK
  * and enter recoil state ALASTOR_STATE_RECOIL. Drop rewards on defeat and reveal the owner.
  */
 void Alastor_OnHit(struct EwramData_EntityData *entity,s32 kind,u16 *hit)

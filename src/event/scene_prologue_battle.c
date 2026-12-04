@@ -242,7 +242,7 @@ s32 EventScenePrologueBattle_ScrollCamera(struct EwramData_EntityData *entity)
  * FLAG_PROLOGUE_DONE is set (GameFlag_GetMask), create its three helper
  * entities (Entity_CreateFromObjectTable kinds 0, 1 and 8) into
  * actor0/actor1/actor8; if all exist start it
- * (EventScenePrologueBattle_Start, gameState.stateFlags bit 0, byte 0x51C = 5
+ * (EventScenePrologueBattle_Start, STATE_EVENT_RUNNING, byte 0x51C = 5
  * when the camera x is past 0x1F), else delete the ones created and itself.
  */
 void EventScenePrologueBattle_Init(struct EwramData_EntityData *entity)
@@ -841,7 +841,7 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
 /**
  * @brief 5DAA0 | Event part like EventScenePrologueBattleRisingPart_Update: bob
  * up and down after the owner sets flag 8, then (flag 0x10) wait 0x60 frames
- * and walk left until room x 0xCA; owner flag 4 makes it vanish (state 4 bursts
+ * and walk left until room x 0xCA; owner flag 4 makes it vanish (PROLOGUE_MAIN_PART_STATE_DEATH bursts
  * with sound 0x6B and debris via EventScenePrologueBattle_SpawnPartDebris).
  */
 void EventScenePrologueBattleMainPart_Update(struct EwramData_EntityData *entity)
@@ -866,7 +866,7 @@ void EventScenePrologueBattleMainPart_Update(struct EwramData_EntityData *entity
         }
         break;
     case PROLOGUE_MAIN_PART_STATE_BOB:
-        wave = Sin(entity->ext.event03Part.wave + 0x4000) / 4;
+        wave = Cos(entity->ext.event03Part.wave) / 4;
         entity->ext.event03Part.wave += 0x200;
         entity->posY.whole += wave;
         entity->velY.whole = wave + entity->accelY.whole;
@@ -1131,7 +1131,7 @@ void EventScenePrologueBattleUnusedPart_Update(struct EwramData_EntityData *enti
 
 /**
  * @brief 5E0D0 | Keep an attached effect on body part 0 of its parent
- * entityData[unk_4F5] (Sprite_GetPartCornerOffset), with the parent's facing
+ * entityData[ENTITY_PARENT_INDEX] (Sprite_GetPartCornerOffset), with the parent's facing
  * and palette; deleted (deleteRequested) once the parent slot holds another
  * object (enemyId differs).
  */
@@ -1190,7 +1190,7 @@ void EventScenePrologueBattleAttachedHelper_Update(struct EwramData_EntityData *
 /**
  * @brief 5E260 | Spawn an effect entity (Entity_CreateFromObjectTable(8),
  * update EventScenePrologueBattleFlyingPart_Update) at (x, y) with parent's
- * unk_4F4 in unk_4F5, a random phase in wave, animation 4, facing the
+ * ENTITY_INDEX in ENTITY_PARENT_INDEX, a random phase in wave, animation 4, facing the
  * player.
  */
 struct EwramData_EntityData *EventScenePrologueBattle_SpawnFlyingPart(struct EwramData_EntityData *parent, s32 x, s32 y)
@@ -1214,8 +1214,8 @@ struct EwramData_EntityData *EventScenePrologueBattle_SpawnFlyingPart(struct Ewr
 /**
  * @brief 5E2D8 | Event part like EventScenePrologueBattleMainPart_Update: bobs
  * (sine on wave) while in states 0-2, advances on owner flags 8 / 2, in
- * state 3 flies along a sine path (velX doubled, velY / 3) facing its
- * direction; state 4 blinks the palette and bursts at random (Rng % 7
+ * PROLOGUE_FLYING_PART_STATE_CIRCLE flies along a sine path (velX doubled, velY / 3) facing its
+ * direction; PROLOGUE_FLYING_PART_STATE_DEATH blinks the palette and bursts at random (Rng % 7
  * == attack) with sound 0x6B and debris via
  * EventScenePrologueBattle_SpawnPartDebris. Owner flag 4 makes it vanish.
  */
@@ -1232,7 +1232,7 @@ void EventScenePrologueBattleFlyingPart_Update(struct EwramData_EntityData *enti
     }
     if (entity->state <= PROLOGUE_FLYING_PART_STATE_HOVER)
     {
-        wave = Sin(entity->ext.event03Part.wave + 0x4000) / 4;
+        wave = Cos(entity->ext.event03Part.wave) / 4;
         entity->ext.event03Part.wave += 0x200;
         entity->posY.whole += wave;
         entity->velY.whole = wave + entity->accelY.whole;
@@ -1272,7 +1272,7 @@ void EventScenePrologueBattleFlyingPart_Update(struct EwramData_EntityData *enti
             u16 angle = (entity->ext.event03Part.wave << 23) >> 16;
             s32 vx;
             s32 vy;
-            entity->velX.whole = Sin(angle + 0x4000) >> 8 << 8;
+            entity->velX.whole = Cos(angle) >> 8 << 8;
             entity->velY.whole = Sin(angle) >> 8 << 8;
             vx = entity->velX.whole << 1;
             entity->velX.whole = vx;
@@ -1338,7 +1338,7 @@ void EventScenePrologueBattleFlyingPart_Update(struct EwramData_EntityData *enti
 /**
  * @brief 5E528 | Spawn an effect entity (Entity_CreateFromObjectTable(10),
  * update EventScenePrologueBattleRisingPart_Update) at (x, y) with parent's
- * unk_4F4 in unk_4F5 and flags in flags; flag 4 moves it 8 px down (16 steps
+ * ENTITY_INDEX in ENTITY_PARENT_INDEX and flags in flags; flag 4 moves it 8 px down (16 steps
  * of 0x8000) into layer 0x17. Animation 0, facing the player.
  */
 struct EwramData_EntityData *EventScenePrologueBattle_SpawnRisingPart(struct EwramData_EntityData *parent, s32 x, s32 y, s32 flags)
@@ -1653,7 +1653,7 @@ void EventScenePrologueBattleSoulOrb_Update(struct EwramData_EntityData *entity)
         if (entity->ext.event03Orb.turnRate > 0x4000) entity->ext.event03Orb.turnRate = 0x4000;
         entity->ext.event03Orb.speed += 0x1800;
         if (entity->ext.event03Orb.speed > 0x80000) entity->ext.event03Orb.speed = 0x80000;
-        entity->velX.whole = FixedMulFast(Sin(entity->ext.event03Orb.heading + 0x4000), entity->ext.event03Orb.speed);
+        entity->velX.whole = FixedMulFast(Cos(entity->ext.event03Orb.heading), entity->ext.event03Orb.speed);
         entity->velY.whole = FixedMulFast(Sin(entity->ext.event03Orb.heading), entity->ext.event03Orb.speed);
         entity->posX.whole += entity->velX.whole;
         entity->posY.whole += entity->velY.whole;
@@ -1741,7 +1741,7 @@ void EventScenePrologueBattleTargetOrb_Update(struct EwramData_EntityData *entit
         if (entity->ext.event03Orb.turnRate > 0x4000) entity->ext.event03Orb.turnRate = 0x4000;
         entity->ext.event03Orb.speed += 0x1800;
         if (entity->ext.event03Orb.speed > 0x80000) entity->ext.event03Orb.speed = 0x80000;
-        entity->velX.whole = FixedMulFast(Sin(entity->ext.event03Orb.heading + 0x4000), entity->ext.event03Orb.speed);
+        entity->velX.whole = FixedMulFast(Cos(entity->ext.event03Orb.heading), entity->ext.event03Orb.speed);
         entity->velY.whole = FixedMulFast(Sin(entity->ext.event03Orb.heading), entity->ext.event03Orb.speed);
         entity->posX.whole += entity->velX.whole;
         entity->posY.whole += entity->velY.whole;

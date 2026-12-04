@@ -123,7 +123,7 @@ enum {
 };
 
 /**
- * @brief C47F8 | Tiny Devil update: state 4 only runs
+ * @brief C47F8 | Tiny Devil update: IMP_STATE_PREVIEW only runs
  * Imp_UpdateState4Animation. Otherwise Player_TrackEntity, then collision
  * (Hit_CheckWithPlayer) and done when Enemy_IsStunned holds outside states 3
  * and 0xFF. State 2 at the target position becomes state IMP_STATE_FLIGHT; run the state (0/1
@@ -200,7 +200,7 @@ void Imp_UpdateFlight(struct EwramData_EntityData *entity)
                 entity->accelY.whole = 0;
                 entity->stage++;
             case 1:
-                entity->velY.whole = Sin((u16)entity->ext.imp.bobPhase + 0x4000) / 4;
+                entity->velY.whole = Cos((u16)entity->ext.imp.bobPhase) / 4;
                 entity->ext.imp.bobPhase += 0x200;
                 entity->posY.whole += entity->velY.whole;
                 entity->velY.whole += entity->accelY.whole;
@@ -320,7 +320,7 @@ void Imp_UpdateFlight(struct EwramData_EntityData *entity)
             }
             break;
         case IMP_FLIGHT_HOVER:
-            entity->velY.whole = Sin((u16)entity->ext.imp.bobPhase + 0x4000) / 4;
+            entity->velY.whole = Cos((u16)entity->ext.imp.bobPhase) / 4;
             entity->ext.imp.bobPhase += 0x200;
             if (dx > 70 || dx < -70 || dy < -80 || dy > 0)
             {
@@ -348,7 +348,7 @@ void Imp_UpdateFlight(struct EwramData_EntityData *entity)
 
 /**
  * @brief Spring sideways, accelerate toward the target offset, then brake both
- * axes and advance to grab state 3.
+ * axes and advance to grab IMP_STATE_GRAB.
  */
 void Imp_UpdateAttack(struct EwramData_EntityData *entity)
 {
@@ -749,7 +749,7 @@ s32 Imp_SpawnDeathPiece(struct EwramData_EntityData *entity)
 
 /**
  * @brief C52F4 | Tiny Devil create: load the graphics (delete the enemy
- * when that fails), sprite 1, hit boxes, layer 4, state TINY_DEVIL_STATE_FLIGHT; state 3
+ * when that fails), sprite 1, hit boxes, layer 4, state TINY_DEVIL_STATE_FLIGHT; TINY_DEVIL_STATE_PREVIEW
  * instead when bestiaryPreview is set.
  */
 void EnemyTinyDevilCreate(struct EwramData_EntityData *entity)
@@ -779,7 +779,7 @@ void EnemyTinyDevilCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief C5384 | Tiny Devil update: state 3 TinyDevil_UpdateState3Animation, 0xFF
+ * @brief C5384 | Tiny Devil update: TINY_DEVIL_STATE_PREVIEW TinyDevil_UpdateState3Animation, 0xFF
  * TinyDevil_UpdateDeath. Otherwise Player_TrackEntity on the screen, collision and done
  * when Enemy_IsStunned holds; state TINY_DEVIL_STATE_ATTACK at the target position becomes state TINY_DEVIL_STATE_FLIGHT;
  * run the state (1 TinyDevil_UpdateFlight, 2 TinyDevil_UpdateAttack), Entity_AnimateWithBoxes and
@@ -846,7 +846,7 @@ void TinyDevil_UpdateFlight(struct EwramData_EntityData *entity)
                 entity->accelY.whole = 0;
                 entity->stage++;
             case 1:
-                entity->velY.whole = Sin((u16)entity->ext.tinyDevil.bobPhase + 0x4000) / 4;
+                entity->velY.whole = Cos((u16)entity->ext.tinyDevil.bobPhase) / 4;
                 entity->ext.tinyDevil.bobPhase += 0x200;
                 entity->posY.whole += entity->velY.whole;
                 entity->velY.whole += entity->accelY.whole;
@@ -1222,7 +1222,7 @@ void TinyDevil_UpdateState3Animation(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Apply damage and reset to death state 0xFF on lethal damage.
+ * @brief Apply damage and reset to death TINY_DEVIL_STATE_DEATH on lethal damage.
  */
 void TinyDevil_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
@@ -1267,8 +1267,8 @@ s32 Entity_IsNearScreenEdge(struct EwramData_EntityData *entity, s32 margin)
 
 /**
  * @brief C5BDC | Ukoback create: load the graphics (delete the enemy when
- * that fails), hit boxes, layer 4; state 1 when bestiaryPreview is set,
- * otherwise collision callbacks, stopped, Entity_FaceTarget and state 0.
+ * that fails), hit boxes, layer 4; UKOBACK_STATE_PREVIEW when bestiaryPreview is set,
+ * otherwise collision callbacks, stopped, Entity_FaceTarget and UKOBACK_STATE_WALK.
  */
 void EnemyUkobackCreate(struct EwramData_EntityData *entity)
 {

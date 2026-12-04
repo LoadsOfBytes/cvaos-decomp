@@ -240,7 +240,7 @@ void Mimic_SpawnTrigger(struct EwramData_EntityData *owner, s32 x, s32 y)
 /**
  * @brief 9937C | State 0: hitbox. State 1: hidden; while the timer
  * is above 0x1E spawn Effect_SpawnRandom particles every 4 frames, and set
- * bit 3 of 0x53D when it runs out.
+ * deleteRequested when it runs out.
  */
 void MimicTrigger_Update(struct EwramData_EntityData *entity)
 {
@@ -263,7 +263,7 @@ void MimicTrigger_Update(struct EwramData_EntityData *entity)
 
 /**
  * @brief 993EC | Hit callback: Player_CalculateAttackPower(hit[2]), go to state
- * 1 with timer 0x28 and advance the substate of the parent (unk_500_entity)
+ * 1 with timer 0x28 and advance the substate of the parent (owner)
  * when it is alive, of the same type (enemyId) and in state 0 / substate 0.
  */
 void MimicTrigger_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
@@ -299,7 +299,7 @@ u8 Mimic_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 99480 | Substate 0: once bit 0 of 0x53D is set, start animation 1
+ * @brief 99480 | Substate 0: once animDone is set, start animation 1
  * and advance the substate.
  */
 void Mimic_UpdatePreview(struct EwramData_EntityData *entity)

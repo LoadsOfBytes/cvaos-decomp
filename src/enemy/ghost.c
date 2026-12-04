@@ -196,7 +196,7 @@ static inline s32 TargetOffsetY(struct EwramData_EntityData *entity, s32 x)
     return Target_GetY(entity) - entity->posY.whole - 0x200000;
 }
 /**
- * @brief Float state (state 0): after the appear animation become hittable,
+ * @brief Float state (GHOST_STATE_FLOAT): after the appear animation become hittable,
  * then drift toward the target with damped acceleration; when within 4 px
  * bounce away in a random direction (+-0x1000 around the angle from the
  * target).
@@ -246,7 +246,7 @@ void Ghost_UpdateFloat(struct EwramData_EntityData *entity)
                 s32 base = parameter - 0x1000;
                 parameter = base + (random & 0x1FFF);
             }
-            x = Sin(parameter + 0x4000);
+            x = Cos(parameter);
             y = Sin(parameter);
             /* Reuse the consumed angle's temporary for the fixed-point speed. */
             parameter = 0x20000;
@@ -317,7 +317,7 @@ u8 Ghost_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Bestiary preview state (state 2): after the first animation loop
+ * @brief Bestiary preview state (GHOST_STATE_PREVIEW): after the first animation loop
  * animation 1.
  */
 void Ghost_UpdatePreview(struct EwramData_EntityData *entity)

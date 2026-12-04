@@ -1374,7 +1374,7 @@ void Game_ResetSystems(struct GameState *gameState)
 /**
  * @brief In-game sub-mode 2 (entered by Soma_StartDeath/Julius_StartDeath):
  * close the message window, cancel souls, fade out; then either jump to room
- * sDebugEventRoom17 (stateFlags bit 0x200000) or reset systems and return
+ * sDebugEventRoom17 (STATE_CHAOS_FIGHT) or reset systems and return
  * GAME_MODE_GAME_OVER.
  */
 s32 InGame_UpdateDeath(void)
@@ -1440,7 +1440,7 @@ s32 InGame_UpdateDeath(void)
 
 /**
  * @brief Advance the play timer and frame counter and, unless the HUD is
- * suppressed (stateFlags bit 0x20), update the message window and gauges.
+ * suppressed (STATE_HUD_HIDDEN), update the message window and gauges.
  * Return 1.
  */
 s32 InGame_UpdateTimerAndHud(void)

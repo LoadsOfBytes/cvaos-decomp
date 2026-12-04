@@ -179,7 +179,7 @@ void FlickeringFlameCreate(struct EwramData_EntityData *entity)
 
 /**
  * @brief 5790C | Object 0x24 update: animate on 7 of 8 frames at random and
- * toggle 0x53C bit 5 every frame (flicker).
+ * toggle hidden every frame (flicker).
  */
 void FlickeringFlameUpdate(struct EwramData_EntityData *entity)
 {
@@ -209,8 +209,8 @@ u8 FlickeringFlame_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 579A4 | Object 0x25 update: state 0 ->
- * LegionWalkingCorpse_UpdateState; state 1 is a spawner that every 0x78 frames
+ * @brief 579A4 | Object 0x25 update: WALKING_CORPSE_STATE_CORPSE ->
+ * LegionWalkingCorpse_UpdateState; WALKING_CORPSE_STATE_SPAWNER is a spawner that every 0x78 frames
  * (50 %) creates up to 10 copies of itself at a random point of its variant's
  * list (screen relative to BG 1).
  */
@@ -259,7 +259,7 @@ void LegionWalkingCorpseUpdate(struct EwramData_EntityData *entity)
 
 /**
  * @brief 57AA0 | Object 0x25 create. Variant spawnParam1 == 1 becomes the
- * spawner (state 1); otherwise load graphics and set up; spawnParam1 == 2
+ * spawner (WALKING_CORPSE_STATE_SPAWNER); otherwise load graphics and set up; spawnParam1 == 2
  * starts moving at once. Deleted when bossRushMode == 0 and bossEventFlags bit
  * 5.
  */
@@ -308,7 +308,7 @@ void LegionWalkingCorpseCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 57BAC | Object 0x25, state 0: wait for 0x53D bit 0, then walk
+ * @brief 57BAC | Object 0x25, state 0: wait for animDone, then walk
  * right (falling, Entity_MoveWithCollisionDefault) until the variant's end x (world, BG 1);
  * substate 10 blinks with Effect_SpawnRandom effects and finally ends the object,
  * decrementing the spawner's counter (spawner -> childCount).
@@ -491,7 +491,7 @@ u8 PopUpTrap_LoadGraphics(struct EwramData_EntityData *entity)
 
 /**
  * @brief 57F4C | Object 0x26, state 0: while Target_IsInRect sees the area
- * (x-0x46, y-0x64, 0x8C x 0xC8) count up clock27 / clock28; 0x53C bit 5
+ * (x-0x46, y-0x64, 0x8C x 0xC8) count up clock27 / clock28; hidden
  * is set either way.
  */
 void PopUpTrap_UpdateState(struct EwramData_EntityData *entity)
@@ -943,7 +943,7 @@ u8 DriftingClouds_LoadGraphics(struct EwramData_EntityData *entity)
 
 /**
  * @brief 5872C | Object 0x2D, state 0: substate 10 = idle animations 0 -> 1
- * -> 2 / 3, 4 -> 0 (each on animation end, 0x53D bit 0); go to substate 12
+ * -> 2 / 3, 4 -> 0 (each on animation end, animDone); go to substate 12
  * when the player is within 0x50 x 0x60 px, where animations 3, 4 -> 0,
  * 2 -> 4, 1 -> 3, and back to 10 when the player leaves. Hidden while
  * outside the screen.
@@ -1088,7 +1088,7 @@ void ProximityBurst_SpawnPiece(struct EwramData_EntityData *entity, s32 offsetX,
 
 /**
  * @brief 58A70 | Object 0x2E create: load the graphics (delete the object
- * when that fails), hidden (0x53C bit 5) until triggered.
+ * when that fails), hidden until triggered.
  */
 void ProximityBurstCreate(struct EwramData_EntityData *entity)
 {
@@ -1184,7 +1184,7 @@ void ProximityBurst_SpawnRisingParticle(struct EwramData_EntityData *entity, s32
 }
 
 /**
- * @brief 58C1C | Object 0x2F create: deleted when bossEventFlags bit 2 is set
+ * @brief 58C1C | Object 0x2F create: deleted when BOSS_DEFEATED_JULIUS is set
  * or the graphics fail; random frame, start position by variant (spawnParam0).
  */
 void JuliusArenaPropCreate(struct EwramData_EntityData *entity)
@@ -1238,7 +1238,7 @@ u8 JuliusArenaProp_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 58D44 | Object 0x2F, state 0: appear once stateFlags bit 12 is set.
+ * @brief 58D44 | Object 0x2F, state 0: appear once STATE_JULIUS_ARENA is set.
  */
 void JuliusArenaProp_UpdateState(struct EwramData_EntityData *entity)
 {
@@ -1376,7 +1376,7 @@ u8 LeafSpawner_LoadGraphics(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 59034 | Object 0x30, state 0: once stateFlags bit 12 is set, spawn a
+ * @brief 59034 | Object 0x30, state 0: once STATE_JULIUS_ARENA is set, spawn a
  * leaf every 0x20..0x9F frames.
  */
 void LeafSpawner_UpdateState(struct EwramData_EntityData *entity)
@@ -1399,7 +1399,7 @@ void LeafSpawner_UpdateState(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 59090 | Object 0x31 create: deleted when bossEventFlags bit 2 is set or
+ * @brief 59090 | Object 0x31 create: deleted when BOSS_DEFEATED_JULIUS is set or
  * the graphics fail; position, animation and delay by variant (spawnParam0);
  * variants 0 and 2 get an affine slot.
  */
@@ -1445,7 +1445,7 @@ void JuliusArenaDebrisCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 591EC | Object 0x31, state 0: once stateFlags bit 12 is set, wait
+ * @brief 591EC | Object 0x31, state 0: once STATE_JULIUS_ARENA is set, wait
  * delay frames, then fall (variants 1, 3) or - variants 0, 2 - jump up
  * sideways with a dust effect and fall spinning (affine angle in angle,
  * spin speed up to 0x60); deleted after leaving the screen.
@@ -1922,7 +1922,7 @@ void SparkEmitterFlyingSpark_Update(struct EwramData_EntityData *entity)
 
 /**
  * @brief 59CE0 | Object 0x34 create (swinging platform): load the graphics
- * (delete the object when that fails), angle = 0x4000, swing
+ * (delete the object when that fails), angle = ANGLE_90, swing
  * acceleration accel = spawnParam1, start direction by variant, world
  * position in x/y; spawn its three parts.
  */
@@ -1942,7 +1942,7 @@ void PendulumPlatformCreate(struct EwramData_EntityData *entity)
     entity->animFrame = 3;
     entity->spriteLayer = 0x12;
     entity->state = 0;
-    entity->ext.pendulumPlatform.angle = 0x4000;
+    entity->ext.pendulumPlatform.angle = ANGLE_90;
     entity->ext.pendulumPlatform.accel = entity->spawnParam1;
     if (entity->spawnParam0 == 0)
     {
@@ -2005,7 +2005,7 @@ void PendulumPlatform_UpdateSwing(struct EwramData_EntityData *entity)
                     entity->ext.pendulumPlatform.speed = 0x100;
             }
             entity->ext.pendulumPlatform.angle += entity->ext.pendulumPlatform.speed;
-            if (entity->ext.pendulumPlatform.angle <= 0x4000)
+            if (entity->ext.pendulumPlatform.angle <= ANGLE_90)
                 break;
             entity->subState = PENDULUM_SWING_LEFT;
             break;
@@ -2096,7 +2096,7 @@ void PendulumPlatformPart_Update(struct EwramData_EntityData *entity)
     entity->ext.layerObject.y += entity->velY.whole;
     if (entity->subState == 0)
     {
-        targetX = Sin(pivot->ext.pendulumPlatform.angle + 0x4000);
+        targetX = Cos(pivot->ext.pendulumPlatform.angle);
         targetX = FixedMultiply(targetX, ((s8)entity->ext.pendulumPlatformPart.index * 15 << 17) + 0x100000);
         targetY = Sin(pivot->ext.pendulumPlatform.angle);
         targetY = FixedMultiply(targetY, ((s8)entity->ext.pendulumPlatformPart.index * 15 << 17) + 0x100000);

@@ -205,7 +205,7 @@ void SavePoint_UpdateOrbitLight(struct EwramData_EntityData *entity)
     {
     case 0:
         s = Sin(entity->ext.savePointLight.index << 13);
-        c = Sin((entity->ext.savePointLight.index << 13) + 0x4000);
+        c = Cos((entity->ext.savePointLight.index << 13));
         rad = entity->ext.savePointLight.radius;
         r = rad >> 16;
         s *= r;
@@ -231,7 +231,7 @@ void SavePoint_UpdateOrbitLight(struct EwramData_EntityData *entity)
         break;
     case 1:
         s = Sin((entity->ext.savePointLight.index << 13) + entity->ext.savePointLight.phase);
-        c = Sin((entity->ext.savePointLight.index << 13) + 0x4000 + entity->ext.savePointLight.phase);
+        c = Sin((entity->ext.savePointLight.index << 13) + ANGLE_90 + entity->ext.savePointLight.phase);
         r = SAVE_POINT_LIGHT_RADIUS_PX(entity);
         s *= r;
         c *= r;

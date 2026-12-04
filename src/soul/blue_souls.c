@@ -237,7 +237,7 @@ void BlueSoul_ReleaseActiveResources(struct EwramData_EntityData *entity)
  * frames (counter mpCounter) it costs 1 MP and ends at 0 MP; a hold-type soul
  * (info activationFlags bit 1 clear) ends when the guardian button is released, a
  * toggle-type one when it is pressed again after the first state; also ends
- * when stateFlags bit 0 is set without bit 8. Sets roomActive;
+ * when STATE_EVENT_RUNNING is set without STATE_DOOR_ACTIVE. Sets roomActive;
  * on ending calls BlueSoul_ReleaseActiveResources (same tests as BlueSoul_CheckEndCondition).
  *
  * @return 1 when the soul should end, else 0
@@ -654,7 +654,7 @@ static inline void LoadGfx(struct EwramData_EntityData *entity, u8 paletteSlot, 
  * sSkillBonePillarGfx / sSkillBonePillarPalette /
  * sSkillBonePillarProjectileSpriteSheet (slot 3), hidden,
  * Hit_SetTimerOverride(2, 15), skillBaseAttack/skillAttackAttributes = 0x14 /
- * 2, the player (playerState.player) to state 10 with animation 0x35. Sits 16
+ * 2, the player (playerState.player) to PLAYER_STATE_BLUE_SOUL with animation 0x35. Sits 16
  * px in front of and 28 px above the caster and every 5 frames throws a
  * SkillBonePillarProjectileUpdate bone (song 0x91 on throw 0 and 50 % on throw
  * 2 of 5) with speed 0x18000 + caster velX, deceleration 0x400 and vertical
@@ -867,7 +867,7 @@ void SkillGiantBatUse(struct EwramData_EntityData *entity)
         entity->timer--;
         player = PLAYER;
         a = (RandomNumberGenerator() & 0xFF) << 8;
-        s = Sin(a + 0x4000);
+        s = Cos(a);
         vx = s * 2;
         c = Sin(a);
         vy = c * 2;
@@ -1004,9 +1004,9 @@ void PlayerAfterimage_Update(struct EwramData_EntityData *entity)
 /**
  * @brief 2EFB0 | Devil / Manticore / Curly blue soul (transformation; ends via
  * BlueSoul_ShouldEnd, or BlueSoul_ReleaseActiveResources while the player has
- * airborne, attack, red soul, damage or low ceiling): follows the caster, keeps the player in state 9 and
+ * airborne, attack, red soul, damage or low ceiling): follows the caster, keeps the player in PLAYER_STATE_TRANSFORMATION_DASH and
  * SOUL_STATE_TRANSFORMED. State 0 stops the player and selects form
- * sBlueSoulInfo[equipped blue soul].unk_8 (player transformForm); when the player
+ * sBlueSoulInfo[equipped blue soul].effectValue (player transformForm); when the player
  * reaches step 3 the form's entity (sBlueSoulForms) is spawned, box 0x4430C0E8
  * in slot 6, skillBaseAttack/skillAttackAttributes from the form, its song
  * (0x19F if Player_IsBossTargetLowHp) and a white flash.
@@ -1074,7 +1074,7 @@ void Skill_Devil_Manticore_Curly_Use(struct EwramData_EntityData *entity)
 static inline void SpawnBubble(struct EwramData_EntityData *entity, s32 type)
 {
     s32 angle = (RandomNumberGenerator() & 0xFF) << 8;
-    s32 s = Sin(angle + 0x4000);
+    s32 s = Cos(angle);
     s32 vx = s * 2;
     s32 c = Sin(angle);
     s32 vy = c * 2;
@@ -1205,7 +1205,7 @@ void SkillSkyFishUse(struct EwramData_EntityData *entity)
  * sSkillShadowKnightSpriteSheet, an affine slot growing for 32 frames (x by
  * 0x1000, y by 0x800 up to 0x10000), box slot 6, Hit_SetTimerOverride(2, 60),
  * skillBaseAttack/skillAttackAttributes = 0x23 / 1, song 0x1A6. Then it
- * alternates animation 0 while the caster's weaponEntities[unk_50C] slot is
+ * alternates animation 0 while the caster's weaponEntities[weaponSlot] slot is
  * taken and animation 1 when that ends; always at the caster, facing the other
  * way (Anim_UpdateWithFrameAttackBox).
  */
@@ -1272,7 +1272,7 @@ void SkillShadowKnightUse(struct EwramData_EntityData *entity)
         }
         break;
     case SHADOW_KNIGHT_SKILL_STATE_ATTACK:
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             entity->state = SHADOW_KNIGHT_SKILL_STATE_FOLLOW;
             Anim_StartIndexed(entity, 1, 0, 1);
@@ -1333,7 +1333,7 @@ void SkillWitchGiantGhost_OnContact(struct EwramData_EntityData *entity, struct 
         angle = ArcTan2(dx, y - (entity->posY.part16.integer - 0x10) + RandomSigned(4));
         child->posX.part16.integer = x;
         child->posY.part16.integer = y;
-        child->velX.whole = Sin(angle + 0x4000) << 2;
+        child->velX.whole = Cos(angle) << 2;
         child->velY.whole = Sin(angle) << 2;
     }
     entity->palette = 4;
@@ -1537,7 +1537,7 @@ void SkillBuerOrbitUpdate(struct EwramData_EntityData *entity)
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->state++;
     case OBJ_STATE_ACTIVE:
-        x = RADIUS(parent) * Sin(SKILL_BUER_ANGLE(entity) + 0x4000);
+        x = RADIUS(parent) * Cos(SKILL_BUER_ANGLE(entity));
         y = RADIUS(parent) * Sin(SKILL_BUER_ANGLE(entity));
         entity->posX.whole = parent->posX.whole + x;
         entity->posY.whole = parent->posY.whole + y;
@@ -1703,7 +1703,7 @@ void SkillPersephoneUse(struct EwramData_EntityData *entity)
 static inline void SetVelocity(struct EwramData_EntityData *entity)
 {
     {
-        s32 s = Sin((s16)SKILL_DEATH_SICKLE_HEADING(entity) + 0x4000);
+        s32 s = Cos((s16)SKILL_DEATH_SICKLE_HEADING(entity));
         s32 r = entity->ext.skillDeathSickle.speed;
         entity->velX.whole = (s >> 8) * (r >> 8);
     }
@@ -1893,11 +1893,11 @@ void SkillCreakingSkullHitBoxUpdate(struct EwramData_EntityData *entity)
     else
         entity->spawnParam1 = 0x10;
     if (!parent->flipX)
-        angle = -0x8000 + SKILL_CREAKING_SKULL_ANGLE(parent);
+        angle = -ANGLE_180 + SKILL_CREAKING_SKULL_ANGLE(parent);
     else
         angle = -SKILL_CREAKING_SKULL_ANGLE(parent);
     radius = entity->spawnParam1;
-    entity->posX.whole = parent->posX.whole + radius * Sin((s16)angle + 0x4000);
+    entity->posX.whole = parent->posX.whole + radius * Cos((s16)angle);
     entity->posY.whole = parent->posY.whole + radius * Sin((s16)angle);
 }
 
@@ -1997,10 +1997,10 @@ void SkillCreakingSkullSegmentUpdate(struct EwramData_EntityData *entity)
     if (SKILL_CREAKING_SKULL_SEGMENT(entity) != 0)
     {
         radius = TO_PIXELS(sSkillCreakingSkullSegmentRadii[SKILL_CREAKING_SKULL_SEGMENT(entity)] * soul->ext.skillCreakingSkull.scale);
-        angle = -0x8000 + SKILL_CREAKING_SKULL_ANGLE(parent);
+        angle = -ANGLE_180 + SKILL_CREAKING_SKULL_ANGLE(parent);
         if (entity->flipX)
             angle = -SKILL_CREAKING_SKULL_ANGLE(parent);
-        entity->posX.whole = parent->posX.whole + radius * Sin((s16)angle + 0x4000);
+        entity->posX.whole = parent->posX.whole + radius * Cos((s16)angle);
         entity->posY.whole = parent->posY.whole + radius * Sin((s16)angle);
     }
     else
@@ -2279,7 +2279,7 @@ void SkillCatoblepasUse(struct EwramData_EntityData *entity)
  * from the caster, then flies towards its anchor point (Target_GetX /
  * Target_GetY - 40 px), circles it (sin/cos by timer) and now and then (1-2 in
  * 256) picks the nearest target (Player_GetSelectedOrNearestTarget) to attack
- * at a random height of 16-23 px above it; state 6 waits 16 frames and ends via
+ * at a random height of 16-23 px above it; IMP_SKILL_STATE_END waits 16 frames and ends via
  * BlueSoul_ReleaseActiveResources.
  */
 
@@ -2355,7 +2355,7 @@ void SkillImpUse(struct EwramData_EntityData *entity)
         dist = entity->timer << 8;
         entity->velX.whole = Sin(dist) / 4;
         dist = entity->timer << 9;
-        entity->velY.whole = Sin(dist + 0xC000) / 4;
+        entity->velY.whole = Sin(dist + ANGLE_270) / 4;
         EntityAccelerateAndMove(entity, 0x20000);
         if (Entity_DistanceToPoint(entity, x, y) > 0x300000)
             entity->state = IMP_SKILL_STATE_RETURN;
@@ -2566,7 +2566,7 @@ void SkillAlastorUse(struct EwramData_EntityData *entity)
         }
         entity->timer++;
         dist = entity->timer << 8;
-        entity->velY.whole = Sin(dist + 0x4000) / 4;
+        entity->velY.whole = Cos(dist) / 4;
         EntityDampVelocityX(entity, 0x40);
         EntityAccelerateAndMove(entity, 0x20000);
         if (Entity_DistanceToPoint(entity, x, y) > 0x300000)
@@ -2614,7 +2614,7 @@ void SkillAlastorUse(struct EwramData_EntityData *entity)
     if (entity->state == ALASTOR_SKILL_STATE_ATTACK)
     {
         u16 a = SKILL_ALASTOR_ANGLE(entity) - 0x4000;
-        s16 dx = FIXED_TO_INT(Sin((s16)a + 0x4000) << 4);
+        s16 dx = FIXED_TO_INT(Cos((s16)a) << 4);
         u16 dy = FIXED_TO_INT(Sin((s16)a) << 4);
         if (entity->flipX)
             dx = -dx;
@@ -2678,7 +2678,7 @@ void SkillGreatArmorUse(struct EwramData_EntityData *entity)
  * @brief 31ACC | Big Golem blue soul, same frame as SkillShadowKnightUse:
  * graphics sSkillBigGolemGfx / sSkillBigGolemPalette /
  * sSkillBigGolemSpriteSheet, skillBaseAttack/skillAttackAttributes = 0x1E / 0,
- * song 0x1A6; animation 1 while the caster's weaponEntities[unk_50C] slot is
+ * song 0x1A6; animation 1 while the caster's weaponEntities[weaponSlot] slot is
  * taken (song 0xC5 on frame 4), back to animation 0 when it ends; held 12 px
  * behind and 4 px above the caster.
  */
@@ -2747,7 +2747,7 @@ void SkillBigGolemUse(struct EwramData_EntityData *entity)
     case BIG_GOLEM_SKILL_STATE_ATTACK:
         if (entity->animStep == 4 && entity->animTimer == 0)
             PlaySong(0xC5);
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             entity->state = BIG_GOLEM_SKILL_STATE_FOLLOW;
             Anim_StartIndexed(entity, 0, 0, 1);

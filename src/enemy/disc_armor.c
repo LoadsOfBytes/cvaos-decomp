@@ -147,7 +147,7 @@ void DiscArmorRing_Update(struct EwramData_EntityData *entity)
         dist = 0x600000;
     dist /= 3;
     scale = dist / 32;
-    entity->ext.discArmorRing.stepX = Sin(entity->ext.discArmorRing.angle + 0x4000) << 5;
+    entity->ext.discArmorRing.stepX = Cos(entity->ext.discArmorRing.angle) << 5;
     y = Sin(entity->ext.discArmorRing.angle) << 5;
     entity->ext.discArmorRing.stepY = y;
     entity->ext.discArmorRing.stepX = (s32)entity->ext.discArmorRing.stepX / 0x10000 * scale;
@@ -229,7 +229,7 @@ static inline void SpawnSpark(struct EwramData_EntityData *entity, u8 type)
 /**
  * @brief Thrown disc update: fly out from the owner and back along its path
  * with the ring effect (DiscArmorRing_Update) and sparks, signal the owner
- * (unk_4F8 bit 1) when it returns.
+ * (bit 1 of its flags) when it returns.
  */
 void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
 {
@@ -298,7 +298,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
         entity->spriteLayer = 0x13;
         ring = Entity_CreateObject(DiscArmorRing_Update);
         entity->ext.discArmorDisc.ring = ring;
-        entity->ext.discArmorDisc.orbitAngle = 0x8000;
+        entity->ext.discArmorDisc.orbitAngle = ANGLE_180;
         {
 
             entity->ext.discArmorDisc.turn = 0x80;
@@ -338,7 +338,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
         }
         else
             entity->velY.whole = Sin(entity->ext.discArmorDisc.orbitAngle) * amp;
-        entity->velX.whole = amp * Sin(entity->ext.discArmorDisc.orbitAngle + 0x4000);
+        entity->velX.whole = amp * Cos(entity->ext.discArmorDisc.orbitAngle);
         entity->posX.whole = owner->ext.discArmorHand.x + entity->velX.whole;
         entity->posY.whole = owner->ext.discArmorHand.y + entity->velY.whole;
         xu = GetEntityRoomXPositionInteger(entity);
@@ -484,7 +484,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
             entity->ext.discArmorDisc.radius = 0x20000;
         amp = INT_TOWARD_ZERO(entity->ext.discArmorDisc.radius);
         entity->velY.whole = Sin(entity->ext.discArmorDisc.orbitAngle) * amp;
-        entity->velX.whole = amp * Sin(entity->ext.discArmorDisc.orbitAngle + 0x4000);
+        entity->velX.whole = amp * Cos(entity->ext.discArmorDisc.orbitAngle);
         entity->posX.whole = owner->ext.discArmorHand.x + entity->velX.whole;
         entity->posY.whole = owner->ext.discArmorHand.y + entity->velY.whole;
         amp = entity->ext.discArmorDisc.turn += -0x140;
@@ -624,7 +624,7 @@ void DiscArmor_UpdateWalk(struct EwramData_EntityData *entity)
  * starts animation 2 and sets flags = 1 and the hitbox-like pair
  * offsetX/offsetY = -20/-36.  State 1 spawns the disc DiscArmorDisc_Update at
  * animation frame 0x10C (owner set, same facing, attack * 1.25) and
- * switches to animation 3 / state 2 once flags bit 1 is set (by the disc).
+ * switches to animation 3 / DISC_ARMOR_STATE_DEATH once flags bit 1 is set (by the disc).
  * State 2 eases the pair back to -10/-16 and, when the animation reports
  * flag 4, clears flags and the states and faces the player again.
  */
@@ -664,7 +664,7 @@ void DiscArmor_UpdateThrow(struct EwramData_EntityData *entity)
             entity->ext.discArmorHand.offsetX++;
         if (entity->ext.discArmorHand.offsetY < -16)
             entity->ext.discArmorHand.offsetY++;
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             entity->ext.discArmor.flags = 0;
             entity->state = DISC_ARMOR_STATE_WALK;
@@ -724,7 +724,7 @@ s32 DiscArmor_UpdateDeath(struct EwramData_EntityData *entity)
             y += RandomSigned(4) << 16;
             Effect_SpawnShared(x, y, 16, 7);
         }
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
             return 1;
         break;
     }
@@ -784,7 +784,7 @@ void EnemyDiscArmorUpdate(struct EwramData_EntityData *entity)
 
 /**
  * @brief B2370 | Hit: Entity_FaceTarget in state DISC_ARMOR_STATE_WALK; when killed
- * (Enemy_TakeDamage), Enemy_DropRewards, palette into 0x53E bits 3-6 and state
+ * (Enemy_TakeDamage), Enemy_DropRewards, set palette and state
  * 2.
  */
 void DiscArmor_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)

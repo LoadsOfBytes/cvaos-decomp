@@ -626,8 +626,8 @@ void AltairFeather_SetPhase(struct EwramData_EntityData *entity, u8 phase)
 }
 
 /**
- * @brief C1E0C | Fleaman create: load the graphics, layer 0x14, state 1, hit
- * boxes; state 3 when bestiaryPreview is set. airborne = 1 when spawnParam0 and
+ * @brief C1E0C | Fleaman create: load the graphics, layer 0x14, FLEAMAN_STATE_MOVEMENT, hit
+ * boxes; FLEAMAN_STATE_PREVIEW when bestiaryPreview is set. airborne = 1 when spawnParam0 and
  * spawnParam1 both have all low bits set (then no Entity_SnapToGround),
  * collision callbacks Fleaman_DamagePlayerOnContact / Fleaman_OnHit.
  */

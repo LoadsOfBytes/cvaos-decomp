@@ -88,7 +88,7 @@ void AxeArmor_UpdateAttack(struct EwramData_EntityData *entity)
                 axe->stage = entity->stage;
             }
         }
-        if (!(entity->animFlags & 4))
+        if (!(entity->animFlags & ANIM_FLAG_FINISHED))
             break;
         if ((entity->flipX && (s8)Entity_GetTargetDirection(entity) == 1)
             || (!entity->flipX && (s8)Entity_GetTargetDirection(entity) == m1))
@@ -114,7 +114,7 @@ void AxeArmor_UpdateAttack(struct EwramData_EntityData *entity)
         if (frame > 6)
             speed = 0;
         Entity_Walk(entity, -speed, sAxeArmorWalkProfile, 0x14);
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
             entity->subState = 0;
         break;
     case AXE_ARMOR_ATTACK_END:
@@ -154,7 +154,7 @@ s32 AxeArmor_UpdateDeath(struct EwramData_EntityData *entity)
         entity->velY.whole += 0x12000;
         phase = entity->velX.whole;
         entity->velX.whole = phase + 0x5000;
-        if (entity->animFlags & 4)
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
             return 1;
         if ((u8)timer > 0x20)
             break;
@@ -186,7 +186,7 @@ s32 AxeArmor_UpdateDeath(struct EwramData_EntityData *entity)
 /**
  * @brief B12C4 | Axe Armor create: load the graphics (delete the enemy when
  * that fails), hit boxes, layer 0x13, sprite 0; state AXE_ARMOR_STATE_ANIM_ONLY when bestiaryPreview is
- * set, otherwise collision callbacks, boxes, one pixel lower, 0x53D bit 1 and
+ * set, otherwise collision callbacks, boxes, one pixel lower, scrollWithBg and
  * state AXE_ARMOR_STATE_WALKING.
  */
 void EnemyAxeArmorCreate(struct EwramData_EntityData *entity)
@@ -215,7 +215,7 @@ void EnemyAxeArmorCreate(struct EwramData_EntityData *entity)
 
 /**
  * @brief Face the target and apply damage; on death drop rewards, restore the
- * palette and enter state 2.
+ * palette and enter AXE_ARMOR_STATE_DEATH.
  */
 void AxeArmor_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hitData)
 {

@@ -1372,77 +1372,77 @@ void GolemSegment_Update(struct EwramData_EntityData *entity)
     {
         struct GolemPart *parts;
 
-        if (owner == NULL || owner->updateFunc == NULL
-            || owner->enemyId != entity->enemyId)
-            goto die;
-        parts = owner->ext.golem.parts;
-        entity->palette = owner->palette;
-        entity->flipX = owner->flipX;
-        entity->timer++;
-        entity->posX.whole = owner->posX.whole + parts[entity->ext.jointPart.index].offsetX;
-        entity->posY.whole = owner->posY.whole + parts[entity->ext.jointPart.index].offsetY;
-
-        if (entity->ext.jointPart.index == 0 || entity->ext.jointPart.index == 2 || entity->ext.jointPart.index == 7 || entity->ext.jointPart.index == 9)
+        if (owner != NULL && owner->updateFunc != NULL
+            && owner->enemyId == entity->enemyId)
         {
-            if (owner->state != GOLEM_STATE_MOVEMENT || owner->subState < GOLEM_MOVEMENT_STARTUP)
+            parts = owner->ext.golem.parts;
+            entity->palette = owner->palette;
+            entity->flipX = owner->flipX;
+            entity->timer++;
+            entity->posX.whole = owner->posX.whole + parts[entity->ext.jointPart.index].offsetX;
+            entity->posY.whole = owner->posY.whole + parts[entity->ext.jointPart.index].offsetY;
+
+            if (entity->ext.jointPart.index == 0 || entity->ext.jointPart.index == 2 || entity->ext.jointPart.index == 7 || entity->ext.jointPart.index == 9)
             {
-                dx = parts[entity->ext.jointPart.anchor].offsetX;
-                dx -= parts[entity->ext.jointPart.index].offsetX;
-                dy = parts[entity->ext.jointPart.anchor].offsetY;
-                dy -= parts[entity->ext.jointPart.index].offsetY;
-                ANGLE(entity) = ArcTan2(Q16_TO_INT(dx), Q16_TO_INT(dy)) - 0x4000;
+                if (owner->state != GOLEM_STATE_MOVEMENT || owner->subState < GOLEM_MOVEMENT_STARTUP)
+                {
+                    dx = parts[entity->ext.jointPart.anchor].offsetX;
+                    dx -= parts[entity->ext.jointPart.index].offsetX;
+                    dy = parts[entity->ext.jointPart.anchor].offsetY;
+                    dy -= parts[entity->ext.jointPart.index].offsetY;
+                    ANGLE(entity) = ArcTan2(Q16_TO_INT(dx), Q16_TO_INT(dy)) - 0x4000;
+                }
+                else
+                    /* This branch implies owner GOLEM_STATE_MOVEMENT; reuse that known zero. */
+                    ANGLE(entity) = 0;
+            }
+            else if (entity->ext.jointPart.index == 1 || entity->ext.jointPart.index == 3 || entity->ext.jointPart.index == 4 || entity->ext.jointPart.index == 5 || entity->ext.jointPart.index == 8 || entity->ext.jointPart.index == 10)
+                ANGLE(entity) = parts[entity->ext.jointPart.index].rotationAngle;
+            if (owner->state == GOLEM_STATE_DEATH)
+            {
+                s32 delay;
+                entity->state = GOLEM_SEGMENT_STATE_DEATH;
+                entity->subState = 0;
+                entity->ext.golemSegment.spin = (RandomNumberGenerator() & 0xFF) - 0x80;
+                entity->ext.golemSegment.fallAngle = ANGLE(entity);
+                entity->accelX.whole = 0;
+                entity->accelY.whole = 0x1000;
+                ANGLE(entity) = 0;
+                entity->velY.whole = 0;
+                delay = RandomNumberGenerator() & 3;
+                entity->timer = delay + 70;
+                if (entity->ext.jointPart.index == 3 || entity->ext.jointPart.index == 10)
+                    entity->timer = delay + 50;
+                else if (entity->ext.jointPart.index == 2 || entity->ext.jointPart.index == 9)
+                    entity->timer = delay + 60;
+                return;
+            }
+            if ((owner->ext.joint.hurtMask >> entity->ext.jointPart.index) & 1)
+            {
+                dx = Sin(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_180);
+                dy = Cos(parts[entity->ext.jointPart.index].rotationAngle);
+                if (entity->flipX)
+                    box.x = -(Q16_TO_INT(dx << 4) + 4);
+                else
+                    box.x = Q16_TO_INT(dx << 4) - 4;
+                box.y = Q16_TO_INT(dy << 4) - 4;
+                box.w = 8;
+                box.h = 8;
+                HitBox_SetAttack(entity, &box);
+                HitBox_SetBody(entity, &box);
+                entity->hit.flags &= ~HIT_NO_DAMAGE;
+                entity->hit.flags &= ~HIT_NO_ATTACK;
+                Hit_CheckWithPlayerSharedHistory(&result, entity, owner);
             }
             else
-                /* This branch implies owner GOLEM_STATE_MOVEMENT; reuse that known zero. */
-                ANGLE(entity) = 0;
-        }
-        else if (entity->ext.jointPart.index == 1 || entity->ext.jointPart.index == 3 || entity->ext.jointPart.index == 4 || entity->ext.jointPart.index == 5 || entity->ext.jointPart.index == 8 || entity->ext.jointPart.index == 10)
-            ANGLE(entity) = parts[entity->ext.jointPart.index].rotationAngle;
-        if (owner->state == GOLEM_STATE_DEATH)
-        {
-            s32 delay;
-            entity->state = GOLEM_SEGMENT_STATE_DEATH;
-            entity->subState = 0;
-            entity->ext.golemSegment.spin = (RandomNumberGenerator() & 0xFF) - 0x80;
-            entity->ext.golemSegment.fallAngle = ANGLE(entity);
-            entity->accelX.whole = 0;
-            entity->accelY.whole = 0x1000;
-            ANGLE(entity) = 0;
-            entity->velY.whole = 0;
-            delay = RandomNumberGenerator() & 3;
-            entity->timer = delay + 70;
-            if (entity->ext.jointPart.index == 3 || entity->ext.jointPart.index == 10)
-                entity->timer = delay + 50;
-            else if (entity->ext.jointPart.index == 2 || entity->ext.jointPart.index == 9)
-                entity->timer = delay + 60;
+            {
+                entity->hit.flags |= HIT_NO_DAMAGE;
+                entity->hit.flags |= HIT_NO_ATTACK;
+            }
+            if (HAS_AFFINE(entity->ext.jointPart.index))
+                ObjAffine_Set(ANGLE(entity), 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
             return;
         }
-        if ((owner->ext.joint.hurtMask >> entity->ext.jointPart.index) & 1)
-        {
-            dx = Sin(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_180);
-            dy = Cos(parts[entity->ext.jointPart.index].rotationAngle);
-            if (entity->flipX)
-                box.x = -(Q16_TO_INT(dx << 4) + 4);
-            else
-                box.x = Q16_TO_INT(dx << 4) - 4;
-            box.y = Q16_TO_INT(dy << 4) - 4;
-            box.w = 8;
-            box.h = 8;
-            HitBox_SetAttack(entity, &box);
-            HitBox_SetBody(entity, &box);
-            entity->hit.flags &= ~HIT_NO_DAMAGE;
-            entity->hit.flags &= ~HIT_NO_ATTACK;
-            Hit_CheckWithPlayerSharedHistory(&result, entity, owner);
-        }
-        else
-        {
-            entity->hit.flags |= HIT_NO_DAMAGE;
-            entity->hit.flags |= HIT_NO_ATTACK;
-        }
-        if (HAS_AFFINE(entity->ext.jointPart.index))
-            ObjAffine_Set(ANGLE(entity), 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
-        return;
-    die:
         if (HAS_AFFINE(entity->ext.jointPart.index))
             ObjAffine_Free(entity->affineIndex);
         EntityDelete(entity);

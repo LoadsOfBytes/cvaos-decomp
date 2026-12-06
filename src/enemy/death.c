@@ -263,14 +263,9 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
     {
     case DEATH_WEAPON_STATE_INIT:
     {
-        u16 slot;
-        if (!Entity_LoadGraphics(entity, sDeathGfx, sDeathPalette, 1, sDeathSpriteSheet))
-        {
-            EntityDelete(entity);
-            return;
-        }
-        slot = ObjAffine_Alloc(1);
-        if ((s16)slot < 0)
+        s32 slot;
+        if (!Entity_LoadGraphics(entity, sDeathGfx, sDeathPalette, 1, sDeathSpriteSheet)
+            || (s16)(slot = (u16)ObjAffine_Alloc(1)) < 0)
         {
             EntityDelete(entity);
             return;
@@ -313,7 +308,7 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
     case DEATH_WEAPON_STATE_ATTACH:
         entity->ext.deathWeapon.angle = (entity->timer << 10) + pose->angle;
         entity->posX.part16.integer = owner->posX.part16.integer + pose->dx;
-        { u16 v_ = owner->posY.part16.integer + pose->dy - entity->timer; register u16 *p_ asm("r3") = &entity->posY.part16.integer; *p_ = v_; } /* FAKEMATCH: pinned register */
+        entity->posY.part16.integer = owner->posY.part16.integer + pose->dy - entity->timer;
         if ((t = entity->timer) != 0)
             goto count;
         entity->state = DEATH_WEAPON_STATE_FOLLOW;
@@ -380,7 +375,10 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
         entity->ext.deathWeapon.angle += entity->ext.deathWeapon.spin;
         EntityAccelerateAndMove(entity, 0x20000);
         if ((t = entity->timer) != 0)
-            goto count;
+        {
+            entity->timer = t - 1;
+            break;
+        }
         zero = owner->posX.whole - entity->posX.whole;
         if (zero < 0)
             zero = entity->posX.whole - owner->posX.whole;
@@ -398,7 +396,7 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
         else
             entity->ext.deathWeapon.spin = entity->ext.deathWeapon.spin * 15 / 16;
         entity->posX.part16.integer = owner->posX.part16.integer;
-        { u16 v_ = owner->posY.part16.integer - 0x26; register u16 *p_ asm("r3") = &entity->posY.part16.integer; *p_ = v_; } /* FAKEMATCH: pinned register */
+        entity->posY.part16.integer = owner->posY.part16.integer - 0x26;
         if ((t = entity->timer) == 0)
         {
             entity->state = DEATH_WEAPON_STATE_FOLLOW;
@@ -437,21 +435,21 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
     }
     else
     {
-        owner = &gEwramData->entityData[entity->ext.deathWeapon.primaryIndex];
-        if (owner->state == DEATH_WEAPON_STATE_DELETE)
+        struct EwramData_EntityData *primary = &gEwramData->entityData[entity->ext.deathWeapon.primaryIndex];
+        if (primary->state == DEATH_WEAPON_STATE_DELETE)
         {
             ObjAffine_Free(entity->affineIndex);
             EntityDelete(entity);
             return;
         }
-        entity->hidden = owner->hidden;
-        entity->palette = owner->palette;
-        { u8 v_ = owner->spriteLayer; u8 *p_ = &entity->spriteLayer; zero = 0; *p_ = v_; }
-        entity->flipX = owner->flipX;
-        entity->posX.whole = owner->posX.whole;
-        entity->posY.whole = owner->posY.whole;
-        entity->ext.deathWeapon.angle = -ANGLE_180 + owner->ext.deathWeapon.angle;
-        ObjAffine_Set(entity->ext.deathWeapon.angle, 0x10000, 0x10000, entity->flipX, zero, entity->affineIndex);
+        entity->hidden = primary->hidden;
+        entity->palette = primary->palette;
+        entity->spriteLayer = primary->spriteLayer;
+        entity->flipX = primary->flipX;
+        entity->posX.whole = primary->posX.whole;
+        entity->posY.whole = primary->posY.whole;
+        entity->ext.deathWeapon.angle = -ANGLE_180 + primary->ext.deathWeapon.angle;
+        ObjAffine_Set(entity->ext.deathWeapon.angle, 0x10000, 0x10000, entity->flipX, 0, entity->affineIndex);
     }
     if (entity->hidden)
         return;
@@ -1118,14 +1116,15 @@ void DeathPillar_Update(struct EwramData_EntityData *entity)
             if (debris != NULL)
                 debris->velY.whole = -0x2000 - ((RandomNumberGenerator() & 0x1FF) << 8);
         }
-        if (entity->timer == 0)
-            goto destroy;
-        if (entity->timer >= 0xF && entity->timer <= 0x11)
-            Hit_CheckWithPlayer(&res, entity);
-        entity->timer--;
-        break;
+        if (entity->timer != 0)
+        {
+            if (entity->timer >= 0xF && entity->timer <= 0x11)
+                Hit_CheckWithPlayer(&res, entity);
+            entity->timer--;
+            break;
+        }
+        /* fallthrough */
     case DEATH_PILLAR_STATE_DELETE:
-    destroy:
         ObjAffine_Free(entity->affineIndex);
         EntityDelete(entity);
         return;

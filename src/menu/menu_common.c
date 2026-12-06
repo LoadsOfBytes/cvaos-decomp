@@ -452,34 +452,36 @@ loop:
         }
         { u8 *q = p + 2; c = Text12_PutChar(q[i]); }
         if (c == -1)
-            goto next;
-        switch (c & 0xFF)
-        {
-        case 6:
             i++;
-            line++;
+        else
+        {
+            switch (c & 0xFF)
             {
-                u32 t = x << 16;
-                u16 ny = y + line;
-                Text12_SetCursor(t >> 16, ny);
-            }
-            break;
-        case 0x13:
-            sub = Text_GetLocalizedEntry(arg + 0x38B);
-            i = 0;
-            break;
-        case 10:
-            if (sub == NULL)
-            {
-                running = 0;
+            case 6:
+                i++;
+                line++;
+                {
+                    u32 t = x << 16;
+                    u16 ny = y + line;
+                    Text12_SetCursor(t >> 16, ny);
+                }
+                break;
+            case 0x13:
+                sub = Text_GetLocalizedEntry(arg + 0x38B);
+                i = 0;
+                break;
+            case 10:
+                if (sub == NULL)
+                {
+                    running = 0;
+                    break;
+                }
+                sub = NULL;
+                i = pos;
+            default:
+                i++;
                 break;
             }
-            sub = NULL;
-            i = pos;
-        default:
-        next:
-            i++;
-            break;
         }
         if (sub != NULL)
             subPos = i;

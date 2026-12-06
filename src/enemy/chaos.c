@@ -2789,18 +2789,25 @@ void Chaos2_CreateSnake(struct EwramData_EntityData *core, s32 x, s32 y, s32 unu
 
 /* Pick a new waypoint 0-7 different from the current one: with probability
  * 1/3 per try one of the outer points 4-7, otherwise one of 0-3. */
-#define PICK(e, r, L)                                               \
-    do                                                              \
-    {                                                               \
-        while (RandomNumberGenerator() % 3 == 0)                    \
-        {                                                           \
-            r = (RandomNumberGenerator() & 3) + 4;                  \
-            if (e->ext.chaosSnake.point != r) { e->ext.chaosSnake.point = r; goto L; }            \
-        }                                                           \
-        r = RandomNumberGenerator() & 3;                            \
-    } while (e->ext.chaosSnake.point == r);                                        \
-    e->ext.chaosSnake.point = r;                                                   \
-    L:;
+static inline void Chaos2Snake_PickPoint(struct EwramData_EntityData *e)
+{
+    s32 r;
+
+    do
+    {
+        while (RandomNumberGenerator() % 3 == 0)
+        {
+            r = (RandomNumberGenerator() & 3) + 4;
+            if (e->ext.chaosSnake.point != r)
+            {
+                e->ext.chaosSnake.point = r;
+                return;
+            }
+        }
+        r = RandomNumberGenerator() & 3;
+    } while (e->ext.chaosSnake.point == r);
+    e->ext.chaosSnake.point = r;
+}
 
 /**
  * @brief Snake head update: move along its path, record the 120-entry position
@@ -3050,7 +3057,7 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                         e->hit.flags |= HIT_NO_ATTACK;
                         e->hit.flags |= HIT_NO_DAMAGE;
                         e->ext.chaosSnake.mode = 3;
-                        PICK(e, r, pk1);
+                        Chaos2Snake_PickPoint(e);
                     }
                     else if (e->ext.chaosSnake.mode == 3)
                     {
@@ -3068,7 +3075,7 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                             e->hit.flags &= ~HIT_NO_ATTACK;
                             e->hit.flags &= ~HIT_NO_DAMAGE;
                             e->ext.chaosSnake.mode = 1;
-                            PICK(e, r, pk2);
+                            Chaos2Snake_PickPoint(e);
                         }
                         else
                         {
@@ -3076,7 +3083,7 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                             e->hit.flags &= ~HIT_NO_ATTACK;
                             e->hit.flags &= ~HIT_NO_DAMAGE;
                             e->ext.chaosSnake.mode = 2;
-                            /* Same as PICK, written with gotos: the outer
+                            /* Same as Chaos2Snake_PickPoint, written with gotos: the outer
                              * retry must jump straight to the inner test so
                              * that cross-jumping keeps the outer compare. */
                             {

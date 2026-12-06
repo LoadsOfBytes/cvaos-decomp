@@ -2378,27 +2378,24 @@ void Skill_EvilButcher_Ripper_Use(struct EwramData_EntityData *entity)
                     if (entity->ext.redSoul.anchorTimer++ > 20)
                     {
                         entity->state = RIPPER_SKILL_STATE_END;
+                        break;
                     }
-                    else if ((target->hit.flags & HIT_NO_DAMAGE) || ((u16) entity->ext.redSoul.param == 0))
+                    if ((target->hit.flags & HIT_NO_DAMAGE) || ((u16) entity->ext.redSoul.param == 0))
                     {
                         entity->state = RIPPER_SKILL_STATE_END;
+                        break;
                     }
-                    else
+                    entity->timer -= 1;
+                    if (entity->timer == 0)
                     {
-                        entity->timer -= 1;
-                        if (entity->timer == 0)
-                        {
-                            entity->hit.flags |= HIT_NO_ATTACK;
-                            entity->state = RIPPER_SKILL_STATE_FADE;
-                            entity->timer = 15;
-                        }
-                        goto block_33;
+                        entity->hit.flags |= HIT_NO_ATTACK;
+                        entity->state = RIPPER_SKILL_STATE_FADE;
+                        entity->timer = 15;
                     }
                 }
                 else
                 {
                     entity->state = RIPPER_SKILL_STATE_END;
-                    goto block_33;
                 }
             }
             else
@@ -2439,13 +2436,12 @@ void Skill_EvilButcher_Ripper_Use(struct EwramData_EntityData *entity)
                     entity->velY.whole = -Q16(2);
                     entity->accelY.whole = Q16(0.125);
                 }
-block_33:
-                if ((EntityIsOutsideScreen(entity, 4) != 0) || !(entity->roomActive))
-                {
-                    entity->roomActive = 1;
-                    entity->hidden = 1;
-                    entity->state = RIPPER_SKILL_STATE_END;
-                }
+            }
+            if ((EntityIsOutsideScreen(entity, 4) != 0) || !(entity->roomActive))
+            {
+                entity->roomActive = 1;
+                entity->hidden = 1;
+                entity->state = RIPPER_SKILL_STATE_END;
             }
             break;
 

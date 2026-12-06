@@ -775,6 +775,23 @@ static inline void SoulTrade_ExchangeStatusInline(u8 status)
     Link_CopyReceivedBytes((u8 *)&gEwramData->soulTradePackets[1], 4);
 }
 
+/**
+ * @brief Count frames without the peer's answer (waitCounter, reset when it
+ * arrives); returns 0 once six frames have passed without it.
+ */
+static inline s32 SoulTrade_WaitForPeer(struct EwramData_EntityData *trade, s32 ready)
+{
+    if (!ready)
+    {
+        if (trade->ext.soulTrade.waitCounter >= 6)
+            return 0;
+        trade->ext.soulTrade.waitCounter += 1;
+        return 1;
+    }
+    trade->ext.soulTrade.waitCounter = 0;
+    return 1;
+}
+
 s32 GameModeSoulTradeMenu(void)
 {
     s32 result;
@@ -1092,24 +1109,12 @@ s32 GameModeSoulTradeMenu(void)
                 ready10 = 0;
             }
 
-            if (ready10 != 0)
-                goto lbl_8ca;
+            if (!SoulTrade_WaitForPeer(trade, ready10))
             {
-                if (trade->ext.soulTrade.waitCounter >= 6)
-                    goto lbl_8d0;
-                {
-                    trade->ext.soulTrade.waitCounter += 1;
-                    goto block_81;
-                }
-                lbl_8ca:
-                trade->ext.soulTrade.waitCounter = 0;
-                goto block_81;
-                lbl_8d0:
                 gEwramData->gameModeUpdateStage = 0x14;
                 gEwramData->gameModeSubStage = 0;
                 break;
             }
-    block_81:
             if (status == -1)
             {
                 gEwramData->gameModeUpdateStage = 9;
@@ -1149,24 +1154,12 @@ s32 GameModeSoulTradeMenu(void)
                 ready12 = 0;
             }
 
-            if (ready12 != 0)
-                goto lbl_a22;
+            if (!SoulTrade_WaitForPeer(trade, ready12))
             {
-                if (trade->ext.soulTrade.waitCounter >= 6)
-                    goto lbl_a28;
-                {
-                    trade->ext.soulTrade.waitCounter += 1;
-                    goto block_102;
-                }
-                lbl_a22:
-                trade->ext.soulTrade.waitCounter = 0;
-                goto block_102;
-                lbl_a28:
                 gEwramData->gameModeUpdateStage = 0x14;
                 gEwramData->gameModeSubStage = 0;
                 break;
             }
-    block_102:
             Entity_UpdateAll();
             if (gEwramData->inputData.repeatedInput & (KEY_LEFT | KEY_RIGHT))
             {
@@ -1393,24 +1386,12 @@ s32 GameModeSoulTradeMenu(void)
                 ready15 = 0;
             }
 
-            if (ready15 != 0)
-                goto lbl_fde;
+            if (!SoulTrade_WaitForPeer(trade, ready15))
             {
-                if (trade->ext.soulTrade.waitCounter >= 6)
-                    goto lbl_4e4;
-                {
-                    trade->ext.soulTrade.waitCounter += 1;
-                    goto block_186;
-                }
-                lbl_fde:
-                trade->ext.soulTrade.waitCounter = 0;
-                goto block_186;
-                lbl_4e4:
                 gEwramData->gameModeUpdateStage = 0x14;
                 gEwramData->gameModeSubStage = 0;
                 break;
             }
-    block_186:
             if (++gEwramData->gameModeSubStage > 0x10)
             {
                 gEwramData->gameModeUpdateStage = 0x10;

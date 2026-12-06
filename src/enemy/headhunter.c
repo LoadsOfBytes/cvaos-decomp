@@ -205,14 +205,62 @@ void EnemyHeadhunterUpdate(struct EwramData_EntityData *entity)
         Hit_CheckWithPlayer(results, entity);
 }
 
+/* Create the three transformation parts (kinds 2..0) at their fixed room
+ * positions; returns 0 when no object slot is free. */
+static inline s32 Headhunter_SpawnTransformationParts(struct EwramData_EntityData *entity, struct BgLayerState *camera)
+{
+    struct EwramData_EntityData *part;
+    s32 kind;
+
+    for (kind = 2; kind >= 0; kind--)
+    {
+        s32 graphics;
+        part = Entity_CreateObject(HeadhunterTransformationPart_Update);
+        if (part == NULL)
+            return 0;
+        part->spriteLayer = entity->spriteLayer + 1;
+        graphics = entity->ext.headhunter.graphics;
+        switch (kind)
+        {
+        case 0:
+            Sprite_Attach(part, sHeadhunterSpriteSheet, graphics, (s8)entity->ext.headhunter.palette0);
+            part->basePalette = entity->ext.headhunter.palette0;
+            Anim_Start(part, &sHeadhunterAnimScript0, 2, 1);
+            part->posX.part16.integer = 0xF0 - camera->xPos.part16.integer;
+            part->posY.part16.integer = 0x7C - camera->yPos.part16.integer;
+            break;
+        case 1:
+            Sprite_Attach(part, sHeadhunterSpriteSheet, graphics, (s8)entity->ext.headhunter.palette1);
+            part->basePalette = entity->ext.headhunter.palette1;
+            Anim_Start(part, &sHeadhunterAnimScript1, 2, 1);
+            part->posX.part16.integer = 0x110 - camera->xPos.part16.integer;
+            part->posY.part16.integer = 0x80 - camera->yPos.part16.integer;
+            break;
+        case 2:
+            Sprite_Attach(part, sHeadhunterSpriteSheet, graphics, (s8)entity->ext.headhunter.palette2);
+            part->basePalette = entity->ext.headhunter.palette2;
+            Anim_Start(part, &sHeadhunterAnimScript2, 2, 1);
+            part->posX.part16.integer = 0x100 - camera->xPos.part16.integer;
+            part->posY.part16.integer = 0x60 - camera->yPos.part16.integer;
+            break;
+        }
+        part->enemyId = entity->enemyId;
+        part->scrollWithBg = 1;
+        part->drawFunc = Sprite_DrawEntity;
+        part->flipX = entity->flipX;
+        ENTITY_OWNER(part) = entity;
+        KIND(part) = kind;
+        Anim_Update(part);
+    }
+    return 1;
+}
+
 /* Create the Headhunter (unless already defeated) with its three
  * transformation parts (HeadhunterTransformationPart_Update, kinds 2..0) at fixed room positions;
  * after the fight (bestiaryPreview) only the final defeated form is shown. */
 void EnemyHeadhunterCreate(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
-    struct EwramData_EntityData *part;
-    s32 kind;
     if (entity->spawnParam0 == 0 || gEwramData->gameState.bossRushMode != 0
         || !(gEwramData->gameState.bossEventFlags & BOSS_DEFEATED_HEADHUNTER))
     {
@@ -235,58 +283,21 @@ void EnemyHeadhunterCreate(struct EwramData_EntityData *entity)
                 Hit_Enable(entity, 8, Headhunter_DamagePlayerOnContact, Headhunter_OnHit);
             Entity_UpdateBoxes(entity);
             Entity_SnapToGround(entity);
-            for (kind = 2; kind >= 0; kind--)
+            if (Headhunter_SpawnTransformationParts(entity, camera))
             {
-                s32 graphics;
-                part = Entity_CreateObject(HeadhunterTransformationPart_Update);
-                if (part == NULL) goto delete;
-                part->spriteLayer = entity->spriteLayer + 1;
-                graphics = entity->ext.headhunter.graphics;
-                switch (kind)
-                {
-                case 0:
-                    Sprite_Attach(part, sHeadhunterSpriteSheet, graphics, (s8)entity->ext.headhunter.palette0);
-                    part->basePalette = entity->ext.headhunter.palette0;
-                    Anim_Start(part, &sHeadhunterAnimScript0, 2, 1);
-                    part->posX.part16.integer = 0xF0 - camera->xPos.part16.integer;
-                    part->posY.part16.integer = 0x7C - camera->yPos.part16.integer;
-                    break;
-                case 1:
-                    Sprite_Attach(part, sHeadhunterSpriteSheet, graphics, (s8)entity->ext.headhunter.palette1);
-                    part->basePalette = entity->ext.headhunter.palette1;
-                    Anim_Start(part, &sHeadhunterAnimScript1, 2, 1);
-                    part->posX.part16.integer = 0x110 - camera->xPos.part16.integer;
-                    part->posY.part16.integer = 0x80 - camera->yPos.part16.integer;
-                    break;
-                case 2:
-                    Sprite_Attach(part, sHeadhunterSpriteSheet, graphics, (s8)entity->ext.headhunter.palette2);
-                    part->basePalette = entity->ext.headhunter.palette2;
-                    Anim_Start(part, &sHeadhunterAnimScript2, 2, 1);
-                    part->posX.part16.integer = 0x100 - camera->xPos.part16.integer;
-                    part->posY.part16.integer = 0x60 - camera->yPos.part16.integer;
-                    break;
-                }
-                part->enemyId = entity->enemyId;
-                part->scrollWithBg = 1;
-                part->drawFunc = Sprite_DrawEntity;
-                part->flipX = entity->flipX;
-                ENTITY_OWNER(part) = entity;
-                KIND(part) = kind;
-                Anim_Update(part);
+                entity->state = HEADHUNTER_STATE_MOVEMENT;
+                Anim_StartIndexed(entity, 0x17, 2, 1);
+                Anim_Update(entity);
+                Player_SetSelectedTarget(entity);
+                { register u32 *flags asm("r2") = &gEwramData->gameState.stateFlags; /* FAKEMATCH: pinned register */
+                  u32 value = *flags;
+                  value |= 2;
+                  *flags = value; }
+                Music_SetCurrent(MUS_CONFRONTATION);
+                return;
             }
-            entity->state = HEADHUNTER_STATE_MOVEMENT;
-            Anim_StartIndexed(entity, 0x17, 2, 1);
-            Anim_Update(entity);
-            Player_SetSelectedTarget(entity);
-            { register u32 *flags asm("r2") = &gEwramData->gameState.stateFlags; /* FAKEMATCH: pinned register */
-              u32 value = *flags;
-              value |= 2;
-              *flags = value; }
-            Music_SetCurrent(MUS_CONFRONTATION);
-            return;
         }
     }
-delete:
     EntityDelete(entity);
 }
 

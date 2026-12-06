@@ -2392,6 +2392,83 @@ static inline const struct PlayerBodyBox *GetSlideBox(void)
 }
 
 /**
+ * @brief Grounded movement animations (crouch, walk, turn, look up) and the
+ * crouch release; holding up long enough switches to the look-up pose and
+ * skips the rest.
+ */
+static inline void Soma_UpdateGroundAnim(struct EwramData_EntityData *entity, s32 speed)
+{
+    if (FLAGS(entity) & PLAYER_ACTION_ON_GROUND)
+    {
+        entity->timer++;
+        if (!(FLAGS(entity) & (PLAYER_ACTION_ANY_AIR | PLAYER_ACTION_BACKDASHING)))
+        {
+            if ((HELD & KEY_DOWN) || (FLAGS(entity) & PLAYER_ACTION_LOW_CEILING)
+                || (gEwramData->playerStatus.inputOverrides & INPUT_OVERRIDE_DOWN))
+            {
+                if (!(FLAGS(entity) & PLAYER_ACTION_CROUCHING))
+                {
+                    FLAGS(entity) = (FLAGS(entity) | PLAYER_ACTION_CROUCHING) & ~PLAYER_ACTION_BACKDASHING;
+                    SetPlayerBox(entity, 9, sSomaCrouchBodyBoxes);
+                }
+                if (REQ(entity) == 0xFF)
+                    SetPlayerAnimBox(entity, 2, sSomaCrouchBodyBoxes, 1);
+            }
+            else if (HELD & (KEY_RIGHT | KEY_LEFT))
+            {
+                if (!(FLAGS(entity) & PLAYER_ACTION_BACKDASHING) && REQ(entity) != 0x18)
+                {
+                    if (!(gEwramData->playerStatus.soulStateFlags & SOUL_STATE_DASH))
+                    {
+
+                        if (entity->animScriptIndex != 1 && entity->animScriptIndex != 0x1A && entity->animScriptIndex != 0x18)
+                            SetPlayerAnimBox(entity, 0x1A, sSomaStandingBodyBox, 0);
+                        if (FLAGS(entity) & PLAYER_ACTION_ANIM_FINISHED)
+                            SetPlayerAnimBox(entity, 1, sSomaStandingBodyBox, 1);
+                    }
+                    else
+                        SetPlayerAnimBox(entity, 3, sSomaStandingBodyBox, 1);
+                }
+            }
+            else
+            {
+                if (!(FLAGS(entity) & PLAYER_ACTION_CROUCHING) && (HELD & KEY_UP))
+                {
+                    if (entity->ext.player.upHoldTimer < 4)
+                        entity->ext.player.upHoldTimer++;
+                    else
+                    {
+                        SetPlayerAnimBox(entity, 0x17, sSomaStandingBodyBox, 0);
+                        return;
+                    }
+                }
+                else
+                    entity->ext.player.upHoldTimer = 0;
+                if (!(FLAGS(entity) & PLAYER_ACTION_BACKDASHING))
+                {
+                    u8 anim = entity->animScriptIndex;
+
+                    if (anim != 0x1A && anim != 0 && anim != 0x18 && speed > 0xFFFF)
+                        SetPlayerBox(entity, 0x19, sSomaStandingBodyBox);
+                }
+                if (REQ(entity) == 0xFF || entity->animScriptIndex == 0x1A)
+                {
+                    FLAGS(entity) &= ~PLAYER_ACTION_BACKDASHING;
+                    SetPlayerAnimBox(entity, 0, sSomaStandingBodyBox, 1);
+                }
+            }
+            if ((FLAGS(entity) & (PLAYER_ACTION_CROUCHING | PLAYER_ACTION_LOW_CEILING)) == PLAYER_ACTION_CROUCHING
+                && !(gEwramData->playerStatus.inputOverrides & INPUT_OVERRIDE_DOWN)
+                && !(HELD & KEY_DOWN))
+            {
+                FLAGS(entity) &= ~PLAYER_ACTION_CROUCHING;
+                SetPlayerBox(entity, 0xA, sSomaStandingBodyBox);
+            }
+        }
+    }
+}
+
+/**
  * @brief Character-0 main entity update: process damage reactions,
  * world collision, input/state dispatch, animation and tracked hit
  * state. Entry 0 of sPlayerUpdateFuncs; retain all compiler constraints.
@@ -2683,75 +2760,7 @@ void Soma_Update(struct EwramData_EntityData *entity)
                 entity->accelX.whole = (entity->velX.whole < 0) ? 0x2800 : -0x2800;
             }
             ApplyAccelX(entity);
-            if (FLAGS(entity) & PLAYER_ACTION_ON_GROUND)
-            {
-                entity->timer++;
-                if (!(FLAGS(entity) & (PLAYER_ACTION_ANY_AIR | PLAYER_ACTION_BACKDASHING)))
-                {
-                    if ((HELD & KEY_DOWN) || (FLAGS(entity) & PLAYER_ACTION_LOW_CEILING)
-                        || (gEwramData->playerStatus.inputOverrides & INPUT_OVERRIDE_DOWN))
-                    {
-                        if (!(FLAGS(entity) & PLAYER_ACTION_CROUCHING))
-                        {
-                            FLAGS(entity) = (FLAGS(entity) | PLAYER_ACTION_CROUCHING) & ~PLAYER_ACTION_BACKDASHING;
-                            SetPlayerBox(entity, 9, sSomaCrouchBodyBoxes);
-                        }
-                        if (REQ(entity) == 0xFF)
-                            SetPlayerAnimBox(entity, 2, sSomaCrouchBodyBoxes, 1);
-                    }
-                    else if (HELD & (KEY_RIGHT | KEY_LEFT))
-                    {
-                        if (!(FLAGS(entity) & PLAYER_ACTION_BACKDASHING) && REQ(entity) != 0x18)
-                        {
-                            if (!(gEwramData->playerStatus.soulStateFlags & SOUL_STATE_DASH))
-                            {
-
-                                if (entity->animScriptIndex != 1 && entity->animScriptIndex != 0x1A && entity->animScriptIndex != 0x18)
-                                    SetPlayerAnimBox(entity, 0x1A, sSomaStandingBodyBox, 0);
-                                if (FLAGS(entity) & PLAYER_ACTION_ANIM_FINISHED)
-                                    SetPlayerAnimBox(entity, 1, sSomaStandingBodyBox, 1);
-                            }
-                            else
-                                SetPlayerAnimBox(entity, 3, sSomaStandingBodyBox, 1);
-                        }
-                    }
-                    else
-                    {
-                        if (!(FLAGS(entity) & PLAYER_ACTION_CROUCHING) && (HELD & KEY_UP))
-                        {
-                            if (entity->ext.player.upHoldTimer < 4)
-                                entity->ext.player.upHoldTimer++;
-                            else
-                            {
-                                SetPlayerAnimBox(entity, 0x17, sSomaStandingBodyBox, 0);
-                                goto ground_actions;
-                            }
-                        }
-                        else
-                            entity->ext.player.upHoldTimer = 0;
-                        if (!(FLAGS(entity) & PLAYER_ACTION_BACKDASHING))
-                        {
-                            u8 anim = entity->animScriptIndex;
-
-                            if (anim != 0x1A && anim != 0 && anim != 0x18 && speed > 0xFFFF)
-                                SetPlayerBox(entity, 0x19, sSomaStandingBodyBox);
-                        }
-                        if (REQ(entity) == 0xFF || entity->animScriptIndex == 0x1A)
-                        {
-                            FLAGS(entity) &= ~PLAYER_ACTION_BACKDASHING;
-                            SetPlayerAnimBox(entity, 0, sSomaStandingBodyBox, 1);
-                        }
-                    }
-                    if ((FLAGS(entity) & (PLAYER_ACTION_CROUCHING | PLAYER_ACTION_LOW_CEILING)) == PLAYER_ACTION_CROUCHING
-                        && !(gEwramData->playerStatus.inputOverrides & INPUT_OVERRIDE_DOWN)
-                        && !(HELD & KEY_DOWN))
-                    {
-                        FLAGS(entity) &= ~PLAYER_ACTION_CROUCHING;
-                        SetPlayerBox(entity, 0xA, sSomaStandingBodyBox);
-                    }
-                }
-            }
-        ground_actions:
+            Soma_UpdateGroundAnim(entity, speed);
             if ((HELD & KEY_UP) && (NEW & gEwramData->playerStatus.attackButton)
                 && !(FLAGS(entity) & (PLAYER_ACTION_AIR_ATTACK | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_CROUCHING)))
                 Soma_CastEquippedRedSoul(entity, 0);

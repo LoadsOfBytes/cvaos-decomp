@@ -2885,11 +2885,12 @@ void BossDefeat_EmitSweepParticlesUnused(struct EwramData_EntityData *entity)
         break;
     case 3:
         timer = entity->timer;
-        if (timer == 0) goto finished;
-    tick:
-        entity->timer = timer - 1;
-        break;
-    finished:
+        if (timer != 0)
+        {
+        tick:
+            entity->timer = timer - 1;
+            break;
+        }
         BossDefeat_RestoreEffectTiles();
         EntityDelete(entity);
         return;

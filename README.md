@@ -2,8 +2,8 @@
 
 ![Matching](https://img.shields.io/badge/Matching-byte%20for%20byte%2C%20100%25%20of%20functions%20in%20C-brightgreen)
 ![Naming](https://img.shields.io/badge/Naming-functions%2099.9%25%20descriptive%20%C2%B7%20fields%2097.4%25-green)
-![Clean C](https://img.shields.io/badge/Clean%20C-97.7%25%20of%20functions%20(under%20review)-yellowgreen)
-![FAKEMATCH](https://img.shields.io/badge/FAKEMATCH-95%20lines-orange)
+![Clean C](https://img.shields.io/badge/Clean%20C-97.8%25%20of%20functions%20(under%20review)-yellowgreen)
+![FAKEMATCH](https://img.shields.io/badge/FAKEMATCH-93%20lines-orange)
 
 The complete game code of *Castlevania: Aria of Sorrow* (Game Boy Advance, USA) as
 readable C source. Compiled with `agbcc`, the GCC 2.95-era compiler used by GBA
@@ -20,7 +20,7 @@ decompilation projects, it rebuilds the original ROM **byte for byte**.
 
 ## Status
 
-Measured on 2026-12-06 from the build output and source scans.
+Measured on 2026-12-07 from the build output and source scans.
 
 | Area | Progress |
 |---|---|
@@ -32,8 +32,8 @@ Measured on 2026-12-06 from the build output and source scans.
 | Local variables and parameters named | ✅ 100 % (15,125) |
 | Structure fields named | 🔄 97.4 % (3,171 / 3,254) |
 | Hard-coded ROM and RAM addresses | ✅ none |
-| Functions free of compiler tricks and `goto` | 🔄 97.7 %, **under review** – a stricter scan that also counts unlabelled workarounds gives about 93.7 % (see [STATUS.md](STATUS.md#known-limitations)) |
-| Compiler tricks left (`FAKEMATCH`) | 🔄 95 lines in 36 of 179 C files |
+| Functions free of compiler tricks and `goto` | 🔄 97.8 %, **under review** – a stricter scan that also counts unlabelled workarounds gives about 93.8 % (see [STATUS.md](STATUS.md#known-limitations)) |
+| Compiler tricks left (`FAKEMATCH`) | 🔄 93 lines in 35 of 179 C files |
 
 Details, known limitations and planned work: **[STATUS.md](STATUS.md)**.
 

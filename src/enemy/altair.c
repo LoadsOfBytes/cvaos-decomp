@@ -435,7 +435,6 @@ void AltairFeather_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *parent = entity->ext.altairFeather.owner;
     s32 phase;
-    register u32 limit asm("r0"); /* FAKEMATCH: pinned register */
     switch (entity->state)
     {
     case 0:
@@ -490,10 +489,11 @@ void AltairFeather_Update(struct EwramData_EntityData *entity)
             phase = value << 16;
         }
         if (phase < 0)
-            limit = 0x9FFF0000;
-        else
-            limit = 0x1FFF0000;
-        if ((u32)phase > limit)
+        {
+            if ((u32)phase > 0x9FFF0000)
+                entity->state++;
+        }
+        else if ((u32)phase > 0x1FFF0000)
             entity->state++;
         break;
     case 3:

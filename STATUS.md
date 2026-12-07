@@ -5,7 +5,7 @@ Full progress numbers, known limitations and planned work. For an overview see t
 
 ## Progress
 
-Measured on 2026-12-06 from the build output and source scans.
+Measured on 2026-12-07 from the build output and source scans.
 
 | Step | Progress |
 |---|---|
@@ -20,14 +20,14 @@ Measured on 2026-12-06 from the build output and source scans.
 | Entity work area as typed structures | 🔄 372 per-type structures; 3 lines (a word read, an unreferenced helper and the view that runs past the work area) and 3 macros still use the raw offset view |
 | Source files grouped into modules | 🔄 **96 %** – the 1,701 ROM-address files (`code_XXXXXXXX.c`) are 170 named files: 163 complete modules and 7 small files still split off only for build reasons (see *File layout*); no `code_XXXXXXXX` name left |
 | Declarations in headers | 🔄 each module's functions used by other files are declared in `include/<module>.h`; no implicit declarations; calls compiled without a prototype in the original use a declared `...Wide` alias (28 functions); functions whose code returns a halfword are declared with that result type (`Entity_GetTargetDistanceX` / `Y`, `Hit_CheckWithPlayer` …, 67 caller casts removed); 3 more aliases declare the real narrower type for the callers that used it (`Target_GetPixelXShort` / `YShort`, `Witch_SpawnOrbitParticlesSigned`); 12 functions keep caller-specific prototypes (17 local declarations); file-internal forward declarations in one block at the top of each file; ROM data declared in `include/data/` (18 tables still local; see *Known limitations*) |
-| Code cleanup | 🔄 entity callbacks typed (`EntityFunc`), file-local entity accessor macros (`#define SPEED(e) …`) replaced by the structure fields they alias (303 → 92; fields that were read through a cast now have that type; the rest name a reused generic field, such as `velX` holding an angle, or wrap a test or statement), duplicated local structures (hit boxes, OAM entry, matrix) moved to headers, comments reviewed (one doc comment per function, notes about the decompilation process removed, `TODO` 126 → 24 open questions about types), duplicated `static inline` helpers merged into shared headers, `goto` rewritten as structured `if`/`else`, `switch`, `while` or direct `return` where the compiler output stays identical (627 → 76); 97.7 % of functions use neither compiler tricks nor matching-only constructs such as `goto` (76 `goto` left; the number is under review, see *Known limitations*); constants kept in a local variable only to steer the compiler replaced by literals, small inline functions or the calculation they came from (349 → 151); shift-based sign tricks (`(x << 16) >> 16`, `(x << 16) < 0`) rewritten as casts where the output stays identical (51 → 10) |
+| Code cleanup | 🔄 entity callbacks typed (`EntityFunc`), file-local entity accessor macros (`#define SPEED(e) …`) replaced by the structure fields they alias (303 → 92; fields that were read through a cast now have that type; the rest name a reused generic field, such as `velX` holding an angle, or wrap a test or statement), duplicated local structures (hit boxes, OAM entry, matrix) moved to headers, comments reviewed (one doc comment per function, notes about the decompilation process removed, `TODO` 126 → 24 open questions about types), duplicated `static inline` helpers merged into shared headers, `goto` rewritten as structured `if`/`else`, `switch`, `while` or direct `return` where the compiler output stays identical (627 → 76); 97.8 % of functions use neither compiler tricks nor matching-only constructs such as `goto` (76 `goto` left; the number is under review, see *Known limitations*); constants kept in a local variable only to steer the compiler replaced by literals, small inline functions or the calculation they came from (349 → 151); shift-based sign tricks (`(x << 16) >> 16`, `(x << 16) < 0`) rewritten as casts where the output stays identical (51 → 10) |
 | Hard-coded addresses | ✅ none for ROM data and RAM variables – every table, graphics, palette, map and room used from C is referenced by a symbol (223 data labels added), all of them with descriptive names (no `sUnk_…` left; tables that only exist as unused data are named `…Unused…`); VRAM tilemap blocks and OBJ tiles are written as `BG_SCREEN_ADDR(n)` / `VRAM_OBJ` (integer forms `BG_SCREEN_ADDR_INT(n)`, `VRAM_ADDR + offset` where the code computes on integers) |
 | Magic numbers as named constants | ✅ story and conversation flags (`FLAG_MET_GRAHAM` …), all runtime state bits (`STATE_BOSS_FIGHT` …) and defeated-boss bits (`BOSS_DEFEATED_DEATH` …), hit flags (`HIT_NO_DAMAGE` …), player action, action lock and soul state bits (`PLAYER_ACTION_AIRBORNE`, `ACTION_LOCK_WALK`, `SOUL_STATE_BAT_FORM` …), the 113 enemy numbers (`ENEMY_ID_IRON_GOLEM` …), button masks, hit boxes (`HITBOX(x, y, w, h)`), entity slot ranges (`ENTITY_SLOT_EFFECT_FIRST` …), music tracks and audio commands, the states of 81 entities (`MANTICORE_STATE_WALK` …) and 19 sound effects whose role is the same at every call site (`SE_MENU_CURSOR`, `SE_DOOR` …); about 277 other sound effects keep their number (naming them needs listening) |
-| Removing compiler tricks (`FAKEMATCH`) | 🔄 95 lines left in 36 of 179 C files (272 → 95): most turned out to have a natural cause that plain C reproduces – division instead of a shift, dead stores, branch tails duplicated in the source and merged by the compiler, small inline helpers, the type of a local variable, one variable reused in several blocks of a function (see Known limitations for the rest) |
+| Removing compiler tricks (`FAKEMATCH`) | 🔄 93 lines left in 35 of 179 C files (272 → 93): most turned out to have a natural cause that plain C reproduces – division instead of a shift, dead stores, branch tails duplicated in the source and merged by the compiler, small inline helpers, the type of a local variable, one variable reused in several blocks of a function (see Known limitations for the rest) |
 
 ## Known limitations
 
-- **`FAKEMATCH`** – 95 lines force the compiler's output (`register ... asm("rN")`
+- **`FAKEMATCH`** – 93 lines force the compiler's output (`register ... asm("rN")`
   pins, empty `asm("")`, one-shot `do { } while (0)`). The original code did not
   contain them; each is marked `/* FAKEMATCH: reason */`. Many earlier ones turned
   out to have an ordinary cause in the source (a division instead of a shift, a
@@ -39,12 +39,12 @@ Measured on 2026-12-06 from the build output and source scans.
   large functions (removing one shifts registers in the whole function),
   (b) CSE/combine decisions for which no plain C form has been found yet, and
   (c) two registers swapped by the local allocator in a small block.
-- **Clean-function number** – the 97.7 % counts labelled tricks (`FAKEMATCH`), `goto`
+- **Clean-function number** – the 97.8 % counts labelled tricks (`FAKEMATCH`), `goto`
   and a fixed list of known patterns. It is still being reviewed: a stricter scan that
   also counts unlabelled shapes which are valid C but were probably not written that
   way (a constant or a pointer to the entity's own field kept in a local variable,
   a field read through a cast, an expression that only moves an instruction) finds
-  some in about 6.3 % of the functions, so the strict figure is about 93.7 %
+  some in about 6.2 % of the functions, so the strict figure is about 93.8 %
   (about 90 % in the previous version). The scan
   overcounts (some of these shapes are ordinary C) and is meant as a lower bound.
   Constants in local variables went from 349 to 151 (113 functions): the causes found

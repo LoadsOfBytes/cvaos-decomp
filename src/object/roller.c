@@ -56,7 +56,7 @@ enum {
  */
 s32 Roller_MoveOnTerrain(struct EwramData_EntityData *entity, s32 mode)
 {
-    s16 x, y, off, d, dx; s32 d2;
+    s16 x, y, off, d, dx;
 
     off = 0;
     entity->posX.whole += entity->velX.whole;
@@ -69,13 +69,18 @@ s32 Roller_MoveOnTerrain(struct EwramData_EntityData *entity, s32 mode)
         off = 8;
     d = Collision_GetPushUpFiltered(x, y + off, mode);
     if (d != 0)
-        do { entity->posY.whole += (d + off) << 16; } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
+        entity->posY.whole += (d + off) << 16;
     dx = 8;
     if (entity->velX.whole < 0)
         dx = -dx;
-    d2 = Collision_GetPushUpFiltered(x + dx, y + off, mode);
-    if (d2 != 0)
-        { s32 angle = ArcTan2(dx, off + d2); Angle_TurnTowards(&entity->ext.roller.angle, 0x80, angle); }
+    y = Collision_GetPushUpFiltered(x + dx, y + off, mode);
+    if (y != 0)
+    {
+        s32 angle;
+        y = off + y;
+        angle = ArcTan2(dx, y);
+        Angle_TurnTowards(&entity->ext.roller.angle, 0x80, angle);
+    }
     return d;
 }
 

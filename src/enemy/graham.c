@@ -2238,36 +2238,34 @@ s32 Graham_SpawnSpreadProjectiles(struct EwramData_EntityData *entity)
     s32 i;
 
     i = 0;
-    p = parts;
     while (i < 3)
     {
-        *p = Entity_CreateObject(GrahamSpreadProjectile_Update);
-        if (*p == NULL)
+        parts[i] = Entity_CreateObject(GrahamSpreadProjectile_Update);
+        if (parts[i] == NULL)
         {
             ok = 0;
             break;
         }
-        if (!Entity_LoadGraphics(*p, gfx1, gfx2, 4, gfx3))
+        if (!Entity_LoadGraphics(parts[i], gfx1, gfx2, 4, gfx3))
         {
             ok = 0;
-            goto fail;
+            break;
         }
-        ENTITY_PARENT_INDEX((*p)) = ENTITY_INDEX(entity);
-        (*p)->spriteLayer = entity->spriteLayer - 1;
-        (*p)->flipX = 1 - entity->flipX;
-        (*p)->posX.whole = entity->posX.whole;
-        (*p)->posY.whole = entity->posY.whole - 0x200000;
-        (*p)->scrollWithBg = 1;
-        (*p)->attack = 0x46;
-        (*p)->ext.grahamSpread.index = i;
-        Anim_StartIndexed(*p, 8, 0, 1);
-        Anim_Update(*p);
-        Entity_EnableBoxes(*p++, GrahamSpreadProjectile_DamagePlayerOnContact, GrahamSpreadProjectile_OnHit);
+        ENTITY_PARENT_INDEX(parts[i]) = ENTITY_INDEX(entity);
+        parts[i]->spriteLayer = entity->spriteLayer - 1;
+        parts[i]->flipX = 1 - entity->flipX;
+        parts[i]->posX.whole = entity->posX.whole;
+        parts[i]->posY.whole = entity->posY.whole - 0x200000;
+        parts[i]->scrollWithBg = 1;
+        parts[i]->attack = 0x46;
+        parts[i]->ext.grahamSpread.index = i;
+        Anim_StartIndexed(parts[i], 8, 0, 1);
+        Anim_Update(parts[i]);
+        Entity_EnableBoxes(parts[i], GrahamSpreadProjectile_DamagePlayerOnContact, GrahamSpreadProjectile_OnHit);
         i++;
     }
     if (!ok)
     {
-    fail:
         for (p = parts, i = 2; i >= 0; p++, i--)
         {
             if (*p != NULL)
@@ -2516,35 +2514,34 @@ s32 Graham_SpawnSpiralProjectiles(struct EwramData_EntityData *owner, s32 revers
     struct EwramData_EntityData **p;
     owner->ext.grahamSpiral.count = 3;
     i = 0;
-    p = parts;
     while (i < owner->ext.grahamSpiral.count)
     {
-        *p = Entity_CreateObject(GrahamSpiralProjectile_Update);
-        if (!*p)
+        parts[i] = Entity_CreateObject(GrahamSpiralProjectile_Update);
+        if (!parts[i])
         {
             success = 0;
             break;
         }
-        if (!Entity_LoadGraphics(*p, sGrahamGfx1, sGrahamShotPalette, 0, animation))
+        if (!Entity_LoadGraphics(parts[i], sGrahamGfx1, sGrahamShotPalette, 0, animation))
         {
             success = 0;
-            goto fail;
+            break;
         }
-        ENTITY_PARENT_INDEX((*p)) = ENTITY_INDEX(owner);
-        (*p)->spriteLayer = owner->spriteLayer - 1;
-        (*p)->flipX = owner->flipX;
-        (*p)->posX.whole = owner->posX.whole;
-        (*p)->posY.whole = owner->posY.whole - 0x200000;
-        (*p)->scrollWithBg = 1;
-        (*p)->ext.grahamSpiral.count = owner->ext.grahamSpiral.count;
-        (*p)->attack = 0x50;
-        (*p)->ext.grahamSpiral.index = i;
-        GRAHAM_SPIRAL_SPIN((*p)) = 0xAA;
-        (*p)->ext.grahamSpiral.rotationSpeed = 0x2C0;
+        ENTITY_PARENT_INDEX(parts[i]) = ENTITY_INDEX(owner);
+        parts[i]->spriteLayer = owner->spriteLayer - 1;
+        parts[i]->flipX = owner->flipX;
+        parts[i]->posX.whole = owner->posX.whole;
+        parts[i]->posY.whole = owner->posY.whole - 0x200000;
+        parts[i]->scrollWithBg = 1;
+        parts[i]->ext.grahamSpiral.count = owner->ext.grahamSpiral.count;
+        parts[i]->attack = 0x50;
+        parts[i]->ext.grahamSpiral.index = i;
+        GRAHAM_SPIRAL_SPIN(parts[i]) = 0xAA;
+        parts[i]->ext.grahamSpiral.rotationSpeed = 0x2C0;
         if (reverse)
         {
-            GRAHAM_SPIRAL_SPIN((*p)) = -GRAHAM_SPIRAL_SPIN((*p));
-            (*p)->ext.grahamSpiral.rotationSpeed = -(*p)->ext.grahamSpiral.rotationSpeed;
+            GRAHAM_SPIRAL_SPIN(parts[i]) = -GRAHAM_SPIRAL_SPIN(parts[i]);
+            parts[i]->ext.grahamSpiral.rotationSpeed = -parts[i]->ext.grahamSpiral.rotationSpeed;
         }
         {
             s32 matrix = ObjAffine_Alloc(1);
@@ -2552,21 +2549,20 @@ s32 Graham_SpawnSpiralProjectiles(struct EwramData_EntityData *owner, s32 revers
                 success = 0;
             else
             {
-                (*p)->affineIndex = matrix;
-                (*p)->affine = 1;
-                ObjAffine_Set(0x10000, 0, 0, 0, 0, (*p)->affineIndex);
+                parts[i]->affineIndex = matrix;
+                parts[i]->affine = 1;
+                ObjAffine_Set(0x10000, 0, 0, 0, 0, parts[i]->affineIndex);
             }
         }
-        Anim_StartIndexed(*p, 3, 0, 1);
-        (*p)->hidden = 1;
-        Anim_Update(*p);
-        Entity_EnableBoxes(*p, Enemy_OnContact, 0);
-        (*p++)->hit.flags |= HIT_NO_DAMAGE;
+        Anim_StartIndexed(parts[i], 3, 0, 1);
+        parts[i]->hidden = 1;
+        Anim_Update(parts[i]);
+        Entity_EnableBoxes(parts[i], Enemy_OnContact, 0);
+        parts[i]->hit.flags |= HIT_NO_DAMAGE;
         i++;
     }
     if (!success)
     {
-    fail:
         i = 0;
         if (i < owner->ext.grahamSpiral.count)
         {

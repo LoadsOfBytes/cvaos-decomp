@@ -549,116 +549,112 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
                         entity->velY.whole = -Q16(5.125);
                         entity->accelY.whole = 0;
                     }
-                    if (entity->ext.debugWalker.airState == 0)
+                }
+            }
+
+            if (entity->ext.debugWalker.airState != 0)
+            {
+                if (entity->velY.whole < 0)
+                {
+                    if ((ceilingLeft != 0) || (ceilingRight != 0))
                     {
-                        goto here;
+                        s32 sum = entity->posY.part16.integer + ((ceilingLeft == 0) ? ceilingRight : ceilingLeft);
+                        ground = 0;
+                        entity->posY.part16.integer = sum;
+                        entity->velY.whole = ground;
                     }
                 }
-            }
 
-            if (entity->velY.whole < 0)
-            {
-                if ((ceilingLeft != 0) || (ceilingRight != 0))
+                if (entity->velY.whole < -Q16(0.25))
                 {
-                    s32 sum = entity->posY.part16.integer + ((ceilingLeft == 0) ? ceilingRight : ceilingLeft);
-                    ground = 0;
-                    entity->posY.part16.integer = sum;
-                    entity->velY.whole = ground;
+                    if (!(gEwramData->inputData.playerHeldInput & 1))
+                    {
+                        entity->velY.whole = -Q16(0.25);
+                        entity->accelY.whole = -Q16(0.125);
+                    }
                 }
-            }
+                if (entity->velY.whole < Q16(0.125))
+                {
+                    entity->velY.whole += Q16(0.125);
+                }
+                if (entity->velY.whole > -Q16(2) && entity->velY.whole < Q16(0.125))
+                {
+                    if (gEwramData->inputData.playerHeldInput & 1)
+                    {
+                        entity->accelY.whole -= 0x800;
+                        if (entity->accelY.whole < -0x2800)
+                        {
+                            entity->accelY.whole = -0x2800;
+                        }
+                    }
+                }
 
-            if (entity->velY.whole < -Q16(0.25))
-            {
-                if (!(gEwramData->inputData.playerHeldInput & 1))
-                {
-                    entity->velY.whole = -Q16(0.25);
-                    entity->accelY.whole = -Q16(0.125);
-                }
-            }
-            if (entity->velY.whole < Q16(0.125))
-            {
                 entity->velY.whole += Q16(0.125);
-            }
-            if (entity->velY.whole > -Q16(2) && entity->velY.whole < Q16(0.125))
-            {
-                if (gEwramData->inputData.playerHeldInput & 1)
+                if (entity->velY.whole > 0)
                 {
-                    entity->accelY.whole -= 0x800;
-                    if (entity->accelY.whole < -0x2800)
+                    entity->velY.whole += entity->accelY.whole;
+                    entity->accelY.whole += 0x400;
+                    if (entity->accelY.whole > 0x1000)
                     {
-                        entity->accelY.whole = -0x2800;
+                        entity->accelY.whole = 0x1000;
                     }
                 }
-            }
-
-            entity->velY.whole += Q16(0.125);
-            if (entity->velY.whole > 0)
-            {
-                entity->velY.whole += entity->accelY.whole;
-                entity->accelY.whole += 0x400;
-                if (entity->accelY.whole > 0x1000)
+                if (entity->velY.whole > Q16(8))
                 {
-                    entity->accelY.whole = 0x1000;
+                    entity->velY.whole = Q16(8);
                 }
-            }
-            if (entity->velY.whole > Q16(8))
-            {
-                entity->velY.whole = Q16(8);
-            }
-            entity->posY.whole += entity->velY.whole;
+                entity->posY.whole += entity->velY.whole;
 
-            roomY = GetEntityRoomYPositionInteger(entity);
-            roomX = GetEntityRoomXPositionInteger(entity);
-            ground = Collision_GetPushUpFiltered(roomX, roomY, filter);
-            if ((gIwramData.blockFlipFlags & 3) == 3)
-            {
-                if ((Collision_GetPushDown(roomX, roomY - 0x20) == 0) && (Collision_GetPushDown(roomX, roomY - 0x10) == 0))
+                roomY = GetEntityRoomYPositionInteger(entity);
+                roomX = GetEntityRoomXPositionInteger(entity);
+                ground = Collision_GetPushUpFiltered(roomX, roomY, filter);
+                if ((gIwramData.blockFlipFlags & 3) == 3)
                 {
-                    entity->posY.part16.integer += ground;
+                    if ((Collision_GetPushDown(roomX, roomY - 0x20) == 0) && (Collision_GetPushDown(roomX, roomY - 0x10) == 0))
+                    {
+                        entity->posY.part16.integer += ground;
+                        entity->posY.part16.fraction = 0;
+                    }
+                    else
+                    {
+                        ground = 0;
+                    }
+                }
+
+                if (ground == 0)
+                {
+                    if (entity->accelX.whole > 0)
+                    {
+                        wallRight = Collision_GetPushLeftFiltered(roomX + 8, roomY, filter);
+                        if (wallRight != 0)
+                        {
+                            entity->posX.part16.integer = (s16)entity->posX.part16.integer + wallRight;
+                            entity->posX.part16.fraction = 0;
+                        }
+                    }
+                    if (entity->accelX.whole < 0)
+                    {
+                        wallLeft = Collision_GetPushRightFiltered(roomX - 8, roomY, filter);
+                        if (wallLeft != 0)
+                        {
+                            entity->posX.part16.integer = (s16)entity->posX.part16.integer + wallLeft;
+                            entity->posX.part16.fraction = 0;
+                        }
+                    }
+                }
+
+                if (((ground << 0x10) != 0) && (entity->velY.part16.integer >= 0))
+                {
                     entity->posY.part16.fraction = 0;
+                    entity->velY.whole = 0;
+                    entity->accelY.whole = 0;
+                    entity->ext.debugWalker.airState = 0;
                 }
-                else
-                {
-                    ground = 0;
-                }
+                break;
             }
-
-            if (ground == 0)
-            {
-                if (entity->accelX.whole > 0)
-                {
-                    wallRight = Collision_GetPushLeftFiltered(roomX + 8, roomY, filter);
-                    if (wallRight != 0)
-                    {
-                        entity->posX.part16.integer = (s16)entity->posX.part16.integer + wallRight;
-                        entity->posX.part16.fraction = 0;
-                    }
-                }
-                if (entity->accelX.whole < 0)
-                {
-                    wallLeft = Collision_GetPushRightFiltered(roomX - 8, roomY, filter);
-                    if (wallLeft != 0)
-                    {
-                        entity->posX.part16.integer = (s16)entity->posX.part16.integer + wallLeft;
-                        entity->posX.part16.fraction = 0;
-                    }
-                }
-            }
-
-            if (((ground << 0x10) != 0) && (entity->velY.part16.integer >= 0))
-            {
-                entity->posY.part16.fraction = 0;
-                entity->velY.whole = 0;
-                entity->accelY.whole = 0;
-                entity->ext.debugWalker.airState = 0;
-            }
+            entity->posY.whole += entity->velX.whole;
             break;
     }
-
-    goto skip;
-    here:
-    entity->posY.whole += entity->velX.whole;
-    skip:
 
     roomY = GetEntityRoomYPositionInteger(entity);
     roomX = GetEntityRoomXPositionInteger(entity);
@@ -892,117 +888,111 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
                         entity->velY.whole = -Q16(5.125);
                         entity->accelY.whole = 0;
                     }
-                    if (entity->ext.debugWalker.airState == 0)
-                    {
-                        goto here; // should be deleted when rest of code figured out
-                        entity->posY.whole -= entity->velX.whole;
-                        break;
-                    }
                 }
             }
 
-            if (entity->velY.whole < 0)
+            if (entity->ext.debugWalker.airState != 0)
             {
-                if ((ceilingLeft != 0) || (ceilingRight != 0))
+                if (entity->velY.whole < 0)
                 {
-                    if (ceilingLeft == 0)
+                    if ((ceilingLeft != 0) || (ceilingRight != 0))
                     {
-                        entity->posY.part16.integer += ceilingRight;
+                        if (ceilingLeft == 0)
+                        {
+                            entity->posY.part16.integer += ceilingRight;
+                        }
+                        else
+                        {
+                            entity->posY.part16.integer += ceilingLeft;
+                        }
+                        ground = 0;
+                        entity->velY.whole = ground;
                     }
-                    else
-                    {
-                        entity->posY.part16.integer += ceilingLeft;
-                    }
-                    ground = 0;
-                    entity->velY.whole = ground;
                 }
-            }
 
-            if (entity->velY.whole < -Q16(0.25))
-            {
-                if (!(gEwramData->inputData.playerHeldInput & 1))
+                if (entity->velY.whole < -Q16(0.25))
                 {
-                    entity->velY.whole = -Q16(0.25);
-                    entity->accelY.whole = -Q16(0.125);
+                    if (!(gEwramData->inputData.playerHeldInput & 1))
+                    {
+                        entity->velY.whole = -Q16(0.25);
+                        entity->accelY.whole = -Q16(0.125);
+                    }
                 }
-            }
-            if (entity->velY.whole < Q16(0.125))
-            {
+                if (entity->velY.whole < Q16(0.125))
+                {
+                    entity->velY.whole += Q16(0.125);
+                }
+                if (entity->velY.whole > -Q16(2) && entity->velY.whole < Q16(0.125))
+                {
+                    if (gEwramData->inputData.playerHeldInput & 1)
+                    {
+                        entity->accelY.whole -= 0x800;
+                        if (entity->accelY.whole < -0x2800)
+                        {
+                            entity->accelY.whole = -0x2800;
+                        }
+                    }
+                }
+
                 entity->velY.whole += Q16(0.125);
-            }
-            if (entity->velY.whole > -Q16(2) && entity->velY.whole < Q16(0.125))
-            {
-                if (gEwramData->inputData.playerHeldInput & 1)
+                if (entity->velY.whole > 0)
                 {
-                    entity->accelY.whole -= 0x800;
-                    if (entity->accelY.whole < -0x2800)
+                    entity->velY.whole += entity->accelY.whole;
+                    entity->accelY.whole += 0x400;
+                    if (entity->accelY.whole > 0x1000)
                     {
-                        entity->accelY.whole = -0x2800;
+                        entity->accelY.whole = 0x1000;
                     }
                 }
-            }
-
-            entity->velY.whole += Q16(0.125);
-            if (entity->velY.whole > 0)
-            {
-                entity->velY.whole += entity->accelY.whole;
-                entity->accelY.whole += 0x400;
-                if (entity->accelY.whole > 0x1000)
+                if (entity->velY.whole > Q16(8))
                 {
-                    entity->accelY.whole = 0x1000;
+                    entity->velY.whole = Q16(8);
                 }
-            }
-            if (entity->velY.whole > Q16(8))
-            {
-                entity->velY.whole = Q16(8);
-            }
-            entity->posY.whole -= entity->velY.whole;
+                entity->posY.whole -= entity->velY.whole;
 
-            roomY = GetEntityRoomYPositionInteger(entity);
-            roomX = GetEntityRoomXPositionInteger(entity);
-            ground = Collision_GetPushDownFiltered(roomX, roomY, 0);
-            if ((gIwramData.blockFlipFlags & 3) == 3)
-            {
-                entity->posY.part16.integer += ground;
-                entity->posY.part16.fraction = 0;
-            }
-
-            if (ground == 0)
-            {
-                if (entity->accelX.whole > 0)
+                roomY = GetEntityRoomYPositionInteger(entity);
+                roomX = GetEntityRoomXPositionInteger(entity);
+                ground = Collision_GetPushDownFiltered(roomX, roomY, 0);
+                if ((gIwramData.blockFlipFlags & 3) == 3)
                 {
-                    wallRight = Collision_GetPushLeftFiltered(roomX + 8, roomY, filter);
-                    if (wallRight != 0)
+                    entity->posY.part16.integer += ground;
+                    entity->posY.part16.fraction = 0;
+                }
+
+                if (ground == 0)
+                {
+                    if (entity->accelX.whole > 0)
                     {
-                        entity->posX.part16.integer = (s16)entity->posX.part16.integer + wallRight;
-                        entity->posX.part16.fraction = 0;
+                        wallRight = Collision_GetPushLeftFiltered(roomX + 8, roomY, filter);
+                        if (wallRight != 0)
+                        {
+                            entity->posX.part16.integer = (s16)entity->posX.part16.integer + wallRight;
+                            entity->posX.part16.fraction = 0;
+                        }
+                    }
+                    if (entity->accelX.whole < 0)
+                    {
+                        wallLeft = Collision_GetPushRightFiltered(roomX - 8, roomY, filter);
+                        if (wallLeft != 0)
+                        {
+                            entity->posX.part16.integer = (s16)entity->posX.part16.integer + wallLeft;
+                            entity->posX.part16.fraction = 0;
+                        }
                     }
                 }
-                if (entity->accelX.whole < 0)
-                {
-                    wallLeft = Collision_GetPushRightFiltered(roomX - 8, roomY, filter);
-                    if (wallLeft != 0)
-                    {
-                        entity->posX.part16.integer = (s16)entity->posX.part16.integer + wallLeft;
-                        entity->posX.part16.fraction = 0;
-                    }
-                }
-            }
 
-            if (((ground << 0x10) != 0) && (entity->velY.part16.integer >= 0))
-            {
-                entity->posY.part16.fraction = 0;
-                entity->velY.whole = 0;
-                entity->accelY.whole = 0;
-                entity->ext.debugWalker.airState = 0;
+                if (((ground << 0x10) != 0) && (entity->velY.part16.integer >= 0))
+                {
+                    entity->posY.part16.fraction = 0;
+                    entity->velY.whole = 0;
+                    entity->accelY.whole = 0;
+                    entity->ext.debugWalker.airState = 0;
+                }
+                break;
             }
+            entity->posY.whole -= entity->velX.whole;
             break;
     }
-
-    goto skip;
-    here:
-    entity->posY.whole -= entity->velX.whole;
-    skip:
 
     roomY = GetEntityRoomYPositionInteger(entity);
     roomX = GetEntityRoomXPositionInteger(entity);

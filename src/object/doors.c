@@ -736,6 +736,28 @@ void LinkPlayDoorUpdate(struct EwramData_EntityData *entity)
     }
 }
 
+/* Nonzero when the player is already on the far side of a one-way door. */
+static inline s32 Door_PlayerPassed(struct EwramData_EntityData *entity)
+{
+    s32 found;
+
+    if (entity->ext.door.onRight == 0)
+    {
+        if ((s16)gEwramData->playerState.player->posX.part16.integer > (s16)entity->posX.part16.integer + 0x18)
+            return 0;
+    }
+    else
+    {
+        s32 px = (s16)gEwramData->playerState.player->posX.part16.integer;
+        s32 ex = (s16)entity->posX.part16.integer - 0x18;
+        found = 0;
+        if (px >= ex)
+            found = 1;
+        return found;
+    }
+    return 1;
+}
+
 /**
  * @brief 4E770 | Object 4 init (one-way door, as BossDoorCreate): deleted when
  * spawnParam0 <= 1 and bit spawnParam1 of bossEventFlags is set;
@@ -762,23 +784,7 @@ void OneWayBossDoorCreate(struct EwramData_EntityData *entity)
     Door_SetupGraphics(entity);
     gDisplayRegisters.winOut_L = 0x3F;
     gDisplayRegisters.winOut_H = 0x2F;
-    if (entity->ext.door.onRight == 0)
-    {
-        if ((s16)gEwramData->playerState.player->posX.part16.integer <= (s16)entity->posX.part16.integer + 0x18)
-            goto passed;
-        goto blocked;
-    }
-    else
-    {
-        s32 px = (s16)gEwramData->playerState.player->posX.part16.integer;
-        s32 ex = (s16)entity->posX.part16.integer - 0x18;
-        found = 0;
-        if (px >= ex)
-        {
-        passed:
-            found = 1;
-        }
-    }
+    found = Door_PlayerPassed(entity);
     if (found)
     {
         entity->ext.door.openHeight = 0x30;
@@ -799,7 +805,6 @@ void OneWayBossDoorCreate(struct EwramData_EntityData *entity)
         (*pp)->accelX.whole = found;
         return;
     }
-blocked:
     x = (s16)entity->posX.part16.integer;
     bg = &gEwramData->bgInfo[1];
     x += (s16)bg->xPos.part16.integer;

@@ -980,18 +980,19 @@ void EventSceneMinaTalk_PickConversation(struct EwramData_EntityData *entity)
             else
             {
                 u16 flags = gEwramData->gameState.bossEventFlags;
+                s32 balore;
+
+                /* Group 4 once both Death and Balore are defeated, 3 otherwise. */
                 if (flags & BOSS_DEFEATED_DEATH)
                 {
-                    s32 m = BOSS_DEFEATED_BALORE;
-                    m &= flags;
+                    balore = BOSS_DEFEATED_BALORE;
+                    balore &= flags;
                     group = 4;
-                    if (m)
-                        goto chosen;
                 }
-                group = 3;
+                if (!(flags & BOSS_DEFEATED_DEATH) || !balore)
+                    group = 3;
             }
         }
-    chosen:
         if (group != last)
             save->pad_133E8[0] = group << 4;
         NextEntry(state, &save->pad_133E8[0], &table, group);

@@ -425,7 +425,7 @@ void Player_ClearEquipmentAndSoulLists(void)
  * (codes 6 = newline, 0x13 = insert, 10 = end) */
 void MenuText_PrintWithInsertedEntry(s32 id, s32 arg)
 {
-    s32 x = gEwramData->text12Column;
+    s16 x = gEwramData->text12Column;
     u16 y = gEwramData->text12Row;
     s32 line = 0;
     s32 running = 1;
@@ -438,7 +438,7 @@ void MenuText_PrintWithInsertedEntry(s32 id, s32 arg)
     s32 c;
 
     Text12_ClearRegion();
-loop:
+    while (running)
     {
         if (sub != NULL)
         {
@@ -488,12 +488,7 @@ loop:
         else
             pos = i;
     }
-    if (running)
-        goto loop;
-    /* the loop doubles the reference count of y so that it gets r8 */
-    do /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
-        Text12_SetCursor(x, y);
-    while (0);
+    Text12_SetCursor(x, y);
 }
 
 /**

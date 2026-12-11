@@ -140,7 +140,6 @@ void Buer_UpdateActive(struct EwramData_EntityData *entity)
                 if (!(RandomNumberGenerator() % 2))
                     entity->subState = BUER_ACTIVE_TURN;
                 entity->stage = 0;
-                return;
             }
             break;
         case BUER_ACTIVE_CHARGE:
@@ -165,24 +164,24 @@ void Buer_UpdateActive(struct EwramData_EntityData *entity)
                     entity->timer = timer;
                     if ((u8)timer == 0xFF)
                     {
-                        if (RandomNumberGenerator() % 2)
-                            goto restart;
-                        entity->subState = BUER_ACTIVE_PATROL;
-                        entity->stage = 0;
-                        entity->timer = 0;
-                        // speed is read as signed here
-                        if (other->flipX)
-                            *(s32 *)&entity->ext.wheel.speed = ABS(*(s32 *)&entity->ext.wheel.speed);
+                        if (!(RandomNumberGenerator() % 2))
+                        {
+                            entity->subState = BUER_ACTIVE_PATROL;
+                            entity->stage = 0;
+                            entity->timer = 0;
+                            // speed is read as signed here
+                            if (other->flipX)
+                                *(s32 *)&entity->ext.wheel.speed = ABS(*(s32 *)&entity->ext.wheel.speed);
+                            else
+                                *(s32 *)&entity->ext.wheel.speed = -ABS(*(s32 *)&entity->ext.wheel.speed);
+                        }
                         else
-                            *(s32 *)&entity->ext.wheel.speed = -ABS(*(s32 *)&entity->ext.wheel.speed);
+                            entity->stage = 0;
                     }
                     break;
             }
             break;
     }
-    return;
-restart:
-    entity->stage = 0;
 }
 
 /**

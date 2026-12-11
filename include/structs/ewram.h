@@ -1049,7 +1049,7 @@ struct RoomTransitionPart {
     s8 cellX;
     s8 cellY;
     u16 entryXOffset;
-    u16 unk_8; // Type?
+    u16 entryYOffset; /* 0x30 for exits leading up, -0x30 or 0 otherwise; not read (Room_LoadAtPlayerPosition uses a fixed 0x30) */
     u16 cameraX;
     u16 cameraY;
     u16 unk_E; // Type?
@@ -1064,7 +1064,7 @@ struct RoomDefinition {
     struct RoomResourceLoad *paletteLoads;
     void *entityRecords; // RoomEntity_InitList consumes this as RoomEntityRecord; retain void * declaration
     struct RoomTransitionPart *roomParts;
-    u16 unk_1C;
+    u16 roomPartCount; /* number of entries in roomParts; not read (the loader scans by cell) */
     u16 blendControl; // BLDCNT value restored after room loading
     u16 unk_20;
     u16 mapX:7; // room origin in map cells

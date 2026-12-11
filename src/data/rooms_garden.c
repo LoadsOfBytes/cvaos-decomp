@@ -133,7 +133,7 @@ struct RoomDefinition sGarden00 = {
     .paletteLoads = sGarden00Palettes,
     .entityRecords = sGarden00Entities,
     .roomParts = sGarden00Exits,
-    .unk_1C = 0x5,
+    .roomPartCount = 0x5,
     .mapX = 23,
     .mapY = 17,
 };
@@ -158,10 +158,10 @@ struct RoomResourceLoad sGarden01Palettes[] = {
 };
 
 struct RoomTransitionPart sGarden01Exits[] = {
-    { .destination = &sGarden00, .cellY = -1, .unk_8 = 0x30, .cameraY = 256 },
-    { .destination = &sGarden00, .cellX = 1, .cellY = -1, .unk_8 = 0x30, .cameraX = 256, .cameraY = 256 },
+    { .destination = &sGarden00, .cellY = -1, .entryYOffset = 0x30, .cameraY = 256 },
+    { .destination = &sGarden00, .cellX = 1, .cellY = -1, .entryYOffset = 0x30, .cameraX = 256, .cameraY = 256 },
     { .destination = &sGarden03, .cellX = 3 },
-    { .destination = &sCorridor27, .cellX = -1, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sCorridor27, .cellX = -1, .cellY = 1, .entryYOffset = 0xffd0 },
     { .destination = &sGarden03, .cellX = 3, .cellY = 1, .cameraY = 256 },
 };
 
@@ -173,7 +173,7 @@ struct RoomDefinition sGarden01 = {
     .paletteLoads = sGarden01Palettes,
     .entityRecords = sGarden01Entities,
     .roomParts = sGarden01Exits,
-    .unk_1C = 0x5,
+    .roomPartCount = 0x5,
     .blendControl = 0x1a44,
     .mapX = 23,
     .mapY = 19,
@@ -214,7 +214,7 @@ struct RoomDefinition sGarden02 = {
     .paletteLoads = sGarden02Palettes,
     .entityRecords = sGarden02Entities,
     .roomParts = sGarden02Exits,
-    .unk_1C = 0x5,
+    .roomPartCount = 0x5,
     .mapX = 26,
     .mapY = 17,
 };
@@ -242,11 +242,11 @@ struct RoomResourceLoad sGarden03Palettes[] = {
 };
 
 struct RoomTransitionPart sGarden03Exits[] = {
-    { .destination = &sGarden02, .cellY = -1, .unk_8 = 0x30, .cameraY = 256 },
+    { .destination = &sGarden02, .cellY = -1, .entryYOffset = 0x30, .cameraY = 256 },
     { .destination = &sGarden01, .cellX = -1, .cameraX = 528 },
-    { .destination = &sGarden02, .cellX = 1, .cellY = -1, .unk_8 = 0x30, .cameraX = 256, .cameraY = 256 },
+    { .destination = &sGarden02, .cellX = 1, .cellY = -1, .entryYOffset = 0x30, .cameraX = 256, .cameraY = 256 },
     { .destination = &sGarden01, .cellX = -1, .cellY = 1, .cameraX = 528, .cameraY = 256 },
-    { .destination = &sGarden12, .cellX = 3, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sGarden12, .cellX = 3, .cellY = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sGarden03 = {
@@ -257,7 +257,7 @@ struct RoomDefinition sGarden03 = {
     .paletteLoads = sGarden03Palettes,
     .entityRecords = sGarden03Entities,
     .roomParts = sGarden03Exits,
-    .unk_1C = 0x5,
+    .roomPartCount = 0x5,
     .mapX = 26,
     .mapY = 19,
 };
@@ -297,7 +297,7 @@ struct RoomDefinition sGarden04 = {
     .paletteLoads = sGarden04Palettes,
     .entityRecords = sGarden04Entities,
     .roomParts = sGarden04Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 5,
     .mapY = 4,
 };
@@ -324,8 +324,8 @@ struct RoomResourceLoad sGarden05Palettes[] = {
 struct RoomTransitionPart sGarden05Exits[] = {
     { .destination = &sGarden04, .cellX = -1, .cameraX = 784, .cameraY = 512 },
     { .destination = &sGarden09, .cellX = 3, .cameraY = 256 },
-    { .destination = &sGarden11, .cellY = 1, .entryXOffset = 224, .unk_8 = 0xffd0 },
-    { .destination = &sGarden07, .cellX = 2, .cellY = 2, .entryXOffset = 65520, .unk_8 = 0xffd0 },
+    { .destination = &sGarden11, .cellY = 1, .entryXOffset = 224, .entryYOffset = 0xffd0 },
+    { .destination = &sGarden07, .cellX = 2, .cellY = 2, .entryXOffset = 65520, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sGarden05 = {
@@ -336,7 +336,7 @@ struct RoomDefinition sGarden05 = {
     .paletteLoads = sGarden05Palettes,
     .entityRecords = sGarden05Entities,
     .roomParts = sGarden05Exits,
-    .unk_1C = 0x4,
+    .roomPartCount = 0x4,
     .mapX = 19,
     .mapY = 0,
 };
@@ -361,8 +361,8 @@ struct RoomResourceLoad sGarden06Palettes[] = {
 };
 
 struct RoomTransitionPart sGarden06Exits[] = {
-    { .destination = &sChaoticRealmPortalDestinationRoom0, .cellX = -1, .unk_8 = 0xffd0 },
-    { .destination = &sGarden07, .cellX = 2, .unk_8 = 0xffd0 },
+    { .destination = &sChaoticRealmPortalDestinationRoom0, .cellX = -1, .entryYOffset = 0xffd0 },
+    { .destination = &sGarden07, .cellX = 2, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sGarden06 = {
@@ -373,7 +373,7 @@ struct RoomDefinition sGarden06 = {
     .paletteLoads = sGarden06Palettes,
     .entityRecords = sGarden06Entities,
     .roomParts = sGarden06Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 19,
     .mapY = 2,
 };
@@ -398,8 +398,8 @@ struct RoomResourceLoad sGarden07Palettes[] = {
 };
 
 struct RoomTransitionPart sGarden07Exits[] = {
-    { .destination = &sGarden05, .cellY = -1, .unk_8 = 0x30, .cameraX = 528, .cameraY = 256 },
-    { .destination = &sGarden06, .cellX = -1, .unk_8 = 0xffd0, .cameraX = 272 },
+    { .destination = &sGarden05, .cellY = -1, .entryYOffset = 0x30, .cameraX = 528, .cameraY = 256 },
+    { .destination = &sGarden06, .cellX = -1, .entryYOffset = 0xffd0, .cameraX = 272 },
 };
 
 struct RoomDefinition sGarden07 = {
@@ -410,7 +410,7 @@ struct RoomDefinition sGarden07 = {
     .paletteLoads = sGarden07Palettes,
     .entityRecords = sGarden07Entities,
     .roomParts = sGarden07Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 21,
     .mapY = 2,
 };
@@ -447,7 +447,7 @@ struct RoomDefinition sGarden08 = {
     .paletteLoads = sGarden08Palettes,
     .entityRecords = sGarden08Entities,
     .roomParts = sGarden08Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 33,
     .mapY = 1,
 };
@@ -487,7 +487,7 @@ struct RoomDefinition sGarden09 = {
     .paletteLoads = sGarden09Palettes,
     .entityRecords = sGarden09Entities,
     .roomParts = sGarden09Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 46,
     .mapY = 9,
 };
@@ -515,7 +515,7 @@ struct RoomResourceLoad sGarden10Palettes[] = {
 };
 
 struct RoomTransitionPart sGarden10Exits[] = {
-    { .destination = &sClockTower34, .cellX = -1, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sClockTower34, .cellX = -1, .cellY = 1, .entryYOffset = 0xffd0 },
     { .destination = &sGarden05, .cellX = 3, .cellY = 1 },
 };
 
@@ -527,7 +527,7 @@ struct RoomDefinition sGarden10 = {
     .paletteLoads = sGarden10Palettes,
     .entityRecords = sGarden10Entities,
     .roomParts = sGarden10Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 41,
     .mapY = 6,
 };
@@ -561,7 +561,7 @@ struct RoomDefinition sGarden11 = {
     .paletteLoads = sGarden11Palettes,
     .entityRecords = sCorridor14Entities,
     .roomParts = sGarden11Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 19,
     .mapY = 1,
 };
@@ -595,7 +595,7 @@ struct RoomDefinition sGarden12 = {
     .paletteLoads = sGarden12Palettes,
     .entityRecords = sCorridor14Entities,
     .roomParts = sGarden12Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 29,
     .mapY = 20,
 };
@@ -635,7 +635,7 @@ struct RoomDefinition sGarden13 = {
     .paletteLoads = sGarden13Palettes,
     .entityRecords = sGarden13Entities,
     .roomParts = sGarden13Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 12,
     .mapY = 2,
 };
@@ -664,7 +664,7 @@ struct RoomResourceLoad sChaoticRealmPortalDestinationRoom0Palettes[] = {
 };
 
 struct RoomTransitionPart sChaoticRealmPortalDestinationRoom0Exits[] = {
-    { .destination = &sGarden06, .cellX = 1, .unk_8 = 0xffd0 },
+    { .destination = &sGarden06, .cellX = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sChaoticRealmPortalDestinationRoom0 = {
@@ -675,7 +675,7 @@ struct RoomDefinition sChaoticRealmPortalDestinationRoom0 = {
     .paletteLoads = sChaoticRealmPortalDestinationRoom0Palettes,
     .entityRecords = sChaoticRealmPortalDestinationRoom0Entities,
     .roomParts = sChaoticRealmPortalDestinationRoom0Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .blendControl = 0x1a44,
     .mapX = 26,
     .mapY = 1,

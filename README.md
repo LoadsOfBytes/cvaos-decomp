@@ -1,7 +1,7 @@
 # Castlevania: Aria of Sorrow – matching decompilation (AI-assisted)
 
 ![Matching](https://img.shields.io/badge/Matching-byte%20for%20byte%2C%20100%25%20of%20functions%20in%20C-brightgreen)
-![Naming](https://img.shields.io/badge/Naming-functions%2099.9%25%20descriptive%20%C2%B7%20fields%2097.4%25-green)
+![Naming](https://img.shields.io/badge/Naming-functions%2099.9%25%20descriptive%20%C2%B7%20fields%2097.5%25-green)
 ![Clean C](https://img.shields.io/badge/Clean%20C-98.0%25%20of%20functions%20(under%20review)-yellowgreen)
 ![FAKEMATCH](https://img.shields.io/badge/FAKEMATCH-93%20lines-orange)
 
@@ -30,7 +30,7 @@ Measured on 2026-12-11 from the build output and source scans.
 | All ROM code (`.text`) from C | 97.06 % – the rest is platform and library code |
 | Functions with a descriptive name | 🔄 99.9 % (3,413 / 3,417) |
 | Local variables and parameters named | ✅ 100 % (15,125) |
-| Structure fields named | 🔄 97.4 % (3,170 / 3,255) |
+| Structure fields named | 🔄 97.5 % (3,172 / 3,255) |
 | Hard-coded ROM and RAM addresses | ✅ none |
 | Functions free of compiler tricks and `goto` | 🔄 98.0 %, **under review** – a stricter scan that also counts unlabelled workarounds gives about 93.9 % (see [STATUS.md](STATUS.md#known-limitations)) |
 | Compiler tricks left (`FAKEMATCH`) | 🔄 93 lines in 35 of 176 C files |

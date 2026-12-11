@@ -197,8 +197,8 @@ struct RoomResourceLoad sClockTower00Palettes[] = {
 };
 
 struct RoomTransitionPart sClockTower00Exits[] = {
-    { .destination = &sTopFloor24, .cellX = -1, .unk_8 = 0xffd0 },
-    { .destination = &sClockTower20, .cellX = 2, .unk_8 = 0xffd0 },
+    { .destination = &sTopFloor24, .cellX = -1, .entryYOffset = 0xffd0 },
+    { .destination = &sClockTower20, .cellX = 2, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sClockTower00 = {
@@ -209,7 +209,7 @@ struct RoomDefinition sClockTower00 = {
     .paletteLoads = sClockTower00Palettes,
     .entityRecords = sClockTower00Entities,
     .roomParts = sClockTower00Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 33,
     .mapY = 7,
 };
@@ -246,7 +246,7 @@ struct RoomDefinition sClockTower01 = {
     .paletteLoads = sClockTower01Palettes,
     .entityRecords = sClockTower01Entities,
     .roomParts = sClockTower01Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 33,
     .mapY = 12,
 };
@@ -282,7 +282,7 @@ struct RoomDefinition sClockTower02 = {
     .paletteLoads = sClockTower02Palettes,
     .entityRecords = sClockTower02Entities,
     .roomParts = sClockTower02Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 33,
     .mapY = 13,
 };
@@ -319,7 +319,7 @@ struct RoomDefinition sClockTower03 = {
     .paletteLoads = sClockTower03Palettes,
     .entityRecords = sClockTower03Entities,
     .roomParts = sClockTower03Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 33,
     .mapY = 15,
 };
@@ -344,9 +344,9 @@ struct RoomResourceLoad sClockTower04Palettes[] = {
 };
 
 struct RoomTransitionPart sClockTower04Exits[] = {
-    { .destination = &sClockTower26, .cellX = 1, .unk_8 = 0xffd0 },
-    { .destination = &sClockTower27, .cellX = -1, .cellY = 1, .unk_8 = 0xffd0 },
-    { .destination = &sClockTower28, .cellX = 1, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sClockTower26, .cellX = 1, .entryYOffset = 0xffd0 },
+    { .destination = &sClockTower27, .cellX = -1, .cellY = 1, .entryYOffset = 0xffd0 },
+    { .destination = &sClockTower28, .cellX = 1, .cellY = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sClockTower04 = {
@@ -357,7 +357,7 @@ struct RoomDefinition sClockTower04 = {
     .paletteLoads = sClockTower04Palettes,
     .entityRecords = sClockTower04Entities,
     .roomParts = sClockTower04Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .mapX = 34,
     .mapY = 10,
 };
@@ -382,10 +382,10 @@ struct RoomResourceLoad sClockTower05Palettes[] = {
 };
 
 struct RoomTransitionPart sClockTower05Exits[] = {
-    { .destination = &sClockTower01, .cellX = -1, .unk_8 = 0xffd0 },
-    { .destination = &sClockTower08, .cellX = 1, .unk_8 = 0xffd0 },
+    { .destination = &sClockTower01, .cellX = -1, .entryYOffset = 0xffd0 },
+    { .destination = &sClockTower08, .cellX = 1, .entryYOffset = 0xffd0 },
     { .destination = &sClockTower02, .cellX = -1, .cellY = 1 },
-    { .destination = &sClockTower09, .cellX = 1, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sClockTower09, .cellX = 1, .cellY = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sClockTower05 = {
@@ -396,7 +396,7 @@ struct RoomDefinition sClockTower05 = {
     .paletteLoads = sClockTower05Palettes,
     .entityRecords = sClockTower05Entities,
     .roomParts = sClockTower05Exits,
-    .unk_1C = 0x4,
+    .roomPartCount = 0x4,
     .mapX = 34,
     .mapY = 12,
 };
@@ -424,7 +424,7 @@ struct RoomResourceLoad sClockTower06Palettes[] = {
 
 struct RoomTransitionPart sClockTower06Exits[] = {
     { .destination = &sClockTower02, .cellX = -1, .cameraY = 256 },
-    { .destination = &sClockTower03, .cellX = -1, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sClockTower03, .cellX = -1, .cellY = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sClockTower06 = {
@@ -435,7 +435,7 @@ struct RoomDefinition sClockTower06 = {
     .paletteLoads = sClockTower06Palettes,
     .entityRecords = sClockTower06Entities,
     .roomParts = sClockTower06Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 34,
     .mapY = 14,
 };
@@ -460,7 +460,7 @@ struct RoomResourceLoad sClockTower07Palettes[] = {
 };
 
 struct RoomTransitionPart sClockTower07Exits[] = {
-    { .destination = &sClockTower17, .cellX = -1, .unk_8 = 0xffd0 },
+    { .destination = &sClockTower17, .cellX = -1, .entryYOffset = 0xffd0 },
     { .destination = &sClockTower19, .cellX = 2 },
 };
 
@@ -472,7 +472,7 @@ struct RoomDefinition sClockTower07 = {
     .paletteLoads = sClockTower07Palettes,
     .entityRecords = sClockTower07Entities,
     .roomParts = sClockTower07Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 35,
     .mapY = 5,
 };
@@ -512,7 +512,7 @@ struct RoomDefinition sClockTower08 = {
     .paletteLoads = sClockTower08Palettes,
     .entityRecords = sClockTower08Entities,
     .roomParts = sClockTower08Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .blendControl = 0x1c42,
     .mapX = 35,
     .mapY = 12,
@@ -554,7 +554,7 @@ struct RoomDefinition sClockTower09 = {
     .paletteLoads = sClockTower09Palettes,
     .entityRecords = sClockTower09Entities,
     .roomParts = sClockTower09Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 35,
     .mapY = 13,
 };
@@ -583,8 +583,8 @@ struct RoomResourceLoad sClockTower10Palettes[] = {
 
 struct RoomTransitionPart sClockTower10Exits[] = {
     { .destination = &sClockTower14, .cellX = 1, .cameraY = 256 },
-    { .destination = &sClockTower33, .cellX = -1, .cellY = 1, .unk_8 = 0xffd0 },
-    { .destination = &sClockTower16, .cellX = 1, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sClockTower33, .cellX = -1, .cellY = 1, .entryYOffset = 0xffd0 },
+    { .destination = &sClockTower16, .cellX = 1, .cellY = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sClockTower10 = {
@@ -595,7 +595,7 @@ struct RoomDefinition sClockTower10 = {
     .paletteLoads = sClockTower10Palettes,
     .entityRecords = sClockTower10Entities,
     .roomParts = sClockTower10Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .mapX = 38,
     .mapY = 14,
 };
@@ -621,7 +621,7 @@ struct RoomResourceLoad sClockTower11Palettes[] = {
 
 struct RoomTransitionPart sClockTower11Exits[] = {
     { .destination = &sClockTower22, .cellX = -1 },
-    { .destination = &sClockTower34, .cellX = 2, .unk_8 = 0xffd0 },
+    { .destination = &sClockTower34, .cellX = 2, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sClockTower11 = {
@@ -632,7 +632,7 @@ struct RoomDefinition sClockTower11 = {
     .paletteLoads = sClockTower11Palettes,
     .entityRecords = sClockTower11Entities,
     .roomParts = sClockTower11Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 38,
     .mapY = 7,
 };
@@ -661,8 +661,8 @@ struct RoomResourceLoad sClockTower12Palettes[] = {
 
 struct RoomTransitionPart sClockTower12Exits[] = {
     { .destination = &sClockTower25, .cellX = -1, .cameraY = 256 },
-    { .destination = &sClockTower30, .cellX = -1, .cellY = 1, .unk_8 = 0xffd0 },
-    { .destination = &sClockTower15, .cellX = 1, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sClockTower30, .cellX = -1, .cellY = 1, .entryYOffset = 0xffd0 },
+    { .destination = &sClockTower15, .cellX = 1, .cellY = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sClockTower12 = {
@@ -673,7 +673,7 @@ struct RoomDefinition sClockTower12 = {
     .paletteLoads = sClockTower12Palettes,
     .entityRecords = sClockTower12Entities,
     .roomParts = sClockTower12Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .mapX = 38,
     .mapY = 10,
 };
@@ -698,8 +698,8 @@ struct RoomResourceLoad sClockTower13Palettes[] = {
 };
 
 struct RoomTransitionPart sClockTower13Exits[] = {
-    { .destination = &sClockTower08, .cellX = -1, .unk_8 = 0xffd0, .cameraX = 528 },
-    { .destination = &sClockTower32, .cellX = 1, .unk_8 = 0xffd0 },
+    { .destination = &sClockTower08, .cellX = -1, .entryYOffset = 0xffd0, .cameraX = 528 },
+    { .destination = &sClockTower32, .cellX = 1, .entryYOffset = 0xffd0 },
     { .destination = &sClockTower14, .cellX = 1, .cellY = 1 },
 };
 
@@ -711,7 +711,7 @@ struct RoomDefinition sClockTower13 = {
     .paletteLoads = sClockTower13Palettes,
     .entityRecords = sClockTower13Entities,
     .roomParts = sClockTower13Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .mapX = 38,
     .mapY = 12,
 };
@@ -751,7 +751,7 @@ struct RoomDefinition sClockTower14 = {
     .paletteLoads = sClockTower14Palettes,
     .entityRecords = sClockTower14Entities,
     .roomParts = sClockTower14Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 39,
     .mapY = 13,
 };
@@ -785,7 +785,7 @@ struct RoomDefinition sClockTower15 = {
     .paletteLoads = sClockTower15Palettes,
     .entityRecords = sCorridor14Entities,
     .roomParts = sClockTower15Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 39,
     .mapY = 11,
 };
@@ -820,7 +820,7 @@ struct RoomDefinition sClockTower16 = {
     .paletteLoads = sClockTower16Palettes,
     .entityRecords = sCorridor01Entities,
     .roomParts = sClockTower16Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .blendControl = 0x1a44,
     .mapX = 39,
     .mapY = 15,
@@ -847,7 +847,7 @@ struct RoomResourceLoad sClockTower17Palettes[] = {
 };
 
 struct RoomTransitionPart sClockTower17Exits[] = {
-    { .destination = &sClockTower07, .cellX = 1, .unk_8 = 0xffd0 },
+    { .destination = &sClockTower07, .cellX = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sClockTower17 = {
@@ -858,7 +858,7 @@ struct RoomDefinition sClockTower17 = {
     .paletteLoads = sClockTower17Palettes,
     .entityRecords = sClockTower17Entities,
     .roomParts = sClockTower17Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 34,
     .mapY = 5,
 };
@@ -883,7 +883,7 @@ struct RoomResourceLoad sClockTower18Palettes[] = {
 };
 
 struct RoomTransitionPart sClockTower18Exits[] = {
-    { .destination = &sClockTower20, .cellY = 1, .entryXOffset = 65520, .unk_8 = 0xffd0 },
+    { .destination = &sClockTower20, .cellY = 1, .entryXOffset = 65520, .entryYOffset = 0xffd0 },
     { .destination = &sClockTower19, .cellX = 2, .cameraY = 256 },
 };
 
@@ -895,7 +895,7 @@ struct RoomDefinition sClockTower18 = {
     .paletteLoads = sClockTower18Palettes,
     .entityRecords = sClockTower18Entities,
     .roomParts = sClockTower18Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 35,
     .mapY = 6,
 };
@@ -923,9 +923,9 @@ struct RoomResourceLoad sClockTower19Palettes[] = {
 };
 
 struct RoomTransitionPart sClockTower19Exits[] = {
-    { .destination = &sClockTower07, .cellX = -1, .unk_8 = 0xffd0, .cameraX = 272 },
-    { .destination = &sClockTower31, .cellX = 1, .unk_8 = 0xffd0 },
-    { .destination = &sClockTower18, .cellX = -1, .cellY = 1, .unk_8 = 0xffd0, .cameraX = 272 },
+    { .destination = &sClockTower07, .cellX = -1, .entryYOffset = 0xffd0, .cameraX = 272 },
+    { .destination = &sClockTower31, .cellX = 1, .entryYOffset = 0xffd0 },
+    { .destination = &sClockTower18, .cellX = -1, .cellY = 1, .entryYOffset = 0xffd0, .cameraX = 272 },
 };
 
 struct RoomDefinition sClockTower19 = {
@@ -936,7 +936,7 @@ struct RoomDefinition sClockTower19 = {
     .paletteLoads = sClockTower19Palettes,
     .entityRecords = sClockTower19Entities,
     .roomParts = sClockTower19Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .mapX = 37,
     .mapY = 5,
 };
@@ -964,7 +964,7 @@ struct RoomResourceLoad sClockTower20Palettes[] = {
 
 struct RoomTransitionPart sClockTower20Exits[] = {
     { .destination = &sClockTower18, .cellY = -1, .cameraX = 16 },
-    { .destination = &sClockTower00, .cellX = -1, .unk_8 = 0xffd0, .cameraX = 272 },
+    { .destination = &sClockTower00, .cellX = -1, .entryYOffset = 0xffd0, .cameraX = 272 },
     { .destination = &sClockTower21, .cellX = 1 },
 };
 
@@ -976,7 +976,7 @@ struct RoomDefinition sClockTower20 = {
     .paletteLoads = sClockTower20Palettes,
     .entityRecords = sClockTower20Entities,
     .roomParts = sClockTower20Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .mapX = 35,
     .mapY = 7,
 };
@@ -1004,7 +1004,7 @@ struct RoomResourceLoad sClockTower21Palettes[] = {
 };
 
 struct RoomTransitionPart sClockTower21Exits[] = {
-    { .destination = &sClockTower20, .cellX = -1, .unk_8 = 0xffd0 },
+    { .destination = &sClockTower20, .cellX = -1, .entryYOffset = 0xffd0 },
     { .destination = &sClockTower23, .cellX = -1, .cellY = 1 },
 };
 
@@ -1016,7 +1016,7 @@ struct RoomDefinition sClockTower21 = {
     .paletteLoads = sClockTower21Palettes,
     .entityRecords = sClockTower21Entities,
     .roomParts = sClockTower21Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 36,
     .mapY = 7,
 };
@@ -1041,7 +1041,7 @@ struct RoomResourceLoad sClockTower22Palettes[] = {
 };
 
 struct RoomTransitionPart sClockTower22Exits[] = {
-    { .destination = &sClockTower11, .cellX = 1, .unk_8 = 0xffd0 },
+    { .destination = &sClockTower11, .cellX = 1, .entryYOffset = 0xffd0 },
     { .destination = &sClockTower25, .cellY = 2 },
 };
 
@@ -1053,7 +1053,7 @@ struct RoomDefinition sClockTower22 = {
     .paletteLoads = sClockTower22Palettes,
     .entityRecords = sClockTower22Entities,
     .roomParts = sClockTower22Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 37,
     .mapY = 7,
 };
@@ -1093,7 +1093,7 @@ struct RoomDefinition sClockTower23 = {
     .paletteLoads = sClockTower23Palettes,
     .entityRecords = sClockTower23Entities,
     .roomParts = sClockTower23Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 35,
     .mapY = 8,
 };
@@ -1119,7 +1119,7 @@ struct RoomResourceLoad sClockTower24Palettes[] = {
 
 struct RoomTransitionPart sClockTower24Exits[] = {
     { .destination = &sClockTower23, .cellX = -1, .cameraY = 256 },
-    { .destination = &sClockTower26, .cellX = -1, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sClockTower26, .cellX = -1, .cellY = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sClockTower24 = {
@@ -1130,7 +1130,7 @@ struct RoomDefinition sClockTower24 = {
     .paletteLoads = sClockTower24Palettes,
     .entityRecords = sClockTower24Entities,
     .roomParts = sClockTower24Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 36,
     .mapY = 9,
 };
@@ -1155,7 +1155,7 @@ struct RoomResourceLoad sClockTower25Palettes[] = {
 };
 
 struct RoomTransitionPart sClockTower25Exits[] = {
-    { .destination = &sClockTower22, .cellY = -1, .unk_8 = 0x30, .cameraY = 256 },
+    { .destination = &sClockTower22, .cellY = -1, .entryYOffset = 0x30, .cameraY = 256 },
     { .destination = &sClockTower12, .cellX = 1, .cellY = 1 },
 };
 
@@ -1167,7 +1167,7 @@ struct RoomDefinition sClockTower25 = {
     .paletteLoads = sClockTower25Palettes,
     .entityRecords = sClockTower25Entities,
     .roomParts = sClockTower25Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 37,
     .mapY = 9,
 };
@@ -1206,7 +1206,7 @@ struct RoomDefinition sClockTower26 = {
     .paletteLoads = sClockTower26Palettes,
     .entityRecords = sClockTower26Entities,
     .roomParts = sClockTower26Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .blendControl = 0x1a44,
     .mapX = 35,
     .mapY = 10,
@@ -1247,7 +1247,7 @@ struct RoomDefinition sClockTower27 = {
     .paletteLoads = sClockTower27Palettes,
     .entityRecords = sClockTower27Entities,
     .roomParts = sClockTower27Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 33,
     .mapY = 11,
 };
@@ -1275,7 +1275,7 @@ struct RoomResourceLoad sClockTower28Palettes[] = {
 
 struct RoomTransitionPart sClockTower28Exits[] = {
     { .destination = &sClockTower04, .cellX = -1, .cameraY = 256 },
-    { .destination = &sClockTower29, .cellX = 1, .unk_8 = 0xffd0 },
+    { .destination = &sClockTower29, .cellX = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sClockTower28 = {
@@ -1286,7 +1286,7 @@ struct RoomDefinition sClockTower28 = {
     .paletteLoads = sClockTower28Palettes,
     .entityRecords = sClockTower28Entities,
     .roomParts = sClockTower28Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .blendControl = 0x1a44,
     .mapX = 35,
     .mapY = 11,
@@ -1314,9 +1314,9 @@ struct RoomResourceLoad sClockTower29Palettes[] = {
 };
 
 struct RoomTransitionPart sClockTower29Exits[] = {
-    { .destination = &sClockTower28, .cellX = -1, .unk_8 = 0xffd0 },
-    { .destination = &sClockTower30, .cellX = 1, .unk_8 = 0xffd0 },
-    { .destination = &sClockTower08, .cellY = 1, .unk_8 = 0xffd0, .cameraX = 272 },
+    { .destination = &sClockTower28, .cellX = -1, .entryYOffset = 0xffd0 },
+    { .destination = &sClockTower30, .cellX = 1, .entryYOffset = 0xffd0 },
+    { .destination = &sClockTower08, .cellY = 1, .entryYOffset = 0xffd0, .cameraX = 272 },
 };
 
 struct RoomDefinition sClockTower29 = {
@@ -1327,7 +1327,7 @@ struct RoomDefinition sClockTower29 = {
     .paletteLoads = sClockTower29Palettes,
     .entityRecords = sClockTower29Entities,
     .roomParts = sClockTower29Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .blendControl = 0x1a44,
     .mapX = 36,
     .mapY = 11,
@@ -1355,7 +1355,7 @@ struct RoomResourceLoad sClockTower30Palettes[] = {
 };
 
 struct RoomTransitionPart sClockTower30Exits[] = {
-    { .destination = &sClockTower29, .cellX = -1, .unk_8 = 0xffd0 },
+    { .destination = &sClockTower29, .cellX = -1, .entryYOffset = 0xffd0 },
     { .destination = &sClockTower12, .cellX = 1, .cameraY = 256 },
 };
 
@@ -1367,7 +1367,7 @@ struct RoomDefinition sClockTower30 = {
     .paletteLoads = sClockTower30Palettes,
     .entityRecords = sClockTower30Entities,
     .roomParts = sClockTower30Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 37,
     .mapY = 11,
 };
@@ -1401,7 +1401,7 @@ struct RoomDefinition sClockTower31 = {
     .paletteLoads = sClockTower31Palettes,
     .entityRecords = sCorridor14Entities,
     .roomParts = sClockTower31Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 38,
     .mapY = 5,
 };
@@ -1438,7 +1438,7 @@ struct RoomDefinition sClockTower32 = {
     .paletteLoads = sClockTower32Palettes,
     .entityRecords = sClockTower32Entities,
     .roomParts = sClockTower32Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 39,
     .mapY = 12,
 };
@@ -1465,7 +1465,7 @@ struct RoomResourceLoad sClockTower33Palettes[] = {
 };
 
 struct RoomTransitionPart sClockTower33Exits[] = {
-    { .destination = &sCorridor30, .cellX = -1, .unk_8 = 0xffd0 },
+    { .destination = &sCorridor30, .cellX = -1, .entryYOffset = 0xffd0 },
     { .destination = &sClockTower10, .cellX = 1, .cameraY = 256 },
 };
 
@@ -1477,7 +1477,7 @@ struct RoomDefinition sClockTower33 = {
     .paletteLoads = sClockTower33Palettes,
     .entityRecords = sClockTower33Entities,
     .roomParts = sClockTower33Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .blendControl = 0x1a44,
     .mapX = 37,
     .mapY = 15,
@@ -1501,7 +1501,7 @@ struct RoomResourceLoad sClockTower34Palettes[] = {
 };
 
 struct RoomTransitionPart sClockTower34Exits[] = {
-    { .destination = &sClockTower11, .cellX = -1, .unk_8 = 0xffd0, .cameraX = 272 },
+    { .destination = &sClockTower11, .cellX = -1, .entryYOffset = 0xffd0, .cameraX = 272 },
     { .destination = &sGarden10, .cellX = 1, .cameraY = 256 },
 };
 
@@ -1513,7 +1513,7 @@ struct RoomDefinition sClockTower34 = {
     .paletteLoads = sClockTower34Palettes,
     .entityRecords = sClockTower34Entities,
     .roomParts = sClockTower34Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 40,
     .mapY = 7,
 };

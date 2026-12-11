@@ -159,7 +159,7 @@ struct RoomResourceLoad sArena00Palettes[] = {
 };
 
 struct RoomTransitionPart sArena00Exits[] = {
-    { .destination = &sArena01, .cellX = 1, .unk_8 = 0xffd0 },
+    { .destination = &sArena01, .cellX = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sArena00 = {
@@ -170,7 +170,7 @@ struct RoomDefinition sArena00 = {
     .paletteLoads = sArena00Palettes,
     .entityRecords = sArena00Entities,
     .roomParts = sArena00Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 1,
     .mapY = 31,
 };
@@ -195,7 +195,7 @@ struct RoomResourceLoad sArena01Palettes[] = {
 };
 
 struct RoomTransitionPart sArena01Exits[] = {
-    { .destination = &sArena00, .cellX = -1, .unk_8 = 0xffd0 },
+    { .destination = &sArena00, .cellX = -1, .entryYOffset = 0xffd0 },
     { .destination = &sArena05, .cellX = 2, .cameraY = 512 },
 };
 
@@ -207,7 +207,7 @@ struct RoomDefinition sArena01 = {
     .paletteLoads = sArena01Palettes,
     .entityRecords = sArena01Entities,
     .roomParts = sArena01Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 2,
     .mapY = 31,
 };
@@ -235,10 +235,10 @@ struct RoomResourceLoad sArena02Palettes[] = {
 };
 
 struct RoomTransitionPart sArena02Exits[] = {
-    { .destination = &sArena06, .cellX = 2, .unk_8 = 0xffd0 },
-    { .destination = &sArena07, .cellX = 2, .cellY = 1, .unk_8 = 0xffd0 },
-    { .destination = &sArena03, .cellY = 3, .unk_8 = 0xffd0 },
-    { .destination = &sArena08, .cellX = 2, .cellY = 2, .unk_8 = 0xffd0 },
+    { .destination = &sArena06, .cellX = 2, .entryYOffset = 0xffd0 },
+    { .destination = &sArena07, .cellX = 2, .cellY = 1, .entryYOffset = 0xffd0 },
+    { .destination = &sArena03, .cellY = 3, .entryYOffset = 0xffd0 },
+    { .destination = &sArena08, .cellX = 2, .cellY = 2, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sArena02 = {
@@ -249,7 +249,7 @@ struct RoomDefinition sArena02 = {
     .paletteLoads = sArena02Palettes,
     .entityRecords = sArena02Entities,
     .roomParts = sArena02Exits,
-    .unk_1C = 0x4,
+    .roomPartCount = 0x4,
     .mapX = 3,
     .mapY = 25,
 };
@@ -277,9 +277,9 @@ struct RoomResourceLoad sArena03Palettes[] = {
 };
 
 struct RoomTransitionPart sArena03Exits[] = {
-    { .destination = &sArena02, .cellY = -1, .unk_8 = 0x30, .cameraY = 512 },
-    { .destination = &sArena04, .cellY = 1, .entryXOffset = 65520, .unk_8 = 0xffd0 },
-    { .destination = &sArena12, .cellX = 3, .unk_8 = 0xffd0 },
+    { .destination = &sArena02, .cellY = -1, .entryYOffset = 0x30, .cameraY = 512 },
+    { .destination = &sArena04, .cellY = 1, .entryXOffset = 65520, .entryYOffset = 0xffd0 },
+    { .destination = &sArena12, .cellX = 3, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sArena03 = {
@@ -290,7 +290,7 @@ struct RoomDefinition sArena03 = {
     .paletteLoads = sArena03Palettes,
     .entityRecords = sArena03Entities,
     .roomParts = sArena03Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .mapX = 3,
     .mapY = 28,
 };
@@ -316,7 +316,7 @@ struct RoomResourceLoad sArena04Palettes[] = {
 
 struct RoomTransitionPart sArena04Exits[] = {
     { .destination = &sArena03, .cellY = -1, .cameraX = 16 },
-    { .destination = &sArena21, .cellX = -1, .unk_8 = 0xffd0 },
+    { .destination = &sArena21, .cellX = -1, .entryYOffset = 0xffd0 },
     { .destination = &sArena05, .cellX = 1 },
 };
 
@@ -328,7 +328,7 @@ struct RoomDefinition sArena04 = {
     .paletteLoads = sArena04Palettes,
     .entityRecords = sArena04Entities,
     .roomParts = sArena04Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .mapX = 3,
     .mapY = 29,
 };
@@ -353,11 +353,11 @@ struct RoomResourceLoad sArena05Palettes[] = {
 };
 
 struct RoomTransitionPart sArena05Exits[] = {
-    { .destination = &sArena04, .cellX = -1, .unk_8 = 0xffd0 },
-    { .destination = &sArena09, .cellX = 1, .unk_8 = 0xffd0 },
-    { .destination = &sArena10, .cellX = 1, .cellY = 1, .unk_8 = 0xffd0 },
-    { .destination = &sArena01, .cellX = -1, .cellY = 2, .unk_8 = 0xffd0, .cameraX = 272 },
-    { .destination = &sArena11, .cellX = 1, .cellY = 2, .unk_8 = 0xffd0 },
+    { .destination = &sArena04, .cellX = -1, .entryYOffset = 0xffd0 },
+    { .destination = &sArena09, .cellX = 1, .entryYOffset = 0xffd0 },
+    { .destination = &sArena10, .cellX = 1, .cellY = 1, .entryYOffset = 0xffd0 },
+    { .destination = &sArena01, .cellX = -1, .cellY = 2, .entryYOffset = 0xffd0, .cameraX = 272 },
+    { .destination = &sArena11, .cellX = 1, .cellY = 2, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sArena05 = {
@@ -368,7 +368,7 @@ struct RoomDefinition sArena05 = {
     .paletteLoads = sArena05Palettes,
     .entityRecords = sArena05Entities,
     .roomParts = sArena05Exits,
-    .unk_1C = 0x5,
+    .roomPartCount = 0x5,
     .mapX = 4,
     .mapY = 29,
 };
@@ -407,7 +407,7 @@ struct RoomDefinition sArena06 = {
     .paletteLoads = sArena06Palettes,
     .entityRecords = sArena06Entities,
     .roomParts = sArena06Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 5,
     .mapY = 25,
 };
@@ -447,7 +447,7 @@ struct RoomDefinition sArena07 = {
     .paletteLoads = sArena07Palettes,
     .entityRecords = sArena07Entities,
     .roomParts = sArena07Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 5,
     .mapY = 26,
 };
@@ -486,7 +486,7 @@ struct RoomDefinition sArena08 = {
     .paletteLoads = sArena08Palettes,
     .entityRecords = sArena08Entities,
     .roomParts = sArena08Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .blendControl = 0x1a44,
     .mapX = 5,
     .mapY = 27,
@@ -513,7 +513,7 @@ struct RoomResourceLoad sArena09Palettes[] = {
 
 struct RoomTransitionPart sArena09Exits[] = {
     { .destination = &sArena05, .cellX = -1 },
-    { .destination = &sArena15, .cellX = 4, .unk_8 = 0xffd0 },
+    { .destination = &sArena15, .cellX = 4, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sArena09 = {
@@ -524,7 +524,7 @@ struct RoomDefinition sArena09 = {
     .paletteLoads = sArena09Palettes,
     .entityRecords = sArena09Entities,
     .roomParts = sArena09Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 5,
     .mapY = 29,
 };
@@ -553,7 +553,7 @@ struct RoomResourceLoad sArena10Palettes[] = {
 
 struct RoomTransitionPart sArena10Exits[] = {
     { .destination = &sArena05, .cellX = -1, .cameraY = 256 },
-    { .destination = &sArena16, .cellX = 4, .unk_8 = 0xffd0 },
+    { .destination = &sArena16, .cellX = 4, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sArena10 = {
@@ -564,7 +564,7 @@ struct RoomDefinition sArena10 = {
     .paletteLoads = sArena10Palettes,
     .entityRecords = sArena10Entities,
     .roomParts = sArena10Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 5,
     .mapY = 30,
 };
@@ -590,7 +590,7 @@ struct RoomResourceLoad sArena11Palettes[] = {
 
 struct RoomTransitionPart sArena11Exits[] = {
     { .destination = &sArena05, .cellX = -1, .cameraY = 512 },
-    { .destination = &sArena17, .cellX = 4, .unk_8 = 0xffd0 },
+    { .destination = &sArena17, .cellX = 4, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sArena11 = {
@@ -601,7 +601,7 @@ struct RoomDefinition sArena11 = {
     .paletteLoads = sArena11Palettes,
     .entityRecords = sArena11Entities,
     .roomParts = sArena11Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 5,
     .mapY = 31,
 };
@@ -626,8 +626,8 @@ struct RoomResourceLoad sArena12Palettes[] = {
 };
 
 struct RoomTransitionPart sArena12Exits[] = {
-    { .destination = &sArena03, .cellX = -1, .unk_8 = 0xffd0, .cameraX = 528 },
-    { .destination = &sArena13, .cellX = 2, .unk_8 = 0xffd0 },
+    { .destination = &sArena03, .cellX = -1, .entryYOffset = 0xffd0, .cameraX = 528 },
+    { .destination = &sArena13, .cellX = 2, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sArena12 = {
@@ -638,7 +638,7 @@ struct RoomDefinition sArena12 = {
     .paletteLoads = sArena12Palettes,
     .entityRecords = sArena12Entities,
     .roomParts = sArena12Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 6,
     .mapY = 28,
 };
@@ -666,9 +666,9 @@ struct RoomResourceLoad sArena13Palettes[] = {
 };
 
 struct RoomTransitionPart sArena13Exits[] = {
-    { .destination = &sArena12, .cellX = -1, .unk_8 = 0xffd0, .cameraX = 272 },
-    { .destination = &sArena14, .cellX = 1, .cellY = -1, .entryXOffset = 65520, .unk_8 = 0x30, .cameraY = 512 },
-    { .destination = &sArena22, .cellX = 3, .unk_8 = 0xffd0 },
+    { .destination = &sArena12, .cellX = -1, .entryYOffset = 0xffd0, .cameraX = 272 },
+    { .destination = &sArena14, .cellX = 1, .cellY = -1, .entryXOffset = 65520, .entryYOffset = 0x30, .cameraY = 512 },
+    { .destination = &sArena22, .cellX = 3, .entryYOffset = 0xffd0 },
     { .destination = &sArena19, .cellX = 2, .cellY = 1 },
 };
 
@@ -680,7 +680,7 @@ struct RoomDefinition sArena13 = {
     .paletteLoads = sArena13Palettes,
     .entityRecords = sArena13Entities,
     .roomParts = sArena13Exits,
-    .unk_1C = 0x4,
+    .roomPartCount = 0x4,
     .mapX = 8,
     .mapY = 28,
 };
@@ -708,9 +708,9 @@ struct RoomResourceLoad sArena14Palettes[] = {
 };
 
 struct RoomTransitionPart sArena14Exits[] = {
-    { .destination = &sArena18, .cellX = 1, .unk_8 = 0xffd0 },
-    { .destination = &sArena07, .cellX = -1, .cellY = 1, .unk_8 = 0xffd0, .cameraX = 784 },
-    { .destination = &sArena13, .cellY = 3, .unk_8 = 0xffd0, .cameraX = 272 },
+    { .destination = &sArena18, .cellX = 1, .entryYOffset = 0xffd0 },
+    { .destination = &sArena07, .cellX = -1, .cellY = 1, .entryYOffset = 0xffd0, .cameraX = 784 },
+    { .destination = &sArena13, .cellY = 3, .entryYOffset = 0xffd0, .cameraX = 272 },
 };
 
 struct RoomDefinition sArena14 = {
@@ -721,7 +721,7 @@ struct RoomDefinition sArena14 = {
     .paletteLoads = sArena14Palettes,
     .entityRecords = sArena14Entities,
     .roomParts = sArena14Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .mapX = 9,
     .mapY = 25,
 };
@@ -746,7 +746,7 @@ struct RoomResourceLoad sArena15Palettes[] = {
 };
 
 struct RoomTransitionPart sArena15Exits[] = {
-    { .destination = &sArena09, .cellX = -1, .unk_8 = 0xffd0, .cameraX = 784 },
+    { .destination = &sArena09, .cellX = -1, .entryYOffset = 0xffd0, .cameraX = 784 },
 };
 
 struct RoomDefinition sArena15 = {
@@ -757,7 +757,7 @@ struct RoomDefinition sArena15 = {
     .paletteLoads = sArena15Palettes,
     .entityRecords = sArena15Entities,
     .roomParts = sArena15Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 9,
     .mapY = 29,
 };
@@ -785,7 +785,7 @@ struct RoomResourceLoad sArena16Palettes[] = {
 };
 
 struct RoomTransitionPart sArena16Exits[] = {
-    { .destination = &sArena10, .cellX = -1, .unk_8 = 0xffd0, .cameraX = 784 },
+    { .destination = &sArena10, .cellX = -1, .entryYOffset = 0xffd0, .cameraX = 784 },
 };
 
 struct RoomDefinition sArena16 = {
@@ -796,7 +796,7 @@ struct RoomDefinition sArena16 = {
     .paletteLoads = sArena16Palettes,
     .entityRecords = sArena16Entities,
     .roomParts = sArena16Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 9,
     .mapY = 30,
 };
@@ -821,7 +821,7 @@ struct RoomResourceLoad sArena17Palettes[] = {
 };
 
 struct RoomTransitionPart sArena17Exits[] = {
-    { .destination = &sArena11, .cellX = -1, .unk_8 = 0xffd0, .cameraX = 784 },
+    { .destination = &sArena11, .cellX = -1, .entryYOffset = 0xffd0, .cameraX = 784 },
 };
 
 struct RoomDefinition sArena17 = {
@@ -832,7 +832,7 @@ struct RoomDefinition sArena17 = {
     .paletteLoads = sArena17Palettes,
     .entityRecords = sArena17Entities,
     .roomParts = sArena17Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 9,
     .mapY = 31,
 };
@@ -868,7 +868,7 @@ struct RoomDefinition sArena18 = {
     .paletteLoads = sArena18Palettes,
     .entityRecords = sArena18Entities,
     .roomParts = sArena18Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 10,
     .mapY = 25,
 };
@@ -897,7 +897,7 @@ struct RoomResourceLoad sArena19Palettes[] = {
 
 struct RoomTransitionPart sArena19Exits[] = {
     { .destination = &sArena13, .cellY = -1, .cameraX = 512 },
-    { .destination = &sArena20, .cellX = 2, .cellY = 2, .unk_8 = 0xffd0 },
+    { .destination = &sArena20, .cellX = 2, .cellY = 2, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sArena19 = {
@@ -908,7 +908,7 @@ struct RoomDefinition sArena19 = {
     .paletteLoads = sArena19Palettes,
     .entityRecords = sArena19Entities,
     .roomParts = sArena19Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 10,
     .mapY = 29,
 };
@@ -934,7 +934,7 @@ struct RoomResourceLoad sArena20Palettes[] = {
 
 struct RoomTransitionPart sArena20Exits[] = {
     { .destination = &sArena19, .cellX = -1, .cameraX = 272, .cameraY = 512 },
-    { .destination = &sReservoir38, .cellX = 1, .unk_8 = 0xffd0 },
+    { .destination = &sReservoir38, .cellX = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sArena20 = {
@@ -945,7 +945,7 @@ struct RoomDefinition sArena20 = {
     .paletteLoads = sArena20Palettes,
     .entityRecords = sArena20Entities,
     .roomParts = sArena20Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 12,
     .mapY = 31,
 };
@@ -968,7 +968,7 @@ struct RoomResourceLoad sArena21Palettes[] = {
 };
 
 struct RoomTransitionPart sArena21Exits[] = {
-    { .destination = &sArena04, .cellX = 1, .unk_8 = 0xffd0 },
+    { .destination = &sArena04, .cellX = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sArena21 = {
@@ -979,7 +979,7 @@ struct RoomDefinition sArena21 = {
     .paletteLoads = sArena21Palettes,
     .entityRecords = sCorridor14Entities,
     .roomParts = sArena21Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 2,
     .mapY = 29,
 };
@@ -1003,7 +1003,7 @@ struct RoomResourceLoad sArena22Palettes[] = {
 };
 
 struct RoomTransitionPart sArena22Exits[] = {
-    { .destination = &sArena13, .cellX = -1, .unk_8 = 0xffd0, .cameraX = 528 },
+    { .destination = &sArena13, .cellX = -1, .entryYOffset = 0xffd0, .cameraX = 528 },
 };
 
 struct RoomDefinition sArena22 = {
@@ -1014,7 +1014,7 @@ struct RoomDefinition sArena22 = {
     .paletteLoads = sArena22Palettes,
     .entityRecords = sCorridor01Entities,
     .roomParts = sArena22Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .blendControl = 0x1a44,
     .mapX = 11,
     .mapY = 28,

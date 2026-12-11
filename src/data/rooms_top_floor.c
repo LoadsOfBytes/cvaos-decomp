@@ -187,7 +187,7 @@ struct RoomResourceLoad sTopFloor00Palettes[] = {
 };
 
 struct RoomTransitionPart sTopFloor00Exits[] = {
-    { .destination = &sTopFloor04, .cellX = 1, .unk_8 = 0xffd0 },
+    { .destination = &sTopFloor04, .cellX = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sTopFloor00 = {
@@ -198,7 +198,7 @@ struct RoomDefinition sTopFloor00 = {
     .paletteLoads = sTopFloor00Palettes,
     .entityRecords = sTopFloor00Entities,
     .roomParts = sTopFloor00Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 24,
     .mapY = 3,
 };
@@ -226,7 +226,7 @@ struct RoomResourceLoad sTopFloor01Palettes[] = {
 };
 
 struct RoomTransitionPart sTopFloor01Exits[] = {
-    { .destination = &sTopFloor04, .cellX = 1, .entryXOffset = 224, .unk_8 = 0xffd0 },
+    { .destination = &sTopFloor04, .cellX = 1, .entryXOffset = 224, .entryYOffset = 0xffd0 },
     { .destination = &sTopFloor23, .cellX = 2, .cellY = 2, .cameraX = 512 },
     { .destination = &sTopFloor11, .cellX = 4, .cellY = 1 },
 };
@@ -239,7 +239,7 @@ struct RoomDefinition sTopFloor01 = {
     .paletteLoads = sTopFloor01Palettes,
     .entityRecords = sTopFloor01Entities,
     .roomParts = sTopFloor01Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .mapX = 24,
     .mapY = 3,
 };
@@ -276,7 +276,7 @@ struct RoomDefinition sTopFloor02 = {
     .paletteLoads = sTopFloor02Palettes,
     .entityRecords = sTopFloor02Entities,
     .roomParts = sTopFloor02Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 24,
     .mapY = 9,
 };
@@ -306,8 +306,8 @@ struct RoomResourceLoad sTopFloor03Palettes[] = {
 
 struct RoomTransitionPart sTopFloor03Exits[] = {
     { .destination = &sTopFloor02, .cellY = -1, .entryXOffset = 65520 },
-    { .destination = &sTopFloor07, .cellX = 2, .unk_8 = 0xffd0 },
-    { .destination = &sTopFloor08, .cellX = 2, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sTopFloor07, .cellX = 2, .entryYOffset = 0xffd0 },
+    { .destination = &sTopFloor08, .cellX = 2, .cellY = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sTopFloor03 = {
@@ -318,7 +318,7 @@ struct RoomDefinition sTopFloor03 = {
     .paletteLoads = sTopFloor03Palettes,
     .entityRecords = sTopFloor03Entities,
     .roomParts = sTopFloor03Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .mapX = 24,
     .mapY = 10,
 };
@@ -343,7 +343,7 @@ struct RoomResourceLoad sTopFloor04Palettes[] = {
 };
 
 struct RoomTransitionPart sTopFloor04Exits[] = {
-    { .destination = &sTopFloor00, .cellX = -1, .unk_8 = 0xffd0 },
+    { .destination = &sTopFloor00, .cellX = -1, .entryYOffset = 0xffd0 },
     { .destination = &sTopFloor01, .cellX = 1, .cameraX = 512 },
 };
 
@@ -355,7 +355,7 @@ struct RoomDefinition sTopFloor04 = {
     .paletteLoads = sTopFloor04Palettes,
     .entityRecords = sTopFloor04Entities,
     .roomParts = sTopFloor04Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 25,
     .mapY = 3,
 };
@@ -383,8 +383,8 @@ struct RoomResourceLoad sTopFloor05Palettes[] = {
 };
 
 struct RoomTransitionPart sTopFloor05Exits[] = {
-    { .destination = &sTopFloor23, .cellY = -1, .unk_8 = 0x30, .cameraX = 256, .cameraY = 768 },
-    { .destination = &sTopFloor06, .cellX = 2, .unk_8 = 0xffd0 },
+    { .destination = &sTopFloor23, .cellY = -1, .entryYOffset = 0x30, .cameraX = 256, .cameraY = 768 },
+    { .destination = &sTopFloor06, .cellX = 2, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sTopFloor05 = {
@@ -395,7 +395,7 @@ struct RoomDefinition sTopFloor05 = {
     .paletteLoads = sTopFloor05Palettes,
     .entityRecords = sTopFloor05Entities,
     .roomParts = sTopFloor05Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 25,
     .mapY = 9,
 };
@@ -423,7 +423,7 @@ struct RoomResourceLoad sTopFloor06Palettes[] = {
 };
 
 struct RoomTransitionPart sTopFloor06Exits[] = {
-    { .destination = &sTopFloor05, .cellX = -1, .unk_8 = 0xffd0, .cameraX = 272 },
+    { .destination = &sTopFloor05, .cellX = -1, .entryYOffset = 0xffd0, .cameraX = 272 },
 };
 
 struct RoomDefinition sTopFloor06 = {
@@ -434,7 +434,7 @@ struct RoomDefinition sTopFloor06 = {
     .paletteLoads = sTopFloor06Palettes,
     .entityRecords = sTopFloor06Entities,
     .roomParts = sTopFloor06Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 27,
     .mapY = 9,
 };
@@ -461,7 +461,7 @@ struct RoomResourceLoad sTopFloor07Palettes[] = {
 
 struct RoomTransitionPart sTopFloor07Exits[] = {
     { .destination = &sTopFloor03, .cellX = -1, .cameraX = 272 },
-    { .destination = &sTopFloor14, .cellX = 2, .unk_8 = 0xffd0 },
+    { .destination = &sTopFloor14, .cellX = 2, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sTopFloor07 = {
@@ -472,7 +472,7 @@ struct RoomDefinition sTopFloor07 = {
     .paletteLoads = sTopFloor07Palettes,
     .entityRecords = sTopFloor07Entities,
     .roomParts = sTopFloor07Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .blendControl = 0x1a44,
     .mapX = 26,
     .mapY = 10,
@@ -503,7 +503,7 @@ struct RoomResourceLoad sTopFloor08Palettes[] = {
 
 struct RoomTransitionPart sTopFloor08Exits[] = {
     { .destination = &sTopFloor03, .cellX = -1, .cameraX = 272, .cameraY = 256 },
-    { .destination = &sTopFloor09, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sTopFloor09, .cellY = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sTopFloor08 = {
@@ -514,7 +514,7 @@ struct RoomDefinition sTopFloor08 = {
     .paletteLoads = sTopFloor08Palettes,
     .entityRecords = sTopFloor08Entities,
     .roomParts = sTopFloor08Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .blendControl = 0x1a44,
     .mapX = 26,
     .mapY = 11,
@@ -546,7 +546,7 @@ struct RoomResourceLoad sTopFloor09Palettes[] = {
 struct RoomTransitionPart sTopFloor09Exits[] = {
     { .destination = &sTopFloor08, .cellY = -1 },
     { .destination = &sTopFloor15, .cellX = 2, .cameraY = 256 },
-    { .destination = &sTopFloor10, .cellX = 1, .cellY = 1, .unk_8 = 0xffd0, .cameraX = 256 },
+    { .destination = &sTopFloor10, .cellX = 1, .cellY = 1, .entryYOffset = 0xffd0, .cameraX = 256 },
 };
 
 struct RoomDefinition sTopFloor09 = {
@@ -557,7 +557,7 @@ struct RoomDefinition sTopFloor09 = {
     .paletteLoads = sTopFloor09Palettes,
     .entityRecords = sTopFloor09Entities,
     .roomParts = sTopFloor09Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .blendControl = 0x1a44,
     .mapX = 26,
     .mapY = 12,
@@ -584,9 +584,9 @@ struct RoomResourceLoad sTopFloor10Palettes[] = {
 };
 
 struct RoomTransitionPart sTopFloor10Exits[] = {
-    { .destination = &sQuarters15, .cellX = -1, .unk_8 = 0xffd0 },
+    { .destination = &sQuarters15, .cellX = -1, .entryYOffset = 0xffd0 },
     { .destination = &sTopFloor09, .cellX = 1, .cellY = -1, .cameraX = 256 },
-    { .destination = &sCorridor29, .cellX = 2, .unk_8 = 0xffd0 },
+    { .destination = &sCorridor29, .cellX = 2, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sTopFloor10 = {
@@ -597,7 +597,7 @@ struct RoomDefinition sTopFloor10 = {
     .paletteLoads = sTopFloor10Palettes,
     .entityRecords = sTopFloor10Entities,
     .roomParts = sTopFloor10Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .mapX = 26,
     .mapY = 13,
 };
@@ -626,9 +626,9 @@ struct RoomResourceLoad sTopFloor11Palettes[] = {
 
 struct RoomTransitionPart sTopFloor11Exits[] = {
     { .destination = &sTopFloor01, .cellX = -1, .cameraX = 784, .cameraY = 256 },
-    { .destination = &sTopFloor16, .cellX = 1, .unk_8 = 0xffd0 },
+    { .destination = &sTopFloor16, .cellX = 1, .entryYOffset = 0xffd0 },
     { .destination = &sTopFloor23, .cellX = -1, .cellY = 1, .cameraX = 784 },
-    { .destination = &sTopFloor17, .cellX = 1, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sTopFloor17, .cellX = 1, .cellY = 1, .entryYOffset = 0xffd0 },
     { .destination = &sTopFloor12, .cellY = 2 },
 };
 
@@ -640,7 +640,7 @@ struct RoomDefinition sTopFloor11 = {
     .paletteLoads = sTopFloor11Palettes,
     .entityRecords = sTopFloor11Entities,
     .roomParts = sTopFloor11Exits,
-    .unk_1C = 0x5,
+    .roomPartCount = 0x5,
     .mapX = 28,
     .mapY = 4,
 };
@@ -668,10 +668,10 @@ struct RoomResourceLoad sTopFloor12Palettes[] = {
 };
 
 struct RoomTransitionPart sTopFloor12Exits[] = {
-    { .destination = &sTopFloor11, .cellY = -1, .unk_8 = 0x30, .cameraY = 256 },
-    { .destination = &sTopFloor22, .cellX = 1, .unk_8 = 0xffd0 },
+    { .destination = &sTopFloor11, .cellY = -1, .entryYOffset = 0x30, .cameraY = 256 },
+    { .destination = &sTopFloor22, .cellX = 1, .entryYOffset = 0xffd0 },
     { .destination = &sTopFloor23, .cellX = -1, .cellY = 1, .cameraX = 784, .cameraY = 512 },
-    { .destination = &sTopFloor18, .cellX = 1, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sTopFloor18, .cellX = 1, .cellY = 1, .entryYOffset = 0xffd0 },
     { .destination = &sTopFloor13, .cellY = 2, .cameraX = 16 },
 };
 
@@ -683,7 +683,7 @@ struct RoomDefinition sTopFloor12 = {
     .paletteLoads = sTopFloor12Palettes,
     .entityRecords = sTopFloor12Entities,
     .roomParts = sTopFloor12Exits,
-    .unk_1C = 0x5,
+    .roomPartCount = 0x5,
     .mapX = 28,
     .mapY = 6,
 };
@@ -714,9 +714,9 @@ struct RoomResourceLoad sTopFloor13Palettes[] = {
 };
 
 struct RoomTransitionPart sTopFloor13Exits[] = {
-    { .destination = &sTopFloor12, .cellY = -1, .entryXOffset = 65520, .unk_8 = 0x30, .cameraY = 256 },
+    { .destination = &sTopFloor12, .cellY = -1, .entryXOffset = 65520, .entryYOffset = 0x30, .cameraY = 256 },
     { .destination = &sTopFloor23, .cellX = -1, .cameraX = 784, .cameraY = 768 },
-    { .destination = &sTopFloor14, .cellX = 1, .cellY = 2, .unk_8 = 0xffd0, .cameraX = 256 },
+    { .destination = &sTopFloor14, .cellX = 1, .cellY = 2, .entryYOffset = 0xffd0, .cameraX = 256 },
 };
 
 struct RoomDefinition sTopFloor13 = {
@@ -727,7 +727,7 @@ struct RoomDefinition sTopFloor13 = {
     .paletteLoads = sTopFloor13Palettes,
     .entityRecords = sTopFloor13Entities,
     .roomParts = sTopFloor13Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .mapX = 28,
     .mapY = 8,
 };
@@ -756,8 +756,8 @@ struct RoomResourceLoad sTopFloor14Palettes[] = {
 };
 
 struct RoomTransitionPart sTopFloor14Exits[] = {
-    { .destination = &sTopFloor07, .cellX = -1, .unk_8 = 0xffd0, .cameraX = 272 },
-    { .destination = &sTopFloor13, .cellX = 1, .cellY = -1, .unk_8 = 0x30, .cameraX = 256, .cameraY = 256 },
+    { .destination = &sTopFloor07, .cellX = -1, .entryYOffset = 0xffd0, .cameraX = 272 },
+    { .destination = &sTopFloor13, .cellX = 1, .cellY = -1, .entryYOffset = 0x30, .cameraX = 256, .cameraY = 256 },
     { .destination = &sTopFloor19, .cellX = 2 },
 };
 
@@ -769,7 +769,7 @@ struct RoomDefinition sTopFloor14 = {
     .paletteLoads = sTopFloor14Palettes,
     .entityRecords = sTopFloor14Entities,
     .roomParts = sTopFloor14Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .blendControl = 0x1a44,
     .mapX = 28,
     .mapY = 10,
@@ -801,7 +801,7 @@ struct RoomResourceLoad sTopFloor15Palettes[] = {
 };
 
 struct RoomTransitionPart sTopFloor15Exits[] = {
-    { .destination = &sTopFloor09, .cellX = -1, .cellY = 1, .unk_8 = 0xffd0, .cameraX = 272 },
+    { .destination = &sTopFloor09, .cellX = -1, .cellY = 1, .entryYOffset = 0xffd0, .cameraX = 272 },
     { .destination = &sTopFloor19, .cellX = 2, .cellY = 1, .cameraY = 512 },
 };
 
@@ -813,7 +813,7 @@ struct RoomDefinition sTopFloor15 = {
     .paletteLoads = sTopFloor15Palettes,
     .entityRecords = sTopFloor15Entities,
     .roomParts = sTopFloor15Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 28,
     .mapY = 11,
 };
@@ -852,7 +852,7 @@ struct RoomDefinition sTopFloor16 = {
     .paletteLoads = sTopFloor16Palettes,
     .entityRecords = sTopFloor16Entities,
     .roomParts = sTopFloor16Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 29,
     .mapY = 4,
 };
@@ -891,7 +891,7 @@ struct RoomDefinition sTopFloor17 = {
     .paletteLoads = sTopFloor17Palettes,
     .entityRecords = sTopFloor17Entities,
     .roomParts = sTopFloor17Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 29,
     .mapY = 5,
 };
@@ -922,7 +922,7 @@ struct RoomResourceLoad sTopFloor18Palettes[] = {
 
 struct RoomTransitionPart sTopFloor18Exits[] = {
     { .destination = &sTopFloor12, .cellX = -1, .cameraY = 256 },
-    { .destination = &sTopFloor24, .cellX = 3, .unk_8 = 0xffd0 },
+    { .destination = &sTopFloor24, .cellX = 3, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sTopFloor18 = {
@@ -933,7 +933,7 @@ struct RoomDefinition sTopFloor18 = {
     .paletteLoads = sTopFloor18Palettes,
     .entityRecords = sTopFloor18Entities,
     .roomParts = sTopFloor18Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 29,
     .mapY = 7,
 };
@@ -959,11 +959,11 @@ struct RoomResourceLoad sTopFloor19Palettes[] = {
 };
 
 struct RoomTransitionPart sTopFloor19Exits[] = {
-    { .destination = &sTopFloor14, .cellX = -1, .unk_8 = 0xffd0, .cameraX = 272 },
-    { .destination = &sTopFloor20, .cellX = 1, .unk_8 = 0xffd0 },
-    { .destination = &sTopFloor25, .cellX = 1, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sTopFloor14, .cellX = -1, .entryYOffset = 0xffd0, .cameraX = 272 },
+    { .destination = &sTopFloor20, .cellX = 1, .entryYOffset = 0xffd0 },
+    { .destination = &sTopFloor25, .cellX = 1, .cellY = 1, .entryYOffset = 0xffd0 },
     { .destination = &sTopFloor15, .cellX = -1, .cellY = 2, .cameraX = 272, .cameraY = 256 },
-    { .destination = &sTopFloor21, .cellX = 1, .cellY = 2, .unk_8 = 0xffd0 },
+    { .destination = &sTopFloor21, .cellX = 1, .cellY = 2, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sTopFloor19 = {
@@ -974,7 +974,7 @@ struct RoomDefinition sTopFloor19 = {
     .paletteLoads = sTopFloor19Palettes,
     .entityRecords = sTopFloor19Entities,
     .roomParts = sTopFloor19Exits,
-    .unk_1C = 0x5,
+    .roomPartCount = 0x5,
     .mapX = 30,
     .mapY = 10,
 };
@@ -1011,7 +1011,7 @@ struct RoomDefinition sTopFloor20 = {
     .paletteLoads = sTopFloor20Palettes,
     .entityRecords = sTopFloor20Entities,
     .roomParts = sTopFloor20Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 31,
     .mapY = 10,
 };
@@ -1050,7 +1050,7 @@ struct RoomDefinition sTopFloor21 = {
     .paletteLoads = sTopFloor21Palettes,
     .entityRecords = sTopFloor21Entities,
     .roomParts = sTopFloor21Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 31,
     .mapY = 12,
 };
@@ -1084,7 +1084,7 @@ struct RoomDefinition sTopFloor22 = {
     .paletteLoads = sTopFloor22Palettes,
     .entityRecords = sCorridor14Entities,
     .roomParts = sTopFloor22Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 29,
     .mapY = 6,
 };
@@ -1112,10 +1112,10 @@ struct RoomResourceLoad sTopFloor23Palettes[] = {
 };
 
 struct RoomTransitionPart sTopFloor23Exits[] = {
-    { .destination = &sTopFloor01, .cellX = 2, .cellY = -1, .unk_8 = 0x30, .cameraX = 512, .cameraY = 256 },
+    { .destination = &sTopFloor01, .cellX = 2, .cellY = -1, .entryYOffset = 0x30, .cameraX = 512, .cameraY = 256 },
     { .destination = &sTopFloor11, .cellX = 4, .cameraY = 256 },
     { .destination = &sTopFloor12, .cellX = 4, .cellY = 2, .cameraY = 256 },
-    { .destination = &sTopFloor05, .cellX = 1, .cellY = 4, .unk_8 = 0xffd0 },
+    { .destination = &sTopFloor05, .cellX = 1, .cellY = 4, .entryYOffset = 0xffd0 },
     { .destination = &sTopFloor13, .cellX = 4, .cellY = 3 },
 };
 
@@ -1127,7 +1127,7 @@ struct RoomDefinition sTopFloor23 = {
     .paletteLoads = sTopFloor23Palettes,
     .entityRecords = sTopFloor23Entities,
     .roomParts = sTopFloor23Exits,
-    .unk_1C = 0x5,
+    .roomPartCount = 0x5,
     .mapX = 24,
     .mapY = 5,
 };
@@ -1150,8 +1150,8 @@ struct RoomResourceLoad sTopFloor24Palettes[] = {
 };
 
 struct RoomTransitionPart sTopFloor24Exits[] = {
-    { .destination = &sTopFloor18, .cellX = -1, .unk_8 = 0xffd0, .cameraX = 528 },
-    { .destination = &sClockTower00, .cellX = 1, .unk_8 = 0xffd0 },
+    { .destination = &sTopFloor18, .cellX = -1, .entryYOffset = 0xffd0, .cameraX = 528 },
+    { .destination = &sClockTower00, .cellX = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sTopFloor24 = {
@@ -1162,7 +1162,7 @@ struct RoomDefinition sTopFloor24 = {
     .paletteLoads = sTopFloor24Palettes,
     .entityRecords = sTopFloor24Entities,
     .roomParts = sTopFloor24Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 32,
     .mapY = 7,
 };
@@ -1197,7 +1197,7 @@ struct RoomDefinition sTopFloor25 = {
     .paletteLoads = sTopFloor25Palettes,
     .entityRecords = sCorridor01Entities,
     .roomParts = sTopFloor25Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .blendControl = 0x1a44,
     .mapX = 31,
     .mapY = 11,

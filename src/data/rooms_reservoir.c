@@ -310,8 +310,8 @@ struct RoomResourceLoad sReservoir00Palettes[] = {
 };
 
 struct RoomTransitionPart sReservoir00Exits[] = {
-    { .destination = &sCorridor04, .cellX = 1, .unk_8 = 0xffd0 },
-    { .destination = &sReservoir01, .cellX = 1, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sCorridor04, .cellX = 1, .entryYOffset = 0xffd0 },
+    { .destination = &sReservoir01, .cellX = 1, .cellY = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sReservoir00 = {
@@ -322,7 +322,7 @@ struct RoomDefinition sReservoir00 = {
     .paletteLoads = sReservoir00Palettes,
     .entityRecords = sReservoir00Entities,
     .roomParts = sReservoir00Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 5,
     .mapY = 22,
 };
@@ -362,7 +362,7 @@ struct RoomDefinition sReservoir01 = {
     .paletteLoads = sReservoir01Palettes,
     .entityRecords = sReservoir01Entities,
     .roomParts = sReservoir01Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .blendControl = 0x1a44,
     .mapX = 6,
     .mapY = 23,
@@ -390,7 +390,7 @@ struct RoomResourceLoad sReservoir02Palettes[] = {
 };
 
 struct RoomTransitionPart sReservoir02Exits[] = {
-    { .destination = &sReservoir01, .cellX = 1, .cellY = 1, .unk_8 = 0xffd0, .cameraX = 1792 },
+    { .destination = &sReservoir01, .cellX = 1, .cellY = 1, .entryYOffset = 0xffd0, .cameraX = 1792 },
 };
 
 struct RoomDefinition sReservoir02 = {
@@ -401,7 +401,7 @@ struct RoomDefinition sReservoir02 = {
     .paletteLoads = sReservoir02Palettes,
     .entityRecords = sReservoir02Entities,
     .roomParts = sReservoir02Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 12,
     .mapY = 22,
 };
@@ -439,7 +439,7 @@ struct RoomDefinition sReservoir03 = {
     .paletteLoads = sReservoir03Palettes,
     .entityRecords = sReservoir03Entities,
     .roomParts = sReservoir03Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .blendControl = 0x1c42,
     .mapX = 14,
     .mapY = 25,
@@ -469,9 +469,9 @@ struct RoomResourceLoad sReservoir04Palettes[] = {
 };
 
 struct RoomTransitionPart sReservoir04Exits[] = {
-    { .destination = &sReservoir38, .cellX = -1, .unk_8 = 0xffd0 },
-    { .destination = &sReservoir07, .cellX = 1, .unk_8 = 0xffd0 },
-    { .destination = &sReservoir08, .cellX = 1, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sReservoir38, .cellX = -1, .entryYOffset = 0xffd0 },
+    { .destination = &sReservoir07, .cellX = 1, .entryYOffset = 0xffd0 },
+    { .destination = &sReservoir08, .cellX = 1, .cellY = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sReservoir04 = {
@@ -482,7 +482,7 @@ struct RoomDefinition sReservoir04 = {
     .paletteLoads = sReservoir04Palettes,
     .entityRecords = sReservoir04Entities,
     .roomParts = sReservoir04Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .blendControl = 0x1c42,
     .mapX = 14,
     .mapY = 31,
@@ -509,7 +509,7 @@ struct RoomResourceLoad sReservoir05Palettes[] = {
 struct RoomTransitionPart sReservoir05Exits[] = {
     { .destination = &sReservoir01, .cellY = -1, .cameraX = 2304 },
     { .destination = &sReservoir11, .cellX = 2 },
-    { .destination = &sReservoir03, .cellX = -1, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sReservoir03, .cellX = -1, .cellY = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sReservoir05 = {
@@ -520,7 +520,7 @@ struct RoomDefinition sReservoir05 = {
     .paletteLoads = sReservoir05Palettes,
     .entityRecords = sReservoir05Entities,
     .roomParts = sReservoir05Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .blendControl = 0x1c42,
     .mapX = 15,
     .mapY = 24,
@@ -561,7 +561,7 @@ struct RoomDefinition sReservoir06 = {
     .paletteLoads = sReservoir06Palettes,
     .entityRecords = sReservoir06Entities,
     .roomParts = sReservoir06Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .blendControl = 0x1a44,
     .mapX = 16,
     .mapY = 28,
@@ -603,7 +603,7 @@ struct RoomDefinition sReservoir07 = {
     .paletteLoads = sReservoir07Palettes,
     .entityRecords = sReservoir07Entities,
     .roomParts = sReservoir07Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .blendControl = 0x1a44,
     .mapX = 15,
     .mapY = 31,
@@ -644,7 +644,7 @@ struct RoomDefinition sReservoir08 = {
     .paletteLoads = sReservoir08Palettes,
     .entityRecords = sReservoir08Entities,
     .roomParts = sReservoir08Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .blendControl = 0x1c42,
     .mapX = 15,
     .mapY = 32,
@@ -685,7 +685,7 @@ struct RoomDefinition sReservoir09 = {
     .paletteLoads = sReservoir09Palettes,
     .entityRecords = sReservoir09Entities,
     .roomParts = sReservoir09Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .blendControl = 0x1a44,
     .mapX = 15,
     .mapY = 34,
@@ -718,10 +718,10 @@ struct RoomResourceLoad sReservoir10Palettes[] = {
 };
 
 struct RoomTransitionPart sReservoir10Exits[] = {
-    { .destination = &sReservoir07, .cellX = -1, .unk_8 = 0xffd0 },
-    { .destination = &sReservoir12, .cellX = 1, .unk_8 = 0xffd0 },
-    { .destination = &sReservoir09, .cellX = -1, .cellY = 3, .unk_8 = 0xffd0 },
-    { .destination = &sReservoir13, .cellX = 1, .cellY = 3, .unk_8 = 0xffd0 },
+    { .destination = &sReservoir07, .cellX = -1, .entryYOffset = 0xffd0 },
+    { .destination = &sReservoir12, .cellX = 1, .entryYOffset = 0xffd0 },
+    { .destination = &sReservoir09, .cellX = -1, .cellY = 3, .entryYOffset = 0xffd0 },
+    { .destination = &sReservoir13, .cellX = 1, .cellY = 3, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sReservoir10 = {
@@ -732,7 +732,7 @@ struct RoomDefinition sReservoir10 = {
     .paletteLoads = sReservoir10Palettes,
     .entityRecords = sReservoir10Entities,
     .roomParts = sReservoir10Exits,
-    .unk_1C = 0x4,
+    .roomPartCount = 0x4,
     .blendControl = 0x1a44,
     .mapX = 16,
     .mapY = 31,
@@ -767,10 +767,10 @@ struct RoomResourceLoad sReservoir11Palettes[] = {
 struct RoomTransitionPart sReservoir11Exits[] = {
     { .destination = &sReservoir05, .cellX = -1, .cameraX = 272 },
     { .destination = &sReservoir14, .cellX = 1 },
-    { .destination = &sReservoir39, .cellX = 1, .cellY = 3, .unk_8 = 0xffd0 },
-    { .destination = &sReservoir06, .cellX = -1, .cellY = 4, .unk_8 = 0xffd0 },
-    { .destination = &sReservoir47, .cellX = 1, .cellY = 6, .unk_8 = 0xffd0 },
-    { .destination = &sReservoir12, .cellY = 7, .unk_8 = 0xffd0, .cameraX = 16 },
+    { .destination = &sReservoir39, .cellX = 1, .cellY = 3, .entryYOffset = 0xffd0 },
+    { .destination = &sReservoir06, .cellX = -1, .cellY = 4, .entryYOffset = 0xffd0 },
+    { .destination = &sReservoir47, .cellX = 1, .cellY = 6, .entryYOffset = 0xffd0 },
+    { .destination = &sReservoir12, .cellY = 7, .entryYOffset = 0xffd0, .cameraX = 16 },
 };
 
 struct RoomDefinition sReservoir11 = {
@@ -781,7 +781,7 @@ struct RoomDefinition sReservoir11 = {
     .paletteLoads = sReservoir11Palettes,
     .entityRecords = sReservoir11Entities,
     .roomParts = sReservoir11Exits,
-    .unk_1C = 0x6,
+    .roomPartCount = 0x6,
     .blendControl = 0x1a44,
     .mapX = 17,
     .mapY = 24,
@@ -814,7 +814,7 @@ struct RoomResourceLoad sReservoir12Palettes[] = {
 };
 
 struct RoomTransitionPart sReservoir12Exits[] = {
-    { .destination = &sReservoir11, .cellY = -1, .entryXOffset = 65520, .unk_8 = 0x30, .cameraY = 1536 },
+    { .destination = &sReservoir11, .cellY = -1, .entryXOffset = 65520, .entryYOffset = 0x30, .cameraY = 1536 },
     { .destination = &sReservoir10, .cellX = -1 },
     { .destination = &sReservoir19, .cellX = 8, .cameraY = 512 },
 };
@@ -827,7 +827,7 @@ struct RoomDefinition sReservoir12 = {
     .paletteLoads = sReservoir12Palettes,
     .entityRecords = sReservoir12Entities,
     .roomParts = sReservoir12Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .blendControl = 0x1a44,
     .mapX = 17,
     .mapY = 31,
@@ -860,7 +860,7 @@ struct RoomResourceLoad sReservoir13Palettes[] = {
 
 struct RoomTransitionPart sReservoir13Exits[] = {
     { .destination = &sReservoir10, .cellX = -1, .cameraY = 768 },
-    { .destination = &sReservoir16, .cellX = 2, .unk_8 = 0xffd0 },
+    { .destination = &sReservoir16, .cellX = 2, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sReservoir13 = {
@@ -871,7 +871,7 @@ struct RoomDefinition sReservoir13 = {
     .paletteLoads = sReservoir13Palettes,
     .entityRecords = sReservoir13Entities,
     .roomParts = sReservoir13Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 17,
     .mapY = 34,
 };
@@ -899,7 +899,7 @@ struct RoomResourceLoad sReservoir14Palettes[] = {
 
 struct RoomTransitionPart sReservoir14Exits[] = {
     { .destination = &sReservoir11, .cellX = -1 },
-    { .destination = &sReservoir18, .cellX = 5, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sReservoir18, .cellX = 5, .cellY = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sReservoir14 = {
@@ -910,7 +910,7 @@ struct RoomDefinition sReservoir14 = {
     .paletteLoads = sReservoir14Palettes,
     .entityRecords = sReservoir14Entities,
     .roomParts = sReservoir14Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .blendControl = 0x1c42,
     .mapX = 18,
     .mapY = 24,
@@ -954,7 +954,7 @@ struct RoomDefinition sReservoir15 = {
     .paletteLoads = sReservoir15Palettes,
     .entityRecords = sReservoir15Entities,
     .roomParts = sReservoir15Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .blendControl = 0x1a44,
     .mapX = 32,
     .mapY = 27,
@@ -981,7 +981,7 @@ struct RoomResourceLoad sReservoir16Palettes[] = {
 };
 
 struct RoomTransitionPart sReservoir16Exits[] = {
-    { .destination = &sReservoir13, .cellX = -1, .unk_8 = 0xffd0, .cameraX = 272 },
+    { .destination = &sReservoir13, .cellX = -1, .entryYOffset = 0xffd0, .cameraX = 272 },
     { .destination = &sReservoir35, .cellX = 4, .cameraY = 256 },
 };
 
@@ -993,7 +993,7 @@ struct RoomDefinition sReservoir16 = {
     .paletteLoads = sReservoir16Palettes,
     .entityRecords = sReservoir16Entities,
     .roomParts = sReservoir16Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 19,
     .mapY = 34,
 };
@@ -1020,9 +1020,9 @@ struct RoomResourceLoad sReservoir17Palettes[] = {
 };
 
 struct RoomTransitionPart sReservoir17Exits[] = {
-    { .destination = &sCorridor28, .cellX = -1, .unk_8 = 0xffd0 },
-    { .destination = &sReservoir23, .cellX = 5, .unk_8 = 0xffd0 },
-    { .destination = &sReservoir18, .cellX = 1, .cellY = 3, .unk_8 = 0xffd0, .cameraX = 256 },
+    { .destination = &sCorridor28, .cellX = -1, .entryYOffset = 0xffd0 },
+    { .destination = &sReservoir23, .cellX = 5, .entryYOffset = 0xffd0 },
+    { .destination = &sReservoir18, .cellX = 1, .cellY = 3, .entryYOffset = 0xffd0, .cameraX = 256 },
 };
 
 struct RoomDefinition sReservoir17 = {
@@ -1033,7 +1033,7 @@ struct RoomDefinition sReservoir17 = {
     .paletteLoads = sReservoir17Palettes,
     .entityRecords = sReservoir17Entities,
     .roomParts = sReservoir17Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .blendControl = 0x1c42,
     .mapX = 23,
     .mapY = 22,
@@ -1059,8 +1059,8 @@ struct RoomResourceLoad sReservoir18Palettes[] = {
 
 struct RoomTransitionPart sReservoir18Exits[] = {
     { .destination = &sReservoir14, .cellX = -1, .cameraX = 1040, .cameraY = 256 },
-    { .destination = &sReservoir17, .cellX = 1, .cellY = -1, .unk_8 = 0x30, .cameraX = 256, .cameraY = 512 },
-    { .destination = &sReservoir42, .cellX = 2, .unk_8 = 0xffd0 },
+    { .destination = &sReservoir17, .cellX = 1, .cellY = -1, .entryYOffset = 0x30, .cameraX = 256, .cameraY = 512 },
+    { .destination = &sReservoir42, .cellX = 2, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sReservoir18 = {
@@ -1071,7 +1071,7 @@ struct RoomDefinition sReservoir18 = {
     .paletteLoads = sReservoir18Palettes,
     .entityRecords = sReservoir18Entities,
     .roomParts = sReservoir18Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .blendControl = 0x1c42,
     .mapX = 23,
     .mapY = 25,
@@ -1106,11 +1106,11 @@ struct RoomResourceLoad sReservoir19Palettes[] = {
 };
 
 struct RoomTransitionPart sReservoir19Exits[] = {
-    { .destination = &sReservoir40, .cellX = -1, .unk_8 = 0xffd0 },
-    { .destination = &sReservoir20, .cellX = 2, .unk_8 = 0xffd0 },
-    { .destination = &sReservoir46, .cellX = -1, .cellY = 1, .unk_8 = 0xffd0 },
-    { .destination = &sReservoir12, .cellX = -1, .cellY = 2, .unk_8 = 0xffd0, .cameraX = 1808 },
-    { .destination = &sReservoir21, .cellX = 2, .cellY = 2, .unk_8 = 0xffd0 },
+    { .destination = &sReservoir40, .cellX = -1, .entryYOffset = 0xffd0 },
+    { .destination = &sReservoir20, .cellX = 2, .entryYOffset = 0xffd0 },
+    { .destination = &sReservoir46, .cellX = -1, .cellY = 1, .entryYOffset = 0xffd0 },
+    { .destination = &sReservoir12, .cellX = -1, .cellY = 2, .entryYOffset = 0xffd0, .cameraX = 1808 },
+    { .destination = &sReservoir21, .cellX = 2, .cellY = 2, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sReservoir19 = {
@@ -1121,7 +1121,7 @@ struct RoomDefinition sReservoir19 = {
     .paletteLoads = sReservoir19Palettes,
     .entityRecords = sReservoir19Entities,
     .roomParts = sReservoir19Exits,
-    .unk_1C = 0x5,
+    .roomPartCount = 0x5,
     .blendControl = 0x1c42,
     .mapX = 25,
     .mapY = 29,
@@ -1166,7 +1166,7 @@ struct RoomDefinition sReservoir20 = {
     .paletteLoads = sReservoir20Palettes,
     .entityRecords = sReservoir20Entities,
     .roomParts = sReservoir20Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .blendControl = 0x1a44,
     .mapX = 27,
     .mapY = 29,
@@ -1210,7 +1210,7 @@ struct RoomDefinition sReservoir21 = {
     .paletteLoads = sReservoir21Palettes,
     .entityRecords = sReservoir21Entities,
     .roomParts = sReservoir21Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .blendControl = 0x1a44,
     .mapX = 27,
     .mapY = 31,
@@ -1239,7 +1239,7 @@ struct RoomResourceLoad sReservoir22Palettes[] = {
 };
 
 struct RoomTransitionPart sReservoir22Exits[] = {
-    { .destination = &sReservoir55, .cellX = -1, .unk_8 = 0xffd0, .cameraX = 784 },
+    { .destination = &sReservoir55, .cellX = -1, .entryYOffset = 0xffd0, .cameraX = 784 },
 };
 
 struct RoomDefinition sReservoir22 = {
@@ -1250,7 +1250,7 @@ struct RoomDefinition sReservoir22 = {
     .paletteLoads = sReservoir22Palettes,
     .entityRecords = sReservoir22Entities,
     .roomParts = sReservoir22Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 33,
     .mapY = 34,
 };
@@ -1289,7 +1289,7 @@ struct RoomDefinition sReservoir23 = {
     .paletteLoads = sReservoir23Palettes,
     .entityRecords = sReservoir23Entities,
     .roomParts = sReservoir23Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 28,
     .mapY = 22,
 };
@@ -1331,7 +1331,7 @@ struct RoomDefinition sReservoir24 = {
     .paletteLoads = sReservoir24Palettes,
     .entityRecords = sReservoir24Entities,
     .roomParts = sReservoir24Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 29,
     .mapY = 25,
 };
@@ -1360,8 +1360,8 @@ struct RoomResourceLoad sReservoir25Palettes[] = {
 };
 
 struct RoomTransitionPart sReservoir25Exits[] = {
-    { .destination = &sReservoir23, .cellX = -1, .cellY = 1, .unk_8 = 0xffd0, .cameraX = 272 },
-    { .destination = &sReservoir26, .cellX = 2, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sReservoir23, .cellX = -1, .cellY = 1, .entryYOffset = 0xffd0, .cameraX = 272 },
+    { .destination = &sReservoir26, .cellX = 2, .cellY = 1, .entryYOffset = 0xffd0 },
     { .destination = &sReservoir33, .cellX = 1, .cellY = 4, .cameraX = 256 },
 };
 
@@ -1373,7 +1373,7 @@ struct RoomDefinition sReservoir25 = {
     .paletteLoads = sReservoir25Palettes,
     .entityRecords = sReservoir25Entities,
     .roomParts = sReservoir25Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .blendControl = 0x1c42,
     .mapX = 30,
     .mapY = 21,
@@ -1417,7 +1417,7 @@ struct RoomDefinition sReservoir26 = {
     .paletteLoads = sReservoir26Palettes,
     .entityRecords = sReservoir26Entities,
     .roomParts = sReservoir26Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 32,
     .mapY = 22,
 };
@@ -1449,7 +1449,7 @@ struct RoomResourceLoad sReservoir27Palettes[] = {
 
 struct RoomTransitionPart sReservoir27Exits[] = {
     { .destination = &sReservoir33, .cellX = -1, .cameraX = 272, .cameraY = 1024 },
-    { .destination = &sForbidden07, .cellX = 1, .unk_8 = 0xffd0 },
+    { .destination = &sForbidden07, .cellX = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sReservoir27 = {
@@ -1460,7 +1460,7 @@ struct RoomDefinition sReservoir27 = {
     .paletteLoads = sReservoir27Palettes,
     .entityRecords = sReservoir27Entities,
     .roomParts = sReservoir27Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .blendControl = 0x1a44,
     .mapX = 32,
     .mapY = 29,
@@ -1506,7 +1506,7 @@ struct RoomDefinition sReservoir28 = {
     .paletteLoads = sReservoir28Palettes,
     .entityRecords = sReservoir28Entities,
     .roomParts = sReservoir28Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 34,
     .mapY = 20,
 };
@@ -1540,10 +1540,10 @@ struct RoomResourceLoad sReservoir29Palettes[] = {
 };
 
 struct RoomTransitionPart sReservoir29Exits[] = {
-    { .destination = &sReservoir26, .cellX = -1, .unk_8 = 0xffd0 },
-    { .destination = &sReservoir28, .cellX = 1, .cellY = -1, .entryXOffset = 65520, .unk_8 = 0x30, .cameraY = 256 },
-    { .destination = &sReservoir31, .cellX = 3, .unk_8 = 0xffd0 },
-    { .destination = &sReservoir49, .cellY = 3, .unk_8 = 0xffd0, .cameraX = 256 },
+    { .destination = &sReservoir26, .cellX = -1, .entryYOffset = 0xffd0 },
+    { .destination = &sReservoir28, .cellX = 1, .cellY = -1, .entryXOffset = 65520, .entryYOffset = 0x30, .cameraY = 256 },
+    { .destination = &sReservoir31, .cellX = 3, .entryYOffset = 0xffd0 },
+    { .destination = &sReservoir49, .cellY = 3, .entryYOffset = 0xffd0, .cameraX = 256 },
     { .destination = &sReservoir30, .cellX = 2, .cellY = 3, .entryXOffset = 65520 },
 };
 
@@ -1555,7 +1555,7 @@ struct RoomDefinition sReservoir29 = {
     .paletteLoads = sReservoir29Palettes,
     .entityRecords = sReservoir29Entities,
     .roomParts = sReservoir29Exits,
-    .unk_1C = 0x5,
+    .roomPartCount = 0x5,
     .blendControl = 0x1c42,
     .mapX = 33,
     .mapY = 22,
@@ -1587,8 +1587,8 @@ struct RoomResourceLoad sReservoir30Palettes[] = {
 };
 
 struct RoomTransitionPart sReservoir30Exits[] = {
-    { .destination = &sReservoir29, .cellY = -1, .unk_8 = 0x30, .cameraX = 528, .cameraY = 512 },
-    { .destination = &sReservoir32, .cellX = 1, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sReservoir29, .cellY = -1, .entryYOffset = 0x30, .cameraX = 528, .cameraY = 512 },
+    { .destination = &sReservoir32, .cellX = 1, .cellY = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sReservoir30 = {
@@ -1599,7 +1599,7 @@ struct RoomDefinition sReservoir30 = {
     .paletteLoads = sReservoir30Palettes,
     .entityRecords = sReservoir30Entities,
     .roomParts = sReservoir30Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .blendControl = 0x1c42,
     .mapX = 35,
     .mapY = 25,
@@ -1645,7 +1645,7 @@ struct RoomDefinition sReservoir31 = {
     .paletteLoads = sReservoir31Palettes,
     .entityRecords = sReservoir31Entities,
     .roomParts = sReservoir31Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .blendControl = 0x1c42,
     .mapX = 36,
     .mapY = 22,
@@ -1688,7 +1688,7 @@ struct RoomDefinition sReservoir32 = {
     .paletteLoads = sReservoir32Palettes,
     .entityRecords = sReservoir32Entities,
     .roomParts = sReservoir32Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .blendControl = 0x1c42,
     .mapX = 36,
     .mapY = 26,
@@ -1720,12 +1720,12 @@ struct RoomResourceLoad sReservoir33Palettes[] = {
 };
 
 struct RoomTransitionPart sReservoir33Exits[] = {
-    { .destination = &sReservoir24, .cellX = -1, .unk_8 = 0xffd0 },
-    { .destination = &sReservoir25, .cellX = 1, .cellY = -1, .unk_8 = 0x30, .cameraX = 256, .cameraY = 768 },
-    { .destination = &sReservoir49, .cellX = 2, .unk_8 = 0xffd0 },
-    { .destination = &sReservoir15, .cellX = 2, .cellY = 2, .unk_8 = 0xffd0 },
-    { .destination = &sReservoir20, .cellX = -1, .cellY = 4, .unk_8 = 0xffd0, .cameraX = 528 },
-    { .destination = &sReservoir27, .cellX = 2, .cellY = 4, .unk_8 = 0xffd0 },
+    { .destination = &sReservoir24, .cellX = -1, .entryYOffset = 0xffd0 },
+    { .destination = &sReservoir25, .cellX = 1, .cellY = -1, .entryYOffset = 0x30, .cameraX = 256, .cameraY = 768 },
+    { .destination = &sReservoir49, .cellX = 2, .entryYOffset = 0xffd0 },
+    { .destination = &sReservoir15, .cellX = 2, .cellY = 2, .entryYOffset = 0xffd0 },
+    { .destination = &sReservoir20, .cellX = -1, .cellY = 4, .entryYOffset = 0xffd0, .cameraX = 528 },
+    { .destination = &sReservoir27, .cellX = 2, .cellY = 4, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sReservoir33 = {
@@ -1736,7 +1736,7 @@ struct RoomDefinition sReservoir33 = {
     .paletteLoads = sReservoir33Palettes,
     .entityRecords = sReservoir33Entities,
     .roomParts = sReservoir33Exits,
-    .unk_1C = 0x6,
+    .roomPartCount = 0x6,
     .blendControl = 0x1c42,
     .mapX = 30,
     .mapY = 25,
@@ -1777,7 +1777,7 @@ struct RoomDefinition sReservoir34 = {
     .paletteLoads = sReservoir34Palettes,
     .entityRecords = sReservoir34Entities,
     .roomParts = sReservoir34Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 19,
     .mapY = 33,
 };
@@ -1805,10 +1805,10 @@ struct RoomResourceLoad sReservoir35Palettes[] = {
 };
 
 struct RoomTransitionPart sReservoir35Exits[] = {
-    { .destination = &sReservoir34, .cellX = -1, .unk_8 = 0xffd0, .cameraX = 784 },
-    { .destination = &sReservoir41, .cellX = 1, .unk_8 = 0xffd0 },
-    { .destination = &sReservoir16, .cellX = -1, .cellY = 1, .unk_8 = 0xffd0, .cameraX = 784 },
-    { .destination = &sReservoir36, .cellX = 1, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sReservoir34, .cellX = -1, .entryYOffset = 0xffd0, .cameraX = 784 },
+    { .destination = &sReservoir41, .cellX = 1, .entryYOffset = 0xffd0 },
+    { .destination = &sReservoir16, .cellX = -1, .cellY = 1, .entryYOffset = 0xffd0, .cameraX = 784 },
+    { .destination = &sReservoir36, .cellX = 1, .cellY = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sReservoir35 = {
@@ -1819,7 +1819,7 @@ struct RoomDefinition sReservoir35 = {
     .paletteLoads = sReservoir35Palettes,
     .entityRecords = sReservoir35Entities,
     .roomParts = sReservoir35Exits,
-    .unk_1C = 0x4,
+    .roomPartCount = 0x4,
     .mapX = 23,
     .mapY = 33,
 };
@@ -1859,7 +1859,7 @@ struct RoomDefinition sReservoir36 = {
     .paletteLoads = sReservoir36Palettes,
     .entityRecords = sReservoir36Entities,
     .roomParts = sReservoir36Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 24,
     .mapY = 34,
 };
@@ -1888,8 +1888,8 @@ struct RoomResourceLoad sReservoir37Palettes[] = {
 };
 
 struct RoomTransitionPart sReservoir37Exits[] = {
-    { .destination = &sReservoir36, .cellX = -1, .cellY = 1, .unk_8 = 0xffd0 },
-    { .destination = &sReservoir52, .cellX = 2, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sReservoir36, .cellX = -1, .cellY = 1, .entryYOffset = 0xffd0 },
+    { .destination = &sReservoir52, .cellX = 2, .cellY = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sReservoir37 = {
@@ -1900,7 +1900,7 @@ struct RoomDefinition sReservoir37 = {
     .paletteLoads = sReservoir37Palettes,
     .entityRecords = sReservoir37Entities,
     .roomParts = sReservoir37Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 25,
     .mapY = 33,
 };
@@ -1923,7 +1923,7 @@ struct RoomResourceLoad sReservoir38Palettes[] = {
 };
 
 struct RoomTransitionPart sReservoir38Exits[] = {
-    { .destination = &sArena20, .cellX = -1, .unk_8 = 0xffd0 },
+    { .destination = &sArena20, .cellX = -1, .entryYOffset = 0xffd0 },
     { .destination = &sReservoir04, .cellX = 1 },
 };
 
@@ -1935,7 +1935,7 @@ struct RoomDefinition sReservoir38 = {
     .paletteLoads = sReservoir38Palettes,
     .entityRecords = sReservoir38Entities,
     .roomParts = sReservoir38Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 13,
     .mapY = 31,
 };
@@ -1969,7 +1969,7 @@ struct RoomDefinition sReservoir39 = {
     .paletteLoads = sReservoir39Palettes,
     .entityRecords = sCorridor14Entities,
     .roomParts = sReservoir39Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 18,
     .mapY = 27,
 };
@@ -2004,7 +2004,7 @@ struct RoomDefinition sReservoir40 = {
     .paletteLoads = sReservoir40Palettes,
     .entityRecords = sCorridor01Entities,
     .roomParts = sReservoir40Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .blendControl = 0x1a44,
     .mapX = 24,
     .mapY = 29,
@@ -2039,7 +2039,7 @@ struct RoomDefinition sReservoir41 = {
     .paletteLoads = sReservoir41Palettes,
     .entityRecords = sCorridor14Entities,
     .roomParts = sReservoir41Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 24,
     .mapY = 33,
 };
@@ -2065,7 +2065,7 @@ struct RoomResourceLoad sReservoir42Palettes[] = {
 };
 
 struct RoomTransitionPart sReservoir42Exits[] = {
-    { .destination = &sReservoir18, .cellX = -1, .unk_8 = 0xffd0, .cameraX = 272 },
+    { .destination = &sReservoir18, .cellX = -1, .entryYOffset = 0xffd0, .cameraX = 272 },
     { .destination = &sReservoir43, .cellX = 1 },
 };
 
@@ -2077,7 +2077,7 @@ struct RoomDefinition sReservoir42 = {
     .paletteLoads = sReservoir42Palettes,
     .entityRecords = sReservoir42Entities,
     .roomParts = sReservoir42Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .blendControl = 0x1c42,
     .mapX = 25,
     .mapY = 25,
@@ -2107,10 +2107,10 @@ struct RoomResourceLoad sReservoir43Palettes[] = {
 };
 
 struct RoomTransitionPart sReservoir43Exits[] = {
-    { .destination = &sReservoir42, .cellX = -1, .unk_8 = 0xffd0 },
-    { .destination = &sReservoir50, .cellX = 1, .cellY = 1, .unk_8 = 0xffd0 },
-    { .destination = &sReservoir44, .cellX = -1, .cellY = 3, .unk_8 = 0xffd0, .cameraX = 272 },
-    { .destination = &sReservoir48, .cellX = 1, .cellY = 3, .unk_8 = 0xffd0 },
+    { .destination = &sReservoir42, .cellX = -1, .entryYOffset = 0xffd0 },
+    { .destination = &sReservoir50, .cellX = 1, .cellY = 1, .entryYOffset = 0xffd0 },
+    { .destination = &sReservoir44, .cellX = -1, .cellY = 3, .entryYOffset = 0xffd0, .cameraX = 272 },
+    { .destination = &sReservoir48, .cellX = 1, .cellY = 3, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sReservoir43 = {
@@ -2121,7 +2121,7 @@ struct RoomDefinition sReservoir43 = {
     .paletteLoads = sReservoir43Palettes,
     .entityRecords = sReservoir43Entities,
     .roomParts = sReservoir43Exits,
-    .unk_1C = 0x4,
+    .roomPartCount = 0x4,
     .mapX = 26,
     .mapY = 25,
 };
@@ -2164,7 +2164,7 @@ struct RoomDefinition sReservoir44 = {
     .paletteLoads = sReservoir44Palettes,
     .entityRecords = sReservoir44Entities,
     .roomParts = sReservoir44Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .blendControl = 0x1a44,
     .mapX = 24,
     .mapY = 28,
@@ -2199,9 +2199,9 @@ struct RoomResourceLoad sReservoir45Palettes[] = {
 };
 
 struct RoomTransitionPart sReservoir45Exits[] = {
-    { .destination = &sReservoir44, .cellX = 2, .unk_8 = 0xffd0 },
-    { .destination = &sReservoir47, .cellX = -1, .cellY = 2, .unk_8 = 0xffd0, .cameraX = 784 },
-    { .destination = &sReservoir46, .cellX = 2, .cellY = 2, .unk_8 = 0xffd0 },
+    { .destination = &sReservoir44, .cellX = 2, .entryYOffset = 0xffd0 },
+    { .destination = &sReservoir47, .cellX = -1, .cellY = 2, .entryYOffset = 0xffd0, .cameraX = 784 },
+    { .destination = &sReservoir46, .cellX = 2, .cellY = 2, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sReservoir45 = {
@@ -2212,7 +2212,7 @@ struct RoomDefinition sReservoir45 = {
     .paletteLoads = sReservoir45Palettes,
     .entityRecords = sReservoir45Entities,
     .roomParts = sReservoir45Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .blendControl = 0x1c42,
     .mapX = 22,
     .mapY = 28,
@@ -2254,7 +2254,7 @@ struct RoomDefinition sReservoir46 = {
     .paletteLoads = sReservoir46Palettes,
     .entityRecords = sReservoir46Entities,
     .roomParts = sReservoir46Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 24,
     .mapY = 30,
 };
@@ -2298,7 +2298,7 @@ struct RoomDefinition sReservoir47 = {
     .paletteLoads = sReservoir47Palettes,
     .entityRecords = sReservoir47Entities,
     .roomParts = sReservoir47Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 18,
     .mapY = 30,
 };
@@ -2332,7 +2332,7 @@ struct RoomDefinition sReservoir48 = {
     .paletteLoads = sReservoir48Palettes,
     .entityRecords = sCorridor14Entities,
     .roomParts = sReservoir48Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 27,
     .mapY = 28,
 };
@@ -2364,7 +2364,7 @@ struct RoomResourceLoad sReservoir49Palettes[] = {
 
 struct RoomTransitionPart sReservoir49Exits[] = {
     { .destination = &sReservoir33, .cellX = -1, .cameraX = 272 },
-    { .destination = &sReservoir29, .cellX = 1, .cellY = -1, .unk_8 = 0x30, .cameraY = 512 },
+    { .destination = &sReservoir29, .cellX = 1, .cellY = -1, .entryYOffset = 0x30, .cameraY = 512 },
 };
 
 struct RoomDefinition sReservoir49 = {
@@ -2375,7 +2375,7 @@ struct RoomDefinition sReservoir49 = {
     .paletteLoads = sReservoir49Palettes,
     .entityRecords = sReservoir49Entities,
     .roomParts = sReservoir49Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .blendControl = 0x1c42,
     .mapX = 32,
     .mapY = 25,
@@ -2411,7 +2411,7 @@ struct RoomDefinition sReservoir50 = {
     .paletteLoads = sReservoir50Palettes,
     .entityRecords = sReservoir50Entities,
     .roomParts = sReservoir50Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 27,
     .mapY = 26,
 };
@@ -2450,7 +2450,7 @@ struct RoomDefinition sReservoir51 = {
     .paletteLoads = sReservoir51Palettes,
     .entityRecords = sReservoir51Entities,
     .roomParts = sReservoir51Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 27,
     .mapY = 33,
 };
@@ -2490,7 +2490,7 @@ struct RoomDefinition sReservoir52 = {
     .paletteLoads = sReservoir52Palettes,
     .entityRecords = sReservoir52Entities,
     .roomParts = sReservoir52Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 27,
     .mapY = 34,
 };
@@ -2518,10 +2518,10 @@ struct RoomResourceLoad sReservoir53Palettes[] = {
 };
 
 struct RoomTransitionPart sReservoir53Exits[] = {
-    { .destination = &sReservoir51, .cellX = -1, .unk_8 = 0xffd0 },
-    { .destination = &sReservoir54, .cellX = 1, .unk_8 = 0xffd0 },
-    { .destination = &sReservoir52, .cellX = -1, .cellY = 1, .unk_8 = 0xffd0 },
-    { .destination = &sReservoir55, .cellX = 1, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sReservoir51, .cellX = -1, .entryYOffset = 0xffd0 },
+    { .destination = &sReservoir54, .cellX = 1, .entryYOffset = 0xffd0 },
+    { .destination = &sReservoir52, .cellX = -1, .cellY = 1, .entryYOffset = 0xffd0 },
+    { .destination = &sReservoir55, .cellX = 1, .cellY = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sReservoir53 = {
@@ -2532,7 +2532,7 @@ struct RoomDefinition sReservoir53 = {
     .paletteLoads = sReservoir53Palettes,
     .entityRecords = sReservoir53Entities,
     .roomParts = sReservoir53Exits,
-    .unk_1C = 0x4,
+    .roomPartCount = 0x4,
     .mapX = 28,
     .mapY = 33,
 };
@@ -2574,7 +2574,7 @@ struct RoomDefinition sReservoir54 = {
     .paletteLoads = sReservoir54Palettes,
     .entityRecords = sReservoir54Entities,
     .roomParts = sReservoir54Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 29,
     .mapY = 33,
 };
@@ -2603,7 +2603,7 @@ struct RoomResourceLoad sReservoir55Palettes[] = {
 
 struct RoomTransitionPart sReservoir55Exits[] = {
     { .destination = &sReservoir53, .cellX = -1, .cameraY = 256 },
-    { .destination = &sReservoir22, .cellX = 4, .unk_8 = 0xffd0 },
+    { .destination = &sReservoir22, .cellX = 4, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sReservoir55 = {
@@ -2614,7 +2614,7 @@ struct RoomDefinition sReservoir55 = {
     .paletteLoads = sReservoir55Palettes,
     .entityRecords = sReservoir55Entities,
     .roomParts = sReservoir55Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 29,
     .mapY = 34,
 };

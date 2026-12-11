@@ -309,7 +309,7 @@ struct RoomDefinition sRealm00 = {
     .paletteLoads = sRealm00Palettes,
     .entityRecords = sRealm00Entities,
     .roomParts = sRealm00Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 1,
     .mapY = 37,
 };
@@ -343,7 +343,7 @@ struct RoomDefinition sRealm01 = {
     .paletteLoads = sRealm01Palettes,
     .entityRecords = sCorridor14Entities,
     .roomParts = sRealm01Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 1,
     .mapY = 40,
 };
@@ -380,7 +380,7 @@ struct RoomDefinition sRealm02 = {
     .paletteLoads = sRealm02Palettes,
     .entityRecords = sRealm02Entities,
     .roomParts = sRealm02Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 1,
     .mapY = 41,
 };
@@ -418,7 +418,7 @@ struct RoomDefinition sRealm03 = {
     .paletteLoads = sRealm03Palettes,
     .entityRecords = sRealm03Entities,
     .roomParts = sRealm03Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 1,
     .mapY = 42,
 };
@@ -443,8 +443,8 @@ struct RoomResourceLoad sRealm04Palettes[] = {
 };
 
 struct RoomTransitionPart sRealm04Exits[] = {
-    { .destination = &sRealm00, .cellX = -1, .unk_8 = 0xffd0 },
-    { .destination = &sRealm06, .cellX = 1, .unk_8 = 0xffd0 },
+    { .destination = &sRealm00, .cellX = -1, .entryYOffset = 0xffd0 },
+    { .destination = &sRealm06, .cellX = 1, .entryYOffset = 0xffd0 },
     { .destination = &sRealm21, .cellX = -1, .cellY = 1 },
 };
 
@@ -456,7 +456,7 @@ struct RoomDefinition sRealm04 = {
     .paletteLoads = sRealm04Palettes,
     .entityRecords = sRealm04Entities,
     .roomParts = sRealm04Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .mapX = 2,
     .mapY = 37,
 };
@@ -485,8 +485,8 @@ struct RoomResourceLoad sRealm05Palettes[] = {
 
 struct RoomTransitionPart sRealm05Exits[] = {
     { .destination = &sRealm36, .cellY = -1 },
-    { .destination = &sRealm01, .cellX = -1, .unk_8 = 0xffd0 },
-    { .destination = &sRealm02, .cellX = -1, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sRealm01, .cellX = -1, .entryYOffset = 0xffd0 },
+    { .destination = &sRealm02, .cellX = -1, .cellY = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sRealm05 = {
@@ -497,7 +497,7 @@ struct RoomDefinition sRealm05 = {
     .paletteLoads = sRealm05Palettes,
     .entityRecords = sRealm05Entities,
     .roomParts = sRealm05Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .mapX = 2,
     .mapY = 40,
 };
@@ -523,7 +523,7 @@ struct RoomResourceLoad sRealm06Palettes[] = {
 
 struct RoomTransitionPart sRealm06Exits[] = {
     { .destination = &sRealm04, .cellX = -1 },
-    { .destination = &sRealm12, .cellX = 2, .unk_8 = 0xffd0 },
+    { .destination = &sRealm12, .cellX = 2, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sRealm06 = {
@@ -534,7 +534,7 @@ struct RoomDefinition sRealm06 = {
     .paletteLoads = sRealm06Palettes,
     .entityRecords = sRealm06Entities,
     .roomParts = sRealm06Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 3,
     .mapY = 37,
 };
@@ -559,7 +559,7 @@ struct RoomResourceLoad sRealm07Palettes[] = {
 };
 
 struct RoomTransitionPart sRealm07Exits[] = {
-    { .destination = &sRealm10, .cellX = 1, .unk_8 = 0xffd0 },
+    { .destination = &sRealm10, .cellX = 1, .entryYOffset = 0xffd0 },
     { .destination = &sRealm08, .cellY = 2, .cameraX = 16 },
 };
 
@@ -571,7 +571,7 @@ struct RoomDefinition sRealm07 = {
     .paletteLoads = sRealm07Palettes,
     .entityRecords = sRealm07Entities,
     .roomParts = sRealm07Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 3,
     .mapY = 38,
 };
@@ -599,8 +599,8 @@ struct RoomResourceLoad sRealm08Palettes[] = {
 };
 
 struct RoomTransitionPart sRealm08Exits[] = {
-    { .destination = &sRealm07, .cellY = -1, .entryXOffset = 65520, .unk_8 = 0x30, .cameraY = 256 },
-    { .destination = &sRealm15, .cellX = 2, .cellY = 2, .unk_8 = 0xffd0 },
+    { .destination = &sRealm07, .cellY = -1, .entryXOffset = 65520, .entryYOffset = 0x30, .cameraY = 256 },
+    { .destination = &sRealm15, .cellX = 2, .cellY = 2, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sRealm08 = {
@@ -611,7 +611,7 @@ struct RoomDefinition sRealm08 = {
     .paletteLoads = sRealm08Palettes,
     .entityRecords = sRealm08Entities,
     .roomParts = sRealm08Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 3,
     .mapY = 40,
 };
@@ -650,7 +650,7 @@ struct RoomDefinition sRealm09 = {
     .paletteLoads = sRealm09Palettes,
     .entityRecords = sRealm09Entities,
     .roomParts = sRealm09Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .blendControl = 0x1c42,
     .mapX = 3,
     .mapY = 43,
@@ -677,7 +677,7 @@ struct RoomResourceLoad sRealm10Palettes[] = {
 
 struct RoomTransitionPart sRealm10Exits[] = {
     { .destination = &sRealm07, .cellX = -1 },
-    { .destination = &sRealm17, .cellX = 2, .unk_8 = 0xffd0 },
+    { .destination = &sRealm17, .cellX = 2, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sRealm10 = {
@@ -688,7 +688,7 @@ struct RoomDefinition sRealm10 = {
     .paletteLoads = sRealm10Palettes,
     .entityRecords = sRealm10Entities,
     .roomParts = sRealm10Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 4,
     .mapY = 38,
 };
@@ -713,7 +713,7 @@ struct RoomResourceLoad sRealm11Palettes[] = {
 };
 
 struct RoomTransitionPart sRealm11Exits[] = {
-    { .destination = &sRealm13, .cellX = 1, .unk_8 = 0xffd0 },
+    { .destination = &sRealm13, .cellX = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sRealm11 = {
@@ -724,7 +724,7 @@ struct RoomDefinition sRealm11 = {
     .paletteLoads = sRealm11Palettes,
     .entityRecords = sRealm11Entities,
     .roomParts = sRealm11Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .blendControl = 0x1a44,
     .mapX = 4,
     .mapY = 39,
@@ -750,7 +750,7 @@ struct RoomResourceLoad sRealm12Palettes[] = {
 };
 
 struct RoomTransitionPart sRealm12Exits[] = {
-    { .destination = &sRealm06, .cellX = -1, .unk_8 = 0xffd0, .cameraX = 272 },
+    { .destination = &sRealm06, .cellX = -1, .entryYOffset = 0xffd0, .cameraX = 272 },
     { .destination = &sRealm16, .cellX = 1, .cellY = -1, .entryXOffset = 65520 },
     { .destination = &sRealm31, .cellX = 5 },
 };
@@ -763,7 +763,7 @@ struct RoomDefinition sRealm12 = {
     .paletteLoads = sRealm12Palettes,
     .entityRecords = sRealm12Entities,
     .roomParts = sRealm12Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .mapX = 5,
     .mapY = 37,
 };
@@ -790,8 +790,8 @@ struct RoomResourceLoad sRealm13Palettes[] = {
 };
 
 struct RoomTransitionPart sRealm13Exits[] = {
-    { .destination = &sRealm11, .cellX = -1, .unk_8 = 0xffd0 },
-    { .destination = &sRealm18, .cellX = 1, .unk_8 = 0xffd0 },
+    { .destination = &sRealm11, .cellX = -1, .entryYOffset = 0xffd0 },
+    { .destination = &sRealm18, .cellX = 1, .entryYOffset = 0xffd0 },
     { .destination = &sRealm14, .cellY = 1 },
 };
 
@@ -803,7 +803,7 @@ struct RoomDefinition sRealm13 = {
     .paletteLoads = sRealm13Palettes,
     .entityRecords = sRealm13Entities,
     .roomParts = sRealm13Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .blendControl = 0x1a44,
     .mapX = 5,
     .mapY = 39,
@@ -836,7 +836,7 @@ struct RoomResourceLoad sRealm14Palettes[] = {
 
 struct RoomTransitionPart sRealm14Exits[] = {
     { .destination = &sRealm13, .cellY = -1 },
-    { .destination = &sRealm19, .cellX = 1, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sRealm19, .cellX = 1, .cellY = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sRealm14 = {
@@ -847,7 +847,7 @@ struct RoomDefinition sRealm14 = {
     .paletteLoads = sRealm14Palettes,
     .entityRecords = sRealm14Entities,
     .roomParts = sRealm14Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .blendControl = 0x1c42,
     .mapX = 5,
     .mapY = 40,
@@ -876,7 +876,7 @@ struct RoomResourceLoad sRealm15Palettes[] = {
 struct RoomTransitionPart sRealm15Exits[] = {
     { .destination = &sRealm08, .cellX = -1, .cameraX = 272, .cameraY = 512 },
     { .destination = &sRealm19, .cellX = 1, .cellY = -1, .entryXOffset = 65520 },
-    { .destination = &sRealm25, .cellX = 2, .unk_8 = 0xffd0 },
+    { .destination = &sRealm25, .cellX = 2, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sRealm15 = {
@@ -887,7 +887,7 @@ struct RoomDefinition sRealm15 = {
     .paletteLoads = sRealm15Palettes,
     .entityRecords = sRealm15Entities,
     .roomParts = sRealm15Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .blendControl = 0x1a44,
     .mapX = 5,
     .mapY = 42,
@@ -912,7 +912,7 @@ struct RoomResourceLoad sRealm16Palettes[] = {
 };
 
 struct RoomTransitionPart sRealm16Exits[] = {
-    { .destination = &sRealm12, .cellY = 1, .unk_8 = 0xffd0, .cameraX = 272 },
+    { .destination = &sRealm12, .cellY = 1, .entryYOffset = 0xffd0, .cameraX = 272 },
 };
 
 struct RoomDefinition sRealm16 = {
@@ -923,7 +923,7 @@ struct RoomDefinition sRealm16 = {
     .paletteLoads = sRealm16Palettes,
     .entityRecords = sRealm16Entities,
     .roomParts = sRealm16Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 6,
     .mapY = 36,
 };
@@ -948,7 +948,7 @@ struct RoomResourceLoad sRealm17Palettes[] = {
 };
 
 struct RoomTransitionPart sRealm17Exits[] = {
-    { .destination = &sRealm10, .cellX = -1, .unk_8 = 0xffd0, .cameraX = 272 },
+    { .destination = &sRealm10, .cellX = -1, .entryYOffset = 0xffd0, .cameraX = 272 },
     { .destination = &sRealm26, .cellX = 2 },
 };
 
@@ -960,7 +960,7 @@ struct RoomDefinition sRealm17 = {
     .paletteLoads = sRealm17Palettes,
     .entityRecords = sRealm17Entities,
     .roomParts = sRealm17Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .blendControl = 0x1a44,
     .mapX = 6,
     .mapY = 38,
@@ -984,7 +984,7 @@ struct RoomResourceLoad sRealm18Palettes[] = {
 };
 
 struct RoomTransitionPart sRealm18Exits[] = {
-    { .destination = &sRealm13, .cellX = -1, .unk_8 = 0xffd0 },
+    { .destination = &sRealm13, .cellX = -1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sRealm18 = {
@@ -995,7 +995,7 @@ struct RoomDefinition sRealm18 = {
     .paletteLoads = sRealm18Palettes,
     .entityRecords = sCorridor14Entities,
     .roomParts = sRealm18Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 6,
     .mapY = 39,
 };
@@ -1021,7 +1021,7 @@ struct RoomResourceLoad sRealm19Palettes[] = {
 
 struct RoomTransitionPart sRealm19Exits[] = {
     { .destination = &sRealm14, .cellX = -1, .cameraY = 256 },
-    { .destination = &sRealm15, .cellY = 1, .unk_8 = 0xffd0, .cameraX = 272 },
+    { .destination = &sRealm15, .cellY = 1, .entryYOffset = 0xffd0, .cameraX = 272 },
 };
 
 struct RoomDefinition sRealm19 = {
@@ -1032,7 +1032,7 @@ struct RoomDefinition sRealm19 = {
     .paletteLoads = sRealm19Palettes,
     .entityRecords = sRealm19Entities,
     .roomParts = sRealm19Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 6,
     .mapY = 41,
 };
@@ -1093,7 +1093,7 @@ struct RoomResourceLoad sRealm21Palettes[] = {
 
 struct RoomTransitionPart sRealm21Exits[] = {
     { .destination = &sRealm04, .cellX = 1, .cameraY = 256 },
-    { .destination = &sRealm36, .cellX = 1, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sRealm36, .cellX = 1, .cellY = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sRealm21 = {
@@ -1104,7 +1104,7 @@ struct RoomDefinition sRealm21 = {
     .paletteLoads = sRealm21Palettes,
     .entityRecords = sRealm21Entities,
     .roomParts = sRealm21Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 1,
     .mapY = 38,
 };
@@ -1207,7 +1207,7 @@ struct RoomDefinition sRealm24 = {
     .paletteLoads = sRealm24Palettes,
     .entityRecords = sRealm24Entities,
     .roomParts = sRealm24Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 7,
     .mapY = 41,
 };
@@ -1232,7 +1232,7 @@ struct RoomResourceLoad sRealm25Palettes[] = {
 };
 
 struct RoomTransitionPart sRealm25Exits[] = {
-    { .destination = &sRealm15, .cellX = -1, .unk_8 = 0xffd0, .cameraX = 272 },
+    { .destination = &sRealm15, .cellX = -1, .entryYOffset = 0xffd0, .cameraX = 272 },
 };
 
 struct RoomDefinition sRealm25 = {
@@ -1243,7 +1243,7 @@ struct RoomDefinition sRealm25 = {
     .paletteLoads = sRealm25Palettes,
     .entityRecords = sRealm25Entities,
     .roomParts = sRealm25Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 7,
     .mapY = 42,
 };
@@ -1272,8 +1272,8 @@ struct RoomResourceLoad sRealm26Palettes[] = {
 };
 
 struct RoomTransitionPart sRealm26Exits[] = {
-    { .destination = &sRealm17, .cellX = -1, .unk_8 = 0xffd0, .cameraX = 272 },
-    { .destination = &sRealm28, .cellX = 1, .unk_8 = 0xffd0 },
+    { .destination = &sRealm17, .cellX = -1, .entryYOffset = 0xffd0, .cameraX = 272 },
+    { .destination = &sRealm28, .cellX = 1, .entryYOffset = 0xffd0 },
     { .destination = &sRealm38, .cellX = 1, .cellY = 1 },
 };
 
@@ -1285,7 +1285,7 @@ struct RoomDefinition sRealm26 = {
     .paletteLoads = sRealm26Palettes,
     .entityRecords = sRealm26Entities,
     .roomParts = sRealm26Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .blendControl = 0x1c42,
     .mapX = 8,
     .mapY = 38,
@@ -1312,7 +1312,7 @@ struct RoomResourceLoad sRealm27Palettes[] = {
 
 struct RoomTransitionPart sRealm27Exits[] = {
     { .destination = &sRealm38, .cellX = 1, .cameraY = 256 },
-    { .destination = &sRealm24, .cellX = -1, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sRealm24, .cellX = -1, .cellY = 1, .entryYOffset = 0xffd0 },
     { .destination = &sRealm37, .cellY = 3 },
 };
 
@@ -1324,7 +1324,7 @@ struct RoomDefinition sRealm27 = {
     .paletteLoads = sRealm27Palettes,
     .entityRecords = sRealm27Entities,
     .roomParts = sRealm27Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .mapX = 8,
     .mapY = 40,
 };
@@ -1364,7 +1364,7 @@ struct RoomDefinition sRealm28 = {
     .paletteLoads = sRealm28Palettes,
     .entityRecords = sRealm28Entities,
     .roomParts = sRealm28Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 9,
     .mapY = 38,
 };
@@ -1403,7 +1403,7 @@ struct RoomDefinition sRealm29 = {
     .paletteLoads = sRealm29Palettes,
     .entityRecords = sRealm29Entities,
     .roomParts = sRealm29Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 9,
     .mapY = 41,
 };
@@ -1426,7 +1426,7 @@ struct RoomResourceLoad sRealm30Palettes[] = {
 };
 
 struct RoomTransitionPart sRealm30Exits[] = {
-    { .destination = &sChaoticRealmPortalDestinationRoom1, .cellX = 1, .unk_8 = 0xffd0 },
+    { .destination = &sChaoticRealmPortalDestinationRoom1, .cellX = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sRealm30 = {
@@ -1437,7 +1437,7 @@ struct RoomDefinition sRealm30 = {
     .paletteLoads = sRealm30Palettes,
     .entityRecords = sCorridor14Entities,
     .roomParts = sRealm30Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 9,
     .mapY = 44,
 };
@@ -1469,12 +1469,12 @@ struct RoomResourceLoad sRealm31Palettes[] = {
 };
 
 struct RoomTransitionPart sRealm31Exits[] = {
-    { .destination = &sRealm12, .cellX = -1, .unk_8 = 0xffd0, .cameraX = 1040 },
-    { .destination = &sRealm33, .cellX = 1, .unk_8 = 0xffd0 },
-    { .destination = &sRealm34, .cellX = 1, .cellY = 3, .unk_8 = 0xffd0 },
-    { .destination = &sRealm29, .cellX = -1, .cellY = 4, .unk_8 = 0xffd0 },
-    { .destination = &sRealm35, .cellX = 1, .cellY = 6, .unk_8 = 0xffd0 },
-    { .destination = &sChaoticRealmPortalDestinationRoom1, .cellY = 7, .unk_8 = 0xffd0 },
+    { .destination = &sRealm12, .cellX = -1, .entryYOffset = 0xffd0, .cameraX = 1040 },
+    { .destination = &sRealm33, .cellX = 1, .entryYOffset = 0xffd0 },
+    { .destination = &sRealm34, .cellX = 1, .cellY = 3, .entryYOffset = 0xffd0 },
+    { .destination = &sRealm29, .cellX = -1, .cellY = 4, .entryYOffset = 0xffd0 },
+    { .destination = &sRealm35, .cellX = 1, .cellY = 6, .entryYOffset = 0xffd0 },
+    { .destination = &sChaoticRealmPortalDestinationRoom1, .cellY = 7, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sRealm31 = {
@@ -1485,7 +1485,7 @@ struct RoomDefinition sRealm31 = {
     .paletteLoads = sRealm31Palettes,
     .entityRecords = sRealm31Entities,
     .roomParts = sRealm31Exits,
-    .unk_1C = 0x6,
+    .roomPartCount = 0x6,
     .blendControl = 0x1a44,
     .mapX = 10,
     .mapY = 37,
@@ -1515,9 +1515,9 @@ struct RoomResourceLoad sChaoticRealmPortalDestinationRoom1Palettes[] = {
 };
 
 struct RoomTransitionPart sChaoticRealmPortalDestinationRoom1Exits[] = {
-    { .destination = &sRealm31, .cellY = -1, .unk_8 = 0x30, .cameraY = 1536 },
-    { .destination = &sRealm30, .cellX = -1, .unk_8 = 0xffd0 },
-    { .destination = &sRealm39, .cellX = 1, .unk_8 = 0xffd0 },
+    { .destination = &sRealm31, .cellY = -1, .entryYOffset = 0x30, .cameraY = 1536 },
+    { .destination = &sRealm30, .cellX = -1, .entryYOffset = 0xffd0 },
+    { .destination = &sRealm39, .cellX = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sChaoticRealmPortalDestinationRoom1 = {
@@ -1528,7 +1528,7 @@ struct RoomDefinition sChaoticRealmPortalDestinationRoom1 = {
     .paletteLoads = sChaoticRealmPortalDestinationRoom1Palettes,
     .entityRecords = sChaoticRealmPortalDestinationRoom1Entities,
     .roomParts = sChaoticRealmPortalDestinationRoom1Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .blendControl = 0x1a44,
     .mapX = 10,
     .mapY = 44,
@@ -1564,7 +1564,7 @@ struct RoomDefinition sRealm33 = {
     .paletteLoads = sRealm33Palettes,
     .entityRecords = sRealm33Entities,
     .roomParts = sRealm33Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 11,
     .mapY = 37,
 };
@@ -1599,7 +1599,7 @@ struct RoomDefinition sRealm34 = {
     .paletteLoads = sRealm34Palettes,
     .entityRecords = sRealm34Entities,
     .roomParts = sRealm34Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 11,
     .mapY = 40,
 };
@@ -1634,7 +1634,7 @@ struct RoomDefinition sRealm35 = {
     .paletteLoads = sRealm35Palettes,
     .entityRecords = sRealm35Entities,
     .roomParts = sRealm35Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 11,
     .mapY = 43,
 };
@@ -1671,7 +1671,7 @@ struct RoomDefinition sRealm36 = {
     .paletteLoads = sRealm36Palettes,
     .entityRecords = sRealm36Entities,
     .roomParts = sRealm36Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 2,
     .mapY = 39,
 };
@@ -1696,7 +1696,7 @@ struct RoomResourceLoad sRealm37Palettes[] = {
 };
 
 struct RoomTransitionPart sRealm37Exits[] = {
-    { .destination = &sRealm27, .cellY = -1, .unk_8 = 0x30, .cameraY = 512 },
+    { .destination = &sRealm27, .cellY = -1, .entryYOffset = 0x30, .cameraY = 512 },
     { .destination = &sRealm09, .cellX = -1, .cellY = 1, .cameraX = 1040, .cameraY = 256 },
 };
 
@@ -1708,7 +1708,7 @@ struct RoomDefinition sRealm37 = {
     .paletteLoads = sRealm37Palettes,
     .entityRecords = sRealm37Entities,
     .roomParts = sRealm37Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .blendControl = 0x1a44,
     .mapX = 8,
     .mapY = 43,
@@ -1746,7 +1746,7 @@ struct RoomDefinition sRealm38 = {
     .paletteLoads = sRealm38Palettes,
     .entityRecords = sRealm38Entities,
     .roomParts = sRealm38Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 9,
     .mapY = 39,
 };
@@ -1770,7 +1770,7 @@ struct RoomResourceLoad sRealm39Palettes[] = {
 };
 
 struct RoomTransitionPart sRealm39Exits[] = {
-    { .destination = &sChaoticRealmPortalDestinationRoom1, .cellX = -1, .unk_8 = 0xffd0 },
+    { .destination = &sChaoticRealmPortalDestinationRoom1, .cellX = -1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sRealm39 = {
@@ -1781,7 +1781,7 @@ struct RoomDefinition sRealm39 = {
     .paletteLoads = sRealm39Palettes,
     .entityRecords = sRealm39Entities,
     .roomParts = sRealm39Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 11,
     .mapY = 44,
 };

@@ -111,7 +111,7 @@ struct RoomResourceLoad sForbidden00Palettes[] = {
 };
 
 struct RoomTransitionPart sForbidden00Exits[] = {
-    { .destination = &sForbidden07, .cellX = -1, .unk_8 = 0xffd0 },
+    { .destination = &sForbidden07, .cellX = -1, .entryYOffset = 0xffd0 },
     { .destination = &sForbidden02, .cellX = 4, .cameraY = 256 },
 };
 
@@ -123,7 +123,7 @@ struct RoomDefinition sForbidden00 = {
     .paletteLoads = sForbidden00Palettes,
     .entityRecords = sForbidden00Entities,
     .roomParts = sForbidden00Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .blendControl = 0x1a44,
     .mapX = 34,
     .mapY = 29,
@@ -149,7 +149,7 @@ struct RoomResourceLoad sForbidden01Palettes[] = {
 };
 
 struct RoomTransitionPart sForbidden01Exits[] = {
-    { .destination = &sStudy13, .cellX = 1, .unk_8 = 0xffd0 },
+    { .destination = &sStudy13, .cellX = 1, .entryYOffset = 0xffd0 },
     { .destination = &sForbidden02, .cellY = 1 },
 };
 
@@ -161,7 +161,7 @@ struct RoomDefinition sForbidden01 = {
     .paletteLoads = sForbidden01Palettes,
     .entityRecords = sForbidden01Entities,
     .roomParts = sForbidden01Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 38,
     .mapY = 27,
 };
@@ -187,8 +187,8 @@ struct RoomResourceLoad sForbidden02Palettes[] = {
 
 struct RoomTransitionPart sForbidden02Exits[] = {
     { .destination = &sForbidden01, .cellY = -1 },
-    { .destination = &sForbidden00, .cellX = -1, .cellY = 1, .unk_8 = 0xffd0, .cameraX = 784 },
-    { .destination = &sForbidden03, .cellX = 1, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sForbidden00, .cellX = -1, .cellY = 1, .entryYOffset = 0xffd0, .cameraX = 784 },
+    { .destination = &sForbidden03, .cellX = 1, .cellY = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sForbidden02 = {
@@ -199,7 +199,7 @@ struct RoomDefinition sForbidden02 = {
     .paletteLoads = sForbidden02Palettes,
     .entityRecords = sForbidden02Entities,
     .roomParts = sForbidden02Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .blendControl = 0x1a44,
     .mapX = 38,
     .mapY = 28,
@@ -240,7 +240,7 @@ struct RoomDefinition sForbidden03 = {
     .paletteLoads = sForbidden03Palettes,
     .entityRecords = sForbidden03Entities,
     .roomParts = sForbidden03Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .blendControl = 0x1a44,
     .mapX = 39,
     .mapY = 29,
@@ -277,7 +277,7 @@ struct RoomDefinition sForbidden04 = {
     .paletteLoads = sForbidden04Palettes,
     .entityRecords = sForbidden04Entities,
     .roomParts = sForbidden04Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .blendControl = 0x1c42,
     .mapX = 42,
     .mapY = 31,
@@ -307,8 +307,8 @@ struct RoomResourceLoad sForbidden05Palettes[] = {
 
 struct RoomTransitionPart sForbidden05Exits[] = {
     { .destination = &sForbidden03, .cellY = -1, .cameraX = 1024 },
-    { .destination = &sForbidden04, .cellX = -1, .cellY = 1, .unk_8 = 0xffd0 },
-    { .destination = &sForbidden08, .cellX = 3, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sForbidden04, .cellX = -1, .cellY = 1, .entryYOffset = 0xffd0 },
+    { .destination = &sForbidden08, .cellX = 3, .cellY = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sForbidden05 = {
@@ -319,7 +319,7 @@ struct RoomDefinition sForbidden05 = {
     .paletteLoads = sForbidden05Palettes,
     .entityRecords = sForbidden05Entities,
     .roomParts = sForbidden05Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .blendControl = 0x1c42,
     .mapX = 43,
     .mapY = 30,
@@ -356,7 +356,7 @@ struct RoomDefinition sForbidden06 = {
     .paletteLoads = sForbidden06Palettes,
     .entityRecords = sForbidden06Entities,
     .roomParts = sForbidden06Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 38,
     .mapY = 32,
 };
@@ -379,8 +379,8 @@ struct RoomResourceLoad sForbidden07Palettes[] = {
 };
 
 struct RoomTransitionPart sForbidden07Exits[] = {
-    { .destination = &sReservoir27, .cellX = -1, .unk_8 = 0xffd0 },
-    { .destination = &sForbidden00, .cellX = 1, .unk_8 = 0xffd0 },
+    { .destination = &sReservoir27, .cellX = -1, .entryYOffset = 0xffd0 },
+    { .destination = &sForbidden00, .cellX = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sForbidden07 = {
@@ -391,7 +391,7 @@ struct RoomDefinition sForbidden07 = {
     .paletteLoads = sForbidden07Palettes,
     .entityRecords = sForbidden07Entities,
     .roomParts = sForbidden07Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 33,
     .mapY = 29,
 };
@@ -428,7 +428,7 @@ struct RoomDefinition sForbidden08 = {
     .paletteLoads = sForbidden08Palettes,
     .entityRecords = sForbidden08Entities,
     .roomParts = sForbidden08Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .blendControl = 0x1a44,
     .mapX = 46,
     .mapY = 31,
@@ -455,7 +455,7 @@ struct RoomResourceLoad sForbidden09Palettes[] = {
 
 struct RoomTransitionPart sForbidden09Exits[] = {
     { .destination = &sForbidden08, .cellY = -1 },
-    { .destination = &sForbidden10, .cellX = -1, .cellY = 1, .unk_8 = 0xffd0, .cameraX = 1808 },
+    { .destination = &sForbidden10, .cellX = -1, .cellY = 1, .entryYOffset = 0xffd0, .cameraX = 1808 },
 };
 
 struct RoomDefinition sForbidden09 = {
@@ -466,7 +466,7 @@ struct RoomDefinition sForbidden09 = {
     .paletteLoads = sForbidden09Palettes,
     .entityRecords = sForbidden09Entities,
     .roomParts = sForbidden09Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .blendControl = 0x1a44,
     .mapX = 46,
     .mapY = 32,
@@ -504,7 +504,7 @@ struct RoomDefinition sForbidden10 = {
     .paletteLoads = sForbidden10Palettes,
     .entityRecords = sForbidden10Entities,
     .roomParts = sForbidden10Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .blendControl = 0x1a44,
     .mapX = 38,
     .mapY = 33,
@@ -530,8 +530,8 @@ struct RoomResourceLoad sForbidden11Palettes[] = {
 };
 
 struct RoomTransitionPart sForbidden11Exits[] = {
-    { .destination = &sForbidden06, .cellX = 1, .unk_8 = 0xffd0 },
-    { .destination = &sForbidden10, .cellX = 1, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sForbidden06, .cellX = 1, .entryYOffset = 0xffd0 },
+    { .destination = &sForbidden10, .cellX = 1, .cellY = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sForbidden11 = {
@@ -542,7 +542,7 @@ struct RoomDefinition sForbidden11 = {
     .paletteLoads = sForbidden11Palettes,
     .entityRecords = sForbidden11Entities,
     .roomParts = sForbidden11Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .blendControl = 0x1a44,
     .mapX = 37,
     .mapY = 32,

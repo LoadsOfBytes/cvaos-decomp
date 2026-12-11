@@ -138,8 +138,8 @@ struct RoomResourceLoad sChapel00Palettes[] = {
 
 struct RoomTransitionPart sChapel00Exits[] = {
     { .destination = &sChapel15, .cellX = -1, .cameraY = 256 },
-    { .destination = &sChapel02, .cellX = 1, .unk_8 = 0xffd0 },
-    { .destination = &sChapel13, .cellX = 1, .cellY = 1, .unk_8 = 0xffd0 },
+    { .destination = &sChapel02, .cellX = 1, .entryYOffset = 0xffd0 },
+    { .destination = &sChapel13, .cellX = 1, .cellY = 1, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sChapel00 = {
@@ -150,7 +150,7 @@ struct RoomDefinition sChapel00 = {
     .paletteLoads = sChapel00Palettes,
     .entityRecords = sChapel00Entities,
     .roomParts = sChapel00Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .mapX = 41,
     .mapY = 21,
 };
@@ -192,7 +192,7 @@ struct RoomDefinition sChapel01 = {
     .paletteLoads = sChapel01Palettes,
     .entityRecords = sChapel01Entities,
     .roomParts = sChapel01Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 42,
     .mapY = 19,
 };
@@ -240,7 +240,7 @@ struct RoomDefinition sChapel02 = {
     .paletteLoads = sChapel02Palettes,
     .entityRecords = sChapel02Entities,
     .roomParts = sChapel02Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 42,
     .mapY = 21,
 };
@@ -274,8 +274,8 @@ struct RoomResourceLoad sChapel03Palettes[] = {
 };
 
 struct RoomTransitionPart sChapel03Exits[] = {
-    { .destination = &sChapel04, .cellX = 1, .cellY = 4, .unk_8 = 0xffd0, .cameraX = 256 },
-    { .destination = &sChapel04, .cellX = 2, .cellY = 4, .unk_8 = 0xffd0, .cameraX = 512 },
+    { .destination = &sChapel04, .cellX = 1, .cellY = 4, .entryYOffset = 0xffd0, .cameraX = 256 },
+    { .destination = &sChapel04, .cellX = 2, .cellY = 4, .entryYOffset = 0xffd0, .cameraX = 512 },
 };
 
 struct RoomDefinition sChapel03 = {
@@ -286,7 +286,7 @@ struct RoomDefinition sChapel03 = {
     .paletteLoads = sChapel03Palettes,
     .entityRecords = sChapel03Entities,
     .roomParts = sChapel03Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 43,
     .mapY = 13,
 };
@@ -314,9 +314,9 @@ struct RoomResourceLoad sChapel04Palettes[] = {
 };
 
 struct RoomTransitionPart sChapel04Exits[] = {
-    { .destination = &sCorridor32, .cellX = -1, .unk_8 = 0xffd0 },
-    { .destination = &sChapel03, .cellX = 1, .cellY = -1, .unk_8 = 0x30, .cameraX = 256, .cameraY = 768 },
-    { .destination = &sChapel03, .cellX = 2, .cellY = -1, .unk_8 = 0x30, .cameraX = 512, .cameraY = 768 },
+    { .destination = &sCorridor32, .cellX = -1, .entryYOffset = 0xffd0 },
+    { .destination = &sChapel03, .cellX = 1, .cellY = -1, .entryYOffset = 0x30, .cameraX = 256, .cameraY = 768 },
+    { .destination = &sChapel03, .cellX = 2, .cellY = -1, .entryYOffset = 0x30, .cameraX = 512, .cameraY = 768 },
     { .destination = &sChapel08, .cellX = 4 },
 };
 
@@ -328,7 +328,7 @@ struct RoomDefinition sChapel04 = {
     .paletteLoads = sChapel04Palettes,
     .entityRecords = sChapel04Entities,
     .roomParts = sChapel04Exits,
-    .unk_1C = 0x4,
+    .roomPartCount = 0x4,
     .mapX = 43,
     .mapY = 17,
 };
@@ -357,9 +357,9 @@ struct RoomResourceLoad sChapel05Palettes[] = {
 };
 
 struct RoomTransitionPart sChapel05Exits[] = {
-    { .destination = &sChapel12, .cellX = -1, .unk_8 = 0xffd0 },
-    { .destination = &sChapel01, .cellX = -1, .cellY = 1, .unk_8 = 0xffd0 },
-    { .destination = &sChapel16, .cellX = -1, .cellY = 2, .unk_8 = 0xffd0, .cameraX = 272 },
+    { .destination = &sChapel12, .cellX = -1, .entryYOffset = 0xffd0 },
+    { .destination = &sChapel01, .cellX = -1, .cellY = 1, .entryYOffset = 0xffd0 },
+    { .destination = &sChapel16, .cellX = -1, .cellY = 2, .entryYOffset = 0xffd0, .cameraX = 272 },
     { .destination = &sChapel06, .cellX = 2, .cellY = 2, .cameraY = 512 },
 };
 
@@ -371,7 +371,7 @@ struct RoomDefinition sChapel05 = {
     .paletteLoads = sChapel05Palettes,
     .entityRecords = sChapel05Entities,
     .roomParts = sChapel05Exits,
-    .unk_1C = 0x4,
+    .roomPartCount = 0x4,
     .blendControl = 0x1a44,
     .mapX = 43,
     .mapY = 18,
@@ -401,9 +401,9 @@ struct RoomResourceLoad sChapel06Palettes[] = {
 
 struct RoomTransitionPart sChapel06Exits[] = {
     { .destination = &sChapel05, .cellX = -1, .cellY = 2, .cameraX = 272, .cameraY = 512 },
-    { .destination = &sChapel09, .cellX = 2, .cellY = 2, .unk_8 = 0xffd0 },
-    { .destination = &sChapel02, .cellX = -1, .cellY = 3, .unk_8 = 0xffd0, .cameraX = 528 },
-    { .destination = &sChapel10, .cellX = 2, .cellY = 3, .unk_8 = 0xffd0 },
+    { .destination = &sChapel09, .cellX = 2, .cellY = 2, .entryYOffset = 0xffd0 },
+    { .destination = &sChapel02, .cellX = -1, .cellY = 3, .entryYOffset = 0xffd0, .cameraX = 528 },
+    { .destination = &sChapel10, .cellX = 2, .cellY = 3, .entryYOffset = 0xffd0 },
 };
 
 struct RoomDefinition sChapel06 = {
@@ -414,7 +414,7 @@ struct RoomDefinition sChapel06 = {
     .paletteLoads = sChapel06Palettes,
     .entityRecords = sChapel06Entities,
     .roomParts = sChapel06Exits,
-    .unk_1C = 0x4,
+    .roomPartCount = 0x4,
     .blendControl = 0x1a44,
     .mapX = 45,
     .mapY = 18,
@@ -456,7 +456,7 @@ struct RoomDefinition sChapel07 = {
     .paletteLoads = sChapel07Palettes,
     .entityRecords = sChapel07Entities,
     .roomParts = sChapel07Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 47,
     .mapY = 15,
 };
@@ -487,9 +487,9 @@ struct RoomResourceLoad sChapel08Palettes[] = {
 };
 
 struct RoomTransitionPart sChapel08Exits[] = {
-    { .destination = &sChapel04, .cellX = -1, .unk_8 = 0xffd0, .cameraX = 784 },
-    { .destination = &sChapel07, .cellX = 1, .cellY = -1, .unk_8 = 0x30, .cameraX = 256, .cameraY = 256 },
-    { .destination = &sChapel09, .cellY = 3, .entryXOffset = 65520, .unk_8 = 0xffd0 },
+    { .destination = &sChapel04, .cellX = -1, .entryYOffset = 0xffd0, .cameraX = 784 },
+    { .destination = &sChapel07, .cellX = 1, .cellY = -1, .entryYOffset = 0x30, .cameraX = 256, .cameraY = 256 },
+    { .destination = &sChapel09, .cellY = 3, .entryXOffset = 65520, .entryYOffset = 0xffd0 },
     { .destination = &sChapel11, .cellX = 2, .cellY = 3, .entryXOffset = 65520 },
 };
 
@@ -501,7 +501,7 @@ struct RoomDefinition sChapel08 = {
     .paletteLoads = sChapel08Palettes,
     .entityRecords = sChapel08Entities,
     .roomParts = sChapel08Exits,
-    .unk_1C = 0x4,
+    .roomPartCount = 0x4,
     .mapX = 47,
     .mapY = 17,
 };
@@ -532,7 +532,7 @@ struct RoomResourceLoad sChapel09Palettes[] = {
 };
 
 struct RoomTransitionPart sChapel09Exits[] = {
-    { .destination = &sChapel08, .cellY = -1, .unk_8 = 0x30, .cameraX = 16, .cameraY = 512 },
+    { .destination = &sChapel08, .cellY = -1, .entryYOffset = 0x30, .cameraX = 16, .cameraY = 512 },
     { .destination = &sChapel06, .cellX = -1, .cameraX = 272, .cameraY = 512 },
 };
 
@@ -544,7 +544,7 @@ struct RoomDefinition sChapel09 = {
     .paletteLoads = sChapel09Palettes,
     .entityRecords = sChapel09Entities,
     .roomParts = sChapel09Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 47,
     .mapY = 20,
 };
@@ -592,7 +592,7 @@ struct RoomDefinition sChapel10 = {
     .paletteLoads = sChapel10Palettes,
     .entityRecords = sChapel10Entities,
     .roomParts = sChapel10Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 47,
     .mapY = 21,
 };
@@ -623,9 +623,9 @@ struct RoomResourceLoad sChapel11Palettes[] = {
 };
 
 struct RoomTransitionPart sChapel11Exits[] = {
-    { .destination = &sChapel08, .cellY = -1, .unk_8 = 0x30, .cameraX = 528, .cameraY = 512 },
-    { .destination = &sChapel14, .cellX = -1, .unk_8 = 0xffd0 },
-    { .destination = &sChapel10, .cellX = -1, .cellY = 1, .unk_8 = 0xffd0, .cameraX = 272 },
+    { .destination = &sChapel08, .cellY = -1, .entryYOffset = 0x30, .cameraX = 528, .cameraY = 512 },
+    { .destination = &sChapel14, .cellX = -1, .entryYOffset = 0xffd0 },
+    { .destination = &sChapel10, .cellX = -1, .cellY = 1, .entryYOffset = 0xffd0, .cameraX = 272 },
 };
 
 struct RoomDefinition sChapel11 = {
@@ -636,7 +636,7 @@ struct RoomDefinition sChapel11 = {
     .paletteLoads = sChapel11Palettes,
     .entityRecords = sChapel11Entities,
     .roomParts = sChapel11Exits,
-    .unk_1C = 0x3,
+    .roomPartCount = 0x3,
     .mapX = 49,
     .mapY = 20,
 };
@@ -671,7 +671,7 @@ struct RoomDefinition sChapel12 = {
     .paletteLoads = sChapel12Palettes,
     .entityRecords = sCorridor01Entities,
     .roomParts = sChapel12Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .blendControl = 0x1a44,
     .mapX = 42,
     .mapY = 18,
@@ -707,7 +707,7 @@ struct RoomDefinition sChapel13 = {
     .paletteLoads = sChapel13Palettes,
     .entityRecords = sChapel13Entities,
     .roomParts = sChapel13Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 42,
     .mapY = 22,
 };
@@ -741,7 +741,7 @@ struct RoomDefinition sChapel14 = {
     .paletteLoads = sChapel14Palettes,
     .entityRecords = sCorridor14Entities,
     .roomParts = sChapel14Exits,
-    .unk_1C = 0x1,
+    .roomPartCount = 0x1,
     .mapX = 48,
     .mapY = 20,
 };
@@ -772,7 +772,7 @@ struct RoomResourceLoad sChapel15Palettes[] = {
 };
 
 struct RoomTransitionPart sChapel15Exits[] = {
-    { .destination = &sChapel16, .cellX = 1, .unk_8 = 0xffd0 },
+    { .destination = &sChapel16, .cellX = 1, .entryYOffset = 0xffd0 },
     { .destination = &sChapel00, .cellX = 1, .cellY = 1 },
 };
 
@@ -784,7 +784,7 @@ struct RoomDefinition sChapel15 = {
     .paletteLoads = sChapel15Palettes,
     .entityRecords = sChapel15Entities,
     .roomParts = sChapel15Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 40,
     .mapY = 20,
 };
@@ -832,7 +832,7 @@ struct RoomDefinition sChapel16 = {
     .paletteLoads = sChapel16Palettes,
     .entityRecords = sChapel16Entities,
     .roomParts = sChapel16Exits,
-    .unk_1C = 0x2,
+    .roomPartCount = 0x2,
     .mapX = 41,
     .mapY = 20,
 };

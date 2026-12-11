@@ -16,11 +16,12 @@
 #include "oam.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "entity_inline.h"
 #include "damage_numbers.h"
 #include "entity_hit.h"
+#include "entity_motion.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 
@@ -103,7 +104,7 @@ void EnemyPeepingEyeUpdate(struct EwramData_EntityData *entity)
     if (entity->state != PEEPING_EYE_STATE_DEATH)
     {
         if (SPAWN_PARAM(entity) == 0 && EntityIsOutsideScreen(entity, 4)) return;
-        if (Entity_IsInRect(entity, -16, 0, 272, 176)) Player_TrackEntity(entity);
+        if (Entity_IsNearScreen(entity)) Player_TrackEntity(entity);
     }
     if (EntityIsOutsideScreen(entity, 4)) entity->hidden = 1;
     else entity->hidden = 0;
@@ -573,8 +574,7 @@ void PeepingEyeEyeball_Update(struct EwramData_EntityData *entity)
         {
             entity->hidden = owner->hidden;
             entity->palette = owner->palette;
-            /* Both branches are identical; the compiler merges them but keeps
-             * the bestiaryPreview test, as in the original. */
+            /* Both branches are identical. */
             if (!gEwramData->gameState.bestiaryPreview)
             {
                 entity->posX.whole = owner->posX.whole;

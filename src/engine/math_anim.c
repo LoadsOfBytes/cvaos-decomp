@@ -10,7 +10,7 @@
 #include "math_anim.h"
 #include "oam.h"
 #include "obj_gfx.h"
-#include "data/data_0E1CD0.h"
+#include "data/engine_data.h"
 #include "sprite_slot.h"
 
 /**
@@ -1165,7 +1165,7 @@ void BgMap_FillText(s32 bgIndex)
 
     bg = &gEwramData->bgInfo[bgIndex];
 
-    /* one pointer variable for the scroll registers and the map entries (r4 in both) */
+    /* one pointer variable for the scroll registers and the map entries */
     p = (u16 *)&gDisplayRegisters.bgOfs[bgIndex];
     p[0] = bg->xPos.part16.integer;
     p[1] = bg->yPos.part16.integer;

@@ -23,12 +23,13 @@
 #include "obj_gfx.h"
 #include "obj_palette.h"
 #include "player_level.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "damage_numbers.h"
 #include "music.h"
 #include "entity_hit.h"
 #include "hit_shared_history.h"
+#include "entity_motion.h"
 #include "constants/songs.h"
 #include "constants/hit_flags.h"
 
@@ -145,7 +146,7 @@ void EnemyCreakingSkullUpdate(struct EwramData_EntityData *entity)
     {
         if (EntityIsOutsideScreen(entity, 6))
             return;
-        if (Entity_IsInRect(entity, -16, 0, 272, 176))
+        if (Entity_IsNearScreen(entity))
             Player_TrackEntity(entity);
         if (entity->state != CREAKING_SKULL_STATE_DEATH)
             Enemy_UpdateHitFlash(entity);
@@ -332,8 +333,7 @@ void EnemyCreakingSkullCreate(struct EwramData_EntityData *entity)
     }
 }
 
-/* Creaking Skull movement: alternating strides, pauses, and attack selection.
- * for compiler constraints and matching evidence. */
+/* Creaking Skull movement: alternating strides, pauses, and attack selection. */
 #define PHASE entity->subState
 #define SUBPHASE entity->stage
 #define TIMER entity->timer
@@ -368,8 +368,6 @@ void EnemyCreakingSkullCreate(struct EwramData_EntityData *entity)
         Effect_SpawnParticleWithDamping(entity->posX.whole + offset, entity->posY.whole, vx, vy, entity->spriteLayer - 1, zero, 0x10, 0xF, 6); \
     } \
     if (!(TIMER & 7)) { if (TIMER & 8) PlaySong(0x118); else if ((RandomNumberGenerator() & 0x7F) <= 0x3F) PlaySong(0x118); }
-/* Keep gravity outside the pose macro: duplicating it inside PROBES changes
- * which copies of the branch tails agbcc merges. */
 #define BACKWARD_POSE() \
     SPEED() \
     entity->velX.whole = -entity->velX.whole; \

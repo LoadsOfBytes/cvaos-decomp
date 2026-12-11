@@ -17,7 +17,7 @@
 #include "math_anim.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
 #include "damage_numbers.h"
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
@@ -78,7 +78,7 @@ void EnemyKillerFishUpdate(struct EwramData_EntityData *entity)
     if (entity->state != KILLER_FISH_STATE_DEATH)
     {
         if (EntityIsOutsideScreen(entity, 4)) return;
-        if (Entity_IsInRect(entity, -16, 0, 272, 176))
+        if (Entity_IsNearScreen(entity))
             Player_TrackEntity(entity);
     }
     if (EntityIsOutsideScreen(entity, 4)) entity->hidden = 1;
@@ -472,14 +472,7 @@ void KillerFish_SpawnSwarmFish(struct EwramData_EntityData *parent)
 }
 
 /* Killer Fish part: follow its owner, steer toward targets and handle reactions.
- *
- * Compiler-sensitive constructs:
- * - Target_GetPixelXShort/YShort (the s16 view of Target_GetPixelX/Y): with the halfword call value as a register and the camera
- *   field first, the truncated sum is done in HImode and combine folds the
- *   camera load into a (subreg:SI (mem:HI)) operand, so reload loads it into
- *   the camera pointer's reload register (ldr rX, [sp]; ldrh rX, [rX, #6]).
- * - `distance` is reused for the collision flags of Entity_MoveWithBoxCollision; the longer
- *   live range moves it to r5 and velocityX to r4. */
+ * `distance` also holds the collision flags of Entity_MoveWithBoxCollision. */
 #define ROOM_X(e) ((s16)(camera->xPos.part16.integer + Target_GetPixelXShort(e)))
 #define ROOM_Y(e) ((s16)(camera->yPos.part16.integer + Target_GetPixelYShort(e)))
 
@@ -512,7 +505,7 @@ void KillerFishSwarm_Update(struct EwramData_EntityData *entity)
     if (entity->state != KILLER_FISH_SWARM_STATE_DEATH)
     {
         if (EntityIsOutsideScreen(entity, 4)) return;
-        if (Entity_IsInRect(entity, -16, 0, 272, 176)) Player_TrackEntity(entity);
+        if (Entity_IsNearScreen(entity)) Player_TrackEntity(entity);
     }
     if (EntityIsOutsideScreen(entity, 4)) entity->hidden = 1;
     else entity->hidden = 0;

@@ -6,7 +6,7 @@
 #include "types.h"
 #include "constants/item_categories.h"
 #include "constants/item_ids.h"
-#include "data/data_4F1444.h"
+#include "data/menu_data.h"
 
 #define SHOP_CONSUMABLE(id) { ITEM_CATEGORY_CONSUMABLE, (id) }
 #define SHOP_WEAPON(id) { ITEM_CATEGORY_WEAPON, (id) - ITEM_ID_FIRST_WEAPON }

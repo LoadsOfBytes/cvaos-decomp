@@ -10,6 +10,8 @@
 #include "gba/keys.h"
 #include "types.h"
 #include "structs/ewram.h"
+#include "data/graphics.h"
+#include "data/player_data.h"
 
 #include "fixed_point.h"
 

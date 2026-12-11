@@ -2,7 +2,7 @@
 #include "oam.h"
 #include "palette.h"
 #include "scene_ending.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
 /* EventSceneEnding_UpdateTransformation: multi-phase scene transition with per-scanline affine distortion.
    Built without -f2003-patch; the callback table of emitCenter is this file's
    .rodata and is linked at 0x08118B34. */

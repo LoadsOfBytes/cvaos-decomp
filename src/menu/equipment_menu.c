@@ -19,7 +19,7 @@
 #include "soul_pickup.h"
 #include "text12.h"
 #include "sound.h"
-#include "data/data_4F1444.h"
+#include "data/engine_data.h"
 #include "menu_page.h"
 #include "item_menu.h"
 #include "constants/songs.h"
@@ -292,8 +292,7 @@ void EquipmentMenu_DrawList(struct PlayerStatus *stats, struct EwramData_EntityD
     u16 yy;
     const u16 *info;
 
-    /* kept in a variable: it gets no register, reload substitutes the
-     * constant (cmp #4 / blt and unfolded loop guards as in the original) */
+    /* kept in a variable: the loop guards compare with the constant 4 */
     slots = 4;
     row = 0;
     page->ext.menuList.item = 0xFF;

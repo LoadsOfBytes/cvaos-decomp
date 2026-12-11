@@ -21,8 +21,8 @@
 #include "oam.h"
 #include "obj_palette.h"
 #include "effects.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "damage_numbers.h"
 #include "entity_motion.h"
 #include "entity_hit.h"
@@ -432,14 +432,12 @@ void ManEaterSegment_Update(struct EwramData_EntityData *entity)
         }
     }
     entity->stage++;
-    if (!(entity->stage & 7) && Entity_IsInRect(entity, -0x10, 0, 0x110, 0xB0))
+    if (!(entity->stage & 7) && Entity_IsNearScreen(entity))
         Hit_CheckWithPlayerSharedHistory(&result, entity, head);
     Anim_Update(entity);
 }
 
-/* Man Eater head: spawns the body chain, steers towards the player, orbits.
- *: one function-level u16 (angle) holds both the
- * segment index and the ArcTan2 result, as in the original allocation. */
+/* Man Eater head: spawns the body chain, steers towards the player, orbits. */
 
 struct Flip8 {
     u8 slot:5;
@@ -635,8 +633,7 @@ void ManEaterDebris_Update(struct EwramData_EntityData *entity)
     if (--entity->timer == 0) entity->deleteRequested = 1;
 }
 
-/* Man Eater creation: affine slot, body segments. (plain literal zeros and
- * entity->flipX as the argument fix the allocation). */
+/* Man Eater creation: affine slot, body segments. */
 
 void EnemyManEaterCreate(struct EwramData_EntityData *entity)
 {
@@ -685,10 +682,7 @@ void EnemyManEaterCreate(struct EwramData_EntityData *entity)
     }
 }
 
-/* Man Eater update (death burst, chase, crumbling pieces).: the piece's
- * flipX is written through an s8 byte pointer with a u8 masked copy (keeps
- * the mask before the address and the global-allocation priority of
- * entity/child as in the original). */
+/* Man Eater update (death burst, chase, crumbling pieces). */
 
 void EnemyManEaterUpdate(struct EwramData_EntityData *entity)
 {

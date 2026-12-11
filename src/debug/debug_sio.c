@@ -13,11 +13,11 @@
 
 #include "data/interrupt_table.h"
 #include "data/debug_font.h"
+#include "data/rooms.h"
 
 #include "structs/agb_sram.h"
 #include "structs/ewram.h"
 #include "structs/main.h"
-#include "data/data_4F1444.h"
 #include "constants/songs.h"
 
 extern int sprintf(char *, const char *, ...);

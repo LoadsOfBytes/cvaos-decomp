@@ -13,7 +13,7 @@
 #include "math_anim.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
 #include "hitbox.h"
 #include "damage_numbers.h"
 #include "entity_hit.h"
@@ -62,7 +62,7 @@ void EnemyUneUpdate(struct EwramData_EntityData *entity)
 
     if (entity->state != UNE_STATE_SPAWNER)
     {
-        if (entity->state != UNE_STATE_DEATH && Entity_IsInRect(entity, -16, 0, 272, 176))
+        if (entity->state != UNE_STATE_DEATH && Entity_IsNearScreen(entity))
             Player_TrackEntity(entity);
         if (EntityIsOutsideScreen(entity, 4))
             entity->hidden = 1;

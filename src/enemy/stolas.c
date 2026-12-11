@@ -20,11 +20,12 @@
 #include "oam.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "damage_numbers.h"
 #include "entity_hit.h"
 #include "hit_shared_history.h"
+#include "entity_motion.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 
@@ -107,7 +108,6 @@ void EnemyStolasUpdate(struct EwramData_EntityData *entity)
     struct HitBoxBits box;
     struct StolasPreviewAnimation anim = sStolasPreviewAnimation;
     s32 *parts;
-    /* The signed address comparison below preserves the original ble. */
     s32 *cursor;
     struct EwramData_EntityData **slot;
     struct EwramData_EntityData *child;
@@ -129,7 +129,7 @@ void EnemyStolasUpdate(struct EwramData_EntityData *entity)
     } while ((s32)cursor <= (s32)(parts + 2));
     if (entity->state != STOLAS_STATE_DEATH)
     {
-        if (Entity_IsInRect(entity, -16, 0, 272, 176))
+        if (Entity_IsNearScreen(entity))
             Player_TrackEntity(entity);
         if (entity->state != STOLAS_STATE_DEATH)
             Enemy_UpdateHitFlash(entity);
@@ -157,8 +157,6 @@ void EnemyStolasUpdate(struct EwramData_EntityData *entity)
                 entity->deleteRequested = 1;
             if (entity->deleteRequested && entity->ext.joint.parts != NULL)
             {
-                /* Reuse the allocation variable after the loop. In agbcc this
-                 * also preserves the distinct base and cursor registers. */
                 parts = (s32 *)entity->ext.joint.parts;
                 Heap_Free(parts);
             }
@@ -502,7 +500,6 @@ struct StolasParts {
 void Stolas_UpdateAttack(struct EwramData_EntityData *entity)
 {
     s8 order[6];
-    /* Function scope preserves the original order of spilled pointer slots. */
     struct EwramData_EntityData *child;
     memcpy(order, sStolasPartOrder, sizeof(order));
     switch (entity->subState)

@@ -13,9 +13,10 @@
 #include "entity_common.h"
 #include "kyoma_demon_attack.h"
 #include "math_anim.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
 #include "hitbox.h"
 #include "entity_hit.h"
+#include "entity_motion.h"
 
 void KyomaDemon_UpdateLurk(struct EwramData_EntityData *);
 
@@ -34,7 +35,7 @@ void EnemyKyomaDemonUpdate(struct EwramData_EntityData *entity)
     u8 frame;
     if (entity->state != KYOMA_DEMON_STATE_DEATH)
     {
-        if (Entity_IsInRect(entity, -16, 0, 0x110, 0xB0)) Player_TrackEntity(entity);
+        if (Entity_IsNearScreen(entity)) Player_TrackEntity(entity);
     }
     if (Enemy_IsStunned(entity))
     {

@@ -20,8 +20,7 @@
 #include "palette.h"
 #include "player_soma.h"
 #include "red_soul_skills_shared.h"
-#include "data/data_0E0B68.h"
-#include "data/data_118B48.h"
+#include "data/player_data.h"
 /* from graphics.h (not included: see the module notes) */
 #include "player_physics.h"
 static inline void Hit_SetType(struct EwramData_EntityData *entity, u8 type)
@@ -69,8 +68,7 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
     s16 x, y;
     u16 below;
     s16 c;
-    /* One variable serves as ceiling flag, stair probe offset and step height;
-       sharing it is required for the original register allocation. */
+    /* One variable serves as ceiling flag, stair probe offset and step height. */
     s16 probe;
     s8 *offsets;
     s32 count;
@@ -389,11 +387,11 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
         entity->posY.part16.fraction = 0;
         ew = &gEwramData;
         g = *ew;
-        if ((s32)entity <= 1)
+        if ((s32)entity <= 1) /* FAKEMATCH: opaque pointer test, never true; keeps the copies below until the last jump pass */
         {
             if (g->playerState.actionLockFlags & ACTION_LOCK_LANDING)
                 goto zero;
-            if ((s32)entity > 0)
+            if ((s32)entity > 0) /* FAKEMATCH: opaque pointer test, never true */
                 goto next;
             if (g->playerStatus.statusEffects & STATUS_EFFECT_PETRIFY)
             {
@@ -1067,8 +1065,7 @@ void Julius_UpdateGrandCrossCast(struct EwramData_EntityData *entity)
     }
 }
 
-/* Julius main update: damage reactions, collision, whip input and state machine.
- * The helper boundaries and narrow temporaries preserve the original ROM. */
+/* Julius main update: damage reactions, collision, whip input and state machine. */
 
 static inline s32 TryBackdash(struct EwramData_EntityData *entity)
 {
@@ -1095,8 +1092,6 @@ static inline s32 TryBackdash(struct EwramData_EntityData *entity)
 
 #define SetJuliusAnim(e, a) SetJuliusAnimF(e, a, 0)
 
-/* Keep the inline boundary: it changes the offset pseudo's lifetime and the
- * subsequent reload allocation in agbcc. */
 static inline struct EwramData_EntityData *GetWhip(void)
 {
     return gEwramData->playerState.whipChain;

@@ -3,7 +3,7 @@
  * out).
  */
 #include "types.h"
-#include "data/data_4F0B18.h"
+#include "data/player_data.h"
 #include "constants/soul_types.h"
 
 const struct SoulKey sKeySouls[] = {

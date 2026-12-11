@@ -22,9 +22,10 @@
 #include "obj_gfx.h"
 #include "obj_palette.h"
 #include "shop_update.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "bg_and_collision.h"
+#include "entity_motion.h"
 #include "constants/game_flags.h"
 #include "constants/hit_flags.h"
 #include "constants/player_states.h"
@@ -350,7 +351,7 @@ void EnemyBelmontUpdate(struct EwramData_EntityData *entity)
     }
     if (!(entity->enemyFlags & ENEMY_FLAG_DEFEATED))
     {
-        if (Entity_IsInRect(entity, -16, 0, 272, 176))
+        if (Entity_IsNearScreen(entity))
             Player_TrackEntity(entity);
         Enemy_UpdateHitFlash(entity);
     }
@@ -2137,7 +2138,7 @@ void Entity_SpawnFragmentSet(struct EwramData_EntityData *entity)
 void FragmentSet_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
-    if (!Entity_IsInRect(entity, -128, -64, 496, 288) || --entity->timer == 0xFF || (s16)entity->posY.part16.integer > 170)
+    if (!Entity_IsInActiveArea(entity) || --entity->timer == 0xFF || (s16)entity->posY.part16.integer > 170)
     {
         owner->ext.fragmentSet.count--;
         entity->deleteRequested = 1;

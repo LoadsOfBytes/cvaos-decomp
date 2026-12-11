@@ -16,7 +16,8 @@
 #include "obj_gfx.h"
 #include "obj_palette.h"
 #include "werejaguar.h"
-#include "data/data_118B48.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "entity_motion.h"
 #include "effects.h"
 #include "entity_hit.h"
@@ -68,7 +69,7 @@ void EnemyWerejaguarUpdate(struct EwramData_EntityData *entity)
     if(entity->state != WEREJAGUAR_STATE_DEATH)
     {
         if(EntityIsOutsideScreen(entity,4)) return;
-        if(Entity_IsInRect(entity,-16,0,272,176)) Player_TrackEntity(entity);
+        if(Entity_IsNearScreen(entity)) Player_TrackEntity(entity);
     }
     if(EntityIsOutsideScreen(entity,4)) entity->hidden=1;
     else entity->hidden=0;

@@ -21,8 +21,8 @@
 #include "palette.h"
 #include "palette_state.h"
 #include "text12.h"
-#include "data/data_0E5364.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
+#include "data/object_data.h"
 #include "math_inline.h"
 #include "obj_palette.h"
 #include "constants/hit_flags.h"
@@ -499,7 +499,7 @@ s32 RotatingPlatform_CeilingCorrection(struct EwramData_EntityData *entity)
     return 0;
 }
 
-/* Keep the entity and room coordinate reads in their original order. */
+/* Room x of the entity: its screen x plus the scroll of BG layer 1. */
 static inline s32 EntityRoomX(struct EwramData_EntityData *entity, struct EwramData **ram)
 {
     s32 x = (s16)entity->posX.part16.integer;
@@ -562,8 +562,6 @@ void SwingDoorCreate(struct EwramData_EntityData *entity)
     }
     SwingDoor_SpawnChild(entity);
 }
-
-/* Keep the entity and room coordinate reads in their original order. */
 
 /* Keep the mask value (0 or 0x40), as used by the original condition. */
 static inline u8 FlipMask(struct EwramData_EntityData *entity)

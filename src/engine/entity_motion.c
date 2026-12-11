@@ -239,8 +239,7 @@ s32 EntityDistance(struct EwramData_EntityData *entity, struct EwramData_EntityD
 
 /**
  * @brief Return the angle to a point 16 pixels above the player.
- * Preserve truncation of each pixel difference to signed 16 bits
- * before ArcTan2; this helper has matching C in its own file.
+ * Each pixel difference is truncated to signed 16 bits before ArcTan2.
  */
 u16 Entity_AngleToPointAbovePlayer(struct EwramData_EntityData *entity)
 {
@@ -1029,8 +1028,7 @@ s32 Entity_MoveWithClassifiedPointCollision(struct EwramData_EntityData *entity,
 }
 
 /* Move an entity and resolve walls, ceiling and floor in background 1
- * (Entity_MoveAndCollide). The s32 block copies of the later corrections shorten the
- * life of ceilingOffset so global-alloc keeps it in sl and spills checkCeiling. */
+ * (Entity_MoveAndCollide). */
 static inline s32 NegativeCoordinate(s32 origin,s32 value)
 {
     if (value < 0) return origin + ((-value) >> 16);

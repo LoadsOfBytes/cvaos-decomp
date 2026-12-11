@@ -15,7 +15,7 @@
 #include "math_anim.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
 #include "damage_numbers.h"
 #include "entity_motion.h"
 #include "entity_hit.h"
@@ -75,7 +75,7 @@ void EnemyLilithUpdate(struct EwramData_EntityData *entity)
     if (entity->state != LILITH_STATE_FRAGMENT_DEATH)
     {
         if (EntityIsOutsideScreen(entity, 4)) return;
-        if (Entity_IsInRect(entity, -16, 0, 0x110, 0xB0)) Player_TrackEntity(entity);
+        if (Entity_IsNearScreen(entity)) Player_TrackEntity(entity);
     }
     if (Enemy_IsStunned(entity))
     {

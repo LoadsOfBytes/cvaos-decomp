@@ -16,10 +16,10 @@
 #include "palette.h"
 #include "scene_ending_transformation.h"
 #include "scenes_talk_ending.h"
-#include "data/data_118B48.h"
-#include "data/data_0E5364.h"
-#include "data/data_4F1444.h"
+#include "data/graphics.h"
+#include "data/scene_data.h"
 #include "entity_common.h"
+#include "entity_motion.h"
 
 struct OrbitPoint { u16 angle; u8 radiusX,radiusY; u16 scale; u16 padding; };
 extern struct OrbitPoint sEventSceneEndingOrbitPoints[];
@@ -369,7 +369,7 @@ void EventSceneEndingSpark_Update(struct EwramData_EntityData *entity)
         entity->posY.whole+=entity->velY.whole;
         entity->velX.whole+=entity->accelX.whole;
         entity->velY.whole+=entity->accelY.whole;
-        if(!Entity_IsInRect(entity,-128,-64,496,288))entity->deleteRequested=1;
+        if(!Entity_IsInActiveArea(entity))entity->deleteRequested=1;
     }
 }
 

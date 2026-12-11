@@ -18,8 +18,8 @@
 #include "oam.h"
 #include "obj_gfx.h"
 #include "palette.h"
-#include "data/data_0E1CD0.h"
-#include "data/data_118B48.h"
+#include "data/engine_data.h"
+#include "data/graphics.h"
 
 extern s32 (*gObjAffineGetFlipXFunc)(s32);
 extern s32 (*gObjAffineGetFlipYFunc)(s32);

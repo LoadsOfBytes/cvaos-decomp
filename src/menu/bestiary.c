@@ -21,9 +21,9 @@
 #include "pause_menu.h"
 #include "text12.h"
 #include "sound.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
-#include "data/data_0E5364.h"
+#include "data/engine_data.h"
+#include "data/graphics.h"
+#include "data/menu_data.h"
 #include "constants/songs.h"
 
 extern void *memcpy(void *dst, const void *src, unsigned long size);
@@ -224,9 +224,7 @@ struct U16Box
  * and sharedObjPaletteVariants[0..3] back from the backup at
  * sharedScratchBuffer[0x18] / [0x2C] (2-byte source stride). The copies are
  * memcpy calls on byte offsets: the builtin expands the even (2-aligned)
- * destinations to ldrh/strh and keeps the library call for the odd ones. The
- * first word and the first halfword are in-struct stores, so the following copy
- * reuses the loaded gEwramData.
+ * destinations to ldrh/strh and keeps the library call for the odd ones.
  */
 void BestiaryMenu_Close(struct EwramData_EntityData *page)
 {
@@ -595,24 +593,7 @@ s32 BestiaryMenu_DrawDescription(s32 id, s32 mode)
     return mode;
 }
 
-/* Enemy list of the bestiary page.
- *
- * Compiler-sensitive constructs:
- * - case 0: the row-clearing loop is a guarded do-while counting k down from
- *   n.  The guard compares `z` (zero, set before the switch and again after
- *   it), which global-alloc leaves without a register, so reload
- *   rematerialises the zero (movs r0, #0; cmp r0, rN).  The constant 1 and
- *   the tile `t` are set after the guard in that order.
- * - `i = 0; z = 0;` after the switch keeps `i` as the first zero, so CSE keeps it
- *   as the head of the zero class: the case 1 guard compares i instead of j,
- *   j loses one reference and its priority drops below the constant 1
- *   (j in sl, 1 in sb).
- * - tail: `u` is separate from the tile variable (lives in r0); the m == 6
- *   address is written with `u + 0x100`, so CSE folds it into one
- *   u + 0x0600A118 whose constant reload puts into r4 (r4 joins the spill
- *   registers, which fixes the reload rotation of the whole function).
- * - the dead `odd = 14;` in the second tail loop adds one insn, so loop.c
- *   leaves the 0x10000 constant for its second pass (orrs before it). */
+/* Enemy list of the bestiary page. */
 
 static inline s32 IsSeen(s32 id)
 {

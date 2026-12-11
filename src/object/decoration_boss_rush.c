@@ -20,11 +20,11 @@
 #include "obj_gfx.h"
 #include "pickup.h"
 #include "soul_pickup.h"
-#include "data/data_0E5364.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/graphics.h"
+#include "data/object_data.h"
 #include "entity_inline.h"
 #include "entity_common.h"
+#include "entity_motion.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 
@@ -406,7 +406,7 @@ void RoomDecorationUpdate(struct EwramData_EntityData *entity)
 {
     const struct RoomDecorationVariantDefinition *def = &sRoomDecorationVariants[entity->spawnParam0];
 
-    if ((def->flags & 8) && !Entity_IsInRect(entity, -0x80, -0x40, 0x1F0, 0x120))
+    if ((def->flags & 8) && !Entity_IsInActiveArea(entity))
         return;
     if (def->updateFunc != NULL)
         def->updateFunc(entity);
@@ -475,9 +475,7 @@ void WreckingBallSegment_Update(struct EwramData_EntityData *entity)
     ObjAffine_Set(self->angle, 0x10000, 0x10000, 0, 0, entity->affineIndex);
 }
 
-/* The mode-0 branch repeats the "+= 0x300" body instead of jumping to it:
- * cross-jumping merges the copies after reload, but their reloads shift the
- * reload register rotation as in the target. */
+/* The mode-0 branch repeats the "+= 0x300" body instead of jumping to it. */
 
 #define PL (gEwramData->playerState.player)
 #define PX ((s16)PL->posX.part16.integer)

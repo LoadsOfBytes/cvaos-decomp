@@ -16,8 +16,8 @@
 #include "math_anim.h"
 #include "oam.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "entity_motion.h"
 #include "constants/songs.h"
 #include "entity_position.h"
@@ -768,6 +768,6 @@ void Slime_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 void SlimeParticle_Update(struct EwramData_EntityData *entity)
 {
     EntityAccelerateAndMove(entity, 0x40000);
-    if (!Entity_IsInRect(entity, -0x20, -0x20, 0x130, 0xE0))
+    if (!Entity_IsInRect(entity, -32, -32, 304, 224))
         entity->deleteRequested = 1;
 }

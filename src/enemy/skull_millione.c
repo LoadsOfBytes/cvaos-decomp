@@ -18,7 +18,7 @@
 #include "oam.h"
 #include "obj_palette.h"
 #include "effects.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
 #include "hitbox.h"
 #include "entity_hit.h"
 #include "constants/songs.h"
@@ -392,7 +392,7 @@ s32 SkullMillioneFamily_UpdateDeath(struct EwramData_EntityData *entity)
         Enemy_UpdateFragmentDeath(entity);
         break;
     }
-    if (!Entity_IsInRect(entity, -0x80, -0x40, 0x1F0, 0x120)) return 1;
+    if (!Entity_IsInActiveArea(entity)) return 1;
     return 0;
 }
 

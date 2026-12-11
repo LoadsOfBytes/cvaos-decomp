@@ -1,7 +1,7 @@
 /* ARM (IWRAM) twin of Sprite_DrawPartsAffine: draw one entity's sprite parts
  * through an affine matrix. Built with the bundled agbcc_arm. */
 #include "structs/ewram.h"
-#include "data/data_0E1CD0.h"
+#include "data/engine_data.h"
 #include "structs/render_slots.h"
 /* Multiply a 16.16 position by scale / 256. */
 static inline void ScalePosition(s32 *position, s32 scale)

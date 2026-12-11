@@ -21,8 +21,8 @@
 #include "oam.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "damage_numbers.h"
 #include "entity_hit.h"
 #include "hit_shared_history.h"
@@ -169,7 +169,7 @@ void EnemyHeadhunterUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult results[3]; /* only results[0] is written; the original reserved 48 bytes */
     struct SingleFrameAnimation animation = sHeadhunterFrameAnim;
-    if (entity->state != HEADHUNTER_STATE_DEATH && Entity_IsInRect(entity, -16, 0, 272, 176))
+    if (entity->state != HEADHUNTER_STATE_DEATH && Entity_IsNearScreen(entity))
         Player_TrackEntity(entity);
     *(s8 *)&entity->ext.headhunter.flags &= ~(HEADHUNTER_FLAG_NO_CONTACT | HEADHUNTER_FLAG_FORCED_FRAME);
     if (entity->state != HEADHUNTER_STATE_DEATH) Enemy_UpdateHitFlash(entity);
@@ -485,7 +485,7 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
         break;
     case HEADHUNTER_MOVE_FORM2_HOVER:
     {
-        s32 x; /* shared by both branches (register allocation) */
+        s32 x;
         entity->flipX = Entity_IsTargetRight(entity);
         if ((s8)--entity->timer <= 0)
         {

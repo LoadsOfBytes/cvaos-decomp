@@ -13,7 +13,7 @@
 #include "math_anim.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
 #include "hitbox.h"
 #include "damage_numbers.h"
 #include "entity_motion.h"
@@ -62,7 +62,7 @@ void EnemyZombieUpdate(struct EwramData_EntityData *entity)
     struct HitResult result;
     if (entity->state != ZOMBIE_STATE_SPAWNER)
     {
-        if (entity->state != ZOMBIE_STATE_FRAGMENT_DEATH && Entity_IsInRect(entity, -16, 0, 272, 176))
+        if (entity->state != ZOMBIE_STATE_FRAGMENT_DEATH && Entity_IsNearScreen(entity))
             Player_TrackEntity(entity);
         if (EntityIsOutsideScreen(entity, 4))
         {
@@ -356,8 +356,7 @@ void Zombie_UpdateStationaryAnimation(struct EwramData_EntityData *entity)
     }
 }
 
-/* This inline step preserves the original order of the coordinate additions.
- * Combining it with the position expression changes constant reuse and registers. */
+/* A coordinate moved by delta. */
 static inline s32 Offset(s32 value, s32 delta)
 {
     value += delta;

@@ -18,8 +18,8 @@
 #include "obj_gfx.h"
 #include "obj_palette.h"
 #include "skull_archer.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
@@ -136,7 +136,6 @@ void WaiterSkeletonTray_Update(struct EwramData_EntityData *entity)
 }
 
 /* Parent-linked affine entity part: attachment, release, motion and deletion. */
-/* This halfword bitfield view preserves the original slot update access width. */
 
 static inline void BoxA(struct EwramData_EntityData *e, s32 box) { HitBox_SetAttackRaw(e, box); }
 static inline void BoxB(struct EwramData_EntityData *e, s32 box) { HitBox_SetBodyRaw(e, box); }

@@ -30,4 +30,21 @@ extern s32 Entity_MoveWithCollision(struct EwramData_EntityData *entity, s32 lan
 extern u8 Angle_TurnTowards(u16 *angle, u16 step, u16 target);
 extern s32 Entity_IsInRect(struct EwramData_EntityData *entity, s32 left_, s32 top_, s32 width_, s32 height_);
 
+/*
+ * The two screen rectangles most callers test, written as macros: the game
+ * passes the four numbers directly in each call (an inline function would
+ * load the arguments in a different order).
+ */
+
+/* The entity's screen position is on the screen or at most 16 px left of,
+ * right of or below it (the usual test before Player_TrackEntity). */
+#define Entity_IsNearScreen(entity) \
+    Entity_IsInRect(entity, -16, 0, SCREEN_SIZE_X + 2 * 16, SCREEN_SIZE_Y + 16)
+
+/* The entity is inside the active area: up to 128 px left or right of the
+ * screen and 64 px above or below it (enemies outside it are not updated,
+ * see Enemy_PreUpdate). */
+#define Entity_IsInActiveArea(entity) \
+    Entity_IsInRect(entity, -128, -64, SCREEN_SIZE_X + 2 * 128, SCREEN_SIZE_Y + 2 * 64)
+
 #endif /* ENTITY_MOTION_H */

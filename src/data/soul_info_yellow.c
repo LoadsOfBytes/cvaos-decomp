@@ -3,7 +3,7 @@
  * left out).
  */
 #include "types.h"
-#include "data/data_0E0B68.h"
+#include "data/player_data.h"
 
 void Skill_Undine_Skula_ZombieOfficer_IronGolem_DeadWarrior_PeepingEye_Succubus_FleshGolem_Tsuchinoko_Erinys_Mimic_ArcDemon_Use(struct EwramData_EntityData *entity);
 void SkillGiantWormUse(struct EwramData_EntityData *entity);

@@ -17,8 +17,8 @@
 #include "oam.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "damage_numbers.h"
 #include "effects.h"
 #include "entity_motion.h"
@@ -503,7 +503,7 @@ void Nemesis_UpdateSpinLunge(struct EwramData_EntityData *entity)
 
 /* Arc flight while the partner attacks. */
 
-/* 8.8 x 8.8 products; the two operand orders give the original registers */
+/* 8.8 x 8.8 products */
 static inline s32 FixMul(s32 a, s32 b)
 {
     return (a >> 8) * (b >> 8);

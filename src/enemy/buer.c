@@ -17,8 +17,8 @@
 #include "math_anim.h"
 #include "oam.h"
 #include "obj_gfx.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "entity_inline.h"
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
@@ -106,7 +106,7 @@ void Buer_CreateHead(struct EwramData_EntityData *entity)
     }
 }
 
-/* Bael/Alastor part behaviour 0x080CBAEC; only matches without -f2003-patch. */
+/* Bael/Alastor part behaviour 0x080CBAEC; built without -f2003-patch. */
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
@@ -117,7 +117,6 @@ void Buer_CreateHead(struct EwramData_EntityData *entity)
 void Buer_UpdateActive(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *other = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
-    // zero and timer: explicit temporaries for the original register use
     s32 timer;
 
     if (Buer_CheckCleanup(entity))

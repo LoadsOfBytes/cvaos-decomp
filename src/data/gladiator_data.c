@@ -3,7 +3,7 @@
  * Struct fields that are zero are left out.
  */
 #include "types.h"
-#include "data/data_118B48.h"
+#include "data/enemy_data.h"
 
 const s16 sGladiatorOffsetsA[12] = {
     0x1E, 0x1D, 0xC, 0xB, 0xA, 9, 8, 7,

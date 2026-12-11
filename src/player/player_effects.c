@@ -21,7 +21,7 @@
 #include "entity_inline.h"
 #include "obj_gfx.h"
 #include "music.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
 #include "constants/player_states.h"
 
 /* States of EffectPart (entity->state). */

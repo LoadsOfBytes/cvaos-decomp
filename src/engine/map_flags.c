@@ -12,8 +12,8 @@
 #include "structs/main.h"
 #include "obj_gfx.h"
 #include "palette.h"
-#include "data/data_0E5364.h"
-#include "data/data_118B48.h"
+#include "data/castle_map.h"
+#include "data/graphics.h"
 #include "bg_and_collision.h"
 
 /* States of ItemIcon (entity->state). */

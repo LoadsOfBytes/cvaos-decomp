@@ -21,9 +21,8 @@
 #include "math_anim.h"
 #include "obj_gfx.h"
 #include "palette.h"
-#include "data/data_0E5364.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/graphics.h"
+#include "data/rooms.h"
 #include "constants/entity_states.h"
 
 /* Called with an argument, which the function ignores (bg_effects.h is not
@@ -834,9 +833,7 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
 
         case OBJ_STATE_ACTIVE:
             e = gEwramData;
-            // Dead store in a real branch: the block boundary makes gcse PRE put the
-            // &gEwramData copy (r8) right after this load; flow deletes the store and
-            // jump2 the empty branch, so no code is left.
+            // Dead store: the compiler removes it, but it changes the code around it.
             if (e)
                 slopeType = 0;
             entity->accelX.whole = 0;

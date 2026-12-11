@@ -34,9 +34,8 @@
 #include "soul_pickup.h"
 #include "system_menus.h"
 #include "player_soma.h"
-#include "data/data_0E0B68.h"
-#include "data/data_118B48.h"
-#include "data/data_4F0B18.h"
+#include "data/graphics.h"
+#include "data/player_data.h"
 #include "soul_skill_inline.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
@@ -1440,7 +1439,7 @@ void Effect_UpdateGunCasing(struct EwramData_EntityData *entity)
             break;
     }
 
-    if (Entity_IsInRect(entity, -0x10, -0x10, 0x110, 0xC0) == 0)
+    if (Entity_IsInRect(entity, -16, -16, 272, 192) == 0)
     {
         entity->deleteRequested = 1;
     }
@@ -2752,7 +2751,7 @@ void SkillAxeArmorUse(struct EwramData_EntityData *entity)
 }
 
 /* Convert the target from 16.16 with truncation toward zero, then subtract
- * the integer origin. Retain the explicit sign branches for agbcc matching. */
+ * the integer origin. */
 static inline s16 ProjectileIntegerDelta(s32 targetFixed, s32 originInteger)
 {
     s32 delta;
@@ -2868,8 +2867,7 @@ void HomingSoulProjectile_Update(struct EwramData_EntityData *entity)
                 initialTargetX = target->posX.whole;
                 initialTargetY = target->posY.whole;
 
-                /* The component temporary holds origin X first, then delta Y.
-                 * Sharing it preserves the inline-result copy in agbcc. */
+                /* initialComponent holds origin X first, then delta Y. */
                 initialDx = ProjectileIntegerDelta(initialTargetX, (s16) (initialComponent = entity->posX.part16.integer));
                 initialComponent = ProjectileIntegerDelta(initialTargetY, (s16) entity->posY.part16.integer);
                 HOMING_SOUL_HEADING(entity) = ArcTan2(initialDx, initialComponent) + 0x8000;
@@ -2956,7 +2954,7 @@ void HomingSoulProjectile_Update(struct EwramData_EntityData *entity)
     entity->posY.whole += moveY;
 
     ObjAffine_Set(HOMING_SOUL_HEADING(entity) + 0x4000, 0x10000, 0x10000, 0U, 0U, entity->affineIndex);
-    if (Entity_IsInRect(entity, -0x20, -0x20, 0x130, 0xE0) == 0)
+    if (Entity_IsInRect(entity, -32, -32, 304, 224) == 0)
     {
         entity->state = HOMING_SOUL_STATE_END;
     }
@@ -3182,7 +3180,7 @@ void SkillValkyrieUse(struct EwramData_EntityData *entity)
                     Effect_CreateFromTable(x, y, 0, ((RandomNumberGenerator() & 0x1F) * 0x10) - 0x2000, 0, 6);
                 }
 
-                if (Entity_IsInRect(entity, -0x40, -8, 0x170, 0xB0) != 0)
+                if (Entity_IsInRect(entity, -64, -8, 368, 176) != 0)
                 {
                     entity->hidden = 0;
                 }

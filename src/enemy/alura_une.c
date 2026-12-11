@@ -17,9 +17,10 @@
 #include "music.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
 #include "damage_numbers.h"
 #include "entity_hit.h"
+#include "entity_motion.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 
@@ -814,7 +815,7 @@ void EnemyAluraUneUpdate(struct EwramData_EntityData *entity)
     struct HitResult result;
     if (Enemy_PreUpdate(entity))
     {
-        if (!Entity_IsInRect(entity, -128, -64, 496, 288)) Sound_StopTracked(0x105);
+        if (!Entity_IsInActiveArea(entity)) Sound_StopTracked(0x105);
         return;
     }
     switch (entity->state)

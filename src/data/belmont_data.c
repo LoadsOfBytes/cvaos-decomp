@@ -4,7 +4,7 @@
  */
 #include "types.h"
 #include "structs/ewram.h"
-#include "data/data_118B48.h"
+#include "data/enemy_data.h"
 
 void SolidObject_NoCorrection();
 void BelmontWeaponSolid_GetCarryVelocity();

@@ -3,7 +3,7 @@
  * Struct fields that are zero are left out.
  */
 #include "types.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
 
 const struct RoomEntityRecord sGrahamSceneObjects[] = {
     { .x = 0x78, .y = 0xBF, .spawnParam0 = 0xB },

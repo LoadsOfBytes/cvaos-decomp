@@ -17,8 +17,8 @@
 #include "oam.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "damage_numbers.h"
 #include "effects.h"
 #include "entity_hit.h"
@@ -123,7 +123,7 @@ void EnemyDevilUpdate(struct EwramData_EntityData *entity)
     struct HitResult result;
     u8 previous;
 
-    if (entity->state != DEVIL_STATE_FRAGMENT_DEATH && Entity_IsInRect(entity, -16, 0, 272, 176))
+    if (entity->state != DEVIL_STATE_FRAGMENT_DEATH && Entity_IsNearScreen(entity))
         Player_TrackEntity(entity);
     if (Enemy_IsStunned(entity))
     {
@@ -299,7 +299,7 @@ void EnemyDevilCreate(struct EwramData_EntityData *entity)
     entity->ext.devil.intangible = 1;
 }
 
-/* Devil flight state machine; DEVIL_WINGS is a macro (an inline function loses constant CSE and gets cross-jumped). */
+/* Devil flight state machine; DEVIL_WINGS is a macro (an inline function compiles differently). */
 
 #define DEVIL_WINGS(entity) \
 { \

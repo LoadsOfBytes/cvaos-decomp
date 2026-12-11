@@ -3,7 +3,7 @@
  * Struct fields that are zero are left out.
  */
 #include "types.h"
-#include "data/data_0E5364.h"
+#include "data/scene_data.h"
 
 const struct PrologueBattleSpot sEventScenePrologueBattleSpotsA[5] = {
     { .x = 0x138, .flags = 4 },

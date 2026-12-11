@@ -3,7 +3,7 @@
  * Struct fields that are zero are left out.
  */
 #include "types.h"
-#include "data/data_4F1444.h"
+#include "data/scene_data.h"
 
 const s8 sEventScenePrologueBattleUnusedDebris[] = {
     0, -30, 27, 16, 64, 60, 0, -5, 23, 16, 49, 38, 0, -3, 25, 17,

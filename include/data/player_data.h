@@ -1,10 +1,12 @@
-#ifndef DATA_0E0B68_H
-#define DATA_0E0B68_H
+#ifndef DATA_PLAYER_DATA_H
+#define DATA_PLAYER_DATA_H
 
-/* Data of asm/data/data_0E0B68.s used by C files. */
+/* Player and soul tables: body boxes, wall probes, weapons, soul skills (src/player/, src/soul/). */
 
 #include "types.h"
 #include "structs/entity_func.h"
+#include "structs/equipment_stats.h"
+#include "structs/ewram.h"
 
 struct StatusEffectApplication {
     u16 initialCounter;
@@ -51,9 +53,38 @@ struct YellowSoulInfo {
     s32 effectValue; // -> unk_500 (effect value)
 };
 
-extern u8 sSomaSpriteSheet[];
-extern u8 sSomaGfx[];
-extern u8 sSomaAnimPalettes[];
+struct SoulKey {
+    u8 soulType;
+    u8 oneBasedSoulId;
+    u8 pad_2[0x4 - 0x2];
+};
+
+/* Red soul skill parameters (sRedSoulShotInfo, 0x18 bytes, indexed by the
+ * soul's parameter). */
+struct RedSoulShotInfo {
+    s32 velX;
+    s32 velY;
+    s32 accelY; // gravity
+    u8 graphicsIndex; // into sSkillGraphicsSets
+    u8 frame;
+    u8 animation;
+    u8 param; // palette (bone souls) / animation flags (skill shots)
+    u16 song;
+    u16 flags;
+    u16 spin;
+    u16 pad_16;
+};
+
+struct BladeSoulVariant {
+    void *graphics;
+    void *palette;
+    void *spriteSheet;
+    u8 animFrame;
+    u8 unused_D;
+    u8 paletteIndex;
+    u8 sticksToWall; /* 0: bounces off a wall (clank, spins away); else stays and blinks out */
+};
+
 extern u8 sJuliusFrameList[];
 /* Wall probe sets: a count, then that many y offsets (px) tested against walls.
  * Stand is the default; Set2 is used while action flag 0x800000 is set, Set3 in
@@ -83,5 +114,23 @@ extern const u8 sSkillCreakingSkullSegmentFrames[];
 extern const s16 sSkillCreakingSkullSegmentRadii[];
 extern const struct BlueSoulInfo sBlueSoulInfo[];
 extern const struct YellowSoulInfo sYellowSoulInfo[];
+extern u8 *sSomaDashFormAnims[];
+extern void *sWeaponGfxTable[];
+extern void *sWeaponSpriteSheetTable[];
+extern u8 *sWeaponAttackAnims[];
+extern const u16 sWeaponSwingSounds[];
+extern const u16 sJuliusWhipSounds[];
+extern const struct WeaponInfo sUnarmedWeaponInfo;
+extern const struct BladeSoulVariant sBladeSoulVariants[];
+extern const struct RedSoulShotInfo sRedSoulShotInfo[];
+extern const s16 sSkillStudentWitchWalkProfile[];
+extern const u16 sSkillSirenNotes[];
+extern const u8 sSkillUneWalkProfile[];
+extern const s16 sRedSoulWalkProbe[];
+extern const s16 sSkillGladiatorWalkProfile[];
+extern u8 sSkillCreakingSkullFrames[];
+extern u8 sSkillCreakingSkullBiteFrames[];
+extern const struct SoulKey sKeySouls[];
+extern const s16 sJuliusHolyWaterFlameWalkProfile[];
 
-#endif /* DATA_0E0B68_H */
+#endif /* DATA_PLAYER_DATA_H */

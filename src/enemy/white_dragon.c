@@ -16,9 +16,10 @@
 #include "math_anim.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
 #include "damage_numbers.h"
 #include "entity_hit.h"
+#include "entity_motion.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 
@@ -70,7 +71,7 @@ void EnemyWhiteDragonUpdate(struct EwramData_EntityData *entity)
     struct HitResult result;
     if (entity->state != WHITE_DRAGON_STATE_DEATH)
     {
-        if (Entity_IsInRect(entity, -16, 0, 272, 176))
+        if (Entity_IsNearScreen(entity))
             Player_TrackEntity(entity);
         if (entity->state != WHITE_DRAGON_STATE_DEATH)
             Enemy_UpdateHitFlash(entity);
@@ -357,12 +358,6 @@ void WhiteDragon_UpdateIdle(struct EwramData_EntityData *entity)
 
 /**
  * @brief 76B34 | Head attack state machine (subState).
- *
- * Notes for matching: `dx` of state 21 lives in one basic block across two
- * calls, so local-alloc gives it r4 and the entity pointer gets r5; it is
- * narrowed in place (`dx <<= 16; dx >>= 16`).  `angle`/`target` are shared
- * function-level variables and state 21 uses them the other way round
- * (the new direction in `angle`), which fixes r1/r2 there.
  */
 void WhiteDragon_UpdateAttack(register struct EwramData_EntityData *entity)
 {
@@ -716,8 +711,7 @@ void WhiteDragon_OnHit(struct EwramData_EntityData *entity, struct EwramData_Ent
     }
 }
 
-/* Linked body segments follow the owner's palette and stagger their destruction.
- * The r6 visibility pointer preserves agbcc's field-pointer allocation. */
+/* Linked body segments follow the owner's palette and stagger their destruction. */
 struct SegmentFlags {
     u8 slot : 5;
     u8 hidden : 1;

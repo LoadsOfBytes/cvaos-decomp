@@ -1,7 +1,7 @@
 /* ARM (IWRAM) twin of Sprite_DrawParts: draw one entity's sprite parts with
  * flips. Built with the bundled agbcc_arm. */
 #include "structs/ewram.h"
-#include "data/data_0E1CD0.h"
+#include "data/engine_data.h"
 #include "structs/render_slots.h"
 
 struct ObjEntry;

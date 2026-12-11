@@ -6,9 +6,6 @@
  * @brief 4C8A4 | Move the cursor of a two-column list with ten visible
  * rows: left/right toggles the column, up/down move by a row and scroll
  * the window (top) by two entries.
- * Matching notes: the original keeps the loaded `top` in a short-lived
- * register (r1) and copies it into the long-lived `top` after computing
- * `top + 9`; only pinning the two short-lived values reproduces that.
  *
  * @return 1 when the cursor moved, 0 otherwise
  */

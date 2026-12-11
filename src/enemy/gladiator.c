@@ -18,7 +18,8 @@
 #include "obj_gfx.h"
 #include "obj_palette.h"
 #include "player_level.h"
-#include "data/data_118B48.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "damage_numbers.h"
 #include "entity_hit.h"
 #include "hit_shared_history.h"
@@ -738,9 +739,7 @@ void GladiatorShot_Update(struct EwramData_EntityData *entity)
  * hit callbacks GladiatorShotTip_DamagePlayerOnContact /
  * GladiatorShotTip_OnHit, box 0x0806FAFD (bytes x -3, y -6, w 6, h 8; not an
  * address), one priority level above the owner and placed eight pixels from
- * it along the owner's angle. The original clears scrollWithBg
- * through a byte AND with a -3 kept in r5 since the prologue, hence the
- * explicit mask local. */
+ * it along the owner's angle. */
 void GladiatorShot_CreateTip(struct EwramData_EntityData *owner)
 {
     s32 mask = -3;
@@ -963,7 +962,7 @@ void EnemyGladiatorUpdate(struct EwramData_EntityData *entity)
 
     if (entity->state != GLADIATOR_STATE_DEATH)
     {
-        if (Entity_IsInRect(entity, -16, 0, 272, 176)) Player_TrackEntity(entity);
+        if (Entity_IsNearScreen(entity)) Player_TrackEntity(entity);
         if (entity->state != GLADIATOR_STATE_DEATH) Enemy_UpdateHitFlash(entity);
     }
     if (Entity_IsTimeStopped(entity) && entity->state != GLADIATOR_STATE_DEATH)

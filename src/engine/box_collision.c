@@ -2,9 +2,7 @@
  * xOffset/yOffset are interpreted as signed halfwords; width/height are
  * additive unsigned extents. Query-specific flag bits retain numeric names.
  *
- * This file matches with -fno-expensive-optimizations (see Makefile). Keep
- * correction locals scoped to individual queries and the inline sums in
- * their current order: they preserve agbcc allocation and narrowing order. */
+ * This file is built with -fno-expensive-optimizations (see Makefile). */
 #include "bg_and_collision.h"
 #include "structs/ewram.h"
 #include "entity_common.h"

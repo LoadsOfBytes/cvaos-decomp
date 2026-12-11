@@ -25,9 +25,8 @@
 #include "palette.h"
 #include "shop_update.h"
 #include "text_window.h"
-#include "data/data_0E5364.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/graphics.h"
+#include "data/scene_data.h"
 #include "player_soma.h"
 #include "entity_motion.h"
 #include "bg_and_collision.h"
@@ -1228,7 +1227,7 @@ void EventSceneJRegainsMemories_Init(struct EwramData_EntityData *entity)
     gEwramData->playerState.player->flipX = 0;
 }
 
-/* A signed field view keeps the camera base and ldrsh offset used by agbcc. */
+/* The integer camera x of a BG layer (xPos.part16.integer) read as signed. */
 struct CameraXView { u8 pad[6]; s16 x; };
 /**
  * @brief Update of event scene variant 10 (sEventSceneUpdateFuncs[10]); returns

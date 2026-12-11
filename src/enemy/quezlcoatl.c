@@ -13,7 +13,7 @@
 #include "hitbox.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
 #include "damage_numbers.h"
 #include "entity_motion.h"
 #include "entity_hit.h"
@@ -63,7 +63,7 @@ enum {
 void EnemyQuezlcoatlUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    if(entity->state!=QUEZLCOATL_STATE_DEATH && Entity_IsInRect(entity,-16,0,272,176))
+    if(entity->state!=QUEZLCOATL_STATE_DEATH && Entity_IsNearScreen(entity))
         Player_TrackEntity(entity);
     if(Enemy_IsStunned(entity))
     {
@@ -163,7 +163,6 @@ void EnemyQuezlcoatlCreate(struct EwramData_EntityData *entity)
                 part->animFrame = 17;
             continue;
         }
-        /* the two failures above are separate copies; jump2 cross-jumps them into this one */
         EntityDelete(entity);
         return;
     } while (--index >= 0);

@@ -22,8 +22,7 @@
 #include "menu_common.h"
 #include "palette.h"
 #include "text12.h"
-#include "data/data_0E5364.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
 #include "constants/game_flags.h"
 
 extern const u16 sEnemyNameTextIds[];

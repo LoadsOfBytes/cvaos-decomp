@@ -10,7 +10,7 @@
 #include "entity_common.h"
 #include "math_anim.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
 #include "entity_inline.h"
 #include "bg_and_collision.h"
 

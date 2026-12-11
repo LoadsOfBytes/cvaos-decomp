@@ -13,8 +13,8 @@
 #include "math_anim.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "hitbox.h"
 #include "damage_numbers.h"
 #include "entity_hit.h"
@@ -48,7 +48,7 @@ void EnemySkyFishUpdate(struct EwramData_EntityData *entity)
     u8 frame;
     if (entity->state != SKY_FISH_STATE_DEATH)
     {
-        if (Entity_IsInRect(entity, -16, 0, 0x110, 0xB0)) Player_TrackEntity(entity);
+        if (Entity_IsNearScreen(entity)) Player_TrackEntity(entity);
     }
     if (Enemy_IsStunned(entity))
     {

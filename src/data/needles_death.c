@@ -3,7 +3,7 @@
  * Struct fields that are zero are left out.
  */
 #include "types.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
 
 const s8 sNeedlesDeathParts[5][6] = {
     {

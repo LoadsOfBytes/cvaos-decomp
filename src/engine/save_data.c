@@ -16,7 +16,7 @@
 #include "structs/agb_sram.h"
 #include "structs/ewram.h"
 #include "structs/main.h"
-#include "data/data_4F0B18.h"
+#include "data/player_data.h"
 #include "constants/game_flags.h"
 
 static inline void SaveData_StoreHeaderSummary(struct GameState *gameState)
@@ -416,7 +416,7 @@ s32 SaveData_GiveAwaySoul(s32 saveSlot, s32 soulType, s32 soulId)
         }
     }
 
-    // The original returns an undefined value on this path; preserve it for matching.
+    // The original returns an undefined value on this path.
     return undefinedResult;
 }
 

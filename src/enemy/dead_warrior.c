@@ -14,8 +14,9 @@
 #include "math_anim.h"
 #include "obj_palette.h"
 #include "effects.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "entity_motion.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "constants/songs.h"
 
 void DeadWarrior_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
@@ -73,7 +74,7 @@ void DeadWarrior_UpdateCharge(struct EwramData_EntityData *entity)
         /* fall through */
     case DEAD_WARRIOR_CHARGE_RUN:
         if ((u8)((u32)entity->timer % 25) == 0
-            && Entity_IsInRect(entity, -0x40, -0x40, 0x170, 0x120)) PlaySong(0x7D);
+            && Entity_IsInRect(entity, -64, -64, 368, 288)) PlaySong(0x7D);
         entity->timer++;
         if ((s32)entity->ext.deadWarrior.speed <= 0x1FFFF)
             entity->ext.deadWarrior.speed += 0x4000;
@@ -149,7 +150,7 @@ s32 DeadWarrior_UpdateDeath(struct EwramData_EntityData *entity)
             Effect_SpawnShared(x, entity->posY.whole + ((RandomSigned(0x10) - 0x20) << 16), 1, 7);
         }
         EntityAccelerateAndMove(entity, 0x80000);
-        if (!Entity_IsInRect(entity, -0x80, -0x40, 0x1F0, 0x120)
+        if (!Entity_IsInActiveArea(entity)
             || ((entity->animFlags & ANIM_FLAG_FINISHED) && entity->timer <= 0x80)) return 1;
         break;
     }

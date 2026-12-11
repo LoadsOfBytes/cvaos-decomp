@@ -14,9 +14,8 @@
 #include "palette.h"
 #include "scenes_talk_ending.h"
 #include "text12.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
-#include "data/data_0E5364.h"
+#include "data/graphics.h"
+#include "data/menu_data.h"
 #include "sound.h"
 #include "shop_update.h"
 #include "menu_common.h"
@@ -223,7 +222,6 @@ static inline void DrawCursor(s32 blink)
     }
 }
 
-/* Plain if/else (no do-while wrapper: loop notes would let loop.c move the block). */
 #define SAVE_OFFSET(event, offset) \
     if ((event)->insertedTextAddress) (event)->insertedTextOffset = offset; \
     else (event)->conversationTextOffset = offset

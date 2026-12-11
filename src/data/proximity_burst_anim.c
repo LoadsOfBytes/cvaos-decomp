@@ -4,7 +4,7 @@
  */
 #include "types.h"
 #include "anim_script_data.h"
-#include "data/data_4F1444.h"
+#include "data/object_data.h"
 
 const u8 sProximityBurstAnimScript[] = {
     ANIM_SCRIPT_INLINE(1), /* +0x0 */

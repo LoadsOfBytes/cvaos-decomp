@@ -3,7 +3,7 @@
  * Struct fields that are zero are left out.
  */
 #include "types.h"
-#include "data/data_118B48.h"
+#include "data/enemy_data.h"
 
 /* Animation indices of the first phase; 0xFF ends the list. */
 const u8 sDeathFirstPhaseAnims[] = {

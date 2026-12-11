@@ -21,15 +21,15 @@
 #include "obj_gfx.h"
 #include "shop_update.h"
 #include "text_window.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
-#include "data/data_0E5364.h"
+#include "data/graphics.h"
+#include "data/scene_data.h"
 #include "math_inline.h"
 #include "player_core.h"
 #include "hitbox.h"
 #include "player_soma.h"
 #include "red_soul_skills_shared.h"
 #include "entity_hit.h"
+#include "entity_motion.h"
 #include "constants/game_flags.h"
 #include "constants/songs.h"
 #include "constants/hit_flags.h"
@@ -513,10 +513,7 @@ void EventScenePrologueBattle_SpawnPartsB(struct EwramData_EntityData *entity)
 }
 
 /* EventScenePrologueBattle_RunSequence: event script with nine steps (subState)
- * and sub-steps (stage); returns flags 2 / 0x80. Each step advance is written
- * out (no shared label) so only the final stage++ is cross-jumped; the
- * decrement in step 5/3 goes through an s32 temporary; step 8 has an empty case
- * 2. */
+ * and sub-steps (stage); returns flags 2 / 0x80. */
 
 #define STEP (*(u8 *)&entity->enemyStatus)
 
@@ -919,7 +916,7 @@ void EventScenePrologueBattleMainPart_Update(struct EwramData_EntityData *entity
     case PROLOGUE_MAIN_PART_STATE_DEATH:
         if (entity->subState == 0)
         {
-            if (Entity_IsInRect(entity, -0x80, -0x40, 0x1F0, 0x120))
+            if (Entity_IsInActiveArea(entity))
             {
                 PlaySong(0x6B);
                 Effect_SpawnAt(entity->posX.whole, entity->posY.whole, entity->spriteLayer - 1);
@@ -1107,7 +1104,7 @@ void EventScenePrologueBattleUnusedPart_Update(struct EwramData_EntityData *enti
         case 3:
             if (RandomNumberGenerator() % 7 == entity->attack)
             {
-                if (Entity_IsInRect(entity, -128, -64, 496, 288))
+                if (Entity_IsInActiveArea(entity))
                 {
                     PlaySong(0x6B);
                     Effect_SpawnAt(entity->posX.whole, entity->posY.whole, entity->spriteLayer - 1);
@@ -1315,7 +1312,7 @@ void EventScenePrologueBattleFlyingPart_Update(struct EwramData_EntityData *enti
         case 3:
             if (RandomNumberGenerator() % 7 == entity->attack)
             {
-                if (Entity_IsInRect(entity, -0x80, -0x40, 0x1F0, 0x120))
+                if (Entity_IsInActiveArea(entity))
                 {
                     PlaySong(0x6B);
                     Effect_SpawnAt(entity->posX.whole, entity->posY.whole, entity->spriteLayer - 1);
@@ -1491,7 +1488,7 @@ void EventScenePrologueBattleRisingPart_Update(struct EwramData_EntityData *enti
         case 3:
             if (RandomNumberGenerator() % 7 == entity->attack)
             {
-                if (Entity_IsInRect(entity, -128, -64, 496, 288))
+                if (Entity_IsInActiveArea(entity))
                 {
                     PlaySong(0x6B);
                     Effect_SpawnAt(entity->posX.whole, entity->posY.whole, entity->spriteLayer - 1);
@@ -1801,7 +1798,7 @@ s32 EventScenePrologueBattle_EndParts(struct EwramData_EntityData *entity)
  * parent count. */
 void EventScenePrologueBattleDebris_Update(struct EwramData_EntityData *entity)
 {
-    if (!Entity_IsInRect(entity, -0x80, -0x40, 0x1F0, 0x120)
+    if (!Entity_IsInActiveArea(entity)
         || (u8)--entity->timer == 0xFF || entity->posY.part16.integer > 0xAA)
         entity->deleteRequested = 1;
     else

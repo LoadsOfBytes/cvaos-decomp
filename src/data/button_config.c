@@ -3,7 +3,7 @@
  * Struct fields that are zero are left out.
  */
 #include "types.h"
-#include "data/data_4F1444.h"
+#include "data/menu_data.h"
 
 const u16 sButtonConfigButtons[] = {
     1, 2, 0x100, 0x200,

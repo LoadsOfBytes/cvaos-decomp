@@ -15,7 +15,7 @@
 #include "hitbox.h"
 #include "math_anim.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
+#include "data/enemy_data.h"
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
@@ -60,8 +60,7 @@ enum {
 };
 
 /* Falling debris and the short-lived emitter that spawns it. */
-/* Keep the table index as an inline parameter: agbcc then reproduces
- * the original base-plus-0x10 calculation instead of a relocated pointer. */
+/* Load the graphics of debris type idx from the table at base. */
 static inline u8 LoadDebrisGraphics(struct EwramData_EntityData *e, struct HeadStackGraphics *base, s32 idx)
 {
     struct HeadStackGraphics *g = base + idx;
@@ -179,7 +178,6 @@ void HeadStackEffect_UpdateParticle(struct EwramData_EntityData *entity)
             entity->animFrame = 0x1A;
         entity->spriteLayer = 9;
         entity->objMode = 1;
-        /* the mask is kept in a register across both random calls */
         rnd = RandomNumberGenerator();
         bit = 1;
         entity->flipX = rnd & bit;
@@ -541,7 +539,6 @@ void HeadStackSegment_Settle(struct EwramData_EntityData *entity)
     {
         s32 cur = entity->posY.part16.integer;
 
-        /* in-place shifts (not (s16)y) keep the truncation in y's register */
         y <<= 16;
         y >>= 16;
         if (cur >= y)

@@ -18,8 +18,8 @@
 #include "oam.h"
 #include "obj_palette.h"
 #include "effects.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "bg_and_collision.h"
 #include "constants/songs.h"
 

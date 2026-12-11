@@ -3,7 +3,7 @@
  * Struct fields that are zero are left out.
  */
 #include "types.h"
-#include "data/data_118B48.h"
+#include "data/enemy_data.h"
 
 const u16 sCockatricePartOffsets[] = {
     0xFFF6, 0xFFF8, 0xCBC, 0x1044,

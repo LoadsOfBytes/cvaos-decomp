@@ -28,8 +28,8 @@
 #include "palette.h"
 #include "damage_numbers.h"
 #include "player_level.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "hit_shared_history.h"
 #include "constants/songs.h"
 #include "constants/hit_flags.h"
@@ -1400,9 +1400,6 @@ void Death_UpdateIntro(struct EwramData_EntityData *entity)
     }
 }
 
-/* The second player read goes through the inline Player() (base kept, offset
- * constant reloaded as in the target); case 3 uses its own block variable for
- * the radius. */
 
 static inline struct EwramData_EntityData *Player(void) { return gEwramData->playerState.player; }
 
@@ -1694,8 +1691,7 @@ void Death_UpdateHover(struct EwramData_EntityData *entity)
                 }
             }
             EntityAccelerateAndMove(entity, 0x14000);
-            /* Reuse the target temporary for the zero passed into states 4/6;
-             * separate zero locals change allocation and tail sharing. */
+            /* ty also holds the zero passed into states 4/6. */
             do { ty = entity->timer & 0x1F; } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
             if (ty == 0 && (RandomNumberGenerator() & 0x3F) <= 0x2F)
             {
@@ -1730,8 +1726,6 @@ void Death_UpdateHover(struct EwramData_EntityData *entity)
     }
 }
 
-/* The first player read goes through the inline Player() (offset constant
- * reloaded as in the target). */
 
 /* Move towards (tx, ty) (16.16) at a speed proportional to the distance;
  * velX/velY get the step taken. Returns the speed. */

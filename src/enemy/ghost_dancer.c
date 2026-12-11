@@ -14,7 +14,7 @@
 #include "obj_gfx.h"
 #include "obj_palette.h"
 #include "skeleton.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
 #include "hitbox.h"
 #include "damage_numbers.h"
 #include "entity_hit.h"
@@ -48,9 +48,7 @@ enum {
 
 void EnemyGhostDancerCreate(struct EwramData_EntityData *input)
 {
-    /* agbcc otherwise assigns r4 to the zero kept across Enemy_ResetFromTemplate,
-     * exchanging r4/r5 throughout this function. Preserve the ROM allocation. */
-    register struct EwramData_EntityData *entity asm("r4") = input; /* FAKEMATCH: pinned register */
+    register struct EwramData_EntityData *entity asm("r4") = input; /* FAKEMATCH: pinned register (without it r4 and r5 swap in the whole function) */
     if (GhostDancer_LoadGraphics(entity))
     {
         entity->spriteLayer = 3;
@@ -58,8 +56,8 @@ void EnemyGhostDancerCreate(struct EwramData_EntityData *input)
         entity->state = GHOST_DANCER_STATE_START;
         entity->stage = 0;
         entity->subState = 0;
-        /* The byte temporary retains the original narrowing and provides the
-         * zero halfword written below when this test is false. */
+        /* The byte temporary also provides the zero written below when this
+         * test is false. */
         if (gEwramData->gameState.bestiaryPreview)
             entity->state = GHOST_DANCER_STATE_PREVIEW;
         else

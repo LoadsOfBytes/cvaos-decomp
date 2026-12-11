@@ -3,7 +3,7 @@
  * Struct fields that are zero are left out.
  */
 #include "types.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
 
 const u8 sPeepingEyeMoveSteps[] = {
     3, 2, 2, 2, 1, 2, 0, 4, 1, 2, 2, 2, 3, 2, 2, 2,

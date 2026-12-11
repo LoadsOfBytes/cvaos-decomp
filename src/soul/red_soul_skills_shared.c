@@ -24,14 +24,14 @@
 #include "palette.h"
 #include "red_soul_skills_shared.h"
 #include "effects.h"
-#include "data/data_0E0B68.h"
-#include "data/data_118B48.h"
-#include "data/data_4F0B18.h"
+#include "data/graphics.h"
+#include "data/player_data.h"
 #include "math_inline.h"
 #include "soul_skill_inline.h"
 #include "constants/hit_flags.h"
 #include "constants/entity_states.h"
 #include "sprite_slot.h"
+#include "entity_motion.h"
 
 /* Move a pixel coordinate by a collision push-out distance (signed 16-bit). */
 static inline void Pos_AddPush(u16 *pos, s32 push)
@@ -559,8 +559,7 @@ void SkillMandragoraUse(struct EwramData_EntityData *entity)
         entity->state = MANDRAGORA_SKILL_STATE_GROW;
         BgPalette_StartColorFade(0x1F, 0x1F, 0x1F, 0, 0x10000, 0x18);
         ObjPalette_StartColorFade(0x1F, 0x1F, 0x1F, 0, 0x10000, 0x18);
-        /* Dead store: the register then appears before the CSE block of case 1,
-           so cse2 keeps it as the class head instead of reusing the drawSkip constant. */
+        /* Dead store: the compiler removes it, but it changes the code of case 1. */
         one = 0;
     case MANDRAGORA_SKILL_STATE_GROW:
         entity->timer++;
@@ -2089,7 +2088,7 @@ s32 RandomSigned(u32 range)
 }
 
 /* Graphics setup helpers. */
-/* Keep the graphics context access explicit, matching the original loaders. */
+/* The player state, addressed as gEwramData plus its offset. */
 #define GRAPHICS_CONTEXT ((struct PlayerState *)((u8 *)gEwramData + OFFSET_OF(struct EwramData, playerState)))
 
 struct GraphicsSetWithPalette {
@@ -2187,8 +2186,7 @@ void RedSoulEffect_UpdateAccelerated(struct EwramData_EntityData *entity)
 /**
  * @brief Create an effect at (x, y) from graphics set 080E13BC[index] (palette
  * slot 0, palette 2) with the given animation, priority 13; updated by
- * RedSoulEffect_UpdateAccelerated. GRAPHICS_CONTEXT keeps the
- * original reloads of the 0x131CC offset.
+ * RedSoulEffect_UpdateAccelerated.
  */
 struct EwramData_EntityData *Skill_SpawnAcceleratedEffect(s32 x, s32 y, s32 index, s32 animation)
 {
@@ -2229,7 +2227,7 @@ void SoulBoneFragment_Update(struct EwramData_EntityData *entity)
     entity->velX.whole += entity->accelX.whole;
     entity->posY.whole += entity->velY.whole;
     entity->velY.whole += entity->accelY.whole;
-    if (!Entity_IsInRect(entity, -16, 0, 0x110, 0xB0))
+    if (!Entity_IsNearScreen(entity))
         EntityDelete(entity);
 }
 

@@ -17,12 +17,13 @@
 #include "oam.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "math_inline.h"
 #include "damage_numbers.h"
 #include "entity_hit.h"
 #include "hit_shared_history.h"
+#include "entity_motion.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 
@@ -141,7 +142,7 @@ void EnemyGolemUpdate(struct EwramData_EntityData *entity)
     {
         if (EntityIsOutsideScreen(entity, 6))
             return;
-        if (Entity_IsInRect(entity, -16, 0, 272, 176))
+        if (Entity_IsNearScreen(entity))
             Player_TrackEntity(entity);
         if (entity->state != GOLEM_STATE_DEATH)
             Enemy_UpdateHitFlash(entity);
@@ -1364,8 +1365,6 @@ void GolemSegment_Update(struct EwramData_EntityData *entity)
     struct HitResult result;
     struct HitBoxBytes box;
     struct EwramData_EntityData *owner = entity->ext.jointPart.owner;
-
-    /* Share these temporaries with the collision calculation: agbcc register allocation. */
     s32 dx, dy;
 
     if (entity->state == GOLEM_SEGMENT_STATE_ATTACHED)

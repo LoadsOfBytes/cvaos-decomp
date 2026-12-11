@@ -10,8 +10,8 @@
 #include "structs/agb_sram.h"
 #include "structs/ewram.h"
 #include "structs/main.h"
-#include "data/data_0E5364.h"
-#include "data/data_4F1444.h"
+#include "data/castle_map.h"
+#include "data/rooms.h"
 
 /**
  * @brief 1194 | Transfer data from BG Command Buffer to VRAM

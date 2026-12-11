@@ -1,6 +1,6 @@
 /* Palette_SaveState and Palette_RestoreState. Built with -fno-cse-skip-blocks
- * (Makefile): both match only with it, the neighbouring engine/obj_gfx.c and
- * engine/palette.c only without it. */
+ * (Makefile); the neighbouring engine/obj_gfx.c and engine/palette.c are built
+ * without it. */
 #include "palette_state.h"
 #include "structs/render_slots.h"
 #include "gba.h"
@@ -28,7 +28,7 @@ static inline void SaveAllBasePalettes(void *base, u16 *savedMask)
     if (*savedMask == 0)
     {
         DMA_COPY_16(3, base, base + 0x200, 0x200);
-        { u16 v_ = 0xFFFF; *savedMask = v_; } /* value through a u16 local: loaded straight into r0 */
+        { u16 v_ = 0xFFFF; *savedMask = v_; }
     }
 }
 
@@ -61,7 +61,6 @@ void Palette_SaveState(void)
     Palette_SuspendInvert();
 }
 
-/* Matching with -fno-cse-skip-blocks for this file. */
 /* Same as ObjPalette_RestoreFades: move the backup back and clear it. */
 static inline void RestoreFadeState(void *fade, void *savedFade, u8 *fadeSaved)
 {

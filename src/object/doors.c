@@ -19,8 +19,8 @@
 #include "obj_gfx.h"
 #include "doors.h"
 #include "palette.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/graphics.h"
+#include "data/object_data.h"
 #include "entity_common.h"
 #include "bg_and_collision.h"
 #include "constants/songs.h"
@@ -208,7 +208,7 @@ void GateUpdate(struct EwramData_EntityData *entity)
     s32 near;
     struct EwramData_EntityData *unused = gEwramData->playerState.player;
 
-    entity->hidden = Entity_IsInRect(entity, -0x20, 0, 0x130, 0xD0) ? 0 : 1;
+    entity->hidden = Entity_IsInRect(entity, -32, 0, 304, 208) ? 0 : 1;
     if (!entity->roomActive)
         entity->state = GATE_STATE_DELETE;
     if (entity->state <= 9)
@@ -504,7 +504,7 @@ void BossDoorUpdate(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *player = gEwramData->playerState.player;
 
-    entity->hidden = Entity_IsInRect(entity, -0x20, 0, 0x130, 0xD0) ? 0 : 1;
+    entity->hidden = Entity_IsInRect(entity, -32, 0, 304, 208) ? 0 : 1;
     switch (entity->state)
     {
     case BOSS_DOOR_STATE_CLOSED:
@@ -532,7 +532,7 @@ void BossDoorUpdate(struct EwramData_EntityData *entity)
             Collision_ClearBlock(x, y - 0x18);
             y -= 0x28;
             Collision_ClearBlock(x, y);
-            if (entity->ext.door.openHeight == 0 && Entity_IsInRect(entity, -0x10, 0, 0x110, 0xC0))
+            if (entity->ext.door.openHeight == 0 && Entity_IsInRect(entity, -16, 0, 272, 192))
                 PlaySong(SE_DOOR);
             if ((entity->ext.door.openHeight += 2) > 0x2F)
                 entity->ext.door.openHeight = 0x30;
@@ -553,7 +553,7 @@ void BossDoorUpdate(struct EwramData_EntityData *entity)
             entity->ext.door.openHeight = 0;
             break;
         }
-        if (t == 0x30 && Entity_IsInRect(entity, -0x10, 0, 0x110, 0xC0))
+        if (t == 0x30 && Entity_IsInRect(entity, -16, 0, 272, 192))
             PlaySong(SE_DOOR);
         entity->ext.door.openHeight -= 2;
         break;
@@ -670,7 +670,7 @@ void LinkPlayDoorUpdate(struct EwramData_EntityData *entity)
     s32 x;
     s32 y;
 
-    entity->hidden = Entity_IsInRect(entity, -0x20, 0, 0x130, 0xD0) ? 0 : 1;
+    entity->hidden = Entity_IsInRect(entity, -32, 0, 304, 208) ? 0 : 1;
     switch (entity->state)
     {
     case BARRIER_DOOR_STATE_WAIT:
@@ -852,7 +852,7 @@ void OneWayBossDoorUpdate(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *player = gEwramData->playerState.player;
 
-    entity->hidden = Entity_IsInRect(entity, -0x20, 0, 0x130, 0xD0) ? 0 : 1;
+    entity->hidden = Entity_IsInRect(entity, -32, 0, 304, 208) ? 0 : 1;
     switch (entity->state)
     {
     case BOSS_DOOR_STATE_CLOSED:
@@ -871,7 +871,7 @@ void OneWayBossDoorUpdate(struct EwramData_EntityData *entity)
             Collision_ClearBlock(x, y - 0x18);
             y -= 0x28;
             Collision_ClearBlock(x, y);
-            if (entity->ext.door.openHeight == 0 && Entity_IsInRect(entity, -0x10, 0, 0x110, 0xC0))
+            if (entity->ext.door.openHeight == 0 && Entity_IsInRect(entity, -16, 0, 272, 192))
                 PlaySong(SE_DOOR);
             if ((entity->ext.door.openHeight += 2) > 0x2F)
                 entity->ext.door.openHeight = 0x30;
@@ -892,7 +892,7 @@ void OneWayBossDoorUpdate(struct EwramData_EntityData *entity)
             entity->ext.door.openHeight = 0;
             break;
         }
-        if (t == 0x30 && Entity_IsInRect(entity, -0x10, 0, 0x110, 0xC0))
+        if (t == 0x30 && Entity_IsInRect(entity, -16, 0, 272, 192))
             PlaySong(SE_DOOR);
         entity->ext.door.openHeight -= 2;
         break;
@@ -1022,7 +1022,7 @@ void BarrierDoorUpdate(struct EwramData_EntityData *entity)
     s32 y;
     struct EwramData_EntityData *fx;
 
-    entity->hidden = Entity_IsInRect(entity, -0x20, 0, 0x130, 0xD0) ? 0 : 1;
+    entity->hidden = Entity_IsInRect(entity, -32, 0, 304, 208) ? 0 : 1;
     switch (entity->state)
     {
     case BARRIER_DOOR_STATE_WAIT: {
@@ -1123,13 +1123,13 @@ void ProximityDoorUpdate(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *player = gEwramData->playerState.player;
 
-    entity->hidden = Entity_IsInRect(entity, -0x20, 0, 0x130, 0xD0) ? 0 : 1;
+    entity->hidden = Entity_IsInRect(entity, -32, 0, 304, 208) ? 0 : 1;
     if (entity->state != 0)
         return;
 
     if ((u32)((s16)entity->posX.part16.integer - (s16)player->posX.part16.integer + 0x28) <= 0x4F)
     {
-        if (entity->ext.door.openHeight == 0 && Entity_IsInRect(entity, -0x10, 0, 0x110, 0xC0))
+        if (entity->ext.door.openHeight == 0 && Entity_IsInRect(entity, -16, 0, 272, 192))
             PlaySong(SE_DOOR);
         entity->ext.door.openHeight += 2;
         if (entity->ext.door.openHeight > 0x2F)
@@ -1137,7 +1137,7 @@ void ProximityDoorUpdate(struct EwramData_EntityData *entity)
     }
     else
     {
-        if (entity->ext.door.openHeight == 0x30 && Entity_IsInRect(entity, -0x10, 0, 0x110, 0xC0))
+        if (entity->ext.door.openHeight == 0x30 && Entity_IsInRect(entity, -16, 0, 272, 192))
             PlaySong(SE_DOOR);
         if (entity->ext.door.openHeight <= 2)
             entity->ext.door.openHeight = 0;

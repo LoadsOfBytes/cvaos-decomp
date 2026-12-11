@@ -3,7 +3,7 @@
  * Struct fields that are zero are left out.
  */
 #include "types.h"
-#include "data/data_0E5364.h"
+#include "data/menu_data.h"
 
 const struct BestiaryUnusedWords sBestiaryUnusedWords = {
     .values = {

@@ -17,8 +17,8 @@
 #include "oam.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "entity_inline.h"
 #include "entity_hit.h"
 #include "bg_and_collision.h"
@@ -340,10 +340,8 @@ void Bael_CreateHead(struct EwramData_EntityData *entity)
     }
 }
 
-/* Bael patrol, obstacle jump, turn and charge selection. Only matches without
- * -f2003-patch (NO_2003_PATCH_SRCS in ../Makefile).:
- * direct posX/posY reads (loop keeps the addresses), rowOffset declared in the
- * inner loop body (hoisted by loop.c), literal zeros, ABS through an inline. */
+/* Bael patrol, obstacle jump, turn and charge selection. Built without
+ * -f2003-patch (NO_2003_PATCH_SRCS in ../Makefile). */
 #define ABS(x) ((x)<0?-(x):(x))
 static inline s32 AbsI(s32 x) { if (x<0) x=-x; return x; }
 

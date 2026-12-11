@@ -26,8 +26,9 @@
 #include "obj_gfx.h"
 #include "obj_palette.h"
 #include "palette.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
+#include "data/rooms.h"
 #include "player_soma.h"
 #include "soul_pickup.h"
 #include "entity_hit.h"
@@ -1838,7 +1839,7 @@ void EnemyChaosUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult results[3]; /* only results[0] is written; the original reserved 48 bytes */
 
-    if (entity->state != CHAOS_STATE_DEFEAT && Entity_IsInRect(entity, -16, 0, 272, 176))
+    if (entity->state != CHAOS_STATE_DEFEAT && Entity_IsNearScreen(entity))
         Player_TrackEntity(entity);
     if (Enemy_IsStunned(entity))
     {
@@ -2752,7 +2753,6 @@ void Chaos2_CreateSnake(struct EwramData_EntityData *core, s32 x, s32 y, s32 unu
                     slot = ObjAffine_Alloc(1);
                     if ((s16)slot < 0)
                     {
-                        /* loop.c moves this block before the loop */
                         EntityDelete(seg);
                         return;
                     }
@@ -2762,8 +2762,6 @@ void Chaos2_CreateSnake(struct EwramData_EntityData *core, s32 x, s32 y, s32 unu
                 }
                 continue;
             }
-            /* the two earlier failures are separate copies; jump2
-               cross-jumps them into this block */
             EntityDelete(head);
             return;
         } while (--i >= 0);
@@ -3083,9 +3081,7 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                             e->hit.flags &= ~HIT_NO_ATTACK;
                             e->hit.flags &= ~HIT_NO_DAMAGE;
                             e->ext.chaosSnake.mode = 2;
-                            /* Same as Chaos2Snake_PickPoint, written with gotos: the outer
-                             * retry must jump straight to the inner test so
-                             * that cross-jumping keeps the outer compare. */
+                            /* Same as Chaos2Snake_PickPoint, written with gotos. */
                             {
                                 s32 m_ = 3;
 
@@ -3750,7 +3746,7 @@ void EnemyChaos2Update(struct EwramData_EntityData *entity)
 
     if (entity->state != CHAOS2_STATE_DEFEAT)
     {
-        if (Entity_IsInRect(entity, -0x10, 0, 0x110, 0xB0))
+        if (Entity_IsNearScreen(entity))
             Player_TrackEntity(entity);
         if (entity->state != CHAOS2_STATE_DEFEAT)
             Enemy_UpdateHitFlash(entity);

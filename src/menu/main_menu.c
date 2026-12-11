@@ -25,8 +25,7 @@
 #include "palette.h"
 #include "pause_menu.h"
 #include "text12.h"
-#include "data/data_0E5364.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
 #include "constants/game_flags.h"
 
 
@@ -212,8 +211,8 @@ static inline void SaveMenu_AttachLanguageSprite(struct EwramData_EntityData *en
     Sprite_Attach(entity, (u8*)table[sprite].spriteSheet, ObjGfx_Find((u8*)table[sprite].graphics), table[sprite].paletteIndex);
 }
 
-/* The frame counter is unsigned; phase is the shifted intermediate.
- * Keeping them separate preserves agbcc's load and shift registers. */
+/* Cursor bob offset from the frame counter: -3 up to 4, then 3 down to -4,
+ * one step every two frames. */
 static inline s32 SaveMenuCursorOffset(u32 frame)
 {
     s32 offset;

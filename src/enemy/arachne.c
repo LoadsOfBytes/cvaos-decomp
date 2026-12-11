@@ -18,7 +18,8 @@
 #include "music.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "damage_numbers.h"
 #include "entity_motion.h"
 #include "constants/songs.h"
@@ -78,7 +79,7 @@ void EnemyArachneUpdate(struct EwramData_EntityData *entity)
     if(entity->state != ARACHNE_STATE_DEATH)
     {
         if(EntityIsOutsideScreen(entity,4)) { Sound_StopTracked(0x82); return; }
-        if(Entity_IsInRect(entity,-16,0,272,176)) Player_TrackEntity(entity);
+        if(Entity_IsNearScreen(entity)) Player_TrackEntity(entity);
     }
     if(EntityIsOutsideScreen(entity,4)) entity->hidden=1;
     else entity->hidden=0;

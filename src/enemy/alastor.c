@@ -14,8 +14,8 @@
 #include "oam.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "entity_inline.h"
 #include "damage_numbers.h"
 #include "effects.h"
@@ -264,9 +264,7 @@ void Alastor_UpdateAppear(struct EwramData_EntityData *entity)
     }
 }
 
-/* Alastor approaches a point near the player and rocks its blade.
- * for the matching notes (s8 reachedX, pinned r0
- * temporary, separate += in both branches, u32 phase). */
+/* Alastor approaches a point near the player and rocks its blade. */
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 /**
  * @brief Approach state (1): move beside and above the target while rocking the

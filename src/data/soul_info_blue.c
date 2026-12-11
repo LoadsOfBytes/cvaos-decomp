@@ -3,7 +3,7 @@
  * out).
  */
 #include "types.h"
-#include "data/data_0E0B68.h"
+#include "data/player_data.h"
 
 void SkillFlyingArmorUse(struct EwramData_EntityData *entity);
 void SkillGiantBatUse(struct EwramData_EntityData *entity);

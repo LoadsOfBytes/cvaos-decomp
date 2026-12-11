@@ -28,9 +28,8 @@
 #include "palette.h"
 #include "player_soma.h"
 #include "text12.h"
-#include "data/data_0E5364.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/graphics.h"
+#include "data/rooms.h"
 #include "constants/game_flags.h"
 
 const u8 sBossRushStartItems[] = {

@@ -23,7 +23,7 @@
 #include "oam.h"
 #include "obj_gfx.h"
 #include "palette.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
 #include "obj_palette.h"
 #include "player_soma.h"
 #include "entity_hit.h"

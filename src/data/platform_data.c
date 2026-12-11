@@ -3,7 +3,7 @@
  * Struct fields that are zero are left out.
  */
 #include "types.h"
-#include "data/data_0E5364.h"
+#include "data/object_data.h"
 #include "structs/ewram.h"
 
 void RotatingPlatform_CeilingCorrection();

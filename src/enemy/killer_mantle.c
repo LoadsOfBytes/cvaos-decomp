@@ -23,16 +23,15 @@
 #include "oam.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 #include "constants/entity_states.h"
 
-/* KillerMantle_UpdateHover (KILLER_MANTLE_STATE_HOVER of the enemy created at 0x080BB70C); only matches without -f2003-patch
- * (NO_2003_PATCH_SRCS in ../Makefile). (Target_IsNearEntity test through an inline with two
- * returns, state 1 constant in a block variable). */
+/* KillerMantle_UpdateHover (KILLER_MANTLE_STATE_HOVER of the enemy created at 0x080BB70C); built without -f2003-patch
+ * (NO_2003_PATCH_SRCS in ../Makefile). */
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 

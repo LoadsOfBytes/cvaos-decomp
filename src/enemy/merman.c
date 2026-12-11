@@ -17,7 +17,7 @@
 #include "math_anim.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
 #include "damage_numbers.h"
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
@@ -72,7 +72,7 @@ void EnemyMermanUpdate(struct EwramData_EntityData *entity)
     struct HitResult result;
     if (entity->state != MERMAN_STATE_SPAWNER)
     {
-        if (entity->state != MERMAN_STATE_DEATH && Entity_IsInRect(entity, -16, 0, 272, 176))
+        if (entity->state != MERMAN_STATE_DEATH && Entity_IsNearScreen(entity))
             Player_TrackEntity(entity);
         if (EntityIsOutsideScreen(entity, 4)) entity->hidden = 1;
         else entity->hidden = 0;
@@ -198,11 +198,8 @@ void EnemyMermanCreate(struct EwramData_EntityData *entity)
     }
 }
 
-/* Merman movement and transitions between swimming, jumping and landing.
- * This reconstruction requires the source-specific -fno-gcse build rule.
- * A byte match establishes generated code, not the original compiler options. */
-/* Preserve the original caller's full-register argument arithmetic. The callee
- * consumes signed 16-bit coordinates; its implementation performs narrowing. */
+/* Merman movement and transitions between swimming, jumping and landing. */
+/* Room y of an entity, passed at full width (the callee narrows it to s16). */
 #define ROOM_Y(e,c) ((e)->posY.part16.integer + (s16)(c)->yPos.part16.integer)
 
 /**
@@ -316,7 +313,6 @@ void Merman_UpdateMove(struct EwramData_EntityData *entity)
             if ((s16)entity->spawnParam0 == 1)
             {
                 s32 roomX = (s16)(entity->posX.part16.integer + camera->xPos.part16.integer);
-                /* Narrow the partial sum before subtraction to retain agbcc ordering. */
                 if (roomX < 136) entity->posX.part16.integer = (u16)(entity->posX.part16.integer + 136) - roomX;
                 else if (roomX > 408) entity->posX.part16.integer = (u16)(entity->posX.part16.integer + 408) - roomX;
             }

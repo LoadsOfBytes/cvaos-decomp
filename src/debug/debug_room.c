@@ -18,8 +18,8 @@
 #include "math_anim.h"
 #include "obj_gfx.h"
 #include "palette.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/graphics.h"
+#include "data/rooms.h"
 #include "constants/entity_states.h"
 
 /**

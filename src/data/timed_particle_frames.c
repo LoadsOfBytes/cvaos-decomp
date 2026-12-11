@@ -3,7 +3,7 @@
  * Struct fields that are zero are left out.
  */
 #include "types.h"
-#include "data/data_4F1444.h"
+#include "data/engine_data.h"
 
 const u8 sTimedParticleFrames[] = {
     52, 53, 54, 73, 4, 0, 1, 0, 73, 3, 0, 0, 54, 7, 0, 0,

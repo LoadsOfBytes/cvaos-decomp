@@ -12,7 +12,7 @@
 #include "math_anim.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
 #include "entity_util.h"
 #include "hitbox.h"
 #include "entity_hit.h"

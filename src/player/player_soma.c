@@ -34,9 +34,8 @@
 #include "palette.h"
 #include "red_soul_skills_shared.h"
 #include "system_menus.h"
-#include "data/data_0E0B68.h"
-#include "data/data_118B48.h"
-#include "data/data_4F0B18.h"
+#include "data/graphics.h"
+#include "data/player_data.h"
 #include "player_physics.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
@@ -282,8 +281,7 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
     s16 x, y;
     u16 below;
     s16 c;
-    /* One variable serves as ceiling flag, stair probe offset and step height;
-       sharing it is required for the original register allocation. */
+    /* One variable serves as ceiling flag, stair probe offset and step height. */
     s16 probe;
     s8 *offsets;
     s32 count;
@@ -728,8 +726,7 @@ walls:
 /* Soma bat-form flight collision with the tile map and the carrying object. */
 /* Function table of the object in solidObject (pointer at its ext.solidObject.callbacks). */
 
-/* Always 0: the slope kind is at most 2, so combine folds "kind & 4" only after
-   the (then dead) kind computation has been emitted. */
+/* Always 0: the slope kind is at most 2. */
 static inline s32 HardFloor(void)
 {
     s32 d = TILE_FLAGS;
@@ -2349,9 +2346,8 @@ static inline u16 GetDamageType(struct EwramData *data)
     return data->playerState.hitReaction;
 }
 
-/* Preserve both frame addresses across animation/palette calls. The register
- * constraints reproduce agbcc allocation; the lock mask and the palette share
- * one variable (this matches the original allocation). */
+/* Switch to the attack animation of the current weapon while keeping the
+ * animation frame and timer; the lock mask and the palette share one variable. */
 static inline void RefreshPlayerAnim(struct EwramData_EntityData *entity)
 {
     register u8 *framePtr asm("r5") = &entity->animStep; /* FAKEMATCH: pinned register */
@@ -2471,7 +2467,7 @@ static inline void Soma_UpdateGroundAnim(struct EwramData_EntityData *entity, s3
 /**
  * @brief Character-0 main entity update: process damage reactions,
  * world collision, input/state dispatch, animation and tracked hit
- * state. Entry 0 of sPlayerUpdateFuncs; retain all compiler constraints.
+ * state. Entry 0 of sPlayerUpdateFuncs.
  */
 void Soma_Update(struct EwramData_EntityData *entity)
 {

@@ -24,8 +24,8 @@
 #include "obj_gfx.h"
 #include "obj_palette.h"
 #include "palette.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "math_inline.h"
 #include "entity_inline.h"
 #include "damage_numbers.h"
@@ -152,7 +152,7 @@ void EnemyLegionUpdate(struct EwramData_EntityData *entity)
     struct HitResult results[3]; /* only results[0] is written; the original reserved 48 bytes */
     if (entity->state != LEGION_STATE_DEATH)
     {
-        if (Entity_IsInRect(entity, -16, 0, 0x110, 0xB0)) Player_TrackEntity(entity);
+        if (Entity_IsNearScreen(entity)) Player_TrackEntity(entity);
         if (entity->state != LEGION_STATE_DEATH) Enemy_UpdateHitFlash(entity);
     }
     if (Entity_IsTimeStopped(entity) && entity->state != LEGION_STATE_DEATH)
@@ -659,7 +659,6 @@ void Legion_UpdateCircle(struct EwramData_EntityData *entity)
             {
                 if (shell->state == LEGION_SHELL_STATE_SPINNING)
                 {
-                    /* the spawned-flag test reuses dir (its own callee-saved register) */
                     if (i == 0)
                         dir = entity->ext.legion.flags & LEGION_FLAG_SHELL_RING_1;
                     else if (i == 1)
@@ -2079,7 +2078,7 @@ void LegionDestructibleFragment_Update(struct EwramData_EntityData *entity)
     box = 0x1C06E4FD;
     ownerData = (void *)owner->ext.legion.data.ptr;
     cur = entity->state;
-    state = cur & 0xFF; /* not a plain copy: CSE must not learn cur from the state tests */
+    state = cur & 0xFF;
     if (state == 0) {
         s32 y;
         x = entity->posX.whole + bg->xPos.whole;

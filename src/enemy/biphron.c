@@ -14,8 +14,8 @@
 #include "math_anim.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "damage_numbers.h"
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
@@ -276,7 +276,7 @@ void BiphronShot_SpawnFlame(struct EwramData_EntityData *entity, s32 offsetX, s3
     }
 }
 
-/* x and y are function-level variables (globally allocated, as in the original). */
+/* EMIT() uses the x and y variables of the enclosing function. */
 #define EMIT()                                                                                    \
     {                                                                                             \
         x = entity->posX.whole + (RandomNumberGenerator() & 0x7FFFF) - 0x40000;                   \

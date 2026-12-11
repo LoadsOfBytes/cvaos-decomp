@@ -3,7 +3,7 @@
  * out).
  */
 #include "types.h"
-#include "data/data_4F1444.h"
+#include "data/engine_data.h"
 
 const struct GoldDrop sGoldDrops[] = {
     [0] = {

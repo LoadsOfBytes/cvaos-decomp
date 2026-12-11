@@ -3,7 +3,7 @@
  * Struct fields that are zero are left out.
  */
 #include "types.h"
-#include "data/data_4F1444.h"
+#include "data/object_data.h"
 
 const s32 sBgParticleScrollScale[] = {
     0xC0, 0xA0, 0x60, 0x30,

@@ -23,9 +23,8 @@
 #include "obj_gfx.h"
 #include "palette.h"
 #include "red_soul_skills_shared.h"
-#include "data/data_0E0B68.h"
-#include "data/data_4F0B18.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
+#include "data/player_data.h"
 #include "player_core.h"
 #include "constants/hit_flags.h"
 #include "constants/player_states.h"
@@ -345,7 +344,6 @@ void BlueSoul_StopAll(void)
 /* Activate an equipped blue soul when input, state and MP checks permit it. */
 /* Blue soul info, indexed by equippedBlueSoul. */
 
-/* Keep the post-allocation reload separate from the earlier table index. */
 static inline u8 GetBlueSoulId(void)
 {
     return gEwramData->playerStatus.equippedBlueSoul;
@@ -372,8 +370,6 @@ void Soma_HandleBlueSoulInput(struct EwramData_EntityData *entity)
     if (active != NULL)
         return;
     {
-        /* Preserve address calculation, held-input read, then button read.
-         * The register constraint emits no inline instructions. */
         u16 *buttonPtr = &ew->playerStatus.guardianButton;
         u16 held = *(vu16 *)&ew->inputData.playerHeldInput; /* volatile read (replaces a pinned register) */
         if (!(held & (button = *buttonPtr)))
@@ -1684,8 +1680,6 @@ void SkillPersephoneUse(struct EwramData_EntityData *entity)
     }
 }
 
-/* The second random number goes into its own block variable: a block-local
- * value ties with the shifted bit in local-alloc, as in the target. */
 
 /* Same as BlueSoul_DeleteEntity: end a blue soul entity. */
 
@@ -2452,7 +2446,7 @@ struct EwramData_EntityData *BlueSoul_CreateAfterimage(struct EwramData_EntityDa
 }
 
 
-/* Alastor familiar attack. Only matches without -f2003-patch
+/* Alastor familiar attack. Built without -f2003-patch
  * (NO_2003_PATCH_SRCS in the Makefile). */
 void SkillAlastorUse(struct EwramData_EntityData *entity)
 {
@@ -2973,8 +2967,7 @@ void SkillBasiliskUse(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Return the equipped yellow-soul record through the matching inline
- * lookup.
+ * @brief Return the record of the equipped yellow soul.
  */
 const struct YellowSoulInfo *YellowSoul_GetEquippedInfo(void)
 {
@@ -3112,8 +3105,7 @@ void SkillHeadhunterUse(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Return the indexed yellow-soul record through the matching inline
- * lookup, retaining the byte argument.
+ * @brief Return the record of yellow soul `soul`.
  */
 const struct YellowSoulInfo *YellowSoul_GetInfo(u8 soul)
 {

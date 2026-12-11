@@ -16,7 +16,7 @@
 #include "math_anim.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
 #include "hitbox.h"
 #include "damage_numbers.h"
 #include "entity_hit.h"
@@ -327,7 +327,7 @@ void Valkyrie_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 void EnemyValkyrieUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    if (Entity_IsInRect(entity, -0x10, 0, 0x110, 0xB0))
+    if (Entity_IsNearScreen(entity))
         Player_TrackEntity(entity);
     if (Enemy_IsStunned(entity))
     {

@@ -4,7 +4,7 @@
  */
 #include "types.h"
 #include "anim_script_data.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
 
 const u8 sBiphronShotAnimScript[] = {
     ANIM_SCRIPT_INLINE(5),

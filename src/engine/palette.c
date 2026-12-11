@@ -8,7 +8,7 @@
 #include "math_anim.h"
 #include "obj_gfx.h"
 #include "palette.h"
-#include "data/data_0E1CD0.h"
+#include "data/engine_data.h"
 
 /**
  * @brief 3C49C | Apply the invert effect to the output palettes
@@ -1054,10 +1054,6 @@ void Palette_ResumeInvert(void)
 
 /**
  * @brief Convert a start and span length to the inclusive last slot.
- *
- * The two-step end calculation and inline boundary keep agbcc from
- * reducing the caller's last-slot calculation as an induction variable.
- * This preserves matching output without a dead assignment.
  */
 static inline s32 LastAllocationSlot(s32 start, s32 length)
 {
@@ -1069,8 +1065,8 @@ static inline s32 LastAllocationSlot(s32 start, s32 length)
 /**
  * @brief 3D580 | Reserve the first free run of slots, searching from slot 0
  *
- * Runs start at multiples of size. The bound check allows a last slot of 16
- * (one past the table), as in the original code.
+ * Runs start at multiples of size. The bound check allows a last slot of 16,
+ * one past the table.
  *
  * @param size Slots per graphic; also the search alignment.
  * @param count Number of graphics to reserve.

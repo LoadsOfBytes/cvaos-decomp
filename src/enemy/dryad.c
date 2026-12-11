@@ -15,8 +15,8 @@
 #include "math_anim.h"
 #include "oam.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "damage_numbers.h"
 #include "player_soma.h"
 #include "entity_hit.h"
@@ -121,7 +121,7 @@ void Dryad_UpdateAttack(struct EwramData_EntityData *entity)
         }
         break;
     case DRYAD_ATTACK_WAIT:
-        if (!Entity_IsInRect(entity, -0x80, -0x80, 0x1F0, 0x1A0))
+        if (!Entity_IsInRect(entity, -128, -128, 496, 416))
         {
             u8 *base = (u8 *)gEwramData;
             u32 event = entity->spawnIndex;

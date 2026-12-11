@@ -14,12 +14,13 @@
 #include "oam.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "entity_inline.h"
 #include "entity_hit.h"
 #include "bg_and_collision.h"
 #include "music.h"
+#include "entity_motion.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 
@@ -831,7 +832,7 @@ void Needles_UpdateIdle(struct EwramData_EntityData *entity)
  * Crow BlueCrow_UpdateBestiaryPreview / BlueCrow_OnHit). */
 
 /* Five 6-byte needle records for Needles_SpawnDeathParts (a struct would be padded to
- * 8 bytes by agbcc): offset x, offset y, animFrame, velX / 0x1000,
+ * 8 bytes): offset x, offset y, animFrame, velX / 0x1000,
  * -velY / 0x1000, timer. */
 enum {
     NEEDLE_OFFSET_X,
@@ -892,7 +893,7 @@ void NeedlesPart_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *parent = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
 
-    if (!Entity_IsInRect(entity, -0x80, -0x40, 0x1F0, 0x120) || (u8)--entity->timer == 0xFF
+    if (!Entity_IsInActiveArea(entity) || (u8)--entity->timer == 0xFF
         || entity->posY.part16.integer > 0xAA)
     {
         parent->ext.needlesDeath.parts--;

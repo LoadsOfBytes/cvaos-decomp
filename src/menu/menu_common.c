@@ -10,7 +10,7 @@
 #include "macros.h"
 #include "gba.h"
 #include "text12.h"
-#include "data/data_0E5364.h"
+#include "data/menu_data.h"
 
 struct MenuGrid
 {
@@ -855,7 +855,7 @@ static inline s32 PrintNumber2(s32 x, s32 y, s32 value, s32 digits, s32 attr, s3
 
 /**
  * @brief 46FFC | Like HudMap_PrintNumberAttr with attr = palette << 12 | 0x300
- * (number printer; the shared body is inlined to match the original order).
+ * (number printer).
  */
 s32 HudMap_PrintNumber(s32 x, s32 y, s32 value, s32 digits, s32 palette, s32 zeroPad)
 {

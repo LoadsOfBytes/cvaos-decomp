@@ -23,12 +23,13 @@
 #include "palette.h"
 #include "save_point.h"
 #include "text12.h"
-#include "data/data_0E5364.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
+#include "data/object_data.h"
 #include "elevator_portal.h"
 #include "gba/memory.h"
 #include "entity_hit.h"
 #include "entity_common.h"
+#include "entity_motion.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 
@@ -136,7 +137,7 @@ void SpinningBladeUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
 
-    if (Entity_IsInRect(entity, -0x10, 0, 0x110, 0xB0) == 0)
+    if (Entity_IsNearScreen(entity) == 0)
     {
         entity->hidden = 1;
         return;

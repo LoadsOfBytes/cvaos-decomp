@@ -7,7 +7,7 @@
 #include "structs/entity_boxes.h"
 #include "core.h"
 #include "obj_gfx.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
 #include "player_soma.h"
 
 void PlayerDamageIndicator_Update(struct EwramData_EntityData *);
@@ -132,8 +132,7 @@ void Entity_ShowDamage(struct EwramData_EntityData *owner, s32 value, u8 kind)
 /* Format a signed value in eleven digit slots, with leading blanks.
  * Frame 10 is minus, 11 is the kind-1 prefix, and 12 is blank. */
 
-/* Preserve the lane, base and group temporaries: folding the fixed offsets
- * into one displacement changes agbcc's addressing and register allocation. */
+/* Glyph slot i of the work area: four slots per word, starting at word 2. */
 static inline u8 *NumberSlot(struct EwramData_EntityData *entity, u8 i)
 {
     s32 lane = i & 3;

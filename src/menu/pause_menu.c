@@ -29,9 +29,8 @@
 #include "pause_menu.h"
 #include "soul_menu.h"
 #include "text12.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
-#include "data/data_0E5364.h"
+#include "data/graphics.h"
+#include "data/menu_data.h"
 #include "shop_update.h"
 #include "constants/songs.h"
 
@@ -79,9 +78,7 @@ void MenuPage_Reset(struct EwramData_EntityData *entity)
     entity->ext.menuPage.item = 0;
 }
 
-/* Write count consecutive tile numbers from map byte offset xOffset on row y.
- * Modifying y in place keeps loop.c from strength-reducing the caller's row
- * address (the original recomputes it every row). */
+/* Write count consecutive tile numbers from map byte offset xOffset on row y. */
 static inline void FillMapRow(s32 xOffset, s32 y, u16 tile, s32 count)
 {
     u16 *map;
@@ -307,8 +304,7 @@ void PauseMenu_LoadGraphics(void)
 }
 
 /* PauseMenu_Update: menu page selection (fade in/out, cursor over seven
- * entries, page callbacks). The cursor read through the inline CurSel() keeps
- * the base and reloads the 0x25553 offset as in the target. */
+ * entries, page callbacks). */
 
 static inline s32 CurSel(void)
 {
@@ -833,7 +829,6 @@ struct SoulTypeIcons
     s32 posX;          /* 0x40 */
     s32 posY;          /* 0x44 */
     u8 pad_48[0x10];
-    /* Match the canonical entity slot type without a separate store overlay. */
     u16 slot:5;        /* 0x58 */
     u8 slotRest:3;
     u8 flags59_0:3;    /* 0x59 */
@@ -1153,8 +1148,8 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
     }
 }
 
-/* SoulTypeSelector_SetDirection; only
- * matches without -f2003-patch (NO_2003_PATCH_SRCS in ../Makefile). The
+/* SoulTypeSelector_SetDirection; built
+ * without -f2003-patch (NO_2003_PATCH_SRCS in ../Makefile). The
  * caller passes entity slot 21 (gEwramData + 0xFB8). */
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))

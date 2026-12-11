@@ -13,8 +13,8 @@
 #include "obj_gfx.h"
 #include "obj_palette.h"
 #include "effects.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "constants/songs.h"
 
 extern s32 __divsi3(s32, s32);

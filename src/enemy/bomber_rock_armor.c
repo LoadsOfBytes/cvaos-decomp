@@ -14,8 +14,8 @@
 #include "math_anim.h"
 #include "obj_palette.h"
 #include "effects.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "entity_hit.h"
 #include "bg_and_collision.h"
 #include "constants/hit_flags.h"
@@ -218,7 +218,7 @@ void RockArmorRockPiece_Update(struct EwramData_EntityData *entity)
         entity->velY.whole += Q16(0.25);
         break;
     }
-    if (!Entity_IsInRect(entity, -16, -16, 0x110, 0xC0))
+    if (!Entity_IsInRect(entity, -16, -16, 272, 192))
         entity->deleteRequested = 1;
 }
 

@@ -37,9 +37,8 @@
 #include "soul_menu.h"
 #include "system_menus.h"
 #include "text12.h"
-#include "data/data_0E5364.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/graphics.h"
+#include "data/rooms.h"
 
 /*
  * Sound test menu (GameModeSoundTestMenu) keeps its state in the slots of

@@ -7,7 +7,7 @@
 #include "structs/ewram.h"
 #include "hitbox.h"
 #include "sprite_slot.h"
-#include "data/data_0E0B68.h"
+#include "data/player_data.h"
 
 static inline struct SoulGraphicsResources *SkillGraphics_GetSet(s32 index)
 {

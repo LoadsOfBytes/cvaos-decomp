@@ -16,9 +16,10 @@
 #include "math_anim.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "entity_hit.h"
+#include "entity_motion.h"
 #include "constants/songs.h"
 
 void Nightmare_Draw(struct EwramData_EntityData *);
@@ -63,7 +64,7 @@ void Nightmare_UpdateRun(struct EwramData_EntityData *entity)
         entity->subState = NIGHTMARE_RUN_ACCELERATE;
         /* fall through */
     case NIGHTMARE_RUN_ACCELERATE:
-        if ((u8)((u32)entity->timer % 25) == 0 && Entity_IsInRect(entity, -0x40, -0x40, 0x170, 0x120)) PlaySong(0x7D);
+        if ((u8)((u32)entity->timer % 25) == 0 && Entity_IsInRect(entity, -64, -64, 368, 288)) PlaySong(0x7D);
         entity->timer++;
         if ((s32)entity->ext.nightmare.runSpeed <= 0x27FFF) entity->ext.nightmare.runSpeed += 0x4000;
         if (++entity->ext.nightmare.runTimer > 0x50)
@@ -167,7 +168,7 @@ s32 Nightmare_UpdateDeath(struct EwramData_EntityData *entity)
             Effect_SpawnShared(x, y, 1, 7);
         }
         EntityAccelerateAndMove(entity, 0x80000);
-        if (!Entity_IsInRect(entity, -0x80, -0x40, 0x1F0, 0x120) || ((entity->animFlags & ANIM_FLAG_FINISHED) && entity->timer <= 0x80)) return 1;
+        if (!Entity_IsInActiveArea(entity) || ((entity->animFlags & ANIM_FLAG_FINISHED) && entity->timer <= 0x80)) return 1;
         break;
     }
     return 0;
@@ -223,7 +224,7 @@ void EnemyNightmareUpdate(struct EwramData_EntityData *entity)
     Entity_HideAboveY(entity, -0x20);
     if (!(entity->enemyFlags & ENEMY_FLAG_DEFEATED))
     {
-        if (!Entity_IsInRect(entity, -0x100, -0x60, 0x2F0, 0x160)) return;
+        if (!Entity_IsInRect(entity, -256, -96, 752, 352)) return;
         Player_TrackEntity(entity);
         if (entity->spawnParam0 == 0)
         {

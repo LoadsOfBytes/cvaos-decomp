@@ -12,7 +12,7 @@
 #include "structs/main.h"
 #include "structs/entity_boxes.h"
 #include "entity_hit.h"
-#include "data/data_0E1CD0.h"
+#include "data/engine_data.h"
 #include "constants/hit_flags.h"
 
 struct Rect16 { s16 left; s16 top; s16 right; s16 bottom; };

@@ -3,7 +3,7 @@
  * Struct fields that are zero are left out.
  */
 #include "types.h"
-#include "data/data_0E5364.h"
+#include "data/scene_data.h"
 
 const u8 sEventSceneSomaAwakensPeriods[] = {
     128, 0, 0, 0, 128, 0, 0, 0, 32, 0, 0, 0, 32, 0, 0, 0,

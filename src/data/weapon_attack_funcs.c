@@ -4,7 +4,7 @@
  */
 #include "types.h"
 #include "structs/entity_func.h"
-#include "data/data_4F0B18.h"
+#include "data/player_data.h"
 #include "structs/equipment_stats.h"
 
 void WeaponMelee_Update(struct EwramData_EntityData *entity);

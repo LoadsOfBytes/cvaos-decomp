@@ -3,7 +3,7 @@
  * generated from the ROM (struct fields that are zero are left out).
  */
 #include "types.h"
-#include "data/data_4F0B18.h"
+#include "data/player_data.h"
 
 extern u8 sBladeSoulVariant0Gfx[];
 extern u8 sBladeSoulVariant0Palette[];

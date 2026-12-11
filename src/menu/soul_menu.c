@@ -22,9 +22,9 @@
 #include "soul_menu.h"
 #include "soul_pickup.h"
 #include "text12.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
+#include "data/player_data.h"
 #include "red_soul_skills_shared.h"
-#include "data/data_0E0B68.h"
 #include "constants/songs.h"
 
 extern s32 MenuGrid_MoveCursor(struct EwramData_EntityData *entity, u16 input);
@@ -690,8 +690,7 @@ s32 SoulMenu_Update(struct EwramData_EntityData *entity)
  * 2 yellow) for the menu entity: the equipped souls first, then every
  * other owned soul; counts the rows into count and stores the soul under
  * the cursor row cursor in item, at most eight rows from the list top
- * top. The bound n = 4 must be a variable (constant only after
- * reload, as in the original: entry tests `cmp rX, #4` stay unfolded).
+ * top.
  */
 void SoulMenu_CountList(struct EwramData_EntityData *entity, s32 kind)
 {

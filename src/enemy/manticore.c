@@ -19,8 +19,8 @@
 #include "oam.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "damage_numbers.h"
 #include "entity_motion.h"
 #include "entity_hit.h"
@@ -98,7 +98,7 @@ void EnemyManticoreUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult results[3]; /* only results[0] is written; the original reserved 48 bytes */
 
-    if (entity->state != MANTICORE_STATE_FRAGMENT_DEATH && Entity_IsInRect(entity, -16, 0, 272, 176))
+    if (entity->state != MANTICORE_STATE_FRAGMENT_DEATH && Entity_IsNearScreen(entity))
         Player_TrackEntity(entity);
     if ((u16)(entity->posY.part16.integer + 0x20) > 0x110)
         entity->hidden = 1;
@@ -223,8 +223,7 @@ void EnemyManticoreCreate(struct EwramData_EntityData *entity)
 
 /* Enemy walker update (Manticore_UpdateWalk): approach, turn and attack decisions. */
 
-/* Walking step; one copy per animStep value so that every copy shares the 0x40
- * mask of the first flipX test (the copies are merged again by cross-jumping). */
+/* Walking step, written out once per animStep value. */
 #define STEP() do { s32 v = 0x18000; entity->velX.whole = v; if (!entity->flipX) entity->velX.whole = -v; } while (0)
 
 /**

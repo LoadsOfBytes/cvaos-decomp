@@ -3,7 +3,7 @@
  * Struct fields that are zero are left out.
  */
 #include "types.h"
-#include "data/data_4F1444.h"
+#include "data/object_data.h"
 
 const s16 sInputChallengePlatformLevelThresholds[] = {
     0x40, 0xC0, 0x160, 0x200, 0x2A0, 0x340, 0x2002, 0x210,

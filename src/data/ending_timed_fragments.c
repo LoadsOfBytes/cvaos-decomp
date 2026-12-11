@@ -3,7 +3,7 @@
  * Struct fields that are zero are left out.
  */
 #include "types.h"
-#include "data/data_4F1444.h"
+#include "data/scene_data.h"
 
 const struct TimedFragment sEventSceneEndingTimedFragments[9] = {
     { .frame = 4, .x = 4, .y = -0x5E, .delay = 10 },

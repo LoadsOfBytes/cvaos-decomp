@@ -32,9 +32,10 @@
 #include "shop_update.h"
 #include "text12.h"
 #include "text_window.h"
-#include "data/data_0E5364.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "entity_motion.h"
+#include "data/graphics.h"
+#include "data/scene_data.h"
+#include "data/rooms.h"
 #include "constants/game_flags.h"
 #include "constants/entity_states.h"
 #include "constants/player_states.h"
@@ -361,7 +362,7 @@ void EventSceneEndingEffect_UpdateBallistic(struct EwramData_EntityData *entity)
     entity->posY.whole += entity->velY.whole;
     entity->velX.whole += entity->accelX.whole;
     entity->velY.whole += entity->accelY.whole;
-    if (!Entity_IsInRect(entity, -128, -64, 496, 288))
+    if (!Entity_IsInActiveArea(entity))
         entity->deleteRequested = 1;
 }
 
@@ -378,7 +379,7 @@ void EventSceneEndingEffect_UpdateSpinning(struct EwramData_EntityData *entity)
     EVENT30_EFFECT_ANGLE(entity) += entity->ext.event30Effect.spin;
     ObjAffine_Set(EVENT30_EFFECT_ANGLE(entity), entity->ext.event30Effect.scale,
                 entity->ext.event30Effect.scale, 0, 0, entity->affineIndex);
-    if (!Entity_IsInRect(entity, -128, -64, 496, 288))
+    if (!Entity_IsInActiveArea(entity))
     {
         ObjAffine_Free(entity->affineIndex);
         entity->deleteRequested = 1;
@@ -397,7 +398,7 @@ void EventSceneEndingEffect_UpdateSpinningKeepSlot(struct EwramData_EntityData *
     EVENT30_EFFECT_ANGLE(entity) += entity->ext.event30Effect.spin;
     ObjAffine_Set(EVENT30_EFFECT_ANGLE(entity), entity->ext.event30Effect.scale,
                 entity->ext.event30Effect.scale, 0, 0, entity->affineIndex);
-    if (!Entity_IsInRect(entity, -128, -64, 496, 288))
+    if (!Entity_IsInActiveArea(entity))
         entity->deleteRequested = 1;
 }
 
@@ -1031,7 +1032,6 @@ s32 Conversation_LoadNextText(void)
     if (*step <= 1)
     {
         struct ConversationTextTable *table = &sConversationTextTable;
-        /* Separate base and index bindings preserve the original table addressing. */
         u32 address = (u32)table;
         u32 offset = group * 4;
         struct ConversationTextList *list;

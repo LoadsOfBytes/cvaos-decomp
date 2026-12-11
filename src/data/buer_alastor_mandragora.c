@@ -6,7 +6,7 @@
  * Tables that lie next to each other in the ROM share one file (link order).
  */
 #include "types.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
 
 const s16 sBuerWalkProfile[] = {
     1, -0x18, 0x17, 0x14, 0, 0,

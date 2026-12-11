@@ -26,8 +26,8 @@
 #include "obj_gfx.h"
 #include "palette.h"
 #include "red_soul_skills_shared.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/engine_data.h"
+#include "data/graphics.h"
 #include "math_inline.h"
 #include "damage_numbers.h"
 #include "constants/hit_flags.h"
@@ -43,13 +43,7 @@ extern const s8 sEntityVisibilityPattern[40];
  * the same cached room coordinates. xOffset/yOffset are interpreted as signed
  * halfwords; width/height are additive unsigned extents. A nonzero
  * landingVelocity replaces the Y velocity after a downward correction.
- * Query-specific flag bits retain numeric names.
- *
- * Compiler-sensitive constructs (default project flags; do not copy the
- * -fno-expensive-optimizations exception of Entity_MoveWithBoxCollision):
- * - tile is one function-scope variable shared by all eight corner tests
- *   (a single pseudo for global allocation), which keeps the original
- *   zero extension, mask and compare registers. */
+ * Query-specific flag bits retain numeric names. */
 
 #define ROOM_X ((s16)camera->xPos.part16.integer + (s16)entity->posX.part16.integer)
 #define ROOM_Y ((s16)camera->yPos.part16.integer + (s16)entity->posY.part16.integer)

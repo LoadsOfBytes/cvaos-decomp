@@ -13,7 +13,7 @@
 #include "math_anim.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
 #include "hitbox.h"
 #include "damage_numbers.h"
 #include "entity_motion.h"
@@ -69,7 +69,7 @@ void EnemyDeadCrusaderUpdate(struct EwramData_EntityData *entity)
     {
         if (EntityIsOutsideScreen(entity, 4))
             return;
-        if (Entity_IsInRect(entity, -16, 0, 272, 176))
+        if (Entity_IsNearScreen(entity))
             Player_TrackEntity(entity);
     }
     if (EntityIsOutsideScreen(entity, 4))

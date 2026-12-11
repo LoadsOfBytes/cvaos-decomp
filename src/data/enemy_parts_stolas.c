@@ -3,7 +3,7 @@
  * Struct fields that are zero are left out.
  */
 #include "types.h"
-#include "data/data_118B48.h"
+#include "data/enemy_data.h"
 
 const struct StolasPreviewAnimation sStolasPreviewAnimation = { .stepCount = 1, .type = 1, .duration = 120 };
 

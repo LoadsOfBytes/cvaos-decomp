@@ -27,8 +27,8 @@
 #include "obj_gfx.h"
 #include "obj_palette.h"
 #include "palette.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "entity_hit.h"
 #include "boss_defeat.h"
 #include "constants/songs.h"
@@ -705,7 +705,6 @@ s32 BaloreHand_SteerToPoint(struct EwramData_EntityData *entity, const struct Ba
         dx = -dx;
         angle = -angle;
     }
-    /* separate s16 offsets and u16 results decide the register allocation */
     x = dx + entity->ext.baloreHand.homeX;
     y = dy + entity->ext.baloreHand.homeY;
     Angle_TurnTowards((u16 *)&entity->ext.baloreHand.armAngle, p->turnStep, angle);
@@ -1760,9 +1759,7 @@ s32 Balore_UpdateDeath(struct EwramData_EntityData *entity)
     return 0;
 }
 
-/* Balore initialization, including persistent-state and frozen-state paths.
- * Without them the function matches only with -fno-cse-skip-blocks, which
- * changes other functions of this file. */
+/* Balore initialization, including persistent-state and frozen-state paths. */
 void EnemyBaloreCreate(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *part;
@@ -1837,7 +1834,7 @@ void EnemyBaloreUpdate(struct EwramData_EntityData *entity)
         break;
     }
     entity->ext.balore.flags &= ~BALORE_FLAG_HIT;
-    if (entity->state != BALORE_STATE_DEATH && Entity_IsInRect(entity, -8, 0, 0x100, 0xB0))
+    if (entity->state != BALORE_STATE_DEATH && Entity_IsInRect(entity, -8, 0, 256, 176))
         Hit_CheckWithPlayer(&result, entity);
     Anim_StartIndexed(entity, sBaloreEyeAnimOffsets[(s8)entity->ext.balore.eyeAnim], 2, 0);
     Anim_Update(entity);
@@ -2289,7 +2286,6 @@ void Balore_CreateIntro(struct EwramData_EntityData *entity)
     Anim_Update(entity);
     entity->spriteLayer = 0x14;
     entity->hidden = 1;
-    /* the index starts before the X pointer is taken (register order) */
     i = 0;
     x = &entity->posX.part16.integer;
     for (offset = -0x80; i < 32; offset += 8, i++)

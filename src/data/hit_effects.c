@@ -6,7 +6,8 @@
  * Tables that lie next to each other in the ROM share one file (link order).
  */
 #include "types.h"
-#include "data/data_4F1444.h"
+#include "data/engine_data.h"
+#include "data/menu_data.h"
 
 u8 sTextWindowScrollOffsets[] = {
     1, 7, 1, 7, 1, 7, 1, 7, 1, 7, 1, 7, 1, 7, 1, 7,

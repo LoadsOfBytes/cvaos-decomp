@@ -16,8 +16,7 @@
 #include "obj_gfx.h"
 #include "obj_palette.h"
 #include "palette.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/graphics.h"
 #include "damage_numbers.h"
 #include "hitbox.h"
 #include "constants/songs.h"
@@ -198,9 +197,7 @@ void EnemyGiantGhostCreate(struct EwramData_EntityData *entity)
 /* Flying enemy that circles the player: approach / coast / brake, and after
  * being hit (hitPlayer) the same three phases away from the player. */
 
-/* Aim the velocity at a point 0x30 px above the player.  `px` must be a
- * block-local variable: it lives inside one basic block, so local-alloc
- * gives it r4 before the entity pointer is allocated (entity ends up in r5). */
+/* Aim the velocity at a point 0x30 px above the player. */
 #define AIM_AT_PLAYER(e)                                                                         \
     do {                                                                                         \
         s32 px = Target_GetX(e);                                                                \

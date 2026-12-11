@@ -18,7 +18,8 @@
 #include "soul_pickup.h"
 #include "text12.h"
 #include "shop.h"
-#include "data/data_4F1444.h"
+#include "data/engine_data.h"
+#include "data/menu_data.h"
 #include "constants/item_categories.h"
 #include "constants/songs.h"
 
@@ -241,8 +242,7 @@ static inline u8 ShopItemAt(u8 *items, s32 row)
     return items[row];
 }
 
-/* Name index of a stock entry. A macro: the read has to be in every arm
- * (only the final load is shared by cross-jumping). */
+/* Name index of a stock entry (a macro: the read is repeated in every arm). */
 #define SHOP_ENTRY_NAME(name, entry) \
     switch ((entry)->type) \
     { \
@@ -641,8 +641,7 @@ void Shop_ShowConfirmWindow(void)
     }
 }
 
-/* Shop menu page setup (Shop_OpenList). The flag loop has its own index
- * (j) so it stays in a caller-saved register. */
+/* Shop menu page setup (Shop_OpenList). */
 
 static inline u8 ShopMode(struct GameState *s) { return s->shopId; }
 static inline u8 *ShopFlags(struct GameState *s) { return s->shopRowQuantities; }

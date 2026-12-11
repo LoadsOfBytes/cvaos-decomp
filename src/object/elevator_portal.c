@@ -21,9 +21,9 @@
 #include "palette.h"
 #include "soul_pickup.h"
 #include "effects.h"
-#include "data/data_0E5364.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/graphics.h"
+#include "data/object_data.h"
+#include "data/rooms.h"
 #include "structs/entity_template.h"
 #include "math_inline.h"
 #include "music.h"
@@ -477,8 +477,7 @@ void ElevatorCreate(struct EwramData_EntityData *entity)
     }
 }
 
-/* Elevator movement and floor input. The r0 timer locals retain the original
- * load/copy sequence; case 1 keeps its zero copy across the sound call. */
+/* Elevator movement and floor input. */
 
 static inline s32 AddBgY(s32 v)
 {
@@ -735,7 +734,7 @@ void BreakableCoinContainerDebris_Update(struct EwramData_EntityData *entity)
         else
             PlaySong(0x159);
     }
-    else if (Entity_IsInRect(entity, -0x20, -0x20, 0x130, 0xE0))
+    else if (Entity_IsInRect(entity, -32, -32, 304, 224))
     {
         return;
     }
@@ -821,7 +820,7 @@ void BreakableCoinContainerUpdate(struct EwramData_EntityData *entity)
     hit = Hit_CheckWithPlayer(&result, entity);
     x = (s16)entity->posX.part16.integer;
     y = (s16)entity->posY.part16.integer - 8;
-    if (!Entity_IsInRect(entity, -0x20, -0x20, 0x130, 0xE0))
+    if (!Entity_IsInRect(entity, -32, -32, 304, 224))
     {
         entity->hidden = 1;
         return;

@@ -3,7 +3,7 @@
  * Struct fields that are zero are left out.
  */
 #include "types.h"
-#include "data/data_0E0B68.h"
+#include "data/player_data.h"
 
 const u8 sRedSoulCastAnims[][2] = {
     {

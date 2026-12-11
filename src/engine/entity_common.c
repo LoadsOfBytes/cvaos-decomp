@@ -20,7 +20,8 @@
 #include "math_anim.h"
 #include "obj_gfx.h"
 #include "effects.h"
-#include "data/data_118B48.h"
+#include "data/engine_data.h"
+#include "data/graphics.h"
 #include "math_inline.h"
 #include "hitbox.h"
 #include "damage_numbers.h"
@@ -426,9 +427,9 @@ s32 Enemy_PreUpdate(struct EwramData_EntityData *entity)
         Entity_HideAboveY(entity, -16);
     if (entity->enemyFlags & ENEMY_FLAG_DEFEATED)
         return 0;
-    if (Entity_IsInRect(entity, -128, -64, 496, 288))
+    if (Entity_IsInActiveArea(entity))
     {
-        if (Entity_IsInRect(entity, -16, 0, 272, 176))
+        if (Entity_IsNearScreen(entity))
             Player_TrackEntity(entity);
         if (!Enemy_IsStunned(entity))
             return 0;
@@ -784,8 +785,8 @@ void Entity_ApplyFlipToRect32(struct EwramData_EntityData *entity, struct FlipRe
 }
 
 /**
- * @brief Apply flip adjustments to a packed SpriteBox; preserve the original
- * vertical write into height rather than y.
+ * @brief Apply flip adjustments to a packed SpriteBox; the vertical
+ * adjustment is written into height rather than y.
  */
 void Entity_ApplyFlipToSpriteBox(struct EwramData_EntityData *entity, struct SpriteBox *box)
 {
@@ -1794,7 +1795,7 @@ void Enemy_CheckHitPlayer(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
 
-    if (!(entity->enemyFlags & ENEMY_FLAG_DEFEATED) && Entity_IsInRect(entity, -0x10, 0, 0x110, 0xB0))
+    if (!(entity->enemyFlags & ENEMY_FLAG_DEFEATED) && Entity_IsNearScreen(entity))
         Hit_CheckWithPlayer(&result, entity);
 }
 
@@ -2011,8 +2012,7 @@ void HitEffect_Spawn(u16 x, u16 y, u16 type)
     }
 }
 
-/* Same as HitEffect_Spawn with signed coordinates; inlined into HitEffect_SpawnAtContact
- * (the u16 parameters of HitEffect_Spawn would give ldrh instead of ldrsh). */
+/* Same as HitEffect_Spawn, but with signed coordinates; inlined into HitEffect_SpawnAtContact. */
 static inline void SpawnHitEffect(s16 x, s16 y, u16 type)
 {
     struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HitEffect_Update);

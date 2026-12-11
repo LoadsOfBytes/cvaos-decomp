@@ -3,7 +3,7 @@
  * Struct fields that are zero are left out.
  */
 #include "types.h"
-#include "data/data_118B48.h"
+#include "data/engine_data.h"
 
 const s8 sEntityVisibilityPattern[40] = {
     0, 1, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0,

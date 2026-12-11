@@ -15,8 +15,8 @@
 #include "hitbox.h"
 #include "oam.h"
 #include "obj_gfx.h"
-#include "data/data_0E5364.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
+#include "data/object_data.h"
 #include "entity_motion.h"
 #include "bg_and_collision.h"
 #include "constants/hit_flags.h"
@@ -207,7 +207,7 @@ void RollerVariant0_Update(struct EwramData_EntityData *entity)
         break;
     case ROLLER0_STATE_BREAK: {
         struct BgLayerState *bg;
-        if (Entity_IsInRect(entity, -16, 0, 0x110, 0xB0)) {
+        if (Entity_IsNearScreen(entity)) {
             Roller_SpawnDebris(entity);
             PlaySong(0xAC);
         }
@@ -500,7 +500,7 @@ void RollerVariant2_Update(struct EwramData_EntityData *entity)
     struct BgLayerState *bg;
     s32 speed;
 
-    if (Entity_IsInRect(entity, -0x80, -0x40, 0x1F0, 0x120) != 0)
+    if (Entity_IsInActiveArea(entity) != 0)
     {
         Player_QueueEntity(entity, 3);
         if (gEwramData->playerState.standingPlatform == entity)

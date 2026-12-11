@@ -41,7 +41,7 @@
 #include "shop_update.h"
 #include "soul_pickup.h"
 #include "warp_room.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
 #include "structs/entity_template.h"
 #include "menu_common.h"
 #include "constants/game_flags.h"

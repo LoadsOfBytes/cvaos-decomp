@@ -3,7 +3,7 @@
  * that are zero are left out).
  */
 #include "types.h"
-#include "data/data_4F1444.h"
+#include "data/object_data.h"
 
 const u8 sBreakablePropDrops[][4] = {
     [0] = { 0, 0, 0, 0 },

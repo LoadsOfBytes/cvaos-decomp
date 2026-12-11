@@ -6,7 +6,7 @@
  * Tables that lie next to each other in the ROM share one file (link order).
  */
 #include "types.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
 #include "constants/room_entities.h"
 
 const s16 sBelmontMoveProfile[] = {

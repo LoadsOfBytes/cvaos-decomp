@@ -19,9 +19,8 @@
 #include "soul_menu.h"
 #include "text12.h"
 #include "bestiary_cursor.h"
-#include "data/data_4F1444.h"
-#include "data/data_0E5364.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
+#include "data/menu_data.h"
 #include "gba/memory.h"
 #include "constants/songs.h"
 
@@ -361,9 +360,6 @@ s32 SaveMenu_Update(struct EwramData_EntityData *page)
 /**
  * @brief 4BF8C | Open the button configuration menu: find the choice index
  * of each of the four bindings, draw the frame and help text.
- * Matching notes: do-while loops with `next = i + 1` computed early; the
- * loop-invariant bases (bindings, choices) are computed in the outer body
- * so loop.c hoists them after `i = 0`; the second loop reuses `j`.
  */
 void ButtonConfigMenu_Open(struct EwramData_EntityData *menu)
 {
@@ -430,11 +426,8 @@ struct Settings
  * assignments (sButtonConfigButtons[choice]) and reject duplicates with an
  * error message (start keeps the page open), up/down moves the cursor, right/A
  * (0x11) and left cycle the button of the selected action, select (4) restores
- * the defaults. Redraws the page and closes it after a valid confirm. Matching
- * notes: do-while confirm loop (loop-weighted refs make the "used" mask a
- * caller-saved pseudo), the duplicate-error block placed in the final else
- * after `if (0)`, defaults copied as `*(u8 *)(i + t)`.  @return -1 when the
- * page is left, 0 otherwise
+ * the defaults. Redraws the page and closes it after a valid confirm.
+ * @return -1 when the page is left, 0 otherwise
  */
 s32 ButtonConfigMenu_Update(struct EwramData_EntityData *page)
 {

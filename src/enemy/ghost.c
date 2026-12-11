@@ -16,11 +16,12 @@
 #include "math_anim.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
 #include "entity_inline.h"
 #include "math_inline.h"
 #include "damage_numbers.h"
 #include "entity_hit.h"
+#include "entity_motion.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 
@@ -60,7 +61,7 @@ void EnemyGhostUpdate(struct EwramData_EntityData *entity)
         if (entity->state != GHOST_STATE_FRAGMENT_DEATH)
         {
             if (EntityIsOutsideScreen(entity, 4)) return;
-            if (Entity_IsInRect(entity, -16, 0, 272, 176)) Player_TrackEntity(entity);
+            if (Entity_IsNearScreen(entity)) Player_TrackEntity(entity);
         }
         if (EntityIsOutsideScreen(entity, 4))
         {

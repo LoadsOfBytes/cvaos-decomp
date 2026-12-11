@@ -3,7 +3,7 @@
  * Struct fields that are zero are left out.
  */
 #include "types.h"
-#include "data/data_4F0B18.h"
+#include "data/player_data.h"
 
 const s16 sJuliusHolyWaterFlameWalkProfile[] = {
     /* sample count, top, bottom, half width, samples */

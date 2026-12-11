@@ -19,9 +19,8 @@
 #include "oam.h"
 #include "obj_gfx.h"
 #include "effects.h"
-#include "data/data_0E5364.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/graphics.h"
+#include "data/object_data.h"
 #include "entity_hit.h"
 #include "bg_and_collision.h"
 #include "constants/hit_flags.h"
@@ -817,7 +816,7 @@ void BreakablePropPiece_Update(struct EwramData_EntityData *entity)
         else
             PlaySong(0x159);
     }
-    else if (Entity_IsInRect(entity, -0x20, -0x20, 0x130, 0xE0))
+    else if (Entity_IsInRect(entity, -32, -32, 304, 224))
     {
         return;
     }
@@ -907,7 +906,7 @@ void BreakablePropCreate(struct EwramData_EntityData *entity)
 void BreakablePropUpdate(struct EwramData_EntityData *entity)
 {
     const u8 *entry;
-    if (!Entity_IsInRect(entity, -0x20, -0x20, 0x130, 0x120))
+    if (!Entity_IsInRect(entity, -32, -32, 304, 288))
     {
         entity->hidden = 1;
         return;
@@ -974,7 +973,7 @@ void CandleUpdate(struct EwramData_EntityData *entity)
 {
     s32 x;
     s32 y;
-    if (!Entity_IsInRect(entity, -0x10, -0x10, 0x110, 0xC0))
+    if (!Entity_IsInRect(entity, -16, -16, 272, 192))
         entity->hidden = 1;
     else
     {

@@ -23,9 +23,8 @@
 #include "palette.h"
 #include "soul_menu.h"
 #include "text12.h"
-#include "data/data_4F0B18.h"
-#include "data/data_0E5364.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
+#include "data/player_data.h"
 #include "entity_inline.h"
 
 u32 sSoulTypeCounts[4] = {
@@ -100,11 +99,7 @@ s16 SoulTrade_BuildSoulList(s32 soulType)
 }
 
 /* One cursor helper for all three moves; it negates its own parameter in the
- * backward branch (the parameter copy is r4, -delta goes to the same register).
- * The positive branch walks an explicit byte pointer. The slot read after the
- * move goes through SlotAt() so the 0x143F4 offset is folded into the add
- * (reloaded from the pool) instead of being CSE'd into a register shared with
- * the next loop. */
+ * backward branch and walks an explicit byte pointer in the forward one. */
 static inline u8 SlotAt(s32 i)
 {
     return i[gEwramData->entityScratchBuffer];

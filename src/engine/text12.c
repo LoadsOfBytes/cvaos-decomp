@@ -4,8 +4,7 @@
 #include "structs/render_slots.h"
 #include "gba.h"
 #include "text12.h"
-#include "data/data_4F1444.h"
-#include "data/data_0E1CD0.h"
+#include "data/engine_data.h"
 
 extern s32 gTextGlyphRows[];
 extern u32 sTextEntries[];

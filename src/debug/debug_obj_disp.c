@@ -15,7 +15,7 @@
 #include "math_anim.h"
 #include "obj_gfx.h"
 #include "palette.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
 #include "constants/entity_states.h"
 
 static struct DebugObjTestState sDebugObjTestState;

@@ -21,8 +21,8 @@
 #include "obj_gfx.h"
 #include "obj_palette.h"
 #include "effects.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "sound.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
@@ -180,8 +180,6 @@ s32 DiscArmorRing_Aim(struct EwramData_EntityData *disc, struct EwramData_Entity
 
     if (disc != NULL)
     {
-        /* X via the inline helper, Y via the macro: this mix gives the
-         * original register allocation. */
         disc->ext.discArmorRing.angle = ArcTan2(PixelDelta(entity->posX.part16.integer, owner->ext.discArmorHand.x),
                                            entity->posY.part16.integer - INT_TOWARD_ZERO(owner->ext.discArmorHand.y));
         dx = (entity->posX.whole - (s32)owner->ext.discArmorHand.x) >> 16;

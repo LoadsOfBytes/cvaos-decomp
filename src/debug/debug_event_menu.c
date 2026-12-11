@@ -10,6 +10,7 @@
 
 #include "data/interrupt_table.h"
 #include "data/debug_font.h"
+#include "data/rooms.h"
 
 #include "structs/agb_sram.h"
 #include "structs/ewram.h"
@@ -19,7 +20,6 @@
 #include "menu_common.h"
 #include "player_soma.h"
 #include "main_menu.h"
-#include "data/data_4F1444.h"
 #include "constants/game_flags.h"
 extern int sprintf(char *, const char *, ...);
 

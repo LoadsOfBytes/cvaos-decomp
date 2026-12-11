@@ -18,8 +18,7 @@
 #include "obj_gfx.h"
 #include "palette.h"
 #include "in_game.h"
-#include "data/data_0E5364.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
 
 u16 sAreaSongs[] = {
     2, 8, 7, 5, 6, 9, 1, 3, 10, 4, 11, 12, 12

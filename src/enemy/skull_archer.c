@@ -12,7 +12,7 @@
 #include "obj_gfx.h"
 #include "obj_palette.h"
 #include "waiter_skeleton.h"
-#include "data/data_118B48.h"
+#include "data/graphics.h"
 
 void SkullArcher_OnHit(struct EwramData_EntityData *, struct EwramData_EntityData *, u16 *);
 

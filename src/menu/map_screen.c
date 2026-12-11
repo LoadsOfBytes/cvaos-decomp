@@ -26,7 +26,8 @@
 #include "palette.h"
 #include "palette_state.h"
 #include "in_game.h"
-#include "data/data_0E5364.h"
+#include "data/castle_map.h"
+#include "data/graphics.h"
 
 static inline u16* MapScreen_GetCellTileAddress(s32 tile, s32 x, s32 y)
 {

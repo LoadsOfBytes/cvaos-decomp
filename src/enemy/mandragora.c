@@ -12,9 +12,10 @@
 #include "obj_gfx.h"
 #include "obj_palette.h"
 #include "palette.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "hitbox.h"
+#include "entity_motion.h"
 #include "constants/songs.h"
 
 void Mandragora_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
@@ -586,7 +587,7 @@ void MandragoraDeathPart_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *parent = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
 
-    if (!Entity_IsInRect(entity, -0x80, -0x40, 0x1F0, 0x120) || (u8)--entity->timer == 0xFF
+    if (!Entity_IsInActiveArea(entity) || (u8)--entity->timer == 0xFF
         || entity->posY.part16.integer > 0xAA)
     {
         parent->ext.mandragoraDeath.parts--;

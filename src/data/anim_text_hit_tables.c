@@ -6,7 +6,7 @@
  * Tables that lie next to each other in the ROM share one file (link order).
  */
 #include "types.h"
-#include "data/data_0E1CD0.h"
+#include "data/engine_data.h"
 
 void Anim_StepList();
 void Anim_StepInline();

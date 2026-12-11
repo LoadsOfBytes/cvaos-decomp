@@ -17,7 +17,8 @@
 #include "oam.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "damage_numbers.h"
 #include "entity_hit.h"
 #include "enemy_common.h"
@@ -570,7 +571,6 @@ void TritonSpear_Update(struct EwramData_EntityData *spear)
             box.height = 6;
             HitBox_SetAttack(spear, &box);
         }
-        /* Reuse angle here: a separate expression changes agbcc register allocation. */
         angle = spear->ext.tritonSpear.angle - 0xC000;
         ObjAffine_SetBiased(angle, 0x10000, 0x10000, spear->flipX, spear->flipY, spear->affineIndex);
         if (spear->state == TRITON_SPEAR_STATE_ACTIVE)

@@ -21,14 +21,15 @@
 #include "obj_gfx.h"
 #include "palette.h"
 #include "pickup.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/engine_data.h"
+#include "data/graphics.h"
 #include "entity_hit.h"
 #include "bg_and_collision.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 #include "constants/entity_states.h"
 #include "sprite_slot.h"
+#include "entity_motion.h"
 
 void Effect_DrawAtOffsetPair(struct EwramData_EntityData *);
 void Effect_DrawPlayerFlash(struct EwramData_EntityData *entity);
@@ -703,7 +704,7 @@ void Effect_UpdateBoundedParticle(struct EwramData_EntityData *entity)
     entity->velX.whole += entity->accelX.whole;
     entity->posY.whole += entity->velY.whole;
     entity->velY.whole += entity->accelY.whole;
-    if (Entity_IsInRect(entity, -0x10, 0, 0x110, 0xB0) == 0)
+    if (Entity_IsNearScreen(entity) == 0)
         entity->deleteRequested = 1;
     if (entity->timer != 0 && --entity->timer == 0)
         entity->deleteRequested = 1;
@@ -785,7 +786,7 @@ void Effect_UpdateDelayedParticle(struct EwramData_EntityData *entity)
  */
 void PickupSource_Update(struct EwramData_EntityData *entity)
 {
-    if (Entity_IsInRect(entity, -0x10, -0x10, 0x110, 0xC0) == 0)
+    if (Entity_IsInRect(entity, -16, -16, 272, 192) == 0)
     {
         entity->hidden = 1;
         return;

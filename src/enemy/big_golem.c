@@ -19,13 +19,14 @@
 #include "oam.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "math_inline.h"
 #include "damage_numbers.h"
 #include "music.h"
 #include "entity_hit.h"
 #include "hit_shared_history.h"
+#include "entity_motion.h"
 #include "constants/songs.h"
 #include "constants/hit_flags.h"
 #include "constants/entity_states.h"
@@ -139,7 +140,7 @@ void EnemyBigGolemUpdate(struct EwramData_EntityData *entity)
 
     if (entity->state != BIG_GOLEM_STATE_DEATH)
     {
-        if (Entity_IsInRect(entity, -16, 0, 272, 176))
+        if (Entity_IsNearScreen(entity))
             Player_TrackEntity(entity);
         if (entity->state != BIG_GOLEM_STATE_DEATH)
             Enemy_UpdateHitFlash(entity);
@@ -519,7 +520,7 @@ void EnemyBigGolemCreate(struct EwramData_EntityData *entity)
  */
 void BigGolem_UpdateWalk(struct EwramData_EntityData *entity)
 {
-    s32 dx, dx2; /* dust offsets; dx is also the wall probe offset. Declared before bg: dx2 gets the lower spill slot. */
+    s32 dx, dx2; /* dust offsets; dx is also the wall probe offset */
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     s8 orderA[14];
     s8 orderB[14];

@@ -21,8 +21,8 @@
 #include "oam.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
-#include "data/data_118B48.h"
-#include "data/data_4F1444.h"
+#include "data/enemy_data.h"
+#include "data/graphics.h"
 #include "math_inline.h"
 #include "damage_numbers.h"
 #include "entity_hit.h"
@@ -85,7 +85,7 @@ void EnemyGreatArmorUpdate(struct EwramData_EntityData *entity)
     if (entity->state != GREAT_ARMOR_STATE_DEATH)
     {
         if (EntityIsOutsideScreen(entity, 6)) return;
-        if (Entity_IsInRect(entity, -16, 0, 272, 176)) Player_TrackEntity(entity);
+        if (Entity_IsNearScreen(entity)) Player_TrackEntity(entity);
         if (entity->state != GREAT_ARMOR_STATE_DEATH) Enemy_UpdateHitFlash(entity);
     }
     if (!Entity_IsTimeStopped(entity) || entity->state == GREAT_ARMOR_STATE_DEATH)
@@ -1191,7 +1191,6 @@ void GreatArmorPart_Update(struct EwramData_EntityData *entity)
             {
                 x = parts[entity->ext.jointPart.anchor].offsetX;
                 x -= parts[entity->ext.jointPart.index].offsetX;
-                /* Keep both coordinate loads separate for matching agbcc allocation. */
                 y = parts[entity->ext.jointPart.anchor].offsetY;
                 y -= parts[entity->ext.jointPart.index].offsetY;
                 entity->velX.whole = ArcTan2(Q16_TO_INT(x), Q16_TO_INT(y)) - 0x4000;

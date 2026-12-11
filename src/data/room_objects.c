@@ -7,7 +7,7 @@
  */
 #include "types.h"
 #include "anim_script_data.h"
-#include "data/data_0E5364.h"
+#include "data/object_data.h"
 #include "structs/ewram.h"
 
 void Roller_CeilingCorrection();

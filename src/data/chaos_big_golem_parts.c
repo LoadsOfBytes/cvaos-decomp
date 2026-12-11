@@ -6,7 +6,7 @@
  * Tables that lie next to each other in the ROM share one file (link order).
  */
 #include "types.h"
-#include "data/data_118B48.h"
+#include "data/enemy_data.h"
 
 const struct ChaosAngleFrames sChaos2ShotAngleFrames = {
     .entries = {

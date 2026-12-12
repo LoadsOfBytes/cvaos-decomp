@@ -170,6 +170,7 @@ s32 Slime_UpdateSurfaceSupport(struct EwramData_EntityData *entity, u16 step)
     u16 normalX;
     u16 normalY;
     s32 height;
+    s32 support;
     s32 centerX;
     s32 centerY;
     s32 tangentX;
@@ -221,9 +222,17 @@ s32 Slime_UpdateSurfaceSupport(struct EwramData_EntityData *entity, u16 step)
         GetEntityRoomXPositionInteger(entity);
         GetEntityRoomYPositionInteger(entity);
         height = Slime_GetFloorCorrection(entity->ext.slime.frontSupportX, entity->ext.slime.frontSupportY + 6);
-        if (height != 0) entity->ext.slime.frontSupportY = (u32)((height + (u16)entity->ext.slime.frontSupportY) << 16) >> 16;
+        if (height != 0)
+        {
+            support = height + (u16)entity->ext.slime.frontSupportY;
+            entity->ext.slime.frontSupportY = support;
+        }
         height = Slime_GetFloorCorrection(entity->ext.slime.backSupportX, entity->ext.slime.backSupportY + 6);
-        if (height != 0) entity->ext.slime.backSupportY = (u32)((height + (u16)entity->ext.slime.backSupportY) << 16) >> 16;
+        if (height != 0)
+        {
+            support = height + (u16)entity->ext.slime.backSupportY;
+            entity->ext.slime.backSupportY = support;
+        }
         break;
     case 2:
         {
@@ -239,9 +248,17 @@ s32 Slime_UpdateSurfaceSupport(struct EwramData_EntityData *entity, u16 step)
         GetEntityRoomXPositionInteger(entity);
         GetEntityRoomYPositionInteger(entity);
         height = (s16)Collision_GetPushDown(entity->ext.slime.frontSupportX, entity->ext.slime.frontSupportY - 6);
-        if (height != 0) entity->ext.slime.frontSupportY = (u32)((height + (u16)entity->ext.slime.frontSupportY) << 16) >> 16;
+        if (height != 0)
+        {
+            support = height + (u16)entity->ext.slime.frontSupportY;
+            entity->ext.slime.frontSupportY = support;
+        }
         height = (s16)Collision_GetPushDown(entity->ext.slime.backSupportX, entity->ext.slime.backSupportY - 6);
-        if (height != 0) entity->ext.slime.backSupportY = (u32)((height + (u16)entity->ext.slime.backSupportY) << 16) >> 16;
+        if (height != 0)
+        {
+            support = height + (u16)entity->ext.slime.backSupportY;
+            entity->ext.slime.backSupportY = support;
+        }
         break;
     case 1:
         {
@@ -257,9 +274,17 @@ s32 Slime_UpdateSurfaceSupport(struct EwramData_EntityData *entity, u16 step)
         GetEntityRoomXPositionInteger(entity);
         GetEntityRoomYPositionInteger(entity);
         height = (s16)Collision_GetPushLeft(entity->ext.slime.frontSupportX + 6, entity->ext.slime.frontSupportY);
-        if (height != 0) entity->ext.slime.frontSupportX = (u32)((height + (u16)entity->ext.slime.frontSupportX) << 16) >> 16;
+        if (height != 0)
+        {
+            support = height + (u16)entity->ext.slime.frontSupportX;
+            entity->ext.slime.frontSupportX = support;
+        }
         height = (s16)Collision_GetPushLeft(entity->ext.slime.backSupportX + 6, entity->ext.slime.backSupportY);
-        if (height != 0) entity->ext.slime.backSupportX = (u32)((height + (u16)entity->ext.slime.backSupportX) << 16) >> 16;
+        if (height != 0)
+        {
+            support = height + (u16)entity->ext.slime.backSupportX;
+            entity->ext.slime.backSupportX = support;
+        }
         break;
     case 3:
         {
@@ -275,9 +300,17 @@ s32 Slime_UpdateSurfaceSupport(struct EwramData_EntityData *entity, u16 step)
         GetEntityRoomXPositionInteger(entity);
         GetEntityRoomYPositionInteger(entity);
         height = (s16)Collision_GetPushRight(entity->ext.slime.frontSupportX - 6, entity->ext.slime.frontSupportY);
-        if (height != 0) entity->ext.slime.frontSupportX = (u32)((height + (u16)entity->ext.slime.frontSupportX) << 16) >> 16;
+        if (height != 0)
+        {
+            support = height + (u16)entity->ext.slime.frontSupportX;
+            entity->ext.slime.frontSupportX = support;
+        }
         height = (s16)Collision_GetPushRight(entity->ext.slime.backSupportX - 6, entity->ext.slime.backSupportY);
-        if (height != 0) entity->ext.slime.backSupportX = (u32)((height + (u16)entity->ext.slime.backSupportX) << 16) >> 16;
+        if (height != 0)
+        {
+            support = height + (u16)entity->ext.slime.backSupportX;
+            entity->ext.slime.backSupportX = support;
+        }
         break;
     }
     if (entity->ext.slime.speed > 0)
@@ -408,8 +441,14 @@ void Slime_UpdateCrawl(struct EwramData_EntityData *entity)
     angle = sSlimeSurfaceTurnTargets[entity->stage] - 0x4000;
     normalX = SLIME_FIXED_INTEGER(3 * Cos((s16)angle));
     normalY = SLIME_FIXED_INTEGER(3 * Sin((s16)angle));
-    dx = (u32)(((s16)dx + (s16)normalX) << 16) >> 16;
-    dy = (u32)(((s16)dy + (s16)normalY) << 16) >> 16;
+    {
+        s32 sum = (s16)dx + (s16)normalX;
+        dx = sum;
+    }
+    {
+        s32 sum = (s16)dy + (s16)normalY;
+        dy = sum;
+    }
     lostGround = Slime_UpdateSurfaceSupport(entity, 0x100);
     switch (entity->stage)
     {

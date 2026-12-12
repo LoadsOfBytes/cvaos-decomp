@@ -165,7 +165,7 @@ s32 MultiSioSyncRecvDataCheck(struct LinkFrameSlot *recv)
     u16 *packet;
     u32 j;
     s32 ready;
-    vu32 stackPad = 0; // Necessary to match
+    vu32 stackPad = 0; // unused volatile local of the SDK sample (recvCheck in the sa2 decomp)
 
     WRITE_16(REG_IME, 0);
     packet = sMultiSioSyncState.receiveReadBuffer;

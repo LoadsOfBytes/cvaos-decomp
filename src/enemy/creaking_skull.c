@@ -630,7 +630,7 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
 #define SMASH_DEBRIS(BX)\
     for (i = 0; i <= 2; i++)\
     {\
-        s32 bx, vx, vy, rvx, rvy;\
+        s32 vx, vy, rvx, rvy;\
 \
         if (entity->flipX)\
         {\
@@ -780,7 +780,7 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
     s32 i;
     s32 step;
     s32 vx, vy;
-    register s32 bx asm("r9"); /* FAKEMATCH: pinned register */
+    s32 bx;
     s32 by;
 
     memcpy(swingTimes, sCreakingSkullSwingTimes, sizeof(swingTimes));

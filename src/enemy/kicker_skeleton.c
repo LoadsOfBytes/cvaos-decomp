@@ -112,7 +112,7 @@ void KickerSkeleton_UpdateKick(struct EwramData_EntityData *entity)
             value *= speed;
             entity->ext.kickerSkeleton.speed = __divsi3(value, 32);
         }
-        if ((s32)entity->ext.kickerSkeleton.speed <= 0x7FFF)
+        if (entity->ext.kickerSkeleton.speed <= 0x7FFF)
         {
             Anim_StartIndexed(entity, 0, 0, 1);
             entity->state = KICKER_SKELETON_STATE_IDLE;
@@ -122,7 +122,7 @@ void KickerSkeleton_UpdateKick(struct EwramData_EntityData *entity)
         }
         if (!(flags & 8)) break;
         if (flags & 3) entity->ext.kickerSkeleton.speed = 0;
-        if ((s32)entity->ext.kickerSkeleton.speed <= 0xBFFF) break;
+        if (entity->ext.kickerSkeleton.speed <= 0xBFFF) break;
         timer = entity->timer + 1;
         entity->timer = timer;
         if (timer & 3) break;

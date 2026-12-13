@@ -379,7 +379,7 @@ void WormSegment_Update(struct EwramData_EntityData *entity)
             angle = ANGLE_180;
         if (owner->ext.worm.variant != 0)
         {
-            amp = ABS(Sin((u16)entity->ext.worm.wavePhase) * 0x6000 / 0x10000);
+            amp = ABS(Sin(entity->ext.worm.wavePhase) * 0x6000 / 0x10000);
             entity->ext.worm.wavePhase += 0x200;
         }
         ObjAffine_Set((u16)EntityAngleTo(entity, target) + angle, 0x10000, amp + 0x10000, entity->flipX, 0, entity->affineIndex);
@@ -389,7 +389,7 @@ void WormSegment_Update(struct EwramData_EntityData *entity)
     {
         if (owner->ext.worm.variant != 0)
         {
-            amp = ABS(Sin((u16)entity->ext.worm.wavePhase) * 0x6000 / 0x10000);
+            amp = ABS(Sin(entity->ext.worm.wavePhase) * 0x6000 / 0x10000);
             entity->ext.worm.wavePhase += 0x200;
         }
         ObjAffine_Set((u16)EntityAngleTo(entity, target) + angle, 0x10000, amp + 0x10000, entity->flipX, 0, entity->affineIndex);

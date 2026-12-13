@@ -130,7 +130,7 @@ void KyomaDemon_UpdateLurk(struct EwramData_EntityData *entity)
         entity->posY.whole = ew->playerState.player->posY.whole;
         ppx = &entity->posX.part16.integer;
         px = *ppx + (s16)bg->xPos.part16.integer;
-        x = (s16)entity->ext.kyomaDemon.homeX;
+        x = entity->ext.kyomaDemon.homeX;
         if (px < x - 0x20 || px > x + 0x20)
         {
             entity->hidden = 1;
@@ -147,7 +147,7 @@ void KyomaDemon_UpdateLurk(struct EwramData_EntityData *entity)
         {
             entity->ext.kyomaDemon.lurkTimer = RandomNumberGenerator() % 64 + 64;
             px = *ppx + (s16)bg->xPos.part16.integer;
-            x = (s16)entity->ext.kyomaDemon.homeX;
+            x = entity->ext.kyomaDemon.homeX;
             if (px > x - 10 && px < x + 10)
             {
                 entity->state = one;
@@ -178,7 +178,7 @@ void KyomaDemon_UpdateLurk(struct EwramData_EntityData *entity)
         entity->posX.whole = ew->playerState.player->posX.whole + 0x100000;
         entity->posY.whole = ew->playerState.player->posY.whole;
         px = (s16)entity->posX.part16.integer + (s16)bg->xPos.part16.integer;
-        x = (s16)entity->ext.kyomaDemon.homeX;
+        x = entity->ext.kyomaDemon.homeX;
         if (px < x - 0x20 || px > x + 0x20)
             entity->hidden = 1;
         else

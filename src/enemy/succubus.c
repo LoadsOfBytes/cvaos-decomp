@@ -78,7 +78,7 @@ void EnemySuccubusUpdate(struct EwramData_EntityData *entity)
         entity->hidden = 0;
     if (Enemy_IsStunned(entity))
     {
-        if (entity->state != SUCCUBUS_STATE_FRAGMENT_DEATH && (s8)entity->ext.succubus.holding == 0)
+        if (entity->state != SUCCUBUS_STATE_FRAGMENT_DEATH && entity->ext.succubus.holding == 0)
             Hit_CheckWithPlayer(&result, entity);
         return;
     }
@@ -100,7 +100,7 @@ void EnemySuccubusUpdate(struct EwramData_EntityData *entity)
     Anim_Update(entity);
     if (previous != entity->animFrame)
         Entity_UpdateBoxes(entity);
-    if (entity->state != SUCCUBUS_STATE_FRAGMENT_DEATH && (s8)entity->ext.succubus.holding == 0)
+    if (entity->state != SUCCUBUS_STATE_FRAGMENT_DEATH && entity->ext.succubus.holding == 0)
         Hit_CheckWithPlayer(&result, entity);
 }
 

@@ -573,7 +573,7 @@ void GladiatorSpinner_Update(struct EwramData_EntityData *entity)
             entity->ext.gladiatorSpinner.angle = entity->ext.gladiatorSpinner.angle - entity->ext.gladiatorSpinner.spin;
         if ((u16)entity->ext.gladiatorSpinner.spin < 0x800)
             entity->ext.gladiatorSpinner.spin += 0x18;
-        ObjAffine_Set((u16)entity->ext.gladiatorSpinner.angle, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
+        ObjAffine_Set(entity->ext.gladiatorSpinner.angle, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
         if (owner->animScriptIndex == 0xC)
         {
             entity->hidden = 0;
@@ -606,7 +606,7 @@ void GladiatorSpinner_Update(struct EwramData_EntityData *entity)
         entity->ext.gladiatorSpinner.angle += entity->ext.gladiatorSpinner.spin;
     else
         entity->ext.gladiatorSpinner.angle = entity->ext.gladiatorSpinner.angle - entity->ext.gladiatorSpinner.spin;
-    ObjAffine_Set((u16)entity->ext.gladiatorSpinner.angle, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
+    ObjAffine_Set(entity->ext.gladiatorSpinner.angle, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
     entity->hidden = Entity_GetVisibilityPattern(entity->timer);
     if ((s8)--entity->timer <= 0)
     {
@@ -671,7 +671,7 @@ void GladiatorArm_FireShot(struct EwramData_EntityData *entity, s32 dx, s32 dy, 
     }
     shot->affineIndex = palette;
     shot->affine = 1;
-    ObjAffine_Set((u16)shot->ext.gladiatorShot.angle - ANGLE_180, 0x10000, 0x10000, shot->flipX, shot->flipY, shot->affineIndex);
+    ObjAffine_Set(shot->ext.gladiatorShot.angle - ANGLE_180, 0x10000, 0x10000, shot->flipX, shot->flipY, shot->affineIndex);
     GladiatorShot_CreateTip(shot);
 }
 
@@ -691,14 +691,14 @@ void GladiatorShot_Update(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case GLADIATOR_SHOT_STATE_FLY:
-        if ((u16)entity->ext.gladiatorShot.angle > ANGLE_90)
+        if (entity->ext.gladiatorShot.angle > ANGLE_90)
             entity->ext.gladiatorShot.angle -= 0x100;
-        else if ((u16)entity->ext.gladiatorShot.angle < ANGLE_90)
+        else if (entity->ext.gladiatorShot.angle < ANGLE_90)
             entity->ext.gladiatorShot.angle += 0x100;
-        EntitySetVelocityFromAngle(entity, (u16)entity->ext.gladiatorShot.angle, 0x30000);
+        EntitySetVelocityFromAngle(entity, entity->ext.gladiatorShot.angle, 0x30000);
         EntityMove(entity);
-        x = FixedMultiply(Cos((u16)entity->ext.gladiatorShot.angle), 0x80000);
-        y = FixedMultiply(Sin((u16)entity->ext.gladiatorShot.angle), 0x80000);
+        x = FixedMultiply(Cos(entity->ext.gladiatorShot.angle), 0x80000);
+        y = FixedMultiply(Sin(entity->ext.gladiatorShot.angle), 0x80000);
         x = Q16_TO_INT(x + entity->posX.whole + bg->xPos.whole);
         y = Q16_TO_INT(y + entity->posY.whole + bg->yPos.whole);
         if (Tile_Classify(x, y) != 1)
@@ -732,7 +732,7 @@ void GladiatorShot_Update(struct EwramData_EntityData *entity)
         Hit_CheckWithPlayer(&result, entity);
         break;
     }
-    ObjAffine_Set((u16)entity->ext.gladiatorShot.angle - ANGLE_180, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
+    ObjAffine_Set(entity->ext.gladiatorShot.angle - ANGLE_180, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
 }
 
 /* Create the follower of owner: graphics 081CC0AC / 08229104, animation 15,
@@ -771,8 +771,8 @@ void GladiatorShot_CreateTip(struct EwramData_EntityData *owner)
     child->basePalette = owner->basePalette;
     ENTITY_OWNER(child) = owner;
     child->attack = owner->attack;
-    x = FixedMultiply(Cos((u16)owner->ext.gladiatorShot.angle), 0x80000);
-    y = FixedMultiply(Sin((u16)owner->ext.gladiatorShot.angle), 0x80000);
+    x = FixedMultiply(Cos(owner->ext.gladiatorShot.angle), 0x80000);
+    y = FixedMultiply(Sin(owner->ext.gladiatorShot.angle), 0x80000);
     child->posX.whole = x + owner->posX.whole;
     child->posY.whole = y + owner->posY.whole;
 }
@@ -788,8 +788,8 @@ void GladiatorShotTip_Update(struct EwramData_EntityData *entity)
         entity->hidden = owner->hidden;
         Anim_Update(entity);
         Hit_CheckWithPlayer(&result, entity);
-        x = FixedMultiply(Cos((u16)owner->ext.gladiatorShot.angle), 0x80000);
-        y = FixedMultiply(Sin((u16)owner->ext.gladiatorShot.angle), 0x80000);
+        x = FixedMultiply(Cos(owner->ext.gladiatorShot.angle), 0x80000);
+        y = FixedMultiply(Sin(owner->ext.gladiatorShot.angle), 0x80000);
         entity->posX.whole = x + owner->posX.whole;
         entity->posY.whole = y + owner->posY.whole;
     }

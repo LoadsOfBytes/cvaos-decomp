@@ -817,8 +817,8 @@ void ChaosOrb_Update(struct EwramData_EntityData *entity)
         {
             x = (Cos(data->bgAngle) >> 14) + entity->ext.chaosOrb.offsetX + 2;
             y = (Sin(data->bgAngle) >> 14) + entity->ext.chaosOrb.offsetY - 12;
-            entity->posX.whole = Cos(-(data->bgRotation + (u16)entity->ext.chaosOrb.angle)) * 60;
-            entity->posY.whole = Sin(-(data->bgRotation + (u16)entity->ext.chaosOrb.angle)) * 60;
+            entity->posX.whole = Cos(-(data->bgRotation + entity->ext.chaosOrb.angle)) * 60;
+            entity->posY.whole = Sin(-(data->bgRotation + entity->ext.chaosOrb.angle)) * 60;
             entity->posX.part16.integer += x;
             entity->posY.part16.integer += y;
             x = entity->posX.whole + bg->xPos.whole;
@@ -940,8 +940,8 @@ void ChaosOrb_Update(struct EwramData_EntityData *entity)
         {
             x = (Cos(data->bgAngle) >> 14) + entity->ext.chaosOrb.offsetX + 2;
             y = (Sin(data->bgAngle) >> 14) + entity->ext.chaosOrb.offsetY - 12;
-            entity->posX.whole = Cos(-(data->bgRotation + (u16)entity->ext.chaosOrb.angle)) * 60;
-            entity->posY.whole = Sin(-(data->bgRotation + (u16)entity->ext.chaosOrb.angle)) * 60;
+            entity->posX.whole = Cos(-(data->bgRotation + entity->ext.chaosOrb.angle)) * 60;
+            entity->posY.whole = Sin(-(data->bgRotation + entity->ext.chaosOrb.angle)) * 60;
             entity->posX.part16.integer += x;
             entity->posY.part16.integer += y;
             if (entity->subState == 0)
@@ -2208,7 +2208,7 @@ static inline s32 SubtractDamage(u16 health, s16 damage) { return health - damag
 void Chaos2_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
     u16 *savedHit = (u16 *)hit;
-    s32 timer = (s8)entity->ext.chaos2.partCount * 20 + (u8)entity->ext.chaos2.baseDefense;
+    s32 timer = entity->ext.chaos2.partCount * 20 + entity->ext.chaos2.baseDefense;
     s32 damage;
     if (timer <= 255) entity->defense = timer;
     else entity->defense = 255;
@@ -2364,7 +2364,7 @@ void Chaos2Part_OnHit(struct EwramData_EntityData *part, struct EwramData_Entity
         part->hitFlashTimer = 0;
         part->state = CHAOS2_PART_STATE_DESTROYED;
         part->subState = 0;
-        if ((s8)core->ext.chaos2.partCount != 0)
+        if (core->ext.chaos2.partCount != 0)
             core->ext.chaos2.partCount--;
     }
 }
@@ -2872,7 +2872,7 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                 trail[1] = 0;
                 trail[2] = e->animFrame;
                 trail[3] = e->spriteLayer;
-                trail[4] = (u16)e->ext.chaosSnake.angle >> 8;
+                trail[4] = e->ext.chaosSnake.angle >> 8;
                 trail[5] = e->ext.chaosSnake.angle;
                 break;
             case CHAOS2_SNAKE_HEAD_MOVE:
@@ -3027,7 +3027,7 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                 trail[1] = oy;
                 trail[2] = e->animFrame;
                 trail[3] = e->spriteLayer;
-                trail[4] = (u16)e->ext.chaosSnake.angle >> 8;
+                trail[4] = e->ext.chaosSnake.angle >> 8;
                 trail[5] = e->ext.chaosSnake.angle;
                 if (dist <= 2)
                 {
@@ -3152,7 +3152,7 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                 trail[1] = 0;
                 trail[2] = 5;
                 trail[3] = e->spriteLayer;
-                trail[4] = (u16)e->ext.chaosSnake.angle >> 8;
+                trail[4] = e->ext.chaosSnake.angle >> 8;
                 trail[5] = e->ext.chaosSnake.angle;
                 break;
             }
@@ -3219,7 +3219,7 @@ void Chaos2SnakeSegment_Update(struct EwramData_EntityData *seg)
         seg->palette = head->palette;
         seg->timer++;
         seg->velX.part16.integer = (s8)TRAIL(trail, seg, TRAIL_DX)
-            + ((u8)seg->ext.chaosSnake.cameraX - bg->xPos.part16.integer);
+            + (seg->ext.chaosSnake.cameraX - bg->xPos.part16.integer);
         seg->velY.part16.integer = (s8)TRAIL(trail, seg, TRAIL_DY)
             + (seg->ext.chaosSnake.cameraY - bg->yPos.part16.integer);
         seg->posX.part16.integer += seg->velX.part16.integer;

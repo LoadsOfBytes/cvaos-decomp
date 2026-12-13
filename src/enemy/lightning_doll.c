@@ -156,7 +156,7 @@ void EnemyLightningDollUpdate(struct EwramData_EntityData *entity)
  */
 void LightningDoll_UpdateActive(struct EwramData_EntityData *entity)
 {
-    if ((s16)entity->ext.lightningDoll.attackTimer != 0)
+    if (entity->ext.lightningDoll.attackTimer != 0)
         entity->ext.lightningDoll.attackTimer--;
     if (entity->ext.lightningDoll.restTimer != 0)
         entity->ext.lightningDoll.restTimer--;
@@ -317,7 +317,7 @@ void LightningDoll_UpdateActive(struct EwramData_EntityData *entity)
             entity->subState = LIGHTNING_DOLL_ACTIVE_FALL;
             entity->stage = 0;
         }
-        if ((s16)entity->ext.lightningDoll.attackTimer == 0)
+        if (entity->ext.lightningDoll.attackTimer == 0)
         {
             if ((entity->flipX && Entity_GetTargetDistanceX(entity) < 0) ||
                 (!entity->flipX && Entity_GetTargetDistanceX(entity) > 0))
@@ -388,7 +388,7 @@ void LightningDollPartEffect_Update(struct EwramData_EntityData *entity)
         case 1:
             entity->posX.whole = doll->posX.whole;
             entity->posY.whole = doll->posY.whole - 0x100000;
-            entity->posY.part16.integer += sLightningDollPartOffsets[(u8)doll->ext.dollPart.index][1];
+            entity->posY.part16.integer += sLightningDollPartOffsets[doll->ext.dollPart.index][1];
             break;
     }
     Anim_Update(entity);
@@ -488,11 +488,11 @@ void LightningDollPart_Update(struct EwramData_EntityData *entity)
             entity->drawFunc = Sprite_DrawEntity;
             entity->posX.whole = parent->posX.whole;
             entity->posY.whole = parent->posY.whole;
-            x = sLightningDollPartOffsets[(u8)entity->ext.dollPart.index][0];
-            sprite = sLightningDollPartOffsets[(u8)entity->ext.dollPart.index][2];
-            vx = sLightningDollPartOffsets[(u8)entity->ext.dollPart.index][3] << 12;
-            vy = sLightningDollPartOffsets[(u8)entity->ext.dollPart.index][4] << 12;
-            timer = sLightningDollPartOffsets[(u8)entity->ext.dollPart.index][5];
+            x = sLightningDollPartOffsets[entity->ext.dollPart.index][0];
+            sprite = sLightningDollPartOffsets[entity->ext.dollPart.index][2];
+            vx = sLightningDollPartOffsets[entity->ext.dollPart.index][3] << 12;
+            vy = sLightningDollPartOffsets[entity->ext.dollPart.index][4] << 12;
+            timer = sLightningDollPartOffsets[entity->ext.dollPart.index][5];
             entity->velX.whole = vx;
             entity->velY.whole = -vy;
             entity->accelY.whole = 0x1800;
@@ -525,15 +525,15 @@ void LightningDollPart_Update(struct EwramData_EntityData *entity)
             zero = entity->timer & 15;
             if (zero == 0 && entity->timer < 0x40 && entity->timer > 0x20)
             {
-                x = sLightningDollPartOffsets[(u8)entity->ext.dollPart.index][0];
-                y = sLightningDollPartOffsets[(u8)entity->ext.dollPart.index][1];
+                x = sLightningDollPartOffsets[entity->ext.dollPart.index][0];
+                y = sLightningDollPartOffsets[entity->ext.dollPart.index][1];
                 Effect_SpawnRandom(entity->posX.whole + x, entity->posY.whole + y, 0, 0, entity->spriteLayer - 1);
                 Effect_SpawnRisingParticleInBox(entity->posX.whole + x, entity->posY.whole + y, 0, 0, entity->spriteLayer - 2, zero);
             }
             entity->posX.whole += entity->velX.whole;
             entity->posY.whole += entity->velY.whole;
             entity->velY.whole += entity->accelY.whole;
-            if ((u8)entity->ext.dollPart.index == 1)
+            if (entity->ext.dollPart.index == 1)
             {
                 if (entity->velY.whole >= 0)
                 {

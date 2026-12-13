@@ -140,7 +140,7 @@ void AluraUne_UpdateIdle(struct EwramData_EntityData *entity)
     case ALURA_UNE_IDLE_SLEEP:
         if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x5A), (s16)(entity->posY.part16.integer - 0x30), 0xB4, 0x60) || Enemy_IsDamaged(entity))
         {
-            if (!*(s8 *)&entity->ext.aluraUne.awake)
+            if (!entity->ext.aluraUne.awake)
             {
                 entity->ext.aluraUne.awake = 1;
                 entity->subState = ALURA_UNE_IDLE_ENTRANCE_THORNS;
@@ -180,7 +180,7 @@ void AluraUne_UpdateIdle(struct EwramData_EntityData *entity)
         }
         break;
     case ALURA_UNE_IDLE_WAIT:
-        if (*(s8 *)&entity->ext.aluraUne.hit)
+        if (entity->ext.aluraUne.hit)
         {
             entity->timer = 0;
             entity->ext.aluraUne.hit = 0;

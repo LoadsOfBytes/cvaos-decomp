@@ -322,7 +322,7 @@ void SkillGhostSpiritUpdate(struct EwramData_EntityData *entity)
         entity->velY.whole = FixedMulFast(Sin(SKILL_GHOST_HEADING(entity)), entity->ext.skillHoming.speed);
         EntityAccelerateAndMove(entity, 0x80000);
         entity->timer--;
-        if ((s16)target->hp <= 0 || (u8)entity->ext.redSoul.hit != 0 || entity->timer == 0)
+        if ((s16)target->hp <= 0 || entity->ext.redSoul.hit != 0 || entity->timer == 0)
             entity->state = GHOST_SPIRIT_STATE_FLY;
         break;
     }
@@ -756,7 +756,7 @@ void SkillFishHeadUse(struct EwramData_EntityData *entity)
     }
     if (EntityIsOutsideScreen(entity, 2) || !entity->roomActive)
         entity->roomActive = 1;
-    else if ((u8)entity->ext.redSoul.hit == 0)
+    else if (entity->ext.redSoul.hit == 0)
         return;
     gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
     gEwramData->playerState.nbrActiveRedSoulEntities--;
@@ -1433,7 +1433,7 @@ void SkillManEaterUse(struct EwramData_EntityData *entity)
         EntityDelete(entity);
         return;
     }
-    if (entity->state <= MAN_EATER_SKILL_STATE_FLY && (u8)entity->ext.redSoul.hit != 0)
+    if (entity->state <= MAN_EATER_SKILL_STATE_FLY && entity->ext.redSoul.hit != 0)
     {
         entity->velX.whole = 0;
         entity->animFrame = entity->stage + 4;
@@ -1546,7 +1546,7 @@ void SkillHarpyProjectileUpdate(struct EwramData_EntityData *entity)
         RedSoul_CreateHistoryTrail(entity, RedSoulHistoryTrail_UpdateUnhide, SkillHarpyTrailDraw);
     case HARPY_FEATHER_SKILL_STATE_FLY:
         EntityAccelerateAndMove(entity, 0x80000);
-        if ((u8)entity->ext.redSoul.hit != 0)
+        if (entity->ext.redSoul.hit != 0)
         {
             entity->state = HARPY_FEATHER_SKILL_STATE_END;
             break;
@@ -2458,7 +2458,7 @@ void SkillCockatriceDraw(struct EwramData_EntityData *entity)
 void RedSoulHistoryTrail_Draw(struct EwramData_EntityData *entity)
 {
     s32 i = 0;
-    u16 *history = (u16 *)&entity->ext;
+    u16 *history = entity->ext.redSoulHistory.posHistory;
 
     for (; i <= 4; i++)
     {
@@ -2478,7 +2478,7 @@ void RedSoulHistoryTrail_Draw(struct EwramData_EntityData *entity)
 void SkillHarpyTrailDraw(struct EwramData_EntityData *entity)
 {
     s32 i = 0;
-    u16 *history = (u16 *)&entity->ext;
+    u16 *history = entity->ext.redSoulHistory.posHistory;
 
     for (; i <= 2; i++)
     {
@@ -2498,7 +2498,7 @@ void SkillHarpyTrailDraw(struct EwramData_EntityData *entity)
 void SkillSlimeTrailDraw(struct EwramData_EntityData *entity)
 {
     s32 i = 0;
-    u16 *history = (u16 *)&entity->ext;
+    u16 *history = entity->ext.redSoulHistory.posHistory;
 
     for (; i <= 7; i++)
     {

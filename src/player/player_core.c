@@ -2320,7 +2320,7 @@ void Skill_EvilButcher_Ripper_Use(struct EwramData_EntityData *entity)
     s16 roomX;
     struct EwramData_EntityData *target;
 
-    info = &sBladeSoulVariants[(u16)entity->ext.redSoul.param];
+    info = &sBladeSoulVariants[entity->ext.redSoul.param];
 
     switch (entity->state)
     {

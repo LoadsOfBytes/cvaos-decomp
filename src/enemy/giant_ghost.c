@@ -243,7 +243,7 @@ void GiantGhost_UpdateMove(struct EwramData_EntityData *entity)
         }
         break;
     case GIANT_GHOST_MOVE_APPROACH:
-        hit1 = (s8)entity->ext.giantGhost.hitPlayer;
+        hit1 = entity->ext.giantGhost.hitPlayer;
         if (hit1)
         {
             entity->subState = GIANT_GHOST_MOVE_START_RETREAT;
@@ -262,7 +262,7 @@ void GiantGhost_UpdateMove(struct EwramData_EntityData *entity)
         }
         break;
     case GIANT_GHOST_MOVE_COAST:
-        x = (s8)entity->ext.giantGhost.hitPlayer;
+        x = entity->ext.giantGhost.hitPlayer;
         if (x)
         {
             entity->subState = GIANT_GHOST_MOVE_START_RETREAT;
@@ -279,7 +279,7 @@ void GiantGhost_UpdateMove(struct EwramData_EntityData *entity)
         }
         break;
     case GIANT_GHOST_MOVE_BRAKE:
-        hit3 = (s8)entity->ext.giantGhost.hitPlayer;
+        hit3 = entity->ext.giantGhost.hitPlayer;
         if (hit3)
         {
             entity->subState = GIANT_GHOST_MOVE_START_RETREAT;
@@ -315,7 +315,7 @@ void GiantGhost_UpdateMove(struct EwramData_EntityData *entity)
         }
         break;
     case GIANT_GHOST_MOVE_RETREAT_COAST:
-        x = (s8)entity->ext.giantGhost.hitPlayer;
+        x = entity->ext.giantGhost.hitPlayer;
         if (x)
         {
             entity->subState = GIANT_GHOST_MOVE_START_RETREAT;
@@ -331,7 +331,7 @@ void GiantGhost_UpdateMove(struct EwramData_EntityData *entity)
         }
         break;
     case GIANT_GHOST_MOVE_RETREAT_BRAKE:
-        hit13 = (s8)entity->ext.giantGhost.hitPlayer;
+        hit13 = entity->ext.giantGhost.hitPlayer;
         if (hit13)
         {
             entity->subState = GIANT_GHOST_MOVE_START_RETREAT;

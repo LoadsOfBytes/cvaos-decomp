@@ -176,8 +176,8 @@ void AbilityMenu_PrintSelectedName(struct EwramData_EntityData *entity)
 {
     s32 text;
 
-    if (SoulInventory_GetSoulTotal(3, (s8)entity->ext.menuPage.cursor))
-        text = (s8)entity->ext.menuPage.cursor + 0x257;
+    if (SoulInventory_GetSoulTotal(3, entity->ext.menuPage.cursor))
+        text = entity->ext.menuPage.cursor + 0x257;
     else
         text = 0x34F;
 
@@ -590,7 +590,7 @@ void ButtonConfigMenu_DrawSprites(void *unusedMenu)
 void ButtonConfigMenu_Redraw(struct EwramData_EntityData *entity)
 {
     ButtonConfigMenu_Draw(entity);
-    Cursor_SetTilePosition(5, (s8)entity->ext.menuPage.cursor * 2 + 4);
+    Cursor_SetTilePosition(5, entity->ext.menuPage.cursor * 2 + 4);
 }
 
 /**
@@ -622,9 +622,9 @@ void BestiaryMenu_Open(struct EwramData_EntityData *page)
     BACKUP_SLOT(1) = gEwramData->gameState.sharedObjPaletteSources[1];
     BACKUP_SLOT(2) = gEwramData->gameState.sharedObjPaletteSources[2];
     BACKUP_SLOT(3) = gEwramData->gameState.sharedObjPaletteSources[3];
-    *(u16 *)BACKUP_VARIANT(0) = *(u16 *)&gEwramData->gameState.sharedObjPaletteVariants[0];
+    memcpy(BACKUP_VARIANT(0), &gEwramData->gameState.sharedObjPaletteVariants[0], 2);
     memcpy(BACKUP_VARIANT(1), &gEwramData->gameState.sharedObjPaletteVariants[1], 2);
-    *(u16 *)BACKUP_VARIANT(2) = *(u16 *)&gEwramData->gameState.sharedObjPaletteVariants[2];
+    memcpy(BACKUP_VARIANT(2), &gEwramData->gameState.sharedObjPaletteVariants[2], 2);
     memcpy(BACKUP_VARIANT(3), &gEwramData->gameState.sharedObjPaletteVariants[3], 2);
     BgPalette_Load((u8 *)sBestiaryMenuBgPalette);
     BgPalette_LoadRange((u8 *)sSaveSelectBgPalette, 0xD, 1, 0xD);

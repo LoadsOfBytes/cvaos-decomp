@@ -138,18 +138,18 @@ void EventSceneEnding_UpdateUnusedZoom(struct EwramData_EntityData *entity)
         {
             if(line<80)
             {
-                src.texX=0;src.texY=(s16)entity->ext.event30.zoomTexY<<8;
+                src.texX=0;src.texY=entity->ext.event30.zoomTexY<<8;
                 src.scrX=0;src.scrY=entity->ext.event30.centerY-line;
                 dx=0;
-                if(line<(u16)entity->ext.event30.sweep)dx=(u16)entity->ext.event30.sweep-line;
+                if(line<entity->ext.event30.sweep)dx=entity->ext.event30.sweep-line;
                 src.sx=entity->ext.event30.scale-dx;src.sy=entity->ext.event30.scaleY;src.alpha=0;
             }
             else
             {
-                src.texX=0xA000;src.texY=(s16)entity->ext.event30.zoomTexY<<8;
+                src.texX=0xA000;src.texY=entity->ext.event30.zoomTexY<<8;
                 src.scrX=200;src.scrY=entity->ext.event30.centerY-line;
                 dx=0;
-                if(160-line<(u16)entity->ext.event30.sweep){ s32 amount=(u16)entity->ext.event30.sweep-160; dx=amount+line; }
+                if(160-line<entity->ext.event30.sweep){ s32 amount=entity->ext.event30.sweep-160; dx=amount+line; }
                 src.sx=entity->ext.event30.scale-dx;src.sy=entity->ext.event30.scaleY;src.alpha=0;
             }
             BgAffineSet(&src,out,1);
@@ -167,7 +167,7 @@ void EventSceneEnding_UpdateUnusedZoom(struct EwramData_EntityData *entity)
             src.texX=0x8000;src.texY=0x8000;
             src.scrX=entity->ext.event30.centerX;src.scrY=entity->ext.event30.centerY-line;
             src.sx=entity->ext.event30.scale;src.sy=entity->ext.event30.scaleY;
-            src.alpha=(u8)entity->ext.event30.angle<<8;
+            src.alpha=entity->ext.event30.angle<<8;
             BgAffineSet(&src,out,1);
             out++;
         }
@@ -182,11 +182,11 @@ void EventSceneEnding_UpdateUnusedZoom(struct EwramData_EntityData *entity)
             src.texX=0x8000;src.texY=0x8000;
             src.scrX=entity->ext.event30.centerX+dx;src.scrY=entity->ext.event30.centerY-line;
             src.sx=entity->ext.event30.scale;src.sy=entity->ext.event30.scaleY;
-            src.alpha=(u8)entity->ext.event30.angle<<8;
+            src.alpha=entity->ext.event30.angle<<8;
             BgAffineSet(&src,out,1);
             out++;
         }
-        if((u16)entity->ext.event30.scaleY<=65534)entity->ext.event30.scaleY+=64;
+        if(entity->ext.event30.scaleY<=65534)entity->ext.event30.scaleY+=64;
         break;
     }
     gEwramData->hBlankEffect.requestStart=1;

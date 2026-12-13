@@ -504,7 +504,6 @@ void IntroCutscene_UpdateDriftingSprite(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *bg;
     s32 alpha;
-    s32 alpha2;
 
     bg = &gEwramData->bgInfo[1];
 
@@ -546,8 +545,8 @@ void IntroCutscene_UpdateDriftingSprite(struct EwramData_EntityData *entity)
                 entity->ext.introDrift.fade -= 1;
                 if (entity->subState == 0)
                 {
-                    alpha2 = 0x10 - (entity->ext.introDrift.fade / 48);
-                    gDisplayRegisters.bldAlpha = C_16_2_8(alpha2,  BLDALPHA_MAX_VALUE - alpha2);
+                    alpha = 0x10 - (entity->ext.introDrift.fade / 48);
+                    gDisplayRegisters.bldAlpha = C_16_2_8(alpha,  BLDALPHA_MAX_VALUE - alpha);
                 }
             }
             else

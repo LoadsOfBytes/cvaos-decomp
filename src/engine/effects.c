@@ -136,7 +136,7 @@ void Effect_UpdateAttachedAnimation(struct EwramData_EntityData *entity)
         PlaySong(0xBF);
         graphics = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(entity, sCommonObjectSpriteSheet, graphics, entity->palette);
-        Anim_StartIndexed(entity, (u8)entity->ext.particleAttach.anim, 0, 0);
+        Anim_StartIndexed(entity, entity->ext.particleAttach.anim, 0, 0);
         entity->drawFunc = Sprite_DrawEntity;
         entity->scrollWithBg = 1;
         entity->state++;

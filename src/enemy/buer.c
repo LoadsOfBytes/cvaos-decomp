@@ -99,7 +99,7 @@ void Buer_CreateHead(struct EwramData_EntityData *entity)
         child->drawFunc = Sprite_DrawEntity;
         child->posX.whole = entity->posX.whole;
         child->posY.whole = entity->posY.whole;
-        if ((s32)entity->ext.wheel.speed >= 0)
+        if (entity->ext.wheel.speed >= 0)
             child->flipX = 1;
         else
             child->flipX = 0;
@@ -171,9 +171,9 @@ void Buer_UpdateActive(struct EwramData_EntityData *entity)
                             entity->timer = 0;
                             // speed is read as signed here
                             if (other->flipX)
-                                *(s32 *)&entity->ext.wheel.speed = ABS(*(s32 *)&entity->ext.wheel.speed);
+                                entity->ext.wheel.speed = ABS(entity->ext.wheel.speed);
                             else
-                                *(s32 *)&entity->ext.wheel.speed = -ABS(*(s32 *)&entity->ext.wheel.speed);
+                                entity->ext.wheel.speed = -ABS(entity->ext.wheel.speed);
                         }
                         else
                             entity->stage = 0;
@@ -210,12 +210,12 @@ void Buer_UpdateCharge(struct EwramData_EntityData *entity)
             if (entity->ext.wheel.direction)
             {
                 entity->ext.wheel.speed += 0xCCC;
-                if ((s32)entity->ext.wheel.speed > 0x20000)
+                if (entity->ext.wheel.speed > 0x20000)
                 {
                     entity->ext.wheel.speed = 0x20000;
                     entity->timer = 0;
                 }
-                if ((s32)entity->ext.wheel.speed > 0)
+                if (entity->ext.wheel.speed > 0)
                     part->flipX = 1;
                 if (entity->timer > 50)
                     entity->ext.wheel.angle += 0x400;
@@ -225,12 +225,12 @@ void Buer_UpdateCharge(struct EwramData_EntityData *entity)
             else
             {
                 entity->ext.wheel.speed -= 0xCCC;
-                if ((s32)entity->ext.wheel.speed < -0x20000)
+                if (entity->ext.wheel.speed < -0x20000)
                 {
                     entity->ext.wheel.speed = -0x20000;
                     entity->timer = 0;
                 }
-                if ((s32)entity->ext.wheel.speed < 0)
+                if (entity->ext.wheel.speed < 0)
                     part->flipX = 0;
                 if (entity->timer > 50)
                     entity->ext.wheel.angle -= 0x400;
@@ -271,7 +271,7 @@ void Buer_UpdateCharge(struct EwramData_EntityData *entity)
                 entity->ext.wheel.speed = Buer_OffsetBySign(entity->ext.wheel.speed,-0x333);
             else if (collision & 0x20)
                 entity->ext.wheel.speed = Buer_OffsetBySign(entity->ext.wheel.speed,0x333);
-            entity->ext.wheel.angle += (s32)entity->ext.wheel.speed / 64;
+            entity->ext.wheel.angle += entity->ext.wheel.speed / 64;
             ObjAffine_Set(entity->ext.wheel.angle,0x10000,0x10000,0,(work = 0),entity->affineIndex);
             if (--entity->timer == 0xFF)
                 entity->stage = work;
@@ -300,7 +300,7 @@ void Buer_UpdateDeath(struct EwramData_EntityData *entity)
             entity->timer = 0x60;
             entity->palette = entity->basePalette;
             entity->subState++;
-            if ((s32)entity->ext.wheel.speed >= 0)
+            if (entity->ext.wheel.speed >= 0)
                 entity->ext.wheel.speed = 0x20000;
             else
                 entity->ext.wheel.speed = -0x20000;
@@ -323,19 +323,19 @@ void Buer_UpdateDeath(struct EwramData_EntityData *entity)
                 if (part->ext.wheelDeath.shake[1] != 0)
                     part->ext.wheelDeath.shake[1] = 0;
             }
-            if ((s32)entity->ext.wheel.speed >= 0)
+            if (entity->ext.wheel.speed >= 0)
             {
                 entity->ext.wheel.speed -= 0x380;
-                if ((s32)entity->ext.wheel.speed <= 0x3FFF)
+                if (entity->ext.wheel.speed <= 0x3FFF)
                     entity->ext.wheel.speed = 0x4000;
             }
             else
             {
                 entity->ext.wheel.speed += 0x380;
-                if ((s32)entity->ext.wheel.speed > -0x4000)
+                if (entity->ext.wheel.speed > -0x4000)
                     entity->ext.wheel.speed = -0x4000;
             }
-            entity->ext.wheel.angle += (s32)entity->ext.wheel.speed / 64;
+            entity->ext.wheel.angle += entity->ext.wheel.speed / 64;
             ObjAffine_Set(entity->ext.wheel.angle,0x10000,0x10000,0,0,entity->affineIndex);
             Entity_Walk(entity,0,sBuerWalkProfile,2);
             part->posX.whole += entity->posX.whole-oldX;
@@ -424,44 +424,44 @@ void Buer_MoveAndRotate(struct EwramData_EntityData *entity,s32 mode)
         options = 6;
     collision = Entity_Walk(entity,entity->ext.wheel.speed,sBuerWalkProfile,options);
     sample = 24;
-    if ((s32)entity->ext.wheel.speed < 0)
+    if (entity->ext.wheel.speed < 0)
         sample = -24;
     if (Entity_IsOffsetOutsideRoom(entity,sample,0))
         entity->posX.whole = oldX;
     if (collision & 0x40)
     {
-        if ((s32)entity->ext.wheel.speed > 0)
+        if (entity->ext.wheel.speed > 0)
             entity->ext.wheel.speed -= 0x333;
         else
             entity->ext.wheel.speed += 0x333;
     }
     else if (collision & 0x20)
     {
-        if ((s32)entity->ext.wheel.speed > 0)
+        if (entity->ext.wheel.speed > 0)
             entity->ext.wheel.speed += 0x333;
         else
             entity->ext.wheel.speed -= 0x333;
     }
     else
     {
-        if ((s32)entity->ext.wheel.speed >= 0)
+        if (entity->ext.wheel.speed >= 0)
         {
             entity->ext.wheel.speed -= 0x40;
-            if ((s32)entity->ext.wheel.speed <= 0x3FFF)
+            if (entity->ext.wheel.speed <= 0x3FFF)
                 entity->ext.wheel.speed = 0x4000;
         }
         else
         {
             entity->ext.wheel.speed += 0x40;
-            if ((s32)entity->ext.wheel.speed > -0x4000)
+            if (entity->ext.wheel.speed > -0x4000)
                 entity->ext.wheel.speed = -0x4000;
         }
     }
-    entity->ext.wheel.angle += (s32)entity->ext.wheel.speed / 64;
+    entity->ext.wheel.angle += entity->ext.wheel.speed / 64;
     if ((collision & 3) || (mode == 0 && !(collision & 8)))
-        entity->ext.wheel.speed = -(s32)entity->ext.wheel.speed / 2;
+        entity->ext.wheel.speed = -entity->ext.wheel.speed / 2;
     ObjAffine_Set(entity->ext.wheel.angle,0x10000,0x10000,0,0,entity->affineIndex);
-    if ((s32)entity->ext.wheel.speed >= 0)
+    if (entity->ext.wheel.speed >= 0)
         part->flipX = 1;
     else
         part->flipX = 0;

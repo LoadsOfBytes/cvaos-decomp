@@ -256,7 +256,7 @@ void Une_UpdateGrow(struct EwramData_EntityData *entity)
         {
             parent = entity->ext.une.spawner;
             if (parent != NULL && parent->updateFunc != NULL && parent->enemyId == ENEMY_ID_UNE
-                && (s32)parent->ext.uneSpawner.count < parent->spawnParam0)
+                && parent->ext.uneSpawner.count < parent->spawnParam0)
             {
                 entity->timer = t;
                 entity->subState++;
@@ -269,7 +269,7 @@ void Une_UpdateGrow(struct EwramData_EntityData *entity)
         parent = entity->ext.une.spawner;
         if (parent == NULL || parent->updateFunc == NULL || parent->enemyId != ENEMY_ID_UNE)
             break;
-        if ((s32)parent->ext.uneSpawner.count >= parent->spawnParam0)
+        if (parent->ext.uneSpawner.count >= parent->spawnParam0)
         {
             entity->subState = UNE_GROW_WITHER;
             Anim_StartIndexed(entity, 5, 0, 0);

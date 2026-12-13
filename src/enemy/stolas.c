@@ -269,8 +269,8 @@ void EnemyStolasCreate(struct EwramData_EntityData *entity)
         }
     }
     parts = entity->ext.joint.parts;
-    pose = sStolasPartPoses[(s8)entity->ext.joint.pose];
-    angles = sStolasPartAngles[(s8)entity->ext.joint.pose];
+    pose = sStolasPartPoses[entity->ext.joint.pose];
+    angles = sStolasPartAngles[entity->ext.joint.pose];
     for (index = 0; index <= 5; index++)
     {
         parts[index].offsetX = (s8)pose[index * 2] << 16;
@@ -516,7 +516,7 @@ void Stolas_UpdateAttack(struct EwramData_EntityData *entity)
         {
             entity->timer = 0;
             entity->subState++;
-            entity->ext.stolas.flags = (u8)entity->ext.stolas.flags & ~STOLAS_FLAG_HELD_FRAME;
+            entity->ext.stolas.flags = entity->ext.stolas.flags & ~STOLAS_FLAG_HELD_FRAME;
             Anim_StartIndexed(entity, 2, 0, 0);
             Stolas_SpawnBeamSegment(entity, entity->ext.stolas.beamLength, 1);
             Stolas_SpawnBeamSegment(entity, entity->ext.stolas.beamLength, -31);
@@ -578,7 +578,7 @@ void Stolas_UpdateAttack(struct EwramData_EntityData *entity)
             entity->state = STOLAS_STATE_MOVE;
             entity->timer = 36;
             entity->subState = STOLAS_MOVE_STEP_A;
-            entity->ext.stolas.flags = (u8)entity->ext.stolas.flags & ~STOLAS_FLAG_HELD_FRAME;
+            entity->ext.stolas.flags = entity->ext.stolas.flags & ~STOLAS_FLAG_HELD_FRAME;
             Anim_StartIndexed(entity, 1, 0, 0);
             entity->ext.joint.pose = 1;
             Stolas_AttachJoint(entity, 1, 0, 0x14800, 0x80000);
@@ -670,8 +670,8 @@ void Stolas_UpdateAttack(struct EwramData_EntityData *entity)
 void Stolas_InterpolateJoint(struct EwramData_EntityData *entity, s32 index)
 {
     struct EntityJointPart *parts = entity->ext.joint.parts;
-    const u8 *pose = sStolasPartPoses[(s8)entity->ext.joint.pose];
-    const s32 *angles = sStolasPartAngles[(s8)entity->ext.joint.pose];
+    const u8 *pose = sStolasPartPoses[entity->ext.joint.pose];
+    const s32 *angles = sStolasPartAngles[entity->ext.joint.pose];
     s32 x, y, dx, dy, a;
     struct EntityJointPart *part;
     s32 *p5;

@@ -76,7 +76,7 @@ void DeadWarrior_UpdateCharge(struct EwramData_EntityData *entity)
         if ((u8)((u32)entity->timer % 25) == 0
             && Entity_IsInRect(entity, -64, -64, 368, 288)) PlaySong(0x7D);
         entity->timer++;
-        if ((s32)entity->ext.deadWarrior.speed <= 0x1FFFF)
+        if (entity->ext.deadWarrior.speed <= 0x1FFFF)
             entity->ext.deadWarrior.speed += 0x4000;
         entity->ext.deadWarrior.chargeFrame++;
         if (entity->animStep == 1 && entity->animTimer == 1) entity->stage++;
@@ -89,7 +89,7 @@ void DeadWarrior_UpdateCharge(struct EwramData_EntityData *entity)
         }
         break;
     case DEAD_WARRIOR_CHARGE_BRAKE:
-        if ((s32)entity->ext.deadWarrior.speed > 0) entity->ext.deadWarrior.speed -= 0x1000;
+        if (entity->ext.deadWarrior.speed > 0) entity->ext.deadWarrior.speed -= 0x1000;
         timer = entity->timer + 1;
         entity->timer = timer;
         if (!(timer & 3))
@@ -229,14 +229,14 @@ void EnemyDeadWarriorUpdate(struct EwramData_EntityData *entity)
  */
 void SkullMillioneFamily_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
-    const struct SkullMillioneFamilyVariant *attack = &sSkullMillioneFamilyVariants[(u8)entity->ext.skullMillione.variant];
+    const struct SkullMillioneFamilyVariant *attack = &sSkullMillioneFamilyVariants[entity->ext.skullMillione.variant];
     struct PlayerContactDamage effect;
     u32 value;
     s32 sum;
     if (entity->state == SKULL_MILLIONE_FAMILY_STATE_ATTACK) effect.attributes = attack->effectType;
     else effect.attributes = 0;
     effect.unused = 0;
-    if ((u8)entity->ext.skullMillione.variant != 2)
+    if (entity->ext.skullMillione.variant != 2)
         effect.attack = entity->attack;
     else
     {

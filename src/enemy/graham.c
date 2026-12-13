@@ -309,7 +309,7 @@ s32 Graham_CreateSceneObject(struct EwramData_EntityData *entity, s32 index)
  */
 void Graham_UpdateIntro(struct EwramData_EntityData *entity)
 {
-    struct EwramData_EntityData *object = &gEwramData->entityData[(u8)entity->ext.grahamScene.objectIndex];
+    struct EwramData_EntityData *object = &gEwramData->entityData[entity->ext.grahamScene.objectIndex];
     struct EwramData_EntityData *helper = &gEwramData->entityData[entity->ext.grahamScene.helperIndex];
     Game_SetMenusEnabled(0);
     switch (entity->stage)
@@ -525,7 +525,7 @@ void GrahamPlayerEffect_Update(struct EwramData_EntityData *entity)
                 PlaySong(0x16D);
             graphics = ObjGfx_Find(sCommonObjectGfx);
             Sprite_Attach(entity, sCommonObjectSpriteSheet, graphics, entity->palette);
-            Anim_StartIndexed(entity, (u8)entity->ext.particleAttach.anim, 0, 0);
+            Anim_StartIndexed(entity, entity->ext.particleAttach.anim, 0, 0);
             entity->drawFunc = Sprite_DrawEntity;
             entity->scrollWithBg = 1;
             entity->state++;
@@ -595,7 +595,7 @@ void Graham_SpawnSceneProjectile(struct EwramData_EntityData *entity)
  */
 void Graham_UpdateDefeatScene(struct EwramData_EntityData *entity)
 {
-    struct EwramData_EntityData *object = &gEwramData->entityData[(u8)entity->ext.grahamScene.objectIndex];
+    struct EwramData_EntityData *object = &gEwramData->entityData[entity->ext.grahamScene.objectIndex];
     if (gEwramData->gameState.stateFlags & STATE_PLAYER_DEAD) return;
     switch (entity->subState)
     {
@@ -991,8 +991,6 @@ struct EwramData_EntityData *Graham_CreateBodyOverlay(struct EwramData_EntityDat
 }
 
 /* Linked part mirrors its parent, fades, and coordinates the two limb sounds. */
-/* The original reads the adjacent mode/substate bytes as one halfword. */
-#define STATE_WORD(e) (*(u16 *)&(e)->state)
 /**
  * @brief Mirror body flags, run its palette sequence and coordinate
  * sounds from both side parts using combined state/substate reads.
@@ -1204,12 +1202,11 @@ void GrahamSidePart_Update(struct EwramData_EntityData *entity)
                 break;
             case 3:
             {
-                u16 busy = *(u16 *)&owner->animStep;
-                if (busy == 0 && owner)
+                if (owner->animStep == 0 && owner->animTimer == 0 && owner)
                 {
                     entity->state = GRAHAM_PART_STATE_ATTACK;
-                    entity->stage = busy;
-                    entity->subState = busy;
+                    entity->stage = 0;
+                    entity->subState = 0;
                     if (entity->animScriptIndex != 1)
                         Anim_StartIndexed(entity, 1, 0, 0);
                 }
@@ -2054,7 +2051,7 @@ void GrahamFirstForm_UpdateTransition(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *part = &gEwramData->entityData[entity->ext.grahamScene.childIndex];
     struct EwramData_EntityData *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
-    struct EwramData_EntityData *object = &gEwramData->entityData[(u8)owner->ext.grahamScene.objectIndex];
+    struct EwramData_EntityData *object = &gEwramData->entityData[owner->ext.grahamScene.objectIndex];
     switch (entity->subState)
     {
     case GRAHAM_TRANSITION_SCENE:
@@ -2298,7 +2295,7 @@ void GrahamSpreadProjectile_Update(struct EwramData_EntityData *entity)
         entity->velX.whole = Q16(1.5);
         if (entity->flipX)
             entity->velX.whole = -entity->velX.whole;
-        switch ((u8)entity->ext.grahamSpread.index)
+        switch (entity->ext.grahamSpread.index)
         {
         case 0: entity->velY.whole = -0x3800; break;
         case 1: entity->velY.whole = state; break;
@@ -2416,7 +2413,7 @@ s32 Graham_CreateShotPair(struct EwramData_EntityData *owner, s32 low)
  */
 void GrahamShotPart_Update(struct EwramData_EntityData *entity)
 {
-    if ((u8)entity->ext.grahamSpread.index == 0)
+    if (entity->ext.grahamSpread.index == 0)
     {
         if (entity->animDone)
         {
@@ -2620,7 +2617,7 @@ void GrahamSpiralProjectile_Update(struct EwramData_EntityData *entity)
 
                 entity->ext.grahamSpiral.radius = 0x200000;
                 entity->ext.grahamSpiral.angle = 0;
-                index = (u8)entity->ext.grahamSpiral.index;
+                index = entity->ext.grahamSpiral.index;
                 sin = Sin(index * (ANGLE_360 / entity->ext.grahamSpiral.count));
                 cos = Sin(index * (ANGLE_360 / entity->ext.grahamSpiral.count) + ANGLE_90 + entity->ext.grahamSpiral.angle);
                 radius = GRAHAM_SPIRAL_RADIUS_PIXELS(entity);
@@ -2646,7 +2643,7 @@ void GrahamSpiralProjectile_Update(struct EwramData_EntityData *entity)
         case GRAHAM_SPIRAL_STATE_SPIRAL:
         {
 
-            index = (u8)entity->ext.grahamSpiral.index;
+            index = entity->ext.grahamSpiral.index;
             sin = Sin(index * (ANGLE_360 / entity->ext.grahamSpiral.count) + entity->ext.grahamSpiral.angle);
             cos = Sin(index * (ANGLE_360 / entity->ext.grahamSpiral.count) + ANGLE_90 + entity->ext.grahamSpiral.angle);
             radius = entity->ext.grahamSpiral.radius >> 16;

@@ -302,7 +302,7 @@ struct EffectPoint { s16 x, y; };
  */
 void BoneSoul_SpawnFlyingEffect(struct EwramData_EntityData *owner)
 {
-    const struct RedSoulShotInfo *info = &sRedSoulShotInfo[(u16)owner->ext.redSoul.param];
+    const struct RedSoulShotInfo *info = &sRedSoulShotInfo[owner->ext.redSoul.param];
     struct EwramData_EntityData *entity = RedSoul_CreateEntity(owner, BoneSoulEffect_Update);
     struct EffectPoint point;
     if (entity != NULL)
@@ -340,7 +340,7 @@ static inline struct EwramData_EntityData *SpawnBone(s32 x, s32 y, u8 frame)
 
 void Skill_Skeleton_ZombieSoldier_RockArmor_WaiterSkeleton_GiantSkeleton_BomberArmor_Use(struct EwramData_EntityData *entity)
 {
-    const struct RedSoulShotInfo *info = &sRedSoulShotInfo[(u16)entity->ext.redSoul.param];
+    const struct RedSoulShotInfo *info = &sRedSoulShotInfo[entity->ext.redSoul.param];
     struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
     s32 result;
 
@@ -489,7 +489,7 @@ void Skill_Skeleton_ZombieSoldier_RockArmor_WaiterSkeleton_GiantSkeleton_BomberA
         {
             EntityAccelerateAndMoveX(entity, 0x80000);
             EntityAccelerateAndMoveY(entity, 0x80000);
-            if ((info->flags & 0x100) && (u16)entity->ext.skillBone.hit != 0)
+            if ((info->flags & 0x100) && entity->ext.skillBone.hit != 0)
             {
                 struct EwramData_EntityData *fx;
                 s32 i;
@@ -741,7 +741,7 @@ void SkillSirenUse(struct EwramData_EntityData *entity)
     {
     case SKILL_STATE_INIT:
         note = RandomNumberGenerator() & 1;
-        if ((u16)entity->ext.redSoul.param == 0)
+        if (entity->ext.redSoul.param == 0)
         {
             Skill_LoadGraphicsSet(entity, 0, 0);
             entity->animFrame = note + 2;
@@ -771,7 +771,7 @@ void SkillSirenUse(struct EwramData_EntityData *entity)
         entity->hit.flags |= HIT_NO_DAMAGE;
         gEwramData->playerState.nbrActiveRedSoulEntities++;
         entity->ext.skillSiren.phase = RandomNumberGenerator();
-        if ((u16)entity->ext.redSoul.param != 0)
+        if (entity->ext.redSoul.param != 0)
         {
             child = RedSoul_CreateTrailCopy(entity, 7);
             if (child != NULL)
@@ -787,7 +787,7 @@ void SkillSirenUse(struct EwramData_EntityData *entity)
         entity->velY.whole = Sin(entity->ext.skillSiren.phase);
         entity->ext.skillSiren.phase += 0x400;
         EntityAccelerateAndMove(entity, 0x80000);
-        if ((u8)entity->ext.redSoul.hit != 0)
+        if (entity->ext.redSoul.hit != 0)
             entity->state = SKILL_STATE_END;
         if (EntityIsOutsideScreen(entity, 1))
             entity->state = SKILL_STATE_END;
@@ -846,7 +846,7 @@ void SkillUneUse(struct EwramData_EntityData *entity)
         break;
     case UNE_SKILL_STATE_GROUND:
         entity->timer--;
-        if ((u8)entity->ext.redSoul.hit != 0 || entity->timer == 0)
+        if (entity->ext.redSoul.hit != 0 || entity->timer == 0)
         {
             Anim_StartIndexed(entity, 4, 0, 0);
             entity->state = UNE_SKILL_STATE_BLOOM;
@@ -1673,7 +1673,7 @@ void SkillNeedlesDraw(struct EwramData_EntityData *entity)
     s32 i;
     struct Unk_08028018_Block *block;
 
-    if ((u8)entity->ext.skillNeedles.spread == 0)
+    if (entity->ext.skillNeedles.spread == 0)
     {
         Sprite_Draw(entity);
         return;
@@ -1735,7 +1735,7 @@ void SkillNeedlesUse(struct EwramData_EntityData *entity)
         Anim_Update(entity);
         if (--entity->timer == 0)
             entity->ext.redSoul.hit = 1;
-        if ((u8)entity->ext.redSoul.hit == 0)
+        if (entity->ext.redSoul.hit == 0)
             break;
         entity->velY.whole = -0x10000 - (RandomNumberGenerator() & 0x7FFF);
         entity->accelY.whole = Q16(0.125);
@@ -2177,7 +2177,7 @@ void SkillSkullArcherUse(struct EwramData_EntityData *entity)
 /* Arachne red soul: spawn bones and scatter them as in the skeleton skill. */
 void SkillArachneUse(struct EwramData_EntityData *entity)
 {
-    const struct RedSoulShotInfo *info = &sRedSoulShotInfo[(u16)entity->ext.redSoul.param];
+    const struct RedSoulShotInfo *info = &sRedSoulShotInfo[entity->ext.redSoul.param];
     struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
     u32 v;
     s32 i;
@@ -2308,7 +2308,7 @@ void SkillFlameDemonProjectileUpdate(struct EwramData_EntityData *entity)
     }
     if (EntityIsOutsideScreen(entity, 2) || !entity->roomActive)
         entity->roomActive = 1;
-    else if ((u8)entity->ext.redSoul.hit == 0)
+    else if (entity->ext.redSoul.hit == 0)
         return;
     gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
     gEwramData->playerState.nbrActiveRedSoulEntities--;
@@ -2677,7 +2677,7 @@ void SkillTinyDevilUpdate(struct EwramData_EntityData *entity)
         EntityAccelerateAndMove(entity, 0x80000);
         timer = entity->timer - 1;
         entity->timer = timer;
-        if ((s16)victim->hp <= 0 || (u8)entity->ext.redSoul.hit != 0 || (u8)timer == 0)
+        if ((s16)victim->hp <= 0 || entity->ext.redSoul.hit != 0 || (u8)timer == 0)
             entity->state = TINY_DEVIL_PROJECTILE_STATE_FLY;
         break;
     case TINY_DEVIL_PROJECTILE_STATE_FLY:
@@ -2791,7 +2791,7 @@ void SkillUkobackUse(struct EwramData_EntityData *entity)
     case UKOBACK_SKILL_STATE_GROW:
         if (entity->ext.skillUkoback.scale <= 0xFFFF)
             entity->ext.skillUkoback.scale += 0x1000;
-        if ((u8)entity->ext.redSoul.hit != 0)
+        if (entity->ext.redSoul.hit != 0)
             entity->timer = 0;
         if (entity->timer != 0)
         {

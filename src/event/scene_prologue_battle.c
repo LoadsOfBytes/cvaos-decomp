@@ -515,7 +515,7 @@ void EventScenePrologueBattle_SpawnPartsB(struct EwramData_EntityData *entity)
 /* EventScenePrologueBattle_RunSequence: event script with nine steps (subState)
  * and sub-steps (stage); returns flags 2 / 0x80. */
 
-#define STEP (*(u8 *)&entity->enemyStatus)
+#define STEP (entity->enemyStatus.bytes[0])
 
 /**
  * @brief Main sequence of event scene 3 (EventScenePrologueBattle_Update):
@@ -846,7 +846,7 @@ void EventScenePrologueBattleMainPart_Update(struct EwramData_EntityData *entity
     struct EwramData_EntityData *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     s32 wave;
 
-    if ((u16)owner->ext.event03.progress & 4)
+    if (owner->ext.event03.progress & 4)
     {
         entity->state = PROLOGUE_MAIN_PART_STATE_DELETE;
         entity->stage = 0;
@@ -855,7 +855,7 @@ void EventScenePrologueBattleMainPart_Update(struct EwramData_EntityData *entity
     switch (entity->state)
     {
     case PROLOGUE_MAIN_PART_STATE_WAIT:
-        if ((u16)owner->ext.event03.progress & 8)
+        if (owner->ext.event03.progress & 8)
         {
             entity->state = PROLOGUE_MAIN_PART_STATE_BOB;
             entity->stage = 0;
@@ -867,7 +867,7 @@ void EventScenePrologueBattleMainPart_Update(struct EwramData_EntityData *entity
         entity->ext.event03Part.wave += 0x200;
         entity->posY.whole += wave;
         entity->velY.whole = wave + entity->accelY.whole;
-        if ((u16)owner->ext.event03.progress & 0x10)
+        if (owner->ext.event03.progress & 0x10)
         {
             entity->state = PROLOGUE_MAIN_PART_STATE_ATTACK;
             entity->stage = 0;
@@ -979,7 +979,7 @@ void EventScenePrologueBattleUnusedPart_Update(struct EwramData_EntityData *enti
     struct EwramData_EntityData *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     struct EwramData_EntityData *other = &gEwramData->entityData[entity->ext.event03Part.linkIndex];
     struct EwramData_EntityData *child;
-    if ((u16)owner->ext.event03.progress & 4)
+    if (owner->ext.event03.progress & 4)
     {
         entity->state = PROLOGUE_UNUSED_PART_STATE_DELETE;
         entity->stage = 0;
@@ -988,7 +988,7 @@ void EventScenePrologueBattleUnusedPart_Update(struct EwramData_EntityData *enti
     switch (entity->state)
     {
     case PROLOGUE_UNUSED_PART_STATE_WAIT:
-        if ((u16)owner->ext.event03.progress & 8)
+        if (owner->ext.event03.progress & 8)
         {
             if (RandomNumberGenerator() % 7 == entity->attack)
             {
@@ -1069,7 +1069,7 @@ void EventScenePrologueBattleUnusedPart_Update(struct EwramData_EntityData *enti
                 break;
             }
         }
-        if ((u16)owner->ext.event03.progress & 2)
+        if (owner->ext.event03.progress & 2)
         {
             entity->state = PROLOGUE_UNUSED_PART_STATE_DEATH;
             entity->stage = 0;
@@ -1221,7 +1221,7 @@ void EventScenePrologueBattleFlyingPart_Update(struct EwramData_EntityData *enti
     struct EwramData_EntityData *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     s32 wave;
 
-    if ((u16)owner->ext.event03.progress & 4)
+    if (owner->ext.event03.progress & 4)
     {
         entity->state = PROLOGUE_FLYING_PART_STATE_DELETE;
         entity->stage = 0;
@@ -1237,7 +1237,7 @@ void EventScenePrologueBattleFlyingPart_Update(struct EwramData_EntityData *enti
     switch (entity->state)
     {
     case PROLOGUE_FLYING_PART_STATE_WAIT:
-        if ((u16)owner->ext.event03.progress & 8)
+        if (owner->ext.event03.progress & 8)
         {
             entity->state = PROLOGUE_FLYING_PART_STATE_START;
             entity->stage = 0;
@@ -1250,7 +1250,7 @@ void EventScenePrologueBattleFlyingPart_Update(struct EwramData_EntityData *enti
         entity->subState = 0;
         break;
     case PROLOGUE_FLYING_PART_STATE_HOVER:
-        if ((u16)owner->ext.event03.progress & 2)
+        if (owner->ext.event03.progress & 2)
         {
             entity->state = PROLOGUE_FLYING_PART_STATE_DEATH;
             entity->stage = 0;
@@ -1258,7 +1258,7 @@ void EventScenePrologueBattleFlyingPart_Update(struct EwramData_EntityData *enti
         }
         break;
     case PROLOGUE_FLYING_PART_STATE_CIRCLE:
-        if ((u16)owner->ext.event03.progress & 2)
+        if (owner->ext.event03.progress & 2)
         {
             entity->state = PROLOGUE_FLYING_PART_STATE_DEATH;
             entity->stage = 0;
@@ -1370,7 +1370,7 @@ struct EwramData_EntityData *EventScenePrologueBattle_SpawnRisingPart(struct Ewr
 void EventScenePrologueBattleRisingPart_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
-    if ((u16)owner->ext.event03.progress & 4)
+    if (owner->ext.event03.progress & 4)
     {
         entity->state = PROLOGUE_RISING_PART_STATE_DELETE;
         entity->stage = 0;
@@ -1379,7 +1379,7 @@ void EventScenePrologueBattleRisingPart_Update(struct EwramData_EntityData *enti
     switch (entity->state)
     {
     case PROLOGUE_RISING_PART_STATE_WAIT:
-        if ((u16)owner->ext.event03.progress & 8)
+        if (owner->ext.event03.progress & 8)
         {
             if (RandomNumberGenerator() % 7 == entity->attack)
             {
@@ -1453,7 +1453,7 @@ void EventScenePrologueBattleRisingPart_Update(struct EwramData_EntityData *enti
                 entity->subState++;
             }
         }
-        if ((u16)owner->ext.event03.progress & 2)
+        if (owner->ext.event03.progress & 2)
         {
             entity->state = PROLOGUE_RISING_PART_STATE_DEATH;
             entity->stage = 0;

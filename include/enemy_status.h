@@ -10,7 +10,7 @@
  * The macros expand to the original tokens without added parentheses
  * (token-identical preprocessed code); use them with a plain base expression.
  */
-#define ENEMY_STATUS(e) *(u16 *)&e->enemyStatus
+#define ENEMY_STATUS(e) e->enemyStatus.status
 #define ENEMY_STATUS_PETRIFIED 0x100
 
 #endif /* ENEMY_STATUS_H */

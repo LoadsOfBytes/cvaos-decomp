@@ -255,8 +255,8 @@ void EnemyGreatArmorCreate(struct EwramData_EntityData *entity)
         }
     }
     parts = (s32 *)entity->ext.greatArmor.parts;
-    pose = sGreatArmorPartPoses[(s8)entity->ext.joint.pose];
-    angles = sGreatArmorPartAngles[(s8)entity->ext.joint.pose];
+    pose = sGreatArmorPartPoses[entity->ext.joint.pose];
+    angles = sGreatArmorPartAngles[entity->ext.joint.pose];
     for (index = 0; index <= 13; index++)
     {
         parts[index * 10] = (s8)pose[index * 2] << 16;
@@ -321,7 +321,7 @@ void EnemyGreatArmorCreate(struct EwramData_EntityData *entity)
 #define TIMER entity->timer
 #define FRAME entity->ext.joint.pose
 #define VARIANT ((s8)entity->ext.greatArmor.variant)
-#define WAS_HIT (*(s8 *)&entity->ext.greatArmor.hit)
+#define WAS_HIT (entity->ext.greatArmor.hit)
 #define HIT_COUNT ((s8)entity->ext.greatArmor.hitCount)
 #define UPDATE() GreatArmor_UpdateParts(entity, chain);
 #define GRAVITY() Entity_MoveWithCollisionDefault(entity, 0x10000, -0x300000);
@@ -419,7 +419,7 @@ void EnemyGreatArmorCreate(struct EwramData_EntityData *entity)
 #define HOP_END(S, F, A, NS, NF) \
     SHAKE() COUNTDOWN() \
     GreatArmor_FaceTarget(entity); \
-    if (++*(s8 *)&entity->ext.greatArmor.hopTurns <= 1) \
+    if (++entity->ext.greatArmor.hopTurns <= 1) \
     { \
         dx = entity->flipX ? -30 : 30; \
         if (PROBE(dx) == 0) \
@@ -547,7 +547,7 @@ void GreatArmor_UpdateWalk(struct EwramData_EntityData *entity)
         UPDATE() GRAVITY() COUNTDOWN() TIMER = 20; STATE++; FRAME = 0x21; POSE3(0x1000)
         break;
     case 48:
-        UPDATE() GRAVITY() COUNTDOWN() if ((s8)entity->ext.greatArmor.hopTurns == 0) TIMER = 14; else TIMER = 30; STATE++; FRAME = 0x21;
+        UPDATE() GRAVITY() COUNTDOWN() if (entity->ext.greatArmor.hopTurns == 0) TIMER = 14; else TIMER = 30; STATE++; FRAME = 0x21;
         STOMP(entity->flipX ? -0x80000 : 0x80000) POSE3(0) PlaySong(SE_HEAVY_STEP);
         break;
     case 49:
@@ -556,7 +556,7 @@ void GreatArmor_UpdateWalk(struct EwramData_EntityData *entity)
         UPDATE() GRAVITY() COUNTDOWN() TIMER = 20; STATE++; FRAME = 0x23; POSE3(-0x1000)
         break;
     case 51:
-        UPDATE() GRAVITY() COUNTDOWN() if ((s8)entity->ext.greatArmor.hopTurns == 0) TIMER = 14; else TIMER = 30; STATE++; FRAME = 0x23;
+        UPDATE() GRAVITY() COUNTDOWN() if (entity->ext.greatArmor.hopTurns == 0) TIMER = 14; else TIMER = 30; STATE++; FRAME = 0x23;
         STOMP(entity->flipX ? -0x80000 : 0x80000) POSE3(0) PlaySong(SE_HEAVY_STEP);
         break;
     case 52:
@@ -880,8 +880,8 @@ void GreatArmor_UpdateAttack(struct EwramData_EntityData *entity)
 void GreatArmor_UpdatePart(struct EwramData_EntityData *entity, s32 index)
 {
     struct GreatArmorPart *parts = entity->ext.greatArmor.parts;
-    const u8 *pose = sGreatArmorPartPoses[(s8)entity->ext.joint.pose];
-    const s32 *angles = sGreatArmorPartAngles[(s8)entity->ext.joint.pose];
+    const u8 *pose = sGreatArmorPartPoses[entity->ext.joint.pose];
+    const s32 *angles = sGreatArmorPartAngles[entity->ext.joint.pose];
     s32 x, y, dx, dy;
     if (parts[index].targetSwingAngle == 0 && parts[index].swingAngle == 0)
     {

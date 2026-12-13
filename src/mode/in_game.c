@@ -524,20 +524,14 @@ const struct SoundTestTrackRecord sSoundTestTracks[95] = {
     },
 };
 
-/* Same as SoulTrade_DrawTextEntry (soul_trade.c), but the shown entry is kept in ext.soundTestText. */
-static inline void SoundTest_DrawText(struct EwramData_EntityData *textEntity, s32 entry)
+/* Same as SoulTrade_PrintLines (soul_trade.c), but the shown entry is kept in ext.soundTestText. */
+static inline void SoundTest_PrintLines(struct EwramData_EntityData *textEntity, s32 entry, u8 *text, s32 col, s32 baseRow)
 {
-    s32 baseRow;
     u8 *script;
-    s32 col;
     s32 code;
-    u8 *text;
     s32 more;
     s32 pos;
 
-    text = Text_GetLocalizedEntry(entry);
-    col = 0;
-    baseRow = 1;
     more = 0;
     pos = -1;
     if (textEntity->ext.soundTestText.entry != entry)
@@ -562,6 +556,11 @@ static inline void SoundTest_DrawText(struct EwramData_EntityData *textEntity, s
             }
         } while (more != 0);
     }
+}
+
+static inline void SoundTest_DrawText(struct EwramData_EntityData *textEntity, s32 entry)
+{
+    SoundTest_PrintLines(textEntity, entry, Text_GetLocalizedEntry(entry), 0, 1);
 }
 
 static inline void SoundTestMenu_AdjustValue(u32 incKey, u32 decKey, s16 *value, s16 min, s16 max)

@@ -442,7 +442,10 @@ struct AnimStep {
 struct AnimScript {
     u16 stepCount;
     u16 type; /* step layout, see above */
-    struct AnimStep *steps; /* type 0; types 1-3 store the steps from here on */
+    union {
+        struct AnimStep *steps; /* type 0 */
+        u8 inlineSteps[4]; /* types 1-3 store the steps from here on */
+    } data;
 };
 
 /*
@@ -554,6 +557,7 @@ union EntityWork {
     struct WormWork worm;
     struct RedSoulWork redSoul;
     struct RedSoulTrailWork redSoulTrail;
+    struct RedSoulHistoryWork redSoulHistory;
     struct AxeArmorTrailWork axeArmorTrail;
     struct RedSoulAnchorWork redSoulAnchor;
     struct DollWork doll;
@@ -824,6 +828,7 @@ union EntityWork {
     struct SkillCreakingSkullSegmentWork skillCreakingSkullSegment;
     struct DebugWalkerWork debugWalker;
     struct NumberIndicatorWork numberIndicator;
+    struct NumberGlyphWork numberGlyphs;
     struct SoulPickupWork soulPickup;
     struct SoulContainerWork soulContainer;
     struct HomingOrbWork homingOrb;
@@ -860,6 +865,15 @@ union EntityWork {
  * functions; ext (0x4F4..0x50F) holds per-entity-type variables, and the
  * common block 0x510..0x51F holds palette, spawn and enemy data.
  */
+/* Entity field 0x51C: the enemy status word for enemies, bytes or a whole
+ * word for other entity types. */
+union EntityStatus {
+    s32 word;
+    u16 status; /* enemies: ENEMY_STATUS */
+    u8 bytes[4];
+    s8 sbytes[4];
+};
+
 struct EwramData_EntityData {
     /* 0x004E4 */ EntityFunc updateFunc;
     /* 0x004E8 */ EntityFunc drawFunc;
@@ -883,7 +897,7 @@ struct EwramData_EntityData {
     /* 0x00518 */ u16 hp; /* enemy HP (sEnemyData[enemyId].hp); other entity types reuse it (e.g. an angle) */
     /* 0x0051A */ u8 enemyId; /* ENEMY_ID_*: index into sEnemyData, copied from the owner to its parts */
     /* 0x0051B */ u8 spawnIndex; /* RoomEntityRecord.spawnIndex, copied to parts/projectiles; some types reuse it (tile, event) */
-    /* 0x0051C */ s32 enemyStatus; /* enemies: status word in the low half (ENEMY_STATUS, enemy_status.h); other types reuse it (bytes, an affine angle accumulator in EventSceneEndingEffect_UpdateSpinning) */
+    /* 0x0051C */ union EntityStatus enemyStatus; /* enemies: status word in the low half (ENEMY_STATUS, enemy_status.h); other types reuse it (bytes, an affine angle accumulator in EventSceneEndingEffect_UpdateSpinning) */
     /* 0x00520 */ u8 attack; /* contact attack strength, passed to Player_ApplyContactDamage */
     /* 0x00521 */ u8 defense; // active damage-mitigation byte used by Hit_ResolveDamage, not padding
     /* 0x00522 */ u8 enemyFlags; /* ENEMY_FLAG_* (constants/enemy_flags.h): name shown, defeated, target player */

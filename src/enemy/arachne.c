@@ -551,7 +551,7 @@ void ArachneLegs_Update(struct EwramData_EntityData *entity)
                 current=owner->ext.arachne.gait; entity->ext.arachne.gait=current;
                 break;
             case 1:
-                step=Q16_TO_INT((s32)owner->ext.arachne.walkPhase);
+                step=Q16_TO_INT(owner->ext.arachne.walkPhase);
                 index=&entity->ext.arachne.legIndex;
                 step-=(*index/2)*7;
                 if(entity->ext.arachne.gait==2) entity->subState=1;
@@ -565,7 +565,7 @@ void ArachneLegs_Update(struct EwramData_EntityData *entity)
                 current=owner->ext.arachne.gait; entity->ext.arachne.gait=current;
                 break;
             case 2:
-                step=Q16_TO_INT((s32)owner->ext.arachne.walkPhase);
+                step=Q16_TO_INT(owner->ext.arachne.walkPhase);
                 index=&entity->ext.arachne.legIndex;
                 step-=(*index/2)*7;
                 if(entity->ext.arachne.gait==1) entity->subState=1;
@@ -579,7 +579,7 @@ void ArachneLegs_Update(struct EwramData_EntityData *entity)
                 current=owner->ext.arachne.gait; entity->ext.arachne.gait=current;
                 break;
             case 3:
-                step=Q16_TO_INT((s32)owner->ext.arachne.walkPhase);
+                step=Q16_TO_INT(owner->ext.arachne.walkPhase);
                 index=&entity->ext.arachne.legIndex;
                 step-=(*index/2)*7;
                 if(step<0)step+=36;

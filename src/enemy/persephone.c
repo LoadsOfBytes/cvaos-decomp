@@ -338,7 +338,7 @@ void Persephone_UpdateAttack(struct EwramData_EntityData *entity)
         res = Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
         if ((res & 4) && entity->animDone)
         {
-            if (entity->timer > 1 || (s8)entity->ext.persephone.contactHit == 1)
+            if (entity->timer > 1 || entity->ext.persephone.contactHit == 1)
             {
                 entity->subState = PERSEPHONE_ATTACK_BACK_OFF;
                 entity->timer = 0;
@@ -412,7 +412,7 @@ void Persephone_UpdateAttack(struct EwramData_EntityData *entity)
         res = Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
         if (res & 4)
         {
-            if (entity->timer > 1 || (s8)entity->ext.persephone.contactHit == 1)
+            if (entity->timer > 1 || entity->ext.persephone.contactHit == 1)
             {
                 entity->subState = PERSEPHONE_ATTACK_BACK_OFF;
                 entity->timer = 0;

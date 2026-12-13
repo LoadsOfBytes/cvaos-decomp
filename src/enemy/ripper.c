@@ -92,7 +92,7 @@ void EnemyRipperCreate(struct EwramData_EntityData *entity)
         entity->ext.ripper.airborne = 1;
     else entity->ext.ripper.airborne = 0;
     Entity_EnableBoxes(entity, Enemy_OnContact, Ripper_OnHit);
-    if ((u8)entity->ext.ripper.airborne != 1) Entity_SnapToGround(entity);
+    if (entity->ext.ripper.airborne != 1) Entity_SnapToGround(entity);
 }
 
 /**

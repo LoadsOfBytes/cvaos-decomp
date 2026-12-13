@@ -309,7 +309,7 @@ void BomberRockArmor_UpdateWalk(struct EwramData_EntityData *entity)
         u8 phase;
         s32 speed;
         s32 collision;
-        if (*(u16 *)&entity->animStep == 9 && entity->spawnParam0 != 0)
+        if (entity->animStep == 9 && entity->animTimer == 0 && entity->spawnParam0 != 0)
         {
             if (entity->timer++ > entity->spawnParam0)
             {
@@ -347,7 +347,7 @@ void BomberArmor_UpdateAttack(struct EwramData_EntityData *entity)
         entity->subState = BOMBER_ARMOR_ATTACK_THROW;
         break;
     case BOMBER_ARMOR_ATTACK_THROW:
-        if (*(u16 *)&entity->animStep == 7)
+        if (entity->animStep == 7 && entity->animTimer == 0)
         {
             struct EwramData_EntityData *child;
             PlaySong(0x88);
@@ -400,7 +400,7 @@ void RockArmor_UpdateAttack(struct EwramData_EntityData *entity)
         entity->subState = ROCK_ARMOR_ATTACK_THROW;
         break;
     case ROCK_ARMOR_ATTACK_THROW:
-        if (*(u16 *)&entity->animStep == 7)
+        if (entity->animStep == 7 && entity->animTimer == 0)
         {
             struct EwramData_EntityData *child;
             PlaySong(0x88);

@@ -495,7 +495,7 @@ void BeamSkeletonBeam_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
     struct EwramData_EntityData *owner = &gEwramData->entityData[entity->ext.beamSkeletonBeam.ownerIndex];
-    if ((u16)owner->ext.beamSkeleton.beamLevel > 0x400)
+    if (owner->ext.beamSkeleton.beamLevel > 0x400)
         Hit_CheckWithPlayer(&result,entity);
     switch (entity->state)
     {
@@ -510,7 +510,7 @@ void BeamSkeletonBeam_Update(struct EwramData_EntityData *entity)
             }
             break;
         case 2:
-            if ((u16)owner->ext.beamSkeleton.beamLevel > 0xFFFE)
+            if (owner->ext.beamSkeleton.beamLevel > 0xFFFE)
             {
                 if (--entity->timer == 0xFF)
                 {
@@ -532,7 +532,7 @@ void BeamSkeletonBeam_Update(struct EwramData_EntityData *entity)
             }
             break;
     }
-    if ((u16)owner->ext.beamSkeleton.beamLevel == 0xFFFF)
+    if (owner->ext.beamSkeleton.beamLevel == 0xFFFF)
     {
         entity->affine = 0;
         entity->shrinkPartOffsets = 0;
@@ -572,7 +572,7 @@ void BeamSkeletonBeam_Update(struct EwramData_EntityData *entity)
 void BeamSkeletonBeamSprite_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *owner = &gEwramData->entityData[entity->ext.beamSkeletonBeam.ownerIndex];
-    if ((u16)owner->ext.beamSkeleton.beamLevel > 0xFFFE)
+    if (owner->ext.beamSkeleton.beamLevel > 0xFFFE)
     {
         entity->affine = 0;
         entity->shrinkPartOffsets = 0;
@@ -819,7 +819,7 @@ void Needles_UpdateIdle(struct EwramData_EntityData *entity)
     }
     if (entity->spawnParam0 != 0)
     {
-        s32 vy = Cos((u16)entity->ext.needles.bobPhase) / 4;
+        s32 vy = Cos(entity->ext.needles.bobPhase) / 4;
         entity->ext.needles.bobPhase += 0x400;
         entity->posX.whole += entity->velX.whole;
         entity->posY.whole += vy;

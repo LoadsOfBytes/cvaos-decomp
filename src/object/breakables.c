@@ -172,7 +172,7 @@ void BreakableBlock_SpawnDust(struct EwramData_EntityData *entity)
                 Anim_StartIndexed(piece, 5, 0, 0);
                 Anim_Update(piece);
                 piece->spriteLayer = entity->spriteLayer;
-                switch ((u8)entity->ext.breakableBlock.kind)
+                switch (entity->ext.breakableBlock.kind)
                 {
                 case 1:
                 case 2:
@@ -216,7 +216,7 @@ void BreakableBlock_SetCollision(struct EwramData_EntityData *entity)
     s32 i;
     s32 j;
 
-    switch ((u8)entity->ext.breakableBlock.kind)
+    switch (entity->ext.breakableBlock.kind)
     {
         case 2:
             offsetX -= 0x10;
@@ -271,7 +271,7 @@ void BreakableBlock_ClearCollision(struct EwramData_EntityData *entity)
     s32 i;
     s32 j;
 
-    switch ((u8)entity->ext.breakableBlock.kind)
+    switch (entity->ext.breakableBlock.kind)
     {
         case 2:
             offsetX -= 0x10;
@@ -398,7 +398,7 @@ void BreakableBlockUpdate(struct EwramData_EntityData *entity)
     gEwramData->gameState.gameFlagsTail[entity->spawnParam1 >> 5] |= 1 << (entity->spawnParam1 & 0x1F);
     x = GetEntityRoomXPositionInteger(entity);
     y = GetEntityRoomYPositionInteger(entity);
-    r = GameFlag_FindRoomCoordinate((s16)x, (s16)y, (u8)entity->ext.breakableBlock.kind);
+    r = GameFlag_FindRoomCoordinate((s16)x, (s16)y, entity->ext.breakableBlock.kind);
     if (r >= 0)
         GameFlag_Set(r);
     entity->deleteRequested = 1;
@@ -499,7 +499,7 @@ void CrumblingWallUpdate(struct EwramData_EntityData *entity)
     BreakableBlock_ClearCollision(entity);
     x = GetEntityRoomXPositionInteger(entity);
     y = GetEntityRoomYPositionInteger(entity);
-    r = GameFlag_FindRoomCoordinate((s16)x, (s16)y, (u8)entity->ext.crumblingWall.collisionMode);
+    r = GameFlag_FindRoomCoordinate((s16)x, (s16)y, entity->ext.crumblingWall.collisionMode);
     if (r >= 0)
         GameFlag_Set(r);
     entity->deleteRequested = 1;
@@ -771,9 +771,9 @@ void SwingingPlatformUpdate(struct EwramData_EntityData *entity)
             entity->ext.swingingPlatform.speed = lim;
     }
     {
-        if ((s32)entity->ext.swingingPlatform.angle > 0x1000)
+        if (entity->ext.swingingPlatform.angle > 0x1000)
             entity->ext.swingingPlatform.angle = 0x1000;
-        else if ((s32)entity->ext.swingingPlatform.angle < -0x1000)
+        else if (entity->ext.swingingPlatform.angle < -0x1000)
             entity->ext.swingingPlatform.angle = -0x1000;
     }
     ObjAffine_Set(entity->ext.swingingPlatform.angle, 0x10000, 0x10000, 0, 0, entity->affineIndex);

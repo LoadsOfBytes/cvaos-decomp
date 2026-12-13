@@ -1409,7 +1409,7 @@ void SoulMenu_PrintEquippedName(struct EwramData_EntityData *entity)
     struct PlayerStatus *player = &gEwramData->playerStatus;
     s32 text = 0x34F;
 
-    switch ((s8)entity->ext.menuPage.cursor)
+    switch (entity->ext.menuPage.cursor)
     {
         case 0:
             if (player->equippedRedSoul != 0)

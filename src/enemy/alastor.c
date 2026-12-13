@@ -339,13 +339,13 @@ void Alastor_UpdateApproach(struct EwramData_EntityData *entity)
             entity->subState = ALASTOR_APPROACH_START;
             break;
         }
-        entity->ext.alastor.angle = Sin((u16)entity->ext.alastor.phase) / 32;
+        entity->ext.alastor.angle = Sin(entity->ext.alastor.phase) / 32;
         if (Entity_GetTargetDistanceX(entity) > 0)
             entity->ext.alastor.angle += 0x1000;
         else
             entity->ext.alastor.angle -= 0x1000;
         {
-            u32 phase = (u16)entity->ext.alastor.phase;
+            u32 phase = entity->ext.alastor.phase;
             entity->ext.alastor.phase = phase + 0x200;
         }
         ObjAffine_Set(entity->ext.alastor.angle, 0x10000, 0x10000, entity->flipX, 0, entity->affineIndex);

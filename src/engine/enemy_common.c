@@ -510,7 +510,7 @@ void AnimationViewer_Update(struct EwramData_EntityData *entity)
 
     anim.raw = *(const u64 *)&sAnimViewerInitialFrame;
 
-    if ((s8)entity->ext.animViewer.frameMode == 0)
+    if (entity->ext.animViewer.frameMode == 0)
     {
         if ((gEwramData->inputData.playerNewInput & KEY_UP) && entity->animScriptIndex != 0)
             Anim_StartIndexed(entity, entity->animScriptIndex - 1, 0, 0);
@@ -531,7 +531,7 @@ void AnimationViewer_Update(struct EwramData_EntityData *entity)
         entity->animTimer = 0;
         if (gEwramData->inputData.playerNewInput & KEY_UP)
         {
-            if ((s8)entity->ext.animViewer.frame != 0)
+            if (entity->ext.animViewer.frame != 0)
                 entity->ext.animViewer.frame--;
             entity->animTimer = 100;
         }
@@ -572,7 +572,7 @@ void AnimationPaletteViewer_Update(struct EwramData_EntityData *entity)
 
     anim.raw = *(const u64 *)&sAnimViewerInitialFrame;
 
-    if ((s8)entity->ext.animViewer.frameMode == 0)
+    if (entity->ext.animViewer.frameMode == 0)
     {
         if ((gEwramData->inputData.playerNewInput & KEY_UP) && entity->animScriptIndex != 0)
             Anim_StartIndexed(entity, entity->animScriptIndex - 1, 2, 0);
@@ -597,7 +597,7 @@ void AnimationPaletteViewer_Update(struct EwramData_EntityData *entity)
         entity->animTimer = 0;
         if (gEwramData->inputData.playerNewInput & KEY_UP)
         {
-            if ((s8)entity->ext.animViewer.frame != 0)
+            if (entity->ext.animViewer.frame != 0)
                 entity->ext.animViewer.frame--;
             entity->animTimer = 100;
         }

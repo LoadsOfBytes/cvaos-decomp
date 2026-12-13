@@ -186,9 +186,11 @@ s32 EventSceneEnding_Update(struct EwramData_EntityData *entity)
             entity->subState++;
             entity->stage = 0;
             gEwramData->gameState.stateFlags |= STATE_ENDING_CHAOS;
-        } else if (*(u8 *)&entity->timer == 0 && entity->stage == 0) {
-            Music_SubmitCommandOnce(MUSIC_PLAYER_MUTE(0));
-            entity->stage++;
+        } else if (entity->timer == 0) {
+            if (entity->stage == 0) {
+                Music_SubmitCommandOnce(MUSIC_PLAYER_MUTE(0));
+                entity->stage++;
+            }
         }
         break;
     }

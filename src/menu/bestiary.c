@@ -211,13 +211,6 @@ void BestiaryMenu_UpdateDetail(struct EwramData_EntityData *page)
     }
 }
 
-/* Restore the four palette slots from the backup. */
-
-struct U16Box
-{
-    u16 v;
-};
-
 /**
  * @brief 4CC14 | Release the menu slots (BestiaryMenu_ReleaseResources), clear
  * bestiaryPreview and the page cursor, then copy sharedObjPaletteSources[0..3]
@@ -236,7 +229,7 @@ void BestiaryMenu_Close(struct EwramData_EntityData *page)
     memcpy(&gEwramData->gameState.sharedObjPaletteSources[1], gEwramData->sharedScratchBuffer + 0x1C, 4);
     memcpy(&gEwramData->gameState.sharedObjPaletteSources[2], gEwramData->sharedScratchBuffer + 0x20, 4);
     memcpy(&gEwramData->gameState.sharedObjPaletteSources[3], gEwramData->sharedScratchBuffer + 0x24, 4);
-    ((struct U16Box *)gEwramData->gameState.sharedObjPaletteVariants)->v = *(u16 *)&gEwramData->sharedScratchBuffer[0x2C];
+    memcpy(&gEwramData->gameState.sharedObjPaletteVariants[0], gEwramData->sharedScratchBuffer + 0x2C, 2);
     memcpy(&gEwramData->gameState.sharedObjPaletteVariants[1], gEwramData->sharedScratchBuffer + 0x2E, 2);
     memcpy(&gEwramData->gameState.sharedObjPaletteVariants[2], gEwramData->sharedScratchBuffer + 0x30, 2);
     memcpy(&gEwramData->gameState.sharedObjPaletteVariants[3], gEwramData->sharedScratchBuffer + 0x32, 2);

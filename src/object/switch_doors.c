@@ -393,7 +393,7 @@ s16 RotatingPlatform_FloorCorrection(struct EwramData_EntityData *entity, u16 tx
     dy = ey - sy;
     if (dx < 0)
         dx = -dx;
-    r = (s16)entity->ext.rotatingPlatform.radius;
+    r = entity->ext.rotatingPlatform.radius;
     if (dx > r - 6)
         return 0;
     if (dist < r - 8)
@@ -473,7 +473,7 @@ s32 RotatingPlatform_GetCarryVelocity(struct EwramData_EntityData *entity, u16 t
         t *= t;
         y *= y;
         dist = Sqrt(t + y);
-        radius = (s16)entity->ext.rotatingPlatform.radius + 6;
+        radius = entity->ext.rotatingPlatform.radius + 6;
         dy = ey - sy;
         if (dist >= radius)
             return 0;
@@ -484,9 +484,9 @@ s32 RotatingPlatform_GetCarryVelocity(struct EwramData_EntityData *entity, u16 t
     a = ArcTan2(t, dy);
     b = a - entity->ext.rotatingPlatform.spin;
     r = Cos(a);
-    r *= (s16)entity->ext.rotatingPlatform.radius;
+    r *= entity->ext.rotatingPlatform.radius;
     t = Cos(b);
-    t *= (s16)entity->ext.rotatingPlatform.radius;
+    t *= entity->ext.rotatingPlatform.radius;
     return r - t;
 }
 
@@ -580,10 +580,10 @@ void SwingDoor_UpdateState(struct EwramData_EntityData *entity)
     switch (entity->subState)
     {
     case SWING_DOOR_CLOSE:
-        if ((s32)entity->ext.swingDoor.angle > 0)
+        if (entity->ext.swingDoor.angle > 0)
         {
             entity->ext.swingDoor.angle -= 0x100;
-            if ((s32)entity->ext.swingDoor.angle < 0)
+            if (entity->ext.swingDoor.angle < 0)
                 entity->ext.swingDoor.angle = 0;
         }
         if (Abs(distance) >= 0x300000 && FlipMask(player))
@@ -593,10 +593,10 @@ void SwingDoor_UpdateState(struct EwramData_EntityData *entity)
         }
         break;
     case SWING_DOOR_OPEN:
-        if ((s32)entity->ext.swingDoor.angle < 0x3000)
+        if (entity->ext.swingDoor.angle < 0x3000)
         {
             entity->ext.swingDoor.angle += 0x100;
-            if ((s32)entity->ext.swingDoor.angle > 0x3000)
+            if (entity->ext.swingDoor.angle > 0x3000)
                 entity->ext.swingDoor.angle = 0x3000;
         }
         else if (entity->ext.swingDoor.closed != 0)
@@ -685,18 +685,18 @@ void SwingDoorChild_Update(struct EwramData_EntityData *entity)
     switch (entity->subState)
     {
         case 0:
-            if ((s32)entity->ext.swingDoorChild.angle < 0)
+            if (entity->ext.swingDoorChild.angle < 0)
             {
                 entity->ext.swingDoorChild.angle += 0xAA;
-                if ((s32)entity->ext.swingDoorChild.angle > 0)
+                if (entity->ext.swingDoorChild.angle > 0)
                     entity->ext.swingDoorChild.angle = 0;
             }
             break;
         case 1:
-            if ((s32)entity->ext.swingDoorChild.angle > -ANGLE_45)
+            if (entity->ext.swingDoorChild.angle > -ANGLE_45)
             {
                 entity->ext.swingDoorChild.angle -= 0xAA;
-                if ((s32)entity->ext.swingDoorChild.angle < -ANGLE_45)
+                if (entity->ext.swingDoorChild.angle < -ANGLE_45)
                     entity->ext.swingDoorChild.angle = -ANGLE_45;
             }
             break;

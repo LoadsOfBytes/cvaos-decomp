@@ -931,7 +931,7 @@ void EnemyBasiliskUpdate(struct EwramData_EntityData *entity)
 
 void DeathOverlay_Update(struct EwramData_EntityData *entity)
 {
-    struct EwramData_EntityData *owner = &gEwramData->entityData[(u8)entity->ext.deathHelper.ownerIndex];
+    struct EwramData_EntityData *owner = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
 
     if (owner->state == DEATH_STATE_DEATH)
     {

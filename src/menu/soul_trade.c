@@ -221,24 +221,19 @@ static inline void SoulTrade_SetAcknowledge(s32 val_0, s32 val_1)
     soulIds[1] = val_1;
 }
 
-static inline void SoulTrade_DrawTextEntry(struct EwramData_EntityData *menu, s32 entry)
+/* Print the multi-line text at the given cell unless entry is already shown. */
+static inline void SoulTrade_PrintLines(struct EwramData_EntityData *entity, s32 entry, u8 *text, s32 col, s32 baseRow)
 {
-    s32 baseRow;
     u8 *script;
-    s32 col;
     s32 code;
-    u8 *text;
     s32 more;
     s32 pos;
 
-    text = Text_GetLocalizedEntry(entry);
-    col = 0;
-    baseRow = 1;
     more = 0;
     pos = -1;
-    if (menu->ext.soulTrade.shownText != entry)
+    if (entity->ext.soulTrade.shownText != entry)
     {
-        menu->ext.soulTrade.shownText = entry;
+        entity->ext.soulTrade.shownText = entry;
         Text12_SetRegion(0U, 1U, 0x20U, 4U);
         Text12_ClearRegion();
         Text12_SetRegion(0U, 1U, 0x1EU, 4U);
@@ -258,6 +253,11 @@ static inline void SoulTrade_DrawTextEntry(struct EwramData_EntityData *menu, s3
             }
         } while (more != 0);
     }
+}
+
+static inline void SoulTrade_DrawTextEntry(struct EwramData_EntityData *menu, s32 entry)
+{
+    SoulTrade_PrintLines(menu, entry, Text_GetLocalizedEntry(entry), 0, 1);
 }
 
 /**
@@ -766,8 +766,8 @@ static inline void SoulTrade_ExchangeStatusInline(u8 status)
 {
     (&gEwramData->soulTradePackets[0])->packetTag = 0xD;
     (&gEwramData->soulTradePackets[0])->handshakeFlags = status;
-    Link_QueueSendBytes((u8 *)&gEwramData->soulTradePackets[0], 4);
-    Link_CopyReceivedBytes((u8 *)&gEwramData->soulTradePackets[1], 4);
+    Link_QueueSendBytes(&gEwramData->soulTradePackets[0], 4);
+    Link_CopyReceivedBytes(&gEwramData->soulTradePackets[1], 4);
 }
 
 /**
@@ -1472,42 +1472,7 @@ void SoulTrade_ClearMessageWindow(struct EwramData_EntityData *entity)
  */
 void SoulTrade_PrintDescription(struct EwramData_EntityData *entity, s32 entry)
 {
-    /* Same code as SoulTrade_DrawTextEntry. */
-    s32 baseRow;
-    u8 *script;
-    s32 col;
-    s32 code;
-    u8 *text;
-    s32 more;
-    s32 pos;
-
-    text = Text_GetLocalizedEntry(entry);
-    col = 0;
-    baseRow = 1;
-    more = 0;
-    pos = -1;
-    if (entity->ext.soulTrade.shownText != entry)
-    {
-        entity->ext.soulTrade.shownText = entry;
-        Text12_SetRegion(0U, 1U, 0x20U, 4U);
-        Text12_ClearRegion();
-        Text12_SetRegion(0U, 1U, 0x1EU, 4U);
-        Text12_SetCursor(0, 1);
-        
-        do
-        {
-            script = text;
-            script += 2;
-            Text12_SetCursor(col, baseRow + more);
-            pos = Text12_Print(text, pos + 1);
-            code = script[pos];
-            more += 1;
-            if (code != 6)
-            {
-                more = 0;
-            }
-        } while (more != 0);
-    }
+    SoulTrade_PrintLines(entity, entry, Text_GetLocalizedEntry(entry), 0, 1);
 }
 
 /**

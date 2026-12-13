@@ -172,7 +172,6 @@ void MenuList_DrawScrollArrows(struct EwramData_EntityData *page, s32 raised)
     s32 tile = 0xB34D;
     s32 y = 11;
     s32 x;
-    s32 xo;
 
     if (raised != 0)
         y = 10;
@@ -183,11 +182,11 @@ void MenuList_DrawScrollArrows(struct EwramData_EntityData *page, s32 raised)
         FillRowAt(x, y, 0x330D, 1);
     y += 3;
     tile++;
-    xo = x * 2;
+    x *= 2;
     if (page->ext.menuList.count - 8 > page->ext.menuList.top)
-        DrawTileRowOfs(xo, y, tile, 1);
+        DrawTileRowOfs(x, y, tile, 1);
     else
-        FillRowOfs(xo, y, 0x330D, 1);
+        FillRowOfs(x, y, 0x330D, 1);
 }
 
 /* Draw current/max HP and MP with their seven-tile menu bars. */

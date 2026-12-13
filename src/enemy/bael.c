@@ -178,11 +178,13 @@ void Buer_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
         entity->stage = 0;
         entity->subState = 0;
     }
-    // The original reads state and subState as one halfword here.
-    if (entity->state != BUER_STATE_ENTRY && *(u16 *)&entity->state == BUER_STATE_ACTIVE)
+    if (entity->state != BUER_STATE_ENTRY)
     {
-        entity->subState = BUER_ACTIVE_CHARGE;
-        entity->stage = 0;
+        if (entity->state == BUER_STATE_ACTIVE && entity->subState == BUER_ACTIVE_PATROL)
+        {
+            entity->subState = BUER_ACTIVE_CHARGE;
+            entity->stage = 0;
+        }
     }
 }
 
@@ -229,7 +231,7 @@ void Buer_RestoreXAtProbe(struct EwramData_EntityData *entity, s32 savedX)
 {
     s32 probeX = 0x18;
 
-    if ((s32)entity->ext.wheel.speed < 0)
+    if (entity->ext.wheel.speed < 0)
         probeX = -probeX;
     if (Entity_IsOffsetOutsideRoom(entity, probeX, 0))
         entity->posX.whole = savedX;
@@ -333,7 +335,7 @@ void Bael_CreateHead(struct EwramData_EntityData *entity)
         child->drawFunc = Sprite_DrawEntity;
         child->posX.whole = entity->posX.whole;
         child->posY.whole = entity->posY.whole;
-        if ((s32)entity->ext.wheel.speed >= 0)
+        if (entity->ext.wheel.speed >= 0)
             child->flipX = 1;
         else
             child->flipX = 0;
@@ -429,7 +431,7 @@ void Bael_UpdateActive(struct EwramData_EntityData *entity)
                     entity->ext.wheel.speed=0x8000;
                     if (!part->flipX)
                     {
-                        entity->ext.wheel.speed=-(s32)entity->ext.wheel.speed;
+                        entity->ext.wheel.speed=-entity->ext.wheel.speed;
                         if (!part->flipX)
                             entity->velX.whole=-ABS(speed);
                     }
@@ -533,12 +535,12 @@ void Bael_UpdateCharge(struct EwramData_EntityData *entity)
             if (entity->ext.wheel.direction)
             {
                 entity->ext.wheel.speed += 0x1998;
-                if ((s32)entity->ext.wheel.speed > 0x20000)
+                if (entity->ext.wheel.speed > 0x20000)
                 {
                     entity->ext.wheel.speed = 0x20000;
                     entity->timer = 0;
                 }
-                if ((s32)entity->ext.wheel.speed > 0)
+                if (entity->ext.wheel.speed > 0)
                     part->flipX = 1;
                 if (entity->timer > 50)
                     entity->ext.wheel.angle += 0x400;
@@ -548,12 +550,12 @@ void Bael_UpdateCharge(struct EwramData_EntityData *entity)
             else
             {
                 entity->ext.wheel.speed -= 0x1998;
-                if ((s32)entity->ext.wheel.speed < -0x20000)
+                if (entity->ext.wheel.speed < -0x20000)
                 {
                     entity->ext.wheel.speed = -0x20000;
                     entity->timer = 0;
                 }
-                if ((s32)entity->ext.wheel.speed < 0)
+                if (entity->ext.wheel.speed < 0)
                     part->flipX = 0;
                 if (entity->timer > 50)
                     entity->ext.wheel.angle -= 0x400;
@@ -589,7 +591,7 @@ void Bael_UpdateCharge(struct EwramData_EntityData *entity)
                     entity->velX.whole = 0;
                     entity->accelY.whole = 0;
                     entity->velY.whole = 0;
-                    entity->ext.wheel.speed = (s32)entity->ext.wheel.speed / 2;
+                    entity->ext.wheel.speed = entity->ext.wheel.speed / 2;
                     part->ext.bael.chargeCount = 0;
                     entity->timer = 0;
                 }
@@ -606,7 +608,7 @@ void Bael_UpdateCharge(struct EwramData_EntityData *entity)
                 entity->ext.wheel.speed = Bael_OffsetBySign(entity->ext.wheel.speed,-0x666);
             else if (collision & 0x20)
                 entity->ext.wheel.speed = Bael_OffsetBySign(entity->ext.wheel.speed,0x666);
-            entity->ext.wheel.angle += (s32)entity->ext.wheel.speed / 64;
+            entity->ext.wheel.angle += entity->ext.wheel.speed / 64;
             ObjAffine_Set(entity->ext.wheel.angle,0x10000,0x10000,0,(work = 0),entity->affineIndex);
             if (--entity->timer == 0xFF)
             {
@@ -638,7 +640,7 @@ void Bael_UpdateDeath(struct EwramData_EntityData *entity)
             entity->timer = 0x60;
             entity->palette = entity->basePalette;
             entity->subState++;
-            if ((s32)entity->ext.wheel.speed >= 0)
+            if (entity->ext.wheel.speed >= 0)
                 entity->ext.wheel.speed = 0x20000;
             else
                 entity->ext.wheel.speed = -0x20000;
@@ -661,19 +663,19 @@ void Bael_UpdateDeath(struct EwramData_EntityData *entity)
                 if (part->ext.wheelDeath.shake[1] != 0)
                     part->ext.wheelDeath.shake[1] = 0;
             }
-            if ((s32)entity->ext.wheel.speed >= 0)
+            if (entity->ext.wheel.speed >= 0)
             {
                 entity->ext.wheel.speed -= 0x1C0;
-                if ((s32)entity->ext.wheel.speed <= 0x6FFF)
+                if (entity->ext.wheel.speed <= 0x6FFF)
                     entity->ext.wheel.speed = 0x7000;
             }
             else
             {
                 entity->ext.wheel.speed += 0x1C0;
-                if ((s32)entity->ext.wheel.speed > -0x7000)
+                if (entity->ext.wheel.speed > -0x7000)
                     entity->ext.wheel.speed = -0x7000;
             }
-            entity->ext.wheel.angle += (s32)entity->ext.wheel.speed / 64;
+            entity->ext.wheel.angle += entity->ext.wheel.speed / 64;
             ObjAffine_Set(entity->ext.wheel.angle,0x10000,0x10000,0,0,entity->affineIndex);
             Entity_Walk(entity,0,sBaelWalkProfile,2);
             part->posX.whole += entity->posX.whole-oldX;
@@ -763,7 +765,7 @@ void Bael_MoveAndRotate(struct EwramData_EntityData *entity,s32 mode)
         options = 6;
     collision = Entity_Walk(entity,entity->ext.wheel.speed,sBaelWalkProfile,options);
     sample = 24;
-    if ((s32)entity->ext.wheel.speed < 0)
+    if (entity->ext.wheel.speed < 0)
         sample = -24;
     if (Entity_IsOffsetOutsideRoom(entity,sample,0))
         entity->posX.whole = oldX;
@@ -791,7 +793,7 @@ void Bael_MoveAndRotate(struct EwramData_EntityData *entity,s32 mode)
         else if ((speed = entity->ext.wheel.speed) >= 0)
         {
             entity->ext.wheel.speed = speed - 0x20;
-            if ((s32)entity->ext.wheel.speed <= 0x6FFF)
+            if (entity->ext.wheel.speed <= 0x6FFF)
             {
                 adjusted = 0x7000;
                 entity->ext.wheel.speed = adjusted;
@@ -800,22 +802,22 @@ void Bael_MoveAndRotate(struct EwramData_EntityData *entity,s32 mode)
         else
         {
             entity->ext.wheel.speed = speed + 0x20;
-            if ((s32)entity->ext.wheel.speed > -0x7000)
+            if (entity->ext.wheel.speed > -0x7000)
                 entity->ext.wheel.speed = -0x7000;
         }
     }
-    entity->ext.wheel.angle += (s32)entity->ext.wheel.speed / 64;
+    entity->ext.wheel.angle += entity->ext.wheel.speed / 64;
     if (collision & 3)
     {
         if (Collision_GetPushUpWide(ToRoomX((s16)entity->posX.part16.integer),ToRoomY((s16)entity->posY.part16.integer)+24))
-            entity->ext.wheel.speed = -(s32)entity->ext.wheel.speed / 2;
+            entity->ext.wheel.speed = -entity->ext.wheel.speed / 2;
         else
             entity->ext.wheel.speed = 0;
     }
     else if (mode == 0 && !(collision & 8))
-        entity->ext.wheel.speed = -(s32)entity->ext.wheel.speed / 2;
+        entity->ext.wheel.speed = -entity->ext.wheel.speed / 2;
     ObjAffine_Set(entity->ext.wheel.angle,0x10000,0x10000,0,0,entity->affineIndex);
-    if ((s32)entity->ext.wheel.speed >= 0)
+    if (entity->ext.wheel.speed >= 0)
         part->flipX = 1;
     else
         part->flipX = 0;
@@ -934,11 +936,13 @@ void Bael_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
         entity->stage = 0;
         entity->subState = 0;
     }
-    // The original reads state and subState as one halfword here.
-    if (entity->state != BAEL_STATE_ENTRY && *(u16 *)&entity->state == BAEL_STATE_ACTIVE)
+    if (entity->state != BAEL_STATE_ENTRY)
     {
-        entity->subState = BAEL_ACTIVE_CHARGE;
-        entity->stage = 0;
+        if (entity->state == BAEL_STATE_ACTIVE && entity->subState == BAEL_ACTIVE_PATROL)
+        {
+            entity->subState = BAEL_ACTIVE_CHARGE;
+            entity->stage = 0;
+        }
     }
 }
 
@@ -985,7 +989,7 @@ void Bael_RestoreXAtProbe(struct EwramData_EntityData *entity, s32 savedX)
 {
     s32 probeX = 0x18;
 
-    if ((s32)entity->ext.wheel.speed < 0)
+    if (entity->ext.wheel.speed < 0)
         probeX = -probeX;
     if (Entity_IsOffsetOutsideRoom(entity, probeX, 0))
         entity->posX.whole = savedX;

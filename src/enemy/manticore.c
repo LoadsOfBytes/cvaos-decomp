@@ -237,7 +237,6 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
     struct BgLayerState *bg;
     s32 dx;
     s32 res;
-    s32 speed;
     do { /* FAKEMATCH: weights the refs of bg (allocated before the shared 0x40 mask) */
         bg = gEwramData->bgInfo + 1;
     } while (0);
@@ -352,10 +351,10 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
         Anim_Start(entity, &sManticoreWalkAnimScript, 0, 1);
         entity->animStep = 9;
         entity->timer = 0x64;
-        speed = 0x20000;
+        dx = 0x20000;
         entity->velX.whole = 0;
-        entity->velY.whole = speed;
-        Entity_MoveWithCollision(entity, speed, -0x200000, 0x80000, 0x10);
+        entity->velY.whole = dx;
+        Entity_MoveWithCollision(entity, dx, -0x200000, 0x80000, 0x10);
         break;
     case MANTICORE_WALK_TURN:
         entity->timer++;

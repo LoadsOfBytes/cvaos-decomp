@@ -225,7 +225,7 @@ void Altair_UpdateFlight(struct EwramData_EntityData *entity)
             }
             else if (distance > 4) entity->ext.altair.dropReady = 1;
         }
-        if ((u8)entity->ext.altair.dropReady == 1 && (entity->posX.part16.integer >= 0x21 && entity->posX.part16.integer <= 0xCF))
+        if (entity->ext.altair.dropReady == 1 && (entity->posX.part16.integer >= 0x21 && entity->posX.part16.integer <= 0xCF))
         {
             entity->subState++;
             entity->timer = 0;
@@ -249,7 +249,7 @@ void Altair_UpdateFlight(struct EwramData_EntityData *entity)
                 child->flipX = entity->flipX;
             }
         }
-        if ((u8)entity->ext.altair.flightPhase == 2 && entity->animFrame == 7 && entity->animTimer == 0)
+        if (entity->ext.altair.flightPhase == 2 && entity->animFrame == 7 && entity->animTimer == 0)
         {
             if (child != NULL) child->subState++;
             entity->ext.altair.carrying = 0;
@@ -477,12 +477,12 @@ void AltairFeather_Update(struct EwramData_EntityData *entity)
         entity->scrollWithBg = 1;
         break;
     case 2:
-        entity->posX.whole += Sin((u16)entity->ext.altairFeather.swayPhase) / 4;
+        entity->posX.whole += Sin(entity->ext.altairFeather.swayPhase) / 4;
         entity->posY.whole += entity->velY.whole;
         {
             u32 value = (u16)entity->ext.altairFeather.swaySpeed;
             {
-                u32 increment = (u16)entity->ext.altairFeather.swayPhase;
+                u32 increment = entity->ext.altairFeather.swayPhase;
                 value += increment;
             }
             entity->ext.altairFeather.swayPhase = value;
@@ -652,7 +652,7 @@ void EnemyFleamanCreate(struct EwramData_EntityData *entity)
     else
         entity->ext.fleaman.airborne = 0;
     Entity_EnableBoxes(entity, Fleaman_DamagePlayerOnContact, Fleaman_OnHit);
-    if ((u8)entity->ext.fleaman.airborne != 1)
+    if (entity->ext.fleaman.airborne != 1)
         Entity_SnapToGround(entity);
 }
 

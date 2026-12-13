@@ -331,7 +331,7 @@ s32 Slime_UpdateSurfaceSupport(struct EwramData_EntityData *entity, u16 step)
     }
     firstY -= secondY;
     angle = ArcTan2(edgeX, (s16)firstY);
-    Angle_TurnTowards((u16 *)&entity->ext.slime.angle, step, angle);
+    Angle_TurnTowards(&entity->ext.slime.angle, step, angle);
     return lostGround;
 }
 
@@ -399,7 +399,7 @@ void Slime_UpdateCrawl(struct EwramData_EntityData *entity)
         EntityMoveY(entity);
         angle = sSlimeSurfaceTurnTargets[entity->ext.slime.turnSurface];
         if ((s32)entity->ext.slime.scaleX > 0x8000) entity->ext.slime.scaleX -= 0x200;
-        if (Angle_TurnTowards((u16 *)&entity->ext.slime.angle, entity->ext.slime.turnRate, angle))
+        if (Angle_TurnTowards(&entity->ext.slime.angle, entity->ext.slime.turnRate, angle))
         {
             entity->subState = SLIME_CRAWL_CRAWL;
             entity->stage = entity->ext.slime.turnSurface;

@@ -517,7 +517,7 @@ void ElevatorUpdate(struct EwramData_EntityData *entity)
             entity->ext.elevator.holdFrames++;
         else
             entity->ext.elevator.holdFrames = 0;
-        if ((u8)entity->ext.elevator.holdFrames <= 2)
+        if (entity->ext.elevator.holdFrames <= 2)
             break;
         if ((gEwramData->inputData.playerHeldInput & KEY_DOWN) && entity->subState <= 1)
         {

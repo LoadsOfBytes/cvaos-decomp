@@ -200,7 +200,7 @@ void Imp_UpdateFlight(struct EwramData_EntityData *entity)
                 entity->accelY.whole = 0;
                 entity->stage++;
             case 1:
-                entity->velY.whole = Cos((u16)entity->ext.imp.bobPhase) / 4;
+                entity->velY.whole = Cos(entity->ext.imp.bobPhase) / 4;
                 entity->ext.imp.bobPhase += 0x200;
                 entity->posY.whole += entity->velY.whole;
                 entity->velY.whole += entity->accelY.whole;
@@ -320,7 +320,7 @@ void Imp_UpdateFlight(struct EwramData_EntityData *entity)
             }
             break;
         case IMP_FLIGHT_HOVER:
-            entity->velY.whole = Cos((u16)entity->ext.imp.bobPhase) / 4;
+            entity->velY.whole = Cos(entity->ext.imp.bobPhase) / 4;
             entity->ext.imp.bobPhase += 0x200;
             if (dx > 70 || dx < -70 || dy < -80 || dy > 0)
             {
@@ -483,7 +483,7 @@ void Imp_UpdateGrab(struct EwramData_EntityData *entity)
             else
                 SetPlayerInput(1, 0);
             if (input->newInput != 0 && input->newInput != 4 && input->newInput != 8
-                && (u8)entity->ext.imp.grabTimer++ > 19)
+                && entity->ext.imp.grabTimer++ > 19)
             {
                 if (entity->velX.whole > 0)
                     entity->velX.whole = -Q16(1);
@@ -846,7 +846,7 @@ void TinyDevil_UpdateFlight(struct EwramData_EntityData *entity)
                 entity->accelY.whole = 0;
                 entity->stage++;
             case 1:
-                entity->velY.whole = Cos((u16)entity->ext.tinyDevil.bobPhase) / 4;
+                entity->velY.whole = Cos(entity->ext.tinyDevil.bobPhase) / 4;
                 entity->ext.tinyDevil.bobPhase += 0x200;
                 entity->posY.whole += entity->velY.whole;
                 entity->velY.whole += entity->accelY.whole;
@@ -857,13 +857,13 @@ void TinyDevil_UpdateFlight(struct EwramData_EntityData *entity)
     {
         entity->stage = 0;
     }
-    if ((s16)entity->ext.tinyDevil.attackTimer != 0)
+    if (entity->ext.tinyDevil.attackTimer != 0)
         entity->ext.tinyDevil.attackTimer--;
     Entity_FaceTarget(entity);
     switch (entity->subState)
     {
         case 0:
-            if ((s16)entity->ext.tinyDevil.attackTimer == 0)
+            if (entity->ext.tinyDevil.attackTimer == 0)
                 entity->ext.tinyDevil.attackTimer = RandomNumberGenerator() % 500 + 100;
             entity->ext.tinyDevil.flags = 0;
             if (entity->animScriptIndex != 1)
@@ -994,7 +994,7 @@ void TinyDevil_UpdateFlight(struct EwramData_EntityData *entity)
             }
             break;
     }
-    if ((s16)entity->ext.tinyDevil.attackTimer == 0 && !EntityIsOutsideScreen(entity, 4))
+    if (entity->ext.tinyDevil.attackTimer == 0 && !EntityIsOutsideScreen(entity, 4))
     {
         entity->velX.whole = 0;
         entity->accelX.whole = 0;

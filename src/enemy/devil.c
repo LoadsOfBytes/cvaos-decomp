@@ -127,7 +127,7 @@ void EnemyDevilUpdate(struct EwramData_EntityData *entity)
         Player_TrackEntity(entity);
     if (Enemy_IsStunned(entity))
     {
-        if (entity->state != DEVIL_STATE_FRAGMENT_DEATH && (s8)entity->ext.devil.intangible == 0)
+        if (entity->state != DEVIL_STATE_FRAGMENT_DEATH && entity->ext.devil.intangible == 0)
             Hit_CheckWithPlayer(&result, entity);
         return;
     }
@@ -150,7 +150,7 @@ void EnemyDevilUpdate(struct EwramData_EntityData *entity)
     Anim_Update(entity);
     if (previous != entity->animFrame)
         Entity_UpdateBoxes(entity);
-    if (entity->state != DEVIL_STATE_FRAGMENT_DEATH && (s8)entity->ext.devil.intangible == 0)
+    if (entity->state != DEVIL_STATE_FRAGMENT_DEATH && entity->ext.devil.intangible == 0)
         Hit_CheckWithPlayer(&result, entity);
 }
 
@@ -259,8 +259,8 @@ void EnemyDevilCreate(struct EwramData_EntityData *entity)
             return;
         }
     }
-    pose = sDevilPartPoses[(s8)entity->ext.joint.pose];
-    angles = sDevilPartAngles[(s8)entity->ext.joint.pose];
+    pose = sDevilPartPoses[entity->ext.joint.pose];
+    angles = sDevilPartAngles[entity->ext.joint.pose];
     parts = entity->ext.devil.parts;
     for (index = 0; index <= 7; index++)
     {
@@ -876,8 +876,8 @@ u8 Devil_LoadGraphics(struct EwramData_EntityData *entity)
 void Devil_UpdatePart(struct EwramData_EntityData *entity, s32 index)
 {
     struct DevilPart *parts = entity->ext.devil.parts;
-    const s8 *pose = sDevilPartPoses[(s8)entity->ext.joint.pose];
-    const s32 *angles = sDevilPartAngles[(s8)entity->ext.joint.pose];
+    const s8 *pose = sDevilPartPoses[entity->ext.joint.pose];
+    const s32 *angles = sDevilPartAngles[entity->ext.joint.pose];
     struct DevilPart *part = (struct DevilPart *)(index * sizeof(struct DevilPart) + (u32)parts);
     s32 x, y, dx, dy, a;
     if (part->targetSwingAngle == 0 && part->swingAngle == 0)
@@ -1036,7 +1036,7 @@ void DevilPart_Update(struct EwramData_EntityData *entity)
         {
             parts = parent->ext.devil.parts;
             entity->palette = parent->palette;
-            if (!parent->hidden && (s8)parent->ext.devilParts.hidden == 0)
+            if (!parent->hidden && parent->ext.devilParts.hidden == 0)
                 entity->hidden = 0;
             else
                 entity->hidden = 1;
@@ -1091,7 +1091,7 @@ void DevilPart_Update(struct EwramData_EntityData *entity)
                 HitBox_SetAttack(entity, &box);
                 entity->hit.flags &= (u8)~HIT_NO_ATTACK;
                 entity->hit.flags &= (u8)~HIT_NO_DAMAGE;
-                if ((s8)parent->ext.devil.intangible != 1)
+                if (parent->ext.devil.intangible != 1)
                     Hit_CheckWithPlayerSharedHistory(&result, entity, parent);
             }
             else
@@ -1387,7 +1387,7 @@ void DevilChargeEffect_Update(struct EwramData_EntityData *entity)
  */
 void Devil_Draw(struct EwramData_EntityData *entity)
 {
-    if ((s8)entity->ext.devilParts.hidden == 0)
+    if (entity->ext.devilParts.hidden == 0)
         Sprite_DrawEntity(entity);
 }
 

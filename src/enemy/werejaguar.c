@@ -95,7 +95,7 @@ void EnemyWerejaguarUpdate(struct EwramData_EntityData *entity)
         case WEREJAGUAR_STATE_RECOIL: Werejaguar_UpdateRecoil(entity); break;
         case WEREJAGUAR_STATE_ANIM_ONLY: Anim_Update(entity); return;
     }
-    if((s8)entity->ext.werejaguar.manualAnim==0)
+    if(entity->ext.werejaguar.manualAnim==0)
     {
         u8 frame=entity->animFrame;
         Anim_Update(entity);
@@ -801,7 +801,7 @@ void EnemyWeretigerUpdate(struct EwramData_EntityData *entity)
         case WEREJAGUAR_STATE_RECOIL: Werejaguar_UpdateRecoil(entity); break;
         case WEREJAGUAR_STATE_ANIM_ONLY: Anim_Update(entity); return;
     }
-    if((s8)entity->ext.werejaguar.manualAnim==0)
+    if(entity->ext.werejaguar.manualAnim==0)
     {
         u8 frame=entity->animFrame;
         Anim_Update(entity);

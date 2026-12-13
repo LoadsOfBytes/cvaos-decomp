@@ -233,7 +233,7 @@ void ConveyorSwitchUpdate(struct EwramData_EntityData *entity)
     index = ((entity->ext.conveyorSwitch.scroll / 8) >> 16) % 3;
     if (index < 0) index = -index;
     color = colors[index];
-    if ((u8)entity->ext.conveyorSwitch.color != color)
+    if (entity->ext.conveyorSwitch.color != color)
     {
         entity->ext.conveyorSwitch.color = color;
         BgPalette_LoadRange(sConveyorSwitchBgPalette, color, 1, 8);
@@ -461,7 +461,7 @@ s32 SavePoint_StepPromptFade(struct EwramData_EntityData *entity)
             break;
         case 1:
             entity->ext.savePointPrompt.fade += 0x2000;
-            if ((s32)entity->ext.savePointPrompt.fade > 0xFFFF)
+            if (entity->ext.savePointPrompt.fade > 0xFFFF)
             {
                 entity->ext.savePointPrompt.fade = 0x10000;
                 entity->subState++;
@@ -482,7 +482,7 @@ s32 SavePoint_StepPromptFade(struct EwramData_EntityData *entity)
             break;
         case 1:
             entity->ext.savePointPrompt.fade -= 0x2000;
-            if ((s32)entity->ext.savePointPrompt.fade <= 0)
+            if (entity->ext.savePointPrompt.fade <= 0)
             {
                 entity->ext.savePointPrompt.fade = 0;
                 entity->subState++;

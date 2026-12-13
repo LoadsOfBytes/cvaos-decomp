@@ -340,8 +340,8 @@ void Link_ExchangePlayerState(void)
     gEwramData->playerState.linkFrameCounter += 1;
     sendState->flags |= 0x10;
 
-    Link_QueueSendBytes((u8*)&gEwramData->linkSendState, 8);
-    Link_CopyReceivedBytes((u8*)&gEwramData->linkReceivedState, 8);
+    Link_QueueSendBytes(&gEwramData->linkSendState, 8);
+    Link_CopyReceivedBytes(&gEwramData->linkReceivedState, 8);
 }
 
 /**

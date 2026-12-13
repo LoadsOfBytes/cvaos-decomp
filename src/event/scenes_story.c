@@ -264,7 +264,7 @@ s32 EventSceneMeetGraham_Update(struct EwramData_EntityData *entity)
                 if (--entity->timer == 0xFF)
                 {
                     const u8 *tbl = sEventSceneMeetGrahamAnimList;
-                    s32 anim = tbl[(u8)entity->ext.event04.animPos++];
+                    s32 anim = tbl[entity->ext.event04.animPos++];
                     if (anim == 0xFF)
                     {
                         anim = 0;

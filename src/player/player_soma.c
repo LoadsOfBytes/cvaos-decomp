@@ -1997,8 +1997,8 @@ void Soma_UpdateBatForm(struct EwramData_EntityData *entity)
         if (gEwramData->inputData.playerNewInput & gEwramData->playerStatus.attackButton)
         {
             if (gEwramData->playerStatus.equippedRedSoul == 2
-                || (*(u32 *)&gEwramData->playerStatus.equippedWeapon & 0xFF00FF00) == 0x1E000800
-                || (*(u32 *)&gEwramData->playerStatus.equippedWeapon & 0xFF00FF00) == 0x07002C00)
+                || (gEwramData->playerStatus.equippedRedSoul == 8 && gEwramData->playerStatus.equippedYellowSoul == 0x1E)
+                || (gEwramData->playerStatus.equippedRedSoul == 0x2C && gEwramData->playerStatus.equippedYellowSoul == 7))
                 Soma_CastEquippedRedSoul(entity, 1);
         }
         Soma_HandleBatFlightInput(entity);
@@ -2845,8 +2845,8 @@ void Soma_Update(struct EwramData_EntityData *entity)
             u8 *timerPtr = sourceTimer;
             s32 abs;
             u32 flags;
-            if ((slope && (u8)entity->ext.player.slopeLevel == 1 && !entity->flipX)
-                || ((FLAGS(entity) & PLAYER_ACTION_SLOPE_UP_RIGHT) && (u8)entity->ext.player.slopeLevel == 1 && entity->flipX))
+            if ((slope && entity->ext.player.slopeLevel == 1 && !entity->flipX)
+                || ((FLAGS(entity) & PLAYER_ACTION_SLOPE_UP_RIGHT) && entity->ext.player.slopeLevel == 1 && entity->flipX))
             {
                 struct PlayerBodyBox box = *GetSlideBox();
                 s32 pal;

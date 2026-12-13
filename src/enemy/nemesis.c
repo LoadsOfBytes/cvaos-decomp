@@ -161,13 +161,13 @@ void Nemesis_UpdatePositioning(struct EwramData_EntityData *entity)
                 entity->subState=NEMESIS_POSITION_START;
                 break;
             }
-            entity->ext.nemesis.angle=Sin((u16)entity->ext.nemesis.phase)/32;
+            entity->ext.nemesis.angle=Sin(entity->ext.nemesis.phase)/32;
             if (Entity_GetTargetDistanceX(entity)>0)
                 entity->ext.nemesis.angle+=0x1000;
             else
                 entity->ext.nemesis.angle-=0x1000;
             {
-                u32 phase=(u16)entity->ext.nemesis.phase;
+                u32 phase=entity->ext.nemesis.phase;
                 entity->ext.nemesis.phase=phase+0x200;
             }
             ObjAffine_Set(entity->ext.nemesis.angle,0x10000,0x10000,0,0,entity->affineIndex);
@@ -526,7 +526,7 @@ static inline s32 Mul(s32 a, s32 b)
  */
 void Nemesis_UpdatePartnerFlight(struct EwramData_EntityData *entity)
 {
-    struct EwramData_EntityData *partner = &gEwramData->entityData[(u8)entity->ext.nemesis.partnerIndex];
+    struct EwramData_EntityData *partner = &gEwramData->entityData[entity->ext.nemesis.partnerIndex];
     s32 angle, speedX, speedY;
     s16 t;
 

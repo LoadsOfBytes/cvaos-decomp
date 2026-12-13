@@ -465,7 +465,7 @@ void SaveWarpRoomWall_DrawPulsingOverlay(struct EwramData_EntityData *entity)
     if (gEwramData->frameCounter & 2)
     {
         s32 scale = (Sin(gEwramData->frameCounter << 11) >> 3) + 0xE000;
-        ObjAffine_Set(0, scale, scale, 0, 0, (u8)entity->ext.saveWarpRoomWall.affineSlot);
+        ObjAffine_Set(0, scale, scale, 0, 0, entity->ext.saveWarpRoomWall.affineSlot);
         entity->objMode = 1;
         entity->posY.part16.integer -= 28;
         entity->animFrame = 6;

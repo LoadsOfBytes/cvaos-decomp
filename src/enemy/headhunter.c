@@ -171,7 +171,7 @@ void EnemyHeadhunterUpdate(struct EwramData_EntityData *entity)
     struct SingleFrameAnimation animation = sHeadhunterFrameAnim;
     if (entity->state != HEADHUNTER_STATE_DEATH && Entity_IsNearScreen(entity))
         Player_TrackEntity(entity);
-    *(s8 *)&entity->ext.headhunter.flags &= ~(HEADHUNTER_FLAG_NO_CONTACT | HEADHUNTER_FLAG_FORCED_FRAME);
+    entity->ext.headhunter.flags &= ~(HEADHUNTER_FLAG_NO_CONTACT | HEADHUNTER_FLAG_FORCED_FRAME);
     if (entity->state != HEADHUNTER_STATE_DEATH) Enemy_UpdateHitFlash(entity);
     if (Entity_IsTimeStopped(entity) && entity->state != HEADHUNTER_STATE_DEATH)
     {
@@ -304,7 +304,7 @@ void EnemyHeadhunterCreate(struct EwramData_EntityData *entity)
 /* Headhunter AI (81EBC), intro (82EA0), attack states (82FFC) and defeat
  * sequence (83860). */
 
-#define FLAGS_S8(e) (*(s8 *)&e->ext.headhunter.flags)
+#define FLAGS(e) (e->ext.headhunter.flags)
 #define FLASH(e)                                                          \
     if (Entity_GetVisibilityPattern((e)->timer)) (e)->palette = 4;                   \
     else (e)->palette = (e)->basePalette;
@@ -393,7 +393,7 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
         }
         if (entity->stage == 0)
         {
-            if (*(s8 *)&entity->ext.headhunter.hitReact || IN_BOX(entity, 30, 40, 60, 80))
+            if (entity->ext.headhunter.hitReact || IN_BOX(entity, 30, 40, 60, 80))
             {
                 entity->stage = 1;
                 entity->ext.headhunter.hitReact = 0;
@@ -472,7 +472,7 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
         entity->accelY.whole = -0x1000;
         entity->flipX = Entity_IsTargetRight(entity);
         if (entity->flipX) entity->ext.headhunter.flags |= HEADHUNTER_FLAG_SWAY_X;
-        else FLAGS_S8(entity) &= ~HEADHUNTER_FLAG_SWAY_X;
+        else FLAGS(entity) &= ~HEADHUNTER_FLAG_SWAY_X;
         entity->subState++;
         entity->palette = entity->basePalette;
     case HEADHUNTER_MOVE_FORM2_RISE:
@@ -504,7 +504,7 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
             else
             {
                 entity->accelY.whole = -0xC00;
-                FLAGS_S8(entity) &= ~HEADHUNTER_FLAG_SWAY_Y;
+                FLAGS(entity) &= ~HEADHUNTER_FLAG_SWAY_Y;
             }
         }
         else
@@ -522,7 +522,7 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
             s32 posX = entity->posX.whole;
             x = posX + camera->xPos.whole;
             if (x <= 0xBFFFFF)
-                FLAGS_S8(entity) &= ~HEADHUNTER_FLAG_SWAY_X;
+                FLAGS(entity) &= ~HEADHUNTER_FLAG_SWAY_X;
             else if (gEwramData->playerState.player->posX.whole - posX > 0x300000)
             {
                 if (x > 0x13FFFFF) entity->accelX.whole = -0x600;
@@ -605,7 +605,7 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
         entity->palette = entity->basePalette;
         entity->flipX = Entity_IsTargetRight(entity);
         if (entity->flipX) entity->ext.headhunter.flags |= HEADHUNTER_FLAG_SWAY_X;
-        else FLAGS_S8(entity) &= ~HEADHUNTER_FLAG_SWAY_X;
+        else FLAGS(entity) &= ~HEADHUNTER_FLAG_SWAY_X;
         entity->subState++;
         entity->timer = 0;
         PlaySong(0x72);
@@ -659,7 +659,7 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
         if (r & 8)
         {
             Anim_StartIndexed(entity, 14, 2, 0);
-            FLAGS_S8(entity) &= ~HEADHUNTER_FLAG_FORCED_FRAME;
+            FLAGS(entity) &= ~HEADHUNTER_FLAG_FORCED_FRAME;
             entity->posY.whole = 0x400000 - camera->yPos.whole;
             entity->subState++;
             entity->flipY = 1;
@@ -862,7 +862,7 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
         {
             entity->posY.whole = 0x400000 - camera->yPos.whole;
             Anim_StartIndexed(entity, 14, 2, 0);
-            FLAGS_S8(entity) &= ~HEADHUNTER_FLAG_FORCED_FRAME;
+            FLAGS(entity) &= ~HEADHUNTER_FLAG_FORCED_FRAME;
             entity->subState = HEADHUNTER_MOVE_CEILING_PAUSE;
             entity->flipY = 1;
             entity->timer = 20;
@@ -904,7 +904,7 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
         if (r <= 2)
         {
             Anim_StartIndexed(entity, 0x11, 2, 1);
-            FLAGS_S8(entity) &= ~HEADHUNTER_FLAG_FORCED_FRAME;
+            FLAGS(entity) &= ~HEADHUNTER_FLAG_FORCED_FRAME;
             entity->subState = HEADHUNTER_MOVE_WALL_CLIMB;
             entity->accelX.whole = 0;
             entity->velX.whole = 0;
@@ -1063,7 +1063,7 @@ void Headhunter_UpdateAttack(struct EwramData_EntityData *entity)
             entity->velX.whole = 0;
         EntityDampVelocityX(entity, 16);
         Entity_MoveWithCollisionDefault(entity, 0x40000, -0x200000);
-        if (entity->animDone || *(s8 *)&entity->ext.headhunter.hitReact)
+        if (entity->animDone || entity->ext.headhunter.hitReact)
         {
             entity->state = HEADHUNTER_STATE_MOVEMENT;
             entity->subState = HEADHUNTER_MOVE_FORM1_WALK;
@@ -2369,7 +2369,7 @@ void HeadhunterWave_Update(struct EwramData_EntityData *entity)
         EntityDampVelocityX(entity, 0x10);
         EntityDampVelocityX(entity, 0x10);
     }
-    if (entity->timer <= 36 && (entity->timer & 3) == 0 && (s8)entity->ext.headhunterEffect.frame <= 47)
+    if (entity->timer <= 36 && (entity->timer & 3) == 0 && entity->ext.headhunterEffect.frame <= 47)
         entity->ext.headhunterEffect.frame++;
     EntityAccelerateAndMove(entity, 0x40000);
     Anim_Start(entity, (struct AnimScript *)&animation, 2, 1);
@@ -2496,7 +2496,7 @@ void HeadhunterLightningImpact_Update(struct EwramData_EntityData *entity)
         Headhunter_SpawnLightningImpactFlicker(entity, owner, entity->posX.whole, entity->posY.whole);
     if (entity->timer > 7 && RandomNumberGenerator() % 2 == 0)
     {
-        if ((s8)entity->ext.headhunterEffect.frame == 30) entity->ext.headhunterEffect.frame = 31;
+        if (entity->ext.headhunterEffect.frame == 30) entity->ext.headhunterEffect.frame = 31;
         else entity->ext.headhunterEffect.frame = 30;
     }
     Anim_Start(entity, (struct AnimScript *)&animation, 2, 1);

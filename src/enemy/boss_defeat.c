@@ -432,11 +432,11 @@ void BossRecoveryPickupParticle_Update(struct EwramData_EntityData *entity)
                 EntityDelete(entity);
                 return;
             }
-            sine=Cos((s16)entity->ext.bossPickupParticle.angle);
+            sine=Cos(entity->ext.bossPickupParticle.angle);
             radius=entity->ext.bossPickupParticle.radius;
             offset=(radius>>8)*(sine>>8);
             entity->posX.whole=entity->accelX.whole-camera->xPos.whole+offset;
-            sine=Sin((s16)entity->ext.bossPickupParticle.angle);
+            sine=Sin(entity->ext.bossPickupParticle.angle);
             radius=entity->ext.bossPickupParticle.radius;
             offset=(radius>>8)*(sine>>8);
             entity->posY.whole=entity->accelY.whole-camera->yPos.whole+offset;
@@ -444,13 +444,13 @@ void BossRecoveryPickupParticle_Update(struct EwramData_EntityData *entity)
             if(!entity->flipX)
             {
                 entity->ext.bossPickupParticle.step+=0x40;
-                if((s16)entity->ext.bossPickupParticle.step>0x1800)
+                if(entity->ext.bossPickupParticle.step>0x1800)
                     entity->ext.bossPickupParticle.step=0x1800;
             }
             else
             {
                 entity->ext.bossPickupParticle.step-=0x40;
-                if((s16)entity->ext.bossPickupParticle.step<-0x1800)
+                if(entity->ext.bossPickupParticle.step<-0x1800)
                     entity->ext.bossPickupParticle.step=-0x1800;
             }
             break;
@@ -526,10 +526,10 @@ void BossRecoveryPickup_Update(struct EwramData_EntityData *entity)
                     particle->spriteLayer=10;
                 }
             }
-            if(Sin((s16)entity->ext.bossPickup.phase)<0)
-                entity->ext.bossPickup.scale=-Sin((s16)entity->ext.bossPickup.phase)/3+0x10000;
+            if(Sin(entity->ext.bossPickup.phase)<0)
+                entity->ext.bossPickup.scale=-Sin(entity->ext.bossPickup.phase)/3+0x10000;
             else
-                entity->ext.bossPickup.scale=Sin((s16)entity->ext.bossPickup.phase)/3+0x10000;
+                entity->ext.bossPickup.scale=Sin(entity->ext.bossPickup.phase)/3+0x10000;
             EntityAccelerateAndMoveY(entity,0x80000);
             if(!entity->ext.bossPickup.landed)
             {
@@ -554,7 +554,7 @@ void BossRecoveryPickup_Update(struct EwramData_EntityData *entity)
                     if(!(entity->ext.bossPickup.phase & 0x7FFF))
                         PlaySong(0x14A);
                     entity->ext.bossPickup.phase+=0x200;
-                    entity->posY.whole+=Sin((s16)entity->ext.bossPickup.phase/4)/4;
+                    entity->posY.whole+=Sin(entity->ext.bossPickup.phase/4)/4;
                 }
             }
             { s32 collision=Hit_CheckWithPlayer(&result,entity);

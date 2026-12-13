@@ -824,7 +824,7 @@ s32 Anim_GetMaxBoxCount(struct EwramData_EntityData *entity)
     s32 maxBoxes;
     s32 i;
 
-    frames = (struct SpriteFrame *)entity->animScript->steps;
+    frames = (struct SpriteFrame *)entity->animScript->data.steps;
     maxBoxes = 0;
     for (i = 0; i < entity->animScript->stepCount; i++)
     {

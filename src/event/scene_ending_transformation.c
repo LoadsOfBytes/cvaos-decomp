@@ -31,7 +31,7 @@ static inline void emitCenter(s16 x,s16 y,u32 index)
     for(line=0;line<160;line++) { \
         src.texX=0x8000;src.texY=0x8000; \
         src.scrX=entity->ext.event30.centerX+(xoffset);src.scrY=entity->ext.event30.centerY-line; \
-        src.sx=entity->ext.event30.scale;src.sy=entity->ext.event30.scaleY;src.alpha=(u8)entity->ext.event30.angle<<8; \
+        src.sx=entity->ext.event30.scale;src.sy=entity->ext.event30.scaleY;src.alpha=entity->ext.event30.angle<<8; \
         BgAffineSet(&src,out,1);out++; \
     } \
 } while(0)
@@ -83,7 +83,7 @@ void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity)
             if(entity->ext.event30.timer&1)
             {src.scrX+=entity->ext.event30.jitterX;src.scrY+=entity->ext.event30.jitterY;}
             else {entity->ext.event30.jitterX=0;entity->ext.event30.jitterY=0;}
-            src.sx=entity->ext.event30.scale;src.sy=entity->ext.event30.scaleY;src.alpha=(u8)entity->ext.event30.angle<<8;
+            src.sx=entity->ext.event30.scale;src.sy=entity->ext.event30.scaleY;src.alpha=entity->ext.event30.angle<<8;
             BgAffineSet(&src,out,1);out++;
         }
         if(entity->ext.event30.timer==510){EMIT_CENTER(2);}
@@ -92,7 +92,7 @@ void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity)
         else if(entity->ext.event30.timer==239){FLASH(0,0x10000,32);}
         if(entity->ext.event30.timer >= 161 && entity->ext.event30.timer <= 254)
         {
-            s32 next=(u8)entity->ext.event30.angle-1;
+            s32 next=entity->ext.event30.angle-1;
             if((u8)next>247)
             {
                 if(entity->ext.event30.timer%entity->timer==0){entity->ext.event30.angle=next;entity->timer++;}
@@ -107,7 +107,7 @@ void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity)
             if(entity->ext.event30.timer>156)entity->ext.event30.angle++;
             else if(entity->ext.event30.timer%32==0){entity->ext.event30.angle++;entity->timer++;}
         }
-        if(entity->ext.event30.timer%16==0 && (u16)entity->ext.event30.scale!=208){entity->ext.event30.scale++;entity->ext.event30.scaleY++;}
+        if(entity->ext.event30.timer%16==0 && entity->ext.event30.scale!=208){entity->ext.event30.scale++;entity->ext.event30.scaleY++;}
         if((s16)(entity->ext.event30.timer%25)==0 && entity->ext.event30.centerX>120)entity->ext.event30.centerX--;
         if((s16)(entity->ext.event30.timer%50)==0 && entity->ext.event30.centerY>80)entity->ext.event30.centerY--;
         if(entity->ext.event30.timer==64){EMIT_CENTER(0);}
@@ -125,7 +125,7 @@ void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity)
         DRAW_ROWS(0);
         if(entity->timer&1)
         {
-            if((u16)entity->ext.event30.scale!=208){entity->ext.event30.scale++;entity->ext.event30.scaleY++;}
+            if(entity->ext.event30.scale!=208){entity->ext.event30.scale++;entity->ext.event30.scaleY++;}
             else {entity->ext.event30.sweep=0;entity->ext.event30.phase=5;entity->ext.event30.phaseInit=0;}
         }
         entity->timer++;
@@ -138,7 +138,7 @@ void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity)
         {
             EMIT_CENTER(4);FLASH(0,0x10000,255);EntityDeleteGroup(128);
             entity->ext.event30.angle=0;entity->timer=0;
-            *(u8 *)&entity->enemyStatus=5;entity->ext.event30.phaseInit++;
+            entity->enemyStatus.bytes[0]=5;entity->ext.event30.phaseInit++;
         }
         entity->ext.event30.jitterX=0;entity->ext.event30.jitterY=0;
         if((u8)(entity->ext.event30.angle-1)>229)
@@ -154,19 +154,19 @@ void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity)
                 displacement=0;regionLine++;
                 if(regionLine<80)
                 {
-                    if(regionLine<(u16)entity->ext.event30.sweep)displacement=(u16)entity->ext.event30.sweep-regionLine;
+                    if(regionLine<entity->ext.event30.sweep)displacement=entity->ext.event30.sweep-regionLine;
                     displacement*=3;src.scrX+=displacement;
                 }
                 else
                 {
-                    if(160-regionLine<(u16)entity->ext.event30.sweep)
-                    {s32 amount=(u16)entity->ext.event30.sweep-160;displacement=amount+regionLine;}
+                    if(160-regionLine<entity->ext.event30.sweep)
+                    {s32 amount=entity->ext.event30.sweep-160;displacement=amount+regionLine;}
                     displacement*=3;src.scrX-=displacement;
                 }
             }
             src.scrY=entity->ext.event30.centerY-line;
             if(entity->ext.event30.timer&1){src.scrX+=dx;src.scrY+=dy;}
-            src.sx=entity->ext.event30.scale;src.sy=entity->ext.event30.scaleY;src.alpha=(u8)entity->ext.event30.angle<<8;
+            src.sx=entity->ext.event30.scale;src.sy=entity->ext.event30.scaleY;src.alpha=entity->ext.event30.angle<<8;
             BgAffineSet(&src,out,1);out++;
         }
         if((s16)(entity->ext.event30.timer%5)==0 && entity->ext.event30.centerX>120)entity->ext.event30.centerX--;
@@ -185,7 +185,7 @@ void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity)
         }
         if(entity->ext.event30.timer<160)
         {
-            if((u16)entity->ext.event30.sweep<84 && entity->ext.event30.timer%2==0)entity->ext.event30.sweep++;
+            if(entity->ext.event30.sweep<84 && entity->ext.event30.timer%2==0)entity->ext.event30.sweep++;
             if((s16)(entity->ext.event30.timer%5)==0 && (u8)(entity->ext.event30.angle-1)>191)entity->ext.event30.angle--;
             if((s16)(entity->ext.event30.timer%10)==0 && entity->ext.event30.timer<80)
             {
@@ -227,7 +227,7 @@ void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity)
         {
             if(entity->ext.event30.timer%2==0)
             {
-                s32 next=(u8)entity->ext.event30.angle-1;
+                s32 next=entity->ext.event30.angle-1;
                 if((u8)next>191)entity->ext.event30.angle=next;
                 else
                 {
@@ -235,8 +235,8 @@ void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity)
                     break;
                 }
             }
-            if((u16)entity->ext.event30.scale+128<=16383)entity->ext.event30.scale+=128;else entity->ext.event30.scale=16384;
-            if((u16)entity->ext.event30.scaleY!=0)entity->ext.event30.scaleY-=4;
+            if(entity->ext.event30.scale+128<=16383)entity->ext.event30.scale+=128;else entity->ext.event30.scale=16384;
+            if(entity->ext.event30.scaleY!=0)entity->ext.event30.scaleY-=4;
         }
         entity->ext.event30.timer++;EventSceneEnding_StepPaletteTransition(entity);
         break;
@@ -244,14 +244,14 @@ void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity)
     case 6:
     case 7:
         DRAW_ROWS(0);
-        if((u16)entity->ext.event30.scale<=65534)entity->ext.event30.scale+=1600;
+        if(entity->ext.event30.scale<=65534)entity->ext.event30.scale+=1600;
         if(--entity->timer==255){entity->ext.event30.sweep=0;entity->ext.event30.phase++;entity->timer=0;}
         break;
     case 8:
         DRAW_ROWS(displacement);
         if(entity->timer==0)
         {
-            s32 xScale=(u16)entity->ext.event30.scale,yScale=(u16)entity->ext.event30.scaleY;
+            s32 xScale=entity->ext.event30.scale,yScale=entity->ext.event30.scaleY;
             s32 step=384;
             if(xScale+8192<=16384)entity->ext.event30.scale=xScale+8192;else entity->ext.event30.scale=16384;
             if(yScale+step<=16384)entity->ext.event30.scaleY+=step;

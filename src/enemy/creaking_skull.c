@@ -282,8 +282,8 @@ void EnemyCreakingSkullCreate(struct EwramData_EntityData *entity)
         }
     }
     parts = entity->ext.joint.parts;
-    pose = sCreakingSkullPartPoses[(s8)entity->ext.joint.pose];
-    angles = sCreakingSkullPartAngles[(s8)entity->ext.joint.pose];
+    pose = sCreakingSkullPartPoses[entity->ext.joint.pose];
+    angles = sCreakingSkullPartAngles[entity->ext.joint.pose];
     for (index = 0; index <= 12; index++)
     {
         parts[index].offsetX = (s8)pose[index * 2] << 16;
@@ -428,7 +428,7 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
         break;
     case 1:
         UPDATE() FALL()
-        if ((s8)--entity->ext.creakingSkull.poseDelay <= 0) FRAME = 4;
+        if (--entity->ext.creakingSkull.poseDelay <= 0) FRAME = 4;
         DEBRIS(0)
         COUNTDOWN()
         TIMER = times0[entity->ext.creakingSkull.variant]; PHASE++; FRAME = 10; entity->ext.creakingSkull.poseDelay = TIMER >> 1;
@@ -436,7 +436,7 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
         break;
     case 2:
         UPDATE() FALL()
-        if ((s8)--entity->ext.creakingSkull.poseDelay <= 0) FRAME = 5;
+        if (--entity->ext.creakingSkull.poseDelay <= 0) FRAME = 5;
         DEBRIS(0)
         if ((s8)--TIMER > 4) break;
         TIMER = times2[entity->ext.creakingSkull.variant]; PHASE++; SUBPHASE = 0; FRAME = 5;
@@ -546,7 +546,7 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
         break;
     case 10:
         UPDATE() FALL()
-        if ((s8)--entity->ext.creakingSkull.poseDelay <= 0) FRAME = 4;
+        if (--entity->ext.creakingSkull.poseDelay <= 0) FRAME = 4;
         DEBRIS(1)
         COUNTDOWN()
         TIMER = times0[entity->ext.creakingSkull.variant]; PHASE++; FRAME = 12; entity->ext.creakingSkull.poseDelay = TIMER >> 1;
@@ -554,7 +554,7 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
         break;
     case 11:
         UPDATE() FALL()
-        if ((s8)--entity->ext.creakingSkull.poseDelay <= 0) FRAME = 7;
+        if (--entity->ext.creakingSkull.poseDelay <= 0) FRAME = 7;
         DEBRIS(1)
         if ((s8)--TIMER > 4) break;
         TIMER = times2[entity->ext.creakingSkull.variant]; PHASE++; FRAME = 7;
@@ -794,7 +794,7 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
     case CREAKING_SKULL_ATTACK_SMASH:
         CreakingSkull_FaceTarget(entity);
         CreakingSkull_SaveJointPositions(entity);
-        if ((s8)entity->ext.joint.pose == 5)
+        if (entity->ext.joint.pose == 5)
         {
             entity->ext.joint.pose = 0xD;
             entity->subState = CREAKING_SKULL_ATTACK_SMASH_A_LIFT;
@@ -940,7 +940,7 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
     case CREAKING_SKULL_ATTACK_SPIT:
         CreakingSkull_FaceTarget(entity);
         CreakingSkull_SaveJointPositions(entity);
-        if ((s8)entity->ext.joint.pose == 5)
+        if (entity->ext.joint.pose == 5)
         {
             entity->ext.joint.pose = 0x16;
             entity->subState = CREAKING_SKULL_ATTACK_SPIT_A_LIFT;
@@ -962,7 +962,7 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
         }
         break;
     case CREAKING_SKULL_ATTACK_SPIT_A_LIFT:
-        if ((s8)--*(s8 *)&entity->ext.creakingSkull.poseDelay <= 0)
+        if (--entity->ext.creakingSkull.poseDelay <= 0)
             entity->ext.joint.pose = 0x15;
         COUNTDOWN()
         entity->subState++;
@@ -1005,7 +1005,7 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
         RECOVER(3)
         break;
     case CREAKING_SKULL_ATTACK_SPIT_B_LIFT:
-        if ((s8)--*(s8 *)&entity->ext.creakingSkull.poseDelay <= 0)
+        if (--entity->ext.creakingSkull.poseDelay <= 0)
             entity->ext.joint.pose = 0x19;
         COUNTDOWN()
         entity->subState++;
@@ -1118,8 +1118,8 @@ void CreakingSkull_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 void CreakingSkull_InterpolateJoint(struct EwramData_EntityData *entity, s32 index)
 {
     struct EntityJointPart *parts = entity->ext.joint.parts;
-    const u8 *pose = sCreakingSkullPartPoses[(s8)entity->ext.joint.pose];
-    const s32 *angles = sCreakingSkullPartAngles[(s8)entity->ext.joint.pose];
+    const u8 *pose = sCreakingSkullPartPoses[entity->ext.joint.pose];
+    const s32 *angles = sCreakingSkullPartAngles[entity->ext.joint.pose];
     s32 x, y, dx, dy, a;
     struct EntityJointPart *part;
     if (parts[index].targetSwingAngle == 0 && parts[index].swingAngle == 0)
@@ -1561,9 +1561,9 @@ void CreakingSkullPart_Update(struct EwramData_EntityData *entity)
             }
             if (entity->flipX)
             {
-                if ((s32)entity->ext.creakingSkullPart.angle > ANGLE_315) entity->ext.creakingSkullPart.angle -= 0x400;
+                if (entity->ext.creakingSkullPart.angle > ANGLE_315) entity->ext.creakingSkullPart.angle -= 0x400;
             }
-            else if ((s32)entity->ext.creakingSkullPart.angle < 0x12000) entity->ext.creakingSkullPart.angle += 0x400;
+            else if (entity->ext.creakingSkullPart.angle < 0x12000) entity->ext.creakingSkullPart.angle += 0x400;
         }
         ObjAffine_Set(entity->ext.creakingSkullPart.angle, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
     }

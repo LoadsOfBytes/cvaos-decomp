@@ -195,7 +195,7 @@ void EventSceneEndingOrbitFragment_Update(struct EwramData_EntityData *entity)
         break;
     case 1:
     {
-        u32 angle=(u16)((u16)entity->ext.event30Fragment.phase<<11);
+        u32 angle=(u16)(entity->ext.event30Fragment.phase<<11);
         entity->velX.whole=(Cos(angle)>>8)<<10;
         entity->velY.whole=(Sin(angle)>>8)<<10;
         entity->posX.whole+=entity->velX.whole;entity->posY.whole+=entity->velY.whole;
@@ -262,7 +262,7 @@ void EventSceneEndingFloatingFragment_Update(struct EwramData_EntityData *entity
     }
     else if(state==ENDING_FRAGMENT_STATE_LEAVE)
     {
-        entity->velY.whole=Cos((u16)entity->ext.event30Fragment.phase)/4;
+        entity->velY.whole=Cos(entity->ext.event30Fragment.phase)/4;
         entity->ext.event30Fragment.phase+=0x400;
         entity->posY.whole+=entity->velY.whole;
         if(owner->attack&2)
@@ -729,15 +729,15 @@ void EventSceneEndingOrbitRing_Update(struct EwramData_EntityData *entity)
     s32 stage=entity->state;
     if((u8)stage==0)
     {
-        u32 angle=(u16)entity->ext.event30Ring.angle;
+        u32 angle=entity->ext.event30Ring.angle;
         Cos(angle);
-        Sin((u16)entity->ext.event30Ring.angle);
+        Sin(entity->ext.event30Ring.angle);
         entity->posX.part16.integer=entity->ext.event30Ring.centerX;
         entity->posY.part16.integer=entity->ext.event30Ring.centerY;
-        entity->posX.part16.integer+=(Cos((u16)entity->ext.event30Ring.angle)*entity->ext.event30Ring.radiusX)>>13;
-        entity->posY.part16.integer+=(Sin((u16)entity->ext.event30Ring.angle)*entity->ext.event30Ring.radiusY)>>13;
-        entity->velX.whole=Cos((u16)entity->ext.event30Ring.angle)>>1;
-        entity->velY.whole=Sin((u16)entity->ext.event30Ring.angle)>>1;
+        entity->posX.part16.integer+=(Cos(entity->ext.event30Ring.angle)*entity->ext.event30Ring.radiusX)>>13;
+        entity->posY.part16.integer+=(Sin(entity->ext.event30Ring.angle)*entity->ext.event30Ring.radiusY)>>13;
+        entity->velX.whole=Cos(entity->ext.event30Ring.angle)>>1;
+        entity->velY.whole=Sin(entity->ext.event30Ring.angle)>>1;
         entity->posX.whole+=entity->ext.event30Ring.spread*entity->velX.whole;
         entity->posY.whole+=entity->ext.event30Ring.spread*entity->velY.whole;
         if(entity->timer--%2==0)entity->ext.event30Ring.spread++;
@@ -745,8 +745,8 @@ void EventSceneEndingOrbitRing_Update(struct EwramData_EntityData *entity)
         if(owner->attack&2)
         {
             u32 index;
-            entity->velX.whole=Cos((u16)entity->ext.event30Ring.angle)>>2;
-            entity->velY.whole=Sin((u16)entity->ext.event30Ring.angle)>>2;
+            entity->velX.whole=Cos(entity->ext.event30Ring.angle)>>2;
+            entity->velY.whole=Sin(entity->ext.event30Ring.angle)>>2;
             entity->state++;
             index=entity->ext.event30Ring.index;
             entity->timer=(6-(index>>2))*index;
@@ -804,11 +804,11 @@ void EventSceneEnding_SpawnOrbitRing(struct EwramData_EntityData *owner,u16 x,u1
             effect->ext.event30Ring.size=1;
             effect->posX.part16.integer=effect->ext.event30Ring.centerX;
             effect->posY.part16.integer=effect->ext.event30Ring.centerY;
-            effect->posX.part16.integer+=(Cos((u16)effect->ext.event30Ring.angle)* *radiusX)>>13;
-            effect->posY.part16.integer+=(Sin((u16)effect->ext.event30Ring.angle)* *radiusY)>>13;
+            effect->posX.part16.integer+=(Cos(effect->ext.event30Ring.angle)* *radiusX)>>13;
+            effect->posY.part16.integer+=(Sin(effect->ext.event30Ring.angle)* *radiusY)>>13;
             effect->ext.event30Ring.spread=0;
-            effect->velX.whole=Cos((u16)effect->ext.event30Ring.angle)>>8;
-            effect->velY.whole=Sin((u16)effect->ext.event30Ring.angle)>>8;
+            effect->velX.whole=Cos(effect->ext.event30Ring.angle)>>8;
+            effect->velY.whole=Sin(effect->ext.event30Ring.angle)>>8;
             effect->ext.event30Effect.scale=0x10000;
             effect->ext.event30Ring.size=point->scale*2;
             effect->timer=index-128-index/5;
@@ -969,7 +969,7 @@ void EventSceneEndingCenterEffect_Update(struct EwramData_EntityData *entity)
         {ObjAffine_Free(entity->affineIndex);entity->deleteRequested=1;}
         break;
     }
-    radius=(u16)owner->ext.event30.scale;
+    radius=owner->ext.event30.scale;
     scale=0x100;
     scale-=radius;
     scale<<=8;
@@ -1042,7 +1042,7 @@ void EventSceneEndingHalo_Update(struct EwramData_EntityData *entity)
         if(owner->ext.event30.timer==0) { entity->timer=stage;entity->state++; }
         else entity->timer--;
         ATTACH_X(entity,owner); ATTACH_Y(entity,owner);
-        radius=(u16)owner->ext.event30.scale;
+        radius=owner->ext.event30.scale;
         scale=0x100;
         scale-=radius;
         scale<<=8;
@@ -1055,7 +1055,7 @@ void EventSceneEndingHalo_Update(struct EwramData_EntityData *entity)
         if(entity->ext.event30Effect.scale!=0x12000)entity->ext.event30Effect.scale-=0x400;
         if(++entity->timer==81)
         { entity->animFrame=stage;entity->state++;entity->stage=0;entity->subState=0; }
-        radius=(u16)owner->ext.event30.scale;
+        radius=owner->ext.event30.scale;
         scale=0x100;
         scale-=radius;
         scale<<=8;
@@ -1068,7 +1068,7 @@ void EventSceneEndingHalo_Update(struct EwramData_EntityData *entity)
         entity->posY.whole+=entity->velY.whole;
         entity->velX.whole+=entity->accelX.whole;
         entity->velY.whole+=entity->accelY.whole;
-        radius=(u16)owner->ext.event30.scale;
+        radius=owner->ext.event30.scale;
         scale=0x100;
         scale-=radius;
         scale<<=8;

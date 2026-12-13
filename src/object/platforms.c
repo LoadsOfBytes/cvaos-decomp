@@ -456,7 +456,7 @@ void VerticalPlatformCreate(struct EwramData_EntityData *entity)
     entity->ext.layerObject.drawX = entity->ext.layerObject.x - camera->xPos.whole;
     entity->ext.layerObject.drawY = entity->ext.layerObject.y - camera->yPos.whole;
     entity->scrollWithBg = 0;
-    if ((s32)entity->ext.layerObject.shuttleStart > entity->ext.layerObject.shuttleEnd) entity->ext.layerObject.shuttleDir = 1;
+    if (entity->ext.layerObject.shuttleStart > entity->ext.layerObject.shuttleEnd) entity->ext.layerObject.shuttleDir = 1;
     else entity->ext.layerObject.shuttleDir = 0;
 }
 
@@ -639,7 +639,7 @@ void HorizontalPlatformCreate(struct EwramData_EntityData *entity)
     entity->ext.layerObject.drawX = entity->ext.layerObject.x - camera->xPos.whole;
     entity->ext.layerObject.drawY = entity->ext.layerObject.y - camera->yPos.whole;
     entity->scrollWithBg = 0;
-    if ((s32)entity->ext.layerObject.shuttleStart > entity->ext.layerObject.shuttleEnd) entity->ext.layerObject.shuttleDir = 1;
+    if (entity->ext.layerObject.shuttleStart > entity->ext.layerObject.shuttleEnd) entity->ext.layerObject.shuttleDir = 1;
     else entity->ext.layerObject.shuttleDir = 0;
 }
 

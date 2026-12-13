@@ -176,7 +176,7 @@ void SkullMillioneFamilyPart_Update(struct EwramData_EntityData *entity)
 s32 SkullMillioneFamily_CreatePart(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *child = Entity_CreateObject(SkullMillioneFamilyPart_Update);
-    const struct SkullMillioneFamilyVariant *info = &sSkullMillioneFamilyVariants[(u8)entity->ext.skullMillione.variant];
+    const struct SkullMillioneFamilyVariant *info = &sSkullMillioneFamilyVariants[entity->ext.skullMillione.variant];
     u16 slot;
     if (child == NULL || !Entity_LoadGraphics(child, sSkullMillioneFamilyGfx, sSkullMillioneFamilyPalette, info->palette, info->sprites)) return 0;
     slot = ObjAffine_Alloc(1);
@@ -201,7 +201,7 @@ s32 SkullMillioneFamily_CreatePart(struct EwramData_EntityData *entity)
  */
 void SkullMillioneFamily_UpdateWait(struct EwramData_EntityData *entity)
 {
-    const struct SkullMillioneFamilyVariant *info = &sSkullMillioneFamilyVariants[(u8)entity->ext.skullMillione.variant];
+    const struct SkullMillioneFamilyVariant *info = &sSkullMillioneFamilyVariants[entity->ext.skullMillione.variant];
     switch (entity->subState)
     {
     case SKULL_MILLIONE_FAMILY_WAIT_START:
@@ -238,7 +238,7 @@ void SkullMillioneFamily_UpdateWait(struct EwramData_EntityData *entity)
  */
 void SkullMillioneFamily_UpdateApproach(struct EwramData_EntityData *entity)
 {
-    const struct SkullMillioneFamilyVariant *info = &sSkullMillioneFamilyVariants[(u8)entity->ext.skullMillione.variant];
+    const struct SkullMillioneFamilyVariant *info = &sSkullMillioneFamilyVariants[entity->ext.skullMillione.variant];
     s32 x;
     s32 y;
     s32 arrived;
@@ -274,7 +274,7 @@ void SkullMillioneFamily_UpdateApproach(struct EwramData_EntityData *entity)
  */
 void SkullMillioneFamily_UpdateAttack(struct EwramData_EntityData *entity)
 {
-    const struct SkullMillioneFamilyVariant *info = &sSkullMillioneFamilyVariants[(u8)entity->ext.skullMillione.variant];
+    const struct SkullMillioneFamilyVariant *info = &sSkullMillioneFamilyVariants[entity->ext.skullMillione.variant];
     switch (entity->subState)
     {
     case SKULL_MILLIONE_FAMILY_ATTACK_START:
@@ -309,7 +309,7 @@ void SkullMillioneFamily_UpdateAttack(struct EwramData_EntityData *entity)
             entity->velY.whole = info->diveSpeed;
             entity->accelY.whole = -Q16(0.125);
             PlaySong(SE_DASH);
-            if ((u8)entity->ext.skullMillione.variant == 1) PlaySong(0x1BA);
+            if (entity->ext.skullMillione.variant == 1) PlaySong(0x1BA);
         }
         break;
     case SKULL_MILLIONE_FAMILY_ATTACK_DIVE:

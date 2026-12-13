@@ -413,7 +413,7 @@ void SkeletonProjectile_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 
     entity->hp = 0;
     entity->affine = 0;
     entity->hitFlashTimer = 8;
-    if ((u8)entity->ext.skeletonBone.kind == 0)
+    if (entity->ext.skeletonBone.kind == 0)
     {
         entity->timer = 0x32;
         entity->velX.whole = 0;
@@ -461,7 +461,7 @@ static inline s32 IsBelow(struct EwramData_EntityData *entity)
 void SkeletonProjectile_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *parent = &gEwramData->entityData[(u8)entity->ext.skeletonPiece.ownerIndex];
+    struct EwramData_EntityData *parent = &gEwramData->entityData[entity->ext.skeletonPiece.ownerIndex];
     u32 state;
     u8 flag;
 
@@ -500,7 +500,7 @@ void SkeletonProjectile_Update(struct EwramData_EntityData *entity)
             entity->velX.whole = 0x8AAA;
         else
             entity->velX.whole = -0x8AAA;
-        if ((u8)entity->ext.skeletonBone.kind == 0)
+        if (entity->ext.skeletonBone.kind == 0)
         {
             PlaySong(0x88);
             entity->animFrame = 0x12;
@@ -606,7 +606,7 @@ static inline u8 BelowScreen(struct EwramData_EntityData *entity)
  */
 void SkeletonDeathPiece_UpdateUnused(struct EwramData_EntityData *entity)
 {
-    struct EwramData_EntityData *owner = &gEwramData->entityData[(u8)entity->ext.skeletonPiece.ownerIndex];
+    struct EwramData_EntityData *owner = &gEwramData->entityData[entity->ext.skeletonPiece.ownerIndex];
     s32 x, graphics, reason, below;
     switch (entity->state)
     {
@@ -661,7 +661,7 @@ void SkeletonDeathPiece_UpdateUnused(struct EwramData_EntityData *entity)
 void SkeletonLinkedPart_Update(struct EwramData_EntityData *entity)
 {
     struct { s16 x; s16 y; } pt;
-    struct EwramData_EntityData *parent = &gEwramData->entityData[(u8)entity->ext.skeletonPiece.ownerIndex];
+    struct EwramData_EntityData *parent = &gEwramData->entityData[entity->ext.skeletonPiece.ownerIndex];
     const struct PartPoint *t;
 
     entity->hidden = parent->hidden;
@@ -746,7 +746,7 @@ void SkeletonLinkedPart_Update(struct EwramData_EntityData *entity)
 void SkeletonAttachedPart_Update(struct EwramData_EntityData *entity)
 {
     struct { s16 x; s16 y; } pt;
-    struct EwramData_EntityData *parent = &gEwramData->entityData[(u8)entity->ext.skeletonPiece.ownerIndex];
+    struct EwramData_EntityData *parent = &gEwramData->entityData[entity->ext.skeletonPiece.ownerIndex];
     const struct PartPoint *t;
 
     if (!entity->hidden && parent->hidden)

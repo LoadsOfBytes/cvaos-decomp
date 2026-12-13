@@ -1601,7 +1601,7 @@ void CrumblingPlatformCreate(struct EwramData_EntityData *entity)
     entity->ext.layerObject.drawX = roomX - bg->xPos.whole;
     entity->ext.layerObject.drawY = roomY - bg->yPos.whole;
     entity->scrollWithBg = 0;
-    if ((s32)entity->ext.layerObject.shuttleStart > entity->ext.layerObject.shuttleEnd)
+    if (entity->ext.layerObject.shuttleStart > entity->ext.layerObject.shuttleEnd)
         entity->ext.layerObject.shuttleDir = 1;
     else
         entity->ext.layerObject.shuttleDir = 0;
@@ -2096,21 +2096,21 @@ void PendulumPlatformPart_Update(struct EwramData_EntityData *entity)
     if (entity->subState == 0)
     {
         targetX = Cos(pivot->ext.pendulumPlatform.angle);
-        targetX = FixedMultiply(targetX, ((s8)entity->ext.pendulumPlatformPart.index * 15 << 17) + 0x100000);
+        targetX = FixedMultiply(targetX, (entity->ext.pendulumPlatformPart.index * 15 << 17) + 0x100000);
         targetY = Sin(pivot->ext.pendulumPlatform.angle);
-        targetY = FixedMultiply(targetY, ((s8)entity->ext.pendulumPlatformPart.index * 15 << 17) + 0x100000);
+        targetY = FixedMultiply(targetY, (entity->ext.pendulumPlatformPart.index * 15 << 17) + 0x100000);
         targetX += pivot->ext.layerObject.x;
         targetY += pivot->ext.layerObject.y;
         entity->velX.whole = targetX - entity->ext.layerObject.x;
         entity->velY.whole = targetY - entity->ext.layerObject.y;
     }
-    if ((s8)entity->ext.pendulumPlatformPart.index != 2)
+    if (entity->ext.pendulumPlatformPart.index != 2)
         ObjAffine_SetBiased(pivot->ext.pendulumPlatform.angle, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
     entity->posX.whole = entity->ext.layerObject.x - bg->xPos.whole;
     entity->posY.whole = entity->ext.layerObject.y - bg->yPos.whole;
     entity->ext.layerObject.drawX = entity->ext.layerObject.x - bg->xPos.whole;
     entity->ext.layerObject.drawY = entity->ext.layerObject.y - bg->yPos.whole;
-    if ((s8)entity->ext.pendulumPlatformPart.index == 2)
+    if (entity->ext.pendulumPlatformPart.index == 2)
     {
         player = gEwramData->playerState.player;
         dist = player->posX.whole - entity->posX.whole;

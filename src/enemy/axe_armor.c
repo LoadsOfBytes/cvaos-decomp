@@ -68,7 +68,7 @@ void AxeArmor_UpdateAttack(struct EwramData_EntityData *entity)
         entity->subState = AXE_ARMOR_ATTACK_THROW;
         break;
     case AXE_ARMOR_ATTACK_THROW:
-        if (*(u16 *)&entity->animStep == 0x20C)
+        if (entity->animStep == 0xC && entity->animTimer == 2)
         {
             axe = Entity_CreateObject(AxeArmorAxe_Update);
             if (axe != NULL)

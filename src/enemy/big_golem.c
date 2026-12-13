@@ -285,8 +285,8 @@ void EnemyBigGolemCreate(struct EwramData_EntityData *entity)
         }
     }
     parts = (s32 *)entity->ext.bigGolem.parts;
-    pose = sBigGolemPartPoses[(s8)entity->ext.joint.pose];
-    angles = sBigGolemPartAngles[(s8)entity->ext.joint.pose];
+    pose = sBigGolemPartPoses[entity->ext.joint.pose];
+    angles = sBigGolemPartAngles[entity->ext.joint.pose];
     for (index = 0; index <= 13; index++)
     {
         parts[index * 14] = pose[index * 2] << 16;
@@ -506,7 +506,7 @@ void EnemyBigGolemCreate(struct EwramData_EntityData *entity)
         if ((RandomNumberGenerator2() & 0x7F) < CHANCE)\
             entity->ext.bigGolem.heading = entity->flipX ^ 1;\
     }\
-    if (*(s8 *)&entity->ext.bigGolem.hit && (s8)entity->ext.bigGolem.hitCount > 3)\
+    if (entity->ext.bigGolem.hit && entity->ext.bigGolem.hitCount > 3)\
     {\
         entity->ext.bigGolem.hit = 0;\
         entity->ext.bigGolem.hitCount = 0;\
@@ -774,7 +774,7 @@ void BigGolem_UpdateWalk(struct EwramData_EntityData *entity)
 #define A(A, B, ANGLE, LEN) BigGolem_AttachPartEased(entity, A, B, ANGLE, LEN, entity->timer)
 #define AT(A, B, ANGLE, LEN, T) BigGolem_AttachPartEased(entity, A, B, ANGLE, LEN, T)
 
-#define VARIANT (*(s8 *)&entity->ext.bigGolemAttack.variant)
+#define VARIANT (entity->ext.bigGolemAttack.variant)
 #define ANIM entity->ext.joint.pose
 
 /* Legs for a wind-up on foot F (knee K, hip H); the other leg is OH, OK. */
@@ -1302,8 +1302,8 @@ void BigGolem_UpdateAttack(struct EwramData_EntityData *entity)
 void BigGolem_UpdatePart(struct EwramData_EntityData *entity, s32 index)
 {
     struct BigGolemPart *parts = entity->ext.bigGolem.parts;
-    const s16 *pose = sBigGolemPartPoses[(s8)entity->ext.joint.pose];
-    const s32 *angles = sBigGolemPartAngles[(s8)entity->ext.joint.pose];
+    const s16 *pose = sBigGolemPartPoses[entity->ext.joint.pose];
+    const s32 *angles = sBigGolemPartAngles[entity->ext.joint.pose];
     s32 x, y, dx, dy, timer;
     struct BigGolemPart *p = (struct BigGolemPart *)(index * sizeof(struct BigGolemPart) + (u32)parts);
     timer = p->interpolationTimer;
@@ -1590,7 +1590,7 @@ void BigGolem_OnDamaged(struct EwramData_EntityData *entity, s32 attacker, u16 *
 {
     entity->hitFlashTimer = 8;
     entity->hp -= damage;
-    if ((s8)entity->ext.bigGolem.hitCount < 10)
+    if (entity->ext.bigGolem.hitCount < 10)
         entity->ext.bigGolem.hitCount++;
     entity->ext.bigGolem.hit = 1;
     if ((s16)entity->hp <= 0)

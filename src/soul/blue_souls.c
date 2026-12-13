@@ -238,7 +238,7 @@ s32 BlueSoul_ShouldEnd(struct EwramData_EntityData *entity)
 
     entity->roomActive = 1;
     entity->ext.blueSoul.mpCounter++;
-    rem = (u16)entity->ext.blueSoul.mpCounter % entity->ext.blueSoul.mpInterval;
+    rem = entity->ext.blueSoul.mpCounter % entity->ext.blueSoul.mpInterval;
     if (rem == 0 && --ew->playerStatus.currentMP <= 0)
     {
         ew->playerStatus.currentMP = rem;
@@ -283,7 +283,7 @@ s32 BlueSoul_CheckEndCondition(struct EwramData_EntityData *entity)
 
     entity->roomActive = 1;
     entity->ext.blueSoul.mpCounter++;
-    rem = (u16)entity->ext.blueSoul.mpCounter % entity->ext.blueSoul.mpInterval;
+    rem = entity->ext.blueSoul.mpCounter % entity->ext.blueSoul.mpInterval;
     if (rem == 0 && --ew->playerStatus.currentMP <= 0)
     {
         ew->playerStatus.currentMP = rem;
@@ -3012,7 +3012,7 @@ void Skill_SkeletonKnight_Minotaur_Golem_Triton_WhiteDragon_Quezlcoatl_Gorgon_De
 {
     s16 *stat = gEwramData->playerState.currentStats;
 
-    stat += (u16)entity->ext.yellowSoul.param;
+    stat += entity->ext.yellowSoul.param;
     *stat += entity->ext.yellowSoul.value;
     entity->roomActive = 1;
     Player_RecalculateAttackDefense();

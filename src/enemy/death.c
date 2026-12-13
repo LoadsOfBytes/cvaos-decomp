@@ -242,8 +242,8 @@ enum {
 void DeathWeapon_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *owner = &gEwramData->entityData[(u8)entity->ext.deathHelper.ownerIndex];
-    const struct ArmPose *pose = &sDeathWeaponArmPoses[(u8)owner->ext.death.dashStep];
+    struct EwramData_EntityData *owner = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
+    const struct ArmPose *pose = &sDeathWeaponArmPoses[owner->ext.death.dashStep];
     s32 dx, dy, angle;
     s32 zero;
     u8 t;
@@ -549,7 +549,7 @@ void DeathWeaponTrail_Update(struct EwramData_EntityData *entity)
  */
 void DeathBlinkEffect_Update(struct EwramData_EntityData *entity)
 {
-    struct EwramData_EntityData *owner = &gEwramData->entityData[(u8)entity->ext.deathHelper.ownerIndex];
+    struct EwramData_EntityData *owner = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
 
     switch (entity->state)
     {
@@ -588,7 +588,7 @@ void DeathBlinkEffect_Update(struct EwramData_EntityData *entity)
  * of DeathBlinkEffect_Update sparks before deleting itself. */
 void DeathIntroEffect_Update(struct EwramData_EntityData *entity)
 {
-    struct EwramData_EntityData *owner = &gEwramData->entityData[(u8)entity->ext.deathHelper.ownerIndex];
+    struct EwramData_EntityData *owner = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
 
     switch (entity->state)
     {
@@ -666,7 +666,7 @@ void DeathIntroEffect_Update(struct EwramData_EntityData *entity)
  */
 void DeathFloatingWeaponWindow_Update(struct EwramData_EntityData *entity)
 {
-    struct EwramData_EntityData *owner = &gEwramData->entityData[(u8)entity->ext.deathHelper.ownerIndex];
+    struct EwramData_EntityData *owner = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
     s32 slot;
 
     gIwramData.dispCnt |= 0x8000; /* OBJ window on */
@@ -702,7 +702,7 @@ void DeathFloatingWeaponWindow_Update(struct EwramData_EntityData *entity)
 void DeathFloatingWeaponHitBox_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *owner = &gEwramData->entityData[(u8)entity->ext.deathHelper.ownerIndex];
+    struct EwramData_EntityData *owner = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
 
     if ((s16)owner->hp <= 0)
     {
@@ -753,7 +753,7 @@ void DeathFloatingWeaponHitBox_Update(struct EwramData_EntityData *entity)
  */
 void DeathFloatingWeapon_Update(struct EwramData_EntityData *entity)
 {
-    struct EwramData_EntityData *parent = &gEwramData->entityData[(u8)entity->ext.deathHelper.ownerIndex];
+    struct EwramData_EntityData *parent = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
     struct HitResult res;
     s32 b;
     s32 sx, sy;
@@ -967,7 +967,7 @@ void DeathFloatingWeapon_Update(struct EwramData_EntityData *entity)
  * the player, accelerating, until it is hit or its parent finishes. */
 void DeathBlade_Update(struct EwramData_EntityData *entity)
 {
-    struct EwramData_EntityData *parent = &gEwramData->entityData[(u8)entity->ext.deathHelper.ownerIndex];
+    struct EwramData_EntityData *parent = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
     struct HitResult res;
     u16 slot;
     s16 angle;
@@ -1062,7 +1062,7 @@ void DeathBlade_Update(struct EwramData_EntityData *entity)
  * shrinks along a sine while throwing debris; hits during frames 15..17. */
 void DeathPillar_Update(struct EwramData_EntityData *entity)
 {
-    struct EwramData_EntityData *parent = &gEwramData->entityData[(u8)entity->ext.deathHelper.ownerIndex];
+    struct EwramData_EntityData *parent = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
     struct HitResult res;
     u16 slot;
 
@@ -2189,7 +2189,7 @@ void DeathWeapon_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  */
 void DeathFloatingWeaponHitBox_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
-    struct EwramData_EntityData *weapon = &gEwramData->entityData[(u8)entity->ext.deathHelper.ownerIndex];
+    struct EwramData_EntityData *weapon = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
 
     if (Enemy_TakeDamage(weapon, attacker, hit))
     {

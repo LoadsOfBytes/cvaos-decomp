@@ -29,7 +29,7 @@
  */
 
 /* Camera step of the scene (EventScenePrologueBattle_Init, EventScenePrologueBattle_ScrollCamera):
- * byte 0 of enemyStatus (byte view, original cast form kept). */
-#define EVENT_SCENE03_CAMERA_STEP(e) ((u8 *)&e->enemyStatus)[0]
+ * byte 0 of enemyStatus. */
+#define EVENT_SCENE03_CAMERA_STEP(e) ((e)->enemyStatus.bytes[0])
 
 #endif /* EVENT_SCENE_PROLOGUE_BATTLE_H */

@@ -17,8 +17,8 @@
  * block (structs/ewram.h) without added parentheses; use them with a plain
  * base expression.
  */
-#define BALORE_HAND_ANIM(e) ((u8 *)&e->enemyStatus)[0]
-#define BALORE_HAND_HIT_FLAGS(e) ((u8 *)&e->enemyStatus)[1]
+#define BALORE_HAND_ANIM(e) ((e)->enemyStatus.bytes[0])
+#define BALORE_HAND_HIT_FLAGS(e) ((e)->enemyStatus.bytes[1])
 #define BALORE_EMITTER_STEP_Y(e) ENTITY_WORD_510(e)
 #define BALORE_GFX_BYTE(e) e->ext.raw.unk_4F8.bytes[3]
 

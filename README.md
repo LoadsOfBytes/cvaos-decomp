@@ -20,7 +20,7 @@ decompilation projects, it rebuilds the original ROM **byte for byte**.
 
 ## Status
 
-Measured on 2026-12-12 from the build output and source scans.
+Measured on 2026-12-13 from the build output and source scans.
 
 | Area | Progress |
 |---|---|
@@ -32,7 +32,7 @@ Measured on 2026-12-12 from the build output and source scans.
 | Local variables and parameters named | ✅ 100 % (15,125) |
 | Structure fields named | 🔄 97.5 % (3,172 / 3,255) |
 | Hard-coded ROM and RAM addresses | ✅ none |
-| Functions free of compiler tricks and `goto` | 🔄 98.4 % of the game code (library code such as `m4a` follows the community decompilations and is not counted), **under review** – a stricter scan that also counts unlabelled workarounds gives about 94.3 % (see [STATUS.md](STATUS.md#known-limitations)) |
+| Functions free of compiler tricks and `goto` | 🔄 98.4 % of the game code (library code such as `m4a` follows the community decompilations and is not counted), **under review** – a stricter scan that also counts unlabelled workarounds gives about 97.2 % (see [STATUS.md](STATUS.md#known-limitations)) |
 | Compiler tricks left (`FAKEMATCH`) | 🔄 92 lines in 35 of 176 C files |
 
 Details, known limitations and planned work: **[STATUS.md](STATUS.md)**.

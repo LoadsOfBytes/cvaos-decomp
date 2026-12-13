@@ -467,7 +467,7 @@ void ItemIconEntity_Update(struct EwramData_EntityData *entity)
             break;
 
         case ITEM_ICON_STATE_RELEASE:
-            gEwramData->itemIconIds[(s8)entity->ext.itemIcon.slot] = 0;
+            gEwramData->itemIconIds[entity->ext.itemIcon.slot] = 0;
             Sprite_Free(entity, 0);
             /* fallthrough */
         case ITEM_ICON_STATE_SHOW:
@@ -509,7 +509,7 @@ void ItemIcon_Free(struct EwramData_EntityData *entity, s32 release)
 {
     if (release != 0)
     {
-        gEwramData->itemIconIds[(s8)entity->ext.itemIcon.slot] = 0;
+        gEwramData->itemIconIds[entity->ext.itemIcon.slot] = 0;
     }
     Sprite_Free(entity, 0);
 }

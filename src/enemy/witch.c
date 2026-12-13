@@ -155,12 +155,12 @@ void WitchOrbitParticle_Update(struct EwramData_EntityData *entity)
         radiusValue = entity->ext.witchOrbit.radius;
         if (radiusValue < 0) radiusValue = -((-radiusValue) >> 16) << 16;
         radius = (u32)radiusValue >> 16;
-        value = Cos((s16)entity->ext.witchOrbit.angle);
+        value = Cos(entity->ext.witchOrbit.angle);
         radius = (s16)radius;
         product = radius * value;
         value = product;
         entity->posX.whole = entity->accelX.whole + value;
-        value = Sin((s16)entity->ext.witchOrbit.angle);
+        value = Sin(entity->ext.witchOrbit.angle);
         product = radius * value;
         value = product;
         entity->posY.whole = entity->accelY.whole + value;

@@ -5,7 +5,7 @@
 
 /* Byte 0x51D of a pause-menu list entity: list top saved while a slot
  * list is open (SoulMenu_Update), cleared on setup (ItemMenu_Open). */
-#define MENU_SAVED_TOP(e) (((u8 *)&(e)->enemyStatus)[1])
+#define MENU_SAVED_TOP(e) ((e)->enemyStatus.bytes[1])
 
 /* Menu cursor entity (entityData[18]): screen x / y in pixels, copied into
  * posX / posY by Cursor_Draw (lists, config and title menus). */

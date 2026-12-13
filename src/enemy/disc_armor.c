@@ -90,7 +90,7 @@ void DiscArmorSpark_Update(struct EwramData_EntityData *entity)
             EntityDelete(entity);
             return;
         }
-        Anim_StartIndexed(entity, (u8)entity->ext.discArmorSpark.anim, 0, 0);
+        Anim_StartIndexed(entity, entity->ext.discArmorSpark.anim, 0, 0);
         entity->spriteLayer = 0x12;
         entity->scrollWithBg = 1;
         entity->state++;
@@ -150,7 +150,7 @@ void DiscArmorRing_Update(struct EwramData_EntityData *entity)
     entity->ext.discArmorRing.stepX = Cos(entity->ext.discArmorRing.angle) << 5;
     y = Sin(entity->ext.discArmorRing.angle) << 5;
     entity->ext.discArmorRing.stepY = y;
-    entity->ext.discArmorRing.stepX = (s32)entity->ext.discArmorRing.stepX / 0x10000 * scale;
+    entity->ext.discArmorRing.stepX = entity->ext.discArmorRing.stepX / 0x10000 * scale;
     entity->ext.discArmorRing.stepY = y / 0x10000 * scale;
     ObjAffine_Set(entity->ext.discArmorRing.angle, scale, 0x10000, 0, 0, entity->affineIndex);
 }
@@ -182,7 +182,7 @@ s32 DiscArmorRing_Aim(struct EwramData_EntityData *disc, struct EwramData_Entity
     {
         disc->ext.discArmorRing.angle = ArcTan2(PixelDelta(entity->posX.part16.integer, owner->ext.discArmorHand.x),
                                            entity->posY.part16.integer - INT_TOWARD_ZERO(owner->ext.discArmorHand.y));
-        dx = (entity->posX.whole - (s32)owner->ext.discArmorHand.x) >> 16;
+        dx = (entity->posX.whole - owner->ext.discArmorHand.x) >> 16;
         dx *= dx;
         dy = (entity->posY.whole - owner->ext.discArmorHand.y) >> 16;
         dy *= dy;
@@ -454,7 +454,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
             entity->ext.discArmorDisc.orbitAngle = ArcTan2(
                 PixelDelta(entity->posX.part16.integer, owner->ext.discArmorHand.x),
                 entity->posY.part16.integer - INT_TOWARD_ZERO(owner->ext.discArmorHand.y));
-            dx = (entity->posX.whole - (s32)owner->ext.discArmorHand.x) >> 16;
+            dx = (entity->posX.whole - owner->ext.discArmorHand.x) >> 16;
             dx *= dx;
             dy = (entity->posY.whole - owner->ext.discArmorHand.y) >> 16;
             dy *= dy;
@@ -593,7 +593,7 @@ void DiscArmor_UpdateWalk(struct EwramData_EntityData *entity)
         if (frame > 6)
             speed = 0;
         result = Entity_Walk(entity, speed, sDiscArmorWalkProfile, 20);
-        if (*(u16 *)&entity->animStep == 0x11 && entity->timer++ > entity->spawnParam0)
+        if (entity->animStep == 0x11 && entity->animTimer == 0 && entity->timer++ > entity->spawnParam0)
         {
             entity->timer = 0;
             entity->flipX ^= 1;
@@ -641,7 +641,7 @@ void DiscArmor_UpdateThrow(struct EwramData_EntityData *entity)
         entity->ext.discArmorHand.offsetY = -36;
         break;
     case DISC_ARMOR_THROW_THROW:
-        if (*(u16 *)&entity->animStep == 0x10C)
+        if (entity->animStep == 0xC && entity->animTimer == 1)
         {
             disc = Entity_CreateObject(DiscArmorDisc_Update);
             if (disc != NULL)
@@ -810,12 +810,12 @@ void DiscArmorRing_Draw(struct EwramData_EntityData *entity)
     s32 oldY = entity->posY.whole;
     s32 i;
 
-    entity->posX.whole = oldX + (s32)entity->ext.discArmorRing.stepX / 2;
+    entity->posX.whole = oldX + entity->ext.discArmorRing.stepX / 2;
     entity->posY.whole = oldY + entity->ext.discArmorRing.stepY / 2;
     for (i = 3; i != 0; i--)
     {
         Sprite_Draw(entity);
-        entity->posX.whole += (s32)entity->ext.discArmorRing.stepX;
+        entity->posX.whole += entity->ext.discArmorRing.stepX;
         entity->posY.whole += entity->ext.discArmorRing.stepY;
     }
     entity->posX.whole = oldX;

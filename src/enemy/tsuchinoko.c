@@ -150,9 +150,9 @@ void Tsuchinoko_UpdateJump(struct EwramData_EntityData *entity)
                 {
                     if ((RandomNumberGenerator() & 0x7F) < 16)
                         entity->subState = TSUCHINOKO_JUMP_DIG_START;
-                    else if ((s16)entity->ext.tsuchinoko.maxHp / 2 >= (s16)entity->hp && (RandomNumberGenerator() & 0x7F) < 32)
+                    else if (entity->ext.tsuchinoko.maxHp / 2 >= (s16)entity->hp && (RandomNumberGenerator() & 0x7F) < 32)
                         entity->subState = TSUCHINOKO_JUMP_DIG_START;
-                    else if ((s16)entity->ext.tsuchinoko.maxHp / 4 >= (s16)entity->hp && (RandomNumberGenerator() & 0x7F) < 64)
+                    else if (entity->ext.tsuchinoko.maxHp / 4 >= (s16)entity->hp && (RandomNumberGenerator() & 0x7F) < 64)
                         entity->subState = TSUCHINOKO_JUMP_DIG_START;
                     else
                     {

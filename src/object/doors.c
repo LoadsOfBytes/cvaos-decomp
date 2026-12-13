@@ -296,7 +296,7 @@ void GateUpdate(struct EwramData_EntityData *entity)
         SetPlayerInput(1, 0);
         gEwramData->gameState.stateFlags &= ~(STATE_EVENT_RUNNING | STATE_DOOR_ACTIVE);
         entity->deleteRequested = 1;
-        ObjAffine_Free((u8)entity->ext.gate.affine0);
+        ObjAffine_Free(entity->ext.gate.affine0);
         ObjAffine_Free(entity->ext.gate.affine1);
         break;
     }
@@ -322,7 +322,7 @@ void Gate_UpdateFlagControlled(struct EwramData_EntityData *entity)
     if (!entity->roomActive)
     {
         entity->deleteRequested = 1;
-        ObjAffine_Free((u8)entity->ext.gate.affine0);
+        ObjAffine_Free(entity->ext.gate.affine0);
         ObjAffine_Free(entity->ext.gate.affine1);
         return;
     }
@@ -1389,13 +1389,13 @@ void RoomEffect_SpawnParallaxSprites(struct EwramData_EntityData *entity)
 s32 BgPaletteAnim_Step(struct EwramData_EntityData *entity)
 {
     struct BgPaletteCycle *anim = &sBgPaletteCycles[entity->spawnParam1];
-    struct BgPaletteCycleFrame *frame = &anim->frames[(u16)entity->ext.bgPaletteAnim.frame];
+    struct BgPaletteCycleFrame *frame = &anim->frames[entity->ext.bgPaletteAnim.frame];
 
     entity->ext.bgPaletteAnim.tick = Mod((u16)entity->ext.bgPaletteAnim.tick + 1, frame->duration);
     if (entity->ext.bgPaletteAnim.tick == 0)
     {
-        entity->ext.bgPaletteAnim.frame = Mod((u16)entity->ext.bgPaletteAnim.frame + 1, anim->frameCount);
-        frame = &anim->frames[(u16)entity->ext.bgPaletteAnim.frame];
+        entity->ext.bgPaletteAnim.frame = Mod(entity->ext.bgPaletteAnim.frame + 1, anim->frameCount);
+        frame = &anim->frames[entity->ext.bgPaletteAnim.frame];
         BgPalette_LoadRange(frame->paletteResource, frame->sourcePalette, 1, anim->destinationPalette);
     }
 }

@@ -79,7 +79,7 @@ void EnemyLilithUpdate(struct EwramData_EntityData *entity)
     }
     if (Enemy_IsStunned(entity))
     {
-        if (entity->state != LILITH_STATE_FRAGMENT_DEATH && (s8)entity->ext.lilith.hidden == 0)
+        if (entity->state != LILITH_STATE_FRAGMENT_DEATH && entity->ext.lilith.hidden == 0)
             Hit_CheckWithPlayer(results, entity);
         return;
     }
@@ -93,7 +93,7 @@ void EnemyLilithUpdate(struct EwramData_EntityData *entity)
     frame = entity->animFrame;
     Anim_Update(entity);
     if (frame != entity->animFrame) Entity_UpdateBoxes(entity);
-    if (entity->state != LILITH_STATE_FRAGMENT_DEATH && (s8)entity->ext.lilith.hidden == 0)
+    if (entity->state != LILITH_STATE_FRAGMENT_DEATH && entity->ext.lilith.hidden == 0)
         Hit_CheckWithPlayer(results, entity);
 }
 
@@ -372,12 +372,12 @@ void Lilith_UpdateAttack(struct EwramData_EntityData *entity)
         EntityDampVelocityX(entity, 0x18);
         Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x40000, 8);
         Entity_ClampXToRoom(entity, 4);
-        if (*(s8 *)&entity->ext.lilithLunge.hit)
+        if (entity->ext.lilithLunge.hit)
             entity->animTimer = 0x64;
         if (entity->animStep <= 0xC)
             break;
         entity->flipX = Entity_IsTargetRight(entity);
-        if (*(s8 *)&entity->ext.lilithLunge.hit)
+        if (entity->ext.lilithLunge.hit)
         {
             if (entity->flipX)
                 entity->velX.whole = -Q16(2);

@@ -34,7 +34,7 @@
  * enemyStatus word; ItemMenu_DrawList / EquipmentMenu_UpdateList redraw when
  * it differs from top).
  */
-#define MENU_PAGE_DRAWN_TOP(e) (ENTITY_COMMON_VIEW(e, enemyStatus)->sbytes[1])
+#define MENU_PAGE_DRAWN_TOP(e) ((e)->enemyStatus.sbytes[1])
 
 #define MENU_TITLE_AFFINE(e) ENTITY_WORD_510(e)
 #define MENU_TITLE_AFFINE_SLOT(e) ENTITY_HALF_510(e)

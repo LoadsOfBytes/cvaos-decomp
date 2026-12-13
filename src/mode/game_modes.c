@@ -2916,16 +2916,16 @@ s32 GameModeMainMenuUpdate(void)
     paletteCycle = sMainMenuPaletteCycleSteps;
     if (gEwramData->gameModeUpdateStage > 1)
     {
-        if (menu->ext.mainMenu.paletteTimer++ >= paletteCycle[(s8)menu->ext.mainMenu.paletteStep].duration)
+        if (menu->ext.mainMenu.paletteTimer++ >= paletteCycle[menu->ext.mainMenu.paletteStep].duration)
         {
             menu->ext.mainMenu.paletteTimer = 0;
             menu->ext.mainMenu.paletteStep += 1;
-            if ((s8)menu->ext.mainMenu.paletteStep == 8)
+            if (menu->ext.mainMenu.paletteStep == 8)
             {
                 menu->ext.mainMenu.paletteStep = 0;
             }
         }
-        BgPalette_LoadRange((u8 *)sMainMenuPalette, paletteCycle[(s8)menu->ext.mainMenu.paletteStep].sourcePalette, 1, 0);
+        BgPalette_LoadRange((u8 *)sMainMenuPalette, paletteCycle[menu->ext.mainMenu.paletteStep].sourcePalette, 1, 0);
     }
     Entity_UpdateAll();
     return gameMode;

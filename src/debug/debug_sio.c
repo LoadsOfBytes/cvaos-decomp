@@ -175,8 +175,8 @@ s32 DebugSioTest0_Update(struct DebugSioTestState *test)
         case 3:
             sent.playerHeldInput = gEwramData->inputData.playerHeldInput;
             sent.playerNewInput = gEwramData->inputData.playerNewInput;
-            Link_QueueSendBytes((u8 *) &sent, 4);
-            Link_CopyReceivedBytes((u8 *) &received, 4);
+            Link_QueueSendBytes(&sent, 4);
+            Link_CopyReceivedBytes(&received, 4);
             gEwramData->inputData.playerHeldInput = received.playerHeldInput;
             gEwramData->inputData.playerNewInput = received.playerNewInput;
 
@@ -190,8 +190,8 @@ s32 DebugSioTest0_Update(struct DebugSioTestState *test)
         case 4:
             sent.playerHeldInput = gEwramData->inputData.playerHeldInput;
             sent.playerNewInput = gEwramData->inputData.playerNewInput;
-            Link_QueueSendBytes((u8 *) &sent, 4);
-            Link_CopyReceivedBytes((u8 *) &received, 4);
+            Link_QueueSendBytes(&sent, 4);
+            Link_CopyReceivedBytes(&received, 4);
             gEwramData->inputData.playerHeldInput = received.playerHeldInput;
             gEwramData->inputData.playerNewInput = received.playerNewInput;
 

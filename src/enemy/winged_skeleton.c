@@ -199,12 +199,10 @@ void EnemyWingedSkeletonCreate(struct EwramData_EntityData *entity)
 
 /* Patrolling enemy (Entity_GetTargetDistanceX/BDEC distance checks, Tile_Classify probe); per-copy pinned bg->xPos reads keep the three tracking copies distinct. */
 
-#define ANIM552 (*(u16 *)&entity->animStep)
-
 #define ANIMATE()                                                                 \
     if (entity->animScriptIndex == 2)                                                     \
     {                                                                             \
-        if (ANIM552 == 0 && RandomNumberGenerator() % 3 == 0)              \
+        if (entity->animStep == 0 && entity->animTimer == 0 && RandomNumberGenerator() % 3 == 0)              \
         {                                                                         \
             Anim_StartIndexed(entity, 0, 0, 0);                                        \
             entity->animDone = 0;                                                \
@@ -284,9 +282,8 @@ void EnemyWingedSkeletonCreate(struct EwramData_EntityData *entity)
 
 #define TURN(next)                                                                \
     {                                                                             \
-        u16 anim = ANIM552;                                               \
         u8 f;                                                                     \
-        if (anim != 0)                                                            \
+        if (entity->animStep != 0 || entity->animTimer != 0)                      \
             break;                                                                \
         f = *(ENTITY_RENDER_FLAGS_ADDRESS(entity)) & ENTITY_RENDER_FLIP_X;                                     \
         if (f)                                                                    \
@@ -324,7 +321,7 @@ void WingedSkeleton_UpdateFly(struct EwramData_EntityData *entity)
     case WINGED_SKELETON_FLY_APPROACH:
         EntityMove(entity);
         ANIMATE()
-        if (ANIM552 == 0 && Abs((s16)Entity_GetTargetDistanceXWide(entity)) <= Abs((s16)Entity_GetTargetDistanceYWide(entity)) + 0x20)
+        if (entity->animStep == 0 && entity->animTimer == 0 && Abs((s16)Entity_GetTargetDistanceXWide(entity)) <= Abs((s16)Entity_GetTargetDistanceYWide(entity)) + 0x20)
         {
             entity->subState = WINGED_SKELETON_FLY_TURN_START;
             Anim_StartIndexed(entity, 3, 0, 0);

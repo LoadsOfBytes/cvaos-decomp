@@ -398,7 +398,7 @@ void Belmont_UpdateCombat(struct EwramData_EntityData *entity)
     {
     case BELMONT_COMBAT_START:
     case BELMONT_COMBAT_WALK:
-        if ((u16)entity->ext.belmont.cooldown != 0)
+        if (entity->ext.belmont.cooldown != 0)
             entity->ext.belmont.cooldown--;
         if (entity->animScriptIndex != 1)
             Anim_StartIndexed(entity, 1, 1, 1);
@@ -516,7 +516,7 @@ void Belmont_UpdateCombat(struct EwramData_EntityData *entity)
                 break;
             }
         }
-        if ((entity->ext.belmont.flags & BELMONT_FLAG_POWERED) && Entity_IsTargetInCenteredBox(entity, 256, 128) && RandomNumberGenerator() % 30 == 0 && (u16)entity->ext.belmont.cooldown == 0)
+        if ((entity->ext.belmont.flags & BELMONT_FLAG_POWERED) && Entity_IsTargetInCenteredBox(entity, 256, 128) && RandomNumberGenerator() % 30 == 0 && entity->ext.belmont.cooldown == 0)
         {
             entity->ext.belmont.cooldown = RandomNumberGenerator() % 4;
             entity->state = BELMONT_STATE_SUBWEAPON_ATTACK;

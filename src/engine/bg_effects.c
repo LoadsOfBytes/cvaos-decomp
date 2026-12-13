@@ -421,9 +421,8 @@ void Bg_UpdateScrollModes(void)
     s16 *swayLine;
     s32 sway;
     s32 i;
-    s32 waveFreq;
+    s32 freq;
     s32 k;
-    s32 rippleFreq;
     s32 direction;
     s32 rippleShift;
     s32 j;
@@ -631,10 +630,10 @@ void Bg_UpdateScrollModes(void)
 
                 waveShift = 0xD;
                 wavePhase <<= 0xA;
-                waveFreq = 0xB;
+                freq = 0xB;
                 for (j = 0; j < SCREEN_SIZE_Y; j++)
                 {
-                    *waveLine++ = (Sin((j << waveFreq) + wavePhase) >> waveShift) + *waveBase;
+                    *waveLine++ = (Sin((j << freq) + wavePhase) >> waveShift) + *waveBase;
                 }
 
                 gEwramData->hBlankEffect.requestStart = 1;
@@ -712,10 +711,10 @@ void Bg_UpdateScrollModes(void)
 
                 rippleShift = 0xE;
                 ripplePhase <<= 0xA;
-                rippleFreq = 0xC;
+                freq = 0xC;
                 for (line = 0; line < 160; line++)
                 {
-                    *waveLine++ = (Sin((line << rippleFreq) + ripplePhase) >> rippleShift) + *rippleBase;
+                    *waveLine++ = (Sin((line << freq) + ripplePhase) >> rippleShift) + *rippleBase;
                 }
 
                 gEwramData->hBlankEffect.requestStart = 1;
@@ -830,15 +829,13 @@ void Hud_DrawGaugeFrames(void)
 }
 
 /* Draw an 8-tile gauge at (x, y) in BG map 0x0600E000 filled to value/max. */
-static inline void DrawStatGauge(s32 x, s32 y, s32 value, s32 max, s32 isMp)
+static inline void DrawStatGauge(s32 x, s32 y, s32 value, s32 max, s32 isMp, s32 palette)
 {
     s32 i;
     u16 *dst;
     s32 fill;
     s32 tileBase;
-    s32 palette;
 
-    palette = 0xD;
     if (isMp == 0)
         tileBase = 0x200;
     else
@@ -896,7 +893,7 @@ void Hud_UpdateHpMpGauges(struct GameState *gameState)
         }
     }
     if (changed)
-        DrawStatGauge(4, 1, gameState->hudHP, gameState->hudMaxHP, 0);
+        DrawStatGauge(4, 1, gameState->hudHP, gameState->hudMaxHP, 0, 0xD);
 
     changed = 0;
     for (i = 0; i < speed; i++)
@@ -913,7 +910,7 @@ void Hud_UpdateHpMpGauges(struct GameState *gameState)
         }
     }
     if (changed)
-        DrawStatGauge(4, 2, gameState->hudMP, gameState->hudMaxMP, 1);
+        DrawStatGauge(4, 2, gameState->hudMP, gameState->hudMaxMP, 1, 0xD);
 }
 
 /**

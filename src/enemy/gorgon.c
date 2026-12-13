@@ -62,7 +62,7 @@ void EnemyGorgonUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
     struct SingleFrameAnimation animation = sGorgonFrameAnim;
-    entity->ext.gorgon.flags = (u8)entity->ext.gorgon.flags & ~GORGON_FLAG_FORCED_FRAME;
+    entity->ext.gorgon.flags = entity->ext.gorgon.flags & ~GORGON_FLAG_FORCED_FRAME;
     if (entity->state != GORGON_STATE_DEATH)
     {
         if (EntityIsOutsideScreen(entity, 4)) return;
@@ -188,13 +188,13 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
         s32 offset;
         entity->ext.gorgon.flags |= GORGON_FLAG_FORCED_FRAME;
         entity->ext.gorgon.clock++;
-        if (entity->ext.gorgon.clock >= walk[(s8)entity->ext.gorgon.gait * 2 + 1])
+        if (entity->ext.gorgon.clock >= walk[entity->ext.gorgon.gait * 2 + 1])
         {
             entity->ext.gorgon.clock = 0;
             entity->ext.gorgon.gait++;
-            if ((s8)entity->ext.gorgon.gait > 7) entity->ext.gorgon.gait = 0;
+            if (entity->ext.gorgon.gait > 7) entity->ext.gorgon.gait = 0;
         }
-        entity->ext.gorgon.forcedFrame = walk[(s8)entity->ext.gorgon.gait * 2];
+        entity->ext.gorgon.forcedFrame = walk[entity->ext.gorgon.gait * 2];
         if ((u16)GORGON_FRAME_CLOCK(entity) == 7)
         {
             s32 facing;
@@ -246,11 +246,11 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
     {
         entity->ext.gorgon.flags |= GORGON_FLAG_FORCED_FRAME;
         entity->ext.gorgon.clock++;
-        if (entity->ext.gorgon.clock >= turn[(s8)entity->ext.gorgon.gait * 2 + 1])
+        if (entity->ext.gorgon.clock >= turn[entity->ext.gorgon.gait * 2 + 1])
         {
             entity->ext.gorgon.clock = 0;
             entity->ext.gorgon.gait++;
-            if ((s8)entity->ext.gorgon.gait > 5)
+            if (entity->ext.gorgon.gait > 5)
             {
                 entity->subState = GORGON_WALK_WALK;
                 entity->ext.gorgon.gait = phase;
@@ -259,11 +259,11 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
                 entity->accelY.whole = 0;
                 entity->flipX ^= 1;
                 entity->ext.gorgon.flags |= GORGON_FLAG_FORCED_FRAME;
-                entity->ext.gorgon.forcedFrame = walk[(s8)entity->ext.gorgon.gait * 2];
+                entity->ext.gorgon.forcedFrame = walk[entity->ext.gorgon.gait * 2];
                 break;
             }
         }
-        entity->ext.gorgon.forcedFrame = turn[(s8)entity->ext.gorgon.gait * 2];
+        entity->ext.gorgon.forcedFrame = turn[entity->ext.gorgon.gait * 2];
         entity->velX.whole = 0;
         if ((GORGON_WALK_WORD(entity) & 0xFF00FF00) == 0x100)
         {
@@ -297,13 +297,13 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
     case 3:
         entity->ext.gorgon.flags |= GORGON_FLAG_FORCED_FRAME;
         entity->ext.gorgon.clock++;
-        if (entity->ext.gorgon.clock >= walk[(s8)entity->ext.gorgon.gait * 2 + 1])
+        if (entity->ext.gorgon.clock >= walk[entity->ext.gorgon.gait * 2 + 1])
         {
             entity->ext.gorgon.clock = 0;
             entity->ext.gorgon.gait--;
-            if ((s8)entity->ext.gorgon.gait < 0) entity->ext.gorgon.gait = 7;
+            if (entity->ext.gorgon.gait < 0) entity->ext.gorgon.gait = 7;
         }
-        entity->ext.gorgon.forcedFrame = walk[(s8)entity->ext.gorgon.gait * 2];
+        entity->ext.gorgon.forcedFrame = walk[entity->ext.gorgon.gait * 2];
         Entity_MoveWithCollision(entity, 0x40000, -0x200000, 0x80000, 24);
         if (entity->ext.gorgon.forcedFrame == 4 || entity->ext.gorgon.forcedFrame == 7)
         {
@@ -362,8 +362,8 @@ void Gorgon_UpdateAttack(struct EwramData_EntityData *entity)
             if (entity->flipX) x = 0x2A0000;
             else x = -0x2A0000;
             y = -0x120000;
-            vx = Cos((u16)entity->ext.gorgon.breathAngle);
-            vy = Sin((u16)entity->ext.gorgon.breathAngle);
+            vx = Cos(entity->ext.gorgon.breathAngle);
+            vy = Sin(entity->ext.gorgon.breathAngle);
             vx = FixedMultiply(vx, 0x30000);
             vy = FixedMultiply(vy, 0x30000);
             GorgonBreath_Spawn(entity, x, y, vx, vy);

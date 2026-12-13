@@ -11,7 +11,7 @@
  * block (structs/ewram.h) without added parentheses; use them with a plain
  * base expression.
  */
-#define EVENT30_EFFECT_ANGLE(e) e->enemyStatus
+#define EVENT30_EFFECT_ANGLE(e) e->enemyStatus.word
 /* Palette transition (EventSceneEnding_StepPaletteTransition): frame counter of
  * the current step and the step index 0..6 (byte 0 of hp). */
 #define EVENT30_PALETTE_TIMER(e) ENTITY_HALF_51A(e)

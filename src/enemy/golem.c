@@ -299,8 +299,8 @@ void EnemyGolemCreate(struct EwramData_EntityData *entity)
         }
     }
     parts = (s32 *)entity->ext.golem.parts;
-    pose = sGolemPartPoses[(s8)entity->ext.joint.pose];
-    angles = sGolemPartAngles[(s8)entity->ext.joint.pose];
+    pose = sGolemPartPoses[entity->ext.joint.pose];
+    angles = sGolemPartAngles[entity->ext.joint.pose];
     for (index = 0; index <= 10; index++)
     {
         parts[index * 8] = (s8)pose[index * 2] << 16;
@@ -1100,8 +1100,8 @@ void Golem_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 void Golem_UpdatePart(struct EwramData_EntityData *entity, s32 index)
 {
     struct GolemPart *parts = entity->ext.golem.parts;
-    const u8 *pose = sGolemPartPoses[(s8)entity->ext.joint.pose];
-    const s32 *angles = sGolemPartAngles[(s8)entity->ext.joint.pose];
+    const u8 *pose = sGolemPartPoses[entity->ext.joint.pose];
+    const s32 *angles = sGolemPartAngles[entity->ext.joint.pose];
     s32 x, y, dx, dy;
     if (parts[index].targetSwingAngle == 0 && parts[index].swingAngle == 0)
     {

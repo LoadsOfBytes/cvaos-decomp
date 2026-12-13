@@ -107,7 +107,7 @@ enum {
  */
 void ManEaterPart_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
-    struct EwramData_EntityData *part = &gEwramData->entityData[(u8)entity->ext.manEater.ownerIndex];
+    struct EwramData_EntityData *part = &gEwramData->entityData[entity->ext.manEater.ownerIndex];
     s32 strength = Player_CalculateAttackPower(hit[2]);
     s32 damage;
     if (!(part->enemyFlags & ENEMY_FLAG_DEFEATED))
@@ -131,7 +131,7 @@ void ManEaterPart_OnHit(struct EwramData_EntityData *entity, struct EwramData_En
         Entity_ShowDamage(entity, damage, 0);
         if ((s16)part->hp <= 0)
         {
-            struct EwramData_EntityData *parent = &gEwramData->entityData[(u8)part->ext.manEater.ownerIndex];
+            struct EwramData_EntityData *parent = &gEwramData->entityData[part->ext.manEater.ownerIndex];
             parent->ext.manEaterBody.headCount--;
             part->enemyFlags |= ENEMY_FLAG_DEFEATED;
             part->palette = part->basePalette;
@@ -235,7 +235,7 @@ void ManEaterProjectile_Update(struct EwramData_EntityData *entity)
  */
 void ManEaterChainAnchor_Update(struct EwramData_EntityData *entity)
 {
-    struct EwramData_EntityData *parent = &gEwramData->entityData[(u8)entity->ext.manEater.ownerIndex];
+    struct EwramData_EntityData *parent = &gEwramData->entityData[entity->ext.manEater.ownerIndex];
     struct EwramData_EntityData *target = &gEwramData->entityData[entity->ext.manEater.prevIndex];
     s32 dx;
     s32 dy;
@@ -292,7 +292,7 @@ void ManEaterChainAnchor_Update(struct EwramData_EntityData *entity)
 void ManEaterSegment_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    struct EwramData_EntityData *head = &gEwramData->entityData[(u8)entity->ext.manEater.ownerIndex];
+    struct EwramData_EntityData *head = &gEwramData->entityData[entity->ext.manEater.ownerIndex];
     struct EwramData_EntityData *prev = &gEwramData->entityData[entity->ext.manEater.prevIndex];
     struct EwramData_EntityData *next = &gEwramData->entityData[entity->ext.manEater.baseIndex];
     s32 amplitude;
@@ -448,7 +448,7 @@ struct Flip8 {
 
 void ManEaterHead_Update(struct EwramData_EntityData *entity)
 {
-    struct EwramData_EntityData *parent = &gEwramData->entityData[(u8)entity->ext.manEater.ownerIndex];
+    struct EwramData_EntityData *parent = &gEwramData->entityData[entity->ext.manEater.ownerIndex];
     const struct OrbitPoint *orbit = &sManEaterHeadOrbitPoints[entity->ext.manEater.orbitSlot];
     struct EwramData_EntityData *prev, *link, *base, *fx;
     s32 i;
@@ -538,7 +538,7 @@ void ManEaterHead_Update(struct EwramData_EntityData *entity)
         dx = (s16)(Target_GetPixelX(entity) - entity->posX.part16.integer);
         dy = (s16)(Target_GetPixelY(entity) - entity->posY.part16.integer);
         angle = ArcTan2(dx, dy);
-        Angle_TurnTowards((u16 *)&entity->ext.manEater.angle, 0x40, angle);
+        Angle_TurnTowards(&entity->ext.manEater.angle, 0x40, angle);
         if (entity->ext.manEater.angle > entity->ext.manEater.homeAngle + ANGLE_45)
             entity->ext.manEater.angle = entity->ext.manEater.homeAngle + ANGLE_45;
         else if (entity->ext.manEater.angle < entity->ext.manEater.homeAngle - ANGLE_45)
@@ -580,7 +580,7 @@ void ManEaterHead_Update(struct EwramData_EntityData *entity)
  */
 void ManEaterAttachedPart_Update(struct EwramData_EntityData *entity)
 {
-    struct EwramData_EntityData *parent = &gEwramData->entityData[(u8)entity->ext.manEater.ownerIndex];
+    struct EwramData_EntityData *parent = &gEwramData->entityData[entity->ext.manEater.ownerIndex];
     const u8 *entry = sManEaterPartSlots[entity->ext.manEater.orbitSlot];
     switch (entity->state)
     {

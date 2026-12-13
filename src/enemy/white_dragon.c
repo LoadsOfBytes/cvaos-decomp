@@ -171,7 +171,7 @@ void EnemyWhiteDragonCreate(struct EwramData_EntityData *entity)
     entity->ext.whiteDragon.shotTimer = 0;
     previous = entity;
     index = 9;
-    angularSpeed = (u16 *)&entity->velY.part16.fraction;
+    angularSpeed = &entity->velY.part16.fraction;
     palette = &entity->basePalette;
     do
     {
@@ -276,7 +276,7 @@ void WhiteDragon_UpdateIdle(struct EwramData_EntityData *entity)
             entity->ext.whiteDragon.moveTimer = t_ - 1;
         else if ((RandomNumberGenerator() & 255) <= 64)
         {
-            x = (s16)entity->ext.whiteDragon.offsetX + (entity->ext.whiteDragon.anchorX - (s16)camera->xPos.part16.integer);
+            x = entity->ext.whiteDragon.offsetX + (entity->ext.whiteDragon.anchorX - (s16)camera->xPos.part16.integer);
             flipped = *(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(entity)) & 0x40;
             if ((u8)flipped)
             {
@@ -390,20 +390,20 @@ void WhiteDragon_UpdateAttack(register struct EwramData_EntityData *entity)
             changing++;
             if (entity->ext.whiteDragon.sway < 0) entity->ext.whiteDragon.sway = 0;
         }
-        if ((u16)entity->ext.whiteDragon.swayPhase > 0x8000)
+        if (entity->ext.whiteDragon.swayPhase > 0x8000)
         {
-            if ((u16)entity->ext.whiteDragon.swayPhase < 0xFEB0)
+            if (entity->ext.whiteDragon.swayPhase < 0xFEB0)
             {
                 entity->ext.whiteDragon.swayPhase += 320;
                 changing++;
             }
         }
-        else if ((u16)entity->ext.whiteDragon.swayPhase < 0x7EB0)
+        else if (entity->ext.whiteDragon.swayPhase < 0x7EB0)
         {
             entity->ext.whiteDragon.swayPhase += 320;
             changing++;
         }
-        dx = entity->ext.whiteDragonAim.x - (entity->ext.whiteDragon.anchorX + (s16)entity->ext.whiteDragon.offsetX);
+        dx = entity->ext.whiteDragonAim.x - (entity->ext.whiteDragon.anchorX + entity->ext.whiteDragon.offsetX);
         dy = entity->ext.whiteDragonAim.y - (entity->ext.whiteDragon.anchorY + entity->ext.whiteDragon.offsetY);
         target = ArcTan2Wide((s16)dx, (s16)dy);
         if (entity->flipX)
@@ -582,12 +582,12 @@ void WhiteDragon_UpdateDeath(struct EwramData_EntityData *entity)
     if ((u16)entity->velY.part16.fraction < 0x800)
         entity->velY.part16.fraction += 32;
     entity->velX.part16.fraction += entity->velY.part16.fraction;
-    if ((u16)entity->ext.whiteDragon.swayPhase > 0x8000)
+    if (entity->ext.whiteDragon.swayPhase > 0x8000)
     {
-        if ((u16)entity->ext.whiteDragon.swayPhase < 0xFEB0)
+        if (entity->ext.whiteDragon.swayPhase < 0xFEB0)
             entity->ext.whiteDragon.swayPhase += 320;
     }
-    else if ((u16)entity->ext.whiteDragon.swayPhase < 0x7EB0)
+    else if (entity->ext.whiteDragon.swayPhase < 0x7EB0)
         entity->ext.whiteDragon.swayPhase += 320;
     for (i = 99; i > 0; i--) history[i] = history[i - 1];
     history[0] = entity->velX.part16.fraction;
@@ -640,7 +640,7 @@ void WhiteDragon_Draw(struct EwramData_EntityData *entity)
     entity->posX.part16.integer = entity->ext.whiteDragon.anchorX - camera->xPos.part16.integer + entity->ext.whiteDragon.offsetX;
     entity->posY.part16.integer = entity->ext.whiteDragon.anchorY - camera->yPos.part16.integer + entity->ext.whiteDragon.offsetY;
     wave = (Sin((u16)entity->velX.part16.fraction) * entity->ext.whiteDragon.sway) / 4096;
-    sway = Sin((u16)entity->ext.whiteDragon.swayPhase) / 16;
+    sway = Sin(entity->ext.whiteDragon.swayPhase) / 16;
     x = Q16_TO_INT(Cos(entity->velX.part16.integer + wave + sway) * entity->velY.part16.integer);
     y = Q16_TO_INT(Sin(entity->velX.part16.integer + wave + sway) * entity->velY.part16.integer);
     entity->posX.part16.integer += x;
@@ -666,7 +666,7 @@ void WhiteDragonSegment_Draw(struct EwramData_EntityData *entity)
         entity->posX.part16.integer = owner->ext.whiteDragon.anchorX - camera->xPos.part16.integer + owner->ext.whiteDragon.offsetX;
         entity->posY.part16.integer = owner->ext.whiteDragon.anchorY - camera->yPos.part16.integer + owner->ext.whiteDragon.offsetY;
         wave = (Sin(history[(entity->ext.whiteDragonSegment.index + 1) * spacing]) * owner->ext.whiteDragon.sway) / 4096;
-        sway = Sin((u16)owner->ext.whiteDragon.swayPhase) / 16;
+        sway = Sin(owner->ext.whiteDragon.swayPhase) / 16;
         x = Q16_TO_INT(Cos(owner->velX.part16.integer + wave + sway) * owner->velY.part16.integer * (9 - entity->ext.whiteDragonSegment.index) / 10);
         y = Q16_TO_INT(Sin(owner->velX.part16.integer + wave + sway) * owner->velY.part16.integer * (9 - entity->ext.whiteDragonSegment.index) / 10);
         entity->posX.part16.integer += x;

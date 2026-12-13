@@ -470,7 +470,7 @@ s32 Link_QueueSendByte(u8 value, s32 index)
  * @brief Queue count bytes into the send slots; return 0 as soon as a slot is
  * still busy, else 1.
  */
-s32 Link_QueueSendBytes(u8 *data, s32 count)
+s32 Link_QueueSendBytes(const void *data, s32 count)
 {
     s32 i;
     s32 value;
@@ -478,7 +478,7 @@ s32 Link_QueueSendBytes(u8 *data, s32 count)
 
     for (i = 0; i < count; i++)
     {
-        value = data[i];
+        value = ((const u8 *)data)[i];
         busy = sLinkFrameState.sendSlotBusy[(s16)i] != 0;
         if (busy)
             return 0;
@@ -507,7 +507,7 @@ u8 Link_GetReceivedByte(s32 index)
 /**
  * @brief Copy count received bytes from the other unit to dst.
  */
-void Link_CopyReceivedBytes(u8 *dst, s32 count)
+void Link_CopyReceivedBytes(void *dst, s32 count)
 {
     s32 i;
     u8 *out;

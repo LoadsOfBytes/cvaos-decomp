@@ -106,7 +106,7 @@ void ChronomageCastEffect_Update(struct EwramData_EntityData *entity)
         entity->state = CHRONOMAGE_CAST_EFFECT_STATE_GROW;
         /* fall through */
     case CHRONOMAGE_CAST_EFFECT_STATE_GROW:
-        if ((s32)entity->ext.chronomageCast.scale <= 0xFFFF) entity->ext.chronomageCast.scale += 0x1000;
+        if (entity->ext.chronomageCast.scale <= 0xFFFF) entity->ext.chronomageCast.scale += 0x1000;
         else
         {
             entity->state = CHRONOMAGE_CAST_EFFECT_STATE_HOLD;
@@ -118,7 +118,7 @@ void ChronomageCastEffect_Update(struct EwramData_EntityData *entity)
         else entity->state = CHRONOMAGE_CAST_EFFECT_STATE_SHRINK;
         break;
     case CHRONOMAGE_CAST_EFFECT_STATE_SHRINK:
-        if ((s32)entity->ext.chronomageCast.scale > 0)
+        if (entity->ext.chronomageCast.scale > 0)
         {
             entity->ext.chronomageCast.scale -= 0x2000;
             break;

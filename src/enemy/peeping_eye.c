@@ -100,7 +100,7 @@ void EnemyPeepingEyeUpdate(struct EwramData_EntityData *entity)
     struct HitResult results[3]; /* only results[0] is written; the original reserved 48 bytes */
     struct SingleFrameAnimation animation = sPeepingEyeFrameAnim;
 
-    entity->ext.peepingEyeBody.animFlags = (u8)entity->ext.peepingEyeBody.animFlags & 0xFE;
+    entity->ext.peepingEyeBody.animFlags = entity->ext.peepingEyeBody.animFlags & 0xFE;
     if (entity->state != PEEPING_EYE_STATE_DEATH)
     {
         if (SPAWN_PARAM(entity) == 0 && EntityIsOutsideScreen(entity, 4)) return;

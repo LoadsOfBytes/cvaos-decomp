@@ -459,7 +459,7 @@ s32 Anim_StepList(struct AnimScript *script, struct EwramData_EntityData *entity
     struct AnimStep *step;
 
     result = 1;
-    step = script->steps;
+    step = script->data.steps;
     step = &step[entity->animStep];
     entity->animFrame = step->frame;
     if (entity->animFlags & ANIM_FLAG_FINISHED)
@@ -514,7 +514,7 @@ s32 Anim_StepInline(struct AnimScript *script, struct EwramData_EntityData *enti
     struct AnimStep **step;
 
     result = 1;
-    step = &script->steps;
+    step = &script->data.steps;
     step = &step[entity->animStep];
     entity->animFrame = ((struct AnimStep *)step)->frame;
     if (entity->animFlags & ANIM_FLAG_FINISHED)
@@ -570,7 +570,7 @@ s32 Anim_StepInlineBox(struct AnimScript *script, struct EwramData_EntityData *e
     struct AnimStep **step;
 
     result = 1;
-    step = &script->steps;
+    step = &script->data.steps;
     step = &step[entity->animStep * 2];
     entity->animFrame = READ_16(&((struct AnimStep *)step)->frame);
     HitBox_SetAttackRaw(entity, ((struct AnimStep *)step)->attackBox);
@@ -627,7 +627,7 @@ s32 Anim_StepInlineBoxes(struct AnimScript *script, struct EwramData_EntityData 
     struct AnimStep **step;
 
     result = 1;
-    step = &script->steps;
+    step = &script->data.steps;
     step = &step[entity->animStep * 3];
     entity->animFrame = READ_16(&((struct AnimStep *)step)->frame);
     HitBox_SetAttackRaw(entity, ((struct AnimStep *)step)->attackBox);
@@ -783,7 +783,7 @@ s32 Anim_UpdateStreamed(struct EwramData_EntityData *entity)
     if (*sheet != 2)
         return 0;
     tiles = (void **)(sheet + 4);
-    frame = (u8 *)&entity->animScript->steps;
+    frame = entity->animScript->data.inlineSteps;
     frame += entity->animStep * 4;
     tile = *frame;
     bank = tile >> 2;
@@ -882,7 +882,7 @@ s32 Anim_GetStepDuration(struct EwramData_EntityData *entity)
     switch (script->type)
     {
         case 0:
-            command = script->steps;
+            command = script->data.steps;
             command = &command[entity->animStep];
             value = command->duration;
             break;
@@ -982,13 +982,11 @@ s32 BgMap_ScrollRight(s32 bgIndex, struct BgLayerState *bg, s32 deltaX)
     u16 tileX;
     u32 vramAddr;
     u16 tileY;
-    s32 margin;
     s32 vramBase = BG_SCREEN_ADDR_INT(28);
 
     if ((((u32) (bg->xPos.whole + deltaX) >> 0x13) + 0x1E) >= (bg->pBgMetadata->widthCells << 5))
     {
-        margin = 0xF0;
-        deltaX = (bg->pBgMetadata->widthCells << 0x18) - (bg->xPos.whole + (margin << 0x10));
+        deltaX = (bg->pBgMetadata->widthCells << 0x18) - 0xF00000 - bg->xPos.whole;
     }
 
     if (deltaX > 0x80000)
@@ -1071,13 +1069,11 @@ s32 BgMap_ScrollDownWithMargin(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
     u16 tileY;
     u32 vramAddr;
     u16 tileX;
-    s32 margin;
     s32 vramBase = BG_SCREEN_ADDR_INT(28);
 
     if ((((u32) (bg->yPos.whole + deltaY) >> 0x13) + 0x1A) >= (bg->pBgMetadata->heightCells << 5))
     {
-        margin = 0xD0;
-        deltaY = (bg->pBgMetadata->heightCells << 0x18) - (bg->yPos.whole + (margin << 0x10));
+        deltaY = (bg->pBgMetadata->heightCells << 0x18) - 0xD00000 - bg->yPos.whole;
     }
 
     if (deltaY > 0x80000)
@@ -1327,13 +1323,11 @@ s32 BgMap_ScrollDown(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
     u16 tileY;
     u32 vramAddr;
     u16 tileX;
-    s32 margin;
     s32 vramBase = BG_SCREEN_ADDR_INT(28);
 
     if ((((u32) (bg->yPos.whole + deltaY) >> 0x13) + 0x14) >= (bg->pBgMetadata->heightCells << 5))
     {
-        margin = 0xA0;
-        deltaY = (bg->pBgMetadata->heightCells << 0x18) - (bg->yPos.whole + (margin << 0x10));
+        deltaY = (bg->pBgMetadata->heightCells << 0x18) - 0xA00000 - bg->yPos.whole;
     }
 
     if (deltaY > 0x80000)

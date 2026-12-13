@@ -66,7 +66,7 @@ void Nightmare_UpdateRun(struct EwramData_EntityData *entity)
     case NIGHTMARE_RUN_ACCELERATE:
         if ((u8)((u32)entity->timer % 25) == 0 && Entity_IsInRect(entity, -64, -64, 368, 288)) PlaySong(0x7D);
         entity->timer++;
-        if ((s32)entity->ext.nightmare.runSpeed <= 0x27FFF) entity->ext.nightmare.runSpeed += 0x4000;
+        if (entity->ext.nightmare.runSpeed <= 0x27FFF) entity->ext.nightmare.runSpeed += 0x4000;
         if (++entity->ext.nightmare.runTimer > 0x50)
         {
             Anim_StartIndexed(entity, (u16)(entity->spawnParam0 + 2), 0, 0);
@@ -81,7 +81,7 @@ void Nightmare_UpdateRun(struct EwramData_EntityData *entity)
         }
         break;
     case NIGHTMARE_RUN_BRAKE:
-        if ((s32)entity->ext.nightmare.runSpeed > 0) entity->ext.nightmare.runSpeed -= 0x1000;
+        if (entity->ext.nightmare.runSpeed > 0) entity->ext.nightmare.runSpeed -= 0x1000;
         timer = entity->timer;
         timer++;
         entity->timer = timer;
@@ -126,9 +126,9 @@ s32 Nightmare_UpdateDeath(struct EwramData_EntityData *entity)
     switch (entity->subState)
     {
     case NIGHTMARE_DEATH_START:
-        if ((u8)entity->ext.nightmareEffect.index0 != 0)
+        if (entity->ext.nightmareEffect.index0 != 0)
         {
-            Entity_EndIfActive(&gEwramData->entityData[(u8)entity->ext.nightmareEffect.index0]);
+            Entity_EndIfActive(&gEwramData->entityData[entity->ext.nightmareEffect.index0]);
             entity->ext.nightmareEffect.index0 = 0;
         }
         if (entity->ext.nightmareEffect.index1 != 0)

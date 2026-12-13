@@ -455,7 +455,7 @@ void Legion_UpdateCircle(struct EwramData_EntityData *entity)
                 break;
             }
         }
-        if ((u8)entity->ext.legion.retargetTimer-- <= 1)
+        if (entity->ext.legion.retargetTimer-- <= 1)
         {
             entity->ext.legion.retargetTimer = (RandomNumberGenerator() % 64) + 0x3C;
             dir = Legion_GetPathEdge(Target_GetX(entity) + bg->xPos.whole,
@@ -1138,7 +1138,7 @@ s32 Legion_UpdateIntro(struct EwramData_EntityData *entity)
             POSE = 5;
         }
         if (entity->stage == 5 && (u8)CYCLE > 4) {
-            PaletteAnim_Start(sLegionWalkingCorpsePalette, sLegionPaletteAnim0, (s8)entity->ext.legion.animPalette);
+            PaletteAnim_Start(sLegionWalkingCorpsePalette, sLegionPaletteAnim0, entity->ext.legion.animPalette);
             entity->stage++;
             entity->timer = 0;
         }
@@ -1175,7 +1175,7 @@ s32 Legion_UpdateIntro(struct EwramData_EntityData *entity)
         if ((u8)CYCLE != 0) {
             STAGE++;
             entity->timer = 0;
-            PaletteAnim_Start(sLegionWalkingCorpsePalette, sLegionPaletteAnim1, (s8)entity->ext.legion.animPalette);
+            PaletteAnim_Start(sLegionWalkingCorpsePalette, sLegionPaletteAnim1, entity->ext.legion.animPalette);
         }
         break;
     case 8:
@@ -1220,7 +1220,7 @@ s32 Legion_LoadGraphics(struct EwramData_EntityData *entity)
     entity->ext.legion.animPalette = ObjPalette_FindOrLoadVariant(sLegionWalkingCorpsePalette, 0);
     entity->basePalette = entity->ext.legion.bodyPalette = ObjPalette_FindOrLoadVariant(sLegionWalkingCorpsePalette, 1);
     data[0] = graphics;
-    data[8] = (s8)entity->ext.legion.animPalette;
+    data[8] = entity->ext.legion.animPalette;
     data[9] = (s8)entity->ext.legion.bodyPalette;
     Sprite_Attach(entity, sLegionSpriteSheet, graphics, entity->basePalette);
     entity->drawFunc = Sprite_DrawEntity;
@@ -1359,7 +1359,7 @@ void LegionCorpse_Update(struct EwramData_EntityData *entity)
         }
         Entity_MoveWithCollisionDefault(entity, 0x40000, -0x200000);
         Anim_Update(entity);
-        if ((u8)owner->ext.legion.introStep == FRAME + 1)
+        if (owner->ext.legion.introStep == FRAME + 1)
         {
             entity->state++;
             entity->subState = 0;
@@ -1401,7 +1401,7 @@ void LegionCorpse_Update(struct EwramData_EntityData *entity)
         break;
     case 3:
         BOB()
-        if ((u8)owner->ext.legion.introStep != 6)
+        if (owner->ext.legion.introStep != 6)
             break;
         entity->subState++;
         entity->timer = FRAME * 20;
@@ -1610,7 +1610,7 @@ void LegionCorePart_Update(struct EwramData_EntityData *entity)
         {
             if (entity->state == 0)
             {
-                if ((u8)owner->ext.legion.introStep == 7)
+                if (owner->ext.legion.introStep == 7)
                 {
                     entity->state++;
                     entity->subState = 0;
@@ -2575,7 +2575,7 @@ void Legion_UpdatePreview(struct EwramData_EntityData *entity)
 {
     if (entity->subState == 0)
     {
-        PaletteAnim_Start(sLegionWalkingCorpsePalette, sLegionPaletteAnim1, (s8)entity->ext.legion.animPalette);
+        PaletteAnim_Start(sLegionWalkingCorpsePalette, sLegionPaletteAnim1, entity->ext.legion.animPalette);
         entity->subState++;
     }
     entity->velX.whole += 0x200;

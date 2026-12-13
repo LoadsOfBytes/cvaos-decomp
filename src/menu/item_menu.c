@@ -268,9 +268,9 @@ s32 ItemMenu_UseItem(struct PlayerStatus *stats, struct EwramData_EntityData *me
     const struct ConsumableInfo *info;
     s32 effect;
     u16 amount, maxMP;
-    if ((gEwramData->gameState.gameFlagsTail[GAME_FLAG_WORD(FLAG_NAME_NOUSE) - 2] & GAME_FLAG_BIT(FLAG_NAME_NOUSE)) || (u8)menu->ext.menuPage.item == 0xFF)
+    if ((gEwramData->gameState.gameFlagsTail[GAME_FLAG_WORD(FLAG_NAME_NOUSE) - 2] & GAME_FLAG_BIT(FLAG_NAME_NOUSE)) || menu->ext.menuPage.item == 0xFF)
         return 0;
-    info = &sConsumableInfo[(u8)menu->ext.menuPage.item];
+    info = &sConsumableInfo[menu->ext.menuPage.item];
     effect = info->effect;
     if (effect == 3 && Player_TestSoulStateFlags(SOUL_STATE_EAT_ROTTEN_FOOD)) effect = 0;
     switch (effect)

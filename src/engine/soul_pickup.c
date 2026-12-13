@@ -249,7 +249,7 @@ struct EwramData_EntityData *SoulPickup_CreateContainer(s32 x, s32 y, s32 varian
             child->posX.whole = entity->posX.whole;
             child->posY.whole = entity->posY.whole;
             graphics = ObjGfx_Find(sCommonObjectGfx);
-            Sprite_Attach(child, sCommonObjectSpriteSheet, graphics, (u8)entity->ext.soulContainer.palette);
+            Sprite_Attach(child, sCommonObjectSpriteSheet, graphics, entity->ext.soulContainer.palette);
             Anim_StartIndexed(child, 0x12, 0, 1);
             Anim_Update(child);
             child->drawFunc = Sprite_DrawEntity;

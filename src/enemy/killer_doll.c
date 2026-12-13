@@ -143,7 +143,7 @@ void KillerDoll_UpdateActive(struct EwramData_EntityData *entity)
 {
     Target_GetX(entity);
     Target_GetY(entity);
-    if ((s16)entity->ext.killerDoll.lungeTimer != 0)
+    if (entity->ext.killerDoll.lungeTimer != 0)
         entity->ext.killerDoll.lungeTimer--;
     if (entity->ext.killerDoll.turnTimer != 0)
         entity->ext.killerDoll.turnTimer--;
@@ -333,7 +333,7 @@ void KillerDoll_UpdateActive(struct EwramData_EntityData *entity)
             entity->subState = KILLER_DOLL_ACTIVE_TURN;
             entity->stage = 0;
         }
-        if ((s16)entity->ext.killerDoll.lungeTimer == 0)
+        if (entity->ext.killerDoll.lungeTimer == 0)
         {
             if ((entity->flipX && Entity_GetTargetDistanceX(entity) < 0) ||
                 (!entity->flipX && Entity_GetTargetDistanceX(entity) > 0))
@@ -399,7 +399,7 @@ void KillerDollPartEffect_Update(struct EwramData_EntityData *entity)
         case 1:
             entity->posX.whole = doll->posX.whole;
             entity->posY.whole = doll->posY.whole - 0x100000;
-            entity->posY.part16.integer += sKillerDollPartOffsets[(u8)doll->ext.dollPart.index][1];
+            entity->posY.part16.integer += sKillerDollPartOffsets[doll->ext.dollPart.index][1];
             break;
     }
     Anim_Update(entity);
@@ -435,11 +435,11 @@ void KillerDollPart_Update(struct EwramData_EntityData *entity)
             entity->drawFunc = Sprite_DrawEntity;
             entity->posX.whole = parent->posX.whole;
             entity->posY.whole = parent->posY.whole;
-            x = sKillerDollPartOffsets[(u8)entity->ext.dollPart.index][0];
-            sprite = sKillerDollPartOffsets[(u8)entity->ext.dollPart.index][2];
-            vx = sKillerDollPartOffsets[(u8)entity->ext.dollPart.index][3] << 12;
-            vy = sKillerDollPartOffsets[(u8)entity->ext.dollPart.index][4] << 12;
-            timer = sKillerDollPartOffsets[(u8)entity->ext.dollPart.index][5];
+            x = sKillerDollPartOffsets[entity->ext.dollPart.index][0];
+            sprite = sKillerDollPartOffsets[entity->ext.dollPart.index][2];
+            vx = sKillerDollPartOffsets[entity->ext.dollPart.index][3] << 12;
+            vy = sKillerDollPartOffsets[entity->ext.dollPart.index][4] << 12;
+            timer = sKillerDollPartOffsets[entity->ext.dollPart.index][5];
             entity->velX.whole = vx;
             entity->velY.whole = -vy;
             entity->accelY.whole = 0x1800;
@@ -475,15 +475,15 @@ void KillerDollPart_Update(struct EwramData_EntityData *entity)
             zero = entity->timer & 15;
             if (zero == 0 && entity->timer < 0x40 && entity->timer > 0x20)
             {
-                x = sKillerDollPartOffsets[(u8)entity->ext.dollPart.index][0];
-                y = sKillerDollPartOffsets[(u8)entity->ext.dollPart.index][1];
+                x = sKillerDollPartOffsets[entity->ext.dollPart.index][0];
+                y = sKillerDollPartOffsets[entity->ext.dollPart.index][1];
                 Effect_SpawnRandom(entity->posX.whole + x, entity->posY.whole + y, 0, 0, entity->spriteLayer - 1);
                 Effect_SpawnRisingParticleInBox(entity->posX.whole + x, entity->posY.whole + y, 0, 0, entity->spriteLayer - 2, zero);
             }
             entity->posX.whole += entity->velX.whole;
             entity->posY.whole += entity->velY.whole;
             entity->velY.whole += entity->accelY.whole;
-            if ((u8)entity->ext.dollPart.index == 1)
+            if (entity->ext.dollPart.index == 1)
             {
                 if (entity->velY.whole >= 0)
                 {

@@ -329,7 +329,7 @@ void BestiaryMenu_DrawEntry(struct EwramData_EntityData *page)
     s32 x;
     s32 y;
     s32 n;
-    s32 i1, i2, i3, i4;
+    s32 i;
     s32 tile;
     s32 k;
     s32 pal;
@@ -358,13 +358,13 @@ void BestiaryMenu_DrawEntry(struct EwramData_EntityData *page)
     x = base;
     y = 4;
     n = 0;
-    for (i1 = 0; i1 <= 8; i1++)
+    for (i = 0; i <= 8; i++)
     {
-        if (!((entry->flags_1C >> i1) & 1))
+        if (!((entry->flags_1C >> i) & 1))
             n++;
         else
         {
-            BestiaryMenu_DrawAttributeIcon(x++, y, i1);
+            BestiaryMenu_DrawAttributeIcon(x++, y, i);
             if (x - base == 5)
             {
                 y++;
@@ -375,7 +375,7 @@ void BestiaryMenu_DrawEntry(struct EwramData_EntityData *page)
     do /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
         y2 = 6;
     while (0);
-    for (i2 = 0; i2 < n; i2++)
+    for (i = 0; i < n; i++)
     {
         HudMap_ClearTiles(x++, y, 1);
         if (x - base == 5)
@@ -387,13 +387,13 @@ void BestiaryMenu_DrawEntry(struct EwramData_EntityData *page)
     x = base;
     y = y2;
     n = 0;
-    for (i3 = 0; i3 <= 8; i3++)
+    for (i = 0; i <= 8; i++)
     {
-        if (!((entry->resist >> i3) & 1))
+        if (!((entry->resist >> i) & 1))
             n++;
         else
         {
-            BestiaryMenu_DrawAttributeIcon(x++, y, i3);
+            BestiaryMenu_DrawAttributeIcon(x++, y, i);
             if (x - base == 5)
             {
                 y++;
@@ -401,7 +401,7 @@ void BestiaryMenu_DrawEntry(struct EwramData_EntityData *page)
             }
         }
     }
-    for (i4 = 0; i4 < n; i4++)
+    for (i = 0; i < n; i++)
     {
         HudMap_ClearTiles(x++, y, 1);
         if (x - base == 5)

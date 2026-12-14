@@ -1,5 +1,5 @@
 /*
- * Gargoyle. The last part of the range also holds the entry points of Triton.
+ * Gargoyle.
  */
 #include "gargoyle.h"
 #include "core.h"
@@ -24,15 +24,6 @@ u8 Gargoyle_LoadGraphics(struct EwramData_EntityData *entity);
 void Gargoyle_DamagePlayerOnContact(struct EwramData_EntityData *entity);
 void Gargoyle_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
 
-/* States of Triton (entity->state), named after the update function the dispatcher calls. */
-enum {
-    TRITON_STATE_MOVE = 0,
-    TRITON_STATE_ATTACK = 1,
-    TRITON_STATE_DEATH = 2,
-    TRITON_STATE_DELETE = 3,
-    TRITON_STATE_ANIM_ONLY = 4,
-};
-
 /* States of Gargoyle (entity->state). */
 enum {
     GARGOYLE_STATE_FLY = 0,
@@ -48,11 +39,6 @@ enum {
     GARGOYLE_FLY_RISE = 3,
     GARGOYLE_FLY_LEVEL_OFF = 4,
     GARGOYLE_FLY_RETURN = 5,
-};
-
-/* entity->subState of EnemyTritonCreate */
-enum {
-    TRITON_MOVE_DIVE_WAIT = 10,
 };
 
 /**
@@ -291,74 +277,4 @@ void EnemyGargoyleUpdate(struct EwramData_EntityData *entity)
     }
     Entity_AnimateWithBoxes(entity);
     Enemy_CheckHitPlayer(entity);
-}
-
-/* Triton: dispatch movement, attack, death fade and display states. */
-void EnemyTritonUpdate(struct EwramData_EntityData *entity)
-{
-    struct HitResult result;
-    if (entity->state != TRITON_STATE_DEATH) Enemy_UpdateHitFlash(entity);
-    if (Entity_IsTimeStopped(entity) && entity->state != TRITON_STATE_DEATH)
-    {
-        Hit_CheckWithPlayer(&result, entity);
-        return;
-    }
-    switch (entity->state)
-    {
-    case TRITON_STATE_MOVE: Triton_UpdateMove(entity); break;
-    case TRITON_STATE_ATTACK: Triton_UpdateAttack(entity); break;
-    case TRITON_STATE_DEATH:
-        entity->hidden = Entity_GetVisibilityPattern(entity->timer);
-        if ((s8)--entity->timer <= 0)
-        {
-            entity->state = TRITON_STATE_DELETE;
-            entity->timer = 10;
-            entity->hidden = 1;
-        }
-        break;
-    case TRITON_STATE_DELETE:
-        entity->hidden = 1;
-        if ((s8)--entity->timer <= 0) entity->deleteRequested = 1;
-        break;
-    case TRITON_STATE_ANIM_ONLY:
-        Anim_Update(entity);
-        return;
-    }
-    Entity_AnimateWithBoxes(entity);
-    Enemy_CheckHitPlayer(entity);
-}
-
-/* Create the Triton with its spear (Triton_CreateSpear) and contact
- * callbacks. */
-void EnemyTritonCreate(struct EwramData_EntityData *entity)
-{
-    struct EwramData_EntityData *spear;
-    if (!Triton_LoadGraphics(entity))
-    {
-        EntityDelete(entity);
-        return;
-    }
-    Anim_StartIndexed(entity, 1, 0, 1);
-    Anim_Update(entity);
-    Enemy_ResetFromTemplate(entity);
-    spear = Triton_CreateSpear(entity);
-    if (!spear)
-    {
-        EntityDelete(entity);
-        return;
-    }
-    entity->ext.triton.spear = spear;
-    if (gEwramData->gameState.bestiaryPreview)
-    {
-        entity->state = TRITON_STATE_ANIM_ONLY;
-        return;
-    }
-    if (Anim_GetMaxBoxCount(entity) > 1)
-        Hit_EnableContact(entity, 8, Triton_DamagePlayerOnContact, Triton_OnHit);
-    else
-        Hit_Enable(entity, 8, Triton_DamagePlayerOnContact, Triton_OnHit);
-    Entity_UpdateBoxes(entity);
-    entity->state = TRITON_STATE_MOVE;
-    Entity_SnapToGround(entity);
-    entity->subState = TRITON_MOVE_DIVE_WAIT;
 }

@@ -1,6 +1,6 @@
 /*
  * Disc Armor: sparks, ring and disc, walk, throw, death, create, update, hits, ring drawing and disc contact damage.
- * Built without -f2003-patch (DiscArmor_UpdateWalk needs it off; the rest compiles the same either way). DiscArmor_OnHit passes two unused arguments to Entity_FaceTarget (alias Entity_FaceTargetWide).
+ * DiscArmor_OnHit passes two unused arguments to Entity_FaceTarget (alias Entity_FaceTargetWide).
  */
 #include "core.h"
 #include "disc_armor_entity.h"

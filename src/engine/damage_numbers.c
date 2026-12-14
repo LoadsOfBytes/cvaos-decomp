@@ -17,21 +17,6 @@ void EntityDamageIndicator_Update(struct EwramData_EntityData *);
 void NumberWatch_Update(struct EwramData_EntityData *);
 void NumberIndicator_DrawCentered(struct EwramData_EntityData *entity);
 
-/* Set byte index of the table at EWRAM 0x1307C. */
-void Hit_SetTimerOverride(s32 index, s32 value)
-{
-    gEwramData->hitTimerOverride[index] = value;
-}
-
-/**
- * @brief Return the EntityBoxes record indexed by the entity hit boxSlot,
- * retaining unchecked indexing.
- */
-struct EntityBoxes *Hit_GetEntityBoxes(struct EwramData_EntityData *entity)
-{
-    return &gEntityBoxes[entity->hit.boxSlot];
-}
-
 /**
  * @brief Create the localized player damage/healing indicator with kind-
  * dependent position and palette; value zero in kind 0 selects frame 0x58.

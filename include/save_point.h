@@ -13,5 +13,7 @@ extern void SaveWarpRoomWallUpdate(struct EwramData_EntityData *entity);
 extern void EmptyObject1ECreate(struct EwramData_EntityData *entity);
 extern void EmptyObject1EUpdate(struct EwramData_EntityData *entity);
 extern s32 SavePoint_SpawnAnimParts(struct EwramData_EntityData *parent);
+extern void SavePointCreate(struct EwramData_EntityData *entity);
+extern void SavePointUpdate(struct EwramData_EntityData *entity);
 
 #endif /* SAVE_POINT_H */

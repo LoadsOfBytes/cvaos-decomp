@@ -13,7 +13,5 @@ extern void RotatingPlatformUpdate(struct EwramData_EntityData *entity);
 extern void RotatingPlatformCreate(struct EwramData_EntityData *entity);
 extern void SwingDoorCreate(struct EwramData_EntityData *entity);
 extern void SwingDoorUpdate(struct EwramData_EntityData *entity);
-extern void Shop_SetupBackgrounds(void);
-extern void Shop_Open(void);
 
 #endif /* SWITCH_DOORS_H */

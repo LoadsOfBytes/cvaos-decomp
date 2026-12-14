@@ -1,6 +1,5 @@
 /*
  * Entity motion helpers: axis range and angle turning, arc velocity, distances and angles to the player, rotation, clamped / timed / circular movement, particle updates, aiming and point collision movement.
- * Built without -f2003-patch (Entity_IsPlayerWithinAxisRange / Angle_TurnTowards need it off; the rest compiles the same either way).
  */
 #include "structs/ewram.h"
 #include "core.h"

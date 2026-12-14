@@ -15,6 +15,5 @@ extern void ElevatorCreate(struct EwramData_EntityData *entity);
 extern void ElevatorUpdate(struct EwramData_EntityData *entity);
 extern void BreakableCoinContainerCreate(struct EwramData_EntityData *entity);
 extern void BreakableCoinContainerUpdate(struct EwramData_EntityData *entity);
-extern void SpinningBlade_OnPlayerContact(struct EwramData_EntityData *entity);
 
 #endif /* ELEVATOR_PORTAL_H */

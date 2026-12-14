@@ -1,6 +1,5 @@
 /*
  * Imp and Tiny Devil.
- * Built without -f2003-patch (the Tiny Devil animation / hit file needs it off; the rest compiles the same either way).
  */
 #include "imp.h"
 #include "core.h"
@@ -23,7 +22,9 @@
 #include "sound.h"
 #include "entity_hit.h"
 #include "constants/songs.h"
+#include "bg_and_collision.h"
 
+s32 Imp_LoadGraphics(struct EwramData_EntityData *entity);
 
 void Imp_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
 void Imp_UpdateFlight(struct EwramData_EntityData *entity);
@@ -40,7 +41,6 @@ s32 Entity_IsNearScreenEdge(struct EwramData_EntityData *entity, s32 margin);
 struct EwramData_EntityData *TinyDevil_SpawnProjectile(struct EwramData_EntityData *entity);
 void TinyDevilProjectile_Update(struct EwramData_EntityData *entity);
 void TinyDevilProjectile_OnContact(struct EwramData_EntityData *entity);
-s32 Ukoback_LoadGraphics(struct EwramData_EntityData *entity);
 
 /* Tiny Devil update and states from 0x080C47F8. */
 
@@ -116,11 +116,67 @@ enum {
     TINY_DEVIL_PROJECTILE_STATE_FLY = 2,
 };
 
-/* States of Ukoback (entity->state). */
-enum {
-    UKOBACK_STATE_WALK = 0,
-    UKOBACK_STATE_PREVIEW = 1,
-};
+/**
+ * @brief C46EC | Tiny Devil create: load the graphics (delete the enemy when
+ * that fails), layer 4, hit boxes and Imp_ResetFlight; IMP_STATE_PREVIEW instead when
+ * bestiaryPreview is set. Ends (deleteRequested) when Imp_CreateGrabIndicator
+ * fails.
+ */
+void EnemyImpCreate(struct EwramData_EntityData *entity)
+{
+    if (!Imp_LoadGraphics(entity))
+    {
+        EntityDelete(entity);
+        return;
+    }
+    entity->state = IMP_STATE_START;
+    entity->stage = 0;
+    entity->subState = 0;
+    Enemy_ResetFromTemplate(entity);
+    entity->spriteLayer = 4;
+    if (gEwramData->gameState.bestiaryPreview)
+    {
+        entity->state = IMP_STATE_PREVIEW;
+        entity->stage = 0;
+        entity->subState = 0;
+        return;
+    }
+    Entity_EnableBoxes(entity, Imp_OnContact, Imp_OnHit);
+    Imp_ResetFlight(entity);
+    if (!Imp_CreateGrabIndicator(entity))
+        entity->deleteRequested = 1;
+}
+
+/**
+ * @brief Find or load graphics and palette, attach the sprite and start
+ * animation 0; return 0 on failure, 1 on success.
+ */
+s32 Imp_LoadGraphics(struct EwramData_EntityData *entity)
+{
+    void *palette = sImpTinyDevilPalette;
+    void *sprite = sImpTinyDevilSpriteSheet;
+    u8 *graphics = sImpTinyDevilGfx;
+    s32 gfx = ObjGfx_Find(graphics);
+    s8 paletteIndex;
+
+    if (gfx < 0)
+    {
+        gfx = ObjGfx_LoadResource(graphics, 0);
+        if (gfx < 0)
+            return 0;
+    }
+    paletteIndex = ObjPalette_FindOrLoadVariant(palette, 0);
+    if (paletteIndex == -1)
+        return 0;
+    entity->basePalette = paletteIndex;
+    if (!Sprite_Attach(entity, sprite, gfx, entity->basePalette))
+        return 0;
+    if (!Anim_StartIndexed(entity, 0, 0, 1))
+        return 0;
+    Anim_Update(entity);
+    entity->drawFunc = Sprite_DrawEntity;
+    return 1;
+}
 
 /**
  * @brief C47F8 | Tiny Devil update: IMP_STATE_PREVIEW only runs
@@ -1262,69 +1318,5 @@ s32 Entity_IsNearScreenEdge(struct EwramData_EntityData *entity, s32 margin)
     if ((s16)entity->posX.part16.integer >= margin && (s16)entity->posX.part16.integer <= 240 - margin
         && (s16)entity->posY.part16.integer >= margin && (s16)entity->posY.part16.integer <= 160 - margin)
         return 0;
-    return 1;
-}
-
-/**
- * @brief C5BDC | Ukoback create: load the graphics (delete the enemy when
- * that fails), hit boxes, layer 4; UKOBACK_STATE_PREVIEW when bestiaryPreview is set,
- * otherwise collision callbacks, stopped, Entity_FaceTarget and UKOBACK_STATE_WALK.
- */
-void EnemyUkobackCreate(struct EwramData_EntityData *entity)
-{
-    if (!Ukoback_LoadGraphics(entity))
-    {
-        EntityDelete(entity);
-        return;
-    }
-    Enemy_ResetFromTemplate(entity);
-    entity->spriteLayer = 4;
-    if (gEwramData->gameState.bestiaryPreview)
-    {
-        entity->state = UKOBACK_STATE_PREVIEW;
-        entity->stage = 0;
-        entity->subState = 0;
-        return;
-    }
-    Entity_EnableBoxes(entity, Ukoback_OnContact, Ukoback_OnHit);
-    entity->accelX.whole = 0;
-    entity->velX.whole = 0;
-    entity->accelY.whole = 0;
-    entity->velY.whole = 0;
-    entity->ext.ukoback.fireballCount = 0;
-    Entity_FaceTarget(entity);
-    entity->state = UKOBACK_STATE_WALK;
-    entity->stage = 0;
-    entity->subState = 0;
-}
-
-/**
- * @brief Find or load graphics and palette, attach the sprite and start
- * animation 0; return 0 on failure, 1 on success.
- */
-s32 Ukoback_LoadGraphics(struct EwramData_EntityData *entity)
-{
-    void *palette = sUkobackPalette;
-    void *sprite = sUkobackSpriteSheet;
-    u8 *graphics = sUkobackGfx;
-    s32 gfx = ObjGfx_Find(graphics);
-    s8 paletteIndex;
-
-    if (gfx < 0)
-    {
-        gfx = ObjGfx_LoadResource(graphics, 0);
-        if (gfx < 0)
-            return 0;
-    }
-    paletteIndex = ObjPalette_FindOrLoadVariant(palette, 0);
-    if (paletteIndex == -1)
-        return 0;
-    entity->basePalette = paletteIndex;
-    if (!Sprite_Attach(entity, sprite, gfx, entity->basePalette))
-        return 0;
-    if (!Anim_StartIndexed(entity, 0, 0, 1))
-        return 0;
-    Anim_Update(entity);
-    entity->drawFunc = Sprite_DrawEntity;
     return 1;
 }

@@ -1,5 +1,7 @@
 /*
- * Hit boxes: overlap tests, attack / hurt checks, timers and the enable / disable helpers.
+ * Hit boxes: overlap tests, attack / hurt checks, timers, the enable / disable helpers, the
+ * player check that shares the hit history of a multi-part enemy, the hit timer override
+ * and the box lookup of an entity.
  */
 #include "hitbox.h"
 #include "core.h"
@@ -1031,4 +1033,47 @@ s32 Hit_ClearHitBy(struct EwramData_EntityData *entity, s32 attacker)
     else
         return 0;
     return 1;
+}
+
+/**
+ * @brief Copy three hit-history slots from owner to entity, check collision
+ * with the player and copy them back only when the check reports a hit.
+ */
+u16 Hit_CheckWithPlayerSharedHistory(struct HitResult *res, struct EwramData_EntityData *entity, struct EwramData_EntityData *owner)
+{
+    s32 i;
+    u32 hit;
+    struct EntityHit *entityHit = &entity->hit;
+    struct EntityHit *ownerHit = &owner->hit;
+
+    for (i = 0; i <= 2; i++)
+    {
+        entityHit->hitBy[i] = ownerHit->hitBy[i];
+        entityHit->hitTimer[i] = ownerHit->hitTimer[i];
+    }
+    hit = Hit_CheckWithPlayer(res, entity);
+    if (hit != 0)
+    {
+        for (i = 0; i <= 2; i++)
+        {
+            ownerHit->hitBy[i] = entityHit->hitBy[i];
+            ownerHit->hitTimer[i] = entityHit->hitTimer[i];
+        }
+    }
+    return hit;
+}
+
+/* Set byte index of the table at EWRAM 0x1307C. */
+void Hit_SetTimerOverride(s32 index, s32 value)
+{
+    gEwramData->hitTimerOverride[index] = value;
+}
+
+/**
+ * @brief Return the EntityBoxes record indexed by the entity hit boxSlot,
+ * retaining unchecked indexing.
+ */
+struct EntityBoxes *Hit_GetEntityBoxes(struct EwramData_EntityData *entity)
+{
+    return &gEntityBoxes[entity->hit.boxSlot];
 }

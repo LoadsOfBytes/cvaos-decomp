@@ -1,6 +1,5 @@
 /*
  * Blue (guardian) soul skills: soul slots and end conditions, input, Flying Armor up to Alastor, afterimages, Great Armor, Big Golem and the shared blue soul helpers.
- * Built without -f2003-patch (SkillAlastorUse needs it off; the rest compiles the same either way).
  */
 #include "blue_souls.h"
 #include "core.h"
@@ -2446,8 +2445,7 @@ struct EwramData_EntityData *BlueSoul_CreateAfterimage(struct EwramData_EntityDa
 }
 
 
-/* Alastor familiar attack. Built without -f2003-patch
- * (NO_2003_PATCH_SRCS in the Makefile). */
+/* Alastor familiar attack. */
 void SkillAlastorUse(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *parent = entity->ext.blueSoul.owner;

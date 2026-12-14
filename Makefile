@@ -45,7 +45,10 @@ PREPROC = tools/preproc/preproc
 
 # Flags
 ASFLAGS = -mcpu=arm7tdmi
-CFLAGS = -Werror -O2 -mthumb-interwork -fhex-asm -f2003-patch
+# The game was built without agbcc's -f2003-patch (a later fix in combine for
+# comparisons of shifted values): every unit matches without it, and 17 units
+# match only without it.
+CFLAGS = -Werror -O2 -mthumb-interwork -fhex-asm
 CPPFLAGS = -nostdinc -I include/ -I tools/agbcc/include
 PREPROCFLAGS = charmap.txt
 
@@ -162,36 +165,31 @@ src/m4a.s: CFLAGS = -Werror -O2 -mthumb-interwork -fhex-asm
 src/agb_print.s: CC := tools/agbcc/bin/old_agbcc$(EXE)
 src/agb_print.s: CFLAGS = -Werror -O0 -mthumb-interwork -fhex-asm
 
-# Translation units that only match without -f2003-patch: combine must keep
-# `asrs` + `cmp rX, #-1` for an s8 compared with -1 (graphics loaders such as
-# sub_080C4768).
-NO_2003_PATCH_SRCS := src/menu/pause_menu.s src/engine/entity_motion.s src/enemy/waiter_skeleton.s src/enemy/minotaur.s src/enemy/imp.s \
-                      src/enemy/ukoback.s src/enemy/killer_doll.s src/enemy/lightning_doll.s src/enemy/buer.s src/enemy/beam_skeleton.s src/enemy/ghost_dancer.s src/enemy/disc_armor.s src/enemy/skeleton.s \
-                      src/event/scene_ending_transformation.s src/enemy/killer_mantle.s src/soul/blue_souls.s src/enemy/bael.s
-$(NO_2003_PATCH_SRCS): CFLAGS = -Werror -O2 -mthumb-interwork -fhex-asm
+# The rest of the game is built with the plain CFLAGS above. The five units
+# below still need one optimisation pass disabled. No single option set fits
+# all of them (each needs a different one), so these are most likely gaps in
+# our C reconstruction rather than the original build settings; each one is a
+# separate translation unit only because of its option.
 
-
-# Preserve the collision routine's original register and narrowing order.
-# This option is local to its matching reconstruction;
+# Collision routine: register and narrowing order.
 src/engine/box_collision.s: CFLAGS += -fno-expensive-optimizations
 
-# Preserve the Merman state routine's original loads and scratch registers.
-# Matching this reconstruction does not establish the original compiler flags.
+# Merman state routine: without it gcse folds the constant 408 into the
+# clamp, reload needs an extra scratch register and the scratch registers of
+# the whole function shift.
 src/enemy/merman.s: CFLAGS += -fno-gcse
 
-# Preserve the follower routine's recomputed address after its range check
+# Follower routine: recomputed address after its range check
 # (cse does not carry equivalences across the jump).
 src/enemy/kyoma_demon.s: CFLAGS += -fno-cse-follow-jumps
 
-# Compiler flag scan:
-# these translation units match as plain C (no pinned registers) only with
-# one optimisation pass disabled, so they were most likely built that way.
-src/engine/hit_shared_history.s: CFLAGS += -fno-rerun-cse-after-loop
+# Equipment list update; also emits the unused .rodata word (gEwramData)
+# that the original has.
 src/menu/equipment_list_update.s: CFLAGS += -fno-expensive-optimizations
-src/menu/bestiary_cursor.s: CFLAGS += -fno-cse-skip-blocks
 
-# sub_0803C294/sub_0803C3E0 (one original unit) built with
-# -fno-cse-skip-blocks; the neighbouring units must not use it.
+# Palette_SaveState / Palette_RestoreState: the original reloads the address
+# of gEwramData after the first branch (a gcse copy) instead of carrying it
+# across the skipped block.
 src/engine/palette_state.s: CFLAGS += -fno-cse-skip-blocks
 
 tools/%: tools/%.c

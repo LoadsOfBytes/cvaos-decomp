@@ -5,7 +5,7 @@ Full progress numbers, known limitations and planned work. For an overview see t
 
 ## Progress
 
-Measured on 2026-12-13 from the build output and source scans.
+Measured on 2026-12-14 from the build output and source scans.
 
 | Step | Progress |
 |---|---|
@@ -18,16 +18,16 @@ Measured on 2026-12-13 from the build output and source scans.
 | Local variables and parameters named | ✅ **100 %** (15,125 / 15,125) |
 | Structure fields named | 🔄 **97.5 %** (3,172 / 3,255 declared; 99.99 % of accesses) – most of the rest are the offset-named slots of the raw work-area view; fields that the code only writes are named `unused_*` |
 | Entity work area as typed structures | 🔄 372 per-type structures; 3 lines (a word read, an unreferenced helper and the view that runs past the work area) and 3 macros still use the raw offset view |
-| Source files grouped into modules | 🔄 **96 %** – the 1,701 ROM-address files (`code_XXXXXXXX.c`) are 170 named files: 163 complete modules and 7 small files still split off only for build reasons (see *File layout*); no `code_XXXXXXXX` name left |
-| Declarations in headers | 🔄 each module's functions used by other files are declared in `include/<module>.h`; no implicit declarations; calls compiled without a prototype in the original use a declared `...Wide` alias (28 functions); functions whose code returns a halfword are declared with that result type (`Entity_GetTargetDistanceX` / `Y`, `Hit_CheckWithPlayer` …, 67 caller casts removed); 3 more aliases declare the real narrower type for the callers that used it (`Target_GetPixelXShort` / `YShort`, `Witch_SpawnOrbitParticlesSigned`); 12 functions keep caller-specific prototypes (17 local declarations); file-internal forward declarations in one block at the top of each file; ROM data declared in `include/data/` (18 tables still local; see *Known limitations*) |
-| Code cleanup | 🔄 entity callbacks typed (`EntityFunc`), file-local entity accessor macros (`#define SPEED(e) …`) replaced by the structure fields they alias (303 → 92; fields that were read through a cast now have that type; the rest name a reused generic field, such as `velX` holding an angle, or wrap a test or statement), duplicated local structures (hit boxes, OAM entry, matrix) moved to headers, comments reviewed (one doc comment per function, notes about the decompilation process removed, `TODO` 126 → 24 open questions about types), duplicated `static inline` helpers merged into shared headers, `goto` rewritten as structured `if`/`else`, `switch`, `while` or direct `return` where the compiler output stays identical (627 → 64); 98.4 % of the game functions use neither compiler tricks nor matching-only constructs such as `goto` (48 `goto` left in the game code, plus 16 in the `m4a` sound engine, the same as in other GBA decompilations; the number is under review, see *Known limitations*); constants kept in a local variable only to steer the compiler replaced by literals, small inline functions or the calculation they came from (349 → 151); shift-based sign tricks (`(x << 16) >> 16`, `(x << 16) < 0`) rewritten as casts where the output stays identical (51 → 0); about 110 work-area fields retyped to the signedness the code reads them with, removing about 470 casts, and byte or halfword views of shared fields replaced by named unions |
+| Source files grouped into modules | 🔄 **98 %** – the 1,701 ROM-address files (`code_XXXXXXXX.c`) are 166 named files: 162 complete modules and 4 small files still split off only for build reasons (see *File layout*); no `code_XXXXXXXX` name left |
+| Declarations in headers | 🔄 each module's functions used by other files are declared in `include/<module>.h`; no implicit declarations; calls compiled without a prototype in the original use a declared `...Wide` alias (28 functions); functions whose code returns a halfword are declared with that result type (`Entity_GetTargetDistanceX` / `Y`, `Hit_CheckWithPlayer` …, 67 caller casts removed); 3 more aliases declare the real narrower type for the callers that used it (`Target_GetPixelXShort` / `YShort`, `Witch_SpawnOrbitParticlesSigned`); 11 functions keep caller-specific prototypes (16 local declarations); file-internal forward declarations in one block at the top of each file; ROM data declared in `include/data/` (18 tables still local; see *Known limitations*) |
+| Code cleanup | 🔄 entity callbacks typed (`EntityFunc`), file-local entity accessor macros (`#define SPEED(e) …`) replaced by the structure fields they alias (303 → 92; fields that were read through a cast now have that type; the rest name a reused generic field, such as `velX` holding an angle, or wrap a test or statement), duplicated local structures (hit boxes, OAM entry, matrix) moved to headers, comments reviewed (one doc comment per function, notes about the decompilation process removed, `TODO` 126 → 24 open questions about types), duplicated `static inline` helpers merged into shared headers, `goto` rewritten as structured `if`/`else`, `switch`, `while` or direct `return` where the compiler output stays identical (627 → 64); 98.5 % of the game functions use neither compiler tricks nor matching-only constructs such as `goto` (48 `goto` left in the game code, plus 16 in the `m4a` sound engine, the same as in other GBA decompilations; the number is under review, see *Known limitations*); constants kept in a local variable only to steer the compiler replaced by literals, small inline functions or the calculation they came from (349 → 151); shift-based sign tricks (`(x << 16) >> 16`, `(x << 16) < 0`) rewritten as casts where the output stays identical (51 → 0); about 110 work-area fields retyped to the signedness the code reads them with, removing about 470 casts, and byte or halfword views of shared fields replaced by named unions |
 | Hard-coded addresses | ✅ none for ROM data and RAM variables – every table, graphics, palette, map and room used from C is referenced by a symbol (223 data labels added), all of them with descriptive names (no `sUnk_…` left; tables that only exist as unused data are named `…Unused…`); VRAM tilemap blocks and OBJ tiles are written as `BG_SCREEN_ADDR(n)` / `VRAM_OBJ` (integer forms `BG_SCREEN_ADDR_INT(n)`, `VRAM_ADDR + offset` where the code computes on integers) |
 | Magic numbers as named constants | ✅ story and conversation flags (`FLAG_MET_GRAHAM` …), all runtime state bits (`STATE_BOSS_FIGHT` …) and defeated-boss bits (`BOSS_DEFEATED_DEATH` …), hit flags (`HIT_NO_DAMAGE` …), player action, action lock and soul state bits (`PLAYER_ACTION_AIRBORNE`, `ACTION_LOCK_WALK`, `SOUL_STATE_BAT_FORM` …), the 113 enemy numbers (`ENEMY_ID_IRON_GOLEM` …), button masks, hit boxes (`HITBOX(x, y, w, h)`), entity slot ranges (`ENTITY_SLOT_EFFECT_FIRST` …), music tracks and audio commands, the states of 81 entities (`MANTICORE_STATE_WALK` …) and 19 sound effects whose role is the same at every call site (`SE_MENU_CURSOR`, `SE_DOOR` …); about 277 other sound effects keep their number (naming them needs listening) |
-| Removing compiler tricks (`FAKEMATCH`) | 🔄 92 lines left in 35 of 176 C files (272 → 92; 2 of them added in this version to label an existing trick): most turned out to have a natural cause that plain C reproduces – division instead of a shift, dead stores, branch tails duplicated in the source and merged by the compiler, small inline helpers, the type of a local variable, one variable reused in several blocks of a function (see Known limitations for the rest) |
+| Removing compiler tricks (`FAKEMATCH`) | 🔄 83 lines left in 35 of 172 C files (272 → 83; 2 of them added in this version to label an existing trick): most turned out to have a natural cause that plain C reproduces – division instead of a shift, dead stores, branch tails duplicated in the source and merged by the compiler, small inline helpers, the type of a local variable, one variable reused in several blocks of a function (see Known limitations for the rest) |
 
 ## Known limitations
 
-- **`FAKEMATCH`** – 92 lines force the compiler's output (`register ... asm("rN")`
+- **`FAKEMATCH`** – 83 lines force the compiler's output (`register ... asm("rN")`
   pins, empty `asm("")`, one-shot `do { } while (0)`, two always-false pointer
   tests that keep duplicated code alive until the last jump pass). The original code did not
   contain them; each is marked `/* FAKEMATCH: reason */`. Many earlier ones turned
@@ -40,7 +40,7 @@ Measured on 2026-12-13 from the build output and source scans.
   large functions (removing one shifts registers in the whole function),
   (b) CSE/combine decisions for which no plain C form has been found yet, and
   (c) two registers swapped by the local allocator in a small block.
-- **Clean-function number** – the 98.4 % counts labelled tricks (`FAKEMATCH`), `goto`
+- **Clean-function number** – the 98.5 % counts labelled tricks (`FAKEMATCH`), `goto`
   and a fixed list of known patterns. It is still being reviewed: a stricter scan that
   also counts unlabelled shapes which are valid C but were probably not written that
   way (a placeholder local such as `zero = 0` or `m1 = -1`, a pointer to the entity's
@@ -113,15 +113,25 @@ Measured on 2026-12-13 from the build output and source scans.
   `scenes_story`, `debug_event_menu` …); no file is named after an address or a
   table index any more. A file holding several unrelated objects or scenes is
   named after the main ones and lists the rest in its header comment – splitting
-  it would change the order of code in the ROM. 7 small
-  files are still split off only for build reasons: 5 single functions that
+  it would change the order of code in the ROM. Functions at the edge of a file
+  that belong to the enemy or object of the neighbouring file (entry points, a
+  contact callback, the first states) were moved into that file, which keeps the
+  order in the ROM, so the code of each enemy is in one file (Student Witch and
+  Witch, which share a projectile, are one file; Gremlin's two entry points
+  forward to Gargoyle but stay at the end of `sky_fish`, far from it in the ROM). 4 small
+  files are still split off only for build reasons: 3 small units that
   match only with an optimisation pass disabled (`palette_state`,
-  `hit_shared_history`, `equipment_list_update`,
-  `bestiary_cursor`, `box_collision`) – the
-  flag would change their neighbours' code; `scene_ending_transformation` (own data
-  section); `kyoma_demon_attack`, cut off from its family because
-  the family's flag changes their code. The 4 ARM units (`*_arm.c`, IWRAM code
-  built with the ARM compiler) are separate by design.
+  `equipment_list_update`, `box_collision`) – the
+  flag would change their neighbours' code – and `kyoma_demon_attack`, cut off
+  from its family because the family's flag changes their code. Apart from these
+  and `merman` (built with `-fno-gcse`), every game file is built with the same
+  options: `-O2` without agbcc's `-f2003-patch`. Each of these 5 units needs a
+  different option and no common option set matches them, so they are most
+  likely gaps in our C rather than the original settings (the bestiary cursor,
+  now back in `bestiary.c`, needed one only until its C was fixed). That option is a later fix in
+  the compiler's `combine` pass; no file of the game needs it and 17 files do not
+  match with it, so the game was evidently built without it. The 4 ARM units
+  (`*_arm.c`, IWRAM code built with the ARM compiler) are separate by design.
 - **Declarations** – a function used by other files is declared in the header of
   its module (`include/<module>.h`, e.g. `src/engine/entity_common.c` →
   `include/entity_common.h`). Some original files evidently called a function
@@ -133,8 +143,8 @@ Measured on 2026-12-13 from the build output and source scans.
   such an alias. Where the wide callers are the majority (e.g. `Target_IsInRect`),
   the definition itself takes `s32` and narrows on entry (`u16 left = left_;`),
   which the callee did anyway; a caller compiled with a narrower type then carries
-  an explicit cast (e.g. `Entity_ShowDamage(entity, (s16)damage, 0)`). 12
-  functions are still declared locally by some callers (17 declarations), mostly
+  an explicit cast (e.g. `Entity_ShowDamage(entity, (s16)damage, 0)`). 11
+  functions are still declared locally by some callers (16 declarations), mostly
   with argument types that no header describes; a comment explains such a
   declaration where the reason is known. Callers
   that use their own view of a shared structure pass it with an explicit pointer
@@ -156,10 +166,10 @@ Measured on 2026-12-13 from the build output and source scans.
   parameter tables and function-pointer tables, then maps, rooms and effects.
   Text, graphics, palettes, tilemaps and sound stay outside C (later as `.png` / `.bin`).
   Progress is reported as "game data tables in C" (RPG tables: 19 of 19 done; 249 smaller tables; 368 room definitions; the castle map).
-- Merge the 7 build-separated files: needs C that matches without their compiler flags.
+- Merge the 4 build-separated files (and drop `-fno-gcse` from `merman`): needs C that matches without their compiler flags.
 - Finish the entity structures and name the remaining fields.
 - Reduce `FAKEMATCH` further.
-- Declarations: the remaining 12 caller-specific prototypes (17 local
+- Declarations: the remaining 11 caller-specific prototypes (16 local
   declarations).
 - Readability: replace the remaining `goto` and register pins. Magic numbers
   are named for story/conversation flags (`constants/game_flags.h`), runtime

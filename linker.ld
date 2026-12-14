@@ -124,7 +124,6 @@ SECTIONS {
         src/engine/math_anim.o(.text);
         src/engine/text12.o(.text);
         src/engine/hitbox.o(.text);
-        src/engine/hit_shared_history.o(.text);
         src/engine/damage_numbers.o(.text);
         src/engine/sprite_draw_arm.o(.text);
         src/engine/sprite_affine_arm.o(.text);
@@ -140,14 +139,13 @@ SECTIONS {
         src/menu/equipment_list_update.o(.text);
         src/menu/item_menu.o(.text);
         src/menu/system_menus.o(.text);
-        src/menu/bestiary_cursor.o(.text);
         src/menu/bestiary.o(.text);
         src/object/doors.o(.text);
         src/object/breakables.o(.text);
         src/object/decoration_boss_rush.o(.text);
         src/object/roller.o(.text);
         src/object/elevator_portal.o(.text);
-        src/object/save_point_prompt.o(.text);
+        src/object/spinning_blade.o(.text);
         src/object/save_point.o(.text);
         src/object/warp_room.o(.text);
         src/object/platforms.o(.text);
@@ -158,7 +156,6 @@ SECTIONS {
         src/event/scene_prologue_battle.o(.text);
         src/event/scenes_story.o(.text);
         src/event/scene_ending.o(.text);
-        src/event/scene_ending_transformation.o(.text);
         src/event/scenes_talk_ending.o(.text);
         src/menu/shop.o(.text);
         src/menu/text_window.o(.text);
@@ -229,7 +226,6 @@ SECTIONS {
         src/enemy/dead_warrior.o(.text);
         src/enemy/skull_millione.o(.text);
         src/enemy/nightmare.o(.text);
-        src/enemy/student_witch.o(.text);
         src/enemy/witch.o(.text);
         src/enemy/man_eater.o(.text);
         src/enemy/killer_mantle.o(.text);
@@ -375,7 +371,7 @@ SECTIONS {
         asm/data/data_11892C.o(.rodata);
         src/data/event_ending_emitters.o(.rodata);
         asm/data/data_118B34.o(.rodata);
-        src/event/scene_ending_transformation.o(.rodata);
+        src/event/scene_ending.o(.rodata);
         asm/data/data_118B48.o(.rodata);
         src/data/event_ending_frames.o(.rodata);
         asm/data/data_118B4C.o(.rodata);

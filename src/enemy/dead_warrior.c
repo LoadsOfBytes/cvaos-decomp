@@ -1,5 +1,5 @@
 /*
- * Dead Warrior. The last part of the range also holds the contact damage of the Skull Millione family.
+ * Dead Warrior.
  */
 #include "dead_warrior.h"
 #include "core.h"
@@ -220,35 +220,4 @@ void EnemyDeadWarriorUpdate(struct EwramData_EntityData *entity)
     }
     Enemy_CheckHitPlayer(entity);
     Entity_AnimateWithBoxes(entity);
-}
-
-/**
- * @brief Apply contact damage using the selected variant record; enable its
- * effect type only in attack SKULL_MILLIONE_FAMILY_STATE_ATTACK. Variant 2 adds the existing
- * player-stat-derived amount to the entity damage value.
- */
-void SkullMillioneFamily_DamagePlayerOnContact(struct EwramData_EntityData *entity)
-{
-    const struct SkullMillioneFamilyVariant *attack = &sSkullMillioneFamilyVariants[entity->ext.skullMillione.variant];
-    struct PlayerContactDamage effect;
-    u32 value;
-    s32 sum;
-    if (entity->state == SKULL_MILLIONE_FAMILY_STATE_ATTACK) effect.attributes = attack->effectType;
-    else effect.attributes = 0;
-    effect.unused = 0;
-    if (entity->ext.skullMillione.variant != 2)
-        effect.attack = entity->attack;
-    else
-    {
-        value = (u16)gEwramData->playerState.equipmentDefenseBonus;
-        value <<= 16;
-        sum = ((s32)value >> 17) + ((s32)value >> 18);
-        sum += gEwramData->playerStatus.maxHP >> 4;
-        sum <<= 16; sum = (u32)sum >> 16;
-        effect.attack = entity->attack + (u32)sum / 3;
-    }
-    effect.reaction = attack->effectFlags;
-    effect.sourceX = entity->posX.whole;
-    effect.sourceY = entity->posY.whole;
-    Player_ApplyContactDamage(&effect);
 }

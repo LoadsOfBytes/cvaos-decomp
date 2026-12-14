@@ -1769,7 +1769,6 @@ void SkillSlimeMoveAndBounce(struct EwramData_EntityData *entity)
 void SkillSlimeUse(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
-    s32 angle;
 
     switch (entity->state)
     {
@@ -1780,31 +1779,10 @@ void SkillSlimeUse(struct EwramData_EntityData *entity)
         entity->spriteLayer = 0xD;
         entity->scrollWithBg = 1;
         Entity_PlaceRelativeTo(entity, parent, 0xC, -0x1A);
-        /* FAKEMATCH: the original loads both masks through reload copies
-           (ldr r2 / movs r3 then mov into r1); opaque temps rebuild that shape */
-        {
-            s32 t;
-            register s32 k asm("r1"); /* FAKEMATCH: pinned register */
-            s32 c1;
-            s32 c2;
-            t = RandomNumberGenerator();
-            c1 = 0x3FF;
-            k = c1;
-            asm("" : "+r"(k)); /* FAKEMATCH: opaque copy */
-            t &= k;
-            c2 = 0x1000;
-
-            asm("" :: "r"(c1)); /* FAKEMATCH: keeps c1 apart from k */
-            k = c2;
-            asm("" : "+r"(k)); /* FAKEMATCH: opaque copy */
-            angle = t + k;
-            asm("" :: "r"(c2)); /* FAKEMATCH: keeps c2 apart from k */
-        }
-        SKILL_SLIME_ANGLE(entity) = angle;
+        SKILL_SLIME_ANGLE(entity) = (RandomNumberGenerator() & 0x3FF) + 0x1000;
         SKILL_SLIME_SPEED(entity) = 0x30000;
         if (entity->flipX)
-            /* FAKEMATCH: r3 looks busy here, so the reload rotation lands on r1 */
-            { register u32 z_ asm("r3"); asm("" : "=r"(z_)); SKILL_SLIME_ANGLE(entity) = -0x8000 - angle; asm("" :: "r"(z_)); } /* FAKEMATCH */
+            SKILL_SLIME_ANGLE(entity) = -0x8000 - SKILL_SLIME_ANGLE(entity);
         Hit_SetTimerOverride(1, 15);
         Hit_Enable(entity, 5, 0, 0);
         HitBox_SetAttackRaw(entity, HITBOX(-4, -4, 8, 8));

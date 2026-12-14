@@ -1,5 +1,5 @@
 /*
- * Room objects 0x15-0x18: orbiters, effects, the background overlay of Object 0x17 and Object 0x18 debris (Object 0x19 Create has its own CFLAGS: next module).
+ * Room objects 0x15-0x18: orbiters, effects, the background overlay of Object 0x17 and Object 0x18 debris.
  */
 #include "elevator_portal.h"
 #include "core.h"
@@ -905,25 +905,4 @@ void BreakableCoinContainer_OnHit(struct EwramData_EntityData *entity, struct Ew
     entity->velX.whole = 1;
     if (entity->posX.whole < attacker->posX.whole)
         entity->velX.whole = -entity->velX.whole;
-}
-
-/**
- * @brief Player contact callback of object 0x19: contact damage of 2/3 of the
- * strength-based value used by CrusherCreate, at the entity position.
- */
-void SpinningBlade_OnPlayerContact(struct EwramData_EntityData *entity)
-{
-    struct PlayerContactDamage contactDamage;
-    s32 power;
-
-    contactDamage.attributes = 1;
-    contactDamage.unused = 0;
-    power = (gEwramData->playerState.equipmentDefenseBonus >> 1) + (gEwramData->playerState.equipmentDefenseBonus >> 2);
-    power += gEwramData->playerStatus.maxHP >> 4;
-    power = (u16)power;
-    contactDamage.attack = power * 2 / 3;
-    contactDamage.reaction = 1;
-    contactDamage.sourceX = entity->posX.whole;
-    contactDamage.sourceY = entity->posY.whole;
-    Player_ApplyContactDamage(&contactDamage);
 }

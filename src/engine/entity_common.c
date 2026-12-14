@@ -364,8 +364,7 @@ s32 Entity_Walk(struct EwramData_EntityData *entity, s32 speed, const void *prof
 {
     u32 oldX = entity->posX.whole;
     u32 oldY = entity->posY.whole;
-    /* Preserve the original high-register assignment across the collision call. */
-    register s32 collisionFlags asm("r10") = 0; /* FAKEMATCH: pinned register */
+    s32 collisionFlags = 0;
     s32 hit;
     s32 support;
     if ((flags & 1) && entity->animStep == 0 && entity->animTimer == 0)
@@ -376,7 +375,7 @@ s32 Entity_Walk(struct EwramData_EntityData *entity, s32 speed, const void *prof
         entity->velX.whole = speed;
     if ((flags & 8) && (entity->floorFlags & 0xC0))
     {
-        s32 slope = (entity->floorFlags & 0xC0) >> 6;
+        s32 slope = ((entity->floorFlags & 0xC0) >> 6) & 3;
         if ((entity->velX.whole > 0 && (entity->floorFlags & 4))
             || (entity->velX.whole < 0 && !(entity->floorFlags & 4)))
         {

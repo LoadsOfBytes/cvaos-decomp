@@ -1,6 +1,5 @@
 /*
- * Ghost Dancer (create, graphics, update, unused state, movement, death, hits, bestiary preview) and the Skeleton create / update.
- * Built without -f2003-patch (GhostDancer_UpdateUnusedState needs it off; the rest compiles the same either way).
+ * Ghost Dancer: create, graphics, update, unused state, movement, death, hits and bestiary preview.
  */
 #include "graphics.h"
 #include "structs/ewram.h"
@@ -33,17 +32,6 @@ enum {
     GHOST_DANCER_STATE_MOVEMENT = 2,
     GHOST_DANCER_STATE_DEATH = 3,
     GHOST_DANCER_STATE_PREVIEW = 5,
-};
-
-/* States of Skeleton (entity->state), named after the update function the dispatcher calls. */
-enum {
-    SKELETON_STATE_PATROL = 0,
-    SKELETON_STATE_COMBAT_MOVEMENT = 1,
-    SKELETON_STATE_IDLE = 2,
-    SKELETON_STATE_ATTACK_PREPARATION = 3,
-    SKELETON_STATE_THROW = 4,
-    SKELETON_STATE_PREVIEW = 5,
-    SKELETON_STATE_DEATH = 255,
 };
 
 void EnemyGhostDancerCreate(struct EwramData_EntityData *input)
@@ -363,101 +351,4 @@ void GhostDancer_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 void GhostDancer_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
     Entity_DamagePlayerOnContact(entity, 0, 0, 0);
-}
-
-/* Skeleton enemy: graphics, child entity and patrol range around the spawn
- * X. */
-
-void EnemySkeletonCreate(struct EwramData_EntityData *entity)
-{
-    void *palette = sSkeletonWaiterSkeletonPalette;
-    void *sprite = sSkeletonSpriteSheet;
-    u8 *graphics = sSkeletonGfx;
-    s32 affine;
-    s32 x;
-    s32 zero2;
-    struct EwramData_EntityData *child;
-
-    if (!Entity_LoadGraphics(entity, graphics, palette, 0, sprite))
-    {
-        EntityDelete(entity);
-        return;
-    }
-    entity->ext.skeleton.flags |= SKELETON_FLAG_LINKED_PART;
-    if (Entity_CreateLinkedAndHide(entity, SkeletonLinkedPart_Update) == NULL)
-    {
-        EntityDelete(entity);
-        return;
-    }
-    Anim_StartIndexed(entity, 0, 0, 1);
-    Anim_Update(entity);
-    if (gEwramData->gameState.bestiaryPreview)
-    {
-        entity->state = SKELETON_STATE_PREVIEW;
-        entity->stage = 0;
-        entity->subState = 0;
-        return;
-    }
-    affine = ObjAffine_Alloc(1);
-    if (affine < 0)
-    {
-        entity->deleteRequested = 1;
-        return;
-    }
-    zero2 = 0;
-    *(u16 *)&entity->ext.skeleton.affine = affine;
-    entity->affineIndex = affine;
-    entity->affine = 0;
-    entity->spriteLayer = 0x11;
-    
-    entity->state = zero2;
-    entity->stage = zero2;
-    entity->subState = zero2;
-    Enemy_ResetFromTemplate(entity);
-    Entity_EnableBoxes(entity, Enemy_OnContact, Skeleton_OnHit);
-    Entity_SnapToGround(entity);
-    x = GetEntityRoomXPositionIntegerWide(entity);
-    entity->ext.skeleton.homeX = x;
-    entity->ext.skeleton.patrolRight = x + 0x20;
-    entity->ext.skeleton.patrolLeft = x - 0x20;
-    child = Entity_CreateLinkedAndHide(entity, SkeletonAttachedPart_Update);
-    if (child == NULL)
-        return;
-    child->hidden = 0;
-    entity->ext.skeleton.flags |= SKELETON_FLAG_ATTACHED_PART;
-    if (RandomNumberGenerator() & 1)
-        entity->state = SKELETON_STATE_COMBAT_MOVEMENT;
-    else
-        entity->state = SKELETON_STATE_COMBAT_MOVEMENT;
-    entity->stage = zero2;
-    entity->subState = zero2;
-}
-
-/* Skeleton update dispatch and affine rotation. */
-
-void EnemySkeletonUpdate(struct EwramData_EntityData *entity)
-{
-    if (!entity->flipX)
-        entity->ext.skeleton.spinAngle -= 0x708;
-    else
-        entity->ext.skeleton.spinAngle += 0x708;
-    ObjAffine_Set(entity->ext.skeleton.spinAngle, 0x10000, 0x10000, 0, 0, entity->ext.skeleton.affine);
-    if (entity->state == SKELETON_STATE_PREVIEW)
-        Skeleton_UpdateBestiaryPreview(entity);
-    else if (entity->state == SKELETON_STATE_DEATH)
-        Skeleton_UpdateDeath(entity);
-    else if (Enemy_PreUpdate(entity) == 0)
-    {
-        entity->ext.skeleton.unusedDelay = RandomNumberGenerator() % 80 + 40;
-        switch (entity->state)
-        {
-        case SKELETON_STATE_PATROL: Skeleton_UpdatePatrol(entity); break;
-        case SKELETON_STATE_COMBAT_MOVEMENT: Skeleton_UpdateCombatMovement(entity); break;
-        case SKELETON_STATE_IDLE: Skeleton_UpdateIdle(entity); break;
-        case SKELETON_STATE_ATTACK_PREPARATION: Skeleton_UpdateAttackPreparation(entity); break;
-        case SKELETON_STATE_THROW: Skeleton_UpdateThrow(entity); break;
-        }
-        Entity_AnimateWithBoxes(entity);
-        Enemy_CheckHitPlayer(entity);
-    }
 }

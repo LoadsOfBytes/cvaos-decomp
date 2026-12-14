@@ -1,6 +1,5 @@
 /*
  * Pause menu: text helpers, enter / status page / graphics / update / exit, page list and cursors, the soul type selector.
- * Built without -f2003-patch (SoulTypeSelector_SetDirection needs it off; the rest compiles the same either way).
  */
 #include "graphics.h"
 #include "gameplay.h"
@@ -1148,8 +1147,7 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
     }
 }
 
-/* SoulTypeSelector_SetDirection; built
- * without -f2003-patch (NO_2003_PATCH_SRCS in ../Makefile). The
+/* SoulTypeSelector_SetDirection. The
  * caller passes entity slot 21 (gEwramData + 0xFB8). */
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))

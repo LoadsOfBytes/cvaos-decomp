@@ -7,7 +7,5 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 
-extern void KillerMantleLandingEffect_Update(struct EwramData_EntityData *entity);
-extern void KillerMantlePart_Update(struct EwramData_EntityData *entity);
 
 #endif /* MAN_EATER_H */

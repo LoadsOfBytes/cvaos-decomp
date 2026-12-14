@@ -30,7 +30,7 @@
 #include "breakables.h"
 #include "decoration_boss_rush.h"
 #include "elevator_portal.h"
-#include "save_point_prompt.h"
+#include "spinning_blade.h"
 #include "platforms.h"
 #include "area_props.h"
 #include "constants/areas.h"

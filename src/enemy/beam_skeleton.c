@@ -1,6 +1,5 @@
 /*
- * Beam Skeleton: create, update dispatcher, patrol, approach, idle, fire and the beam.
- * Built without -f2003-patch (BeamSkeleton_UpdatePatrol needs it off; the rest compiles the same either way).
+ * Beam Skeleton (create, update dispatcher, patrol, approach, idle, fire and the beam) and Needles.
  */
 #include "core.h"
 #include "graphics.h"

@@ -15,6 +15,10 @@
 #include "damage_numbers.h"
 #include "entity_hit.h"
 #include "bg_and_collision.h"
+#include "obj_gfx.h"
+#include "data/graphics.h"
+
+u8 Fleaman_LoadGraphics(struct EwramData_EntityData *entity);
 
 void Fleaman_UpdateMovement(struct EwramData_EntityData *entity);
 void Fleaman_UpdateDeath(struct EwramData_EntityData *entity);
@@ -46,6 +50,84 @@ enum {
     FLEAMAN_DEATH_NOTIFY_SPAWNER = 1,
     FLEAMAN_DEATH_WAIT = 2,
 };
+
+/**
+ * @brief C1E0C | Fleaman create: load the graphics, layer 0x14, FLEAMAN_STATE_MOVEMENT, hit
+ * boxes; FLEAMAN_STATE_PREVIEW when bestiaryPreview is set. airborne = 1 when spawnParam0 and
+ * spawnParam1 both have all low bits set (then no Entity_SnapToGround),
+ * collision callbacks Fleaman_DamagePlayerOnContact / Fleaman_OnHit.
+ */
+void EnemyFleamanCreate(struct EwramData_EntityData *entity)
+{
+    if (!Fleaman_LoadGraphics(entity))
+        return;
+    entity->spriteLayer = 0x14;
+    entity->state = FLEAMAN_STATE_MOVEMENT;
+    entity->stage = 0;
+    entity->subState = 0;
+    Enemy_ResetFromTemplate(entity);
+    if (gEwramData->gameState.bestiaryPreview)
+    {
+        entity->state = FLEAMAN_STATE_PREVIEW;
+        entity->stage = 0;
+        entity->subState = 0;
+        return;
+    }
+    if ((entity->spawnParam0 & entity->spawnParam1) == 0xFF)
+        entity->ext.fleaman.airborne = 1;
+    else
+        entity->ext.fleaman.airborne = 0;
+    Entity_EnableBoxes(entity, Fleaman_DamagePlayerOnContact, Fleaman_OnHit);
+    if (entity->ext.fleaman.airborne != 1)
+        Entity_SnapToGround(entity);
+}
+
+/**
+ * @brief C1E88 | Load the Fleaman graphics (reusing an already loaded
+ * copy), palette, sprite and hit boxes; deletes the entity and returns 0
+ * when any step fails.
+ */
+u8 Fleaman_LoadGraphics(struct EwramData_EntityData *entity)
+{
+    void *palette = sFleamanRipperPalette;
+    void *sprite = sFleamanRipperSpriteSheet;
+    u8 *graphics = sFleamanRipperGfx;
+    s32 gfx = ObjGfx_Find(graphics);
+    s32 paletteIndex;
+
+    if (gfx < 0)
+    {
+        gfx = ObjGfx_LoadResource(graphics, 0);
+        if (gfx < 0)
+        {
+            EntityDelete(entity);
+            return 0;
+        }
+    }
+    paletteIndex = (s8)ObjPalette_FindOrLoad(palette);
+    if (paletteIndex == -1)
+    {
+        EntityDelete(entity);
+        return 0;
+    }
+    entity->basePalette = paletteIndex;
+    if (!Sprite_Attach(entity, sprite, gfx, entity->basePalette))
+    {
+        EntityDelete(entity);
+        return 0;
+    }
+    if (!Anim_StartIndexed(entity, 0, 0, 1))
+    {
+        entity->ext.fleaman.anim = 0;
+        EntityDelete(entity);
+        return 0;
+    }
+    Anim_Update(entity);
+    entity->drawFunc = Sprite_DrawEntity;
+    return 1;
+    EntityDelete(entity);
+    return 0;
+}
 
 /**
  * @brief C1F1C | Fleaman update. State 3: start the animation once, then only

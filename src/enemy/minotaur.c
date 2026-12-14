@@ -1,8 +1,6 @@
 /*
  * Minotaur: attacks, axe pieces and swing trail, hits, entry callbacks and contact damage.
- * Built without -f2003-patch (the contact callbacks need it off; the rest compiles the same either way).
  */
-#include "minotaur.h"
 #include "core.h"
 #include "structs/ewram.h"
 #include "player_level.h"
@@ -89,18 +87,6 @@ enum {
     MINOTAUR_ATTACK_CHARGE = 3,
     MINOTAUR_ATTACK_RECOVER = 4,
     MINOTAUR_ATTACK_SWING = 5,
-};
-
-/* States of AxeArmorAxe (entity->state). */
-enum {
-    AXE_ARMOR_AXE_STATE_INIT = 0,
-    AXE_ARMOR_AXE_STATE_FLY = 1,
-    AXE_ARMOR_AXE_STATE_DELETE = 2,
-};
-
-/* States of AxeArmor (entity->state). */
-enum {
-    AXE_ARMOR_STATE_ATTACK = 1,
 };
 
 s32 Minotaur_CheckAttackChance(struct EwramData_EntityData *entity, s32 mask)
@@ -872,122 +858,4 @@ void EnemyRedMinotaurCreate(struct EwramData_EntityData *entity)
 void EnemyRedMinotaurUpdate(struct EwramData_EntityData *entity)
 {
     Minotaur_Update(entity);
-}
-
-/**
- * @brief Initialize and update the spinning thrown axe; release its affine slot
- * on destruction.
- */
-void AxeArmorAxe_Update(struct EwramData_EntityData *entity)
-{
-    struct HitResult result;
-    u16 slot;
-
-    if (entity->state != AXE_ARMOR_AXE_STATE_INIT)
-    {
-        Hit_CheckWithPlayer(&result, entity);
-        if ((s16)entity->hp <= 0)
-        {
-            Effect_SpawnRandom(entity->posX.whole, entity->posY.whole, 0x80000, 0x80000, entity->spriteLayer - 1);
-            entity->state = AXE_ARMOR_AXE_STATE_DELETE;
-        }
-        else if (gEwramData->gameState.timeStopTimer != 0)
-        {
-            return;
-        }
-    }
-    switch (entity->state)
-    {
-        case AXE_ARMOR_AXE_STATE_INIT:
-            if (!Entity_LoadGraphics(entity, sAxeArmorGfx, sAxeArmorPalette, 0, sAxeArmorSpriteSheet))
-            {
-                EntityDelete(entity);
-                return;
-            }
-            slot = ObjAffine_Alloc(1);
-            if ((s16)slot < 0)
-            {
-                EntityDelete(entity);
-                return;
-            }
-            entity->affineIndex = slot;
-            entity->affine = 1;
-            Anim_StartIndexed(entity, 3, 0, 0);
-            Anim_Update(entity);
-            entity->spriteLayer = 0x14;
-            entity->scrollWithBg = 1;
-            entity->velX.whole = -Q16(2.5);
-            entity->accelX.whole = 0x800;
-            entity->ext.axeArmorAxe.spin = 0x800;
-            if (entity->stage == 1)
-            {
-                entity->posY.part16.integer -= 20;
-                entity->ext.axeArmorAxe.spin = -entity->ext.axeArmorAxe.spin;
-            }
-            if (entity->flipX)
-            {
-                entity->velX.whole = -entity->velX.whole;
-                entity->accelX.whole = -entity->accelX.whole;
-                entity->ext.axeArmorAxe.spin = -entity->ext.axeArmorAxe.spin;
-            }
-            entity->state = AXE_ARMOR_AXE_STATE_FLY;
-            PlaySong(0x86);
-            entity->hp = 1;
-            Hit_Enable(entity, 10, Enemy_OnContactMask1, AxeArmorAxe_ClearHealth);
-            HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
-            HitBox_SetBodyRaw(entity, HITBOX(-8, -8, 16, 16));
-            break;
-        case AXE_ARMOR_AXE_STATE_FLY:
-            EntityAccelerateAndMoveX(entity, 0x28000);
-            break;
-        case AXE_ARMOR_AXE_STATE_DELETE:
-            ObjAffine_Free(entity->affineIndex);
-            EntityDelete(entity);
-            return;
-    }
-    entity->ext.axeArmorAxe.angle += entity->ext.axeArmorAxe.spin;
-    ObjAffine_Set(entity->ext.axeArmorAxe.angle, 0x10000, 0x10000, entity->flipX, 0, entity->affineIndex);
-    if (EntityIsOutsideScreen(entity, 4))
-        entity->state = AXE_ARMOR_AXE_STATE_DELETE;
-}
-
-/**
- * @brief Walk at animation-dependent speed; turn or enter attack AXE_ARMOR_STATE_ATTACK at the
- * designated animation step.
- */
-void AxeArmor_UpdateWalking(struct EwramData_EntityData *entity)
-{
-    u8 frame;
-    s32 speed;
-    s32 result;
-    s32 attack;
-
-    if (entity->subState != 0)
-        return;
-    // animStep and animTimer read together: frame 0x11 and animTimer 0
-    if (entity->animStep == 17 && entity->animTimer == 0 && entity->spawnParam0 != 0
-        && entity->timer++ > entity->spawnParam0)
-    {
-        entity->timer = entity->subState;
-        entity->flipX ^= 1;
-    }
-    frame = entity->animStep % 9;
-    speed = frame * 0x2800 + 0x1000;
-    if (frame > 6)
-        speed = 0;
-    result = Entity_Walk(entity, speed, sAxeArmorWalkProfile, 20);
-    if (entity->spawnParam0 == 0 && (result & 0x1B) != 8)
-        entity->flipX ^= 1;
-    if (entity->animTimer == 0)
-    {
-        if (entity->animStep != 0x11)
-            return;
-        attack = Entity_IsTargetInFrontWithin(entity, 99);
-        if (attack)
-        {
-            entity->state = AXE_ARMOR_STATE_ATTACK;
-            entity->stage = 0;
-            entity->subState = 0;
-        }
-    }
 }

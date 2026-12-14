@@ -22,7 +22,6 @@
 #include "math_inline.h"
 #include "damage_numbers.h"
 #include "entity_hit.h"
-#include "hit_shared_history.h"
 #include "entity_motion.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"

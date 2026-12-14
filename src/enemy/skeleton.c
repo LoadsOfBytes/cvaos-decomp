@@ -1,6 +1,5 @@
 /*
- * Skeleton: patrol, combat movement, idle, attack, throw, death, projectiles; the Imp create.
- * Built without -f2003-patch (Skeleton_UpdatePatrol and the projectile / Imp create file need it off; the rest compiles the same either way).
+ * Skeleton: create, update, patrol, combat movement, idle, attack, throw, death and projectiles.
  */
 #include "core.h"
 #include "graphics.h"
@@ -29,7 +28,6 @@
 void SkeletonProjectile_Update(struct EwramData_EntityData *);
 void Skeleton_SpawnDeathPieces(struct EwramData_EntityData *);
 void SkeletonProjectile_DamagePlayerOnContact(struct EwramData_EntityData *);
-s32 Imp_LoadGraphics(struct EwramData_EntityData *entity);
 
 /* States of Skeleton (entity->state). */
 enum {
@@ -66,17 +64,106 @@ enum {
     SKELETON_PART_STATE_FOLLOW = 2,
 };
 
-/* States of Imp (entity->state). */
-enum {
-    IMP_STATE_START = 0,
-    IMP_STATE_PREVIEW = 4,
-};
+/* Skeleton enemy: graphics, child entity and patrol range around the spawn
+ * X. */
+
+void EnemySkeletonCreate(struct EwramData_EntityData *entity)
+{
+    void *palette = sSkeletonWaiterSkeletonPalette;
+    void *sprite = sSkeletonSpriteSheet;
+    u8 *graphics = sSkeletonGfx;
+    s32 affine;
+    s32 x;
+    s32 zero2;
+    struct EwramData_EntityData *child;
+
+    if (!Entity_LoadGraphics(entity, graphics, palette, 0, sprite))
+    {
+        EntityDelete(entity);
+        return;
+    }
+    entity->ext.skeleton.flags |= SKELETON_FLAG_LINKED_PART;
+    if (Entity_CreateLinkedAndHide(entity, SkeletonLinkedPart_Update) == NULL)
+    {
+        EntityDelete(entity);
+        return;
+    }
+    Anim_StartIndexed(entity, 0, 0, 1);
+    Anim_Update(entity);
+    if (gEwramData->gameState.bestiaryPreview)
+    {
+        entity->state = SKELETON_STATE_PREVIEW;
+        entity->stage = 0;
+        entity->subState = 0;
+        return;
+    }
+    affine = ObjAffine_Alloc(1);
+    if (affine < 0)
+    {
+        entity->deleteRequested = 1;
+        return;
+    }
+    zero2 = 0;
+    *(u16 *)&entity->ext.skeleton.affine = affine;
+    entity->affineIndex = affine;
+    entity->affine = 0;
+    entity->spriteLayer = 0x11;
+    
+    entity->state = zero2;
+    entity->stage = zero2;
+    entity->subState = zero2;
+    Enemy_ResetFromTemplate(entity);
+    Entity_EnableBoxes(entity, Enemy_OnContact, Skeleton_OnHit);
+    Entity_SnapToGround(entity);
+    x = GetEntityRoomXPositionIntegerWide(entity);
+    entity->ext.skeleton.homeX = x;
+    entity->ext.skeleton.patrolRight = x + 0x20;
+    entity->ext.skeleton.patrolLeft = x - 0x20;
+    child = Entity_CreateLinkedAndHide(entity, SkeletonAttachedPart_Update);
+    if (child == NULL)
+        return;
+    child->hidden = 0;
+    entity->ext.skeleton.flags |= SKELETON_FLAG_ATTACHED_PART;
+    if (RandomNumberGenerator() & 1)
+        entity->state = SKELETON_STATE_COMBAT_MOVEMENT;
+    else
+        entity->state = SKELETON_STATE_COMBAT_MOVEMENT;
+    entity->stage = zero2;
+    entity->subState = zero2;
+}
+
+/* Skeleton update dispatch and affine rotation. */
+
+void EnemySkeletonUpdate(struct EwramData_EntityData *entity)
+{
+    if (!entity->flipX)
+        entity->ext.skeleton.spinAngle -= 0x708;
+    else
+        entity->ext.skeleton.spinAngle += 0x708;
+    ObjAffine_Set(entity->ext.skeleton.spinAngle, 0x10000, 0x10000, 0, 0, entity->ext.skeleton.affine);
+    if (entity->state == SKELETON_STATE_PREVIEW)
+        Skeleton_UpdateBestiaryPreview(entity);
+    else if (entity->state == SKELETON_STATE_DEATH)
+        Skeleton_UpdateDeath(entity);
+    else if (Enemy_PreUpdate(entity) == 0)
+    {
+        entity->ext.skeleton.unusedDelay = RandomNumberGenerator() % 80 + 40;
+        switch (entity->state)
+        {
+        case SKELETON_STATE_PATROL: Skeleton_UpdatePatrol(entity); break;
+        case SKELETON_STATE_COMBAT_MOVEMENT: Skeleton_UpdateCombatMovement(entity); break;
+        case SKELETON_STATE_IDLE: Skeleton_UpdateIdle(entity); break;
+        case SKELETON_STATE_ATTACK_PREPARATION: Skeleton_UpdateAttackPreparation(entity); break;
+        case SKELETON_STATE_THROW: Skeleton_UpdateThrow(entity); break;
+        }
+        Entity_AnimateWithBoxes(entity);
+        Enemy_CheckHitPlayer(entity);
+    }
+}
 
 /**
  * @brief Patrol the stored room bounds; turn on obstacles and enter SKELETON_STATE_COMBAT_MOVEMENT
  * when the target is near.
- *
- * Keep -f2003-patch disabled: signed distance comparisons must retain asrs.
  */
 void Skeleton_UpdatePatrol(struct EwramData_EntityData *entity)
 {
@@ -888,66 +975,4 @@ struct EwramData_EntityData *Entity_CreateLinkedAndHide(struct EwramData_EntityD
     child->hp = entity->hp;
     entity->hidden = 1;
     return child;
-}
-
-/**
- * @brief C46EC | Tiny Devil create: load the graphics (delete the enemy when
- * that fails), layer 4, hit boxes and Imp_ResetFlight; IMP_STATE_PREVIEW instead when
- * bestiaryPreview is set. Ends (deleteRequested) when Imp_CreateGrabIndicator
- * fails.
- */
-void EnemyImpCreate(struct EwramData_EntityData *entity)
-{
-    if (!Imp_LoadGraphics(entity))
-    {
-        EntityDelete(entity);
-        return;
-    }
-    entity->state = IMP_STATE_START;
-    entity->stage = 0;
-    entity->subState = 0;
-    Enemy_ResetFromTemplate(entity);
-    entity->spriteLayer = 4;
-    if (gEwramData->gameState.bestiaryPreview)
-    {
-        entity->state = IMP_STATE_PREVIEW;
-        entity->stage = 0;
-        entity->subState = 0;
-        return;
-    }
-    Entity_EnableBoxes(entity, Imp_OnContact, Imp_OnHit);
-    Imp_ResetFlight(entity);
-    if (!Imp_CreateGrabIndicator(entity))
-        entity->deleteRequested = 1;
-}
-
-/**
- * @brief Find or load graphics and palette, attach the sprite and start
- * animation 0; return 0 on failure, 1 on success.
- */
-s32 Imp_LoadGraphics(struct EwramData_EntityData *entity)
-{
-    void *palette = sImpTinyDevilPalette;
-    void *sprite = sImpTinyDevilSpriteSheet;
-    u8 *graphics = sImpTinyDevilGfx;
-    s32 gfx = ObjGfx_Find(graphics);
-    s8 paletteIndex;
-
-    if (gfx < 0)
-    {
-        gfx = ObjGfx_LoadResource(graphics, 0);
-        if (gfx < 0)
-            return 0;
-    }
-    paletteIndex = ObjPalette_FindOrLoadVariant(palette, 0);
-    if (paletteIndex == -1)
-        return 0;
-    entity->basePalette = paletteIndex;
-    if (!Sprite_Attach(entity, sprite, gfx, entity->basePalette))
-        return 0;
-    if (!Anim_StartIndexed(entity, 0, 0, 1))
-        return 0;
-    Anim_Update(entity);
-    entity->drawFunc = Sprite_DrawEntity;
-    return 1;
 }

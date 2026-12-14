@@ -1,5 +1,5 @@
 /*
- * Shop update, room object 0x20 and the object table helpers (creation from the object table, interactions, animation).
+ * Shop backgrounds, open and update, room object 0x20 and the object table helpers (creation from the object table, interactions, animation).
  */
 #include "shop_update.h"
 #include "core.h"
@@ -32,6 +32,10 @@
 #include "constants/game_flags.h"
 #include "constants/songs.h"
 #include "structs/entity_render_flags.h"
+#include "bg_and_collision.h"
+#include "hitbox.h"
+#include "palette.h"
+#include "math_inline.h"
 
 extern void (*const sEventSceneCreateFuncs[])(struct EwramData_EntityData *entity);
 extern u32 (*const sEventSceneUpdateFuncs[])(struct EwramData_EntityData *entity);
@@ -43,6 +47,65 @@ enum {
     SHOP_MENU_STATE_CATEGORY = 0,
     SHOP_MENU_STATE_SELL = 2,
 };
+
+/**
+ * @brief Set up the shop BG layers, palette and language-specific graphics
+ * and the text window.
+ */
+void Shop_SetupBackgrounds(void)
+{
+    u8 *localizedGfx;
+
+    gIwramData.dispCnt &= 0x13FF;
+    gDisplayRegisters.bgCnt[0] = 0x1C04;
+    gDisplayRegisters.bgCnt[1] = 0x1D01;
+    gDisplayRegisters.bgOfs[0].hOfs = 0;
+    gDisplayRegisters.bgOfs[0].vOfs = 0;
+    BgPalette_Load(sShopBgPalette);
+    switch (gEwramData->gameState.language)
+    {
+        case 2:
+            Gfx_CopyResource(sShopBgGfxLanguage2, (void *)VRAM_BASE, 0);
+            localizedGfx = sLocalizedWindowGfxLanguage2;
+            break;
+        case 3:
+            Gfx_CopyResource(sShopBgGfxLanguage3, (void *)VRAM_BASE, 0);
+            Gfx_CopyResource(sShopBgGfxLanguage3Extra, (void *)(VRAM_BASE + 0x2000), 0);
+            localizedGfx = sLocalizedWindowGfxLanguage3;
+            break;
+        default:
+            Gfx_CopyResource(sShopBgGfx, (void *)VRAM_BASE, 0);
+            localizedGfx = sLocalizedWindowGfx;
+            break;
+    }
+    Gfx_CopyResource(localizedGfx, (void *)(VRAM_BASE + 0xA000), 0);
+    Text_SetTileBuffer((void *)(VRAM_BASE + 0x4000));
+    BgPalette_LoadRange(sTextBgPalette, 0, 1, 0xF);
+    Text_SetForegroundColor(8);
+    Text_SetBackgroundColor(0);
+    Text12_SetRegion(0, 0, 0x29, 4);
+    Text12_ClearRegion();
+    Text12_SetRegion(0, 1, 0x25, 3);
+    Text12_SetCursor(0, 1);
+}
+
+/**
+ * @brief Save the display, palette and BG1 map state, pause the game and
+ * enter in-game sub-mode 9 (the shop) at step 0.
+ */
+void Shop_Open(void)
+{
+    struct GameState *gameState = &gEwramData->gameState;
+
+    Display_SaveState();
+    Palette_SaveState();
+    BgMap_SaveSelection(1);
+    gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 3;
+    gDisplayRegisters.bldCnt = 0xFF;
+    gEwramData->paused = 1;
+    gameState->subMode = 9;
+    gameState->subModeStep = 0;
+}
 
 /**
  * @brief In-game sub-mode 9: shop entry, category selection (buy/sell), the
@@ -425,25 +488,4 @@ u32 GameFlag_IsSomaAwakened(void)
 void Sound_Play(u16 song)
 {
     PlaySong(song);
-}
-
-/**
- * @brief Init of event scene variant 30 (Object 0x20 spawnParam0 = 30,
- * sEventSceneCreateFuncs[30]). Set STATE_ENDING_SCENE, STATE_HUD_HIDDEN and
- * STATE_EVENT_RUNNING, call Hud_ClearGraphics, play song 0x1000 and place the
- * player at (0x78, 0x50) with zero velocity (integer parts) and hidden
- * set.
- */
-void EventSceneEnding_Init(void)
-{
-    gEwramData->gameState.stateFlags |= STATE_ENDING_SCENE;
-    gEwramData->gameState.stateFlags |= STATE_HUD_HIDDEN;
-    gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
-    Hud_ClearGraphics();
-    PlaySong(AUDIO_STOP);
-    gEwramData->playerState.player->posX.part16.integer = 0x78;
-    gEwramData->playerState.player->posY.part16.integer = 0x50;
-    gEwramData->playerState.player->velX.part16.integer = 0;
-    gEwramData->playerState.player->velY.part16.integer = 0;
-    gEwramData->playerState.player->hidden = 1;
 }

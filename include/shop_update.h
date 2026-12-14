@@ -19,5 +19,6 @@ extern s32 Player_GetZoneAroundX(u16 centerX, u16 innerWidth, u16 outerWidth);
 /* The same function for callers that were compiled without a prototype
  * (implicit int): result and arguments are not narrowed. */
 extern s32 Player_GetZoneAroundXWide(s32 centerX, s32 innerWidth, s32 outerWidth) asm("Player_GetZoneAroundX");
+extern void Shop_Open(void);
 
 #endif /* SHOP_UPDATE_H */

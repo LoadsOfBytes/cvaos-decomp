@@ -21,7 +21,6 @@
 #include "data/graphics.h"
 #include "damage_numbers.h"
 #include "entity_hit.h"
-#include "hit_shared_history.h"
 #include "constants/songs.h"
 
 void Worm_SettleOnGround(struct EwramData_EntityData *);

@@ -1,7 +1,7 @@
-#ifndef SAVE_POINT_PROMPT_H
-#define SAVE_POINT_PROMPT_H
+#ifndef SPINNING_BLADE_H
+#define SPINNING_BLADE_H
 
-/* Functions of object/save_point_prompt.c used by other files. */
+/* Functions of object/spinning_blade.c used by other files. */
 
 #include "types.h"
 #include "structs/ewram.h"
@@ -15,7 +15,5 @@ extern void ConveyorSwitchCreate(struct EwramData_EntityData *entity);
 extern void ConveyorSwitchUpdate(struct EwramData_EntityData *entity);
 extern void EmptyObject1ACreate(struct EwramData_EntityData *entity);
 extern void EmptyObject1AUpdate(struct EwramData_EntityData *entity);
-extern void SavePointCreate(struct EwramData_EntityData *entity);
-extern void SavePointUpdate(struct EwramData_EntityData *entity);
 
-#endif /* SAVE_POINT_PROMPT_H */
+#endif /* SPINNING_BLADE_H */

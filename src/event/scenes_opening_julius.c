@@ -1,5 +1,5 @@
 /*
- * Event scenes 00, 01, 02, 29 and 31 (and the update of scene 30).
+ * Event scenes 00, 01, 02, 29 and 31 (and the init / update of scene 30).
  */
 #include "core.h"
 #include "map_screen.h"
@@ -27,7 +27,10 @@
 #include "constants/game_flags.h"
 #include "constants/songs.h"
 #include "constants/entity_states.h"
-
+#include "bg_effects.h"
+#include "player_core.h"
+#include "hitbox.h"
+#include "math_inline.h"
 
 s32 EventSceneJuliusKeepsPromiseDebris_Update(struct EwramData_EntityData *entity);
 
@@ -87,6 +90,27 @@ enum {
     BLOCK_HOLDER_STATE_FADE_PALETTE = 3,
     BLOCK_HOLDER_STATE_DONE = 128,
 };
+
+/**
+ * @brief Init of event scene variant 30 (Object 0x20 spawnParam0 = 30,
+ * sEventSceneCreateFuncs[30]). Set STATE_ENDING_SCENE, STATE_HUD_HIDDEN and
+ * STATE_EVENT_RUNNING, call Hud_ClearGraphics, play song 0x1000 and place the
+ * player at (0x78, 0x50) with zero velocity (integer parts) and hidden
+ * set.
+ */
+void EventSceneEnding_Init(void)
+{
+    gEwramData->gameState.stateFlags |= STATE_ENDING_SCENE;
+    gEwramData->gameState.stateFlags |= STATE_HUD_HIDDEN;
+    gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
+    Hud_ClearGraphics();
+    PlaySong(AUDIO_STOP);
+    gEwramData->playerState.player->posX.part16.integer = 0x78;
+    gEwramData->playerState.player->posY.part16.integer = 0x50;
+    gEwramData->playerState.player->velX.part16.integer = 0;
+    gEwramData->playerState.player->velY.part16.integer = 0;
+    gEwramData->playerState.player->hidden = 1;
+}
 
 /**
  * @brief Update of event scene variant 30 (sEventSceneUpdateFuncs[30]); returns

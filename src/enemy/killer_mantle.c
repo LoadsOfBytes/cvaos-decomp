@@ -1,8 +1,6 @@
 /*
- * Killer Mantle (hover, jump attack, death, create, hits, update), the Cockatrice family (parts, patrol, attack, death, create, hits, Cockatrice / Basilisk) and the Death overlay / weapon wall traversal.
- * Built without -f2003-patch (KillerMantle_UpdateHover and CockatriceFamily_UpdateAttack need it off; the rest compiles the same either way).
+ * Killer Mantle (landing effect, parts, hover, jump attack, death, create, hits, update) and the Cockatrice family (parts, patrol, attack, death, create, hits, Cockatrice / Basilisk).
  */
-#include "killer_mantle.h"
 #include "core.h"
 #include "graphics.h"
 #include "structs/ewram.h"
@@ -30,11 +28,9 @@
 #include "constants/songs.h"
 #include "constants/entity_states.h"
 
-/* KillerMantle_UpdateHover (KILLER_MANTLE_STATE_HOVER of the enemy created at 0x080BB70C); built without -f2003-patch
- * (NO_2003_PATCH_SRCS in ../Makefile). */
+/* KillerMantle_UpdateHover (KILLER_MANTLE_STATE_HOVER of the enemy created at 0x080BB70C). */
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
-
 
 // The offsets are passed sign-extended here (u16 in the definition).
 void CockatriceFamilyAttack_Draw(struct EwramData_EntityData *entity);
@@ -108,12 +104,6 @@ enum {
     COCKATRICE_FAMILY_DEATH_DONE = 2,
 };
 
-/* States of Death (entity->state). */
-enum {
-    DEATH_STATE_DASH_ATTACK = 4,
-    DEATH_STATE_DEATH = 7,
-};
-
 /**
  * @brief BB2D4 | Hover (KILLER_MANTLE_STATE_HOVER): sprite 1, then sprite 2 with a random
  * speed factor speed (0x100..0x1FF). Sways back and forth (sine of the
@@ -133,6 +123,124 @@ enum {
     KILLER_MANTLE_STATE_DEATH = 3,
     KILLER_MANTLE_STATE_ANIM_ONLY = 4,
 };
+
+/* States of KillerMantlePart (entity->state). */
+enum {
+    KILLER_MANTLE_PART_STATE_INIT = 0,
+    KILLER_MANTLE_PART_STATE_HIDDEN = 1,
+    KILLER_MANTLE_PART_STATE_SPIN = 2,
+    KILLER_MANTLE_PART_STATE_SHRINK = 3,
+    KILLER_MANTLE_PART_STATE_DELETE = 4,
+};
+
+/**
+ * @brief BB054 | Landing dust of the jump (owner set): sprite 8,
+ * layer 0x14, objMode = 1, follows the owner at (-12, 4) until its
+ * animation ends.
+ */
+void KillerMantleLandingEffect_Update(struct EwramData_EntityData *entity)
+{
+    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
+
+    switch (entity->state)
+    {
+        case OBJ_STATE_INIT:
+            if (!Entity_LoadGraphics(entity, sKillerMantleGfx, sKillerMantlePalette, 0, sKillerMantleSpriteSheet))
+            {
+                EntityDelete(entity);
+                return;
+            }
+            Anim_StartIndexed(entity, 8, 0, 0);
+            entity->spriteLayer = 0x14;
+            entity->objMode = 1;
+            entity->state++;
+        case OBJ_STATE_ACTIVE:
+            Entity_PlaceRelativeToCopy(entity, owner, -12, 4);
+            Anim_Update(entity);
+            if (entity->animFlags & ANIM_FLAG_FINISHED)
+                EntityDelete(entity);
+            break;
+    }
+}
+
+/**
+ * @brief Load an affine part, show and rotate it while the owner attack
+ * flag is set, then shrink and hide it. Pause for time stop or owner
+ * hit flash; release the affine slot on owner death. Exact visual unresolved.
+ */
+void KillerMantlePart_Update(struct EwramData_EntityData *entity)
+{
+    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
+    u16 slot;
+    s16 angle;
+
+    if (owner->state == KILLER_MANTLE_STATE_DEATH)
+        entity->state = KILLER_MANTLE_PART_STATE_DELETE;
+    else if (entity->state != KILLER_MANTLE_PART_STATE_INIT
+             && (gEwramData->gameState.timeStopTimer != 0 || owner->hitFlashTimer != 0))
+        return;
+    switch (entity->state)
+    {
+        case KILLER_MANTLE_PART_STATE_INIT:
+            if (!Entity_LoadGraphics(entity, sKillerMantleGfx, sKillerMantlePalette, 0, sKillerMantleSpriteSheet))
+            {
+                EntityDelete(entity);
+                return;
+            }
+            slot = ObjAffine_Alloc(1);
+            if ((s16)slot < 0)
+            {
+                EntityDelete(entity);
+                return;
+            }
+            entity->affineIndex = slot;
+            entity->affine = 1;
+            entity->animFrame = 0x12;
+            entity->spriteLayer = owner->spriteLayer + 1;
+            entity->hidden = 1;
+            entity->state = KILLER_MANTLE_PART_STATE_HIDDEN;
+        case KILLER_MANTLE_PART_STATE_HIDDEN:
+            if (!(owner->ext.killerMantle.flags & KILLER_MANTLE_FLAG_JUMP_ATTACK))
+                return;
+            entity->ext.killerMantlePart.scaleX = 0;
+            entity->ext.killerMantlePart.angle = -0x3000; // 0xD000
+            entity->hidden = 0;
+            entity->state = KILLER_MANTLE_PART_STATE_SPIN;
+        case KILLER_MANTLE_PART_STATE_SPIN:
+            if (!(owner->ext.killerMantle.flags & KILLER_MANTLE_FLAG_JUMP_ATTACK))
+            {
+                entity->timer = 8;
+                entity->state = KILLER_MANTLE_PART_STATE_SHRINK;
+                break;
+            }
+            if (entity->ext.killerMantlePart.scaleX <= 0xFFFF)
+                entity->ext.killerMantlePart.scaleX += 0x1000;
+            entity->ext.killerMantlePart.angle += 0x300;
+            Entity_PlaceRelativeToCopy(entity, owner, 8, 0);
+            break;
+        case KILLER_MANTLE_PART_STATE_SHRINK:
+            if (entity->ext.killerMantlePart.scaleX > 0)
+                entity->ext.killerMantlePart.scaleX -= 0x2000;
+            entity->ext.killerMantlePart.angle += 0x200;
+            Entity_PlaceRelativeToCopy(entity, owner, 8, 0);
+            if (entity->timer != 0)
+            {
+                entity->timer--;
+                break;
+            }
+            entity->state = KILLER_MANTLE_PART_STATE_HIDDEN;
+            entity->hidden = 1;
+            break;
+        case KILLER_MANTLE_PART_STATE_DELETE:
+            ObjAffine_Free(entity->affineIndex);
+            EntityDelete(entity);
+            return;
+    }
+    angle = entity->ext.killerMantlePart.angle;
+    if (entity->flipX)
+        angle = -angle;
+    ObjAffine_Set(angle, entity->ext.killerMantlePart.scaleX, 0x10000, entity->flipX, 0, entity->affineIndex);
+}
 
 void KillerMantle_UpdateHover(struct EwramData_EntityData *entity)
 {
@@ -615,8 +723,6 @@ static inline s32 CockatriceFamily_GetWalkSpeed(u8 frame)
  * @brief Attack state (1): walk and face the target, start animation 1 when the
  * direction, distance and player flag tests allow it, then spawn the attack
  * effect at animation step 10. Recover for 32 updates.
- *
- * This unit omits -f2003-patch to preserve the signed -1 test.
  */
 void CockatriceFamily_UpdateAttack(struct EwramData_EntityData *entity)
 {
@@ -923,221 +1029,4 @@ void EnemyBasiliskUpdate(struct EwramData_EntityData *entity)
     if (entity->state != COCKATRICE_FAMILY_STATE_DEATH)
         Hit_CheckWithPlayer(&result, entity);
     Anim_Update(entity);
-}
-
-/* Death boss overlay part (DeathOverlay_Update): follows its owner, hidden
- * while the owner is in DEATH_STATE_DASH_ATTACK or has DEATH_FLAG_HIDE_OVERLAY; deleted when the owner reaches
- * DEATH_STATE_DEATH. */
-
-void DeathOverlay_Update(struct EwramData_EntityData *entity)
-{
-    struct EwramData_EntityData *owner = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
-
-    if (owner->state == DEATH_STATE_DEATH)
-    {
-        EntityDelete(entity);
-        return;
-    }
-    switch (entity->state)
-    {
-    case OBJ_STATE_INIT:
-        if (!Entity_LoadGraphics(entity, sDeathGfx, sDeathPalette, 0, sDeathSpriteSheet))
-        {
-            EntityDelete(entity);
-            return;
-        }
-        entity->spriteLayer = owner->spriteLayer + 1;
-        Anim_StartIndexed(entity, 0, 2, 1);
-        entity->scrollWithBg = 1;
-        entity->state = OBJ_STATE_ACTIVE;
-    case OBJ_STATE_ACTIVE:
-        if (owner->state == DEATH_STATE_DASH_ATTACK || (owner->ext.death.flags & DEATH_FLAG_HIDE_OVERLAY))
-            entity->hidden = 1;
-        else
-            entity->hidden = 0;
-        entity->posX.whole = owner->posX.whole;
-        entity->posY.whole = owner->posY.whole;
-        break;
-    }
-    entity->objMode = owner->objMode;
-    { u8 flags = owner->palette; entity->palette = flags; }
-    Anim_Update(entity);
-}
-
-/* Wall-crawling wheel: rolls around a block shedding debris, then homes in on its target while spinning. */
-
-#define SPIN entity->ext.deathWeapon.angle
-#define SPIN_SPEED entity->ext.deathWeapon.spin
-#define SPEED entity->ext.deathWeapon.speed
-
-static inline void Debris(struct EwramData_EntityData *entity, s16 dx, s16 dy, s32 vy, s32 vx)
-{
-    struct EwramData_EntityData *p;
-
-    if (!(entity->timer & 1))
-    {
-        p = Effect_CreateSharedFrame(entity->posX.whole + (dx << 16), entity->posY.whole + (dy << 16), (RandomNumberGenerator() & 1) + 0x40, 6);
-        if (p != NULL)
-        {
-            p->velY.whole = RandomSigned(0x8000) + vy;
-            p->accelY.whole = Q16(0.125);
-            p->velX.whole = RandomSigned(0x20000) + vx;
-        }
-    }
-}
-
-/**
- * @brief Move the weapon around the room collision surfaces with debris,
- * then home toward the supplied owner and decelerate its rotation.
- * Return nonzero when the existing rotation-angle completion test passes.
- */
-s32 DeathWeapon_UpdateWallTraversal(struct EwramData_EntityData *entity, struct EwramData_EntityData *target)
-{
-    u16 x = ScreenToRoomX(&entity->posX.part16.integer);
-    u16 y = ScreenToRoomY(&entity->posY.part16.integer);
-
-    switch (entity->stage)
-    {
-    case 0:
-        SPEED = 0;
-        SPIN_SPEED = 0;
-        entity->stage = 1;
-        entity->velY.whole = -Q16(1.5);
-        entity->velX.whole = 0;
-        entity->accelX.whole = 0;
-        break;
-    case 1:
-        {
-        s16 c = Collision_GetPushDown((s16)x, (s16)y - 0x18);
-        if (c != 0)
-        {
-            Sound_PlayTracked(0x105);
-            entity->posY.part16.integer = c + entity->posY.part16.integer;
-            entity->velY.whole = 0;
-            entity->stage = 2;
-        }
-        }
-        break;
-    case 2:
-        Debris(entity, 0, -0x18, -0x8000, 0);
-        entity->velX.whole = SPEED;
-        {
-        s32 c = Collision_GetPushLeft((s16)x + 0x18, (s16)y);
-        if (c != 0)
-        {
-            {
-                u32 t = (u16)entity->posX.part16.integer;
-                entity->posX.part16.integer = c + t;
-            }
-            entity->velX.whole = 0;
-            entity->stage = 3;
-        }
-        }
-        break;
-    case 3:
-        Debris(entity, 0x18, 0, -0x8000, -0x20000);
-        entity->velY.whole = SPEED;
-        {
-            s16 sx = x;
-            s16 sy = y;
-            s32 c2, c = Collision_GetPushLeft(sx + 8, sy + 0x28);
-            if (c != 0)
-                {
-                    u32 t = (u16)entity->posX.part16.integer;
-                    entity->posX.part16.integer = c + t;
-                }
-            c2 = Collision_GetPushUp(sx, sy + 0x18);
-            if (c2 != 0)
-            {
-                {
-                    u32 t = (u16)entity->posY.part16.integer;
-                    entity->posY.part16.integer = c2 + t;
-                }
-                entity->velY.whole = 0;
-                entity->stage = 4;
-            }
-        }
-        break;
-    case 4:
-        Debris(entity, 0, 0x18, -0x28000, 0);
-        entity->velX.whole = -SPEED;
-        {
-        s32 c = Collision_GetPushRight((s16)x - 0x20, (s16)y);
-        if (c != 0)
-        {
-            {
-                u32 t = (u16)entity->posX.part16.integer;
-                entity->posX.part16.integer = c + t;
-            }
-            entity->velX.whole = 0;
-            entity->stage = 5;
-        }
-        }
-        break;
-    case 5:
-        Debris(entity, -0x18, 0, -0x8000, 0x20000);
-        entity->velY.whole = -SPEED;
-        {
-        s16 c = Collision_GetPushUp((s16)x, (s16)y - 0x20);
-        if (c != 0)
-        {
-            Sound_StopTracked(0x105);
-            entity->posY.part16.integer = c + entity->posY.part16.integer;
-            entity->stage = 6;
-            SPIN_SPEED = 0xF877;
-        }
-        }
-        break;
-    case 6:
-    {
-        s32 tx, ty, ex, ey;
-        u32 dist;
-        s32 speed;
-
-        SPIN += SPIN_SPEED;
-        if (!(entity->timer & 0xF))
-            PlaySong(0x135);
-        tx = target->posX.whole;
-        ty = target->posY.whole - 0x260000;
-        ex = entity->posX.whole;
-        ey = entity->posY.whole;
-        dist = Sqrt(((ex - tx) >> 16) * ((ex - tx) >> 16) + ((ey - ty) >> 16) * ((ey - ty) >> 16)) << 16;
-        Entity_AccelerateAlongAngle(entity,
-                     ArcTan2(Q16_TO_INT(tx) - (s16)entity->posX.part16.integer,
-                             Q16_TO_INT(ty) - (s16)entity->posY.part16.integer),
-                     speed = dist >> 4, 0, 0, 0);
-        entity->velX.whole = entity->posX.whole - ex;
-        entity->velY.whole = entity->posY.whole - ey;
-        if (speed <= 0x7FFF)
-            entity->stage = 7;
-        break;
-    }
-    case 7:
-        SPIN += SPIN_SPEED;
-        if (!(entity->timer & 0x1F))
-            PlaySong(0x135);
-        if (SPIN_SPEED < -0x200)
-        {
-            SPIN_SPEED += 0x20;
-            break;
-        }
-        if ((u16)((SPIN & 0x7FFF) - 0x3001) <= 0x7FE)
-            return 1;
-        break;
-    }
-    if (entity->stage <= 5)
-    {
-        EntityAccelerateAndMove(entity, 0x70000);
-        SPIN += SPIN_SPEED;
-    }
-    if (entity->stage > 1)
-    {
-        entity->timer++;
-        if (entity->stage <= 5 && SPEED <= 0x6FFFF)
-        {
-            SPEED += 0x4000;
-            SPIN_SPEED = -0x100 - SPEED / 0x60;
-        }
-    }
-    return 0;
 }

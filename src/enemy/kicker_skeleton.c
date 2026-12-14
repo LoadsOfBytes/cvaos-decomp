@@ -8,7 +8,6 @@
 #include "structs/ewram.h"
 #include "enemy_common.h"
 #include "entity_common.h"
-#include "evil_butcher.h"
 #include "math_anim.h"
 #include "obj_gfx.h"
 #include "obj_palette.h"
@@ -16,6 +15,8 @@
 #include "data/enemy_data.h"
 #include "data/graphics.h"
 #include "constants/songs.h"
+#include "hitbox.h"
+#include "bg_and_collision.h"
 
 extern s32 __divsi3(s32, s32);
 
@@ -40,6 +41,37 @@ enum {
     KICKER_SKELETON_KICK_BRAKE = 6,
     KICKER_SKELETON_KICK_LAND = 7,
 };
+
+/**
+ * @brief Apply stored contact damage; while kick flag 1 is set, add one
+ * quarter damage, use effect flags 3 and apply directional player knockback.
+ */
+void KickerSkeleton_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+{
+    struct PlayerContactDamage effect;
+    s32 speed;
+    effect.attributes = 0;
+    effect.unused = 0;
+    if (entity->ext.kickerSkeleton.flags & KICKER_SKELETON_FLAG_KICKING)
+    {
+        effect.attack = entity->attack + (entity->attack >> 2);
+        effect.reaction = 3;
+    }
+    else
+    {
+        effect.attack = entity->attack;
+        effect.reaction = 0;
+    }
+    effect.sourceX = entity->posX.whole;
+    effect.sourceY = entity->posY.whole;
+    Player_ApplyContactDamage(&effect);
+    if (effect.reaction == 3)
+    {
+        speed = 0x58000;
+        if (entity->velX.whole < 0) speed = -speed;
+        Player_SetKnockbackVelocity(speed, -0x18000);
+    }
+}
 
 /**
  * @brief Attack state (1): prepare, leap and dive-kick with afterimages, then

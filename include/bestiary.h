@@ -9,6 +9,7 @@
 
 
 
+extern s32 BestiaryMenu_MoveCursor(struct EwramData_EntityData *page, s32 input);
 extern void BestiaryMenu_ReleaseResources(void);
 extern void BestiaryMenu_DrawList(struct EwramData_EntityData *page);
 extern s32 Bestiary_IsEnemyDefeated(s32 id);

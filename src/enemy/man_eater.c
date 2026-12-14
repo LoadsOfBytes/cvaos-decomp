@@ -1,5 +1,5 @@
 /*
- * Man Eater: head, segments, chain anchor, projectiles and attached parts (the last part also holds Killer Mantle effects and parts).
+ * Man Eater: head, segments, chain anchor, projectiles and attached parts.
  */
 #include "man_eater.h"
 #include "core.h"
@@ -26,7 +26,6 @@
 #include "damage_numbers.h"
 #include "entity_motion.h"
 #include "entity_hit.h"
-#include "hit_shared_history.h"
 #include "constants/songs.h"
 #include "constants/entity_states.h"
 
@@ -37,6 +36,7 @@ struct OrbitPoint {
     u16 angle;
     s16 radius;
 };
+
 extern const struct OrbitPoint sManEaterHeadOrbitPoints[];
 
 /* States of ManEaterProjectile (entity->state). */
@@ -89,15 +89,6 @@ enum {
 /* States of KillerMantle (entity->state). */
 enum {
     KILLER_MANTLE_STATE_DEATH = 3,
-};
-
-/* States of KillerMantlePart (entity->state). */
-enum {
-    KILLER_MANTLE_PART_STATE_INIT = 0,
-    KILLER_MANTLE_PART_STATE_HIDDEN = 1,
-    KILLER_MANTLE_PART_STATE_SPIN = 2,
-    KILLER_MANTLE_PART_STATE_SHRINK = 3,
-    KILLER_MANTLE_PART_STATE_DELETE = 4,
 };
 
 /**
@@ -821,113 +812,4 @@ void ManEaterProjectile_DamagePlayerOnContact(struct EwramData_EntityData *entit
 void ManEaterProjectile_OnHit(struct EwramData_EntityData *entity)
 {
     entity->hp = 0;
-}
-
-/**
- * @brief BB054 | Landing dust of the jump (owner set): sprite 8,
- * layer 0x14, objMode = 1, follows the owner at (-12, 4) until its
- * animation ends.
- */
-void KillerMantleLandingEffect_Update(struct EwramData_EntityData *entity)
-{
-    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
-
-    switch (entity->state)
-    {
-        case OBJ_STATE_INIT:
-            if (!Entity_LoadGraphics(entity, sKillerMantleGfx, sKillerMantlePalette, 0, sKillerMantleSpriteSheet))
-            {
-                EntityDelete(entity);
-                return;
-            }
-            Anim_StartIndexed(entity, 8, 0, 0);
-            entity->spriteLayer = 0x14;
-            entity->objMode = 1;
-            entity->state++;
-        case OBJ_STATE_ACTIVE:
-            Entity_PlaceRelativeToCopy(entity, owner, -12, 4);
-            Anim_Update(entity);
-            if (entity->animFlags & ANIM_FLAG_FINISHED)
-                EntityDelete(entity);
-            break;
-    }
-}
-
-/**
- * @brief Load an affine part, show and rotate it while the owner attack
- * flag is set, then shrink and hide it. Pause for time stop or owner
- * hit flash; release the affine slot on owner death. Exact visual unresolved.
- */
-void KillerMantlePart_Update(struct EwramData_EntityData *entity)
-{
-    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
-    u16 slot;
-    s16 angle;
-
-    if (owner->state == KILLER_MANTLE_STATE_DEATH)
-        entity->state = KILLER_MANTLE_PART_STATE_DELETE;
-    else if (entity->state != KILLER_MANTLE_PART_STATE_INIT
-             && (gEwramData->gameState.timeStopTimer != 0 || owner->hitFlashTimer != 0))
-        return;
-    switch (entity->state)
-    {
-        case KILLER_MANTLE_PART_STATE_INIT:
-            if (!Entity_LoadGraphics(entity, sKillerMantleGfx, sKillerMantlePalette, 0, sKillerMantleSpriteSheet))
-            {
-                EntityDelete(entity);
-                return;
-            }
-            slot = ObjAffine_Alloc(1);
-            if ((s16)slot < 0)
-            {
-                EntityDelete(entity);
-                return;
-            }
-            entity->affineIndex = slot;
-            entity->affine = 1;
-            entity->animFrame = 0x12;
-            entity->spriteLayer = owner->spriteLayer + 1;
-            entity->hidden = 1;
-            entity->state = KILLER_MANTLE_PART_STATE_HIDDEN;
-        case KILLER_MANTLE_PART_STATE_HIDDEN:
-            if (!(owner->ext.killerMantle.flags & KILLER_MANTLE_FLAG_JUMP_ATTACK))
-                return;
-            entity->ext.killerMantlePart.scaleX = 0;
-            entity->ext.killerMantlePart.angle = -0x3000; // 0xD000
-            entity->hidden = 0;
-            entity->state = KILLER_MANTLE_PART_STATE_SPIN;
-        case KILLER_MANTLE_PART_STATE_SPIN:
-            if (!(owner->ext.killerMantle.flags & KILLER_MANTLE_FLAG_JUMP_ATTACK))
-            {
-                entity->timer = 8;
-                entity->state = KILLER_MANTLE_PART_STATE_SHRINK;
-                break;
-            }
-            if (entity->ext.killerMantlePart.scaleX <= 0xFFFF)
-                entity->ext.killerMantlePart.scaleX += 0x1000;
-            entity->ext.killerMantlePart.angle += 0x300;
-            Entity_PlaceRelativeToCopy(entity, owner, 8, 0);
-            break;
-        case KILLER_MANTLE_PART_STATE_SHRINK:
-            if (entity->ext.killerMantlePart.scaleX > 0)
-                entity->ext.killerMantlePart.scaleX -= 0x2000;
-            entity->ext.killerMantlePart.angle += 0x200;
-            Entity_PlaceRelativeToCopy(entity, owner, 8, 0);
-            if (entity->timer != 0)
-            {
-                entity->timer--;
-                break;
-            }
-            entity->state = KILLER_MANTLE_PART_STATE_HIDDEN;
-            entity->hidden = 1;
-            break;
-        case KILLER_MANTLE_PART_STATE_DELETE:
-            ObjAffine_Free(entity->affineIndex);
-            EntityDelete(entity);
-            return;
-    }
-    angle = entity->ext.killerMantlePart.angle;
-    if (entity->flipX)
-        angle = -angle;
-    ObjAffine_Set(angle, entity->ext.killerMantlePart.scaleX, 0x10000, entity->flipX, 0, entity->affineIndex);
 }

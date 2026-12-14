@@ -61,4 +61,8 @@ static inline void Hit_SetAttackOnly(struct EwramData_EntityData *entity, u16 ex
     entity->hit.flags &= ~HIT_NO_ATTACK;
 }
 
+extern u16 Hit_CheckWithPlayerSharedHistory(struct HitResult *res, struct EwramData_EntityData *entity, struct EwramData_EntityData *owner);
+extern void Hit_SetTimerOverride(s32 index, s32 value);
+extern struct EntityBoxes *Hit_GetEntityBoxes(struct EwramData_EntityData *entity);
+
 #endif /* HITBOX_H */

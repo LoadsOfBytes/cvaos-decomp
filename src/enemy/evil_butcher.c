@@ -1,7 +1,6 @@
 /*
- * Evil Butcher: body, projectiles and debris (the last part also holds Kicker Skeleton contact damage).
+ * Evil Butcher: death particle, body, projectiles and debris.
  */
-#include "evil_butcher.h"
 #include "core.h"
 #include "graphics.h"
 #include "gameplay.h"
@@ -10,7 +9,6 @@
 #include "entity_hit.h"
 #include "player_core.h"
 #include "structs/entity_render_flags.h"
-#include "death.h"
 #include "enemy_common.h"
 #include "entity_common.h"
 #include "hitbox.h"
@@ -22,7 +20,6 @@
 #include "data/graphics.h"
 #include "bg_and_collision.h"
 #include "constants/songs.h"
-
 
 void EvilButcherProjectile_OnHit(struct EwramData_EntityData *);
 void EvilButcher_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
@@ -63,6 +60,35 @@ enum {
     EVIL_BUTCHER_DEATH_START = 0,
     EVIL_BUTCHER_DEATH_BURST = 1,
 };
+
+/**
+ * @brief Display frame 9 using the selected palette, enable drawSkip at
+ * countdown 4 and request deletion when the countdown expires.
+ */
+void EvilButcherDeathParticle_Update(struct EwramData_EntityData *entity)
+{
+    switch (entity->state)
+    {
+    case 0:
+        if (!Entity_LoadGraphics(entity, sEvilButcherGfx, sEvilButcherPalette,
+                         entity->spawnParam1, sEvilButcherSpriteSheet))
+        {
+            EntityDelete(entity);
+            return;
+        }
+        entity->animFrame = 9;
+        entity->spriteLayer = 0x13;
+        entity->state++;
+    case 1:
+        if (entity->timer != 0)
+        {
+            if (entity->timer == 4) entity->drawSkip = 1;
+            entity->timer--;
+        }
+        else entity->deleteRequested = 1;
+        break;
+    }
+}
 
 /* Thrown projectile: flies sideways until it is destroyed (burst) or hits a
  * wall, then bounces off spinning and falls out of the screen. */
@@ -429,35 +455,4 @@ void EnemyEvilButcherUpdate(struct EwramData_EntityData *entity)
     }
     Enemy_CheckHitPlayer(entity);
     if (entity->state != EVIL_BUTCHER_STATE_DEATH) Entity_AnimateWithBoxes(entity);
-}
-
-/**
- * @brief Apply stored contact damage; while kick flag 1 is set, add one
- * quarter damage, use effect flags 3 and apply directional player knockback.
- */
-void KickerSkeleton_DamagePlayerOnContact(struct EwramData_EntityData *entity)
-{
-    struct PlayerContactDamage effect;
-    s32 speed;
-    effect.attributes = 0;
-    effect.unused = 0;
-    if (entity->ext.kickerSkeleton.flags & KICKER_SKELETON_FLAG_KICKING)
-    {
-        effect.attack = entity->attack + (entity->attack >> 2);
-        effect.reaction = 3;
-    }
-    else
-    {
-        effect.attack = entity->attack;
-        effect.reaction = 0;
-    }
-    effect.sourceX = entity->posX.whole;
-    effect.sourceY = entity->posY.whole;
-    Player_ApplyContactDamage(&effect);
-    if (effect.reaction == 3)
-    {
-        speed = 0x58000;
-        if (entity->velX.whole < 0) speed = -speed;
-        Player_SetKnockbackVelocity(speed, -0x18000);
-    }
 }

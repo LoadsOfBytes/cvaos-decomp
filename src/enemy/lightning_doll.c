@@ -1,6 +1,5 @@
 /*
  * Lightning Doll: create, graphics and states.
- * Built without -f2003-patch (EnemyLightningDollCreate needs it off; the rest compiles the same either way).
  */
 #include "core.h"
 #include "graphics.h"

@@ -1,6 +1,5 @@
 /*
  * Ukoback.
- * Built without -f2003-patch (the Ukoback animation / contact file needs it off; the rest compiles the same either way).
  */
 #include "ukoback.h"
 #include "bg_and_collision.h"
@@ -22,6 +21,9 @@
 #include "sound.h"
 #include "entity_hit.h"
 #include "entity_motion.h"
+#include "entity_inline.h"
+
+s32 Ukoback_LoadGraphics(struct EwramData_EntityData *entity);
 
 s32 Ukoback_SpawnFireball(struct EwramData_EntityData *entity);
 s32 Ukoback_SpawnDeathPiece(struct EwramData_EntityData *entity);
@@ -29,8 +31,6 @@ void UkobackFireball_OnContact(struct EwramData_EntityData *entity);
 void UkobackFireball_OnHit(struct EwramData_EntityData *entity);
 void UkobackSparkle_Update(struct EwramData_EntityData *entity);
 void Ukoback_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
-void Nemesis_UpdateAppearance(struct EwramData_EntityData *entity);
-s32 Nemesis_LoadGraphics(struct EwramData_EntityData *entity);
 
 /* Ukoback flight: room-edge and tile collision, facing and timer updates. */
 
@@ -39,19 +39,6 @@ enum {
     UKOBACK_STATE_FLIGHT = 0,
     UKOBACK_STATE_PREVIEW = 1,
     UKOBACK_STATE_DEATH = 255,
-};
-
-/* States of Nemesis (entity->state), named after the update function the dispatcher calls. */
-enum {
-    NEMESIS_STATE_APPEARANCE = 0,
-    NEMESIS_STATE_POSITIONING = 1,
-    NEMESIS_STATE_ATTACK_SELECTION = 2,
-    NEMESIS_STATE_TURNING_ATTACK = 3,
-    NEMESIS_STATE_SCRIPTED_ATTACK = 4,
-    NEMESIS_STATE_SPIN_LUNGE = 5,
-    NEMESIS_STATE_PARTNER_FLIGHT = 6,
-    NEMESIS_STATE_PREVIEW = 7,
-    NEMESIS_STATE_DEATH = 255,
 };
 
 /* States of UkobackFireball (entity->state). */
@@ -71,6 +58,70 @@ enum {
     NEMESIS_PARTNER_STATE_HIDDEN = 0,
     NEMESIS_PARTNER_STATE_WAIT_APPEAR = 5,
 };
+
+/**
+ * @brief C5BDC | Ukoback create: load the graphics (delete the enemy when
+ * that fails), hit boxes, layer 4; UKOBACK_STATE_PREVIEW when bestiaryPreview is set,
+ * otherwise collision callbacks, stopped, Entity_FaceTarget and UKOBACK_STATE_FLIGHT.
+ */
+void EnemyUkobackCreate(struct EwramData_EntityData *entity)
+{
+    if (!Ukoback_LoadGraphics(entity))
+    {
+        EntityDelete(entity);
+        return;
+    }
+    Enemy_ResetFromTemplate(entity);
+    entity->spriteLayer = 4;
+    if (gEwramData->gameState.bestiaryPreview)
+    {
+        entity->state = UKOBACK_STATE_PREVIEW;
+        entity->stage = 0;
+        entity->subState = 0;
+        return;
+    }
+    Entity_EnableBoxes(entity, Ukoback_OnContact, Ukoback_OnHit);
+    entity->accelX.whole = 0;
+    entity->velX.whole = 0;
+    entity->accelY.whole = 0;
+    entity->velY.whole = 0;
+    entity->ext.ukoback.fireballCount = 0;
+    Entity_FaceTarget(entity);
+    entity->state = UKOBACK_STATE_FLIGHT;
+    entity->stage = 0;
+    entity->subState = 0;
+}
+
+/**
+ * @brief Find or load graphics and palette, attach the sprite and start
+ * animation 0; return 0 on failure, 1 on success.
+ */
+s32 Ukoback_LoadGraphics(struct EwramData_EntityData *entity)
+{
+    void *palette = sUkobackPalette;
+    void *sprite = sUkobackSpriteSheet;
+    u8 *graphics = sUkobackGfx;
+    s32 gfx = ObjGfx_Find(graphics);
+    s8 paletteIndex;
+
+    if (gfx < 0)
+    {
+        gfx = ObjGfx_LoadResource(graphics, 0);
+        if (gfx < 0)
+            return 0;
+    }
+    paletteIndex = ObjPalette_FindOrLoadVariant(palette, 0);
+    if (paletteIndex == -1)
+        return 0;
+    entity->basePalette = paletteIndex;
+    if (!Sprite_Attach(entity, sprite, gfx, entity->basePalette))
+        return 0;
+    if (!Anim_StartIndexed(entity, 0, 0, 1))
+        return 0;
+    Anim_Update(entity);
+    entity->drawFunc = Sprite_DrawEntity;
+    return 1;
+}
 
 /* 1 when the tile coordinate lies outside a room of the given size in
  * screens (one screen: single tiles, otherwise 32 tiles per screen). */
@@ -541,226 +592,4 @@ s32 Ukoback_SpawnDeathPiece(struct EwramData_EntityData *entity)
         created = 1;
     }
     return created;
-}
-
-/**
- * @brief C664C | Nemesis create: load the graphics (delete the enemy when that
- * fails), hit boxes, layer 3; NEMESIS_STATE_PREVIEW when bestiaryPreview is set. Otherwise
- * ends (deleteRequested) when Nemesis_CreatePartner fails, sets the hit box
- * callbacks and boxes, attackSet 0, attackIndex 9, hitsBeforeReact 3, faces left and runs
- * Nemesis_UpdateAppearance, Nemesis_CreateAfterimages and
- * Nemesis_SetAfterimagesHidden(1).
- */
-void EnemyNemesisCreate(struct EwramData_EntityData *entity)
-{
-    if (!Nemesis_LoadGraphics(entity))
-    {
-        EntityDelete(entity);
-        return;
-    }
-    Enemy_ResetFromTemplate(entity);
-    entity->spriteLayer = 3;
-    if (gEwramData->gameState.bestiaryPreview)
-    {
-        if (entity->state != NEMESIS_STATE_PREVIEW)
-        {
-            entity->state = NEMESIS_STATE_PREVIEW;
-            entity->stage = 0;
-            entity->subState = 0;
-        }
-        return;
-    }
-    if (!Nemesis_CreatePartner(entity))
-        entity->deleteRequested = 1;
-    Hit_Enable(entity, 8, Nemesis_OnContact, Nemesis_OnHit);
-    HitBox_SetAttackRaw(entity, HITBOX(-4, 4, 8, 8));
-    HitBox_SetBodyRaw(entity, HITBOX(-8, -8, 16, 16));
-    entity->animFrame = 0;
-    entity->ext.nemesis.attackSet = 0;
-    entity->ext.nemesis.attackIndex = 9;
-    entity->ext.nemesis.hitsBeforeReact = 3;
-    entity->flipX = 0;
-    Nemesis_UpdateAppearance(entity);
-    Nemesis_CreateAfterimages(entity);
-    Nemesis_SetAfterimagesHidden(entity, 1);
-}
-
-/**
- * @brief Find or load graphics and palette, attach the sprite and allocate an
- * affine slot; return 0 on failure, 1 on success.
- */
-s32 Nemesis_LoadGraphics(struct EwramData_EntityData *entity)
-{
-    u8 *graphics = sNemesisGfx;
-    s32 gfx = ObjGfx_Find(graphics);
-    s8 paletteIndex;
-    s32 slot;
-
-    if (gfx < 0)
-    {
-        gfx = ObjGfx_LoadResource(graphics, 0);
-        if (gfx < 0)
-            return 0;
-    }
-    paletteIndex = ObjPalette_FindOrLoadVariant(sNemesisPalette, 0);
-    if (paletteIndex == -1)
-        return 0;
-    entity->basePalette = paletteIndex;
-    if (!Sprite_Attach(entity, sNemesisSpriteSheet, gfx, entity->basePalette))
-        return 0;
-    slot = ObjAffine_Alloc(1);
-    if (slot < 0)
-        return 0;
-    entity->affineIndex = slot;
-    entity->affine = 1;
-    ObjAffine_Set(0, 0x10000, 0x10000, 0, 0, entity->affineIndex);
-    entity->drawFunc = Sprite_DrawEntity;
-    return 1;
-}
-
-/**
- * @brief C67CC | Nemesis update: NEMESIS_STATE_PREVIEW Nemesis_UpdateBestiaryPreview, 0xFF
- * Nemesis_UpdateDeath. Otherwise Player_TrackEntity; when Enemy_IsStunned
- * holds, it waits in state NEMESIS_STATE_APPEARANCE unless Entity_IsTargetWithinRange(0x50 pixels) and
- * else only collides (unless NEMESIS_FLAG_DEAD). Runs the state (0..6), then
- * collision unless NEMESIS_FLAG_DEAD.
- */
-void EnemyNemesisUpdate(struct EwramData_EntityData *entity)
-{
-    struct HitResult result;
-
-    if (entity->state == NEMESIS_STATE_PREVIEW)
-    {
-        Nemesis_UpdateBestiaryPreview(entity);
-        return;
-    }
-    if (entity->state == NEMESIS_STATE_DEATH)
-    {
-        Nemesis_UpdateDeath(entity);
-        return;
-    }
-    Player_TrackEntity(entity);
-    if (Enemy_IsStunned(entity))
-    {
-        if (!Entity_IsTargetWithinRange(entity, 0x500000) && entity->state == NEMESIS_STATE_APPEARANCE)
-            return;
-        if (!(entity->ext.nemesis.flags & NEMESIS_FLAG_DEAD) && entity->state != NEMESIS_STATE_APPEARANCE)
-        {
-            Hit_CheckWithPlayer(&result, entity);
-            return;
-        }
-    }
-    switch (entity->state)
-    {
-        case NEMESIS_STATE_APPEARANCE:
-            Nemesis_UpdateAppearance(entity);
-            break;
-        case NEMESIS_STATE_POSITIONING:
-            Nemesis_UpdatePositioning(entity);
-            break;
-        case NEMESIS_STATE_ATTACK_SELECTION:
-            Nemesis_UpdateAttackSelection(entity);
-            break;
-        case NEMESIS_STATE_TURNING_ATTACK:
-            Nemesis_UpdateTurningAttack(entity);
-            break;
-        case NEMESIS_STATE_SCRIPTED_ATTACK:
-            Nemesis_UpdateScriptedAttack(entity);
-            break;
-        case NEMESIS_STATE_SPIN_LUNGE:
-            Nemesis_UpdateSpinLunge(entity);
-            break;
-        case NEMESIS_STATE_PARTNER_FLIGHT:
-            Nemesis_UpdatePartnerFlight(entity);
-            break;
-    }
-    if (!(entity->ext.nemesis.flags & NEMESIS_FLAG_DEAD))
-        Hit_CheckWithPlayer(&result, entity);
-}
-
-/* Hidden on two of three frames. */
-static inline u8 Blink(u8 timer)
-{
-    return timer % 3 != 0;
-}
-
-/**
- * @brief Hide the entity and partner until the proximity check succeeds, then
- * run the timed blinking appearance sequence and enter state NEMESIS_STATE_POSITIONING.
- */
-void Nemesis_UpdateAppearance(struct EwramData_EntityData *entity)
-{
-    struct EwramData_EntityData *other = &gEwramData->entityData[entity->ext.nemesis.partnerIndex];
-    s32 x;
-
-    switch (entity->subState)
-    {
-        case 0:
-            entity->ext.nemesis.angle = 0x1000;
-            entity->hidden = 1;
-            other->hidden = 1;
-            Nemesis_SetAfterimagesHidden(entity, 1);
-            other->state = NEMESIS_PARTNER_STATE_WAIT_APPEAR;
-            entity->timer = 0;
-            entity->subState++;
-        case 1:
-            if (!Entity_IsTargetWithinRange(entity, 0x500000))
-                break;
-            x = entity->posX.whole;
-            other->posX.whole = x + 0xA0000;
-            if (!other->flipX)
-                other->posX.whole = x + 0xD0000;
-            other->posY.whole = entity->posY.whole + 0x100000;
-            ObjAffine_Set(entity->ext.nemesis.angle, 0x10000, 0x10000, 0, 0, entity->affineIndex);
-            entity->subState++;
-            break;
-        case 2:
-            entity->hidden = Blink(entity->timer);
-            other->hidden = Blink(entity->timer);
-            entity->objMode = 1;
-            if (entity->timer++ > 40)
-            {
-                entity->hidden = 0;
-                other->hidden = 0;
-                Nemesis_SetAfterimagesHidden(entity, 0);
-                entity->objMode = 0;
-                entity->timer = 0;
-                entity->subState++;
-            }
-            break;
-        case 3:
-            if (entity->timer++ > 20)
-            {
-                entity->timer = 0;
-                entity->subState++;
-            }
-            break;
-        case 4:
-            other->hidden = Blink(entity->timer);
-            if (entity->timer++ > 40)
-            {
-                other->hidden = 1;
-                if (other->state != NEMESIS_PARTNER_STATE_HIDDEN)
-                {
-                    other->state = NEMESIS_PARTNER_STATE_HIDDEN;
-                    other->stage = 0;
-                    other->subState = 0;
-                }
-                entity->timer = 0;
-                entity->subState++;
-            }
-            break;
-        case 5:
-            if (entity->timer++ > 20)
-            {
-                entity->timer = 0;
-                if (entity->state != NEMESIS_STATE_POSITIONING)
-                {
-                    entity->state = NEMESIS_STATE_POSITIONING;
-                    entity->stage = 0;
-                    entity->subState = 0;
-                }
-            }
-            break;
-    }
 }

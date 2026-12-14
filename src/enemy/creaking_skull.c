@@ -28,7 +28,6 @@
 #include "damage_numbers.h"
 #include "music.h"
 #include "entity_hit.h"
-#include "hit_shared_history.h"
 #include "entity_motion.h"
 #include "constants/songs.h"
 #include "constants/hit_flags.h"

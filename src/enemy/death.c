@@ -1,7 +1,6 @@
 /*
- * Death: the weapon (boss arm segment), trails, blink / intro effects, floating weapons, blades and the fight.
+ * Death: the overlay, the weapon (boss arm segment, wall traversal), trails, blink / intro effects, floating weapons, blades and the fight.
  */
-#include "death.h"
 #include "core.h"
 #include "music.h"
 #include "sound.h"
@@ -20,7 +19,6 @@
 #include "entity_common.h"
 #include "entity_motion.h"
 #include "hitbox.h"
-#include "killer_mantle.h"
 #include "math_anim.h"
 #include "oam.h"
 #include "obj_gfx.h"
@@ -30,9 +28,12 @@
 #include "player_level.h"
 #include "data/enemy_data.h"
 #include "data/graphics.h"
-#include "hit_shared_history.h"
 #include "constants/songs.h"
 #include "constants/hit_flags.h"
+#include "bg_and_collision.h"
+#include "constants/entity_states.h"
+
+void DeathOverlay_Update(struct EwramData_EntityData *entity);
 
 /* States of DeathWeapon (entity->state). */
 enum {
@@ -183,6 +184,236 @@ enum {
     DEATH_DEFEAT_DONE = 3,
 };
 
+/* States of Death (entity->state), named after the update function the dispatcher calls. */
+enum {
+    DEATH_STATE_INTRO = 0,
+    DEATH_STATE_FIRST_PHASE = 1,
+    DEATH_STATE_WEAPON_TRANSITION = 2,
+    DEATH_STATE_HOVER = 3,
+    DEATH_STATE_DASH_ATTACK = 4,
+    DEATH_STATE_THROW_ATTACK = 5,
+    DEATH_STATE_WALL_ATTACK = 6,
+    DEATH_STATE_DEATH = 7,
+    DEATH_STATE_ANIM_ONLY = 8,
+};
+
+/* Death boss overlay part (DeathOverlay_Update): follows its owner, hidden
+ * while the owner is in DEATH_STATE_DASH_ATTACK or has DEATH_FLAG_HIDE_OVERLAY; deleted when the owner reaches
+ * DEATH_STATE_DEATH. */
+
+void DeathOverlay_Update(struct EwramData_EntityData *entity)
+{
+    struct EwramData_EntityData *owner = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
+
+    if (owner->state == DEATH_STATE_DEATH)
+    {
+        EntityDelete(entity);
+        return;
+    }
+    switch (entity->state)
+    {
+    case OBJ_STATE_INIT:
+        if (!Entity_LoadGraphics(entity, sDeathGfx, sDeathPalette, 0, sDeathSpriteSheet))
+        {
+            EntityDelete(entity);
+            return;
+        }
+        entity->spriteLayer = owner->spriteLayer + 1;
+        Anim_StartIndexed(entity, 0, 2, 1);
+        entity->scrollWithBg = 1;
+        entity->state = OBJ_STATE_ACTIVE;
+    case OBJ_STATE_ACTIVE:
+        if (owner->state == DEATH_STATE_DASH_ATTACK || (owner->ext.death.flags & DEATH_FLAG_HIDE_OVERLAY))
+            entity->hidden = 1;
+        else
+            entity->hidden = 0;
+        entity->posX.whole = owner->posX.whole;
+        entity->posY.whole = owner->posY.whole;
+        break;
+    }
+    entity->objMode = owner->objMode;
+    { u8 flags = owner->palette; entity->palette = flags; }
+    Anim_Update(entity);
+}
+
+/* Wall-crawling wheel: rolls around a block shedding debris, then homes in on its target while spinning. */
+
+#define SPIN entity->ext.deathWeapon.angle
+#define SPIN_SPEED entity->ext.deathWeapon.spin
+#define SPEED entity->ext.deathWeapon.speed
+
+static inline void Debris(struct EwramData_EntityData *entity, s16 dx, s16 dy, s32 vy, s32 vx)
+{
+    struct EwramData_EntityData *p;
+
+    if (!(entity->timer & 1))
+    {
+        p = Effect_CreateSharedFrame(entity->posX.whole + (dx << 16), entity->posY.whole + (dy << 16), (RandomNumberGenerator() & 1) + 0x40, 6);
+        if (p != NULL)
+        {
+            p->velY.whole = RandomSigned(0x8000) + vy;
+            p->accelY.whole = Q16(0.125);
+            p->velX.whole = RandomSigned(0x20000) + vx;
+        }
+    }
+}
+
+/**
+ * @brief Move the weapon around the room collision surfaces with debris,
+ * then home toward the supplied owner and decelerate its rotation.
+ * Return nonzero when the existing rotation-angle completion test passes.
+ */
+s32 DeathWeapon_UpdateWallTraversal(struct EwramData_EntityData *entity, struct EwramData_EntityData *target)
+{
+    u16 x = ScreenToRoomX(&entity->posX.part16.integer);
+    u16 y = ScreenToRoomY(&entity->posY.part16.integer);
+
+    switch (entity->stage)
+    {
+    case 0:
+        SPEED = 0;
+        SPIN_SPEED = 0;
+        entity->stage = 1;
+        entity->velY.whole = -Q16(1.5);
+        entity->velX.whole = 0;
+        entity->accelX.whole = 0;
+        break;
+    case 1:
+        {
+        s16 c = Collision_GetPushDown((s16)x, (s16)y - 0x18);
+        if (c != 0)
+        {
+            Sound_PlayTracked(0x105);
+            entity->posY.part16.integer = c + entity->posY.part16.integer;
+            entity->velY.whole = 0;
+            entity->stage = 2;
+        }
+        }
+        break;
+    case 2:
+        Debris(entity, 0, -0x18, -0x8000, 0);
+        entity->velX.whole = SPEED;
+        {
+        s32 c = Collision_GetPushLeft((s16)x + 0x18, (s16)y);
+        if (c != 0)
+        {
+            {
+                u32 t = (u16)entity->posX.part16.integer;
+                entity->posX.part16.integer = c + t;
+            }
+            entity->velX.whole = 0;
+            entity->stage = 3;
+        }
+        }
+        break;
+    case 3:
+        Debris(entity, 0x18, 0, -0x8000, -0x20000);
+        entity->velY.whole = SPEED;
+        {
+            s16 sx = x;
+            s16 sy = y;
+            s32 c2, c = Collision_GetPushLeft(sx + 8, sy + 0x28);
+            if (c != 0)
+                {
+                    u32 t = (u16)entity->posX.part16.integer;
+                    entity->posX.part16.integer = c + t;
+                }
+            c2 = Collision_GetPushUp(sx, sy + 0x18);
+            if (c2 != 0)
+            {
+                {
+                    u32 t = (u16)entity->posY.part16.integer;
+                    entity->posY.part16.integer = c2 + t;
+                }
+                entity->velY.whole = 0;
+                entity->stage = 4;
+            }
+        }
+        break;
+    case 4:
+        Debris(entity, 0, 0x18, -0x28000, 0);
+        entity->velX.whole = -SPEED;
+        {
+        s32 c = Collision_GetPushRight((s16)x - 0x20, (s16)y);
+        if (c != 0)
+        {
+            {
+                u32 t = (u16)entity->posX.part16.integer;
+                entity->posX.part16.integer = c + t;
+            }
+            entity->velX.whole = 0;
+            entity->stage = 5;
+        }
+        }
+        break;
+    case 5:
+        Debris(entity, -0x18, 0, -0x8000, 0x20000);
+        entity->velY.whole = -SPEED;
+        {
+        s16 c = Collision_GetPushUp((s16)x, (s16)y - 0x20);
+        if (c != 0)
+        {
+            Sound_StopTracked(0x105);
+            entity->posY.part16.integer = c + entity->posY.part16.integer;
+            entity->stage = 6;
+            SPIN_SPEED = 0xF877;
+        }
+        }
+        break;
+    case 6:
+    {
+        s32 tx, ty, ex, ey;
+        u32 dist;
+        s32 speed;
+
+        SPIN += SPIN_SPEED;
+        if (!(entity->timer & 0xF))
+            PlaySong(0x135);
+        tx = target->posX.whole;
+        ty = target->posY.whole - 0x260000;
+        ex = entity->posX.whole;
+        ey = entity->posY.whole;
+        dist = Sqrt(((ex - tx) >> 16) * ((ex - tx) >> 16) + ((ey - ty) >> 16) * ((ey - ty) >> 16)) << 16;
+        Entity_AccelerateAlongAngle(entity,
+                     ArcTan2(Q16_TO_INT(tx) - (s16)entity->posX.part16.integer,
+                             Q16_TO_INT(ty) - (s16)entity->posY.part16.integer),
+                     speed = dist >> 4, 0, 0, 0);
+        entity->velX.whole = entity->posX.whole - ex;
+        entity->velY.whole = entity->posY.whole - ey;
+        if (speed <= 0x7FFF)
+            entity->stage = 7;
+        break;
+    }
+    case 7:
+        SPIN += SPIN_SPEED;
+        if (!(entity->timer & 0x1F))
+            PlaySong(0x135);
+        if (SPIN_SPEED < -0x200)
+        {
+            SPIN_SPEED += 0x20;
+            break;
+        }
+        if ((u16)((SPIN & 0x7FFF) - 0x3001) <= 0x7FE)
+            return 1;
+        break;
+    }
+    if (entity->stage <= 5)
+    {
+        EntityAccelerateAndMove(entity, 0x70000);
+        SPIN += SPIN_SPEED;
+    }
+    if (entity->stage > 1)
+    {
+        entity->timer++;
+        if (entity->stage <= 5 && SPEED <= 0x6FFFF)
+        {
+            SPEED += 0x4000;
+            SPIN_SPEED = -0x100 - SPEED / 0x60;
+        }
+    }
+    return 0;
+}
+
 static inline s32 Entity_GetPixelX(struct EwramData_EntityData *entity)
 {
     return (s16)entity->posX.part16.integer;
@@ -199,7 +430,6 @@ static inline s32 Square(s32 value)
 }
 
 void DeathWeapon_DamagePlayerOnContact(struct EwramData_EntityData *);
-
 
 void DeathFloatingWeaponHitBox_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
 void DeathFloatingWeapon_OnHit(struct EwramData_EntityData *, s32, u16 *);
@@ -220,19 +450,6 @@ static inline struct EwramData_EntityData *Death_CreateHelper(struct EwramData_E
     child->scrollWithBg = 1;
     return child;
 }
-
-/* States of Death (entity->state), named after the update function the dispatcher calls. */
-enum {
-    DEATH_STATE_INTRO = 0,
-    DEATH_STATE_FIRST_PHASE = 1,
-    DEATH_STATE_WEAPON_TRANSITION = 2,
-    DEATH_STATE_HOVER = 3,
-    DEATH_STATE_DASH_ATTACK = 4,
-    DEATH_STATE_THROW_ATTACK = 5,
-    DEATH_STATE_WALL_ATTACK = 6,
-    DEATH_STATE_DEATH = 7,
-    DEATH_STATE_ANIM_ONLY = 8,
-};
 
 /**
  * @brief Affine weapon controller: follow owner poses, perform throw/return
@@ -1400,7 +1617,6 @@ void Death_UpdateIntro(struct EwramData_EntityData *entity)
     }
 }
 
-
 static inline struct EwramData_EntityData *Player(void) { return gEwramData->playerState.player; }
 
 /**
@@ -1725,7 +1941,6 @@ void Death_UpdateHover(struct EwramData_EntityData *entity)
             break;
     }
 }
-
 
 /* Move towards (tx, ty) (16.16) at a speed proportional to the distance;
  * velX/velY get the step taken. Returns the speed. */
@@ -2225,33 +2440,4 @@ void EnemyDeathUpdate(struct EwramData_EntityData *entity)
         Hit_CheckWithPlayer(&result, entity);
     }
     Anim_Update(entity);
-}
-
-/**
- * @brief Display frame 9 using the selected palette, enable drawSkip at
- * countdown 4 and request deletion when the countdown expires.
- */
-void EvilButcherDeathParticle_Update(struct EwramData_EntityData *entity)
-{
-    switch (entity->state)
-    {
-    case 0:
-        if (!Entity_LoadGraphics(entity, sEvilButcherGfx, sEvilButcherPalette,
-                         entity->spawnParam1, sEvilButcherSpriteSheet))
-        {
-            EntityDelete(entity);
-            return;
-        }
-        entity->animFrame = 9;
-        entity->spriteLayer = 0x13;
-        entity->state++;
-    case 1:
-        if (entity->timer != 0)
-        {
-            if (entity->timer == 4) entity->drawSkip = 1;
-            entity->timer--;
-        }
-        else entity->deleteRequested = 1;
-        break;
-    }
 }

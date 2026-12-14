@@ -7,6 +7,5 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 
-extern void SkullMillioneFamily_DamagePlayerOnContact(struct EwramData_EntityData *entity);
 
 #endif /* DEAD_WARRIOR_H */

@@ -18,7 +18,6 @@
 #include "pause_menu.h"
 #include "soul_menu.h"
 #include "text12.h"
-#include "bestiary_cursor.h"
 #include "data/graphics.h"
 #include "data/menu_data.h"
 #include "gba/memory.h"

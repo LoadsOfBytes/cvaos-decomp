@@ -24,6 +24,13 @@
 #include "entity_motion.h"
 #include "constants/songs.h"
 #include "constants/entity_states.h"
+#include "math_inline.h"
+#include "entity_hit.h"
+#include "entity_inline.h"
+
+s32 Nemesis_LoadGraphics(struct EwramData_EntityData *entity);
+
+void Nemesis_UpdateAppearance(struct EwramData_EntityData *entity);
 
 /* Nemesis_UpdatePositioning: twin of Alastor_UpdateApproach (approach a point
  * near the player and rock); deeper vertical target (+48/16), palette call in
@@ -40,7 +47,11 @@ enum {
     NEMESIS_STATE_APPEARANCE = 0,
     NEMESIS_STATE_POSITIONING = 1,
     NEMESIS_STATE_ATTACK_SELECTION = 2,
+    NEMESIS_STATE_TURNING_ATTACK = 3,
+    NEMESIS_STATE_SCRIPTED_ATTACK = 4,
+    NEMESIS_STATE_SPIN_LUNGE = 5,
     NEMESIS_STATE_PARTNER_FLIGHT = 6,
+    NEMESIS_STATE_PREVIEW = 7,
     NEMESIS_STATE_DEATH = 255,
 };
 
@@ -87,6 +98,228 @@ enum {
     NEMESIS_PARTNER_STATE_BLINK_OUT = 4,
     NEMESIS_PARTNER_STATE_WAIT_APPEAR = 5,
 };
+
+/**
+ * @brief C664C | Nemesis create: load the graphics (delete the enemy when that
+ * fails), hit boxes, layer 3; NEMESIS_STATE_PREVIEW when bestiaryPreview is set. Otherwise
+ * ends (deleteRequested) when Nemesis_CreatePartner fails, sets the hit box
+ * callbacks and boxes, attackSet 0, attackIndex 9, hitsBeforeReact 3, faces left and runs
+ * Nemesis_UpdateAppearance, Nemesis_CreateAfterimages and
+ * Nemesis_SetAfterimagesHidden(1).
+ */
+void EnemyNemesisCreate(struct EwramData_EntityData *entity)
+{
+    if (!Nemesis_LoadGraphics(entity))
+    {
+        EntityDelete(entity);
+        return;
+    }
+    Enemy_ResetFromTemplate(entity);
+    entity->spriteLayer = 3;
+    if (gEwramData->gameState.bestiaryPreview)
+    {
+        if (entity->state != NEMESIS_STATE_PREVIEW)
+        {
+            entity->state = NEMESIS_STATE_PREVIEW;
+            entity->stage = 0;
+            entity->subState = 0;
+        }
+        return;
+    }
+    if (!Nemesis_CreatePartner(entity))
+        entity->deleteRequested = 1;
+    Hit_Enable(entity, 8, Nemesis_OnContact, Nemesis_OnHit);
+    HitBox_SetAttackRaw(entity, HITBOX(-4, 4, 8, 8));
+    HitBox_SetBodyRaw(entity, HITBOX(-8, -8, 16, 16));
+    entity->animFrame = 0;
+    entity->ext.nemesis.attackSet = 0;
+    entity->ext.nemesis.attackIndex = 9;
+    entity->ext.nemesis.hitsBeforeReact = 3;
+    entity->flipX = 0;
+    Nemesis_UpdateAppearance(entity);
+    Nemesis_CreateAfterimages(entity);
+    Nemesis_SetAfterimagesHidden(entity, 1);
+}
+
+/**
+ * @brief Find or load graphics and palette, attach the sprite and allocate an
+ * affine slot; return 0 on failure, 1 on success.
+ */
+s32 Nemesis_LoadGraphics(struct EwramData_EntityData *entity)
+{
+    u8 *graphics = sNemesisGfx;
+    s32 gfx = ObjGfx_Find(graphics);
+    s8 paletteIndex;
+    s32 slot;
+
+    if (gfx < 0)
+    {
+        gfx = ObjGfx_LoadResource(graphics, 0);
+        if (gfx < 0)
+            return 0;
+    }
+    paletteIndex = ObjPalette_FindOrLoadVariant(sNemesisPalette, 0);
+    if (paletteIndex == -1)
+        return 0;
+    entity->basePalette = paletteIndex;
+    if (!Sprite_Attach(entity, sNemesisSpriteSheet, gfx, entity->basePalette))
+        return 0;
+    slot = ObjAffine_Alloc(1);
+    if (slot < 0)
+        return 0;
+    entity->affineIndex = slot;
+    entity->affine = 1;
+    ObjAffine_Set(0, 0x10000, 0x10000, 0, 0, entity->affineIndex);
+    entity->drawFunc = Sprite_DrawEntity;
+    return 1;
+}
+
+/**
+ * @brief C67CC | Nemesis update: NEMESIS_STATE_PREVIEW Nemesis_UpdateBestiaryPreview, 0xFF
+ * Nemesis_UpdateDeath. Otherwise Player_TrackEntity; when Enemy_IsStunned
+ * holds, it waits in state NEMESIS_STATE_APPEARANCE unless Entity_IsTargetWithinRange(0x50 pixels) and
+ * else only collides (unless NEMESIS_FLAG_DEAD). Runs the state (0..6), then
+ * collision unless NEMESIS_FLAG_DEAD.
+ */
+void EnemyNemesisUpdate(struct EwramData_EntityData *entity)
+{
+    struct HitResult result;
+
+    if (entity->state == NEMESIS_STATE_PREVIEW)
+    {
+        Nemesis_UpdateBestiaryPreview(entity);
+        return;
+    }
+    if (entity->state == NEMESIS_STATE_DEATH)
+    {
+        Nemesis_UpdateDeath(entity);
+        return;
+    }
+    Player_TrackEntity(entity);
+    if (Enemy_IsStunned(entity))
+    {
+        if (!Entity_IsTargetWithinRange(entity, 0x500000) && entity->state == NEMESIS_STATE_APPEARANCE)
+            return;
+        if (!(entity->ext.nemesis.flags & NEMESIS_FLAG_DEAD) && entity->state != NEMESIS_STATE_APPEARANCE)
+        {
+            Hit_CheckWithPlayer(&result, entity);
+            return;
+        }
+    }
+    switch (entity->state)
+    {
+        case NEMESIS_STATE_APPEARANCE:
+            Nemesis_UpdateAppearance(entity);
+            break;
+        case NEMESIS_STATE_POSITIONING:
+            Nemesis_UpdatePositioning(entity);
+            break;
+        case NEMESIS_STATE_ATTACK_SELECTION:
+            Nemesis_UpdateAttackSelection(entity);
+            break;
+        case NEMESIS_STATE_TURNING_ATTACK:
+            Nemesis_UpdateTurningAttack(entity);
+            break;
+        case NEMESIS_STATE_SCRIPTED_ATTACK:
+            Nemesis_UpdateScriptedAttack(entity);
+            break;
+        case NEMESIS_STATE_SPIN_LUNGE:
+            Nemesis_UpdateSpinLunge(entity);
+            break;
+        case NEMESIS_STATE_PARTNER_FLIGHT:
+            Nemesis_UpdatePartnerFlight(entity);
+            break;
+    }
+    if (!(entity->ext.nemesis.flags & NEMESIS_FLAG_DEAD))
+        Hit_CheckWithPlayer(&result, entity);
+}
+
+/* Hidden on two of three frames. */
+static inline u8 Blink(u8 timer)
+{
+    return timer % 3 != 0;
+}
+
+/**
+ * @brief Hide the entity and partner until the proximity check succeeds, then
+ * run the timed blinking appearance sequence and enter state NEMESIS_STATE_POSITIONING.
+ */
+void Nemesis_UpdateAppearance(struct EwramData_EntityData *entity)
+{
+    struct EwramData_EntityData *other = &gEwramData->entityData[entity->ext.nemesis.partnerIndex];
+    s32 x;
+
+    switch (entity->subState)
+    {
+        case 0:
+            entity->ext.nemesis.angle = 0x1000;
+            entity->hidden = 1;
+            other->hidden = 1;
+            Nemesis_SetAfterimagesHidden(entity, 1);
+            other->state = NEMESIS_PARTNER_STATE_WAIT_APPEAR;
+            entity->timer = 0;
+            entity->subState++;
+        case 1:
+            if (!Entity_IsTargetWithinRange(entity, 0x500000))
+                break;
+            x = entity->posX.whole;
+            other->posX.whole = x + 0xA0000;
+            if (!other->flipX)
+                other->posX.whole = x + 0xD0000;
+            other->posY.whole = entity->posY.whole + 0x100000;
+            ObjAffine_Set(entity->ext.nemesis.angle, 0x10000, 0x10000, 0, 0, entity->affineIndex);
+            entity->subState++;
+            break;
+        case 2:
+            entity->hidden = Blink(entity->timer);
+            other->hidden = Blink(entity->timer);
+            entity->objMode = 1;
+            if (entity->timer++ > 40)
+            {
+                entity->hidden = 0;
+                other->hidden = 0;
+                Nemesis_SetAfterimagesHidden(entity, 0);
+                entity->objMode = 0;
+                entity->timer = 0;
+                entity->subState++;
+            }
+            break;
+        case 3:
+            if (entity->timer++ > 20)
+            {
+                entity->timer = 0;
+                entity->subState++;
+            }
+            break;
+        case 4:
+            other->hidden = Blink(entity->timer);
+            if (entity->timer++ > 40)
+            {
+                other->hidden = 1;
+                if (other->state != NEMESIS_PARTNER_STATE_HIDDEN)
+                {
+                    other->state = NEMESIS_PARTNER_STATE_HIDDEN;
+                    other->stage = 0;
+                    other->subState = 0;
+                }
+                entity->timer = 0;
+                entity->subState++;
+            }
+            break;
+        case 5:
+            if (entity->timer++ > 20)
+            {
+                entity->timer = 0;
+                if (entity->state != NEMESIS_STATE_POSITIONING)
+                {
+                    entity->state = NEMESIS_STATE_POSITIONING;
+                    entity->stage = 0;
+                    entity->subState = 0;
+                }
+            }
+            break;
+    }
+}
 
 /**
  * @brief Turn and approach a point near the target, rock the affine angle and

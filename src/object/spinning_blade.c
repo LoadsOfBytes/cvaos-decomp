@@ -71,10 +71,9 @@ void SpinningBlade_OnPlayerContact(struct EwramData_EntityData *entity)
     Player_ApplyContactDamage(&contactDamage);
 }
 
-static inline s32 SpinningBladeNextStep(struct EwramData_EntityData *entity, s32 step)
+static inline void SpinningBladeNextStep(struct EwramData_EntityData *entity, s32 step)
 {
     const struct SpinningBladeStep *next;
-    s32 time;
 
     entity->state = step;
     next = &sSpinningBladeSteps[step];
@@ -82,10 +81,10 @@ static inline s32 SpinningBladeNextStep(struct EwramData_EntityData *entity, s32
     entity->velY.whole = next->velY;
     if (entity->spawnParam1 != 0)
         entity->velX.whole = -entity->velX.whole;
-    time = sSpinningBladeSteps[step].time;
-    if (time == 0)
-        time = entity->spawnParam0 << 16;
-    return time;
+    if (next->time != 0)
+        entity->ext.spinningBlade.stepTime = next->time;
+    else
+        entity->ext.spinningBlade.stepTime = entity->spawnParam0 << 16;
 }
 
 /** Init: graphics, affine slot, hitboxes, spin direction and the first step. */
@@ -128,17 +127,16 @@ void SpinningBladeCreate(struct EwramData_EntityData *entity)
     entity->scrollWithBg = 1;
 }
 
-#define OBJ19_STEP(entity, step)                                         \
-    {                                                                      \
-        s32 time_;                                                         \
-        entity->posX.whole += entity->velX.whole;                          \
-        entity->posY.whole += entity->velY.whole;                          \
-        if (entity->ext.spinningBlade.stepTime > 0)                           \
-            { time_ = entity->ext.spinningBlade.stepTime - 0x10000; asm(""); } /* FAKEMATCH: empty asm keeps jump2 from cross-jumping the copies */ \
-        else                                                               \
-            time_ = SpinningBladeNextStep(entity, step);                        \
-        entity->ext.spinningBlade.stepTime = time_;                           \
-    }
+/* Move by the step velocity; count the step time down or start the next step. */
+static inline void SpinningBladeStep(struct EwramData_EntityData *entity, s32 next)
+{
+    entity->posX.whole += entity->velX.whole;
+    entity->posY.whole += entity->velY.whole;
+    if (entity->ext.spinningBlade.stepTime > 0)
+        entity->ext.spinningBlade.stepTime -= 0x10000;
+    else
+        SpinningBladeNextStep(entity, next);
+}
 
 void SpinningBladeUpdate(struct EwramData_EntityData *entity)
 {
@@ -154,16 +152,16 @@ void SpinningBladeUpdate(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case 0:
-        OBJ19_STEP(entity, 1);
+        SpinningBladeStep(entity, 1);
         break;
     case 1:
-        OBJ19_STEP(entity, 2);
+        SpinningBladeStep(entity, 2);
         break;
     case 2:
-        OBJ19_STEP(entity, 3);
+        SpinningBladeStep(entity, 3);
         break;
     case 3:
-        OBJ19_STEP(entity, 0);
+        SpinningBladeStep(entity, 0);
         break;
     }
     Hit_CheckWithPlayer(&result, entity);

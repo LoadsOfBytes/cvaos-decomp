@@ -259,7 +259,9 @@ static inline s32 Headhunter_SpawnTransformationParts(struct EwramData_EntityDat
  * after the fight (bestiaryPreview) only the final defeated form is shown. */
 void EnemyHeadhunterCreate(struct EwramData_EntityData *entity)
 {
-    struct BgLayerState *camera = &gEwramData->bgInfo[1];
+    struct EwramData *ew = gEwramData;
+    struct BgLayerState *camera = &ew->bgInfo[1];
+
     if (entity->spawnParam0 == 0 || gEwramData->gameState.bossRushMode != 0
         || !(gEwramData->gameState.bossEventFlags & BOSS_DEFEATED_HEADHUNTER))
     {
@@ -288,10 +290,8 @@ void EnemyHeadhunterCreate(struct EwramData_EntityData *entity)
                 Anim_StartIndexed(entity, 0x17, 2, 1);
                 Anim_Update(entity);
                 Player_SetSelectedTarget(entity);
-                { register u32 *flags asm("r2") = &gEwramData->gameState.stateFlags; /* FAKEMATCH: pinned register */
-                  u32 value = *flags;
-                  value |= 2;
-                  *flags = value; }
+                ew = gEwramData;
+                ew->gameState.stateFlags |= 2;
                 Music_SetCurrent(MUS_CONFRONTATION);
                 return;
             }

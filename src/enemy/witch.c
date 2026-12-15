@@ -1005,7 +1005,7 @@ static inline s32 Home(struct EwramData_EntityData *entity, s32 dx, s32 dy)
     EntityDampVelocityX(entity, 0x20);
     EntityDampVelocityY(entity, 0x20);
     EntityAccelerateAndMove(entity, 0x28000);
-    if (({ register s32 t asm("r2") = dx; if (t < 0) t = -t; t; }) <= 0x3FFFF && ABSM(dy) <= 0x3FFFF) /* FAKEMATCH: pinned register */
+    if (ABSM(dx) <= 0x3FFFF && ABSM(dy) <= 0x3FFFF)
         return 1;
     return 0;
 }
@@ -1034,7 +1034,7 @@ static inline u8 PlayerIsRight(struct EwramData_EntityData *e)
 void Witch_UpdateCast(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *child;
-    s32 dx, dy;
+    s32 offsetX, dx, dy, distX;
 
     switch (entity->subState)
     {
@@ -1045,9 +1045,9 @@ void Witch_UpdateCast(struct EwramData_EntityData *entity)
         entity->subState = WITCH_CAST_HOVER;
     case WITCH_CAST_HOVER:
         TIMER++;
-        dx = (-(Entity_IsTargetRight(entity) << 6) + 0x20) << 16;
+        offsetX = (-(Entity_IsTargetRight(entity) << 6) + 0x20) << 16;
         dy = (Sin(TIMER << 9) << 3) - 0x300000;
-        entity->ext.witch.moveX = Target_GetX(entity) + dx;
+        entity->ext.witch.moveX = Target_GetX(entity) + offsetX;
         entity->ext.witch.moveY = Target_GetY(entity) + dy;
         dx = entity->ext.witch.moveX - entity->posX.whole;
         dy = entity->ext.witch.moveY - entity->posY.whole;
@@ -1069,11 +1069,11 @@ void Witch_UpdateCast(struct EwramData_EntityData *entity)
             Witch_SpawnMovementParticle(entity);
         break;
     case WITCH_CAST_APPROACH:
-        dx = (-(Entity_IsTargetRight(entity) << 6) + 0x20) << 16;
-        entity->ext.witch.moveX = Target_GetX(entity) + dx;
+        offsetX = (-(Entity_IsTargetRight(entity) << 6) + 0x20) << 16;
+        entity->ext.witch.moveX = Target_GetX(entity) + offsetX;
         entity->ext.witch.moveY = Target_GetY(entity) - 0x380000;
-        dx = entity->ext.witch.moveX - entity->posX.whole;
-        Home(entity, dx, entity->ext.witch.moveY - entity->posY.whole);
+        distX = entity->ext.witch.moveX - entity->posX.whole;
+        Home(entity, distX, entity->ext.witch.moveY - entity->posY.whole);
         if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             Anim_StartIndexed(entity, 0, 0, 1);

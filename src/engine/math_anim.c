@@ -908,23 +908,21 @@ s32 Anim_GetStepDuration(struct EwramData_EntityData *entity)
 
 s32 Anim_StartIndexed(struct EwramData_EntityData *entity, u16 script, u8 mode, u8 flags)
 {
-    struct SpriteSheet *graphics;
+    struct SpriteSheet *graphics = SpriteSlot_GetSheet(&entity->spriteSlot);
 
-    asm("" : "+r"(flags)); /* FAKEMATCH: second set of flags defeats reg_is_remote_constant_p in regmove */
-    { register struct SpriteSheet *g_ asm("r0") = SpriteSlot_GetSheet(&entity->spriteSlot); asm("" : "+r"(g_)); graphics = g_; } /* FAKEMATCH: load into r0, then copy */
+    if (graphics->scriptTable == NULL)
+        return 0;
+    if (script >= graphics->scriptCount)
+        return 0;
 
-    if (graphics->scriptTable != NULL && script < graphics->scriptCount)
-    {
-        entity->animMode = mode;
-        entity->animScript = graphics->scriptTable[script];
-        entity->animFlags = flags | 8;
-        entity->animScriptIndex = script;
-        entity->animStep = 0;
-        entity->animTimer = 0;
-        entity->animDone = 0;
-        return 1;
-    }
-    return 0;
+    entity->animMode = mode;
+    entity->animScript = graphics->scriptTable[script];
+    entity->animFlags = flags | 8;
+    entity->animScriptIndex = script;
+    entity->animStep = 0;
+    entity->animTimer = 0;
+    entity->animDone = 0;
+    return 1;
 }
 
 /**

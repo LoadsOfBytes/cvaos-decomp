@@ -286,14 +286,17 @@ void Obj_BuildOam(void)
     u8 *pri = gObjState.layerPriority;
 
     oam = (struct OamData *)gOamBuffer;
-    do { count = 0; } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
+    count = 0;
     idx = gObjLayers[0].head;
     while (idx != -1)
     {
-        OBJS[idx].oam.priority = pri[0];
-        *oam = OBJS[idx].oam;
+        struct ObjNode *node = &OBJS[idx];
+        u8 priority = pri[0];
+
+        node->oam.priority = priority;
+        *oam = node->oam;
         oam++;
-        idx = OBJS[idx].next;
+        idx = node->next;
         count++;
     }
     gObjLayers[0].tail = -1;

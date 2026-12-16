@@ -854,7 +854,7 @@ void SoulMenu_DrawEquippedNames(struct SoulMenu *menu)
     s32 i;
     s32 text;
     u16 pal;
-    s32 odd;
+    s16 odd;
     s32 x;
     u16 y;
     u16 *dst;
@@ -885,10 +885,9 @@ void SoulMenu_DrawEquippedNames(struct SoulMenu *menu)
                 pal = 0x6000;
                 break;
         }
-        odd = (i + 1) & 1;
-        x = 0;
-        if (odd)
-            x = 0x15;
+        /* Entries 1 and 3 (odd) go to the right column (x 0x15). */
+        odd = (i + 1) % 2u;
+        x = odd ? 0x15 : 0;
         y = ((i + 1) >> 1) + 10;
         Text8_SetRegion(x, y, 0xE, 1);
         Text8_ClearRegion();
@@ -901,7 +900,7 @@ void SoulMenu_DrawEquippedNames(struct SoulMenu *menu)
         mask = 0xFFF;
         for (j = 0; j < 10; j++)
         {
-            *dst = (*dst & mask) | pal; asm("" :: "r"(text)); /* FAKEMATCH: text outlives, lowers its priority (r9) */
+            *dst = (*dst & mask) | pal;
             dst++;
         }
     }

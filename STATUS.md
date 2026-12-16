@@ -5,7 +5,7 @@ Full progress numbers, known limitations and planned work. For an overview see t
 
 ## Progress
 
-Measured on 2026-12-15 from the build output and source scans.
+Measured on 2026-12-16 from the build output and source scans.
 
 | Step | Progress |
 |---|---|
@@ -23,11 +23,11 @@ Measured on 2026-12-15 from the build output and source scans.
 | Code cleanup | 🔄 entity callbacks typed (`EntityFunc`), file-local entity accessor macros (`#define SPEED(e) …`) replaced by the structure fields they alias (303 → 92; fields that were read through a cast now have that type; the rest name a reused generic field, such as `velX` holding an angle, or wrap a test or statement), duplicated local structures (hit boxes, OAM entry, matrix) moved to headers, comments reviewed (one doc comment per function, notes about the decompilation process removed, `TODO` 126 → 24 open questions about types), duplicated `static inline` helpers merged into shared headers, `goto` rewritten as structured `if`/`else`, `switch`, `while` or direct `return` where the compiler output stays identical (627 → 64); 98.5 % of the game functions use neither compiler tricks nor matching-only constructs such as `goto` (48 `goto` left in the game code, plus 16 in the `m4a` sound engine, the same as in other GBA decompilations; the number is under review, see *Known limitations*); constants kept in a local variable only to steer the compiler replaced by literals, small inline functions or the calculation they came from (349 → 151); shift-based sign tricks (`(x << 16) >> 16`, `(x << 16) < 0`) rewritten as casts where the output stays identical (51 → 0); about 110 work-area fields retyped to the signedness the code reads them with, removing about 470 casts, and byte or halfword views of shared fields replaced by named unions |
 | Hard-coded addresses | ✅ none for ROM data and RAM variables – every table, graphics, palette, map and room used from C is referenced by a symbol (223 data labels added), all of them with descriptive names (no `sUnk_…` left; tables that only exist as unused data are named `…Unused…`); VRAM tilemap blocks and OBJ tiles are written as `BG_SCREEN_ADDR(n)` / `VRAM_OBJ` (integer forms `BG_SCREEN_ADDR_INT(n)`, `VRAM_ADDR + offset` where the code computes on integers) |
 | Magic numbers as named constants | ✅ story and conversation flags (`FLAG_MET_GRAHAM` …), all runtime state bits (`STATE_BOSS_FIGHT` …) and defeated-boss bits (`BOSS_DEFEATED_DEATH` …), hit flags (`HIT_NO_DAMAGE` …), player action, action lock and soul state bits (`PLAYER_ACTION_AIRBORNE`, `ACTION_LOCK_WALK`, `SOUL_STATE_BAT_FORM` …), the 113 enemy numbers (`ENEMY_ID_IRON_GOLEM` …), button masks, hit boxes (`HITBOX(x, y, w, h)`), entity slot ranges (`ENTITY_SLOT_EFFECT_FIRST` …), music tracks and audio commands, the states of 81 entities (`MANTICORE_STATE_WALK` …) and 19 sound effects whose role is the same at every call site (`SE_MENU_CURSOR`, `SE_DOOR` …); about 277 other sound effects keep their number (naming them needs listening) |
-| Removing compiler tricks (`FAKEMATCH`) | 🔄 80 lines left in 32 of 172 C files (272 → 80; 2 of them added in this version to label an existing trick): most turned out to have a natural cause that plain C reproduces – division instead of a shift, dead stores, branch tails duplicated in the source and merged by the compiler, small inline helpers, the type of a local variable, one variable reused in several blocks of a function, a value stored in both branches of an `if` instead of once after it (see Known limitations for the rest) |
+| Removing compiler tricks (`FAKEMATCH`) | 🔄 77 lines left in 32 of 172 C files (272 → 77; 2 of them added in this version to label an existing trick): most turned out to have a natural cause that plain C reproduces – division instead of a shift, dead stores, branch tails duplicated in the source and merged by the compiler, small inline helpers, the type of a local variable, one variable reused in several blocks of a function, a value stored in both branches of an `if` instead of once after it (see Known limitations for the rest) |
 
 ## Known limitations
 
-- **`FAKEMATCH`** – 80 lines force the compiler's output (`register ... asm("rN")`
+- **`FAKEMATCH`** – 77 lines force the compiler's output (`register ... asm("rN")`
   pins, empty `asm("")`, one-shot `do { } while (0)`, two always-false pointer
   tests that keep duplicated code alive until the last jump pass). The original code did not
   contain them; each is marked `/* FAKEMATCH: reason */`. Many earlier ones turned

@@ -318,7 +318,14 @@ static inline u16 *MapAddr(s32 x, s32 y)
 
     return (u16 *)(xo + row);
 }
-static inline void DrawRow(s32 x, s32 y, s32 tile, s32 count)
+/* Tile values are passed as s16 and written as u16 (the high half is never stored). */
+static inline void SetTile(u16 *map, s16 tile)
+{
+    u16 t = tile;
+
+    *map = t;
+}
+static inline void DrawRow(s32 x, s32 y, s16 tile, s32 count)
 {
     u16 *map;
     u16 t = tile;
@@ -351,7 +358,7 @@ static inline s32 PrintNumber(s32 x, s32 y, s32 value_, s32 digits, s32 palette)
     map = MapAddr(x, y);
     for (i = 1; i <= digits || value != 0; i++)
     {
-        *map = attr + Mod(value, 10);
+        SetTile(map, attr + Mod(value, 10));
         value = Div(value, 10);
         map--;
     }
@@ -378,7 +385,7 @@ static inline s32 PrintNumberG(s32 x, s32 y, s32 value_, s32 digits, s32 palette
     goto test;
     do
     {
-        *map = attr + Mod(value, 10);
+        SetTile(map, attr + Mod(value, 10));
         value = Div(value, 10);
         map--;
         i++;
@@ -395,9 +402,6 @@ void Menu_DrawPlayTime(s32 x, s32 y, s32 palette, s32 frames)
     frames = Div(frames, 60);
     PrintNumberG(x - 3, y, Mod(frames, 60), 2, palette);
     PrintNumberG(x - 6, y, Div(frames, 60), 2, palette);
-    /* FAKEMATCH: 16 empty asm insns (no code) raise gcse max_cuid 160 -> 176; the PRE expression hash table then has 89 buckets and the reaching regs (= spill slot order) come out y<<6, palette<<12, x-6 as in the target. */
-    asm(""); asm(""); asm(""); asm(""); asm(""); asm(""); asm(""); asm(""); /* FAKEMATCH: padding of gcse max_cuid, see above */
-    asm(""); asm(""); asm(""); asm(""); asm(""); asm(""); asm(""); asm(""); /* FAKEMATCH: padding of gcse max_cuid, see above */
 }
 
 /**

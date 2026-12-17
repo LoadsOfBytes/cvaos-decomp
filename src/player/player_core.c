@@ -1531,7 +1531,7 @@ void WeaponGun_Update(struct EwramData_EntityData *entity)
                 index = 1;
             }
             Hit_Enable(entity, type, WeaponGun_OnHit, 0);
-            WeaponGun_SetAttackBox(entity, 0x0810FCF8);
+            WeaponGun_SetAttackBox(entity, HITBOX(-8, -4, 16, 8));
             entity->hit.flags |= HIT_NO_ATTACK;
             entity->hit.flags |= HIT_NO_DAMAGE;
             Hit_SetTimerOverride(index, (s32) attackerInfo->hitTimer);
@@ -1828,7 +1828,7 @@ void JuliusWhipAttack_Update(struct EwramData_EntityData *entity)
 
             if (SpriteSlot_GetSheet(&owner->spriteSlot)->frames[owner->animFrame].boxCount == 2)
             {
-                // Next 4-byte record (+4 bytes in the original); the draft predates unk_8 becoming a typed pointer.
+                // Second hit box of the frame (the next 4-byte record).
                 HitBox_SetAttack(entity, SpriteSlot_GetSheet(&owner->spriteSlot)->frames[owner->animFrame].boxes + 1);
                 entity->hit.flags &= ~HIT_NO_ATTACK;
             }
@@ -2767,7 +2767,7 @@ static inline s16 ProjectileIntegerDelta(s32 targetFixed, s32 originInteger)
     return delta;
 }
 
-static inline s32 CheckUnk_53C_6(struct EwramData_EntityData *entity)
+static inline s32 Entity_IsNotFlippedX(struct EwramData_EntityData *entity)
 {
     return entity->flipX == 0;
 }
@@ -2872,7 +2872,7 @@ void HomingSoulProjectile_Update(struct EwramData_EntityData *entity)
                 initialComponent = ProjectileIntegerDelta(initialTargetY, (s16) entity->posY.part16.integer);
                 HOMING_SOUL_HEADING(entity) = ArcTan2(initialDx, initialComponent) + 0x8000;
             }
-            else if (CheckUnk_53C_6(gEwramData->playerState.player) == 1)
+            else if (Entity_IsNotFlippedX(gEwramData->playerState.player) == 1)
             {
                 HOMING_SOUL_HEADING(entity) = 0x8000;
             }
@@ -2887,7 +2887,7 @@ void HomingSoulProjectile_Update(struct EwramData_EntityData *entity)
             else
             {
                 player = gEwramData->playerState.player;
-                if (CheckUnk_53C_6(player) == 1)
+                if (Entity_IsNotFlippedX(player) == 1)
                 {
                     targetX = player->posX.whole + 0xC00000;
                 }

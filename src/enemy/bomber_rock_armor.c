@@ -224,7 +224,7 @@ void RockArmorRockPiece_Update(struct EwramData_EntityData *entity)
 
 /**
  * @brief B2798 | Thrown boss projectile: load its graphics (deleted when
- * that fails), hit box 0x2020F0F0, arc towards the player via Entity_Walk;
+ * that fails), hit box HITBOX(-16, -16, 32, 32), arc towards the player via Entity_Walk;
  * on landing or when its HP runs out burst into eight RockArmorRockPiece_Update pieces.
  * Frozen while timeStopTimer is set; deleted when far outside the screen.
  */
@@ -254,8 +254,8 @@ void RockArmorRock_Update(struct EwramData_EntityData *entity)
         Anim_Update(entity);
         entity->spriteLayer = 0x13;
         Hit_Enable(entity, 10, RockArmorRock_DamagePlayerOnContact, ArmorProjectile_OnHit);
-        HitBox_SetAttackRaw(entity, 0x2020F0F0);
-        HitBox_SetBodyRaw(entity, 0x2020F0F0);
+        HitBox_SetAttackRaw(entity, HITBOX(-16, -16, 32, 32));
+        HitBox_SetBodyRaw(entity, HITBOX(-16, -16, 32, 32));
         entity->ext.rockArmorRock.speed = -0x2000 - (Entity_GetTargetDistance(entity) << 10);
         entity->posY.whole += -0x3A0000;
         if (entity->flipX)

@@ -114,8 +114,8 @@ extern struct EwramData_EntityData* RedSoul_CreateEntity(struct EwramData_Entity
 extern struct EwramData_EntityData* RedSoul_CreateTrailCopy(struct EwramData_EntityData *entity, u8 delay);
 extern void Entity_PlaceRelativeTo(struct EwramData_EntityData *entity, struct EwramData_EntityData *anchor, s32 offsetX, s32 offsetY);
 
-/* RedSoulHistoryTrail_Update. */
-struct Unk_0802A330 {
+/* RedSoulHistoryTrail_Update: one recorded position of the trail history. */
+struct RedSoulTrailPoint {
     s16 x;
     s16 y;
 };
@@ -145,7 +145,7 @@ static inline s32 NoRedSouls(struct EwramData *ew)
  */
 void RedSoulHistoryTrail_Update(struct EwramData_EntityData *entity)
 {
-    struct Unk_0802A330 *trail = (struct Unk_0802A330 *)&entity->ext;
+    struct RedSoulTrailPoint *trail = (struct RedSoulTrailPoint *)&entity->ext;
     struct EwramData *ew = gEwramData;
     struct EwramData_EntityData *owner = ew->playerState.activeRedSoulEntities[entity->stage];
     s32 i;
@@ -182,7 +182,7 @@ struct EwramData_EntityData *SkillGhost_CreateHistoryTrail(struct EwramData_Enti
     struct SpriteSheet *sprite = gEwramData->spriteSlots[*index].sheet;
     struct SpriteSheet *s = sprite;
     struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, RedSoulHistoryTrail_Update);
-    struct Unk_0802A330 *trail;
+    struct RedSoulTrailPoint *trail;
     s32 i;
 
     if (entity == NULL)
@@ -202,7 +202,7 @@ struct EwramData_EntityData *SkillGhost_CreateHistoryTrail(struct EwramData_Enti
         entity->flipX = facing;
     }
     entity->stage = owner->ext.redSoul.slot;
-    trail = (struct Unk_0802A330 *)&entity->ext;
+    trail = (struct RedSoulTrailPoint *)&entity->ext;
     for (i = 9; i != 0; i--)
     {
         trail[i].x = GetEntityRoomXPositionInteger(owner);
@@ -1455,7 +1455,7 @@ void SkillManEaterUse(struct EwramData_EntityData *entity)
  */
 void RedSoulHistoryTrail_UpdateUnhide(struct EwramData_EntityData *entity)
 {
-    struct Unk_0802A330 *trail = (struct Unk_0802A330 *)&entity->ext;
+    struct RedSoulTrailPoint *trail = (struct RedSoulTrailPoint *)&entity->ext;
     struct EwramData *ew = gEwramData;
     struct EwramData_EntityData *owner = ew->playerState.activeRedSoulEntities[entity->stage];
     s32 i;
@@ -1494,7 +1494,7 @@ struct EwramData_EntityData *RedSoul_CreateHistoryTrail(struct EwramData_EntityD
     struct SpriteSheet *tmp = gEwramData->spriteSlots[*index].sheet;
     struct SpriteSheet *sprite = tmp;
     struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, update);
-    struct Unk_0802A330 *trail;
+    struct RedSoulTrailPoint *trail;
 
     if (entity == NULL)
         return NULL;
@@ -1510,7 +1510,7 @@ struct EwramData_EntityData *RedSoul_CreateHistoryTrail(struct EwramData_EntityD
     }
     entity->flipX = owner->flipX;
     entity->stage = owner->ext.redSoul.slot;
-    trail = (struct Unk_0802A330 *)&entity->ext;
+    trail = (struct RedSoulTrailPoint *)&entity->ext;
     for (i = 9; i != 0; i--)
     {
         trail[i].x = GetEntityRoomXPositionInteger(owner);
@@ -1627,7 +1627,7 @@ void SkillHarpyUse(struct EwramData_EntityData *entity)
  */
 void SkillSlimeTrailUpdate(struct EwramData_EntityData *entity)
 {
-    struct Unk_0802A330 *trail = (struct Unk_0802A330 *)&entity->ext;
+    struct RedSoulTrailPoint *trail = (struct RedSoulTrailPoint *)&entity->ext;
     struct EwramData *ew = gEwramData;
     struct EwramData_EntityData *owner = ew->playerState.activeRedSoulEntities[entity->stage];
     s32 i;
@@ -1760,7 +1760,7 @@ void SkillSlimeMoveAndBounce(struct EwramData_EntityData *entity)
 /**
  * @brief 2CFC4 | Slime red soul: a bouncing blob (graphics set 33, animation 0,
  * layer 0xD) from the caster (0xC / -0x1A) with a SkillSlimeTrailUpdate trail,
- * box 0x0808FCFC in slot 5 (disabled), half size 4 x 4 (accelX.part16.integer /
+ * box HITBOX(-4, -4, 8, 8) in slot 5 (disabled), half size 4 x 4 (accelX.part16.integer /
  * accelY.part16.integer), Hit_SetTimerOverride(1, 15). Moves at speed hp = 3 px
  * along angle ENTITY_HALF_510 (0x1000 + random, mirrored) bouncing with
  * SkillSlimeMoveAndBounce for 256 frames, switching to animation 1 when 32

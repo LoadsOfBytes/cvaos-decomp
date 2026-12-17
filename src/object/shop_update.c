@@ -262,7 +262,7 @@ s32 Shop_Update(struct GameState *context)
 
 /**
  * @brief 5B42C | Object 0x20 create. Deleted unless (HP > 0 or stateFlags bit
- * 0x200000), unk_8E_7 clear and (Soma or STATE_ENDING_JULIUS); runs the
+ * 0x200000), eventScenesDisabled clear and (Soma or STATE_ENDING_JULIUS); runs the
  * create of its variant, then (unless deleteRequested is set) sets stateFlags bit
  * 0x200, stores itself in sceneController and releases the player input.
  */
@@ -273,7 +273,7 @@ void EventSceneControllerCreate(struct EwramData_EntityData *entity)
         EntityDelete(entity);
         return;
     }
-    if (gEwramData->gameState.unk_8E_7
+    if (gEwramData->gameState.eventScenesDisabled
         || (gEwramData->playerStatus.currentCharacter && !(gEwramData->gameState.stateFlags & STATE_ENDING_JULIUS)))
     {
         EntityDelete(entity);

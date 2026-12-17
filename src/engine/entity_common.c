@@ -1062,9 +1062,10 @@ void Effect_SpawnRandom(s32 x, s32 y, s32 width, s32 height, s32 layer)
 
 /**
  * @brief Spawn an Effect_UpdateParticle particle (common effect graphics,
- * animation 0, kind 3) at (x, y) with velocity on the given layer.
+ * animation 0: a small flame ember, 20 frames; palette 7, kind 3) at (x, y)
+ * with velocity on the given layer.
  */
-void Effect_SpawnParticleAnim0(s32 x, s32 y, s32 vx, s32 vy, s32 layer)
+void Effect_SpawnEmberParticle(s32 x, s32 y, s32 vx, s32 vy, s32 layer)
 {
     struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticle);
     s32 gfx;
@@ -1088,9 +1089,10 @@ void Effect_SpawnParticleAnim0(s32 x, s32 y, s32 vx, s32 vy, s32 layer)
 }
 
 /**
- * @brief As Effect_SpawnParticleAnim0 with random facing and animation 0x11.
+ * @brief As Effect_SpawnEmberParticle with random facing and animation 0x11
+ * (the same ember frames, shown 2 frames each: 10 frames).
  */
-void Effect_SpawnParticleAnim11(s32 x, s32 y, s32 vx, s32 vy, s32 layer)
+void Effect_SpawnShortEmberParticle(s32 x, s32 y, s32 vx, s32 vy, s32 layer)
 {
     struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticle);
     s32 gfx;
@@ -1307,10 +1309,11 @@ void Effect_SpawnFadingParticleCopy(s32 x, s32 y, s32 velX, s32 velY, s32 layer,
 }
 
 /**
- * @brief Spawn an Effect_UpdateParticle particle (animation 0xC) with
+ * @brief Spawn an Effect_UpdateParticle particle (animation 0xC: a thin ring
+ * expanding over 6 steps) with
  * velocity, layer, kind and palette.
  */
-void Effect_SpawnParticleAnim12(s32 x, s32 y, s32 velX, s32 velY, s32 spriteLayer, s32 flags, s32 palette)
+void Effect_SpawnRingParticle(s32 x, s32 y, s32 velX, s32 velY, s32 spriteLayer, s32 flags, s32 palette)
 {
     struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticle);
     s32 gfx;
@@ -1413,10 +1416,11 @@ void Effect_SpawnFallingPiece(s32 x, s32 y, s32 velX, s32 velY, s32 layer, s32 p
 }
 
 /**
- * @brief Spawn an Effect_UpdateParticle particle (animation 0xD, random
+ * @brief Spawn an Effect_UpdateParticle particle (animation 0xD: a spatter of
+ * droplets; red blood with paletteOffset 2, the value of all callers; random
  * facing, kind 3, palette 6 + n) with velocity on the given layer.
  */
-void Effect_SpawnParticleAnim13(s32 x, s32 y, s32 velX, s32 velY, s32 layer, s32 paletteOffset)
+void Effect_SpawnSpatterParticle(s32 x, s32 y, s32 velX, s32 velY, s32 layer, s32 paletteOffset)
 {
     struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateParticle);
     s32 gfx;

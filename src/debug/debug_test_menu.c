@@ -534,9 +534,13 @@ s32 DebugTestMenu_EnemyTest(void)
     return -1;
 }
 
-const u8 sDebugTestMenuGfx[] = {
-    0x02, 0x04, 0x02, 0x01, 0xA4, 0x42, 0x1F, 0x08, 0xA8, 0x52, 0x1F, 0x08, 0xAC, 0x62, 0x1F, 0x08, 
-    0xB0, 0x72, 0x1F, 0x08, 
+/* Copy of the frame list sJuliusFrameList (OBJTEST viewer). */
+const OBJ_GFX_FRAME_LIST(4) sDebugTestMenuGfx = {
+    .type = 2,
+    .frameCount = 4,
+    .slotsPerFrame = 2,
+    .loadCount = 1,
+    .frames = { sJuliusGfxFrame0, sJuliusGfxFrame1, sJuliusGfxFrame2, sJuliusGfxFrame3 },
 };
 
 /**
@@ -550,7 +554,7 @@ void DebugTestMenuObjTestViewer_Update(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
         case OBJ_STATE_INIT:
-            gfx = ObjGfx_LoadResource((u8 *)sDebugTestMenuGfx, 0);
+            gfx = ObjGfx_LoadResource((u8 *)&sDebugTestMenuGfx, 0);
             ObjPalette_LoadRange((u8 *)sJuliusEntityPalette, 0, 1, 0xA);
             Sprite_Attach(entity, (void *)sJuliusSpriteSheet, gfx, 0xA);
             entity->drawFunc = Sprite_DrawEntity;

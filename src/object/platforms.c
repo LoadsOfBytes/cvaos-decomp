@@ -17,6 +17,7 @@
 #include "obj_palette.h"
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
+#include "constants/game_flags.h"
 
 extern void *memcpy(void *dst, const void *src, unsigned long size);
 extern s32 Entity_MoveWithBoxCollision(struct EwramData_EntityData *, s32, s32, s32, s32, s32, s32);
@@ -283,7 +284,7 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
             e->deleteRequested = 1;
         break;
     case CHALLENGE_PLATFORM_SOLVED:
-        gEwramData->gameState.gameFlagsTail[1] |= 0x8000;
+        gEwramData->gameState.gameFlagsTail[GAME_FLAG_WORD(FLAG_INPUT_CHALLENGE_SOLVED) - 2] |= GAME_FLAG_BIT(FLAG_INPUT_CHALLENGE_SOLVED);
         e->subState++;
         break;
     case CHALLENGE_PLATFORM_DONE:

@@ -317,7 +317,7 @@ u8 sMapScreenExcludedCells[][2] = {
     }
 };
 
-static inline struct EwramData_EntityData* Get_unk_13110()
+static inline struct EwramData_EntityData* MapScreen_GetPlayer()
 {
     return gEwramData->playerState.player;
 }
@@ -363,8 +363,8 @@ void MapScreen_DrawMap(struct GameState *gameState)
     }
 
     DMA_FILL_32(3, 0, VRAM_BASE, 0x6000);
-    Map_DrawCompletion(gameState, gameState->unk_8D_6, 0x18, 1);
-    if (GetAreaFromMapPosition(GetEntityRoomXPositionInteger(Get_unk_13110()), GetEntityRoomYPositionInteger(Get_unk_13110())) == 11)
+    Map_DrawCompletion(gameState, gameState->mapVariant, 0x18, 1);
+    if (GetAreaFromMapPosition(GetEntityRoomXPositionInteger(MapScreen_GetPlayer()), GetEntityRoomYPositionInteger(MapScreen_GetPlayer())) == 11)
     {
         return;
     }
@@ -470,8 +470,8 @@ void MapScreen_UpdatePlayerMarker(struct GameState *gameState)
     s32 phase;
     s32 radius;
 
-    entity = Get_unk_13110();
-    if (GetAreaFromMapPosition(GetEntityRoomXPositionInteger(gEwramData->playerState.player), GetEntityRoomYPositionInteger(Get_unk_13110())) != AREA_REALM)
+    entity = MapScreen_GetPlayer();
+    if (GetAreaFromMapPosition(GetEntityRoomXPositionInteger(gEwramData->playerState.player), GetEntityRoomYPositionInteger(MapScreen_GetPlayer())) != AREA_REALM)
     {
         bossRush = gEwramData->gameState.bossRushMode != 0;
         if (!bossRush)
@@ -480,7 +480,7 @@ void MapScreen_UpdatePlayerMarker(struct GameState *gameState)
             markerY = ((gameState->roomMapYPos + (GetEntityRoomYPositionInteger(entity) >> 8) + 2) * 4) + 2;
             phase = gEwramData->frameCounter >> 2;
             radius = 0x10 - (phase & 0xF);
-            if ((gameState->unk_8D_6 == 1 && gameState->unk_8E_0) || (gameState->unk_8D_6 == 3 && !gameState->unk_8E_0))
+            if ((gameState->mapVariant == 1 && gameState->roomMapFlag) || (gameState->mapVariant == 3 && !gameState->roomMapFlag))
             {
                 gDisplayRegisters.bldY = 0;
             }

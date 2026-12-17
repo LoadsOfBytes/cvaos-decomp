@@ -1468,7 +1468,7 @@ void GolemSegment_Update(struct EwramData_EntityData *entity)
 }
 
 /* Throw a piece of debris from the owner at (x, y) with (vx, vy): it hurts
- * the player (box 0x0808FCFC = x -4, y -4, w 8, h 8) and can be destroyed
+ * the player (box HITBOX(-4, -4, 8, 8)) and can be destroyed
  * (GolemDebris_DamagePlayerOnContact / GolemDebris_OnKilled). */
 void Golem_ThrowDebris(struct EwramData_EntityData *owner, s32 x, s32 y, s32 vx, s32 vy)
 {

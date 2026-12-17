@@ -37,7 +37,7 @@ extern const s32 sHudMapTiles[3];
 extern const s32 sHudMapPalettes[3];
 extern const struct BestiaryUnusedWords sBestiaryUnusedWords;
 extern struct BgMapMetadata *const sPauseMenuBgMaps[];
-/* Cursor frames for the four entries unk_4FC..4FF (ButtonConfigMenu_DrawCursor). */
+/* Cursor frames indexed by the four ext.menu.pageButtons entries (ButtonConfigMenu_DrawCursor). */
 extern const u8 sButtonConfigCursorFrames[];
 extern const u16 sButtonConfigButtons[];
 extern const u8 sButtonConfigDefaultChoices[4];

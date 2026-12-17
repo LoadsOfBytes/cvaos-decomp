@@ -806,24 +806,24 @@ void Hud_DrawGaugeFrames(void)
     s32 tileX;
     s32 tileY;
     s32 palette = 0xD;
-    struct HudGaugeFrameBlock unk_080E0F74[2];
+    struct HudGaugeFrameBlock blocks[2];
 
-    memcpy(unk_080E0F74, sHudGaugeFrameBlocks, sizeof(unk_080E0F74));
+    memcpy(blocks, sHudGaugeFrameBlocks, sizeof(blocks));
 
     for (i = 0; i < 2; i++)
     {
-        x = unk_080E0F74[i].destinationX;
-        y = unk_080E0F74[i].destinationY;
-        tileX = unk_080E0F74[i].sourceTileX;
-        tileY = unk_080E0F74[i].sourceTileY;
-        for (j = 0; j < unk_080E0F74[i].height; j++, y++)
+        x = blocks[i].destinationX;
+        y = blocks[i].destinationY;
+        tileX = blocks[i].sourceTileX;
+        tileY = blocks[i].sourceTileY;
+        for (j = 0; j < blocks[i].height; j++, y++)
         {
-            for (k = 0; k < unk_080E0F74[i].width; k++, x++)
+            for (k = 0; k < blocks[i].width; k++, x++)
             {
                 *((u16*)(BG_SCREEN_ADDR(28)) + x + y * 0x20) = (0x200 + k + tileX + (tileY + j) * 0x10) | (palette << 12);
                 // VRAM_E000[var_1][var_0] = (0x200 + k + var_2 + (var_3 + j) * 0x10) | (palette << 12);
             }
-            x = unk_080E0F74[i].destinationX;
+            x = blocks[i].destinationX;
         }
     }
 }

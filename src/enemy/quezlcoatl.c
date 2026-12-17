@@ -382,7 +382,7 @@ void QuezlcoatlSegment_Update(struct EwramData_EntityData *entity)
 
 /**
  * @brief 78544 | Activate box slot 8 with QuezlcoatlSegment_DamagePlayerOnContact and set both boxes to
- * the bytes of 0x0808FCFC (x -4, y -4, w 8, h 8 - not a ROM address);
+ * HITBOX(-4, -4, 8, 8);
  * clear HIT_NO_ATTACK, set HIT_NO_DAMAGE.
  */
 void QuezlcoatlSegment_EnableHitBoxes(struct EwramData_EntityData *entity)

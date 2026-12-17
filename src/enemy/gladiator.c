@@ -736,8 +736,7 @@ void GladiatorShot_Update(struct EwramData_EntityData *entity)
 
 /* Create the follower of owner: graphics 081CC0AC / 08229104, animation 15,
  * hit callbacks GladiatorShotTip_DamagePlayerOnContact /
- * GladiatorShotTip_OnHit, box 0x0806FAFD (bytes x -3, y -6, w 6, h 8; not an
- * address), one priority level above the owner and placed eight pixels from
+ * GladiatorShotTip_OnHit, box HITBOX(-3, -6, 6, 8), one priority level above the owner and placed eight pixels from
  * it along the owner's angle. */
 void GladiatorShot_CreateTip(struct EwramData_EntityData *owner)
 {

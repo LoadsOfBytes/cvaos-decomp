@@ -10,9 +10,7 @@
  *   reaction 3, 2 = 80, else 55; 4 = solid for the player). Byte views, so
  *   the macros keep the original cast form;
  * - emitter (BaloreEmitter_Draw): 16.16 y step between its 8 drawn copies
- *   (outside the work area; the x step is ext.baloreEmitter.stepX);
- * - body: ext.balore.gfx read through the signed byte view of its slot
- *   (bytes[3]).
+ *   (outside the work area; the x step is ext.baloreEmitter.stepX).
  * The macros expand to member chains or to the ENTITY_* views of the common
  * block (structs/ewram.h) without added parentheses; use them with a plain
  * base expression.
@@ -20,6 +18,5 @@
 #define BALORE_HAND_ANIM(e) ((e)->enemyStatus.bytes[0])
 #define BALORE_HAND_HIT_FLAGS(e) ((e)->enemyStatus.bytes[1])
 #define BALORE_EMITTER_STEP_Y(e) ENTITY_WORD_510(e)
-#define BALORE_GFX_BYTE(e) e->ext.raw.unk_4F8.bytes[3]
 
 #endif /* BALORE_ENTITY_H */

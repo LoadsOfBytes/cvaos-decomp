@@ -1028,7 +1028,7 @@ void Manticore_SpawnShot(struct EwramData_EntityData *entity)
 /**
  * @brief Projectile: wait 16 frames, then (MANTICORE_SHOT_STATE_FALL) fall until off screen; in
  * MANTICORE_SHOT_STATE_BURST it falls emitting two random sparks per frame
- * (Effect_SpawnFadingParticle / Effect_SpawnParticleAnim0) and vanishes after a
+ * (Effect_SpawnFadingParticle / Effect_SpawnEmberParticle) and vanishes after a
  * few frames.
  */
 void ManticoreShot_Update(struct EwramData_EntityData *entity)
@@ -1063,7 +1063,7 @@ void ManticoreShot_Update(struct EwramData_EntityData *entity)
         vx = entity->flipX ? 0x30000 : -0x30000;
         vx += RandomNumberGenerator() % 0x30000 - 0x18000;
         vy = RandomNumberGenerator() % 0x30000 - 0x18000;
-        Effect_SpawnParticleAnim0(entity->posX.whole, entity->posY.whole, vx, vy, 10);
+        Effect_SpawnEmberParticle(entity->posX.whole, entity->posY.whole, vx, vy, 10);
         if (entity->timer++ > 1)
             entity->hidden = 1;
         if (entity->timer > 5)

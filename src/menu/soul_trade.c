@@ -329,8 +329,10 @@ u32 sSoulNameTextBases[] = {
     0xE3, 0x11B, 0x133
 };
 
-#define unk_25484_0_32(x) (((*(u32*)&gEwramData->soulTradePackets[x]) << 0x1E) >> 0x1E)
-#define unk_25484_0_8(x) (((*(u8*)&gEwramData->soulTradePackets[x])) & 3)
+/* Bit fields of struct SoulTradePacket read through explicit u32 / u8 loads (the
+ * field access compiles differently). */
+#define PACKET_OFFERED_KIND(x) (((*(u32*)&gEwramData->soulTradePackets[x]) << 0x1E) >> 0x1E)
+#define PACKET_OFFERED_KIND_BYTE(x) (((*(u8*)&gEwramData->soulTradePackets[x])) & 3)
 
 /**
  * @brief Print the names of the own and the partner offered souls when they
@@ -341,9 +343,9 @@ void SoulTrade_UpdateOfferNames(struct EwramData_EntityData *entity)
     s32 theirKind;
     s32 myKind;
 
-    if (unk_25484_0_8(0))
+    if (PACKET_OFFERED_KIND_BYTE(0))
     {
-        myKind = unk_25484_0_32(0);
+        myKind = PACKET_OFFERED_KIND(0);
         if ((entity->ext.soulTrade.ownKind != myKind) || (entity->ext.soulTrade.ownSoul != (&gEwramData->soulTradePackets[0])->soulIds[0]))
         {
             entity->ext.soulTrade.ownKind = myKind;
@@ -354,9 +356,9 @@ void SoulTrade_UpdateOfferNames(struct EwramData_EntityData *entity)
         }
     }
 
-    if (unk_25484_0_8(1))
+    if (PACKET_OFFERED_KIND_BYTE(1))
     {
-        theirKind = unk_25484_0_32(1);
+        theirKind = PACKET_OFFERED_KIND(1);
         if ((entity->ext.soulTrade.partnerKind != theirKind) || (entity->ext.soulTrade.partnerSoul != (&gEwramData->soulTradePackets[1])->soulIds[0]))
         {
             entity->ext.soulTrade.partnerKind = theirKind;
@@ -369,7 +371,7 @@ void SoulTrade_UpdateOfferNames(struct EwramData_EntityData *entity)
     }
     else if (entity->ext.soulTrade.partnerShown != 0)
     {
-        entity->ext.soulTrade.partnerShown = entity->ext.soulTrade.partnerKind = unk_25484_0_8(1);
+        entity->ext.soulTrade.partnerShown = entity->ext.soulTrade.partnerKind = PACKET_OFFERED_KIND_BYTE(1);
         Text8_SetRegion(0, 0x13, 0xE, 1);
         Text8_ClearRegion();
     }
@@ -681,8 +683,6 @@ s32 SoulTrade_HandleSoulListInput(struct EwramData_EntityData *entity)
     cursorY = (row * 8) + 0x24;
     ewram->entityData[3].posX.part16.integer = cursorX;
     ewram->entityData[3].posY.part16.integer = cursorY;
-    // gEwramData->unk_4E4[3].posX.part16.integer = 0x7C;
-    // gEwramData->unk_4E4[3].posY.part16.integer = (entity->ext.soulTrade.listRow * 8) + 0x24;
 
     if (gEwramData->inputData.repeatedInput & KEY_A)
     {
@@ -759,8 +759,9 @@ s32 SoulTrade_UpdateSelection(struct EwramData_EntityData *entity)
     return 0;
 }
 
-#define unk_25484_4_32(x) (((*(u32*)&gEwramData->soulTradePackets[x]) << 0x18) >> 0x1C)
-#define unk_25484_2_32(x) (((*(u32*)&gEwramData->soulTradePackets[x]) << 0x1C) >> 0x1E)
+/* As above: handshakeFlags and acknowledgedSoulKind through a u32 load. */
+#define PACKET_HANDSHAKE_FLAGS(x) (((*(u32*)&gEwramData->soulTradePackets[x]) << 0x18) >> 0x1C)
+#define PACKET_ACKNOWLEDGED_KIND(x) (((*(u32*)&gEwramData->soulTradePackets[x]) << 0x1C) >> 0x1E)
 
 static inline void SoulTrade_ExchangeStatusInline(u8 status)
 {
@@ -1243,7 +1244,7 @@ s32 GameModeSoulTradeMenu(void)
                 {
                     SoulTrade_UpdateOfferNames(trade);
                 }
-                peerFlags = unk_25484_4_32(1);
+                peerFlags = PACKET_HANDSHAKE_FLAGS(1);
                 peerDone = 1;
                 peerDone &= peerFlags;
                 if (peerDone)
@@ -1312,15 +1313,15 @@ s32 GameModeSoulTradeMenu(void)
 
                 if (status == 1)
                 {
-                    { register u32 x_ asm("r0") = unk_25484_4_32(1); peerReady = x_ & status; } /* FAKEMATCH: pinned register (copy before the AND keeps this tail from cross-jumping with case 6) */
+                    { register u32 x_ asm("r0") = PACKET_HANDSHAKE_FLAGS(1); peerReady = x_ & status; } /* FAKEMATCH: pinned register (copy before the AND keeps this tail from cross-jumping with case 6) */
                     // var_4 = var_4 & 1;
-                    // temp_r1_10 = unk_25484_4_32(1);
+                    // temp_r1_10 = PACKET_HANDSHAKE_FLAGS(1);
                     if (!peerReady)
                     {
                         gEwramData->gameModeUpdateStage = 0x14;
                         gEwramData->gameModeSubStage = peerReady;
                     }
-                    else if ((trade->ext.soulTrade.listKind + 1) != unk_25484_2_32(1))
+                    else if ((trade->ext.soulTrade.listKind + 1) != PACKET_ACKNOWLEDGED_KIND(1))
                     {
     
                     }
@@ -1330,7 +1331,7 @@ s32 GameModeSoulTradeMenu(void)
                     }
                     else if (MultiSioSyncGetId() == 1)
                     {
-                        peerFlagsB = unk_25484_4_32(1);
+                        peerFlagsB = PACKET_HANDSHAKE_FLAGS(1);
                         peerConfirmed = 4;
                         peerConfirmed &= peerFlagsB;
                         if (peerConfirmed)

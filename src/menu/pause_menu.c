@@ -238,7 +238,7 @@ void PauseMenu_DrawStatusPage(struct GameState *gameState)
     Menu_DrawCurrentStats(0xE, 5);
     Menu_DrawAttackDefense(0x18, 5);
     Menu_DrawPlayTime(0x1C, 8, 3, gEwramData->gameState.inGameTimer);
-    value = Map_GetCompletionTenths(gameState, gameState->unk_8D_6);
+    value = Map_GetCompletionTenths(gameState, gameState->mapVariant);
     HudMap_PrintNumber(0x17, 9, Div(value, 10), 3, 3, 0);
     HudMap_PrintNumber(0x19, 9, Mod(value, 10), 1, 3, 1);
     HudMap_PrintNumber(0x1A, 0xA, stats->currentGold, 6, 6, 0);

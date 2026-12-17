@@ -2373,7 +2373,7 @@ struct ChaosShotGfx { s32 tiles; s32 unused; s32 palette; };
 /* Create a shot, selecting its frame and flips from 13 angle sectors. */
 void Chaos2_SpawnShot(struct EwramData_EntityData *parent, s32 dx, s32 dy, s32 angle)
 {
-    u32 collision = 0x0808FCFC;
+    u32 collision = HITBOX(-4, -4, 8, 8);
     struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Chaos2Shot_Update);
     struct ChaosAngleFrames frames = sChaos2ShotAngleFrames;
     struct ChaosShotGfx *gfx = (struct ChaosShotGfx *)parent->ext.chaos.data.ptr;
@@ -3303,7 +3303,7 @@ void Chaos2SnakeSegment_Update(struct EwramData_EntityData *seg)
 
 /**
  * @brief A657C | Activate box slot 8 with Chaos2SnakeSegment_DamagePlayerOnContact and set both boxes to
- * the bytes of 0x0808FCFC (x -4, y -4, w 8, h 8 - not a ROM address);
+ * HITBOX(-4, -4, 8, 8);
  * clear HIT_NO_ATTACK, set HIT_NO_DAMAGE.
  */
 void Chaos2SnakeSegment_EnableHitBoxes(struct EwramData_EntityData *entity)
@@ -3327,7 +3327,7 @@ struct ChaosChildGfx { s32 tiles; s32 unused; s32 palette; };
 void Chaos2SnakeHead_FireShot(struct EwramData_EntityData *parent, s32 angle)
 {
     /* Packed box: x=-4, y=-4, width=8, height=8. */
-    u32 collision = 0x0808FCFC;
+    u32 collision = HITBOX(-4, -4, 8, 8);
     struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Chaos2SnakeShot_Update);
     struct ChaosChildGfx *gfx = (struct ChaosChildGfx *)parent->ext.chaosChild.link->ext.chaos.data.ptr;
     angle -= 0x1300;

@@ -469,7 +469,7 @@ void RollerVariant1_Update(struct EwramData_EntityData *entity)
             length = -length;
         x = Q16_TO_INT(length) * Cos(entity->ext.roller.angle);
         y = Sin(entity->ext.roller.angle) * Q16_TO_INT(length);
-        HitBox_SetBodyRaw(entity, ((Q16_TO_INT(x) - 8) & 0xFF) + ((Q16_TO_INT(y) & 0xFF) << 8) + 0x14140000);
+        HitBox_SetBodyRaw(entity, ((Q16_TO_INT(x) - 8) & 0xFF) + ((Q16_TO_INT(y) & 0xFF) << 8) + HITBOX(0, 0, 20, 20));
     }
 }
 

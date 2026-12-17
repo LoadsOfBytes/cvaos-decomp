@@ -10,7 +10,7 @@
 
 struct FourBoxes { u32 box[4]; };
 
-/* Object 0x31 per variant (spawnParam0): start x, start y, animation, unk_4F8. */
+/* Object 0x31 per variant (spawnParam0): start x, start y, animation, ext.juliusArenaDebris.delay. */
 struct JuliusArenaDebrisWords {
     s32 v[4];
 };
@@ -50,7 +50,7 @@ struct BreakableBlockVariant {
     u8 collisionWidth;
     u8 collisionHeight;
     u8 spriteLayer; // layer (spriteLayer)
-    u8 collisionMode; // mode (unk_4F8)
+    u8 collisionMode; // ext.breakableBlock.kind / ext.crumblingWall.collisionMode
     u16 unused; /* never read by the code */
 };
 

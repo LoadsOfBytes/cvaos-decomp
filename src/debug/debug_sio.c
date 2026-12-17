@@ -123,7 +123,7 @@ s32 DebugSioTest_Run(s32 testIndex)
     return done;
 }
 
-struct Unk_08037F60 {
+struct DebugSioInputPacket {
     u16 playerHeldInput;
     u16 playerNewInput;
 };
@@ -134,8 +134,8 @@ struct Unk_08037F60 {
  */
 s32 DebugSioTest0_Update(struct DebugSioTestState *test)
 {
-    struct Unk_08037F60 sent;
-    struct Unk_08037F60 received;
+    struct DebugSioInputPacket sent;
+    struct DebugSioInputPacket received;
     s32 running;
     u32 connected;
 

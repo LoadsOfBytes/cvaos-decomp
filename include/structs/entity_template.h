@@ -28,7 +28,7 @@ struct EntityTemplate {
     u16 flags_1C; // weak attack attributes (bestiary icons); 0x400 also tested by the hit code
     s16 previewOffsetX; // added to X by BestiaryMenu_SpawnEnemyPreview
     s16 previewOffsetY; // added to preview Y; zero also gates Enemy_PreUpdate above-screen hiding
-    s16 unk_22;
+    s16 unused_22; /* 0 in all entries; not read */
 };
 
 extern const struct EntityTemplate sEnemyData[];

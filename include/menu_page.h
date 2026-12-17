@@ -5,10 +5,10 @@
  * Work slots of a pause-menu page entity (ext.menuPage / ext.menuList /
  * ext.menuListU in entity_work.h: count/cursor/top/item at 0x4F8-0x4FB). MenuPage_Reset clears category and these four bytes;
  * MenuPage_SetMode stores the initial cursor/mode and clears top.
- * - category (unk_4F7): soul menu list category (SoulMenu_CountList/DrawList);
- * - count (unk_4F8): entries on the page; cursor (unk_4F9): selected entry,
- *   wraps at count; top (unk_4FA): first visible entry / scroll; item
- *   (unk_4FB): number of listed items (ItemMenu/SoulMenu_CountList).
+ * - category (0x4F7): soul menu list category (SoulMenu_CountList/DrawList);
+ * - count (0x4F8): entries on the page; cursor (0x4F9): selected entry,
+ *   wraps at count; top (0x4FA): first visible entry / scroll; item
+ *   (0x4FB): number of listed items (ItemMenu/SoulMenu_CountList).
  * Expansion is token-identical (no added parentheses); plain identifiers only.
  */
 

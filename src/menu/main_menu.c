@@ -414,7 +414,7 @@ void MainMenu_DrawSlotList(struct EwramData_EntityData *entity)
  */
 void MainMenu_DrawCopySlotList(struct EwramData_EntityData *entity)
 {
-    struct SaveHeader unk_20_0;
+    struct SaveHeader savedHeader;
     struct SaveHeader *header;
     s32 bob;
     u32 phase;
@@ -474,7 +474,7 @@ void MainMenu_DrawCopySlotList(struct EwramData_EntityData *entity)
     SaveMenu_AttachLanguageSprite(entity, 1);
     for (i = 0; i <= 2; i += 1)
     {
-        unk_20_0 = *header;
+        savedHeader = *header;
         SaveData_ReadSlotHeader(i * 2, 0);
         if (SaveSummary_GetLinkedSlot(header) != 0)
         {
@@ -487,7 +487,7 @@ void MainMenu_DrawCopySlotList(struct EwramData_EntityData *entity)
         entity->posX.part16.integer = i * 0x20 + 0x88;
         entity->posY.part16.integer = 8;
         Sprite_Draw(entity);
-        *header = unk_20_0;
+        *header = savedHeader;
     }
 
     header++;

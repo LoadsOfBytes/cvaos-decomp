@@ -764,7 +764,7 @@ struct BaelWork {
 
 /* Work slots shared by the multi-part ("joint") enemies Golem, GreatArmor,
  * Devil, CreakingSkull, Stolas and BigGolem. The owner keeps its parts in
- * unk_500 (GolemPart/EntityJointPart arrays) and selects a pose: the index
+ * ext.joint.parts (GolemPart/EntityJointPart arrays) and selects a pose: the index
  * into its s<Owner>PartPoses / s<Owner>PartAngles tables (read by
  * <Owner>_UpdatePart / _InterpolateJoint and the create functions). Each
  * part entity stores the index of the owner part it follows and the part it
@@ -782,7 +782,7 @@ struct JointWork {
 
 /* Work slots shared by the multi-part ("joint") enemies Golem, GreatArmor,
  * Devil, CreakingSkull, Stolas and BigGolem. The owner keeps its parts in
- * unk_500 (GolemPart/EntityJointPart arrays) and selects a pose: the index
+ * ext.joint.parts (GolemPart/EntityJointPart arrays) and selects a pose: the index
  * into its s<Owner>PartPoses / s<Owner>PartAngles tables (read by
  * <Owner>_UpdatePart / _InterpolateJoint and the create functions). Each
  * part entity stores the index of the owner part it follows and the part it
@@ -1384,7 +1384,7 @@ struct WerejaguarEffectWork {
 };
 
 /* Big Golem parts (BigGolemPart_Update; joint slots in joint_entity.h): the
- * owner (whose unk_500.bigGolemParts holds the joint array) and, once the
+ * owner (whose ext.bigGolem.parts holds the joint array) and, once the
  * golem is dead, the falling piece's spin, affine angle and floor y.
  */
 struct BigGolemPartWork {
@@ -2542,7 +2542,7 @@ struct GrahamSpiralWork {
     /* 0x500 */ s16 rotation;
     /* 0x502 */ s16 rotationSpeed;
     /* 0x504 */ s32 scale;
-    /* 0x508 */ s32 radius;
+    /* 0x508 */ union EntityPosY radius; /* 16.16 */
     /* 0x50C */ s32 angle;
 };
 
@@ -3201,7 +3201,7 @@ struct SavePointLightWork {
     /* 0x4F4 */ u8 pad_4F4[0x504 - 0x4F4];
     /* 0x504 */ u8 index;
     /* 0x505 */ u8 pad_505[0x508 - 0x505];
-    /* 0x508 */ s32 radius;
+    /* 0x508 */ union EntityPosY radius; /* 16.16 */
     /* 0x50C */ s32 phase;
 };
 
@@ -3683,12 +3683,11 @@ struct JuliusArenaDebrisWork {
 };
 
 /* Object 0x35 (floor switch, FloorSwitchGate_*): 16.16 home position (its integer
- * halves are also read directly, OBJECT35_HOME_PIXEL_X / _Y), frames the
- * player has stood on it, and the pressed flag (drawn 0x30 px lower).
+ * halves are also read directly), frames the player has stood on it, and the pressed flag (drawn 0x30 px lower).
  */
 struct FloorSwitchGateWork {
-    /* 0x4F4 */ s32 homeX;
-    /* 0x4F8 */ s32 homeY;
+    /* 0x4F4 */ union EntityPosY homeX; /* 16.16; EntityPosY for its signed integer half */
+    /* 0x4F8 */ union EntityPosY homeY;
     /* 0x4FC */ u32 standFrames;
     /* 0x500 */ s32 pressed;
 };

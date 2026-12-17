@@ -28,6 +28,7 @@
 #include "constants/hit_flags.h"
 #include "constants/player_states.h"
 #include "constants/entity_states.h"
+#include "constants/game_flags.h"
 #include "sprite_slot.h"
 
 
@@ -363,7 +364,7 @@ void Soma_HandleBlueSoulInput(struct EwramData_EntityData *entity)
 
     if (ew->playerState.actionLockFlags & ACTION_LOCK_BLUE_SOUL)
         return;
-    if ((ew->gameState.gameFlagsTail[0] & 0x200000) && ew->playerStatus.equippedBlueSoul > 3)
+    if ((ew->gameState.gameFlagsTail[GAME_FLAG_WORD(FLAG_NAME_NOSOUL) - 2] & GAME_FLAG_BIT(FLAG_NAME_NOSOUL)) && ew->playerStatus.equippedBlueSoul > 3)
         return;
     active = ew->playerState.activeBlueSoulEntities[0];
     if (active != NULL)
@@ -2597,7 +2598,7 @@ void SkillAlastorUse(struct EwramData_EntityData *entity)
         u16 dy = Q16_TO_INT(Sin((s16)a) << 4);
         if (entity->flipX)
             dx = -dx;
-        HitBox_SetAttackRaw(entity, ((((s16)dx - 10) & 0xFF) + ((((s16)dy - 10) & 0xFF) << 8)) + 0x14140000);
+        HitBox_SetAttackRaw(entity, ((((s16)dx - 10) & 0xFF) + ((((s16)dy - 10) & 0xFF) << 8)) + HITBOX(0, 0, 20, 20));
     }
     ObjAffine_Set(SKILL_ALASTOR_ANGLE(entity), entity->ext.skillAlastor.scale, entity->ext.skillAlastor.scale, entity->flipX, 0, entity->affineIndex);
 }
@@ -2854,7 +2855,7 @@ void PersephoneSoul_OnHit(struct EwramData_EntityData *entity, struct EwramData_
 /**
  * @brief 31F3C | Create the entity of the equipped yellow soul (slot 0x11,
  * linked to param_0) unless one exists, ACTION_LOCK_YELLOW_SOUL is set, or the
- * flag gameFlagsTail[0] bit 21 is set and the soul is > 2.
+ * flag FLAG_NAME_NOSOUL is set and the soul is > 2.
  */
 /* The original used these as inline functions; YellowSoul_GetInfo, YellowSoul_Stop
  * and YellowSoul_GetEquippedInfo are their out-of-line copies. */
@@ -2888,7 +2889,7 @@ void YellowSoul_CreateEquippedEntity(struct EwramData_EntityData *entity)
 
     if (gEwramData->playerState.actionLockFlags & ACTION_LOCK_YELLOW_SOUL)
         return;
-    if ((gEwramData->gameState.gameFlagsTail[0] & 0x200000) && gEwramData->playerStatus.equippedYellowSoul > 2)
+    if ((gEwramData->gameState.gameFlagsTail[GAME_FLAG_WORD(FLAG_NAME_NOSOUL) - 2] & GAME_FLAG_BIT(FLAG_NAME_NOSOUL)) && gEwramData->playerStatus.equippedYellowSoul > 2)
         return;
     if (yellowSoul->updateFunc == NULL || gEwramData->playerState.activeYellowSoulEntity != NULL)
         return;
@@ -2912,7 +2913,7 @@ void YellowSoul_Restart(u8 soul, s32 force)
         return;
     if (gEwramData->playerState.actionLockFlags & ACTION_LOCK_YELLOW_SOUL)
         return;
-    if ((gEwramData->gameState.gameFlagsTail[0] & 0x200000) && gEwramData->playerStatus.equippedYellowSoul > 2)
+    if ((gEwramData->gameState.gameFlagsTail[GAME_FLAG_WORD(FLAG_NAME_NOSOUL) - 2] & GAME_FLAG_BIT(FLAG_NAME_NOSOUL)) && gEwramData->playerStatus.equippedYellowSoul > 2)
         return;
     if (force == 0 && yellowSoul->allowUnforcedRestart == 0)
         return;

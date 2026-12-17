@@ -495,8 +495,6 @@ s32 EventSceneJuliusModeEnding_Update(struct EwramData_EntityData *entity)
     return ret;
 }
 
-/* EventSceneJuliusKeepsPromise_SpawnBlockDebris..sub_0805C49B. */
-
 /* Enter state s of entity (state) with both sub-states cleared. */
 #define SET_STATE(e, s)                     \
     {                                       \

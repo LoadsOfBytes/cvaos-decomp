@@ -3411,7 +3411,155 @@ sIntroCutsceneGfx4: @ 0x08160498
 
     .global sBossRushResultGfx
 sBossRushResultGfx: @ 0x081604A0
-    .incbin "cvaos_us_baserom.gba", 0x1604A0, 0x61154
+    .incbin "cvaos_us_baserom.gba", 0x1604A0, 0x8
+
+    .global sSomaGfxFrame00
+sSomaGfxFrame00: @ 0x081604A8
+    .incbin "cvaos_us_baserom.gba", 0x1604A8, 0x2004
+
+    .global sSomaGfxFrame01
+sSomaGfxFrame01: @ 0x081624AC
+    .incbin "cvaos_us_baserom.gba", 0x1624AC, 0x2004
+
+    .global sSomaGfxFrame02
+sSomaGfxFrame02: @ 0x081644B0
+    .incbin "cvaos_us_baserom.gba", 0x1644B0, 0x2004
+
+    .global sSomaGfxFrame03
+sSomaGfxFrame03: @ 0x081664B4
+    .incbin "cvaos_us_baserom.gba", 0x1664B4, 0x2004
+
+    .global sSomaGfxFrame04
+sSomaGfxFrame04: @ 0x081684B8
+    .incbin "cvaos_us_baserom.gba", 0x1684B8, 0x2004
+
+    .global sSomaGfxFrame05
+sSomaGfxFrame05: @ 0x0816A4BC
+    .incbin "cvaos_us_baserom.gba", 0x16A4BC, 0x2004
+
+    .global sSomaGfxFrame06
+sSomaGfxFrame06: @ 0x0816C4C0
+    .incbin "cvaos_us_baserom.gba", 0x16C4C0, 0x2004
+
+    .global sSomaGfxFrame07
+sSomaGfxFrame07: @ 0x0816E4C4
+    .incbin "cvaos_us_baserom.gba", 0x16E4C4, 0x2004
+
+    .global sSomaGfxFrame08
+sSomaGfxFrame08: @ 0x081704C8
+    .incbin "cvaos_us_baserom.gba", 0x1704C8, 0x2004
+
+    .global sSomaGfxFrame09
+sSomaGfxFrame09: @ 0x081724CC
+    .incbin "cvaos_us_baserom.gba", 0x1724CC, 0x2004
+
+    .global sSomaGfxFrame10
+sSomaGfxFrame10: @ 0x081744D0
+    .incbin "cvaos_us_baserom.gba", 0x1744D0, 0x2004
+
+    .global sSomaGfxFrame11
+sSomaGfxFrame11: @ 0x081764D4
+    .incbin "cvaos_us_baserom.gba", 0x1764D4, 0x2004
+
+    .global sSomaGfxFrame12
+sSomaGfxFrame12: @ 0x081784D8
+    .incbin "cvaos_us_baserom.gba", 0x1784D8, 0x2004
+
+    .global sSomaGfxFrame13
+sSomaGfxFrame13: @ 0x0817A4DC
+    .incbin "cvaos_us_baserom.gba", 0x17A4DC, 0x2004
+
+    .global sSomaGfxFrame14
+sSomaGfxFrame14: @ 0x0817C4E0
+    .incbin "cvaos_us_baserom.gba", 0x17C4E0, 0x2004
+
+    .global sSomaGfxFrame15
+sSomaGfxFrame15: @ 0x0817E4E4
+    .incbin "cvaos_us_baserom.gba", 0x17E4E4, 0x2004
+
+    .global sSomaGfxFrame16
+sSomaGfxFrame16: @ 0x081804E8
+    .incbin "cvaos_us_baserom.gba", 0x1804E8, 0x2004
+
+    .global sSomaGfxFrame17
+sSomaGfxFrame17: @ 0x081824EC
+    .incbin "cvaos_us_baserom.gba", 0x1824EC, 0x2004
+
+    .global sSomaGfxFrame18
+sSomaGfxFrame18: @ 0x081844F0
+    .incbin "cvaos_us_baserom.gba", 0x1844F0, 0x2004
+
+    .global sSomaGfxFrame19
+sSomaGfxFrame19: @ 0x081864F4
+    .incbin "cvaos_us_baserom.gba", 0x1864F4, 0x2004
+
+    .global sSomaGfxFrame20
+sSomaGfxFrame20: @ 0x081884F8
+    .incbin "cvaos_us_baserom.gba", 0x1884F8, 0x2004
+
+    .global sSomaGfxFrame21
+sSomaGfxFrame21: @ 0x0818A4FC
+    .incbin "cvaos_us_baserom.gba", 0x18A4FC, 0x2004
+
+    .global sSomaGfxFrame22
+sSomaGfxFrame22: @ 0x0818C500
+    .incbin "cvaos_us_baserom.gba", 0x18C500, 0x2004
+
+    .global sSomaGfxFrame23
+sSomaGfxFrame23: @ 0x0818E504
+    .incbin "cvaos_us_baserom.gba", 0x18E504, 0x2004
+
+    .global sSomaGfxFrame24
+sSomaGfxFrame24: @ 0x08190508
+    .incbin "cvaos_us_baserom.gba", 0x190508, 0x2004
+
+    .global sSomaGfxFrame25
+sSomaGfxFrame25: @ 0x0819250C
+    .incbin "cvaos_us_baserom.gba", 0x19250C, 0x2004
+
+    .global sSomaGfxFrame26
+sSomaGfxFrame26: @ 0x08194510
+    .incbin "cvaos_us_baserom.gba", 0x194510, 0x2004
+
+    .global sSomaGfxFrame27
+sSomaGfxFrame27: @ 0x08196514
+    .incbin "cvaos_us_baserom.gba", 0x196514, 0x2004
+
+    .global sSomaGfxFrame28
+sSomaGfxFrame28: @ 0x08198518
+    .incbin "cvaos_us_baserom.gba", 0x198518, 0x2004
+
+    .global sSomaGfxFrame29
+sSomaGfxFrame29: @ 0x0819A51C
+    .incbin "cvaos_us_baserom.gba", 0x19A51C, 0x2004
+
+    .global sSomaGfxFrame30
+sSomaGfxFrame30: @ 0x0819C520
+    .incbin "cvaos_us_baserom.gba", 0x19C520, 0x2004
+
+    .global sSomaGfxFrame31
+sSomaGfxFrame31: @ 0x0819E524
+    .incbin "cvaos_us_baserom.gba", 0x19E524, 0x2004
+
+    .global sSomaGfxFrame32
+sSomaGfxFrame32: @ 0x081A0528
+    .incbin "cvaos_us_baserom.gba", 0x1A0528, 0x2004
+
+    .global sSomaGfxFrame33
+sSomaGfxFrame33: @ 0x081A252C
+    .incbin "cvaos_us_baserom.gba", 0x1A252C, 0x2004
+
+    .global sSomaGfxFrame34
+sSomaGfxFrame34: @ 0x081A4530
+    .incbin "cvaos_us_baserom.gba", 0x1A4530, 0x2004
+
+    .global sSomaGfxFrame35
+sSomaGfxFrame35: @ 0x081A6534
+    .incbin "cvaos_us_baserom.gba", 0x1A6534, 0x2004
+
+    .global sSomaGfxFrame36
+sSomaGfxFrame36: @ 0x081A8538
+    .incbin "cvaos_us_baserom.gba", 0x1A8538, 0x190BC
 
     .global sCommonObjectGfx
 sCommonObjectGfx: @ 0x081C15F4
@@ -3895,7 +4043,23 @@ sAlastorGfx: @ 0x081F4294
 
     .global sMandragoraGfx
 sMandragoraGfx: @ 0x081F429C
-    .incbin "cvaos_us_baserom.gba", 0x1F429C, 0x4018
+    .incbin "cvaos_us_baserom.gba", 0x1F429C, 0x8
+
+    .global sJuliusGfxFrame0
+sJuliusGfxFrame0: @ 0x081F42A4
+    .incbin "cvaos_us_baserom.gba", 0x1F42A4, 0x1004
+
+    .global sJuliusGfxFrame1
+sJuliusGfxFrame1: @ 0x081F52A8
+    .incbin "cvaos_us_baserom.gba", 0x1F52A8, 0x1004
+
+    .global sJuliusGfxFrame2
+sJuliusGfxFrame2: @ 0x081F62AC
+    .incbin "cvaos_us_baserom.gba", 0x1F62AC, 0x1004
+
+    .global sJuliusGfxFrame3
+sJuliusGfxFrame3: @ 0x081F72B0
+    .incbin "cvaos_us_baserom.gba", 0x1F72B0, 0x1004
 
     .global sBelmontWeaponGfx
 sBelmontWeaponGfx: @ 0x081F82B4

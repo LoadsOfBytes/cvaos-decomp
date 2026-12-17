@@ -32,10 +32,8 @@ void JuliusAxeProjectile_Update(struct EwramData_EntityData *entity);
 void JuliusAxe_Update(struct EwramData_EntityData *entity);
 void JuliusGrandCross_Update(struct EwramData_EntityData *entity);
 
-struct Unk_080E1ED8 {
-    u8 pad_0[0x10 - 0x0];
-};
-extern struct Unk_080E1ED8* Julius_GetSubweaponInfo(u8 subweapon);
+struct RedSoulInfo;
+extern const struct RedSoulInfo *Julius_GetSubweaponInfo(u8 subweapon);
 
 void JuliusOverlay_AttachSprite(struct EwramData_EntityData *entity, s32 altPalette);
 void Whip_UpdateChainHitSegment(struct EwramData_EntityData *entity);

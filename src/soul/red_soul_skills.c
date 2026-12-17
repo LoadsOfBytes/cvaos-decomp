@@ -728,7 +728,7 @@ void SkillWingedSkeletonUse(struct EwramData_EntityData *entity)
  * param set graphics set 7, frame 4/5 and accelX 0x800) chosen at random
  * together with its song (sSkillSirenNotes), placed at the caster (8 / -0x1A),
  * flying at 1 px per frame with a sine wave in velY (phase phase random, +=
- * 0x400), box 0x0808FCFC in slot 5 with SoulAttack_MarkHit on hit; with param
+ * 0x400), box HITBOX(-4, -4, 8, 8) in slot 5 with SoulAttack_MarkHit on hit; with param
  * set it also gives RedSoul_CreateTrailCopy(7) / (3) objMode = 1. Ends on hit
  * or off screen.
  */
@@ -1413,7 +1413,7 @@ void SkillLightningDollUse(struct EwramData_EntityData *entity)
         if (entity->animStep <= 3 && (parent->ext.player.actionFlags & PLAYER_ACTION_RED_SOUL))
             Entity_PlaceRelativeToWide(entity, parent, 0x10, -0x1C);
         entity->flipX = entity->stage;
-        HitBox_SetAttackRaw(entity, (entity->timer << 16) + 0x2000F000);
+        HitBox_SetAttackRaw(entity, (entity->timer << 16) + HITBOX(0, -16, 0, 32));
         if (entity->subState == 0 && entity->animStep == 8)
         {
             ObjPalette_LoadRange(sSkillLightningDollPalette, 1, 1, 2);
@@ -1648,17 +1648,17 @@ void SkillKillerFishUse(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-/* SkillNeedlesDraw. */
-struct Unk_08028018 {
+/* SkillNeedlesDraw: polar position of one drawn copy. */
+struct SkillNeedlesCopy {
     s16 radius;
     s16 angle;
 };
 
 /* Four (radius 8.8, angle) pairs at entity offset 0x20 (0x504..basePalette);
  * addressed from the start of ext + 0x10 like the original. */
-struct Unk_08028018_Block {
+struct SkillNeedlesCopyView {
     u8 pad_0[0x10];
-    struct Unk_08028018 parts[4];
+    struct SkillNeedlesCopy parts[4];
 };
 
 /**
@@ -1671,7 +1671,7 @@ void SkillNeedlesDraw(struct EwramData_EntityData *entity)
 {
     s32 x, y;
     s32 i;
-    struct Unk_08028018_Block *block;
+    struct SkillNeedlesCopyView *block;
 
     if (entity->ext.skillNeedles.spread == 0)
     {
@@ -1680,7 +1680,7 @@ void SkillNeedlesDraw(struct EwramData_EntityData *entity)
     }
     x = entity->posX.whole;
     y = entity->posY.whole;
-    block = (struct Unk_08028018_Block *)&entity->ext;
+    block = (struct SkillNeedlesCopyView *)&entity->ext;
     for (i = 0; i <= 3; i++)
     {
         if ((entity->timer & 1) != (i & 1))
@@ -1709,7 +1709,7 @@ void SkillNeedlesDraw(struct EwramData_EntityData *entity)
 void SkillNeedlesUse(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
-    struct Unk_08028018_Block *block;
+    struct SkillNeedlesCopyView *block;
     s32 i;
     s32 angle;
 
@@ -1740,7 +1740,7 @@ void SkillNeedlesUse(struct EwramData_EntityData *entity)
         entity->velY.whole = -0x10000 - (RandomNumberGenerator() & 0x7FFF);
         entity->accelY.whole = Q16(0.125);
         Effect_SpawnShared(entity->posX.whole, entity->posY.whole, 0xF, 7);
-        block = (struct Unk_08028018_Block *)&entity->ext;
+        block = (struct SkillNeedlesCopyView *)&entity->ext;
         for (i = 0, angle = 0; i <= 3; i++)
         {
             block->parts[i].radius = 0;
@@ -1753,7 +1753,7 @@ void SkillNeedlesUse(struct EwramData_EntityData *entity)
         break;
     case NEEDLES_SKILL_STATE_BURST:
         EntityAccelerateAndMoveY(entity, 0x80000);
-        block = (struct Unk_08028018_Block *)&entity->ext;
+        block = (struct SkillNeedlesCopyView *)&entity->ext;
         for (i = 0; i <= 3; i++)
             block->parts[i].radius += entity->timer << 5;
         if (entity->timer != 0)
@@ -2467,7 +2467,7 @@ void SkillCockatriceUse(struct EwramData_EntityData *entity)
         entity->accelY.whole = Sin(SKILL_COCKATRICE_ANGLE(entity)) << 5;
         bx = Q16_TO_INT(entity->accelX.whole) * (entity->timer & 7);
         by = Q16_TO_INT(entity->accelY.whole) * (entity->timer & 7);
-        HitBox_SetAttackRaw(entity, (((s16)bx - 8) & 0xFF) + ((((s16)by - 8) & 0xFF) << 8) + 0x10100000);
+        HitBox_SetAttackRaw(entity, (((s16)bx - 8) & 0xFF) + ((((s16)by - 8) & 0xFF) << 8) + HITBOX(0, 0, 16, 16));
         if (entity->timer != 0)
         {
             entity->timer--;

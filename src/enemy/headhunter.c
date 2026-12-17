@@ -1992,7 +1992,7 @@ void HeadhunterFallingPart_Update(struct EwramData_EntityData *entity)
             s32 y = entity->posY.whole + (RandomNumberGenerator() & 0x7FFFF) - 0x40000;
             s32 vx = (RandomNumberGenerator() & 0x1FFFF) - 0x10000;
             s32 vy = (RandomNumberGenerator() & 0x1FFFF) - 0x10000;
-            Effect_SpawnParticleAnim13(x, y, vx, vy, entity->spriteLayer - 1, 2);
+            Effect_SpawnSpatterParticle(x, y, vx, vy, entity->spriteLayer - 1, 2);
         }
         ObjAffine_SetBiased(0, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
         if ((s8)entity->timer-- <= 0)
@@ -2353,7 +2353,7 @@ void HeadhunterWave_Update(struct EwramData_EntityData *entity)
     {
         s32 x = entity->posX.whole + (RandomNumberGenerator() & 0x7FFFF) - 0x40000;
         s32 y = entity->posY.whole + (RandomNumberGenerator() & 0x7FFFF) - 0x40000;
-        Effect_SpawnParticleAnim0(x, y, entity->velX.whole / 2, 0, entity->spriteLayer + 1);
+        Effect_SpawnEmberParticle(x, y, entity->velX.whole / 2, 0, entity->spriteLayer + 1);
     }
     if (++entity->timer == 65) ACCEL(entity) = -ACCEL(entity);
     if (entity->timer == 100) entity->ext.headhunterEffect.frame++;

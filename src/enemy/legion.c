@@ -299,7 +299,7 @@ struct LegionShell {
     s32 state;
     s32 actionState;
     s32 radiusSet;
-    s32 unk_C;
+    s32 unused_C;
     s32 angleOffset;
     s32 timer;
 };
@@ -1470,7 +1470,7 @@ void LegionCorpse_Update(struct EwramData_EntityData *entity)
             break;
         if (FRAME == 0)
             owner->ext.legion.introArrived++;
-        Effect_SpawnParticleAnim12(entity->posX.whole, entity->posY.whole, 0, 0, entity->spriteLayer, 0, 6);
+        Effect_SpawnRingParticle(entity->posX.whole, entity->posY.whole, 0, 0, entity->spriteLayer, 0, 6);
         PlaySong(0x11C);
         EntityDelete(entity);
         return;

@@ -671,8 +671,7 @@ restart:
 
 /**
  * @brief 70774 | Activate box slot 8 with KillerFishSwarm_DamagePlayerOnContact
- * / KillerFishSwarm_OnHit and set both boxes to the bytes of 0x0808FCFC (x -4,
- * y -4, w 8, h 8 - not a ROM address); clear HIT_NO_DAMAGE and HIT_NO_ATTACK.
+ * / KillerFishSwarm_OnHit and set both boxes to HITBOX(-4, -4, 8, 8); clear HIT_NO_DAMAGE and HIT_NO_ATTACK.
  */
 void KillerFishSwarm_EnableHitBoxes(struct EwramData_EntityData *entity)
 {

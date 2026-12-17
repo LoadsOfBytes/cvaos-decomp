@@ -698,7 +698,7 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
         dx += Cos(angle) << 4;
         dy += Sin(angle) << 4;
     }
-    HitBox_SetAttackRaw(entity, ((Q16_TO_INT(dx) - 16) & 0xFF) + (((Q16_TO_INT(dy) - 16) & 0xFF) << 8) + 0x20200000);
+    HitBox_SetAttackRaw(entity, ((Q16_TO_INT(dx) - 16) & 0xFF) + (((Q16_TO_INT(dy) - 16) & 0xFF) << 8) + HITBOX(0, 0, 32, 32));
     Hit_CheckWithPlayer(&result, entity);
 }
 

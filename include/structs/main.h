@@ -27,7 +27,7 @@ struct DisplayRegisters {
     /* 0x32 */ u16 bg3X_H;
     /* 0x34 */ u16 bg3Y_L;
     /* 0x36 */ u16 bg3Y_H;
-    /* 0x38 */ u16 win0H; // TODO: struct from win0H to unk_4E?
+    /* 0x38 */ u16 win0H; // TODO: struct from win0H to 0x4E?
     /* 0x3A */ u16 win1H;
     /* 0x3C */ u16 win0V;
     /* 0x3E */ u16 win1V;

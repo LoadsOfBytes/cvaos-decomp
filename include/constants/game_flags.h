@@ -59,9 +59,11 @@
 
 /* Flags read directly through gameFlags / gameFlagsTail. */
 #define FLAG_NAME_NOUSE                 0x54 /* name code NOUSE: items cannot be used; kept on a new game */
-#define FLAG_NAME_NOSOUL                0x55 /* name code NOSOUL; kept on a new game */
+#define FLAG_NAME_NOSOUL                0x55 /* name code NOSOUL: no red souls, blue souls only up to 3, yellow up to 2; kept on a new game */
+#define FLAG_INPUT_CHALLENGE_SOLVED     0x6F /* InputChallengePlatform (object 0x22) reached its solved state */
 #define FLAG_HEADHUNTER_ROOM_CLEARED    0x72 /* set by the Headhunter defeat; room BG effect 19 hides BG2 */
 #define FLAG_JULIUS_ROOM_CLEARED        0x79 /* set by the Julius (Belmont) defeat; room BG effect 10 */
+#define FLAG_CHAOTIC_REALM_PORTAL_ARRIVED 0x7B /* ChaoticRealmPortal arrival scene played (once, after FLAG_JULIUS_ROOM_CLEARED) */
 
 /* Word index into gameState.gameFlags[] (gameFlagsTail[] starts at word 2) and bit mask of a flag. */
 #define GAME_FLAG_WORD(flag) ((flag) >> 5)

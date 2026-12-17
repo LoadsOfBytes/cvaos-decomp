@@ -1689,7 +1689,7 @@ void Belmont_UpdateDefeat(struct EwramData_EntityData *entity)
             s32 offset = -0x40000;
             if (entity->flipX)
                 offset = -offset;
-            Effect_SpawnParticleAnim13(entity->posX.whole + offset, entity->posY.whole - 0x160000,
+            Effect_SpawnSpatterParticle(entity->posX.whole + offset, entity->posY.whole - 0x160000,
                 0x8000, 0x8000, entity->spriteLayer - 1, 2);
         }
         if (--entity->timer == 255)

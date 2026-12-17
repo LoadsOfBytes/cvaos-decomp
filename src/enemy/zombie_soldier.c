@@ -310,7 +310,7 @@ void ZombieSoldier_ThrowGrenade(struct EwramData_EntityData *owner, s32 x, s32 y
  * bit 2 (song 0x11B on the first bounce) and exploding (ZOMBIE_SOLDIER_GRENADE_STATE_BURST, song 0x76) on
  * the second bounce or on landing; deleted off screen. States 1/2 emit random
  * sparks (Effect_SpawnFadingParticle, every odd frame
- * Effect_SpawnParticleAnim0, a burst Effect_SpawnConfiguredParticle on frame
+ * Effect_SpawnEmberParticle, a burst Effect_SpawnConfiguredParticle on frame
  * 3); ZOMBIE_SOLDIER_GRENADE_STATE_BURST also grows a centred hit box (corner -2 - frame / 2) for 15
  * frames and dies after 0x17 frames.
  */
@@ -365,7 +365,7 @@ void ZombieSoldierGrenade_Update(struct EwramData_EntityData *entity)
             b = Sin(r);
             a = FixedMultiply(a, 0x10000);
             b = FixedMultiply(b, 0x10000);
-            Effect_SpawnParticleAnim0(entity->posX.whole, entity->posY.whole, a, b, entity->spriteLayer);
+            Effect_SpawnEmberParticle(entity->posX.whole, entity->posY.whole, a, b, entity->spriteLayer);
         }
         if (entity->timer <= 6)
             return;
@@ -393,7 +393,7 @@ void ZombieSoldierGrenade_Update(struct EwramData_EntityData *entity)
                 b = Sin(r);
                 a = FixedMultiply(a, 0x10000);
                 b = FixedMultiply(b, 0x10000);
-                Effect_SpawnParticleAnim0(entity->posX.whole, entity->posY.whole, a, b, entity->spriteLayer);
+                Effect_SpawnEmberParticle(entity->posX.whole, entity->posY.whole, a, b, entity->spriteLayer);
             }
         }
         if (entity->timer <= 14)

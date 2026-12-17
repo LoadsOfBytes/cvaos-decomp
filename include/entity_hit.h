@@ -35,9 +35,9 @@ struct HitInfo
     u8 flags;           /* bit 0: active, bit 1: cannot hit, bit 2: cannot be hit */
     u8 boxSlot;         /* box slot in gEntityBoxes */
     u8 hitBy[3];        /* attack types that already hit this entity */
-    u8 unk_7;
+    u8 pad_7;
     u8 hitTimer[3];     /* per-slot value from GetHitTimer() + 1 */
-    u8 unk_B;
+    u8 pad_B;
     HitCallback onHit;
     HitCallback onHurt;
 };

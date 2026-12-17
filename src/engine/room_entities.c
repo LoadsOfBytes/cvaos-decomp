@@ -648,7 +648,7 @@ void Room_Load(struct RoomDefinition *room, u16 cameraX, u16 cameraY)
 
     gameState->roomMapXPos = room->mapX;
     gameState->roomMapYPos = room->mapY;
-    gameState->unk_8E_0 = room->unk_23_0;
+    gameState->roomMapFlag = room->mapFlag;
     gEwramData->collisionBlocksActive = room->collisionBlocksEnabled;
 
     Collision_ClearAllBlocks();

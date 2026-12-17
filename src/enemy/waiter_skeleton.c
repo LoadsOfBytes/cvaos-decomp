@@ -124,8 +124,8 @@ void WaiterSkeletonThrownTray_Update(struct EwramData_EntityData *entity)
         entity->spriteLayer = 19;
         entity->state = WAITER_SKELETON_THROWN_TRAY_STATE_DROP;
         Hit_Enable(entity, 10, WaiterSkeletonThrownTray_DamagePlayerOnContact, WaiterSkeletonThrownTray_OnHit);
-        BoxA(entity, 0x0808FCFC);
-        BoxB(entity, 0x0808FCFC);
+        BoxA(entity, HITBOX(-4, -4, 8, 8));
+        BoxB(entity, HITBOX(-4, -4, 8, 8));
         entity->hit.flags &= (u8)~HIT_NO_DAMAGE;
         entity->hit.flags |= HIT_NO_ATTACK;
     }
@@ -188,8 +188,8 @@ void WaiterSkeletonThrownTray_Update(struct EwramData_EntityData *entity)
                 entity->state = WAITER_SKELETON_THROWN_TRAY_STATE_FLY;
                 PlaySong(SE_THROW);
                 Hit_Enable(entity, 10, WaiterSkeletonThrownTray_DamagePlayerOnContact, WaiterSkeletonThrownTray_OnHit);
-                BoxA(entity, 0x0808FCFC);
-                BoxB(entity, 0x0808FCFC);
+                BoxA(entity, HITBOX(-4, -4, 8, 8));
+                BoxB(entity, HITBOX(-4, -4, 8, 8));
                 entity->hit.flags &= (u8)~HIT_NO_DAMAGE;
                 if (Target_GetX(entity) - entity->posX.whole < 0)
                     vx = -0x14000 - ((entity->posX.whole - Target_GetX(entity)) >> 6);

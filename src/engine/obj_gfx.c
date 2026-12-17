@@ -1361,7 +1361,6 @@ s32 ObjTiles_LoadFrame(s32 firstSlot, struct ObjTileFrameSource *src, u32 varian
             source += 0x200;
             vramOffset += 0x400;
         }
-        // sub_0803B66C_inline_0(source, vramOffset, rows, useDmaQueue, halfSize);
 
         vramOffset = baseTile + halfSize;
         for (j = 0; j < rows; j++)
@@ -1377,9 +1376,6 @@ s32 ObjTiles_LoadFrame(s32 firstSlot, struct ObjTileFrameSource *src, u32 varian
             source += 0x200;
             vramOffset += 0x400;
         }
-        // sub_0803B66C_inline_0(source, vramOffset + halfSize, rows, useDmaQueue, halfSize);
-
-        // sub_0803B66C_inline_1(firstSlot + i, useDmaQueue, tiles + (frameSize * i), rows, halfSize);
     }
     return 1;
 }

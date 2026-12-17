@@ -33,6 +33,7 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 #include "constants/entity_states.h"
+#include "constants/game_flags.h"
 
 void ElevatorFollower_Update(struct EwramData_EntityData *);
 void ElevatorEffect_Update(struct EwramData_EntityData *);
@@ -117,12 +118,12 @@ void ChaoticRealmPortalCreate(struct EwramData_EntityData *entity)
     ENTITY_OWNER(child) = entity;
     entity->ext.chaoticRealmPortal.angle = ANGLE_135;
     entity->ext.chaoticRealmPortal.radius = 0x200000;
-    if ((gEwramData->gameState.gameFlagsTail[1] & 0x0A000000) == 0x02000000)
+    if ((gEwramData->gameState.gameFlagsTail[GAME_FLAG_WORD(FLAG_JULIUS_ROOM_CLEARED) - 2] & (GAME_FLAG_BIT(FLAG_JULIUS_ROOM_CLEARED) | GAME_FLAG_BIT(FLAG_CHAOTIC_REALM_PORTAL_ARRIVED))) == GAME_FLAG_BIT(FLAG_JULIUS_ROOM_CLEARED))
     {
         entity->state = PORTAL_STATE_ARRIVE;
         gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
         Game_SetMenusEnabled(0);
-        gEwramData->gameState.gameFlagsTail[1] |= 0x08000000;
+        gEwramData->gameState.gameFlagsTail[GAME_FLAG_WORD(FLAG_CHAOTIC_REALM_PORTAL_ARRIVED) - 2] |= GAME_FLAG_BIT(FLAG_CHAOTIC_REALM_PORTAL_ARRIVED);
     }
     else entity->state = PORTAL_STATE_WAIT_FOR_PLAYER;
 }

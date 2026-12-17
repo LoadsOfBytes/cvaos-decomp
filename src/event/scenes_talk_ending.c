@@ -226,7 +226,7 @@ void Room_LoadEndingRoomBackground(void)
     Obj_SetBgLayer(0,0);Bg_SyncPriorities();
     world->roomMapXPos=room->mapX;
     world->roomMapYPos=room->mapY;
-    world->unk_8E_0=room->unk_23_0;
+    world->roomMapFlag=room->mapFlag;
     gEwramData->collisionBlocksActive=room->collisionBlocksEnabled;
     Collision_ClearAllBlocks();
     BgPalette_LoadRange(sTextBgPalette,0,1,14);

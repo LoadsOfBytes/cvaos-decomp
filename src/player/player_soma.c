@@ -40,6 +40,7 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 #include "constants/player_states.h"
+#include "constants/game_flags.h"
 
 /* entity->subState of Soma_UpdateBatForm */
 enum {
@@ -132,17 +133,17 @@ void Soma_InitEntity(struct EwramData_EntityData *entity)
 {
     s32 gfx;
     s32 palette;
-    struct PlayerBodyBox unk_0;
+    struct PlayerBodyBox bodyBox;
 
     gfx = ObjGfx_LoadResource(sSomaGfx, 0x10000);
     ObjPalette_LoadRange(sSomaPalette, 0, 1, 0);
     Sprite_Attach(entity, sSomaSpriteSheet, gfx, 0);
     entity->animScriptIndex = 0xFF;
-    unk_0 = *sSomaStandingBodyBox;
+    bodyBox = *sSomaStandingBodyBox;
     if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && (entity->animScriptIndex != 0))
     {
         Anim_StartIndexed(entity, 0, 3, 1);
-        HitBox_SetBody(entity, &unk_0);
+        HitBox_SetBody(entity, &bodyBox);
         entity->ext.player.requestedAnim = 0xFF;
         entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
         palette = sSomaAnimPalettes[0];
@@ -1564,7 +1565,7 @@ void Soma_CastEquippedRedSoul(struct EwramData_EntityData *entity, s32 noAnim)
 
     if (gEwramData->playerState.actionLockFlags & ACTION_LOCK_RED_SOUL)
         return;
-    if (gEwramData->gameState.gameFlagsTail[0] & 0x200000)
+    if (gEwramData->gameState.gameFlagsTail[GAME_FLAG_WORD(FLAG_NAME_NOSOUL) - 2] & GAME_FLAG_BIT(FLAG_NAME_NOSOUL))
         return;
     if (gEwramData->playerState.nbrActiveRedSoulEntities == 0)
     {

@@ -734,7 +734,7 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
             bx = RandomNumberGenerator() % 0x60000 + entity->posX.whole + 0x1D0000;\
         else\
             bx = RandomNumberGenerator() % 0x60000 + entity->posX.whole + -0x230000;\
-        by = RandomNumberGenerator() % 0x60000 + entity->posY.whole; Effect_SpawnParticleAnim11(bx, by + -0x1F0000, 0, 0, entity->spriteLayer - 1);\
+        by = RandomNumberGenerator() % 0x60000 + entity->posY.whole; Effect_SpawnShortEmberParticle(bx, by + -0x1F0000, 0, 0, entity->spriteLayer - 1);\
     }\
     if (!(entity->timer & 7))\
         PlaySong(SONG);\
@@ -1713,9 +1713,9 @@ void CreakingSkullProjectile_Update(struct EwramData_EntityData *entity)
         }
         r = (u16)entity->ext.creakingSkullProjectile.orbit;
         if (r > 0x4000 && r < 0xC000)
-            Effect_SpawnParticleAnim11(entity->posX.whole + a, entity->posY.whole + b, 0, vy, entity->spriteLayer + 1);
+            Effect_SpawnShortEmberParticle(entity->posX.whole + a, entity->posY.whole + b, 0, vy, entity->spriteLayer + 1);
         else
-            Effect_SpawnParticleAnim11(entity->posX.whole + a, entity->posY.whole + b, 0, vy, entity->spriteLayer - 1);
+            Effect_SpawnShortEmberParticle(entity->posX.whole + a, entity->posY.whole + b, 0, vy, entity->spriteLayer - 1);
         entity->ext.creakingSkullProjectile.orbit += 0x2400;
         break;
     case CREAKING_SKULL_PROJECTILE_STATE_BURST:
@@ -1732,7 +1732,7 @@ void CreakingSkullProjectile_Update(struct EwramData_EntityData *entity)
             b = Sin(r);
             a = FixedMultiply(a, 0x10000);
             b = FixedMultiply(b, 0x10000);
-            Effect_SpawnParticleAnim0(entity->posX.whole, entity->posY.whole, a, b, entity->spriteLayer);
+            Effect_SpawnEmberParticle(entity->posX.whole, entity->posY.whole, a, b, entity->spriteLayer);
         }
         EntityDelete(entity);
         break;

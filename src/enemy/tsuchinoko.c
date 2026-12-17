@@ -244,7 +244,7 @@ void Tsuchinoko_UpdateDeath(struct EwramData_EntityData *entity)
                 vy = RandomNumberGenerator();
                 vy &= 0x1FFFF;
                 vy -= 0x10000;
-                Effect_SpawnParticleAnim13(x, y, vx, vy, entity->spriteLayer - 1, 2);
+                Effect_SpawnSpatterParticle(x, y, vx, vy, entity->spriteLayer - 1, 2);
             }
         }
         entity->timer = 60;
@@ -263,7 +263,7 @@ void Tsuchinoko_UpdateDeath(struct EwramData_EntityData *entity)
                 vy = RandomNumberGenerator();
                 vy &= 0x1FFFF;
                 vy -= 0x10000;
-                Effect_SpawnParticleAnim13(x, y, vx, vy, entity->spriteLayer - 1, 2);
+                Effect_SpawnSpatterParticle(x, y, vx, vy, entity->spriteLayer - 1, 2);
             }
         }
         EntityAccelerateAndMove(entity, 0x8000);
@@ -336,7 +336,7 @@ void Tsuchinoko_SpitShot(struct EwramData_EntityData *parent)
 /**
  * @brief A785C | Activate box slot 0xA with
  * TsuchinokoShot_DamagePlayerOnContact / TsuchinokoShot_OnHit and set both
- * boxes to the bytes of 0x0808FCFC (x -4, y -4, w 8, h 8 - not a ROM address);
+ * boxes to HITBOX(-4, -4, 8, 8);
  * clear HIT_NO_ATTACK and HIT_NO_DAMAGE.
  */
 void TsuchinokoShot_EnableHitBoxes(struct EwramData_EntityData *entity)

@@ -41,7 +41,7 @@ s32 WarpRoom_LoadGraphics(struct EwramData_EntityData *entity);
 struct WarpLightPaletteStep
 {
     u16 sourcePalette;
-    u16 unk_2;
+    u16 unused_2; /* always 0 in the ROM table */
 };
 
 extern const struct WarpLightPaletteStep sWarpLightPaletteSteps[12];

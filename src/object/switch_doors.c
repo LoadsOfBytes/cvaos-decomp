@@ -3,7 +3,6 @@
  */
 #include "switch_doors.h"
 #include "bg_and_collision.h"
-#include "room_object_entity.h"
 #include "core.h"
 #include "player_core.h"
 #include "gameplay.h"
@@ -126,8 +125,8 @@ void FloorSwitchGateCreate(struct EwramData_EntityData *entity)
     }
     entity->scrollWithBg = 1;
     entity->flipX = 0;
-    entity->ext.floorSwitchGate.homeX = entity->posX.whole;
-    entity->ext.floorSwitchGate.homeY = entity->posY.whole;
+    entity->ext.floorSwitchGate.homeX.whole = entity->posX.whole;
+    entity->ext.floorSwitchGate.homeY.whole = entity->posY.whole;
 }
 
 /* FloorSwitchGate_UpdateState, FloorSwitchGate_SpawnChild. */
@@ -194,7 +193,7 @@ void FloorSwitchGate_UpdateState(struct EwramData_EntityData *entity)
                 s32 vx = (RandomNumberGenerator() & 0x7FFF) - 0x4000;
                 s32 vy = -0x8000 - (RandomNumberGenerator() & 0x7FFF);
 
-                Effect_SpawnParticleWithDamping(entity->ext.floorSwitchGate.homeX, entity->ext.floorSwitchGate.homeY, vx, vy,
+                Effect_SpawnParticleWithDamping(entity->ext.floorSwitchGate.homeX.whole, entity->ext.floorSwitchGate.homeY.whole, vx, vy,
                              entity->spriteLayer - 1, 0, 0x20, 0xF, 6);
             }
             if (entity->timer++ > 0x5F)
@@ -203,8 +202,8 @@ void FloorSwitchGate_UpdateState(struct EwramData_EntityData *entity)
                 s32 y;
 
                 entity->subState++;
-                x = OBJECT35_HOME_PIXEL_X(entity) + (s16)bg->xPos.part16.integer;
-                y = OBJECT35_HOME_PIXEL_Y(entity) + (s16)bg->yPos.part16.integer;
+                x = entity->ext.floorSwitchGate.homeX.part16.integer + (s16)bg->xPos.part16.integer;
+                y = entity->ext.floorSwitchGate.homeY.part16.integer + (s16)bg->yPos.part16.integer;
                 Collision_ClearBlock(x, y - 8);
                 Collision_ClearBlock(x, y - 0x18);
                 Collision_ClearBlock(x, y - 0x28);
@@ -278,7 +277,7 @@ void FloorSwitchGate_Draw(struct EwramData_EntityData *entity)
     {
         entity->objMode = 2;
         gIwramData.dispCnt |= DCNT_WINOBJ;
-        entity->posY.whole = entity->ext.floorSwitchGate.homeY + 0x300000;
+        entity->posY.whole = entity->ext.floorSwitchGate.homeY.whole + 0x300000;
         Sprite_Draw(entity);
         entity->objMode = 0;
     }

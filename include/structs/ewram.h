@@ -927,7 +927,7 @@ struct EwramData_EntityData {
     /* 0x0053E */ u8 mosaic:1;
     /* 0x0053E */ u8 objMode:2;
     /* 0x0053E */ u16 palette:4;
-    /* 0x0053E */ u8 unk_53E_7:1; // Real?
+    /* 0x0053E */ u8 unused_53E_7:1; /* not accessed */
     /* 0x0053F */ u8 animMode; // Type?
     /* 0x00540 */ u8 spriteLayer;
     /* 0x00541 */ u8 pad_541[0x546 - 0x541];
@@ -1019,11 +1019,6 @@ struct SolidObjectCallbackStorage {
     void *push;
 };
 
-struct EwramData_unk1316C {
-    u8 pad_0[0x10 - 0x0];
-    struct SolidObjectCallbackStorage *unk_10;
-};
-
 struct SavedDisplayState {
     /* 0x00068 */ u16 displayControl;
     /* 0x0006A */ u16 blendControl;
@@ -1066,7 +1061,7 @@ struct RoomTransitionPart {
     u16 entryYOffset; /* 0x30 for exits leading up, -0x30 or 0 otherwise; not read (Room_LoadAtPlayerPosition uses a fixed 0x30) */
     u16 cameraX;
     u16 cameraY;
-    u16 unk_E; // Type?
+    u16 unused_E; /* 0 in all rooms; not read */
 };
 
 struct RoomDefinition {
@@ -1080,10 +1075,10 @@ struct RoomDefinition {
     struct RoomTransitionPart *roomParts;
     u16 roomPartCount; /* number of entries in roomParts; not read (the loader scans by cell) */
     u16 blendControl; // BLDCNT value restored after room loading
-    u16 unk_20;
+    u16 unused_20; /* 0 in all rooms; not read */
     u16 mapX:7; // room origin in map cells
     u16 mapY:7;
-    u16 unk_23_0:1;
+    u16 mapFlag:1; /* 0 in all rooms; copied to gameState.roomMapFlag */
     u16 collisionBlocksEnabled:1;
 };
 
@@ -1129,12 +1124,12 @@ struct GameState {
     /* 0x00088 */ struct RoomDefinition* currentRoomDefinition;
     /* 0x0008C */ u16 roomMapXPos:7;
     /* 0x0008C */ u16 roomMapYPos:7;
-    /* 0x0008D */ u16 unk_8D_6:2;
-    /* 0x0008E */ u8 unk_8E_0:1;
-    /* 0x0008E */ u8 unk_8E_1:3; // Length?
+    /* 0x0008D */ u16 mapVariant:2; /* never written (always 0): ignored argument of Map_GetCompletionTenths/Map_DrawCompletion, tested with roomMapFlag by MapScreen_UpdatePlayerMarker */
+    /* 0x0008E */ u8 roomMapFlag:1; /* RoomDefinition.mapFlag of the current room (always 0) */
+    /* 0x0008E */ u8 unused_8E_1:3; /* not accessed */
     /* 0x0008E */ u8 spawnCameraOffsetMode:2;
     /* 0x0008E */ u8 bestiaryPreview:1; // set by BestiaryMenu_Open: enemies spawn as animation-only previews
-    /* 0x0008E */ u8 unk_8E_7:1;
+    /* 0x0008E */ u8 eventScenesDisabled:1; /* never written; when set, EventSceneControllerCreate deletes the controller */
     /* 0x0008F */ u8 pad_8F[0x90 - 0x8F];
     /* 0x00090 */ u16 currentSong;
     /* 0x00092 */ u8 cachedPickupIcon; // icon cached in OBJ VRAM by PickupSource_LoadIcon, 0xFF = none
@@ -1168,7 +1163,7 @@ struct GameState {
     /* 0x00378 */ u32 activatedWarpFlags[1]; // warp-table indices; selection uses bits 0..7
     /* 0x0037C */ u16 shownAreaNameFlags; // banners already shown, including area-name overrides 12..15
     /* 0x0037E */ u16 bossEventFlags; // defeated bosses BOSS_DEFEATED_* (constants/game_state_flags.h); gates doors, respawns, music and scenes
-    /* 0x00380 */ u8 unk_380;
+    /* 0x00380 */ u8 konamiCodeEnableBits; /* never written; Konami-logo code entry is armed only when bits 0..5 are set */
     /* 0x00381 */ u8 pad_381[0x3CC - 0x381];
     /* 0x003CC */ struct RoomDefinition *roomData; /* GetRoomPointer(currentArea, currentRoom) */
     /* 0x003D0 */ struct RoomEntitySpawnState roomEntitySpawn;
@@ -1405,6 +1400,15 @@ struct PlayerStatus {
  * [3] of a type 0/1 resource is its height in tile rows (4, 8 or 16).
  * Tiles are copied as rows of 16 tiles (32 in 8bpp) into the 2D OBJ layout.
  */
+/* Type 2 graphics resource of N frames: header, then the frame pointers. */
+#define OBJ_GFX_FRAME_LIST(n) struct {                                      \
+    u8 type;          /* 2 */                                               \
+    u8 frameCount;    /* entries in frames */                               \
+    u8 slotsPerFrame; /* ObjTiles slots of one frame ([2]) */               \
+    u8 loadCount;     /* frames loaded side by side ([3]) */                \
+    const u8 *frames[n];                                                    \
+}
+
 #define OBJ_GFX_KIND_SINGLE 0 /* one type 0/1 resource */
 #define OBJ_GFX_KIND_FRAMES 1 /* type 2 frame list; frames[] picks the loaded ones */
 #define OBJ_GFX_KIND_SET 2    /* type 3 frame set via objGfxSetFrames */
@@ -1448,8 +1452,8 @@ struct SpriteBox {
 struct SpritePart {
     s8 x; /* position relative to the entity */
     s8 y;
-    u8 unk_2;
-    u8 unk_3;
+    u8 pad_2; /* 0 in all sprite sheets */
+    u8 pad_3;
     s8 tileX; /* pixel position of the tiles inside the tile slot run */
     s8 tileY;
     u8 width;
@@ -1621,8 +1625,8 @@ struct ObjTileSlot {
     /* 0x2 */ u8 count; /* graphics in that run */
     /* 0x3 */ u8 pad_3;
     /* 0x4 */ u16 firstTile; /* OBJ tile number of the slot (ObjTiles_GetSlotTile) */
-    /* 0x6 */ u8 unk_6;
-    /* 0x7 */ u8 unk_7;
+    /* 0x6 */ u8 pad_6;
+    /* 0x7 */ u8 pad_7;
 }; /* size = 0x8 */
 
 /* Backup of the affine sets (ObjAffine_SaveState / ObjAffine_RestoreState). */
@@ -1741,9 +1745,9 @@ struct EwramData {
     /* 0x12E5C */ struct PaletteAnimState paletteAnim;
 
     /* 0x12FE0 */ s8 paletteAnimSkipFrame:1; /* PaletteAnim_Update skips one frame */
-    /* 0x12FE1 */ s8 unk_12FE0_1:1;
-    /* 0x12FE0 */ s8 softResetSkipOnce:1; // Length?
-    /* 0x12FE0 */ s8 unk_12FE0_3:5; // Real/Length?
+    /* 0x12FE0 */ s8 unused_12FE0_1:1; /* not accessed */
+    /* 0x12FE0 */ s8 softResetSkipOnce:1;
+    /* 0x12FE0 */ s8 unused_12FE0_3:5; /* not accessed */
     /* 0x12FE1 */ u8 pad_12FE1[0x12FE4 - 0x12FE1];
     /* 0x12FE4 */ u32 paletteInvert; /* 16.16 strength of Palette_ApplyInvert; 1 = turn off */
     /* 0x12FE8 */ u32 paletteInvertSaved; /* Palette_SuspendInvert backup */
@@ -1767,9 +1771,9 @@ struct EwramData {
 
     /* 0x133EC */ u8 pad_133EC[0x133EE - 0x133EC];
     /* 0x133EE */ s16 linkPartnerAttack; /* link play: partner's attack value (replaces the red soul's base attack) */
-    /* 0x133F0 */ s16 unk_133F0;
+    /* 0x133F0 */ s16 unused_133F0; /* not accessed (like linkPartnerAttack, never written) */
     /* 0x133F2 */ u8 linkPartnerWeapon; /* link play: weapon of attacker slot 1 (Weapon_GetAttackerInfo); BgCmdBuffer number output also uses its address as scratch */
-    /* 0x133F3 */ u8 unk_133F3;
+    /* 0x133F3 */ u8 unused_133F3; /* only overwritten as number-output scratch */
     /* 0x133F4 */ u8 sharedScratchBuffer[0x1000];
     /* 0x143F4 */ u8 entityScratchBuffer[0x800]; // shared buffer; entity allocation arena (Room_ResetTransientState)
     /* 0x14BF4 */ u8 entityHeapBackup[0x800]; // backup of the 0x800 bytes from entityScratchBuffer (Heap_SaveAndReset)

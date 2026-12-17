@@ -49,8 +49,8 @@ struct BlueSoulInfo {
 struct YellowSoulInfo {
     EntityFunc updateFunc; // update function of the soul entity
     u16 allowUnforcedRestart; // nonzero: may be started without param_1 (YellowSoul_Restart)
-    u16 effectParam; // -> unk_4FE
-    s32 effectValue; // -> unk_500 (effect value)
+    u16 effectParam; // -> ext.yellowSoul.param
+    s32 effectValue; // -> ext.yellowSoul.value
 };
 
 struct SoulKey {

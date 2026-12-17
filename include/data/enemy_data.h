@@ -26,7 +26,7 @@ struct SingleFrameAnimation {
     u16 format;
     u8 frame;
     u8 duration;
-    u16 unk_6;
+    u16 pad_6; /* unused half of the inline type-1 step */
 };
 
 struct GrahamSpawnTable { s32 coordinate[10]; };
@@ -60,16 +60,16 @@ struct StolasPreviewAnimation {
     u16 type;
     u8 frame;
     u8 duration;
-    u16 unk_6;
+    u16 pad_6; /* unused half of the inline type-1 step */
 };
 
 struct PartOffset { u16 index; s8 x, y; };
 
 /* Flight parameters, e.g. sBaloreHandSteeringParams1 (BaloreHand_FadeIn). */
 struct BaloreFlightSteeringParameters {
-    /* 0x00 */ u16 offsetX;     // point relative to unk_508/unk_50A, mirrored when not flipX
+    /* 0x00 */ u16 offsetX;     // point relative to ext.baloreHand.homeX/homeY, mirrored when not flipX
     /* 0x02 */ u16 offsetY;
-    /* 0x04 */ u16 targetAngle; // for unk_500, negated when not flipX
+    /* 0x04 */ u16 targetAngle; // for ext.baloreHand.armAngle, negated when not flipX
     /* 0x06 */ u16 turnStep;
     /* 0x08 */ s32 targetRadius;
     /* 0x0C */ s32 radiusStep;

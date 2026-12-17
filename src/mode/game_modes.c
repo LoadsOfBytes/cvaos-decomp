@@ -498,7 +498,7 @@ s32 GameModeKonamiLogoUpdate(void)
             Palette_Init();
             Text_Initialize();
             HitBox_ClearAll();
-            if ((gEwramData->gameState.unk_380 & 0x3F) && (gEwramData->konamiCodeInputsCounter != UCHAR_MAX))
+            if ((gEwramData->gameState.konamiCodeEnableBits & 0x3F) && (gEwramData->konamiCodeInputsCounter != UCHAR_MAX))
             {
                 gEwramData->konamiCodeInputsCounter = 1;
             }
@@ -893,24 +893,24 @@ struct TitlePaletteBlendStep sTitlePaletteBlendSteps[12] = {
  */
 void TitleScreen_StepPaletteCycle(void)
 {
-    struct EwramData_EntityData *unk_4E4;
+    struct EwramData_EntityData *logo;
     struct TitlePaletteBlendStep *step;
 
-    unk_4E4 = &gEwramData->entityData[0x12];
-    step = &sTitlePaletteBlendSteps[unk_4E4->ext.titleLogo.paletteStep];
+    logo = &gEwramData->entityData[0x12];
+    step = &sTitlePaletteBlendSteps[logo->ext.titleLogo.paletteStep];
 
-    if (unk_4E4->ext.titleLogo.paletteTimer++ > step->duration)
+    if (logo->ext.titleLogo.paletteTimer++ > step->duration)
     {
-        unk_4E4->ext.titleLogo.paletteTimer = 0;
+        logo->ext.titleLogo.paletteTimer = 0;
         BgPalette_LoadRange((void*)step->paletteResource, step->sourcePalette, 1, 0);
 
-        unk_4E4->ext.titleLogo.paletteStep += 1;
-        if (unk_4E4->ext.titleLogo.paletteStep >= ARRAY_SIZE(sTitlePaletteBlendSteps))
+        logo->ext.titleLogo.paletteStep += 1;
+        if (logo->ext.titleLogo.paletteStep >= ARRAY_SIZE(sTitlePaletteBlendSteps))
         {
-            unk_4E4->ext.titleLogo.paletteStep = 0;
+            logo->ext.titleLogo.paletteStep = 0;
         }
 
-        step = &sTitlePaletteBlendSteps[unk_4E4->ext.titleLogo.paletteStep];
+        step = &sTitlePaletteBlendSteps[logo->ext.titleLogo.paletteStep];
         BgPalette_StartBlend(0, (void*)step->paletteResource, step->sourcePalette, 0x10000, 0, step->duration);
     }
 }
@@ -1445,7 +1445,7 @@ void TitleScreenParticle_Init(struct EwramData_EntityData *entity)
  */
 void TitleScreenSpiralSprite_Update(struct EwramData_EntityData *entity)
 {
-    struct EwramData_EntityData *unk_4E4;
+    struct EwramData_EntityData *effects;
     s16 angle;
     s32 shrunk;
     s32 radius;
@@ -1455,12 +1455,12 @@ void TitleScreenSpiralSprite_Update(struct EwramData_EntityData *entity)
     s32 sinA;
     s32 radiusY;
 
-    unk_4E4 = &gEwramData->entityData[0x13];
+    effects = &gEwramData->entityData[0x13];
     angle = entity->ext.titleSpiral.angle;
     switch (entity->state)
     {
         case TITLE_SPIRAL_STATE_WAIT:
-            if (unk_4E4->ext.titleEffects.flags & TITLE_EFFECTS_FLAG_START_SPIRAL)
+            if (effects->ext.titleEffects.flags & TITLE_EFFECTS_FLAG_START_SPIRAL)
             {
                 entity->hidden = 0;
                 entity->state = TITLE_SPIRAL_STATE_SPIRAL;

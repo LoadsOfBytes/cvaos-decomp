@@ -33,7 +33,7 @@
 #define PLAYER_FALL_ACCEL_MAX   Q16(0.0625)
 #define PLAYER_CEILING_BOUNCE_VEL Q16(0.0625) /* velY after hitting the ceiling */
 
-/* Function table of the object in solidObject (pointer at its unk_4F4). */
+/* Function table of the object in solidObject (pointer at its ext.solidObject.callbacks). */
 struct SolidObjectCallbacks {
     void *flags;
     s16 (*ceiling)(struct EwramData_EntityData *object, s32 x, s32 y);

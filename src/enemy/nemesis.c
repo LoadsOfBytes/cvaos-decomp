@@ -520,7 +520,7 @@ void Nemesis_UpdateRotatedBoxes(struct EwramData_EntityData *entity)
     u8 y = FixedMultiply(Cos(entity->ext.nemesis.angle), 0x80000) >> 16;
     u32 packed;
     if (x > 0) x -= 0x10;
-    packed = ((u8)x | (y << 8)) + 0x08100000;
+    packed = ((u8)x | (y << 8)) + HITBOX(0, 0, 16, 8);
     HitBox_SetAttackRaw(entity, packed);
     HitBox_SetBodyRaw(entity, packed);
 }

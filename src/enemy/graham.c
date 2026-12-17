@@ -2615,12 +2615,12 @@ void GrahamSpiralProjectile_Update(struct EwramData_EntityData *entity)
             if (entity->subState != 0)
             {
 
-                entity->ext.grahamSpiral.radius = 0x200000;
+                entity->ext.grahamSpiral.radius.whole = 0x200000;
                 entity->ext.grahamSpiral.angle = 0;
                 index = entity->ext.grahamSpiral.index;
                 sin = Sin(index * (ANGLE_360 / entity->ext.grahamSpiral.count));
                 cos = Sin(index * (ANGLE_360 / entity->ext.grahamSpiral.count) + ANGLE_90 + entity->ext.grahamSpiral.angle);
-                radius = GRAHAM_SPIRAL_RADIUS_PIXELS(entity);
+                radius = entity->ext.grahamSpiral.radius.part16.integer;
                 sin *= radius;
                 cos *= radius;
                 entity->posX.whole = owner->posX.whole + cos;
@@ -2646,12 +2646,12 @@ void GrahamSpiralProjectile_Update(struct EwramData_EntityData *entity)
             index = entity->ext.grahamSpiral.index;
             sin = Sin(index * (ANGLE_360 / entity->ext.grahamSpiral.count) + entity->ext.grahamSpiral.angle);
             cos = Sin(index * (ANGLE_360 / entity->ext.grahamSpiral.count) + ANGLE_90 + entity->ext.grahamSpiral.angle);
-            radius = entity->ext.grahamSpiral.radius >> 16;
+            radius = entity->ext.grahamSpiral.radius.whole >> 16;
             sin *= radius;
             cos *= radius;
             entity->posX.whole = owner->posX.whole + cos;
             entity->posY.whole = sin + owner->posY.whole - 0x200000;
-            entity->ext.grahamSpiral.radius += 0x8000;
+            entity->ext.grahamSpiral.radius.whole += 0x8000;
             entity->ext.grahamSpiral.angle += GRAHAM_SPIRAL_SPIN(entity);
             if (entity->ext.grahamSpiral.scale <= 0xFFFF) entity->ext.grahamSpiral.scale += 0x800;
             entity->ext.grahamSpiral.rotation += entity->ext.grahamSpiral.rotationSpeed;

@@ -1849,7 +1849,7 @@ void BigGolemPart_Update(struct EwramData_EntityData *entity)
  */
 void BigGolem_SpawnRock(struct EwramData_EntityData *parent, s32 x, s32 y, s32 vx, s32 vy)
 {
-    u32 collision = 0x0808FCFC;
+    u32 collision = HITBOX(-4, -4, 8, 8);
     struct EwramData_EntityData *shot = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, BigGolemRock_Update);
     if (shot != NULL)
     {

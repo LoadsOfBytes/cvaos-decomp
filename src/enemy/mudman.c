@@ -496,8 +496,7 @@ void MudmanShot_Update(struct EwramData_EntityData *entity)
 
 /**
  * @brief 72434 | Activate box slot 0xA with MudmanShot_DamagePlayerOnContact /
- * MudmanShot_OnHit and set both boxes to the bytes of 0x0808FCFC (x -4, y -4, w
- * 8, h 8 - not a ROM address); clear HIT_NO_ATTACK and HIT_NO_DAMAGE.
+ * MudmanShot_OnHit and set both boxes to HITBOX(-4, -4, 8, 8); clear HIT_NO_ATTACK and HIT_NO_DAMAGE.
  */
 void MudmanShot_EnableHitBoxes(struct EwramData_EntityData *entity)
 {

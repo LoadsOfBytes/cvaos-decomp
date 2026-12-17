@@ -107,8 +107,8 @@ void Biphron_UpdateWalk(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 99DB8 | Enemy attack animation: on frame 1 spawn two dust puffs
- * (Effect_SpawnParticleAnim0), on frame 6 start an 0x50-frame phase that every
+ * @brief 99DB8 | Enemy attack animation: on frame 1 spawn two embers
+ * (Effect_SpawnEmberParticle), on frame 6 start an 0x50-frame phase that every
  * 16th frame (while timer > 0x2F) throws a debris piece (Biphron_SpawnDebris,
  * sound 0x6E) and blinks before deleting itself.
  */
@@ -121,10 +121,10 @@ void Biphron_UpdateDeath(struct EwramData_EntityData *entity)
     case BIPHRON_DEATH_FALL:
         if (entity->animStep == 1 && entity->animTimer == 0)
         {
-            Effect_SpawnParticleAnim0(entity->posX.whole, entity->posY.whole, 0, -0x6000, entity->spriteLayer - 1);
+            Effect_SpawnEmberParticle(entity->posX.whole, entity->posY.whole, 0, -0x6000, entity->spriteLayer - 1);
             x = entity->posX.whole + (RandomNumberGenerator() & 0x7FFFF) - 0x40000;
             y = entity->posY.whole;
-            Effect_SpawnParticleAnim0(x, y, 0, -0x4000, entity->spriteLayer - 1);
+            Effect_SpawnEmberParticle(x, y, 0, -0x4000, entity->spriteLayer - 1);
             entity->subState++;
         }
         break;

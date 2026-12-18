@@ -2,7 +2,7 @@
 
 ![Matching](https://img.shields.io/badge/Matching-byte%20for%20byte%2C%20100%25%20of%20functions%20in%20C-brightgreen)
 ![Naming](https://img.shields.io/badge/Naming-functions%20100%25%20descriptive%20%C2%B7%20fields%2098.2%25-green)
-![Clean C](https://img.shields.io/badge/Clean%20C-98.8%25%20of%20functions%20(under%20review)-yellowgreen)
+![Clean C](https://img.shields.io/badge/Clean%20C-97.5%25%20of%20functions-yellowgreen)
 ![FAKEMATCH](https://img.shields.io/badge/FAKEMATCH-61%20lines-orange)
 
 The complete game code of *Castlevania: Aria of Sorrow* (Game Boy Advance, USA) as
@@ -32,7 +32,7 @@ Measured on 2026-12-18 from the build output and source scans.
 | Local variables and parameters named | ✅ 100 % (15,125) |
 | Structure fields named | 🔄 98.2 % (3,190 / 3,248) |
 | Hard-coded ROM and RAM addresses | ✅ none |
-| Functions free of compiler tricks and `goto` | 🔄 98.8 % of the game code (library code such as `m4a` follows the community decompilations and is not counted), **under review** – a stricter scan that also counts unlabelled workarounds gives about 97.5 % (see [STATUS.md](STATUS.md#known-limitations)) |
+| Functions free of compiler tricks and `goto` | 🔄 97.5 % of the game code – counts labelled tricks (`FAKEMATCH`), `goto`, and unlabelled matching workarounds; library code such as `m4a` follows the community decompilations and is not counted (see [STATUS.md](STATUS.md#known-limitations)) |
 | Compiler tricks left (`FAKEMATCH`) | 🔄 61 lines in 23 of 172 C files |
 
 Details, known limitations and planned work: **[STATUS.md](STATUS.md)**.

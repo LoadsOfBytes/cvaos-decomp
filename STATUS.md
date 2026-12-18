@@ -20,7 +20,7 @@ Measured on 2026-12-18 from the build output and source scans.
 | Entity work area as typed structures | 🔄 372 per-type structures; 3 lines (a word read, an unreferenced helper and the view that runs past the work area) and 3 macros still use the raw offset view |
 | Source files grouped into modules | 🔄 **98 %** – the 1,701 ROM-address files (`code_XXXXXXXX.c`) are 166 named files: 162 complete modules and 4 small files still split off only for build reasons (see *File layout*); no `code_XXXXXXXX` name left |
 | Declarations in headers | 🔄 each module's functions used by other files are declared in `include/<module>.h`; no implicit declarations; calls compiled without a prototype in the original use a declared `...Wide` alias (28 functions); functions whose code returns a halfword are declared with that result type (`Entity_GetTargetDistanceX` / `Y`, `Hit_CheckWithPlayer` …, 67 caller casts removed); 3 more aliases declare the real narrower type for the callers that used it (`Target_GetPixelXShort` / `YShort`, `Witch_SpawnOrbitParticlesSigned`); 11 functions keep caller-specific prototypes (16 local declarations); file-internal forward declarations in one block at the top of each file; ROM data declared in `include/data/` (18 tables still local; see *Known limitations*) |
-| Code cleanup | 🔄 entity callbacks typed (`EntityFunc`), file-local entity accessor macros (`#define SPEED(e) …`) replaced by the structure fields they alias (303 → 92; fields that were read through a cast now have that type; the rest name a reused generic field, such as `velX` holding an angle, or wrap a test or statement), duplicated local structures (hit boxes, OAM entry, matrix) moved to headers, comments reviewed (one doc comment per function, notes about the decompilation process removed, `TODO` 126 → 24 open questions about types), duplicated `static inline` helpers merged into shared headers, `goto` rewritten as structured `if`/`else`, `switch`, `while` or direct `return` where the compiler output stays identical (627 → 64); 98.8 % of the game functions use neither compiler tricks nor matching-only constructs such as `goto` (48 `goto` left in the game code, plus 16 in the `m4a` sound engine, the same as in other GBA decompilations; the number is under review, see *Known limitations*); constants kept in a local variable only to steer the compiler replaced by literals, small inline functions or the calculation they came from (349 → 151); shift-based sign tricks (`(x << 16) >> 16`, `(x << 16) < 0`) rewritten as casts where the output stays identical (51 → 0); about 110 work-area fields retyped to the signedness the code reads them with, removing about 470 casts, and byte or halfword views of shared fields replaced by named unions |
+| Code cleanup | 🔄 entity callbacks typed (`EntityFunc`), file-local entity accessor macros (`#define SPEED(e) …`) replaced by the structure fields they alias (303 → 92; fields that were read through a cast now have that type; the rest name a reused generic field, such as `velX` holding an angle, or wrap a test or statement), duplicated local structures (hit boxes, OAM entry, matrix) moved to headers, comments reviewed (one doc comment per function, notes about the decompilation process removed, `TODO` 126 → 24 open questions about types), duplicated `static inline` helpers merged into shared headers, `goto` rewritten as structured `if`/`else`, `switch`, `while` or direct `return` where the compiler output stays identical (627 → 64); 97.5 % of the game functions use neither compiler tricks nor matching-only constructs such as `goto` (48 `goto` left in the game code, plus 16 in the `m4a` sound engine, the same as in other GBA decompilations; see *Known limitations*); constants kept in a local variable only to steer the compiler replaced by literals, small inline functions or the calculation they came from (349 → 151); shift-based sign tricks (`(x << 16) >> 16`, `(x << 16) < 0`) rewritten as casts where the output stays identical (51 → 0); about 110 work-area fields retyped to the signedness the code reads them with, removing about 470 casts, and byte or halfword views of shared fields replaced by named unions |
 | Hard-coded addresses | ✅ none for ROM data and RAM variables – every table, graphics, palette, map and room used from C is referenced by a symbol (264 data labels added; ROM tables whose pointers were written as raw bytes are typed structures), all of them with descriptive names (no `sUnk_…` left; tables that only exist as unused data are named `…Unused…`); VRAM tilemap blocks and OBJ tiles are written as `BG_SCREEN_ADDR(n)` / `VRAM_OBJ` (integer forms `BG_SCREEN_ADDR_INT(n)`, `VRAM_ADDR + offset` where the code computes on integers) |
 | Magic numbers as named constants | ✅ story and conversation flags (`FLAG_MET_GRAHAM` …), all runtime state bits (`STATE_BOSS_FIGHT` …) and defeated-boss bits (`BOSS_DEFEATED_DEATH` …), hit flags (`HIT_NO_DAMAGE` …), player action, action lock and soul state bits (`PLAYER_ACTION_AIRBORNE`, `ACTION_LOCK_WALK`, `SOUL_STATE_BAT_FORM` …), the 113 enemy numbers (`ENEMY_ID_IRON_GOLEM` …), button masks, hit boxes (`HITBOX(x, y, w, h)`), entity slot ranges (`ENTITY_SLOT_EFFECT_FIRST` …), music tracks and audio commands, the states of 81 entities (`MANTICORE_STATE_WALK` …) and 19 sound effects whose role is the same at every call site (`SE_MENU_CURSOR`, `SE_DOOR` …); about 277 other sound effects keep their number (naming them needs listening) |
 | Removing compiler tricks (`FAKEMATCH`) | 🔄 61 lines left in 23 of 172 C files (272 → 61; 2 of them added in this version to label an existing trick): most turned out to have a natural cause that plain C reproduces – division instead of a shift, dead stores, branch tails duplicated in the source and merged by the compiler, small inline helpers, the type of a local variable, one variable reused in several blocks of a function, a value stored in both branches of an `if` instead of once after it, early returns instead of one combined condition, a pointer local for the current list node (see Known limitations for the rest) |
@@ -40,24 +40,25 @@ Measured on 2026-12-18 from the build output and source scans.
   large functions (removing one shifts registers in the whole function),
   (b) CSE/combine decisions for which no plain C form has been found yet, and
   (c) two registers swapped by the local allocator in a small block.
-- **Clean-function number** – the 98.8 % counts labelled tricks (`FAKEMATCH`), `goto`
-  and a fixed list of known patterns. It is still being reviewed: a stricter scan that
-  also counts unlabelled shapes which are valid C but were probably not written that
-  way (a placeholder local such as `zero = 0` or `m1 = -1`, a pointer to the entity's
-  own field kept in a local variable, a field read through a cast, an expression
-  that only moves an instruction) finds some in about 2.5 % of the functions, so the
-  strict figure is about 97.5 %. The rules changed in this version and the figure is
-  not comparable with the 94.3 % reported before: two shapes that turned out to be
-  ordinary C are no longer counted. Chained assignments (`a = b = 0`, 22 functions)
-  compile differently from two separate assignments, so the original was written
-  that way. Named constants kept in a local variable (`reach = 8`, `row = 0x12`,
-  `limit = 508` …, 58 functions) are held in a register across calls or loops in
-  the original code, which a literal does not reproduce. Under the old rules the
-  figure is 95.6 %. The scan may still overcount and is meant as a lower bound.
+- **Clean-function number** – the 97.5 % (3,640 / 3,732 game functions) uses the
+  strict scan: it counts labelled tricks (`FAKEMATCH`), `goto`, and unlabelled
+  shapes that are valid C but were probably not written that way (a placeholder
+  local such as `zero = 0` or `m1 = -1`, a pointer to the entity's own field
+  kept in a local variable, a field read through a cast, an unused local array
+  for stack layout, an expression that only moves an instruction), which appear
+  in about 2.5 % of the functions. Earlier versions reported a narrower scan
+  without those unlabelled shapes; this version adopts the strict scan as the
+  sole figure. Two shapes that turned out to be ordinary C are not counted:
+  chained assignments (`a = b = 0`, 22 functions) compile differently from two
+  separate assignments, so the original was written that way, and named constants
+  kept in a local variable (`reach = 8`, `row = 0x12`, `limit = 508` …, 58
+  functions) are held in a register across calls or loops in the original code,
+  which a literal does not reproduce. The scan may still overcount and is meant
+  as a lower bound.
   Some casts turned out to be plain C: the compiler merges tests of two adjacent
   byte fields (`animStep == 0xC && animTimer == 2`) into one halfword load, so the
   casts that read such pairs as one halfword were not needed.
-  Both figures cover the game code only. The library code (`m4a` sound engine,
+  The figure covers the game code only. The library code (`m4a` sound engine,
   AgbPrint, multi-SIO, SRAM) follows the shared community decompilations used by
   other GBA projects (pokeemerald, Sonic Advance 2), keeps their `goto`, `volatile`
   and inline `asm`, and is not counted.

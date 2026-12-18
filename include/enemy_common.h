@@ -37,6 +37,7 @@ extern u8 Entity_IsTargetWithinRange(struct EwramData_EntityData *entity, u32 ra
 extern u16 Entity_GetTargetAngleAbove16(struct EwramData_EntityData *entity);
 extern s32 Entity_IsTargetInCenteredBox(struct EwramData_EntityData *entity, u16 width, u16 height);
 extern s32 Collision_IsWalkBlocked(s32 x_, s32 y_);
+extern s32 Entity_MoveWithBoxCollision(struct EwramData_EntityData *entity, s32 landingVelocity, s32 xOffset_, s32 yOffset_, s32 width_, s32 height_, s32 movement);
 extern s32 Entity_MoveWithFilteredBoxCollision(struct EwramData_EntityData *entity, s32 landingVelocity, s32 xOffset_, s32 yOffset_, s32 width_, s32 height_, s32 movement);
 extern s16 Hit_ResolveDamage(struct EwramData_EntityData *entity, struct EwramData_EntityData *other, u16 *hit, s16 inputDamage);
 /* The same function for callers that were compiled without a prototype

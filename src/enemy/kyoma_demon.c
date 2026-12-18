@@ -1,8 +1,8 @@
 /*
- * Kyoma Demon: update, create and the lurk state (attack, hits, drawing, death: kyoma_demon_attack.c).
- * Built with -fno-cse-follow-jumps (KyomaDemon_UpdateLurk needs it; update / create compile the same either way).
+ * Kyoma Demon: update, create, lurk, attack, hits, drawing, graphics and death.
  */
 #include "core.h"
+#include "sound.h"
 #include "graphics.h"
 #include "entity_util.h"
 #include "player_core.h"
@@ -11,14 +11,24 @@
 #include "structs/entity_render_flags.h"
 #include "enemy_common.h"
 #include "entity_common.h"
-#include "kyoma_demon_attack.h"
+#include "entity_inline.h"
 #include "math_anim.h"
+#include "obj_gfx.h"
+#include "obj_palette.h"
 #include "data/enemy_data.h"
+#include "data/graphics.h"
+#include "damage_numbers.h"
 #include "hitbox.h"
 #include "entity_hit.h"
 #include "entity_motion.h"
+#include "constants/songs.h"
 
 void KyomaDemon_UpdateLurk(struct EwramData_EntityData *);
+void KyomaDemon_UpdateAttack(struct EwramData_EntityData *entity);
+void KyomaDemon_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit);
+u8 KyomaDemon_LoadGraphics(struct EwramData_EntityData *entity);
+void KyomaDemon_UpdateDeath(struct EwramData_EntityData *entity);
+void KyomaDemon_DamagePlayerOnContact(struct EwramData_EntityData *entity);
 
 /* States of KyomaDemon (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -89,9 +99,7 @@ void EnemyKyomaDemonCreate(struct EwramData_EntityData *entity)
     }
 }
 
-/* Entity that follows the player at a fixed offset (KyomaDemon_UpdateLurk). Needs
- * -fno-cse-follow-jumps (Makefile): the target recomputes ew + 0x13110 after
- * the range check instead of reusing it across the jump. */
+/* Entity that follows the player at a fixed offset (KyomaDemon_UpdateLurk). */
 
 /* Byte 0x58 of an entity (offset 0x53C) viewed as plain u8 bitfields. */
 struct EntityFlags58
@@ -113,9 +121,8 @@ void KyomaDemon_UpdateLurk(struct EwramData_EntityData *entity)
     s32 x;
     s32 one;
     s16 *ppx;
-    u8 state = entity->subState;
 
-    switch (state)
+    switch (entity->subState)
     {
     case 0:
     {
@@ -133,8 +140,12 @@ void KyomaDemon_UpdateLurk(struct EwramData_EntityData *entity)
         x = entity->ext.kyomaDemon.homeX;
         if (px < x - 0x20 || px > x + 0x20)
         {
-            entity->hidden = 1;
-            break;
+            /* FAKEMATCH: NOTE_INSN_LOOP_END after the barrier stops cse-follow-jumps
+             * from carrying ew + 0x13110 across the range check into the block below. */
+            do {
+                entity->hidden = 1;
+                return;
+            } while (0);
         }
         entity->hidden = 0;
         if (ew->playerState.player->ext.player.actionFlags & PLAYER_ACTION_AIRBORNE)
@@ -174,7 +185,7 @@ void KyomaDemon_UpdateLurk(struct EwramData_EntityData *entity)
         }
         break;
     case 1:
-        entity->flipX = state & ~(((u8 *)ew->playerState.player)[0x58] >> 6);
+        entity->flipX = IsNotFlippedX(ew->playerState.player);
         entity->posX.whole = ew->playerState.player->posX.whole + 0x100000;
         entity->posY.whole = ew->playerState.player->posY.whole;
         px = (s16)entity->posX.part16.integer + (s16)bg->xPos.part16.integer;
@@ -190,4 +201,155 @@ void KyomaDemon_UpdateLurk(struct EwramData_EntityData *entity)
         }
         break;
     }
+}
+
+/**
+ * @brief A04B0 | Enemy sub-state (file 0x080A02AC): animation 2 facing the
+ * player, layer 0x11, 16 px higher; song 0x85 on frame 4, then animation 3 and
+ * 40 frames of blinking (Entity_GetVisibilityPattern); then back to KYOMA_DEMON_STATE_LURK
+ * hidden behind (layer 0x1D) with a random 64..127 timer in lurkTimer and hidden
+ * = 1.
+ */
+void KyomaDemon_UpdateAttack(struct EwramData_EntityData *entity)
+{
+    u32 r;
+
+    switch (entity->subState)
+    {
+    case 0:
+        Anim_StartIndexed(entity, 2, 0, 0);
+        entity->flipX = Entity_IsTargetRight(entity);
+        entity->ext.kyomaDemon.hidden = 0;
+        entity->scrollWithBg = 1;
+        entity->subState++;
+        entity->spriteLayer = 0x11;
+        entity->posY.whole -= 0x100000;
+        break;
+    case 1:
+        if (entity->animStep == 4 && entity->animTimer == 0)
+            PlaySong(SE_SWING);
+        if (entity->animDone)
+        {
+            Anim_StartIndexed(entity, 3, 0, 0);
+            entity->subState++;
+            entity->timer = 0x28;
+        }
+        break;
+    case 2:
+        entity->hidden = Entity_GetVisibilityPattern(entity->timer);
+        if ((s8)--entity->timer <= 0)
+        {
+            entity->state = KYOMA_DEMON_STATE_LURK;
+            entity->subState = 0;
+            entity->scrollWithBg = 0;
+            entity->hidden = 0;
+            r = (RandomNumberGenerator() & 0x3F) + 0x40;
+            entity->ext.kyomaDemon.lurkTimer = r;
+            entity->ext.kyomaDemon.hidden = 1;
+            entity->spriteLayer = 0x1D;
+        }
+        break;
+    }
+}
+
+void KyomaDemon_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
+{
+    s32 damage = Player_CalculateAttackPower(hit[2]);
+    damage = Hit_ResolveDamage(entity, attacker, hit, damage);
+    entity->hitFlashTimer = 8;
+    {
+        u16 hp = entity->hp;
+        damage = (s16)damage;
+        entity->hp = hp - damage;
+    }
+    Entity_ShowDamage(entity, (s16)damage, 0);
+    if ((s16)entity->hp <= 0)
+    {
+        Enemy_DropRewards(entity);
+        PlaySong(0x72);
+        Anim_Start(entity, &sKyomaDemonHitAnimScript, 0, 0);
+        entity->palette = entity->basePalette;
+        entity->timer = 0x3C;
+        entity->state = KYOMA_DEMON_STATE_DEATH;
+        entity->subState = 0;
+    }
+}
+
+/* Draw the player inside this effect's horizontal window, with a temporary
+ * position, priority and facing, then restore the saved player state. */
+void KyomaDemon_Draw(struct EwramData_EntityData *entity)
+{
+    struct EwramData *ewram = gEwramData;
+    struct BgLayerState *bg = &ewram->bgInfo[1];
+    struct EwramData_EntityData *player = ewram->playerState.player;
+    if (entity->state == KYOMA_DEMON_STATE_DEATH)
+    {
+        s32 center = entity->ext.kyomaDemon.homeX;
+        s32 x, b_, screenX;
+        ewram = gEwramData;
+        x = ewram->playerState.player->posX.whole;
+        b_ = bg->xPos.whole;
+        b_ += 0x80000;
+        screenX = (x + b_) >> 16;
+        if (screenX > (s16)center - 32 && screenX < (s16)center + 32)
+        {
+            s32 oldX = player->posX.whole;
+            s32 oldY = player->posY.whole;
+            s32 oldPriority = player->spriteLayer;
+            s32 oldFlip = player->flipX;
+            u8 old2 = player->drawSkipCounter;
+            u8 old3 = player->drawSkip;
+            player->posX.whole = x + 0x80000;
+            player->posY.whole = ewram->playerState.player->posY.whole;
+            player->spriteLayer = 29;
+            if (gEwramData->playerStatus.currentCharacter == 1)
+                player->flipX ^= 1;
+            Player_DrawWithOffset(player);
+            player->posX.whole = oldX;
+            player->posY.whole = oldY;
+            player->spriteLayer = oldPriority;
+            player->flipX = oldFlip;
+            player->drawSkipCounter = old2;
+            player->drawSkip = old3;
+        }
+        Sprite_DrawEntity(entity);
+    }
+    else Sprite_DrawEntity(entity);
+}
+
+/**
+ * @brief A0744 | Same as LegionWalkingCorpse_LoadGraphics.
+ */
+u8 KyomaDemon_LoadGraphics(struct EwramData_EntityData *entity)
+{
+    s32 gfx = ObjGfx_LoadResource(sKyomaDemonGfx, 0);
+
+    if (gfx < 0)
+        return 0;
+    entity->basePalette = ObjPalette_FindOrLoadVariant(sKyomaDemonPalette, 0);
+    Sprite_Attach(entity, sKyomaDemonSpriteSheet, gfx, entity->basePalette);
+    entity->drawFunc = KyomaDemon_Draw;
+    return 1;
+}
+
+/**
+ * @brief A0790 | Substate 0: blink while the timer runs, then
+ * advance the substate.
+ */
+void KyomaDemon_UpdateDeath(struct EwramData_EntityData *entity)
+{
+    if (entity->subState == 0)
+    {
+        entity->hidden = Entity_GetVisibilityPattern(entity->timer);
+        if ((s8)--entity->timer <= 0)
+            entity->subState++;
+    }
+}
+
+/**
+ * @brief A07D0 | Same as Enemy_DamagePlayerOnContact.
+ */
+void KyomaDemon_DamagePlayerOnContact(struct EwramData_EntityData *entity)
+{
+    Entity_DamagePlayerOnContact(entity, 0, 0, 0);
 }

@@ -8,6 +8,7 @@
 #include "structs/ewram.h"
 #include "sound.h"
 #include "player_core.h"
+#include "enemy_common.h"
 #include "entity_common.h"
 #include "hitbox.h"
 #include "math_anim.h"
@@ -20,7 +21,6 @@
 #include "constants/game_flags.h"
 
 extern void *memcpy(void *dst, const void *src, unsigned long size);
-extern s32 Entity_MoveWithBoxCollision(struct EwramData_EntityData *, s32, s32, s32, s32, s32, s32);
 extern u8 sWarpLightPaletteSteps[];
 
 u8 InputChallengePlatform_LoadGraphics(struct EwramData_EntityData *entity);

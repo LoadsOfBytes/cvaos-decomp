@@ -1,5 +1,5 @@
 /*
- * Enemy / entity helpers: filtered box collision, slopes, stun and hit flash, fragment deaths, ground snap, template reset, room bounds, box update, animation viewers, hit effects and damage resolution, target direction / distance / range, heap and room reset.
+ * Enemy / entity helpers: box collision, filtered box collision, slopes, stun and hit flash, fragment deaths, ground snap, template reset, room bounds, box update, animation viewers, hit effects and damage resolution, target direction / distance / range, heap and room reset.
  */
 #include "enemy_common.h"
 #include "bg_and_collision.h"
@@ -56,6 +56,116 @@ static inline s16 CornerX(struct BgLayerState *camera, struct EwramData_EntityDa
 static inline s16 CornerY(struct BgLayerState *camera, struct EwramData_EntityData *entity, s16 offset, s32 extra)
 {
     return extra + ((s16)(camera->yPos.part16.integer + entity->posY.part16.integer) + offset);
+}
+
+/**
+ * @brief Move with the supplied speed limit and resolve directional
+ * collisions at four box corners. Return contact, slope-query and
+ * class-3 edge flags; replace landing velocity only when nonzero.
+ */
+s32 Entity_MoveWithBoxCollision(struct EwramData_EntityData *entity, s32 landingVelocity, s32 xOffset_, s32 yOffset_, s32 width_, s32 height_, s32 movement)
+{
+    u16 xOffset = xOffset_;
+    u16 yOffset = yOffset_;
+    u16 width = width_;
+    u16 height = height_;
+    s32 corners[4];
+    struct BgLayerState *camera = &gEwramData->bgInfo[1];
+    s32 flags = 0;
+
+    EntityAccelerateAndMoveX(entity, movement);
+    if (entity->velX.whole <= 0)
+    {
+        {
+            s16 correction = Collision_GetPushRight(ROOM_X + (s16)xOffset, ROOM_Y + (s16)yOffset);
+            if (correction != 0)
+            {
+                flags = -(Collision_IsSlopeTile(CornerX(camera, entity, xOffset, 0), CornerY(camera, entity, yOffset, 0)) != 0) & 0x800;
+                entity->posX.whole += correction << 16;
+                flags |= 2;
+            }
+        }
+        {
+            s16 correction = Collision_GetPushRight(ROOM_X + (s16)xOffset, ROOM_Y + (s16)yOffset + height);
+            if (correction != 0)
+            {
+                if (Collision_IsSlopeTile(CornerX(camera, entity, xOffset, 0), CornerY(camera, entity, yOffset, height))) flags |= 0x200;
+                entity->posX.whole += correction << 16;
+                flags |= 2;
+            }
+        }
+    }
+    if (entity->velX.whole >= 0)
+    {
+        {
+            s16 correction = Collision_GetPushLeft(ROOM_X + (s16)xOffset + width, ROOM_Y + (s16)yOffset);
+            if (correction != 0)
+            {
+                if (Collision_IsSlopeTile(CornerX(camera, entity, xOffset, width), CornerY(camera, entity, yOffset, 0))) flags |= 0x400;
+                entity->posX.whole += correction << 16;
+                flags |= 1;
+            }
+        }
+        {
+            s16 correction = Collision_GetPushLeft(ROOM_X + (s16)xOffset + width, ROOM_Y + (s16)yOffset + height);
+            if (correction != 0)
+            {
+                if (Collision_IsSlopeTile(CornerX(camera, entity, xOffset, width), CornerY(camera, entity, yOffset, height))) flags |= 0x100;
+                entity->posX.whole += correction << 16;
+                flags |= 1;
+            }
+        }
+    }
+    EntityAccelerateAndMoveY(entity, movement);
+    if (entity->velY.whole <= 0)
+    {
+        {
+            s16 correction = Collision_GetPushDown(ROOM_X + (s16)xOffset, ROOM_Y + (s16)yOffset);
+            if (correction != 0)
+            {
+                entity->posY.whole += correction << 16;
+                flags |= 8;
+            }
+        }
+        {
+            s16 correction = Collision_GetPushDown(ROOM_X + (s16)xOffset + width, ROOM_Y + (s16)yOffset);
+            if (correction != 0)
+            {
+                entity->posY.whole += correction << 16;
+                flags |= 8;
+            }
+        }
+    }
+    if (entity->velY.whole >= 0)
+    {
+        {
+            s16 correction = Collision_GetPushUp(ROOM_X + (s16)xOffset, ROOM_Y + (s16)yOffset + height);
+            if (correction != 0)
+            {
+                entity->posY.whole += correction << 16;
+                if (landingVelocity != 0) entity->velY.whole = landingVelocity;
+                flags |= 4;
+            }
+        }
+        {
+            s16 correction = Collision_GetPushUp(ROOM_X + (s16)xOffset + width, ROOM_Y + (s16)yOffset + height);
+            if (correction != 0)
+            {
+                entity->posY.whole += correction << 16;
+                if (landingVelocity != 0) entity->velY.whole = landingVelocity;
+                flags |= 4;
+            }
+        }
+    }
+    corners[0] = Tile_Classify(CornerX(camera, entity, xOffset, 0), CornerY(camera, entity, yOffset, 0));
+    corners[1] = Tile_Classify(CornerX(camera, entity, xOffset, width), CornerY(camera, entity, yOffset, 0));
+    corners[2] = Tile_Classify(CornerX(camera, entity, xOffset, 0), CornerY(camera, entity, yOffset, height));
+    corners[3] = Tile_Classify(CornerX(camera, entity, xOffset, width), CornerY(camera, entity, yOffset, height));
+    if (corners[0] == 3 && corners[1] == 3) flags |= 0x80;
+    if (corners[2] == 3 && corners[3] == 3) flags |= 0x40;
+    if (corners[0] == 3 && corners[2] == 3) flags |= 0x20;
+    if (corners[1] == 3 && corners[3] == 3) flags |= 0x10;
+    return flags;
 }
 
 /**

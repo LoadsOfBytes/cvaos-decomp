@@ -22,8 +22,6 @@
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
 
-extern s32 Entity_MoveWithBoxCollision(struct EwramData_EntityData *, s32, s32, s32, s32, s32, s32);
-
 void KillerFish_UpdateSwimming(struct EwramData_EntityData *);
 void KillerFish_UpdateAttack(struct EwramData_EntityData *);
 void KillerFish_UpdateDeath(struct EwramData_EntityData *);

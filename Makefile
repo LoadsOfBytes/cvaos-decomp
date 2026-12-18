@@ -165,24 +165,7 @@ src/m4a.s: CFLAGS = -Werror -O2 -mthumb-interwork -fhex-asm
 src/agb_print.s: CC := tools/agbcc/bin/old_agbcc$(EXE)
 src/agb_print.s: CFLAGS = -Werror -O0 -mthumb-interwork -fhex-asm
 
-# The rest of the game is built with the plain CFLAGS above. The three units
-# below still need one optimisation pass disabled. No single option set fits
-# all of them (each needs a different one), so these are most likely gaps in
-# our C reconstruction rather than the original build settings.
-# enemy/kyoma_demon_attack.c is split from enemy/kyoma_demon.c only because of
-# the option of the latter.
-
-# Collision routine: register and narrowing order.
-src/engine/box_collision.s: CFLAGS += -fno-expensive-optimizations
-
-# Merman state routine: without it gcse folds the constant 408 into the
-# clamp, reload needs an extra scratch register and the scratch registers of
-# the whole function shift.
-src/enemy/merman.s: CFLAGS += -fno-gcse
-
-# Follower routine: recomputed address after its range check
-# (cse does not carry equivalences across the jump).
-src/enemy/kyoma_demon.s: CFLAGS += -fno-cse-follow-jumps
+# All game C files compile with the plain CFLAGS above (no per-file -fno-* overrides).
 
 tools/%: tools/%.c
 	$(MSG) HOSTCC $@

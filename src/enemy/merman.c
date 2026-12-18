@@ -1,6 +1,5 @@
 /*
  * Merman: update, create, movement, attack, hits, shots and graphics.
- * Built with -fno-gcse (Merman_UpdateMove needs it; the rest compiles the same either way).
  */
 #include "core.h"
 #include "graphics.h"
@@ -202,6 +201,14 @@ void EnemyMermanCreate(struct EwramData_EntityData *entity)
 /* Room y of an entity, passed at full width (the callee narrows it to s16). */
 #define ROOM_Y(e,c) ((e)->posY.part16.integer + (s16)(c)->yPos.part16.integer)
 
+/* Right bound of the spawnParam0 == 1 swim pool. Returning s16 keeps the
+ * constant in an HImode pseudo so gcse cprop does not fold 408 into the clamp
+ * add and force reload to spill an extra scratch register across the function. */
+static inline s16 Merman_GetPoolRightX(void)
+{
+    return 408;
+}
+
 /**
  * @brief Movement state machine (MERMAN_STATE_MOVE): swim, jump out of the water, land
  * and walk; starts the shot attack (state MERMAN_STATE_ATTACK).
@@ -314,7 +321,7 @@ void Merman_UpdateMove(struct EwramData_EntityData *entity)
             {
                 s32 roomX = (s16)(entity->posX.part16.integer + camera->xPos.part16.integer);
                 if (roomX < 136) entity->posX.part16.integer = (u16)(entity->posX.part16.integer + 136) - roomX;
-                else if (roomX > 408) entity->posX.part16.integer = (u16)(entity->posX.part16.integer + 408) - roomX;
+                else if (roomX > Merman_GetPoolRightX()) entity->posX.part16.integer = (u16)(entity->posX.part16.integer + Merman_GetPoolRightX()) - roomX;
             }
             break;
         case MERMAN_MOVE_LEAP:

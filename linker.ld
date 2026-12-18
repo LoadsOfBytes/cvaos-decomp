@@ -159,7 +159,6 @@ SECTIONS {
         src/menu/text_window.o(.text);
         src/engine/obj_palette.o(.text);
         src/engine/entity_motion.o(.text);
-        src/engine/box_collision.o(.text);
         src/engine/enemy_common.o(.text);
         src/engine/entity_common.o(.text);
         src/enemy/valkyrie.o(.text);
@@ -203,7 +202,6 @@ SECTIONS {
         src/enemy/stolas.o(.text);
         src/enemy/legion.o(.text);
         src/enemy/kyoma_demon.o(.text);
-        src/enemy/kyoma_demon_attack.o(.text);
         src/enemy/gladiator.o(.text);
         src/enemy/chaos.o(.text);
         src/enemy/tsuchinoko.o(.text);

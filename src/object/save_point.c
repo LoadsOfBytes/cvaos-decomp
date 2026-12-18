@@ -141,6 +141,11 @@ void SavePoint_ShowSavePromptLow(void)
     }
 }
 
+static inline u32 *BgMapTilePtr(u32 rowBytes, u32 colAddr)
+{
+    return (u32 *)(rowBytes + colAddr);
+}
+
 /**
  * @brief Print the save prompt texts 0x34A/0x34B/0x34D on BG0 and draw the
  * prompt frame tiles (row 5).
@@ -148,7 +153,7 @@ void SavePoint_ShowSavePromptLow(void)
 void SavePoint_ShowSavePrompt(void)
 {
     s32 y = 5;
-    u32 base = BG_SCREEN_ADDR_INT(28);
+    s32 colOffset = 0x14;
     s32 i;
     s16 *buf;
 
@@ -202,7 +207,7 @@ void SavePoint_ShowSavePrompt(void)
         for (i = 0; i <= 23; i++)
             *buf++ = (i + 0xC0) | (s16)0xE200;
         DmaQueue_DirectCopy(24, (u32 *)gEwramData->sharedScratchBuffer,
-                           (u32 *)(((y + 1) << 6) + ({ register u32 b_ asm("r0") = base; b_ - -0x14; }))); /* FAKEMATCH: pinned register */
+                           BgMapTilePtr((y + 1) << 6, BG_SCREEN_ADDR_INT(28) + colOffset));
     }
 }
 

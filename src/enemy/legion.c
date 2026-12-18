@@ -932,6 +932,7 @@ void Legion_UpdateDeath(struct EwramData_EntityData *entity)
     struct LegionState *data = (struct LegionState *)entity->ext.legion.data.value;
     s32 r;
     s32 dx, dy, dvx;
+    s32 masked;
 
     switch (entity->subState)
     {
@@ -943,7 +944,9 @@ void Legion_UpdateDeath(struct EwramData_EntityData *entity)
         }
         if (data->angularVelocity > 0x7F)
             data->angularVelocity -= 3;
-        if (({ register s32 v_ asm("r1") = data->rotationAngle; /* FAKEMATCH: value in r1, reload of data in r0 */ v_ &= 0x7FFF; v_; }) > 0x7FF)
+        masked = data->rotationAngle;
+        masked &= 0x7FFF;
+        if (masked > 0x7FF)
             break;
         data->angularVelocity = 0;
         entity->subState++;
@@ -971,7 +974,8 @@ void Legion_UpdateDeath(struct EwramData_EntityData *entity)
         data->roomY = entity->posY.whole + bg->yPos.whole;
         if (!(r & 0x304))
             break;
-        if ((entity->ext.legion.brokenCores & 0xF) == 0xF)
+        masked = entity->ext.legion.brokenCores & 0xF;
+        if (masked == 0xF)
             entity->subState++;
         else
         {

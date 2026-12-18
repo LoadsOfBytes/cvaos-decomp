@@ -860,10 +860,12 @@ void SoulMenu_DrawEquippedNames(struct SoulMenu *menu)
     u16 *dst;
     s32 j;
     s32 col;
+    s32 row;
     u32 mask;
 
     equip = &gEwramData->playerStatus;
     col = 6;
+    row = 3;
     for (i = 0; i < 3; i++)
     {
         text = 0x34F;
@@ -894,7 +896,11 @@ void SoulMenu_DrawEquippedNames(struct SoulMenu *menu)
         if (odd)
             Text8_SetPixelCursor(0x80, y);
         Text8_Print(Text_GetLocalizedEntry(text), 0);
-        { s32 x_ = col << 1; s32 y_ = (i << 1) + 3; asm("" : "+r"(y_)); y_ <<= 6; y_ += BG_MAP_VRAM; dst = (u16 *)(x_ + y_); } /* FAKEMATCH: opaque row keeps (row*2+3)<<6 unfolded */
+        {
+            s32 colOff = col << 1;
+            s32 rowOff = ((i * 2 + row) << 6) + BG_MAP_VRAM;
+            dst = (u16 *)(colOff + rowOff);
+        }
         if (menu->cursor != i)
             pal = 0x3000;
         mask = 0xFFF;

@@ -2902,18 +2902,11 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                 { s32 a_ = ArcTan2(dx, dy); diff = (u16)(a_ - e->ext.chaosSnake.angle); }
                 if (dist <= 5)
                 {
-                    /* FAKEMATCH: the target keeps two register copies of diff
-                     * (cmp in r0, add in r1). */
-                    s32 c_ = diff;
-                    asm("" : "+r"(c_)); /* FAKEMATCH */
-                    if (c_ > 0x20)
+                    s32 d = diff;
+                    if ((d < 0 ? -d : d) > 0x20)
                         e->ext.chaosSnake.turn += 0x20;
                     else
-                    {
-                        s32 d_ = diff;
-                        asm("" : "+r"(d_)); /* FAKEMATCH */
-                        e->ext.chaosSnake.turn += d_;
-                    }
+                        e->ext.chaosSnake.turn += (d < 0 ? -d : d);
                 }
                 else
                 {

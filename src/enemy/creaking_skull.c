@@ -704,25 +704,24 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
 #define SPIT_BONES()\
     if (Entity_GetVisibilityPattern(entity->timer) == 1)\
     {\
-        register s32 y0 asm("r5"); /* FAKEMATCH: pinned register */ \
-        s32 x1, y1;\
+        s32 y1;\
 \
         if (entity->flipX)\
         {\
             step = entity->posX.whole + -0xB0000;\
             bx = step - RandomNumberGenerator() % 0x280000 + 0xC0000;\
-            x1 = entity->posX.whole + -0xF0000;\
+            vx = entity->posX.whole + -0xF0000;\
         }\
         else\
         {\
             step = entity->posX.whole + 0xB0000;\
             bx = step + RandomNumberGenerator() % 0x280000 + -0xC0000;\
-            x1 = entity->posX.whole + 0xF0000;\
+            vx = entity->posX.whole + 0xF0000;\
         }\
         by = entity->posY.whole; y0 = by + -0x2B0000;\
         y1 = y0 - (RandomNumberGenerator() & 0x1FFFFF) + -0x80000;\
         vy = entity->posY.whole + -0x2F0000;\
-        CreakingSkull_SpawnGuidedEffect(entity, step, y0, x1, vy, bx, y1);\
+        CreakingSkull_SpawnGuidedEffect(entity, step, y0, vx, vy, bx, y1);\
     }
 
 /* Breath puffs, then the fireball. */
@@ -781,6 +780,7 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
     s32 vx, vy;
     s32 bx;
     s32 by;
+    s32 y0;
 
     memcpy(swingTimes, sCreakingSkullSwingTimes, sizeof(swingTimes));
     memcpy(armTimes, sCreakingSkullArmTimes, sizeof(armTimes));

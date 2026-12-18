@@ -237,6 +237,7 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
     s32 oldY = entity->posY.whole;
     struct HitResult hit;
     s32 amp;
+    s32 res;
     u16 xu;
 
     if (entity->state <= DISC_ARMOR_DISC_STATE_RETURN)
@@ -425,7 +426,6 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
     }
     case DISC_ARMOR_DISC_STATE_GROUND:
     {
-        s32 res;
         s32 dx, dy;
 
         if (entity->timer <= 3)
@@ -443,7 +443,6 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
                 owner->ext.discArmor.flags |= DISC_ARMOR_FLAG_DISC_BACK;
                 entity->state = DISC_ARMOR_DISC_STATE_RETURN;
             }
-            asm("" :: "r"(three)); /* FAKEMATCH: extra ref so the mask outranks res (r2) */
             if ((res & 8) && !(u8)(entity->timer & three))
                 SpawnSpark(entity, 4);
         }
@@ -493,7 +492,6 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
     }
     case DISC_ARMOR_DISC_STATE_LEAVE:
     {
-        s32 res;
         s32 speed;
 
         if (entity->ext.discArmorDisc.ring != NULL)

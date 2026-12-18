@@ -1583,43 +1583,27 @@ struct EwramData_EntityData *GrahamAttacker_CreateAttackEffect(struct EwramData_
     struct EwramData_EntityData *part = Entity_CreateObject(GrahamAttackEffect_Update);
     if (part == NULL)
         return NULL;
-    if (Entity_LoadGraphics(part, graphics, palette, 1, animation))
-    {
-        ENTITY_PARENT_INDEX(part) = ENTITY_INDEX(owner);
-        part->spriteLayer = owner->spriteLayer - 1;
-        part->flipX = owner->flipX;
-        part->posX.whole = owner->posX.whole;
-        part->posY.whole = owner->posY.whole;
-        part->scrollWithBg = 1;
-        owner->ext.grahamScene.childIndex = ENTITY_INDEX(part);
-        {
-            u8 v_ = part->enemyFlags;
-            {
-                register u32 z_ asm("r7");
-                asm("" : "=r"(z_) : "0"(0));
-            }
-            part->enemyFlags = v_ | ENEMY_FLAG_NAME_SHOWN;
-        } /* FAKEMATCH: dead "movs r7, #0" of the original (graphics = 0) */
-
-        part->enemyFlags |= ENEMY_FLAG_TARGET_PLAYER;
-        part->enemyId = owner->enemyId;
-        {
-            s32 m_ = owner->attack * 5;
-            s32 s_ = m_ >> 2;
-            asm("" ::"r"(m_));
-            part->attack = s_;
-        } /* FAKEMATCH: m_ outlives the shift, so the result gets its own reg */
-        Anim_StartIndexed(part, 4, 0, 1);
-        Anim_Update(part);
-        Entity_EnableBoxes(part, Entity_OnPlayerContactDamage, 0);
-        part->hit.flags |= HIT_NO_DAMAGE;
-        return part;
-    }
-    else
+    if (!Entity_LoadGraphics(part, graphics, palette, 1, animation))
     {
         EntityDelete(part);
         return NULL;
     }
+    ENTITY_PARENT_INDEX(part) = ENTITY_INDEX(owner);
+    part->spriteLayer = owner->spriteLayer - 1;
+    part->flipX = owner->flipX;
+    part->posX.whole = owner->posX.whole;
+    part->posY.whole = owner->posY.whole;
+    part->scrollWithBg = 1;
+    owner->ext.grahamScene.childIndex = ENTITY_INDEX(part);
+    part->enemyFlags |= ENEMY_FLAG_NAME_SHOWN;
+    part->enemyFlags |= ENEMY_FLAG_TARGET_PLAYER;
+    part->enemyId = owner->enemyId;
+    part->attack = owner->attack * 5 / 4;
+    Anim_StartIndexed(part, 4, 0, 1);
+    Anim_Update(part);
+    Entity_EnableBoxes(part, Entity_OnPlayerContactDamage, 0);
+    part->hit.flags |= HIT_NO_DAMAGE;
+    return part;
 }
 
 /**

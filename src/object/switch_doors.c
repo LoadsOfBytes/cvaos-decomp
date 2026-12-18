@@ -405,9 +405,9 @@ s16 RotatingPlatform_FloorCorrection(struct EwramData_EntityData *entity, u16 tx
     do /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
     {
         s32 t = ex - sx;
-        register s32 rr asm("r2") = r * r; /* FAKEMATCH: pinned register */
+        dist = r * r;
         t *= t;
-        d = dy - (u16)Sqrt(rr - t);
+        d = dy - (u16)Sqrt(dist - t);
     }
     while (0);
     if (d >= 0)

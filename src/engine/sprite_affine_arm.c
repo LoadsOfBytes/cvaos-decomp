@@ -148,9 +148,10 @@ s32 Sprite_DrawPartsAffineArm(struct EwramData_EntityData *entity)
             Rotate(result, position, origin, &matrix, shape, size, entity->doubleSize);
             if (entity->shrinkTransformedOffsets)
             {
-                register s32 k asm("r1") = 0xF6; /* FAKEMATCH: pinned register */
-                result[0] = (result[0] >> 8) * k;
-                result[1] = (result[1] >> 8) * k;
+                s32 x = result[0] >> 8;
+                s32 scale = 0xF6;
+                result[0] = x * scale;
+                result[1] = (result[1] >> 8) * scale;
             }
             *output++ = (shape << 14) | baseAttributes | (Q16_TO_INT(result[1] + entity->posY.whole) & 0xFF);
             *output++ = (size << 14) | affine | (Q16_TO_INT(result[0] + entity->posX.whole) & 0x1FF);

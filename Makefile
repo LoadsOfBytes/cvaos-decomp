@@ -165,11 +165,12 @@ src/m4a.s: CFLAGS = -Werror -O2 -mthumb-interwork -fhex-asm
 src/agb_print.s: CC := tools/agbcc/bin/old_agbcc$(EXE)
 src/agb_print.s: CFLAGS = -Werror -O0 -mthumb-interwork -fhex-asm
 
-# The rest of the game is built with the plain CFLAGS above. The five units
+# The rest of the game is built with the plain CFLAGS above. The three units
 # below still need one optimisation pass disabled. No single option set fits
 # all of them (each needs a different one), so these are most likely gaps in
-# our C reconstruction rather than the original build settings; each one is a
-# separate translation unit only because of its option.
+# our C reconstruction rather than the original build settings.
+# enemy/kyoma_demon_attack.c is split from enemy/kyoma_demon.c only because of
+# the option of the latter.
 
 # Collision routine: register and narrowing order.
 src/engine/box_collision.s: CFLAGS += -fno-expensive-optimizations
@@ -182,15 +183,6 @@ src/enemy/merman.s: CFLAGS += -fno-gcse
 # Follower routine: recomputed address after its range check
 # (cse does not carry equivalences across the jump).
 src/enemy/kyoma_demon.s: CFLAGS += -fno-cse-follow-jumps
-
-# Equipment list update; also emits the unused .rodata word (gEwramData)
-# that the original has.
-src/menu/equipment_list_update.s: CFLAGS += -fno-expensive-optimizations
-
-# Palette_SaveState / Palette_RestoreState: the original reloads the address
-# of gEwramData after the first branch (a gcse copy) instead of carrying it
-# across the skipped block.
-src/engine/palette_state.s: CFLAGS += -fno-cse-skip-blocks
 
 tools/%: tools/%.c
 	$(MSG) HOSTCC $@

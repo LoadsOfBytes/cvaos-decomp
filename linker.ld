@@ -118,7 +118,6 @@ SECTIONS {
         src/debug/debug_obj_disp.o(.text);
         src/debug/debug_event_menu.o(.text);
         src/engine/obj_gfx.o(.text);
-        src/engine/palette_state.o(.text);
         src/engine/palette.o(.text);
         src/engine/oam.o(.text);
         src/engine/math_anim.o(.text);
@@ -136,7 +135,6 @@ SECTIONS {
         src/menu/pause_menu.o(.text);
         src/menu/soul_menu.o(.text);
         src/menu/equipment_menu.o(.text);
-        src/menu/equipment_list_update.o(.text);
         src/menu/item_menu.o(.text);
         src/menu/system_menus.o(.text);
         src/menu/bestiary.o(.text);

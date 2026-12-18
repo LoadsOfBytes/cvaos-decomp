@@ -11,7 +11,6 @@
 #include "player_core.h"
 #include "menu_entity.h"
 #include "blue_souls.h"
-#include "equipment_list_update.h"
 #include "equipment_menu.h"
 #include "menu_common.h"
 #include "pause_menu.h"

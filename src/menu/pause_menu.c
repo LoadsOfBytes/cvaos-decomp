@@ -24,7 +24,6 @@
 #include "obj_gfx.h"
 #include "obj_palette.h"
 #include "palette.h"
-#include "palette_state.h"
 #include "pause_menu.h"
 #include "soul_menu.h"
 #include "text12.h"

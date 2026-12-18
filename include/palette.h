@@ -67,4 +67,7 @@ extern s32 ObjTiles_GetTile(s32 slot, u32 x, u32 y);
 extern s32 ObjTiles_Alloc(s32 size, s32 count, s32 fromEnd);
 extern s32 ObjTiles_FreeRange(s32 start, s32 size, s32 count);
 
+extern void Palette_SaveState(void);
+extern void Palette_RestoreState(void);
+
 #endif /* PALETTE_H */

@@ -20,4 +20,6 @@ extern void EquipmentMenu_DrawEquippedIcons(struct PlayerStatus *stats, void *un
 extern void EquipmentMenu_DrawList(struct PlayerStatus *stats, struct EwramData_EntityData *page, s32 slot);
 extern void EquipmentMenu_CountList(struct PlayerStatus *stats, struct EwramData_EntityData *page, s32 slot);
 
+extern void EquipmentList_UpdateForEquip(struct EwramData_EntityData *page);
+
 #endif /* EQUIPMENT_MENU_H */

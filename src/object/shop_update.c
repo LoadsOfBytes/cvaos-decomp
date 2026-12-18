@@ -17,7 +17,6 @@
 #include "oam.h"
 #include "obj_gfx.h"
 #include "switch_doors.h"
-#include "palette_state.h"
 #include "pause_menu.h"
 #include "scenes_talk_ending.h"
 #include "soul_menu.h"

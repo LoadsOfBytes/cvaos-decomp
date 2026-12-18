@@ -24,7 +24,6 @@
 #include "math_anim.h"
 #include "doors.h"
 #include "palette.h"
-#include "palette_state.h"
 #include "in_game.h"
 #include "data/castle_map.h"
 #include "data/graphics.h"

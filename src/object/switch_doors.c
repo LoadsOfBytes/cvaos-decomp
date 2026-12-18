@@ -18,7 +18,6 @@
 #include "oam.h"
 #include "obj_gfx.h"
 #include "palette.h"
-#include "palette_state.h"
 #include "text12.h"
 #include "data/graphics.h"
 #include "data/object_data.h"

@@ -33,7 +33,7 @@ Measured on 2026-12-18 from the build output and source scans.
 | Structure fields named | 🔄 98.2 % (3,190 / 3,248) |
 | Hard-coded ROM and RAM addresses | ✅ none |
 | Functions free of compiler tricks and `goto` | 🔄 97.5 % of the game code – counts labelled tricks (`FAKEMATCH`), `goto`, and unlabelled matching workarounds; library code such as `m4a` follows the community decompilations and is not counted (see [STATUS.md](STATUS.md#known-limitations)) |
-| Compiler tricks left (`FAKEMATCH`) | 🔄 61 lines in 23 of 172 C files |
+| Compiler tricks left (`FAKEMATCH`) | 🔄 61 lines in 23 of 170 C files |
 
 Details, known limitations and planned work: **[STATUS.md](STATUS.md)**.
 

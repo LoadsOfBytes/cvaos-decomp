@@ -1001,7 +1001,7 @@ void Skill_Devil_Manticore_Curly_Use(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *parent = entity->ext.blueSoul.owner;
     const struct BlueSoulInfo *info = &sBlueSoulInfo[gEwramData->playerStatus.equippedBlueSoul];
     const struct BlueSoulInfo *info2 = info;
-    struct BlueSoulForm *form;
+    const struct BlueSoulForm *form;
 
     if (BlueSoul_ShouldEnd(entity))
     {

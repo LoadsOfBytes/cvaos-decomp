@@ -1,0 +1,15 @@
+/*
+ * Tile grids of the sprite engine, generated from the ROM.
+ */
+#include "types.h"
+#include "data/engine_data.h"
+
+/* Tile numbers of the 2 x 2 tile blocks of a 4bpp and an 8bpp OBJ. */
+const u16 sObjTileGrid4bpp[] = {
+    0, 0x80, 0x100, 0x180, 0x10, 0x90, 0x110, 0x190,
+    0x200, 0x280, 0x300, 0x380, 0x210, 0x290, 0x310, 0x390,
+};
+
+const u16 sObjTileGrid8bpp[] = {
+    0, 0x80, 0x100, 0x180, 0x200, 0x280, 0x300, 0x380,
+};

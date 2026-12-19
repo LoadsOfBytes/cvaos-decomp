@@ -25,8 +25,6 @@
 
 void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity);
 
-struct OrbitPoint { u16 angle; u8 radiusX,radiusY; u16 scale; u16 padding; };
-extern struct OrbitPoint sEventSceneEndingOrbitPoints[];
 
 /* entity->subState of EventSceneEnding_PlayTransformation */
 enum {
@@ -777,8 +775,8 @@ void EventSceneEndingOrbitRing_Update(struct EwramData_EntityData *entity)
  */
 void EventSceneEnding_SpawnOrbitRing(struct EwramData_EntityData *owner,s16 x,s16 y)
 {
-    struct OrbitPoint points[20];
-    struct OrbitPoint *point;
+    struct EndingOrbitPoint points[20];
+    struct EndingOrbitPoint *point;
     s32 index;
     memcpy(points,sEventSceneEndingOrbitPoints,sizeof(points));
     index=0;point=points;
@@ -1143,8 +1141,8 @@ void EventSceneEnding_CreateHalo(struct EwramData_EntityData *owner)
 void EventSceneEnding_StepPaletteTransition(struct EwramData_EntityData *entity)
 {
     u8 *index=&EVENT30_PALETTE_STEP(entity);
-    struct PaletteTransition *step=&sEventSceneEndingPaletteTransitions[*index];
-    struct PaletteTransition *table=sEventSceneEndingPaletteTransitions;
+    const struct PaletteTransition *step=&sEventSceneEndingPaletteTransitions[*index];
+    const struct PaletteTransition *table=sEventSceneEndingPaletteTransitions;
     if(*index<=5 && (s16)EVENT30_PALETTE_TIMER(entity)++>step->duration)
     {
         EVENT30_PALETTE_TIMER(entity)=0;

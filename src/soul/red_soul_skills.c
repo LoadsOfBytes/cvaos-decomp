@@ -448,9 +448,9 @@ void Skill_Skeleton_ZombieSoldier_RockArmor_WaiterSkeleton_GiantSkeleton_BomberA
         if (info->flags & 2)
         {
             if (!(info->flags & 0x400))
-                result = Entity_Walk(entity, -entity->ext.skillThrow.speed, (u8 *)sRedSoulShotInfo + 0xC0, 0);
+                result = Entity_Walk(entity, -entity->ext.skillThrow.speed, sRedSoulThrowWalkProfile0, 0);
             else
-                result = Entity_Walk(entity, -entity->ext.skillThrow.speed, (u8 *)sRedSoulShotInfo + 0xD4, 0);
+                result = Entity_Walk(entity, -entity->ext.skillThrow.speed, sRedSoulThrowWalkProfile1, 0);
             if (result & 3)
                 entity->ext.skillThrow.speed = 0;
             if (result & 8)
@@ -471,7 +471,7 @@ void Skill_Skeleton_ZombieSoldier_RockArmor_WaiterSkeleton_GiantSkeleton_BomberA
         {
             s32 vy = entity->velY.whole;
 
-            result = Entity_Walk(entity, -entity->ext.skillThrow.speed, (u8 *)sRedSoulShotInfo + 0xC0, 0);
+            result = Entity_Walk(entity, -entity->ext.skillThrow.speed, sRedSoulThrowWalkProfile0, 0);
             if (result & 3)
                 entity->flipX ^= 1;
             if (result & 8)

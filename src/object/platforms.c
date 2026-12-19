@@ -21,7 +21,6 @@
 #include "constants/game_flags.h"
 
 extern void *memcpy(void *dst, const void *src, unsigned long size);
-extern u8 sWarpLightPaletteSteps[];
 
 u8 InputChallengePlatform_LoadGraphics(struct EwramData_EntityData *entity);
 void InputChallengePlatform_SpawnEffect(struct EwramData_EntityData *, s32, s32, u8);
@@ -91,7 +90,7 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
     u8 durations[5];
     const u8 *pat;
 
-    memcpy(durations, sWarpLightPaletteSteps + 0x30, 5);
+    memcpy(durations, sInputChallengePlatformEffectDurations, 5);
     switch (e->subState)
     {
     case CHALLENGE_PLATFORM_WAIT_FOR_PLAYER:

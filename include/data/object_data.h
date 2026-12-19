@@ -73,6 +73,12 @@ struct SpinningBladeStep {
     s32 velY;
 };
 
+/* Warp room side light: palette of each step (sWarpLightPaletteSteps). */
+struct WarpLightPaletteStep {
+    u16 sourcePalette;
+    u16 unused_2; /* always 0 in the ROM table */
+};
+
 struct TriggerZoneTrigger {
     u16 type;
     u16 unused_2;
@@ -162,6 +168,8 @@ extern const struct BreakableBlockGraphics sBreakableBlockGraphics[];
 extern const struct BreakableBlockVariant sBreakableBlockVariants[];
 extern struct TriggerZoneTrigger *sTriggerZoneTriggerLists[];
 extern const struct SpinningBladeStep sSpinningBladeSteps[4];
+extern const struct WarpLightPaletteStep sWarpLightPaletteSteps[12];
+extern const u8 sInputChallengePlatformEffectDurations[5];
 extern void (*const sRollerVariantFuncs[])(struct EwramData_EntityData *entity);
 extern const struct BreakablePropGraphics sBreakablePropGraphics[];
 extern const struct BreakablePropVariant sBreakablePropVariants[];
@@ -180,6 +188,6 @@ extern const u8 sLegionWalkingCorpseAnimScript2[];
 extern const struct LegionWalkingCorpsePoint *const sLegionWalkingCorpsePoints[];
 extern const u32 sLegionWalkingCorpsePointCounts[];
 extern const u8 sProximityBurstAnimScript[];
-extern struct BgMapMetadata *sShopBgMaps[];
+extern struct BgMapMetadata *const sShopBgMaps[];
 
 #endif /* DATA_OBJECT_DATA_H */

@@ -25,6 +25,9 @@ struct EffectSequence { struct EffectStep steps[5]; };
 
 struct TalkTable { u8 entry[7][8]; };
 
+/* One point of the ending's orbit ring (EventSceneEnding_SpawnOrbitRing). */
+struct EndingOrbitPoint { u16 angle; u8 radiusX, radiusY; u16 scale; u16 padding; };
+
 struct TimedFragment {u32 frame;s16 x,y;u8 delay;u8 pad[3];};
 
 struct PaletteTransition { void *data; u16 count,duration; };
@@ -56,7 +59,7 @@ struct ParticleFrame {
 struct ParticleFrames {
     u16 count;
     u16 destination;
-    struct ParticleFrame *frames;
+    const struct ParticleFrame *frames;
 };
 
 struct ConversationTextList {
@@ -84,16 +87,17 @@ extern const struct EffectStep sEventSceneEndingEmitterDSteps[];
 extern const struct EffectSequence sEventSceneEndingEmitterESequence;
 extern const u8 sEventSceneEndingPieceEmitterFrames[];
 extern const u8 sEventSceneEndingPieceEmitterAltFrames[];
-extern s32 sEventSceneEndingCenterEffectOffsets[21];
-extern struct TalkTable sEventSceneMinaTalkTalkTable;
+extern const s32 sEventSceneEndingCenterEffectOffsets[21];
+extern const struct TalkTable sEventSceneMinaTalkTable;
+extern const struct EndingOrbitPoint sEventSceneEndingOrbitPoints[];
 extern const struct EventSceneJuliusKeepsPromiseDebrisDefinition sEventSceneJuliusKeepsPromiseDebrisDefinitions[];
 extern const struct EventSceneJuliusKeepsPromisePaletteStep sEventSceneJuliusKeepsPromisePaletteSteps[];
 extern const s8 sEventScenePrologueBattleUnusedDebris[];
 extern const s8 sEventScenePrologueBattleDebris[];
 extern const u8 sEventSceneMeetGrahamAnimList[];
-extern struct ParticleFrames sEventSceneEndingParticleFrames;
+extern const struct ParticleFrames sEventSceneEndingParticleFrames;
 extern const struct TimedFragment sEventSceneEndingTimedFragments[9];
-extern struct PaletteTransition sEventSceneEndingPaletteTransitions[];
-extern struct ConversationTextTable sConversationTextTable;
+extern const struct PaletteTransition sEventSceneEndingPaletteTransitions[];
+extern const struct ConversationTextTable sConversationTextTable;
 
 #endif /* DATA_SCENE_DATA_H */

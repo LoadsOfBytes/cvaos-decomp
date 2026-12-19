@@ -335,9 +335,9 @@ void EventSceneEndingWakeUp_Init(struct EwramData_EntityData *entity)
 /* Upload a frame selected by gameModeCounter, advancing once every two counts. */
 void EventSceneEnding_UploadFrame(void)
 {
-    struct ParticleFrames *frames = &sEventSceneEndingParticleFrames;
+    const struct ParticleFrames *frames = &sEventSceneEndingParticleFrames;
     s32 index = (gEwramData->gameModeCounter >> 1) % frames->count;
-    struct ParticleFrame *frame = &frames->frames[index];
+    const struct ParticleFrame *frame = &frames->frames[index];
     BgPalette_LoadRange(frame->data, frame->size,
                 1, frames->destination);
 }
@@ -883,7 +883,7 @@ static inline void NextEntry(struct ConversationState *state, u8 *index, struct 
  * scripts first (flags FLAG_MINA_TALK_AWAKENED/FLAG_MINA_TALK_ITEMS with three
  * inventory items, FLAG_YOKO_RESCUED, 0x2E, 0x21, 0x20 via GameFlag_GetMask /
  * GameFlag_TestAndSet). Otherwise small talk 0x45: group 0..6 by progress,
- * entry from the 7 x 8 table sEventSceneMinaTalkTalkTable cycling through the
+ * entry from the 7 x 8 table sEventSceneMinaTalkTable cycling through the
  * low nibble of pad_133E8[0] (restarted when the group changes), skipping
  * entries 7 / 9 while flags FLAG_WARP_ROOM_USED / FLAG_FLOATING_GARDEN_ROOM5
  * are set.
@@ -948,7 +948,7 @@ void EventSceneMinaTalk_PickConversation(struct EwramData_EntityData *entity)
     {
         struct PlayerStatus *save = &gEwramData->playerStatus;
         s32 group = 0;
-        struct TalkTable table = sEventSceneMinaTalkTalkTable;
+        struct TalkTable table = sEventSceneMinaTalkTable;
         s32 last = save->pad_133E8[0] >> 4;
         struct ConversationState *state = (struct ConversationState *)&gEwramData->sharedScratchBuffer[0x500];
 
@@ -1031,7 +1031,7 @@ s32 Conversation_LoadNextText(void)
 
     if (*step <= 1)
     {
-        struct ConversationTextTable *table = &sConversationTextTable;
+        const struct ConversationTextTable *table = &sConversationTextTable;
         u32 address = (u32)table;
         u32 offset = group * 4;
         struct ConversationTextList *list;

@@ -298,7 +298,7 @@ void MinotaurAxeHitBox_Update(struct EwramData_EntityData *entity)
 }
 
 /* Weapon carried by an enemy: follows the parent's animation, falls and breaks. */
-static inline struct WeaponFrame *FindFrame(struct WeaponFrame *frame, struct EwramData_EntityData *parent)
+static inline const struct WeaponFrame *FindFrame(const struct WeaponFrame *frame, struct EwramData_EntityData *parent)
 {
     if (frame == NULL)
         return NULL;
@@ -398,7 +398,7 @@ void MinotaurAxe_Update(struct EwramData_EntityData *entity)
             entity->posY.part16.integer = ofs[1] + parent->posY.part16.integer;
         }
         {
-            struct WeaponFrame *found = FindFrame(sMinotaurAxeFrames[parent->animScriptIndex], parent);
+            const struct WeaponFrame *found = FindFrame(sMinotaurAxeFrames[parent->animScriptIndex], parent);
             if (found == NULL)
                 break;
             entity->ext.minotaurAxe.spin = found->angle;

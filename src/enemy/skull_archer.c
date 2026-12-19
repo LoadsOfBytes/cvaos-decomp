@@ -128,7 +128,7 @@ void SkullArcher_UpdateIdle(struct EwramData_EntityData *entity)
         entity->state = SKULL_ARCHER_STATE_SHOOT;
         entity->stage = 0;
         entity->subState = 0;
-        entity->ext.skullArcher.pattern = sSkullArcherPatterns[index];
+        entity->ext.skullArcher.pattern = (s32)sSkullArcherPatterns[index];
         Anim_StartIndexed(entity, index + 2, 0, 0);
     }
 }
@@ -228,7 +228,7 @@ void SkullArcher_UpdatePatrol(struct EwramData_EntityData *entity)
                 entity->state = SKULL_ARCHER_STATE_SHOOT;
                 entity->stage = 0;
                 entity->subState = 0;
-                entity->ext.skullArcher.pattern = sSkullArcherPatterns[index];
+                entity->ext.skullArcher.pattern = (s32)sSkullArcherPatterns[index];
                 Anim_StartIndexed(entity, index + 2, 0, 0);
             }
             break;

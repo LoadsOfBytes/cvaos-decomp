@@ -6,6 +6,7 @@
  * Tables that lie next to each other in the ROM share one file (link order).
  */
 #include "types.h"
+#include "hitbox.h"
 #include "data/enemy_data.h"
 
 const struct ChaosAngleFrames sChaos2ShotAngleFrames = {
@@ -122,22 +123,38 @@ const struct PartOffset sWaiterSkeletonTrayOffsets[] = {
     { .x = 11, .y = -8 },
     { .x = 11, .y = -8 },
     { 0 },
-    { .index = 0xFCFC, .x = 8, .y = 8 },
-    { .index = 0xE8EE, .x = 2, .y = 2 },
-    { .index = 3 },
-    { .index = 0xFF },
-    { .index = 3 },
-    { .index = 0x109 },
-    { .index = 0x20E },
-    { .index = 0xFF },
-    { .index = 0xF6F6, .x = 20, .y = 20 },
-    { .index = 0xF8F8, .x = 16, .y = 16 },
-    { .index = 0xF4F4, .x = 24, .y = 24 },
-    { .index = 0xF8F8, .x = 16, .y = 16 },
-    { .index = 0xE8E8, .x = 48, .y = 48 },
-    { .index = 0xF0F0, .x = 32, .y = 32 },
-    { .index = 0xECF2, .x = 28, .y = 20 },
-    { .index = 0xF8CE, .x = 50, .y = 16 },
-    { .index = 0xFCFC, .x = 8, .y = 8 },
+};
+
+/* Two hit boxes after the table; nothing refers to them. */
+const u32 sWaiterSkeletonUnusedBoxes[] = {
+    HITBOX(-4, -4, 8, 8),
+    HITBOX(-18, -24, 2, 2),
+};
+
+/* Skull Archer arrow patterns (sSkullArcherPatterns): { animation step, arrow y, -, - },
+ * step -1 ends a pattern. */
+const s8 sSkullArcherPattern0[][4] = {
+    { 3, 0, 0, 0 },
+    { -1, 0, 0, 0 },
+};
+
+const s8 sSkullArcherPattern1[][4] = {
+    { 3, 0, 0, 0 },
+    { 9, 1, 0, 0 },
+    { 14, 2, 0, 0 },
+    { -1, 0, 0, 0 },
+};
+
+/* Nine hit boxes after the patterns; nothing refers to them. */
+const u32 sSkullArcherUnusedBoxes[] = {
+    HITBOX(-10, -10, 20, 20),
+    HITBOX(-8, -8, 16, 16),
+    HITBOX(-12, -12, 24, 24),
+    HITBOX(-8, -8, 16, 16),
+    HITBOX(-24, -24, 48, 48),
+    HITBOX(-16, -16, 32, 32),
+    HITBOX(-14, -20, 28, 20),
+    HITBOX(-50, -8, 50, 16),
+    HITBOX(-4, -4, 8, 8),
 };
 

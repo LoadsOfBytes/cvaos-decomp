@@ -6,6 +6,22 @@
 #include "types.h"
 #include "structs/ewram.h"
 
+/* Man Eater head: angle and distance from the body (sManEaterHeadOrbitPoints). */
+struct ManEaterOrbitPoint {
+    u16 angle;
+    s16 radius;
+};
+
+/* Legion shell shot: sprite frame and flip flags of each of its 24 steps. */
+struct LegionShotFrame {
+    u16 frame;
+    u16 flags;
+};
+
+struct LegionShotFrames {
+    struct LegionShotFrame f[24];
+};
+
 struct OrbitSpeed {
     s16 x;
     s16 y;
@@ -173,7 +189,7 @@ extern const u8 sCreakingSkullSwingTimes[3];
 extern const u8 sCreakingSkullArmTimes[3];
 extern const u8 sCreakingSkullSpitTimes[3];
 extern const u8 sCreakingSkullPartTimers[13];
-extern union MimicAnimation sMimicAnimation;
+extern const union MimicAnimation sMimicAnimation;
 extern const struct StolasPreviewAnimation sStolasPreviewAnimation;
 extern const u8 sStolasFrames0[6];
 extern const u8 sStolasAnchors[6];
@@ -205,11 +221,13 @@ extern const s16 sBigGolemPartOffsets[14];
 extern const struct PartOffset sWaiterSkeletonTrayOffsets[];
 extern const struct HeadStackGraphics sHeadStackDebrisGraphics[];
 extern const struct OrbitSpeed sBaloreIntroPieceOrbitSpeeds[16];
+extern const struct ManEaterOrbitPoint sManEaterHeadOrbitPoints[];
+extern const struct LegionShotFrames sLegionShotFrames;
 /* x offset of the Cockatrice/Basilisk part (CockatriceFamilyPart_FollowOwner). */
 extern const u16 sCockatricePartOffsets[];
 extern const u8 sDeathFirstPhaseAnims[];
 extern const u16 sNemesisTurn[3];
-extern s16 sBuerPositions[8][2];
+extern const s16 sBuerPositions[8][2];
 extern const s16 sBaelPositions[8][2];
 extern const struct SolidObjectCallbackStorage sBelmontWeaponSolidCallbacks;
 extern const struct GrahamSpawnTable sGrahamSpawnTable;
@@ -219,7 +237,7 @@ extern const struct Wait8 sGrahamSidePartWaitB;
 extern const s16 sGrahamAttackerPositions[32][2];
 extern const u8 sGrahamPartSteps[];
 extern const struct BurstOffset sBossDefeatBurstOffsets[4][15];
-extern struct FragmentPoint sGrahamBreakupFragmentPoints[4][15];
+extern const struct FragmentPoint sGrahamBreakupFragmentPoints[4][15];
 extern const u8 sManticoreWalkAnimScript[];
 extern const u8 *const sGolemPartPoses[];
 extern const s32 *const sGolemPartAngles[];
@@ -256,9 +274,15 @@ extern const s16 *const sBigGolemPartPoses[];
 extern const s32 *const sBigGolemPartAngles[];
 extern const u8 sDryadEffectAnimList[];
 extern const s16 sWaiterSkeletonWalkProfile[];
-extern s32 sSkullArcherPatterns[];
+extern const s8 sSkullArcherPattern0[][4];
+extern const s8 sSkullArcherPattern1[][4];
+extern const s8 (*const sSkullArcherPatterns[])[4];
 extern const s16 sSkullArcherWalkProfile[];
-extern struct WeaponFrame *sMinotaurAxeFrames[];
+extern const struct WeaponFrame sMinotaurAxeFrames0[];
+extern const struct WeaponFrame sMinotaurAxeFrames1[];
+extern const struct WeaponFrame sMinotaurAxeFrames2[];
+extern const struct WeaponFrame sMinotaurAxeFrames3[];
+extern const struct WeaponFrame *const sMinotaurAxeFrames[];
 extern const s16 sMinotaurWalkProfile[];
 /* Axe Armor walk speeds per animation frame. */
 extern const s16 sAxeArmorWalkProfile[];
@@ -298,7 +322,7 @@ extern const s32 sNemesisAttackSets[][9];
 extern s8 sKillerDollPartOffsets[][6];
 /* 6 bytes per child index; byte 1 is a y offset (s8). */
 extern s8 sLightningDollPartOffsets[][6];
-extern s16 sBeamSkeletonWalkProfile[];
+extern const s16 sBeamSkeletonWalkProfile[];
 extern const s8 sBeamSkeletonDeathPieceOffsets[][6];
 extern const s8 sNeedlesDeathParts[5][6];
 extern const s16 sBuerWalkProfile[];
@@ -313,6 +337,6 @@ extern const struct RoomEntityRecord sBelmontSceneObjects[];
 extern const u16 sBelmontMeleeSounds[];
 extern struct FragmentSpec sFragmentSpecs[];
 extern const struct RoomEntityRecord sGrahamSceneObjects[];
-extern struct AnimScript sRecoveryPickupParticleAnimScript[];
+extern const u8 sRecoveryPickupParticleAnimScript[];
 
 #endif /* DATA_ENEMY_DATA_H */

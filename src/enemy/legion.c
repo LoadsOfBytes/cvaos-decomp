@@ -64,14 +64,6 @@ void LegionShellPart_FireShot(struct EwramData_EntityData *owner, s32 dx, s32 dy
 void LegionShot_Update(struct EwramData_EntityData *entity);
 void LegionShot_DamagePlayerOnContact(struct EwramData_EntityData *entity);
 
-struct ShotFrame {
-    u16 frame;
-    u16 flags;
-};
-
-struct ShotFrames {
-    struct ShotFrame f[24];
-};
 
 struct ShotData {
     s32 graphics;
@@ -79,7 +71,6 @@ struct ShotData {
     s32 palette;
 };
 
-extern const struct ShotFrames sLegionShotFrames;
 
 /* States of Legion (entity->state), named after the update function the dispatcher calls. */
 enum {
@@ -2391,7 +2382,7 @@ void LegionShellPart_FireShot(struct EwramData_EntityData *owner, s32 dx, s32 dy
 {
     struct SpriteBox box = {-4, -4, 8, 8};
     struct EwramData_EntityData *shot = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, LegionShot_Update);
-    struct ShotFrames frames = sLegionShotFrames;
+    struct LegionShotFrames frames = sLegionShotFrames;
     struct EwramData_EntityData *parent = owner->ext.legionPart.owner;
     struct ShotData *data = (struct ShotData *)parent->ext.legion.data.ptr;
     s32 vx, vy, graphics, index;

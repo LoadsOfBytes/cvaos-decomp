@@ -48,8 +48,8 @@ extern const s32 sObjSizeExtents[3][4][2];
 /* First tile of each slot in OBJ_TILES_GRID mode (2D mapping, 32 tiles per
  * row): 4bpp has two columns of 16 tiles x 8 bands of 4 rows, 8bpp one
  * column of 8 bands. */
-extern u16 sObjTileGrid4bpp[];
-extern u16 sObjTileGrid8bpp[];
+extern const u16 sObjTileGrid4bpp[];
+extern const u16 sObjTileGrid8bpp[];
 extern void *const sAnimStepFuncs[];
 extern const struct Text12GlyphMetrics sText12GlyphMetrics[];
 extern const struct Text8GlyphMetrics sText8GlyphMetrics[];
@@ -69,9 +69,14 @@ extern u8 sText8Font[][10]; // TODO: array or struct?
 extern u8 sText12Font[][14]; // TODO: array or struct?
 extern const struct GoldDrop sGoldDrops[];
 extern const u8 sTimedParticleFrames[];
-extern struct ParticleAnimEntry sParticleAnimEntries[];
-extern u8 *const sPlayerFlashInfo[];
-extern struct ParticleTemplate *sParticleTemplateLists[];
+extern const u8 sParticleAnimScript0[];
+extern const u8 sParticleAnimScript1[];
+extern const u8 sParticleAnimScript2[];
+extern const u8 sParticleAnimScript3[];
+extern const u8 sParticleAnimScript4[];
+extern const struct ParticleAnimEntry sParticleAnimEntries[];
+extern const u8 *const sPlayerFlashInfo[];
+extern const struct ParticleTemplate *const sParticleTemplateLists[];
 extern const struct HitEffectEntry sHitEffects[];
 
 #endif /* DATA_ENGINE_DATA_H */

@@ -5,9 +5,7 @@
 #include "types.h"
 #include "data/player_data.h"
 
-extern u8 sSomaAnimPalettes[];
-
 const u8 *const sSomaDashFormAnims[] = {
-    sSomaAnimPalettes + 0x53, sSomaAnimPalettes + 0x56, sSomaAnimPalettes + 0x59,
+    sSomaDashFormAnim0, sSomaDashFormAnim1, sSomaDashFormAnim2,
 };
 

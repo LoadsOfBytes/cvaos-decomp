@@ -5,6 +5,5 @@
 
     .section .rodata
 
-    @ palette after sStatusEffectApplications, no known reader
+    .incbin "cvaos_us_baserom.gba", 0xE1344, 0x30
 
-    .incbin "cvaos_us_baserom.gba", 0xE1344, 0x74

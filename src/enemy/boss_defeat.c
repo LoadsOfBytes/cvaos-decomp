@@ -416,7 +416,7 @@ void BossRecoveryPickupParticle_Update(struct EwramData_EntityData *entity)
         {
             s32 graphics=ObjGfx_Find(sCommonObjectGfx);
             Sprite_Attach(entity,sCommonObjectSpriteSheet,graphics,7);
-            Anim_Start(entity,sRecoveryPickupParticleAnimScript,0,0);
+            Anim_Start(entity, (struct AnimScript *)sRecoveryPickupParticleAnimScript, 0, 0);
             entity->drawFunc=Sprite_DrawEntity;
             entity->spriteLayer=10;
             entity->scrollWithBg=1;

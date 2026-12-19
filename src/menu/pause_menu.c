@@ -229,7 +229,7 @@ void PauseMenu_DrawStatusPage(struct GameState *gameState)
     s32 i;
 
     stats = &gEwramData->playerStatus;
-    BgMap_Setup(1, (struct BgMapMetadata *)sPauseMenuBgMap, 0, 0);
+    BgMap_Setup(1, &sPauseMenuBgMap, 0, 0);
     HudMap_ClearAll();
     Player_RefreshEquipmentStats();
     YellowSoul_Restart(gEwramData->playerStatus.equippedYellowSoul, 1);

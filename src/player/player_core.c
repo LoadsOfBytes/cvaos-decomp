@@ -1911,7 +1911,7 @@ const struct WeaponInfo * Weapon_GetAttackerInfo(s32 slot)
 u8 Weapon_GetPlayerAttackAnim(s32 attackType)
 {
     const struct WeaponInfo *attackerInfo;
-    u8 *anims;
+    const u8 *anims;
 
     attackerInfo = Weapon_GetInfoInline(gEwramData->playerStatus.equippedWeapon);
 

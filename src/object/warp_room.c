@@ -30,6 +30,7 @@
 #include "constants/game_flags.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "data/object_data.h"
 
 void WarpRoom_UpdateGatePart(struct EwramData_EntityData *);
 void WarpRoom_ResetGatePart(struct EwramData_EntityData *);
@@ -38,13 +39,6 @@ u8 Crusher_LoadGraphics(struct EwramData_EntityData *entity);
 void Crusher_OnPlayerContact(struct EwramData_EntityData *entity);
 s32 WarpRoom_LoadGraphics(struct EwramData_EntityData *entity);
 
-struct WarpLightPaletteStep
-{
-    u16 sourcePalette;
-    u16 unused_2; /* always 0 in the ROM table */
-};
-
-extern const struct WarpLightPaletteStep sWarpLightPaletteSteps[12];
 
 /* States of WarpRoom (entity->state). */
 enum {

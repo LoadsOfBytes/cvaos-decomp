@@ -27,7 +27,7 @@ extern u8 sSkeletonGfx[];
 extern u8 sDeadCrusaderSkeletonKnightPalette[];
 extern u8 sDeadCrusaderSkeletonKnightSpriteSheet[];
 extern u8 sDeadCrusaderSkeletonKnightGfx[];
-extern u8 sEventSceneEndingPalette[];
+extern u8 sEventSceneEndingPalette2[];
 extern u8 sEventSceneEndingSpriteSheet[];
 extern u8 sEventSceneEndingGfx[];
 
@@ -88,7 +88,7 @@ const struct ObjectTableGraphics sObjectTableGraphics[12] = {
         .graphics = sDeadCrusaderSkeletonKnightGfx,
     },
     {
-        .palette = sEventSceneEndingPalette + 0x84,
+        .palette = sEventSceneEndingPalette2,
         .spriteSheet = sEventSceneEndingSpriteSheet + 0x118,
         .graphics = sEventSceneEndingGfx + 0x2004,
     },

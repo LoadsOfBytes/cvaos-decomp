@@ -57,7 +57,7 @@ enum {
  */
 void Effect_UpdateTimedDoubleParticle(struct EwramData_EntityData *entity)
 {
-    struct ParticleAnimEntry *info = &sParticleAnimEntries[entity->ext.particleTable.index];
+    const struct ParticleAnimEntry *info = &sParticleAnimEntries[entity->ext.particleTable.index];
     switch (entity->state)
     {
     case OBJ_STATE_INIT:
@@ -91,7 +91,7 @@ void Effect_UpdateTimedDoubleParticle(struct EwramData_EntityData *entity)
  */
 void Effect_UpdateTableAnimation(struct EwramData_EntityData *entity)
 {
-    struct ParticleAnimEntry *info = &sParticleAnimEntries[entity->ext.particleTable.index];
+    const struct ParticleAnimEntry *info = &sParticleAnimEntries[entity->ext.particleTable.index];
     switch (entity->state)
     {
     case OBJ_STATE_INIT:
@@ -322,7 +322,7 @@ void Effect_DrawPlayerFlash(struct EwramData_EntityData *entity)
  */
 struct EwramData_EntityData *Effect_CreatePlayerFlash(s32 kind)
 {
-    u8 *info = sPlayerFlashInfo[kind];
+    const u8 *info = sPlayerFlashInfo[kind];
     struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_HUD_FIRST, ENTITY_SLOT_HUD_LAST, EntityUpdateNothing);
     s32 gfx;
 
@@ -561,7 +561,7 @@ struct EwramData_EntityData *Afterimage_Create(struct EwramData_EntityData *enti
  */
 void Effect_SpawnParticleTemplateList(s16 x, s16 y, s32 index)
 {
-    struct ParticleTemplate *info = sParticleTemplateLists[index];
+    const struct ParticleTemplate *info = sParticleTemplateLists[index];
     for (; info->palette != 0xFF; info++)
     {
         s32 graphics;
@@ -591,7 +591,7 @@ void Effect_SpawnParticleTemplateList(s16 x, s16 y, s32 index)
 struct EwramData_EntityData *Effect_CreateFromTable(s32 x, s32 y, s32 ax, s32 ay, s32 index, u8 palette)
 {
     struct EwramData_EntityData *entity;
-    struct ParticleAnimEntry *info = &sParticleAnimEntries[index];
+    const struct ParticleAnimEntry *info = &sParticleAnimEntries[index];
     if (info->anim == NULL) entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateTimedDoubleParticle);
     else entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateTableAnimation);
     if (entity != NULL)

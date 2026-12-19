@@ -13,6 +13,3 @@ sBaloreGfx: @ 0x081193FC
 sBaloreGfx2: @ 0x0811940C
     .incbin "cvaos_us_baserom.gba", 0x11940C, 0x1C
 
-    .global sBaloreIntroPieceOrbitSpeeds
-sBaloreIntroPieceOrbitSpeeds: @ 0x08119428
-    .incbin "cvaos_us_baserom.gba", 0x119428, 0x68

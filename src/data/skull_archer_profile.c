@@ -11,23 +11,30 @@ const s16 sSkullArcherWalkProfile[] = {
     0, /* alignment padding, not read */
 };
 
-/*
- * 156 bytes after the profile that no code reads: 13 records of 12 bytes
- * (a halfword step number, a word value, two bytes); step 0xFFFF ends a group.
- */
-const u8 sSkullArcherUnusedData[] = {
-    8, 0, 0, 0, 0, 216, 255, 255, 248, 248, 0, 0,
-    255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    1, 0, 0, 0, 0, 216, 255, 255, 248, 248, 0, 0,
-    2, 0, 0, 0, 0, 48, 0, 0, 6, 252, 0, 0,
-    3, 0, 0, 0, 0, 96, 0, 0, 0, 0, 0, 0,
-    255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    8, 0, 0, 0, 0, 96, 0, 0, 0, 0, 0, 0,
-    255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    2, 0, 0, 0, 0, 96, 0, 0, 0, 0, 0, 0,
-    3, 0, 0, 0, 0, 48, 0, 0, 6, 252, 0, 0,
-    4, 0, 0, 0, 0, 216, 255, 255, 250, 250, 0, 0,
-    5, 0, 0, 0, 0, 176, 255, 255, 246, 2, 0, 0,
-    255, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+/* Minotaur axe frames by animation (sMinotaurAxeFrames): { sprite frame, -, angle, x, y };
+ * frame -1 ends a list. */
+const struct WeaponFrame sMinotaurAxeFrames0[] = {
+    { 8, 0, -0x2800, -8, -8 },
+    { -1 },
+};
+
+const struct WeaponFrame sMinotaurAxeFrames1[] = {
+    { 1, 0, -0x2800, -8, -8 },
+    { 2, 0, 0x3000, 6, -4 },
+    { 3, 0, 0x6000, 0, 0 },
+    { -1 },
+};
+
+const struct WeaponFrame sMinotaurAxeFrames2[] = {
+    { 8, 0, 0x6000, 0, 0 },
+    { -1 },
+};
+
+const struct WeaponFrame sMinotaurAxeFrames3[] = {
+    { 2, 0, 0x6000, 0, 0 },
+    { 3, 0, 0x3000, 6, -4 },
+    { 4, 0, -0x2800, -6, -6 },
+    { 5, 0, -0x5000, -10, 2 },
+    { -1 },
 };
 

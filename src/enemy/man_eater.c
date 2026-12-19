@@ -32,12 +32,6 @@
 void ManEaterProjectile_DamagePlayerOnContact(struct EwramData_EntityData *);
 void ManEaterProjectile_OnHit(struct EwramData_EntityData *);
 
-struct OrbitPoint {
-    u16 angle;
-    s16 radius;
-};
-
-extern const struct OrbitPoint sManEaterHeadOrbitPoints[];
 
 /* States of ManEaterProjectile (entity->state). */
 enum {
@@ -440,7 +434,7 @@ struct Flip8 {
 void ManEaterHead_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *parent = &gEwramData->entityData[entity->ext.manEater.ownerIndex];
-    const struct OrbitPoint *orbit = &sManEaterHeadOrbitPoints[entity->ext.manEater.orbitSlot];
+    const struct ManEaterOrbitPoint *orbit = &sManEaterHeadOrbitPoints[entity->ext.manEater.orbitSlot];
     struct EwramData_EntityData *prev, *link, *base, *fx;
     s32 i;
     s16 a, b;

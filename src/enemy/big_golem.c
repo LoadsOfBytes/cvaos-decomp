@@ -29,6 +29,7 @@
 #include "constants/songs.h"
 #include "constants/hit_flags.h"
 #include "constants/entity_states.h"
+#include "constants/joint_poses.h"
 
 extern void *memcpy(void *dst, const void *src, unsigned long size);
 extern void *memset(void *dst, int value, unsigned long size);
@@ -228,7 +229,7 @@ void EnemyBigGolemCreate(struct EwramData_EntityData *entity)
         return;
     }
     entity->flipX = 0;
-    entity->ext.joint.pose = 0;
+    entity->ext.joint.pose = BIG_GOLEM_POSE_INITIAL;
     Enemy_ResetFromTemplate(entity);
     if (entity->spawnParam0 != 0 && !gEwramData->gameState.bossRushMode)
         entity->attack = entity->attack - (entity->attack >> 2) - (entity->attack >> 3);
@@ -536,7 +537,7 @@ void BigGolem_UpdateWalk(struct EwramData_EntityData *entity)
         entity->subState = BIG_GOLEM_WALK_LEAN_RIGHT;
         entity->stage = 0;
         entity->timer = 0x28;
-        entity->ext.joint.pose = 2;
+        entity->ext.joint.pose = BIG_GOLEM_POSE_LEAN_RIGHT;
         STAND(6, 8, 7, 1, 2, 0)
         ARMS_A()
         break;
@@ -544,11 +545,11 @@ void BigGolem_UpdateWalk(struct EwramData_EntityData *entity)
         WAIT(orderA)
         entity->timer = 0x32;
         entity->subState++;
-        entity->ext.joint.pose = 3;
+        entity->ext.joint.pose = BIG_GOLEM_POSE_STAND_RIGHT;
         LEAN(6, 8, 7, 1, 2, 0, 0x1A400, 0x1B000)
         /* fallthrough */
     case BIG_GOLEM_WALK_STOMP_RIGHT:
-        STOMP(orderA, 3)
+        STOMP(orderA, BIG_GOLEM_POSE_STAND_RIGHT)
         {
             dx = entity->flipX ? 0x180000 : -0x180000;
             DUST(dx)
@@ -580,14 +581,14 @@ void BigGolem_UpdateWalk(struct EwramData_EntityData *entity)
             entity->timer = 0x50;
             entity->subState++;
             entity->stage = 0;
-            entity->ext.joint.pose = 4;
+            entity->ext.joint.pose = BIG_GOLEM_POSE_LEAN_LEFT;
             STAND(0, 2, 1, 7, 8, 6)
             ARMS_B()
         }
         else if (res == 1)
         {
             entity->subState = BIG_GOLEM_WALK_STRIDE_LEFT;
-            entity->ext.joint.pose = 4;
+            entity->ext.joint.pose = BIG_GOLEM_POSE_LEAN_LEFT;
             entity->timer = 0x32;
             STAND(6, 8, 7, 1, 2, 0)
             ARMS_B()
@@ -597,11 +598,11 @@ void BigGolem_UpdateWalk(struct EwramData_EntityData *entity)
         WAIT(orderB)
         entity->timer = 0x32;
         entity->subState++;
-        entity->ext.joint.pose = 5;
+        entity->ext.joint.pose = BIG_GOLEM_POSE_STAND_LEFT;
         LEAN(0, 2, 1, 7, 8, 6, 0x1B400, 0x1C000)
         /* fallthrough */
     case BIG_GOLEM_WALK_STOMP_LEFT:
-        STOMP(orderB, 5)
+        STOMP(orderB, BIG_GOLEM_POSE_STAND_LEFT)
         {
             dx = entity->flipX ? 0x180000 : -0x180000;
             DUST(dx)
@@ -633,7 +634,7 @@ void BigGolem_UpdateWalk(struct EwramData_EntityData *entity)
             entity->timer = 0x50;
             entity->subState = BIG_GOLEM_WALK_LEAN_RIGHT;
             entity->stage = 0;
-            entity->ext.joint.pose = 2;
+            entity->ext.joint.pose = BIG_GOLEM_POSE_LEAN_RIGHT;
             STAND(6, 8, 7, 1, 2, 0)
             ARMS_A()
         }
@@ -641,7 +642,7 @@ void BigGolem_UpdateWalk(struct EwramData_EntityData *entity)
         {
             entity->subState = BIG_GOLEM_WALK_STRIDE_RIGHT;
             entity->timer = 0x32;
-            entity->ext.joint.pose = 2;
+            entity->ext.joint.pose = BIG_GOLEM_POSE_LEAN_RIGHT;
             STAND(0, 2, 1, 7, 8, 6)
             ARMS_A()
         }
@@ -650,11 +651,11 @@ void BigGolem_UpdateWalk(struct EwramData_EntityData *entity)
         WAIT(orderB)
         entity->timer = 0x50;
         entity->subState++;
-        entity->ext.joint.pose = 3;
+        entity->ext.joint.pose = BIG_GOLEM_POSE_STAND_RIGHT;
         STRIDE(0, 2, 1, 7, 8, 6, 0x1A400, 0x1B000)
         break;
     case BIG_GOLEM_WALK_STEP_RIGHT:
-        STOMP(orderB, 3)
+        STOMP(orderB, BIG_GOLEM_POSE_STAND_RIGHT)
         {
             if (entity->flipX)
             {
@@ -692,7 +693,7 @@ void BigGolem_UpdateWalk(struct EwramData_EntityData *entity)
         {
             entity->timer = 0x50;
             entity->subState = BIG_GOLEM_WALK_LEAN_LEFT;
-            entity->ext.joint.pose = 4;
+            entity->ext.joint.pose = BIG_GOLEM_POSE_LEAN_LEFT;
             STAND(0, 2, 1, 7, 8, 6)
             ARMS_B()
         }
@@ -700,7 +701,7 @@ void BigGolem_UpdateWalk(struct EwramData_EntityData *entity)
         {
             entity->subState = BIG_GOLEM_WALK_STRIDE_LEFT;
             entity->timer = 0x32;
-            entity->ext.joint.pose = 4;
+            entity->ext.joint.pose = BIG_GOLEM_POSE_LEAN_LEFT;
             STAND(6, 8, 7, 1, 2, 0)
             ARMS_B()
         }
@@ -709,11 +710,11 @@ void BigGolem_UpdateWalk(struct EwramData_EntityData *entity)
         WAIT(orderA)
         entity->timer = 0x50;
         entity->subState++;
-        entity->ext.joint.pose = 5;
+        entity->ext.joint.pose = BIG_GOLEM_POSE_STAND_LEFT;
         STRIDE(6, 8, 7, 1, 2, 0, 0x1B400, 0x1C000)
         break;
     case BIG_GOLEM_WALK_STEP_LEFT:
-        STOMP(orderA, 5)
+        STOMP(orderA, BIG_GOLEM_POSE_STAND_LEFT)
         {
             if (entity->flipX)
             {
@@ -751,7 +752,7 @@ void BigGolem_UpdateWalk(struct EwramData_EntityData *entity)
         {
             entity->timer = 0x50;
             entity->subState = BIG_GOLEM_WALK_LEAN_RIGHT;
-            entity->ext.joint.pose = 2;
+            entity->ext.joint.pose = BIG_GOLEM_POSE_LEAN_RIGHT;
             STAND(6, 8, 7, 1, 2, 0)
             ARMS_A()
         }
@@ -759,7 +760,7 @@ void BigGolem_UpdateWalk(struct EwramData_EntityData *entity)
         {
             entity->subState = BIG_GOLEM_WALK_STRIDE_RIGHT;
             entity->timer = 0x32;
-            entity->ext.joint.pose = 2;
+            entity->ext.joint.pose = BIG_GOLEM_POSE_LEAN_RIGHT;
             STAND(0, 2, 1, 7, 8, 6)
             ARMS_A()
         }
@@ -901,7 +902,7 @@ void BigGolem_UpdateAttack(struct EwramData_EntityData *entity)
             entity->subState = BIG_GOLEM_ATTACK_THROW;
             break;
         }
-        if ((s8)ANIM == 3)
+        if ((s8)ANIM == BIG_GOLEM_POSE_STAND_RIGHT)
         {
             entity->subState = BIG_GOLEM_ATTACK_PUNCH_A_LIFT;
             entity->ext.jointAttack.phase = 0;
@@ -912,13 +913,13 @@ void BigGolem_UpdateAttack(struct EwramData_EntityData *entity)
             A(9, 3, 0x1A000, 0x260000);
             if (!VARIANT)
             {
-                ANIM = 6;
+                ANIM = BIG_GOLEM_POSE_PUNCH_A_READY;
                 ARMS(0x12000)
                 A(12, 13, 0x17000, 0x2C0000);
             }
             else
             {
-                ANIM = 0xE;
+                ANIM = BIG_GOLEM_POSE_PUNCH_A_LOW_READY;
                 ARMS(0x13000)
                 A(12, 13, 0x1000, 0x2C0000);
             }
@@ -935,13 +936,13 @@ void BigGolem_UpdateAttack(struct EwramData_EntityData *entity)
             A(9, 3, 0x1A000, 0x260000);
             if (!VARIANT)
             {
-                ANIM = 0xA;
+                ANIM = BIG_GOLEM_POSE_PUNCH_B_READY;
                 ARMS(0x12000)
                 A(12, 13, 0x17000, 0x2C0000);
             }
             else
             {
-                ANIM = 0x12;
+                ANIM = BIG_GOLEM_POSE_PUNCH_B_LOW_READY;
                 ARMS(0x13000)
                 A(12, 13, 0x6000, 0x2C0000);
             }
@@ -954,9 +955,9 @@ void BigGolem_UpdateAttack(struct EwramData_EntityData *entity)
         entity->timer = 0x28;
         AT(5, 3, 0x19400, 0x3A0000, 0x50);
         if (!VARIANT)
-            ANIM = 7;
+            ANIM = BIG_GOLEM_POSE_PUNCH_A_LIFT;
         else
-            ANIM = 0xF;
+            ANIM = BIG_GOLEM_POSE_PUNCH_A_LOW_LIFT;
         break;
     case BIG_GOLEM_ATTACK_PUNCH_A_WIND_UP:
         WAIT(orderA)
@@ -964,9 +965,9 @@ void BigGolem_UpdateAttack(struct EwramData_EntityData *entity)
         entity->subState++;
         AT(5, 3, 0x19400, 0x3A0000, 0x3C);
         if (!VARIANT)
-            ANIM = 6;
+            ANIM = BIG_GOLEM_POSE_PUNCH_A_READY;
         else
-            ANIM = 0xE;
+            ANIM = BIG_GOLEM_POSE_PUNCH_A_LOW_READY;
         break;
     case BIG_GOLEM_ATTACK_PUNCH_A_STRIKE:
         WAIT(orderA)
@@ -975,12 +976,12 @@ void BigGolem_UpdateAttack(struct EwramData_EntityData *entity)
         PlaySong(0x86);
         if (!VARIANT)
         {
-            ANIM = 8;
+            ANIM = BIG_GOLEM_POSE_PUNCH_A_STRIKE;
             PUNCH_START()
         }
         else
         {
-            ANIM = 8;
+            ANIM = BIG_GOLEM_POSE_PUNCH_A_STRIKE;
             PUNCH_START_LOW()
         }
         entity->timer = 0xF;
@@ -991,12 +992,12 @@ void BigGolem_UpdateAttack(struct EwramData_EntityData *entity)
         entity->subState++;
         if (!VARIANT)
         {
-            ANIM = 9;
+            ANIM = BIG_GOLEM_POSE_PUNCH_A_EXTEND;
             J(12, 13, 0x17000, 0x2C0000);
         }
         else
         {
-            ANIM = 0x11;
+            ANIM = BIG_GOLEM_POSE_PUNCH_A_LOW_EXTEND;
             J(12, 13, 0x200, 0x2C0000);
         }
         break;
@@ -1019,15 +1020,15 @@ void BigGolem_UpdateAttack(struct EwramData_EntityData *entity)
         entity->timer = 8;
         entity->subState++;
         if (!VARIANT)
-            ANIM = 9;
+            ANIM = BIG_GOLEM_POSE_PUNCH_A_EXTEND;
         else
-            ANIM = 0x11;
+            ANIM = BIG_GOLEM_POSE_PUNCH_A_LOW_EXTEND;
         break;
     case BIG_GOLEM_ATTACK_PUNCH_A_LEAN:
         WAIT(orderA)
         entity->timer = 0x3C;
         entity->subState++;
-        ANIM = 3;
+        ANIM = BIG_GOLEM_POSE_STAND_RIGHT;
         LEAN(6, 8, 7, 1, 2, 0, 0x1A400, 0x1B000, 0x15000)
         if (!VARIANT)
             A(12, 13, 0x18000, 0x2C0000);
@@ -1043,9 +1044,9 @@ void BigGolem_UpdateAttack(struct EwramData_EntityData *entity)
         entity->timer = 0x28;
         AT(5, 3, 0x19400, 0x3A0000, 0x50);
         if (!VARIANT)
-            ANIM = 0xB;
+            ANIM = BIG_GOLEM_POSE_PUNCH_B_LIFT;
         else
-            ANIM = 0x13;
+            ANIM = BIG_GOLEM_POSE_PUNCH_B_LOW_LIFT;
         break;
     case BIG_GOLEM_ATTACK_PUNCH_B_WIND_UP:
         WAIT(orderB)
@@ -1053,9 +1054,9 @@ void BigGolem_UpdateAttack(struct EwramData_EntityData *entity)
         AT(5, 3, 0x19400, 0x3A0000, 0x3C);
         entity->subState++;
         if (!VARIANT)
-            ANIM = 0xA;
+            ANIM = BIG_GOLEM_POSE_PUNCH_B_READY;
         else
-            ANIM = 0x12;
+            ANIM = BIG_GOLEM_POSE_PUNCH_B_LOW_READY;
         break;
     case BIG_GOLEM_ATTACK_PUNCH_B_STRIKE:
         WAIT(orderB)
@@ -1064,12 +1065,12 @@ void BigGolem_UpdateAttack(struct EwramData_EntityData *entity)
         PlaySong(0x86);
         if (!VARIANT)
         {
-            ANIM = 0xC;
+            ANIM = BIG_GOLEM_POSE_PUNCH_B_STRIKE;
             PUNCH_START()
         }
         else
         {
-            ANIM = 0x14;
+            ANIM = BIG_GOLEM_POSE_PUNCH_B_LOW_STRIKE;
             PUNCH_START_LOW()
         }
         entity->timer = 0xF;
@@ -1080,12 +1081,12 @@ void BigGolem_UpdateAttack(struct EwramData_EntityData *entity)
         entity->subState++;
         if (!VARIANT)
         {
-            ANIM = 0xD;
+            ANIM = BIG_GOLEM_POSE_PUNCH_B_EXTEND;
             J(12, 13, 0x17000, 0x2C0000);
         }
         else
         {
-            ANIM = 0x15;
+            ANIM = BIG_GOLEM_POSE_PUNCH_B_LOW_EXTEND;
             J(12, 13, 0x200, 0x2C0000);
         }
         break;
@@ -1108,15 +1109,15 @@ void BigGolem_UpdateAttack(struct EwramData_EntityData *entity)
         entity->timer = 8;
         entity->subState++;
         if (!VARIANT)
-            ANIM = 0xD;
+            ANIM = BIG_GOLEM_POSE_PUNCH_B_EXTEND;
         else
-            ANIM = 0x15;
+            ANIM = BIG_GOLEM_POSE_PUNCH_B_LOW_EXTEND;
         break;
     case BIG_GOLEM_ATTACK_PUNCH_B_LEAN:
         WAIT(orderB)
         entity->timer = 0x64;
         entity->subState++;
-        ANIM = 5;
+        ANIM = BIG_GOLEM_POSE_STAND_LEFT;
         LEAN(0, 2, 1, 7, 8, 6, 0x1B400, 0x1C000, 0x12000)
         if (!VARIANT)
             A(12, 13, 0x13000, 0x2C0000);
@@ -1129,7 +1130,7 @@ void BigGolem_UpdateAttack(struct EwramData_EntityData *entity)
         break;
     case BIG_GOLEM_ATTACK_THROW:
         BigGolem_SaveParts(entity);
-        if ((s8)ANIM == 3)
+        if ((s8)ANIM == BIG_GOLEM_POSE_STAND_RIGHT)
         {
             entity->subState = BIG_GOLEM_ATTACK_THROW_A_LIFT;
             entity->ext.jointAttack.phase = 0;
@@ -1138,7 +1139,7 @@ void BigGolem_UpdateAttack(struct EwramData_EntityData *entity)
             A(4, 3, 0x1B000, 0x80000);
             AT(5, 3, 0x1B400, 0x3A0000, 0x78);
             A(9, 3, 0x1C000, 0x260000);
-            ANIM = 0x16;
+            ANIM = BIG_GOLEM_POSE_THROW_A_READY;
             ARMS(0x15000)
             A(12, 13, 0x2800, 0x2C0000);
             entity->timer = 0x1E;
@@ -1152,7 +1153,7 @@ void BigGolem_UpdateAttack(struct EwramData_EntityData *entity)
             A(4, 3, 0x1B000, 0x80000);
             A(5, 3, 0x1B400, 0x3A0000);
             A(9, 3, 0x1C000, 0x260000);
-            ANIM = 0x1A;
+            ANIM = BIG_GOLEM_POSE_THROW_B_READY;
             ARMS(0x15000)
             A(12, 13, 0x7800, 0x2C0000);
             entity->timer = 0x50;
@@ -1163,7 +1164,7 @@ void BigGolem_UpdateAttack(struct EwramData_EntityData *entity)
         entity->subState++;
         entity->timer = 0x5A;
         A(5, 3, 0x1B400, 0x3A0000);
-        ANIM = 0x17;
+        ANIM = BIG_GOLEM_POSE_THROW_A_LIFT;
         break;
     case BIG_GOLEM_ATTACK_THROW_A_SHAKE:
         BigGolem_UpdateParts(entity, orderA);
@@ -1180,7 +1181,7 @@ void BigGolem_UpdateAttack(struct EwramData_EntityData *entity)
         WAIT(orderA)
         entity->timer = 0x14;
         entity->subState++;
-        ANIM = 0x18;
+        ANIM = BIG_GOLEM_POSE_THROW_A_PREPARE;
         THROW_PREPARE(8, 6, 7, 1, 2, 0x16000)
         entity->timer = 0xC;
         break;
@@ -1188,7 +1189,7 @@ void BigGolem_UpdateAttack(struct EwramData_EntityData *entity)
         WAIT(orderA)
         entity->timer = 0x28;
         entity->subState++;
-        ANIM = 0x19;
+        ANIM = BIG_GOLEM_POSE_THROW_A_SWING;
         PlaySong(0x71);
         break;
     case BIG_GOLEM_ATTACK_THROW_A_ROCKS:
@@ -1206,13 +1207,13 @@ void BigGolem_UpdateAttack(struct EwramData_EntityData *entity)
         WAIT(orderA)
         entity->timer = 8;
         entity->subState++;
-        ANIM = 0x19;
+        ANIM = BIG_GOLEM_POSE_THROW_A_SWING;
         break;
     case BIG_GOLEM_ATTACK_THROW_A_LEAN:
         WAIT(orderA)
         entity->timer = 0x3C;
         entity->subState++;
-        ANIM = 3;
+        ANIM = BIG_GOLEM_POSE_STAND_RIGHT;
         LEAN(6, 8, 7, 1, 2, 0, 0x1A400, 0x1B000, 0x15000)
         A(12, 13, 0x18000, 0x2C0000);
         break;
@@ -1229,7 +1230,7 @@ void BigGolem_UpdateAttack(struct EwramData_EntityData *entity)
         entity->subState++;
         entity->timer = 0x5A;
         A(5, 3, 0x1B400, 0x3A0000);
-        ANIM = 0x1B;
+        ANIM = BIG_GOLEM_POSE_THROW_B_LIFT;
         break;
     case BIG_GOLEM_ATTACK_THROW_B_SHAKE:
         BigGolem_UpdateParts(entity, orderB);
@@ -1246,7 +1247,7 @@ void BigGolem_UpdateAttack(struct EwramData_EntityData *entity)
         WAIT(orderB)
         entity->timer = 0x14;
         entity->subState++;
-        ANIM = 0x1C;
+        ANIM = BIG_GOLEM_POSE_THROW_B_PREPARE;
         THROW_PREPARE(2, 0, 1, 7, 8, 0x15C00)
         entity->timer = 0xC;
         break;
@@ -1254,7 +1255,7 @@ void BigGolem_UpdateAttack(struct EwramData_EntityData *entity)
         WAIT(orderB)
         entity->timer = 0x28;
         entity->subState++;
-        ANIM = 0x1D;
+        ANIM = BIG_GOLEM_POSE_THROW_B_SWING;
         PlaySong(0x71);
         break;
     case BIG_GOLEM_ATTACK_THROW_B_ROCKS:
@@ -1272,13 +1273,13 @@ void BigGolem_UpdateAttack(struct EwramData_EntityData *entity)
         WAIT(orderB)
         entity->timer = 8;
         entity->subState++;
-        ANIM = 0x1D;
+        ANIM = BIG_GOLEM_POSE_THROW_B_SWING;
         break;
     case BIG_GOLEM_ATTACK_THROW_B_LEAN:
         WAIT(orderB)
         entity->timer = 0x3C;
         entity->subState++;
-        ANIM = 5;
+        ANIM = BIG_GOLEM_POSE_STAND_LEFT;
         LEAN(0, 2, 1, 7, 8, 6, 0x1B400, 0x1C000, 0x12000)
         A(12, 13, 0x13000, 0x2C0000);
         break;

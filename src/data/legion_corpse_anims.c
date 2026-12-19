@@ -23,21 +23,3 @@ const u8 sLegionWalkingCorpseAnimScript2[] = {
         ANIM_STEP(8, 200),
 };
 
-/* Fourteen 16.16 x, y pairs after the script; no code reads them. */
-const s32 sLegionWalkingCorpseUnusedPositions[][2] = {
-    { Q16(192), Q16(176) },
-    { Q16(320), Q16(176) },
-    { Q16(672), Q16(176) },
-    { Q16(736), Q16(176) },
-    { Q16(800), Q16(176) },
-    { Q16(864), Q16(176) },
-    { Q16(160), Q16(176) },
-    { Q16(288), Q16(176) },
-    { Q16(704), Q16(176) },
-    { Q16(832), Q16(176) },
-    { Q16(-16), Q16(160) },
-    { Q16(120), Q16(168) },
-    { Q16(-16), Q16(416) },
-    { Q16(120), Q16(424) },
-};
-

@@ -34,15 +34,7 @@
 #include "constants/songs.h"
 #include "math_inline.h"
 
-/* Object 19: move along a timed path of steps, then despawn. */
-struct SpinningBladeStep
-{
-    s32 time;
-    s32 velX;
-    s32 velY;
-};
-
-extern const struct SpinningBladeStep sSpinningBladeSteps[4];
+/* Object 19: move along a timed path of steps (sSpinningBladeSteps), then despawn. */
 
 /* States of ConveyorSwitch (entity->state). */
 enum {

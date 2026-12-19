@@ -260,7 +260,7 @@ void PeepingEye_UpdateMove(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     u8 index;
-    u8 *anim;
+    const u8 *anim;
     s32 x, y;
 
     switch (entity->subState)
@@ -411,7 +411,7 @@ void PeepingEye_UpdateMove(struct EwramData_EntityData *entity)
  * bestiaryPreview is set. */
 void PeepingEye_UpdatePreview(struct EwramData_EntityData *entity)
 {
-    u8 *anim;
+    const u8 *anim;
     u8 index;
 
     switch (entity->subState)

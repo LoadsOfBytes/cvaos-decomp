@@ -2636,7 +2636,7 @@ void Chaos2_SpawnSpark(struct EwramData_EntityData *core)
         spark->spriteLayer = core->spriteLayer - 1;
         graphics = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(spark, sCommonObjectSpriteSheet, graphics, 7);
-        Anim_Start(spark, &sChaos2SparkAnimScript, 0, 0);
+        Anim_Start(spark, (struct AnimScript *)sChaos2SparkAnimScript, 0, 0);
         spark->hit.flags |= HIT_NO_DAMAGE;
         spark->hit.flags |= HIT_NO_ATTACK;
         spark->drawFunc = Sprite_DrawEntity;
@@ -3121,7 +3121,7 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                 switch (e->stage)
                 {
                 case 0:
-                    Anim_Start(e, (struct AnimScript *)((u8 *)&sChaos2SparkAnimScript + 0x14), 2, 0);
+                    Anim_Start(e, (struct AnimScript *)sChaos2SnakeHeadFireAnimScript, 2, 0);
                     e->stage++;
                     PlaySong(0x77);
                 case 1:

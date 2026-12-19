@@ -735,7 +735,7 @@ s32 WarpMenu_Update(struct GameState *gameState)
     s32 phase;
     u16 input;
     struct RoomDefinition *room;
-    struct WarpRoomEntry *warp;
+    const struct WarpRoomEntry *warp;
     struct BgLayerState *bg;
     s32 radius;
 

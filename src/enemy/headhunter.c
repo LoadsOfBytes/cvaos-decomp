@@ -224,21 +224,21 @@ static inline s32 Headhunter_SpawnTransformationParts(struct EwramData_EntityDat
         case 0:
             Sprite_Attach(part, sHeadhunterSpriteSheet, graphics, (s8)entity->ext.headhunter.palette0);
             part->basePalette = entity->ext.headhunter.palette0;
-            Anim_Start(part, &sHeadhunterAnimScript0, 2, 1);
+            Anim_Start(part, (struct AnimScript *)sHeadhunterAnimScript0, 2, 1);
             part->posX.part16.integer = 0xF0 - camera->xPos.part16.integer;
             part->posY.part16.integer = 0x7C - camera->yPos.part16.integer;
             break;
         case 1:
             Sprite_Attach(part, sHeadhunterSpriteSheet, graphics, (s8)entity->ext.headhunter.palette1);
             part->basePalette = entity->ext.headhunter.palette1;
-            Anim_Start(part, &sHeadhunterAnimScript1, 2, 1);
+            Anim_Start(part, (struct AnimScript *)sHeadhunterAnimScript1, 2, 1);
             part->posX.part16.integer = 0x110 - camera->xPos.part16.integer;
             part->posY.part16.integer = 0x80 - camera->yPos.part16.integer;
             break;
         case 2:
             Sprite_Attach(part, sHeadhunterSpriteSheet, graphics, (s8)entity->ext.headhunter.palette2);
             part->basePalette = entity->ext.headhunter.palette2;
-            Anim_Start(part, &sHeadhunterAnimScript2, 2, 1);
+            Anim_Start(part, (struct AnimScript *)sHeadhunterAnimScript2, 2, 1);
             part->posX.part16.integer = 0x100 - camera->xPos.part16.integer;
             part->posY.part16.integer = 0x60 - camera->yPos.part16.integer;
             break;

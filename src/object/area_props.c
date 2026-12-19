@@ -239,7 +239,7 @@ void LegionWalkingCorpseUpdate(struct EwramData_EntityData *entity)
                 break;
             entity->ext.legionWalkingCorpseSpawner.childCount++;
             points = sLegionWalkingCorpsePoints[entity->spawnParam0];
-            pointIndex = sLegionWalkingCorpsePointIndices[entity->spawnParam0];
+            pointIndex = sLegionWalkingCorpsePointCounts[entity->spawnParam0];
             pointIndex = RandomNumberGenerator() % pointIndex;
             child->posX.whole = points[pointIndex].x - bg->xPos.whole;
             child->posY.whole = points[pointIndex].y - bg->yPos.whole;

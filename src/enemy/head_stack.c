@@ -61,9 +61,9 @@ enum {
 
 /* Falling debris and the short-lived emitter that spawns it. */
 /* Load the graphics of debris type idx from the table at base. */
-static inline u8 LoadDebrisGraphics(struct EwramData_EntityData *e, struct HeadStackGraphics *base, s32 idx)
+static inline u8 LoadDebrisGraphics(struct EwramData_EntityData *e, const struct HeadStackGraphics *base, s32 idx)
 {
-    struct HeadStackGraphics *g = base + idx;
+    const struct HeadStackGraphics *g = base + idx;
     return Entity_LoadGraphics(e, g->graphics, g->palette, 0, g->spriteSheet);
 }
 /**
@@ -160,7 +160,7 @@ void HeadStackEffect_UpdateEmitter(struct EwramData_EntityData *entity)
  */
 void HeadStackEffect_UpdateParticle(struct EwramData_EntityData *entity)
 {
-    struct HeadStackGraphics *gfx;
+    const struct HeadStackGraphics *gfx;
     u32 rnd, bit;
 
     switch (entity->state)
@@ -607,7 +607,7 @@ struct Flags58 { u8 rest:6; u8 flipX:1; u8 flipY:1; } __attribute__((packed));
 
 static inline u8 InitFromTable(struct EwramData_EntityData *entity, s32 type)
 {
-    struct HeadStackGraphics *info = &sHeadStackDebrisGraphics[type];
+    const struct HeadStackGraphics *info = &sHeadStackDebrisGraphics[type];
     return Entity_LoadGraphics(entity, info->graphics, info->palette, 0, info->spriteSheet);
 }
 
@@ -656,7 +656,7 @@ body:
         child->ext.headStack.type = type;
         {
             register s32 off asm("r3") = type << 4; /* FAKEMATCH: pinned register */
-            struct HeadStackGraphics *info = (void *)(off + (u32)sHeadStackDebrisGraphics);
+            const struct HeadStackGraphics *info = (const void *)(off + (u32)sHeadStackDebrisGraphics);
             Entity_LoadGraphics(child, info->graphics, info->palette, 0, info->spriteSheet);
         }
         child->enemyId = entity->enemyId;

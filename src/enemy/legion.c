@@ -2034,7 +2034,7 @@ void Legion_SpawnDestructibleFragment(struct EwramData_EntityData *owner, s32 x,
     entity->spriteLayer = owner->spriteLayer - 3;
     entity->basePalette = owner->ext.legion.animPalette;
     Sprite_Attach(entity, sLegionSpriteSheet, graphics, entity->basePalette);
-    Anim_Start(entity, sLegionAnimScript3, 2, 1);
+    Anim_Start(entity, (struct AnimScript *)sLegionAnimScript3, 2, 1);
     Anim_Update(entity);
     entity->enemyId = owner->enemyId;
     entity->ext.legionPart.owner = owner;
@@ -2089,7 +2089,7 @@ void LegionDestructibleFragment_Update(struct EwramData_EntityData *entity)
             EntityAccelerateAndMove(entity, accelerationLimit);
         } else if ((res = Entity_MoveWithCollisionDefault(entity, 0x40000, -0x200000)) & 4) {
             entity->state++;
-            Anim_Start(entity, sLegionDestructibleFragmentAnimScript, 2, 1);
+            Anim_Start(entity, (struct AnimScript *)sLegionDestructibleFragmentAnimScript, 2, 1);
         }
     } else if (state == 1) {
         if (entity->animDone) {

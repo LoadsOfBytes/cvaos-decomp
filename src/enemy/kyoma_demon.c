@@ -267,7 +267,7 @@ void KyomaDemon_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
     {
         Enemy_DropRewards(entity);
         PlaySong(0x72);
-        Anim_Start(entity, &sKyomaDemonHitAnimScript, 0, 0);
+        Anim_Start(entity, (struct AnimScript *)sKyomaDemonHitAnimScript, 0, 0);
         entity->palette = entity->basePalette;
         entity->timer = 0x3C;
         entity->state = KYOMA_DEMON_STATE_DEATH;

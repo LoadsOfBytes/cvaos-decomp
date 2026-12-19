@@ -76,7 +76,7 @@ void EnemySkyFishCreate(struct EwramData_EntityData *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_Start(entity, &sSkyFishFlyAnimScript, 0, 0);
+    Anim_Start(entity, (struct AnimScript *)sSkyFishFlyAnimScript, 0, 0);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
@@ -150,7 +150,7 @@ void SkyFish_UpdateFly(struct EwramData_EntityData *entity)
         EntityMove(entity);
         if (gEwramData->gameState.timeStopTimer == 0)
         {
-            Anim_Start(entity, &sSkyFishFlyAnimScript, 0, 0);
+            Anim_Start(entity, (struct AnimScript *)sSkyFishFlyAnimScript, 0, 0);
             entity->subState = SKY_FISH_FLY_FLY;
             entity->ext.skyFish.darting = 1;
             if (entity->flipX)
@@ -199,7 +199,7 @@ void SkyFish_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityD
     if ((s16)entity->hp <= 0)
     {
         Enemy_DropRewards(entity);
-        Anim_Start(entity, &sSkyFishHitAnimScript, 0, 0);
+        Anim_Start(entity, (struct AnimScript *)sSkyFishHitAnimScript, 0, 0);
         entity->palette = entity->basePalette;
         entity->timer = 0x40;
         entity->state = SKY_FISH_STATE_DEATH;

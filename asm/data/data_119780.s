@@ -4591,15 +4591,11 @@ sSavePromptBgPalette: @ 0x0820C428
 
     .global sTitleScreenSpriteSheet
 sTitleScreenSpriteSheet: @ 0x0820C8A8
-    .incbin "cvaos_us_baserom.gba", 0x20C8A8, 0x1 @ TODO: size
-
-    .incbin "cvaos_us_baserom.gba", 0x20C8A9, 0x20CB1C - 0x20C8A9
+    .incbin "cvaos_us_baserom.gba", 0x20C8A8, 0x274
 
     .global sTitleFlashSpriteSheet
 sTitleFlashSpriteSheet: @ 0x0820CB1C
-    .incbin "cvaos_us_baserom.gba", 0x20CB1C, 0x1 @ TODO: size
-
-    .incbin "cvaos_us_baserom.gba", 0x20CB1D, 0x20CB60 - 0x20CB1D
+    .incbin "cvaos_us_baserom.gba", 0x20CB1C, 0x44
 
     .global sIntroCutsceneSpriteSheet
 sIntroCutsceneSpriteSheet: @ 0x0820CB60
@@ -5231,9 +5227,7 @@ sSkillFlyingArmorSpriteSheet: @ 0x0825EAC4
 
     .global sTitleMenuGfx
 sTitleMenuGfx: @ 0x0825EAD4
-    .incbin "cvaos_us_baserom.gba", 0x25EAD4, 0x8
-
-    .incbin "cvaos_us_baserom.gba", 0x25EADC, 0x18
+    .incbin "cvaos_us_baserom.gba", 0x25EAD4, 0x20
 
     .global sBreakableCoinContainerGfx
 sBreakableCoinContainerGfx: @ 0x0825EAF4
@@ -5353,9 +5347,7 @@ sPauseMenuBgPalette: @ 0x0826664C
 
     .global sTitleMenuSpriteSheet
 sTitleMenuSpriteSheet: @ 0x0826693C
-    .incbin "cvaos_us_baserom.gba", 0x26693C, 0x1 @ TODO: size
-
-    .incbin "cvaos_us_baserom.gba", 0x26693D, 0x2C3
+    .incbin "cvaos_us_baserom.gba", 0x26693C, 0x2C4
 
     .global sBreakableCoinContainerSpriteSheet
 sBreakableCoinContainerSpriteSheet: @ 0x08266C00
@@ -5401,15 +5393,11 @@ sTitleMenuGfxLanguage3: @ 0x08268244
 
     .global sTitleMenuSpriteSheetLanguage2
 sTitleMenuSpriteSheetLanguage2: @ 0x08268344
-    .incbin "cvaos_us_baserom.gba", 0x268344, 0x1 @ TODO: size
-
-    .incbin "cvaos_us_baserom.gba", 0x268345, 0x268440 - 0x268345
+    .incbin "cvaos_us_baserom.gba", 0x268344, 0xFC
 
     .global sTitleMenuSpriteSheetLanguage3
 sTitleMenuSpriteSheetLanguage3: @ 0x08268440
-    .incbin "cvaos_us_baserom.gba", 0x268440, 0x1 @ TODO: size
-
-    .incbin "cvaos_us_baserom.gba", 0x268441, 0xF
+    .incbin "cvaos_us_baserom.gba", 0x268440, 0x10
 
     .global sBossRushResultGfxLanguage2
 sBossRushResultGfxLanguage2: @ 0x08268450

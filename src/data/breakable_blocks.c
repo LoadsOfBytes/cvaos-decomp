@@ -1,5 +1,5 @@
 /*
- * Generated from the ROM: sBreakableBlockVariants
+ * Breakable block variants (object 0x0B, index spawnParam0), generated from the ROM.
  * Struct fields that are zero are left out.
  */
 #include "types.h"
@@ -159,81 +159,4 @@ const struct BreakableBlockVariant sBreakableBlockVariants[] = {
         .spriteLayer = 22,
         .collisionMode = 1,
     },
-    {
-        .graphicsIndex = 2,
-        .spriteLayer = 88,
-        .collisionMode = 1,
-        .unused = 0x440,
-    },
-    { .graphicsIndex = 0x30, .paletteIndex = 144, .collisionOffsetX = 1 },
-    {
-        .graphicsIndex = 0x178,
-        .paletteIndex = 160,
-        .collisionOffsetX = 64,
-        .collisionWidth = 160,
-        .collisionHeight = 3,
-        .spriteLayer = 3,
-    },
-    { 0 },
-    {
-        .graphicsIndex = 1,
-        .spriteLayer = 88,
-        .unused = 0x190,
-    },
-    {
-        .graphicsIndex = 0x28,
-        .paletteIndex = 16,
-        .animFrame = 1,
-        .collisionMode = 128,
-    },
-    {
-        .graphicsIndex = 0x200,
-        .paletteIndex = 144,
-        .animFrame = 1,
-        .collisionOffsetX = 96,
-        .collisionWidth = 96,
-        .spriteLayer = 1,
-    },
-    {
-        .collisionOffsetY = 2,
-        .collisionWidth = 192,
-        .collisionHeight = 1,
-        .spriteLayer = 64,
-        .unused = 0x80,
-    },
-    {
-        .graphicsIndex = 1,
-        .spriteLayer = 160,
-        .collisionMode = 2,
-        .unused = 0x250,
-    },
-    { .graphicsIndex = 0x30, .paletteIndex = 96, .collisionOffsetX = 1 },
-    {
-        .graphicsIndex = 0x2D0,
-        .paletteIndex = 16,
-        .animFrame = 2,
-        .collisionOffsetX = 48,
-        .collisionWidth = 144,
-        .spriteLayer = 1,
-    },
-    {
-        .collisionOffsetX = -128,
-        .collisionOffsetY = 4,
-        .collisionWidth = 144,
-        .collisionHeight = 1,
-        .spriteLayer = 48,
-        .unused = 0xE0,
-    },
-    { .graphicsIndex = 3 },
-    { .collisionOffsetX = 1 },
-    {
-        .graphicsIndex = 0x58,
-        .paletteIndex = 240,
-        .animFrame = 2,
-        .collisionOffsetX = 40,
-        .collisionWidth = 112,
-        .spriteLayer = 3,
-    },
-    { 0 },
 };
-

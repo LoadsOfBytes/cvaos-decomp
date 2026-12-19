@@ -21,7 +21,6 @@
 #include "bg_and_collision.h"
 #include "constants/hit_flags.h"
 
-extern void (*const sRollerVariantFuncs[])(struct EwramData_EntityData *entity);
 
 void RollerDebris_Update(struct EwramData_EntityData *);
 void Roller_Draw(struct EwramData_EntityData *);

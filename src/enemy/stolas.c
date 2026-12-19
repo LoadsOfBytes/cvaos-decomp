@@ -27,6 +27,7 @@
 #include "entity_motion.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "constants/joint_poses.h"
 
 /* States of StolasPart (entity->state). */
 enum {
@@ -220,7 +221,7 @@ void EnemyStolasCreate(struct EwramData_EntityData *entity)
     Anim_StartIndexed(entity, 0, 0, 1);
     Anim_Update(entity);
     entity->flipX = 0;
-    entity->ext.joint.pose = 5;
+    entity->ext.joint.pose = STOLAS_POSE_STEP_B;
     Enemy_ResetFromTemplate(entity);
     frames = frames0;
     parts = entity->ext.joint.parts;
@@ -334,7 +335,7 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
         entity->stage = 0;
         entity->timer = 36;
         Anim_StartIndexed(entity, 1, 0, 0);
-        entity->ext.joint.pose = 1;
+        entity->ext.joint.pose = STOLAS_POSE_STEP_A_START;
         Stolas_AttachJoint(entity, 1, 0, 0x14800, 0x80000);
         Stolas_AttachJoint(entity, 2, 1, 0x16800, 0xd0000);
         Stolas_AttachJoint(entity, 4, 3, 0x13000, 0x80000);
@@ -350,7 +351,7 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
         if ((s8)--entity->timer > 0) break;
         entity->timer = 16;
         entity->subState++;
-        entity->ext.joint.pose = 2;
+        entity->ext.joint.pose = STOLAS_POSE_STEP_A;
         Stolas_AttachJoint(entity, 1, 0, 0x14000, 0x80000);
         Stolas_AttachJoint(entity, 2, 1, 0x15000, 0xd0000);
         Stolas_AttachJoint(entity, 4, 3, 0x12800, 0x80000);
@@ -365,7 +366,7 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
         {
             entity->timer = 10;
             entity->subState++;
-            entity->ext.joint.pose = 3;
+            entity->ext.joint.pose = STOLAS_POSE_STEP_A_SETTLE;
         }
         break;
     case STOLAS_MOVE_STEP_A_PAUSE:
@@ -374,7 +375,7 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
         entity->timer = 36;
         entity->subState++;
         Anim_StartIndexed(entity, 1, 0, 0);
-        entity->ext.joint.pose = 4;
+        entity->ext.joint.pose = STOLAS_POSE_STEP_B_START;
         Stolas_AttachJoint(entity, 1, 0, 0x13000, 0x80000);
         Stolas_AttachJoint(entity, 2, 1, 0x13800, 0xd0000);
         Stolas_AttachJoint(entity, 4, 3, 0x14800, 0x80000);
@@ -390,7 +391,7 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
         if ((s8)--entity->timer > 0) break;
         entity->timer = 16;
         entity->subState++;
-        entity->ext.joint.pose = 5;
+        entity->ext.joint.pose = STOLAS_POSE_STEP_B;
         Stolas_AttachJoint(entity, 1, 0, 0x12800, 0x80000);
         Stolas_AttachJoint(entity, 2, 1, 0x13000, 0xd0000);
         Stolas_AttachJoint(entity, 4, 3, 0x14000, 0x80000);
@@ -405,7 +406,7 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
         {
             entity->timer = 10;
             entity->subState++;
-            entity->ext.joint.pose = 6;
+            entity->ext.joint.pose = STOLAS_POSE_STEP_B_SETTLE;
         }
         break;
     case STOLAS_MOVE_STEP_B_PAUSE:
@@ -468,7 +469,7 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
             entity->timer = 36;
             entity->subState = STOLAS_MOVE_STEP_A;
             Anim_StartIndexed(entity, 1, 0, 0);
-            entity->ext.joint.pose = 1;
+            entity->ext.joint.pose = STOLAS_POSE_STEP_A_START;
             Stolas_AttachJoint(entity, 1, 0, 0x14800, 0x80000);
             Stolas_AttachJoint(entity, 2, 1, 0x16800, 0xd0000);
             Stolas_AttachJoint(entity, 4, 3, 0x13000, 0x80000);
@@ -579,7 +580,7 @@ void Stolas_UpdateAttack(struct EwramData_EntityData *entity)
             entity->subState = STOLAS_MOVE_STEP_A;
             entity->ext.stolas.flags = entity->ext.stolas.flags & ~STOLAS_FLAG_HELD_FRAME;
             Anim_StartIndexed(entity, 1, 0, 0);
-            entity->ext.joint.pose = 1;
+            entity->ext.joint.pose = STOLAS_POSE_STEP_A_START;
             Stolas_AttachJoint(entity, 1, 0, 0x14800, 0x80000);
             Stolas_AttachJoint(entity, 2, 1, 0x16800, 0xd0000);
             Stolas_AttachJoint(entity, 4, 3, 0x13000, 0x80000);
@@ -592,7 +593,7 @@ void Stolas_UpdateAttack(struct EwramData_EntityData *entity)
         break;
     case STOLAS_ATTACK_LUNGE:
         entity->subState++;
-            entity->ext.joint.pose = 7;
+            entity->ext.joint.pose = STOLAS_POSE_LUNGE;
             Stolas_AttachJoint(entity, 1, 0, 0x17000, 0x80000);
             Stolas_AttachJoint(entity, 2, 1, 0x17000, 0xd0000);
             Stolas_AttachJoint(entity, 4, 3, 0x13000, 0x80000);
@@ -617,7 +618,7 @@ void Stolas_UpdateAttack(struct EwramData_EntityData *entity)
         {
             entity->timer = 30;
             entity->subState++;
-            entity->ext.joint.pose = 5;
+            entity->ext.joint.pose = STOLAS_POSE_STEP_B;
             Stolas_AttachJoint(entity, 1, 0, 0x12800, 0x80000);
             Stolas_AttachJoint(entity, 2, 1, 0x13000, 0xd0000);
             Stolas_AttachJoint(entity, 4, 3, 0x14000, 0x80000);
@@ -646,7 +647,7 @@ void Stolas_UpdateAttack(struct EwramData_EntityData *entity)
             entity->subState = 1;
             entity->timer = 36;
             entity->subState = 1;
-            entity->ext.joint.pose = 1;
+            entity->ext.joint.pose = STOLAS_POSE_STEP_A_START;
             Stolas_AttachJoint(entity, 1, 0, 0x14800, 0x80000);
             Stolas_AttachJoint(entity, 2, 1, 0x16800, 0xd0000);
             Stolas_AttachJoint(entity, 4, 3, 0x13000, 0x80000);

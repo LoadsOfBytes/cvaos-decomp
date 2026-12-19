@@ -198,8 +198,8 @@ void ChaoticRealmVortexEffect_Update(struct EwramData_EntityData *entity)
         if (!Entity_LoadGraphics(entity, sChaoticRealmVortexGfx, sChaoticRealmVortexPalette, 0, sChaoticRealmVortexSpriteSheet))
         { EntityDelete(entity); return; }
         variant = entity->subState;
-        anim = sChaoticRealmVortexEffectAnimScript;
-        if (variant == 0) anim = sChaoticRealmVortexEffectAnimScriptVariant0;
+        anim = (struct AnimScript *)sChaoticRealmVortexEffectAnimScript;
+        if (variant == 0) anim = (struct AnimScript *)sChaoticRealmVortexEffectAnimScriptVariant0;
         Anim_Start(entity, anim, 0, 0);
         entity->spriteLayer = 0x11 - entity->subState;
         entity->scrollWithBg = 1;

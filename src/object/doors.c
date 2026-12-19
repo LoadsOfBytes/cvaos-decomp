@@ -1450,7 +1450,7 @@ void RoomEffectUpdate(struct EwramData_EntityData *entity)
 /* Index of the room (x, y) in sWarpRoomEntries, -1 when not listed. */
 static inline s8 FindRoom(u16 x, u16 y)
 {
-    struct WarpRoomEntry *entry = sWarpRoomEntries;
+    const struct WarpRoomEntry *entry = sWarpRoomEntries;
     s8 i = 0;
 
     for (; entry->roomDefinition != NULL; i++, entry++)
@@ -1481,7 +1481,7 @@ void Warp_ActivateCurrentRoom(void)
 /**
  * @brief Return entry n of the warp-room table sWarpRoomEntries.
  */
-struct WarpRoomEntry *Warp_GetRoomEntry(u8 index)
+const struct WarpRoomEntry *Warp_GetRoomEntry(u8 index)
 {
     return &sWarpRoomEntries[index];
 }
@@ -1491,7 +1491,7 @@ struct WarpRoomEntry *Warp_GetRoomEntry(u8 index)
  */
 s32 Warp_FindRoomIndex(u16 x, u16 y)
 {
-    struct WarpRoomEntry *entry = sWarpRoomEntries;
+    const struct WarpRoomEntry *entry = sWarpRoomEntries;
     s8 i = 0;
 
     for (; entry->roomDefinition != NULL; i++, entry++)

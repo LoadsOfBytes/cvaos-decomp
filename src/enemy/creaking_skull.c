@@ -31,6 +31,7 @@
 #include "entity_motion.h"
 #include "constants/songs.h"
 #include "constants/hit_flags.h"
+#include "constants/joint_poses.h"
 
 void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity);
 void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity);
@@ -227,7 +228,7 @@ void EnemyCreakingSkullCreate(struct EwramData_EntityData *entity)
     }
     entity->hidden = 1;
     entity->flipX = 0;
-    entity->ext.joint.pose = 0;
+    entity->ext.joint.pose = CREAKING_SKULL_POSE_IDLE_0;
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bossRushMode)
     {
@@ -370,16 +371,16 @@ void EnemyCreakingSkullCreate(struct EwramData_EntityData *entity)
 #define BACKWARD_POSE() \
     SPEED() \
     entity->velX.whole = -entity->velX.whole; \
-    PHASE = 10; FRAME = 9; entity->ext.creakingSkull.poseDelay = TIMER >> 1; \
+    PHASE = 10; FRAME = CREAKING_SKULL_POSE_STRIDE_START; entity->ext.creakingSkull.poseDelay = TIMER >> 1; \
     POSE(0x1000, 0x1800)
 #define BACKWARD_EXISTING() BACKWARD_POSE() GRAVITY()
 #define BACKWARD() TIMER = times0[entity->ext.creakingSkull.variant]; BACKWARD_EXISTING()
 #define STOP() \
-    TIMER = times0[entity->ext.creakingSkull.variant]; entity->velX.whole = 0; PHASE = 7; FRAME = 8; \
+    TIMER = times0[entity->ext.creakingSkull.variant]; entity->velX.whole = 0; PHASE = 7; FRAME = CREAKING_SKULL_POSE_STEP_MID; \
     POSE(-0x1000, 0x800) \
     GRAVITY()
 #define FORWARD() \
-    TIMER = times0[entity->ext.creakingSkull.variant]; PHASE = 1; FRAME = 9; entity->ext.creakingSkull.poseDelay = TIMER >> 1; \
+    TIMER = times0[entity->ext.creakingSkull.variant]; PHASE = 1; FRAME = CREAKING_SKULL_POSE_STRIDE_START; entity->ext.creakingSkull.poseDelay = TIMER >> 1; \
     POSE(-0x1000, 0x1800) \
     SPEED()
 #define PROBES(BLOCKED) \
@@ -418,7 +419,7 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
         CreakingSkull_FaceTarget(entity);
         if (Target_IsNearEntity(entity, 200, 160) || Enemy_IsDamaged(entity))
         {
-            PHASE = 2; SUBPHASE = 0; TIMER = times0[entity->ext.creakingSkull.variant]; FRAME = 5;
+            PHASE = 2; SUBPHASE = 0; TIMER = times0[entity->ext.creakingSkull.variant]; FRAME = CREAKING_SKULL_POSE_STAND_A;
             CreakingSkull_AttachJointSetAngle(entity, 12, 11, -0x1000, 0x1F0000);
             CreakingSkull_AttachJointSetAngle(entity, 1, 0, -0x800, 0x1E0000);
             CreakingSkull_AttachJointSetAngle(entity, 2, 1, -0x1000, 0x1C0000);
@@ -427,18 +428,18 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
         break;
     case 1:
         UPDATE() FALL()
-        if (--entity->ext.creakingSkull.poseDelay <= 0) FRAME = 4;
+        if (--entity->ext.creakingSkull.poseDelay <= 0) FRAME = CREAKING_SKULL_POSE_STRIDE_MID;
         DEBRIS(0)
         COUNTDOWN()
-        TIMER = times0[entity->ext.creakingSkull.variant]; PHASE++; FRAME = 10; entity->ext.creakingSkull.poseDelay = TIMER >> 1;
+        TIMER = times0[entity->ext.creakingSkull.variant]; PHASE++; FRAME = CREAKING_SKULL_POSE_STRIDE_END_A; entity->ext.creakingSkull.poseDelay = TIMER >> 1;
         POSE(-0x1000, -0x1800)
         break;
     case 2:
         UPDATE() FALL()
-        if (--entity->ext.creakingSkull.poseDelay <= 0) FRAME = 5;
+        if (--entity->ext.creakingSkull.poseDelay <= 0) FRAME = CREAKING_SKULL_POSE_STAND_A;
         DEBRIS(0)
         if ((s8)--TIMER > 4) break;
-        TIMER = times2[entity->ext.creakingSkull.variant]; PHASE++; SUBPHASE = 0; FRAME = 5;
+        TIMER = times2[entity->ext.creakingSkull.variant]; PHASE++; SUBPHASE = 0; FRAME = CREAKING_SKULL_POSE_STAND_A;
         break;
     case 3:
         UPDATE() COUNTDOWN()
@@ -467,20 +468,20 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
             { BACKWARD() break; }
         }
         CreakingSkull_FaceTarget(entity);
-        TIMER = times1[entity->ext.creakingSkull.variant]; PHASE++; FRAME = 8;
+        TIMER = times1[entity->ext.creakingSkull.variant]; PHASE++; FRAME = CREAKING_SKULL_POSE_STEP_MID;
         POSE(0x1000, 0x800)
         entity->velX.whole = 0;
         PROBES(TIMER = times0[entity->ext.creakingSkull.variant]; BACKWARD_POSE())
         break;
     case 4:
         UPDATE() FALL() COUNTDOWN()
-        TIMER = times1[entity->ext.creakingSkull.variant]; PHASE++; FRAME = 7;
+        TIMER = times1[entity->ext.creakingSkull.variant]; PHASE++; FRAME = CREAKING_SKULL_POSE_STAND_B;
         POSE(0x1000, -0x800)
         break;
     case 5:
         UPDATE() FALL()
         if ((s8)--TIMER > 4) break;
-        TIMER = times3[entity->ext.creakingSkull.variant]; PHASE++; SUBPHASE = 0; FRAME = 7;
+        TIMER = times3[entity->ext.creakingSkull.variant]; PHASE++; SUBPHASE = 0; FRAME = CREAKING_SKULL_POSE_STAND_B;
         PlaySong(SE_HEAVY_STEP);
         break;
     case 6:
@@ -511,17 +512,17 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
         }
         CreakingSkull_FaceTarget(entity);
         FORWARD()
-        PROBES(entity->velX.whole = 0; PHASE = 7; FRAME = 8; POSE(-0x1000, 0x800))
+        PROBES(entity->velX.whole = 0; PHASE = 7; FRAME = CREAKING_SKULL_POSE_STEP_MID; POSE(-0x1000, 0x800))
         break;
     case 7:
         UPDATE() FALL() COUNTDOWN()
-        TIMER = times0[entity->ext.creakingSkull.variant]; PHASE++; FRAME = 5;
+        TIMER = times0[entity->ext.creakingSkull.variant]; PHASE++; FRAME = CREAKING_SKULL_POSE_STAND_A;
         POSE(-0x1000, -0x800)
         break;
     case 8:
         UPDATE() FALL()
         if ((s8)--TIMER > 4) break;
-        TIMER = times2[entity->ext.creakingSkull.variant]; PHASE++; SUBPHASE = 0; FRAME = 5;
+        TIMER = times2[entity->ext.creakingSkull.variant]; PHASE++; SUBPHASE = 0; FRAME = CREAKING_SKULL_POSE_STAND_A;
         break;
     case 9:
         UPDATE() COUNTDOWN()
@@ -538,25 +539,25 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
         else if ((RandomNumberGenerator2() & 0x7F) <= 0x1F && entity->enemyId == ENEMY_ID_CREAKING_SKULL)
         { ATTACK(20) break; }
         CreakingSkull_FaceTarget(entity);
-        TIMER = times0[entity->ext.creakingSkull.variant]; PHASE = 4; FRAME = 8;
+        TIMER = times0[entity->ext.creakingSkull.variant]; PHASE = 4; FRAME = CREAKING_SKULL_POSE_STEP_MID;
         POSE(0x1000, 0x800)
         entity->velX.whole = 0;
         PROBES(BACKWARD_POSE())
         break;
     case 10:
         UPDATE() FALL()
-        if (--entity->ext.creakingSkull.poseDelay <= 0) FRAME = 4;
+        if (--entity->ext.creakingSkull.poseDelay <= 0) FRAME = CREAKING_SKULL_POSE_STRIDE_MID;
         DEBRIS(1)
         COUNTDOWN()
-        TIMER = times0[entity->ext.creakingSkull.variant]; PHASE++; FRAME = 12; entity->ext.creakingSkull.poseDelay = TIMER >> 1;
+        TIMER = times0[entity->ext.creakingSkull.variant]; PHASE++; FRAME = CREAKING_SKULL_POSE_STRIDE_END_B; entity->ext.creakingSkull.poseDelay = TIMER >> 1;
         POSE(0x1000, -0x1800)
         break;
     case 11:
         UPDATE() FALL()
-        if (--entity->ext.creakingSkull.poseDelay <= 0) FRAME = 7;
+        if (--entity->ext.creakingSkull.poseDelay <= 0) FRAME = CREAKING_SKULL_POSE_STAND_B;
         DEBRIS(1)
         if ((s8)--TIMER > 4) break;
-        TIMER = times2[entity->ext.creakingSkull.variant]; PHASE++; FRAME = 7;
+        TIMER = times2[entity->ext.creakingSkull.variant]; PHASE++; FRAME = CREAKING_SKULL_POSE_STAND_B;
         break;
     case 12:
         UPDATE() COUNTDOWN()
@@ -574,24 +575,24 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
         { ATTACK(20) break; }
         CreakingSkull_FaceTarget(entity);
         FORWARD()
-        PROBES(entity->velX.whole = 0; PHASE = 7; FRAME = 8; POSE(-0x1000, 0x800))
+        PROBES(entity->velX.whole = 0; PHASE = 7; FRAME = CREAKING_SKULL_POSE_STEP_MID; POSE(-0x1000, 0x800))
         break;
     case 20:
         CreakingSkull_FaceTarget(entity);
         POSE(0, 0)
-        TIMER = 14; FRAME = 1; PHASE++; SUBPHASE = 0;
+        TIMER = 14; FRAME = CREAKING_SKULL_POSE_IDLE_1; PHASE++; SUBPHASE = 0;
         /* Fall through. */
     case 21:
         UPDATE() COUNTDOWN()
-        PHASE++; TIMER = 24; FRAME = 2;
+        PHASE++; TIMER = 24; FRAME = CREAKING_SKULL_POSE_IDLE_2;
         break;
     case 22:
         UPDATE() COUNTDOWN()
-        PHASE++; TIMER = 14; FRAME = 3;
+        PHASE++; TIMER = 14; FRAME = CREAKING_SKULL_POSE_IDLE_3;
         break;
     case 23:
         UPDATE() COUNTDOWN()
-        PHASE++; TIMER = 24; FRAME = 0;
+        PHASE++; TIMER = 24; FRAME = CREAKING_SKULL_POSE_IDLE_0;
         break;
     case 24:
         UPDATE() COUNTDOWN()
@@ -599,10 +600,10 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
         CreakingSkull_AttachJointSetAngle(entity, 12, 11, 0x14000, 0x1F0000);
         CreakingSkull_AttachJointSetAngle(entity, 1, 0, 0x17800, 0x1E0000);
         CreakingSkull_AttachJointSetAngle(entity, 2, 1, 0x1E000, 0x1C0000);
-        PHASE = 21; TIMER = 14; FRAME = 1;
+        PHASE = 21; TIMER = 14; FRAME = CREAKING_SKULL_POSE_IDLE_1;
         if (Target_IsNearEntity(entity, 250, 160) || Enemy_IsDamaged(entity) == 1)
         {
-            PHASE = 2; SUBPHASE = 0; TIMER = times0[entity->ext.creakingSkull.variant]; FRAME = 5;
+            PHASE = 2; SUBPHASE = 0; TIMER = times0[entity->ext.creakingSkull.variant]; FRAME = CREAKING_SKULL_POSE_STAND_A;
             CreakingSkull_AttachJointSetAngle(entity, 12, 11, -0x1000, 0x1F0000);
             CreakingSkull_AttachJointSetAngle(entity, 1, 0, -0x800, 0x1E0000);
             CreakingSkull_AttachJointSetAngle(entity, 2, 1, -0x1000, 0x1C0000);
@@ -793,9 +794,9 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
     case CREAKING_SKULL_ATTACK_SMASH:
         CreakingSkull_FaceTarget(entity);
         CreakingSkull_SaveJointPositions(entity);
-        if (entity->ext.joint.pose == 5)
+        if (entity->ext.joint.pose == CREAKING_SKULL_POSE_STAND_A)
         {
-            entity->ext.joint.pose = 0xD;
+            entity->ext.joint.pose = CREAKING_SKULL_POSE_SMASH_A_READY;
             entity->subState = CREAKING_SKULL_ATTACK_SMASH_A_LIFT;
             CreakingSkull_AttachJointSetAngle(entity, 0xC, 0xB, 0, 0x1F0000);
             ARMS(0x5000, 0x1000, , )
@@ -804,7 +805,7 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
         }
         else
         {
-            entity->ext.joint.pose = 0x11;
+            entity->ext.joint.pose = CREAKING_SKULL_POSE_SMASH_B_READY;
             entity->subState = CREAKING_SKULL_ATTACK_SMASH_B_LIFT;
             CreakingSkull_AttachJointSetAngle(entity, 0xC, 0xB, 0, 0x1F0000);
             ARMS(0x5000, 0x1000, , )
@@ -814,7 +815,7 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
         break;
     case CREAKING_SKULL_ATTACK_SMASH_A_LIFT:
         COUNTDOWN()
-        entity->ext.joint.pose = 0xE;
+        entity->ext.joint.pose = CREAKING_SKULL_POSE_SMASH_A_LIFT;
         entity->subState++;
         entity->timer = armTimes[entity->ext.creakingSkull.variant];
         ARMS(0x200, 0x200, , )
@@ -829,7 +830,7 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
         COUNTDOWN()
         entity->timer = 0xE;
         entity->subState++;
-        entity->ext.joint.pose = 0xF;
+        entity->ext.joint.pose = CREAKING_SKULL_POSE_SMASH_A_SWING;
         ARMS(-0x5A00, -0x7200, , )
         PlaySong(0x86);
         break;
@@ -837,7 +838,7 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
         COUNTDOWN()
         entity->timer = 6;
         entity->subState++;
-        entity->ext.joint.pose = 0x10;
+        entity->ext.joint.pose = CREAKING_SKULL_POSE_SMASH_A_HIT;
         ARMS(0, 0x400, , )
         SMASH_DEBRIS(0x4C0000)
         ScreenShake_RequestOffset(0, 1, 2);
@@ -850,26 +851,26 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
             break;
         entity->timer = 6;
         entity->subState++;
-        entity->ext.joint.pose = 0xF;
+        entity->ext.joint.pose = CREAKING_SKULL_POSE_SMASH_A_SWING;
         ARMS(0, -0x400, , )
         break;
     case CREAKING_SKULL_ATTACK_SMASH_A_HOLD:
         COUNTDOWN()
         entity->timer = waitTimes[entity->ext.creakingSkull.variant];
         entity->subState++;
-        entity->ext.joint.pose = 0xF;
+        entity->ext.joint.pose = CREAKING_SKULL_POSE_SMASH_A_SWING;
         ARMS(0, 0, , )
         break;
     case CREAKING_SKULL_ATTACK_SMASH_A_RETURN:
         COUNTDOWN()
         entity->timer = 0x32;
         entity->subState++;
-        entity->ext.joint.pose = 5;
+        entity->ext.joint.pose = CREAKING_SKULL_POSE_STAND_A;
         ARMS(0x800, 0x6000, , )
         break;
     case CREAKING_SKULL_ATTACK_SMASH_B_LIFT:
         COUNTDOWN()
-        entity->ext.joint.pose = 0x12;
+        entity->ext.joint.pose = CREAKING_SKULL_POSE_SMASH_B_LIFT;
         entity->subState++;
         entity->timer = armTimes[entity->ext.creakingSkull.variant];
         ARMS(0x200, 0x200, , )
@@ -884,7 +885,7 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
         COUNTDOWN()
         entity->timer = 0xE;
         entity->subState++;
-        entity->ext.joint.pose = 0x13;
+        entity->ext.joint.pose = CREAKING_SKULL_POSE_SMASH_B_SWING;
         ARMS(-0x5A00, -0x7200, , )
         PlaySong(0x86);
         break;
@@ -892,7 +893,7 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
         COUNTDOWN()
         entity->timer = 6;
         entity->subState++;
-        entity->ext.joint.pose = 0x14;
+        entity->ext.joint.pose = CREAKING_SKULL_POSE_SMASH_B_HIT;
         ARMS(0, 0x400, , )
         SMASH_DEBRIS(0x4C0000)
         ScreenShake_RequestOffset(0, 1, 2);
@@ -905,21 +906,21 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
             break;
         entity->timer = 6;
         entity->subState++;
-        entity->ext.joint.pose = 0x13;
+        entity->ext.joint.pose = CREAKING_SKULL_POSE_SMASH_B_SWING;
         ARMS(0, -0x400, , )
         break;
     case CREAKING_SKULL_ATTACK_SMASH_B_HOLD:
         COUNTDOWN()
         entity->timer = waitTimes[entity->ext.creakingSkull.variant];
         entity->subState++;
-        entity->ext.joint.pose = 0x13;
+        entity->ext.joint.pose = CREAKING_SKULL_POSE_SMASH_B_SWING;
         ARMS(0, 0, , )
         break;
     case CREAKING_SKULL_ATTACK_SMASH_B_RETURN:
         COUNTDOWN()
         entity->timer = 0x1E;
         entity->subState++;
-        entity->ext.joint.pose = 7;
+        entity->ext.joint.pose = CREAKING_SKULL_POSE_STAND_B;
         ARMS(0x800, 0x6000, , )
         break;
     case CREAKING_SKULL_ATTACK_SMASH_A_SETTLE:
@@ -939,9 +940,9 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
     case CREAKING_SKULL_ATTACK_SPIT:
         CreakingSkull_FaceTarget(entity);
         CreakingSkull_SaveJointPositions(entity);
-        if (entity->ext.joint.pose == 5)
+        if (entity->ext.joint.pose == CREAKING_SKULL_POSE_STAND_A)
         {
-            entity->ext.joint.pose = 0x16;
+            entity->ext.joint.pose = CREAKING_SKULL_POSE_SPIT_A_READY;
             entity->subState = CREAKING_SKULL_ATTACK_SPIT_A_LIFT;
             CreakingSkull_AttachJointSetAngle(entity, 0xC, 0xB, 0, 0x1F0000);
             ARMS(0, 0, , )
@@ -951,7 +952,7 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
         }
         else
         {
-            entity->ext.joint.pose = 0x1A;
+            entity->ext.joint.pose = CREAKING_SKULL_POSE_SPIT_B_READY;
             entity->subState = CREAKING_SKULL_ATTACK_SPIT_B_LIFT;
             CreakingSkull_AttachJointSetAngle(entity, 0xC, 0xB, 0, 0x1F0000);
             ARMS(0, 0, , )
@@ -962,7 +963,7 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
         break;
     case CREAKING_SKULL_ATTACK_SPIT_A_LIFT:
         if (--entity->ext.creakingSkull.poseDelay <= 0)
-            entity->ext.joint.pose = 0x15;
+            entity->ext.joint.pose = CREAKING_SKULL_POSE_SPIT_A_LIFT;
         COUNTDOWN()
         entity->subState++;
         entity->timer = 0x29;
@@ -977,24 +978,24 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
         entity->subState++;
         entity->timer = 0xA;
         entity->ext.creakingSkull.poseDelay = 5;
-        entity->ext.joint.pose = 0x17;
+        entity->ext.joint.pose = CREAKING_SKULL_POSE_SPIT_A_OPEN;
         break;
     case CREAKING_SKULL_ATTACK_SPIT_A_BREATH:
         BREATH(0x12E)
         entity->timer = 3;
         entity->subState++;
-        entity->ext.joint.pose = 0x18;
+        entity->ext.joint.pose = CREAKING_SKULL_POSE_SPIT_A_BREATH;
         PlaySong(0x7A);
         break;
     case CREAKING_SKULL_ATTACK_SPIT_A_HOLD:
         COUNTDOWN()
         entity->subState++;
         entity->timer = 0x1E;
-        entity->ext.joint.pose = 0x17;
+        entity->ext.joint.pose = CREAKING_SKULL_POSE_SPIT_A_OPEN;
         break;
     case CREAKING_SKULL_ATTACK_SPIT_A_RETURN:
         COUNTDOWN()
-        entity->ext.joint.pose = 5;
+        entity->ext.joint.pose = CREAKING_SKULL_POSE_STAND_A;
         entity->subState++;
         entity->timer = 0x3C;
         break;
@@ -1005,7 +1006,7 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
         break;
     case CREAKING_SKULL_ATTACK_SPIT_B_LIFT:
         if (--entity->ext.creakingSkull.poseDelay <= 0)
-            entity->ext.joint.pose = 0x19;
+            entity->ext.joint.pose = CREAKING_SKULL_POSE_SPIT_B_LIFT;
         COUNTDOWN()
         entity->subState++;
         entity->timer = 0x29;
@@ -1020,7 +1021,7 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
         entity->subState++;
         entity->timer = 0xA;
         entity->ext.creakingSkull.poseDelay = 5;
-        entity->ext.joint.pose = 0x1B;
+        entity->ext.joint.pose = CREAKING_SKULL_POSE_SPIT_B_OPEN;
         break;
     case CREAKING_SKULL_ATTACK_SPIT_A_CLOSE:
     case CREAKING_SKULL_ATTACK_SPIT_B_CLOSE:
@@ -1032,18 +1033,18 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
         BREATH(0x77)
         entity->timer = 3;
         entity->subState++;
-        entity->ext.joint.pose = 0x1C;
+        entity->ext.joint.pose = CREAKING_SKULL_POSE_SPIT_B_BREATH;
         PlaySong(0x7A);
         break;
     case CREAKING_SKULL_ATTACK_SPIT_B_HOLD:
         COUNTDOWN()
         entity->subState++;
         entity->timer = 0x1E;
-        entity->ext.joint.pose = 0x1B;
+        entity->ext.joint.pose = CREAKING_SKULL_POSE_SPIT_B_OPEN;
         break;
     case CREAKING_SKULL_ATTACK_SPIT_B_RETURN:
         COUNTDOWN()
-        entity->ext.joint.pose = 7;
+        entity->ext.joint.pose = CREAKING_SKULL_POSE_STAND_B;
         entity->subState++;
         entity->timer = 0x3C;
         break;
@@ -1069,7 +1070,7 @@ void CreakingSkull_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
         entity->subState = CREAKING_SKULL_PREVIEW_POSE_1;
     case CREAKING_SKULL_PREVIEW_POSE_1:
         entity->timer = 14;
-        entity->ext.joint.pose = 1;
+        entity->ext.joint.pose = CREAKING_SKULL_POSE_IDLE_1;
         entity->subState++;
     case CREAKING_SKULL_PREVIEW_POSE_2:
         CreakingSkull_InterpolateJointsInOrder(entity, parts);
@@ -1077,7 +1078,7 @@ void CreakingSkull_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
             break;
         entity->subState++;
         entity->timer = 0x18;
-        entity->ext.joint.pose = 2;
+        entity->ext.joint.pose = CREAKING_SKULL_POSE_IDLE_2;
         break;
     case CREAKING_SKULL_PREVIEW_POSE_3:
         CreakingSkull_InterpolateJointsInOrder(entity, parts);
@@ -1085,7 +1086,7 @@ void CreakingSkull_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
             break;
         entity->subState++;
         entity->timer = 14;
-        entity->ext.joint.pose = 3;
+        entity->ext.joint.pose = CREAKING_SKULL_POSE_IDLE_3;
         break;
     case CREAKING_SKULL_PREVIEW_POSE_4:
         CreakingSkull_InterpolateJointsInOrder(entity, parts);
@@ -1093,7 +1094,7 @@ void CreakingSkull_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
             break;
         entity->subState++;
         entity->timer = 0x18;
-        entity->ext.joint.pose = 0;
+        entity->ext.joint.pose = CREAKING_SKULL_POSE_IDLE_0;
         break;
     case CREAKING_SKULL_PREVIEW_RESET:
         CreakingSkull_InterpolateJointsInOrder(entity, parts);
@@ -1104,7 +1105,7 @@ void CreakingSkull_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
         CreakingSkull_AttachJointSetAngle(entity, 2, 1, 0x1E000, 0x1C0000);
         entity->subState = CREAKING_SKULL_PREVIEW_POSE_2;
         entity->timer = 14;
-        entity->ext.joint.pose = 1;
+        entity->ext.joint.pose = CREAKING_SKULL_POSE_IDLE_1;
         break;
     }
 }

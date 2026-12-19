@@ -89,7 +89,7 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     u8 durations[5];
-    u8 *pat;
+    const u8 *pat;
 
     memcpy(durations, sWarpLightPaletteSteps + 0x30, 5);
     switch (e->subState)
@@ -140,7 +140,7 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
         }
         break;
     case CHALLENGE_PLATFORM_INPUT:
-        { u8 **pt = sInputChallengePlatformLevelPatterns; s32 i = e->ext.inputChallengePlatform.level - 1; pat = pt[i]; }
+        { const u8 *const *pt = sInputChallengePlatformLevelPatterns; s32 i = e->ext.inputChallengePlatform.level - 1; pat = pt[i]; }
         if (gEwramData->playerState.standingPlatform != e)
         {
             e->posY.part16.integer = 0x9D - bg->yPos.part16.integer;

@@ -94,7 +94,7 @@ void CrumblingWallDebris_Update(struct EwramData_EntityData *entity)
     case 0:
     {
         const struct BreakableBlockVariant *kind = &sBreakableBlockVariants[entity->spawnParam0];
-        struct BreakableBlockGraphics *graphics = &sBreakableBlockGraphics[kind->graphicsIndex];
+        const struct BreakableBlockGraphics *graphics = &sBreakableBlockGraphics[kind->graphicsIndex];
         if (!Entity_LoadGraphics(entity, graphics->graphics, graphics->palette, kind->paletteIndex, graphics->spriteSheet))
         {
             EntityDelete(entity);
@@ -316,7 +316,7 @@ void BreakableBlock_ClearCollision(struct EwramData_EntityData *entity)
 void BreakableBlockCreate(struct EwramData_EntityData *entity)
 {
     const struct BreakableBlockVariant *kind;
-    struct BreakableBlockGraphics *graphics;
+    const struct BreakableBlockGraphics *graphics;
     u32 box;
     if (entity->spawnParam1 != 0 && (gEwramData->gameState.gameFlagsTail[(entity->spawnParam1) >> 5] & (1 << ((entity->spawnParam1) & 31))))
     {
@@ -421,7 +421,7 @@ void CrumblingWallCreate(struct EwramData_EntityData *entity)
 {
     struct EwramData *ewram = gEwramData;
     const struct BreakableBlockVariant *def;
-    struct BreakableBlockGraphics *gfxDef;
+    const struct BreakableBlockGraphics *gfxDef;
 
     if (OBJECT_FLAG(ewram, entity->spawnParam1))
     {
@@ -626,7 +626,7 @@ void TriggerZoneUpdate(struct EwramData_EntityData *entity)
     u16 x = GetEntityRoomXPositionInteger(gEwramData->playerState.player);
     u16 y = GetEntityRoomYPositionInteger(gEwramData->playerState.player);
     entity->velX.whole = 0;
-    while (trigger->type != 3)
+    while (trigger->type != TRIGGER_ZONE_END)
     {
         if (TriggerContainsPoint(x, y, trigger))
             sTriggerZoneTriggerFuncs[trigger->type](entity, trigger);
@@ -886,7 +886,7 @@ void BreakableProp_Draw(struct EwramData_EntityData *entity)
 void BreakablePropCreate(struct EwramData_EntityData *entity)
 {
     const struct BreakablePropVariant *variant = &sBreakablePropVariants[entity->spawnParam0];
-    struct BreakablePropGraphics *graphics = &sBreakablePropGraphics[variant->graphics];
+    const struct BreakablePropGraphics *graphics = &sBreakablePropGraphics[variant->graphics];
     if (!Entity_LoadGraphics(entity, graphics->graphics, graphics->palette, variant->palette, graphics->sprites))
     {
         EntityDelete(entity);

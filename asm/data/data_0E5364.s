@@ -127,9 +127,7 @@ sSoundTestMenuBgMap2: @ 0x080E6D74
 
     .global sMainMenuDeleteBg2Map
 sMainMenuDeleteBg2Map: @ 0x080E6E04
-    .incbin "cvaos_us_baserom.gba", 0x0E6E04, 0x1 @ TODO: size
-
-    .incbin "cvaos_us_baserom.gba", 0x0E6E05, 0x0E6E94 - 0x0E6E05
+    .incbin "cvaos_us_baserom.gba", 0xE6E04, 0x90
 
     .global sMainMenuBgMap
 sMainMenuBgMap: @ 0x080E6E94
@@ -141,9 +139,7 @@ sSoulTradeMenuBgMap: @ 0x080E6F24
 
     .global sMainMenuCopyBg2Map
 sMainMenuCopyBg2Map: @ 0x080E6FB4
-    .incbin "cvaos_us_baserom.gba", 0x0E6FB4, 0x1 @ TODO: size
-
-    .incbin "cvaos_us_baserom.gba", 0x0E6FB5, 0x0E7044 - 0x0E6FB5
+    .incbin "cvaos_us_baserom.gba", 0xE6FB4, 0x90
 
     .global sMainMenuBgMap2
 sMainMenuBgMap2: @ 0x080E7044
@@ -159,15 +155,11 @@ sSoulTradeMenuBgMap2: @ 0x080E7164
 
     .global sMainMenuDeleteBg1Map
 sMainMenuDeleteBg1Map: @ 0x080E71F4
-    .incbin "cvaos_us_baserom.gba", 0x0E71F4, 0x1 @ TODO: size
-
-    .incbin "cvaos_us_baserom.gba", 0x0E71F5, 0x0E7284 - 0x0E71F5
+    .incbin "cvaos_us_baserom.gba", 0xE71F4, 0x90
 
     .global sMainMenuCopyBg1Map
 sMainMenuCopyBg1Map: @ 0x080E7284
-    .incbin "cvaos_us_baserom.gba", 0x0E7284, 0x1 @ TODO: size
-
-    .incbin "cvaos_us_baserom.gba", 0x0E7285, 0x0E7314 - 0x0E7285
+    .incbin "cvaos_us_baserom.gba", 0xE7284, 0x90
 
     .global sMainMenuBgMap4
 sMainMenuBgMap4: @ 0x080E7314

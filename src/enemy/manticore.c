@@ -248,7 +248,7 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
         if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x78), (s16)(entity->posY.part16.integer - 0x28), 0xF0, 0x50) || Enemy_IsDamaged(entity))
         {
             entity->subState++;
-            Anim_Start(entity, &sManticoreWalkAnimScript, 0, 1);
+            Anim_Start(entity, (struct AnimScript *)sManticoreWalkAnimScript, 0, 1);
             entity->animStep = 9;
             entity->timer = 0x64;
             entity->velY.whole = Q16(2);
@@ -348,7 +348,7 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
             break;
         }
         entity->subState = MANTICORE_WALK_WALK;
-        Anim_Start(entity, &sManticoreWalkAnimScript, 0, 1);
+        Anim_Start(entity, (struct AnimScript *)sManticoreWalkAnimScript, 0, 1);
         entity->animStep = 9;
         entity->timer = 0x64;
         dx = 0x20000;
@@ -371,7 +371,7 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
         {
             entity->flipX ^= 1;
             entity->subState = MANTICORE_WALK_WALK;
-            Anim_Start(entity, &sManticoreWalkAnimScript, 0, 1);
+            Anim_Start(entity, (struct AnimScript *)sManticoreWalkAnimScript, 0, 1);
             entity->velY.whole = Q16(2);
             entity->velX.whole = 0;
         }

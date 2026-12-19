@@ -60,6 +60,19 @@ struct BreakableBlockGraphics {
     void *spriteSheet; // animation set
 };
 
+/* struct TriggerZoneTrigger.type: index into sTriggerZoneTriggerFuncs; END closes a list. */
+#define TRIGGER_ZONE_VELOCITY 0
+#define TRIGGER_ZONE_PLAYER_FLAG 1
+#define TRIGGER_ZONE_LAUNCH 2
+#define TRIGGER_ZONE_END 3
+
+/* Object 19 (spinning blade): one step of its path. */
+struct SpinningBladeStep {
+    s32 time;
+    s32 velX;
+    s32 velY;
+};
+
 struct TriggerZoneTrigger {
     u16 type;
     u16 unused_2;
@@ -138,32 +151,34 @@ extern const struct CrumblingPlatformBoxes sCrumblingPlatformBoxes;
 extern const struct SolidObjectCallbackStorage sRotatingPlatformSolidCallbacks;
 /* Object 0x36 per variant: { rotation speed * 2 / scale step, rotation speed }. */
 extern const s16 sRotatingPlatformShapes[9][2];
-extern struct ObjectTableGraphics sObjectTableGraphics[12];
+extern const struct ObjectTableGraphics sObjectTableGraphics[12];
 extern const s32 sBgParticleScrollScale[];
 extern const s32 sBgParticleCounts[];
 extern const u16 sParallaxSpriteVariantOffsets[];
 extern const u8 sParallaxSpriteEntries[];
 extern struct BgPaletteCycle sBgPaletteCycles[];
-extern struct WarpRoomEntry sWarpRoomEntries[];
-extern struct BreakableBlockGraphics sBreakableBlockGraphics[];
+extern const struct WarpRoomEntry sWarpRoomEntries[];
+extern const struct BreakableBlockGraphics sBreakableBlockGraphics[];
 extern const struct BreakableBlockVariant sBreakableBlockVariants[];
 extern struct TriggerZoneTrigger *sTriggerZoneTriggerLists[];
-extern struct BreakablePropGraphics sBreakablePropGraphics[];
+extern const struct SpinningBladeStep sSpinningBladeSteps[4];
+extern void (*const sRollerVariantFuncs[])(struct EwramData_EntityData *entity);
+extern const struct BreakablePropGraphics sBreakablePropGraphics[];
 extern const struct BreakablePropVariant sBreakablePropVariants[];
 extern const u8 sBreakablePropDrops[][4];
 extern const struct BossRushReward sBossRushRewards[];
 extern const struct RoomDecorationVariantDefinition sRoomDecorationVariants[];
-extern struct AnimScript sChaoticRealmVortexEffectAnimScriptVariant0[];
-extern struct AnimScript sChaoticRealmVortexEffectAnimScript[];
+extern u8 sChaoticRealmVortexEffectAnimScriptVariant0[];
+extern u8 sChaoticRealmVortexEffectAnimScript[];
 extern const s16 sInputChallengePlatformLevelThresholds[];
-extern u8 *sInputChallengePlatformLevelPatterns[];
-extern struct ObjectVariant sVerticalPlatformVariants[];
-extern struct ObjectVariant sHorizontalPlatformVariants[];
+extern const u8 *const sInputChallengePlatformLevelPatterns[];
+extern const struct ObjectVariant sVerticalPlatformVariants[];
+extern const struct ObjectVariant sHorizontalPlatformVariants[];
 extern const u8 sLegionWalkingCorpseAnimScript0[];
 extern const u8 sLegionWalkingCorpseAnimScript1[];
 extern const u8 sLegionWalkingCorpseAnimScript2[];
 extern const struct LegionWalkingCorpsePoint *const sLegionWalkingCorpsePoints[];
-extern const u32 sLegionWalkingCorpsePointIndices[];
+extern const u32 sLegionWalkingCorpsePointCounts[];
 extern const u8 sProximityBurstAnimScript[];
 extern struct BgMapMetadata *sShopBgMaps[];
 

@@ -1107,8 +1107,6 @@ void Julius_Update(struct EwramData_EntityData *entity)
     s32 count;
     register s32 x asm("r8"); /* FAKEMATCH: pinned register */
     u16 y;
-    /* HI mode creates the -1 temporary and copy seen in both player updates. */
-    register s16 none asm("r5"); /* FAKEMATCH: pinned register */
     u8 kind;
 
     entity->drawSkip = 0;
@@ -1169,7 +1167,6 @@ void Julius_Update(struct EwramData_EntityData *entity)
             PLAYER_CONVEYOR_VELOCITY(entity) = -gEwramData->gameState.conveyorSpeed;
             break;
     }
-    none = -1;
     entity->ext.player.floorKind = 0xFF;
     if (gEwramData->playerState.pendingHitDamage != 0)
     {
@@ -1200,7 +1197,7 @@ void Julius_Update(struct EwramData_EntityData *entity)
                 gEwramData->playerState.actionLockFlags &= ~(ACTION_LOCK_HORIZONTAL_MOVE | ACTION_LOCK_ANIMATION);
                 if (gEwramData->playerState.hitReaction == 0 && !(FLAGS(entity) & PLAYER_ACTION_AIRBORNE))
                 {
-                    entity->animScriptIndex |= none;
+                    entity->animScriptIndex |= -1;
                     if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != 0xC)
                     {
                         Anim_StartIndexed(entity, 0xC, 1, 0);

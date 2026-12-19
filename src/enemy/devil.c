@@ -24,6 +24,7 @@
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "constants/joint_poses.h"
 
 /* States of DevilPart (entity->state). */
 enum {
@@ -195,9 +196,9 @@ void EnemyDevilCreate(struct EwramData_EntityData *entity)
     }
     entity->flipX = 0;
     if (gEwramData->gameState.bestiaryPreview)
-        entity->ext.joint.pose = 2;
+        entity->ext.joint.pose = DEVIL_POSE_WINGS_UP;
     else
-        entity->ext.joint.pose = 0;
+        entity->ext.joint.pose = DEVIL_POSE_THROW_WIND_UP;
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 4;
     if (entity->enemyId == ENEMY_ID_DEVIL)
@@ -318,7 +319,7 @@ void EnemyDevilCreate(struct EwramData_EntityData *entity)
             break; \
         entity->timer = 0x16; \
         entity->stage++; \
-        entity->ext.joint.pose = 2; \
+        entity->ext.joint.pose = DEVIL_POSE_WINGS_UP; \
         DevilPart_Attach(entity, 1, 0, 0xA00, 0xA0000); \
         DevilPart_Attach(entity, 2, 0, 0xA00, 0xD0000); \
         DevilPart_Attach(entity, 3, 2, 0x800, 0xB0000); \
@@ -341,7 +342,7 @@ void EnemyDevilCreate(struct EwramData_EntityData *entity)
         entity->timer = 0x16; \
         entity->stage = 0; \
         Devil_RestoreParts(entity); \
-        entity->ext.joint.pose = 1; \
+        entity->ext.joint.pose = DEVIL_POSE_WINGS_DOWN; \
         DevilPart_Attach(entity, 1, 0, -0xA00, 0xA0000); \
         DevilPart_Attach(entity, 2, 0, -0xA00, 0xD0000); \
         DevilPart_Attach(entity, 3, 2, -0x800, 0xB0000); \
@@ -385,7 +386,7 @@ void Devil_UpdateApproach(struct EwramData_EntityData *entity)
         entity->ext.devil.targetY = Target_GetY(entity) - (RandomNumberGenerator() & 0x7FFFF) + bg->yPos.whole;
         Anim_StartIndexed(entity, entity->animScriptIndex + 1, 0, 1);
         entity->timer = 0x16;
-        entity->ext.joint.pose = 1;
+        entity->ext.joint.pose = DEVIL_POSE_WINGS_DOWN;
         DevilPart_Attach(entity, 1, 0, -0xA00, 0xA0000);
         DevilPart_Attach(entity, 2, 0, -0xA00, 0xD0000);
         DevilPart_Attach(entity, 3, 2, -0x800, 0xB0000);
@@ -487,7 +488,7 @@ void Devil_UpdateApproach(struct EwramData_EntityData *entity)
         entity->timer = 8;
         entity->hidden = 0;
         entity->ext.devil.intangible = 0;
-        entity->ext.joint.pose = 3;
+        entity->ext.joint.pose = DEVIL_POSE_RELEASE;
         Anim_StartIndexed(entity, entity->animScriptIndex + 1, 0, 1);
         DevilPart_Attach(entity, 1, 0, 0x10000, 0xA0000);
         DevilPart_Attach(entity, 2, 0, 0x10000, 0xD0000);
@@ -517,7 +518,7 @@ void Devil_UpdateApproach(struct EwramData_EntityData *entity)
             break;
         entity->timer = 0x16;
         entity->subState++;
-        entity->ext.joint.pose = 2;
+        entity->ext.joint.pose = DEVIL_POSE_WINGS_UP;
         DevilPart_Attach(entity, 1, 0, 0x12A00, 0xA0000);
         DevilPart_Attach(entity, 2, 0, 0x12A00, 0xD0000);
         DevilPart_Attach(entity, 3, 2, 0x14800, 0xB0000);
@@ -547,7 +548,7 @@ void Devil_UpdateApproach(struct EwramData_EntityData *entity)
         else
             Devil_SetTargetX(entity, bg, 0x280000);
         entity->ext.devil.targetY = Target_GetY(entity) - (RandomNumberGenerator() & 0x7FFFF) + bg->yPos.whole;
-        entity->ext.joint.pose = 1;
+        entity->ext.joint.pose = DEVIL_POSE_WINGS_DOWN;
         DevilPart_Attach(entity, 1, 0, -0xA00, 0xA0000);
         DevilPart_Attach(entity, 2, 0, -0xA00, 0xD0000);
         DevilPart_Attach(entity, 3, 2, -0x800, 0xB0000);
@@ -585,7 +586,7 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
     case DEVIL_ATTACK_CHOOSE:
         if (entity->enemyId != ENEMY_ID_DEVIL && (RandomNumberGenerator() & 0x7F) > 0x40)
         {
-            entity->ext.joint.pose = 4;
+            entity->ext.joint.pose = DEVIL_POSE_BREATH_WIND_UP;
             entity->timer = 0xE;
             Anim_StartIndexed(entity, entity->animScriptIndex + 1, 0, 0);
             DevilPart_Attach(entity, 1, 0, 0x10000, 0xA0000);
@@ -601,7 +602,7 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
             break;
         }
         entity->animFlags |= ANIM_FLAG_PAUSED;
-        entity->ext.joint.pose = 0;
+        entity->ext.joint.pose = DEVIL_POSE_THROW_WIND_UP;
         entity->timer = 0xE;
         DevilPart_Attach(entity, 1, 0, 0x12000, 0xA0000);
         DevilPart_Attach(entity, 2, 0, 0x12000, 0xD0000);
@@ -624,7 +625,7 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
             break;
         entity->subState++;
         entity->timer = 8;
-        entity->ext.joint.pose = 3;
+        entity->ext.joint.pose = DEVIL_POSE_RELEASE;
         PlaySong(0x86);
         DevilPart_Attach(entity, 1, 0, 0x10000, 0xA0000);
         DevilPart_Attach(entity, 2, 0, 0x10000, 0xD0000);
@@ -647,7 +648,7 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
             break;
         entity->timer = 0x16;
         entity->subState++;
-        entity->ext.joint.pose = 2;
+        entity->ext.joint.pose = DEVIL_POSE_WINGS_UP;
         Anim_StartIndexed(entity, entity->animScriptIndex, 0, 1);
         DevilPart_Attach(entity, 1, 0, 0x12A00, 0xA0000);
         DevilPart_Attach(entity, 2, 0, 0x12A00, 0xD0000);
@@ -665,7 +666,7 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
         entity->state = DEVIL_STATE_APPROACH;
         entity->subState = DEVIL_APPROACH_START_RISE;
         entity->stage = 0;
-        entity->ext.joint.pose = 1;
+        entity->ext.joint.pose = DEVIL_POSE_WINGS_DOWN;
         entity->ext.devil.speed = 0;
         if (entity->flipX)
             Devil_SetTargetX(entity, bg, -0x280000);
@@ -717,7 +718,7 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
             break;
         entity->subState++;
         entity->timer = 1;
-        entity->ext.joint.pose = 3;
+        entity->ext.joint.pose = DEVIL_POSE_RELEASE;
         DevilPart_Attach(entity, 1, 0, 0x10000, 0xA0000);
         DevilPart_Attach(entity, 2, 0, 0x10000, 0xD0000);
         DevilPart_Attach(entity, 3, 2, 0x10000, 0xB0000);
@@ -739,7 +740,7 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
             break;
         entity->timer = 0x16;
         entity->subState++;
-        entity->ext.joint.pose = 2;
+        entity->ext.joint.pose = DEVIL_POSE_WINGS_UP;
         Anim_StartIndexed(entity, entity->animScriptIndex - 2, 0, 1);
         DevilPart_Attach(entity, 1, 0, 0x12A00, 0xA0000);
         DevilPart_Attach(entity, 2, 0, 0x12A00, 0xD0000);
@@ -765,7 +766,7 @@ void Devil_UpdateAttack(struct EwramData_EntityData *entity)
         entity->timer = 0x16;
         entity->state = DEVIL_STATE_APPROACH;
         entity->subState = DEVIL_APPROACH_FLY_TO_POINT;
-        entity->ext.joint.pose = 1;
+        entity->ext.joint.pose = DEVIL_POSE_WINGS_DOWN;
         entity->ext.devil.speed = 0;
         if (entity->flipX)
             Devil_SetTargetX(entity, bg, -0x280000);
@@ -797,7 +798,7 @@ void Devil_UpdateHover(struct EwramData_EntityData *entity)
         entity->subState++;
         Anim_StartIndexed(entity, entity->animScriptIndex + 1, 0, 1);
         entity->timer = 0x16;
-        entity->ext.joint.pose = 1;
+        entity->ext.joint.pose = DEVIL_POSE_WINGS_DOWN;
         Devil_SaveParts(entity);
         DevilPart_Attach(entity, 1, 0, -0xA00, 0xA0000);
         DevilPart_Attach(entity, 2, 0, -0xA00, 0xD0000);
@@ -812,7 +813,7 @@ void Devil_UpdateHover(struct EwramData_EntityData *entity)
             break;
         entity->timer = 0x16;
         entity->subState++;
-        entity->ext.joint.pose = 2;
+        entity->ext.joint.pose = DEVIL_POSE_WINGS_UP;
         DevilPart_Attach(entity, 1, 0, 0xA00, 0xA0000);
         DevilPart_Attach(entity, 2, 0, 0xA00, 0xD0000);
         DevilPart_Attach(entity, 3, 2, 0x800, 0xB0000);
@@ -835,7 +836,7 @@ void Devil_UpdateHover(struct EwramData_EntityData *entity)
             break;
         entity->timer = 0x16;
         entity->subState = DEVIL_HOVER_SETTLE_DOWN;
-        entity->ext.joint.pose = 1;
+        entity->ext.joint.pose = DEVIL_POSE_WINGS_DOWN;
         Devil_RestoreParts(entity);
         DevilPart_Attach(entity, 1, 0, -0xA00, 0xA0000);
         DevilPart_Attach(entity, 2, 0, -0xA00, 0xD0000);

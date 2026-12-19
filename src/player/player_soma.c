@@ -2087,10 +2087,10 @@ static inline void SetAnim2(struct EwramData_EntityData *entity, u8 anim, s32 fl
  */
 void Soma_UpdateTransformationDash(struct EwramData_EntityData *entity)
 {
-    u8 *anims;
+    const u8 *anims;
 
     {
-        u8 **tbl = sSomaDashFormAnims;
+        const u8 *const *tbl = sSomaDashFormAnims;
         anims = tbl[entity->ext.player.transformForm];
     }
 

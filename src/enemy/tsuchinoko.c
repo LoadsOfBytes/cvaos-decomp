@@ -289,7 +289,7 @@ void Tsuchinoko_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
     {
         Enemy_DropRewards(entity);
         PlaySong(SE_ENEMY_DEATH_SOFT);
-        Anim_Start(entity, &sTsuchinokoHitAnimScript, 0, 0);
+        Anim_Start(entity, (struct AnimScript *)sTsuchinokoHitAnimScript, 0, 0);
         entity->palette = entity->basePalette;
         entity->timer = 0x3C;
         entity->state = TSUCHINOKO_STATE_DEATH;

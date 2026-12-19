@@ -114,7 +114,7 @@ extern const u8 sSkillCreakingSkullSegmentFrames[];
 extern const s16 sSkillCreakingSkullSegmentRadii[];
 extern const struct BlueSoulInfo sBlueSoulInfo[];
 extern const struct YellowSoulInfo sYellowSoulInfo[];
-extern u8 *sSomaDashFormAnims[];
+extern const u8 *const sSomaDashFormAnims[];
 extern void *sWeaponGfxTable[];
 extern void *sWeaponSpriteSheetTable[];
 extern u8 *sWeaponAttackAnims[];

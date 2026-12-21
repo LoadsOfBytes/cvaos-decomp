@@ -763,10 +763,6 @@ void SkillFishHeadUse(struct EwramData_EntityData *entity)
     EntityDelete(entity);
 }
 
-static inline u32 *Slot131CC(struct EwramData *e) { return &e->playerState.redSoulGfx; }
-
-static inline u8 *NbrActive(struct EwramData *e) { return &e->playerState.nbrActiveRedSoulEntities; }
-
 /* Gladiator red soul: a rolling boulder thrown from the caster; it bounces
  * off walls, slows down on the floor and crumbles (debris Effect_SpawnShared)
  * when it stops. */
@@ -784,25 +780,15 @@ void SkillGladiatorUse(struct EwramData_EntityData *entity)
         slot = ObjAffine_Alloc(0);
         if ((s16)slot < 0)
         {
-            gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
+            s16 index = entity->ext.redSoul.slot;
+
+            gEwramData->playerState.activeRedSoulEntities[index] = NULL;
             EntityDelete(entity);
             return;
         }
-        entity->affineIndex = slot;
+        entity->affineIndex = (u8)slot;
         entity->affine = 1;
-    {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(24);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        struct EwramData **ew;
-        {
-            u32 r = ObjGfx_LoadResource(gfx, 0x10000);
-            ew = &gEwramData;
-            *Slot131CC(*ew) = r;
-        }
-        ObjPalette_LoadRange(pal, 0, 1, 2);
-        Sprite_Attach(entity, oam, *Slot131CC(*ew), 2);
+        Skill_LoadGraphicsSet(entity, 0, 24);
         entity->animFrame = 0;
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
@@ -818,8 +804,7 @@ void SkillGladiatorUse(struct EwramData_EntityData *entity)
         HitBox_SetAttackRaw(entity, HITBOX(-16, -16, 32, 32));
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->state = GLADIATOR_SKILL_STATE_ROLL;
-        (*NbrActive(*ew))++;
-    }
+        gEwramData->playerState.nbrActiveRedSoulEntities++;
         PlaySong(0xC5);
     case GLADIATOR_SKILL_STATE_ROLL:
         result = Entity_Walk(entity, -entity->ext.skillGladiator.speed, sSkillGladiatorWalkProfile, 2);
@@ -878,15 +863,11 @@ void SkillGladiatorUse(struct EwramData_EntityData *entity)
     case GLADIATOR_SKILL_STATE_BURST:
         if (!(entity->timer & 3))
         {
-            s32 d, x, d2, y, half;
-            register u32 m asm("r6"); /* FAKEMATCH: mask register */
-            d = RandomNumberGenerator();
-            m = 0x1FFFFF;
-            d = (d & m) - 0x100000;
-            x = entity->posX.whole + d;
-            half = 0x100000;
-            d2 = (RandomNumberGenerator() & m) - half;
-            y = entity->posY.whole + d2;
+            s32 dx = (RandomNumberGenerator() & 0x1FFFFF) - 0x100000;
+            s32 x = entity->posX.whole + dx;
+            s32 dy = (RandomNumberGenerator() & 0x1FFFFF) - 0x100000;
+            s32 y = entity->posY.whole + dy;
+
             Effect_SpawnShared(x, y, 0, 7);
         }
         if (entity->timer == 0)

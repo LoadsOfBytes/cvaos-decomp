@@ -390,7 +390,7 @@ void BestiaryMenu_DrawEntry(struct EwramData_EntityData *page)
     s32 pal;
     s32 sx;
     s32 sy;
-    s32 y2;
+    s32 top;
 
     entry = &sEnemyData[page->ext.menuListU.cursor];
     num = page->ext.menuListU.cursor + 1;
@@ -411,7 +411,8 @@ void BestiaryMenu_DrawEntry(struct EwramData_EntityData *page)
 
     base = 0x15;
     x = base;
-    y = 4;
+    top = 4;
+    y = top;
     n = 0;
     for (i = 0; i <= 8; i++)
     {
@@ -427,9 +428,6 @@ void BestiaryMenu_DrawEntry(struct EwramData_EntityData *page)
             }
         }
     }
-    do /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
-        y2 = 6;
-    while (0);
     for (i = 0; i < n; i++)
     {
         HudMap_ClearTiles(x++, y, 1);
@@ -440,7 +438,7 @@ void BestiaryMenu_DrawEntry(struct EwramData_EntityData *page)
         }
     }
     x = base;
-    y = y2;
+    y = top + 2;
     n = 0;
     for (i = 0; i <= 8; i++)
     {

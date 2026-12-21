@@ -150,15 +150,19 @@ static inline s32 PackY(s32 value, u8 mask)
 void RollerVariant0_Update(struct EwramData_EntityData *entity)
 {
     s32 length, x, y, radius;
-    if (gEwramData->gameState.timeStopTimer != 0) {
+    if (gEwramData->gameState.timeStopTimer != 0)
+    {
         if (entity->state > ROLLER0_STATE_GROW)
             Player_QueueEntity(entity, 0);
         return;
     }
-    switch (entity->state) {
-    case ROLLER0_STATE_INIT: {
+    switch (entity->state)
+    {
+    case ROLLER0_STATE_INIT:
+    {
         s16 slot = ObjAffine_Alloc(1);
-        if (slot < 0) {
+        if (slot < 0)
+        {
             EntityDelete(entity);
             return;
         }
@@ -181,32 +185,38 @@ void RollerVariant0_Update(struct EwramData_EntityData *entity)
     case ROLLER0_STATE_GROW:
         entity->animFrame = 0;
         entity->ext.roller.scale += 0x400;
-        if (entity->ext.roller.scale > 0xFFFF) {
+        if (entity->ext.roller.scale > 0xFFFF)
+        {
             entity->animFrame = 2;
             entity->ext.roller.scale = 0x10000;
             entity->state = ROLLER0_STATE_ROLL;
         }
         break;
     case ROLLER0_STATE_ROLL:
-        if (!Roller_MoveOnTerrain(entity, 2)) {
+        if (!Roller_MoveOnTerrain(entity, 2))
+        {
             entity->state = ROLLER0_STATE_FALL;
             entity->accelY.whole = Q16(0.125);
         }
         break;
     case ROLLER0_STATE_FALL:
-        if (Roller_MoveOnTerrain(entity, 1)) {
+        if (Roller_MoveOnTerrain(entity, 1))
+        {
             if (entity->velY.whole > Q16(4))
                 entity->state = ROLLER0_STATE_BREAK;
-            else {
+            else
+            {
                 entity->state = ROLLER0_STATE_ROLL;
                 entity->velY.whole = 0;
                 entity->accelY.whole = 0;
             }
         }
         break;
-    case ROLLER0_STATE_BREAK: {
+    case ROLLER0_STATE_BREAK:
+    {
         struct BgLayerState *bg;
-        if (Entity_IsNearScreen(entity)) {
+        if (Entity_IsNearScreen(entity))
+        {
             Roller_SpawnDebris(entity);
             PlaySong(0xAC);
         }
@@ -229,29 +239,44 @@ void RollerVariant0_Update(struct EwramData_EntityData *entity)
     radius = entity->ext.roller.angle == 0 ? 10 : 12;
     x = Q16_TO_INT(length) * Cos(entity->ext.roller.angle);
     y = Q16_TO_INT(length) * Sin(entity->ext.roller.angle);
-    { s32 left = -radius;
-      length = radius << 16;
-      if (x < 0) left -= -x >> 16; else left += x >> 16;
-      { u16 packedX = left & 0xFF; left = packedX; }
-      { u8 mask = 0xFF;
-      length <<= 1;
-      { s32 sum = left + PackY(y, mask) + length; { s32 k = 0x14000000; asm("" :: "r"(k)); left = sum + k; } HitBox_SetBodyRaw(entity, left); } } } /* FAKEMATCH: k stays a pseudo (no combine/equiv fold), sum chain stays in r0 */
+    {
+        s32 left = -radius;
+        u16 packedX;
+        length = radius << 16;
+        if (x < 0)
+            left -= -x >> 16;
+        else
+            left += x >> 16;
+        packedX = left & 0xFF;
+        left = packedX;
+        {
+            u8 mask = 0xFF;
+            length <<= 1;
+            {
+                s32 sum = left + PackY(y, mask) + length;
+                {
+                    s32 k = 0x14000000;
+                    asm("" ::"r"(k));
+                    left = sum + k;
+                }
+                HitBox_SetBodyRaw(entity, left);
+            }
+        }
+    } /* FAKEMATCH: k stays a pseudo (no combine/equiv fold), sum chain stays in r0 */
     ObjAffine_Set(entity->ext.roller.angle, entity->ext.roller.scale, entity->ext.roller.scale,
-                entity->flipX, 0, entity->affineIndex);
+        entity->flipX, 0, entity->affineIndex);
 }
 
 /* Roller_WallLeftCorrection. */
 static inline s32 Roller_WallLeftCorrectionInline(struct EwramData_EntityData *entity, s16 x, s16 y)
 {
     u32 band;
-    s32 roomX;
-    s32 roomY;
-    struct BgLayerState *bg;
     s32 px = x;
+    s32 v;
+    struct BgLayerState *bg = &gEwramData->bgInfo[1];
+    s32 roomX = (px - (s16)bg->xPos.part16.integer) << 16;
+    s32 roomY = ((y - (s16)bg->yPos.part16.integer) << 16) + 0x40000;
 
-    bg = &gEwramData->bgInfo[1];
-    roomX = (px - (s16)bg->xPos.part16.integer) << 16;
-    roomY = ((y - (s16)bg->yPos.part16.integer) << 16) + 0x40000;
     if ((u32)(entity->posY.whole - roomY) > 0x7FFFF)
         return 0;
     band = entity->posX.whole - roomX + 0x180000;
@@ -260,10 +285,8 @@ static inline s32 Roller_WallLeftCorrectionInline(struct EwramData_EntityData *e
     if (band > 0x80000)
         return 0;
     entity->ext.roller.flags |= ROLLER_FLAG_LEFT_CONTACT;
-    {
-        s32 v = band;
-        return (v < 0) ? (s16)(-(-v >> 0x10)) : (s16)(v >> 0x10);
-    }
+    v = band;
+    return (v < 0) ? (s16)(-(-v >> 0x10)) : (s16)(v >> 0x10);
 }
 
 /**
@@ -282,14 +305,12 @@ static inline s32 Roller_WallRightCorrectionInline(struct EwramData_EntityData *
 {
     s32 dx;
     u32 band;
-    s32 roomX;
-    s32 roomY;
-    struct BgLayerState *bg;
     s32 px = x;
+    s32 v;
+    struct BgLayerState *bg = &gEwramData->bgInfo[1];
+    s32 roomX = (px - (s16)bg->xPos.part16.integer) << 16;
+    s32 roomY = ((y - (s16)bg->yPos.part16.integer) << 16) + 0x40000;
 
-    bg = &gEwramData->bgInfo[1];
-    roomX = (px - (s16)bg->xPos.part16.integer) << 16;
-    roomY = ((y - (s16)bg->yPos.part16.integer) << 16) + 0x40000;
     if ((u32)(entity->posY.whole - roomY) > 0x7FFFF)
         return 0;
     dx = entity->posX.whole - roomX;
@@ -299,10 +320,8 @@ static inline s32 Roller_WallRightCorrectionInline(struct EwramData_EntityData *
     if (band <= 0x27FFFF)
         return 0;
     entity->ext.roller.flags |= ROLLER_FLAG_PUSHED;
-    {
-        s32 v = dx - 0x180000;
-        return (v < 0) ? (s16)(-(-v >> 0x10)) : (s16)(v >> 0x10);
-    }
+    v = dx - 0x180000;
+    return (v < 0) ? (s16)(-(-v >> 0x10)) : (s16)(v >> 0x10);
 }
 
 /**
@@ -362,12 +381,11 @@ s16 Roller_MoveOnTerrainSolid(struct EwramData_EntityData *entity, s32 layer)
     if (hit << 16)
     {
         u32 h = (u16)hit;
+        s32 a;
         if (entity->velY.whole == 0)
             h = ((h << 16) + 0xFFF80000) >> 16; 
-        {
-             s32 a = ArcTan2(dir, h);
-            Angle_TurnTowards(&entity->ext.roller.angle, 0x400, a);
-        }
+        a = ArcTan2(dir, h);
+        Angle_TurnTowards(&entity->ext.roller.angle, 0x400, a);
     }
     return ground;
 }
@@ -496,7 +514,6 @@ void RollerVariant2_Update(struct EwramData_EntityData *entity)
 {
     s16 x;
     s16 y;
-    struct BgLayerState *bg;
     s32 speed;
 
     if (Entity_IsInActiveArea(entity) != 0)
@@ -535,7 +552,7 @@ void RollerVariant2_Update(struct EwramData_EntityData *entity)
             x -= 0x18;
         else
             x += 0x18;
-        { u32 tmp_ = RoomY(entity) << 16; y = (s32)tmp_ >> 16; }
+        y = (s32)(RoomY(entity) << 16) >> 16;
         if (Collision_GetGroundOffsetWide(x, y) && !Collision_IsPointSolid(x, y))
             entity->velX.whole = -entity->velX.whole / 2;
         EntityDampVelocityX(entity, 0x50);

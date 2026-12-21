@@ -579,6 +579,8 @@ void Bael_MoveAndRotate(struct EwramData_EntityData *entity,s32 mode)
     s32 options = 2;
     s32 collision;
     s32 sample;
+    s32 speed;
+    s32 adjusted;
     if (mode == 0)
         options = 6;
     collision = Entity_Walk(entity,entity->ext.wheel.speed,sBaelWalkProfile,options);
@@ -587,43 +589,41 @@ void Bael_MoveAndRotate(struct EwramData_EntityData *entity,s32 mode)
         sample = -24;
     if (Entity_IsOffsetOutsideRoom(entity,sample,0))
         entity->posX.whole = oldX;
+
+    if (collision & 0x40)
     {
-        s32 speed;
-        s32 adjusted;
-        if (collision & 0x40)
-        {
-            speed = entity->ext.wheel.speed;
-            if (speed > 0)
-                adjusted = speed - 0x666;
-            else
-                adjusted = speed + 0x666;
-            entity->ext.wheel.speed = adjusted;
-        }
-        else if (collision & 0x20)
-        {
-            speed = entity->ext.wheel.speed;
-            if (speed > 0)
-                adjusted = speed + 0x666;
-            else
-                adjusted = speed - 0x666;
-            entity->ext.wheel.speed = adjusted;
-        }
-        else if ((speed = entity->ext.wheel.speed) >= 0)
-        {
-            entity->ext.wheel.speed = speed - 0x20;
-            if (entity->ext.wheel.speed <= 0x6FFF)
-            {
-                adjusted = 0x7000;
-                entity->ext.wheel.speed = adjusted;
-            }
-        }
+        speed = entity->ext.wheel.speed;
+        if (speed > 0)
+            adjusted = speed - 0x666;
         else
+            adjusted = speed + 0x666;
+        entity->ext.wheel.speed = adjusted;
+    }
+    else if (collision & 0x20)
+    {
+        speed = entity->ext.wheel.speed;
+        if (speed > 0)
+            adjusted = speed + 0x666;
+        else
+            adjusted = speed - 0x666;
+        entity->ext.wheel.speed = adjusted;
+    }
+    else if ((speed = entity->ext.wheel.speed) >= 0)
+    {
+        entity->ext.wheel.speed = speed - 0x20;
+        if (entity->ext.wheel.speed <= 0x6FFF)
         {
-            entity->ext.wheel.speed = speed + 0x20;
-            if (entity->ext.wheel.speed > -0x7000)
-                entity->ext.wheel.speed = -0x7000;
+            adjusted = 0x7000;
+            entity->ext.wheel.speed = adjusted;
         }
     }
+    else
+    {
+        entity->ext.wheel.speed = speed + 0x20;
+        if (entity->ext.wheel.speed > -0x7000)
+            entity->ext.wheel.speed = -0x7000;
+    }
+
     entity->ext.wheel.angle += entity->ext.wheel.speed / 64;
     if (collision & 3)
     {

@@ -30,6 +30,7 @@
 #include "constants/songs.h"
 #include "constants/hit_flags.h"
 #include "constants/entity_states.h"
+#include "math_inline.h"
 
 void MinotaurAxe_DamagePlayerOnContact(struct EwramData_EntityData *);
 void Minotaur_DamagePlayerOnContact(struct EwramData_EntityData *);
@@ -114,8 +115,7 @@ static inline s32 FragmentHitsGround(struct EwramData_EntityData *entity)
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     s32 y;
     x += (s16)bg->xPos.part16.integer;
-    y = entity->posY.part16.integer;
-    y += (s16)bg->yPos.part16.integer;
+    y = entity->posY.part16.integer + (s16)bg->yPos.part16.integer;
     return Collision_GetGroundOffsetWide(x, y + 4);
 }
 void MinotaurAxePiece_Update(struct EwramData_EntityData *entity)
@@ -158,11 +158,7 @@ void Minotaur_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entity
     s32 damage = Player_CalculateAttackPower(hit[2]);
     damage = Hit_ResolveDamage(entity, attacker, hit, damage);
     entity->hitFlashTimer = 8;
-    {
-        u16 hp = entity->hp;
-        damage = (s16)damage;
-        entity->hp = hp - damage;
-    }
+    entity->hp = Hp_Subtract(entity->hp, damage);
     Entity_ShowDamage(entity, (s16)damage, 0);
     if ((s16)entity->hp < 100 && !(entity->ext.minotaur.flags & MINOTAUR_FLAG_AXE_IN_HAND))
         entity->ext.minotaur.flags &= ~MINOTAUR_FLAG_HAS_AXE;
@@ -300,17 +296,19 @@ void MinotaurAxeHitBox_Update(struct EwramData_EntityData *entity)
 /* Weapon carried by an enemy: follows the parent's animation, falls and breaks. */
 static inline const struct WeaponFrame *FindFrame(const struct WeaponFrame *frame, struct EwramData_EntityData *parent)
 {
+    u8 key;
+
     if (frame == NULL)
         return NULL;
+
+    key = parent->ext.minotaur.animStep;
+    while (frame->frame != -1)
     {
-        u8 key = parent->ext.minotaur.animStep;
-        while (frame->frame != -1)
-        {
-            if (key <= frame->frame)
-                return frame;
-            frame++;
-        }
+        if (key <= frame->frame)
+            return frame;
+        frame++;
     }
+
     return NULL;
 }
 
@@ -323,6 +321,8 @@ void MinotaurAxe_Update(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *parent = ENTITY_OWNER(entity);
     s16 offset[2];
     s32 angle;
+    s16 *ofs;
+    const struct WeaponFrame *found;
 
     if (entity->ext.minotaurAxe.dropped == 0)
     {
@@ -391,23 +391,21 @@ void MinotaurAxe_Update(struct EwramData_EntityData *entity)
             break;
         }
         entity->flipX = parent->flipX;
-        {
-            s16 *ofs = offset;
-            Sprite_GetPartCornerOffset(parent, 0, ofs);
-            entity->posX.part16.integer = parent->posX.part16.integer + offset[0];
-            entity->posY.part16.integer = ofs[1] + parent->posY.part16.integer;
-        }
-        {
-            const struct WeaponFrame *found = FindFrame(sMinotaurAxeFrames[parent->animScriptIndex], parent);
-            if (found == NULL)
-                break;
-            entity->ext.minotaurAxe.spin = found->angle;
-            if (entity->flipX)
-                entity->posX.part16.integer -= found->dx;
-            else
-                entity->posX.part16.integer += found->dx;
-            entity->posY.part16.integer += found->dy;
-        }
+
+        ofs = offset;
+        Sprite_GetPartCornerOffset(parent, 0, ofs);
+        entity->posX.part16.integer = parent->posX.part16.integer + offset[0];
+        entity->posY.part16.integer = ofs[1] + parent->posY.part16.integer;
+
+        found = FindFrame(sMinotaurAxeFrames[parent->animScriptIndex], parent);
+        if (found == NULL)
+            break;
+        entity->ext.minotaurAxe.spin = found->angle;
+        if (entity->flipX)
+            entity->posX.part16.integer -= found->dx;
+        else
+            entity->posX.part16.integer += found->dx;
+        entity->posY.part16.integer += found->dy;
         break;
     case MINOTAUR_AXE_STATE_THROW:
         PlaySong(0x86);

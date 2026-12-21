@@ -71,26 +71,36 @@ s32 EventSceneEnding_PlayTransformation(struct EwramData_EntityData *entity)
     case TRANSFORMATION_SETUP:
         if(entity->stage==0){entity->timer=4;entity->stage++;}
         gIwramData.dispCnt=0;
-        gDisplayRegisters.bgOfs[0].hOfs=0;gDisplayRegisters.bgOfs[0].vOfs=0;
-        gDisplayRegisters.bgOfs[1].hOfs=0;gDisplayRegisters.bgOfs[1].vOfs=0;
-        gDisplayRegisters.bgOfs[2].hOfs=0;gDisplayRegisters.bgOfs[2].vOfs=0;
-        gDisplayRegisters.bldCnt=255;gDisplayRegisters.bldY=16;
+        gDisplayRegisters.bgOfs[0].hOfs=0;
+        gDisplayRegisters.bgOfs[0].vOfs=0;
+        gDisplayRegisters.bgOfs[1].hOfs=0;
+        gDisplayRegisters.bgOfs[1].vOfs=0;
+        gDisplayRegisters.bgOfs[2].hOfs=0;
+        gDisplayRegisters.bgOfs[2].vOfs=0;
+        gDisplayRegisters.bldCnt=255;
+        gDisplayRegisters.bldY=16;
         SetBlendAlpha(0x1000);
-        gEwramData->gameModeCounter=0;gEwramData->gameModeTimer=0;
+        gEwramData->gameModeCounter=0;
+        gEwramData->gameModeTimer=0;
         if(--entity->timer==255){BgPalette_StopColorFade();ObjPalette_StopColorFade();entity->subState=TRANSFORMATION_LOAD_GRAPHICS;}
         break;
     case TRANSFORMATION_LOAD_GRAPHICS:
         gIwramData.dispCnt=0x1E01;
-        gDisplayRegisters.bgCnt[1]=0x1D09;gDisplayRegisters.bgCnt[2]=0x5E80;
-        Obj_SetBgLayer(22,1);Obj_SetBgLayer(6,2);Bg_SyncPriorities();
+        gDisplayRegisters.bgCnt[1]=0x1D09;
+        gDisplayRegisters.bgCnt[2]=0x5E80;
+        Obj_SetBgLayer(22,1);
+        Obj_SetBgLayer(6,2);
+        Bg_SyncPriorities();
         Gfx_CopyResource(sEventSceneEndingTransformationGfx,(void *)VRAM_BASE,0);
         Gfx_CopyResource(sSavePointBgResource,(void *)(VRAM_BASE + 0x8000),0);
         BgPalette_LoadRange(sEventSceneEndingTransformationPalette,0,16,0);
-        BgMap_Setup(1,&sEventSceneEndingBgMap,0,48);BgMap_Setup(2,&sEventSceneEndingTransformationBg2Map,0,0);
+        BgMap_Setup(1,&sEventSceneEndingBgMap,0,48);
+        BgMap_Setup(2,&sEventSceneEndingTransformationBg2Map,0,0);
         entity->subState=TRANSFORMATION_FADE_IN;
         break;
     case TRANSFORMATION_FADE_IN:
-        EventSceneEnding_UpdateTransformation(entity);EventSceneEnding_UploadFrame();
+        EventSceneEnding_UpdateTransformation(entity);
+        EventSceneEnding_UploadFrame();
         gDisplayRegisters.bldY=16-(gEwramData->gameModeTimer>>1);
         if(gDisplayRegisters.bldY)
         {if(entity->timer%8==0)gEwramData->gameModeTimer++;}
@@ -98,21 +108,27 @@ s32 EventSceneEnding_PlayTransformation(struct EwramData_EntityData *entity)
         entity->timer++;
         break;
     case TRANSFORMATION_RUN:
-        EventSceneEnding_UpdateTransformation(entity);EventSceneEnding_UploadFrame();
+        EventSceneEnding_UpdateTransformation(entity);
+        EventSceneEnding_UploadFrame();
         if(entity->ext.event30.phase==10)
         {if(gEwramData->gameModeTimer++>50){gEwramData->gameModeTimer=0;entity->subState=TRANSFORMATION_FADE_OUT;}}
         break;
     case TRANSFORMATION_FADE_OUT:
-        EventSceneEnding_UpdateTransformation(entity);EventSceneEnding_UploadFrame();
+        EventSceneEnding_UpdateTransformation(entity);
+        EventSceneEnding_UploadFrame();
         if(gEwramData->gameModeTimer++>128)
         {
-            BgPalette_StopColorFade();ObjPalette_StopColorFade();
-            BgPalette_StartColorFade(31,31,31,0x10000,0,64);ObjPalette_StartColorFade(31,31,31,0x10000,0,64);
-            gEwramData->gameModeTimer=0;entity->subState=TRANSFORMATION_CLEAR;
+            BgPalette_StopColorFade();
+            ObjPalette_StopColorFade();
+            BgPalette_StartColorFade(31,31,31,0x10000,0,64);
+            ObjPalette_StartColorFade(31,31,31,0x10000,0,64);
+            gEwramData->gameModeTimer=0;
+            entity->subState=TRANSFORMATION_CLEAR;
         }
         break;
     case TRANSFORMATION_CLEAR:
-        EventSceneEnding_UpdateTransformation(entity);EventSceneEnding_UploadFrame();
+        EventSceneEnding_UpdateTransformation(entity);
+        EventSceneEnding_UploadFrame();
         if(++gEwramData->gameModeTimer>64)
         {
             DMA_FILL_32(3,0,(void *)(BG_SCREEN_ADDR(29)),0x800);
@@ -154,9 +170,11 @@ struct EwramData_EntityData *EventSceneEnding_CreateEffectSprite(s32 affine)
             slot=ObjAffine_Alloc(1);
             if(slot<0)
             {
-                EntityDelete(entity);return 0;
+                EntityDelete(entity);
+                return 0;
             }
-            entity->affineIndex=slot;entity->affine=1;
+            entity->affineIndex=slot;
+            entity->affine=1;
             ObjAffine_Set(0x10000,entity->ext.event30Effect.scale,entity->ext.event30Effect.scale,0,0,entity->affineIndex);
         }
         entity->spriteLayer=17;
@@ -173,8 +191,11 @@ static inline void flashAt(s16 x,s16 y)
         if(!Entity_LoadGraphics(effect,sEventSceneEndingGfx,sEventSceneEndingPalette,0,sEventSceneEndingSpriteSheet))EntityDelete(effect);
         else
         {
-            effect->posX.part16.integer=x;effect->posY.part16.integer=y;effect->spriteLayer=0;
-            Anim_StartIndexed(effect,1,0,0);Anim_Update(effect);
+            effect->posX.part16.integer=x;
+            effect->posY.part16.integer=y;
+            effect->spriteLayer=0;
+            Anim_StartIndexed(effect,1,0,0);
+            Anim_Update(effect);
         }
     }
 }
@@ -190,8 +211,12 @@ void EventSceneEndingOrbitFragment_Update(struct EwramData_EntityData *entity)
     case 0:
         if(--entity->timer==255)
         {
-            entity->timer=stage;EVENT30_EFFECT_ANGLE(entity)=0x10000;entity->state++;
-            entity->stage=stage;entity->subState=stage;entity->hidden=0;
+            entity->timer=stage;
+            EVENT30_EFFECT_ANGLE(entity)=0x10000;
+            entity->state++;
+            entity->stage=stage;
+            entity->subState=stage;
+            entity->hidden=0;
             flashAt(entity->posX.part16.integer,entity->posY.part16.integer);
         }
         break;
@@ -200,7 +225,8 @@ void EventSceneEndingOrbitFragment_Update(struct EwramData_EntityData *entity)
         u32 angle=(u16)(entity->ext.event30Fragment.phase<<11);
         entity->velX.whole=(Cos(angle)>>8)<<10;
         entity->velY.whole=(Sin(angle)>>8)<<10;
-        entity->posX.whole+=entity->velX.whole;entity->posY.whole+=entity->velY.whole;
+        entity->posX.whole+=entity->velX.whole;
+        entity->posY.whole+=entity->velY.whole;
         if(++entity->timer>32)entity->spriteLayer=17;else entity->spriteLayer=3;
         if(entity->timer%2==0)
         {
@@ -258,8 +284,11 @@ void EventSceneEndingFloatingFragment_Update(struct EwramData_EntityData *entity
         entity->velY.whole+=entity->accelY.whole;
         if(--entity->timer==255)
         {
-            entity->state=stage+1;entity->stage=state;entity->subState=state;
-            entity->accelY.whole=state;entity->velY.whole=state;
+            entity->state=stage+1;
+            entity->stage=state;
+            entity->subState=state;
+            entity->accelY.whole=state;
+            entity->velY.whole=state;
         }
     }
     else if(state==ENDING_FRAGMENT_STATE_LEAVE)
@@ -269,7 +298,9 @@ void EventSceneEndingFloatingFragment_Update(struct EwramData_EntityData *entity
         entity->posY.whole+=entity->velY.whole;
         if(owner->attack&2)
         {
-            entity->state++;entity->stage=0;entity->subState=0;
+            entity->state++;
+            entity->stage=0;
+            entity->subState=0;
             entity->timer=RandomNumberGenerator()%32;
         }
     }
@@ -308,17 +339,25 @@ void EventSceneEnding_SpawnFloatingFragment(struct EwramData_EntityData *owner,s
     struct EwramData_EntityData *entity=EventSceneEnding_CreateEffectSprite(1);
     if(entity)
     {
+        u16 flags;
+
         entity->updateFunc=EventSceneEndingFloatingFragment_Update;
         ENTITY_PARENT_INDEX(entity)=ENTITY_INDEX(owner);
         entity->ext.event30Effect.scale=0x12000;
-        entity->posX.part16.integer=x;entity->posY.part16.integer=y;
-        entity->velX.whole=0;entity->velY.whole=Q16(0.25);
-        entity->accelX.whole=0;entity->accelY.whole=0x800;
-        entity->spriteLayer=17;entity->timer=20;entity->group=1;
+        entity->posX.part16.integer=x;
+        entity->posY.part16.integer=y;
+        entity->velX.whole=0;
+        entity->velY.whole=Q16(0.25);
+        entity->accelX.whole=0;
+        entity->accelY.whole=0x800;
+        entity->spriteLayer=17;
+        entity->timer=20;
+        entity->group=1;
         if(!alternate)entity->animFrame=RandomNumberGenerator()%5+9;
         else entity->animFrame=RandomNumberGenerator()%7+2;
         /* Start the drift angle at 0x8000. */
-        {u16 flags=0x8000; DRIFT_ANGLE(entity)=flags;}
+        flags = 0x8000;
+        DRIFT_ANGLE(entity)=flags;
     }
 }
 
@@ -384,8 +423,11 @@ static inline void flashAt2(s16 x,s16 y)
         if(!Entity_LoadGraphics(effect,sEventSceneEndingGfx,sEventSceneEndingPalette,0,sEventSceneEndingSpriteSheet))EntityDelete(effect);
         else
         {
-            effect->posX.part16.integer=x;effect->posY.part16.integer=y;effect->spriteLayer=0;
-            Anim_StartIndexed(effect,0,0,0);Anim_Update(effect);
+            effect->posX.part16.integer=x;
+            effect->posY.part16.integer=y;
+            effect->spriteLayer=0;
+            Anim_StartIndexed(effect,0,0,0);
+            Anim_Update(effect);
         }
     }
 }
@@ -411,7 +453,8 @@ void EventSceneEnding_SpawnSparkBurst(s16 x,s16 y)
             effect->accelY.whole/=8;
             effect->spriteLayer=3;
             effect->animFrame=frames.frame[RandomNumberGenerator()%3];
-            effect->group=128;effect->hidden=1;
+            effect->group=128;
+            effect->hidden=1;
             effect->timer=RandomNumberGenerator()%20+32;
         }
     }
@@ -426,8 +469,11 @@ static inline void flashAt3(s16 x,s16 y,s32 animation)
         if(!Entity_LoadGraphics(effect,sEventSceneEndingGfx,sEventSceneEndingPalette,0,sEventSceneEndingSpriteSheet))EntityDelete(effect);
         else
         {
-            effect->posX.part16.integer=x;effect->posY.part16.integer=y;effect->spriteLayer=0;
-            Anim_StartIndexed(effect,animation,0,0);Anim_Update(effect);
+            effect->posX.part16.integer=x;
+            effect->posY.part16.integer=y;
+            effect->spriteLayer=0;
+            Anim_StartIndexed(effect,animation,0,0);
+            Anim_Update(effect);
         }
     }
 }
@@ -455,7 +501,8 @@ void EventSceneEnding_SpawnSparkBurstSmall(s16 x,s16 y)
             effect->accelY.whole/=8;
             effect->spriteLayer=3;
             effect->animFrame=frames.frame[RandomNumberGenerator()%3];
-            effect->group=128;effect->hidden=1;
+            effect->group=128;
+            effect->hidden=1;
             effect->timer=RandomNumberGenerator()%8;
         }
     }
@@ -470,8 +517,11 @@ static inline void flashAt4(s16 x,s16 y,s32 animation)
         if(!Entity_LoadGraphics(effect,sEventSceneEndingGfx,sEventSceneEndingPalette,0,sEventSceneEndingSpriteSheet))EntityDelete(effect);
         else
         {
-            effect->posX.part16.integer=x;effect->posY.part16.integer=y;effect->spriteLayer=0;
-            Anim_StartIndexed(effect,animation,0,0);Anim_Update(effect);
+            effect->posX.part16.integer=x;
+            effect->posY.part16.integer=y;
+            effect->spriteLayer=0;
+            Anim_StartIndexed(effect,animation,0,0);
+            Anim_Update(effect);
         }
     }
 }
@@ -509,7 +559,8 @@ void EventSceneEndingEmitterA_Update(struct EwramData_EntityData *entity)
             flashAt4((s16)(positions[entity->stage].x+entity->posX.part16.integer),
                 (s16)(positions[entity->stage].y+entity->posY.part16.integer),RandomNumberGenerator()%4);
         }
-        entity->state=0;entity->stage++;
+        entity->state=0;
+        entity->stage++;
     }
     if(entity->stage==15)entity->deleteRequested=1;
 }
@@ -779,7 +830,8 @@ void EventSceneEnding_SpawnOrbitRing(struct EwramData_EntityData *owner,s16 x,s1
     struct EndingOrbitPoint *point;
     s32 index;
     memcpy(points,sEventSceneEndingOrbitPoints,sizeof(points));
-    index=0;point=points;
+    index=0;
+    point=points;
     do
     {
         struct EwramData_EntityData *effect=EventSceneEnding_CreateEffectSprite(1);
@@ -817,7 +869,8 @@ void EventSceneEnding_SpawnOrbitRing(struct EwramData_EntityData *owner,s16 x,s1
             effect->spriteLayer=17;
             effect->animFrame=RandomNumberGenerator()%3+10;
         }
-        point++;index++;
+        point++;
+        index++;
     }while(index<=19);
 }
 
@@ -906,6 +959,7 @@ void EventSceneEndingCenterEffect_Update(struct EwramData_EntityData *entity)
     s32 stage;
     u32 radius;
     s32 scale;
+    s32 dx;
     memcpy(offsets,sEventSceneEndingCenterEffectOffsets,sizeof(offsets));
     stage=entity->state;
     switch(stage)
@@ -932,7 +986,9 @@ void EventSceneEndingCenterEffect_Update(struct EwramData_EntityData *entity)
         if(entity->timer<20)entity->timer++;
         if(owner->ext.event30.timer==160)
         {entity->timer=0;entity->state++;break;}
-        { s32 dx=owner->ext.event30.jitterX; dx-=24; entity->posX.part16.integer=dx+owner->ext.event30.centerX+offsets[entity->timer]; }
+        dx = owner->ext.event30.jitterX;
+        dx-=24;
+        entity->posX.part16.integer=dx+owner->ext.event30.centerX+offsets[entity->timer];
         entity->posY.part16.integer=(owner->ext.event30.centerY-72)+owner->ext.event30.jitterY+(u8)(entity->timer/10);
         break;
     case 2:
@@ -1043,7 +1099,8 @@ void EventSceneEndingHalo_Update(struct EwramData_EntityData *entity)
         if(owner->ext.event30.timer==160)entity->animFrame=1;
         if(owner->ext.event30.timer==0) { entity->timer=stage;entity->state++; }
         else entity->timer--;
-        ATTACH_X(entity,owner); ATTACH_Y(entity,owner);
+        ATTACH_X(entity,owner);
+        ATTACH_Y(entity,owner);
         radius=owner->ext.event30.scale;
         scale=0x100;
         scale-=radius;
@@ -1053,7 +1110,8 @@ void EventSceneEndingHalo_Update(struct EwramData_EntityData *entity)
         ObjAffine_Set(EVENT30_EFFECT_ANGLE(entity),scale,scale,0,0,entity->affineIndex);
         break;
     case 1:
-        ATTACH_X(entity,owner); ATTACH_Y(entity,owner);
+        ATTACH_X(entity,owner);
+        ATTACH_Y(entity,owner);
         if(entity->ext.event30Effect.scale!=0x12000)entity->ext.event30Effect.scale-=0x400;
         if(++entity->timer==81)
         { entity->animFrame=stage;entity->state++;entity->stage=0;entity->subState=0; }
@@ -1079,8 +1137,10 @@ void EventSceneEndingHalo_Update(struct EwramData_EntityData *entity)
         ObjAffine_Set(EVENT30_EFFECT_ANGLE(entity),scale,scale,0,0,entity->affineIndex);
         if(entity->timer==104)
         {
-            entity->velX.whole=-Q16(4);entity->velY.whole=Q16(1);
-            entity->accelX.whole=-Q16(1);entity->accelY.whole=0x800;
+            entity->velX.whole=-Q16(4);
+            entity->velY.whole=Q16(1);
+            entity->accelX.whole=-Q16(1);
+            entity->accelY.whole=0x800;
             entity->ext.event30Effect.spin=0x400;
         }
         else entity->timer++;
@@ -1196,13 +1256,17 @@ void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity)
     case 0:
         if(entity->ext.event30.phaseInit==0)
         {
-            entity->ext.event30.centerX=184;entity->ext.event30.centerY=112;
-            entity->ext.event30.scale=176;entity->ext.event30.scaleY=176;entity->ext.event30.angle=0;
+            entity->ext.event30.centerX=184;
+            entity->ext.event30.centerY=112;
+            entity->ext.event30.scale=176;
+            entity->ext.event30.scaleY=176;
+            entity->ext.event30.angle=0;
             entity->posX.part16.integer=entity->ext.event30.centerX;
             entity->posY.part16.integer=entity->ext.event30.centerY;
             ObjPalette_LoadRange(sEventSceneEndingTransformationPalette,0,1,14);
             entity->basePalette=14;
-            entity->ext.event30.timer=16;entity->ext.event30.phaseInit++;
+            entity->ext.event30.timer=16;
+            entity->ext.event30.phaseInit++;
         }
         DRAW_ROWS(displacement);
         if(--entity->ext.event30.timer==-1)
@@ -1211,8 +1275,11 @@ void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity)
     case 2:
         if(entity->ext.event30.phaseInit==0)
         {
-            entity->ext.event30.timer=670;entity->ext.event30.phaseInit++;
-            EventSceneEnding_CreateCenterEffect(entity);EventSceneEnding_CreateHalo(entity);entity->timer=1;
+            entity->ext.event30.timer=670;
+            entity->ext.event30.phaseInit++;
+            EventSceneEnding_CreateCenterEffect(entity);
+            EventSceneEnding_CreateHalo(entity);
+            entity->timer=1;
         }
         if(entity->ext.event30.timer>255)
         {
@@ -1226,13 +1293,18 @@ void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity)
         }
         for(line=0;line<160;line++)
         {
-            src.texX=0x8000;src.texY=0x8000;
-            src.scrX=entity->ext.event30.centerX;src.scrY=entity->ext.event30.centerY-line;
+            src.texX=0x8000;
+            src.texY=0x8000;
+            src.scrX=entity->ext.event30.centerX;
+            src.scrY=entity->ext.event30.centerY-line;
             if(entity->ext.event30.timer&1)
             {src.scrX+=entity->ext.event30.jitterX;src.scrY+=entity->ext.event30.jitterY;}
             else {entity->ext.event30.jitterX=0;entity->ext.event30.jitterY=0;}
-            src.sx=entity->ext.event30.scale;src.sy=entity->ext.event30.scaleY;src.alpha=entity->ext.event30.angle<<8;
-            BgAffineSet(&src,out,1);out++;
+            src.sx=entity->ext.event30.scale;
+            src.sy=entity->ext.event30.scaleY;
+            src.alpha=entity->ext.event30.angle<<8;
+            BgAffineSet(&src,out,1);
+            out++;
         }
         if(entity->ext.event30.timer==510){EMIT_CENTER(2);}
         if(entity->ext.event30.timer==287){EMIT_CENTER(1);EMIT_CENTER(2);entity->timer=1;}
@@ -1267,8 +1339,10 @@ void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity)
     case 3:
         if(entity->ext.event30.phaseInit==0)
         {
-            entity->timer=0;EVENT30_PALETTE_TIMER(entity)=0;
-            EVENT30_PALETTE_STEP(entity)=0;entity->ext.event30.phaseInit++;
+            entity->timer=0;
+            EVENT30_PALETTE_TIMER(entity)=0;
+            EVENT30_PALETTE_STEP(entity)=0;
+            entity->ext.event30.phaseInit++;
         }
         DRAW_ROWS(0);
         if(entity->timer&1)
@@ -1284,38 +1358,53 @@ void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity)
         s32 regionLine;
         if(entity->ext.event30.phaseInit==0)
         {
-            EMIT_CENTER(4);FLASH(0,0x10000,255);EntityDeleteGroup(128);
-            entity->ext.event30.angle=0;entity->timer=0;
-            entity->enemyStatus.bytes[0]=5;entity->ext.event30.phaseInit++;
+            EMIT_CENTER(4);
+            FLASH(0,0x10000,255);
+            EntityDeleteGroup(128);
+            entity->ext.event30.angle=0;
+            entity->timer=0;
+            entity->enemyStatus.bytes[0]=5;
+            entity->ext.event30.phaseInit++;
         }
-        entity->ext.event30.jitterX=0;entity->ext.event30.jitterY=0;
+        entity->ext.event30.jitterX=0;
+        entity->ext.event30.jitterY=0;
         if((u8)(entity->ext.event30.angle-1)>229)
         {
-            dx=2-(RandomNumberGenerator()&3);dy=2-(RandomNumberGenerator()&3);
-            entity->ext.event30.jitterX=dx;entity->ext.event30.jitterY=dy;
+            dx=2-(RandomNumberGenerator()&3);
+            dy=2-(RandomNumberGenerator()&3);
+            entity->ext.event30.jitterX=dx;
+            entity->ext.event30.jitterY=dy;
         }
         for(line=0,regionLine=0;line<160;line++)
         {
-            src.texX=0x8000;src.texY=0x8000;src.scrX=entity->ext.event30.centerX;
+            src.texX=0x8000;
+            src.texY=0x8000;
+            src.scrX=entity->ext.event30.centerX;
             if(line>entity->ext.event30.centerY-84)
             {
-                displacement=0;regionLine++;
+                displacement=0;
+                regionLine++;
                 if(regionLine<80)
                 {
                     if(regionLine<entity->ext.event30.sweep)displacement=entity->ext.event30.sweep-regionLine;
-                    displacement*=3;src.scrX+=displacement;
+                    displacement*=3;
+                    src.scrX+=displacement;
                 }
                 else
                 {
                     if(160-regionLine<entity->ext.event30.sweep)
                     {s32 amount=entity->ext.event30.sweep-160;displacement=amount+regionLine;}
-                    displacement*=3;src.scrX-=displacement;
+                    displacement*=3;
+                    src.scrX-=displacement;
                 }
             }
             src.scrY=entity->ext.event30.centerY-line;
             if(entity->ext.event30.timer&1){src.scrX+=dx;src.scrY+=dy;}
-            src.sx=entity->ext.event30.scale;src.sy=entity->ext.event30.scaleY;src.alpha=entity->ext.event30.angle<<8;
-            BgAffineSet(&src,out,1);out++;
+            src.sx=entity->ext.event30.scale;
+            src.sy=entity->ext.event30.scaleY;
+            src.alpha=entity->ext.event30.angle<<8;
+            BgAffineSet(&src,out,1);
+            out++;
         }
         if((s16)(entity->ext.event30.timer%5)==0 && entity->ext.event30.centerX>120)entity->ext.event30.centerX--;
         if((s16)(entity->ext.event30.timer%10)==0 && entity->ext.event30.centerY>80)entity->ext.event30.centerY--;
@@ -1323,7 +1412,8 @@ void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity)
         if(entity->ext.event30.timer==158)
         {
             s32 slot;
-            FLASH(0,0x10000,64);EntityDeleteGroup(128);
+            FLASH(0,0x10000,64);
+            EntityDeleteGroup(128);
             for(slot=223;slot>=0;slot--)
             {
                 struct EwramData_EntityData *child=&gEwramData->entityData[slot];
@@ -1346,7 +1436,8 @@ void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity)
             if(entity->ext.event30.timer >= 72 && entity->ext.event30.timer <= 88)
             {
                 s32 x=(s16)(178-(RandomNumberGenerator()&15));
-                s32 y=(s16)(128-(RandomNumberGenerator()&15));EventSceneEnding_SpawnDriftFragment(x,y,1,0);
+                s32 y=(s16)(128-(RandomNumberGenerator()&15));
+                EventSceneEnding_SpawnDriftFragment(x,y,1,0);
             }
             if(entity->ext.event30.timer==96)
             {
@@ -1356,19 +1447,22 @@ void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity)
             if(entity->ext.event30.timer >= 112 && entity->ext.event30.timer <= 120)
             {
                 s32 x=(s16)(158-(RandomNumberGenerator()%16));
-                s32 y=(s16)(112-(RandomNumberGenerator()%8));EventSceneEnding_SpawnDriftFragment(x,y,1,0);
+                s32 y=(s16)(112-(RandomNumberGenerator()%8));
+                EventSceneEnding_SpawnDriftFragment(x,y,1,0);
             }
             if(entity->ext.event30.timer >= 128 && entity->ext.event30.timer <= 144 && (RandomNumberGenerator()&1)==0)
             {
                 s32 x=(s16)(72-(RandomNumberGenerator()&7));
-                s32 y=(s16)(78-(RandomNumberGenerator()&7));EventSceneEnding_SpawnDriftFragment(x,y,0,0);
+                s32 y=(s16)(78-(RandomNumberGenerator()&7));
+                EventSceneEnding_SpawnDriftFragment(x,y,0,0);
             }
             if((entity->ext.event30.timer&3)==0 && entity->ext.event30.timer>112 && entity->ext.event30.timer<152)
             {
                 s32 x,y;
                 EventSceneEnding_SpawnDriftFragment((s32)entity->ext.event30.timer/10-((RandomNumberGenerator()&15)-136),78-(RandomNumberGenerator()&15),0,0);
                 x=(s16)(120-(RandomNumberGenerator()&15)-entity->ext.event30.timer/10);
-                y=(s16)(98-(RandomNumberGenerator()&15));EventSceneEnding_SpawnDriftFragment(x,y,1,0);
+                y=(s16)(98-(RandomNumberGenerator()&15));
+                EventSceneEnding_SpawnDriftFragment(x,y,1,0);
             }
         }
         else
@@ -1379,14 +1473,19 @@ void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity)
                 if((u8)next>191)entity->ext.event30.angle=next;
                 else
                 {
-                    entity->ext.event30.sweep=0;entity->ext.event30.timer=0;entity->timer=0;entity->ext.event30.phase+=2;entity->attack|=2;
+                    entity->ext.event30.sweep=0;
+                    entity->ext.event30.timer=0;
+                    entity->timer=0;
+                    entity->ext.event30.phase+=2;
+                    entity->attack|=2;
                     break;
                 }
             }
             if(entity->ext.event30.scale+128<=16383)entity->ext.event30.scale+=128;else entity->ext.event30.scale=16384;
             if(entity->ext.event30.scaleY!=0)entity->ext.event30.scaleY-=4;
         }
-        entity->ext.event30.timer++;EventSceneEnding_StepPaletteTransition(entity);
+        entity->ext.event30.timer++;
+        EventSceneEnding_StepPaletteTransition(entity);
         break;
     }
     case 6:

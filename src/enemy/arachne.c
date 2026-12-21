@@ -183,7 +183,8 @@ void Arachne_UpdateWalk(struct EwramData_EntityData *entity)
         entity->flipX=Entity_IsTargetRight(entity);
         if(Target_IsInRect((s16)(entity->posX.part16.integer-80),(s16)(entity->posY.part16.integer-80),160,160) || Enemy_IsDamaged(entity))
         {
-            entity->subState=ARACHNE_WALK_FORWARD; entity->ext.arachne.gait=1;
+            entity->subState=ARACHNE_WALK_FORWARD;
+            entity->ext.arachne.gait=1;
             entity->ext.arachne.walkPhase=state;
             entity->ext.arachne.walkSpeed=state;
             entity->velX.whole=state;
@@ -341,7 +342,7 @@ void Arachne_UpdateAttack(struct EwramData_EntityData *entity)
             p->hit.flags |= HIT_NO_DAMAGE;
             p->posX.whole = x;
             p->posY.whole = y;
-            { u8 t = entity->attack; p->attack = t; }
+            p->attack = entity->attack;
             EntitySetVelocityFromAngle(p, entity->ext.arachne.attackAngle, 0x80000);
             RandomNumberGenerator();
             y = 3;
@@ -487,14 +488,15 @@ void Arachne_OnHit(struct EwramData_EntityData *entity,struct EwramData_EntityDa
     s32 power=Player_CalculateAttackPower(info[2]);
     struct EntityHit *attack=&attacker->hit;
     s32 damage=Hit_ResolveDamage(entity,attacker,info,power);
+    u16 hp;
     entity->hitFlashTimer=8;
-    {
-        u16 hp=entity->hp;
-        damage=(u32)damage<<16;
-        damage>>=16;
-        hp-=damage;
-        entity->hp=hp;
-    }
+
+    hp = entity->hp;
+    damage=(u32)damage<<16;
+    damage>>=16;
+    hp-=damage;
+    entity->hp=hp;
+
     Entity_ShowDamage(entity,damage,0);
     if((s16)entity->hp<=0)
     {
@@ -548,7 +550,8 @@ void ArachneLegs_Update(struct EwramData_EntityData *entity)
             case 0:
                 entity->animFrame=21;
                 entity->subState=0;
-                current=owner->ext.arachne.gait; entity->ext.arachne.gait=current;
+                current=owner->ext.arachne.gait;
+                entity->ext.arachne.gait=current;
                 break;
             case 1:
                 step=Q16_TO_INT(owner->ext.arachne.walkPhase);
@@ -562,7 +565,8 @@ void ArachneLegs_Update(struct EwramData_EntityData *entity)
                 }
                 else if(step<0) step+=36;
                 entity->animFrame=frames[step];
-                current=owner->ext.arachne.gait; entity->ext.arachne.gait=current;
+                current=owner->ext.arachne.gait;
+                entity->ext.arachne.gait=current;
                 break;
             case 2:
                 step=Q16_TO_INT(owner->ext.arachne.walkPhase);
@@ -576,7 +580,8 @@ void ArachneLegs_Update(struct EwramData_EntityData *entity)
                 }
                 if(step<0) step+=36;
                 entity->animFrame=frames[step];
-                current=owner->ext.arachne.gait; entity->ext.arachne.gait=current;
+                current=owner->ext.arachne.gait;
+                entity->ext.arachne.gait=current;
                 break;
             case 3:
                 step=Q16_TO_INT(owner->ext.arachne.walkPhase);
@@ -584,7 +589,8 @@ void ArachneLegs_Update(struct EwramData_EntityData *entity)
                 step-=(*index/2)*7;
                 if(step<0)step+=36;
                 entity->animFrame=frames[step];
-                current=owner->ext.arachne.gait; entity->ext.arachne.gait=current;
+                current=owner->ext.arachne.gait;
+                entity->ext.arachne.gait=current;
                 break;
             }
             index=&entity->ext.arachne.legIndex;
@@ -615,7 +621,8 @@ void Arachne_SpawnEffect(struct EwramData_EntityData *owner,s32 x,s32 y,s32 anim
     if(effect)
     {
         s32 graphics;
-        effect->posX.whole=x; effect->posY.whole=y;
+        effect->posX.whole=x;
+        effect->posY.whole=y;
         effect->flipX=owner->flipX;
         effect->spriteLayer=owner->spriteLayer;
         graphics=ObjGfx_Find(sArachneGfx);

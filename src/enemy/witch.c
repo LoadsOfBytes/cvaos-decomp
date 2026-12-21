@@ -541,7 +541,7 @@ enum {
  */
 s32 WitchSpell_MoveTowardStoredPoint(struct EwramData_EntityData *entity)
 {
-    struct BgLayerState *bg = (struct BgLayerState *)((u8 *)gEwramData + OFFSET_OF(struct EwramData, bgInfo[1]));
+    struct BgLayerState *bg = &gEwramData->bgInfo[1];
     s32 dx = entity->ext.witchSpell.targetX - (entity->posX.whole + bg->xPos.whole);
     s32 dy = entity->ext.witchSpell.targetY - (entity->posY.whole + bg->yPos.whole);
     if (dx > 0x40000) entity->accelX.whole = 0x1000;
@@ -583,7 +583,7 @@ void WitchOrbitParticle_Update(struct EwramData_EntityData *entity)
         entity->state++;
         /* fall through */
     case OBJ_STATE_ACTIVE:
-        bg = (struct BgLayerState *)((u8 *)gEwramData + OFFSET_OF(struct EwramData, bgInfo[1]));
+        bg = &gEwramData->bgInfo[1];
         entity->accelX.whole -= bg->xVel.whole;
         entity->accelY.whole -= bg->yVel.whole;
         radiusValue = entity->ext.witchOrbit.radius;
@@ -735,9 +735,7 @@ void WitchSpell_Update(struct EwramData_EntityData *entity)
             offset = 0x20;
             entity->ext.witchSpell.spin = -entity->ext.witchSpell.spin;
         }
-        {
-            entity->posX.part16.integer = Pos_AddOffset(&parent->posX.part16.integer, offset);
-        }
+        entity->posX.part16.integer = Pos_AddOffset(&parent->posX.part16.integer, offset);
         entity->posY.part16.integer = (u16)parent->posY.part16.integer - 0x10;
         PlaySong(0x12A);
         entity->state = WITCH_SPELL_STATE_GROW;
@@ -747,13 +745,12 @@ void WitchSpell_Update(struct EwramData_EntityData *entity)
         else
         {
             s32 targetX = Target_GetX(entity);
-            bg = (struct BgLayerState *)((u8 *)gEwramData + OFFSET_OF(struct EwramData, bgInfo[1]));
+            s32 targetY;
+            bg = &gEwramData->bgInfo[1];
             entity->ext.witchSpell.targetX = bg->xPos.whole + targetX;
-            {
-                s32 targetY = Target_GetY(entity);
-                bg = (struct BgLayerState *)((u8 *)gEwramData + OFFSET_OF(struct EwramData, bgInfo[1]));
-                entity->ext.witchSpell.targetY = bg->yPos.whole + targetY - 0x100000;
-            }
+            targetY = Target_GetY(entity);
+            bg = &gEwramData->bgInfo[1];
+            entity->ext.witchSpell.targetY = bg->yPos.whole + targetY - 0x100000;
             entity->ext.witchSpell.delay = 0x20;
             entity->state = WITCH_SPELL_STATE_STEER;
         }
@@ -782,27 +779,16 @@ void WitchSpell_Update(struct EwramData_EntityData *entity)
         child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, WitchSpellTrailParticle_Update);
         if (child != NULL)
         {
-            {
-                s32 offsetX = RandomSigned(0x20) << 16;
-                s32 x = entity->posX.whole;
-                x += offsetX;
-                child->posX.whole = x;
-            }
-            {
-                s32 offsetY = RandomSigned(0x20) << 16;
-                s32 y = entity->posY.whole;
-                y += offsetY;
-                child->posY.whole = y;
-            }
+            s32 speed;
+
+            child->posX.whole = entity->posX.whole + (RandomSigned(0x20) << 16);
+            child->posY.whole = entity->posY.whole + (RandomSigned(0x20) << 16);
             random = RandomSigned(0x8000);
             child->velX.whole = entity->velX.whole / 4 + random;
             random = RandomSigned(0x2000);
-            {
-                s32 speed = entity->velY.whole / 1024;
-                speed -= 0x14000;
-                random += speed;
-                child->velY.whole = random;
-            }
+            speed = (entity->velY.whole / 1024) - 0x14000;
+            random += speed;
+            child->velY.whole = random;
             child->accelX.whole = -child->velX.whole / 64;
             child->accelY.whole = -child->velY.whole / 64;
         }
@@ -915,12 +901,12 @@ void Witch_SpawnMovementParticle(struct EwramData_EntityData *entity)
     s32 random;
     if (child != NULL)
     {
+        s32 randomX;
+
         offset = 0x10;
         if (entity->flipX) offset = -offset;
-        {
-            s32 randomX = RandomSigned(4);
-            child->posX.part16.integer = Pos_AddOffset(&entity->posX.part16.integer, offset) + randomX;
-        }
+        randomX = RandomSigned(4);
+        child->posX.part16.integer = Pos_AddOffset(&entity->posX.part16.integer, offset) + randomX;
         child->posY.part16.integer = Pos_AddRandom(&entity->posY.part16.integer, RandomSigned(4) - 4);
         child->velX.whole = -entity->velX.whole / 2;
         random = RandomSigned(8);

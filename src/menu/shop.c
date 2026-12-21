@@ -306,18 +306,20 @@ void Shop_DrawList(struct GameState *owner, struct EwramData_EntityData *menu, s
             const struct ShopStockEntry *entry;
             s32 price;
             s32 y2;
+            u8 type;
+            u8 id;
 
             HudMap_PrintPaddedNumber(0xF, y, owner->shopRowQuantities[row], 1);
             entry = &sShopStock[ShopItemAt(list->items, row)];
-            {
-                u8 type = entry->type;
-                u8 id = entry->id;
-                y2 = y;
-                if (type != 0xFF)
-                    item = Item_GetInfo(type, id);
-                else
-                    item = Item_GetInfoByGlobalId(id);
-            }
+
+            type = entry->type;
+            id = entry->id;
+            y2 = y;
+            if (type != 0xFF)
+                item = Item_GetInfo(type, id);
+            else
+                item = Item_GetInfoByGlobalId(id);
+
             price = item->price;
             if (menu->state == SHOP_MENU_STATE_SELL)
                 price /= 2;
@@ -352,10 +354,8 @@ void Shop_DrawList(struct GameState *owner, struct EwramData_EntityData *menu, s
         SHOP_ENTRY_NAME(name, entry);
         Text12_ClearRegion();
         Text12_PrintTwoLineEntryAt(sItemDescriptionTextIds[name], 2);
-        {
-            const struct ShopStockEntry *entry = &sShopStock[ShopItemAt(list->items, row)];
-            MenuItemIcon_Show(0x1C, 0x90, entry->type, entry->id);
-        }
+        entry = &sShopStock[ShopItemAt(list->items, row)];
+        MenuItemIcon_Show(0x1C, 0x90, entry->type, entry->id);
         {
             const struct ShopStockEntry *entry = &sShopStock[ShopItemAt(list->items, row)];
             if (entry->type != ITEM_CATEGORY_CONSUMABLE)
@@ -483,6 +483,9 @@ void Shop_SellItem(struct GameState *owner, struct EwramData_EntityData *menu, s
     u8 kind = ((const struct ShopItemInfo *)Item_GetInfo(entry->type, entry->id))->type;
     const struct ShopItemInfo *item;
     s32 n;
+    u8 type;
+    u8 id;
+    const struct ShopStockEntry *e;
 
     switch (entry->type)
     {
@@ -521,19 +524,17 @@ void Shop_SellItem(struct GameState *owner, struct EwramData_EntityData *menu, s
         stats->itemInventory[entry->id] -= count;
         break;
     }
-    {
-        u8 type = entry->type;
-        u8 id = entry->id;
-        if (type != 0xFF)
-            item = Item_GetInfo(type, id);
-        else
-            item = Item_GetInfoByGlobalId(id);
-    }
+
+    type = entry->type;
+    id = entry->id;
+    if (type != 0xFF)
+        item = Item_GetInfo(type, id);
+    else
+        item = Item_GetInfoByGlobalId(id);
+
     stats->currentGold += item->price / 2 * count;
-    {
-        const struct ShopStockEntry *e = &sShopStock[index];
-        owner->shopRowQuantities[menu->ext.shopPage.cursor] = Inventory_GetOwnedCount(e->type, e->id) != 0;
-    }
+    e = &sShopStock[index];
+    owner->shopRowQuantities[menu->ext.shopPage.cursor] = Inventory_GetOwnedCount(e->type, e->id) != 0;
     Shop_BuildSellList(owner, menu, stats);
 }
 
@@ -546,6 +547,8 @@ void Shop_BuyItem(struct GameState *owner, struct EwramData_EntityData *menu, st
     const struct ShopStockEntry *entry = &sShopStock[index];
     s32 count = owner->shopRowQuantities[menu->ext.shopPage.cursor];
     s32 price;
+    u8 type;
+    u8 id;
 
     switch (entry->type)
     {
@@ -559,14 +562,14 @@ void Shop_BuyItem(struct GameState *owner, struct EwramData_EntityData *menu, st
         stats->itemInventory[entry->id] += count;
         break;
     }
-    {
-        u8 type = entry->type;
-        u8 id = entry->id;
-        if (type != 0xFF)
-            price = ((const struct ShopItemInfo *)Item_GetInfo(type, id))->price;
-        else
-            price = ((const struct ShopItemInfo *)Item_GetInfoByGlobalId(id))->price;
-    }
+
+    type = entry->type;
+    id = entry->id;
+    if (type != 0xFF)
+        price = ((const struct ShopItemInfo *)Item_GetInfo(type, id))->price;
+    else
+        price = ((const struct ShopItemInfo *)Item_GetInfoByGlobalId(id))->price;
+
     if (stats->equippedYellowSoul == 9)
         price = Div(price * 8, 10);
     stats->currentGold -= count * price;
@@ -584,15 +587,14 @@ s32 Shop_CanTrade(struct GameState *owner, struct EwramData_EntityData *menu, st
     s32 owned = Inventory_GetOwnedCount(entry->type, entry->id);
     const struct ShopItemInfo *item;
     u32 price;
+    u8 type = entry->type;
+    u8 id = entry->id;
 
-    {
-        u8 type = entry->type;
-        u8 id = entry->id;
-        if (type != 0xFF)
-            item = Item_GetInfo(type, id);
-        else
-            item = Item_GetInfoByGlobalId(id);
-    }
+    if (type != 0xFF)
+        item = Item_GetInfo(type, id);
+    else
+        item = Item_GetInfoByGlobalId(id);
+
     price = item->price;
     if (menu->state == SHOP_MENU_STATE_SELL)
     {

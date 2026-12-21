@@ -136,6 +136,9 @@ void WaiterSkeletonThrownTray_Update(struct EwramData_EntityData *entity)
     switch (entity->state) {
     case WAITER_SKELETON_THROWN_TRAY_STATE_INIT: {
         s16 slot;
+        u16 *origin;
+        u16 x;
+        u16 parentX;
         if (!Entity_LoadGraphics(entity, sWaiterSkeletonGfx, sSkeletonWaiterSkeletonPalette, 0, sWaiterSkeletonSpriteSheet))
             { EntityDelete(entity); return; }
         slot = ObjAffine_Alloc(1);
@@ -150,11 +153,13 @@ void WaiterSkeletonThrownTray_Update(struct EwramData_EntityData *entity)
         entity->accelX.part16.integer = 10;
         if (entity->flipX)
             entity->accelX.part16.integer = -entity->accelX.part16.integer;
-        { u16 *origin = &parent->posX.part16.integer;
-          u16 x = entity->accelX.part16.integer;
-          u16 parentX = *origin;
-          x += parentX;
-          entity->posX.part16.integer = x; }
+
+        origin = &parent->posX.part16.integer;
+        x = entity->accelX.part16.integer;
+        parentX = *origin;
+        x += parentX;
+        entity->posX.part16.integer = x;
+
         entity->posY.part16.integer = parent->posY.part16.integer - 16;
         if (parent->ext.waiterSkeleton.flags & WAITER_SKELETON_FLAG_TRAY_THROWN) {
             entity->hidden = 1;
@@ -170,13 +175,18 @@ void WaiterSkeletonThrownTray_Update(struct EwramData_EntityData *entity)
         }
         if (parent->animScriptIndex >= 2 && parent->animScriptIndex <= 6) {
             const struct PartOffset *point = &sWaiterSkeletonTrayOffsets[parent->animScriptIndex];
+            u16 *origin;
+            u16 x;
+            u16 parentX;
             Sprite_GetPartCornerOffset(parent, point->index, offset);
             entity->flipX = parent->flipX;
-            { u16 *origin = &parent->posX.part16.integer;
-          u16 x = offset[0];
-          u16 parentX = *origin;
-          x += parentX;
-          entity->posX.part16.integer = x; }
+
+            origin = &parent->posX.part16.integer;
+            x = offset[0];
+            parentX = *origin;
+            x += parentX;
+            entity->posX.part16.integer = x;
+
             entity->posY.part16.integer = offset[1] + parent->posY.part16.integer;
             if (entity->flipX)
                 entity->posX.part16.integer -= point->x;

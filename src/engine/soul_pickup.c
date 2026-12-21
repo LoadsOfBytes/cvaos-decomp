@@ -363,6 +363,8 @@ void Pickup_UpdateBouncing(struct EwramData_EntityData *e)
     s32 r;
     u16 y;
     struct BgLayerState *bg;
+    u16 *p;
+    struct BgLayerState *bg2;
 
     Hit_CheckWithPlayer(&res, e);
     EntityAccelerateAndMove(e, 0x40000);
@@ -395,11 +397,9 @@ void Pickup_UpdateBouncing(struct EwramData_EntityData *e)
             e->velX.whole = -e->velX.whole / 2;
         }
     }
-    {
-        u16 *p = &e->posX.part16.integer;
-        struct BgLayerState *bg2 = &gEwramData->bgInfo[1];
-        x = *p + bg2->xPos.part16.integer;
-    }
+    p = &e->posX.part16.integer;
+    bg2 = &gEwramData->bgInfo[1];
+    x = *p + bg2->xPos.part16.integer;
     if (e->velY.whole > 0)
     {
         r = Collision_GetPushUp((s16)x, (s16)y);

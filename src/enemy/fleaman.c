@@ -17,6 +17,8 @@
 #include "bg_and_collision.h"
 #include "obj_gfx.h"
 #include "data/graphics.h"
+#include "math_inline.h"
+#include "entity_position.h"
 
 u8 Fleaman_LoadGraphics(struct EwramData_EntityData *entity);
 
@@ -201,11 +203,9 @@ void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
         Anim_StartIndexed(entity, 0, 0, 1);
         entity->ext.fleaman.anim = 0;
         entity->animFlags |= ANIM_FLAG_PAUSED;
-        {
-            entity->velX.whole = Q16(0.5);
-            if (!entity->flipX)
-                entity->velX.whole = -entity->velX.whole;
-        }
+        entity->velX.whole = Q16(0.5);
+        if (!entity->flipX)
+            entity->velX.whole = -entity->velX.whole;
         st = entity->ext.fleaman.airborne;
         if (st != 1)
             st = 4;
@@ -338,18 +338,18 @@ void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
         ys = (s16)y;
         d = Collision_GetPushDown(xs, ys - 10);
         if (d)
-            { u32 t = (u16)entity->posY.part16.integer; entity->posY.part16.integer = d + t; }
+            entity->posY.part16.integer = Pos_Add(entity->posY.part16.integer, d);
         if (entity->velX.whole > 0)
         {
             d = Collision_GetPushLeft(xs + 8, ys - 8);
             if (d)
-                { u32 t = (u16)entity->posX.part16.integer; entity->posX.part16.integer = d + t; }
+                entity->posX.part16.integer = Pos_Add(entity->posX.part16.integer, d);
         }
         if (entity->velX.whole < 0)
         {
             d = Collision_GetPushRight((s16)x - 8, (s16)y - 8);
             if (d)
-                { u32 t = (u16)entity->posX.part16.integer; entity->posX.part16.integer = d + t; }
+                entity->posX.part16.integer = Pos_Add(entity->posX.part16.integer, d);
         }
         if (Collision_GetTileOnScreenWide((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer))
         {
@@ -418,11 +418,7 @@ void Fleaman_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
     s32 damage = Hit_ResolveDamageWide(entity, (struct EwramData_EntityData *)attacker, hit, (s16)Player_CalculateAttackPower(hit[2]));
 
     entity->hitFlashTimer = 8;
-    {
-        u16 hp = entity->hp;
-        damage = (s16)damage;
-        entity->hp = hp - damage;
-    }
+    entity->hp = Hp_Subtract(entity->hp, damage);
     Entity_ShowDamage(entity, (s16)damage, 0);
     if ((s16)entity->hp <= 0)
     {

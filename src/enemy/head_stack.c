@@ -73,6 +73,7 @@ static inline u8 LoadDebrisGraphics(struct EwramData_EntityData *e, const struct
 void HeadStackEffect_UpdateFallingPiece(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *bg;
+    s32 x;
 
     switch (entity->state)
     {
@@ -89,20 +90,19 @@ void HeadStackEffect_UpdateFallingPiece(struct EwramData_EntityData *entity)
         entity->state++;
     case 1:
         EntityAccelerateAndMove(entity, 0x80000);
+
+        x = (s16)entity->posX.part16.integer;
+        bg = &gEwramData->bgInfo[1];
+        if (Collision_IsPointSolid(x + (s16)bg->xPos.part16.integer,
+                entity->posY.part16.integer + (s16)bg->yPos.part16.integer)
+            && entity->timer != 0)
         {
-            s32 x = (s16)entity->posX.part16.integer;
-            bg = &gEwramData->bgInfo[1];
-            if (Collision_IsPointSolid(x + (s16)bg->xPos.part16.integer,
-                    entity->posY.part16.integer + (s16)bg->yPos.part16.integer)
-                && entity->timer != 0)
-            {
-                if (entity->timer == 0x40)
-                    entity->drawSkip = 1;
-                entity->timer--;
-            }
-            else
-                entity->deleteRequested = 1;
+            if (entity->timer == 0x40)
+                entity->drawSkip = 1;
+            entity->timer--;
         }
+        else
+            entity->deleteRequested = 1;
         break;
     }
     if (EntityIsOutsideScreen(entity, 1))
@@ -320,6 +320,8 @@ void HeadStackSegment_UpdateAttack(struct EwramData_EntityData *entity)
     s32 dx; /* also reused as the facing flag in state 4 */
     s32 offset;
     s32 i;
+    s32 t;
+    s32 px;
 
     switch (entity->subState)
     {
@@ -348,9 +350,7 @@ void HeadStackSegment_UpdateAttack(struct EwramData_EntityData *entity)
                 spawned->flipX = entity->flipX;
                 if (entity->flipX)
                     off = 4;
-                {
-                    spawned->posX.part16.integer = Pos_AddOffset(&entity->posX.part16.integer, off);
-                }
+                spawned->posX.part16.integer = Pos_AddOffset(&entity->posX.part16.integer, off);
                 spawned->posY.part16.integer = entity->posY.part16.integer - 10;
                 spawned->scrollWithBg = 1;
                 spawned->attack = entity->attack;
@@ -411,13 +411,13 @@ void HeadStackSegment_UpdateAttack(struct EwramData_EntityData *entity)
             entity->timer--;
             break;
         }
-        {
-            s32 t = Target_GetX(entity);
-            s32 px = entity->posX.whole;
-            dx = 1;
-            if (px > t)
-                dx = 0;
-        }
+
+        t = Target_GetX(entity);
+        px = entity->posX.whole;
+        dx = 1;
+        if (px > t)
+            dx = 0;
+
         if (entity->flipX != dx)
         {
             Anim_StartIndexed(entity, 2, 0, 0);
@@ -529,24 +529,23 @@ void HeadStackSegment_Settle(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
     u8 *slots = owner->ext.headStack.slots;
-    s32 y;
     u16 old;
+    s32 cur;
+    s32 y = HeadStack_GetSupportY(owner, slots, entity->ext.headStack.level);
 
-    y = HeadStack_GetSupportY(owner, slots, entity->ext.headStack.level);
     y -= 22;
     entity->posY.whole += entity->velY.whole;
     old = entity->posY.part16.integer;
-    {
-        s32 cur = entity->posY.part16.integer;
 
-        y <<= 16;
-        y >>= 16;
-        if (cur >= y)
-        {
-            entity->posY.part16.integer = Approach(y, old);
-            entity->velY.whole = 0x1000;
-        }
+    cur = entity->posY.part16.integer;
+    y <<= 16;
+    y >>= 16;
+    if (cur >= y)
+    {
+        entity->posY.part16.integer = Approach(y, old);
+        entity->velY.whole = 0x1000;
     }
+
     entity->velY.whole += 0x1000;
 }
 
@@ -650,44 +649,44 @@ void HeadStack_Create(struct EwramData_EntityData *entity, s32 type)
     goto test;
 body:
 
-        *slot = ENTITY_INDEX(child);
-        child->ext.headStack.level = i - 1;
-        ENTITY_OWNER(child) = entity;
-        child->ext.headStack.type = type;
-        {
-            register s32 off asm("r3") = type << 4; /* FAKEMATCH: pinned register */
-            const struct HeadStackGraphics *info = (const void *)(off + (u32)sHeadStackDebrisGraphics);
-            Entity_LoadGraphics(child, info->graphics, info->palette, 0, info->spriteSheet);
-        }
-        child->enemyId = entity->enemyId;
-        Enemy_ResetFromTemplate(child);
-        Anim_StartIndexed(child, 0, 0, 1);
-        Anim_Update(child);
-        {
-            struct Flags58 *ef = (void *)(ENTITY_RENDER_FLAGS_ADDRESS(entity));
-            u8 v = ef->flipX;
-            register struct Flags58 *cf asm("r4") = (void *)(ENTITY_RENDER_FLAGS_ADDRESS(child)); /* FAKEMATCH: pinned register */
-            cf->flipX = v;
-            ef->flipX ^= 1;
-        }
-        child->spriteLayer = 10;
-        child->posX.whole = entity->posX.whole;
-        child->posY.whole = entity->posY.whole;
-        entity->posY.whole -= 0x160000;
-        child->scrollWithBg = 1;
-        if (gEwramData->gameState.bestiaryPreview)
-        {
-            child->state = HEAD_STACK_SEGMENT_STATE_PREVIEW;
-        }
-        else
-        {
-            child->state = HEAD_STACK_SEGMENT_STATE_WAIT;
-            Hit_Enable(child, 8, Enemy_OnContact, HeadStackSegment_OnHit);
-            HitBox_SetAttackRaw(child, HITBOX(-14, -20, 28, 20));
-            HitBox_SetBodyRaw(child, HITBOX(-14, -20, 28, 20));
-        }
-        i++;
-        slot++;
+    *slot = ENTITY_INDEX(child);
+    child->ext.headStack.level = i - 1;
+    ENTITY_OWNER(child) = entity;
+    child->ext.headStack.type = type;
+    {
+        register s32 off asm("r3") = type << 4; /* FAKEMATCH: pinned register */
+        const struct HeadStackGraphics *info = (const void *)(off + (u32)sHeadStackDebrisGraphics);
+        Entity_LoadGraphics(child, info->graphics, info->palette, 0, info->spriteSheet);
+    }
+    child->enemyId = entity->enemyId;
+    Enemy_ResetFromTemplate(child);
+    Anim_StartIndexed(child, 0, 0, 1);
+    Anim_Update(child);
+    {
+        struct Flags58 *ef = (void *)(ENTITY_RENDER_FLAGS_ADDRESS(entity));
+        u8 v = ef->flipX;
+        register struct Flags58 *cf asm("r4") = (void *)(ENTITY_RENDER_FLAGS_ADDRESS(child)); /* FAKEMATCH: pinned register */
+        cf->flipX = v;
+        ef->flipX ^= 1;
+    }
+    child->spriteLayer = 10;
+    child->posX.whole = entity->posX.whole;
+    child->posY.whole = entity->posY.whole;
+    entity->posY.whole -= 0x160000;
+    child->scrollWithBg = 1;
+    if (gEwramData->gameState.bestiaryPreview)
+    {
+        child->state = HEAD_STACK_SEGMENT_STATE_PREVIEW;
+    }
+    else
+    {
+        child->state = HEAD_STACK_SEGMENT_STATE_WAIT;
+        Hit_Enable(child, 8, Enemy_OnContact, HeadStackSegment_OnHit);
+        HitBox_SetAttackRaw(child, HITBOX(-14, -20, 28, 20));
+        HitBox_SetBodyRaw(child, HITBOX(-14, -20, 28, 20));
+    }
+    i++;
+    slot++;
 test:
     if (i <= entity->spawnParam0)
     {

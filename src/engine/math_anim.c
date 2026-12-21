@@ -1556,17 +1556,17 @@ void Bg_SyncPriorities(void)
 {
     s16 i;
     u16 *control;
-    s32 tmp;
-    s32 tmp2;
+    s32 value;
+    s32 priority;
 
     control = &gDisplayRegisters.bgCnt[0];
 
     for (i = 0; i < 4; i++)
     {
         control[0] = control[0] & ~3;
-        tmp2 = Obj_GetBgPriority(i);
-        tmp = control[0];
-        control[0] = tmp | tmp2;
+        priority = Obj_GetBgPriority(i);
+        value = control[0];
+        control[0] = value | priority;
         control++;
     }
 }

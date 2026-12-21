@@ -145,10 +145,7 @@ void BlueCrow_UpdateMovement(struct EwramData_EntityData *entity)
                         entity->velX.whole = -ABS(entity->velX.whole);
                         entity->accelX.whole = -ABS(entity->accelX.whole);
                     }
-                    {
-                        s32 duration = entity->velY.whole / entity->accelY.whole;
-                        entity->timer = ABS(duration) * 2;
-                    }
+                    entity->timer = ABS(entity->velY.whole / entity->accelY.whole) * 2;
                     entity->stage++;
                 case 1:
                     Entity_FaceTarget(entity);
@@ -442,10 +439,7 @@ void RedCrow_UpdateMovement(struct EwramData_EntityData *entity)
                         entity->velX.whole = -entity->velX.whole;
                         entity->accelX.whole = -entity->accelX.whole;
                     }
-                    {
-                        s32 duration = entity->velY.whole / entity->accelY.whole;
-                        entity->timer = ABS(duration) * 2;
-                    }
+                    entity->timer = ABS(entity->velY.whole / entity->accelY.whole) * 2;
                     entity->stage++;
                     PlaySong(0x8B);
                 case 1:

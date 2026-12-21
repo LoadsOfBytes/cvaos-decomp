@@ -507,14 +507,13 @@ s32 ButtonConfigMenu_Update(struct EwramData_EntityData *page)
             choices = page->ext.buttonConfigPage.choices;
             if (f)
             {
+                u8 *c;
+
                 PlaySong(SE_MENU_CONFIRM);
                 i = 0;
-                {
-                    u8 *c = choices;
-                    const u8 *t = sButtonConfigDefaultChoices;
-                    for (; i <= 3; i++)
-                        c[i] = *(u8 *)((u32)i + (u32)t);
-                }
+                c = choices;
+                for (; i <= 3; i++)
+                    c[i] = sButtonConfigDefaultChoices[i];
             }
         }
     }

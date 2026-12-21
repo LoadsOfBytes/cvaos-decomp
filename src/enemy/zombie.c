@@ -60,6 +60,7 @@ enum {
 void EnemyZombieUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
+    u8 previous;
     if (entity->state != ZOMBIE_STATE_SPAWNER)
     {
         if (entity->state != ZOMBIE_STATE_FRAGMENT_DEATH && Entity_IsNearScreen(entity))
@@ -125,11 +126,9 @@ void EnemyZombieUpdate(struct EwramData_EntityData *entity)
         }
         return;
     }
-    {
-        u8 previous = entity->animFrame;
-        Anim_Update(entity);
-        if (previous != entity->animFrame) Entity_UpdateBoxes(entity);
-    }
+    previous = entity->animFrame;
+    Anim_Update(entity);
+    if (previous != entity->animFrame) Entity_UpdateBoxes(entity);
     if (entity->state == ZOMBIE_STATE_EMERGING_WALKING_SINKING && (entity->subState == ZOMBIE_WALK_EMERGE || entity->subState == ZOMBIE_WALK_SINK))
         entity->hit.flags |= HIT_NO_ATTACK;
     else
@@ -141,6 +140,7 @@ void EnemyZombieUpdate(struct EwramData_EntityData *entity)
 void EnemyZombieCreate(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *background = &gEwramData->bgInfo[1];
+    s32 previousY;
     if (entity->spawnParam1 != 0)
     {
         entity->state = ZOMBIE_STATE_SPAWNER;
@@ -169,24 +169,23 @@ void EnemyZombieCreate(struct EwramData_EntityData *entity)
     else
         Hit_Enable(entity, 8, Zombie_DamagePlayerOnContact, Zombie_OnHit);
     Entity_UpdateBoxes(entity);
+
+    previousY = entity->posY.whole;
+    Entity_SnapToGround(entity);
+    entity->state = ZOMBIE_STATE_EMERGING_WALKING_SINKING;
+    entity->flipX = Entity_IsTargetRight(entity);
+    if (Collision_IsSlopeTile((s16)(background->xPos.part16.integer + entity->posX.part16.integer),
+                     (s16)(background->yPos.part16.integer + entity->posY.part16.integer)))
     {
-        s32 previousY = entity->posY.whole;
-        Entity_SnapToGround(entity);
-        entity->state = ZOMBIE_STATE_EMERGING_WALKING_SINKING;
-        entity->flipX = Entity_IsTargetRight(entity);
-        if (Collision_IsSlopeTile((s16)(background->xPos.part16.integer + entity->posX.part16.integer),
-                         (s16)(background->yPos.part16.integer + entity->posY.part16.integer)))
-        {
-            entity->state = ZOMBIE_STATE_FRAGMENT_DEATH;
-            entity->timer = 1;
-            entity->hp = 0;
-        }
-        if (entity->posY.whole <= previousY - 0x80000)
-        {
-            entity->state = ZOMBIE_STATE_FRAGMENT_DEATH;
-            entity->timer = 1;
-            entity->hp = 0;
-        }
+        entity->state = ZOMBIE_STATE_FRAGMENT_DEATH;
+        entity->timer = 1;
+        entity->hp = 0;
+    }
+    if (entity->posY.whole <= previousY - 0x80000)
+    {
+        entity->state = ZOMBIE_STATE_FRAGMENT_DEATH;
+        entity->timer = 1;
+        entity->hp = 0;
     }
 }
 
@@ -229,6 +228,8 @@ void Zombie_UpdateEmergingWalkingSinking(struct EwramData_EntityData *entity)
     {
 
         s32 previousX, previousY, impact;
+        s32 tile;
+        s32 hit;
         if (entity->animTimer == 0) WalkVelocity(entity);
         EntityDampVelocityX(entity, 4);
         previousX = entity->posX.whole;
@@ -238,8 +239,8 @@ void Zombie_UpdateEmergingWalkingSinking(struct EwramData_EntityData *entity)
             BeginSinking(entity, previousX, previousY, 0);
             break;
         }
-        {
-        s32 tile = Collision_IsSlopeTile((s16)(background->xPos.part16.integer + entity->posX.part16.integer),
+
+        tile = Collision_IsSlopeTile((s16)(background->xPos.part16.integer + entity->posX.part16.integer),
                              (s16)(background->yPos.part16.integer + entity->posY.part16.integer));
         if (tile)
         {
@@ -251,7 +252,7 @@ void Zombie_UpdateEmergingWalkingSinking(struct EwramData_EntityData *entity)
             BeginSinking(entity, previousX, previousY, tile);
             break;
         }
-        }
+
         if (entity->animStep == 0)
         {
             if (entity->ext.zombie.debrisSpawned == 0)
@@ -287,14 +288,13 @@ void Zombie_UpdateEmergingWalkingSinking(struct EwramData_EntityData *entity)
             entity->ext.zombie.debrisSpawned = 0;
             entity->ext.zombie.spriteSpawned = 0;
         }
-        {
-            s32 hit;
-            if (entity->flipX)
-                hit = Target_IsInRect((s16)entity->posX.part16.integer, (s16)(entity->posY.part16.integer - 32), 80, 64);
-            else
-                hit = Target_IsInRect((s16)(entity->posX.part16.integer - 80), (s16)(entity->posY.part16.integer - 32), 80, 64);
-            if (!hit) break;
-        }
+
+        if (entity->flipX)
+            hit = Target_IsInRect((s16)entity->posX.part16.integer, (s16)(entity->posY.part16.integer - 32), 80, 64);
+        else
+            hit = Target_IsInRect((s16)(entity->posX.part16.integer - 80), (s16)(entity->posY.part16.integer - 32), 80, 64);
+        if (!hit) break;
+
         if (!(entity->ext.zombie.timer & 1)) entity->animTimer++;
         break;
     }
@@ -371,16 +371,19 @@ static inline s32 Offset(s32 value, s32 delta)
 void Zombie_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
     s32 damage = Player_CalculateAttackPower(hit[2]);
+    u16 hp;
     damage = Hit_ResolveDamage(entity, attacker, hit, damage);
     entity->hitFlashTimer = 8;
-    {
-        u16 hp = entity->hp;
-        damage = (s16)damage;
-        entity->hp = hp - damage;
-    }
+    hp = entity->hp;
+    damage = (s16)damage;
+    entity->hp = hp - damage;
     Entity_ShowDamage(entity, damage, 0);
     if ((s16)entity->hp <= 0)
     {
+        s32 x;
+        s32 y;
+        s32 r;
+
         Enemy_DropRewards(entity);
         PlaySong(SE_ENEMY_DEATH_SOFT);
         Anim_StartIndexed(entity, 3, 0, 0);
@@ -388,20 +391,17 @@ void Zombie_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
         entity->timer = 0x28;
         entity->state = ZOMBIE_STATE_FRAGMENT_DEATH;
         entity->subState = 0;
-        {
-            s32 x = (RandomNumberGenerator() & 0x7FFFF) - 0x40000;
-            s32 y;
-            s32 r;
-            r = RandomNumberGenerator() & 0x3FFFF;
-            x += entity->posX.whole;
-            y = Offset(r, -0x1A0000) + entity->posY.whole;
-            Zombie_SpawnPiece(entity, x, y);
-            x = (RandomNumberGenerator() & 0x7FFFF) - 0x40000;
-            r = RandomNumberGenerator() & 0x3FFFF;
-            x += entity->posX.whole;
-            y = Offset(r, -0x1A0000) + entity->posY.whole;
-            Zombie_SpawnPiece(entity, x, y);
-        }
+
+        x = (RandomNumberGenerator() & 0x7FFFF) - 0x40000;
+        r = RandomNumberGenerator() & 0x3FFFF;
+        x += entity->posX.whole;
+        y = Offset(r, -0x1A0000) + entity->posY.whole;
+        Zombie_SpawnPiece(entity, x, y);
+        x = (RandomNumberGenerator() & 0x7FFFF) - 0x40000;
+        r = RandomNumberGenerator() & 0x3FFFF;
+        x += entity->posX.whole;
+        y = Offset(r, -0x1A0000) + entity->posY.whole;
+        Zombie_SpawnPiece(entity, x, y);
     }
 }
 

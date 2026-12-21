@@ -248,19 +248,20 @@ void NumberIndicator_DrawCentered(struct EwramData_EntityData *entity)
     {
         u8 *entries;
         u8 *output;
+        u8 *base;
         savedX = entity->posX.whole;
         i = 0;
         entries = entity->ext.numberGlyphs.slots;
         output = &entity->animFrame;
+
+        base = entries;
+        for (; i < 11; i++)
         {
-            u8 *base = entries;
-            for (; i < 11; i++)
-            {
-                u8 *entry = &base[i % 4 + ((i >> 2) + 2) * 4];
-                if (*entry != 12)
-                    entity->posX.whole -= 0x28000;
-            }
+            u8 *entry = &base[i % 4 + ((i >> 2) + 2) * 4];
+            if (*entry != 12)
+                entity->posX.whole -= 0x28000;
         }
+
         for (i = 0; i < 11; i++)
         {
             u8 *entry = &entries[i % 4 + ((i >> 2) + 2) * 4];

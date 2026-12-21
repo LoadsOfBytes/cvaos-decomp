@@ -134,7 +134,7 @@ void BossDefeatEffect_Update(struct EwramData_EntityData *entity)
                         sweepY=entity->timer<<15;
                         sweepY-=0xC0000;
                         particle->posY.whole=positionY+sweepY;
-                        { particle->velY.whole=RandomSigned(0x4000)+0x4000; }
+                        particle->velY.whole=RandomSigned(0x4000)+0x4000;
                         particle->accelY.whole-=Q16(0.125);
                         if((entity->timer & 7)==0)
                             PlaySong(0x77);
@@ -470,6 +470,7 @@ void BossRecoveryPickup_Update(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *camera=&gEwramData->bgInfo[1];
     struct HitResult result;
+    s32 collision;
     switch(entity->state)
     {
         case BOSS_RECOVERY_PICKUP_STATE_DELAY:
@@ -557,7 +558,8 @@ void BossRecoveryPickup_Update(struct EwramData_EntityData *entity)
                     entity->posY.whole+=Sin(entity->ext.bossPickup.phase/4)/4;
                 }
             }
-            { s32 collision=Hit_CheckWithPlayer(&result,entity);
+
+            collision = Hit_CheckWithPlayer(&result,entity);
             collision=(u32)collision<<16;
             collision=(u32)collision>>16;
             collision=(u8)(collision & 1); if(collision)
@@ -565,7 +567,6 @@ void BossRecoveryPickup_Update(struct EwramData_EntityData *entity)
                 entity->state=BOSS_RECOVERY_PICKUP_STATE_COLLECT;
                 PlaySong(0xF8);
                 entity->hidden=1;
-            }
             }
             break;
         case BOSS_RECOVERY_PICKUP_STATE_COLLECT:
@@ -625,6 +626,7 @@ void BossRecoveryPickup_Spawn(u16 x,u16 y,s32 event,s32 delay,s32 special)
     if(entity)
     {
         u16 sprite=ObjAffine_Alloc(1);
+        s32 graphics;
         if((s16)sprite<0)
         {
             EntityDelete(entity);
@@ -633,10 +635,8 @@ void BossRecoveryPickup_Spawn(u16 x,u16 y,s32 event,s32 delay,s32 special)
         entity->affineIndex=sprite;
         entity->affine=1;
         entity->doubleSize=1;
-        {
-            s32 graphics=ObjGfx_Find(sCommonObjectGfx);
-            Sprite_Attach(entity,sCommonObjectSpriteSheet,graphics,7);
-        }
+        graphics = ObjGfx_Find(sCommonObjectGfx);
+        Sprite_Attach(entity,sCommonObjectSpriteSheet,graphics,7);
         entity->drawFunc=BossRecoveryPickup_Draw;
         entity->animFrame=0x7C;
         entity->spriteLayer=10;

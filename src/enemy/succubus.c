@@ -20,6 +20,7 @@
 #include "effects.h"
 #include "player_soma.h"
 #include "entity_hit.h"
+#include "math_inline.h"
 
 void Succubus_UpdateWalk(struct EwramData_EntityData *entity);
 void Succubus_UpdateAttack(struct EwramData_EntityData *entity);
@@ -421,16 +422,16 @@ void Succubus_UpdateAttack(struct EwramData_EntityData *entity)
             entity->ext.succubus.drainTimer = 0;
             if (++entity->ext.succubus.drainCount <= 4)
             {
-                {
-                    struct PlayerContactDamage effect;
-                    effect.attack = entity->attack;
-                    effect.attributes = 1;
-                    effect.unused = 0;
-                    effect.reaction = 0;
-                    effect.sourceX = entity->posX.whole;
-                    effect.sourceY = entity->posY.whole;
-                    Player_ApplyContactDamage(&effect);
-                }
+                struct PlayerContactDamage effect;
+
+                effect.attack = entity->attack;
+                effect.attributes = 1;
+                effect.unused = 0;
+                effect.reaction = 0;
+                effect.sourceX = entity->posX.whole;
+                effect.sourceY = entity->posY.whole;
+                Player_ApplyContactDamage(&effect);
+
                 PlaySong(0x7B);
                 if (entity->flipX)
                     dx = 0x10000;
@@ -496,11 +497,7 @@ void Succubus_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entity
     damage = Hit_ResolveDamage(entity, attacker, hit, damage);
     entity->hitFlashTimer = 8;
     entity->ext.succubus.provoked = 1;
-    {
-        u16 hp = entity->hp;
-        damage = (s16)damage;
-        entity->hp = hp - damage;
-    }
+    entity->hp = Hp_Subtract(entity->hp, damage);
     Entity_ShowDamage(entity, (s16)damage, 0);
     if ((s8)entity->ext.succubus.intro != 0)
     {

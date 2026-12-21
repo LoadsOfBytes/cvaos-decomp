@@ -95,9 +95,7 @@ void MenuPageTitle_Update(struct EwramData_EntityData *entity)
             if (entity->timer == 0)
             {
                 entity->palette = 14;
-                {
-                    entity->affineIndex = MENU_TITLE_AFFINE_SLOT(entity);
-                }
+                entity->affineIndex = MENU_TITLE_AFFINE_SLOT(entity);
                 entity->affine = 1;
             }
             if (entity->timer < 16)
@@ -543,7 +541,7 @@ s32 SoulMenu_Update(struct EwramData_EntityData *entity)
     s32 result = 0;
     u16 repeated = gEwramData->inputData.repeatedInput;
     u16 pressed = gEwramData->inputData.newInput;
-    u8 tmp;
+    u8 position;
 
     switch (entity->subState)
     {
@@ -558,17 +556,19 @@ s32 SoulMenu_Update(struct EwramData_EntityData *entity)
         case SOUL_MENU_CATEGORY:
             if (pressed & KEY_A)
             {
+                u8 *saved;
+
                 PlaySong(SE_MENU_SELECT);
                 entity->subState++;
-                tmp = entity->ext.menuPage.cursor;
+                position = entity->ext.menuPage.cursor;
                 entity->ext.menuPage.cursor = entity->ext.menuPage.category;
-                entity->ext.menuPage.category = tmp;
-                {
-                    u8 *saved = &MENU_SAVED_TOP(entity);
-                    tmp = entity->ext.menuPage.top;
-                    entity->ext.menuPage.top = *saved;
-                    *saved = tmp;
-                }
+                entity->ext.menuPage.category = position;
+
+                saved = &MENU_SAVED_TOP(entity);
+                position = entity->ext.menuPage.top;
+                entity->ext.menuPage.top = *saved;
+                *saved = position;
+
                 SoulMenu_CountList(entity, entity->ext.menuPage.category);
                 SoulMenu_ShowSelection(entity);
                 SoulMenu_DrawSelectedSoulValue((struct SoulMenu *)entity);
@@ -611,6 +611,8 @@ s32 SoulMenu_Update(struct EwramData_EntityData *entity)
         case SOUL_MENU_LIST:
             if (pressed & (KEY_A | KEY_B))
             {
+                u8 *saved;
+
                 if (pressed & KEY_A)
                 {
                     PlaySong(SE_MENU_CONFIRM);
@@ -623,15 +625,15 @@ s32 SoulMenu_Update(struct EwramData_EntityData *entity)
                 }
                 entity->subState--;
                 entity->ext.menuPage.count = 3;
-                tmp = entity->ext.menuPage.cursor;
+                position = entity->ext.menuPage.cursor;
                 entity->ext.menuPage.cursor = entity->ext.menuPage.category;
-                entity->ext.menuPage.category = tmp;
-                {
-                    u8 *saved = &MENU_SAVED_TOP(entity);
-                    tmp = entity->ext.menuPage.top;
-                    entity->ext.menuPage.top = *saved;
-                    *saved = tmp;
-                }
+                entity->ext.menuPage.category = position;
+
+                saved = &MENU_SAVED_TOP(entity);
+                position = entity->ext.menuPage.top;
+                entity->ext.menuPage.top = *saved;
+                *saved = position;
+
                 SoulMenu_DrawEquippedNames((struct SoulMenu *)entity);
                 SoulMenu_DrawEquippedSoulValue((struct SoulMenu *)entity);
                 SoulMenu_PrintEquippedName(entity);
@@ -850,7 +852,6 @@ void SoulMenu_DrawCategoryIcon(struct EwramData_EntityData *entity)
  */
 void SoulMenu_DrawEquippedNames(struct SoulMenu *menu)
 {
-    struct PlayerStatus *equip;
     s32 i;
     s32 text;
     u16 pal;
@@ -859,15 +860,16 @@ void SoulMenu_DrawEquippedNames(struct SoulMenu *menu)
     u16 y;
     u16 *dst;
     s32 j;
-    s32 col;
-    s32 row;
     u32 mask;
+    struct PlayerStatus *equip = &gEwramData->playerStatus;
+    s32 col = 6;
+    s32 row = 3;
 
-    equip = &gEwramData->playerStatus;
-    col = 6;
-    row = 3;
     for (i = 0; i < 3; i++)
     {
+        s32 colOff;
+        s32 rowOff;
+
         text = 0x34F;
         switch (i)
         {
@@ -896,11 +898,9 @@ void SoulMenu_DrawEquippedNames(struct SoulMenu *menu)
         if (odd)
             Text8_SetPixelCursor(0x80, y);
         Text8_Print(Text_GetLocalizedEntry(text), 0);
-        {
-            s32 colOff = col << 1;
-            s32 rowOff = ((i * 2 + row) << 6) + BG_MAP_VRAM;
-            dst = (u16 *)(colOff + rowOff);
-        }
+        colOff = col << 1;
+        rowOff = ((i * 2 + row) << 6) + BG_MAP_VRAM;
+        dst = (u16 *)(colOff + rowOff);
         if (menu->cursor != i)
             pal = 0x3000;
         mask = 0xFFF;
@@ -1240,14 +1240,11 @@ static inline void FillRow(u16 *dst, s32 tile)
  */
 void SoulMenu_DrawEquippedSoulValue(struct SoulMenu *menu)
 {
-    struct PlayerStatus *equip;
-    s32 value;
-    s32 skip;
     s32 row;
+    struct PlayerStatus *equip = &gEwramData->playerStatus;
+    s32 value = 0;
+    s32 skip = 0;
 
-    equip = &gEwramData->playerStatus;
-    value = 0;
-    skip = 0;
     HudMap_ClearTiles(1, 0x10, 4);
     HudMap_ClearTiles(1, 0x11, 4);
     HudMap_ClearTiles(1, 0x12, 4);
@@ -1270,19 +1267,21 @@ void SoulMenu_DrawEquippedSoulValue(struct SoulMenu *menu)
             skip = 1;
         else
         {
+            u16 *dst;
+            s32 tile;
+            s32 i;
+
             value = sBlueSoulInfo[equip->equippedBlueSoul].mpPerSecond;
             row = sBlueSoulInfo[equip->equippedBlueSoul].activationFlags >> 1;
             FillRow((u16 *)(BG_SCREEN_ADDR(28) + 0x442), 0x33BB);
+
+            dst = (u16 *)(BG_SCREEN_ADDR(28) + 0x482);
+            tile = row * 16 + 0x33CB;
+            for (i = 0; i < 4; i++)
             {
-                u16 *dst = (u16 *)(BG_SCREEN_ADDR(28) + 0x482);
-                s32 tile = row * 16 + 0x33CB;
-                s32 i;
-                for (i = 0; i < 4; i++)
-                {
-                    *dst = tile;
-                    dst++;
-                    tile++;
-                }
+                *dst = tile;
+                dst++;
+                tile++;
             }
         }
         break;
@@ -1297,13 +1296,12 @@ void SoulMenu_DrawEquippedSoulValue(struct SoulMenu *menu)
  */
 void SoulMenu_DrawSelectedSoulValue(struct SoulMenu *menu)
 {
-    s32 value;
     s32 i;
     s32 row;
     u16 *dst;
     s32 tile;
+    s32 value = 0;
 
-    value = 0;
     HudMap_ClearTiles(1, 0x10, 4);
     HudMap_ClearTiles(1, 0x11, 4);
     HudMap_ClearTiles(1, 0x12, 4);
@@ -1322,16 +1320,14 @@ void SoulMenu_DrawSelectedSoulValue(struct SoulMenu *menu)
         value = sBlueSoulInfo[menu->selected].mpPerSecond;
         row = sBlueSoulInfo[menu->selected].activationFlags >> 1;
         FillRow((u16 *)(BG_SCREEN_ADDR(28) + 0x442), 0x33BB);
+
+        dst = (u16 *)(BG_SCREEN_ADDR(28) + 0x482);
+        tile = row * 16 + 0x33CB;
+        for (i = 0; i < 4; i++)
         {
-            u16 *dst = (u16 *)(BG_SCREEN_ADDR(28) + 0x482);
-            s32 tile = row * 16 + 0x33CB;
-            s32 i;
-            for (i = 0; i < 4; i++)
-            {
-                *dst = tile;
-                dst++;
-                tile++;
-            }
+            *dst = tile;
+            dst++;
+            tile++;
         }
         break;
     }
@@ -1372,15 +1368,18 @@ void SoulMenu_DrawStatPreview(struct SoulMenu *menu)
         diff = stats[i] - old[i];
         if (diff == 0)
         {
-            kind = 0; color = 3;
+            kind = 0;
+            color = 3;
         }
         else if (diff > 0)
         {
-            kind = 1; color = 9;
+            kind = 1;
+            color = 9;
         }
         else
         {
-            kind = 2; color = 8;
+            kind = 2;
+            color = 8;
         }
         value = stats[i];
         if (value > 1000)

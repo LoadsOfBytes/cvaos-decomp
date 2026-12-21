@@ -85,6 +85,8 @@ void KickerSkeleton_UpdateKick(struct EwramData_EntityData *entity)
     s32 y;
     s32 timer;
     struct EwramData_EntityData *particle;
+    s32 speed;
+    s32 value;
     switch (entity->subState)
     {
     case KICKER_SKELETON_KICK_START:
@@ -138,12 +140,12 @@ void KickerSkeleton_UpdateKick(struct EwramData_EntityData *entity)
         break;
     case KICKER_SKELETON_KICK_BRAKE:
         flags = Entity_Walk(entity, entity->ext.kickerSkeleton.speed, sKickerSkeletonWalkProfile, 0);
-        {
-            s32 speed = entity->ext.kickerSkeleton.speed;
-            s32 value = 31;
-            value *= speed;
-            entity->ext.kickerSkeleton.speed = __divsi3(value, 32);
-        }
+
+        speed = entity->ext.kickerSkeleton.speed;
+        value = 31;
+        value *= speed;
+        entity->ext.kickerSkeleton.speed = __divsi3(value, 32);
+
         if (entity->ext.kickerSkeleton.speed <= 0x7FFF)
         {
             Anim_StartIndexed(entity, 0, 0, 1);
@@ -279,12 +281,9 @@ void KickerSkeleton_OnHit(struct EwramData_EntityData *entity, struct EwramData_
     if (Enemy_TakeDamage(entity, (s32)attacker, hit))
     {
         Enemy_DropRewards(entity);
-        {
-
-            entity->ext.kickerSkeleton.hitSide = 1;
-            if (entity->posX.whole < attacker->posX.whole)
-                entity->ext.kickerSkeleton.hitSide = -entity->ext.kickerSkeleton.hitSide;
-        }
+        entity->ext.kickerSkeleton.hitSide = 1;
+        if (entity->posX.whole < attacker->posX.whole)
+            entity->ext.kickerSkeleton.hitSide = -entity->ext.kickerSkeleton.hitSide;
         entity->palette = entity->basePalette;
         entity->state = KICKER_SKELETON_STATE_DEATH;
         entity->stage = 0;

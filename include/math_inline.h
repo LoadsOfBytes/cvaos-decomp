@@ -45,4 +45,10 @@ static inline s32 RandomOffset(s32 range)
     return RandomNumberGenerator() % range - range / 2;
 }
 
+/* HP left after taking `damage`. */
+static inline s32 Hp_Subtract(u16 hp, s16 damage)
+{
+    return hp - damage;
+}
+
 #endif // MATH_INLINE_H

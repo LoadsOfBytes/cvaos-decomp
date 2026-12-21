@@ -97,6 +97,7 @@ enum {
 void EnemyManticoreUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult results[3]; /* only results[0] is written; the original reserved 48 bytes */
+    u8 previous;
 
     if (entity->state != MANTICORE_STATE_FRAGMENT_DEATH && Entity_IsNearScreen(entity))
         Player_TrackEntity(entity);
@@ -128,12 +129,12 @@ void EnemyManticoreUpdate(struct EwramData_EntityData *entity)
         Anim_Update(entity);
         return;
     }
-    {
-        u8 previous = entity->animFrame;
-        Anim_Update(entity);
-        if (previous != entity->animFrame)
-            Entity_UpdateBoxes(entity);
-    }
+
+    previous = entity->animFrame;
+    Anim_Update(entity);
+    if (previous != entity->animFrame)
+        Entity_UpdateBoxes(entity);
+
     if (entity->state != MANTICORE_STATE_FRAGMENT_DEATH)
     {
         Hit_CheckWithPlayer(results, entity);

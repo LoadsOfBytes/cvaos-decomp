@@ -187,6 +187,7 @@ void Effect_SpawnPlayerOutwardParticle(u8 frame, u8 palette)
     struct EwramData *ew = gEwramData;
     struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, EntityUpdateNothing);
     s32 graphics, angle, vy;
+    struct PlayerState *player;
 
     if (entity == NULL)
         return;
@@ -197,11 +198,9 @@ void Effect_SpawnPlayerOutwardParticle(u8 frame, u8 palette)
     entity->animFrame = frame;
     entity->spriteLayer = 3;
     entity->ext.particleTimed.lifetime = 0x14;
-    {
-        struct PlayerState *player = &gEwramData->playerState;
-        entity->posX.whole = player->player->posX.whole;
-        entity->posY.whole = player->player->posY.whole - 0x60000;
-    }
+    player = &gEwramData->playerState;
+    entity->posX.whole = player->player->posX.whole;
+    entity->posY.whole = player->player->posY.whole - 0x60000;
     angle = (RandomNumberGenerator() & 0xFF) << 8;
     entity->velX.whole = Cos(angle) * 24 / 16;
     vy = Sin(angle) * 24 / 16;
@@ -220,6 +219,7 @@ void Effect_SpawnPlayerInwardParticle(u8 palette)
     struct EwramData *ew = gEwramData;
     struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, EntityUpdateNothing);
     s32 graphics, angle, c, s, vx, vy;
+    struct PlayerState *player;
 
     if (entity == NULL)
         return;
@@ -235,11 +235,9 @@ void Effect_SpawnPlayerInwardParticle(u8 palette)
     angle = (RandomNumberGenerator() & 0xFF) << 8;
     c = Cos(angle);
     s = Sin(angle);
-    {
-        struct PlayerState *player = &gEwramData->playerState;
-        entity->posX.whole = player->player->posX.whole + c * 48;
-        entity->posY.whole = player->player->posY.whole + s * 48 - 0x100000;
-    }
+    player = &gEwramData->playerState;
+    entity->posX.whole = player->player->posX.whole + c * 48;
+    entity->posY.whole = player->player->posY.whole + s * 48 - 0x100000;
     vx = -(c * 20) / 16;
     entity->velX.whole = vx;
     vy = -(s * 20) / 16;
@@ -334,11 +332,9 @@ struct EwramData_EntityData *Effect_CreatePlayerFlash(s32 kind)
     entity->ext.playerFlash.duration = info[1];
     if (kind == 0)
     {
-        {
-            u16 matrix = ObjAffine_Alloc(1);
+        u16 matrix = ObjAffine_Alloc(1);
 
-            entity->affineIndex = matrix;
-        }
+        entity->affineIndex = matrix;
         entity->affine = 1;
         PlaySong(SE_SOUL_ACQUIRED);
     }
@@ -416,6 +412,8 @@ void Afterimage_Update(struct EwramData_EntityData *entity)
     struct TrailSample *history = (struct TrailSample *)entity->ext.afterimage.history.ptr;
     s32 i;
     struct BgLayerState *bg;
+    s32 offset;
+    struct TrailSample *sample;
     if (!owner || !owner->updateFunc || ((entity->ext.afterimage.flags & AFTERIMAGE_FLAG_END_WITH_OWNER) && (s16)owner->hp <= 0))
         entity->state = AFTERIMAGE_STATE_END;
     switch (entity->state)
@@ -470,11 +468,13 @@ void Afterimage_Update(struct EwramData_EntityData *entity)
     entity->flipX = history[entity->subState].flip;
     if (entity->ext.afterimage.flags & AFTERIMAGE_FLAG_FLIP)
         entity->flipX ^= 1;
-    {
-        s32 offset = entity->subState * 8; struct TrailSample *sample; offset += (u32)history; sample = (struct TrailSample *)offset;
-        bg = &gEwramData->bgInfo[1];
-        entity->posX.part16.integer = sample->x - bg->xPos.part16.integer;
-    }
+
+    offset = entity->subState * 8;
+    offset += (u32)history;
+    sample = (struct TrailSample *)offset;
+    bg = &gEwramData->bgInfo[1];
+    entity->posX.part16.integer = sample->x - bg->xPos.part16.integer;
+
     entity->posY.part16.integer = history[entity->subState].y - bg->yPos.part16.integer;
 }
 

@@ -337,12 +337,10 @@ void Mudman_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
     s32 power = Player_CalculateAttackPower(hit[2]);
     struct EntityHit *attackerHit = &attacker->hit;
     s16 damage = Hit_ResolveDamage(entity, attacker, hit, power);
+    s32 hp;
     entity->hitFlashTimer = 8;
-    {
-        s32 hp = entity->hp;
-
-        entity->hp = hp - damage;
-    }
+    hp = entity->hp;
+    entity->hp = hp - damage;
     Entity_ShowDamage(entity, damage, 0);
     if ((s16)entity->hp <= 0)
     {

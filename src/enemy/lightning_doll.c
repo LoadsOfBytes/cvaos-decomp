@@ -21,6 +21,7 @@
 #include "bg_and_collision.h"
 #include "music.h"
 #include "constants/songs.h"
+#include "math_inline.h"
 
 s32 LightningDoll_LoadGraphics(struct EwramData_EntityData *entity);
 void LightningDoll_ResetActive(struct EwramData_EntityData *entity);
@@ -343,9 +344,7 @@ void LightningDoll_UpdateActive(struct EwramData_EntityData *entity)
 void LightningDoll_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 *data)
 {
     s32 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)hit, data, Player_CalculateAttackPower(data[2]));
-    u16 hp = entity->hp;
-    damage = (s16)damage;
-    entity->hp = hp - damage;
+    entity->hp = Hp_Subtract(entity->hp, damage);
     Entity_ShowDamage(entity, (s16)damage, 0);
     entity->hitFlashTimer = 8;
     if ((s16)entity->hp <= 0)

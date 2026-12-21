@@ -1346,6 +1346,7 @@ void BaloreEmitter_Update(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *piece;
     s32 scale;
     s32 v;
+    s32 eighth;
 
     if (entity->state != BALORE_EMITTER_STATE_INIT)
     {
@@ -1427,10 +1428,8 @@ void BaloreEmitter_Update(struct EwramData_EntityData *entity)
     v = entity->ext.baloreEmitter.size;
     if (v > 0x1000000)
         v = 0x1000000;
-    {
-        s32 eighth = v / 8;
-        scale = eighth / 32;
-    }
+    eighth = v / 8;
+    scale = eighth / 32;
     v = Cos(entity->ext.baloreEmitter.angle) << 5;
     entity->ext.baloreEmitter.stepX = v;
     BALORE_EMITTER_STEP_Y(entity) = Sin(entity->ext.baloreEmitter.angle) << 5;
@@ -1697,18 +1696,19 @@ s32 Balore_UpdateDeath(struct EwramData_EntityData *entity)
             entity->ext.balore.scale -= 0x100;
         if (entity->timer)
         {
+            u8 pal;
+
             entity->timer--;
+
+            pal = entity->basePalette;
+            b = 7 - entity->timer / 16;
+            idx = pal - 10;
+            if (gEwramData->gameState.sharedObjPaletteVariants[idx] != b)
             {
-                u8 pal = entity->basePalette;
-                b = 7 - entity->timer / 16;
-                idx = pal - 10;
-                if (gEwramData->gameState.sharedObjPaletteVariants[idx] != b)
-                {
-                    gEwramData->gameState.sharedObjPaletteVariants[idx] = b;
-                    ObjPalette_LoadRange((u8 *)gEwramData->gameState.sharedObjPaletteSources[idx], b, 1, pal);
-                }
-                break;
+                gEwramData->gameState.sharedObjPaletteVariants[idx] = b;
+                ObjPalette_LoadRange((u8 *)gEwramData->gameState.sharedObjPaletteSources[idx], b, 1, pal);
             }
+            break;
         }
         entity->ext.balore.flags |= BALORE_FLAG_DYING;
         entity->subState = BALORE_DEATH_FALL;

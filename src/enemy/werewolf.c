@@ -21,6 +21,7 @@
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "math_inline.h"
 
 void Werewolf_UpdateWalk(struct EwramData_EntityData *);
 void Werewolf_UpdateAttack(struct EwramData_EntityData *);
@@ -131,8 +132,8 @@ void Werewolf_UpdateWalk(struct EwramData_EntityData *entity)
         if (flags & 4)
         {
             if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x50),
-                            (s16)(entity->posY.part16.integer - 0x50), 0xA0, 0xA0)
-                || Enemy_IsDamaged(entity))
+                    (s16)(entity->posY.part16.integer - 0x50), 0xA0, 0xA0) ||
+                Enemy_IsDamaged(entity))
             {
                 entity->subState = WEREWOLF_WALK_APPROACH;
                 Anim_StartIndexed(entity, 1, 0, 1);
@@ -155,10 +156,10 @@ void Werewolf_UpdateWalk(struct EwramData_EntityData *entity)
             else
                 entity->velX.whole = 0;
             flags = Entity_MoveWithCollision(entity, 0x20000, -0x200000, 0x80000, 0xA);
-        if (flags & 4)
+            if (flags & 4)
             {
                 if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x3C),
-                                (s16)(entity->posY.part16.integer - 0x28), 0x78, 0x50))
+                        (s16)(entity->posY.part16.integer - 0x28), 0x78, 0x50))
                 {
                     entity->state = WEREWOLF_STATE_ATTACK;
                     entity->subState = 0;
@@ -392,11 +393,7 @@ void Werewolf_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entity
     struct EntityHit *hit = &attacker->hit;
     damage = Hit_ResolveDamage(entity, attacker, hitData, damage);
     entity->hitFlashTimer = 8;
-    {
-        u16 hp = entity->hp;
-        damage = (s16)damage;
-        entity->hp = hp - damage;
-    }
+    entity->hp = Hp_Subtract(entity->hp, damage);
     Entity_ShowDamage(entity, (s16)damage, 0);
     if ((s16)entity->hp <= 0)
     {

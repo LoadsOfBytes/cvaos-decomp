@@ -18,6 +18,7 @@
 #include "damage_numbers.h"
 #include "entity_hit.h"
 #include "entity_motion.h"
+#include "math_inline.h"
 
 void Ectoplasm_UpdateFloat(struct EwramData_EntityData *);
 void Ectoplasm_UpdatePreview(struct EwramData_EntityData *);
@@ -139,14 +140,12 @@ void Ectoplasm_UpdateFloat(struct EwramData_EntityData *entity)
         if (!entity->ext.ectoplasm.retarget)
         {
             entity->ext.ectoplasm.retarget = 1;
-            { s32 r = RandomNumberGenerator() % 0x300000 + 0x100000;
-            SetTarget(entity, bg, r, -0x100000); }
+            SetTarget(entity, bg, RandomNumberGenerator() % 0x300000 + 0x100000, -0x100000);
         }
         else
         {
             entity->ext.ectoplasm.retarget = 0;
-            { s32 r = RandomNumberGenerator() % 0x300000 + 0x300000;
-            SetTarget(entity, bg, r, -0x200000); }
+            SetTarget(entity, bg, RandomNumberGenerator() % 0x300000 + 0x300000, -0x200000);
         }
         entity->subState++;
         entity->timer = 0;
@@ -185,23 +184,22 @@ void Ectoplasm_UpdateFloat(struct EwramData_EntityData *entity)
 void Ectoplasm_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
     s32 damage = Player_CalculateAttackPower(hit[2]);
+    s32 dx;
+    s32 dy;
+    u16 angle;
     damage = Hit_ResolveDamage(entity, attacker, hit, damage);
     entity->hitFlashTimer = 8;
-    {
-        u16 hp = entity->hp;
-        damage = (s16)damage;
-        entity->hp = hp - damage;
-    }
+    entity->hp = Hp_Subtract(entity->hp, damage);
     Entity_ShowDamage(entity, (s16)damage, 0);
-    {
-        s32 dx = entity->posX.whole - attacker->posX.whole;
-        s32 dy = entity->posY.whole - attacker->posY.whole;
-        u16 angle = ArcTan2(dx < 0 ? -((-dx) >> 16) : dx >> 16, dy < 0 ? -((-dy) >> 16) : dy >> 16);
-        dx = Cos(angle);
-        dy = Sin(angle);
-        entity->velX.whole = FixedMultiply(dx, 0x10000);
-        entity->velY.whole = FixedMultiply(dy, 0x10000);
-    }
+
+    dx = entity->posX.whole - attacker->posX.whole;
+    dy = entity->posY.whole - attacker->posY.whole;
+    angle = ArcTan2(dx < 0 ? -((-dx) >> 16) : dx >> 16, dy < 0 ? -((-dy) >> 16) : dy >> 16);
+    dx = Cos(angle);
+    dy = Sin(angle);
+    entity->velX.whole = FixedMultiply(dx, 0x10000);
+    entity->velY.whole = FixedMultiply(dy, 0x10000);
+
     if ((s16)entity->hp <= 0)
     {
         Enemy_DropRewards(entity);

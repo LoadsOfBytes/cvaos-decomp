@@ -228,6 +228,7 @@ void WhiteDragon_UpdateIdle(struct EwramData_EntityData *entity)
     u32 angle;
     s32 i, timer, x, dx, dy;
     s32 flipped;
+    u16 t_;
     if (entity->subState != 0) return;
     if (entity->velY.part16.integer < 72)
         entity->velY.part16.integer++;
@@ -269,40 +270,40 @@ void WhiteDragon_UpdateIdle(struct EwramData_EntityData *entity)
     }
     entity->velX.part16.integer = angle;
     if (entity->state == WHITE_DRAGON_STATE_IDLE_4) return;
+
+    t_ = entity->ext.whiteDragon.moveTimer;
+    timer = (s16)entity->ext.whiteDragon.moveTimer;
+    if ((s16)timer)
+        entity->ext.whiteDragon.moveTimer = t_ - 1;
+    else if ((RandomNumberGenerator() & 255) <= 64)
     {
-        u16 t_ = entity->ext.whiteDragon.moveTimer;
-        timer = (s16)entity->ext.whiteDragon.moveTimer;
-        if ((s16)timer)
-            entity->ext.whiteDragon.moveTimer = t_ - 1;
-        else if ((RandomNumberGenerator() & 255) <= 64)
+        x = entity->ext.whiteDragon.offsetX + (entity->ext.whiteDragon.anchorX - (s16)camera->xPos.part16.integer);
+        flipped = *(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(entity)) & 0x40;
+        if ((u8)flipped)
         {
-            x = entity->ext.whiteDragon.offsetX + (entity->ext.whiteDragon.anchorX - (s16)camera->xPos.part16.integer);
-            flipped = *(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(entity)) & 0x40;
-            if ((u8)flipped)
-            {
-                if (Target_IsInRect((s16)(x + 40), (s16)(entity->posY.part16.integer - 100), 84, 200))
-                {
-                    entity->state = WHITE_DRAGON_STATE_ATTACK;
-                    entity->subState = timer;
-                    entity->timer = timer;
-                    entity->ext.whiteDragonAim.x = camera->xPos.part16.integer + Target_GetPixelXShort(entity); /* FAKEMATCH: s16 alias, while dx in this function uses the s32 declaration */
-                    entity->ext.whiteDragonAim.y = camera->yPos.part16.integer + Target_GetPixelYShort(entity) - 20; /* FAKEMATCH: s16 alias, while dx in this function uses the s32 declaration */
-                    return;
-                }
-            }
-            else if (Target_IsInRect((s16)(x - 124), (s16)(entity->posY.part16.integer - 100), 84, 200))
+            if (Target_IsInRect((s16)(x + 40), (s16)(entity->posY.part16.integer - 100), 84, 200))
             {
                 entity->state = WHITE_DRAGON_STATE_ATTACK;
-                entity->subState = flipped;
-                entity->timer = flipped;
+                entity->subState = timer;
+                entity->timer = timer;
                 entity->ext.whiteDragonAim.x = camera->xPos.part16.integer + Target_GetPixelXShort(entity); /* FAKEMATCH: s16 alias, while dx in this function uses the s32 declaration */
                 entity->ext.whiteDragonAim.y = camera->yPos.part16.integer + Target_GetPixelYShort(entity) - 20; /* FAKEMATCH: s16 alias, while dx in this function uses the s32 declaration */
                 return;
             }
         }
-        else
-            entity->ext.whiteDragon.moveTimer = RandomNumberGenerator() % 30;
+        else if (Target_IsInRect((s16)(x - 124), (s16)(entity->posY.part16.integer - 100), 84, 200))
+        {
+            entity->state = WHITE_DRAGON_STATE_ATTACK;
+            entity->subState = flipped;
+            entity->timer = flipped;
+            entity->ext.whiteDragonAim.x = camera->xPos.part16.integer + Target_GetPixelXShort(entity); /* FAKEMATCH: s16 alias, while dx in this function uses the s32 declaration */
+            entity->ext.whiteDragonAim.y = camera->yPos.part16.integer + Target_GetPixelYShort(entity) - 20; /* FAKEMATCH: s16 alias, while dx in this function uses the s32 declaration */
+            return;
+        }
     }
+    else
+        entity->ext.whiteDragon.moveTimer = RandomNumberGenerator() % 30;
+
     if (entity->ext.whiteDragon.shotTimer)
         entity->ext.whiteDragon.shotTimer--;
     else if ((RandomNumberGenerator() & 255) <= 64)
@@ -548,11 +549,8 @@ void WhiteDragon_UpdateRecoil(struct EwramData_EntityData *entity)
     u16 old = (u16)entity->velY.part16.integer;
     if (entity->velY.part16.integer > 48)
         entity->velY.part16.integer = old - 2;
-    {
-        u16 angle = (u16)entity->ext.whiteDragon.sway;
-        if (entity->ext.whiteDragon.sway <= 255)
-            entity->ext.whiteDragon.sway = angle + 2;
-    }
+    if (entity->ext.whiteDragon.sway <= 255)
+        entity->ext.whiteDragon.sway = ((u16)entity->ext.whiteDragon.sway) + 2;
     if (entity->timer++ > 29)
     {
         entity->state = WHITE_DRAGON_STATE_IDLE;
@@ -684,14 +682,15 @@ void WhiteDragon_OnHit(struct EwramData_EntityData *entity, struct EwramData_Ent
     s32 power = Player_CalculateAttackPower(info[2]);
     struct EntityHit *attack = &attacker->hit;
     s32 damage = Hit_ResolveDamage(entity, attacker, info, power);
+    u16 hp;
     entity->hitFlashTimer = 8;
-    {
-        u16 hp = entity->hp;
-        damage = (u32)damage << 16;
-        damage >>= 16;
-        hp -= damage;
-        entity->hp = hp;
-    }
+
+    hp = entity->hp;
+    damage = (u32)damage << 16;
+    damage >>= 16;
+    hp -= damage;
+    entity->hp = hp;
+
     Entity_ShowDamage(entity, damage, 0);
     if ((s16)entity->hp <= 0)
     {

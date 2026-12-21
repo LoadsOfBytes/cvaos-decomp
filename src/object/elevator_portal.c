@@ -490,7 +490,6 @@ void ElevatorUpdate(struct EwramData_EntityData *entity)
 {
     s32 y;
     u16 yi;
-    struct BgLayerState *bg;
     s16 *tbl;
     struct EwramData_EntityData *player;
 
@@ -811,16 +810,13 @@ void BreakableCoinContainerCreate(struct EwramData_EntityData *entity)
 void BreakableCoinContainerUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    u16 hit;
-    s32 x;
-    s32 y;
     s32 i;
     struct EwramData_EntityData *e;
     const struct EntityTemplate *info;
+    u16 hit = Hit_CheckWithPlayer(&result, entity);
+    s32 x = (s16)entity->posX.part16.integer;
+    s32 y = (s16)entity->posY.part16.integer - 8;
 
-    hit = Hit_CheckWithPlayer(&result, entity);
-    x = (s16)entity->posX.part16.integer;
-    y = (s16)entity->posY.part16.integer - 8;
     if (!Entity_IsInRect(entity, -32, -32, 304, 224))
     {
         entity->hidden = 1;
@@ -877,12 +873,11 @@ void BreakableCoinContainerUpdate(struct EwramData_EntityData *entity)
             e = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EntityUpdateNothing);
             if (e != NULL)
             {
+                s32 dy;
+
                 e->posX.part16.integer = entity->posX.part16.integer + RandomSigned(0x20);
-                {
-                    s32 dy = RandomSigned(0x10);
-                    dy -= 0x18;
-                    e->posY.part16.integer = dy + entity->posY.part16.integer;
-                }
+                dy = RandomSigned(0x10) - 0x18;
+                e->posY.part16.integer = dy + entity->posY.part16.integer;
                 e->enemyId = ENEMY_ID_RIPPER;
                 e->hp = info->hp;
                 e->updateFunc = info->updateFunc;

@@ -707,6 +707,7 @@ s32 WarpRoom_LoadGraphics(struct EwramData_EntityData *entity)
 void CrusherCreate(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
+    s32 power;
     struct SpriteBox box = { -30, 41, 0x3C, 0x14 };
 
     if (!Crusher_LoadGraphics(entity))
@@ -720,12 +721,8 @@ void CrusherCreate(struct EwramData_EntityData *entity)
     entity->hit.flags &= ~HIT_NO_ATTACK;
     Anim_StartIndexed(entity, 0, 0, 1);
     Anim_Update(entity);
-    {
-        s32 power = (gEwramData->playerState.equipmentDefenseBonus >> 1) + (gEwramData->playerState.equipmentDefenseBonus >> 2);
-
-        power += gEwramData->playerStatus.maxHP >> 4;
-        entity->attack = power;
-    }
+    power = ((gEwramData->playerState.equipmentDefenseBonus >> 1) + (gEwramData->playerState.equipmentDefenseBonus >> 2)) + (gEwramData->playerStatus.maxHP >> 4);
+    entity->attack = power;
     entity->spriteLayer = 0x12;
     entity->state = 0;
     entity->posX.part16.integer = 0x40 - bg->xPos.part16.integer;

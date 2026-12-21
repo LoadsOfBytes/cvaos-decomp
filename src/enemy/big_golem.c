@@ -30,6 +30,7 @@
 #include "constants/hit_flags.h"
 #include "constants/entity_states.h"
 #include "constants/joint_poses.h"
+#include "macros.h"
 
 extern void *memcpy(void *dst, const void *src, unsigned long size);
 extern void *memset(void *dst, int value, unsigned long size);
@@ -1305,7 +1306,7 @@ void BigGolem_UpdatePart(struct EwramData_EntityData *entity, s32 index)
     const s16 *pose = sBigGolemPartPoses[entity->ext.joint.pose];
     const s32 *angles = sBigGolemPartAngles[entity->ext.joint.pose];
     s32 x, y, dx, dy, timer;
-    struct BigGolemPart *p = (struct BigGolemPart *)(index * sizeof(struct BigGolemPart) + (u32)parts);
+    struct BigGolemPart *p = ELEMENT_AT(parts, index);
     timer = p->interpolationTimer;
     if (timer == 0) timer = 1;
     p->interpolationTimer--;
@@ -1315,7 +1316,7 @@ void BigGolem_UpdatePart(struct EwramData_EntityData *entity, s32 index)
         if (entity->flipX) x = -(pose[index * 2] * 0x10000);
         else x = pose[index * 2] * 0x10000;
         y = pose[index * 2 + 1] * 0x10000;
-        part = (struct BigGolemPart *)(index * sizeof(struct BigGolemPart) + (u32)parts);
+        part = ELEMENT_AT(parts, index);
         dx = part->offsetX;
         x -= dx;
         dy = part->offsetY;
@@ -1338,7 +1339,7 @@ void BigGolem_UpdatePart(struct EwramData_EntityData *entity, s32 index)
     }
     else
     {
-        struct BigGolemPart *part = (struct BigGolemPart *)(index * sizeof(struct BigGolemPart) + (u32)parts);
+        struct BigGolemPart *part = ELEMENT_AT(parts, index);
         s32 swing;
         if (part->easingState == 0)
         {
@@ -1389,7 +1390,7 @@ void BigGolem_UpdatePart(struct EwramData_EntityData *entity, s32 index)
                 if (part->interpolationDuration >= part->interpolationDurationLimit)
                     part->easingState = 3;
             }
-            part = (struct BigGolemPart *)(index * sizeof(struct BigGolemPart) + (u32)parts);
+            part = ELEMENT_AT(parts, index);
             x = part->targetSwingAngle;
             swing = part->swingAngle;
             x -= swing;
@@ -1460,9 +1461,7 @@ void BigGolem_FaceTarget(struct EwramData_EntityData *entity)
 void BigGolem_AttachPartAbsolute(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length, s32 duration)
 {
     struct BigGolemPart *parts = entity->ext.bigGolem.parts;
-    // &parts[partIndex], written as integer arithmetic (offset + base) as in
-    // the original
-    struct BigGolemPart *part = (struct BigGolemPart *)(partIndex * sizeof(struct BigGolemPart) + (u32)parts);
+    struct BigGolemPart *part = ELEMENT_AT(parts, partIndex);
     s32 dx;
     s32 dy;
     s32 baseAngle;
@@ -1489,10 +1488,12 @@ void BigGolem_AttachPartAbsolute(struct EwramData_EntityData *entity, s32 partIn
     dx = parts[partIndex].offsetX - parts[anchorIndex].offsetX;
     dy = parts[partIndex].offsetY - parts[anchorIndex].offsetY;
     angle = ArcTan2(Q16_TO_INT(dx), Q16_TO_INT(dy));
-    anglePart = (struct BigGolemPart *)(partIndex * sizeof(struct BigGolemPart) + (u32)parts);
+    anglePart = ELEMENT_AT(parts, partIndex);
     anglePart->swingAngle = baseAngle = (u16)angle + ANGLE_360;
     if ((angleSpec < 0 ? -angleSpec : angleSpec) > 0xFFFF)
     {
+        struct BigGolemPart *absolutePart;
+
         if (entity->flipX)
         {
             if (angleSpec > 0x18000)
@@ -1504,11 +1505,8 @@ void BigGolem_AttachPartAbsolute(struct EwramData_EntityData *entity, s32 partIn
         {
             anglePart->targetSwingAngle = angleSpec;
         }
-        {
-            struct BigGolemPart *absolutePart = (struct BigGolemPart *)(partIndex * sizeof(struct BigGolemPart) + (u32)parts);
-
-            absolutePart->swingAngle = absolutePart->targetSwingAngle;
-        }
+        absolutePart = &parts[partIndex];
+        absolutePart->swingAngle = absolutePart->targetSwingAngle;
     }
     else if (entity->flipX)
     {
@@ -1530,9 +1528,7 @@ void BigGolem_AttachPartAbsolute(struct EwramData_EntityData *entity, s32 partIn
 void BigGolem_AttachPart(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length, s32 duration)
 {
     struct BigGolemPart *parts = entity->ext.bigGolem.parts;
-    // &parts[partIndex], written as integer arithmetic (offset + base) as in
-    // the original
-    struct BigGolemPart *part = (struct BigGolemPart *)(partIndex * sizeof(struct BigGolemPart) + (u32)parts);
+    struct BigGolemPart *part = ELEMENT_AT(parts, partIndex);
     s32 dx;
     s32 dy;
     s32 baseAngle;
@@ -1559,7 +1555,7 @@ void BigGolem_AttachPart(struct EwramData_EntityData *entity, s32 partIndex, s32
     dx = parts[partIndex].offsetX - parts[anchorIndex].offsetX;
     dy = parts[partIndex].offsetY - parts[anchorIndex].offsetY;
     angle = ArcTan2(Q16_TO_INT(dx), Q16_TO_INT(dy));
-    anglePart = (struct BigGolemPart *)(partIndex * sizeof(struct BigGolemPart) + (u32)parts);
+    anglePart = ELEMENT_AT(parts, partIndex);
     anglePart->swingAngle = baseAngle = (u16)angle + ANGLE_360;
     if ((angleSpec < 0 ? -angleSpec : angleSpec) > 0xFFFF)
     {

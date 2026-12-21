@@ -29,8 +29,11 @@ static inline s32 SaveAllBasePalettes(void *base, u16 *savedMask)
 {
     if (*savedMask == 0)
     {
+        u16 v_;
+
         DMA_COPY_16(3, base, base + 0x200, 0x200);
-        { u16 v_ = 0xFFFF; *savedMask = v_; }
+        v_ = 0xFFFF;
+        *savedMask = v_;
         return 1;
     }
     return 0;

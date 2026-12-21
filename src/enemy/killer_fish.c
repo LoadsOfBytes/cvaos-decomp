@@ -73,6 +73,7 @@ enum {
 void EnemyKillerFishUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
+    u8 previous;
     if (entity->state != KILLER_FISH_STATE_DEATH)
     {
         if (EntityIsOutsideScreen(entity, 4)) return;
@@ -96,13 +97,13 @@ void EnemyKillerFishUpdate(struct EwramData_EntityData *entity)
     case KILLER_FISH_STATE_DELETE: entity->deleteRequested = 1; return;
     case KILLER_FISH_STATE_ANIM_ONLY: Anim_Update(entity); return;
     }
-    {
-        u8 previous = entity->animFrame;
-        if (entity->state != KILLER_FISH_STATE_DEATH && entity->state != KILLER_FISH_STATE_FRAGMENT_DEATH)
-            Anim_Update(entity);
-        if (previous != entity->animFrame)
-            Entity_UpdateBoxes(entity);
-    }
+
+    previous = entity->animFrame;
+    if (entity->state != KILLER_FISH_STATE_DEATH && entity->state != KILLER_FISH_STATE_FRAGMENT_DEATH)
+        Anim_Update(entity);
+    if (previous != entity->animFrame)
+        Entity_UpdateBoxes(entity);
+
     if (entity->state != KILLER_FISH_STATE_DEATH && entity->state != KILLER_FISH_STATE_FRAGMENT_DEATH)
         Hit_CheckWithPlayer(&result, entity);
 }
@@ -278,15 +279,15 @@ void KillerFish_UpdateAttack(struct EwramData_EntityData *entity)
     switch (entity->subState)
     {
     case 0:
-            entity->flipX = Entity_IsTargetRight(entity);
-            entity->velX.whole = 0;
-            entity->accelX.whole = 0;
-            entity->velY.whole = 0;
-            entity->accelY.whole = 0;
-            entity->timer = 0;
-            entity->ext.killerFish.attackX = background->xPos.part16.integer + Target_GetPixelXShort(entity) + (RandomNumberGenerator() % 8) - 4;
-            entity->ext.killerFish.attackY = background->yPos.part16.integer + Target_GetPixelYShort(entity) - 16;
-            entity->subState++;
+        entity->flipX = Entity_IsTargetRight(entity);
+        entity->velX.whole = 0;
+        entity->accelX.whole = 0;
+        entity->velY.whole = 0;
+        entity->accelY.whole = 0;
+        entity->timer = 0;
+        entity->ext.killerFish.attackX = background->xPos.part16.integer + Target_GetPixelXShort(entity) + (RandomNumberGenerator() % 8) - 4;
+        entity->ext.killerFish.attackY = background->yPos.part16.integer + Target_GetPixelYShort(entity) - 16;
+        entity->subState++;
         break;
     case 1:
         if (entity->timer++ > 39)
@@ -332,7 +333,7 @@ void KillerFish_UpdateAttack(struct EwramData_EntityData *entity)
         break;
     case 3:
         if (Entity_AimVelocityAtPointByDistance(entity, (s16)entity->ext.killerFish.attackX << 16,
-                         (s16)entity->ext.killerFish.attackY << 16, 0x20000))
+                (s16)entity->ext.killerFish.attackY << 16, 0x20000))
         {
             entity->subState++;
             entity->timer = 0;
@@ -414,12 +415,11 @@ void KillerFish_UpdateDeath(struct EwramData_EntityData *entity)
 void KillerFish_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
     s32 damage = Hit_ResolveDamage(entity, attacker, hit, Player_CalculateAttackPower(hit[2]));
+    s32 hp;
     entity->hitFlashTimer = 8;
-    {
-        s32 hp = entity->hp;
-        damage = (s16)damage;
-        entity->hp = hp - damage;
-    }
+    hp = entity->hp;
+    damage = (s16)damage;
+    entity->hp = hp - damage;
     Entity_ShowDamage(entity, damage, 0);
     if ((s16)entity->hp <= 0)
     {
@@ -543,14 +543,12 @@ restart:
             entity->ext.killerFishSwarm.steerTimer = RandomNumberGenerator() % 20 + 20;
             {
                 s32 random = RandomNumberGenerator();
-                s32 base = owner->posX.whole;
-                base -= 0x80000;
+                s32 base = owner->posX.whole - 0x80000;
                 targetX = base + (random & 0xFFFFF);
             }
             {
                 s32 random = RandomNumberGenerator();
-                s32 base = owner->posY.whole;
-                base -= 0x80000;
+                s32 base = owner->posY.whole - 0x80000;
                 targetY = base + (random & 0xFFFFF);
             }
             dx = DeltaPixels(targetX, entity->posX.whole);
@@ -623,11 +621,7 @@ restart:
                             base -= 0x80000;
                             targetX = random + base;
                         }
-                        {
-                            s32 base = Target_GetY(entity);
-                            base -= RandomNumberGenerator() & 0xFFFFF;
-                            targetY = -0x100000 + base;
-                        }
+                        targetY = -0x100000 + (Target_GetY(entity) - (RandomNumberGenerator() & 0xFFFFF));
                     }
                 }
                 if (!targetX || entity->ext.killerFishSwarm.scatter == 1)

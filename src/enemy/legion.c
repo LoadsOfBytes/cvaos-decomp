@@ -750,6 +750,7 @@ void Legion_UpdateBounce(struct EwramData_EntityData *entity)
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     struct LegionState *data = (struct LegionState *)entity->ext.legion.data.value;
     s32 r;
+    u32 dir;
 
     switch (entity->subState)
     {
@@ -839,36 +840,34 @@ void Legion_UpdateBounce(struct EwramData_EntityData *entity)
         data->shells[0].state = LEGION_SHELL_STATE_SPINNING;
         data->shells[1].state = LEGION_SHELL_STATE_SPINNING;
         data->shells[2].state = LEGION_SHELL_STATE_SPINNING;
+
+        entity->subState = 2;
+        entity->state = LEGION_STATE_CIRCLE;
+        entity->velX.whole = 0;
+        entity->velY.whole = 0;
+        entity->accelX.whole = 0;
+        entity->accelY.whole = 0;
+        entity->posX.whole = data->roomX - bg->xPos.whole;
+        entity->posY.whole = data->roomY - bg->yPos.whole;
+        r = Legion_GetPathEdge(entity->posX.whole + bg->xPos.whole, entity->posY.whole + bg->yPos.whole, 0x300000);
+        entity->ext.legion.circleSide = r;
+        dir = (u8)r;
+        if (dir == 0)
         {
-            u32 dir;
-            entity->subState = 2;
-            entity->state = LEGION_STATE_CIRCLE;
-            entity->velX.whole = 0;
-            entity->velY.whole = 0;
-            entity->accelX.whole = 0;
-            entity->accelY.whole = 0;
-            entity->posX.whole = data->roomX - bg->xPos.whole;
-            entity->posY.whole = data->roomY - bg->yPos.whole;
-            r = Legion_GetPathEdge(entity->posX.whole + bg->xPos.whole, entity->posY.whole + bg->yPos.whole, 0x300000);
-            entity->ext.legion.circleSide = r;
-            dir = (u8)r;
-            if (dir == 0)
-            {
-                if (Entity_IsTargetRight(entity))
-                    entity->ext.legion.circleDir = 2;
-                else
-                    entity->ext.legion.circleDir = 1;
-            }
-            else if (dir == 2)
-            {
-                if (Entity_IsTargetRight(entity))
-                    entity->ext.legion.circleDir = 1;
-                else
-                    entity->ext.legion.circleDir = dir;
-            }
-            entity->ext.legion.retargetTimer = (RandomNumberGenerator() % 64) + 0x3C;
-            data->shellActionTimer = (RandomNumberGenerator() % 128) + 0x78;
+            if (Entity_IsTargetRight(entity))
+                entity->ext.legion.circleDir = 2;
+            else
+                entity->ext.legion.circleDir = 1;
         }
+        else if (dir == 2)
+        {
+            if (Entity_IsTargetRight(entity))
+                entity->ext.legion.circleDir = 1;
+            else
+                entity->ext.legion.circleDir = dir;
+        }
+        entity->ext.legion.retargetTimer = (RandomNumberGenerator() % 64) + 0x3C;
+        data->shellActionTimer = (RandomNumberGenerator() % 128) + 0x78;
         break;
     }
     data->shells[0].angleOffset += 0x87;
@@ -1225,11 +1224,7 @@ void Legion_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
     s32 damage = Player_CalculateAttackPower(hit[2]);
     damage = Hit_ResolveDamage(entity, attacker, hit, damage);
     entity->hitFlashTimer = 8;
-    {
-        u16 hp = entity->hp;
-        damage = (s16)damage;
-        entity->hp = hp - damage;
-    }
+    entity->hp = Hp_Subtract(entity->hp, damage);
     Entity_ShowDamage(entity, (s16)damage, 0);
     if ((s16)entity->hp <= 0)
     {
@@ -1327,6 +1322,7 @@ void LegionCorpse_Update(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *owner = entity->ext.legionPart.owner;
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     s32 dx, dy;
+    s32 k;
 
     if (owner == NULL || owner->updateFunc == NULL || owner->enemyId != entity->enemyId)
         return;
@@ -1367,7 +1363,8 @@ void LegionCorpse_Update(struct EwramData_EntityData *entity)
     case 0:
         entity->subState++;
         Anim_Start(entity, (struct AnimScript *)(sLegionAnimScript1 + 0x1C), 2, 1);
-        { s32 k = 0x600000; TARGET_Y = entity->posY.whole + bg->yPos.whole - (RandomNumberGenerator() % 0x300000 + k); }
+        k = 0x600000;
+        TARGET_Y = entity->posY.whole + bg->yPos.whole - (RandomNumberGenerator() % 0x300000 + k);
         entity->posY.whole -= 0xD0000;
         entity->accelY.whole = -0x1000;
         entity->velX.whole = 0;
@@ -1857,14 +1854,16 @@ void LegionCorePart_OnHit(struct EwramData_EntityData *entity, struct EwramData_
     s16 scale = Player_CalculateAttackPower(hit[2]);
     struct LegionState *state = (struct LegionState *)base->ext.legion.data.value;
     s32 damage = Hit_ResolveDamage(entity, attacker, hit, scale);
+    s32 hp;
+    s32 applied;
 
     entity->hitFlashTimer = 8;
-    {
-        s32 hp = entity->hp;
-        s32 applied = (s16)damage;
-        entity->hp = hp - applied;
-        Entity_ShowDamage(entity, (s16)applied, 0);
-    }
+
+    hp = entity->hp;
+    applied = (s16)damage;
+    entity->hp = hp - applied;
+    Entity_ShowDamage(entity, (s16)applied, 0);
+
     if ((s16)entity->hp <= 0)
     {
         entity->palette = entity->basePalette;
@@ -2235,10 +2234,16 @@ void LegionShellPart_Update(struct EwramData_EntityData *entity)
         { EntityDelete(entity); return; }
     if (entity->state == 0)
     {
+        s32 x;
+        s32 y;
+
         if (owner == NULL || owner->updateFunc == NULL || owner->enemyId != ENEMY_ID_LEGION)
             { EntityDelete(entity); return; }
         if (shell->state != LEGION_SHELL_STATE_ATTACK)
         {
+            s32 sel;
+            s32 i;
+
             switch (entity->subState)
             {
             case LEGION_SHELL_START:
@@ -2262,7 +2267,8 @@ void LegionShellPart_Update(struct EwramData_EntityData *entity)
                 }
                 break;
             }
-            { s32 sel; s32 i = shell->radiusSet; if (KIND == 5) sel = 2; else sel = KIND != 0; limit = radii.r[i][sel]; }
+            i = shell->radiusSet;
+            if (KIND == 5) sel = 2; else sel = KIND != 0; limit = radii.r[i][sel];
             if (shell->state == LEGION_SHELL_STATE_OPENING)
             {
                 entity->hidden = 0;
@@ -2326,15 +2332,14 @@ void LegionShellPart_Update(struct EwramData_EntityData *entity)
         else
             a = ANGLE + (ANGLE - 0x4000) / 4;
         a += shell->angleOffset;
-        {
-            s32 x, y;
-            x = Cos(a);
-            x = FixedMultiply(x, RADIUS);
-            y = Sin(a);
-            y = FixedMultiply(y, RADIUS);
-            entity->posX.whole = center->posX.whole + x;
-            entity->posY.whole = center->posY.whole + y;
-        }
+
+        x = Cos(a);
+        x = FixedMultiply(x, RADIUS);
+        y = Sin(a);
+        y = FixedMultiply(y, RADIUS);
+        entity->posX.whole = center->posX.whole + x;
+        entity->posY.whole = center->posY.whole + y;
+
         if (KIND == 5)
             ObjAffine_SetBiased(ANGLE - 0x4000 + shell->angleOffset, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
         if (entity->state == 0 && owner->state == LEGION_STATE_DEATH && --entity->ext.legionShell.delay == 0)
@@ -2366,7 +2371,8 @@ void LegionShellPart_Update(struct EwramData_EntityData *entity)
         {
             if (KIND == 5)
                 ObjAffine_Free(entity->affineIndex);
-            { EntityDelete(entity); return; }
+            EntityDelete(entity);
+            return;
         }
     }
     Anim_Update(entity);
@@ -2380,6 +2386,8 @@ void LegionShellPart_Update(struct EwramData_EntityData *entity)
 
 void LegionShellPart_FireShot(struct EwramData_EntityData *owner, s32 dx, s32 dy, s32 unused, s32 angle)
 {
+    u16 *base;
+
     struct SpriteBox box = {-4, -4, 8, 8};
     struct EwramData_EntityData *shot = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, LegionShot_Update);
     struct LegionShotFrames frames = sLegionShotFrames;
@@ -2405,10 +2413,8 @@ void LegionShellPart_FireShot(struct EwramData_EntityData *owner, s32 dx, s32 dy
     index = angle / 0xAAA;
     shot->animFrame = frames.f[index].frame;
     shot->animMode = 2;
-    {
-        u16 *base = &frames.f[0].flags;
-        flags = base + index * 2;
-    }
+    base = &frames.f[0].flags;
+    flags = base + index * 2;
     if (*flags & 1)
         shot->flipX = 1;
     if (*flags & 2)

@@ -222,18 +222,14 @@ s32 EventSceneEnding_Update(struct EwramData_EntityData *entity)
         s32 sine = Cos((u16)entity->ext.event30Driver.floatPhase);
         Player_StartScriptedAnimation(51, 0, 0, sine / 4);
         entity->ext.event30Driver.floatPhase += 0x200;
-        { u8 previous = entity->timer--;
-        if ((previous % 16) == 0) {
+
+        if ((entity->timer-- % 16) == 0) {
             u32 random = RandomNumberGenerator();
             s32 x = gEwramData->playerState.player->posX.whole - 0x100000;
             s32 y;
             x += (random & 0x7FFFF) * 4;
-            {
-                u32 r2 = RandomNumberGenerator();
-                y = gEwramData->playerState.player->posY.whole - 0xC0000 + (r2 & 0x7FFFF) * 2;
-            }
+            y = gEwramData->playerState.player->posY.whole - 0xC0000 + (RandomNumberGenerator() & 0x7FFFF) * 2;
             Effect_CreateFromTable(x, y, 0, -0x2000, 7, 9);
-        }
         }
     } else {
         struct EwramData_EntityData **player = &gEwramData->playerState.player;
@@ -676,16 +672,16 @@ void EventSceneJuliusKeepsPromise_Init(struct EwramData_EntityData *entity)
     struct EwramData *ewram;
     struct BgLayerState *bg;
     struct EwramData_EntityData *child;
+    struct BgLayerState *bg1;
+    struct BgLayerState *bg2;
 
     if (Entity_SetupFromObjectTable(entity, 7) == 0)
         { entity->deleteRequested = 1; return; }
     Anim_StartIndexed(entity, 0, 0, 1);
     Anim_Update(entity);
-    {
-    struct BgLayerState *bg1 = &gEwramData->bgInfo[1];
+    bg1 = &gEwramData->bgInfo[1];
     entity->posX.part16.integer = 0xFF - bg1->xPos.part16.integer;
     entity->posY.part16.integer = 0xBF - bg1->yPos.part16.integer;
-    }
     entity->flipX = 0;
     child = Entity_CreateFromObjectTable(0xB);
     entity->ext.event31.blockHolder = child;
@@ -694,11 +690,9 @@ void EventSceneJuliusKeepsPromise_Init(struct EwramData_EntityData *entity)
         entity->deleteRequested = 1;
         return;
     }
-    {
-    struct BgLayerState *bg2 = &gEwramData->bgInfo[1];
+    bg2 = &gEwramData->bgInfo[1];
     child->posX.part16.integer = 0x78 - bg2->xPos.part16.integer;
     entity->ext.event31.blockHolder->posY.part16.integer = 0xB0 - bg2->yPos.part16.integer;
-    }
     Anim_StartIndexed(entity->ext.event31.blockHolder, 0, 0, 1);
     Anim_Update(entity);
     entity->ext.event31.blockHolder->updateFunc = (EntityFunc)EventSceneJuliusKeepsPromiseBlockHolder_Update;
@@ -878,9 +872,12 @@ s32 EventSceneJuliusKeepsPromise_Update(struct EwramData_EntityData *entity)
             entity->stage++;
         }
         if ((u8)--entity->timer == 0xFF) {
+            struct EwramData_EntityData *other;
+
             entity->ext.event31.blockHolder->state++;
-            { struct EwramData_EntityData *other = entity->ext.event31.blockHolder;
-              other->stage = 0; other->subState = 0; }
+            other = entity->ext.event31.blockHolder;
+            other->stage = 0;
+            other->subState = 0;
             entity->state++;
             entity->stage = 0;
             entity->subState = 0;

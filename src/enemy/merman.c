@@ -145,6 +145,7 @@ void EnemyMermanUpdate(struct EwramData_EntityData *entity)
 void EnemyMermanCreate(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *background = &gEwramData->bgInfo[1];
+    s32 mode;
     if (!Merman_LoadGraphics(entity))
     {
         EntityDelete(entity);
@@ -159,41 +160,40 @@ void EnemyMermanCreate(struct EwramData_EntityData *entity)
         return;
     }
     Entity_EnableBoxes(entity, Enemy_DamagePlayerOnContact, Merman_OnHit);
+
+    mode = entity->spawnParam1;
+    if (mode != 0)
     {
-        s32 mode = entity->spawnParam1;
-        if (mode != 0)
+        entity->state = MERMAN_STATE_SPAWNER;
+        entity->hidden = 1;
+        entity->hit.flags |= HIT_NO_DAMAGE;
+        entity->hit.flags |= HIT_NO_ATTACK;
+        entity->ext.merman.homeX = entity->posX.part16.integer + background->xPos.part16.integer;
+        entity->ext.merman.homeY = entity->posY.part16.integer + background->yPos.part16.integer;
+    }
+    else
+    {
+        entity->state = mode;
+        entity->timer = 60;
+        if (entity->spawnParam0 == 0)
         {
-            entity->state = MERMAN_STATE_SPAWNER;
-            entity->hidden = 1;
-            entity->hit.flags |= HIT_NO_DAMAGE;
-            entity->hit.flags |= HIT_NO_ATTACK;
-            entity->ext.merman.homeX = entity->posX.part16.integer + background->xPos.part16.integer;
-            entity->ext.merman.homeY = entity->posY.part16.integer + background->yPos.part16.integer;
+            Entity_SnapToGround(entity);
+            entity->subState = MERMAN_MOVE_JUMP_OUT;
+            entity->accelX.whole = mode;
+            entity->velY.whole = Q16(2);
+            entity->accelY.whole = 0x1800;
+            entity->ext.merman.leapSplashed = mode;
+            entity->ext.merman.swimMode = mode;
+            entity->ext.merman.landSplashed = mode;
+            entity->ext.merman.walkCount = mode;
+            Anim_StartIndexed(entity, 2, 0, 1);
+            entity->flipX = Entity_IsTargetRight(entity);
+            if (entity->flipX) entity->velX.whole = Q16(0.5);
+            else entity->velX.whole = -Q16(0.5);
+            entity->timer = 0;
+            entity->ext.merman.unusedMode = 1;
         }
-        else
-        {
-            entity->state = mode;
-            entity->timer = 60;
-            if (entity->spawnParam0 == 0)
-            {
-                Entity_SnapToGround(entity);
-                entity->subState = MERMAN_MOVE_JUMP_OUT;
-                entity->accelX.whole = mode;
-                entity->velY.whole = Q16(2);
-                entity->accelY.whole = 0x1800;
-                entity->ext.merman.leapSplashed = mode;
-                entity->ext.merman.swimMode = mode;
-                entity->ext.merman.landSplashed = mode;
-                entity->ext.merman.walkCount = mode;
-                Anim_StartIndexed(entity, 2, 0, 1);
-                entity->flipX = Entity_IsTargetRight(entity);
-                if (entity->flipX) entity->velX.whole = Q16(0.5);
-                else entity->velX.whole = -Q16(0.5);
-                entity->timer = 0;
-                entity->ext.merman.unusedMode = 1;
-            }
-            else entity->ext.merman.unusedMode = mode;
-        }
+        else entity->ext.merman.unusedMode = mode;
     }
 }
 
@@ -515,12 +515,11 @@ void Merman_UpdateAttack(struct EwramData_EntityData *entity)
 void Merman_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
     s32 damage = Hit_ResolveDamage(entity, attacker, hit, Player_CalculateAttackPower(hit[2]));
+    s32 hp;
     entity->hitFlashTimer = 8;
-    {
-        s32 hp = entity->hp;
-        damage = (s16)damage;
-        entity->hp = hp - damage;
-    }
+    hp = entity->hp;
+    damage = (s16)damage;
+    entity->hp = hp - damage;
     Entity_ShowDamage(entity, damage, 0);
     if ((s16)entity->hp <= 0)
     {

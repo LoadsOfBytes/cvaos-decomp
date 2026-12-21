@@ -246,35 +246,34 @@ void MandragoraPart_Update(struct EwramData_EntityData *entity)
 s32 Mandragora_CreateTerminalPart(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *part=Entity_CreateObject(MandragoraTerminalPart_Update);
+    void *sprite;
+    s32 graphics;
     if(!part)
         return 0;
-    {
-        void *sprite;
-        s32 graphics;
-        ENTITY_PARENT_INDEX(part)=ENTITY_INDEX(entity);
-        entity->ext.mandragora.linkIndex=ENTITY_INDEX(part);
-        part->spriteLayer=entity->spriteLayer+1;
-        part->basePalette=entity->basePalette;
-        part->flipX=entity->flipX;
-        part->posX.whole=entity->posX.whole;
-        part->posY.whole=entity->posY.whole;
-        part->hp=entity->hp;
-        part->mp=entity->mp;
-        part->attack=entity->attack;
-        part->defense=entity->defense;
-        part->scrollWithBg=1;
-        part->drawFunc=Sprite_DrawEntity;
-        part->roomActive=1;
-        sprite=sMandragoraSpriteSheet;
-        graphics=Sprite_GetTileSlot(entity);
-        Sprite_Attach(part,sprite,graphics,part->basePalette);
-        Anim_StartIndexed(part,4,0,1);
-        Anim_Update(part);
-        Hit_Enable(part,8,Enemy_OnContact,0);
-        HitBox_SetAttackRaw(part,sMandragoraAttackBox[0]);
-        part->objMode=1;
-        return 1;
-    }
+
+    ENTITY_PARENT_INDEX(part)=ENTITY_INDEX(entity);
+    entity->ext.mandragora.linkIndex=ENTITY_INDEX(part);
+    part->spriteLayer=entity->spriteLayer+1;
+    part->basePalette=entity->basePalette;
+    part->flipX=entity->flipX;
+    part->posX.whole=entity->posX.whole;
+    part->posY.whole=entity->posY.whole;
+    part->hp=entity->hp;
+    part->mp=entity->mp;
+    part->attack=entity->attack;
+    part->defense=entity->defense;
+    part->scrollWithBg=1;
+    part->drawFunc=Sprite_DrawEntity;
+    part->roomActive=1;
+    sprite=sMandragoraSpriteSheet;
+    graphics=Sprite_GetTileSlot(entity);
+    Sprite_Attach(part,sprite,graphics,part->basePalette);
+    Anim_StartIndexed(part,4,0,1);
+    Anim_Update(part);
+    Hit_Enable(part,8,Enemy_OnContact,0);
+    HitBox_SetAttackRaw(part,sMandragoraAttackBox[0]);
+    part->objMode=1;
+    return 1;
 }
 
 /**

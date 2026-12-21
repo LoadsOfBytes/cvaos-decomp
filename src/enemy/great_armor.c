@@ -29,6 +29,7 @@
 #include "constants/songs.h"
 #include "constants/hit_flags.h"
 #include "constants/joint_poses.h"
+#include "macros.h"
 
 /* Great Armor update. */
 void GreatArmor_UpdateWalk(struct EwramData_EntityData *);
@@ -454,7 +455,10 @@ void GreatArmor_UpdateWalk(struct EwramData_EntityData *entity)
         GreatArmor_FaceTarget(entity);
         if (!Target_IsNearEntity(entity, 0xA0, 0xA0) && !Enemy_IsDamaged(entity))
             break;
-        STATE = 2; entity->stage = 0; TIMER = t0[VARIANT]; FRAME = GREAT_ARMOR_POSE_STAND_RIGHT;
+        STATE = 2;
+        entity->stage = 0;
+        TIMER = t0[VARIANT];
+        FRAME = GREAT_ARMOR_POSE_STAND_RIGHT;
         VELX() LAND()
         break;
     case 1:
@@ -479,7 +483,9 @@ void GreatArmor_UpdateWalk(struct EwramData_EntityData *entity)
         UPDATE() GRAVITY() COUNTDOWN() TIMER = t0[VARIANT]; STATE++; FRAME = GREAT_ARMOR_POSE_STAND_RIGHT; POSE3(0x1000)
         break;
     case 8:
-        UPDATE() GRAVITY() COUNTDOWN() TIMER = t1[VARIANT]; STATE++; FRAME = GREAT_ARMOR_POSE_STAND_RIGHT;
+        UPDATE() GRAVITY() COUNTDOWN() TIMER = t1[VARIANT];
+        STATE++;
+        FRAME = GREAT_ARMOR_POSE_STAND_RIGHT;
         STOMP(entity->flipX ? -0x80000 : 0x80000) POSE3(0) PlaySong(SE_HEAVY_STEP);
         break;
     case 9:
@@ -488,7 +494,9 @@ void GreatArmor_UpdateWalk(struct EwramData_EntityData *entity)
         UPDATE() GRAVITY() COUNTDOWN() TIMER = t0[VARIANT]; STATE++; FRAME = GREAT_ARMOR_POSE_STAND_LEFT; POSE3(-0x1000)
         break;
     case 11:
-        UPDATE() GRAVITY() COUNTDOWN() TIMER = t1[VARIANT]; STATE++; FRAME = GREAT_ARMOR_POSE_STAND_LEFT;
+        UPDATE() GRAVITY() COUNTDOWN() TIMER = t1[VARIANT];
+        STATE++;
+        FRAME = GREAT_ARMOR_POSE_STAND_LEFT;
         STOMP(entity->flipX ? -0x80000 : 0x80000) POSE3(0) PlaySong(SE_HEAVY_STEP);
         break;
     case 12:
@@ -497,7 +505,10 @@ void GreatArmor_UpdateWalk(struct EwramData_EntityData *entity)
         GreatArmor_FaceTarget(entity);
         if (!Target_IsNearEntity(entity, 0xC8, 0xA0) && !Enemy_IsDamaged(entity))
             break;
-        STATE++; entity->stage = 0; TIMER = 20; FRAME = GREAT_ARMOR_POSE_AWAKEN;
+        STATE++;
+        entity->stage = 0;
+        TIMER = 20;
+        FRAME = GREAT_ARMOR_POSE_AWAKEN;
         POSE(-0x3300, -0x100) PlaySong(0x64);
         break;
     case 21:
@@ -508,17 +519,20 @@ void GreatArmor_UpdateWalk(struct EwramData_EntityData *entity)
         COUNTDOWN() STATE = 2; TIMER = t0[VARIANT]; FRAME = GREAT_ARMOR_POSE_STAND_RIGHT; POSE3(0x1000) VELX() LAND()
         break;
     case 30:
-        GreatArmor_FaceTarget(entity); GreatArmor_SaveParts(entity);
+        GreatArmor_FaceTarget(entity);
+        GreatArmor_SaveParts(entity);
         entity->ext.greatArmor.guard = 1;
         if ((s8)FRAME == GREAT_ARMOR_POSE_STAND_RIGHT)
         {
             FRAME = GREAT_ARMOR_POSE_GUARD_RIGHT; STATE = 31; POSE(-0x800, -0x2000)
-            entity->ext.jointAttack.phase = 0; TIMER = t2[0];
+            entity->ext.jointAttack.phase = 0;
+            TIMER = t2[0];
         }
         else
         {
             FRAME = GREAT_ARMOR_POSE_GUARD_LEFT; STATE = 36; POSE(0x1800, 0)
-            entity->ext.jointAttack.phase = 0; TIMER = t2[0] / 2 + (u8)t2[0];
+            entity->ext.jointAttack.phase = 0;
+            TIMER = t2[0] / 2 + (u8)t2[0];
         }
         break;
     case 31:
@@ -537,8 +551,10 @@ void GreatArmor_UpdateWalk(struct EwramData_EntityData *entity)
         entity->ext.greatArmor.guard = 1; UPDATE() COUNTDOWN() FRAME = GREAT_ARMOR_POSE_STAND_LEFT; STATE++; TIMER = 20; POSE(-0x1800, 0)
         break;
     case 33: case 38:
-        entity->ext.greatArmor.guard = 1; UPDATE() if ((s8)--TIMER > 4) break;
-        TIMER = 10; STATE++;
+        entity->ext.greatArmor.guard = 1;
+        UPDATE() if ((s8)--TIMER > 4) break;
+        TIMER = 10;
+        STATE++;
         break;
     case 39:
         entity->ext.greatArmor.guard = 1; UPDATE() COUNTDOWN() RECOVER(6)
@@ -633,11 +649,11 @@ void GreatArmor_UpdateWalk(struct EwramData_EntityData *entity)
 void GreatArmor_UpdateAttack(struct EwramData_EntityData *entity)
 {
     s32 dx;
+    s32 i;
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     s8 t0[3], t1[3], t2[3], t3[3], t4[3], t5[3], t6[3], t7[3], t8[3];
     s8 chain[14];
     s32 *parts;
-    s32 i;
     s32 y; /* shared by the SPARKS() expansions */
     memcpy(t0, sGreatArmorAttackTimes0, 3);
     memcpy(t1, sGreatArmorAttackTimes1, 3);
@@ -653,18 +669,21 @@ void GreatArmor_UpdateAttack(struct EwramData_EntityData *entity)
     switch (STATE)
     {
     case 0:
-        GreatArmor_FaceTarget(entity); GreatArmor_SaveParts(entity);
+        GreatArmor_FaceTarget(entity);
+        GreatArmor_SaveParts(entity);
         if ((RandomNumberGenerator() & 0x7F) <= 0x3F)
         {
             if ((s8)FRAME == GREAT_ARMOR_POSE_STAND_RIGHT)
             {
                 FRAME = GREAT_ARMOR_POSE_SMASH_RIGHT_RAISE; STATE = 1; POSE(0x5800, 0x4800)
-                entity->ext.jointAttack.phase = 0; TIMER = t0[VARIANT];
+                entity->ext.jointAttack.phase = 0;
+                TIMER = t0[VARIANT];
             }
             else
             {
                 FRAME = GREAT_ARMOR_POSE_SMASH_LEFT_RAISE; STATE = 11; POSE(0x7800, 0x6800)
-                entity->ext.jointAttack.phase = 0; TIMER = t0[VARIANT] / 2 + (u8)t0[VARIANT];
+                entity->ext.jointAttack.phase = 0;
+                TIMER = t0[VARIANT] / 2 + (u8)t0[VARIANT];
             }
         }
         else
@@ -672,12 +691,14 @@ void GreatArmor_UpdateAttack(struct EwramData_EntityData *entity)
             if ((s8)FRAME == GREAT_ARMOR_POSE_STAND_RIGHT)
             {
                 FRAME = GREAT_ARMOR_POSE_SWEEP_RIGHT_RAISE; STATE = 21; SLOW_POSE(0x16800, 0x12000)
-                entity->ext.jointAttack.phase = 0; TIMER = t3[VARIANT];
+                entity->ext.jointAttack.phase = 0;
+                TIMER = t3[VARIANT];
             }
             else
             {
                 FRAME = GREAT_ARMOR_POSE_SWEEP_LEFT_RAISE; STATE = 31; SLOW_POSE(0x16800, 0x12000)
-                entity->ext.jointAttack.phase = 0; TIMER = t3[VARIANT];
+                entity->ext.jointAttack.phase = 0;
+                TIMER = t3[VARIANT];
             }
         }
         break;
@@ -793,23 +814,32 @@ void GreatArmor_UpdateAttack(struct EwramData_EntityData *entity)
 
     case 40:
     {
-        GreatArmor_FaceTarget(entity); GreatArmor_SaveParts(entity);
+        GreatArmor_FaceTarget(entity);
+        GreatArmor_SaveParts(entity);
         if ((s8)FRAME == GREAT_ARMOR_POSE_STAND_RIGHT)
         {
-            FRAME = GREAT_ARMOR_POSE_SHOCKWAVE_RIGHT_RAISE; STATE = 41;
+            FRAME = GREAT_ARMOR_POSE_SHOCKWAVE_RIGHT_RAISE;
+            STATE = 41;
             SLOW_POSE(0x16800, 0x11000)
-            entity->ext.jointAttack.phase = 0; TIMER = t6[VARIANT];
+            entity->ext.jointAttack.phase = 0;
+            TIMER = t6[VARIANT];
         }
         else
         {
-            FRAME = GREAT_ARMOR_POSE_SHOCKWAVE_LEFT_RAISE; STATE = 51;
+            FRAME = GREAT_ARMOR_POSE_SHOCKWAVE_LEFT_RAISE;
+            STATE = 51;
             SLOW_POSE(0x16800, 0x11000)
-            entity->ext.jointAttack.phase = 0; TIMER = t6[VARIANT];
+            entity->ext.jointAttack.phase = 0;
+            TIMER = t6[VARIANT];
         }
         break;
     }
     case 41:
-        UPDATE() COUNTDOWN() FRAME = GREAT_ARMOR_POSE_SHOCKWAVE_RIGHT_CHARGE; STATE++; TIMER = t7[VARIANT]; GreatArmor_AttachPart(entity,12,13,0x16800,0x130000); ARMS(-0x200) PlaySong(SE_LIGHTNING);
+        UPDATE() COUNTDOWN() FRAME = GREAT_ARMOR_POSE_SHOCKWAVE_RIGHT_CHARGE;
+        STATE++;
+        TIMER = t7[VARIANT];
+        GreatArmor_AttachPart(entity,12,13,0x16800,0x130000);
+        ARMS(-0x200) PlaySong(SE_LIGHTNING);
         break;
 
     case 42:
@@ -837,7 +867,11 @@ void GreatArmor_UpdateAttack(struct EwramData_EntityData *entity)
         UPDATE() COUNTDOWN() RECOVER(3)
         break;
     case 51:
-        UPDATE() COUNTDOWN() FRAME = GREAT_ARMOR_POSE_SHOCKWAVE_LEFT_CHARGE; STATE++; TIMER = t7[VARIANT]; GreatArmor_AttachPart(entity,12,13,0x16800,0x130000); ARMS(-0x200) PlaySong(SE_LIGHTNING);
+        UPDATE() COUNTDOWN() FRAME = GREAT_ARMOR_POSE_SHOCKWAVE_LEFT_CHARGE;
+        STATE++;
+        TIMER = t7[VARIANT];
+        GreatArmor_AttachPart(entity,12,13,0x16800,0x130000);
+        ARMS(-0x200) PlaySong(SE_LIGHTNING);
         break;
 
     case 52:
@@ -862,7 +896,8 @@ void GreatArmor_UpdateAttack(struct EwramData_EntityData *entity)
         break;
     case 8: case 18: case 28: case 38: case 48: case 58:
         UPDATE() if ((s8)--TIMER > 4) break;
-        TIMER = 10; STATE++;
+        TIMER = 10;
+        STATE++;
         break;
     case 59:
         UPDATE() COUNTDOWN() RECOVER(6)
@@ -889,7 +924,7 @@ void GreatArmor_UpdatePart(struct EwramData_EntityData *entity, s32 index)
         if (entity->flipX) x = -((s8)pose[index * 2] * 0x10000);
         else x = (s8)pose[index * 2] * 0x10000;
         y = (s8)pose[index * 2 + 1] * 0x10000;
-        part = (struct GreatArmorPart *)(index * sizeof(struct GreatArmorPart) + (u32)parts);
+        part = ELEMENT_AT(parts, index);
         dx = part->offsetX;
         x -= dx;
         dy = part->offsetY;
@@ -916,7 +951,7 @@ void GreatArmor_UpdatePart(struct EwramData_EntityData *entity, s32 index)
     }
     else
     {
-        struct GreatArmorPart *part = (struct GreatArmorPart *)(index * sizeof(struct GreatArmorPart) + (u32)parts);
+        struct GreatArmorPart *part = ELEMENT_AT(parts, index);
         s32 swing;
         x = part->targetSwingAngle;
         swing = part->swingAngle;
@@ -990,9 +1025,7 @@ void GreatArmor_FaceTarget(struct EwramData_EntityData *entity)
 void GreatArmor_AttachPartSetAngle(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length)
 {
     struct GreatArmorPart *parts = entity->ext.greatArmor.parts;
-    // &parts[partIndex], written as integer arithmetic (offset + base) as in
-    // the original
-    struct GreatArmorPart *part = (struct GreatArmorPart *)(partIndex * sizeof(struct GreatArmorPart) + (u32)parts);
+    struct GreatArmorPart *part = ELEMENT_AT(parts, partIndex);
     s32 dx;
     s32 dy;
     s32 baseAngle;
@@ -1016,7 +1049,7 @@ void GreatArmor_AttachPartSetAngle(struct EwramData_EntityData *entity, s32 part
     dx = parts[partIndex].offsetX - parts[anchorIndex].offsetX;
     dy = parts[partIndex].offsetY - parts[anchorIndex].offsetY;
     angle = ArcTan2(Q16_TO_INT(dx), Q16_TO_INT(dy));
-    anglePart = (struct GreatArmorPart *)(partIndex * sizeof(struct GreatArmorPart) + (u32)parts);
+    anglePart = ELEMENT_AT(parts, partIndex);
     anglePart->swingAngle = baseAngle = (u16)angle + ANGLE_360;
     if ((angleSpec < 0 ? -angleSpec : angleSpec) > 0xFFFF)
     {
@@ -1025,7 +1058,7 @@ void GreatArmor_AttachPartSetAngle(struct EwramData_EntityData *entity, s32 part
         else
             anglePart->targetSwingAngle = angleSpec;
         {
-            struct GreatArmorPart *absolutePart = (struct GreatArmorPart *)(partIndex * sizeof(struct GreatArmorPart) + (u32)parts);
+            struct GreatArmorPart *absolutePart = &parts[partIndex];
 
             absolutePart->swingAngle = absolutePart->targetSwingAngle;
         }
@@ -1049,9 +1082,7 @@ void GreatArmor_AttachPartSetAngle(struct EwramData_EntityData *entity, s32 part
 void GreatArmor_AttachPart(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length)
 {
     struct GreatArmorPart *parts = entity->ext.greatArmor.parts;
-    // &parts[partIndex], written as integer arithmetic (offset + base) as in
-    // the original
-    struct GreatArmorPart *part = (struct GreatArmorPart *)(partIndex * sizeof(struct GreatArmorPart) + (u32)parts);
+    struct GreatArmorPart *part = ELEMENT_AT(parts, partIndex);
     s32 dx;
     s32 dy;
     s32 baseAngle;
@@ -1075,7 +1106,7 @@ void GreatArmor_AttachPart(struct EwramData_EntityData *entity, s32 partIndex, s
     dx = parts[partIndex].offsetX - parts[anchorIndex].offsetX;
     dy = parts[partIndex].offsetY - parts[anchorIndex].offsetY;
     angle = ArcTan2(Q16_TO_INT(dx), Q16_TO_INT(dy));
-    anglePart = (struct GreatArmorPart *)(partIndex * sizeof(struct GreatArmorPart) + (u32)parts);
+    anglePart = ELEMENT_AT(parts, partIndex);
     anglePart->swingAngle = baseAngle = (u16)angle + ANGLE_360;
     if ((angleSpec < 0 ? -angleSpec : angleSpec) > 0xFFFF)
     {

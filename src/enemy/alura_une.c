@@ -528,6 +528,8 @@ void AluraUne_UpdatePreview(struct EwramData_EntityData *entity)
 void AluraUne_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
     u16 damage = Hit_ResolveDamage(entity, attacker, hit, Player_CalculateAttackPower(hit[2]));
+    s32 hp;
+    s32 applied;
     entity->hitFlashTimer = 8;
     RandomNumberGenerator();
     if (entity->animScriptIndex == 0)
@@ -535,12 +537,12 @@ void AluraUne_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entity
         damage = 0;
         PlaySong(0x6A);
     }
-    {
-        s32 hp = entity->hp;
-        s32 applied = (s16)damage;
-        entity->hp = hp - applied;
-        Entity_ShowDamage(entity, applied, 0);
-    }
+
+    hp = entity->hp;
+    applied = (s16)damage;
+    entity->hp = hp - applied;
+    Entity_ShowDamage(entity, applied, 0);
+
     entity->ext.aluraUne.hit = 1;
     if ((s16)entity->hp <= 0)
     {

@@ -108,7 +108,8 @@ void SkullMillioneFamily_DamagePlayerOnContact(struct EwramData_EntityData *enti
         value <<= 16;
         sum = ((s32)value >> 17) + ((s32)value >> 18);
         sum += gEwramData->playerStatus.maxHP >> 4;
-        sum <<= 16; sum = (u32)sum >> 16;
+        sum <<= 16;
+        sum = (u32)sum >> 16;
         effect.attack = entity->attack + (u32)sum / 3;
     }
     effect.reaction = attack->effectFlags;
@@ -133,7 +134,7 @@ void SkullMillioneFamilyPart_Update(struct EwramData_EntityData *entity)
         if (parent->state == SKULL_MILLIONE_FAMILY_STATE_DEATH) entity->state = SKULL_MILLIONE_FAMILY_PART_STATE_DETACH;
         else if (gEwramData->gameState.timeStopTimer != 0)
         {
-            const struct EntityTemplate *entry = (const struct EntityTemplate *)(parent->enemyId * sizeof(*entry) + (u32)sEnemyData);
+            const struct EntityTemplate *entry = &sEnemyData[parent->enemyId];
             if (!(entry->flags_1C & 0x400)) return;
         }
     }
@@ -162,8 +163,7 @@ void SkullMillioneFamilyPart_Update(struct EwramData_EntityData *entity)
         }
         entity->posX.part16.integer = Pos_AddOffset(&parent->posX.part16.integer, offset);
         entity->posY.part16.integer = parent->posY.part16.integer - 6;
-        value = (s16)rotation;
-        value += (u16)entity->ext.skullMillionePart.angle;
+        value = (s16)rotation + (u16)entity->ext.skullMillionePart.angle;
         entity->ext.skullMillionePart.angle = value;
         break;
     case SKULL_MILLIONE_FAMILY_PART_STATE_DETACH:
@@ -183,8 +183,7 @@ void SkullMillioneFamilyPart_Update(struct EwramData_EntityData *entity)
     case SKULL_MILLIONE_FAMILY_PART_STATE_FALL:
         rotation = 0xB00;
         if (entity->flipX) rotation = (u16)-rotation;
-        value = (s16)rotation;
-        value += (u16)entity->ext.skullMillionePart.angle;
+        value = (s16)rotation + (u16)entity->ext.skullMillionePart.angle;
         entity->ext.skullMillionePart.angle = value;
         EntityAccelerateAndMove(entity, 0x80000);
         if (!EntityIsOutsideScreen(entity, 4)) break;
@@ -198,7 +197,7 @@ void SkullMillioneFamilyPart_Update(struct EwramData_EntityData *entity)
 }
 
 /* Shared Skull Millione / Cagnazzo / Lubicant setup and movement. */
-#define BACKGROUND ((struct BgLayerState *)((u8 *)gEwramData + OFFSET_OF(struct EwramData, bgInfo[1])))
+#define BACKGROUND (&gEwramData->bgInfo[1])
 
 /**
  * @brief Create a hidden attached sprite with an affine slot and the selected

@@ -620,18 +620,14 @@ void EquipmentMenu_Open(struct EwramData_EntityData *page)
  */
 s32 EquipmentMenu_Update(struct EwramData_EntityData *page)
 {
-    struct PlayerStatus *stats;
-    s32 repeated;
-    s32 new;
-    s32 ret;
     s32 text;
     s32 type;
     const u8 *info;
+    struct PlayerStatus *stats = &gEwramData->playerStatus;
+    s32 repeated = gEwramData->inputData.repeatedInput;
+    s32 new = gEwramData->inputData.newInput;
+    s32 ret = 0;
 
-    stats = &gEwramData->playerStatus;
-    repeated = gEwramData->inputData.repeatedInput;
-    new = gEwramData->inputData.newInput;
-    ret = 0;
     if (page->state == EQUIPMENT_MENU_STATE_LIST)
     {
         EquipmentMenu_UpdateList(page);
@@ -686,15 +682,15 @@ s32 EquipmentMenu_Update(struct EwramData_EntityData *page)
     }
     else if (repeated & 0xC0)
     {
+        s32 b;
+
         PlaySong(SE_MENU_CURSOR);
         page->ext.menuList.top = ret;
         page->ext.menuList.cursor = ret;
         page->ext.menuList.item = 0xFF;
         MENU_PAGE_DRAWN_TOP(page) = ret;
-        {
-            s32 b = page->subState;
-            page->subState = Mod((repeated & 0x40) ? b + 2 : b + 1, 3);
-        }
+        b = page->subState;
+        page->subState = Mod((repeated & 0x40) ? b + 2 : b + 1, 3);
         switch (page->subState)
         {
         case 0:
@@ -776,17 +772,18 @@ void Player_RefreshEquipmentStats(void)
 {
     struct EwramData *data = gEwramData;
     struct EquipmentStats *preview = (struct EquipmentStats *)data->sharedScratchBuffer;
+    struct EwramData *current;
     CalculateStats(-1, 0);
-    {
-        struct EwramData *current = gEwramData;
-        current->playerState.preparedStats[0] = preview->stats[0];
-        current->playerState.preparedStats[1] = preview->stats[1];
-        current->playerState.preparedStats[2] = preview->stats[2];
-        current->playerState.preparedStats[3] = preview->stats[3];
-        current->playerState.preparedResistances = preview->flags;
-        current->playerState.equipmentAttackBonus = preview->attack;
-        current->playerState.equipmentDefenseBonus = preview->defense;
-    }
+
+    current = gEwramData;
+    current->playerState.preparedStats[0] = preview->stats[0];
+    current->playerState.preparedStats[1] = preview->stats[1];
+    current->playerState.preparedStats[2] = preview->stats[2];
+    current->playerState.preparedStats[3] = preview->stats[3];
+    current->playerState.preparedResistances = preview->flags;
+    current->playerState.equipmentAttackBonus = preview->attack;
+    current->playerState.equipmentDefenseBonus = preview->defense;
+
     Player_ApplyPreparedStats();
     Player_RecalculateAttackDefense();
 }

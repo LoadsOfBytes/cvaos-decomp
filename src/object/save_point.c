@@ -82,6 +82,8 @@ void SavePoint_ShowSavePromptLow(void)
     s32 y = 0x15;
     s32 i;
     s16 *buf;
+    s16 *first;
+    s32 j;
 
     BgPalette_LoadRange(sSavePromptBgPalette, 0, 2, 0xD);
     Text_SetBackgroundColor(3);
@@ -96,49 +98,42 @@ void SavePoint_ShowSavePromptLow(void)
     Text12_SetCursor(0x18, 1);
     Text12_Print(Text_GetLocalizedEntry(0x34D), 0);
     Text_SetBackgroundColor(3);
-    {
-        s16 *first = (s16 *)gEwramData->sharedScratchBuffer;
-        s32 j;
-        for (j = 0; j <= 4; j++)
-            *first++ = (j + 0xAC) | (s16)0xE200;
-        DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
-                           (u32 *)(BG_SCREEN_ADDR(28) + 0xE + ((y + 2) << 6)));
-    }
-    {
-        buf = (s16 *)gEwramData->sharedScratchBuffer;
-        for (i = 0; i <= 4; i++)
-            *buf++ = (i + 0xCC) | (s16)0xE200;
-        DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
-                           (u32 *)(BG_SCREEN_ADDR(28) + 0xE + ((y + 3) << 6)));
-    }
-    {
-        buf = (s16 *)gEwramData->sharedScratchBuffer;
-        for (i = 0; i <= 4; i++)
-            *buf++ = (i + 0xB2) | (s16)0xE200;
-        DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
-                           (u32 *)(BG_SCREEN_ADDR(28) + 0x28 + ((y + 2) << 6)));
-    }
-    {
-        buf = (s16 *)gEwramData->sharedScratchBuffer;
-        for (i = 0; i <= 4; i++)
-            *buf++ = (i + 0xD2) | (s16)0xE200;
-        DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
-                           (u32 *)(BG_SCREEN_ADDR(28) + 0x28 + ((y + 3) << 6)));
-    }
-    {
-        buf = (s16 *)gEwramData->sharedScratchBuffer;
-        for (i = 0; i <= 23; i++)
-            *buf++ = (i + 0xA0) | (s16)0xE200;
-        DmaQueue_DirectCopy(24, (u32 *)gEwramData->sharedScratchBuffer,
-                           (u32 *)(BG_SCREEN_ADDR(28) + 0x14 + (y << 6)));
-    }
-    {
-        buf = (s16 *)gEwramData->sharedScratchBuffer;
-        for (i = 0; i <= 23; i++)
-            *buf++ = (i + 0xC0) | (s16)0xE200;
-        DmaQueue_DirectCopy(24, (u32 *)gEwramData->sharedScratchBuffer,
-                           (u32 *)(BG_SCREEN_ADDR(28) + 0x14 + ((y + 1) << 6)));
-    }
+
+    first = (s16 *)gEwramData->sharedScratchBuffer;
+    for (j = 0; j <= 4; j++)
+        *first++ = (j + 0xAC) | (s16)0xE200;
+    DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
+                       (u32 *)(BG_SCREEN_ADDR(28) + 0xE + ((y + 2) << 6)));
+
+    buf = (s16 *)gEwramData->sharedScratchBuffer;
+    for (i = 0; i <= 4; i++)
+        *buf++ = (i + 0xCC) | (s16)0xE200;
+    DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
+                       (u32 *)(BG_SCREEN_ADDR(28) + 0xE + ((y + 3) << 6)));
+
+    buf = (s16 *)gEwramData->sharedScratchBuffer;
+    for (i = 0; i <= 4; i++)
+        *buf++ = (i + 0xB2) | (s16)0xE200;
+    DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
+                       (u32 *)(BG_SCREEN_ADDR(28) + 0x28 + ((y + 2) << 6)));
+
+    buf = (s16 *)gEwramData->sharedScratchBuffer;
+    for (i = 0; i <= 4; i++)
+        *buf++ = (i + 0xD2) | (s16)0xE200;
+    DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
+                       (u32 *)(BG_SCREEN_ADDR(28) + 0x28 + ((y + 3) << 6)));
+
+    buf = (s16 *)gEwramData->sharedScratchBuffer;
+    for (i = 0; i <= 23; i++)
+        *buf++ = (i + 0xA0) | (s16)0xE200;
+    DmaQueue_DirectCopy(24, (u32 *)gEwramData->sharedScratchBuffer,
+                       (u32 *)(BG_SCREEN_ADDR(28) + 0x14 + (y << 6)));
+
+    buf = (s16 *)gEwramData->sharedScratchBuffer;
+    for (i = 0; i <= 23; i++)
+        *buf++ = (i + 0xC0) | (s16)0xE200;
+    DmaQueue_DirectCopy(24, (u32 *)gEwramData->sharedScratchBuffer,
+                       (u32 *)(BG_SCREEN_ADDR(28) + 0x14 + ((y + 1) << 6)));
 }
 
 static inline u32 *BgMapTilePtr(u32 rowBytes, u32 colAddr)
@@ -167,48 +162,42 @@ void SavePoint_ShowSavePrompt(void)
     Text12_Print(Text_GetLocalizedEntry(0x34B), 0);
     Text12_SetCursor(0x18, 1);
     Text12_Print(Text_GetLocalizedEntry(0x34D), 0);
-    {
-        buf = (s16 *)gEwramData->sharedScratchBuffer;
-        for (i = 0; i <= 4; i++)
-            *buf++ = (i + 0xAC) | (s16)0xE200;
-        DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
-                           (u32 *)(BG_SCREEN_ADDR(28) + 0x10 + ((y + 3) << 6)));
-    }
-    {
-        buf = (s16 *)gEwramData->sharedScratchBuffer;
-        for (i = 0; i <= 4; i++)
-            *buf++ = (i + 0xCC) | (s16)0xE200;
-        DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
-                           (u32 *)(BG_SCREEN_ADDR(28) + 0x10 + ((y + 4) << 6)));
-    }
-    {
-        buf = (s16 *)gEwramData->sharedScratchBuffer;
-        for (i = 0; i <= 4; i++)
-            *buf++ = (i + 0xB2) | (s16)0xE200;
-        DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
-                           (u32 *)(BG_SCREEN_ADDR(28) + 0x28 + ((y + 3) << 6)));
-    }
-    {
-        buf = (s16 *)gEwramData->sharedScratchBuffer;
-        for (i = 0; i <= 4; i++)
-            *buf++ = (i + 0xD2) | (s16)0xE200;
-        DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
-                           (u32 *)(BG_SCREEN_ADDR(28) + 0x28 + ((y + 4) << 6)));
-    }
-    {
-        buf = (s16 *)gEwramData->sharedScratchBuffer;
-        for (i = 0; i <= 23; i++)
-            *buf++ = (i + 0xA0) | (s16)0xE200;
-        DmaQueue_DirectCopy(24, (u32 *)gEwramData->sharedScratchBuffer,
-                           (u32 *)(BG_SCREEN_ADDR(28) + 0x14 + (y << 6)));
-    }
-    {
-        buf = (s16 *)gEwramData->sharedScratchBuffer;
-        for (i = 0; i <= 23; i++)
-            *buf++ = (i + 0xC0) | (s16)0xE200;
-        DmaQueue_DirectCopy(24, (u32 *)gEwramData->sharedScratchBuffer,
-                           BgMapTilePtr((y + 1) << 6, BG_SCREEN_ADDR_INT(28) + colOffset));
-    }
+
+    buf = (s16 *)gEwramData->sharedScratchBuffer;
+    for (i = 0; i <= 4; i++)
+        *buf++ = (i + 0xAC) | (s16)0xE200;
+    DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
+                       (u32 *)(BG_SCREEN_ADDR(28) + 0x10 + ((y + 3) << 6)));
+
+    buf = (s16 *)gEwramData->sharedScratchBuffer;
+    for (i = 0; i <= 4; i++)
+        *buf++ = (i + 0xCC) | (s16)0xE200;
+    DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
+                       (u32 *)(BG_SCREEN_ADDR(28) + 0x10 + ((y + 4) << 6)));
+
+    buf = (s16 *)gEwramData->sharedScratchBuffer;
+    for (i = 0; i <= 4; i++)
+        *buf++ = (i + 0xB2) | (s16)0xE200;
+    DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
+                       (u32 *)(BG_SCREEN_ADDR(28) + 0x28 + ((y + 3) << 6)));
+
+    buf = (s16 *)gEwramData->sharedScratchBuffer;
+    for (i = 0; i <= 4; i++)
+        *buf++ = (i + 0xD2) | (s16)0xE200;
+    DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
+                       (u32 *)(BG_SCREEN_ADDR(28) + 0x28 + ((y + 4) << 6)));
+
+    buf = (s16 *)gEwramData->sharedScratchBuffer;
+    for (i = 0; i <= 23; i++)
+        *buf++ = (i + 0xA0) | (s16)0xE200;
+    DmaQueue_DirectCopy(24, (u32 *)gEwramData->sharedScratchBuffer,
+                       (u32 *)(BG_SCREEN_ADDR(28) + 0x14 + (y << 6)));
+
+    buf = (s16 *)gEwramData->sharedScratchBuffer;
+    for (i = 0; i <= 23; i++)
+        *buf++ = (i + 0xC0) | (s16)0xE200;
+    DmaQueue_DirectCopy(24, (u32 *)gEwramData->sharedScratchBuffer,
+                       BgMapTilePtr((y + 1) << 6, BG_SCREEN_ADDR_INT(28) + colOffset));
 }
 
 /**
@@ -383,18 +372,17 @@ void SavePointCreate(struct EwramData_EntityData *entity)
  * without narrowing it to u16. */
 void SavePointUpdate(struct EwramData_EntityData *entity)
 {
-    struct EwramData **ew;
-    u8 state;
     u16 held = gEwramData->inputData.heldInput;
     u16 pressed = gEwramData->inputData.newInput;
-    state = entity->state;
-    ew = &gEwramData;
+    u8 state = entity->state;
+    struct EwramData **ew = &gEwramData;
 
     switch (state)
     {
     case SAVE_POINT_STATE_WAIT_FOR_PLAYER:
     {
         u8 sub = entity->subState;
+        s32 r;
         if (sub == 0)
         {
             if ((pressed & KEY_UP) && Entity_IsInRect((*ew)->playerState.player, 0x68, 0x80, 0x20, 0x37))
@@ -406,26 +394,25 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
             gEwramData->gameState.stateFlags &= ~STATE_EVENT_RUNNING;
             break;
         }
+
+        r = Player_IsBusy();
+        if (r == 0)
         {
-            s32 r = Player_IsBusy();
-            if (r == 0)
-            {
-                PlaySong(SE_MENU_SELECT);
-                BgPalette_StopColorFade();
-                ObjPalette_StopColorFade();
-                RedSoul_CancelAll();
-                gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
-                SavePoint_ShowSavePrompt();
-                Player_RestoreHPAndMP();
-                gEwramData->startPauseEnabled = 0;
-                entity->ext.savePoint.yesSelected = 1;
-                entity->subState = r;
-                entity->state++;
-                break;
-            }
-            if (entity->timer == 3)
-                entity->subState = 0;
+            PlaySong(SE_MENU_SELECT);
+            BgPalette_StopColorFade();
+            ObjPalette_StopColorFade();
+            RedSoul_CancelAll();
+            gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
+            SavePoint_ShowSavePrompt();
+            Player_RestoreHPAndMP();
+            gEwramData->startPauseEnabled = 0;
+            entity->ext.savePoint.yesSelected = 1;
+            entity->subState = r;
+            entity->state++;
+            break;
         }
+        if (entity->timer == 3)
+            entity->subState = 0;
         break;
     }
     case SAVE_POINT_STATE_SHOW_PROMPT:
@@ -927,11 +914,7 @@ void SaveSparkle_Create(s32 x, s32 y, s32 accelX, s32 accelY, s32 phase, u8 pale
         child->palette = palette;
         SPARKLE_OWNER(child) = (s32)entity;
         child->spriteLayer = entity->spriteLayer + 1;
-        {
-            s32 affineSlot = entity->affineIndex;
-
-            child->affineIndex = affineSlot;
-        }
+        child->affineIndex = entity->affineIndex;
     }
 }
 
@@ -956,8 +939,11 @@ static inline s32 RoomY(void) { return (s16)gEwramData->bgInfo[1].yPos.part16.in
 
 static inline s32 ExitSum(void)
 {
-    struct ExitRoom *room; s32 sum, i;
-    { struct GameState *ctx = &gEwramData->gameState; room = (struct ExitRoom *)ctx->currentRoomDefinition; }
+    struct ExitRoom *room;
+    s32 sum, i;
+    struct GameState *ctx = &gEwramData->gameState;
+
+    room = (struct ExitRoom *)ctx->currentRoomDefinition;
     sum = 0;
     for (i = 0; i < room->count; i++)
         sum += room->exits[i].direction;
@@ -968,8 +954,6 @@ void SaveWarpRoomWallCreate(struct EwramData_EntityData *entity)
 {
     u8 *gfx, *palette, *sprite;
     s32 layer, graphics, sum, i;
-    struct ExitRoom *room;
-    struct RoomExit *exit;
     if (entity->spawnParam0 == 0)
     {
         gfx = sWarpRoomGfx;

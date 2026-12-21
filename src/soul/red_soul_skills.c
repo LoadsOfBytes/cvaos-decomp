@@ -166,7 +166,6 @@ static inline s32 RandomSpread(s32 range)
     return (RandomNumberGenerator() & (range - 1)) - range / 2;
 }
 
-#define CONTEXT ((struct PlayerState *)((u8 *)gEwramData + OFFSET_OF(struct EwramData, playerState)))
 
 static inline u8 Enable(u8 value) { return value | 4; }
 /* Student Witch soul projectile: fall, slide, wait after collision, then
@@ -185,9 +184,7 @@ void SkillStudentWitchUse(struct EwramData_EntityData *entity)
             void *palette = set->palette;
             void *sprites = set->spriteSheet;
             s32 animation;
-            CONTEXT->redSoulGfx = ObjGfx_LoadResource(graphics, 0x10000);
-            ObjPalette_LoadRange(palette, 0, 1, 2);
-            Sprite_Attach(entity, sprites, CONTEXT->redSoulGfx, 2);
+            Skill_AttachGraphics(entity, 0, graphics, palette, sprites);
             animation = 0;
             if ((RandomNumberGenerator() & 7) == 0) animation = 1;
             animation = (u32)animation << 16;
@@ -202,7 +199,7 @@ void SkillStudentWitchUse(struct EwramData_EntityData *entity)
             HitBox_SetAttackRaw(entity, HITBOX(-12, -16, 24, 16));
             entity->hit.flags = Enable(entity->hit.flags);
             Hit_SetTimerOverride(1, 10);
-            CONTEXT->nbrActiveRedSoulEntities++;
+            gEwramData->playerState.nbrActiveRedSoulEntities++;
             entity->state++;
         }
         /* fall through */
@@ -228,8 +225,8 @@ void SkillStudentWitchUse(struct EwramData_EntityData *entity)
         else entity->state = STUDENT_WITCH_SKILL_STATE_END;
         break;
     case STUDENT_WITCH_SKILL_STATE_END:
-        CONTEXT->activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
-        CONTEXT->nbrActiveRedSoulEntities--;
+        gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
+        gEwramData->playerState.nbrActiveRedSoulEntities--;
         EntityDelete(entity);
         return;
     }
@@ -328,7 +325,7 @@ static inline struct EwramData_EntityData *SpawnBone(s32 x, s32 y, u8 frame)
 
     if (bone == NULL)
         return NULL;
-        Skill_LoadGraphicsSet(bone, 0, 17);
+    Skill_LoadGraphicsSet(bone, 0, 17);
     bone->animFrame = frame;
     bone->drawFunc = Sprite_DrawEntity;
     bone->spriteLayer = 0xD;
@@ -343,6 +340,7 @@ void Skill_Skeleton_ZombieSoldier_RockArmor_WaiterSkeleton_GiantSkeleton_BomberA
     const struct RedSoulShotInfo *info = &sRedSoulShotInfo[entity->ext.redSoul.param];
     struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
     s32 result;
+    s32 vx;
 
     switch (entity->state)
     {
@@ -380,13 +378,13 @@ void Skill_Skeleton_ZombieSoldier_RockArmor_WaiterSkeleton_GiantSkeleton_BomberA
             entity->animFrame = info->frame;
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0xD;
-    {
-        s32 vx = info->velX;
+
+        vx = info->velX;
         entity->ext.skillThrow.speed = vx;
         entity->velX.whole = vx;
         if (entity->flipX)
             entity->velX.whole = -vx;
-    }
+
         entity->velY.whole = info->velY;
         entity->accelY.whole = info->accelY;
         entity->scrollWithBg = 1;
@@ -436,9 +434,8 @@ void Skill_Skeleton_ZombieSoldier_RockArmor_WaiterSkeleton_GiantSkeleton_BomberA
                 entity->drawSkip = 1;
             if (entity->timer <= 0xF && !(entity->timer & 1))
             {
-                struct EwramData_EntityData *debris;
+                struct EwramData_EntityData *debris = Effect_SpawnShared(entity->posX.whole + RandomSpread(0x80000), entity->posY.whole + RandomSpread(0x80000), 4, 6);
 
-                debris = Effect_SpawnShared(entity->posX.whole + RandomSpread(0x80000), entity->posY.whole + RandomSpread(0x80000), 4, 6);
                 if (debris != NULL)
                     debris->accelY.whole = (RandomNumberGenerator() & 0x3FF) + -0x1A00;
             }
@@ -491,12 +488,11 @@ void Skill_Skeleton_ZombieSoldier_RockArmor_WaiterSkeleton_GiantSkeleton_BomberA
             EntityAccelerateAndMoveY(entity, 0x80000);
             if ((info->flags & 0x100) && entity->ext.skillBone.hit != 0)
             {
-                struct EwramData_EntityData *fx;
                 s32 i;
                 s32 x = entity->posX.whole;
                 s32 y = entity->posY.whole;
+                struct EwramData_EntityData *fx = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, RedSoulEffect_UpdateAccelerated);
 
-                fx = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, RedSoulEffect_UpdateAccelerated);
                 if (fx != NULL)
                 {
                     Skill_LoadGraphicsSet(fx, 0, 17);
@@ -509,12 +505,10 @@ void Skill_Skeleton_ZombieSoldier_RockArmor_WaiterSkeleton_GiantSkeleton_BomberA
                 PlaySong(0xD2);
                 for (i = 0; i <= 2; i++)
                 {
-                    struct EwramData_EntityData *bone;
                     u8 frame = RandomNumberGenerator() % 2; /* % 2: result in the constant register */
                     s32 bx = entity->posX.whole;
                     s32 by = entity->posY.whole;
-
-                    bone = SpawnBone(bx, by, frame + 10);
+                    struct EwramData_EntityData *bone = SpawnBone(bx, by, frame + 10);
 
                     if (bone == NULL)
                         break;
@@ -618,6 +612,11 @@ void SkillWingedSkeletonHitBoxUpdate(struct EwramData_EntityData *entity)
 void SkillWingedSkeletonUse(struct EwramData_EntityData *entity)
 {
     u16 slot;
+    struct EwramData_EntityData *child;
+    s32 angle;
+    u16 x;
+    u16 y;
+    u16 step;
 
     switch (entity->state)
     {
@@ -634,8 +633,8 @@ void SkillWingedSkeletonUse(struct EwramData_EntityData *entity)
         entity->drawFunc = Sprite_DrawEntity;
         entity->affineIndex = slot;
         entity->affine = 1;
-    {
-        struct EwramData_EntityData *child = RedSoul_CreateEntity(entity, SkillWingedSkeletonHitBoxUpdate);
+
+        child = RedSoul_CreateEntity(entity, SkillWingedSkeletonHitBoxUpdate);
         if (child == NULL)
         {
             ObjAffine_Free(entity->affineIndex);
@@ -643,12 +642,12 @@ void SkillWingedSkeletonUse(struct EwramData_EntityData *entity)
             EntityDelete(entity);
             return;
         }
-    }
+
         Entity_PlaceRelativeToWide(entity, entity->ext.redSoul.owner, 8, -0x1A);
         entity->scrollWithBg = 1;
         entity->spriteLayer = 0xD;
         entity->state++;
-    {
+
         SKILL_WINGED_SKELETON_ANGLE(entity) = 0xF800;
         SKILL_WINGED_SKELETON_TURN_STEP(entity) = 0x100;
         entity->velX.whole = Q16(4);
@@ -660,7 +659,7 @@ void SkillWingedSkeletonUse(struct EwramData_EntityData *entity)
             SKILL_WINGED_SKELETON_TURN_STEP(entity) = -SKILL_WINGED_SKELETON_TURN_STEP(entity);
             entity->velX.whole = -entity->velX.whole;
         }
-    }
+
         PlaySong(0xE4);
         gEwramData->playerState.nbrActiveRedSoulEntities++;
     case WINGED_SKELETON_SKILL_STATE_FLY:
@@ -671,10 +670,8 @@ void SkillWingedSkeletonUse(struct EwramData_EntityData *entity)
             entity->hidden = 1;
             break;
         }
-    {
-        s32 angle;
-        u16 x, y;
-        u16 step = SKILL_WINGED_SKELETON_TURN_STEP(entity);
+
+        step = SKILL_WINGED_SKELETON_TURN_STEP(entity);
         if (SKILL_WINGED_SKELETON_TURN_STEP(entity) != 0)
         {
             u16 cur = SKILL_WINGED_SKELETON_ANGLE(entity);
@@ -701,7 +698,6 @@ void SkillWingedSkeletonUse(struct EwramData_EntityData *entity)
             entity->state = WINGED_SKELETON_SKILL_STATE_FADE;
             entity->timer = 0x20;
         }
-    }
         break;
     case WINGED_SKELETON_SKILL_STATE_FADE:
         entity->drawSkip = 1;
@@ -1543,6 +1539,8 @@ void SkillKillerFishUse(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
     s32 r;
+    s16 x;
+    s16 y;
 
     entity->roomActive = 1;
     switch (entity->state)
@@ -1555,11 +1553,9 @@ void SkillKillerFishUse(struct EwramData_EntityData *entity)
         Hit_SetTimerOverride(1, 30);
         Entity_PlaceRelativeToWide(entity, parent, 0x14, -0xC);
         entity->flipX ^= 1;
-    {
         entity->velX.whole = -Q16(2.5);
         if (entity->flipX)
             entity->velX.whole = -entity->velX.whole;
-    }
         entity->scrollWithBg = 1;
         entity->state = KILLER_FISH_SKILL_STATE_APPEAR;
         Hit_Enable(entity, 5, 0, 0);
@@ -1571,9 +1567,9 @@ void SkillKillerFishUse(struct EwramData_EntityData *entity)
     case KILLER_FISH_SKILL_STATE_APPEAR:
         if (!(entity->animFlags & ANIM_FLAG_FINISHED))
             break;
-    {
-        s16 x = GetEntityRoomXPositionInteger(entity);
-        s16 y = GetEntityRoomYPositionInteger(entity);
+
+        x = GetEntityRoomXPositionInteger(entity);
+        y = GetEntityRoomYPositionInteger(entity);
         if (Collision_IsPointSolid(x, y) || Collision_IsPointSolid(x, y - 0x10))
         {
             struct EwramData_EntityData *target = NearestTarget(entity);
@@ -1608,7 +1604,7 @@ void SkillKillerFishUse(struct EwramData_EntityData *entity)
             PlaySong(0x1AD);
             PlaySong(0xDB);
         }
-    }
+
         Anim_StartIndexed(entity, 0, 0, 1);
         break;
     case KILLER_FISH_SKILL_STATE_FLY:
@@ -2181,32 +2177,32 @@ void SkillArachneUse(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
     u32 v;
     s32 i;
+    s32 vx;
+    u8 v_;
 
     switch (entity->state)
     {
     case ARACHNE_SKILL_STATE_INIT:
     {
-        struct SoulGraphicsResources *t = SkillGraphics_GetSet(info->graphicsIndex);
-        void *gfx = t->graphics;
-        void *pal = t->palette;
-        void *oam = t->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
+        Skill_LoadGraphicsSet(entity, 0, info->graphicsIndex);
     }
         Anim_StartIndexed(entity, info->animation, 0, info->param);
         entity->drawFunc = Sprite_DrawEntity;
         entity->scrollWithBg = 1;
         Entity_PlaceRelativeToWide(entity, parent, 8, -0x1A);
-    {
-        s32 vx = info->velX;
+
+        vx = info->velX;
         entity->velX.whole = vx;
         entity->accelY.whole = info->accelY;
         entity->velY.whole = info->velY;
         if (entity->flipX)
             entity->velX.whole = -vx;
-    }
+
         Hit_SetTimerOverride(1, 30);
         Hit_Enable(entity, 5, RedSoul_AnchorToHitTarget, 0);
-        { u8 v_ = entity->hit.flags; v_ |= 4; entity->hit.flags = v_; }
+        v_ = entity->hit.flags;
+        v_ |= 4;
+        entity->hit.flags = v_;
         if (info->song != 0)
             PlaySong(info->song);
         gEwramData->playerState.nbrActiveRedSoulEntities++;
@@ -2228,12 +2224,10 @@ void SkillArachneUse(struct EwramData_EntityData *entity)
         PlaySong(0xD2);
         for (i = 0; i <= 2; i++)
         {
-            struct EwramData_EntityData *bone;
             u8 frame = RandomNumberGenerator() % 2;
             s32 bx = entity->posX.whole;
             s32 by = entity->posY.whole;
-
-            bone = SpawnBone(bx, by, frame + 10);
+            struct EwramData_EntityData *bone = SpawnBone(bx, by, frame + 10);
 
             if (bone == NULL)
                 break;
@@ -2606,16 +2600,14 @@ void SkillTinyDevilUpdate(struct EwramData_EntityData *entity)
     s32 r;
     s32 angle, diff;
     s32 timer;
+    s32 tx;
+    s32 ty;
 
     switch (entity->state)
     {
     case TINY_DEVIL_PROJECTILE_STATE_INIT:
     {
-        struct SoulGraphicsResources *set = SkillGraphics_GetSet(21);
-        void *gfx = set->graphics;
-        void *pal = set->palette;
-        void *oam = set->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
+        Skill_LoadGraphicsSet(entity, 0, 21);
     }
         Anim_StartIndexed(entity, 0, 0, 0);
         entity->drawFunc = Sprite_DrawEntity;
@@ -2650,13 +2642,13 @@ void SkillTinyDevilUpdate(struct EwramData_EntityData *entity)
         if (entity->ext.skillHoming.speed <= 0x4FFFF)
             entity->ext.skillHoming.speed += 0x4000;
         victim = entity->ext.skillHoming.target;
-        {
-            s32 tx = victim->posX.whole;
-            s32 ty = victim->posY.whole;
-            angle = (s16)SKILL_TINY_DEVIL_HEADING(entity);
-            diff = (u16)ArcTan2((s16)(Q16_TO_INT(tx) - (s16)entity->posX.part16.integer),
-                                (s16)(Q16_TO_INT(ty) - (s16)entity->posY.part16.integer)) - angle;
-        }
+
+        tx = victim->posX.whole;
+        ty = victim->posY.whole;
+        angle = (s16)SKILL_TINY_DEVIL_HEADING(entity);
+        diff = (u16)ArcTan2((s16)(Q16_TO_INT(tx) - (s16)entity->posX.part16.integer),
+                            (s16)(Q16_TO_INT(ty) - (s16)entity->posY.part16.integer)) - angle;
+
         if (diff > 0)
         {
             if (diff <= 0x7FFF)

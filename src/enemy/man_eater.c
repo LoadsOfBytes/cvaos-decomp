@@ -97,6 +97,8 @@ void ManEaterPart_OnHit(struct EwramData_EntityData *entity, struct EwramData_En
     s32 damage;
     if (!(part->enemyFlags & ENEMY_FLAG_DEFEATED))
     {
+        u16 hp;
+
         if (part->enemyFlags & ENEMY_FLAG_NAME_SHOWN)
         {
             entity->enemyFlags |= ENEMY_FLAG_NAME_SHOWN;
@@ -108,11 +110,9 @@ void ManEaterPart_OnHit(struct EwramData_EntityData *entity, struct EwramData_En
             damage = Hit_ResolveDamageWide(entity, attacker, hit, (s16)strength);
         }
         part->ext.manEater.headFlags |= 2;
-        {
-            u16 hp = part->hp;
-            damage = (s16)damage;
-            part->hp = hp - damage;
-        }
+        hp = part->hp;
+        damage = (s16)damage;
+        part->hp = hp - damage;
         Entity_ShowDamage(entity, damage, 0);
         if ((s16)part->hp <= 0)
         {
@@ -253,18 +253,8 @@ void ManEaterChainAnchor_Update(struct EwramData_EntityData *entity)
         dx = (s16)(Target_GetPixelX(entity) - entity->posX.part16.integer);
         dy = (s16)(Target_GetPixelY(entity) - entity->posY.part16.integer);
         angle = ArcTan2(dx, dy);
-        {
-            s32 offsetX = Cos(angle);
-            s32 x = entity->posX.whole;
-            x += offsetX;
-            entity->posX.whole = x;
-        }
-        {
-            s32 offsetY = Sin(angle);
-            s32 y = entity->posY.whole;
-            y += offsetY;
-            entity->posY.whole = y;
-        }
+        entity->posX.whole = entity->posX.whole + Cos(angle);
+        entity->posY.whole = entity->posY.whole + Sin(angle);
         if (parent->state != MAN_EATER_HEAD_STATE_ATTACK) entity->state = entity->ext.manEaterLink.savedState;
         break;
     }
@@ -282,13 +272,19 @@ void ManEaterSegment_Update(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *next = &gEwramData->entityData[entity->ext.manEater.baseIndex];
     s32 amplitude;
     s32 angle;
+    struct AnimScript *anim;
 
     if ((head->ext.manEater.headFlags & 4) && head->subState < (entity->ext.manEater.orbitSlot + 1) * 4)
     {
         struct EwramData_EntityData *debris = Effect_SpawnShared(entity->posX.whole, entity->posY.whole, 13, 8);
         if (debris != NULL)
         {
-            { s32 f = RandomNumberGenerator() % 2; s8 *p = (s8 *)debris + 0x58; s32 t = f << 6; *p = (*p & ~0x40) | t; }
+            s32 f = RandomNumberGenerator() % 2;
+            s8 *p = (s8 *)debris + 0x58;
+            s32 t = f << 6;
+
+            *p = (*p & ~0x40) | t;
+
             debris->flipY = RandomNumberGenerator() % 2;
         }
         PlaySong(SE_ENEMY_DEATH_SOFT);
@@ -310,10 +306,8 @@ void ManEaterSegment_Update(struct EwramData_EntityData *entity)
             return;
         }
         Anim_StartIndexed(entity, 4, 0, 1);
-        {
-            struct AnimScript *anim = entity->animScript;
-            entity->animStep = (6 - entity->ext.manEater.orbitSlot) % anim->stepCount;
-        }
+        anim = entity->animScript;
+        entity->animStep = (6 - entity->ext.manEater.orbitSlot) % anim->stepCount;
         if ((entity->stage = entity->ext.manEater.orbitSlot) == 5)
         {
             entity->ext.manEaterLink.drops = 1;
@@ -369,17 +363,19 @@ void ManEaterSegment_Update(struct EwramData_EntityData *entity)
         case 1:
         {
             s32 x, y, nx;
+            s32 ny;
+            s32 q;
             entity->posX.whole = x = head->posX.whole - entity->accelX.whole;
             entity->posY.whole = y = head->posY.whole - entity->accelY.whole;
             amplitude = entity->ext.manEater.orbitSlot * entity->timer / (7 - entity->ext.manEater.orbitSlot) + 0x60;
             nx = next->posX.whole;
             nx += (x - nx) * 0x60 / amplitude;
-            {
-                s32 ny = next->posY.whole;
-                s32 q = (y - ny) * 0x60 / amplitude;
-                entity->posX.whole = nx;
-                entity->posY.whole = ny + q;
-            }
+
+            ny = next->posY.whole;
+            q = (y - ny) * 0x60 / amplitude;
+            entity->posX.whole = nx;
+            entity->posY.whole = ny + q;
+
             if (entity->timer < 0x30)
                 entity->timer += 2;
             if (head->state == MAN_EATER_HEAD_STATE_COOLDOWN)
@@ -702,29 +698,20 @@ void EnemyManEaterUpdate(struct EwramData_EntityData *entity)
         if (entity->timer != 0) entity->timer--;
         else
         {
+            s32 value;
+
             child = Entity_CreateObject(ManEaterHead_Update);
             if (child == NULL) return;
             child->ext.manEater.ownerIndex = ENTITY_INDEX(entity);
-            {
-                s32 value = ((entity->subState + 1) << 16) / 3;
-                value -= 0x4000;
-                child->ext.manEater.angle = value;
-                child->ext.manEater.baseAngle = value;
-                child->ext.manEater.homeAngle = value;
-            }
+
+            value = (((entity->subState + 1) << 16) / 3) - 0x4000;
+            child->ext.manEater.angle = value;
+            child->ext.manEater.baseAngle = value;
+            child->ext.manEater.homeAngle = value;
+
             child->ext.manEater.orbitSlot = entity->subState;
-            {
-                s32 offsetX = Cos(child->ext.manEater.angle) << 4;
-                s32 x = entity->posX.whole;
-                x += offsetX;
-                child->posX.whole = x;
-            }
-            {
-                s32 offsetY = Sin(child->ext.manEater.angle) << 4;
-                s32 y = entity->posY.whole;
-                y += offsetY;
-                child->posY.whole = y;
-            }
+            child->posX.whole = entity->posX.whole + (Cos(child->ext.manEater.angle) << 4);
+            child->posY.whole = entity->posY.whole + (Sin(child->ext.manEater.angle) << 4);
             entity->timer = 0x30;
             if (++entity->subState > 2) entity->state = MAN_EATER_STATE_ACTIVE;
         }
@@ -742,25 +729,26 @@ void EnemyManEaterUpdate(struct EwramData_EntityData *entity)
             child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ManEaterDebris_Update);
             if (child != NULL)
             {
-                {
-                    s32 offsetX = RandomSigned(0x200000);
-                    s32 x = entity->posX.whole;
-                    x += offsetX;
-                    child->posX.whole = x;
-                }
-                {
-                    s32 offsetY = RandomSigned(0x200000);
-                    s32 y = entity->posY.whole;
-                    y += offsetY;
-                    child->posY.whole = y;
-                }
+                s32 f;
+                s8 *p;
+                s32 t;
+                u8 m;
+
+                child->posX.whole = entity->posX.whole + RandomSigned(0x200000);
+                child->posY.whole = entity->posY.whole + RandomSigned(0x200000);
                 child->velX.whole = RandomSigned(0x20000);
                 child->velY.whole = RandomSigned(0x8000) - 0x18000;
                 child->accelY.whole = Q16(0.125);
                 child->spriteLayer = entity->spriteLayer;
                 Entity_LoadGraphics(child, sManEaterGfx, sManEaterPalette, 0, sManEaterSpriteSheet);
                 child->animFrame = RandomNumberGenerator() % 3 + 0x12;
-                { s32 f = RandomNumberGenerator() & 1; s8 *p = (s8 *)child + 0x58; s32 t = f << 6; u8 m = *p & ~0x40; *p = m | t; }
+
+                f = RandomNumberGenerator() & 1;
+                p = (s8 *)child + 0x58;
+                t = f << 6;
+                m = *p & ~0x40;
+                *p = m | t;
+
                 child->flipY = RandomNumberGenerator() % 2;
                 child->scrollWithBg = 1;
                 child->timer = (RandomNumberGenerator() & 0xF) + 0x28;

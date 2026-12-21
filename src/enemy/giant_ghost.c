@@ -21,6 +21,7 @@
 #include "hitbox.h"
 #include "constants/songs.h"
 #include "entity_hit.h"
+#include "math_inline.h"
 
 void GiantGhost_UpdateMove(struct EwramData_EntityData *);
 void GiantGhost_UpdateAttack(struct EwramData_EntityData *);
@@ -463,11 +464,7 @@ void GiantGhost_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
     s32 i;
     damage = Hit_ResolveDamage(entity, other, hit, damage);
     entity->hitFlashTimer = 8;
-    {
-        u16 hp = entity->hp;
-        damage = (s16)damage;
-        entity->hp = hp - damage;
-    }
+    entity->hp = Hp_Subtract(entity->hp, damage);
     Entity_ShowDamage(entity, (s16)damage, 0);
     if ((s16)entity->hp <= 0)
     {

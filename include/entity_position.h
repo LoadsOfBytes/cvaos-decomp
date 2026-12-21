@@ -19,4 +19,10 @@ static inline s32 Pos_AddRandom(const u16 *origin, s32 random)
     return value;
 }
 
+/* Pixel coordinate `pos` (e.g. entity->posY.part16.integer) moved by `offset`. */
+static inline s32 Pos_Add(u16 pos, s32 offset)
+{
+    return offset + pos;
+}
+
 #endif // ENTITY_POSITION_H

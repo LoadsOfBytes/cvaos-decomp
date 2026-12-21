@@ -22,6 +22,7 @@
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "math_inline.h"
 
 void Tsuchinoko_UpdateJump(struct EwramData_EntityData *entity);
 void Tsuchinoko_SpawnDroplet(struct EwramData_EntityData *parent);
@@ -88,18 +89,14 @@ void EnemyTsuchinokoCreate(struct EwramData_EntityData *entity)
     Entity_SnapToGround(entity);
     entity->state = TSUCHINOKO_STATE_JUMP;
     entity->ext.tsuchinoko.maxHp = entity->hp;
+
+    if ((RandomNumberGenerator() & 0x7F) > 0x18)
     {
-        u32 random = RandomNumberGenerator();
-        u32 mask = 0x7F;
-        mask &= random;
-        if (mask > 0x18)
-        {
-            entity->subState = TSUCHINOKO_JUMP_DIG_AWAY;
-            Anim_StartIndexed(entity, 3, 0, 0);
-            entity->animTimer = 0;
-            entity->animStep = 8;
-            Anim_Update(entity);
-        }
+        entity->subState = TSUCHINOKO_JUMP_DIG_AWAY;
+        Anim_StartIndexed(entity, 3, 0, 0);
+        entity->animTimer = 0;
+        entity->animStep = 8;
+        Anim_Update(entity);
     }
 }
 
@@ -233,38 +230,36 @@ void Tsuchinoko_UpdateDeath(struct EwramData_EntityData *entity)
         entity->velX.whole = 0;
         entity->velY.whole = 0;
         entity->accelY.whole = 0x1000;
+
+        x = entity->posX.whole + (RandomNumberGenerator() & 0x7FFFF) - 0x40000;
+        y = entity->posY.whole + (RandomNumberGenerator() & 0x7FFFF) - 0x40000;
         {
-            x = entity->posX.whole + (RandomNumberGenerator() & 0x7FFFF) - 0x40000;
-            y = entity->posY.whole + (RandomNumberGenerator() & 0x7FFFF) - 0x40000;
-            {
-                s32 vx = RandomNumberGenerator();
-                s32 vy;
-                vx &= 0x1FFFF;
-                vx -= 0x10000;
-                vy = RandomNumberGenerator();
-                vy &= 0x1FFFF;
-                vy -= 0x10000;
-                Effect_SpawnSpatterParticle(x, y, vx, vy, entity->spriteLayer - 1, 2);
-            }
+            s32 vx = RandomNumberGenerator();
+            s32 vy;
+            vx &= 0x1FFFF;
+            vx -= 0x10000;
+            vy = (RandomNumberGenerator() & 0x1FFFF) - 0x10000;
+            Effect_SpawnSpatterParticle(x, y, vx, vy, entity->spriteLayer - 1, 2);
         }
+
         entity->timer = 60;
         entity->subState++;
         /* fall through */
     case 1:
         if (entity->timer == 52)
         {
+            s32 vx;
+            s32 vy;
+
             x = entity->posX.whole + (RandomNumberGenerator() & 0x7FFFF) - 0x40000;
             y = entity->posY.whole + (RandomNumberGenerator() & 0x7FFFF) - 0x40000;
-            {
-                s32 vx = RandomNumberGenerator();
-                s32 vy;
-                vx &= 0x1FFFF;
-                vx -= 0x10000;
-                vy = RandomNumberGenerator();
-                vy &= 0x1FFFF;
-                vy -= 0x10000;
-                Effect_SpawnSpatterParticle(x, y, vx, vy, entity->spriteLayer - 1, 2);
-            }
+
+            vx = RandomNumberGenerator();
+            vx &= 0x1FFFF;
+            vx -= 0x10000;
+            vy = RandomNumberGenerator() & 0x1FFFF;
+            vy -= 0x10000;
+            Effect_SpawnSpatterParticle(x, y, vx, vy, entity->spriteLayer - 1, 2);
         }
         EntityAccelerateAndMove(entity, 0x8000);
         entity->hidden = Entity_GetVisibilityPattern(entity->timer);
@@ -279,11 +274,7 @@ void Tsuchinoko_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
     s32 damage = Player_CalculateAttackPower(hit[2]);
     damage = Hit_ResolveDamage(entity, attacker, hit, damage);
     entity->hitFlashTimer = 8;
-    {
-        u16 hp = entity->hp;
-        damage = (s16)damage;
-        entity->hp = hp - damage;
-    }
+    entity->hp = Hp_Subtract(entity->hp, damage);
     Entity_ShowDamage(entity, (s16)damage, 0);
     if ((s16)entity->hp <= 0)
     {
@@ -366,16 +357,18 @@ void Tsuchinoko_SpawnDroplet(struct EwramData_EntityData *parent)
     struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, TsuchinokoDroplet_Update);
     if (child != NULL)
     {
+        u8 flags;
+
         if (!LoadTsuchinokoGraphics(parent, child))
             EntityDelete(child);
         child->scrollWithBg = 1;
         child->animFrame = 18;
-        {
-            u8 flags = child->hit.flags;
-            flags |= 2;
-            flags |= 4;
-            child->hit.flags = flags;
-        }
+
+        flags = child->hit.flags;
+        flags |= 2;
+        flags |= 4;
+        child->hit.flags = flags;
+
         child->spriteLayer = parent->spriteLayer - 1;
         ENTITY_CREATOR(child) = parent;
         child->flipX = RandomNumberGenerator() % 2;

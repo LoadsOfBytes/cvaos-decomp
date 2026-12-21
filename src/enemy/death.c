@@ -32,6 +32,8 @@
 #include "constants/hit_flags.h"
 #include "bg_and_collision.h"
 #include "constants/entity_states.h"
+#include "math_inline.h"
+#include "entity_position.h"
 
 void DeathOverlay_Update(struct EwramData_EntityData *entity);
 
@@ -204,6 +206,7 @@ enum {
 void DeathOverlay_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *owner = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
+    u8 flags;
 
     if (owner->state == DEATH_STATE_DEATH)
     {
@@ -232,7 +235,8 @@ void DeathOverlay_Update(struct EwramData_EntityData *entity)
         break;
     }
     entity->objMode = owner->objMode;
-    { u8 flags = owner->palette; entity->palette = flags; }
+    flags = owner->palette;
+    entity->palette = flags;
     Anim_Update(entity);
 }
 
@@ -297,10 +301,7 @@ s32 DeathWeapon_UpdateWallTraversal(struct EwramData_EntityData *entity, struct 
         s32 c = Collision_GetPushLeft((s16)x + 0x18, (s16)y);
         if (c != 0)
         {
-            {
-                u32 t = (u16)entity->posX.part16.integer;
-                entity->posX.part16.integer = c + t;
-            }
+            entity->posX.part16.integer = Pos_Add(entity->posX.part16.integer, c);
             entity->velX.whole = 0;
             entity->stage = 3;
         }
@@ -315,16 +316,12 @@ s32 DeathWeapon_UpdateWallTraversal(struct EwramData_EntityData *entity, struct 
             s32 c2, c = Collision_GetPushLeft(sx + 8, sy + 0x28);
             if (c != 0)
                 {
-                    u32 t = (u16)entity->posX.part16.integer;
-                    entity->posX.part16.integer = c + t;
+                    entity->posX.part16.integer = Pos_Add(entity->posX.part16.integer, c);
                 }
             c2 = Collision_GetPushUp(sx, sy + 0x18);
             if (c2 != 0)
             {
-                {
-                    u32 t = (u16)entity->posY.part16.integer;
-                    entity->posY.part16.integer = c2 + t;
-                }
+                entity->posY.part16.integer = Pos_Add(entity->posY.part16.integer, c2);
                 entity->velY.whole = 0;
                 entity->stage = 4;
             }
@@ -337,10 +334,7 @@ s32 DeathWeapon_UpdateWallTraversal(struct EwramData_EntityData *entity, struct 
         s32 c = Collision_GetPushRight((s16)x - 0x20, (s16)y);
         if (c != 0)
         {
-            {
-                u32 t = (u16)entity->posX.part16.integer;
-                entity->posX.part16.integer = c + t;
-            }
+            entity->posX.part16.integer = Pos_Add(entity->posX.part16.integer, c);
             entity->velX.whole = 0;
             entity->stage = 5;
         }
@@ -464,6 +458,7 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
     s32 dx, dy, angle;
     s32 zero;
     u8 t;
+    s32 ang;
 
     if (entity->state >= DEATH_WEAPON_STATE_FOLLOW && entity->state <= DEATH_WEAPON_STATE_CATCH && (owner->enemyFlags & ENEMY_FLAG_DEFEATED))
     {
@@ -675,8 +670,8 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
     {
         struct EwramData_EntityData *fx;
         s32 x, y;
-        s32 a;
-        a = (s16)(entity->ext.deathWeapon.angle - ANGLE_90);
+        s32 a = (s16)(entity->ext.deathWeapon.angle - ANGLE_90);
+
         x = Cos(a);
         y = 0x80000;
         do { do { x = x * 48 + RandomSigned(y); } while (0); } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
@@ -685,19 +680,19 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
         if (fx != NULL)
             fx->accelY.whole = -0x800;
     }
+
+    ang = (s16)(-0x4000 + entity->ext.deathWeapon.angle);
+    dx = Cos(ang) * 24;
+    dy = Sin(ang) * 24;
     {
-        s32 ang = (s16)(-0x4000 + entity->ext.deathWeapon.angle);
-        dx = Cos(ang) * 24;
-        dy = Sin(ang) * 24;
-        {
-            u16 a = entity->ext.deathWeapon.angle;
-            if (entity->flipX)
-                a = (a << 16) + 0x80000000 >> 16;
-            angle = (s16)a;
-        }
-        dx += Cos(angle) << 4;
-        dy += Sin(angle) << 4;
+        u16 a = entity->ext.deathWeapon.angle;
+        if (entity->flipX)
+            a = (a << 16) + 0x80000000 >> 16;
+        angle = (s16)a;
     }
+    dx += Cos(angle) << 4;
+    dy += Sin(angle) << 4;
+
     HitBox_SetAttackRaw(entity, ((Q16_TO_INT(dx) - 16) & 0xFF) + (((Q16_TO_INT(dy) - 16) & 0xFF) << 8) + HITBOX(0, 0, 32, 32));
     Hit_CheckWithPlayer(&result, entity);
 }
@@ -1062,14 +1057,13 @@ void DeathFloatingWeapon_Update(struct EwramData_EntityData *entity)
 
         s32 off, y0;
         s32 tx, ty;
+        s32 px;
         if (!(parent->ext.death.flags & DEATH_FLAG_WEAPON_DAMAGED) && (s16)entity->hp <= 0x4AF)
             parent->ext.death.flags |= DEATH_FLAG_WEAPON_DAMAGED;
         off = 0x200000;
-        {
-            s32 px = gEwramData->playerState.player->posX.whole;
-            if (entity->posX.whole < px)
-                off = -off;
-        }
+        px = gEwramData->playerState.player->posX.whole;
+        if (entity->posX.whole < px)
+            off = -off;
         tx = parent->posX.whole + off;
         ty = parent->posY.whole - 0x200000;
         MOVE_TO_A(off, y0, tx, ty, 4, ANGLE3);
@@ -1188,6 +1182,9 @@ void DeathBlade_Update(struct EwramData_EntityData *entity)
     struct HitResult res;
     u16 slot;
     s16 angle;
+    struct EwramData_EntityData *player;
+    s32 y;
+    s16 dx;
 
     switch (entity->state)
     {
@@ -1213,18 +1210,14 @@ void DeathBlade_Update(struct EwramData_EntityData *entity)
         entity->affine = 1;
         entity->spriteLayer = 0x11;
         Anim_StartIndexed(entity, 0x10, 2, 0);
-    {
-        struct EwramData_EntityData *player;
-        s32 y;
+
         entity->posX.part16.integer = (RandomNumberGenerator() % 0x80) + 0x40;
         y = (RandomNumberGenerator() % 0x80) + 0x10;
         entity->posY.part16.integer = y;
         player = gEwramData->playerState.player;
-        {
-            s16 dx = Entity_GetPixelX(player) - entity->posX.part16.integer;
-            entity->ext.deathBlade.heading = ArcTan2(dx, Entity_GetPixelY(player) - y - 0x10);
-        }
-    }
+        dx = Entity_GetPixelX(player) - entity->posX.part16.integer;
+        entity->ext.deathBlade.heading = ArcTan2(dx, Entity_GetPixelY(player) - y - 0x10);
+
         entity->flipX = RandomNumberGenerator() & 1;
         entity->state = DEATH_BLADE_STATE_APPEAR;
     case DEATH_BLADE_STATE_APPEAR:
@@ -1241,16 +1234,8 @@ void DeathBlade_Update(struct EwramData_EntityData *entity)
     case DEATH_BLADE_STATE_FLY:
         if (entity->ext.deathBlade.speed <= 0x17FFF)
             entity->ext.deathBlade.speed += 0x800;
-        {
-            s32 s = Cos(entity->ext.deathBlade.heading);
-            s32 r = entity->ext.deathBlade.speed;
-            entity->velX.whole = (s >> 8) * (r >> 8);
-        }
-        {
-            s32 s = Sin(entity->ext.deathBlade.heading);
-            s32 r = entity->ext.deathBlade.speed;
-            entity->velY.whole = (s >> 8) * (r >> 8);
-        }
+        entity->velX.whole = FixedMulFast(Cos(entity->ext.deathBlade.heading), entity->ext.deathBlade.speed);
+        entity->velY.whole = FixedMulFast(Sin(entity->ext.deathBlade.heading), entity->ext.deathBlade.speed);
         EntityAccelerateAndMove(entity, 0x80000);
         Hit_CheckWithPlayer(&res, entity);
         if ((s16)entity->hp == 0)
@@ -1365,6 +1350,7 @@ void DeathRewardEffect_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData *ewUnused = gEwramData; /* address loaded before the switch */
     u16 slot;
+    struct BgLayerState *camera;
 
     switch (entity->state)
     {
@@ -1378,11 +1364,9 @@ void DeathRewardEffect_Update(struct EwramData_EntityData *entity)
         slot = ObjAffine_Alloc(1);
         if ((s16)slot < 0)
             goto delete;
-    {
-        struct BgLayerState *camera = &gEwramData->bgInfo[1];
+        camera = &gEwramData->bgInfo[1];
         entity->posX.part16.integer = 0x100 - camera->xPos.part16.integer;
         entity->posY.part16.integer = 0x80 - camera->yPos.part16.integer;
-    }
         entity->affineIndex = slot;
         entity->affine = 1;
         entity->spriteLayer = 0x14;
@@ -1519,16 +1503,8 @@ void DeathDebris_Update(struct EwramData_EntityData *entity)
         EntityDelete(entity);
         return;
     }
-    {
-        s32 s = Cos(entity->ext.deathDebris.orbitAngle);
-        s32 r = entity->ext.deathDebris.radius;
-        entity->velX.whole = (s >> 8) * (r >> 8);
-    }
-    {
-        s32 s = Sin(entity->ext.deathDebris.orbitAngle);
-        s32 r = entity->ext.deathDebris.radius;
-        entity->velY.whole = (s >> 8) * (r >> 8);
-    }
+    entity->velX.whole = FixedMulFast(Cos(entity->ext.deathDebris.orbitAngle), entity->ext.deathDebris.radius);
+    entity->velY.whole = FixedMulFast(Sin(entity->ext.deathDebris.orbitAngle), entity->ext.deathDebris.radius);
     {
         struct BgLayerState *camera;
         u16 *velXInt = &entity->velX.part16.integer;
@@ -1627,6 +1603,8 @@ static inline struct EwramData_EntityData *Player(void) { return gEwramData->pla
 void Death_UpdateFirstPhase(struct EwramData_EntityData *e)
 {
     s32 r, x, vx, vy;
+    s32 px;
+    s32 t;
 
     switch (e->subState)
     {
@@ -1637,28 +1615,28 @@ void Death_UpdateFirstPhase(struct EwramData_EntityData *e)
         if (vy <= 0x3FFFFF)
             vy = 0x400000;
         e->posY.whole += Sin(e->timer << 7);
+
+        px = Player()->posX.whole;
+        r = 0x400;
+        if (px < e->posX.whole - 0x400000)
+            e->accelX.whole = -0x400;
+        else if (px > e->posX.whole + 0x400000)
+            e->accelX.whole = r;
+        else
         {
-            s32 px = Player()->posX.whole;
-            r = 0x400;
-            if (px < e->posX.whole - 0x400000)
-                e->accelX.whole = -0x400;
-            else if (px > e->posX.whole + 0x400000)
-                e->accelX.whole = r;
-            else
-            {
-                e->accelX.whole = 0;
-                EntityDampVelocityX(e, 0x28);
-            }
-            if (vy < e->posY.whole - 0x100000)
-                e->accelY.whole = -0x400;
-            else if (vy > e->posY.whole + 0x100000)
-                e->accelY.whole = r;
-            else
-            {
-                e->accelY.whole = 0;
-                EntityDampVelocityY(e, 0x28);
-            }
+            e->accelX.whole = 0;
+            EntityDampVelocityX(e, 0x28);
         }
+        if (vy < e->posY.whole - 0x100000)
+            e->accelY.whole = -0x400;
+        else if (vy > e->posY.whole + 0x100000)
+            e->accelY.whole = r;
+        else
+        {
+            e->accelY.whole = 0;
+            EntityDampVelocityY(e, 0x28);
+        }
+
         EntityAccelerateAndMove(e, 0x10000);
         if ((++e->ext.deathFloatingWeapon.timer & 0xFF) != 0)
             break;
@@ -1693,8 +1671,7 @@ void Death_UpdateFirstPhase(struct EwramData_EntityData *e)
         vx = rr * Cos(angle);
         vy = rr * Sin(angle);
         x = (((s16)e->posX.part16.integer - 0xC) << 16) + vx;
-        { s32 y = (((s16)e->posY.part16.integer - 0x30) << 16) + vy;
-        Effect_CreateFromTable(x, y, -vx / 0xC0, -vy / 0xC0, 4, 6); }
+        Effect_CreateFromTable(x, (((s16)e->posY.part16.integer - 0x30) << 16) + vy, -vx / 0xC0, -vy / 0xC0, 4, 6);
         if (e->ext.deathFloatingWeapon.timer == 0)
         {
             e->subState = DEATH_FIRST_PHASE_BLADE_END;
@@ -1747,12 +1724,12 @@ void Death_UpdateFirstPhase(struct EwramData_EntityData *e)
         e->ext.death.flags &= ~DEATH_FLAG_WEAPON_ATTACK;
         break;
     }
-    {
-        s32 t = e->timer + 1;
-        e->timer = t;
-        if (!(t & (gEwramData->gameState.difficultyMode == 0 ? 0x7F : 0x3F)))
-            Death_CreateHelper(e, DeathBlade_Update);
-    }
+
+    t = e->timer + 1;
+    e->timer = t;
+    if (!(t & (gEwramData->gameState.difficultyMode == 0 ? 0x7F : 0x3F)))
+        Death_CreateHelper(e, DeathBlade_Update);
+
     if (e->ext.death.flags & DEATH_FLAG_WEAPON_DESTROYED)
     {
         e->state = DEATH_STATE_WEAPON_TRANSITION;
@@ -1860,6 +1837,9 @@ void Death_UpdateHover(struct EwramData_EntityData *entity)
 {
     s32 ty, s, acc, q;
     u32 r;
+    s32 px;
+    s32 x;
+    s32 y;
 
     switch (entity->subState)
     {
@@ -1878,34 +1858,32 @@ void Death_UpdateHover(struct EwramData_EntityData *entity)
             if (ty <= 0x3FFFFF)
                 ty = 0x400000;
             entity->timer++;
+
+            px = PlayerX();
+            acc = 0x400;
+
+            x = entity->posX.whole;
+            if (px < x - 0x400000)
+                entity->accelX.whole = -0x400;
+            else if (px > x + 0x400000)
+                entity->accelX.whole = acc;
+            else
             {
-                s32 px = PlayerX();
-                acc = 0x400;
-                {
-                    s32 x = entity->posX.whole;
-                    if (px < x - 0x400000)
-                        entity->accelX.whole = -0x400;
-                    else if (px > x + 0x400000)
-                        entity->accelX.whole = acc;
-                    else
-                    {
-                        entity->accelX.whole = 0;
-                        EntityDampVelocityX(entity, 0x28);
-                    }
-                }
+                entity->accelX.whole = 0;
+                EntityDampVelocityX(entity, 0x28);
             }
+
+            y = entity->posY.whole;
+            if (ty < y - 0x100000)
+                entity->accelY.whole = -0x400;
+            else if (ty > y + 0x100000)
+                entity->accelY.whole = acc;
+            else
             {
-                s32 y = entity->posY.whole;
-                if (ty < y - 0x100000)
-                    entity->accelY.whole = -0x400;
-                else if (ty > y + 0x100000)
-                    entity->accelY.whole = acc;
-                else
-                {
-                    entity->accelY.whole = 0;
-                    EntityDampVelocityY(entity, 0x28);
-                }
+                entity->accelY.whole = 0;
+                EntityDampVelocityY(entity, 0x28);
             }
+
             EntityAccelerateAndMove(entity, 0x14000);
             /* ty also holds the zero passed into states 4/6. */
             do { ty = entity->timer & 0x1F; } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
@@ -1970,33 +1948,33 @@ void Death_UpdateDashAttack(struct EwramData_EntityData *entity)
     case DEATH_DASH_START:
     {
         s32 offset;
+        struct EwramData *ewram;
+        struct EwramData_EntityData **player;
+        struct BgLayerState *camera;
+        s32 py;
         {
-            struct EwramData_EntityData *player = Player();
-            s32 px = player->posX.whole;
-            entity->flipX = (entity->posX.whole < px) ? 1 : 0;
+            s32 px = Player()->posX.whole;
+            entity->flipX = entity->posX.whole < px;
         }
         entity->ext.death.dashStep = 2;
         Anim_StartIndexed(entity, 9, 2, 1);
         offset = 0x78;
+
+        ewram = gEwramData;
+        player = &ewram->playerState.player;
         {
-            struct EwramData *ewram = gEwramData;
-            struct EwramData_EntityData **player = &ewram->playerState.player;
-            struct BgLayerState *camera;
-            {
-                s32 px = (*player)->posX.whole;
-                if (entity->posX.whole < px)
-                    offset = -offset;
-            }
-            {
-                s32 px = (s16)(*player)->posX.part16.integer;
-                camera = &ewram->bgInfo[1];
-                entity->ext.death.targetX = px + camera->xPos.part16.integer + offset;
-            }
-            {
-                s32 py = (s16)(*player)->posY.part16.integer;
-                entity->ext.death.targetY = py + camera->yPos.part16.integer;
-            }
+            s32 px = (*player)->posX.whole;
+            if (entity->posX.whole < px)
+                offset = -offset;
         }
+        {
+            s32 px = (s16)(*player)->posX.part16.integer;
+            camera = &ewram->bgInfo[1];
+            entity->ext.death.targetX = px + camera->xPos.part16.integer + offset;
+        }
+        py = (s16)(*player)->posY.part16.integer;
+        entity->ext.death.targetY = py + camera->yPos.part16.integer;
+
         entity->subState = DEATH_DASH_APPROACH;
     }
     case DEATH_DASH_APPROACH:
@@ -2007,15 +1985,15 @@ void Death_UpdateDashAttack(struct EwramData_EntityData *entity)
             break;
         Anim_StartIndexed(entity, 0xA, 2, 1);
         entity->subState = DEATH_DASH_WIND_UP;
+
+        entity->velX.whole = -Q16(5);
+        entity->accelX.whole = 0xF00;
+        if (entity->flipX)
         {
-            entity->velX.whole = -Q16(5);
-            entity->accelX.whole = 0xF00;
-            if (entity->flipX)
-            {
-                entity->velX.whole = -entity->velX.whole;
-                entity->accelX.whole = -entity->accelX.whole;
-            }
+            entity->velX.whole = -entity->velX.whole;
+            entity->accelX.whole = -entity->accelX.whole;
         }
+
         entity->velY.whole = 0;
         entity->accelY.whole = 0;
         entity->timer = 0x10;
@@ -2099,20 +2077,19 @@ void Death_UpdateThrowAttack(struct EwramData_EntityData *entity)
         struct EwramData *ewram = gEwramData;
         struct EwramData_EntityData **player = &ewram->playerState.player;
         struct BgLayerState *camera;
-        {
-            s32 px = (*player)->posX.whole;
-            u8 right = 0;
-            if (entity->posX.whole < px)
-                right = 1;
-            entity->flipX = right;
-        }
+        s32 px = (*player)->posX.whole;
+        u8 right = 0;
+
+        if (entity->posX.whole < px)
+            right = 1;
+        entity->flipX = right;
+
         tx = -0x50;
-        { s32 px = (*player)->posX.whole; if (entity->posX.whole < px) tx = 0x50; }
-        {
-            s32 px = (s16)(*player)->posX.part16.integer;
-            camera = &ewram->bgInfo[1];
-            entity->ext.death.targetX = px + camera->xPos.part16.integer - tx;
-        }
+        px = (*player)->posX.whole;
+        if (entity->posX.whole < px) tx = 0x50;
+        px = (s16)(*player)->posX.part16.integer;
+        camera = &ewram->bgInfo[1];
+        entity->ext.death.targetX = px + camera->xPos.part16.integer - tx;
         entity->ext.death.targetY = camera->yPos.part16.integer + 0x78;
         entity->subState = DEATH_THROW_APPROACH;
         break;
@@ -2229,13 +2206,13 @@ s32 Death_UpdateDeath(struct EwramData_EntityData *entity)
             child = Death_CreateHelper(entity, DeathDebris_Update);
             if (child != NULL)
             {
+                struct BgLayerState *bg;
+
                 child->scrollWithBg = 0;
                 child->subState = i;
-                {
-                    struct BgLayerState *bg = &gEwramData->bgInfo[1];
-                    child->posX.part16.integer = *px + bg->xPos.part16.integer;
-                    child->posY.part16.integer = entity->posY.part16.integer + bg->yPos.part16.integer + (s16)((i << 4) - 0x30);
-                }
+                bg = &gEwramData->bgInfo[1];
+                child->posX.part16.integer = *px + bg->xPos.part16.integer;
+                child->posY.part16.integer = entity->posY.part16.integer + bg->yPos.part16.integer + (s16)((i << 4) - 0x30);
                 child->timer = i << 2;
             }
         }

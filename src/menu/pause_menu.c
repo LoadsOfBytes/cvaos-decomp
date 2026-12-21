@@ -481,16 +481,14 @@ s32 PauseMenu_Update(struct GameState *gameState)
  */
 void PauseMenu_Exit(void)
 {
-    struct RoomDefinition *room;
     struct RoomBgLayerDefinition *layer;
     s32 i;
+    struct EwramData_EntityData *ent = &gEwramData->entityData[18];
+    struct GameState *g = &gEwramData->gameState;
+    struct RoomDefinition *room = g->currentRoomDefinition;
 
-    {
-        struct EwramData_EntityData *ent = &gEwramData->entityData[18];
-        struct GameState *g = &gEwramData->gameState;
-        room = g->currentRoomDefinition;
-        EntityDelete(ent);
-    }
+    EntityDelete(ent);
+
     MenuItemIcon_Delete();
     MenuItemIcon_Delete();
     BgMap_Setup(1, gEwramData->savedBgMetadata, gEwramData->savedBgScrollX, gEwramData->savedBgScrollY);

@@ -18,6 +18,7 @@
 #include "hitbox.h"
 #include "constants/songs.h"
 #include "entity_hit.h"
+#include "math_inline.h"
 
 u8 Curly_LoadGraphics(struct EwramData_EntityData *);
 void Curly_DamagePlayerOnContact(struct EwramData_EntityData *entity);
@@ -224,11 +225,7 @@ void Curly_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDat
     s32 damage = Player_CalculateAttackPower(hit[2]);
     damage = Hit_ResolveDamage(entity, attacker, hit, damage);
     entity->hitFlashTimer = 8;
-    {
-        u16 hp = entity->hp;
-        damage = (s16)damage;
-        entity->hp = hp - damage;
-    }
+    entity->hp = Hp_Subtract(entity->hp, damage);
     Entity_ShowDamage(entity, (s16)damage, 0);
     if ((s16)entity->hp <= 0)
     {

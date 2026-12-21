@@ -163,8 +163,7 @@ s32 Nightmare_UpdateDeath(struct EwramData_EntityData *entity)
             offsetY = RandomSigned(0x10);
             offsetY -= 0x20;
             offsetY <<= 16;
-            y = entity->posY.whole;
-            y += offsetY;
+            y = entity->posY.whole + offsetY;
             Effect_SpawnShared(x, y, 1, 7);
         }
         EntityAccelerateAndMove(entity, 0x80000);

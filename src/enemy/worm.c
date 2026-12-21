@@ -22,6 +22,7 @@
 #include "damage_numbers.h"
 #include "entity_hit.h"
 #include "constants/songs.h"
+#include "math_inline.h"
 
 void Worm_SettleOnGround(struct EwramData_EntityData *);
 void WormSegment_Update(struct EwramData_EntityData *);
@@ -66,11 +67,7 @@ void Worm_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData
     s32 damage = Player_CalculateAttackPower(hit[2]);
     damage = Hit_ResolveDamage(entity, attacker, hit, damage);
     parent->hitFlashTimer = 8;
-    {
-        u16 hp = parent->hp;
-        damage = (s16)damage;
-        parent->hp = hp - damage;
-    }
+    parent->hp = Hp_Subtract(parent->hp, damage);
     Entity_ShowDamage(entity, (s16)damage, 0);
     if ((s16)parent->hp <= 0)
     {
@@ -286,6 +283,7 @@ void WormSegment_Update(struct EwramData_EntityData *entity)
     struct HitResult result;
     s32 angle = 0;
     s32 amp = 0;
+    s32 tiles;
 
     entity->palette = owner->palette;
     if (entity->state != WORM_SEGMENT_STATE_INIT && owner->state != WORM_STATE_DEATH)
@@ -310,10 +308,8 @@ void WormSegment_Update(struct EwramData_EntityData *entity)
             EntityDelete(entity);
             return;
         }
-        {
-            s32 tiles = ObjGfx_LoadResource(sWormGfx, 0);
-            Sprite_Attach(entity, sWormSpriteSheet, tiles, owner->basePalette);
-        }
+        tiles = ObjGfx_LoadResource(sWormGfx, 0);
+        Sprite_Attach(entity, sWormSpriteSheet, tiles, owner->basePalette);
         entity->basePalette = owner->basePalette;
         entity->flipX = owner->flipX;
         if (entity->ext.worm.segmentIndex != 4)

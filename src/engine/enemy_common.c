@@ -33,6 +33,7 @@
 #include "constants/hit_flags.h"
 #include "constants/entity_states.h"
 #include "sprite_slot.h"
+#include "macros.h"
 
 extern const s8 sEntityVisibilityPattern[40];
 
@@ -76,85 +77,77 @@ s32 Entity_MoveWithBoxCollision(struct EwramData_EntityData *entity, s32 landing
     EntityAccelerateAndMoveX(entity, movement);
     if (entity->velX.whole <= 0)
     {
+        s16 correction = Collision_GetPushRight(ROOM_X + (s16)xOffset, ROOM_Y + (s16)yOffset);
+
+        if (correction != 0)
         {
-            s16 correction = Collision_GetPushRight(ROOM_X + (s16)xOffset, ROOM_Y + (s16)yOffset);
-            if (correction != 0)
-            {
-                flags = -(Collision_IsSlopeTile(CornerX(camera, entity, xOffset, 0), CornerY(camera, entity, yOffset, 0)) != 0) & 0x800;
-                entity->posX.whole += correction << 16;
-                flags |= 2;
-            }
+            flags = -(Collision_IsSlopeTile(CornerX(camera, entity, xOffset, 0), CornerY(camera, entity, yOffset, 0)) != 0) & 0x800;
+            entity->posX.whole += correction << 16;
+            flags |= 2;
         }
+
+        correction = Collision_GetPushRight(ROOM_X + (s16)xOffset, ROOM_Y + (s16)yOffset + height);
+        if (correction != 0)
         {
-            s16 correction = Collision_GetPushRight(ROOM_X + (s16)xOffset, ROOM_Y + (s16)yOffset + height);
-            if (correction != 0)
-            {
-                if (Collision_IsSlopeTile(CornerX(camera, entity, xOffset, 0), CornerY(camera, entity, yOffset, height))) flags |= 0x200;
-                entity->posX.whole += correction << 16;
-                flags |= 2;
-            }
+            if (Collision_IsSlopeTile(CornerX(camera, entity, xOffset, 0), CornerY(camera, entity, yOffset, height))) flags |= 0x200;
+            entity->posX.whole += correction << 16;
+            flags |= 2;
         }
     }
     if (entity->velX.whole >= 0)
     {
+        s16 correction = Collision_GetPushLeft(ROOM_X + (s16)xOffset + width, ROOM_Y + (s16)yOffset);
+
+        if (correction != 0)
         {
-            s16 correction = Collision_GetPushLeft(ROOM_X + (s16)xOffset + width, ROOM_Y + (s16)yOffset);
-            if (correction != 0)
-            {
-                if (Collision_IsSlopeTile(CornerX(camera, entity, xOffset, width), CornerY(camera, entity, yOffset, 0))) flags |= 0x400;
-                entity->posX.whole += correction << 16;
-                flags |= 1;
-            }
+            if (Collision_IsSlopeTile(CornerX(camera, entity, xOffset, width), CornerY(camera, entity, yOffset, 0))) flags |= 0x400;
+            entity->posX.whole += correction << 16;
+            flags |= 1;
         }
+
+        correction = Collision_GetPushLeft(ROOM_X + (s16)xOffset + width, ROOM_Y + (s16)yOffset + height);
+        if (correction != 0)
         {
-            s16 correction = Collision_GetPushLeft(ROOM_X + (s16)xOffset + width, ROOM_Y + (s16)yOffset + height);
-            if (correction != 0)
-            {
-                if (Collision_IsSlopeTile(CornerX(camera, entity, xOffset, width), CornerY(camera, entity, yOffset, height))) flags |= 0x100;
-                entity->posX.whole += correction << 16;
-                flags |= 1;
-            }
+            if (Collision_IsSlopeTile(CornerX(camera, entity, xOffset, width), CornerY(camera, entity, yOffset, height))) flags |= 0x100;
+            entity->posX.whole += correction << 16;
+            flags |= 1;
         }
     }
     EntityAccelerateAndMoveY(entity, movement);
     if (entity->velY.whole <= 0)
     {
+        s16 correction = Collision_GetPushDown(ROOM_X + (s16)xOffset, ROOM_Y + (s16)yOffset);
+
+        if (correction != 0)
         {
-            s16 correction = Collision_GetPushDown(ROOM_X + (s16)xOffset, ROOM_Y + (s16)yOffset);
-            if (correction != 0)
-            {
-                entity->posY.whole += correction << 16;
-                flags |= 8;
-            }
+            entity->posY.whole += correction << 16;
+            flags |= 8;
         }
+
+        correction = Collision_GetPushDown(ROOM_X + (s16)xOffset + width, ROOM_Y + (s16)yOffset);
+        if (correction != 0)
         {
-            s16 correction = Collision_GetPushDown(ROOM_X + (s16)xOffset + width, ROOM_Y + (s16)yOffset);
-            if (correction != 0)
-            {
-                entity->posY.whole += correction << 16;
-                flags |= 8;
-            }
+            entity->posY.whole += correction << 16;
+            flags |= 8;
         }
     }
     if (entity->velY.whole >= 0)
     {
+        s16 correction = Collision_GetPushUp(ROOM_X + (s16)xOffset, ROOM_Y + (s16)yOffset + height);
+
+        if (correction != 0)
         {
-            s16 correction = Collision_GetPushUp(ROOM_X + (s16)xOffset, ROOM_Y + (s16)yOffset + height);
-            if (correction != 0)
-            {
-                entity->posY.whole += correction << 16;
-                if (landingVelocity != 0) entity->velY.whole = landingVelocity;
-                flags |= 4;
-            }
+            entity->posY.whole += correction << 16;
+            if (landingVelocity != 0) entity->velY.whole = landingVelocity;
+            flags |= 4;
         }
+
+        correction = Collision_GetPushUp(ROOM_X + (s16)xOffset + width, ROOM_Y + (s16)yOffset + height);
+        if (correction != 0)
         {
-            s16 correction = Collision_GetPushUp(ROOM_X + (s16)xOffset + width, ROOM_Y + (s16)yOffset + height);
-            if (correction != 0)
-            {
-                entity->posY.whole += correction << 16;
-                if (landingVelocity != 0) entity->velY.whole = landingVelocity;
-                flags |= 4;
-            }
+            entity->posY.whole += correction << 16;
+            if (landingVelocity != 0) entity->velY.whole = landingVelocity;
+            flags |= 4;
         }
     }
     corners[0] = Tile_Classify(CornerX(camera, entity, xOffset, 0), CornerY(camera, entity, yOffset, 0));
@@ -471,9 +464,7 @@ void Enemy_UpdateFragmentDeath(struct EwramData_EntityData *entity)
         s32 dy = RandomOffset(0xC0000);
         SpawnFragment(x + dx, y + dy, fragmentFrame);
     }
-    {
-        entity->hidden = FlashValue(entity->timer);
-    }
+    entity->hidden = FlashValue(entity->timer);
     if ((s8)--entity->timer <= 0)
         entity->deleteRequested = 1;
 }
@@ -586,7 +577,7 @@ void Entity_UpdateBoxes(struct EwramData_EntityData *entity)
     struct SpriteSheet *graphics = SpriteSlot_GetSheet(&entity->spriteSlot);
     u8 frameIndex = entity->animFrame;
     struct SpriteFrame *frames = graphics->frames;
-    struct SpriteFrame *frame = (struct SpriteFrame *)((u32)frameIndex * sizeof(*frame) + (u32)frames);
+    struct SpriteFrame *frame = ELEMENT_AT(frames, frameIndex);
     void *boxes = frame->boxes;
     switch (frame->boxCount)
     {
@@ -638,6 +629,9 @@ void AnimationViewer_Update(struct EwramData_EntityData *entity)
     }
     else
     {
+        s32 index;
+        u8 frame;
+
         entity->animTimer = 0;
         if (gEwramData->inputData.playerNewInput & KEY_UP)
         {
@@ -661,11 +655,9 @@ void AnimationViewer_Update(struct EwramData_EntityData *entity)
             entity->ext.animViewer.frameMode = 0;
             Anim_StartIndexed(entity, 0, 0, 0);
         }
-        {
-            s32 index = entity->ext.animViewer.frame;
-            u8 frame = index;
-            anim.f.frame = frame;
-        }
+        index = entity->ext.animViewer.frame;
+        frame = index;
+        anim.f.frame = frame;
         Anim_Update(entity);
     }
 }
@@ -790,7 +782,9 @@ void Hit_GetContactPoint(struct EwramData_EntityData *a, struct EwramData_Entity
         return;
     if (a->flipX)
     {
-        { s32 dx = box->x; rect->right = a->posX.part16.integer - dx; }
+        s32 dx = box->x;
+
+        rect->right = a->posX.part16.integer - dx;
         rect->left = rect->right - box->width;
     }
     else
@@ -806,7 +800,9 @@ void Hit_GetContactPoint(struct EwramData_EntityData *a, struct EwramData_Entity
     box = &b1;
     if (b->flipX)
     {
-        { s32 dx = box->x; rect2->right = b->posX.part16.integer - dx; }
+        s32 dx = box->x;
+
+        rect2->right = b->posX.part16.integer - dx;
         rect2->left = rect2->right - box->width;
     }
     else
@@ -1131,14 +1127,13 @@ static inline s32 SelectedTargetPixelX(struct EwramData_EntityData *entity)
 s16 Entity_GetTargetDistanceX(struct EwramData_EntityData *entity)
 {
     u16 targetX;
+    s32 distance;
     if (entity->enemyFlags & ENEMY_FLAG_TARGET_PLAYER)
         targetX = gEwramData->playerState.player->posX.part16.integer;
     else
         targetX = SelectedTargetPixelX(entity);
-    {
-        s32 distance = entity->posX.part16.integer - (s16)targetX;
-        return (s16)distance;
-    }
+    distance = entity->posX.part16.integer - (s16)targetX;
+    return (s16)distance;
 }
 
 static inline s32 SelectedTargetPixelY(struct EwramData_EntityData *entity)
@@ -1159,14 +1154,13 @@ static inline s32 SelectedTargetPixelY(struct EwramData_EntityData *entity)
 s16 Entity_GetTargetDistanceY(struct EwramData_EntityData *entity)
 {
     u16 targetY;
+    s32 distance;
     if (entity->enemyFlags & ENEMY_FLAG_TARGET_PLAYER)
         targetY = gEwramData->playerState.player->posY.part16.integer;
     else
         targetY = SelectedTargetPixelY(entity);
-    {
-        s32 distance = (u16)entity->posY.part16.integer - (s16)targetY;
-        return (s16)distance;
-    }
+    distance = (u16)entity->posY.part16.integer - (s16)targetY;
+    return (s16)distance;
 }
 
 /* Emit a fading fragment every fourth tick and finish the source effect. */

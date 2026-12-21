@@ -22,6 +22,7 @@
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "math_inline.h"
 
 void Dryad_ThrowSeed(struct EwramData_EntityData *);
 void DryadSeed_OnHit(struct EwramData_EntityData *);
@@ -62,11 +63,7 @@ void Dryad_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDat
     s32 damage = Player_CalculateAttackPower(hit[2]);
     damage = Hit_ResolveDamage(entity, attacker, hit, damage);
     entity->hitFlashTimer = 8;
-    {
-        u16 hp = entity->hp;
-        damage = (s16)damage;
-        entity->hp = hp - damage;
-    }
+    entity->hp = Hp_Subtract(entity->hp, damage);
     Entity_ShowDamage(entity, (s16)damage, 0);
     if ((s16)entity->hp <= 0)
     {
@@ -127,14 +124,13 @@ void Dryad_UpdateAttack(struct EwramData_EntityData *entity)
             u32 event = entity->spawnIndex;
             s32 index = event >> 5;
             s32 *word;
+            s32 bit;
             index <<= 2;
             base += OFFSET_OF(struct EwramData, gameState.roomEntitySpawn.spawnedFlags);
             word = (s32 *)(base + index);
-            {
-                s32 bit = 31;
-                bit &= event;
-                *word &= ~(1 << bit);
-            }
+            bit = 31;
+            bit &= event;
+            *word &= ~(1 << bit);
             entity->deleteRequested = 1;
         }
         else

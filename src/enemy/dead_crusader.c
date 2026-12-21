@@ -372,6 +372,7 @@ void DeadCrusader_OnHit(struct EwramData_EntityData *entity, struct EwramData_En
 {
     s32 signedDamage;
     u16 damage = Player_CalculateAttackPower(hit[2]);
+    u16 hp;
     if ((s8)entity->ext.deadCrusader.guarding != 0)
     {
         Hit_ResolveDamage(entity, attacker, hit, 0);
@@ -380,13 +381,13 @@ void DeadCrusader_OnHit(struct EwramData_EntityData *entity, struct EwramData_En
     }
     else damage = Hit_ResolveDamage(entity, attacker, hit, damage);
     entity->hitFlashTimer = 8;
-    {
-        u16 hp = entity->hp;
-        signedDamage = damage;
-        signedDamage = (s16)signedDamage;
 
-        entity->hp = hp - signedDamage;
-    }
+    hp = entity->hp;
+    signedDamage = damage;
+    signedDamage = (s16)signedDamage;
+
+    entity->hp = hp - signedDamage;
+
     Entity_ShowDamage(entity, (s16)signedDamage, 0);
     if ((s16)entity->hp <= 0)
     {

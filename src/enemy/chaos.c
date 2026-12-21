@@ -258,64 +258,63 @@ void EnemyChaosCreate(struct EwramData_EntityData *core)
         EntityDelete(core);
         return;
     }
+
+    if (gEwramData->gameState.bestiaryPreview)
     {
-        if (gEwramData->gameState.bestiaryPreview)
-        {
-            core->state = CHAOS_STATE_ANIM_ONLY;
-            return;
-        }
-        if (Chaos_CreateBackground(core) == NULL)
-        {
-            EntityDelete(core);
-            return;
-        }
-        if (Chaos_CreateInnerRing(core, 0x4000, 0x8000, 2) == NULL)
-        {
-            EntityDelete(core);
-            return;
-        }
-        if (Chaos_CreateOuterRing(core, 0, 0x4000, 3) == NULL)
-        {
-            EntityDelete(core);
-            return;
-        }
-        if ((data->orbs[0] = Chaos_CreateOrb(core, 0x4000, 0, 0)) == NULL)
-        {
-            EntityDelete(core);
-            return;
-        }
-        if ((data->orbs[1] = Chaos_CreateOrb(core, 0x8500, 0, 1)) == NULL)
-        {
-            EntityDelete(core);
-            return;
-        }
-        if ((data->orbs[2] = Chaos_CreateOrb(core, 0xFB00, 0, 2)) == NULL)
-        {
-            EntityDelete(core);
-            return;
-        }
-        Anim_StartIndexed(core, 0, 0, 1);
-        Anim_Update(core);
-        core->hidden = 1;
-        Enemy_ResetFromTemplate(core);
-        core->hit.flags |= HIT_NO_DAMAGE;
-        core->hit.flags |= HIT_NO_ATTACK;
-        core->state = CHAOS_STATE_INTRO;
-        Player_SetSelectedTarget(core);
-        gEwramData->gameState.stateFlags |= STATE_BOSS_FIGHT;
-        gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
-        gEwramData->gameState.stateFlags |= STATE_CHAOS_FIGHT;
-        gEwramData->gameState.stateFlags |= STATE_ROOM_JUMP_NO_PAUSE;
-        gEwramData->startPauseEnabled = 0;
-        core->timer = 0;
-        core->ext.chaos.unusedRandom = RandomNumberGenerator() % 64;
-        core->ext.chaos.attackTimer0 = (RandomNumberGenerator() & 0x7F) + 60;
-        core->ext.chaos.attackTimer1 = (RandomNumberGenerator() & 0x7F) + 120;
-        core->ext.chaos.attackTimer2 = (RandomNumberGenerator() & 0x7F) + 60;
-        Music_SetCurrent(MUS_BATTLE_AGAINST_CHAOS);
-        data->bgScale = 0xC0;
-        data->bgRadius = 0x40000;
+        core->state = CHAOS_STATE_ANIM_ONLY;
+        return;
     }
+    if (Chaos_CreateBackground(core) == NULL)
+    {
+        EntityDelete(core);
+        return;
+    }
+    if (Chaos_CreateInnerRing(core, 0x4000, 0x8000, 2) == NULL)
+    {
+        EntityDelete(core);
+        return;
+    }
+    if (Chaos_CreateOuterRing(core, 0, 0x4000, 3) == NULL)
+    {
+        EntityDelete(core);
+        return;
+    }
+    if ((data->orbs[0] = Chaos_CreateOrb(core, 0x4000, 0, 0)) == NULL)
+    {
+        EntityDelete(core);
+        return;
+    }
+    if ((data->orbs[1] = Chaos_CreateOrb(core, 0x8500, 0, 1)) == NULL)
+    {
+        EntityDelete(core);
+        return;
+    }
+    if ((data->orbs[2] = Chaos_CreateOrb(core, 0xFB00, 0, 2)) == NULL)
+    {
+        EntityDelete(core);
+        return;
+    }
+    Anim_StartIndexed(core, 0, 0, 1);
+    Anim_Update(core);
+    core->hidden = 1;
+    Enemy_ResetFromTemplate(core);
+    core->hit.flags |= HIT_NO_DAMAGE;
+    core->hit.flags |= HIT_NO_ATTACK;
+    core->state = CHAOS_STATE_INTRO;
+    Player_SetSelectedTarget(core);
+    gEwramData->gameState.stateFlags |= STATE_BOSS_FIGHT;
+    gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
+    gEwramData->gameState.stateFlags |= STATE_CHAOS_FIGHT;
+    gEwramData->gameState.stateFlags |= STATE_ROOM_JUMP_NO_PAUSE;
+    gEwramData->startPauseEnabled = 0;
+    core->timer = 0;
+    core->ext.chaos.unusedRandom = RandomNumberGenerator() % 64;
+    core->ext.chaos.attackTimer0 = (RandomNumberGenerator() & 0x7F) + 60;
+    core->ext.chaos.attackTimer1 = (RandomNumberGenerator() & 0x7F) + 120;
+    core->ext.chaos.attackTimer2 = (RandomNumberGenerator() & 0x7F) + 60;
+    Music_SetCurrent(MUS_BATTLE_AGAINST_CHAOS);
+    data->bgScale = 0xC0;
+    data->bgRadius = 0x40000;
 }
 
 /* Fight: turn the background, let each living orb attack after a random
@@ -531,14 +530,12 @@ void Chaos_UpdateDefeat(struct EwramData_EntityData *core)
 void Chaos_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
     s32 damage = Hit_ResolveDamage(entity, attacker, hit, Player_CalculateAttackPower(hit[2]));
+    u16 hp;
 
     entity->hitFlashTimer = 8;
-    {
-        u16 hp = entity->hp;
-
-        damage = (s16)damage;
-        entity->hp = hp - damage;
-    }
+    hp = entity->hp;
+    damage = (s16)damage;
+    entity->hp = hp - damage;
     Entity_ShowDamage(entity, damage, 0);
     if ((s16)entity->hp <= 0)
     {
@@ -1395,17 +1392,16 @@ void ChaosSpark_Draw(struct EwramData_EntityData *entity)
  * ChaosSoulShot_DamagePlayerOnContact). */
 void ChaosOrb_SpawnSoulShot(struct EwramData_EntityData *orb, s32 x, s32 y)
 {
-    u32 box;
     struct EwramData_EntityData *owner = orb->ext.chaosChild.link;
     struct EwramData *ew = gEwramData;
     struct EwramData_EntityData *shot = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ChaosSoulShot_Update);
-    struct ChaosData *data;
+    u32 box = 0x1A30F0E8;
+    struct ChaosData *data = (struct ChaosData *)owner->ext.chaos.data.value;
 
-    box = 0x1A30F0E8;
-    data = (struct ChaosData *)owner->ext.chaos.data.value;
     if (shot != NULL)
     {
         s32 graphics;
+        s32 targetX;
 
         shot->posX.part16.integer = 0xFF80;
         shot->posY.part16.integer = 0xFF80;
@@ -1427,13 +1423,13 @@ void ChaosOrb_SpawnSoulShot(struct EwramData_EntityData *orb, s32 x, s32 y)
         shot->scrollWithBg = 0;
         shot->attack = 0x78;
         shot->hp = 10;
-        {
-            s32 targetX = gEwramData->playerState.enemyTarget->posX.whole;
-            if (orb->posX.whole >= targetX)
-                shot->flipX = 0;
-            else
-                shot->flipX = 1;
-        }
+
+        targetX = gEwramData->playerState.enemyTarget->posX.whole;
+        if (orb->posX.whole >= targetX)
+            shot->flipX = 0;
+        else
+            shot->flipX = 1;
+
         shot->drawFunc = Sprite_DrawEntity;
         PlaySong(0x78);
     }
@@ -2142,9 +2138,9 @@ void Chaos2_UpdateIntro(struct EwramData_EntityData *core)
  */
 void Chaos2_UpdateDefeat(struct EwramData_EntityData *entity)
 {
+    s32 speed;
     s32 i;
     u8 anim;
-    s32 speed;
 
     SetPlayerInput(2, 0);
     switch (entity->subState)
@@ -2597,6 +2593,7 @@ void Chaos2SummonedPart_OnHit(struct EwramData_EntityData *part, struct EwramDat
     u16 damage = Hit_ResolveDamage(part, attacker, hit, Player_CalculateAttackPower(hit[2]));
     s32 dx, dy;
     u16 angle;
+    s32 hp;
 
     dx = part->posX.whole - attacker->posX.whole;
     dy = part->posY.whole - attacker->posY.whole;
@@ -2605,15 +2602,13 @@ void Chaos2SummonedPart_OnHit(struct EwramData_EntityData *part, struct EwramDat
     dy = Sin(angle);
     part->velX.whole = FixedMultiply(dx, 0x20000);
     part->velY.whole = FixedMultiply(dy, 0x20000);
-    {
-        s32 hp = part->hp;
-        s32 d = (s16)damage;
 
-        hp -= d;
-        part->hp = hp;
-        if ((s16)hp > 0)
-            return;
-    }
+    hp = part->hp;
+    hp -= (s16)damage;
+    part->hp = hp;
+    if ((s16)hp > 0)
+        return;
+
     part->palette = part->basePalette;
     part->timer = 40;
     part->hitFlashTimer = 0;
@@ -2835,8 +2830,7 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
 
     if (e->state == CHAOS2_SNAKE_STATE_ACTIVE)
     {
-        if (core != NULL && core->updateFunc != NULL
-            && core->enemyId == e->enemyId)
+        if (core != NULL && core->updateFunc != NULL && core->enemyId == e->enemyId)
         {
             switch (e->subState)
             {
@@ -2881,6 +2875,7 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                 s32 dx, dy, dist;
                 u16 diff;
                 s32 r;
+                s32 a_;
 
                 dx = e->ext.chaosSnake.targetX - (s16)e->posX.part16.integer;
                 dy = e->ext.chaosSnake.targetY - e->posY.part16.integer;
@@ -2899,7 +2894,8 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                 oy = e->posY.part16.integer;
                 dx = e->ext.chaosSnake.targetX - (s16)e->posX.part16.integer;
                 dy = e->ext.chaosSnake.targetY - e->posY.part16.integer;
-                { s32 a_ = ArcTan2(dx, dy); diff = (u16)(a_ - e->ext.chaosSnake.angle); }
+                a_ = ArcTan2(dx, dy);
+                diff = (u16)(a_ - e->ext.chaosSnake.angle);
                 if (dist <= 5)
                 {
                     s32 d = diff;
@@ -3070,26 +3066,27 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                         }
                         else
                         {
+                            s32 m_;
+
                             e->spriteLayer = 0x11;
                             e->hit.flags &= ~HIT_NO_ATTACK;
                             e->hit.flags &= ~HIT_NO_DAMAGE;
                             e->ext.chaosSnake.mode = 2;
                             /* Same as Chaos2Snake_PickPoint, written with gotos. */
-                            {
-                                s32 m_ = 3;
 
+                            m_ = 3;
+                            goto t3;
+                        b3:
+                            r = (RandomNumberGenerator() & m_) + 4;
+                            if (e->ext.chaosSnake.point != r)
+                                goto pk3;
+                        t3:
+                            if (RandomNumberGenerator() % 3 == 0)
+                                goto b3;
+                            r = RandomNumberGenerator() & m_;
+                            if (e->ext.chaosSnake.point == r)
                                 goto t3;
-                            b3:
-                                r = (RandomNumberGenerator() & m_) + 4;
-                                if (e->ext.chaosSnake.point != r)
-                                    goto pk3;
-                            t3:
-                                if (RandomNumberGenerator() % 3 == 0)
-                                    goto b3;
-                                r = RandomNumberGenerator() & m_;
-                                if (e->ext.chaosSnake.point == r)
-                                    goto t3;
-                            }
+
                         pk3:
                             e->ext.chaosSnake.point = r;
                         }
@@ -3240,20 +3237,20 @@ void Chaos2SnakeSegment_Update(struct EwramData_EntityData *seg)
         }
         if (seg->ext.chaosSnake.index == 7)
         {
+            s8 anim;
+
             ObjAffine_Set((((s8)TRAIL(trail, seg, TRAIL_ANGLE_HI) << 8) & 0xFF00) | TRAIL(trail, seg, TRAIL_ANGLE_LO),
                          0xC000, 0xC000, seg->flipX, seg->flipY, seg->affineIndex);
-            {
-                s8 anim = TRAIL(trail, seg, TRAIL_ANIM);
 
-                if (anim == 5)
-                    seg->animFrame = 5;
-                else if (anim == 6)
-                    seg->animFrame = 10;
-                else if (anim == 10)
-                    seg->animFrame = 6;
-                else if (anim == 11)
-                    seg->animFrame = 6;
-            }
+            anim = TRAIL(trail, seg, TRAIL_ANIM);
+            if (anim == 5)
+                seg->animFrame = 5;
+            else if (anim == 6)
+                seg->animFrame = 10;
+            else if (anim == 10)
+                seg->animFrame = 6;
+            else if (anim == 11)
+                seg->animFrame = 6;
         }
         else
         {
@@ -3705,15 +3702,14 @@ void Chaos2_SpawnShard(struct EwramData_EntityData *parent, s32 angle, s32 speed
 
     if (shard != NULL)
     {
+        s32 tiles;
+
         shard->posX.part16.integer = parent->posX.part16.integer;
         shard->posY.part16.integer = parent->posY.part16.integer;
         shard->spriteLayer = parent->spriteLayer;
-        {
-            s32 tiles = gfx->gfx;
-
-            shard->basePalette = gfx->palette;
-            Sprite_Attach(shard, sChaos2SpriteSheet, tiles, shard->basePalette);
-        }
+        tiles = gfx->gfx;
+        shard->basePalette = gfx->palette;
+        Sprite_Attach(shard, sChaos2SpriteSheet, tiles, shard->basePalette);
         shard->animFrame = RandomNumberGenerator() % 3 + 0x4B;
         shard->enemyId = parent->enemyId;
         shard->ext.chaosChild.link = parent;
@@ -3893,16 +3889,15 @@ u8 EnemyChaos2Create(struct EwramData_EntityData *entity)
     s32 graphics = ObjGfx_LoadResource(sChaos2Gfx, 0);
     if (graphics < 0)
         return 0;
-    {
-        entity->basePalette = ObjPalette_FindOrLoadVariant(sChaosPalette, 0);
-        data->graphics = graphics;
-        data->palette = ObjPalette_FindOrLoadVariant(sChaosPalette, 2);
-        data->palette2 = ObjPalette_FindOrLoadVariant(sChaosPalette, 3);
-        Chaos_StartPaletteSequence(entity, sChaos2PaletteSequence0);
-        Sprite_Attach(entity, sChaos2SpriteSheet, graphics, entity->basePalette);
-        entity->drawFunc = Sprite_DrawEntity;
-        return 1;
-    }
+
+    entity->basePalette = ObjPalette_FindOrLoadVariant(sChaosPalette, 0);
+    data->graphics = graphics;
+    data->palette = ObjPalette_FindOrLoadVariant(sChaosPalette, 2);
+    data->palette2 = ObjPalette_FindOrLoadVariant(sChaosPalette, 3);
+    Chaos_StartPaletteSequence(entity, sChaos2PaletteSequence0);
+    Sprite_Attach(entity, sChaos2SpriteSheet, graphics, entity->basePalette);
+    entity->drawFunc = Sprite_DrawEntity;
+    return 1;
 }
 
 void Chaos2_UpdateIdle(struct EwramData_EntityData *entity)

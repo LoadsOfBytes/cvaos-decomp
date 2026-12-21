@@ -42,6 +42,7 @@
 #include "constants/player_states.h"
 #include "constants/entity_states.h"
 #include "sprite_slot.h"
+#include "math_inline.h"
 
 extern const EntityFunc sWeaponAttackUpdateFuncs[];
 
@@ -2803,9 +2804,6 @@ void HomingSoulProjectile_Update(struct EwramData_EntityData *entity)
     u16 affineSlot;
     s32 angle;
     u32 distanceSquared;
-    s32 cosine;
-    s32 speed;
-    s32 sine;
     s32 collisionFlags;
 
     switch (entity->state)
@@ -2944,12 +2942,8 @@ void HomingSoulProjectile_Update(struct EwramData_EntityData *entity)
             return;
     }
 
-    cosine = Cos(HOMING_SOUL_HEADING(entity));
-    speed = HOMING_SOUL_SPEED(entity);
-    moveX = (cosine >> 8) * (speed >> 8);
-    sine = Sin(HOMING_SOUL_HEADING(entity));
-    speed = HOMING_SOUL_SPEED(entity);
-    moveY = (sine >> 8) * (speed >> 8);
+    moveX = FixedMulFast(Cos(HOMING_SOUL_HEADING(entity)), HOMING_SOUL_SPEED(entity));
+    moveY = FixedMulFast(Sin(HOMING_SOUL_HEADING(entity)), HOMING_SOUL_SPEED(entity));
     entity->posX.whole += moveX;
     entity->posY.whole += moveY;
 

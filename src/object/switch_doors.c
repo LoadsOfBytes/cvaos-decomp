@@ -108,16 +108,15 @@ void FloorSwitchGateCreate(struct EwramData_EntityData *entity)
     }
     else
     {
+        struct BgLayerState *bg;
+
         entity->subState = FLOOR_SWITCH_GATE_CLOSED;
         gDisplayRegisters.winOut_L = 0x3F;
         gDisplayRegisters.winOut_H = 0x2F;
         x = (s16)entity->posX.part16.integer;
-        {
-            struct BgLayerState *bg = &gEwramData->bgInfo[1];
-
-            x += (s16)bg->xPos.part16.integer;
-            y = (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer;
-        }
+        bg = &gEwramData->bgInfo[1];
+        x += (s16)bg->xPos.part16.integer;
+        y = (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer;
         Collision_SetBlock(x, y - 8);
         Collision_SetBlock(x, y - 0x18);
         Collision_SetBlock(x, y - 0x28);
@@ -362,6 +361,7 @@ s16 RotatingPlatform_FloorCorrection(struct EwramData_EntityData *entity, u16 tx
     s32 dy;
     s32 r;
     s32 d;
+    s32 x;
     register s32 dist asm("r2"); /* FAKEMATCH: pinned register */
 
     cam = &gEwramData->bgInfo[1];
@@ -377,16 +377,13 @@ s16 RotatingPlatform_FloorCorrection(struct EwramData_EntityData *entity, u16 tx
     if (sy > ey - 4)
         return 0;
     sx = (s16)tx;
-    {
-        s32 x = ex - sx;
-        dy = ey - sy;
-        x *= x;
-        dy *= dy;
-        {
-            s32 s = x + dy;
-            dist = Sqrt(s);
-        }
-    }
+
+    x = ex - sx;
+    dy = ey - sy;
+    x *= x;
+    dy *= dy;
+    dist = Sqrt(x + dy);
+
     dx = sx - ex;
     dy = ey - sy;
     if (dx < 0)
@@ -438,7 +435,6 @@ s32 RotatingPlatform_WallLeftCorrection(struct EwramData_EntityData *entity)
  */
 s32 RotatingPlatform_GetCarryVelocity(struct EwramData_EntityData *entity, u16 tx, u16 ty)
 {
-    struct BgLayerState *cam;
     s32 ex;
     s32 ey;
     s32 sx;
@@ -448,34 +444,33 @@ s32 RotatingPlatform_GetCarryVelocity(struct EwramData_EntityData *entity, u16 t
     s32 r;
     s32 t; /* one scratch value reused in several blocks */
     s32 dy;
+    s32 y;
+    u16 dist;
+    s32 radius;
+    struct BgLayerState *cam = &gEwramData->bgInfo[1];
+    s32 d = entity->posX.whole + cam->xPos.whole;
 
-    cam = &gEwramData->bgInfo[1];
-    {
-        s32 d = entity->posX.whole + cam->xPos.whole;
-        if (d < 0)
-            ex = -(-d >> 16);
-        else
-            ex = d >> 16;
-    }
+    if (d < 0)
+        ex = -(-d >> 16);
+    else
+        ex = d >> 16;
+
     ey = ToPixels(entity->posY.whole + cam->yPos.whole);
     sy = (s16)ty;
     if (sy > ey - 4)
         return 0;
     sx = (s16)tx;
     t = ex - sx;
-    {
-        s32 y = ey - sy;
-        u16 dist;
-        s32 radius;
 
-        t *= t;
-        y *= y;
-        dist = Sqrt(t + y);
-        radius = entity->ext.rotatingPlatform.radius + 6;
-        dy = ey - sy;
-        if (dist >= radius)
-            return 0;
-    }
+    y = ey - sy;
+    t *= t;
+    y *= y;
+    dist = Sqrt(t + y);
+    radius = entity->ext.rotatingPlatform.radius + 6;
+    dy = ey - sy;
+    if (dist >= radius)
+        return 0;
+
     if (gEwramData->playerState.player->ext.player.actionFlags & PLAYER_ACTION_AIRBORNE)
         return 0;
     t = ex - sx;
@@ -611,14 +606,17 @@ void SwingDoor_UpdateState(struct EwramData_EntityData *entity)
         }
         if (Abs(distance) >= 0x300000 && !FlipMask(player))
         {
+            s32 px;
+            struct BgLayerState *bg;
+
             entity->subState = SWING_DOOR_CLOSE;
             entity->ext.swingDoor.closed = 1;
-{
-                s32 px = (s16)entity->posX.part16.integer;
-                struct BgLayerState *bg = &gEwramData->bgInfo[1];
-                x = px + (s16)bg->xPos.part16.integer;
-                y = (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer;
-            }
+
+            px = (s16)entity->posX.part16.integer;
+            bg = &gEwramData->bgInfo[1];
+            x = px + (s16)bg->xPos.part16.integer;
+            y = (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer;
+
             x -= 0x10;
             Collision_SetBlock(x, y + 8);
             Collision_SetBlock(x, y - 8);

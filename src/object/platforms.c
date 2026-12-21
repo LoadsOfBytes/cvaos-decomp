@@ -56,6 +56,7 @@ void InputChallengePlatformCreate(struct EwramData_EntityData *entity)
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     u8 state = 0; /* the original keeps this zero in its own register */
     u32 box = HITBOX(-16, -1, 32, 12);
+    s32 strength;
 
     if (!InputChallengePlatform_LoadGraphics(entity))
     {
@@ -69,11 +70,8 @@ void InputChallengePlatformCreate(struct EwramData_EntityData *entity)
     entity->hit.flags |= HIT_NO_ATTACK;
     Anim_StartIndexed(entity, 3, 0, 1);
     Anim_Update(entity);
-    {
-        s32 strength = (gEwramData->playerState.equipmentDefenseBonus >> 1) + (gEwramData->playerState.equipmentDefenseBonus >> 2);
-        strength += gEwramData->playerStatus.maxHP >> 4;
-        entity->attack = strength;
-    }
+    strength = ((gEwramData->playerState.equipmentDefenseBonus >> 1) + (gEwramData->playerState.equipmentDefenseBonus >> 2)) + (gEwramData->playerStatus.maxHP >> 4);
+    entity->attack = strength;
     entity->spriteLayer = 0x12;
     entity->state = state;
     entity->posX.part16.integer = 0x40 - bg->xPos.part16.integer;
@@ -169,6 +167,7 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
         {
             s32 dx, dy;
             u8 key = pat[e->ext.inputChallengePlatform.step + 1];
+            const s16 *tbl;
             if (key == 0x40)
             {
                 dx = 0;
@@ -189,7 +188,8 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
                 dx = -0x60000;
                 dy = 0x720000;
             }
-            { const s16 *tbl = sInputChallengePlatformLevelThresholds; dx += tbl[e->ext.inputChallengePlatform.level] << 16; }
+            tbl = sInputChallengePlatformLevelThresholds;
+            dx += tbl[e->ext.inputChallengePlatform.level] << 16;
             dx -= bg->xPos.whole;
             dy -= bg->yPos.whole;
             InputChallengePlatform_SpawnEffect(e, dx, dy, durations[e->ext.inputChallengePlatform.level - 1]);

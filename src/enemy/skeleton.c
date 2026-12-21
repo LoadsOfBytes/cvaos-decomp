@@ -683,7 +683,8 @@ void Skeleton_SpawnDeathPieces(struct EwramData_EntityData *owner)
 
 static inline u8 BelowScreen(struct EwramData_EntityData *entity)
 {
-    s32 y = entity->posY.part16.integer; return y > 170;
+    s32 y = entity->posY.part16.integer;
+    return y > 170;
 }
 
 /**
@@ -695,16 +696,15 @@ void SkeletonDeathPiece_UpdateUnused(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *owner = &gEwramData->entityData[entity->ext.skeletonPiece.ownerIndex];
     s32 x, graphics, reason, below;
+    u8 *sprite;
     switch (entity->state)
     {
     case 0:
         entity->spriteLayer = owner->spriteLayer;
         entity->scrollWithBg = 1;
-    {
-        u8 *sprite = sSkeletonSpriteSheet;
+        sprite = sSkeletonSpriteSheet;
         graphics = Sprite_GetTileSlot(owner);
         Sprite_Attach(entity, sprite, graphics, ObjPalette_FindOrLoad(sSkeletonWaiterSkeletonPalette));
-    }
         entity->drawFunc = Sprite_DrawEntity;
         entity->posX.whole = owner->posX.whole;
         entity->posY.whole = owner->posY.whole;

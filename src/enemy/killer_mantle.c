@@ -251,14 +251,13 @@ void KillerMantle_UpdateHover(struct EwramData_EntityData *entity)
     {
         case KILLER_MANTLE_HOVER_START:
             Anim_StartIndexed(entity, 1, 0, 0);
-            {
-                entity->subState = KILLER_MANTLE_HOVER_RISE;
-                entity->velY.whole = 0;
-                entity->accelY.whole = 0;
-                entity->stage = 0;
-                entity->ext.killerMantle.swayFrame = 0;
-                entity->subState = KILLER_MANTLE_HOVER_RISE;
-            }
+
+            entity->subState = KILLER_MANTLE_HOVER_RISE;
+            entity->velY.whole = 0;
+            entity->accelY.whole = 0;
+            entity->stage = 0;
+            entity->ext.killerMantle.swayFrame = 0;
+            entity->subState = KILLER_MANTLE_HOVER_RISE;
         case KILLER_MANTLE_HOVER_RISE:
             if (!(entity->animFlags & ANIM_FLAG_FINISHED))
                 break;

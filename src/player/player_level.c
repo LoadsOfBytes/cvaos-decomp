@@ -392,32 +392,32 @@ void Link_ExchangePlayerState(void)
  */
 void HitBox_SetHitRect(struct EwramData_EntityData *entity, struct SpriteBox *box)
 {
-    s32 tmp;
+    s32 size;
 
     if (!entity->flipX)
     {
         gEwramData->hitRectLeft = box->x + entity->posX.part16.integer;
-        tmp = box->width;
-        gEwramData->hitRectRight = gEwramData->hitRectLeft - 1 + tmp;
+        size = box->width;
+        gEwramData->hitRectRight = gEwramData->hitRectLeft - 1 + size;
     }
     else
     {
         gEwramData->hitRectRight = entity->posX.part16.integer - box->x;
-        tmp =  box->width;
-        gEwramData->hitRectLeft = gEwramData->hitRectRight + 1 - tmp;
+        size =  box->width;
+        gEwramData->hitRectLeft = gEwramData->hitRectRight + 1 - size;
     }
 
     if (!entity->flipY)
     {
         gEwramData->hitRectTop = box->y + entity->posY.part16.integer;
-        tmp = box->height;
-        gEwramData->hitRectBottom = gEwramData->hitRectTop - 1 + tmp;
+        size = box->height;
+        gEwramData->hitRectBottom = gEwramData->hitRectTop - 1 + size;
     }
     else
     {
         gEwramData->hitRectBottom = entity->posY.part16.integer - box->y;
-        tmp = box->height;
-        gEwramData->hitRectTop = gEwramData->hitRectBottom + 1 - tmp;
+        size = box->height;
+        gEwramData->hitRectTop = gEwramData->hitRectBottom + 1 - size;
     }
 }
 
@@ -1775,16 +1775,16 @@ void JuliusOverlay_Update(struct EwramData_EntityData *entity)
 
 static inline s32 DebugPlatform_ToPixel(s32 val)
 {
-    s16 var;
+    s16 pixels;
     if (val < 0)
     {
-        var = -(-val >> 0x10);
+        pixels = -(-val >> 0x10);
     }
     else
     {
-        var = val >> 0x10;
+        pixels = val >> 0x10;
     }
-    return var;
+    return pixels;
 }
 
 static inline s32 DebugPlatform_ToScreen(s16 val1, u16 val2)

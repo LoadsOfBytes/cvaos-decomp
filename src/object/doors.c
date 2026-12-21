@@ -86,6 +86,9 @@ void Gate_Draw(struct EwramData_EntityData *e)
     {
         if (e->ext.gate.openAngle != 0)
         {
+            s32 v;
+            s32 x;
+
             e->affine = 1;
             ObjAffine_Set(0, Sin(e->ext.gate.openAngle), 0x10000, e->flipX ^ 1, 0, e->ext.gateDraw.affine[0]);
             e->affineIndex = e->ext.gateDraw.affine[0];
@@ -93,15 +96,14 @@ void Gate_Draw(struct EwramData_EntityData *e)
             ObjAffine_Set(0, Cos(e->ext.gate.openAngle), 0x10000, e->flipX, 0, e->ext.gateDraw.affine[1]);
             e->affineIndex = e->ext.gateDraw.affine[1];
             d = (Sin(e->ext.gate.openAngle) << 5) - 0x10000;
-            {
-                s32 v;
-                s32 x = e->posX.whole;
-                if (e->flipX)
-                    v = x - d;
-                else
-                    v = x + d;
-                e->posX.whole = v;
-            }
+
+            x = e->posX.whole;
+            if (e->flipX)
+                v = x - d;
+            else
+                v = x + d;
+            e->posX.whole = v;
+
             *p549 = saved549 + 1;
         }
         else
@@ -249,8 +251,7 @@ void GateUpdate(struct EwramData_EntityData *entity)
         bg = (struct BgLayerState *)gEwramData;
         bg = &((struct EwramData *)bg)->bgInfo[1];
         x1 += (s16)bg->xPos.part16.integer;
-        y1 = (s16)entity->posY.part16.integer;
-        y1 += (s16)bg->yPos.part16.integer;
+        y1 = (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer;
         Collision_ClearBlock(x1, y1 - 8);
         Collision_ClearBlock(x1, y1 - 0x18);
         y1 -= 0x28;
@@ -282,8 +283,7 @@ void GateUpdate(struct EwramData_EntityData *entity)
         bg = (struct BgLayerState *)gEwramData;
         bg = &((struct EwramData *)bg)->bgInfo[1];
         x2 += (s16)bg->xPos.part16.integer;
-        y2 = (s16)entity->posY.part16.integer;
-        y2 += (s16)bg->yPos.part16.integer;
+        y2 = (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer;
         Collision_SetBlock(x2, y2 - 8);
         Collision_SetBlock(x2, y2 - 0x18);
         y2 -= 0x28;
@@ -568,8 +568,7 @@ void BossDoorUpdate(struct EwramData_EntityData *entity)
         x = (s16)entity->posX.part16.integer;
         bg = BG;
         x += (s16)bg->xPos.part16.integer;
-        y = (s16)entity->posY.part16.integer;
-        y += (s16)bg->yPos.part16.integer;
+        y = (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer;
         Collision_ClearBlock(x, y - 8);
         Collision_ClearBlock(x, y - 0x18);
         y -= 0x28;
@@ -584,18 +583,16 @@ void BossDoorUpdate(struct EwramData_EntityData *entity)
     {
         struct BgLayerState *bg;
         s32 x, y;
+        struct EwramData_EntityData *player;
 
         SetPlayerInput(1, entity->ext.door.onRight ? 0x20 : 0x10);
-        {
-            struct EwramData_EntityData *player = gEwramData->playerState.player;
-            if (Entity_IsInRect(entity, (s16)(player->posX.part16.integer - 0x1C), (s16)player->posY.part16.integer, 0x38, 0x22))
-                break;
-        }
+        player = gEwramData->playerState.player;
+        if (Entity_IsInRect(entity, (s16)(player->posX.part16.integer - 0x1C), (s16)player->posY.part16.integer, 0x38, 0x22))
+            break;
         x = (s16)entity->posX.part16.integer;
         bg = BG;
         x += (s16)bg->xPos.part16.integer;
-        y = (s16)entity->posY.part16.integer;
-        y += (s16)bg->yPos.part16.integer;
+        y = (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer;
         Collision_SetBlock(x, y - 8);
         Collision_SetBlock(x, y - 0x18);
         y -= 0x28;
@@ -639,8 +636,7 @@ void LinkPlayDoorCreate(struct EwramData_EntityData *entity)
     x = (s16)entity->posX.part16.integer;
     bg = &gEwramData->bgInfo[1];
     x += (s16)bg->xPos.part16.integer;
-    y = (s16)entity->posY.part16.integer;
-    y += (s16)bg->yPos.part16.integer;
+    y = (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer;
     Collision_SetBlock(x, y - 8);
     Collision_SetBlock(x, y - 24);
     Collision_SetBlock(x, y - 40);
@@ -907,8 +903,7 @@ void OneWayBossDoorUpdate(struct EwramData_EntityData *entity)
         x = (s16)entity->posX.part16.integer;
         bg = BG;
         x += (s16)bg->xPos.part16.integer;
-        y = (s16)entity->posY.part16.integer;
-        y += (s16)bg->yPos.part16.integer;
+        y = (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer;
         Collision_ClearBlock(x, y - 8);
         Collision_ClearBlock(x, y - 0x18);
         y -= 0x28;
@@ -930,8 +925,7 @@ void OneWayBossDoorUpdate(struct EwramData_EntityData *entity)
         x = (s16)entity->posX.part16.integer;
         bg = BG;
         x += (s16)bg->xPos.part16.integer;
-        y = (s16)entity->posY.part16.integer;
-        y += (s16)bg->yPos.part16.integer;
+        y = (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer;
         Collision_SetBlock(x, y - 8);
         Collision_SetBlock(x, y - 0x18);
         y -= 0x28;
@@ -1161,6 +1155,7 @@ void BgParticle_Update(struct EwramData_EntityData *entity)
     s32 vy;
     const s32 *k;
     struct BgLayerState *bg;
+    const s32 *tbl;
 
     switch (entity->state)
     {
@@ -1217,10 +1212,8 @@ void BgParticle_Update(struct EwramData_EntityData *entity)
             entity->posY.whole += vy;
             Anim_Update(entity);
         }
-        {
-            const s32 *tbl = sBgParticleScrollScale;
-            k = &tbl[entity->ext.bgParticle.kind];
-        }
+        tbl = sBgParticleScrollScale;
+        k = &tbl[entity->ext.bgParticle.kind];
         bg = &gEwramData->bgInfo[1];
         entity->posX.whole -= *k * bg->xVel.whole / 256;
         entity->posY.whole -= *k * bg->yVel.whole / 256;
@@ -1364,16 +1357,18 @@ void RoomEffect_SpawnParallaxSprites(struct EwramData_EntityData *entity)
         struct EwramData_EntityData *e = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, RoomEffectParallaxSprite_Update);
         if (e != NULL)
         {
-            const u8 *entry;
             struct BgLayerState *cam;
-            { const u8 *tbl = sParallaxSpriteEntries; entry = tbl + i * 4; }
+            s32 x;
+            const u8 *tbl = sParallaxSpriteEntries;
+            const u8 *entry = tbl + i * 4;
+
             e->ext.roomEffect.spriteFrame = entry[2];
-            {
-                s32 x = entry[0] + 0x50;
-                cam = &gEwramData->bgInfo[1];
-                e->posX.part16.integer = x - ((s16)cam->xPos.part16.integer * meta->widthCells) / 64
-                    + sParallaxSpriteVariantOffsets[entity->spawnParam1 * 2];
-            }
+
+            x = entry[0] + 0x50;
+            cam = &gEwramData->bgInfo[1];
+            e->posX.part16.integer = x - ((s16)cam->xPos.part16.integer * meta->widthCells) / 64
+                + sParallaxSpriteVariantOffsets[entity->spawnParam1 * 2];
+
             e->posY.part16.integer = entry[1] - ((s16)cam->yPos.part16.integer * meta->heightCells) / 64
                 + (sParallaxSpriteVariantOffsets + 1)[entity->spawnParam1 * 2];
             e->accelX.whole = 0x80;

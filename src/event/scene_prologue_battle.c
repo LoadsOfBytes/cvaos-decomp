@@ -122,9 +122,9 @@ enum {
  */
 s32 EventScenePrologueBattle_UpdateMosaic(struct EwramData_EntityData *entity)
 {
+    u32 v;
     s32 ret = 1;
     s32 t;
-    u32 v;
 
     switch (entity->subState)
     {
@@ -285,18 +285,15 @@ void EventScenePrologueBattle_Init(struct EwramData_EntityData *entity)
  */
 s32 EventScenePrologueBattle_Update(struct EwramData_EntityData *entity)
 {
-    s32 ret;
-    s32 found;
     s32 convo;
-    s32 z;
     s32 v;
     struct EwramData *ew;
     struct EwramData_EntityData *other;
     struct EwramData_EntityData *player;
+    s32 ret = 0;
+    s32 z = gEwramData->inputData.newInput;
+    s32 found = 0;
 
-    ret = 0;
-    z = gEwramData->inputData.newInput;
-    found = 0;
     switch (entity->state)
     {
     case PROLOGUE_BATTLE_STATE_BATTLE:
@@ -335,14 +332,12 @@ s32 EventScenePrologueBattle_Update(struct EwramData_EntityData *entity)
     case PROLOGUE_BATTLE_STATE_TALK:
         if (TextWindow_Update())
         {
-            struct PlayerStatus *stats;
-            stats = &gEwramData->playerStatus;
+            struct PlayerStatus *stats = &gEwramData->playerStatus;
+
             entity->state = PROLOGUE_BATTLE_STATE_END;
             SoulInventory_AddAmountToSoulTotal(0, 0, 1);
-            {
-                if (stats->equippedRedSoul == 0)
-                    stats->equippedRedSoul = 1;
-            }
+            if (stats->equippedRedSoul == 0)
+                stats->equippedRedSoul = 1;
             gEwramData->gameState.cameraScrollMinPriority = 0;
             gEwramData->playerState.player->palette = 0;
             EventScenePrologueBattle_EndParts(entity);
@@ -432,9 +427,9 @@ s32 EventScenePrologueBattle_Start(struct EwramData_EntityData *entity)
 
     {
         struct EwramData_EntityData *child = entity->ext.event03.actor1;
-        u16 camX = (bg2 = &gEwramData->bgInfo[1])->xPos.part16.integer;
 
-        child->posX.part16.integer = 0x119 - camX;
+        bg2 = &gEwramData->bgInfo[1];
+        child->posX.part16.integer = 0x119 - bg2->xPos.part16.integer;
     }
     entity->ext.event03.actor1->posY.part16.integer = 0x2C0 - bg2->yPos.part16.integer;
     Anim_StartIndexed(entity->ext.event03.actor1, 1, 0, 1);
@@ -443,9 +438,9 @@ s32 EventScenePrologueBattle_Start(struct EwramData_EntityData *entity)
 
     {
         struct EwramData_EntityData *child = entity->ext.event03.actor8;
-        u16 camX = (bg3 = &gEwramData->bgInfo[1])->xPos.part16.integer;
 
-        child->posX.part16.integer = 0x16F - camX;
+        bg3 = &gEwramData->bgInfo[1];
+        child->posX.part16.integer = 0x16F - bg3->xPos.part16.integer;
     }
     entity->ext.event03.actor8->posY.part16.integer = 0x268 - bg3->yPos.part16.integer;
     result = Anim_StartIndexed(entity->ext.event03.actor8, 4, 0, 1);

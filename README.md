@@ -3,7 +3,7 @@
 ![Matching](https://img.shields.io/badge/Matching-byte%20for%20byte%2C%20100%25%20of%20functions%20in%20C-brightgreen)
 ![Naming](https://img.shields.io/badge/Naming-functions%20100%25%20descriptive%20%C2%B7%20fields%2098.2%25-green)
 ![Clean C](https://img.shields.io/badge/Clean%20C-97.5%25%20of%20functions-yellowgreen)
-![FAKEMATCH](https://img.shields.io/badge/FAKEMATCH-61%20lines-orange)
+![FAKEMATCH](https://img.shields.io/badge/FAKEMATCH-59%20lines-orange)
 
 The complete game code of *Castlevania: Aria of Sorrow* (Game Boy Advance, USA) as
 readable C source. Compiled with `agbcc`, the GCC 2.95-era compiler used by GBA
@@ -20,7 +20,7 @@ decompilation projects, it rebuilds the original ROM **byte for byte**.
 
 ## Status
 
-Measured on 2026-12-19 from the build output and source scans.
+Measured on 2026-12-21 from the build output and source scans.
 
 | Area | Progress |
 |---|---|
@@ -29,12 +29,12 @@ Measured on 2026-12-19 from the build output and source scans.
 | Game data tables in C (enemy stats, items, souls, rooms) | ✅ all numeric tables: RPG tables 19 of 19 + 367 smaller tables + all 368 room definitions + the castle map; graphics, sound and text stay outside C ([details](STATUS.md)) |
 | All ROM code (`.text`) from C | 97.06 % – the rest is platform and library code |
 | Functions with a descriptive name | ✅ 100 % (3,417 / 3,417) |
-| Local variables and parameters named | ✅ 100 % (15,125) |
-| Structure fields named | 🔄 98.2 % (3,190 / 3,248) |
+| Local variables and parameters named | ✅ 100 % (14,928) |
+| Structure fields named | 🔄 98.2 % (3,192 / 3,250) |
 | Hard-coded ROM and RAM addresses | ✅ none |
 | Per-file compiler flag overrides | ✅ none – all game C files build with plain `-O2` (no `-fno-*` overrides, no build-split files) |
 | Functions free of compiler tricks and `goto` | 🔄 97.5 % of the game code – counts labelled tricks (`FAKEMATCH`), `goto`, and unlabelled matching workarounds; library code such as `m4a` follows the community decompilations and is not counted (see [STATUS.md](STATUS.md#known-limitations)) |
-| Compiler tricks left (`FAKEMATCH`) | 🔄 61 lines in 24 of 168 C files |
+| Compiler tricks left (`FAKEMATCH`) | 🔄 59 lines in 23 of 168 C files |
 
 Details, known limitations and planned work: **[STATUS.md](STATUS.md)**.
 

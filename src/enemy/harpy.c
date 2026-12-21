@@ -175,8 +175,7 @@ void Harpy_UpdateApproach(struct EwramData_EntityData *entity)
             else
                 entity->velX.whole = -Q16(1.25);
             targetY = (s16)Target_GetPixelY(entity);
-            limit = entity->posY.part16.integer;
-            limit += 32;
+            limit = entity->posY.part16.integer + 32;
             targetY -= limit;
             if (targetY < 0)
                 entity->velY.whole = -Q16(1.625);
@@ -382,14 +381,15 @@ void Harpy_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDat
 {
     struct EntityHit *attack = &attacker->hit;
     s32 damage = Hit_ResolveDamage(entity, attacker, info, Player_CalculateAttackPower(info[2]));
+    u16 hp;
     entity->hitFlashTimer = 8;
-    {
-        u16 hp = entity->hp;
-        damage = (u32)damage << 16;
-        damage >>= 16;
-        hp -= damage;
-        entity->hp = hp;
-    }
+
+    hp = entity->hp;
+    damage = (u32)damage << 16;
+    damage >>= 16;
+    hp -= damage;
+    entity->hp = hp;
+
     Entity_ShowDamage(entity, damage, 0);
     if ((s16)entity->hp <= 0)
     {
@@ -680,9 +680,7 @@ void Harpy_UpdateDeath(struct EwramData_EntityData *entity)
         else
             entity->velX.whole = Q16(1);
         entity->velY.whole = -Q16(2);
-        {
-            entity->accelX.whole = 0;
-        }
+        entity->accelX.whole = 0;
         entity->accelY.whole = Q16(0.125);
         entity->subState++;
     case 1:

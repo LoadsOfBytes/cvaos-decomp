@@ -184,6 +184,8 @@ struct EwramData_EntityData *SkillGhost_CreateHistoryTrail(struct EwramData_Enti
     struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, RedSoulHistoryTrail_Update);
     struct RedSoulTrailPoint *trail;
     s32 i;
+    s16 layer;
+    u8 facing;
 
     if (entity == NULL)
         return NULL;
@@ -193,14 +195,10 @@ struct EwramData_EntityData *SkillGhost_CreateHistoryTrail(struct EwramData_Enti
         return NULL;
     }
     Sprite_Attach(entity, s, graphics, owner->palette);
-    {
-        s16 layer = owner->spriteLayer + 1;
-        entity->spriteLayer = layer;
-    }
-    {
-        u8 facing = owner->flipX;
-        entity->flipX = facing;
-    }
+    layer = owner->spriteLayer + 1;
+    entity->spriteLayer = layer;
+    facing = owner->flipX;
+    entity->flipX = facing;
     entity->stage = owner->ext.redSoul.slot;
     trail = (struct RedSoulTrailPoint *)&entity->ext;
     for (i = 9; i != 0; i--)
@@ -234,16 +232,15 @@ void SkillGhostSpiritUpdate(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *target;
     s32 i;
     s32 angle, diff;
+    u32 bestDistance;
+    struct EwramData_EntityData *nearest;
+    struct EwramData_EntityData *found;
 
     switch (entity->state)
     {
     case GHOST_SPIRIT_STATE_INIT:
     {
-        struct SoulGraphicsResources *set = SkillGraphics_GetSet(21);
-        void *gfx = set->graphics;
-        void *pal = set->palette;
-        void *oam = set->spriteSheet;
-        Skill_AttachGraphics(entity, 0, gfx, pal, oam);
+        Skill_LoadGraphicsSet(entity, 0, 21);
     }
         Anim_StartIndexed(entity, 1, 0, 0);
         entity->drawFunc = Sprite_DrawEntity;
@@ -253,37 +250,35 @@ void SkillGhostSpiritUpdate(struct EwramData_EntityData *entity)
         if (Anim_Update(entity) != 3)
             break;
         SkillGhost_CreateHistoryTrail(entity);
-        {
-            u32 bestDistance = -1;
-            struct EwramData_EntityData *nearest = NULL;
-            struct EwramData_EntityData *found;
 
-            if (gEwramData->playerState.selectedTarget != NULL)
-                found = gEwramData->playerState.selectedTarget;
-            else
+        bestDistance = -1;
+        nearest = NULL;
+        if (gEwramData->playerState.selectedTarget != NULL)
+            found = gEwramData->playerState.selectedTarget;
+        else
+        {
+            for (i = 0; i < 4; i++)
             {
-                for (i = 0; i < 4; i++)
+                if (gEwramData->playerState.trackedEntities[i] != NULL)
                 {
-                    if (gEwramData->playerState.trackedEntities[i] != NULL)
+                    s32 dx = (s16)gEwramData->playerState.trackedEntities[i]->posX.part16.integer - (s16)entity->posX.part16.integer;
+                    s32 dy = gEwramData->playerState.trackedEntities[i]->posY.part16.integer - entity->posY.part16.integer;
+                    u32 distance = dx * dx + dy * dy;
+                    if (bestDistance > distance)
                     {
-                        s32 dx = (s16)gEwramData->playerState.trackedEntities[i]->posX.part16.integer - (s16)entity->posX.part16.integer;
-                        s32 dy = gEwramData->playerState.trackedEntities[i]->posY.part16.integer - entity->posY.part16.integer;
-                        u32 distance = dx * dx + dy * dy;
-                        if (bestDistance > distance)
-                        {
-                            bestDistance = distance;
-                            nearest = gEwramData->playerState.trackedEntities[i];
-                        }
+                        bestDistance = distance;
+                        nearest = gEwramData->playerState.trackedEntities[i];
                     }
                 }
-                found = nearest;
             }
-            entity->ext.skillHoming.target = found;
-            if (found != NULL)
-                entity->state = GHOST_SPIRIT_STATE_HOME;
-            else
-                entity->state = GHOST_SPIRIT_STATE_WANDER;
+            found = nearest;
         }
+        entity->ext.skillHoming.target = found;
+        if (found != NULL)
+            entity->state = GHOST_SPIRIT_STATE_HOME;
+        else
+            entity->state = GHOST_SPIRIT_STATE_WANDER;
+
         Hit_Enable(entity, 5, SoulAttack_MarkHit, 0);
         HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
         entity->hit.flags |= HIT_NO_DAMAGE;
@@ -292,6 +287,8 @@ void SkillGhostSpiritUpdate(struct EwramData_EntityData *entity)
     case GHOST_SPIRIT_STATE_HOME:
     {
         s32 tx, ty;
+        s32 dx;
+        s32 dy;
 
         if (entity->ext.skillHoming.speed <= 0x3FFFF)
             entity->ext.skillHoming.speed += 0x2000;
@@ -299,13 +296,9 @@ void SkillGhostSpiritUpdate(struct EwramData_EntityData *entity)
         tx = target->posX.whole;
         ty = target->posY.whole;
         angle = SKILL_GHOST_HEADING(entity);
-        {
-            s32 dx, dy;
-
-            dx = FixedDelta(tx, (s16)(dy = entity->posX.part16.integer));
-            dy = FixedDelta(ty, (s16)entity->posY.part16.integer);
-            diff = ArcTan2(dx, dy) - angle;
-        }
+        dx = FixedDelta(tx, (s16)(dy = entity->posX.part16.integer));
+        dy = FixedDelta(ty, (s16)entity->posY.part16.integer);
+        diff = ArcTan2(dx, dy) - angle;
         if (diff > 0)
         {
             if (diff <= 0x7FFF)
@@ -335,12 +328,9 @@ void SkillGhostSpiritUpdate(struct EwramData_EntityData *entity)
         tx = (RandomNumberGenerator() & 0x1FF) << 16;
         ty = (RandomNumberGenerator() & 0xFF) << 16;
         angle = SKILL_GHOST_HEADING(entity);
-        {
-
-            dx = FixedDelta(tx, (s16)(dy = entity->posX.part16.integer));
-            dy = FixedDelta(ty, (s16)entity->posY.part16.integer);
-            diff = ArcTan2(dx, dy) - angle;
-        }
+        dx = FixedDelta(tx, (s16)(dy = entity->posX.part16.integer));
+        dy = FixedDelta(ty, (s16)entity->posY.part16.integer);
+        diff = ArcTan2(dx, dy) - angle;
         if (diff > 0)
         {
             if (diff <= 0x7FFF)
@@ -409,12 +399,11 @@ void SkillGhostUse(struct EwramData_EntityData *entity)
         for (i = 0, angle = 0; i <= 1; angle += ANGLE_135, i++)
         {
             struct EwramData_EntityData *child = RedSoul_CreateEntity(entity, SkillGhostSpiritUpdate);
+            s32 offset;
             if (child == NULL)
                 break;
-            {
-                s32 offset = (s32)(RandomNumberGenerator() % 0x1000) - 0x7800;
-                SKILL_GHOST_HEADING(child) = angle + offset;
-            }
+            offset = (s32)(RandomNumberGenerator() % 0x1000) - 0x7800;
+            SKILL_GHOST_HEADING(child) = angle + offset;
             child->posX.whole = entity->posX.whole + (Cos(SKILL_GHOST_HEADING(child)) << 4);
             child->posY.whole = entity->posY.whole + (Sin(SKILL_GHOST_HEADING(child)) << 4);
         }
@@ -441,6 +430,7 @@ void SkillNightmareUse(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *parent = entity->ext.redSoul.owner;
     struct EwramData_EntityData *child;
     u16 slot;
+    struct EwramData_EntityData *c;
 
     switch (entity->state)
     {
@@ -460,7 +450,7 @@ void SkillNightmareUse(struct EwramData_EntityData *entity)
         entity->spriteLayer = 0xD;
         entity->scrollWithBg = 1;
         Entity_PlaceRelativeTo(entity, parent, 8, 0);
-    {
+
         entity->velX.whole = Q16(0.25);
         entity->accelX.whole = Q16(0.125);
         if (entity->flipX)
@@ -468,7 +458,7 @@ void SkillNightmareUse(struct EwramData_EntityData *entity)
             entity->velX.whole = -entity->velX.whole;
             entity->accelX.whole = -entity->accelX.whole;
         }
-    }
+
         entity->flipX ^= 1;
         Hit_SetTimerOverride(1, 20);
         Hit_Enable(entity, 5, 0, 0);
@@ -505,8 +495,8 @@ void SkillNightmareUse(struct EwramData_EntityData *entity)
         entity->affineIndex = 0;
         entity->affine = 0;
         entity->state = NIGHTMARE_SKILL_STATE_FLY;
-    {
-        struct EwramData_EntityData *c = RedSoul_CreateTrailCopy(entity, 7);
+
+        c = RedSoul_CreateTrailCopy(entity, 7);
         if (c != NULL)
         {
             c->drawSkip = 1;
@@ -515,7 +505,6 @@ void SkillNightmareUse(struct EwramData_EntityData *entity)
         c = RedSoul_CreateTrailCopy(entity, 3);
         if (c != NULL)
             c->objMode = 1;
-    }
     case NIGHTMARE_SKILL_STATE_FLY:
         EntityAccelerateAndMove(entity, 0x80000);
         break;
@@ -571,15 +560,16 @@ void SkillMandragoraUse(struct EwramData_EntityData *entity)
             struct EwramData_EntityData *child = Effect_SpawnShared(x, entity->posY.whole + Sin(a) * 24, 0x10, 6);
             if (child != NULL)
             {
+                s32 s;
+
                 child->drawSkip = 1;
                 child->accelX.whole = Sin(a2) / 8;
                 child->accelY.whole = Sin(a) / 8;
-                {
-                    s32 s = RandomNumberGenerator();
-                    one = 1;
-                    child->flipX = s & one;
-                    child->flipY = RandomNumberGenerator() & one;
-                }
+
+                s = RandomNumberGenerator();
+                one = 1;
+                child->flipX = s & one;
+                child->flipY = RandomNumberGenerator() & one;
             }
         }
         if (entity->animFlags & ANIM_FLAG_FINISHED)
@@ -1069,7 +1059,7 @@ void SkillFlameDemonUpdate(struct EwramData_EntityData *entity)
         }
         entity->affineIndex = slot;
         entity->affine = 1;
-    {
+
         Skill_LoadGraphicsSet(entity, 0, 28);
         entity->animFrame = 9;
         entity->drawFunc = Sprite_DrawEntity;
@@ -1078,7 +1068,7 @@ void SkillFlameDemonUpdate(struct EwramData_EntityData *entity)
         entity->hit.flags |= HIT_NO_DAMAGE;
         Hit_AddFlags(entity, 0);
         Skill_SetFrameHitBox(entity);
-    }
+
         SKILL_FLAME_DEMON_SPIN(entity) = 0x234;
         if (entity->flipX)
             SKILL_FLAME_DEMON_SPIN(entity) = -SKILL_FLAME_DEMON_SPIN(entity);
@@ -1476,6 +1466,7 @@ struct EwramData_EntityData *RedSoul_CreateHistoryTrail(struct EwramData_EntityD
     struct SpriteSheet *sprite = tmp;
     struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, update);
     struct RedSoulTrailPoint *trail;
+    s16 layer;
 
     if (entity == NULL)
         return NULL;
@@ -1485,10 +1476,8 @@ struct EwramData_EntityData *RedSoul_CreateHistoryTrail(struct EwramData_EntityD
         return NULL;
     }
     Sprite_Attach(entity, sprite, graphics, owner->palette);
-    {
-        s16 layer = owner->spriteLayer + 1;
-        entity->spriteLayer = layer;
-    }
+    layer = owner->spriteLayer + 1;
+    entity->spriteLayer = layer;
     entity->flipX = owner->flipX;
     entity->stage = owner->ext.redSoul.slot;
     trail = (struct RedSoulTrailPoint *)&entity->ext;
@@ -1654,6 +1643,7 @@ void SkillSlimeMoveAndBounce(struct EwramData_EntityData *entity)
     u16 x, y;
     u16 c;
     s16 r;
+    s32 turn;
 
     entity->posX.whole += entity->velX.whole;
     entity->posY.whole += entity->velY.whole;
@@ -1731,11 +1721,8 @@ void SkillSlimeMoveAndBounce(struct EwramData_EntityData *entity)
         SKILL_SLIME_ANGLE(entity) = -0x8000 - SKILL_SLIME_ANGLE(entity);
     else
         SKILL_SLIME_ANGLE(entity) = -SKILL_SLIME_ANGLE(entity);
-    {
-        s32 turn = (s16)slope;
-
-        SKILL_SLIME_ANGLE(entity) += turn;
-    }
+    turn = (s16)slope;
+    SKILL_SLIME_ANGLE(entity) += turn;
 }
 
 /**
@@ -2048,7 +2035,6 @@ s32 RandomSigned(u32 range)
 
 /* Graphics setup helpers. */
 /* The player state, addressed as gEwramData plus its offset. */
-#define GRAPHICS_CONTEXT ((struct PlayerState *)((u8 *)gEwramData + OFFSET_OF(struct EwramData, playerState)))
 
 struct GraphicsSetWithPalette {
     struct SoulGraphicsResources set;
@@ -2078,9 +2064,7 @@ void Skill_LoadGraphicsFromSet(struct EwramData_EntityData *entity, const struct
     u8 *graphics = def->set.graphics;
     void *palette = def->set.palette;
     void *sprites = def->set.spriteSheet;
-    GRAPHICS_CONTEXT->redSoulGfx = ObjGfx_LoadResource(graphics, 0x10000);
-    ObjPalette_LoadRange(palette, paletteIndex, 1, 2);
-    Sprite_Attach(entity, sprites, GRAPHICS_CONTEXT->redSoulGfx, 2);
+    Skill_AttachGraphics(entity, paletteIndex, graphics, palette, sprites);
 }
 
 /**
@@ -2094,9 +2078,7 @@ void Skill_LoadGraphicsByIndex(struct EwramData_EntityData *entity, s32 setIndex
     u8 *graphics = set->graphics;
     void *palette = set->palette;
     void *sprites = set->spriteSheet;
-    GRAPHICS_CONTEXT->redSoulGfx = ObjGfx_LoadResource(graphics, 0x10000);
-    ObjPalette_LoadRange(palette, paletteIndex, 1, 2);
-    Sprite_Attach(entity, sprites, GRAPHICS_CONTEXT->redSoulGfx, 2);
+    Skill_AttachGraphics(entity, paletteIndex, graphics, palette, sprites);
 }
 
 /* Remove a red soul entity from the active list (ext.redSoul.slot). */
@@ -2156,13 +2138,7 @@ struct EwramData_EntityData *Skill_SpawnAcceleratedEffect(s32 x, s32 y, s32 inde
 
     if (entity == NULL)
         return NULL;
-    set = &sSkillGraphicsSets[index];
-    graphics = set->graphics;
-    palette = set->palette;
-    sprites = set->spriteSheet;
-    GRAPHICS_CONTEXT->redSoulGfx = ObjGfx_LoadResource(graphics, 0x10000);
-    ObjPalette_LoadRange(palette, 0, 1, 2);
-    Sprite_Attach(entity, sprites, GRAPHICS_CONTEXT->redSoulGfx, 2);
+    Skill_LoadGraphicsSet(entity, 0, index);
     Anim_StartIndexed(entity, animation, 0, 0);
     entity->spriteLayer = 0xD;
     entity->posX.whole = x;
@@ -2203,13 +2179,7 @@ struct EwramData_EntityData *Skill_SpawnBoneFragment(s32 x, s32 y, s32 index, s3
 
     if (entity == NULL)
         return NULL;
-    set = &sSkillGraphicsSets[index];
-    graphics = set->graphics;
-    palette = set->palette;
-    sprites = set->spriteSheet;
-    GRAPHICS_CONTEXT->redSoulGfx = ObjGfx_LoadResource(graphics, 0x10000);
-    ObjPalette_LoadRange(palette, 0, 1, 2);
-    Sprite_Attach(entity, sprites, GRAPHICS_CONTEXT->redSoulGfx, 2);
+    Skill_LoadGraphicsSet(entity, 0, index);
     entity->animFrame = frame;
     entity->drawFunc = Sprite_DrawEntity;
     entity->spriteLayer = 0xD;
@@ -2394,12 +2364,9 @@ void SkillCockatriceDraw(struct EwramData_EntityData *entity)
     s32 oldX = entity->posX.whole;
     s32 oldY = entity->posY.whole;
     s32 i;
+    s32 baseY = oldY + 0x80000;
 
-    {
-        s32 baseY = oldY + 0x80000;
-
-        entity->posY.whole = baseY - entity->ext.skillCockatrice.scaleY * 8;
-    }
+    entity->posY.whole = baseY - entity->ext.skillCockatrice.scaleY * 8;
     for (i = 8; i != 0; i--)
     {
         Sprite_Draw(entity);

@@ -327,88 +327,84 @@ void Nemesis_UpdateAppearance(struct EwramData_EntityData *entity)
  */
 void Nemesis_UpdatePositioning(struct EwramData_EntityData *entity)
 {
-    s8 reachedX;
-    s32 reachedY;
-    reachedX=0;
-    reachedY=0;
-    if (Entity_GetTargetDistanceX(entity)>0)
-        entity->ext.nemesis.flags|=NEMESIS_FLAG_TARGET_RIGHT;
+    s32 both;
+    s8 reachedX = 0;
+    s32 reachedY = 0;
+
+    if (Entity_GetTargetDistanceX(entity) > 0)
+        entity->ext.nemesis.flags |= NEMESIS_FLAG_TARGET_RIGHT;
     else
-        entity->ext.nemesis.flags&=~NEMESIS_FLAG_TARGET_RIGHT;
-    switch(entity->subState)
+        entity->ext.nemesis.flags &= ~NEMESIS_FLAG_TARGET_RIGHT;
+    switch (entity->subState)
     {
-        case NEMESIS_POSITION_START:
-            entity->objMode=0;
-            HitBox_SetAttackRaw(entity,HITBOX(-8, -8, 16, 16));
-            entity->velX.whole=Q16(0.5);
-            entity->velY.whole=Q16(0.5);
-            if (Entity_GetTargetDistanceX(entity)>0)
-                entity->velX.whole=-entity->velX.whole;
-            if (Entity_GetTargetDistanceY(entity)>0)
-                entity->velY.whole=-entity->velY.whole;
-            entity->ext.nemesis.phase=0;
-            entity->ext.nemesis.turn=-100;
-            entity->subState=NEMESIS_POSITION_TURN_ONLY;
+    case NEMESIS_POSITION_START:
+        entity->objMode = 0;
+        HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
+        entity->velX.whole = Q16(0.5);
+        entity->velY.whole = Q16(0.5);
+        if (Entity_GetTargetDistanceX(entity) > 0)
+            entity->velX.whole = -entity->velX.whole;
+        if (Entity_GetTargetDistanceY(entity) > 0)
+            entity->velY.whole = -entity->velY.whole;
+        entity->ext.nemesis.phase = 0;
+        entity->ext.nemesis.turn = -100;
+        entity->subState = NEMESIS_POSITION_TURN_ONLY;
+        break;
+    case NEMESIS_POSITION_TURN:
+    case NEMESIS_POSITION_TURN_ONLY:
+        if (Entity_GetTargetDistanceX(entity) > 0)
+        {
+            if (Angle_TurnTowards(&entity->ext.nemesis.angle, 0x180, 0x1000))
+                entity->subState++;
+        }
+        else
+        {
+            if (Angle_TurnTowards(&entity->ext.nemesis.angle, 0x180, 0xF000))
+                entity->subState++;
+        }
+        ObjAffine_Set(entity->ext.nemesis.angle, 0x10000, 0x10000, 0, 0, entity->affineIndex);
+        break;
+    case NEMESIS_POSITION_MOVE:
+        entity->velY.whole = Q16(0.5);
+        entity->velX.whole = Q16(0.5);
+        if (Entity_GetTargetDistanceX(entity) > 0)
+            entity->velX.whole = -ABS(entity->velX.whole);
+        if (Entity_GetTargetDistanceY(entity) + 32 > 0)
+            entity->velY.whole = -ABS(entity->velY.whole);
+        if (ABS(Entity_GetTargetDistanceX(entity)) > 72)
+            entity->posX.whole += entity->velX.whole;
+        else
+            reachedX = 1;
+        if (ABS(Entity_GetTargetDistanceY(entity) + 48) > 16)
+            entity->posY.whole += entity->velY.whole;
+        else
+            reachedY = 1;
+
+        do { both = reachedY & reachedX; } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
+        if (both == 1 && entity->state != NEMESIS_STATE_ATTACK_SELECTION)
+        {
+            entity->state = NEMESIS_STATE_ATTACK_SELECTION;
+            entity->stage = 0;
+            entity->subState = 0;
+        }
+
+        if ((Entity_GetTargetDistanceX(entity) >= 0 && entity->velX.whole > 0) || (Entity_GetTargetDistanceX(entity) <= 0 && entity->velX.whole < 0))
+        {
+            entity->subState = NEMESIS_POSITION_START;
             break;
-        case NEMESIS_POSITION_TURN:
-        case NEMESIS_POSITION_TURN_ONLY:
-            if (Entity_GetTargetDistanceX(entity)>0)
-            {
-                if (Angle_TurnTowards(&entity->ext.nemesis.angle,0x180,0x1000))
-                    entity->subState++;
-            }
-            else
-            {
-                if (Angle_TurnTowards(&entity->ext.nemesis.angle,0x180,0xF000))
-                    entity->subState++;
-            }
-            ObjAffine_Set(entity->ext.nemesis.angle,0x10000,0x10000,0,0,entity->affineIndex);
-            break;
-        case NEMESIS_POSITION_MOVE:
-            entity->velY.whole=Q16(0.5);
-            entity->velX.whole=Q16(0.5);
-            if (Entity_GetTargetDistanceX(entity)>0)
-                entity->velX.whole=-ABS(entity->velX.whole);
-            if (Entity_GetTargetDistanceY(entity)+32>0)
-                entity->velY.whole=-ABS(entity->velY.whole);
-            if (ABS(Entity_GetTargetDistanceX(entity))>72)
-                entity->posX.whole+=entity->velX.whole;
-            else
-                reachedX=1;
-            if (ABS(Entity_GetTargetDistanceY(entity)+48)>16)
-                entity->posY.whole+=entity->velY.whole;
-            else
-                reachedY=1;
-            {
-                s32 both;
-                do { both=reachedY&reachedX; } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
-            if (both==1 && entity->state!=NEMESIS_STATE_ATTACK_SELECTION)
-            {
-                entity->state=NEMESIS_STATE_ATTACK_SELECTION;
-                entity->stage=0;
-                entity->subState=0;
-            }
-            }
-            if ((Entity_GetTargetDistanceX(entity)>=0 && entity->velX.whole>0) || (Entity_GetTargetDistanceX(entity)<=0 && entity->velX.whole<0))
-            {
-                entity->subState=NEMESIS_POSITION_START;
-                break;
-            }
-            entity->ext.nemesis.angle=Sin(entity->ext.nemesis.phase)/32;
-            if (Entity_GetTargetDistanceX(entity)>0)
-                entity->ext.nemesis.angle+=0x1000;
-            else
-                entity->ext.nemesis.angle-=0x1000;
-            {
-                u32 phase=entity->ext.nemesis.phase;
-                entity->ext.nemesis.phase=phase+0x200;
-            }
-            ObjAffine_Set(entity->ext.nemesis.angle,0x10000,0x10000,0,0,entity->affineIndex);
-            if ((s16)entity->ext.nemesis.waitTimer!=0)
-                entity->ext.nemesis.waitTimer--;
-            else
-                entity->ext.nemesis.waitTimer=RandomNumberGenerator()%180+10;
-            break;
+        }
+        entity->ext.nemesis.angle = Sin(entity->ext.nemesis.phase) / 32;
+        if (Entity_GetTargetDistanceX(entity) > 0)
+            entity->ext.nemesis.angle += 0x1000;
+        else
+            entity->ext.nemesis.angle -= 0x1000;
+        entity->ext.nemesis.phase = entity->ext.nemesis.phase + 0x200;
+        ObjAffine_Set(entity->ext.nemesis.angle, 0x10000, 0x10000, 0, 0, entity->affineIndex);
+        if ((s16)entity->ext.nemesis.waitTimer != 0)
+            entity->ext.nemesis.waitTimer--;
+        else
+            entity->ext.nemesis.waitTimer = RandomNumberGenerator() % 180 + 10;
+        break;
     }
 }
 
@@ -860,11 +856,7 @@ void Nemesis_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 *data)
     s32 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)hit, data, Player_CalculateAttackPower(data[2]));
 
     /* hp read before the sign extension, as in Werewolf_OnHit */
-    {
-        u16 hp = entity->hp;
-        damage = (s16)damage;
-        entity->hp = hp - damage;
-    }
+    entity->hp = Hp_Subtract(entity->hp, damage);
     Entity_ShowDamage(entity, (s16)damage, 0);
     entity->hitFlashTimer = 8;
     if (entity->ext.nemesis.hitsBeforeReact != 0 && (s16)entity->hp > 0)

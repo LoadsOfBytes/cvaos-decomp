@@ -239,6 +239,8 @@ void GhostDancer_UpdateUnusedState(struct EwramData_EntityData *entity)
 void GhostDancer_UpdateMovement(struct EwramData_EntityData *entity)
 {
     s32 state=entity->subState;
+    s32 phase;
+    s32 period;
     switch(state)
     {
         case 0:
@@ -265,8 +267,9 @@ void GhostDancer_UpdateMovement(struct EwramData_EntityData *entity)
                 entity->ext.ghostDancer.cycles++;
             if(!entity->velX.whole)
                 Anim_StartIndexed(entity,(u16)(1-entity->animScriptIndex),0,1);
-            { s32 phase=entity->ext.ghostDancer.phase;
-            s32 period=0x8000;
+
+            phase = entity->ext.ghostDancer.phase;
+            period = 0x8000;
             if(phase%period==0)
             { u32 mode=(u8)entity->ext.ghostDancer.mode;
             if(!(state &= mode))
@@ -274,7 +277,6 @@ void GhostDancer_UpdateMovement(struct EwramData_EntityData *entity)
                 entity->ext.ghostDancer.side=1-entity->ext.ghostDancer.side;
                 entity->ext.ghostDancer.mode=mode+1;
                 entity->ext.ghostDancer.timer=0;
-            }
             }
             }
             break;
@@ -310,11 +312,14 @@ void GhostDancer_UpdateDeath(struct EwramData_EntityData *entity)
 void GhostDancer_OnHit(struct EwramData_EntityData *entity,s32 hit,u16 *info)
 {
     s32 damage=Hit_ResolveDamage(entity,(struct EwramData_EntityData *)hit,info,Player_CalculateAttackPower(info[2]));
+    u16 hp;
     entity->hitFlashTimer=8;
-    { u16 hp=entity->hp;
-        damage=(u32)damage<<16;
-        damage>>=16;
-        entity->hp=hp-damage; }
+
+    hp = entity->hp;
+    damage=(u32)damage<<16;
+    damage>>=16;
+    entity->hp=hp-damage;
+
     Entity_ShowDamage(entity,damage,0);
     if((s16)entity->hp<=0)
     {

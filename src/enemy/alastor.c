@@ -272,10 +272,10 @@ void Alastor_UpdateAppear(struct EwramData_EntityData *entity)
  */
 void Alastor_UpdateApproach(struct EwramData_EntityData *entity)
 {
-    s8 reachedX;
-    s32 reachedY;
-    reachedX = 0;
-    reachedY = 0;
+    s32 both;
+    s8 reachedX = 0;
+    s32 reachedY = 0;
+
     if (Entity_GetTargetDistanceX(entity) > 0)
         entity->ext.alastor.flags |= ALASTOR_FLAG_TARGET_RIGHT;
     else
@@ -324,16 +324,15 @@ void Alastor_UpdateApproach(struct EwramData_EntityData *entity)
             entity->posY.whole += entity->velY.whole;
         else
             reachedY = 1;
+
+        do { both = reachedY & reachedX; } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
+        if (both == 1)
         {
-            s32 both;
-            do { both = reachedY & reachedX; } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
-            if (both == 1)
-            {
-                entity->state = ALASTOR_STATE_ATTACK_SELECTION;
-                entity->stage = 0;
-                entity->subState = 0;
-            }
+            entity->state = ALASTOR_STATE_ATTACK_SELECTION;
+            entity->stage = 0;
+            entity->subState = 0;
         }
+
         if ((Entity_GetTargetDistanceX(entity) >= 0 && entity->velX.whole > 0) || (Entity_GetTargetDistanceX(entity) <= 0 && entity->velX.whole < 0))
         {
             entity->subState = ALASTOR_APPROACH_START;
@@ -344,10 +343,7 @@ void Alastor_UpdateApproach(struct EwramData_EntityData *entity)
             entity->ext.alastor.angle += 0x1000;
         else
             entity->ext.alastor.angle -= 0x1000;
-        {
-            u32 phase = entity->ext.alastor.phase;
-            entity->ext.alastor.phase = phase + 0x200;
-        }
+        entity->ext.alastor.phase = entity->ext.alastor.phase + 0x200;
         ObjAffine_Set(entity->ext.alastor.angle, 0x10000, 0x10000, entity->flipX, 0, entity->affineIndex);
         if ((s16)entity->ext.alastor.waitTimer != 0)
             entity->ext.alastor.waitTimer--;
@@ -821,11 +817,8 @@ void Alastor_UpdateSpinningLeap(struct EwramData_EntityData *entity)
         entity->posX.whole += entity->velX.whole;
         entity->posY.whole += entity->velY.whole;
         entity->velY.whole += entity->accelY.whole;
-        {
-            u16 a = entity->ext.alastor.angle + entity->ext.alastor.turn;
-            entity->ext.alastor.angle = a;
-            ObjAffine_Set(entity->ext.alastor.angle, 0x10000, 0x10000, entity->flipX, 0, entity->affineIndex);
-        }
+        entity->ext.alastor.angle = entity->ext.alastor.angle + entity->ext.alastor.turn;
+        ObjAffine_Set(entity->ext.alastor.angle, 0x10000, 0x10000, entity->flipX, 0, entity->affineIndex);
         if (--entity->timer == 0xFF)
         {
             if (Alastor_IsTargetInLowerBox(entity, 128, 256))
@@ -986,12 +979,12 @@ void Alastor_UpdateDeath(struct EwramData_EntityData *entity)
         entity->velY.whole += entity->accelY.whole;
         if ((s16)entity->posY.part16.integer > 170 || entity->timer++ > 64)
         {
+            s32 index;
+
             ObjAffine_Free(entity->affineIndex);
             entity->deleteRequested = 1;
-            {
-                s32 index = entity->ext.alastorPart.index;
-                index[gEwramData->entityData].deleteRequested = 1;
-            }
+            index = entity->ext.alastorPart.index;
+            index[gEwramData->entityData].deleteRequested = 1;
         }
         break;
     }
@@ -1007,18 +1000,16 @@ void Alastor_UpdateDeath(struct EwramData_EntityData *entity)
 void Alastor_OnHit(struct EwramData_EntityData *entity, s32 kind, u16 *hit)
 {
     s32 damage = Hit_ResolveDamageWide(entity, (struct EwramData_EntityData *)kind, hit, (s16)Player_CalculateAttackPower(hit[2]));
-    {
-        u16 hp = entity->hp;
-        damage = (s16)damage;
-        entity->hp = hp - damage;
-    }
+    u16 hp = entity->hp;
+
+    damage = (s16)damage;
+    entity->hp = hp - damage;
     Entity_ShowDamage(entity, damage, 0);
     entity->hitFlashTimer = 8;
     if (entity->ext.alastor.hitsBeforeReact && (s16)entity->hp > 0)
         entity->ext.alastor.hitsBeforeReact--;
     else
     {
-        struct EwramData_EntityData *part;
         if ((s16)entity->hp <= 0)
         {
             Enemy_DropRewards(entity);

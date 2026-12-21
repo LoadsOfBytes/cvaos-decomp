@@ -168,6 +168,10 @@ void BreakableBlock_SpawnDust(struct EwramData_EntityData *entity)
             piece = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BreakableBlockDust_Update);
             if (piece != NULL)
             {
+                s32 f;
+                s8 *p;
+                s32 t;
+
                 Sprite_Attach(piece, (void *)sCommonObjectSpriteSheet, entity->ext.breakableBlockDust.gfx, 6);
                 Anim_StartIndexed(piece, 5, 0, 0);
                 Anim_Update(piece);
@@ -185,8 +189,14 @@ void BreakableBlock_SpawnDust(struct EwramData_EntityData *entity)
                     piece->posY.part16.integer = entity->posY.part16.integer + RandomSigned(0x20);
                     break;
                 }
-                { s32 f = (RandomNumberGenerator() >> 7) & 1; s8 *p = (s8 *)piece + 0x58; s32 t = f << 6; *p = (*p & ~0x40) | t; }
-                { s32 f = (RandomNumberGenerator() >> 7) & 1; piece->flipY = f; }
+
+                f = (RandomNumberGenerator() >> 7) & 1;
+                p = (s8 *)piece + 0x58;
+                t = f << 6;
+                *p = (*p & ~0x40) | t;
+
+                f = (RandomNumberGenerator() >> 7) & 1;
+                piece->flipY = f;
                 piece->scrollWithBg = 1;
                 piece->drawFunc = Sprite_DrawEntity;
                 piece->drawSkip = 1;
@@ -533,7 +543,7 @@ void BossFlagEnemySpawnerCreate(struct EwramData_EntityData *entity)
     {
         const struct EntityTemplate *entry;
         entity->enemyId = entity->spawnParam0;
-        entry = (const struct EntityTemplate *)(entity->enemyId * sizeof(*entry) + (u32)sEnemyData);
+        entry = &sEnemyData[entity->enemyId];
         entity->hp = entry->hp;
         entity->spawnParam0 = 0;
         entity->spawnParam1 = 0;
@@ -554,7 +564,7 @@ void GameFlagEnemySpawnerCreate(struct EwramData_EntityData *entity)
     {
         const struct EntityTemplate *entry;
         entity->enemyId = entity->spawnParam0;
-        entry = (const struct EntityTemplate *)(entity->enemyId * sizeof(*entry) + (u32)sEnemyData);
+        entry = &sEnemyData[entity->enemyId];
         entity->hp = entry->hp;
         entity->spawnParam0 = 0;
         entity->spawnParam1 = 0;
@@ -713,6 +723,8 @@ void SwingingPlatformUpdate(struct EwramData_EntityData *entity)
     struct HitResult result;
     s32 angle;
     s32 impulse;
+    s32 v;
+    s32 lim;
 
     if ((s16)entity->posY.part16.integer > 0xA8)
         entity->hidden = 1;
@@ -764,18 +776,17 @@ void SwingingPlatformUpdate(struct EwramData_EntityData *entity)
     }
     else
         entity->ext.swingingPlatform.angle = angle + entity->ext.swingingPlatform.speed;
-    {
-        s32 v = entity->ext.swingingPlatform.speed;
-        s32 lim = entity->ext.swingingPlatform.amplitude;
-        if (v > lim || v < (lim = -lim))
-            entity->ext.swingingPlatform.speed = lim;
-    }
-    {
-        if (entity->ext.swingingPlatform.angle > 0x1000)
-            entity->ext.swingingPlatform.angle = 0x1000;
-        else if (entity->ext.swingingPlatform.angle < -0x1000)
-            entity->ext.swingingPlatform.angle = -0x1000;
-    }
+
+    v = entity->ext.swingingPlatform.speed;
+    lim = entity->ext.swingingPlatform.amplitude;
+    if (v > lim || v < (lim = -lim))
+        entity->ext.swingingPlatform.speed = lim;
+
+    if (entity->ext.swingingPlatform.angle > 0x1000)
+        entity->ext.swingingPlatform.angle = 0x1000;
+    else if (entity->ext.swingingPlatform.angle < -0x1000)
+        entity->ext.swingingPlatform.angle = -0x1000;
+
     ObjAffine_Set(entity->ext.swingingPlatform.angle, 0x10000, 0x10000, 0, 0, entity->affineIndex);
 }
 

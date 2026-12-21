@@ -504,14 +504,11 @@ void EventSceneMeetJ_Init(struct EwramData_EntityData *entity)
  */
 s32 EventSceneMeetJ_Update(struct EwramData_EntityData *entity)
 {
-    s32 ret;
-    struct EwramData *ew;
-    struct GameState *g;
     u8 step;
+    s32 ret = 0;
+    struct EwramData *ew = gEwramData;
+    struct GameState *g = &ew->gameState;
 
-    ret = 0;
-    ew = gEwramData;
-    g = &ew->gameState;
     switch (entity->state)
     {
     case EVENT_SCENE_START:
@@ -541,18 +538,20 @@ s32 EventSceneMeetJ_Update(struct EwramData_EntityData *entity)
             {
                 struct BgLayerState *cam = &gEwramData->bgInfo[1];
                 s32 cx;
+                s32 x;
+                struct BgLayerState *c;
                 if (cam->xPos.whole > 0)
                     Camera_ScrollWithPriority(1, -0x18000, 0);
                 else
                     cam->xPos.whole = 0;
-                {
-                    s32 x = (s16)gEwramData->playerState.player->posX.part16.integer;
-                    struct BgLayerState *c = &gEwramData->bgInfo[1];
-                    if (x <= 0xAE - (s16)c->xPos.part16.integer)
-                        gEwramData->playerState.player->posX.part16.integer = 0xAE - c->xPos.part16.integer;
-                    else
-                        ret |= 0x20;
-                }
+
+                x = (s16)gEwramData->playerState.player->posX.part16.integer;
+                c = &gEwramData->bgInfo[1];
+                if (x <= 0xAE - (s16)c->xPos.part16.integer)
+                    gEwramData->playerState.player->posX.part16.integer = 0xAE - c->xPos.part16.integer;
+                else
+                    ret |= 0x20;
+
                 cam = &gEwramData->bgInfo[1];
                 cx = cam->xPos.whole;
                 if (cx == 0
@@ -898,12 +897,13 @@ s32 EventSceneYokoPlansTrap_Update(struct EwramData_EntityData *entity)
 void EventSceneRescueYoko_Init(struct EwramData_EntityData *self)
 {
     struct EwramData_EntityData *entity = self;
-    s32 flag;
     struct EwramData_EntityData *player;
     struct BgLayerState *bg;
     s32 slot;
+    struct EwramData_EntityData *c;
+    struct BgLayerState *b;
+    s32 flag = GameFlag_GetMask(FLAG_YOKO_RESCUED);
 
-    flag = GameFlag_GetMask(FLAG_YOKO_RESCUED);
     if (flag || (player = gEwramData->playerState.player, (s16)player->posX.part16.integer <= 0x7F))
     {
         entity->deleteRequested = 1;
@@ -955,7 +955,9 @@ void EventSceneRescueYoko_Init(struct EwramData_EntityData *self)
     }
     Anim_StartIndexed(entity->ext.event09.actor1, 0, 0, 1);
     Anim_Update(entity->ext.event09.actor1);
-    { struct EwramData_EntityData *c = entity->ext.event09.actor1; struct BgLayerState *b = &gEwramData->bgInfo[1]; c->posX.part16.integer = 0xFF - b->xPos.part16.integer; }
+    c = entity->ext.event09.actor1;
+    b = &gEwramData->bgInfo[1];
+    c->posX.part16.integer = 0xFF - b->xPos.part16.integer;
     entity->ext.event09.actor1->posY.part16.integer = entity->posY.part16.integer;
     entity->ext.event09.actor1->velX.whole = -Q16(0.375);
     entity->ext.event09.actor1->flipX = 0;
@@ -989,8 +991,8 @@ s32 EventSceneRescueYoko_PlaceHelpers(struct EwramData_EntityData *entity)
 s32 EventSceneRescueYoko_Update(struct EwramData_EntityData *entity)
 {
     s32 input = 0;
-    struct GameState *context;
-    context = &gEwramData->gameState;
+    struct GameState *context = &gEwramData->gameState;
+
     switch (entity->state) {
     case EVENT_SCENE_START:
         PlaySong(0x1B8);
@@ -1018,9 +1020,11 @@ s32 EventSceneRescueYoko_Update(struct EwramData_EntityData *entity)
             case 1: {
                 struct EwramData_EntityData *other = entity->ext.event09.actor5;
                 if (other->updateFunc) {
+                    struct EwramData_EntityData *updated;
+
                     Anim_StartIndexed(other, 6, 0, 0);
-                    { struct EwramData_EntityData *updated = entity->ext.event09.actor5;
-                      updated->flipX = 1 - updated->flipX; }
+                    updated = entity->ext.event09.actor5;
+                    updated->flipX = 1 - updated->flipX;
                 }
                 Anim_StartIndexed(entity, 5, 0, 1);
                 entity->stage++;
@@ -1482,14 +1486,13 @@ void EventSceneOpenPortal_Init(struct EwramData_EntityData *entity)
     }
     else
     {
+        struct BgLayerState *bg;
+
         Anim_StartIndexed(entity, 1, 0, 1);
         Anim_Update(entity);
         entity->posX.part16.integer = -0x10;
-        {
-            struct BgLayerState *bg = &gEwramData->bgInfo[1];
-
-            entity->posY.part16.integer = 0xA0 - bg->yPos.part16.integer;
-        }
+        bg = &gEwramData->bgInfo[1];
+        entity->posY.part16.integer = 0xA0 - bg->yPos.part16.integer;
         entity->velX.whole = Q16(0.25);
         entity->flipX = 1;
     }
@@ -1624,6 +1627,11 @@ s32 EventSceneSomaAwakens_Update(struct EwramData_EntityData *entity)
     s32 x = 0xAA;
     s32 y = 0x50;
     u32 full = 0xFF;
+    u8 i;
+    struct EwramData *w;
+    struct EwramData_EntityData *e;
+    u8 flip;
+    struct BgLayerState *bg;
 
     switch (entity->state)
     {
@@ -1640,16 +1648,15 @@ s32 EventSceneSomaAwakens_Update(struct EwramData_EntityData *entity)
         case SOMA_AWAKENS_WAIT_LANDING:
             if (Player_GetFocusedActionFlags() & PLAYER_ACTION_ANY_AIR)
                 break;
-            {
-                u8 i = ENTITY_PARENT_INDEX(entity);
-                struct EwramData *w = gEwramData;
-                struct EwramData_EntityData *e = (struct EwramData_EntityData *)(i * sizeof(struct EwramData_EntityData) + (u32)w + 0x4E4);
-                u8 flip;
-                flip = 0;
-                if (e->posX.whole < w->playerState.player->posX.whole)
-                    flip = 1;
-                w->entityData[i].flipX = flip;
-            }
+
+            i = ENTITY_PARENT_INDEX(entity);
+            w = gEwramData;
+            e = (struct EwramData_EntityData *)(i * sizeof(struct EwramData_EntityData) + (u32)w + 0x4E4);
+            flip = 0;
+            if (e->posX.whole < w->playerState.player->posX.whole)
+                flip = 1;
+            w->entityData[i].flipX = flip;
+
             if ((s8)Player_GetZoneAroundXCopy(x, 0x3C, 0x21))
             {
                 entity->subState = SOMA_AWAKENS_WALK_PLAYER;
@@ -1837,7 +1844,8 @@ s32 EventSceneSomaAwakens_Update(struct EwramData_EntityData *entity)
         Interaction_End(entity, 0);
         PLAYER->palette = 0;
         entity->posX.part16.integer = y;
-        { struct BgLayerState *bg = &gEwramData->bgInfo[1]; entity->posY.part16.integer = 0xC0 - bg->yPos.part16.integer; }
+        bg = &gEwramData->bgInfo[1];
+        entity->posY.part16.integer = 0xC0 - bg->yPos.part16.integer;
         entity->hidden = 0;
         if (entity->animScriptIndex != 4)
             Anim_StartIndexed(entity, 4, 0, 1);
@@ -2098,36 +2106,31 @@ s32 EventSceneGrahamLastWords_Update(struct EwramData_EntityData *entity)
 void EventSceneJuliusBattleStart_Init(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *bg;
+    s32 x;
+    struct BgLayerState *cam;
 
     if (GameFlag_GetMask(FLAG_JULIUS_BATTLE_STARTED) != 0)
     {
         entity->deleteRequested = 1;
         return;
     }
-    {
-        s32 x;
 
-        bg = (struct BgLayerState *)gEwramData;
-        x = (s16)((struct EwramData *)bg)->playerState.player->posX.part16.integer;
-        bg = (struct BgLayerState *)((u32)bg + OFFSET_OF(struct EwramData, bgInfo[1]));
-        if (x + (s16)bg->xPos.part16.integer <= 0x7F)
-        {
-            entity->deleteRequested = 1;
-            return;
-        }
+    x = (s16)gEwramData->playerState.player->posX.part16.integer;
+    bg = &gEwramData->bgInfo[1];
+    if (x + (s16)bg->xPos.part16.integer <= 0x7F)
+    {
+        entity->deleteRequested = 1;
+        return;
     }
+
     if (EventSceneJuliusBattleStart_LoadGraphics(entity) == 0)
     {
         Interaction_End(entity, 1);
         EntityDelete(entity);
         return;
     }
-    {
-        struct BgLayerState *cam = (struct BgLayerState *)gEwramData;
-
-        cam = (struct BgLayerState *)((u32)cam + OFFSET_OF(struct EwramData, bgInfo[1]));
-        entity->posX.part16.integer = 0x150 - cam->xPos.part16.integer;
-    }
+    cam = &gEwramData->bgInfo[1];
+    entity->posX.part16.integer = 0x150 - cam->xPos.part16.integer;
     entity->velX.whole = -Q16(1);
     entity->flipX = 0;
     entity->hidden = 1;
@@ -2587,8 +2590,10 @@ void EventSceneReturnHome_Init(struct EwramData_EntityData *entity)
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity,0,0,1);Anim_Update(entity);
-    ram=gEwramData;background=&ram->bgInfo[1];
+    Anim_StartIndexed(entity,0,0,1);
+    Anim_Update(entity);
+    ram=gEwramData;
+    background=&ram->bgInfo[1];
     entity->posX.part16.integer=64-background->xPos.part16.integer;
     entity->posY.part16.integer=192-background->yPos.part16.integer;
     entity->flipX=0;
@@ -2598,7 +2603,8 @@ void EventSceneReturnHome_Init(struct EwramData_EntityData *entity)
     entity->ext.event23.actor=Entity_CreateFromObjectTable(1);
     if(!entity->ext.event23.actor)
     {
-        EntityDelete(entity);return;
+        EntityDelete(entity);
+        return;
     }
     entity->ext.event23.actor->posX.part16.integer=entity->posX.part16.integer+96;
     entity->ext.event23.actor->posY.part16.integer=entity->posY.part16.integer+1;
@@ -2632,7 +2638,8 @@ s32 EventSceneReturnHome_Update(struct EwramData_EntityData *entity)
             DMA_FILL_16(3,zero,(void *)(BG_SCREEN_ADDR(28)),0x800);
             gEwramData->gameState.stateFlags|=STATE_HUD_HIDDEN;
             gEwramData->gameState.stateFlags|=STATE_ENDING_SEQUENCE;
-            entity->timer=128;entity->subState++;
+            entity->timer=128;
+            entity->subState++;
         }
         if(--entity->timer==255)
         {TextWindow_Begin(35);entity->state++;entity->stage=zero;entity->subState=zero;}
@@ -2640,11 +2647,14 @@ s32 EventSceneReturnHome_Update(struct EwramData_EntityData *entity)
     case RETURN_HOME_STATE_TALK:
         if(TextWindow_Update())
         {
-            entity->state++;entity->stage=zero;entity->subState=zero;
+            entity->state++;
+            entity->stage=zero;
+            entity->subState=zero;
             BgPalette_StartColorFade(0,0,0,0x10000,zero,255);
             ObjPalette_StartColorFade(0,0,0,0x10000,zero,255);
             gIwramData.dispCnt&=0xFEFF;
-            GameFlag_Set(FLAG_RETURNED_HOME);Sound_Play(MUSIC_PLAYER_MUTE(0));
+            GameFlag_Set(FLAG_RETURNED_HOME);
+            Sound_Play(MUSIC_PLAYER_MUTE(0));
         }
         break;
     case RETURN_HOME_STATE_FADE_OUT:
@@ -2652,8 +2662,10 @@ s32 EventSceneReturnHome_Update(struct EwramData_EntityData *entity)
         break;
     case EVENT_SCENE_END:
         gEwramData->gameState.systemFlags|=1;
-        SaveData_SaveSystemFlags();SaveData_ResaveSlotAfterEnding(gEwramData->gameState.currentSaveSlot,0);
-        TextWindow_Close();gEwramData->gameState.subMode=10;
+        SaveData_SaveSystemFlags();
+        SaveData_ResaveSlotAfterEnding(gEwramData->gameState.currentSaveSlot,0);
+        TextWindow_Close();
+        gEwramData->gameState.subMode=10;
         break;
     }
     Player_StartScriptedAnimation(0,0,0,0);
@@ -2668,18 +2680,22 @@ s32 EventSceneReturnHome_Update(struct EwramData_EntityData *entity)
  */
 void EventSceneEndingWakeUp_Setup(struct EwramData_EntityData *entity)
 {
+    struct EwramData *ram;
+    struct BgLayerState *background;
+
     if(!Entity_SetupFromObjectTable(entity,0)){EntityDelete(entity);return;}
-    Anim_StartIndexed(entity,4,0,1);Anim_Update(entity);
-    {
-    struct EwramData *ram=gEwramData;
-    struct BgLayerState *background=&ram->bgInfo[1];
+    Anim_StartIndexed(entity,4,0,1);
+    Anim_Update(entity);
+
+    ram = gEwramData;
+    background = &ram->bgInfo[1];
     entity->posX.part16.integer=64-background->xPos.part16.integer;
     entity->posY.part16.integer=192-background->yPos.part16.integer;
     entity->flipX=0;
     ram->playerState.player->posX.part16.integer=entity->posX.part16.integer+24;
     ram->playerState.player->posY.part16.integer=entity->posY.part16.integer;
     ram->playerState.player->flipX=0;
-    }
+
     gEwramData->gameState.stateFlags|=STATE_EVENT_RUNNING;
     gEwramData->gameState.stateFlags|=STATE_HUD_HIDDEN;
     DMA_FILL_32(3,0,(void *)(VRAM_BASE + 0x4000),0x2000);
@@ -2710,7 +2726,11 @@ s32 EventSceneEndingWakeUp_Update(struct EwramData_EntityData *entity)
         }
         else
         {
-            EventSceneEndingWakeUp_Setup(entity);entity->state++;entity->stage=zero;entity->subState=zero;entity->timer=255;
+            EventSceneEndingWakeUp_Setup(entity);
+            entity->state++;
+            entity->stage=zero;
+            entity->subState=zero;
+            entity->timer=255;
         }
         Player_StartScriptedAnimation(81,0,0,0);
         break;
@@ -2721,18 +2741,23 @@ s32 EventSceneEndingWakeUp_Update(struct EwramData_EntityData *entity)
             if(SoulInventory_GetCompletionTenths()>799)selected=1;
             if(selected){TextWindow_Begin(38);entity->ext.event24.answer=stage;}
             else {TextWindow_Begin(39);entity->ext.event24.answer=zero;}
-            entity->state++;entity->stage=0;entity->subState=0;
+            entity->state++;
+            entity->stage=0;
+            entity->subState=0;
         }
         Player_StartScriptedAnimation(81,0,0,0);
         break;
     case 2:
         if(TextWindow_Update())
         {
-            entity->state++;entity->stage=zero;entity->subState=zero;
+            entity->state++;
+            entity->stage=zero;
+            entity->subState=zero;
             BgPalette_StartColorFade(0,0,0,0x10000,zero,255);
             ObjPalette_StartColorFade(0,0,0,0x10000,zero,255);
             gIwramData.dispCnt&=0xFEFF;
-            SaveData_RecordFullClear();Sound_Play(MUSIC_PLAYER_MUTE(0));
+            SaveData_RecordFullClear();
+            Sound_Play(MUSIC_PLAYER_MUTE(0));
         }
         else if(entity->subState==0)
         {
@@ -2749,7 +2774,9 @@ s32 EventSceneEndingWakeUp_Update(struct EwramData_EntityData *entity)
     case 3:
         if(!BgPalette_GetPendingFades())
         {
-            TextWindow_Close();GameFlag_Set(FLAG_ENDING_SEEN);gEwramData->gameState.subMode=10;
+            TextWindow_Close();
+            GameFlag_Set(FLAG_ENDING_SEEN);
+            gEwramData->gameState.subMode=10;
         }
         else if(entity->ext.event24.answer)
         {

@@ -25,6 +25,7 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 #include "constants/joint_poses.h"
+#include "macros.h"
 
 /* States of DevilPart (entity->state). */
 enum {
@@ -878,7 +879,7 @@ void Devil_UpdatePart(struct EwramData_EntityData *entity, s32 index)
     struct DevilPart *parts = entity->ext.devil.parts;
     const s8 *pose = sDevilPartPoses[entity->ext.joint.pose];
     const s32 *angles = sDevilPartAngles[entity->ext.joint.pose];
-    struct DevilPart *part = (struct DevilPart *)(index * sizeof(struct DevilPart) + (u32)parts);
+    struct DevilPart *part = ELEMENT_AT(parts, index);
     s32 x, y, dx, dy, a;
     if (part->targetSwingAngle == 0 && part->swingAngle == 0)
     {
@@ -900,7 +901,7 @@ void Devil_UpdatePart(struct EwramData_EntityData *entity, s32 index)
     }
     else
     {
-        struct DevilPart *second = (struct DevilPart *)(index * sizeof(struct DevilPart) + (u32)parts);
+        struct DevilPart *second = ELEMENT_AT(parts, index);
         x = second->targetSwingAngle;
         a = second->swingAngle;
         x -= a;
@@ -939,9 +940,7 @@ void Devil_UpdatePart(struct EwramData_EntityData *entity, s32 index)
 void DevilPart_Attach(struct EwramData_EntityData *entity, s32 partIndex, s32 anchorIndex, s32 angleSpec, s32 length)
 {
     struct DevilPart *parts = entity->ext.devil.parts;
-    // &parts[partIndex], written as integer arithmetic (offset + base) as in
-    // the original
-    struct DevilPart *part = (struct DevilPart *)(partIndex * sizeof(struct DevilPart) + (u32)parts);
+    struct DevilPart *part = ELEMENT_AT(parts, partIndex);
     s32 dx;
     s32 dy;
     s32 baseAngle;
@@ -965,7 +964,7 @@ void DevilPart_Attach(struct EwramData_EntityData *entity, s32 partIndex, s32 an
     dx = parts[partIndex].offsetX - parts[anchorIndex].offsetX;
     dy = parts[partIndex].offsetY - parts[anchorIndex].offsetY;
     angle = ArcTan2(Q16_TO_INT(dx), Q16_TO_INT(dy));
-    anglePart = (struct DevilPart *)(partIndex * sizeof(struct DevilPart) + (u32)parts);
+    anglePart = ELEMENT_AT(parts, partIndex);
     anglePart->swingAngle = baseAngle = (u16)angle + ANGLE_360;
     if ((angleSpec < 0 ? -angleSpec : angleSpec) > 0xFFFF)
         anglePart->targetSwingAngle = angleSpec;

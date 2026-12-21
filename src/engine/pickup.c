@@ -449,7 +449,6 @@ void Pickup_Collect(struct EwramData_EntityData *e)
 {
     struct PlayerStatus *inv = &gEwramData->playerStatus;
     s32 isNew = 0;
-    u8 *slot;
 
     e->deleteRequested = 1;
     switch (e->enemyId)

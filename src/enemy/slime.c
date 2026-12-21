@@ -21,6 +21,7 @@
 #include "entity_motion.h"
 #include "constants/songs.h"
 #include "entity_position.h"
+#include "math_inline.h"
 
 extern s32 __divsi3(s32, s32);
 
@@ -162,7 +163,6 @@ void Slime_BeginSurfaceTurn(struct EwramData_EntityData *entity, u8 surface, s32
 s32 Slime_UpdateSurfaceSupport(struct EwramData_EntityData *entity, u16 step)
 {
     u16 angle = entity->ext.slime.angle;
-    u16 roomX;
     u16 roomY;
     s32 lostGround = 0;
     s16 dx;
@@ -182,7 +182,8 @@ s32 Slime_UpdateSurfaceSupport(struct EwramData_EntityData *entity, u16 step)
     s32 edgeX;
     s32 firstY;
     s32 secondY;
-    roomX = (u16)GetEntityRoomXPositionInteger(entity);
+    u16 roomX = (u16)GetEntityRoomXPositionInteger(entity);
+
     roomY = (u16)GetEntityRoomYPositionInteger(entity);
     dx = SLIME_FIXED_INTEGER(6 * Cos((s16)angle));
     dy = SLIME_FIXED_INTEGER(6 * Sin((s16)angle));
@@ -213,8 +214,7 @@ s32 Slime_UpdateSurfaceSupport(struct EwramData_EntityData *entity, u16 step)
             s32 centerHeight = Slime_GetFloorCorrection(centerX, centerY + 0xB);
             if (centerHeight != 0)
             {
-                s32 value = (u16)entity->posY.part16.integer;
-                value += 6;
+                s32 value = (u16)entity->posY.part16.integer + 6;
                 entity->posY.part16.integer = centerHeight + value;
             }
             else lostGround = 1;
@@ -265,8 +265,7 @@ s32 Slime_UpdateSurfaceSupport(struct EwramData_EntityData *entity, u16 step)
             s32 centerHeight = (s16)Collision_GetPushLeft(centerX + 0xB, centerY);
             if (centerHeight != 0)
             {
-                s32 value = entity->posX.part16.integer;
-                value += 6;
+                s32 value = entity->posX.part16.integer + 6;
                 entity->posX.part16.integer = centerHeight + value;
             }
             else lostGround = 1;
@@ -316,18 +315,14 @@ s32 Slime_UpdateSurfaceSupport(struct EwramData_EntityData *entity, u16 step)
     if (entity->ext.slime.speed > 0)
     {
         edgeX = (s16)((u16)entity->ext.slime.frontSupportX - entity->ext.slime.backSupportX);
-        {
-            firstY = (u16)entity->ext.slime.frontSupportY;
-            secondY = (u16)entity->ext.slime.backSupportY;
-        }
+        firstY = (u16)entity->ext.slime.frontSupportY;
+        secondY = (u16)entity->ext.slime.backSupportY;
     }
     else
     {
         edgeX = (s16)((u16)entity->ext.slime.backSupportX - entity->ext.slime.frontSupportX);
-        {
-            firstY = (u16)entity->ext.slime.backSupportY;
-            secondY = (u16)entity->ext.slime.frontSupportY;
-        }
+        firstY = (u16)entity->ext.slime.backSupportY;
+        secondY = (u16)entity->ext.slime.frontSupportY;
     }
     firstY -= secondY;
     angle = ArcTan2(edgeX, (s16)firstY);
@@ -379,22 +374,8 @@ void Slime_UpdateCrawl(struct EwramData_EntityData *entity)
         }
         break;
     case SLIME_CRAWL_TURN:
-        {
-            s32 trig = Cos((s16)angle);
-            s32 speed = entity->ext.slime.speed;
-            trig >>= 8;
-            speed >>= 8;
-            trig *= speed;
-            entity->velX.whole = trig;
-        }
-        {
-            s32 trig = Sin((s16)angle);
-            s32 speed = entity->ext.slime.speed;
-            trig >>= 8;
-            speed >>= 8;
-            trig *= speed;
-            entity->velY.whole = trig;
-        }
+        entity->velX.whole = FixedMulFast(Cos((s16)angle), entity->ext.slime.speed);
+        entity->velY.whole = FixedMulFast(Sin((s16)angle), entity->ext.slime.speed);
         EntityMoveX(entity);
         EntityMoveY(entity);
         angle = sSlimeSurfaceTurnTargets[entity->ext.slime.turnSurface];
@@ -413,22 +394,8 @@ void Slime_UpdateCrawl(struct EwramData_EntityData *entity)
     }
     EntityMoveX(entity);
     EntityMoveY(entity);
-    {
-        s32 trig = Cos((s16)angle);
-        s32 speed = entity->ext.slime.speed;
-        trig >>= 8;
-        speed >>= 8;
-        trig *= speed;
-        entity->velX.whole = trig;
-    }
-    {
-        s32 trig = Sin((s16)angle);
-        s32 speed = entity->ext.slime.speed;
-        trig >>= 8;
-        speed >>= 8;
-        trig *= speed;
-        entity->velY.whole = trig;
-    }
+    entity->velX.whole = FixedMulFast(Cos((s16)angle), entity->ext.slime.speed);
+    entity->velY.whole = FixedMulFast(Sin((s16)angle), entity->ext.slime.speed);
     roomX = GetEntityRoomXPositionInteger(entity);
     roomY = GetEntityRoomYPositionInteger(entity);
     dx = SLIME_FIXED_INTEGER(9 * Cos((s16)angle));
@@ -646,34 +613,28 @@ s32 Slime_UpdateDeath(struct EwramData_EntityData *entity)
         {
             if (Entity_Walk(entity, entity->ext.slime.speed, sSlimeWalkProfile, 0x22) & 8)
             {
+                s32 correction;
+                s32 factor;
+
                 entity->ext.slime.flags &= ~SLIME_FLAG_FALLING;
                 entity->ext.slime.speed = 0;
-                {
-                    s32 correction = (0x10000 - entity->ext.slime.scaleY) >> 8;
-                    s32 factor = 0x500;
-                    factor *= correction;
-                    entity->posY.whole += factor;
-                }
+
+                correction = (0x10000 - entity->ext.slime.scaleY) >> 8;
+                factor = 0x500;
+                factor *= correction;
+                entity->posY.whole += factor;
             }
         }
         if (entity->ext.slime.scaleY > 0)
         {
-            {
-                s32 value = Cos(angle) >> 8;
-                dx = Scale(value, 0x12);
-                value = Sin(angle) >> 8;
-                dy = Scale(value, 0x12);
-                {
-                    s32 x = entity->posX.whole;
-                    x += dx;
-                    entity->posX.whole = x;
-                }
-                {
-                    s32 y = entity->posY.whole;
-                    y += dy;
-                    entity->posY.whole = y;
-                }
-            }
+            s32 value = Cos(angle) >> 8;
+
+            dx = Scale(value, 0x12);
+            value = Sin(angle) >> 8;
+            dy = Scale(value, 0x12);
+            entity->posX.whole = entity->posX.whole + dx;
+            entity->posY.whole = entity->posY.whole + dy;
+
             timer = entity->timer;
             timer++;
             entity->timer = timer;

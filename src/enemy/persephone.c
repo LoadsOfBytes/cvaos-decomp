@@ -21,6 +21,7 @@
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "math_inline.h"
 
 void Persephone_UpdateWalk(struct EwramData_EntityData *);
 void Persephone_UpdateAttack(struct EwramData_EntityData *);
@@ -452,12 +453,12 @@ void Persephone_UpdatePreview(struct EwramData_EntityData *entity)
     case 1:
         if (entity->animDone)
         {
+            s32 timer;
+
             Anim_StartIndexed(entity, 0, 0, 1);
             entity->subState = 0;
-            {
-                s32 timer = RandomNumberGenerator() & 31;
-                entity->timer = timer;
-            }
+            timer = RandomNumberGenerator() & 31;
+            entity->timer = timer;
         }
         break;
     }
@@ -497,11 +498,7 @@ void Persephone_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
     struct EntityHit *attackerHit = &attacker->hit;
     s16 damage = Hit_ResolveDamage(entity, attacker, hit, attack);
     entity->hitFlashTimer = 8;
-    {
-        s32 hp = entity->hp;
-        damage = (s16)damage;
-        entity->hp = hp - damage;
-    }
+    entity->hp = Hp_Subtract(entity->hp, damage);
     Entity_ShowDamage(entity, damage, 0);
     if ((s16)entity->hp <= 0)
     {

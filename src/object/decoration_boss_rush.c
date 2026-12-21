@@ -198,6 +198,7 @@ void BossRushResultUpdate(struct EwramData_EntityData *entity)
     struct GameState *data = &gEwramData->gameState;
     u8 state = entity->state;
     u32 value;
+    struct EwramData_EntityData *slot26;
 
     switch (state)
     {
@@ -220,10 +221,8 @@ void BossRushResultUpdate(struct EwramData_EntityData *entity)
         SaveData_LoadSlotFromSram(gEwramData->gameState.currentSaveSlot);
         ItemInventory_AddOneByGlobalId(entity->ext.bossRushResult.rewardItem);
         SaveData_UpdateSlotSummary(&gEwramData->gameState);
-        {
-            struct EwramData_EntityData *slot26 = &gEwramData->entityData[ENTITY_SLOT_BOSS_RUSH_TIMER];
-            value = slot26->ext.bossRushTimer.time;
-        }
+        slot26 = &gEwramData->entityData[ENTITY_SLOT_BOSS_RUSH_TIMER];
+        value = slot26->ext.bossRushTimer.time;
         if (data->bestBossRushTimeFrames > value || data->bestBossRushTimeFrames == 0)
             data->bestBossRushTimeFrames = value;
         SaveData_SaveSlotToSram(gEwramData->gameState.currentSaveSlot);
@@ -440,6 +439,8 @@ void WreckingBallSegment_Update(struct EwramData_EntityData *entity)
     struct WreckingBallArmView *p = self->parent;
     struct EwramData_EntityData *other = &gEwramData->entityData[self->ownerSlot];
     struct WreckingBallArmView *a = ARM(other);
+    struct WreckingBallArmView *a2;
+    struct WreckingBallArmView *p2;
 
     if (other->state == WRECKING_BALL_STATE_DELETE)
         entity->state = WRECKING_BALL_STATE_DELETE;
@@ -457,15 +458,15 @@ void WreckingBallSegment_Update(struct EwramData_EntityData *entity)
         entity->state++;
     case WRECKING_BALL_STATE_ACTIVE:
         self->angle = a->angle;
-        {
-        struct WreckingBallArmView *a2 = ARM(entity), *p2 = ARM(p);
+
+        a2 = ARM(entity);
+        p2 = ARM(p);
         a2->y = Cos(a2->angle) << 3;
         a2->x = Sin(a2->angle + ANGLE_180) << 3;
         entity->posX.whole = (a2->x >> 1) + p2->x;
         entity->posY.whole = a2->y / 2 + p2->y;
         a2->x += p2->x;
         a2->y += p2->y;
-        }
         break;
     case WRECKING_BALL_STATE_DELETE:
         ObjAffine_Free(entity->affineIndex);

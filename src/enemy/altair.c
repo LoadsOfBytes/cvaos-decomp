@@ -18,6 +18,7 @@
 #include "damage_numbers.h"
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
+#include "math_inline.h"
 
 void Altair_UpdateFlight(struct EwramData_EntityData *);
 void Altair_UpdateDeath(struct EwramData_EntityData *);
@@ -67,6 +68,9 @@ enum {
 void EnemyAltairCreate(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *parent;
+    u32 random;
+    u16 *position;
+    s32 offset;
     if (!Altair_LoadGraphics(entity)) return;
     entity->spriteLayer = 3;
     entity->state = ALTAIR_STATE_FLIGHT;
@@ -97,13 +101,12 @@ void EnemyAltairCreate(struct EwramData_EntityData *entity)
     }
     else if (entity->spawnParam0 == 3)
         entity->posX.part16.integer = 0x100 + (u16)entity->velX.part16.integer;
-    {
-        u32 random = RandomNumberGenerator();
-        u16 *position = (u16 *)&entity->posY.part16.integer;
-        s32 offset = 0x1F;
-        offset &= random;
-        *position = offset + 0xFFF0 + *position;
-    }
+
+    random = RandomNumberGenerator();
+    position = (u16 *)&entity->posY.part16.integer;
+    offset = random & 0x1F;
+    *position = offset + 0xFFF0 + *position;
+
     if (Entity_GetTargetDistanceX(entity) > 0) entity->flipX = 0;
     else entity->flipX = 1;
     parent = entity->ext.altair.spawner;
@@ -232,8 +235,7 @@ void Altair_UpdateFlight(struct EwramData_EntityData *entity)
         /* fall through */
     case ALTAIR_FLIGHT_RELEASE:
         {
-            s32 x = entity->posX.whole;
-            x += entity->velX.whole;
+            s32 x = entity->posX.whole + entity->velX.whole;
             entity->posX.whole = x;
             if (child != NULL)
             {
@@ -358,11 +360,7 @@ void Altair_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
     s32 damage = Player_CalculateAttackPower(hit[2]);
     damage = Hit_ResolveDamage(entity, attacker, hit, damage);
     entity->hitFlashTimer = 8;
-    {
-        u16 hp = entity->hp;
-        damage = (s16)damage;
-        entity->hp = hp - damage;
-    }
+    entity->hp = Hp_Subtract(entity->hp, damage);
     Entity_ShowDamage(entity, (s16)damage, 0);
     if ((s16)entity->hp <= 0)
     {
@@ -404,7 +402,7 @@ s32 Altair_CreateCarriedEnemy(struct EwramData_EntityData *entity, u8 type, u16 
         child->spawnIndex = entity->spawnIndex;
         child->enemyId = type;
         child->drawFunc = Sprite_DrawEntity;
-        entry = (const struct EntityTemplate *)(type * sizeof(*entry) + (u32)sEnemyData);
+        entry = &sEnemyData[type];
         child->hp = entry->hp;
         child->updateFunc = entry->updateFunc;
         entry->createFunc(child);
@@ -428,6 +426,7 @@ void AltairFeather_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *parent = entity->ext.altairFeather.owner;
     s32 phase;
+    u32 value;
     switch (entity->state)
     {
     case 0:
@@ -436,35 +435,26 @@ void AltairFeather_Update(struct EwramData_EntityData *entity)
         {
             u32 random = RandomNumberGenerator();
             u16 *position = &parent->posX.part16.integer;
-            s32 mask = 0x1F;
-            mask &= random;
+            s32 mask = random & 0x1F;
             entity->posX.part16.integer = mask + 0xFFF0 + *position;
         }
         {
             u32 random = RandomNumberGenerator();
             u16 *position = (u16 *)&parent->posY.part16.integer;
-            s32 mask = 0xF;
-            mask &= random;
-            {
-                s32 offset = mask + 0xFFF8;
-                u16 value = *position;
-                entity->posY.part16.integer = offset + value;
-            }
+            s32 offset = (random & 0xF) + 0xFFF8;
+
+            entity->posY.part16.integer = offset + *position;
         }
         entity->velY.whole = 0x1000;
         entity->state++;
         entity->timer = 0;
         {
-            u32 random = RandomNumberGenerator();
-            s32 mask = 0x3FFF;
-            mask &= random;
+            s32 mask = RandomNumberGenerator() & 0x3FFF;
             entity->ext.altairFeather.unusedSpin = mask - 0x2000;
         }
         entity->ext.altairFeather.unusedSpeed = 0xD00;
         {
-            u32 random = RandomNumberGenerator();
-            s32 mask = 0x7F;
-            mask &= random;
+            s32 mask = RandomNumberGenerator() & 0x7F;
             entity->ext.altairFeather.swaySpeed = mask + 0x40;
         }
         entity->scrollWithBg = 1;
@@ -472,15 +462,11 @@ void AltairFeather_Update(struct EwramData_EntityData *entity)
     case 2:
         entity->posX.whole += Sin(entity->ext.altairFeather.swayPhase) / 4;
         entity->posY.whole += entity->velY.whole;
-        {
-            u32 value = (u16)entity->ext.altairFeather.swaySpeed;
-            {
-                u32 increment = entity->ext.altairFeather.swayPhase;
-                value += increment;
-            }
-            entity->ext.altairFeather.swayPhase = value;
-            phase = value << 16;
-        }
+
+        value = (u16)entity->ext.altairFeather.swaySpeed + entity->ext.altairFeather.swayPhase;
+        entity->ext.altairFeather.swayPhase = value;
+        phase = value << 16;
+
         if (phase < 0)
         {
             if ((u32)phase > 0x9FFF0000)

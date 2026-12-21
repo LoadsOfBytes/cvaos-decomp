@@ -24,6 +24,7 @@
 #include "enemy_common.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "math_inline.h"
 
 /* Triton movement (Triton_UpdateMove) and attack: fire the homing shot, or raise the spear and emit wave
  * particles until the spear comes back. */
@@ -367,11 +368,7 @@ void Triton_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
     s32 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)attacker, hit, Player_CalculateAttackPower(hit[2]));
 
     entity->hitFlashTimer = 8;
-    {
-        u16 hp = entity->hp;
-        damage = (s16)damage;
-        entity->hp = hp - damage;
-    }
+    entity->hp = Hp_Subtract(entity->hp, damage);
     Entity_ShowDamage(entity, (s16)damage, 0);
     if ((s16)entity->hp <= 0)
     {
@@ -506,14 +503,15 @@ void TritonSpear_Update(struct EwramData_EntityData *spear)
                             spear->ext.tritonSpear.angle += 0x10000;
                             if (++spear->timer > 2)
                             {
+                                s32 target;
+                                s32 base;
+
                                 spear->subState++;
                                 spear->timer = 0;
                                 x = Target_GetX(spear) - spear->posX.whole;
-                                {
-                                    s32 target = Target_GetY(spear);
-                                    s32 base = spear->posY.whole + 0x180000;
-                                    y = target - base;
-                                }
+                                target = Target_GetY(spear);
+                                base = spear->posY.whole + 0x180000;
+                                y = target - base;
                                 angle = (u16)ArcTan2(x < 0 ? (s16)(-((-x) >> 16)) : x >> 16,
                                                      y < 0 ? (s16)(-((-y) >> 16)) : y >> 16);
                                 PART_TARGET_ANGLE(spear) = angle + 0x10000;
@@ -529,14 +527,15 @@ void TritonSpear_Update(struct EwramData_EntityData *spear)
                             spear->ext.tritonSpear.angle -= 0x10000;
                             if (++spear->timer > 2)
                             {
+                                s32 target;
+                                s32 base;
+
                                 spear->subState++;
                                 spear->timer = 0;
                                 x = Target_GetX(spear) - spear->posX.whole;
-                                {
-                                    s32 target = Target_GetY(spear);
-                                    s32 base = spear->posY.whole + 0x180000;
-                                    y = target - base;
-                                }
+                                target = Target_GetY(spear);
+                                base = spear->posY.whole + 0x180000;
+                                y = target - base;
                                 angle = (u16)ArcTan2(x < 0 ? (s16)(-((-x) >> 16)) : x >> 16,
                                                      y < 0 ? (s16)(-((-y) >> 16)) : y >> 16);
                                 PART_TARGET_ANGLE(spear) = angle + 0x20000;
@@ -717,12 +716,10 @@ void TritonHomingShot_Update(struct EwramData_EntityData *entity)
     if (entity->timer > 49)
     {
         s32 x = Target_GetX(entity) - entity->posX.whole;
-        s32 y;
-        {
-            s32 target = Target_GetY(entity);
-            s32 base = entity->posY.whole + 0x100000;
-            y = target - base;
-        }
+        s32 target = Target_GetY(entity);
+        s32 base = entity->posY.whole + 0x100000;
+        s32 y = target - base;
+
         if (x < -0x10000)
         {
             entity->velX.whole -= SHOT_ACCEL(entity);

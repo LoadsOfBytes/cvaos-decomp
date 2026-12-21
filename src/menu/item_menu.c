@@ -37,9 +37,6 @@ enum {
  * cursor moves refresh the item description. */
 s32 EquipmentMenu_UpdateList(struct EwramData_EntityData *page)
 {
-    struct PlayerStatus *stats;
-    s32 repeated;
-    s32 new;
     s32 moved;
     s32 i;
     s32 old;
@@ -47,10 +44,10 @@ s32 EquipmentMenu_UpdateList(struct EwramData_EntityData *page)
     s32 type;
     const u8 *info;
     u8 *slots;
+    struct PlayerStatus *stats = &gEwramData->playerStatus;
+    s32 repeated = gEwramData->inputData.repeatedInput;
+    s32 new = gEwramData->inputData.newInput;
 
-    stats = &gEwramData->playerStatus;
-    repeated = gEwramData->inputData.repeatedInput;
-    new = gEwramData->inputData.newInput;
     if (page->stage == 0)
     {
         Cursor_SetTilePosition((page->ext.menuList.cursor & 1) ? 0x10 : 2, ((page->ext.menuList.cursor - page->ext.menuList.top) >> 1) + 0xB);
@@ -68,13 +65,12 @@ s32 EquipmentMenu_UpdateList(struct EwramData_EntityData *page)
         else
         {
             s32 slot = page->subState - 1;
+            s32 slot2;
             slots = &stats->equippedArmor;
             if (slots[slot] != 0xFF)
                 EquipmentList_UpdateForEquip(page);
-            {
-                s32 slot2 = page->subState - 1;
-                slots[slot2] = page->ext.menuList.item;
-            }
+            slot2 = page->subState - 1;
+            slots[slot2] = page->ext.menuList.item;
         }
         Player_RefreshEquipmentStats();
         YellowSoul_Restart(gEwramData->playerStatus.equippedYellowSoul, 1);

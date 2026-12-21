@@ -62,6 +62,10 @@ void EnemyGorgonUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
     struct SingleFrameAnimation animation = sGorgonFrameAnim;
+    u8 *initial;
+    u8 previous;
+    s32 override;
+    u8 *frame;
     entity->ext.gorgon.flags = entity->ext.gorgon.flags & ~GORGON_FLAG_FORCED_FRAME;
     if (entity->state != GORGON_STATE_DEATH)
     {
@@ -106,20 +110,20 @@ void EnemyGorgonUpdate(struct EwramData_EntityData *entity)
         Anim_Update(entity);
         return;
     }
+
+    initial = &entity->animFrame;
+    previous = *initial;
+    override = entity->ext.gorgon.flags & GORGON_FLAG_FORCED_FRAME;
+    frame = initial;
+    if (override)
     {
-        u8 *initial = &entity->animFrame;
-        u8 previous = *initial;
-        s32 override = entity->ext.gorgon.flags & GORGON_FLAG_FORCED_FRAME;
-        u8 *frame = initial;
-        if (override)
-        {
-            Anim_Start(entity, (struct AnimScript *)&animation, 0, 1);
-            animation.frame = entity->ext.gorgon.forcedFrame;
-            Anim_Update(entity);
-        }
-        else Anim_Update(entity);
-        if (previous != *frame) Entity_UpdateBoxes(entity);
+        Anim_Start(entity, (struct AnimScript *)&animation, 0, 1);
+        animation.frame = entity->ext.gorgon.forcedFrame;
+        Anim_Update(entity);
     }
+    else Anim_Update(entity);
+    if (previous != *frame) Entity_UpdateBoxes(entity);
+
     entity->ext.gorgon.hit = 0;
     Enemy_CheckHitPlayer(entity);
 }
@@ -399,11 +403,10 @@ void Gorgon_UpdateAttack(struct EwramData_EntityData *entity)
 void Gorgon_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
     s16 damage = Hit_ResolveDamage(entity, attacker, hit, Player_CalculateAttackPower(hit[2]));
+    s32 hp;
     entity->hitFlashTimer = 8;
-    {
-        s32 hp = entity->hp;
-        entity->hp = hp - damage;
-    }
+    hp = entity->hp;
+    entity->hp = hp - damage;
     Entity_ShowDamage(entity, damage, 0);
     entity->ext.gorgon.hit = 1;
     if ((s16)entity->hp <= 0)

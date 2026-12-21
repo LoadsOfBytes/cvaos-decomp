@@ -19,6 +19,8 @@
 #include "bg_and_collision.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "math_inline.h"
+#include "entity_position.h"
 
 void Ripper_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
 void Ripper_UpdateMovement(struct EwramData_EntityData *entity);
@@ -155,6 +157,7 @@ void Ripper_UpdateMovement(struct EwramData_EntityData *entity)
     s32 xs;
     s32 ys;
     s32 d;
+    s32 dist;
 
     switch (entity->subState)
     {
@@ -162,11 +165,9 @@ void Ripper_UpdateMovement(struct EwramData_EntityData *entity)
         entity->spriteLayer = 0x14;
         Anim_StartIndexed(entity, 0, 0, 1);
         entity->ext.ripper.anim = 0;
-        {
-            entity->velX.whole = Q16(0.5);
-            if (!entity->flipX)
-                entity->velX.whole = -entity->velX.whole;
-        }
+        entity->velX.whole = Q16(0.5);
+        if (!entity->flipX)
+            entity->velX.whole = -entity->velX.whole;
         st = entity->ext.ripper.airborne;
         if (st != 1)
             st = 4;
@@ -245,16 +246,15 @@ void Ripper_UpdateMovement(struct EwramData_EntityData *entity)
         entity->subState = st;
         if (!entity->flipX)
             entity->velX.whole = -entity->velX.whole;
+
+        dist = Entity_GetTargetDistanceX(entity);
+        if (dist < 0)
+            dist = -dist;
+        if (dist <= 0x3F)
         {
-            s32 dist = Entity_GetTargetDistanceX(entity);
-            if (dist < 0)
-                dist = -dist;
-            if (dist <= 0x3F)
-            {
-                s16 p = entity->posX.part16.integer;
-                if ((u32)(p - entity->velX.part16.integer - 1) <= 0xEE)
-                    entity->velX.whole = -entity->velX.whole;
-            }
+            s16 p = entity->posX.part16.integer;
+            if ((u32)(p - entity->velX.part16.integer - 1) <= 0xEE)
+                entity->velX.whole = -entity->velX.whole;
         }
         break;
     case RIPPER_MOVEMENT_HOP:
@@ -313,18 +313,18 @@ void Ripper_UpdateMovement(struct EwramData_EntityData *entity)
         ys = (s16)y;
         d = Collision_GetPushDown(xs, ys - 10);
         if (d)
-            { u32 t = (u16)entity->posY.part16.integer; entity->posY.part16.integer = d + t; }
+            entity->posY.part16.integer = Pos_Add(entity->posY.part16.integer, d);
         if (entity->velX.whole > 0)
         {
             d = Collision_GetPushLeft(xs + 8, ys - 8);
             if (d)
-                { u32 t = (u16)entity->posX.part16.integer; entity->posX.part16.integer = d + t; }
+                entity->posX.part16.integer = Pos_Add(entity->posX.part16.integer, d);
         }
         if (entity->velX.whole < 0)
         {
             d = Collision_GetPushRight((s16)x - 8, (s16)y - 8);
             if (d)
-                { u32 t = (u16)entity->posX.part16.integer; entity->posX.part16.integer = d + t; }
+                entity->posX.part16.integer = Pos_Add(entity->posX.part16.integer, d);
         }
         if (Collision_GetTileOnScreenWide((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer))
         {
@@ -521,11 +521,7 @@ void Ripper_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
     s32 damage = Hit_ResolveDamageWide(entity, (struct EwramData_EntityData *)attacker, hit, (s16)Player_CalculateAttackPower(hit[2]));
 
     entity->hitFlashTimer = 8;
-    {
-        u16 hp = entity->hp;
-        damage = (s16)damage;
-        entity->hp = hp - damage;
-    }
+    entity->hp = Hp_Subtract(entity->hp, damage);
     Entity_ShowDamage(entity, (s16)damage, 0);
     if ((s16)entity->hp <= 0)
     {

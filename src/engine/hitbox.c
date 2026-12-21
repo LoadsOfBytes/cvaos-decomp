@@ -43,35 +43,35 @@ u32 HitBox_Overlap(struct EwramData_EntityData *e1, struct SpriteBox *hb1, struc
 
     if (!e1->flipX)
     {
+        s32 edge;
+
         l1 = (s16)e1->posX.part16.integer + hb1->x;
-        {
-            s32 tmp = l1 - 1;
-            r1 = tmp + hb1->width;
-        }
+        edge = l1 - 1;
+        r1 = edge + hb1->width;
     }
     else
     {
+        s32 edge;
+
         r1 = (s16)e1->posX.part16.integer - hb1->x;
-        {
-            s32 tmp = r1 + 1;
-            l1 = tmp - hb1->width;
-        }
+        edge = r1 + 1;
+        l1 = edge - hb1->width;
     }
     if (!e2->flipX)
     {
+        s32 edge;
+
         l2 = (s16)e2->posX.part16.integer + hb2->x;
-        {
-            s32 tmp = l2 - 1;
-            r2 = tmp + hb2->width;
-        }
+        edge = l2 - 1;
+        r2 = edge + hb2->width;
     }
     else
     {
+        s32 edge;
+
         r2 = (s16)e2->posX.part16.integer - hb2->x;
-        {
-            s32 tmp = r2 + 1;
-            l2 = tmp - hb2->width;
-        }
+        edge = r2 + 1;
+        l2 = edge - hb2->width;
     }
     if (l1 > r2)
         return 0;
@@ -80,35 +80,35 @@ u32 HitBox_Overlap(struct EwramData_EntityData *e1, struct SpriteBox *hb1, struc
 
     if (!e1->flipY)
     {
+        s32 edge;
+
         l1 = (s16)e1->posY.part16.integer + hb1->y;
-        {
-            s32 tmp = l1 - 1;
-            r1 = tmp + hb1->height;
-        }
+        edge = l1 - 1;
+        r1 = edge + hb1->height;
     }
     else
     {
+        s32 edge;
+
         r1 = (s16)e1->posY.part16.integer - hb1->y;
-        {
-            s32 tmp = r1 + 1;
-            l1 = tmp - hb1->height;
-        }
+        edge = r1 + 1;
+        l1 = edge - hb1->height;
     }
     if (!e2->flipY)
     {
+        s32 edge;
+
         l2 = (s16)e2->posY.part16.integer + hb2->y;
-        {
-            s32 tmp = l2 - 1;
-            r2 = tmp + hb2->height;
-        }
+        edge = l2 - 1;
+        r2 = edge + hb2->height;
     }
     else
     {
+        s32 edge;
+
         r2 = (s16)e2->posY.part16.integer - hb2->y;
-        {
-            s32 tmp = r2 + 1;
-            l2 = tmp - hb2->height;
-        }
+        edge = r2 + 1;
+        l2 = edge - hb2->height;
     }
     if (l1 > r2)
         return 0;
@@ -122,32 +122,32 @@ u32 HitBox_Overlap(struct EwramData_EntityData *e1, struct SpriteBox *hb1, struc
  */
 void HitBox_SetHitRect2(struct EwramData_EntityData *entity, struct SpriteBox *box)
 {
-    s32 tmp;
+    s32 size;
 
     if (!entity->flipX)
     {
         gEwramData->hitRectLeft = box->x + entity->posX.part16.integer;
-        tmp = box->width;
-        gEwramData->hitRectRight = gEwramData->hitRectLeft - 1 + tmp;
+        size = box->width;
+        gEwramData->hitRectRight = gEwramData->hitRectLeft - 1 + size;
     }
     else
     {
         gEwramData->hitRectRight = entity->posX.part16.integer - box->x;
-        tmp =  box->width;
-        gEwramData->hitRectLeft = gEwramData->hitRectRight + 1 - tmp;
+        size =  box->width;
+        gEwramData->hitRectLeft = gEwramData->hitRectRight + 1 - size;
     }
 
     if (!entity->flipY)
     {
         gEwramData->hitRectTop = box->y + entity->posY.part16.integer;
-        tmp = box->height;
-        gEwramData->hitRectBottom = gEwramData->hitRectTop - 1 + tmp;
+        size = box->height;
+        gEwramData->hitRectBottom = gEwramData->hitRectTop - 1 + size;
     }
     else
     {
         gEwramData->hitRectBottom = entity->posY.part16.integer - box->y;
-        tmp = box->height;
-        gEwramData->hitRectTop = gEwramData->hitRectBottom + 1 - tmp;
+        size = box->height;
+        gEwramData->hitRectTop = gEwramData->hitRectBottom + 1 - size;
     }
 }
 
@@ -162,7 +162,7 @@ u32 HitBox_OverlapsHitRect(struct EwramData_EntityData *entity, struct SpriteBox
 {
     s32 left;
     s32 right;
-    s32 tmp;
+    s32 size;
     s32 top;
     s32 bottom;
 
@@ -177,19 +177,19 @@ u32 HitBox_OverlapsHitRect(struct EwramData_EntityData *entity, struct SpriteBox
 
     if (!entity->flipX)
     {
-        tmp = (s16)entity->posX.part16.integer;
+        size = (s16)entity->posX.part16.integer;
         top = box->x;
-        left = tmp + top;
+        left = size + top;
         right = left - 1;
-        tmp = box->width;
-        right += tmp;
+        size = box->width;
+        right += size;
     }
     else
     {
         right = (s16)entity->posX.part16.integer - box->x;
         left = right + 1;
-        tmp = box->width;
-        left -= tmp;
+        size = box->width;
+        left -= size;
     }
     if ((s16)gEwramData->hitRectLeft > right)
         return 0;
@@ -200,15 +200,15 @@ u32 HitBox_OverlapsHitRect(struct EwramData_EntityData *entity, struct SpriteBox
     {
         top = (s16)entity->posY.part16.integer + box->y;
         bottom = top - 1;
-        tmp = box->height;
-        bottom += tmp;
+        size = box->height;
+        bottom += size;
     }
     else
     {
         bottom = (s16)entity->posY.part16.integer - box->y;
         top = bottom + 1;
-        tmp = box->height;
-        top -= tmp;
+        size = box->height;
+        top -= size;
     }
     if ((s16)gEwramData->hitRectTop > bottom)
         return 0;
@@ -223,7 +223,7 @@ u32 HitBox_OverlapsRect(struct Rect16 *rect, struct EwramData_EntityData *entity
     s32 right;
     s32 top;
     s32 bottom;
-    s32 tmp;
+    s32 size;
 
     if (rect->left == rect->right)
         return 0;
@@ -236,19 +236,19 @@ u32 HitBox_OverlapsRect(struct Rect16 *rect, struct EwramData_EntityData *entity
 
     if (!entity->flipX)
     {
-        tmp = (s16)entity->posX.part16.integer;
+        size = (s16)entity->posX.part16.integer;
         top = box->x;
-        left = tmp + top;
+        left = size + top;
         right = left - 1;
-        tmp = box->width;
-        right += tmp;
+        size = box->width;
+        right += size;
     }
     else
     {
         right = (s16)entity->posX.part16.integer - box->x;
         left = right + 1;
-        tmp = box->width;
-        left -= tmp;
+        size = box->width;
+        left -= size;
     }
     if (rect->left > right)
         return 0;
@@ -259,15 +259,15 @@ u32 HitBox_OverlapsRect(struct Rect16 *rect, struct EwramData_EntityData *entity
     {
         top = (s16)entity->posY.part16.integer + box->y;
         bottom = top - 1;
-        tmp = box->height;
-        bottom += tmp;
+        size = box->height;
+        bottom += size;
     }
     else
     {
         bottom = (s16)entity->posY.part16.integer - box->y;
         top = bottom + 1;
-        tmp = box->height;
-        top -= tmp;
+        size = box->height;
+        top -= size;
     }
     if (rect->top > bottom)
         return 0;

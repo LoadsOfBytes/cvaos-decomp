@@ -19,6 +19,7 @@
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "math_inline.h"
 
 void Quezlcoatl_UpdateFly(struct EwramData_EntityData *);
 void Quezlcoatl_UpdatePreview(struct EwramData_EntityData *);
@@ -207,7 +208,8 @@ void Quezlcoatl_UpdateFly(struct EwramData_EntityData *entity)
                 history[i][0]=history[i-1][0];
                 history[i][1]=history[i-1][1];
             }
-            history[0][0]=0; history[0][1]=0;
+            history[0][0]=0;
+            history[0][1]=0;
             break;
         case QUEZLCOATL_FLY_FLY:
             x=(s16)entity->posX.part16.integer;
@@ -221,11 +223,13 @@ void Quezlcoatl_UpdateFly(struct EwramData_EntityData *entity)
                 history[i][0]=history[i-1][0];
                 history[i][1]=history[i-1][1];
             }
-            history[0][0]=x; history[0][1]=y;
+            history[0][0]=x;
+            history[0][1]=y;
             if(collision&4)
             {
                 entity->ext.quezlcoatl.bounceCount++;
-                entity->subState=QUEZLCOATL_FLY_LAUNCH; entity->animFrame=12;
+                entity->subState=QUEZLCOATL_FLY_LAUNCH;
+                entity->animFrame=12;
                 Effect_SpawnRisingParticle(entity->posX.whole,entity->posY.whole,entity->spriteLayer-1,1);
                 if(!EntityIsOutsideScreen(entity,6)) PlaySong(SE_HEAVY_STEP);
             }
@@ -298,11 +302,7 @@ void Quezlcoatl_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hi
     s32 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)attacker, hit, Player_CalculateAttackPower(hit[2]));
 
     entity->hitFlashTimer = 8;
-    {
-        u16 hp = entity->hp;
-        damage = (s16)damage;
-        entity->hp = hp - damage;
-    }
+    entity->hp = Hp_Subtract(entity->hp, damage);
     Entity_ShowDamage(entity, (s16)damage, 0);
     if ((s16)entity->hp <= 0)
     {

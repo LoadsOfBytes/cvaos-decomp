@@ -200,10 +200,13 @@ s32 Shop_Update(struct GameState *context)
         Entity_UpdateAll();
         Display_RestoreState();
         if (--gDisplayRegisters.bldY == 0) {
+            struct EwramData *updated;
+
             gDisplayRegisters.bldCnt |= 0x3F00;
             gEwramData->paused = 0;
-            { struct EwramData *updated = gEwramData;
-              updated->unusedWriteLevel = 0; updated->bgControlMinWriteLevel = 0; }
+            updated = gEwramData;
+            updated->unusedWriteLevel = 0;
+            updated->bgControlMinWriteLevel = 0;
             result = 1;
         }
         break;

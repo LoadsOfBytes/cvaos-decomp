@@ -30,6 +30,7 @@
 #include "constants/hit_flags.h"
 #include "constants/entity_states.h"
 #include "sprite_slot.h"
+#include "macros.h"
 
 static inline void AccelerateX(struct EwramData_EntityData *entity, s32 maxSpeed)
 {
@@ -96,7 +97,7 @@ void Sprite_GetPartCornerOffset(struct EwramData_EntityData *entity, s32 index, 
     struct SpriteSheet *animation = SpriteSlot_GetSheet(&entity->spriteSlot);
     u8 frameIndex = entity->animFrame;
     struct SpriteFrame *frames = animation->frames;
-    struct SpriteFrame *frame = (struct SpriteFrame *)(frameIndex * sizeof(*frames) + (u32)frames);
+    struct SpriteFrame *frame = ELEMENT_AT(frames, frameIndex);
     u8 count = frame->partCount;
     struct SpritePart *part = frame->parts;
     if (index >= count)
@@ -121,7 +122,7 @@ void Sprite_GetPartCenterOffset(struct EwramData_EntityData *entity, s32 index, 
     struct SpriteSheet *animation = SpriteSlot_GetSheet(&entity->spriteSlot);
     u8 frameIndex = entity->animFrame;
     struct SpriteFrame *frames = animation->frames;
-    struct SpriteFrame *frame = (struct SpriteFrame *)(frameIndex * sizeof(*frames) + (u32)frames);
+    struct SpriteFrame *frame = ELEMENT_AT(frames, frameIndex);
     u8 count = frame->partCount;
     struct SpritePart *part = frame->parts;
     if (index >= count)
@@ -146,7 +147,7 @@ void Sprite_GetPartOriginOffset(struct EwramData_EntityData *entity, s32 index, 
     struct SpriteSheet *animation = SpriteSlot_GetSheet(&entity->spriteSlot);
     u8 frameIndex = entity->animFrame;
     struct SpriteFrame *frames = animation->frames;
-    struct SpriteFrame *frame = (struct SpriteFrame *)(frameIndex * sizeof(*frames) + (u32)frames);
+    struct SpriteFrame *frame = ELEMENT_AT(frames, frameIndex);
     u8 count = frame->partCount;
     struct SpritePart *part = frame->parts;
     if (index >= count)
@@ -170,6 +171,8 @@ void Sprite_GetPartOriginOffset(struct EwramData_EntityData *entity, s32 index, 
 void Effect_UpdateSpriteDebris(struct EwramData_EntityData *entity)
 {
     s16 offset[2];
+    s32 x;
+    struct BgLayerState *background;
     DampVelocityX(entity, 80);
     AccelerateAndMove(entity, 0x80000);
     if (entity->state == 0)
@@ -179,31 +182,30 @@ void Effect_UpdateSpriteDebris(struct EwramData_EntityData *entity)
         entity->ext.spriteDebris.probeX = offset[0];
         entity->ext.spriteDebris.probeY = point[1] + 4;
     }
+
+    x = (s16)entity->posX.part16.integer;
+    background = &gEwramData->bgInfo[1];
+    if ((s16)Collision_GetGroundOffset(x + (s16)background->xPos.part16.integer + entity->ext.spriteDebris.probeX,
+                         entity->posY.part16.integer + (s16)background->yPos.part16.integer + entity->ext.spriteDebris.probeY))
     {
-        s32 x = (s16)entity->posX.part16.integer;
-        struct BgLayerState *background = &gEwramData->bgInfo[1];
-        if ((s16)Collision_GetGroundOffset(x + (s16)background->xPos.part16.integer + entity->ext.spriteDebris.probeX,
-                             entity->posY.part16.integer + (s16)background->yPos.part16.integer + entity->ext.spriteDebris.probeY))
+        struct EwramData_EntityData *particle = Effect_SpawnShared(
+            entity->posX.whole + (entity->ext.spriteDebris.probeX << 16),
+            entity->posY.whole + (entity->ext.spriteDebris.probeY << 16) - 0x40000, 4, 6);
+        if (particle != NULL)
         {
-            struct EwramData_EntityData *particle = Effect_SpawnShared(
-                entity->posX.whole + (entity->ext.spriteDebris.probeX << 16),
-                entity->posY.whole + (entity->ext.spriteDebris.probeY << 16) - 0x40000, 4, 6);
-            if (particle != NULL)
-            {
-                s32 random;
-                particle->drawSkip = 1;
-                random = RandomSigned(0x1000);
-                particle->velY.whole = random - 0x4000;
-                particle->accelY.whole = particle->velY.whole / 32;
-                particle->velX.whole = RandomSigned(0x2000) - entity->velX.whole;
-                particle->accelX.whole = -particle->velX.whole / 64;
-            }
-            PlaySong(0x162);
-            entity->deleteRequested = 1;
+            s32 random;
+            particle->drawSkip = 1;
+            random = RandomSigned(0x1000);
+            particle->velY.whole = random - 0x4000;
+            particle->accelY.whole = particle->velY.whole / 32;
+            particle->velX.whole = RandomSigned(0x2000) - entity->velX.whole;
+            particle->accelX.whole = -particle->velX.whole / 64;
         }
-        else if (!Entity_IsInRect(entity, -32, -32, 304, 224))
-            entity->deleteRequested = 1;
+        PlaySong(0x162);
+        entity->deleteRequested = 1;
     }
+    else if (!Entity_IsInRect(entity, -32, -32, 304, 224))
+        entity->deleteRequested = 1;
 }
 
 /**
@@ -312,29 +314,30 @@ s32 Entity_MoveWithCollisionProfile(struct EwramData_EntityData *entity, const s
     else
     {
         u32 delta;
+        s32 filterMask;
         if (entity->velY.part16.integer == 0)
             step = stepSize;
         delta = (u16)Collision_GetPushUp((s16)x, (s16)y + profile[2] + (s16)step);
+
+        filterMask = 2;
+        if (flags & filterMask)
         {
-            s32 filterMask = 2;
-            if (flags & filterMask)
+            s32 tile = gIwramData.collisionProbeFlags;
+            s32 allowed = 0;
+            if ((tile & filterMask) || (tile & 0xC0))
             {
-                s32 tile = gIwramData.collisionProbeFlags;
-                s32 allowed = 0;
-                if ((tile & filterMask) || (tile & 0xC0))
-                {
-                    s32 kind;
-                    if (tile & 8)
-                        kind = (tile & 1) ? 2 : 1;
-                    else
-                        kind = 0;
-                    if (kind != 1)
-                        allowed = 1;
-                }
-                if (!allowed)
-                    return result;
+                s32 kind;
+                if (tile & 8)
+                    kind = (tile & 1) ? 2 : 1;
+                else
+                    kind = 0;
+                if (kind != 1)
+                    allowed = 1;
             }
+            if (!allowed)
+                return result;
         }
+
         if ((s16)delta == 0)
             return result;
         entity->posY.whole += ((s16)delta + (s16)step) << 16;
@@ -420,8 +423,7 @@ s32 Entity_Walk(struct EwramData_EntityData *entity, s32 speed, const void *prof
 s32 Enemy_PreUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    u32 templateOffset = entity->enemyId * sizeof(struct EntityTemplate);
-    const struct EntityTemplate *entry = (const struct EntityTemplate *)(templateOffset + (u32)sEnemyData);
+    const struct EntityTemplate *entry = &sEnemyData[entity->enemyId];
     if (entry->previewOffsetY == 0)
         Entity_HideAboveY(entity, -16);
     if (entity->enemyFlags & ENEMY_FLAG_DEFEATED)
@@ -1739,11 +1741,7 @@ s32 Enemy_TakeDamage(struct EwramData_EntityData *entity, s32 attacker, u16 *hit
     s32 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)attacker, hit, Player_CalculateAttackPower(hit[2]));
 
     entity->hitFlashTimer = 8;
-    {
-        u16 hp = entity->hp;
-        damage = (s16)damage;
-        entity->hp = hp - damage;
-    }
+    entity->hp = Hp_Subtract(entity->hp, damage);
     Entity_ShowDamage(entity, (s16)damage, 0);
     if ((s16)entity->hp <= 0)
         return 1;

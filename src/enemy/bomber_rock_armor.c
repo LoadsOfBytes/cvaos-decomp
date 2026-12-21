@@ -457,7 +457,8 @@ s32 BomberRockArmor_UpdateDeath(struct EwramData_EntityData *entity)
                 s32 offset;
                 x = Cos(entity->velX.whole);
                 offset = RandomSigned(0x40000);
-                x <<= 4; x = entity->posX.whole + x + offset;
+                x <<= 4;
+                x = entity->posX.whole + x + offset;
                 effect = Effect_SpawnShared(x, y, 0xF, 7);
                 if (effect != NULL)
                 {

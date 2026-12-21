@@ -95,6 +95,7 @@ s32 TextWindow_AdjustOpening(s32 delta)
 {
     s32 finished = 0;
     s32 amount;
+    s32 result;
     gDisplayRegisters.bldY = 8;
     gDisplayRegisters.bldCnt = (gDisplayRegisters.bldCnt & 0xFF3F) | 0xC0;
     gDisplayRegisters.bldCnt |= 0x3F;
@@ -104,7 +105,8 @@ s32 TextWindow_AdjustOpening(s32 delta)
     amount = gEwramData->gameState.textWindowOpening;
     if (amount > 35) { amount = 36; finished = 1; }
     else if (amount <= 0) { amount = 0; finished = 1; }
-    {s32 result = Div(amount * 32, 36); gDisplayRegisters.win0V = ((124-result)<<8) | (result+124);}
+    result = Div(amount * 32, 36);
+    gDisplayRegisters.win0V = ((124-result)<<8) | (result+124);
     return finished;
 }
 

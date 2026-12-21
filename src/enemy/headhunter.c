@@ -168,6 +168,10 @@ void EnemyHeadhunterUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult results[3]; /* only results[0] is written; the original reserved 48 bytes */
     struct SingleFrameAnimation animation = sHeadhunterFrameAnim;
+    u8 *initial;
+    u8 previous;
+    s32 override;
+    u8 *frame;
     if (entity->state != HEADHUNTER_STATE_DEATH && Entity_IsNearScreen(entity))
         Player_TrackEntity(entity);
     entity->ext.headhunter.flags &= ~(HEADHUNTER_FLAG_NO_CONTACT | HEADHUNTER_FLAG_FORCED_FRAME);
@@ -186,20 +190,20 @@ void EnemyHeadhunterUpdate(struct EwramData_EntityData *entity)
         Anim_Update(entity);
         return;
     }
+
+    initial = &entity->animFrame;
+    previous = *initial;
+    override = entity->ext.headhunter.flags & HEADHUNTER_FLAG_FORCED_FRAME;
+    frame = initial;
+    if (override)
     {
-        u8 *initial = &entity->animFrame;
-        u8 previous = *initial;
-        s32 override = entity->ext.headhunter.flags & HEADHUNTER_FLAG_FORCED_FRAME;
-        u8 *frame = initial;
-        if (override)
-        {
-            Anim_Start(entity, (struct AnimScript *)&animation, 2, 1);
-            animation.frame = entity->ext.headhunter.forcedFrame;
-            Anim_Update(entity);
-        }
-        else Anim_Update(entity);
-        if (previous != *frame) Entity_UpdateBoxes(entity);
+        Anim_Start(entity, (struct AnimScript *)&animation, 2, 1);
+        animation.frame = entity->ext.headhunter.forcedFrame;
+        Anim_Update(entity);
     }
+    else Anim_Update(entity);
+    if (previous != *frame) Entity_UpdateBoxes(entity);
+
     if (entity->state != HEADHUNTER_STATE_DEATH && !(entity->ext.headhunter.flags & HEADHUNTER_FLAG_NO_CONTACT))
         Hit_CheckWithPlayer(results, entity);
 }
@@ -1210,16 +1214,19 @@ void Headhunter_UpdateAttack(struct EwramData_EntityData *entity)
     case HEADHUNTER_ATTACK_CEILING_BREATH:
         if (entity->timer > 19 && (entity->timer & 3) == 0)
         {
+            struct EwramData_EntityData *player;
+            s32 px;
+            s32 py;
+
             x = entity->flipX ? 0x100000 : -0x100000;
             y = 0x1C0000;
-            {
-                struct EwramData_EntityData *player = gEwramData->playerState.player;
-                s32 px = player->posX.whole;
-                s32 py;
-                vx = px - (entity->posX.whole + x);
-                py = player->posY.whole;
-                vy = py - (entity->posY.whole + (y + 0x100000));
-            }
+
+            player = gEwramData->playerState.player;
+            px = player->posX.whole;
+            vx = px - (entity->posX.whole + x);
+            py = player->posY.whole;
+            vy = py - (entity->posY.whole + (y + 0x100000));
+
             angle = ArcTan2(Q16_TO_INT(vx), Q16_TO_INT(vy));
             vx = Cos(angle);
             vy = Sin(angle);
@@ -1249,18 +1256,21 @@ void Headhunter_UpdateAttack(struct EwramData_EntityData *entity)
     case HEADHUNTER_ATTACK_CEILING_HEAD:
         if (entity->animStep > 1)
         {
+            struct EwramData_EntityData *player;
+            s32 px;
+            s32 py;
+
             entity->subState++;
             entity->timer = 0;
             x = entity->flipX ? 0xF0000 : -0xF0000;
             y = 0x180000;
-            {
-                struct EwramData_EntityData *player = gEwramData->playerState.player;
-                s32 px = player->posX.whole;
-                s32 py;
-                vx = px - (entity->posX.whole + x);
-                py = player->posY.whole;
-                vy = py - (entity->posY.whole + (y + 0x100000));
-            }
+
+            player = gEwramData->playerState.player;
+            px = player->posX.whole;
+            vx = px - (entity->posX.whole + x);
+            py = player->posY.whole;
+            vy = py - (entity->posY.whole + (y + 0x100000));
+
             angle = ArcTan2(Q16_TO_INT(vx), Q16_TO_INT(vy));
             Headhunter_SpawnExtendingAttack(entity, x, y, angle);
             PlaySong(0x130);
@@ -1291,16 +1301,19 @@ void Headhunter_UpdateAttack(struct EwramData_EntityData *entity)
     case HEADHUNTER_ATTACK_WALL_BREATH:
         if (entity->timer > 19 && (entity->timer & 3) == 0)
         {
+            struct EwramData_EntityData *player;
+            s32 px;
+            s32 py;
+
             x = entity->flipX ? -0x180000 : 0x180000;
             y = -0x200000;
-            {
-                struct EwramData_EntityData *player = gEwramData->playerState.player;
-                s32 px = player->posX.whole;
-                s32 py;
-                vx = px - (entity->posX.whole + x);
-                py = player->posY.whole;
-                vy = py - (entity->posY.whole + (y + 0x100000));
-            }
+
+            player = gEwramData->playerState.player;
+            px = player->posX.whole;
+            vx = px - (entity->posX.whole + x);
+            py = player->posY.whole;
+            vy = py - (entity->posY.whole + (y + 0x100000));
+
             angle = ArcTan2(Q16_TO_INT(vx), Q16_TO_INT(vy));
             vx = Cos(angle);
             vy = Sin(angle);
@@ -1328,18 +1341,21 @@ void Headhunter_UpdateAttack(struct EwramData_EntityData *entity)
     case HEADHUNTER_ATTACK_WALL_HEAD:
         if (entity->animStep > 1)
         {
+            struct EwramData_EntityData *player;
+            s32 px;
+            s32 py;
+
             entity->subState++;
             entity->timer = 0;
             x = entity->flipX ? -0x180000 : 0x180000;
             y = -0x200000;
-            {
-                struct EwramData_EntityData *player = gEwramData->playerState.player;
-                s32 px = player->posX.whole;
-                s32 py;
-                vx = px - (entity->posX.whole + x);
-                py = player->posY.whole;
-                vy = py - (entity->posY.whole + (y + 0x100000));
-            }
+
+            player = gEwramData->playerState.player;
+            px = player->posX.whole;
+            vx = px - (entity->posX.whole + x);
+            py = player->posY.whole;
+            vy = py - (entity->posY.whole + (y + 0x100000));
+
             angle = ArcTan2(Q16_TO_INT(vx), Q16_TO_INT(vy));
             Headhunter_SpawnExtendingAttack(entity, x, y, angle);
             PlaySong(0x130);

@@ -270,12 +270,10 @@ s32 Sprite_DrawParts(struct EwramData_EntityData *entity)
     u16 *output;
     s32 shape, size;
     s32 flipX, flipY;
-    s32 id;
-    struct EwramData *ew;
     s32 count;
+    struct EwramData *ew = gEwramData;
+    s32 id = entity->spriteSlot;
 
-    ew = gEwramData;
-    id = entity->spriteSlot;
     graphics = ew->spriteSlots[id].tileSlot;
     animation = ew->spriteSlots[(u8)id].sheet;
     if (animation == NULL)
@@ -304,22 +302,20 @@ s32 Sprite_DrawParts(struct EwramData_EntityData *entity)
         return 0;
     for (i = 0; i < count; i++, part++, slot += 6)
     {
-        {
-            output = slot;
-            shape = part->shape;
-            size = part->size;
-            flipX = entity->flipX;
-            flipY = entity->flipY;
-            position[0] = part->x << 16;
-            position[1] = part->y << 16;
-            if (flipX | flipY)
-                Mirror(position, position, origin, shape, size, flipX, flipY);
-            *output++ = (shape << 14) | baseAttributes | (Q16_TO_INT(position[1] + entity->posY.whole) & 0xFF);
-            *output++ = (size << 14) | ((flipY ^ (part->flip & 1)) << 13) | (((part->flip & 2) ? flipX ^ 1 : flipX) << 12) | (Q16_TO_INT(position[0] + entity->posX.whole) & 0x1FF);
-            *output = ((entity->palette + (part->paletteOffset & entity->paletteMask)) << 12)
-                | gObjTilesGetTileFunc(part->gfxFrame ? graphics + paletteOffset : graphics, part->tileX, part->tileY);
-            gObjAddToLayerFunc(slot, entity->spriteLayer);
-        }
+        output = slot;
+        shape = part->shape;
+        size = part->size;
+        flipX = entity->flipX;
+        flipY = entity->flipY;
+        position[0] = part->x << 16;
+        position[1] = part->y << 16;
+        if (flipX | flipY)
+            Mirror(position, position, origin, shape, size, flipX, flipY);
+        *output++ = (shape << 14) | baseAttributes | (Q16_TO_INT(position[1] + entity->posY.whole) & 0xFF);
+        *output++ = (size << 14) | ((flipY ^ (part->flip & 1)) << 13) | (((part->flip & 2) ? flipX ^ 1 : flipX) << 12) | (Q16_TO_INT(position[0] + entity->posX.whole) & 0x1FF);
+        *output = ((entity->palette + (part->paletteOffset & entity->paletteMask)) << 12)
+            | gObjTilesGetTileFunc(part->gfxFrame ? graphics + paletteOffset : graphics, part->tileX, part->tileY);
+        gObjAddToLayerFunc(slot, entity->spriteLayer);
     }
     return 1;
 }
@@ -381,12 +377,10 @@ s32 Sprite_DrawPartsAffine(struct EwramData_EntityData *entity)
     struct SpriteFrame *frame;
     struct SpritePart *part;
     u16 *output;
-    s32 id;
-    struct EwramData *ew;
     s32 count;
+    struct EwramData *ew = gEwramData;
+    s32 id = entity->spriteSlot;
 
-    ew = gEwramData;
-    id = entity->spriteSlot;
     graphics = ew->spriteSlots[id].tileSlot;
     animation = ew->spriteSlots[(u8)id].sheet;
     if (animation == NULL)
@@ -421,31 +415,29 @@ s32 Sprite_DrawPartsAffine(struct EwramData_EntityData *entity)
         return 0;
     for (i = 0; i < count; i++, part++, slot += 6)
     {
+        output = slot;
+        shape = part->shape;
+        size = part->size;
+        position[0] = part->x << 16;
+        position[1] = part->y << 16;
+        if (entity->shrinkPartOffsets)
         {
-            output = slot;
-            shape = part->shape;
-            size = part->size;
-            position[0] = part->x << 16;
-            position[1] = part->y << 16;
-            if (entity->shrinkPartOffsets)
-            {
-                position[0] = (position[0] >> 8) * 0xE8;
-                position[1] = (position[1] >> 8) * 0xE8;
-            }
-            if (flipX | flipY)
-                Mirror(position, position, origin, shape, size, flipX, flipY);
-            Rotate(result, position, origin, &matrix, shape, size, entity->doubleSize);
-            if (entity->shrinkTransformedOffsets)
-            {
-                result[0] = (result[0] >> 8) * 0xF6;
-                result[1] = (result[1] >> 8) * 0xF6;
-            }
-            *output++ = (shape << 14) | baseAttributes | (Q16_TO_INT(result[1] + entity->posY.whole) & 0xFF);
-            *output++ = (size << 14) | affine | (Q16_TO_INT(result[0] + entity->posX.whole) & 0x1FF);
-            *output = ((entity->palette + (part->paletteOffset & entity->paletteMask)) << 12)
-                | gObjTilesGetTileFunc(part->gfxFrame ? graphics + paletteOffset : graphics, part->tileX, part->tileY);
-            gObjAddToLayerFunc(slot, entity->spriteLayer);
+            position[0] = (position[0] >> 8) * 0xE8;
+            position[1] = (position[1] >> 8) * 0xE8;
         }
+        if (flipX | flipY)
+            Mirror(position, position, origin, shape, size, flipX, flipY);
+        Rotate(result, position, origin, &matrix, shape, size, entity->doubleSize);
+        if (entity->shrinkTransformedOffsets)
+        {
+            result[0] = (result[0] >> 8) * 0xF6;
+            result[1] = (result[1] >> 8) * 0xF6;
+        }
+        *output++ = (shape << 14) | baseAttributes | (Q16_TO_INT(result[1] + entity->posY.whole) & 0xFF);
+        *output++ = (size << 14) | affine | (Q16_TO_INT(result[0] + entity->posX.whole) & 0x1FF);
+        *output = ((entity->palette + (part->paletteOffset & entity->paletteMask)) << 12)
+            | gObjTilesGetTileFunc(part->gfxFrame ? graphics + paletteOffset : graphics, part->tileX, part->tileY);
+        gObjAddToLayerFunc(slot, entity->spriteLayer);
     }
     return 1;
 }
@@ -1061,6 +1053,7 @@ s32 Sprite_DrawSingle(struct EwramData_EntityData *entity)
     u32 column;
     u64 *oam;
     struct SingleSpriteOamView *attr;
+    struct EwramData *ewram;
 
     if ((u32)((entity->posX.part16.integer + 0x40) << 0x10) > 0x01700000U)
         return 0;
@@ -1076,12 +1069,9 @@ s32 Sprite_DrawSingle(struct EwramData_EntityData *entity)
         return 0;
 
     attr = (struct SingleSpriteOamView *)oam;
-    {
-        struct EwramData *ewram = gEwramData;
-
-        *oam = *(u64 *)ewram->singleSpriteOam;
-        y = ewram->singleSpriteY + entity->posY.whole;
-    }
+    ewram = gEwramData;
+    *oam = *(u64 *)ewram->singleSpriteOam;
+    y = ewram->singleSpriteY + entity->posY.whole;
     if (y < 0)
         row = -(-y >> 0x10);
     else

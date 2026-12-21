@@ -443,6 +443,8 @@ void MenuText_PrintWithInsertedEntry(s32 id, s32 arg)
     Text12_ClearRegion();
     while (running)
     {
+        u8 *q;
+
         if (sub != NULL)
         {
             p = sub;
@@ -453,7 +455,8 @@ void MenuText_PrintWithInsertedEntry(s32 id, s32 arg)
             p = str;
             i = pos;
         }
-        { u8 *q = p + 2; c = Text12_PutChar(q[i]); }
+        q = p + 2;
+        c = Text12_PutChar(q[i]);
         if (c == -1)
             i++;
         else
@@ -463,11 +466,7 @@ void MenuText_PrintWithInsertedEntry(s32 id, s32 arg)
             case 6:
                 i++;
                 line++;
-                {
-                    u32 t = x << 16;
-                    u16 ny = y + line;
-                    Text12_SetCursor(t >> 16, ny);
-                }
+                Text12_SetCursor((x << 16) >> 16, y + line);
                 break;
             case 0x13:
                 sub = Text_GetLocalizedEntry(arg + 0x38B);
@@ -506,10 +505,7 @@ u16 MenuText_PrintActionButton(s32 action)
     u16 ret;
 
     action <<= 1;
-    {
-        u32 offset = OFFSET_OF(struct EwramData, playerStatus.attackButton);
-        buttons = (u16 *)((u8 *)data + offset);
-    }
+    buttons = (u16 *)((u8 *)data + OFFSET_OF(struct EwramData, playerStatus.attackButton));
     button = *(u16 *)((u8 *)buttons + action);
 
     if (button == 1)

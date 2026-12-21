@@ -978,8 +978,8 @@ s32 GameModeTitleScreenUpdate(void)
     struct EwramData_EntityData *logo;
     struct EwramData_EntityData *overlay;
     s32 gameMode;
-    u16 tmp;
-    u16 tmp2;
+    u16 fadedOut;
+    u16 fadedIn;
 
     logo = &gEwramData->entityData[0x12];
     overlay = &gEwramData->entityData[0x13];
@@ -998,8 +998,8 @@ s32 GameModeTitleScreenUpdate(void)
             gDisplayRegisters.bgOfs[2].vOfs = 0;
             gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
             gDisplayRegisters.bldY = BLDY_MAX_VALUE;
-            tmp = C_16_2_8(BLDALPHA_MAX_VALUE, 0);
-            gDisplayRegisters.bldAlpha = tmp;
+            fadedOut = C_16_2_8(BLDALPHA_MAX_VALUE, 0);
+            gDisplayRegisters.bldAlpha = fadedOut;
 
             gEwramData->gameModeCounter = 0;
             gEwramData->gameModeTimer = 0;
@@ -1265,8 +1265,8 @@ s32 GameModeTitleScreenUpdate(void)
         logo->posY.part16.integer = 0x50;
         logo->ext.titleLogo.distance = 0;
         logo->ext.titleLogo.zoomStep = 0x40;
-        tmp2 = C_16_2_8(0, BLDALPHA_MAX_VALUE);
-        gDisplayRegisters.bldAlpha = tmp2;
+        fadedIn = C_16_2_8(0, BLDALPHA_MAX_VALUE);
+        gDisplayRegisters.bldAlpha = fadedIn;
 
         TitleScreen_SetLogoWave(0);
         EntityDeleteGroup(1);
@@ -1388,8 +1388,6 @@ void TitleScreenParticle_Init(struct EwramData_EntityData *entity)
     s16 angle;
     s32 driftX;
     s32 driftY;
-    u8* tmp;
-    u8* tmp2;
     s32 loaded;
 
     loaded = TitleObject_LoadGraphics((u8*)&sTitleScreenGfx, (u8*)&sTitleScreenSpriteSheet, entity, 0xD);
@@ -1502,8 +1500,6 @@ void TitleScreenSpiralSprite_Update(struct EwramData_EntityData *entity)
 void TitleScreenSpiralSprite_Init(struct EwramData_EntityData *entity)
 {
     u16 affineIndex;
-    u8* tmp;
-    u8* tmp2;
     u8 loaded;
 
     loaded = TitleObject_LoadGraphics((u8 *)&sTitleScreenGfx, (u8 *)&sTitleScreenSpriteSheet, entity, 0xC);
@@ -1602,8 +1598,6 @@ void TitleScreen_SpawnFlash(s32 skipBlend, s32 scale, u16 spin)
 {
     struct EwramData_EntityData *child;
     u16 affineIndex;
-    u8* tmp;
-    u8* tmp2;
     u8 loaded;
 
     child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, TitleScreenFlash_Update);
@@ -1732,8 +1726,6 @@ void TitleScreenLogo_Update(struct EwramData_EntityData *entity)
 void TitleScreenLogo_Create(struct EwramData_EntityData *entity)
 {
     u8 result;
-    u8* tmp;
-    u8* tmp2;
 
     gEwramData->randomNumber = 0x1967;
     ObjTiles_Init();

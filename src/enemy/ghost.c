@@ -235,6 +235,8 @@ void Ghost_UpdateFloat(struct EwramData_EntityData *entity)
         {
             s32 pixelX, pixelY;
             s32 parameter;
+            s32 random;
+            s32 base;
             x = entity->posX.whole - Target_GetX(entity);
             y = entity->posY.whole - Target_GetY(entity) + 0x100000;
             if (x < 0) pixelX = (s16)(-((-x) >> 16));
@@ -242,11 +244,9 @@ void Ghost_UpdateFloat(struct EwramData_EntityData *entity)
             if (y < 0) pixelY = (s16)(-((-y) >> 16));
             else pixelY = y >> 16;
             parameter = ArcTan2(pixelX, pixelY);
-            {
-                s32 random = RandomNumberGenerator();
-                s32 base = parameter - 0x1000;
-                parameter = base + (random & 0x1FFF);
-            }
+            random = RandomNumberGenerator();
+            base = parameter - 0x1000;
+            parameter = base + (random & 0x1FFF);
             x = Cos(parameter);
             y = Sin(parameter);
             /* Reuse the consumed angle's temporary for the fixed-point speed. */
@@ -283,12 +283,11 @@ void Ghost_DamagePlayerOnContact(struct EwramData_EntityData *entity, struct Ewr
 void Ghost_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
     s32 damage = Hit_ResolveDamage(entity, attacker, hit, Player_CalculateAttackPower(hit[2]));
+    s32 hp;
     entity->hitFlashTimer = 8;
-    {
-        s32 hp = entity->hp;
-        damage = (s16)damage;
-        entity->hp = hp - damage;
-    }
+    hp = entity->hp;
+    damage = (s16)damage;
+    entity->hp = hp - damage;
     Entity_ShowDamage(entity, damage, 0);
     Bounce(entity, attacker);
     if ((s16)entity->hp <= 0)

@@ -683,7 +683,7 @@ void MainMenu_DrawSelectionMarkers(struct EwramData_EntityData *entity, s16 x, s
     entity->posX.part16.integer = x - 1;
     entity->posY.part16.integer = y;
     Sprite_Draw(entity);
-    entity->posX.part16.integer += 0x62;;
+    entity->posX.part16.integer += 0x62;
     Sprite_Draw(entity);
 }
 

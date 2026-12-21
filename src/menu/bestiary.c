@@ -78,23 +78,25 @@ s32 BestiaryMenu_MoveCursor(struct EwramData_EntityData *page, s32 input)
     }
     else if (input & KEY_DOWN)
     {
-        cursor = page->ext.menuList.cursor;
-        {
-            s32 next = cursor + 2;
-            s32 t = page->ext.menuList.top;
-            s32 limit = t + 9;
+        s32 next;
+        s32 t;
+        s32 limit;
 
-            top = (s8)t;
-            if (next <= limit && cursor < page->ext.menuList.count - 1)
-            {
-                if (cursor != page->ext.menuList.count - 2)
-                    page->ext.menuList.cursor += 2;
-                if (page->ext.menuList.cursor >= page->ext.menuList.count)
-                    page->ext.menuList.cursor = page->ext.menuList.count - 1;
-                if (page->ext.menuList.cursor >= top + 10)
-                    page->ext.menuList.top += 2;
-                moved = 1;
-            }
+        cursor = page->ext.menuList.cursor;
+
+        next = cursor + 2;
+        t = page->ext.menuList.top;
+        limit = t + 9;
+        top = (s8)t;
+        if (next <= limit && cursor < page->ext.menuList.count - 1)
+        {
+            if (cursor != page->ext.menuList.count - 2)
+                page->ext.menuList.cursor += 2;
+            if (page->ext.menuList.cursor >= page->ext.menuList.count)
+                page->ext.menuList.cursor = page->ext.menuList.count - 1;
+            if (page->ext.menuList.cursor >= top + 10)
+                page->ext.menuList.top += 2;
+            moved = 1;
         }
     }
     return moved;
@@ -668,6 +670,9 @@ void BestiaryMenu_DrawList(struct EwramData_EntityData *page)
     s32 t;
     s32 z;
     s32 one;
+    s32 m;
+    u32 *p;
+    s32 u;
 
     page->ext.menuList.top = (s8)(page->ext.menuList.cursor / 10) * 10;
     id = page->ext.menuList.top;
@@ -791,30 +796,26 @@ void BestiaryMenu_DrawList(struct EwramData_EntityData *page)
     Text8_SetRegion(0, 0xF, 0x10, 1);
     Text8_ClearRegion();
     Text8_Print(Text_GetLocalizedEntry(0x3B2), z);
-    {
-        s32 m;
-        u32 *p;
-        s32 u;
 
-        for (m = 0, odd = 14, p = (u32 *)(VRAM_BASE + 0xBC80); m <= 7; p++, m++)
-        {
-            if (m == 2 || m == 5)
-                *p = 0x10000;
-            else
-                *p = 0;
-            u = odd << 9;
-        }
-        for (m = 0; m <= 7; m++)
-        {
-            u32 a;
-            odd = 14;
-            a = (u | 0x100) + m * 4;
-            if (m == 6)
-                *(u32 *)(VRAM_BASE + 0xA000 + (u + 0x100) + m * 4) = 0x10000;
-            else
-                *(u32 *)(VRAM_BASE + 0xA000 + a) = 0;
-        }
+    for (m = 0, odd = 14, p = (u32 *)(VRAM_BASE + 0xBC80); m <= 7; p++, m++)
+    {
+        if (m == 2 || m == 5)
+            *p = 0x10000;
+        else
+            *p = 0;
+        u = odd << 9;
     }
+    for (m = 0; m <= 7; m++)
+    {
+        u32 a;
+        odd = 14;
+        a = (u | 0x100) + m * 4;
+        if (m == 6)
+            *(u32 *)(VRAM_BASE + 0xA000 + (u + 0x100) + m * 4) = 0x10000;
+        else
+            *(u32 *)(VRAM_BASE + 0xA000 + a) = 0;
+    }
+
     HudMap_PrintNumber(0x18, 0xF, Div(total, 10), 3, 1, 0);
     HudMap_PrintNumber(0x1A, 0xF, Mod(total, 10), 1, 1, 1);
 }

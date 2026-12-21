@@ -390,14 +390,13 @@ void Werejaguar_UpdateAttack(struct EwramData_EntityData *entity)
                 entity->animFrame = 0x10;
                 Entity_UpdateBoxes(entity);
                 entity->accelX.whole = 0;
-                {
-                    entity->velY.whole = Q16(2);
-                    entity->accelY.whole = 0x2800;
-                    if (entity->flipX)
-                        entity->velX.whole = -Q16(2);
-                    else
-                        entity->velX.whole = Q16(2);
-                }
+
+                entity->velY.whole = Q16(2);
+                entity->accelY.whole = 0x2800;
+                if (entity->flipX)
+                    entity->velX.whole = -Q16(2);
+                else
+                    entity->velX.whole = Q16(2);
                 break;
             }
             Anim_StartIndexed(entity, 6, 0, 1);
@@ -602,8 +601,11 @@ void Werejaguar_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     struct PlayerContactDamage hit;
     s32 kind;
     hit.attack=entity->attack;
-    hit.attributes=0; hit.unused=0; hit.reaction=0;
-    hit.sourceX=entity->posX.whole; hit.sourceY=entity->posY.whole;
+    hit.attributes=0;
+    hit.unused=0;
+    hit.reaction=0;
+    hit.sourceX=entity->posX.whole;
+    hit.sourceY=entity->posY.whole;
     attack->type=8;
     kind=(s8)entity->ext.werejaguar.contactKind;
     switch(kind)
@@ -611,13 +613,15 @@ void Werejaguar_DamagePlayerOnContact(struct EwramData_EntityData *entity)
         case 0: hit.reaction=kind; Player_ApplyContactDamage(&hit); break;
         case 1:
             attack->type=9;
-            hit.reaction=0; hit.attack=entity->attack*3/4;
+            hit.reaction=0;
+            hit.attack=entity->attack*3/4;
             Player_ApplyContactDamage(&hit);
             break;
         case 2:
         {
             s32 push;
-            hit.reaction=3; hit.attack=entity->attack;
+            hit.reaction=3;
+            hit.attack=entity->attack;
             Player_ApplyContactDamage(&hit);
             push=-0x30000;
             if(gEwramData->playerState.player->posX.whole>entity->posX.whole) push=-push;
@@ -627,7 +631,8 @@ void Werejaguar_DamagePlayerOnContact(struct EwramData_EntityData *entity)
         case 3:
         {
             s32 push;
-            hit.attack=entity->attack+entity->attack/4; hit.reaction=kind;
+            hit.attack=entity->attack+entity->attack/4;
+            hit.reaction=kind;
             Player_ApplyContactDamage(&hit);
             push=-0x30000;
             if(gEwramData->playerState.player->posX.whole>entity->posX.whole) push=-push;
@@ -646,14 +651,15 @@ void Werejaguar_OnHit(struct EwramData_EntityData *entity,struct EwramData_Entit
     s32 power=Player_CalculateAttackPower(info[2]);
     struct EntityHit *attack=&attacker->hit;
     s32 damage=Hit_ResolveDamage(entity,attacker,info,power);
+    u16 hp;
     entity->hitFlashTimer=8;
-    {
-        u16 hp=entity->hp;
-        damage=(u32)damage<<16;
-        damage>>=16;
-        hp-=damage;
-        entity->hp=hp;
-    }
+
+    hp = entity->hp;
+    damage=(u32)damage<<16;
+    damage>>=16;
+    hp-=damage;
+    entity->hp=hp;
+
     Entity_ShowDamage(entity,damage,0);
     entity->ext.werejaguar.manualAnim=0;
     if((s16)entity->hp<=0)
@@ -685,7 +691,8 @@ void Werejaguar_SpawnDeathEffect(s32 x,s32 y,s32 layer,s32 angle)
     struct BgLayerState *camera=&gEwramData->bgInfo[1];
     if(effect)
     {
-        effect->posX.whole=x; effect->posY.whole=y;
+        effect->posX.whole=x;
+        effect->posY.whole=y;
         effect->flipX=RandomNumberGenerator()%2;
         effect->spriteLayer=layer;
         effect->ext.werejaguarEffect.angle=angle;

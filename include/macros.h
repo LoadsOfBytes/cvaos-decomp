@@ -98,6 +98,14 @@
 #define OFFSET_OF(type, element) ((s32)&(((type*)0)->element))
 
 /**
+ * @brief Address of an array element, same value as &(array)[index]
+ *
+ * The scaled index comes first in the addition (index + base); the compiler
+ * orders &array[index] as base + index, which does not match the original code.
+ */
+#define ELEMENT_AT(array, index) ((__typeof__(&(array)[0]))((index) * sizeof((array)[0]) + (u32)(array)))
+
+/**
  * @brief Gets the number of elements in an array
  * 
  * @param a Array

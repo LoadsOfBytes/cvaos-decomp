@@ -22,6 +22,7 @@
 #include "entity_hit.h"
 #include "entity_motion.h"
 #include "constants/songs.h"
+#include "math_inline.h"
 
 void KyomaDemon_UpdateLurk(struct EwramData_EntityData *);
 void KyomaDemon_UpdateAttack(struct EwramData_EntityData *entity);
@@ -86,8 +87,7 @@ void EnemyKyomaDemonCreate(struct EwramData_EntityData *entity)
     entity->state = KYOMA_DEMON_STATE_LURK;
     entity->ext.kyomaDemon.hidden = 1;
     entity->scrollWithBg = 0;
-    random = RandomNumberGenerator() % 32;
-    random += 32;
+    random = RandomNumberGenerator() % 32 + 32;
     entity->ext.kyomaDemon.lurkTimer = random;
     entity->ext.kyomaDemon.homeX = entity->posX.part16.integer + camera->xPos.part16.integer;
     entity->ext.kyomaDemon.homeY = entity->posY.part16.integer + camera->yPos.part16.integer;
@@ -257,11 +257,7 @@ void KyomaDemon_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
     s32 damage = Player_CalculateAttackPower(hit[2]);
     damage = Hit_ResolveDamage(entity, attacker, hit, damage);
     entity->hitFlashTimer = 8;
-    {
-        u16 hp = entity->hp;
-        damage = (s16)damage;
-        entity->hp = hp - damage;
-    }
+    entity->hp = Hp_Subtract(entity->hp, damage);
     Entity_ShowDamage(entity, (s16)damage, 0);
     if ((s16)entity->hp <= 0)
     {
@@ -288,8 +284,7 @@ void KyomaDemon_Draw(struct EwramData_EntityData *entity)
         s32 x, b_, screenX;
         ewram = gEwramData;
         x = ewram->playerState.player->posX.whole;
-        b_ = bg->xPos.whole;
-        b_ += 0x80000;
+        b_ = bg->xPos.whole + 0x80000;
         screenX = (x + b_) >> 16;
         if (screenX > (s16)center - 32 && screenX < (s16)center + 32)
         {

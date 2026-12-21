@@ -316,6 +316,7 @@ void PeepingEye_UpdateMove(struct EwramData_EntityData *entity)
     case PEEPING_EYE_MOVE_CHOOSE_POINT:
     {
         s32 offset = RandomNumberGenerator() % 0x300000 + 0x100000;
+        s32 base;
         y = Target_GetX(entity);
         x = camera->xPos.whole;
         if (RandomNumberGenerator() % 2 == 0)
@@ -324,10 +325,8 @@ void PeepingEye_UpdateMove(struct EwramData_EntityData *entity)
             entity->ext.peepingEyeBody.targetX = y + offset + x;
         y = Target_GetY(entity);
         y -= RandomNumberGenerator() % 0x300000;
-        {
-            s32 base = camera->yPos.whole - 0x200000;
-            y += base;
-        }
+        base = camera->yPos.whole - 0x200000;
+        y += base;
         entity->ext.peepingEyeBody.targetY = y;
         entity->subState++;
         entity->timer = 0;
@@ -349,14 +348,13 @@ void PeepingEye_UpdateMove(struct EwramData_EntityData *entity)
                     /* Look up or down when the target is above or below. */
                     s32 pixelX, pixelY;
                     u16 direction;
+                    s32 target;
                     x = entity->posX.whole + 0x10000;
                     y = entity->posY.whole;
                     x = Target_GetX(entity) - x;
-                    {
-                        s32 target = Target_GetY(entity);
-                        y += 0x170000;
-                        y = target - y;
-                    }
+                    target = Target_GetY(entity);
+                    y += 0x170000;
+                    y = target - y;
                     if (x < 0) pixelX = (s16)(-((-x) >> 16));
                     else pixelX = x >> 16;
                     if (y < 0) pixelY = (s16)(-((-y) >> 16));
@@ -469,12 +467,11 @@ void PeepingEye_UpdatePreview(struct EwramData_EntityData *entity)
 void PeepingEye_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker, u16 *hit)
 {
     s32 damage = Hit_ResolveDamage(entity, attacker, hit, Player_CalculateAttackPower(hit[2]));
+    s32 hp;
     entity->hitFlashTimer = 8;
-    {
-        s32 hp = entity->hp;
-        damage = (s16)damage;
-        entity->hp = hp - damage;
-    }
+    hp = entity->hp;
+    damage = (s16)damage;
+    entity->hp = hp - damage;
     Entity_ShowDamage(entity, damage, 0);
     entity->ext.peepingEyeBody.hitFlag = 1;
     Bounce(entity, attacker);
@@ -516,12 +513,11 @@ void PeepingEyePupil_Update(struct EwramData_EntityData *entity)
                 s32 pixelX, pixelY, delta;
                 s32 dy;
                 u16 direction;
+                s32 target;
                 x = Target_GetX(entity) - x;
-                {
-                    s32 target = Target_GetY(entity);
-                    y += 0x170000;
-                    dy = target - y;
-                }
+                target = Target_GetY(entity);
+                y += 0x170000;
+                dy = target - y;
                 if (x < 0) pixelX = (s16)(-((-x) >> 16));
                 else pixelX = x >> 16;
                 if (dy < 0) pixelY = (s16)(-((-dy) >> 16));

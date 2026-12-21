@@ -94,24 +94,19 @@ static inline s32 Sq(s32 v) { return v * v; }
  */
 s32 Entity_ComputeArcVelocity(struct EwramData_EntityData *entity, s32 x, s32 y, s32 targetX, s32 targetY, s32 height, s32 maxSpeed, u16 gravity, u16 time)
 {
-    s32 dist;
-    u16 angle;
-    u16 t;
     s16 s;
     s32 speed;
-    s16 g;
+    s16 u;
+    s32 dist = Sqrt(Sq((x - targetX) >> 16) + Sq((y - targetY) >> 16)) << 16;
+    u16 angle = (u16)ArcTan2((s16)((targetX >> 16) - entity->posX.part16.integer), (s16)((targetY >> 16) - entity->posY.part16.integer));
+    s16 g = gravity;
+    u16 t = Div(height, g != 0 ? g : 1);
 
-    dist = Sqrt(Sq((x - targetX) >> 16) + Sq((y - targetY) >> 16)) << 16;
-    angle = (u16)ArcTan2((s16)((targetX >> 16) - entity->posX.part16.integer), (s16)((targetY >> 16) - entity->posY.part16.integer));
-    g = gravity;
-    t = Div(height, g != 0 ? g : 1);
     dist += ((s16)t * (s16)t * g) >> 1;
     s = Sqrt(Div(dist, g != 0 ? g : 1));
-    {
-        s16 u = t = time + t;
-        if (u > s)
-            t = s * 2 - u - 1;
-    }
+    u = t = time + t;
+    if (u > s)
+        t = s * 2 - u - 1;
     if ((s16)t < 0)
         speed = 0;
     else if ((g > 0 && (speed = time * g) > maxSpeed)
@@ -1068,23 +1063,27 @@ s32 Entity_MoveAndCollide(struct EwramData_EntityData *entity, s32 sideOffset, s
     EntityAccelerateAndMoveY(entity, speedLimit);
     if (checkCeiling)
     {
-    { s32 c2 = (s16)Collision_GetPushDown((s16)background->xPos.part16.integer + (s16)entity->posX.part16.integer,
+        s32 c2;
+
+        c2 = (s16)Collision_GetPushDown((s16)background->xPos.part16.integer + (s16)entity->posX.part16.integer,
                              PixelCoordinate((s16)background->yPos.part16.integer, entity->posY.whole + ceilingOffset));
-    if (c2)
-    {
-        flags |= 8;
-        entity->posY.whole += c2 << 16;
-    }}
+        if (c2)
+        {
+            flags |= 8;
+            entity->posY.whole += c2 << 16;
+        }
     }
     if (entity->velY.whole > 0)
     {
-    { s32 c2 = (s16)Collision_GetPushUp((s16)background->xPos.part16.integer + (s16)entity->posX.part16.integer,
+        s32 c2;
+
+        c2 = (s16)Collision_GetPushUp((s16)background->xPos.part16.integer + (s16)entity->posX.part16.integer,
                              (s16)background->yPos.part16.integer + entity->posY.part16.integer);
-    if (c2)
-    {
-        flags |= 4;
-        entity->posY.whole += c2 << 16;
-    }}
+        if (c2)
+        {
+            flags |= 4;
+            entity->posY.whole += c2 << 16;
+        }
     }
     if (Tile_Classify((s16)(background->xPos.part16.integer + entity->posX.part16.integer),
                       QueryCoordinate((s16)background->yPos.part16.integer, entity->posY.whole + ceilingOffset)) == 3)

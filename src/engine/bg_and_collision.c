@@ -614,7 +614,7 @@ u32 BgMap_GetTileEntry(struct BgMapMetadata *metadata, u16 tileX, u16 tileY)
     {
         tiles = gEwramData->sharedBgTileCache;
     }
-    entry = (u16 *)(tileIndex * 2 + (u32)tiles);
+    entry = ELEMENT_AT(tiles, tileIndex);
     return (gIwramData.blockFlipFlags << 8) ^ *entry;
 }
 

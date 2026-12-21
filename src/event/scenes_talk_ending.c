@@ -102,9 +102,13 @@ void EventSceneEnding_UpdateUnusedZoom(struct EwramData_EntityData *entity)
     case 2:
         for(line=0;line<160;line++)
         {
-            src.texX=0x8000;src.texY=0x8000;
-            src.scrX=entity->ext.event30.centerX;src.scrY=entity->ext.event30.centerY-line;
-            src.sx=208;src.sy=208;src.alpha=0;
+            src.texX=0x8000;
+            src.texY=0x8000;
+            src.scrX=entity->ext.event30.centerX;
+            src.scrY=entity->ext.event30.centerY-line;
+            src.sx=208;
+            src.sy=208;
+            src.alpha=0;
             BgAffineSet(&src,out,1);
             out++;
         }
@@ -116,17 +120,23 @@ void EventSceneEnding_UpdateUnusedZoom(struct EwramData_EntityData *entity)
         if((u8)(entity->timer%24)==0)
         {
             s32 x=(s16)((u16)(entity->ext.event30.centerX+24)-RandomNumberGenerator()%48-16);
-            u32 randY=RandomNumberGenerator(); s32 y=(u16)entity->ext.event30.centerY; y=(s16)(y-(randY%128)+48);
+            u32 randY=RandomNumberGenerator();
+            s32 y=(u16)entity->ext.event30.centerY;
+            y=(s16)(y-(randY%128)+48);
             EventSceneEnding_SpawnFloatingFragment(entity,x,y,0);
         }
         dx=2-(RandomNumberGenerator()&3);
         dy=2-(RandomNumberGenerator()&3);
         for(line=0;line<160;line++)
         {
-            src.texX=0x8000;src.texY=0x8000;
-            src.scrX=entity->ext.event30.centerX;src.scrY=entity->ext.event30.centerY-line;
+            src.texX=0x8000;
+            src.texY=0x8000;
+            src.scrX=entity->ext.event30.centerX;
+            src.scrY=entity->ext.event30.centerY-line;
             if(entity->timer&1){src.scrX+=dx;src.scrY+=dy;}
-            src.sx=208;src.sy=208;src.alpha=0;
+            src.sx=208;
+            src.sy=208;
+            src.alpha=0;
             BgAffineSet(&src,out,1);
             out++;
         }
@@ -138,19 +148,27 @@ void EventSceneEnding_UpdateUnusedZoom(struct EwramData_EntityData *entity)
         {
             if(line<80)
             {
-                src.texX=0;src.texY=entity->ext.event30.zoomTexY<<8;
-                src.scrX=0;src.scrY=entity->ext.event30.centerY-line;
+                src.texX=0;
+                src.texY=entity->ext.event30.zoomTexY<<8;
+                src.scrX=0;
+                src.scrY=entity->ext.event30.centerY-line;
                 dx=0;
                 if(line<entity->ext.event30.sweep)dx=entity->ext.event30.sweep-line;
-                src.sx=entity->ext.event30.scale-dx;src.sy=entity->ext.event30.scaleY;src.alpha=0;
+                src.sx=entity->ext.event30.scale-dx;
+                src.sy=entity->ext.event30.scaleY;
+                src.alpha=0;
             }
             else
             {
-                src.texX=0xA000;src.texY=entity->ext.event30.zoomTexY<<8;
-                src.scrX=200;src.scrY=entity->ext.event30.centerY-line;
+                src.texX=0xA000;
+                src.texY=entity->ext.event30.zoomTexY<<8;
+                src.scrX=200;
+                src.scrY=entity->ext.event30.centerY-line;
                 dx=0;
                 if(160-line<entity->ext.event30.sweep){ s32 amount=entity->ext.event30.sweep-160; dx=amount+line; }
-                src.sx=entity->ext.event30.scale-dx;src.sy=entity->ext.event30.scaleY;src.alpha=0;
+                src.sx=entity->ext.event30.scale-dx;
+                src.sy=entity->ext.event30.scaleY;
+                src.alpha=0;
             }
             BgAffineSet(&src,out,1);
             out++;
@@ -164,9 +182,12 @@ void EventSceneEnding_UpdateUnusedZoom(struct EwramData_EntityData *entity)
         BgPalette_LoadRange(sEventSceneEndingTransformationPalette,8,1,0);
         for(line=0;line<160;line++)
         {
-            src.texX=0x8000;src.texY=0x8000;
-            src.scrX=entity->ext.event30.centerX;src.scrY=entity->ext.event30.centerY-line;
-            src.sx=entity->ext.event30.scale;src.sy=entity->ext.event30.scaleY;
+            src.texX=0x8000;
+            src.texY=0x8000;
+            src.scrX=entity->ext.event30.centerX;
+            src.scrY=entity->ext.event30.centerY-line;
+            src.sx=entity->ext.event30.scale;
+            src.sy=entity->ext.event30.scaleY;
             src.alpha=entity->ext.event30.angle<<8;
             BgAffineSet(&src,out,1);
             out++;
@@ -179,9 +200,12 @@ void EventSceneEnding_UpdateUnusedZoom(struct EwramData_EntityData *entity)
         ObjPalette_LoadRange(sEventSceneEndingPalette,1,1,entity->basePalette);
         for(line=0;line<160;line++)
         {
-            src.texX=0x8000;src.texY=0x8000;
-            src.scrX=entity->ext.event30.centerX+dx;src.scrY=entity->ext.event30.centerY-line;
-            src.sx=entity->ext.event30.scale;src.sy=entity->ext.event30.scaleY;
+            src.texX=0x8000;
+            src.texY=0x8000;
+            src.scrX=entity->ext.event30.centerX+dx;
+            src.scrY=entity->ext.event30.centerY-line;
+            src.sx=entity->ext.event30.scale;
+            src.sy=entity->ext.event30.scaleY;
             src.alpha=entity->ext.event30.angle<<8;
             BgAffineSet(&src,out,1);
             out++;
@@ -205,7 +229,8 @@ void Room_LoadEndingRoomBackground(void)
     s32 index;
     u16 *bgControl;
     gIwramData.dispCnt=room->displayControl;
-    Room_LoadGraphics(room);Room_LoadPalettes(room);
+    Room_LoadGraphics(room);
+    Room_LoadPalettes(room);
     layer=room->bgLayers;
     bgControl=gDisplayRegisters.bgCnt;
     for(index=1;index<4;index++)
@@ -223,7 +248,8 @@ void Room_LoadEndingRoomBackground(void)
         BgMap_Setup(index,(struct BgMapMetadata *)metadata,x,y);
         layer++;
     }
-    Obj_SetBgLayer(0,0);Bg_SyncPriorities();
+    Obj_SetBgLayer(0,0);
+    Bg_SyncPriorities();
     world->roomMapXPos=room->mapX;
     world->roomMapYPos=room->mapY;
     world->roomMapFlag=room->mapFlag;
@@ -231,7 +257,8 @@ void Room_LoadEndingRoomBackground(void)
     Collision_ClearAllBlocks();
     BgPalette_LoadRange(sTextBgPalette,0,1,14);
     Text_SetTileBuffer((void *)(VRAM_BASE + 0x4000));
-    Text_SetForegroundColor(8);Text_SetBackgroundColor(0);
+    Text_SetForegroundColor(8);
+    Text_SetBackgroundColor(0);
 }
 
 /**

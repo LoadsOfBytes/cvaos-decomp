@@ -836,8 +836,6 @@ s32 GameModeInGameUpdate(void)
     s32 gameMode;
     struct GameState *gameState;
     u32 connected;
-    s32 to;
-    s32 zero;
 
     gameState = &gEwramData->gameState;
     gameMode = GAME_MODE_SAME_MODE;
@@ -851,10 +849,9 @@ s32 GameModeInGameUpdate(void)
         switch (gameState->subModeStep)
         {
         case IN_GAME_START_FADE_OUT:
-            to = 0;
-            gEwramData->startPauseEnabled = 0;
-            BgPalette_StartColorFade(0, 0, 0, 0x10000, to, 8);
-            ObjPalette_StartColorFade(0, 0, 0, 0x10000, to, 8);
+            SetMenusEnabled(0);
+            BgPalette_StartColorFade(0, 0, 0, 0x10000, 0, 8);
+            ObjPalette_StartColorFade(0, 0, 0, 0x10000, 0, 8);
             gameState->subModeStep += 1;
             /* fallthrough */
         case IN_GAME_START_WAIT_FADE:
@@ -869,9 +866,8 @@ s32 GameModeInGameUpdate(void)
 
         case IN_GAME_START_INIT_SCENE:
             InGame_InitScene();
-            zero = 0;
-            gEwramData->startPauseEnabled = 0;
-            gDisplayRegisters.bldY = zero;
+            SetMenusEnabled(0);
+            gDisplayRegisters.bldY = 0;
             /* fallthrough */
         case IN_GAME_START_FADE_IN:
             BgPalette_StartColorFade(0, 0, 0, 0, 0x10000, 8);

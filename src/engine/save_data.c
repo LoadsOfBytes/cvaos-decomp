@@ -347,6 +347,13 @@ s32 SaveData_RemoveSoulInSlot(s32 saveSlot, s32 soulGroupOffset, s32 soulType, s
     return 0;
 }
 
+/* Read the header of a save slot and return it. */
+static inline struct SaveHeader *ReadHeader(struct EwramData **ewram, s32 slot)
+{
+    SaveSlot_ReadHeader(slot, 0);
+    return &(*ewram)->saveHeaders[0];
+}
+
 /**
  * @brief Remove one soul (type, id) given away in a trade from the save slot,
  * resaving it and every slot linked to it.
@@ -355,7 +362,6 @@ s32 SaveData_GiveAwaySoul(s32 saveSlot, s32 soulType, s32 soulId)
 {
     struct GameState *gameState;
     struct SaveHeader *slotData;
-    struct EwramData **ewramAddress;
     u32 loaded;
     u32 errorAddress;
     s32 slot;
@@ -376,9 +382,7 @@ s32 SaveData_GiveAwaySoul(s32 saveSlot, s32 soulType, s32 soulId)
     saveSlot = saveSlot + 1;
     while (TRUE)
     {
-        ewramAddress = &gEwramData;
-        SaveSlot_ReadHeader(saveSlot - 1, 0);
-        metadata = &(*ewramAddress)->saveHeaders[0];
+        metadata = ReadHeader(&gEwramData, saveSlot - 1);
         if (metadata->sourceSlotLink == 0)
             break;
         saveSlot = metadata->sourceSlotLink;

@@ -1174,7 +1174,6 @@ s32 Legion_UpdateIntro(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     u8 state = STAGE;
-    struct EwramData **ew = &gEwramData;
     switch (state)
     {
     case LEGION_INTRO_DELAY:
@@ -1185,21 +1184,17 @@ s32 Legion_UpdateIntro(struct EwramData_EntityData *entity)
         }
         break;
     case LEGION_INTRO_LOCK_PLAYER:
-    {
-        u32 *flags = &(*ew)->gameState.stateFlags;
-        u32 value = *flags;
-        if (!(value & 1))
+        if (!(gEwramData->gameState.stateFlags & 1))
         {
             STAGE++;
-            *flags |= 1;
-            (*ew)->startPauseEnabled = 0;
-            (*ew)->gameState.stateFlags |= STATE_BOSS_FIGHT;
+            gEwramData->gameState.stateFlags |= 1;
+            gEwramData->startPauseEnabled = 0;
+            gEwramData->gameState.stateFlags |= STATE_BOSS_FIGHT;
             Player_SetSelectedTarget(entity);
         }
         break;
-    }
     case LEGION_INTRO_WALK_PLAYER:
-        if ((*ew)->playerState.player->posX.whole + bg->xPos.whole > 0xFFFFFF)
+        if (gEwramData->playerState.player->posX.whole + bg->xPos.whole > 0xFFFFFF)
         {
             STAGE++;
             entity->timer = 0;

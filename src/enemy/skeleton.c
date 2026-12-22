@@ -64,9 +64,15 @@ enum {
     SKELETON_PART_STATE_FOLLOW = 2,
 };
 
+static inline void SetState(struct EwramData_EntityData *entity, u8 state)
+{
+    entity->state = state;
+    entity->stage = 0;
+    entity->subState = 0;
+}
+
 /* Skeleton enemy: graphics, child entity and patrol range around the spawn
  * X. */
-
 void EnemySkeletonCreate(struct EwramData_EntityData *entity)
 {
     void *palette = sSkeletonWaiterSkeletonPalette;
@@ -74,7 +80,6 @@ void EnemySkeletonCreate(struct EwramData_EntityData *entity)
     u8 *graphics = sSkeletonGfx;
     s32 affine;
     s32 x;
-    s32 zero2;
     struct EwramData_EntityData *child;
 
     if (!Entity_LoadGraphics(entity, graphics, palette, 0, sprite))
@@ -92,9 +97,7 @@ void EnemySkeletonCreate(struct EwramData_EntityData *entity)
     Anim_Update(entity);
     if (gEwramData->gameState.bestiaryPreview)
     {
-        entity->state = SKELETON_STATE_PREVIEW;
-        entity->stage = 0;
-        entity->subState = 0;
+        SetState(entity, SKELETON_STATE_PREVIEW);
         return;
     }
     affine = ObjAffine_Alloc(1);
@@ -103,15 +106,11 @@ void EnemySkeletonCreate(struct EwramData_EntityData *entity)
         entity->deleteRequested = 1;
         return;
     }
-    zero2 = 0;
-    *(u16 *)&entity->ext.skeleton.affine = affine;
+    entity->ext.skeleton.affine = affine;
     entity->affineIndex = affine;
     entity->affine = 0;
     entity->spriteLayer = 0x11;
-
-    entity->state = zero2;
-    entity->stage = zero2;
-    entity->subState = zero2;
+    SetState(entity, 0);
     Enemy_ResetFromTemplate(entity);
     Entity_EnableBoxes(entity, Enemy_OnContact, Skeleton_OnHit);
     Entity_SnapToGround(entity);
@@ -125,11 +124,9 @@ void EnemySkeletonCreate(struct EwramData_EntityData *entity)
     child->hidden = 0;
     entity->ext.skeleton.flags |= SKELETON_FLAG_ATTACHED_PART;
     if (RandomNumberGenerator() & 1)
-        entity->state = SKELETON_STATE_COMBAT_MOVEMENT;
+        SetState(entity, SKELETON_STATE_COMBAT_MOVEMENT);
     else
-        entity->state = SKELETON_STATE_COMBAT_MOVEMENT;
-    entity->stage = zero2;
-    entity->subState = zero2;
+        SetState(entity, SKELETON_STATE_COMBAT_MOVEMENT);
 }
 
 /* Skeleton update dispatch and affine rotation. */

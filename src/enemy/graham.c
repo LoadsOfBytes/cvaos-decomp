@@ -3276,6 +3276,26 @@ void Graham_SpawnBreakupEffect(s32 x, s32 y)
     }
 }
 
+/* Spawn an effect (update GrahamPlayerEffect_Update) attached to parent at offset (dx, dy). */
+static inline void CreateAttachedEffect(struct EwramData_EntityData *parent, u8 animation, u8 palette, s32 dx, s32 dy)
+{
+    struct EwramData_EntityData *child;
+
+    if (parent == NULL)
+        return;
+    child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, GrahamPlayerEffect_Update);
+    if (child == NULL)
+        return;
+    child->ext.particleAttach.anim = animation;
+    child->ext.particleAttach.parent = parent;
+    child->palette = palette;
+    child->accelX.whole = dx;
+    child->accelY.whole = dy;
+    child->posX.whole = parent->posX.whole + dx;
+    child->posY.whole = parent->posY.whole + dy;
+    child->spriteLayer = animation;
+}
+
 /**
  * @brief Request projectile deletion and create the animation-12 effect
  * linked to the current player at a fixed upward offset, if allocation
@@ -3284,29 +3304,14 @@ void Graham_SpawnBreakupEffect(s32 x, s32 y)
 void GrahamSceneProjectile_OnContact(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *player;
-    struct EwramData_EntityData *effect;
-    s32 kind, offset;
-    s32 zero;
+    s32 kind;
+    s32 offset;
+
     entity->deleteRequested = 1;
     player = gEwramData->playerState.player;
-    zero = 0;
     kind = 12;
     offset = -0x100000;
-    if (player != 0)
-    {
-        effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, GrahamPlayerEffect_Update);
-        if (effect != 0)
-        {
-            effect->ext.particleAttach.anim = kind;
-            effect->ext.particleAttach.parent = player;
-            effect->palette = 5;
-            effect->accelX.whole = zero;
-            effect->accelY.whole = offset;
-            effect->posX.whole = player->posX.whole;
-            effect->posY.whole = player->posY.whole + offset;
-            effect->spriteLayer = kind;
-        }
-    }
+    CreateAttachedEffect(player, kind, 5, 0, offset);
 }
 
 /**

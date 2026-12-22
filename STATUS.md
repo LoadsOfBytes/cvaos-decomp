@@ -15,7 +15,7 @@ Measured on 2026-12-22 from the build output and source scans.
 | Game data tables in C | ✅ **All numeric tables are C.** **RPG tables (19 of 19)** – enemy stats and names (`sEnemyData`, `sEnemyNameTextIds`), consumables, weapons, armor and item name / description ids, red / blue / yellow soul tables, soul shots and key souls, gold and prop drops, attack multipliers and status effects are C initializers in `src/data/`, generated from the ROM, with `ENEMY_ID_*`, `ITEM_ID_*` and `SOUL_TYPE_*` constants. **367 smaller behaviour tables** (boss part layouts and the pose tables of the jointed bosses – part offsets and rest angles –, background palette cycles, trigger zones, `s16` walk profiles, inline animation scripts written with `ANIM_SCRIPT_INLINE` / `ANIM_STEP`, enemy and player animation offsets, function-pointer tables, breakable blocks and props, shop stock and shop lists with `ITEM_CATEGORY_*`, button config; 141 files, ~34.9 KB in total) are generated the same way; bytes that no code reads are kept as separate `*Unused*` arrays. **Room definitions** (368 rooms: BG layers, graphics and palette loads, transitions, entity lists with `ROOM_ENTITY_KIND_*`, `ENEMY_ID_*`, `OBJECT_ID_*` and the items placed in rooms as `ITEM_ID_*`, the per-area room lists with `AREA_*` names; ~92 KB, 14 files `src/data/room*.c`) are C as well; the tilemaps and graphics they point to stay extracted. The **castle map** (`src/data/castle_map.c`: room, save / warp flags and wall / door edges of each of the 64 x 47 cells, breakable walls with `FLAG_BROKEN_WALL_*`) uses `MAP_CELL(AREA_*, room)` and `MAP_EDGE_*`. Sound ids are still plain numbers, as in the code. Unused copies of hit boxes and of the `graph/dr_objhit.h` assert strings that the original compiler left between the tables are kept as `…Unused…` arrays. `asm/data/` now holds only graphics, palettes, tilemaps, sprite sheets, sound and text, as `.incbin` references into your baserom; they stay outside C and are not counted here |
 | Functions with a name instead of an address | ✅ **100 %** (3,417 / 3,417 C functions) |
 | Functions with a descriptive name | ✅ **100 %** (3,417 / 3,417 C functions; the last 4 particle spawners are named after their rendered animation: `Effect_SpawnEmberParticle`, `Effect_SpawnRingParticle` …). All 56 room-object types (doors, candles, breakable blocks, moving / crumbling / pendulum platforms, elevator, save point, wrecking ball, Legion's walking corpses, the Chaotic Realm portal, …; two types are empty), all 32 event scenes (named after their dialogue: `EventSceneMeetYoko`, `EventSceneGrahamBattleStart`, `EventSceneJuliusModeEnding` …) and the debug modes (`GameModeDebugEventMenuUpdate`; the debug menu labels them only `4531`, `2739`, `2229`, `1967`) have descriptive names |
-| Local variables and parameters named | ✅ **100 %** (14,938 / 14,938) |
+| Local variables and parameters named | ✅ **100 %** (14,935 / 14,935) |
 | Structure fields named | 🔄 **98.2 %** (3,189 / 3,247 declared; 99.99 % of accesses) – most of the rest are the offset-named slots of the raw work-area view; fields that the code only writes are named `unused_*`; fields that it reads but never writes (always 0, e.g. `gameState.mapVariant`, `konamiCodeEnableBits`) say so in a comment; the halves of 16.16 entity and camera positions are named `split.pixel` / `split.subpixel` (3,075 uses), those of velocities and accelerations keep the neutral `part16.integer` / `part16.fraction` because some entities store an angle or a counter there |
 | Entity work area as typed structures | 🔄 372 per-type structures; 3 lines (a word read, an unreferenced helper and the view that runs past the work area) and 3 macros still use the raw offset view |
 | Source files grouped into modules | ✅ **100 %** – the 1,701 ROM-address files (`code_XXXXXXXX.c`) are 162 complete modules (see *File layout*); no build-separated split files or `code_XXXXXXXX` names left |
@@ -42,20 +42,21 @@ Measured on 2026-12-22 from the build output and source scans.
   large functions (removing one shifts registers in the whole function),
   (b) CSE/combine decisions for which no plain C form has been found yet, and
   (c) two registers swapped by the local allocator in a small block.
-- **Clean-function number** – the 99.0 % (3,725 / 3,764 game functions) uses the
+- **Clean-function number** – the 99.4 % (3,745 / 3,769 game functions) uses the
   strict scan: it counts labelled tricks (`FAKEMATCH`), `goto`, and unlabelled
   shapes that are valid C but were probably not written that way (a placeholder
   local such as `zero = 0` or `m1 = -1`, a pointer to the entity's own field
-  kept in a local variable, a field read through a cast, an unused local array
-  for stack layout, an expression that only moves an instruction), which appear
-  in about 0.7 % of the functions. Earlier versions reported a narrower scan
+  kept in a local variable, a field read through a cast, an expression that only
+  moves an instruction), which appear in about 0.3 % of the functions. Earlier versions reported a narrower scan
   without those unlabelled shapes; this version adopts the strict scan as the
   sole figure. Two shapes that turned out to be ordinary C are not counted:
   chained assignments (`a = b = 0`, 22 functions) compile differently from two
   separate assignments, so the original was written that way, and named constants
   kept in a local variable (`reach = 8`, `row = 0x12`, `limit = 508` …, 58
   functions) are held in a register across calls or loops in the original code,
-  which a literal does not reproduce. After a review one by
+  which a literal does not reproduce. Five debug functions with an
+  unused local array (`unused[0x40]`) are not counted either: the original
+  reserves that stack space and never touches it. After a review one by
   one, 14 more functions had such a shape accepted as ordinary C, which raised
   the figure by about 0.4 points without a code change: `Conversation_Setup` and
   the six `BgMap_Scroll*` functions write halfwords into the shared byte scratch

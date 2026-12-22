@@ -234,6 +234,16 @@ s32 EntityDistance(struct EwramData_EntityData *entity, struct EwramData_EntityD
     return Sqrt(dx2 + dy * dy) << 16;
 }
 
+static inline s16 GetPixelX(struct EwramData_EntityData *entity)
+{
+    return entity->posX.split.pixel;
+}
+
+static inline s16 GetPixelY(struct EwramData_EntityData *entity)
+{
+    return entity->posY.split.pixel;
+}
+
 /**
  * @brief Return the angle to a point 16 pixels above the player.
  * Each pixel difference is truncated to signed 16 bits before ArcTan2.
@@ -241,13 +251,9 @@ s32 EntityDistance(struct EwramData_EntityData *entity, struct EwramData_EntityD
 u16 Entity_AngleToPointAbovePlayer(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *player = gEwramData->playerState.player;
-    s32 x = (s16)player->posX.split.pixel - entity->posX.split.pixel;
-    s32 y;
-    x = (s32)((u32)x << 16);
-    x >>= 16;
-    y = player->posY.split.pixel - (u16)entity->posY.split.pixel - 16;
-    y = (s32)((u32)y << 16);
-    y >>= 16;
+    s32 x = (s16)(GetPixelX(player) - entity->posX.split.pixel);
+    s32 y = (s16)(GetPixelY(player) - entity->posY.split.pixel - 16);
+
     return ArcTan2(x, y);
 }
 

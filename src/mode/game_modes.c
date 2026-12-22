@@ -1392,48 +1392,17 @@ void TitleScreenParticle_Update(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-static inline TitleObject_LoadGraphics(u8 *ptr0, u8 *ptr1, struct EwramData_EntityData *entity, s32 palette)
+static inline u8 TitleObject_LoadGraphics(u8 *ptr0, u8 *ptr1, struct EwramData_EntityData *entity, s32 palette)
 {
-    s32 gfx;
-    u8 loaded;
-    s32 none;
+    s32 gfx = ObjGfx_LoadResource(ptr0, 0);
 
-    none = 0;
-    gfx = ObjGfx_LoadResource(ptr0, 0);
     if (gfx < 0)
-    {
-        loaded = 0;
-    }
-    else
-    {
-        entity->basePalette = palette;
-        Sprite_Attach(entity, ptr1, gfx, palette);
-        entity->drawFunc = Sprite_DrawEntity;
-        entity->group = 1;
-        loaded = 1;
-    }
-    return loaded != none;
-}
-
-static inline TitleObject_LoadGraphicsAlt(u8 *ptr0, u8 *ptr1, struct EwramData_EntityData *entity, s32 palette)
-{
-    s32 gfx;
-    u8 loaded;
-
-    gfx = ObjGfx_LoadResource(ptr0, 0);
-    if (gfx < 0)
-    {
-        loaded = 0;
-    }
-    else
-    {
-        entity->basePalette = palette;
-        Sprite_Attach(entity, ptr1, gfx, palette);
-        entity->drawFunc = Sprite_DrawEntity;
-        entity->group = 1;
-        loaded = 1;
-    }
-    return loaded != 0;
+        return FALSE;
+    entity->basePalette = palette;
+    Sprite_Attach(entity, ptr1, gfx, palette);
+    entity->drawFunc = Sprite_DrawEntity;
+    entity->group = 1;
+    return TRUE;
 }
 
 /**
@@ -2004,15 +1973,15 @@ void TitleScreenMenu_Create(void)
     switch (gEwramData->gameState.language)
     {
     case 2:
-        loaded = TitleObject_LoadGraphicsAlt((u8 *)&sTitleMenuGfxLanguage2, (u8 *)&sTitleMenuSpriteSheetLanguage2, menu, 0xB);
+        loaded = TitleObject_LoadGraphics((u8 *)&sTitleMenuGfxLanguage2, (u8 *)&sTitleMenuSpriteSheetLanguage2, menu, 0xB);
         break;
 
     case 3:
-        loaded = TitleObject_LoadGraphicsAlt((u8 *)&sTitleMenuGfxLanguage3, (u8 *)&sTitleMenuSpriteSheetLanguage3, menu, 0xB);
+        loaded = TitleObject_LoadGraphics((u8 *)&sTitleMenuGfxLanguage3, (u8 *)&sTitleMenuSpriteSheetLanguage3, menu, 0xB);
         break;
 
     default:
-        loaded = TitleObject_LoadGraphicsAlt((u8 *)&sTitleMenuGfx, (u8 *)&sTitleMenuSpriteSheet, menu, 0xB);
+        loaded = TitleObject_LoadGraphics((u8 *)&sTitleMenuGfx, (u8 *)&sTitleMenuSpriteSheet, menu, 0xB);
         break;
     }
 

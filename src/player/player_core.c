@@ -2186,12 +2186,10 @@ struct EwramData_EntityData *RedSoul_CreateTrailCopy(struct EwramData_EntityData
     u32 i;
     struct EwramData_EntityData *trail;
     struct SpriteSheet *sheet;
-    struct SpriteSheet *attachSheet;
-    u8 *frames;
+    u8 *frameHistory;
 
     tileSlot = Sprite_GetTileSlot(entity);
     sheet = SpriteSlot_GetSheet(&entity->spriteSlot);
-    attachSheet = sheet;
 
     trail = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, RedSoulTrail_Update);
     if (trail == NULL)
@@ -2205,20 +2203,20 @@ struct EwramData_EntityData *RedSoul_CreateTrailCopy(struct EwramData_EntityData
         return NULL;
     }
 
-    Sprite_Attach(trail, (u8 *)attachSheet, tileSlot, entity->palette);
+    Sprite_Attach(trail, (u8 *)sheet, tileSlot, entity->palette);
     trail->animFrame = entity->animFrame;
     trail->spriteLayer = entity->spriteLayer + 1;
-    frames = (u8 *)&trail->velX;
+    frameHistory = &trail->velX.part8.fraction0;
 
     trail->flipX = entity->flipX;
     trail->subState = delay;
-    trail->stage = (u8)(u16)entity->ext.redSoul.slot;
+    trail->stage = entity->ext.redSoul.slot;
 
     for (i = 7; i > 0; i--)
     {
-        frames[i] = entity->animFrame;
-        (&trail->ext.redSoulTrail.posHistory[0])[i * 2] = GetEntityRoomXPositionInteger(entity);
-        (&trail->ext.redSoulTrail.posHistory[1])[i * 2] = GetEntityRoomYPositionInteger(entity);
+        frameHistory[i] = entity->animFrame;
+        trail->ext.redSoulTrail.posHistory[i * 2] = GetEntityRoomXPositionInteger(entity);
+        trail->ext.redSoulTrail.posHistory[i * 2 + 1] = GetEntityRoomYPositionInteger(entity);
     }
 
     trail->scrollWithBg = 1;

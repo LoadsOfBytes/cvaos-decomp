@@ -533,13 +533,10 @@ void WhiteDragon_UpdateAttack(register struct EwramData_EntityData *entity)
             entity->timer = 0;
             if (entity->subState == WHITE_DRAGON_ATTACK_BREATH)
             {
-                s32 dx, dy;
-                dx = Target_GetPixelX(entity);
-                dx -= entity->posX.split.pixel;
-                dx <<= 16;
-                dx >>= 16;
-                dy = Target_GetPixelY(entity) - 20 - (u16)entity->posY.split.pixel;
-                angle = (u16)ArcTan2Wide((s16)dx, (s16)dy);
+                s32 dx = (s16)(Target_GetPixelXShort(entity) - entity->posX.split.pixel);
+                s32 dy = (s16)(Target_GetPixelYShort(entity) - 20 - entity->posY.split.pixel);
+
+                angle = (u16)ArcTan2Wide(dx, dy);
                 target = (u16)SHOT_ANGLE(entity);
                 if (angle < ANGLE_90)
                     angle += ANGLE_360;

@@ -1058,6 +1058,11 @@ static inline struct EwramData_EntityData *GetWhip(void)
     return gEwramData->playerState.whipChain;
 }
 
+static inline s32 HasActionFlag(struct EwramData_EntityData *entity, u32 flag)
+{
+    return FLAGS(entity) & flag;
+}
+
 /**
  * @brief Character-1 main entity update: process damage reactions,
  * world collision, movement and whip/state input, animation and
@@ -1200,12 +1205,11 @@ void Julius_Update(struct EwramData_EntityData *entity)
     case PLAYER_STATE_NORMAL:
     {
         s32 speed = entity->velX.whole;
-        u32 mask = 0;
 
         if (speed < 0)
             speed = -speed;
         if (!(FLAGS(entity) & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_BACKDASHING))
-            && ((FLAGS(entity) & PLAYER_ACTION_TOUCHING_WATER) != mask) && !(FLAGS(entity) & PLAYER_ACTION_SUBMERGED))
+            && HasActionFlag(entity, PLAYER_ACTION_TOUCHING_WATER) && !(FLAGS(entity) & PLAYER_ACTION_SUBMERGED))
         {
             if (speed > 0x18000)
             {

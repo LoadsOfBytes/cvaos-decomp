@@ -332,7 +332,7 @@ static inline void DebugTestMenu_AdjustValueFast(u32 incKey, u32 decKey, u32 inc
  */
 s32 DebugTestMenu_HandleEnemySelectInput(void)
 {
-    u8 pad[0x40];
+    u8 unused[0x40];
     s16 *selection;
     s16 prevEnemy;
 
@@ -369,7 +369,7 @@ s32 DebugTestMenu_HandleEnemySelectInput(void)
  */
 s32 DebugTestMenu_EnemyTest(void)
 {
-    u8 pad[0x40];
+    u8 unused[0x40];
     s32 flip;
     s32 i;
     struct EwramData_EntityData *child;
@@ -618,7 +618,7 @@ const struct DebugSoundCategory sDebugSoundCategories[] = {
  */
 s32 DebugTestMenu_SoundTest(void)
 {
-    u8 pad[0x40];
+    u8 unused[0x40];
     s32 i;
     const struct DebugSoundCategory *entries;
     s32 selected;
@@ -658,7 +658,7 @@ s32 DebugTestMenu_SoundTest(void)
  */
 s32 DebugTestMenu_ObjTest(void)
 {
-    u8 pad[0x40];
+    u8 unused[0x40];
     struct EwramData_EntityData *child;
 
     switch (gEwramData->debugMenuWork.state)

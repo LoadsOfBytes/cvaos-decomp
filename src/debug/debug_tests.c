@@ -114,7 +114,7 @@ s32 DebugDispTest_Run(s32 testIndex)
  */
 void DebugBgDispTest_Update(struct DebugDisplayTestState *test)
 {
-    u8 pad[0x14];
+    u8 unused[0x14];
     s32 speed;
     s32 deltaY;
     s32 deltaX;

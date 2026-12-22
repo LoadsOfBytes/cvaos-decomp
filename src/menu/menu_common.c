@@ -364,6 +364,12 @@ static inline s32 PrintNumber(s32 x, s32 y, s32 value_, s32 digits, s32 palette)
     return i - 1;
 }
 
+/* More digits to print? */
+static inline s32 HasDigitsLeft(s32 value)
+{
+    return value != 0;
+}
+
 static inline s32 PrintNumberG(s32 x, s32 y, s32 value_, s32 digits, s32 palette)
 {
     u16 *map;
@@ -380,16 +386,12 @@ static inline s32 PrintNumberG(s32 x, s32 y, s32 value_, s32 digits, s32 palette
     }
 
     map = MapAddr(x, y);
-    i = 1;
-    goto test;
-    do
+    for (i = 1; i <= digits || HasDigitsLeft(value); i++)
     {
-        SetTile(map, attr + Mod(value, 10));
+        *map = attr + Mod(value, 10);
         value = Div(value, 10);
         map--;
-        i++;
-    test:;
-    } while (i <= digits || value != 0);
+    }
     return i - 1;
 }
 

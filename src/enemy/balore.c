@@ -1954,6 +1954,27 @@ void BaloreIntroPiece_Update(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
+/* Step of the four-step palette flash for a timer value. */
+static inline u8 BaloreIntroPart_FlashStep(u8 timer)
+{
+    return (timer >> 1) & 3;
+}
+
+/* Cycle the shared OBJ palette through the intro flash colors. */
+static inline void BaloreIntroPart_CyclePalette(struct EwramData_EntityData *entity, struct EwramData_EntityData *parent)
+{
+    u8 palette = parent->basePalette;
+    u8 value = sBaloreIntroFlashPalettes[BaloreIntroPart_FlashStep(entity->timer)];
+    u8 slot = palette - 10;
+    u8 *slots = gEwramData->gameState.sharedObjPaletteVariants;
+
+    if (slots[slot] != value)
+    {
+        slots[slot] = value;
+        ObjPalette_LoadRange((u8 *)gEwramData->gameState.sharedObjPaletteSources[slot], value, 1, palette);
+    }
+}
+
 /**
  * @brief B60EC | Boss part next to BaloreIntroPiece_Update: appear with the
  * parent graphics, flash its palette slot (sBaloreIntroFlashPalettes) while counting down,
@@ -1979,7 +2000,8 @@ void BaloreIntroPart_Update(struct EwramData_EntityData *entity)
         if (entity->timer != 0)
         {
             entity->timer--;
-            goto cycle;
+            BaloreIntroPart_CyclePalette(entity, parent);
+            break;
         }
         Anim_StartIndexed(entity, 4, 2, 0);
         entity->state = BALORE_INTRO_PART_STATE_FLASH;
@@ -1989,21 +2011,8 @@ void BaloreIntroPart_Update(struct EwramData_EntityData *entity)
     case BALORE_INTRO_PART_STATE_FLASH:
         if (entity->timer != 0)
         {
-            if (--entity->timer <= 0x20)
-                break;
-        cycle:
-            {
-                u8 palette = parent->basePalette;
-                u8 value = sBaloreIntroFlashPalettes[(entity->timer >> 1) & 3];
-                u8 slot = palette - 10;
-                u8 *slots = gEwramData->gameState.sharedObjPaletteVariants;
-
-                if (slots[slot] != value)
-                {
-                    slots[slot] = value;
-                    ObjPalette_LoadRange((u8 *)gEwramData->gameState.sharedObjPaletteSources[slot], value, 1, palette);
-                }
-            }
+            if (--entity->timer > 0x20)
+                BaloreIntroPart_CyclePalette(entity, parent);
             break;
         }
         Anim_StartIndexed(entity, 0xE, 2, 1);

@@ -409,6 +409,20 @@ void EnemyGolemCreate(struct EwramData_EntityData *entity)
     else \
         (entity)->velX.whole = -0x100000 / ((entity)->timer * 2);
 
+/* Vertical speed at the start of a hop; it also keeps the golem on the floor. */
+static inline void Golem_StartHop(struct EwramData_EntityData *entity)
+{
+    entity->velY.whole = Q16(1);
+    entity->accelY.whole = 0x2800;
+}
+
+/* Is there a solid tile dx pixels from the golem? */
+static inline s32 Golem_IsBlocked(struct EwramData_EntityData *entity, struct BgLayerState *bg, s32 dx)
+{
+    return Tile_Classify(bg->xPos.part16.integer + entity->posX.part16.integer + dx,
+        bg->yPos.part16.integer + entity->posY.part16.integer);
+}
+
 /* Wait on the ground, then attack when the player is close or hop on (turning at walls). */
 #define GOLEM_WAIT(NEXT, ANIM, TURN_STATE, TURN_ANIM) \
     if (entity->timer >= (s8)landTimes[entity->ext.golem.variant] - 10 && !(entity->timer & 3)) \
@@ -434,18 +448,18 @@ void EnemyGolemCreate(struct EwramData_EntityData *entity)
     Golem_FaceTarget(entity); \
     GOLEM_HOP_SPEED(entity) \
     dx = entity->flipX ? 0x20 : -0x20; \
-    if (Abs((s16)Target_GetPixelX(entity) - (s16)entity->posX.part16.integer) > 0x17 \
-        && !Tile_Classify(bg->xPos.part16.integer + entity->posX.part16.integer + dx, \
-            bg->yPos.part16.integer + entity->posY.part16.integer)) \
-        goto hop; \
-    dx = entity->flipX ? -0x20 : 0x20; \
-    if (Tile_Classify(bg->xPos.part16.integer + entity->posX.part16.integer + dx, \
-            bg->yPos.part16.integer + entity->posY.part16.integer)) \
-        goto hop; \
-    entity->velX.whole = -entity->velX.whole; \
-    entity->subState = TURN_STATE; \
-    entity->ext.joint.pose = TURN_ANIM; \
-    goto hop;
+    if (Abs((s16)Target_GetPixelX(entity) - (s16)entity->posX.part16.integer) <= 0x17 || Golem_IsBlocked(entity, bg, dx)) \
+    { \
+        dx = entity->flipX ? -0x20 : 0x20; \
+        if (!Golem_IsBlocked(entity, bg, dx)) \
+        { \
+            entity->velX.whole = -entity->velX.whole; \
+            entity->subState = TURN_STATE; \
+            entity->ext.joint.pose = TURN_ANIM; \
+        } \
+    } \
+    Golem_StartHop(entity); \
+    break;
 
 #define GOLEM_LAND(TIMES) \
     Golem_UpdateAllParts(entity); \
@@ -629,7 +643,8 @@ void Golem_UpdateMovement(struct EwramData_EntityData *entity)
         entity->subState = GOLEM_MOVEMENT_LAND_RIGHT;
         entity->ext.joint.pose = GOLEM_POSE_STAND_RIGHT;
         GOLEM_HOP_SPEED(entity)
-        goto hop;
+        Golem_StartHop(entity);
+        break;
     case GOLEM_MOVEMENT_IDLE:
         Golem_FaceTarget(entity);
         entity->velX.whole = 0;
@@ -643,9 +658,7 @@ void Golem_UpdateMovement(struct EwramData_EntityData *entity)
             entity->timer = hopTimes[entity->ext.golem.variant];
             entity->ext.joint.pose = GOLEM_POSE_STAND_RIGHT;
             GOLEM_HOP_SPEED(entity)
-        hop:
-            entity->velY.whole = Q16(1);
-            entity->accelY.whole = 0x2800;
+            Golem_StartHop(entity);
             break;
         }
         if (RandomNumberGenerator() % 60 != 0)

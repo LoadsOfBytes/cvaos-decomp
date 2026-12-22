@@ -2897,14 +2897,9 @@ enum {
     GRAHAM_SWEEP_STATE_FADE_WAIT = 3,
 };
 
-/**
- * @brief Unreferenced defeat effect next to GrahamBreakupFragment_Update: a
- * timed sine-shaped sweep that emits falling BossDefeatParticle_Update
- * particles.
- */
-void BossDefeat_EmitSweepParticlesUnused(struct EwramData_EntityData *entity)
+/* Run the sweep states. Returns 0 when the entity has been deleted. */
+static inline s32 BossDefeat_UpdateSweep(struct EwramData_EntityData *entity)
 {
-    s32 timer;
     switch (entity->state)
     {
     case GRAHAM_SWEEP_STATE_INIT:
@@ -2912,12 +2907,14 @@ void BossDefeat_EmitSweepParticlesUnused(struct EwramData_EntityData *entity)
         entity->accelX.whole = Q16(2);
         entity->state++;
     case GRAHAM_SWEEP_STATE_DELAY:
-        timer = entity->timer;
-        if (timer != 0)
-            goto tick;
+        if (entity->timer != 0)
+        {
+            entity->timer--;
+            return 1;
+        }
         entity->timer = 64;
         entity->state++;
-        break;
+        return 1;
     case GRAHAM_SWEEP_STATE_SPAWN_PARTICLES:
         if (entity->timer != 0)
         {
@@ -2947,9 +2944,8 @@ void BossDefeat_EmitSweepParticlesUnused(struct EwramData_EntityData *entity)
                 }
             }
             entity->accelX.whole -= 0x600;
-            timer = entity->timer;
-            entity->timer = timer - 1;
-            break;
+            entity->timer--;
+            return 1;
         }
         else
         {
@@ -2961,19 +2957,29 @@ void BossDefeat_EmitSweepParticlesUnused(struct EwramData_EntityData *entity)
             entity->timer = 64;
             entity->state++;
         }
-        break;
+        return 1;
     case GRAHAM_SWEEP_STATE_FADE_WAIT:
-        timer = entity->timer;
-        if (timer != 0)
+        if (entity->timer != 0)
         {
-        tick:
-            entity->timer = timer - 1;
-            break;
+            entity->timer--;
+            return 1;
         }
         BossDefeat_RestoreEffectTiles();
         EntityDelete(entity);
-        return;
+        return 0;
     }
+    return 1;
+}
+
+/**
+ * @brief Unreferenced defeat effect next to GrahamBreakupFragment_Update: a
+ * timed sine-shaped sweep that emits falling BossDefeatParticle_Update
+ * particles.
+ */
+void BossDefeat_EmitSweepParticlesUnused(struct EwramData_EntityData *entity)
+{
+    if (!BossDefeat_UpdateSweep(entity))
+        return;
     if (!entity->roomActive)
         BossDefeat_RestoreEffectTiles();
 }

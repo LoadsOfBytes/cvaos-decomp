@@ -1345,13 +1345,8 @@ static inline s32 FixedToInt(s32 v)
     return (v < 0) ? -(-v >> 16) : (v >> 16);
 }
 
-/**
- * @brief Grow and rotate an affine reward effect at room point (256,128). After
- * the countdown spawn the enemy-definition soul pickup and call
- * BossRecoveryPickup_Spawn, then shrink and release the affine slot; emit
- * debris.
- */
-void DeathRewardEffect_Update(struct EwramData_EntityData *entity)
+/* Run the reward states. Returns 0 when the entity has been deleted. */
+static inline s32 DeathRewardEffect_UpdateState(struct EwramData_EntityData *entity)
 {
     struct EwramData *ewUnused = gEwramData; /* address loaded before the switch */
     u16 slot;
@@ -1364,11 +1359,14 @@ void DeathRewardEffect_Update(struct EwramData_EntityData *entity)
         if (!Entity_LoadGraphics(entity, (void *)sDeathGfx, (void *)sDeathPalette, 3, (void *)sDeathSpriteSheet))
         {
             EntityDelete(entity);
-            return;
+            return 0;
         }
         slot = ObjAffine_Alloc(1);
         if ((s16)slot < 0)
-            goto delete;
+        {
+            EntityDelete(entity);
+            return 0;
+        }
         camera = &gEwramData->bgInfo[1];
         entity->posX.part16.integer = 0x100 - camera->xPos.part16.integer;
         entity->posY.part16.integer = 0x80 - camera->yPos.part16.integer;
@@ -1383,7 +1381,7 @@ void DeathRewardEffect_Update(struct EwramData_EntityData *entity)
         if (entity->ext.deathReward.scale <= 0xFFFF)
         {
             entity->ext.deathReward.scale += 0x400;
-            break;
+            return 1;
         }
         entity->timer = 0x60;
         entity->state = DEATH_REWARD_STATE_HOLD;
@@ -1391,23 +1389,35 @@ void DeathRewardEffect_Update(struct EwramData_EntityData *entity)
         if (entity->timer != 0)
         {
             entity->timer--;
-            break;
+            return 1;
         }
         SoulPickup_SpawnFromEnemyDefinition((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer, ENEMY_ID_DEATH, 1);
         BossRecoveryPickup_SpawnWide((s16)entity->posX.part16.integer, 0x20, 1, 0x60, 1);
         entity->state = DEATH_REWARD_STATE_SHRINK;
-        break;
+        return 1;
     case DEATH_REWARD_STATE_SHRINK:
         if (entity->ext.deathReward.scale > 0)
         {
             entity->ext.deathReward.scale -= 0x400;
-            break;
+            return 1;
         }
         ObjAffine_Free(entity->affineIndex);
-    delete:
         EntityDelete(entity);
-        return;
+        return 0;
     }
+    return 1;
+}
+
+/**
+ * @brief Grow and rotate an affine reward effect at room point (256,128). After
+ * the countdown spawn the enemy-definition soul pickup and call
+ * BossRecoveryPickup_Spawn, then shrink and release the affine slot; emit
+ * debris.
+ */
+void DeathRewardEffect_Update(struct EwramData_EntityData *entity)
+{
+    if (!DeathRewardEffect_UpdateState(entity))
+        return;
     if (++entity->ext.deathReward.counter & 1)
     {
         u16 angle = RandomNumberGenerator();

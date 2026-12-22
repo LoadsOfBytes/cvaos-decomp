@@ -166,6 +166,12 @@ void TextWindow_Begin(s32 textId)
     ram->gameState.textCharacterDelay = 1;
 }
 
+/* Has the script not stopped yet? */
+static inline s32 TextIsRunning(s32 running)
+{
+    return running != 0;
+}
+
 /* Run the text commands until a character or a stop marker. */
 static inline s32 ScanText(u8 *commands, s32 offset)
 {
@@ -173,8 +179,7 @@ static inline s32 ScanText(u8 *commands, s32 offset)
     void (*reset)(void) = Text12_ClearRegion;
     void (*advance)(void) = Text12_Newline;
     s32 (*scan)(u16) = Text12_PutChar;
-    goto test;
-    do
+    while (TextIsRunning(running))
     {
         switch (scan(commands[offset]) & 0xFF)
         {
@@ -207,8 +212,7 @@ static inline s32 ScanText(u8 *commands, s32 offset)
             offset++;
             break;
         }
-    test:;
-    } while (running);
+    }
     return offset;
 }
 

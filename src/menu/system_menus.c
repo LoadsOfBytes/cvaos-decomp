@@ -458,14 +458,20 @@ s32 ButtonConfigMenu_Update(struct EwramData_EntityData *page)
         used = 0;
         i = 0;
         choices = page->ext.buttonConfigPage.choices;
-        do
+        for (; i <= 3; i++)
         {
             settings->buttons[i] = sButtonConfigButtons[choices[i]];
             if (settings->buttons[i] & used)
-                goto error;
+            {
+                PlaySong(SE_MENU_DENIED);
+                MenuText_ClearAndPrint(0x353);
+                page->ext.buttonConfigPage.error = 1;
+                ret = 0;
+                break;
+            }
             PlaySong(SE_MENU_BACK);
             used |= settings->buttons[i];
-        } while (++i <= 3);
+        }
         if (ret)
         {
             page->ext.buttonConfigPage.active = 0;
@@ -499,28 +505,17 @@ s32 ButtonConfigMenu_Update(struct EwramData_EntityData *page)
     }
     else
     {
-        if (0)
+        s32 f = new & 4;
+        choices = page->ext.buttonConfigPage.choices;
+        if (f)
         {
-        error:
-            PlaySong(SE_MENU_DENIED);
-            MenuText_ClearAndPrint(0x353);
-            page->ext.buttonConfigPage.error = 1;
-            ret = 0;
-        }
-        else
-        {
-            s32 f = new & 4;
-            choices = page->ext.buttonConfigPage.choices;
-            if (f)
-            {
-                u8 *c;
+            u8 *c;
 
-                PlaySong(SE_MENU_CONFIRM);
-                i = 0;
-                c = choices;
-                for (; i <= 3; i++)
-                    c[i] = sButtonConfigDefaultChoices[i];
-            }
+            PlaySong(SE_MENU_CONFIRM);
+            i = 0;
+            c = choices;
+            for (; i <= 3; i++)
+                c[i] = sButtonConfigDefaultChoices[i];
         }
     }
     page->ext.buttonConfigPage.selection &= 3;

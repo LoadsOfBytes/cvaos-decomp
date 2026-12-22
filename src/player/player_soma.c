@@ -289,6 +289,7 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
     s32 i;
     u32 flagsA, flagsB, flagsC, flagsD, flagsE;
     struct EwramData_EntityData *object;
+    s32 keepAttack;
 
     gIwramData.objectFloorContact = 0;
     x = GetEntityRoomXPositionInteger(entity);
@@ -561,57 +562,54 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
             }
         }
     }
-    /* The goto layout reproduces the original block order: the
-       "no floor" exit sits between the two arms of the landing flag update. */
-    if (c == 0 && left == 0 && right == 0)
-        goto noFloor;
+    if (c != 0 || left != 0 || right != 0)
     {
-        s32 sc = c;
+        s32 floor = c;
 
-        if (!CanLand(entity, sc))
+        if (!CanLand(entity, floor))
             return;
-        if (!IsLanding(entity, sc))
+        if (!IsLanding(entity, floor))
             return;
         FLAGS(entity) |= PLAYER_ACTION_ON_GROUND;
         entity->ext.player.airTime = 0;
-        if (Weapon_KeepsAttackOnLanding() == 0)
-            goto plainLanding;
-        FLAGS(entity) &= ~(PLAYER_ACTION_ANY_AIR | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_BLUE_SOUL
-            | PLAYER_ACTION_ANIM_FINISHED);
-        goto landed;
-    noFloor:
+        keepAttack = Weapon_KeepsAttackOnLanding();
+        if (keepAttack)
+            FLAGS(entity) &= ~(PLAYER_ACTION_ANY_AIR | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_BLUE_SOUL
+                | PLAYER_ACTION_ANIM_FINISHED);
+    }
+    else
+    {
         FLAGS(entity) &= ~PLAYER_ACTION_ON_GROUND;
         return;
-    plainLanding:
+    }
+    if (!keepAttack)
         FLAGS(entity) &= ~(PLAYER_ACTION_ANY_AIR | PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_ANIM_FINISHED);
-    landed:
-        entity->timer = 0;
+    entity->timer = 0;
+    PlaySong(0xBB);
+    entity->posY.part16.fraction = 0;
+    if ((gEwramData->playerState.actionLockFlags & ACTION_LOCK_LANDING) || (gEwramData->playerStatus.statusEffects & STATUS_EFFECT_PETRIFY))
+    {
+        entity->velY.whole = 0;
+        entity->accelY.whole = 0;
+        return;
+    }
+    if (entity->velY.whole > Q16(6.25) || (FLAGS(entity) & PLAYER_ACTION_HURT))
+    {
+        FLAGS(entity) |= PLAYER_ACTION_HEAVY_LANDING;
+        if (Weapon_KeepsAttackOnLanding() != 0)
+            FLAGS(entity) &= ~PLAYER_ACTION_ANY_ATTACK;
         PlaySong(0xBB);
-        entity->posY.part16.fraction = 0;
-        if ((gEwramData->playerState.actionLockFlags & ACTION_LOCK_LANDING) || (gEwramData->playerStatus.statusEffects & STATUS_EFFECT_PETRIFY))
-        {
-            entity->velY.whole = 0;
-            entity->accelY.whole = 0;
-            return;
-        }
-        if (entity->velY.whole > Q16(6.25) || (FLAGS(entity) & PLAYER_ACTION_HURT))
-        {
-            FLAGS(entity) |= PLAYER_ACTION_HEAVY_LANDING;
-            if (Weapon_KeepsAttackOnLanding() != 0)
-                FLAGS(entity) &= ~PLAYER_ACTION_ANY_ATTACK;
-            PlaySong(0xBB);
-            SetPlayerAnimBox(entity, 0x13, sSomaCrouchBodyBoxes, 0);
-            entity->state = PLAYER_STATE_HEAVY_LANDING;
-        }
-        else if (!(FLAGS(entity) & PLAYER_ACTION_WEAPON_ATTACK) || Weapon_KeepsAttackOnLanding() == 0)
-        {
-            if (!(gEwramData->inputData.playerHeldInput & KEY_ALL_DIRECTIONS)
-                && !((gEwramData->playerStatus.jumpButton | gEwramData->playerStatus.attackButton | gEwramData->playerStatus.abilityButton | gEwramData->playerStatus.guardianButton) & gEwramData->inputData.playerNewInput))
-                SetPlayerBox(entity, 0xD, sSomaAirborneBodyBox);
-            if (gEwramData->inputData.playerHeldInput & (KEY_LEFT | KEY_RIGHT))
-                SetPlayerAnimBox(entity, 1, sSomaStandingBodyBox, 1);
-            entity->state = PLAYER_STATE_NORMAL;
-        }
+        SetPlayerAnimBox(entity, 0x13, sSomaCrouchBodyBoxes, 0);
+        entity->state = PLAYER_STATE_HEAVY_LANDING;
+    }
+    else if (!(FLAGS(entity) & PLAYER_ACTION_WEAPON_ATTACK) || Weapon_KeepsAttackOnLanding() == 0)
+    {
+        if (!(gEwramData->inputData.playerHeldInput & KEY_ALL_DIRECTIONS)
+            && !((gEwramData->playerStatus.jumpButton | gEwramData->playerStatus.attackButton | gEwramData->playerStatus.abilityButton | gEwramData->playerStatus.guardianButton) & gEwramData->inputData.playerNewInput))
+            SetPlayerBox(entity, 0xD, sSomaAirborneBodyBox);
+        if (gEwramData->inputData.playerHeldInput & (KEY_LEFT | KEY_RIGHT))
+            SetPlayerAnimBox(entity, 1, sSomaStandingBodyBox, 1);
+        entity->state = PLAYER_STATE_NORMAL;
     }
     entity->velY.whole = 0;
     entity->accelY.whole = 0;
@@ -637,54 +635,45 @@ void Soma_ResolveBatExitCollision(struct EwramData_EntityData *entity)
     u16 x = GetEntityRoomXPositionInteger(entity);
     u16 y = GetEntityRoomYPositionInteger(entity);
     s16 c;
+    s16 d;
     s32 i;
     s8 *offsets;
     s32 count;
-    u16 probe;
-    s32 r;
+    s16 probe;
     u32 flags;
 
-    s16 d;
-
     c = FloorProbe(X, Y + 7, 0);
-    if ((s16)c != 0)
+    if (c != 0)
     {
-        r = c + 7;
-        r <<= 16;
-        goto adjust;
-    found:
-        r = d << 16;
-    adjust:
-        entity->posY.whole += r;
+        entity->posY.whole += (c + 7) << 16;
         entity->velY.whole = 0;
         y = GetEntityRoomYPositionInteger(entity);
-        goto walls;
-    zero_left:
-        entity->accelX.whole = 0;
-        entity->velX.whole = 0;
-        goto hit_left;
-    zero_right:
-        entity->accelX.whole = 0;
-        entity->velX.whole = 0;
-        goto hit_right;
     }
-    for (i = 15; i <= 31; i += 16)
+    else
     {
-        s32 top = Y;
+        for (i = 15; i <= 31; i += 16)
+        {
+            s32 top = Y;
 
-        d = CeilingCorrection(X, top - i);
-
-        if (d != 0)
-            goto found;
+            d = CeilingCorrection(X, top - i);
+            if (d != 0)
+            {
+                entity->posY.whole += d << 16;
+                entity->velY.whole = 0;
+                y = GetEntityRoomYPositionInteger(entity);
+                break;
+            }
+        }
     }
 
-walls:
     probe = 0;
     offsets = (s8 *)sSomaOffsets;
     count = offsets[0];
     for (i = 0; i < count; i++)
     {
-        s16 d = WallLeftCorrection(AddOffset(X, -8), AddOffset(Y, offsets[i + 1]));
+        s32 wallX = X - 8;
+        s32 offset = offsets[i + 1];
+        s16 d = WallLeftCorrection(wallX, AddOffset(Y, offset));
 
         probe = d;
         if (d != 0)
@@ -692,11 +681,15 @@ walls:
             entity->posX.whole += d << 16;
             flags = FLAGS(entity);
             if (flags & PLAYER_ACTION_HURT)
-                goto zero_left;
+            {
+                entity->accelX.whole = 0;
+                entity->velX.whole = 0;
+                FLAGS(entity) = flags | PLAYER_ACTION_TOUCHING_WALL;
+                break;
+            }
             entity->velX.whole = -entity->velX.whole;
             entity->velX.whole /= 4;
             entity->accelX.whole = -entity->accelX.whole;
-        hit_left:
             FLAGS(entity) = flags | PLAYER_ACTION_TOUCHING_WALL;
             break;
         }
@@ -705,18 +698,24 @@ walls:
     {
         for (i = 0; i < count; i++)
         {
-            s16 d = WallRightCorrection(AddOffset(X, 8), AddOffset(Y, offsets[i + 1]));
+            s32 wallX = X + 8;
+            s32 offset = offsets[i + 1];
+            s16 d = WallRightCorrection(wallX, AddOffset(Y, offset));
 
             if (d != 0)
             {
                 entity->posX.whole += d << 16;
                 flags = FLAGS(entity);
                 if (flags & PLAYER_ACTION_HURT)
-                    goto zero_right;
+                {
+                    entity->accelX.whole = 0;
+                    entity->velX.whole = 0;
+                    FLAGS(entity) = flags | PLAYER_ACTION_TOUCHING_WALL;
+                    break;
+                }
                 entity->velX.whole = -entity->velX.whole;
                 entity->velX.whole /= 4;
                 entity->accelX.whole = -entity->accelX.whole;
-            hit_right:
                 FLAGS(entity) = flags | PLAYER_ACTION_TOUCHING_WALL;
                 break;
             }

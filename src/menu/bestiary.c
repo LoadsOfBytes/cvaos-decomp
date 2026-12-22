@@ -102,6 +102,12 @@ s32 BestiaryMenu_MoveCursor(struct EwramData_EntityData *page, s32 input)
     return moved;
 }
 
+/* Steps of BestiaryMenu_UpdateDetailScreen. */
+enum {
+    BESTIARY_DETAIL_LOAD = 0,
+    BESTIARY_DETAIL_DRAW = 1,
+};
+
 /**
  * @brief 4C968 | Update of the bestiary detail screen for entity: state 0 loads
  * the language dependent graphics, clears the map, draws the header rows and
@@ -115,37 +121,37 @@ void BestiaryMenu_UpdateDetailScreen(struct EwramData_EntityData *entity)
 
     switch (entity->stage)
     {
-        case 0:
-            switch (gEwramData->gameState.language)
-            {
-                case 2:
-                    set = sLocalizedWindowGfxLanguage2;
-                    break;
-                case 3:
-                    set = sLocalizedWindowGfxLanguage3;
-                    break;
-                default:
-                    set = sLocalizedWindowGfx;
-                    break;
-            }
-            Gfx_CopyResource(set, VRAM_BASE + 0xA000, 0);
-            BgMap_Setup(1, &sBestiaryDetailBgMap, 0, 0);
-            HudMap_ClearAll();
-            HudMap_WriteTilesWide(0x12, 8, 0x1320, 10);
-            HudMap_WriteTilesWide(0x12, 9, 0x1330, 10);
-            Text_SetForegroundColor(1);
-            entity->subState = BESTIARY_PAGE_FADE_IN_DETAIL;
-            entity->stage++;
-        case 1:
-            BestiaryMenu_ReleaseResources();
-            BestiaryMenu_SpawnEnemyPreview(entity);
-            BestiaryMenu_DrawEntry(entity);
-            if (entity->subState != BESTIARY_PAGE_FADE_IN_DETAIL)
-            {
-                entity->subState = BESTIARY_PAGE_DETAIL;
-                entity->timer = 1;
-            }
+    case BESTIARY_DETAIL_LOAD:
+        switch (gEwramData->gameState.language)
+        {
+        case 2:
+            set = sLocalizedWindowGfxLanguage2;
             break;
+        case 3:
+            set = sLocalizedWindowGfxLanguage3;
+            break;
+        default:
+            set = sLocalizedWindowGfx;
+            break;
+        }
+        Gfx_CopyResource(set, VRAM_BASE + 0xA000, 0);
+        BgMap_Setup(1, &sBestiaryDetailBgMap, 0, 0);
+        HudMap_ClearAll();
+        HudMap_WriteTilesWide(0x12, 8, 0x1320, 10);
+        HudMap_WriteTilesWide(0x12, 9, 0x1330, 10);
+        Text_SetForegroundColor(1);
+        entity->subState = BESTIARY_PAGE_FADE_IN_DETAIL;
+        entity->stage++;
+    case BESTIARY_DETAIL_DRAW:
+        BestiaryMenu_ReleaseResources();
+        BestiaryMenu_SpawnEnemyPreview(entity);
+        BestiaryMenu_DrawEntry(entity);
+        if (entity->subState != BESTIARY_PAGE_FADE_IN_DETAIL)
+        {
+            entity->subState = BESTIARY_PAGE_DETAIL;
+            entity->timer = 1;
+        }
+        break;
     }
 }
 
@@ -351,7 +357,10 @@ s32 MenuText_Measure(s32 text, s32 mode)
         {
             c = p[i++];
             v = (u8)c & 0xFF00;
-            if (v == 0xF000) v = c & 0xFF; else v = -1;
+            if (v == 0xF000)
+                v = c & 0xFF;
+            else
+                v = -1;
         } while (v == -1);
         return i - 1;
     }
@@ -651,6 +660,12 @@ static inline s32 IsSeen(s32 id)
     return result;
 }
 
+/* Steps of BestiaryMenu_DrawList. */
+enum {
+    BESTIARY_LIST_NAMES = 0,
+    BESTIARY_LIST_NUMBERS = 1,
+};
+
 /**
  * @brief Draw the enemy list: up to ten entries starting at the page of the
  * cursor (name, number), blank rows, the page counter and the header;
@@ -682,7 +697,7 @@ void BestiaryMenu_DrawList(struct EwramData_EntityData *page)
     z = 0;
     switch (page->stage)
     {
-    case 0:
+    case BESTIARY_LIST_NAMES:
         i = 0;
         y = 5;
 
@@ -702,7 +717,7 @@ void BestiaryMenu_DrawList(struct EwramData_EntityData *page)
             } while (--k != 0);
         }
         page->stage++;
-    case 1:
+    case BESTIARY_LIST_NUMBERS:
         i = 0;
         y = 5;
         j = 0;

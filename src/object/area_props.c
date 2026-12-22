@@ -223,36 +223,36 @@ void LegionWalkingCorpseUpdate(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case WALKING_CORPSE_STATE_CORPSE:
-            LegionWalkingCorpse_UpdateState(entity);
+    case WALKING_CORPSE_STATE_CORPSE:
+        LegionWalkingCorpse_UpdateState(entity);
+        break;
+    case WALKING_CORPSE_STATE_SPAWNER:
+        if (entity->timer++ < 0x78)
             break;
-        case WALKING_CORPSE_STATE_SPAWNER:
-            if (entity->timer++ < 0x78)
-                break;
-            entity->timer = 0;
-            if (RandomNumberGenerator() % 2)
-                break;
-            if ((s32)entity->ext.legionWalkingCorpseSpawner.childCount > 9)
-                break;
-            child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EntityUpdateNothing);
-            if (child == NULL)
-                break;
-            entity->ext.legionWalkingCorpseSpawner.childCount++;
-            points = sLegionWalkingCorpsePoints[entity->spawnParam0];
-            pointIndex = sLegionWalkingCorpsePointCounts[entity->spawnParam0];
-            pointIndex = RandomNumberGenerator() % pointIndex;
-            child->posX.whole = points[pointIndex].x - bg->xPos.whole;
-            child->posY.whole = points[pointIndex].y - bg->yPos.whole;
-            child->scrollWithBg = 1;
-            child->spawnIndex = 0;
-            child->enemyId = entity->enemyId;
-            child->spawnParam1 = 0;
-            child->spawnParam0 = entity->spawnParam0;
-            child->drawFunc = Sprite_DrawEntity;
-            child->updateFunc = entity->updateFunc;
-            LegionWalkingCorpseCreate(child);
-            child->ext.legionWalkingCorpse.spawner = entity;
+        entity->timer = 0;
+        if (RandomNumberGenerator() % 2)
             break;
+        if ((s32)entity->ext.legionWalkingCorpseSpawner.childCount > 9)
+            break;
+        child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EntityUpdateNothing);
+        if (child == NULL)
+            break;
+        entity->ext.legionWalkingCorpseSpawner.childCount++;
+        points = sLegionWalkingCorpsePoints[entity->spawnParam0];
+        pointIndex = sLegionWalkingCorpsePointCounts[entity->spawnParam0];
+        pointIndex = RandomNumberGenerator() % pointIndex;
+        child->posX.whole = points[pointIndex].x - bg->xPos.whole;
+        child->posY.whole = points[pointIndex].y - bg->yPos.whole;
+        child->scrollWithBg = 1;
+        child->spawnIndex = 0;
+        child->enemyId = entity->enemyId;
+        child->spawnParam1 = 0;
+        child->spawnParam0 = entity->spawnParam0;
+        child->drawFunc = Sprite_DrawEntity;
+        child->updateFunc = entity->updateFunc;
+        LegionWalkingCorpseCreate(child);
+        child->ext.legionWalkingCorpse.spawner = entity;
+        break;
     }
 }
 
@@ -320,60 +320,60 @@ void LegionWalkingCorpse_UpdateState(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-        case WALKING_CORPSE_EMERGE:
-            if (!entity->animDone)
-                break;
-            entity->subState = WALKING_CORPSE_WALK;
-            Anim_Start(entity, (struct AnimScript *)sLegionWalkingCorpseAnimScript1, 0, 1);
-            entity->velX.whole = Q16(0.25);
+    case WALKING_CORPSE_EMERGE:
+        if (!entity->animDone)
+            break;
+        entity->subState = WALKING_CORPSE_WALK;
+        Anim_Start(entity, (struct AnimScript *)sLegionWalkingCorpseAnimScript1, 0, 1);
+        entity->velX.whole = Q16(0.25);
+        entity->velY.whole = Q16(4);
+        entity->spriteLayer--;
+        break;
+    case WALKING_CORPSE_WALK:
+        entity->velX.whole = Q16(0.25);
+        EntityMoveX(entity);
+        entity->velX.whole = 0;
+        if (entity->spawnParam0 != 2)
+        {
             entity->velY.whole = Q16(4);
-            entity->spriteLayer--;
-            break;
-        case WALKING_CORPSE_WALK:
-            entity->velX.whole = Q16(0.25);
-            EntityMoveX(entity);
-            entity->velX.whole = 0;
-            if (entity->spawnParam0 != 2)
+            Entity_MoveWithCollisionDefault(entity, 0x40000, -0x200000);
+        }
+        else if (entity->posX.whole + bg->xPos.whole <= 0xD00000)
+        {
+            entity->velY.whole = Q16(4);
+            Entity_MoveWithCollisionDefault(entity, 0x40000, -0x200000);
+        }
+        Enemy_UpdateHitFlash(entity);
+        switch (entity->spawnParam0)
+        {
+        case 0:
+        case 1:
+            if (entity->posX.whole + bg->xPos.whole > 0x40FFFFF)
             {
-                entity->velY.whole = Q16(4);
-                Entity_MoveWithCollisionDefault(entity, 0x40000, -0x200000);
-            }
-            else if (entity->posX.whole + bg->xPos.whole <= 0xD00000)
-            {
-                entity->velY.whole = Q16(4);
-                Entity_MoveWithCollisionDefault(entity, 0x40000, -0x200000);
-            }
-            Enemy_UpdateHitFlash(entity);
-            switch (entity->spawnParam0)
-            {
-                case 0:
-                case 1:
-                    if (entity->posX.whole + bg->xPos.whole > 0x40FFFFF)
-                    {
-                        entity->subState = WALKING_CORPSE_DYING;
-                        entity->timer = 1;
-                    }
-                    break;
-                case 2:
-                case 3:
-                    if (entity->posX.whole + bg->xPos.whole > 0xFFFFFF)
-                    {
-                        entity->subState = WALKING_CORPSE_DYING;
-                        entity->timer = 1;
-                    }
-                    break;
+                entity->subState = WALKING_CORPSE_DYING;
+                entity->timer = 1;
             }
             break;
-        case WALKING_CORPSE_DYING:
-            if ((entity->timer & 3) == 0)
-                Effect_SpawnRandom(entity->posX.whole, entity->posY.whole - 0x60000, 0x100000, 0xC0000, entity->spriteLayer - 1);
-            entity->hidden = Entity_GetVisibilityPattern(entity->timer);
-            if ((s8)--entity->timer > 0)
-                break;
-            entity->deleteRequested = 1;
-            if (spawner != NULL && spawner->updateFunc != NULL && spawner->ext.legionWalkingCorpseSpawner.childCount != 0)
-                spawner->ext.legionWalkingCorpseSpawner.childCount--;
-            return;
+        case 2:
+        case 3:
+            if (entity->posX.whole + bg->xPos.whole > 0xFFFFFF)
+            {
+                entity->subState = WALKING_CORPSE_DYING;
+                entity->timer = 1;
+            }
+            break;
+        }
+        break;
+    case WALKING_CORPSE_DYING:
+        if ((entity->timer & 3) == 0)
+            Effect_SpawnRandom(entity->posX.whole, entity->posY.whole - 0x60000, 0x100000, 0xC0000, entity->spriteLayer - 1);
+        entity->hidden = Entity_GetVisibilityPattern(entity->timer);
+        if ((s8)--entity->timer > 0)
+            break;
+        entity->deleteRequested = 1;
+        if (spawner != NULL && spawner->updateFunc != NULL && spawner->ext.legionWalkingCorpseSpawner.childCount != 0)
+            spawner->ext.legionWalkingCorpseSpawner.childCount--;
+        return;
     }
     Anim_Update(entity);
     if (entity->subState == WALKING_CORPSE_WALK)
@@ -550,6 +550,14 @@ void PopUpTrapSmallCreate(struct EwramData_EntityData *entity)
     entity->state = 0;
 }
 
+/* Steps of PopUpTrapSmall_UpdateState. */
+enum {
+    AREA_PROPS_TRAP_HIDDEN = 0,
+    AREA_PROPS_TRAP_GROW = 1,
+    AREA_PROPS_TRAP_ACTIVE = 2,
+    AREA_PROPS_TRAP_SHRINK = 3,
+};
+
 /**
  * @brief 58094 | Object 0x28, state 0: once the parent (owner) counted
  * 0x78 frames in clock28, appear and grow (affine scale in velX) from
@@ -564,47 +572,47 @@ void PopUpTrapSmall_UpdateState(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-        case 0:
-            if (controller->ext.popUpTrap.clock28 < 0x78)
-                break;
-            controller->ext.popUpTrap.clock28 = zero;
+    case AREA_PROPS_TRAP_HIDDEN:
+        if (controller->ext.popUpTrap.clock28 < 0x78)
+            break;
+        controller->ext.popUpTrap.clock28 = zero;
+        entity->subState++;
+        entity->hidden = 0;
+        entity->velX.whole = Q16(0.75);
+        break;
+    case AREA_PROPS_TRAP_GROW:
+        if (entity->velX.whole < Q16(1))
+        {
+            entity->velX.whole += 0x800;
+        }
+        else
+        {
+            entity->velX.whole = Q16(1);
             entity->subState++;
-            entity->hidden = 0;
-            entity->velX.whole = Q16(0.75);
+            entity->timer = 0x1E;
+            HitBox_SetAttack(entity, &hitBox);
+            entity->hit.flags &= ~HIT_NO_ATTACK;
+        }
+        ObjAffine_SetBiased(0, entity->velX.whole, entity->velX.whole, entity->flipX, entity->flipY, entity->affineIndex);
+        break;
+    case AREA_PROPS_TRAP_ACTIVE:
+        if (entity->timer-- > 1)
             break;
-        case 1:
-            if (entity->velX.whole < Q16(1))
-            {
-                entity->velX.whole += 0x800;
-            }
-            else
-            {
-                entity->velX.whole = Q16(1);
-                entity->subState++;
-                entity->timer = 0x1E;
-                HitBox_SetAttack(entity, &hitBox);
-                entity->hit.flags &= ~HIT_NO_ATTACK;
-            }
-            ObjAffine_SetBiased(0, entity->velX.whole, entity->velX.whole, entity->flipX, entity->flipY, entity->affineIndex);
-            break;
-        case 2:
-            if (entity->timer-- > 1)
-                break;
-            entity->subState++;
-            entity->hit.flags |= HIT_NO_ATTACK;
-            break;
-        case 3:
-            if (entity->velX.whole > Q16(0.75))
-            {
-                entity->velX.whole -= 0x800;
-            }
-            else
-            {
-                entity->subState = zero;
-                entity->hidden = 1;
-            }
-            ObjAffine_SetBiased(0, entity->velX.whole, entity->velX.whole, entity->flipX, entity->flipY, entity->affineIndex);
-            break;
+        entity->subState++;
+        entity->hit.flags |= HIT_NO_ATTACK;
+        break;
+    case AREA_PROPS_TRAP_SHRINK:
+        if (entity->velX.whole > Q16(0.75))
+        {
+            entity->velX.whole -= 0x800;
+        }
+        else
+        {
+            entity->subState = zero;
+            entity->hidden = 1;
+        }
+        ObjAffine_SetBiased(0, entity->velX.whole, entity->velX.whole, entity->flipX, entity->flipY, entity->affineIndex);
+        break;
     }
 }
 
@@ -705,47 +713,47 @@ void PopUpTrapLarge_UpdateState(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-        case 0:
-            if (controller->ext.popUpTrap.clock27 < 0x78)
-                break;
-            controller->ext.popUpTrap.clock27 = zero;
+    case AREA_PROPS_TRAP_HIDDEN:
+        if (controller->ext.popUpTrap.clock27 < 0x78)
+            break;
+        controller->ext.popUpTrap.clock27 = zero;
+        entity->subState++;
+        entity->hidden = 0;
+        entity->velX.whole = Q16(0.75);
+        break;
+    case AREA_PROPS_TRAP_GROW:
+        if (entity->velX.whole < Q16(1))
+        {
+            entity->velX.whole += 0x800;
+        }
+        else
+        {
+            entity->velX.whole = Q16(1);
             entity->subState++;
-            entity->hidden = 0;
-            entity->velX.whole = Q16(0.75);
+            entity->timer = 0x1E;
+            HitBox_SetAttack(entity, &hitBox);
+            entity->hit.flags &= ~HIT_NO_ATTACK;
+        }
+        ObjAffine_SetBiased(0, entity->velX.whole, entity->velX.whole, entity->flipX, entity->flipY, entity->affineIndex);
+        break;
+    case AREA_PROPS_TRAP_ACTIVE:
+        if (entity->timer-- > 1)
             break;
-        case 1:
-            if (entity->velX.whole < Q16(1))
-            {
-                entity->velX.whole += 0x800;
-            }
-            else
-            {
-                entity->velX.whole = Q16(1);
-                entity->subState++;
-                entity->timer = 0x1E;
-                HitBox_SetAttack(entity, &hitBox);
-                entity->hit.flags &= ~HIT_NO_ATTACK;
-            }
-            ObjAffine_SetBiased(0, entity->velX.whole, entity->velX.whole, entity->flipX, entity->flipY, entity->affineIndex);
-            break;
-        case 2:
-            if (entity->timer-- > 1)
-                break;
-            entity->subState++;
-            entity->hit.flags |= HIT_NO_ATTACK;
-            break;
-        case 3:
-            if (entity->velX.whole > Q16(0.75))
-            {
-                entity->velX.whole -= 0x800;
-            }
-            else
-            {
-                entity->subState = zero;
-                entity->hidden = 1;
-            }
-            ObjAffine_SetBiased(0, entity->velX.whole, entity->velX.whole, entity->flipX, entity->flipY, entity->affineIndex);
-            break;
+        entity->subState++;
+        entity->hit.flags |= HIT_NO_ATTACK;
+        break;
+    case AREA_PROPS_TRAP_SHRINK:
+        if (entity->velX.whole > Q16(0.75))
+        {
+            entity->velX.whole -= 0x800;
+        }
+        else
+        {
+            entity->subState = zero;
+            entity->hidden = 1;
+        }
+        ObjAffine_SetBiased(0, entity->velX.whole, entity->velX.whole, entity->flipX, entity->flipY, entity->affineIndex);
+        break;
     }
 }
 
@@ -859,26 +867,26 @@ void DriftingCloudsCreate(struct EwramData_EntityData *entity)
         child->posX.whole = RandomNumberGenerator() & 0xFFFFFF;
         switch (i)
         {
-            case 0:
-                child->posY.part16.integer = 0x1E;
-                child->velX.whole = Q16(0.25);
-                child->animFrame = 0;
-                break;
-            case 1:
-                child->posY.part16.integer = 0x3E;
-                child->velX.whole = 0x3000;
-                child->animFrame = i;
-                break;
-            case 2:
-                child->posY.part16.integer = 0x56;
-                child->velX.whole = Q16(0.125);
-                child->animFrame = i;
-                break;
-            case 3:
-                child->posY.part16.integer = 0x66;
-                child->velX.whole = 0x1000;
-                child->animFrame = i;
-                break;
+        case 0:
+            child->posY.part16.integer = 0x1E;
+            child->velX.whole = Q16(0.25);
+            child->animFrame = 0;
+            break;
+        case 1:
+            child->posY.part16.integer = 0x3E;
+            child->velX.whole = 0x3000;
+            child->animFrame = i;
+            break;
+        case 2:
+            child->posY.part16.integer = 0x56;
+            child->velX.whole = Q16(0.125);
+            child->animFrame = i;
+            break;
+        case 3:
+            child->posY.part16.integer = 0x66;
+            child->velX.whole = 0x1000;
+            child->animFrame = i;
+            break;
         }
     }
 }
@@ -956,47 +964,47 @@ void ReactiveProp_UpdateState(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-        case REACTIVE_PROP_IDLE:
-            if (entity->animScriptIndex == 0 && entity->animDone)
-                Anim_StartIndexed(entity, 1, 0, 0);
-            if (entity->animScriptIndex == 1 && entity->animDone)
-                Anim_StartIndexed(entity, 2, 0, 0);
-            if (entity->animScriptIndex == 3 && entity->animDone)
-                Anim_StartIndexed(entity, 0, 0, 0);
-            if (entity->animScriptIndex == 4 && entity->animDone)
-                Anim_StartIndexed(entity, 0, 0, 0);
-            if ((dx < 0 ? -dx : dx) > 0x4FFFFF)
-                break;
-            if ((dy < 0 ? -dy : dy) > 0x5FFFFF)
-                break;
-            entity->subState = REACTIVE_PROP_REACT;
+    case REACTIVE_PROP_IDLE:
+        if (entity->animScriptIndex == 0 && entity->animDone)
+            Anim_StartIndexed(entity, 1, 0, 0);
+        if (entity->animScriptIndex == 1 && entity->animDone)
+            Anim_StartIndexed(entity, 2, 0, 0);
+        if (entity->animScriptIndex == 3 && entity->animDone)
+            Anim_StartIndexed(entity, 0, 0, 0);
+        if (entity->animScriptIndex == 4 && entity->animDone)
+            Anim_StartIndexed(entity, 0, 0, 0);
+        if ((dx < 0 ? -dx : dx) > 0x4FFFFF)
             break;
-        case REACTIVE_PROP_REACT:
-            if (entity->animScriptIndex == 3 && entity->animDone)
-                Anim_StartIndexed(entity, 0, 0, 0);
-            if (entity->animScriptIndex == 4 && entity->animDone)
-                Anim_StartIndexed(entity, 0, 0, 0);
-            if (entity->animScriptIndex == 2 && entity->animDone)
-                Anim_StartIndexed(entity, 4, 0, 0);
-            if (entity->animScriptIndex == 1 && entity->animDone)
-                Anim_StartIndexed(entity, 3, 0, 0);
-            dist = dx;
-            if (dist < 0)
-                dist = -dist;
-            if (dist > 0x4FFFFF)
-            {
-                entity->subState = REACTIVE_PROP_IDLE;
-                return;
-            }
-            dist = dy;
-            if (dist < 0)
-                dist = -dist;
-            if (dist > 0x5FFFFF)
-            {
-                entity->subState = REACTIVE_PROP_IDLE;
-                return;
-            }
+        if ((dy < 0 ? -dy : dy) > 0x5FFFFF)
             break;
+        entity->subState = REACTIVE_PROP_REACT;
+        break;
+    case REACTIVE_PROP_REACT:
+        if (entity->animScriptIndex == 3 && entity->animDone)
+            Anim_StartIndexed(entity, 0, 0, 0);
+        if (entity->animScriptIndex == 4 && entity->animDone)
+            Anim_StartIndexed(entity, 0, 0, 0);
+        if (entity->animScriptIndex == 2 && entity->animDone)
+            Anim_StartIndexed(entity, 4, 0, 0);
+        if (entity->animScriptIndex == 1 && entity->animDone)
+            Anim_StartIndexed(entity, 3, 0, 0);
+        dist = dx;
+        if (dist < 0)
+            dist = -dist;
+        if (dist > 0x4FFFFF)
+        {
+            entity->subState = REACTIVE_PROP_IDLE;
+            return;
+        }
+        dist = dy;
+        if (dist < 0)
+            dist = -dist;
+        if (dist > 0x5FFFFF)
+        {
+            entity->subState = REACTIVE_PROP_IDLE;
+            return;
+        }
+        break;
     }
     if (EntityIsOutsideScreen(entity, 3))
     {
@@ -1384,16 +1392,16 @@ void LeafSpawner_UpdateState(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-        case LEAF_SPAWNER_WAIT:
-            if (ewram->gameState.stateFlags & STATE_JULIUS_ARENA)
-                entity->subState = LEAF_SPAWNER_SPAWN;
+    case LEAF_SPAWNER_WAIT:
+        if (ewram->gameState.stateFlags & STATE_JULIUS_ARENA)
+            entity->subState = LEAF_SPAWNER_SPAWN;
+        break;
+    case LEAF_SPAWNER_SPAWN:
+        if (entity->timer-- > 1)
             break;
-        case LEAF_SPAWNER_SPAWN:
-            if (entity->timer-- > 1)
-                break;
-            entity->timer = (RandomNumberGenerator() % 128) + 0x20;
-            LeafSpawner_SpawnFallingLeaf(entity);
-            break;
+        entity->timer = (RandomNumberGenerator() % 128) + 0x20;
+        LeafSpawner_SpawnFallingLeaf(entity);
+        break;
     }
 }
 
@@ -1453,60 +1461,60 @@ void JuliusArenaDebris_UpdateState(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case ARENA_DEBRIS_WAIT:
-            if (gEwramData->gameState.stateFlags & STATE_JULIUS_ARENA)
-                entity->subState++;
-            break;
-        case ARENA_DEBRIS_DELAY:
-            if (--entity->ext.juliusArenaDebris.delay > 0)
-                break;
-            if (entity->spawnParam0 == 0 || entity->spawnParam0 == 2)
-            {
-                entity->subState = ARENA_DEBRIS_JUMP;
-                entity->ext.juliusArenaDebris.angle = 0;
-                entity->ext.juliusArenaDebris.speed = 0;
-                entity->ext.juliusArenaDebris.step = 4;
-                entity->accelX.whole = 0x400;
-                entity->accelY.whole = 0x200;
-                entity->timer = 0x3C;
-                JuliusArenaDebris_SpawnDust(entity, 0, 0xA0000);
-            }
-            else
-            {
-                entity->subState++;
-                entity->accelY.whole = 0x400;
-            }
-            break;
-        case ARENA_DEBRIS_FALL:
-            EntityAccelerateAndMoveY(entity, 0x10000);
-            if (EntityIsOutsideScreen(entity, 3))
-                entity->subState++;
-            break;
-        case ARENA_DEBRIS_DELETE:
-            if (entity->spawnParam0 == 0 || entity->spawnParam0 == 2)
-                ObjAffine_Free(entity->affineIndex);
-            EntityDelete(entity);
-            return;
-        case ARENA_DEBRIS_JUMP:
-            EntityAccelerateAndMoveX(entity, 0x4000);
-            EntityAccelerateAndMoveY(entity, 0x2000);
-            if ((s8)--entity->timer > 0)
-                break;
+    case ARENA_DEBRIS_WAIT:
+        if (gEwramData->gameState.stateFlags & STATE_JULIUS_ARENA)
             entity->subState++;
-            entity->accelX.whole = 0;
+        break;
+    case ARENA_DEBRIS_DELAY:
+        if (--entity->ext.juliusArenaDebris.delay > 0)
+            break;
+        if (entity->spawnParam0 == 0 || entity->spawnParam0 == 2)
+        {
+            entity->subState = ARENA_DEBRIS_JUMP;
+            entity->ext.juliusArenaDebris.angle = 0;
+            entity->ext.juliusArenaDebris.speed = 0;
+            entity->ext.juliusArenaDebris.step = 4;
+            entity->accelX.whole = 0x400;
+            entity->accelY.whole = 0x200;
+            entity->timer = 0x3C;
+            JuliusArenaDebris_SpawnDust(entity, 0, 0xA0000);
+        }
+        else
+        {
+            entity->subState++;
             entity->accelY.whole = 0x400;
+        }
+        break;
+    case ARENA_DEBRIS_FALL:
+        EntityAccelerateAndMoveY(entity, 0x10000);
+        if (EntityIsOutsideScreen(entity, 3))
+            entity->subState++;
+        break;
+    case ARENA_DEBRIS_DELETE:
+        if (entity->spawnParam0 == 0 || entity->spawnParam0 == 2)
+            ObjAffine_Free(entity->affineIndex);
+        EntityDelete(entity);
+        return;
+    case ARENA_DEBRIS_JUMP:
+        EntityAccelerateAndMoveX(entity, 0x4000);
+        EntityAccelerateAndMoveY(entity, 0x2000);
+        if ((s8)--entity->timer > 0)
             break;
-        case ARENA_DEBRIS_TUMBLE:
-            entity->ext.juliusArenaDebris.speed += entity->ext.juliusArenaDebris.step;
-            if (entity->ext.juliusArenaDebris.speed > 0x5F)
-                entity->ext.juliusArenaDebris.speed = 0x60;
-            entity->ext.juliusArenaDebris.angle += entity->ext.juliusArenaDebris.speed;
-            ObjAffine_Set(entity->ext.juliusArenaDebris.angle, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
-            EntityMoveX(entity);
-            EntityAccelerateAndMoveY(entity, 0x10000);
-            if (EntityIsOutsideScreen(entity, 3))
-                entity->subState = ARENA_DEBRIS_DELETE;
-            break;
+        entity->subState++;
+        entity->accelX.whole = 0;
+        entity->accelY.whole = 0x400;
+        break;
+    case ARENA_DEBRIS_TUMBLE:
+        entity->ext.juliusArenaDebris.speed += entity->ext.juliusArenaDebris.step;
+        if (entity->ext.juliusArenaDebris.speed > 0x5F)
+            entity->ext.juliusArenaDebris.speed = 0x60;
+        entity->ext.juliusArenaDebris.angle += entity->ext.juliusArenaDebris.speed;
+        ObjAffine_Set(entity->ext.juliusArenaDebris.angle, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
+        EntityMoveX(entity);
+        EntityAccelerateAndMoveY(entity, 0x10000);
+        if (EntityIsOutsideScreen(entity, 3))
+            entity->subState = ARENA_DEBRIS_DELETE;
+        break;
     }
     if (entity->spawnParam0 == 0 || entity->spawnParam0 == 2)
         ObjAffine_Set(entity->ext.juliusArenaDebris.angle, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
@@ -1607,6 +1615,15 @@ void CrumblingPlatformCreate(struct EwramData_EntityData *entity)
         entity->ext.layerObject.shuttleDir = 0;
 }
 
+/* Steps of CrumblingPlatform_UpdateState. */
+enum {
+    AREA_PROPS_CRUMBLE_WAIT_PLAYER = 0,
+    AREA_PROPS_CRUMBLE_CRACK_1 = 1,
+    AREA_PROPS_CRUMBLE_CRACK_2 = 2,
+    AREA_PROPS_CRUMBLE_CRACK_3 = 3,
+    AREA_PROPS_CRUMBLE_BREAK = 4,
+};
+
 /**
  * @brief 59580 | Object 0x32, state 0: keep the world position
  * (ext.layerObject.x / ext.layerObject.y) on screen; when it becomes
@@ -1621,49 +1638,49 @@ void CrumblingPlatform_UpdateState(struct EwramData_EntityData *entity)
     entity->ext.layerObject.drawY = entity->ext.layerObject.y - bg->yPos.whole;
     switch (entity->subState)
     {
-        case 0:
-            if (gEwramData->playerState.standingPlatform != entity)
-                break;
-            entity->subState++;
-            entity->timer = 0;
-            PlaySong(0x152);
+    case AREA_PROPS_CRUMBLE_WAIT_PLAYER:
+        if (gEwramData->playerState.standingPlatform != entity)
             break;
-        case 1:
-            if (entity->timer++ < 10)
-                break;
-            entity->subState++;
-            entity->timer = 0;
-            entity->animFrame++;
+        entity->subState++;
+        entity->timer = 0;
+        PlaySong(0x152);
+        break;
+    case AREA_PROPS_CRUMBLE_CRACK_1:
+        if (entity->timer++ < 10)
             break;
-        case 2:
-            if (entity->timer++ < 0x14)
-                break;
-            entity->subState++;
-            entity->timer = 0;
-            entity->animFrame++;
-            PlaySong(0x151);
+        entity->subState++;
+        entity->timer = 0;
+        entity->animFrame++;
+        break;
+    case AREA_PROPS_CRUMBLE_CRACK_2:
+        if (entity->timer++ < 0x14)
             break;
-        case 3:
-            if (entity->timer++ < 10)
-                break;
-            entity->subState++;
-            entity->timer = 0;
-            entity->animFrame++;
-            PlaySong(0x150);
+        entity->subState++;
+        entity->timer = 0;
+        entity->animFrame++;
+        PlaySong(0x151);
+        break;
+    case AREA_PROPS_CRUMBLE_CRACK_3:
+        if (entity->timer++ < 10)
             break;
-        case 4:
-            if (entity->timer++ < 6)
-                break;
-            entity->deleteRequested = 1;
-            CrumblingPlatform_SpawnDebris(entity, 5, 1);
-            CrumblingPlatform_SpawnDebris(entity, 6, 2);
-            CrumblingPlatform_SpawnDebris(entity, 4, 3);
-            if (entity->spawnParam1 == 0)
-            {
-                CrumblingPlatform_SpawnDebris(entity, 4, 0);
-                CrumblingPlatform_SpawnDebris(entity, 5, 4);
-            }
+        entity->subState++;
+        entity->timer = 0;
+        entity->animFrame++;
+        PlaySong(0x150);
+        break;
+    case AREA_PROPS_CRUMBLE_BREAK:
+        if (entity->timer++ < 6)
             break;
+        entity->deleteRequested = 1;
+        CrumblingPlatform_SpawnDebris(entity, 5, 1);
+        CrumblingPlatform_SpawnDebris(entity, 6, 2);
+        CrumblingPlatform_SpawnDebris(entity, 4, 3);
+        if (entity->spawnParam1 == 0)
+        {
+            CrumblingPlatform_SpawnDebris(entity, 4, 0);
+            CrumblingPlatform_SpawnDebris(entity, 5, 4);
+        }
+        break;
     }
     entity->posX.whole = entity->ext.layerObject.x - bg->xPos.whole;
     entity->posY.whole = entity->ext.layerObject.y - bg->yPos.whole;
@@ -1980,34 +1997,34 @@ void PendulumPlatform_UpdateSwing(struct EwramData_EntityData *entity)
     entity->ext.layerObject.drawY = entity->ext.layerObject.y - bg->yPos.whole;
     switch (entity->subState)
     {
-        case PENDULUM_SWING_LEFT:
-            {
-                u16 speed2 = entity->ext.pendulumPlatform.speed;
-                if (entity->ext.pendulumPlatform.speed > -0x100)
-                {
-                    entity->ext.pendulumPlatform.speed = speed2 - entity->ext.pendulumPlatform.accel;
-                    if (entity->ext.pendulumPlatform.speed < -0x100)
-                        entity->ext.pendulumPlatform.speed = -0x100;
-                }
-            }
-            entity->ext.pendulumPlatform.angle += entity->ext.pendulumPlatform.speed;
-            if (entity->ext.pendulumPlatform.angle > 0x3FFF)
-                break;
-            entity->subState = PENDULUM_SWING_RIGHT;
+    case PENDULUM_SWING_LEFT:
+    {
+        u16 speed2 = entity->ext.pendulumPlatform.speed;
+        if (entity->ext.pendulumPlatform.speed > -0x100)
+        {
+            entity->ext.pendulumPlatform.speed = speed2 - entity->ext.pendulumPlatform.accel;
+            if (entity->ext.pendulumPlatform.speed < -0x100)
+                entity->ext.pendulumPlatform.speed = -0x100;
+        }
+    }
+        entity->ext.pendulumPlatform.angle += entity->ext.pendulumPlatform.speed;
+        if (entity->ext.pendulumPlatform.angle > 0x3FFF)
             break;
-        case PENDULUM_SWING_RIGHT:
-            speed = entity->ext.pendulumPlatform.speed;
-            if (entity->ext.pendulumPlatform.speed <= 0xFF)
-            {
-                entity->ext.pendulumPlatform.speed = speed + entity->ext.pendulumPlatform.accel;
-                if (entity->ext.pendulumPlatform.speed > 0x100)
-                    entity->ext.pendulumPlatform.speed = 0x100;
-            }
-            entity->ext.pendulumPlatform.angle += entity->ext.pendulumPlatform.speed;
-            if (entity->ext.pendulumPlatform.angle <= ANGLE_90)
-                break;
-            entity->subState = PENDULUM_SWING_LEFT;
+        entity->subState = PENDULUM_SWING_RIGHT;
+        break;
+    case PENDULUM_SWING_RIGHT:
+        speed = entity->ext.pendulumPlatform.speed;
+        if (entity->ext.pendulumPlatform.speed <= 0xFF)
+        {
+            entity->ext.pendulumPlatform.speed = speed + entity->ext.pendulumPlatform.accel;
+            if (entity->ext.pendulumPlatform.speed > 0x100)
+                entity->ext.pendulumPlatform.speed = 0x100;
+        }
+        entity->ext.pendulumPlatform.angle += entity->ext.pendulumPlatform.speed;
+        if (entity->ext.pendulumPlatform.angle <= ANGLE_90)
             break;
+        entity->subState = PENDULUM_SWING_LEFT;
+        break;
     }
     entity->posX.whole = entity->ext.layerObject.x - bg->xPos.whole;
     entity->posY.whole = entity->ext.layerObject.y - bg->yPos.whole;

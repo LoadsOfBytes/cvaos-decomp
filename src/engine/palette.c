@@ -731,7 +731,6 @@ void ObjPalette_PauseColorFade(s32 pause)
     {
         gEwramData->objPalette.fade.runningMask |= 0x10000;
     }
-
 }
 
 /**
@@ -1248,8 +1247,7 @@ s32 ObjTiles_AllocBackward(s32 size, s32 count)
             return start;
         }
         last -= size;
-    }
-    while (last >= 0);
+    } while (last >= 0);
 
     return -1;
 }
@@ -1454,14 +1452,14 @@ s32 ObjTiles_AllocPreferEnd(s32 size, s32 count, s32 fallback)
 {
     switch (size)
     {
-        case 4:
-            fallback = ObjTiles_AllocForward(size, count);
-            break;
+    case 4:
+        fallback = ObjTiles_AllocForward(size, count);
+        break;
 
-        case 1:
-        case 2:
-            fallback = ObjTiles_AllocBackward(size, count);
-            break;
+    case 1:
+    case 2:
+        fallback = ObjTiles_AllocBackward(size, count);
+        break;
     }
 
     return fallback;
@@ -1506,21 +1504,21 @@ s32 ObjTiles_Alloc(s32 size, s32 count, s32 fromEnd)
 
     switch (size)
     {
-        case 4:
-            slot = ObjTiles_AllocForward(size, count);
-            break;
+    case 4:
+        slot = ObjTiles_AllocForward(size, count);
+        break;
 
-        case 1:
-        case 2:
-            if (fromEnd == 0)
-            {
-                slot = ObjTiles_AllocForward(size, count);
-            }
-            else
-            {
-                slot = ObjTiles_AllocBackward(size, count);
-            }
-            break;
+    case 1:
+    case 2:
+        if (fromEnd == 0)
+        {
+            slot = ObjTiles_AllocForward(size, count);
+        }
+        else
+        {
+            slot = ObjTiles_AllocBackward(size, count);
+        }
+        break;
     }
 
     // BUG: slot is uninitialized for any other size
@@ -1541,7 +1539,7 @@ s32 ObjTiles_FreeRange(s32 start, s32 size, s32 count)
     s32 slotCount;
     s32 slot;
 
-    slotCount = (u16) gEwramData->objTileSlotCount;
+    slotCount = (u16)gEwramData->objTileSlotCount;
     end = start + size * count;
     if (start > 0xFU)
     {

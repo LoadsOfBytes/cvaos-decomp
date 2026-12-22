@@ -47,27 +47,27 @@ s32 DebugObjDispTest_Run(s32 test)
 
     switch (DebugTest_GetStage())
     {
-        case 0:
-            DMA_FILL_32(3, 0, &sDebugObjTestState, 0x8);
-            BgCmdBuffer_WriteString(2, 0x13, 1, "PUSH SELECT + B TO EXIT.");
-            def->initFunc(&sDebugObjTestState);
-            DebugTest_SetStage(1);
-            break;
+    case DEBUG_TEST_STAGE_INIT:
+        DMA_FILL_32(3, 0, &sDebugObjTestState, 0x8);
+        BgCmdBuffer_WriteString(2, 0x13, 1, "PUSH SELECT + B TO EXIT.");
+        def->initFunc(&sDebugObjTestState);
+        DebugTest_SetStage(DEBUG_TEST_STAGE_RUN);
+        break;
 
-        case 1:
-            def->updateFunc(&sDebugObjTestState);
-            Entity_UpdateAll();
-            if ((gEwramData->inputData.heldInput & (4 | 2)) == (4 | 2))
-            {
-                DebugTest_SetStage(2);
-            }
-            break;
+    case DEBUG_TEST_STAGE_RUN:
+        def->updateFunc(&sDebugObjTestState);
+        Entity_UpdateAll();
+        if ((gEwramData->inputData.heldInput & (4 | 2)) == (4 | 2))
+        {
+            DebugTest_SetStage(DEBUG_TEST_STAGE_EXIT);
+        }
+        break;
 
-        case 2:
-            def->exitFunc(&sDebugObjTestState);
-            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
-            done = 1;
-            break;
+    case DEBUG_TEST_STAGE_EXIT:
+        def->exitFunc(&sDebugObjTestState);
+        DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
+        done = 1;
+        break;
     }
 
     return done;
@@ -82,24 +82,24 @@ void DebugObjDispTestSprite_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case OBJ_STATE_INIT:
-            gfx = ObjGfx_LoadResource((u8 *)sDebugJitterSpriteGfx, 0);
-            if (gfx >= 0)
-            {
-                ObjPalette_LoadRange((u8 *)sDebugJitterSpritePalette, 0, 1, 2);
-                Sprite_Attach(entity, (void *)sDebugJitterSpriteSheet, gfx, 2);
-                Anim_SelectScript(entity, 0, 1);
-                entity->drawFunc = Sprite_DrawEntity;
-                entity->posX.part16.integer = 0x96;
-                entity->posY.part16.integer = 0x50;
-                entity->scrollWithBg = 1;
-                entity->state = OBJ_STATE_ACTIVE;
-            }
-            break;
+    case OBJ_STATE_INIT:
+        gfx = ObjGfx_LoadResource((u8 *)sDebugJitterSpriteGfx, 0);
+        if (gfx >= 0)
+        {
+            ObjPalette_LoadRange((u8 *)sDebugJitterSpritePalette, 0, 1, 2);
+            Sprite_Attach(entity, (void *)sDebugJitterSpriteSheet, gfx, 2);
+            Anim_SelectScript(entity, 0, 1);
+            entity->drawFunc = Sprite_DrawEntity;
+            entity->posX.part16.integer = 0x96;
+            entity->posY.part16.integer = 0x50;
+            entity->scrollWithBg = 1;
+            entity->state = OBJ_STATE_ACTIVE;
+        }
+        break;
 
-        case OBJ_STATE_ACTIVE:
-            Anim_Update(entity);
-            break;
+    case OBJ_STATE_ACTIVE:
+        Anim_Update(entity);
+        break;
     }
 }
 

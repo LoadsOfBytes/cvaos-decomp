@@ -86,12 +86,12 @@ static inline u8 *ItemInventory_GetCountPtr2(s32 type, s32 index)
 
     switch (type)
     {
-        case 2:
-            return &playerStatus->itemInventory[index];
-        case 3:
-            return &playerStatus->weaponInventory[index];
-        case 4:
-            return &playerStatus->armorInventory[index];
+    case 2:
+        return &playerStatus->itemInventory[index];
+    case 3:
+        return &playerStatus->weaponInventory[index];
+    case 4:
+        return &playerStatus->armorInventory[index];
     }
     return playerStatus->itemInventory;
 }
@@ -105,7 +105,8 @@ void ItemInventory_AddOneByGlobalId(s32 item)
     s32 type = Item_GetTypeByGlobalId(item);
     s32 index = Item_GetIndexByGlobalId(item);
     u8 *count = ItemInventory_GetCountPtr2(type, index);
-    if (*count < 9) (*count)++;
+    if (*count < 9)
+        (*count)++;
 }
 
 /**
@@ -342,16 +343,26 @@ struct EwramData_EntityData *Pickup_CreateGold(s32 x, s32 y, s32 index)
     return entity;
 }
 
-struct ItemRecord { u16 name; u8 icon; s8 palette; };
+struct ItemRecord {
+    u16 name;
+    u8 icon;
+    s8 palette;
+};
 
 static inline void *LocalInfo(s32 type, s32 id)
 {
     void *record = NULL;
-    switch(type)
+    switch (type)
     {
-    case 2: record = sConsumableInfo + id * 16; break;
-    case 3: record = sWeaponInfo + id * 28; break;
-    case 4: record = sArmorInfo + id * 20; break;
+    case 2:
+        record = sConsumableInfo + id * 16;
+        break;
+    case 3:
+        record = sWeaponInfo + id * 28;
+        break;
+    case 4:
+        record = sArmorInfo + id * 20;
+        break;
     }
     return record;
 }
@@ -359,13 +370,17 @@ static inline void *LocalInfo(s32 type, s32 id)
 static inline void *GlobalInfo(s32 id)
 {
     void *record = NULL;
-    if (id == 0) return NULL;
+    if (id == 0)
+        return NULL;
     else
     {
         id--;
-        if (id <= 31) record = sConsumableInfo + id * 16;
-        else if (id <= 90) record = sWeaponInfoByGlobalId + id * 28;
-        else if (id <= 135) record = sArmorInfoByGlobalId + id * 20;
+        if (id <= 31)
+            record = sConsumableInfo + id * 16;
+        else if (id <= 90)
+            record = sWeaponInfoByGlobalId + id * 28;
+        else if (id <= 135)
+            record = sArmorInfoByGlobalId + id * 20;
     }
     return record;
 }
@@ -373,13 +388,17 @@ static inline void *GlobalInfo(s32 id)
 static inline s32 GlobalType(s32 id)
 {
     s32 result = 0;
-    if (id == 0) return 0;
+    if (id == 0)
+        return 0;
     else
     {
         id--;
-        if (id <= 31) result = 2;
-        else if (id <= 90) result = 3;
-        else if (id <= 135) result = 4;
+        if (id <= 31)
+            result = 2;
+        else if (id <= 90)
+            result = 3;
+        else if (id <= 135)
+            result = 4;
     }
     return result;
 }
@@ -387,13 +406,17 @@ static inline s32 GlobalType(s32 id)
 static inline s32 LocalId(s32 id)
 {
     s32 result = 0;
-    if (id == 0) return 0;
+    if (id == 0)
+        return 0;
     else
     {
         s32 index = id - 1;
-        if (index <= 31) result = index;
-        else if (index <= 90) result = id - 0x21;
-        else if (index <= 135) result = id - 0x5C;
+        if (index <= 31)
+            result = index;
+        else if (index <= 90)
+            result = id - 0x21;
+        else if (index <= 135)
+            result = id - 0x5C;
     }
     return result;
 }

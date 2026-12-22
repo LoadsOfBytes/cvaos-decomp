@@ -50,7 +50,7 @@ s16 SoulTrade_BuildSoulList(s32 soulType)
     count = 0;
     any = 1;
 
-    for (i = 0; i < soulCount; )
+    for (i = 0; i < soulCount;)
     {
         if (SoulInventory_GetSoulTotal(soulType, i) == 0)
         {
@@ -60,7 +60,7 @@ s16 SoulTrade_BuildSoulList(s32 soulType)
         {
             excluded = sKeySouls;
             j = 0;
-            
+
             do
             {
                 if (((soulType == excluded->soulType) && (i == (excluded->oneBasedSoulId - 1))))
@@ -215,7 +215,7 @@ static inline void SoulTrade_SetOffer(s32 val_0, s32 val_1)
 
 static inline void SoulTrade_SetAcknowledge(s32 val_0, s32 val_1)
 {
-    u8* soulIds;
+    u8 *soulIds;
     (&gEwramData->soulTradePackets[0])->acknowledgedSoulKind = val_0;
     soulIds = gEwramData->soulTradePackets[0].soulIds;
     soulIds[1] = val_1;
@@ -238,7 +238,7 @@ static inline void SoulTrade_PrintLines(struct EwramData_EntityData *entity, s32
         Text12_ClearRegion();
         Text12_SetRegion(0U, 1U, 0x1EU, 4U);
         Text12_SetCursor(0, 1);
-        
+
         do
         {
             script = text;
@@ -260,16 +260,48 @@ static inline void SoulTrade_DrawTextEntry(struct EwramData_EntityData *menu, s3
     SoulTrade_PrintLines(menu, entry, Text_GetLocalizedEntry(entry), 0, 1);
 }
 
+/* Steps of SoulTrade_UpdateSelection. */
+enum {
+    SOUL_TRADE_SELECT_DRAW_KINDS = 0,
+    SOUL_TRADE_SELECT_KIND = 1,
+    SOUL_TRADE_SELECT_SOUL = 2,
+    SOUL_TRADE_SELECT_CONFIRM = 3,
+};
+
+/* Steps of GameModeSoulTradeMenu. */
+enum {
+    SOUL_TRADE_STAGE_INIT = 0,
+    SOUL_TRADE_STAGE_FADE_IN = 1,
+    SOUL_TRADE_STAGE_SELECT_SLOT = 3,
+    SOUL_TRADE_STAGE_HIDE_SLOTS = 4,
+    SOUL_TRADE_STAGE_SHOW_TRADE = 5,
+    SOUL_TRADE_STAGE_PREPARE_LINK = 6,
+    SOUL_TRADE_STAGE_START_LINK = 7,
+    SOUL_TRADE_STAGE_WAIT_LINK = 8,
+    SOUL_TRADE_STAGE_CANCEL = 9,
+    SOUL_TRADE_STAGE_SELECT_OFFER = 10,
+    SOUL_TRADE_STAGE_WAIT_ACCEPT = 12,
+    SOUL_TRADE_STAGE_WAIT_PARTNER = 13,
+    SOUL_TRADE_STAGE_ACKNOWLEDGE = 14,
+    SOUL_TRADE_STAGE_WAIT_ACKNOWLEDGE = 15,
+    SOUL_TRADE_STAGE_SHOW_RECEIVED = 16,
+    SOUL_TRADE_STAGE_APPLY = 17,
+    SOUL_TRADE_STAGE_SHOW_RESULT = 18,
+    SOUL_TRADE_STAGE_FINISH = 19,
+    SOUL_TRADE_STAGE_LINK_ERROR = 20,
+    SOUL_TRADE_STAGE_WAIT_LINK_ERROR = 21,
+};
+
 /**
  * @brief Play the cancel sound, return to trade stage 0xA, clear the own offer,
  * send status 2 and delete entity 6.
  */
 void SoulTrade_ResetOffers(struct EwramData_EntityData *entity)
 {
-    struct SoulTradePacket* soulTradePackets;
+    struct SoulTradePacket *soulTradePackets;
     PlaySong(SE_MENU_BACK);
-    gEwramData->gameModeUpdateStage = 0xA;
-    gEwramData->gameModeSubStage = 0;
+    gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_SELECT_OFFER;
+    gEwramData->gameModeSubStage = SOUL_TRADE_SELECT_DRAW_KINDS;
 
     SoulTrade_SetOffer(0, 0);
 
@@ -297,7 +329,7 @@ void SoulTrade_ReturnToSoulList(struct EwramData_EntityData *entity)
     baseEntry = sSoulTradeListTextBases[entity->ext.soulTrade.listKind];
     SoulTrade_ResetOffers(entity);
     SoulTrade_PrintDescription(entity, baseEntry + entity->ext.soulTrade.selected.value);
-    gEwramData->gameModeSubStage = 2;
+    gEwramData->gameModeSubStage = SOUL_TRADE_SELECT_SOUL;
     SoulTrade_SetOffer(0, 0);
     Text8_SetRegion(0, 0x12, 0xE, 1);
     Text8_ClearRegion();
@@ -331,8 +363,8 @@ u32 sSoulNameTextBases[] = {
 
 /* Bit fields of struct SoulTradePacket read through explicit u32 / u8 loads (the
  * field access compiles differently). */
-#define PACKET_OFFERED_KIND(x) (((*(u32*)&gEwramData->soulTradePackets[x]) << 0x1E) >> 0x1E)
-#define PACKET_OFFERED_KIND_BYTE(x) (((*(u8*)&gEwramData->soulTradePackets[x])) & 3)
+#define PACKET_OFFERED_KIND(x) (((*(u32 *)&gEwramData->soulTradePackets[x]) << 0x1E) >> 0x1E)
+#define PACKET_OFFERED_KIND_BYTE(x) (((*(u8 *)&gEwramData->soulTradePackets[x])) & 3)
 
 /**
  * @brief Print the names of the own and the partner offered souls when they
@@ -474,7 +506,7 @@ s32 SoulTrade_HandleKindMenuInput(struct EwramData_EntityData *entity)
             entity->ext.soulTrade.listTop = 0;
             firstSoul = entity->ext.soulTrade.selected.value = gEwramData->entityScratchBuffer[0];
             entity->ext.soulTrade.listRow = SoulTrade_FindSoulIndex(firstSoul);
-            
+
             SoulTrade_ClearMessageWindow(entity);
             SoulTrade_OpenSoulList(entity);
             PlaySong(SE_MENU_SELECT);
@@ -605,17 +637,17 @@ void SoulTrade_SetupMessageWindow(s32 choice)
 
     switch (gEwramData->gameState.language)
     {
-        case 2:
-            Gfx_CopyResource((u8 *)sLocalizedWindowGfxLanguage2, VRAM_BASE + 0xC000, 0);
-            break;
+    case 2:
+        Gfx_CopyResource((u8 *)sLocalizedWindowGfxLanguage2, VRAM_BASE + 0xC000, 0);
+        break;
 
-        case 3:
-            Gfx_CopyResource((u8 *)sLocalizedWindowGfxLanguage3, VRAM_BASE + 0xC000, 0);
-            break;
+    case 3:
+        Gfx_CopyResource((u8 *)sLocalizedWindowGfxLanguage3, VRAM_BASE + 0xC000, 0);
+        break;
 
-        default:
-            Gfx_CopyResource((u8 *)sLocalizedWindowGfx, VRAM_BASE + 0xC000, 0);
-            break;
+    default:
+        Gfx_CopyResource((u8 *)sLocalizedWindowGfx, VRAM_BASE + 0xC000, 0);
+        break;
     }
 
     Text12_SetRegion(0, 1, 0x20, 4);
@@ -713,55 +745,55 @@ s32 SoulTrade_UpdateSelection(struct EwramData_EntityData *entity)
 
     switch (gEwramData->gameModeSubStage)
     {
-        case 0:
-            SoulTrade_DrawKindMenu(entity);
-            gEwramData->gameModeSubStage = 1;
-            break;
+    case SOUL_TRADE_SELECT_DRAW_KINDS:
+        SoulTrade_DrawKindMenu(entity);
+        gEwramData->gameModeSubStage = SOUL_TRADE_SELECT_KIND;
+        break;
 
-        case 1:
-            kindResult = SoulTrade_HandleKindMenuInput(entity);
-            if (kindResult != 1)
+    case SOUL_TRADE_SELECT_KIND:
+        kindResult = SoulTrade_HandleKindMenuInput(entity);
+        if (kindResult != 1)
+        {
+            if (kindResult == -1)
             {
-                if (kindResult == -1)
-                {
-                    return -1;
-                }
+                return -1;
             }
-            else
-            {
-                gEwramData->gameModeSubStage = 2;
-            }
-            SoulTrade_UpdateOfferNames(entity);
-            break;
+        }
+        else
+        {
+            gEwramData->gameModeSubStage = SOUL_TRADE_SELECT_SOUL;
+        }
+        SoulTrade_UpdateOfferNames(entity);
+        break;
 
-        case 2:
-            listResult = SoulTrade_HandleSoulListInput(entity);
-            if (listResult == 1)
-            {
-                gEwramData->gameModeSubStage = 3;
-            }
-            else if (listResult == -1)
-            {
-                entity->ext.soulTrade.ownKind = 0;
-                entity->ext.soulTrade.partnerKind = 0;
-                gEwramData->gameModeSubStage = 1;
-            }
-            SoulTrade_UpdateOfferNames(entity);
-            break;
+    case SOUL_TRADE_SELECT_SOUL:
+        listResult = SoulTrade_HandleSoulListInput(entity);
+        if (listResult == 1)
+        {
+            gEwramData->gameModeSubStage = SOUL_TRADE_SELECT_CONFIRM;
+        }
+        else if (listResult == -1)
+        {
+            entity->ext.soulTrade.ownKind = 0;
+            entity->ext.soulTrade.partnerKind = 0;
+            gEwramData->gameModeSubStage = SOUL_TRADE_SELECT_KIND;
+        }
+        SoulTrade_UpdateOfferNames(entity);
+        break;
 
-        case 3:
-            SoulTrade_SetOffer(entity->ext.soulTrade.ownKind, entity->ext.soulTrade.ownSoul);
-            SoulTrade_SetAcknowledge(entity->ext.soulTrade.partnerKind, entity->ext.soulTrade.partnerSoul);
-            PlaySong(SE_MENU_SELECT);
-            SoulTrade_UpdateOfferNames(entity);
-            return 1;
+    case SOUL_TRADE_SELECT_CONFIRM:
+        SoulTrade_SetOffer(entity->ext.soulTrade.ownKind, entity->ext.soulTrade.ownSoul);
+        SoulTrade_SetAcknowledge(entity->ext.soulTrade.partnerKind, entity->ext.soulTrade.partnerSoul);
+        PlaySong(SE_MENU_SELECT);
+        SoulTrade_UpdateOfferNames(entity);
+        return 1;
     }
     return 0;
 }
 
 /* As above: handshakeFlags and acknowledgedSoulKind through a u32 load. */
-#define PACKET_HANDSHAKE_FLAGS(x) (((*(u32*)&gEwramData->soulTradePackets[x]) << 0x18) >> 0x1C)
-#define PACKET_ACKNOWLEDGED_KIND(x) (((*(u32*)&gEwramData->soulTradePackets[x]) << 0x1C) >> 0x1E)
+#define PACKET_HANDSHAKE_FLAGS(x) (((*(u32 *)&gEwramData->soulTradePackets[x]) << 0x18) >> 0x1C)
+#define PACKET_ACKNOWLEDGED_KIND(x) (((*(u32 *)&gEwramData->soulTradePackets[x]) << 0x1C) >> 0x1E)
 
 static inline void SoulTrade_ExchangeStatusInline(u8 status)
 {
@@ -826,624 +858,625 @@ s32 GameModeSoulTradeMenu(void)
     gEwramData->softResetSkipOnce = 1;
     switch (gEwramData->gameModeUpdateStage)
     {
-        case 0:
-            DMA_FILL_32(3, 0, &gEwramData->soulTradePackets[0], 4);
-            DMA_FILL_32(3, 0, &gEwramData->soulTradePackets[1], 4);
-            gIwramData.dispCnt = 0x1F00;
-            gDisplayRegisters.bldCnt = 0x844;
-            gDisplayRegisters.bldAlpha = 0xA06;
-            gDisplayRegisters.bldY = 0x10;
-            gEwramData->gameState.bossRushMode = 0;
-            SaveSelect_Open(saveSelect);
-            BgPalette_StartColorFade(0U, 0U, 0U, 0, 0x10000, 0x10);
-            ObjPalette_StartColorFade(0U, 0U, 0U, 0, 0x10000, 0x10);
-            gEwramData->gameModeUpdateStage = 1;
+    case SOUL_TRADE_STAGE_INIT:
+        DMA_FILL_32(3, 0, &gEwramData->soulTradePackets[0], 4);
+        DMA_FILL_32(3, 0, &gEwramData->soulTradePackets[1], 4);
+        gIwramData.dispCnt = 0x1F00;
+        gDisplayRegisters.bldCnt = 0x844;
+        gDisplayRegisters.bldAlpha = 0xA06;
+        gDisplayRegisters.bldY = 0x10;
+        gEwramData->gameState.bossRushMode = 0;
+        SaveSelect_Open(saveSelect);
+        BgPalette_StartColorFade(0U, 0U, 0U, 0, 0x10000, 0x10);
+        ObjPalette_StartColorFade(0U, 0U, 0U, 0, 0x10000, 0x10);
+        gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_FADE_IN;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case SOUL_TRADE_STAGE_FADE_IN:
+        Entity_UpdateAll();
+        status = BgPalette_GetPendingFades();
+        if (status == 0)
+        {
+            ObjPalette_StopColorFade();
+            BgPalette_StopColorFade();
+            gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_SELECT_SLOT;
             gEwramData->gameModeSubStage = 0;
-            break;
+        }
+        break;
 
-        case 1:
-            Entity_UpdateAll();
-            status = BgPalette_GetPendingFades();
-            if (status == 0)
-            {
-                ObjPalette_StopColorFade();
-                BgPalette_StopColorFade();
-                gEwramData->gameModeUpdateStage = 3;
-                gEwramData->gameModeSubStage = 0;
-            }
-            break;
-
-        case 3:
-            status = SaveSelect_Update(saveSelect);
-            if (status == -1)
-            {
-                PlaySong(0xF0U);
-                EntityDelete(&gEwramData->entityData[3]);
-                EntityDelete(&gEwramData->entityData[6]);
-                EntityDelete(&gEwramData->entityData[5]);
-                SaveSelect_Close(&gEwramData->entityData[4]);
-                gDisplayRegisters.bldCnt = 0xFF;
-                gDisplayRegisters.bldY = 0x10;
-                result = 1;
-            }
-            else if (status != 0)
-            {
-                PlaySong(0xF4U);
-                gIwramData.dispCnt &= 0xFBFF;
-                gDisplayRegisters.bldCnt = 0x853;
-                gDisplayRegisters.bldAlpha = 0x10;
-                gEwramData->gameModeTimer = 0;
-                gEwramData->gameModeUpdateStage = 4;
-                gEwramData->gameModeSubStage = 0;
-            }
-            break;
-
-        case 4:
-            if (gDisplayRegisters.bldAlpha < 0x1000)
-            {
-                gEwramData->gameModeTimer += 2;
-                fadeIn = gEwramData->gameModeTimer;
-                gDisplayRegisters.bldAlpha = (fadeIn << 8) | (0x10 - fadeIn);
-                if (gEwramData->gameModeTimer >= 0xD)
-                {
-                    saveSelect->state = 0;
-                }
-            }
-            else
-            {
-                gEwramData->hBlankEffect.requestStop = 1;
-                SaveSelect_Close(&gEwramData->entityData[4]);
-                gDisplayRegisters.bldCnt = 0x853;
-                gIwramData.dispCnt &= 0xFBFF;
-                SoulTrade_SetupMessageWindow(0);
-                EntityDelete(&gEwramData->entityData[3]);
-                EntityDelete(&gEwramData->entityData[6]);
-                EntityDelete(trade);
-                switch (gEwramData->gameState.language)
-                {
-                    default:
-                        gfx = ObjGfx_LoadResource((u8 *)sMenuCursorGfx, 0);
-                        break;
-                    case 2:
-                        gfx = ObjGfx_LoadResource((u8 *)sMenuCursorGfxLanguage2, 0);
-                        break;
-                    case 3:
-                        gfx = ObjGfx_LoadResource((u8 *)sMenuCursorGfxLanguage3, 0);
-                        break;
-                }
-                ObjPalette_LoadRange((u8 *)sMainMenuPalette, 6U, 1U, 0xDU);
-                Sprite_Attach(trade, (u8 *)sSaveMenuSpriteSheet0, gfx, 0xD);
-                trade->updateFunc = SoulTrade_DrawOfferIcons;
-                DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
-                CursorSprite_Create(&gEwramData->entityData[3], 0xEU);
-                BgMap_Setup(1U, (struct BgMapMetadata *)sSoulTradeMenuBgMap2, 0U, 0U);
-                BgMap_Setup(2U, (struct BgMapMetadata *)sSoulTradeMenuBgMap, 0U, 0U);
-                gDisplayRegisters.bgCnt[1] = 0x1D01;
-                gDisplayRegisters.bgCnt[2] = 0x1E02;
-                gDisplayRegisters.bgCnt[3] = 0x1F03;
-                Text12_SetRegion(0U, 1U, 0x20U, 4U);
-                Text12_ClearRegion();
-                Text12_SetRegion(0U, 1U, 0x1EU, 4U);
-                Text12_SetCursor(0, 1);
-                for (i = 0; i < 4; i++)
-                {
-                    HudMap_WriteTilesWide(3, i + 0xF, i * 0x20 + 0xF020, 0x17);
-                }
-                SoulTrade_DrawTextEntry(trade, 0x373);
-                gEwramData->gameModeTimer = 0x10;
-                gEwramData->gameModeUpdateStage = 5;
-                gEwramData->gameModeSubStage = 0;
-            }
-            Entity_UpdateAll();
-            break;
-
-        case 5:
-            if (gEwramData->gameModeTimer != 0)
-            {
-                gEwramData->gameModeTimer -= 2;
-                fadeOut = gEwramData->gameModeTimer;
-                gDisplayRegisters.bldAlpha = (fadeOut << 8) | (0x10 - fadeOut);
-            }
-            else
-            {
-                gIwramData.dispCnt |= 0xF00;
-                gDisplayRegisters.bldCnt = 0x844;
-                gDisplayRegisters.bldAlpha = 0xA06;
-                gEwramData->gameModeUpdateStage = 6;
-                gEwramData->gameModeSubStage = 0;
-            }
-            break;
-
-        case 6:
-            gEwramData->gameModeUpdateStage = 7;
-            gEwramData->gameModeSubStage = 0;
-            break;
-
-        case 7:
-            Link_Init();
-            Link_Start();
-            gEwramData->gameModeUpdateStage = 8;
-            gEwramData->gameModeSubStage = 0;
-            break;
-
-        case 8:
-            SoulTrade_DrawTextEntry(trade, 0x373);
-            if (gEwramData->inputData.repeatedInput & 2)
-            {
-                gEwramData->gameModeUpdateStage = 9;
-                gEwramData->gameModeSubStage = 0;
-            }
-            else
-            {
-                SoulTrade_ExchangeStatusInline(0);
-                linked8 = 0;
-                if (Link_IsConnected() != 0)
-                {
-                    linked8 = (Link_IsPeerActive() != linked8);
-                }
-                if (linked8 != 0)
-                {
-                    if ((&gEwramData->soulTradePackets[1])->packetTag != 0xD)
-                    {
-                        ready8 = 0;
-                    }
-                    else
-                    {
-                        ready8 = 1;
-                    }
-                }
-                else
-                {
-                    ready8 = 0;
-                }
-                if (ready8 != 0)
-                {
-                    if ((&gEwramData->soulTradePackets[1])->handshakeFlags == 0)
-                    {
-                        if (++gEwramData->gameModeSubStage > 4)
-                        {
-                            if (MultiSioSyncGetId() < 2)
-                            {
-                                gEwramData->gameModeUpdateStage = 0xA;
-                                gEwramData->gameModeSubStage = 0;
-                            }
-                            else
-                            {
-                                gEwramData->gameModeUpdateStage = 0x14;
-                                gEwramData->gameModeSubStage = 0;
-                            }
-                        }
-                    }
-                }
-            }
-            break;
-
-        case 20:
-            EntityDelete(&gEwramData->entityData[3]);
-            EntityDelete(&gEwramData->entityData[6]);
-            Text8_SetRegion(0U, 8U, 0xEU, 8U);
-            Text8_ClearRegion();
-            for (j = 0; j < 8; j++)
-            {
-                Text8_SetRegion(0U, j + 8, 0xE, 1);
-                Text8_ClearRegion();
-                HudMap_ZeroTiles(0x10, j + 4, 0xD);
-            }
-            Link_Stop();
-            Text12_SetRegion(0U, 1U, 0x20U, 4U);
-            Text12_ClearRegion();
-            Text12_SetRegion(0U, 1U, 0x1EU, 4U);
-            Text12_SetCursor(0, 1);
-            for (k = 0; k < 4; k++)
-            {
-                HudMap_WriteTilesWide(3, k + 0xF, k * 0x20 + 0xF020, 0x17);
-            }
-            SoulTrade_DrawTextEntry(trade, 0x372);
-            gEwramData->gameModeUpdateStage = 0x15;
-            gEwramData->gameModeSubStage = 0;
-            gEwramData->gameModeTimer = 0;
-            /* fallthrough */
-        case 21:
-            if (!(gEwramData->gameModeTimer & 0xF))
-            {
-                if (gEwramData->gameModeTimer & 0x10)
-                {
-                    HudMap_WriteTilesWide(0x1A, 0x11, 0xF22FU, 1);
-                    HudMap_WriteTilesWide(0x1A, 0x12, 0xF23FU, 1);
-                }
-                else
-                {
-                    HudMap_WriteTilesWide(0x1A, 0x11, 0xF22EU, 1);
-                    HudMap_WriteTilesWide(0x1A, 0x12, 0xF23EU, 1);
-                }
-            }
-            gEwramData->gameModeTimer += 1;
-            if (gEwramData->inputData.repeatedInput & 3)
-            {
-                gEwramData->gameModeTimer = 0;
-                PlaySong(0xF0U);
-                EntityDelete(&gEwramData->entityData[5]);
-                SaveSelect_Close(&gEwramData->entityData[4]);
-                gDisplayRegisters.bldCnt = 0xFF;
-                gDisplayRegisters.bldY = 0x10;
-                result = 1;
-            }
-            break;
-
-        case 9:
-            Link_Stop();
+    case SOUL_TRADE_STAGE_SELECT_SLOT:
+        status = SaveSelect_Update(saveSelect);
+        if (status == -1)
+        {
             PlaySong(0xF0U);
             EntityDelete(&gEwramData->entityData[3]);
             EntityDelete(&gEwramData->entityData[6]);
             EntityDelete(&gEwramData->entityData[5]);
+            SaveSelect_Close(&gEwramData->entityData[4]);
             gDisplayRegisters.bldCnt = 0xFF;
             gDisplayRegisters.bldY = 0x10;
             result = 1;
-            break;
+        }
+        else if (status != 0)
+        {
+            PlaySong(0xF4U);
+            gIwramData.dispCnt &= 0xFBFF;
+            gDisplayRegisters.bldCnt = 0x853;
+            gDisplayRegisters.bldAlpha = 0x10;
+            gEwramData->gameModeTimer = 0;
+            gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_HIDE_SLOTS;
+            gEwramData->gameModeSubStage = 0;
+        }
+        break;
 
-        case 10:
-            status = SoulTrade_UpdateSelection(trade);
-            SoulTrade_ExchangeStatusInline(0);
-            linked10 = 0;
-            if (Link_IsConnected() != 0)
+    case SOUL_TRADE_STAGE_HIDE_SLOTS:
+        if (gDisplayRegisters.bldAlpha < 0x1000)
+        {
+            gEwramData->gameModeTimer += 2;
+            fadeIn = gEwramData->gameModeTimer;
+            gDisplayRegisters.bldAlpha = (fadeIn << 8) | (0x10 - fadeIn);
+            if (gEwramData->gameModeTimer >= 0xD)
             {
-                linked10 = (Link_IsPeerActive() != linked10);
+                saveSelect->state = 0;
             }
-            if (linked10 != 0)
+        }
+        else
+        {
+            gEwramData->hBlankEffect.requestStop = 1;
+            SaveSelect_Close(&gEwramData->entityData[4]);
+            gDisplayRegisters.bldCnt = 0x853;
+            gIwramData.dispCnt &= 0xFBFF;
+            SoulTrade_SetupMessageWindow(0);
+            EntityDelete(&gEwramData->entityData[3]);
+            EntityDelete(&gEwramData->entityData[6]);
+            EntityDelete(trade);
+            switch (gEwramData->gameState.language)
             {
-                if ((&gEwramData->soulTradePackets[1])->packetTag != 0xD)
-                {
-                    ready10 = 0;
-                }
-                else
-                {
-                    ready10 = 1;
-                }
-            }
-            else
-            {
-                ready10 = 0;
-            }
-
-            if (!SoulTrade_WaitForPeer(trade, ready10))
-            {
-                gEwramData->gameModeUpdateStage = 0x14;
-                gEwramData->gameModeSubStage = 0;
+            default:
+                gfx = ObjGfx_LoadResource((u8 *)sMenuCursorGfx, 0);
+                break;
+            case 2:
+                gfx = ObjGfx_LoadResource((u8 *)sMenuCursorGfxLanguage2, 0);
+                break;
+            case 3:
+                gfx = ObjGfx_LoadResource((u8 *)sMenuCursorGfxLanguage3, 0);
                 break;
             }
-            if (status == -1)
+            ObjPalette_LoadRange((u8 *)sMainMenuPalette, 6U, 1U, 0xDU);
+            Sprite_Attach(trade, (u8 *)sSaveMenuSpriteSheet0, gfx, 0xD);
+            trade->updateFunc = SoulTrade_DrawOfferIcons;
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
+            CursorSprite_Create(&gEwramData->entityData[3], 0xEU);
+            BgMap_Setup(1U, (struct BgMapMetadata *)sSoulTradeMenuBgMap2, 0U, 0U);
+            BgMap_Setup(2U, (struct BgMapMetadata *)sSoulTradeMenuBgMap, 0U, 0U);
+            gDisplayRegisters.bgCnt[1] = 0x1D01;
+            gDisplayRegisters.bgCnt[2] = 0x1E02;
+            gDisplayRegisters.bgCnt[3] = 0x1F03;
+            Text12_SetRegion(0U, 1U, 0x20U, 4U);
+            Text12_ClearRegion();
+            Text12_SetRegion(0U, 1U, 0x1EU, 4U);
+            Text12_SetCursor(0, 1);
+            for (i = 0; i < 4; i++)
             {
-                gEwramData->gameModeUpdateStage = 9;
-                gEwramData->gameModeSubStage = 0;
+                HudMap_WriteTilesWide(3, i + 0xF, i * 0x20 + 0xF020, 0x17);
             }
-            else if (status != 0)
-            {
-                CursorSprite_Create(&gEwramData->entityData[6], 0xEU);
-                gEwramData->gameModeUpdateStage = 0xC;
-                gEwramData->gameModeSubStage = 0;
-            }
-            Entity_UpdateAll();
-            break;
-
-        case 12:
-            SoulTrade_DrawTextEntry(trade, 0x376);
-            SoulTrade_UpdateOfferNames(trade);
-            SoulTrade_ExchangeStatusInline(0);
-            linked12 = 0;
-            if (Link_IsConnected() != 0)
-            {
-                linked12 = (Link_IsPeerActive() != linked12);
-            }
-            if (linked12 != 0)
-            {
-                if ((&gEwramData->soulTradePackets[1])->packetTag != 0xD)
-                {
-                    ready12 = 0;
-                }
-                else
-                {
-                    ready12 = 1;
-                }
-            }
-            else
-            {
-                ready12 = 0;
-            }
-
-            if (!SoulTrade_WaitForPeer(trade, ready12))
-            {
-                gEwramData->gameModeUpdateStage = 0x14;
-                gEwramData->gameModeSubStage = 0;
-                break;
-            }
-            Entity_UpdateAll();
-            if (gEwramData->inputData.repeatedInput & (KEY_LEFT | KEY_RIGHT))
-            {
-                PlaySong(0xF1U);
-                gEwramData->gameModeSubStage ^= 1;
-            }
-    
-            choice = gEwramData->gameModeSubStage;
-            cursor = &gEwramData->entityData[6];
-            Entity_SetScreenPos(cursor, choice * 0x3C + 0x50, 0x8E);
-    
-            if (gEwramData->inputData.repeatedInput & 1)
-            {
-                if (gEwramData->gameModeSubStage == 0)
-                {
-                    EntityDelete(cursor);
-                    gEwramData->gameModeUpdateStage = 0xD;
-                    gEwramData->gameModeSubStage = 0;
-                }
-                else
-                {
-                    SoulTrade_ReturnToSoulList(trade);
-                }
-            }
-            else if (gEwramData->inputData.repeatedInput & 2)
-            {
-                SoulTrade_ReturnToSoulList(trade);
-            }
-            break;
-
-        case 13:
             SoulTrade_DrawTextEntry(trade, 0x373);
-            Entity_UpdateAll();
-            if (gEwramData->inputData.repeatedInput & 2)
+            gEwramData->gameModeTimer = 0x10;
+            gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_SHOW_TRADE;
+            gEwramData->gameModeSubStage = 0;
+        }
+        Entity_UpdateAll();
+        break;
+
+    case SOUL_TRADE_STAGE_SHOW_TRADE:
+        if (gEwramData->gameModeTimer != 0)
+        {
+            gEwramData->gameModeTimer -= 2;
+            fadeOut = gEwramData->gameModeTimer;
+            gDisplayRegisters.bldAlpha = (fadeOut << 8) | (0x10 - fadeOut);
+        }
+        else
+        {
+            gIwramData.dispCnt |= 0xF00;
+            gDisplayRegisters.bldCnt = 0x844;
+            gDisplayRegisters.bldAlpha = 0xA06;
+            gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_PREPARE_LINK;
+            gEwramData->gameModeSubStage = 0;
+        }
+        break;
+
+    case SOUL_TRADE_STAGE_PREPARE_LINK:
+        gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_START_LINK;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case SOUL_TRADE_STAGE_START_LINK:
+        Link_Init();
+        Link_Start();
+        gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_WAIT_LINK;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case SOUL_TRADE_STAGE_WAIT_LINK:
+        SoulTrade_DrawTextEntry(trade, 0x373);
+        if (gEwramData->inputData.repeatedInput & 2)
+        {
+            gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_CANCEL;
+            gEwramData->gameModeSubStage = 0;
+        }
+        else
+        {
+            SoulTrade_ExchangeStatusInline(0);
+            linked8 = 0;
+            if (Link_IsConnected() != 0)
             {
-                SoulTrade_ResetOffers(trade);
+                linked8 = (Link_IsPeerActive() != linked8);
+            }
+            if (linked8 != 0)
+            {
+                if ((&gEwramData->soulTradePackets[1])->packetTag != 0xD)
+                {
+                    ready8 = 0;
+                }
+                else
+                {
+                    ready8 = 1;
+                }
             }
             else
             {
-                SoulTrade_SetOffer(trade->ext.soulTrade.ownKind, trade->ext.soulTrade.ownSoul);
-                SoulTrade_SetAcknowledge(trade->ext.soulTrade.partnerKind, trade->ext.soulTrade.partnerSoul);
-                SoulTrade_ExchangeStatusInline(1);
-                linked13 = 0;
-                if (Link_IsConnected() != 0)
-                {
-                    linked13 = Link_IsPeerActive() != linked13;
-                }
-                if (linked13 != 0)
-                {
-                    if ((&gEwramData->soulTradePackets[1])->packetTag != 0xD)
-                    {
-                        ready13 = 0;
-                    }
-                    else
-                    {
-                        ready13 = 1;
-                    }
-                }
-                else
-                {
-                    ready13 = 0;
-                }
-
-                if (ready13 == 0)
-                {
-                    if (trade->ext.soulTrade.waitCounter < 6)
-                    {
-                        trade->ext.soulTrade.waitCounter += 1;
-                        linked13 = 2;
-                    }
-                    else
-                    {
-                        status = 0;
-                        gEwramData->gameModeUpdateStage = 0x14;
-                        gEwramData->gameModeSubStage = status;
-                        break;
-                    }
-                }
-                else
-                {
-                    trade->ext.soulTrade.waitCounter = 0;
-                    linked13 = 1;
-                }
-
-                if (linked13 == 1)
-                {
-                    SoulTrade_UpdateOfferNames(trade);
-                }
-                peerFlags = PACKET_HANDSHAKE_FLAGS(1);
-                peerDone = 1;
-                peerDone &= peerFlags;
-                if (peerDone)
-                {
-                    gEwramData->gameModeUpdateStage = 0xE;
-                    gEwramData->gameModeSubStage = 0;
-                    trade->ext.soulTrade.waitCounter = 0;
-                }
+                ready8 = 0;
             }
-            break;
-
-        case 14:
-            SoulTrade_DrawTextEntry(trade, 0x374);
-            gEwramData->gameModeSubStage += 1;
-            if (gEwramData->gameModeSubStage > 0x10)
+            if (ready8 != 0)
             {
-                gEwramData->gameModeUpdateStage = 0x14;
-                gEwramData->gameModeSubStage = 0;
-            }
-            else
-            {
-                SoulTrade_SetOffer(trade->ext.soulTrade.ownKind, trade->ext.soulTrade.ownSoul);
-                SoulTrade_SetAcknowledge(trade->ext.soulTrade.partnerKind, trade->ext.soulTrade.partnerSoul);
-                SoulTrade_ExchangeStatusInline(1);
-                linked14 = 0;
-                if (Link_IsConnected() != 0)
+                if ((&gEwramData->soulTradePackets[1])->handshakeFlags == 0)
                 {
-                    linked14 = Link_IsPeerActive() != linked14;
-                }
-                if (linked14 != 0)
-                {
-                    if ((&gEwramData->soulTradePackets[1])->packetTag != 0xD)
+                    if (++gEwramData->gameModeSubStage > 4)
                     {
-                        ready14 = 0;
-                    }
-                    else
-                    {
-                        ready14 = 1;
-                    }
-                }
-                else
-                {
-                    ready14 = 0;
-                }
-
-                if (ready14 == 0)
-                {
-                    if (trade->ext.soulTrade.waitCounter <= 5)
-                    {
-                        trade->ext.soulTrade.waitCounter += 1;
-                        status = 2;
-                    }
-                    else
-                    {
-                        status = 0;
-                        gEwramData->gameModeUpdateStage = 0x14;
-                        gEwramData->gameModeSubStage = status;
-                        break;
-                    }
-                }
-                else
-                {
-                    trade->ext.soulTrade.waitCounter = 0;
-                    status = 1;
-                }
-
-                if (status == 1)
-                {
-                    { register u32 x_ asm("r0") = PACKET_HANDSHAKE_FLAGS(1); peerReady = x_ & status; } /* FAKEMATCH: pinned register (copy before the AND keeps this tail from cross-jumping with case 6) */
-                    // var_4 = var_4 & 1;
-                    // temp_r1_10 = PACKET_HANDSHAKE_FLAGS(1);
-                    if (!peerReady)
-                    {
-                        gEwramData->gameModeUpdateStage = 0x14;
-                        gEwramData->gameModeSubStage = peerReady;
-                    }
-                    else if ((trade->ext.soulTrade.listKind + 1) != PACKET_ACKNOWLEDGED_KIND(1))
-                    {
-    
-                    }
-                    else if (trade->ext.soulTrade.selected.value != (&gEwramData->soulTradePackets[1])->soulIds[1])
-                    {
-    
-                    }
-                    else if (MultiSioSyncGetId() == 1)
-                    {
-                        peerFlagsB = PACKET_HANDSHAKE_FLAGS(1);
-                        peerConfirmed = 4;
-                        peerConfirmed &= peerFlagsB;
-                        if (peerConfirmed)
+                        if (MultiSioSyncGetId() < 2)
                         {
-                            gEwramData->gameModeUpdateStage = 0x10;
+                            gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_SELECT_OFFER;
+                            gEwramData->gameModeSubStage = 0;
+                        }
+                        else
+                        {
+                            gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_LINK_ERROR;
                             gEwramData->gameModeSubStage = 0;
                         }
                     }
-                    else
+                }
+            }
+        }
+        break;
+
+    case SOUL_TRADE_STAGE_LINK_ERROR:
+        EntityDelete(&gEwramData->entityData[3]);
+        EntityDelete(&gEwramData->entityData[6]);
+        Text8_SetRegion(0U, 8U, 0xEU, 8U);
+        Text8_ClearRegion();
+        for (j = 0; j < 8; j++)
+        {
+            Text8_SetRegion(0U, j + 8, 0xE, 1);
+            Text8_ClearRegion();
+            HudMap_ZeroTiles(0x10, j + 4, 0xD);
+        }
+        Link_Stop();
+        Text12_SetRegion(0U, 1U, 0x20U, 4U);
+        Text12_ClearRegion();
+        Text12_SetRegion(0U, 1U, 0x1EU, 4U);
+        Text12_SetCursor(0, 1);
+        for (k = 0; k < 4; k++)
+        {
+            HudMap_WriteTilesWide(3, k + 0xF, k * 0x20 + 0xF020, 0x17);
+        }
+        SoulTrade_DrawTextEntry(trade, 0x372);
+        gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_WAIT_LINK_ERROR;
+        gEwramData->gameModeSubStage = 0;
+        gEwramData->gameModeTimer = 0;
+        /* fallthrough */
+    case SOUL_TRADE_STAGE_WAIT_LINK_ERROR:
+        if (!(gEwramData->gameModeTimer & 0xF))
+        {
+            if (gEwramData->gameModeTimer & 0x10)
+            {
+                HudMap_WriteTilesWide(0x1A, 0x11, 0xF22FU, 1);
+                HudMap_WriteTilesWide(0x1A, 0x12, 0xF23FU, 1);
+            }
+            else
+            {
+                HudMap_WriteTilesWide(0x1A, 0x11, 0xF22EU, 1);
+                HudMap_WriteTilesWide(0x1A, 0x12, 0xF23EU, 1);
+            }
+        }
+        gEwramData->gameModeTimer += 1;
+        if (gEwramData->inputData.repeatedInput & 3)
+        {
+            gEwramData->gameModeTimer = 0;
+            PlaySong(0xF0U);
+            EntityDelete(&gEwramData->entityData[5]);
+            SaveSelect_Close(&gEwramData->entityData[4]);
+            gDisplayRegisters.bldCnt = 0xFF;
+            gDisplayRegisters.bldY = 0x10;
+            result = 1;
+        }
+        break;
+
+    case SOUL_TRADE_STAGE_CANCEL:
+        Link_Stop();
+        PlaySong(0xF0U);
+        EntityDelete(&gEwramData->entityData[3]);
+        EntityDelete(&gEwramData->entityData[6]);
+        EntityDelete(&gEwramData->entityData[5]);
+        gDisplayRegisters.bldCnt = 0xFF;
+        gDisplayRegisters.bldY = 0x10;
+        result = 1;
+        break;
+
+    case SOUL_TRADE_STAGE_SELECT_OFFER:
+        status = SoulTrade_UpdateSelection(trade);
+        SoulTrade_ExchangeStatusInline(0);
+        linked10 = 0;
+        if (Link_IsConnected() != 0)
+        {
+            linked10 = (Link_IsPeerActive() != linked10);
+        }
+        if (linked10 != 0)
+        {
+            if ((&gEwramData->soulTradePackets[1])->packetTag != 0xD)
+            {
+                ready10 = 0;
+            }
+            else
+            {
+                ready10 = 1;
+            }
+        }
+        else
+        {
+            ready10 = 0;
+        }
+
+        if (!SoulTrade_WaitForPeer(trade, ready10))
+        {
+            gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_LINK_ERROR;
+            gEwramData->gameModeSubStage = 0;
+            break;
+        }
+        if (status == -1)
+        {
+            gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_CANCEL;
+            gEwramData->gameModeSubStage = 0;
+        }
+        else if (status != 0)
+        {
+            CursorSprite_Create(&gEwramData->entityData[6], 0xEU);
+            gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_WAIT_ACCEPT;
+            gEwramData->gameModeSubStage = 0;
+        }
+        Entity_UpdateAll();
+        break;
+
+    case SOUL_TRADE_STAGE_WAIT_ACCEPT:
+        SoulTrade_DrawTextEntry(trade, 0x376);
+        SoulTrade_UpdateOfferNames(trade);
+        SoulTrade_ExchangeStatusInline(0);
+        linked12 = 0;
+        if (Link_IsConnected() != 0)
+        {
+            linked12 = (Link_IsPeerActive() != linked12);
+        }
+        if (linked12 != 0)
+        {
+            if ((&gEwramData->soulTradePackets[1])->packetTag != 0xD)
+            {
+                ready12 = 0;
+            }
+            else
+            {
+                ready12 = 1;
+            }
+        }
+        else
+        {
+            ready12 = 0;
+        }
+
+        if (!SoulTrade_WaitForPeer(trade, ready12))
+        {
+            gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_LINK_ERROR;
+            gEwramData->gameModeSubStage = 0;
+            break;
+        }
+        Entity_UpdateAll();
+        if (gEwramData->inputData.repeatedInput & (KEY_LEFT | KEY_RIGHT))
+        {
+            PlaySong(0xF1U);
+            gEwramData->gameModeSubStage ^= 1;
+        }
+
+        choice = gEwramData->gameModeSubStage;
+        cursor = &gEwramData->entityData[6];
+        Entity_SetScreenPos(cursor, choice * 0x3C + 0x50, 0x8E);
+
+        if (gEwramData->inputData.repeatedInput & 1)
+        {
+            if (gEwramData->gameModeSubStage == 0)
+            {
+                EntityDelete(cursor);
+                gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_WAIT_PARTNER;
+                gEwramData->gameModeSubStage = 0;
+            }
+            else
+            {
+                SoulTrade_ReturnToSoulList(trade);
+            }
+        }
+        else if (gEwramData->inputData.repeatedInput & 2)
+        {
+            SoulTrade_ReturnToSoulList(trade);
+        }
+        break;
+
+    case SOUL_TRADE_STAGE_WAIT_PARTNER:
+        SoulTrade_DrawTextEntry(trade, 0x373);
+        Entity_UpdateAll();
+        if (gEwramData->inputData.repeatedInput & 2)
+        {
+            SoulTrade_ResetOffers(trade);
+        }
+        else
+        {
+            SoulTrade_SetOffer(trade->ext.soulTrade.ownKind, trade->ext.soulTrade.ownSoul);
+            SoulTrade_SetAcknowledge(trade->ext.soulTrade.partnerKind, trade->ext.soulTrade.partnerSoul);
+            SoulTrade_ExchangeStatusInline(1);
+            linked13 = 0;
+            if (Link_IsConnected() != 0)
+            {
+                linked13 = Link_IsPeerActive() != linked13;
+            }
+            if (linked13 != 0)
+            {
+                if ((&gEwramData->soulTradePackets[1])->packetTag != 0xD)
+                {
+                    ready13 = 0;
+                }
+                else
+                {
+                    ready13 = 1;
+                }
+            }
+            else
+            {
+                ready13 = 0;
+            }
+
+            if (ready13 == 0)
+            {
+                if (trade->ext.soulTrade.waitCounter < 6)
+                {
+                    trade->ext.soulTrade.waitCounter += 1;
+                    linked13 = 2;
+                }
+                else
+                {
+                    status = 0;
+                    gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_LINK_ERROR;
+                    gEwramData->gameModeSubStage = status;
+                    break;
+                }
+            }
+            else
+            {
+                trade->ext.soulTrade.waitCounter = 0;
+                linked13 = 1;
+            }
+
+            if (linked13 == 1)
+            {
+                SoulTrade_UpdateOfferNames(trade);
+            }
+            peerFlags = PACKET_HANDSHAKE_FLAGS(1);
+            peerDone = 1;
+            peerDone &= peerFlags;
+            if (peerDone)
+            {
+                gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_ACKNOWLEDGE;
+                gEwramData->gameModeSubStage = 0;
+                trade->ext.soulTrade.waitCounter = 0;
+            }
+        }
+        break;
+
+    case SOUL_TRADE_STAGE_ACKNOWLEDGE:
+        SoulTrade_DrawTextEntry(trade, 0x374);
+        gEwramData->gameModeSubStage += 1;
+        if (gEwramData->gameModeSubStage > 0x10)
+        {
+            gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_LINK_ERROR;
+            gEwramData->gameModeSubStage = 0;
+        }
+        else
+        {
+            SoulTrade_SetOffer(trade->ext.soulTrade.ownKind, trade->ext.soulTrade.ownSoul);
+            SoulTrade_SetAcknowledge(trade->ext.soulTrade.partnerKind, trade->ext.soulTrade.partnerSoul);
+            SoulTrade_ExchangeStatusInline(1);
+            linked14 = 0;
+            if (Link_IsConnected() != 0)
+            {
+                linked14 = Link_IsPeerActive() != linked14;
+            }
+            if (linked14 != 0)
+            {
+                if ((&gEwramData->soulTradePackets[1])->packetTag != 0xD)
+                {
+                    ready14 = 0;
+                }
+                else
+                {
+                    ready14 = 1;
+                }
+            }
+            else
+            {
+                ready14 = 0;
+            }
+
+            if (ready14 == 0)
+            {
+                if (trade->ext.soulTrade.waitCounter <= 5)
+                {
+                    trade->ext.soulTrade.waitCounter += 1;
+                    status = 2;
+                }
+                else
+                {
+                    status = 0;
+                    gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_LINK_ERROR;
+                    gEwramData->gameModeSubStage = status;
+                    break;
+                }
+            }
+            else
+            {
+                trade->ext.soulTrade.waitCounter = 0;
+                status = 1;
+            }
+
+            if (status == 1)
+            {
+                {
+                    register u32 x_ asm("r0") = PACKET_HANDSHAKE_FLAGS(1);
+                    peerReady = x_ & status;
+                } /* FAKEMATCH: pinned register (copy before the AND keeps this tail from cross-jumping with case 6) */
+                    // var_4 = var_4 & 1;
+                    // temp_r1_10 = PACKET_HANDSHAKE_FLAGS(1);
+                if (!peerReady)
+                {
+                    gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_LINK_ERROR;
+                    gEwramData->gameModeSubStage = peerReady;
+                }
+                else if ((trade->ext.soulTrade.listKind + 1) != PACKET_ACKNOWLEDGED_KIND(1))
+                {
+                }
+                else if (trade->ext.soulTrade.selected.value != (&gEwramData->soulTradePackets[1])->soulIds[1])
+                {
+                }
+                else if (MultiSioSyncGetId() == 1)
+                {
+                    peerFlagsB = PACKET_HANDSHAKE_FLAGS(1);
+                    peerConfirmed = 4;
+                    peerConfirmed &= peerFlagsB;
+                    if (peerConfirmed)
                     {
-                        if (!MultiSioSyncGetId())
+                        gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_SHOW_RECEIVED;
+                        gEwramData->gameModeSubStage = 0;
+                    }
+                }
+                else
+                {
+                    if (!MultiSioSyncGetId())
+                    {
+                        if (++trade->ext.soulTrade.syncCount > 4)
                         {
-                            if (++trade->ext.soulTrade.syncCount > 4)
-                            {
-                                trade->ext.soulTrade.waitCounter = 0;
-                                gEwramData->gameModeUpdateStage = 0xF;
-                                gEwramData->gameModeSubStage = 0;
-                            }
+                            trade->ext.soulTrade.waitCounter = 0;
+                            gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_WAIT_ACKNOWLEDGE;
+                            gEwramData->gameModeSubStage = 0;
                         }
                     }
                 }
             }
-            break;
+        }
+        break;
 
-        case 15:
-            SoulTrade_DrawTextEntry(trade, 0x374);
-            SoulTrade_SetOffer(trade->ext.soulTrade.ownKind, trade->ext.soulTrade.ownSoul);
-            SoulTrade_SetAcknowledge(trade->ext.soulTrade.partnerKind, trade->ext.soulTrade.partnerSoul);
-            SoulTrade_ExchangeStatusInline(5);
-            linked15 = 0;
-            if (Link_IsConnected() != 0)
-            {
-                linked15 = Link_IsPeerActive() != linked15;
-            }
-            if (linked15 != 0)
-            {
-                if ((&gEwramData->soulTradePackets[1])->packetTag != 0xD)
-                {
-                    ready15 = 0;
-                }
-                else
-                {
-                    ready15 = 1;
-                }
-            }
-            else
+    case SOUL_TRADE_STAGE_WAIT_ACKNOWLEDGE:
+        SoulTrade_DrawTextEntry(trade, 0x374);
+        SoulTrade_SetOffer(trade->ext.soulTrade.ownKind, trade->ext.soulTrade.ownSoul);
+        SoulTrade_SetAcknowledge(trade->ext.soulTrade.partnerKind, trade->ext.soulTrade.partnerSoul);
+        SoulTrade_ExchangeStatusInline(5);
+        linked15 = 0;
+        if (Link_IsConnected() != 0)
+        {
+            linked15 = Link_IsPeerActive() != linked15;
+        }
+        if (linked15 != 0)
+        {
+            if ((&gEwramData->soulTradePackets[1])->packetTag != 0xD)
             {
                 ready15 = 0;
             }
-
-            if (!SoulTrade_WaitForPeer(trade, ready15))
-            {
-                gEwramData->gameModeUpdateStage = 0x14;
-                gEwramData->gameModeSubStage = 0;
-                break;
-            }
-            if (++gEwramData->gameModeSubStage > 0x10)
-            {
-                gEwramData->gameModeUpdateStage = 0x10;
-                gEwramData->gameModeSubStage = 0;
-            }
-            break;
-
-        case 16:
-            if (trade->ext.soulTrade.partnerKind != 0)
-            {
-                SoulTrade_DrawTextEntry(trade, sSoulTradeListTextBases[trade->ext.soulTrade.partnerKind - 1] + trade->ext.soulTrade.partnerSoul);
-            }
-            gEwramData->gameModeUpdateStage = 0x11;
-            gEwramData->gameModeSubStage = 0;
-            break;
-
-        case 17:
-            if (trade->ext.soulTrade.partnerKind != 0)
-            {
-                SoulInventory_AddAmountToSoulTotal(trade->ext.soulTrade.partnerKind - 1, trade->ext.soulTrade.partnerSoul, 1);
-                SaveData_SaveSlotToSram(gEwramData->gameState.currentSaveSlot);
-            }
-            if (trade->ext.soulTrade.ownKind != 0)
-            {
-                SaveData_GiveAwaySoul(gEwramData->gameState.currentSaveSlot, trade->ext.soulTrade.ownKind - 1, trade->ext.soulTrade.ownSoul);
-            }
             else
             {
-                SaveData_SaveSlotToSram(gEwramData->gameState.currentSaveSlot);
+                ready15 = 1;
             }
-            gEwramData->gameModeUpdateStage = 0x12;
+        }
+        else
+        {
+            ready15 = 0;
+        }
+
+        if (!SoulTrade_WaitForPeer(trade, ready15))
+        {
+            gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_LINK_ERROR;
             gEwramData->gameModeSubStage = 0;
             break;
-
-        case 18:
-            SoulTrade_DrawTextEntry(trade, 0x375);
-            if (gEwramData->gameModeSubStage++ > 0x2F)
-            {
-                gEwramData->gameModeUpdateStage = 0x13;
-                gEwramData->gameModeSubStage = 0;
-            }
-            break;
-
-        case 19:
-            trade->ext.soulTrade.ownKind = 0;
-            trade->ext.soulTrade.partnerKind = 0;
-            SoulTrade_SetOffer(0, 0);
-            gDisplayRegisters.bldCnt = 0x3FFF;
-            SaveSelect_Open(saveSelect);
-            EntityDelete(&gEwramData->entityData[3]);
-            EntityDelete(&gEwramData->entityData[6]);
-            gEwramData->gameModeTimer = 0;
-            Link_Stop();
-            gEwramData->gameModeUpdateStage = 3;
+        }
+        if (++gEwramData->gameModeSubStage > 0x10)
+        {
+            gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_SHOW_RECEIVED;
             gEwramData->gameModeSubStage = 0;
-            break;
+        }
+        break;
+
+    case SOUL_TRADE_STAGE_SHOW_RECEIVED:
+        if (trade->ext.soulTrade.partnerKind != 0)
+        {
+            SoulTrade_DrawTextEntry(trade, sSoulTradeListTextBases[trade->ext.soulTrade.partnerKind - 1] + trade->ext.soulTrade.partnerSoul);
+        }
+        gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_APPLY;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case SOUL_TRADE_STAGE_APPLY:
+        if (trade->ext.soulTrade.partnerKind != 0)
+        {
+            SoulInventory_AddAmountToSoulTotal(trade->ext.soulTrade.partnerKind - 1, trade->ext.soulTrade.partnerSoul, 1);
+            SaveData_SaveSlotToSram(gEwramData->gameState.currentSaveSlot);
+        }
+        if (trade->ext.soulTrade.ownKind != 0)
+        {
+            SaveData_GiveAwaySoul(gEwramData->gameState.currentSaveSlot, trade->ext.soulTrade.ownKind - 1, trade->ext.soulTrade.ownSoul);
+        }
+        else
+        {
+            SaveData_SaveSlotToSram(gEwramData->gameState.currentSaveSlot);
+        }
+        gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_SHOW_RESULT;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case SOUL_TRADE_STAGE_SHOW_RESULT:
+        SoulTrade_DrawTextEntry(trade, 0x375);
+        if (gEwramData->gameModeSubStage++ > 0x2F)
+        {
+            gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_FINISH;
+            gEwramData->gameModeSubStage = 0;
+        }
+        break;
+
+    case SOUL_TRADE_STAGE_FINISH:
+        trade->ext.soulTrade.ownKind = 0;
+        trade->ext.soulTrade.partnerKind = 0;
+        SoulTrade_SetOffer(0, 0);
+        gDisplayRegisters.bldCnt = 0x3FFF;
+        SaveSelect_Open(saveSelect);
+        EntityDelete(&gEwramData->entityData[3]);
+        EntityDelete(&gEwramData->entityData[6]);
+        gEwramData->gameModeTimer = 0;
+        Link_Stop();
+        gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_SELECT_SLOT;
+        gEwramData->gameModeSubStage = 0;
+        break;
     }
     return result;
 }
@@ -1485,6 +1518,6 @@ void SoulTrade_ExchangeStatus(u8 status)
     /* Same code as SoulTrade_ExchangeStatusInline. */
     (&gEwramData->soulTradePackets[0])->packetTag = 0xD;
     (&gEwramData->soulTradePackets[0])->handshakeFlags = status;
-    Link_QueueSendBytes((u8*)&gEwramData->soulTradePackets[0], 4);
-    Link_CopyReceivedBytes((u8*)&gEwramData->soulTradePackets[1], 4);
+    Link_QueueSendBytes((u8 *)&gEwramData->soulTradePackets[0], 4);
+    Link_CopyReceivedBytes((u8 *)&gEwramData->soulTradePackets[1], 4);
 }

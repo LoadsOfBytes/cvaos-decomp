@@ -25,4 +25,3 @@ const struct HeadStackGraphics sHeadStackDebrisGraphics[] = {
         .lastDebrisFrame = 31,
     },
 };
-

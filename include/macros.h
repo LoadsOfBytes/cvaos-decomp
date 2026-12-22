@@ -95,7 +95,7 @@
  * @param element Element name
  * @return Offset of the element, in byes
  */
-#define OFFSET_OF(type, element) ((s32)&(((type*)0)->element))
+#define OFFSET_OF(type, element) ((s32)&(((type *)0)->element))
 
 /**
  * @brief Address of an array element, same value as &(array)[index]
@@ -191,7 +191,7 @@
  * @brief Empty `do while(0)` statement
  * 
  */
-#define EMPTY_DO_WHILE {do {} while(0);}
+#define EMPTY_DO_WHILE { do {} while (0); }
 
 #define OPPOSITE_DIRECTION(dir) ((dir) ^ (KEY_RIGHT | KEY_LEFT))
 

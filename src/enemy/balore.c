@@ -349,7 +349,7 @@ void BaloreOverlay_UpdateSprite(struct EwramData_EntityData *entity)
     struct SpriteFrame *frame = (struct SpriteFrame *)entity->ext.baloreOverlay.frame;
     struct SpritePart *dst = (struct SpritePart *)entity->ext.baloreOverlay.parts;
     s32 i;
-    
+
     if (parent->ext.balore.eyeAnim <= 3)
     {
         if (entity->ext.baloreOverlay.mirror != 0)
@@ -442,11 +442,10 @@ void BaloreOverlay_Update(struct EwramData_EntityData *entity)
         return;
     }
     ObjAffine_Set(parent->ext.balore.angle, parent->ext.balore.scale, parent->ext.balore.scale,
-                 entity->ext.baloreOverlay.mirror, 0, entity->affineIndex);
+        entity->ext.baloreOverlay.mirror, 0, entity->affineIndex);
 }
 
 /* called with int arguments here (no re-extension of the s16 values) */
-
 
 /**
  * @brief B41E0 | Balore part that follows the player: graphics
@@ -962,7 +961,8 @@ void BaloreHandHitBox_Update(struct EwramData_EntityData *entity)
     entity->hidden = hand->hidden;
     flags = HIT_FLAGS(hand);
     HIT_FLAGS(entity) = flags;
-    if (entity->hidden) return;
+    if (entity->hidden)
+        return;
     if (hand->flipX)
         angle = hand->ext.baloreHand.armAngle;
     else
@@ -974,7 +974,8 @@ void BaloreHandHitBox_Update(struct EwramData_EntityData *entity)
     entity->posY.whole = hand->posY.whole + y;
     entity->velX.whole = entity->posX.whole - entity->accelX.whole;
     entity->velY.whole = entity->posY.whole - entity->accelY.whole;
-    if (HIT_FLAGS(entity) & 4) Player_QueueEntity(entity, 3);
+    if (HIT_FLAGS(entity) & 4)
+        Player_QueueEntity(entity, 3);
     Hit_CheckWithPlayer(&result, entity);
     ObjAffine_Set(hand->ext.baloreHand.armAngle, 0x10000, 0x10000, hand->flipX, 0, entity->affineIndex);
     if (entity->animScriptIndex != BALORE_HAND_ANIM(hand))
@@ -987,10 +988,10 @@ void BaloreHandHitBox_Update(struct EwramData_EntityData *entity)
 
 /* State byte stores through a plain u8 pointer: a struct-member store is
  * expanded as (x & 0) | v, whose zero would be reused for subState. */
-#define SET_STATE_BYTE(e, s)                \
-    {                                       \
-        *(u8 *)&(e)->state = (s);         \
-        *(u8 *)&(e)->subState = 0;           \
+#define SET_STATE_BYTE(e, s) \
+    { \
+        *(u8 *)&(e)->state = (s); \
+        *(u8 *)&(e)->subState = 0; \
     }
 
 static inline s32 ToPixels(s32 x)
@@ -1037,7 +1038,7 @@ void BaloreHand_Update(struct EwramData_EntityData *entity)
         entity->hidden = 0;
         BALORE_HAND_HIT_FLAGS(entity) &= 0xFB;
         if (BaloreHand_FadeIn(entity))
-            SET_STATE_BYTE(entity, 2);
+            SET_STATE_BYTE(entity, BALORE_HAND_STATE_IDLE);
         break;
     case BALORE_HAND_STATE_IDLE:
     {
@@ -1063,16 +1064,16 @@ void BaloreHand_Update(struct EwramData_EntityData *entity)
         BALORE_HAND_HIT_FLAGS(entity) |= 4;
         if (BaloreHand_UpdateSwipe(entity))
         {
-            SET_STATE_BYTE(entity, 3);
-            entity->stage = 6;
+            SET_STATE_BYTE(entity, BALORE_HAND_STATE_START_RETURN);
+            entity->stage = BALORE_HAND_STATE_DIVE;
         }
         break;
     case BALORE_HAND_STATE_DIVE:
         BALORE_HAND_HIT_FLAGS(entity) &= 0xFB;
         if (BaloreHand_UpdateDive(entity))
         {
-            SET_STATE_BYTE(entity, 3);
-            entity->stage = 2;
+            SET_STATE_BYTE(entity, BALORE_HAND_STATE_START_RETURN);
+            entity->stage = BALORE_HAND_STATE_IDLE;
         }
         break;
     case BALORE_HAND_STATE_RETRACT:
@@ -1136,15 +1137,20 @@ void BaloreHand_Update(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
-static inline s32 Sub16(s16 a, u16 b) { return (s16)a - b; }
+static inline s32 Sub16(s16 a, u16 b)
+{
+    return (s16)a - b;
+}
 
 /* Create a hand and its associated part at a room position. */
 void Balore_CreateHand(struct EwramData_EntityData *owner, u16 x, u16 y, u8 flip, s32 kind)
 {
     struct EwramData_EntityData *hand, *part;
     struct BgLayerState *bg;
-    if (kind == 0) part = Entity_CreateObject(BaloreHand_Update);
-    else part = Entity_CreateObject(BaloreHandB_Update);
+    if (kind == 0)
+        part = Entity_CreateObject(BaloreHand_Update);
+    else
+        part = Entity_CreateObject(BaloreHandB_Update);
     if (part != NULL)
     {
         part->ext.balorePart.body = owner;
@@ -1162,13 +1168,15 @@ void Balore_CreateHand(struct EwramData_EntityData *owner, u16 x, u16 y, u8 flip
             part->hidden = 1;
             part = Entity_CreateObject(BaloreHandHitBox_Update);
         }
-        else part = Entity_CreateObject(BaloreHandBHitBox_Update);
+        else
+            part = Entity_CreateObject(BaloreHandBHitBox_Update);
         if (part != NULL)
         {
             part->ext.balorePart.body = owner;
             part->ext.baloreHitBox.hand = hand;
             part->scrollWithBg = 1;
-            if (kind == 0) part->hidden = 1;
+            if (kind == 0)
+                part->hidden = 1;
         }
     }
 }
@@ -1649,7 +1657,7 @@ s32 Balore_UpdateDeath(struct EwramData_EntityData *entity)
         }
         entity->timer = 0x80;
         entity->subState = BALORE_DEATH_EXPLODE;
-        
+
         break;
     case BALORE_DEATH_EXPLODE:
         if (entity->timer & 1)
@@ -1794,7 +1802,8 @@ void EnemyBaloreCreate(struct EwramData_EntityData *entity)
 void EnemyBaloreUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    if (entity->state != BALORE_STATE_DEATH) Enemy_UpdateHitFlash(entity);
+    if (entity->state != BALORE_STATE_DEATH)
+        Enemy_UpdateHitFlash(entity);
     switch (entity->state)
     {
     case BALORE_STATE_START:
@@ -1802,10 +1811,18 @@ void EnemyBaloreUpdate(struct EwramData_EntityData *entity)
         entity->state = BALORE_STATE_ENTER;
         entity->subState = 0;
         break;
-    case BALORE_STATE_ENTER: Balore_UpdateEnter(entity); break;
-    case BALORE_STATE_HOVER: Balore_UpdateHover(entity); break;
-    case BALORE_STATE_ATTACK: Balore_UpdateAttack(entity); break;
-    case BALORE_STATE_ANIM_ONLY: Anim_Update(entity); return;
+    case BALORE_STATE_ENTER:
+        Balore_UpdateEnter(entity);
+        break;
+    case BALORE_STATE_HOVER:
+        Balore_UpdateHover(entity);
+        break;
+    case BALORE_STATE_ATTACK:
+        Balore_UpdateAttack(entity);
+        break;
+    case BALORE_STATE_ANIM_ONLY:
+        Anim_Update(entity);
+        return;
     case BALORE_STATE_DEATH:
         if (Balore_UpdateDeath(entity))
         {
@@ -1824,12 +1841,13 @@ void EnemyBaloreUpdate(struct EwramData_EntityData *entity)
 void BaloreDebris_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *parent = entity->ext.balorePart.body;
-    if (parent->state == BALORE_INTRO_STATE_HIDE) entity->state = BALORE_DEBRIS_STATE_DELETE;
+    if (parent->state == BALORE_INTRO_STATE_HIDE)
+        entity->state = BALORE_DEBRIS_STATE_DELETE;
     switch (entity->state)
     {
     case BALORE_DEBRIS_STATE_INIT:
         Sprite_Attach(entity, sBaloreSpriteSheet2, parent->ext.balore.gfx,
-                     parent->basePalette);
+            parent->basePalette);
         Anim_StartIndexed(entity, entity->subState, 2, 0);
         entity->drawFunc = Sprite_DrawEntity;
         entity->state = BALORE_DEBRIS_STATE_MOVE;
@@ -1979,7 +1997,7 @@ void BaloreIntroPart_Update(struct EwramData_EntityData *entity)
                 u8 value = sBaloreIntroFlashPalettes[(entity->timer >> 1) & 3];
                 u8 slot = palette - 10;
                 u8 *slots = gEwramData->gameState.sharedObjPaletteVariants;
-    
+
                 if (slots[slot] != value)
                 {
                     slots[slot] = value;
@@ -2098,7 +2116,8 @@ void BaloreHandBHitBox_Update(struct EwramData_EntityData *entity)
     case BALORE_HAND_B_HIT_BOX_STATE_DONE:
         break;
     case BALORE_HAND_B_HIT_BOX_STATE_DELETE:
-        if (entity->affine) ObjAffine_Free(entity->affineIndex);
+        if (entity->affine)
+            ObjAffine_Free(entity->affineIndex);
         EntityDelete(entity);
         return;
     }
@@ -2148,7 +2167,8 @@ void BaloreHandB_Update(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *body = entity->ext.balorePart.body;
     u16 matrix;
     s32 scale;
-    if (body->state == BALORE_INTRO_STATE_HIDE) entity->state = BALORE_HAND_B_STATE_DELETE;
+    if (body->state == BALORE_INTRO_STATE_HIDE)
+        entity->state = BALORE_HAND_B_STATE_DELETE;
     switch (entity->state)
     {
     case BALORE_HAND_B_STATE_INIT:
@@ -2217,11 +2237,13 @@ void BaloreHandB_Update(struct EwramData_EntityData *entity)
         }
         break;
     case BALORE_HAND_B_STATE_DELETE:
-        if (entity->affine) ObjAffine_Free(entity->affineIndex);
+        if (entity->affine)
+            ObjAffine_Free(entity->affineIndex);
         EntityDelete(entity);
         return;
     }
-    if (entity->hidden) return;
+    if (entity->hidden)
+        return;
     scale = (s32)((u32)ToPixels(entity->ext.baloreHand.armLength) << 16) / 76;
     entity->ext.baloreHand.armScale = scale;
     ObjAffine_Set(entity->ext.baloreHand.armAngle, scale, 0x10000, entity->flipX, 0, entity->affineIndex);

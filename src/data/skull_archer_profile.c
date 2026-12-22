@@ -37,4 +37,3 @@ const struct WeaponFrame sMinotaurAxeFrames3[] = {
     { 5, 0, -0x5000, -10, 2 },
     { -1 },
 };
-

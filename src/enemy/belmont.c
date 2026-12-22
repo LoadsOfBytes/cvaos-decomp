@@ -221,6 +221,15 @@ void Belmont_CreateSceneObject(struct EwramData_EntityData *entity, s32 index)
     }
 }
 
+/* Steps of Belmont_UpdateIntro. */
+enum {
+    BELMONT_INTRO_WAIT = 0,
+    BELMONT_INTRO_PAUSE = 1,
+    BELMONT_INTRO_CREATE_SCENE = 2,
+    BELMONT_INTRO_SCENE_DELAY = 3,
+    BELMONT_INTRO_WAIT_SCENE = 4,
+};
+
 /**
  * @brief Intro state (1): gate menus, supply player input, wait and create
  * scene entry 0, then reinitialize Belmont for combat when the scene object is
@@ -230,26 +239,26 @@ void Belmont_UpdateIntro(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *object = &gEwramData->entityData[entity->ext.belmontScene.objectIndex];
     Game_SetMenusEnabled(0);
-    if (entity->stage <= 3)
+    if (entity->stage <= BELMONT_INTRO_SCENE_DELAY)
         SetPlayerInput(1, 0x20);
     switch (entity->stage)
     {
-    case 0:
+    case BELMONT_INTRO_WAIT:
         entity->timer = 56;
         entity->stage++;
         break;
-    case 2:
+    case BELMONT_INTRO_CREATE_SCENE:
         entity->hidden = 1;
         Belmont_CreateSceneObject(entity, 0);
         entity->stage++;
         entity->timer = 32;
         break;
-    case 1:
-    case 3:
+    case BELMONT_INTRO_PAUSE:
+    case BELMONT_INTRO_SCENE_DELAY:
         if (--entity->timer == 0xFF)
             entity->stage++;
         break;
-    case 4:
+    case BELMONT_INTRO_WAIT_SCENE:
         if (object == NULL)
         {
             entity->spawnParam0 = 0;
@@ -266,6 +275,12 @@ void Belmont_UpdateIntro(struct EwramData_EntityData *entity)
 
 /* Belmont scene setup and player position at the room boundary. */
 #define PLAYER (gEwramData->playerState.player)
+/* Steps of Belmont_UpdateSceneBoundary (entity->subState). */
+enum {
+    BELMONT_BOUNDARY_LOAD = 0,
+    BELMONT_BOUNDARY_ACTIVE = 1,
+};
+
 /**
  * @brief Scene state (13): load the display animation, create scene entry
  * 2 at the player boundary and hold the player there while the object
@@ -280,10 +295,12 @@ void Belmont_UpdateSceneBoundary(struct EwramData_EntityData *entity)
     u16 boundary = 192 - bg->xPos.part16.integer;
     s32 state = entity->subState;
 
-    if (state != 1)
+    if (state != BELMONT_BOUNDARY_ACTIVE)
     {
-        if (state > 1) return;
-        if (state != 0) return;
+        if (state > BELMONT_BOUNDARY_ACTIVE)
+            return;
+        if (state != BELMONT_BOUNDARY_LOAD)
+            return;
         if (!Entity_LoadGraphics(entity, graphics, palette, 0, sprite))
         {
             EntityDelete(entity);
@@ -363,14 +380,30 @@ void EnemyBelmontUpdate(struct EwramData_EntityData *entity)
         entity->hidden = 0;
     switch (entity->state)
     {
-    case BELMONT_STATE_ENTER_COMBAT: Belmont_EnterCombat(entity); break;
-    case BELMONT_STATE_COMBAT: Belmont_UpdateCombat(entity); break;
-    case BELMONT_STATE_MELEE_ATTACK: Belmont_UpdateMeleeAttack(entity); break;
-    case BELMONT_STATE_JUMP_ATTACK: Belmont_UpdateJumpAttack(entity); break;
-    case BELMONT_STATE_WAVE_ATTACK: Belmont_UpdateWaveAttack(entity); break;
-    case BELMONT_STATE_SUBWEAPON_ATTACK: Belmont_UpdateSubweaponAttack(entity); break;
-    case BELMONT_STATE_JUMP_SLIDE: Belmont_UpdateJumpSlide(entity); break;
-    case BELMONT_STATE_POWERED_PHASE: Belmont_UpdatePoweredPhase(entity); break;
+    case BELMONT_STATE_ENTER_COMBAT:
+        Belmont_EnterCombat(entity);
+        break;
+    case BELMONT_STATE_COMBAT:
+        Belmont_UpdateCombat(entity);
+        break;
+    case BELMONT_STATE_MELEE_ATTACK:
+        Belmont_UpdateMeleeAttack(entity);
+        break;
+    case BELMONT_STATE_JUMP_ATTACK:
+        Belmont_UpdateJumpAttack(entity);
+        break;
+    case BELMONT_STATE_WAVE_ATTACK:
+        Belmont_UpdateWaveAttack(entity);
+        break;
+    case BELMONT_STATE_SUBWEAPON_ATTACK:
+        Belmont_UpdateSubweaponAttack(entity);
+        break;
+    case BELMONT_STATE_JUMP_SLIDE:
+        Belmont_UpdateJumpSlide(entity);
+        break;
+    case BELMONT_STATE_POWERED_PHASE:
+        Belmont_UpdatePoweredPhase(entity);
+        break;
     }
     Entity_AnimateWithBoxes(entity);
     if (entity->attack == 0)
@@ -557,7 +590,7 @@ void Belmont_UpdateMeleeAttack(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-    case 0:
+    case STEP_START:
         if (Player_GetFocusedActionFlags() & PLAYER_ACTION_CROUCHING)
         {
             if (entity->animScriptIndex != 6)
@@ -570,7 +603,7 @@ void Belmont_UpdateMeleeAttack(struct EwramData_EntityData *entity)
         }
         entity->subState++;
         entity->stage = 0;
-    case 1:
+    case STEP_RUN:
         if (entity->animStep == 4)
         {
             const u16 *songs = sBelmontMeleeSounds;
@@ -602,6 +635,13 @@ void Belmont_UpdateMeleeAttack(struct EwramData_EntityData *entity)
         else \
             (e)->accelX.whole = (e)->velX.whole = 0; \
     }
+/* Steps of Belmont_UpdateJumpAttack. */
+enum {
+    BELMONT_JUMP_ATTACK_RISE_SOUND = 0,
+    BELMONT_JUMP_ATTACK_RISE_START = 1,
+    BELMONT_JUMP_ATTACK_RISE_RUN = 2,
+};
+
 /**
  * @brief Jump state (4): leap, choose airborne attacks and afterimages, resolve
  * terrain and recover on landing.
@@ -707,15 +747,15 @@ void Belmont_UpdateJumpAttack(struct EwramData_EntityData *entity)
     case BELMONT_JUMP_AIR_THROW:
         switch (entity->stage)
         {
-        case 0:
+        case BELMONT_JUMP_ATTACK_RISE_SOUND:
             PlaySong(0x126);
             entity->stage++;
-        case 1:
+        case BELMONT_JUMP_ATTACK_RISE_START:
             if (entity->animScriptIndex != 4)
                 Anim_StartIndexed(entity, 4, 1, 0);
             entity->stage++;
             entity->timer = 16;
-        case 2:
+        case BELMONT_JUMP_ATTACK_RISE_RUN:
             if ((u8)(entity->timer % 5) == 0)
             {
                 struct EwramData_EntityData *effect = Belmont_CreateMovementEffect(entity);
@@ -787,12 +827,12 @@ void Belmont_UpdateJumpAttack(struct EwramData_EntityData *entity)
         {
             switch (entity->stage)
             {
-            case 0:
+            case STEP_START:
                 if (entity->animScriptIndex != 5)
                     Anim_StartIndexed(entity, 5, 1, 0);
                 entity->stage++;
                 break;
-            case 1:
+            case STEP_RUN:
                 if (entity->animStep == 8)
                 {
                     PlaySong(0xFC);
@@ -822,6 +862,13 @@ void Belmont_UpdateJumpAttack(struct EwramData_EntityData *entity)
     }
 }
 
+/* Steps of BelmontWaveProjectile_Update. */
+enum {
+    BELMONT_WAVE_STATE_DELAY = 0,
+    BELMONT_WAVE_STATE_LAUNCH = 1,
+    BELMONT_WAVE_STATE_FLY = 2,
+};
+
 /**
  * @brief Wait for the initial delay, rise with gravity and alternate frames
  * 7/8, then remove at the existing downward-velocity threshold.
@@ -831,7 +878,7 @@ void BelmontWaveProjectile_Update(struct EwramData_EntityData *entity)
     s32 state = entity->state;
     switch (state)
     {
-    case 0:
+    case BELMONT_WAVE_STATE_DELAY:
         if (--entity->timer == 0xFF)
         {
             entity->state++;
@@ -839,7 +886,7 @@ void BelmontWaveProjectile_Update(struct EwramData_EntityData *entity)
             entity->subState = state;
         }
         break;
-    case 1:
+    case BELMONT_WAVE_STATE_LAUNCH:
         entity->hidden = 0;
         entity->state++;
         entity->stage = 0;
@@ -848,7 +895,7 @@ void BelmontWaveProjectile_Update(struct EwramData_EntityData *entity)
         entity->accelY.whole = 0x1000;
         entity->animFrame = 7;
         break;
-    case 2:
+    case BELMONT_WAVE_STATE_FLY:
         if ((entity->timer++ & 1) != 0)
         {
             if (entity->animFrame == 7)
@@ -915,6 +962,14 @@ void Belmont_SpawnProjectileWave(struct EwramData_EntityData *entity)
     } while (i <= 9);
 }
 
+/* Steps of Belmont_UpdateWaveAttack. */
+enum {
+    BELMONT_WAVE_CAST = 0,
+    BELMONT_WAVE_HOLD = 1,
+    BELMONT_WAVE_THROW = 2,
+    BELMONT_WAVE_RECOVER = 3,
+};
+
 /**
  * @brief Wave state (5): sequence charge/release animations and countdowns,
  * spawn the projectile wave, then recover to combat.
@@ -924,7 +979,7 @@ void Belmont_UpdateWaveAttack(struct EwramData_EntityData *entity)
     s32 state = entity->subState;
     switch (state)
     {
-    case 0:
+    case BELMONT_WAVE_CAST:
         if (entity->stage == 0)
         {
             Anim_StartIndexed(entity, 7, 1, 0);
@@ -937,7 +992,7 @@ void Belmont_UpdateWaveAttack(struct EwramData_EntityData *entity)
             entity->animFlags |= ANIM_FLAG_PAUSED;
         }
         break;
-    case 1:
+    case BELMONT_WAVE_HOLD:
         if (entity->stage == 0)
         {
             entity->timer = 24;
@@ -949,7 +1004,7 @@ void Belmont_UpdateWaveAttack(struct EwramData_EntityData *entity)
             entity->stage = 0;
         }
         break;
-    case 2:
+    case BELMONT_WAVE_THROW:
         if (entity->stage == 0)
         {
             Anim_StartIndexed(entity, 4, 1, 0);
@@ -962,7 +1017,7 @@ void Belmont_UpdateWaveAttack(struct EwramData_EntityData *entity)
             Belmont_SpawnProjectileWave(entity);
         }
         break;
-    case 3:
+    case BELMONT_WAVE_RECOVER:
         if (entity->stage == 0)
         {
             entity->timer = 128;
@@ -978,6 +1033,21 @@ void Belmont_UpdateWaveAttack(struct EwramData_EntityData *entity)
     }
 }
 
+/* Steps of Belmont_UpdateSubweaponAttack. */
+enum {
+    BELMONT_SUBWEAPON_CHOOSE = 0,
+    BELMONT_SUBWEAPON_AIM = 1,
+    BELMONT_SUBWEAPON_THROW = 2,
+    BELMONT_SUBWEAPON_RECOVER = 3,
+};
+
+/* Steps of Belmont_UpdateSubweaponAttack. */
+enum {
+    BELMONT_SUBWEAPON_KIND_THROW_0 = 0,
+    BELMONT_SUBWEAPON_KIND_THROW_1 = 1,
+    BELMONT_SUBWEAPON_KIND_THROW_2 = 2,
+};
+
 /**
  * @brief Subweapon state (6): select a variant from target position,
  * telegraph with timed effects and spawn at frame 32 before recovery.
@@ -987,18 +1057,18 @@ void Belmont_UpdateSubweaponAttack(struct EwramData_EntityData *entity)
     s32 state = entity->subState;
     switch (state)
     {
-    case 0:
+    case BELMONT_SUBWEAPON_CHOOSE:
         Anim_StartIndexed(entity, 7, 1, 0);
         if (Entity_GetTargetDistanceY(entity) > 16)
             entity->stage = state;
         else if (Entity_IsTargetInCenteredBox(entity, 160, 32))
-            entity->stage = 2;
+            entity->stage = BELMONT_SUBWEAPON_KIND_THROW_2;
         else
-            entity->stage = 1;
+            entity->stage = BELMONT_SUBWEAPON_KIND_THROW_1;
         entity->subState++;
         entity->timer = 20;
         break;
-    case 1:
+    case BELMONT_SUBWEAPON_AIM:
         if (entity->animStep == 4)
             entity->animFlags |= ANIM_FLAG_PAUSED;
         if (--entity->timer == 255)
@@ -1027,20 +1097,26 @@ void Belmont_UpdateSubweaponAttack(struct EwramData_EntityData *entity)
             Effect_CreateFromTable(position, entity->posY.whole - 0x200000, 0, -0x2000, 4, kind);
         }
         break;
-    case 2:
+    case BELMONT_SUBWEAPON_THROW:
         if (entity->animFrame == 32)
         {
             switch (entity->stage)
             {
-            case 0: Belmont_CreateSubweapon(entity, 0); break;
-            case 1: Belmont_CreateSubweapon(entity, 1); break;
-            case 2: Belmont_CreateSubweapon(entity, 2); break;
+            case BELMONT_SUBWEAPON_KIND_THROW_0:
+                Belmont_CreateSubweapon(entity, 0);
+                break;
+            case BELMONT_SUBWEAPON_KIND_THROW_1:
+                Belmont_CreateSubweapon(entity, 1);
+                break;
+            case BELMONT_SUBWEAPON_KIND_THROW_2:
+                Belmont_CreateSubweapon(entity, 2);
+                break;
             }
             entity->subState++;
-            entity->stage = 0;
+            entity->stage = BELMONT_SUBWEAPON_KIND_THROW_0;
         }
         break;
-    case 3:
+    case BELMONT_SUBWEAPON_RECOVER:
         if (entity->animDone)
         {
             entity->state = BELMONT_STATE_COMBAT;
@@ -1112,6 +1188,14 @@ struct EwramData_EntityData *Belmont_CreatePowerParticle(struct EwramData_Entity
     return effect;
 }
 
+/* Steps of Belmont_UpdatePoweredPhase. */
+enum {
+    BELMONT_POWERED_CREATE_WEAPON = 0,
+    BELMONT_POWERED_RISE = 1,
+    BELMONT_POWERED_WEAPON_SPIN = 2,
+    BELMONT_POWERED_DESCEND = 3,
+};
+
 /**
  * @brief Powered state (8): create the attached weapon, sequence tracked sounds
  * and rising particles, then descend and clean up the weapon on ground contact.
@@ -1122,7 +1206,7 @@ void Belmont_UpdatePoweredPhase(struct EwramData_EntityData *entity)
     s32 state = entity->subState;
     switch (state)
     {
-    case 0:
+    case BELMONT_POWERED_CREATE_WEAPON:
         entity->ext.belmont.powerStep++;
         if (!Belmont_CreateAttachedWeapon(entity))
         {
@@ -1141,7 +1225,7 @@ void Belmont_UpdatePoweredPhase(struct EwramData_EntityData *entity)
         if (weapon->enemyId == entity->enemyId && weapon)
             Player_RegisterSolidObject(weapon, &sBelmontWeaponSolidCallbacks);
         break;
-    case 1:
+    case BELMONT_POWERED_RISE:
         if (entity->stage == 0)
         {
             Sound_PlayTracked(250);
@@ -1163,7 +1247,7 @@ void Belmont_UpdatePoweredPhase(struct EwramData_EntityData *entity)
             }
         }
         break;
-    case 2:
+    case BELMONT_POWERED_WEAPON_SPIN:
     {
         s32 inner = entity->stage;
         if (inner == 0)
@@ -1198,9 +1282,8 @@ void Belmont_UpdatePoweredPhase(struct EwramData_EntityData *entity)
         }
         break;
     }
-    case 3:
+    case BELMONT_POWERED_DESCEND:
     {
-
         if (entity->stage == 0)
         {
             entity->velY.whole = Q16(0.5);
@@ -1234,6 +1317,13 @@ void Belmont_UpdatePoweredPhase(struct EwramData_EntityData *entity)
     entity->velY.whole += entity->accelY.whole;
 }
 
+/* Steps of Belmont_UpdateDodge. */
+enum {
+    BELMONT_DODGE_START = 0,
+    BELMONT_DODGE_BACKFLIP = 1,
+    BELMONT_DODGE_GLIDE = 2,
+};
+
 /**
  * @brief Dodge state (9): create afterimages, move backward relative to
  * facing with timed flashing and terrain bounds handling, then return
@@ -1244,7 +1334,7 @@ void Belmont_UpdateDodge(struct EwramData_EntityData *entity)
     s32 state = entity->subState;
     switch (state)
     {
-    case 0:
+    case BELMONT_DODGE_START:
         entity->palette = entity->basePalette;
         entity->hitFlashTimer = state;
         entity->ext.belmont.flash = state;
@@ -1257,7 +1347,7 @@ void Belmont_UpdateDodge(struct EwramData_EntityData *entity)
         Afterimage_Create(entity, 48, 5, 2);
         Afterimage_Create(entity, 48, 3, 2);
         break;
-    case 1:
+    case BELMONT_DODGE_BACKFLIP:
         if (entity->animDone)
         {
             PlaySong(0x128);
@@ -1277,7 +1367,7 @@ void Belmont_UpdateDodge(struct EwramData_EntityData *entity)
             entity->timer = 80;
         }
         break;
-    case 2:
+    case BELMONT_DODGE_GLIDE:
     {
         s32 collision;
         Entity_FaceTarget(entity);
@@ -1314,6 +1404,21 @@ void Belmont_UpdateDodge(struct EwramData_EntityData *entity)
     Anim_Update(entity);
 }
 
+/* Steps of Belmont_UpdateJumpSlide. */
+enum {
+    BELMONT_JUMP_SLIDE_JUMP = 0,
+    BELMONT_JUMP_SLIDE_LAND = 1,
+    BELMONT_JUMP_SLIDE_SLIDE_START = 2,
+    BELMONT_JUMP_SLIDE_SLIDE = 3,
+};
+
+/* Steps of Belmont_UpdateJumpSlide. */
+enum {
+    BELMONT_SLIDE_JUMP_START = 0,
+    BELMONT_SLIDE_JUMP_RISE = 1,
+    BELMONT_SLIDE_JUMP_FALL = 2,
+};
+
 /**
  * @brief Jump/slide state (10): jump and land, sequence the recovery
  * animations, then move with active damage until the countdown completes.
@@ -1324,10 +1429,10 @@ void Belmont_UpdateJumpSlide(struct EwramData_EntityData *entity)
     s32 collision;
     switch (state)
     {
-    case 0:
+    case BELMONT_JUMP_SLIDE_JUMP:
         switch (entity->stage)
         {
-        case 0:
+        case BELMONT_SLIDE_JUMP_START:
             if (entity->flipX)
                 entity->velX.whole = -Q16(0.5);
             else
@@ -1340,7 +1445,7 @@ void Belmont_UpdateJumpSlide(struct EwramData_EntityData *entity)
             if (entity->animScriptIndex != 3)
                 Anim_StartIndexed(entity, 3, 1, 0);
             break;
-        case 1:
+        case BELMONT_SLIDE_JUMP_RISE:
             collision = Entity_MoveWithCollisionProfile(entity, sBelmontMoveProfile, 4, 0);
             if (collision & 3)
             {
@@ -1359,7 +1464,7 @@ void Belmont_UpdateJumpSlide(struct EwramData_EntityData *entity)
             if (entity->velY.whole >= -(entity->accelY.whole << 1))
                 entity->stage++;
             break;
-        case 2:
+        case BELMONT_SLIDE_JUMP_FALL:
             collision = Entity_MoveWithCollisionProfile(entity, sBelmontMoveProfile, 4, 0);
             if (collision & 3)
             {
@@ -1382,7 +1487,7 @@ void Belmont_UpdateJumpSlide(struct EwramData_EntityData *entity)
                 entity->accelY.whole = 0;
                 entity->velY.whole = 0;
                 entity->subState++;
-                entity->stage = 0;
+                entity->stage = BELMONT_SLIDE_JUMP_START;
             }
             break;
         }
@@ -1391,7 +1496,7 @@ void Belmont_UpdateJumpSlide(struct EwramData_EntityData *entity)
         entity->velX.whole += entity->accelX.whole;
         entity->velY.whole += entity->accelY.whole;
         break;
-    case 1:
+    case BELMONT_JUMP_SLIDE_LAND:
     {
         entity->attack = 0;
         PlaySong(0x127);
@@ -1399,17 +1504,17 @@ void Belmont_UpdateJumpSlide(struct EwramData_EntityData *entity)
         if (entity->animScriptIndex != 4)
             Anim_StartIndexed(entity, 4, 1, 0);
         entity->subState++;
-        entity->stage = 0;
+        entity->stage = BELMONT_SLIDE_JUMP_START;
     }
     /* The original intentionally continues through the following phases. */
-    case 2:
+    case BELMONT_JUMP_SLIDE_SLIDE_START:
         if (entity->animDone)
         {
             if (entity->animScriptIndex != 8)
                 Anim_StartIndexed(entity, 8, 1, 0);
             entity->timer = 48;
             entity->subState++;
-            entity->stage = 0;
+            entity->stage = BELMONT_SLIDE_JUMP_START;
             entity->velY.whole = Q16(0.5);
             if (entity->flipX)
             {
@@ -1422,7 +1527,7 @@ void Belmont_UpdateJumpSlide(struct EwramData_EntityData *entity)
                 entity->accelX.whole = 0x900;
             }
         }
-    case 3:
+    case BELMONT_JUMP_SLIDE_SLIDE:
     {
         entity->attack = 75;
         collision = Entity_MoveWithCollisionProfile(entity, sBelmontMoveProfile, 4, 0);
@@ -1633,8 +1738,8 @@ void Belmont_UpdateHitReaction(struct EwramData_EntityData *entity)
                 entity->subState = 0;
                 return;
             }
-            if ((Entity_IsOffsetOutsideRoom(entity, 128, 0) && !entity->flipX) ||
-                (Entity_IsOffsetOutsideRoom(entity, -128, 0) && entity->flipX))
+            if ((Entity_IsOffsetOutsideRoom(entity, 128, 0) && !entity->flipX)
+                || (Entity_IsOffsetOutsideRoom(entity, -128, 0) && entity->flipX))
             {
                 entity->state = BELMONT_STATE_DODGE;
                 entity->stage = 0;
@@ -1651,6 +1756,15 @@ void Belmont_UpdateHitReaction(struct EwramData_EntityData *entity)
     }
 }
 
+/* Steps of Belmont_UpdateDefeat. */
+enum {
+    BELMONT_DEFEAT_KNEEL = 0,
+    BELMONT_DEFEAT_BLEED = 1,
+    BELMONT_DEFEAT_WAIT = 2,
+    BELMONT_DEFEAT_CREATE_SCENE = 3,
+    BELMONT_DEFEAT_DONE = 4,
+};
+
 /**
  * @brief Defeat state (0xF0): play defeat animation, create scene entry 1 and
  * update completion flags/target tracking when the scene object finishes.
@@ -1659,7 +1773,7 @@ void Belmont_UpdateDefeat(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-    case 0:
+    case BELMONT_DEFEAT_KNEEL:
         if (entity->stage == 0)
         {
             if (entity->animScriptIndex != 13)
@@ -1675,7 +1789,7 @@ void Belmont_UpdateDefeat(struct EwramData_EntityData *entity)
         }
         Anim_Update(entity);
         break;
-    case 1:
+    case BELMONT_DEFEAT_BLEED:
         if (entity->timer & 1)
         {
             s32 offset = -0x40000;
@@ -1693,14 +1807,14 @@ void Belmont_UpdateDefeat(struct EwramData_EntityData *entity)
             entity->stage = 0;
         }
         break;
-    case 2:
+    case BELMONT_DEFEAT_WAIT:
         if (--entity->timer == 255)
         {
             entity->subState++;
             entity->stage = 0;
         }
         break;
-    case 3:
+    case BELMONT_DEFEAT_CREATE_SCENE:
         if (entity->stage == 0)
         {
             Belmont_CreateSceneObject(entity, 1);
@@ -1727,7 +1841,7 @@ void Belmont_UpdateDefeat(struct EwramData_EntityData *entity)
             }
         }
         break;
-    case 4:
+    case BELMONT_DEFEAT_DONE:
         if (entity->stage == 0)
             entity->stage++;
         break;
@@ -1786,7 +1900,8 @@ s32 Belmont_CreateAttachedWeapon(struct EwramData_EntityData *entity)
     void *sprite = sBelmontSpriteSheet;
     u8 *graphics = sBelmontWeaponGfx;
     struct EwramData_EntityData *weapon = Entity_CreateObject(BelmontAttachedWeapon_Update);
-    if (!weapon) return 0;
+    if (!weapon)
+        return 0;
     if (!Entity_LoadGraphics(weapon, graphics, palette, 1, sprite))
     {
         EntityDelete(weapon);
@@ -1828,9 +1943,15 @@ struct EwramData_EntityData *Belmont_CreateSubweapon(struct EwramData_EntityData
         update = BelmontSubweapon0_Update;
         slot = 0;
         break;
-    case 1: update = BelmontSubweapon1_Update; break;
-    case 2: update = BelmontSubweapon2_Update; break;
-    case 3: update = BelmontSubweapon3_Update; break;
+    case 1:
+        update = BelmontSubweapon1_Update;
+        break;
+    case 2:
+        update = BelmontSubweapon2_Update;
+        break;
+    case 3:
+        update = BelmontSubweapon3_Update;
+        break;
     }
     weapon = Entity_CreateObject(update);
     if (!weapon)

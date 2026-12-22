@@ -262,6 +262,18 @@ static inline void Debris(struct EwramData_EntityData *entity, s16 dx, s16 dy, s
     }
 }
 
+/* Steps of DeathWeapon_UpdateWallTraversal. */
+enum {
+    DEATH_WEAPON_TRAVERSAL_START = 0,
+    DEATH_WEAPON_TRAVERSAL_DROP = 1,
+    DEATH_WEAPON_TRAVERSAL_FLOOR = 2,
+    DEATH_WEAPON_TRAVERSAL_RIGHT_WALL = 3,
+    DEATH_WEAPON_TRAVERSAL_CEILING = 4,
+    DEATH_WEAPON_TRAVERSAL_LEFT_WALL = 5,
+    DEATH_WEAPON_TRAVERSAL_RETURN = 6,
+    DEATH_WEAPON_TRAVERSAL_SLOW_DOWN = 7,
+};
+
 /**
  * @brief Move the weapon around the room collision surfaces with debris,
  * then home toward the supplied owner and decelerate its rotation.
@@ -274,40 +286,40 @@ s32 DeathWeapon_UpdateWallTraversal(struct EwramData_EntityData *entity, struct 
 
     switch (entity->stage)
     {
-    case 0:
+    case DEATH_WEAPON_TRAVERSAL_START:
         SPEED = 0;
         SPIN_SPEED = 0;
-        entity->stage = 1;
+        entity->stage = DEATH_WEAPON_TRAVERSAL_DROP;
         entity->velY.whole = -Q16(1.5);
         entity->velX.whole = 0;
         entity->accelX.whole = 0;
         break;
-    case 1:
-        {
+    case DEATH_WEAPON_TRAVERSAL_DROP:
+    {
         s16 c = Collision_GetPushDown((s16)x, (s16)y - 0x18);
         if (c != 0)
         {
             Sound_PlayTracked(0x105);
             entity->posY.part16.integer = c + entity->posY.part16.integer;
             entity->velY.whole = 0;
-            entity->stage = 2;
+            entity->stage = DEATH_WEAPON_TRAVERSAL_FLOOR;
         }
-        }
-        break;
-    case 2:
+    }
+    break;
+    case DEATH_WEAPON_TRAVERSAL_FLOOR:
         Debris(entity, 0, -0x18, -0x8000, 0);
         entity->velX.whole = SPEED;
         {
-        s32 c = Collision_GetPushLeft((s16)x + 0x18, (s16)y);
-        if (c != 0)
-        {
-            entity->posX.part16.integer = Pos_Add(entity->posX.part16.integer, c);
-            entity->velX.whole = 0;
-            entity->stage = 3;
-        }
+            s32 c = Collision_GetPushLeft((s16)x + 0x18, (s16)y);
+            if (c != 0)
+            {
+                entity->posX.part16.integer = Pos_Add(entity->posX.part16.integer, c);
+                entity->velX.whole = 0;
+                entity->stage = DEATH_WEAPON_TRAVERSAL_RIGHT_WALL;
+            }
         }
         break;
-    case 3:
+    case DEATH_WEAPON_TRAVERSAL_RIGHT_WALL:
         Debris(entity, 0x18, 0, -0x8000, -0x20000);
         entity->velY.whole = SPEED;
         {
@@ -315,46 +327,46 @@ s32 DeathWeapon_UpdateWallTraversal(struct EwramData_EntityData *entity, struct 
             s16 sy = y;
             s32 c2, c = Collision_GetPushLeft(sx + 8, sy + 0x28);
             if (c != 0)
-                {
-                    entity->posX.part16.integer = Pos_Add(entity->posX.part16.integer, c);
-                }
+            {
+                entity->posX.part16.integer = Pos_Add(entity->posX.part16.integer, c);
+            }
             c2 = Collision_GetPushUp(sx, sy + 0x18);
             if (c2 != 0)
             {
                 entity->posY.part16.integer = Pos_Add(entity->posY.part16.integer, c2);
                 entity->velY.whole = 0;
-                entity->stage = 4;
+                entity->stage = DEATH_WEAPON_TRAVERSAL_CEILING;
             }
         }
         break;
-    case 4:
+    case DEATH_WEAPON_TRAVERSAL_CEILING:
         Debris(entity, 0, 0x18, -0x28000, 0);
         entity->velX.whole = -SPEED;
         {
-        s32 c = Collision_GetPushRight((s16)x - 0x20, (s16)y);
-        if (c != 0)
-        {
-            entity->posX.part16.integer = Pos_Add(entity->posX.part16.integer, c);
-            entity->velX.whole = 0;
-            entity->stage = 5;
-        }
+            s32 c = Collision_GetPushRight((s16)x - 0x20, (s16)y);
+            if (c != 0)
+            {
+                entity->posX.part16.integer = Pos_Add(entity->posX.part16.integer, c);
+                entity->velX.whole = 0;
+                entity->stage = DEATH_WEAPON_TRAVERSAL_LEFT_WALL;
+            }
         }
         break;
-    case 5:
+    case DEATH_WEAPON_TRAVERSAL_LEFT_WALL:
         Debris(entity, -0x18, 0, -0x8000, 0x20000);
         entity->velY.whole = -SPEED;
         {
-        s16 c = Collision_GetPushUp((s16)x, (s16)y - 0x20);
-        if (c != 0)
-        {
-            Sound_StopTracked(0x105);
-            entity->posY.part16.integer = c + entity->posY.part16.integer;
-            entity->stage = 6;
-            SPIN_SPEED = 0xF877;
-        }
+            s16 c = Collision_GetPushUp((s16)x, (s16)y - 0x20);
+            if (c != 0)
+            {
+                Sound_StopTracked(0x105);
+                entity->posY.part16.integer = c + entity->posY.part16.integer;
+                entity->stage = DEATH_WEAPON_TRAVERSAL_RETURN;
+                SPIN_SPEED = 0xF877;
+            }
         }
         break;
-    case 6:
+    case DEATH_WEAPON_TRAVERSAL_RETURN:
     {
         s32 tx, ty, ex, ey;
         u32 dist;
@@ -369,16 +381,16 @@ s32 DeathWeapon_UpdateWallTraversal(struct EwramData_EntityData *entity, struct 
         ey = entity->posY.whole;
         dist = Sqrt(((ex - tx) >> 16) * ((ex - tx) >> 16) + ((ey - ty) >> 16) * ((ey - ty) >> 16)) << 16;
         Entity_AccelerateAlongAngle(entity,
-                     ArcTan2(Q16_TO_INT(tx) - (s16)entity->posX.part16.integer,
-                             Q16_TO_INT(ty) - (s16)entity->posY.part16.integer),
-                     speed = dist >> 4, 0, 0, 0);
+            ArcTan2(Q16_TO_INT(tx) - (s16)entity->posX.part16.integer,
+                Q16_TO_INT(ty) - (s16)entity->posY.part16.integer),
+            speed = dist >> 4, 0, 0, 0);
         entity->velX.whole = entity->posX.whole - ex;
         entity->velY.whole = entity->posY.whole - ey;
         if (speed <= 0x7FFF)
-            entity->stage = 7;
+            entity->stage = DEATH_WEAPON_TRAVERSAL_SLOW_DOWN;
         break;
     }
-    case 7:
+    case DEATH_WEAPON_TRAVERSAL_SLOW_DOWN:
         SPIN += SPIN_SPEED;
         if (!(entity->timer & 0x1F))
             PlaySong(0x135);
@@ -391,15 +403,15 @@ s32 DeathWeapon_UpdateWallTraversal(struct EwramData_EntityData *entity, struct 
             return 1;
         break;
     }
-    if (entity->stage <= 5)
+    if (entity->stage <= DEATH_WEAPON_TRAVERSAL_LEFT_WALL)
     {
         EntityAccelerateAndMove(entity, 0x70000);
         SPIN += SPIN_SPEED;
     }
-    if (entity->stage > 1)
+    if (entity->stage > DEATH_WEAPON_TRAVERSAL_DROP)
     {
         entity->timer++;
-        if (entity->stage <= 5 && SPEED <= 0x6FFFF)
+        if (entity->stage <= DEATH_WEAPON_TRAVERSAL_LEFT_WALL && SPEED <= 0x6FFFF)
         {
             SPEED += 0x4000;
             SPIN_SPEED = -0x100 - SPEED / 0x60;
@@ -674,8 +686,20 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
 
         x = Cos(a);
         y = 0x80000;
-        do { do { x = x * 48 + RandomSigned(y); } while (0); } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
-        do { do { y = Sin(a) * 48 + RandomSigned(y); } while (0); } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
+        do
+        {
+            do
+            {
+                x = x * 48 + RandomSigned(y);
+            } while (0);
+        } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
+        do
+        {
+            do
+            {
+                y = Sin(a) * 48 + RandomSigned(y);
+            } while (0);
+        } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
         fx = Effect_SpawnShared(entity->posX.whole + x, entity->posY.whole + y, 0, 6);
         if (fx != NULL)
             fx->accelY.whole = -0x800;
@@ -804,66 +828,66 @@ void DeathIntroEffect_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case DEATH_INTRO_EFFECT_STATE_INIT:
-            if (!Entity_LoadGraphics(entity, sDeathGfx, sDeathPalette, 2, sDeathSpriteSheet))
-            {
-                EntityDelete(entity);
-                return;
-            }
-            entity->spriteLayer = 0x19;
-            Anim_StartIndexed(entity, 0x18, 2, 1);
-            entity->scrollWithBg = 0;
-            entity->velX.whole = Q16(128);
-            entity->velY.whole = Q16(96);
-            entity->state = DEATH_INTRO_EFFECT_STATE_WAIT;
-            /* Fall through. */
-        case DEATH_INTRO_EFFECT_STATE_WAIT:
-            {
-                struct BgLayerState *bg = &gEwramData->bgInfo[1];
-                entity->posX.whole = entity->velX.whole - bg->xPos.whole / 2;
-                entity->posY.whole = entity->velY.whole - bg->yPos.whole / 2;
-            }
-            if (owner->ext.death.flags & DEATH_FLAG_INTRO_DONE)
-            {
-                entity->timer = 0x30;
-                entity->state = DEATH_INTRO_EFFECT_STATE_DELAY;
-            }
+    case DEATH_INTRO_EFFECT_STATE_INIT:
+        if (!Entity_LoadGraphics(entity, sDeathGfx, sDeathPalette, 2, sDeathSpriteSheet))
+        {
+            EntityDelete(entity);
+            return;
+        }
+        entity->spriteLayer = 0x19;
+        Anim_StartIndexed(entity, 0x18, 2, 1);
+        entity->scrollWithBg = 0;
+        entity->velX.whole = Q16(128);
+        entity->velY.whole = Q16(96);
+        entity->state = DEATH_INTRO_EFFECT_STATE_WAIT;
+        /* Fall through. */
+    case DEATH_INTRO_EFFECT_STATE_WAIT:
+    {
+        struct BgLayerState *bg = &gEwramData->bgInfo[1];
+        entity->posX.whole = entity->velX.whole - bg->xPos.whole / 2;
+        entity->posY.whole = entity->velY.whole - bg->yPos.whole / 2;
+    }
+        if (owner->ext.death.flags & DEATH_FLAG_INTRO_DONE)
+        {
+            entity->timer = 0x30;
+            entity->state = DEATH_INTRO_EFFECT_STATE_DELAY;
+        }
+        break;
+    case DEATH_INTRO_EFFECT_STATE_DELAY:
+    {
+        struct BgLayerState *bg = &gEwramData->bgInfo[1];
+        entity->posX.whole = entity->velX.whole - bg->xPos.whole / 2;
+        entity->posY.whole = entity->velY.whole - bg->yPos.whole / 2;
+    }
+        if (entity->timer == 0)
+        {
+            entity->state = DEATH_INTRO_EFFECT_STATE_LEAVE;
+            entity->timer = 0x20;
+            entity->velY.whole = -Q16(1);
+            entity->accelY.whole = -Q16(0.125);
             break;
-        case DEATH_INTRO_EFFECT_STATE_DELAY:
+        }
+        entity->timer--;
+        break;
+    case DEATH_INTRO_EFFECT_STATE_LEAVE:
+        EntityAccelerateAndMoveY(entity, 0x80000);
+        if (!(entity->timer & 3))
+        {
+            struct EwramData_EntityData *spark = Death_CreateHelper(entity, DeathBlinkEffect_Update);
+            if (spark)
             {
-                struct BgLayerState *bg = &gEwramData->bgInfo[1];
-                entity->posX.whole = entity->velX.whole - bg->xPos.whole / 2;
-                entity->posY.whole = entity->velY.whole - bg->yPos.whole / 2;
+                spark->posX.whole = entity->posX.whole;
+                spark->posY.whole = entity->posY.whole;
+                spark->subState = 0x18;
             }
-            if (entity->timer == 0)
-            {
-                entity->state = DEATH_INTRO_EFFECT_STATE_LEAVE;
-                entity->timer = 0x20;
-                entity->velY.whole = -Q16(1);
-                entity->accelY.whole = -Q16(0.125);
-                break;
-            }
-            entity->timer--;
-            break;
-        case DEATH_INTRO_EFFECT_STATE_LEAVE:
-            EntityAccelerateAndMoveY(entity, 0x80000);
-            if (!(entity->timer & 3))
-            {
-                struct EwramData_EntityData *spark = Death_CreateHelper(entity, DeathBlinkEffect_Update);
-                if (spark)
-                {
-                    spark->posX.whole = entity->posX.whole;
-                    spark->posY.whole = entity->posY.whole;
-                    spark->subState = 0x18;
-                }
-            }
-            if (entity->timer == 0)
-            {
-                EntityDelete(entity);
-                return;
-            }
-            entity->timer--;
-            break;
+        }
+        if (entity->timer == 0)
+        {
+            EntityDelete(entity);
+            return;
+        }
+        entity->timer--;
+        break;
     }
     Anim_Update(entity);
 }
@@ -884,7 +908,7 @@ void DeathFloatingWeaponWindow_Update(struct EwramData_EntityData *entity)
     gIwramData.dispCnt |= 0x8000; /* OBJ window on */
     switch (entity->state)
     {
-    case 0:
+    case OBJ_STATE_INIT:
         gDisplayRegisters.winOut_L = 0x3F;
         gDisplayRegisters.winOut_H = 0x2F;
         slot = ObjGfx_Find(sCommonObjectGfx);
@@ -895,8 +919,8 @@ void DeathFloatingWeaponWindow_Update(struct EwramData_EntityData *entity)
         entity->objMode = 2;
         entity->posX.part16.integer = owner->posX.part16.integer + 0x20;
         entity->posY.part16.integer = owner->posY.part16.integer + 0x18;
-        entity->state = 1;
-    case 1:
+        entity->state = OBJ_STATE_ACTIVE;
+    case OBJ_STATE_ACTIVE:
         if (owner->state > DEATH_FLOATING_WEAPON_STATE_MOVE_OUT)
             EntityDelete(entity);
         break;
@@ -923,12 +947,12 @@ void DeathFloatingWeaponHitBox_Update(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case 0:
+    case OBJ_STATE_INIT:
         Hit_Enable(entity, 8, NULL, DeathFloatingWeaponHitBox_OnHit);
         entity->hit.flags |= HIT_NO_ATTACK;
         entity->state++;
         break;
-    case 1:
+    case OBJ_STATE_ACTIVE:
         entity->posX.whole = owner->posX.whole;
         entity->posY.whole = owner->posY.whole;
         HitBox_SetBodyRaw(entity, *(s32 *)Hit_GetEntityBoxes(owner));
@@ -937,18 +961,18 @@ void DeathFloatingWeaponHitBox_Update(struct EwramData_EntityData *entity)
     }
 }
 
-#define MOVE_TO_A(x0, y0, tx, ty, shift, ANGLE)                                                         \
-    {                                                                                    \
-        u32 dist;                                                                        \
-        u16 angle;                                                                       \
-        x0 = entity->posX.whole;                                                         \
-        y0 = entity->posY.whole;                                                         \
-        dist = Sqrt(Square((x0 - (tx)) >> 16) + Square((y0 - (ty)) >> 16)) << 16;              \
+#define MOVE_TO_A(x0, y0, tx, ty, shift, ANGLE) \
+    { \
+        u32 dist; \
+        u16 angle; \
+        x0 = entity->posX.whole; \
+        y0 = entity->posY.whole; \
+        dist = Sqrt(Square((x0 - (tx)) >> 16) + Square((y0 - (ty)) >> 16)) << 16; \
         angle = ANGLE(tx, ty); \
-        dist >>= (shift);                                                                \
-        Entity_AccelerateAlongAngle(entity, angle, dist, 0, 0, 0);                                      \
-        entity->velX.whole = entity->posX.whole - x0;                                    \
-        entity->velY.whole = entity->posY.whole - y0;                                    \
+        dist >>= (shift); \
+        Entity_AccelerateAlongAngle(entity, angle, dist, 0, 0, 0); \
+        entity->velX.whole = entity->posX.whole - x0; \
+        entity->velY.whole = entity->posY.whole - y0; \
     }
 
 #define MOVE_TO(x0, y0, tx, ty, shift) MOVE_TO_A(x0, y0, tx, ty, shift, ANGLE)
@@ -1054,7 +1078,6 @@ void DeathFloatingWeapon_Update(struct EwramData_EntityData *entity)
     }
     case DEATH_FLOATING_WEAPON_STATE_ORBIT:
     {
-
         s32 off, y0;
         s32 tx, ty;
         s32 px;
@@ -1428,7 +1451,7 @@ void DeathRewardEffect_Update(struct EwramData_EntityData *entity)
     }
     entity->ext.deathReward.rotation += 0x1A0;
     ObjAffine_Set(entity->ext.deathReward.rotation, entity->ext.deathReward.scale, entity->ext.deathReward.scale,
-                 entity->flipX, 0, entity->affineIndex);
+        entity->flipX, 0, entity->affineIndex);
 }
 
 /*
@@ -1468,11 +1491,11 @@ void DeathDebris_Update(struct EwramData_EntityData *entity)
         Anim_StartIndexed(entity, entity->subState + 0x14, 2, 0);
         Anim_Update(entity);
         entity->ext.deathDebris.orbitAngle = ArcTan2(entity->posX.part16.integer - 0x100, entity->posY.part16.integer - 0x80);
-    {
-        struct BgLayerState *camera = &gEwramData->bgInfo[1];
-        entity->posX.whole -= camera->xPos.whole;
-        entity->posY.whole -= camera->yPos.whole;
-    }
+        {
+            struct BgLayerState *camera = &gEwramData->bgInfo[1];
+            entity->posX.whole -= camera->xPos.whole;
+            entity->posY.whole -= camera->yPos.whole;
+        }
         entity->ext.deathDebris.radius = Entity_GetRoomPointDistance(entity, 0x1000000, 0x800000);
         entity->ext.deathDebris.scale = 0x10000;
         entity->ext.deathDebris.scaleStep = -0x155;
@@ -1513,7 +1536,7 @@ void DeathDebris_Update(struct EwramData_EntityData *entity)
         entity->posY.part16.integer = entity->velY.part16.integer - (s16)(camera->yPos.part16.integer - 0x80);
     }
     ObjAffine_Set(entity->ext.deathDebris.rotation, entity->ext.deathDebris.scale, entity->ext.deathDebris.scale,
-                 entity->flipX, 0, entity->affineIndex);
+        entity->flipX, 0, entity->affineIndex);
 }
 
 /* Move towards (tx, ty) (16.16) at a speed proportional to the distance;
@@ -1524,7 +1547,7 @@ static inline s32 MoveToward(struct EwramData_EntityData *entity, s32 tx, s32 ty
     s32 y = entity->posY.whole;
     u32 dist = Sqrt(((x - tx) >> 16) * ((x - tx) >> 16) + ((y - ty) >> 16) * ((y - ty) >> 16)) << 16;
     u16 angle = ArcTan2(((tx < 0) ? -(-tx >> 16) : (tx >> 16)) - (s16)entity->posX.part16.integer,
-                        ((ty < 0) ? -(-ty >> 16) : (ty >> 16)) - entity->posY.part16.integer);
+        ((ty < 0) ? -(-ty >> 16) : (ty >> 16)) - entity->posY.part16.integer);
     dist >>= 4;
     Entity_AccelerateAlongAngle(entity, angle, dist, 0, 0, 0);
     entity->velX.whole = entity->posX.whole - x;
@@ -1593,7 +1616,10 @@ void Death_UpdateIntro(struct EwramData_EntityData *entity)
     }
 }
 
-static inline struct EwramData_EntityData *Player(void) { return gEwramData->playerState.player; }
+static inline struct EwramData_EntityData *Player(void)
+{
+    return gEwramData->playerState.player;
+}
 
 /**
  * @brief First combat phase (1): hover near the player, command the
@@ -1758,57 +1784,58 @@ void Death_UpdateWeaponTransition(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-        case DEATH_WEAPON_TRANSITION_START:
-            entity->timer = 0x40;
-            entity->subState = DEATH_WEAPON_TRANSITION_MOVE;
-        case DEATH_WEAPON_TRANSITION_MOVE:
-            bg = &gEwramData->bgInfo[1];
-            targetX = (0xA0 - (s16)bg->xPos.part16.integer) << 16;
-            oldX = entity->posX.whole;
-            oldY = entity->posY.whole;
-            dist = Sqrt(((oldX - targetX) >> 16) * ((oldX - targetX) >> 16)
-                        + ((oldY - 0x600000) >> 16) * ((oldY - 0x600000) >> 16)) << 16;
-            ax = (s16)(Q16_TO_INT(targetX) - (s16)entity->posX.part16.integer);
-            ay = 0x60 - (s16)entity->posY.part16.integer;
-            ay <<= 16;
-            ay >>= 16;
-            angle = ArcTan2Wide(ax, ay);
-            dist >>= 6;
-            Entity_AccelerateAlongAngle(entity, angle, dist, 0, 0, 0);
-            entity->velX.whole = entity->posX.whole - oldX;
-            entity->velY.whole = entity->posY.whole - oldY;
-            if (entity->timer != 0)
-            {
-                entity->timer--;
-                break;
-            }
-            entity->objMode = 0;
-            Anim_StartIndexed(entity, 6, 2, 0);
-            PlaySong(0x121);
-            entity->subState = DEATH_WEAPON_TRANSITION_ANIMATE;
+    case DEATH_WEAPON_TRANSITION_START:
+        entity->timer = 0x40;
+        entity->subState = DEATH_WEAPON_TRANSITION_MOVE;
+    case DEATH_WEAPON_TRANSITION_MOVE:
+        bg = &gEwramData->bgInfo[1];
+        targetX = (0xA0 - (s16)bg->xPos.part16.integer) << 16;
+        oldX = entity->posX.whole;
+        oldY = entity->posY.whole;
+        dist = Sqrt(((oldX - targetX) >> 16) * ((oldX - targetX) >> 16)
+                   + ((oldY - 0x600000) >> 16) * ((oldY - 0x600000) >> 16))
+            << 16;
+        ax = (s16)(Q16_TO_INT(targetX) - (s16)entity->posX.part16.integer);
+        ay = 0x60 - (s16)entity->posY.part16.integer;
+        ay <<= 16;
+        ay >>= 16;
+        angle = ArcTan2Wide(ax, ay);
+        dist >>= 6;
+        Entity_AccelerateAlongAngle(entity, angle, dist, 0, 0, 0);
+        entity->velX.whole = entity->posX.whole - oldX;
+        entity->velY.whole = entity->posY.whole - oldY;
+        if (entity->timer != 0)
+        {
+            entity->timer--;
             break;
-        case DEATH_WEAPON_TRANSITION_ANIMATE:
-            if (entity->animStep == 37 && entity->animTimer == 0)
-                PlaySong(0x124);
-            if (entity->animStep == 43 && entity->animTimer == 0)
-                PlaySong(0x124);
-            if (entity->animStep == 48 && entity->animTimer == 0)
-            {
-                PlaySong(0x124);
-                a = Death_CreateHelper(entity, DeathWeapon_Update);
-                b = Death_CreateHelper(entity, DeathWeapon_Update);
-                b->ext.deathWeapon.primaryIndex = ENTITY_INDEX(a);
-                b->ext.deathWeapon.mirror = 1;
-            }
-            if (entity->animFlags & ANIM_FLAG_FINISHED)
-            {
-                Anim_StartIndexed(entity, 7, 2, 1);
-                entity->state = DEATH_STATE_HOVER;
-                entity->stage = 0;
-                entity->subState = 0;
-                entity->hit.flags &= ~HIT_NO_DAMAGE;
-            }
-            break;
+        }
+        entity->objMode = 0;
+        Anim_StartIndexed(entity, 6, 2, 0);
+        PlaySong(0x121);
+        entity->subState = DEATH_WEAPON_TRANSITION_ANIMATE;
+        break;
+    case DEATH_WEAPON_TRANSITION_ANIMATE:
+        if (entity->animStep == 37 && entity->animTimer == 0)
+            PlaySong(0x124);
+        if (entity->animStep == 43 && entity->animTimer == 0)
+            PlaySong(0x124);
+        if (entity->animStep == 48 && entity->animTimer == 0)
+        {
+            PlaySong(0x124);
+            a = Death_CreateHelper(entity, DeathWeapon_Update);
+            b = Death_CreateHelper(entity, DeathWeapon_Update);
+            b->ext.deathWeapon.primaryIndex = ENTITY_INDEX(a);
+            b->ext.deathWeapon.mirror = 1;
+        }
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
+        {
+            Anim_StartIndexed(entity, 7, 2, 1);
+            entity->state = DEATH_STATE_HOVER;
+            entity->stage = 0;
+            entity->subState = 0;
+            entity->hit.flags &= ~HIT_NO_DAMAGE;
+        }
+        break;
     }
 }
 
@@ -1843,80 +1870,83 @@ void Death_UpdateHover(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-        case DEATH_HOVER_START:
-            entity->timer = 0;
-            entity->subState = DEATH_HOVER_TRACK;
-            /* Fall through. */
-        case DEATH_HOVER_TRACK:
-            ty = PLAYER->posY.whole;
-            s = Sin(entity->timer << 8);
-            if (ty < 0)
-                ty += 7;
-            q = ty >> 3;
-            s = (s << 4) + 0x500000;
-            ty = q + s;
-            if (ty <= 0x3FFFFF)
-                ty = 0x400000;
-            entity->timer++;
+    case DEATH_HOVER_START:
+        entity->timer = 0;
+        entity->subState = DEATH_HOVER_TRACK;
+        /* Fall through. */
+    case DEATH_HOVER_TRACK:
+        ty = PLAYER->posY.whole;
+        s = Sin(entity->timer << 8);
+        if (ty < 0)
+            ty += 7;
+        q = ty >> 3;
+        s = (s << 4) + 0x500000;
+        ty = q + s;
+        if (ty <= 0x3FFFFF)
+            ty = 0x400000;
+        entity->timer++;
 
-            px = PlayerX();
-            acc = 0x400;
+        px = PlayerX();
+        acc = 0x400;
 
-            x = entity->posX.whole;
-            if (px < x - 0x400000)
-                entity->accelX.whole = -0x400;
-            else if (px > x + 0x400000)
-                entity->accelX.whole = acc;
+        x = entity->posX.whole;
+        if (px < x - 0x400000)
+            entity->accelX.whole = -0x400;
+        else if (px > x + 0x400000)
+            entity->accelX.whole = acc;
+        else
+        {
+            entity->accelX.whole = 0;
+            EntityDampVelocityX(entity, 0x28);
+        }
+
+        y = entity->posY.whole;
+        if (ty < y - 0x100000)
+            entity->accelY.whole = -0x400;
+        else if (ty > y + 0x100000)
+            entity->accelY.whole = acc;
+        else
+        {
+            entity->accelY.whole = 0;
+            EntityDampVelocityY(entity, 0x28);
+        }
+
+        EntityAccelerateAndMove(entity, 0x14000);
+        /* ty also holds the zero passed into states 4/6. */
+        do
+        {
+            ty = entity->timer & 0x1F;
+        } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
+        if (ty == 0 && (RandomNumberGenerator() & 0x3F) <= 0x2F)
+        {
+            r = RandomChoice();
+            entity->ext.death.unusedChoice = r;
+            if (r <= 0x14)
+            {
+                entity->state = DEATH_STATE_DASH_ATTACK;
+                entity->stage = ty;
+                entity->subState = ty;
+                break;
+            }
+            else if (r <= 0x29 && (s16)entity->posY.part16.integer > 0x60)
+            {
+                entity->state = DEATH_STATE_WALL_ATTACK;
+                entity->stage = ty;
+                entity->subState = ty;
+                break;
+            }
             else
             {
-                entity->accelX.whole = 0;
-                EntityDampVelocityX(entity, 0x28);
+                entity->state = DEATH_STATE_THROW_ATTACK;
+                entity->stage = 0;
+                entity->subState = 0;
+                break;
             }
-
-            y = entity->posY.whole;
-            if (ty < y - 0x100000)
-                entity->accelY.whole = -0x400;
-            else if (ty > y + 0x100000)
-                entity->accelY.whole = acc;
-            else
-            {
-                entity->accelY.whole = 0;
-                EntityDampVelocityY(entity, 0x28);
-            }
-
-            EntityAccelerateAndMove(entity, 0x14000);
-            /* ty also holds the zero passed into states 4/6. */
-            do { ty = entity->timer & 0x1F; } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
-            if (ty == 0 && (RandomNumberGenerator() & 0x3F) <= 0x2F)
-            {
-                r = RandomChoice();
-                entity->ext.death.unusedChoice = r;
-                if (r <= 0x14)
-                {
-                    entity->state = DEATH_STATE_DASH_ATTACK;
-                    entity->stage = ty;
-                    entity->subState = ty;
-                    break;
-                }
-                else if (r <= 0x29 && (s16)entity->posY.part16.integer > 0x60)
-                {
-                    entity->state = DEATH_STATE_WALL_ATTACK;
-                    entity->stage = ty;
-                    entity->subState = ty;
-                    break;
-                }
-                else
-                {
-                    entity->state = DEATH_STATE_THROW_ATTACK;
-                    entity->stage = 0;
-                    entity->subState = 0;
-                    break;
-                }
-            }
-            break;
-        /* Retain this empty case for the original switch decision tree. */
-        case DEATH_HOVER_UNUSED:
-            break;
+        }
+        break;
+    /* Retain this empty case for the original switch decision tree. */
+    case DEATH_HOVER_UNUSED:
+        break;
     }
 }
 
@@ -1928,7 +1958,7 @@ static inline s32 MoveToward2(struct EwramData_EntityData *entity, s32 tx, s32 t
     s32 y = entity->posY.whole;
     u32 dist = Sqrt(((x - tx) >> 16) * ((x - tx) >> 16) + ((y - ty) >> 16) * ((y - ty) >> 16)) << 16;
     u16 angle = ArcTan2(((tx < 0) ? -(-tx >> 16) : (tx >> 16)) - (s16)entity->posX.part16.integer,
-                        ((ty < 0) ? -(-ty >> 16) : (ty >> 16)) - entity->posY.part16.integer);
+        ((ty < 0) ? -(-ty >> 16) : (ty >> 16)) - entity->posY.part16.integer);
     u32 speed = dist >> 4;
     Entity_AccelerateAlongAngle(entity, angle, speed, 0, 0, 0);
     entity->velX.whole = entity->posX.whole - x;
@@ -1981,7 +2011,8 @@ void Death_UpdateDashAttack(struct EwramData_EntityData *entity)
     {
         struct BgLayerState *camera;
         if (MoveToward2(entity, (entity->ext.death.targetX - (s16)(camera = &gEwramData->bgInfo[1])->xPos.part16.integer) << 16,
-                       (entity->ext.death.targetY - (s16)camera->yPos.part16.integer) << 16) > 0x3FFF)
+                (entity->ext.death.targetY - (s16)camera->yPos.part16.integer) << 16)
+            > 0x3FFF)
             break;
         Anim_StartIndexed(entity, 0xA, 2, 1);
         entity->subState = DEATH_DASH_WIND_UP;
@@ -2054,7 +2085,7 @@ static inline s32 MoveToward3(struct EwramData_EntityData *entity, s32 tx, s32 t
     s32 y = entity->posY.whole;
     u32 dist = Sqrt(((x - tx) >> 16) * ((x - tx) >> 16) + ((y - ty) >> 16) * ((y - ty) >> 16)) << 16;
     u16 angle = ArcTan2(((tx < 0) ? -(-tx >> 16) : (tx >> 16)) - (s16)entity->posX.part16.integer,
-                        ((ty < 0) ? -(-ty >> 16) : (ty >> 16)) - entity->posY.part16.integer);
+        ((ty < 0) ? -(-ty >> 16) : (ty >> 16)) - entity->posY.part16.integer);
     u32 speed = dist >> 4;
     Entity_AccelerateAlongAngle(entity, angle, speed, 0, 0, 0);
     entity->velX.whole = entity->posX.whole - x;
@@ -2086,7 +2117,8 @@ void Death_UpdateThrowAttack(struct EwramData_EntityData *entity)
 
         tx = -0x50;
         px = (*player)->posX.whole;
-        if (entity->posX.whole < px) tx = 0x50;
+        if (entity->posX.whole < px)
+            tx = 0x50;
         px = (s16)(*player)->posX.part16.integer;
         camera = &ewram->bgInfo[1];
         entity->ext.death.targetX = px + camera->xPos.part16.integer - tx;
@@ -2167,7 +2199,11 @@ void Death_UpdateWallAttack(struct EwramData_EntityData *entity)
 }
 
 /* Death_UpdateDeath: boss death sequence (flash, debris parts) */
-struct Flags58 { u8 lo:5; u8 bit5:1; u8 hi:2; };
+struct Flags58 {
+    u8 lo:5;
+    u8 bit5:1;
+    u8 hi:2;
+};
 
 /**
  * @brief Death state (7): wait, start palette effects when enabled, create
@@ -2395,13 +2431,27 @@ void EnemyDeathUpdate(struct EwramData_EntityData *entity)
     struct HitResult result;
     switch (entity->state)
     {
-    case DEATH_STATE_INTRO: Death_UpdateIntro(entity); break;
-    case DEATH_STATE_FIRST_PHASE: Death_UpdateFirstPhase(entity); break;
-    case DEATH_STATE_WEAPON_TRANSITION: Death_UpdateWeaponTransition(entity); break;
-    case DEATH_STATE_HOVER: Death_UpdateHover(entity); break;
-    case DEATH_STATE_DASH_ATTACK: Death_UpdateDashAttack(entity); break;
-    case DEATH_STATE_THROW_ATTACK: Death_UpdateThrowAttack(entity); break;
-    case DEATH_STATE_WALL_ATTACK: Death_UpdateWallAttack(entity); break;
+    case DEATH_STATE_INTRO:
+        Death_UpdateIntro(entity);
+        break;
+    case DEATH_STATE_FIRST_PHASE:
+        Death_UpdateFirstPhase(entity);
+        break;
+    case DEATH_STATE_WEAPON_TRANSITION:
+        Death_UpdateWeaponTransition(entity);
+        break;
+    case DEATH_STATE_HOVER:
+        Death_UpdateHover(entity);
+        break;
+    case DEATH_STATE_DASH_ATTACK:
+        Death_UpdateDashAttack(entity);
+        break;
+    case DEATH_STATE_THROW_ATTACK:
+        Death_UpdateThrowAttack(entity);
+        break;
+    case DEATH_STATE_WALL_ATTACK:
+        Death_UpdateWallAttack(entity);
+        break;
     case DEATH_STATE_DEATH:
         if (Death_UpdateDeath(entity))
         {
@@ -2409,7 +2459,9 @@ void EnemyDeathUpdate(struct EwramData_EntityData *entity)
             return;
         }
         break;
-    case DEATH_STATE_ANIM_ONLY: Anim_Update(entity); return;
+    case DEATH_STATE_ANIM_ONLY:
+        Anim_Update(entity);
+        return;
     }
     if (!(entity->enemyFlags & ENEMY_FLAG_DEFEATED))
     {

@@ -12,4 +12,3 @@ const struct PrologueBattleSpot sEventScenePrologueBattleSpotsA[5] = {
     { .x = 0x148, .flags = 2 },
     { .x = 0x168, .flags = 2 },
 };
-

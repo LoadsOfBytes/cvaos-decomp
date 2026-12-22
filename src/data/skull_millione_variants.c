@@ -36,4 +36,3 @@ const struct SkullMillioneFamilyVariant sSkullMillioneFamilyVariants[] = {
         .diveSpeed = 0x40000,
     },
 };
-

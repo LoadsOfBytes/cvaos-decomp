@@ -67,10 +67,13 @@ void Dryad_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDat
     Entity_ShowDamage(entity, (s16)damage, 0);
     if ((s16)entity->hp <= 0)
     {
-        if (entity->state == DRYAD_STATE_ATTACK && entity->subState != DRYAD_ATTACK_OPEN) Anim_StartIndexed(entity, 5, 0, 0);
-        else Anim_StartIndexed(entity, 4, 0, 0);
+        if (entity->state == DRYAD_STATE_ATTACK && entity->subState != DRYAD_ATTACK_OPEN)
+            Anim_StartIndexed(entity, 5, 0, 0);
+        else
+            Anim_StartIndexed(entity, 4, 0, 0);
         Enemy_DropRewards(entity);
-        if (entity->spawnParam0 != 0) gEwramData->gameState.bossEventFlags |= 1;
+        if (entity->spawnParam0 != 0)
+            gEwramData->gameState.bossEventFlags |= 1;
         entity->palette = entity->basePalette;
         entity->timer = 0x28;
         entity->state = DRYAD_STATE_DEATH;
@@ -88,7 +91,7 @@ void Dryad_UpdateIdle(struct EwramData_EntityData *entity)
     case DRYAD_IDLE_WAIT_FOR_TARGET:
         entity->flipX = Entity_IsTargetRight(entity);
         if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x6E),
-                        (s16)(entity->posY.part16.integer - 0x28), 0xDC, 0x50))
+                (s16)(entity->posY.part16.integer - 0x28), 0xDC, 0x50))
             entity->subState = DRYAD_IDLE_CHOOSE;
         break;
     case DRYAD_IDLE_CHOOSE:
@@ -153,7 +156,8 @@ void Dryad_UpdateAttack(struct EwramData_EntityData *entity)
                 Dryad_ThrowSeed(entity);
             }
         }
-        if (entity->animFlags & ANIM_FLAG_FINISHED) entity->subState = DRYAD_ATTACK_WAIT;
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
+            entity->subState = DRYAD_ATTACK_WAIT;
         break;
     }
 }
@@ -167,7 +171,7 @@ void Dryad_UpdateDeath(struct EwramData_EntityData *entity)
     u16 slot;
     switch (entity->subState)
     {
-    case 0:
+    case STEP_START:
         entity->timer = 0x40;
         entity->subState++;
         slot = ObjAffine_Alloc(1);
@@ -177,8 +181,9 @@ void Dryad_UpdateDeath(struct EwramData_EntityData *entity)
             entity->affine = 1;
         }
         break;
-    case 1:
-        if (entity->timer == 0x10) entity->drawSkip = 1;
+    case STEP_RUN:
+        if (entity->timer == 0x10)
+            entity->drawSkip = 1;
         if (!(entity->timer & 7))
         {
             PlaySong(SE_ENEMY_DEATH);
@@ -197,8 +202,10 @@ void Dryad_UpdateDeath(struct EwramData_EntityData *entity)
         }
         break;
     }
-    if (Entity_GetVisibilityPattern(entity->timer)) entity->palette = 5;
-    else entity->palette = entity->basePalette;
+    if (Entity_GetVisibilityPattern(entity->timer))
+        entity->palette = 5;
+    else
+        entity->palette = entity->basePalette;
     if (entity->affine)
         ObjAffine_Set(0, entity->timer << 10, 0x10000, entity->flipX, 0, entity->affineIndex);
 }
@@ -354,7 +361,8 @@ void EnemyDryadCreate(struct EwramData_EntityData *entity)
     }
     Anim_StartIndexed(entity, 0, 0, 1);
     Anim_Update(entity);
-    if (gEwramData->gameState.bestiaryPreview) entity->state = DRYAD_STATE_ANIM_ONLY;
+    if (gEwramData->gameState.bestiaryPreview)
+        entity->state = DRYAD_STATE_ANIM_ONLY;
     else
     {
         Enemy_ResetFromTemplate(entity);
@@ -393,11 +401,16 @@ void DryadSeed_OnHit(struct EwramData_EntityData *entity)
 
 void EnemyDryadUpdate(struct EwramData_EntityData *entity)
 {
-    if (Enemy_PreUpdate(entity)) return;
+    if (Enemy_PreUpdate(entity))
+        return;
     switch (entity->state)
     {
-    case DRYAD_STATE_IDLE: Dryad_UpdateIdle(entity); break;
-    case DRYAD_STATE_ATTACK: Dryad_UpdateAttack(entity); break;
+    case DRYAD_STATE_IDLE:
+        Dryad_UpdateIdle(entity);
+        break;
+    case DRYAD_STATE_ATTACK:
+        Dryad_UpdateAttack(entity);
+        break;
     case DRYAD_STATE_HIT:
         if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
@@ -406,7 +419,9 @@ void EnemyDryadUpdate(struct EwramData_EntityData *entity)
             entity->stage = 0;
         }
         break;
-    case DRYAD_STATE_DEATH: Dryad_UpdateDeath(entity); break;
+    case DRYAD_STATE_DEATH:
+        Dryad_UpdateDeath(entity);
+        break;
     case DRYAD_STATE_ANIM_ONLY:
         Anim_Update(entity);
         return;

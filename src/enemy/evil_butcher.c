@@ -69,9 +69,9 @@ void EvilButcherDeathParticle_Update(struct EwramData_EntityData *entity)
 {
     switch (entity->state)
     {
-    case 0:
+    case OBJ_STATE_INIT:
         if (!Entity_LoadGraphics(entity, sEvilButcherGfx, sEvilButcherPalette,
-                         entity->spawnParam1, sEvilButcherSpriteSheet))
+                entity->spawnParam1, sEvilButcherSpriteSheet))
         {
             EntityDelete(entity);
             return;
@@ -79,13 +79,15 @@ void EvilButcherDeathParticle_Update(struct EwramData_EntityData *entity)
         entity->animFrame = 9;
         entity->spriteLayer = 0x13;
         entity->state++;
-    case 1:
+    case OBJ_STATE_ACTIVE:
         if (entity->timer != 0)
         {
-            if (entity->timer == 4) entity->drawSkip = 1;
+            if (entity->timer == 4)
+                entity->drawSkip = 1;
             entity->timer--;
         }
-        else entity->deleteRequested = 1;
+        else
+            entity->deleteRequested = 1;
         break;
     }
 }
@@ -144,7 +146,7 @@ void EvilButcherProjectile_Update(struct EwramData_EntityData *entity)
             break;
         }
         if (!Collision_GetGroundOffsetWide((s16)entity->posX.part16.integer + (s16)(camera = &gEwramData->bgInfo[1])->xPos.part16.integer + entity->ext.evilButcherProjectile.probeX,
-                          (s16)entity->posY.part16.integer + (s16)camera->yPos.part16.integer))
+                (s16)entity->posY.part16.integer + (s16)camera->yPos.part16.integer))
             break;
         slot = ObjAffine_Alloc(1);
         if ((s16)slot < 0)
@@ -186,63 +188,63 @@ void EvilButcherDebris_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case EVIL_BUTCHER_DEBRIS_STATE_INIT:
-            if (!Entity_LoadGraphics(entity, sEvilButcherGfx, sEvilButcherPalette, entity->spawnParam1, sEvilButcherSpriteSheet))
-            {
-                EntityDelete(entity);
-                return;
-            }
-            slot = ObjAffine_Alloc(1);
-            if ((s16)slot < 0)
-            {
-                EntityDelete(entity);
-                return;
-            }
-            entity->affineIndex = slot;
-            entity->affine = 1;
-            entity->doubleSize = 1;
-            entity->animFrame = 8;
-            entity->spriteLayer = 0x12;
-            entity->scrollWithBg = 1;
-            entity->ext.evilButcherDebris.angle = ANGLE_270;
-            entity->state = EVIL_BUTCHER_DEBRIS_STATE_FALL;
-            entity->velY.whole = 0;
-            entity->accelY.whole = Q16(0.125);
-            break;
-        case EVIL_BUTCHER_DEBRIS_STATE_FALL:
-            EntityAccelerateAndMove(entity, 0x80000);
-            if (EntityIsOutsideScreen(entity, 3))
-            {
-                entity->state = EVIL_BUTCHER_DEBRIS_STATE_DELETE;
-                break;
-            }
-
-            x = (s16)entity->posX.part16.integer;
-            camera = &gEwramData->bgInfo[1];
-            if (!Collision_GetGroundOffsetWide(x + (s16)camera->xPos.part16.integer,
-                              (s16)entity->posY.part16.integer + (s16)camera->yPos.part16.integer + 4))
-                break;
-
-            PlaySong(0x13A);
-            entity->ext.evilButcherDebris.spin = RandomSigned(0x800) + 0x1000;
-            entity->velX.whole = (RandomNumberGenerator() & 0x3FFF) + 0x8000;
-            if (RandomNumberGenerator() & 1)
-            {
-                entity->ext.evilButcherDebris.spin = -entity->ext.evilButcherDebris.spin;
-                entity->velX.whole = -entity->velX.whole;
-            }
-            entity->velY.whole = RandomSigned(0x8000) - 0x20000;
-            entity->state = EVIL_BUTCHER_DEBRIS_STATE_BOUNCE;
-        case EVIL_BUTCHER_DEBRIS_STATE_BOUNCE:
-            EntityAccelerateAndMove(entity, 0x80000);
-            entity->ext.evilButcherDebris.angle += entity->ext.evilButcherDebris.spin;
-            if (!EntityIsOutsideScreen(entity, 3))
-                break;
-        case EVIL_BUTCHER_DEBRIS_STATE_DELETE:
-            if (ENTITY_RENDER_FLAGS16(entity) & 0x101F)
-                ObjAffine_Free(entity->affineIndex);
+    case EVIL_BUTCHER_DEBRIS_STATE_INIT:
+        if (!Entity_LoadGraphics(entity, sEvilButcherGfx, sEvilButcherPalette, entity->spawnParam1, sEvilButcherSpriteSheet))
+        {
             EntityDelete(entity);
             return;
+        }
+        slot = ObjAffine_Alloc(1);
+        if ((s16)slot < 0)
+        {
+            EntityDelete(entity);
+            return;
+        }
+        entity->affineIndex = slot;
+        entity->affine = 1;
+        entity->doubleSize = 1;
+        entity->animFrame = 8;
+        entity->spriteLayer = 0x12;
+        entity->scrollWithBg = 1;
+        entity->ext.evilButcherDebris.angle = ANGLE_270;
+        entity->state = EVIL_BUTCHER_DEBRIS_STATE_FALL;
+        entity->velY.whole = 0;
+        entity->accelY.whole = Q16(0.125);
+        break;
+    case EVIL_BUTCHER_DEBRIS_STATE_FALL:
+        EntityAccelerateAndMove(entity, 0x80000);
+        if (EntityIsOutsideScreen(entity, 3))
+        {
+            entity->state = EVIL_BUTCHER_DEBRIS_STATE_DELETE;
+            break;
+        }
+
+        x = (s16)entity->posX.part16.integer;
+        camera = &gEwramData->bgInfo[1];
+        if (!Collision_GetGroundOffsetWide(x + (s16)camera->xPos.part16.integer,
+                (s16)entity->posY.part16.integer + (s16)camera->yPos.part16.integer + 4))
+            break;
+
+        PlaySong(0x13A);
+        entity->ext.evilButcherDebris.spin = RandomSigned(0x800) + 0x1000;
+        entity->velX.whole = (RandomNumberGenerator() & 0x3FFF) + 0x8000;
+        if (RandomNumberGenerator() & 1)
+        {
+            entity->ext.evilButcherDebris.spin = -entity->ext.evilButcherDebris.spin;
+            entity->velX.whole = -entity->velX.whole;
+        }
+        entity->velY.whole = RandomSigned(0x8000) - 0x20000;
+        entity->state = EVIL_BUTCHER_DEBRIS_STATE_BOUNCE;
+    case EVIL_BUTCHER_DEBRIS_STATE_BOUNCE:
+        EntityAccelerateAndMove(entity, 0x80000);
+        entity->ext.evilButcherDebris.angle += entity->ext.evilButcherDebris.spin;
+        if (!EntityIsOutsideScreen(entity, 3))
+            break;
+    case EVIL_BUTCHER_DEBRIS_STATE_DELETE:
+        if (ENTITY_RENDER_FLAGS16(entity) & 0x101F)
+            ObjAffine_Free(entity->affineIndex);
+        EntityDelete(entity);
+        return;
     }
     ObjAffine_Set(entity->ext.evilButcherDebris.angle, 0x10000, 0x10000, 0, 0, entity->affineIndex);
 }
@@ -255,7 +257,8 @@ void EvilButcher_UpdateWalk(struct EwramData_EntityData *entity)
 {
     s32 speed;
     s32 odd;
-    if (entity->subState != 0) return;
+    if (entity->subState != 0)
+        return;
     if (entity->animStep == 0 && entity->animTimer == 0)
     {
         if (Target_IsNearEntity(entity, 0xA0, 0x78))
@@ -274,7 +277,8 @@ void EvilButcher_UpdateWalk(struct EwramData_EntityData *entity)
     odd = entity->animStep;
     odd &= 1;
     speed = 0xA000 - (entity->animTimer << 11);
-    if (odd) speed = 0x3000;
+    if (odd)
+        speed = 0x3000;
     if ((Entity_Walk(entity, speed, sEvilButcherWalkProfile, 0xC) & 0x1B) != 8
         && entity->timer <= 2)
         entity->timer = 3;
@@ -307,14 +311,16 @@ void EvilButcher_UpdateThrow(struct EwramData_EntityData *entity)
                 projectile->posX.part16.integer = entity->posX.part16.integer;
                 projectile->posY.part16.integer = entity->posY.part16.integer - 0x18;
                 projectile->flipX = entity->flipX;
-                if (projectile->flipX) offset = 0x10;
+                if (projectile->flipX)
+                    offset = 0x10;
                 offsetX = (s16)offset + projectile->posX.part16.integer;
                 projectile->posX.part16.integer = offsetX;
                 projectile->attack = entity->attack;
                 projectile->spawnParam1 = entity->spawnParam1;
             }
         }
-        if (entity->animFlags & ANIM_FLAG_FINISHED) entity->subState = EVIL_BUTCHER_THROW_END;
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
+            entity->subState = EVIL_BUTCHER_THROW_END;
         break;
     case EVIL_BUTCHER_THROW_END:
         entity->state = EVIL_BUTCHER_STATE_WALK;
@@ -343,7 +349,8 @@ s32 EvilButcher_UpdateDeath(struct EwramData_EntityData *entity)
         if (particle != NULL)
         {
             offset = 0x120000;
-            if (entity->flipX) offset = -offset;
+            if (entity->flipX)
+                offset = -offset;
             particle->posX.whole = entity->posX.whole + offset + RandomSigned(0x20000);
             particle->posY.whole = entity->posY.whole + RandomSigned(0x20000) - 0x200000;
             particle->scrollWithBg = 1;
@@ -376,10 +383,12 @@ s32 EvilButcher_UpdateDeath(struct EwramData_EntityData *entity)
         }
         if (entity->timer != 0)
         {
-            if (entity->timer == 0x10) entity->drawSkip = 1;
+            if (entity->timer == 0x10)
+                entity->drawSkip = 1;
             entity->timer--;
         }
-        else return 1;
+        else
+            return 1;
         break;
     }
     return 0;
@@ -436,11 +445,16 @@ void EvilButcherProjectile_OnHit(struct EwramData_EntityData *entity)
 
 void EnemyEvilButcherUpdate(struct EwramData_EntityData *entity)
 {
-    if (Enemy_PreUpdate(entity)) return;
+    if (Enemy_PreUpdate(entity))
+        return;
     switch (entity->state)
     {
-    case EVIL_BUTCHER_STATE_WALK: EvilButcher_UpdateWalk(entity); break;
-    case EVIL_BUTCHER_STATE_THROW: EvilButcher_UpdateThrow(entity); break;
+    case EVIL_BUTCHER_STATE_WALK:
+        EvilButcher_UpdateWalk(entity);
+        break;
+    case EVIL_BUTCHER_STATE_THROW:
+        EvilButcher_UpdateThrow(entity);
+        break;
     case EVIL_BUTCHER_STATE_DEATH:
         if (EvilButcher_UpdateDeath(entity))
         {
@@ -453,5 +467,6 @@ void EnemyEvilButcherUpdate(struct EwramData_EntityData *entity)
         return;
     }
     Enemy_CheckHitPlayer(entity);
-    if (entity->state != EVIL_BUTCHER_STATE_DEATH) Entity_AnimateWithBoxes(entity);
+    if (entity->state != EVIL_BUTCHER_STATE_DEATH)
+        Entity_AnimateWithBoxes(entity);
 }

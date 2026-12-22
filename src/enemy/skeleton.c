@@ -108,7 +108,7 @@ void EnemySkeletonCreate(struct EwramData_EntityData *entity)
     entity->affineIndex = affine;
     entity->affine = 0;
     entity->spriteLayer = 0x11;
-    
+
     entity->state = zero2;
     entity->stage = zero2;
     entity->subState = zero2;
@@ -150,11 +150,21 @@ void EnemySkeletonUpdate(struct EwramData_EntityData *entity)
         entity->ext.skeleton.unusedDelay = RandomNumberGenerator() % 80 + 40;
         switch (entity->state)
         {
-        case SKELETON_STATE_PATROL: Skeleton_UpdatePatrol(entity); break;
-        case SKELETON_STATE_COMBAT_MOVEMENT: Skeleton_UpdateCombatMovement(entity); break;
-        case SKELETON_STATE_IDLE: Skeleton_UpdateIdle(entity); break;
-        case SKELETON_STATE_ATTACK_PREPARATION: Skeleton_UpdateAttackPreparation(entity); break;
-        case SKELETON_STATE_THROW: Skeleton_UpdateThrow(entity); break;
+        case SKELETON_STATE_PATROL:
+            Skeleton_UpdatePatrol(entity);
+            break;
+        case SKELETON_STATE_COMBAT_MOVEMENT:
+            Skeleton_UpdateCombatMovement(entity);
+            break;
+        case SKELETON_STATE_IDLE:
+            Skeleton_UpdateIdle(entity);
+            break;
+        case SKELETON_STATE_ATTACK_PREPARATION:
+            Skeleton_UpdateAttackPreparation(entity);
+            break;
+        case SKELETON_STATE_THROW:
+            Skeleton_UpdateThrow(entity);
+            break;
         }
         Entity_AnimateWithBoxes(entity);
         Enemy_CheckHitPlayer(entity);
@@ -173,41 +183,48 @@ void Skeleton_UpdatePatrol(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-        case 0:
-            if (entity->animScriptIndex != 1)
-                Anim_StartIndexed(entity,1,0,1);
-            entity->subState++;
-            break;
-        case 1:
+    case STEP_START:
+        if (entity->animScriptIndex != 1)
+            Anim_StartIndexed(entity, 1, 0, 1);
+        entity->subState++;
+        break;
+    case STEP_RUN:
+    {
+        u16 distance = entity->ext.skeleton.homeX - GetEntityRoomXPositionIntegerWide(entity);
+        if (entity->flipX)
         {
-            u16 distance = entity->ext.skeleton.homeX - GetEntityRoomXPositionIntegerWide(entity);
-            if (entity->flipX)
-            {
-                if ((s16)right < GetEntityRoomXPositionIntegerWide(entity) || (s16)distance < -40)
-                    entity->flipX = 0;
-            }
-            else
-            {
-                if ((s16)left > GetEntityRoomXPositionIntegerWide(entity) || (s16)distance > 40)
-                    entity->flipX = 1;
-            }
-            if (Entity_Walk(entity,0x6000,sSkeletonWalkProfile,12) & 3)
-                blocked = 1;
-            if (Entity_ClampXToRoom(entity,1))
-                blocked = 1;
-            if (blocked)
-                entity->flipX = 1 - entity->flipX;
-            if (Target_IsNearEntity(entity,512,128))
-            {
-                entity->velX.whole = 0;
-                entity->state = SKELETON_STATE_COMBAT_MOVEMENT;
-                entity->stage = 0;
-                entity->subState = 0;
-            }
-            break;
+            if ((s16)right < GetEntityRoomXPositionIntegerWide(entity) || (s16)distance < -40)
+                entity->flipX = 0;
         }
+        else
+        {
+            if ((s16)left > GetEntityRoomXPositionIntegerWide(entity) || (s16)distance > 40)
+                entity->flipX = 1;
+        }
+        if (Entity_Walk(entity, 0x6000, sSkeletonWalkProfile, 12) & 3)
+            blocked = 1;
+        if (Entity_ClampXToRoom(entity, 1))
+            blocked = 1;
+        if (blocked)
+            entity->flipX = 1 - entity->flipX;
+        if (Target_IsNearEntity(entity, 512, 128))
+        {
+            entity->velX.whole = 0;
+            entity->state = SKELETON_STATE_COMBAT_MOVEMENT;
+            entity->stage = 0;
+            entity->subState = 0;
+        }
+        break;
+    }
     }
 }
+
+/* Steps of Skeleton_UpdateCombatMovement. */
+enum {
+    SKELETON_COMBAT_CHECK_DISTANCE = 0,
+    SKELETON_COMBAT_START = 1,
+    SKELETON_COMBAT_WALK = 2,
+};
 
 /**
  * @brief Face the target, choose short walking intervals and select attack or
@@ -224,7 +241,7 @@ void Skeleton_UpdateCombatMovement(struct EwramData_EntityData *entity)
 
     switch (state)
     {
-    case 0:
+    case SKELETON_COMBAT_CHECK_DISTANCE:
         d0 = Entity_GetTargetDistanceY(entity);
         if (d0 < 0)
             d0 = -d0;
@@ -247,7 +264,7 @@ void Skeleton_UpdateCombatMovement(struct EwramData_EntityData *entity)
         entity->ext.skeleton.cooldown = 1;
         entity->subState++;
         entity->stage = 0;
-    case 1:
+    case SKELETON_COMBAT_START:
         Entity_FaceTarget(entity);
         entity->ext.skeleton.walkSpeed = 0x8000;
         if (!entity->flipX)
@@ -269,7 +286,7 @@ void Skeleton_UpdateCombatMovement(struct EwramData_EntityData *entity)
         entity->timer = RandomNumberGenerator() % 8 + 1;
         entity->subState++;
         entity->stage = 0;
-    case 2:
+    case SKELETON_COMBAT_WALK:
         if (entity->ext.skeleton.cooldown)
             entity->ext.skeleton.cooldown--;
         if ((entity->ext.skeleton.flags & (SKELETON_FLAG_LINKED_THROW | SKELETON_FLAG_ATTACHED_PART)) && !(RandomNumberGenerator() % 16))
@@ -352,19 +369,19 @@ void Skeleton_UpdateIdle(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case 0:
-            if (entity->animScriptIndex)
-                Anim_StartIndexed(entity, 0, 0, 1);
-            entity->timer = 0x3C;
-            entity->subState++;
-        case 1:
-            if (--entity->timer == 0)
-            {
-                entity->state = SKELETON_STATE_COMBAT_MOVEMENT;
-                entity->stage = 0;
-                entity->subState = 0;
-            }
-            break;
+    case STEP_START:
+        if (entity->animScriptIndex)
+            Anim_StartIndexed(entity, 0, 0, 1);
+        entity->timer = 0x3C;
+        entity->subState++;
+    case STEP_RUN:
+        if (--entity->timer == 0)
+        {
+            entity->state = SKELETON_STATE_COMBAT_MOVEMENT;
+            entity->stage = 0;
+            entity->subState = 0;
+        }
+        break;
     }
 }
 
@@ -376,7 +393,7 @@ void Skeleton_UpdateAttackPreparation(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-    case 0:
+    case STEP_START:
         if ((RandomNumberGenerator() & 7) == 0 && (entity->ext.skeleton.flags & SKELETON_FLAG_LINKED_PART))
         {
             Anim_StartIndexed(entity, 5, 0, 0);
@@ -396,7 +413,7 @@ void Skeleton_UpdateAttackPreparation(struct EwramData_EntityData *entity)
             entity->ext.skeleton.flags |= SKELETON_FLAG_ATTACHED_PART;
         }
         entity->subState++;
-    case 1:
+    case STEP_RUN:
         if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
             entity->state = SKELETON_STATE_COMBAT_MOVEMENT;
@@ -471,14 +488,14 @@ void Skeleton_UpdateDeath(struct EwramData_EntityData *entity)
     entity->hidden = 1;
     switch (entity->subState)
     {
-    case 0:
+    case STEP_START:
         Skeleton_SpawnDeathPieces(entity);
         Enemy_DropRewards(entity);
         entity->palette = entity->basePalette;
         entity->timer = 0xFF;
         entity->state = SKELETON_STATE_DEATH;
         entity->subState++;
-    case 1:
+    case STEP_RUN:
         if (--entity->timer == 0xFF)
         {
             ObjAffine_Free((u16)entity->ext.skeleton.affine);
@@ -699,7 +716,7 @@ void SkeletonDeathPiece_UpdateUnused(struct EwramData_EntityData *entity)
     u8 *sprite;
     switch (entity->state)
     {
-    case 0:
+    case OBJ_STATE_INIT:
         entity->spriteLayer = owner->spriteLayer;
         entity->scrollWithBg = 1;
         sprite = sSkeletonSpriteSheet;
@@ -724,10 +741,11 @@ void SkeletonDeathPiece_UpdateUnused(struct EwramData_EntityData *entity)
         entity->posX.part16.integer += x;
         entity->state++;
         break;
-    case 1:
+    case OBJ_STATE_ACTIVE:
         reason = --entity->timer == 0;
         below = BelowScreen(entity);
-        if (below) reason = 2;
+        if (below)
+            reason = 2;
         if (reason != 0)
         {
             owner->ext.skeletonDeath.pieces--;
@@ -747,7 +765,10 @@ void SkeletonDeathPiece_UpdateUnused(struct EwramData_EntityData *entity)
  */
 void SkeletonLinkedPart_Update(struct EwramData_EntityData *entity)
 {
-    struct { s16 x; s16 y; } pt;
+    struct {
+        s16 x;
+        s16 y;
+    } pt;
     struct EwramData_EntityData *parent = &gEwramData->entityData[entity->ext.skeletonPiece.ownerIndex];
     const struct PartPoint *t;
 
@@ -832,7 +853,10 @@ void SkeletonLinkedPart_Update(struct EwramData_EntityData *entity)
  */
 void SkeletonAttachedPart_Update(struct EwramData_EntityData *entity)
 {
-    struct { s16 x; s16 y; } pt;
+    struct {
+        s16 x;
+        s16 y;
+    } pt;
     struct EwramData_EntityData *parent = &gEwramData->entityData[entity->ext.skeletonPiece.ownerIndex];
     const struct PartPoint *t;
 
@@ -911,13 +935,13 @@ void Skeleton_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case 0:
-            Anim_StartIndexed(entity, 0, 0, 1);
-            entity->hidden = 0;
-            entity->subState++;
-        case 1:
-            Anim_Update(entity);
-            break;
+    case STEP_START:
+        Anim_StartIndexed(entity, 0, 0, 1);
+        entity->hidden = 0;
+        entity->subState++;
+    case STEP_RUN:
+        Anim_Update(entity);
+        break;
     }
 }
 

@@ -68,7 +68,7 @@ void BgCmdBuffer_TransferToVram(void)
             {
                 *dst = *src;
                 newDst = (((u32)dst & ~modBitmask)) | ((((u32)dst + nextEntry) & modBitmask)); // Next entry, wrap row/col
-                dst = (u16*)newDst;
+                dst = (u16 *)newDst;
                 src += 1;
             }
             buf = src;
@@ -86,7 +86,7 @@ void BgCmdBuffer_TransferToVram(void)
  * @param string Pointer to string
  * @return u16* Pointer to next data
  */
-u16* BgCmdBuffer_WriteString(u16 tileIndex, u16 rowOffset, u8 tileInfo, const u8 *string)
+u16 *BgCmdBuffer_WriteString(u16 tileIndex, u16 rowOffset, u8 tileInfo, const u8 *string)
 {
     u16 *end;
     u16 palNum;
@@ -99,8 +99,8 @@ u16* BgCmdBuffer_WriteString(u16 tileIndex, u16 rowOffset, u8 tileInfo, const u8
     u32 vramTileBase;
 
     palNum = tileInfo << 12;
-    strDst = (u16*)gEwramData->sharedScratchBuffer;
-    
+    strDst = (u16 *)gEwramData->sharedScratchBuffer;
+
     for (length = 0; string[length] != 0; length++)
     {
         tile = palNum;
@@ -123,11 +123,11 @@ u16* BgCmdBuffer_WriteString(u16 tileIndex, u16 rowOffset, u8 tileInfo, const u8
     src = gEwramData->sharedScratchBuffer;
     dst = gIwramData.pBgCmdBuffer;
 
-    if ((u32) (&dst[length] + 2) >= (u32) &gIwramData.bgCmdBuffer[sizeof(gIwramData.bgCmdBuffer)/sizeof(u16)])
+    if ((u32)(&dst[length] + 2) >= (u32)&gIwramData.bgCmdBuffer[sizeof(gIwramData.bgCmdBuffer) / sizeof(u16)])
     {
         end = NULL;
     }
-    else 
+    else
     {
         *dst++ = length;
         *dst++ = vramAddr;
@@ -149,7 +149,7 @@ u16* BgCmdBuffer_WriteString(u16 tileIndex, u16 rowOffset, u8 tileInfo, const u8
  * @param value Signed integer to write
  * @return u16* Pointer to next data
  */
-u16* BgCmdBuffer_WriteNumber(u16 tileIndex, u16 rowOffset, u8 palNum, s32 numChars, s32 value)
+u16 *BgCmdBuffer_WriteNumber(u16 tileIndex, u16 rowOffset, u8 palNum, s32 numChars, s32 value)
 {
     s32 isNegative;
     u8 length;
@@ -171,7 +171,7 @@ u16* BgCmdBuffer_WriteNumber(u16 tileIndex, u16 rowOffset, u8 palNum, s32 numCha
     }
 
     baseTile = (palNum << 0xC) | 0x300;
-    valDst = (u16*)&gEwramData->linkPartnerWeapon + numChars;
+    valDst = (u16 *)&gEwramData->linkPartnerWeapon + numChars;
     charPos = 0;
 
     // Write digits
@@ -213,7 +213,7 @@ u16* BgCmdBuffer_WriteNumber(u16 tileIndex, u16 rowOffset, u8 palNum, s32 numCha
     src = gEwramData->sharedScratchBuffer;
     dst = gIwramData.pBgCmdBuffer;
 
-    if ((u32) (&dst[length] + 2) >= (u32) &gIwramData.bgCmdBuffer[sizeof(gIwramData.bgCmdBuffer)/sizeof(u16)])
+    if ((u32)(&dst[length] + 2) >= (u32)&gIwramData.bgCmdBuffer[sizeof(gIwramData.bgCmdBuffer) / sizeof(u16)])
     {
         end = NULL;
     }
@@ -238,7 +238,7 @@ u16* BgCmdBuffer_WriteNumber(u16 tileIndex, u16 rowOffset, u8 palNum, s32 numCha
  * @param string Pointer to string
  * @return u16* Pointer to next data
  */
-u16* BgCmdBuffer_WriteString_Duplicate(u16 tileIndex, u16 rowOffset, u8 tileInfo, u8 *string)
+u16 *BgCmdBuffer_WriteString_Duplicate(u16 tileIndex, u16 rowOffset, u8 tileInfo, u8 *string)
 {
     u16 *end;
     u16 palNum;
@@ -251,8 +251,8 @@ u16* BgCmdBuffer_WriteString_Duplicate(u16 tileIndex, u16 rowOffset, u8 tileInfo
     u32 vramTileBase;
 
     palNum = tileInfo << 12;
-    strDst = (u16*)gEwramData->sharedScratchBuffer;
-    
+    strDst = (u16 *)gEwramData->sharedScratchBuffer;
+
     for (length = 0; string[length] != 0; length++)
     {
         tile = palNum;
@@ -275,11 +275,11 @@ u16* BgCmdBuffer_WriteString_Duplicate(u16 tileIndex, u16 rowOffset, u8 tileInfo
     src = gEwramData->sharedScratchBuffer;
     dst = gIwramData.pBgCmdBuffer;
 
-    if ((u32) (&dst[length] + 2) >= (u32) &gIwramData.bgCmdBuffer[sizeof(gIwramData.bgCmdBuffer)/sizeof(u16)])
+    if ((u32)(&dst[length] + 2) >= (u32)&gIwramData.bgCmdBuffer[sizeof(gIwramData.bgCmdBuffer) / sizeof(u16)])
     {
         end = NULL;
     }
-    else 
+    else
     {
         *dst++ = length;
         *dst++ = vramAddr;
@@ -300,13 +300,13 @@ u16* BgCmdBuffer_WriteString_Duplicate(u16 tileIndex, u16 rowOffset, u8 tileInfo
  * @param vramAddr VRAM address that will be written to
  * @return u16* Pointer to next data
  */
-u16* BgCmdBuffer_WriteData(u8 bgCmd, u8 length, u8* src, u32 vramAddr)
+u16 *BgCmdBuffer_WriteData(u8 bgCmd, u8 length, u8 *src, u32 vramAddr)
 {
     u16 *dst;
     u16 *end;
 
     dst = gIwramData.pBgCmdBuffer;
-    if ((u32) (&dst[length] + 2) < (u32) &gIwramData.bgCmdBuffer[sizeof(gIwramData.bgCmdBuffer)/sizeof(u16)])
+    if ((u32)(&dst[length] + 2) < (u32)&gIwramData.bgCmdBuffer[sizeof(gIwramData.bgCmdBuffer) / sizeof(u16)])
     {
         *dst++ = (bgCmd << 8) | length;
         *dst++ = vramAddr;
@@ -339,13 +339,13 @@ void DmaQueue_Process(void)
         {
             // Direct transfer (data is embedded)
             DMA_COPY_16(3, &dmaQueueInfo->dataOrSize.directData, dmaQueueInfo->dst, dmaQueueInfo->directSize);
-            nextDmaEntry = (u8*)dmaQueueInfo + dmaQueueInfo->directSize + 0xC;
+            nextDmaEntry = (u8 *)dmaQueueInfo + dmaQueueInfo->directSize + 0xC;
         }
         else
         {
             // Indirect transfer (data comes from pointer)
             DMA_COPY_16(3, dmaQueueInfo->src, dmaQueueInfo->dst, dmaQueueInfo->dataOrSize.indirectSize);
-            nextDmaEntry = (u8*)dmaQueueInfo + 0x10;
+            nextDmaEntry = (u8 *)dmaQueueInfo + 0x10;
         }
         dmaQueueInfo = (struct DmaQueueInfo *)((s32)(nextDmaEntry + 3) & ~3);
     }
@@ -361,24 +361,24 @@ void DmaQueue_Process(void)
  * @param dst Destination
  * @return struct DmaQueueInfo* Pointer to end of DMA queue
  */
-struct DmaQueueInfo* DmaQueue_DirectCopy(u16 size, u32 *src, u32 *dst)
+struct DmaQueueInfo *DmaQueue_DirectCopy(u16 size, u32 *src, u32 *dst)
 {
     struct DmaQueueInfo *dmaQueueInfo;
 
     dmaQueueInfo = gIwramData.dmaQueueEnd;
 
     // check if enough room in queue and size is nonzero
-    if (((s32) ((u8*)dmaQueueInfo + (size + 0xC)) >= (s32) (&gIwramData.dmaQueue[0x80])) || (size == 0))
+    if (((s32)((u8 *)dmaQueueInfo + (size + 0xC)) >= (s32)(&gIwramData.dmaQueue[0x80])) || (size == 0))
     {
         return NULL;
     }
 
-    dmaQueueInfo->src = (u32*)&dmaQueueInfo->dataOrSize.directData;
+    dmaQueueInfo->src = (u32 *)&dmaQueueInfo->dataOrSize.directData;
     dmaQueueInfo->dst = dst;
     dmaQueueInfo->directSize = size;
     DMA_COPY_16(3, src, dmaQueueInfo->src, size);
 
-    gIwramData.dmaQueueEnd = (struct DmaQueueInfo*)((u32)((u8*)dmaQueueInfo + size + 0xC + 3) & ~3);
+    gIwramData.dmaQueueEnd = (struct DmaQueueInfo *)((u32)((u8 *)dmaQueueInfo + size + 0xC + 3) & ~3);
     return gIwramData.dmaQueueEnd;
 }
 
@@ -390,7 +390,7 @@ struct DmaQueueInfo* DmaQueue_DirectCopy(u16 size, u32 *src, u32 *dst)
  * @param dst Destination
  * @return struct DmaQueueInfo* Pointer to end of DMA queue
  */
-struct DmaQueueInfo* DmaQueue_IndirectCopy(u32 size, u32 *src, u32 *dst)
+struct DmaQueueInfo *DmaQueue_IndirectCopy(u32 size, u32 *src, u32 *dst)
 {
     struct DmaQueueInfo *dmaQueueInfo;
 
@@ -825,67 +825,67 @@ u8 Collision_FilterTile(u8 tile, s16 mode)
 
     switch (mode)
     {
-        case 1:
-            if (tile & 8)
+    case 1:
+        if (tile & 8)
+        {
+            if (tile & mode)
             {
-                if (tile & mode)
-                {
-                    kind = 2;
-                }
-                else
-                {
-                    kind = 1;
-                }
+                kind = 2;
             }
             else
             {
-                kind = 0;
+                kind = 1;
             }
+        }
+        else
+        {
+            kind = 0;
+        }
 
-            switch (kind)
-            {
-                case 1:
-                    tile = (tile & ~8) | 1;
-                    break;
-
-                case 2:
-                    tile = 9;
-                    break;
-            }
+        switch (kind)
+        {
+        case 1:
+            tile = (tile & ~8) | 1;
             break;
 
         case 2:
-            if (tile & 8)
+            tile = 9;
+            break;
+        }
+        break;
+
+    case 2:
+        if (tile & 8)
+        {
+            if (tile & 1)
             {
-                if (tile & 1)
-                {
-                    kind = 2;
-                }
-                else
-                {
-                    kind = 1;
-                }
+                kind = 2;
             }
             else
             {
-                kind = 0;
+                kind = 1;
             }
+        }
+        else
+        {
+            kind = 0;
+        }
 
-            switch (kind)
-            {
-                case 1:
-                    tile = (tile & ~8) | 1;
-                    break;
-
-                case 2:
-                    tile = tile ^ 10;
-                    break;
-
-                case 0:
-                    tile = 0;
-                    break;
-            }
+        switch (kind)
+        {
+        case 1:
+            tile = (tile & ~8) | 1;
             break;
+
+        case 2:
+            tile = tile ^ 10;
+            break;
+
+        case 0:
+            tile = 0;
+            break;
+        }
+        break;
     }
     return tile;
 }
@@ -1220,7 +1220,7 @@ s32 Collision_IsPointSolid(s32 x, s32 y)
         tile = y & 7;
         if (slope == 1)
         {
-            height++,height--; // Fake
+            height++, height--; // Fake
             diff = height - tile;
         }
         else
@@ -1231,19 +1231,19 @@ s32 Collision_IsPointSolid(s32 x, s32 y)
 
         switch (platform)
         {
-            case 1:
-                if (height <= 0)
-                {
-                    solid = 1;
-                }
-                break;
+        case 1:
+            if (height <= 0)
+            {
+                solid = 1;
+            }
+            break;
 
-            case 2:
-                if (height >= 0)
-                {
-                    solid = 1;
-                }
-                break;
+        case 2:
+            if (height >= 0)
+            {
+                solid = 1;
+            }
+            break;
         }
     }
 
@@ -1363,7 +1363,7 @@ s16 Collision_GetGroundOffsetFiltered(s32 x, s32 y, s32 mode)
 
     offset = 0;
 
-    tile = Collision_FilterTile( Collision_GetTile(x, y), mode);
+    tile = Collision_FilterTile(Collision_GetTile(x, y), mode);
     if (tile & 1)
     {
         if (tile == 0xFF)
@@ -1532,8 +1532,8 @@ void Window1_SetCircle(s16 centerX, s16 centerY, s16 radius)
     u16 halfWidth;
     u16 left;
     u16 right;
-    
-    hBlankBuf = (s16*)&gEwramData->hBlankEffect.hBlankBuffer[1 - gEwramData->hBlankEffect.currentBuffer];
+
+    hBlankBuf = (s16 *)&gEwramData->hBlankEffect.hBlankBuffer[1 - gEwramData->hBlankEffect.currentBuffer];
 
     clamped = centerY - radius;
     if (clamped < 0)

@@ -65,14 +65,20 @@ enum {
 void EnemyGiantGhostUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    if (Enemy_PreUpdate(entity)) return;
+    if (Enemy_PreUpdate(entity))
+        return;
     switch (entity->state)
     {
-    case GIANT_GHOST_STATE_MOVE: GiantGhost_UpdateMove(entity); break;
-    case GIANT_GHOST_STATE_ATTACK: GiantGhost_UpdateAttack(entity); break;
+    case GIANT_GHOST_STATE_MOVE:
+        GiantGhost_UpdateMove(entity);
+        break;
+    case GIANT_GHOST_STATE_ATTACK:
+        GiantGhost_UpdateAttack(entity);
+        break;
     case GIANT_GHOST_STATE_DEATH:
         entity->hidden = Entity_GetVisibilityPattern(entity->timer);
-        if ((s8)--entity->timer <= 0) entity->deleteRequested = 1;
+        if ((s8)--entity->timer <= 0)
+            entity->deleteRequested = 1;
         if (entity->timer > 40 && (entity->timer & 7) == 1)
         {
             s32 x = (RandomNumberGenerator() & 0x1FFFFF) - 0x100000;
@@ -130,53 +136,53 @@ void EnemyGiantGhostCreate(struct EwramData_EntityData *entity)
         }
         if (part != NULL)
         {
-        if (i == 0)
-            part->spriteLayer = entity->spriteLayer + 1;
-        else
-            part->spriteLayer = entity->spriteLayer - 1;
-        Sprite_Attach(part, sGiantGhostSpriteSheet, ObjGfx_Find(sGiantGhostGfx), entity->basePalette);
-        part->enemyId = entity->enemyId;
-        part->basePalette = entity->basePalette;
-        part->scrollWithBg = 0;
-        part->drawFunc = Sprite_DrawEntity;
-        ENTITY_OWNER(part) = entity;
-        part->ext.giantGhostHand.index = i;
-        part->posX.whole = entity->posX.whole;
-        part->posY.whole = entity->posY.whole;
-        switch (i)
-        {
-        case 0:
-            Anim_StartIndexed(part, 6, 0, 1);
-            break;
-        case 1:
-            Anim_StartIndexed(part, 8, 0, 1);
-            break;
-        case 2:
-            Anim_StartIndexed(part, 7, 0, 1);
-            break;
-        }
-        Anim_Update(part);
-        if (i == 0)
-        {
-            palette = ObjAffine_Alloc(1);
-            if ((s16)palette < 0)
+            if (i == 0)
+                part->spriteLayer = entity->spriteLayer + 1;
+            else
+                part->spriteLayer = entity->spriteLayer - 1;
+            Sprite_Attach(part, sGiantGhostSpriteSheet, ObjGfx_Find(sGiantGhostGfx), entity->basePalette);
+            part->enemyId = entity->enemyId;
+            part->basePalette = entity->basePalette;
+            part->scrollWithBg = 0;
+            part->drawFunc = Sprite_DrawEntity;
+            ENTITY_OWNER(part) = entity;
+            part->ext.giantGhostHand.index = i;
+            part->posX.whole = entity->posX.whole;
+            part->posY.whole = entity->posY.whole;
+            switch (i)
             {
-                EntityDelete(entity);
-                EntityDelete(part);
-                return;
+            case 0:
+                Anim_StartIndexed(part, 6, 0, 1);
+                break;
+            case 1:
+                Anim_StartIndexed(part, 8, 0, 1);
+                break;
+            case 2:
+                Anim_StartIndexed(part, 7, 0, 1);
+                break;
             }
-            part->affineIndex = palette;
-            part->affine = 1;
-            part->doubleSize = 1;
-            part->objMode = 1;
-        }
-        if (gEwramData->gameState.bestiaryPreview)
-        {
-            part->ext.giantGhostHand.pointX = part->posX.whole - 0x200000;
-            part->ext.giantGhostHand.pointY = part->posY.whole - 0x280000;
-            part->ext.giantGhostHand.swayDir = 0;
-        }
-        continue;
+            Anim_Update(part);
+            if (i == 0)
+            {
+                palette = ObjAffine_Alloc(1);
+                if ((s16)palette < 0)
+                {
+                    EntityDelete(entity);
+                    EntityDelete(part);
+                    return;
+                }
+                part->affineIndex = palette;
+                part->affine = 1;
+                part->doubleSize = 1;
+                part->objMode = 1;
+            }
+            if (gEwramData->gameState.bestiaryPreview)
+            {
+                part->ext.giantGhostHand.pointX = part->posX.whole - 0x200000;
+                part->ext.giantGhostHand.pointY = part->posY.whole - 0x280000;
+                part->ext.giantGhostHand.swayDir = 0;
+            }
+            continue;
         }
         EntityDelete(entity);
         return;
@@ -199,11 +205,12 @@ void EnemyGiantGhostCreate(struct EwramData_EntityData *entity)
  * being hit (hitPlayer) the same three phases away from the player. */
 
 /* Aim the velocity at a point 0x30 px above the player. */
-#define AIM_AT_PLAYER(e)                                                                         \
-    do {                                                                                         \
-        s32 px = Target_GetX(e);                                                                \
-        px += bg->xPos.whole;                                                                    \
-        Entity_AimVelocityAtPoint(e, px, Target_GetY(e) + bg->yPos.whole - 0x300000, e->ext.giantGhost.speed);              \
+#define AIM_AT_PLAYER(e) \
+    do \
+    { \
+        s32 px = Target_GetX(e); \
+        px += bg->xPos.whole; \
+        Entity_AimVelocityAtPoint(e, px, Target_GetY(e) + bg->yPos.whole - 0x300000, e->ext.giantGhost.speed); \
     } while (0)
 
 /**
@@ -354,6 +361,17 @@ void GiantGhost_UpdateMove(struct EwramData_EntityData *entity)
     }
 }
 
+/* Steps of GiantGhost_UpdateAttack. */
+enum {
+    GIANT_GHOST_ATTACK_APPROACH = 0,
+    GIANT_GHOST_ATTACK_COAST = 1,
+    GIANT_GHOST_ATTACK_FOLLOW = 2,
+    GIANT_GHOST_ATTACK_FACE_TARGET = 3,
+    GIANT_GHOST_ATTACK_DIVE = 4,
+    GIANT_GHOST_ATTACK_SLOW_DOWN = 5,
+    GIANT_GHOST_ATTACK_RECOVER = 6,
+};
+
 /**
  * @brief 7D65C | Swooping enemy attack (subState): backs away from the player
  * (Entity_AimVelocityAtPoint towards the player 0x10 px up, velocity negated)
@@ -369,7 +387,7 @@ void GiantGhost_UpdateAttack(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-    case 0:
+    case GIANT_GHOST_ATTACK_APPROACH:
         if (entity->ext.giantGhost.speed < 0xC000)
             entity->ext.giantGhost.speed += 0x1000;
         x = Target_GetX(entity);
@@ -384,7 +402,7 @@ void GiantGhost_UpdateAttack(struct EwramData_EntityData *entity)
             entity->timer = 0;
         }
         break;
-    case 1:
+    case GIANT_GHOST_ATTACK_COAST:
         EntityMove(entity);
         if (++entity->timer > 0x13)
         {
@@ -392,7 +410,7 @@ void GiantGhost_UpdateAttack(struct EwramData_EntityData *entity)
             entity->timer = 0;
         }
         break;
-    case 2:
+    case GIANT_GHOST_ATTACK_FOLLOW:
         if (entity->ext.giantGhost.speed > 0x1000)
             entity->ext.giantGhost.speed -= 0x800;
         x = Target_GetX(entity);
@@ -407,7 +425,7 @@ void GiantGhost_UpdateAttack(struct EwramData_EntityData *entity)
             entity->timer = 0;
         }
         break;
-    case 3:
+    case GIANT_GHOST_ATTACK_FACE_TARGET:
         entity->flipX = Entity_IsTargetRight(entity);
         if (++entity->timer > 0x13)
         {
@@ -419,7 +437,7 @@ void GiantGhost_UpdateAttack(struct EwramData_EntityData *entity)
             Anim_StartIndexed(entity, 3, 0, 0);
         }
         break;
-    case 4:
+    case GIANT_GHOST_ATTACK_DIVE:
         if (Entity_AimVelocityAtPoint(entity, entity->ext.giantGhost.diveX, entity->ext.giantGhost.diveY - 0x200000, 0x20000))
         {
             entity->subState++;
@@ -428,7 +446,7 @@ void GiantGhost_UpdateAttack(struct EwramData_EntityData *entity)
         }
         EntityMove(entity);
         break;
-    case 5:
+    case GIANT_GHOST_ATTACK_SLOW_DOWN:
         EntityDampVelocityX(entity, 8);
         EntityDampVelocityY(entity, 8);
         EntityMove(entity);
@@ -439,7 +457,7 @@ void GiantGhost_UpdateAttack(struct EwramData_EntityData *entity)
             entity->timer = 0;
         }
         break;
-    case 6:
+    case GIANT_GHOST_ATTACK_RECOVER:
         if (entity->timer++ > 0x1D)
         {
             entity->state = GIANT_GHOST_STATE_MOVE;
@@ -489,7 +507,10 @@ void GiantGhost_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
 }
 
 /* Follow the main body, pulse its affine scale, then shrink away on death. */
-static inline s32 Shrink(s32 value, s32 duration) { return value - value / duration; }
+static inline s32 Shrink(s32 value, s32 duration)
+{
+    return value - value / duration;
+}
 /**
  * @brief Aura part update: sit above the owner (type 0x13) with its visibility,
  * palette and facing, pulse its affine scale and leave fading trails
@@ -520,8 +541,10 @@ void GiantGhostAura_Update(struct EwramData_EntityData *entity)
                     GiantGhost_SpawnAuraTrail(entity, entity->posX.whole + x, entity->posY.whole + y);
                 }
             }
-            if (entity->flipX) entity->posX.part16.integer = parent->posX.part16.integer - 4;
-            else entity->posX.part16.integer = parent->posX.part16.integer + 4;
+            if (entity->flipX)
+                entity->posX.part16.integer = parent->posX.part16.integer - 4;
+            else
+                entity->posX.part16.integer = parent->posX.part16.integer + 4;
             entity->posY.part16.integer = parent->posY.part16.integer - 18;
             pulse = Sin(entity->ext.giantGhostAura.phase) / 16;
             entity->velX.whole = pulse + 0x1B000;
@@ -550,7 +573,8 @@ void GiantGhostAura_Update(struct EwramData_EntityData *entity)
         entity->velX.whole = scaleX;
         scaleY = Shrink(entity->velY.whole, entity->timer);
         entity->velY.whole = scaleY;
-        if (scaleX < 0x10000) entity->shrinkPartOffsets = 1;
+        if (scaleX < 0x10000)
+            entity->shrinkPartOffsets = 1;
         ObjAffine_SetBiased(0, entity->velX.whole, entity->velY.whole, entity->flipX, entity->flipY, entity->affineIndex);
         Anim_Update(entity);
         if ((s8)--entity->timer <= 0)
@@ -560,7 +584,6 @@ void GiantGhostAura_Update(struct EwramData_EntityData *entity)
         }
     }
 }
-
 
 /**
  * @brief 7DBB4 | Giant Ghost hand (owner type 0x13 in enemyId): copies the
@@ -776,8 +799,10 @@ void GiantGhost_SpawnAuraTrail(struct EwramData_EntityData *parent, s32 x, s32 y
         part->affine = 1;
         part->doubleSize = 1;
         part->objMode = 1;
-        if ((u16)(part->posY.part16.integer + 28) > 220) part->hidden = 1;
-        else part->hidden = 0;
+        if ((u16)(part->posY.part16.integer + 28) > 220)
+            part->hidden = 1;
+        else
+            part->hidden = 0;
         Anim_StartIndexed(part, 6, 0, 1);
         Anim_Update(part);
         ObjAffine_SetBiased(0, part->velX.whole, part->velY.whole, part->flipX, part->flipY, part->affineIndex);
@@ -793,8 +818,10 @@ void GiantGhost_SpawnAuraTrail(struct EwramData_EntityData *parent, s32 x, s32 y
  */
 void GiantGhostAuraTrail_Update(struct EwramData_EntityData *entity)
 {
-    if ((u16)(entity->posY.part16.integer + 28) > 220) entity->hidden = 1;
-    else entity->hidden = 0;
+    if ((u16)(entity->posY.part16.integer + 28) > 220)
+        entity->hidden = 1;
+    else
+        entity->hidden = 0;
     ObjAffine_SetBiased(0, entity->velX.whole, entity->velY.whole, entity->flipX, entity->flipY, entity->affineIndex);
     Anim_Update(entity);
     if ((s8)entity->timer-- <= 0)
@@ -825,8 +852,10 @@ void GiantGhost_SpawnFragment(s32 x, s32 y, s32 vx, s32 vy, s32 priority, s32 ty
         part->ext.particle.flipFlags = 3;
         graphics = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(part, sCommonObjectSpriteSheet, graphics, 6);
-        if (type == 0) part->animFrame = 64;
-        else part->animFrame = 65;
+        if (type == 0)
+            part->animFrame = 64;
+        else
+            part->animFrame = 65;
         part->objMode = 1;
         part->scrollWithBg = 1;
         part->drawFunc = Sprite_DrawEntity;

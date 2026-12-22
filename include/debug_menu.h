@@ -5,6 +5,13 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 
+/* Stage of a debug test (DebugTest_GetStage). */
+enum {
+    DEBUG_TEST_STAGE_INIT = 0,
+    DEBUG_TEST_STAGE_RUN = 1,
+    DEBUG_TEST_STAGE_EXIT = 2,
+};
+
 struct NestedDebugMenuEntry {
     u8 *label;
     struct NestedDebugMenuEntry *submenu;
@@ -25,6 +32,6 @@ void DebugTest_SetStage(u8 stage);
 s32 DebugMenu_Update(struct NestedDebugMenuState *menu, u16 tileIndex, u16 rowOffset);
 void DebugMenu_Init(struct NestedDebugMenuState *menu, struct NestedDebugMenuEntry *root);
 s32 DebugMenu_CountEntries(struct NestedDebugMenuEntry *entries);
-struct NestedDebugMenuEntry* DebugMenu_GetCurrentList(struct NestedDebugMenuState *menu);
+struct NestedDebugMenuEntry *DebugMenu_GetCurrentList(struct NestedDebugMenuState *menu);
 
 #endif /* DEBUG_MENU_H */

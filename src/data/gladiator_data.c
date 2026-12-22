@@ -28,4 +28,3 @@ const s16 sGladiatorArmDx[12] = {
     0x1C, 0x1B, 8, 7, 5, 2, 0, -1,
     -2, -3, -0x14, -0x15,
 };
-

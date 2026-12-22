@@ -166,8 +166,10 @@ static inline s32 RandomSpread(s32 range)
     return (RandomNumberGenerator() & (range - 1)) - range / 2;
 }
 
-
-static inline u8 Enable(u8 value) { return value | 4; }
+static inline u8 Enable(u8 value)
+{
+    return value | 4;
+}
 /* Student Witch soul projectile: fall, slide, wait after collision, then
  * release its active-soul slot. */
 void SkillStudentWitchUse(struct EwramData_EntityData *entity)
@@ -177,31 +179,32 @@ void SkillStudentWitchUse(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case STUDENT_WITCH_SKILL_STATE_INIT:
-        {
-            const struct SoulGraphicsResources *sets = sSkillGraphicsSets;
-            const struct SoulGraphicsResources *set = sets + 4;
-            void *graphics = sets[4].graphics;
-            void *palette = set->palette;
-            void *sprites = set->spriteSheet;
-            s32 animation;
-            Skill_AttachGraphics(entity, 0, graphics, palette, sprites);
-            animation = 0;
-            if ((RandomNumberGenerator() & 7) == 0) animation = 1;
-            animation = (u32)animation << 16;
-            Anim_StartIndexed(entity, animation >> 16, 0, 1);
-            entity->spriteLayer = 13;
-            entity->drawFunc = Sprite_DrawEntity;
-            Entity_PlaceRelativeToWide(entity, parent, 8, -26);
-            entity->accelY.whole = Q16(0.125);
-            entity->velY.whole = 0;
-            entity->scrollWithBg = 1;
-            Hit_Enable(entity, 5, NULL, 0);
-            HitBox_SetAttackRaw(entity, HITBOX(-12, -16, 24, 16));
-            entity->hit.flags = Enable(entity->hit.flags);
-            Hit_SetTimerOverride(1, 10);
-            gEwramData->playerState.nbrActiveRedSoulEntities++;
-            entity->state++;
-        }
+    {
+        const struct SoulGraphicsResources *sets = sSkillGraphicsSets;
+        const struct SoulGraphicsResources *set = sets + 4;
+        void *graphics = sets[4].graphics;
+        void *palette = set->palette;
+        void *sprites = set->spriteSheet;
+        s32 animation;
+        Skill_AttachGraphics(entity, 0, graphics, palette, sprites);
+        animation = 0;
+        if ((RandomNumberGenerator() & 7) == 0)
+            animation = 1;
+        animation = (u32)animation << 16;
+        Anim_StartIndexed(entity, animation >> 16, 0, 1);
+        entity->spriteLayer = 13;
+        entity->drawFunc = Sprite_DrawEntity;
+        Entity_PlaceRelativeToWide(entity, parent, 8, -26);
+        entity->accelY.whole = Q16(0.125);
+        entity->velY.whole = 0;
+        entity->scrollWithBg = 1;
+        Hit_Enable(entity, 5, NULL, 0);
+        HitBox_SetAttackRaw(entity, HITBOX(-12, -16, 24, 16));
+        entity->hit.flags = Enable(entity->hit.flags);
+        Hit_SetTimerOverride(1, 10);
+        gEwramData->playerState.nbrActiveRedSoulEntities++;
+        entity->state++;
+    }
         /* fall through */
     case STUDENT_WITCH_SKILL_STATE_RUN:
         collision = Entity_Walk(entity, -0x20000, sSkillStudentWitchWalkProfile, 8);
@@ -221,8 +224,10 @@ void SkillStudentWitchUse(struct EwramData_EntityData *entity)
         }
         break;
     case STUDENT_WITCH_SKILL_STATE_DELAY:
-        if (entity->timer) entity->timer--;
-        else entity->state = STUDENT_WITCH_SKILL_STATE_END;
+        if (entity->timer)
+            entity->timer--;
+        else
+            entity->state = STUDENT_WITCH_SKILL_STATE_END;
         break;
     case STUDENT_WITCH_SKILL_STATE_END:
         gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
@@ -272,6 +277,12 @@ void BoneSoul_SpawnShatterDebris(struct EwramData_EntityData *owner)
     }
 }
 
+/* States of BoneSoulEffect (entity->state). */
+enum {
+    BONE_SOUL_EFFECT_STATE_FLY = 0,
+    BONE_SOUL_EFFECT_STATE_END = 1,
+};
+
 /**
  * @brief Move with acceleration and delete the effect when it leaves the
  * screen.
@@ -280,19 +291,25 @@ void BoneSoulEffect_Update(struct EwramData_EntityData *entity)
 {
     EntityAccelerateAndMoveX(entity, 0x80000);
     EntityAccelerateAndMoveY(entity, 0x80000);
-    if (EntityIsOutsideScreen(entity, 4)) entity->state = 1;
-    if (--entity->timer == 0) entity->state = 1;
-    if (!entity->roomActive) entity->state = 1;
-    if (entity->state != 0)
+    if (EntityIsOutsideScreen(entity, 4))
+        entity->state = BONE_SOUL_EFFECT_STATE_END;
+    if (--entity->timer == 0)
+        entity->state = BONE_SOUL_EFFECT_STATE_END;
+    if (!entity->roomActive)
+        entity->state = BONE_SOUL_EFFECT_STATE_END;
+    if (entity->state != BONE_SOUL_EFFECT_STATE_FLY)
     {
         gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
         gEwramData->playerState.nbrActiveRedSoulEntities--;
         EntityDelete(entity);
     }
-    else Anim_Update(entity);
+    else
+        Anim_Update(entity);
 }
 
-struct EffectPoint { s16 x, y; };
+struct EffectPoint {
+    s16 x, y;
+};
 /**
  * @brief Create a red-soul effect (animation 5, update BoneSoulEffect_Update)
  * at the bone projectile.
@@ -598,7 +615,6 @@ void SkillWingedSkeletonHitBoxUpdate(struct EwramData_EntityData *entity)
     entity->posX.whole = owner->posX.whole + owner->ext.skillWingedSkeleton.tipX;
     entity->posY.whole = owner->posY.whole + owner->ext.skillWingedSkeleton.tipY;
 }
-
 
 /**
  * @brief 26008 | Winged Skeleton red soul: graphics set 0 in an affine slot,
@@ -1230,7 +1246,7 @@ void SkillDiscArmorScaledSpriteUpdate(struct EwramData_EntityData *entity)
         entity->velY.whole = Sin(SKILL_DISC_ARMOR_ANGLE(parent)) << 5;
         entity->velX.whole = entity->velX.whole / 0x10000 * scale;
         entity->velY.whole = entity->velY.whole / 0x10000 * scale;
-        if (parent->state != 2)
+        if (parent->state != SKILL_STATE_END)
             break;
     case SKILL_STATE_END:
         ObjAffine_Free(entity->affineIndex);
@@ -1611,7 +1627,7 @@ void SkillKillerFishUse(struct EwramData_EntityData *entity)
         EntityAccelerateAndMove(entity, 0x80000);
         entity->timer++;
         if ((entity->timer & 3) == 0)
-        Effect_SpawnShared(entity->posX.whole + RandomSpread(0x80000), entity->posY.whole + RandomSpread(0x80000), 0, 7);
+            Effect_SpawnShared(entity->posX.whole + RandomSpread(0x80000), entity->posY.whole + RandomSpread(0x80000), 0, 7);
         break;
     case KILLER_FISH_SKILL_STATE_SWIM:
     {
@@ -1628,7 +1644,7 @@ void SkillKillerFishUse(struct EwramData_EntityData *entity)
             entity->accelY.whole = 0x400;
         }
     }
-        break;
+    break;
     case KILLER_FISH_SKILL_STATE_END:
         gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
         gEwramData->playerState.nbrActiveRedSoulEntities--;
@@ -2168,7 +2184,13 @@ void SkillSkullArcherUse(struct EwramData_EntityData *entity)
     }
 }
 
-#define DEL(e) do { gEwramData->playerState.activeRedSoulEntities[(e)->ext.redSoul.slot] = NULL; gEwramData->playerState.nbrActiveRedSoulEntities--; EntityDelete(e); } while (0)
+#define DEL(e) \
+    do \
+    { \
+        gEwramData->playerState.activeRedSoulEntities[(e)->ext.redSoul.slot] = NULL; \
+        gEwramData->playerState.nbrActiveRedSoulEntities--; \
+        EntityDelete(e); \
+    } while (0)
 
 /* Arachne red soul: spawn bones and scatter them as in the skeleton skill. */
 void SkillArachneUse(struct EwramData_EntityData *entity)
@@ -2548,7 +2570,7 @@ void SkillFleamanUse(struct EwramData_EntityData *entity)
         break;
     case FLEAMAN_SKILL_STATE_VANISH:
         if (!(entity->timer & 3))
-        Effect_SpawnShared(entity->posX.whole + RandomSpread(0x80000), entity->posY.whole + RandomSpread(0x80000), 0, 7);
+            Effect_SpawnShared(entity->posX.whole + RandomSpread(0x80000), entity->posY.whole + RandomSpread(0x80000), 0, 7);
         Anim_Update(entity);
         if (entity->timer == 0)
         {
@@ -2647,7 +2669,8 @@ void SkillTinyDevilUpdate(struct EwramData_EntityData *entity)
         ty = victim->posY.whole;
         angle = (s16)SKILL_TINY_DEVIL_HEADING(entity);
         diff = (u16)ArcTan2((s16)(Q16_TO_INT(tx) - (s16)entity->posX.part16.integer),
-                            (s16)(Q16_TO_INT(ty) - (s16)entity->posY.part16.integer)) - angle;
+                   (s16)(Q16_TO_INT(ty) - (s16)entity->posY.part16.integer))
+            - angle;
 
         if (diff > 0)
         {

@@ -7,5 +7,4 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 
-
 #endif /* DEAD_WARRIOR_H */

@@ -137,6 +137,15 @@ struct NestedDebugMenuEntry sNestedDebugMenuEntries[] = {
     }
 };
 
+/* Steps of GameModeDebugNestedMenuUpdate. */
+enum {
+    DEBUG_NESTED_MENU_STEP_INIT = 0,
+    DEBUG_NESTED_MENU_STEP_SELECT = 1,
+    DEBUG_NESTED_MENU_STEP_CLEAR_SCREEN = 2,
+    DEBUG_NESTED_MENU_STEP_RUN_TEST = 3,
+    DEBUG_NESTED_MENU_STEP_EXIT = 4,
+};
+
 /**
  * @brief 3681C | Nested debug test menu (debug menu entry "2739"): BG, OBJ and ETC tests
  * 
@@ -151,54 +160,54 @@ s32 GameModeDebugNestedMenuUpdate(void)
 
     switch (gEwramData->gameModeSubStage)
     {
-        case 0:
-            DMA_FILL_32(3, 0, &sDebugNestedMenuMenuState, sizeof(sDebugNestedMenuMenuState));
-            DebugMenu_Init(&sDebugNestedMenuMenuState, sNestedDebugMenuEntries);
-            gEwramData->gameModeSubStage = 1;
-            break;
+    case DEBUG_NESTED_MENU_STEP_INIT:
+        DMA_FILL_32(3, 0, &sDebugNestedMenuMenuState, sizeof(sDebugNestedMenuMenuState));
+        DebugMenu_Init(&sDebugNestedMenuMenuState, sNestedDebugMenuEntries);
+        gEwramData->gameModeSubStage = DEBUG_NESTED_MENU_STEP_SELECT;
+        break;
 
-        case 1:
-            sDebugNestedMenuMenuState.selectionResult = DebugMenu_Update(&sDebugNestedMenuMenuState, 4, 4);
-            switch (sDebugNestedMenuMenuState.selectionResult)
-            {
-                case 6:
-                    gEwramData->gameModeSubStage = 4;
-                    break;
-
-                default:
-                    gEwramData->gameModeSubStage = 2;
-                    break;
-                
-                case 0xFE:
-                case 0xFF:
-                    break;
-            }
-            break;
-
-        case 2:
-            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
-            gEwramData->gameModeSubStage = 3;
-            /* fallthrough */
-        case 3:
-            entry = &sDebugNestedMenuTestDispatch[sDebugNestedMenuMenuState.selectionResult];
-            if (entry->runFunc(entry->testIndex) != 0)
-            {
-                EntityFreeAll();
-                DMA_COPY_32(3, &sDebugPalette, PALRAM_BASE, sizeof(sDebugPalette));
-                sDebugNestedMenuMenuState.testStage = 0;
-                gEwramData->gameModeSubStage = 1;
-            }
-            break;
-
-        case 4:
-            gEwramData->gameModeSubStage = 0;
-            gameMode = GAME_MODE_DEBUG;
-            ResetAudio();
+    case DEBUG_NESTED_MENU_STEP_SELECT:
+        sDebugNestedMenuMenuState.selectionResult = DebugMenu_Update(&sDebugNestedMenuMenuState, 4, 4);
+        switch (sDebugNestedMenuMenuState.selectionResult)
+        {
+        case 6:
+            gEwramData->gameModeSubStage = DEBUG_NESTED_MENU_STEP_EXIT;
             break;
 
         default:
-            gEwramData->gameModeSubStage = 0;
+            gEwramData->gameModeSubStage = DEBUG_NESTED_MENU_STEP_CLEAR_SCREEN;
             break;
+
+        case 0xFE:
+        case 0xFF:
+            break;
+        }
+        break;
+
+    case DEBUG_NESTED_MENU_STEP_CLEAR_SCREEN:
+        DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
+        gEwramData->gameModeSubStage = DEBUG_NESTED_MENU_STEP_RUN_TEST;
+        /* fallthrough */
+    case DEBUG_NESTED_MENU_STEP_RUN_TEST:
+        entry = &sDebugNestedMenuTestDispatch[sDebugNestedMenuMenuState.selectionResult];
+        if (entry->runFunc(entry->testIndex) != 0)
+        {
+            EntityFreeAll();
+            DMA_COPY_32(3, &sDebugPalette, PALRAM_BASE, sizeof(sDebugPalette));
+            sDebugNestedMenuMenuState.testStage = 0;
+            gEwramData->gameModeSubStage = DEBUG_NESTED_MENU_STEP_SELECT;
+        }
+        break;
+
+    case DEBUG_NESTED_MENU_STEP_EXIT:
+        gEwramData->gameModeSubStage = DEBUG_NESTED_MENU_STEP_INIT;
+        gameMode = GAME_MODE_DEBUG;
+        ResetAudio();
+        break;
+
+    default:
+        gEwramData->gameModeSubStage = DEBUG_NESTED_MENU_STEP_INIT;
+        break;
     }
 
     return gameMode;
@@ -304,14 +313,15 @@ s32 DebugMenu_CountEntries(struct NestedDebugMenuEntry *entries)
 {
     s32 i;
 
-    for (i = 0; entries[i].label != NULL; i++);
+    for (i = 0; entries[i].label != NULL; i++)
+        ;
     return i;
 }
 
 /**
  * @brief Follow the chosen entries from the root to the current list.
  */
-struct NestedDebugMenuEntry* DebugMenu_GetCurrentList(struct NestedDebugMenuState *menu)
+struct NestedDebugMenuEntry *DebugMenu_GetCurrentList(struct NestedDebugMenuState *menu)
 {
     struct NestedDebugMenuEntry *list;
     s32 i;

@@ -204,4 +204,3 @@ const struct BurstOffset sBossDefeatBurstOffsets[4][15] = {
         { .x = 0xC, .y = -3 },
     },
 };
-

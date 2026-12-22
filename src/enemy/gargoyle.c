@@ -119,8 +119,10 @@ void Gargoyle_UpdateFly(struct EwramData_EntityData *entity)
             if (entity->velY.whole >= MAX_SPEED(entity))
                 entity->velY.whole = MAX_SPEED(entity);
         }
-        if (entity->velX.whole >= 0) entity->flipX = 1;
-        else entity->flipX = 0;
+        if (entity->velX.whole >= 0)
+            entity->flipX = 1;
+        else
+            entity->flipX = 0;
         EntityMove(entity);
         if ((s8)--entity->timer <= 0)
         {
@@ -148,7 +150,8 @@ void Gargoyle_UpdateFly(struct EwramData_EntityData *entity)
         }
         break;
     case GARGOYLE_FLY_RISE:
-        if (RandomNumberGenerator() % 256 == 0) Anim_StartIndexed(entity, 2, 0, 0);
+        if (RandomNumberGenerator() % 256 == 0)
+            Anim_StartIndexed(entity, 2, 0, 0);
         EntityAccelerateAndMove(entity, 0x20000);
         if (entity->timer++ > 23)
         {
@@ -158,7 +161,8 @@ void Gargoyle_UpdateFly(struct EwramData_EntityData *entity)
         }
         break;
     case GARGOYLE_FLY_LEVEL_OFF:
-        if (RandomNumberGenerator() % 256 == 0) Anim_StartIndexed(entity, 2, 0, 0);
+        if (RandomNumberGenerator() % 256 == 0)
+            Anim_StartIndexed(entity, 2, 0, 0);
         EntityAccelerateAndMoveX(entity, 0x20000);
         EntityDampVelocityY(entity, 0x10);
         EntityMoveY(entity);
@@ -203,8 +207,10 @@ void Gargoyle_UpdateFly(struct EwramData_EntityData *entity)
             ACCEL(entity) = 0x1000;
             MAX_SPEED(entity) = 0x10000;
         }
-        if (entity->velX.whole >= 0) entity->flipX = 1;
-        else entity->flipX = 0;
+        if (entity->velX.whole >= 0)
+            entity->flipX = 1;
+        else
+            entity->flipX = 0;
         EntityMove(entity);
         break;
     }
@@ -259,10 +265,13 @@ void Gargoyle_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 void EnemyGargoyleUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    if (Enemy_PreUpdate(entity)) return;
+    if (Enemy_PreUpdate(entity))
+        return;
     switch (entity->state)
     {
-    case GARGOYLE_STATE_FLY: Gargoyle_UpdateFly(entity); break;
+    case GARGOYLE_STATE_FLY:
+        Gargoyle_UpdateFly(entity);
+        break;
     case GARGOYLE_STATE_DEATH:
         EntityDampVelocityX(entity, 10);
         EntityAccelerateAndMove(entity, 0x30000);

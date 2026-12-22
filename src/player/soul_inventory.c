@@ -41,26 +41,26 @@ u8 SoulInventory_GetFirstGroupSoulTotalDifferent(s32 soulType, s32 soulIndex)
 
     switch (soulType)
     {
-        case 0:
-            if ((soulIndex + 1) == gEwramData->playerStatus.equippedRedSoul)
-            {
-                soulInventoryFirstGroupAmount += 1;
-            }
-            break;
+    case 0:
+        if ((soulIndex + 1) == gEwramData->playerStatus.equippedRedSoul)
+        {
+            soulInventoryFirstGroupAmount += 1;
+        }
+        break;
 
-        case 1:
-            if ((soulIndex + 1) == gEwramData->playerStatus.equippedBlueSoul)
-            {
-                soulInventoryFirstGroupAmount += 1;
-            }
-            break;
+    case 1:
+        if ((soulIndex + 1) == gEwramData->playerStatus.equippedBlueSoul)
+        {
+            soulInventoryFirstGroupAmount += 1;
+        }
+        break;
 
-        case 2:
-            if ((soulIndex + 1) == gEwramData->playerStatus.equippedYellowSoul)
-            {
-                soulInventoryFirstGroupAmount += 1;
-            }
-            break;
+    case 2:
+        if ((soulIndex + 1) == gEwramData->playerStatus.equippedYellowSoul)
+        {
+            soulInventoryFirstGroupAmount += 1;
+        }
+        break;
     }
 
     return soulInventoryFirstGroupAmount;
@@ -163,21 +163,21 @@ void SoulInventory_AddAmountToGroupTotal(u8 soulGroupOffset, s32 soulType, s32 s
     soulInventory = NULL;
     switch (soulType)
     {
-        case 0:
-            soulInventory = status->redSoulInventory[soulGroupOffset];
-            break;
+    case 0:
+        soulInventory = status->redSoulInventory[soulGroupOffset];
+        break;
 
-        case 1:
-            soulInventory = status->blueSoulInventory[soulGroupOffset];
-            break;
+    case 1:
+        soulInventory = status->blueSoulInventory[soulGroupOffset];
+        break;
 
-        case 2:
-            soulInventory = status->yellowSoulInventory[soulGroupOffset];
-            break;
+    case 2:
+        soulInventory = status->yellowSoulInventory[soulGroupOffset];
+        break;
 
-        case 3:
-            soulInventory = status->abilitySoulInventory;
-            break;
+    case 3:
+        soulInventory = status->abilitySoulInventory;
+        break;
     }
 
     if (soulInventory == NULL)
@@ -213,21 +213,21 @@ void SoulInventory_AddAmountToGroupTotal(u8 soulGroupOffset, s32 soulType, s32 s
     soulInventory_2 = NULL;
     switch (soulType)
     {
-        case 0:
-            soulInventory_2 = status->redSoulInventory[soulGroupOffset];
-            break;
+    case 0:
+        soulInventory_2 = status->redSoulInventory[soulGroupOffset];
+        break;
 
-        case 1:
-            soulInventory_2 = status->blueSoulInventory[soulGroupOffset];
-            break;
+    case 1:
+        soulInventory_2 = status->blueSoulInventory[soulGroupOffset];
+        break;
 
-        case 2:
-            soulInventory_2 = status->yellowSoulInventory[soulGroupOffset];
-            break;
+    case 2:
+        soulInventory_2 = status->yellowSoulInventory[soulGroupOffset];
+        break;
 
-        case 3:
-            soulInventory_2 = status->abilitySoulInventory;
-            break;
+    case 3:
+        soulInventory_2 = status->abilitySoulInventory;
+        break;
     }
 
     if (soulInventory_2 != NULL)
@@ -266,21 +266,21 @@ u8 SoulInventory_GetSoulTotal(s32 soulType, s32 soulIndex)
     soulInventoryFirstGroup = NULL;
     switch (soulType)
     {
-        case 0:
-            soulInventoryFirstGroup = status->redSoulInventory[0];
-            break;
+    case 0:
+        soulInventoryFirstGroup = status->redSoulInventory[0];
+        break;
 
-        case 1:
-            soulInventoryFirstGroup = status->blueSoulInventory[0];
-            break;
+    case 1:
+        soulInventoryFirstGroup = status->blueSoulInventory[0];
+        break;
 
-        case 2:
-            soulInventoryFirstGroup = status->yellowSoulInventory[0];
-            break;
+    case 2:
+        soulInventoryFirstGroup = status->yellowSoulInventory[0];
+        break;
 
-        case 3:
-            soulInventoryFirstGroup = status->abilitySoulInventory;
-            break;
+    case 3:
+        soulInventoryFirstGroup = status->abilitySoulInventory;
+        break;
     }
 
     if (soulInventoryFirstGroup == NULL)
@@ -305,21 +305,21 @@ u8 SoulInventory_GetSoulTotal(s32 soulType, s32 soulIndex)
     soulInventorySecondGroup = NULL;
     switch (soulType)
     {
-        case 0:
-            soulInventorySecondGroup = status->redSoulInventory[1];
-            break;
+    case 0:
+        soulInventorySecondGroup = status->redSoulInventory[1];
+        break;
 
-        case 1:
-            soulInventorySecondGroup = status->blueSoulInventory[1];
-            break;
+    case 1:
+        soulInventorySecondGroup = status->blueSoulInventory[1];
+        break;
 
-        case 2:
-            soulInventorySecondGroup = status->yellowSoulInventory[1];
-            break;
+    case 2:
+        soulInventorySecondGroup = status->yellowSoulInventory[1];
+        break;
 
-        case 3:
-            soulInventorySecondGroup = status->abilitySoulInventory;
-            break;
+    case 3:
+        soulInventorySecondGroup = status->abilitySoulInventory;
+        break;
     }
 
     if (soulInventorySecondGroup == NULL)
@@ -361,21 +361,21 @@ void SoulInventory_AddAmountToSoulTotal(s32 soulType, s32 soulIndex, s32 additio
     soulInventorySecondGroup = NULL;
     switch (soulType)
     {
-        case 0:
-            soulInventorySecondGroup = status->redSoulInventory[1];
-            break;
+    case 0:
+        soulInventorySecondGroup = status->redSoulInventory[1];
+        break;
 
-        case 1:
-            soulInventorySecondGroup = status->blueSoulInventory[1];
-            break;
+    case 1:
+        soulInventorySecondGroup = status->blueSoulInventory[1];
+        break;
 
-        case 2:
-            soulInventorySecondGroup = status->yellowSoulInventory[1];
-            break;
+    case 2:
+        soulInventorySecondGroup = status->yellowSoulInventory[1];
+        break;
 
-        case 3:
-            soulInventorySecondGroup = status->abilitySoulInventory;
-            break;
+    case 3:
+        soulInventorySecondGroup = status->abilitySoulInventory;
+        break;
     }
 
     if (soulInventorySecondGroup == NULL)
@@ -399,7 +399,7 @@ void SoulInventory_AddAmountToSoulTotal(s32 soulType, s32 soulIndex, s32 additio
 
     if (soulAmount != 0 && additionalSoulAmount > 0)
     {
-        if ((s16) (SoulInventory_GetSoulTotal(soulType, soulIndex) + additionalSoulAmount) > 9)
+        if ((s16)(SoulInventory_GetSoulTotal(soulType, soulIndex) + additionalSoulAmount) > 9)
         {
             SoulInventory_AddAmountToGroupTotal(1, soulType, soulIndex, -additionalSoulAmount);
         }
@@ -430,21 +430,21 @@ void SoulInventory_TransferFirstGroupTotalToSecondGroupTotal(s32 soulType, s32 s
     soulInventoryFirstGroup = NULL;
     switch (soulType)
     {
-        case 0:
-            soulInventoryFirstGroup = status->redSoulInventory[0];
-            break;
+    case 0:
+        soulInventoryFirstGroup = status->redSoulInventory[0];
+        break;
 
-        case 1:
-            soulInventoryFirstGroup = status->blueSoulInventory[0];
-            break;
+    case 1:
+        soulInventoryFirstGroup = status->blueSoulInventory[0];
+        break;
 
-        case 2:
-            soulInventoryFirstGroup = status->yellowSoulInventory[0];
-            break;
+    case 2:
+        soulInventoryFirstGroup = status->yellowSoulInventory[0];
+        break;
 
-        case 3:
-            soulInventoryFirstGroup = status->abilitySoulInventory;
-            break;
+    case 3:
+        soulInventoryFirstGroup = status->abilitySoulInventory;
+        break;
     }
 
     if (soulInventoryFirstGroup == NULL)
@@ -476,21 +476,21 @@ void SoulInventory_TransferFirstGroupTotalToSecondGroupTotal(s32 soulType, s32 s
     soulInventoryFirstGroup = NULL;
     switch (soulType)
     {
-        case 0:
-            soulInventoryFirstGroup = status->redSoulInventory[0];
-            break;
+    case 0:
+        soulInventoryFirstGroup = status->redSoulInventory[0];
+        break;
 
-        case 1:
-            soulInventoryFirstGroup = status->blueSoulInventory[0];
-            break;
+    case 1:
+        soulInventoryFirstGroup = status->blueSoulInventory[0];
+        break;
 
-        case 2:
-            soulInventoryFirstGroup = status->yellowSoulInventory[0];
-            break;
+    case 2:
+        soulInventoryFirstGroup = status->yellowSoulInventory[0];
+        break;
 
-        case 3:
-            soulInventoryFirstGroup = status->abilitySoulInventory;
-            break;
+    case 3:
+        soulInventoryFirstGroup = status->abilitySoulInventory;
+        break;
     }
 
     if (soulInventoryFirstGroup != NULL)
@@ -527,21 +527,21 @@ void SoulInventory_TransferSecondGroupTotalToFirstGroupTotal(s32 soulType, s32 s
     soulInventorySecondGroup = NULL;
     switch (soulType)
     {
-        case 0:
-            soulInventorySecondGroup = status->redSoulInventory[1];
-            break;
+    case 0:
+        soulInventorySecondGroup = status->redSoulInventory[1];
+        break;
 
-        case 1:
-            soulInventorySecondGroup = status->blueSoulInventory[1];
-            break;
+    case 1:
+        soulInventorySecondGroup = status->blueSoulInventory[1];
+        break;
 
-        case 2:
-            soulInventorySecondGroup = status->yellowSoulInventory[1];
-            break;
+    case 2:
+        soulInventorySecondGroup = status->yellowSoulInventory[1];
+        break;
 
-        case 3:
-            soulInventorySecondGroup = status->abilitySoulInventory;
-            break;
+    case 3:
+        soulInventorySecondGroup = status->abilitySoulInventory;
+        break;
     }
 
     if (soulInventorySecondGroup == NULL)
@@ -572,21 +572,21 @@ void SoulInventory_TransferSecondGroupTotalToFirstGroupTotal(s32 soulType, s32 s
         soulInventorySecondGroup = NULL;
         switch (soulType)
         {
-            case 0:
-                soulInventorySecondGroup = status->redSoulInventory[1];
-                break;
+        case 0:
+            soulInventorySecondGroup = status->redSoulInventory[1];
+            break;
 
-            case 1:
-                soulInventorySecondGroup = status->blueSoulInventory[1];
-                break;
+        case 1:
+            soulInventorySecondGroup = status->blueSoulInventory[1];
+            break;
 
-            case 2:
-                soulInventorySecondGroup = status->yellowSoulInventory[1];
-                break;
+        case 2:
+            soulInventorySecondGroup = status->yellowSoulInventory[1];
+            break;
 
-            case 3:
-                soulInventorySecondGroup = status->abilitySoulInventory;
-                break;
+        case 3:
+            soulInventorySecondGroup = status->abilitySoulInventory;
+            break;
         }
 
         if (soulInventorySecondGroup != NULL)
@@ -639,7 +639,7 @@ u32 SoulInventory_GetFirstGroupSoulTotal(s32 soulType, s32 soulIndex)
  * @param soulType Soul type (red, blue, yellow, or ability)
  * @return u8* Pointer to first group soul type inventory
  */
-u8* SoulInventory_GetInventoryFirstGroupPointer(s32 soulType)
+u8 *SoulInventory_GetInventoryFirstGroupPointer(s32 soulType)
 {
     return SoulInventory_GetInventoryPointer(0, soulType);
 }
@@ -732,7 +732,7 @@ u8 Soul_GetPickupPalette(s32 soulType)
  * @param soulType Soul type (red, blue, yellow, or ability)
  * @return u8* Pointer to group soul type inventory
  */
-u8* SoulInventory_GetInventoryPointer(u8 soulGroupOffset, s32 soulType)
+u8 *SoulInventory_GetInventoryPointer(u8 soulGroupOffset, s32 soulType)
 {
     struct PlayerStatus *status;
     u8 *soulInventory;
@@ -741,21 +741,21 @@ u8* SoulInventory_GetInventoryPointer(u8 soulGroupOffset, s32 soulType)
     soulInventory = NULL;
     switch (soulType)
     {
-        case 0:
-            soulInventory = status->redSoulInventory[soulGroupOffset];
-            break;
+    case 0:
+        soulInventory = status->redSoulInventory[soulGroupOffset];
+        break;
 
-        case 1:
-            soulInventory = status->blueSoulInventory[soulGroupOffset];
-            break;
+    case 1:
+        soulInventory = status->blueSoulInventory[soulGroupOffset];
+        break;
 
-        case 2:
-            soulInventory = status->yellowSoulInventory[soulGroupOffset];
-            break;
+    case 2:
+        soulInventory = status->yellowSoulInventory[soulGroupOffset];
+        break;
 
-        case 3:
-            soulInventory = status->abilitySoulInventory;
-            break;
+    case 3:
+        soulInventory = status->abilitySoulInventory;
+        break;
     }
 
     return soulInventory;
@@ -779,21 +779,21 @@ u8 SoulInventory_GetGroupSoulTotal(u8 soulGroupOffset, s32 soulType, s32 soulInd
     soulInventory = NULL;
     switch (soulType)
     {
-        case 0:
-            soulInventory = status->redSoulInventory[soulGroupOffset];
-            break;
+    case 0:
+        soulInventory = status->redSoulInventory[soulGroupOffset];
+        break;
 
-        case 1:
-            soulInventory = status->blueSoulInventory[soulGroupOffset];
-            break;
+    case 1:
+        soulInventory = status->blueSoulInventory[soulGroupOffset];
+        break;
 
-        case 2:
-            soulInventory = status->yellowSoulInventory[soulGroupOffset];
-            break;
+    case 2:
+        soulInventory = status->yellowSoulInventory[soulGroupOffset];
+        break;
 
-        case 3:
-            soulInventory = status->abilitySoulInventory;
-            break;
+    case 3:
+        soulInventory = status->abilitySoulInventory;
+        break;
     }
 
     if (soulInventory == NULL)
@@ -831,21 +831,21 @@ void SoulInventory_SetGroupTotalAmount(u8 soulGroupOffset, s32 soulType, s32 sou
 
     switch (soulType)
     {
-        case 0:
-            soulInventory = status->redSoulInventory[soulGroupOffset];
-            break;
+    case 0:
+        soulInventory = status->redSoulInventory[soulGroupOffset];
+        break;
 
-        case 1:
-            soulInventory = status->blueSoulInventory[soulGroupOffset];
-            break;
+    case 1:
+        soulInventory = status->blueSoulInventory[soulGroupOffset];
+        break;
 
-        case 2:
-            soulInventory = status->yellowSoulInventory[soulGroupOffset];
-            break;
+    case 2:
+        soulInventory = status->yellowSoulInventory[soulGroupOffset];
+        break;
 
-        case 3:
-            soulInventory = status->abilitySoulInventory;
-            break;
+    case 3:
+        soulInventory = status->abilitySoulInventory;
+        break;
     }
 
     if (soulInventory != NULL)
@@ -919,8 +919,7 @@ void SaveLink_DetachFromSource(void)
         {
             soulIndex -= 1;
             SoulInventory_TransferSecondGroupTotalToFirstGroupTotal(soulType, soulIndex);
-        }
-        while (soulIndex != 0);
+        } while (soulIndex != 0);
     }
 }
 
@@ -946,8 +945,7 @@ void SaveLink_AttachToSource(u8 sourceLink)
         {
             soulIndex -= 1;
             SoulInventory_TransferFirstGroupTotalToSecondGroupTotal(soulType, soulIndex);
-        }
-        while (soulIndex != 0);
+        } while (soulIndex != 0);
     }
 }
 
@@ -966,26 +964,26 @@ void SoulInventory_UnequipIfUnowned(s32 soulType, s32 soulIndex)
 
     switch (soulType)
     {
-        case 0:
-            if (status->equippedRedSoul == (soulIndex + 1))
-            {
-                status->equippedRedSoul = 0;
-            }
-            break;
+    case 0:
+        if (status->equippedRedSoul == (soulIndex + 1))
+        {
+            status->equippedRedSoul = 0;
+        }
+        break;
 
-        case 1:
-            if (status->equippedBlueSoul == (soulIndex + 1))
-            {
-                status->equippedBlueSoul = 0;
-            }
-            break;
+    case 1:
+        if (status->equippedBlueSoul == (soulIndex + 1))
+        {
+            status->equippedBlueSoul = 0;
+        }
+        break;
 
-        case 2:
-            if (status->equippedYellowSoul == (soulIndex + 1))
-            {
-                status->equippedYellowSoul = 0;
-            }
-            break;
+    case 2:
+        if (status->equippedYellowSoul == (soulIndex + 1))
+        {
+            status->equippedYellowSoul = 0;
+        }
+        break;
     }
 }
 

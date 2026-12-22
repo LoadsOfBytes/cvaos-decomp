@@ -77,7 +77,8 @@ void Worm_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData
         parent->state = WORM_STATE_DEATH;
         parent->timer = 0x40;
         parent->velX.whole = -Q16(0.5);
-        if (gEwramData->playerState.player->posX.whole > parent->posX.whole) parent->velX.whole = -parent->velX.whole;
+        if (gEwramData->playerState.player->posX.whole > parent->posX.whole)
+            parent->velX.whole = -parent->velX.whole;
         parent->velY.whole = -Q16(3);
     }
 }

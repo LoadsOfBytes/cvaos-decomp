@@ -110,8 +110,8 @@ static inline void Entity_AddY(struct EwramData_EntityData *entity, s16 dy)
 /* from player_core.h (not included: see the module notes) */
 extern s32 Player_IsBossTargetLowHp(void);
 extern void Player_StartContactImmunity(u8 frames);
-extern struct EwramData_EntityData* RedSoul_CreateEntity(struct EwramData_EntityData *owner, EntityFunc update);
-extern struct EwramData_EntityData* RedSoul_CreateTrailCopy(struct EwramData_EntityData *entity, u8 delay);
+extern struct EwramData_EntityData *RedSoul_CreateEntity(struct EwramData_EntityData *owner, EntityFunc update);
+extern struct EwramData_EntityData *RedSoul_CreateTrailCopy(struct EwramData_EntityData *entity, u8 delay);
 extern void Entity_PlaceRelativeTo(struct EwramData_EntityData *entity, struct EwramData_EntityData *anchor, s32 offsetX, s32 offsetY);
 
 /* RedSoulHistoryTrail_Update: one recorded position of the trail history. */
@@ -157,7 +157,7 @@ void RedSoulHistoryTrail_Update(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case 0:
+    case OBJ_STATE_INIT:
         entity->drawFunc = RedSoulHistoryTrail_Draw;
         entity->state++;
     }
@@ -1264,7 +1264,6 @@ void SkillBaloreUse(struct EwramData_EntityData *entity)
     Skill_SetFrameHitBox(entity);
 }
 
-
 /**
  * @brief 2C488 | Blue Crow red soul: graphics set 31, animation 2, layer 0xD,
  * Hit_SetTimerOverride(1, 20), song 0xEE, box slot 5 (no callback, disabled)
@@ -1438,7 +1437,7 @@ void RedSoulHistoryTrail_UpdateUnhide(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case 0:
+    case OBJ_STATE_INIT:
         entity->hidden = 0;
         entity->state++;
     }
@@ -1573,7 +1572,8 @@ void SkillHarpyUse(struct EwramData_EntityData *entity)
         for (i = 0; i <= 1; i++)
         {
             struct EwramData_EntityData *child = RedSoul_CreateEntity(entity, SkillHarpyProjectileUpdate);
-            if (child == NULL) break;
+            if (child == NULL)
+                break;
             child->posX.whole = entity->posX.whole;
             child->posY.whole = entity->posY.whole;
             child->velX.whole = Q16(5);
@@ -1589,6 +1589,12 @@ void SkillHarpyUse(struct EwramData_EntityData *entity)
     }
     entity->roomActive = 1;
 }
+
+/* Steps of SkillSlimeTrailUpdate. */
+enum {
+    RED_SOUL_SLIME_TRAIL_STATE_SHOW = 0,
+    RED_SOUL_SLIME_TRAIL_STATE_FOLLOW = 1,
+};
 
 /**
  * @brief History trail of the SkillSlimeUse projectile: as
@@ -1609,11 +1615,11 @@ void SkillSlimeTrailUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case 0:
+    case RED_SOUL_SLIME_TRAIL_STATE_SHOW:
         entity->hidden = 0;
         entity->state++;
         break;
-    case 1:
+    case RED_SOUL_SLIME_TRAIL_STATE_FOLLOW:
         if (owner->subState != 0)
         {
             entity->drawSkip = 1;
@@ -1796,7 +1802,6 @@ void SkillSlimeUse(struct EwramData_EntityData *entity)
  * u8, but the original returns a sign-extended s8 (-1 when no slot is free).
  * Changing the header would change callers. */
 
-
 /**
  * @brief Return the cast animation for pose 0 (ground) or 1 (air) from the
  * sRedSoulCastAnims pair selected by the equipped red soul info castAnimKind.
@@ -1876,7 +1881,7 @@ u8 Hit_GetTimerOverride1(void)
 u16 Entity_AngleToEntity(struct EwramData_EntityData *entity, struct EwramData_EntityData *target)
 {
     return ArcTan2(target->posX.part16.integer - entity->posX.part16.integer,
-                   target->posY.part16.integer - entity->posY.part16.integer);
+        target->posY.part16.integer - entity->posY.part16.integer);
 }
 
 /**
@@ -1886,7 +1891,7 @@ u16 Entity_AngleToEntity(struct EwramData_EntityData *entity, struct EwramData_E
 u16 Entity_AngleToPoint(struct EwramData_EntityData *entity, s32 x, s32 y)
 {
     return ArcTan2(Q16_TO_INT(x) - (s16)entity->posX.part16.integer,
-                   Q16_TO_INT(y) - entity->posY.part16.integer);
+        Q16_TO_INT(y) - entity->posY.part16.integer);
 }
 
 /**
@@ -2244,7 +2249,7 @@ void Soul_DrawWithPaletteInvert(struct EwramData_EntityData *entity)
 {
     struct EwramData *ewram = gEwramData;
 
-    if (ewram->gameState.subMode != 6 && ewram->paused)
+    if (ewram->gameState.subMode != SUB_MODE_PAUSE_MENU && ewram->paused)
         ewram->paletteInvert = entity->ext.skillChronomage.invert;
     Sprite_Draw(entity);
 }

@@ -161,4 +161,3 @@ const s8 sSkeletonDeathPieceOffsets[][6] = {
         -1, 127, 0, 0, 0, 0,
     },
 };
-

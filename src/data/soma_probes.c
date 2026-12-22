@@ -55,4 +55,3 @@ const u8 sSomaDiveAttackBoxFast[] = {
 const u8 sSomaDiveAttackBoxSlow[] = {
     250, 252, 12, 16, 0, 224, 44, 14,
 };
-

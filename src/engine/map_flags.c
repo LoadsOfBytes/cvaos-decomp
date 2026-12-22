@@ -302,15 +302,15 @@ s32 GameFlag_FindRoomCoordinate(s32 x, s32 y, s32 side)
 
     switch (side)
     {
-        case 2:
-            cellX += 1;
-            /* fallthrough */
-        case 1:
-            cellY = -cellY;
-            break;
-        case 4:
-            cellY += 1;
-            break;
+    case 2:
+        cellX += 1;
+        /* fallthrough */
+    case 1:
+        cellY = -cellY;
+        break;
+    case 4:
+        cellY += 1;
+        break;
     }
 
     for (i = 0; sBreakableWallMapEdges[i][0] >= 0; i++)
@@ -352,8 +352,8 @@ void ItemIconCache_Upload(void)
     {
         tiles = gEwramData->itemIconTiles;
         tileOffset = ObjTiles_GetSlotTile(gEwramData->itemIconGfxEntry) << 5;
-        DmaQueue_IndirectCopy(0x200, (u32 *) tiles, (u32*)(VRAM_OBJ + 0x3800 + tileOffset));
-        DmaQueue_IndirectCopy(0x200, (u32 *) &tiles[0x200], (u32*)(VRAM_OBJ + 0x3800 + 0x400 + tileOffset));
+        DmaQueue_IndirectCopy(0x200, (u32 *)tiles, (u32 *)(VRAM_OBJ + 0x3800 + tileOffset));
+        DmaQueue_IndirectCopy(0x200, (u32 *)&tiles[0x200], (u32 *)(VRAM_OBJ + 0x3800 + 0x400 + tileOffset));
         gEwramData->itemIconCacheFlags |= 2;
     }
 }
@@ -453,31 +453,31 @@ void ItemIconEntity_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case ITEM_ICON_STATE_INIT:
-            entity->drawFunc = Sprite_DrawEntity;
-            entity->spriteLayer = 13;
-            entity->ext.itemIcon.palette = 6;
-            /* fallthrough */
-        case ITEM_ICON_STATE_LOAD:
-            gEwramData->itemIconCacheFlags &= ~2;
-            slot = ItemIconCache_Load(entity->ext.itemIcon.id);
-            palette = (s8)entity->ext.itemIcon.palette;
-            if (slot < 8)
-            {
-                entity->ext.itemIcon.slot = slot;
-                Sprite_Attach(entity, (u8*)&sItemIconSpriteSheet[slot], gEwramData->itemIconGfxEntry, palette);
-                entity->animFrame = 0;
-            }
-            entity->scrollWithBg = 1;
-            entity->state = ITEM_ICON_STATE_SHOW;
-            break;
+    case ITEM_ICON_STATE_INIT:
+        entity->drawFunc = Sprite_DrawEntity;
+        entity->spriteLayer = 13;
+        entity->ext.itemIcon.palette = 6;
+        /* fallthrough */
+    case ITEM_ICON_STATE_LOAD:
+        gEwramData->itemIconCacheFlags &= ~2;
+        slot = ItemIconCache_Load(entity->ext.itemIcon.id);
+        palette = (s8)entity->ext.itemIcon.palette;
+        if (slot < 8)
+        {
+            entity->ext.itemIcon.slot = slot;
+            Sprite_Attach(entity, (u8 *)&sItemIconSpriteSheet[slot], gEwramData->itemIconGfxEntry, palette);
+            entity->animFrame = 0;
+        }
+        entity->scrollWithBg = 1;
+        entity->state = ITEM_ICON_STATE_SHOW;
+        break;
 
-        case ITEM_ICON_STATE_RELEASE:
-            gEwramData->itemIconIds[entity->ext.itemIcon.slot] = 0;
-            Sprite_Free(entity, 0);
-            /* fallthrough */
-        case ITEM_ICON_STATE_SHOW:
-            break;
+    case ITEM_ICON_STATE_RELEASE:
+        gEwramData->itemIconIds[entity->ext.itemIcon.slot] = 0;
+        Sprite_Free(entity, 0);
+        /* fallthrough */
+    case ITEM_ICON_STATE_SHOW:
+        break;
     }
 }
 
@@ -502,7 +502,7 @@ s32 ItemIcon_AttachSprite(struct EwramData_EntityData *entity, u32 slot, s32 pal
         return 0;
 
     entity->ext.itemIcon.slot = slot;
-    result = Sprite_Attach(entity, (u8*)&sItemIconSpriteSheet[slot], gEwramData->itemIconGfxEntry, palette);
+    result = Sprite_Attach(entity, (u8 *)&sItemIconSpriteSheet[slot], gEwramData->itemIconGfxEntry, palette);
     entity->animFrame = 0;
     return result;
 }

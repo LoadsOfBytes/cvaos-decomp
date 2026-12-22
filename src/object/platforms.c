@@ -79,6 +79,13 @@ void InputChallengePlatformCreate(struct EwramData_EntityData *entity)
     entity->accelY.whole = 0x2800;
 }
 
+/* Steps of InputChallengePlatform_UpdateState. */
+enum {
+    PLATFORMS_CHALLENGE_START_DELAY = 0,
+    PLATFORMS_CHALLENGE_SHOW_KEY = 1,
+    PLATFORMS_CHALLENGE_WAIT_INPUT = 2,
+};
+
 /**
  * @brief Main behaviour of object 0x22, called by InputChallengePlatformUpdate.
  */
@@ -132,12 +139,16 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
             e->posX.part16.integer = sInputChallengePlatformLevelThresholds[e->ext.inputChallengePlatform.level] - bg->xPos.part16.integer;
             e->velX.whole = 0;
             e->subState++;
-            e->stage = 0;
+            e->stage = PLATFORMS_CHALLENGE_START_DELAY;
             e->timer = 0;
         }
         break;
     case CHALLENGE_PLATFORM_INPUT:
-        { const u8 *const *pt = sInputChallengePlatformLevelPatterns; s32 i = e->ext.inputChallengePlatform.level - 1; pat = pt[i]; }
+    {
+        const u8 *const *pt = sInputChallengePlatformLevelPatterns;
+        s32 i = e->ext.inputChallengePlatform.level - 1;
+        pat = pt[i];
+    }
         if (gEwramData->playerState.standingPlatform != e)
         {
             e->posY.part16.integer = 0x9D - bg->yPos.part16.integer;
@@ -156,14 +167,14 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
         }
         switch (e->stage)
         {
-        case 0:
+        case PLATFORMS_CHALLENGE_START_DELAY:
             if (e->timer++ > 0x1D)
             {
                 e->stage++;
                 e->timer = 0;
             }
             break;
-        case 1:
+        case PLATFORMS_CHALLENGE_SHOW_KEY:
         {
             s32 dx, dy;
             u8 key = pat[e->ext.inputChallengePlatform.step + 1];
@@ -199,7 +210,7 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
             PlaySong(0x15B);
             break;
         }
-        case 2:
+        case PLATFORMS_CHALLENGE_WAIT_INPUT:
             if (++e->timer <= durations[e->ext.inputChallengePlatform.level - 1] && e->ext.inputChallengePlatform.hit == 0)
             {
                 u16 in = gEwramData->inputData.playerNewInput;
@@ -224,11 +235,11 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
                     if (e->ext.inputChallengePlatform.step >= pat[0])
                     {
                         e->ext.inputChallengePlatform.step = 0;
-                        e->stage = 0;
+                        e->stage = PLATFORMS_CHALLENGE_START_DELAY;
                         e->subState++;
                     }
                     else
-                        e->stage = 1;
+                        e->stage = PLATFORMS_CHALLENGE_SHOW_KEY;
                 }
                 else
                 {
@@ -261,7 +272,7 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
         }
         break;
     case CHALLENGE_PLATFORM_FALL_START:
-        if (e->stage == 0)
+        if (e->stage == PLATFORMS_CHALLENGE_START_DELAY)
         {
             e->stage++;
             e->velX.whole = 0;
@@ -325,14 +336,23 @@ void InputChallengePlatform_SpawnFallingPart(struct EwramData_EntityData *owner)
 }
 
 /* Follow the owner's Y after falling onto it; remove if the owner is lost. */
-static inline void CopyBit(struct EwramData_EntityData *a, u32 b) { a->hidden = b; }
+static inline void CopyBit(struct EwramData_EntityData *a, u32 b)
+{
+    a->hidden = b;
+}
+/* States of InputChallengePlatformFallingPart (entity->state). */
+enum {
+    CHALLENGE_FALLING_PART_STATE_FALL = 0,
+    CHALLENGE_FALLING_PART_STATE_FOLLOW = 1,
+};
+
 void InputChallengePlatformFallingPart_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
     struct EwramData_EntityData *owner = entity->ext.inputChallengePlatformPart.owner;
     if (owner != NULL && owner->updateFunc != NULL && owner->enemyId == entity->enemyId)
     {
-        if (entity->state == 0)
+        if (entity->state == CHALLENGE_FALLING_PART_STATE_FALL)
         {
             CopyBit(entity, owner->hidden);
             entity->posY.whole += entity->velY.whole;
@@ -344,7 +364,7 @@ void InputChallengePlatformFallingPart_Update(struct EwramData_EntityData *entit
             Hit_CheckWithPlayer(&result, entity);
             return;
         }
-        if (entity->state == 1)
+        if (entity->state == CHALLENGE_FALLING_PART_STATE_FOLLOW)
         {
             CopyBit(entity, owner->hidden);
             entity->posX.whole = owner->posX.whole;
@@ -439,7 +459,11 @@ void VerticalPlatformCreate(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     struct FourBoxes boxes = sVerticalPlatformBoxes;
-    if (!VerticalPlatform_LoadGraphics(entity)) { EntityDelete(entity); return; }
+    if (!VerticalPlatform_LoadGraphics(entity))
+    {
+        EntityDelete(entity);
+        return;
+    }
     Hit_Enable(entity, 8, NULL, 0);
     HitBox_SetBody(entity, &boxes.box[entity->spawnParam1]);
     HitBox_SetAttack(entity, &boxes.box[entity->spawnParam1]);
@@ -456,9 +480,19 @@ void VerticalPlatformCreate(struct EwramData_EntityData *entity)
     entity->ext.layerObject.drawX = entity->ext.layerObject.x - camera->xPos.whole;
     entity->ext.layerObject.drawY = entity->ext.layerObject.y - camera->yPos.whole;
     entity->scrollWithBg = 0;
-    if (entity->ext.layerObject.shuttleStart > entity->ext.layerObject.shuttleEnd) entity->ext.layerObject.shuttleDir = 1;
-    else entity->ext.layerObject.shuttleDir = 0;
+    if (entity->ext.layerObject.shuttleStart > entity->ext.layerObject.shuttleEnd)
+        entity->ext.layerObject.shuttleDir = 1;
+    else
+        entity->ext.layerObject.shuttleDir = 0;
 }
+
+/* Steps of VerticalPlatform_UpdateMovement. */
+enum {
+    PLATFORMS_SHUTTLE_TO_END = 0,
+    PLATFORMS_SHUTTLE_WAIT_END = 1,
+    PLATFORMS_SHUTTLE_TO_START = 2,
+    PLATFORMS_SHUTTLE_WAIT_START = 3,
+};
 
 /* Vertical platform: accelerate between two room-space endpoints,
  * slow near each endpoint and wait for the per-variant delay. */
@@ -471,7 +505,7 @@ void VerticalPlatform_UpdateMovement(struct EwramData_EntityData *entity)
     entity->ext.layerObject.drawY = entity->ext.layerObject.y - camera->yPos.whole;
     switch (entity->subState)
     {
-    case 0:
+    case PLATFORMS_SHUTTLE_TO_END:
         target = entity->ext.layerObject.shuttleEnd;
         y = entity->ext.layerObject.y;
         dist = target - y;
@@ -511,14 +545,14 @@ void VerticalPlatform_UpdateMovement(struct EwramData_EntityData *entity)
         }
         entity->ext.layerObject.y += entity->velY.whole;
         break;
-    case 1:
+    case PLATFORMS_SHUTTLE_WAIT_END:
         if ((s8)--entity->timer <= 0)
         {
             entity->subState++;
             entity->ext.layerObject.shuttleDir ^= 1;
         }
         break;
-    case 2:
+    case PLATFORMS_SHUTTLE_TO_START:
         target = entity->ext.layerObject.shuttleStart;
         y = entity->ext.layerObject.y;
         dist = target - y;
@@ -558,10 +592,10 @@ void VerticalPlatform_UpdateMovement(struct EwramData_EntityData *entity)
         }
         entity->ext.layerObject.y += entity->velY.whole;
         break;
-    case 3:
+    case PLATFORMS_SHUTTLE_WAIT_START:
         if ((s8)--entity->timer <= 0)
         {
-            entity->subState = 0;
+            entity->subState = PLATFORMS_SHUTTLE_TO_END;
             entity->ext.layerObject.shuttleDir ^= 1;
         }
         break;
@@ -597,7 +631,7 @@ u8 VerticalPlatform_LoadGraphics(struct EwramData_EntityData *entity)
     if (gfx < 0)
         return 0;
     entity->basePalette = ObjPalette_FindOrLoadVariant(sVerticalPlatformVariants[entity->spawnParam1].palette,
-                                                      sVerticalPlatformVariants[entity->spawnParam1].paletteIndex);
+        sVerticalPlatformVariants[entity->spawnParam1].paletteIndex);
     Sprite_Attach(entity, sVerticalPlatformVariants[entity->spawnParam1].sprites, gfx, entity->basePalette);
     entity->drawFunc = VerticalPlatform_Draw;
     return 1;
@@ -622,7 +656,11 @@ void HorizontalPlatformCreate(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     struct FourBoxes boxes = sHorizontalPlatformBoxes;
-    if (!HorizontalPlatform_LoadGraphics(entity)) { EntityDelete(entity); return; }
+    if (!HorizontalPlatform_LoadGraphics(entity))
+    {
+        EntityDelete(entity);
+        return;
+    }
     Hit_Enable(entity, 8, NULL, 0);
     HitBox_SetBody(entity, &boxes.box[entity->spawnParam1]);
     HitBox_SetAttack(entity, &boxes.box[entity->spawnParam1]);
@@ -639,8 +677,10 @@ void HorizontalPlatformCreate(struct EwramData_EntityData *entity)
     entity->ext.layerObject.drawX = entity->ext.layerObject.x - camera->xPos.whole;
     entity->ext.layerObject.drawY = entity->ext.layerObject.y - camera->yPos.whole;
     entity->scrollWithBg = 0;
-    if (entity->ext.layerObject.shuttleStart > entity->ext.layerObject.shuttleEnd) entity->ext.layerObject.shuttleDir = 1;
-    else entity->ext.layerObject.shuttleDir = 0;
+    if (entity->ext.layerObject.shuttleStart > entity->ext.layerObject.shuttleEnd)
+        entity->ext.layerObject.shuttleDir = 1;
+    else
+        entity->ext.layerObject.shuttleDir = 0;
 }
 
 /* HorizontalPlatform_UpdateMovement: horizontal moving platform. */
@@ -652,7 +692,7 @@ void HorizontalPlatform_UpdateMovement(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-    case 0:
+    case PLATFORMS_SHUTTLE_TO_END:
         target = entity->ext.layerObject.shuttleEnd;
         x = entity->ext.layerObject.x;
         dist = target - x;
@@ -697,13 +737,13 @@ void HorizontalPlatform_UpdateMovement(struct EwramData_EntityData *entity)
             entity->velX.whole = -((dist / 0x10000) << 16) / 16 - 0x1000;
         }
         break;
-    case 1:
+    case PLATFORMS_SHUTTLE_WAIT_END:
         if ((s8)--entity->timer > 0)
             break;
         entity->subState++;
         entity->ext.layerObject.shuttleDir ^= 1;
         break;
-    case 2:
+    case PLATFORMS_SHUTTLE_TO_START:
         target = entity->ext.layerObject.shuttleStart;
         x = entity->ext.layerObject.x;
         dist = target - x;
@@ -748,10 +788,10 @@ void HorizontalPlatform_UpdateMovement(struct EwramData_EntityData *entity)
             entity->velX.whole = -((dist / 0x10000) << 16) / 16 - 0x1000;
         }
         break;
-    case 3:
+    case PLATFORMS_SHUTTLE_WAIT_START:
         if ((s8)--entity->timer > 0)
             break;
-        entity->subState = 0;
+        entity->subState = PLATFORMS_SHUTTLE_TO_END;
         entity->ext.layerObject.shuttleDir ^= 1;
         break;
     }
@@ -789,7 +829,7 @@ u8 HorizontalPlatform_LoadGraphics(struct EwramData_EntityData *entity)
     if (gfx < 0)
         return 0;
     entity->basePalette = ObjPalette_FindOrLoadVariant(sHorizontalPlatformVariants[entity->spawnParam1].palette,
-                                                      sHorizontalPlatformVariants[entity->spawnParam1].paletteIndex);
+        sHorizontalPlatformVariants[entity->spawnParam1].paletteIndex);
     Sprite_Attach(entity, sHorizontalPlatformVariants[entity->spawnParam1].sprites, gfx, entity->basePalette);
     entity->drawFunc = HorizontalPlatform_Draw;
     return 1;

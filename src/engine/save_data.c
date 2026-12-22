@@ -112,7 +112,7 @@ s32 SaveData_LoadSlotFromSram(s32 saveSlot)
             gReadSramFast(sramSaveSlot + 0x190 + 0x20, &gEwramData->gameState.mapCells, 0x2CC);
 
             if ((gEwramData->gameState.savedPlayerX | gEwramData->gameState.savedPlayerY) != 0)
-               return saveValid;
+                return saveValid;
         }
         saveValid = FALSE;
     }
@@ -374,7 +374,7 @@ s32 SaveData_GiveAwaySoul(s32 saveSlot, s32 soulType, s32 soulId)
     }
 
     saveSlot = saveSlot + 1;
-    while(TRUE)
+    while (TRUE)
     {
         ewramAddress = &gEwramData;
         SaveSlot_ReadHeader(saveSlot - 1, 0);
@@ -390,8 +390,8 @@ s32 SaveData_GiveAwaySoul(s32 saveSlot, s32 soulType, s32 soulId)
     SoulInventory_UnequipIfUnowned(soulType, soulId);
     SaveData_SaveSlotToSram_inline(saveSlot);
     SaveData_RemoveSoulInSlot(saveSlot + 1, 0, soulType, soulId);
-    
-    for(slot = 0; slot < 6; slot += 2)
+
+    for (slot = 0; slot < 6; slot += 2)
     {
         if (slot != saveSlot)
         {
@@ -475,7 +475,7 @@ void Game_ResetProgressForNewGame(void)
     for (i = 0; i < 8; i++)
     {
         Player_SetAbility(i, 0);
-    } 
+    }
 
     Player_SetLevel(1);
     Player_RestoreHPAndMP();

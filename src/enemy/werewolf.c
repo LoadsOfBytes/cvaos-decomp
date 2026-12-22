@@ -101,10 +101,18 @@ void EnemyWerewolfUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case WEREWOLF_STATE_WALK: Werewolf_UpdateWalk(entity); break;
-    case WEREWOLF_STATE_ATTACK: Werewolf_UpdateAttack(entity); break;
-    case WEREWOLF_STATE_DEATH: Werejaguar_UpdateDeath(entity); break;
-    case WEREWOLF_STATE_RECOIL: Werewolf_UpdateRecoil(entity); break;
+    case WEREWOLF_STATE_WALK:
+        Werewolf_UpdateWalk(entity);
+        break;
+    case WEREWOLF_STATE_ATTACK:
+        Werewolf_UpdateAttack(entity);
+        break;
+    case WEREWOLF_STATE_DEATH:
+        Werejaguar_UpdateDeath(entity);
+        break;
+    case WEREWOLF_STATE_RECOIL:
+        Werewolf_UpdateRecoil(entity);
+        break;
     case WEREWOLF_STATE_ANIM_ONLY:
         Anim_Update(entity);
         return;
@@ -132,8 +140,8 @@ void Werewolf_UpdateWalk(struct EwramData_EntityData *entity)
         if (flags & 4)
         {
             if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x50),
-                    (s16)(entity->posY.part16.integer - 0x50), 0xA0, 0xA0) ||
-                Enemy_IsDamaged(entity))
+                    (s16)(entity->posY.part16.integer - 0x50), 0xA0, 0xA0)
+                || Enemy_IsDamaged(entity))
             {
                 entity->subState = WEREWOLF_WALK_APPROACH;
                 Anim_StartIndexed(entity, 1, 0, 1);
@@ -192,8 +200,10 @@ void Werewolf_UpdateAttack(struct EwramData_EntityData *entity)
     {
     case WEREWOLF_ATTACK_CHOOSE:
         flags = Entity_MoveWithCollision(entity, 0x20000, -0x200000, 0x80000, 0xA);
-        if (!(flags & 4)) break;
-        if (entity->timer++ <= 0x1D) break;
+        if (!(flags & 4))
+            break;
+        if (entity->timer++ <= 0x1D)
+            break;
         if (RandomNumberGenerator() & 1)
         {
             entity->subState = WEREWOLF_ATTACK_DASH_START;
@@ -208,7 +218,7 @@ void Werewolf_UpdateAttack(struct EwramData_EntityData *entity)
             else
                 x = entity->posX.part16.integer - 0x20;
             if (!Tile_Classify((s16)(background->xPos.part16.integer + x),
-                             (s16)(background->yPos.part16.integer + entity->posY.part16.integer)))
+                    (s16)(background->yPos.part16.integer + entity->posY.part16.integer)))
             {
                 entity->subState = WEREWOLF_ATTACK_SLAM_START;
                 Anim_StartIndexed(entity, 3, 0, 0);
@@ -222,10 +232,13 @@ void Werewolf_UpdateAttack(struct EwramData_EntityData *entity)
         entity->animDone = 0;
         break;
     case WEREWOLF_ATTACK_DASH_START:
-        if (entity->animStep <= 1) break;
+        if (entity->animStep <= 1)
+            break;
         entity->subState++;
-        if (entity->flipX) entity->velX.whole = Q16(5);
-        else entity->velX.whole = -Q16(5);
+        if (entity->flipX)
+            entity->velX.whole = Q16(5);
+        else
+            entity->velX.whole = -Q16(5);
         entity->accelX.whole = 0;
         entity->velY.whole = Q16(2);
         entity->accelY.whole = 0x2800;
@@ -263,10 +276,11 @@ void Werewolf_UpdateAttack(struct EwramData_EntityData *entity)
         flags = Entity_MoveWithCollision(entity, 0x20000, -0x200000, 0x80000, 0xA);
         if (!(entity->timer++ & 3) && (flags & 4))
             Effect_SpawnRisingParticleInBox(entity->posX.whole + entity->velX.whole * 6,
-                         entity->posY.whole - 0x20000, 0x60000, 0x40000, entity->spriteLayer - 1, 1);
+                entity->posY.whole - 0x20000, 0x60000, 0x40000, entity->spriteLayer - 1, 1);
         break;
     case WEREWOLF_ATTACK_SLAM_START:
-        if (entity->animStep <= 1) break;
+        if (entity->animStep <= 1)
+            break;
         entity->subState++;
         entity->animTimer = 0;
         entity->timer = 0;
@@ -283,8 +297,10 @@ void Werewolf_UpdateAttack(struct EwramData_EntityData *entity)
         }
         entity->timer++;
         entity->animTimer = 0;
-        if (entity->timer == 0x1E) entity->animTimer = 0xC8;
-        if (entity->timer == 0x1F) Werewolf_SpawnShockwave(entity, 0x40);
+        if (entity->timer == 0x1E)
+            entity->animTimer = 0xC8;
+        if (entity->timer == 0x1F)
+            Werewolf_SpawnShockwave(entity, 0x40);
         if (entity->timer > 0x23)
         {
             entity->subState++;
@@ -294,9 +310,12 @@ void Werewolf_UpdateAttack(struct EwramData_EntityData *entity)
         }
         break;
     case WEREWOLF_ATTACK_SLAM:
-        if (entity->animStep <= 3) break;
-        if (entity->flipX) entity->velX.whole = Q16(22);
-        else entity->velX.whole = -Q16(22);
+        if (entity->animStep <= 3)
+            break;
+        if (entity->flipX)
+            entity->velX.whole = Q16(22);
+        else
+            entity->velX.whole = -Q16(22);
         entity->accelX.whole = 0;
         entity->velY.whole = Q16(2);
         entity->accelY.whole = 0x2800;
@@ -305,7 +324,8 @@ void Werewolf_UpdateAttack(struct EwramData_EntityData *entity)
         entity->velX.whole = 0;
         break;
     case WEREWOLF_ATTACK_SLAM_END:
-        if (!entity->animDone) break;
+        if (!entity->animDone)
+            break;
         entity->accelX.whole = 0;
         entity->velY.whole = Q16(2);
         entity->accelY.whole = 0x2800;
@@ -335,7 +355,7 @@ void Werewolf_UpdateRecoil(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-    case 0:
+    case STEP_START:
         entity->flipX = Entity_IsTargetRight(entity);
         if (entity->flipX)
             entity->velX.whole = -Q16(1.5);
@@ -346,7 +366,7 @@ void Werewolf_UpdateRecoil(struct EwramData_EntityData *entity)
         entity->accelY.whole = 0x3000;
         entity->subState++;
         /* fall through */
-    case 1:
+    case STEP_RUN:
         if (Entity_MoveWithCollision(entity, 0x40000, -0x200000, 0x80000, 0xA) & 4)
         {
             entity->velX.whole = 0;
@@ -406,7 +426,7 @@ void Werewolf_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entity
         entity->subState = 0;
     }
     else if (entity->state == WEREWOLF_STATE_ATTACK && (entity->subState == WEREWOLF_ATTACK_DASH_START || entity->subState == WEREWOLF_ATTACK_DASH)
-             && (hit->type == 3 || hit->type == 4))
+        && (hit->type == 3 || hit->type == 4))
     {
         Anim_StartIndexed(entity, 4, 0, 1);
         entity->state = WEREWOLF_STATE_RECOIL;
@@ -452,19 +472,19 @@ void WerewolfShockwave_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case WEREWOLF_SHOCKWAVE_STATE_INIT:
-        case WEREWOLF_SHOCKWAVE_STATE_INIT_2:
-            entity->state = WEREWOLF_SHOCKWAVE_STATE_ACTIVE;
-            break;
-        case WEREWOLF_SHOCKWAVE_STATE_ACTIVE:
-            if (entity->animStep >= 1 && entity->animStep <= 5)
-                Hit_CheckWithPlayer(&result, entity);
-            if (Anim_Update(entity) == 3)
-                entity->state = WEREWOLF_SHOCKWAVE_STATE_DELETE;
-            break;
-        case WEREWOLF_SHOCKWAVE_STATE_DELETE:
-            entity->deleteRequested = 1;
-            break;
+    case WEREWOLF_SHOCKWAVE_STATE_INIT:
+    case WEREWOLF_SHOCKWAVE_STATE_INIT_2:
+        entity->state = WEREWOLF_SHOCKWAVE_STATE_ACTIVE;
+        break;
+    case WEREWOLF_SHOCKWAVE_STATE_ACTIVE:
+        if (entity->animStep >= 1 && entity->animStep <= 5)
+            Hit_CheckWithPlayer(&result, entity);
+        if (Anim_Update(entity) == 3)
+            entity->state = WEREWOLF_SHOCKWAVE_STATE_DELETE;
+        break;
+    case WEREWOLF_SHOCKWAVE_STATE_DELETE:
+        entity->deleteRequested = 1;
+        break;
     }
 }
 

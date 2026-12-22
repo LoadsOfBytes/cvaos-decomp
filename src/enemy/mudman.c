@@ -65,9 +65,12 @@ void EnemyMudmanUpdate(struct EwramData_EntityData *entity)
     struct HitResult result;
     if (entity->state != MUDMAN_STATE_DEATH && Entity_IsNearScreen(entity))
         Player_TrackEntity(entity);
-    if (EntityIsOutsideScreen(entity, 4)) entity->hidden = 1;
-    else entity->hidden = 0;
-    if (entity->state != MUDMAN_STATE_DEATH) Enemy_UpdateHitFlash(entity);
+    if (EntityIsOutsideScreen(entity, 4))
+        entity->hidden = 1;
+    else
+        entity->hidden = 0;
+    if (entity->state != MUDMAN_STATE_DEATH)
+        Enemy_UpdateHitFlash(entity);
     if (Entity_IsTimeStopped(entity) && entity->state != MUDMAN_STATE_DEATH)
     {
         Hit_CheckWithPlayer(&result, entity);
@@ -80,11 +83,21 @@ void EnemyMudmanUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case MUDMAN_STATE_WALK: Mudman_UpdateWalk(entity); break;
-    case MUDMAN_STATE_ATTACK: Mudman_UpdateAttack(entity); break;
-    case MUDMAN_STATE_DEATH: Mudman_UpdateDeath(entity); break;
-    case MUDMAN_STATE_HURT: Mudman_UpdateHurt(entity); break;
-    case MUDMAN_STATE_ANIM_ONLY: Anim_Update(entity); return;
+    case MUDMAN_STATE_WALK:
+        Mudman_UpdateWalk(entity);
+        break;
+    case MUDMAN_STATE_ATTACK:
+        Mudman_UpdateAttack(entity);
+        break;
+    case MUDMAN_STATE_DEATH:
+        Mudman_UpdateDeath(entity);
+        break;
+    case MUDMAN_STATE_HURT:
+        Mudman_UpdateHurt(entity);
+        break;
+    case MUDMAN_STATE_ANIM_ONLY:
+        Anim_Update(entity);
+        return;
     }
     Entity_AnimateWithBoxes(entity);
     Enemy_CheckHitPlayer(entity);
@@ -108,30 +121,33 @@ void Mudman_UpdateWalk(struct EwramData_EntityData *entity)
     switch (substate)
     {
     case MUDMAN_WALK_HIDDEN:
+    {
+        s32 mode;
+        entity->flipX = Entity_IsTargetRight(entity);
+        mode = entity->spawnParam1;
+        if (mode == 0)
         {
-            s32 mode;
-            entity->flipX = Entity_IsTargetRight(entity);
-            mode = entity->spawnParam1;
-            if (mode == 0)
-            {
-                if (Target_IsInRect((s16)(entity->posX.part16.integer - 60),
-                                  (s16)(entity->posY.part16.integer - 40), 120, 80))
-                    Emerge(entity);
-            }
+            if (Target_IsInRect((s16)(entity->posX.part16.integer - 60),
+                    (s16)(entity->posY.part16.integer - 40), 120, 80))
+                Emerge(entity);
+        }
+        else
+        {
+            s32 x;
+            if (mode == 1)
+                x = entity->posX.part16.integer + 16;
+            else if (mode == 2)
+                x = entity->posX.part16.integer - 76;
             else
+                return;
+            if (Target_IsInRect((s16)x, (s16)(entity->posY.part16.integer - 40), 60, 80))
             {
-                s32 x;
-                if (mode == 1) x = entity->posX.part16.integer + 16;
-                else if (mode == 2) x = entity->posX.part16.integer - 76;
-                else return;
-                if (Target_IsInRect((s16)x, (s16)(entity->posY.part16.integer - 40), 60, 80))
-                {
-                    Emerge(entity);
-                    entity->spawnParam1 = substate;
-                }
+                Emerge(entity);
+                entity->spawnParam1 = substate;
             }
         }
-        break;
+    }
+    break;
     case MUDMAN_WALK_EMERGE:
         if (entity->animDone)
         {
@@ -153,8 +169,10 @@ void Mudman_UpdateWalk(struct EwramData_EntityData *entity)
                 entity->subState = 0;
                 return;
             }
-            if (entity->flipX) entity->velX.whole = Q16(0.25);
-            else entity->velX.whole = -Q16(0.25);
+            if (entity->flipX)
+                entity->velX.whole = Q16(0.25);
+            else
+                entity->velX.whole = -Q16(0.25);
         }
         if (EntityIsOutsideScreen(entity, 4))
         {
@@ -165,6 +183,13 @@ void Mudman_UpdateWalk(struct EwramData_EntityData *entity)
     }
 }
 
+/* Steps of Mudman_UpdateAttack. */
+enum {
+    MUDMAN_ATTACK_START = 0,
+    MUDMAN_ATTACK_WIND_UP = 1,
+    MUDMAN_ATTACK_RECOVER = 2,
+};
+
 /**
  * @brief Attack state machine (MUDMAN_STATE_ATTACK): animation 3, from its second step
  * Mudman_ThrowShot with sound 0x85; then back to state MUDMAN_STATE_WALK.
@@ -174,11 +199,11 @@ void Mudman_UpdateAttack(struct EwramData_EntityData *entity)
     s32 substate = entity->subState;
     switch (substate)
     {
-    case 0:
+    case MUDMAN_ATTACK_START:
         Anim_StartIndexed(entity, 3, 0, 0);
         entity->subState++;
         break;
-    case 1:
+    case MUDMAN_ATTACK_WIND_UP:
         if (entity->animStep > 1)
         {
             entity->subState = substate + 1;
@@ -187,7 +212,7 @@ void Mudman_UpdateAttack(struct EwramData_EntityData *entity)
             PlaySong(SE_SWING);
         }
         break;
-    case 2:
+    case MUDMAN_ATTACK_RECOVER:
         if (entity->timer++ > 59)
         {
             entity->state = MUDMAN_STATE_WALK;
@@ -251,28 +276,35 @@ void Mudman_UpdateHurt(struct EwramData_EntityData *entity)
     s32 substate = entity->subState;
     switch (substate)
     {
-        case 0:
-            entity->flipX = Entity_IsTargetRight(entity);
-            entity->velX.whole = substate;
-            entity->accelX.whole = substate;
-            entity->velY.whole = Q16(2);
-            entity->accelY.whole = 0x2800;
-            entity->subState++;
-            if (entity->flipX)
-                EmitLeft(entity);
-            else
-                EmitRight(entity);
-            /* Fall through. */
-        case 1:
-            if ((Entity_MoveWithCollision(entity, 0x40000, -0x200000, 0x80000, 8) & 4) && entity->animDone)
-            {
-                entity->state = MUDMAN_STATE_WALK;
-                entity->subState = 0;
-                Anim_StartIndexed(entity, 0, 0, 2);
-            }
-            break;
+    case STEP_START:
+        entity->flipX = Entity_IsTargetRight(entity);
+        entity->velX.whole = substate;
+        entity->accelX.whole = substate;
+        entity->velY.whole = Q16(2);
+        entity->accelY.whole = 0x2800;
+        entity->subState++;
+        if (entity->flipX)
+            EmitLeft(entity);
+        else
+            EmitRight(entity);
+        /* Fall through. */
+    case STEP_RUN:
+        if ((Entity_MoveWithCollision(entity, 0x40000, -0x200000, 0x80000, 8) & 4) && entity->animDone)
+        {
+            entity->state = MUDMAN_STATE_WALK;
+            entity->subState = 0;
+            Anim_StartIndexed(entity, 0, 0, 2);
+        }
+        break;
     }
 }
+
+/* Steps of Mudman_UpdateDeath. */
+enum {
+    MUDMAN_DEATH_START = 0,
+    MUDMAN_DEATH_FALL = 1,
+    MUDMAN_DEATH_FADE_OUT = 2,
+};
 
 /**
  * @brief Death state machine (MUDMAN_STATE_DEATH): fall apart with splashing mud pieces,
@@ -283,47 +315,47 @@ void Mudman_UpdateDeath(struct EwramData_EntityData *entity)
     s32 substate = entity->subState;
     switch (substate)
     {
-        case 0:
-            entity->flipX = Entity_IsTargetRight(entity);
-            entity->velX.whole = substate;
-            entity->accelX.whole = substate;
-            entity->velY.whole = Q16(2);
-            entity->accelY.whole = 0x2800;
+    case MUDMAN_DEATH_START:
+        entity->flipX = Entity_IsTargetRight(entity);
+        entity->velX.whole = substate;
+        entity->accelX.whole = substate;
+        entity->velY.whole = Q16(2);
+        entity->accelY.whole = 0x2800;
+        entity->subState++;
+        entity->timer = substate;
+        {
+            s32 vx = -0x1000 - (RandomNumberGenerator() & 0xFFFF);
+            s32 vy = -0x10000 - (RandomNumberGenerator() & 0x7FFF);
+            Mudman_SpawnPiece(entity, entity->posX.whole - 0x60000, entity->posY.whole - 0x100000, vx, vy);
+        }
+        {
+            s32 vx = (RandomNumberGenerator() & 0xFFFF) + 0x1000;
+            s32 vy = -0x10000 - (RandomNumberGenerator() & 0x7FFF);
+            Mudman_SpawnPiece(entity, entity->posX.whole + 0x60000, entity->posY.whole - 0x100000, vx, vy);
+        }
+        {
+            s32 vx = -0x1000 - (RandomNumberGenerator() & 0xFFFF);
+            s32 vy = -0x18000 - (RandomNumberGenerator() & 0x7FFF);
+            Mudman_SpawnPiece(entity, entity->posX.whole - 0x60000, entity->posY.whole - 0x100000, vx, vy);
+        }
+        {
+            s32 vx = (RandomNumberGenerator() & 0xFFFF) + 0x1000;
+            s32 vy = -0x18000 - (RandomNumberGenerator() & 0x7FFF);
+            Mudman_SpawnPiece(entity, entity->posX.whole + 0x60000, entity->posY.whole - 0x100000, vx, vy);
+        }
+        /* Fall through. */
+    case MUDMAN_DEATH_FALL:
+        if ((Entity_MoveWithCollision(entity, 0x40000, -0x200000, 0x80000, 8) & 4) && entity->animDone)
+        {
             entity->subState++;
-            entity->timer = substate;
-            {
-                s32 vx = -0x1000 - (RandomNumberGenerator() & 0xFFFF);
-                s32 vy = -0x10000 - (RandomNumberGenerator() & 0x7FFF);
-                Mudman_SpawnPiece(entity, entity->posX.whole - 0x60000, entity->posY.whole - 0x100000, vx, vy);
-            }
-            {
-                s32 vx = (RandomNumberGenerator() & 0xFFFF) + 0x1000;
-                s32 vy = -0x10000 - (RandomNumberGenerator() & 0x7FFF);
-                Mudman_SpawnPiece(entity, entity->posX.whole + 0x60000, entity->posY.whole - 0x100000, vx, vy);
-            }
-            {
-                s32 vx = -0x1000 - (RandomNumberGenerator() & 0xFFFF);
-                s32 vy = -0x18000 - (RandomNumberGenerator() & 0x7FFF);
-                Mudman_SpawnPiece(entity, entity->posX.whole - 0x60000, entity->posY.whole - 0x100000, vx, vy);
-            }
-            {
-                s32 vx = (RandomNumberGenerator() & 0xFFFF) + 0x1000;
-                s32 vy = -0x18000 - (RandomNumberGenerator() & 0x7FFF);
-                Mudman_SpawnPiece(entity, entity->posX.whole + 0x60000, entity->posY.whole - 0x100000, vx, vy);
-            }
-            /* Fall through. */
-        case 1:
-            if ((Entity_MoveWithCollision(entity, 0x40000, -0x200000, 0x80000, 8) & 4) && entity->animDone)
-            {
-                entity->subState++;
-                entity->timer = 0x28;
-            }
-            break;
-        case 2:
-            entity->hidden = Entity_GetVisibilityPattern(entity->timer);
-            if ((s8)--entity->timer <= 0)
-                entity->deleteRequested = 1;
-            break;
+            entity->timer = 0x28;
+        }
+        break;
+    case MUDMAN_DEATH_FADE_OUT:
+        entity->hidden = Entity_GetVisibilityPattern(entity->timer);
+        if ((s8)--entity->timer <= 0)
+            entity->deleteRequested = 1;
+        break;
     }
 }
 
@@ -371,7 +403,8 @@ void Mudman_ThrowShot(struct EwramData_EntityData *parent)
     struct EwramData_EntityData *projectile = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, MudmanShot_Update);
     if (projectile)
     {
-        if (!MudmanShot_LoadGraphics(parent, projectile)) EntityDelete(projectile);
+        if (!MudmanShot_LoadGraphics(parent, projectile))
+            EntityDelete(projectile);
         projectile->scrollWithBg = 1;
         MudmanShot_EnableHitBoxes(projectile);
         projectile->spriteLayer = parent->spriteLayer + 1;
@@ -412,10 +445,14 @@ static inline void EmitDebris(struct EwramData_EntityData *parent, s32 x, s32 y,
         part->spriteLayer = parent->spriteLayer - 1;
         graphics = ObjGfx_Find(sMudmanGfx);
         Sprite_Attach(part, sMudmanSpriteSheet, graphics, parent->basePalette);
-        if (vx > 0) part->animFrame = 21;
-        else part->animFrame = 18;
-        if (vy > 0) part->flipY = 1;
-        else part->flipY = 0;
+        if (vx > 0)
+            part->animFrame = 21;
+        else
+            part->animFrame = 18;
+        if (vy > 0)
+            part->flipY = 1;
+        else
+            part->flipY = 0;
         part->scrollWithBg = 1;
         part->drawFunc = Sprite_DrawEntity;
         part->timer = zero;
@@ -464,11 +501,11 @@ void MudmanShot_Update(struct EwramData_EntityData *entity)
     case MUDMAN_SHOT_STATE_STUCK:
         switch (entity->subState)
         {
-        case 0:
-            entity->subState = 1;
+        case STEP_START:
+            entity->subState = STEP_RUN;
             EmitDebris(entity, entity->posX.whole, entity->posY.whole, -entity->velX.whole / 2, 1, 0);
             /* fall through */
-        case 1:
+        case STEP_RUN:
         {
             struct EwramData_EntityData *parent = ENTITY_OWNER(entity);
             if (parent && parent->updateFunc)
@@ -488,7 +525,8 @@ void MudmanShot_Update(struct EwramData_EntityData *entity)
         }
         break;
     }
-    if (entity->state == MUDMAN_SHOT_STATE_FLY) Hit_CheckWithPlayer(&result, entity);
+    if (entity->state == MUDMAN_SHOT_STATE_FLY)
+        Hit_CheckWithPlayer(&result, entity);
     Anim_Update(entity);
 }
 
@@ -551,10 +589,14 @@ void Mudman_SpawnPiece(struct EwramData_EntityData *parent, s32 x, s32 y, s32 vx
         part->spriteLayer = parent->spriteLayer - 1;
         graphics = ObjGfx_Find(sMudmanGfx);
         Sprite_Attach(part, sMudmanSpriteSheet, graphics, parent->basePalette);
-        if (vx > 0) part->animFrame = 21;
-        else part->animFrame = 18;
-        if (vy > 0) part->flipY = 1;
-        else part->flipY = 0;
+        if (vx > 0)
+            part->animFrame = 21;
+        else
+            part->animFrame = 18;
+        if (vy > 0)
+            part->flipY = 1;
+        else
+            part->flipY = 0;
         part->scrollWithBg = 1;
         part->drawFunc = Sprite_DrawEntity;
         part->timer = 0;
@@ -569,9 +611,12 @@ void MudmanPiece_Update(struct EwramData_EntityData *entity)
 {
     entity->timer++;
     EntityAccelerateAndMove(entity, 0x80000);
-    if (entity->timer == 6) entity->animFrame++;
-    if (entity->timer == 12) entity->animFrame++;
-    if (entity->timer > 17) EntityDelete(entity);
+    if (entity->timer == 6)
+        entity->animFrame++;
+    if (entity->timer == 12)
+        entity->animFrame++;
+    if (entity->timer > 17)
+        EntityDelete(entity);
 }
 
 /**
@@ -605,25 +650,25 @@ void MudmanShot_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hi
 /* Mudman begins its spawn animation or the display-mode idle animation. */
 void EnemyMudmanCreate(struct EwramData_EntityData *entity)
 {
-    if(!Mudman_LoadGraphics(entity))
+    if (!Mudman_LoadGraphics(entity))
     {
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity,0,0,2);
+    Anim_StartIndexed(entity, 0, 0, 2);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     if (gEwramData->gameState.bestiaryPreview)
     {
         entity->state = MUDMAN_STATE_ANIM_ONLY;
-        Anim_StartIndexed(entity,2,0,1);
+        Anim_StartIndexed(entity, 2, 0, 1);
         Anim_Update(entity);
     }
     else
     {
-        Entity_EnableBoxes(entity,Mudman_DamagePlayerOnContact,Mudman_OnHit);
+        Entity_EnableBoxes(entity, Mudman_DamagePlayerOnContact, Mudman_OnHit);
         Entity_SnapToGround(entity);
-        entity->state=0;
+        entity->state = MUDMAN_STATE_WALK;
     }
 }
 

@@ -73,8 +73,10 @@ void EnemyMermanUpdate(struct EwramData_EntityData *entity)
     {
         if (entity->state != MERMAN_STATE_DEATH && Entity_IsNearScreen(entity))
             Player_TrackEntity(entity);
-        if (EntityIsOutsideScreen(entity, 4)) entity->hidden = 1;
-        else entity->hidden = 0;
+        if (EntityIsOutsideScreen(entity, 4))
+            entity->hidden = 1;
+        else
+            entity->hidden = 0;
         if (Entity_IsOutsideRoomMap(entity))
         {
             entity->state = MERMAN_STATE_DEATH;
@@ -83,59 +85,71 @@ void EnemyMermanUpdate(struct EwramData_EntityData *entity)
     }
     if (Enemy_IsStunned(entity))
     {
-        if (entity->state != MERMAN_STATE_DEATH) Hit_CheckWithPlayer(&result, entity);
+        if (entity->state != MERMAN_STATE_DEATH)
+            Hit_CheckWithPlayer(&result, entity);
         return;
     }
     switch (entity->state)
     {
-    case MERMAN_STATE_MOVE: Merman_UpdateMove(entity); break;
-    case MERMAN_STATE_ATTACK: Merman_UpdateAttack(entity); break;
+    case MERMAN_STATE_MOVE:
+        Merman_UpdateMove(entity);
+        break;
+    case MERMAN_STATE_ATTACK:
+        Merman_UpdateAttack(entity);
+        break;
     case MERMAN_STATE_DEATH:
+    {
+        struct EwramData_EntityData *parent;
+        Entity_MoveWithOptionalCeilingCollision(entity, 0x20000, -0x200000, 0);
+        Enemy_UpdateFragmentDeath(entity);
+        if (entity->deleteRequested)
         {
-            struct EwramData_EntityData *parent;
-            Entity_MoveWithOptionalCeilingCollision(entity, 0x20000, -0x200000, 0);
-            Enemy_UpdateFragmentDeath(entity);
-            if (entity->deleteRequested)
+            parent = entity->ext.merman.spawner;
+            if (parent && parent->updateFunc && parent->enemyId == ENEMY_ID_MERMAN)
             {
-                parent = entity->ext.merman.spawner;
-                if (parent && parent->updateFunc && parent->enemyId == ENEMY_ID_MERMAN)
-                {
-                    if (parent->ext.mermanSpawner.childCount) parent->ext.mermanSpawner.childCount--;
-                }
+                if (parent->ext.mermanSpawner.childCount)
+                    parent->ext.mermanSpawner.childCount--;
             }
         }
-        break;
+    }
+    break;
     case MERMAN_STATE_SPAWNER:
-        {
-            s32 zero = RandomNumberGenerator() & 7;
-            struct EwramData_EntityData *child;
-            s32 mode;
-            if (zero != 0) return;
-            if ((s32)entity->ext.mermanSpawner.childCount > 2) return;
-            child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EntityUpdateNothing);
-            if (child == NULL) return;
-            mode = entity->spawnParam0;
-            if (mode != 1) return;
-            entity->ext.mermanSpawner.childCount++;
-            child->posX.whole = (((RandomNumberGenerator() & 0xFF) + 144) << 16) - background->xPos.whole;
-            child->posY.whole = ((entity->ext.merman.homeY + 32) << 16) - background->yPos.whole;
-            child->scrollWithBg = 1;
-            child->spawnIndex = zero;
-            child->enemyId = entity->enemyId;
-            child->spawnParam0 = mode;
-            child->spawnParam1 = zero;
-            child->drawFunc = Sprite_DrawEntity;
-            child->hp = sEnemyData[entity->enemyId].hp;
-            child->mp = sEnemyData[entity->enemyId].mp;
-            child->updateFunc = entity->updateFunc;
-            EnemyMermanCreate(child);
-            entity->timer = 60;
-            child->ext.merman.spawner = entity;
-            child->ext.merman.homeX = entity->ext.merman.homeX;
-            child->ext.merman.homeY = entity->ext.merman.homeY;
-        }
+    {
+        s32 zero = RandomNumberGenerator() & 7;
+        struct EwramData_EntityData *child;
+        s32 mode;
+        if (zero != 0)
+            return;
+        if ((s32)entity->ext.mermanSpawner.childCount > 2)
+            return;
+        child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EntityUpdateNothing);
+        if (child == NULL)
+            return;
+        mode = entity->spawnParam0;
+        if (mode != 1)
+            return;
+        entity->ext.mermanSpawner.childCount++;
+        child->posX.whole = (((RandomNumberGenerator() & 0xFF) + 144) << 16) - background->xPos.whole;
+        child->posY.whole = ((entity->ext.merman.homeY + 32) << 16) - background->yPos.whole;
+        child->scrollWithBg = 1;
+        child->spawnIndex = zero;
+        child->enemyId = entity->enemyId;
+        child->spawnParam0 = mode;
+        child->spawnParam1 = zero;
+        child->drawFunc = Sprite_DrawEntity;
+        child->hp = sEnemyData[entity->enemyId].hp;
+        child->mp = sEnemyData[entity->enemyId].mp;
+        child->updateFunc = entity->updateFunc;
+        EnemyMermanCreate(child);
+        entity->timer = 60;
+        child->ext.merman.spawner = entity;
+        child->ext.merman.homeX = entity->ext.merman.homeX;
+        child->ext.merman.homeY = entity->ext.merman.homeY;
+    }
         return;
-    case MERMAN_STATE_ANIM_ONLY: Anim_Update(entity); return;
+    case MERMAN_STATE_ANIM_ONLY:
+        Anim_Update(entity);
+        return;
     }
     Entity_AnimateWithBoxes(entity);
     Enemy_CheckHitPlayer(entity);
@@ -188,18 +202,21 @@ void EnemyMermanCreate(struct EwramData_EntityData *entity)
             entity->ext.merman.walkCount = mode;
             Anim_StartIndexed(entity, 2, 0, 1);
             entity->flipX = Entity_IsTargetRight(entity);
-            if (entity->flipX) entity->velX.whole = Q16(0.5);
-            else entity->velX.whole = -Q16(0.5);
+            if (entity->flipX)
+                entity->velX.whole = Q16(0.5);
+            else
+                entity->velX.whole = -Q16(0.5);
             entity->timer = 0;
             entity->ext.merman.unusedMode = 1;
         }
-        else entity->ext.merman.unusedMode = mode;
+        else
+            entity->ext.merman.unusedMode = mode;
     }
 }
 
 /* Merman movement and transitions between swimming, jumping and landing. */
 /* Room y of an entity, passed at full width (the callee narrows it to s16). */
-#define ROOM_Y(e,c) ((e)->posY.part16.integer + (s16)(c)->yPos.part16.integer)
+#define ROOM_Y(e, c) ((e)->posY.part16.integer + (s16)(c)->yPos.part16.integer)
 
 /* Right bound of the spawnParam0 == 1 swim pool. Returning s16 keeps the
  * constant in an HImode pseudo so gcse cprop does not fold 408 into the clamp
@@ -235,9 +252,11 @@ void Merman_UpdateMove(struct EwramData_EntityData *entity)
             break;
         case MERMAN_MOVE_RISE:
             EntityMoveY(entity);
-            if (ROOM_Y(entity, camera) < entity->ext.merman.homeY) EntityDampVelocityY(entity, 16);
+            if (ROOM_Y(entity, camera) < entity->ext.merman.homeY)
+                EntityDampVelocityY(entity, 16);
             EntityAccelerateAndMove(entity, 0x80000);
-            if (entity->velY.whole > -Q16(0.25)) entity->subState++;
+            if (entity->velY.whole > -Q16(0.25))
+                entity->subState++;
             if (RandomNumberGenerator() & 1)
             {
                 entity->ext.merman.swimMode = 0;
@@ -262,10 +281,13 @@ void Merman_UpdateMove(struct EwramData_EntityData *entity)
                         entity->velY.whole = Q16(0.5);
                     else if (ROOM_Y(entity, camera) <= entity->ext.merman.homeY + 8 && (RandomNumberGenerator() & 1))
                         entity->velY.whole = Q16(0.5);
-                    else entity->velY.whole = -Q16(0.5);
+                    else
+                        entity->velY.whole = -Q16(0.5);
                     entity->accelX.whole = 0;
-                    if (RandomNumberGenerator() & 1) entity->velX.whole = Q16(0.5);
-                    else entity->velX.whole = -Q16(0.5);
+                    if (RandomNumberGenerator() & 1)
+                        entity->velX.whole = Q16(0.5);
+                    else
+                        entity->velX.whole = -Q16(0.5);
                 }
                 else
                 {
@@ -277,7 +299,8 @@ void Merman_UpdateMove(struct EwramData_EntityData *entity)
                         entity->velY.whole = Q16(0.5);
                     else if (ROOM_Y(entity, camera) <= entity->ext.merman.homeY + 8 && (RandomNumberGenerator() & 1))
                         entity->velY.whole = Q16(0.5);
-                    else entity->velY.whole = -Q16(0.5);
+                    else
+                        entity->velY.whole = -Q16(0.5);
                 }
                 entity->subState++;
                 entity->timer = 0;
@@ -286,12 +309,15 @@ void Merman_UpdateMove(struct EwramData_EntityData *entity)
             else
             {
                 s32 distance = (s16)Target_GetPixelX(entity) - (s16)entity->posX.part16.integer;
-                if (distance < 0) distance = -distance;
+                if (distance < 0)
+                    distance = -distance;
                 if (distance <= 32)
                 {
                     entity->velY.whole = Q16(0.5);
-                    if (RandomNumberGenerator() & 1) entity->velX.whole = Q16(0.5);
-                    else entity->velX.whole = -Q16(0.5);
+                    if (RandomNumberGenerator() & 1)
+                        entity->velX.whole = Q16(0.5);
+                    else
+                        entity->velX.whole = -Q16(0.5);
                     entity->accelX.whole = 0;
                     entity->accelY.whole = 0;
                     entity->timer = 0;
@@ -313,15 +339,18 @@ void Merman_UpdateMove(struct EwramData_EntityData *entity)
             break;
         }
         case MERMAN_MOVE_WAIT:
-            if (entity->timer++ > 31) entity->subState = MERMAN_MOVE_CHOOSE;
+            if (entity->timer++ > 31)
+                entity->subState = MERMAN_MOVE_CHOOSE;
             /* fall through */
         case MERMAN_MOVE_SWIM:
             EntityMove(entity);
             if ((s16)entity->spawnParam0 == 1)
             {
                 s32 roomX = (s16)(entity->posX.part16.integer + camera->xPos.part16.integer);
-                if (roomX < 136) entity->posX.part16.integer = (u16)(entity->posX.part16.integer + 136) - roomX;
-                else if (roomX > Merman_GetPoolRightX()) entity->posX.part16.integer = (u16)(entity->posX.part16.integer + Merman_GetPoolRightX()) - roomX;
+                if (roomX < 136)
+                    entity->posX.part16.integer = (u16)(entity->posX.part16.integer + 136) - roomX;
+                else if (roomX > Merman_GetPoolRightX())
+                    entity->posX.part16.integer = (u16)(entity->posX.part16.integer + Merman_GetPoolRightX()) - roomX;
             }
             break;
         case MERMAN_MOVE_LEAP:
@@ -354,8 +383,10 @@ void Merman_UpdateMove(struct EwramData_EntityData *entity)
                 entity->ext.merman.walkCount = 0;
                 Anim_StartIndexed(entity, 2, 0, 1);
                 entity->flipX = Entity_IsTargetRight(entity);
-                if (entity->flipX) entity->velX.whole = Q16(0.5);
-                else entity->velX.whole = -Q16(0.5);
+                if (entity->flipX)
+                    entity->velX.whole = Q16(0.5);
+                else
+                    entity->velX.whole = -Q16(0.5);
                 entity->timer = 0;
             }
             break;
@@ -371,7 +402,8 @@ void Merman_UpdateMove(struct EwramData_EntityData *entity)
                 Effect_SpawnStationaryAnimation(entity->posX.whole, entity->posY.whole - 0x70000 + (offset << 16), entity->spriteLayer - 1);
                 entity->subState = MERMAN_MOVE_FALL_BACK;
             }
-            else if (!(flags & 4)) entity->subState = MERMAN_MOVE_FALL_BACK;
+            else if (!(flags & 4))
+                entity->subState = MERMAN_MOVE_FALL_BACK;
             else if (entity->timer++ > 59)
             {
                 entity->timer = 0;
@@ -389,8 +421,10 @@ void Merman_UpdateMove(struct EwramData_EntityData *entity)
                 else if (RandomNumberGenerator() & 3)
                 {
                     entity->flipX = Entity_IsTargetRight(entity);
-                    if (entity->flipX) entity->velX.whole = Q16(0.5);
-                    else entity->velX.whole = -Q16(0.5);
+                    if (entity->flipX)
+                        entity->velX.whole = Q16(0.5);
+                    else
+                        entity->velX.whole = -Q16(0.5);
                 }
                 else
                 {
@@ -425,12 +459,15 @@ void Merman_UpdateMove(struct EwramData_EntityData *entity)
             if (entity->timer++ > 59)
             {
                 entity->timer = 0;
-                if (!(flags & 4)) break;
+                if (!(flags & 4))
+                    break;
                 if (RandomNumberGenerator() & 3)
                 {
                     entity->flipX = Entity_IsTargetRight(entity);
-                    if (entity->flipX) entity->velX.whole = Q16(0.5);
-                    else entity->velX.whole = -Q16(0.5);
+                    if (entity->flipX)
+                        entity->velX.whole = Q16(0.5);
+                    else
+                        entity->velX.whole = -Q16(0.5);
                 }
                 else
                 {
@@ -438,7 +475,8 @@ void Merman_UpdateMove(struct EwramData_EntityData *entity)
                     entity->subState = 0;
                 }
             }
-            if (flags & 4) entity->ext.merman.landSplashed = 0;
+            if (flags & 4)
+                entity->ext.merman.landSplashed = 0;
             break;
         }
         }
@@ -459,8 +497,10 @@ static inline void RestartJump(struct EwramData_EntityData *entity)
     entity->ext.merman.landSplashed = 0;
     Anim_StartIndexed(entity, 2, 0, 1);
     entity->flipX = Entity_IsTargetRight(entity);
-    if (entity->flipX) entity->velX.whole = Q16(0.5);
-    else entity->velX.whole = -Q16(0.5);
+    if (entity->flipX)
+        entity->velX.whole = Q16(0.5);
+    else
+        entity->velX.whole = -Q16(0.5);
     entity->timer = 0;
 }
 static inline void RestartSwim(struct EwramData_EntityData *entity)
@@ -475,10 +515,19 @@ static inline void RestartSwim(struct EwramData_EntityData *entity)
     entity->ext.merman.landSplashed = 0;
     Anim_StartIndexed(entity, 2, 0, 1);
     entity->flipX = Entity_IsTargetRight(entity);
-    if (entity->flipX) entity->velX.whole = Q16(0.5);
-    else entity->velX.whole = -Q16(0.5);
+    if (entity->flipX)
+        entity->velX.whole = Q16(0.5);
+    else
+        entity->velX.whole = -Q16(0.5);
     entity->timer = 0;
 }
+/* Steps of Merman_UpdateAttack. */
+enum {
+    MERMAN_ATTACK_START = 0,
+    MERMAN_ATTACK_WIND_UP = 1,
+    MERMAN_ATTACK_FINISH = 2,
+};
+
 /**
  * @brief Attack state machine (MERMAN_STATE_ATTACK): animation 3 and, from its fourth step,
  * sound 0x7A and Merman_SpawnShot; then back to MERMAN_STATE_MOVE.
@@ -487,11 +536,11 @@ void Merman_UpdateAttack(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-    case 0:
+    case MERMAN_ATTACK_START:
         Anim_StartIndexed(entity, 3, 0, 0);
         entity->subState++;
         break;
-    case 1:
+    case MERMAN_ATTACK_WIND_UP:
         if (entity->animStep > 3)
         {
             PlaySong(0x7A);
@@ -499,7 +548,7 @@ void Merman_UpdateAttack(struct EwramData_EntityData *entity)
             entity->subState++;
         }
         break;
-    case 2:
+    case MERMAN_ATTACK_FINISH:
         if (entity->animDone)
         {
             if (entity->spawnParam0 == 0)
@@ -545,7 +594,8 @@ void Merman_SpawnShot(struct EwramData_EntityData *parent)
     struct EwramData_EntityData *projectile = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, MermanShot_Update);
     if (projectile)
     {
-        if (!MermanShot_LoadGraphics(parent, projectile)) EntityDelete(projectile);
+        if (!MermanShot_LoadGraphics(parent, projectile))
+            EntityDelete(projectile);
         projectile->scrollWithBg = 1;
         MermanShot_EnableHitBoxes(projectile);
         projectile->spriteLayer = parent->spriteLayer + 1;
@@ -600,7 +650,8 @@ void MermanShot_Update(struct EwramData_EntityData *entity)
             return;
         }
         break;
-    case MERMAN_SHOT_STATE_UNUSED: break;
+    case MERMAN_SHOT_STATE_UNUSED:
+        break;
     case MERMAN_SHOT_STATE_BURST:
         Effect_SpawnRandom(entity->posX.whole, entity->posY.whole, 0xA0000, 0x40000, entity->spriteLayer);
         Effect_SpawnRandom(entity->posX.whole, entity->posY.whole, 0xA0000, 0x40000, entity->spriteLayer);

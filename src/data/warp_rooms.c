@@ -26,4 +26,3 @@ const struct WarpRoomEntry sWarpRoomEntries[] = {
     { .mapX = 0xB, .mapY = 0x1C, .roomDefinition = sArena22 },
     { 0 },
 };
-

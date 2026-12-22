@@ -47,4 +47,3 @@ const struct RoomDecorationVariantDefinition sRoomDecorationVariants[] = {
         .updateFunc = RoomDecorationVariant2_Update,
     },
 };
-

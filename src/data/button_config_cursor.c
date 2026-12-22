@@ -8,4 +8,3 @@
 const u8 sButtonConfigCursorFrames[] = {
     15, 16, 13, 14,
 };
-

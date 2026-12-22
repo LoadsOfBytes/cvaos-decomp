@@ -98,7 +98,7 @@ void Player_SetVelocityWithBraking(s32 velocityX, s32 velocityY)
 {
     gEwramData->playerState.player->velX.whole = velocityX;
     gEwramData->playerState.player->velY.whole = velocityY;
- 
+
     gEwramData->playerState.player->accelX.whole = (gEwramData->playerState.player->velX.whole < 0) ? 0x1000 : -0x1000;
 }
 
@@ -171,8 +171,7 @@ s32 Player_IsBusy(void)
         }
         if (speed <= 0x8000)
         {
-            return player->ext.player.actionFlags & (PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_RED_SOUL
-                | PLAYER_ACTION_BACKDASHING | PLAYER_ACTION_CEILING_ABOVE);
+            return player->ext.player.actionFlags & (PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_BACKDASHING | PLAYER_ACTION_CEILING_ABOVE);
         }
     }
     return 1;
@@ -272,8 +271,8 @@ void Player_DrawWithOffset(struct EwramData_EntityData *entity)
     oldX = entity->posX.whole;
     oldY = entity->posY.whole;
 
-    entity->posX.part16.integer += (s8) entity->ext.player.drawOffsetX;
-    entity->posY.part16.integer += (s8) entity->ext.player.drawOffsetY;
+    entity->posX.part16.integer += (s8)entity->ext.player.drawOffsetX;
+    entity->posY.part16.integer += (s8)entity->ext.player.drawOffsetY;
     Sprite_DrawEntity(entity);
 
     entity->posX.whole = oldX;
@@ -472,7 +471,7 @@ void Player_ApplyContactDamage(struct PlayerContactDamage *contactDamage)
                     PlaySong(sStatusEffectApplications[i].soundId);
                 }
             }
-            contactDamage->sourceX++,contactDamage->sourceX--; // Fake
+            contactDamage->sourceX++, contactDamage->sourceX--; // Fake
         }
     }
     return;
@@ -655,47 +654,47 @@ void PlayerStatusIcon_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case OBJ_STATE_INIT:
-            gfx = ObjGfx_Find(sCommonObjectGfx);
-            Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, sPlayerStatusIconPalettes[(u16) entity->ext.statusIcon.index.value]);
-            entity->drawFunc = Sprite_DrawEntity;
-            entity->animFrame = entity->ext.statusIcon.index.low + 0x59;
-            entity->spriteLayer = 0xD;
-            entity->scrollWithBg = 1;
-            entity->state = OBJ_STATE_ACTIVE;
-            entity->velX.whole = Q16(256);
-            /* fallthrough */
-        case OBJ_STATE_ACTIVE:
-            if (entity->velX.whole > 0)
+    case OBJ_STATE_INIT:
+        gfx = ObjGfx_Find(sCommonObjectGfx);
+        Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, sPlayerStatusIconPalettes[(u16)entity->ext.statusIcon.index.value]);
+        entity->drawFunc = Sprite_DrawEntity;
+        entity->animFrame = entity->ext.statusIcon.index.low + 0x59;
+        entity->spriteLayer = 0xD;
+        entity->scrollWithBg = 1;
+        entity->state = OBJ_STATE_ACTIVE;
+        entity->velX.whole = Q16(256);
+        /* fallthrough */
+    case OBJ_STATE_ACTIVE:
+        if (entity->velX.whole > 0)
+        {
+            entity->velX.whole -= Q16(8);
+        }
+        shake = entity->velX.whole;
+        if (entity->timer & 1)
+        {
+            shake = -shake;
+        }
+        entity->timer = entity->timer + 1;
+        playerX = (s16)gEwramData->playerState.player->posX.part16.integer;
+        entity->posX.part16.integer = (shake < 0) ? (playerX - (-shake >> 0x10)) : (playerX + (shake >> 0x10));
+        entity->posY.part16.integer = Player_GetOverheadY() - 4;
+        entity->roomActive = 1;
+        if (gEwramData->playerStatus.statusEffectTimers[(u16)entity->ext.statusIcon.index.value] != 0)
+        {
+            if (gEwramData->playerStatus.statusEffectTimers[(u16)entity->ext.statusIcon.index.value] < 30)
             {
-                entity->velX.whole -= Q16(8);
-            }
-            shake = entity->velX.whole;
-            if (entity->timer & 1)
-            {
-                shake = -shake;
-            }
-            entity->timer = entity->timer + 1;
-            playerX = (s16) gEwramData->playerState.player->posX.part16.integer;
-            entity->posX.part16.integer = (shake < 0) ? (playerX - (-shake >> 0x10)) : (playerX + (shake >> 0x10));
-            entity->posY.part16.integer = Player_GetOverheadY() - 4;
-            entity->roomActive = 1;
-            if (gEwramData->playerStatus.statusEffectTimers[(u16) entity->ext.statusIcon.index.value] != 0)
-            {
-                if (gEwramData->playerStatus.statusEffectTimers[(u16) entity->ext.statusIcon.index.value] < 30)
-                {
-                    entity->drawSkip = 1;
-                }
-                else
-                {
-                    entity->drawSkip = 0;
-                }
+                entity->drawSkip = 1;
             }
             else
             {
-                EntityDelete(entity);
+                entity->drawSkip = 0;
             }
-            break;
+        }
+        else
+        {
+            EntityDelete(entity);
+        }
+        break;
     }
 }
 
@@ -735,7 +734,7 @@ void Player_PruneTrackedEntities(void)
                 counters[i * 2] = counters[i * 2 + 1];
             }
         }
-    } 
+    }
 }
 
 /**
@@ -796,7 +795,7 @@ void Player_ClearStatusEffects(s32 mask)
             gEwramData->playerStatus.statusEffectTimers[i] = 0;
             gEwramData->playerStatus.statusEffects &= ~bit;
         }
-    } 
+    }
 }
 
 /**
@@ -816,7 +815,7 @@ void Player_SetStatusEffects(s32 mask, u16 timerValue)
             gEwramData->playerStatus.statusEffectTimers[i] = timerValue;
             gEwramData->playerStatus.statusEffects |= bit;
         }
-    } 
+    }
 }
 
 /**
@@ -834,7 +833,7 @@ void Player_CopyBaseStats(void)
     for (i = 0; i < 4; i++)
     {
         *dst++ = *src++;
-    } 
+    }
 }
 
 /**
@@ -884,7 +883,7 @@ void Player_ApplyPreparedStats(void)
     for (i = 0; i < 4; i++)
     {
         *dst++ = *src++;
-    } 
+    }
 
     gEwramData->playerState.resistances = gEwramData->playerState.preparedResistances;
 }
@@ -1077,110 +1076,110 @@ void WeaponMelee_Update(struct EwramData_EntityData *entity)
     owner = entity->ext.weapon.owner;
     switch (entity->state)
     {
-        case 0:
-            spawner = entity->ext.weapon.owner;
-            attackerInfo = Weapon_GetAttackerInfo(spawner->ext.player.weaponSlot);
-            entity->ext.weapon.id = gEwramData->playerStatus.equippedWeapon;
-            if (spawner->ext.player.weaponSlot == 0)
+    case OBJ_STATE_INIT:
+        spawner = entity->ext.weapon.owner;
+        attackerInfo = Weapon_GetAttackerInfo(spawner->ext.player.weaponSlot);
+        entity->ext.weapon.id = gEwramData->playerStatus.equippedWeapon;
+        if (spawner->ext.player.weaponSlot == 0)
+        {
+            if (gEwramData->playerState.cachedWeaponGraphicsIndices[0] != attackerInfo->graphicsIndex)
             {
-                if (gEwramData->playerState.cachedWeaponGraphicsIndices[0] != attackerInfo->graphicsIndex)
+                if (gEwramData->playerState.weaponGfx != -1)
                 {
-                    if (gEwramData->playerState.weaponGfx != -1)
-                    {
-                        ObjGfx_Unload(gEwramData->playerState.weaponGfx);
-                        gEwramData->playerState.weaponGfx = -1;
-                    }
+                    ObjGfx_Unload(gEwramData->playerState.weaponGfx);
+                    gEwramData->playerState.weaponGfx = -1;
                 }
-                paletteSlot = 1;
-                entity->spriteLayer = 0xE;
             }
-            else
+            paletteSlot = 1;
+            entity->spriteLayer = 0xE;
+        }
+        else
+        {
+            if (gEwramData->playerState.cachedWeaponGraphicsIndex1 != attackerInfo->graphicsIndex)
             {
-                if (gEwramData->playerState.cachedWeaponGraphicsIndex1 != attackerInfo->graphicsIndex)
+                if (gEwramData->playerState.redSoulGfx != -1)
                 {
-                    if (gEwramData->playerState.redSoulGfx != -1)
-                    {
-                        ObjGfx_Unload(gEwramData->playerState.redSoulGfx);
-                        gEwramData->playerState.redSoulGfx = -1;
-                    }
+                    ObjGfx_Unload(gEwramData->playerState.redSoulGfx);
+                    gEwramData->playerState.redSoulGfx = -1;
                 }
-                paletteSlot = 2;
-                entity->spriteLayer = 0xF;
             }
-            gfx = ObjGfx_LoadResource((u8 *) sWeaponGfxTable[attackerInfo->graphicsIndex], 0x10000);
-            ObjPalette_LoadRange(sWeaponPalettes, (u16) attackerInfo->paletteIndex, 1, paletteSlot);
-            Sprite_Attach(entity, (u8 *) sWeaponSpriteSheetTable[attackerInfo->spriteSheetIndex], gfx, (s32) paletteSlot);
-            Anim_StartIndexed(entity, (u16) attackerInfo->animScriptIndex, 0, 0);
-            gEwramData->playerState.cachedWeaponGraphicsIndices[spawner->ext.player.weaponSlot] = attackerInfo->graphicsIndex;
-            if (spawner->ext.player.weaponSlot == 0)
+            paletteSlot = 2;
+            entity->spriteLayer = 0xF;
+        }
+        gfx = ObjGfx_LoadResource((u8 *)sWeaponGfxTable[attackerInfo->graphicsIndex], 0x10000);
+        ObjPalette_LoadRange(sWeaponPalettes, (u16)attackerInfo->paletteIndex, 1, paletteSlot);
+        Sprite_Attach(entity, (u8 *)sWeaponSpriteSheetTable[attackerInfo->spriteSheetIndex], gfx, (s32)paletteSlot);
+        Anim_StartIndexed(entity, (u16)attackerInfo->animScriptIndex, 0, 0);
+        gEwramData->playerState.cachedWeaponGraphicsIndices[spawner->ext.player.weaponSlot] = attackerInfo->graphicsIndex;
+        if (spawner->ext.player.weaponSlot == 0)
+        {
+            gEwramData->playerState.weaponGfx = gfx;
+            type = 3;
+            index = 0;
+        }
+        else
+        {
+            gEwramData->playerState.redSoulGfx = gfx;
+            type = 5;
+            index = 1;
+        }
+        Hit_Enable(entity, type, WeaponAttack_OnHit, 0);
+        entity->hit.flags |= HIT_NO_ATTACK;
+        entity->hit.flags |= HIT_NO_DAMAGE;
+        Hit_SetTimerOverride(index, attackerInfo->hitTimer);
+        ownerSlot = &entity->ext.weapon.owner->ext.player.weaponSlot;
+        PlaySong(Weapon_GetAttackerInfo(*ownerSlot)->attackSound);
+        if ((*ownerSlot == 0) && (1 & RandomNumberGenerator()))
+        {
+            PlaySong(sWeaponSwingSounds[RandomNumberGenerator() & 3]);
+        }
+        entity->drawFunc = Sprite_DrawEntity;
+        entity->timer = 0;
+        entity->state += 1;
+        if (owner->ext.player.actionFlags & PLAYER_ACTION_CROUCHING)
+        {
+            entity->velY.part16.integer = 0xD;
+        }
+        /* fallthrough */
+    case OBJ_STATE_ACTIVE:
+        entity->roomActive = 1;
+        if ((owner->ext.player.actionFlags & PLAYER_ACTION_WEAPON_ATTACK) == 0)
+        {
+            gEwramData->playerState.weaponEntities[owner->ext.player.weaponSlot] = 0;
+            EntityDelete(entity);
+            return;
+        }
+        entity->posX.whole = owner->posX.whole;
+        entity->posY.part16.integer = (u16)owner->posY.part16.integer + (u16)entity->velY.part16.integer;
+        /* fallthrough */
+    default:
+        entity->drawSkip = owner->drawSkip;
+        frame = entity->animFrame;
+        if (Anim_Update(entity) != 3)
+        {
+            if (!(gEwramData->gameState.linkPlay) && ((u8)entity->ext.weapon.id != gEwramData->playerStatus.equippedWeapon))
             {
-                gEwramData->playerState.weaponGfx = gfx;
-                type = 3;
-                index = 0;
+                entity->hit.flags |= HIT_NO_ATTACK;
             }
-            else
+            else if (frame != entity->animFrame)
             {
-                gEwramData->playerState.redSoulGfx = gfx;
-                type = 5;
-                index = 1;
-            }
-            Hit_Enable(entity, type, WeaponAttack_OnHit, 0);
-            entity->hit.flags |= HIT_NO_ATTACK;
-            entity->hit.flags |= HIT_NO_DAMAGE;
-            Hit_SetTimerOverride(index, attackerInfo->hitTimer);
-            ownerSlot = &entity->ext.weapon.owner->ext.player.weaponSlot;
-            PlaySong(Weapon_GetAttackerInfo(*ownerSlot)->attackSound);
-            if ((*ownerSlot == 0) && (1 & RandomNumberGenerator()))
-            {
-                PlaySong(sWeaponSwingSounds[RandomNumberGenerator() & 3]);
-            }
-            entity->drawFunc = Sprite_DrawEntity;
-            entity->timer = 0;
-            entity->state += 1;
-            if (owner->ext.player.actionFlags & PLAYER_ACTION_CROUCHING)
-            {
-                entity->velY.part16.integer = 0xD;
-            }
-            /* fallthrough */
-        case 1:
-            entity->roomActive = 1;
-            if ((owner->ext.player.actionFlags & PLAYER_ACTION_WEAPON_ATTACK) == 0)
-            {
-                gEwramData->playerState.weaponEntities[owner->ext.player.weaponSlot] = 0;
-                EntityDelete(entity);
-                return;
-            }
-            entity->posX.whole = owner->posX.whole;
-            entity->posY.part16.integer = (u16) owner->posY.part16.integer + (u16) entity->velY.part16.integer;
-            /* fallthrough */
-        default:
-            entity->drawSkip = owner->drawSkip;
-            frame = entity->animFrame;
-            if (Anim_Update(entity) != 3)
-            {
-                if (!(gEwramData->gameState.linkPlay) && ((u8) entity->ext.weapon.id != gEwramData->playerStatus.equippedWeapon))
+                if (SpriteSlot_GetSheet(&entity->spriteSlot)->frames[entity->animFrame].boxCount)
+                {
+                    HitBox_SetAttack(entity, SpriteSlot_GetSheet(&entity->spriteSlot)->frames[entity->animFrame].boxes);
+                    entity->hit.flags &= ~HIT_NO_ATTACK;
+                }
+                else
                 {
                     entity->hit.flags |= HIT_NO_ATTACK;
                 }
-                else if (frame != entity->animFrame)
-                {
-                    if (SpriteSlot_GetSheet(&entity->spriteSlot)->frames[entity->animFrame].boxCount)
-                    {
-                        HitBox_SetAttack(entity, SpriteSlot_GetSheet(&entity->spriteSlot)->frames[entity->animFrame].boxes);
-                        entity->hit.flags &= ~HIT_NO_ATTACK;
-                    }
-                    else
-                    {
-                        entity->hit.flags |= HIT_NO_ATTACK;
-                    }
-                }
             }
-            else
-            {
-                gEwramData->playerState.weaponEntities[owner->ext.player.weaponSlot] = 0;
-                EntityDelete(entity);
-            }
-            break;
+        }
+        else
+        {
+            gEwramData->playerState.weaponEntities[owner->ext.player.weaponSlot] = 0;
+            EntityDelete(entity);
+        }
+        break;
     }
 }
 
@@ -1211,156 +1210,156 @@ void WeaponHeavy_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
-            affineIndex = ObjAffine_Alloc(0);
-            if ((s16)affineIndex < 0)
+    case OBJ_STATE_INIT:
+        affineIndex = ObjAffine_Alloc(0);
+        if ((s16)affineIndex < 0)
+        {
+            gEwramData->playerState.weaponEntities[owner->ext.player.weaponSlot] = 0;
+            EntityDelete(entity);
+            return;
+        }
+        entity->affineIndex = affineIndex;
+        entity->affine = 1;
+        spawner = entity->ext.weapon.owner;
+        attackerInfo = Weapon_GetAttackerInfo(spawner->ext.player.weaponSlot);
+        entity->ext.weapon.id = gEwramData->playerStatus.equippedWeapon;
+        if (spawner->ext.player.weaponSlot == 0)
+        {
+            if (gEwramData->playerState.cachedWeaponGraphicsIndices[0] != attackerInfo->graphicsIndex)
             {
-                gEwramData->playerState.weaponEntities[owner->ext.player.weaponSlot] = 0;
-                EntityDelete(entity);
-                return;
-            }
-            entity->affineIndex = affineIndex;
-            entity->affine = 1;
-            spawner = entity->ext.weapon.owner;
-            attackerInfo = Weapon_GetAttackerInfo(spawner->ext.player.weaponSlot);
-            entity->ext.weapon.id = gEwramData->playerStatus.equippedWeapon;
-            if (spawner->ext.player.weaponSlot == 0)
-            {
-                if (gEwramData->playerState.cachedWeaponGraphicsIndices[0] != attackerInfo->graphicsIndex)
+                if (gEwramData->playerState.weaponGfx != -1)
                 {
-                    if (gEwramData->playerState.weaponGfx != -1)
-                    {
-                        ObjGfx_Unload(gEwramData->playerState.weaponGfx);
-                        gEwramData->playerState.weaponGfx = -1;
-                    }
+                    ObjGfx_Unload(gEwramData->playerState.weaponGfx);
+                    gEwramData->playerState.weaponGfx = -1;
                 }
-                paletteSlot = 1;
-                entity->spriteLayer = 0xE;
             }
-            else
+            paletteSlot = 1;
+            entity->spriteLayer = 0xE;
+        }
+        else
+        {
+            if (gEwramData->playerState.cachedWeaponGraphicsIndex1 != attackerInfo->graphicsIndex)
             {
-                if (gEwramData->playerState.cachedWeaponGraphicsIndex1 != attackerInfo->graphicsIndex)
+                if (gEwramData->playerState.redSoulGfx != -1)
                 {
-                    if (gEwramData->playerState.redSoulGfx != -1)
-                    {
-                        ObjGfx_Unload(gEwramData->playerState.redSoulGfx);
-                        gEwramData->playerState.redSoulGfx = -1;
-                    }
+                    ObjGfx_Unload(gEwramData->playerState.redSoulGfx);
+                    gEwramData->playerState.redSoulGfx = -1;
                 }
-                paletteSlot = 2;
-                entity->spriteLayer = 0xF;
             }
-            gfx = ObjGfx_LoadResource((u8 *) sWeaponGfxTable[attackerInfo->graphicsIndex], 0x10000);
-            ObjPalette_LoadRange(sWeaponPalettes, attackerInfo->paletteIndex, 1, paletteSlot);
-            Sprite_Attach(entity, (u8 *) sWeaponSpriteSheetTable[attackerInfo->spriteSheetIndex], gfx, paletteSlot);
-            Anim_StartIndexed(entity, attackerInfo->animScriptIndex, 0, 0);
-            gEwramData->playerState.cachedWeaponGraphicsIndices[spawner->ext.player.weaponSlot] = attackerInfo->graphicsIndex;
-            if (spawner->ext.player.weaponSlot == 0)
-            {
-                gEwramData->playerState.weaponGfx = gfx;
-                type = 3;
-                index = 0;
-            }
-            else
-            {
-                gEwramData->playerState.redSoulGfx = gfx;
-                type = 5;
-                index = 1;
-            }
-            Hit_Enable(entity, type, WeaponAttack_OnHit, 0);
-            entity->hit.flags |= HIT_NO_ATTACK;
-            entity->hit.flags |= HIT_NO_DAMAGE;
-            Hit_SetTimerOverride(index, attackerInfo->hitTimer);
-            ownerSlot = &entity->ext.weapon.owner->ext.player.weaponSlot;
-            PlaySong(Weapon_GetAttackerInfo(*ownerSlot)->attackSound);
-            if ((*ownerSlot == 0) && (RandomNumberGenerator() & 1))
-            {
-                PlaySong(sWeaponSwingSounds[RandomNumberGenerator() & 3]);
-            }
-            entity->drawFunc = Sprite_DrawEntity;
-            entity->ext.weapon.swingAngle = -0x3000;
-            if (info->attackVariant == 0)
-            {
-                entity->subState = 0x10;
-                entity->stage = 5;
-                entity->ext.weapon.swingSpeed = 0x980;
-            }
-            else
-            {
-                entity->subState = 0xC;
-                entity->stage = 4;
-                entity->ext.weapon.swingSpeed = 0xCC0;
-            }
-            entity->ext.weapon.endTime = sWeaponAttackEndTimes[info->attackVariant];
-            if (entity->flipX)
-            {
-                entity->ext.weapon.swingAngle = -entity->ext.weapon.swingAngle;
-                entity->ext.weapon.swingSpeed = -entity->ext.weapon.swingSpeed;
-            }
-            entity->velY.part16.integer = -0x19;
-            if (owner->ext.player.actionFlags & PLAYER_ACTION_CROUCHING)
-            {
-                entity->velY.part16.integer += 0xC;
-            }
-            entity->timer = 0;
-            entity->state += 1;
-            /* fallthrough */
-        case 1:
-            entity->roomActive = 1;
-            if ((owner->ext.player.actionFlags & PLAYER_ACTION_WEAPON_ATTACK) == 0)
-            {
-                gEwramData->playerState.weaponEntities[owner->ext.player.weaponSlot] = 0;
-                ObjAffine_Free(entity->affineIndex);
-                EntityDelete(entity);
-                return;
-            }
-            entity->posY.part16.integer = (u16) owner->posY.part16.integer + (u16) entity->velY.part16.integer;
-            entity->timer += 1;
-            step = Div(entity->timer, entity->stage) + 1;
-            offsetX = step;
-            if ((s32) (s16) step > 3)
-            {
-                offsetX = 3;
-            }
-            if (entity->flipX)
-            {
-                offsetX = (u16) ((u32) (0 - (offsetX << 0x10)) >> 0x10);
-            }
-            entity->posX.part16.integer = owner->posX.part16.integer + offsetX;
-            if (entity->timer < entity->subState)
-            {
-                entity->ext.weapon.swingAngle += entity->ext.weapon.swingSpeed;
-            }
-            /* fallthrough */
-        default:
-            entity->drawSkip = owner->drawSkip;
-            frame = entity->animFrame;
-            Anim_Update(entity);
-            if (!(gEwramData->gameState.linkPlay) && ((u8) entity->ext.weapon.id != gEwramData->playerStatus.equippedWeapon))
-            {
-                entity->hit.flags |= HIT_NO_ATTACK;
-                break;
-            }
-            if (entity->timer != entity->ext.weapon.endTime)
-            {
-                if (frame != entity->animFrame)
-                {
-                    if (SpriteSlot_GetSheet(&entity->spriteSlot)->frames[entity->animFrame].boxCount)
-                    {
-                        HitBox_SetAttack(entity, SpriteSlot_GetSheet(&entity->spriteSlot)->frames[entity->animFrame].boxes);
-                        entity->hit.flags &= ~HIT_NO_ATTACK;
-                    }
-                    else
-                    {
-                        entity->hit.flags |= HIT_NO_ATTACK;
-                    }
-                }
-                break;
-            }
+            paletteSlot = 2;
+            entity->spriteLayer = 0xF;
+        }
+        gfx = ObjGfx_LoadResource((u8 *)sWeaponGfxTable[attackerInfo->graphicsIndex], 0x10000);
+        ObjPalette_LoadRange(sWeaponPalettes, attackerInfo->paletteIndex, 1, paletteSlot);
+        Sprite_Attach(entity, (u8 *)sWeaponSpriteSheetTable[attackerInfo->spriteSheetIndex], gfx, paletteSlot);
+        Anim_StartIndexed(entity, attackerInfo->animScriptIndex, 0, 0);
+        gEwramData->playerState.cachedWeaponGraphicsIndices[spawner->ext.player.weaponSlot] = attackerInfo->graphicsIndex;
+        if (spawner->ext.player.weaponSlot == 0)
+        {
+            gEwramData->playerState.weaponGfx = gfx;
+            type = 3;
+            index = 0;
+        }
+        else
+        {
+            gEwramData->playerState.redSoulGfx = gfx;
+            type = 5;
+            index = 1;
+        }
+        Hit_Enable(entity, type, WeaponAttack_OnHit, 0);
+        entity->hit.flags |= HIT_NO_ATTACK;
+        entity->hit.flags |= HIT_NO_DAMAGE;
+        Hit_SetTimerOverride(index, attackerInfo->hitTimer);
+        ownerSlot = &entity->ext.weapon.owner->ext.player.weaponSlot;
+        PlaySong(Weapon_GetAttackerInfo(*ownerSlot)->attackSound);
+        if ((*ownerSlot == 0) && (RandomNumberGenerator() & 1))
+        {
+            PlaySong(sWeaponSwingSounds[RandomNumberGenerator() & 3]);
+        }
+        entity->drawFunc = Sprite_DrawEntity;
+        entity->ext.weapon.swingAngle = -0x3000;
+        if (info->attackVariant == 0)
+        {
+            entity->subState = 0x10;
+            entity->stage = 5;
+            entity->ext.weapon.swingSpeed = 0x980;
+        }
+        else
+        {
+            entity->subState = 0xC;
+            entity->stage = 4;
+            entity->ext.weapon.swingSpeed = 0xCC0;
+        }
+        entity->ext.weapon.endTime = sWeaponAttackEndTimes[info->attackVariant];
+        if (entity->flipX)
+        {
+            entity->ext.weapon.swingAngle = -entity->ext.weapon.swingAngle;
+            entity->ext.weapon.swingSpeed = -entity->ext.weapon.swingSpeed;
+        }
+        entity->velY.part16.integer = -0x19;
+        if (owner->ext.player.actionFlags & PLAYER_ACTION_CROUCHING)
+        {
+            entity->velY.part16.integer += 0xC;
+        }
+        entity->timer = 0;
+        entity->state += 1;
+        /* fallthrough */
+    case OBJ_STATE_ACTIVE:
+        entity->roomActive = 1;
+        if ((owner->ext.player.actionFlags & PLAYER_ACTION_WEAPON_ATTACK) == 0)
+        {
             gEwramData->playerState.weaponEntities[owner->ext.player.weaponSlot] = 0;
             ObjAffine_Free(entity->affineIndex);
             EntityDelete(entity);
             return;
+        }
+        entity->posY.part16.integer = (u16)owner->posY.part16.integer + (u16)entity->velY.part16.integer;
+        entity->timer += 1;
+        step = Div(entity->timer, entity->stage) + 1;
+        offsetX = step;
+        if ((s32)(s16)step > 3)
+        {
+            offsetX = 3;
+        }
+        if (entity->flipX)
+        {
+            offsetX = (u16)((u32)(0 - (offsetX << 0x10)) >> 0x10);
+        }
+        entity->posX.part16.integer = owner->posX.part16.integer + offsetX;
+        if (entity->timer < entity->subState)
+        {
+            entity->ext.weapon.swingAngle += entity->ext.weapon.swingSpeed;
+        }
+        /* fallthrough */
+    default:
+        entity->drawSkip = owner->drawSkip;
+        frame = entity->animFrame;
+        Anim_Update(entity);
+        if (!(gEwramData->gameState.linkPlay) && ((u8)entity->ext.weapon.id != gEwramData->playerStatus.equippedWeapon))
+        {
+            entity->hit.flags |= HIT_NO_ATTACK;
+            break;
+        }
+        if (entity->timer != entity->ext.weapon.endTime)
+        {
+            if (frame != entity->animFrame)
+            {
+                if (SpriteSlot_GetSheet(&entity->spriteSlot)->frames[entity->animFrame].boxCount)
+                {
+                    HitBox_SetAttack(entity, SpriteSlot_GetSheet(&entity->spriteSlot)->frames[entity->animFrame].boxes);
+                    entity->hit.flags &= ~HIT_NO_ATTACK;
+                }
+                else
+                {
+                    entity->hit.flags |= HIT_NO_ATTACK;
+                }
+            }
+            break;
+        }
+        gEwramData->playerState.weaponEntities[owner->ext.player.weaponSlot] = 0;
+        ObjAffine_Free(entity->affineIndex);
+        EntityDelete(entity);
+        return;
     }
     ObjAffine_Set(entity->ext.weapon.swingAngle, 0x10000, 0x10000, entity->flipX, 0U, entity->affineIndex);
     return;
@@ -1383,61 +1382,61 @@ void Effect_UpdateGunCasing(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case GUN_CASING_STATE_INIT:
-            spawnX = (s16)entity->posX.part16.integer;
-            bg = &gEwramData->bgInfo[1];
-            tile = Collision_GetTileOnScreen(spawnX + (s16)bg->xPos.part16.integer, entity->posY.part16.integer + (s16)bg->yPos.part16.integer);
-            if (tile != 0)
+    case GUN_CASING_STATE_INIT:
+        spawnX = (s16)entity->posX.part16.integer;
+        bg = &gEwramData->bgInfo[1];
+        tile = Collision_GetTileOnScreen(spawnX + (s16)bg->xPos.part16.integer, entity->posY.part16.integer + (s16)bg->yPos.part16.integer);
+        if (tile != 0)
+        {
+            if (tile & 8)
             {
-                if (tile & 8)
+                if (tile & 1)
                 {
-                    if (tile & 1)
-                    {
-                        solid = 1;
-                    }
-                    else
-                    {
-                        solid = 1;
-                    }
+                    solid = 1;
                 }
                 else
                 {
-                    solid = 0;
-                }
-
-                if (solid != 0)
-                {
-                    entity->deleteRequested = 1;
-                    return;
+                    solid = 1;
                 }
             }
-
-            gfx = ObjGfx_Find(sCommonObjectGfx);
-            Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 8);
-            entity->drawFunc = Sprite_DrawEntity;
-            entity->animFrame = 0x35;
-            entity->state = GUN_CASING_STATE_FALL;
-            entity->accelY.whole = 0x3000;
-            /*fallthrough */
-        case GUN_CASING_STATE_FALL:
-            EntityAccelerateAndMoveX(entity, 0x40000);
-            EntityAccelerateAndMoveY(entity, 0x40000);
-
-            x = (s16)entity->posX.part16.integer;
-            bgLayer = &gEwramData->bgInfo[1];
-            if (Collision_GetGroundOffset(x + (s16)bgLayer->xPos.part16.integer, entity->posY.part16.integer + (s16)bgLayer->yPos.part16.integer + 2) != 0)
+            else
             {
-                PlaySong(0x14F);
-                entity->velY.whole = -(entity->velY.whole / 2);
-                entity->velX.whole += RandomSigned(0x4000);
-                entity->state = GUN_CASING_STATE_DRIFT;
+                solid = 0;
             }
-            break;
 
-        case GUN_CASING_STATE_DRIFT:
-            EntityAccelerateAndMoveX(entity, 0x40000);
-            EntityAccelerateAndMoveY(entity, 0x40000);
-            break;
+            if (solid != 0)
+            {
+                entity->deleteRequested = 1;
+                return;
+            }
+        }
+
+        gfx = ObjGfx_Find(sCommonObjectGfx);
+        Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 8);
+        entity->drawFunc = Sprite_DrawEntity;
+        entity->animFrame = 0x35;
+        entity->state = GUN_CASING_STATE_FALL;
+        entity->accelY.whole = 0x3000;
+        /*fallthrough */
+    case GUN_CASING_STATE_FALL:
+        EntityAccelerateAndMoveX(entity, 0x40000);
+        EntityAccelerateAndMoveY(entity, 0x40000);
+
+        x = (s16)entity->posX.part16.integer;
+        bgLayer = &gEwramData->bgInfo[1];
+        if (Collision_GetGroundOffset(x + (s16)bgLayer->xPos.part16.integer, entity->posY.part16.integer + (s16)bgLayer->yPos.part16.integer + 2) != 0)
+        {
+            PlaySong(0x14F);
+            entity->velY.whole = -(entity->velY.whole / 2);
+            entity->velX.whole += RandomSigned(0x4000);
+            entity->state = GUN_CASING_STATE_DRIFT;
+        }
+        break;
+
+    case GUN_CASING_STATE_DRIFT:
+        EntityAccelerateAndMoveX(entity, 0x40000);
+        EntityAccelerateAndMoveY(entity, 0x40000);
+        break;
     }
 
     if (Entity_IsInRect(entity, -16, -16, 272, 192) == 0)
@@ -1477,155 +1476,155 @@ void WeaponGun_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
-            if (owner->ext.player.weaponSlot == 0)
-            {
-                PlaySong(info->attackSound);
-            }
-            spawner = entity->ext.weapon.owner;
-            attackerInfo = Weapon_GetAttackerInfo(spawner->ext.player.weaponSlot);
-            entity->ext.weapon.id = gEwramData->playerStatus.equippedWeapon;
+    case OBJ_STATE_INIT:
+        if (owner->ext.player.weaponSlot == 0)
+        {
+            PlaySong(info->attackSound);
+        }
+        spawner = entity->ext.weapon.owner;
+        attackerInfo = Weapon_GetAttackerInfo(spawner->ext.player.weaponSlot);
+        entity->ext.weapon.id = gEwramData->playerStatus.equippedWeapon;
 
-            if (spawner->ext.player.weaponSlot == 0)
+        if (spawner->ext.player.weaponSlot == 0)
+        {
+            if (gEwramData->playerState.cachedWeaponGraphicsIndices[0] != attackerInfo->graphicsIndex)
             {
-                if (gEwramData->playerState.cachedWeaponGraphicsIndices[0] != attackerInfo->graphicsIndex)
+                if (gEwramData->playerState.weaponGfx != -1)
                 {
-                    if (gEwramData->playerState.weaponGfx != -1)
-                    {
-                        ObjGfx_Unload(gEwramData->playerState.weaponGfx);
-                        gEwramData->playerState.weaponGfx = -1;
-                    }
+                    ObjGfx_Unload(gEwramData->playerState.weaponGfx);
+                    gEwramData->playerState.weaponGfx = -1;
                 }
-                paletteSlot = 1;
-                entity->spriteLayer = 0xE;
             }
-            else
+            paletteSlot = 1;
+            entity->spriteLayer = 0xE;
+        }
+        else
+        {
+            if (gEwramData->playerState.cachedWeaponGraphicsIndex1 != attackerInfo->graphicsIndex)
             {
-                if (gEwramData->playerState.cachedWeaponGraphicsIndex1 != attackerInfo->graphicsIndex)
+                if (gEwramData->playerState.redSoulGfx != -1)
                 {
-                    if (gEwramData->playerState.redSoulGfx != -1)
-                    {
-                        ObjGfx_Unload(gEwramData->playerState.redSoulGfx);
-                        gEwramData->playerState.redSoulGfx = -1;
-                    }
+                    ObjGfx_Unload(gEwramData->playerState.redSoulGfx);
+                    gEwramData->playerState.redSoulGfx = -1;
                 }
-                paletteSlot = 2;
-                entity->spriteLayer = 0xF;
             }
-            
-            gfx = ObjGfx_LoadResource((u8 *) sWeaponGfxTable[attackerInfo->graphicsIndex], 0x10000);
-            ObjPalette_LoadRange(sWeaponPalettes, (u16) attackerInfo->paletteIndex, 1U, paletteSlot);
-            Sprite_Attach(entity, (u8 *) sWeaponSpriteSheetTable[attackerInfo->spriteSheetIndex], gfx, (s32) paletteSlot);
-            Anim_StartIndexed(entity, (u16) attackerInfo->animScriptIndex, 0U, 0U);
-            gEwramData->playerState.cachedWeaponGraphicsIndices[spawner->ext.player.weaponSlot] = attackerInfo->graphicsIndex;
+            paletteSlot = 2;
+            entity->spriteLayer = 0xF;
+        }
 
-            if (spawner->ext.player.weaponSlot == 0)
-            {
-                gEwramData->playerState.weaponGfx = (u32) gfx;
-                type = 3;
-                index = 0;
-            }
-            else
-            {
-                gEwramData->playerState.redSoulGfx = (u32) gfx;
-                type = 5;
-                index = 1;
-            }
-            Hit_Enable(entity, type, WeaponGun_OnHit, 0);
-            WeaponGun_SetAttackBox(entity, HITBOX(-8, -4, 16, 8));
-            entity->hit.flags |= HIT_NO_ATTACK;
-            entity->hit.flags |= HIT_NO_DAMAGE;
-            Hit_SetTimerOverride(index, (s32) attackerInfo->hitTimer);
+        gfx = ObjGfx_LoadResource((u8 *)sWeaponGfxTable[attackerInfo->graphicsIndex], 0x10000);
+        ObjPalette_LoadRange(sWeaponPalettes, (u16)attackerInfo->paletteIndex, 1U, paletteSlot);
+        Sprite_Attach(entity, (u8 *)sWeaponSpriteSheetTable[attackerInfo->spriteSheetIndex], gfx, (s32)paletteSlot);
+        Anim_StartIndexed(entity, (u16)attackerInfo->animScriptIndex, 0U, 0U);
+        gEwramData->playerState.cachedWeaponGraphicsIndices[spawner->ext.player.weaponSlot] = attackerInfo->graphicsIndex;
 
-            entity->drawFunc = WeaponGun_Draw;
-            entity->accelX.whole = Q16(8);
-            if (entity->flipX)
-            {
-                /* Same flip block as the heavy weapons (angle and speed of the
+        if (spawner->ext.player.weaponSlot == 0)
+        {
+            gEwramData->playerState.weaponGfx = (u32)gfx;
+            type = 3;
+            index = 0;
+        }
+        else
+        {
+            gEwramData->playerState.redSoulGfx = (u32)gfx;
+            type = 5;
+            index = 1;
+        }
+        Hit_Enable(entity, type, WeaponGun_OnHit, 0);
+        WeaponGun_SetAttackBox(entity, HITBOX(-8, -4, 16, 8));
+        entity->hit.flags |= HIT_NO_ATTACK;
+        entity->hit.flags |= HIT_NO_DAMAGE;
+        Hit_SetTimerOverride(index, (s32)attackerInfo->hitTimer);
+
+        entity->drawFunc = WeaponGun_Draw;
+        entity->accelX.whole = Q16(8);
+        if (entity->flipX)
+        {
+            /* Same flip block as the heavy weapons (angle and speed of the
                  * swing); the gun never reads either value. */
-                entity->ext.weapon.swingAngle = -entity->ext.weapon.swingAngle;
-                entity->ext.weapon.swingSpeed = -entity->ext.weapon.swingSpeed;
-                entity->accelX.whole = -entity->accelX.whole;
-            }
-            entity->velX.whole += entity->accelX.whole;
-            if ((owner->ext.player.actionFlags & PLAYER_ACTION_CROUCHING) != 0)
-            {
-                entity->velY.part16.integer = 0xC;
-            }
-            else
-            {
-                entity->velY.part16.integer = 0x0;
-            }
+            entity->ext.weapon.swingAngle = -entity->ext.weapon.swingAngle;
+            entity->ext.weapon.swingSpeed = -entity->ext.weapon.swingSpeed;
+            entity->accelX.whole = -entity->accelX.whole;
+        }
+        entity->velX.whole += entity->accelX.whole;
+        if ((owner->ext.player.actionFlags & PLAYER_ACTION_CROUCHING) != 0)
+        {
+            entity->velY.part16.integer = 0xC;
+        }
+        else
+        {
+            entity->velY.part16.integer = 0x0;
+        }
 
-            child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateGunCasing);
-            if (child != NULL)
+        child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateGunCasing);
+        if (child != NULL)
+        {
+            Entity_PlaceRelativeToWide(child, owner, 8U, entity->velY.part16.integer - 0x1A);
+            child->velX.whole = (RandomNumberGenerator() & 0x7FFF) - 0x10000;
+            child->velY.whole = -0x14000 - (RandomNumberGenerator() & 0x7FFF);
+            if (child->flipX)
             {
-                Entity_PlaceRelativeToWide(child, owner, 8U, entity->velY.part16.integer - 0x1A);
-                child->velX.whole = (RandomNumberGenerator() & 0x7FFF) - 0x10000;
-                child->velY.whole = -0x14000 - (RandomNumberGenerator() & 0x7FFF);
-                if (child->flipX)
-                {
-                    child->velX.whole = -child->velX.whole;
-                }
-                child->scrollWithBg = 1;
+                child->velX.whole = -child->velX.whole;
             }
+            child->scrollWithBg = 1;
+        }
 
-            entity->timer = 0;
-            entity->state += 1;
-            /* fallthrough */
-        case 1:
-            entity->roomActive = 1;
-            if ((owner->ext.player.actionFlags & PLAYER_ACTION_WEAPON_ATTACK) == 0)
-            {
-                gEwramData->playerState.weaponEntities[owner->ext.player.weaponSlot] = 0;
-                EntityDelete(entity);
-                break;
-            }
-
-            entity->timer += 1;
-            if ((entity->ext.weaponGun.stopped == 0) && (entity->timer == 3))
-            {
-                entity->hit.flags &= ~HIT_NO_ATTACK;
-            }
-            if (entity->timer > 3)
-            {
-                entity->velX.whole += entity->accelX.whole;
-            }
-
-            entity->posX.whole = owner->posX.whole + entity->velX.whole;
-            entity->posY.whole = owner->posY.whole + entity->velY.whole - 0x1C0000;
-            if (entity->ext.weaponGun.stopped == 0)
-            {
-                roomX = GetEntityRoomXPositionInteger(entity);
-                roomY = GetEntityRoomYPositionInteger(entity);
-                if (entity->accelX.whole > 0)
-                {
-                    push = Collision_GetPushLeftFiltered(roomX, roomY, 0);
-                }
-                else
-                {
-                    push = Collision_GetPushRightFiltered(roomX, roomY, 0);
-                }
-                if (push != 0)
-                {
-                    Effect_SpawnShared(entity->posX.whole + (push << 0x10), entity->posY.whole, 7, 8);
-                    entity->ext.weaponGun.stopped = 1;
-                    PlaySong(0x14E);
-                }
-            }
-            else
-            {
-                entity->hit.flags |= HIT_NO_ATTACK;
-            }
-            /* fallthrough */
-        default:
-            entity->drawSkip = owner->drawSkip;
-            if (Anim_Update(entity) == 3)
-            {
-                gEwramData->playerState.weaponEntities[owner->ext.player.weaponSlot] = 0;
-                EntityDelete(entity);
-            }
+        entity->timer = 0;
+        entity->state += 1;
+        /* fallthrough */
+    case OBJ_STATE_ACTIVE:
+        entity->roomActive = 1;
+        if ((owner->ext.player.actionFlags & PLAYER_ACTION_WEAPON_ATTACK) == 0)
+        {
+            gEwramData->playerState.weaponEntities[owner->ext.player.weaponSlot] = 0;
+            EntityDelete(entity);
             break;
+        }
+
+        entity->timer += 1;
+        if ((entity->ext.weaponGun.stopped == 0) && (entity->timer == 3))
+        {
+            entity->hit.flags &= ~HIT_NO_ATTACK;
+        }
+        if (entity->timer > 3)
+        {
+            entity->velX.whole += entity->accelX.whole;
+        }
+
+        entity->posX.whole = owner->posX.whole + entity->velX.whole;
+        entity->posY.whole = owner->posY.whole + entity->velY.whole - 0x1C0000;
+        if (entity->ext.weaponGun.stopped == 0)
+        {
+            roomX = GetEntityRoomXPositionInteger(entity);
+            roomY = GetEntityRoomYPositionInteger(entity);
+            if (entity->accelX.whole > 0)
+            {
+                push = Collision_GetPushLeftFiltered(roomX, roomY, 0);
+            }
+            else
+            {
+                push = Collision_GetPushRightFiltered(roomX, roomY, 0);
+            }
+            if (push != 0)
+            {
+                Effect_SpawnShared(entity->posX.whole + (push << 0x10), entity->posY.whole, 7, 8);
+                entity->ext.weaponGun.stopped = 1;
+                PlaySong(0x14E);
+            }
+        }
+        else
+        {
+            entity->hit.flags |= HIT_NO_ATTACK;
+        }
+        /* fallthrough */
+    default:
+        entity->drawSkip = owner->drawSkip;
+        if (Anim_Update(entity) == 3)
+        {
+            gEwramData->playerState.weaponEntities[owner->ext.player.weaponSlot] = 0;
+            EntityDelete(entity);
+        }
+        break;
     }
 }
 
@@ -1650,82 +1649,82 @@ void WeaponValmanway_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
-            spawner = entity->ext.weapon.owner;
-            attackerInfo = Weapon_GetAttackerInfo(spawner->ext.player.weaponSlot);
-            entity->ext.weapon.id = gEwramData->playerStatus.equippedWeapon;
+    case OBJ_STATE_INIT:
+        spawner = entity->ext.weapon.owner;
+        attackerInfo = Weapon_GetAttackerInfo(spawner->ext.player.weaponSlot);
+        entity->ext.weapon.id = gEwramData->playerStatus.equippedWeapon;
 
-            if (spawner->ext.player.weaponSlot == 0)
+        if (spawner->ext.player.weaponSlot == 0)
+        {
+            if (gEwramData->playerState.cachedWeaponGraphicsIndices[0] != attackerInfo->graphicsIndex)
             {
-                if (gEwramData->playerState.cachedWeaponGraphicsIndices[0] != attackerInfo->graphicsIndex)
+                if (gEwramData->playerState.weaponGfx != -1)
                 {
-                    if (gEwramData->playerState.weaponGfx != -1)
-                    {
-                        ObjGfx_Unload(gEwramData->playerState.weaponGfx);
-                        gEwramData->playerState.weaponGfx = -1;
-                    }
+                    ObjGfx_Unload(gEwramData->playerState.weaponGfx);
+                    gEwramData->playerState.weaponGfx = -1;
                 }
-                paletteSlot = 1;
-                entity->spriteLayer = 0xE;
             }
-            else
+            paletteSlot = 1;
+            entity->spriteLayer = 0xE;
+        }
+        else
+        {
+            if (gEwramData->playerState.cachedWeaponGraphicsIndex1 != attackerInfo->graphicsIndex)
             {
-                if (gEwramData->playerState.cachedWeaponGraphicsIndex1 != attackerInfo->graphicsIndex)
+                if (gEwramData->playerState.redSoulGfx != -1)
                 {
-                    if (gEwramData->playerState.redSoulGfx != -1)
-                    {
-                        ObjGfx_Unload(gEwramData->playerState.redSoulGfx);
-                        gEwramData->playerState.redSoulGfx = -1;
-                    }
+                    ObjGfx_Unload(gEwramData->playerState.redSoulGfx);
+                    gEwramData->playerState.redSoulGfx = -1;
                 }
-                paletteSlot = 2;
-                entity->spriteLayer = 0xF;
             }
+            paletteSlot = 2;
+            entity->spriteLayer = 0xF;
+        }
 
-            gfx = ObjGfx_LoadResource((u8 *) sWeaponGfxTable[attackerInfo->graphicsIndex], 0x10000);
-            ObjPalette_LoadRange(sWeaponPalettes, attackerInfo->paletteIndex, 1, paletteSlot);
-            Sprite_Attach(entity, (u8 *) sWeaponSpriteSheetTable[attackerInfo->spriteSheetIndex], gfx, paletteSlot);
-            Anim_StartIndexed(entity, attackerInfo->animScriptIndex, 0, 0);
-            gEwramData->playerState.cachedWeaponGraphicsIndices[spawner->ext.player.weaponSlot] = attackerInfo->graphicsIndex;
+        gfx = ObjGfx_LoadResource((u8 *)sWeaponGfxTable[attackerInfo->graphicsIndex], 0x10000);
+        ObjPalette_LoadRange(sWeaponPalettes, attackerInfo->paletteIndex, 1, paletteSlot);
+        Sprite_Attach(entity, (u8 *)sWeaponSpriteSheetTable[attackerInfo->spriteSheetIndex], gfx, paletteSlot);
+        Anim_StartIndexed(entity, attackerInfo->animScriptIndex, 0, 0);
+        gEwramData->playerState.cachedWeaponGraphicsIndices[spawner->ext.player.weaponSlot] = attackerInfo->graphicsIndex;
 
-            if (spawner->ext.player.weaponSlot == 0)
-            {
-                gEwramData->playerState.weaponGfx = gfx;
-                type = 3;
-                index = 0;
-            }
-            else
-            {
-                gEwramData->playerState.redSoulGfx = gfx;
-                type = 5;
-                index = 1;
-            }
-            Hit_Enable(entity, type, WeaponAttack_OnHit, 0);
-            entity->hit.flags |= HIT_NO_ATTACK;
-            entity->hit.flags |= HIT_NO_DAMAGE;
-            Hit_SetTimerOverride(index, attackerInfo->hitTimer);
+        if (spawner->ext.player.weaponSlot == 0)
+        {
+            gEwramData->playerState.weaponGfx = gfx;
+            type = 3;
+            index = 0;
+        }
+        else
+        {
+            gEwramData->playerState.redSoulGfx = gfx;
+            type = 5;
+            index = 1;
+        }
+        Hit_Enable(entity, type, WeaponAttack_OnHit, 0);
+        entity->hit.flags |= HIT_NO_ATTACK;
+        entity->hit.flags |= HIT_NO_DAMAGE;
+        Hit_SetTimerOverride(index, attackerInfo->hitTimer);
 
-            ownerSlot = &entity->ext.weapon.owner->ext.player.weaponSlot;
-            PlaySong(Weapon_GetAttackerInfo(*ownerSlot)->attackSound);
-            if ((*ownerSlot == 0) && (1 & RandomNumberGenerator()))
-            {
-                PlaySong(sWeaponSwingSounds[3 & RandomNumberGenerator()]);
-            }
+        ownerSlot = &entity->ext.weapon.owner->ext.player.weaponSlot;
+        PlaySong(Weapon_GetAttackerInfo(*ownerSlot)->attackSound);
+        if ((*ownerSlot == 0) && (1 & RandomNumberGenerator()))
+        {
+            PlaySong(sWeaponSwingSounds[3 & RandomNumberGenerator()]);
+        }
 
-            entity->drawFunc = Sprite_DrawEntity;
-            if (owner->ext.player.actionFlags & PLAYER_ACTION_CROUCHING)
-            {
-                entity->velY.part16.integer = 0xD;
-            }
+        entity->drawFunc = Sprite_DrawEntity;
+        if (owner->ext.player.actionFlags & PLAYER_ACTION_CROUCHING)
+        {
+            entity->velY.part16.integer = 0xD;
+        }
 
-            entity->timer = 0;
-            entity->state += 1;
-            /* fallthrough */
-        case 1:
-            entity->roomActive = 1;
-            entity->posX.whole = owner->posX.whole;
-            entity->posY.part16.integer = (u16) owner->posY.part16.integer + (u16) entity->velY.part16.integer;
-            break;
+        entity->timer = 0;
+        entity->state += 1;
+        /* fallthrough */
+    case OBJ_STATE_ACTIVE:
+        entity->roomActive = 1;
+        entity->posX.whole = owner->posX.whole;
+        entity->posY.part16.integer = (u16)owner->posY.part16.integer + (u16)entity->velY.part16.integer;
+        break;
     }
 
     entity->drawSkip = owner->drawSkip;
@@ -1733,7 +1732,7 @@ void WeaponValmanway_Update(struct EwramData_EntityData *entity)
 
     if (Anim_Update(entity) != 3)
     {
-        if (!(gEwramData->gameState.linkPlay) && ((u8) entity->ext.weapon.id != gEwramData->playerStatus.equippedWeapon))
+        if (!(gEwramData->gameState.linkPlay) && ((u8)entity->ext.weapon.id != gEwramData->playerStatus.equippedWeapon))
         {
             entity->hit.flags |= HIT_NO_ATTACK;
         }
@@ -1762,7 +1761,7 @@ void WeaponValmanway_Update(struct EwramData_EntityData *entity)
  * sWeaponAttackUpdateFuncs indexed by the weapon type (info attackAnimKind), store it in
  * playerState.weaponEntities[slot] with owner and facing, and return it.
  */
-struct EwramData_EntityData* Weapon_CreateAttackEntity(struct EwramData_EntityData *entity)
+struct EwramData_EntityData *Weapon_CreateAttackEntity(struct EwramData_EntityData *entity)
 {
     const struct WeaponInfo *attackerInfo;
 
@@ -1796,48 +1795,48 @@ void JuliusWhipAttack_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
-            Hit_Enable(entity, 3, Player_MarkAttackContact, 0);
-            entity->hit.flags |= HIT_NO_ATTACK;
-            entity->hit.flags |= HIT_NO_DAMAGE;
-            Hit_SetTimerOverride(0, 0x14);
-            entity->timer = 0xA;
-            entity->state += 1;
-            /* fallthrough */
-        case 1:
-            if (entity->timer != 0)
+    case OBJ_STATE_INIT:
+        Hit_Enable(entity, 3, Player_MarkAttackContact, 0);
+        entity->hit.flags |= HIT_NO_ATTACK;
+        entity->hit.flags |= HIT_NO_DAMAGE;
+        Hit_SetTimerOverride(0, 0x14);
+        entity->timer = 0xA;
+        entity->state += 1;
+        /* fallthrough */
+    case OBJ_STATE_ACTIVE:
+        if (entity->timer != 0)
+        {
+            entity->timer -= 1;
+            if (entity->timer == 0)
             {
-                entity->timer -= 1;
-                if (entity->timer == 0)
-                {
-                    // Original reads the 2-entry table at sJuliusWhipSounds, not sWeaponSwingSounds (draft bug).
-                    PlaySong(sJuliusWhipSounds[RandomNumberGenerator() & 1]);
-                }
+                // Original reads the 2-entry table at sJuliusWhipSounds, not sWeaponSwingSounds (draft bug).
+                PlaySong(sJuliusWhipSounds[RandomNumberGenerator() & 1]);
             }
+        }
 
-            entity->roomActive = 1;
-            if ((owner->ext.player.actionFlags & PLAYER_ACTION_WEAPON_ATTACK) == 0)
-            {
-                gEwramData->playerState.weaponEntities[owner->ext.player.weaponSlot] = 0;
-                EntityDelete(entity);
-                break;
-            }
-
-            entity->posX.whole = owner->posX.whole;
-            entity->posY.whole = owner->posY.whole;
-            entity->flipX = owner->flipX ^ 1;
-
-            if (SpriteSlot_GetSheet(&owner->spriteSlot)->frames[owner->animFrame].boxCount == 2)
-            {
-                // Second hit box of the frame (the next 4-byte record).
-                HitBox_SetAttack(entity, SpriteSlot_GetSheet(&owner->spriteSlot)->frames[owner->animFrame].boxes + 1);
-                entity->hit.flags &= ~HIT_NO_ATTACK;
-            }
-            else
-            {
-                entity->hit.flags |= HIT_NO_ATTACK;
-            }
+        entity->roomActive = 1;
+        if ((owner->ext.player.actionFlags & PLAYER_ACTION_WEAPON_ATTACK) == 0)
+        {
+            gEwramData->playerState.weaponEntities[owner->ext.player.weaponSlot] = 0;
+            EntityDelete(entity);
             break;
+        }
+
+        entity->posX.whole = owner->posX.whole;
+        entity->posY.whole = owner->posY.whole;
+        entity->flipX = owner->flipX ^ 1;
+
+        if (SpriteSlot_GetSheet(&owner->spriteSlot)->frames[owner->animFrame].boxCount == 2)
+        {
+            // Second hit box of the frame (the next 4-byte record).
+            HitBox_SetAttack(entity, SpriteSlot_GetSheet(&owner->spriteSlot)->frames[owner->animFrame].boxes + 1);
+            entity->hit.flags &= ~HIT_NO_ATTACK;
+        }
+        else
+        {
+            entity->hit.flags |= HIT_NO_ATTACK;
+        }
+        break;
     }
 }
 
@@ -1845,7 +1844,7 @@ void JuliusWhipAttack_Update(struct EwramData_EntityData *entity)
  * @brief Create the whip strike hit entity in playerState.weaponEntities[slot]
  * with owner and facing, and return it.
  */
-struct EwramData_EntityData* Julius_CreateWhipAttackEntity(struct EwramData_EntityData *entity)
+struct EwramData_EntityData *Julius_CreateWhipAttackEntity(struct EwramData_EntityData *entity)
 {
     gEwramData->playerState.weaponEntities[entity->ext.player.weaponSlot] = EntityCreateInRange(ENTITY_SLOT_WEAPON_FIRST, ENTITY_SLOT_WEAPON_LAST, JuliusWhipAttack_Update);
 
@@ -1873,7 +1872,7 @@ static inline const struct WeaponInfo *Weapon_GetInfoInline(s32 equippedWeapon)
  * @brief Return the weapon table entry for id, or the bare-hand entry
  * sUnarmedWeaponInfo for 0xFF.
  */
-const struct WeaponInfo * Weapon_GetInfo(u8 weaponId)
+const struct WeaponInfo *Weapon_GetInfo(u8 weaponId)
 {
     if (weaponId != 0xFF)
     {
@@ -1885,7 +1884,7 @@ const struct WeaponInfo * Weapon_GetInfo(u8 weaponId)
 /**
  * @brief Return Weapon_GetInfo of the equipped weapon.
  */
-const struct WeaponInfo * Weapon_GetEquippedInfo(void)
+const struct WeaponInfo *Weapon_GetEquippedInfo(void)
 {
     return Weapon_GetInfoInline(gEwramData->playerStatus.equippedWeapon);
 }
@@ -1894,12 +1893,11 @@ const struct WeaponInfo * Weapon_GetEquippedInfo(void)
  * @brief Return the weapon info for attacker slot 0 (equipped weapon) or
  * slot 1, the link play partner (linkPartnerWeapon).
  */
-const struct WeaponInfo * Weapon_GetAttackerInfo(s32 slot)
+const struct WeaponInfo *Weapon_GetAttackerInfo(s32 slot)
 {
     if (slot == 0)
     {
         return Weapon_GetInfoInline(gEwramData->playerStatus.equippedWeapon);
-        
     }
     return Weapon_GetInfoInline(gEwramData->linkPartnerWeapon);
 }
@@ -1944,7 +1942,6 @@ s32 Weapon_KeepsAttackOnLanding(void)
     if (attackerInfo != NULL)
     {
         return attackerInfo->attackAttributes & 0x2000;
-        
     }
     return 0;
 }
@@ -2018,7 +2015,7 @@ static inline s8 RedSoul_FindFreeSlot()
  * register it in the first free active red soul slot (owner, slot index,
  * count); NULL when no entity or list slot is free.
  */
-struct EwramData_EntityData* RedSoul_CreateEntity(struct EwramData_EntityData *owner, EntityFunc update)
+struct EwramData_EntityData *RedSoul_CreateEntity(struct EwramData_EntityData *owner, EntityFunc update)
 {
     struct EwramData_EntityData *entity;
     s8 slot;
@@ -2184,7 +2181,7 @@ void RedSoulTrail_Update(struct EwramData_EntityData *entity)
  * position and frame `delay` updates late from an 8-entry history,
  * primed with the current state. Return NULL on failure.
  */
-struct EwramData_EntityData* RedSoul_CreateTrailCopy(struct EwramData_EntityData *entity, u8 delay)
+struct EwramData_EntityData *RedSoul_CreateTrailCopy(struct EwramData_EntityData *entity, u8 delay)
 {
     s32 tileSlot;
     u32 i;
@@ -2209,14 +2206,14 @@ struct EwramData_EntityData* RedSoul_CreateTrailCopy(struct EwramData_EntityData
         return NULL;
     }
 
-    Sprite_Attach(trail, (u8*)attachSheet, tileSlot, entity->palette);
+    Sprite_Attach(trail, (u8 *)attachSheet, tileSlot, entity->palette);
     trail->animFrame = entity->animFrame;
     trail->spriteLayer = entity->spriteLayer + 1;
-    frames = (u8*)&trail->velX;
+    frames = (u8 *)&trail->velX;
 
     trail->flipX = entity->flipX;
     trail->subState = delay;
-    trail->stage = (u8) (u16) entity->ext.redSoul.slot;
+    trail->stage = (u8)(u16)entity->ext.redSoul.slot;
 
     for (i = 7; i > 0; i--)
     {
@@ -2280,7 +2277,7 @@ void RedSoulAnchor_Update(struct EwramData_EntityData *entity)
 
     follower = ENTITY_OWNER(entity);
     target = entity->ext.redSoulAnchor.target;
-    
+
     if ((gEwramData->playerState.nbrActiveRedSoulEntities == 0) && (gEwramData->playerState.activeRedSoulEntities[0] == NULL))
     {
         noneActive = 1;
@@ -2296,7 +2293,7 @@ void RedSoulAnchor_Update(struct EwramData_EntityData *entity)
         return;
     }
 
-    if ((s16) target->hp <= 0)
+    if ((s16)target->hp <= 0)
     {
         entity->ext.redSoulAnchor.targetDead = 1;
         return;
@@ -2325,161 +2322,161 @@ void Skill_EvilButcher_Ripper_Use(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case RIPPER_SKILL_STATE_INIT:
-            Skill_AttachGraphics(entity, info->paletteIndex, info->graphics, info->palette, info->spriteSheet);
-            entity->animFrame = info->animFrame;
-            if ((u16) entity->ext.redSoul.param == 0)
-            {
-                Hit_SetTimerOverride(1, 0xA);
-            }
-            else
-            {
-                Hit_SetTimerOverride(1, 0x14);
-            }
-            affineIndex = ObjAffine_Alloc(0);
-            if ((s16)affineIndex < 0)
-            {
-                gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
-                EntityDelete(entity);
-                return;
-            }
-            entity->drawFunc = Sprite_DrawEntity;
-            entity->spriteLayer = 0xD;
-            entity->affineIndex = affineIndex;
-            entity->affine = 1;
-            owner = entity->ext.redSoul.owner;
-            entity->posX.part16.integer = owner->posX.part16.integer;
-            entity->posY.part16.integer = (u16) owner->posY.part16.integer + 0xFFE6;
-            entity->scrollWithBg = 1;
-            entity->state += 1;
-            entity->flipX = owner->flipX == 1;
-            ObjAffine_Set(0, 0x10000, 0x10000, entity->flipX, 0, entity->affineIndex);
-            if (entity->flipX)
-            {
-                entity->velX.whole = -Q16(6);
-            }
-            else
-            {
-                entity->velX.whole = Q16(6);
-            }
-            Hit_Enable(entity, 5, RedSoul_AnchorToHitTargetTimed, 0);
-            HitBox_SetAttackRaw(entity, HITBOX(-1, -1, 2, 2));
-            entity->hit.flags |= HIT_NO_DAMAGE;
-            PlaySong(0xE6U);
-            gEwramData->playerState.nbrActiveRedSoulEntities += 1;
-            /* fallthrough */
-        case RIPPER_SKILL_STATE_FLY:
-            anchor = entity->ext.redSoul.anchor;
-            if (anchor != NULL)
-            {
-                if (anchor->ext.redSoulAnchor.targetDead == 0)
-                {
-                    target = anchor->ext.redSoulAnchor.target;
-                    if (entity->ext.redSoul.anchorTimer++ > 20)
-                    {
-                        entity->state = RIPPER_SKILL_STATE_END;
-                        break;
-                    }
-                    if ((target->hit.flags & HIT_NO_DAMAGE) || ((u16) entity->ext.redSoul.param == 0))
-                    {
-                        entity->state = RIPPER_SKILL_STATE_END;
-                        break;
-                    }
-                    entity->timer -= 1;
-                    if (entity->timer == 0)
-                    {
-                        entity->hit.flags |= HIT_NO_ATTACK;
-                        entity->state = RIPPER_SKILL_STATE_FADE;
-                        entity->timer = 15;
-                    }
-                }
-                else
-                {
-                    entity->state = RIPPER_SKILL_STATE_END;
-                }
-            }
-            else
-            {
-                entity->posX.whole += entity->velX.whole;
-                roomX = GetEntityRoomXPositionInteger(entity);
-                roomY = GetEntityRoomYPositionInteger(entity);
-                if (entity->flipX)
-                {
-                    push = Collision_GetPushRight(roomX - 6, roomY);
-                }
-                else
-                {
-                    push = Collision_GetPushLeft(roomX + 6, roomY);
-                }
-                if (push != 0)
-                {
-                    entity->posX.whole += push << 0x10;
-                    entity->timer = 50;
-                    entity->hit.flags |= HIT_NO_ATTACK;
-                    if (info->sticksToWall == 0)
-                    {
-                        PlaySong(0x138);
-                        entity->state = RIPPER_SKILL_STATE_BOUNCE;
-                    }
-                    else
-                    {
-                        entity->state = RIPPER_SKILL_STATE_FADE;
-                    }
-                    if (entity->flipX)
-                    {
-                        entity->velX.whole = Q16(1.5);
-                    }
-                    else
-                    {
-                        entity->velX.whole = -Q16(1.5);
-                    }
-                    entity->velY.whole = -Q16(2);
-                    entity->accelY.whole = Q16(0.125);
-                }
-            }
-            if ((EntityIsOutsideScreen(entity, 4) != 0) || !(entity->roomActive))
-            {
-                entity->roomActive = 1;
-                entity->hidden = 1;
-                entity->state = RIPPER_SKILL_STATE_END;
-            }
-            break;
-
-        case RIPPER_SKILL_STATE_BOUNCE:
-            entity->posX.whole += entity->velX.whole;
-            entity->posY.whole += entity->velY.whole;
-            entity->velY.whole += entity->accelY.whole;
-            ObjAffine_Set((entity->ext.skillRipper.spin << 0x10) / 20, 0x10000, 0x10000, entity->flipX, 0, entity->affineIndex);
-            if (entity->flipX)
-            {
-                entity->ext.skillRipper.spin += 1;
-            }
-            else
-            {
-                entity->ext.skillRipper.spin -= 1;
-            }
-            /* fallthrough */
-        case RIPPER_SKILL_STATE_FADE:
-            if (entity->timer > 10)
-            {
-                entity->drawSkip = 1;
-            }
-            else
-            {
-                entity->drawSkip = 2;
-            }
-            if (entity->timer != 0)
-            {
-                entity->timer -= 1;
-                break;
-            }
-            /* fallthrough */
-        case RIPPER_SKILL_STATE_END:
-            ObjAffine_Free(entity->affineIndex);
+    case RIPPER_SKILL_STATE_INIT:
+        Skill_AttachGraphics(entity, info->paletteIndex, info->graphics, info->palette, info->spriteSheet);
+        entity->animFrame = info->animFrame;
+        if ((u16)entity->ext.redSoul.param == 0)
+        {
+            Hit_SetTimerOverride(1, 0xA);
+        }
+        else
+        {
+            Hit_SetTimerOverride(1, 0x14);
+        }
+        affineIndex = ObjAffine_Alloc(0);
+        if ((s16)affineIndex < 0)
+        {
             gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
-            gEwramData->playerState.nbrActiveRedSoulEntities -= 1;
             EntityDelete(entity);
             return;
+        }
+        entity->drawFunc = Sprite_DrawEntity;
+        entity->spriteLayer = 0xD;
+        entity->affineIndex = affineIndex;
+        entity->affine = 1;
+        owner = entity->ext.redSoul.owner;
+        entity->posX.part16.integer = owner->posX.part16.integer;
+        entity->posY.part16.integer = (u16)owner->posY.part16.integer + 0xFFE6;
+        entity->scrollWithBg = 1;
+        entity->state += 1;
+        entity->flipX = owner->flipX == 1;
+        ObjAffine_Set(0, 0x10000, 0x10000, entity->flipX, 0, entity->affineIndex);
+        if (entity->flipX)
+        {
+            entity->velX.whole = -Q16(6);
+        }
+        else
+        {
+            entity->velX.whole = Q16(6);
+        }
+        Hit_Enable(entity, 5, RedSoul_AnchorToHitTargetTimed, 0);
+        HitBox_SetAttackRaw(entity, HITBOX(-1, -1, 2, 2));
+        entity->hit.flags |= HIT_NO_DAMAGE;
+        PlaySong(0xE6U);
+        gEwramData->playerState.nbrActiveRedSoulEntities += 1;
+        /* fallthrough */
+    case RIPPER_SKILL_STATE_FLY:
+        anchor = entity->ext.redSoul.anchor;
+        if (anchor != NULL)
+        {
+            if (anchor->ext.redSoulAnchor.targetDead == 0)
+            {
+                target = anchor->ext.redSoulAnchor.target;
+                if (entity->ext.redSoul.anchorTimer++ > 20)
+                {
+                    entity->state = RIPPER_SKILL_STATE_END;
+                    break;
+                }
+                if ((target->hit.flags & HIT_NO_DAMAGE) || ((u16)entity->ext.redSoul.param == 0))
+                {
+                    entity->state = RIPPER_SKILL_STATE_END;
+                    break;
+                }
+                entity->timer -= 1;
+                if (entity->timer == 0)
+                {
+                    entity->hit.flags |= HIT_NO_ATTACK;
+                    entity->state = RIPPER_SKILL_STATE_FADE;
+                    entity->timer = 15;
+                }
+            }
+            else
+            {
+                entity->state = RIPPER_SKILL_STATE_END;
+            }
+        }
+        else
+        {
+            entity->posX.whole += entity->velX.whole;
+            roomX = GetEntityRoomXPositionInteger(entity);
+            roomY = GetEntityRoomYPositionInteger(entity);
+            if (entity->flipX)
+            {
+                push = Collision_GetPushRight(roomX - 6, roomY);
+            }
+            else
+            {
+                push = Collision_GetPushLeft(roomX + 6, roomY);
+            }
+            if (push != 0)
+            {
+                entity->posX.whole += push << 0x10;
+                entity->timer = 50;
+                entity->hit.flags |= HIT_NO_ATTACK;
+                if (info->sticksToWall == 0)
+                {
+                    PlaySong(0x138);
+                    entity->state = RIPPER_SKILL_STATE_BOUNCE;
+                }
+                else
+                {
+                    entity->state = RIPPER_SKILL_STATE_FADE;
+                }
+                if (entity->flipX)
+                {
+                    entity->velX.whole = Q16(1.5);
+                }
+                else
+                {
+                    entity->velX.whole = -Q16(1.5);
+                }
+                entity->velY.whole = -Q16(2);
+                entity->accelY.whole = Q16(0.125);
+            }
+        }
+        if ((EntityIsOutsideScreen(entity, 4) != 0) || !(entity->roomActive))
+        {
+            entity->roomActive = 1;
+            entity->hidden = 1;
+            entity->state = RIPPER_SKILL_STATE_END;
+        }
+        break;
+
+    case RIPPER_SKILL_STATE_BOUNCE:
+        entity->posX.whole += entity->velX.whole;
+        entity->posY.whole += entity->velY.whole;
+        entity->velY.whole += entity->accelY.whole;
+        ObjAffine_Set((entity->ext.skillRipper.spin << 0x10) / 20, 0x10000, 0x10000, entity->flipX, 0, entity->affineIndex);
+        if (entity->flipX)
+        {
+            entity->ext.skillRipper.spin += 1;
+        }
+        else
+        {
+            entity->ext.skillRipper.spin -= 1;
+        }
+        /* fallthrough */
+    case RIPPER_SKILL_STATE_FADE:
+        if (entity->timer > 10)
+        {
+            entity->drawSkip = 1;
+        }
+        else
+        {
+            entity->drawSkip = 2;
+        }
+        if (entity->timer != 0)
+        {
+            entity->timer -= 1;
+            break;
+        }
+        /* fallthrough */
+    case RIPPER_SKILL_STATE_END:
+        ObjAffine_Free(entity->affineIndex);
+        gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
+        gEwramData->playerState.nbrActiveRedSoulEntities -= 1;
+        EntityDelete(entity);
+        return;
     }
 
     entity->roomActive = 1;
@@ -2497,76 +2494,76 @@ void SkillBoomerangProjectileUpdate(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case SKILL_STATE_INIT:
-            Skill_AttachGraphics(entity, 0, sSkillGraphicsSets->graphics, sSkillGraphicsSets->palette, sSkillGraphicsSets->spriteSheet);
-            Anim_StartIndexed(entity, (u16) entity->ext.redSoul.param, 0, 1);
-            if ((u16) entity->ext.redSoul.param == 0)
-            {
-                Hit_SetTimerOverride(1, 0xF);
-            }
-            else
-            {
-                Hit_SetTimerOverride(1, 0x1E);
-            }
-            affineIndex = ObjAffine_Alloc(0);
-            if ((s16)affineIndex < 0)
-            {
-                gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
-                EntityDelete(entity);
-                return;
-            }
-            entity->drawFunc = Sprite_DrawEntity;
-            entity->affineIndex = affineIndex;
-            entity->affine = 1;
-            owner = entity->ext.redSoul.owner;
-            entity->posX.part16.integer = owner->posX.part16.integer;
-            entity->posY.part16.integer = (u16) owner->posY.part16.integer + 0xFFE6;
-            entity->scrollWithBg = 1;
-            entity->ext.skillBoomerang.spin = 0;
-            entity->spriteLayer = 0xD;
-            entity->state += 1;
-            if (owner->flipX)
-            {
-                entity->velX.whole = -Q16(3.25);
-                entity->accelX.whole = 0x1000;
-                entity->ext.skillBoomerang.spinDir = -1;
-            }
-            else
-            {
-                entity->velX.whole = Q16(3.25);
-                entity->accelX.whole = -0x1000;
-                entity->ext.skillBoomerang.spinDir = 1;
-            }
-            Hit_Enable(entity, 5, NULL, 0);
-            HitBox_SetAttackRaw(entity, HITBOX(-10, -10, 20, 20));
-            entity->hit.flags |= HIT_NO_DAMAGE;
-            gEwramData->playerState.nbrActiveRedSoulEntities += 1;
-            /* fallthrough */
-        case SKILL_STATE_ACTIVE:
-            entity->posX.whole += entity->velX.whole;
-            if ((entity->accelX.whole < 0) && (entity->velX.whole > -Q16(8)))
-            {
-                entity->velX.whole += entity->accelX.whole;
-            }
-            else if ((entity->accelX.whole > 0) && (entity->velX.whole < Q16(8)))
-            {
-                entity->velX.whole += entity->accelX.whole;
-            }
-            ObjAffine_Set(entity->ext.skillBoomerang.spin << 7, 0x10000, 0x10000, 0, 0, entity->affineIndex);
-            entity->ext.skillBoomerang.spin += entity->ext.skillBoomerang.spinDir;
-            if (EntityIsOutsideScreen(entity, 4) != 0)
-            {
-                entity->state = SKILL_STATE_END;
-            }
-            entity->roomActive = 1;
-            break;
-
-        case SKILL_STATE_END:
-            ObjAffine_Free(entity->affineIndex);
+    case SKILL_STATE_INIT:
+        Skill_AttachGraphics(entity, 0, sSkillGraphicsSets->graphics, sSkillGraphicsSets->palette, sSkillGraphicsSets->spriteSheet);
+        Anim_StartIndexed(entity, (u16)entity->ext.redSoul.param, 0, 1);
+        if ((u16)entity->ext.redSoul.param == 0)
+        {
+            Hit_SetTimerOverride(1, 0xF);
+        }
+        else
+        {
+            Hit_SetTimerOverride(1, 0x1E);
+        }
+        affineIndex = ObjAffine_Alloc(0);
+        if ((s16)affineIndex < 0)
+        {
             gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
-            gEwramData->playerState.nbrActiveRedSoulEntities -= 1;
             EntityDelete(entity);
             return;
+        }
+        entity->drawFunc = Sprite_DrawEntity;
+        entity->affineIndex = affineIndex;
+        entity->affine = 1;
+        owner = entity->ext.redSoul.owner;
+        entity->posX.part16.integer = owner->posX.part16.integer;
+        entity->posY.part16.integer = (u16)owner->posY.part16.integer + 0xFFE6;
+        entity->scrollWithBg = 1;
+        entity->ext.skillBoomerang.spin = 0;
+        entity->spriteLayer = 0xD;
+        entity->state += 1;
+        if (owner->flipX)
+        {
+            entity->velX.whole = -Q16(3.25);
+            entity->accelX.whole = 0x1000;
+            entity->ext.skillBoomerang.spinDir = -1;
+        }
+        else
+        {
+            entity->velX.whole = Q16(3.25);
+            entity->accelX.whole = -0x1000;
+            entity->ext.skillBoomerang.spinDir = 1;
+        }
+        Hit_Enable(entity, 5, NULL, 0);
+        HitBox_SetAttackRaw(entity, HITBOX(-10, -10, 20, 20));
+        entity->hit.flags |= HIT_NO_DAMAGE;
+        gEwramData->playerState.nbrActiveRedSoulEntities += 1;
+        /* fallthrough */
+    case SKILL_STATE_ACTIVE:
+        entity->posX.whole += entity->velX.whole;
+        if ((entity->accelX.whole < 0) && (entity->velX.whole > -Q16(8)))
+        {
+            entity->velX.whole += entity->accelX.whole;
+        }
+        else if ((entity->accelX.whole > 0) && (entity->velX.whole < Q16(8)))
+        {
+            entity->velX.whole += entity->accelX.whole;
+        }
+        ObjAffine_Set(entity->ext.skillBoomerang.spin << 7, 0x10000, 0x10000, 0, 0, entity->affineIndex);
+        entity->ext.skillBoomerang.spin += entity->ext.skillBoomerang.spinDir;
+        if (EntityIsOutsideScreen(entity, 4) != 0)
+        {
+            entity->state = SKILL_STATE_END;
+        }
+        entity->roomActive = 1;
+        break;
+
+    case SKILL_STATE_END:
+        ObjAffine_Free(entity->affineIndex);
+        gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
+        gEwramData->playerState.nbrActiveRedSoulEntities -= 1;
+        EntityDelete(entity);
+        return;
     }
     Anim_Update(entity);
 }
@@ -2587,51 +2584,51 @@ void SkillAxeArmorTrailUpdate(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case OBJ_STATE_INIT:
-            affineIndex = ObjAffine_Alloc(0);
-            if ((s16)affineIndex < 0)
-            {
-                gEwramData->playerState.activeRedSoulEntities[entity->ext.axeArmorTrail.slot] = NULL;
-                gEwramData->playerState.nbrActiveRedSoulEntities -= 1;
-                EntityDelete(entity);
-                return;
-            }
+    case OBJ_STATE_INIT:
+        affineIndex = ObjAffine_Alloc(0);
+        if ((s16)affineIndex < 0)
+        {
+            gEwramData->playerState.activeRedSoulEntities[entity->ext.axeArmorTrail.slot] = NULL;
+            gEwramData->playerState.nbrActiveRedSoulEntities -= 1;
+            EntityDelete(entity);
+            return;
+        }
 
-            Skill_AttachGraphics(entity, 0, sSkillGraphicsSets->graphics, sSkillGraphicsSets->palette, sSkillGraphicsSets->spriteSheet);
-            entity->animFrame = owner->ext.redSoul.param;
-            entity->drawFunc = Sprite_DrawEntity;
-            entity->affineIndex = affineIndex;
-            entity->affine = 1;
-            entity->objMode = 1;
-            entity->posX.part16.integer = GetEntityRoomXPositionInteger(owner);
+        Skill_AttachGraphics(entity, 0, sSkillGraphicsSets->graphics, sSkillGraphicsSets->palette, sSkillGraphicsSets->spriteSheet);
+        entity->animFrame = owner->ext.redSoul.param;
+        entity->drawFunc = Sprite_DrawEntity;
+        entity->affineIndex = affineIndex;
+        entity->affine = 1;
+        entity->objMode = 1;
+        entity->posX.part16.integer = GetEntityRoomXPositionInteger(owner);
 
-            for (i = 0; i < 10; i++)
-            {
-                history[i] = entity->posX.part16.integer;
-            }
-            entity->state += 1;
-            /* fallthrough */
-        case OBJ_STATE_ACTIVE:
-            if (owner->state == SKILL_STATE_END)
-            {
-                ObjAffine_Free(entity->affineIndex);
-                gEwramData->playerState.activeRedSoulEntities[entity->ext.axeArmorTrail.slot] = NULL;
-                gEwramData->playerState.nbrActiveRedSoulEntities -= 1;
-                EntityDelete(entity);
-                return;
-            }
+        for (i = 0; i < 10; i++)
+        {
+            history[i] = entity->posX.part16.integer;
+        }
+        entity->state += 1;
+        /* fallthrough */
+    case OBJ_STATE_ACTIVE:
+        if (owner->state == SKILL_STATE_END)
+        {
+            ObjAffine_Free(entity->affineIndex);
+            gEwramData->playerState.activeRedSoulEntities[entity->ext.axeArmorTrail.slot] = NULL;
+            gEwramData->playerState.nbrActiveRedSoulEntities -= 1;
+            EntityDelete(entity);
+            return;
+        }
 
-            for (i = 9; i > 0; i--)
-            {
-                history[i] = history[i - 1];
-            }
-            history[0] = GetEntityRoomXPositionInteger(owner);
+        for (i = 9; i > 0; i--)
+        {
+            history[i] = history[i - 1];
+        }
+        history[0] = GetEntityRoomXPositionInteger(owner);
 
-            entity->posX.part16.integer = RoomToScreenX(&history[entity->subState]);
-            entity->posY.part16.integer = owner->posY.part16.integer;
+        entity->posX.part16.integer = RoomToScreenX(&history[entity->subState]);
+        entity->posY.part16.integer = owner->posY.part16.integer;
 
-            entity->velX.whole += entity->accelX.whole;
-            break;
+        entity->velX.whole += entity->accelX.whole;
+        break;
     }
 
     entity->roomActive = 1;
@@ -2652,102 +2649,102 @@ void SkillAxeArmorUse(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case SKILL_STATE_INIT:
-            Skill_AttachGraphics(entity, 0, sSkillGraphicsSets->graphics, sSkillGraphicsSets->palette, sSkillGraphicsSets->spriteSheet);
-            entity->animFrame = entity->ext.redSoul.param;
-            if ((u16) entity->ext.redSoul.param == 0)
-            {
-                Hit_SetTimerOverride(1, 0xF);
-            }
-            else
-            {
-                Hit_SetTimerOverride(1, 0x1E);
-            }
+    case SKILL_STATE_INIT:
+        Skill_AttachGraphics(entity, 0, sSkillGraphicsSets->graphics, sSkillGraphicsSets->palette, sSkillGraphicsSets->spriteSheet);
+        entity->animFrame = entity->ext.redSoul.param;
+        if ((u16)entity->ext.redSoul.param == 0)
+        {
+            Hit_SetTimerOverride(1, 0xF);
+        }
+        else
+        {
+            Hit_SetTimerOverride(1, 0x1E);
+        }
 
-            affineIndex = ObjAffine_Alloc(0);
-            if ((s16)affineIndex < 0)
-            {
-                gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
-                EntityDelete(entity);
-                return;
-            }
-
-            entity->drawFunc = Sprite_DrawEntity;
-            entity->affineIndex = affineIndex;
-            entity->affine = 1;
-            owner = entity->ext.redSoul.owner;
-            entity->posX.part16.integer = owner->posX.part16.integer;
-            entity->posY.part16.integer = (u16) owner->posY.part16.integer + 0xFFE6;
-            entity->scrollWithBg = 1;
-            entity->ext.skillBoomerang.spin = 0;
-            entity->spriteLayer = 0xD;
-            entity->state += 1;
-            if (owner->flipX)
-            {
-                entity->velX.whole = -Q16(3.25);
-                entity->accelX.whole = 0x1000;
-                entity->ext.skillBoomerang.spinDir = -1;
-            }
-            else
-            {
-                entity->velX.whole = Q16(3.25);
-                entity->accelX.whole = -0x1000;
-                entity->ext.skillBoomerang.spinDir = 1;
-            }
-
-            Hit_Enable(entity, 5, NULL, 0);
-            HitBox_SetAttackRaw(entity, HITBOX(-10, -10, 20, 20));
-            entity->hit.flags |= HIT_NO_DAMAGE;
-            PlaySong(0xE3);
-            gEwramData->playerState.nbrActiveRedSoulEntities += 1;
-
-            for (i = 1; i < 3; i++)
-            {
-                child = RedSoul_CreateEntity(entity, SkillAxeArmorTrailUpdate);
-                if (child != NULL)
-                {
-                    child->posX.whole = entity->posX.whole;
-                    child->posY.whole = entity->posY.whole;
-                    child->accelX.whole = 0x800;
-                    child->subState = i * 3;
-                    if (owner->flipX)
-                    {
-                        child->accelX.whole = -child->accelX.whole;
-                    }
-                    child->velX.whole = -child->accelX.whole * child->subState;
-                    child->spriteLayer = entity->spriteLayer + i;
-                }
-            }
-            /* fallthrough */
-        case SKILL_STATE_ACTIVE:
-            entity->posX.whole += entity->velX.whole;
-            if ((entity->accelX.whole < 0) && (entity->velX.whole > -Q16(8)))
-            {
-                entity->velX.whole = entity->velX.whole + entity->accelX.whole;
-            }
-            else if ((entity->accelX.whole > 0) && (entity->velX.whole < Q16(8)))
-            {
-                entity->velX.whole = entity->velX.whole + entity->accelX.whole;
-            }
-
-            ObjAffine_Set(entity->ext.skillBoomerang.spin << 0xB, 0x10000, 0x10000, 0, 0, entity->affineIndex);
-            entity->ext.skillBoomerang.spin += entity->ext.skillBoomerang.spinDir;
-            if (EntityIsOutsideScreen(entity, 4) != 0)
-            {
-                entity->state = SKILL_STATE_END;
-            }
-            entity->roomActive = 1;
-            break;
-
-        case SKILL_STATE_END:
-            if (entity->affineIndex || entity->affine)
-            {
-                ObjAffine_Free(entity->affineIndex);
-            }
+        affineIndex = ObjAffine_Alloc(0);
+        if ((s16)affineIndex < 0)
+        {
             gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
-            gEwramData->playerState.nbrActiveRedSoulEntities -= 1;
             EntityDelete(entity);
-            break;
+            return;
+        }
+
+        entity->drawFunc = Sprite_DrawEntity;
+        entity->affineIndex = affineIndex;
+        entity->affine = 1;
+        owner = entity->ext.redSoul.owner;
+        entity->posX.part16.integer = owner->posX.part16.integer;
+        entity->posY.part16.integer = (u16)owner->posY.part16.integer + 0xFFE6;
+        entity->scrollWithBg = 1;
+        entity->ext.skillBoomerang.spin = 0;
+        entity->spriteLayer = 0xD;
+        entity->state += 1;
+        if (owner->flipX)
+        {
+            entity->velX.whole = -Q16(3.25);
+            entity->accelX.whole = 0x1000;
+            entity->ext.skillBoomerang.spinDir = -1;
+        }
+        else
+        {
+            entity->velX.whole = Q16(3.25);
+            entity->accelX.whole = -0x1000;
+            entity->ext.skillBoomerang.spinDir = 1;
+        }
+
+        Hit_Enable(entity, 5, NULL, 0);
+        HitBox_SetAttackRaw(entity, HITBOX(-10, -10, 20, 20));
+        entity->hit.flags |= HIT_NO_DAMAGE;
+        PlaySong(0xE3);
+        gEwramData->playerState.nbrActiveRedSoulEntities += 1;
+
+        for (i = 1; i < 3; i++)
+        {
+            child = RedSoul_CreateEntity(entity, SkillAxeArmorTrailUpdate);
+            if (child != NULL)
+            {
+                child->posX.whole = entity->posX.whole;
+                child->posY.whole = entity->posY.whole;
+                child->accelX.whole = 0x800;
+                child->subState = i * 3;
+                if (owner->flipX)
+                {
+                    child->accelX.whole = -child->accelX.whole;
+                }
+                child->velX.whole = -child->accelX.whole * child->subState;
+                child->spriteLayer = entity->spriteLayer + i;
+            }
+        }
+        /* fallthrough */
+    case SKILL_STATE_ACTIVE:
+        entity->posX.whole += entity->velX.whole;
+        if ((entity->accelX.whole < 0) && (entity->velX.whole > -Q16(8)))
+        {
+            entity->velX.whole = entity->velX.whole + entity->accelX.whole;
+        }
+        else if ((entity->accelX.whole > 0) && (entity->velX.whole < Q16(8)))
+        {
+            entity->velX.whole = entity->velX.whole + entity->accelX.whole;
+        }
+
+        ObjAffine_Set(entity->ext.skillBoomerang.spin << 0xB, 0x10000, 0x10000, 0, 0, entity->affineIndex);
+        entity->ext.skillBoomerang.spin += entity->ext.skillBoomerang.spinDir;
+        if (EntityIsOutsideScreen(entity, 4) != 0)
+        {
+            entity->state = SKILL_STATE_END;
+        }
+        entity->roomActive = 1;
+        break;
+
+    case SKILL_STATE_END:
+        if (entity->affineIndex || entity->affine)
+        {
+            ObjAffine_Free(entity->affineIndex);
+        }
+        gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
+        gEwramData->playerState.nbrActiveRedSoulEntities -= 1;
+        EntityDelete(entity);
+        break;
     }
 }
 
@@ -2808,111 +2805,102 @@ void HomingSoulProjectile_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case HOMING_SOUL_STATE_INIT:
-            /* Keep the table base distinct from its selected entry. */
-            graphicsTable = sSkillGraphicsSets;
-            graphicsEntry = &graphicsTable[4];
-            Skill_AttachGraphics(entity, 0, graphicsEntry->graphics, graphicsEntry->palette, graphicsEntry->spriteSheet);
-            Anim_StartIndexed(entity, entity->ext.redSoul.param, 0U, 1U);
-            affineSlot = ObjAffine_Alloc(0);
-            if ((s16)affineSlot < 0)
+    case HOMING_SOUL_STATE_INIT:
+        /* Keep the table base distinct from its selected entry. */
+        graphicsTable = sSkillGraphicsSets;
+        graphicsEntry = &graphicsTable[4];
+        Skill_AttachGraphics(entity, 0, graphicsEntry->graphics, graphicsEntry->palette, graphicsEntry->spriteSheet);
+        Anim_StartIndexed(entity, entity->ext.redSoul.param, 0U, 1U);
+        affineSlot = ObjAffine_Alloc(0);
+        if ((s16)affineSlot < 0)
+        {
+            gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = 0;
+            EntityDelete(entity);
+            return;
+        }
+        entity->drawFunc = Sprite_DrawEntity;
+        entity->affineIndex = affineSlot;
+        entity->affine = 1;
+        owner = entity->ext.redSoul.owner;
+        entity->posX.part16.integer = owner->posX.part16.integer;
+        entity->posY.part16.integer = owner->posY.part16.integer - 0x10;
+        entity->scrollWithBg = 1;
+        entity->ext.skillHoming.unused = 0;
+        entity->spriteLayer = 0xD;
+        Hit_SetTimerOverride(1, 0x1E);
+        Hit_Enable(entity, 5, HomingSoulProjectile_OnPlayerContact, 0);
+        HitBox_SetAttackRaw(entity, HITBOX(-10, -10, 20, 20));
+        collisionFlags = entity->hit.flags;
+        entity->hit.flags = collisionFlags | 4;
+        gEwramData->playerState.nbrActiveRedSoulEntities += 1;
+        entity->state += 1;
+        nearestDistanceSquared = -1;
+        nearestTarget = NULL;
+        selectedTarget = gEwramData->playerState.selectedTarget;
+        if (selectedTarget == NULL)
+        {
+            for (targetIndex = 0; targetIndex < 4; targetIndex++)
             {
-                gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = 0;
-                EntityDelete(entity);
-                return;
-            }
-            entity->drawFunc = Sprite_DrawEntity;
-            entity->affineIndex = affineSlot;
-            entity->affine = 1;
-            owner = entity->ext.redSoul.owner;
-            entity->posX.part16.integer = owner->posX.part16.integer;
-            entity->posY.part16.integer = owner->posY.part16.integer - 0x10;
-            entity->scrollWithBg = 1;
-            entity->ext.skillHoming.unused = 0;
-            entity->spriteLayer = 0xD;
-            Hit_SetTimerOverride(1, 0x1E);
-            Hit_Enable(entity, 5, HomingSoulProjectile_OnPlayerContact, 0);
-            HitBox_SetAttackRaw(entity, HITBOX(-10, -10, 20, 20));
-            collisionFlags = entity->hit.flags;
-            entity->hit.flags = collisionFlags | 4;
-            gEwramData->playerState.nbrActiveRedSoulEntities += 1;
-            entity->state += 1;
-            nearestDistanceSquared = -1;
-            nearestTarget = NULL;
-            selectedTarget = gEwramData->playerState.selectedTarget;
-            if (selectedTarget == NULL)
-            {
-                for (targetIndex = 0; targetIndex < 4; targetIndex++)
+                if (gEwramData->playerState.trackedEntities[targetIndex] != NULL)
                 {
-                    if (gEwramData->playerState.trackedEntities[targetIndex] != NULL)
+                    candidateDx = (s16)gEwramData->playerState.trackedEntities[targetIndex]->posX.part16.integer - (s16)entity->posX.part16.integer;
+                    candidateDy = gEwramData->playerState.trackedEntities[targetIndex]->posY.part16.integer - entity->posY.part16.integer;
+                    distanceSquared = (candidateDx * candidateDx) + (candidateDy * candidateDy);
+                    if (nearestDistanceSquared > distanceSquared)
                     {
-                        candidateDx = (s16) gEwramData->playerState.trackedEntities[targetIndex]->posX.part16.integer - (s16) entity->posX.part16.integer;
-                        candidateDy = gEwramData->playerState.trackedEntities[targetIndex]->posY.part16.integer - entity->posY.part16.integer;
-                        distanceSquared = (candidateDx * candidateDx) + (candidateDy * candidateDy);
-                        if (nearestDistanceSquared > distanceSquared)
-                        {
-                            nearestDistanceSquared = distanceSquared;
-                            nearestTarget = gEwramData->playerState.trackedEntities[targetIndex];
-                        }
+                        nearestDistanceSquared = distanceSquared;
+                        nearestTarget = gEwramData->playerState.trackedEntities[targetIndex];
                     }
                 }
-                selectedTarget = nearestTarget;
             }
-            entity->ext.skillHoming.target = selectedTarget;
-            target = entity->ext.skillHoming.target;
-            if (target != NULL)
-            {
-                initialTargetX = target->posX.whole;
-                initialTargetY = target->posY.whole;
+            selectedTarget = nearestTarget;
+        }
+        entity->ext.skillHoming.target = selectedTarget;
+        target = entity->ext.skillHoming.target;
+        if (target != NULL)
+        {
+            initialTargetX = target->posX.whole;
+            initialTargetY = target->posY.whole;
 
-                /* initialComponent holds origin X first, then delta Y. */
-                initialDx = ProjectileIntegerDelta(initialTargetX, (s16) (initialComponent = entity->posX.part16.integer));
-                initialComponent = ProjectileIntegerDelta(initialTargetY, (s16) entity->posY.part16.integer);
-                HOMING_SOUL_HEADING(entity) = ArcTan2(initialDx, initialComponent) + 0x8000;
-            }
-            else if (Entity_IsNotFlippedX(gEwramData->playerState.player) == 1)
+            /* initialComponent holds origin X first, then delta Y. */
+            initialDx = ProjectileIntegerDelta(initialTargetX, (s16)(initialComponent = entity->posX.part16.integer));
+            initialComponent = ProjectileIntegerDelta(initialTargetY, (s16)entity->posY.part16.integer);
+            HOMING_SOUL_HEADING(entity) = ArcTan2(initialDx, initialComponent) + 0x8000;
+        }
+        else if (Entity_IsNotFlippedX(gEwramData->playerState.player) == 1)
+        {
+            HOMING_SOUL_HEADING(entity) = 0x8000;
+        }
+        /* fallthrough */
+    case HOMING_SOUL_STATE_HOME:
+        target = entity->ext.skillHoming.target;
+        if ((target != NULL) && ((s16)target->hp > 0))
+        {
+            targetX = target->posX.whole;
+            targetY = target->posY.whole;
+        }
+        else
+        {
+            player = gEwramData->playerState.player;
+            if (Entity_IsNotFlippedX(player) == 1)
             {
-                HOMING_SOUL_HEADING(entity) = 0x8000;
-            }
-            /* fallthrough */
-        case HOMING_SOUL_STATE_HOME:
-            target = entity->ext.skillHoming.target;
-            if ((target != NULL) && ((s16) target->hp > 0))
-            {
-                targetX = target->posX.whole;
-                targetY = target->posY.whole;
+                targetX = player->posX.whole + 0xC00000;
             }
             else
             {
-                player = gEwramData->playerState.player;
-                if (Entity_IsNotFlippedX(player) == 1)
-                {
-                    targetX = player->posX.whole + 0xC00000;
-                }
-                else
-                {
-                    targetX = player->posX.whole - 0xC00000;
-                }
-                targetY = gEwramData->playerState.player->posY.whole;
+                targetX = player->posX.whole - 0xC00000;
             }
-            angle = HOMING_SOUL_HEADING(entity);
+            targetY = gEwramData->playerState.player->posY.whole;
+        }
+        angle = HOMING_SOUL_HEADING(entity);
 
-            /* As above, reuse the component temporary for the Y result. */
-            steeringDx = ProjectileIntegerDelta(targetX, (s16) (steeringComponent = entity->posX.part16.integer));
-            steeringComponent = ProjectileIntegerDelta(targetY, (s16) entity->posY.part16.integer);
-            angleDelta = ArcTan2(steeringDx, steeringComponent) - angle;
-            if (angleDelta > 0)
-            {
-                if (angleDelta < ANGLE_180)
-                {
-                    angle += 0x400;
-                }
-                else
-                {
-                    angle -= 0x400;
-                }
-            }
-            else if (angleDelta < -ANGLE_180)
+        /* As above, reuse the component temporary for the Y result. */
+        steeringDx = ProjectileIntegerDelta(targetX, (s16)(steeringComponent = entity->posX.part16.integer));
+        steeringComponent = ProjectileIntegerDelta(targetY, (s16)entity->posY.part16.integer);
+        angleDelta = ArcTan2(steeringDx, steeringComponent) - angle;
+        if (angleDelta > 0)
+        {
+            if (angleDelta < ANGLE_180)
             {
                 angle += 0x400;
             }
@@ -2920,26 +2908,35 @@ void HomingSoulProjectile_Update(struct EwramData_EntityData *entity)
             {
                 angle -= 0x400;
             }
-            HOMING_SOUL_HEADING(entity) = angle & 0xFFFF;
-            HOMING_SOUL_SPEED(entity) += 0x2000;
-            if (HOMING_SOUL_SPEED(entity) > 0x60000)
-            {
-                HOMING_SOUL_SPEED(entity) = 0x60000;
-            }
-            if (entity->timer++ > 0x78)
-            {
-                entity->state = HOMING_SOUL_STATE_UNUSED;
-            }
+        }
+        else if (angleDelta < -ANGLE_180)
+        {
+            angle += 0x400;
+        }
+        else
+        {
+            angle -= 0x400;
+        }
+        HOMING_SOUL_HEADING(entity) = angle & 0xFFFF;
+        HOMING_SOUL_SPEED(entity) += 0x2000;
+        if (HOMING_SOUL_SPEED(entity) > 0x60000)
+        {
+            HOMING_SOUL_SPEED(entity) = 0x60000;
+        }
+        if (entity->timer++ > 0x78)
+        {
+            entity->state = HOMING_SOUL_STATE_UNUSED;
+        }
 
-        case HOMING_SOUL_STATE_UNUSED:
-            break;
+    case HOMING_SOUL_STATE_UNUSED:
+        break;
 
-        case HOMING_SOUL_STATE_END:
-            ObjAffine_Free(entity->affineIndex);
-            gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
-            gEwramData->playerState.nbrActiveRedSoulEntities -= 1;
-            EntityDelete(entity);
-            return;
+    case HOMING_SOUL_STATE_END:
+        ObjAffine_Free(entity->affineIndex);
+        gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
+        gEwramData->playerState.nbrActiveRedSoulEntities -= 1;
+        EntityDelete(entity);
+        return;
     }
 
     moveX = FixedMulFast(Cos(HOMING_SOUL_HEADING(entity)), HOMING_SOUL_SPEED(entity));
@@ -2960,6 +2957,13 @@ void HomingSoulProjectile_Update(struct EwramData_EntityData *entity)
     return;
 }
 
+/* Steps of SkillChronomageUse. */
+enum {
+    PLAYER_CORE_CHRONOMAGE_START = 0,
+    PLAYER_CORE_CHRONOMAGE_GROW = 1,
+    PLAYER_CORE_CHRONOMAGE_SHRINK = 2,
+};
+
 /**
  * @brief 24950 | To document
  * 
@@ -2977,102 +2981,102 @@ void SkillChronomageUse(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
-            affineIndex = ObjAffine_Alloc(0);
-            if ((s16)affineIndex < 0)
-            {
-                gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
-                EntityDelete(entity);
-                return;
-            }
+    case PLAYER_CORE_CHRONOMAGE_START:
+        affineIndex = ObjAffine_Alloc(0);
+        if ((s16)affineIndex < 0)
+        {
+            gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
+            EntityDelete(entity);
+            return;
+        }
 
-            infos = sSkillGraphicsSets;
-            info = &infos[1];
-            Skill_AttachGraphics(entity, 0, info->graphics, info->palette, info->spriteSheet);
-            Anim_StartIndexed(entity, 0U, 0U, 0U);
-            entity->drawFunc = Soul_DrawWithPaletteInvert;
-            entity->spriteLayer = 0xD;
-            entity->affineIndex = affineIndex;
-            entity->affine = 1;
-            entity->scrollWithBg = 1;
+        infos = sSkillGraphicsSets;
+        info = &infos[1];
+        Skill_AttachGraphics(entity, 0, info->graphics, info->palette, info->spriteSheet);
+        Anim_StartIndexed(entity, 0U, 0U, 0U);
+        entity->drawFunc = Soul_DrawWithPaletteInvert;
+        entity->spriteLayer = 0xD;
+        entity->affineIndex = affineIndex;
+        entity->affine = 1;
+        entity->scrollWithBg = 1;
 
-            gEwramData->gameState.timeStopTimer = entity->ext.redSoul.param;
-            gEwramData->playerState.nbrActiveRedSoulEntities += 1;
-            PlaySong(MUSIC_PLAYER_STOP(0));
-            PlaySong(0x19D);
-            PlaySong(0xEC);
-            entity->state += 1;
-            /* fallthorugh */
-        case 1:
-            entity->posX.whole = owner->posX.whole;
-            entity->posY.part16.integer = owner->posY.part16.integer - 0x30;
-            entity->ext.skillChronomage.scale += 0x1000;
-            entity->ext.skillChronomage.ramp += 0x2000;
-            if (entity->ext.skillChronomage.scale > 0x10000)
-            {
-                entity->ext.skillChronomage.scale = 0x10000;
-            }
-            if (entity->ext.skillChronomage.ramp > 0x10000)
-            {
-                entity->ext.skillChronomage.ramp = 0x10000;
-            }
-            entity->ext.skillChronomage.invert = entity->ext.skillChronomage.scale;
+        gEwramData->gameState.timeStopTimer = entity->ext.redSoul.param;
+        gEwramData->playerState.nbrActiveRedSoulEntities += 1;
+        PlaySong(MUSIC_PLAYER_STOP(0));
+        PlaySong(0x19D);
+        PlaySong(0xEC);
+        entity->state += 1;
+        /* fallthorugh */
+    case PLAYER_CORE_CHRONOMAGE_GROW:
+        entity->posX.whole = owner->posX.whole;
+        entity->posY.part16.integer = owner->posY.part16.integer - 0x30;
+        entity->ext.skillChronomage.scale += 0x1000;
+        entity->ext.skillChronomage.ramp += 0x2000;
+        if (entity->ext.skillChronomage.scale > 0x10000)
+        {
+            entity->ext.skillChronomage.scale = 0x10000;
+        }
+        if (entity->ext.skillChronomage.ramp > 0x10000)
+        {
+            entity->ext.skillChronomage.ramp = 0x10000;
+        }
+        entity->ext.skillChronomage.invert = entity->ext.skillChronomage.scale;
 
-            if (gEwramData->gameState.timeStopTimer != 0)
+        if (gEwramData->gameState.timeStopTimer != 0)
+        {
+            if (!(gEwramData->gameState.timeStopTimer & 0xF))
             {
-                if (!(gEwramData->gameState.timeStopTimer & 0xF))
-                {
-                    Sound_PlayTrackedIfAbsent(0x16E);
-                }
-                gEwramData->gameState.timeStopTimer -= 1;
-                break;
+                Sound_PlayTrackedIfAbsent(0x16E);
             }
-
-            if (!(gEwramData->gameState.stateFlags & STATE_MUSIC_COMMAND_SENT))
-            {
-                PlaySong(MUSIC_PLAYER_RESUME(0));
-            }
-            Sound_ResumeAndReplayTracked();
-
-            if (gEwramData->musicOverrideSong != 0)
-            {
-                PlaySong(gEwramData->musicOverrideSong);
-            }
-
-            if (gEwramData->specialRoomSong != 0)
-            {
-                PlaySong(gEwramData->specialRoomSong);
-            }
-            Sound_StopTracked(0x16E);
-
-            entity->state += 1;
-            entity->timer = 0x20;
-            /* fallthrough */
-        case 2:
-            entity->ext.skillChronomage.scale -= 0x1000;
-            entity->ext.skillChronomage.ramp -= 0x800;
-            if (entity->ext.skillChronomage.scale < 0)
-            {
-                entity->ext.skillChronomage.scale = 0;
-            }
-            if (entity->ext.skillChronomage.ramp < 0)
-            {
-                entity->ext.skillChronomage.ramp = 0;
-            }
-
-            if (entity->timer == 0)
-            {
-                gEwramData->paletteInvert = 1;
-                ObjAffine_Free(entity->affineIndex);
-                gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
-                gEwramData->playerState.nbrActiveRedSoulEntities -= 1;
-                EntityDelete(entity);
-                return;
-            }
-
-            entity->timer -= 1;
-            entity->ext.skillChronomage.invert = entity->timer << 0xB;
+            gEwramData->gameState.timeStopTimer -= 1;
             break;
+        }
+
+        if (!(gEwramData->gameState.stateFlags & STATE_MUSIC_COMMAND_SENT))
+        {
+            PlaySong(MUSIC_PLAYER_RESUME(0));
+        }
+        Sound_ResumeAndReplayTracked();
+
+        if (gEwramData->musicOverrideSong != 0)
+        {
+            PlaySong(gEwramData->musicOverrideSong);
+        }
+
+        if (gEwramData->specialRoomSong != 0)
+        {
+            PlaySong(gEwramData->specialRoomSong);
+        }
+        Sound_StopTracked(0x16E);
+
+        entity->state += 1;
+        entity->timer = 0x20;
+        /* fallthrough */
+    case PLAYER_CORE_CHRONOMAGE_SHRINK:
+        entity->ext.skillChronomage.scale -= 0x1000;
+        entity->ext.skillChronomage.ramp -= 0x800;
+        if (entity->ext.skillChronomage.scale < 0)
+        {
+            entity->ext.skillChronomage.scale = 0;
+        }
+        if (entity->ext.skillChronomage.ramp < 0)
+        {
+            entity->ext.skillChronomage.ramp = 0;
+        }
+
+        if (entity->timer == 0)
+        {
+            gEwramData->paletteInvert = 1;
+            ObjAffine_Free(entity->affineIndex);
+            gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
+            gEwramData->playerState.nbrActiveRedSoulEntities -= 1;
+            EntityDelete(entity);
+            return;
+        }
+
+        entity->timer -= 1;
+        entity->ext.skillChronomage.invert = entity->timer << 0xB;
+        break;
     }
 
     gEwramData->paletteInvert = entity->ext.skillChronomage.invert;
@@ -3099,14 +3103,14 @@ s32 Sprite_GetFirstBoxCenter(struct EwramData_EntityData *entity, u32 *outX, u32
         {
             x = -x;
         }
-        x += (s16) entity->posX.part16.integer;
+        x += (s16)entity->posX.part16.integer;
 
         y = boxes->y + (boxes->height >> 1);
         if (entity->flipY)
         {
             y = -y;
         }
-        y += (s16) entity->posY.part16.integer;
+        y += (s16)entity->posY.part16.integer;
 
         *outX = x << 0x10;
         *outY = y << 0x10;
@@ -3137,66 +3141,66 @@ void SkillValkyrieUse(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case SKILL_STATE_INIT:
-            infos = sSkillGraphicsSets;
-            info = &infos[2];
-            Skill_AttachGraphics(entity, 0, info->graphics, info->palette, info->spriteSheet);
-            Anim_StartIndexed(entity, 0, 0, 0);
-            entity->drawFunc = Sprite_DrawEntity;
-            entity->spriteLayer = 0xD;
-            entity->scrollWithBg = 1;
+    case SKILL_STATE_INIT:
+        infos = sSkillGraphicsSets;
+        info = &infos[2];
+        Skill_AttachGraphics(entity, 0, info->graphics, info->palette, info->spriteSheet);
+        Anim_StartIndexed(entity, 0, 0, 0);
+        entity->drawFunc = Sprite_DrawEntity;
+        entity->spriteLayer = 0xD;
+        entity->scrollWithBg = 1;
 
-            Entity_PlaceRelativeToWide(entity, anchor, 0x14, -0x10);
-            Hit_SetTimerOverride(1, 0x3C);
-            gEwramData->playerState.nbrActiveRedSoulEntities += 1;
-            Hit_Enable(entity, 5, NULL, 0);
-            entity->hit.flags |= HIT_NO_DAMAGE;
-            entity->hit.flags &= ~HIT_NO_ATTACK;
-            PlaySong(0x1AF);
-            entity->state += 1;
-            /* fallthrough */
-        case SKILL_STATE_ACTIVE:
-            entity->timer += 1;
-            if (entity->timer > 0x13)
+        Entity_PlaceRelativeToWide(entity, anchor, 0x14, -0x10);
+        Hit_SetTimerOverride(1, 0x3C);
+        gEwramData->playerState.nbrActiveRedSoulEntities += 1;
+        Hit_Enable(entity, 5, NULL, 0);
+        entity->hit.flags |= HIT_NO_DAMAGE;
+        entity->hit.flags &= ~HIT_NO_ATTACK;
+        PlaySong(0x1AF);
+        entity->state += 1;
+        /* fallthrough */
+    case SKILL_STATE_ACTIVE:
+        entity->timer += 1;
+        if (entity->timer > 0x13)
+        {
+            if ((entity->timer & 3) == 0)
             {
-                if ((entity->timer & 3) == 0)
+                offsetX = (entity->timer * 0xC000) + 0x200000;
+                offsetY = 0x380000 - (entity->timer * 0x1F000);
+                if (entity->flipX)
                 {
-                    offsetX = (entity->timer * 0xC000) + 0x200000;
-                    offsetY = 0x380000 - (entity->timer * 0x1F000);
-                    if (entity->flipX)
-                    {
-                        offsetX = -offsetX;
-                    }
-                    baseX = entity->posX.whole + offsetX;
-                    baseY = entity->posY.whole + offsetY;
-                    x = baseX + (((RandomNumberGenerator() & 0x1F) - 0x10) << 0x10);
-                    y = baseY + (((RandomNumberGenerator() & 0x1F) - 0x10) << 0x10);
-                    Effect_CreateFromTable(x, y, 0, ((RandomNumberGenerator() & 0x1F) * 0x10) - 0x2000, 0, 6);
+                    offsetX = -offsetX;
                 }
-
-                if (Entity_IsInRect(entity, -64, -8, 368, 176) != 0)
-                {
-                    entity->hidden = 0;
-                }
-                else
-                {
-                    entity->hidden = 1;
-                }
+                baseX = entity->posX.whole + offsetX;
+                baseY = entity->posY.whole + offsetY;
+                x = baseX + (((RandomNumberGenerator() & 0x1F) - 0x10) << 0x10);
+                y = baseY + (((RandomNumberGenerator() & 0x1F) - 0x10) << 0x10);
+                Effect_CreateFromTable(x, y, 0, ((RandomNumberGenerator() & 0x1F) * 0x10) - 0x2000, 0, 6);
             }
-            break;
 
-        case SKILL_STATE_END:
-            if (entity->timer != 0)
+            if (Entity_IsInRect(entity, -64, -8, 368, 176) != 0)
             {
-                entity->timer -= 1;
+                entity->hidden = 0;
             }
             else
             {
-                gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = 0;
-                gEwramData->playerState.nbrActiveRedSoulEntities -= 1;
-                entity->deleteRequested = 1;
+                entity->hidden = 1;
             }
-            break;
+        }
+        break;
+
+    case SKILL_STATE_END:
+        if (entity->timer != 0)
+        {
+            entity->timer -= 1;
+        }
+        else
+        {
+            gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = 0;
+            gEwramData->playerState.nbrActiveRedSoulEntities -= 1;
+            entity->deleteRequested = 1;
+        }
+        break;
     }
     entity->roomActive = 1;
     if ((Anim_Update(entity) == 3) && (entity->state != SKILL_STATE_END))
@@ -3217,6 +3221,13 @@ void SkillValkyrieUse(struct EwramData_EntityData *entity)
         entity->hit.flags |= HIT_NO_ATTACK;
     }
 }
+
+/* Steps of SkillKillerDollUse. */
+enum {
+    PLAYER_CORE_KILLER_DOLL_STATE_THROW = 0,
+    PLAYER_CORE_KILLER_DOLL_STATE_FLY = 1,
+    PLAYER_CORE_KILLER_DOLL_STATE_FINISH = 2,
+};
 
 /**
  * @brief 24F38 | To document
@@ -3241,114 +3252,114 @@ void SkillKillerDollUse(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
-            infos = sSkillGraphicsSets;
-            info = &infos[6];
-            Skill_AttachGraphics(entity, 0, info->graphics, info->palette, info->spriteSheet);
-            Anim_StartIndexed(entity, RandomNumberGenerator() & 1, 0U, 1U);
-            entity->drawFunc = Sprite_DrawEntity;
-            entity->spriteLayer = 0xD;
-            entity->scrollWithBg = 1;
+    case PLAYER_CORE_KILLER_DOLL_STATE_THROW:
+        infos = sSkillGraphicsSets;
+        info = &infos[6];
+        Skill_AttachGraphics(entity, 0, info->graphics, info->palette, info->spriteSheet);
+        Anim_StartIndexed(entity, RandomNumberGenerator() & 1, 0U, 1U);
+        entity->drawFunc = Sprite_DrawEntity;
+        entity->spriteLayer = 0xD;
+        entity->scrollWithBg = 1;
 
-            PlaySong(0xE5);
-            gEwramData->playerState.nbrActiveRedSoulEntities += 1;
-            gEwramData->playerState.enemyTarget = entity;
-            Entity_PlaceRelativeToWide(entity, anchor, 8, -0x10);
-            entity->velX.whole = Q16(1.5);
-            if (entity->flipX)
+        PlaySong(0xE5);
+        gEwramData->playerState.nbrActiveRedSoulEntities += 1;
+        gEwramData->playerState.enemyTarget = entity;
+        Entity_PlaceRelativeToWide(entity, anchor, 8, -0x10);
+        entity->velX.whole = Q16(1.5);
+        if (entity->flipX)
+        {
+            entity->velX.whole = -entity->velX.whole;
+        }
+
+        entity->velY.whole = -Q16(2.5);
+        entity->timer = 0xB4;
+        entity->state += 1;
+        /* fallthrough */
+    case PLAYER_CORE_KILLER_DOLL_STATE_FLY:
+        entity->posX.whole += entity->velX.whole;
+        entity->posY.whole += entity->velY.whole;
+        roomX = GetEntityRoomXPositionInteger(entity);
+        roomY = GetEntityRoomYPositionInteger(entity);
+        entity->velY.whole = entity->velY.whole + 0x2000;
+        if (entity->velY.whole > Q16(8))
+        {
+            entity->velY.whole = Q16(8);
+        }
+
+        if (entity->velY.whole >= 0)
+        {
+            pushUp = Collision_GetPushUp(roomX, roomY + 1);
+            if (pushUp != 0)
             {
-                entity->velX.whole = -entity->velX.whole;
+                entity->posY.part16.integer += pushUp + 2;
+                entity->velY.whole = 0;
+                friction = 0x4000;
+            }
+        }
+        else
+        {
+            pushDown = Collision_GetPushDown(roomX, roomY - 0x20);
+            if (pushDown != 0)
+            {
+                entity->posY.part16.integer += pushDown;
+                entity->velY.whole = 0;
+            }
+        }
+
+        if (entity->velX.whole > 0)
+        {
+            push = Collision_GetPushLeft(roomX + 8, roomY - 0x10);
+            entity->velX.whole -= friction;
+            if (entity->velX.whole <= 0)
+            {
+                entity->velX.whole = 0;
             }
 
-            entity->velY.whole = -Q16(2.5);
-            entity->timer = 0xB4;
+            if (push != 0)
+            {
+                entity->posX.part16.integer = newX = push + entity->posX.part16.integer;
+                entity->velX.whole = -(entity->velX.whole >> 1);
+            }
+        }
+        else if (entity->velX.whole < 0)
+        {
+            push = Collision_GetPushRight(roomX - 8, roomY - 0x10);
+            entity->velX.whole += friction;
+            if (entity->velX.whole >= 0)
+            {
+                entity->velX.whole = 0;
+            }
+
+            if (push != 0)
+            {
+                entity->posX.part16.integer = newX = push + entity->posX.part16.integer;
+                entity->velX.whole = -(entity->velX.whole >> 1);
+            }
+        }
+
+        if (entity->timer == 0)
+        {
+            entity->drawSkip = 1;
+            entity->timer = 0x1E;
             entity->state += 1;
-            /* fallthrough */
-        case 1:
-            entity->posX.whole += entity->velX.whole;
-            entity->posY.whole += entity->velY.whole;
-            roomX = GetEntityRoomXPositionInteger(entity);
-            roomY = GetEntityRoomYPositionInteger(entity);
-            entity->velY.whole = entity->velY.whole + 0x2000;
-            if (entity->velY.whole > Q16(8))
-            {
-                entity->velY.whole = Q16(8);
-            }
-
-            if (entity->velY.whole >= 0)
-            {
-                pushUp = Collision_GetPushUp(roomX, roomY + 1);
-                if (pushUp != 0)
-                {
-                    entity->posY.part16.integer += pushUp + 2;
-                    entity->velY.whole = 0;
-                    friction = 0x4000;
-                }
-            }
-            else
-            {
-                pushDown = Collision_GetPushDown(roomX, roomY - 0x20);
-                if (pushDown != 0)
-                {
-                    entity->posY.part16.integer += pushDown;
-                    entity->velY.whole = 0;
-                }
-            }
-
-            if (entity->velX.whole > 0)
-            {
-                push = Collision_GetPushLeft(roomX + 8, roomY - 0x10);
-                entity->velX.whole -= friction;
-                if (entity->velX.whole <= 0)
-                {
-                    entity->velX.whole = 0;
-                }
-
-                if (push != 0)
-                {
-                    entity->posX.part16.integer = newX = push + entity->posX.part16.integer;
-                    entity->velX.whole = -(entity->velX.whole >> 1);
-                }
-            }
-            else if (entity->velX.whole < 0)
-            {
-                push = Collision_GetPushRight(roomX - 8, roomY - 0x10);
-                entity->velX.whole += friction;
-                if (entity->velX.whole >= 0)
-                {
-                    entity->velX.whole = 0;
-                }
-
-                if (push != 0)
-                {
-                    entity->posX.part16.integer = newX = push + entity->posX.part16.integer;
-                    entity->velX.whole = -(entity->velX.whole >> 1);
-                }
-            }
-
-            if (entity->timer == 0)
-            {
-                entity->drawSkip = 1;
-                entity->timer = 0x1E;
-                entity->state += 1;
-            }
-            else
-            {
-                entity->timer -= 1;
-                break;
-            }
-            /* fallthrough */
-        case 2:
-            if (entity->timer == 0)
-            {
-                gEwramData->playerState.enemyTarget = gEwramData->playerState.player;
-                gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
-                gEwramData->playerState.nbrActiveRedSoulEntities -= 1;
-                EntityDelete(entity);
-                return;
-            }
+        }
+        else
+        {
             entity->timer -= 1;
             break;
+        }
+        /* fallthrough */
+    case PLAYER_CORE_KILLER_DOLL_STATE_FINISH:
+        if (entity->timer == 0)
+        {
+            gEwramData->playerState.enemyTarget = gEwramData->playerState.player;
+            gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = NULL;
+            gEwramData->playerState.nbrActiveRedSoulEntities -= 1;
+            EntityDelete(entity);
+            return;
+        }
+        entity->timer -= 1;
+        break;
     }
 
     if ((EntityIsOutsideScreen(entity, 2) != 0) || !(entity->roomActive))
@@ -3365,6 +3376,13 @@ void SkillKillerDollUse(struct EwramData_EntityData *entity)
     }
 }
 
+/* Steps of SkillNemesisUse. */
+enum {
+    PLAYER_CORE_NEMESIS_STATE_CAST = 0,
+    PLAYER_CORE_NEMESIS_STATE_ACTIVE = 1,
+    PLAYER_CORE_NEMESIS_STATE_FINISH = 2,
+};
+
 /**
  * @brief 251F0 | To document
  * 
@@ -3380,44 +3398,44 @@ void SkillNemesisUse(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
-            infos = sSkillGraphicsSets;
-            info = &infos[21];
-            Skill_AttachGraphics(entity, 0, info->graphics, info->palette, info->spriteSheet);
-            Anim_StartIndexed(entity, 2U, 0U, 1U);
-            entity->drawFunc = Sprite_DrawEntity;
-            entity->spriteLayer = 0xF;
-            entity->scrollWithBg = 1;
+    case PLAYER_CORE_NEMESIS_STATE_CAST:
+        infos = sSkillGraphicsSets;
+        info = &infos[21];
+        Skill_AttachGraphics(entity, 0, info->graphics, info->palette, info->spriteSheet);
+        Anim_StartIndexed(entity, 2U, 0U, 1U);
+        entity->drawFunc = Sprite_DrawEntity;
+        entity->spriteLayer = 0xF;
+        entity->scrollWithBg = 1;
 
-            gEwramData->playerState.nbrActiveRedSoulEntities += 1;
-            PlaySong(0x97);
-            gEwramData->playerState.enemyTarget = 0;
-            entity->ext.skillNemesis.timer = 0x12C;
-            entity->state += 1;
-            /* fallthrough */
-        case 1:
-            if (entity->ext.skillNemesis.timer != 0)
-            {
-                entity->ext.skillNemesis.timer -= 1;
-                break;
-            }
-
-            entity->drawSkip = 1;
-            entity->timer = 0x1E;
-            entity->state += 1;
-            /* fallthrough */
-        case 2:
-            if (entity->timer == 0)
-            {
-                gEwramData->playerState.enemyTarget = gEwramData->playerState.player;
-                gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = 0;
-                gEwramData->playerState.nbrActiveRedSoulEntities -= 1;
-                EntityDelete(entity);
-                return;
-            }
-
-            entity->timer -= 1;
+        gEwramData->playerState.nbrActiveRedSoulEntities += 1;
+        PlaySong(0x97);
+        gEwramData->playerState.enemyTarget = 0;
+        entity->ext.skillNemesis.timer = 0x12C;
+        entity->state += 1;
+        /* fallthrough */
+    case PLAYER_CORE_NEMESIS_STATE_ACTIVE:
+        if (entity->ext.skillNemesis.timer != 0)
+        {
+            entity->ext.skillNemesis.timer -= 1;
             break;
+        }
+
+        entity->drawSkip = 1;
+        entity->timer = 0x1E;
+        entity->state += 1;
+        /* fallthrough */
+    case PLAYER_CORE_NEMESIS_STATE_FINISH:
+        if (entity->timer == 0)
+        {
+            gEwramData->playerState.enemyTarget = gEwramData->playerState.player;
+            gEwramData->playerState.activeRedSoulEntities[entity->ext.redSoul.slot] = 0;
+            gEwramData->playerState.nbrActiveRedSoulEntities -= 1;
+            EntityDelete(entity);
+            return;
+        }
+
+        entity->timer -= 1;
+        break;
     }
 
     if (entity->subState < 0x1E)

@@ -69,13 +69,19 @@ void EnemyGorgonUpdate(struct EwramData_EntityData *entity)
     entity->ext.gorgon.flags = entity->ext.gorgon.flags & ~GORGON_FLAG_FORCED_FRAME;
     if (entity->state != GORGON_STATE_DEATH)
     {
-        if (EntityIsOutsideScreen(entity, 4)) return;
-        if (Entity_IsNearScreen(entity)) Player_TrackEntity(entity);
-        if (entity->state != GORGON_STATE_DEATH) Player_QueueEntity(entity, 1);
+        if (EntityIsOutsideScreen(entity, 4))
+            return;
+        if (Entity_IsNearScreen(entity))
+            Player_TrackEntity(entity);
+        if (entity->state != GORGON_STATE_DEATH)
+            Player_QueueEntity(entity, 1);
     }
-    if (EntityIsOutsideScreen(entity, 4)) entity->hidden = 1;
-    else entity->hidden = 0;
-    if (entity->state != GORGON_STATE_DEATH) Enemy_UpdateHitFlash(entity);
+    if (EntityIsOutsideScreen(entity, 4))
+        entity->hidden = 1;
+    else
+        entity->hidden = 0;
+    if (entity->state != GORGON_STATE_DEATH)
+        Enemy_UpdateHitFlash(entity);
     if (Entity_IsTimeStopped(entity))
     {
         entity->velX.whole = 0;
@@ -87,8 +93,12 @@ void EnemyGorgonUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case GORGON_STATE_WALK: Gorgon_UpdateWalk(entity); break;
-    case GORGON_STATE_ATTACK: Gorgon_UpdateAttack(entity); break;
+    case GORGON_STATE_WALK:
+        Gorgon_UpdateWalk(entity);
+        break;
+    case GORGON_STATE_ATTACK:
+        Gorgon_UpdateAttack(entity);
+        break;
     case GORGON_STATE_DEATH:
         if (entity->stage == 0)
         {
@@ -103,7 +113,8 @@ void EnemyGorgonUpdate(struct EwramData_EntityData *entity)
             RandomNumberGenerator();
             Effect_SpawnRisingParticle(entity->posX.whole + x, entity->posY.whole, entity->spriteLayer - 1, 1);
         }
-        if ((s8)--entity->timer <= 0) entity->deleteRequested = 1;
+        if ((s8)--entity->timer <= 0)
+            entity->deleteRequested = 1;
         Enemy_UpdateFragmentDeath(entity);
         break;
     case GORGON_STATE_ANIM_ONLY:
@@ -121,8 +132,10 @@ void EnemyGorgonUpdate(struct EwramData_EntityData *entity)
         animation.frame = entity->ext.gorgon.forcedFrame;
         Anim_Update(entity);
     }
-    else Anim_Update(entity);
-    if (previous != *frame) Entity_UpdateBoxes(entity);
+    else
+        Anim_Update(entity);
+    if (previous != *frame)
+        Entity_UpdateBoxes(entity);
 
     entity->ext.gorgon.hit = 0;
     Enemy_CheckHitPlayer(entity);
@@ -140,7 +153,8 @@ void EnemyGorgonCreate(struct EwramData_EntityData *entity)
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 9;
-    if (gEwramData->gameState.bestiaryPreview) entity->state = GORGON_STATE_ANIM_ONLY;
+    if (gEwramData->gameState.bestiaryPreview)
+        entity->state = GORGON_STATE_ANIM_ONLY;
     else
     {
         if (Anim_GetMaxBoxCount(entity) > 1)
@@ -157,8 +171,16 @@ void EnemyGorgonCreate(struct EwramData_EntityData *entity)
 static inline s32 TileAhead(struct EwramData_EntityData *entity, struct BgLayerState *background, s32 offset)
 {
     return Tile_Classify((s16)(background->xPos.part16.integer + entity->posX.part16.integer + offset),
-                       (s16)(background->yPos.part16.integer + entity->posY.part16.integer));
+        (s16)(background->yPos.part16.integer + entity->posY.part16.integer));
 }
+/* Steps of Gorgon_UpdateWalk. */
+enum {
+    GORGON_WALK_START = 0,
+    GORGON_WALK_FORWARD = 1,
+    GORGON_WALK_TURN = 2,
+    GORGON_WALK_BACKWARD = 3,
+};
+
 /**
  * @brief Walk state machine (GORGON_STATE_WALK): fall to the ground, wake when the target
  * is in the 180 x 120 box or the Gorgon is damaged, then walk with the gait
@@ -174,12 +196,14 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
     phase = entity->subState;
     switch (phase)
     {
-    case 0:
+    case GORGON_WALK_START:
         entity->velY.whole = Q16(1);
         entity->accelY.whole = Q16(0.125);
-        if (!(Entity_MoveWithCollision(entity, 0x40000, -0x200000, 0x80000, 24) & 4)) break;
+        if (!(Entity_MoveWithCollision(entity, 0x40000, -0x200000, 0x80000, 24) & 4))
+            break;
         if (Target_IsInRect((s16)(entity->posX.part16.integer - 90),
-                         (s16)(entity->posY.part16.integer - 60), 180, 120) || Enemy_IsDamaged(entity))
+                (s16)(entity->posY.part16.integer - 60), 180, 120)
+            || Enemy_IsDamaged(entity))
         {
             entity->subState++;
             entity->ext.gorgon.clock = phase;
@@ -187,7 +211,7 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
             entity->velX.whole = phase;
         }
         break;
-    case 1:
+    case GORGON_WALK_FORWARD:
     {
         s32 offset;
         entity->ext.gorgon.flags |= GORGON_FLAG_FORCED_FRAME;
@@ -196,7 +220,8 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
         {
             entity->ext.gorgon.clock = 0;
             entity->ext.gorgon.gait++;
-            if (entity->ext.gorgon.gait > 7) entity->ext.gorgon.gait = 0;
+            if (entity->ext.gorgon.gait > 7)
+                entity->ext.gorgon.gait = 0;
         }
         entity->ext.gorgon.forcedFrame = walk[entity->ext.gorgon.gait * 2];
         if ((u16)GORGON_FRAME_CLOCK(entity) == 7)
@@ -217,9 +242,10 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
         {
             s32 facing = entity->flipX << 6;
             offset = 80;
-            if (facing) offset = 0;
+            if (facing)
+                offset = 0;
             if (Target_IsInRect((s16)(entity->posX.part16.integer - offset),
-                             (s16)(entity->posY.part16.integer - 24), 80, 24)
+                    (s16)(entity->posY.part16.integer - 24), 80, 24)
                 && (u16)GORGON_FRAME_CLOCK(entity) == 0x805)
             {
                 entity->state = GORGON_STATE_ATTACK;
@@ -242,11 +268,13 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
             }
         }
         Entity_MoveWithCollision(entity, 0x40000, -0x200000, 0x80000, 24);
-        if (entity->ext.gorgon.forcedFrame == 4 || entity->ext.gorgon.forcedFrame == 7) entity->velX.whole = 0;
-        else entity->velX.whole = entity->flipX ? Q16(0.5) : -Q16(0.5);
+        if (entity->ext.gorgon.forcedFrame == 4 || entity->ext.gorgon.forcedFrame == 7)
+            entity->velX.whole = 0;
+        else
+            entity->velX.whole = entity->flipX ? Q16(0.5) : -Q16(0.5);
         break;
     }
-    case 2:
+    case GORGON_WALK_TURN:
     {
         entity->ext.gorgon.flags |= GORGON_FLAG_FORCED_FRAME;
         entity->ext.gorgon.clock++;
@@ -298,14 +326,15 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
         }
         break;
     }
-    case 3:
+    case GORGON_WALK_BACKWARD:
         entity->ext.gorgon.flags |= GORGON_FLAG_FORCED_FRAME;
         entity->ext.gorgon.clock++;
         if (entity->ext.gorgon.clock >= walk[entity->ext.gorgon.gait * 2 + 1])
         {
             entity->ext.gorgon.clock = 0;
             entity->ext.gorgon.gait--;
-            if (entity->ext.gorgon.gait < 0) entity->ext.gorgon.gait = 7;
+            if (entity->ext.gorgon.gait < 0)
+                entity->ext.gorgon.gait = 7;
         }
         entity->ext.gorgon.forcedFrame = walk[entity->ext.gorgon.gait * 2];
         Entity_MoveWithCollision(entity, 0x40000, -0x200000, 0x80000, 24);
@@ -320,8 +349,10 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
                 break;
             }
         }
-        else entity->velX.whole = entity->flipX ? -Q16(0.5) : Q16(0.5);
-        if (++entity->timer > 59) entity->timer = 60;
+        else
+            entity->velX.whole = entity->flipX ? -Q16(0.5) : Q16(0.5);
+        if (++entity->timer > 59)
+            entity->timer = 60;
         break;
     }
 }
@@ -336,11 +367,11 @@ void Gorgon_UpdateAttack(struct EwramData_EntityData *entity)
     s32 phase = entity->subState;
     switch (phase)
     {
-    case 0:
+    case GORGON_ATTACK_START:
         Anim_StartIndexed(entity, 2, 0, 0);
         entity->subState++;
         break;
-    case 1:
+    case GORGON_ATTACK_OPEN_MOUTH:
         if (entity->animStep != 0)
         {
             entity->subState = GORGON_ATTACK_BREATH;
@@ -357,14 +388,17 @@ void Gorgon_UpdateAttack(struct EwramData_EntityData *entity)
             entity->ext.gorgon.breathStep = 3;
         }
         break;
-    case 2:
+    case GORGON_ATTACK_BREATH:
         entity->timer++;
-        if (entity->timer == 30 || entity->timer == 50) PlaySong(0x67);
+        if (entity->timer == 30 || entity->timer == 50)
+            PlaySong(0x67);
         if (entity->timer >= 30 && entity->timer <= 70 && !(entity->timer & 1))
         {
             s32 x, y, vx, vy;
-            if (entity->flipX) x = 0x2A0000;
-            else x = -0x2A0000;
+            if (entity->flipX)
+                x = 0x2A0000;
+            else
+                x = -0x2A0000;
             y = -0x120000;
             vx = Cos(entity->ext.gorgon.breathAngle);
             vy = Sin(entity->ext.gorgon.breathAngle);
@@ -373,7 +407,8 @@ void Gorgon_UpdateAttack(struct EwramData_EntityData *entity)
             GorgonBreath_Spawn(entity, x, y, vx, vy);
             if ((s8)entity->ext.gorgon.breathDir == 0)
                 entity->ext.gorgon.breathAngle += 0x400;
-            else entity->ext.gorgon.breathAngle -= 0x400;
+            else
+                entity->ext.gorgon.breathAngle -= 0x400;
             if ((s8)++entity->ext.gorgon.breathStep > 6)
             {
                 entity->ext.gorgon.breathStep = 0;
@@ -428,7 +463,7 @@ void Gorgon_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
 void GorgonBreath_Spawn(struct EwramData_EntityData *parent, s32 x, s32 y, s32 vx, s32 vy)
 {
     struct EwramData_EntityData *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, GorgonBreath_Update);
-    struct SpriteBox box = {-4, -4, 8, 8};
+    struct SpriteBox box = { -4, -4, 8, 8 };
     if (part)
     {
         s32 graphics;
@@ -462,7 +497,7 @@ void GorgonBreath_Update(struct EwramData_EntityData *entity)
     struct HitResult result;
     struct SpriteBox box;
     struct SingleFrameAnimation animation = sGorgonFrameAnim;
-    box = (struct SpriteBox){-7, -7, 14, 14};
+    box = (struct SpriteBox){ -7, -7, 14, 14 };
     EntityDampVelocityX(entity, 24);
     EntityDampVelocityY(entity, 24);
     entity->flipX = RandomNumberGenerator() % 2;
@@ -476,11 +511,13 @@ void GorgonBreath_Update(struct EwramData_EntityData *entity)
     Anim_Start(entity, (struct AnimScript *)&animation, 0, 1);
     animation.frame = entity->ext.gorgon.forcedFrame;
     Anim_Update(entity);
-    if (entity->timer++ > 39) EntityDelete(entity);
+    if (entity->timer++ > 39)
+        EntityDelete(entity);
     else
     {
         entity->hidden = Entity_GetVisibilityPattern(entity->timer);
-        if (entity->timer & 1) Hit_CheckWithPlayer(&result, entity);
+        if (entity->timer & 1)
+            Hit_CheckWithPlayer(&result, entity);
     }
 }
 
@@ -542,9 +579,11 @@ void GorgonPiece_Update(struct EwramData_EntityData *entity)
     {
         EntityDampVelocityX(entity, 8);
         EntityAccelerateAndMove(entity, 0x80000);
-        if (entity->timer <= 40) entity->hidden = Entity_GetVisibilityPattern(entity->timer);
+        if (entity->timer <= 40)
+            entity->hidden = Entity_GetVisibilityPattern(entity->timer);
     }
-    if ((s8)--entity->timer <= 0) EntityDelete(entity);
+    if ((s8)--entity->timer <= 0)
+        EntityDelete(entity);
 }
 
 /**
@@ -554,7 +593,8 @@ void GorgonPiece_Update(struct EwramData_EntityData *entity)
 u8 Gorgon_LoadGraphics(struct EwramData_EntityData *entity)
 {
     s32 graphics = ObjGfx_LoadResource(sGorgonGfx, 0);
-    if (graphics < 0) return 0;
+    if (graphics < 0)
+        return 0;
     if (entity->enemyId == ENEMY_ID_GORGON)
         entity->basePalette = ObjPalette_FindOrLoadVariant(sGorgonPalette, 0);
     else

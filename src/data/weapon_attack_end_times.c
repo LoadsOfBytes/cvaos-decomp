@@ -8,4 +8,3 @@
 const u8 sWeaponAttackEndTimes[] = {
     26, 21, 21, 0,
 };
-

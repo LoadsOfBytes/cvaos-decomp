@@ -60,4 +60,3 @@ const struct BreakableBlockGraphics sBreakableBlockGraphics[] = {
         .spriteSheet = sPushBlockGroupSpriteSheet + 0x188,
     },
 };
-

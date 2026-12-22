@@ -5,6 +5,25 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 
+/* States of MainMenu (entity->state). */
+enum {
+    MAIN_MENU_STATE_HIDDEN = 0,
+    MAIN_MENU_STATE_CHOICE = 1,
+    MAIN_MENU_STATE_GAME_START = 2,
+    MAIN_MENU_STATE_DATA_COPY = 4,
+    MAIN_MENU_STATE_DATA_DELETE = 5,
+    MAIN_MENU_STATE_NAME_ENTRY = 6,
+    MAIN_MENU_STATE_SAVE_SELECT = 7,
+};
+
+/* Entries of the main menu (entity->subState), index of the submenu functions. */
+enum {
+    MAIN_MENU_CHOICE_GAME_START = 0,
+    MAIN_MENU_CHOICE_DATA_COPY = 1,
+    MAIN_MENU_CHOICE_DATA_DELETE = 2,
+    MAIN_MENU_CHOICE_COUNT = 3,
+};
+
 void MainMenu_SetHighlightWindow(u8 arg0, u8 arg1, u8 arg2, u8 arg3);
 void MainMenu_PrintMessage(s32 entry);
 void MainMenu_DrawSlotList(struct EwramData_EntityData *entity);

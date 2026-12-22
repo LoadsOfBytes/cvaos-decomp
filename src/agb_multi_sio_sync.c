@@ -16,8 +16,7 @@
 #define SIO_RESULT_INVALID_ID (1 << SIO_RESULT_SHIFT_INVALID_ID)
 #define SIO_RESULT_STARTUP_DONE (1 << SIO_RESULT_SHIFT_STARTUP_DONE)
 
-struct SioMultiCnt
-{
+struct SioMultiCnt {
     u16 baudRate:2;    // baud rate
     u16 si:1;          // SI terminal, 0 = parent, 1 = child
     u16 sd:1;          // SD terminal, 0 = bad connection, 1 = all GBAs ready
@@ -64,6 +63,13 @@ void MultiSioSyncInitialize(void)
     WRITE_16(REG_IME, 1);
 }
 
+/* Steps of MultiSioSyncMain. */
+enum {
+    MULTI_SIO_SYNC_STAGE_DETECT_ROLE = 0,
+    MULTI_SIO_SYNC_STAGE_STARTUP_DELAY = 1,
+    MULTI_SIO_SYNC_STAGE_RUN = 2,
+};
+
 /**
  * @brief Per-frame link step: on the parent start the timer-driven transfer
  * once all units are ready, count the start-up frames, check received
@@ -77,56 +83,56 @@ s32 MultiSioSyncMain(struct LinkFrameSlot *recv)
 
     switch (sMultiSioSyncState.stage)
     {
-        case 0:
-            if (sioMultiCnt.id == 0)
+    case MULTI_SIO_SYNC_STAGE_DETECT_ROLE:
+        if (sioMultiCnt.id == 0)
+        {
+            // if connection not ready, or already started, then break
+            if (!sioMultiCnt.sd || sioMultiCnt.enable)
+                break;
+
+            // parent unit with no send in progress (word index 12 = packet finished)
+            if (!sioMultiCnt.si && (sMultiSioSyncState.sendWordIndex == 12))
             {
-                // if connection not ready, or already started, then break
-                if (!sioMultiCnt.sd || sioMultiCnt.enable)
-                    break;
+                WRITE_16(REG_IME, 0);
+                WRITE_16(REG_IE, READ_16(REG_IE) & ~IF_SERIAL);
+                WRITE_16(REG_IE, READ_16(REG_IE) | IF_TIMER3);
+                WRITE_16(REG_IME, 1);
 
-                // parent unit with no send in progress (word index 12 = packet finished)
-                if (!sioMultiCnt.si && (sMultiSioSyncState.sendWordIndex == 12))
-                {   
-                    WRITE_16(REG_IME, 0);
-                    WRITE_16(REG_IE, READ_16(REG_IE) & ~IF_SERIAL);
-                    WRITE_16(REG_IE, READ_16(REG_IE) | IF_TIMER3);
-                    WRITE_16(REG_IME, 1);
-
-                    SIO_MULTI_CNT->intrEnable = 0;
-                    WRITE_32(REG_TM3CNT_L, 0xB1FC);
-                    WRITE_16(REG_IF, IF_SERIAL | IF_TIMER3);
-                    sMultiSioSyncState.isParent = 8;
-                }
+                SIO_MULTI_CNT->intrEnable = 0;
+                WRITE_32(REG_TM3CNT_L, 0xB1FC);
+                WRITE_16(REG_IF, IF_SERIAL | IF_TIMER3);
+                sMultiSioSyncState.isParent = 8;
             }
+        }
 
-            sMultiSioSyncState.stage = 1;
-            /* fallthrough */
-        case 1:
-            if (sMultiSioSyncState.connectedMask != 0)
+        sMultiSioSyncState.stage = MULTI_SIO_SYNC_STAGE_STARTUP_DELAY;
+        /* fallthrough */
+    case MULTI_SIO_SYNC_STAGE_STARTUP_DELAY:
+        if (sMultiSioSyncState.connectedMask != 0)
+        {
+            if (sMultiSioSyncState.startupFrameCounter < 8)
             {
-                if (sMultiSioSyncState.startupFrameCounter < 8)
-                {
-                    sMultiSioSyncState.startupFrameCounter += 1;
-                }
-                else
-                {
-                    sMultiSioSyncState.stage = 2;
-                }
+                sMultiSioSyncState.startupFrameCounter += 1;
             }
-            /* fallthrough */
-        case 2:
-            MultiSioSyncRecvDataCheck(recv);
-            break;
+            else
+            {
+                sMultiSioSyncState.stage = MULTI_SIO_SYNC_STAGE_RUN;
+            }
+        }
+        /* fallthrough */
+    case MULTI_SIO_SYNC_STAGE_RUN:
+        MultiSioSyncRecvDataCheck(recv);
+        break;
     }
 
     sMultiSioSyncState.counter += 1;
 
-    return    sMultiSioSyncState.receivedMask << SIO_RESULT_SHIFT_RECEIVED
-            | (sMultiSioSyncState.isParent == 8) << SIO_RESULT_SHIFT_IS_PARENT
-            | sMultiSioSyncState.connectedMask << SIO_RESULT_SHIFT_CONNECTED
-            | (sMultiSioSyncState.errorFlags != 0) << SIO_RESULT_SHIFT_ERROR
-            | (sioMultiCnt.id > 1) << SIO_RESULT_SHIFT_INVALID_ID
-            | (sMultiSioSyncState.startupFrameCounter >> 3) << SIO_RESULT_SHIFT_STARTUP_DONE;
+    return sMultiSioSyncState.receivedMask << SIO_RESULT_SHIFT_RECEIVED
+        | (sMultiSioSyncState.isParent == 8) << SIO_RESULT_SHIFT_IS_PARENT
+        | sMultiSioSyncState.connectedMask << SIO_RESULT_SHIFT_CONNECTED
+        | (sMultiSioSyncState.errorFlags != 0) << SIO_RESULT_SHIFT_ERROR
+        | (sioMultiCnt.id > 1) << SIO_RESULT_SHIFT_INVALID_ID
+        | (sMultiSioSyncState.startupFrameCounter >> 3) << SIO_RESULT_SHIFT_STARTUP_DONE;
 }
 
 /**
@@ -147,7 +153,7 @@ void MultiSioSyncSendDataSet(struct LinkFrameState *src)
 
     for (i = 0; i < 10; i++)
     {
-        checksum += ((u16*)sMultiSioSyncState.sendBuildBuffer)[i];
+        checksum += ((u16 *)sMultiSioSyncState.sendBuildBuffer)[i];
     }
 
     sMultiSioSyncState.sendBuildBuffer->checksum = ~checksum - 12;
@@ -178,7 +184,7 @@ s32 MultiSioSyncRecvDataCheck(struct LinkFrameSlot *recv)
     sMultiSioSyncState.receivedMask = 0;
     if (ready != 0)
     {
-        for(i = 0; i < 2; i++)
+        for (i = 0; i < 2; i++)
         {
             packet = sMultiSioSyncState.receiveReadBuffer + (i * 0x18);
             checksum = 0;
@@ -194,7 +200,7 @@ s32 MultiSioSyncRecvDataCheck(struct LinkFrameSlot *recv)
                 sMultiSioSyncState.receivedMask |= 1 << i;
             }
             CPU_FILL_32(0, packet + 2, 0x10);
-        } 
+        }
     }
 
     sMultiSioSyncState.connectedMask |= sMultiSioSyncState.receivedMask;
@@ -284,7 +290,7 @@ void MultiSioSyncInterrupt(void)
 
     if (sMultiSioSyncState.sendWordIndex < 10)
     {
-        SIO_MULTI_CNT->data = ((u16*)sMultiSioSyncState.sendActiveBuffer)[sMultiSioSyncState.sendWordIndex];
+        SIO_MULTI_CNT->data = ((u16 *)sMultiSioSyncState.sendActiveBuffer)[sMultiSioSyncState.sendWordIndex];
     }
 
     if (sMultiSioSyncState.sendWordIndex < 11)
@@ -296,7 +302,7 @@ void MultiSioSyncInterrupt(void)
     {
         for (i = 0; i < 2; i++)
         {
-            ((u16 (*) [12])sMultiSioSyncState.receiveWriteBuffer)[i][sMultiSioSyncState.receiveWordIndex] = recv[i];
+            ((u16(*)[12])sMultiSioSyncState.receiveWriteBuffer)[i][sMultiSioSyncState.receiveWordIndex] = recv[i];
         }
 
         if (sMultiSioSyncState.receiveWordIndex == 9)

@@ -71,7 +71,8 @@ void Slime_SpawnParticles(struct EwramData_EntityData *entity, s32 count, s32 vx
     s32 index;
     struct EwramData_EntityData *child;
     index = 0;
-    if (index >= count) return;
+    if (index >= count)
+        return;
     do
     {
         child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, SlimeParticle_Update);
@@ -93,7 +94,8 @@ void Slime_SpawnParticles(struct EwramData_EntityData *entity, s32 count, s32 vx
             child->velY.whole = RandomSigned(0x10000) + vy;
             child->accelY.whole = Q16(0.125);
         }
-        else return;
+        else
+            return;
         index++;
     } while (index < count);
 }
@@ -114,14 +116,20 @@ s16 Slime_GetFloorCorrection(s32 x, s32 y)
     {
         if (flags & 8)
         {
-            if (flags & 1) type = 2;
-            else type = 1;
+            if (flags & 1)
+                type = 2;
+            else
+                type = 1;
         }
-        else type = 0;
-        if (type != 1) valid = 1;
+        else
+            type = 0;
+        if (type != 1)
+            valid = 1;
     }
-    if (!valid) result = 0;
-    else result = (s16)height;
+    if (!valid)
+        result = 0;
+    else
+        result = (s16)height;
     return result;
 }
 
@@ -141,19 +149,30 @@ void Slime_BeginSurfaceTurn(struct EwramData_EntityData *entity, u8 surface, s32
     current = mask;
     current &= angle;
     mask &= target;
-    if (current > mask) entity->ext.slime.speed = __divsi3(current - mask, 4);
-    else entity->ext.slime.speed = __divsi3(mask - current, 4);
+    if (current > mask)
+        entity->ext.slime.speed = __divsi3(current - mask, 4);
+    else
+        entity->ext.slime.speed = __divsi3(mask - current, 4);
     if (step == 0)
         entity->ext.slime.turnRate = entity->ext.slime.speed / 16;
     else
         entity->ext.slime.turnRate = step;
     entity->ext.slime.speed += bias;
-    if (previous < 0) entity->ext.slime.speed = -entity->ext.slime.speed;
+    if (previous < 0)
+        entity->ext.slime.speed = -entity->ext.slime.speed;
     entity->subState = SLIME_CRAWL_TURN;
 }
 
 /* Slime terrain support points and angle interpolation. */
 #define SLIME_FIXED_INTEGER(v) ((u32)((v) < 0 ? -((-(v)) >> 16) << 16 : (v)) >> 16)
+
+/* Steps of Slime_UpdateSurfaceSupport. */
+enum {
+    SLIME_SURFACE_FLOOR = 0,
+    SLIME_SURFACE_RIGHT_WALL = 1,
+    SLIME_SURFACE_CEILING = 2,
+    SLIME_SURFACE_LEFT_WALL = 3,
+};
 
 /**
  * @brief Probe center and two support points on the current surface, adjust
@@ -209,16 +228,17 @@ s32 Slime_UpdateSurfaceSupport(struct EwramData_EntityData *entity, u16 step)
     entity->ext.slime.backSupportY = perpendicularY + (centerY - tangentY);
     switch (entity->stage)
     {
-    case 0:
+    case SLIME_SURFACE_FLOOR:
+    {
+        s32 centerHeight = Slime_GetFloorCorrection(centerX, centerY + 0xB);
+        if (centerHeight != 0)
         {
-            s32 centerHeight = Slime_GetFloorCorrection(centerX, centerY + 0xB);
-            if (centerHeight != 0)
-            {
-                s32 value = (u16)entity->posY.part16.integer + 6;
-                entity->posY.part16.integer = centerHeight + value;
-            }
-            else lostGround = 1;
+            s32 value = (u16)entity->posY.part16.integer + 6;
+            entity->posY.part16.integer = centerHeight + value;
         }
+        else
+            lostGround = 1;
+    }
         GetEntityRoomXPositionInteger(entity);
         GetEntityRoomYPositionInteger(entity);
         height = Slime_GetFloorCorrection(entity->ext.slime.frontSupportX, entity->ext.slime.frontSupportY + 6);
@@ -234,17 +254,18 @@ s32 Slime_UpdateSurfaceSupport(struct EwramData_EntityData *entity, u16 step)
             entity->ext.slime.backSupportY = support;
         }
         break;
-    case 2:
+    case SLIME_SURFACE_CEILING:
+    {
+        s32 centerHeight = (s16)Collision_GetPushDown(centerX, centerY - 0xB);
+        if (centerHeight != 0)
         {
-            s32 centerHeight = (s16)Collision_GetPushDown(centerX, centerY - 0xB);
-            if (centerHeight != 0)
-            {
-                s32 value = (u16)entity->posY.part16.integer;
-                value -= 6;
-                entity->posY.part16.integer = centerHeight + value;
-            }
-            else lostGround = 1;
+            s32 value = (u16)entity->posY.part16.integer;
+            value -= 6;
+            entity->posY.part16.integer = centerHeight + value;
         }
+        else
+            lostGround = 1;
+    }
         GetEntityRoomXPositionInteger(entity);
         GetEntityRoomYPositionInteger(entity);
         height = (s16)Collision_GetPushDown(entity->ext.slime.frontSupportX, entity->ext.slime.frontSupportY - 6);
@@ -260,16 +281,17 @@ s32 Slime_UpdateSurfaceSupport(struct EwramData_EntityData *entity, u16 step)
             entity->ext.slime.backSupportY = support;
         }
         break;
-    case 1:
+    case SLIME_SURFACE_RIGHT_WALL:
+    {
+        s32 centerHeight = (s16)Collision_GetPushLeft(centerX + 0xB, centerY);
+        if (centerHeight != 0)
         {
-            s32 centerHeight = (s16)Collision_GetPushLeft(centerX + 0xB, centerY);
-            if (centerHeight != 0)
-            {
-                s32 value = entity->posX.part16.integer + 6;
-                entity->posX.part16.integer = centerHeight + value;
-            }
-            else lostGround = 1;
+            s32 value = entity->posX.part16.integer + 6;
+            entity->posX.part16.integer = centerHeight + value;
         }
+        else
+            lostGround = 1;
+    }
         GetEntityRoomXPositionInteger(entity);
         GetEntityRoomYPositionInteger(entity);
         height = (s16)Collision_GetPushLeft(entity->ext.slime.frontSupportX + 6, entity->ext.slime.frontSupportY);
@@ -285,17 +307,18 @@ s32 Slime_UpdateSurfaceSupport(struct EwramData_EntityData *entity, u16 step)
             entity->ext.slime.backSupportX = support;
         }
         break;
-    case 3:
+    case SLIME_SURFACE_LEFT_WALL:
+    {
+        s32 centerHeight = (s16)Collision_GetPushRight(centerX - 0xB, centerY);
+        if (centerHeight != 0)
         {
-            s32 centerHeight = (s16)Collision_GetPushRight(centerX - 0xB, centerY);
-            if (centerHeight != 0)
-            {
-                s32 value = entity->posX.part16.integer;
-                value -= 6;
-                entity->posX.part16.integer = centerHeight + value;
-            }
-            else lostGround = 1;
+            s32 value = entity->posX.part16.integer;
+            value -= 6;
+            entity->posX.part16.integer = centerHeight + value;
         }
+        else
+            lostGround = 1;
+    }
         GetEntityRoomXPositionInteger(entity);
         GetEntityRoomYPositionInteger(entity);
         height = (s16)Collision_GetPushRight(entity->ext.slime.frontSupportX - 6, entity->ext.slime.frontSupportY);
@@ -364,9 +387,11 @@ void Slime_UpdateCrawl(struct EwramData_EntityData *entity)
     {
     case SLIME_CRAWL_CRAWL:
         entity->ext.slime.speed = 0x4000;
-        if (entity->flipX) entity->ext.slime.speed = -entity->ext.slime.speed;
-        if ((s32)entity->ext.slime.scaleX <= 0xFFFF) entity->ext.slime.scaleX += 0x200;
-        if (entity->ext.slime.turnCooldown == 0 && entity->stage != 0 && (RandomNumberGenerator() & 0xFF) <= 3 && Target_IsNearEntity(entity, 0x78, 0xB4))
+        if (entity->flipX)
+            entity->ext.slime.speed = -entity->ext.slime.speed;
+        if ((s32)entity->ext.slime.scaleX <= 0xFFFF)
+            entity->ext.slime.scaleX += 0x200;
+        if (entity->ext.slime.turnCooldown == 0 && entity->stage != SLIME_SURFACE_FLOOR && (RandomNumberGenerator() & 0xFF) <= 3 && Target_IsNearEntity(entity, 0x78, 0xB4))
         {
             entity->state = SLIME_STATE_DETACH;
             entity->subState = 0;
@@ -379,7 +404,8 @@ void Slime_UpdateCrawl(struct EwramData_EntityData *entity)
         EntityMoveX(entity);
         EntityMoveY(entity);
         angle = sSlimeSurfaceTurnTargets[entity->ext.slime.turnSurface];
-        if ((s32)entity->ext.slime.scaleX > 0x8000) entity->ext.slime.scaleX -= 0x200;
+        if ((s32)entity->ext.slime.scaleX > 0x8000)
+            entity->ext.slime.scaleX -= 0x200;
         if (Angle_TurnTowards(&entity->ext.slime.angle, entity->ext.slime.turnRate, angle))
         {
             entity->subState = SLIME_CRAWL_CRAWL;
@@ -419,72 +445,96 @@ void Slime_UpdateCrawl(struct EwramData_EntityData *entity)
     lostGround = Slime_UpdateSurfaceSupport(entity, 0x100);
     switch (entity->stage)
     {
-    case 0:
+    case SLIME_SURFACE_FLOOR:
         if (lostGround)
         {
-            if (entity->ext.slime.turnCooldown != 0) break;
-            if (entity->ext.slime.speed > 0) Slime_BeginSurfaceTurn(entity, 3, 0x2000, 0);
-            else Slime_BeginSurfaceTurn(entity, 1, 0x2000, 0);
+            if (entity->ext.slime.turnCooldown != 0)
+                break;
+            if (entity->ext.slime.speed > 0)
+                Slime_BeginSurfaceTurn(entity, 3, 0x2000, 0);
+            else
+                Slime_BeginSurfaceTurn(entity, 1, 0x2000, 0);
         }
         else
         {
-            if (entity->ext.slime.turnCooldown != 0) break;
+            if (entity->ext.slime.turnCooldown != 0)
+                break;
             if (entity->ext.slime.speed > 0)
             {
-                if ((s16)Collision_GetPushLeft(SLIME_PROBE_X, SLIME_PROBE_Y)) Slime_BeginSurfaceTurn(entity, 1, 0, 0);
+                if ((s16)Collision_GetPushLeft(SLIME_PROBE_X, SLIME_PROBE_Y))
+                    Slime_BeginSurfaceTurn(entity, 1, 0, 0);
             }
-            else if ((s16)Collision_GetPushRight(SLIME_PROBE_X, SLIME_PROBE_Y)) Slime_BeginSurfaceTurn(entity, 3, 0, 0);
+            else if ((s16)Collision_GetPushRight(SLIME_PROBE_X, SLIME_PROBE_Y))
+                Slime_BeginSurfaceTurn(entity, 3, 0, 0);
         }
         break;
-    case 2:
+    case SLIME_SURFACE_CEILING:
         if (lostGround)
         {
-            if (entity->ext.slime.turnCooldown != 0) break;
-            if (entity->ext.slime.speed > 0) Slime_BeginSurfaceTurn(entity, 1, 0x2000, 0);
-            else Slime_BeginSurfaceTurn(entity, 3, 0x2000, 0);
+            if (entity->ext.slime.turnCooldown != 0)
+                break;
+            if (entity->ext.slime.speed > 0)
+                Slime_BeginSurfaceTurn(entity, 1, 0x2000, 0);
+            else
+                Slime_BeginSurfaceTurn(entity, 3, 0x2000, 0);
         }
         else
         {
-            if (entity->ext.slime.turnCooldown != 0) break;
+            if (entity->ext.slime.turnCooldown != 0)
+                break;
             if (entity->ext.slime.speed > 0)
             {
-                if ((s16)Collision_GetPushRight(SLIME_PROBE_X, SLIME_PROBE_Y)) Slime_BeginSurfaceTurn(entity, 3, 0, 0);
+                if ((s16)Collision_GetPushRight(SLIME_PROBE_X, SLIME_PROBE_Y))
+                    Slime_BeginSurfaceTurn(entity, 3, 0, 0);
             }
-            else if ((s16)Collision_GetPushLeft(SLIME_PROBE_X, SLIME_PROBE_Y)) Slime_BeginSurfaceTurn(entity, 1, 0, 0);
+            else if ((s16)Collision_GetPushLeft(SLIME_PROBE_X, SLIME_PROBE_Y))
+                Slime_BeginSurfaceTurn(entity, 1, 0, 0);
         }
         break;
-    case 1:
+    case SLIME_SURFACE_RIGHT_WALL:
         if (lostGround)
         {
-            if (entity->ext.slime.turnCooldown != 0) break;
-            if (entity->ext.slime.speed > 0) Slime_BeginSurfaceTurn(entity, 0, 0x2000, 0);
-            else Slime_BeginSurfaceTurn(entity, 2, 0x2000, 0);
+            if (entity->ext.slime.turnCooldown != 0)
+                break;
+            if (entity->ext.slime.speed > 0)
+                Slime_BeginSurfaceTurn(entity, 0, 0x2000, 0);
+            else
+                Slime_BeginSurfaceTurn(entity, 2, 0x2000, 0);
         }
         else
         {
-            if (entity->ext.slime.turnCooldown != 0) break;
+            if (entity->ext.slime.turnCooldown != 0)
+                break;
             if (entity->ext.slime.speed > 0)
             {
-                if ((s16)Collision_GetPushDown(SLIME_PROBE_X, SLIME_PROBE_Y)) Slime_BeginSurfaceTurn(entity, 2, 0, 0);
+                if ((s16)Collision_GetPushDown(SLIME_PROBE_X, SLIME_PROBE_Y))
+                    Slime_BeginSurfaceTurn(entity, 2, 0, 0);
             }
-            else if (Slime_GetFloorCorrection(SLIME_PROBE_X, SLIME_PROBE_Y)) Slime_BeginSurfaceTurn(entity, 0, 0, 0);
+            else if (Slime_GetFloorCorrection(SLIME_PROBE_X, SLIME_PROBE_Y))
+                Slime_BeginSurfaceTurn(entity, 0, 0, 0);
         }
         break;
-    case 3:
+    case SLIME_SURFACE_LEFT_WALL:
         if (lostGround)
         {
-            if (entity->ext.slime.turnCooldown != 0) break;
-            if (entity->ext.slime.speed > 0) Slime_BeginSurfaceTurn(entity, 2, 0x2000, 0);
-            else Slime_BeginSurfaceTurn(entity, 0, 0x2000, 0);
+            if (entity->ext.slime.turnCooldown != 0)
+                break;
+            if (entity->ext.slime.speed > 0)
+                Slime_BeginSurfaceTurn(entity, 2, 0x2000, 0);
+            else
+                Slime_BeginSurfaceTurn(entity, 0, 0x2000, 0);
         }
         else
         {
-            if (entity->ext.slime.turnCooldown != 0) break;
+            if (entity->ext.slime.turnCooldown != 0)
+                break;
             if (entity->ext.slime.speed > 0)
             {
-                if (Slime_GetFloorCorrection(SLIME_PROBE_X, SLIME_PROBE_Y)) Slime_BeginSurfaceTurn(entity, 0, 0, 0);
+                if (Slime_GetFloorCorrection(SLIME_PROBE_X, SLIME_PROBE_Y))
+                    Slime_BeginSurfaceTurn(entity, 0, 0, 0);
             }
-            else if ((s16)Collision_GetPushDown(SLIME_PROBE_X, SLIME_PROBE_Y)) Slime_BeginSurfaceTurn(entity, 2, 0, 0);
+            else if ((s16)Collision_GetPushDown(SLIME_PROBE_X, SLIME_PROBE_Y))
+                Slime_BeginSurfaceTurn(entity, 2, 0, 0);
         }
         break;
     }
@@ -506,31 +556,32 @@ void Slime_UpdateDetach(struct EwramData_EntityData *entity)
         entity->subState = SLIME_DETACH_PEEL_OFF;
         /* fall through */
     case SLIME_DETACH_PEEL_OFF:
-        if (!(entity->animFlags & ANIM_FLAG_FINISHED)) break;
+        if (!(entity->animFlags & ANIM_FLAG_FINISHED))
+            break;
         Anim_StartIndexed(entity, 2, 0, 1);
         entity->ext.slime.flags |= SLIME_FLAG_FALLING;
         switch (entity->stage)
         {
-        case 2:
+        case SLIME_SURFACE_CEILING:
             entity->ext.slime.speed = 0;
             entity->velY.whole = 0;
             break;
-        case 1:
-            {
-                u32 random = RandomNumberGenerator();
-                s32 mask = 0x1FFF;
-                mask &= random;
-                entity->ext.slime.speed = -(baseSpeed + mask);
-            }
+        case SLIME_SURFACE_RIGHT_WALL:
+        {
+            u32 random = RandomNumberGenerator();
+            s32 mask = 0x1FFF;
+            mask &= random;
+            entity->ext.slime.speed = -(baseSpeed + mask);
+        }
             entity->velY.whole = RandomSigned(0x8000) - 0x10000;
             break;
-        case 3:
-            {
-                u32 random = RandomNumberGenerator();
-                s32 mask = 0x1FFF;
-                mask &= random;
-                entity->ext.slime.speed = baseSpeed + mask;
-            }
+        case SLIME_SURFACE_LEFT_WALL:
+        {
+            u32 random = RandomNumberGenerator();
+            s32 mask = 0x1FFF;
+            mask &= random;
+            entity->ext.slime.speed = baseSpeed + mask;
+        }
             entity->velY.whole = RandomSigned(0x8000) - 0x10000;
             break;
         }
@@ -543,21 +594,21 @@ void Slime_UpdateDetach(struct EwramData_EntityData *entity)
         if (flags & 8)
         {
             Slime_SpawnParticles(entity, 3, 0, -0x20000);
-            entity->stage = 0;
+            entity->stage = SLIME_SURFACE_FLOOR;
             entity->subState = SLIME_DETACH_LAND;
             break;
         }
         if (flags & 1)
         {
             Slime_SpawnParticles(entity, 3, 0x10000, -0x18000);
-            entity->stage = 3;
+            entity->stage = SLIME_SURFACE_LEFT_WALL;
             entity->subState = SLIME_DETACH_LAND;
             break;
         }
         if (flags & 2)
         {
             Slime_SpawnParticles(entity, 3, -0x10000, -0x18000);
-            entity->stage = 1;
+            entity->stage = SLIME_SURFACE_RIGHT_WALL;
             entity->subState = SLIME_DETACH_LAND;
         }
         break;
@@ -638,11 +689,14 @@ s32 Slime_UpdateDeath(struct EwramData_EntityData *entity)
             timer = entity->timer;
             timer++;
             entity->timer = timer;
-            if (!(timer & 3)) Slime_SpawnParticles(entity, 1, 0, -0x20000);
-            if (!(entity->timer & 0xF)) PlaySong(0x165);
+            if (!(timer & 3))
+                Slime_SpawnParticles(entity, 1, 0, -0x20000);
+            if (!(entity->timer & 0xF))
+                PlaySong(0x165);
             entity->ext.slime.scaleY -= 0x400;
         }
-        else return 1;
+        else
+            return 1;
         break;
     }
     return 0;
@@ -682,7 +736,8 @@ void EnemySlimeCreate(struct EwramData_EntityData *entity)
     Hit_Enable(entity, 8, Slime_DamagePlayerOnContact, Slime_OnHit);
     HitBox_SetBodyRaw(entity, HITBOX(-8, -8, 16, 16));
     HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
-    if (entity->spawnParam0 == 0) Entity_SnapToGround(entity);
+    if (entity->spawnParam0 == 0)
+        Entity_SnapToGround(entity);
     else
     {
         for (;;)
@@ -693,10 +748,11 @@ void EnemySlimeCreate(struct EwramData_EntityData *entity)
             {
                 entity->posY.part16.integer = (u16)entity->posY.part16.integer - 8;
             }
-            else break;
+            else
+                break;
         }
         entity->posY.part16.integer = height + ((u16)entity->posY.part16.integer + 5);
-        entity->stage = 2;
+        entity->stage = SLIME_SURFACE_CEILING;
         entity->ext.slime.angle = ANGLE_180;
     }
     ObjAffine_Set(entity->ext.slime.angle, entity->ext.slime.scaleX, entity->ext.slime.scaleY, entity->flipX, 0, entity->affineIndex);
@@ -706,11 +762,16 @@ void EnemySlimeCreate(struct EwramData_EntityData *entity)
 
 void EnemySlimeUpdate(struct EwramData_EntityData *entity)
 {
-    if (Enemy_PreUpdate(entity)) return;
+    if (Enemy_PreUpdate(entity))
+        return;
     switch (entity->state)
     {
-    case SLIME_STATE_CRAWL: Slime_UpdateCrawl(entity); break;
-    case SLIME_STATE_DETACH: Slime_UpdateDetach(entity); break;
+    case SLIME_STATE_CRAWL:
+        Slime_UpdateCrawl(entity);
+        break;
+    case SLIME_STATE_DETACH:
+        Slime_UpdateDetach(entity);
+        break;
     case SLIME_STATE_DEATH:
         if (Slime_UpdateDeath(entity))
         {

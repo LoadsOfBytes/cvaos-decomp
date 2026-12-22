@@ -37,7 +37,6 @@ void SoulMenu_ShowSelection(struct EwramData_EntityData *entity);
 void SoulMenu_CountList(struct EwramData_EntityData *entity, s32 kind);
 void SoulMenu_DrawCategoryIcon(struct EwramData_EntityData *entity);
 
-
 /* entity->subState of SoulMenu_Update */
 enum {
     SOUL_MENU_INIT = 0,
@@ -58,11 +57,18 @@ enum {
     MENU_TITLE_STATE_SPIN = 2,
 };
 
-/* States of MenuCursor (entity->state). */
+/* States of MenuCursor (entity->state): page of the pause menu + 1. */
 enum {
+    MENU_CURSOR_STATE_SOUL = 1,
+    MENU_CURSOR_STATE_EQUIPMENT = 2,
     MENU_CURSOR_STATE_ITEM = 3,
+    MENU_CURSOR_STATE_ABILITY = 4,
+    MENU_CURSOR_STATE_SAVE = 5,
     MENU_CURSOR_STATE_BUTTON_CONFIG = 6,
     MENU_CURSOR_STATE_BESTIARY = 7,
+    MENU_CURSOR_STATE_UNUSED_8 = 8,
+    MENU_CURSOR_STATE_UNUSED_9 = 9,
+    MENU_CURSOR_STATE_UNUSED_10 = 10,
 };
 
 /* States of ShopMenu (entity->state). */
@@ -84,31 +90,31 @@ void MenuPageTitle_Update(struct EwramData_EntityData *entity)
 
     switch (entity->ext.menuTitle.state)
     {
-        case MENU_TITLE_STATE_IDLE:
-            break;
-        case MENU_TITLE_STATE_START:
-            entity->posX.part16.integer = 0x35;
-            entity->posY.part16.integer = 9;
-            entity->timer = 0;
-            entity->ext.menuTitle.state = MENU_TITLE_STATE_SPIN;
-        case MENU_TITLE_STATE_SPIN:
-            if (entity->timer == 0)
-            {
-                entity->palette = 14;
-                entity->affineIndex = MENU_TITLE_AFFINE_SLOT(entity);
-                entity->affine = 1;
-            }
-            if (entity->timer < 16)
-            {
-                t = entity->timer++;
-                ObjAffine_Set(0, t << 12, t << 12, 0, 0, MENU_TITLE_AFFINE_SLOT(entity));
-            }
-            else
-            {
-                entity->affine = 0;
-            }
-            Sprite_Draw(entity);
-            break;
+    case MENU_TITLE_STATE_IDLE:
+        break;
+    case MENU_TITLE_STATE_START:
+        entity->posX.part16.integer = 0x35;
+        entity->posY.part16.integer = 9;
+        entity->timer = 0;
+        entity->ext.menuTitle.state = MENU_TITLE_STATE_SPIN;
+    case MENU_TITLE_STATE_SPIN:
+        if (entity->timer == 0)
+        {
+            entity->palette = 14;
+            entity->affineIndex = MENU_TITLE_AFFINE_SLOT(entity);
+            entity->affine = 1;
+        }
+        if (entity->timer < 16)
+        {
+            t = entity->timer++;
+            ObjAffine_Set(0, t << 12, t << 12, 0, 0, MENU_TITLE_AFFINE_SLOT(entity));
+        }
+        else
+        {
+            entity->affine = 0;
+        }
+        Sprite_Draw(entity);
+        break;
     }
 }
 
@@ -221,23 +227,23 @@ void MenuCursor_DrawForPage(struct EwramData_EntityData *entity)
     entity->animFrame = 0;
     switch (entity->state)
     {
-        case 1:
-        case 2:
-        case 4:
-        case 5:
-        case 8:
-        case 9:
-        case 10:
-            break;
-        case MENU_CURSOR_STATE_ITEM:
-            ItemMenu_DrawCursor(menu, entity);
-            break;
-        case MENU_CURSOR_STATE_BUTTON_CONFIG:
-            ButtonConfigMenu_DrawCursor(menu, entity);
-            break;
-        case MENU_CURSOR_STATE_BESTIARY:
-            BestiaryMenu_DrawCursor(menu, entity);
-            break;
+    case MENU_CURSOR_STATE_SOUL:
+    case MENU_CURSOR_STATE_EQUIPMENT:
+    case MENU_CURSOR_STATE_ABILITY:
+    case MENU_CURSOR_STATE_SAVE:
+    case MENU_CURSOR_STATE_UNUSED_8:
+    case MENU_CURSOR_STATE_UNUSED_9:
+    case MENU_CURSOR_STATE_UNUSED_10:
+        break;
+    case MENU_CURSOR_STATE_ITEM:
+        ItemMenu_DrawCursor(menu, entity);
+        break;
+    case MENU_CURSOR_STATE_BUTTON_CONFIG:
+        ButtonConfigMenu_DrawCursor(menu, entity);
+        break;
+    case MENU_CURSOR_STATE_BESTIARY:
+        BestiaryMenu_DrawCursor(menu, entity);
+        break;
     }
 }
 
@@ -250,16 +256,16 @@ void Shop_DrawCursors(struct EwramData_EntityData *entity)
     entity->animFrame = 0;
     switch (entity->state)
     {
-        case SHOP_MENU_STATE_CATEGORY:
-            MENU_CURSOR_X(entity) = 0x30;
-            MENU_CURSOR_Y(entity) = entity->subState * 24 + 0x28;
-            Cursor_Draw();
-            break;
-        case SHOP_MENU_STATE_BUY:
-        case SHOP_MENU_STATE_SELL:
-            Shop_DrawListCursor(entity);
-            MenuItemIcon_Draw();
-            break;
+    case SHOP_MENU_STATE_CATEGORY:
+        MENU_CURSOR_X(entity) = 0x30;
+        MENU_CURSOR_Y(entity) = entity->subState * 24 + 0x28;
+        Cursor_Draw();
+        break;
+    case SHOP_MENU_STATE_BUY:
+    case SHOP_MENU_STATE_SELL:
+        Shop_DrawListCursor(entity);
+        MenuItemIcon_Draw();
+        break;
     }
 }
 
@@ -409,9 +415,15 @@ s32 CursorSprite_Create(struct EwramData_EntityData *entity, u16 palette)
     EntityDelete(entity);
     switch (gEwramData->gameState.language)
     {
-    case 2: graphics = ObjGfx_LoadResource(sMenuCursorGfxLanguage2, 0); break;
-    case 3: graphics = ObjGfx_LoadResource(sMenuCursorGfxLanguage3, 0); break;
-    default: graphics = ObjGfx_LoadResource(sMenuCursorGfx, 0); break;
+    case 2:
+        graphics = ObjGfx_LoadResource(sMenuCursorGfxLanguage2, 0);
+        break;
+    case 3:
+        graphics = ObjGfx_LoadResource(sMenuCursorGfxLanguage3, 0);
+        break;
+    default:
+        graphics = ObjGfx_LoadResource(sMenuCursorGfx, 0);
+        break;
     }
     if (graphics >= 0)
     {
@@ -421,15 +433,15 @@ s32 CursorSprite_Create(struct EwramData_EntityData *entity, u16 palette)
         entity->updateFunc = CursorSprite_Update;
         result = 1;
     }
-    else result = 0;
+    else
+        result = 0;
     return result;
 }
 
 /* Language dependent graphics sets (English/other, French, German). */
 
 /* Draw the three equipped soul names in the soul menu and highlight the cursor row. */
-struct SoulMenu
-{
+struct SoulMenu {
     u8 pad[0x13];
     u8 type;
     u8 count;
@@ -456,15 +468,15 @@ void CursorSprite_Delete(struct EwramData_EntityData *entity)
     EntityDelete(entity);
     switch (gEwramData->gameState.language)
     {
-        case 2:
-            resource = sMenuCursorGfxLanguage2;
-            break;
-        case 3:
-            resource = sMenuCursorGfxLanguage3;
-            break;
-        default:
-            resource = sMenuCursorGfx;
-            break;
+    case 2:
+        resource = sMenuCursorGfxLanguage2;
+        break;
+    case 3:
+        resource = sMenuCursorGfxLanguage3;
+        break;
+    default:
+        resource = sMenuCursorGfx;
+        break;
     }
     ObjGfx_Unload(ObjGfx_Find(resource));
 }
@@ -545,137 +557,137 @@ s32 SoulMenu_Update(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-        case SOUL_MENU_INIT:
-            entity->ext.menuPage.category = result;
-            MENU_SAVED_TOP(entity) = result;
-            entity->ext.menuPage.top = result;
-            entity->ext.menuPage.count = 3;
-            entity->ext.menuPage.cursor = result;
-            entity->ext.menuPage.item = result;
+    case SOUL_MENU_INIT:
+        entity->ext.menuPage.category = result;
+        MENU_SAVED_TOP(entity) = result;
+        entity->ext.menuPage.top = result;
+        entity->ext.menuPage.count = 3;
+        entity->ext.menuPage.cursor = result;
+        entity->ext.menuPage.item = result;
+        entity->subState++;
+    case SOUL_MENU_CATEGORY:
+        if (pressed & KEY_A)
+        {
+            u8 *saved;
+
+            PlaySong(SE_MENU_SELECT);
             entity->subState++;
-        case SOUL_MENU_CATEGORY:
+            position = entity->ext.menuPage.cursor;
+            entity->ext.menuPage.cursor = entity->ext.menuPage.category;
+            entity->ext.menuPage.category = position;
+
+            saved = &MENU_SAVED_TOP(entity);
+            position = entity->ext.menuPage.top;
+            entity->ext.menuPage.top = *saved;
+            *saved = position;
+
+            SoulMenu_CountList(entity, entity->ext.menuPage.category);
+            SoulMenu_ShowSelection(entity);
+            SoulMenu_DrawSelectedSoulValue((struct SoulMenu *)entity);
+            Cursor_SetTilePosition((entity->ext.menuPage.cursor & 1) ? 0x10 : 2,
+                ((entity->ext.menuPageList.bytes[1] - entity->ext.menuPageList.bytes[2]) >> 1) + 10);
+        }
+        else if (pressed & KEY_B)
+        {
+            PlaySong(SE_MENU_BACK);
+            entity->subState = SOUL_MENU_CLOSE;
+        }
+        else if (repeated & (KEY_UP | KEY_DOWN))
+        {
+            s32 dir = 0;
+
+            entity->ext.menuPage.count = 3;
+            MENU_SAVED_TOP(entity) = dir;
+            entity->ext.menuPage.category = dir;
+            if (repeated & KEY_UP)
+            {
+                if ((s8)--entity->ext.menuPage.cursor < 0)
+                    entity->ext.menuPage.cursor = entity->ext.menuPage.count - 1;
+                dir = -1;
+            }
+            else if (repeated & KEY_DOWN)
+            {
+                entity->ext.menuPage.cursor++;
+                if (entity->ext.menuPageList.bytes[1] > entity->ext.menuPageList.bytes[0] - 1)
+                    entity->ext.menuPage.cursor = dir;
+                dir = 1;
+            }
+            SoulTypeSelector_SetDirection(&gEwramData->entityData[21], dir);
+            SoulMenu_DrawEquippedNames((struct SoulMenu *)entity);
+            SoulMenu_DrawList(entity, entity->ext.menuPageList.bytes[1]);
+            SoulMenu_PrintEquippedName(entity);
+            SoulMenu_DrawEquippedSoulValue((struct SoulMenu *)entity);
+            PlaySong(SE_MENU_CURSOR);
+        }
+        break;
+    case SOUL_MENU_LIST:
+        if (pressed & (KEY_A | KEY_B))
+        {
+            u8 *saved;
+
             if (pressed & KEY_A)
             {
-                u8 *saved;
-
-                PlaySong(SE_MENU_SELECT);
-                entity->subState++;
-                position = entity->ext.menuPage.cursor;
-                entity->ext.menuPage.cursor = entity->ext.menuPage.category;
-                entity->ext.menuPage.category = position;
-
-                saved = &MENU_SAVED_TOP(entity);
-                position = entity->ext.menuPage.top;
-                entity->ext.menuPage.top = *saved;
-                *saved = position;
-
-                SoulMenu_CountList(entity, entity->ext.menuPage.category);
-                SoulMenu_ShowSelection(entity);
-                SoulMenu_DrawSelectedSoulValue((struct SoulMenu *)entity);
-                Cursor_SetTilePosition((entity->ext.menuPage.cursor & 1) ? 0x10 : 2,
-                             ((entity->ext.menuPageList.bytes[1] - entity->ext.menuPageList.bytes[2]) >> 1) + 10);
-            }
-            else if (pressed & KEY_B)
-            {
-                PlaySong(SE_MENU_BACK);
-                entity->subState = SOUL_MENU_CLOSE;
-            }
-            else if (repeated & (KEY_UP | KEY_DOWN))
-            {
-                s32 dir = 0;
-
-                entity->ext.menuPage.count = 3;
-                MENU_SAVED_TOP(entity) = dir;
-                entity->ext.menuPage.category = dir;
-                if (repeated & KEY_UP)
-                {
-                    if ((s8)--entity->ext.menuPage.cursor < 0)
-                        entity->ext.menuPage.cursor = entity->ext.menuPage.count - 1;
-                    dir = -1;
-                }
-                else if (repeated & KEY_DOWN)
-                {
-                    entity->ext.menuPage.cursor++;
-                    if (entity->ext.menuPageList.bytes[1] > entity->ext.menuPageList.bytes[0] - 1)
-                        entity->ext.menuPage.cursor = dir;
-                    dir = 1;
-                }
-                SoulTypeSelector_SetDirection(&gEwramData->entityData[21], dir);
-                SoulMenu_DrawEquippedNames((struct SoulMenu *)entity);
-                SoulMenu_DrawList(entity, entity->ext.menuPageList.bytes[1]);
-                SoulMenu_PrintEquippedName(entity);
-                SoulMenu_DrawEquippedSoulValue((struct SoulMenu *)entity);
-                PlaySong(SE_MENU_CURSOR);
-            }
-            break;
-        case SOUL_MENU_LIST:
-            if (pressed & (KEY_A | KEY_B))
-            {
-                u8 *saved;
-
-                if (pressed & KEY_A)
-                {
-                    PlaySong(SE_MENU_CONFIRM);
-                    SoulMenu_EquipSelected((struct SoulMenu *)entity);
-                    SoulMenu_DrawList(entity, entity->ext.menuPage.category);
-                }
-                else
-                {
-                    PlaySong(SE_MENU_BACK);
-                }
-                entity->subState--;
-                entity->ext.menuPage.count = 3;
-                position = entity->ext.menuPage.cursor;
-                entity->ext.menuPage.cursor = entity->ext.menuPage.category;
-                entity->ext.menuPage.category = position;
-
-                saved = &MENU_SAVED_TOP(entity);
-                position = entity->ext.menuPage.top;
-                entity->ext.menuPage.top = *saved;
-                *saved = position;
-
-                SoulMenu_DrawEquippedNames((struct SoulMenu *)entity);
-                SoulMenu_DrawEquippedSoulValue((struct SoulMenu *)entity);
-                SoulMenu_PrintEquippedName(entity);
-                SoulMenu_ClearStatPreview();
+                PlaySong(SE_MENU_CONFIRM);
+                SoulMenu_EquipSelected((struct SoulMenu *)entity);
+                SoulMenu_DrawList(entity, entity->ext.menuPage.category);
             }
             else
             {
-                s32 row = entity->ext.menuPageList.bytes[1];
-                u8 last = entity->ext.menuPage.item;
-                s32 top = entity->ext.menuPageList.bytes[2];
-
-                if (MenuGrid_MoveCursor(entity, repeated) != 0 && row != entity->ext.menuPageList.bytes[1])
-                {
-                    PlaySong(SE_MENU_CURSOR);
-                    if (top != entity->ext.menuPageList.bytes[2])
-                        SoulMenu_DrawList(entity, entity->ext.menuPage.category);
-                    else
-                        SoulMenu_CountList(entity, entity->ext.menuPage.category);
-                    if (last != entity->ext.menuPage.item)
-                    {
-                        SoulMenu_ShowSelection(entity);
-                        SoulMenu_DrawSelectedSoulValue((struct SoulMenu *)entity);
-                        Cursor_SetTilePosition((entity->ext.menuPage.cursor & 1) ? 0x10 : 2,
-                                     ((entity->ext.menuPageList.bytes[1] - entity->ext.menuPageList.bytes[2]) >> 1) + 10);
-                    }
-                }
-                Cursor_Draw();
+                PlaySong(SE_MENU_BACK);
             }
-            break;
-        case SOUL_MENU_CLOSE:
-        {
-            struct EwramData_EntityData *cursor;
+            entity->subState--;
+            entity->ext.menuPage.count = 3;
+            position = entity->ext.menuPage.cursor;
+            entity->ext.menuPage.cursor = entity->ext.menuPage.category;
+            entity->ext.menuPage.category = position;
 
-            entity->subState = 0;
-            cursor = &gEwramData->entityData[21];
-            cursor->state = SOUL_TYPE_SELECTOR_STATE_DELETE;
-            SoulTypeSelector_Update((struct SoulTypeIcons *)&gEwramData->entityData[21]);
-            EntityDelete(&gEwramData->entityData[21]);
-            MenuPageTitle_Delete(&gEwramData->entityData[20]);
-            result = -1;
-            return result;
+            saved = &MENU_SAVED_TOP(entity);
+            position = entity->ext.menuPage.top;
+            entity->ext.menuPage.top = *saved;
+            *saved = position;
+
+            SoulMenu_DrawEquippedNames((struct SoulMenu *)entity);
+            SoulMenu_DrawEquippedSoulValue((struct SoulMenu *)entity);
+            SoulMenu_PrintEquippedName(entity);
+            SoulMenu_ClearStatPreview();
         }
+        else
+        {
+            s32 row = entity->ext.menuPageList.bytes[1];
+            u8 last = entity->ext.menuPage.item;
+            s32 top = entity->ext.menuPageList.bytes[2];
+
+            if (MenuGrid_MoveCursor(entity, repeated) != 0 && row != entity->ext.menuPageList.bytes[1])
+            {
+                PlaySong(SE_MENU_CURSOR);
+                if (top != entity->ext.menuPageList.bytes[2])
+                    SoulMenu_DrawList(entity, entity->ext.menuPage.category);
+                else
+                    SoulMenu_CountList(entity, entity->ext.menuPage.category);
+                if (last != entity->ext.menuPage.item)
+                {
+                    SoulMenu_ShowSelection(entity);
+                    SoulMenu_DrawSelectedSoulValue((struct SoulMenu *)entity);
+                    Cursor_SetTilePosition((entity->ext.menuPage.cursor & 1) ? 0x10 : 2,
+                        ((entity->ext.menuPageList.bytes[1] - entity->ext.menuPageList.bytes[2]) >> 1) + 10);
+                }
+            }
+            Cursor_Draw();
+        }
+        break;
+    case SOUL_MENU_CLOSE:
+    {
+        struct EwramData_EntityData *cursor;
+
+        entity->subState = 0;
+        cursor = &gEwramData->entityData[21];
+        cursor->state = SOUL_TYPE_SELECTOR_STATE_DELETE;
+        SoulTypeSelector_Update((struct SoulTypeIcons *)&gEwramData->entityData[21]);
+        EntityDelete(&gEwramData->entityData[21]);
+        MenuPageTitle_Delete(&gEwramData->entityData[20]);
+        result = -1;
+        return result;
+    }
     }
 
     if (entity->subState != SOUL_MENU_CLOSE)
@@ -711,21 +723,21 @@ void SoulMenu_CountList(struct EwramData_EntityData *entity, s32 kind)
     entity->ext.menuPage.item = 0xFF;
     switch (kind)
     {
-        case 0:
-            type = 0;
-            max = 0x38;
-            equipped = ewram->playerStatus.redSoulList;
-            break;
-        case 1:
-            type = 1;
-            max = 0x19;
-            equipped = ewram->playerStatus.blueSoulList;
-            break;
-        case 2:
-            type = 2;
-            max = 0x24;
-            equipped = ewram->playerStatus.yellowSoulList;
-            break;
+    case 0:
+        type = 0;
+        max = 0x38;
+        equipped = ewram->playerStatus.redSoulList;
+        break;
+    case 1:
+        type = 1;
+        max = 0x19;
+        equipped = ewram->playerStatus.blueSoulList;
+        break;
+    case 2:
+        type = 2;
+        max = 0x24;
+        equipped = ewram->playerStatus.yellowSoulList;
+        break;
     }
 
     if (entity->ext.menuPageList.bytes[2] == 0)
@@ -830,18 +842,18 @@ void SoulMenu_DrawCategoryIcon(struct EwramData_EntityData *entity)
         kind = entity->ext.menuPageList.bytes[1];
     switch (kind)
     {
-        case 0:
-            cursor->palette = 10;
-            cursor->animFrame = 0x1B;
-            break;
-        case 1:
-            cursor->palette = 11;
-            cursor->animFrame = 0x1C;
-            break;
-        case 2:
-            cursor->palette = 12;
-            cursor->animFrame = 0x1D;
-            break;
+    case 0:
+        cursor->palette = 10;
+        cursor->animFrame = 0x1B;
+        break;
+    case 1:
+        cursor->palette = 11;
+        cursor->animFrame = 0x1C;
+        break;
+    case 2:
+        cursor->palette = 12;
+        cursor->animFrame = 0x1D;
+        break;
     }
     Sprite_Draw(cursor);
 }
@@ -873,21 +885,21 @@ void SoulMenu_DrawEquippedNames(struct SoulMenu *menu)
         text = 0x34F;
         switch (i)
         {
-            case 0:
-                if (equip->equippedRedSoul != 0)
-                    text = equip->equippedRedSoul + 0xE2;
-                pal = 0x8000;
-                break;
-            case 1:
-                if (equip->equippedBlueSoul != 0)
-                    text = 0x11A + equip->equippedBlueSoul;
-                pal = 0x9000;
-                break;
-            case 2:
-                if (equip->equippedYellowSoul != 0)
-                    text = 0x132 + equip->equippedYellowSoul;
-                pal = 0x6000;
-                break;
+        case 0:
+            if (equip->equippedRedSoul != 0)
+                text = equip->equippedRedSoul + 0xE2;
+            pal = 0x8000;
+            break;
+        case 1:
+            if (equip->equippedBlueSoul != 0)
+                text = 0x11A + equip->equippedBlueSoul;
+            pal = 0x9000;
+            break;
+        case 2:
+            if (equip->equippedYellowSoul != 0)
+                text = 0x132 + equip->equippedYellowSoul;
+            pal = 0x6000;
+            break;
         }
         /* Entries 1 and 3 (odd) go to the right column (x 0x15). */
         odd = (i + 1) % 2u;
@@ -1108,21 +1120,21 @@ void SoulList_UpdateForEquip(struct SoulMenu *menu)
     empty = 0;
     switch (menu->type)
     {
-        case 0:
-            type = 0;
-            hist = gEwramData->playerStatus.redSoulList;
-            cur = equip->equippedRedSoul;
-            break;
-        case 1:
-            type = 1;
-            hist = gEwramData->playerStatus.blueSoulList;
-            cur = equip->equippedBlueSoul;
-            break;
-        case 2:
-            type = 2;
-            hist = gEwramData->playerStatus.yellowSoulList;
-            cur = equip->equippedYellowSoul;
-            break;
+    case 0:
+        type = 0;
+        hist = gEwramData->playerStatus.redSoulList;
+        cur = equip->equippedRedSoul;
+        break;
+    case 1:
+        type = 1;
+        hist = gEwramData->playerStatus.blueSoulList;
+        cur = equip->equippedBlueSoul;
+        break;
+    case 2:
+        type = 2;
+        hist = gEwramData->playerStatus.yellowSoulList;
+        cur = equip->equippedYellowSoul;
+        break;
     }
     for (i = 0; i < 4; i++)
     {
@@ -1174,18 +1186,18 @@ void SoulMenu_EquipSelected(struct SoulMenu *menu)
     equip = &gEwramData->playerStatus;
     switch (menu->type)
     {
-        case 0:
-            slot = &gEwramData->playerStatus.equippedRedSoul;
-            type = 0;
-            break;
-        case 1:
-            slot = &gEwramData->playerStatus.equippedBlueSoul;
-            type = 1;
-            break;
-        case 2:
-            slot = &gEwramData->playerStatus.equippedYellowSoul;
-            type = 2;
-            break;
+    case 0:
+        slot = &gEwramData->playerStatus.equippedRedSoul;
+        type = 0;
+        break;
+    case 1:
+        slot = &gEwramData->playerStatus.equippedBlueSoul;
+        type = 1;
+        break;
+    case 2:
+        slot = &gEwramData->playerStatus.equippedYellowSoul;
+        type = 2;
+        break;
     }
     Player_RefreshEquipmentStats();
     if (*slot != 0)
@@ -1415,24 +1427,24 @@ void SoulMenu_PrintEquippedName(struct EwramData_EntityData *entity)
 
     switch (entity->ext.menuPage.cursor)
     {
-        case 0:
-            if (player->equippedRedSoul != 0)
-                text = player->equippedRedSoul + 0x1E3;
-            else
-                text = 0x37D;
-            break;
-        case 1:
-            if (player->equippedBlueSoul != 0)
-                text = player->equippedBlueSoul + 0x21B;
-            else
-                text = 0x37E;
-            break;
-        case 2:
-            if (player->equippedYellowSoul != 0)
-                text = player->equippedYellowSoul + 0x233;
-            else
-                text = 0x37F;
-            break;
+    case 0:
+        if (player->equippedRedSoul != 0)
+            text = player->equippedRedSoul + 0x1E3;
+        else
+            text = 0x37D;
+        break;
+    case 1:
+        if (player->equippedBlueSoul != 0)
+            text = player->equippedBlueSoul + 0x21B;
+        else
+            text = 0x37E;
+        break;
+    case 2:
+        if (player->equippedYellowSoul != 0)
+            text = player->equippedYellowSoul + 0x233;
+        else
+            text = 0x37F;
+        break;
     }
 
     Text12_SetRegion(0, 0, 0x1D, 2);
@@ -1467,15 +1479,15 @@ void SoulList_Insert(s32 kind, s32 soul)
     soul++;
     switch (kind)
     {
-        case 0:
-            list = player->redSoulList;
-            break;
-        case 1:
-            list = player->blueSoulList;
-            break;
-        case 2:
-            list = player->yellowSoulList;
-            break;
+    case 0:
+        list = player->redSoulList;
+        break;
+    case 1:
+        list = player->blueSoulList;
+        break;
+    case 2:
+        list = player->yellowSoulList;
+        break;
     }
     for (i = 0; i <= 3; i++)
     {
@@ -1506,15 +1518,15 @@ void SoulList_WriteValue(s32 kind, s32 value)
 
     switch (kind)
     {
-        case 0:
-            list = player->redSoulList;
-            break;
-        case 1:
-            list = player->blueSoulList;
-            break;
-        case 2:
-            list = player->yellowSoulList;
-            break;
+    case 0:
+        list = player->redSoulList;
+        break;
+    case 1:
+        list = player->blueSoulList;
+        break;
+    case 2:
+        list = player->yellowSoulList;
+        break;
     }
     for (i = 0; i <= 3; i++)
     {

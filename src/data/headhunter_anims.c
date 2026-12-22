@@ -9,21 +9,21 @@
 
 const u8 sHeadhunterAnimScript0[] = {
     ANIM_SCRIPT_INLINE(1),
-        ANIM_STEP(1, 120),
+    ANIM_STEP(1, 120),
 };
 
 const u8 sHeadhunterAnimScript1[] = {
     ANIM_SCRIPT_INLINE(1),
-        ANIM_STEP(14, 120),
+    ANIM_STEP(14, 120),
     /* +0x8 */
     ANIM_SCRIPT_INLINE(1),
-        ANIM_STEP(24, 120),
+    ANIM_STEP(24, 120),
 };
 
 const u8 sHeadhunterAnimScript2[] = {
     ANIM_SCRIPT_INLINE(1),
-        ANIM_STEP(51, 120),
+    ANIM_STEP(51, 120),
     /* +0x8 */
     ANIM_SCRIPT_INLINE(1),
-        ANIM_STEP(79, 120),
+    ANIM_STEP(79, 120),
 };

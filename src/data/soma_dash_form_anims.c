@@ -8,4 +8,3 @@
 const u8 *const sSomaDashFormAnims[] = {
     sSomaDashFormAnim0, sSomaDashFormAnim1, sSomaDashFormAnim2,
 };
-

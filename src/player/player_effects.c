@@ -43,40 +43,40 @@ void PlayerEffectSetPart_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case EFFECT_PART_STATE_INIT:
-            gfx = ObjGfx_Find((u8 *)sCommonObjectGfx);
-            Sprite_Attach(entity, (u8 *)sCommonObjectSpriteSheet, gfx, 6);
-            entity->drawFunc = NULL;
-            entity->spriteLayer = 0xD;
-            Anim_StartIndexed(entity, (u8) entity->ext.playerEffectSet.anim, 0, 0);
-            Anim_Update(entity);
-            entity->scrollWithBg = 1;
-            entity->state = EFFECT_PART_STATE_DELAY;
-            entity->drawSkip = 1;
-            break;
+    case EFFECT_PART_STATE_INIT:
+        gfx = ObjGfx_Find((u8 *)sCommonObjectGfx);
+        Sprite_Attach(entity, (u8 *)sCommonObjectSpriteSheet, gfx, 6);
+        entity->drawFunc = NULL;
+        entity->spriteLayer = 0xD;
+        Anim_StartIndexed(entity, (u8)entity->ext.playerEffectSet.anim, 0, 0);
+        Anim_Update(entity);
+        entity->scrollWithBg = 1;
+        entity->state = EFFECT_PART_STATE_DELAY;
+        entity->drawSkip = 1;
+        break;
 
-        case EFFECT_PART_STATE_DELAY:
-            if (entity->timer == 0)
-            {
-                entity->state = EFFECT_PART_STATE_MOVE;
-                entity->drawFunc = Sprite_DrawEntity;
-            }
-            else
-            {
-                entity->timer -= 1;
-            }
-            break;
+    case EFFECT_PART_STATE_DELAY:
+        if (entity->timer == 0)
+        {
+            entity->state = EFFECT_PART_STATE_MOVE;
+            entity->drawFunc = Sprite_DrawEntity;
+        }
+        else
+        {
+            entity->timer -= 1;
+        }
+        break;
 
-        case EFFECT_PART_STATE_MOVE:
-            entity->posX.whole += entity->velX.whole;
-            entity->posY.whole += entity->velY.whole;
-            animResult = Anim_Update(entity);
-            if (animResult == 3)
-            {
-                entity->deleteRequested = 1;
-                entity->state = EFFECT_PART_STATE_DONE;
-            }
-            return;
+    case EFFECT_PART_STATE_MOVE:
+        entity->posX.whole += entity->velX.whole;
+        entity->posY.whole += entity->velY.whole;
+        animResult = Anim_Update(entity);
+        if (animResult == 3)
+        {
+            entity->deleteRequested = 1;
+            entity->state = EFFECT_PART_STATE_DONE;
+        }
+        return;
     }
 }
 
@@ -235,7 +235,7 @@ void Player_SpawnEffectSet(s32 set, s32 facing)
     const struct PlayerEffectPartDefinition *part;
     s32 baseX;
     s32 baseY2;
-    
+
     if (facing == 1)
     {
         dir = 1;
@@ -277,8 +277,7 @@ void Player_SpawnEffectSet(s32 set, s32 facing)
 
         part++;
         remaining--;
-    }
-    while (remaining != 0);
+    } while (remaining != 0);
 }
 
 /**
@@ -298,11 +297,11 @@ void Effect_UpdatePlayerSurfaceEffect(struct EwramData_EntityData *entity)
     s32 playerY;
     s32 surfaceY;
 
-    if (entity->state == 0)
+    if (entity->state == OBJ_STATE_INIT)
     {
-        playerX = (s16) gEwramData->playerState.player->posX.part16.integer;
+        playerX = (s16)gEwramData->playerState.player->posX.part16.integer;
         entity->posX.part16.integer = playerX;
-        playerY = (s16) gEwramData->playerState.player->posY.part16.integer;
+        playerY = (s16)gEwramData->playerState.player->posY.part16.integer;
         entity->posY.part16.integer = playerY;
 
         bg = &gEwramData->bgInfo[1];
@@ -351,22 +350,22 @@ void Effect_UpdateFallingDebris(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
-            gfx = ObjGfx_Find((u8 *)sCommonObjectGfx);
-            Sprite_Attach(entity, (u8 *)sCommonObjectSpriteSheet, gfx, 6);
-            entity->drawFunc = Sprite_DrawEntity;
-            Entity_SetAnimFrame(entity, 0x40);
-            entity->flipX = RandomNumberGenerator() & 1;
-            entity->spriteLayer = 0xD;
-            entity->scrollWithBg = 1;
-            entity->state += 1;
-            break;
+    case OBJ_STATE_INIT:
+        gfx = ObjGfx_Find((u8 *)sCommonObjectGfx);
+        Sprite_Attach(entity, (u8 *)sCommonObjectSpriteSheet, gfx, 6);
+        entity->drawFunc = Sprite_DrawEntity;
+        Entity_SetAnimFrame(entity, 0x40);
+        entity->flipX = RandomNumberGenerator() & 1;
+        entity->spriteLayer = 0xD;
+        entity->scrollWithBg = 1;
+        entity->state += 1;
+        break;
 
-        case 1:
-            entity->posX.whole += entity->velX.whole;
-            entity->posY.whole += entity->velY.whole;
-            entity->velY.whole += Q16(0.125);
-            break;
+    case OBJ_STATE_ACTIVE:
+        entity->posX.whole += entity->velX.whole;
+        entity->posY.whole += entity->velY.whole;
+        entity->velY.whole += Q16(0.125);
+        break;
     }
 
     if (EntityIsOutsideScreen(entity, 3) != 0)
@@ -383,7 +382,7 @@ const u8 sPlayerSurfaceEffects[][2] = {
     // [4] =  { [0] = 0x01, [1] = 0x00 },
     // [5] =  { [0] = 0x00, [1] = 0x00 },
     // [6] =  { [0] = 0xE0, [1] = 0x00 },
-    // [7] =  { [0] = 0xBF, [1] = 0x00 }, 
+    // [7] =  { [0] = 0xBF, [1] = 0x00 },
     // [8] =  { [0] = 0x03, [1] = 0x00 },
     // [9] =  { [0] = 0x00, [1] = 0x00 },
     // [10] = { [0] = 0x80, [1] = 0x00 },
@@ -391,7 +390,7 @@ const u8 sPlayerSurfaceEffects[][2] = {
     // [12] = { [0] = 0x80, [1] = 0x00 },
     // [13] = { [0] = 0xA0, [1] = 0x00 },
     // [14] = { [0] = 0x00, [1] = 0x01 },
-    // [15] = { [0] = 0xC0, [1] = 0x00 }, 
+    // [15] = { [0] = 0xC0, [1] = 0x00 },
 };
 
 /**
@@ -430,7 +429,7 @@ void Effect_SpawnDebrisBurst(struct EwramData_EntityData *entity)
         if (child != NULL)
         {
             child->posX.whole = entity->posX.whole + (i << 0xF) + RandomSigned(0x8000);
-            child->posY.whole = entity->posY.whole -  0x100000 + (RandomSigned(0x1000) << 8);
+            child->posY.whole = entity->posY.whole - 0x100000 + (RandomSigned(0x1000) << 8);
             child->velX.whole = (i << 0xF) + RandomSigned(0x4000);
             child->velY.whole = RandomSigned(0x4000) - 0x18000;
             continue;
@@ -513,7 +512,7 @@ void PushBlockGroup_Create(struct EwramData_EntityData *entity)
         for (i = 0; i < count; i++)
         {
             child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, PushBlock_Update);
-            Sprite_Attach(child, (u8 *)sPushBlockGroupSpriteSheet, tileSlot, (s32) paletteIndex);
+            Sprite_Attach(child, (u8 *)sPushBlockGroupSpriteSheet, tileSlot, (s32)paletteIndex);
             child->animFrame = 0;
             child->drawFunc = Sprite_DrawEntity;
             child->scrollWithBg = 1;
@@ -798,9 +797,9 @@ static inline s32 PushBlockGroup_CeilingCorrectionInline(struct EwramData_Entity
     correction = 0;
     roomX = x;
     bg = &gEwramData->bgInfo[1];
-    screenX = (roomX - (s16) bg->xPos.part16.integer) << 0x10;
-    screenY = (y - (s16) bg->yPos.part16.integer) << 0x10;
-    
+    screenX = (roomX - (s16)bg->xPos.part16.integer) << 0x10;
+    screenY = (y - (s16)bg->yPos.part16.integer) << 0x10;
+
     if (entity == NULL)
     {
         return 0;
@@ -857,9 +856,9 @@ static inline s32 PushBlockGroup_FloorCorrectionInline(struct EwramData_EntityDa
     correction = 0;
     roomX = x;
     bg = &gEwramData->bgInfo[1];
-    screenX = (roomX - (s16) bg->xPos.part16.integer) << 0x10;
-    screenY = (y - (s16) bg->yPos.part16.integer) << 0x10;
-    
+    screenX = (roomX - (s16)bg->xPos.part16.integer) << 0x10;
+    screenY = (y - (s16)bg->yPos.part16.integer) << 0x10;
+
     if (entity == NULL)
     {
         return 0;
@@ -923,9 +922,9 @@ static inline s32 PushBlockGroup_WallRightCorrectionInline(struct EwramData_Enti
     correction = 0;
     roomX = x;
     bg = &gEwramData->bgInfo[1];
-    screenX = (roomX - (s16) bg->xPos.part16.integer) << 0x10;
-    screenY = (y - (s16) bg->yPos.part16.integer) << 0x10;
-    
+    screenX = (roomX - (s16)bg->xPos.part16.integer) << 0x10;
+    screenY = (y - (s16)bg->yPos.part16.integer) << 0x10;
+
     if (entity == NULL)
     {
         return 0;
@@ -1001,9 +1000,9 @@ static inline s32 PushBlockGroup_WallLeftCorrectionInline(struct EwramData_Entit
     correction = 0;
     roomX = x;
     bg = &gEwramData->bgInfo[1];
-    screenX = (roomX - (s16) bg->xPos.part16.integer) << 0x10;
-    screenY = (y - (s16) bg->yPos.part16.integer) << 0x10;
-    
+    screenX = (roomX - (s16)bg->xPos.part16.integer) << 0x10;
+    screenY = (y - (s16)bg->yPos.part16.integer) << 0x10;
+
     if (entity == NULL)
     {
         return 0;

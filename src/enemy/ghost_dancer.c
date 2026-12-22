@@ -21,7 +21,7 @@
 
 u8 GhostDancer_LoadGraphics(struct EwramData_EntityData *);
 void GhostDancer_DamagePlayerOnContact(struct EwramData_EntityData *entity);
-void GhostDancer_OnHit(struct EwramData_EntityData *entity,s32 hit,u16 *info);
+void GhostDancer_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 *info);
 void GhostDancer_UpdateBestiaryPreview(struct EwramData_EntityData *);
 void GhostDancer_UpdateMovement(struct EwramData_EntityData *);
 void GhostDancer_UpdateDeath(struct EwramData_EntityData *);
@@ -68,37 +68,37 @@ void EnemyGhostDancerCreate(struct EwramData_EntityData *input)
  */
 u8 GhostDancer_LoadGraphics(struct EwramData_EntityData *entity)
 {
-    u8 *palette=sGhostDancerPalette;
-    u8 *animation=sGhostDancerSpriteSheet;
-    u8 *graphics=sGhostDancerGfx;
-    s32 slot=ObjGfx_Find(graphics);
-    if(slot<0)
+    u8 *palette = sGhostDancerPalette;
+    u8 *animation = sGhostDancerSpriteSheet;
+    u8 *graphics = sGhostDancerGfx;
+    s32 slot = ObjGfx_Find(graphics);
+    if (slot < 0)
     {
-        slot=ObjGfx_LoadResource(graphics,0);
-        if(slot<0)
+        slot = ObjGfx_LoadResource(graphics, 0);
+        if (slot < 0)
         {
             EntityDelete(entity);
             return 0;
         }
     }
-    entity->basePalette=ObjPalette_FindOrLoadVariant(palette,(u8)entity->spawnParam0);
-    if(entity->basePalette==255)
+    entity->basePalette = ObjPalette_FindOrLoadVariant(palette, (u8)entity->spawnParam0);
+    if (entity->basePalette == 255)
     {
         EntityDelete(entity);
         return 0;
     }
-    if(!Sprite_Attach(entity,animation,slot,entity->basePalette))
+    if (!Sprite_Attach(entity, animation, slot, entity->basePalette))
     {
         EntityDelete(entity);
         return 0;
     }
-    if(!Anim_StartIndexed(entity,0,0,1))
+    if (!Anim_StartIndexed(entity, 0, 0, 1))
     {
         EntityDelete(entity);
         return 0;
     }
     Anim_Update(entity);
-    entity->drawFunc=Sprite_DrawEntity;
+    entity->drawFunc = Sprite_DrawEntity;
     return 1;
     EntityDelete(entity);
     return 0;
@@ -108,75 +108,83 @@ u8 GhostDancer_LoadGraphics(struct EwramData_EntityData *entity)
 void EnemyGhostDancerUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    if(entity->state==GHOST_DANCER_STATE_PREVIEW)
+    if (entity->state == GHOST_DANCER_STATE_PREVIEW)
     {
         GhostDancer_UpdateBestiaryPreview(entity);
         return;
     }
-    entity->hidden=EntityIsOutsideScreen(entity,4);
-    if(entity->state != GHOST_DANCER_STATE_DEATH)
+    entity->hidden = EntityIsOutsideScreen(entity, 4);
+    if (entity->state != GHOST_DANCER_STATE_DEATH)
     {
-        s32 mode=entity->ext.ghostDancer.mode;
-        switch(mode)
+        s32 mode = entity->ext.ghostDancer.mode;
+        switch (mode)
         {
-            case 0:
-                entity->objMode=0;
-                break;
-            case 1:
-                if(mode &= entity->ext.ghostDancer.timer)
-                    entity->objMode=0;
-                else
-                    entity->objMode=1;
-                if((s8)entity->ext.ghostDancer.timer++>32)
-                {
-                    entity->ext.ghostDancer.mode++;
-                    entity->ext.ghostDancer.timer=0;
-                }
-                break;
-            case 2:
-                entity->objMode=1;
-                break;
-            case 3:
-                if(entity->ext.ghostDancer.timer & 1)
-                    entity->objMode=1;
-                else
-                    entity->objMode=0;
-                if((s8)entity->ext.ghostDancer.timer++>32)
-                {
-                    entity->ext.ghostDancer.mode=0;
-                    entity->ext.ghostDancer.timer=0;
-                }
-                break;
+        case 0:
+            entity->objMode = 0;
+            break;
+        case 1:
+            if (mode &= entity->ext.ghostDancer.timer)
+                entity->objMode = 0;
+            else
+                entity->objMode = 1;
+            if ((s8)entity->ext.ghostDancer.timer++ > 32)
+            {
+                entity->ext.ghostDancer.mode++;
+                entity->ext.ghostDancer.timer = 0;
+            }
+            break;
+        case 2:
+            entity->objMode = 1;
+            break;
+        case 3:
+            if (entity->ext.ghostDancer.timer & 1)
+                entity->objMode = 1;
+            else
+                entity->objMode = 0;
+            if ((s8)entity->ext.ghostDancer.timer++ > 32)
+            {
+                entity->ext.ghostDancer.mode = 0;
+                entity->ext.ghostDancer.timer = 0;
+            }
+            break;
         }
     }
-    if(Enemy_IsStunned(entity))
+    if (Enemy_IsStunned(entity))
     {
-        if(entity->state != GHOST_DANCER_STATE_DEATH)
-            Hit_CheckWithPlayer(&result,entity);
+        if (entity->state != GHOST_DANCER_STATE_DEATH)
+            Hit_CheckWithPlayer(&result, entity);
         return;
     }
-    switch(entity->state)
+    switch (entity->state)
     {
-        case GHOST_DANCER_STATE_START:
-        case GHOST_DANCER_STATE_MOVEMENT:
-            GhostDancer_UpdateMovement(entity);
-            break;
-        case GHOST_DANCER_STATE_DEATH:
-            GhostDancer_UpdateDeath(entity);
-            break;
+    case GHOST_DANCER_STATE_START:
+    case GHOST_DANCER_STATE_MOVEMENT:
+        GhostDancer_UpdateMovement(entity);
+        break;
+    case GHOST_DANCER_STATE_DEATH:
+        GhostDancer_UpdateDeath(entity);
+        break;
     }
     Entity_AnimateWithBoxes(entity);
-    if(entity->state != GHOST_DANCER_STATE_DEATH)
-        Hit_CheckWithPlayer(&result,entity);
+    if (entity->state != GHOST_DANCER_STATE_DEATH)
+        Hit_CheckWithPlayer(&result, entity);
 }
 
 /* Alternate movement helper reacts to the player's distance and random pauses. */
 static inline s32 HorizontalDistance(struct EwramData_EntityData *entity)
 {
-    s32 value=Entity_GetTargetDistanceX(entity);
-    if(value<0) value=-value;
+    s32 value = Entity_GetTargetDistanceX(entity);
+    if (value < 0)
+        value = -value;
     return value;
 }
+/* Steps of GhostDancer_UpdateUnusedState. */
+enum {
+    GHOST_DANCER_UNUSED_START = 0,
+    GHOST_DANCER_UNUSED_MOVE = 1,
+    GHOST_DANCER_UNUSED_TURN = 2,
+};
+
 /**
  * @brief Unreferenced movement state between the Ghost Dancer functions:
  * reverse the velocity, then react when the target is above within 160
@@ -184,50 +192,52 @@ static inline s32 HorizontalDistance(struct EwramData_EntityData *entity)
  */
 void GhostDancer_UpdateUnusedState(struct EwramData_EntityData *entity)
 {
-    switch(entity->subState)
+    switch (entity->subState)
     {
-        case 0:
-            if(!entity->flipX)
-                entity->velX.whole=-entity->velX.whole;
-            entity->velX.whole=-entity->velX.whole;
-            Anim_StartIndexed(entity,0,0,1);
-            entity->subState++;
-            break;
-        case 1:
+    case GHOST_DANCER_UNUSED_START:
+        if (!entity->flipX)
+            entity->velX.whole = -entity->velX.whole;
+        entity->velX.whole = -entity->velX.whole;
+        Anim_StartIndexed(entity, 0, 0, 1);
+        entity->subState++;
+        break;
+    case GHOST_DANCER_UNUSED_MOVE:
+    {
+        u8 *animation;
+        if (Entity_GetTargetDistanceY(entity) < 0 && Entity_GetTargetDistanceY(entity) > -160 && HorizontalDistance(entity) <= 127)
         {
-            u8 *animation;
-            if(Entity_GetTargetDistanceY(entity)<0 && Entity_GetTargetDistanceY(entity)>-160 && HorizontalDistance(entity)<=127)
-            {
-                u32 frame=entity->animScriptIndex;
-                animation=&entity->animScriptIndex;
-                if(frame!=1) Anim_StartIndexed(entity,1,0,1);
-            }
-            else
-            {
-                u32 frame=entity->animScriptIndex;
-                animation=&entity->animScriptIndex;
-                if(frame!=0) Anim_StartIndexed(entity,0,0,1);
-            }
-            if(Entity_GetTargetDistanceY(entity)<0 && Entity_GetTargetDistanceY(entity)>-160 && HorizontalDistance(entity)<=95)
-            {
-                entity->state = GHOST_DANCER_STATE_MOVEMENT;
-                entity->subState=0;
-                break;
-            }
-            if(!(RandomNumberGenerator() & 127) && *animation==0)
-            {
-                Anim_StartIndexed(entity,1,0,1);
-                entity->subState++;
-            }
+            u32 frame = entity->animScriptIndex;
+            animation = &entity->animScriptIndex;
+            if (frame != 1)
+                Anim_StartIndexed(entity, 1, 0, 1);
+        }
+        else
+        {
+            u32 frame = entity->animScriptIndex;
+            animation = &entity->animScriptIndex;
+            if (frame != 0)
+                Anim_StartIndexed(entity, 0, 0, 1);
+        }
+        if (Entity_GetTargetDistanceY(entity) < 0 && Entity_GetTargetDistanceY(entity) > -160 && HorizontalDistance(entity) <= 95)
+        {
+            entity->state = GHOST_DANCER_STATE_MOVEMENT;
+            entity->subState = 0;
             break;
         }
-        case 2:
-            if(entity->animScriptIndex == 1 && entity->animStep == 0 && entity->animTimer == 0)
-            {
-                Anim_StartIndexed(entity,0,0,1);
-                entity->subState--;
-            }
-            break;
+        if (!(RandomNumberGenerator() & 127) && *animation == 0)
+        {
+            Anim_StartIndexed(entity, 1, 0, 1);
+            entity->subState++;
+        }
+        break;
+    }
+    case GHOST_DANCER_UNUSED_TURN:
+        if (entity->animScriptIndex == 1 && entity->animStep == 0 && entity->animTimer == 0)
+        {
+            Anim_StartIndexed(entity, 0, 0, 1);
+            entity->subState--;
+        }
+        break;
     }
 }
 
@@ -238,48 +248,49 @@ void GhostDancer_UpdateUnusedState(struct EwramData_EntityData *entity)
  */
 void GhostDancer_UpdateMovement(struct EwramData_EntityData *entity)
 {
-    s32 state=entity->subState;
+    s32 state = entity->subState;
     s32 phase;
     s32 period;
-    switch(state)
+    switch (state)
     {
-        case 0:
-            Anim_StartIndexed(entity,0,0,1);
-            entity->velX.whole=state;
-            entity->velY.whole=state;
-            if(Entity_GetTargetDistanceX(entity)>0)
-                entity->flipX=0;
-            else
-                entity->flipX=1;
-            if(!entity->flipX)
-                entity->velX.whole=-entity->velX.whole;
-            entity->ext.ghostDancer.phase=0;
-            entity->ext.ghostDancer.cycles=0;
-            entity->timer=0;
-            entity->subState++;
-            break;
-        case 1:
-            entity->velX.whole=(u32)Cos(entity->ext.ghostDancer.phase)<<1;
-            entity->posX.whole+=entity->velX.whole;
-            entity->posY.whole+=entity->velY.whole+Sin(entity->ext.ghostDancer.phase*4);
-            entity->ext.ghostDancer.phase+=128;
-            if(!entity->ext.ghostDancer.phase)
-                entity->ext.ghostDancer.cycles++;
-            if(!entity->velX.whole)
-                Anim_StartIndexed(entity,(u16)(1-entity->animScriptIndex),0,1);
+    case STEP_START:
+        Anim_StartIndexed(entity, 0, 0, 1);
+        entity->velX.whole = state;
+        entity->velY.whole = state;
+        if (Entity_GetTargetDistanceX(entity) > 0)
+            entity->flipX = 0;
+        else
+            entity->flipX = 1;
+        if (!entity->flipX)
+            entity->velX.whole = -entity->velX.whole;
+        entity->ext.ghostDancer.phase = 0;
+        entity->ext.ghostDancer.cycles = 0;
+        entity->timer = 0;
+        entity->subState++;
+        break;
+    case STEP_RUN:
+        entity->velX.whole = (u32)Cos(entity->ext.ghostDancer.phase) << 1;
+        entity->posX.whole += entity->velX.whole;
+        entity->posY.whole += entity->velY.whole + Sin(entity->ext.ghostDancer.phase * 4);
+        entity->ext.ghostDancer.phase += 128;
+        if (!entity->ext.ghostDancer.phase)
+            entity->ext.ghostDancer.cycles++;
+        if (!entity->velX.whole)
+            Anim_StartIndexed(entity, (u16)(1 - entity->animScriptIndex), 0, 1);
 
-            phase = entity->ext.ghostDancer.phase;
-            period = 0x8000;
-            if(phase%period==0)
-            { u32 mode=(u8)entity->ext.ghostDancer.mode;
-            if(!(state &= mode))
+        phase = entity->ext.ghostDancer.phase;
+        period = 0x8000;
+        if (phase % period == 0)
+        {
+            u32 mode = (u8)entity->ext.ghostDancer.mode;
+            if (!(state &= mode))
             {
-                entity->ext.ghostDancer.side=1-entity->ext.ghostDancer.side;
-                entity->ext.ghostDancer.mode=mode+1;
-                entity->ext.ghostDancer.timer=0;
+                entity->ext.ghostDancer.side = 1 - entity->ext.ghostDancer.side;
+                entity->ext.ghostDancer.mode = mode + 1;
+                entity->ext.ghostDancer.timer = 0;
             }
-            }
-            break;
+        }
+        break;
     }
 }
 
@@ -289,19 +300,19 @@ void GhostDancer_UpdateMovement(struct EwramData_EntityData *entity)
  */
 void GhostDancer_UpdateDeath(struct EwramData_EntityData *entity)
 {
-    switch(entity->subState)
+    switch (entity->subState)
     {
-        case 0:
-            Anim_StartIndexed(entity,2,0,0);
-            entity->palette=entity->basePalette;
-            entity->objMode=1;
-            entity->state = GHOST_DANCER_STATE_DEATH;
-            entity->subState++;
-            entity->objMode=1;
-        case 1:
-            if(entity->animDone)
-                entity->deleteRequested=1;
-            break;
+    case STEP_START:
+        Anim_StartIndexed(entity, 2, 0, 0);
+        entity->palette = entity->basePalette;
+        entity->objMode = 1;
+        entity->state = GHOST_DANCER_STATE_DEATH;
+        entity->subState++;
+        entity->objMode = 1;
+    case STEP_RUN:
+        if (entity->animDone)
+            entity->deleteRequested = 1;
+        break;
     }
 }
 
@@ -309,24 +320,24 @@ void GhostDancer_UpdateDeath(struct EwramData_EntityData *entity)
  * @brief Resolve and display damage with hit flash; on defeat drop rewards,
  * restore the palette, play the death sound and start death state GHOST_DANCER_STATE_DEATH.
  */
-void GhostDancer_OnHit(struct EwramData_EntityData *entity,s32 hit,u16 *info)
+void GhostDancer_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 *info)
 {
-    s32 damage=Hit_ResolveDamage(entity,(struct EwramData_EntityData *)hit,info,Player_CalculateAttackPower(info[2]));
+    s32 damage = Hit_ResolveDamage(entity, (struct EwramData_EntityData *)hit, info, Player_CalculateAttackPower(info[2]));
     u16 hp;
-    entity->hitFlashTimer=8;
+    entity->hitFlashTimer = 8;
 
     hp = entity->hp;
-    damage=(u32)damage<<16;
-    damage>>=16;
-    entity->hp=hp-damage;
+    damage = (u32)damage << 16;
+    damage >>= 16;
+    entity->hp = hp - damage;
 
-    Entity_ShowDamage(entity,damage,0);
-    if((s16)entity->hp<=0)
+    Entity_ShowDamage(entity, damage, 0);
+    if ((s16)entity->hp <= 0)
     {
         Enemy_DropRewards(entity);
-        entity->palette=entity->basePalette;
+        entity->palette = entity->basePalette;
         entity->state = GHOST_DANCER_STATE_DEATH;
-        entity->subState=0;
+        entity->subState = 0;
         PlaySong(0x6D);
         GhostDancer_UpdateDeath(entity);
     }
@@ -340,12 +351,12 @@ void GhostDancer_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case 0:
-            Anim_StartIndexed(entity, 0, 0, 1);
-            entity->subState++;
-        case 1:
-            Anim_Update(entity);
-            break;
+    case STEP_START:
+        Anim_StartIndexed(entity, 0, 0, 1);
+        entity->subState++;
+    case STEP_RUN:
+        Anim_Update(entity);
+        break;
     }
 }
 

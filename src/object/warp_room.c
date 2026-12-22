@@ -39,7 +39,6 @@ u8 Crusher_LoadGraphics(struct EwramData_EntityData *entity);
 void Crusher_OnPlayerContact(struct EwramData_EntityData *entity);
 s32 WarpRoom_LoadGraphics(struct EwramData_EntityData *entity);
 
-
 /* States of WarpRoom (entity->state). */
 enum {
     WARP_ROOM_STATE_INIT = 0,
@@ -63,6 +62,12 @@ enum {
     WARP_GATE_STATE_ARRIVAL_WAIT = 6,
     WARP_GATE_STATE_ARRIVAL_DELAY = 7,
     WARP_GATE_STATE_CLOSE = 8,
+};
+
+/* Steps of WarpRoom_Update. */
+enum {
+    WARP_ROOM_ENTER_WAIT_UP = 0,
+    WARP_ROOM_ENTER_WAIT_PLAYER = 1,
 };
 
 /**
@@ -101,7 +106,7 @@ void WarpRoom_Update(struct EwramData_EntityData *e)
     case WARP_ROOM_STATE_WAIT_FOR_PLAYER:
         switch (e->subState)
         {
-        case 0:
+        case WARP_ROOM_ENTER_WAIT_UP:
             if (!(input & KEY_UP))
                 break;
             if (!Entity_IsInRect(gEwramData->playerState.player, 0x55, 0x7F, 0x49, 2))
@@ -110,7 +115,7 @@ void WarpRoom_Update(struct EwramData_EntityData *e)
             e->subState++;
             e->timer = 3;
             break;
-        case 1:
+        case WARP_ROOM_ENTER_WAIT_PLAYER:
         {
             s32 r = Player_IsBusy();
             if (r == 0)
@@ -146,7 +151,7 @@ void WarpRoom_Update(struct EwramData_EntityData *e)
         {
             PlaySong(SONG_MUTE);
             PlaySong(0xF9);
-            e->subState = 0;
+            e->subState = WARP_ROOM_ENTER_WAIT_UP;
             e->state++;
             break;
         }
@@ -223,7 +228,7 @@ void WarpRoom_Update(struct EwramData_EntityData *e)
         gEwramData->startPauseEnabled = 0;
         Player_StartScriptedAnimation(0x20, 1, 0, 0xFFFFE000);
     }
-    if (e->state >= WARP_ROOM_STATE_CHECK_DESTINATION && e->state <= 7)
+    if (e->state >= WARP_ROOM_STATE_CHECK_DESTINATION && e->state < WARP_ROOM_STATE_CLOSE_WINDOW)
         SetPlayerInput(1, 0);
     if (e->state > WARP_ROOM_STATE_JUMP_ROOM)
     {
@@ -480,7 +485,16 @@ s32 WarpRoom_CreateSideLights(struct EwramData_EntityData *owner)
     return created;
 }
 
-static inline s32 Rem(s32 a, s32 b) { return a % b; }
+static inline s32 Rem(s32 a, s32 b)
+{
+    return a % b;
+}
+
+/* Steps of WarpRoom_UpdateSideLight. */
+enum {
+    WARP_ROOM_SIDE_LIGHT_STATE_WAIT = 0,
+    WARP_ROOM_SIDE_LIGHT_STATE_SHOW = 1,
+};
 
 /**
  * @brief While the idle player stands on the warp spot, cycle the light
@@ -496,7 +510,7 @@ void WarpRoom_UpdateSideLight(struct EwramData_EntityData *entity)
     memcpy(frames, sWarpLightPaletteSteps, sizeof(frames));
     switch (entity->state)
     {
-    case 0:
+    case WARP_ROOM_SIDE_LIGHT_STATE_WAIT:
         if (Entity_IsInRect(gEwramData->playerState.player, 0x55, 0x7F, 0x49, 2) == 0)
             break;
         if (Player_IsBusy() != 0)
@@ -504,7 +518,7 @@ void WarpRoom_UpdateSideLight(struct EwramData_EntityData *entity)
         entity->ext.warpRoomSideLight.frame = 0;
         entity->state++;
         break;
-    case 1:
+    case WARP_ROOM_SIDE_LIGHT_STATE_SHOW:
         found = Entity_IsInRect(gEwramData->playerState.player, 0x55, 0x7F, 0x49, 2);
         if (found == 0 && other->state <= WARP_ROOM_STATE_CHECK_DESTINATION)
         {
@@ -523,6 +537,12 @@ void WarpRoom_UpdateSideLight(struct EwramData_EntityData *entity)
     }
 }
 
+/* Steps of WarpRoom_UpdateFadeExit. */
+enum {
+    WARP_ROOM_FADE_EXIT_STATE_WAIT = 0,
+    WARP_ROOM_FADE_EXIT_STATE_FADE = 1,
+};
+
 void WarpRoom_UpdateFadeExit(struct EwramData_EntityData *entity)
 {
     struct GameState *g = &gEwramData->gameState;
@@ -531,10 +551,10 @@ void WarpRoom_UpdateFadeExit(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-    case 0:
+    case WARP_ROOM_FADE_EXIT_STATE_WAIT:
         if (!(gEwramData->inputData.heldInput & KEY_UP))
             return;
-        if (g->subMode != 1)
+        if (g->subMode != SUB_MODE_PLAY)
             return;
         if (Entity_IsInRect(player, 0x55, 0x7F, 0x49, 2) == 0)
             return;
@@ -543,7 +563,7 @@ void WarpRoom_UpdateFadeExit(struct EwramData_EntityData *entity)
         gDisplayRegisters.bldAlpha = 0x10;
         entity->ext.warpRoomFadeExit.fadeTimer = 0x80;
         break;
-    case 1:
+    case WARP_ROOM_FADE_EXIT_STATE_FADE:
         gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
         SetPlayerInput(1, 0);
         t = entity->timer;
@@ -568,6 +588,17 @@ void WarpRoom_UpdateFadeExit(struct EwramData_EntityData *entity)
     entity->state++;
 }
 
+/* Steps of WarpRoomUnusedPart_Update. */
+enum {
+    WARP_ROOM_UNUSED_PART_STATE_WAIT = 0,
+    WARP_ROOM_UNUSED_PART_STATE_RISE = 1,
+    WARP_ROOM_UNUSED_PART_STATE_SPIN = 2,
+    WARP_ROOM_UNUSED_PART_STATE_FLY_OUT = 3,
+    WARP_ROOM_UNUSED_PART_STATE_RETURN = 10,
+    WARP_ROOM_UNUSED_PART_STATE_FALL = 11,
+    WARP_ROOM_UNUSED_PART_STATE_DELETE = 0x63,
+};
+
 /**
  * @brief Unreferenced part next to the warp room code: once its parent leaves
  * state 0 it rises, spins and converges on the screen centre while
@@ -582,13 +613,13 @@ void WarpRoomUnusedPart_Update(struct EwramData_EntityData *entity)
     entity->drawFunc = Sprite_DrawEntity;
     switch (entity->state)
     {
-    case 0:
+    case WARP_ROOM_UNUSED_PART_STATE_WAIT:
         if (parent->state == 0)
             break;
         entity->timer = (RandomNumberGenerator() & 0xF) + 8;
         entity->state++;
         break;
-    case 1:
+    case WARP_ROOM_UNUSED_PART_STATE_RISE:
         if (entity->timer != 0)
         {
             entity->timer--;
@@ -598,7 +629,7 @@ void WarpRoomUnusedPart_Update(struct EwramData_EntityData *entity)
         entity->timer = (RandomNumberGenerator() & 0xF) + 0x10;
         entity->state++;
         break;
-    case 2:
+    case WARP_ROOM_UNUSED_PART_STATE_SPIN:
         entity->ext.warpRoomUnusedPart.angle += 0x400;
         if (--entity->timer != 0)
             break;
@@ -606,7 +637,7 @@ void WarpRoomUnusedPart_Update(struct EwramData_EntityData *entity)
         entity->velY.whole = (entity->posX.whole - 0xA00000) >> 7;
         entity->state++;
         break;
-    case 3:
+    case WARP_ROOM_UNUSED_PART_STATE_FLY_OUT:
         limit = 0x30000 - (entity->ext.warpRoomUnusedPart.riseFrame << 9);
         if (limit < 0)
             limit = 0;
@@ -639,14 +670,14 @@ void WarpRoomUnusedPart_Update(struct EwramData_EntityData *entity)
         entity->posY.whole += entity->velY.whole;
         entity->ext.warpRoomUnusedPart.scale -= 0x200;
         if (entity->ext.warpRoomUnusedPart.scale == 0)
-            entity->state = 0x63;
+            entity->state = WARP_ROOM_UNUSED_PART_STATE_DELETE;
         break;
-    case 10:
+    case WARP_ROOM_UNUSED_PART_STATE_RETURN:
         entity->ext.warpRoomUnusedPart.angle += 0x400;
         if (++entity->timer > 0x2F)
             entity->state++;
         break;
-    case 11:
+    case WARP_ROOM_UNUSED_PART_STATE_FALL:
         entity->velY.whole += Q16(0.375);
         entity->posY.whole += entity->velY.whole;
         if ((u16)entity->posY.part16.integer > 0x83)
@@ -654,10 +685,10 @@ void WarpRoomUnusedPart_Update(struct EwramData_EntityData *entity)
             if (entity->spawnIndex == 0)
                 Game_SetMenusEnabled(1);
             entity->posY.part16.integer = 0x84;
-            entity->state = 0;
+            entity->state = WARP_ROOM_UNUSED_PART_STATE_WAIT;
         }
         break;
-    case 0x63:
+    case WARP_ROOM_UNUSED_PART_STATE_DELETE:
         entity->deleteRequested = 1;
         ObjAffine_Free(entity->ext.warpRoomUnusedPart.affine);
         return;
@@ -730,6 +761,15 @@ void CrusherCreate(struct EwramData_EntityData *entity)
     entity->accelY.whole = 0x2800;
 }
 
+/* Steps of Crusher_UpdateState. */
+enum {
+    WARP_ROOM_CRUSHER_FALL = 0,
+    WARP_ROOM_CRUSHER_SMASH = 1,
+    WARP_ROOM_CRUSHER_HOLD = 2,
+    WARP_ROOM_CRUSHER_RISE = 3,
+    WARP_ROOM_CRUSHER_WAIT = 4,
+};
+
 /**
  * @brief Main behaviour of object 0x21, called by CrusherUpdate.
  */
@@ -738,7 +778,7 @@ void Crusher_UpdateState(struct EwramData_EntityData *entity)
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     switch (entity->subState)
     {
-    case 0:
+    case WARP_ROOM_CRUSHER_FALL:
         EntityAccelerateAndMoveY(entity, 0x70000);
         if (entity->animScriptIndex == 0 && (s16)entity->posY.part16.integer >= 0x24 - (s16)bg->yPos.part16.integer)
             Anim_StartIndexed(entity, 3, 0, 1);
@@ -751,7 +791,7 @@ void Crusher_UpdateState(struct EwramData_EntityData *entity)
             PlaySong(0x7F);
         }
         break;
-    case 1:
+    case WARP_ROOM_CRUSHER_SMASH:
         EntityAccelerateAndMoveY(entity, 0x70000);
         if ((s16)entity->posY.part16.integer >= 0x7F - (s16)bg->yPos.part16.integer)
         {
@@ -761,14 +801,14 @@ void Crusher_UpdateState(struct EwramData_EntityData *entity)
             entity->timer = 0;
         }
         break;
-    case 2:
+    case WARP_ROOM_CRUSHER_HOLD:
         if (entity->timer++ > 0x3B)
         {
             entity->subState++;
             entity->timer = 0;
         }
         break;
-    case 3:
+    case WARP_ROOM_CRUSHER_RISE:
         entity->velY.whole = -Q16(1);
         entity->posY.whole += entity->velY.whole;
         if (entity->animScriptIndex == 3 && (s16)entity->posY.part16.integer <= 0x24 - (s16)bg->yPos.part16.integer)
@@ -780,10 +820,10 @@ void Crusher_UpdateState(struct EwramData_EntityData *entity)
             entity->timer = 0;
         }
         break;
-    case 4:
+    case WARP_ROOM_CRUSHER_WAIT:
         if (entity->timer++ > 0x3B)
         {
-            entity->subState = 0;
+            entity->subState = WARP_ROOM_CRUSHER_FALL;
             entity->timer = 0;
             entity->velY.whole = 0;
         }

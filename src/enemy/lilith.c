@@ -75,8 +75,10 @@ void EnemyLilithUpdate(struct EwramData_EntityData *entity)
     u8 frame;
     if (entity->state != LILITH_STATE_FRAGMENT_DEATH)
     {
-        if (EntityIsOutsideScreen(entity, 4)) return;
-        if (Entity_IsNearScreen(entity)) Player_TrackEntity(entity);
+        if (EntityIsOutsideScreen(entity, 4))
+            return;
+        if (Entity_IsNearScreen(entity))
+            Player_TrackEntity(entity);
     }
     if (Enemy_IsStunned(entity))
     {
@@ -86,14 +88,23 @@ void EnemyLilithUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case LILITH_STATE_WALK: Lilith_UpdateWalk(entity); break;
-    case LILITH_STATE_ATTACK: Lilith_UpdateAttack(entity); break;
-    case LILITH_STATE_FRAGMENT_DEATH: Enemy_UpdateFragmentDeath(entity); break;
-    case LILITH_STATE_ANIM_ONLY: Anim_Update(entity); return;
+    case LILITH_STATE_WALK:
+        Lilith_UpdateWalk(entity);
+        break;
+    case LILITH_STATE_ATTACK:
+        Lilith_UpdateAttack(entity);
+        break;
+    case LILITH_STATE_FRAGMENT_DEATH:
+        Enemy_UpdateFragmentDeath(entity);
+        break;
+    case LILITH_STATE_ANIM_ONLY:
+        Anim_Update(entity);
+        return;
     }
     frame = entity->animFrame;
     Anim_Update(entity);
-    if (frame != entity->animFrame) Entity_UpdateBoxes(entity);
+    if (frame != entity->animFrame)
+        Entity_UpdateBoxes(entity);
     if (entity->state != LILITH_STATE_FRAGMENT_DEATH && entity->ext.lilith.hidden == 0)
         Hit_CheckWithPlayer(results, entity);
 }
@@ -520,24 +531,33 @@ void LilithShot_Update(struct EwramData_EntityData *entity)
     {
     case LILITH_SHOT_STATE_FLY:
         entity->timer++;
-        if (entity->timer <= 14) entity->ext.lilithShot.angle += 0x400;
+        if (entity->timer <= 14)
+            entity->ext.lilithShot.angle += 0x400;
         else if (entity->timer <= 28)
         {
             entity->ext.lilithShot.angle -= 0x400;
-            if (entity->timer > 27) entity->timer = 0;
+            if (entity->timer > 27)
+                entity->timer = 0;
         }
         EntitySetVelocityFromAngle(entity, entity->ext.lilithShot.angle, 0x10000);
         EntityMove(entity);
         Hit_CheckWithPlayer(&result, entity);
-        if (EntityIsOutsideScreen(entity, 1)) entity->deleteRequested = 1;
+        if (EntityIsOutsideScreen(entity, 1))
+            entity->deleteRequested = 1;
         break;
-    case LILITH_SHOT_STATE_HIT: entity->deleteRequested = 1; break;
-    case LILITH_SHOT_STATE_CONTACT: entity->deleteRequested = 1; break;
+    case LILITH_SHOT_STATE_HIT:
+        entity->deleteRequested = 1;
+        break;
+    case LILITH_SHOT_STATE_CONTACT:
+        entity->deleteRequested = 1;
+        break;
     }
     if (entity->deleteRequested)
     {
-        if (entity->ext.lilithShot.trail0 != NULL) Entity_EndIfActive(entity->ext.lilithShot.trail0);
-        if (entity->ext.lilithShot.trail1 != NULL) Entity_EndIfActive(entity->ext.lilithShot.trail1);
+        if (entity->ext.lilithShot.trail0 != NULL)
+            Entity_EndIfActive(entity->ext.lilithShot.trail0);
+        if (entity->ext.lilithShot.trail1 != NULL)
+            Entity_EndIfActive(entity->ext.lilithShot.trail1);
     }
 }
 

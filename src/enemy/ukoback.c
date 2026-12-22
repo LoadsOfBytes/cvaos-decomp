@@ -154,61 +154,67 @@ void Ukoback_UpdateFlight(struct EwramData_EntityData *entity)
         entity->ext.ukoback.attackTimer = RandomNumberGenerator() % 360 + 80;
     switch (entity->subState)
     {
-        case 0:
-            entity->velX.whole = entity->velY.whole = Q16(0.75);
-            if (Entity_GetTargetDistanceX(entity) > 0)
-                entity->velX.whole = -entity->velX.whole;
-            if (Entity_GetTargetDistanceY(entity) < 0)
-                entity->velY.whole = -entity->velY.whole;
-            entity->subState++;
-        case 1:
-            if (entity->velX.whole < 0)
-                entity->flipX = 0;
-            else
-                entity->flipX = 1;
+    case STEP_START:
+        entity->velX.whole = entity->velY.whole = Q16(0.75);
+        if (Entity_GetTargetDistanceX(entity) > 0)
+            entity->velX.whole = -entity->velX.whole;
+        if (Entity_GetTargetDistanceY(entity) < 0)
+            entity->velY.whole = -entity->velY.whole;
+        entity->subState++;
+    case STEP_RUN:
+        if (entity->velX.whole < 0)
+            entity->flipX = 0;
+        else
+            entity->flipX = 1;
 
-            probe = GetEntityRoomYPositionInteger(entity) + entity->velY.part16.integer;
-            cells = gEwramData->bgInfo[1].pBgMetadata->widthCells;
-            if (IsTileOutsideRoom(GetEntityRoomXPositionInteger(entity) / 8, cells, 30))
+        probe = GetEntityRoomYPositionInteger(entity) + entity->velY.part16.integer;
+        cells = gEwramData->bgInfo[1].pBgMetadata->widthCells;
+        if (IsTileOutsideRoom(GetEntityRoomXPositionInteger(entity) / 8, cells, 30))
+        {
+            entity->velX.whole = -entity->velX.whole;
+            entity->posX.whole += entity->velX.whole * 2;
+        }
+        else
+        {
+            push = Collision_GetPushRightFiltered(GetEntityRoomXPositionInteger(entity) - 8, (s16)probe, 1);
+            if (push == 0)
+                push = Collision_GetPushLeftFiltered(GetEntityRoomXPositionInteger(entity) + 8, (s16)probe, 1);
+            if (push != 0)
             {
-                entity->velX.whole = -entity->velX.whole;
-                entity->posX.whole += entity->velX.whole * 2;
-            }
-            else
-            {
-                push = Collision_GetPushRightFiltered(GetEntityRoomXPositionInteger(entity) - 8, (s16)probe, 1);
-                if (push == 0)
-                    push = Collision_GetPushLeftFiltered(GetEntityRoomXPositionInteger(entity) + 8, (s16)probe, 1);
-                if (push != 0)
                 {
-                    { register s32 position asm("r0") = push + (u16)entity->posX.part16.integer; entity->posX.part16.integer = position; } /* FAKEMATCH: pinned register */
-                    entity->velX.whole = -entity->velX.whole;
-                }
+                    register s32 position asm("r0") = push + (u16)entity->posX.part16.integer;
+                    entity->posX.part16.integer = position;
+                } /* FAKEMATCH: pinned register */
+                entity->velX.whole = -entity->velX.whole;
             }
+        }
 
-            probe = GetEntityRoomXPositionInteger(entity) + entity->velX.part16.integer;
-            cells = gEwramData->bgInfo[1].pBgMetadata->heightCells;
-            if (IsTileOutsideRoom(GetEntityRoomYPositionInteger(entity) / 8, cells, 26))
-            {
-                entity->velY.whole = -entity->velY.whole;
-                entity->posY.whole += entity->velY.whole * 2;
-            }
-            else
+        probe = GetEntityRoomXPositionInteger(entity) + entity->velX.part16.integer;
+        cells = gEwramData->bgInfo[1].pBgMetadata->heightCells;
+        if (IsTileOutsideRoom(GetEntityRoomYPositionInteger(entity) / 8, cells, 26))
+        {
+            entity->velY.whole = -entity->velY.whole;
+            entity->posY.whole += entity->velY.whole * 2;
+        }
+        else
+        {
+            roomY = GetEntityRoomYPositionInteger(entity);
+            push = Collision_GetPushDownFiltered((s16)probe, roomY - 5, 1);
+            if (push == 0)
             {
                 roomY = GetEntityRoomYPositionInteger(entity);
-                push = Collision_GetPushDownFiltered((s16)probe, roomY - 5, 1);
-                if (push == 0)
-                {
-                    roomY = GetEntityRoomYPositionInteger(entity);
-                    push = Collision_GetPushUpFiltered((s16)probe, roomY + 1, 1);
-                }
-                if (push != 0)
-                {
-                    { register s32 position asm("r0") = push + (u16)entity->posY.part16.integer; entity->posY.part16.integer = position; } /* FAKEMATCH: pinned register */
-                    entity->velY.whole = -entity->velY.whole;
-                }
+                push = Collision_GetPushUpFiltered((s16)probe, roomY + 1, 1);
             }
-            break;
+            if (push != 0)
+            {
+                {
+                    register s32 position asm("r0") = push + (u16)entity->posY.part16.integer;
+                    entity->posY.part16.integer = position;
+                } /* FAKEMATCH: pinned register */
+                entity->velY.whole = -entity->velY.whole;
+            }
+        }
+        break;
     }
     if (entity->ext.ukoback.attackTimer == 0 && entity->ext.ukoback.fireballCount <= 7
         && Ukoback_SpawnFireball(entity))
@@ -227,21 +233,21 @@ void Ukoback_UpdateDeath(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case 0:
-            PlaySong(0x72);
-            Enemy_DropRewards(entity);
-            entity->palette = entity->basePalette;
-            entity->timer = 50;
-            entity->state = UKOBACK_STATE_DEATH;
-            entity->subState++;
-            entity->animFrame = 9;
-            entity->velY.whole = Q16(0.5);
-            Ukoback_SpawnDeathPiece(entity);
-        case 1:
-            entity->posY.whole += entity->velY.whole;
-            if (entity->posY.part16.integer > 170)
-                entity->deleteRequested = 1;
-            break;
+    case STEP_START:
+        PlaySong(0x72);
+        Enemy_DropRewards(entity);
+        entity->palette = entity->basePalette;
+        entity->timer = 50;
+        entity->state = UKOBACK_STATE_DEATH;
+        entity->subState++;
+        entity->animFrame = 9;
+        entity->velY.whole = Q16(0.5);
+        Ukoback_SpawnDeathPiece(entity);
+    case STEP_RUN:
+        entity->posY.whole += entity->velY.whole;
+        if (entity->posY.part16.integer > 170)
+            entity->deleteRequested = 1;
+        break;
     }
     Enemy_UpdateFragmentDeathWithSpread(entity, 7, 0x100000, 0xC0000);
 }
@@ -361,27 +367,27 @@ void UkobackDeathPiece_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case UKOBACK_PIECE_STATE_INIT:
-            entity->scrollWithBg = 1;
-            gfx = ObjGfx_Find(graphics);
-            Sprite_Attach(entity, sprite, gfx, (s8)ObjPalette_FindOrLoad(palette));
-            entity->drawFunc = Sprite_DrawEntity;
-            entity->animFrame = 10;
-            entity->spriteLayer = other->spriteLayer + 1;
-            entity->posX.whole = other->posX.whole;
-            entity->posY.whole = other->posY.whole + 0x40000;
-            entity->velY.whole = other->velY.whole * 3 / 2;
-            entity->timer = 0;
-            entity->state++;
-            break;
-        case UKOBACK_PIECE_STATE_FALL:
-            entity->posY.whole += entity->velY.whole;
-            if (entity->timer++ > 50 || entity->posY.part16.integer > 170)
-                entity->state = UKOBACK_PIECE_STATE_DELETE;
-            break;
-        case UKOBACK_PIECE_STATE_DELETE:
-            entity->deleteRequested = 1;
-            break;
+    case UKOBACK_PIECE_STATE_INIT:
+        entity->scrollWithBg = 1;
+        gfx = ObjGfx_Find(graphics);
+        Sprite_Attach(entity, sprite, gfx, (s8)ObjPalette_FindOrLoad(palette));
+        entity->drawFunc = Sprite_DrawEntity;
+        entity->animFrame = 10;
+        entity->spriteLayer = other->spriteLayer + 1;
+        entity->posX.whole = other->posX.whole;
+        entity->posY.whole = other->posY.whole + 0x40000;
+        entity->velY.whole = other->velY.whole * 3 / 2;
+        entity->timer = 0;
+        entity->state++;
+        break;
+    case UKOBACK_PIECE_STATE_FALL:
+        entity->posY.whole += entity->velY.whole;
+        if (entity->timer++ > 50 || entity->posY.part16.integer > 170)
+            entity->state = UKOBACK_PIECE_STATE_DELETE;
+        break;
+    case UKOBACK_PIECE_STATE_DELETE:
+        entity->deleteRequested = 1;
+        break;
     }
     entity->hidden = Entity_GetVisibilityPattern(entity->timer);
 }
@@ -409,6 +415,13 @@ void Ukoback_SpawnContactSparkle(void)
     }
 }
 
+/* Steps of UkobackSparkle_Update. */
+enum {
+    UKOBACK_SPARKLE_STATE_INIT = 0,
+    UKOBACK_SPARKLE_STATE_DELAY = 1,
+    UKOBACK_SPARKLE_STATE_SHOW = 2,
+};
+
 /**
  * @brief Attach cached sparkle graphics, wait a random hidden interval, then
  * show and follow the player offset until the animation finishes.
@@ -419,27 +432,27 @@ void UkobackSparkle_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
-            gfx = ObjGfx_Find(sCommonObjectGfx);
-            Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 7);
-            Anim_StartIndexed(entity, 0, 0, 0);
-            entity->scrollWithBg = 1;
-            entity->drawFunc = Sprite_DrawEntity;
+    case UKOBACK_SPARKLE_STATE_INIT:
+        gfx = ObjGfx_Find(sCommonObjectGfx);
+        Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 7);
+        Anim_StartIndexed(entity, 0, 0, 0);
+        entity->scrollWithBg = 1;
+        entity->drawFunc = Sprite_DrawEntity;
+        entity->state++;
+        entity->animFlags |= ANIM_FLAG_PAUSED;
+        entity->hidden = 1;
+        entity->timer = RandomNumberGenerator() % 64;
+        break;
+    case UKOBACK_SPARKLE_STATE_DELAY:
+        if ((s8)entity->timer-- == 0)
+        {
+            entity->animFlags &= ~ANIM_FLAG_PAUSED;
+            entity->hidden = 0;
             entity->state++;
-            entity->animFlags |= ANIM_FLAG_PAUSED;
-            entity->hidden = 1;
-            entity->timer = RandomNumberGenerator() % 64;
-            break;
-        case 1:
-            if ((s8)entity->timer-- == 0)
-            {
-                entity->animFlags &= ~ANIM_FLAG_PAUSED;
-                entity->hidden = 0;
-                entity->state++;
-            }
-            break;
-        case 2:
-            break;
+        }
+        break;
+    case UKOBACK_SPARKLE_STATE_SHOW:
+        break;
     }
     entity->posX.whole = gEwramData->playerState.player->posX.whole + entity->ext.ukobackSparkle.offsetX;
     entity->posY.whole = gEwramData->playerState.player->posY.whole - 0x100000 + entity->ext.ukobackSparkle.offsetY;
@@ -471,12 +484,12 @@ void EnemyUkobackUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-        case UKOBACK_STATE_FLIGHT:
-            Ukoback_UpdateFlight(entity);
-            break;
-        case UKOBACK_STATE_DEATH:
-            Ukoback_UpdateDeath(entity);
-            break;
+    case UKOBACK_STATE_FLIGHT:
+        Ukoback_UpdateFlight(entity);
+        break;
+    case UKOBACK_STATE_DEATH:
+        Ukoback_UpdateDeath(entity);
+        break;
     }
     if (entity->state != UKOBACK_STATE_DEATH)
         Entity_AnimateWithBoxes(entity);

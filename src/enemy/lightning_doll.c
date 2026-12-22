@@ -123,12 +123,12 @@ void EnemyLightningDollUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-        case LIGHTNING_DOLL_STATE_ACTIVE:
-            LightningDoll_UpdateActive(entity);
-            break;
-        case LIGHTNING_DOLL_STATE_DEATH:
-            LightningDoll_UpdateDeath(entity);
-            break;
+    case LIGHTNING_DOLL_STATE_ACTIVE:
+        LightningDoll_UpdateActive(entity);
+        break;
+    case LIGHTNING_DOLL_STATE_DEATH:
+        LightningDoll_UpdateDeath(entity);
+        break;
     }
     if (entity->state != LIGHTNING_DOLL_STATE_DEATH)
     {
@@ -146,8 +146,28 @@ void EnemyLightningDollUpdate(struct EwramData_EntityData *entity)
 
 /* Lightning Doll movement and electrical attack states. */
 
-#define ANIM(e, n, loop) do { if ((e)->animScriptIndex != (n)) Anim_StartIndexed((e), (n), 0, (loop)); } while (0)
+#define ANIM(e, n, loop) \
+    do \
+    { \
+        if ((e)->animScriptIndex != (n)) \
+            Anim_StartIndexed((e), (n), 0, (loop)); \
+    } while (0)
 #define ABS(x) ((x) < 0 ? -(x) : (x))
+
+/* Steps of LightningDoll_UpdateActive. */
+enum {
+    LIGHTNING_DOLL_SPARK_START = 0,
+    LIGHTNING_DOLL_SPARK_WIND_UP = 1,
+    LIGHTNING_DOLL_SPARK_SHOCK = 2,
+    LIGHTNING_DOLL_SPARK_FINISH = 3,
+};
+
+/* Steps of LightningDoll_UpdateActive. */
+enum {
+    LIGHTNING_DOLL_REST_START = 0,
+    LIGHTNING_DOLL_REST_SINK = 1,
+    LIGHTNING_DOLL_REST_WAIT = 2,
+};
 
 /**
  * @brief Dispatch awakening, randomized flight, electrical attack and floor-
@@ -162,149 +182,149 @@ void LightningDoll_UpdateActive(struct EwramData_EntityData *entity)
         entity->ext.lightningDoll.restTimer--;
     switch (entity->subState)
     {
-        case LIGHTNING_DOLL_ACTIVE_SLEEP:
-            ANIM(entity, 0, 1);
-            if (Target_IsNearEntity(entity, 240, 128) &&
-                (Target_GetX(entity) != entity->posX.whole || Target_GetY(entity) != entity->posY.whole))
+    case LIGHTNING_DOLL_ACTIVE_SLEEP:
+        ANIM(entity, 0, 1);
+        if (Target_IsNearEntity(entity, 240, 128)
+            && (Target_GetX(entity) != entity->posX.whole || Target_GetY(entity) != entity->posY.whole))
+        {
+            ANIM(entity, 1, 0);
+            entity->subState = LIGHTNING_DOLL_ACTIVE_WAKE;
+            entity->stage = 0;
+        }
+        break;
+    case LIGHTNING_DOLL_ACTIVE_WAKE:
+        if (entity->animDone)
+        {
+            entity->timer = 0;
+            entity->subState = LIGHTNING_DOLL_ACTIVE_FLOAT;
+            entity->stage = 0;
+            entity->spriteLayer = 3;
+        }
+        break;
+    case LIGHTNING_DOLL_ACTIVE_FLOAT:
+        switch (entity->stage)
+        {
+        case STEP_START:
+            Entity_FaceTarget(entity);
+            entity->accelX.whole = 0;
+            entity->velX.whole = 0;
+            entity->accelY.whole = 0;
+            entity->velY.whole = 0;
+            switch (RandomNumberGenerator() % 6)
             {
+            case 0:
+            case 1:
+            case 2:
+                entity->velX.whole = Q16(0.5);
+                entity->velY.whole = Q16(0.5);
+                if (Entity_GetTargetDistanceX(entity) > 0)
+                    entity->velX.whole = -entity->velX.whole;
+                if (Entity_GetTargetDistanceY(entity) > 0)
+                    entity->velY.whole = -entity->velY.whole;
+                entity->ext.lightningDoll.moveTimer = RandomNumberGenerator() % 0x100 + 0x80;
+                break;
+            case 3:
+                entity->flipX = 1 - entity->flipX;
+                entity->velX.whole = Q16(0.25);
+                if (Entity_GetTargetDistanceX(entity) < 0)
+                    entity->velX.whole = -entity->velX.whole;
+                entity->ext.lightningDoll.moveTimer = RandomNumberGenerator() % 0x100 + 0x80;
+                break;
+            case 4:
+            case 5:
+            {
+                u16 angle = Entity_GetTargetAngleAbove16(entity);
+                entity->velX.whole = FixedMultiply(Sin(angle + 0x14000), 0x10000);
+                entity->velY.whole = FixedMultiply(Sin(angle + ANGLE_360), 0x10000);
+                entity->ext.lightningDoll.moveTimer = ABS((Target_GetX(entity) - entity->posX.whole) / entity->velX.whole);
+                break;
+            }
+            }
+            ANIM(entity, 2, 1);
+            entity->stage++;
+            break;
+        case STEP_RUN:
+            if (!entity->flipX)
+            {
+                if (entity->velX.whole > 0)
+                    entity->flipX = 1;
+            }
+            if (entity->flipX)
+            {
+                if (entity->velX.whole < 0)
+                    entity->flipX = 0;
+            }
+            if (entity->ext.lightningDoll.moveTimer-- <= 0)
+                entity->stage = STEP_START;
+            LightningDoll_ResolveMovementBounds(entity);
+            break;
+        }
+        break;
+    case LIGHTNING_DOLL_ACTIVE_ELECTRIC_ATTACK:
+        switch (entity->stage)
+        {
+        case LIGHTNING_DOLL_SPARK_START:
+            ANIM(entity, 3, 0);
+            entity->accelX.whole = 0;
+            entity->velX.whole = 0;
+            entity->accelY.whole = 0;
+            entity->velY.whole = 0;
+            entity->timer = RandomNumberGenerator() % 0x100 + 0x80;
+            entity->stage++;
+            Sound_PlayTracked(SE_LIGHTNING);
+        case LIGHTNING_DOLL_SPARK_WIND_UP:
+            if (entity->animDone)
+            {
+                ANIM(entity, 4, 1);
+                entity->stage++;
+            }
+            break;
+        case LIGHTNING_DOLL_SPARK_SHOCK:
+            if ((entity->timer & 15) == 0 && entity->timer > 32)
+                Sound_PlayTracked(SE_LIGHTNING);
+            if ((s8)entity->timer-- == 0)
+                entity->stage++;
+            break;
+        case LIGHTNING_DOLL_SPARK_FINISH:
+            Sound_StopTracked(SE_LIGHTNING);
+            entity->subState = LIGHTNING_DOLL_ACTIVE_FLOAT;
+            entity->stage = 0;
+            entity->ext.lightningDoll.attackTimer = RandomNumberGenerator() % 0x20 + 0x10;
+            entity->ext.lightningDoll.restTimer += 0x20;
+            break;
+        }
+        break;
+    case LIGHTNING_DOLL_ACTIVE_FALL:
+        switch (entity->stage)
+        {
+        case LIGHTNING_DOLL_REST_START:
+            entity->spriteLayer = 9;
+            entity->accelX.whole = 0;
+            entity->velX.whole = 0;
+            entity->accelY.whole = 0;
+            entity->velY.whole = 0;
+            entity->stage = LIGHTNING_DOLL_REST_START;
+        case LIGHTNING_DOLL_REST_SINK:
+            if (Collision_GetTileOnScreenWide((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer) == 0)
+                entity->posY.part16.integer++;
+            else
+            {
+                ANIM(entity, 5, 0);
+                entity->timer = RandomNumberGenerator() % 0x40 + 0x40;
+                entity->stage++;
+            }
+            break;
+        case LIGHTNING_DOLL_REST_WAIT:
+            if (--entity->timer == 0xFF)
+            {
+                entity->ext.lightningDoll.restTimer = RandomNumberGenerator() % 0x400 + 0x200;
                 ANIM(entity, 1, 0);
                 entity->subState = LIGHTNING_DOLL_ACTIVE_WAKE;
                 entity->stage = 0;
             }
             break;
-        case LIGHTNING_DOLL_ACTIVE_WAKE:
-            if (entity->animDone)
-            {
-                entity->timer = 0;
-                entity->subState = LIGHTNING_DOLL_ACTIVE_FLOAT;
-                entity->stage = 0;
-                entity->spriteLayer = 3;
-            }
-            break;
-        case LIGHTNING_DOLL_ACTIVE_FLOAT:
-            switch (entity->stage)
-            {
-                case 0:
-                    Entity_FaceTarget(entity);
-                    entity->accelX.whole = 0;
-                    entity->velX.whole = 0;
-                    entity->accelY.whole = 0;
-                    entity->velY.whole = 0;
-                    switch (RandomNumberGenerator() % 6)
-                    {
-                        case 0:
-                        case 1:
-                        case 2:
-                            entity->velX.whole = Q16(0.5);
-                            entity->velY.whole = Q16(0.5);
-                            if (Entity_GetTargetDistanceX(entity) > 0)
-                                entity->velX.whole = -entity->velX.whole;
-                            if (Entity_GetTargetDistanceY(entity) > 0)
-                                entity->velY.whole = -entity->velY.whole;
-                            entity->ext.lightningDoll.moveTimer = RandomNumberGenerator() % 0x100 + 0x80;
-                            break;
-                        case 3:
-                            entity->flipX = 1 - entity->flipX;
-                            entity->velX.whole = Q16(0.25);
-                            if (Entity_GetTargetDistanceX(entity) < 0)
-                                entity->velX.whole = -entity->velX.whole;
-                            entity->ext.lightningDoll.moveTimer = RandomNumberGenerator() % 0x100 + 0x80;
-                            break;
-                        case 4:
-                        case 5:
-                        {
-                            u16 angle = Entity_GetTargetAngleAbove16(entity);
-                            entity->velX.whole = FixedMultiply(Sin(angle + 0x14000), 0x10000);
-                            entity->velY.whole = FixedMultiply(Sin(angle + ANGLE_360), 0x10000);
-                            entity->ext.lightningDoll.moveTimer = ABS((Target_GetX(entity) - entity->posX.whole) / entity->velX.whole);
-                            break;
-                        }
-                    }
-                    ANIM(entity, 2, 1);
-                    entity->stage++;
-                    break;
-                case 1:
-                    if (!entity->flipX)
-                    {
-                        if (entity->velX.whole > 0)
-                            entity->flipX = 1;
-                    }
-                    if (entity->flipX)
-                    {
-                        if (entity->velX.whole < 0)
-                            entity->flipX = 0;
-                    }
-                    if (entity->ext.lightningDoll.moveTimer-- <= 0)
-                        entity->stage = 0;
-                    LightningDoll_ResolveMovementBounds(entity);
-                    break;
-            }
-            break;
-        case LIGHTNING_DOLL_ACTIVE_ELECTRIC_ATTACK:
-            switch (entity->stage)
-            {
-                case 0:
-                    ANIM(entity, 3, 0);
-                    entity->accelX.whole = 0;
-                    entity->velX.whole = 0;
-                    entity->accelY.whole = 0;
-                    entity->velY.whole = 0;
-                    entity->timer = RandomNumberGenerator() % 0x100 + 0x80;
-                    entity->stage++;
-                    Sound_PlayTracked(SE_LIGHTNING);
-                case 1:
-                    if (entity->animDone)
-                    {
-                        ANIM(entity, 4, 1);
-                        entity->stage++;
-                    }
-                    break;
-                case 2:
-                    if ((entity->timer & 15) == 0 && entity->timer > 32)
-                        Sound_PlayTracked(SE_LIGHTNING);
-                    if ((s8)entity->timer-- == 0)
-                        entity->stage++;
-                    break;
-                case 3:
-                    Sound_StopTracked(SE_LIGHTNING);
-                    entity->subState = LIGHTNING_DOLL_ACTIVE_FLOAT;
-                    entity->stage = 0;
-                    entity->ext.lightningDoll.attackTimer = RandomNumberGenerator() % 0x20 + 0x10;
-                    entity->ext.lightningDoll.restTimer += 0x20;
-                    break;
-            }
-            break;
-        case LIGHTNING_DOLL_ACTIVE_FALL:
-            switch (entity->stage)
-            {
-                case 0:
-                    entity->spriteLayer = 9;
-                    entity->accelX.whole = 0;
-                    entity->velX.whole = 0;
-                    entity->accelY.whole = 0;
-                    entity->velY.whole = 0;
-                    entity->stage = 0;
-                case 1:
-                    if (Collision_GetTileOnScreenWide((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer) == 0)
-                        entity->posY.part16.integer++;
-                    else
-                    {
-                        ANIM(entity, 5, 0);
-                        entity->timer = RandomNumberGenerator() % 0x40 + 0x40;
-                        entity->stage++;
-                    }
-                    break;
-                case 2:
-                    if (--entity->timer == 0xFF)
-                    {
-                        entity->ext.lightningDoll.restTimer = RandomNumberGenerator() % 0x400 + 0x200;
-                        ANIM(entity, 1, 0);
-                        entity->subState = LIGHTNING_DOLL_ACTIVE_WAKE;
-                        entity->stage = 0;
-                    }
-                    break;
-            }
-            break;
+        }
+        break;
     }
     entity->posX.whole += entity->velX.whole;
     entity->posY.whole += entity->velY.whole;
@@ -319,8 +339,8 @@ void LightningDoll_UpdateActive(struct EwramData_EntityData *entity)
         }
         if (entity->ext.lightningDoll.attackTimer == 0)
         {
-            if ((entity->flipX && Entity_GetTargetDistanceX(entity) < 0) ||
-                (!entity->flipX && Entity_GetTargetDistanceX(entity) > 0))
+            if ((entity->flipX && Entity_GetTargetDistanceX(entity) < 0)
+                || (!entity->flipX && Entity_GetTargetDistanceX(entity) > 0))
             {
                 u32 chance;
                 if (Entity_IsTargetWithinRange(entity, 0x140000))
@@ -372,22 +392,22 @@ void LightningDollPartEffect_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
-        {
-            s32 gfx = ObjGfx_Find(sCommonObjectGfx);
+    case OBJ_STATE_INIT:
+    {
+        s32 gfx = ObjGfx_Find(sCommonObjectGfx);
 
-            Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 7);
-            Anim_StartIndexed(entity, 0, 0, 1);
-            entity->scrollWithBg = 1;
-            entity->drawFunc = Sprite_DrawEntity;
-            entity->state++;
-            break;
-        }
-        case 1:
-            entity->posX.whole = doll->posX.whole;
-            entity->posY.whole = doll->posY.whole - 0x100000;
-            entity->posY.part16.integer += sLightningDollPartOffsets[doll->ext.dollPart.index][1];
-            break;
+        Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 7);
+        Anim_StartIndexed(entity, 0, 0, 1);
+        entity->scrollWithBg = 1;
+        entity->drawFunc = Sprite_DrawEntity;
+        entity->state++;
+        break;
+    }
+    case OBJ_STATE_ACTIVE:
+        entity->posX.whole = doll->posX.whole;
+        entity->posY.whole = doll->posY.whole - 0x100000;
+        entity->posY.part16.integer += sLightningDollPartOffsets[doll->ext.dollPart.index][1];
+        break;
     }
     Anim_Update(entity);
 }
@@ -396,9 +416,17 @@ void LightningDollPartEffect_Update(struct EwramData_EntityData *entity)
 
 #undef ANIM
 #undef ANIM
-#define ANIM(e,n,loop) do { if ((e)->animScriptIndex != (n)) Anim_StartIndexed((e),(n),0,(loop)); } while (0)
+#define ANIM(e, n, loop) \
+    do \
+    { \
+        if ((e)->animScriptIndex != (n)) \
+            Anim_StartIndexed((e), (n), 0, (loop)); \
+    } while (0)
 
-static inline s32 RandomFlip(s32 mask) { return RandomNumberGenerator() & mask; }
+static inline s32 RandomFlip(s32 mask)
+{
+    return RandomNumberGenerator() & mask;
+}
 /**
  * @brief Create an electrical effect at the player position minus 16 pixels
  * vertically, with random horizontal flip.
@@ -430,36 +458,46 @@ void LightningDollPlayerEffect_Update(struct EwramData_EntityData *entity)
 {
     switch (entity->state)
     {
-        case 0:
-        {
-            s32 graphics = ObjGfx_Find(sCommonObjectGfx);
-            Sprite_Attach(entity, sCommonObjectSpriteSheet, graphics, 6);
-            Anim_StartIndexed(entity, 16, 0, 0);
-            Anim_Update(entity);
-            entity->scrollWithBg = 1;
-            entity->drawFunc = Sprite_DrawEntity;
-            entity->flipX = RandomNumberGenerator() % 2;
-            entity->timer = 0;
-            entity->state++;
-            break;
-        }
-        case 1:
-            if (entity->timer % 2 == 0)
-                entity->flipX = 1 - entity->flipX;
-            entity->posX.whole = gEwramData->playerState.player->posX.whole;
-            entity->posY.part16.integer = Player_GetOverheadY() + 8;
-            entity->posY.whole += entity->timer << 15;
-            if (entity->animDone)
-                entity->deleteRequested = 1;
-            entity->timer++;
-            Anim_Update(entity);
-            break;
+    case OBJ_STATE_INIT:
+    {
+        s32 graphics = ObjGfx_Find(sCommonObjectGfx);
+        Sprite_Attach(entity, sCommonObjectSpriteSheet, graphics, 6);
+        Anim_StartIndexed(entity, 16, 0, 0);
+        Anim_Update(entity);
+        entity->scrollWithBg = 1;
+        entity->drawFunc = Sprite_DrawEntity;
+        entity->flipX = RandomNumberGenerator() % 2;
+        entity->timer = 0;
+        entity->state++;
+        break;
+    }
+    case OBJ_STATE_ACTIVE:
+        if (entity->timer % 2 == 0)
+            entity->flipX = 1 - entity->flipX;
+        entity->posX.whole = gEwramData->playerState.player->posX.whole;
+        entity->posY.part16.integer = Player_GetOverheadY() + 8;
+        entity->posY.whole += entity->timer << 15;
+        if (entity->animDone)
+            entity->deleteRequested = 1;
+        entity->timer++;
+        Anim_Update(entity);
+        break;
     }
 }
 
 /* Lightning Doll body parts after death. */
 
-static inline u16 Hidden(struct EwramData_EntityData *e) { return 1 - e->hidden; }
+static inline u16 Hidden(struct EwramData_EntityData *e)
+{
+    return 1 - e->hidden;
+}
+/* Steps of LightningDollPart_Update. */
+enum {
+    LIGHTNING_DOLL_PART_STATE_INIT = 0,
+    LIGHTNING_DOLL_PART_STATE_FLY = 1,
+    LIGHTNING_DOLL_PART_STATE_WAIT_EFFECT = 2,
+};
+
 /**
  * @brief Initialize a table-configured body part and attached effect, fall and
  * optionally bounce; decrement the parent count after the attached animation
@@ -473,134 +511,144 @@ void LightningDollPart_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
+    case LIGHTNING_DOLL_PART_STATE_INIT:
+    {
+        s32 graphics;
+        s32 sprite, vx, vy, timer;
+        void *spriteData;
+        struct EwramData_EntityData *effect;
+        entity->scrollWithBg = 1;
+        spriteData = sLightningDollSpriteSheet;
+        graphics = Sprite_GetTileSlot(parent);
+        Sprite_Attach(entity, spriteData, graphics, ObjPalette_FindOrLoad(sKillerDollLightningDollPalette));
+        entity->drawFunc = Sprite_DrawEntity;
+        entity->posX.whole = parent->posX.whole;
+        entity->posY.whole = parent->posY.whole;
+        x = sLightningDollPartOffsets[entity->ext.dollPart.index][0];
+        sprite = sLightningDollPartOffsets[entity->ext.dollPart.index][2];
+        vx = sLightningDollPartOffsets[entity->ext.dollPart.index][3] << 12;
+        vy = sLightningDollPartOffsets[entity->ext.dollPart.index][4] << 12;
+        timer = sLightningDollPartOffsets[entity->ext.dollPart.index][5];
+        entity->velX.whole = vx;
+        entity->velY.whole = -vy;
+        entity->accelY.whole = 0x1800;
+        entity->timer = timer;
+        entity->animFrame = sprite;
+        entity->flipX = parent->flipX;
+        if ((s8)Entity_GetTargetDirection(parent) > 0)
         {
-            s32 graphics;
-            s32 sprite, vx, vy, timer;
-            void *spriteData;
-            struct EwramData_EntityData *effect;
-            entity->scrollWithBg = 1;
-            spriteData = sLightningDollSpriteSheet;
-            graphics = Sprite_GetTileSlot(parent);
-            Sprite_Attach(entity, spriteData, graphics, ObjPalette_FindOrLoad(sKillerDollLightningDollPalette));
-            entity->drawFunc = Sprite_DrawEntity;
-            entity->posX.whole = parent->posX.whole;
-            entity->posY.whole = parent->posY.whole;
+            entity->velX.whole = -ABS(entity->velX.whole);
+            x = -ABS(x);
+        }
+        effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, LightningDollPartEffect_Update);
+        if (effect != NULL)
+        {
+            effect->posX.whole = entity->posX.whole;
+            effect->posY.whole = entity->posY.whole - 0x100000;
+            effect->flipX = RandomNumberGenerator() % 2;
+            effect->spriteLayer = entity->spriteLayer + 1;
+            ENTITY_PARENT_INDEX(effect) = ENTITY_INDEX(entity);
+            entity->ext.dollPart.effectIndex = ENTITY_INDEX(effect);
+        }
+        entity->state++;
+        break;
+    }
+    case LIGHTNING_DOLL_PART_STATE_FLY:
+    {
+        s32 correction;
+        s32 zero;
+        s32 done;
+        zero = entity->timer & 15;
+        if (zero == 0 && entity->timer < 0x40 && entity->timer > 0x20)
+        {
             x = sLightningDollPartOffsets[entity->ext.dollPart.index][0];
-            sprite = sLightningDollPartOffsets[entity->ext.dollPart.index][2];
-            vx = sLightningDollPartOffsets[entity->ext.dollPart.index][3] << 12;
-            vy = sLightningDollPartOffsets[entity->ext.dollPart.index][4] << 12;
-            timer = sLightningDollPartOffsets[entity->ext.dollPart.index][5];
-            entity->velX.whole = vx;
-            entity->velY.whole = -vy;
-            entity->accelY.whole = 0x1800;
-            entity->timer = timer;
-            entity->animFrame = sprite;
-            entity->flipX = parent->flipX;
-            if ((s8)Entity_GetTargetDirection(parent) > 0)
-            {
-                entity->velX.whole = -ABS(entity->velX.whole);
-                x = -ABS(x);
-            }
-            effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, LightningDollPartEffect_Update);
-            if (effect != NULL)
-            {
-                effect->posX.whole = entity->posX.whole;
-                effect->posY.whole = entity->posY.whole - 0x100000;
-                effect->flipX = RandomNumberGenerator() % 2;
-                effect->spriteLayer = entity->spriteLayer + 1;
-                ENTITY_PARENT_INDEX(effect) = ENTITY_INDEX(entity);
-                entity->ext.dollPart.effectIndex = ENTITY_INDEX(effect);
-            }
-            entity->state++;
-            break;
+            y = sLightningDollPartOffsets[entity->ext.dollPart.index][1];
+            Effect_SpawnRandom(entity->posX.whole + x, entity->posY.whole + y, 0, 0, entity->spriteLayer - 1);
+            Effect_SpawnRisingParticleInBox(entity->posX.whole + x, entity->posY.whole + y, 0, 0, entity->spriteLayer - 2, zero);
         }
-        case 1:
+        entity->posX.whole += entity->velX.whole;
+        entity->posY.whole += entity->velY.whole;
+        entity->velY.whole += entity->accelY.whole;
+        if (entity->ext.dollPart.index == 1)
         {
-            s32 correction;
-            s32 zero;
-            s32 done;
-            zero = entity->timer & 15;
-            if (zero == 0 && entity->timer < 0x40 && entity->timer > 0x20)
+            if (entity->velY.whole >= 0)
             {
-                x = sLightningDollPartOffsets[entity->ext.dollPart.index][0];
-                y = sLightningDollPartOffsets[entity->ext.dollPart.index][1];
-                Effect_SpawnRandom(entity->posX.whole + x, entity->posY.whole + y, 0, 0, entity->spriteLayer - 1);
-                Effect_SpawnRisingParticleInBox(entity->posX.whole + x, entity->posY.whole + y, 0, 0, entity->spriteLayer - 2, zero);
-            }
-            entity->posX.whole += entity->velX.whole;
-            entity->posY.whole += entity->velY.whole;
-            entity->velY.whole += entity->accelY.whole;
-            if (entity->ext.dollPart.index == 1)
-            {
-                if (entity->velY.whole >= 0)
+                correction = Collision_GetPushUpWide(ToRoomX((s16)entity->posX.part16.integer), ToRoomY((s16)entity->posY.part16.integer) - 15);
+                if (correction != 0)
                 {
-                    correction = Collision_GetPushUpWide(ToRoomX((s16)entity->posX.part16.integer), ToRoomY((s16)entity->posY.part16.integer) - 15);
-                    if (correction != 0)
+                    PlaySong(0x153);
+                    entity->posY.part16.integer += correction;
+                    entity->velY.whole = -entity->velY.whole / 2;
+                    if (ABS(entity->velY.whole) < 0x6000)
                     {
-                        PlaySong(0x153);
-                        entity->posY.part16.integer += correction;
-                        entity->velY.whole = -entity->velY.whole / 2;
-                        if (ABS(entity->velY.whole) < 0x6000)
-                        {
-                            entity->accelX.whole = 0;
-                            entity->velX.whole = 0;
-                            entity->accelY.whole = 0;
-                            entity->velY.whole = 0;
-                        }
-                    }
-                }
-                else
-                {
-                    correction = Collision_GetPushDownWide(ToRoomX((s16)entity->posX.part16.integer), ToRoomY((s16)entity->posY.part16.integer) - 32);
-                    if (correction != 0)
-                        entity->posY.part16.integer += correction;
-                }
-                if (entity->velX.whole > 0)
-                {
-                    correction = Collision_GetPushLeftWide(ToRoomX((s16)entity->posX.part16.integer) + 8, ToRoomY((s16)entity->posY.part16.integer) - 16);
-                    if (correction != 0)
-                    {
-                        entity->posX.part16.integer += correction;
+                        entity->accelX.whole = 0;
                         entity->velX.whole = 0;
-                    }
-                }
-                else if (entity->velX.whole != 0)
-                {
-                    correction = Collision_GetPushRightWide(ToRoomX((s16)entity->posX.part16.integer) - 8, ToRoomY((s16)entity->posY.part16.integer) - 16);
-                    if (correction != 0)
-                    {
-                        entity->posX.part16.integer += correction;
-                        entity->velX.whole = 0;
+                        entity->accelY.whole = 0;
+                        entity->velY.whole = 0;
                     }
                 }
             }
-            if ((entity->timer & 1) && entity->timer < 0x40)
-                entity->hidden = Hidden(entity);
-            done = 0;
-            if (--entity->timer == 0)
-                done = 1;
-            if ((s16)entity->posY.part16.integer > 200)
-                done = 2;
-            if (done != 0)
+            else
             {
-                entity->velY.whole = 0;
-                entity->velX.whole = 0;
-                entity->state++;
-                entity->hidden = 1;
+                correction = Collision_GetPushDownWide(ToRoomX((s16)entity->posX.part16.integer), ToRoomY((s16)entity->posY.part16.integer) - 32);
+                if (correction != 0)
+                    entity->posY.part16.integer += correction;
             }
-            break;
+            if (entity->velX.whole > 0)
+            {
+                correction = Collision_GetPushLeftWide(ToRoomX((s16)entity->posX.part16.integer) + 8, ToRoomY((s16)entity->posY.part16.integer) - 16);
+                if (correction != 0)
+                {
+                    entity->posX.part16.integer += correction;
+                    entity->velX.whole = 0;
+                }
+            }
+            else if (entity->velX.whole != 0)
+            {
+                correction = Collision_GetPushRightWide(ToRoomX((s16)entity->posX.part16.integer) - 8, ToRoomY((s16)entity->posY.part16.integer) - 16);
+                if (correction != 0)
+                {
+                    entity->posX.part16.integer += correction;
+                    entity->velX.whole = 0;
+                }
+            }
         }
-        case 2:
-            if (child->animDone)
-            {
-                parent->ext.doll.deathPartCount--;
-                entity->deleteRequested = 1;
-                child->deleteRequested = 1;
-            }
-            break;
+        if ((entity->timer & 1) && entity->timer < 0x40)
+            entity->hidden = Hidden(entity);
+        done = 0;
+        if (--entity->timer == 0)
+            done = 1;
+        if ((s16)entity->posY.part16.integer > 200)
+            done = 2;
+        if (done != 0)
+        {
+            entity->velY.whole = 0;
+            entity->velX.whole = 0;
+            entity->state++;
+            entity->hidden = 1;
+        }
+        break;
+    }
+    case LIGHTNING_DOLL_PART_STATE_WAIT_EFFECT:
+        if (child->animDone)
+        {
+            parent->ext.doll.deathPartCount--;
+            entity->deleteRequested = 1;
+            child->deleteRequested = 1;
+        }
+        break;
     }
 }
+
+/* Steps of LightningDoll_UpdateBestiaryPreview. */
+enum {
+    LIGHTNING_DOLL_PREVIEW_IDLE = 0,
+    LIGHTNING_DOLL_PREVIEW_WAKE = 1,
+    LIGHTNING_DOLL_PREVIEW_FLOAT = 2,
+    LIGHTNING_DOLL_PREVIEW_WIND_UP = 3,
+    LIGHTNING_DOLL_PREVIEW_SHOCK = 4,
+    LIGHTNING_DOLL_PREVIEW_REST = 5,
+};
 
 /**
  * @brief Cycle through six animation phases with completion and timer checks.
@@ -610,56 +658,62 @@ void LightningDoll_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case 0:
-            ANIM(entity, 0, 0);
-            if (entity->animDone || entity->timer++ > 16)
-            {
-                entity->subState++;
-                entity->timer = 0;
-            }
-            break;
-        case 1:
-            ANIM(entity, 1, 0);
-            if (entity->animDone)
-                entity->subState++;
-            break;
-        case 2:
-            ANIM(entity, 2, 1);
-            if (entity->timer++ > 64)
-            {
-                entity->timer = 0;
-                entity->subState++;
-            }
-            break;
-        case 3:
-            ANIM(entity, 3, 0);
-            if (entity->animDone)
-                entity->subState++;
-            break;
-        case 4:
-            ANIM(entity, 4, 1);
-            if (entity->timer++ > 128)
-            {
-                entity->timer = 0;
-                entity->subState++;
-            }
-            break;
-        case 5:
-            ANIM(entity, 5, 0);
-            if (entity->timer++ > 48)
-            {
-                entity->timer = 0;
-                entity->subState = 0;
-            }
-            break;
+    case LIGHTNING_DOLL_PREVIEW_IDLE:
+        ANIM(entity, 0, 0);
+        if (entity->animDone || entity->timer++ > 16)
+        {
+            entity->subState++;
+            entity->timer = 0;
+        }
+        break;
+    case LIGHTNING_DOLL_PREVIEW_WAKE:
+        ANIM(entity, 1, 0);
+        if (entity->animDone)
+            entity->subState++;
+        break;
+    case LIGHTNING_DOLL_PREVIEW_FLOAT:
+        ANIM(entity, 2, 1);
+        if (entity->timer++ > 64)
+        {
+            entity->timer = 0;
+            entity->subState++;
+        }
+        break;
+    case LIGHTNING_DOLL_PREVIEW_WIND_UP:
+        ANIM(entity, 3, 0);
+        if (entity->animDone)
+            entity->subState++;
+        break;
+    case LIGHTNING_DOLL_PREVIEW_SHOCK:
+        ANIM(entity, 4, 1);
+        if (entity->timer++ > 128)
+        {
+            entity->timer = 0;
+            entity->subState++;
+        }
+        break;
+    case LIGHTNING_DOLL_PREVIEW_REST:
+        ANIM(entity, 5, 0);
+        if (entity->timer++ > 48)
+        {
+            entity->timer = 0;
+            entity->subState = LIGHTNING_DOLL_PREVIEW_IDLE;
+        }
+        break;
     }
     Anim_Update(entity);
 }
 
 /* Lightning Doll: reflect motion at room boundaries and tile collisions. */
 
-static inline s32 AtLimit(s32 a,s32 b) { return a >= b; }
-static inline s32 RoomLimit(s32 size,s32 base) { return size == 1 ? base : size << 5; }
+static inline s32 AtLimit(s32 a, s32 b)
+{
+    return a >= b;
+}
+static inline s32 RoomLimit(s32 size, s32 base)
+{
+    return size == 1 ? base : size << 5;
+}
 /**
  * @brief Reverse velocity at room boundaries and directional tile collisions,
  * apply coordinate corrections and update horizontal facing.
@@ -675,8 +729,8 @@ void LightningDoll_ResolveMovementBounds(struct EwramData_EntityData *entity)
     GetEntityRoomYPositionIntegerWide(entity);
     size = ((u8 *)gEwramData->bgInfo[1].pBgMetadata)[0];
     tile = GetEntityRoomXPositionIntegerWide(entity) / 8;
-    limit = RoomLimit(size,30);
-    if (tile < 0 || AtLimit(tile,limit))
+    limit = RoomLimit(size, 30);
+    if (tile < 0 || AtLimit(tile, limit))
     {
         entity->velX.whole = -entity->velX.whole;
         entity->posX.whole += entity->velX.whole * 2;
@@ -688,13 +742,13 @@ void LightningDoll_ResolveMovementBounds(struct EwramData_EntityData *entity)
         {
             position = (s16 *)&entity->posX.part16.integer;
             correction = Collision_GetPushLeftWide(ToRoomX(*position) + 8,
-                                     ToRoomY((s16)entity->posY.part16.integer) - 16);
+                ToRoomY((s16)entity->posY.part16.integer) - 16);
         }
         else
         {
             position = (s16 *)&entity->posX.part16.integer;
             correction = Collision_GetPushRightWide(ToRoomX(*position) - 8,
-                                     ToRoomY((s16)entity->posY.part16.integer) - 16);
+                ToRoomY((s16)entity->posY.part16.integer) - 16);
         }
         if (correction != 0)
         {
@@ -707,8 +761,8 @@ void LightningDoll_ResolveMovementBounds(struct EwramData_EntityData *entity)
     GetEntityRoomXPositionIntegerWide(entity);
     size = ((u8 *)gEwramData->bgInfo[1].pBgMetadata)[1];
     tile = GetEntityRoomYPositionIntegerWide(entity) / 8;
-    limit = RoomLimit(size,26);
-    if (tile < 0 || AtLimit(tile,limit))
+    limit = RoomLimit(size, 26);
+    if (tile < 0 || AtLimit(tile, limit))
     {
         entity->velY.whole = -entity->velY.whole;
         entity->posY.whole += entity->velY.whole * 2;
@@ -720,14 +774,14 @@ void LightningDoll_ResolveMovementBounds(struct EwramData_EntityData *entity)
             s32 x = ToRoomX((s16)entity->posX.part16.integer);
             position = (s16 *)&entity->posY.part16.integer;
             correction = Collision_GetPushUpWide(x,
-                                     ToRoomY(*position) + 1);
+                ToRoomY(*position) + 1);
         }
         else
         {
             s32 x = ToRoomX((s16)entity->posX.part16.integer);
             position = (s16 *)&entity->posY.part16.integer;
             correction = Collision_GetPushDownWide(x,
-                                     ToRoomY(*position) - 32);
+                ToRoomY(*position) - 32);
         }
         if (correction != 0)
         {
@@ -764,18 +818,18 @@ void LightningDoll_UpdateDeath(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case 0:
-            Sound_StopTracked(SE_LIGHTNING);
-            PlaySong(SE_ENEMY_DEATH);
-            LightningDoll_SpawnDeathParts(entity);
-            Enemy_DropRewards(entity);
-            entity->palette = entity->basePalette;
-            entity->state = LIGHTNING_DOLL_STATE_DEATH;
-            entity->subState++;
-        case 1:
-            if (entity->ext.doll.deathPartCount == 0)
-                entity->deleteRequested = 1;
-            break;
+    case STEP_START:
+        Sound_StopTracked(SE_LIGHTNING);
+        PlaySong(SE_ENEMY_DEATH);
+        LightningDoll_SpawnDeathParts(entity);
+        Enemy_DropRewards(entity);
+        entity->palette = entity->basePalette;
+        entity->state = LIGHTNING_DOLL_STATE_DEATH;
+        entity->subState++;
+    case STEP_RUN:
+        if (entity->ext.doll.deathPartCount == 0)
+            entity->deleteRequested = 1;
+        break;
     }
 }
 

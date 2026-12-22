@@ -55,4 +55,3 @@ const s16 sDeadWarriorWalkProfile[] = {
     1, -20, -1, 7, -10,
     0, /* alignment padding, not read */
 };
-

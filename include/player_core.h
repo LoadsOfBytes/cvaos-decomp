@@ -87,23 +87,23 @@ extern void WeaponHeavy_Update(struct EwramData_EntityData *entity);
 extern void Effect_UpdateGunCasing(struct EwramData_EntityData *entity);
 extern void WeaponGun_Update(struct EwramData_EntityData *entity);
 extern void WeaponValmanway_Update(struct EwramData_EntityData *entity);
-extern struct EwramData_EntityData* Weapon_CreateAttackEntity(struct EwramData_EntityData *entity);
+extern struct EwramData_EntityData *Weapon_CreateAttackEntity(struct EwramData_EntityData *entity);
 extern void JuliusWhipAttack_Update(struct EwramData_EntityData *entity);
-extern struct EwramData_EntityData* Julius_CreateWhipAttackEntity(struct EwramData_EntityData *entity);
+extern struct EwramData_EntityData *Julius_CreateWhipAttackEntity(struct EwramData_EntityData *entity);
 
-extern const struct WeaponInfo * Weapon_GetInfo(u8 weaponId);
-extern const struct WeaponInfo * Weapon_GetEquippedInfo(void);
-extern const struct WeaponInfo * Weapon_GetAttackerInfo(s32 slot);
+extern const struct WeaponInfo *Weapon_GetInfo(u8 weaponId);
+extern const struct WeaponInfo *Weapon_GetEquippedInfo(void);
+extern const struct WeaponInfo *Weapon_GetAttackerInfo(s32 slot);
 
 extern u8 Weapon_GetPlayerAttackAnim(s32 attackType);
 extern s32 Weapon_KeepsAttackOnLanding(void);
 extern void WeaponAttack_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker); // TODO: param_0?
 extern void WeaponGun_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityData *attacker);
 extern void WeaponGun_Draw(struct EwramData_EntityData *entity);
-extern struct EwramData_EntityData* RedSoul_CreateEntity(struct EwramData_EntityData *owner, EntityFunc update);
+extern struct EwramData_EntityData *RedSoul_CreateEntity(struct EwramData_EntityData *owner, EntityFunc update);
 extern void RedSoul_CancelAll(void);
 extern void RedSoulTrail_Update(struct EwramData_EntityData *entity);
-extern struct EwramData_EntityData* RedSoul_CreateTrailCopy(struct EwramData_EntityData *entity, u8 delay);
+extern struct EwramData_EntityData *RedSoul_CreateTrailCopy(struct EwramData_EntityData *entity, u8 delay);
 extern s32 Entity_DropToFloor(struct EwramData_EntityData *entity);
 extern void RedSoulAnchor_Update(struct EwramData_EntityData *entity);
 extern void Skill_EvilButcher_Ripper_Use(struct EwramData_EntityData *entity);

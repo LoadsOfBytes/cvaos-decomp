@@ -75,4 +75,3 @@ const struct ObjectVariant sHorizontalPlatformVariants[] = {
         .delay = 2,
     },
 };
-

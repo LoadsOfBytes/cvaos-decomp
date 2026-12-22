@@ -30,8 +30,7 @@
 
 void SavePoint_UpdateAnimPart(struct EwramData_EntityData *);
 
-struct PartInit
-{
+struct PartInit {
     s32 anim;
     s32 palette;
     EntityFunc update;
@@ -103,37 +102,37 @@ void SavePoint_ShowSavePromptLow(void)
     for (j = 0; j <= 4; j++)
         *first++ = (j + 0xAC) | (s16)0xE200;
     DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
-                       (u32 *)(BG_SCREEN_ADDR(28) + 0xE + ((y + 2) << 6)));
+        (u32 *)(BG_SCREEN_ADDR(28) + 0xE + ((y + 2) << 6)));
 
     buf = (s16 *)gEwramData->sharedScratchBuffer;
     for (i = 0; i <= 4; i++)
         *buf++ = (i + 0xCC) | (s16)0xE200;
     DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
-                       (u32 *)(BG_SCREEN_ADDR(28) + 0xE + ((y + 3) << 6)));
+        (u32 *)(BG_SCREEN_ADDR(28) + 0xE + ((y + 3) << 6)));
 
     buf = (s16 *)gEwramData->sharedScratchBuffer;
     for (i = 0; i <= 4; i++)
         *buf++ = (i + 0xB2) | (s16)0xE200;
     DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
-                       (u32 *)(BG_SCREEN_ADDR(28) + 0x28 + ((y + 2) << 6)));
+        (u32 *)(BG_SCREEN_ADDR(28) + 0x28 + ((y + 2) << 6)));
 
     buf = (s16 *)gEwramData->sharedScratchBuffer;
     for (i = 0; i <= 4; i++)
         *buf++ = (i + 0xD2) | (s16)0xE200;
     DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
-                       (u32 *)(BG_SCREEN_ADDR(28) + 0x28 + ((y + 3) << 6)));
+        (u32 *)(BG_SCREEN_ADDR(28) + 0x28 + ((y + 3) << 6)));
 
     buf = (s16 *)gEwramData->sharedScratchBuffer;
     for (i = 0; i <= 23; i++)
         *buf++ = (i + 0xA0) | (s16)0xE200;
     DmaQueue_DirectCopy(24, (u32 *)gEwramData->sharedScratchBuffer,
-                       (u32 *)(BG_SCREEN_ADDR(28) + 0x14 + (y << 6)));
+        (u32 *)(BG_SCREEN_ADDR(28) + 0x14 + (y << 6)));
 
     buf = (s16 *)gEwramData->sharedScratchBuffer;
     for (i = 0; i <= 23; i++)
         *buf++ = (i + 0xC0) | (s16)0xE200;
     DmaQueue_DirectCopy(24, (u32 *)gEwramData->sharedScratchBuffer,
-                       (u32 *)(BG_SCREEN_ADDR(28) + 0x14 + ((y + 1) << 6)));
+        (u32 *)(BG_SCREEN_ADDR(28) + 0x14 + ((y + 1) << 6)));
 }
 
 static inline u32 *BgMapTilePtr(u32 rowBytes, u32 colAddr)
@@ -167,37 +166,37 @@ void SavePoint_ShowSavePrompt(void)
     for (i = 0; i <= 4; i++)
         *buf++ = (i + 0xAC) | (s16)0xE200;
     DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
-                       (u32 *)(BG_SCREEN_ADDR(28) + 0x10 + ((y + 3) << 6)));
+        (u32 *)(BG_SCREEN_ADDR(28) + 0x10 + ((y + 3) << 6)));
 
     buf = (s16 *)gEwramData->sharedScratchBuffer;
     for (i = 0; i <= 4; i++)
         *buf++ = (i + 0xCC) | (s16)0xE200;
     DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
-                       (u32 *)(BG_SCREEN_ADDR(28) + 0x10 + ((y + 4) << 6)));
+        (u32 *)(BG_SCREEN_ADDR(28) + 0x10 + ((y + 4) << 6)));
 
     buf = (s16 *)gEwramData->sharedScratchBuffer;
     for (i = 0; i <= 4; i++)
         *buf++ = (i + 0xB2) | (s16)0xE200;
     DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
-                       (u32 *)(BG_SCREEN_ADDR(28) + 0x28 + ((y + 3) << 6)));
+        (u32 *)(BG_SCREEN_ADDR(28) + 0x28 + ((y + 3) << 6)));
 
     buf = (s16 *)gEwramData->sharedScratchBuffer;
     for (i = 0; i <= 4; i++)
         *buf++ = (i + 0xD2) | (s16)0xE200;
     DmaQueue_DirectCopy(10, (u32 *)gEwramData->sharedScratchBuffer,
-                       (u32 *)(BG_SCREEN_ADDR(28) + 0x28 + ((y + 4) << 6)));
+        (u32 *)(BG_SCREEN_ADDR(28) + 0x28 + ((y + 4) << 6)));
 
     buf = (s16 *)gEwramData->sharedScratchBuffer;
     for (i = 0; i <= 23; i++)
         *buf++ = (i + 0xA0) | (s16)0xE200;
     DmaQueue_DirectCopy(24, (u32 *)gEwramData->sharedScratchBuffer,
-                       (u32 *)(BG_SCREEN_ADDR(28) + 0x14 + (y << 6)));
+        (u32 *)(BG_SCREEN_ADDR(28) + 0x14 + (y << 6)));
 
     buf = (s16 *)gEwramData->sharedScratchBuffer;
     for (i = 0; i <= 23; i++)
         *buf++ = (i + 0xC0) | (s16)0xE200;
     DmaQueue_DirectCopy(24, (u32 *)gEwramData->sharedScratchBuffer,
-                       BgMapTilePtr((y + 1) << 6, BG_SCREEN_ADDR_INT(28) + colOffset));
+        BgMapTilePtr((y + 1) << 6, BG_SCREEN_ADDR_INT(28) + colOffset));
 }
 
 /**
@@ -257,6 +256,19 @@ void SavePoint_DrawPromptMarkers(struct EwramData_EntityData *entity)
     }
 }
 
+/* Steps of SavePoint_StepPromptFade. */
+enum {
+    SAVE_POINT_PROMPT_STATE_SHOW = 0,
+    SAVE_POINT_PROMPT_STATE_HIDE = 1,
+};
+
+/* Steps of SavePoint_StepPromptFade. */
+enum {
+    SAVE_POINT_PROMPT_START = 0,
+    SAVE_POINT_PROMPT_FADE = 1,
+    SAVE_POINT_PROMPT_DONE = 2,
+};
+
 /**
  * @brief Unreferenced fade step next to the save point code: fade the sprite in
  * (SAVE_POINT_STATE_WAIT_FOR_PLAYER, loading save point palette row 5) or out (SAVE_POINT_STATE_SHOW_PROMPT, restoring
@@ -267,16 +279,16 @@ s32 SavePoint_StepPromptFade(struct EwramData_EntityData *entity)
     s32 done = 0;
     switch (entity->state)
     {
-    case 0:
+    case SAVE_POINT_PROMPT_STATE_SHOW:
         switch (entity->subState)
         {
-        case 0:
+        case SAVE_POINT_PROMPT_START:
             entity->hidden = 0;
             entity->ext.savePointPrompt.fade = 0;
             ObjPalette_LoadRange(sSaveWarpRoomPalette, 5, 1, 14);
             entity->subState++;
             break;
-        case 1:
+        case SAVE_POINT_PROMPT_FADE:
             entity->ext.savePointPrompt.fade += 0x2000;
             if (entity->ext.savePointPrompt.fade > 0xFFFF)
             {
@@ -284,20 +296,20 @@ s32 SavePoint_StepPromptFade(struct EwramData_EntityData *entity)
                 entity->subState++;
             }
             break;
-        case 2:
+        case SAVE_POINT_PROMPT_DONE:
             done = 1;
             break;
         }
         break;
-    case 1:
+    case SAVE_POINT_PROMPT_STATE_HIDE:
         switch (entity->subState)
         {
-        case 0:
+        case SAVE_POINT_PROMPT_START:
             entity->hidden = 0;
             entity->ext.savePointPrompt.fade = 0x10000;
             entity->subState++;
             break;
-        case 1:
+        case SAVE_POINT_PROMPT_FADE:
             entity->ext.savePointPrompt.fade -= 0x2000;
             if (entity->ext.savePointPrompt.fade <= 0)
             {
@@ -306,7 +318,7 @@ s32 SavePoint_StepPromptFade(struct EwramData_EntityData *entity)
                 ObjPalette_LoadRange(sSavePointPalette, 14, 1, 14);
             }
             break;
-        case 2:
+        case SAVE_POINT_PROMPT_DONE:
             entity->hidden = 1;
             done = 1;
             break;
@@ -367,6 +379,15 @@ void SavePointCreate(struct EwramData_EntityData *entity)
 
 #define OWNER(e) (&(*ew)->entityData[ENTITY_BYTE_519((e))])
 
+/* Steps of SavePointUpdate. */
+enum {
+    SAVE_POINT_GLOW_WAIT = 0,
+    SAVE_POINT_GLOW_START = 1,
+    SAVE_POINT_GLOW_BRIGHTEN = 2,
+    SAVE_POINT_GLOW_DIM = 3,
+    SAVE_POINT_GLOW_FINISH = 4,
+};
+
 /* Save point / save room object 0x1C. Bg_SetControlIfLevelAllows is declared
  * (math_anim.h) with an s32 third parameter: the original caller passes 0x10 - x
  * without narrowing it to u16. */
@@ -412,7 +433,7 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
             break;
         }
         if (entity->timer == 3)
-            entity->subState = 0;
+            entity->subState = SAVE_POINT_GLOW_WAIT;
         break;
     }
     case SAVE_POINT_STATE_SHOW_PROMPT:
@@ -551,9 +572,9 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
                 entity->ext.savePoint.scale += 0x800;
                 if (entity->ext.savePoint.scale > 0xFFFF)
                     entity->ext.savePoint.scale = 0x10000;
-                if (entity->subState == 0)
+                if (entity->subState == SAVE_POINT_GLOW_WAIT)
                 {
-                    entity->subState = 1;
+                    entity->subState = SAVE_POINT_GLOW_START;
                     entity->timer = 0;
                 }
             }
@@ -566,9 +587,9 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
         }
         switch (entity->subState)
         {
-        case 0:
+        case SAVE_POINT_GLOW_WAIT:
             break;
-        case 1:
+        case SAVE_POINT_GLOW_START:
             if (entity->timer == 0xE)
             {
                 Bg_SetControlIfLevelAllows(3, 0x50, 0x3FBF);
@@ -576,7 +597,7 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
                 entity->timer = 0;
                 entity->subState++;
             }
-        case 2:
+        case SAVE_POINT_GLOW_BRIGHTEN:
             Bg_SetControlIfLevelAllows(3, 0x54, entity->timer >> 1);
             if (entity->timer > 0x1F)
             {
@@ -585,12 +606,12 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
                 entity->timer = 0;
             }
             break;
-        case 3:
+        case SAVE_POINT_GLOW_DIM:
             Bg_SetControlIfLevelAllows(3, 0x54, 0x10 - (entity->timer >> 3));
             if (entity->timer > 0x3F)
                 entity->subState++;
             break;
-        case 4:
+        case SAVE_POINT_GLOW_FINISH:
             if (SAVE_POINT_LIGHTS_IN_DONE(entity) == 1)
             {
                 (*ew)->gameState.stateFlags &= ~STATE_EVENT_RUNNING;
@@ -678,7 +699,10 @@ s32 SavePoint_SpawnAnimParts(struct EwramData_EntityData *parent)
     return created;
 }
 
-static inline void AssignPalette(struct EwramData_EntityData *e, struct EwramData_EntityData *owner) { e->affineIndex = owner->ext.savePoint.affine; }
+static inline void AssignPalette(struct EwramData_EntityData *e, struct EwramData_EntityData *owner)
+{
+    e->affineIndex = owner->ext.savePoint.affine;
+}
 /**
  * @brief After a successful save, spawn eight lights (update
  * SavePoint_UpdateOrbitLight) around the save point. Return 1 when any
@@ -723,7 +747,12 @@ s32 SavePoint_SpawnOrbitLights(struct EwramData_EntityData *parent)
 }
 
 /* Animation-driven completion and request flags for the object 0x1C effect. */
-struct EffectOwnerState { u8 pad[0x24]; u16 flags; u8 pad26[10]; u8 done, request; };
+struct EffectOwnerState {
+    u8 pad[0x24];
+    u16 flags;
+    u8 pad26[10];
+    u8 done, request;
+};
 /**
  * @brief Wait for owner flag 2, play the next animation, request the owner at
  * animation step 2 and delete itself when done.
@@ -734,13 +763,18 @@ void SavePoint_UpdateAnimPart(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case SAVE_ANIM_PART_STATE_WAIT:
-        if (owner->flags & 2) entity->state = SAVE_ANIM_PART_STATE_START;
+        if (owner->flags & 2)
+            entity->state = SAVE_ANIM_PART_STATE_START;
         break;
     case SAVE_ANIM_PART_STATE_START:
         switch (entity->animScriptIndex)
         {
-        case 0: Anim_StartIndexed(entity, 1, 0, 1); break;
-        case 4: Anim_StartIndexed(entity, 5, 0, 1); break;
+        case 0:
+            Anim_StartIndexed(entity, 1, 0, 1);
+            break;
+        case 4:
+            Anim_StartIndexed(entity, 5, 0, 1);
+            break;
         }
         entity->state++;
         break;
@@ -749,11 +783,13 @@ void SavePoint_UpdateAnimPart(struct EwramData_EntityData *entity)
         {
         case 2:
         case 7:
-            if (owner->done == 1) entity->deleteRequested = 1;
+            if (owner->done == 1)
+                entity->deleteRequested = 1;
             break;
         case 1:
         case 5:
-            if (entity->animStep == 2) owner->request = 1;
+            if (entity->animStep == 2)
+                owner->request = 1;
             else if (entity->animDone)
             {
                 if (--entity->timer == 0)
@@ -768,6 +804,12 @@ void SavePoint_UpdateAnimPart(struct EwramData_EntityData *entity)
     }
     Anim_Update(entity);
 }
+
+/* Steps of SavePoint_UpdateOrbitLight. */
+enum {
+    SAVE_POINT_LIGHT_STATE_GATHER = 0,
+    SAVE_POINT_LIGHT_STATE_ORBIT = 1,
+};
 
 /**
  * @brief Spiral outwards, then orbit inwards onto the player; tell the owner
@@ -788,7 +830,7 @@ void SavePoint_UpdateOrbitLight(struct EwramData_EntityData *entity)
     state = entity->state;
     switch (state)
     {
-    case 0:
+    case SAVE_POINT_LIGHT_STATE_GATHER:
         s = Sin(entity->ext.savePointLight.index << 13);
         c = Cos((entity->ext.savePointLight.index << 13));
         rad = entity->ext.savePointLight.radius.whole;
@@ -814,7 +856,7 @@ void SavePoint_UpdateOrbitLight(struct EwramData_EntityData *entity)
             entity->ext.savePointLight.phase = 0;
         }
         break;
-    case 1:
+    case SAVE_POINT_LIGHT_STATE_ORBIT:
         s = Sin((entity->ext.savePointLight.index << 13) + entity->ext.savePointLight.phase);
         c = Sin((entity->ext.savePointLight.index << 13) + ANGLE_90 + entity->ext.savePointLight.phase);
         r = entity->ext.savePointLight.radius.part16.integer;
@@ -851,33 +893,33 @@ void SaveSparkle_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case SAVE_SPARKLE_STATE_INIT:
-            gfx = ObjGfx_Find(sSaveWarpRoomGfx);
-            Sprite_Attach(entity, sSaveWarpRoomSpriteSheet, gfx, entity->palette);
-            entity->drawFunc = SaveSparkle_Draw;
-            Anim_StartIndexed(entity, 3, 0, 1);
-            entity->timer = 0xC;
-            entity->scrollWithBg = 1;
-            entity->velY.whole = -Q16(1);
-            entity->state++;
-            break;
-        case SAVE_SPARKLE_STATE_FLY:
-            entity->posX.whole += entity->velX.whole;
-            entity->posY.whole += entity->velY.whole;
-            entity->velX.whole += entity->accelX.whole;
-            entity->velY.whole += entity->accelY.whole;
-            if (--entity->timer == 0)
-            {
-                entity->deleteRequested = 1;
-                entity->state = SAVE_SPARKLE_STATE_RISE;
-                entity->timer = 0;
-            }
-            break;
-        case SAVE_SPARKLE_STATE_RISE:
-            entity->posY.whole -= entity->velY.whole;
-            if (++entity->timer > 8)
-                entity->deleteRequested = 1;
-            break;
+    case SAVE_SPARKLE_STATE_INIT:
+        gfx = ObjGfx_Find(sSaveWarpRoomGfx);
+        Sprite_Attach(entity, sSaveWarpRoomSpriteSheet, gfx, entity->palette);
+        entity->drawFunc = SaveSparkle_Draw;
+        Anim_StartIndexed(entity, 3, 0, 1);
+        entity->timer = 0xC;
+        entity->scrollWithBg = 1;
+        entity->velY.whole = -Q16(1);
+        entity->state++;
+        break;
+    case SAVE_SPARKLE_STATE_FLY:
+        entity->posX.whole += entity->velX.whole;
+        entity->posY.whole += entity->velY.whole;
+        entity->velX.whole += entity->accelX.whole;
+        entity->velY.whole += entity->accelY.whole;
+        if (--entity->timer == 0)
+        {
+            entity->deleteRequested = 1;
+            entity->state = SAVE_SPARKLE_STATE_RISE;
+            entity->timer = 0;
+        }
+        break;
+    case SAVE_SPARKLE_STATE_RISE:
+        entity->posY.whole -= entity->velY.whole;
+        if (++entity->timer > 8)
+            entity->deleteRequested = 1;
+        break;
     }
     Anim_Update(entity);
 }
@@ -931,11 +973,25 @@ void SaveSparkle_Draw(struct EwramData_EntityData *entity)
     entity->posY.whole -= entity->ext.particlePair.offsetY;
 }
 
-struct RoomExit { u8 pad[4]; s8 direction; u8 rest[11]; };
-struct ExitRoom { u8 pad[0x18]; struct RoomExit *exits; u16 count; };
+struct RoomExit {
+    u8 pad[4];
+    s8 direction;
+    u8 rest[11];
+};
+struct ExitRoom {
+    u8 pad[0x18];
+    struct RoomExit *exits;
+    u16 count;
+};
 
-static inline s32 RoomX(void) { return (s16)gEwramData->bgInfo[1].xPos.part16.integer; }
-static inline s32 RoomY(void) { return (s16)gEwramData->bgInfo[1].yPos.part16.integer; }
+static inline s32 RoomX(void)
+{
+    return (s16)gEwramData->bgInfo[1].xPos.part16.integer;
+}
+static inline s32 RoomY(void)
+{
+    return (s16)gEwramData->bgInfo[1].yPos.part16.integer;
+}
 
 static inline s32 ExitSum(void)
 {

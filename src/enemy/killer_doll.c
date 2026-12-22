@@ -132,8 +132,32 @@ void KillerDoll_ResetActive(struct EwramData_EntityData *entity)
 
 /* Killer Doll movement and attack state machine. */
 
-#define ANIM(e, n, loop) do { if ((e)->animScriptIndex != (n)) Anim_StartIndexed((e), (n), 0, (loop)); } while (0)
+#define ANIM(e, n, loop) \
+    do \
+    { \
+        if ((e)->animScriptIndex != (n)) \
+            Anim_StartIndexed((e), (n), 0, (loop)); \
+    } while (0)
 #define ABS(x) ((x) < 0 ? -(x) : (x))
+
+/* Steps of KillerDoll_UpdateActive. */
+enum {
+    KILLER_DOLL_LUNGE_START = 0,
+    KILLER_DOLL_LUNGE_FLY = 1,
+    KILLER_DOLL_LUNGE_FINISH = 2,
+};
+
+/* entity->stage while KILLER_DOLL_ACTIVE_TURN */
+enum {
+    KILLER_DOLL_TURN_WAIT_ANIM = 0,
+};
+
+/* Steps of KillerDoll_UpdateActive. */
+enum {
+    KILLER_DOLL_REST_START = 0,
+    KILLER_DOLL_REST_SINK = 1,
+    KILLER_DOLL_REST_WAIT = 2,
+};
 
 /**
  * @brief Dispatch awakening, floating movement, turning, charge and floor-wait
@@ -152,169 +176,168 @@ void KillerDoll_UpdateActive(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-        case KILLER_DOLL_ACTIVE_SLEEP:
-            ANIM(entity, 0, 1);
-            if (Entity_IsTargetWithinRange(entity, 0x3C0000) &&
-                (Target_GetX(entity) != entity->posX.whole ||
-                 Target_GetY(entity) != entity->posY.whole))
+    case KILLER_DOLL_ACTIVE_SLEEP:
+        ANIM(entity, 0, 1);
+        if (Entity_IsTargetWithinRange(entity, 0x3C0000)
+            && (Target_GetX(entity) != entity->posX.whole || Target_GetY(entity) != entity->posY.whole))
+        {
+            ANIM(entity, 1, 0);
+            entity->timer = 0;
+            entity->subState++;
+        }
+        break;
+    case KILLER_DOLL_ACTIVE_WAKE:
+        if (entity->animDone)
+        {
+            ANIM(entity, 2, 0);
+            entity->velY.whole = -Q16(0.25);
+            entity->timer = 0;
+            entity->subState++;
+        }
+        break;
+    case KILLER_DOLL_ACTIVE_RISE:
+        if (entity->timer++ > 0x20)
+        {
+            ANIM(entity, 4, 1);
+            entity->velY.whole = 0;
+            entity->timer = 0;
+            entity->subState = KILLER_DOLL_ACTIVE_TURN;
+            entity->spriteLayer = 3;
+        }
+        break;
+    case KILLER_DOLL_ACTIVE_FLOAT:
+        switch (entity->stage)
+        {
+        case STEP_START:
+            entity->accelX.whole = 0;
+            entity->velX.whole = 0;
+            entity->accelY.whole = 0;
+            entity->velY.whole = 0;
+            if ((RandomNumberGenerator() & 3) == 0)
             {
-                ANIM(entity, 1, 0);
-                entity->timer = 0;
-                entity->subState++;
+                Entity_FaceTarget(entity);
+                entity->flipX = 1 - entity->flipX;
+                entity->velX.whole = Q16(0.25);
+                if (Entity_GetTargetDistanceX(entity) < 0)
+                    entity->velX.whole = -entity->velX.whole;
             }
+            else
+            {
+                entity->velX.whole = 0x8800;
+                entity->velY.whole = 0x8800;
+                if (Entity_GetTargetDistanceX(entity) > 0)
+                    entity->velX.whole = -entity->velX.whole;
+                if (Entity_GetTargetDistanceY(entity) > 0)
+                    entity->velY.whole = -entity->velY.whole;
+            }
+            ANIM(entity, 4, 1);
+            entity->stage++;
             break;
-        case KILLER_DOLL_ACTIVE_WAKE:
+        case STEP_RUN:
+            if (!entity->flipX)
+            {
+                if (entity->velX.whole > 0)
+                    entity->flipX = 1;
+            }
+            if (entity->flipX)
+            {
+                if (entity->velX.whole < 0)
+                    entity->flipX = 0;
+            }
+            KillerDoll_ResolveMovementBounds(entity);
+            break;
+        }
+        break;
+    case KILLER_DOLL_ACTIVE_TURN:
+        switch (entity->stage)
+        {
+        case KILLER_DOLL_TURN_WAIT_ANIM:
+            entity->accelX.whole = 0;
+            entity->velX.whole = 0;
+            entity->accelY.whole = 0;
+            entity->velY.whole = 0;
+            ANIM(entity, 3, 0);
             if (entity->animDone)
             {
-                ANIM(entity, 2, 0);
-                entity->velY.whole = -Q16(0.25);
-                entity->timer = 0;
-                entity->subState++;
+                entity->subState = KILLER_DOLL_ACTIVE_FLOAT;
+                entity->stage = 0;
+                entity->ext.killerDoll.lungeTimer += 0x20;
+                entity->ext.killerDoll.restTimer += 0x20;
+                entity->ext.killerDoll.turnTimer = RandomNumberGenerator() % 0x100 + 0x20;
+                Entity_FaceTarget(entity);
             }
             break;
-        case KILLER_DOLL_ACTIVE_RISE:
-            if (entity->timer++ > 0x20)
+        }
+        break;
+    case KILLER_DOLL_ACTIVE_CHARGE:
+        switch (entity->stage)
+        {
+        case KILLER_DOLL_LUNGE_START:
+        {
+            u16 angle;
+            ANIM(entity, 5, 0);
+            angle = Entity_GetTargetAngleAbove16(entity);
+            entity->velX.whole = FixedMultiply(Sin(angle + 0x14000), 0x10000);
+            entity->velY.whole = FixedMultiply(Sin(angle + ANGLE_360), 0x10000);
+            entity->timer = ABS((Target_GetX(entity) - entity->posX.whole) / entity->velX.whole);
+            entity->stage++;
+        }
+        case KILLER_DOLL_LUNGE_FLY:
+        {
+            if ((s8)entity->timer-- == 0)
+                entity->stage++;
+            break;
+        }
+        case KILLER_DOLL_LUNGE_FINISH:
+            if (!entity->flipX || Entity_GetTargetDistanceX(entity) >= 0)
             {
-                ANIM(entity, 4, 1);
-                entity->velY.whole = 0;
-                entity->timer = 0;
                 entity->subState = KILLER_DOLL_ACTIVE_TURN;
-                entity->spriteLayer = 3;
+                entity->stage = 0;
             }
-            break;
-        case KILLER_DOLL_ACTIVE_FLOAT:
-            switch (entity->stage)
+            else
             {
-                case 0:
-                    entity->accelX.whole = 0;
-                    entity->velX.whole = 0;
-                    entity->accelY.whole = 0;
-                    entity->velY.whole = 0;
-                    if ((RandomNumberGenerator() & 3) == 0)
-                    {
-                        Entity_FaceTarget(entity);
-                        entity->flipX = 1 - entity->flipX;
-                        entity->velX.whole = Q16(0.25);
-                        if (Entity_GetTargetDistanceX(entity) < 0)
-                            entity->velX.whole = -entity->velX.whole;
-                    }
-                    else
-                    {
-                        entity->velX.whole = 0x8800;
-                        entity->velY.whole = 0x8800;
-                        if (Entity_GetTargetDistanceX(entity) > 0)
-                            entity->velX.whole = -entity->velX.whole;
-                        if (Entity_GetTargetDistanceY(entity) > 0)
-                            entity->velY.whole = -entity->velY.whole;
-                    }
-                    ANIM(entity, 4, 1);
-                    entity->stage++;
-                    break;
-                case 1:
-                    if (!entity->flipX)
-                    {
-                        if (entity->velX.whole > 0)
-                            entity->flipX = 1;
-                    }
-                    if (entity->flipX)
-                    {
-                        if (entity->velX.whole < 0)
-                            entity->flipX = 0;
-                    }
-                    KillerDoll_ResolveMovementBounds(entity);
-                    break;
+                entity->subState = KILLER_DOLL_ACTIVE_FLOAT;
+                entity->stage = 0;
             }
+            entity->ext.killerDoll.lungeTimer = RandomNumberGenerator() % 0x800 + 0x80;
+            entity->ext.killerDoll.turnTimer += 0x20;
+            entity->ext.killerDoll.restTimer += 0x20;
             break;
-        case KILLER_DOLL_ACTIVE_TURN:
-            switch (entity->stage)
+        }
+        break;
+    case KILLER_DOLL_ACTIVE_FALL:
+        switch (entity->stage)
+        {
+        case KILLER_DOLL_REST_START:
+            entity->spriteLayer = 9;
+            entity->accelX.whole = 0;
+            entity->velX.whole = 0;
+            entity->accelY.whole = 0;
+            entity->velY.whole = 0;
+            entity->stage = KILLER_DOLL_REST_START;
+        case KILLER_DOLL_REST_SINK:
+            if (Collision_GetTileOnScreenWide((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer) == 0)
+                entity->posY.part16.integer++;
+            else
             {
-                case 0:
-                    entity->accelX.whole = 0;
-                    entity->velX.whole = 0;
-                    entity->accelY.whole = 0;
-                    entity->velY.whole = 0;
-                    ANIM(entity, 3, 0);
-                    if (entity->animDone)
-                    {
-                        entity->subState = KILLER_DOLL_ACTIVE_FLOAT;
-                        entity->stage = 0;
-                        entity->ext.killerDoll.lungeTimer += 0x20;
-                        entity->ext.killerDoll.restTimer += 0x20;
-                        entity->ext.killerDoll.turnTimer = RandomNumberGenerator() % 0x100 + 0x20;
-                        Entity_FaceTarget(entity);
-                    }
-                    break;
+                ANIM(entity, 6, 0);
+                entity->timer = RandomNumberGenerator() % 0x40 + 0x40;
+                entity->stage++;
             }
             break;
-        case KILLER_DOLL_ACTIVE_CHARGE:
-            switch (entity->stage)
+        case KILLER_DOLL_REST_WAIT:
+            if (--entity->timer == 0xFF)
             {
-                case 0:
-                {
-                    u16 angle;
-                    ANIM(entity, 5, 0);
-                    angle = Entity_GetTargetAngleAbove16(entity);
-                    entity->velX.whole = FixedMultiply(Sin(angle + 0x14000), 0x10000);
-                    entity->velY.whole = FixedMultiply(Sin(angle + ANGLE_360), 0x10000);
-                    entity->timer = ABS((Target_GetX(entity) - entity->posX.whole) / entity->velX.whole);
-                    entity->stage++;
-                }
-                case 1:
-                {
-                    if ((s8)entity->timer-- == 0)
-                        entity->stage++;
-                    break;
-                }
-                case 2:
-                    if (!entity->flipX || Entity_GetTargetDistanceX(entity) >= 0)
-                    {
-                        entity->subState = KILLER_DOLL_ACTIVE_TURN;
-                        entity->stage = 0;
-                    }
-                    else
-                    {
-                        entity->subState = KILLER_DOLL_ACTIVE_FLOAT;
-                        entity->stage = 0;
-                    }
-                    entity->ext.killerDoll.lungeTimer = RandomNumberGenerator() % 0x800 + 0x80;
-                    entity->ext.killerDoll.turnTimer += 0x20;
-                    entity->ext.killerDoll.restTimer += 0x20;
-                    break;
+                entity->ext.killerDoll.lungeTimer += 0x20;
+                entity->ext.killerDoll.turnTimer += 0x20;
+                entity->ext.killerDoll.restTimer = RandomNumberGenerator() % 0x400 + 0x200;
+                ANIM(entity, 1, 0);
+                entity->subState = KILLER_DOLL_ACTIVE_WAKE;
+                entity->stage = 0;
             }
             break;
-        case KILLER_DOLL_ACTIVE_FALL:
-            switch (entity->stage)
-            {
-                case 0:
-                    entity->spriteLayer = 9;
-                    entity->accelX.whole = 0;
-                    entity->velX.whole = 0;
-                    entity->accelY.whole = 0;
-                    entity->velY.whole = 0;
-                    entity->stage = 0;
-                case 1:
-                    if (Collision_GetTileOnScreenWide((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer) == 0)
-                        entity->posY.part16.integer++;
-                    else
-                    {
-                        ANIM(entity, 6, 0);
-                        entity->timer = RandomNumberGenerator() % 0x40 + 0x40;
-                        entity->stage++;
-                    }
-                    break;
-                case 2:
-                    if (--entity->timer == 0xFF)
-                    {
-                        entity->ext.killerDoll.lungeTimer += 0x20;
-                        entity->ext.killerDoll.turnTimer += 0x20;
-                        entity->ext.killerDoll.restTimer = RandomNumberGenerator() % 0x400 + 0x200;
-                        ANIM(entity, 1, 0);
-                        entity->subState = KILLER_DOLL_ACTIVE_WAKE;
-                        entity->stage = 0;
-                    }
-                    break;
-            }
-            break;
+        }
+        break;
     }
 
     entity->posX.whole += entity->velX.whole;
@@ -335,8 +358,8 @@ void KillerDoll_UpdateActive(struct EwramData_EntityData *entity)
         }
         if (entity->ext.killerDoll.lungeTimer == 0)
         {
-            if ((entity->flipX && Entity_GetTargetDistanceX(entity) < 0) ||
-                (!entity->flipX && Entity_GetTargetDistanceX(entity) > 0))
+            if ((entity->flipX && Entity_GetTargetDistanceX(entity) < 0)
+                || (!entity->flipX && Entity_GetTargetDistanceX(entity) > 0))
             {
                 if (Entity_IsTargetWithinRange(entity, 0x280000))
                 {
@@ -382,29 +405,39 @@ void KillerDollPartEffect_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case 0:
-        {
-            s32 gfx = ObjGfx_Find(sCommonObjectGfx);
+    case OBJ_STATE_INIT:
+    {
+        s32 gfx = ObjGfx_Find(sCommonObjectGfx);
 
-            Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 7);
-            Anim_StartIndexed(entity, 0, 0, 1);
-            entity->scrollWithBg = 1;
-            entity->drawFunc = Sprite_DrawEntity;
-            entity->state++;
-            break;
-        }
-        case 1:
-            entity->posX.whole = doll->posX.whole;
-            entity->posY.whole = doll->posY.whole - 0x100000;
-            entity->posY.part16.integer += sKillerDollPartOffsets[doll->ext.dollPart.index][1];
-            break;
+        Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 7);
+        Anim_StartIndexed(entity, 0, 0, 1);
+        entity->scrollWithBg = 1;
+        entity->drawFunc = Sprite_DrawEntity;
+        entity->state++;
+        break;
+    }
+    case OBJ_STATE_ACTIVE:
+        entity->posX.whole = doll->posX.whole;
+        entity->posY.whole = doll->posY.whole - 0x100000;
+        entity->posY.part16.integer += sKillerDollPartOffsets[doll->ext.dollPart.index][1];
+        break;
     }
     Anim_Update(entity);
 }
 
 /* Killer Doll body parts after death. */
 
-static inline s32 Hidden(struct EwramData_EntityData *e) { return 1 - e->hidden; }
+static inline s32 Hidden(struct EwramData_EntityData *e)
+{
+    return 1 - e->hidden;
+}
+/* Steps of KillerDollPart_Update. */
+enum {
+    KILLER_DOLL_PART_STATE_INIT = 0,
+    KILLER_DOLL_PART_STATE_FLY = 1,
+    KILLER_DOLL_PART_STATE_WAIT_EFFECT = 2,
+};
+
 /**
  * @brief Initialize a table-configured body part and attached effect, fall and
  * optionally bounce; decrement the parent count after the attached animation
@@ -419,133 +452,133 @@ void KillerDollPart_Update(struct EwramData_EntityData *entity)
 
     switch (state)
     {
-        case 0:
+    case KILLER_DOLL_PART_STATE_INIT:
+    {
+        s32 graphics;
+        s32 sprite, vx, vy, timer;
+        void *spriteData;
+        struct EwramData_EntityData *effect;
+        entity->scrollWithBg = 1;
+        spriteData = sKillerDollSpriteSheet;
+        graphics = Sprite_GetTileSlot(parent);
+        Sprite_Attach(entity, spriteData, graphics, ObjPalette_FindOrLoad(sKillerDollLightningDollPalette));
+        entity->drawFunc = Sprite_DrawEntity;
+        entity->posX.whole = parent->posX.whole;
+        entity->posY.whole = parent->posY.whole;
+        x = sKillerDollPartOffsets[entity->ext.dollPart.index][0];
+        sprite = sKillerDollPartOffsets[entity->ext.dollPart.index][2];
+        vx = sKillerDollPartOffsets[entity->ext.dollPart.index][3] << 12;
+        vy = sKillerDollPartOffsets[entity->ext.dollPart.index][4] << 12;
+        timer = sKillerDollPartOffsets[entity->ext.dollPart.index][5];
+        entity->velX.whole = vx;
+        entity->velY.whole = -vy;
+        entity->accelY.whole = 0x1800;
+        entity->timer = timer;
+        entity->animFrame = sprite;
+        entity->flipX = parent->flipX;
+        if ((s8)Entity_GetTargetDirection(parent) > 0)
         {
-            s32 graphics;
-            s32 sprite, vx, vy, timer;
-            void *spriteData;
-            struct EwramData_EntityData *effect;
-            entity->scrollWithBg = 1;
-            spriteData = sKillerDollSpriteSheet;
-            graphics = Sprite_GetTileSlot(parent);
-            Sprite_Attach(entity, spriteData, graphics, ObjPalette_FindOrLoad(sKillerDollLightningDollPalette));
-            entity->drawFunc = Sprite_DrawEntity;
-            entity->posX.whole = parent->posX.whole;
-            entity->posY.whole = parent->posY.whole;
+            entity->velX.whole = -ABS(entity->velX.whole);
+            x = -ABS(x);
+        }
+        effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, KillerDollPartEffect_Update);
+        if (effect != NULL)
+        {
+            effect->posX.whole = entity->posX.whole;
+            effect->posY.whole = entity->posY.whole - 0x100000;
+            effect->flipX = RandomNumberGenerator() % 2;
+            effect->spriteLayer = entity->spriteLayer + 1;
+            ENTITY_PARENT_INDEX(effect) = ENTITY_INDEX(entity);
+            entity->ext.dollPart.effectIndex = ENTITY_INDEX(effect);
+        }
+        entity->state++;
+        break;
+    }
+    case KILLER_DOLL_PART_STATE_FLY:
+    {
+        s32 correction;
+        s32 zero;
+        s32 done;
+        state &= entity->timer;
+        if (state && entity->timer < 0x40)
+            entity->hidden = Hidden(entity);
+        zero = entity->timer & 15;
+        if (zero == 0 && entity->timer < 0x40 && entity->timer > 0x20)
+        {
             x = sKillerDollPartOffsets[entity->ext.dollPart.index][0];
-            sprite = sKillerDollPartOffsets[entity->ext.dollPart.index][2];
-            vx = sKillerDollPartOffsets[entity->ext.dollPart.index][3] << 12;
-            vy = sKillerDollPartOffsets[entity->ext.dollPart.index][4] << 12;
-            timer = sKillerDollPartOffsets[entity->ext.dollPart.index][5];
-            entity->velX.whole = vx;
-            entity->velY.whole = -vy;
-            entity->accelY.whole = 0x1800;
-            entity->timer = timer;
-            entity->animFrame = sprite;
-            entity->flipX = parent->flipX;
-            if ((s8)Entity_GetTargetDirection(parent) > 0)
-            {
-                entity->velX.whole = -ABS(entity->velX.whole);
-                x = -ABS(x);
-            }
-            effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, KillerDollPartEffect_Update);
-            if (effect != NULL)
-            {
-                effect->posX.whole = entity->posX.whole;
-                effect->posY.whole = entity->posY.whole - 0x100000;
-                effect->flipX = RandomNumberGenerator() % 2;
-                effect->spriteLayer = entity->spriteLayer + 1;
-                ENTITY_PARENT_INDEX(effect) = ENTITY_INDEX(entity);
-                entity->ext.dollPart.effectIndex = ENTITY_INDEX(effect);
-            }
-            entity->state++;
-            break;
+            y = sKillerDollPartOffsets[entity->ext.dollPart.index][1];
+            Effect_SpawnRandom(entity->posX.whole + x, entity->posY.whole + y, 0, 0, entity->spriteLayer - 1);
+            Effect_SpawnRisingParticleInBox(entity->posX.whole + x, entity->posY.whole + y, 0, 0, entity->spriteLayer - 2, zero);
         }
-        case 1:
+        entity->posX.whole += entity->velX.whole;
+        entity->posY.whole += entity->velY.whole;
+        entity->velY.whole += entity->accelY.whole;
+        if (entity->ext.dollPart.index == 1)
         {
-            s32 correction;
-            s32 zero;
-            s32 done;
-            state &= entity->timer;
-            if (state && entity->timer < 0x40)
-                entity->hidden = Hidden(entity);
-            zero = entity->timer & 15;
-            if (zero == 0 && entity->timer < 0x40 && entity->timer > 0x20)
+            if (entity->velY.whole >= 0)
             {
-                x = sKillerDollPartOffsets[entity->ext.dollPart.index][0];
-                y = sKillerDollPartOffsets[entity->ext.dollPart.index][1];
-                Effect_SpawnRandom(entity->posX.whole + x, entity->posY.whole + y, 0, 0, entity->spriteLayer - 1);
-                Effect_SpawnRisingParticleInBox(entity->posX.whole + x, entity->posY.whole + y, 0, 0, entity->spriteLayer - 2, zero);
-            }
-            entity->posX.whole += entity->velX.whole;
-            entity->posY.whole += entity->velY.whole;
-            entity->velY.whole += entity->accelY.whole;
-            if (entity->ext.dollPart.index == 1)
-            {
-                if (entity->velY.whole >= 0)
+                correction = Collision_GetPushUpWide(ToRoomX((s16)entity->posX.part16.integer), ToRoomY((s16)entity->posY.part16.integer) - 15);
+                if (correction != 0)
                 {
-                    correction = Collision_GetPushUpWide(ToRoomX((s16)entity->posX.part16.integer), ToRoomY((s16)entity->posY.part16.integer) - 15);
-                    if (correction != 0)
+                    PlaySong(0x153);
+                    entity->posY.part16.integer += correction;
+                    entity->velY.whole = -entity->velY.whole / 2;
+                    if (ABS(entity->velY.whole) < 0x6000)
                     {
-                        PlaySong(0x153);
-                        entity->posY.part16.integer += correction;
-                        entity->velY.whole = -entity->velY.whole / 2;
-                        if (ABS(entity->velY.whole) < 0x6000)
-                        {
-                            entity->accelX.whole = 0;
-                            entity->velX.whole = 0;
-                            entity->accelY.whole = 0;
-                            entity->velY.whole = 0;
-                        }
-                    }
-                }
-                else
-                {
-                    correction = Collision_GetPushDownWide(ToRoomX((s16)entity->posX.part16.integer), ToRoomY((s16)entity->posY.part16.integer) - 32);
-                    if (correction != 0)
-                        entity->posY.part16.integer += correction;
-                }
-                if (entity->velX.whole > 0)
-                {
-                    correction = Collision_GetPushLeftWide(ToRoomX((s16)entity->posX.part16.integer) + 8, ToRoomY((s16)entity->posY.part16.integer) - 16);
-                    if (correction != 0)
-                    {
-                        entity->posX.part16.integer += correction;
+                        entity->accelX.whole = 0;
                         entity->velX.whole = 0;
-                    }
-                }
-                else if (entity->velX.whole != 0)
-                {
-                    correction = Collision_GetPushRightWide(ToRoomX((s16)entity->posX.part16.integer) - 8, ToRoomY((s16)entity->posY.part16.integer) - 16);
-                    if (correction != 0)
-                    {
-                        entity->posX.part16.integer += correction;
-                        entity->velX.whole = 0;
+                        entity->accelY.whole = 0;
+                        entity->velY.whole = 0;
                     }
                 }
             }
-            done = 0;
-            if (--entity->timer == 0)
-                done = 1;
-            if ((s16)entity->posY.part16.integer > 200)
-                done = 2;
-            if (done != 0)
+            else
             {
-                entity->velY.whole = 0;
-                entity->velX.whole = 0;
-                entity->state++;
-                entity->hidden = 1;
+                correction = Collision_GetPushDownWide(ToRoomX((s16)entity->posX.part16.integer), ToRoomY((s16)entity->posY.part16.integer) - 32);
+                if (correction != 0)
+                    entity->posY.part16.integer += correction;
             }
-            break;
+            if (entity->velX.whole > 0)
+            {
+                correction = Collision_GetPushLeftWide(ToRoomX((s16)entity->posX.part16.integer) + 8, ToRoomY((s16)entity->posY.part16.integer) - 16);
+                if (correction != 0)
+                {
+                    entity->posX.part16.integer += correction;
+                    entity->velX.whole = 0;
+                }
+            }
+            else if (entity->velX.whole != 0)
+            {
+                correction = Collision_GetPushRightWide(ToRoomX((s16)entity->posX.part16.integer) - 8, ToRoomY((s16)entity->posY.part16.integer) - 16);
+                if (correction != 0)
+                {
+                    entity->posX.part16.integer += correction;
+                    entity->velX.whole = 0;
+                }
+            }
         }
-        case 2:
-            if (child->animDone)
-            {
-                parent->ext.doll.deathPartCount--;
-                entity->deleteRequested = 1;
-                child->deleteRequested = 1;
-            }
-            break;
+        done = 0;
+        if (--entity->timer == 0)
+            done = 1;
+        if ((s16)entity->posY.part16.integer > 200)
+            done = 2;
+        if (done != 0)
+        {
+            entity->velY.whole = 0;
+            entity->velX.whole = 0;
+            entity->state++;
+            entity->hidden = 1;
+        }
+        break;
+    }
+    case KILLER_DOLL_PART_STATE_WAIT_EFFECT:
+        if (child->animDone)
+        {
+            parent->ext.doll.deathPartCount--;
+            entity->deleteRequested = 1;
+            child->deleteRequested = 1;
+        }
+        break;
     }
 }
 
@@ -578,10 +611,10 @@ void KillerDoll_ResolveMovementBounds(struct EwramData_EntityData *entity)
     {
         if (entity->velX.whole >= 0)
             correction = Collision_GetPushLeftWide(ToRoomX((s16)entity->posX.part16.integer) + 8,
-                                     ToRoomY((s16)entity->posY.part16.integer) - 16);
+                ToRoomY((s16)entity->posY.part16.integer) - 16);
         else
             correction = Collision_GetPushRightWide(ToRoomX((s16)entity->posX.part16.integer) - 8,
-                                     ToRoomY((s16)entity->posY.part16.integer) - 16);
+                ToRoomY((s16)entity->posY.part16.integer) - 16);
         if (correction != 0)
         {
             entity->posX.part16.integer += correction;
@@ -605,10 +638,10 @@ void KillerDoll_ResolveMovementBounds(struct EwramData_EntityData *entity)
     {
         if (entity->velY.whole >= 0)
             correction = Collision_GetPushUpWide(ToRoomX((s16)entity->posX.part16.integer),
-                                     ToRoomY((s16)entity->posY.part16.integer) + 1);
+                ToRoomY((s16)entity->posY.part16.integer) + 1);
         else
             correction = Collision_GetPushDownWide(ToRoomX((s16)entity->posX.part16.integer),
-                                     ToRoomY((s16)entity->posY.part16.integer) - 32);
+                ToRoomY((s16)entity->posY.part16.integer) - 32);
         if (correction != 0)
         {
             entity->posY.part16.integer += correction;
@@ -636,12 +669,12 @@ void EnemyKillerDollUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-        case KILLER_DOLL_STATE_ACTIVE:
-            KillerDoll_UpdateActive(entity);
-            break;
-        case KILLER_DOLL_STATE_DEATH:
-            KillerDoll_UpdateDeath(entity);
-            break;
+    case KILLER_DOLL_STATE_ACTIVE:
+        KillerDoll_UpdateActive(entity);
+        break;
+    case KILLER_DOLL_STATE_DEATH:
+        KillerDoll_UpdateDeath(entity);
+        break;
     }
     if (entity->state != KILLER_DOLL_STATE_DEATH)
     {
@@ -658,17 +691,17 @@ void KillerDoll_UpdateDeath(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case 0:
-            PlaySong(SE_ENEMY_DEATH);
-            KillerDoll_SpawnDeathParts(entity);
-            Enemy_DropRewards(entity);
-            entity->palette = entity->basePalette;
-            entity->state = KILLER_DOLL_STATE_DEATH;
-            entity->subState++;
-        case 1:
-            if (entity->ext.doll.deathPartCount == 0)
-                entity->deleteRequested = 1;
-            break;
+    case STEP_START:
+        PlaySong(SE_ENEMY_DEATH);
+        KillerDoll_SpawnDeathParts(entity);
+        Enemy_DropRewards(entity);
+        entity->palette = entity->basePalette;
+        entity->state = KILLER_DOLL_STATE_DEATH;
+        entity->subState++;
+    case STEP_RUN:
+        if (entity->ext.doll.deathPartCount == 0)
+            entity->deleteRequested = 1;
+        break;
     }
 }
 

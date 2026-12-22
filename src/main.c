@@ -207,91 +207,91 @@ void GameModeUpdate(void)
     s32 gameMode;
 
     gameMode = GAME_MODE_SAME_MODE;
-    
+
     switch (gEwramData->gameMode)
     {
-        case GAME_MODE_KONAMI_LOGO:
-            gameMode = GameModeKonamiLogoUpdate();
-            break;
+    case GAME_MODE_KONAMI_LOGO:
+        gameMode = GameModeKonamiLogoUpdate();
+        break;
 
-        case GAME_MODE_TITLE_SCREEN:
-            gameMode = GameModeTitleScreenUpdate();
-            break;
+    case GAME_MODE_TITLE_SCREEN:
+        gameMode = GameModeTitleScreenUpdate();
+        break;
 
-        case GAME_MODE_MAIN_MENU:
-            gameMode = GameModeMainMenuUpdate();
-            break;
+    case GAME_MODE_MAIN_MENU:
+        gameMode = GameModeMainMenuUpdate();
+        break;
 
-        case GAME_MODE_EMPTY_3:
-            gameMode = GameModeEmpty3Update();
-            break;
+    case GAME_MODE_EMPTY_3:
+        gameMode = GameModeEmpty3Update();
+        break;
 
-        case GAME_MODE_IN_GAME:
-            gameMode = GameModeInGameUpdate();
-            break;
+    case GAME_MODE_IN_GAME:
+        gameMode = GameModeInGameUpdate();
+        break;
 
-        case GAME_MODE_BOSS_RUSH_MENU:
-            gameMode = GameModeBossRushMenuUpdate();
-            break;
+    case GAME_MODE_BOSS_RUSH_MENU:
+        gameMode = GameModeBossRushMenuUpdate();
+        break;
 
-        case GAME_MODE_EMPTY_9:
-            gameMode = GameModeEmpty9Update();
-            break;
+    case GAME_MODE_EMPTY_9:
+        gameMode = GameModeEmpty9Update();
+        break;
 
-        case GAME_MODE_GAME_OVER:
-            gameMode = GameModeGameOverUpdate();
-            break;
+    case GAME_MODE_GAME_OVER:
+        gameMode = GameModeGameOverUpdate();
+        break;
 
-        case GAME_MODE_CREDITS:
-            gameMode = GameModeCreditsUpdate();
-            break;
+    case GAME_MODE_CREDITS:
+        gameMode = GameModeCreditsUpdate();
+        break;
 
-        case GAME_MODE_INTRO_CUTSCENE:
-            gameMode = GameModeIntroCutsceneUpdate();
-            break;
+    case GAME_MODE_INTRO_CUTSCENE:
+        gameMode = GameModeIntroCutsceneUpdate();
+        break;
 
-        case GAME_MODE_SOUL_TRADE_MENU:
-            gameMode = GameModeSoulTradeMenu();
-            break;
+    case GAME_MODE_SOUL_TRADE_MENU:
+        gameMode = GameModeSoulTradeMenu();
+        break;
 
-        case GAME_MODE_SOUND_TEST_MENU:
-            gameMode = GameModeSoundTestMenu();
-            break;
+    case GAME_MODE_SOUND_TEST_MENU:
+        gameMode = GameModeSoundTestMenu();
+        break;
 
-        case GAME_MODE_LICENSED_BY_NINTENDO:
-            gameMode = GameModeLicensedByNintendoUpdate();
-            break;
+    case GAME_MODE_LICENSED_BY_NINTENDO:
+        gameMode = GameModeLicensedByNintendoUpdate();
+        break;
 
-        case GAME_MODE_RESET:
-            gameMode = GameModeResetUpdate();
-            break;
+    case GAME_MODE_RESET:
+        gameMode = GameModeResetUpdate();
+        break;
 
-        case GAME_MODE_DEBUG:
-            gameMode = GameModeDebugUpdate();
-            break;
+    case GAME_MODE_DEBUG:
+        gameMode = GameModeDebugUpdate();
+        break;
 
-        case GAME_MODE_DEBUG_EXIT:
-            gameMode = GameModeDebugExitUpdate();
-            break;
+    case GAME_MODE_DEBUG_EXIT:
+        gameMode = GameModeDebugExitUpdate();
+        break;
 
-        case GAME_MODE_DEBUG_TEST_MENU:
-            gameMode = GameModeDebugTestMenuUpdate();
-            break;
+    case GAME_MODE_DEBUG_TEST_MENU:
+        gameMode = GameModeDebugTestMenuUpdate();
+        break;
 
-        case GAME_MODE_DEBUG_ROOM:
-            gameMode = GameModeDebugRoomUpdate();
-            break;
+    case GAME_MODE_DEBUG_ROOM:
+        gameMode = GameModeDebugRoomUpdate();
+        break;
 
-        case GAME_MODE_DEBUG_NESTED_MENU:
-            gameMode = GameModeDebugNestedMenuUpdate();
-            break;
+    case GAME_MODE_DEBUG_NESTED_MENU:
+        gameMode = GameModeDebugNestedMenuUpdate();
+        break;
 
-        case GAME_MODE_DEBUG_EVENT_MENU:
-            gameMode = GameModeDebugEventMenuUpdate();
-            break;
+    case GAME_MODE_DEBUG_EVENT_MENU:
+        gameMode = GameModeDebugEventMenuUpdate();
+        break;
 
-        case GAME_MODE_UNK_F:
-            break;
+    case GAME_MODE_UNK_F:
+        break;
     }
 
     if (gameMode == GAME_MODE_NEXT_MODE)

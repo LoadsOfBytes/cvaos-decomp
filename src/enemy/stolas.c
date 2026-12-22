@@ -72,7 +72,6 @@ void Stolas_UpdateAttack(struct EwramData_EntityData *entity);
 void Stolas_SpawnDebris(struct EwramData_EntityData *entity, s32 x, s32 y, s32 vx, s32 vy);
 void Stolas_UpdatePreview(struct EwramData_EntityData *entity);
 
-
 extern void *memcpy(void *dst, const void *src, unsigned long size);
 
 u8 Stolas_LoadGraphics(struct EwramData_EntityData *entity);
@@ -118,7 +117,8 @@ void EnemyStolasUpdate(struct EwramData_EntityData *entity)
     entity->ext.stolas.freeSlots = 3;
     cursor = parts;
     slot = (struct EwramData_EntityData **)(parts + 0x48);
-    do {
+    do
+    {
         child = *slot;
         if (child != NULL && child->updateFunc != NULL && child->enemyId == cursor[0x4B]
             && (s16)entity->hp > 0)
@@ -331,7 +331,8 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
     {
     case STOLAS_MOVE_WAIT_FOR_TARGET:
         Stolas_FaceTarget(entity);
-        if (!(Target_IsNearEntity(entity, 160, 160) || Enemy_IsDamaged(entity))) break;
+        if (!(Target_IsNearEntity(entity, 160, 160) || Enemy_IsDamaged(entity)))
+            break;
         entity->subState = STOLAS_MOVE_STEP_A;
         entity->stage = 0;
         entity->timer = 36;
@@ -341,15 +342,18 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
         Stolas_AttachJoint(entity, 2, 1, 0x16800, 0xd0000);
         Stolas_AttachJoint(entity, 4, 3, 0x13000, 0x80000);
         Stolas_AttachJoint(entity, 5, 4, 0x13800, 0xd0000);
-        if (entity->flipX) entity->velX.whole = 0xD0000 / entity->timer;
-        else entity->velX.whole = -0xD0000 / entity->timer;
+        if (entity->flipX)
+            entity->velX.whole = 0xD0000 / entity->timer;
+        else
+            entity->velX.whole = -0xD0000 / entity->timer;
         entity->velY.whole = Q16(1);
         entity->accelY.whole = 0x2800;
         break;
     case STOLAS_MOVE_STEP_A:
         Stolas_InterpolateJointsInOrder(entity, order);
         Entity_MoveWithCollisionDefault(entity, 0x10000, -0x300000);
-        if ((s8)--entity->timer > 0) break;
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 16;
         entity->subState++;
         entity->ext.joint.pose = STOLAS_POSE_STEP_A;
@@ -357,8 +361,10 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
         Stolas_AttachJoint(entity, 2, 1, 0x15000, 0xd0000);
         Stolas_AttachJoint(entity, 4, 3, 0x12800, 0x80000);
         Stolas_AttachJoint(entity, 5, 4, 0x13000, 0xd0000);
-        if (entity->flipX) entity->velX.whole = 0x40000 / entity->timer;
-        else entity->velX.whole = -0x40000 / entity->timer;
+        if (entity->flipX)
+            entity->velX.whole = 0x40000 / entity->timer;
+        else
+            entity->velX.whole = -0x40000 / entity->timer;
         break;
     case STOLAS_MOVE_STEP_A_SETTLE:
         Stolas_InterpolateJointsInOrder(entity, order);
@@ -372,7 +378,8 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
         break;
     case STOLAS_MOVE_STEP_A_PAUSE:
         Stolas_InterpolateJointsInOrder(entity, order);
-        if ((s8)--entity->timer > 0) break;
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 36;
         entity->subState++;
         Anim_StartIndexed(entity, 1, 0, 0);
@@ -381,15 +388,18 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
         Stolas_AttachJoint(entity, 2, 1, 0x13800, 0xd0000);
         Stolas_AttachJoint(entity, 4, 3, 0x14800, 0x80000);
         Stolas_AttachJoint(entity, 5, 4, 0x16800, 0xd0000);
-        if (entity->flipX) entity->velX.whole = 0xD0000 / entity->timer;
-        else entity->velX.whole = -0xD0000 / entity->timer;
+        if (entity->flipX)
+            entity->velX.whole = 0xD0000 / entity->timer;
+        else
+            entity->velX.whole = -0xD0000 / entity->timer;
         entity->velY.whole = Q16(1);
         entity->accelY.whole = 0x2800;
         break;
     case STOLAS_MOVE_STEP_B:
         Stolas_InterpolateJointsInOrder(entity, order);
         Entity_MoveWithCollisionDefault(entity, 0x10000, -0x300000);
-        if ((s8)--entity->timer > 0) break;
+        if ((s8)--entity->timer > 0)
+            break;
         entity->timer = 16;
         entity->subState++;
         entity->ext.joint.pose = STOLAS_POSE_STEP_B;
@@ -397,8 +407,10 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
         Stolas_AttachJoint(entity, 2, 1, 0x13000, 0xd0000);
         Stolas_AttachJoint(entity, 4, 3, 0x14000, 0x80000);
         Stolas_AttachJoint(entity, 5, 4, 0x15000, 0xd0000);
-        if (entity->flipX) entity->velX.whole = 0x40000 / entity->timer;
-        else entity->velX.whole = -0x40000 / entity->timer;
+        if (entity->flipX)
+            entity->velX.whole = 0x40000 / entity->timer;
+        else
+            entity->velX.whole = -0x40000 / entity->timer;
         break;
     case STOLAS_MOVE_STEP_B_SETTLE:
         Stolas_InterpolateJointsInOrder(entity, order);
@@ -445,7 +457,8 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
                             x = camera->xPos.part16.integer + *entityX + distance;
                         else
                             x = camera->xPos.part16.integer + *entityX - distance;
-                        if (!Tile_Classify((s16)x, GetRoomY(camera, entity))) break;
+                        if (!Tile_Classify((s16)x, GetRoomY(camera, entity)))
+                            break;
                     }
                     entity->ext.stolas.beamLength = distance;
                     if (distance >= 0 && (s16)entity->ext.stolas.freeSlots > 0)
@@ -458,7 +471,8 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
                 else
                 {
                     s32 distance = (s16)Target_GetPixelX(entity) - (s16)entity->posX.part16.integer;
-                    if (distance < 0) distance = -distance;
+                    if (distance < 0)
+                        distance = -distance;
                     if (distance <= 31)
                     {
                         entity->state = STOLAS_STATE_ATTACK;
@@ -475,8 +489,10 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
             Stolas_AttachJoint(entity, 2, 1, 0x16800, 0xd0000);
             Stolas_AttachJoint(entity, 4, 3, 0x13000, 0x80000);
             Stolas_AttachJoint(entity, 5, 4, 0x13800, 0xd0000);
-            if (entity->flipX) entity->velX.whole = 0xD0000 / entity->timer;
-            else entity->velX.whole = -0xD0000 / entity->timer;
+            if (entity->flipX)
+                entity->velX.whole = 0xD0000 / entity->timer;
+            else
+                entity->velX.whole = -0xD0000 / entity->timer;
             entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x2800;
         }
@@ -528,7 +544,8 @@ void Stolas_UpdateAttack(struct EwramData_EntityData *entity)
         }
         break;
     case STOLAS_ATTACK_BEAM:
-        if (++entity->timer == 73) Stolas_SpawnBeamImpact(entity, entity->ext.stolas.beamLength, 1);
+        if (++entity->timer == 73)
+            Stolas_SpawnBeamImpact(entity, entity->ext.stolas.beamLength, 1);
         if (entity->timer == 112)
         {
             child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EntityUpdateNothing);
@@ -655,9 +672,9 @@ void Stolas_UpdateAttack(struct EwramData_EntityData *entity)
         if ((s8)--entity->timer <= 0)
         {
             entity->state = STOLAS_STATE_MOVE;
-            entity->subState = 1;
+            entity->subState = STOLAS_MOVE_STEP_A;
             entity->timer = 36;
-            entity->subState = 1;
+            entity->subState = STOLAS_MOVE_STEP_A;
             entity->ext.joint.pose = STOLAS_POSE_STEP_A_START;
             Stolas_AttachJoint(entity, 1, 0, 0x14800, 0x80000);
             Stolas_AttachJoint(entity, 2, 1, 0x16800, 0xd0000);
@@ -690,8 +707,10 @@ void Stolas_InterpolateJoint(struct EwramData_EntityData *entity, s32 index)
     s32 *p5;
     if (parts[index].targetSwingAngle == 0 && parts[index].swingAngle == 0)
     {
-        if (entity->flipX) x = -((s8)pose[index * 2] * 0x10000);
-        else x = (s8)pose[index * 2] * 0x10000;
+        if (entity->flipX)
+            x = -((s8)pose[index * 2] * 0x10000);
+        else
+            x = (s8)pose[index * 2] * 0x10000;
         y = (s8)pose[index * 2 + 1] * 0x10000;
         part = ELEMENT_AT(parts, index);
         dx = part->offsetX;
@@ -705,7 +724,8 @@ void Stolas_InterpolateJoint(struct EwramData_EntityData *entity, s32 index)
         if (index == 2)
         {
             x = angles[0];
-            if (entity->flipX) x = 0x20000 - x;
+            if (entity->flipX)
+                x = 0x20000 - x;
             a = parts[2].rotationAngle;
             x -= a;
             a += x / entity->timer;
@@ -714,7 +734,8 @@ void Stolas_InterpolateJoint(struct EwramData_EntityData *entity, s32 index)
         else if (index == 5)
         {
             x = angles[1];
-            if (entity->flipX) x = 0x20000 - x;
+            if (entity->flipX)
+                x = 0x20000 - x;
             p5 = &parts[5].rotationAngle;
             a = *p5;
             x -= a;
@@ -748,7 +769,8 @@ void Stolas_InterpolateJoint(struct EwramData_EntityData *entity, s32 index)
         if (index == 2)
         {
             x = angles[0];
-            if (entity->flipX) x = 0x20000 - x;
+            if (entity->flipX)
+                x = 0x20000 - x;
             a = parts[2].rotationAngle;
             x -= a;
             a += x / entity->timer;
@@ -757,7 +779,8 @@ void Stolas_InterpolateJoint(struct EwramData_EntityData *entity, s32 index)
         else if (index == 5)
         {
             x = angles[1];
-            if (entity->flipX) x = 0x20000 - x;
+            if (entity->flipX)
+                x = 0x20000 - x;
             p5 = &parts[5].rotationAngle;
             a = *p5;
             x -= a;
@@ -933,8 +956,6 @@ void Stolas_OnDamaged(struct EwramData_EntityData *entity, s32 attacker, u16 *hi
     }
 }
 
-
-
 /* Stolas part update: follows its joint of the parent's skeleton, aims the
  * sprite along the bone and maintains the hit boxes of joints 0 and 2. */
 void StolasPart_Update(struct EwramData_EntityData *entity)
@@ -1004,7 +1025,6 @@ void StolasPart_Update(struct EwramData_EntityData *entity)
                 }
                 else if (entity->ext.jointPart.index == 2)
                 {
-
                     if (entity->flipX)
                     {
                         x = Cos(-(parts[entity->ext.jointPart.index].rotationAngle + ANGLE_180));

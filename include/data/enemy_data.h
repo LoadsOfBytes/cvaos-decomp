@@ -31,11 +31,18 @@ struct MarkFrames {
     s32 v[3];
 };
 
-struct HaloOffset { s32 x; s32 y; };
+struct HaloOffset {
+    s32 x;
+    s32 y;
+};
 
-struct HaloOffsets { struct HaloOffset o[3]; };
+struct HaloOffsets {
+    struct HaloOffset o[3];
+};
 
-struct ChaosAngleFrames { u16 entries[13][2]; };
+struct ChaosAngleFrames {
+    u16 entries[13][2];
+};
 
 struct SingleFrameAnimation {
     u16 count;
@@ -45,15 +52,25 @@ struct SingleFrameAnimation {
     u16 pad_6; /* unused half of the inline type-1 step */
 };
 
-struct GrahamSpawnTable { s32 coordinate[10]; };
+struct GrahamSpawnTable {
+    s32 coordinate[10];
+};
 
-struct Wait16 { s32 t[16]; };
+struct Wait16 {
+    s32 t[16];
+};
 
-struct Wait8 { s32 t[8]; };
+struct Wait8 {
+    s32 t[8];
+};
 
-struct BurstOffset { s16 x, y; };
+struct BurstOffset {
+    s16 x, y;
+};
 
-struct FragmentPoint { s16 x,y; };
+struct FragmentPoint {
+    s16 x, y;
+};
 
 /* Graphics of a head stack enemy type (sHeadStackDebrisGraphics, indexed by type). */
 struct HeadStackGraphics {
@@ -69,7 +86,10 @@ struct ShellRadii {
     s32 r[2][3];
 };
 
-union MimicAnimation { u32 words[2]; u8 bytes[8]; };
+union MimicAnimation {
+    u32 words[2];
+    u8 bytes[8];
+};
 
 struct StolasPreviewAnimation {
     u16 stepCount;
@@ -79,7 +99,10 @@ struct StolasPreviewAnimation {
     u16 pad_6; /* unused half of the inline type-1 step */
 };
 
-struct PartOffset { u16 index; s8 x, y; };
+struct PartOffset {
+    u16 index;
+    s8 x, y;
+};
 
 /* Flight parameters, e.g. sBaloreHandSteeringParams1 (BaloreHand_FadeIn). */
 struct BaloreFlightSteeringParameters {
@@ -93,7 +116,12 @@ struct BaloreFlightSteeringParameters {
     /* 0x14 */ s32 stepSpeed;
 };
 
-struct FragmentSpec { s8 x,y; u8 frame; s8 vx,vy; u8 timer; } __attribute__((packed));
+struct FragmentSpec {
+    s8 x, y;
+    u8 frame;
+    s8 vx, vy;
+    u8 timer;
+} __attribute__((packed));
 
 struct ArmPose {
     u16 angle;

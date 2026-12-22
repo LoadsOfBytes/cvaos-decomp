@@ -13,7 +13,7 @@
  * address/result temporaries; an inline getter changes their allocation.
  */
 enum {
-    ENTITY_RENDER_FLAGS_OFFSET = 0x58
+    ENTITY_RENDER_FLAGS_OFFSET = 0x58,
 };
 
 /* Byte and address views retain the caller's original access width, including

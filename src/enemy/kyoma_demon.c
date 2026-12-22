@@ -39,6 +39,12 @@ enum {
     KYOMA_DEMON_STATE_ANIM_ONLY = 3,
 };
 
+/* entity->subState of KyomaDemon_UpdateDeath */
+enum {
+    KYOMA_DEMON_DEATH_BLINK = 0,
+    KYOMA_DEMON_DEATH_DONE = 1,
+};
+
 void EnemyKyomaDemonUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
@@ -46,7 +52,8 @@ void EnemyKyomaDemonUpdate(struct EwramData_EntityData *entity)
     u8 frame;
     if (entity->state != KYOMA_DEMON_STATE_DEATH)
     {
-        if (Entity_IsNearScreen(entity)) Player_TrackEntity(entity);
+        if (Entity_IsNearScreen(entity))
+            Player_TrackEntity(entity);
     }
     if (Enemy_IsStunned(entity))
     {
@@ -56,14 +63,23 @@ void EnemyKyomaDemonUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case KYOMA_DEMON_STATE_LURK: KyomaDemon_UpdateLurk(entity); break;
-    case KYOMA_DEMON_STATE_ATTACK: KyomaDemon_UpdateAttack(entity); break;
-    case KYOMA_DEMON_STATE_DEATH: KyomaDemon_UpdateDeath(entity); break;
-    case KYOMA_DEMON_STATE_ANIM_ONLY: Anim_Update(entity); return;
+    case KYOMA_DEMON_STATE_LURK:
+        KyomaDemon_UpdateLurk(entity);
+        break;
+    case KYOMA_DEMON_STATE_ATTACK:
+        KyomaDemon_UpdateAttack(entity);
+        break;
+    case KYOMA_DEMON_STATE_DEATH:
+        KyomaDemon_UpdateDeath(entity);
+        break;
+    case KYOMA_DEMON_STATE_ANIM_ONLY:
+        Anim_Update(entity);
+        return;
     }
     frame = entity->animFrame;
     Anim_Update(entity);
-    if (frame != entity->animFrame) Entity_UpdateBoxes(entity);
+    if (frame != entity->animFrame)
+        Entity_UpdateBoxes(entity);
     if (entity->state != KYOMA_DEMON_STATE_DEATH && entity->ext.kyomaDemon.hidden == 0)
         Hit_CheckWithPlayer(&result, entity);
     entity->ext.kyomaDemon.roomX = entity->posX.whole + background->xPos.whole;
@@ -74,13 +90,23 @@ void EnemyKyomaDemonCreate(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     s32 random;
-    if (!KyomaDemon_LoadGraphics(entity)) { EntityDelete(entity); return; }
+    if (!KyomaDemon_LoadGraphics(entity))
+    {
+        EntityDelete(entity);
+        return;
+    }
     Anim_StartIndexed(entity, 1, 0, 1);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
-    if (gEwramData->gameState.bestiaryPreview) { entity->state = KYOMA_DEMON_STATE_ANIM_ONLY; return; }
-    if (Anim_GetMaxBoxCount(entity) > 1) Hit_EnableContact(entity, 8, KyomaDemon_DamagePlayerOnContact, KyomaDemon_OnHit);
-    else Hit_Enable(entity, 8, KyomaDemon_DamagePlayerOnContact, KyomaDemon_OnHit);
+    if (gEwramData->gameState.bestiaryPreview)
+    {
+        entity->state = KYOMA_DEMON_STATE_ANIM_ONLY;
+        return;
+    }
+    if (Anim_GetMaxBoxCount(entity) > 1)
+        Hit_EnableContact(entity, 8, KyomaDemon_DamagePlayerOnContact, KyomaDemon_OnHit);
+    else
+        Hit_Enable(entity, 8, KyomaDemon_DamagePlayerOnContact, KyomaDemon_OnHit);
     Entity_UpdateBoxes(entity);
     Entity_SnapToGround(entity);
     entity->spriteLayer = 29;
@@ -94,7 +120,7 @@ void EnemyKyomaDemonCreate(struct EwramData_EntityData *entity)
     if (entity->spawnParam0 != 0)
     {
         entity->state = KYOMA_DEMON_STATE_DEATH;
-        entity->subState = 1;
+        entity->subState = KYOMA_DEMON_DEATH_DONE;
         entity->hidden = 1;
     }
 }
@@ -102,11 +128,16 @@ void EnemyKyomaDemonCreate(struct EwramData_EntityData *entity)
 /* Entity that follows the player at a fixed offset (KyomaDemon_UpdateLurk). */
 
 /* Byte 0x58 of an entity (offset 0x53C) viewed as plain u8 bitfields. */
-struct EntityFlags58
-{
+struct EntityFlags58 {
     u8 low:6;
     u8 flipX:1;
     u8 flipY:1;
+};
+
+/* Steps of KyomaDemon_UpdateLurk. */
+enum {
+    KYOMA_DEMON_LURK_HIDDEN = 0,
+    KYOMA_DEMON_LURK_BEHIND_PLAYER = 1,
 };
 
 /**
@@ -124,7 +155,7 @@ void KyomaDemon_UpdateLurk(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-    case 0:
+    case KYOMA_DEMON_LURK_HIDDEN:
     {
         s32 playerFlags = ((u8 *)ew->playerState.player)[0x58] >> 6;
         struct EntityFlags58 *flags;
@@ -142,7 +173,8 @@ void KyomaDemon_UpdateLurk(struct EwramData_EntityData *entity)
         {
             /* FAKEMATCH: NOTE_INSN_LOOP_END after the barrier stops cse-follow-jumps
              * from carrying ew + 0x13110 across the range check into the block below. */
-            do {
+            do
+            {
                 entity->hidden = 1;
                 return;
             } while (0);
@@ -184,7 +216,7 @@ void KyomaDemon_UpdateLurk(struct EwramData_EntityData *entity)
             Anim_Update(entity);
         }
         break;
-    case 1:
+    case KYOMA_DEMON_LURK_BEHIND_PLAYER:
         entity->flipX = IsNotFlippedX(ew->playerState.player);
         entity->posX.whole = ew->playerState.player->posX.whole + 0x100000;
         entity->posY.whole = ew->playerState.player->posY.whole;
@@ -197,11 +229,18 @@ void KyomaDemon_UpdateLurk(struct EwramData_EntityData *entity)
         if (!(gEwramData->playerState.player->ext.player.actionFlags & PLAYER_ACTION_AIRBORNE))
         {
             Anim_StartIndexed(entity, 1, 0, 1);
-            entity->subState = 0;
+            entity->subState = KYOMA_DEMON_LURK_HIDDEN;
         }
         break;
     }
 }
+
+/* Steps of KyomaDemon_UpdateAttack. */
+enum {
+    KYOMA_DEMON_ATTACK_START = 0,
+    KYOMA_DEMON_ATTACK_SWING = 1,
+    KYOMA_DEMON_ATTACK_FADE_OUT = 2,
+};
 
 /**
  * @brief A04B0 | Enemy sub-state (file 0x080A02AC): animation 2 facing the
@@ -216,7 +255,7 @@ void KyomaDemon_UpdateAttack(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-    case 0:
+    case KYOMA_DEMON_ATTACK_START:
         Anim_StartIndexed(entity, 2, 0, 0);
         entity->flipX = Entity_IsTargetRight(entity);
         entity->ext.kyomaDemon.hidden = 0;
@@ -225,7 +264,7 @@ void KyomaDemon_UpdateAttack(struct EwramData_EntityData *entity)
         entity->spriteLayer = 0x11;
         entity->posY.whole -= 0x100000;
         break;
-    case 1:
+    case KYOMA_DEMON_ATTACK_SWING:
         if (entity->animStep == 4 && entity->animTimer == 0)
             PlaySong(SE_SWING);
         if (entity->animDone)
@@ -235,7 +274,7 @@ void KyomaDemon_UpdateAttack(struct EwramData_EntityData *entity)
             entity->timer = 0x28;
         }
         break;
-    case 2:
+    case KYOMA_DEMON_ATTACK_FADE_OUT:
         entity->hidden = Entity_GetVisibilityPattern(entity->timer);
         if ((s8)--entity->timer <= 0)
         {
@@ -309,7 +348,8 @@ void KyomaDemon_Draw(struct EwramData_EntityData *entity)
         }
         Sprite_DrawEntity(entity);
     }
-    else Sprite_DrawEntity(entity);
+    else
+        Sprite_DrawEntity(entity);
 }
 
 /**
@@ -333,7 +373,7 @@ u8 KyomaDemon_LoadGraphics(struct EwramData_EntityData *entity)
  */
 void KyomaDemon_UpdateDeath(struct EwramData_EntityData *entity)
 {
-    if (entity->subState == 0)
+    if (entity->subState == KYOMA_DEMON_DEATH_BLINK)
     {
         entity->hidden = Entity_GetVisibilityPattern(entity->timer);
         if ((s8)--entity->timer <= 0)

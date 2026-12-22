@@ -22,4 +22,3 @@ const struct RoomEntityRecord sBelmontSceneObjects[] = {
 const u16 sBelmontMeleeSounds[] = {
     0x1DF, 0x1E0,
 };
-

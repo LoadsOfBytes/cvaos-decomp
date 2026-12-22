@@ -61,32 +61,35 @@ u8 Angle_TurnTowards(u16 *angle, u16 step, u16 target)
 {
     switch (AngleTurnDirection2(*angle, target))
     {
-        case 0:
+    case 0:
+        return 1;
+    case 1:
+        *angle += step;
+        if (AngleTurnDirection2(*angle, target) != 1)
+        {
+            // overshot: snap to the target
+            *angle = target;
             return 1;
-        case 1:
-            *angle += step;
-            if (AngleTurnDirection2(*angle, target) != 1)
-            {
-                // overshot: snap to the target
-                *angle = target;
-                return 1;
-            }
-            break;
-        case -1:
-            *angle -= step;
-            if (AngleTurnDirection2(*angle, target) != -1)
-            {
-                *angle = target;
-                return 1;
-            }
-            break;
+        }
+        break;
+    case -1:
+        *angle -= step;
+        if (AngleTurnDirection2(*angle, target) != -1)
+        {
+            *angle = target;
+            return 1;
+        }
+        break;
     }
     return 0;
 }
 
 /* from entity_util.h (not included: see the module notes) */
 
-static inline s32 Sq(s32 v) { return v * v; }
+static inline s32 Sq(s32 v)
+{
+    return v * v;
+}
 
 /**
  * @brief Unreferenced: compute the velocity for a ballistic arc from (x, y) to
@@ -110,7 +113,7 @@ s32 Entity_ComputeArcVelocity(struct EwramData_EntityData *entity, s32 x, s32 y,
     if ((s16)t < 0)
         speed = 0;
     else if ((g > 0 && (speed = time * g) > maxSpeed)
-             || (g < 0 && (speed = time * g) < maxSpeed))
+        || (g < 0 && (speed = time * g) < maxSpeed))
         speed = maxSpeed;
     Entity_AccelerateAlongAngle(entity, angle, speed, 0, 0, 0);
     return speed;
@@ -254,7 +257,7 @@ u16 Entity_AngleToPointAbovePlayer(struct EwramData_EntityData *entity)
 u16 EntityAngleTo(struct EwramData_EntityData *entity, struct EwramData_EntityData *target)
 {
     return (u16)ArcTan2((s16)(target->posX.part16.integer - entity->posX.part16.integer),
-                   (s16)(target->posY.part16.integer - entity->posY.part16.integer));
+        (s16)(target->posY.part16.integer - entity->posY.part16.integer));
 }
 
 /**
@@ -384,10 +387,10 @@ void Entity_RotateAroundPoint(struct EwramData_EntityData *entity, u16 angle, s3
 {
     s32 cosine = Cos(angle);
     s32 x = ((entity->posX.whole - centerX) >> 8) * (cosine >> 8)
-          - ((entity->posY.whole - centerY) >> 8) * (Sin(angle) >> 8) + centerX;
+        - ((entity->posY.whole - centerY) >> 8) * (Sin(angle) >> 8) + centerX;
     s32 sine = Sin(angle);
     entity->posY.whole = ((entity->posX.whole - centerX) >> 8) * (sine >> 8)
-                      + ((entity->posY.whole - centerY) >> 8) * (Cos(angle) >> 8) + centerY;
+        + ((entity->posY.whole - centerY) >> 8) * (Cos(angle) >> 8) + centerY;
     entity->posX.whole = x;
 }
 
@@ -482,10 +485,10 @@ static inline void RotateAround(struct EwramData_EntityData *entity, u16 angle, 
 {
     s32 cosine = Cos(angle);
     s32 x = ((entity->posX.whole - centerX) >> 8) * (cosine >> 8)
-          - ((entity->posY.whole - centerY) >> 8) * (Sin(angle) >> 8) + centerX;
+        - ((entity->posY.whole - centerY) >> 8) * (Sin(angle) >> 8) + centerX;
     s32 sine = Sin(angle);
     entity->posY.whole = ((entity->posX.whole - centerX) >> 8) * (sine >> 8)
-                      + ((entity->posY.whole - centerY) >> 8) * (Cos(angle) >> 8) + centerY;
+        + ((entity->posY.whole - centerY) >> 8) * (Cos(angle) >> 8) + centerY;
     entity->posX.whole = x;
 }
 
@@ -496,7 +499,7 @@ static inline void RotateAround(struct EwramData_EntityData *entity, u16 angle, 
  * Preserve integer division order and the original duration behavior.
  */
 void Entity_SetSinePathPosition(struct EwramData_EntityData *entity, s32 originX, s32 originY,
-                 u16 rotation, s32 amplitude, s32 travel, u16 duration, u16 time)
+    u16 rotation, s32 amplitude, s32 travel, u16 duration, u16 time)
 {
     u16 phase = (0x10000 / duration) * time;
     entity->posX.whole = originX + Div(travel, duration) * time;
@@ -688,7 +691,8 @@ s32 Entity_AimVelocityAtPointByDistance(struct EwramData_EntityData *entity, s32
     vy = speed * PIXEL_DIFF(targetY, background->yPos.whole + entity->posY.whole) / distance;
     entity->velX.whole = vx;
     entity->velY.whole = vy;
-    if ((distance << 16) <= speed) return 1;
+    if ((distance << 16) <= speed)
+        return 1;
     return 0;
 }
 
@@ -765,7 +769,6 @@ s32 Entity_AimAccelerationAtPoint(struct EwramData_EntityData *entity, s32 targe
  */
 s32 Entity_MoveTowardPoint(struct EwramData_EntityData *entity, s32 targetX, s32 targetY, s32 speed)
 {
-
     s32 dx = PIXEL_DIFF(targetX, entity->posX.whole);
     s32 dy;
     u16 distance;
@@ -780,14 +783,16 @@ s32 Entity_MoveTowardPoint(struct EwramData_EntityData *entity, s32 targetX, s32
     entity->velY.whole = vy;
     entity->posX.whole += vx;
     entity->posY.whole += vy;
-    if ((distance << 16) <= speed) return 1;
+    if ((distance << 16) <= speed)
+        return 1;
     return 0;
 }
 
 /* Move an entity and resolve walls, ceiling and floor in background 1. */
 static inline s32 PixelCoordinate(s32 origin, s32 value)
 {
-    if (value < 0) return origin - ((-value) >> 16);
+    if (value < 0)
+        return origin - ((-value) >> 16);
     return origin + (value >> 16);
 }
 /**
@@ -804,7 +809,7 @@ s32 Entity_MoveWithPointCollision(struct EwramData_EntityData *entity, s32 landi
     if (entity->velX.whole <= 0)
     {
         correction = Collision_GetPushRight((s16)background->xPos.part16.integer + (s16)entity->posX.part16.integer,
-                                 (s16)background->yPos.part16.integer + entity->posY.part16.integer);
+            (s16)background->yPos.part16.integer + entity->posY.part16.integer);
         if (correction)
         {
             entity->posX.whole += correction << 16;
@@ -814,7 +819,7 @@ s32 Entity_MoveWithPointCollision(struct EwramData_EntityData *entity, s32 landi
     if (entity->velX.whole >= 0)
     {
         correction = Collision_GetPushLeft((s16)background->xPos.part16.integer + (s16)entity->posX.part16.integer,
-                                 (s16)background->yPos.part16.integer + entity->posY.part16.integer);
+            (s16)background->yPos.part16.integer + entity->posY.part16.integer);
         if (correction)
         {
             entity->posX.whole += correction << 16;
@@ -823,14 +828,14 @@ s32 Entity_MoveWithPointCollision(struct EwramData_EntityData *entity, s32 landi
     }
     EntityAccelerateAndMoveY(entity, 0x80000);
     correction = Collision_GetPushDown((s16)background->xPos.part16.integer + (s16)entity->posX.part16.integer,
-                             PixelCoordinate((s16)background->yPos.part16.integer, entity->posY.whole + ceilingOffset));
+        PixelCoordinate((s16)background->yPos.part16.integer, entity->posY.whole + ceilingOffset));
     if (correction)
     {
         entity->posY.whole += correction << 16;
         flags |= 8;
     }
     correction = Collision_GetPushUp((s16)background->xPos.part16.integer + (s16)entity->posX.part16.integer,
-                             (s16)background->yPos.part16.integer + entity->posY.part16.integer);
+        (s16)background->yPos.part16.integer + entity->posY.part16.integer);
     if (correction)
     {
         entity->posY.whole += correction << 16;
@@ -852,7 +857,7 @@ s32 Entity_MoveWithCollisionAlt(struct EwramData_EntityData *entity, s32 landing
         if (entity->velX.whole < 0)
         {
             correction = Collision_GetPushRight((s16)background->xPos.part16.integer + (s16)entity->posX.part16.integer,
-            (s16)background->yPos.part16.integer + entity->posY.part16.integer);
+                (s16)background->yPos.part16.integer + entity->posY.part16.integer);
             if (correction)
             {
                 entity->posX.whole += correction << 16;
@@ -862,7 +867,7 @@ s32 Entity_MoveWithCollisionAlt(struct EwramData_EntityData *entity, s32 landing
         if (entity->velX.whole > 0)
         {
             correction = Collision_GetPushLeft((s16)background->xPos.part16.integer + (s16)entity->posX.part16.integer,
-            (s16)background->yPos.part16.integer + entity->posY.part16.integer);
+                (s16)background->yPos.part16.integer + entity->posY.part16.integer);
             if (correction)
             {
                 entity->posX.whole += correction << 16;
@@ -876,7 +881,7 @@ s32 Entity_MoveWithCollisionAlt(struct EwramData_EntityData *entity, s32 landing
         if (entity->velY.whole < 0)
         {
             correction = Collision_GetPushDown((s16)background->xPos.part16.integer + (s16)entity->posX.part16.integer,
-            PixelCoordinate((s16)background->yPos.part16.integer, entity->posY.whole + ceilingOffset));
+                PixelCoordinate((s16)background->yPos.part16.integer, entity->posY.whole + ceilingOffset));
             if (correction)
             {
                 entity->posY.whole += correction << 16;
@@ -886,7 +891,7 @@ s32 Entity_MoveWithCollisionAlt(struct EwramData_EntityData *entity, s32 landing
         if (entity->velY.whole > 0)
         {
             correction = Collision_GetPushUp((s16)background->xPos.part16.integer + (s16)entity->posX.part16.integer,
-            (s16)background->yPos.part16.integer + entity->posY.part16.integer);
+                (s16)background->yPos.part16.integer + entity->posY.part16.integer);
             if (correction)
             {
                 entity->posY.whole += correction << 16;
@@ -911,7 +916,7 @@ s32 Entity_MoveWithCollision(struct EwramData_EntityData *entity, s32 landingVel
         if (entity->velX.whole < 0)
         {
             correction = Collision_GetPushRight((s16)background->xPos.part16.integer + (s16)entity->posX.part16.integer - wallOffset,
-            (s16)background->yPos.part16.integer + entity->posY.part16.integer - 10);
+                (s16)background->yPos.part16.integer + entity->posY.part16.integer - 10);
             if (correction)
             {
                 entity->posX.whole += correction << 16;
@@ -921,7 +926,7 @@ s32 Entity_MoveWithCollision(struct EwramData_EntityData *entity, s32 landingVel
         if (entity->velX.whole > 0)
         {
             correction = Collision_GetPushLeft((s16)background->xPos.part16.integer + (s16)entity->posX.part16.integer + wallOffset,
-            (s16)background->yPos.part16.integer + entity->posY.part16.integer - 10);
+                (s16)background->yPos.part16.integer + entity->posY.part16.integer - 10);
             if (correction)
             {
                 entity->posX.whole += correction << 16;
@@ -935,7 +940,7 @@ s32 Entity_MoveWithCollision(struct EwramData_EntityData *entity, s32 landingVel
         if (entity->velY.whole < 0)
         {
             correction = Collision_GetPushDown((s16)background->xPos.part16.integer + (s16)entity->posX.part16.integer,
-            PixelCoordinate((s16)background->yPos.part16.integer, entity->posY.whole + ceilingOffset));
+                PixelCoordinate((s16)background->yPos.part16.integer, entity->posY.whole + ceilingOffset));
             if (correction)
             {
                 entity->posY.whole += correction << 16;
@@ -945,7 +950,7 @@ s32 Entity_MoveWithCollision(struct EwramData_EntityData *entity, s32 landingVel
         if (entity->velY.whole > 0)
         {
             correction = Collision_GetPushUp((s16)background->xPos.part16.integer + (s16)entity->posX.part16.integer,
-            (s16)background->yPos.part16.integer + entity->posY.part16.integer);
+                (s16)background->yPos.part16.integer + entity->posY.part16.integer);
             if (correction)
             {
                 entity->posY.whole += correction << 16;
@@ -961,7 +966,8 @@ s32 Entity_MoveWithCollision(struct EwramData_EntityData *entity, s32 landingVel
 /* Resolve collisions and classify the upper and lower contact points. */
 static inline s32 QueryCoordinate(s32 origin, s32 value)
 {
-    if (value < 0) return (s16)(origin - ((-value) >> 16));
+    if (value < 0)
+        return (s16)(origin - ((-value) >> 16));
     return (s16)(origin + (value >> 16));
 }
 /**
@@ -1013,19 +1019,22 @@ s32 Entity_MoveWithClassifiedPointCollision(struct EwramData_EntityData *entity,
         entity->posY.whole += correction << 16;
     }
     if (Tile_Classify((s16)(background->xPos.part16.integer + entity->posX.part16.integer),
-        QueryCoordinate((s16)background->yPos.part16.integer, entity->posY.whole + ceilingOffset)) == 3)
+            QueryCoordinate((s16)background->yPos.part16.integer, entity->posY.whole + ceilingOffset))
+        == 3)
         flags |= 0x80;
     if (Tile_Classify((s16)(background->xPos.part16.integer + entity->posX.part16.integer),
-        (s16)(background->yPos.part16.integer + entity->posY.part16.integer)) == 3)
+            (s16)(background->yPos.part16.integer + entity->posY.part16.integer))
+        == 3)
         flags |= 0x40;
     return flags;
 }
 
 /* Move an entity and resolve walls, ceiling and floor in background 1
  * (Entity_MoveAndCollide). */
-static inline s32 NegativeCoordinate(s32 origin,s32 value)
+static inline s32 NegativeCoordinate(s32 origin, s32 value)
 {
-    if (value < 0) return origin + ((-value) >> 16);
+    if (value < 0)
+        return origin + ((-value) >> 16);
     return origin - (value >> 16);
 }
 s32 Entity_MoveAndCollide(struct EwramData_EntityData *entity, s32 sideOffset, s32 ceilingOffset, s32 checkCeiling, s32 speedLimit)
@@ -1037,25 +1046,25 @@ s32 Entity_MoveAndCollide(struct EwramData_EntityData *entity, s32 sideOffset, s
     EntityAccelerateAndMoveX(entity, speedLimit);
     if (entity->velX.whole <= 0)
     {
-        correction = Collision_GetPushRight(NegativeCoordinate((s16)background->xPos.part16.integer + (s16)entity->posX.part16.integer,sideOffset),
-                                 (s16)background->yPos.part16.integer + entity->posY.part16.integer);
+        correction = Collision_GetPushRight(NegativeCoordinate((s16)background->xPos.part16.integer + (s16)entity->posX.part16.integer, sideOffset),
+            (s16)background->yPos.part16.integer + entity->posY.part16.integer);
         if (correction)
         {
             flags |= 2;
             entity->posX.whole += correction << 16;
         }
-        queryX = NegativeCoordinate((s16)background->xPos.part16.integer + (s16)entity->posX.part16.integer,sideOffset);
+        queryX = NegativeCoordinate((s16)background->xPos.part16.integer + (s16)entity->posX.part16.integer, sideOffset);
     }
     else
     {
-        correction = Collision_GetPushLeft(PixelCoordinate((s16)background->xPos.part16.integer + (s16)entity->posX.part16.integer,sideOffset),
-                                 (s16)background->yPos.part16.integer + entity->posY.part16.integer);
+        correction = Collision_GetPushLeft(PixelCoordinate((s16)background->xPos.part16.integer + (s16)entity->posX.part16.integer, sideOffset),
+            (s16)background->yPos.part16.integer + entity->posY.part16.integer);
         if (correction)
         {
             flags |= 1;
             entity->posX.whole += correction << 16;
         }
-        queryX = PixelCoordinate((s16)background->xPos.part16.integer + (s16)entity->posX.part16.integer,sideOffset);
+        queryX = PixelCoordinate((s16)background->xPos.part16.integer + (s16)entity->posX.part16.integer, sideOffset);
     }
     correction = Collision_GetPushDown(queryX, (s16)background->yPos.part16.integer + entity->posY.part16.integer);
     if (correction)
@@ -1066,7 +1075,7 @@ s32 Entity_MoveAndCollide(struct EwramData_EntityData *entity, s32 sideOffset, s
         s32 c2;
 
         c2 = (s16)Collision_GetPushDown((s16)background->xPos.part16.integer + (s16)entity->posX.part16.integer,
-                             PixelCoordinate((s16)background->yPos.part16.integer, entity->posY.whole + ceilingOffset));
+            PixelCoordinate((s16)background->yPos.part16.integer, entity->posY.whole + ceilingOffset));
         if (c2)
         {
             flags |= 8;
@@ -1078,7 +1087,7 @@ s32 Entity_MoveAndCollide(struct EwramData_EntityData *entity, s32 sideOffset, s
         s32 c2;
 
         c2 = (s16)Collision_GetPushUp((s16)background->xPos.part16.integer + (s16)entity->posX.part16.integer,
-                             (s16)background->yPos.part16.integer + entity->posY.part16.integer);
+            (s16)background->yPos.part16.integer + entity->posY.part16.integer);
         if (c2)
         {
             flags |= 4;
@@ -1086,10 +1095,12 @@ s32 Entity_MoveAndCollide(struct EwramData_EntityData *entity, s32 sideOffset, s
         }
     }
     if (Tile_Classify((s16)(background->xPos.part16.integer + entity->posX.part16.integer),
-                      QueryCoordinate((s16)background->yPos.part16.integer, entity->posY.whole + ceilingOffset)) == 3)
+            QueryCoordinate((s16)background->yPos.part16.integer, entity->posY.whole + ceilingOffset))
+        == 3)
         flags |= 0x80;
     if (Tile_Classify((s16)(background->xPos.part16.integer + entity->posX.part16.integer),
-                      (s16)(background->yPos.part16.integer + entity->posY.part16.integer)) == 3)
+            (s16)(background->yPos.part16.integer + entity->posY.part16.integer))
+        == 3)
         flags |= 0x40;
     return flags;
 }
@@ -1151,10 +1162,12 @@ s32 Entity_MoveWithOptionalCeilingCollision(struct EwramData_EntityData *entity,
         }
     }
     if (Tile_Classify((s16)(background->xPos.part16.integer + entity->posX.part16.integer),
-        QueryCoordinate((s16)background->yPos.part16.integer, entity->posY.whole + ceilingOffset)) == 3)
+            QueryCoordinate((s16)background->yPos.part16.integer, entity->posY.whole + ceilingOffset))
+        == 3)
         flags |= 0x80;
     if (Tile_Classify((s16)(background->xPos.part16.integer + entity->posX.part16.integer),
-        (s16)(background->yPos.part16.integer + entity->posY.part16.integer)) == 3)
+            (s16)(background->yPos.part16.integer + entity->posY.part16.integer))
+        == 3)
         flags |= 0x40;
     return flags;
 }
@@ -1176,7 +1189,6 @@ s32 Entity_MoveAndProbePointCollision(struct EwramData_EntityData *entity, s32 u
         if (correction)
         {
             flags = 2;
-
         }
     }
     else if (entity->velX.whole > 0)
@@ -1186,7 +1198,6 @@ s32 Entity_MoveAndProbePointCollision(struct EwramData_EntityData *entity, s32 u
         if (correction)
         {
             flags = 1;
-
         }
     }
     EntityAccelerateAndMoveY(entity, 0x80000);
@@ -1197,7 +1208,6 @@ s32 Entity_MoveAndProbePointCollision(struct EwramData_EntityData *entity, s32 u
         if (correction)
         {
             flags |= 8;
-
         }
     }
     correction = Collision_GetPushUp((s16)background->xPos.part16.integer + (s16)entity->posX.part16.integer,
@@ -1205,13 +1215,14 @@ s32 Entity_MoveAndProbePointCollision(struct EwramData_EntityData *entity, s32 u
     if (correction)
     {
         flags |= 4;
-
     }
     if (Tile_Classify((s16)(background->xPos.part16.integer + entity->posX.part16.integer),
-        QueryCoordinate((s16)background->yPos.part16.integer, entity->posY.whole + ceilingOffset)) == 3)
+            QueryCoordinate((s16)background->yPos.part16.integer, entity->posY.whole + ceilingOffset))
+        == 3)
         flags |= 0x80;
     if (Tile_Classify((s16)(background->xPos.part16.integer + entity->posX.part16.integer),
-        (s16)(background->yPos.part16.integer + entity->posY.part16.integer)) == 3)
+            (s16)(background->yPos.part16.integer + entity->posY.part16.integer))
+        == 3)
         flags |= 0x40;
     return flags;
 }

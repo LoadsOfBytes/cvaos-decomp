@@ -24,7 +24,6 @@
 #include "item_menu.h"
 #include "constants/songs.h"
 
-
 /* States of EquipmentMenu (entity->state). */
 enum {
     EQUIPMENT_MENU_STATE_SLOTS = 2,
@@ -184,6 +183,13 @@ void EquipmentMenu_DrawEquippedIcons(struct PlayerStatus *stats, void *unusedPag
     }
 }
 
+/* Steps of EquipmentMenu_DrawStatPreview. */
+enum {
+    EQUIPMENT_MENU_SLOT_WEAPON = 0,
+    EQUIPMENT_MENU_SLOT_ARMOR = 1,
+    EQUIPMENT_MENU_SLOT_ACCESSORY = 2,
+};
+
 /**
  * @brief Temporarily equip the highlighted item, refresh stats/yellow soul and
  * draw stat values and comparison indicators, then restore equipment and
@@ -216,13 +222,13 @@ void EquipmentMenu_DrawStatPreview(struct EwramData_EntityData *page)
     saved[1] = *accessory;
     switch (page->subState)
     {
-    case 0:
+    case EQUIPMENT_MENU_SLOT_WEAPON:
         *weapon = page->ext.menuList.item;
         break;
-    case 1:
+    case EQUIPMENT_MENU_SLOT_ARMOR:
         *armor = page->ext.menuList.item;
         break;
-    case 2:
+    case EQUIPMENT_MENU_SLOT_ACCESSORY:
         *accessory = page->ext.menuList.item;
         break;
     }
@@ -578,13 +584,13 @@ void EquipmentMenu_Open(struct EwramData_EntityData *page)
     Text12_SetRegion(0, 0, 0x20, 2);
     switch (page->subState)
     {
-    case 0:
+    case EQUIPMENT_MENU_SLOT_WEAPON:
         HudMap_WriteTiles(2, 3, 0x33D0, 0xB);
         break;
-    case 1:
+    case EQUIPMENT_MENU_SLOT_ARMOR:
         HudMap_WriteTiles(2, 3, 0x33E0, 0xB);
         break;
-    case 2:
+    case EQUIPMENT_MENU_SLOT_ACCESSORY:
         HudMap_WriteTiles(2, 3, 0x33F0, 0xB);
         break;
     }
@@ -657,7 +663,7 @@ s32 EquipmentMenu_Update(struct EwramData_EntityData *page)
         Text12_ClearRegion();
         if (page->ext.menuList.item != 0xFF)
         {
-            if (page->subState == 0)
+            if (page->subState == EQUIPMENT_MENU_SLOT_WEAPON)
             {
                 info = (const u8 *)&sWeaponInfo[page->ext.menuList.item];
                 type = 3;
@@ -693,13 +699,13 @@ s32 EquipmentMenu_Update(struct EwramData_EntityData *page)
         page->subState = Mod((repeated & 0x40) ? b + 2 : b + 1, 3);
         switch (page->subState)
         {
-        case 0:
+        case EQUIPMENT_MENU_SLOT_WEAPON:
             HudMap_WriteTiles(2, 3, 0x33D0, 0xB);
             break;
-        case 1:
+        case EQUIPMENT_MENU_SLOT_ARMOR:
             HudMap_WriteTiles(2, 3, 0x33E0, 0xB);
             break;
-        case 2:
+        case EQUIPMENT_MENU_SLOT_ACCESSORY:
             HudMap_WriteTiles(2, 3, 0x33F0, 0xB);
             break;
         }
@@ -807,15 +813,15 @@ void EquipmentList_Insert(s32 type, s32 item)
         category = 2;
     switch (category)
     {
-        case 0:
-            list = player->weaponList;
-            break;
-        case 1:
-            list = player->armorList;
-            break;
-        case 2:
-            list = player->accessoryList;
-            break;
+    case 0:
+        list = player->weaponList;
+        break;
+    case 1:
+        list = player->armorList;
+        break;
+    case 2:
+        list = player->accessoryList;
+        break;
     }
     for (i = 0; i <= 3; i++)
     {
@@ -857,17 +863,17 @@ void EquipmentList_UpdateForEquip(struct EwramData_EntityData *page)
     item = page->ext.menuList.item;
     switch (page->subState)
     {
-    case 0:
+    case EQUIPMENT_MENU_SLOT_WEAPON:
         list = stats->weaponList;
         owned = stats->weaponInventory;
         cur = stats->equippedWeapon;
         break;
-    case 1:
+    case EQUIPMENT_MENU_SLOT_ARMOR:
         list = gEwramData->playerStatus.armorList;
         owned = gEwramData->playerStatus.armorInventory;
         cur = gEwramData->playerStatus.equippedArmor;
         break;
-    case 2:
+    case EQUIPMENT_MENU_SLOT_ACCESSORY:
         list = gEwramData->playerStatus.accessoryList;
         owned = gEwramData->playerStatus.armorInventory;
         cur = gEwramData->playerStatus.equippedAccessory;

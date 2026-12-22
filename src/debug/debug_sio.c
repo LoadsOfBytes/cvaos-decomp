@@ -94,30 +94,30 @@ s32 DebugSioTest_Run(s32 testIndex)
 
     switch ((u8)DebugTest_GetStage())
     {
-        case 0:
-            DMA_FILL_32(3, 0, &sDebugSioTestState, 0x24);
-            BgCmdBuffer_WriteStringWide(2, 0x13, 1, "PUSH SELECT + B TO EXIT.");
-            def->initFunc(&sDebugSioTestState);
-            DebugTest_SetStage(1);
-            break;
+    case DEBUG_TEST_STAGE_INIT:
+        DMA_FILL_32(3, 0, &sDebugSioTestState, 0x24);
+        BgCmdBuffer_WriteStringWide(2, 0x13, 1, "PUSH SELECT + B TO EXIT.");
+        def->initFunc(&sDebugSioTestState);
+        DebugTest_SetStage(DEBUG_TEST_STAGE_RUN);
+        break;
 
-        case 1:
-            if ((gEwramData->inputData.heldInput & (4 | 2)) == (4 | 2))
-            {
-                DebugTest_SetStage(2);
-            }
-            else if (def->updateFunc(&sDebugSioTestState) == 0)
-            {
-                DebugTest_SetStage(2);
-            }
-            Entity_UpdateAll();
-            break;
+    case DEBUG_TEST_STAGE_RUN:
+        if ((gEwramData->inputData.heldInput & (4 | 2)) == (4 | 2))
+        {
+            DebugTest_SetStage(DEBUG_TEST_STAGE_EXIT);
+        }
+        else if (def->updateFunc(&sDebugSioTestState) == 0)
+        {
+            DebugTest_SetStage(DEBUG_TEST_STAGE_EXIT);
+        }
+        Entity_UpdateAll();
+        break;
 
-        case 2:
-            def->exitFunc(&sDebugSioTestState);
-            Debug_ClearBgMaps();
-            done = 1;
-            break;
+    case DEBUG_TEST_STAGE_EXIT:
+        def->exitFunc(&sDebugSioTestState);
+        Debug_ClearBgMaps();
+        done = 1;
+        break;
     }
 
     return done;
@@ -126,6 +126,16 @@ s32 DebugSioTest_Run(s32 testIndex)
 struct DebugSioInputPacket {
     u16 playerHeldInput;
     u16 playerNewInput;
+};
+
+/* Steps of DebugSioTest0_Update. */
+enum {
+    DEBUG_SIO_TEST0_STAGE_INIT_LINK = 0,
+    DEBUG_SIO_TEST0_STAGE_LOAD_ROOM = 1,
+    DEBUG_SIO_TEST0_STAGE_WAIT_CONNECTION = 2,
+    DEBUG_SIO_TEST0_STAGE_RUN = 3,
+    DEBUG_SIO_TEST0_STAGE_ROOM_TRANSITION = 4,
+    DEBUG_SIO_TEST0_STAGE_STOP = 5,
 };
 
 /**
@@ -143,71 +153,71 @@ s32 DebugSioTest0_Update(struct DebugSioTestState *test)
 
     switch (test->stageOrTimer.stage)
     {
-        case 0:
-            Link_Init();
-            test->stageOrTimer.stage = 1;
-            break;
+    case DEBUG_SIO_TEST0_STAGE_INIT_LINK:
+        Link_Init();
+        test->stageOrTimer.stage = DEBUG_SIO_TEST0_STAGE_LOAD_ROOM;
+        break;
 
-        case 1:
-            gEwramData->startPauseEnabled = 1;
-            PlaySong(MUS_CLOCK_TOWER);
-            InGame_InitScene();
-            Room_Load(&sCorridor03, 0, 0);
-            Link_Start();
-            gEwramData->bgPalette.base[0][0] = 0xFFFF;
+    case DEBUG_SIO_TEST0_STAGE_LOAD_ROOM:
+        gEwramData->startPauseEnabled = 1;
+        PlaySong(MUS_CLOCK_TOWER);
+        InGame_InitScene();
+        Room_Load(&sCorridor03, 0, 0);
+        Link_Start();
+        gEwramData->bgPalette.base[0][0] = 0xFFFF;
+        gEwramData->bgPalette.uploaded = 0;
+        test->stageOrTimer.stage = DEBUG_SIO_TEST0_STAGE_WAIT_CONNECTION;
+        break;
+
+    case DEBUG_SIO_TEST0_STAGE_WAIT_CONNECTION:
+        connected = (Link_IsConnected() != 0) && (Link_IsPeerActive() != 0);
+        if (connected != 0)
+        {
+            BgCmdBuffer_WriteStringWide(2, 2, 1, "              ");
+            test->stageOrTimer.stage = DEBUG_SIO_TEST0_STAGE_RUN;
+        }
+        else
+        {
+            BgCmdBuffer_WriteStringWide(2, 2, 1, "Now Connect...");
+        }
+        break;
+
+    case DEBUG_SIO_TEST0_STAGE_RUN:
+        sent.playerHeldInput = gEwramData->inputData.playerHeldInput;
+        sent.playerNewInput = gEwramData->inputData.playerNewInput;
+        Link_QueueSendBytes(&sent, 4);
+        Link_CopyReceivedBytes(&received, 4);
+        gEwramData->inputData.playerHeldInput = received.playerHeldInput;
+        gEwramData->inputData.playerNewInput = received.playerNewInput;
+
+        if (Room_IsPlayerInside(gEwramData->playerState.player) == 0)
+        {
+            RoomTransition_Begin(&gEwramData->gameState);
+            test->stageOrTimer.stage = DEBUG_SIO_TEST0_STAGE_ROOM_TRANSITION;
+        }
+        break;
+
+    case DEBUG_SIO_TEST0_STAGE_ROOM_TRANSITION:
+        sent.playerHeldInput = gEwramData->inputData.playerHeldInput;
+        sent.playerNewInput = gEwramData->inputData.playerNewInput;
+        Link_QueueSendBytes(&sent, 4);
+        Link_CopyReceivedBytes(&received, 4);
+        gEwramData->inputData.playerHeldInput = received.playerHeldInput;
+        gEwramData->inputData.playerNewInput = received.playerNewInput;
+
+        if (RoomTransition_Update(&gEwramData->gameState) != 0)
+        {
+            Map_MarkCurrentCell(&gEwramData->gameState);
+            gEwramData->bgPalette.base[0][0] = 0xFF03;
             gEwramData->bgPalette.uploaded = 0;
-            test->stageOrTimer.stage = 2;
-            break;
+            test->stageOrTimer.stage = DEBUG_SIO_TEST0_STAGE_RUN;
+        }
+        break;
 
-        case 2:
-            connected = (Link_IsConnected() != 0) && (Link_IsPeerActive() != 0);
-            if (connected != 0)
-            {
-                BgCmdBuffer_WriteStringWide(2, 2, 1, "              ");
-                test->stageOrTimer.stage = 3;
-            }
-            else
-            {
-                BgCmdBuffer_WriteStringWide(2, 2, 1, "Now Connect...");
-            }
-            break;
-
-        case 3:
-            sent.playerHeldInput = gEwramData->inputData.playerHeldInput;
-            sent.playerNewInput = gEwramData->inputData.playerNewInput;
-            Link_QueueSendBytes(&sent, 4);
-            Link_CopyReceivedBytes(&received, 4);
-            gEwramData->inputData.playerHeldInput = received.playerHeldInput;
-            gEwramData->inputData.playerNewInput = received.playerNewInput;
-
-            if (Room_IsPlayerInside(gEwramData->playerState.player) == 0)
-            {
-                RoomTransition_Begin(&gEwramData->gameState);
-                test->stageOrTimer.stage = 4;
-            }
-            break;
-
-        case 4:
-            sent.playerHeldInput = gEwramData->inputData.playerHeldInput;
-            sent.playerNewInput = gEwramData->inputData.playerNewInput;
-            Link_QueueSendBytes(&sent, 4);
-            Link_CopyReceivedBytes(&received, 4);
-            gEwramData->inputData.playerHeldInput = received.playerHeldInput;
-            gEwramData->inputData.playerNewInput = received.playerNewInput;
-
-            if (RoomTransition_Update(&gEwramData->gameState) != 0)
-            {
-                Map_MarkCurrentCell(&gEwramData->gameState);
-                gEwramData->bgPalette.base[0][0] = 0xFF03;
-                gEwramData->bgPalette.uploaded = 0;
-                test->stageOrTimer.stage = 3;
-            }
-            break;
-
-        case 5:
-            Link_Stop();
-            running = 0;
-            break;
+    case DEBUG_SIO_TEST0_STAGE_STOP:
+        Link_Stop();
+        running = 0;
+        break;
     }
 
     return running;
@@ -224,7 +234,7 @@ s32 DebugSioTest1_Update(struct DebugSioTestState *test)
     u8 *string;
 
     running = 1;
-    
+
     if (Link_IsConnected() != 0)
     {
         string = "***";
@@ -237,55 +247,55 @@ s32 DebugSioTest1_Update(struct DebugSioTestState *test)
 
     switch (test->state)
     {
-        case DEBUG_SIO_TEST1_STATE_START:
-            test->state = DEBUG_SIO_TEST1_STATE_TITLE;
+    case DEBUG_SIO_TEST1_STATE_START:
+        test->state = DEBUG_SIO_TEST1_STATE_TITLE;
+        test->subState = 0;
+        break;
+
+    case DEBUG_SIO_TEST1_STATE_TITLE:
+        titleResult = DebugSioTest1_UpdateTitle(test);
+        if (titleResult != 0)
+        {
+            Link_Init();
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
+            test->stageOrTimer.timer = 0;
             test->subState = 0;
-            break;
+            test->state = (titleResult > 0) ? 2 : 6;
+        }
+        break;
 
-        case DEBUG_SIO_TEST1_STATE_TITLE:
-            titleResult = DebugSioTest1_UpdateTitle(test);
-            if (titleResult != 0)
-            {
-                Link_Init();
-                DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
-                test->stageOrTimer.timer = 0;
-                test->subState = 0;
-                test->state = (titleResult > 0) ? 2 : 6;
-            }
-            break;
+    case DEBUG_SIO_TEST1_STATE_START_LINK:
+        Link_Start();
+        test->state = DEBUG_SIO_TEST1_STATE_CONNECT_CHECK;
+        test->subState = 0;
+        break;
 
-        case DEBUG_SIO_TEST1_STATE_START_LINK:
-            Link_Start();
-            test->state = DEBUG_SIO_TEST1_STATE_CONNECT_CHECK;
+    case DEBUG_SIO_TEST1_STATE_CONNECT_CHECK:
+        connectResult = DebugSioTest1_UpdateConnectCheck(test);
+        if (connectResult != 0)
+        {
+            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
             test->subState = 0;
-            break;
+            test->state = (connectResult > 0) ? 4 : 5;
+        }
+        break;
 
-        case DEBUG_SIO_TEST1_STATE_CONNECT_CHECK:
-            connectResult = DebugSioTest1_UpdateConnectCheck(test);
-            if (connectResult != 0)
-            {
-                DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
-                test->subState = 0;
-                test->state = (connectResult > 0) ? 4 : 5;
-            }
-            break;
+    case DEBUG_SIO_TEST1_STATE_MAIN:
+        if (DebugSioTest1_UpdateMain(test) != 0)
+        {
+            test->state = DEBUG_SIO_TEST1_STATE_STOP_LINK;
+            test->subState = 0;
+        }
+        break;
 
-        case DEBUG_SIO_TEST1_STATE_MAIN:
-            if (DebugSioTest1_UpdateMain(test) != 0)
-            {
-                test->state = DEBUG_SIO_TEST1_STATE_STOP_LINK;
-                test->subState = 0;
-            }
-            break;
+    case DEBUG_SIO_TEST1_STATE_STOP_LINK:
+        Link_Stop();
+        test->state = DEBUG_SIO_TEST1_STATE_START;
+        break;
 
-        case DEBUG_SIO_TEST1_STATE_STOP_LINK:
-            Link_Stop();
-            test->state = DEBUG_SIO_TEST1_STATE_START;
-            break;
-
-        case DEBUG_SIO_TEST1_STATE_EXIT:
-            running = 0;
-            break;
+    case DEBUG_SIO_TEST1_STATE_EXIT:
+        running = 0;
+        break;
     }
 
     return running;
@@ -304,69 +314,69 @@ s32 DebugSioTest1_UpdateTitle(struct DebugSioTestState *test)
 
     switch (test->subState)
     {
-        case DEBUG_SIO_TEST1_TITLE_DRAW:
-            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
-            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(29), 0x800);
-            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(30), 0x800);
-            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(31), 0x800);
+    case DEBUG_SIO_TEST1_TITLE_DRAW:
+        DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
+        DMA_FILL_32(3, 0, BG_SCREEN_ADDR(29), 0x800);
+        DMA_FILL_32(3, 0, BG_SCREEN_ADDR(30), 0x800);
+        DMA_FILL_32(3, 0, BG_SCREEN_ADDR(31), 0x800);
 
-            BgCmdBuffer_WriteStringWide(4,  1,  0, "*  ****     *  ***  ");
-            BgCmdBuffer_WriteStringWide(4,  2,  0, " *   *      *       ");
-            BgCmdBuffer_WriteStringWide(4,  3,  0, "   *****   * *******");
-            BgCmdBuffer_WriteStringWide(4,  4,  0, "** * * *  **        ");
-            BgCmdBuffer_WriteStringWide(4,  5,  0, " * *****  **  ***** ");
-            BgCmdBuffer_WriteStringWide(4,  6,  0, "*  * * * * *        ");
-            BgCmdBuffer_WriteStringWide(4,  7,  0, " * *****   *  ***** ");
-            BgCmdBuffer_WriteStringWide(4,  8,  0, " * * * *   *        ");
-            BgCmdBuffer_WriteStringWide(4,  9,  0, " * * * *   *  ***** ");
-            BgCmdBuffer_WriteStringWide(4,  10, 0, "*          *  *   * ");
-            BgCmdBuffer_WriteStringWide(4,  11, 0, " * * * *   *  ***** ");
-            BgCmdBuffer_WriteStringWide(12, 14, 1, "START");
-            BgCmdBuffer_WriteStringWide(12, 15, 1, "EXIT");
-            BgCmdBuffer_WriteStringWide(11, 14, 2, ">");
+        BgCmdBuffer_WriteStringWide(4, 1, 0, "*  ****     *  ***  ");
+        BgCmdBuffer_WriteStringWide(4, 2, 0, " *   *      *       ");
+        BgCmdBuffer_WriteStringWide(4, 3, 0, "   *****   * *******");
+        BgCmdBuffer_WriteStringWide(4, 4, 0, "** * * *  **        ");
+        BgCmdBuffer_WriteStringWide(4, 5, 0, " * *****  **  ***** ");
+        BgCmdBuffer_WriteStringWide(4, 6, 0, "*  * * * * *        ");
+        BgCmdBuffer_WriteStringWide(4, 7, 0, " * *****   *  ***** ");
+        BgCmdBuffer_WriteStringWide(4, 8, 0, " * * * *   *        ");
+        BgCmdBuffer_WriteStringWide(4, 9, 0, " * * * *   *  ***** ");
+        BgCmdBuffer_WriteStringWide(4, 10, 0, "*          *  *   * ");
+        BgCmdBuffer_WriteStringWide(4, 11, 0, " * * * *   *  ***** ");
+        BgCmdBuffer_WriteStringWide(12, 14, 1, "START");
+        BgCmdBuffer_WriteStringWide(12, 15, 1, "EXIT");
+        BgCmdBuffer_WriteStringWide(11, 14, 2, ">");
 
-            test->titleChoice = 0;
-            test->subState = DEBUG_SIO_TEST1_TITLE_INPUT;
-            break;
+        test->titleChoice = 0;
+        test->subState = DEBUG_SIO_TEST1_TITLE_INPUT;
+        break;
 
-        case DEBUG_SIO_TEST1_TITLE_INPUT:
-            if (gEwramData->inputData.newInput & (0x80 | 0x40))
+    case DEBUG_SIO_TEST1_TITLE_INPUT:
+        if (gEwramData->inputData.newInput & (0x80 | 0x40))
+        {
+            test->titleChoice ^= 1;
+
+            if (test->titleChoice == 0)
             {
-                test->titleChoice ^= 1;
-
-                if (test->titleChoice == 0)
-                {
-                    cursorRow = 0xE;
-                }
-                else
-                {
-                    cursorRow = 0xF;
-                }
-                BgCmdBuffer_WriteStringWide(0xB, cursorRow, 2, ">");
-                
-                if (test->titleChoice == 1)
-                {
-                    clearRow = 0xE;
-                }
-                else
-                {
-                    clearRow = 0xF;
-                }
-                BgCmdBuffer_WriteStringWide(0xB, clearRow, 2, " ");
+                cursorRow = 0xE;
             }
-
-            if (gEwramData->inputData.newInput & 1)
+            else
             {
-                if (test->titleChoice == 0)
-                {
-                    result = 1;
-                }
-                else
-                {
-                    result = -1;
-                }
+                cursorRow = 0xF;
             }
-            break;
+            BgCmdBuffer_WriteStringWide(0xB, cursorRow, 2, ">");
+
+            if (test->titleChoice == 1)
+            {
+                clearRow = 0xE;
+            }
+            else
+            {
+                clearRow = 0xF;
+            }
+            BgCmdBuffer_WriteStringWide(0xB, clearRow, 2, " ");
+        }
+
+        if (gEwramData->inputData.newInput & 1)
+        {
+            if (test->titleChoice == 0)
+            {
+                result = 1;
+            }
+            else
+            {
+                result = -1;
+            }
+        }
+        break;
     }
 
     return result;
@@ -385,41 +395,41 @@ s32 DebugSioTest1_UpdateConnectCheck(struct DebugSioTestState *test)
 
     switch (test->subState)
     {
-        case DEBUG_SIO_TEST1_CONNECT_DRAW:
-            BgCmdBuffer_WriteStringWide(4, 4, 1, "Connect Check");
-            BgCmdBuffer_WriteStringWide(4, 7, 1, "Push B Button To Cancel");
+    case DEBUG_SIO_TEST1_CONNECT_DRAW:
+        BgCmdBuffer_WriteStringWide(4, 4, 1, "Connect Check");
+        BgCmdBuffer_WriteStringWide(4, 7, 1, "Push B Button To Cancel");
+        test->subState = DEBUG_SIO_TEST1_CONNECT_WAIT;
+        break;
+
+    case DEBUG_SIO_TEST1_CONNECT_WAIT:
+        connected = (Link_IsConnected() != 0) && (Link_IsPeerActive() != 0);
+        if (connected != 0)
+        {
+            BgCmdBuffer_WriteStringWide(4, 4, 1, "CONNECT OK   ");
+            test->stageOrTimer.timer = 0;
+            test->subState = DEBUG_SIO_TEST1_CONNECT_STABLE;
+        }
+        break;
+
+    case DEBUG_SIO_TEST1_CONNECT_STABLE:
+        connected2 = (Link_IsConnected() != 0) && (Link_IsPeerActive() != 0);
+        if (connected2 == 0)
+        {
+            BgCmdBuffer_WriteStringWide(4, 4, 1, "CONNECT ERROR");
             test->subState = DEBUG_SIO_TEST1_CONNECT_WAIT;
             break;
+        }
 
-        case DEBUG_SIO_TEST1_CONNECT_WAIT:
-            connected = (Link_IsConnected() != 0) && (Link_IsPeerActive() != 0);
-            if (connected != 0)
-            {
-                BgCmdBuffer_WriteStringWide(4, 4, 1, "CONNECT OK   ");
-                test->stageOrTimer.timer = 0;
-                test->subState = DEBUG_SIO_TEST1_CONNECT_STABLE;
-            }
-            break;
+        if (test->stageOrTimer.timer++ > 0x3C)
+        {
+            result = 1;
+        }
+        break;
 
-        case DEBUG_SIO_TEST1_CONNECT_STABLE:
-            connected2 = (Link_IsConnected() != 0) && (Link_IsPeerActive() != 0);
-            if (connected2 == 0)
-            {
-                BgCmdBuffer_WriteStringWide(4, 4, 1, "CONNECT ERROR");
-                test->subState = DEBUG_SIO_TEST1_CONNECT_WAIT;
-                break;
-            }
-
-            if (test->stageOrTimer.timer++ > 0x3C)
-            {
-                result = 1;
-            }
-            break;
-
-        case DEBUG_SIO_TEST1_CONNECT_CANCEL:
-            Link_Stop();
-            result = -1;
-            break;
+    case DEBUG_SIO_TEST1_CONNECT_CANCEL:
+        Link_Stop();
+        result = -1;
+        break;
     }
 
     if (gEwramData->inputData.newInput & 2)
@@ -445,151 +455,151 @@ s32 DebugSioTest1_UpdateMain(struct DebugSioTestState *test)
 
     switch (test->subState)
     {
-        case DEBUG_SIO_TEST1_MAIN_DRAW:
-            BgCmdBuffer_WriteStringWide(1, 1, 0, "SIO TEST MAIN");
-            BgCmdBuffer_WriteStringWide(2, 19, 1, "PUSH SELECT BUTTON TO EXIT.");
+    case DEBUG_SIO_TEST1_MAIN_DRAW:
+        BgCmdBuffer_WriteStringWide(1, 1, 0, "SIO TEST MAIN");
+        BgCmdBuffer_WriteStringWide(2, 19, 1, "PUSH SELECT BUTTON TO EXIT.");
 
-            test->stageOrTimer.timer = 0;
-            test->unused_5 = 0;
+        test->stageOrTimer.timer = 0;
+        test->unused_5 = 0;
+        test->editIndex = 0;
+        test->subState = DEBUG_SIO_TEST1_MAIN_EDIT;
+        break;
+
+    case DEBUG_SIO_TEST1_MAIN_EDIT:
+        if (gEwramData->inputData.heldInput & KEY_LEFT)
+        {
+            test->sendBytes[test->editIndex] -= 1;
+        }
+        else if (gEwramData->inputData.heldInput & KEY_RIGHT)
+        {
+            test->sendBytes[test->editIndex] += 1;
+        }
+
+        if (gEwramData->inputData.newInput & 1)
+        {
+            test->editIndex += 1;
+        }
+        else if (gEwramData->inputData.newInput & 2)
+        {
+            test->editIndex -= 1;
+        }
+
+        if (test->editIndex < 0)
+        {
+            BgCmdBuffer_WriteStringWide(2, 4, 1, "A To Exit. B To Main");
+            test->subState = DEBUG_SIO_TEST1_MAIN_CONFIRM_EXIT;
             test->editIndex = 0;
+        }
+        else if (test->editIndex > 5)
+        {
+            BgCmdBuffer_WriteStringWide(2, 4, 1, "OK ? (A:OK, B:NG)");
+            test->subState = DEBUG_SIO_TEST1_MAIN_CONFIRM_SEND;
+            test->editIndex = 5;
+        }
+
+        test->sendMarker = 0;
+        Link_QueueSendBytes(test->sendBytes, 0xC);
+        Link_CopyReceivedBytes(test->receivedBytes, 0xC);
+
+        for (i = 0; i <= test->editIndex; i++)
+        {
+            sprintf(subroutine_arg0, "0x%02x", test->sendBytes[i]);
+            BgCmdBuffer_WriteStringWide(2, i + 8, 2, subroutine_arg0);
+        }
+
+        for (i = test->editIndex + 1; i < 6; i++)
+        {
+            BgCmdBuffer_WriteStringWide(2, i + 8, 2, "        ");
+        }
+
+        for (i = 0; i < 6; i++)
+        {
+            sprintf(subroutine_arg0, "0x%02x", test->receivedBytes[i]);
+            BgCmdBuffer_WriteStringWide(0xA, i + 8, 3, subroutine_arg0);
+        }
+        break;
+
+    case DEBUG_SIO_TEST1_MAIN_CONFIRM_EXIT:
+        if (gEwramData->inputData.newInput & 1)
+        {
+            BgCmdBuffer_WriteStringWide(2, 4, 1, "                              ");
+            test->subState = DEBUG_SIO_TEST1_MAIN_EXIT;
+        }
+        else if (gEwramData->inputData.newInput & 2)
+        {
+            BgCmdBuffer_WriteStringWide(2, 4, 1, "                              ");
             test->subState = DEBUG_SIO_TEST1_MAIN_EDIT;
-            break;
+        }
+        break;
 
-        case DEBUG_SIO_TEST1_MAIN_EDIT:
-            if (gEwramData->inputData.heldInput & KEY_LEFT)
-            {
-                test->sendBytes[test->editIndex] -= 1;
-            }
-            else if (gEwramData->inputData.heldInput & KEY_RIGHT)
-            {
-                test->sendBytes[test->editIndex] += 1;
-            }
+    case DEBUG_SIO_TEST1_MAIN_CONFIRM_SEND:
+        if (gEwramData->inputData.newInput & 1)
+        {
+            BgCmdBuffer_WriteStringWide(2, 4, 1, "Please wait ...  ");
+            test->subState = DEBUG_SIO_TEST1_MAIN_SEND;
+        }
+        else if (gEwramData->inputData.newInput & 2)
+        {
+            BgCmdBuffer_WriteStringWide(2, 4, 1, "                 ");
+            test->subState = DEBUG_SIO_TEST1_MAIN_EDIT;
+        }
+        break;
 
-            if (gEwramData->inputData.newInput & 1)
-            {
-                test->editIndex += 1;
-            }
-            else if (gEwramData->inputData.newInput & 2)
-            {
-                test->editIndex -= 1;
-            }
-
-            if (test->editIndex < 0)
-            {
-                BgCmdBuffer_WriteStringWide(2, 4, 1, "A To Exit. B To Main");
-                test->subState = DEBUG_SIO_TEST1_MAIN_CONFIRM_EXIT;
-                test->editIndex = 0;
-            }
-            else if (test->editIndex > 5)
-            {
-                BgCmdBuffer_WriteStringWide(2, 4, 1, "OK ? (A:OK, B:NG)");
-                test->subState = DEBUG_SIO_TEST1_MAIN_CONFIRM_SEND;
-                test->editIndex = 5;
-            }
-
+    case DEBUG_SIO_TEST1_MAIN_SEND:
+        test->sendMarker = 0x01234567;
+        Link_QueueSendBytes(test->sendBytes, 0xC);
+        Link_CopyReceivedBytes(test->receivedBytes, 0xC);
+        if (test->receivedMarker == 0x01234567)
+        {
             test->sendMarker = 0;
-            Link_QueueSendBytes(test->sendBytes, 0xC);
-            Link_CopyReceivedBytes(test->receivedBytes, 0xC);
+            test->subState = DEBUG_SIO_TEST1_MAIN_SENDING;
+        }
+        break;
 
-            for (i = 0; i <= test->editIndex; i++)
-            {
-                sprintf(subroutine_arg0, "0x%02x", test->sendBytes[i]);
-                BgCmdBuffer_WriteStringWide(2, i + 8, 2, subroutine_arg0);
-            }
-
-            for (i = test->editIndex + 1; i < 6; i++)
-            {
-                BgCmdBuffer_WriteStringWide(2, i + 8, 2, "        ");
-            }
-
-            for (i = 0; i < 6; i++)
-            {
-                sprintf(subroutine_arg0, "0x%02x", test->receivedBytes[i]);
-                BgCmdBuffer_WriteStringWide(0xA, i + 8, 3, subroutine_arg0);
-            }
+    case DEBUG_SIO_TEST1_MAIN_SENDING:
+        BgCmdBuffer_WriteStringWide(2, 4, 1, "Now Sending      ");
+        switch ((test->stageOrTimer.timer++ >> 4) & 3)
+        {
+        case 0:
+            BgCmdBuffer_WriteStringWide(0xF, 4, 1, ".  ");
             break;
-
-        case DEBUG_SIO_TEST1_MAIN_CONFIRM_EXIT:
-            if (gEwramData->inputData.newInput & 1)
-            {
-                BgCmdBuffer_WriteStringWide(2, 4, 1, "                              ");
-                test->subState = DEBUG_SIO_TEST1_MAIN_EXIT;
-            }
-            else if (gEwramData->inputData.newInput & 2)
-            {
-                BgCmdBuffer_WriteStringWide(2, 4, 1, "                              ");
-                test->subState = DEBUG_SIO_TEST1_MAIN_EDIT;
-            }
+        case 1:
+            BgCmdBuffer_WriteStringWide(0xF, 4, 1, ".. ");
             break;
-
-        case DEBUG_SIO_TEST1_MAIN_CONFIRM_SEND:
-            if (gEwramData->inputData.newInput & 1)
-            {
-                BgCmdBuffer_WriteStringWide(2, 4, 1, "Please wait ...  ");
-                test->subState = DEBUG_SIO_TEST1_MAIN_SEND;
-            }
-            else if (gEwramData->inputData.newInput & 2)
-            {
-                BgCmdBuffer_WriteStringWide(2, 4, 1, "                 ");
-                test->subState = DEBUG_SIO_TEST1_MAIN_EDIT;
-            }
+        case 2:
+            BgCmdBuffer_WriteStringWide(0xF, 4, 1, "...");
             break;
+        }
 
-        case DEBUG_SIO_TEST1_MAIN_SEND:
-            test->sendMarker = 0x01234567;
-            Link_QueueSendBytes(test->sendBytes, 0xC);
-            Link_CopyReceivedBytes(test->receivedBytes, 0xC);
-            if (test->receivedMarker == 0x01234567)
-            {
-                test->sendMarker = 0;
-                test->subState = DEBUG_SIO_TEST1_MAIN_SENDING;
-            }
-            break;
+        if (test->stageOrTimer.timer > 0xB4)
+        {
+            BgCmdBuffer_WriteStringWide(2, 4, 1, "Send End         ");
+            test->stageOrTimer.timer = 0;
+            test->subState = DEBUG_SIO_TEST1_MAIN_SENT;
+        }
+        break;
 
-        case DEBUG_SIO_TEST1_MAIN_SENDING:
-            BgCmdBuffer_WriteStringWide(2, 4, 1, "Now Sending      ");
-            switch ((test->stageOrTimer.timer++ >> 4) & 3)
-            {
-                case 0:
-                    BgCmdBuffer_WriteStringWide(0xF, 4, 1, ".  ");
-                    break;
-                case 1:
-                    BgCmdBuffer_WriteStringWide(0xF, 4, 1, ".. ");
-                    break;
-                case 2:
-                    BgCmdBuffer_WriteStringWide(0xF, 4, 1, "...");
-                    break;
-            }
+    case DEBUG_SIO_TEST1_MAIN_SENT:
+        if (test->stageOrTimer.timer++ > 0xB4)
+        {
+            BgCmdBuffer_WriteStringWide(2, 4, 1, "                 ");
+            test->subState = DEBUG_SIO_TEST1_MAIN_DRAW;
+        }
+        break;
 
-            if (test->stageOrTimer.timer > 0xB4)
-            {
-                BgCmdBuffer_WriteStringWide(2, 4, 1, "Send End         ");
-                test->stageOrTimer.timer = 0;
-                test->subState = DEBUG_SIO_TEST1_MAIN_SENT;
-            }
-            break;
+    case DEBUG_SIO_TEST1_MAIN_LINK_ERROR:
+        if (test->stageOrTimer.timer++ > 0x3C)
+        {
+            test->subState = DEBUG_SIO_TEST1_MAIN_EXIT;
+        }
+        break;
 
-        case DEBUG_SIO_TEST1_MAIN_SENT:
-            if (test->stageOrTimer.timer++ > 0xB4)
-            {
-                BgCmdBuffer_WriteStringWide(2, 4, 1, "                 ");
-                test->subState = DEBUG_SIO_TEST1_MAIN_DRAW;
-            }
-            break;
-
-        case DEBUG_SIO_TEST1_MAIN_LINK_ERROR:
-            if (test->stageOrTimer.timer++ > 0x3C)
-            {
-                test->subState = DEBUG_SIO_TEST1_MAIN_EXIT;
-            }
-            break;
-
-        case DEBUG_SIO_TEST1_MAIN_EXIT:
-            result = 1;
-            break;
+    case DEBUG_SIO_TEST1_MAIN_EXIT:
+        result = 1;
+        break;
     }
 
-    if (test->subState <= DEBUG_SIO_TEST1_MAIN_SENT || test->subState >= 9)
+    if (test->subState <= DEBUG_SIO_TEST1_MAIN_SENT || test->subState > DEBUG_SIO_TEST1_MAIN_EXIT)
     {
         connected = (Link_IsConnected() != 0) && (Link_IsPeerActive() != 0);
         if (connected == 0)

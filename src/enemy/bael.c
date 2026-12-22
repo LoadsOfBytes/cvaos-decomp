@@ -31,14 +31,14 @@ void Bael_DamagePlayerOnContact(struct EwramData_EntityData *entity);
 void Bael_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
 void BaelHead_Update(struct EwramData_EntityData *entity);
 s32 Bael_CheckCleanup(struct EwramData_EntityData *entity);
-void Bael_MoveAndRotate(struct EwramData_EntityData *entity,s32 mode);
+void Bael_MoveAndRotate(struct EwramData_EntityData *entity, s32 mode);
 void Bael_UpdateCharge(struct EwramData_EntityData *entity);
-void Bael_RestoreXAtProbe(struct EwramData_EntityData *entity,s32 work);
+void Bael_RestoreXAtProbe(struct EwramData_EntityData *entity, s32 work);
 void Bael_SpawnChargeEffect(u16 x, u16 y, u8 kind, u32 flip);
 /* The same function for callers that were compiled without a prototype
  * (implicit int): the arguments are not narrowed. */
 extern void Bael_SpawnChargeEffectWide(s32 x, s32 y, s32 kind, s32 flip) asm("Bael_SpawnChargeEffect");
-s32 Bael_OffsetBySign(s32 value,s32 step);
+s32 Bael_OffsetBySign(s32 value, s32 step);
 void Bael_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
 void Bael_UpdateEntry(struct EwramData_EntityData *entity);
 s32 Bael_CheckCleanup(struct EwramData_EntityData *entity);
@@ -162,8 +162,26 @@ void Bael_CreateHead(struct EwramData_EntityData *entity)
 }
 
 /* Bael patrol, obstacle jump, turn and charge selection. */
-#define ABS(x) ((x)<0?-(x):(x))
-static inline s32 AbsI(s32 x) { if (x<0) x=-x; return x; }
+#define ABS(x) ((x) < 0 ? -(x) : (x))
+static inline s32 AbsI(s32 x)
+{
+    if (x < 0)
+        x = -x;
+    return x;
+}
+
+/* Steps of Bael_UpdateActive. */
+enum {
+    BAEL_ACTIVE_ARC_START = 0,
+    BAEL_ACTIVE_ARC_FLY = 1,
+};
+
+/* Steps of Bael_UpdateActive. */
+enum {
+    BAEL_ACTIVE_HOVER_START = 0,
+    BAEL_ACTIVE_HOVER_TURN_PART = 1,
+    BAEL_ACTIVE_HOVER_WAIT = 2,
+};
 
 /**
  * @brief Patrol, test obstacles and target proximity, and dispatch obstacle
@@ -171,151 +189,151 @@ static inline s32 AbsI(s32 x) { if (x<0) x=-x; return x; }
  */
 void Bael_UpdateActive(struct EwramData_EntityData *entity)
 {
-    struct EwramData_EntityData *part=&gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct EwramData_EntityData *part = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     if (Bael_CheckCleanup(entity))
         return;
     switch (entity->subState)
     {
-        case BAEL_ACTIVE_PATROL:
+    case BAEL_ACTIVE_PATROL:
+    {
+        s32 row;
+        s32 zero;
+        if (Entity_IsOffsetOutsideRoom(entity, 0, 88))
+            Bael_MoveAndRotate(entity, 0);
+        else
         {
-            s32 row;
-            s32 zero;
-            if (Entity_IsOffsetOutsideRoom(entity,0,88))
-                Bael_MoveAndRotate(entity,0);
-            else
+            Bael_MoveAndRotate(entity, 1);
+            entity->accelY.whole = Q16(0.25);
+        }
+        if (Entity_IsOffsetOutsideRoom(entity, 0, 32))
+        {
+            entity->subState = BAEL_ACTIVE_OBSTACLE_JUMP;
+            entity->stage = 0;
+            break;
+        }
+        if (!Collision_GetPushUpWide(ToRoomX((s16)entity->posX.part16.integer), ToRoomY((s16)entity->posY.part16.integer) + 24))
+            break;
+        if (Target_IsNearEntity(entity, 192, 48))
+        {
+            if ((!part->flipX && (s8)Entity_GetTargetDirection(entity) == -1)
+                || (part->flipX && (s8)Entity_GetTargetDirection(entity) == 1))
             {
-                Bael_MoveAndRotate(entity,1);
-                entity->accelY.whole=Q16(0.25);
+                entity->subState = BAEL_ACTIVE_CHARGE;
+                entity->stage = 0;
             }
-            if (Entity_IsOffsetOutsideRoom(entity,0,32))
+        }
+        row = 0;
+        zero = row;
+        for (; row < 6; row++)
+        {
+            s32 col;
+            for (col = 0; col < 6; col++)
             {
-                entity->subState=BAEL_ACTIVE_OBSTACLE_JUMP;
-                entity->stage=0;
-                break;
-            }
-            if (!Collision_GetPushUpWide(ToRoomX((s16)entity->posX.part16.integer),ToRoomY((s16)entity->posY.part16.integer)+24))
-                break;
-            if (Target_IsNearEntity(entity,192,48))
-            {
-                if ((!part->flipX && (s8)Entity_GetTargetDirection(entity)==-1) ||
-                    (part->flipX && (s8)Entity_GetTargetDirection(entity)==1))
+                s32 rowOffset = row * 7;
+                s32 offset = col * 7;
+                if (!part->flipX)
+                    offset = -offset;
+                if (Collision_GetPushUpWide(ToRoomX((s16)entity->posX.part16.integer) + offset, ToRoomY((s16)entity->posY.part16.integer) - rowOffset + 12))
                 {
-                    entity->subState=BAEL_ACTIVE_CHARGE;
-                    entity->stage=0;
+                    entity->subState = BAEL_ACTIVE_OBSTACLE_JUMP;
+                    entity->stage = zero;
+                    break;
                 }
             }
-            row=0;
-            zero=row;
-            for(;row<6;row++)
+        }
+        if (++entity->timer == 0xFF)
+        {
+            entity->timer = 0;
+            if ((RandomNumberGenerator() & 7) == 0)
             {
-                s32 col;
-                for(col=0;col<6;col++)
-                {
-                    s32 rowOffset=row*7;
-                    s32 offset=col*7;
-                    if (!part->flipX)
-                        offset=-offset;
-                    if (Collision_GetPushUpWide(ToRoomX((s16)entity->posX.part16.integer)+offset,ToRoomY((s16)entity->posY.part16.integer)-rowOffset+12))
-                    {
-                        entity->subState=BAEL_ACTIVE_OBSTACLE_JUMP;
-                        entity->stage=zero;
-                        break;
-                    }
-                }
+                entity->subState = BAEL_ACTIVE_TURN;
+                entity->stage = 0;
             }
-            if (++entity->timer==0xFF)
+        }
+        break;
+    }
+    case BAEL_ACTIVE_OBSTACLE_JUMP:
+        switch (entity->stage)
+        {
+        case BAEL_ACTIVE_ARC_START:
+        {
+            s32 speed;
+            entity->timer = 0xFF;
+            entity->stage++;
+            speed = 0x6000 / ((RandomNumberGenerator() & 3) + 1);
+            entity->velX.whole = speed;
+            entity->velY.whole = -Q16(1);
+            entity->accelY.whole = (-entity->velY.whole * 2) / (s32)entity->timer;
+            entity->ext.wheel.speed = 0x8000;
+            if (!part->flipX)
             {
-                entity->timer=0;
-                if ((RandomNumberGenerator() & 7)==0)
+                entity->ext.wheel.speed = -entity->ext.wheel.speed;
+                if (!part->flipX)
+                    entity->velX.whole = -ABS(speed);
+            }
+        }
+        case BAEL_ACTIVE_ARC_FLY:
+        {
+            entity->posX.whole += entity->velX.whole;
+            entity->posY.whole += entity->velY.whole;
+            entity->velY.whole += entity->accelY.whole;
+            if (entity->velY.whole > 0)
+            {
+                s32 adjust = Collision_GetPushUpWide(ToRoomX((s16)entity->posX.part16.integer), ToRoomY((s16)entity->posY.part16.integer) + 26);
+                entity->posY.part16.integer += adjust;
+                if (adjust)
+                    entity->timer = 0;
+            }
+            Bael_MoveAndRotate(entity, 1);
+            if ((u8)(--entity->timer) == 0xFF)
+            {
+                entity->subState = BAEL_ACTIVE_PATROL;
+                entity->stage = 0;
+            }
+            if (Entity_IsOffsetOutsideRoom(entity, 0, 32))
+                entity->stage = BAEL_ACTIVE_ARC_START;
+            break;
+        }
+        }
+        break;
+    case BAEL_ACTIVE_CHARGE:
+        Bael_UpdateCharge(entity);
+        break;
+    case BAEL_ACTIVE_TURN:
+        switch (entity->stage)
+        {
+        case BAEL_ACTIVE_HOVER_START:
+            entity->timer = RandomNumberGenerator() % 32 + 32;
+            entity->stage++;
+        case BAEL_ACTIVE_HOVER_TURN_PART:
+            part->flipX = 1 - part->flipX;
+            entity->stage++;
+        case BAEL_ACTIVE_HOVER_WAIT:
+        {
+            if (Target_IsNearEntity(entity, 96, 48))
+            {
+                entity->subState = BAEL_ACTIVE_CHARGE;
+                entity->stage = 0;
+            }
+            if ((u8)(--entity->timer) == 0xFF)
+            {
+                if ((RandomNumberGenerator() & 1) == 0)
                 {
-                    entity->subState=BAEL_ACTIVE_TURN;
-                    entity->stage=0;
+                    entity->subState = BAEL_ACTIVE_PATROL;
+                    entity->stage = 0;
+                    entity->timer = 0;
+                    if (part->flipX)
+                        entity->ext.wheel.speed = AbsI(entity->ext.wheel.speed);
+                    else
+                        entity->ext.wheel.speed = -AbsI(entity->ext.wheel.speed);
                 }
+                else
+                    entity->stage = BAEL_ACTIVE_HOVER_START;
             }
             break;
         }
-        case BAEL_ACTIVE_OBSTACLE_JUMP:
-            switch(entity->stage)
-            {
-                case 0:
-                {
-                    s32 speed;
-                    entity->timer=0xFF;
-                    entity->stage++;
-                    speed=0x6000/((RandomNumberGenerator() & 3)+1);
-                    entity->velX.whole=speed;
-                    entity->velY.whole=-Q16(1);
-                    entity->accelY.whole=(-entity->velY.whole*2)/(s32)entity->timer;
-                    entity->ext.wheel.speed=0x8000;
-                    if (!part->flipX)
-                    {
-                        entity->ext.wheel.speed=-entity->ext.wheel.speed;
-                        if (!part->flipX)
-                            entity->velX.whole=-ABS(speed);
-                    }
-                }
-                case 1:
-                {
-                    entity->posX.whole+=entity->velX.whole;
-                    entity->posY.whole+=entity->velY.whole;
-                    entity->velY.whole+=entity->accelY.whole;
-                    if (entity->velY.whole>0)
-                    {
-                        s32 adjust=Collision_GetPushUpWide(ToRoomX((s16)entity->posX.part16.integer),ToRoomY((s16)entity->posY.part16.integer)+26);
-                        entity->posY.part16.integer+=adjust;
-                        if (adjust)
-                            entity->timer=0;
-                    }
-                    Bael_MoveAndRotate(entity,1);
-                    if ((u8)(--entity->timer)==0xFF)
-                    {
-                        entity->subState=BAEL_ACTIVE_PATROL;
-                        entity->stage=0;
-                    }
-                    if (Entity_IsOffsetOutsideRoom(entity,0,32))
-                        entity->stage=0;
-                    break;
-                }
-            }
-            break;
-        case BAEL_ACTIVE_CHARGE:
-            Bael_UpdateCharge(entity);
-            break;
-        case BAEL_ACTIVE_TURN:
-            switch(entity->stage)
-            {
-                case 0:
-                    entity->timer=RandomNumberGenerator() % 32 + 32;
-                    entity->stage++;
-                case 1:
-                    part->flipX=1-part->flipX;
-                    entity->stage++;
-                case 2:
-                {
-                    if (Target_IsNearEntity(entity,96,48))
-                    {
-                        entity->subState=BAEL_ACTIVE_CHARGE;
-                        entity->stage=0;
-                    }
-                    if ((u8)(--entity->timer)==0xFF)
-                    {
-                        if ((RandomNumberGenerator() & 1)==0)
-                        {
-                            entity->subState=BAEL_ACTIVE_PATROL;
-                            entity->stage=0;
-                            entity->timer=0;
-                            if (part->flipX)
-                                entity->ext.wheel.speed=AbsI(entity->ext.wheel.speed);
-                            else
-                                entity->ext.wheel.speed=-AbsI(entity->ext.wheel.speed);
-                        }
-                        else
-                            entity->stage=0;
-                    }
-                    break;
-                }
-            }
-            break;
+        }
+        break;
     }
 }
 
@@ -336,107 +354,115 @@ void Bael_UpdateCharge(struct EwramData_EntityData *entity)
 
     switch (work)
     {
-        case 0:
-            if (Entity_GetTargetDistanceX(entity) > 0)
-                entity->ext.wheel.direction = work;
-            else
-                entity->ext.wheel.direction = 1;
-            entity->timer = 80;
-            entity->stage++;
-        case 1:
-        {
-            u32 timer;
-            s32 oldX = entity->posX.whole;
+    case 0:
+        if (Entity_GetTargetDistanceX(entity) > 0)
+            entity->ext.wheel.direction = work;
+        else
+            entity->ext.wheel.direction = 1;
+        entity->timer = 80;
+        entity->stage++;
+    case 1:
+    {
+        u32 timer;
+        s32 oldX = entity->posX.whole;
 
-            Entity_Walk(entity, entity->ext.wheel.speed, sBaelWalkProfile, 6);
-            Bael_RestoreXAtProbe(entity, oldX);
-            if (entity->ext.wheel.direction)
-            {
-                entity->ext.wheel.speed += 0x1998;
-                if (entity->ext.wheel.speed > 0x20000)
-                {
-                    entity->ext.wheel.speed = 0x20000;
-                    entity->timer = 0;
-                }
-                if (entity->ext.wheel.speed > 0)
-                    part->flipX = 1;
-                if (entity->timer > 50)
-                    entity->ext.wheel.angle += 0x400;
-                else
-                    entity->ext.wheel.angle += 0x800;
-            }
-            else
-            {
-                entity->ext.wheel.speed -= 0x1998;
-                if (entity->ext.wheel.speed < -0x20000)
-                {
-                    entity->ext.wheel.speed = -0x20000;
-                    entity->timer = 0;
-                }
-                if (entity->ext.wheel.speed < 0)
-                    part->flipX = 0;
-                if (entity->timer > 50)
-                    entity->ext.wheel.angle -= 0x400;
-                else
-                    entity->ext.wheel.angle -= 0x800;
-            }
-            ObjAffine_Set(entity->ext.wheel.angle,0x10000,0x10000,0,0,entity->affineIndex);
-            timer = entity->timer;
-            if ((u8)(timer % 3) == 0 && timer > 50)
-            {
-                s16 *x;
-                s32 initialX;
-                if ((u8)(timer % 9) == 0)
-                    PlaySong(0x84);
-                x = (s16 *)&entity->posX.part16.integer;
-                initialX = *x;
-                Bael_SpawnChargeEffectWide(initialX,(s16)(entity->posY.part16.integer+24),0,entity->ext.wheel.direction==0);
-                Bael_SpawnChargeEffectWide(*x,(s16)(entity->posY.part16.integer+24),1,entity->ext.wheel.direction==0);
-            }
-            if (--entity->timer == 0xFF)
-            {
-                if (entity->ext.wheel.direction)
-                    entity->ext.wheel.direction = 1;
-                else
-                    entity->ext.wheel.direction = 0;
-                Bael_SetStage(entity, entity->stage + 1);
-                entity->timer = 32;
-                if ((u32)(s8)part->ext.bael.chargeCount >= (u32)RandomNumberGenerator() % 5 + 1)
-                {
-                    entity->subState = BAEL_ACTIVE_PATROL;
-                    entity->stage = 0;
-                    entity->accelX.whole = 0;
-                    entity->velX.whole = 0;
-                    entity->accelY.whole = 0;
-                    entity->velY.whole = 0;
-                    entity->ext.wheel.speed = entity->ext.wheel.speed / 2;
-                    part->ext.bael.chargeCount = 0;
-                    entity->timer = 0;
-                }
-            }
-            break;
-        }
-        case 2:
+        Entity_Walk(entity, entity->ext.wheel.speed, sBaelWalkProfile, 6);
+        Bael_RestoreXAtProbe(entity, oldX);
+        if (entity->ext.wheel.direction)
         {
-            s32 collision;
-            work = entity->posX.whole;
-            collision = Entity_Walk(entity,entity->ext.wheel.speed,sBaelWalkProfile,6);
-            Bael_RestoreXAtProbe(entity,work);
-            if (collision & 0x40)
-                entity->ext.wheel.speed = Bael_OffsetBySign(entity->ext.wheel.speed,-0x666);
-            else if (collision & 0x20)
-                entity->ext.wheel.speed = Bael_OffsetBySign(entity->ext.wheel.speed,0x666);
-            entity->ext.wheel.angle += entity->ext.wheel.speed / 64;
-            ObjAffine_Set(entity->ext.wheel.angle,0x10000,0x10000,0,(work = 0),entity->affineIndex);
-            if (--entity->timer == 0xFF)
+            entity->ext.wheel.speed += 0x1998;
+            if (entity->ext.wheel.speed > 0x20000)
             {
-                entity->stage = work;
-                part->ext.bael.chargeCount++;
+                entity->ext.wheel.speed = 0x20000;
+                entity->timer = 0;
             }
-            break;
+            if (entity->ext.wheel.speed > 0)
+                part->flipX = 1;
+            if (entity->timer > 50)
+                entity->ext.wheel.angle += 0x400;
+            else
+                entity->ext.wheel.angle += 0x800;
         }
+        else
+        {
+            entity->ext.wheel.speed -= 0x1998;
+            if (entity->ext.wheel.speed < -0x20000)
+            {
+                entity->ext.wheel.speed = -0x20000;
+                entity->timer = 0;
+            }
+            if (entity->ext.wheel.speed < 0)
+                part->flipX = 0;
+            if (entity->timer > 50)
+                entity->ext.wheel.angle -= 0x400;
+            else
+                entity->ext.wheel.angle -= 0x800;
+        }
+        ObjAffine_Set(entity->ext.wheel.angle, 0x10000, 0x10000, 0, 0, entity->affineIndex);
+        timer = entity->timer;
+        if ((u8)(timer % 3) == 0 && timer > 50)
+        {
+            s16 *x;
+            s32 initialX;
+            if ((u8)(timer % 9) == 0)
+                PlaySong(0x84);
+            x = (s16 *)&entity->posX.part16.integer;
+            initialX = *x;
+            Bael_SpawnChargeEffectWide(initialX, (s16)(entity->posY.part16.integer + 24), 0, entity->ext.wheel.direction == 0);
+            Bael_SpawnChargeEffectWide(*x, (s16)(entity->posY.part16.integer + 24), 1, entity->ext.wheel.direction == 0);
+        }
+        if (--entity->timer == 0xFF)
+        {
+            if (entity->ext.wheel.direction)
+                entity->ext.wheel.direction = 1;
+            else
+                entity->ext.wheel.direction = 0;
+            Bael_SetStage(entity, entity->stage + 1);
+            entity->timer = 32;
+            if ((u32)(s8)part->ext.bael.chargeCount >= (u32)RandomNumberGenerator() % 5 + 1)
+            {
+                entity->subState = BAEL_ACTIVE_PATROL;
+                entity->stage = 0;
+                entity->accelX.whole = 0;
+                entity->velX.whole = 0;
+                entity->accelY.whole = 0;
+                entity->velY.whole = 0;
+                entity->ext.wheel.speed = entity->ext.wheel.speed / 2;
+                part->ext.bael.chargeCount = 0;
+                entity->timer = 0;
+            }
+        }
+        break;
+    }
+    case 2:
+    {
+        s32 collision;
+        work = entity->posX.whole;
+        collision = Entity_Walk(entity, entity->ext.wheel.speed, sBaelWalkProfile, 6);
+        Bael_RestoreXAtProbe(entity, work);
+        if (collision & 0x40)
+            entity->ext.wheel.speed = Bael_OffsetBySign(entity->ext.wheel.speed, -0x666);
+        else if (collision & 0x20)
+            entity->ext.wheel.speed = Bael_OffsetBySign(entity->ext.wheel.speed, 0x666);
+        entity->ext.wheel.angle += entity->ext.wheel.speed / 64;
+        ObjAffine_Set(entity->ext.wheel.angle, 0x10000, 0x10000, 0, (work = 0), entity->affineIndex);
+        if (--entity->timer == 0xFF)
+        {
+            entity->stage = work;
+            part->ext.bael.chargeCount++;
+        }
+        break;
+    }
     }
 }
+
+/* Steps of Bael_UpdateDeath. */
+enum {
+    BAEL_DEATH_START = 0,
+    BAEL_DEATH_PART_BURN = 1,
+    BAEL_DEATH_BURN = 2,
+    BAEL_DEATH_BURST = 3,
+};
 
 /**
  * @brief Shake the linked head, slow rotation, emit effects, delete the head,
@@ -449,88 +475,88 @@ void Bael_UpdateDeath(struct EwramData_EntityData *entity)
     s32 oldY = entity->posY.whole;
     switch (entity->subState)
     {
-        case 0:
-            entity->hit.flags |= HIT_NO_ATTACK;
-            PlaySong(SE_ENEMY_DEATH);
-            part->drawSkip = 1;
-            part->palette = part->basePalette;
-            part->state++;
-            entity->timer = 0x60;
-            entity->palette = entity->basePalette;
-            entity->subState++;
-            if (entity->ext.wheel.speed >= 0)
-                entity->ext.wheel.speed = 0x20000;
-            else
-                entity->ext.wheel.speed = -0x20000;
-        case 1:
-            if ((u8)((u32)entity->timer % 7) == 0)
-                Effect_SpawnRandom(part->posX.whole,part->posY.whole,0x100000,0x100000,part->spriteLayer-1);
-            if ((u8)((u32)entity->timer % 3) == 0)
-            {
-                part->ext.wheelDeath.shake[0] = 1;
-                part->ext.wheelDeath.shake[1] = 1;
-                part->posX.part16.integer += 1;
-                part->posY.part16.integer += part->ext.wheelDeath.shake[1];
-            }
-            else
-            {
-                part->posX.part16.integer -= part->ext.wheelDeath.shake[0];
-                part->posY.part16.integer -= part->ext.wheelDeath.shake[1];
-                if (part->ext.wheelDeath.shake[0] != 0)
-                    part->ext.wheelDeath.shake[0] = 0;
-                if (part->ext.wheelDeath.shake[1] != 0)
-                    part->ext.wheelDeath.shake[1] = 0;
-            }
-            if (entity->ext.wheel.speed >= 0)
-            {
-                entity->ext.wheel.speed -= 0x1C0;
-                if (entity->ext.wheel.speed <= 0x6FFF)
-                    entity->ext.wheel.speed = 0x7000;
-            }
-            else
-            {
-                entity->ext.wheel.speed += 0x1C0;
-                if (entity->ext.wheel.speed > -0x7000)
-                    entity->ext.wheel.speed = -0x7000;
-            }
-            entity->ext.wheel.angle += entity->ext.wheel.speed / 64;
-            ObjAffine_Set(entity->ext.wheel.angle,0x10000,0x10000,0,0,entity->affineIndex);
-            Entity_Walk(entity,0,sBaelWalkProfile,2);
-            part->posX.whole += entity->posX.whole-oldX;
-            part->posY.whole += entity->posY.whole-oldY;
-            if (--entity->timer == 0xFF)
-            {
-                part->deleteRequested = 1;
-                entity->timer = 0x80;
-                entity->subState++;
-                entity->drawSkip = 1;
-            }
-            break;
-        case 2:
-            if (((u32)entity->timer % 2) == 0)
-            {
-                u32 timer;
-                Effect_SpawnRandom(oldX,oldY,0x200000,0x200000,entity->spriteLayer-1);
-                timer = entity->timer;
-                if ((u8)(timer % 20) == 0 && timer > 28)
-                    PlaySong(SE_ENEMY_DEATH);
-            }
-            Bael_MoveAndRotate(entity,1);
-            if (--entity->timer == 0xFF)
-                entity->subState++;
-            break;
-        case 3:
+    case BAEL_DEATH_START:
+        entity->hit.flags |= HIT_NO_ATTACK;
+        PlaySong(SE_ENEMY_DEATH);
+        part->drawSkip = 1;
+        part->palette = part->basePalette;
+        part->state++;
+        entity->timer = 0x60;
+        entity->palette = entity->basePalette;
+        entity->subState++;
+        if (entity->ext.wheel.speed >= 0)
+            entity->ext.wheel.speed = 0x20000;
+        else
+            entity->ext.wheel.speed = -0x20000;
+    case BAEL_DEATH_PART_BURN:
+        if ((u8)((u32)entity->timer % 7) == 0)
+            Effect_SpawnRandom(part->posX.whole, part->posY.whole, 0x100000, 0x100000, part->spriteLayer - 1);
+        if ((u8)((u32)entity->timer % 3) == 0)
         {
-            s16 positions[8][2];
-            s32 i;
-            memcpy(positions,sBaelPositions,sizeof(positions));
-            for (i=0; i<8; i++)
-                Effect_SpawnAt(entity->posX.whole + (positions[i][0]<<16),entity->posY.whole + (positions[i][1]<<16) + 0x40000,entity->spriteLayer-1);
-            PlaySong(SE_ENEMY_DEATH);
-            ObjAffine_Free(entity->affineIndex);
-            entity->deleteRequested = 1;
-            break;
+            part->ext.wheelDeath.shake[0] = 1;
+            part->ext.wheelDeath.shake[1] = 1;
+            part->posX.part16.integer += 1;
+            part->posY.part16.integer += part->ext.wheelDeath.shake[1];
         }
+        else
+        {
+            part->posX.part16.integer -= part->ext.wheelDeath.shake[0];
+            part->posY.part16.integer -= part->ext.wheelDeath.shake[1];
+            if (part->ext.wheelDeath.shake[0] != 0)
+                part->ext.wheelDeath.shake[0] = 0;
+            if (part->ext.wheelDeath.shake[1] != 0)
+                part->ext.wheelDeath.shake[1] = 0;
+        }
+        if (entity->ext.wheel.speed >= 0)
+        {
+            entity->ext.wheel.speed -= 0x1C0;
+            if (entity->ext.wheel.speed <= 0x6FFF)
+                entity->ext.wheel.speed = 0x7000;
+        }
+        else
+        {
+            entity->ext.wheel.speed += 0x1C0;
+            if (entity->ext.wheel.speed > -0x7000)
+                entity->ext.wheel.speed = -0x7000;
+        }
+        entity->ext.wheel.angle += entity->ext.wheel.speed / 64;
+        ObjAffine_Set(entity->ext.wheel.angle, 0x10000, 0x10000, 0, 0, entity->affineIndex);
+        Entity_Walk(entity, 0, sBaelWalkProfile, 2);
+        part->posX.whole += entity->posX.whole - oldX;
+        part->posY.whole += entity->posY.whole - oldY;
+        if (--entity->timer == 0xFF)
+        {
+            part->deleteRequested = 1;
+            entity->timer = 0x80;
+            entity->subState++;
+            entity->drawSkip = 1;
+        }
+        break;
+    case BAEL_DEATH_BURN:
+        if (((u32)entity->timer % 2) == 0)
+        {
+            u32 timer;
+            Effect_SpawnRandom(oldX, oldY, 0x200000, 0x200000, entity->spriteLayer - 1);
+            timer = entity->timer;
+            if ((u8)(timer % 20) == 0 && timer > 28)
+                PlaySong(SE_ENEMY_DEATH);
+        }
+        Bael_MoveAndRotate(entity, 1);
+        if (--entity->timer == 0xFF)
+            entity->subState++;
+        break;
+    case BAEL_DEATH_BURST:
+    {
+        s16 positions[8][2];
+        s32 i;
+        memcpy(positions, sBaelPositions, sizeof(positions));
+        for (i = 0; i < 8; i++)
+            Effect_SpawnAt(entity->posX.whole + (positions[i][0] << 16), entity->posY.whole + (positions[i][1] << 16) + 0x40000, entity->spriteLayer - 1);
+        PlaySong(SE_ENEMY_DEATH);
+        ObjAffine_Free(entity->affineIndex);
+        entity->deleteRequested = 1;
+        break;
+    }
     }
 }
 
@@ -543,26 +569,26 @@ void BaelChargeEffect_Update(struct EwramData_EntityData *entity)
 {
     switch (entity->state)
     {
-        case OBJ_STATE_INIT:
-        {
-            s32 gfx = ObjGfx_Find(sBaelBuerGfx);
+    case OBJ_STATE_INIT:
+    {
+        s32 gfx = ObjGfx_Find(sBaelBuerGfx);
 
-            if (gfx < 0)
-            {
-                EntityDelete(entity);
-                return;
-            }
-            entity->basePalette = 6;
-            Sprite_Attach(entity, sBaelBuerSpriteSheet, gfx, 6);
-            entity->drawFunc = Sprite_DrawEntity;
-            Anim_StartIndexed(entity, entity->ext.wheel.effectAnim, 0, 0);
-            entity->spriteLayer = 0x11;
-            entity->scrollWithBg = 1;
-            entity->state++;
+        if (gfx < 0)
+        {
+            EntityDelete(entity);
+            return;
         }
-        case OBJ_STATE_ACTIVE:
-            EntityAccelerateAndMove(entity, 0x80000);
-            break;
+        entity->basePalette = 6;
+        Sprite_Attach(entity, sBaelBuerSpriteSheet, gfx, 6);
+        entity->drawFunc = Sprite_DrawEntity;
+        Anim_StartIndexed(entity, entity->ext.wheel.effectAnim, 0, 0);
+        entity->spriteLayer = 0x11;
+        entity->scrollWithBg = 1;
+        entity->state++;
+    }
+    case OBJ_STATE_ACTIVE:
+        EntityAccelerateAndMove(entity, 0x80000);
+        break;
     }
     if (Anim_Update(entity) == 3)
         entity->deleteRequested = 1;
@@ -572,7 +598,7 @@ void BaelChargeEffect_Update(struct EwramData_EntityData *entity)
  * @brief Walk, adjust signed speed from contacts, handle blocking probes,
  * rotate and update the linked head facing.
  */
-void Bael_MoveAndRotate(struct EwramData_EntityData *entity,s32 mode)
+void Bael_MoveAndRotate(struct EwramData_EntityData *entity, s32 mode)
 {
     struct EwramData_EntityData *part = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     s32 oldX = entity->posX.whole;
@@ -583,11 +609,11 @@ void Bael_MoveAndRotate(struct EwramData_EntityData *entity,s32 mode)
     s32 adjusted;
     if (mode == 0)
         options = 6;
-    collision = Entity_Walk(entity,entity->ext.wheel.speed,sBaelWalkProfile,options);
+    collision = Entity_Walk(entity, entity->ext.wheel.speed, sBaelWalkProfile, options);
     sample = 24;
     if (entity->ext.wheel.speed < 0)
         sample = -24;
-    if (Entity_IsOffsetOutsideRoom(entity,sample,0))
+    if (Entity_IsOffsetOutsideRoom(entity, sample, 0))
         entity->posX.whole = oldX;
 
     if (collision & 0x40)
@@ -627,14 +653,14 @@ void Bael_MoveAndRotate(struct EwramData_EntityData *entity,s32 mode)
     entity->ext.wheel.angle += entity->ext.wheel.speed / 64;
     if (collision & 3)
     {
-        if (Collision_GetPushUpWide(ToRoomX((s16)entity->posX.part16.integer),ToRoomY((s16)entity->posY.part16.integer)+24))
+        if (Collision_GetPushUpWide(ToRoomX((s16)entity->posX.part16.integer), ToRoomY((s16)entity->posY.part16.integer) + 24))
             entity->ext.wheel.speed = -entity->ext.wheel.speed / 2;
         else
             entity->ext.wheel.speed = 0;
     }
     else if (mode == 0 && !(collision & 8))
         entity->ext.wheel.speed = -entity->ext.wheel.speed / 2;
-    ObjAffine_Set(entity->ext.wheel.angle,0x10000,0x10000,0,0,entity->affineIndex);
+    ObjAffine_Set(entity->ext.wheel.angle, 0x10000, 0x10000, 0, 0, entity->affineIndex);
     if (entity->ext.wheel.speed >= 0)
         part->flipX = 1;
     else
@@ -658,16 +684,22 @@ void EnemyBaelUpdate(struct EwramData_EntityData *entity)
     Player_TrackEntity(entity);
     if (Enemy_IsStunned(entity))
     {
-        Hit_CheckWithPlayer(&result,entity);
+        Hit_CheckWithPlayer(&result, entity);
         return;
     }
     switch (entity->state)
     {
-        case BAEL_STATE_ENTRY: Bael_UpdateEntry(entity); break;
-        case BAEL_STATE_ACTIVE: Bael_UpdateActive(entity); break;
-        case BAEL_STATE_DEATH: Bael_UpdateDeath(entity); break;
+    case BAEL_STATE_ENTRY:
+        Bael_UpdateEntry(entity);
+        break;
+    case BAEL_STATE_ACTIVE:
+        Bael_UpdateActive(entity);
+        break;
+    case BAEL_STATE_DEATH:
+        Bael_UpdateDeath(entity);
+        break;
     }
-    Hit_CheckWithPlayer(&result,entity);
+    Hit_CheckWithPlayer(&result, entity);
 }
 
 /**
@@ -713,14 +745,14 @@ void Bael_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case 0:
-            entity->posY.part16.integer -= 0x20;
-            entity->animFrame = 0;
-            entity->subState++;
-        case 1:
-            entity->ext.wheel.angle += 0x100;
-            ObjAffine_Set(entity->ext.wheel.angle, 0x10000, 0x10000, 0, 0, entity->affineIndex);
-            break;
+    case STEP_START:
+        entity->posY.part16.integer -= 0x20;
+        entity->animFrame = 0;
+        entity->subState++;
+    case STEP_RUN:
+        entity->ext.wheel.angle += 0x100;
+        ObjAffine_Set(entity->ext.wheel.angle, 0x10000, 0x10000, 0, 0, entity->affineIndex);
+        break;
     }
 }
 

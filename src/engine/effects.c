@@ -399,7 +399,11 @@ void SoulAcquisition_DrawAndWait(struct EwramData_EntityData *entity)
     }
 }
 
-struct TrailSample { s16 x, y; u8 frame, flip; u8 pad[2]; };
+struct TrailSample {
+    s16 x, y;
+    u8 frame, flip;
+    u8 pad[2];
+};
 
 /**
  * @brief Record owner position, frame and facing in 24 history entries and
@@ -480,8 +484,7 @@ void Afterimage_Update(struct EwramData_EntityData *entity)
 
 /* The canonical field now supplies the halfword mode; the animation pin remains. */
 
-struct AfterimageFrame
-{
+struct AfterimageFrame {
     s16 x;
     s16 y;
     u8 frame;
@@ -566,7 +569,8 @@ void Effect_SpawnParticleTemplateList(s16 x, s16 y, s32 index)
     {
         s32 graphics;
         struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateDelayedParticle);
-        if (entity == NULL) return;
+        if (entity == NULL)
+            return;
         graphics = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(entity, sCommonObjectSpriteSheet, graphics, info->palette);
         Anim_StartIndexed(entity, info->animation, 0, 0);
@@ -592,8 +596,10 @@ struct EwramData_EntityData *Effect_CreateFromTable(s32 x, s32 y, s32 ax, s32 ay
 {
     struct EwramData_EntityData *entity;
     const struct ParticleAnimEntry *info = &sParticleAnimEntries[index];
-    if (info->anim == NULL) entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateTimedDoubleParticle);
-    else entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateTableAnimation);
+    if (info->anim == NULL)
+        entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateTimedDoubleParticle);
+    else
+        entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateTableAnimation);
     if (entity != NULL)
     {
         entity->spriteLayer = 12;
@@ -668,7 +674,8 @@ void Effect_UpdateSharedAnimation(struct EwramData_EntityData *entity)
     entity->velX.whole += entity->accelX.whole;
     entity->posY.whole += entity->velY.whole;
     entity->velY.whole += entity->accelY.whole;
-    if (Anim_Update(entity) == 3) entity->deleteRequested = 1;
+    if (Anim_Update(entity) == 3)
+        entity->deleteRequested = 1;
 }
 
 /**
@@ -793,22 +800,22 @@ void PickupSource_Update(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-        case PICKUP_SOURCE_STATE_INTACT:
-            entity->hidden = 0;
-            if (Pickup_TrySpawnOnHit(entity, 0, entity->enemyId, entity->spawnParam1) != 0)
-            {
-                PlaySong(SE_ITEM_DROP);
-                entity->hidden = 1;
-                entity->timer = 0x28;
-                entity->state++;
-            }
-            break;
-        case PICKUP_SOURCE_STATE_BROKEN:
-            if (entity->timer > 0x1E && (entity->timer & 3) == 0)
-                Effect_SpawnRandom(entity->posX.whole, entity->posY.whole, 0x80000, 0x80000, entity->spriteLayer - 1);
-            if (--entity->timer == 0xFF)
-                entity->deleteRequested = 1;
-            break;
+    case PICKUP_SOURCE_STATE_INTACT:
+        entity->hidden = 0;
+        if (Pickup_TrySpawnOnHit(entity, 0, entity->enemyId, entity->spawnParam1) != 0)
+        {
+            PlaySong(SE_ITEM_DROP);
+            entity->hidden = 1;
+            entity->timer = 0x28;
+            entity->state++;
+        }
+        break;
+    case PICKUP_SOURCE_STATE_BROKEN:
+        if (entity->timer > 0x1E && (entity->timer & 3) == 0)
+            Effect_SpawnRandom(entity->posX.whole, entity->posY.whole, 0x80000, 0x80000, entity->spriteLayer - 1);
+        if (--entity->timer == 0xFF)
+            entity->deleteRequested = 1;
+        break;
     }
 }
 
@@ -834,18 +841,18 @@ s32 Pickup_TrySpawnOnHit(struct EwramData_EntityData *entity, s32 offsetY, u8 ki
         }
         switch (kind)
         {
-            case 0:
-                if (gEwramData->playerStatus.currentMP != gEwramData->playerStatus.maxMP || gEwramData->playerStatus.currentCharacter != 0)
-                    Pickup_CreateMana(x, y, amount, 0);
-                else
-                    Pickup_CreateGold(x, y, (RandomNumberGenerator() & 1) + amount);
-                break;
-            case 1:
-                Pickup_CreateGold(x, y, amount);
-                break;
-            case 2:
-                Pickup_CreateItem(x, y, 2, amount, 0);
-                break;
+        case 0:
+            if (gEwramData->playerStatus.currentMP != gEwramData->playerStatus.maxMP || gEwramData->playerStatus.currentCharacter != 0)
+                Pickup_CreateMana(x, y, amount, 0);
+            else
+                Pickup_CreateGold(x, y, (RandomNumberGenerator() & 1) + amount);
+            break;
+        case 1:
+            Pickup_CreateGold(x, y, amount);
+            break;
+        case 2:
+            Pickup_CreateItem(x, y, 2, amount, 0);
+            break;
         }
         return 1;
     }

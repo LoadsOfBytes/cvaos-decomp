@@ -48,12 +48,17 @@ void EnemyEctoplasmUpdate(struct EwramData_EntityData *entity)
     struct HitResult result;
     if (entity->state != ECTOPLASM_STATE_DEATH)
     {
-        if (EntityIsOutsideScreen(entity, 4)) return;
-        if (Entity_IsNearScreen(entity)) Player_TrackEntity(entity);
+        if (EntityIsOutsideScreen(entity, 4))
+            return;
+        if (Entity_IsNearScreen(entity))
+            Player_TrackEntity(entity);
     }
-    if (EntityIsOutsideScreen(entity, 4)) entity->hidden = 1;
-    else entity->hidden = 0;
-    if (entity->state != ECTOPLASM_STATE_DEATH) Enemy_UpdateHitFlash(entity);
+    if (EntityIsOutsideScreen(entity, 4))
+        entity->hidden = 1;
+    else
+        entity->hidden = 0;
+    if (entity->state != ECTOPLASM_STATE_DEATH)
+        Enemy_UpdateHitFlash(entity);
     if (Entity_IsTimeStopped(entity) && entity->state != ECTOPLASM_STATE_DEATH)
     {
         Hit_CheckWithPlayer(&result, entity);
@@ -61,9 +66,17 @@ void EnemyEctoplasmUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case ECTOPLASM_STATE_FLOAT: Ectoplasm_UpdateFloat(entity); break;
-    case ECTOPLASM_STATE_DEATH: EntityAccelerateAndMove(entity, 0x40000); Enemy_UpdateFragmentDeath(entity); break;
-    case ECTOPLASM_STATE_PREVIEW: Ectoplasm_UpdatePreview(entity); Anim_Update(entity); return;
+    case ECTOPLASM_STATE_FLOAT:
+        Ectoplasm_UpdateFloat(entity);
+        break;
+    case ECTOPLASM_STATE_DEATH:
+        EntityAccelerateAndMove(entity, 0x40000);
+        Enemy_UpdateFragmentDeath(entity);
+        break;
+    case ECTOPLASM_STATE_PREVIEW:
+        Ectoplasm_UpdatePreview(entity);
+        Anim_Update(entity);
+        return;
     }
     Entity_AnimateWithBoxes(entity);
     Enemy_CheckHitPlayer(entity);
@@ -90,7 +103,8 @@ void EnemyEctoplasmCreate(struct EwramData_EntityData *entity)
     entity->spriteLayer = 3;
     if (Anim_GetMaxBoxCount(entity) > 1)
         Hit_EnableContact(entity, 8, Ectoplasm_DamagePlayerOnContact, Ectoplasm_OnHit);
-    else Hit_Enable(entity, 8, Ectoplasm_DamagePlayerOnContact, Ectoplasm_OnHit);
+    else
+        Hit_Enable(entity, 8, Ectoplasm_DamagePlayerOnContact, Ectoplasm_OnHit);
     Entity_UpdateBoxes(entity);
     entity->state = ECTOPLASM_STATE_FLOAT;
     entity->ext.ectoplasm.pointX = entity->posX.whole + background->xPos.whole;
@@ -125,7 +139,10 @@ void Ectoplasm_UpdateFloat(struct EwramData_EntityData *entity)
     switch (state)
     {
     case ECTOPLASM_FLOAT_BOB:
-        { s32 bx_ = bg->xPos.whole; entity->posX.whole = entity->ext.ectoplasm.pointX - bx_; }
+    {
+        s32 bx_ = bg->xPos.whole;
+        entity->posX.whole = entity->ext.ectoplasm.pointX - bx_;
+    }
         dy = entity->ext.ectoplasm.pointY - (entity->posY.whole + bg->yPos.whole);
         entity->posY.whole += dy + Cos(entity->ext.ectoplasm.bobPhase) * 3;
         entity->ext.ectoplasm.bobPhase += 0x200;

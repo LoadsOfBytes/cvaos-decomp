@@ -113,11 +113,13 @@ void Valkyrie_UpdateApproach(struct EwramData_EntityData *entity)
         else
         {
             difference = Target_GetX(entity) - entity->posX.whole;
-            if (difference < 0) difference = -difference;
+            if (difference < 0)
+                difference = -difference;
             if (difference <= 0x3BFFFF && entity->posY.whole < Target_GetY(entity) - 0x200000)
             {
                 difference = Target_GetY(entity) - entity->posY.whole;
-                if (difference < 0) difference = -difference;
+                if (difference < 0)
+                    difference = -difference;
                 if (difference <= 0x3BFFFF)
                 {
                     entity->state = VALKYRIE_STATE_ATTACK;
@@ -155,18 +157,22 @@ void Valkyrie_UpdateAttack(struct EwramData_EntityData *entity)
                 entity->animTimer = 0x64;
                 entity->subState++;
             }
-            else entity->animTimer = 0;
+            else
+                entity->animTimer = 0;
         }
         break;
     case VALKYRIE_ATTACK_AIM:
         EntityDampVelocityX(entity, 6);
         EntityDampVelocityY(entity, 6);
         EntityAccelerateAndMove(entity, 0x30000);
-        if (entity->animStep <= 2) break;
+        if (entity->animStep <= 2)
+            break;
         entity->subState++;
         PlaySong(SE_DASH);
-        if (entity->flipX) entity->velX.whole = Q16(3);
-        else entity->velX.whole = -Q16(3);
+        if (entity->flipX)
+            entity->velX.whole = Q16(3);
+        else
+            entity->velX.whole = -Q16(3);
         entity->velY.whole = Q16(2.5);
         entity->accelX.whole = 0;
         entity->accelY.whole = 0;
@@ -226,14 +232,16 @@ void Valkyrie_UpdateRecoil(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-    case 0:
+    case STEP_START:
         entity->flipX = Entity_IsTargetRight(entity) ^ 1;
-        if (entity->flipX) entity->velX.whole = Q16(3);
-        else entity->velX.whole = -Q16(3);
+        if (entity->flipX)
+            entity->velX.whole = Q16(3);
+        else
+            entity->velX.whole = -Q16(3);
         entity->velY.whole = -Q16(3);
         entity->subState++;
         break;
-    case 1:
+    case STEP_RUN:
         EntityDampVelocityX(entity, 0xC);
         EntityDampVelocityY(entity, 0xC);
         EntityMove(entity);
@@ -254,7 +262,8 @@ u8 Valkyrie_LoadGraphics(struct EwramData_EntityData *entity)
     u16 x;
     s32 y;
     s32 room;
-    if (graphics < 0) return 0;
+    if (graphics < 0)
+        return 0;
     if (entity->enemyId == ENEMY_ID_VALKYRIE)
         entity->basePalette = ObjPalette_FindOrLoadVariant(sValkyriePalette, 0);
     else
@@ -294,7 +303,7 @@ void Valkyrie_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entity
         entity->accelY.whole = 0x1000;
     }
     else if (entity->enemyId == ENEMY_ID_VALKYRIE
-             && (hit->type == 3 || hit->type == 4) && entity->state == VALKYRIE_STATE_ATTACK)
+        && (hit->type == 3 || hit->type == 4) && entity->state == VALKYRIE_STATE_ATTACK)
     {
         Anim_StartIndexed(entity, 0, 0, 1);
         entity->state = VALKYRIE_STATE_RECOIL;
@@ -334,14 +343,20 @@ void EnemyValkyrieUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case VALKYRIE_STATE_APPROACH: Valkyrie_UpdateApproach(entity); break;
-    case VALKYRIE_STATE_ATTACK: Valkyrie_UpdateAttack(entity); break;
+    case VALKYRIE_STATE_APPROACH:
+        Valkyrie_UpdateApproach(entity);
+        break;
+    case VALKYRIE_STATE_ATTACK:
+        Valkyrie_UpdateAttack(entity);
+        break;
     case VALKYRIE_STATE_DEATH:
         EntityDampVelocityX(entity, 0xA);
         EntityAccelerateAndMove(entity, 0x30000);
         Enemy_UpdateFragmentDeath(entity);
         break;
-    case VALKYRIE_STATE_RECOIL: Valkyrie_UpdateRecoil(entity); break;
+    case VALKYRIE_STATE_RECOIL:
+        Valkyrie_UpdateRecoil(entity);
+        break;
     case VALKYRIE_STATE_ANIM_ONLY:
         Anim_Update(entity);
         return;

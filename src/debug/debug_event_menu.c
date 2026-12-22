@@ -30,6 +30,31 @@ const u16 sDebugEventMenuPalette[] = {
     0x7FFF, 0x7C00, 0x7C00, 0x7C00, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000
 };
 
+/* Steps of GameModeDebugEventMenuUpdate. */
+enum {
+    DEBUG_EVENT_MENU_STATE_SELECT_EVENT = 1,
+    DEBUG_EVENT_MENU_STATE_SELECT_SAVE_SLOT = 2,
+    DEBUG_EVENT_MENU_STATE_PROLOGUE = 3,
+    DEBUG_EVENT_MENU_STATE_MEET_GRAHAM = 4,
+    DEBUG_EVENT_MENU_STATE_MEET_YOKO = 5,
+    DEBUG_EVENT_MENU_STATE_MEET_J = 6,
+    DEBUG_EVENT_MENU_STATE_GRAHAM_CLAIMS_DRACULA = 7,
+    DEBUG_EVENT_MENU_STATE_YOKO_PLANS_TRAP = 8,
+    DEBUG_EVENT_MENU_STATE_RESCUE_YOKO = 9,
+    DEBUG_EVENT_MENU_STATE_J_REGAINS_MEMORIES = 10,
+    DEBUG_EVENT_MENU_STATE_GRAHAM_BATTLE = 11,
+    DEBUG_EVENT_MENU_STATE_JULIUS_BATTLE = 12,
+    DEBUG_EVENT_MENU_STATE_CHAOS_BATTLE = 13,
+    DEBUG_EVENT_MENU_STATE_MEET_HAMMER = 14,
+    DEBUG_EVENT_MENU_STATE_YOKO_WOUNDED = 15,
+    DEBUG_EVENT_MENU_STATE_ENDING_BAD = 16,
+    DEBUG_EVENT_MENU_STATE_ENDING_TRUE = 17,
+    DEBUG_EVENT_MENU_STATE_ENDING_JULIUS = 18,
+    DEBUG_EVENT_MENU_STATE_GRAHAM_BATTLE_2 = 19,
+    DEBUG_EVENT_MENU_STATE_ENDING_SEQUENCE = 20,
+    DEBUG_EVENT_MENU_STATE_EXIT = 21,
+};
+
 /**
  * @brief 38A38 | Debug event menu (debug menu entry "4531", "DEBUG MODE --usr04531--"): pick and start an event scene
  * 
@@ -65,104 +90,104 @@ s32 GameModeDebugEventMenuUpdate(void)
     gameMode = GAME_MODE_SAME_MODE;
     if (gEwramData->debugEventMenuState == 0)
     {
-        gEwramData->debugEventMenuState = 1;
+        gEwramData->debugEventMenuState = DEBUG_EVENT_MENU_STATE_SELECT_EVENT;
     }
 
     switch (gEwramData->debugEventMenuState)
     {
-        case 1:
-            gEwramData->debugEventMenuState = DebugEventMenu_UpdateEventMenu();
-            if (gEwramData->debugEventMenuState != 1)
-            {
-                gEwramData->debugEventMenuSubStage = 0;
-            }
-            break;
-
-        case 2:
-            gameMode = DebugEventMenu_SelectSaveSlot();
-            break;
-
-        case 3:
-        case 4:
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-        case 9:
-        case 10:
-        case 11:
-        case 12:
-        case 13:
-        case 14:
-        case 15:
-        case 19:
-            if (gEwramData->debugEventMenuState == 12)
-            {
-                gEwramData->gameState.bossEventFlags |= BOSS_DEFEATED_GRAHAM;
-                GameFlag_Set(FLAG_SOMA_AWAKENED);
-            }
-            else if (gEwramData->debugEventMenuState == 10)
-            {
-                gEwramData->gameState.bossEventFlags |= BOSS_DEFEATED_BALORE;
-            }
-            else if (gEwramData->debugEventMenuState == 19)
-            {
-                GameFlag_Set(FLAG_GRAHAM_BATTLE_STARTED);
-            }
-
-            GameFlag_Set(FLAG_PROLOGUE_DONE);
-            gameMode = DebugEventMenu_RunEventGame();
-            if (gEwramData->debugEventMenuState == 19 && gEwramData->debugEventMenuSubStage == 1)
-            {
-                gEwramData->playerStatus.equippedRedSoul = 0x2C;
-                gEwramData->playerStatus.equippedBlueSoul = 2;
-                gEwramData->playerStatus.equippedYellowSoul = 7;
-            }
-            break;
-
-        case 16:
-            gEwramData->gameState.stateFlags &= ~STATE_ENDING_CHAOS;
-            gEwramData->gameState.stateFlags &= ~STATE_ENDING_JULIUS;
-            gEwramData->gameState.stateFlags |= STATE_ENDING_GRAHAM;
-            gameMode = DebugEventMenu_RunEventGame();
-            break;
-
-        case 17:
-            gEwramData->gameState.stateFlags &= ~STATE_ENDING_GRAHAM;
-            gEwramData->gameState.stateFlags &= ~STATE_ENDING_JULIUS;
-            gEwramData->gameState.stateFlags |= STATE_ENDING_CHAOS;
-            gameMode = DebugEventMenu_RunEventGame();
-            break;
-
-        case 18:
-            gEwramData->gameState.stateFlags &= ~STATE_ENDING_GRAHAM;
-            gEwramData->gameState.stateFlags &= ~STATE_ENDING_CHAOS;
-            gEwramData->gameState.stateFlags |= STATE_ENDING_JULIUS;
-            gameMode = DebugEventMenu_RunEventGame();
-            break;
-
-        case 20:
-            gEwramData->gameState.stateFlags |= STATE_ENDING_SEQUENCE;
-            gameMode = DebugEventMenu_RunEventGame();
-            break;
-
-        case 21:
-            gEwramData->debugEventMenuState = 0;
+    case DEBUG_EVENT_MENU_STATE_SELECT_EVENT:
+        gEwramData->debugEventMenuState = DebugEventMenu_UpdateEventMenu();
+        if (gEwramData->debugEventMenuState != DEBUG_EVENT_MENU_STATE_SELECT_EVENT)
+        {
             gEwramData->debugEventMenuSubStage = 0;
-            gEwramData->debugEventMenuState = 0;
-            gameMode = GAME_MODE_DEBUG;
-            break;
+        }
+        break;
+
+    case DEBUG_EVENT_MENU_STATE_SELECT_SAVE_SLOT:
+        gameMode = DebugEventMenu_SelectSaveSlot();
+        break;
+
+    case DEBUG_EVENT_MENU_STATE_PROLOGUE:
+    case DEBUG_EVENT_MENU_STATE_MEET_GRAHAM:
+    case DEBUG_EVENT_MENU_STATE_MEET_YOKO:
+    case DEBUG_EVENT_MENU_STATE_MEET_J:
+    case DEBUG_EVENT_MENU_STATE_GRAHAM_CLAIMS_DRACULA:
+    case DEBUG_EVENT_MENU_STATE_YOKO_PLANS_TRAP:
+    case DEBUG_EVENT_MENU_STATE_RESCUE_YOKO:
+    case DEBUG_EVENT_MENU_STATE_J_REGAINS_MEMORIES:
+    case DEBUG_EVENT_MENU_STATE_GRAHAM_BATTLE:
+    case DEBUG_EVENT_MENU_STATE_JULIUS_BATTLE:
+    case DEBUG_EVENT_MENU_STATE_CHAOS_BATTLE:
+    case DEBUG_EVENT_MENU_STATE_MEET_HAMMER:
+    case DEBUG_EVENT_MENU_STATE_YOKO_WOUNDED:
+    case DEBUG_EVENT_MENU_STATE_GRAHAM_BATTLE_2:
+        if (gEwramData->debugEventMenuState == DEBUG_EVENT_MENU_STATE_JULIUS_BATTLE)
+        {
+            gEwramData->gameState.bossEventFlags |= BOSS_DEFEATED_GRAHAM;
+            GameFlag_Set(FLAG_SOMA_AWAKENED);
+        }
+        else if (gEwramData->debugEventMenuState == DEBUG_EVENT_MENU_STATE_J_REGAINS_MEMORIES)
+        {
+            gEwramData->gameState.bossEventFlags |= BOSS_DEFEATED_BALORE;
+        }
+        else if (gEwramData->debugEventMenuState == DEBUG_EVENT_MENU_STATE_GRAHAM_BATTLE_2)
+        {
+            GameFlag_Set(FLAG_GRAHAM_BATTLE_STARTED);
+        }
+
+        GameFlag_Set(FLAG_PROLOGUE_DONE);
+        gameMode = DebugEventMenu_RunEventGame();
+        if (gEwramData->debugEventMenuState == DEBUG_EVENT_MENU_STATE_GRAHAM_BATTLE_2 && gEwramData->debugEventMenuSubStage == 1)
+        {
+            gEwramData->playerStatus.equippedRedSoul = 0x2C;
+            gEwramData->playerStatus.equippedBlueSoul = 2;
+            gEwramData->playerStatus.equippedYellowSoul = 7;
+        }
+        break;
+
+    case DEBUG_EVENT_MENU_STATE_ENDING_BAD:
+        gEwramData->gameState.stateFlags &= ~STATE_ENDING_CHAOS;
+        gEwramData->gameState.stateFlags &= ~STATE_ENDING_JULIUS;
+        gEwramData->gameState.stateFlags |= STATE_ENDING_GRAHAM;
+        gameMode = DebugEventMenu_RunEventGame();
+        break;
+
+    case DEBUG_EVENT_MENU_STATE_ENDING_TRUE:
+        gEwramData->gameState.stateFlags &= ~STATE_ENDING_GRAHAM;
+        gEwramData->gameState.stateFlags &= ~STATE_ENDING_JULIUS;
+        gEwramData->gameState.stateFlags |= STATE_ENDING_CHAOS;
+        gameMode = DebugEventMenu_RunEventGame();
+        break;
+
+    case DEBUG_EVENT_MENU_STATE_ENDING_JULIUS:
+        gEwramData->gameState.stateFlags &= ~STATE_ENDING_GRAHAM;
+        gEwramData->gameState.stateFlags &= ~STATE_ENDING_CHAOS;
+        gEwramData->gameState.stateFlags |= STATE_ENDING_JULIUS;
+        gameMode = DebugEventMenu_RunEventGame();
+        break;
+
+    case DEBUG_EVENT_MENU_STATE_ENDING_SEQUENCE:
+        gEwramData->gameState.stateFlags |= STATE_ENDING_SEQUENCE;
+        gameMode = DebugEventMenu_RunEventGame();
+        break;
+
+    case DEBUG_EVENT_MENU_STATE_EXIT:
+        gEwramData->debugEventMenuState = 0;
+        gEwramData->debugEventMenuSubStage = 0;
+        gEwramData->debugEventMenuState = 0;
+        gameMode = GAME_MODE_DEBUG;
+        break;
     }
 
     GameFlag_Set(FLAG_PROLOGUE_DONE);
     if (gEwramData->debugEventMenuSubStage == 1)
     {
-        if (gEwramData->debugEventMenuState >= 3)
+        if (gEwramData->debugEventMenuState >= DEBUG_EVENT_MENU_STATE_PROLOGUE)
         {
             gEwramData->gameState.currentRoomDefinition = subroutine_arg0[gEwramData->debugEventMenuState - 3];
 
             playerStatus = &gEwramData->playerStatus;
-            if (gEwramData->debugEventMenuState == 19)
+            if (gEwramData->debugEventMenuState == DEBUG_EVENT_MENU_STATE_GRAHAM_BATTLE_2)
             {
                 Player_SetLevel(0x63);
             }
@@ -173,18 +198,18 @@ s32 GameModeDebugEventMenuUpdate(void)
             playerStatus->currentHP = playerStatus->maxHP;
             playerStatus->currentMP = playerStatus->maxMP;
 
-            if (gEwramData->debugEventMenuState == 15)
+            if (gEwramData->debugEventMenuState == DEBUG_EVENT_MENU_STATE_YOKO_WOUNDED)
             {
                 GameFlag_Set(FLAG_YOKO_RESCUED);
             }
         }
     }
 
-    if (gEwramData->debugEventMenuState == 1)
+    if (gEwramData->debugEventMenuState == DEBUG_EVENT_MENU_STATE_SELECT_EVENT)
     {
         if (gEwramData->inputData.newInput & (4 | 2))
         {
-            gEwramData->debugEventMenuState = 21;
+            gEwramData->debugEventMenuState = DEBUG_EVENT_MENU_STATE_EXIT;
         }
 
         if (gEwramData->inputData.newInput & 8)
@@ -219,71 +244,71 @@ s32 DebugEventMenu_UpdateEventMenu(void)
     struct DebugEventMenuEntry subroutine_arg0[] = {
         [0] = {
             .label = "EVENT02:GRA :",
-            .eventState = 4
+            .eventState = DEBUG_EVENT_MENU_STATE_MEET_GRAHAM
         },
         [1] = {
             .label = "EVENT03:YOKO:",
-            .eventState = 5
+            .eventState = DEBUG_EVENT_MENU_STATE_MEET_YOKO
         },
         [2] = {
             .label = "EVENT04:JB  :",
-            .eventState = 6
+            .eventState = DEBUG_EVENT_MENU_STATE_MEET_J
         },
         [3] = {
             .label = "EVENT05:GRA :HYOUHEN",
-            .eventState = 7
+            .eventState = DEBUG_EVENT_MENU_STATE_GRAHAM_CLAIMS_DRACULA
         },
         [4] = {
             .label = "EVENT06:YOKO:TSUISEKI",
-            .eventState = 8
+            .eventState = DEBUG_EVENT_MENU_STATE_YOKO_PLANS_TRAP
         },
         [5] = {
             .label = "EVENT07:YOKO:SANGEKI",
-            .eventState = 9
+            .eventState = DEBUG_EVENT_MENU_STATE_RESCUE_YOKO
         },
         [6] = {
             .label = "EVENT08:JB  :KIOKU",
-            .eventState = 10
+            .eventState = DEBUG_EVENT_MENU_STATE_J_REGAINS_MEMORIES
         },
         [7] = {
             .label = "EVENT09:GRA :VS GRAHAM",
-            .eventState = 11
+            .eventState = DEBUG_EVENT_MENU_STATE_GRAHAM_BATTLE
         },
         [8] = {
             .label = "EVENT10:JB  :VS BELMONDO",
-            .eventState = 12
+            .eventState = DEBUG_EVENT_MENU_STATE_JULIUS_BATTLE
         },
         [9] = {
             .label = "EVENT11:    :VS CHAOS",
-            .eventState = 13
+            .eventState = DEBUG_EVENT_MENU_STATE_CHAOS_BATTLE
         },
         [10] = {
             .label = "EVENT12:ENDING_BAD",
-            .eventState = 16
+            .eventState = DEBUG_EVENT_MENU_STATE_ENDING_BAD
         },
         [11] = {
             .label = "EVENT13:ENDING_TRUE",
-            .eventState = 17
+            .eventState = DEBUG_EVENT_MENU_STATE_ENDING_TRUE
         },
         [12] = {
             .label = "EVENT14:SYOUNIN",
-            .eventState = 14
+            .eventState = DEBUG_EVENT_MENU_STATE_MEET_HAMMER
         },
         [13] = {
             .label = "EVENT16:YOKO HINSHI",
-            .eventState = 15
+            .eventState = DEBUG_EVENT_MENU_STATE_YOKO_WOUNDED
         },
         [14] = {
             .label = "EVENTJB:ENDING_BELMONDO",
-            .eventState = 18
+            .eventState = DEBUG_EVENT_MENU_STATE_ENDING_JULIUS
         },
         [15] = {
             .label = "EVENT09_05:VS GRAHAM2",
-            .eventState = 19
+            .eventState = DEBUG_EVENT_MENU_STATE_GRAHAM_BATTLE_2
         },
         [16] = {
             .label = "EVENTED:ENDING CHAOS",
-            .eventState = 20
+            .eventState = DEBUG_EVENT_MENU_STATE_ENDING_SEQUENCE
         },
         [17] = {
             .label = NULL,
@@ -297,28 +322,28 @@ s32 DebugEventMenu_UpdateEventMenu(void)
     DMA_COPY_16(3, &sDebugEventMenuPalette, PALRAM_BASE, 0x80);
     BgCmdBuffer_WriteString(1, 1, 1, "DEBUG MODE --usr04531--"); // "DEBUG MODE --usr04531--"
 
-    prevPageStart = ((u32*)&gEwramData->debugMenuWork)[0];
+    prevPageStart = ((u32 *)&gEwramData->debugMenuWork)[0];
     pageStart = (gEwramData->debugEventMenuSubStage / 17) * 17;
-    ((u32*)&gEwramData->debugMenuWork)[0] = pageStart;
+    ((u32 *)&gEwramData->debugMenuWork)[0] = pageStart;
     if (prevPageStart != pageStart)
     {
         DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
     }
 
-    ((u32*)&gEwramData->debugMenuWork)[2] = 0;
-    for (index = ((u32*)&gEwramData->debugMenuWork)[0]; subroutine_arg0[index].label != NULL; index++)
+    ((u32 *)&gEwramData->debugMenuWork)[2] = 0;
+    for (index = ((u32 *)&gEwramData->debugMenuWork)[0]; subroutine_arg0[index].label != NULL; index++)
     {
-        if (((s32*)&gEwramData->debugMenuWork)[2] <= 0x10)
+        if (((s32 *)&gEwramData->debugMenuWork)[2] <= 0x10)
         {
-            ((u32*)&gEwramData->debugMenuWork)[2] += 1;
+            ((u32 *)&gEwramData->debugMenuWork)[2] += 1;
         }
     }
-    ((u32*)&gEwramData->debugMenuWork)[1] = ((u32*)&gEwramData->debugMenuWork)[0] + ((u32*)&gEwramData->debugMenuWork)[2];
+    ((u32 *)&gEwramData->debugMenuWork)[1] = ((u32 *)&gEwramData->debugMenuWork)[0] + ((u32 *)&gEwramData->debugMenuWork)[2];
 
     if (gEwramData->inputData.newInput & 1)
     {
         DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
-        ret =  subroutine_arg0[gEwramData->debugEventMenuSubStage].eventState;
+        ret = subroutine_arg0[gEwramData->debugEventMenuSubStage].eventState;
         return ret;
     }
 
@@ -330,14 +355,14 @@ s32 DebugEventMenu_UpdateEventMenu(void)
         }
         else
         {
-            gEwramData->debugEventMenuSubStage = ((u32*)&gEwramData->debugMenuWork)[1] - 1;
+            gEwramData->debugEventMenuSubStage = ((u32 *)&gEwramData->debugMenuWork)[1] - 1;
         }
     }
     else if (input & KEY_DOWN)
     {
-        if ((((gEwramData->debugEventMenuSubStage + 1) % 17) == 0) || ((gEwramData->debugEventMenuSubStage + 1) >= ((s32*)&gEwramData->debugMenuWork)[1]))
+        if ((((gEwramData->debugEventMenuSubStage + 1) % 17) == 0) || ((gEwramData->debugEventMenuSubStage + 1) >= ((s32 *)&gEwramData->debugMenuWork)[1]))
         {
-            gEwramData->debugEventMenuSubStage = ((u32*)&gEwramData->debugMenuWork)[0];
+            gEwramData->debugEventMenuSubStage = ((u32 *)&gEwramData->debugMenuWork)[0];
         }
         else
         {
@@ -367,9 +392,9 @@ s32 DebugEventMenu_UpdateEventMenu(void)
         }
     }
 
-    index = ((u32*)&gEwramData->debugMenuWork)[0];
+    index = ((u32 *)&gEwramData->debugMenuWork)[0];
     row = 0;
-    for (; index < (s32) (((u32*)&gEwramData->debugMenuWork)[0] + ((u32*)&gEwramData->debugMenuWork)[2]); )
+    for (; index < (s32)(((u32 *)&gEwramData->debugMenuWork)[0] + ((u32 *)&gEwramData->debugMenuWork)[2]);)
     {
         BgCmdBuffer_WriteString(4, 2 + row, (index == gEwramData->debugEventMenuSubStage) ? 1 : 3, subroutine_arg0[index].label);
         index++;
@@ -384,6 +409,13 @@ s32 sDebugSoulTypeCounts[] = {
 
 s32 sDebugItemTypeCounts[] = {
     0x20, 0x3B, 0x2D
+};
+
+/* Steps of DebugEventMenu_RunEventGame. */
+enum {
+    DEBUG_EVENT_MENU_RUN_INIT = 0,
+    DEBUG_EVENT_MENU_RUN_WAIT = 1,
+    DEBUG_EVENT_MENU_RUN_GAME = 2,
 };
 
 /**
@@ -409,115 +441,121 @@ s32 DebugEventMenu_RunEventGame(void)
 
     switch (gEwramData->debugEventMenuSubStage)
     {
-        case 0:
-            gameState->subMode = 0;
-            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x2000);
-            Player_InitNewGameIfNeeded();
-            gEwramData->playerStatus.equippedRedSoul = 0x2D;
-            gEwramData->playerStatus.equippedBlueSoul = 3;
-            Player_EquipItem(2, 4);
+    case DEBUG_EVENT_MENU_RUN_INIT:
+        gameState->subMode = SUB_MODE_START;
+        DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x2000);
+        Player_InitNewGameIfNeeded();
+        gEwramData->playerStatus.equippedRedSoul = 0x2D;
+        gEwramData->playerStatus.equippedBlueSoul = 3;
+        Player_EquipItem(2, 4);
 
-            for (i = 0; i < 4; i++)
+        for (i = 0; i < 4; i++)
+        {
+            for (j = 0; j < sDebugSoulTypeCounts[i]; j++)
             {
-                for (j = 0; j < sDebugSoulTypeCounts[i]; j++)
+                SoulInventory_AddAmountToFirstGroupTotal(i, j, 1);
+            }
+        }
+        SoulInventory_AddAmountToSoulTotal(0, 0, 7);
+
+        for (i = 3; i < 6; i++)
+        {
+            for (j = 0; j < sDebugItemTypeCounts[i - 3]; j++)
+            {
+                switch (i)
                 {
-                    SoulInventory_AddAmountToFirstGroupTotal(i, j, 1);
+                case 3:
+                    gEwramData->playerStatus.itemInventory[j] = 1;
+                    break;
+
+                case 4:
+                    gEwramData->playerStatus.weaponInventory[j] = 1;
+                    break;
+
+                case 5:
+                    gEwramData->playerStatus.armorInventory[j] = 1;
+                    break;
                 }
             }
-            SoulInventory_AddAmountToSoulTotal(0, 0, 7);
+        }
 
-            for (i = 3; i < 6; i++)
+        Player_SetAbility(0, 1);
+        Player_SetAbility(1, 1);
+        Player_SetAbility(2, 1);
+        Player_SetAbility(3, 1);
+        Player_SetAbility(4, 1);
+        Player_SetAbility(5, 1);
+
+        Player_ClearEquipmentAndSoulLists();
+        gEwramData->gameState.currentRoomDefinition = &sGarden07;
+        gEwramData->debugEventMenuSubStage = DEBUG_EVENT_MENU_RUN_WAIT;
+        break;
+
+    case DEBUG_EVENT_MENU_RUN_WAIT:
+        gEwramData->debugEventMenuSubStage = DEBUG_EVENT_MENU_RUN_GAME;
+        break;
+
+    case DEBUG_EVENT_MENU_RUN_GAME:
+        if ((gameState->subMode != SUB_MODE_PAUSE_MENU) && (gEwramData->debugEventMenuFlags & 4))
+        {
+            DMA_COPY_32(3, &sDebugPalette, PALRAM_BASE + 0x160, 0x40);
+            roomX = GetEntityRoomXPositionInteger(gEwramData->playerState.player);
+            roomY = GetEntityRoomYPositionInteger(gEwramData->playerState.player);
             {
-                for (j = 0; j < sDebugItemTypeCounts[i - 3]; j++)
-                {
-                    switch (i)
-                    {
-                        case 3:
-                            gEwramData->playerStatus.itemInventory[j] = 1;
-                            break;
+                char text[29];
 
-                        case 4:
-                            gEwramData->playerStatus.weaponInventory[j] = 1;
-                            break;
+                sprintf(text, "HP=%3d MP=%3d", gEwramData->playerStatus.currentHP, gEwramData->playerStatus.currentMP);
+                BgCmdBuffer_WriteString(0xE, 4, 0xC, (u8 *)text);
 
-                        case 5:
-                            gEwramData->playerStatus.armorInventory[j] = 1;
-                            break;
-                    }
-                }
+                sprintf(text, "%004x:%004x", roomX, roomY);
+                BgCmdBuffer_WriteString(0xE, 5, 0xC, (u8 *)text);
             }
+        }
 
-            Player_SetAbility(0, 1);
-            Player_SetAbility(1, 1);
-            Player_SetAbility(2, 1);
-            Player_SetAbility(3, 1);
-            Player_SetAbility(4, 1);
-            Player_SetAbility(5, 1);
+        if (gEwramData->debugEventMenuFlags & 2)
+        {
+            playerStatus->equippedRedSoul = 0x37;
+            playerStatus->equippedBlueSoul = 3;
+            playerStatus->equippedYellowSoul = 4;
+            Player_RefreshEquipmentStats();
+            playerStatus->currentExperience = 0x86470;
+            Player_ApplyEarnedLevels(playerStatus);
+            playerStatus->currentHP = playerStatus->maxHP;
+            playerStatus->currentMP = playerStatus->maxMP;
+            gEwramData->debugEventMenuFlags &= ~0x2;
+        }
 
-            Player_ClearEquipmentAndSoulLists();
-            gEwramData->gameState.currentRoomDefinition = &sGarden07;
-            gEwramData->debugEventMenuSubStage = 1;
-            break;
-
-        case 1:
-            gEwramData->debugEventMenuSubStage = 2;
-            break;
-
-        case 2:
-            if ((gameState->subMode != 6) && (gEwramData->debugEventMenuFlags & 4))
+        result = GameModeInGameUpdate();
+        if (((gEwramData->inputData.heldInput & (KEY_L | KEY_R)) == 0x300) && ((gEwramData->inputData.newInput & KEY_START) == 0x8))
+        {
+            if (gEwramData->debugEventMenuFlags & 4)
             {
-                DMA_COPY_32(3, &sDebugPalette, PALRAM_BASE + 0x160, 0x40);
-                roomX = GetEntityRoomXPositionInteger(gEwramData->playerState.player);
-                roomY = GetEntityRoomYPositionInteger(gEwramData->playerState.player);
-                {
-                    char text[29];
-
-                    sprintf(text, "HP=%3d MP=%3d", gEwramData->playerStatus.currentHP, gEwramData->playerStatus.currentMP);
-                    BgCmdBuffer_WriteString(0xE, 4, 0xC, (u8 *) text);
-
-                    sprintf(text, "%004x:%004x", roomX, roomY);
-                    BgCmdBuffer_WriteString(0xE, 5, 0xC, (u8 *) text);
-                }
+                gEwramData->debugEventMenuFlags &= ~4;
             }
-
-            if (gEwramData->debugEventMenuFlags & 2)
+            else
             {
-                playerStatus->equippedRedSoul = 0x37;
-                playerStatus->equippedBlueSoul = 3;
-                playerStatus->equippedYellowSoul = 4;
-                Player_RefreshEquipmentStats();
-                playerStatus->currentExperience = 0x86470;
-                Player_ApplyEarnedLevels(playerStatus);
-                playerStatus->currentHP = playerStatus->maxHP;
-                playerStatus->currentMP = playerStatus->maxMP;
-                gEwramData->debugEventMenuFlags &= ~0x2;
+                gEwramData->debugEventMenuFlags |= 4;
             }
+        }
 
-            result = GameModeInGameUpdate();
-            if (((gEwramData->inputData.heldInput & (KEY_L | KEY_R)) == 0x300) && ((gEwramData->inputData.newInput & KEY_START) == 0x8))
+        if (((gEwramData->inputData.heldInput & (KEY_L | KEY_R)) == 0x300) && ((gEwramData->inputData.newInput & KEY_B) == 0x2))
+        {
+            if (gEwramData->paused)
             {
-                if (gEwramData->debugEventMenuFlags & 4)
-                {
-                    gEwramData->debugEventMenuFlags &= ~4;
-                }
-                else
-                {
-                    gEwramData->debugEventMenuFlags |= 4;
-                }
+                gEwramData->debugEventMenuFlags |= 2;
             }
-
-            if (((gEwramData->inputData.heldInput & (KEY_L | KEY_R)) == 0x300) && ((gEwramData->inputData.newInput & KEY_B) == 0x2))
-            {
-                if (gEwramData->paused)
-                {
-                    gEwramData->debugEventMenuFlags |= 2;
-                }
-            }
-            break;
+        }
+        break;
     }
 
     return result;
 }
+
+/* Steps of DebugEventMenu_SelectSaveSlot. */
+enum {
+    DEBUG_EVENT_MENU_SAVE_OPEN = 0,
+    DEBUG_EVENT_MENU_SAVE_UPDATE = 1,
+};
 
 /**
  * @brief Debug event menu state 2: open the save select screen; on a choice
@@ -533,34 +571,34 @@ s32 DebugEventMenu_SelectSaveSlot(void)
 
     switch (gEwramData->debugEventMenuSubStage)
     {
+    case DEBUG_EVENT_MENU_SAVE_OPEN:
+        SaveSelect_Open(entity);
+        gEwramData->debugEventMenuSubStage += 1;
+        break;
+
+    case DEBUG_EVENT_MENU_SAVE_UPDATE:
+        switch (SaveSelect_Update(entity))
+        {
+        case -1:
+            result = 0;
+            break;
+
         case 0:
-            SaveSelect_Open(entity);
-            gEwramData->debugEventMenuSubStage += 1;
+            result = -1;
             break;
 
         case 1:
-            switch (SaveSelect_Update(entity))
-            {
-                case -1:
-                    result = 0;
-                    break;
-
-                case 0:
-                    result = -1;
-                    break;
-
-                case 1:
-                    gEwramData->gameState.currentRoomDefinition = &sDebugEventMenuRoom2;
-                    result = 4;
-                    break;
-            }
-
-            if (result != -1)
-            {
-                gEwramData->debugEventMenuSubStage = 0;
-                SaveSelect_Close(entity);
-            }
+            gEwramData->gameState.currentRoomDefinition = &sDebugEventMenuRoom2;
+            result = 4;
             break;
+        }
+
+        if (result != -1)
+        {
+            gEwramData->debugEventMenuSubStage = DEBUG_EVENT_MENU_SAVE_OPEN;
+            SaveSelect_Close(entity);
+        }
+        break;
     }
 
     return result;

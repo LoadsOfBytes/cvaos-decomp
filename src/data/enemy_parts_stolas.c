@@ -22,4 +22,3 @@ const s8 sStolasPartOrder[6] = {
 const u8 sStolasPartUnusedTable[13] = {
     58, 50, 42, 96, 88, 88, 88, 80, 72, 64, 60, 58, 50,
 };
-

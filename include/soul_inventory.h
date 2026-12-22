@@ -13,12 +13,12 @@ void SoulInventory_AddAmountToSoulTotal(s32 soulType, s32 soulIndex, s32 additio
 void SoulInventory_TransferFirstGroupTotalToSecondGroupTotal(s32 soulType, s32 soulIndex);
 void SoulInventory_TransferSecondGroupTotalToFirstGroupTotal(s32 soulType, s32 soulIndex);
 u32 SoulInventory_GetFirstGroupSoulTotal(s32 soulType, s32 soulIndex);
-u8* SoulInventory_GetInventoryFirstGroupPointer(s32 soulType);
+u8 *SoulInventory_GetInventoryFirstGroupPointer(s32 soulType);
 void SoulInventory_SetFirstGroupSoulTotal(s32 soulType, s32 soulIndex, s8 newSoulAmount);
 u8 Player_HasAbility(s32 ability);
 void Player_SetAbility(s32 ability, s32 enabled);
 u8 Soul_GetPickupPalette(s32 soulType);
-u8* SoulInventory_GetInventoryPointer(u8 soulGroupOffset, s32 soulType);
+u8 *SoulInventory_GetInventoryPointer(u8 soulGroupOffset, s32 soulType);
 u8 SoulInventory_GetGroupSoulTotal(u8 soulGroupOffset, s32 soulType, s32 soulIndex);
 void SoulInventory_SetGroupTotalAmount(u8 soulGroupOffset, s32 soulType, s32 soulIndex, s8 newSoulAmount);
 void SaveLink_SetSlots(u8 sourceLink, u8 copyLink);

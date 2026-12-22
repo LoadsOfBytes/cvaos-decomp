@@ -111,11 +111,13 @@ void SoulPickup_Update(struct EwramData_EntityData *entity)
     {
         struct EwramData_EntityData *player = gEwramData->playerState.player;
         entity->ext.soulPickup.angle = Entity_StepAngleTowardPoint(entity, player->posX.whole, player->posY.whole - 0x100000,
-                                               entity->ext.soulPickup.angle, entity->ext.soulPickup.turn);
+            entity->ext.soulPickup.angle, entity->ext.soulPickup.turn);
         entity->ext.soulPickup.turn += 42;
-        if (entity->ext.soulPickup.turn > 0x4000) entity->ext.soulPickup.turn = 0x4000;
+        if (entity->ext.soulPickup.turn > 0x4000)
+            entity->ext.soulPickup.turn = 0x4000;
         entity->ext.soulPickup.speed += 0x1800;
-        if (entity->ext.soulPickup.speed > 0x80000) entity->ext.soulPickup.speed = 0x80000;
+        if (entity->ext.soulPickup.speed > 0x80000)
+            entity->ext.soulPickup.speed = 0x80000;
         entity->velX.whole = FixedMulFast(Cos(entity->ext.soulPickup.angle), entity->ext.soulPickup.speed);
         entity->velY.whole = FixedMulFast(Sin(entity->ext.soulPickup.angle), entity->ext.soulPickup.speed);
         entity->posX.whole += entity->velX.whole;
@@ -145,11 +147,15 @@ void SoulPickup_Update(struct EwramData_EntityData *entity)
         }
         break;
     case SOUL_PICKUP_STATE_EXPIRE:
-        if (--entity->timer == 0) entity->deleteRequested = 1;
+        if (--entity->timer == 0)
+            entity->deleteRequested = 1;
         break;
-    default: entity->timer++; break;
+    default:
+        entity->timer++;
+        break;
     }
-    if (entity->stage != 0) Anim_Update(entity);
+    if (entity->stage != 0)
+        Anim_Update(entity);
 }
 
 /**
@@ -306,11 +312,13 @@ void Effect_UpdateHomingOrb(struct EwramData_EntityData *entity)
     if (entity->state <= SOUL_PICKUP_STATE_EXPIRE)
     {
         entity->ext.homingOrb.angle = Entity_StepAngleTowardPoint(entity, target->posX.whole, target->posY.whole + entity->ext.homingOrb.targetDy,
-                                               entity->ext.homingOrb.angle, entity->ext.homingOrb.turn);
+            entity->ext.homingOrb.angle, entity->ext.homingOrb.turn);
         entity->ext.homingOrb.turn += 42;
-        if (entity->ext.homingOrb.turn > 0x4000) entity->ext.homingOrb.turn = 0x4000;
+        if (entity->ext.homingOrb.turn > 0x4000)
+            entity->ext.homingOrb.turn = 0x4000;
         entity->ext.homingOrb.speed += 0x1800;
-        if (entity->ext.homingOrb.speed > 0x80000) entity->ext.homingOrb.speed = 0x80000;
+        if (entity->ext.homingOrb.speed > 0x80000)
+            entity->ext.homingOrb.speed = 0x80000;
         entity->velX.whole = FixedMulFast(Cos(entity->ext.homingOrb.angle), entity->ext.homingOrb.speed);
         entity->velY.whole = FixedMulFast(Sin(entity->ext.homingOrb.angle), entity->ext.homingOrb.speed);
         entity->posX.whole += entity->velX.whole;
@@ -338,11 +346,15 @@ void Effect_UpdateHomingOrb(struct EwramData_EntityData *entity)
         }
         break;
     case SOUL_PICKUP_STATE_EXPIRE:
-        if (--entity->timer == 0) entity->deleteRequested = 1;
+        if (--entity->timer == 0)
+            entity->deleteRequested = 1;
         break;
-    default: entity->timer++; break;
+    default:
+        entity->timer++;
+        break;
     }
-    if (entity->stage != 0) Anim_Update(entity);
+    if (entity->stage != 0)
+        Anim_Update(entity);
     if (Entity_IsInRect(entity->ext.homingOrb.target, (s16)(entity->posX.part16.integer - 10), (s16)(entity->posY.part16.integer - 10), 20, 20))
     {
         Effect_SpawnAttachedAnimation(entity->ext.homingOrb.target, 12, 6, 0, entity->ext.homingOrb.targetDy);
@@ -448,15 +460,15 @@ const void *Item_GetInfo(s32 category, s32 index)
 
     switch (category)
     {
-        case ITEM_CATEGORY_CONSUMABLE:
-            info = &sConsumableInfo[index];
-            break;
-        case ITEM_CATEGORY_WEAPON:
-            info = &sWeaponInfo[index];
-            break;
-        case ITEM_CATEGORY_ARMOR:
-            info = &sArmorInfo[index];
-            break;
+    case ITEM_CATEGORY_CONSUMABLE:
+        info = &sConsumableInfo[index];
+        break;
+    case ITEM_CATEGORY_WEAPON:
+        info = &sWeaponInfo[index];
+        break;
+    case ITEM_CATEGORY_ARMOR:
+        info = &sArmorInfo[index];
+        break;
     }
     return info;
 }
@@ -469,13 +481,17 @@ const void *Item_GetInfo(s32 category, s32 index)
 void *Item_GetInfoByGlobalId(s32 id)
 {
     void *record = NULL;
-    if (id == 0) return NULL;
+    if (id == 0)
+        return NULL;
     else
     {
         id--;
-        if (id <= 31) record = (u8 *)sConsumableInfo + id * 16;
-        else if (id <= 90) record = sWeaponInfoByGlobalId + id * 28;
-        else if (id <= 135) record = sArmorInfoByGlobalId + id * 20;
+        if (id <= 31)
+            record = (u8 *)sConsumableInfo + id * 16;
+        else if (id <= 90)
+            record = sWeaponInfoByGlobalId + id * 28;
+        else if (id <= 135)
+            record = sArmorInfoByGlobalId + id * 20;
     }
     return record;
 }
@@ -540,12 +556,12 @@ u8 *ItemInventory_GetCountPtr(s32 type, s32 index)
 
     switch (type)
     {
-        case 2:
-            return &playerStatus->itemInventory[index];
-        case 3:
-            return &playerStatus->weaponInventory[index];
-        case 4:
-            return &playerStatus->armorInventory[index];
+    case 2:
+        return &playerStatus->itemInventory[index];
+    case 3:
+        return &playerStatus->weaponInventory[index];
+    case 4:
+        return &playerStatus->armorInventory[index];
     }
     return playerStatus->itemInventory;
 }

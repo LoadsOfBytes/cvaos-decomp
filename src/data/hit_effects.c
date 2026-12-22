@@ -25,4 +25,3 @@ const struct HitEffectEntry sHitEffects[] = {
     { .animation = 22, .palette = 6, .song = 0xA6 },
     { .animation = 7, .palette = 8 },
 };
-

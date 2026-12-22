@@ -81,7 +81,7 @@ void SkullArcherArrow_Update(struct EwramData_EntityData *entity)
     if (entity->state != SKULL_ARCHER_ARROW_STATE_BREAK && (s16)entity->hp <= 0)
         entity->state = SKULL_ARCHER_ARROW_STATE_BREAK;
     if (gEwramData->gameState.timeStopTimer != 0 && entity->state != SKULL_ARCHER_ARROW_STATE_BREAK)
-        {
+    {
         Hit_CheckWithPlayer(&result, entity);
         return;
     }
@@ -92,28 +92,28 @@ void SkullArcherArrow_Update(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-        case SKULL_ARCHER_ARROW_STATE_FLY:
-            Entity_SetVelocityXFromFacing(entity, 0x30000);
-            EntityMoveX(entity);
-            Hit_CheckWithPlayer(&result, entity);
-            break;
-        case SKULL_ARCHER_ARROW_STATE_STUCK:
-            entity->posX.whole = parent->posX.whole + entity->accelX.whole;
-            entity->posY.whole = parent->posY.whole + entity->accelY.whole;
-            if (entity->timer != 0)
-            {
-                if (--entity->timer == 10)
-                    entity->drawSkip = 1;
-            }
-            else
-                entity->deleteRequested = 1;
-            break;
-        case SKULL_ARCHER_ARROW_STATE_BREAK:
-            Effect_SpawnRandom(entity->posX.whole + (entity->velX.whole << 3),
-                         entity->posY.whole - 0x160000, 0x40000, 0x40000,
-                         entity->spriteLayer - 1);
-            EntityDelete(entity);
-            break;
+    case SKULL_ARCHER_ARROW_STATE_FLY:
+        Entity_SetVelocityXFromFacing(entity, 0x30000);
+        EntityMoveX(entity);
+        Hit_CheckWithPlayer(&result, entity);
+        break;
+    case SKULL_ARCHER_ARROW_STATE_STUCK:
+        entity->posX.whole = parent->posX.whole + entity->accelX.whole;
+        entity->posY.whole = parent->posY.whole + entity->accelY.whole;
+        if (entity->timer != 0)
+        {
+            if (--entity->timer == 10)
+                entity->drawSkip = 1;
+        }
+        else
+            entity->deleteRequested = 1;
+        break;
+    case SKULL_ARCHER_ARROW_STATE_BREAK:
+        Effect_SpawnRandom(entity->posX.whole + (entity->velX.whole << 3),
+            entity->posY.whole - 0x160000, 0x40000, 0x40000,
+            entity->spriteLayer - 1);
+        EntityDelete(entity);
+        break;
     }
 }
 
@@ -140,57 +140,57 @@ void SkullArcher_UpdateShoot(struct EwramData_EntityData *entity)
     s8 *pattern = (s8 *)entity->ext.skullArcher.pattern;
     switch (entity->subState)
     {
-        case SKULL_ARCHER_SHOOT_DRAW:
-            if (pattern[0] == entity->animStep && entity->animTimer == 0)
+    case SKULL_ARCHER_SHOOT_DRAW:
+        if (pattern[0] == entity->animStep && entity->animTimer == 0)
+        {
+            struct EwramData_EntityData *arrow = Entity_CreateObject(SkullArcherArrow_Update);
+            if (arrow != NULL)
             {
-                struct EwramData_EntityData *arrow = Entity_CreateObject(SkullArcherArrow_Update);
-                if (arrow != NULL)
-                {
-                    s32 graphics;
-                    PlaySong(SE_SWING);
-                    graphics = ObjGfx_Find(sSkullArcherGfx);
-                    Sprite_Attach(arrow, sSkullArcherSpriteSheet, graphics, entity->basePalette);
-                    arrow->animFrame = 0x19;
-                    arrow->flipX = entity->flipX;
-                    arrow->drawFunc = Sprite_DrawEntity;
-                    arrow->spriteLayer = entity->spriteLayer;
-                    arrow->posX.part16.integer = entity->posX.part16.integer;
-                    arrow->posY.part16.integer = pattern[1] + entity->posY.part16.integer;
-                    arrow->scrollWithBg = 1;
-                    arrow->attack = entity->attack;
-                    arrow->hp = 1;
-                    Hit_Enable(arrow, 10, SkullArcherArrow_DamagePlayerOnContact, SkullArcherArrow_OnHit);
-                    HitBox_SetAttackRaw(arrow, HITBOX(-18, -24, 2, 2));
-                    HitBox_SetBodyRaw(arrow, HITBOX(-18, -24, 2, 2));
-                    arrow->hit.flags &= ~HIT_NO_DAMAGE;
-                }
-                pattern += 4;
-                entity->ext.skullArcher.pattern = (s32)pattern;
+                s32 graphics;
+                PlaySong(SE_SWING);
+                graphics = ObjGfx_Find(sSkullArcherGfx);
+                Sprite_Attach(arrow, sSkullArcherSpriteSheet, graphics, entity->basePalette);
+                arrow->animFrame = 0x19;
+                arrow->flipX = entity->flipX;
+                arrow->drawFunc = Sprite_DrawEntity;
+                arrow->spriteLayer = entity->spriteLayer;
+                arrow->posX.part16.integer = entity->posX.part16.integer;
+                arrow->posY.part16.integer = pattern[1] + entity->posY.part16.integer;
+                arrow->scrollWithBg = 1;
+                arrow->attack = entity->attack;
+                arrow->hp = 1;
+                Hit_Enable(arrow, 10, SkullArcherArrow_DamagePlayerOnContact, SkullArcherArrow_OnHit);
+                HitBox_SetAttackRaw(arrow, HITBOX(-18, -24, 2, 2));
+                HitBox_SetBodyRaw(arrow, HITBOX(-18, -24, 2, 2));
+                arrow->hit.flags &= ~HIT_NO_DAMAGE;
             }
-            if (entity->animFlags & ANIM_FLAG_FINISHED)
-            {
-                entity->subState = SKULL_ARCHER_SHOOT_COOLDOWN;
-                entity->timer = 0x20;
-            }
-            break;
-        case SKULL_ARCHER_SHOOT_COOLDOWN:
-            if (entity->timer != 0)
-                entity->timer--;
-            else if (entity->spawnParam0 == 0)
-            {
-                entity->state = SKULL_ARCHER_STATE_IDLE;
-                entity->stage = 0;
-                entity->subState = 0;
-                Anim_StartIndexed(entity, 0, 0, 1);
-            }
-            else
-            {
-                entity->state = SKULL_ARCHER_STATE_PATROL;
-                entity->stage = 0;
-                entity->subState = 0;
-                Anim_StartIndexed(entity, 1, 0, 1);
-            }
-            break;
+            pattern += 4;
+            entity->ext.skullArcher.pattern = (s32)pattern;
+        }
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
+        {
+            entity->subState = SKULL_ARCHER_SHOOT_COOLDOWN;
+            entity->timer = 0x20;
+        }
+        break;
+    case SKULL_ARCHER_SHOOT_COOLDOWN:
+        if (entity->timer != 0)
+            entity->timer--;
+        else if (entity->spawnParam0 == 0)
+        {
+            entity->state = SKULL_ARCHER_STATE_IDLE;
+            entity->stage = 0;
+            entity->subState = 0;
+            Anim_StartIndexed(entity, 0, 0, 1);
+        }
+        else
+        {
+            entity->state = SKULL_ARCHER_STATE_PATROL;
+            entity->stage = 0;
+            entity->subState = 0;
+            Anim_StartIndexed(entity, 1, 0, 1);
+        }
+        break;
     }
 }
 
@@ -204,34 +204,35 @@ void SkullArcher_UpdatePatrol(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case SKULL_ARCHER_PATROL_WALK:
-            if (entity->timer++ > 128)
-            {
-                entity->timer = 0;
-                entity->flipX ^= 1;
-            }
-            Entity_Walk(entity, 0x4000, sSkullArcherWalkProfile, 12);
-            if (!entity->flipX || (s8)Entity_GetTargetDirection(entity) != 1) {
-                if (entity->flipX || (s8)Entity_GetTargetDirection(entity) != -1)
-                    break;
-            }
-            if (Entity_GetTargetDistance(entity) <= 79)
-                entity->subState = SKULL_ARCHER_PATROL_RETREAT;
-            break;
-        case SKULL_ARCHER_PATROL_RETREAT:
-            Entity_Walk(entity, -0xC000, sSkullArcherWalkProfile, 13);
-            if (Entity_GetTargetDistance(entity) > 99)
-            {
-                s32 index = entity->ext.skullArcher.patternStep / 2;
-                if (++entity->ext.skullArcher.patternStep > 4)
-                    entity->ext.skullArcher.patternStep = 0;
-                entity->state = SKULL_ARCHER_STATE_SHOOT;
-                entity->stage = 0;
-                entity->subState = 0;
-                entity->ext.skullArcher.pattern = (s32)sSkullArcherPatterns[index];
-                Anim_StartIndexed(entity, index + 2, 0, 0);
-            }
-            break;
+    case SKULL_ARCHER_PATROL_WALK:
+        if (entity->timer++ > 128)
+        {
+            entity->timer = 0;
+            entity->flipX ^= 1;
+        }
+        Entity_Walk(entity, 0x4000, sSkullArcherWalkProfile, 12);
+        if (!entity->flipX || (s8)Entity_GetTargetDirection(entity) != 1)
+        {
+            if (entity->flipX || (s8)Entity_GetTargetDirection(entity) != -1)
+                break;
+        }
+        if (Entity_GetTargetDistance(entity) <= 79)
+            entity->subState = SKULL_ARCHER_PATROL_RETREAT;
+        break;
+    case SKULL_ARCHER_PATROL_RETREAT:
+        Entity_Walk(entity, -0xC000, sSkullArcherWalkProfile, 13);
+        if (Entity_GetTargetDistance(entity) > 99)
+        {
+            s32 index = entity->ext.skullArcher.patternStep / 2;
+            if (++entity->ext.skullArcher.patternStep > 4)
+                entity->ext.skullArcher.patternStep = 0;
+            entity->state = SKULL_ARCHER_STATE_SHOOT;
+            entity->stage = 0;
+            entity->subState = 0;
+            entity->ext.skullArcher.pattern = (s32)sSkullArcherPatterns[index];
+            Anim_StartIndexed(entity, index + 2, 0, 0);
+        }
+        break;
     }
 }
 
@@ -322,14 +323,26 @@ void SkullArcherArrow_OnHit(struct EwramData_EntityData *entity)
 
 void EnemySkullArcherUpdate(struct EwramData_EntityData *entity)
 {
-    if (Enemy_PreUpdate(entity)) return;
+    if (Enemy_PreUpdate(entity))
+        return;
     switch (entity->state)
     {
-    case SKULL_ARCHER_STATE_IDLE: SkullArcher_UpdateIdle(entity); break;
-    case SKULL_ARCHER_STATE_SHOOT: SkullArcher_UpdateShoot(entity); break;
-    case SKULL_ARCHER_STATE_PATROL: SkullArcher_UpdatePatrol(entity); break;
-    case SKULL_ARCHER_STATE_SPAWN_DEATH_PIECES: SkullArcher_SpawnDeathPieces(entity); EntityDelete(entity); return;
-    case SKULL_ARCHER_STATE_ANIM_ONLY: Anim_Update(entity); return;
+    case SKULL_ARCHER_STATE_IDLE:
+        SkullArcher_UpdateIdle(entity);
+        break;
+    case SKULL_ARCHER_STATE_SHOOT:
+        SkullArcher_UpdateShoot(entity);
+        break;
+    case SKULL_ARCHER_STATE_PATROL:
+        SkullArcher_UpdatePatrol(entity);
+        break;
+    case SKULL_ARCHER_STATE_SPAWN_DEATH_PIECES:
+        SkullArcher_SpawnDeathPieces(entity);
+        EntityDelete(entity);
+        return;
+    case SKULL_ARCHER_STATE_ANIM_ONLY:
+        Anim_Update(entity);
+        return;
     }
     Enemy_CheckHitPlayer(entity);
     Entity_AnimateWithBoxes(entity);

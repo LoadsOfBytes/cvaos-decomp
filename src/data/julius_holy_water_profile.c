@@ -10,4 +10,3 @@ const s16 sJuliusHolyWaterFlameWalkProfile[] = {
     1, -16, 0, 6, -8,
     0, /* alignment padding, not read */
 };
-

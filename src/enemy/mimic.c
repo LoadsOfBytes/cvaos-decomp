@@ -56,11 +56,16 @@ void EnemyMimicUpdate(struct EwramData_EntityData *entity)
     union MimicAnimation animation = sMimicAnimation;
     u8 frame;
     entity->ext.mimic.flags = 0;
-    if (Enemy_PreUpdate(entity)) return;
+    if (Enemy_PreUpdate(entity))
+        return;
     switch (entity->state)
     {
-    case MIMIC_STATE_WAIT: Mimic_UpdateWait(entity); break;
-    case MIMIC_STATE_FRAGMENT_DEATH: Enemy_UpdateFragmentDeath(entity); break;
+    case MIMIC_STATE_WAIT:
+        Mimic_UpdateWait(entity);
+        break;
+    case MIMIC_STATE_FRAGMENT_DEATH:
+        Enemy_UpdateFragmentDeath(entity);
+        break;
     case MIMIC_STATE_PREVIEW:
         Mimic_UpdatePreview(entity);
         Anim_Update(entity);
@@ -73,9 +78,12 @@ void EnemyMimicUpdate(struct EwramData_EntityData *entity)
         animation.bytes[4] = entity->ext.mimic.heldFrame;
         Anim_Update(entity);
     }
-    else Anim_Update(entity);
-    if (frame != entity->animFrame) Entity_UpdateBoxes(entity);
-    if (entity->state != MIMIC_STATE_FRAGMENT_DEATH && !(entity->ext.mimic.flags & MIMIC_FLAG_NO_CONTACT)) Hit_CheckWithPlayer(&result, entity);
+    else
+        Anim_Update(entity);
+    if (frame != entity->animFrame)
+        Entity_UpdateBoxes(entity);
+    if (entity->state != MIMIC_STATE_FRAGMENT_DEATH && !(entity->ext.mimic.flags & MIMIC_FLAG_NO_CONTACT))
+        Hit_CheckWithPlayer(&result, entity);
 }
 
 /* Mimic initialization, including the dormant and alternate room-start
@@ -83,7 +91,11 @@ void EnemyMimicUpdate(struct EwramData_EntityData *entity)
 void EnemyMimicCreate(struct EwramData_EntityData *entity)
 {
     u32 box = HITBOX(-8, -14, 16, 14);
-    if (!Mimic_LoadGraphics(entity)) { EntityDelete(entity); return; }
+    if (!Mimic_LoadGraphics(entity))
+    {
+        EntityDelete(entity);
+        return;
+    }
     Enemy_ResetFromTemplate(entity);
     entity->flipX = 0;
     if (gEwramData->gameState.bestiaryPreview)
@@ -93,8 +105,10 @@ void EnemyMimicCreate(struct EwramData_EntityData *entity)
         Anim_Update(entity);
         return;
     }
-    if (Anim_GetMaxBoxCount(entity) > 1) Hit_EnableContact(entity, 8, Mimic_DamagePlayerOnContact, Mimic_OnHit);
-    else Hit_Enable(entity, 8, Mimic_DamagePlayerOnContact, Mimic_OnHit);
+    if (Anim_GetMaxBoxCount(entity) > 1)
+        Hit_EnableContact(entity, 8, Mimic_DamagePlayerOnContact, Mimic_OnHit);
+    else
+        Hit_Enable(entity, 8, Mimic_DamagePlayerOnContact, Mimic_OnHit);
     if (entity->spawnParam0 != 0)
     {
         entity->ext.mimic.flags |= MIMIC_FLAG_HELD_FRAME;
@@ -120,6 +134,16 @@ void EnemyMimicCreate(struct EwramData_EntityData *entity)
     }
 }
 
+/* Steps of Mimic_UpdateWait. */
+enum {
+    MIMIC_WAIT_HIDDEN = 0,
+    MIMIC_WAIT_APPEAR = 1,
+    MIMIC_WAIT_FALL = 2,
+    MIMIC_WAIT_CLOSED = 3,
+    MIMIC_WAIT_OPEN = 4,
+    MIMIC_WAIT_CHASE = 5,
+};
+
 /**
  * @brief 990D8 | Enemy sub-state machine (subState) with flags in flags: 0
  * hidden; 1-2 falls (Entity_MoveWithCollisionAlt, accelY 0x2000) until it lands
@@ -133,15 +157,15 @@ void Mimic_UpdateWait(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-    case 0:
+    case MIMIC_WAIT_HIDDEN:
         entity->ext.mimic.flags |= MIMIC_FLAG_NO_CONTACT;
         entity->hidden = 1;
         break;
-    case 1:
+    case MIMIC_WAIT_APPEAR:
         entity->subState++;
         entity->hidden = 0;
         entity->accelY.whole = Q16(0.125);
-    case 2:
+    case MIMIC_WAIT_FALL:
         entity->ext.mimic.flags |= MIMIC_FLAG_NO_CONTACT | MIMIC_FLAG_HELD_FRAME;
         entity->ext.mimic.heldFrame = 0;
         entity->animFrame = 0;
@@ -154,7 +178,7 @@ void Mimic_UpdateWait(struct EwramData_EntityData *entity)
             entity->hit.flags |= HIT_NO_ATTACK;
         }
         break;
-    case 3:
+    case MIMIC_WAIT_CLOSED:
         entity->ext.mimic.flags |= MIMIC_FLAG_HELD_FRAME;
         entity->ext.mimic.heldFrame = 0;
         entity->animFrame = 0;
@@ -165,14 +189,14 @@ void Mimic_UpdateWait(struct EwramData_EntityData *entity)
             entity->subState++;
         }
         break;
-    case 4:
+    case MIMIC_WAIT_OPEN:
         if (entity->animDone)
         {
             Anim_StartIndexed(entity, 1, 0, 1);
             entity->subState++;
         }
         break;
-    case 5:
+    case MIMIC_WAIT_CHASE:
         if (EntityIsOutsideScreen(entity, 4))
             entity->hidden = 1;
         else
@@ -192,8 +216,10 @@ void Mimic_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDat
     {
         Enemy_DropRewards(entity);
         PlaySong(0x72);
-        if (entity->subState == MIMIC_WAIT_ACTIVE) Anim_StartIndexed(entity, 3, 0, 0);
-        else Anim_StartIndexed(entity, 2, 0, 0);
+        if (entity->subState == MIMIC_WAIT_ACTIVE)
+            Anim_StartIndexed(entity, 3, 0, 0);
+        else
+            Anim_StartIndexed(entity, 2, 0, 0);
         entity->palette = entity->basePalette;
         entity->timer = 0x28;
         entity->state = MIMIC_STATE_FRAGMENT_DEATH;
@@ -246,16 +272,16 @@ void MimicTrigger_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case MIMIC_TRIGGER_STATE_WAIT:
-            Hit_CheckWithPlayer(&result, entity);
-            break;
-        case MIMIC_TRIGGER_STATE_OPENED:
-            entity->hidden = 1;
-            if (entity->timer > 0x1E && !(entity->timer & 3))
-                Effect_SpawnRandom(entity->posX.whole, entity->posY.whole, 0x80000, 0x80000, entity->spriteLayer - 1);
-            if (--entity->timer == 0xFF)
-                entity->deleteRequested = 1;
-            break;
+    case MIMIC_TRIGGER_STATE_WAIT:
+        Hit_CheckWithPlayer(&result, entity);
+        break;
+    case MIMIC_TRIGGER_STATE_OPENED:
+        entity->hidden = 1;
+        if (entity->timer > 0x1E && !(entity->timer & 3))
+            Effect_SpawnRandom(entity->posX.whole, entity->posY.whole, 0x80000, 0x80000, entity->spriteLayer - 1);
+        if (--entity->timer == 0xFF)
+            entity->deleteRequested = 1;
+        break;
     }
 }
 

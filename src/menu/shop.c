@@ -624,7 +624,13 @@ void Shop_ShowConfirmWindow(void)
     s32 i;
 
     HBlankEffectSetup(0xA0, 0xA0, 2, (void *)REG_BG1VOFS);
-    { s16 v = 0x40; s32 n = 0x40; s16 *p = &rows[1]; for (i = 1; i < n; i++) *p++ = v; }
+    {
+        s16 v = 0x40;
+        s32 n = 0x40;
+        s16 *p = &rows[1];
+        for (i = 1; i < n; i++)
+            *p++ = v;
+    }
     rows[i] = 0;
     gEwramData->hBlankEffect.requestStart = 1;
     gIwramData.dispCnt |= DCNT_WIN0;
@@ -645,8 +651,14 @@ void Shop_ShowConfirmWindow(void)
 
 /* Shop menu page setup (Shop_OpenList). */
 
-static inline u8 ShopMode(struct GameState *s) { return s->shopId; }
-static inline u8 *ShopFlags(struct GameState *s) { return s->shopRowQuantities; }
+static inline u8 ShopMode(struct GameState *s)
+{
+    return s->shopId;
+}
+static inline u8 *ShopFlags(struct GameState *s)
+{
+    return s->shopRowQuantities;
+}
 
 /**
  * @brief Set up the item list page for buying or selling (building the sell

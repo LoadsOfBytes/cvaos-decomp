@@ -279,17 +279,17 @@ void MinotaurAxeHitBox_Update(struct EwramData_EntityData *entity)
         entity->state++;
         /* fall through */
     case OBJ_STATE_ACTIVE:
-        {
-            s32 angle = parent->ext.minotaurAxe.angle;
-            s32 yAngle = angle - ANGLE_90;
-            s32 dx = Sin(angle) << 4;
-            s32 dy = Sin(yAngle) << 4;
-            entity->posX.whole = parent->posX.whole + dx;
-            entity->posY.whole = parent->posY.whole + dy;
-            if (parent->state == MINOTAUR_AXE_STATE_HELD)
-                Hit_CheckWithPlayer(&result, entity);
-        }
-        break;
+    {
+        s32 angle = parent->ext.minotaurAxe.angle;
+        s32 yAngle = angle - ANGLE_90;
+        s32 dx = Sin(angle) << 4;
+        s32 dy = Sin(yAngle) << 4;
+        entity->posX.whole = parent->posX.whole + dx;
+        entity->posY.whole = parent->posY.whole + dy;
+        if (parent->state == MINOTAUR_AXE_STATE_HELD)
+            Hit_CheckWithPlayer(&result, entity);
+    }
+    break;
     }
 }
 
@@ -312,9 +312,17 @@ static inline const struct WeaponFrame *FindFrame(const struct WeaponFrame *fram
     return NULL;
 }
 
-static inline s32 ScreenY(u16 y) { struct BgLayerState *bg = &gEwramData->bgInfo[1]; s32 b = bg->yPos.part16.integer; return (s16)y - b; }
-static inline s32 ScreenX(s32 x) { struct BgLayerState *bg = &gEwramData->bgInfo[1]; return x - bg->xPos.part16.integer; }
-
+static inline s32 ScreenY(u16 y)
+{
+    struct BgLayerState *bg = &gEwramData->bgInfo[1];
+    s32 b = bg->yPos.part16.integer;
+    return (s16)y - b;
+}
+static inline s32 ScreenX(s32 x)
+{
+    struct BgLayerState *bg = &gEwramData->bgInfo[1];
+    return x - bg->xPos.part16.integer;
+}
 
 void MinotaurAxe_Update(struct EwramData_EntityData *entity)
 {
@@ -601,22 +609,22 @@ void Minotaur_UpdateAttack(struct EwramData_EntityData *entity)
     switch (entity->subState)
     {
     case MINOTAUR_ATTACK_START:
+    {
+        s32 flag = entity->ext.minotaur.flags & MINOTAUR_FLAG_HAS_AXE;
+        if (flag == 0)
         {
-            s32 flag = entity->ext.minotaur.flags & MINOTAUR_FLAG_HAS_AXE;
-            if (flag == 0)
-            {
-                Anim_StartIndexed(entity, 5, 0, 1);
-                entity->subState = MINOTAUR_ATTACK_CHARGE;
-                entity->timer = flag;
-            }
-            else
-            {
-                entity->ext.minotaur.flags &= ~MINOTAUR_FLAG_AXE_IN_HAND;
-                Anim_StartIndexed(entity, 7, 0, 0);
-                entity->subState = MINOTAUR_ATTACK_THROW;
-            }
+            Anim_StartIndexed(entity, 5, 0, 1);
+            entity->subState = MINOTAUR_ATTACK_CHARGE;
+            entity->timer = flag;
         }
-        break;
+        else
+        {
+            entity->ext.minotaur.flags &= ~MINOTAUR_FLAG_AXE_IN_HAND;
+            Anim_StartIndexed(entity, 7, 0, 0);
+            entity->subState = MINOTAUR_ATTACK_THROW;
+        }
+    }
+    break;
     case MINOTAUR_ATTACK_THROW:
         if (entity->animFlags & ANIM_FLAG_FINISHED)
         {
@@ -659,23 +667,23 @@ void Minotaur_UpdateAttack(struct EwramData_EntityData *entity)
         }
         break;
     case MINOTAUR_ATTACK_RECOVER:
+    {
+        s32 timer;
+        remaining = entity->timer;
+        timer = (u8)remaining;
+        if (timer != 0)
         {
-            s32 timer;
-            remaining = entity->timer;
-            timer = (u8)remaining;
-            if (timer != 0)
-            {
-                entity->timer = remaining - 1;
-            }
-            else
-            {
-                Anim_StartIndexed(entity, 1, 0, 1);
-                entity->state = timer;
-                entity->stage = timer;
-                entity->subState = timer;
-            }
+            entity->timer = remaining - 1;
         }
-        break;
+        else
+        {
+            Anim_StartIndexed(entity, 1, 0, 1);
+            entity->state = timer;
+            entity->stage = timer;
+            entity->subState = timer;
+        }
+    }
+    break;
     case MINOTAUR_ATTACK_SWING:
         if (entity->animStep == 3 && entity->animTimer == 0)
             PlaySong(0x86);

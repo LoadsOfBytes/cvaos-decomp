@@ -86,4 +86,3 @@ const struct EffectSequence sEventSceneEndingEmitterESequence = {
         { .x = 0x1E, .y = 0x14, .delay = 8 },
     },
 };
-

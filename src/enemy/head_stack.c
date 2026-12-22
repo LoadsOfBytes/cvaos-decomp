@@ -77,7 +77,7 @@ void HeadStackEffect_UpdateFallingPiece(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-    case 0:
+    case OBJ_STATE_INIT:
         if (!LoadDebrisGraphics(entity, sHeadStackDebrisGraphics, 1))
         {
             EntityDelete(entity);
@@ -88,7 +88,7 @@ void HeadStackEffect_UpdateFallingPiece(struct EwramData_EntityData *entity)
         entity->timer = 0x80;
         entity->velY.whole = -Q16(0.25);
         entity->state++;
-    case 1:
+    case OBJ_STATE_ACTIVE:
         EntityAccelerateAndMove(entity, 0x80000);
 
         x = (s16)entity->posX.part16.integer;
@@ -118,14 +118,17 @@ void HeadStackEffect_UpdateEmitter(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case HEAD_STACK_EMITTER_STATE_INIT:
+    {
+        if (!LoadDebrisGraphics(entity, sHeadStackDebrisGraphics, 1))
         {
-            if (!LoadDebrisGraphics(entity, sHeadStackDebrisGraphics, 1))
-            { EntityDelete(entity); return; }
-            entity->palette = 6;
-            Anim_StartIndexed(entity, 6, 0, 0);
-            entity->spriteLayer = 9;
-            entity->state++;
+            EntityDelete(entity);
+            return;
         }
+        entity->palette = 6;
+        Anim_StartIndexed(entity, 6, 0, 0);
+        entity->spriteLayer = 9;
+        entity->state++;
+    }
     case HEAD_STACK_EMITTER_STATE_ANIMATE:
         if (Anim_Update(entity) == 3)
         {
@@ -149,7 +152,8 @@ void HeadStackEffect_UpdateEmitter(struct EwramData_EntityData *entity)
             }
             entity->timer--;
         }
-        else entity->deleteRequested = 1;
+        else
+            entity->deleteRequested = 1;
         break;
     }
 }
@@ -165,7 +169,7 @@ void HeadStackEffect_UpdateParticle(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-    case 0:
+    case OBJ_STATE_INIT:
         gfx = &sHeadStackDebrisGraphics[entity->subState];
         if (!Entity_LoadGraphics(entity, gfx->graphics, gfx->palette, 0, gfx->spriteSheet))
         {
@@ -184,7 +188,7 @@ void HeadStackEffect_UpdateParticle(struct EwramData_EntityData *entity)
         entity->flipY = RandomNumberGenerator() & bit;
         entity->timer = (RandomNumberGenerator() & 0xF) + 0x10;
         entity->state++;
-    case 1:
+    case OBJ_STATE_ACTIVE:
         EntityAccelerateAndMove(entity, 0x80000);
         if (entity->timer != 0)
             entity->timer--;
@@ -206,7 +210,7 @@ void HeadStackEffect_UpdateAttack(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-    case 0:
+    case OBJ_STATE_INIT:
     {
         const struct HeadStackGraphics *t = &sHeadStackDebrisGraphics[owner->ext.headStack.type];
         if (!Entity_LoadGraphics(entity, t->graphics, t->palette, 0, t->spriteSheet))
@@ -236,7 +240,7 @@ void HeadStackEffect_UpdateAttack(struct EwramData_EntityData *entity)
         PlaySong(SE_ENEMY_DEATH);
         entity->timer = 8;
         entity->state++;
-    case 1:
+    case OBJ_STATE_ACTIVE:
         if (entity->animTimer == 0)
             if (entity->animStep == 4)
                 entity->hit.flags &= (u8)~HIT_NO_ATTACK;
@@ -259,7 +263,7 @@ void HeadStackProjectile_Update(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *child;
     switch (entity->state)
     {
-    case 0:
+    case OBJ_STATE_INIT:
     {
         const struct HeadStackGraphics *t = &sHeadStackDebrisGraphics[owner->ext.headStack.type];
         if (!Entity_LoadGraphics(entity, t->graphics, t->palette, 0, t->spriteSheet))
@@ -272,14 +276,15 @@ void HeadStackProjectile_Update(struct EwramData_EntityData *entity)
         entity->spriteLayer = 9;
         Entity_PlaceRelativeToCopy(entity, owner, -8, -12);
         entity->velX.whole = -Q16(2);
-        if (entity->flipX) entity->velX.whole = -entity->velX.whole;
+        if (entity->flipX)
+            entity->velX.whole = -entity->velX.whole;
         PlaySong(0x7A);
         entity->hp = 1;
         Hit_Enable(entity, 10, HeadStackProjectile_DamagePlayerOnContact, HeadStackProjectile_ClearHealth);
         HitBox_SetAttackRaw(entity, HITBOX(-4, -4, 8, 8));
         HitBox_SetBodyRaw(entity, HITBOX(-4, -4, 8, 8));
         entity->state++;
-    case 1:
+    case OBJ_STATE_ACTIVE:
         timer = entity->timer + 1;
         entity->timer = timer;
         if ((timer & 7) == 0)
@@ -306,7 +311,8 @@ void HeadStackProjectile_Update(struct EwramData_EntityData *entity)
         Effect_SpawnAt(entity->posX.whole, entity->posY.whole, entity->spriteLayer);
         entity->deleteRequested = 1;
     }
-    if (EntityIsOutsideScreen(entity, 1)) entity->deleteRequested = 1;
+    if (EntityIsOutsideScreen(entity, 1))
+        entity->deleteRequested = 1;
 }
 
 /**
@@ -500,7 +506,10 @@ s32 HeadStackSegment_UpdateDeath(struct EwramData_EntityData *entity)
 
 /* Column member settling. */
 /* old + (s16)(target - old): move a u16 coordinate onto target. */
-static inline s32 Approach(s32 target, u16 old) { return (s16)(target - old) + old; }
+static inline s32 Approach(s32 target, u16 old)
+{
+    return (s16)(target - old) + old;
+}
 
 /* posY of entity slot idx. */
 static inline s32 SlotY(u32 idx)
@@ -602,7 +611,11 @@ void HeadStackSegment_Update(struct EwramData_EntityData *entity)
 
 /* HeadStack_Create: create a stack of child segments from table sHeadStackDebrisGraphics. */
 
-struct Flags58 { u8 rest:6; u8 flipX:1; u8 flipY:1; } __attribute__((packed));
+struct Flags58 {
+    u8 rest:6;
+    u8 flipX:1;
+    u8 flipY:1;
+} __attribute__((packed));
 
 static inline u8 InitFromTable(struct EwramData_EntityData *entity, s32 type)
 {

@@ -99,7 +99,7 @@ struct DebugExitOptions {
     s32 gameMode;
     s32 saveFile;
     struct RoomDefinition *roomDefinition;
-    const u8* text;
+    const u8 *text;
 };
 
 struct DebugExitOptions sDebugExitOptions[] = {
@@ -221,6 +221,7 @@ enum {
     TITLE_LOGO_STATE_FADE_3 = 3,
     TITLE_LOGO_STATE_FADE_4 = 4,
     TITLE_LOGO_STATE_DONE = 5,
+    TITLE_LOGO_STATE_HIDDEN = 99,
 };
 
 /* States of TitleFlash (entity->state). */
@@ -236,6 +237,12 @@ enum {
 };
 
 /* text of each entry (see Text_GetLocalizedEntry) */
+
+/* Steps of GameModeDebugUpdate. */
+enum {
+    GAME_MODES_DEBUG_STAGE_DRAW = 0,
+    GAME_MODES_DEBUG_STAGE_SELECT = 1,
+};
 
 /**
  * @brief 2454 | Handle debug game mode
@@ -254,61 +261,70 @@ s32 GameModeDebugUpdate(void)
 
     switch (gEwramData->gameModeUpdateStage)
     {
-        case 0:
+    case GAME_MODES_DEBUG_STAGE_DRAW:
+        DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
+        BgCmdBuffer_WriteStringWide(1, 1, 0, sDebugMenuSelectText);
+        gEwramData->gameModeUpdateStage += 1;
+        gEwramData->gameModeSubStage = 0; // gameModeSubStage is used as the current option here
+        break;
+
+    case GAME_MODES_DEBUG_STAGE_SELECT:
+        for (optionEnd = 0; sDebugMenuOptions[optionEnd].text != NULL; optionEnd++)
+            ;
+
+        if (gEwramData->inputData.newInput & (KEY_START | KEY_A))
+        {
             DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
-            BgCmdBuffer_WriteStringWide(1, 1, 0, sDebugMenuSelectText);
-            gEwramData->gameModeUpdateStage += 1;
-            gEwramData->gameModeSubStage = 0; // gameModeSubStage is used as the current option here
-            break;
+            gameMode = sDebugMenuOptions[gEwramData->gameModeSubStage].gameMode;
 
-        case 1:
-            for (optionEnd = 0; sDebugMenuOptions[optionEnd].text != NULL; optionEnd++);
-
-            if (gEwramData->inputData.newInput & (KEY_START | KEY_A))
+            // Only slot 8 has Konami Logo mode, which is not possible to reach
+            if ((gameMode == GAME_MODE_KONAMI_LOGO) && (repeatedInput & KEY_SELECT))
             {
-                DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
-                gameMode = sDebugMenuOptions[gEwramData->gameModeSubStage].gameMode;
-
-                // Only slot 8 has Konami Logo mode, which is not possible to reach
-                if ((gameMode == GAME_MODE_KONAMI_LOGO) && (repeatedInput & KEY_SELECT))
+                Game_SetStartPosition(0);
+                gameMode = GAME_MODE_IN_GAME;
+            }
+        }
+        else
+        {
+            if (repeatedInput & KEY_UP)
+            {
+                if (gEwramData->gameModeSubStage != 0)
                 {
-                    Game_SetStartPosition(0);
-                    gameMode = GAME_MODE_IN_GAME;
+                    gEwramData->gameModeSubStage -= 1;
+                }
+                else
+                {
+                    // Wrap around
+                    gEwramData->gameModeSubStage = optionEnd - 1;
                 }
             }
-            else
+            else if (repeatedInput & KEY_DOWN)
             {
-                if (repeatedInput & KEY_UP)
+                gEwramData->gameModeSubStage += 1;
+                if (gEwramData->gameModeSubStage >= optionEnd)
                 {
-                    if (gEwramData->gameModeSubStage != 0)
-                    {
-                        gEwramData->gameModeSubStage -= 1;
-                    }
-                    else
-                    {
-                        // Wrap around
-                        gEwramData->gameModeSubStage = optionEnd - 1;
-                    }
-                }
-                else if (repeatedInput & KEY_DOWN)
-                {
-                    gEwramData->gameModeSubStage += 1;
-                    if (gEwramData->gameModeSubStage >= optionEnd)
-                    {
-                        // Wrap around
-                        gEwramData->gameModeSubStage = 0;
-                    }
-                }
-
-                for (option = 0; option < optionEnd; option++)
-                {
-                    BgCmdBuffer_WriteStringWide(4, option + 3, (option == gEwramData->gameModeSubStage) ? 1 : 3, sDebugMenuOptions[option].text);
+                    // Wrap around
+                    gEwramData->gameModeSubStage = 0;
                 }
             }
-            break;
+
+            for (option = 0; option < optionEnd; option++)
+            {
+                BgCmdBuffer_WriteStringWide(4, option + 3, (option == gEwramData->gameModeSubStage) ? 1 : 3, sDebugMenuOptions[option].text);
+            }
+        }
+        break;
     }
     return gameMode;
 }
+
+/* Steps of GameModeDebugExitUpdate. */
+enum {
+    GAME_MODES_DEBUG_EXIT_STAGE_DRAW = 0,
+    GAME_MODES_DEBUG_EXIT_STAGE_WAIT = 1,
+    GAME_MODES_DEBUG_EXIT_STAGE_SELECT = 2,
+    GAME_MODES_DEBUG_EXIT_STAGE_EXIT = 3,
+};
 
 /**
  * @brief 2588 | Handle exit debug game mode
@@ -326,122 +342,122 @@ s32 GameModeDebugExitUpdate(void)
 
     switch (gEwramData->gameModeUpdateStage)
     {
-        case 0:
-            gIwramData.dispCnt = DCNT_BG0;
-            DMA_COPY_32(3, &sDebugFontTiles, VRAM_BASE + 0x6000, sizeof(sDebugFontTiles));
-            DMA_COPY_32(3, &sDebugFontExtraTiles, VRAM_BASE + 0x8000, sizeof(sDebugFontExtraTiles));
-            DMA_COPY_32(3, &sDebugPalette, PALRAM_BASE, sizeof(sDebugPalette));
-            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
-            gEwramData->gameModeSubStage = 0; // gameModeSubStage is used as the current option here
+    case GAME_MODES_DEBUG_EXIT_STAGE_DRAW:
+        gIwramData.dispCnt = DCNT_BG0;
+        DMA_COPY_32(3, &sDebugFontTiles, VRAM_BASE + 0x6000, sizeof(sDebugFontTiles));
+        DMA_COPY_32(3, &sDebugFontExtraTiles, VRAM_BASE + 0x8000, sizeof(sDebugFontExtraTiles));
+        DMA_COPY_32(3, &sDebugPalette, PALRAM_BASE, sizeof(sDebugPalette));
+        DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
+        gEwramData->gameModeSubStage = 0; // gameModeSubStage is used as the current option here
 
-            for (option = 0; option < sDebugExitOptionsLength; option++)
+        for (option = 0; option < sDebugExitOptionsLength; option++)
+        {
+            BgCmdBuffer_WriteStringWide(5, option + 2, 0, sDebugExitOptions[option].text);
+        }
+
+        gEwramData->gameModeUpdateStage += 1;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case GAME_MODES_DEBUG_EXIT_STAGE_WAIT:
+        gEwramData->gameModeUpdateStage += 1;
+        gEwramData->gameModeSubStage = 0;
+        /* fallthrough */
+
+    case GAME_MODES_DEBUG_EXIT_STAGE_SELECT:
+        if (gEwramData->inputData.newInput & KEY_UP)
+        {
+            BgCmdBuffer_WriteStringWide(4, gEwramData->gameModeSubStage + 2, 2, (u8 *)sDebugExitEmptyText);
+            if (--gEwramData->gameModeSubStage > sDebugExitOptionsLength)
             {
-                BgCmdBuffer_WriteStringWide(5, option + 2, 0, sDebugExitOptions[option].text);
+                gEwramData->gameModeSubStage = sDebugExitOptionsLength - 1;
             }
-
-            gEwramData->gameModeUpdateStage += 1;
-            gEwramData->gameModeSubStage = 0;
-            break;
-
-        case 1:
-            gEwramData->gameModeUpdateStage += 1;
-            gEwramData->gameModeSubStage = 0;
-            /* fallthrough */
-
-        case 2:
-            if (gEwramData->inputData.newInput & KEY_UP)
+        }
+        else if (gEwramData->inputData.newInput & KEY_DOWN)
+        {
+            BgCmdBuffer_WriteStringWide(4, gEwramData->gameModeSubStage + 2, 2, (u8 *)sDebugExitEmptyText);
+            if (++gEwramData->gameModeSubStage >= sDebugExitOptionsLength)
             {
-                BgCmdBuffer_WriteStringWide(4, gEwramData->gameModeSubStage + 2, 2, (u8 *) sDebugExitEmptyText);
-                if (--gEwramData->gameModeSubStage > sDebugExitOptionsLength)
+                gEwramData->gameModeSubStage = 0;
+            }
+        }
+
+        BgCmdBuffer_WriteStringWide(4, gEwramData->gameModeSubStage + 2, 2, (u8 *)sDebugExitCursorText);
+        if (gEwramData->inputData.newInput & KEY_A)
+        {
+            // If entrance option picked
+            if (gEwramData->gameModeSubStage == 0)
+            {
+                if (gEwramData->inputData.heldInput & KEY_LEFT)
                 {
-                    gEwramData->gameModeSubStage = sDebugExitOptionsLength - 1;
+                    gEwramData->gameState.currentSaveSlot = 2;
                 }
-            }
-            else if (gEwramData->inputData.newInput & KEY_DOWN)
-            {
-                BgCmdBuffer_WriteStringWide(4, gEwramData->gameModeSubStage + 2, 2, (u8 *) sDebugExitEmptyText);
-                if (++gEwramData->gameModeSubStage >= sDebugExitOptionsLength)
+                else if (gEwramData->inputData.heldInput & KEY_RIGHT)
                 {
-                    gEwramData->gameModeSubStage = 0;
+                    gEwramData->gameState.currentSaveSlot = 4;
                 }
+
+                Player_InitNewGameIfNeeded();
+                gEwramData->gameState.currentArea = 0;
+                gEwramData->gameState.currentRoom = 0;
+                gEwramData->gameState.savedCameraX = 0;
+                gEwramData->gameState.savedCameraY = 0x200;
+                gEwramData->gameState.savedPlayerX = 0x78;
+                gEwramData->gameState.savedPlayerY = 0x8D;
+                gEwramData->gameState.roomData = GetRoomPointer(gEwramData->gameState.currentArea, gEwramData->gameState.currentRoom);
+                gEwramData->gameState.currentRoomDefinition = 0;
+            }
+            else
+            {
+                gEwramData->gameState.currentRoomDefinition = sDebugExitOptions[gEwramData->gameModeSubStage].roomDefinition;
+                gEwramData->gameState.shownAreaNameFlags = -1;
+                Player_InitNewGameIfNeeded();
+                Player_EquipItem(2, 0x3a);
+                Player_EquipItem(0, 8);
+                Player_EquipItem(1, 0x24);
+                Player_SetLevel(0x63);
+                Player_EquipSoulsAndRestore(5, 3, 2);
+                Player_RefreshEquipmentStats();
             }
 
-            BgCmdBuffer_WriteStringWide(4, gEwramData->gameModeSubStage + 2, 2, (u8 *) sDebugExitCursorText);
-            if (gEwramData->inputData.newInput & KEY_A)
+            if ((gEwramData->gameState.currentRoomDefinition == 0) && (gEwramData->gameState.roomData == 0))
             {
-                // If entrance option picked
-                if (gEwramData->gameModeSubStage == 0)
+                slotOffset = 0;
+                gEwramData->gameState.currentSaveSlot = sDebugExitOptions[gEwramData->gameModeSubStage].saveFile * 2;
+                hasBackup = SaveData_ReadSlotHeader(gEwramData->gameState.currentSaveSlot + 1, 0);
+                if ((gEwramData->inputData.heldInput & KEY_RIGHT) && (hasBackup != 0))
                 {
-                    if (gEwramData->inputData.heldInput & KEY_LEFT)
-                    {
-                        gEwramData->gameState.currentSaveSlot = 2;
-                    }
-                    else if (gEwramData->inputData.heldInput & KEY_RIGHT)
-                    {
-                        gEwramData->gameState.currentSaveSlot = 4;
-                    }
-                    
-                    Player_InitNewGameIfNeeded();
-                    gEwramData->gameState.currentArea = 0;
-                    gEwramData->gameState.currentRoom = 0;
-                    gEwramData->gameState.savedCameraX = 0;
-                    gEwramData->gameState.savedCameraY = 0x200;
-                    gEwramData->gameState.savedPlayerX = 0x78;
-                    gEwramData->gameState.savedPlayerY = 0x8D;
+                    slotOffset = gEwramData->saveHeaders[0].playTime != slotOffset;
+                }
+
+                if (SaveData_LoadSlotFromSram(gEwramData->gameState.currentSaveSlot + slotOffset) != 0)
+                {
                     gEwramData->gameState.roomData = GetRoomPointer(gEwramData->gameState.currentArea, gEwramData->gameState.currentRoom);
-                    gEwramData->gameState.currentRoomDefinition = 0;
                 }
                 else
                 {
-                    gEwramData->gameState.currentRoomDefinition = sDebugExitOptions[gEwramData->gameModeSubStage].roomDefinition;
-                    gEwramData->gameState.shownAreaNameFlags = -1;
-                    Player_InitNewGameIfNeeded();
-                    Player_EquipItem(2, 0x3a);
-                    Player_EquipItem(0, 8);
-                    Player_EquipItem(1, 0x24);
-                    Player_SetLevel(0x63);
-                    Player_EquipSoulsAndRestore(5, 3, 2);
-                    Player_RefreshEquipmentStats();
+                    gEwramData->gameState.currentRoomDefinition = &sCorridor03;
                 }
-
-                if ((gEwramData->gameState.currentRoomDefinition == 0) && (gEwramData->gameState.roomData == 0))
-                {
-                    slotOffset = 0;
-                    gEwramData->gameState.currentSaveSlot = sDebugExitOptions[gEwramData->gameModeSubStage].saveFile * 2;
-                    hasBackup = SaveData_ReadSlotHeader(gEwramData->gameState.currentSaveSlot + 1, 0);
-                    if ((gEwramData->inputData.heldInput & KEY_RIGHT) && (hasBackup != 0))
-                    {
-                        slotOffset = gEwramData->saveHeaders[0].playTime != slotOffset;
-                    }
-
-                    if (SaveData_LoadSlotFromSram(gEwramData->gameState.currentSaveSlot + slotOffset) != 0)
-                    {
-                        gEwramData->gameState.roomData = GetRoomPointer(gEwramData->gameState.currentArea, gEwramData->gameState.currentRoom);
-                    }
-                    else
-                    {
-                        gEwramData->gameState.currentRoomDefinition = &sCorridor03;
-                    }
-                }
-
-                gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 3;
-                gDisplayRegisters.bldCnt = BLDCNT_SCREEN_SECOND_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT | BLDCNT_SCREEN_FIRST_TARGET;
-                gDisplayRegisters.bldY = BLDY_MAX_VALUE;
-                gEwramData->gameModeUpdateStage += 1;
             }
-            break;
 
-        case 3:
-            gameMode = sDebugExitOptions[gEwramData->gameModeSubStage].gameMode;
-            gEwramData->gameState.linkPlay = 0;
-            gEwramData->gameState.bossRushMode = 0;
-            gEwramData->gameState.activatedWarpFlags[0] = -1;
+            gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 3;
+            gDisplayRegisters.bldCnt = BLDCNT_SCREEN_SECOND_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT | BLDCNT_SCREEN_FIRST_TARGET;
+            gDisplayRegisters.bldY = BLDY_MAX_VALUE;
+            gEwramData->gameModeUpdateStage += 1;
+        }
+        break;
 
-            if (sDebugExitOptions[gEwramData->gameModeSubStage].roomDefinition != &sCorridor03)
-            {
-                GameFlag_Set(FLAG_PROLOGUE_DONE);
-            }
-            break;
+    case GAME_MODES_DEBUG_EXIT_STAGE_EXIT:
+        gameMode = sDebugExitOptions[gEwramData->gameModeSubStage].gameMode;
+        gEwramData->gameState.linkPlay = 0;
+        gEwramData->gameState.bossRushMode = 0;
+        gEwramData->gameState.activatedWarpFlags[0] = -1;
+
+        if (sDebugExitOptions[gEwramData->gameModeSubStage].roomDefinition != &sCorridor03)
+        {
+            GameFlag_Set(FLAG_PROLOGUE_DONE);
+        }
+        break;
     }
 
     return gameMode;
@@ -473,6 +489,15 @@ void KonamiCodeCheck(void)
     }
 }
 
+/* Steps of GameModeKonamiLogoUpdate. */
+enum {
+    GAME_MODES_KONAMI_STAGE_INIT = 0,
+    GAME_MODES_KONAMI_STAGE_LOAD = 1,
+    GAME_MODES_KONAMI_STAGE_FADE_IN = 2,
+    GAME_MODES_KONAMI_STAGE_SHOW = 3,
+    GAME_MODES_KONAMI_STAGE_FADE_OUT = 4,
+};
+
 /**
  * @brief 2990 | Handle Konami logo game mode
  * 
@@ -486,81 +511,90 @@ s32 GameModeKonamiLogoUpdate(void)
 
     switch (gEwramData->gameModeUpdateStage)
     {
-        case 0:
-            gIwramData.dispCnt = DCNT_BG0;
-            gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(0, 28, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256);
-            gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_INCREASE_EFFECT;
-            gDisplayRegisters.bldY = BLDY_MAX_VALUE;
-            EntityDeleteAll();
-            ObjTiles_Init();
-            Obj_Init();
-            Sprite_Init();
-            Palette_Init();
-            Text_Initialize();
-            HitBox_ClearAll();
-            if ((gEwramData->gameState.konamiCodeEnableBits & 0x3F) && (gEwramData->konamiCodeInputsCounter != UCHAR_MAX))
-            {
-                gEwramData->konamiCodeInputsCounter = 1;
-            }
-            else
-            {
-                gEwramData->konamiCodeInputsCounter = 0;
-            }
+    case GAME_MODES_KONAMI_STAGE_INIT:
+        gIwramData.dispCnt = DCNT_BG0;
+        gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(0, 28, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256);
+        gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_INCREASE_EFFECT;
+        gDisplayRegisters.bldY = BLDY_MAX_VALUE;
+        EntityDeleteAll();
+        ObjTiles_Init();
+        Obj_Init();
+        Sprite_Init();
+        Palette_Init();
+        Text_Initialize();
+        HitBox_ClearAll();
+        if ((gEwramData->gameState.konamiCodeEnableBits & 0x3F) && (gEwramData->konamiCodeInputsCounter != UCHAR_MAX))
+        {
+            gEwramData->konamiCodeInputsCounter = 1;
+        }
+        else
+        {
+            gEwramData->konamiCodeInputsCounter = 0;
+        }
+        gEwramData->gameModeUpdateStage += 1;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case GAME_MODES_KONAMI_STAGE_LOAD:
+        Gfx_CopyResource((u8 *)sKonamiLogoGfx, VRAM_BASE, 0);
+        BgPalette_LoadRange((u8 *)sKonamiLogoBgPalette, 0, 1, 0);
+        BgMap_Setup(0, (struct BgMapMetadata *)sKonamiLogoBgMap, 0, 0);
+        gEwramData->gameModeUpdateStage += 1;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case GAME_MODES_KONAMI_STAGE_FADE_IN:
+        if (gDisplayRegisters.bldY > 1)
+        {
+            gDisplayRegisters.bldY -= 1;
+        }
+        else
+        {
+            gDisplayRegisters.bldY = 0;
+            gEwramData->gameModeTimer = 4 * 60; // Display for 4 seconds
             gEwramData->gameModeUpdateStage += 1;
             gEwramData->gameModeSubStage = 0;
-            break;
+        }
+        break;
 
-        case 1:
-            Gfx_CopyResource((u8 *)sKonamiLogoGfx, VRAM_BASE, 0);
-            BgPalette_LoadRange((u8 *)sKonamiLogoBgPalette, 0, 1, 0);
-            BgMap_Setup(0, (struct BgMapMetadata *)sKonamiLogoBgMap, 0, 0);
+    case GAME_MODES_KONAMI_STAGE_SHOW:
+        KonamiCodeCheck();
+        if ((--gEwramData->gameModeTimer == 0) || (gEwramData->inputData.newInput & (KEY_START | KEY_A)))
+        {
+            gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
             gEwramData->gameModeUpdateStage += 1;
             gEwramData->gameModeSubStage = 0;
-            break;
+        }
+        break;
 
-        case 2:
-            if (gDisplayRegisters.bldY > 1)
+    case GAME_MODES_KONAMI_STAGE_FADE_OUT:
+        if (gDisplayRegisters.bldY < BLDY_MAX_VALUE)
+        {
+            gDisplayRegisters.bldY += 1;
+        }
+        else
+        {
+            if (gEwramData->konamiCodeInputsCounter == (ARRAY_SIZE(sKonamiCodeInputs) + 1))
             {
-                gDisplayRegisters.bldY -= 1;
+                PlaySong(SE_428);
+                gEwramData->konamiCodeInputsCounter = UCHAR_MAX;
             }
-            else
-            {
-                gDisplayRegisters.bldY = 0;
-                gEwramData->gameModeTimer = 4 * 60; // Display for 4 seconds
-                gEwramData->gameModeUpdateStage += 1;
-                gEwramData->gameModeSubStage = 0;
-            }
-            break;
-
-        case 3:
-            KonamiCodeCheck();
-            if ((--gEwramData->gameModeTimer == 0) || (gEwramData->inputData.newInput & (KEY_START | KEY_A)))
-            {
-                gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
-                gEwramData->gameModeUpdateStage += 1;
-                gEwramData->gameModeSubStage = 0;
-            }
-            break;
-    
-        case 4:
-            if (gDisplayRegisters.bldY < BLDY_MAX_VALUE)
-            {
-                gDisplayRegisters.bldY += 1;
-            }
-            else
-            {
-                if (gEwramData->konamiCodeInputsCounter == (ARRAY_SIZE(sKonamiCodeInputs) + 1))
-                {
-                    PlaySong(SE_428);
-                    gEwramData->konamiCodeInputsCounter = UCHAR_MAX;
-                }
-                gameMode = GAME_MODE_TITLE_SCREEN;
-            }
-            break;
+            gameMode = GAME_MODE_TITLE_SCREEN;
+        }
+        break;
     }
 
     return gameMode;
 }
+
+/* Steps of GameModeLicensedByNintendoUpdate. */
+enum {
+    GAME_MODES_LICENSE_STAGE_INIT = 0,
+    GAME_MODES_LICENSE_STAGE_LOAD = 1,
+    GAME_MODES_LICENSE_STAGE_FADE_IN = 2,
+    GAME_MODES_LICENSE_STAGE_SHOW = 3,
+    GAME_MODES_LICENSE_STAGE_FADE_OUT = 4,
+};
 
 /**
  * @brief 2B54 | Handle Licensed by Nintendo game mode
@@ -575,60 +609,70 @@ s32 GameModeLicensedByNintendoUpdate(void)
 
     switch (gEwramData->gameModeUpdateStage)
     {
-        case 0:
-            gIwramData.dispCnt = DCNT_BG0;
-            gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(0, 28, BGCNT_LOW_MID_PRIORITY, BGCNT_SIZE_256x256);
+    case GAME_MODES_LICENSE_STAGE_INIT:
+        gIwramData.dispCnt = DCNT_BG0;
+        gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(0, 28, BGCNT_LOW_MID_PRIORITY, BGCNT_SIZE_256x256);
+        gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_INCREASE_EFFECT;
+        gDisplayRegisters.bldY = BLDY_MAX_VALUE;
+        gEwramData->gameModeUpdateStage += 1;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case GAME_MODES_LICENSE_STAGE_LOAD:
+        Gfx_CopyResource((u8 *)sLicensedByNintendoGfx, VRAM_BASE, 0);
+        BgPalette_Load((u8 *)sLicensedByNintendoBgPalette);
+        BgMap_Setup(0, (struct BgMapMetadata *)sLicensedByNintendoBgMap, 0, 0);
+        gEwramData->gameModeUpdateStage += 1;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case GAME_MODES_LICENSE_STAGE_FADE_IN:
+        if (gDisplayRegisters.bldY > 1)
+        {
+            gDisplayRegisters.bldY -= 2;
+        }
+        else
+        {
+            gDisplayRegisters.bldY = 0;
+            gEwramData->gameModeTimer = 2 * 60; // Display for 2 seconds
+            gEwramData->gameModeUpdateStage += 1;
+            gEwramData->gameModeSubStage = 0;
+        }
+        break;
+
+    case GAME_MODES_LICENSE_STAGE_SHOW:
+        if (--gEwramData->gameModeTimer == 0)
+        {
             gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_INCREASE_EFFECT;
-            gDisplayRegisters.bldY = BLDY_MAX_VALUE;
             gEwramData->gameModeUpdateStage += 1;
             gEwramData->gameModeSubStage = 0;
-            break;
+        }
+        break;
 
-        case 1:
-            Gfx_CopyResource((u8 *)sLicensedByNintendoGfx, VRAM_BASE, 0);
-            BgPalette_Load((u8 *)sLicensedByNintendoBgPalette);
-            BgMap_Setup(0, (struct BgMapMetadata *)sLicensedByNintendoBgMap, 0, 0);
-            gEwramData->gameModeUpdateStage += 1;
-            gEwramData->gameModeSubStage = 0;
-            break;
-
-        case 2:
-            if (gDisplayRegisters.bldY > 1)
-            {
-                gDisplayRegisters.bldY -= 2;
-            }
-            else
-            {
-                gDisplayRegisters.bldY = 0;
-                gEwramData->gameModeTimer = 2 * 60; // Display for 2 seconds
-                gEwramData->gameModeUpdateStage += 1;
-                gEwramData->gameModeSubStage = 0;
-            }
-            break;
-
-        case 3:
-            if (--gEwramData->gameModeTimer == 0)
-            {
-                gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_INCREASE_EFFECT;
-                gEwramData->gameModeUpdateStage += 1;
-                gEwramData->gameModeSubStage = 0;
-            }
-            break;
-
-        case 4:
-            if (gDisplayRegisters.bldY < BLDY_MAX_VALUE)
-            {
-                gDisplayRegisters.bldY += 2;
-            }
-            else
-            {
-                gameMode = GAME_MODE_KONAMI_LOGO;
-            }
-            break;
+    case GAME_MODES_LICENSE_STAGE_FADE_OUT:
+        if (gDisplayRegisters.bldY < BLDY_MAX_VALUE)
+        {
+            gDisplayRegisters.bldY += 2;
+        }
+        else
+        {
+            gameMode = GAME_MODE_KONAMI_LOGO;
+        }
+        break;
     }
 
     return gameMode;
 }
+
+/* Steps of GameModeResetUpdate. */
+enum {
+    GAME_MODES_LANGUAGE_STAGE_SKIP = 0,
+    GAME_MODES_LANGUAGE_STAGE_INIT = 1,
+    GAME_MODES_LANGUAGE_STAGE_DRAW = 2,
+    GAME_MODES_LANGUAGE_STAGE_FADE_IN = 3,
+    GAME_MODES_LANGUAGE_STAGE_SELECT = 4,
+    GAME_MODES_LANGUAGE_STAGE_FADE_OUT = 5,
+};
 
 /**
  * @brief 2C88 | Handle reset game mode
@@ -651,125 +695,125 @@ s32 GameModeResetUpdate(void)
 
     switch (gEwramData->gameModeUpdateStage)
     {
-        case 0:
-            if (gameState->language != 1)
-            {
-                gameState->language = 1;
-                SaveData_SaveLanguage();
-            }
-            gameMode = GAME_MODE_LICENSED_BY_NINTENDO;
-            break;
-    
-        case 1:
-            gIwramData.dispCnt = DCNT_BG0;
-            gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(0, 28, BGCNT_LOW_MID_PRIORITY, BGCNT_SIZE_256x256);
+    case GAME_MODES_LANGUAGE_STAGE_SKIP:
+        if (gameState->language != 1)
+        {
+            gameState->language = 1;
+            SaveData_SaveLanguage();
+        }
+        gameMode = GAME_MODE_LICENSED_BY_NINTENDO;
+        break;
+
+    case GAME_MODES_LANGUAGE_STAGE_INIT:
+        gIwramData.dispCnt = DCNT_BG0;
+        gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(0, 28, BGCNT_LOW_MID_PRIORITY, BGCNT_SIZE_256x256);
+        gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_INCREASE_EFFECT;
+        gDisplayRegisters.bldY = BLDY_MAX_VALUE;
+        DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
+        DMA_FILL_32(3, 0, VRAM_BASE + 0x0000, 0x2000);
+        gEwramData->gameModeUpdateStage += 1;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case GAME_MODES_LANGUAGE_STAGE_DRAW:
+        HudMap_WriteTiles(0xA, 5, 0xF020, 0xA);
+        HudMap_WriteTiles(0xA, 7, 0xF040, 0xA);
+        HudMap_WriteTiles(0xA, 9, 0xF060, 0xA);
+        BgPalette_LoadRange((u8 *)sTextBgPalette, 0, 1, 0xF);
+        Text_Initialize();
+        Text_SetForegroundColor(8);
+        Text_SetBackgroundColor(0);
+        Text8_SetRegion(0, 0, 0x1E, 4);
+        Text8_ClearRegion();
+        Text8_SetCursor(2, 1);
+        Text8_Print(sTextEntries[0xB4C], 0); // "English\n"
+        Text8_SetCursor(2, 2);
+        Text8_Print(sTextEntries[0xB4D], 0); // "Français\n"
+        Text8_SetCursor(2, 3);
+        Text8_Print(sTextEntries[0xB4E], 0); // "Deutsch\n"
+
+        if ((gameState->language == 0) || (gameState->language > last))
+        {
+            gameState->language = first;
+        }
+        Text8_SetCursor(0, gameState->language);
+        Text8_PutChar(0x3E);
+        gEwramData->gameModeUpdateStage += 1;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case GAME_MODES_LANGUAGE_STAGE_FADE_IN:
+        if (gDisplayRegisters.bldY > 1)
+        {
+            gDisplayRegisters.bldY -= 2;
+        }
+        else
+        {
+            gDisplayRegisters.bldY = 0;
+            gEwramData->gameModeTimer = 2 * 60; // 2 second timer? Seems unused
+            gEwramData->gameModeUpdateStage += 1;
+            gEwramData->gameModeSubStage = 0;
+        }
+        break;
+
+    case GAME_MODES_LANGUAGE_STAGE_SELECT:
+        selected = gameState->language;
+        prevSelected = selected;
+        if (gEwramData->inputData.newInput & KEY_A)
+        {
             gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_INCREASE_EFFECT;
-            gDisplayRegisters.bldY = BLDY_MAX_VALUE;
-            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
-            DMA_FILL_32(3, 0, VRAM_BASE + 0x0000, 0x2000);
             gEwramData->gameModeUpdateStage += 1;
             gEwramData->gameModeSubStage = 0;
-            break;
-
-        case 2:
-            HudMap_WriteTiles(0xA, 5, 0xF020, 0xA);
-            HudMap_WriteTiles(0xA, 7, 0xF040, 0xA);
-            HudMap_WriteTiles(0xA, 9, 0xF060, 0xA);
-            BgPalette_LoadRange((u8 *)sTextBgPalette, 0, 1, 0xF);
-            Text_Initialize();
-            Text_SetForegroundColor(8);
-            Text_SetBackgroundColor(0);
-            Text8_SetRegion(0, 0, 0x1E, 4);
-            Text8_ClearRegion();
-            Text8_SetCursor(2, 1);
-            Text8_Print(sTextEntries[0xB4C], 0); // "English\n"
-            Text8_SetCursor(2, 2);
-            Text8_Print(sTextEntries[0xB4D], 0); // "Français\n"
-            Text8_SetCursor(2, 3);
-            Text8_Print(sTextEntries[0xB4E], 0); // "Deutsch\n"
-
-            if ((gameState->language == 0) || (gameState->language > last))
+        }
+        else if (gEwramData->inputData.newInput & KEY_B)
+        {
+            selected = first;
+        }
+        else if (gEwramData->inputData.newInput & KEY_UP)
+        {
+            if (selected == first)
             {
-                gameState->language = first;
-            }
-            Text8_SetCursor(0, gameState->language);
-            Text8_PutChar(0x3E);
-            gEwramData->gameModeUpdateStage += 1;
-            gEwramData->gameModeSubStage = 0;
-            break;
-
-        case 3:
-            if (gDisplayRegisters.bldY > 1)
-            {
-                gDisplayRegisters.bldY -= 2;
+                selected = last;
             }
             else
             {
-                gDisplayRegisters.bldY = 0;
-                gEwramData->gameModeTimer = 2 * 60; // 2 second timer? Seems unused
-                gEwramData->gameModeUpdateStage += 1;
-                gEwramData->gameModeSubStage = 0;
+                selected -= 1;
             }
-            break;
-
-        case 4:
-            selected = gameState->language;
-            prevSelected = selected;
-            if (gEwramData->inputData.newInput & KEY_A)
-            {
-                gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_INCREASE_EFFECT;
-                gEwramData->gameModeUpdateStage += 1;
-                gEwramData->gameModeSubStage = 0;
-            }
-            else if (gEwramData->inputData.newInput & KEY_B)
+        }
+        else if (gEwramData->inputData.newInput & KEY_DOWN)
+        {
+            if (selected == last)
             {
                 selected = first;
             }
-            else if (gEwramData->inputData.newInput & KEY_UP)
-            {
-                if (selected == first)
-                {
-                    selected = last;
-                }
-                else
-                {
-                    selected -= 1;
-                }
-            }
-            else if (gEwramData->inputData.newInput & KEY_DOWN)
-            {
-                if (selected == last)
-                {
-                    selected = first;
-                }
-                else
-                {
-                    selected += 1;
-                }
-            }
-
-            if (prevSelected != selected)
-            {
-                gameState->language = selected;
-                Text8_SetCursor(0, prevSelected);
-                Text8_PutChar(0x20);
-                Text8_PutChar(0x20);
-                Text8_SetCursor(0, selected);
-                Text8_PutChar(0x3E);
-            }
-            break;
-
-        case 5:
-            if (gDisplayRegisters.bldY < BLDY_MAX_VALUE)
-            {
-                gDisplayRegisters.bldY += 2;
-            }
             else
             {
-                SaveData_SaveLanguage();
-                gameMode = GAME_MODE_LICENSED_BY_NINTENDO;
+                selected += 1;
             }
-            break;
+        }
+
+        if (prevSelected != selected)
+        {
+            gameState->language = selected;
+            Text8_SetCursor(0, prevSelected);
+            Text8_PutChar(0x20);
+            Text8_PutChar(0x20);
+            Text8_SetCursor(0, selected);
+            Text8_PutChar(0x3E);
+        }
+        break;
+
+    case GAME_MODES_LANGUAGE_STAGE_FADE_OUT:
+        if (gDisplayRegisters.bldY < BLDY_MAX_VALUE)
+        {
+            gDisplayRegisters.bldY += 2;
+        }
+        else
+        {
+            SaveData_SaveLanguage();
+            gameMode = GAME_MODE_LICENSED_BY_NINTENDO;
+        }
+        break;
     }
     return gameMode;
 }
@@ -792,7 +836,7 @@ void TitleScreen_SetLogoWave(s32 amplitude)
     hBlankBuf = gEwramData->hBlankEffect.hBlankBuffer[1 - gEwramData->hBlankEffect.currentBuffer];
     angle = gEwramData->frameCounter << 10;
     HBlankEffectSetupWide(0, (s32)(SCREEN_SIZE_Y * 0.75f), 2, REG_BG1HOFS);
-    
+
     for (scanline = 0; scanline < (s32)(SCREEN_SIZE_Y * 0.75f); scanline++)
     {
         if ((amplitude * (Sin(angle) >> 8)) < 0)
@@ -818,7 +862,7 @@ void TitleScreen_SetLogoWave(s32 amplitude)
 }
 
 struct TitlePaletteBlendStep {
-    u16* paletteResource; // Type?
+    u16 *paletteResource; // Type?
     u16 sourcePalette;
     u16 duration;
 };
@@ -902,7 +946,7 @@ void TitleScreen_StepPaletteCycle(void)
     if (logo->ext.titleLogo.paletteTimer++ > step->duration)
     {
         logo->ext.titleLogo.paletteTimer = 0;
-        BgPalette_LoadRange((void*)step->paletteResource, step->sourcePalette, 1, 0);
+        BgPalette_LoadRange((void *)step->paletteResource, step->sourcePalette, 1, 0);
 
         logo->ext.titleLogo.paletteStep += 1;
         if (logo->ext.titleLogo.paletteStep >= ARRAY_SIZE(sTitlePaletteBlendSteps))
@@ -911,7 +955,7 @@ void TitleScreen_StepPaletteCycle(void)
         }
 
         step = &sTitlePaletteBlendSteps[logo->ext.titleLogo.paletteStep];
-        BgPalette_StartBlend(0, (void*)step->paletteResource, step->sourcePalette, 0x10000, 0, step->duration);
+        BgPalette_StartBlend(0, (void *)step->paletteResource, step->sourcePalette, 0x10000, 0, step->duration);
     }
 }
 
@@ -961,7 +1005,7 @@ static inline void TitleScreenSetAffine_inline(s16 scale)
     src.sx = scale;
     src.sy = scale;
     src.alpha = gEwramData->frameCounter * 0x10;
-    BgAffineSet(&src, (struct BgAffineDstData *) &gDisplayRegisters.bg2PA, 1);
+    BgAffineSet(&src, (struct BgAffineDstData *)&gDisplayRegisters.bg2PA, 1);
 }
 
 /* Per-frame update of the title logo (palette cycling). */
@@ -969,6 +1013,20 @@ static inline void TitleScreenStep(struct EwramData_EntityData *logo)
 {
     TitleScreen_StepPaletteCycle();
 }
+/* Steps of GameModeTitleScreenUpdate. */
+enum {
+    GAME_MODES_TITLE_STAGE_INIT = 0,
+    GAME_MODES_TITLE_STAGE_LOAD = 1,
+    GAME_MODES_TITLE_STAGE_FADE_IN = 2,
+    GAME_MODES_TITLE_STAGE_LOGO_APPROACH = 3,
+    GAME_MODES_TITLE_STAGE_LOGO_DESCEND = 4,
+    GAME_MODES_TITLE_STAGE_LOGO_ZOOM = 5,
+    GAME_MODES_TITLE_STAGE_WAIT_EFFECTS = 6,
+    GAME_MODES_TITLE_STAGE_SHOW_TEXT = 7,
+    GAME_MODES_TITLE_STAGE_WAIT_START = 8,
+    GAME_MODES_TITLE_STAGE_FADE_OUT = 9,
+};
+
 /* Title screen game mode. */
 s32 GameModeTitleScreenUpdate(void)
 {
@@ -988,276 +1046,276 @@ s32 GameModeTitleScreenUpdate(void)
 
     switch (gEwramData->gameModeUpdateStage)
     {
-        case 0:
-            gIwramData.dispCnt = 0;
-            gDisplayRegisters.bgOfs[0].hOfs = 0;
-            gDisplayRegisters.bgOfs[0].vOfs = 0;
-            gDisplayRegisters.bgOfs[1].hOfs = 0;
-            gDisplayRegisters.bgOfs[1].vOfs = 0;
-            gDisplayRegisters.bgOfs[2].hOfs = 0;
-            gDisplayRegisters.bgOfs[2].vOfs = 0;
-            gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
-            gDisplayRegisters.bldY = BLDY_MAX_VALUE;
-            fadedOut = C_16_2_8(BLDALPHA_MAX_VALUE, 0);
-            gDisplayRegisters.bldAlpha = fadedOut;
+    case GAME_MODES_TITLE_STAGE_INIT:
+        gIwramData.dispCnt = 0;
+        gDisplayRegisters.bgOfs[0].hOfs = 0;
+        gDisplayRegisters.bgOfs[0].vOfs = 0;
+        gDisplayRegisters.bgOfs[1].hOfs = 0;
+        gDisplayRegisters.bgOfs[1].vOfs = 0;
+        gDisplayRegisters.bgOfs[2].hOfs = 0;
+        gDisplayRegisters.bgOfs[2].vOfs = 0;
+        gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
+        gDisplayRegisters.bldY = BLDY_MAX_VALUE;
+        fadedOut = C_16_2_8(BLDALPHA_MAX_VALUE, 0);
+        gDisplayRegisters.bldAlpha = fadedOut;
 
-            gEwramData->gameModeCounter = 0;
-            gEwramData->gameModeTimer = 0;
-            gEwramData->startPauseEnabled = 0;
-            gEwramData->paused = 0;
-            gEwramData->gameModeUpdateStage = 1;
+        gEwramData->gameModeCounter = 0;
+        gEwramData->gameModeTimer = 0;
+        gEwramData->startPauseEnabled = 0;
+        gEwramData->paused = 0;
+        gEwramData->gameModeUpdateStage = GAME_MODES_TITLE_STAGE_LOAD;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case GAME_MODES_TITLE_STAGE_LOAD:
+        PlaySong(MUS_BLACK_SUN);
+        EntityDeleteAll();
+        ObjTiles_Init();
+        Obj_Init();
+        Sprite_Init();
+        Palette_Init();
+        Text_Initialize();
+        HitBox_ClearAll();
+        ObjPalette_StopColorFade();
+        BgPalette_StopColorFade();
+
+        gIwramData.dispCnt = DCNT_WINOBJ | DCNT_OBJ | DCNT_BG2 | DCNT_MODE_1;
+        gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(2, 28, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256);
+        gDisplayRegisters.bgCnt[1] = CREATE_BGCNT(2, 29, BGCNT_HIGH_MID_PRIORITY, BGCNT_SIZE_256x256);
+        gDisplayRegisters.bgCnt[2] = CREATE_BGCNT(0, 30, BGCNT_LOW_MID_PRIORITY, BGCNT_SIZE_512x256) | BGCNT_256_COLOR;
+
+        Obj_SetBgLayer(7, 0);
+        Obj_SetBgLayer(6, 1);
+        Obj_SetBgLayer(0x16, 2);
+        Bg_SyncPriorities();
+        Gfx_CopyResource((u8 *)sTitleScreenGfx2, VRAM_BASE, 0);
+        Gfx_CopyResource((u8 *)sTitleScreenGfx3, VRAM_BASE + 0x8000, 0);
+        BgPalette_Load((u8 *)sTitleScreenBgPalette);
+        BgMap_Setup(0, (struct BgMapMetadata *)sTitleScreenBgMap2, 0, 0);
+        BgMap_Setup(1, (struct BgMapMetadata *)sTitleScreenBgMap3, 0, 0);
+        BgMap_Setup(2, (struct BgMapMetadata *)sTitleScreenBgMap, 0, 0);
+        TitleScreenLogo_Create(logo);
+        TitleScreen_CreateEffects(overlay);
+
+        logo->posX.whole = 0x980000;
+        logo->posY.whole = 0x700000;
+        TitleScreenSetAffine_inline(0x108 - logo->ext.titleLogo.distance / 0x8000);
+
+        gEwramData->gameModeUpdateStage = GAME_MODES_TITLE_STAGE_FADE_IN;
+        gEwramData->gameModeSubStage = 0;
+        /* fallthrough */
+    case GAME_MODES_TITLE_STAGE_FADE_IN:
+        TitleScreenStep(&gEwramData->entityData[0x12]);
+
+        gDisplayRegisters.bldY = BLDY_MAX_VALUE - (gEwramData->gameModeTimer >> 1);
+        if (gDisplayRegisters.bldY > 0)
+        {
+            gEwramData->gameModeTimer += 1;
+        }
+        else
+        {
+            gDisplayRegisters.bldCnt = BLDCNT_SCREEN_SECOND_TARGET | BLDCNT_ALPHA_BLENDING_EFFECT;
+            gEwramData->gameModeUpdateStage = GAME_MODES_TITLE_STAGE_LOGO_APPROACH;
             gEwramData->gameModeSubStage = 0;
-            break;
-    
-        case 1:
-            PlaySong(MUS_BLACK_SUN);
-            EntityDeleteAll();
-            ObjTiles_Init();
-            Obj_Init();
-            Sprite_Init();
-            Palette_Init();
-            Text_Initialize();
-            HitBox_ClearAll();
-            ObjPalette_StopColorFade();
-            BgPalette_StopColorFade();
+        }
+        break;
 
-            gIwramData.dispCnt = DCNT_WINOBJ | DCNT_OBJ | DCNT_BG2 | DCNT_MODE_1;
-            gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(2, 28, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256);
-            gDisplayRegisters.bgCnt[1] = CREATE_BGCNT(2, 29, BGCNT_HIGH_MID_PRIORITY, BGCNT_SIZE_256x256);
-            gDisplayRegisters.bgCnt[2] = CREATE_BGCNT(0, 30, BGCNT_LOW_MID_PRIORITY, BGCNT_SIZE_512x256) | BGCNT_256_COLOR;
+    case GAME_MODES_TITLE_STAGE_LOGO_APPROACH:
+        TitleScreenStep(&gEwramData->entityData[0x12]);
 
-            Obj_SetBgLayer(7, 0);
-            Obj_SetBgLayer(6, 1);
-            Obj_SetBgLayer(0x16, 2);
-            Bg_SyncPriorities();
-            Gfx_CopyResource((u8 *)sTitleScreenGfx2, VRAM_BASE, 0);
-            Gfx_CopyResource((u8 *)sTitleScreenGfx3, VRAM_BASE + 0x8000, 0);
-            BgPalette_Load((u8 *)sTitleScreenBgPalette);
-            BgMap_Setup(0, (struct BgMapMetadata *)sTitleScreenBgMap2, 0, 0);
-            BgMap_Setup(1, (struct BgMapMetadata *)sTitleScreenBgMap3, 0, 0);
-            BgMap_Setup(2, (struct BgMapMetadata *)sTitleScreenBgMap, 0, 0);
-            TitleScreenLogo_Create(logo);
-            TitleScreen_CreateEffects(overlay);
+        if (logo->ext.titleLogo.distance != 0)
+        {
+            logo->ext.titleLogo.distance -= 0x2000;
+            logo->posX.whole -= 0x2000;
+            logo->posY.whole -= 0x2000;
 
-            logo->posX.whole = 0x980000;
-            logo->posY.whole = 0x700000;
+            if (logo->ext.titleLogo.distance == 0x40000)
+            {
+                gDisplayRegisters.bldY = BLDY_MAX_VALUE;
+                TitleScreen_SpawnFlash(0, 0x18, 0xEF);
+                TitleScreen_SpawnFlash(1, 0x20, 0x89);
+            }
+
+            if (logo->ext.titleLogo.distance < 0x30000)
+            {
+                logo->ext.titleLogo.flags |= TITLE_LOGO_FLAG_FADE_IN;
+                gEwramData->gameModeUpdateStage = GAME_MODES_TITLE_STAGE_LOGO_DESCEND;
+                gEwramData->gameModeSubStage = 0;
+            }
+
             TitleScreenSetAffine_inline(0x108 - logo->ext.titleLogo.distance / 0x8000);
+        }
+        break;
 
-            gEwramData->gameModeUpdateStage = 2;
+    case GAME_MODES_TITLE_STAGE_LOGO_DESCEND:
+        TitleScreenStep(&gEwramData->entityData[0x12]);
+
+        if (logo->ext.titleLogo.distance != 0)
+        {
+            logo->ext.titleLogo.distance -= 0x2000;
+            logo->posX.whole -= 0x2000;
+            logo->posY.whole -= 0x2000;
+
+            TitleScreenSetAffine_inline(0x108 - logo->ext.titleLogo.distance / 0x8000);
+        }
+
+        if ((logo->ext.titleLogo.flags & TITLE_LOGO_FLAG_FADE_IN_DONE))
+        {
+            gEwramData->gameModeUpdateStage = GAME_MODES_TITLE_STAGE_LOGO_ZOOM;
             gEwramData->gameModeSubStage = 0;
-            /* fallthrough */
-        case 2:
-            TitleScreenStep(&gEwramData->entityData[0x12]);
 
-            gDisplayRegisters.bldY = BLDY_MAX_VALUE - (gEwramData->gameModeTimer >> 1);
-            if (gDisplayRegisters.bldY > 0)
+        case GAME_MODES_TITLE_STAGE_LOGO_ZOOM:
+            TitleScreenStep(&gEwramData->entityData[0x12]);
+            TitleScreenSetAffine_inline(0x118 - logo->ext.titleLogo.zoomStep);
+            if (logo->ext.titleLogo.flags & TITLE_LOGO_FLAG_FADE_IN_DONE)
             {
-                gEwramData->gameModeTimer += 1;
+                logo->objMode = 2;
+            }
+
+            if (logo->ext.titleLogo.zoomStep < 0x40)
+            {
+                logo->ext.titleLogo.zoomStep += 1;
             }
             else
             {
-                gDisplayRegisters.bldCnt = BLDCNT_SCREEN_SECOND_TARGET | BLDCNT_ALPHA_BLENDING_EFFECT;
-                gEwramData->gameModeUpdateStage = 3;
-                gEwramData->gameModeSubStage = 0;
-            }
-            break;
-    
-        case 3:
-            TitleScreenStep(&gEwramData->entityData[0x12]);
-
-            if (logo->ext.titleLogo.distance != 0)
-            {
-                logo->ext.titleLogo.distance -= 0x2000;
-                logo->posX.whole -= 0x2000;
-                logo->posY.whole -= 0x2000;
-
-                if (logo->ext.titleLogo.distance == 0x40000)
-                {
-                    gDisplayRegisters.bldY = BLDY_MAX_VALUE;
-                    TitleScreen_SpawnFlash(0, 0x18, 0xEF);
-                    TitleScreen_SpawnFlash(1, 0x20, 0x89);
-                }
-
-                if (logo->ext.titleLogo.distance < 0x30000)
-                {
-                    logo->ext.titleLogo.flags |= TITLE_LOGO_FLAG_FADE_IN;
-                    gEwramData->gameModeUpdateStage = 4;
-                    gEwramData->gameModeSubStage = 0;
-                }
-
-                TitleScreenSetAffine_inline(0x108 - logo->ext.titleLogo.distance / 0x8000);
-            }
-            break;
-    
-        case 4:
-            TitleScreenStep(&gEwramData->entityData[0x12]);
-
-            if (logo->ext.titleLogo.distance != 0)
-            {
-                logo->ext.titleLogo.distance -= 0x2000;
-                logo->posX.whole -= 0x2000;
-                logo->posY.whole -= 0x2000;
-
-                TitleScreenSetAffine_inline(0x108 - logo->ext.titleLogo.distance / 0x8000);
-            }
-
-            if ((logo->ext.titleLogo.flags & TITLE_LOGO_FLAG_FADE_IN_DONE))
-            {
-                gEwramData->gameModeUpdateStage = 5;
-                gEwramData->gameModeSubStage = 0;
-
-            case 5:
-                TitleScreenStep(&gEwramData->entityData[0x12]);
-                TitleScreenSetAffine_inline(0x118 - logo->ext.titleLogo.zoomStep);
-                if (logo->ext.titleLogo.flags & TITLE_LOGO_FLAG_FADE_IN_DONE)
-                {
-                    logo->objMode = 2;
-                }
-
-                if (logo->ext.titleLogo.zoomStep < 0x40)
-                {
-                    logo->ext.titleLogo.zoomStep += 1;
-                }
-                else
-                {
-                    overlay->ext.titleEffects.fadeTimer = 0x88;
-                    gDisplayRegisters.bldAlpha = C_16_2_8(BLDALPHA_MAX_VALUE, 0);
-                    overlay->ext.titleEffects.flags |= TITLE_EFFECTS_FLAG_SHOW_PARTICLES;
-                    gEwramData->gameModeUpdateStage = 6;
-                    gEwramData->gameModeSubStage = 0;
-                }
-            }
-            break;
-    
-        case 6:
-            TitleScreenStep(&gEwramData->entityData[0x12]);
-
-            logo->ext.titleLogo.wobblePhase += 0x40;
-            TitleScreenSetAffine_inline(Sin(logo->ext.titleLogo.wobblePhase & 0x7FFF) / 0x1000 - (logo->ext.titleLogo.zoomStep - 0x118));
-
-            if (overlay->ext.titleEffects.fadeTimer != 0)
-            {
-                overlay->ext.titleEffects.fadeTimer--;
-                alpha = overlay->ext.titleEffects.fadeTimer / 8;
-                gDisplayRegisters.bldAlpha = C_16_2_8(alpha, BLDALPHA_MAX_VALUE - alpha);
-            }
-            else
-            {
-                overlay->ext.titleEffects.flags |= TITLE_EFFECTS_FLAG_OPAQUE_PARTICLES;
+                overlay->ext.titleEffects.fadeTimer = 0x88;
                 gDisplayRegisters.bldAlpha = C_16_2_8(BLDALPHA_MAX_VALUE, 0);
-                gDisplayRegisters.bldCnt = BLDCNT_SCREEN_SECOND_TARGET | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG1_FIRST_TARGET_PIXEL;
-                gIwramData.dispCnt |= DCNT_BG1;
-                gEwramData->gameModeUpdateStage = 7;
+                overlay->ext.titleEffects.flags |= TITLE_EFFECTS_FLAG_SHOW_PARTICLES;
+                gEwramData->gameModeUpdateStage = GAME_MODES_TITLE_STAGE_WAIT_EFFECTS;
                 gEwramData->gameModeSubStage = 0;
             }
-            break;
-    
-        case 7:
-            TitleScreenStep(&gEwramData->entityData[0x12]);
+        }
+        break;
 
-            logo->ext.titleLogo.wobblePhase += 0x40;
-            TitleScreenSetAffine_inline(Sin(logo->ext.titleLogo.wobblePhase & 0x7FFF) / 0x1000 - (logo->ext.titleLogo.zoomStep - 0x118));
+    case GAME_MODES_TITLE_STAGE_WAIT_EFFECTS:
+        TitleScreenStep(&gEwramData->entityData[0x12]);
 
-            if (logo->ext.titleLogo.waveAmplitude != 0)
+        logo->ext.titleLogo.wobblePhase += 0x40;
+        TitleScreenSetAffine_inline(Sin(logo->ext.titleLogo.wobblePhase & 0x7FFF) / 0x1000 - (logo->ext.titleLogo.zoomStep - 0x118));
+
+        if (overlay->ext.titleEffects.fadeTimer != 0)
+        {
+            overlay->ext.titleEffects.fadeTimer--;
+            alpha = overlay->ext.titleEffects.fadeTimer / 8;
+            gDisplayRegisters.bldAlpha = C_16_2_8(alpha, BLDALPHA_MAX_VALUE - alpha);
+        }
+        else
+        {
+            overlay->ext.titleEffects.flags |= TITLE_EFFECTS_FLAG_OPAQUE_PARTICLES;
+            gDisplayRegisters.bldAlpha = C_16_2_8(BLDALPHA_MAX_VALUE, 0);
+            gDisplayRegisters.bldCnt = BLDCNT_SCREEN_SECOND_TARGET | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG1_FIRST_TARGET_PIXEL;
+            gIwramData.dispCnt |= DCNT_BG1;
+            gEwramData->gameModeUpdateStage = GAME_MODES_TITLE_STAGE_SHOW_TEXT;
+            gEwramData->gameModeSubStage = 0;
+        }
+        break;
+
+    case GAME_MODES_TITLE_STAGE_SHOW_TEXT:
+        TitleScreenStep(&gEwramData->entityData[0x12]);
+
+        logo->ext.titleLogo.wobblePhase += 0x40;
+        TitleScreenSetAffine_inline(Sin(logo->ext.titleLogo.wobblePhase & 0x7FFF) / 0x1000 - (logo->ext.titleLogo.zoomStep - 0x118));
+
+        if (logo->ext.titleLogo.waveAmplitude != 0)
+        {
+            if (!(overlay->ext.titleEffects.flags & TITLE_EFFECTS_FLAG_START_SPIRAL) && (logo->ext.titleLogo.waveAmplitude <= 0x37F))
             {
-                if (!(overlay->ext.titleEffects.flags & TITLE_EFFECTS_FLAG_START_SPIRAL) && (logo->ext.titleLogo.waveAmplitude <= 0x37F))
-                {
-                    overlay->ext.titleEffects.flags |= TITLE_EFFECTS_FLAG_START_SPIRAL;
-                }
-
-                logo->ext.titleLogo.waveAmplitude -= 2 + logo->ext.titleLogo.waveAmplitude / 256 * 256 / 80;
-
-                if (logo->ext.titleLogo.waveAmplitude < 0xC0)
-                {
-                    logo->ext.titleLogo.waveAmplitude = 0;
-                }
-                fade = logo->ext.titleLogo.waveAmplitude / 1280;
-                gDisplayRegisters.bldAlpha = C_16_2_8(fade, BLDALPHA_MAX_VALUE - fade);
-                TitleScreen_SetLogoWave(logo->ext.titleLogo.waveAmplitude);
-            }
-            else
-            {
-                EntityDeleteGroup(1);
-                gIwramData.dispCnt |= DCNT_BG0;
-                logo->hidden = 1;
-                logo->objMode = 0;
-                TitleScreenMenu_Create();
-                TitleScreenFrame_Create();
-                BgPalette_StartColorFade(0x1F, 0x1F, 0x1F, 0, 0x10000, 0x20);
-                ObjPalette_StartColorFade(0x1F, 0x12, 0x12, 0x2000, 0x10000, 0x20);
-                gEwramData->gameModeTimer = 0x258;
-                gEwramData->gameModeUpdateStage = 8;
-                gEwramData->gameModeSubStage = 0;
-            }
-            break;
-    
-        case 8:
-            gDisplayRegisters.bldY = BLDY_MAX_VALUE;
-            TitleScreenStep(&gEwramData->entityData[0x12]);
-
-            logo->ext.titleLogo.wobblePhase += 0x40;
-            TitleScreenSetAffine_inline(Sin(logo->ext.titleLogo.wobblePhase & 0x7FFF) / 0x1000 - (logo->ext.titleLogo.zoomStep - 0x118));
-
-            if (gEwramData->inputData.repeatedInput & (KEY_DOWN | KEY_UP))
-            {
-                gEwramData->gameModeTimer = 10 * 60; // 10 second timer
+                overlay->ext.titleEffects.flags |= TITLE_EFFECTS_FLAG_START_SPIRAL;
             }
 
-            if (--gEwramData->gameModeTimer == 0)
-            {
-                gEwramData->gameModeCounter = 1;
-            }
+            logo->ext.titleLogo.waveAmplitude -= 2 + logo->ext.titleLogo.waveAmplitude / 256 * 256 / 80;
 
-            if (gEwramData->inputData.newInput & (KEY_START | KEY_A))
+            if (logo->ext.titleLogo.waveAmplitude < 0xC0)
             {
-                if (sTitleScreenNextGameMode[menu->ext.titleMenu.cursor + menu->ext.titleMenu.first] == GAME_MODE_KONAMI_LOGO)
-                {
-                    TitleScreenMenu_StartSlide(menu);
-                    break;
-                }
+                logo->ext.titleLogo.waveAmplitude = 0;
             }
-            else if ((gEwramData->inputData.newInput & KEY_B) && (menu->ext.titleMenu.first != 0))
+            fade = logo->ext.titleLogo.waveAmplitude / 1280;
+            gDisplayRegisters.bldAlpha = C_16_2_8(fade, BLDALPHA_MAX_VALUE - fade);
+            TitleScreen_SetLogoWave(logo->ext.titleLogo.waveAmplitude);
+        }
+        else
+        {
+            EntityDeleteGroup(1);
+            gIwramData.dispCnt |= DCNT_BG0;
+            logo->hidden = 1;
+            logo->objMode = 0;
+            TitleScreenMenu_Create();
+            TitleScreenFrame_Create();
+            BgPalette_StartColorFade(0x1F, 0x1F, 0x1F, 0, 0x10000, 0x20);
+            ObjPalette_StartColorFade(0x1F, 0x12, 0x12, 0x2000, 0x10000, 0x20);
+            gEwramData->gameModeTimer = 0x258;
+            gEwramData->gameModeUpdateStage = GAME_MODES_TITLE_STAGE_WAIT_START;
+            gEwramData->gameModeSubStage = 0;
+        }
+        break;
+
+    case GAME_MODES_TITLE_STAGE_WAIT_START:
+        gDisplayRegisters.bldY = BLDY_MAX_VALUE;
+        TitleScreenStep(&gEwramData->entityData[0x12]);
+
+        logo->ext.titleLogo.wobblePhase += 0x40;
+        TitleScreenSetAffine_inline(Sin(logo->ext.titleLogo.wobblePhase & 0x7FFF) / 0x1000 - (logo->ext.titleLogo.zoomStep - 0x118));
+
+        if (gEwramData->inputData.repeatedInput & (KEY_DOWN | KEY_UP))
+        {
+            gEwramData->gameModeTimer = 10 * 60; // 10 second timer
+        }
+
+        if (--gEwramData->gameModeTimer == 0)
+        {
+            gEwramData->gameModeCounter = 1;
+        }
+
+        if (gEwramData->inputData.newInput & (KEY_START | KEY_A))
+        {
+            if (sTitleScreenNextGameMode[menu->ext.titleMenu.cursor + menu->ext.titleMenu.first] == GAME_MODE_KONAMI_LOGO)
             {
                 TitleScreenMenu_StartSlide(menu);
                 break;
             }
-
-            if ((menu->ext.titleMenu.sliding == 0) && ((gEwramData->gameModeCounter != 0) || (gEwramData->inputData.newInput & (KEY_START | KEY_A))))
-            {
-                PlaySong(SONG_MUTE);
-                menu->ext.titleMenu.confirmed = 1;
-                gEwramData->gameModeUpdateStage = 9;
-                gEwramData->gameModeSubStage = 0;
-                gEwramData->gameModeTimer = 0;
-                gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
-                gDisplayRegisters.bldY = 0;
-            }
+        }
+        else if ((gEwramData->inputData.newInput & KEY_B) && (menu->ext.titleMenu.first != 0))
+        {
+            TitleScreenMenu_StartSlide(menu);
             break;
-    
-        case 9:
-            TitleScreenStep(&gEwramData->entityData[0x12]);
+        }
 
-            gDisplayRegisters.bldY = gEwramData->gameModeTimer >> 1;
-            if (gDisplayRegisters.bldY == BLDY_MAX_VALUE)
+        if ((menu->ext.titleMenu.sliding == 0) && ((gEwramData->gameModeCounter != 0) || (gEwramData->inputData.newInput & (KEY_START | KEY_A))))
+        {
+            PlaySong(SONG_MUTE);
+            menu->ext.titleMenu.confirmed = 1;
+            gEwramData->gameModeUpdateStage = GAME_MODES_TITLE_STAGE_FADE_OUT;
+            gEwramData->gameModeSubStage = 0;
+            gEwramData->gameModeTimer = 0;
+            gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
+            gDisplayRegisters.bldY = 0;
+        }
+        break;
+
+    case GAME_MODES_TITLE_STAGE_FADE_OUT:
+        TitleScreenStep(&gEwramData->entityData[0x12]);
+
+        gDisplayRegisters.bldY = gEwramData->gameModeTimer >> 1;
+        if (gDisplayRegisters.bldY == BLDY_MAX_VALUE)
+        {
+            gameMode = sTitleScreenNextGameMode[menu->ext.titleMenu.cursor + menu->ext.titleMenu.first];
+            TitleScreen_Shutdown();
+            gDisplayRegisters.bldY = BLDY_MAX_VALUE;
+            gEwramData->gameModeUpdateStage = GAME_MODES_TITLE_STAGE_INIT;
+            if (gEwramData->gameModeCounter != 0)
             {
-                gameMode = sTitleScreenNextGameMode[menu->ext.titleMenu.cursor + menu->ext.titleMenu.first];
-                TitleScreen_Shutdown();
-                gDisplayRegisters.bldY = BLDY_MAX_VALUE;
-                gEwramData->gameModeUpdateStage = 0;
-                if (gEwramData->gameModeCounter != 0)
-                {
-                    gameMode = GAME_MODE_INTRO_CUTSCENE;
-                }
-                return gameMode;
+                gameMode = GAME_MODE_INTRO_CUTSCENE;
             }
-            else
-            {
-                gEwramData->gameModeTimer += 1;
-            }
-            break;
+            return gameMode;
+        }
+        else
+        {
+            gEwramData->gameModeTimer += 1;
+        }
+        break;
     }
 
-    if ((gEwramData->gameModeUpdateStage >= 2 && gEwramData->gameModeUpdateStage <= 7) && (gEwramData->inputData.newInput & (KEY_START | KEY_A)))
+    if ((gEwramData->gameModeUpdateStage >= GAME_MODES_TITLE_STAGE_FADE_IN && gEwramData->gameModeUpdateStage <= GAME_MODES_TITLE_STAGE_SHOW_TEXT) && (gEwramData->inputData.newInput & (KEY_START | KEY_A)))
     {
         gDisplayRegisters.bldCnt = BLDCNT_OBJ_SECOND_TARGET_PIXEL | BLDCNT_BG2_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG1_FIRST_TARGET_PIXEL;
         gIwramData.dispCnt |= DCNT_BG1 | DCNT_BG0;
@@ -1277,12 +1335,12 @@ s32 GameModeTitleScreenUpdate(void)
         BgPalette_StartColorFade(0x1F, 0x1F, 0x1F, 0, 0x10000, 0x20);
         ObjPalette_StartColorFade(0x1F, 0x17, 0x17, 0x2000, 0x10000, 0x20);
         gEwramData->gameModeTimer = 10 * 60; // 10 second timer
-        gEwramData->gameModeUpdateStage = 8;
+        gEwramData->gameModeUpdateStage = GAME_MODES_TITLE_STAGE_WAIT_START;
         gEwramData->gameModeSubStage = 0;
     }
     Entity_ScrollWithBg(1);
     Entity_UpdateAll();
-    
+
     return gameMode;
 }
 
@@ -1390,7 +1448,7 @@ void TitleScreenParticle_Init(struct EwramData_EntityData *entity)
     s32 driftY;
     s32 loaded;
 
-    loaded = TitleObject_LoadGraphics((u8*)&sTitleScreenGfx, (u8*)&sTitleScreenSpriteSheet, entity, 0xD);
+    loaded = TitleObject_LoadGraphics((u8 *)&sTitleScreenGfx, (u8 *)&sTitleScreenSpriteSheet, entity, 0xD);
 
     if (!loaded)
     {
@@ -1457,40 +1515,40 @@ void TitleScreenSpiralSprite_Update(struct EwramData_EntityData *entity)
     angle = entity->ext.titleSpiral.angle;
     switch (entity->state)
     {
-        case TITLE_SPIRAL_STATE_WAIT:
-            if (effects->ext.titleEffects.flags & TITLE_EFFECTS_FLAG_START_SPIRAL)
-            {
-                entity->hidden = 0;
-                entity->state = TITLE_SPIRAL_STATE_SPIRAL;
+    case TITLE_SPIRAL_STATE_WAIT:
+        if (effects->ext.titleEffects.flags & TITLE_EFFECTS_FLAG_START_SPIRAL)
+        {
+            entity->hidden = 0;
+            entity->state = TITLE_SPIRAL_STATE_SPIRAL;
         case TITLE_SPIRAL_STATE_SPIRAL:
-                if (entity->ext.titleSpiral.radius != 0)
+            if (entity->ext.titleSpiral.radius != 0)
+            {
+                entity->ext.titleSpiral.angle -= 0xA0;
+                shrunk = entity->ext.titleSpiral.radius - 0x8000;
+                decay = entity->ext.titleSpiral.radius;
+                if (decay < 0)
                 {
-                    entity->ext.titleSpiral.angle -= 0xA0;
-                    shrunk = entity->ext.titleSpiral.radius - 0x8000;
-                    decay = entity->ext.titleSpiral.radius;
-                    if (decay < 0)
-                    {
-                        decay += 0x3F;
-                    }
-                    radius = shrunk - (decay >> 6);
-                    entity->ext.titleSpiral.radius = radius;
-                    if (radius <= 0xFFF)
-                    {
-                        entity->ext.titleSpiral.radius = 0;
-                    }
+                    decay += 0x3F;
                 }
-                entity->ext.titleSpiral.scale = (entity->ext.titleSpiral.radius / 160) + 0x10000;
-                // inlines?
-                cosA = Cos(angle);
-                radiusX = entity->ext.titleSpiral.radius;
-                entity->posX.whole = ((cosA >> 8) * (radiusX >> 8)) + 0x7A0000;
-                sinA = Sin(angle);
-                radiusY = entity->ext.titleSpiral.radius;
-                entity->posY.whole = ((sinA >> 8) * (radiusY >> 8)) + 0x1A0000;
-                Anim_Update(entity);
-                ObjAffine_Set(0, entity->ext.titleSpiral.scale, entity->ext.titleSpiral.scale, 0, 0, entity->affineIndex);
+                radius = shrunk - (decay >> 6);
+                entity->ext.titleSpiral.radius = radius;
+                if (radius <= 0xFFF)
+                {
+                    entity->ext.titleSpiral.radius = 0;
+                }
             }
+            entity->ext.titleSpiral.scale = (entity->ext.titleSpiral.radius / 160) + 0x10000;
+            // inlines?
+            cosA = Cos(angle);
+            radiusX = entity->ext.titleSpiral.radius;
+            entity->posX.whole = ((cosA >> 8) * (radiusX >> 8)) + 0x7A0000;
+            sinA = Sin(angle);
+            radiusY = entity->ext.titleSpiral.radius;
+            entity->posY.whole = ((sinA >> 8) * (radiusY >> 8)) + 0x1A0000;
+            Anim_Update(entity);
+            ObjAffine_Set(0, entity->ext.titleSpiral.scale, entity->ext.titleSpiral.scale, 0, 0, entity->affineIndex);
         }
+    }
 }
 
 /**
@@ -1504,7 +1562,7 @@ void TitleScreenSpiralSprite_Init(struct EwramData_EntityData *entity)
 
     loaded = TitleObject_LoadGraphics((u8 *)&sTitleScreenGfx, (u8 *)&sTitleScreenSpriteSheet, entity, 0xC);
 
-    if (!loaded || ((s32) ((affineIndex = ObjAffine_Alloc(1)) << 0x10) < 0))
+    if (!loaded || ((s32)((affineIndex = ObjAffine_Alloc(1)) << 0x10) < 0))
     {
         EntityDelete(entity);
         return;
@@ -1562,31 +1620,31 @@ void TitleScreenFlash_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case TITLE_FLASH_STATE_INIT:
-            entity->state = TITLE_FLASH_STATE_GROW;
-            entity->ext.titleFlash.scale = 0x20000;
-            entity->ext.titleFlash.life = 0x8000;
-            /* fallthrough */
-        case TITLE_FLASH_STATE_GROW:
-            entity->ext.titleFlash.scale = entity->ext.titleFlash.size << 0xC;
-            if (entity->ext.titleFlash.noBlend == 0)
-            {
-                alpha = 0x10 - (Sin(entity->ext.titleFlash.life) >> 0xC);
-                gDisplayRegisters.bldAlpha = C_16_2_8(alpha, BLDALPHA_MAX_VALUE - alpha);
-            }
+    case TITLE_FLASH_STATE_INIT:
+        entity->state = TITLE_FLASH_STATE_GROW;
+        entity->ext.titleFlash.scale = 0x20000;
+        entity->ext.titleFlash.life = 0x8000;
+        /* fallthrough */
+    case TITLE_FLASH_STATE_GROW:
+        entity->ext.titleFlash.scale = entity->ext.titleFlash.size << 0xC;
+        if (entity->ext.titleFlash.noBlend == 0)
+        {
+            alpha = 0x10 - (Sin(entity->ext.titleFlash.life) >> 0xC);
+            gDisplayRegisters.bldAlpha = C_16_2_8(alpha, BLDALPHA_MAX_VALUE - alpha);
+        }
 
-            entity->ext.titleFlash.angle += entity->ext.titleFlash.spin;
-            Anim_Update(entity);
-            ObjAffine_Set((s32) entity->ext.titleFlash.angle, entity->ext.titleFlash.scale, entity->ext.titleFlash.scale, 0, 0, entity->affineIndex);
+        entity->ext.titleFlash.angle += entity->ext.titleFlash.spin;
+        Anim_Update(entity);
+        ObjAffine_Set((s32)entity->ext.titleFlash.angle, entity->ext.titleFlash.scale, entity->ext.titleFlash.scale, 0, 0, entity->affineIndex);
 
-            if (entity->ext.titleFlash.life > 0)
-            {
-                entity->ext.titleFlash.life -= 0x180;
-            }
-            else
-            {
-                entity->deleteRequested = 1;
-            }
+        if (entity->ext.titleFlash.life > 0)
+        {
+            entity->ext.titleFlash.life -= 0x180;
+        }
+        else
+        {
+            entity->deleteRequested = 1;
+        }
     }
 }
 
@@ -1606,9 +1664,9 @@ void TitleScreen_SpawnFlash(s32 skipBlend, s32 scale, u16 spin)
 
     loaded = TitleObject_LoadGraphics((u8 *)&sTitleFlashGfx, (u8 *)&sTitleFlashSpriteSheet, child, 0xB);
 
-    if (!loaded || ((s32) ((affineIndex = ObjAffine_Alloc(1)) << 0x10) < 0))
+    if (!loaded || ((s32)((affineIndex = ObjAffine_Alloc(1)) << 0x10) < 0))
     {
-        EntityDelete((struct EwramData_EntityData *) child);
+        EntityDelete((struct EwramData_EntityData *)child);
         return;
     }
 
@@ -1638,84 +1696,84 @@ void TitleScreenLogo_Update(struct EwramData_EntityData *entity)
 
     if (entity->hidden)
     {
-        entity->state = 0x63;
+        entity->state = TITLE_LOGO_STATE_HIDDEN;
     }
 
     switch (entity->state)
     {
-        case TITLE_LOGO_STATE_WAIT:
-            if (!(entity->ext.titleLogo.flags & TITLE_LOGO_FLAG_FADE_IN))
+    case TITLE_LOGO_STATE_WAIT:
+        if (!(entity->ext.titleLogo.flags & TITLE_LOGO_FLAG_FADE_IN))
+        {
+            break;
+        }
+        entity->state = TITLE_LOGO_STATE_FADE_1;
+        /* fallthrough */
+    case TITLE_LOGO_STATE_FADE_1:
+        if (!entity->timer)
+        {
+            ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, entity->subState + 3, 1, 4);
+            entity->subState += 1;
+            entity->timer = 1;
+            if (entity->subState > 0xE)
             {
+                entity->subState = 0;
+                entity->timer = 0;
+                entity->state = TITLE_LOGO_STATE_FADE_2;
                 break;
             }
-            entity->state = TITLE_LOGO_STATE_FADE_1;
-            /* fallthrough */
-        case TITLE_LOGO_STATE_FADE_1:
-            if (!entity->timer)
+        }
+        entity->timer -= 1;
+        break;
+    case TITLE_LOGO_STATE_FADE_2:
+        tick2 = entity->timer;
+        if (tick2 == 0)
+        {
+            ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, entity->subState + 0x12, 1, 5);
+            ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, entity->subState + 3, 1, 6);
+            entity->subState += 1;
+            entity->timer = 1;
+            if (entity->subState > 0xE)
             {
-                ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, entity->subState + 3, 1, 4);
-                entity->subState += 1;
-                entity->timer = 1;
-                if (entity->subState > 0xE)
-                {
-                    entity->subState = 0;
-                    entity->timer = 0;
-                    entity->state = TITLE_LOGO_STATE_FADE_2;
-                    break;
-                }
-            }
-            entity->timer -= 1;
-            break;
-        case TITLE_LOGO_STATE_FADE_2:
-            tick2 = entity->timer;
-            if (tick2 == 0)
-            {
-                ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, entity->subState + 0x12, 1, 5);
-                ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, entity->subState + 3, 1, 6);
-                entity->subState += 1;
-                entity->timer = 1;
-                if (entity->subState > 0xE)
-                {
-                    entity->subState = tick2;
-                    entity->timer = tick2;
-                    entity->state = TITLE_LOGO_STATE_FADE_3;
-                    break;
-                }
-            }
-            entity->timer -= 1;
-            break;
-
-        case TITLE_LOGO_STATE_FADE_3:
-            tick3 = entity->timer;
-            if (tick3 == 0)
-            {
-                ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, entity->subState + 0x12, 1, 7);
-                entity->subState += 1;
-                entity->timer = 1;
-                if (entity->subState > 0xE)
-                {
-                    entity->subState = tick3;
-                    entity->timer = tick3;
-                    entity->ext.titleLogo.flags |= TITLE_LOGO_FLAG_FADE_IN_DONE;
-                    entity->state = TITLE_LOGO_STATE_FADE_4;
-                    break;
-                }
-            }
-            entity->timer -= 1;
-            break;
-
-        case TITLE_LOGO_STATE_FADE_4:
-            if (entity->timer != 0)
-            {
-                entity->timer -= 1;
+                entity->subState = tick2;
+                entity->timer = tick2;
+                entity->state = TITLE_LOGO_STATE_FADE_3;
                 break;
             }
-            ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, 3, 1, 4);
-            ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, 3, 1, 5);
-            ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, 3, 1, 6);
-            ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, 3, 1, 7);
-            entity->state = TITLE_LOGO_STATE_DONE;
+        }
+        entity->timer -= 1;
+        break;
+
+    case TITLE_LOGO_STATE_FADE_3:
+        tick3 = entity->timer;
+        if (tick3 == 0)
+        {
+            ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, entity->subState + 0x12, 1, 7);
+            entity->subState += 1;
+            entity->timer = 1;
+            if (entity->subState > 0xE)
+            {
+                entity->subState = tick3;
+                entity->timer = tick3;
+                entity->ext.titleLogo.flags |= TITLE_LOGO_FLAG_FADE_IN_DONE;
+                entity->state = TITLE_LOGO_STATE_FADE_4;
+                break;
+            }
+        }
+        entity->timer -= 1;
+        break;
+
+    case TITLE_LOGO_STATE_FADE_4:
+        if (entity->timer != 0)
+        {
+            entity->timer -= 1;
             break;
+        }
+        ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, 3, 1, 4);
+        ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, 3, 1, 5);
+        ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, 3, 1, 6);
+        ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, 3, 1, 7);
+        entity->state = TITLE_LOGO_STATE_DONE;
+        break;
     }
 }
 
@@ -1734,8 +1792,8 @@ void TitleScreenLogo_Create(struct EwramData_EntityData *entity)
     ObjPalette_LoadRange((u8 *)sTitleScreenLogoPalette, 3, 1, result = 4);
     entity->basePalette = result;
 
-    result = TitleObject_LoadGraphics((u8*)&sTitleFlashGfx, (u8*)&sTitleFlashSpriteSheet, entity, 4);
-    
+    result = TitleObject_LoadGraphics((u8 *)&sTitleFlashGfx, (u8 *)&sTitleFlashSpriteSheet, entity, 4);
+
     if (result == 0)
     {
         EntityDelete(entity);
@@ -1868,39 +1926,38 @@ void TitleScreenMenu_Draw(struct EwramData_EntityData *entity)
  */
 void TitleScreenMenu_Update(struct EwramData_EntityData *entity)
 {
-
     if (!entity->ext.titleMenu.confirmed)
     {
         switch (entity->ext.titleMenu.slidePhase)
         {
-            case 1:
-                entity->ext.titleMenu.slideOffset += 0x180000;
-                if (entity->ext.titleMenu.slideOffset > 0x9FFFFF)
+        case 1:
+            entity->ext.titleMenu.slideOffset += 0x180000;
+            if (entity->ext.titleMenu.slideOffset > 0x9FFFFF)
+            {
+                if (entity->ext.titleMenu.first == 0)
                 {
-                    if (entity->ext.titleMenu.first == 0)
-                    {
-                        entity->ext.titleMenu.first = 3;
-                        entity->ext.titleMenu.count = entity->ext.titleMenu.extraCount;
-                    }
-                    else
-                    {
-                        entity->ext.titleMenu.first = 0;
-                        entity->ext.titleMenu.count = 3;
-                    }
+                    entity->ext.titleMenu.first = 3;
+                    entity->ext.titleMenu.count = entity->ext.titleMenu.extraCount;
+                }
+                else
+                {
+                    entity->ext.titleMenu.first = 0;
+                    entity->ext.titleMenu.count = 3;
+                }
 
-                    entity->ext.titleMenu.cursor = 0;
-                    entity->ext.titleMenu.slidePhase += 1;
-                }
-                break;
-            case 2:
-                entity->ext.titleMenu.slideOffset -= 0x100000;
-                if (entity->ext.titleMenu.slideOffset <= 0)
-                {
-                    entity->ext.titleMenu.slideOffset = 0;
-                    entity->ext.titleMenu.slidePhase = 0;
-                    entity->ext.titleMenu.sliding = 0;
-                }
-                break;
+                entity->ext.titleMenu.cursor = 0;
+                entity->ext.titleMenu.slidePhase += 1;
+            }
+            break;
+        case 2:
+            entity->ext.titleMenu.slideOffset -= 0x100000;
+            if (entity->ext.titleMenu.slideOffset <= 0)
+            {
+                entity->ext.titleMenu.slideOffset = 0;
+                entity->ext.titleMenu.slidePhase = 0;
+                entity->ext.titleMenu.sliding = 0;
+            }
+            break;
         }
 
         if (gEwramData->inputData.repeatedInput & KEY_DOWN)
@@ -1946,17 +2003,17 @@ void TitleScreenMenu_Create(void)
 
     switch (gEwramData->gameState.language)
     {
-        case 2:
-            loaded = TitleObject_LoadGraphicsAlt((u8*)&sTitleMenuGfxLanguage2, (u8*)&sTitleMenuSpriteSheetLanguage2, menu, 0xB);
-            break;
+    case 2:
+        loaded = TitleObject_LoadGraphicsAlt((u8 *)&sTitleMenuGfxLanguage2, (u8 *)&sTitleMenuSpriteSheetLanguage2, menu, 0xB);
+        break;
 
-        case 3:
-            loaded = TitleObject_LoadGraphicsAlt((u8*)&sTitleMenuGfxLanguage3, (u8*)&sTitleMenuSpriteSheetLanguage3, menu, 0xB);
-            break;
+    case 3:
+        loaded = TitleObject_LoadGraphicsAlt((u8 *)&sTitleMenuGfxLanguage3, (u8 *)&sTitleMenuSpriteSheetLanguage3, menu, 0xB);
+        break;
 
-        default:
-            loaded = TitleObject_LoadGraphicsAlt((u8*)&sTitleMenuGfx, (u8*)&sTitleMenuSpriteSheet, menu, 0xB);
-            break;
+    default:
+        loaded = TitleObject_LoadGraphicsAlt((u8 *)&sTitleMenuGfx, (u8 *)&sTitleMenuSpriteSheet, menu, 0xB);
+        break;
     }
 
     if (loaded == 0)
@@ -1991,7 +2048,7 @@ void TitleScreenFrame_Draw(struct EwramData_EntityData *entity)
     baseX = oldX;
     baseY = oldY;
     part = &sTitleSpriteParts[entity->stage];
-    
+
     // for (i = 0; i < 4; i++)
     for (i = 3; i >= 0; i--)
     {
@@ -2023,7 +2080,7 @@ void TitleScreenFrame_Create(void)
 
     frame = &gEwramData->entityData[0x15];
 
-    loaded = TitleObject_LoadGraphics((u8*)&sTitleScreenGfx, (u8*)&sTitleScreenSpriteSheet, frame, 0xB);
+    loaded = TitleObject_LoadGraphics((u8 *)&sTitleScreenGfx, (u8 *)&sTitleScreenSpriteSheet, frame, 0xB);
     if (loaded == 0)
     {
         EntityDelete(frame);
@@ -2092,7 +2149,7 @@ void TitleScreenLogo_Draw(struct EwramData_EntityData *entity)
     oldX = entity->posX.whole;
     oldY = entity->posY.whole;
     part = &sTitleSpriteParts[entity->stage];
-    
+
     // for (i = 0; i < 4; i++)
     for (i = 3; i >= 0; i--)
     {
@@ -2165,17 +2222,17 @@ void MainMenu_SetupMessageWindow(s32 choice)
 
     switch (gEwramData->gameState.language)
     {
-        case 2:
-            Gfx_CopyResource((u8 *)sLocalizedWindowGfxLanguage2, VRAM_BASE + 0xA000, 0);
-            break;
+    case 2:
+        Gfx_CopyResource((u8 *)sLocalizedWindowGfxLanguage2, VRAM_BASE + 0xA000, 0);
+        break;
 
-        case 3:
-            Gfx_CopyResource((u8 *)sLocalizedWindowGfxLanguage3, VRAM_BASE + 0xA000, 0);
-            break;
+    case 3:
+        Gfx_CopyResource((u8 *)sLocalizedWindowGfxLanguage3, VRAM_BASE + 0xA000, 0);
+        break;
 
-        default:
-            Gfx_CopyResource((u8 *)sLocalizedWindowGfx, VRAM_BASE + 0xA000, 0);
-            break;
+    default:
+        Gfx_CopyResource((u8 *)sLocalizedWindowGfx, VRAM_BASE + 0xA000, 0);
+        break;
     }
 
     Text12_SetRegion(0, 0, 0x29, 3);
@@ -2228,13 +2285,13 @@ s32 MainMenu_HandleChoiceInput(struct EwramData_EntityData *entity)
 
         if (repeatedInput & (KEY_DOWN | KEY_UP))
         {
-            if (entity->subState == 3)
+            if (entity->subState == MAIN_MENU_CHOICE_COUNT)
             {
-                entity->subState = 0;
+                entity->subState = MAIN_MENU_CHOICE_GAME_START;
             }
-            if (entity->subState > 3)
+            if (entity->subState > MAIN_MENU_CHOICE_COUNT)
             {
-                entity->subState = 2;
+                entity->subState = MAIN_MENU_CHOICE_DATA_DELETE;
             }
             PlaySong(SE_MENU_CURSOR);
             Text12_ClearRegion();
@@ -2334,6 +2391,42 @@ static inline void GameModeMainMenuUpdate_inline(s32 alpha)
     gDisplayRegisters.bldAlpha = C_16_2_8(alpha, BLDALPHA_MAX_VALUE - alpha);
 }
 
+/* Steps of GameModeMainMenuUpdate. */
+enum {
+    GAME_MODES_MAIN_MENU_STAGE_INIT = 0x0,
+    GAME_MODES_MAIN_MENU_STAGE_LOAD = 0x1,
+    GAME_MODES_MAIN_MENU_STAGE_FADE_IN = 0x2,
+    GAME_MODES_MAIN_MENU_STAGE_CHOICE = 0x3,
+    GAME_MODES_MAIN_MENU_STAGE_SUBMENU_HIDE = 0x4,
+    GAME_MODES_MAIN_MENU_STAGE_SUBMENU_SHOW = 0x5,
+    GAME_MODES_MAIN_MENU_STAGE_SUBMENU = 0x6,
+    GAME_MODES_MAIN_MENU_STAGE_NAME_ENTRY_HIDE = 0x7,
+    GAME_MODES_MAIN_MENU_STAGE_NAME_ENTRY_SHOW = 0x8,
+    GAME_MODES_MAIN_MENU_STAGE_NAME_ENTRY = 0x9,
+    GAME_MODES_MAIN_MENU_STAGE_NAME_ENTRY_CLOSE = 0xA,
+    GAME_MODES_MAIN_MENU_STAGE_CHOICE_HIDE = 0xF,
+    GAME_MODES_MAIN_MENU_STAGE_CHOICE_SHOW = 0x10,
+    GAME_MODES_MAIN_MENU_STAGE_START_GAME = 0x14,
+    GAME_MODES_MAIN_MENU_STAGE_START_INTRO = 0x1E,
+    GAME_MODES_MAIN_MENU_STAGE_ENTER_START = 0x28,
+    GAME_MODES_MAIN_MENU_STAGE_ENTER_BLEND = 0x29,
+    GAME_MODES_MAIN_MENU_STAGE_ENTER_OPEN = 0x2A,
+    GAME_MODES_MAIN_MENU_STAGE_ENTER_SHOW = 0x2B,
+    GAME_MODES_MAIN_MENU_STAGE_ENTER_SHOW_2 = 0x2C,
+    GAME_MODES_MAIN_MENU_STAGE_OLD_ENTER_START = 0x32,
+    GAME_MODES_MAIN_MENU_STAGE_OLD_ENTER_HIDE = 0x33,
+    GAME_MODES_MAIN_MENU_STAGE_OLD_ENTER_SHOW = 0x34,
+    GAME_MODES_MAIN_MENU_STAGE_OLD_LEAVE_START = 0x3C,
+    GAME_MODES_MAIN_MENU_STAGE_OLD_LEAVE_HIDE = 0x3D,
+    GAME_MODES_MAIN_MENU_STAGE_OLD_LEAVE_SHOW = 0x3E,
+    GAME_MODES_MAIN_MENU_STAGE_LEAVE_START = 0x46,
+    GAME_MODES_MAIN_MENU_STAGE_LEAVE_BLEND = 0x47,
+    GAME_MODES_MAIN_MENU_STAGE_LEAVE_CLOSE = 0x48,
+    GAME_MODES_MAIN_MENU_STAGE_LEAVE_SHOW = 0x49,
+    GAME_MODES_MAIN_MENU_STAGE_LEAVE_SHOW_2 = 0x4A,
+    GAME_MODES_MAIN_MENU_STAGE_TO_TITLE = 0x63,
+};
+
 /**
  * @brief 4A48 | Handle main menu game mode
  * 
@@ -2357,556 +2450,556 @@ s32 GameModeMainMenuUpdate(void)
 
     switch (gEwramData->gameModeUpdateStage)
     {
-        case 0x0:
-            gIwramData.dispCnt = DCNT_OBJ | DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
-            gDisplayRegisters.bldCnt = BLDCNT_SCREEN_SECOND_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT | BLDCNT_SCREEN_FIRST_TARGET;
-            gDisplayRegisters.bldY = BLDY_MAX_VALUE;
-            PlaySong(MUS_NAME_ENTRY);
-            gEwramData->gameState.bossRushMode = 0;
-            gEwramData->gameModeUpdateStage += 1;
-            gEwramData->gameModeSubStage = 0;
-            break;
-    
-        case 0x1:
-            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(30), 0x800);
-            Gfx_CopyResource((u8 *)sSaveSelectGfx, VRAM_BASE, 0);
-            Gfx_CopyResource((u8 *)sSaveSelectGfx2, VRAM_BASE + 0x2000, 0);
-    
-            switch (gEwramData->gameState.language)
-            {
-                case 2:
-                    Gfx_CopyResource((u8 *)sSaveMenuSpriteGfx9, VRAM_BASE + 0x4000, 0);
-                    break;
-                case 3:
-                    Gfx_CopyResource((u8 *)sSaveMenuSpriteGfx15, VRAM_BASE + 0x4000, 0);
-                    break;
-                default:
-                    Gfx_CopyResource((u8 *)sSaveMenuSpriteGfx3, VRAM_BASE + 0x4000, 0);
-                    break;
-            }
+    case GAME_MODES_MAIN_MENU_STAGE_INIT:
+        gIwramData.dispCnt = DCNT_OBJ | DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
+        gDisplayRegisters.bldCnt = BLDCNT_SCREEN_SECOND_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT | BLDCNT_SCREEN_FIRST_TARGET;
+        gDisplayRegisters.bldY = BLDY_MAX_VALUE;
+        PlaySong(MUS_NAME_ENTRY);
+        gEwramData->gameState.bossRushMode = 0;
+        gEwramData->gameModeUpdateStage += 1;
+        gEwramData->gameModeSubStage = 0;
+        break;
 
-            BgPalette_Load((u8 *)sMainMenuPalette);
-            BgMap_Setup(3, (struct BgMapMetadata *)sSaveSelectBgMap, 0, 0);
-            BgMap_Setup(2, (struct BgMapMetadata *)sMainMenuBgMap6, 0, 0);
-            BgMap_Setup(1, (struct BgMapMetadata *)sMainMenuBgMap5, 0, 0);
-            MainMenu_InitEntity(menu);
-            MainMenu_SetupMessageWindow(0);
-            gEwramData->gameModeTimer = 0;
-            gEwramData->gameModeUpdateStage += 1;
-            gEwramData->gameModeSubStage = 0;
+    case GAME_MODES_MAIN_MENU_STAGE_LOAD:
+        DMA_FILL_32(3, 0, BG_SCREEN_ADDR(30), 0x800);
+        Gfx_CopyResource((u8 *)sSaveSelectGfx, VRAM_BASE, 0);
+        Gfx_CopyResource((u8 *)sSaveSelectGfx2, VRAM_BASE + 0x2000, 0);
+
+        switch (gEwramData->gameState.language)
+        {
+        case 2:
+            Gfx_CopyResource((u8 *)sSaveMenuSpriteGfx9, VRAM_BASE + 0x4000, 0);
             break;
-    
-        case 0x2:
-            BgPalette_StartColorFade(0, 0, 0, 0, 0x10000, 0x20);
-            ObjPalette_StartColorFade(0, 0, 0, 0, 0x10000, 0x20);
-            gIwramData.dispCnt &= ~(DCNT_WINOBJ | DCNT_WIN1 | DCNT_WIN0); 
-            gIwramData.dispCnt |= DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
-            gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
+        case 3:
+            Gfx_CopyResource((u8 *)sSaveMenuSpriteGfx15, VRAM_BASE + 0x4000, 0);
+            break;
+        default:
+            Gfx_CopyResource((u8 *)sSaveMenuSpriteGfx3, VRAM_BASE + 0x4000, 0);
+            break;
+        }
+
+        BgPalette_Load((u8 *)sMainMenuPalette);
+        BgMap_Setup(3, (struct BgMapMetadata *)sSaveSelectBgMap, 0, 0);
+        BgMap_Setup(2, (struct BgMapMetadata *)sMainMenuBgMap6, 0, 0);
+        BgMap_Setup(1, (struct BgMapMetadata *)sMainMenuBgMap5, 0, 0);
+        MainMenu_InitEntity(menu);
+        MainMenu_SetupMessageWindow(0);
+        gEwramData->gameModeTimer = 0;
+        gEwramData->gameModeUpdateStage += 1;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case GAME_MODES_MAIN_MENU_STAGE_FADE_IN:
+        BgPalette_StartColorFade(0, 0, 0, 0, 0x10000, 0x20);
+        ObjPalette_StartColorFade(0, 0, 0, 0, 0x10000, 0x20);
+        gIwramData.dispCnt &= ~(DCNT_WINOBJ | DCNT_WIN1 | DCNT_WIN0);
+        gIwramData.dispCnt |= DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
+        gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
+        gDisplayRegisters.bldY = 0;
+        gEwramData->gameModeUpdateStage += 1;
+        gEwramData->gameModeSubStage = 0;
+        gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG2_FIRST_TARGET_PIXEL;
+        gEwramData->gameModeTimer = 0;
+        break;
+
+    case GAME_MODES_MAIN_MENU_STAGE_CHOICE:
+        choice = MainMenu_HandleChoiceInput(menu);
+        if (choice < 0)
+        {
+            PlaySong(SONG_MUTE);
+            gIwramData.dispCnt &= ~(DCNT_WIN1 | DCNT_WIN0);
+            gDisplayRegisters.bldY = BLDY_MAX_VALUE;
+            BgPalette_StartColorFade(0, 0, 0, 0x10000, 0, 0x20);
+            ObjPalette_StartColorFade(0, 0, 0, 0x10000, 0, 0x20);
+            menu->state = MAIN_MENU_STATE_HIDDEN;
+            gEwramData->gameModeTimer = 0;
+            gEwramData->gameModeUpdateStage = GAME_MODES_MAIN_MENU_STAGE_TO_TITLE;
+            gEwramData->gameModeSubStage = 0;
+        }
+        else if (choice != 0)
+        {
+            menu->state = MAIN_MENU_STATE_HIDDEN;
             gDisplayRegisters.bldY = 0;
-            gEwramData->gameModeUpdateStage += 1;
-            gEwramData->gameModeSubStage = 0;
-            gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG2_FIRST_TARGET_PIXEL;
             gEwramData->gameModeTimer = 0;
-            break;
-    
-        case 0x3:
-            choice = MainMenu_HandleChoiceInput(menu);
-            if (choice < 0)
-            {
-                PlaySong(SONG_MUTE);
-                gIwramData.dispCnt &= ~(DCNT_WIN1 | DCNT_WIN0);
-                gDisplayRegisters.bldY = BLDY_MAX_VALUE;
-                BgPalette_StartColorFade(0, 0, 0, 0x10000, 0, 0x20);
-                ObjPalette_StartColorFade(0, 0, 0, 0x10000, 0, 0x20);
-                menu->state = 0;
-                gEwramData->gameModeTimer = 0;
-                gEwramData->gameModeUpdateStage = 0x63;
-                gEwramData->gameModeSubStage = 0;
-            }
-            else if (choice != 0)
-            {
-                menu->state = 0;
-                gDisplayRegisters.bldY = 0;
-                gEwramData->gameModeTimer = 0;
-                gEwramData->gameModeUpdateStage = 0x28;
-                gEwramData->gameModeSubStage = 0;
-            }
-            break;
-    
-        case 0x28:
-            gIwramData.dispCnt &= ~DCNT_BG2;
-            gDisplayRegisters.bldAlpha = C_16_2_8(BLDALPHA_MAX_VALUE, 0);
-            gEwramData->gameModeTimer = 0x10;
-            gEwramData->gameModeUpdateStage = 0x29;
+            gEwramData->gameModeUpdateStage = GAME_MODES_MAIN_MENU_STAGE_ENTER_START;
             gEwramData->gameModeSubStage = 0;
+        }
+        break;
+
+    case GAME_MODES_MAIN_MENU_STAGE_ENTER_START:
+        gIwramData.dispCnt &= ~DCNT_BG2;
+        gDisplayRegisters.bldAlpha = C_16_2_8(BLDALPHA_MAX_VALUE, 0);
+        gEwramData->gameModeTimer = 0x10;
+        gEwramData->gameModeUpdateStage = GAME_MODES_MAIN_MENU_STAGE_ENTER_BLEND;
+        gEwramData->gameModeSubStage = 0;
+        gIwramData.dispCnt &= ~DCNT_BG2;
+        gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL;
+        gDisplayRegisters.bldAlpha = C_16_2_8(0, BLDALPHA_MAX_VALUE);
+        gEwramData->gameModeTimer = 0;
+        gEwramData->gameModeUpdateStage = GAME_MODES_MAIN_MENU_STAGE_ENTER_OPEN;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case GAME_MODES_MAIN_MENU_STAGE_ENTER_BLEND:
+        if (gDisplayRegisters.bldAlpha < C_16_2_8(BLDALPHA_MAX_VALUE, 0))
+        {
+            gEwramData->gameModeTimer += 2;
+            GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
+        }
+        else
+        {
             gIwramData.dispCnt &= ~DCNT_BG2;
             gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL;
             gDisplayRegisters.bldAlpha = C_16_2_8(0, BLDALPHA_MAX_VALUE);
             gEwramData->gameModeTimer = 0;
-            gEwramData->gameModeUpdateStage = 0x2A;
+            gEwramData->gameModeUpdateStage += 1;
             gEwramData->gameModeSubStage = 0;
-            break;
-    
-        case 0x29:
-            if (gDisplayRegisters.bldAlpha < C_16_2_8(BLDALPHA_MAX_VALUE, 0))
+        }
+        break;
+
+    case GAME_MODES_MAIN_MENU_STAGE_ENTER_OPEN:
+        if (gDisplayRegisters.bldAlpha < C_16_2_8(BLDALPHA_MAX_VALUE, 0))
+        {
+            gEwramData->gameModeTimer += 2;
+            GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
+            if (gEwramData->gameModeTimer > 0xC)
             {
-                gEwramData->gameModeTimer += 2;
-                GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
+                menu->state = MAIN_MENU_STATE_HIDDEN;
             }
-            else
-            {
-                gIwramData.dispCnt &= ~DCNT_BG2;
-                gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL;
-                gDisplayRegisters.bldAlpha = C_16_2_8(0, BLDALPHA_MAX_VALUE);
-                gEwramData->gameModeTimer = 0;
-                gEwramData->gameModeUpdateStage += 1;
-                gEwramData->gameModeSubStage = 0;
-            }
-            break;
-    
-        case 0x2A:
-            if (gDisplayRegisters.bldAlpha < C_16_2_8(BLDALPHA_MAX_VALUE, 0))
-            {
-                gEwramData->gameModeTimer += 2;
-                GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
-                if (gEwramData->gameModeTimer > 0xC)
-                {
-                    menu->state = 0;
-                }
-            }
-            else
-            {
-                gIwramData.dispCnt |= DCNT_BG0;
-                menu->state = 1;
-                gEwramData->hBlankEffect.requestStop = 1;
-                sMainMenuSubmenuInitFuncs[menu->subState](menu);
-                menu->stage = 0;
-                gEwramData->gameModeUpdateStage += 1;
-                gEwramData->gameModeSubStage = 0;
-            }
-            break;
-    
-        case 0x2B:
-            if (gEwramData->gameModeTimer != 0)
-            {
-                gEwramData->gameModeTimer -= 2;
-                GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
-            }
-            else
-            {
-                gIwramData.dispCnt |= DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
-                gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG2_FIRST_TARGET_PIXEL;
-                gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
-                gEwramData->gameModeUpdateStage = 6;
-                gEwramData->gameModeSubStage = 0;
-            }
-            break;
-    
-        case 0x2C:
-            if (gEwramData->gameModeTimer < 0xB)
-            {
-                gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
-                gEwramData->gameModeUpdateStage = 6;
-                gEwramData->gameModeSubStage = 0;
-            }
-            else
-            {
-                gEwramData->gameModeTimer -= 2;
-                GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
-            }
-            break;
-    
-        case 0x33:
-            if (gDisplayRegisters.bldAlpha < C_16_2_8(BLDALPHA_MAX_VALUE, 0))
-            {
-                gEwramData->gameModeTimer += 2;
-                GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
-                break;
-            }
+        }
+        else
+        {
+            gIwramData.dispCnt |= DCNT_BG0;
+            menu->state = MAIN_MENU_STATE_CHOICE;
             gEwramData->hBlankEffect.requestStop = 1;
             sMainMenuSubmenuInitFuncs[menu->subState](menu);
             menu->stage = 0;
-            gDisplayRegisters.bldAlpha = C_16_2_8(BLDALPHA_MAX_VALUE, 0);
-            gEwramData->gameModeTimer = 0x10;
-            gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG2_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL;
             gEwramData->gameModeUpdateStage += 1;
             gEwramData->gameModeSubStage = 0;
-            break;
-    
-        case 0x34:
-            if (gEwramData->gameModeTimer > 0xA)
-            {
-                gEwramData->gameModeTimer -= 2;
-                GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
-                break;
-            }
+        }
+        break;
+
+    case GAME_MODES_MAIN_MENU_STAGE_ENTER_SHOW:
+        if (gEwramData->gameModeTimer != 0)
+        {
+            gEwramData->gameModeTimer -= 2;
+            GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
+        }
+        else
+        {
+            gIwramData.dispCnt |= DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
             gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG2_FIRST_TARGET_PIXEL;
             gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
-            gEwramData->gameModeUpdateStage = 6;
+            gEwramData->gameModeUpdateStage = GAME_MODES_MAIN_MENU_STAGE_SUBMENU;
             gEwramData->gameModeSubStage = 0;
-            break;
-    
-        case 0x4:
-            if (gDisplayRegisters.bldAlpha < C_16_2_8(BLDALPHA_MAX_VALUE, 0))
-            {
-                gEwramData->gameModeTimer += 2;
-                GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
-                if (gEwramData->gameModeTimer > 0xC)
-                {
-                    menu->state = 0;
-                }
-                break;
-            }
-            gIwramData.dispCnt |= DCNT_BG0;
-            gEwramData->hBlankEffect.requestStop = 1;
-            sMainMenuSubmenuInitFuncs[menu->subState](menu);
-            menu->stage = 0;
-            gEwramData->gameModeUpdateStage += 1;
-            gEwramData->gameModeSubStage = 0;
-            break;
-    
-        case 0x5:
-            if (gEwramData->gameModeTimer != 0)
-            {
-                gEwramData->gameModeTimer -= 2;
-                GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
-                break;
-            }
+        }
+        break;
+
+    case GAME_MODES_MAIN_MENU_STAGE_ENTER_SHOW_2:
+        if (gEwramData->gameModeTimer < 0xB)
+        {
             gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
-            gDisplayRegisters.bldCnt &= ~(BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL);
+            gEwramData->gameModeUpdateStage = GAME_MODES_MAIN_MENU_STAGE_SUBMENU;
+            gEwramData->gameModeSubStage = 0;
+        }
+        else
+        {
+            gEwramData->gameModeTimer -= 2;
+            GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
+        }
+        break;
+
+    case GAME_MODES_MAIN_MENU_STAGE_OLD_ENTER_HIDE:
+        if (gDisplayRegisters.bldAlpha < C_16_2_8(BLDALPHA_MAX_VALUE, 0))
+        {
+            gEwramData->gameModeTimer += 2;
+            GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
+            break;
+        }
+        gEwramData->hBlankEffect.requestStop = 1;
+        sMainMenuSubmenuInitFuncs[menu->subState](menu);
+        menu->stage = 0;
+        gDisplayRegisters.bldAlpha = C_16_2_8(BLDALPHA_MAX_VALUE, 0);
+        gEwramData->gameModeTimer = 0x10;
+        gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG2_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL;
+        gEwramData->gameModeUpdateStage += 1;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case GAME_MODES_MAIN_MENU_STAGE_OLD_ENTER_SHOW:
+        if (gEwramData->gameModeTimer > 0xA)
+        {
+            gEwramData->gameModeTimer -= 2;
+            GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
+            break;
+        }
+        gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG2_FIRST_TARGET_PIXEL;
+        gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
+        gEwramData->gameModeUpdateStage = GAME_MODES_MAIN_MENU_STAGE_SUBMENU;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case GAME_MODES_MAIN_MENU_STAGE_SUBMENU_HIDE:
+        if (gDisplayRegisters.bldAlpha < C_16_2_8(BLDALPHA_MAX_VALUE, 0))
+        {
+            gEwramData->gameModeTimer += 2;
+            GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
+            if (gEwramData->gameModeTimer > 0xC)
+            {
+                menu->state = MAIN_MENU_STATE_HIDDEN;
+            }
+            break;
+        }
+        gIwramData.dispCnt |= DCNT_BG0;
+        gEwramData->hBlankEffect.requestStop = 1;
+        sMainMenuSubmenuInitFuncs[menu->subState](menu);
+        menu->stage = 0;
+        gEwramData->gameModeUpdateStage += 1;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case GAME_MODES_MAIN_MENU_STAGE_SUBMENU_SHOW:
+        if (gEwramData->gameModeTimer != 0)
+        {
+            gEwramData->gameModeTimer -= 2;
+            GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
+            break;
+        }
+        gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
+        gDisplayRegisters.bldCnt &= ~(BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL);
+        gEwramData->gameModeUpdateStage += 1;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case GAME_MODES_MAIN_MENU_STAGE_SUBMENU:
+        submenuResult = sMainMenuSubmenuUpdateFuncs[menu->subState](menu);
+
+        if (submenuResult == -1)
+        {
+            PlaySong(SE_MENU_BACK);
+            gEwramData->gameModeUpdateStage = GAME_MODES_MAIN_MENU_STAGE_LEAVE_START;
+            gEwramData->gameModeSubStage = 0;
+        }
+        else if (submenuResult == 1)
+        {
+            PlaySong(SE_MENU_CONFIRM);
+            gIwramData.dispCnt &= ~DCNT_BG2;
+            gDisplayRegisters.bldCnt |= (BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL);
             gEwramData->gameModeUpdateStage += 1;
             gEwramData->gameModeSubStage = 0;
-            break;
-    
-        case 0x6:
-            submenuResult = sMainMenuSubmenuUpdateFuncs[menu->subState](menu);
-    
-            if (submenuResult == -1)
+        }
+        else if (submenuResult == -2)
+        {
+            PlaySong(SE_MENU_CONFIRM);
+            gIwramData.dispCnt &= ~DCNT_BG2;
+            gDisplayRegisters.bldCnt = BLDCNT_SCREEN_SECOND_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT | BLDCNT_SCREEN_FIRST_TARGET;
+            gEwramData->gameModeUpdateStage = GAME_MODES_MAIN_MENU_STAGE_START_GAME;
+            gEwramData->gameModeSubStage = 0;
+        }
+        else if (submenuResult == -3)
+        {
+            PlaySong(SE_MENU_CONFIRM);
+            gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
+            gDisplayRegisters.winIn_H = (WIN1_ALL >> 8) & ~WIN0_BG1;
+            gDisplayRegisters.winIn_L = WIN0_ALL & ~WIN0_BG1;
+            gDisplayRegisters.winOut_L = WIN0_ALL;
+            gameState = &gEwramData->gameState;
+            ButtonConfig_ResetDefaults();
+            gameState->currentRoomDefinition = &sCorridor01;
+            gEwramData->gameModeUpdateStage = GAME_MODES_MAIN_MENU_STAGE_START_INTRO;
+            gEwramData->gameModeSubStage = 0;
+        }
+        break;
+
+    case GAME_MODES_MAIN_MENU_STAGE_NAME_ENTRY_HIDE:
+        if (gDisplayRegisters.bldAlpha < C_16_2_8(BLDALPHA_MAX_VALUE, 0))
+        {
+            gEwramData->gameModeTimer += 2;
+            GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
+            if (gEwramData->gameModeTimer > 0xC)
             {
-                PlaySong(SE_MENU_BACK);
-                gEwramData->gameModeUpdateStage = 0x46;
-                gEwramData->gameModeSubStage = 0;
+                menu->state = MAIN_MENU_STATE_HIDDEN;
             }
-            else if (submenuResult == 1)
+            if (gDisplayRegisters.bldAlpha == C_16_2_8(BLDALPHA_MAX_VALUE, 0))
             {
-                PlaySong(SE_MENU_CONFIRM);
-                gIwramData.dispCnt &= ~DCNT_BG2;
-                gDisplayRegisters.bldCnt |= (BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL);
+                gIwramData.dispCnt &= ~(DCNT_BG2 | DCNT_BG0);
+            }
+        }
+        else
+        {
+            gEwramData->hBlankEffect.requestStop = 1;
+            MainMenu_OpenNameEntry(menu);
+            gEwramData->gameModeUpdateStage += 1;
+            gEwramData->gameModeSubStage = 0;
+        }
+        break;
+
+    case GAME_MODES_MAIN_MENU_STAGE_NAME_ENTRY_SHOW:
+        if (gEwramData->gameModeTimer != 0)
+        {
+            gEwramData->gameModeTimer -= 2;
+            GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
+            break;
+        }
+        gIwramData.dispCnt |= DCNT_BG2;
+        gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
+        gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BACKDROP_FIRST_TARGET_PIXEL | BLDCNT_BG3_FIRST_TARGET_PIXEL | BLDCNT_BG2_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL;
+        gEwramData->hBlankEffect.requestStop = 1;
+        gEwramData->gameModeUpdateStage += 1;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case GAME_MODES_MAIN_MENU_STAGE_NAME_ENTRY:
+        nameResult = MainMenu_UpdateNameEntry(menu);
+        if (nameResult < 0)
+        {
+            PlaySong(SE_MENU_BACK);
+            gEwramData->gameModeUpdateStage += 1;
+            gEwramData->gameModeSubStage = 0;
+        }
+        else if (nameResult > 0)
+        {
+            if (menu->subState != MAIN_MENU_CHOICE_GAME_START)
+            {
+                SaveData_SaveSlotToSram(gEwramData->gameState.currentSaveSlot);
                 gEwramData->gameModeUpdateStage += 1;
                 gEwramData->gameModeSubStage = 0;
+                nextSlot = gEwramData->gameState.currentSaveSlot + 1;
+                if (SaveData_ReadSlotHeader(nextSlot, 1) != 0 && gEwramData->saveHeaders[1].playTime != 0)
+                {
+                    slotOffset = nextSlot * 0x47C;
+                    SramLockSaveSlot(nextSlot);
+                    WriteAndVerifySramFast(&gEwramData->gameState.playerName, SRAM_BASE + 0x10 + 0x190 + slotOffset, 8);
+                    SramUnlockSaveSlot(nextSlot);
+                }
             }
-            else if (submenuResult == -2)
+            else
             {
-                PlaySong(SE_MENU_CONFIRM);
-                gIwramData.dispCnt &= ~DCNT_BG2;
-                gDisplayRegisters.bldCnt = BLDCNT_SCREEN_SECOND_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT | BLDCNT_SCREEN_FIRST_TARGET;
-                gEwramData->gameModeUpdateStage = 0x14;
-                gEwramData->gameModeSubStage = 0;
-            }
-            else if (submenuResult == -3)
-            {
-                PlaySong(SE_MENU_CONFIRM);
                 gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
                 gDisplayRegisters.winIn_H = (WIN1_ALL >> 8) & ~WIN0_BG1;
                 gDisplayRegisters.winIn_L = WIN0_ALL & ~WIN0_BG1;
                 gDisplayRegisters.winOut_L = WIN0_ALL;
-                gameState = &gEwramData->gameState;
+                nameGameState = &gEwramData->gameState;
                 ButtonConfig_ResetDefaults();
-                gameState->currentRoomDefinition = &sCorridor01;
-                gEwramData->gameModeUpdateStage = 0x1E;
+                nameGameState->currentRoomDefinition = &sCorridor01;
+                gEwramData->gameModeUpdateStage = GAME_MODES_MAIN_MENU_STAGE_START_INTRO;
                 gEwramData->gameModeSubStage = 0;
             }
+        }
+        break;
+
+    case GAME_MODES_MAIN_MENU_STAGE_NAME_ENTRY_CLOSE:
+        gIwramData.dispCnt &= ~(DCNT_WINOBJ | DCNT_WIN1 | DCNT_WIN0);
+        gIwramData.dispCnt |= DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
+        gIwramData.dispCnt &= ~DCNT_BG0;
+        gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG2_FIRST_TARGET_PIXEL;
+        gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
+        gEwramData->gameModeTimer = 0xA;
+        gEwramData->gameModeUpdateStage = GAME_MODES_MAIN_MENU_STAGE_ENTER_BLEND;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case GAME_MODES_MAIN_MENU_STAGE_CHOICE_HIDE:
+        if (gDisplayRegisters.bldAlpha < C_16_2_8(BLDALPHA_MAX_VALUE, 0))
+        {
+            gEwramData->gameModeTimer += 2;
+            GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
+            if (gEwramData->gameModeTimer > 0xC)
+            {
+                menu->state = MAIN_MENU_STATE_HIDDEN;
+            }
             break;
-    
-        case 0x7:
-            if (gDisplayRegisters.bldAlpha < C_16_2_8(BLDALPHA_MAX_VALUE, 0))
+        }
+        gIwramData.dispCnt &= ~(DCNT_WINOBJ | DCNT_WIN1 | DCNT_WIN0);
+        gIwramData.dispCnt |= DCNT_BG0;
+        gEwramData->hBlankEffect.requestStop = 1;
+        BgMap_Setup(1, (struct BgMapMetadata *)sMainMenuBgMap5, 0, 0);
+        BgMap_Setup(2, (struct BgMapMetadata *)sMainMenuBgMap6, 0, 0);
+        MainMenu_SetupMessageWindow(menu->subState);
+        menu->state = MAIN_MENU_STATE_CHOICE;
+        menu->stage = 0;
+        gEwramData->gameModeUpdateStage += 1;
+        gEwramData->gameModeSubStage = 0;
+        if (menu->ext.mainMenu.savedSlots == 0)
+        {
+            menu->subState = MAIN_MENU_CHOICE_GAME_START;
+        }
+        break;
+
+    case GAME_MODES_MAIN_MENU_STAGE_CHOICE_SHOW:
+        if (gEwramData->gameModeTimer != 0)
+        {
+            gEwramData->gameModeTimer -= 2;
+            GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
+            break;
+        }
+        gIwramData.dispCnt |= DCNT_BG2;
+        gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
+        gDisplayRegisters.bldCnt &= ~(BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL);
+        gEwramData->gameModeUpdateStage = GAME_MODES_MAIN_MENU_STAGE_CHOICE;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case GAME_MODES_MAIN_MENU_STAGE_OLD_ENTER_START:
+    case GAME_MODES_MAIN_MENU_STAGE_OLD_LEAVE_START:
+        gIwramData.dispCnt = (gIwramData.dispCnt & 0x1FFF) | 0xF00;
+        gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG2_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL;
+        gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
+        gEwramData->gameModeTimer = 0xA;
+        gEwramData->gameModeUpdateStage += 1;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case GAME_MODES_MAIN_MENU_STAGE_OLD_LEAVE_HIDE:
+        if (gDisplayRegisters.bldAlpha < C_16_2_8(BLDALPHA_MAX_VALUE, 0))
+        {
+            gEwramData->gameModeTimer += 2;
+            GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
+            if (gEwramData->gameModeTimer > 0xC)
             {
-                gEwramData->gameModeTimer += 2;
-                GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
-                if (gEwramData->gameModeTimer > 0xC)
-                {
-                    menu->state = 0;
-                }
-                if (gDisplayRegisters.bldAlpha == C_16_2_8(BLDALPHA_MAX_VALUE, 0))
-                {
-                    gIwramData.dispCnt &= ~(DCNT_BG2 | DCNT_BG0);
-                }
-            }
-            else
-            {
-                gEwramData->hBlankEffect.requestStop = 1;
-                MainMenu_OpenNameEntry(menu);
-                gEwramData->gameModeUpdateStage += 1;
-                gEwramData->gameModeSubStage = 0;
+                menu->state = MAIN_MENU_STATE_HIDDEN;
             }
             break;
-    
-        case 0x8:
-            if (gEwramData->gameModeTimer != 0)
+        }
+        gEwramData->hBlankEffect.requestStop = 1;
+        BgMap_Setup(1, (struct BgMapMetadata *)sMainMenuBgMap5, 0, 0);
+        BgMap_Setup(2, (struct BgMapMetadata *)sMainMenuBgMap6, 0, 0);
+        MainMenu_SetupMessageWindow(menu->subState);
+        menu->state = MAIN_MENU_STATE_CHOICE;
+        menu->stage = 0;
+        gDisplayRegisters.bldAlpha = C_16_2_8(BLDALPHA_MAX_VALUE, 0);
+        gEwramData->gameModeTimer = 0x10;
+        gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG2_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL;
+        gEwramData->gameModeUpdateStage += 1;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case GAME_MODES_MAIN_MENU_STAGE_OLD_LEAVE_SHOW:
+        if (gEwramData->gameModeTimer > 0xA)
+        {
+            gEwramData->gameModeTimer -= 2;
+            GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
+            break;
+        }
+        gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG2_FIRST_TARGET_PIXEL;
+        gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
+        gEwramData->gameModeUpdateStage = GAME_MODES_MAIN_MENU_STAGE_CHOICE;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case GAME_MODES_MAIN_MENU_STAGE_LEAVE_START:
+        gIwramData.dispCnt &= ~DCNT_BG2;
+        gDisplayRegisters.bldAlpha = C_16_2_8(BLDALPHA_MAX_VALUE, 0);
+        gEwramData->gameModeTimer = 0x10;
+        gEwramData->gameModeUpdateStage = GAME_MODES_MAIN_MENU_STAGE_ENTER_BLEND;
+        gEwramData->gameModeSubStage = 0;
+        gIwramData.dispCnt &= ~DCNT_BG2;
+        gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL;
+        gDisplayRegisters.bldAlpha = C_16_2_8(0, BLDALPHA_MAX_VALUE);
+        gEwramData->gameModeTimer = 0;
+        gEwramData->gameModeUpdateStage = GAME_MODES_MAIN_MENU_STAGE_LEAVE_CLOSE;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case GAME_MODES_MAIN_MENU_STAGE_LEAVE_BLEND:
+        if (gDisplayRegisters.bldAlpha < C_16_2_8(BLDALPHA_MAX_VALUE, 0))
+        {
+            gEwramData->gameModeTimer += 2;
+            GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
+            break;
+        }
+        gIwramData.dispCnt &= ~DCNT_BG2;
+        gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL;
+        gDisplayRegisters.bldAlpha = C_16_2_8(0, BLDALPHA_MAX_VALUE);
+        gEwramData->gameModeTimer = 0;
+        gEwramData->gameModeUpdateStage += 1;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case GAME_MODES_MAIN_MENU_STAGE_LEAVE_CLOSE:
+        if (gDisplayRegisters.bldAlpha < C_16_2_8(BLDALPHA_MAX_VALUE, 0))
+        {
+            gEwramData->gameModeTimer += 2;
+            GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
+            if (gEwramData->gameModeTimer > 0xC)
             {
-                gEwramData->gameModeTimer -= 2;
-                GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
-                break;
+                menu->state = MAIN_MENU_STATE_HIDDEN;
             }
-            gIwramData.dispCnt |= DCNT_BG2;
-            gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
-            gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BACKDROP_FIRST_TARGET_PIXEL | BLDCNT_BG3_FIRST_TARGET_PIXEL | BLDCNT_BG2_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL;
+            break;
+        }
+        gEwramData->hBlankEffect.requestStop = 1;
+        MainMenu_SetupMessageWindow((s32)menu->subState);
+        BgMap_Setup(1, (struct BgMapMetadata *)sMainMenuBgMap5, 0, 0);
+        BgMap_Setup(2, (struct BgMapMetadata *)sMainMenuBgMap6, 0, 0);
+        if (menu->ext.mainMenu.savedSlots == 0)
+        {
+            menu->subState = MAIN_MENU_CHOICE_GAME_START;
+        }
+        menu->state = MAIN_MENU_STATE_CHOICE;
+        gEwramData->gameModeUpdateStage += 1;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case GAME_MODES_MAIN_MENU_STAGE_LEAVE_SHOW:
+        if (gEwramData->gameModeTimer != 0)
+        {
+            gEwramData->gameModeTimer -= 2;
+            GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
+            break;
+        }
+        gIwramData.dispCnt |= DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
+        gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG2_FIRST_TARGET_PIXEL;
+        gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
+        gEwramData->gameModeUpdateStage = GAME_MODES_MAIN_MENU_STAGE_CHOICE;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case GAME_MODES_MAIN_MENU_STAGE_LEAVE_SHOW_2:
+        if (gEwramData->gameModeTimer > 0xA)
+        {
+            gEwramData->gameModeTimer -= 2;
+            GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
+            break;
+        }
+        gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
+        gEwramData->gameModeUpdateStage = GAME_MODES_MAIN_MENU_STAGE_CHOICE;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case GAME_MODES_MAIN_MENU_STAGE_START_GAME:
+        gEwramData->gameModeTimer += 1;
+        gDisplayRegisters.bldY = gEwramData->gameModeTimer;
+        if (gDisplayRegisters.bldY >= BLDY_MAX_VALUE)
+        {
             gEwramData->hBlankEffect.requestStop = 1;
-            gEwramData->gameModeUpdateStage += 1;
-            gEwramData->gameModeSubStage = 0;
-            break;
-    
-        case 0x9:
-            nameResult = MainMenu_UpdateNameEntry(menu);
-            if (nameResult < 0)
-            {
-                PlaySong(SE_MENU_BACK);
-                gEwramData->gameModeUpdateStage += 1;
-                gEwramData->gameModeSubStage = 0;
-            }
-            else if (nameResult > 0)
-            {
-                if (menu->subState != 0)
-                {
-                    SaveData_SaveSlotToSram(gEwramData->gameState.currentSaveSlot);
-                    gEwramData->gameModeUpdateStage += 1;
-                    gEwramData->gameModeSubStage = 0;
-                    nextSlot = gEwramData->gameState.currentSaveSlot + 1;
-                    if (SaveData_ReadSlotHeader(nextSlot, 1) != 0 && gEwramData->saveHeaders[1].playTime != 0)
-                    {
-                        slotOffset = nextSlot * 0x47C;
-                        SramLockSaveSlot(nextSlot);
-                        WriteAndVerifySramFast(&gEwramData->gameState.playerName, SRAM_BASE + 0x10 + 0x190 + slotOffset, 8);
-                        SramUnlockSaveSlot(nextSlot);
-                    }
-                }
-                else
-                {
-                    gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
-                    gDisplayRegisters.winIn_H = (WIN1_ALL >> 8) & ~WIN0_BG1;
-                    gDisplayRegisters.winIn_L = WIN0_ALL & ~WIN0_BG1;
-                    gDisplayRegisters.winOut_L = WIN0_ALL;
-                    nameGameState = &gEwramData->gameState;
-                    ButtonConfig_ResetDefaults();
-                    nameGameState->currentRoomDefinition = &sCorridor01;
-                    gEwramData->gameModeUpdateStage = 0x1E;
-                    gEwramData->gameModeSubStage = 0;
-                }
-            }
-            break;
-    
-        case 0xA:
-            gIwramData.dispCnt &= ~(DCNT_WINOBJ | DCNT_WIN1 | DCNT_WIN0);
-            gIwramData.dispCnt |= DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
-            gIwramData.dispCnt &= ~DCNT_BG0;
-            gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG2_FIRST_TARGET_PIXEL;
-            gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
-            gEwramData->gameModeTimer = 0xA;
-            gEwramData->gameModeUpdateStage = 0x29;
-            gEwramData->gameModeSubStage = 0;
-            break;
-    
-        case 0xF:
-            if (gDisplayRegisters.bldAlpha < C_16_2_8(BLDALPHA_MAX_VALUE, 0))
-            {
-                gEwramData->gameModeTimer += 2;
-                GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
-                if (gEwramData->gameModeTimer > 0xC)
-                {
-                    menu->state = 0;
-                }
-                break;
-            }
-            gIwramData.dispCnt &= ~(DCNT_WINOBJ | DCNT_WIN1 | DCNT_WIN0);
-            gIwramData.dispCnt |= DCNT_BG0;
-            gEwramData->hBlankEffect.requestStop = 1;
-            BgMap_Setup(1, (struct BgMapMetadata *)sMainMenuBgMap5, 0, 0);
-            BgMap_Setup(2, (struct BgMapMetadata *)sMainMenuBgMap6, 0, 0);
-            MainMenu_SetupMessageWindow(menu->subState);
-            menu->state = 1;
-            menu->stage = 0;
-            gEwramData->gameModeUpdateStage += 1;
-            gEwramData->gameModeSubStage = 0;
-            if (menu->ext.mainMenu.savedSlots == 0)
-            {
-                menu->subState = 0;
-            }
-            break;
-    
-        case 0x10:
-            if (gEwramData->gameModeTimer != 0)
-            {
-                gEwramData->gameModeTimer -= 2;
-                GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
-                break;
-            }
-            gIwramData.dispCnt |= DCNT_BG2;
-            gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
-            gDisplayRegisters.bldCnt &= ~(BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL);
-            gEwramData->gameModeUpdateStage = 3;
-            gEwramData->gameModeSubStage = 0;
-            break;
-    
-        case 0x32:
-        case 0x3C:
-            gIwramData.dispCnt = (gIwramData.dispCnt & 0x1FFF) | 0xF00;
-            gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG2_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL;
-            gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
-            gEwramData->gameModeTimer = 0xA;
-            gEwramData->gameModeUpdateStage += 1;
-            gEwramData->gameModeSubStage = 0;
-            break;
-    
-        case 0x3D:
-            if (gDisplayRegisters.bldAlpha < C_16_2_8(BLDALPHA_MAX_VALUE, 0))
-            {
-                gEwramData->gameModeTimer += 2;
-                GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
-                if (gEwramData->gameModeTimer > 0xC)
-                {
-                    menu->state = 0;
-                }
-                break;
-            }
-            gEwramData->hBlankEffect.requestStop = 1;
-            BgMap_Setup(1, (struct BgMapMetadata *)sMainMenuBgMap5, 0, 0);
-            BgMap_Setup(2, (struct BgMapMetadata *)sMainMenuBgMap6, 0, 0);
-            MainMenu_SetupMessageWindow(menu->subState);
-            menu->state = 1;
-            menu->stage = 0;
-            gDisplayRegisters.bldAlpha = C_16_2_8(BLDALPHA_MAX_VALUE, 0);
-            gEwramData->gameModeTimer = 0x10;
-            gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG2_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL;
-            gEwramData->gameModeUpdateStage += 1;
-            gEwramData->gameModeSubStage = 0;
-            break;
-    
-        case 0x3E:
-            if (gEwramData->gameModeTimer > 0xA)
-            {
-                gEwramData->gameModeTimer -= 2;
-                GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
-                break;
-            }
-            gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG2_FIRST_TARGET_PIXEL;
-            gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
-            gEwramData->gameModeUpdateStage = 3;
-            gEwramData->gameModeSubStage = 0;
-            break;
-    
-        case 0x46:
-            gIwramData.dispCnt &= ~DCNT_BG2;
-            gDisplayRegisters.bldAlpha = C_16_2_8(BLDALPHA_MAX_VALUE, 0);
-            gEwramData->gameModeTimer = 0x10;
-            gEwramData->gameModeUpdateStage = 0x29;
-            gEwramData->gameModeSubStage = 0;
-            gIwramData.dispCnt &= ~DCNT_BG2;
-            gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL;
-            gDisplayRegisters.bldAlpha = C_16_2_8(0, BLDALPHA_MAX_VALUE);
-            gEwramData->gameModeTimer = 0;
-            gEwramData->gameModeUpdateStage = 0x48;
-            gEwramData->gameModeSubStage = 0;
-            break;
-    
-        case 0x47:
-            if (gDisplayRegisters.bldAlpha < C_16_2_8(BLDALPHA_MAX_VALUE, 0))
-            {
-                gEwramData->gameModeTimer += 2;
-                GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
-                break;
-            }
-            gIwramData.dispCnt &= ~DCNT_BG2;
-            gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL;
-            gDisplayRegisters.bldAlpha = C_16_2_8(0, BLDALPHA_MAX_VALUE);
-            gEwramData->gameModeTimer = 0;
-            gEwramData->gameModeUpdateStage += 1;
-            gEwramData->gameModeSubStage = 0;
-            break;
-    
-        case 0x48:
-            if (gDisplayRegisters.bldAlpha < C_16_2_8(BLDALPHA_MAX_VALUE, 0))
-            {
-                gEwramData->gameModeTimer += 2;
-                GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
-                if (gEwramData->gameModeTimer > 0xC)
-                {
-                    menu->state = 0;
-                }
-                break;
-            }
-            gEwramData->hBlankEffect.requestStop = 1;
-            MainMenu_SetupMessageWindow((s32) menu->subState);
-            BgMap_Setup(1, (struct BgMapMetadata *)sMainMenuBgMap5, 0, 0);
-            BgMap_Setup(2, (struct BgMapMetadata *)sMainMenuBgMap6, 0, 0);
-            if (menu->ext.mainMenu.savedSlots == 0)
-            {
-                menu->subState = 0;
-            }
-            menu->state = 1;
-            gEwramData->gameModeUpdateStage += 1;
-            gEwramData->gameModeSubStage = 0;
-            break;
-    
-        case 0x49:
-            if (gEwramData->gameModeTimer != 0)
-            {
-                gEwramData->gameModeTimer -= 2;
-                GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
-                break;
-            }
-            gIwramData.dispCnt |= DCNT_BG3 | DCNT_BG2 | DCNT_BG1 | DCNT_BG0;
-            gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG2_FIRST_TARGET_PIXEL;
-            gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
-            gEwramData->gameModeUpdateStage = 3;
-            gEwramData->gameModeSubStage = 0;
-            break;
-    
-        case 0x4A:
-            if (gEwramData->gameModeTimer > 0xA)
-            {
-                gEwramData->gameModeTimer -= 2;
-                GameModeMainMenuUpdate_inline(gEwramData->gameModeTimer);
-                break;
-            }
-            gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
-            gEwramData->gameModeUpdateStage = 3;
-            gEwramData->gameModeSubStage = 0;
-            break;
-    
-        case 0x14:
-            gEwramData->gameModeTimer += 1;
-            gDisplayRegisters.bldY = gEwramData->gameModeTimer;
-            if (gDisplayRegisters.bldY >= BLDY_MAX_VALUE)
-            {
-                gEwramData->hBlankEffect.requestStop = 1;
-                MainMenu_Close(menu);
-                gameMode = GAME_MODE_IN_GAME;
-            }
-            break;
-    
-        case 0x1E:
-            gEwramData->gameModeTimer += 1;
-            gDisplayRegisters.bldY = gEwramData->gameModeTimer;
-            if (gDisplayRegisters.bldY >= BLDY_MAX_VALUE)
-            {
-                MainMenu_Close(menu);
-                gameMode = GAME_MODE_INTRO_CUTSCENE;
-            }
-            break;
-    
-        case 0x63:
-            if (ObjPalette_GetPendingFades() == 0)
-            {
-                BgPalette_StopColorFade();
-                ObjPalette_StopColorFade();
-                MainMenu_Close(menu);
-                gameMode = GAME_MODE_TITLE_SCREEN;
-            }
-            break;
+            MainMenu_Close(menu);
+            gameMode = GAME_MODE_IN_GAME;
+        }
+        break;
+
+    case GAME_MODES_MAIN_MENU_STAGE_START_INTRO:
+        gEwramData->gameModeTimer += 1;
+        gDisplayRegisters.bldY = gEwramData->gameModeTimer;
+        if (gDisplayRegisters.bldY >= BLDY_MAX_VALUE)
+        {
+            MainMenu_Close(menu);
+            gameMode = GAME_MODE_INTRO_CUTSCENE;
+        }
+        break;
+
+    case GAME_MODES_MAIN_MENU_STAGE_TO_TITLE:
+        if (ObjPalette_GetPendingFades() == 0)
+        {
+            BgPalette_StopColorFade();
+            ObjPalette_StopColorFade();
+            MainMenu_Close(menu);
+            gameMode = GAME_MODE_TITLE_SCREEN;
+        }
+        break;
     }
 
     paletteCycle = sMainMenuPaletteCycleSteps;
-    if (gEwramData->gameModeUpdateStage > 1)
+    if (gEwramData->gameModeUpdateStage > GAME_MODES_MAIN_MENU_STAGE_LOAD)
     {
         if (menu->ext.mainMenu.paletteTimer++ >= paletteCycle[menu->ext.mainMenu.paletteStep].duration)
         {

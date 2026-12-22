@@ -21,4 +21,3 @@ const s16 sWitchGroundProjectileWalkProfile[] = {
     1, -12, 0, 5, -7,
     0, /* alignment padding, not read */
 };
-

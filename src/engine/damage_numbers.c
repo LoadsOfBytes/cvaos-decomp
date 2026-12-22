@@ -17,6 +17,13 @@ void EntityDamageIndicator_Update(struct EwramData_EntityData *);
 void NumberWatch_Update(struct EwramData_EntityData *);
 void NumberIndicator_DrawCentered(struct EwramData_EntityData *entity);
 
+/* Steps of Player_ShowDamage. */
+enum {
+    DAMAGE_NUMBER_KIND_DAMAGE = 0,
+    DAMAGE_NUMBER_KIND_RESTORE_HP = 1,
+    DAMAGE_NUMBER_KIND_RESTORE_MP = 2,
+};
+
 /**
  * @brief Create the localized player damage/healing indicator with kind-
  * dependent position and palette; value zero in kind 0 selects frame 0x58.
@@ -29,26 +36,38 @@ void Player_ShowDamage(s32 value, u8 kind)
     entity->state = kind;
     switch (gEwramData->gameState.language)
     {
-    case 2: graphics = ObjGfx_LoadResource(sCommonObjectGfxLanguage2, 0); break;
-    case 3: graphics = ObjGfx_LoadResource(sCommonObjectGfxLanguage3, 0); break;
-    default: graphics = ObjGfx_LoadResource(sCommonObjectGfx, 0); break;
+    case 2:
+        graphics = ObjGfx_LoadResource(sCommonObjectGfxLanguage2, 0);
+        break;
+    case 3:
+        graphics = ObjGfx_LoadResource(sCommonObjectGfxLanguage3, 0);
+        break;
+    default:
+        graphics = ObjGfx_LoadResource(sCommonObjectGfx, 0);
+        break;
     }
     entity->posX.whole = gEwramData->playerState.cachedPlayerX;
     entity->posY.part16.integer = Player_GetOverheadY();
     switch (entity->state)
     {
-    case 0:
+    case DAMAGE_NUMBER_KIND_DAMAGE:
         palette = 0;
         entity->posY.whole = gEwramData->playerState.player->posY.whole - 0x1A0000;
-        if (value == 0) { useFrame = 1; palette = 6; }
+        if (value == 0)
+        {
+            useFrame = 1;
+            palette = 6;
+        }
         break;
-    case 1:
+    case DAMAGE_NUMBER_KIND_RESTORE_HP:
         palette = 7;
         break;
-    case 2:
+    case DAMAGE_NUMBER_KIND_RESTORE_MP:
         palette = 8;
         break;
-    default: palette = 9; break;
+    default:
+        palette = 9;
+        break;
     }
     Sprite_Attach(entity, sCommonObjectSpriteSheet, graphics, palette);
     if (useFrame == 0)
@@ -76,28 +95,37 @@ void Entity_ShowDamage(struct EwramData_EntityData *owner, s32 value, u8 kind)
     entity->state = kind;
     switch (gEwramData->gameState.language)
     {
-    case 2: sprite = sCommonObjectGfxLanguage2; break;
-    case 3: sprite = sCommonObjectGfxLanguage3; break;
-    default: sprite = sCommonObjectGfx; break;
+    case 2:
+        sprite = sCommonObjectGfxLanguage2;
+        break;
+    case 3:
+        sprite = sCommonObjectGfxLanguage3;
+        break;
+    default:
+        sprite = sCommonObjectGfx;
+        break;
     }
     graphics = ObjGfx_LoadResource(sprite, 0);
     entity->posX.whole = owner->posX.whole;
     entity->posY.whole = owner->posY.whole;
     switch (entity->state)
     {
-    case 0:
+    case DAMAGE_NUMBER_KIND_DAMAGE:
         palette = 6;
-        if (value == 0) useFrame = 1;
+        if (value == 0)
+            useFrame = 1;
         break;
-    case 1:
+    case DAMAGE_NUMBER_KIND_RESTORE_HP:
         palette = 7;
         entity->posY.whole -= 0x80000;
         break;
-    case 2:
+    case DAMAGE_NUMBER_KIND_RESTORE_MP:
         palette = 9;
         entity->posY.whole -= 0x80000;
         break;
-    default: palette = 9; break;
+    default:
+        palette = 9;
+        break;
     }
     Sprite_Attach(entity, sCommonObjectSpriteSheet, graphics, palette);
     if (useFrame == 0)
@@ -126,7 +154,7 @@ static inline u8 *NumberSlot(struct EwramData_EntityData *entity, u8 i)
     s32 offset = lane + group * 4;
     return base + offset;
 }
-#define DIGIT(e,i) (*NumberSlot(e, i))
+#define DIGIT(e, i) (*NumberSlot(e, i))
 /**
  * @brief Format a signed value in eleven packed glyph slots with leading blanks
  * and optional minus/kind-1 prefix, preserving the original zero and minimum-
@@ -139,7 +167,8 @@ void NumberIndicator_Format(struct EwramData_EntityData *entity, s32 value)
     u8 i;
     if (value == 0)
     {
-        for (i = 0; i <= 10; i++) DIGIT(entity,i) = 12;
+        for (i = 0; i <= 10; i++)
+            DIGIT(entity, i) = 12;
         entity->ext.numberIndicator.firstDigit = 0;
     }
     else
@@ -151,20 +180,25 @@ void NumberIndicator_Format(struct EwramData_EntityData *entity, s32 value)
         }
         else
         {
-            if (entity->state == 1) entity->ext.numberIndicator.prefix = 11;
-            else entity->ext.numberIndicator.prefix = 12;
+            if (entity->state == DAMAGE_NUMBER_KIND_RESTORE_HP)
+                entity->ext.numberIndicator.prefix = 11;
+            else
+                entity->ext.numberIndicator.prefix = 12;
         }
         for (i = 1; i <= 10; i++)
         {
             u8 digit;
-            DIGIT(entity,i) = 12;
-            if (10 - entity->ext.numberIndicator.padDigits == i) started = 1;
+            DIGIT(entity, i) = 12;
+            if (10 - entity->ext.numberIndicator.padDigits == i)
+                started = 1;
             for (digit = 0; digit <= 9; digit++)
             {
                 if (value < divisor)
                 {
-                    if (digit != 0 && started == 0) started = 1;
-                    if (started != 0) DIGIT(entity,i) = digit;
+                    if (digit != 0 && started == 0)
+                        started = 1;
+                    if (started != 0)
+                        DIGIT(entity, i) = digit;
                     break;
                 }
                 value -= divisor;
@@ -182,13 +216,14 @@ void PlayerDamageIndicator_Update(struct EwramData_EntityData *entity)
 {
     switch (entity->state)
     {
-    case 0:
+    case DAMAGE_NUMBER_KIND_DAMAGE:
     {
         s32 wobble = ((40 - entity->timer) >> 4) << 16;
         struct EwramData_EntityData **player;
         s32 velocity;
         s32 y;
-        if (entity->timer & 2) wobble = -wobble;
+        if (entity->timer & 2)
+            wobble = -wobble;
         velocity = entity->velY.whole;
         entity->velY.whole = velocity - 0x4000;
         player = &gEwramData->playerState.player;
@@ -198,10 +233,15 @@ void PlayerDamageIndicator_Update(struct EwramData_EntityData *entity)
         entity->posX.whole = (*player)->posX.whole;
         break;
     }
-    case 1: entity->posY.whole -= 0x8000; break;
-    case 2: entity->posY.whole -= 0x8000; break;
+    case DAMAGE_NUMBER_KIND_RESTORE_HP:
+        entity->posY.whole -= 0x8000;
+        break;
+    case DAMAGE_NUMBER_KIND_RESTORE_MP:
+        entity->posY.whole -= 0x8000;
+        break;
     }
-    if (++entity->timer == 40) entity->deleteRequested = 1;
+    if (++entity->timer == 40)
+        entity->deleteRequested = 1;
 }
 
 /**
@@ -212,23 +252,27 @@ void EntityDamageIndicator_Update(struct EwramData_EntityData *entity)
 {
     switch (entity->state)
     {
-    case 0:
+    case DAMAGE_NUMBER_KIND_DAMAGE:
         entity->posY.whole -= 0x8000;
         if (entity->timer > 20)
         {
-            if (entity->timer % 2) entity->hidden = 1;
-            else entity->hidden = 0;
+            if (entity->timer % 2)
+                entity->hidden = 1;
+            else
+                entity->hidden = 0;
         }
         if (++entity->timer == 28)
             entity->deleteRequested = 1;
         break;
-    case 1:
-    case 2:
+    case DAMAGE_NUMBER_KIND_RESTORE_HP:
+    case DAMAGE_NUMBER_KIND_RESTORE_MP:
         entity->posY.whole -= 0x8000;
         if (entity->timer > 30)
         {
-            if (entity->timer % 2) entity->hidden = 1;
-            else entity->hidden = 0;
+            if (entity->timer % 2)
+                entity->hidden = 1;
+            else
+                entity->hidden = 0;
         }
         if (++entity->timer == 40)
             entity->deleteRequested = 1;
@@ -321,9 +365,15 @@ void NumberWatch_Update(struct EwramData_EntityData *entity)
     s32 value;
     switch (entity->ext.numberIndicator.watchBits)
     {
-    case 8: value = *(s8 *)entity->ext.numberIndicator.watchAddress; break;
-    case 16: value = *(s16 *)entity->ext.numberIndicator.watchAddress; break;
-    default: value = *(s32 *)entity->ext.numberIndicator.watchAddress; break;
+    case 8:
+        value = *(s8 *)entity->ext.numberIndicator.watchAddress;
+        break;
+    case 16:
+        value = *(s16 *)entity->ext.numberIndicator.watchAddress;
+        break;
+    default:
+        value = *(s32 *)entity->ext.numberIndicator.watchAddress;
+        break;
     }
     if (value != NUMBER_WATCH_LAST(entity))
     {
@@ -333,7 +383,10 @@ void NumberWatch_Update(struct EwramData_EntityData *entity)
 }
 
 /* Draw eleven packed glyph entries, skipping empty entry 0x0C. */
-static inline u8 *Glyph(u8 *base, s32 index) { return base + index; }
+static inline u8 *Glyph(u8 *base, s32 index)
+{
+    return base + index;
+}
 /**
  * @brief Draw nonblank entries from eleven packed glyph slots at five-pixel
  * spacing, then restore X.

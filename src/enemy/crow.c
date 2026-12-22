@@ -17,7 +17,6 @@
 #include "hitbox.h"
 #include "entity_hit.h"
 
-
 void BlueCrow_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
 void BlueCrow_SpawnDeathParts(struct EwramData_EntityData *entity);
 void BlueCrowDeathPart_Update(struct EwramData_EntityData *entity);
@@ -105,7 +104,20 @@ void EnemyBlueCrowCreate(struct EwramData_EntityData *entity)
 /* Blue Crow flight and attack states. */
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
-#define ANIM(e,n,loop) do { if ((e)->animScriptIndex != (n)) Anim_StartIndexed((e),(n),0,(loop)); } while (0)
+#define ANIM(e, n, loop) \
+    do \
+    { \
+        if ((e)->animScriptIndex != (n)) \
+            Anim_StartIndexed((e), (n), 0, (loop)); \
+    } while (0)
+
+/* Steps of BlueCrow_UpdateMovement. */
+enum {
+    CROW_REST_START = 0,
+    CROW_REST_DELAY = 1,
+    CROW_REST_WAIT_AWAY = 2,
+    CROW_REST_CLIMB = 3,
+};
 
 /**
  * @brief Alive movement: activate near the target, manage flight substates and
@@ -120,83 +132,83 @@ void BlueCrow_UpdateMovement(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-        case BLUE_CROW_FLIGHT_START:
-            entity->ext.blueCrow.unusedDiveCount = zero;
+    case BLUE_CROW_FLIGHT_START:
+        entity->ext.blueCrow.unusedDiveCount = zero;
+        Entity_FaceTarget(entity);
+        ANIM(entity, 0, 1);
+        entity->subState = BLUE_CROW_FLIGHT_PERCH;
+        entity->stage = zero;
+        entity->timer = zero;
+    case BLUE_CROW_FLIGHT_PERCH:
+        if (Entity_IsTargetWithinRange(entity, 0x3C0000))
+        {
+            entity->subState = BLUE_CROW_FLIGHT_HOVER;
+            entity->stage = 0;
+            PlaySong(0x8B);
+        }
+        break;
+    case BLUE_CROW_FLIGHT_DIVE:
+        switch (entity->stage)
+        {
+        case STEP_START:
+            ANIM(entity, 1, 1);
+            if (!entity->flipX)
+            {
+                entity->velX.whole = -ABS(entity->velX.whole);
+                entity->accelX.whole = -ABS(entity->accelX.whole);
+            }
+            entity->timer = ABS(entity->velY.whole / entity->accelY.whole) * 2;
+            entity->stage++;
+        case STEP_RUN:
             Entity_FaceTarget(entity);
-            ANIM(entity, 0, 1);
-            entity->subState = BLUE_CROW_FLIGHT_PERCH;
-            entity->stage = zero;
-            entity->timer = zero;
-        case BLUE_CROW_FLIGHT_PERCH:
-            if (Entity_IsTargetWithinRange(entity, 0x3C0000))
+            if (Entity_AimVelocityAtPoint(entity, targetX, targetY, 0x18000))
             {
                 entity->subState = BLUE_CROW_FLIGHT_HOVER;
                 entity->stage = 0;
-                PlaySong(0x8B);
             }
             break;
-        case BLUE_CROW_FLIGHT_DIVE:
-            switch (entity->stage)
+        }
+        break;
+    case BLUE_CROW_FLIGHT_HOVER:
+        Entity_FaceTarget(entity);
+        switch (entity->stage)
+        {
+        case CROW_REST_START:
+            entity->ext.blueCrow.unusedDiveCount++;
+            ANIM(entity, 2, 1);
+            entity->accelX.whole = zero;
+            entity->velX.whole = zero;
+            entity->accelY.whole = zero;
+            entity->velY.whole = zero;
+            entity->timer = 0x20;
+            entity->stage++;
+        case CROW_REST_DELAY:
+            if (--entity->timer == 0xFF)
+                entity->stage++;
+            break;
+        case CROW_REST_WAIT_AWAY:
+            if (ABS(Entity_GetTargetOffsetX(entity)) > 0x480000 && ABS(Entity_GetTargetOffsetY(entity)) > 0x100000)
+                entity->stage++;
+            break;
+        case CROW_REST_CLIMB:
+            if (entity->animScriptIndex != 1)
+                Anim_StartIndexed(entity, 1, 0, 1);
+            zero = -0x200000;
+            if (gEwramData->playerState.player->flipX)
+                zero = -zero;
+            if (Entity_AimVelocityAtPoint(entity, targetX + zero, targetY, 0x1A000))
             {
-                case 0:
-                    ANIM(entity, 1, 1);
-                    if (!entity->flipX)
-                    {
-                        entity->velX.whole = -ABS(entity->velX.whole);
-                        entity->accelX.whole = -ABS(entity->accelX.whole);
-                    }
-                    entity->timer = ABS(entity->velY.whole / entity->accelY.whole) * 2;
-                    entity->stage++;
-                case 1:
-                    Entity_FaceTarget(entity);
-                    if (Entity_AimVelocityAtPoint(entity, targetX, targetY, 0x18000))
-                    {
-                        entity->subState = BLUE_CROW_FLIGHT_HOVER;
-                        entity->stage = 0;
-                    }
-                    break;
+                if (entity->animScriptIndex != 2)
+                    Anim_StartIndexed(entity, 2, 0, 1);
+                entity->accelX.whole = 0;
+                entity->velX.whole = 0;
+                entity->accelY.whole = 0;
+                entity->velY.whole = 0;
+                entity->stage--;
             }
             break;
-        case BLUE_CROW_FLIGHT_HOVER:
-            Entity_FaceTarget(entity);
-            switch (entity->stage)
-            {
-                case 0:
-                    entity->ext.blueCrow.unusedDiveCount++;
-                    ANIM(entity, 2, 1);
-                    entity->accelX.whole = zero;
-                    entity->velX.whole = zero;
-                    entity->accelY.whole = zero;
-                    entity->velY.whole = zero;
-                    entity->timer = 0x20;
-                    entity->stage++;
-                case 1:
-                    if (--entity->timer == 0xFF)
-                        entity->stage++;
-                    break;
-                case 2:
-                    if (ABS(Entity_GetTargetOffsetX(entity)) > 0x480000 && ABS(Entity_GetTargetOffsetY(entity)) > 0x100000)
-                        entity->stage++;
-                    break;
-                case 3:
-                    if (entity->animScriptIndex != 1)
-                        Anim_StartIndexed(entity, 1, 0, 1);
-                    zero = -0x200000;
-                    if (gEwramData->playerState.player->flipX)
-                        zero = -zero;
-                    if (Entity_AimVelocityAtPoint(entity, targetX + zero, targetY, 0x1A000))
-                    {
-                        if (entity->animScriptIndex != 2)
-                            Anim_StartIndexed(entity, 2, 0, 1);
-                        entity->accelX.whole = 0;
-                        entity->velX.whole = 0;
-                        entity->accelY.whole = 0;
-                        entity->velY.whole = 0;
-                        entity->stage--;
-                    }
-                    break;
-            }
-            break;
+        }
+        break;
     }
     entity->posX.whole += entity->velX.whole;
     entity->posY.whole += entity->velY.whole;
@@ -212,28 +224,28 @@ void BlueCrow_UpdateDeath(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case BLUE_CROW_DEATH_START:
-            PlaySong(0x72);
-            BlueCrow_SpawnDeathParts(entity);
-            if (entity->animScriptIndex != 3)
-                Anim_StartIndexed(entity, 3, 0, 0);
-            entity->accelX.whole = 0;
-            entity->velX.whole = 0;
-            entity->accelY.whole = 0;
-            entity->velY.whole = Q16(0.5);
-            entity->palette = entity->basePalette;
-            entity->timer = 0x40;
-            entity->subState = BLUE_CROW_DEATH_FALL;
-            entity->stage = 0;
-            Enemy_DropRewards(entity);
-            HitEffect_Spawn((s16)entity->posX.part16.integer, entity->posY.part16.integer, 1);
-        case BLUE_CROW_DEATH_FALL:
-            entity->posY.whole += entity->velY.whole;
-            if ((entity->timer % 16) == 0)
-                HitEffect_Spawn((s16)entity->posX.part16.integer, entity->posY.part16.integer + 4, 1);
-            Enemy_UpdateFragmentDeathWithSpread(entity, 6, 0x80000, 0x80000);
-            Anim_Update(entity);
-            break;
+    case BLUE_CROW_DEATH_START:
+        PlaySong(0x72);
+        BlueCrow_SpawnDeathParts(entity);
+        if (entity->animScriptIndex != 3)
+            Anim_StartIndexed(entity, 3, 0, 0);
+        entity->accelX.whole = 0;
+        entity->velX.whole = 0;
+        entity->accelY.whole = 0;
+        entity->velY.whole = Q16(0.5);
+        entity->palette = entity->basePalette;
+        entity->timer = 0x40;
+        entity->subState = BLUE_CROW_DEATH_FALL;
+        entity->stage = 0;
+        Enemy_DropRewards(entity);
+        HitEffect_Spawn((s16)entity->posX.part16.integer, entity->posY.part16.integer, 1);
+    case BLUE_CROW_DEATH_FALL:
+        entity->posY.whole += entity->velY.whole;
+        if ((entity->timer % 16) == 0)
+            HitEffect_Spawn((s16)entity->posX.part16.integer, entity->posY.part16.integer + 4, 1);
+        Enemy_UpdateFragmentDeathWithSpread(entity, 6, 0x80000, 0x80000);
+        Anim_Update(entity);
+        break;
     }
 }
 
@@ -270,6 +282,13 @@ void BlueCrow_SpawnDeathParts(struct EwramData_EntityData *entity)
     }
 }
 
+/* Steps of BlueCrowDeathPart_Update. */
+enum {
+    CROW_PART_STATE_START = 0,
+    CROW_PART_STATE_RISE = 1,
+    CROW_PART_STATE_FADE_OUT = 2,
+};
+
 /**
  * @brief Move a mirrored death part with horizontal acceleration, blink from
  * the timer bit, then request deletion after two countdowns. Exact visual
@@ -279,30 +298,30 @@ void BlueCrowDeathPart_Update(struct EwramData_EntityData *entity)
 {
     switch (entity->state)
     {
-        case 0:
-            entity->velX.whole = Q16(0.25);
-            entity->velY.whole = Q16(0.125);
-            entity->accelX.whole = -0x300;
-            if (entity->spawnParam0 != 0)
-            {
-                entity->velX.whole = -entity->velX.whole;
-                entity->accelX.whole = -entity->accelX.whole;
-                entity->flipX = 1;
-            }
-            entity->timer = 0x30;
+    case CROW_PART_STATE_START:
+        entity->velX.whole = Q16(0.25);
+        entity->velY.whole = Q16(0.125);
+        entity->accelX.whole = -0x300;
+        if (entity->spawnParam0 != 0)
+        {
+            entity->velX.whole = -entity->velX.whole;
+            entity->accelX.whole = -entity->accelX.whole;
+            entity->flipX = 1;
+        }
+        entity->timer = 0x30;
+        entity->state++;
+    case CROW_PART_STATE_RISE:
+        if ((u8)--entity->timer == 0xFF)
+        {
+            entity->objMode = 1;
+            entity->timer = 0x18;
             entity->state++;
-        case 1:
-            if ((u8)--entity->timer == 0xFF)
-            {
-                entity->objMode = 1;
-                entity->timer = 0x18;
-                entity->state++;
-            }
-            break;
-        case 2:
-            if ((u8)--entity->timer == 0xFF)
-                entity->deleteRequested = 1;
-            break;
+        }
+        break;
+    case CROW_PART_STATE_FADE_OUT:
+        if ((u8)--entity->timer == 0xFF)
+            entity->deleteRequested = 1;
+        break;
     }
     entity->posX.whole += entity->velX.whole;
     entity->posY.whole += entity->velY.whole;
@@ -402,6 +421,13 @@ void EnemyRedCrowCreate(struct EwramData_EntityData *entity)
     Entity_EnableBoxes(entity, Enemy_OnContact, RedCrow_OnHit);
 }
 
+/* Steps of RedCrow_UpdateMovement. */
+enum {
+    CROW_LAND_WAIT_ANIM = 0,
+    CROW_LAND_START = 1,
+    CROW_LAND_WAIT = 2,
+};
+
 /**
  * @brief Alive movement: activate near the target, alternate timed waits
  * and accelerating flight, optionally play a reset animation when out
@@ -411,103 +437,103 @@ void RedCrow_UpdateMovement(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case RED_CROW_FLIGHT_START:
-            entity->ext.redCrow.phase = 0;
-            Entity_FaceTarget(entity);
-            ANIM(entity, 0, 1);
-            entity->subState = RED_CROW_FLIGHT_PERCH;
+    case RED_CROW_FLIGHT_START:
+        entity->ext.redCrow.phase = 0;
+        Entity_FaceTarget(entity);
+        ANIM(entity, 0, 1);
+        entity->subState = RED_CROW_FLIGHT_PERCH;
+        entity->stage = 0;
+        entity->timer = 0;
+    case RED_CROW_FLIGHT_PERCH:
+        if (Entity_IsTargetWithinRange(entity, 0x3C0000))
+        {
+            entity->subState = RED_CROW_FLIGHT_HOVER;
             entity->stage = 0;
-            entity->timer = 0;
-        case RED_CROW_FLIGHT_PERCH:
-            if (Entity_IsTargetWithinRange(entity, 0x3C0000))
+        }
+        break;
+    case RED_CROW_FLIGHT_DIVE:
+        switch (entity->stage)
+        {
+        case STEP_START:
+            ANIM(entity, 1, 1);
+            entity->velX.whole = Q16(0.5);
+            entity->velY.whole = Q16(2);
+            entity->accelX.whole = 0x1000;
+            entity->accelY.whole = -0x1000;
+            if (!entity->flipX)
+            {
+                entity->velX.whole = -entity->velX.whole;
+                entity->accelX.whole = -entity->accelX.whole;
+            }
+            entity->timer = ABS(entity->velY.whole / entity->accelY.whole) * 2;
+            entity->stage++;
+            PlaySong(0x8B);
+        case STEP_RUN:
+            if (--entity->timer == 0xFF)
             {
                 entity->subState = RED_CROW_FLIGHT_HOVER;
                 entity->stage = 0;
             }
             break;
-        case RED_CROW_FLIGHT_DIVE:
-            switch (entity->stage)
+        }
+        break;
+    case RED_CROW_FLIGHT_HOVER:
+        switch (entity->stage)
+        {
+        case STEP_START:
+            entity->ext.redCrow.phase++;
+            ANIM(entity, 2, 1);
+            entity->accelX.whole = 0;
+            entity->velX.whole = 0;
+            entity->accelY.whole = 0;
+            entity->velY.whole = 0;
+            entity->timer = 0x80;
+            entity->stage++;
+        case STEP_RUN:
+            if (entity->timer == 0x40)
             {
-                case 0:
-                    ANIM(entity, 1, 1);
-                    entity->velX.whole = Q16(0.5);
-                    entity->velY.whole = Q16(2);
-                    entity->accelX.whole = 0x1000;
-                    entity->accelY.whole = -0x1000;
-                    if (!entity->flipX)
+                if (entity->ext.redCrow.phase & 1)
+                    Entity_FaceTarget(entity);
+                else
+                    entity->flipX = 1 - entity->flipX;
+            }
+            if (--entity->timer == 0xFF)
+            {
+                entity->subState = RED_CROW_FLIGHT_DIVE;
+                entity->stage = 0;
+                if ((entity->ext.redCrow.phase & 1) && entity->ext.redCrow.phase != 1)
+                {
+                    s32 inRange = (s8)Entity_IsTargetWithinRange(entity, 0x780000);
+                    if (inRange == 0)
                     {
-                        entity->velX.whole = -entity->velX.whole;
-                        entity->accelX.whole = -entity->accelX.whole;
+                        entity->subState = RED_CROW_FLIGHT_RETURN;
+                        entity->stage = inRange;
+                        entity->animDone = 0;
                     }
-                    entity->timer = ABS(entity->velY.whole / entity->accelY.whole) * 2;
-                    entity->stage++;
-                    PlaySong(0x8B);
-                case 1:
-                    if (--entity->timer == 0xFF)
-                    {
-                        entity->subState = RED_CROW_FLIGHT_HOVER;
-                        entity->stage = 0;
-                    }
-                    break;
+                }
             }
             break;
-        case RED_CROW_FLIGHT_HOVER:
-            switch (entity->stage)
+        }
+        break;
+    case RED_CROW_FLIGHT_RETURN:
+        switch (entity->stage)
+        {
+        case CROW_LAND_WAIT_ANIM:
+            if (entity->animDone)
+                entity->stage = CROW_LAND_START;
+            break;
+        case CROW_LAND_START:
+            ANIM(entity, 4, 0);
+            entity->stage++;
+        case CROW_LAND_WAIT:
+            if (entity->animDone)
             {
-                case 0:
-                    entity->ext.redCrow.phase++;
-                    ANIM(entity, 2, 1);
-                    entity->accelX.whole = 0;
-                    entity->velX.whole = 0;
-                    entity->accelY.whole = 0;
-                    entity->velY.whole = 0;
-                    entity->timer = 0x80;
-                    entity->stage++;
-                case 1:
-                    if (entity->timer == 0x40)
-                    {
-                        if (entity->ext.redCrow.phase & 1)
-                            Entity_FaceTarget(entity);
-                        else
-                            entity->flipX = 1 - entity->flipX;
-                    }
-                    if (--entity->timer == 0xFF)
-                    {
-                        entity->subState = RED_CROW_FLIGHT_DIVE;
-                        entity->stage = 0;
-                        if ((entity->ext.redCrow.phase & 1) && entity->ext.redCrow.phase != 1)
-                        {
-                            s32 inRange = (s8)Entity_IsTargetWithinRange(entity, 0x780000);
-                            if (inRange == 0)
-                            {
-                                entity->subState = RED_CROW_FLIGHT_RETURN;
-                                entity->stage = inRange;
-                                entity->animDone = 0;
-                            }
-                        }
-                    }
-                    break;
+                entity->subState = RED_CROW_FLIGHT_START;
+                entity->stage = 0;
             }
             break;
-        case RED_CROW_FLIGHT_RETURN:
-            switch (entity->stage)
-            {
-                case 0:
-                    if (entity->animDone)
-                        entity->stage = 1;
-                    break;
-                case 1:
-                    ANIM(entity, 4, 0);
-                    entity->stage++;
-                case 2:
-                    if (entity->animDone)
-                    {
-                        entity->subState = RED_CROW_FLIGHT_START;
-                        entity->stage = 0;
-                    }
-                    break;
-            }
-            break;
+        }
+        break;
     }
     entity->posX.whole += entity->velX.whole;
     entity->posY.whole += entity->velY.whole;
@@ -523,28 +549,28 @@ void RedCrow_UpdateDeath(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case RED_CROW_DEATH_START:
-            PlaySong(0x72);
-            RedCrow_SpawnDeathParts(entity);
-            if (entity->animScriptIndex != 3)
-                Anim_StartIndexed(entity, 3, 0, 0);
-            entity->accelX.whole = 0;
-            entity->velX.whole = 0;
-            entity->accelY.whole = 0;
-            entity->velY.whole = Q16(0.5);
-            entity->palette = entity->basePalette;
-            entity->timer = 0x40;
-            entity->subState = RED_CROW_DEATH_FALL;
-            entity->stage = 0;
-            Enemy_DropRewards(entity);
-            HitEffect_Spawn((s16)entity->posX.part16.integer, entity->posY.part16.integer, 1);
-        case RED_CROW_DEATH_FALL:
-            entity->posY.whole += entity->velY.whole;
-            if ((entity->timer % 16) == 0)
-                HitEffect_Spawn((s16)entity->posX.part16.integer, entity->posY.part16.integer + 4, 1);
-            Enemy_UpdateFragmentDeathWithSpread(entity, 6, 0x80000, 0x80000);
-            Anim_Update(entity);
-            break;
+    case RED_CROW_DEATH_START:
+        PlaySong(0x72);
+        RedCrow_SpawnDeathParts(entity);
+        if (entity->animScriptIndex != 3)
+            Anim_StartIndexed(entity, 3, 0, 0);
+        entity->accelX.whole = 0;
+        entity->velX.whole = 0;
+        entity->accelY.whole = 0;
+        entity->velY.whole = Q16(0.5);
+        entity->palette = entity->basePalette;
+        entity->timer = 0x40;
+        entity->subState = RED_CROW_DEATH_FALL;
+        entity->stage = 0;
+        Enemy_DropRewards(entity);
+        HitEffect_Spawn((s16)entity->posX.part16.integer, entity->posY.part16.integer, 1);
+    case RED_CROW_DEATH_FALL:
+        entity->posY.whole += entity->velY.whole;
+        if ((entity->timer % 16) == 0)
+            HitEffect_Spawn((s16)entity->posX.part16.integer, entity->posY.part16.integer + 4, 1);
+        Enemy_UpdateFragmentDeathWithSpread(entity, 6, 0x80000, 0x80000);
+        Anim_Update(entity);
+        break;
     }
 }
 
@@ -590,30 +616,30 @@ void RedCrowDeathPart_Update(struct EwramData_EntityData *entity)
 {
     switch (entity->state)
     {
-        case 0:
-            entity->velX.whole = Q16(0.25);
-            entity->velY.whole = Q16(0.125);
-            entity->accelX.whole = -0x300;
-            if (entity->spawnParam0 != 0)
-            {
-                entity->velX.whole = -entity->velX.whole;
-                entity->accelX.whole = -entity->accelX.whole;
-                entity->flipX = 1;
-            }
-            entity->timer = 0x30;
+    case CROW_PART_STATE_START:
+        entity->velX.whole = Q16(0.25);
+        entity->velY.whole = Q16(0.125);
+        entity->accelX.whole = -0x300;
+        if (entity->spawnParam0 != 0)
+        {
+            entity->velX.whole = -entity->velX.whole;
+            entity->accelX.whole = -entity->accelX.whole;
+            entity->flipX = 1;
+        }
+        entity->timer = 0x30;
+        entity->state++;
+    case CROW_PART_STATE_RISE:
+        if ((u8)--entity->timer == 0xFF)
+        {
+            entity->objMode = 1;
+            entity->timer = 0x18;
             entity->state++;
-        case 1:
-            if ((u8)--entity->timer == 0xFF)
-            {
-                entity->objMode = 1;
-                entity->timer = 0x18;
-                entity->state++;
-            }
-            break;
-        case 2:
-            if ((u8)--entity->timer == 0xFF)
-                entity->deleteRequested = 1;
-            break;
+        }
+        break;
+    case CROW_PART_STATE_FADE_OUT:
+        if ((u8)--entity->timer == 0xFF)
+            entity->deleteRequested = 1;
+        break;
     }
     entity->posX.whole += entity->velX.whole;
     entity->posY.whole += entity->velY.whole;

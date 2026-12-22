@@ -17,7 +17,12 @@
 #include "data/engine_data.h"
 #include "constants/hit_flags.h"
 
-struct Rect16 { s16 left; s16 top; s16 right; s16 bottom; };
+struct Rect16 {
+    s16 left;
+    s16 top;
+    s16 right;
+    s16 bottom;
+};
 
 /* Player attack / hurt rectangles in room pixels for this frame (IWRAM, linker.ld). */
 extern struct Rect16 gPlayerAttackRect;
@@ -133,7 +138,7 @@ void HitBox_SetHitRect2(struct EwramData_EntityData *entity, struct SpriteBox *b
     else
     {
         gEwramData->hitRectRight = entity->posX.part16.integer - box->x;
-        size =  box->width;
+        size = box->width;
         gEwramData->hitRectLeft = gEwramData->hitRectRight + 1 - size;
     }
 
@@ -987,7 +992,9 @@ s32 HitBox_SetBodyRaw(struct EwramData_EntityData *entity, s32 box)
 }
 
 /* Convert both active entity boxes into world-space rectangles. */
-struct RectangleWords { u32 a, b; };
+struct RectangleWords {
+    u32 a, b;
+};
 /**
  * @brief Unreferenced: when the entity hit is enabled, store the rectangles of
  * its two hit boxes in first/second and return 1, else 0.

@@ -28,9 +28,9 @@
 #include "data/castle_map.h"
 #include "data/graphics.h"
 
-static inline u16* MapScreen_GetCellTileAddress(s32 tile, s32 x, s32 y)
+static inline u16 *MapScreen_GetCellTileAddress(s32 tile, s32 x, s32 y)
 {
-    return (u16*)VRAM_BASE + ((tile + 0x22) << 4) + ((y & 1) << 3) + (x & 1);
+    return (u16 *)VRAM_BASE + ((tile + 0x22) << 4) + ((y & 1) << 3) + (x & 1);
 }
 
 /**
@@ -66,17 +66,17 @@ void MapScreen_DrawCellTopEdge(s32 x, s32 y, s32 color, s32 border, s32 edge)
 
     switch (edge)
     {
-        case 0:
-            pattern = (color << 4) | (color << 8) | (color << 12);
-            break;
+    case 0:
+        pattern = (color << 4) | (color << 8) | (color << 12);
+        break;
 
-        case 2:
-            pattern = 0xBBB0;
-            break;
+    case 2:
+        pattern = 0xBBB0;
+        break;
 
-        case 3:
-            pattern = (border << 4) | (border << 8) | (border << 12);
-            break;
+    case 3:
+        pattern = (border << 4) | (border << 8) | (border << 12);
+        break;
     }
 
     pixel = MapScreen_GetCellTileAddress(tile, x, y);
@@ -132,66 +132,66 @@ void MapScreen_DrawCellLeftEdge(s32 x, s32 y, s32 color, s32 border, s32 edge)
 
     tile = (x >> 1) + ((y >> 1) << 5);
     pixel = MapScreen_GetCellTileAddress(tile, x, y);
-    
+
     for (i = 0; i < 4; i++)
     {
         current = *pixel & 0xF;
 
         switch (i)
         {
-            case 0:
-                if (edge != 2)
+        case 0:
+            if (edge != 2)
+            {
+                if (((edge & 2) || (current == 5)))
                 {
-                    if (((edge & 2) || (current == 5)))
-                    {
-                        value = border;
-                    }
-                    else
-                    {
-                        value = color;
-                    }
+                    value = border;
                 }
                 else
                 {
-                    value = 0xB;
+                    value = color;
                 }
-                break;
+            }
+            else
+            {
+                value = 0xB;
+            }
+            break;
 
-            case 2:
-                if (edge == 2)
+        case 2:
+            if (edge == 2)
+            {
+                value = 0xB;
+            }
+            else
+            {
+                if (edge == 3)
                 {
-                   value = 0xB;
+                    value = border;
                 }
                 else
                 {
-                    if (edge == 3)
-                    {
-                        value = border;
-                    }
-                    else
-                    {
-                        value = color;
-                    }
+                    value = color;
                 }
-                break;
+            }
+            break;
 
-            default:
-                if (edge == 2)
+        default:
+            if (edge == 2)
+            {
+                value = 0xB;
+            }
+            else
+            {
+                if (edge & 2)
                 {
-                    value = 0xB;
+                    value = border;
                 }
                 else
                 {
-                    if (edge & 2)
-                    {
-                        value = border;
-                    }
-                    else
-                    {
-                        value = color;
-                    }
+                    value = color;
                 }
-                break;
+            }
+            break;
         }
 
         if (current != border)
@@ -241,7 +241,7 @@ void MapScreen_DrawCell(struct GameState *gameState, s32 x, s32 y, s32 color)
     s32 edges;
     s32 border;
     s32 tile;
-    
+
     if (color == 4)
     {
         border = 5;
@@ -316,7 +316,7 @@ u8 sMapScreenExcludedCells[][2] = {
     }
 };
 
-static inline struct EwramData_EntityData* MapScreen_GetPlayer()
+static inline struct EwramData_EntityData *MapScreen_GetPlayer()
 {
     return gEwramData->playerState.player;
 }
@@ -492,6 +492,18 @@ void MapScreen_UpdatePlayerMarker(struct GameState *gameState)
     }
 }
 
+/* Steps of MapScreen_Update. */
+enum {
+    MAP_SCREEN_STEP_OPEN = 0,
+    MAP_SCREEN_STEP_FADE_IN = 1,
+    MAP_SCREEN_STEP_VIEW = 2,
+    MAP_SCREEN_STEP_FADE_OUT = 3,
+    MAP_SCREEN_STEP_RESTORE_ROOM = 4,
+    MAP_SCREEN_STEP_CLOSE = 5,
+    MAP_SCREEN_STEP_REDRAW = 6,
+    MAP_SCREEN_STEP_DRAW = 8,
+};
+
 /**
  * @brief Sub-mode 4 steps: draw the castle map, handle scrolling input until
  * B or Select, then restore the room display; return 1 when closed.
@@ -509,91 +521,91 @@ s32 MapScreen_Update(struct GameState *gameState)
 
     switch (gameState->subModeStep)
     {
-        case 0:
-            Entity_UpdateAll();
-            gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 3;
-            gameState->subModeStep = 8;
-            break;
+    case MAP_SCREEN_STEP_OPEN:
+        Entity_UpdateAll();
+        gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 3;
+        gameState->subModeStep = MAP_SCREEN_STEP_DRAW;
+        break;
 
-        case 8:
-            gDisplayRegisters.bgOfs[0].hOfs = 0;
-            gDisplayRegisters.bgOfs[0].vOfs = 0;
-            Palette_SaveState();
-            BgPalette_Load((u8 *)sMapScreenBgPalette);
-            MapScreen_DrawMap(gameState);
-            gameState->subModeStep = 1;
-            break;
+    case MAP_SCREEN_STEP_DRAW:
+        gDisplayRegisters.bgOfs[0].hOfs = 0;
+        gDisplayRegisters.bgOfs[0].vOfs = 0;
+        Palette_SaveState();
+        BgPalette_Load((u8 *)sMapScreenBgPalette);
+        MapScreen_DrawMap(gameState);
+        gameState->subModeStep = MAP_SCREEN_STEP_FADE_IN;
+        break;
 
-        case 1:
-            gIwramData.dispCnt = DCNT_BG0;
-            gDisplayRegisters.bldY -= 4;
-            if (gDisplayRegisters.bldY == 0)
-            {
-                gIwramData.dispCnt |= DCNT_WIN1;
-                gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_INCREASE_EFFECT;
-                gDisplayRegisters.winIn_H = WIN1_ALL >> 8;
-                gDisplayRegisters.winOut_L = WIN0_ALL_NO_COLOR_EFFECT;
-                gDisplayRegisters.win1H = C_16_2_8(SCREEN_SIZE_X, SCREEN_SIZE_X + 1);
-                gDisplayRegisters.win1V = C_16_2_8(SCREEN_SIZE_Y, SCREEN_SIZE_Y + 1);
-                Window1_EnableHBlank();
-                gameState->subModeStep += 1;
-            }
-            break;
-
-        case 2:
-            MapScreen_UpdatePlayerMarker(gameState);
-            if (new_input & (KEY_B | KEY_SELECT))
-            {
-                gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
-                gDisplayRegisters.winIn_H = 0;
-                gDisplayRegisters.bldY = 0;
-                Window1_Disable();
-                gameState->subModeStep += 1;
-            }
-            break;
-
-        case 3:
-            gDisplayRegisters.bldY += 4;
-            if (gDisplayRegisters.bldY == BLDY_MAX_VALUE)
-            {
-                gameState->subModeStep += 1;
-            }
-            break;
-        case 4:
-            Palette_RestoreState();
-            Hud_Init();
-            bg = &gEwramData->bgInfo[1];
-            BgMap_Setup(1, (struct BgMapMetadata *) bg->pBgMetadata, bg->xPos.part16.integer, bg->yPos.part16.integer);
-            gIwramData.dispCnt = 0;
-            Room_LoadGraphics(room);
-            Room_LoadPalettes(room);
+    case MAP_SCREEN_STEP_FADE_IN:
+        gIwramData.dispCnt = DCNT_BG0;
+        gDisplayRegisters.bldY -= 4;
+        if (gDisplayRegisters.bldY == 0)
+        {
+            gIwramData.dispCnt |= DCNT_WIN1;
+            gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_INCREASE_EFFECT;
+            gDisplayRegisters.winIn_H = WIN1_ALL >> 8;
+            gDisplayRegisters.winOut_L = WIN0_ALL_NO_COLOR_EFFECT;
+            gDisplayRegisters.win1H = C_16_2_8(SCREEN_SIZE_X, SCREEN_SIZE_X + 1);
+            gDisplayRegisters.win1V = C_16_2_8(SCREEN_SIZE_Y, SCREEN_SIZE_Y + 1);
+            Window1_EnableHBlank();
             gameState->subModeStep += 1;
-            break;
+        }
+        break;
 
-        case 5:
-            Display_RestoreState();
-            DMA_COPY_32(3, &gEwramData->hBlankEffect_backup, &gEwramData->hBlankEffect, sizeof(gEwramData->hBlankEffect));
-            Entity_UpdateAll();
+    case MAP_SCREEN_STEP_VIEW:
+        MapScreen_UpdatePlayerMarker(gameState);
+        if (new_input & (KEY_B | KEY_SELECT))
+        {
+            gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
+            gDisplayRegisters.winIn_H = 0;
             gDisplayRegisters.bldY = 0;
-            gDisplayRegisters.bldCnt |= BLDCNT_SCREEN_SECOND_TARGET;
-            gEwramData->startPauseEnabled = 1;
-            gEwramData->paused = 0;
-            Sound_ReplayTrackedWithVolume();
-            gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 0;
-            done = 1;
-            break;
+            Window1_Disable();
+            gameState->subModeStep += 1;
+        }
+        break;
 
-        case 6:
-            if (gDisplayRegisters.bldY < BLDY_MAX_VALUE)
-            {
-                gDisplayRegisters.bldY += 4;
-            }
-            else
-            {
-                MapScreen_DrawMap(gameState);
-                gameState->subModeStep = 1;
-            }
-            break;
+    case MAP_SCREEN_STEP_FADE_OUT:
+        gDisplayRegisters.bldY += 4;
+        if (gDisplayRegisters.bldY == BLDY_MAX_VALUE)
+        {
+            gameState->subModeStep += 1;
+        }
+        break;
+    case MAP_SCREEN_STEP_RESTORE_ROOM:
+        Palette_RestoreState();
+        Hud_Init();
+        bg = &gEwramData->bgInfo[1];
+        BgMap_Setup(1, (struct BgMapMetadata *)bg->pBgMetadata, bg->xPos.part16.integer, bg->yPos.part16.integer);
+        gIwramData.dispCnt = 0;
+        Room_LoadGraphics(room);
+        Room_LoadPalettes(room);
+        gameState->subModeStep += 1;
+        break;
+
+    case MAP_SCREEN_STEP_CLOSE:
+        Display_RestoreState();
+        DMA_COPY_32(3, &gEwramData->hBlankEffect_backup, &gEwramData->hBlankEffect, sizeof(gEwramData->hBlankEffect));
+        Entity_UpdateAll();
+        gDisplayRegisters.bldY = 0;
+        gDisplayRegisters.bldCnt |= BLDCNT_SCREEN_SECOND_TARGET;
+        gEwramData->startPauseEnabled = 1;
+        gEwramData->paused = 0;
+        Sound_ReplayTrackedWithVolume();
+        gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 0;
+        done = 1;
+        break;
+
+    case MAP_SCREEN_STEP_REDRAW:
+        if (gDisplayRegisters.bldY < BLDY_MAX_VALUE)
+        {
+            gDisplayRegisters.bldY += 4;
+        }
+        else
+        {
+            MapScreen_DrawMap(gameState);
+            gameState->subModeStep = MAP_SCREEN_STEP_FADE_IN;
+        }
+        break;
     }
 
     gEwramData->hBlankEffect.requestStop = 1;
@@ -613,7 +625,7 @@ void MapScreen_Open(struct GameState *gameState)
     gDisplayRegisters.bldY = BLDY_MAX_VALUE;
     gEwramData->startPauseEnabled = 0;
     gEwramData->paused = 1;
-    gameState->subMode = 4;
+    gameState->subMode = SUB_MODE_MAP_SCREEN;
     gameState->subModeStep = 0;
     gDisplayRegisters.bldY = BLDY_MAX_VALUE;
     DMA_COPY_32(3, &gEwramData->hBlankEffect, &gEwramData->hBlankEffect_backup, sizeof(gEwramData->hBlankEffect_backup));
@@ -680,8 +692,7 @@ void WarpMenu_HandleCursorInput(void)
             {
                 gEwramData->gameState.selectedWarpIndex = 7;
             }
-        }
-        while (!(gEwramData->gameState.activatedWarpFlags[gEwramData->gameState.selectedWarpIndex >> 5] & (1 << (gEwramData->gameState.selectedWarpIndex & 0x1F))));
+        } while (!(gEwramData->gameState.activatedWarpFlags[gEwramData->gameState.selectedWarpIndex >> 5] & (1 << (gEwramData->gameState.selectedWarpIndex & 0x1F))));
     }
 
     if (repeatedInput & (KEY_DOWN | KEY_RIGHT))
@@ -693,8 +704,7 @@ void WarpMenu_HandleCursorInput(void)
             {
                 gEwramData->gameState.selectedWarpIndex = 0;
             }
-        }
-        while (!(gEwramData->gameState.activatedWarpFlags[gEwramData->gameState.selectedWarpIndex >> 5] & (1 << (gEwramData->gameState.selectedWarpIndex & 0x1F))));
+        } while (!(gEwramData->gameState.activatedWarpFlags[gEwramData->gameState.selectedWarpIndex >> 5] & (1 << (gEwramData->gameState.selectedWarpIndex & 0x1F))));
     }
 }
 
@@ -709,7 +719,7 @@ void WarpMenu_Open(struct GameState *gameState)
     gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
     gEwramData->startPauseEnabled = 0;
     gEwramData->paused = 1;
-    gameState->subMode = 7;
+    gameState->subMode = SUB_MODE_WARP_MENU;
     gameState->subModeStep = 0;
     gDisplayRegisters.bldY = BLDY_MAX_VALUE;
     DMA_COPY_32(3, &gEwramData->hBlankEffect, &gEwramData->hBlankEffect_backup, sizeof(gEwramData->hBlankEffect_backup));
@@ -745,121 +755,121 @@ s32 WarpMenu_Update(struct GameState *gameState)
 
     switch (gameState->subModeStep)
     {
-        case 0:
-            Entity_UpdateAll();
-            gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 3;
-            if (gDisplayRegisters.bldY == BLDY_MAX_VALUE)
-            {
-                input = gEwramData->gameState.roomMapXPos + (GetEntityRoomXPositionInteger(gEwramData->playerState.player) >> 8);
-                y = gEwramData->gameState.roomMapYPos + (GetEntityRoomYPositionInteger(gEwramData->playerState.player) >> 8);
-                BgPalette_Load((u8 *)sMapScreenBgPalette);
-                MapScreen_DrawMap(gameState);
-                gameState->subModeStep += 1;
-                gEwramData->gameState.selectedWarpIndex = Warp_FindRoomIndex(input, y);
-                if (gEwramData->gameState.selectedWarpIndex <= -1)
-                {
-                    gEwramData->gameState.selectedWarpIndex = 0;
-                }
-                if (!(gEwramData->gameState.activatedWarpFlags[0] & 1))
-                {
-                    gEwramData->gameState.activatedWarpFlags[0] |= 1;
-                    gEwramData->gameState.selectedWarpIndex = 0;
-                }
-                gDisplayRegisters.bgOfs[0].hOfs = 0;
-                gDisplayRegisters.bgOfs[0].vOfs = 0;
-                Palette_SaveState();
-            }
-            break;
-
-        case 1:
-            gIwramData.dispCnt = DCNT_WIN1 | DCNT_BG0;
-            gDisplayRegisters.bldY -= 4;
-            if (gDisplayRegisters.bldY == 0)
-            {
-                gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_INCREASE_EFFECT;
-                gDisplayRegisters.winIn_H = WIN1_ALL >> 8;
-                gDisplayRegisters.winOut_L = WIN0_ALL_NO_COLOR_EFFECT;
-                gDisplayRegisters.win1H = C_16_2_8(SCREEN_SIZE_X, SCREEN_SIZE_X + 1);
-                gDisplayRegisters.win1V = C_16_2_8(SCREEN_SIZE_Y, SCREEN_SIZE_Y + 1);
-                Window1_EnableHBlank();
-                gameState->subModeStep += 1;
-            }
-            break;
-
-        case 2:
-            WarpMenu_HandleCursorInput();
-            warp = Warp_GetRoomEntry(gEwramData->gameState.selectedWarpIndex);
-            markerX = ((warp->mapX + 4) * 4) + 2;
-            y = ((warp->mapY + 2) * 4) + 2;
-            phase = gEwramData->frameCounter >> 2;
-            radius = 8 - (phase & 3);
-            gDisplayRegisters.bldY = (phase & 7) + 8;
-            Window1_SetCircle(markerX, y, radius);
-            if (input & (KEY_B | KEY_SELECT))
-            {
-                PlaySong(SE_MENU_BACK);
-                gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
-                gDisplayRegisters.winIn_H = 0;
-                gDisplayRegisters.bldY = 0;
-                Window1_Disable();
-                gameState->subModeStep += 1;
-                gEwramData->gameState.selectedWarpIndex = -1;
-            }
-            else if (input & KEY_A)
-            {
-                PlaySong(SE_MENU_CONFIRM);
-                RoomJump_SetDestination(warp->roomDefinition, 0, 0, 0x78, 0x80);
-                gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
-                gDisplayRegisters.winIn_H = 0;
-                gDisplayRegisters.bldY = 0;
-                Window1_Disable();
-                gameState->subModeStep += 1;
-            }
-            break;
-
-        case 3:
-            gDisplayRegisters.bldY += 4;
-            if (gDisplayRegisters.bldY == BLDY_MAX_VALUE)
-            {
-                gameState->subModeStep += 1;
-            }
-            break;
-
-        case 4:
-            Palette_RestoreState();
-            Hud_Init();
-            bg = &gEwramData->bgInfo[1];
-            BgMap_Setup(1, (struct BgMapMetadata *) bg->pBgMetadata, bg->xPos.part16.integer, bg->yPos.part16.integer);
-            gIwramData.dispCnt = 0;
-            Room_LoadGraphics(room);
-            Room_LoadPalettes(room);
+    case MAP_SCREEN_STEP_OPEN:
+        Entity_UpdateAll();
+        gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 3;
+        if (gDisplayRegisters.bldY == BLDY_MAX_VALUE)
+        {
+            input = gEwramData->gameState.roomMapXPos + (GetEntityRoomXPositionInteger(gEwramData->playerState.player) >> 8);
+            y = gEwramData->gameState.roomMapYPos + (GetEntityRoomYPositionInteger(gEwramData->playerState.player) >> 8);
+            BgPalette_Load((u8 *)sMapScreenBgPalette);
+            MapScreen_DrawMap(gameState);
             gameState->subModeStep += 1;
-            break;
+            gEwramData->gameState.selectedWarpIndex = Warp_FindRoomIndex(input, y);
+            if (gEwramData->gameState.selectedWarpIndex <= -1)
+            {
+                gEwramData->gameState.selectedWarpIndex = 0;
+            }
+            if (!(gEwramData->gameState.activatedWarpFlags[0] & 1))
+            {
+                gEwramData->gameState.activatedWarpFlags[0] |= 1;
+                gEwramData->gameState.selectedWarpIndex = 0;
+            }
+            gDisplayRegisters.bgOfs[0].hOfs = 0;
+            gDisplayRegisters.bgOfs[0].vOfs = 0;
+            Palette_SaveState();
+        }
+        break;
 
-        case 5:
-            Display_RestoreState();
-            DMA_COPY_32(3, &gEwramData->hBlankEffect_backup, &gEwramData->hBlankEffect, sizeof(gEwramData->hBlankEffect));
-            Entity_UpdateAll();
+    case MAP_SCREEN_STEP_FADE_IN:
+        gIwramData.dispCnt = DCNT_WIN1 | DCNT_BG0;
+        gDisplayRegisters.bldY -= 4;
+        if (gDisplayRegisters.bldY == 0)
+        {
+            gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_INCREASE_EFFECT;
+            gDisplayRegisters.winIn_H = WIN1_ALL >> 8;
+            gDisplayRegisters.winOut_L = WIN0_ALL_NO_COLOR_EFFECT;
+            gDisplayRegisters.win1H = C_16_2_8(SCREEN_SIZE_X, SCREEN_SIZE_X + 1);
+            gDisplayRegisters.win1V = C_16_2_8(SCREEN_SIZE_Y, SCREEN_SIZE_Y + 1);
+            Window1_EnableHBlank();
+            gameState->subModeStep += 1;
+        }
+        break;
+
+    case MAP_SCREEN_STEP_VIEW:
+        WarpMenu_HandleCursorInput();
+        warp = Warp_GetRoomEntry(gEwramData->gameState.selectedWarpIndex);
+        markerX = ((warp->mapX + 4) * 4) + 2;
+        y = ((warp->mapY + 2) * 4) + 2;
+        phase = gEwramData->frameCounter >> 2;
+        radius = 8 - (phase & 3);
+        gDisplayRegisters.bldY = (phase & 7) + 8;
+        Window1_SetCircle(markerX, y, radius);
+        if (input & (KEY_B | KEY_SELECT))
+        {
+            PlaySong(SE_MENU_BACK);
+            gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
+            gDisplayRegisters.winIn_H = 0;
             gDisplayRegisters.bldY = 0;
-            gDisplayRegisters.bldCnt |= BLDCNT_SCREEN_SECOND_TARGET;
-            gEwramData->startPauseEnabled = 1;
-            gEwramData->paused = 0;
-            Sound_ReplayTrackedWithVolume();
-            gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 0;
-            done = 1;
-            break;
+            Window1_Disable();
+            gameState->subModeStep += 1;
+            gEwramData->gameState.selectedWarpIndex = -1;
+        }
+        else if (input & KEY_A)
+        {
+            PlaySong(SE_MENU_CONFIRM);
+            RoomJump_SetDestination(warp->roomDefinition, 0, 0, 0x78, 0x80);
+            gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
+            gDisplayRegisters.winIn_H = 0;
+            gDisplayRegisters.bldY = 0;
+            Window1_Disable();
+            gameState->subModeStep += 1;
+        }
+        break;
 
-        case 6:
-            if (gDisplayRegisters.bldY < BLDY_MAX_VALUE)
-            {
-                gDisplayRegisters.bldY += 4;
-            }
-            else
-            {
-                MapScreen_DrawMap(gameState);
-                gameState->subModeStep = 1;
-            }
-            break;
+    case MAP_SCREEN_STEP_FADE_OUT:
+        gDisplayRegisters.bldY += 4;
+        if (gDisplayRegisters.bldY == BLDY_MAX_VALUE)
+        {
+            gameState->subModeStep += 1;
+        }
+        break;
+
+    case MAP_SCREEN_STEP_RESTORE_ROOM:
+        Palette_RestoreState();
+        Hud_Init();
+        bg = &gEwramData->bgInfo[1];
+        BgMap_Setup(1, (struct BgMapMetadata *)bg->pBgMetadata, bg->xPos.part16.integer, bg->yPos.part16.integer);
+        gIwramData.dispCnt = 0;
+        Room_LoadGraphics(room);
+        Room_LoadPalettes(room);
+        gameState->subModeStep += 1;
+        break;
+
+    case MAP_SCREEN_STEP_CLOSE:
+        Display_RestoreState();
+        DMA_COPY_32(3, &gEwramData->hBlankEffect_backup, &gEwramData->hBlankEffect, sizeof(gEwramData->hBlankEffect));
+        Entity_UpdateAll();
+        gDisplayRegisters.bldY = 0;
+        gDisplayRegisters.bldCnt |= BLDCNT_SCREEN_SECOND_TARGET;
+        gEwramData->startPauseEnabled = 1;
+        gEwramData->paused = 0;
+        Sound_ReplayTrackedWithVolume();
+        gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 0;
+        done = 1;
+        break;
+
+    case MAP_SCREEN_STEP_REDRAW:
+        if (gDisplayRegisters.bldY < BLDY_MAX_VALUE)
+        {
+            gDisplayRegisters.bldY += 4;
+        }
+        else
+        {
+            MapScreen_DrawMap(gameState);
+            gameState->subModeStep = MAP_SCREEN_STEP_FADE_IN;
+        }
+        break;
     }
 
     gEwramData->hBlankEffect.requestStop = 1;
@@ -926,9 +936,16 @@ void RoomJump_Begin(struct GameState *gameState)
     gIwramData.dispCnt &= ~DCNT_WIN0;
     gEwramData->startPauseEnabled = 0;
     gEwramData->paused = 1;
-    gameState->subMode = 8;
+    gameState->subMode = SUB_MODE_ROOM_JUMP;
     gameState->subModeStep = 0;
 }
+
+/* Steps of RoomJump_Update. */
+enum {
+    MAP_SCREEN_JUMP_CLEAR_ENTITIES = 0,
+    MAP_SCREEN_JUMP_LOAD_ROOM = 1,
+    MAP_SCREEN_JUMP_FINISH = 2,
+};
 
 /**
  * @brief Sub-mode 8 steps: clear the old room, place the player, load the
@@ -944,45 +961,45 @@ s32 RoomJump_Update(struct GameState *gameState)
 
     switch (gameState->subModeStep)
     {
-        case 0:
-            Entity_UpdateAll();
-            gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 3;
-            gameState->subModeStep += 1;
-            break;
+    case MAP_SCREEN_JUMP_CLEAR_ENTITIES:
+        Entity_UpdateAll();
+        gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 3;
+        gameState->subModeStep += 1;
+        break;
 
-        case 1:
-            Room_ClearForTransition(gameState);
-            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(29), 0x800);
-            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(30), 0x800);
-            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(31), 0x800);
-            gEwramData->playerState.player->posX.part16.integer = gEwramData->gameState.roomJumpPlayerX;
-            gEwramData->playerState.player->posY.part16.integer = gEwramData->gameState.roomJumpPlayerY;
-            gEwramData->playerState.player->velX.whole = 0;
-            gEwramData->playerState.player->velY.whole = 0;
-            gEwramData->gameState.currentRoomDefinition = gEwramData->gameState.roomJumpDestination;
-            Room_LoadAtCamera(gEwramData->gameState.roomJumpCameraX, gEwramData->gameState.roomJumpCameraY);
-            Room_StoreEntryPosition(gameState);
-            gEwramData->paused = 0;
-            Entity_UpdateAll();
-            gEwramData->paused = 1;
-            gameState->subModeStep += 1;
-            /* fallthrough */
-        case 2:
-            room = gameState->currentRoomDefinition;
-            if (!(gEwramData->gameState.stateFlags & STATE_ROOM_JUMP_NO_PAUSE))
-            {
-                gEwramData->startPauseEnabled = 1;
-            }
-            gEwramData->gameState.stateFlags &= ~STATE_ROOM_JUMP_NO_PAUSE;
-            gEwramData->paused = 0;
-            gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 0;
-            gIwramData.dispCnt = room->displayControl;
-            gDisplayRegisters.bldY = BLDY_MAX_VALUE / 2;
-            gDisplayRegisters.bldCnt = room->blendControl;
-            Display_SetDefaultBlend();
-            gDisplayRegisters.mosaic = 0;
-            done = 1;
-            break;
+    case MAP_SCREEN_JUMP_LOAD_ROOM:
+        Room_ClearForTransition(gameState);
+        DMA_FILL_32(3, 0, BG_SCREEN_ADDR(29), 0x800);
+        DMA_FILL_32(3, 0, BG_SCREEN_ADDR(30), 0x800);
+        DMA_FILL_32(3, 0, BG_SCREEN_ADDR(31), 0x800);
+        gEwramData->playerState.player->posX.part16.integer = gEwramData->gameState.roomJumpPlayerX;
+        gEwramData->playerState.player->posY.part16.integer = gEwramData->gameState.roomJumpPlayerY;
+        gEwramData->playerState.player->velX.whole = 0;
+        gEwramData->playerState.player->velY.whole = 0;
+        gEwramData->gameState.currentRoomDefinition = gEwramData->gameState.roomJumpDestination;
+        Room_LoadAtCamera(gEwramData->gameState.roomJumpCameraX, gEwramData->gameState.roomJumpCameraY);
+        Room_StoreEntryPosition(gameState);
+        gEwramData->paused = 0;
+        Entity_UpdateAll();
+        gEwramData->paused = 1;
+        gameState->subModeStep += 1;
+        /* fallthrough */
+    case MAP_SCREEN_JUMP_FINISH:
+        room = gameState->currentRoomDefinition;
+        if (!(gEwramData->gameState.stateFlags & STATE_ROOM_JUMP_NO_PAUSE))
+        {
+            gEwramData->startPauseEnabled = 1;
+        }
+        gEwramData->gameState.stateFlags &= ~STATE_ROOM_JUMP_NO_PAUSE;
+        gEwramData->paused = 0;
+        gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 0;
+        gIwramData.dispCnt = room->displayControl;
+        gDisplayRegisters.bldY = BLDY_MAX_VALUE / 2;
+        gDisplayRegisters.bldCnt = room->blendControl;
+        Display_SetDefaultBlend();
+        gDisplayRegisters.mosaic = 0;
+        done = 1;
+        break;
     }
 
     return done;

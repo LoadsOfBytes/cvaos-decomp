@@ -7,8 +7,6 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 
-
-
 extern void EquipmentMenu_PrintEquippedNames(void);
 extern void EquipmentMenu_DrawStatPreview(struct EwramData_EntityData *page);
 extern void Equipment_PrepareBonuses(s32 category, s32 item);

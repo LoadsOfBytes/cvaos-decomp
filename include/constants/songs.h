@@ -457,8 +457,8 @@ enum Songs {
     SE_491,
     SE_492,
     SE_493,
-    
-    SONG_COUNT
+
+    SONG_COUNT,
 };
 
 #endif /* SONGS_CONSTANTS_H */

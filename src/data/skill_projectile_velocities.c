@@ -8,4 +8,3 @@
 const s32 sSkillProjectileLaunchVelocities[] = {
     0, -0x2000, 0x2000, 0x4430C0E8,
 };
-

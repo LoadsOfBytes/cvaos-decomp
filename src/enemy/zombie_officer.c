@@ -125,7 +125,8 @@ void EnemyZombieOfficerCreate(struct EwramData_EntityData *entity)
  */
 void ZombieOfficer_UpdateWalk(struct EwramData_EntityData *entity)
 {
-    if (entity->subState != 0) return;
+    if (entity->subState != 0)
+        return;
     if ((entity->animStep == 3 || entity->animStep == 7) && entity->animTimer == 0)
     {
         entity->flipX = Entity_IsTargetRight(entity);
@@ -135,12 +136,15 @@ void ZombieOfficer_UpdateWalk(struct EwramData_EntityData *entity)
             entity->subState = 0;
             return;
         }
-        if (entity->flipX) entity->velX.whole = Q16(0.625);
-        else entity->velX.whole = -Q16(0.625);
+        if (entity->flipX)
+            entity->velX.whole = Q16(0.625);
+        else
+            entity->velX.whole = -Q16(0.625);
         entity->velY.whole = Q16(1);
         entity->accelY.whole = 0x2800;
     }
-    if ((entity->animStep == 2 || entity->animStep == 6) && entity->animTimer == 0) entity->velX.whole = 0;
+    if ((entity->animStep == 2 || entity->animStep == 6) && entity->animTimer == 0)
+        entity->velX.whole = 0;
     Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 10);
 }
 
@@ -156,26 +160,26 @@ void ZombieOfficer_UpdateAttack(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case 0:
-            Anim_StartIndexed(entity, 1, 0, 0);
-            entity->subState++;
-            break;
-        case 1:
-            if (entity->animStep == 4 && entity->animTimer == 0)
-                PlaySong(SE_SWING);
-            if (entity->animDone)
-            {
-                Anim_StartIndexed(entity, 0, 0, 1);
-                entity->state = ZOMBIE_OFFICER_STATE_WALK;
-                entity->subState = 0;
-                if (entity->flipX)
-                    entity->velX.whole = Q16(0.625);
-                else
-                    entity->velX.whole = -Q16(0.625);
-                entity->velY.whole = Q16(1);
-                entity->accelY.whole = 0x2800;
-            }
-            break;
+    case STEP_START:
+        Anim_StartIndexed(entity, 1, 0, 0);
+        entity->subState++;
+        break;
+    case STEP_RUN:
+        if (entity->animStep == 4 && entity->animTimer == 0)
+            PlaySong(SE_SWING);
+        if (entity->animDone)
+        {
+            Anim_StartIndexed(entity, 0, 0, 1);
+            entity->state = ZOMBIE_OFFICER_STATE_WALK;
+            entity->subState = 0;
+            if (entity->flipX)
+                entity->velX.whole = Q16(0.625);
+            else
+                entity->velX.whole = -Q16(0.625);
+            entity->velY.whole = Q16(1);
+            entity->accelY.whole = 0x2800;
+        }
+        break;
     }
 }
 

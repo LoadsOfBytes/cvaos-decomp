@@ -6,19 +6,19 @@
 #include "structs/main.h"
 
 void BgCmdBuffer_TransferToVram(void);
-extern u16* BgCmdBuffer_WriteString(u16 tileIndex, u16 rowOffset, u8 tileInfo, const u8 *string);
+extern u16 *BgCmdBuffer_WriteString(u16 tileIndex, u16 rowOffset, u8 tileInfo, const u8 *string);
 /* The same function for callers that were compiled without a prototype
  * (implicit int): result and arguments are not narrowed. */
-extern u16* BgCmdBuffer_WriteStringWide(s32 tileIndex, s32 rowOffset, s32 tileInfo, const u8 *string) asm("BgCmdBuffer_WriteString");
-extern u16* BgCmdBuffer_WriteNumber(u16 tileIndex, u16 rowOffset, u8 palNum, s32 numChars, s32 value);
+extern u16 *BgCmdBuffer_WriteStringWide(s32 tileIndex, s32 rowOffset, s32 tileInfo, const u8 *string) asm("BgCmdBuffer_WriteString");
+extern u16 *BgCmdBuffer_WriteNumber(u16 tileIndex, u16 rowOffset, u8 palNum, s32 numChars, s32 value);
 /* The same function for callers that were compiled without a prototype
  * (implicit int): the arguments are not narrowed. */
 extern u16 *BgCmdBuffer_WriteNumberWide(s32 tileIndex, s32 rowOffset, s32 palNum, s32 numChars, s32 value) asm("BgCmdBuffer_WriteNumber");
-u16* BgCmdBuffer_WriteString_Duplicate(u16 tileIndex, u16 rowOffset, u8 tileInfo, u8 *string);
-u16* BgCmdBuffer_WriteData(u8 bgCmd, u8 length, u8* src, u32 vramAddr);
+u16 *BgCmdBuffer_WriteString_Duplicate(u16 tileIndex, u16 rowOffset, u8 tileInfo, u8 *string);
+u16 *BgCmdBuffer_WriteData(u8 bgCmd, u8 length, u8 *src, u32 vramAddr);
 void DmaQueue_Process(void);
-struct DmaQueueInfo* DmaQueue_DirectCopy(u16 size, u32 *src, u32 *dst);
-struct DmaQueueInfo* DmaQueue_IndirectCopy(u32 size, u32 *src, u32 *dst);
+struct DmaQueueInfo *DmaQueue_DirectCopy(u16 size, u32 *src, u32 *dst);
+struct DmaQueueInfo *DmaQueue_IndirectCopy(u32 size, u32 *src, u32 *dst);
 extern void HBlankEffectSetup(u8 numEntries, u8 vcountSetting, u8 writeSize, void *destReg);
 /* The same function for callers that were compiled without a prototype
  * (implicit int): the arguments are not narrowed. */

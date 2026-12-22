@@ -64,11 +64,12 @@ s8 ObjPalette_FindOrLoadVariant(void *palette, u8 variant)
 void SharedObjPalette_RestoreAll(void)
 {
     s8 index;
-    for(index=0;index<4;index++)
+    for (index = 0; index < 4; index++)
     {
-        struct EwramData *ram=gEwramData;
-        void *palette=(void *)ram->gameState.sharedObjPaletteSources[index];
-        if(palette)ObjPalette_LoadRange(palette,ram->gameState.sharedObjPaletteVariants[index],1,index+10);
+        struct EwramData *ram = gEwramData;
+        void *palette = (void *)ram->gameState.sharedObjPaletteSources[index];
+        if (palette)
+            ObjPalette_LoadRange(palette, ram->gameState.sharedObjPaletteVariants[index], 1, index + 10);
     }
 }
 

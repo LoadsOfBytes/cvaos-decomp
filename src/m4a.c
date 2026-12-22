@@ -42,7 +42,8 @@ u32 MidiKeyToFreq(struct WaveData *wav, u8 key, u8 fineAdjust)
     u32 val2;
     u32 fineAdjustShifted = fineAdjust << 24;
 
-    if (key > 178) {
+    if (key > 178)
+    {
         key = 178;
         fineAdjustShifted = 255 << 24;
     }
@@ -63,7 +64,8 @@ void UnusedDummyFunc()
 
 void MPlayContinue(struct MP2KPlayerState *mplayInfo)
 {
-    if (mplayInfo->lockStatus == ID_NUMBER) {
+    if (mplayInfo->lockStatus == ID_NUMBER)
+    {
         mplayInfo->lockStatus++;
         mplayInfo->status &= ~MUSICPLAYER_STATUS_PAUSE;
         mplayInfo->lockStatus = ID_NUMBER;
@@ -72,7 +74,8 @@ void MPlayContinue(struct MP2KPlayerState *mplayInfo)
 
 void MPlayFadeOut(struct MP2KPlayerState *mplayInfo, u16 speed)
 {
-    if (mplayInfo->lockStatus == ID_NUMBER) {
+    if (mplayInfo->lockStatus == ID_NUMBER)
+    {
         mplayInfo->lockStatus++;
         mplayInfo->fadeCounter = speed;
         mplayInfo->fadeInterval = speed;
@@ -91,7 +94,8 @@ void m4aSoundInit(void)
     MPlayExtender(gCgbChans);
     m4aSoundMode(DEFAULT_SOUND_MODE);
 
-    for (i = 0; i < NUM_MUSIC_PLAYERS; i++) {
+    for (i = 0; i < NUM_MUSIC_PLAYERS; i++)
+    {
         struct MP2KPlayerState *mplayInfo = gMPlayTable[i].info;
         MPlayOpen(mplayInfo, gMPlayTable[i].track, gMPlayTable[i].numTracks);
         mplayInfo->checkSongPriority = gMPlayTable[i].checkSongPriority;
@@ -121,10 +125,14 @@ void m4aSongNumStartOrChange(u16 n)
     const struct Song *song = &songTable[n];
     const struct MusicPlayer *mplay = &mplayTable[song->ms];
 
-    if (mplay->info->songHeader != song->header) {
+    if (mplay->info->songHeader != song->header)
+    {
         MPlayStart(mplay->info, song->header);
-    } else {
-        if ((mplay->info->status & MUSICPLAYER_STATUS_TRACK) == 0 || (mplay->info->status & MUSICPLAYER_STATUS_PAUSE)) {
+    }
+    else
+    {
+        if ((mplay->info->status & MUSICPLAYER_STATUS_TRACK) == 0 || (mplay->info->status & MUSICPLAYER_STATUS_PAUSE))
+        {
             MPlayStart(mplay->info, song->header);
         }
     }
@@ -175,7 +183,10 @@ void m4aMPlayAllStop(void)
         MPlayStop(gMPlayTable[i].info);
 }
 
-void m4aMPlayContinue(struct MP2KPlayerState *mplayInfo) { MPlayContinue(mplayInfo); }
+void m4aMPlayContinue(struct MP2KPlayerState *mplayInfo)
+{
+    MPlayContinue(mplayInfo);
+}
 
 void m4aMPlayAllContinue(void)
 {
@@ -185,11 +196,15 @@ void m4aMPlayAllContinue(void)
         MPlayContinue(gMPlayTable[i].info);
 }
 
-void m4aMPlayFadeOut(struct MP2KPlayerState *mplayInfo, u16 speed) { MPlayFadeOut(mplayInfo, speed); }
+void m4aMPlayFadeOut(struct MP2KPlayerState *mplayInfo, u16 speed)
+{
+    MPlayFadeOut(mplayInfo, speed);
+}
 
 void m4aMPlayFadeOutTemporarily(struct MP2KPlayerState *mplayInfo, u16 speed)
 {
-    if (mplayInfo->lockStatus == ID_NUMBER) {
+    if (mplayInfo->lockStatus == ID_NUMBER)
+    {
         mplayInfo->lockStatus++;
         mplayInfo->fadeCounter = speed;
         mplayInfo->fadeInterval = speed;
@@ -200,7 +215,8 @@ void m4aMPlayFadeOutTemporarily(struct MP2KPlayerState *mplayInfo, u16 speed)
 
 void m4aMPlayFadeIn(struct MP2KPlayerState *mplayInfo, u16 speed)
 {
-    if (mplayInfo->lockStatus == ID_NUMBER) {
+    if (mplayInfo->lockStatus == ID_NUMBER)
+    {
         mplayInfo->lockStatus++;
         mplayInfo->fadeCounter = speed;
         mplayInfo->fadeInterval = speed;
@@ -215,9 +231,12 @@ void m4aMPlayImmInit(struct MP2KPlayerState *mplayInfo)
     s32 trackCount = mplayInfo->trackCount;
     struct MP2KTrack *track = mplayInfo->tracks;
 
-    while (trackCount > 0) {
-        if (track->status & MPT_FLG_EXIST) {
-            if (track->status & MPT_FLG_START) {
+    while (trackCount > 0)
+    {
+        if (track->status & MPT_FLG_EXIST)
+        {
+            if (track->status & MPT_FLG_START)
+            {
                 Clear64byte(track);
                 track->status = MPT_FLG_EXIST;
                 track->bendRange = 2;
@@ -317,8 +336,7 @@ void SoundInit(struct SoundMixerState *soundInfo)
     WRITE_16(REG_SOUNDCNT_X, SOUND_MASTER_ENABLE | SOUND_4_ON | SOUND_3_ON | SOUND_2_ON | SOUND_1_ON);
     // WRITE_16(REG_SOUNDCNT_H, SOUND_B_FIFO_RESET | SOUND_B_TIMER_0 | SOUND_B_LEFT_OUTPUT | SOUND_A_FIFO_RESET | SOUND_A_TIMER_0
     //     | SOUND_A_RIGHT_OUTPUT | SOUND_ALL_MIX_FULL);
-    WRITE_16(REG_SOUNDCNT_H, SOUND_A_FIFO_RESET | SOUND_A_TIMER_0
-        | SOUND_A_LEFT_OUTPUT | SOUND_A_RIGHT_OUTPUT | SOUND_ALL_MIX_FULL);
+    WRITE_16(REG_SOUNDCNT_H, SOUND_A_FIFO_RESET | SOUND_A_TIMER_0 | SOUND_A_LEFT_OUTPUT | SOUND_A_RIGHT_OUTPUT | SOUND_ALL_MIX_FULL);
     WRITE_8(REG_SOUNDBIAS_H, (READ_8(REG_SOUNDBIAS_H) & 0x3F) | 0x40);
     WRITE_32(REG_DMA1_SRC, (s32)soundInfo->pcmBuffer);
     WRITE_32(REG_DMA1_DST, (s32)REG_FIFO_A);
@@ -370,9 +388,11 @@ void SampleFreqSet(u32 freq)
 
     m4aSoundVSyncOn();
 
-    while (READ_8(REG_VCOUNT) == (SCREEN_SIZE_Y - 1));
+    while (READ_8(REG_VCOUNT) == (SCREEN_SIZE_Y - 1))
+        ;
 
-    while (READ_8(REG_VCOUNT) != (SCREEN_SIZE_Y - 1));
+    while (READ_8(REG_VCOUNT) != (SCREEN_SIZE_Y - 1))
+        ;
 
     WRITE_16(REG_TM0CNT_H, TIMER_ENABLE | TIMER_1CLK);
 }
@@ -394,7 +414,8 @@ void m4aSoundMode(u32 mode)
 
     temp = mode & SOUND_MODE_MAXCHN;
 
-    if (temp) {
+    if (temp)
+    {
         struct MixerSource *chan;
 
         soundInfo->numChans = temp >> SOUND_MODE_MAXCHN_SHIFT;
@@ -402,7 +423,8 @@ void m4aSoundMode(u32 mode)
         temp = MAX_DIRECTSOUND_CHANNELS;
         chan = &soundInfo->chans[0];
 
-        while (temp != 0) {
+        while (temp != 0)
+        {
             chan->status = 0;
             temp--;
             chan++;
@@ -416,14 +438,16 @@ void m4aSoundMode(u32 mode)
 
     temp = mode & SOUND_MODE_DA_BIT;
 
-    if (temp) {
+    if (temp)
+    {
         temp = (temp & 0x300000) >> 14;
         WRITE_8(REG_SOUNDBIAS_H, (READ_8(REG_SOUNDBIAS_H) & 0x3F) | temp);
     }
 
     temp = mode & SOUND_MODE_FREQ;
 
-    if (temp) {
+    if (temp)
+    {
         m4aSoundVSyncOff();
         SampleFreqSet(temp);
     }
@@ -445,7 +469,8 @@ void SoundClear(void)
     i = MAX_DIRECTSOUND_CHANNELS;
     chan = &soundInfo->chans[0];
 
-    while (i > 0) {
+    while (i > 0)
+    {
         chan->status = 0;
         i--;
         chan = (void *)((s32)chan + sizeof(struct MixerSource));
@@ -453,10 +478,12 @@ void SoundClear(void)
 
     chan = soundInfo->cgbChans;
 
-    if (chan) {
+    if (chan)
+    {
         i = 1;
 
-        while (i <= 4) {
+        while (i <= 4)
+        {
             soundInfo->CgbOscOff(i);
             chan->status = 0;
             i++;
@@ -471,7 +498,8 @@ void m4aSoundVSyncOff(void)
 {
     struct SoundMixerState *soundInfo = SOUND_INFO_PTR;
 
-    if (soundInfo->lockStatus >= ID_NUMBER && soundInfo->lockStatus <= ID_NUMBER + 1) {
+    if (soundInfo->lockStatus >= ID_NUMBER && soundInfo->lockStatus <= ID_NUMBER + 1)
+    {
         soundInfo->lockStatus += 10;
 
         if (READ_32(REG_DMA1_CNT) & (DMA_REPEAT << 16))
@@ -525,7 +553,8 @@ void MPlayOpen(struct MP2KPlayerState *mplayInfo, struct MP2KTrack *tracks, u8 t
     mplayInfo->trackCount = trackCount;
     mplayInfo->status = MUSICPLAYER_STATUS_PAUSE;
 
-    while (trackCount != 0) {
+    while (trackCount != 0)
+    {
         tracks->status = 0;
         trackCount--;
         tracks++;
@@ -533,7 +562,8 @@ void MPlayOpen(struct MP2KPlayerState *mplayInfo, struct MP2KTrack *tracks, u8 t
 
     // append music player and MP2KPlayerMain to linked list
 
-    if (soundInfo->MPlayMainHead != NULL) {
+    if (soundInfo->MPlayMainHead != NULL)
+    {
         mplayInfo->nextPlayerFunc = soundInfo->MPlayMainHead;
         mplayInfo->nextPlayer = soundInfo->musicPlayerHead;
         // NULL assignment semantically useless, but required for match
@@ -561,7 +591,8 @@ void MPlayStart(struct MP2KPlayerState *mplayInfo, struct MP2KSongHeader *songHe
     if (!checkSongPriority
         || ((!mplayInfo->songHeader || !(mplayInfo->tracks[0].status & MPT_FLG_START))
             && ((mplayInfo->status & MUSICPLAYER_STATUS_TRACK) == 0 || (mplayInfo->status & MUSICPLAYER_STATUS_PAUSE)))
-        || (mplayInfo->priority <= songHeader->priority)) {
+        || (mplayInfo->priority <= songHeader->priority))
+    {
         mplayInfo->lockStatus++;
         mplayInfo->status = 0;
         mplayInfo->songHeader = songHeader;
@@ -577,7 +608,8 @@ void MPlayStart(struct MP2KPlayerState *mplayInfo, struct MP2KSongHeader *songHe
         i = 0;
         track = mplayInfo->tracks;
 
-        while (i < songHeader->trackCount && i < mplayInfo->trackCount) {
+        while (i < songHeader->trackCount && i < mplayInfo->trackCount)
+        {
             TrackStop(mplayInfo, track);
             track->status = MPT_FLG_EXIST | MPT_FLG_START;
             track->chan = 0;
@@ -586,7 +618,8 @@ void MPlayStart(struct MP2KPlayerState *mplayInfo, struct MP2KSongHeader *songHe
             track++;
         }
 
-        while (i < mplayInfo->trackCount) {
+        while (i < mplayInfo->trackCount)
+        {
             TrackStop(mplayInfo, track);
             track->status = 0;
             i++;
@@ -614,7 +647,8 @@ void MPlayStop(struct MP2KPlayerState *mplayInfo)
     i = mplayInfo->trackCount;
     track = mplayInfo->tracks;
 
-    while (i > 0) {
+    while (i > 0)
+    {
         TrackStop(mplayInfo, track);
         i--;
         track++;
@@ -636,17 +670,23 @@ void FadeOutBody(struct MP2KPlayerState *mplayInfo)
 
     mplayInfo->fadeCounter = mplayInfo->fadeInterval;
 
-    if (mplayInfo->fadeOV & FADE_IN) {
-        if ((u16)(mplayInfo->fadeOV += (4 << FADE_VOL_SHIFT)) >= (64 << FADE_VOL_SHIFT)) {
+    if (mplayInfo->fadeOV & FADE_IN)
+    {
+        if ((u16)(mplayInfo->fadeOV += (4 << FADE_VOL_SHIFT)) >= (64 << FADE_VOL_SHIFT))
+        {
             mplayInfo->fadeOV = (64 << FADE_VOL_SHIFT);
             mplayInfo->fadeInterval = 0;
         }
-    } else {
-        if ((s16)(mplayInfo->fadeOV -= (4 << FADE_VOL_SHIFT)) <= 0) {
+    }
+    else
+    {
+        if ((s16)(mplayInfo->fadeOV -= (4 << FADE_VOL_SHIFT)) <= 0)
+        {
             i = mplayInfo->trackCount;
             track = mplayInfo->tracks;
 
-            while (i > 0) {
+            while (i > 0)
+            {
                 u32 val;
 
                 TrackStop(mplayInfo, track);
@@ -675,8 +715,10 @@ void FadeOutBody(struct MP2KPlayerState *mplayInfo)
     i = mplayInfo->trackCount;
     track = mplayInfo->tracks;
 
-    while (i > 0) {
-        if (track->status & MPT_FLG_EXIST) {
+    while (i > 0)
+    {
+        if (track->status & MPT_FLG_EXIST)
+        {
             fadeOV = mplayInfo->fadeOV;
 
             track->volPublic = (fadeOV >> FADE_VOL_SHIFT);
@@ -690,7 +732,8 @@ void FadeOutBody(struct MP2KPlayerState *mplayInfo)
 
 void TrkVolPitSet(struct MP2KPlayerState *mplayInfo, struct MP2KTrack *track)
 {
-    if (track->status & MPT_FLG_VOLSET) {
+    if (track->status & MPT_FLG_VOLSET)
+    {
         s32 x;
         s32 y;
 
@@ -713,7 +756,8 @@ void TrkVolPitSet(struct MP2KPlayerState *mplayInfo, struct MP2KTrack *track)
         track->volLeftCalculated = (u32)((127 - y) * x) >> 8;
     }
 
-    if (track->status & MPT_FLG_PITSET) {
+    if (track->status & MPT_FLG_PITSET)
+    {
         s32 bend = track->bend * track->bendRange;
         s32 x = (track->tune + bend) * 4 + (track->keyShift << 8) + (track->keyShiftPublic << 8) + track->pitchPublic;
 
@@ -729,26 +773,36 @@ void TrkVolPitSet(struct MP2KPlayerState *mplayInfo, struct MP2KTrack *track)
 
 u32 MidiKeyToCgbFreq(u8 chanNum, u8 key, u8 fineAdjust)
 {
-    if (chanNum == 4) {
-        if (key <= 20) {
+    if (chanNum == 4)
+    {
+        if (key <= 20)
+        {
             key = 0;
-        } else {
+        }
+        else
+        {
             key -= 21;
             if (key > 59)
                 key = 59;
         }
 
         return gNoiseTable[key];
-    } else {
+    }
+    else
+    {
         s32 val1;
         s32 val2;
 
-        if (key <= 35) {
+        if (key <= 35)
+        {
             fineAdjust = 0;
             key = 0;
-        } else {
+        }
+        else
+        {
             key -= 36;
-            if (key > 130) {
+            if (key > 130)
+            {
                 key = 130;
                 fineAdjust = 255;
             }
@@ -766,21 +820,22 @@ u32 MidiKeyToCgbFreq(u8 chanNum, u8 key, u8 fineAdjust)
 
 void CgbOscOff(u8 chanNum)
 {
-    switch (chanNum) {
-        case 1:
-            WRITE_8(REG_NR12, 8);
-            WRITE_8(REG_NR14, 0x80);
-            break;
-        case 2:
-            WRITE_8(REG_NR22, 8);
-            WRITE_8(REG_NR24, 0x80);
-            break;
-        case 3:
-            WRITE_8(REG_NR30, 0);
-            break;
-        default:
-            WRITE_8(REG_NR42, 8);
-            WRITE_8(REG_NR44, 0x80);
+    switch (chanNum)
+    {
+    case 1:
+        WRITE_8(REG_NR12, 8);
+        WRITE_8(REG_NR14, 0x80);
+        break;
+    case 2:
+        WRITE_8(REG_NR22, 8);
+        WRITE_8(REG_NR24, 0x80);
+        break;
+    case 3:
+        WRITE_8(REG_NR30, 0);
+        break;
+    default:
+        WRITE_8(REG_NR42, 8);
+        WRITE_8(REG_NR44, 0x80);
     }
 }
 
@@ -789,13 +844,18 @@ static inline int CgbPan(struct MixerSource *chan)
     u32 rightVol = chan->rightVol;
     u32 leftVol = chan->leftVol;
 
-    if ((rightVol = (u8)rightVol) >= (leftVol = (u8)leftVol)) {
-        if (rightVol / 2 >= leftVol) {
+    if ((rightVol = (u8)rightVol) >= (leftVol = (u8)leftVol))
+    {
+        if (rightVol / 2 >= leftVol)
+        {
             chan->data.cgb.pan = 0x0F;
             return 1;
         }
-    } else {
-        if (leftVol / 2 >= rightVol) {
+    }
+    else
+    {
+        if (leftVol / 2 >= rightVol)
+        {
             chan->data.cgb.pan = 0xF0;
             return 1;
         }
@@ -806,10 +866,13 @@ static inline int CgbPan(struct MixerSource *chan)
 
 void CgbModVol(struct MixerSource *chan)
 {
-    if (!CgbPan(chan)) {
+    if (!CgbPan(chan))
+    {
         chan->data.cgb.pan = 0xFF;
         chan->data.cgb.envelopeGoal = (u32)(chan->rightVol + chan->leftVol) / 16;
-    } else {
+    }
+    else
+    {
         chan->data.cgb.envelopeGoal = (u32)(chan->rightVol + chan->leftVol) / 16;
 
         if (chan->data.cgb.envelopeGoal > 15)
@@ -841,181 +904,228 @@ void CgbSound(void)
     else
         soundInfo->cgbCounter15 = 14;
 
-    for (ch = 1, channels = soundInfo->cgbChans; ch <= 4; ch++, channels++) {
+    for (ch = 1, channels = soundInfo->cgbChans; ch <= 4; ch++, channels++)
+    {
         if (!(channels->status & SOUND_CHANNEL_SF_ON))
             continue;
 
         /* 1. determine hardware channel registers */
-        switch (ch) {
-            case 1:
-                nrx0ptr = REG_NR10;
-                nrx1ptr = REG_NR11;
-                nrx2ptr = REG_NR12;
-                nrx3ptr = REG_NR13;
-                nrx4ptr = REG_NR14;
-                break;
-            case 2:
-                nrx0ptr = REG_NR10 + 1;
-                nrx1ptr = REG_NR21;
-                nrx2ptr = REG_NR22;
-                nrx3ptr = REG_NR23;
-                nrx4ptr = REG_NR24;
-                break;
-            case 3:
-                nrx0ptr = REG_NR30;
-                nrx1ptr = REG_NR31;
-                nrx2ptr = REG_NR32;
-                nrx3ptr = REG_NR33;
-                nrx4ptr = REG_NR34;
-                break;
-            default:
-                nrx0ptr = REG_NR30 + 1;
-                nrx1ptr = REG_NR41;
-                nrx2ptr = REG_NR42;
-                nrx3ptr = REG_NR43;
-                nrx4ptr = REG_NR44;
-                break;
+        switch (ch)
+        {
+        case 1:
+            nrx0ptr = REG_NR10;
+            nrx1ptr = REG_NR11;
+            nrx2ptr = REG_NR12;
+            nrx3ptr = REG_NR13;
+            nrx4ptr = REG_NR14;
+            break;
+        case 2:
+            nrx0ptr = REG_NR10 + 1;
+            nrx1ptr = REG_NR21;
+            nrx2ptr = REG_NR22;
+            nrx3ptr = REG_NR23;
+            nrx4ptr = REG_NR24;
+            break;
+        case 3:
+            nrx0ptr = REG_NR30;
+            nrx1ptr = REG_NR31;
+            nrx2ptr = REG_NR32;
+            nrx3ptr = REG_NR33;
+            nrx4ptr = REG_NR34;
+            break;
+        default:
+            nrx0ptr = REG_NR30 + 1;
+            nrx1ptr = REG_NR41;
+            nrx2ptr = REG_NR42;
+            nrx3ptr = REG_NR43;
+            nrx4ptr = REG_NR44;
+            break;
         }
 
         prevC15 = soundInfo->cgbCounter15;
         envelopeStepTimeAndDir = *nrx2ptr;
 
         /* 2. calculate envelope volume */
-        if (channels->status & SOUND_CHANNEL_SF_START) {
-            if (!(channels->status & SOUND_CHANNEL_SF_STOP)) {
+        if (channels->status & SOUND_CHANNEL_SF_START)
+        {
+            if (!(channels->status & SOUND_CHANNEL_SF_STOP))
+            {
                 channels->status = SOUND_CHANNEL_SF_ENV_ATTACK;
                 channels->data.cgb.cgbStatus = CGB_CHANNEL_MO_PIT | CGB_CHANNEL_MO_VOL;
                 CgbModVol(channels);
-                switch (ch) {
-                    case 1:
-                        *nrx0ptr = channels->data.cgb.sweep;
-                        // fallthrough
-                    case 2:
-                        *nrx1ptr = ((s32)channels->wav << 6) + channels->data.cgb.length;
-                        goto init_env_step_time_dir;
-                    case 3:
-                        if (channels->wav != channels->current) {
-                            *nrx0ptr = 0x40;
-                            WRITE_32(REG_WAVE_RAM0, ((u32 *)channels->wav)[0]);
-                            WRITE_32(REG_WAVE_RAM1, ((u32 *)channels->wav)[1]);
-                            WRITE_32(REG_WAVE_RAM2, ((u32 *)channels->wav)[2]);
-                            WRITE_32(REG_WAVE_RAM3, ((u32 *)channels->wav)[3]);
-                            channels->current = channels->wav;
-                        }
-                        *nrx0ptr = 0;
-                        *nrx1ptr = channels->data.cgb.length;
-                        if (channels->data.cgb.length)
-                            channels->data.cgb.nrx4 = 0xC0;
-                        else
-                            channels->data.cgb.nrx4 = 0x80;
-                        break;
-                    default:
-                        *nrx1ptr = channels->data.cgb.length;
-                        *nrx3ptr = (s32)channels->wav << 3;
-                    init_env_step_time_dir:
-                        envelopeStepTimeAndDir = channels->data.cgb.attack + CGB_NRx2_ENV_DIR_INC;
-                        if (channels->data.cgb.length)
-                            channels->data.cgb.nrx4 = 0x40;
-                        else
-                            channels->data.cgb.nrx4 = 0x00;
-                        break;
+                switch (ch)
+                {
+                case 1:
+                    *nrx0ptr = channels->data.cgb.sweep;
+                    // fallthrough
+                case 2:
+                    *nrx1ptr = ((s32)channels->wav << 6) + channels->data.cgb.length;
+                    goto init_env_step_time_dir;
+                case 3:
+                    if (channels->wav != channels->current)
+                    {
+                        *nrx0ptr = 0x40;
+                        WRITE_32(REG_WAVE_RAM0, ((u32 *)channels->wav)[0]);
+                        WRITE_32(REG_WAVE_RAM1, ((u32 *)channels->wav)[1]);
+                        WRITE_32(REG_WAVE_RAM2, ((u32 *)channels->wav)[2]);
+                        WRITE_32(REG_WAVE_RAM3, ((u32 *)channels->wav)[3]);
+                        channels->current = channels->wav;
+                    }
+                    *nrx0ptr = 0;
+                    *nrx1ptr = channels->data.cgb.length;
+                    if (channels->data.cgb.length)
+                        channels->data.cgb.nrx4 = 0xC0;
+                    else
+                        channels->data.cgb.nrx4 = 0x80;
+                    break;
+                default:
+                    *nrx1ptr = channels->data.cgb.length;
+                    *nrx3ptr = (s32)channels->wav << 3;
+                init_env_step_time_dir:
+                    envelopeStepTimeAndDir = channels->data.cgb.attack + CGB_NRx2_ENV_DIR_INC;
+                    if (channels->data.cgb.length)
+                        channels->data.cgb.nrx4 = 0x40;
+                    else
+                        channels->data.cgb.nrx4 = 0x00;
+                    break;
                 }
 
                 channels->data.cgb.envelopeCtr = channels->data.cgb.attack;
-                if ((s8)(channels->data.cgb.attack & mask)) {
+                if ((s8)(channels->data.cgb.attack & mask))
+                {
                     channels->data.cgb.envelopeVol = 0;
                     goto envelope_step_complete;
-                } else {
+                }
+                else
+                {
                     // skip attack phase if attack is instantaneous (=0)
                     goto envelope_decay_start;
                 }
-            } else {
+            }
+            else
+            {
                 goto oscillator_off;
             }
-        } else if (channels->status & SOUND_CHANNEL_SF_IEC) {
+        }
+        else if (channels->status & SOUND_CHANNEL_SF_IEC)
+        {
             channels->data.cgb.echoLen--;
-            if ((s8)(channels->data.cgb.echoLen & mask) <= 0) {
+            if ((s8)(channels->data.cgb.echoLen & mask) <= 0)
+            {
             oscillator_off:
                 CgbOscOff(ch);
                 channels->status = 0;
                 goto channel_complete;
             }
             goto envelope_complete;
-        } else if ((channels->status & SOUND_CHANNEL_SF_STOP) && (channels->status & SOUND_CHANNEL_SF_ENV)) {
+        }
+        else if ((channels->status & SOUND_CHANNEL_SF_STOP) && (channels->status & SOUND_CHANNEL_SF_ENV))
+        {
             channels->status &= ~SOUND_CHANNEL_SF_ENV;
             channels->data.cgb.envelopeCtr = channels->data.cgb.release;
-            if ((s8)(channels->data.cgb.release & mask)) {
+            if ((s8)(channels->data.cgb.release & mask))
+            {
                 channels->data.cgb.cgbStatus |= CGB_CHANNEL_MO_VOL;
                 if (ch != 3)
                     envelopeStepTimeAndDir = channels->data.cgb.release | CGB_NRx2_ENV_DIR_DEC;
                 goto envelope_step_complete;
-            } else {
+            }
+            else
+            {
                 goto envelope_pseudoecho_start;
             }
-        } else {
+        }
+        else
+        {
         envelope_step_repeat:
-            if (channels->data.cgb.envelopeCtr == 0) {
+            if (channels->data.cgb.envelopeCtr == 0)
+            {
                 if (ch == 3)
                     channels->data.cgb.cgbStatus |= CGB_CHANNEL_MO_VOL;
 
                 CgbModVol(channels);
-                if ((channels->status & SOUND_CHANNEL_SF_ENV) == SOUND_CHANNEL_SF_ENV_RELEASE) {
+                if ((channels->status & SOUND_CHANNEL_SF_ENV) == SOUND_CHANNEL_SF_ENV_RELEASE)
+                {
                     channels->data.cgb.envelopeVol--;
-                    if ((s8)(channels->data.cgb.envelopeVol & mask) <= 0) {
+                    if ((s8)(channels->data.cgb.envelopeVol & mask) <= 0)
+                    {
                     envelope_pseudoecho_start:
                         channels->data.cgb.envelopeVol = ((channels->data.cgb.envelopeGoal * channels->data.cgb.echoVol) + 0xFF) >> 8;
-                        if (channels->data.cgb.envelopeVol) {
+                        if (channels->data.cgb.envelopeVol)
+                        {
                             channels->status |= SOUND_CHANNEL_SF_IEC;
                             channels->data.cgb.cgbStatus |= CGB_CHANNEL_MO_VOL;
                             if (ch != 3)
                                 envelopeStepTimeAndDir = 0 | CGB_NRx2_ENV_DIR_INC;
                             goto envelope_complete;
-                        } else {
+                        }
+                        else
+                        {
                             goto oscillator_off;
                         }
-                    } else {
+                    }
+                    else
+                    {
                         channels->data.cgb.envelopeCtr = channels->data.cgb.release;
                     }
-                } else if ((channels->status & SOUND_CHANNEL_SF_ENV) == SOUND_CHANNEL_SF_ENV_SUSTAIN) {
+                }
+                else if ((channels->status & SOUND_CHANNEL_SF_ENV) == SOUND_CHANNEL_SF_ENV_SUSTAIN)
+                {
                 envelope_sustain:
                     channels->data.cgb.envelopeVol = channels->data.cgb.sustainGoal;
                     channels->data.cgb.envelopeCtr = 7;
-                } else if ((channels->status & SOUND_CHANNEL_SF_ENV) == SOUND_CHANNEL_SF_ENV_DECAY) {
+                }
+                else if ((channels->status & SOUND_CHANNEL_SF_ENV) == SOUND_CHANNEL_SF_ENV_DECAY)
+                {
                     int envelopeVol, sustainGoal;
 
                     channels->data.cgb.envelopeVol--;
                     envelopeVol = (s8)(channels->data.cgb.envelopeVol & mask);
                     sustainGoal = (s8)(channels->data.cgb.sustainGoal);
-                    if (envelopeVol <= sustainGoal) {
+                    if (envelopeVol <= sustainGoal)
+                    {
                     envelope_sustain_start:
-                        if (channels->data.cgb.sustain == 0) {
+                        if (channels->data.cgb.sustain == 0)
+                        {
                             channels->status &= ~SOUND_CHANNEL_SF_ENV;
                             goto envelope_pseudoecho_start;
-                        } else {
+                        }
+                        else
+                        {
                             channels->status--;
                             channels->data.cgb.cgbStatus |= CGB_CHANNEL_MO_VOL;
                             if (ch != 3)
                                 envelopeStepTimeAndDir = 0 | CGB_NRx2_ENV_DIR_INC;
                             goto envelope_sustain;
                         }
-                    } else {
+                    }
+                    else
+                    {
                         channels->data.cgb.envelopeCtr = channels->data.cgb.decay;
                     }
-                } else {
+                }
+                else
+                {
                     channels->data.cgb.envelopeVol++;
-                    if ((u8)(channels->data.cgb.envelopeVol & mask) >= channels->data.cgb.envelopeGoal) {
+                    if ((u8)(channels->data.cgb.envelopeVol & mask) >= channels->data.cgb.envelopeGoal)
+                    {
                     envelope_decay_start:
                         channels->status--;
                         channels->data.cgb.envelopeCtr = channels->data.cgb.decay;
-                        if ((u8)(channels->data.cgb.envelopeCtr & mask)) {
+                        if ((u8)(channels->data.cgb.envelopeCtr & mask))
+                        {
                             channels->data.cgb.cgbStatus |= CGB_CHANNEL_MO_VOL;
                             channels->data.cgb.envelopeVol = channels->data.cgb.envelopeGoal;
                             if (ch != 3)
                                 envelopeStepTimeAndDir = channels->data.cgb.decay | CGB_NRx2_ENV_DIR_DEC;
-                        } else {
+                        }
+                        else
+                        {
                             goto envelope_sustain_start;
                         }
-                    } else {
+                    }
+                    else
+                    {
                         channels->data.cgb.envelopeCtr = channels->data.cgb.attack;
                     }
                 }
@@ -1026,15 +1136,18 @@ void CgbSound(void)
         // every 15 frames, envelope calculation has to be done twice
         // to keep up with the hardware envelope rate (1/64 s)
         channels->data.cgb.envelopeCtr--;
-        if (prevC15 == 0) {
+        if (prevC15 == 0)
+        {
             prevC15--;
             goto envelope_step_repeat;
         }
 
     envelope_complete:
         /* 3. apply pitch to HW registers */
-        if (channels->data.cgb.cgbStatus & CGB_CHANNEL_MO_PIT) {
-            if (ch < 4 && (channels->type & TONEDATA_TYPE_FIX)) {
+        if (channels->data.cgb.cgbStatus & CGB_CHANNEL_MO_PIT)
+        {
+            if (ch < 4 && (channels->type & TONEDATA_TYPE_FIX))
+            {
                 s32 dac_pwm_rate = READ_8(REG_SOUNDBIAS_H);
 
                 if (dac_pwm_rate < 0x40) // if PWM rate = 32768 Hz
@@ -1052,16 +1165,21 @@ void CgbSound(void)
         }
 
         /* 4. apply envelope & volume to HW registers */
-        if (channels->data.cgb.cgbStatus & CGB_CHANNEL_MO_VOL) {
+        if (channels->data.cgb.cgbStatus & CGB_CHANNEL_MO_VOL)
+        {
             WRITE_8(REG_NR51, (READ_8(REG_NR51) & ~channels->data.cgb.panMask) | channels->data.cgb.pan);
-            if (ch == 3) {
+            if (ch == 3)
+            {
                 *nrx2ptr = gCgb3Vol[channels->data.cgb.envelopeVol];
-                if (channels->data.cgb.nrx4 & 0x80) {
+                if (channels->data.cgb.nrx4 & 0x80)
+                {
                     *nrx0ptr = 0x80;
                     *nrx4ptr = channels->data.cgb.nrx4;
                     channels->data.cgb.nrx4 &= 0x7f;
                 }
-            } else {
+            }
+            else
+            {
                 u32 envMask = 0xF;
                 *nrx2ptr = (envelopeStepTimeAndDir & envMask) + (channels->data.cgb.envelopeVol << 4);
                 *nrx4ptr = channels->data.cgb.nrx4 | 0x80;
@@ -1077,7 +1195,8 @@ void CgbSound(void)
 
 void m4aMPlayTempoControl(struct MP2KPlayerState *mplayInfo, u16 tempo)
 {
-    if (mplayInfo->lockStatus == ID_NUMBER) {
+    if (mplayInfo->lockStatus == ID_NUMBER)
+    {
         mplayInfo->lockStatus++;
         mplayInfo->tempoScale = tempo;
         mplayInfo->tempoInterval = (mplayInfo->tempoRawBPM * mplayInfo->tempoScale) >> 8;
@@ -1100,9 +1219,12 @@ void m4aMPlayVolumeControl(struct MP2KPlayerState *mplayInfo, u16 trackBits, u16
     track = mplayInfo->tracks;
     bit = 1;
 
-    while (i > 0) {
-        if (trackBits & bit) {
-            if (track->status & MPT_FLG_EXIST) {
+    while (i > 0)
+    {
+        if (trackBits & bit)
+        {
+            if (track->status & MPT_FLG_EXIST)
+            {
                 track->volPublic = volume / 4;
                 track->status |= MPT_FLG_VOLCHG;
             }
@@ -1131,9 +1253,12 @@ void m4aMPlayPitchControl(struct MP2KPlayerState *mplayInfo, u16 trackBits, s16 
     track = mplayInfo->tracks;
     bit = 1;
 
-    while (i > 0) {
-        if (trackBits & bit) {
-            if (track->status & MPT_FLG_EXIST) {
+    while (i > 0)
+    {
+        if (trackBits & bit)
+        {
+            if (track->status & MPT_FLG_EXIST)
+            {
                 track->keyShiftPublic = pitch >> 8;
                 track->pitchPublic = pitch;
                 track->status |= MPT_FLG_PITCHG;
@@ -1163,9 +1288,12 @@ void m4aMPlayPanpotControl(struct MP2KPlayerState *mplayInfo, u16 trackBits, s8 
     track = mplayInfo->tracks;
     bit = 1;
 
-    while (i > 0) {
-        if (trackBits & bit) {
-            if (track->status & MPT_FLG_EXIST) {
+    while (i > 0)
+    {
+        if (trackBits & bit)
+        {
+            if (track->status & MPT_FLG_EXIST)
+            {
                 track->panPublic = pan;
                 track->status |= MPT_FLG_VOLCHG;
             }
@@ -1205,9 +1333,12 @@ void m4aMPlayModDepthSet(struct MP2KPlayerState *mplayInfo, u16 trackBits, u8 mo
     track = mplayInfo->tracks;
     bit = 1;
 
-    while (i > 0) {
-        if (trackBits & bit) {
-            if (track->status & MPT_FLG_EXIST) {
+    while (i > 0)
+    {
+        if (trackBits & bit)
+        {
+            if (track->status & MPT_FLG_EXIST)
+            {
                 track->modDepth = modDepth;
 
                 if (!track->modDepth)
@@ -1238,9 +1369,12 @@ void m4aMPlayLFOSpeedSet(struct MP2KPlayerState *mplayInfo, u16 trackBits, u8 lf
     track = mplayInfo->tracks;
     bit = 1;
 
-    while (i > 0) {
-        if (trackBits & bit) {
-            if (track->status & MPT_FLG_EXIST) {
+    while (i > 0)
+    {
+        if (trackBits & bit)
+        {
+            if (track->status & MPT_FLG_EXIST)
+            {
                 track->lfoSpeed = lfoSpeed;
 
                 if (!track->lfoSpeed)
@@ -1256,10 +1390,10 @@ void m4aMPlayLFOSpeedSet(struct MP2KPlayerState *mplayInfo, u16 trackBits, u8 lf
     mplayInfo->lockStatus = ID_NUMBER;
 }
 
-#define MEMACC_COND_JUMP(cond)                                                                                                             \
-    if (cond)                                                                                                                              \
-        goto cond_true;                                                                                                                    \
-    else                                                                                                                                   \
+#define MEMACC_COND_JUMP(cond) \
+    if (cond) \
+        goto cond_true; \
+    else \
         goto cond_false;
 
 void MP2K_event_memacc(struct MP2KPlayerState *mplayInfo, struct MP2KTrack *track)
@@ -1277,72 +1411,74 @@ void MP2K_event_memacc(struct MP2KPlayerState *mplayInfo, struct MP2KTrack *trac
     data = *track->cmdPtr;
     track->cmdPtr++;
 
-    switch (op) {
-        case 0:
-            *addr = data;
-            return;
-        case 1:
-            *addr += data;
-            return;
-        case 2:
-            *addr -= data;
-            return;
-        case 3:
-            *addr = mplayInfo->memAccArea[data];
-            return;
-        case 4:
-            *addr += mplayInfo->memAccArea[data];
-            return;
-        case 5:
-            *addr -= mplayInfo->memAccArea[data];
-            return;
-        case 6:
-            MEMACC_COND_JUMP(*addr == data)
-            return;
-        case 7:
-            MEMACC_COND_JUMP(*addr != data)
-            return;
-        case 8:
-            MEMACC_COND_JUMP(*addr > data)
-            return;
-        case 9:
-            MEMACC_COND_JUMP(*addr >= data)
-            return;
-        case 10:
-            MEMACC_COND_JUMP(*addr <= data)
-            return;
-        case 11:
-            MEMACC_COND_JUMP(*addr < data)
-            return;
-        case 12:
-            MEMACC_COND_JUMP(*addr == mplayInfo->memAccArea[data])
-            return;
-        case 13:
-            MEMACC_COND_JUMP(*addr != mplayInfo->memAccArea[data])
-            return;
-        case 14:
-            MEMACC_COND_JUMP(*addr > mplayInfo->memAccArea[data])
-            return;
-        case 15:
-            MEMACC_COND_JUMP(*addr >= mplayInfo->memAccArea[data])
-            return;
-        case 16:
-            MEMACC_COND_JUMP(*addr <= mplayInfo->memAccArea[data])
-            return;
-        case 17:
-            MEMACC_COND_JUMP(*addr < mplayInfo->memAccArea[data])
-            return;
-        default:
-            return;
+    switch (op)
+    {
+    case 0:
+        *addr = data;
+        return;
+    case 1:
+        *addr += data;
+        return;
+    case 2:
+        *addr -= data;
+        return;
+    case 3:
+        *addr = mplayInfo->memAccArea[data];
+        return;
+    case 4:
+        *addr += mplayInfo->memAccArea[data];
+        return;
+    case 5:
+        *addr -= mplayInfo->memAccArea[data];
+        return;
+    case 6:
+        MEMACC_COND_JUMP(*addr == data)
+        return;
+    case 7:
+        MEMACC_COND_JUMP(*addr != data)
+        return;
+    case 8:
+        MEMACC_COND_JUMP(*addr > data)
+        return;
+    case 9:
+        MEMACC_COND_JUMP(*addr >= data)
+        return;
+    case 10:
+        MEMACC_COND_JUMP(*addr <= data)
+        return;
+    case 11:
+        MEMACC_COND_JUMP(*addr < data)
+        return;
+    case 12:
+        MEMACC_COND_JUMP(*addr == mplayInfo->memAccArea[data])
+        return;
+    case 13:
+        MEMACC_COND_JUMP(*addr != mplayInfo->memAccArea[data])
+        return;
+    case 14:
+        MEMACC_COND_JUMP(*addr > mplayInfo->memAccArea[data])
+        return;
+    case 15:
+        MEMACC_COND_JUMP(*addr >= mplayInfo->memAccArea[data])
+        return;
+    case 16:
+        MEMACC_COND_JUMP(*addr <= mplayInfo->memAccArea[data])
+        return;
+    case 17:
+        MEMACC_COND_JUMP(*addr < mplayInfo->memAccArea[data])
+        return;
+    default:
+        return;
     }
 
-cond_true : {
+cond_true:
     {
-        void (*func)(struct MP2KPlayerState *, struct MP2KTrack *) = *(&gMPlayJumpTable[1]);
-        func(mplayInfo, track);
+        {
+            void (*func)(struct MP2KPlayerState *, struct MP2KTrack *) = *(&gMPlayJumpTable[1]);
+            func(mplayInfo, track);
+        }
+        return;
     }
-    return;
-}
 
 cond_false:
     track->cmdPtr += 4;

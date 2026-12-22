@@ -21,7 +21,6 @@
 #include "bg_and_collision.h"
 #include "constants/hit_flags.h"
 
-
 void RollerDebris_Update(struct EwramData_EntityData *);
 void Roller_Draw(struct EwramData_EntityData *);
 
@@ -383,7 +382,7 @@ s16 Roller_MoveOnTerrainSolid(struct EwramData_EntityData *entity, s32 layer)
         u32 h = (u16)hit;
         s32 a;
         if (entity->velY.whole == 0)
-            h = ((h << 16) + 0xFFF80000) >> 16; 
+            h = ((h << 16) + 0xFFF80000) >> 16;
         a = ArcTan2(dir, h);
         Angle_TurnTowards(&entity->ext.roller.angle, 0x400, a);
     }
@@ -398,11 +397,16 @@ s16 Roller_MoveOnTerrainSolid(struct EwramData_EntityData *entity, s32 layer)
 void RollerVariant1_Update(struct EwramData_EntityData *entity)
 {
     s32 length, x, y;
-    switch (entity->state) {
-    case ROLLER1_STATE_INIT: {
+    switch (entity->state)
+    {
+    case ROLLER1_STATE_INIT:
+    {
         s16 slot = ObjAffine_Alloc(1);
         if (slot < 0)
-            { EntityDelete(entity); return; }
+        {
+            EntityDelete(entity);
+            return;
+        }
         entity->hidden = 0;
         entity->spriteLayer = 12;
         entity->affineIndex = slot;
@@ -421,18 +425,22 @@ void RollerVariant1_Update(struct EwramData_EntityData *entity)
         entity->state = ROLLER1_STATE_WAIT;
     }
     case ROLLER1_STATE_WAIT:
-        if (entity->ext.roller.flags & ROLLER_FLAG_PUSHED) {
+        if (entity->ext.roller.flags & ROLLER_FLAG_PUSHED)
+        {
             if (entity->velX.whole == 0)
                 Sound_PlayTracked(0x136);
             entity->stage++;
             entity->velX.whole = Q16(0.25);
-        } else {
+        }
+        else
+        {
             if (entity->velX.whole != 0)
                 Sound_StopTracked(0x136);
             entity->velX.whole = 0;
         }
         Roller_MoveOnTerrainSolid(entity, 0);
-        if (entity->ext.roller.angle != 0) {
+        if (entity->ext.roller.angle != 0)
+        {
             Sound_PlayTracked(0x136);
             entity->ext.roller.angle = 0;
             entity->state = ROLLER1_STATE_ROLL;
@@ -447,14 +455,16 @@ void RollerVariant1_Update(struct EwramData_EntityData *entity)
             entity->velX.whole += entity->ext.roller.angle / 2;
         entity->velY.whole = entity->velX.whole;
         Roller_MoveOnTerrainSolid(entity, 0);
-        if (entity->ext.roller.angle < 0) {
+        if (entity->ext.roller.angle < 0)
+        {
             Sound_StopTracked(0x136);
             entity->state = ROLLER1_STATE_FALL;
             entity->accelY.whole = 0x400;
             entity->velY.whole -= Q16(7.25);
         }
         break;
-    case ROLLER1_STATE_FALL: {
+    case ROLLER1_STATE_FALL:
+    {
         s32 x, y;
         if (entity->velX.whole <= 0x7FFFF)
             entity->velX.whole += 0x800;
@@ -465,7 +475,8 @@ void RollerVariant1_Update(struct EwramData_EntityData *entity)
         Angle_TurnTowards(&entity->ext.roller.angle, 0x80, 0xE000);
         x = GetEntityRoomXPositionIntegerWide(entity) + 26;
         y = GetEntityRoomYPositionIntegerWide(entity);
-        if (Collision_GetPushLeftFilteredWide(x, y, 0)) {
+        if (Collision_GetPushLeftFilteredWide(x, y, 0))
+        {
             Roller_SpawnDebris(entity);
             PlaySong(0xAC);
             ObjAffine_Free(entity->affineIndex);
@@ -477,9 +488,10 @@ void RollerVariant1_Update(struct EwramData_EntityData *entity)
     }
     entity->ext.roller.flags = 0;
     ObjAffine_Set(entity->ext.roller.angle, 0x10000, 0x10000, entity->flipX, 0, entity->affineIndex);
-    if (entity->state > ROLLER1_STATE_WAIT) {
+    if (entity->state > ROLLER1_STATE_WAIT)
+    {
         length = Entity_DistanceToPoint(entity, Player(&gEwramData)->posX.whole,
-                            Player(&gEwramData)->posY.whole);
+            Player(&gEwramData)->posY.whole);
         if (length > 0xC0000)
             length = 0xC0000;
         if (Player(&gEwramData)->posX.whole < entity->posX.whole)

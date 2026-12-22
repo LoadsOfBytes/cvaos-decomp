@@ -187,55 +187,55 @@ void ZombieSoldier_UpdateAttack(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-        case ZOMBIE_SOLDIER_ATTACK_SWING_START:
-            entity->subState = ZOMBIE_SOLDIER_ATTACK_SWING;
-            break;
-        case ZOMBIE_SOLDIER_ATTACK_SWING:
-            if (entity->animStep == 2 && entity->animTimer == 0)
-                PlaySong(SE_SWING);
-            if (entity->animDone)
-            {
-                Anim_StartIndexed(entity, 0, 0, 1);
-                entity->state = ZOMBIE_SOLDIER_STATE_WALK;
-                entity->subState = 0;
-                entity->velX.whole = 0;
-                entity->velY.whole = Q16(1);
-                entity->accelY.whole = 0x2800;
-            }
-            break;
-        case ZOMBIE_SOLDIER_ATTACK_GRENADE_THROW:
-            entity->flipX = Entity_IsTargetRight(entity);
-            if (entity->animStep == 10 && entity->animTimer == 0)
-            {
-                s32 offset;
-                s32 vx;
+    case ZOMBIE_SOLDIER_ATTACK_SWING_START:
+        entity->subState = ZOMBIE_SOLDIER_ATTACK_SWING;
+        break;
+    case ZOMBIE_SOLDIER_ATTACK_SWING:
+        if (entity->animStep == 2 && entity->animTimer == 0)
+            PlaySong(SE_SWING);
+        if (entity->animDone)
+        {
+            Anim_StartIndexed(entity, 0, 0, 1);
+            entity->state = ZOMBIE_SOLDIER_STATE_WALK;
+            entity->subState = 0;
+            entity->velX.whole = 0;
+            entity->velY.whole = Q16(1);
+            entity->accelY.whole = 0x2800;
+        }
+        break;
+    case ZOMBIE_SOLDIER_ATTACK_GRENADE_THROW:
+        entity->flipX = Entity_IsTargetRight(entity);
+        if (entity->animStep == 10 && entity->animTimer == 0)
+        {
+            s32 offset;
+            s32 vx;
 
-                offset = entity->flipX ? 0x100000 : -0x100000;
-                vx = (Target_GetX(entity) - (entity->posX.whole + offset)) / 44;
-                if (entity->flipX)
-                {
-                    if (vx > 0x13FFF)
-                        vx = 0x14000;
-                }
-                else if (vx <= -0x14000)
-                {
-                    vx = -0x14000;
-                }
-                ZombieSoldier_ThrowGrenade(entity, offset, ky, vx, -0x20000);
-                entity->subState++;
-            }
-            break;
-        case ZOMBIE_SOLDIER_ATTACK_GRENADE_END:
-            if (entity->animDone)
+            offset = entity->flipX ? 0x100000 : -0x100000;
+            vx = (Target_GetX(entity) - (entity->posX.whole + offset)) / 44;
+            if (entity->flipX)
             {
-                Anim_StartIndexed(entity, 0, 0, 1);
-                entity->state = ZOMBIE_SOLDIER_STATE_WALK;
-                entity->subState = 0;
-                entity->velX.whole = 0;
-                entity->velY.whole = Q16(1);
-                entity->accelY.whole = 0x2800;
+                if (vx > 0x13FFF)
+                    vx = 0x14000;
             }
-            break;
+            else if (vx <= -0x14000)
+            {
+                vx = -0x14000;
+            }
+            ZombieSoldier_ThrowGrenade(entity, offset, ky, vx, -0x20000);
+            entity->subState++;
+        }
+        break;
+    case ZOMBIE_SOLDIER_ATTACK_GRENADE_END:
+        if (entity->animDone)
+        {
+            Anim_StartIndexed(entity, 0, 0, 1);
+            entity->state = ZOMBIE_SOLDIER_STATE_WALK;
+            entity->subState = 0;
+            entity->velX.whole = 0;
+            entity->velY.whole = Q16(1);
+            entity->accelY.whole = 0x2800;
+        }
+        break;
     }
 }
 
@@ -272,7 +272,7 @@ void ZombieSoldier_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 
 void ZombieSoldier_ThrowGrenade(struct EwramData_EntityData *owner, s32 x, s32 y, s32 velX, s32 velY)
 {
     struct EwramData_EntityData *shot = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ZombieSoldierGrenade_Update);
-    struct SpriteBox box = {-2, -2, 4, 4};
+    struct SpriteBox box = { -2, -2, 4, 4 };
     if (shot != NULL)
     {
         s32 graphics;
@@ -300,7 +300,6 @@ void ZombieSoldier_ThrowGrenade(struct EwramData_EntityData *owner, s32 x, s32 y
     }
 }
 
-
 /**
  * @brief 92CCC | Falling spark bomb: ZOMBIE_SOLDIER_GRENADE_STATE_BOUNCE bounces with
  * Entity_MoveWithPointCollision (velY / 3, ceiling -0x40000), reversing velY on
@@ -317,7 +316,7 @@ void ZombieSoldierGrenade_Update(struct EwramData_EntityData *entity)
     struct HitBoxBits rect = { -12, -12, 24, 24 };
     s32 res;
     s32 r, a, b;
-    
+
     if (entity->state == ZOMBIE_SOLDIER_GRENADE_STATE_BOUNCE)
     {
         res = Entity_MoveWithPointCollision(entity, entity->velY.whole / 3, -0x40000);
@@ -339,7 +338,10 @@ void ZombieSoldierGrenade_Update(struct EwramData_EntityData *entity)
             return;
         }
         if (EntityIsOutsideScreen(entity, 2))
-            { EntityDelete(entity); return; }
+        {
+            EntityDelete(entity);
+            return;
+        }
         Hit_CheckWithPlayer(&result, entity);
         return;
     }

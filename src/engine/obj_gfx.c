@@ -94,7 +94,7 @@ void ObjGfx_Release(s16 tileSlot)
     {
         while (gEwramData->objGfx[entry].tileSlot != tileSlot)
         {
-            do {} while(0); /* FAKEMATCH: empty do/while(0) only adds a loop note for the register allocator */
+            do {} while (0); /* FAKEMATCH: empty do/while(0) only adds a loop note for the register allocator */
             entry = gEwramData->objGfx[entry].next;
             if (entry == -1)
             {
@@ -205,17 +205,17 @@ void ObjGfx_DecompressSet(struct ObjGfxFrameSet *set)
         length = src->widthTiles * src->heightTiles * src->bitsPerPixel * 8 + 4;
         switch (src->kind)
         {
-            case 0:
-                DMA_COPY_16(3, src, dst, length);
-                break;
+        case 0:
+            DMA_COPY_16(3, src, dst, length);
+            break;
 
-            case 1:
-                LZ77UnCompWram((u32 *) src->compressedData, dst);
-                dst->kind = 0;
-                dst->bitsPerPixel = src->bitsPerPixel;
-                dst->widthTiles = src->widthTiles;
-                dst->heightTiles = src->heightTiles;
-                break;
+        case 1:
+            LZ77UnCompWram((u32 *)src->compressedData, dst);
+            dst->kind = 0;
+            dst->bitsPerPixel = src->bitsPerPixel;
+            dst->widthTiles = src->widthTiles;
+            dst->heightTiles = src->heightTiles;
+            break;
         }
     }
 
@@ -226,23 +226,22 @@ void ObjGfx_DecompressSet(struct ObjGfxFrameSet *set)
 
 /* Draw one entity's sprite parts through an affine matrix (rotated/scaled OAM). */
 
-
 static inline void Mirror(s32 *dst, s32 *src, s32 *origin, s32 shape, s32 size, s32 flipX, s32 flipY)
 {
-        if (flipX)
-        {
-            s32 extent = sObjSizeExtents[shape][size][0];
-            dst[0] = origin[0] * 2 - src[0] - extent * 2;
-        }
-        else
-            dst[0] = src[0];
-        if (flipY)
-        {
-            s32 extent = sObjSizeExtents[shape][size][1];
-            dst[1] = origin[1] * 2 - src[1] - extent * 2;
-        }
-        else
-            dst[1] = src[1];
+    if (flipX)
+    {
+        s32 extent = sObjSizeExtents[shape][size][0];
+        dst[0] = origin[0] * 2 - src[0] - extent * 2;
+    }
+    else
+        dst[0] = src[0];
+    if (flipY)
+    {
+        s32 extent = sObjSizeExtents[shape][size][1];
+        dst[1] = origin[1] * 2 - src[1] - extent * 2;
+    }
+    else
+        dst[1] = src[1];
 }
 
 /**
@@ -481,7 +480,7 @@ void Sprite_Init(void)
     gSpriteDrawAffineFunc = (s32 (*)(struct EwramData_EntityData *))gSpriteDrawAffineArmCode;
 }
 
-static inline void* TileAddress(s32 offset)
+static inline void *TileAddress(s32 offset)
 {
     return VRAM_OBJ + offset;
 }
@@ -518,7 +517,7 @@ static inline void CopyTileRows(s32 slot, u8 *src, s32 size, s32 queued)
     {
         for (i = 0; i < rows; i++)
         {
-            DmaQueue_IndirectCopy(rowBytes, (u32 *) src, TileAddress(dst));
+            DmaQueue_IndirectCopy(rowBytes, (u32 *)src, TileAddress(dst));
             src += rowBytes;
             dst += 0x400;
         }
@@ -529,15 +528,15 @@ static inline void LoadTiles(u8 *resource, s32 slot, s32 size, u32 queued)
 {
     switch (resource[0])
     {
-        case 1:
-            ObjGfx_Decompress(resource);
+    case 1:
+        ObjGfx_Decompress(resource);
 
-            CopyTileRows(slot, gEwramData->gfxDecompTiles, size, queued);
-            break;
+        CopyTileRows(slot, gEwramData->gfxDecompTiles, size, queued);
+        break;
 
-        case 0:
-            CopyTileRows(slot, resource + 4, size, queued);
-            break;
+    case 0:
+        CopyTileRows(slot, resource + 4, size, queued);
+        break;
     }
 }
 
@@ -590,24 +589,24 @@ static inline void AddEntry(u8 lifetime, u8 size, u8 count, s32 slot, u8 *source
 static inline s32 SlotsForHeight(s32 height)
 {
     s32 size;
-    
+
     switch (height)
     {
-        case 16:
-            size = 4;
-            break;
+    case 16:
+        size = 4;
+        break;
 
-        case 8:
-            size = 2;
-            break;
+    case 8:
+        size = 2;
+        break;
 
-        case 4:
-            size = 1;
-            break;
+    case 4:
+        size = 1;
+        break;
 
-        default:
-            size = -1;
-            break;
+    default:
+        size = -1;
+        break;
     }
     return size;
 }
@@ -618,7 +617,7 @@ static inline void LoadFrameList(u8 *list, s32 size, s32 count, u32 queued, s32 
 
     for (i = 0; i < count; i++)
     {
-        LoadTiles(*(u8**)(list + (i * 4)), slot + (i * size), size, queued & 0xFFFF);
+        LoadTiles(*(u8 **)(list + (i * 4)), slot + (i * size), size, queued & 0xFFFF);
     }
 }
 
@@ -729,9 +728,9 @@ s32 ObjGfx_LoadSet(u8 *set, s32 size, s32 count, s32 flags)
         return slot;
     }
 
-    ObjGfx_DecompressSet((struct ObjGfxFrameSet *) set);
+    ObjGfx_DecompressSet((struct ObjGfxFrameSet *)set);
 
-    LoadFrameList((u8*)gEwramData->objGfxSetFrames, size, count, flags, slot);
+    LoadFrameList((u8 *)gEwramData->objGfxSetFrames, size, count, flags, slot);
 
     tmp = flags;
     AddEntry(tmp >> 0x10, size, count, slot, set, 2);
@@ -771,13 +770,13 @@ s32 ObjGfx_LoadTilesAt(s32 tileSlot, u8 *resource, s32 offset, s32 first, u32 co
 
     switch (resource[0])
     {
-        case 1:
-            ObjGfx_Decompress(resource);
-            tiles = gEwramData->gfxDecompTiles;
-            break;
-        case 0:
-            tiles = resource + 4;
-            break;
+    case 1:
+        ObjGfx_Decompress(resource);
+        tiles = gEwramData->gfxDecompTiles;
+        break;
+    case 0:
+        tiles = resource + 4;
+        break;
     }
 
     for (i = 0; i < count; i++)
@@ -818,7 +817,7 @@ s32 ObjGfx_SetFrame(s32 tileSlot, s32 index, s32 frame, s32 flags)
     }
     else
     {
-        list = (u8**)&gEwramData->objGfxSetList;
+        list = (u8 **)&gEwramData->objGfxSetList;
     }
     list++;
 
@@ -1031,7 +1030,6 @@ s32 Sprite_BuildSingle(struct EwramData_EntityData *entity)
     return 1;
 }
 
-
 struct SingleSpriteOamView {
     u8 attribute0Low;
     u8 attribute0High;
@@ -1106,12 +1104,12 @@ s32 ObjGfx_Find(u8 *resource)
     {
         switch (gEwramData->gameState.language)
         {
-            case 2:
-                resource = sCommonObjectGfxLanguage2;
-                break;
-            case 3:
-                resource = sCommonObjectGfxLanguage3;
-                break;
+        case 2:
+            resource = sCommonObjectGfxLanguage2;
+            break;
+        case 3:
+            resource = sCommonObjectGfxLanguage3;
+            break;
         }
     }
 
@@ -1214,14 +1212,14 @@ static inline void LoadTiles2(u8 *data, s32 tile, s32 width, u32 queued)
 {
     switch (data[0])
     {
-        case 1:
-            ObjGfx_Decompress(data);
-            CopyRows(tile, gEwramData->gfxDecompTiles, width, queued);
-            break;
+    case 1:
+        ObjGfx_Decompress(data);
+        CopyRows(tile, gEwramData->gfxDecompTiles, width, queued);
+        break;
 
-        case 0:
-            CopyRows(tile, data + 4, width, queued);
-            break;
+    case 0:
+        CopyRows(tile, data + 4, width, queued);
+        break;
     }
 }
 
@@ -1237,45 +1235,45 @@ s32 ObjGfx_RestoreState(void)
 
     if (gEwramData->objGfxSaved != 0)
     {
-    entry = gEwramData->objGfx;
-    for (i = 0; i < 16; i++, entry++)
-    {
-        if (entry->tileSlot != -1 && entry->lifetime == 2)
-            ObjTiles_Free(entry->tileSlot);
-    }
-    DMA_COPY_32(3, gEwramData->objGfxListBackup, &gEwramData->objGfxFreeHead, 8);
-    DMA_COPY_32(3, gEwramData->objGfxBackup, gEwramData->objGfx, 0x140);
-    DMA_COPY_32(3, gEwramData->objGfxSetListBackup, &gEwramData->objGfxSetList, 0x1C);
-    gEwramData->objGfxSet = NULL;
-    if (gEwramData->objGfxSetBackup != NULL)
-        ObjGfx_DecompressSet(gEwramData->objGfxSetBackup);
-    for (i = 0, entry = gEwramData->objGfx; i < 16; i++, entry++)
-    {
-        if (entry->tileSlot == -1)
-            continue;
-        if (entry->lifetime != 0)
-            continue;
-        width = entry->size;
-        tile = ObjTiles_AllocAt(entry->tileSlot, width, entry->count);
-        switch (entry->kind)
+        entry = gEwramData->objGfx;
+        for (i = 0; i < 16; i++, entry++)
         {
-        case 0:
-            LoadTiles2(entry->source, tile, width, 0);
-            break;
-        case 1:
-            list = (u8 **)((u8 *)entry->source + 4);
-            for (j = 0; j < entry->count; j++)
-                LoadTiles2(list[entry->frames[j]], tile + width * j, width, 0);
-            break;
-        case 2:
-            sharedList = (u8 **)gEwramData->objGfxSetFrames;
-            for (j = 0; j < entry->count; j++)
-                LoadTiles2(sharedList[entry->frames[j]], tile + width * j, width, 0);
-            break;
+            if (entry->tileSlot != -1 && entry->lifetime == 2)
+                ObjTiles_Free(entry->tileSlot);
         }
-    }
-    gEwramData->objGfxSaved = 0;
-    return 1;
+        DMA_COPY_32(3, gEwramData->objGfxListBackup, &gEwramData->objGfxFreeHead, 8);
+        DMA_COPY_32(3, gEwramData->objGfxBackup, gEwramData->objGfx, 0x140);
+        DMA_COPY_32(3, gEwramData->objGfxSetListBackup, &gEwramData->objGfxSetList, 0x1C);
+        gEwramData->objGfxSet = NULL;
+        if (gEwramData->objGfxSetBackup != NULL)
+            ObjGfx_DecompressSet(gEwramData->objGfxSetBackup);
+        for (i = 0, entry = gEwramData->objGfx; i < 16; i++, entry++)
+        {
+            if (entry->tileSlot == -1)
+                continue;
+            if (entry->lifetime != 0)
+                continue;
+            width = entry->size;
+            tile = ObjTiles_AllocAt(entry->tileSlot, width, entry->count);
+            switch (entry->kind)
+            {
+            case 0:
+                LoadTiles2(entry->source, tile, width, 0);
+                break;
+            case 1:
+                list = (u8 **)((u8 *)entry->source + 4);
+                for (j = 0; j < entry->count; j++)
+                    LoadTiles2(list[entry->frames[j]], tile + width * j, width, 0);
+                break;
+            case 2:
+                sharedList = (u8 **)gEwramData->objGfxSetFrames;
+                for (j = 0; j < entry->count; j++)
+                    LoadTiles2(sharedList[entry->frames[j]], tile + width * j, width, 0);
+                break;
+            }
+        }
+        gEwramData->objGfxSaved = 0;
+        return 1;
     }
     return 0;
 }
@@ -1308,7 +1306,7 @@ s32 ObjTiles_LoadFrame(s32 firstSlot, struct ObjTileFrameSource *src, u32 varian
     }
 
     frameSize = 0x200;
-    if ((((u16) gEwramData->objTileFlags >> 1) % 2) == 1)
+    if ((((u16)gEwramData->objTileFlags >> 1) % 2) == 1)
     {
         frameSize *= 2;
     }
@@ -1322,7 +1320,7 @@ s32 ObjTiles_LoadFrame(s32 firstSlot, struct ObjTileFrameSource *src, u32 varian
     }
     else
     {
-        tiles = (u8*)&src->compressedData;
+        tiles = (u8 *)&src->compressedData;
     }
     tiles += (((variant >> 1) & 1) << 0xC) + ((variant & 1) << 8);
 
@@ -1342,7 +1340,7 @@ s32 ObjTiles_LoadFrame(s32 firstSlot, struct ObjTileFrameSource *src, u32 varian
         {
             if (useDmaQueue != 0)
             {
-                DmaQueue_IndirectCopy(halfSize, (u32 *) source, VRAM_OBJ + vramOffset);
+                DmaQueue_IndirectCopy(halfSize, (u32 *)source, VRAM_OBJ + vramOffset);
             }
             else
             {
@@ -1357,7 +1355,7 @@ s32 ObjTiles_LoadFrame(s32 firstSlot, struct ObjTileFrameSource *src, u32 varian
         {
             if (useDmaQueue != 0)
             {
-                DmaQueue_IndirectCopy(halfSize, (u32 *) source, VRAM_OBJ + vramOffset);
+                DmaQueue_IndirectCopy(halfSize, (u32 *)source, VRAM_OBJ + vramOffset);
             }
             else
             {
@@ -1385,16 +1383,16 @@ s32 ObjGfx_LoadResource(u8 *resource, s32 flags)
 
     switch (resource[0])
     {
-        case 0:
-        case 1:
-            slot = ObjGfx_Load(resource, flags);
-            break;
-        case 2:
-            slot = ObjGfx_LoadFrames(resource, resource[2], resource[3], flags);
-            break;
-        case 3:
-            slot = ObjGfx_LoadSet(resource, resource[2], resource[3], flags);
-            break;
+    case 0:
+    case 1:
+        slot = ObjGfx_Load(resource, flags);
+        break;
+    case 2:
+        slot = ObjGfx_LoadFrames(resource, resource[2], resource[3], flags);
+        break;
+    case 3:
+        slot = ObjGfx_LoadSet(resource, resource[2], resource[3], flags);
+        break;
     }
 
     return slot;
@@ -1440,17 +1438,17 @@ s32 Sprite_AttachDefault(struct EwramData_EntityData *entity, s32 tileSlot, s32 
     size = gEwramData->objTileSlots[(s16)tileSlot].size;
     switch (size)
     {
-        case 4:
-            result = Sprite_Attach(entity, (void *)sSpriteSheetDefault4, tileSlot, palette);
-            break;
+    case 4:
+        result = Sprite_Attach(entity, (void *)sSpriteSheetDefault4, tileSlot, palette);
+        break;
 
-        case 2:
-            result = Sprite_Attach(entity, (void *)sSpriteSheetDefault2, tileSlot, palette);
-            break;
+    case 2:
+        result = Sprite_Attach(entity, (void *)sSpriteSheetDefault2, tileSlot, palette);
+        break;
 
-        case 1:
-            result = Sprite_Attach(entity, (void *)sSpriteSheetDefault1, tileSlot, palette);
-            break;
+    case 1:
+        result = Sprite_Attach(entity, (void *)sSpriteSheetDefault1, tileSlot, palette);
+        break;
     }
 
     // BUG: returns uninitialized value if none of the cases are met
@@ -1520,7 +1518,7 @@ void ObjGfx_Decompress(void *resource)
     void *dst;
 
     dst = gEwramData->gfxDecompBuffer;
-    LZ77UnCompWram((void*)READ_32(resource + 4), dst);
+    LZ77UnCompWram((void *)READ_32(resource + 4), dst);
 }
 
 /**
@@ -2006,7 +2004,7 @@ void PaletteAnim_Update(void)
         {
             anim->timer = 0;
             anim->frame += 1;
-            if (anim->frame >= *(u16*)anim->script)
+            if (anim->frame >= *(u16 *)anim->script)
             {
                 anim->frame = 0;
             }

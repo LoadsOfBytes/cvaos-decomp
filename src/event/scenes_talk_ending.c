@@ -42,7 +42,6 @@
 
 /* Per-scanline affine transition driven by the owner's event phase. */
 
-
 void EventSceneMinaTalk_PickConversation(struct EwramData_EntityData *entity);
 void EventSceneMinaTalk_SelectScript36(struct EwramData_EntityData *entity);
 void Conversation_Setup(s32 script, s32 group, s32 entry);
@@ -71,149 +70,183 @@ enum {
     UNCONSCIOUS_YOKO_STATE_TALK = 2,
 };
 
+/* Steps of EventSceneEnding_UpdateUnusedZoom. */
+enum {
+    EVENT_SCENE_UNUSED_ZOOM_INIT = 0,
+    EVENT_SCENE_UNUSED_ZOOM_DELAY = 1,
+    EVENT_SCENE_UNUSED_ZOOM_SHOW = 2,
+    EVENT_SCENE_UNUSED_ZOOM_SHAKE = 3,
+    EVENT_SCENE_UNUSED_ZOOM_SPLIT = 4,
+    EVENT_SCENE_UNUSED_ZOOM_HOLD = 5,
+    EVENT_SCENE_UNUSED_ZOOM_SQUEEZE = 8,
+};
+
 /**
  * @brief Unreferenced: H-blank BG2 affine zoom sequence in phases that also
  * spawns EventSceneEnding floating fragments.
  */
 void EventSceneEnding_UpdateUnusedZoom(struct EwramData_EntityData *entity)
 {
-    struct BgAffineDstData *out=(struct BgAffineDstData *)&gEwramData->hBlankEffect.hBlankBuffer[1-gEwramData->hBlankEffect.currentBuffer];
-    s32 dx=0;
+    struct BgAffineDstData *out = (struct BgAffineDstData *)&gEwramData->hBlankEffect.hBlankBuffer[1 - gEwramData->hBlankEffect.currentBuffer];
+    s32 dx = 0;
     s32 dy;
     s32 line;
     struct BgAffineSrcData src;
-    HBlankEffectSetup(0,160,16,REG_BG2PA);
-    switch(entity->ext.event30.phase)
+    HBlankEffectSetup(0, 160, 16, REG_BG2PA);
+    switch (entity->ext.event30.phase)
     {
-    case 0:
+    case EVENT_SCENE_UNUSED_ZOOM_INIT:
         entity->ext.event30.phase++;
-        entity->ext.event30.centerX=152;
-        entity->ext.event30.centerY=96;
-        entity->ext.event30.scale=208;
-        entity->ext.event30.scaleY=208;
-        entity->ext.event30.zoomTexX=0;
-        entity->ext.event30.zoomTexY=128;
+        entity->ext.event30.centerX = 152;
+        entity->ext.event30.centerY = 96;
+        entity->ext.event30.scale = 208;
+        entity->ext.event30.scaleY = 208;
+        entity->ext.event30.zoomTexX = 0;
+        entity->ext.event30.zoomTexY = 128;
         break;
-    case 1:
-        entity->timer=32;
+    case EVENT_SCENE_UNUSED_ZOOM_DELAY:
+        entity->timer = 32;
         entity->ext.event30.phase++;
-        entity->ext.event30.sweep=0;
+        entity->ext.event30.sweep = 0;
         break;
-    case 2:
-        for(line=0;line<160;line++)
+    case EVENT_SCENE_UNUSED_ZOOM_SHOW:
+        for (line = 0; line < 160; line++)
         {
-            src.texX=0x8000;
-            src.texY=0x8000;
-            src.scrX=entity->ext.event30.centerX;
-            src.scrY=entity->ext.event30.centerY-line;
-            src.sx=208;
-            src.sy=208;
-            src.alpha=0;
-            BgAffineSet(&src,out,1);
+            src.texX = 0x8000;
+            src.texY = 0x8000;
+            src.scrX = entity->ext.event30.centerX;
+            src.scrY = entity->ext.event30.centerY - line;
+            src.sx = 208;
+            src.sy = 208;
+            src.alpha = 0;
+            BgAffineSet(&src, out, 1);
             out++;
         }
-        if(--entity->timer==255)
-        {entity->ext.event30.sweep=0;entity->ext.event30.phase++;entity->timer=0;}
-        break;
-    case 3:
-        BgPalette_LoadRange(sEventSceneEndingTransformationPalette,0,1,0);
-        if((u8)(entity->timer%24)==0)
+        if (--entity->timer == 255)
         {
-            s32 x=(s16)((u16)(entity->ext.event30.centerX+24)-RandomNumberGenerator()%48-16);
-            u32 randY=RandomNumberGenerator();
-            s32 y=(u16)entity->ext.event30.centerY;
-            y=(s16)(y-(randY%128)+48);
-            EventSceneEnding_SpawnFloatingFragment(entity,x,y,0);
+            entity->ext.event30.sweep = 0;
+            entity->ext.event30.phase++;
+            entity->timer = 0;
         }
-        dx=2-(RandomNumberGenerator()&3);
-        dy=2-(RandomNumberGenerator()&3);
-        for(line=0;line<160;line++)
-        {
-            src.texX=0x8000;
-            src.texY=0x8000;
-            src.scrX=entity->ext.event30.centerX;
-            src.scrY=entity->ext.event30.centerY-line;
-            if(entity->timer&1){src.scrX+=dx;src.scrY+=dy;}
-            src.sx=208;
-            src.sy=208;
-            src.alpha=0;
-            BgAffineSet(&src,out,1);
-            out++;
-        }
-        if(++entity->timer==129)
-        {entity->ext.event30.sweep=0;entity->timer=0;entity->ext.event30.phase++;}
         break;
-    case 4:
-        for(line=0;line<160;line++)
+    case EVENT_SCENE_UNUSED_ZOOM_SHAKE:
+        BgPalette_LoadRange(sEventSceneEndingTransformationPalette, 0, 1, 0);
+        if ((u8)(entity->timer % 24) == 0)
         {
-            if(line<80)
+            s32 x = (s16)((u16)(entity->ext.event30.centerX + 24) - RandomNumberGenerator() % 48 - 16);
+            u32 randY = RandomNumberGenerator();
+            s32 y = (u16)entity->ext.event30.centerY;
+            y = (s16)(y - (randY % 128) + 48);
+            EventSceneEnding_SpawnFloatingFragment(entity, x, y, 0);
+        }
+        dx = 2 - (RandomNumberGenerator() & 3);
+        dy = 2 - (RandomNumberGenerator() & 3);
+        for (line = 0; line < 160; line++)
+        {
+            src.texX = 0x8000;
+            src.texY = 0x8000;
+            src.scrX = entity->ext.event30.centerX;
+            src.scrY = entity->ext.event30.centerY - line;
+            if (entity->timer & 1)
             {
-                src.texX=0;
-                src.texY=entity->ext.event30.zoomTexY<<8;
-                src.scrX=0;
-                src.scrY=entity->ext.event30.centerY-line;
-                dx=0;
-                if(line<entity->ext.event30.sweep)dx=entity->ext.event30.sweep-line;
-                src.sx=entity->ext.event30.scale-dx;
-                src.sy=entity->ext.event30.scaleY;
-                src.alpha=0;
+                src.scrX += dx;
+                src.scrY += dy;
+            }
+            src.sx = 208;
+            src.sy = 208;
+            src.alpha = 0;
+            BgAffineSet(&src, out, 1);
+            out++;
+        }
+        if (++entity->timer == 129)
+        {
+            entity->ext.event30.sweep = 0;
+            entity->timer = 0;
+            entity->ext.event30.phase++;
+        }
+        break;
+    case EVENT_SCENE_UNUSED_ZOOM_SPLIT:
+        for (line = 0; line < 160; line++)
+        {
+            if (line < 80)
+            {
+                src.texX = 0;
+                src.texY = entity->ext.event30.zoomTexY << 8;
+                src.scrX = 0;
+                src.scrY = entity->ext.event30.centerY - line;
+                dx = 0;
+                if (line < entity->ext.event30.sweep)
+                    dx = entity->ext.event30.sweep - line;
+                src.sx = entity->ext.event30.scale - dx;
+                src.sy = entity->ext.event30.scaleY;
+                src.alpha = 0;
             }
             else
             {
-                src.texX=0xA000;
-                src.texY=entity->ext.event30.zoomTexY<<8;
-                src.scrX=200;
-                src.scrY=entity->ext.event30.centerY-line;
-                dx=0;
-                if(160-line<entity->ext.event30.sweep){ s32 amount=entity->ext.event30.sweep-160; dx=amount+line; }
-                src.sx=entity->ext.event30.scale-dx;
-                src.sy=entity->ext.event30.scaleY;
-                src.alpha=0;
+                src.texX = 0xA000;
+                src.texY = entity->ext.event30.zoomTexY << 8;
+                src.scrX = 200;
+                src.scrY = entity->ext.event30.centerY - line;
+                dx = 0;
+                if (160 - line < entity->ext.event30.sweep)
+                {
+                    s32 amount = entity->ext.event30.sweep - 160;
+                    dx = amount + line;
+                }
+                src.sx = entity->ext.event30.scale - dx;
+                src.sy = entity->ext.event30.scaleY;
+                src.alpha = 0;
             }
-            BgAffineSet(&src,out,1);
+            BgAffineSet(&src, out, 1);
             out++;
         }
         entity->ext.event30.sweep++;
-        if((entity->timer%16)==0)entity->ext.event30.scaleY++;
+        if ((entity->timer % 16) == 0)
+            entity->ext.event30.scaleY++;
         entity->timer++;
         entity->ext.event30.timer++;
         break;
-    case 5:
-        BgPalette_LoadRange(sEventSceneEndingTransformationPalette,8,1,0);
-        for(line=0;line<160;line++)
+    case EVENT_SCENE_UNUSED_ZOOM_HOLD:
+        BgPalette_LoadRange(sEventSceneEndingTransformationPalette, 8, 1, 0);
+        for (line = 0; line < 160; line++)
         {
-            src.texX=0x8000;
-            src.texY=0x8000;
-            src.scrX=entity->ext.event30.centerX;
-            src.scrY=entity->ext.event30.centerY-line;
-            src.sx=entity->ext.event30.scale;
-            src.sy=entity->ext.event30.scaleY;
-            src.alpha=entity->ext.event30.angle<<8;
-            BgAffineSet(&src,out,1);
+            src.texX = 0x8000;
+            src.texY = 0x8000;
+            src.scrX = entity->ext.event30.centerX;
+            src.scrY = entity->ext.event30.centerY - line;
+            src.sx = entity->ext.event30.scale;
+            src.sy = entity->ext.event30.scaleY;
+            src.alpha = entity->ext.event30.angle << 8;
+            BgAffineSet(&src, out, 1);
             out++;
         }
-        if(entity->timer++>128)
-        {entity->ext.event30.sweep=0;entity->timer=0;entity->ext.event30.phase=8;}
+        if (entity->timer++ > 128)
+        {
+            entity->ext.event30.sweep = 0;
+            entity->timer = 0;
+            entity->ext.event30.phase = EVENT_SCENE_UNUSED_ZOOM_SQUEEZE;
+        }
         break;
-    case 8:
-        BgPalette_LoadRange(sEventSceneEndingTransformationPalette,9,1,0);
-        ObjPalette_LoadRange(sEventSceneEndingPalette,1,1,entity->basePalette);
-        for(line=0;line<160;line++)
+    case EVENT_SCENE_UNUSED_ZOOM_SQUEEZE:
+        BgPalette_LoadRange(sEventSceneEndingTransformationPalette, 9, 1, 0);
+        ObjPalette_LoadRange(sEventSceneEndingPalette, 1, 1, entity->basePalette);
+        for (line = 0; line < 160; line++)
         {
-            src.texX=0x8000;
-            src.texY=0x8000;
-            src.scrX=entity->ext.event30.centerX+dx;
-            src.scrY=entity->ext.event30.centerY-line;
-            src.sx=entity->ext.event30.scale;
-            src.sy=entity->ext.event30.scaleY;
-            src.alpha=entity->ext.event30.angle<<8;
-            BgAffineSet(&src,out,1);
+            src.texX = 0x8000;
+            src.texY = 0x8000;
+            src.scrX = entity->ext.event30.centerX + dx;
+            src.scrY = entity->ext.event30.centerY - line;
+            src.sx = entity->ext.event30.scale;
+            src.sy = entity->ext.event30.scaleY;
+            src.alpha = entity->ext.event30.angle << 8;
+            BgAffineSet(&src, out, 1);
             out++;
         }
-        if(entity->ext.event30.scaleY<=65534)entity->ext.event30.scaleY+=64;
+        if (entity->ext.event30.scaleY <= 65534)
+            entity->ext.event30.scaleY += 64;
         break;
     }
-    gEwramData->hBlankEffect.requestStart=1;
+    gEwramData->hBlankEffect.requestStart = 1;
 }
 
 /**
@@ -223,39 +256,39 @@ void EventSceneEnding_UpdateUnusedZoom(struct EwramData_EntityData *entity)
  */
 void Room_LoadEndingRoomBackground(void)
 {
-    struct RoomDefinition *room=&sEndingRoomDefinition;
-    struct GameState *world=&gEwramData->gameState;
+    struct RoomDefinition *room = &sEndingRoomDefinition;
+    struct GameState *world = &gEwramData->gameState;
     struct RoomBgLayerDefinition *layer;
     s32 index;
     u16 *bgControl;
-    gIwramData.dispCnt=room->displayControl;
+    gIwramData.dispCnt = room->displayControl;
     Room_LoadGraphics(room);
     Room_LoadPalettes(room);
-    layer=room->bgLayers;
-    bgControl=gDisplayRegisters.bgCnt;
-    for(index=1;index<4;index++)
+    layer = room->bgLayers;
+    bgControl = gDisplayRegisters.bgCnt;
+    for (index = 1; index < 4; index++)
     {
         struct RoomBgDimensions *metadata;
-        u16 x,y;
-        bgControl[index]=layer->control;
-        gEwramData->bgInfo[index].scrollMode=layer->scrollMode;
-        gEwramData->bgInfo[index].pixelWidth=layer->pixelWidth;
-        gEwramData->bgInfo[index].pixelHeight=layer->pixelHeight;
-        Obj_SetBgLayer(layer->layer,index);
-        metadata=layer->dimensions;
-        x=BgLayer_GetInitialScrollX(0,layer->scrollMode,metadata->widthCells,layer->pixelWidth);
-        y=BgLayer_GetInitialScrollY(0,layer->scrollMode,layer->dimensions->heightCells,layer->pixelHeight);
-        BgMap_Setup(index,(struct BgMapMetadata *)metadata,x,y);
+        u16 x, y;
+        bgControl[index] = layer->control;
+        gEwramData->bgInfo[index].scrollMode = layer->scrollMode;
+        gEwramData->bgInfo[index].pixelWidth = layer->pixelWidth;
+        gEwramData->bgInfo[index].pixelHeight = layer->pixelHeight;
+        Obj_SetBgLayer(layer->layer, index);
+        metadata = layer->dimensions;
+        x = BgLayer_GetInitialScrollX(0, layer->scrollMode, metadata->widthCells, layer->pixelWidth);
+        y = BgLayer_GetInitialScrollY(0, layer->scrollMode, layer->dimensions->heightCells, layer->pixelHeight);
+        BgMap_Setup(index, (struct BgMapMetadata *)metadata, x, y);
         layer++;
     }
-    Obj_SetBgLayer(0,0);
+    Obj_SetBgLayer(0, 0);
     Bg_SyncPriorities();
-    world->roomMapXPos=room->mapX;
-    world->roomMapYPos=room->mapY;
-    world->roomMapFlag=room->mapFlag;
-    gEwramData->collisionBlocksActive=room->collisionBlocksEnabled;
+    world->roomMapXPos = room->mapX;
+    world->roomMapYPos = room->mapY;
+    world->roomMapFlag = room->mapFlag;
+    gEwramData->collisionBlocksActive = room->collisionBlocksEnabled;
     Collision_ClearAllBlocks();
-    BgPalette_LoadRange(sTextBgPalette,0,1,14);
+    BgPalette_LoadRange(sTextBgPalette, 0, 1, 14);
     Text_SetTileBuffer((void *)(VRAM_BASE + 0x4000));
     Text_SetForegroundColor(8);
     Text_SetBackgroundColor(0);
@@ -366,7 +399,7 @@ void EventSceneEnding_UploadFrame(void)
     s32 index = (gEwramData->gameModeCounter >> 1) % frames->count;
     const struct ParticleFrame *frame = &frames->frames[index];
     BgPalette_LoadRange(frame->data, frame->size,
-                1, frames->destination);
+        1, frames->destination);
 }
 
 /**
@@ -405,7 +438,7 @@ void EventSceneEndingEffect_UpdateSpinning(struct EwramData_EntityData *entity)
     entity->velY.whole += entity->accelY.whole;
     EVENT30_EFFECT_ANGLE(entity) += entity->ext.event30Effect.spin;
     ObjAffine_Set(EVENT30_EFFECT_ANGLE(entity), entity->ext.event30Effect.scale,
-                entity->ext.event30Effect.scale, 0, 0, entity->affineIndex);
+        entity->ext.event30Effect.scale, 0, 0, entity->affineIndex);
     if (!Entity_IsInActiveArea(entity))
     {
         ObjAffine_Free(entity->affineIndex);
@@ -424,7 +457,7 @@ void EventSceneEndingEffect_UpdateSpinningKeepSlot(struct EwramData_EntityData *
     entity->velY.whole += entity->accelY.whole;
     EVENT30_EFFECT_ANGLE(entity) += entity->ext.event30Effect.spin;
     ObjAffine_Set(EVENT30_EFFECT_ANGLE(entity), entity->ext.event30Effect.scale,
-                entity->ext.event30Effect.scale, 0, 0, entity->affineIndex);
+        entity->ext.event30Effect.scale, 0, 0, entity->affineIndex);
     if (!Entity_IsInActiveArea(entity))
         entity->deleteRequested = 1;
 }
@@ -462,6 +495,27 @@ void EventSceneMeetHammer_Init(struct EwramData_EntityData *entity)
     }
 }
 
+/* Steps of EventSceneMeetHammer_Update. */
+enum {
+    EVENT_SCENE_MEET_HAMMER_APPROACH = 0,
+    EVENT_SCENE_MEET_HAMMER_LEAVE = 1,
+};
+
+/* Steps of EventSceneMeetHammer_Update. */
+enum {
+    EVENT_SCENE_HAMMER_APPROACH_START = 0,
+    EVENT_SCENE_HAMMER_APPROACH_DELAY = 1,
+    EVENT_SCENE_HAMMER_APPROACH_WALK_PLAYER = 2,
+    EVENT_SCENE_HAMMER_APPROACH_DONE = 3,
+};
+
+/* Steps of EventSceneMeetHammer_Update. */
+enum {
+    EVENT_SCENE_HAMMER_LEAVE_START = 0,
+    EVENT_SCENE_HAMMER_LEAVE_WALK = 1,
+    EVENT_SCENE_HAMMER_LEAVE_DONE = 2,
+};
+
 /**
  * @brief Event 0x28: pause, move the player to x=160, then send this actor off
  * the right edge. Return simulated input while moving the player.
@@ -474,86 +528,86 @@ s32 EventSceneMeetHammer_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case EVENT_SCENE_START:
-            Music_SetCurrent(MUS_HAMMER_COMPANY);
-            TextWindow_Begin(0x28);
-            ewram->gameState.textWindowPause = 1;
-            entity->state++;
-            /* fall through */
-        case EVENT_SCENE_TALK:
-            if (TextWindow_Update())
-                entity->state = EVENT_SCENE_END;
-            switch (entity->subState)
+    case EVENT_SCENE_START:
+        Music_SetCurrent(MUS_HAMMER_COMPANY);
+        TextWindow_Begin(0x28);
+        ewram->gameState.textWindowPause = 1;
+        entity->state++;
+        /* fall through */
+    case EVENT_SCENE_TALK:
+        if (TextWindow_Update())
+            entity->state = EVENT_SCENE_END;
+        switch (entity->subState)
+        {
+        case EVENT_SCENE_MEET_HAMMER_APPROACH:
+            switch (entity->stage)
             {
-                case 0:
-                    switch (entity->stage)
-                    {
-                        case 0:
-                            event->textWindowPause = 1;
-                            entity->stage++;
-                            entity->timer = 0x30;
-                            /* fall through */
-                        case 1:
-                            if (--entity->timer == 0xFF)
-                                entity->stage++;
-                            break;
-                        case 2:
-                        {
-                            struct EwramData_EntityData *player = gEwramData->playerState.player;
-                            if ((s16)player->posX.part16.integer <= 160)
-                            {
-                                player->posX.part16.integer = 160;
-                                entity->stage++;
-                            }
-                            else
-                                input |= 0x20;
-                            break;
-                        }
-                        case 3:
-                            event->textWindowPause = 0;
-                            break;
-                    }
-                    break;
-                case 1:
-                    switch (entity->stage)
-                    {
-                        case 0:
-                            event->textWindowPause = 1;
-                            entity->velX.whole = Q16(0.5);
-                            entity->flipX = gEwramData->playerState.player->flipX;
-                            if (entity->animScriptIndex != 0)
-                                Anim_StartIndexed(entity, 0, 0, 1);
-                            entity->stage++;
-                            /* fall through */
-                        case 1:
-                            if ((s16)entity->posX.part16.integer > 255)
-                            {
-                                Sound_Play(MUSIC_PLAYER_MUTE(0));
-                                event->textWindowPause = 0;
-                                entity->stage++;
-                            }
-                            else
-                            {
-                                struct EwramData_EntityData *player;
-                                entity->posX.whole += entity->velX.whole;
-                                player = gEwramData->playerState.player;
-                                if (entity->posX.whole > player->posX.whole)
-                                    player->flipX = 0;
-                                else
-                                    player->flipX = 1;
-                            }
-                            break;
-                        case 2:
-                            break;
-                    }
-                    break;
+            case EVENT_SCENE_HAMMER_APPROACH_START:
+                event->textWindowPause = 1;
+                entity->stage++;
+                entity->timer = 0x30;
+                /* fall through */
+            case EVENT_SCENE_HAMMER_APPROACH_DELAY:
+                if (--entity->timer == 0xFF)
+                    entity->stage++;
+                break;
+            case EVENT_SCENE_HAMMER_APPROACH_WALK_PLAYER:
+            {
+                struct EwramData_EntityData *player = gEwramData->playerState.player;
+                if ((s16)player->posX.part16.integer <= 160)
+                {
+                    player->posX.part16.integer = 160;
+                    entity->stage++;
+                }
+                else
+                    input |= 0x20;
+                break;
+            }
+            case EVENT_SCENE_HAMMER_APPROACH_DONE:
+                event->textWindowPause = 0;
+                break;
             }
             break;
-        case EVENT_SCENE_END:
-            Music_UpdateRoom(event);
-            GameFlag_Set(FLAG_MET_HAMMER);
-            Interaction_End(entity, 1);
+        case EVENT_SCENE_MEET_HAMMER_LEAVE:
+            switch (entity->stage)
+            {
+            case EVENT_SCENE_HAMMER_LEAVE_START:
+                event->textWindowPause = 1;
+                entity->velX.whole = Q16(0.5);
+                entity->flipX = gEwramData->playerState.player->flipX;
+                if (entity->animScriptIndex != 0)
+                    Anim_StartIndexed(entity, 0, 0, 1);
+                entity->stage++;
+                /* fall through */
+            case EVENT_SCENE_HAMMER_LEAVE_WALK:
+                if ((s16)entity->posX.part16.integer > 255)
+                {
+                    Sound_Play(MUSIC_PLAYER_MUTE(0));
+                    event->textWindowPause = 0;
+                    entity->stage++;
+                }
+                else
+                {
+                    struct EwramData_EntityData *player;
+                    entity->posX.whole += entity->velX.whole;
+                    player = gEwramData->playerState.player;
+                    if (entity->posX.whole > player->posX.whole)
+                        player->flipX = 0;
+                    else
+                        player->flipX = 1;
+                }
+                break;
+            case EVENT_SCENE_HAMMER_LEAVE_DONE:
+                break;
+            }
             break;
+        }
+        break;
+    case EVENT_SCENE_END:
+        Music_UpdateRoom(event);
+        GameFlag_Set(FLAG_MET_HAMMER);
+        Interaction_End(entity, 1);
+        break;
     }
     if (entity->state != EVENT_SCENE_END)
         Anim_Update(entity);
@@ -629,97 +683,97 @@ s32 EventSceneHammerTalk_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case HAMMER_TALK_STATE_START:
-            ewram->gameState.stateFlags &= ~STATE_HUD_MESSAGES_BLOCKED;
+    case HAMMER_TALK_STATE_START:
+        ewram->gameState.stateFlags &= ~STATE_HUD_MESSAGES_BLOCKED;
+        entity->state++;
+        entity->stage = 0;
+        entity->subState = 0;
+        /* fall through */
+    case HAMMER_TALK_STATE_WAIT_FOR_PLAYER:
+        if (Entity_IsInRect(gEwramData->playerState.player,
+                (s16)(entity->posX.part16.integer - 32),
+                (s16)(entity->posY.part16.integer - 32), 64, 64)
+            && (input & (KEY_UP | KEY_B)) && gEwramData->gameState.timeStopTimer == 0)
+        {
+            s32 facing;
+            struct PlayerState *actors = &gEwramData->playerState;
+            actors->player->velX.whole = 0;
+            actors->player->accelX.whole = 0;
+            if (actors->player->velY.whole < 0)
+                actors->player->velY.whole = 0;
+            entity->ext.event26.textId = 0x2D;
+            if (GameFlag_IsSomaAwakened())
+            {
+                if (!GameFlag_GetMask(FLAG_HAMMER_TALK_AWAKENED))
+                {
+                    entity->ext.event26.textId = 0x2C;
+                    GameFlag_Set(FLAG_HAMMER_TALK_AWAKENED);
+                }
+            }
+            else if (GameFlag_GetMask(FLAG_YOKO_RESCUED))
+            {
+                if (!GameFlag_GetMask(FLAG_HAMMER_TALK_RESCUE))
+                {
+                    entity->ext.event26.textId = 0x2B;
+                    GameFlag_Set(FLAG_HAMMER_TALK_RESCUE);
+                }
+            }
+            else if (GameFlag_GetMask(FLAG_YOKO_PLANS_TRAP))
+            {
+                if (!GameFlag_GetMask(FLAG_HAMMER_TALK_TRAP))
+                {
+                    entity->ext.event26.textId = 0x2A;
+                    GameFlag_Set(FLAG_HAMMER_TALK_TRAP);
+                }
+            }
+            else if (GameFlag_GetMask(FLAG_MET_HAMMER))
+            {
+                if (!GameFlag_GetMask(FLAG_HAMMER_TALK_MET))
+                {
+                    entity->ext.event26.textId = 0x29;
+                    GameFlag_Set(FLAG_HAMMER_TALK_MET);
+                }
+            }
+            gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
+            TextWindow_Begin(entity->ext.event26.textId);
+            facing = 0;
+            if (entity->posX.whole < gEwramData->playerState.player->posX.whole)
+                facing = 1;
+            entity->flipX = facing;
             entity->state++;
             entity->stage = 0;
             entity->subState = 0;
-            /* fall through */
-        case HAMMER_TALK_STATE_WAIT_FOR_PLAYER:
-            if (Entity_IsInRect(gEwramData->playerState.player,
-                            (s16)(entity->posX.part16.integer - 32),
-                            (s16)(entity->posY.part16.integer - 32), 64, 64)
-                && (input & (KEY_UP | KEY_B)) && gEwramData->gameState.timeStopTimer == 0)
-            {
-                s32 facing;
-                struct PlayerState *actors = &gEwramData->playerState;
-                actors->player->velX.whole = 0;
-                actors->player->accelX.whole = 0;
-                if (actors->player->velY.whole < 0)
-                    actors->player->velY.whole = 0;
-                entity->ext.event26.textId = 0x2D;
-                if (GameFlag_IsSomaAwakened())
-                {
-                    if (!GameFlag_GetMask(FLAG_HAMMER_TALK_AWAKENED))
-                    {
-                        entity->ext.event26.textId = 0x2C;
-                        GameFlag_Set(FLAG_HAMMER_TALK_AWAKENED);
-                    }
-                }
-                else if (GameFlag_GetMask(FLAG_YOKO_RESCUED))
-                {
-                    if (!GameFlag_GetMask(FLAG_HAMMER_TALK_RESCUE))
-                    {
-                        entity->ext.event26.textId = 0x2B;
-                        GameFlag_Set(FLAG_HAMMER_TALK_RESCUE);
-                    }
-                }
-                else if (GameFlag_GetMask(FLAG_YOKO_PLANS_TRAP))
-                {
-                    if (!GameFlag_GetMask(FLAG_HAMMER_TALK_TRAP))
-                    {
-                        entity->ext.event26.textId = 0x2A;
-                        GameFlag_Set(FLAG_HAMMER_TALK_TRAP);
-                    }
-                }
-                else if (GameFlag_GetMask(FLAG_MET_HAMMER))
-                {
-                    if (!GameFlag_GetMask(FLAG_HAMMER_TALK_MET))
-                    {
-                        entity->ext.event26.textId = 0x29;
-                        GameFlag_Set(FLAG_HAMMER_TALK_MET);
-                    }
-                }
-                gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
-                TextWindow_Begin(entity->ext.event26.textId);
-                facing = 0;
-                if (entity->posX.whole < gEwramData->playerState.player->posX.whole)
-                    facing = 1;
-                entity->flipX = facing;
-                entity->state++;
-                entity->stage = 0;
-                entity->subState = 0;
-                Sound_StopTracked(0x26);
-                Music_SetCurrent(MUS_HAMMER_COMPANY_2);
-                if (entity->animScriptIndex == 2)
-                    Anim_StartIndexed(entity, 3, 0, 1);
-            }
-            break;
-        case HAMMER_TALK_STATE_TALK:
-            if (TextWindow_Update())
-            {
-                if (entity->animScriptIndex == 3)
-                    Anim_StartIndexed(entity, 2, 0, 1);
-                TextWindow_Close();
-                entity->state = HAMMER_TALK_STATE_RETURN_FROM_SHOP;
-                Shop_Open();
-            }
-            break;
-        case HAMMER_TALK_STATE_RETURN_FROM_SHOP:
-        {
-            u16 *song;
-            struct EwramData *data;
-            Interaction_End(entity, 0);
-            Sound_Play(MUSIC_PLAYER_MUTE(1));
-            data = gEwramData;
-            song = &data->musicOverrideSong;
-            *song = 0x26;
-            data->gameState.currentSong = 0;
-            PlaySong(0x26);
-            entity->ext.event26.textId = 0x2D;
-            entity->state = HAMMER_TALK_STATE_WAIT_FOR_PLAYER;
-            break;
+            Sound_StopTracked(0x26);
+            Music_SetCurrent(MUS_HAMMER_COMPANY_2);
+            if (entity->animScriptIndex == 2)
+                Anim_StartIndexed(entity, 3, 0, 1);
         }
+        break;
+    case HAMMER_TALK_STATE_TALK:
+        if (TextWindow_Update())
+        {
+            if (entity->animScriptIndex == 3)
+                Anim_StartIndexed(entity, 2, 0, 1);
+            TextWindow_Close();
+            entity->state = HAMMER_TALK_STATE_RETURN_FROM_SHOP;
+            Shop_Open();
+        }
+        break;
+    case HAMMER_TALK_STATE_RETURN_FROM_SHOP:
+    {
+        u16 *song;
+        struct EwramData *data;
+        Interaction_End(entity, 0);
+        Sound_Play(MUSIC_PLAYER_MUTE(1));
+        data = gEwramData;
+        song = &data->musicOverrideSong;
+        *song = 0x26;
+        data->gameState.currentSong = 0;
+        PlaySong(0x26);
+        entity->ext.event26.textId = 0x2D;
+        entity->state = HAMMER_TALK_STATE_WAIT_FOR_PLAYER;
+        break;
+    }
     }
     Anim_Update(entity);
     return result;
@@ -735,8 +789,7 @@ s32 Player_IsInteractionBlocked(void)
         if (speed < 0)
             speed = -speed;
         if (speed <= 0x8000)
-            return player->ext.player.actionFlags & (PLAYER_ACTION_HEAVY_LANDING | PLAYER_ACTION_BACKDASHING
-                | PLAYER_ACTION_CEILING_ABOVE);
+            return player->ext.player.actionFlags & (PLAYER_ACTION_HEAVY_LANDING | PLAYER_ACTION_BACKDASHING | PLAYER_ACTION_CEILING_ABOVE);
     }
     return 1;
 }
@@ -786,7 +839,7 @@ s32 EventSceneMinaTalk_Update(struct EwramData_EntityData *entity)
         entity->subState = result;
     case MINA_TALK_STATE_WAIT_FOR_PLAYER:
         if (Entity_IsInRect(gEwramData->playerState.player, (s16)(entity->posX.part16.integer - 0x10),
-                         (s16)(entity->posY.part16.integer - 0x20), 0x30, 0x40)
+                (s16)(entity->posY.part16.integer - 0x20), 0x30, 0x40)
             && (input & (KEY_UP | KEY_B)) && gEwramData->gameState.timeStopTimer == 0)
         {
             s32 facing;
@@ -1145,41 +1198,41 @@ s32 EventSceneUnconsciousYoko_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case UNCONSCIOUS_YOKO_STATE_START:
-            ewram->gameState.stateFlags &= ~STATE_HUD_MESSAGES_BLOCKED;
+    case UNCONSCIOUS_YOKO_STATE_START:
+        ewram->gameState.stateFlags &= ~STATE_HUD_MESSAGES_BLOCKED;
+        entity->state++;
+        entity->stage = 0;
+        entity->subState = 0;
+        /* fall through */
+    case UNCONSCIOUS_YOKO_STATE_WAIT_FOR_PLAYER:
+        if (Entity_IsInRect(gEwramData->playerState.player,
+                (s16)(entity->posX.part16.integer - 24),
+                (s16)(entity->posY.part16.integer - 32), 36, 64)
+            && (input & (KEY_UP | KEY_B)) && gEwramData->gameState.timeStopTimer == 0)
+        {
+            struct PlayerState *actors = &gEwramData->playerState;
+            actors->player->velX.whole = 0;
+            actors->player->accelX.whole = 0;
+            if (actors->player->velY.whole < 0)
+                actors->player->velY.whole = 0;
+            EventSceneUnconsciousYoko_PickScript(entity);
+            gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
+            TextWindow_Begin(entity->ext.event28.textId);
             entity->state++;
             entity->stage = 0;
             entity->subState = 0;
-            /* fall through */
-        case UNCONSCIOUS_YOKO_STATE_WAIT_FOR_PLAYER:
-            if (Entity_IsInRect(gEwramData->playerState.player,
-                            (s16)(entity->posX.part16.integer - 24),
-                            (s16)(entity->posY.part16.integer - 32), 36, 64)
-                && (input & (KEY_UP | KEY_B)) && gEwramData->gameState.timeStopTimer == 0)
-            {
-                struct PlayerState *actors = &gEwramData->playerState;
-                actors->player->velX.whole = 0;
-                actors->player->accelX.whole = 0;
-                if (actors->player->velY.whole < 0)
-                    actors->player->velY.whole = 0;
-                EventSceneUnconsciousYoko_PickScript(entity);
-                gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
-                TextWindow_Begin(entity->ext.event28.textId);
-                entity->state++;
-                entity->stage = 0;
-                entity->subState = 0;
-            }
-            break;
-        case UNCONSCIOUS_YOKO_STATE_TALK:
-            if (TextWindow_Update())
-            {
-                GameFlag_Set(FLAG_UNCONSCIOUS_YOKO);
-                Interaction_End(entity, 0);
-                entity->state = UNCONSCIOUS_YOKO_STATE_START;
-                entity->stage = 0;
-                entity->subState = 0;
-            }
-            break;
+        }
+        break;
+    case UNCONSCIOUS_YOKO_STATE_TALK:
+        if (TextWindow_Update())
+        {
+            GameFlag_Set(FLAG_UNCONSCIOUS_YOKO);
+            Interaction_End(entity, 0);
+            entity->state = UNCONSCIOUS_YOKO_STATE_START;
+            entity->stage = 0;
+            entity->subState = 0;
+        }
+        break;
     }
     return result;
 }

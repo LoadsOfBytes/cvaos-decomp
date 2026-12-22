@@ -173,11 +173,19 @@ void EnemyWingedSkeletonUpdate(struct EwramData_EntityData *entity)
 
 void EnemyWingedSkeletonCreate(struct EwramData_EntityData *entity)
 {
-    if (!WingedSkeleton_LoadGraphics(entity)) { EntityDelete(entity); return; }
+    if (!WingedSkeleton_LoadGraphics(entity))
+    {
+        EntityDelete(entity);
+        return;
+    }
     Anim_StartIndexed(entity, 2, 0, 1);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
-    if (gEwramData->gameState.bestiaryPreview) { entity->state = WINGED_SKELETON_STATE_ANIM_ONLY; return; }
+    if (gEwramData->gameState.bestiaryPreview)
+    {
+        entity->state = WINGED_SKELETON_STATE_ANIM_ONLY;
+        return;
+    }
     entity->spriteLayer = 3;
     Hit_Enable(entity, 8, WingedSkeleton_DamagePlayerOnContact, WingedSkeleton_OnHit);
     Entity_UpdateBoxes(entity);
@@ -192,120 +200,131 @@ void EnemyWingedSkeletonCreate(struct EwramData_EntityData *entity)
     {
         entity->state = WINGED_SKELETON_STATE_FLY;
         entity->flipX = Entity_IsTargetRight(entity);
-        if (entity->flipX) entity->velX.whole = (RandomNumberGenerator() & 0x3FFF) + 0xC000;
-        else entity->velX.whole = -0xC000 - (RandomNumberGenerator() & 0x3FFF);
+        if (entity->flipX)
+            entity->velX.whole = (RandomNumberGenerator() & 0x3FFF) + 0xC000;
+        else
+            entity->velX.whole = -0xC000 - (RandomNumberGenerator() & 0x3FFF);
     }
 }
 
 /* Patrolling enemy (Entity_GetTargetDistanceX/BDEC distance checks, Tile_Classify probe); per-copy pinned bg->xPos reads keep the three tracking copies distinct. */
 
-#define ANIMATE()                                                                 \
-    if (entity->animScriptIndex == 2)                                                     \
-    {                                                                             \
-        if (entity->animStep == 0 && entity->animTimer == 0 && RandomNumberGenerator() % 3 == 0)              \
-        {                                                                         \
-            Anim_StartIndexed(entity, 0, 0, 0);                                        \
-            entity->animDone = 0;                                                \
-        }                                                                         \
-    }                                                                             \
-    else if (entity->animScriptIndex == 0 && entity->animDone)                           \
+#define ANIMATE() \
+    if (entity->animScriptIndex == 2) \
+    { \
+        if (entity->animStep == 0 && entity->animTimer == 0 && RandomNumberGenerator() % 3 == 0) \
+        { \
+            Anim_StartIndexed(entity, 0, 0, 0); \
+            entity->animDone = 0; \
+        } \
+    } \
+    else if (entity->animScriptIndex == 0 && entity->animDone) \
         Anim_StartIndexed(entity, 2, 0, 1);
 
-#define TRACK0()                                                                   \
-    {                                                                             \
-        s32 a, b, t;                                                               \
-        if (Abs((s16)Entity_GetTargetDistanceYWide(entity)) <= 0x10)                                     \
-            break;                                                                \
-        a = Entity_GetTargetDistanceXWide(entity);                                                 \
-        b = Entity_GetTargetDistanceYWide(entity);                                                 \
-        t = Abs((s16)a) + 8; if (Abs(t - Abs((s16)b)) > 0x1F)                                    \
-            break;                                                                \
-        if (entity->flipX)                                                        \
-        {                                                                         \
-            if ((s16)Entity_GetTargetDistanceXWide(entity) >= 0)                                        \
-                break;                                                            \
-            if (Tile_Classify(bg->xPos.part16.integer + entity->posX.part16.integer + 0x15, bg->yPos.part16.integer + entity->posY.part16.integer - 9) != 2) entity->ext.wingedSkeleton.blocked = 1; \
-        }                                                                         \
-        else                                                                      \
-        {                                                                         \
-            if ((s16)Entity_GetTargetDistanceXWide(entity) <= 0)                                        \
-                break;                                                            \
-            if (Tile_Classify(bg->xPos.part16.integer + entity->posX.part16.integer - 0x15, bg->yPos.part16.integer + entity->posY.part16.integer - 9) != 2) entity->ext.wingedSkeleton.blocked = 1; \
-        }                                                                         \
+#define TRACK0() \
+    { \
+        s32 a, b, t; \
+        if (Abs((s16)Entity_GetTargetDistanceYWide(entity)) <= 0x10) \
+            break; \
+        a = Entity_GetTargetDistanceXWide(entity); \
+        b = Entity_GetTargetDistanceYWide(entity); \
+        t = Abs((s16)a) + 8; \
+        if (Abs(t - Abs((s16)b)) > 0x1F) \
+            break; \
+        if (entity->flipX) \
+        { \
+            if ((s16)Entity_GetTargetDistanceXWide(entity) >= 0) \
+                break; \
+            if (Tile_Classify(bg->xPos.part16.integer + entity->posX.part16.integer + 0x15, bg->yPos.part16.integer + entity->posY.part16.integer - 9) != 2) \
+                entity->ext.wingedSkeleton.blocked = 1; \
+        } \
+        else \
+        { \
+            if ((s16)Entity_GetTargetDistanceXWide(entity) <= 0) \
+                break; \
+            if (Tile_Classify(bg->xPos.part16.integer + entity->posX.part16.integer - 0x15, bg->yPos.part16.integer + entity->posY.part16.integer - 9) != 2) \
+                entity->ext.wingedSkeleton.blocked = 1; \
+        } \
     }
 
-#define TRACK1()                                                                   \
-    {                                                                             \
-        s32 a, b, t;                                                               \
-        if (Abs((s16)Entity_GetTargetDistanceYWide(entity)) <= 0x10)                                     \
-            break;                                                                \
-        a = Entity_GetTargetDistanceXWide(entity);                                                 \
-        b = Entity_GetTargetDistanceYWide(entity);                                                 \
-        t = Abs((s16)a) + 8; if (Abs(t - Abs((s16)b)) > 0x1F)                                    \
-            break;                                                                \
-        if (entity->flipX)                                                        \
-        {                                                                         \
-            if ((s16)Entity_GetTargetDistanceXWide(entity) >= 0)                                        \
-                break;                                                            \
-            if (Tile_Classify(bg->xPos.part16.integer + entity->posX.part16.integer + 0x15, bg->yPos.part16.integer + entity->posY.part16.integer - 9) != 2) entity->ext.wingedSkeleton.blocked = 1; \
-        }                                                                         \
-        else                                                                      \
-        {                                                                         \
-            if ((s16)Entity_GetTargetDistanceXWide(entity) <= 0)                                        \
-                break;                                                            \
-            if (Tile_Classify(bg->xPos.part16.integer + entity->posX.part16.integer - 0x15, bg->yPos.part16.integer + entity->posY.part16.integer - 9) != 2) entity->ext.wingedSkeleton.blocked = 1; \
-        }                                                                         \
+#define TRACK1() \
+    { \
+        s32 a, b, t; \
+        if (Abs((s16)Entity_GetTargetDistanceYWide(entity)) <= 0x10) \
+            break; \
+        a = Entity_GetTargetDistanceXWide(entity); \
+        b = Entity_GetTargetDistanceYWide(entity); \
+        t = Abs((s16)a) + 8; \
+        if (Abs(t - Abs((s16)b)) > 0x1F) \
+            break; \
+        if (entity->flipX) \
+        { \
+            if ((s16)Entity_GetTargetDistanceXWide(entity) >= 0) \
+                break; \
+            if (Tile_Classify(bg->xPos.part16.integer + entity->posX.part16.integer + 0x15, bg->yPos.part16.integer + entity->posY.part16.integer - 9) != 2) \
+                entity->ext.wingedSkeleton.blocked = 1; \
+        } \
+        else \
+        { \
+            if ((s16)Entity_GetTargetDistanceXWide(entity) <= 0) \
+                break; \
+            if (Tile_Classify(bg->xPos.part16.integer + entity->posX.part16.integer - 0x15, bg->yPos.part16.integer + entity->posY.part16.integer - 9) != 2) \
+                entity->ext.wingedSkeleton.blocked = 1; \
+        } \
     }
 
-#define TRACK2()                                                                   \
-    {                                                                             \
-        s32 a, b, t;                                                               \
-        if (Abs((s16)Entity_GetTargetDistanceYWide(entity)) <= 0x10)                                     \
-            break;                                                                \
-        a = Entity_GetTargetDistanceXWide(entity);                                                 \
-        b = Entity_GetTargetDistanceYWide(entity);                                                 \
-        t = Abs((s16)a) + 8; if (Abs(t - Abs((s16)b)) > 0x1F)                                    \
-            break;                                                                \
-        if (entity->flipX)                                                        \
-        {                                                                         \
-            if ((s16)Entity_GetTargetDistanceXWide(entity) >= 0)                                        \
-                break;                                                            \
-            if (Tile_Classify(bg->xPos.part16.integer + entity->posX.part16.integer + 0x15, bg->yPos.part16.integer + entity->posY.part16.integer - 9) != 2) entity->ext.wingedSkeleton.blocked = 1; \
-        }                                                                         \
-        else                                                                      \
-        {                                                                         \
-            if ((s16)Entity_GetTargetDistanceXWide(entity) <= 0)                                        \
-                break;                                                            \
-            if (Tile_Classify(bg->xPos.part16.integer + entity->posX.part16.integer - 0x15, bg->yPos.part16.integer + entity->posY.part16.integer - 9) != 2) entity->ext.wingedSkeleton.blocked = 1; \
-        }                                                                         \
+#define TRACK2() \
+    { \
+        s32 a, b, t; \
+        if (Abs((s16)Entity_GetTargetDistanceYWide(entity)) <= 0x10) \
+            break; \
+        a = Entity_GetTargetDistanceXWide(entity); \
+        b = Entity_GetTargetDistanceYWide(entity); \
+        t = Abs((s16)a) + 8; \
+        if (Abs(t - Abs((s16)b)) > 0x1F) \
+            break; \
+        if (entity->flipX) \
+        { \
+            if ((s16)Entity_GetTargetDistanceXWide(entity) >= 0) \
+                break; \
+            if (Tile_Classify(bg->xPos.part16.integer + entity->posX.part16.integer + 0x15, bg->yPos.part16.integer + entity->posY.part16.integer - 9) != 2) \
+                entity->ext.wingedSkeleton.blocked = 1; \
+        } \
+        else \
+        { \
+            if ((s16)Entity_GetTargetDistanceXWide(entity) <= 0) \
+                break; \
+            if (Tile_Classify(bg->xPos.part16.integer + entity->posX.part16.integer - 0x15, bg->yPos.part16.integer + entity->posY.part16.integer - 9) != 2) \
+                entity->ext.wingedSkeleton.blocked = 1; \
+        } \
     }
 
-#define TURN(next)                                                                \
-    {                                                                             \
-        u8 f;                                                                     \
-        if (entity->animStep != 0 || entity->animTimer != 0)                      \
-            break;                                                                \
-        f = *(ENTITY_RENDER_FLAGS_ADDRESS(entity)) & ENTITY_RENDER_FLIP_X;                                     \
-        if (f)                                                                    \
-        {                                                                         \
-            if ((s16)Entity_GetTargetDistanceXWide(entity) < 0)                                         \
-            {                                                                     \
-                entity->state = 1;                                              \
-                entity->subState = next;                                           \
-                break;                                                            \
-            }                                                                     \
-            entity->ext.wingedSkeleton.blocked = 0;                                \
-        }                                                                         \
-        else                                                                      \
-        {                                                                         \
-            if ((s16)Entity_GetTargetDistanceXWide(entity) > 0)                                         \
-            {                                                                     \
-                entity->state = 1;                                              \
-                entity->subState = next;                                           \
-                break;                                                            \
-            }                                                                     \
-            entity->ext.wingedSkeleton.blocked = 0;                                \
-        }                                                                         \
+#define TURN(next) \
+    { \
+        u8 f; \
+        if (entity->animStep != 0 || entity->animTimer != 0) \
+            break; \
+        f = *(ENTITY_RENDER_FLAGS_ADDRESS(entity)) & ENTITY_RENDER_FLIP_X; \
+        if (f) \
+        { \
+            if ((s16)Entity_GetTargetDistanceXWide(entity) < 0) \
+            { \
+                entity->state = WINGED_SKELETON_STATE_ATTACK; \
+                entity->subState = next; \
+                break; \
+            } \
+            entity->ext.wingedSkeleton.blocked = 0; \
+        } \
+        else \
+        { \
+            if ((s16)Entity_GetTargetDistanceXWide(entity) > 0) \
+            { \
+                entity->state = WINGED_SKELETON_STATE_ATTACK; \
+                entity->subState = next; \
+                break; \
+            } \
+            entity->ext.wingedSkeleton.blocked = 0; \
+        } \
     }
 
 /**

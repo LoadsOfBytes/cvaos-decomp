@@ -1,0 +1,34 @@
+#ifndef CONSTANTS_GAME_SUB_MODES_H
+#define CONSTANTS_GAME_SUB_MODES_H
+
+/* GameState.subMode: what the in-game mode is running (GameModeInGameUpdate). */
+enum {
+    SUB_MODE_START = 0,
+    SUB_MODE_PLAY = 1,
+    SUB_MODE_DEATH = 2,
+    SUB_MODE_ROOM_TRANSITION = 3,
+    SUB_MODE_MAP_SCREEN = 4,
+    SUB_MODE_ROOM_FADE_TRANSITION = 5,
+    SUB_MODE_PAUSE_MENU = 6,
+    SUB_MODE_WARP_MENU = 7,
+    SUB_MODE_ROOM_JUMP = 8,
+    SUB_MODE_SHOP = 9,
+    SUB_MODE_CREDITS = 10,
+    SUB_MODE_LINK_START = 11,
+    SUB_MODE_LINK_SYNC = 12,
+    SUB_MODE_LINK_DELAY = 13,
+    SUB_MODE_LINK_PLAY = 14,
+};
+
+/* GameState.textWindowState: conversation window (TextWindow_Update). */
+enum {
+    TEXT_WINDOW_STATE_PRINT = 0,
+    TEXT_WINDOW_STATE_WAIT_KEY = 1,
+    TEXT_WINDOW_STATE_OPEN = 2,
+    TEXT_WINDOW_STATE_SHRINK = 3,
+    TEXT_WINDOW_STATE_DELAY = 4,
+    TEXT_WINDOW_STATE_HIDE = 5,
+    TEXT_WINDOW_STATE_CLOSE = 6,
+};
+
+#endif // CONSTANTS_GAME_SUB_MODES_H

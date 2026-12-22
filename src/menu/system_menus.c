@@ -255,6 +255,13 @@ void SaveMenu_Open(struct EwramData_EntityData *page)
     }
 }
 
+/* Steps of SAVE_MENU_STATE_FADE_OUT (page->subState). */
+enum {
+    SAVE_MENU_FADE_OUT_START = 0,
+    SAVE_MENU_FADE_OUT_RUN = 1,
+    SAVE_MENU_FADE_OUT_RESET = 2,
+};
+
 /**
  * @brief 4BE0C | Menu save page update: A saves to the current slot
  * (messages 0x366 / 0x36B / 0x386), left/right toggles the yes/no cursor,
@@ -316,14 +323,14 @@ s32 SaveMenu_Update(struct EwramData_EntityData *page)
         }
         break;
     case SAVE_MENU_STATE_FADE_OUT:
-        if (page->subState == 0)
+        if (page->subState == SAVE_MENU_FADE_OUT_START)
         {
             PlaySong(SONG_MUTE);
             gDisplayRegisters.bldY = ret;
             page->timer = 0;
             page->subState++;
         }
-        else if (page->subState == 1)
+        else if (page->subState == SAVE_MENU_FADE_OUT_RUN)
         {
             page->timer++;
             gDisplayRegisters.bldY = page->timer >> 2;
@@ -414,8 +421,7 @@ void ButtonConfigMenu_Open(struct EwramData_EntityData *menu)
 }
 
 /* Button configuration page update. */
-struct Settings
-{
+struct Settings {
     u8 pad_0[0x13C];
     u16 buttons[4];
 };

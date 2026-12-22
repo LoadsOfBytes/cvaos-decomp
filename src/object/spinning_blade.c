@@ -105,12 +105,14 @@ void SpinningBladeCreate(struct EwramData_EntityData *entity)
     entity->ext.spinningBlade.spin = 0x400;
     entity->flipX = entity->spawnParam1;
     entity->spawnParam1 = entity->flipX;
-    if (entity->spawnParam1 != 0) entity->ext.spinningBlade.spin = -entity->ext.spinningBlade.spin;
+    if (entity->spawnParam1 != 0)
+        entity->ext.spinningBlade.spin = -entity->ext.spinningBlade.spin;
     entity->spawnParam0 += 14;
     motion = &sSpinningBladeSteps[entity->state];
     entity->velX.whole = motion->velX;
     entity->velY.whole = motion->velY;
-    if (entity->spawnParam1 != 0) entity->velX.whole = -entity->velX.whole;
+    if (entity->spawnParam1 != 0)
+        entity->velX.whole = -entity->velX.whole;
     if (motion->time == 0)
         entity->ext.spinningBlade.stepTime = entity->spawnParam0 << 16;
     else
@@ -130,6 +132,15 @@ static inline void SpinningBladeStep(struct EwramData_EntityData *entity, s32 ne
         SpinningBladeNextStep(entity, next);
 }
 
+/* States of SpinningBlade (entity->state): index of sSpinningBladeSteps, left and right
+ * are swapped when mirrored. */
+enum {
+    SPINNING_BLADE_STATE_RIGHT = 0,
+    SPINNING_BLADE_STATE_DOWN = 1,
+    SPINNING_BLADE_STATE_LEFT = 2,
+    SPINNING_BLADE_STATE_UP = 3,
+};
+
 void SpinningBladeUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
@@ -143,17 +154,17 @@ void SpinningBladeUpdate(struct EwramData_EntityData *entity)
     entity->ext.spinningBlade.angle += entity->ext.spinningBlade.spin;
     switch (entity->state)
     {
-    case 0:
-        SpinningBladeStep(entity, 1);
+    case SPINNING_BLADE_STATE_RIGHT:
+        SpinningBladeStep(entity, SPINNING_BLADE_STATE_DOWN);
         break;
-    case 1:
-        SpinningBladeStep(entity, 2);
+    case SPINNING_BLADE_STATE_DOWN:
+        SpinningBladeStep(entity, SPINNING_BLADE_STATE_LEFT);
         break;
-    case 2:
-        SpinningBladeStep(entity, 3);
+    case SPINNING_BLADE_STATE_LEFT:
+        SpinningBladeStep(entity, SPINNING_BLADE_STATE_UP);
         break;
-    case 3:
-        SpinningBladeStep(entity, 0);
+    case SPINNING_BLADE_STATE_UP:
+        SpinningBladeStep(entity, SPINNING_BLADE_STATE_RIGHT);
         break;
     }
     Hit_CheckWithPlayer(&result, entity);
@@ -222,13 +233,15 @@ void ConveyorSwitchUpdate(struct EwramData_EntityData *entity)
         }
         break;
     case CONVEYOR_SWITCH_STATE_PRESSED:
-        if (gEwramData->gameState.conveyorSpeed < 0x14000) gEwramData->gameState.conveyorSpeed += 0x1000;
+        if (gEwramData->gameState.conveyorSpeed < 0x14000)
+            gEwramData->gameState.conveyorSpeed += 0x1000;
         break;
     }
     entity->ext.conveyorSwitch.scroll += gEwramData->gameState.conveyorSpeed;
     colors = sConveyorSwitchColors;
     index = ((entity->ext.conveyorSwitch.scroll / 8) >> 16) % 3;
-    if (index < 0) index = -index;
+    if (index < 0)
+        index = -index;
     color = colors[index];
     if (entity->ext.conveyorSwitch.color != color)
     {

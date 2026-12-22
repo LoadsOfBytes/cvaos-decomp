@@ -80,12 +80,12 @@ void EnemyBeamSkeletonCreate(struct EwramData_EntityData *entity)
     u8 *graphics = sBeamSkeletonGfx;
     u16 affine;
     s32 x;
-    if (!Entity_LoadGraphics(entity,graphics,palette,0,sprite))
+    if (!Entity_LoadGraphics(entity, graphics, palette, 0, sprite))
     {
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity,0,0,1);
+    Anim_StartIndexed(entity, 0, 0, 1);
     Anim_Update(entity);
     if (gEwramData->gameState.bestiaryPreview)
     {
@@ -100,15 +100,15 @@ void EnemyBeamSkeletonCreate(struct EwramData_EntityData *entity)
         EntityDelete(entity);
         return;
     }
-    SetAffine(entity,affine);
+    SetAffine(entity, affine);
     entity->affine = 0;
-    ObjAffine_Set(0,0x10000,0x10000,entity->flipX,0,entity->affineIndex);
+    ObjAffine_Set(0, 0x10000, 0x10000, entity->flipX, 0, entity->affineIndex);
     entity->spriteLayer = 17;
     Enemy_ResetFromTemplate(entity);
-    entity->state = 0;
+    entity->state = BEAM_SKELETON_STATE_PATROL;
     entity->stage = 0;
     entity->subState = 0;
-    Entity_EnableBoxes(entity,Enemy_OnContact, BeamSkeleton_OnHit);
+    Entity_EnableBoxes(entity, Enemy_OnContact, BeamSkeleton_OnHit);
     Entity_SnapToGround(entity);
     x = GetEntityRoomXPositionIntegerWide(entity);
     entity->ext.beamSkeleton.homeX = x;
@@ -133,9 +133,15 @@ void EnemyBeamSkeletonUpdate(struct EwramData_EntityData *entity)
         entity->ext.beamSkeleton.unusedDelay = RandomNumberGenerator() % 80 + 40;
         switch (entity->state)
         {
-            case BEAM_SKELETON_STATE_PATROL: BeamSkeleton_UpdatePatrol(entity); break;
-            case BEAM_SKELETON_STATE_APPROACH: BeamSkeleton_UpdateApproach(entity); break;
-            case BEAM_SKELETON_STATE_IDLE: BeamSkeleton_UpdateIdle(entity); break;
+        case BEAM_SKELETON_STATE_PATROL:
+            BeamSkeleton_UpdatePatrol(entity);
+            break;
+        case BEAM_SKELETON_STATE_APPROACH:
+            BeamSkeleton_UpdateApproach(entity);
+            break;
+        case BEAM_SKELETON_STATE_IDLE:
+            BeamSkeleton_UpdateIdle(entity);
+            break;
         }
         Entity_AnimateWithBoxes(entity);
         Enemy_CheckHitPlayer(entity);
@@ -154,44 +160,51 @@ void BeamSkeleton_UpdatePatrol(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-        case 0:
-            if (entity->animScriptIndex != 1)
-                Anim_StartIndexed(entity,1,0,1);
-            entity->subState++;
-            break;
-        case 1:
+    case STEP_START:
+        if (entity->animScriptIndex != 1)
+            Anim_StartIndexed(entity, 1, 0, 1);
+        entity->subState++;
+        break;
+    case STEP_RUN:
+    {
+        u16 distance = entity->ext.beamSkeleton.homeX - GetEntityRoomXPositionIntegerWide(entity);
+        if (entity->flipX)
         {
-            u16 distance = entity->ext.beamSkeleton.homeX - GetEntityRoomXPositionIntegerWide(entity);
-            if (entity->flipX)
-            {
-                if ((s16)right < GetEntityRoomXPositionIntegerWide(entity) || (s16)distance < -40)
-                    entity->flipX = 0;
-            }
-            else
-            {
-                if ((s16)left > GetEntityRoomXPositionIntegerWide(entity) || (s16)distance > 40)
-                    entity->flipX = 1;
-            }
-            if (Entity_Walk(entity,0x6000,sBeamSkeletonWalkProfile,12) & 3)
-                blocked = 1;
-            if (Entity_ClampXToRoom(entity,1))
-                blocked = 1;
-            if (blocked)
-                entity->flipX = 1 - entity->flipX;
-            if (Target_IsNearEntity(entity,192,128))
-            {
-                entity->velX.whole = 0;
-                entity->state = BEAM_SKELETON_STATE_APPROACH;
-                entity->stage = 0;
-                entity->subState = 0;
-            }
-            break;
+            if ((s16)right < GetEntityRoomXPositionIntegerWide(entity) || (s16)distance < -40)
+                entity->flipX = 0;
         }
+        else
+        {
+            if ((s16)left > GetEntityRoomXPositionIntegerWide(entity) || (s16)distance > 40)
+                entity->flipX = 1;
+        }
+        if (Entity_Walk(entity, 0x6000, sBeamSkeletonWalkProfile, 12) & 3)
+            blocked = 1;
+        if (Entity_ClampXToRoom(entity, 1))
+            blocked = 1;
+        if (blocked)
+            entity->flipX = 1 - entity->flipX;
+        if (Target_IsNearEntity(entity, 192, 128))
+        {
+            entity->velX.whole = 0;
+            entity->state = BEAM_SKELETON_STATE_APPROACH;
+            entity->stage = 0;
+            entity->subState = 0;
+        }
+        break;
+    }
     }
 }
 
 /* Beam Skeleton approach and attack selection. */
 #define ABS(x) ((x) < 0 ? -(x) : (x))
+
+/* Steps of BeamSkeleton_UpdateApproach. */
+enum {
+    BEAM_SKELETON_APPROACH_CHECK_DISTANCE = 0,
+    BEAM_SKELETON_APPROACH_START = 1,
+    BEAM_SKELETON_APPROACH_WALK = 2,
+};
 
 /**
  * @brief Approach state (1): vary target-relative movement and wait, then
@@ -202,70 +215,70 @@ void BeamSkeleton_UpdateApproach(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case 0:
+    case BEAM_SKELETON_APPROACH_CHECK_DISTANCE:
+    {
+        s32 distance = Entity_GetTargetDistanceY(entity);
+        if (ABS(distance) > 32)
         {
-            s32 distance = Entity_GetTargetDistanceY(entity);
-            if (ABS(distance) > 32)
+            entity->state = BEAM_SKELETON_STATE_PATROL;
+            entity->stage = 0;
+            entity->subState = 0;
+            return;
+        }
+        entity->ext.beamSkeleton.cooldown = RandomNumberGenerator() % 32;
+        entity->subState++;
+        entity->stage = 0;
+    }
+    case BEAM_SKELETON_APPROACH_START:
+        Entity_FaceTarget(entity);
+        entity->timer = 20;
+        entity->ext.beamSkeleton.walkSpeed = RandomNumberGenerator() % 0x4000 + 0x8000;
+        if (Entity_IsTargetInCenteredBox(entity, RandomNumberGenerator() % 128 + 64, 128))
+            entity->ext.beamSkeleton.walkSpeed = -entity->ext.beamSkeleton.walkSpeed;
+        if (entity->animScriptIndex != 1)
+            Anim_StartIndexed(entity, 1, 0, 1);
+        entity->subState++;
+        entity->stage = 0;
+    case BEAM_SKELETON_APPROACH_WALK:
+        if (entity->ext.beamSkeleton.cooldown != 0)
+            entity->ext.beamSkeleton.cooldown--;
+        if (entity->ext.beamSkeleton.walkSpeed > 0)
+            entity->ext.beamSkeleton.walkSpeed -= entity->ext.beamSkeleton.walkSpeed >> 4;
+        else
+            entity->ext.beamSkeleton.walkSpeed += ABS(entity->ext.beamSkeleton.walkSpeed) >> 4;
+        if (entity->timer == 0)
+        {
+            if (entity->ext.beamSkeleton.cooldown == 0 && Entity_IsTargetInCenteredBox(entity, 100, 40))
             {
-                entity->state = BEAM_SKELETON_STATE_PATROL;
+                entity->state = BEAM_SKELETON_STATE_FIRE;
                 entity->stage = 0;
                 entity->subState = 0;
                 return;
             }
-            entity->ext.beamSkeleton.cooldown = RandomNumberGenerator() % 32;
-            entity->subState++;
-            entity->stage = 0;
-        }
-        case 1:
-            Entity_FaceTarget(entity);
-            entity->timer = 20;
-            entity->ext.beamSkeleton.walkSpeed = RandomNumberGenerator() % 0x4000 + 0x8000;
-            if (Entity_IsTargetInCenteredBox(entity,RandomNumberGenerator() % 128 + 64,128))
-                entity->ext.beamSkeleton.walkSpeed = -entity->ext.beamSkeleton.walkSpeed;
-            if (entity->animScriptIndex != 1)
-                Anim_StartIndexed(entity,1,0,1);
-            entity->subState++;
-            entity->stage = 0;
-        case 2:
-            if (entity->ext.beamSkeleton.cooldown != 0)
-                entity->ext.beamSkeleton.cooldown--;
-            if (entity->ext.beamSkeleton.walkSpeed > 0)
-                entity->ext.beamSkeleton.walkSpeed -= entity->ext.beamSkeleton.walkSpeed >> 4;
-            else
-                entity->ext.beamSkeleton.walkSpeed += ABS(entity->ext.beamSkeleton.walkSpeed) >> 4;
-            if (entity->timer == 0)
+            entity->ext.beamSkeleton.fireUrge++;
+            if (RandomNumberGenerator() % 40 < entity->ext.beamSkeleton.fireUrge)
             {
-                if (entity->ext.beamSkeleton.cooldown == 0 && Entity_IsTargetInCenteredBox(entity,100,40))
+                s32 distance = Entity_GetTargetDistanceX(entity);
+                if (ABS(distance) > 48)
                 {
-                    entity->state = BEAM_SKELETON_STATE_FIRE;
-                    entity->stage = 0;
-                    entity->subState = 0;
+                    entity->ext.beamSkeleton.fireUrge = 0;
+                    if (RandomNumberGenerator() % 50 <= 14)
+                    {
+                        entity->state = BEAM_SKELETON_STATE_IDLE;
+                        entity->stage = 0;
+                        entity->subState = 0;
+                    }
                     return;
                 }
-                entity->ext.beamSkeleton.fireUrge++;
-                if (RandomNumberGenerator() % 40 < entity->ext.beamSkeleton.fireUrge)
-                {
-                    s32 distance = Entity_GetTargetDistanceX(entity);
-                    if (ABS(distance) > 48)
-                    {
-                        entity->ext.beamSkeleton.fireUrge = 0;
-                        if (RandomNumberGenerator() % 50 <= 14)
-                        {
-                            entity->state = BEAM_SKELETON_STATE_IDLE;
-                            entity->stage = 0;
-                            entity->subState = 0;
-                        }
-                        return;
-                    }
-                    entity->ext.beamSkeleton.fireUrge >>= 1;
-                }
-                entity->subState--;
-                entity->stage = 0;
+                entity->ext.beamSkeleton.fireUrge >>= 1;
             }
-            else
-                entity->timer--;
-            Entity_Walk(entity,entity->ext.beamSkeleton.walkSpeed,sBeamSkeletonWalkProfile,12);
-            break;
+            entity->subState--;
+            entity->stage = 0;
+        }
+        else
+            entity->timer--;
+        Entity_Walk(entity, entity->ext.beamSkeleton.walkSpeed, sBeamSkeletonWalkProfile, 12);
+        break;
     }
 }
 
@@ -277,27 +290,42 @@ void BeamSkeleton_UpdateIdle(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case 0:
-            if (entity->animScriptIndex)
-                Anim_StartIndexed(entity, 0, 0, 1);
-            entity->timer = 0x3C;
-            entity->subState++;
-        case 1:
-            if (--entity->timer == 0)
-            {
-                entity->state = BEAM_SKELETON_STATE_APPROACH;
-                entity->stage = 0;
-                entity->subState = 0;
-            }
-            break;
+    case STEP_START:
+        if (entity->animScriptIndex)
+            Anim_StartIndexed(entity, 0, 0, 1);
+        entity->timer = 0x3C;
+        entity->subState++;
+    case STEP_RUN:
+        if (--entity->timer == 0)
+        {
+            entity->state = BEAM_SKELETON_STATE_APPROACH;
+            entity->stage = 0;
+            entity->subState = 0;
+        }
+        break;
     }
 }
 
 /* Beam Skeleton firing sequence and vertical affine scale. */
-#define ANIM(e,n,loop) do { if ((e)->animScriptIndex != (n)) Anim_StartIndexed((e),(n),0,(loop)); } while (0)
+#define ANIM(e, n, loop) \
+    do \
+    { \
+        if ((e)->animScriptIndex != (n)) \
+            Anim_StartIndexed((e), (n), 0, (loop)); \
+    } while (0)
 #define SCALE(e) (*(u16 *)&(e)->ext.beamSkeleton.beamLevel)
 
-static inline u16 FullScale(void) { return 0xFFFF; }
+static inline u16 FullScale(void)
+{
+    return 0xFFFF;
+}
+/* Steps of BeamSkeleton_UpdateFire. */
+enum {
+    BEAM_SKELETON_BEAM_START = 0,
+    BEAM_SKELETON_BEAM_GROW = 1,
+    BEAM_SKELETON_BEAM_SHRINK = 2,
+};
+
 /**
  * @brief Firing state (3): sequence animations and shared vertical affine
  * scale, create beam entities at frame 19 and maintain the beam lifetime flag
@@ -307,97 +335,97 @@ void BeamSkeleton_UpdateFire(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case BEAM_SKELETON_FIRE_WIND_UP:
-            ANIM(entity,2,0);
-            if (entity->animDone)
-            {
-                entity->subState = BEAM_SKELETON_FIRE_CHARGE;
-                entity->stage = 0;
-            }
-            break;
-        case BEAM_SKELETON_FIRE_CHARGE:
-            switch (entity->stage)
-            {
-                case 0:
-                    ANIM(entity,3,1);
-                    entity->timer = 32;
-                    entity->stage++;
-                    SCALE(entity) = 0;
-                    ObjAffine_Set(0,0x10000,0,entity->flipX,0,entity->affineIndex);
-                case 1:
-                    if (--entity->timer == 0xFF)
-                    {
-                        entity->ext.beamSkeleton.firing |= 1;
-                        entity->subState = BEAM_SKELETON_FIRE_CREATE_BEAM;
-                        entity->stage = 0;
-                    }
-                    break;
-            }
-            break;
-        case BEAM_SKELETON_FIRE_CREATE_BEAM:
-            switch (entity->stage)
-            {
-                case 0:
-                    SCALE(entity) = FullScale();
-                    ANIM(entity,4,0);
-                case 1:
-                    if (entity->animFrame == 19)
-                    {
-                        BeamSkeleton_CreateBeam(entity);
-                        entity->subState = BEAM_SKELETON_FIRE_BEAM;
-                        entity->stage = 0;
-                    }
-                    break;
-            }
-            break;
-        case BEAM_SKELETON_FIRE_BEAM:
-            switch (entity->stage)
-            {
-                case 0:
-                    ANIM(entity,5,1);
-                    entity->timer = 42;
-                    entity->stage++;
-                case 1:
-                {
-                    s32 scale = SCALE(entity) + 0x2000;
-                    s32 zero;
-                    if (scale > 0xFFFF)
-                        scale = 0xFFFF;
-                    zero = 0;
-                    SCALE(entity) = scale;
-                    ObjAffine_Set(0,0x10000,SCALE(entity),entity->flipX,zero,entity->affineIndex);
-                    if (--entity->timer == 0xFF)
-                        entity->stage++;
-                    break;
-                }
-                case 2:
-                {
-                    s32 scale = SCALE(entity) - 0x400;
-                    s32 zero;
-                    if (scale < 0)
-                        scale = 0;
-                    zero = 0;
-                    SCALE(entity) = scale;
-                    ObjAffine_Set(0,0x10000,SCALE(entity),entity->flipX,zero,entity->affineIndex);
-                    if (SCALE(entity) == 0)
-                    {
-                        entity->timer = 8;
-                        entity->subState = BEAM_SKELETON_FIRE_RECOVER;
-                        entity->stage = 0;
-                    }
-                    break;
-                }
-            }
-            break;
-        case BEAM_SKELETON_FIRE_RECOVER:
-            entity->ext.beamSkeleton.firing &= 0xFE;
+    case BEAM_SKELETON_FIRE_WIND_UP:
+        ANIM(entity, 2, 0);
+        if (entity->animDone)
+        {
+            entity->subState = BEAM_SKELETON_FIRE_CHARGE;
+            entity->stage = 0;
+        }
+        break;
+    case BEAM_SKELETON_FIRE_CHARGE:
+        switch (entity->stage)
+        {
+        case STEP_START:
+            ANIM(entity, 3, 1);
+            entity->timer = 32;
+            entity->stage++;
+            SCALE(entity) = 0;
+            ObjAffine_Set(0, 0x10000, 0, entity->flipX, 0, entity->affineIndex);
+        case STEP_RUN:
             if (--entity->timer == 0xFF)
             {
-                entity->state = BEAM_SKELETON_STATE_APPROACH;
+                entity->ext.beamSkeleton.firing |= 1;
+                entity->subState = BEAM_SKELETON_FIRE_CREATE_BEAM;
                 entity->stage = 0;
-                entity->subState = 0;
             }
             break;
+        }
+        break;
+    case BEAM_SKELETON_FIRE_CREATE_BEAM:
+        switch (entity->stage)
+        {
+        case STEP_START:
+            SCALE(entity) = FullScale();
+            ANIM(entity, 4, 0);
+        case STEP_RUN:
+            if (entity->animFrame == 19)
+            {
+                BeamSkeleton_CreateBeam(entity);
+                entity->subState = BEAM_SKELETON_FIRE_BEAM;
+                entity->stage = 0;
+            }
+            break;
+        }
+        break;
+    case BEAM_SKELETON_FIRE_BEAM:
+        switch (entity->stage)
+        {
+        case BEAM_SKELETON_BEAM_START:
+            ANIM(entity, 5, 1);
+            entity->timer = 42;
+            entity->stage++;
+        case BEAM_SKELETON_BEAM_GROW:
+        {
+            s32 scale = SCALE(entity) + 0x2000;
+            s32 zero;
+            if (scale > 0xFFFF)
+                scale = 0xFFFF;
+            zero = 0;
+            SCALE(entity) = scale;
+            ObjAffine_Set(0, 0x10000, SCALE(entity), entity->flipX, zero, entity->affineIndex);
+            if (--entity->timer == 0xFF)
+                entity->stage++;
+            break;
+        }
+        case BEAM_SKELETON_BEAM_SHRINK:
+        {
+            s32 scale = SCALE(entity) - 0x400;
+            s32 zero;
+            if (scale < 0)
+                scale = 0;
+            zero = 0;
+            SCALE(entity) = scale;
+            ObjAffine_Set(0, 0x10000, SCALE(entity), entity->flipX, zero, entity->affineIndex);
+            if (SCALE(entity) == 0)
+            {
+                entity->timer = 8;
+                entity->subState = BEAM_SKELETON_FIRE_RECOVER;
+                entity->stage = 0;
+            }
+            break;
+        }
+        }
+        break;
+    case BEAM_SKELETON_FIRE_RECOVER:
+        entity->ext.beamSkeleton.firing &= 0xFE;
+        if (--entity->timer == 0xFF)
+        {
+            entity->state = BEAM_SKELETON_STATE_APPROACH;
+            entity->stage = 0;
+            entity->subState = 0;
+        }
+        break;
     }
 }
 
@@ -407,7 +435,7 @@ void BeamSkeleton_UpdateFire(struct EwramData_EntityData *entity)
  */
 void BeamSkeleton_CreateBeam(struct EwramData_EntityData *entity)
 {
-    struct EwramData_EntityData *beam = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST,BeamSkeletonBeamSprite_Update);
+    struct EwramData_EntityData *beam = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BeamSkeletonBeamSprite_Update);
     s32 i;
     if (beam != NULL)
     {
@@ -425,7 +453,7 @@ void BeamSkeleton_CreateBeam(struct EwramData_EntityData *entity)
         beam->drawFunc = Sprite_DrawEntity;
         sprite = sBeamSkeletonSpriteSheet;
         graphics = Sprite_GetTileSlot(entity);
-        Sprite_Attach(beam,sprite,graphics,ObjPalette_FindOrLoad(sBeamSkeletonPalette));
+        Sprite_Attach(beam, sprite, graphics, ObjPalette_FindOrLoad(sBeamSkeletonPalette));
         beam->animFrame = 21;
         beam->objMode = 1;
         beam->spriteLayer = 18;
@@ -437,7 +465,7 @@ void BeamSkeleton_CreateBeam(struct EwramData_EntityData *entity)
     }
     for (i = 0; i < 1; i++)
     {
-        beam = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST,BeamSkeletonBeam_Update);
+        beam = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BeamSkeletonBeam_Update);
         if (beam != NULL)
         {
             s32 graphics;
@@ -452,14 +480,14 @@ void BeamSkeleton_CreateBeam(struct EwramData_EntityData *entity)
             beam->scrollWithBg = 1;
             beam->drawFunc = Sprite_DrawEntity;
             graphics = Sprite_GetTileSlot(entity);
-            Sprite_Attach(beam,sBeamSkeletonSpriteSheet,graphics,ObjPalette_FindOrLoad(sBeamSkeletonPalette));
+            Sprite_Attach(beam, sBeamSkeletonSpriteSheet, graphics, ObjPalette_FindOrLoad(sBeamSkeletonPalette));
             beam->animFrame = 22;
             beam->spriteLayer = 9;
             beam->affineIndex = entity->affineIndex;
             beam->attack = entity->attack * 3 / 2;
             beam->defense = entity->defense;
-            Hit_Enable(beam,8,Enemy_OnContact,0);
-            HitBox_SetAttackRaw(beam,HITBOX(-4, -6, 8, 12));
+            Hit_Enable(beam, 8, Enemy_OnContact, 0);
+            HitBox_SetAttackRaw(beam, HITBOX(-4, -6, 8, 12));
             beam->hit.flags |= HIT_NO_DAMAGE;
             beam->timer = i;
         }
@@ -484,6 +512,14 @@ static inline void ResetBeam(struct EwramData_EntityData *entity)
     }
 }
 
+/* Steps of BeamSkeletonBeam_Update. */
+enum {
+    BEAM_SKELETON_BEAM_STATE_RESET = 0,
+    BEAM_SKELETON_BEAM_STATE_DELAY = 1,
+    BEAM_SKELETON_BEAM_STATE_WAIT_LEVEL = 2,
+    BEAM_SKELETON_BEAM_STATE_SWEEP = 3,
+};
+
 /**
  * @brief Move and reset the contact beam relative to its owner, toggle
  * affine display from owner scale and maintain tracked sound 0x66.
@@ -495,41 +531,41 @@ void BeamSkeletonBeam_Update(struct EwramData_EntityData *entity)
     struct HitResult result;
     struct EwramData_EntityData *owner = &gEwramData->entityData[entity->ext.beamSkeletonBeam.ownerIndex];
     if (owner->ext.beamSkeleton.beamLevel > 0x400)
-        Hit_CheckWithPlayer(&result,entity);
+        Hit_CheckWithPlayer(&result, entity);
     switch (entity->state)
     {
-        case 0:
-            ResetBeam(entity);
+    case BEAM_SKELETON_BEAM_STATE_RESET:
+        ResetBeam(entity);
+        entity->state++;
+    case BEAM_SKELETON_BEAM_STATE_DELAY:
+        if (--entity->timer == 0xFF)
+        {
+            entity->timer = 2;
             entity->state++;
-        case 1:
+        }
+        break;
+    case BEAM_SKELETON_BEAM_STATE_WAIT_LEVEL:
+        if (owner->ext.beamSkeleton.beamLevel > 0xFFFE)
+        {
             if (--entity->timer == 0xFF)
             {
-                entity->timer = 2;
                 entity->state++;
-            }
-            break;
-        case 2:
-            if (owner->ext.beamSkeleton.beamLevel > 0xFFFE)
-            {
-                if (--entity->timer == 0xFF)
-                {
-                    entity->state++;
-                    entity->timer = 1;
-                    entity->affine = 1;
-                }
-            }
-            break;
-        case 3:
-            if (--entity->timer == 0xFF && entity->animFrame == 22)
-                entity->animFrame = 23;
-            entity->posX.whole += entity->velX.whole;
-            entity->velX.whole += entity->accelX.whole;
-            if (ABS((s16)entity->posX.part16.integer - (s16)owner->posX.part16.integer) > 92)
-            {
-                ResetBeam(entity);
                 entity->timer = 1;
+                entity->affine = 1;
             }
-            break;
+        }
+        break;
+    case BEAM_SKELETON_BEAM_STATE_SWEEP:
+        if (--entity->timer == 0xFF && entity->animFrame == 22)
+            entity->animFrame = 23;
+        entity->posX.whole += entity->velX.whole;
+        entity->velX.whole += entity->accelX.whole;
+        if (ABS((s16)entity->posX.part16.integer - (s16)owner->posX.part16.integer) > 92)
+        {
+            ResetBeam(entity);
+            entity->timer = 1;
+        }
+        break;
     }
     if (owner->ext.beamSkeleton.beamLevel == 0xFFFF)
     {
@@ -553,10 +589,10 @@ void BeamSkeletonBeam_Update(struct EwramData_EntityData *entity)
         {
             u16 *sounds = gEwramData->trackedSoundIds;
             s32 i;
-            for (i=0;i<4;i++,sounds++)
+            for (i = 0; i < 4; i++, sounds++)
                 if (*sounds == 0x66)
                     break;
-            if (i==4)
+            if (i == 4)
                 Sound_PlayTracked(0x66);
         }
         entity->ext.beamSkeletonBeam.counter++;
@@ -594,17 +630,17 @@ void BeamSkeleton_UpdateDeath(struct EwramData_EntityData *entity)
     entity->hidden = 1;
     switch (entity->subState)
     {
-        case 0:
-            BeamSkeleton_SpawnDeathPieces(entity);
-            Enemy_DropRewards(entity);
-            entity->palette = entity->basePalette;
-            entity->timer = 50;
-            entity->state = BEAM_SKELETON_STATE_DEATH;
-            entity->subState++;
-        case 1:
-            ObjAffine_Free(entity->affineIndex);
-            entity->deleteRequested = 1;
-            break;
+    case STEP_START:
+        BeamSkeleton_SpawnDeathPieces(entity);
+        Enemy_DropRewards(entity);
+        entity->palette = entity->basePalette;
+        entity->timer = 50;
+        entity->state = BEAM_SKELETON_STATE_DEATH;
+        entity->subState++;
+    case STEP_RUN:
+        ObjAffine_Free(entity->affineIndex);
+        entity->deleteRequested = 1;
+        break;
     }
 }
 
@@ -619,7 +655,7 @@ void BeamSkeleton_SpawnDeathPieces(struct EwramData_EntityData *entity)
     entity->hidden = 1;
     for (i = 0; i < 7; i++)
     {
-        struct EwramData_EntityData *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST,Effect_UpdateSpriteDebris);
+        struct EwramData_EntityData *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateSpriteDebris);
         if (part != NULL)
         {
             s32 graphics;
@@ -630,7 +666,7 @@ void BeamSkeleton_SpawnDeathPieces(struct EwramData_EntityData *entity)
             part->spriteLayer = entity->spriteLayer;
             part->scrollWithBg = 1;
             graphics = Sprite_GetTileSlot(entity);
-            Sprite_Attach(part,sBeamSkeletonSpriteSheet,graphics,ObjPalette_FindOrLoad(sBeamSkeletonPalette));
+            Sprite_Attach(part, sBeamSkeletonSpriteSheet, graphics, ObjPalette_FindOrLoad(sBeamSkeletonPalette));
             part->drawFunc = Sprite_DrawEntity;
             part->posX.whole = entity->posX.whole;
             part->posY.whole = entity->posY.whole;
@@ -653,7 +689,10 @@ void BeamSkeleton_SpawnDeathPieces(struct EwramData_EntityData *entity)
 }
 
 /* Alternate Beam Skeleton fragment update. */
-static inline s32 TooLow(s32 y) { return y > 170; }
+static inline s32 TooLow(s32 y)
+{
+    return y > 170;
+}
 
 /**
  * @brief Unreferenced per-piece update that sets up a Beam Skeleton death piece
@@ -665,51 +704,51 @@ void BeamSkeletonDeathPiece_UpdateUnused(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *owner = &gEwramData->entityData[entity->ext.beamSkeletonPiece.ownerIndex];
     switch (entity->state)
     {
-        case 0:
+    case OBJ_STATE_INIT:
+    {
+        s32 graphics;
+        s32 x;
+        u16 *y;
+        void *sprite;
+        entity->spriteLayer = owner->spriteLayer;
+        entity->scrollWithBg = 1;
+        sprite = sBeamSkeletonSpriteSheet;
+        graphics = Sprite_GetTileSlot(owner);
+        Sprite_Attach(entity, sprite, graphics, ObjPalette_FindOrLoad(sBeamSkeletonPalette));
+        entity->drawFunc = Sprite_DrawEntity;
+        entity->posX.whole = owner->posX.whole;
+        entity->posY.whole = owner->posY.whole;
+        x = sBeamSkeletonDeathPieceOffsets[entity->ext.beamSkeletonPiece.index][0];
+        y = &entity->posY.part16.integer;
+        *y = sBeamSkeletonDeathPieceOffsets[entity->ext.beamSkeletonPiece.index][1] + *y + 16;
+        entity->animFrame = sBeamSkeletonDeathPieceOffsets[entity->ext.beamSkeletonPiece.index][2];
+        entity->velX.whole = (u8)sBeamSkeletonDeathPieceOffsets[entity->ext.beamSkeletonPiece.index][3] << 12;
+        entity->velY.whole = -(sBeamSkeletonDeathPieceOffsets[entity->ext.beamSkeletonPiece.index][4] << 12) - 16;
+        entity->timer = sBeamSkeletonDeathPieceOffsets[entity->ext.beamSkeletonPiece.index][5];
+        entity->flipX = owner->flipX;
+        if ((s8)Entity_GetTargetDirection(owner) > 0)
         {
-            s32 graphics;
-            s32 x;
-            u16 *y;
-            void *sprite;
-            entity->spriteLayer = owner->spriteLayer;
-            entity->scrollWithBg = 1;
-            sprite = sBeamSkeletonSpriteSheet;
-            graphics = Sprite_GetTileSlot(owner);
-            Sprite_Attach(entity,sprite,graphics,ObjPalette_FindOrLoad(sBeamSkeletonPalette));
-            entity->drawFunc = Sprite_DrawEntity;
-            entity->posX.whole = owner->posX.whole;
-            entity->posY.whole = owner->posY.whole;
-            x = sBeamSkeletonDeathPieceOffsets[entity->ext.beamSkeletonPiece.index][0];
-            y = &entity->posY.part16.integer;
-            *y = sBeamSkeletonDeathPieceOffsets[entity->ext.beamSkeletonPiece.index][1] + *y + 16;
-            entity->animFrame = sBeamSkeletonDeathPieceOffsets[entity->ext.beamSkeletonPiece.index][2];
-            entity->velX.whole = (u8)sBeamSkeletonDeathPieceOffsets[entity->ext.beamSkeletonPiece.index][3] << 12;
-            entity->velY.whole = -(sBeamSkeletonDeathPieceOffsets[entity->ext.beamSkeletonPiece.index][4] << 12) - 16;
-            entity->timer = sBeamSkeletonDeathPieceOffsets[entity->ext.beamSkeletonPiece.index][5];
-            entity->flipX = owner->flipX;
-            if ((s8)Entity_GetTargetDirection(owner) > 0)
-            {
-                entity->velX.whole = -ABS(entity->velX.whole);
-                x = -ABS(x);
-            }
-            entity->posX.part16.integer += x;
-            entity->state++;
-            break;
+            entity->velX.whole = -ABS(entity->velX.whole);
+            x = -ABS(x);
         }
-        case 1:
+        entity->posX.part16.integer += x;
+        entity->state++;
+        break;
+    }
+    case OBJ_STATE_ACTIVE:
+    {
+        s32 done = 0;
+        if (--entity->timer == 0)
+            done = 1;
+        if (TooLow((s16)entity->posY.part16.integer))
+            done = 2;
+        if (done)
         {
-            s32 done = 0;
-            if (--entity->timer == 0)
-                done = 1;
-            if (TooLow((s16)entity->posY.part16.integer))
-                done = 2;
-            if (done)
-            {
-                owner->ext.beamSkeleton.deathPieces--;
-                entity->deleteRequested = 1;
-            }
-            break;
+            owner->ext.beamSkeleton.deathPieces--;
+            entity->deleteRequested = 1;
         }
+        break;
+    }
     }
     entity->posX.whole += entity->velX.whole;
     entity->posY.whole += entity->velY.whole;
@@ -724,12 +763,12 @@ void BeamSkeleton_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case 0:
-            Anim_StartIndexed(entity, 0, 0, 1);
-            entity->subState++;
-        case 1:
-            Anim_Update(entity);
-            break;
+    case STEP_START:
+        Anim_StartIndexed(entity, 0, 0, 1);
+        entity->subState++;
+    case STEP_RUN:
+        Anim_Update(entity);
+        break;
     }
 }
 
@@ -754,12 +793,12 @@ void EnemyNeedlesCreate(struct EwramData_EntityData *entity)
     void *palette = sNeedlesPalette;
     void *sprite = sNeedlesSpriteSheet;
     u8 *graphics = sNeedlesGfx;
-    if (!Entity_LoadGraphics(entity,graphics,palette,0,sprite))
+    if (!Entity_LoadGraphics(entity, graphics, palette, 0, sprite))
     {
         EntityDelete(entity);
         return;
     }
-    Anim_StartIndexed(entity,0,0,1);
+    Anim_StartIndexed(entity, 0, 0, 1);
     entity->spriteLayer = 17;
     Enemy_ResetFromTemplate(entity);
     entity->flipX = 0;
@@ -771,12 +810,18 @@ void EnemyNeedlesCreate(struct EwramData_EntityData *entity)
         entity->state = NEEDLES_STATE_PREVIEW;
         return;
     }
-    Hit_Enable(entity,8,Enemy_OnContact, Needles_OnHit);
-    HitBox_SetAttackRaw(entity,HITBOX(-8, -8, 16, 16));
-    HitBox_SetBodyRaw(entity,HITBOX(-8, -8, 16, 16));
+    Hit_Enable(entity, 8, Enemy_OnContact, Needles_OnHit);
+    HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
+    HitBox_SetBodyRaw(entity, HITBOX(-8, -8, 16, 16));
     if (entity->spawnParam0 != 0)
         entity->ext.needles.bobPhase = RandomNumberGenerator() % 0xFFFF;
 }
+
+/* Steps of Needles_UpdateIdle. */
+enum {
+    BEAM_SKELETON_IDLE_MOVE = 0,
+    BEAM_SKELETON_IDLE_PAUSE = 1,
+};
 
 /**
  * @brief Alive state: pause and resume animation with random countdowns.
@@ -786,35 +831,35 @@ void Needles_UpdateIdle(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case NEEDLES_IDLE_START:
-            if (entity->animScriptIndex != 0)
-                Anim_StartIndexed(entity,0,0,1);
-            entity->animDone = 1;
-            entity->subState = NEEDLES_IDLE_RUN;
-            entity->stage = 0;
-        case NEEDLES_IDLE_RUN:
-            switch (entity->stage)
+    case NEEDLES_IDLE_START:
+        if (entity->animScriptIndex != 0)
+            Anim_StartIndexed(entity, 0, 0, 1);
+        entity->animDone = 1;
+        entity->subState = NEEDLES_IDLE_RUN;
+        entity->stage = 0;
+    case NEEDLES_IDLE_RUN:
+        switch (entity->stage)
+        {
+        case BEAM_SKELETON_IDLE_MOVE:
+            if (entity->animDone)
             {
-                case 0:
-                    if (entity->animDone)
-                    {
-                        entity->stage = 1;
-                        entity->timer = RandomNumberGenerator() % 128;
-                        entity->animDone = 0;
-                        entity->animFlags |= ANIM_FLAG_PAUSED;
-                    }
-                    break;
-                case 1:
-                    if (--entity->timer == 0xFF)
-                    {
-                        entity->stage = 0;
-                        entity->animFlags &= ~ANIM_FLAG_PAUSED;
-                    }
-                    break;
+                entity->stage = BEAM_SKELETON_IDLE_PAUSE;
+                entity->timer = RandomNumberGenerator() % 128;
+                entity->animDone = 0;
+                entity->animFlags |= ANIM_FLAG_PAUSED;
             }
             break;
-        default:
-            return;
+        case BEAM_SKELETON_IDLE_PAUSE:
+            if (--entity->timer == 0xFF)
+            {
+                entity->stage = BEAM_SKELETON_IDLE_MOVE;
+                entity->animFlags &= ~ANIM_FLAG_PAUSED;
+            }
+            break;
+        }
+        break;
+    default:
+        return;
     }
     if (entity->spawnParam0 != 0)
     {
@@ -839,7 +884,7 @@ enum {
     NEEDLE_UNK_2,
     NEEDLE_VEL_X,
     NEEDLE_VEL_Y,
-    NEEDLE_TIMER
+    NEEDLE_TIMER,
 };
 
 /**
@@ -937,17 +982,17 @@ void Needles_UpdateDeath(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case 0:
-            PlaySong(SE_ENEMY_DEATH_SOFT);
-            entity->hidden = 1;
-            Enemy_DropRewards(entity);
-            entity->palette = entity->basePalette;
-            Needles_SpawnDeathParts(entity);
-            entity->subState++;
-        case 1:
-            if (entity->ext.needlesDeath.parts == 0)
-                entity->deleteRequested = 1;
-            break;
+    case STEP_START:
+        PlaySong(SE_ENEMY_DEATH_SOFT);
+        entity->hidden = 1;
+        Enemy_DropRewards(entity);
+        entity->palette = entity->basePalette;
+        Needles_SpawnDeathParts(entity);
+        entity->subState++;
+    case STEP_RUN:
+        if (entity->ext.needlesDeath.parts == 0)
+            entity->deleteRequested = 1;
+        break;
     }
 }
 

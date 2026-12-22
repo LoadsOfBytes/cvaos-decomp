@@ -17,10 +17,14 @@ static inline void Bounce(struct EwramData_EntityData *entity, struct EwramData_
     s32 pixelX, pixelY;
     u16 direction;
     s32 parameter;
-    if (x < 0) pixelX = (s16)(-((-x) >> 16));
-    else pixelX = x >> 16;
-    if (y < 0) pixelY = (s16)(-((-y) >> 16));
-    else pixelY = y >> 16;
+    if (x < 0)
+        pixelX = (s16)(-((-x) >> 16));
+    else
+        pixelX = x >> 16;
+    if (y < 0)
+        pixelY = (s16)(-((-y) >> 16));
+    else
+        pixelY = y >> 16;
     direction = ArcTan2(pixelX, pixelY);
     parameter = direction;
     x = Cos(parameter);

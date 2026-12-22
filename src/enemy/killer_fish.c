@@ -76,12 +76,15 @@ void EnemyKillerFishUpdate(struct EwramData_EntityData *entity)
     u8 previous;
     if (entity->state != KILLER_FISH_STATE_DEATH)
     {
-        if (EntityIsOutsideScreen(entity, 4)) return;
+        if (EntityIsOutsideScreen(entity, 4))
+            return;
         if (Entity_IsNearScreen(entity))
             Player_TrackEntity(entity);
     }
-    if (EntityIsOutsideScreen(entity, 4)) entity->hidden = 1;
-    else entity->hidden = 0;
+    if (EntityIsOutsideScreen(entity, 4))
+        entity->hidden = 1;
+    else
+        entity->hidden = 0;
     if (Enemy_IsStunned(entity))
     {
         if (entity->state != KILLER_FISH_STATE_DEATH && entity->state != KILLER_FISH_STATE_FRAGMENT_DEATH)
@@ -90,12 +93,24 @@ void EnemyKillerFishUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case KILLER_FISH_STATE_SWIMMING: KillerFish_UpdateSwimming(entity); break;
-    case KILLER_FISH_STATE_ATTACK: KillerFish_UpdateAttack(entity); break;
-    case KILLER_FISH_STATE_DEATH: KillerFish_UpdateDeath(entity); break;
-    case KILLER_FISH_STATE_FRAGMENT_DEATH: Enemy_UpdateFragmentDeath(entity); break;
-    case KILLER_FISH_STATE_DELETE: entity->deleteRequested = 1; return;
-    case KILLER_FISH_STATE_ANIM_ONLY: Anim_Update(entity); return;
+    case KILLER_FISH_STATE_SWIMMING:
+        KillerFish_UpdateSwimming(entity);
+        break;
+    case KILLER_FISH_STATE_ATTACK:
+        KillerFish_UpdateAttack(entity);
+        break;
+    case KILLER_FISH_STATE_DEATH:
+        KillerFish_UpdateDeath(entity);
+        break;
+    case KILLER_FISH_STATE_FRAGMENT_DEATH:
+        Enemy_UpdateFragmentDeath(entity);
+        break;
+    case KILLER_FISH_STATE_DELETE:
+        entity->deleteRequested = 1;
+        return;
+    case KILLER_FISH_STATE_ANIM_ONLY:
+        Anim_Update(entity);
+        return;
     }
 
     previous = entity->animFrame;
@@ -132,7 +147,8 @@ void EnemyKillerFishCreate(struct EwramData_EntityData *entity)
     {
         Entity_EnableBoxes(entity, KillerFish_DamagePlayerOnContact, KillerFish_OnHit);
         if (Tile_Classify((s16)(background->xPos.part16.integer + entity->posX.part16.integer),
-                          (s16)(background->yPos.part16.integer + entity->posY.part16.integer)) != 3)
+                (s16)(background->yPos.part16.integer + entity->posY.part16.integer))
+            != 3)
         {
             Entity_SnapToGround(entity);
             entity->subState = KILLER_FISH_SWIMMING_STRANDED;
@@ -164,7 +180,7 @@ void KillerFish_UpdateSwimming(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-    case 0:
+    case STEP_START:
         if (entity->flipX)
             entity->velX.whole = Q16(0.25);
         else
@@ -177,7 +193,7 @@ void KillerFish_UpdateSwimming(struct EwramData_EntityData *entity)
         entity->ext.killerFishEffect.timer = 0;
         entity->subState++;
         break;
-    case 1:
+    case STEP_RUN:
         res = Entity_MoveAndCollide(entity, 0x80000, -0x70000, 1, 0x40000);
         if (entity->velY.whole > Q16(0.25))
             entity->accelY.whole = -0x400;
@@ -269,6 +285,15 @@ static inline void CorrectSurface(struct EwramData_EntityData *entity, s32 flags
         entity->accelY.whole = 0x400;
     }
 }
+/* Steps of KillerFish_UpdateAttack. */
+enum {
+    KILLER_FISH_ATTACK_START = 0,
+    KILLER_FISH_ATTACK_AIM = 1,
+    KILLER_FISH_ATTACK_SPLASH = 2,
+    KILLER_FISH_ATTACK_LUNGE = 3,
+    KILLER_FISH_ATTACK_SLOW_DOWN = 4,
+};
+
 /**
  * @brief Sample a target point, wait, emit four effects, approach the sampled
  * point and recover before returning to swimming.
@@ -278,7 +303,7 @@ void KillerFish_UpdateAttack(struct EwramData_EntityData *entity)
     struct BgLayerState *background = &gEwramData->bgInfo[1];
     switch (entity->subState)
     {
-    case 0:
+    case KILLER_FISH_ATTACK_START:
         entity->flipX = Entity_IsTargetRight(entity);
         entity->velX.whole = 0;
         entity->accelX.whole = 0;
@@ -289,7 +314,7 @@ void KillerFish_UpdateAttack(struct EwramData_EntityData *entity)
         entity->ext.killerFish.attackY = background->yPos.part16.integer + Target_GetPixelYShort(entity) - 16;
         entity->subState++;
         break;
-    case 1:
+    case KILLER_FISH_ATTACK_AIM:
         if (entity->timer++ > 39)
         {
             entity->timer = 0;
@@ -297,7 +322,7 @@ void KillerFish_UpdateAttack(struct EwramData_EntityData *entity)
             Anim_StartIndexed(entity, 2, 0, 0);
         }
         break;
-    case 2:
+    case KILLER_FISH_ATTACK_SPLASH:
         if (entity->animStep)
         {
             s32 index;
@@ -331,7 +356,7 @@ void KillerFish_UpdateAttack(struct EwramData_EntityData *entity)
             }
         }
         break;
-    case 3:
+    case KILLER_FISH_ATTACK_LUNGE:
         if (Entity_AimVelocityAtPointByDistance(entity, (s16)entity->ext.killerFish.attackX << 16,
                 (s16)entity->ext.killerFish.attackY << 16, 0x20000))
         {
@@ -347,7 +372,7 @@ void KillerFish_UpdateAttack(struct EwramData_EntityData *entity)
         }
         CorrectSurface(entity, Entity_MoveAndCollide(entity, 0x80000, -0x70000, 1, 0x40000));
         break;
-    case 4:
+    case KILLER_FISH_ATTACK_SLOW_DOWN:
         EntityDampVelocityX(entity, 8);
         EntityDampVelocityY(entity, 8);
         CorrectSurface(entity, Entity_MoveAndCollide(entity, 0x80000, -0x70000, 1, 0x40000));
@@ -361,6 +386,13 @@ void KillerFish_UpdateAttack(struct EwramData_EntityData *entity)
     }
 }
 
+/* Steps of KillerFish_UpdateDeath. */
+enum {
+    KILLER_FISH_DEATH_START = 0,
+    KILLER_FISH_DEATH_FLOAT_UP = 1,
+    KILLER_FISH_DEATH_DRIFT = 2,
+};
+
 /**
  * @brief Invert the sprite, rise to the surface, oscillate and emit detached
  * sprites; apply the visibility table before deletion.
@@ -369,7 +401,7 @@ void KillerFish_UpdateDeath(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-    case 0:
+    case KILLER_FISH_DEATH_START:
         entity->flipY = 1;
         entity->velX.whole = 1;
         entity->accelX.whole = 0;
@@ -377,37 +409,41 @@ void KillerFish_UpdateDeath(struct EwramData_EntityData *entity)
         entity->accelY.whole = -0x320;
         entity->subState++;
         break;
-    case 1:
+    case KILLER_FISH_DEATH_FLOAT_UP:
+    {
+        s32 flags = Entity_MoveAndCollide(entity, 0, -0x70000, 1, 0x40000);
+        if (entity->velY.whole < -Q16(0.25))
+            entity->velY.whole = -Q16(0.25);
+        if ((flags & 0x88) != 0x80)
         {
-            s32 flags = Entity_MoveAndCollide(entity, 0, -0x70000, 1, 0x40000);
-            if (entity->velY.whole < -Q16(0.25)) entity->velY.whole = -Q16(0.25);
-            if ((flags & 0x88) != 0x80)
-            {
-                entity->posY.part16.integer += Collision_FindWaterSurfaceOffset((s16)entity->posX.part16.integer, entity->posY.part16.integer - 7);
-                entity->velX.whole = 0;
-                entity->accelX.whole = 0;
-                entity->velY.whole = 0;
-                entity->accelY.whole = 0x200;
-                entity->subState++;
-                entity->timer = 0;
-                PlaySong(0x6C);
-            }
+            entity->posY.part16.integer += Collision_FindWaterSurfaceOffset((s16)entity->posX.part16.integer, entity->posY.part16.integer - 7);
+            entity->velX.whole = 0;
+            entity->accelX.whole = 0;
+            entity->velY.whole = 0;
+            entity->accelY.whole = 0x200;
+            entity->subState++;
+            entity->timer = 0;
+            PlaySong(0x6C);
         }
-        break;
-    case 2:
-        {
-            s32 x, y;
-            EntityAccelerateAndMove(entity, 0x20000);
-            if (entity->velY.whole > Q16(0.125)) entity->accelY.whole = -0x200;
-            else if (entity->velY.whole < -Q16(0.125)) entity->accelY.whole = 0x200;
-            x = entity->posX.whole + (RandomNumberGenerator() & 0x1FFFFF) - 0x100000;
-            y = entity->posY.whole + (RandomNumberGenerator() & 0xFFFFF) - 0x80000;
-            KillerFish_SpawnRisingSprite(entity, x, y, 15);
-            if (entity->timer++ > 29)
-                entity->hidden = Entity_GetVisibilityPattern(70 - entity->timer);
-            if (entity->timer > 69) entity->deleteRequested = 1;
-        }
-        break;
+    }
+    break;
+    case KILLER_FISH_DEATH_DRIFT:
+    {
+        s32 x, y;
+        EntityAccelerateAndMove(entity, 0x20000);
+        if (entity->velY.whole > Q16(0.125))
+            entity->accelY.whole = -0x200;
+        else if (entity->velY.whole < -Q16(0.125))
+            entity->accelY.whole = 0x200;
+        x = entity->posX.whole + (RandomNumberGenerator() & 0x1FFFFF) - 0x100000;
+        y = entity->posY.whole + (RandomNumberGenerator() & 0xFFFFF) - 0x80000;
+        KillerFish_SpawnRisingSprite(entity, x, y, 15);
+        if (entity->timer++ > 29)
+            entity->hidden = Entity_GetVisibilityPattern(70 - entity->timer);
+        if (entity->timer > 69)
+            entity->deleteRequested = 1;
+    }
+    break;
     }
 }
 
@@ -428,8 +464,10 @@ void KillerFish_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
         Anim_Update(entity);
         entity->palette = entity->basePalette;
         entity->timer = 40;
-        if (entity->subState == KILLER_FISH_SWIMMING_STRANDED) entity->state = KILLER_FISH_STATE_FRAGMENT_DEATH;
-        else entity->state = KILLER_FISH_STATE_DEATH;
+        if (entity->subState == KILLER_FISH_SWIMMING_STRANDED)
+            entity->state = KILLER_FISH_STATE_FRAGMENT_DEATH;
+        else
+            entity->state = KILLER_FISH_STATE_DEATH;
         entity->subState = 0;
         entity->spawnIndex = 255;
     }
@@ -454,7 +492,8 @@ void KillerFish_SpawnSwarmFish(struct EwramData_EntityData *parent)
     struct EwramData_EntityData *part = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, KillerFishSwarm_Update);
     if (part)
     {
-        if (!KillerFishSwarm_LoadGraphics(parent, part)) EntityDelete(part);
+        if (!KillerFishSwarm_LoadGraphics(parent, part))
+            EntityDelete(part);
         part->scrollWithBg = 1;
         KillerFishSwarm_EnableHitBoxes(part);
         if (RandomNumberGenerator() % 2 == 0)
@@ -477,13 +516,15 @@ void KillerFish_SpawnSwarmFish(struct EwramData_EntityData *parent)
 static inline s32 DeltaPixels(s32 target, s32 base)
 {
     s32 delta = target - base;
-    if (delta < 0) return -((base - target) >> 16);
+    if (delta < 0)
+        return -((base - target) >> 16);
     return delta >> 16;
 }
 
 static inline s32 CoordinateDelta(s32 target, s32 base)
 {
-    if (target < 0) return -((-target) >> 16) - base;
+    if (target < 0)
+        return -((-target) >> 16) - base;
     return (target >> 16) - base;
 }
 
@@ -502,14 +543,19 @@ void KillerFishSwarm_Update(struct EwramData_EntityData *entity)
 
     if (entity->state != KILLER_FISH_SWARM_STATE_DEATH)
     {
-        if (EntityIsOutsideScreen(entity, 4)) return;
-        if (Entity_IsNearScreen(entity)) Player_TrackEntity(entity);
+        if (EntityIsOutsideScreen(entity, 4))
+            return;
+        if (Entity_IsNearScreen(entity))
+            Player_TrackEntity(entity);
     }
-    if (EntityIsOutsideScreen(entity, 4)) entity->hidden = 1;
-    else entity->hidden = 0;
+    if (EntityIsOutsideScreen(entity, 4))
+        entity->hidden = 1;
+    else
+        entity->hidden = 0;
     if (owner && owner->updateFunc && owner->enemyId == ENEMY_ID_KILLER_FISH)
     {
-        if (owner->state == KILLER_FISH_STATE_DELETE) entity->ext.killerFishSwarm.scatter = 1;
+        if (owner->state == KILLER_FISH_STATE_DELETE)
+            entity->ext.killerFishSwarm.scatter = 1;
         if ((s16)owner->hp <= 0 || entity->spawnIndex != owner->spawnIndex)
             entity->ext.killerFishSwarm.ownerLost = 1;
     }
@@ -528,7 +574,7 @@ restart:
         entity->accelX.whole = 0;
         entity->accelY.whole = 0;
         entity->ext.killerFishSwarm.steerTimer = 0;
-        entity->subState = 0;
+        entity->subState = STEP_START;
         /* fall through */
     case KILLER_FISH_SWARM_STATE_SWIM:
     case KILLER_FISH_SWARM_STATE_SWIM_AFTER_SCATTER:
@@ -558,12 +604,15 @@ restart:
             distance = Sqrt(dx + dy);
             velocityX = (DeltaPixels(targetX, entity->posX.whole) << 17) / distance;
             velocityY = (DeltaPixels(targetY, entity->posY.whole) << 17) / distance;
-            if (entity->state == KILLER_FISH_SWARM_STATE_SWIM_AFTER_SCATTER && distance <= 9) entity->state = KILLER_FISH_SWARM_STATE_SWIM;
+            if (entity->state == KILLER_FISH_SWARM_STATE_SWIM_AFTER_SCATTER && distance <= 9)
+                entity->state = KILLER_FISH_SWARM_STATE_SWIM;
             entity->velX.whole = velocityX;
             entity->velY.whole = velocityY;
         }
-        if (entity->velX.whole > 0) entity->flipX = 1;
-        else entity->flipX = 0;
+        if (entity->velX.whole > 0)
+            entity->flipX = 1;
+        else
+            entity->flipX = 0;
         EntityDampVelocityX(entity, 20);
         EntityDampVelocityY(entity, 20);
         distance = Entity_MoveWithBoxCollision(entity, 0, -4, -4, 8, 8, 0x60000) & 0x80;
@@ -587,12 +636,13 @@ restart:
         break;
     case KILLER_FISH_SWARM_STATE_DEATH:
         entity->hidden = Entity_GetVisibilityPattern(entity->timer);
-        if (--entity->timer == 0) entity->deleteRequested = 1;
+        if (--entity->timer == 0)
+            entity->deleteRequested = 1;
         break;
     case KILLER_FISH_SWARM_STATE_SCATTER:
         switch (entity->subState)
         {
-        case 0:
+        case STEP_START:
             entity->ext.killerFishSwarm.bitPlayer = 0;
             entity->subState++;
             entity->ext.killerFishSwarm.steerTimer = 0;
@@ -602,7 +652,7 @@ restart:
             entity->accelY.whole = 0;
             entity->timer = 0;
             /* fall through */
-        case 1:
+        case STEP_RUN:
             if (--entity->ext.killerFishSwarm.steerTimer <= 0)
             {
                 entity->timer++;
@@ -627,9 +677,17 @@ restart:
                 if (!targetX || entity->ext.killerFishSwarm.scatter == 1)
                 {
                     s32 random = RandomNumberGenerator() & 0xFFFFF;
-                    { s32 base = entity->posX.whole; base -= 0x80000; targetX = random + base; }
+                    {
+                        s32 base = entity->posX.whole;
+                        base -= 0x80000;
+                        targetX = random + base;
+                    }
                     random = RandomNumberGenerator() & 0xFFFFF;
-                    { s32 base = entity->posY.whole; base -= 0x80000; targetY = random + base; }
+                    {
+                        s32 base = entity->posY.whole;
+                        base -= 0x80000;
+                        targetY = random + base;
+                    }
                 }
                 dx = CoordinateDelta(targetX, (s16)entity->posX.part16.integer);
                 dx *= dx;
@@ -641,8 +699,10 @@ restart:
                 entity->velX.whole = velocityX;
                 entity->velY.whole = velocityY;
             }
-            if (entity->velX.whole > 0) entity->flipX = 1;
-            else if (entity->velX.whole < 0) entity->flipX = 0;
+            if (entity->velX.whole > 0)
+                entity->flipX = 1;
+            else if (entity->velX.whole < 0)
+                entity->flipX = 0;
             EntityDampVelocityX(entity, 20);
             EntityDampVelocityY(entity, 20);
             if (!(Entity_MoveWithBoxCollision(entity, 0, -4, -4, 8, 8, 0x60000) & 0x80))
@@ -651,8 +711,10 @@ restart:
                 entity->posY.part16.integer += correction;
                 entity->velY.whole = 0;
             }
-            if (entity->timer > 5) entity->state = KILLER_FISH_SWARM_STATE_SWIM_AFTER_SCATTER;
-            if (entity->ext.killerFishSwarm.bitPlayer) entity->state = KILLER_FISH_SWARM_STATE_SWIM_AFTER_SCATTER;
+            if (entity->timer > 5)
+                entity->state = KILLER_FISH_SWARM_STATE_SWIM_AFTER_SCATTER;
+            if (entity->ext.killerFishSwarm.bitPlayer)
+                entity->state = KILLER_FISH_SWARM_STATE_SWIM_AFTER_SCATTER;
             Hit_CheckWithPlayer(&result, entity);
             break;
         }
@@ -692,15 +754,18 @@ void KillerFish_SpawnOscillatingEffect(struct EwramData_EntityData *parent, s32 
         part->velX.whole = vx;
         part->velY.whole = vy;
         part->flipX = RandomNumberGenerator() % 2;
-        if (RandomNumberGenerator() % 2 == 0) part->spriteLayer = parent->spriteLayer + 1;
-        else part->spriteLayer = parent->spriteLayer - 1;
+        if (RandomNumberGenerator() % 2 == 0)
+            part->spriteLayer = parent->spriteLayer + 1;
+        else
+            part->spriteLayer = parent->spriteLayer - 1;
         graphics = ObjGfx_Find(sKillerFishGfx);
         Sprite_Attach(part, sKillerFishSpriteSheet, graphics, parent->basePalette);
         part->animFrame = frame;
         part->scrollWithBg = 1;
         part->drawFunc = Sprite_DrawEntity;
         if (Tile_Classify((s16)(background->xPos.part16.integer + part->posX.part16.integer),
-                          (s16)(background->yPos.part16.integer + part->posY.part16.integer)) != 3)
+                (s16)(background->yPos.part16.integer + part->posY.part16.integer))
+            != 3)
             EntityDelete(part);
     }
 }
@@ -722,8 +787,10 @@ void KillerFishEffect_UpdateOscillating(struct EwramData_EntityData *entity)
         EntityDampVelocityX(entity, 8);
         if ((entity->timer & 7) == 0)
         {
-            if (entity->timer & 8) entity->velX.whole = -Q16(0.25);
-            else entity->velX.whole = Q16(0.25);
+            if (entity->timer & 8)
+                entity->velX.whole = -Q16(0.25);
+            else
+                entity->velX.whole = Q16(0.25);
         }
         if ((Entity_MoveWithClassifiedPointCollision(entity, 0, -0x20000, 1) & 0x88) != 0x80)
             EntityDelete(entity);
@@ -747,13 +814,17 @@ void KillerFishEffect_UpdateRising(struct EwramData_EntityData *entity)
         entity->timer++;
         if ((entity->timer & 7) == 0)
         {
-            if (entity->timer & 8) entity->velX.whole = -Q16(0.25);
-            else entity->velX.whole = Q16(0.25);
+            if (entity->timer & 8)
+                entity->velX.whole = -Q16(0.25);
+            else
+                entity->velX.whole = Q16(0.25);
         }
         entity->velY.whole = -Q16(0.25);
         EntityMove(entity);
-        if (entity->timer == 6) entity->animFrame--;
-        if (entity->timer > 11) EntityDelete(entity);
+        if (entity->timer == 6)
+            entity->animFrame--;
+        if (entity->timer > 11)
+            EntityDelete(entity);
         break;
     }
 }
@@ -765,7 +836,8 @@ void KillerFishEffect_UpdateRising(struct EwramData_EntityData *entity)
 u8 KillerFishSwarm_LoadGraphics(struct EwramData_EntityData *parent, struct EwramData_EntityData *part)
 {
     s32 graphics = ObjGfx_LoadResource(sKillerFishGfx, 0);
-    if (graphics < 0) return 0;
+    if (graphics < 0)
+        return 0;
     Sprite_Attach(part, sKillerFishSpriteSheet, graphics, parent->basePalette);
     Anim_StartIndexed(part, 0, 0, 1);
     Anim_Update(part);

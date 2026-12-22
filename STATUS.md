@@ -5,7 +5,7 @@ Full progress numbers, known limitations and planned work. For an overview see t
 
 ## Progress
 
-Measured on 2026-12-21 from the build output and source scans.
+Measured on 2026-12-22 from the build output and source scans.
 
 | Step | Progress |
 |---|---|
@@ -15,21 +15,21 @@ Measured on 2026-12-21 from the build output and source scans.
 | Game data tables in C | ✅ **All numeric tables are C.** **RPG tables (19 of 19)** – enemy stats and names (`sEnemyData`, `sEnemyNameTextIds`), consumables, weapons, armor and item name / description ids, red / blue / yellow soul tables, soul shots and key souls, gold and prop drops, attack multipliers and status effects are C initializers in `src/data/`, generated from the ROM, with `ENEMY_ID_*`, `ITEM_ID_*` and `SOUL_TYPE_*` constants. **367 smaller behaviour tables** (boss part layouts and the pose tables of the jointed bosses – part offsets and rest angles –, background palette cycles, trigger zones, `s16` walk profiles, inline animation scripts written with `ANIM_SCRIPT_INLINE` / `ANIM_STEP`, enemy and player animation offsets, function-pointer tables, breakable blocks and props, shop stock and shop lists with `ITEM_CATEGORY_*`, button config; 141 files, ~34.9 KB in total) are generated the same way; bytes that no code reads are kept as separate `*Unused*` arrays. **Room definitions** (368 rooms: BG layers, graphics and palette loads, transitions, entity lists with `ROOM_ENTITY_KIND_*`, `ENEMY_ID_*`, `OBJECT_ID_*` and the items placed in rooms as `ITEM_ID_*`, the per-area room lists with `AREA_*` names; ~92 KB, 14 files `src/data/room*.c`) are C as well; the tilemaps and graphics they point to stay extracted. The **castle map** (`src/data/castle_map.c`: room, save / warp flags and wall / door edges of each of the 64 x 47 cells, breakable walls with `FLAG_BROKEN_WALL_*`) uses `MAP_CELL(AREA_*, room)` and `MAP_EDGE_*`. Sound ids are still plain numbers, as in the code. Unused copies of hit boxes and of the `graph/dr_objhit.h` assert strings that the original compiler left between the tables are kept as `…Unused…` arrays. `asm/data/` now holds only graphics, palettes, tilemaps, sprite sheets, sound and text, as `.incbin` references into your baserom; they stay outside C and are not counted here |
 | Functions with a name instead of an address | ✅ **100 %** (3,417 / 3,417 C functions) |
 | Functions with a descriptive name | ✅ **100 %** (3,417 / 3,417 C functions; the last 4 particle spawners are named after their rendered animation: `Effect_SpawnEmberParticle`, `Effect_SpawnRingParticle` …). All 56 room-object types (doors, candles, breakable blocks, moving / crumbling / pendulum platforms, elevator, save point, wrecking ball, Legion's walking corpses, the Chaotic Realm portal, …; two types are empty), all 32 event scenes (named after their dialogue: `EventSceneMeetYoko`, `EventSceneGrahamBattleStart`, `EventSceneJuliusModeEnding` …) and the debug modes (`GameModeDebugEventMenuUpdate`; the debug menu labels them only `4531`, `2739`, `2229`, `1967`) have descriptive names |
-| Local variables and parameters named | ✅ **100 %** (14,928 / 14,928) |
+| Local variables and parameters named | ✅ **100 %** (14,932 / 14,932) |
 | Structure fields named | 🔄 **98.2 %** (3,192 / 3,250 declared; 99.99 % of accesses) – most of the rest are the offset-named slots of the raw work-area view; fields that the code only writes are named `unused_*`; fields that it reads but never writes (always 0, e.g. `gameState.mapVariant`, `konamiCodeEnableBits`) say so in a comment |
 | Entity work area as typed structures | 🔄 372 per-type structures; 3 lines (a word read, an unreferenced helper and the view that runs past the work area) and 3 macros still use the raw offset view |
 | Source files grouped into modules | ✅ **100 %** – the 1,701 ROM-address files (`code_XXXXXXXX.c`) are 162 complete modules (see *File layout*); no build-separated split files or `code_XXXXXXXX` names left |
 | Declarations in headers | 🔄 each module's functions used by other files are declared in `include/<module>.h`; no implicit declarations; calls compiled without a prototype in the original use a declared `...Wide` alias (28 functions); functions whose code returns a halfword are declared with that result type (`Entity_GetTargetDistanceX` / `Y`, `Hit_CheckWithPlayer` …, 67 caller casts removed); 3 more aliases declare the real narrower type for the callers that used it (`Target_GetPixelXShort` / `YShort`, `Witch_SpawnOrbitParticlesSigned`); 10 functions keep caller-specific prototypes (13 local declarations); file-internal forward declarations in one block at the top of each file; ROM data declared in `include/data/` (18 tables still local; see *Known limitations*) |
-| Code cleanup | 🔄 stray `{ }` scope blocks and one-use helper locals removed where the code stays identical (405 → 77 blocks), hand-written soul graphics loading replaced by shared helpers; entity callbacks typed (`EntityFunc`), file-local entity accessor macros (`#define SPEED(e) …`) replaced by the structure fields they alias (303 → 92; fields that were read through a cast now have that type; the rest name a reused generic field, such as `velX` holding an angle, or wrap a test or statement), duplicated local structures (hit boxes, OAM entry, matrix) moved to headers, comments reviewed (one doc comment per function, notes about the decompilation process removed, `TODO` 126 → 24 open questions about types), duplicated `static inline` helpers merged into shared headers, `goto` rewritten as structured `if`/`else`, `switch`, `while` or direct `return` where the compiler output stays identical (627 → 64); 97.5 % of the game functions use neither compiler tricks nor matching-only constructs such as `goto` (48 `goto` left in the game code, plus 16 in the `m4a` sound engine, the same as in other GBA decompilations; see *Known limitations*); constants kept in a local variable only to steer the compiler replaced by literals, small inline functions or the calculation they came from (349 → 151); shift-based sign tricks (`(x << 16) >> 16`, `(x << 16) < 0`) rewritten as casts where the output stays identical (51 → 0); about 110 work-area fields retyped to the signedness the code reads them with, removing about 470 casts, and byte or halfword views of shared fields replaced by named unions |
+| Code cleanup | 🔄 one formatting style in all source files and headers (braces on their own line, one statement per line, the same spacing everywhere); stray `{ }` scope blocks and one-use helper locals removed where the code stays identical (405 → 77 blocks), hand-written soul graphics loading replaced by shared helpers; entity callbacks typed (`EntityFunc`), file-local entity accessor macros (`#define SPEED(e) …`) replaced by the structure fields they alias (303 → 92; fields that were read through a cast now have that type; the rest name a reused generic field, such as `velX` holding an angle, or wrap a test or statement), duplicated local structures (hit boxes, OAM entry, matrix) moved to headers, comments reviewed (one doc comment per function, notes about the decompilation process removed, `TODO` 126 → 24 open questions about types), duplicated `static inline` helpers merged into shared headers, `goto` rewritten as structured `if`/`else`, `switch`, `while` or direct `return` where the compiler output stays identical (627 → 59); 97.1 % of the game functions use neither compiler tricks nor matching-only constructs such as `goto` (43 `goto` left in the game code, plus 16 in the `m4a` sound engine, the same as in other GBA decompilations; see *Known limitations*); constants kept in a local variable only to steer the compiler replaced by literals, small inline functions or the calculation they came from (349 → 151); shift-based sign tricks (`(x << 16) >> 16`, `(x << 16) < 0`) rewritten as casts where the output stays identical (51 → 0); about 110 work-area fields retyped to the signedness the code reads them with, removing about 470 casts, and byte or halfword views of shared fields replaced by named unions |
 | Hard-coded addresses | ✅ none for ROM data and RAM variables – every table, graphics, palette, map and room used from C is referenced by a symbol (264 data labels added; ROM tables whose pointers were written as raw bytes are typed structures), all of them with descriptive names (no `sUnk_…` left; tables that only exist as unused data are named `…Unused…`); VRAM tilemap blocks and OBJ tiles are written as `BG_SCREEN_ADDR(n)` / `VRAM_OBJ` (integer forms `BG_SCREEN_ADDR_INT(n)`, `VRAM_ADDR + offset` where the code computes on integers) |
-| Magic numbers as named constants | ✅ story and conversation flags (`FLAG_MET_GRAHAM` …), all runtime state bits (`STATE_BOSS_FIGHT` …) and defeated-boss bits (`BOSS_DEFEATED_DEATH` …), hit flags (`HIT_NO_DAMAGE` …), player action, action lock and soul state bits (`PLAYER_ACTION_AIRBORNE`, `ACTION_LOCK_WALK`, `SOUL_STATE_BAT_FORM` …), the 113 enemy numbers (`ENEMY_ID_IRON_GOLEM` …), button masks, hit boxes (`HITBOX(x, y, w, h)`), entity slot ranges (`ENTITY_SLOT_EFFECT_FIRST` …), music tracks and audio commands, the states of 81 entities (`MANTICORE_STATE_WALK` …) and 19 sound effects whose role is the same at every call site (`SE_MENU_CURSOR`, `SE_DOOR` …); about 277 other sound effects keep their number (naming them needs listening) |
-| Removing compiler tricks (`FAKEMATCH`) | 🔄 59 lines left in 23 of 168 C files (272 → 59; 1 added in `kyoma_demon.c` to drop `-fno-cse-follow-jumps` and merge `kyoma_demon_attack.c`, 1 removed in `player_julius.c`): most turned out to have a natural cause that plain C reproduces – division instead of a shift, dead stores, branch tails duplicated in the source and merged by the compiler, small inline helpers, the type of a local variable, one variable reused in several blocks of a function, a value stored in both branches of an `if` instead of once after it, early returns instead of one combined condition, a pointer local for the current list node, a second constant derived from an earlier variable (`top + 2`) (see Known limitations for the rest) |
+| Magic numbers as named constants | ✅ story and conversation flags (`FLAG_MET_GRAHAM` …), all runtime state bits (`STATE_BOSS_FIGHT` …) and defeated-boss bits (`BOSS_DEFEATED_DEATH` …), hit flags (`HIT_NO_DAMAGE` …), player action, action lock and soul state bits (`PLAYER_ACTION_AIRBORNE`, `ACTION_LOCK_WALK`, `SOUL_STATE_BAT_FORM` …), the 113 enemy numbers (`ENEMY_ID_IRON_GOLEM` …), button masks, hit boxes (`HITBOX(x, y, w, h)`), entity slot ranges (`ENTITY_SLOT_EFFECT_FIRST` …), music tracks and audio commands, the states of entities and the steps of menus, scenes and attacks (`MANTICORE_STATE_WALK`, `SUB_MODE_PAUSE_MENU`, `GOLEM_ATTACK_SMASH_START` …) and 19 sound effects whose role is the same at every call site (`SE_MENU_CURSOR`, `SE_DOOR` …); about 277 other sound effects keep their number (naming them needs listening) |
+| Removing compiler tricks (`FAKEMATCH`) | 🔄 55 lines left in 23 of 168 C files (272 → 55; 1 added in `kyoma_demon.c` to drop `-fno-cse-follow-jumps` and merge `kyoma_demon_attack.c`): most turned out to have a natural cause that plain C reproduces – division instead of a shift, dead stores, branch tails duplicated in the source and merged by the compiler, small inline helpers (also ones that return 1 or 0 to the caller), the type of a local variable, one variable reused in several blocks of a function, a value stored in both branches of an `if` instead of once after it, early returns instead of one combined condition, a pointer local for the current list node, a second constant derived from an earlier variable (`top + 2`) (see Known limitations for the rest) |
 
 ## Known limitations
 
-- **`FAKEMATCH`** – 59 lines force the compiler's output (`register ... asm("rN")`
-  pins, empty `asm("")`, one-shot `do { } while (0)`, two always-false pointer
-  tests that keep duplicated code alive until the last jump pass). The original code did not
+- **`FAKEMATCH`** – 55 lines force the compiler's output (`register ... asm("rN")`
+  pins, empty `asm("")`, one-shot `do { } while (0)`).
+  The original code did not
   contain them; each is marked `/* FAKEMATCH: reason */`. Many earlier ones turned
   out to have an ordinary cause in the source (a division instead of a shift, a
   store that the compiler removes, the same statement at the end of two branches,
@@ -40,13 +40,13 @@ Measured on 2026-12-21 from the build output and source scans.
   large functions (removing one shifts registers in the whole function),
   (b) CSE/combine decisions for which no plain C form has been found yet, and
   (c) two registers swapped by the local allocator in a small block.
-- **Clean-function number** – the 97.5 % (3,635 / 3,729 game functions) uses the
+- **Clean-function number** – the 97.1 % (3,623 / 3,731 game functions) uses the
   strict scan: it counts labelled tricks (`FAKEMATCH`), `goto`, and unlabelled
   shapes that are valid C but were probably not written that way (a placeholder
   local such as `zero = 0` or `m1 = -1`, a pointer to the entity's own field
   kept in a local variable, a field read through a cast, an unused local array
   for stack layout, an expression that only moves an instruction), which appear
-  in about 2.5 % of the functions. Earlier versions reported a narrower scan
+  in about 2.9 % of the functions. Earlier versions reported a narrower scan
   without those unlabelled shapes; this version adopts the strict scan as the
   sole figure. Two shapes that turned out to be ordinary C are not counted:
   chained assignments (`a = b = 0`, 22 functions) compile differently from two
@@ -54,7 +54,9 @@ Measured on 2026-12-21 from the build output and source scans.
   kept in a local variable (`reach = 8`, `row = 0x12`, `limit = 508` …, 58
   functions) are held in a register across calls or loops in the original code,
   which a literal does not reproduce. The scan may still overcount and is meant
-  as a lower bound.
+  as a lower bound. The value fell from 97.5 % when the formatting was unified:
+  16 functions had always contained a field read through a cast, but written as
+  `(u8*)&` without a space, which the scan did not recognise.
   Some casts turned out to be plain C: the compiler merges tests of two adjacent
   byte fields (`animStep == 0xC && animTimer == 2`) into one halfword load, so the
   casts that read such pairs as one halfword were not needed.
@@ -88,13 +90,14 @@ Measured on 2026-12-21 from the build output and source scans.
   behaviour, event scenes from the dialogue text they open and the room that
   places them; such names are inferred, not confirmed by the developers. Unidentified names are
   kept as numbers, because a wrong name is worse than a number.
-- **Entity states** – `state` and `subState` values are named by enums (about 4,500
-  places). The names are inferred from what the code of each state does, not from
-  watching the game, so some may be imprecise. 144 non-zero comparisons and
-  assignments are still numbers: cases that are unclear or too generic for a name,
-  such as a `subState` that holds a timer. Steps that only run in order (558 `case`
-  labels, advanced with `subState++`) and the reset to 0 after a state change (708)
-  are left as numbers on purpose.
+- **State names** – the values of `state`, `subState` and the other step fields are
+  named by enums (about 3,000 assignments and comparisons of `state` / `subState`
+  and all `case` labels of the step switches). The names are inferred from what the
+  code of each step does, not from watching the game, so some may be imprecise.
+  43 non-zero comparisons and assignments of `state` / `subState` are still numbers:
+  the field holds a counter, a "done once" flag, a variant passed to a new entity or
+  an index there. Switches over `animStep` keep the frame numbers (26 `case`
+  labels). The reset to 0 after a state change (533) is left as a number on purpose.
 - **Matching-driven style** – some functions use `goto`, odd temporaries or casts to
   reproduce the original instruction order. Where the original code read the same
   bytes both signed and unsigned, two structures describe them (e.g. `MenuListWork` /
@@ -167,8 +170,8 @@ Measured on 2026-12-21 from the build output and source scans.
   numbers (`constants/player_action_flags.h`, `action_lock_flags.h`,
   `soul_state_flags.h`, `enemy_ids.h`), entity slot ranges (`constants/entity_slots.h`),
   music tracks, audio commands and 19 sound effects whose role is clear from
-  every call site (`constants/songs.h`), and the states of 81 entities whose
-  dispatcher calls one update function per state (local `enum`s), animation,
+  every call site (`constants/songs.h`), the states and steps of the entities,
+  menus and scenes (local `enum`s, `constants/game_sub_modes.h`), animation,
   status effect, forced input, enemy and per-entity flag bits (`constants/anim_flags.h`,
   `status_effects.h`, `input_overrides.h`, `enemy_flags.h`, `enum`s after the work
   structures in `structs/entity_work.h`), 16-bit angles (`ANGLE_90`, `Cos`)

@@ -75,4 +75,3 @@ const struct BreakablePropVariant sBreakablePropVariants[] = {
         .box = 0x3010D0F8,
     },
 };
-

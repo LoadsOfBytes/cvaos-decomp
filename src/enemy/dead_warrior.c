@@ -74,12 +74,14 @@ void DeadWarrior_UpdateCharge(struct EwramData_EntityData *entity)
         /* fall through */
     case DEAD_WARRIOR_CHARGE_RUN:
         if ((u8)((u32)entity->timer % 25) == 0
-            && Entity_IsInRect(entity, -64, -64, 368, 288)) PlaySong(0x7D);
+            && Entity_IsInRect(entity, -64, -64, 368, 288))
+            PlaySong(0x7D);
         entity->timer++;
         if (entity->ext.deadWarrior.speed <= 0x1FFFF)
             entity->ext.deadWarrior.speed += 0x4000;
         entity->ext.deadWarrior.chargeFrame++;
-        if (entity->animStep == 1 && entity->animTimer == 1) entity->stage++;
+        if (entity->animStep == 1 && entity->animTimer == 1)
+            entity->stage++;
         if (entity->ext.deadWarrior.chargeFrame > 0x64)
         {
             PlaySong(0x127);
@@ -89,7 +91,8 @@ void DeadWarrior_UpdateCharge(struct EwramData_EntityData *entity)
         }
         break;
     case DEAD_WARRIOR_CHARGE_BRAKE:
-        if (entity->ext.deadWarrior.speed > 0) entity->ext.deadWarrior.speed -= 0x1000;
+        if (entity->ext.deadWarrior.speed > 0)
+            entity->ext.deadWarrior.speed -= 0x1000;
         timer = entity->timer + 1;
         entity->timer = timer;
         if (!(timer & 3))
@@ -101,7 +104,8 @@ void DeadWarrior_UpdateCharge(struct EwramData_EntityData *entity)
             {
                 particle->drawSkip = 1;
                 particle->velX.whole = Q16(0.5);
-                if (entity->flipX) particle->velX.whole = -particle->velX.whole;
+                if (entity->flipX)
+                    particle->velX.whole = -particle->velX.whole;
             }
         }
         if (entity->animFlags & ANIM_FLAG_FINISHED)
@@ -130,7 +134,8 @@ s32 DeadWarrior_UpdateDeath(struct EwramData_EntityData *entity)
         Anim_StartIndexed(entity, 3, 0, 0);
         entity->subState = DEAD_WARRIOR_DEATH_FLY;
         entity->velX.whole = -Q16(2.5);
-        if (entity->flipX) entity->velX.whole = -entity->velX.whole;
+        if (entity->flipX)
+            entity->velX.whole = -entity->velX.whole;
         entity->velY.whole = -Q16(2.5);
         entity->accelY.whole = Q16(0.125);
         entity->timer = 0;
@@ -138,12 +143,15 @@ s32 DeadWarrior_UpdateDeath(struct EwramData_EntityData *entity)
     case DEAD_WARRIOR_DEATH_FLY:
         if (entity->timer <= 0x27)
         {
-            if (Entity_GetVisibilityPattern(0x28 - entity->timer)) entity->palette = 5;
-            else entity->palette = entity->basePalette;
+            if (Entity_GetVisibilityPattern(0x28 - entity->timer))
+                entity->palette = 5;
+            else
+                entity->palette = entity->basePalette;
         }
         timer = entity->timer + 1;
         entity->timer = timer;
-        if (!(timer & 7)) PlaySong(SE_ENEMY_DEATH);
+        if (!(timer & 7))
+            PlaySong(SE_ENEMY_DEATH);
         if (!(entity->timer & 3))
         {
             x = entity->posX.whole + (RandomSigned(0x10) << 16);
@@ -151,7 +159,8 @@ s32 DeadWarrior_UpdateDeath(struct EwramData_EntityData *entity)
         }
         EntityAccelerateAndMove(entity, 0x80000);
         if (!Entity_IsInActiveArea(entity)
-            || ((entity->animFlags & ANIM_FLAG_FINISHED) && entity->timer <= 0x80)) return 1;
+            || ((entity->animFlags & ANIM_FLAG_FINISHED) && entity->timer <= 0x80))
+            return 1;
         break;
     }
     return 0;
@@ -202,11 +211,14 @@ void DeadWarrior_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *h
 
 void EnemyDeadWarriorUpdate(struct EwramData_EntityData *entity)
 {
-    if (Enemy_PreUpdate(entity)) return;
+    if (Enemy_PreUpdate(entity))
+        return;
     Entity_HideAboveY(entity, -0x10);
     switch (entity->state)
     {
-    case DEAD_WARRIOR_STATE_CHARGE: DeadWarrior_UpdateCharge(entity); break;
+    case DEAD_WARRIOR_STATE_CHARGE:
+        DeadWarrior_UpdateCharge(entity);
+        break;
     case DEAD_WARRIOR_STATE_DEATH:
         if (DeadWarrior_UpdateDeath(entity))
         {

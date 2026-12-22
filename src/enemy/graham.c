@@ -121,6 +121,21 @@ enum {
     GRAHAM_PART_STATE_DEATH = 240,
 };
 
+/* Steps of GrahamSidePart_Update. */
+enum {
+    GRAHAM_PART_IDLE_START = 0,
+    GRAHAM_PART_IDLE_AIM = 1,
+    GRAHAM_PART_IDLE_WAIT = 2,
+    GRAHAM_PART_IDLE_ATTACK_WITH_OWNER = 3,
+};
+
+/* Steps of GrahamSidePart_Update. */
+enum {
+    GRAHAM_PART_RISE_START = 0,
+    GRAHAM_PART_RISE_AIM = 1,
+    GRAHAM_PART_RISE_MOVE = 2,
+};
+
 /* States of GrahamFirstForm (entity->state). */
 enum {
     GRAHAM_FIRST_FORM_STATE_TELEPORT = 3,
@@ -303,6 +318,14 @@ s32 Graham_CreateSceneObject(struct EwramData_EntityData *entity, s32 index)
     return 1;
 }
 
+/* Steps of Graham_UpdateIntro. */
+enum {
+    GRAHAM_INTRO_CREATE_HELPER = 0,
+    GRAHAM_INTRO_WAIT = 1,
+    GRAHAM_INTRO_WAIT_DOOR = 2,
+    GRAHAM_INTRO_WAIT_SCENE = 3,
+};
+
 /**
  * @brief Root intro state (1): gate menus, create the temporary scene helper,
  * pause player input and start scene entry 0, then reinitialize the encounter
@@ -315,7 +338,7 @@ void Graham_UpdateIntro(struct EwramData_EntityData *entity)
     Game_SetMenusEnabled(0);
     switch (entity->stage)
     {
-    case 0:
+    case GRAHAM_INTRO_CREATE_HELPER:
     {
         struct BgLayerState *camera;
         helper = Entity_CreateFromObjectTable(4);
@@ -328,12 +351,12 @@ void Graham_UpdateIntro(struct EwramData_EntityData *entity)
         entity->stage++;
         break;
     }
-    case 1:
+    case GRAHAM_INTRO_WAIT:
         SetPlayerInput(2, 0);
         if (--entity->timer == 255)
             entity->stage++;
         break;
-    case 2:
+    case GRAHAM_INTRO_WAIT_DOOR:
         if (!(gEwramData->gameState.stateFlags & STATE_DOOR_ACTIVE))
         {
             entity->hidden = 1;
@@ -342,13 +365,13 @@ void Graham_UpdateIntro(struct EwramData_EntityData *entity)
             entity->stage++;
         }
         break;
-    case 3:
+    case GRAHAM_INTRO_WAIT_SCENE:
         if (!object)
         {
             entity->spawnParam0 = 0;
             EnemyGrahamCreate(entity);
         }
-        else if (object->state == 128)
+        else if (object->state == EVENT_SCENE_END)
         {
             entity->spawnParam0 = 0;
             gEwramData->gameState.stateFlags &= ~STATE_MUSIC_COMMAND_SENT;
@@ -357,6 +380,12 @@ void Graham_UpdateIntro(struct EwramData_EntityData *entity)
         break;
     }
 }
+
+/* Steps of Graham_UpdatePhaseMonitor. */
+enum {
+    GRAHAM_MONITOR_WAIT_FIRST_FORM = 0,
+    GRAHAM_MONITOR_WAIT_BODY_DEFEAT = 1,
+};
 
 /**
  * @brief Root state (3): wait for flag 4, create the later combat body,
@@ -369,16 +398,16 @@ void Graham_UpdatePhaseMonitor(struct EwramData_EntityData *entity)
     s32 state = entity->subState;
     switch (state)
     {
-    case 0:
+    case GRAHAM_MONITOR_WAIT_FIRST_FORM:
         if (entity->ext.graham.flags & GRAHAM_FLAG_FIRST_FORM_DONE)
         {
             PlaySong(0x1DD);
             Graham_CreateCombatBody(entity);
-            entity->subState = 1;
+            entity->subState = GRAHAM_MONITOR_WAIT_BODY_DEFEAT;
             entity->stage = state;
         }
         break;
-    case 1:
+    case GRAHAM_MONITOR_WAIT_BODY_DEFEAT:
         if (child->enemyId == entity->enemyId && child && (child->enemyFlags & ENEMY_FLAG_DEFEATED))
         {
             Enemy_DropRewards(entity);
@@ -587,7 +616,8 @@ void Graham_SpawnSceneProjectile(struct EwramData_EntityData *entity)
 void Graham_UpdateDefeatScene(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *object = &gEwramData->entityData[entity->ext.grahamScene.objectIndex];
-    if (gEwramData->gameState.stateFlags & STATE_PLAYER_DEAD) return;
+    if (gEwramData->gameState.stateFlags & STATE_PLAYER_DEAD)
+        return;
     switch (entity->subState)
     {
     case GRAHAM_DEFEAT_DIALOGUE:
@@ -713,22 +743,22 @@ void Graham_UpdateDefeatScene(struct EwramData_EntityData *entity)
             if (entity->ext.graham.flags & GRAHAM_FLAG_SOUL_SET)
             {
                 struct EwramData_EntityData *projectile = &gEwramData->entityData[(u16)entity->ext.grahamScene.defeatProjectileIndex];
-                if (!projectile->updateFunc && object->subState == 3)
+                if (!projectile->updateFunc && object->subState == SOMA_AWAKENS_WAIT_TALK)
                     object->timer = (u32)projectile->updateFunc;
                 if ((u8)(entity->timer % 3) == 0)
                 {
-                    if (object->subState <= 6 || (object->subState == 7 && object->stage <= 1))
+                    if (object->subState < SOMA_AWAKENS_POWER_END || (object->subState == SOMA_AWAKENS_POWER_END && object->stage <= 1))
                     {
-                        if (object->subState == 7 && object->stage == 1)
+                        if (object->subState == SOMA_AWAKENS_POWER_END && object->stage == 1)
                             entity->timer = 7;
-                        else if (object->subState <= 4)
+                        else if (object->subState <= SOMA_AWAKENS_FLASH)
                             entity->timer = 7;
                         Graham_SpawnSceneProjectile(entity);
                     }
                 }
                 entity->timer++;
             }
-            if (object->state == 128)
+            if (object->state == EVENT_SCENE_END)
             {
                 u16 flag = entity->ext.graham.flags & GRAHAM_FLAG_SOUL_SET;
                 if (flag)
@@ -841,7 +871,8 @@ struct EwramData_EntityData *Graham_CreateCombatBody(struct EwramData_EntityData
     u8 *gfx3 = sGrahamSpriteSheet2;
     u8 *gfx1 = sGrahamGfx2;
     struct EwramData_EntityData *e = Entity_CreateObject(GrahamCombatBody_Update);
-    if (e == NULL) return NULL;
+    if (e == NULL)
+        return NULL;
     if (!Entity_LoadGraphics(e, gfx1, gfx2, 0, gfx3))
     {
         EntityDelete(e);
@@ -943,7 +974,8 @@ struct EwramData_EntityData *Graham_CreateBodyOverlay(struct EwramData_EntityDat
     u8 *gfx3 = sGrahamSpriteSheet2;
     u8 *gfx1 = sGrahamGfx2;
     struct EwramData_EntityData *e = Entity_CreateObject(GrahamBodyOverlay_Update);
-    if (e == NULL) return NULL;
+    if (e == NULL)
+        return NULL;
     if (!Entity_LoadGraphics(e, gfx1, gfx2, 0, gfx3))
     {
         EntityDelete(e);
@@ -976,7 +1008,6 @@ struct EwramData_EntityData *Graham_CreateBodyOverlay(struct EwramData_EntityDat
     }
     else
     {
-
         return e;
     }
 }
@@ -1046,10 +1077,10 @@ void GrahamBodyOverlay_Update(struct EwramData_EntityData *entity)
     first = (void *)entity->ext.graham.sidePart0;
     if (first->stage == 8)
     {
-        if (first->state == GRAHAM_PART_STATE_ATTACK && first->subState == 1)
+        if (first->state == GRAHAM_PART_STATE_ATTACK && first->subState == GRAHAM_PART_RISE_AIM)
         {
             second = (void *)GRAHAM_SIDE_PART_1(entity);
-            if (second->stage == 8 && second->state == GRAHAM_PART_STATE_ATTACK && second->subState == 1)
+            if (second->stage == 8 && second->state == GRAHAM_PART_STATE_ATTACK && second->subState == GRAHAM_PART_RISE_AIM)
                 PlaySong(0x10E);
             else
                 PlaySong(0x10F);
@@ -1057,7 +1088,7 @@ void GrahamBodyOverlay_Update(struct EwramData_EntityData *entity)
         }
     }
     second = (void *)GRAHAM_SIDE_PART_1(entity);
-    if (second->stage == 8 && second->state == GRAHAM_PART_STATE_ATTACK && second->subState == 1)
+    if (second->stage == 8 && second->state == GRAHAM_PART_STATE_ATTACK && second->subState == GRAHAM_PART_RISE_AIM)
         PlaySong(0x10F);
 }
 
@@ -1122,7 +1153,7 @@ void GrahamSidePart_Update(struct EwramData_EntityData *entity)
     s32 x, y, dx, r;
     s32 state;
 
-    if (mode == 0xD0)
+    if (mode == GRAHAM_PART_STATE_PREVIEW)
     {
         Anim_Update(entity);
         return;
@@ -1135,7 +1166,7 @@ void GrahamSidePart_Update(struct EwramData_EntityData *entity)
             return;
         }
         entity->ext.graham.flags = owner->ext.graham.flags;
-        if ((entity->ext.graham.flags & GRAHAM_FLAG_DEFEAT_START) && mode <= 0xDF)
+        if ((entity->ext.graham.flags & GRAHAM_FLAG_DEFEAT_START) && mode < GRAHAM_PART_STATE_DEFEAT)
         {
             entity->state = GRAHAM_PART_STATE_DEFEAT;
             entity->stage = 0;
@@ -1157,7 +1188,7 @@ void GrahamSidePart_Update(struct EwramData_EntityData *entity)
     case GRAHAM_PART_STATE_ACTIVE:
         switch (entity->subState)
         {
-        case 0:
+        case GRAHAM_PART_IDLE_START:
             if (entity->stage == 0)
             {
                 if (entity->animScriptIndex)
@@ -1171,7 +1202,7 @@ void GrahamSidePart_Update(struct EwramData_EntityData *entity)
                 entity->stage = 0;
             }
             break;
-        case 1:
+        case GRAHAM_PART_IDLE_AIM:
         {
             if (entity->ext.grahamPart.side)
                 entity->timer = waitA.t[entity->ext.grahamPart.step];
@@ -1185,14 +1216,14 @@ void GrahamSidePart_Update(struct EwramData_EntityData *entity)
             entity->subState++;
             entity->stage = 0;
         }
-        case 2:
+        case GRAHAM_PART_IDLE_WAIT:
             if (--entity->timer == 0xFF)
             {
                 entity->subState++;
                 entity->stage = 0;
             }
             break;
-        case 3:
+        case GRAHAM_PART_IDLE_ATTACK_WITH_OWNER:
         {
             if (owner->animStep == 0 && owner->animTimer == 0 && owner)
             {
@@ -1209,15 +1240,15 @@ void GrahamSidePart_Update(struct EwramData_EntityData *entity)
     case GRAHAM_PART_STATE_ATTACK:
         switch (entity->subState)
         {
-        case 0:
+        case GRAHAM_PART_RISE_START:
             entity->velY.whole = Q16(1);
             entity->stage = 0;
             entity->subState++;
             entity->ext.grahamPart.flash = 16;
-        case 1:
+        case GRAHAM_PART_RISE_AIM:
             entity->timer = rise.t[entity->stage] - 1;
             entity->subState++;
-        case 2:
+        case GRAHAM_PART_RISE_MOVE:
             if (entity->ext.grahamPart.flash)
             {
                 if ((s16)(entity->ext.grahamPart.flash % 3) == 0)
@@ -1246,7 +1277,7 @@ void GrahamSidePart_Update(struct EwramData_EntityData *entity)
                         Anim_StartIndexed(entity, 0, 0, 1);
                     entity->state = GRAHAM_PART_STATE_ACTIVE;
                     entity->stage = 0;
-                    entity->subState = 1;
+                    entity->subState = GRAHAM_PART_IDLE_AIM;
                 }
                 else
                 {
@@ -1283,7 +1314,8 @@ struct EwramData_EntityData *Graham_CreateAttacker(struct EwramData_EntityData *
     u8 *gfx3 = sGrahamSpriteSheet2;
     u8 *gfx1 = sGrahamGfx3;
     struct EwramData_EntityData *e = Entity_CreateObject(GrahamAttacker_Update);
-    if (e == NULL) return NULL;
+    if (e == NULL)
+        return NULL;
     if (!Entity_LoadGraphics(e, gfx1, gfx2, 0, gfx3))
     {
         EntityDelete(e);
@@ -1326,6 +1358,12 @@ struct EwramData_EntityData *Graham_CreateAttacker(struct EwramData_EntityData *
         (e)->subState = 0; \
     }
 
+/* Steps of GrahamAttacker_Update. */
+enum {
+    GRAHAM_ATTACKER_WIND_UP = 0,
+    GRAHAM_ATTACKER_ATTACK = 1,
+};
+
 /**
  * @brief Wait, move toward target X and sequence an attack effect with
  * timed recovery. Dispatch its death routine at GRAHAM_PART_STATE_DEATH and mirror
@@ -1361,7 +1399,7 @@ void GrahamAttacker_Update(struct EwramData_EntityData *entity)
     switch (state)
     {
     case GRAHAM_PART_STATE_APPEAR:
-        if (entity->subState == 0)
+        if (entity->subState == GRAHAM_ATTACKER_WIND_UP)
         {
             entity->subState++;
             entity->timer = 0x40;
@@ -1376,7 +1414,7 @@ void GrahamAttacker_Update(struct EwramData_EntityData *entity)
         }
         break;
     case GRAHAM_PART_STATE_ACTIVE:
-        if (entity->subState == 0)
+        if (entity->subState == GRAHAM_ATTACKER_WIND_UP)
         {
             s32 distance;
             Anim_StartIndexed(entity, 2, 0, 1);
@@ -1412,33 +1450,37 @@ void GrahamAttacker_Update(struct EwramData_EntityData *entity)
     case GRAHAM_PART_STATE_ATTACK:
         switch (entity->subState)
         {
-        case 0:
+        case GRAHAM_ATTACKER_WIND_UP:
             switch (entity->stage)
             {
-            case 0:
-                if (entity->animScriptIndex != 5) Anim_StartIndexed(entity, 5, 0, 0);
+            case STEP_START:
+                if (entity->animScriptIndex != 5)
+                    Anim_StartIndexed(entity, 5, 0, 0);
                 entity->stage++;
-            case 1:
+            case STEP_RUN:
                 if (entity->animDone)
                 {
                     PlaySong(0x111);
                     entity->subState++;
-                    entity->stage = 0;
+                    entity->stage = STEP_START;
                 }
                 break;
             }
             break;
-        case 1:
+        case GRAHAM_ATTACKER_ATTACK:
             switch (entity->stage)
             {
-            case 0:
-                if (entity->animScriptIndex != 3) Anim_StartIndexed(entity, 3, 0, 1);
+            case STEP_START:
+                if (entity->animScriptIndex != 3)
+                    Anim_StartIndexed(entity, 3, 0, 1);
                 GrahamAttacker_CreateAttackEffect(entity);
                 entity->timer = 0x80;
                 entity->stage++;
-            case 1:
-                if (entity->timer == 0x60) PlaySong(0x110);
-                if (--entity->timer == 0xFF) STATE(entity, 1);
+            case STEP_RUN:
+                if (entity->timer == 0x60)
+                    PlaySong(0x110);
+                if (--entity->timer == 0xFF)
+                    STATE(entity, 1);
                 break;
             }
             break;
@@ -1490,6 +1532,15 @@ static inline void SpawnSpark2(struct EwramData_EntityData *entity, s32 dx, s32 
     }
 }
 
+/* Steps of GrahamAttacker_UpdateDeath. */
+enum {
+    GRAHAM_ATTACKER_DEATH_START = 0,
+    GRAHAM_ATTACKER_DEATH_WAIT_OWNER = 1,
+    GRAHAM_ATTACKER_DEATH_SPARKS = 2,
+    GRAHAM_ATTACKER_DEATH_PAUSE = 3,
+    GRAHAM_ATTACKER_DEATH_BURST = 4,
+};
+
 /**
  * @brief Remove the linked attack effect, wait for owner flags and emit 32
  * table-positioned sparks/particles followed by a final burst. Request
@@ -1504,7 +1555,7 @@ void GrahamAttacker_UpdateDeath(struct EwramData_EntityData *entity)
     memcpy(positions, sGrahamAttackerPositions, sizeof(positions));
     switch (entity->subState)
     {
-    case 0:
+    case GRAHAM_ATTACKER_DEATH_START:
         Anim_StartIndexed(entity, 3, 0, 1);
         if (part->enemyId == entity->enemyId && part != NULL)
             part->deleteRequested = 1;
@@ -1512,14 +1563,14 @@ void GrahamAttacker_UpdateDeath(struct EwramData_EntityData *entity)
         entity->timer = 2;
         entity->subState++;
         entity->stage = 0;
-    case 1:
+    case GRAHAM_ATTACKER_DEATH_WAIT_OWNER:
         if (!(owner->enemyFlags & ENEMY_FLAG_DEFEATED) || owner == NULL || (owner->ext.graham.flags & GRAHAM_FLAG_BREAKUP))
         {
             entity->subState++;
             entity->stage = 0;
         }
         break;
-    case 2:
+    case GRAHAM_ATTACKER_DEATH_SPARKS:
     {
         if (--entity->timer == 0xFF)
         {
@@ -1537,7 +1588,7 @@ void GrahamAttacker_UpdateDeath(struct EwramData_EntityData *entity)
         }
     }
     break;
-    case 3:
+    case GRAHAM_ATTACKER_DEATH_PAUSE:
         if (entity->stage == 0)
         {
             entity->timer = 0x20;
@@ -1549,7 +1600,7 @@ void GrahamAttacker_UpdateDeath(struct EwramData_EntityData *entity)
             entity->stage = 0;
         }
         break;
-    case 4:
+    case GRAHAM_ATTACKER_DEATH_BURST:
     {
         s32 i;
         for (i = 0; i < 32; i += 4)
@@ -1609,7 +1660,8 @@ struct EwramData_EntityData *GrahamFirstForm_Create(struct EwramData_EntityData 
     u8 *gfx3 = sGrahamSpriteSheet1;
     u8 *gfx1 = sGrahamGfx1;
     struct EwramData_EntityData *e = Entity_CreateObject(GrahamFirstForm_Update);
-    if (e == NULL) return NULL;
+    if (e == NULL)
+        return NULL;
     if (!Entity_LoadGraphics(e, gfx1, gfx2, 0, gfx3))
     {
         EntityDelete(e);
@@ -1650,6 +1702,14 @@ struct EwramData_EntityData *GrahamFirstForm_Create(struct EwramData_EntityData 
 
 /* Graham core: vanish/reappear palette sequence, reposition, then combat. */
 #define SET_PALETTE(n) ObjPalette_LoadRange(sGrahamPalette1, n, 1, entity->palette)
+/* Steps of GrahamFirstForm_Update. */
+enum {
+    GRAHAM_FIRST_INTRO_RAISE = 0,
+    GRAHAM_FIRST_INTRO_APPEAR = 1,
+    GRAHAM_FIRST_INTRO_POSE = 2,
+    GRAHAM_FIRST_INTRO_WAIT = 3,
+};
+
 /**
  * @brief Dispatch first-form teleport/reappearance GRAHAM_FIRST_FORM_STATE_TELEPORT, attacks in
  * GRAHAM_FIRST_FORM_STATE_ATTACK/0xE0 and transition GRAHAM_FIRST_FORM_STATE_TRANSITION. Apply palette events, target
@@ -1681,7 +1741,7 @@ void GrahamFirstForm_Update(struct EwramData_EntityData *entity)
             {
                 entity->hp = 1500;
                 entity->subState += 2;
-                entity->stage = 0;
+                entity->stage = GRAHAM_FIRST_INTRO_RAISE;
             }
             else
             {
@@ -1694,25 +1754,29 @@ void GrahamFirstForm_Update(struct EwramData_EntityData *entity)
             if (--entity->timer == 255)
             {
                 entity->subState++;
-                entity->stage = 0;
+                entity->stage = GRAHAM_FIRST_INTRO_RAISE;
             }
             break;
         case GRAHAM_TELEPORT_REAPPEAR:
             switch (entity->stage)
             {
-            case 0:
+            case GRAHAM_FIRST_INTRO_RAISE:
                 entity->posY.part16.integer -= 32;
                 entity->stage++;
-            case 1:
+            case GRAHAM_FIRST_INTRO_APPEAR:
             {
                 u8 *frame;
                 if (entity->animScriptIndex != 6)
                     Anim_StartIndexed(entity, 6, 0, 0);
                 frame = &entity->animStep;
-                if (*frame == 2) SET_PALETTE(3);
-                if (*frame == 3) SET_PALETTE(2);
-                if (*frame == 4) SET_PALETTE(1);
-                if (*frame == 21) SET_PALETTE(0);
+                if (*frame == 2)
+                    SET_PALETTE(3);
+                if (*frame == 3)
+                    SET_PALETTE(2);
+                if (*frame == 4)
+                    SET_PALETTE(1);
+                if (*frame == 21)
+                    SET_PALETTE(0);
                 if (entity->animDone)
                 {
                     Entity_FaceTarget(entity);
@@ -1735,7 +1799,7 @@ void GrahamFirstForm_Update(struct EwramData_EntityData *entity)
                 }
                 break;
             }
-            case 2:
+            case GRAHAM_FIRST_INTRO_POSE:
             {
                 u8 *frame;
                 if (entity->animScriptIndex != 5)
@@ -1743,9 +1807,12 @@ void GrahamFirstForm_Update(struct EwramData_EntityData *entity)
                 frame = &entity->animStep;
                 if (*frame <= 14)
                     Entity_FaceTarget(entity);
-                if (*frame == 19) SET_PALETTE(2);
-                if (*frame == 20) SET_PALETTE(3);
-                if (*frame == 21) SET_PALETTE(0);
+                if (*frame == 19)
+                    SET_PALETTE(2);
+                if (*frame == 20)
+                    SET_PALETTE(3);
+                if (*frame == 21)
+                    SET_PALETTE(0);
                 if (entity->animDone)
                 {
                     SET_PALETTE(0);
@@ -1757,7 +1824,7 @@ void GrahamFirstForm_Update(struct EwramData_EntityData *entity)
                 }
                 break;
             }
-            case 3:
+            case GRAHAM_FIRST_INTRO_WAIT:
                 if (--entity->timer == 255)
                 {
                     u16 mask = entity->ext.graham.flags & state;
@@ -1968,14 +2035,14 @@ void GrahamFirstForm_UpdateAlternateAttack(struct EwramData_EntityData *entity)
     s32 state = entity->subState;
     switch (state)
     {
-    case 0:
+    case STEP_START:
         if (entity->animScriptIndex != 1)
             Anim_StartIndexed(entity, 1, 0, 1);
         entity->subState++;
         entity->stage = state;
         entity->timer = state;
         break;
-    case 1:
+    case STEP_RUN:
         Entity_FaceTarget(entity);
         if (--entity->timer == 255)
         {
@@ -2018,6 +2085,15 @@ void GrahamFirstForm_CreateTransitionPart(struct EwramData_EntityData *entity)
     Anim_Update(effect);
 }
 
+/* Steps of GrahamFirstForm_UpdateTransition. */
+enum {
+    GRAHAM_TRANSITION_SCENE_START = 0,
+    GRAHAM_TRANSITION_SCENE_DELAY = 1,
+    GRAHAM_TRANSITION_SCENE_CREATE = 2,
+    GRAHAM_TRANSITION_SCENE_WAIT_SCENE = 3,
+    GRAHAM_TRANSITION_SCENE_WAIT = 4,
+};
+
 /**
  * @brief Transition state (5): coordinate scene objects, replace graphics
  * and animate the transformation with a linked part. Set root flag 4
@@ -2033,14 +2109,14 @@ void GrahamFirstForm_UpdateTransition(struct EwramData_EntityData *entity)
     case GRAHAM_TRANSITION_SCENE:
         switch (entity->stage)
         {
-        case 0:
+        case GRAHAM_TRANSITION_SCENE_START:
             entity->timer = 0x20;
             entity->stage++;
-        case 1:
+        case GRAHAM_TRANSITION_SCENE_DELAY:
             if (--entity->timer == 0xFF)
                 entity->stage++;
             break;
-        case 2:
+        case GRAHAM_TRANSITION_SCENE_CREATE:
         {
             s32 created;
             if (owner->ext.graham.flags & GRAHAM_FLAG_SOUL_SET)
@@ -2056,14 +2132,14 @@ void GrahamFirstForm_UpdateTransition(struct EwramData_EntityData *entity)
                 Anim_StartIndexed(entity, 0, 0, 1);
             entity->timer = 0x40;
             break;
-        case 3:
+        case GRAHAM_TRANSITION_SCENE_WAIT_SCENE:
             if (object != NULL && (!object->updateFunc || object->enemyId != 0x20))
             {
                 entity->subState = GRAHAM_TRANSITION_LOAD_GRAPHICS;
                 entity->stage = 0;
             }
             break;
-        case 4:
+        case GRAHAM_TRANSITION_SCENE_WAIT:
             if (--entity->timer == 0xFF)
             {
                 entity->subState = GRAHAM_TRANSITION_LOAD_GRAPHICS;
@@ -2273,9 +2349,15 @@ void GrahamSpreadProjectile_Update(struct EwramData_EntityData *entity)
             entity->velX.whole = -entity->velX.whole;
         switch (entity->ext.grahamSpread.index)
         {
-        case 0: entity->velY.whole = -0x3800; break;
-        case 1: entity->velY.whole = state; break;
-        case 2: entity->velY.whole = 0x3800; break;
+        case 0:
+            entity->velY.whole = -0x3800;
+            break;
+        case 1:
+            entity->velY.whole = state;
+            break;
+        case 2:
+            entity->velY.whole = 0x3800;
+            break;
         }
         entity->state++;
         entity->stage = 0;
@@ -2374,7 +2456,8 @@ s32 Graham_CreateShotPair(struct EwramData_EntityData *owner, s32 low)
         i = 2;
         do
         {
-            if (*p != NULL) EntityDelete(*p);
+            if (*p != NULL)
+                EntityDelete(*p);
             p++;
             i--;
         } while (i >= 0);
@@ -2545,7 +2628,8 @@ s32 Graham_SpawnSpiralProjectiles(struct EwramData_EntityData *owner, s32 revers
             p = parts;
             do
             {
-                if (*p != NULL) EntityDelete(*p);
+                if (*p != NULL)
+                    EntityDelete(*p);
                 p++;
                 i++;
             } while (i < owner->ext.grahamSpiral.count);
@@ -2608,7 +2692,8 @@ void GrahamSpiralProjectile_Update(struct EwramData_EntityData *entity)
             entity->posY.whole = owner->posY.whole + dy + 0x200000;
             entity->subState++;
         }
-        if (entity->ext.grahamSpiral.scale <= 0xFFFF) entity->ext.grahamSpiral.scale += 0x800;
+        if (entity->ext.grahamSpiral.scale <= 0xFFFF)
+            entity->ext.grahamSpiral.scale += 0x800;
         ObjAffine_Set(entity->ext.grahamSpiral.rotation, entity->ext.grahamSpiral.scale, entity->ext.grahamSpiral.scale, entity->flipX, 0, entity->affineIndex);
         if (entity->ext.grahamSpiral.scale == 0x10000)
         {
@@ -2619,7 +2704,6 @@ void GrahamSpiralProjectile_Update(struct EwramData_EntityData *entity)
         break;
     case GRAHAM_SPIRAL_STATE_SPIRAL:
     {
-
         index = entity->ext.grahamSpiral.index;
         sin = Sin(index * (ANGLE_360 / entity->ext.grahamSpiral.count) + entity->ext.grahamSpiral.angle);
         cos = Sin(index * (ANGLE_360 / entity->ext.grahamSpiral.count) + ANGLE_90 + entity->ext.grahamSpiral.angle);
@@ -2630,10 +2714,12 @@ void GrahamSpiralProjectile_Update(struct EwramData_EntityData *entity)
         entity->posY.whole = sin + owner->posY.whole - 0x200000;
         entity->ext.grahamSpiral.radius.whole += 0x8000;
         entity->ext.grahamSpiral.angle += GRAHAM_SPIRAL_SPIN(entity);
-        if (entity->ext.grahamSpiral.scale <= 0xFFFF) entity->ext.grahamSpiral.scale += 0x800;
+        if (entity->ext.grahamSpiral.scale <= 0xFFFF)
+            entity->ext.grahamSpiral.scale += 0x800;
         entity->ext.grahamSpiral.rotation += entity->ext.grahamSpiral.rotationSpeed;
         ObjAffine_Set(entity->ext.grahamSpiral.rotation, 0x10000, 0x10000, entity->flipX, 0, entity->affineIndex);
-        if (EntityIsOutsideScreen(entity, 4)) STATE(entity, 0xF0);
+        if (EntityIsOutsideScreen(entity, 4))
+            STATE(entity, 0xF0);
         if (!(entity->timer & 0xF) && entity->timer > 0x20)
         {
             s32 offset = (10 - RandomNumberGenerator() % 20) << 16;
@@ -2651,7 +2737,8 @@ void GrahamSpiralProjectile_Update(struct EwramData_EntityData *entity)
         entity->ext.grahamSpiral.scale -= 0x800;
         if (entity->ext.grahamSpiral.scale >= 0)
         {
-            if (entity->ext.grahamSpiral.scale <= 0) STATE(entity, 0xF0);
+            if (entity->ext.grahamSpiral.scale <= 0)
+                STATE(entity, 0xF0);
             ObjAffine_Set(entity->ext.grahamSpiral.rotation, entity->ext.grahamSpiral.scale, entity->ext.grahamSpiral.scale, entity->flipX, 0, entity->affineIndex);
         }
         break;
@@ -2666,6 +2753,15 @@ void GrahamSpiralProjectile_Update(struct EwramData_EntityData *entity)
         Enemy_CheckHitPlayer(entity);
 }
 
+/* Steps of BossDefeat_EmitParticleWavesUnused. */
+enum {
+    GRAHAM_WAVES_STATE_INIT = 0,
+    GRAHAM_WAVES_STATE_DELAY = 1,
+    GRAHAM_WAVES_STATE_SPAWN_WAVES = 2,
+    GRAHAM_WAVES_STATE_SPAWN_BURST = 3,
+    GRAHAM_WAVES_STATE_FADE_WAIT = 4,
+};
+
 /**
  * @brief Unreferenced defeat effect next to GrahamBreakupFragment_Update: emit
  * BossDefeatParticle_Update particles in timed waves from the 4x15 offset table
@@ -2678,11 +2774,11 @@ void BossDefeat_EmitParticleWavesUnused(struct EwramData_EntityData *entity)
     memcpy(offsets, sBossDefeatBurstOffsets, sizeof(offsets));
     switch (entity->state)
     {
-    case 0:
+    case GRAHAM_WAVES_STATE_INIT:
         entity->timer = 8;
         entity->accelX.whole = Q16(2);
         entity->state++;
-    case 1:
+    case GRAHAM_WAVES_STATE_DELAY:
         if (entity->timer == 0)
         {
             entity->timer = 0x80;
@@ -2691,7 +2787,7 @@ void BossDefeat_EmitParticleWavesUnused(struct EwramData_EntityData *entity)
         }
         entity->timer--;
         break;
-    case 2:
+    case GRAHAM_WAVES_STATE_SPAWN_WAVES:
         if (!(entity->timer % 32))
         {
             BgPalette_StartColorFade(0x1F, 0x1F, 0x1F, 0, 0x10000, 0x20);
@@ -2715,7 +2811,8 @@ void BossDefeat_EmitParticleWavesUnused(struct EwramData_EntityData *entity)
                     for (side = 0; side <= 1; side++)
                     {
                         struct EwramData_EntityData *effect;
-                        if (row == 0 && side == 0) continue;
+                        if (row == 0 && side == 0)
+                            continue;
                         effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BossDefeatParticle_Update);
                         if (effect != NULL)
                         {
@@ -2738,7 +2835,7 @@ void BossDefeat_EmitParticleWavesUnused(struct EwramData_EntityData *entity)
         entity->accelX.whole -= 0x600;
         entity->timer = timer - 1;
         break;
-    case 3:
+    case GRAHAM_WAVES_STATE_SPAWN_BURST:
         if (entity->timer == 0)
         {
             s32 col, row, side;
@@ -2747,13 +2844,15 @@ void BossDefeat_EmitParticleWavesUnused(struct EwramData_EntityData *entity)
                 for (row = 0; row <= 3; row++)
                 {
                     struct BurstOffset *offset;
-                    if (offsets[row][col].x == 0xFF) continue;
+                    if (offsets[row][col].x == 0xFF)
+                        continue;
                     side = 0;
                     offset = (struct BurstOffset *)((u8 *)offsets + (row * 15 * 4 + col * 4));
                     for (; side <= 1; side++)
                     {
                         struct EwramData_EntityData *effect;
-                        if (row == 0 && side == 0) continue;
+                        if (row == 0 && side == 0)
+                            continue;
                         effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BossDefeatParticle_Update);
                         if (effect != NULL)
                         {
@@ -2776,7 +2875,7 @@ void BossDefeat_EmitParticleWavesUnused(struct EwramData_EntityData *entity)
         else
             entity->timer--;
         break;
-    case 4:
+    case GRAHAM_WAVES_STATE_FADE_WAIT:
         if (entity->timer == 0)
         {
             BossDefeat_RestoreEffectTiles();
@@ -2786,8 +2885,17 @@ void BossDefeat_EmitParticleWavesUnused(struct EwramData_EntityData *entity)
         entity->timer--;
         break;
     }
-    if (!entity->roomActive) BossDefeat_RestoreEffectTiles();
+    if (!entity->roomActive)
+        BossDefeat_RestoreEffectTiles();
 }
+
+/* Steps of BossDefeat_EmitSweepParticlesUnused. */
+enum {
+    GRAHAM_SWEEP_STATE_INIT = 0,
+    GRAHAM_SWEEP_STATE_DELAY = 1,
+    GRAHAM_SWEEP_STATE_SPAWN_PARTICLES = 2,
+    GRAHAM_SWEEP_STATE_FADE_WAIT = 3,
+};
 
 /**
  * @brief Unreferenced defeat effect next to GrahamBreakupFragment_Update: a
@@ -2799,18 +2907,18 @@ void BossDefeat_EmitSweepParticlesUnused(struct EwramData_EntityData *entity)
     s32 timer;
     switch (entity->state)
     {
-    case 0:
+    case GRAHAM_SWEEP_STATE_INIT:
         entity->timer = 8;
         entity->accelX.whole = Q16(2);
         entity->state++;
-    case 1:
+    case GRAHAM_SWEEP_STATE_DELAY:
         timer = entity->timer;
         if (timer != 0)
             goto tick;
         entity->timer = 64;
         entity->state++;
         break;
-    case 2:
+    case GRAHAM_SWEEP_STATE_SPAWN_PARTICLES:
         if (entity->timer != 0)
         {
             if ((entity->timer & 3) == 0)
@@ -2854,7 +2962,7 @@ void BossDefeat_EmitSweepParticlesUnused(struct EwramData_EntityData *entity)
             entity->state++;
         }
         break;
-    case 3:
+    case GRAHAM_SWEEP_STATE_FADE_WAIT:
         timer = entity->timer;
         if (timer != 0)
         {
@@ -2870,6 +2978,13 @@ void BossDefeat_EmitSweepParticlesUnused(struct EwramData_EntityData *entity)
         BossDefeat_RestoreEffectTiles();
 }
 
+/* Steps of GrahamBreakupFragment_Update. */
+enum {
+    GRAHAM_FRAGMENT_STATE_INIT = 0,
+    GRAHAM_FRAGMENT_STATE_DELAY = 1,
+    GRAHAM_FRAGMENT_STATE_FLY = 2,
+};
+
 /**
  * @brief Wait for a random delay while hidden, then reveal, move under
  * acceleration and delete when the fragment animation completes.
@@ -2878,7 +2993,7 @@ void GrahamBreakupFragment_Update(struct EwramData_EntityData *entity)
 {
     switch (entity->state)
     {
-    case 0:
+    case GRAHAM_FRAGMENT_STATE_INIT:
     {
         s32 graphics = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(entity, sDefeatParticleSpriteSheet, graphics, 6);
@@ -2890,14 +3005,14 @@ void GrahamBreakupFragment_Update(struct EwramData_EntityData *entity)
         entity->timer = RandomNumberGenerator() % 32;
         entity->hidden = 1;
     }
-    case 1:
+    case GRAHAM_FRAGMENT_STATE_DELAY:
         if (--entity->timer == 255)
         {
             entity->hidden = 0;
             entity->state++;
         }
         break;
-    case 2:
+    case GRAHAM_FRAGMENT_STATE_FLY:
         EntityAccelerateAndMove(entity, 0x80000);
         if (Anim_Update(entity) == 3)
             EntityDelete(entity);
@@ -3105,7 +3220,9 @@ s32 GrahamPart_TakeDamage(struct EwramData_EntityData *entity, s32 attacker, u16
 
 /* Five cumulative timer thresholds select one of two palette sequences. */
 static inline s32 AfterThreshold(s32 index)
-{ return index + 1; }
+{
+    return index + 1;
+}
 /**
  * @brief Use five cumulative timer thresholds to load one of two palette
  * sequences selected by kind. Advance the substate and return nonzero
@@ -3214,6 +3331,12 @@ void GrahamDeathSpark_Update(struct EwramData_EntityData *entity)
         EntityDelete(entity);
 }
 
+/* Steps of GrahamTransitionPart_Update. */
+enum {
+    GRAHAM_TRANSITION_PART_STATE_PLAY = 0,
+    GRAHAM_TRANSITION_PART_STATE_DELETE = 1,
+};
+
 /**
  * @brief Animate while visible. When the animation is done, advance to
  * the next state, hide and request deletion.
@@ -3222,15 +3345,15 @@ void GrahamTransitionPart_Update(struct EwramData_EntityData *entity)
 {
     switch (entity->state)
     {
-    case 0:
+    case GRAHAM_TRANSITION_PART_STATE_PLAY:
         if (entity->animDone)
         {
-            entity->state = 1;
+            entity->state = GRAHAM_TRANSITION_PART_STATE_DELETE;
             entity->stage = 0;
             entity->subState = 0;
         }
         break;
-    case 1:
+    case GRAHAM_TRANSITION_PART_STATE_DELETE:
         entity->hidden = 1;
         entity->deleteRequested = 1;
         break;

@@ -79,4 +79,3 @@ const u8 sCreakingSkullSpitTimes[3] = {
 const u8 sCreakingSkullPartTimers[13] = {
     58, 50, 42, 96, 88, 88, 88, 80, 72, 64, 60, 58, 50,
 };
-

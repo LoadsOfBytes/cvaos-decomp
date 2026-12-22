@@ -293,66 +293,74 @@ void EnemyDevilCreate(struct EwramData_EntityData *entity)
     Devil_ResetPartAngles(entity, 3);
     Devil_ResetPartAngles(entity, 7);
     Entity_UpdateBoxes(entity);
-    entity->state = 0;
+    entity->state = DEVIL_STATE_APPROACH;
     entity->subState = DEVIL_APPROACH_AMBUSH_WAIT;
     entity->hidden = 1;
     entity->ext.joint.hurtMask = 0x88;
     entity->ext.devil.intangible = 1;
 }
 
+/* Steps of DEVIL_WINGS. */
+enum {
+    DEVIL_WINGS_LOWER = 0,
+    DEVIL_WINGS_LOWERED = 1,
+    DEVIL_WINGS_RAISE = 2,
+    DEVIL_WINGS_RAISED = 3,
+};
+
 /* Devil flight state machine; DEVIL_WINGS is a macro (an inline function compiles differently). */
 
 #define DEVIL_WINGS(entity) \
-{ \
-    switch (entity->stage) \
     { \
-    case 0: \
-        Devil_UpdateAllParts(entity); \
-        if ((s8)--entity->timer <= 2) \
+        switch (entity->stage) \
         { \
-            entity->timer = 8; \
-            entity->stage++; \
-        } \
-        break; \
-    case 1: \
-        Devil_UpdateAllParts(entity); \
-        if ((s8)--entity->timer > 0) \
+        case DEVIL_WINGS_LOWER: \
+            Devil_UpdateAllParts(entity); \
+            if ((s8)--entity->timer <= 2) \
+            { \
+                entity->timer = 8; \
+                entity->stage++; \
+            } \
             break; \
-        entity->timer = 0x16; \
-        entity->stage++; \
-        entity->ext.joint.pose = DEVIL_POSE_WINGS_UP; \
-        DevilPart_Attach(entity, 1, 0, 0xA00, 0xA0000); \
-        DevilPart_Attach(entity, 2, 0, 0xA00, 0xD0000); \
-        DevilPart_Attach(entity, 3, 2, 0x800, 0xB0000); \
-        DevilPart_Attach(entity, 5, 4, -0xA00, 0xA0000); \
-        DevilPart_Attach(entity, 6, 4, -0xA00, 0xD0000); \
-        DevilPart_Attach(entity, 7, 6, -0x800, 0xB0000); \
-        break; \
-    case 2: \
-        Devil_UpdateAllParts(entity); \
-        if ((s8)--entity->timer <= 2) \
-        { \
-            entity->timer = 8; \
+        case DEVIL_WINGS_LOWERED: \
+            Devil_UpdateAllParts(entity); \
+            if ((s8)--entity->timer > 0) \
+                break; \
+            entity->timer = 0x16; \
             entity->stage++; \
-        } \
-        break; \
-    case 3: \
-        Devil_UpdateAllParts(entity); \
-        if ((s8)--entity->timer > 0) \
+            entity->ext.joint.pose = DEVIL_POSE_WINGS_UP; \
+            DevilPart_Attach(entity, 1, 0, 0xA00, 0xA0000); \
+            DevilPart_Attach(entity, 2, 0, 0xA00, 0xD0000); \
+            DevilPart_Attach(entity, 3, 2, 0x800, 0xB0000); \
+            DevilPart_Attach(entity, 5, 4, -0xA00, 0xA0000); \
+            DevilPart_Attach(entity, 6, 4, -0xA00, 0xD0000); \
+            DevilPart_Attach(entity, 7, 6, -0x800, 0xB0000); \
             break; \
-        entity->timer = 0x16; \
-        entity->stage = 0; \
-        Devil_RestoreParts(entity); \
-        entity->ext.joint.pose = DEVIL_POSE_WINGS_DOWN; \
-        DevilPart_Attach(entity, 1, 0, -0xA00, 0xA0000); \
-        DevilPart_Attach(entity, 2, 0, -0xA00, 0xD0000); \
-        DevilPart_Attach(entity, 3, 2, -0x800, 0xB0000); \
-        DevilPart_Attach(entity, 5, 4, 0xA00, 0xA0000); \
-        DevilPart_Attach(entity, 6, 4, 0xA00, 0xD0000); \
-        DevilPart_Attach(entity, 7, 6, 0x800, 0xB0000); \
-        break; \
-    } \
-}
+        case DEVIL_WINGS_RAISE: \
+            Devil_UpdateAllParts(entity); \
+            if ((s8)--entity->timer <= 2) \
+            { \
+                entity->timer = 8; \
+                entity->stage++; \
+            } \
+            break; \
+        case DEVIL_WINGS_RAISED: \
+            Devil_UpdateAllParts(entity); \
+            if ((s8)--entity->timer > 0) \
+                break; \
+            entity->timer = 0x16; \
+            entity->stage = DEVIL_WINGS_LOWER; \
+            Devil_RestoreParts(entity); \
+            entity->ext.joint.pose = DEVIL_POSE_WINGS_DOWN; \
+            DevilPart_Attach(entity, 1, 0, -0xA00, 0xA0000); \
+            DevilPart_Attach(entity, 2, 0, -0xA00, 0xD0000); \
+            DevilPart_Attach(entity, 3, 2, -0x800, 0xB0000); \
+            DevilPart_Attach(entity, 5, 4, 0xA00, 0xA0000); \
+            DevilPart_Attach(entity, 6, 4, 0xA00, 0xD0000); \
+            DevilPart_Attach(entity, 7, 6, 0x800, 0xB0000); \
+            break; \
+        } \
+    }
 
 /**
  * @brief Flight state machine (DEVIL_STATE_APPROACH): face the target and wait until it is
@@ -405,7 +413,7 @@ void Devil_UpdateApproach(struct EwramData_EntityData *entity)
         if ((s32)entity->ext.devil.speed > 0x1FFFF)
             entity->ext.devil.speed = 0x20000;
         done = Entity_MoveTowardPoint(entity, entity->ext.devil.targetX - bg->xPos.whole,
-                            entity->ext.devil.targetY - bg->yPos.whole, entity->ext.devil.speed);
+            entity->ext.devil.targetY - bg->yPos.whole, entity->ext.devil.speed);
         if (done)
         {
             entity->state = DEVIL_STATE_ATTACK;
@@ -1009,7 +1017,6 @@ void DevilPart_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit
 /* Devil part update: follows its joint of the parent's skeleton, aims the
  * sprite along the bone, maintains the hit box and blinks away on death. */
 
-
 #define HAS_SPRITE(e) (e->ext.jointPart.index == 0 || e->ext.jointPart.index == 2 || e->ext.jointPart.index == 3 || e->ext.jointPart.index == 4 || e->ext.jointPart.index == 6 || e->ext.jointPart.index == 7)
 
 /**
@@ -1136,7 +1143,7 @@ void DevilPart_Update(struct EwramData_EntityData *entity)
 void DevilProjectile_Spawn(struct EwramData_EntityData *owner, s32 x, s32 y, s32 vx, s32 vy, u8 timer)
 {
     struct EwramData_EntityData *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, DevilProjectile_Update);
-    struct SpriteBox box = {-5, -5, 10, 10};
+    struct SpriteBox box = { -5, -5, 10, 10 };
     if (part)
     {
         s32 graphics;

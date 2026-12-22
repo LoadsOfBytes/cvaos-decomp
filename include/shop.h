@@ -7,7 +7,6 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 
-
 extern void Shop_OpenList(struct GameState *shop, struct EwramData_EntityData *page);
 extern s32 Shop_UpdateList(struct GameState *owner, struct EwramData_EntityData *menu);
 

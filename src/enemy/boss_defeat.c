@@ -54,41 +54,49 @@ void BossDefeatParticle_Update(struct EwramData_EntityData *entity)
 {
     switch (entity->state)
     {
-        case 0:
-        {
-            s32 gfx = ObjGfx_Find(sCommonObjectGfx);
+    case OBJ_STATE_INIT:
+    {
+        s32 gfx = ObjGfx_Find(sCommonObjectGfx);
 
-            Sprite_Attach(entity, sDefeatParticleSpriteSheet, gfx, 8);
-            Anim_StartIndexed(entity, 0, 0, 0);
-            entity->drawFunc = Sprite_DrawEntity;
-            entity->spriteLayer = 0x10;
-            entity->objMode = 1;
-            entity->state++;
-        }
-        case 1:
-            EntityAccelerateAndMove(entity, 0x80000);
-            if (Anim_Update(entity) == 3)
-                EntityDelete(entity);
-            break;
+        Sprite_Attach(entity, sDefeatParticleSpriteSheet, gfx, 8);
+        Anim_StartIndexed(entity, 0, 0, 0);
+        entity->drawFunc = Sprite_DrawEntity;
+        entity->spriteLayer = 0x10;
+        entity->objMode = 1;
+        entity->state++;
+    }
+    case OBJ_STATE_ACTIVE:
+        EntityAccelerateAndMove(entity, 0x80000);
+        if (Anim_Update(entity) == 3)
+            EntityDelete(entity);
+        break;
     }
 }
 
 /* Wider sweep variant restores the shared object graphics when it ends. */
 static inline void RestoreEffectGraphics(void)
 {
-    if(gEwramData->gameState.stateFlags & STATE_BOSS_DEFEAT_TILES)
+    if (gEwramData->gameState.stateFlags & STATE_BOSS_DEFEAT_TILES)
     {
-        u8 *graphics=sCommonObjectGfxTiles;
-        s32 offset=ObjTiles_GetSlotTile((u8)ObjGfx_Find(graphics-4));
+        u8 *graphics = sCommonObjectGfxTiles;
+        s32 offset = ObjTiles_GetSlotTile((u8)ObjGfx_Find(graphics - 4));
         u32 *second;
-        offset<<=5;
-        DmaQueue_IndirectCopy(0x200,(u32 *)graphics,(u32 *)((u8 *)VRAM_OBJ+offset));
-        graphics+=0x200;
-        second=(u32 *)((u8 *)VRAM_OBJ+0x400+offset);
-        DmaQueue_IndirectCopy(0x200,(u32 *)graphics,second);
-        gEwramData->gameState.stateFlags&=~STATE_BOSS_DEFEAT_TILES;
+        offset <<= 5;
+        DmaQueue_IndirectCopy(0x200, (u32 *)graphics, (u32 *)((u8 *)VRAM_OBJ + offset));
+        graphics += 0x200;
+        second = (u32 *)((u8 *)VRAM_OBJ + 0x400 + offset);
+        DmaQueue_IndirectCopy(0x200, (u32 *)graphics, second);
+        gEwramData->gameState.stateFlags &= ~STATE_BOSS_DEFEAT_TILES;
     }
 }
+/* Steps of BossDefeatEffect_Update. */
+enum {
+    BOSS_DEFEAT_EFFECT_STATE_INIT = 0,
+    BOSS_DEFEAT_EFFECT_STATE_DELAY = 1,
+    BOSS_DEFEAT_EFFECT_STATE_SPAWN_PARTICLES = 2,
+    BOSS_DEFEAT_EFFECT_STATE_FADE_WAIT = 3,
+};
+
 /**
  * @brief Run the delayed particle sweep and palette cleanup, then restore the
  * common effect tiles and remove.
@@ -96,78 +104,78 @@ static inline void RestoreEffectGraphics(void)
 void BossDefeatEffect_Update(struct EwramData_EntityData *entity)
 {
     s32 timer;
-    switch(entity->state)
+    switch (entity->state)
     {
-        case 0:
-            entity->timer=8;
-            entity->accelX.whole=Q16(2.25);
-            entity->state++;
-        case 1:
-            timer=entity->timer;
-            if(timer!=0)
-            {
-                entity->timer=timer-1;
-                break;
-            }
-            entity->timer=64;
-            entity->state++;
+    case BOSS_DEFEAT_EFFECT_STATE_INIT:
+        entity->timer = 8;
+        entity->accelX.whole = Q16(2.25);
+        entity->state++;
+    case BOSS_DEFEAT_EFFECT_STATE_DELAY:
+        timer = entity->timer;
+        if (timer != 0)
+        {
+            entity->timer = timer - 1;
             break;
-        case 2:
-            if(entity->timer!=0)
+        }
+        entity->timer = 64;
+        entity->state++;
+        break;
+    case BOSS_DEFEAT_EFFECT_STATE_SPAWN_PARTICLES:
+        if (entity->timer != 0)
+        {
+            if ((entity->timer & 3) == 0)
             {
-                if((entity->timer & 3)==0)
+                struct EwramData_EntityData *particle = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BossDefeatParticle_Update);
+                if (particle)
                 {
-                    struct EwramData_EntityData *particle=EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST,BossDefeatParticle_Update);
-                    if(particle)
-                    {
-                        s32 random,width,centerX;
-                        s32 jitterY,positionY,sweepY;
-                        particle->scrollWithBg=1;
-                        random=RandomSigned(4);
-                        width=entity->accelX.whole;
-                        centerX=entity->posX.whole;
-                        
-                        particle->posX.whole=centerX+(SweepWave(entity)<0 ? random-((-SweepWave(entity))>>16) : (SweepWave(entity)>>16)+random)*width;
-                        jitterY=(u32)RandomSigned(16)<<16;
-                        jitterY+=0x180000;
-                        positionY=entity->posY.whole+jitterY;
-                        sweepY=entity->timer<<15;
-                        sweepY-=0xC0000;
-                        particle->posY.whole=positionY+sweepY;
-                        particle->velY.whole=RandomSigned(0x4000)+0x4000;
-                        particle->accelY.whole-=Q16(0.125);
-                        if((entity->timer & 7)==0)
-                            PlaySong(0x77);
-                    }
+                    s32 random, width, centerX;
+                    s32 jitterY, positionY, sweepY;
+                    particle->scrollWithBg = 1;
+                    random = RandomSigned(4);
+                    width = entity->accelX.whole;
+                    centerX = entity->posX.whole;
+
+                    particle->posX.whole = centerX + (SweepWave(entity) < 0 ? random - ((-SweepWave(entity)) >> 16) : (SweepWave(entity) >> 16) + random) * width;
+                    jitterY = (u32)RandomSigned(16) << 16;
+                    jitterY += 0x180000;
+                    positionY = entity->posY.whole + jitterY;
+                    sweepY = entity->timer << 15;
+                    sweepY -= 0xC0000;
+                    particle->posY.whole = positionY + sweepY;
+                    particle->velY.whole = RandomSigned(0x4000) + 0x4000;
+                    particle->accelY.whole -= Q16(0.125);
+                    if ((entity->timer & 7) == 0)
+                        PlaySong(0x77);
                 }
-                entity->accelX.whole-=0x400;
-                timer=entity->timer;
-                entity->timer=timer-1;
-                break;
             }
-            else
-            {
-                if(!(gEwramData->gameState.stateFlags & STATE_PLAYER_DEAD))
-                {
-                    BgPalette_StopColorFade();
-                    ObjPalette_StopColorFade();
-                }
-                entity->timer=64;
-                entity->state++;
-            }
+            entity->accelX.whole -= 0x400;
+            timer = entity->timer;
+            entity->timer = timer - 1;
             break;
-        case 3:
-            timer=entity->timer;
-            if(timer!=0)
+        }
+        else
+        {
+            if (!(gEwramData->gameState.stateFlags & STATE_PLAYER_DEAD))
             {
-                entity->timer=timer-1;
-                break;
+                BgPalette_StopColorFade();
+                ObjPalette_StopColorFade();
             }
-            RestoreEffectGraphics();
-            EntityDelete(entity);
-            return;
+            entity->timer = 64;
+            entity->state++;
+        }
+        break;
+    case BOSS_DEFEAT_EFFECT_STATE_FADE_WAIT:
+        timer = entity->timer;
+        if (timer != 0)
+        {
+            entity->timer = timer - 1;
+            break;
+        }
+        RestoreEffectGraphics();
+        EntityDelete(entity);
+        return;
     }
-    if(!entity->roomActive)
+    if (!entity->roomActive)
         RestoreEffectGraphics();
 }
 
@@ -217,77 +225,77 @@ void BossDefeatEffect_Spawn(s32 x, s32 y)
  */
 void HeadhunterDefeatEffect_Update(struct EwramData_EntityData *entity)
 {
-    struct BgLayerState *camera=&gEwramData->bgInfo[1];
+    struct BgLayerState *camera = &gEwramData->bgInfo[1];
     s32 timer;
-    switch(entity->state)
+    switch (entity->state)
     {
-        case 0:
-            entity->timer=8;
-            entity->accelX.whole=Q16(2);
-            entity->state++;
-        case 1:
-            timer=entity->timer;
-            if(timer!=0)
-            {
-                entity->timer=timer-1;
-                break;
-            }
-            timer=96;
-            entity->timer=timer;
-            entity->state++;
+    case BOSS_DEFEAT_EFFECT_STATE_INIT:
+        entity->timer = 8;
+        entity->accelX.whole = Q16(2);
+        entity->state++;
+    case BOSS_DEFEAT_EFFECT_STATE_DELAY:
+        timer = entity->timer;
+        if (timer != 0)
+        {
+            entity->timer = timer - 1;
             break;
-        case 2:
-            if(entity->timer!=0)
+        }
+        timer = 96;
+        entity->timer = timer;
+        entity->state++;
+        break;
+    case BOSS_DEFEAT_EFFECT_STATE_SPAWN_PARTICLES:
+        if (entity->timer != 0)
+        {
+            if ((entity->timer & 3) == 0)
             {
-                if((entity->timer & 3)==0)
+                struct EwramData_EntityData *particle = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BossDefeatParticle_Update);
+                if (particle)
                 {
-                    struct EwramData_EntityData *particle=EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST,BossDefeatParticle_Update);
-                    if(particle)
-                    {
-                        u32 random;
-                        s32 x,y;
-                        particle->scrollWithBg=1;
-                        random=RandomNumberGenerator()%18;
-                        x=(random<<4)+112;
-                        x-=camera->xPos.part16.integer;
-                        particle->posX.part16.integer=x;
-                        random=RandomNumberGenerator();
-                        y=((random&7)<<3)+128;
-                        y-=camera->yPos.part16.integer;
-                        particle->posY.part16.integer=y;
-                        particle->velY.whole=Q16(0.25);
-                        particle->accelY.whole-=Q16(0.125);
-                    }
+                    u32 random;
+                    s32 x, y;
+                    particle->scrollWithBg = 1;
+                    random = RandomNumberGenerator() % 18;
+                    x = (random << 4) + 112;
+                    x -= camera->xPos.part16.integer;
+                    particle->posX.part16.integer = x;
+                    random = RandomNumberGenerator();
+                    y = ((random & 7) << 3) + 128;
+                    y -= camera->yPos.part16.integer;
+                    particle->posY.part16.integer = y;
+                    particle->velY.whole = Q16(0.25);
+                    particle->accelY.whole -= Q16(0.125);
                 }
-                entity->accelX.whole-=0x600;
-                timer=entity->timer;
-                entity->timer=timer-1;
-                break;
             }
-            else
-            {
-                if(!(gEwramData->gameState.stateFlags & STATE_PLAYER_DEAD))
-                {
-                    BgPalette_StopColorFade();
-                    ObjPalette_StopColorFade();
-                }
-                timer=64;
-                entity->timer=timer;
-                entity->state++;
-            }
+            entity->accelX.whole -= 0x600;
+            timer = entity->timer;
+            entity->timer = timer - 1;
             break;
-        case 3:
-            timer=entity->timer;
-            if(timer!=0)
+        }
+        else
+        {
+            if (!(gEwramData->gameState.stateFlags & STATE_PLAYER_DEAD))
             {
-                entity->timer=timer-1;
-                break;
+                BgPalette_StopColorFade();
+                ObjPalette_StopColorFade();
             }
-            RestoreEffectGraphics();
-            EntityDelete(entity);
-            return;
+            timer = 64;
+            entity->timer = timer;
+            entity->state++;
+        }
+        break;
+    case BOSS_DEFEAT_EFFECT_STATE_FADE_WAIT:
+        timer = entity->timer;
+        if (timer != 0)
+        {
+            entity->timer = timer - 1;
+            break;
+        }
+        RestoreEffectGraphics();
+        EntityDelete(entity);
+        return;
     }
-    if(!entity->roomActive)
+    if (!entity->roomActive)
         RestoreEffectGraphics();
 }
 
@@ -300,22 +308,22 @@ void ChaosDefeatParticle_Update(struct EwramData_EntityData *entity)
 {
     switch (entity->state)
     {
-        case 0:
-        {
-            s32 gfx = ObjGfx_Find(sCommonObjectGfx);
+    case OBJ_STATE_INIT:
+    {
+        s32 gfx = ObjGfx_Find(sCommonObjectGfx);
 
-            Sprite_Attach(entity, sDefeatParticleSpriteSheet, gfx, 8);
-            Anim_StartIndexed(entity, 0, 0, 0);
-            entity->drawFunc = Sprite_DrawEntity;
-            entity->spriteLayer = 0x19;
-            entity->objMode = 1;
-            entity->state++;
-        }
-        case 1:
-            EntityAccelerateAndMove(entity, 0x80000);
-            if (Anim_Update(entity) == 3)
-                EntityDelete(entity);
-            break;
+        Sprite_Attach(entity, sDefeatParticleSpriteSheet, gfx, 8);
+        Anim_StartIndexed(entity, 0, 0, 0);
+        entity->drawFunc = Sprite_DrawEntity;
+        entity->spriteLayer = 0x19;
+        entity->objMode = 1;
+        entity->state++;
+    }
+    case OBJ_STATE_ACTIVE:
+        EntityAccelerateAndMove(entity, 0x80000);
+        if (Anim_Update(entity) == 3)
+            EntityDelete(entity);
+        break;
     }
 }
 
@@ -325,80 +333,80 @@ void ChaosDefeatParticle_Update(struct EwramData_EntityData *entity)
  */
 void ChaosDefeatEffect_Update(struct EwramData_EntityData *entity)
 {
-    struct EwramData *ewram=gEwramData;
+    struct EwramData *ewram = gEwramData;
     s32 timer;
-    switch(entity->state)
+    switch (entity->state)
     {
-        case 0:
-            entity->timer=8;
-            entity->accelX.whole=Q16(2);
-            entity->state++;
-        case 1:
-            timer=entity->timer;
-            if(timer!=0)
-            {
-                entity->timer=timer-1;
-                break;
-            }
-            entity->timer=64;
-            entity->state++;
+    case BOSS_DEFEAT_EFFECT_STATE_INIT:
+        entity->timer = 8;
+        entity->accelX.whole = Q16(2);
+        entity->state++;
+    case BOSS_DEFEAT_EFFECT_STATE_DELAY:
+        timer = entity->timer;
+        if (timer != 0)
+        {
+            entity->timer = timer - 1;
             break;
-        case 2:
-            if(entity->timer!=0)
+        }
+        entity->timer = 64;
+        entity->state++;
+        break;
+    case BOSS_DEFEAT_EFFECT_STATE_SPAWN_PARTICLES:
+        if (entity->timer != 0)
+        {
+            if ((entity->timer & 3) == 0)
             {
-                if((entity->timer & 3)==0)
+                struct EwramData_EntityData *particle = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ChaosDefeatParticle_Update);
+                if (particle)
                 {
-                    struct EwramData_EntityData *particle=EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST,ChaosDefeatParticle_Update);
-                    if(particle)
-                    {
-                        s32 random,width,centerX;
-                        s32 jitterY,positionY,sweepY;
-                        particle->scrollWithBg=1;
-                        random=RandomSigned(4);
-                        width=entity->accelX.whole;
-                        centerX=entity->posX.whole;
-                        
-                        particle->posX.whole=centerX+(SweepWave(entity)<0 ? random-((-SweepWave(entity))>>16) : (SweepWave(entity)>>16)+random)*width;
-                        jitterY=(u32)RandomSigned(16)<<16;
-                        jitterY+=0x180000;
-                        positionY=entity->posY.whole+jitterY;
-                        sweepY=entity->timer<<14;
-                        sweepY-=0x80000;
-                        particle->posY.whole=positionY+sweepY;
-                        particle->velY.whole=Q16(0.25);
-                        particle->accelY.whole-=Q16(0.125);
-                        if((entity->timer & 7)==0)
-                            PlaySong(0x77);
-                    }
+                    s32 random, width, centerX;
+                    s32 jitterY, positionY, sweepY;
+                    particle->scrollWithBg = 1;
+                    random = RandomSigned(4);
+                    width = entity->accelX.whole;
+                    centerX = entity->posX.whole;
+
+                    particle->posX.whole = centerX + (SweepWave(entity) < 0 ? random - ((-SweepWave(entity)) >> 16) : (SweepWave(entity) >> 16) + random) * width;
+                    jitterY = (u32)RandomSigned(16) << 16;
+                    jitterY += 0x180000;
+                    positionY = entity->posY.whole + jitterY;
+                    sweepY = entity->timer << 14;
+                    sweepY -= 0x80000;
+                    particle->posY.whole = positionY + sweepY;
+                    particle->velY.whole = Q16(0.25);
+                    particle->accelY.whole -= Q16(0.125);
+                    if ((entity->timer & 7) == 0)
+                        PlaySong(0x77);
                 }
-                entity->accelX.whole-=0x600;
-                timer=entity->timer;
-                entity->timer=timer-1;
-                break;
             }
-            else
-            {
-                if(!(ewram->gameState.stateFlags & STATE_PLAYER_DEAD))
-                {
-                    BgPalette_StopColorFade();
-                    ObjPalette_StopColorFade();
-                }
-                entity->timer=64;
-                entity->state++;
-            }
+            entity->accelX.whole -= 0x600;
+            timer = entity->timer;
+            entity->timer = timer - 1;
             break;
-        case 3:
-            timer=entity->timer;
-            if(timer!=0)
+        }
+        else
+        {
+            if (!(ewram->gameState.stateFlags & STATE_PLAYER_DEAD))
             {
-                entity->timer=timer-1;
-                break;
+                BgPalette_StopColorFade();
+                ObjPalette_StopColorFade();
             }
-            RestoreEffectGraphics();
-            EntityDelete(entity);
-            return;
+            entity->timer = 64;
+            entity->state++;
+        }
+        break;
+    case BOSS_DEFEAT_EFFECT_STATE_FADE_WAIT:
+        timer = entity->timer;
+        if (timer != 0)
+        {
+            entity->timer = timer - 1;
+            break;
+        }
+        RestoreEffectGraphics();
+        EntityDelete(entity);
+        return;
     }
-    if(!entity->roomActive)
+    if (!entity->roomActive)
         RestoreEffectGraphics();
 }
 
@@ -409,52 +417,52 @@ void ChaosDefeatEffect_Update(struct EwramData_EntityData *entity)
  */
 void BossRecoveryPickupParticle_Update(struct EwramData_EntityData *entity)
 {
-    struct BgLayerState *camera=&gEwramData->bgInfo[1];
-    switch(entity->state)
+    struct BgLayerState *camera = &gEwramData->bgInfo[1];
+    switch (entity->state)
     {
-        case 0:
+    case OBJ_STATE_INIT:
+    {
+        s32 graphics = ObjGfx_Find(sCommonObjectGfx);
+        Sprite_Attach(entity, sCommonObjectSpriteSheet, graphics, 7);
+        Anim_Start(entity, (struct AnimScript *)sRecoveryPickupParticleAnimScript, 0, 0);
+        entity->drawFunc = Sprite_DrawEntity;
+        entity->spriteLayer = 10;
+        entity->scrollWithBg = 1;
+        entity->state++;
+    }
+    case OBJ_STATE_ACTIVE:
+    {
+        s32 sine, offset, radius;
+        entity->ext.bossPickupParticle.radius += entity->ext.bossPickupParticle.speed;
+        entity->ext.bossPickupParticle.speed -= 0xC00;
+        if (entity->ext.bossPickupParticle.radius <= 0)
         {
-            s32 graphics=ObjGfx_Find(sCommonObjectGfx);
-            Sprite_Attach(entity,sCommonObjectSpriteSheet,graphics,7);
-            Anim_Start(entity, (struct AnimScript *)sRecoveryPickupParticleAnimScript, 0, 0);
-            entity->drawFunc=Sprite_DrawEntity;
-            entity->spriteLayer=10;
-            entity->scrollWithBg=1;
-            entity->state++;
+            EntityDelete(entity);
+            return;
         }
-        case 1:
+        sine = Cos(entity->ext.bossPickupParticle.angle);
+        radius = entity->ext.bossPickupParticle.radius;
+        offset = (radius >> 8) * (sine >> 8);
+        entity->posX.whole = entity->accelX.whole - camera->xPos.whole + offset;
+        sine = Sin(entity->ext.bossPickupParticle.angle);
+        radius = entity->ext.bossPickupParticle.radius;
+        offset = (radius >> 8) * (sine >> 8);
+        entity->posY.whole = entity->accelY.whole - camera->yPos.whole + offset;
+        entity->ext.bossPickupParticle.angle += entity->ext.bossPickupParticle.step;
+        if (!entity->flipX)
         {
-            s32 sine,offset,radius;
-            entity->ext.bossPickupParticle.radius+=entity->ext.bossPickupParticle.speed;
-            entity->ext.bossPickupParticle.speed-=0xC00;
-            if(entity->ext.bossPickupParticle.radius<=0)
-            {
-                EntityDelete(entity);
-                return;
-            }
-            sine=Cos(entity->ext.bossPickupParticle.angle);
-            radius=entity->ext.bossPickupParticle.radius;
-            offset=(radius>>8)*(sine>>8);
-            entity->posX.whole=entity->accelX.whole-camera->xPos.whole+offset;
-            sine=Sin(entity->ext.bossPickupParticle.angle);
-            radius=entity->ext.bossPickupParticle.radius;
-            offset=(radius>>8)*(sine>>8);
-            entity->posY.whole=entity->accelY.whole-camera->yPos.whole+offset;
-            entity->ext.bossPickupParticle.angle+=entity->ext.bossPickupParticle.step;
-            if(!entity->flipX)
-            {
-                entity->ext.bossPickupParticle.step+=0x40;
-                if(entity->ext.bossPickupParticle.step>0x1800)
-                    entity->ext.bossPickupParticle.step=0x1800;
-            }
-            else
-            {
-                entity->ext.bossPickupParticle.step-=0x40;
-                if(entity->ext.bossPickupParticle.step<-0x1800)
-                    entity->ext.bossPickupParticle.step=-0x1800;
-            }
-            break;
+            entity->ext.bossPickupParticle.step += 0x40;
+            if (entity->ext.bossPickupParticle.step > 0x1800)
+                entity->ext.bossPickupParticle.step = 0x1800;
         }
+        else
+        {
+            entity->ext.bossPickupParticle.step -= 0x40;
+            if (entity->ext.bossPickupParticle.step < -0x1800)
+                entity->ext.bossPickupParticle.step = -0x1800;
+        }
+        break;
+    }
     }
     Anim_Update(entity);
 }
@@ -468,190 +476,191 @@ void BossRecoveryPickupParticle_Update(struct EwramData_EntityData *entity)
  */
 void BossRecoveryPickup_Update(struct EwramData_EntityData *entity)
 {
-    struct BgLayerState *camera=&gEwramData->bgInfo[1];
+    struct BgLayerState *camera = &gEwramData->bgInfo[1];
     struct HitResult result;
     s32 collision;
-    switch(entity->state)
+    switch (entity->state)
     {
-        case BOSS_RECOVERY_PICKUP_STATE_DELAY:
-            if(entity->timer)
-            {
-                entity->timer--;
-                break;
-            }
-            entity->state=BOSS_RECOVERY_PICKUP_STATE_REVEAL;
-        case BOSS_RECOVERY_PICKUP_STATE_REVEAL:
-            Sound_PlayTracked(0x14C);
-            entity->hidden=0;
-            entity->state=BOSS_RECOVERY_PICKUP_STATE_GROW;
-        case BOSS_RECOVERY_PICKUP_STATE_GROW:
-            entity->timer++;
-            if(!(entity->timer & 1) && entity->ext.bossPickup.scale<=0x7FFF)
-            {
-                u16 angle=RandomNumberGenerator();
-                struct EwramData_EntityData *particle=EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST,BossRecoveryPickupParticle_Update);
-                if(particle)
-                {
-                    particle->accelX.whole=entity->posX.whole+camera->xPos.whole;
-                    particle->accelY.whole=entity->posY.whole+camera->yPos.whole;
-                    particle->flipX=RandomNumberGenerator() & 1;
-                    particle->ext.bossPickupParticle.angle=angle;
-                    particle->ext.bossPickupParticle.radius=RandomSigned(0x80000)+0x380000;
-                }
-            }
-            if(entity->ext.bossPickup.scale==0xF000)
-            {
-                Sound_StopTracked(0x14C);
-                PlaySong(0x14B);
-            }
-            if(entity->ext.bossPickup.scale<=0xFFFF)
-                entity->ext.bossPickup.scale+=0x200;
-            else
-            {
-                entity->hit.flags&=~HIT_NO_ATTACK;
-                entity->state=BOSS_RECOVERY_PICKUP_STATE_FALL;
-            }
+    case BOSS_RECOVERY_PICKUP_STATE_DELAY:
+        if (entity->timer)
+        {
+            entity->timer--;
             break;
-        case BOSS_RECOVERY_PICKUP_STATE_FALL:
-            entity->timer++;
-            if(!(entity->timer & 1))
+        }
+        entity->state = BOSS_RECOVERY_PICKUP_STATE_REVEAL;
+    case BOSS_RECOVERY_PICKUP_STATE_REVEAL:
+        Sound_PlayTracked(0x14C);
+        entity->hidden = 0;
+        entity->state = BOSS_RECOVERY_PICKUP_STATE_GROW;
+    case BOSS_RECOVERY_PICKUP_STATE_GROW:
+        entity->timer++;
+        if (!(entity->timer & 1) && entity->ext.bossPickup.scale <= 0x7FFF)
+        {
+            u16 angle = RandomNumberGenerator();
+            struct EwramData_EntityData *particle = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BossRecoveryPickupParticle_Update);
+            if (particle)
             {
-                s32 x=entity->posX.whole+(u32)RandomSigned(16)*0x10000;
-                s32 y=entity->posY.whole+(u32)RandomSigned(16)*0x10000;
-                s32 angle=RandomSigned(0x1000);
-                struct EwramData_EntityData *particle=Effect_CreateFromTable(x,y,angle,0,4,9);
-                if(particle)
-                {
-                    particle->velY.whole=RandomSigned(0x4000)-0x10000;
-                    particle->accelY.whole=-particle->velY.whole/32;
-                    particle->spriteLayer=10;
-                }
+                particle->accelX.whole = entity->posX.whole + camera->xPos.whole;
+                particle->accelY.whole = entity->posY.whole + camera->yPos.whole;
+                particle->flipX = RandomNumberGenerator() & 1;
+                particle->ext.bossPickupParticle.angle = angle;
+                particle->ext.bossPickupParticle.radius = RandomSigned(0x80000) + 0x380000;
             }
-            if(Sin(entity->ext.bossPickup.phase)<0)
-                entity->ext.bossPickup.scale=-Sin(entity->ext.bossPickup.phase)/3+0x10000;
-            else
-                entity->ext.bossPickup.scale=Sin(entity->ext.bossPickup.phase)/3+0x10000;
-            EntityAccelerateAndMoveY(entity,0x80000);
-            if(!entity->ext.bossPickup.landed)
+        }
+        if (entity->ext.bossPickup.scale == 0xF000)
+        {
+            Sound_StopTracked(0x14C);
+            PlaySong(0x14B);
+        }
+        if (entity->ext.bossPickup.scale <= 0xFFFF)
+            entity->ext.bossPickup.scale += 0x200;
+        else
+        {
+            entity->hit.flags &= ~HIT_NO_ATTACK;
+            entity->state = BOSS_RECOVERY_PICKUP_STATE_FALL;
+        }
+        break;
+    case BOSS_RECOVERY_PICKUP_STATE_FALL:
+        entity->timer++;
+        if (!(entity->timer & 1))
+        {
+            s32 x = entity->posX.whole + (u32)RandomSigned(16) * 0x10000;
+            s32 y = entity->posY.whole + (u32)RandomSigned(16) * 0x10000;
+            s32 angle = RandomSigned(0x1000);
+            struct EwramData_EntityData *particle = Effect_CreateFromTable(x, y, angle, 0, 4, 9);
+            if (particle)
             {
-                s32 x=(s16)entity->posX.part16.integer;
-                struct BgLayerState *bg=&gEwramData->bgInfo[1];
-                s32 y;
-                x+=(s16)bg->xPos.part16.integer;
-                y=(s16)entity->posY.part16.integer+(s16)bg->yPos.part16.integer;
-                if(Collision_GetPushUp(x,y+57) && (gIwramData.collisionProbeFlags & 2))
-                {
-                    entity->accelY.whole=0;
-                    entity->ext.bossPickup.landed=1;
-                }
+                particle->velY.whole = RandomSigned(0x4000) - 0x10000;
+                particle->accelY.whole = -particle->velY.whole / 32;
+                particle->spriteLayer = 10;
             }
-            else
+        }
+        if (Sin(entity->ext.bossPickup.phase) < 0)
+            entity->ext.bossPickup.scale = -Sin(entity->ext.bossPickup.phase) / 3 + 0x10000;
+        else
+            entity->ext.bossPickup.scale = Sin(entity->ext.bossPickup.phase) / 3 + 0x10000;
+        EntityAccelerateAndMoveY(entity, 0x80000);
+        if (!entity->ext.bossPickup.landed)
+        {
+            s32 x = (s16)entity->posX.part16.integer;
+            struct BgLayerState *bg = &gEwramData->bgInfo[1];
+            s32 y;
+            x += (s16)bg->xPos.part16.integer;
+            y = (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer;
+            if (Collision_GetPushUp(x, y + 57) && (gIwramData.collisionProbeFlags & 2))
             {
-                EntityDampVelocityY(entity,6);
-                if(entity->velY.whole<=0xFFF)
-                    entity->velY.whole=0;
-                if(!entity->velY.whole)
-                {
-                    if(!(entity->ext.bossPickup.phase & 0x7FFF))
-                        PlaySong(0x14A);
-                    entity->ext.bossPickup.phase+=0x200;
-                    entity->posY.whole+=Sin(entity->ext.bossPickup.phase/4)/4;
-                }
+                entity->accelY.whole = 0;
+                entity->ext.bossPickup.landed = 1;
             }
+        }
+        else
+        {
+            EntityDampVelocityY(entity, 6);
+            if (entity->velY.whole <= 0xFFF)
+                entity->velY.whole = 0;
+            if (!entity->velY.whole)
+            {
+                if (!(entity->ext.bossPickup.phase & 0x7FFF))
+                    PlaySong(0x14A);
+                entity->ext.bossPickup.phase += 0x200;
+                entity->posY.whole += Sin(entity->ext.bossPickup.phase / 4) / 4;
+            }
+        }
 
-            collision = Hit_CheckWithPlayer(&result,entity);
-            collision=(u32)collision<<16;
-            collision=(u32)collision>>16;
-            collision=(u8)(collision & 1); if(collision)
-            {
-                entity->state=BOSS_RECOVERY_PICKUP_STATE_COLLECT;
-                PlaySong(0xF8);
-                entity->hidden=1;
-            }
-            break;
-        case BOSS_RECOVERY_PICKUP_STATE_COLLECT:
-            if(EVENT(entity))
-                Player_ApplyJuliusStatGrowth();
-            Player_RestoreHPAndMP();
-            entity->stage=64;
-            entity->subState=1;
-            Game_SetMenusEnabled(0);
-            gEwramData->paused=1;
-            entity->timer=0;
-            entity->state=BOSS_RECOVERY_PICKUP_STATE_REFILL;
-            if(EVENT(entity))
-            {
-                gEwramData->gameState.bossEventFlags|=1<<EVENT(entity);
-                gEwramData->gameState.stateFlags&=~STATE_BOSS_FIGHT;
-            }
-            break;
-        case BOSS_RECOVERY_PICKUP_STATE_REFILL:
-            entity->subState=0;
-            if(gEwramData->gameState.hudHP<gEwramData->playerStatus.currentHP ||
-               gEwramData->gameState.hudMP<gEwramData->playerStatus.currentMP)
-            {
-                if(!(entity->timer & 7))
-                    PlaySong(0x140);
-                entity->timer++;
-            }
-            else
-                entity->state=BOSS_RECOVERY_PICKUP_STATE_DELETE;
-            break;
-        case BOSS_RECOVERY_PICKUP_STATE_DELETE:
-            if(ENTITY_RENDER_FLAGS16(entity) & 0x101F)
-                ObjAffine_Free(entity->affineIndex);
-            EntityDelete(entity);
-            return;
+        collision = Hit_CheckWithPlayer(&result, entity);
+        collision = (u32)collision << 16;
+        collision = (u32)collision >> 16;
+        collision = (u8)(collision & 1);
+        if (collision)
+        {
+            entity->state = BOSS_RECOVERY_PICKUP_STATE_COLLECT;
+            PlaySong(0xF8);
+            entity->hidden = 1;
+        }
+        break;
+    case BOSS_RECOVERY_PICKUP_STATE_COLLECT:
+        if (EVENT(entity))
+            Player_ApplyJuliusStatGrowth();
+        Player_RestoreHPAndMP();
+        entity->stage = 64;
+        entity->subState = 1;
+        Game_SetMenusEnabled(0);
+        gEwramData->paused = 1;
+        entity->timer = 0;
+        entity->state = BOSS_RECOVERY_PICKUP_STATE_REFILL;
+        if (EVENT(entity))
+        {
+            gEwramData->gameState.bossEventFlags |= 1 << EVENT(entity);
+            gEwramData->gameState.stateFlags &= ~STATE_BOSS_FIGHT;
+        }
+        break;
+    case BOSS_RECOVERY_PICKUP_STATE_REFILL:
+        entity->subState = 0;
+        if (gEwramData->gameState.hudHP < gEwramData->playerStatus.currentHP
+            || gEwramData->gameState.hudMP < gEwramData->playerStatus.currentMP)
+        {
+            if (!(entity->timer & 7))
+                PlaySong(0x140);
+            entity->timer++;
+        }
+        else
+            entity->state = BOSS_RECOVERY_PICKUP_STATE_DELETE;
+        break;
+    case BOSS_RECOVERY_PICKUP_STATE_DELETE:
+        if (ENTITY_RENDER_FLAGS16(entity) & 0x101F)
+            ObjAffine_Free(entity->affineIndex);
+        EntityDelete(entity);
+        return;
     }
-    ObjAffine_Set(0,entity->ext.bossPickup.scale,entity->ext.bossPickup.scale,entity->flipX,0,entity->affineIndex);
+    ObjAffine_Set(0, entity->ext.bossPickup.scale, entity->ext.bossPickup.scale, entity->flipX, 0, entity->affineIndex);
 }
 
 /**
  * @brief Update the existing boss-event/music flags and create a hidden delayed
  * recovery pickup with affine scaling and a custom draw callback.
  */
-void BossRecoveryPickup_Spawn(u16 x,u16 y,s32 event,s32 delay,s32 special)
+void BossRecoveryPickup_Spawn(u16 x, u16 y, s32 event, s32 delay, s32 special)
 {
     struct EwramData_EntityData *entity;
-    if(gEwramData->playerStatus.currentCharacter)
+    if (gEwramData->playerStatus.currentCharacter)
         Music_SubmitCommandOnce(MUSIC_PLAYER_MUTE(0));
-    if(gEwramData->gameState.bossRushMode)
-        gEwramData->gameState.bossEventFlags|=1<<event;
-    else if(!special && !gEwramData->playerStatus.currentCharacter)
+    if (gEwramData->gameState.bossRushMode)
+        gEwramData->gameState.bossEventFlags |= 1 << event;
+    else if (!special && !gEwramData->playerStatus.currentCharacter)
     {
-        gEwramData->gameState.bossEventFlags|=1<<event;
-        gEwramData->gameState.stateFlags&=~STATE_BOSS_FIGHT;
+        gEwramData->gameState.bossEventFlags |= 1 << event;
+        gEwramData->gameState.stateFlags &= ~STATE_BOSS_FIGHT;
     }
-    entity=EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST,BossRecoveryPickup_Update);
-    if(entity)
+    entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BossRecoveryPickup_Update);
+    if (entity)
     {
-        u16 sprite=ObjAffine_Alloc(1);
+        u16 sprite = ObjAffine_Alloc(1);
         s32 graphics;
-        if((s16)sprite<0)
+        if ((s16)sprite < 0)
         {
             EntityDelete(entity);
             return;
         }
-        entity->affineIndex=sprite;
-        entity->affine=1;
-        entity->doubleSize=1;
+        entity->affineIndex = sprite;
+        entity->affine = 1;
+        entity->doubleSize = 1;
         graphics = ObjGfx_Find(sCommonObjectGfx);
-        Sprite_Attach(entity,sCommonObjectSpriteSheet,graphics,7);
-        entity->drawFunc=BossRecoveryPickup_Draw;
-        entity->animFrame=0x7C;
-        entity->spriteLayer=10;
-        entity->scrollWithBg=1;
-        entity->posX.part16.integer=x;
-        entity->posY.part16.integer=y;
-        entity->accelY.whole=0x3000;
-        entity->timer=delay;
-        Hit_Enable(entity,11,0,0);
-        HitBox_SetAttackRaw(entity,HITBOX(-8, -8, 16, 16));
-        entity->hit.flags|=HIT_NO_ATTACK;
-        entity->hit.flags|=HIT_NO_DAMAGE;
-        entity->hidden=1;
-        if(!gEwramData->gameState.bossRushMode && gEwramData->playerStatus.currentCharacter)
-            entity->spawnParam0=event;
+        Sprite_Attach(entity, sCommonObjectSpriteSheet, graphics, 7);
+        entity->drawFunc = BossRecoveryPickup_Draw;
+        entity->animFrame = 0x7C;
+        entity->spriteLayer = 10;
+        entity->scrollWithBg = 1;
+        entity->posX.part16.integer = x;
+        entity->posY.part16.integer = y;
+        entity->accelY.whole = 0x3000;
+        entity->timer = delay;
+        Hit_Enable(entity, 11, 0, 0);
+        HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
+        entity->hit.flags |= HIT_NO_ATTACK;
+        entity->hit.flags |= HIT_NO_DAMAGE;
+        entity->hidden = 1;
+        if (!gEwramData->gameState.bossRushMode && gEwramData->playerStatus.currentCharacter)
+            entity->spawnParam0 = event;
     }
 }
 

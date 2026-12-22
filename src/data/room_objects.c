@@ -22,17 +22,17 @@ void Elevator_WallLeftCorrection();
 
 const u8 sRoomDecorationVariant0AnimScript0[] = {
     ANIM_SCRIPT_INLINE(1),
-        ANIM_STEP(0, 3),
+    ANIM_STEP(0, 3),
 };
 
 const u8 sRoomDecorationVariant0AnimScript1[] = {
     ANIM_SCRIPT_INLINE(4),
-        ANIM_STEP(0, 3), ANIM_STEP(1, 43), ANIM_STEP(2, 33), ANIM_STEP(3, 3),
+    ANIM_STEP(0, 3), ANIM_STEP(1, 43), ANIM_STEP(2, 33), ANIM_STEP(3, 3),
 };
 
 const u8 sRoomDecorationVariant0AnimScript2[] = {
     ANIM_SCRIPT_INLINE(4),
-        ANIM_STEP(3, 3), ANIM_STEP(2, 23), ANIM_STEP(1, 43), ANIM_STEP(0, 3),
+    ANIM_STEP(3, 3), ANIM_STEP(2, 23), ANIM_STEP(1, 43), ANIM_STEP(0, 3),
 };
 
 /* Three boxes (x, y, width, height) after the script; no code reads them. */
@@ -76,4 +76,3 @@ const u16 sConveyorSwitchColors[] = {
     0xF01, 0, 0xF02, 0, 0xF01, 0, 4, 1,
     0x503, 0, 0x504, 0, 0x505, 0, 0x504, 0,
 };
-

@@ -57,6 +57,25 @@ static inline void SetJuliusAnimF(struct EwramData_EntityData *entity, u8 anim, 
     }
 }
 
+/**
+ * @brief Touch down on the floor: reset the air state and play the landing
+ * sound. Returns 0 when the player cannot land or is not landing yet.
+ */
+static inline s32 Land(struct EwramData_EntityData *entity, s32 floor)
+{
+    if (!CanLand(entity, floor))
+        return 0;
+    if (!IsLanding(entity, floor))
+        return 0;
+    FLAGS(entity) |= PLAYER_ACTION_ON_GROUND;
+    entity->ext.player.airTime = 0;
+    FLAGS(entity) &= ~(PLAYER_ACTION_ANY_AIR | PLAYER_ACTION_ANIM_FINISHED);
+    entity->timer = 0;
+    PlaySong(0xBB);
+    entity->posY.part16.fraction = 0;
+    return 1;
+}
+
 static inline void PlayerCollision(struct EwramData_EntityData *entity)
 {
     s32 flag = 0;
@@ -75,9 +94,6 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
     s32 i;
     u32 flagsA, flagsB, flagsC, flagsD, flagsE;
     struct EwramData_EntityData *object;
-    s32 z;
-    struct EwramData **ew;
-    struct EwramData *g;
 
     gIwramData.objectFloorContact = 0;
     x = GetEntityRoomXPositionInteger(entity);
@@ -184,8 +200,7 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
     else
         FLAGS(entity) &= ~PLAYER_ACTION_LOW_CEILING;
     if (TIMER(entity) != 0)
-        TIMER(entity)
-        --;
+        TIMER(entity)--;
     probe = SolidPair(X, Y - 0x19);
     if (SolidPair(X, Y - 8))
     {
@@ -350,90 +365,34 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
             }
         }
     }
-    /* Landing tail: the ROM has "bne zero; b next; <no-floor block>; next:" although the code
-     * around it was optimized as one straight run (shared zero / EWRAM registers,
-     * reload scratch r1 then r2). The only form found that reproduces it lets the
-     * final cross-jump pass create the "b next":
-     *  - "(s32)entity > N" are opaque tests that never fire; they only keep the
-     *    duplicated code reachable until the last jump pass and then disappear;
-     *  - the first "if (statusEffects & 4)" is a copy that is merged into the one at
-     *    "next", leaving just the jump;
-     *  - "dup" is a copy of the actionLockFlags test placed between them so that the
-     *    reload scratch registers (which rotate r1, r2 in insn order) come out the
-     *    same in both copies; it is merged back into the real test;
-     *  - z / ew / g / b are explicit variables because CSE cannot carry the values
-     *    across the extra labels. */
-
     if (c != 0 || left != 0 || right != 0)
     {
-        s32 sc = c;
-
-        if (!CanLand(entity, sc))
+        if (!Land(entity, c))
             return;
-        if (!IsLanding(entity, sc))
-            return;
-        FLAGS(entity) |= PLAYER_ACTION_ON_GROUND;
-        {
-            register u8 b asm("r1"); /* FAKEMATCH: pinned register */
-
-            b = 0;
-            z = 0;
-            entity->ext.player.airTime = 0;
-            FLAGS(entity) &= ~(PLAYER_ACTION_ANY_AIR | PLAYER_ACTION_ANIM_FINISHED);
-            entity->timer = b;
-        }
-        PlaySong(0xBB);
-        entity->posY.part16.fraction = 0;
-        ew = &gEwramData;
-        g = *ew;
-        if ((s32)entity <= 1) /* FAKEMATCH: opaque pointer test, never true; keeps the copies below until the last jump pass */
-        {
-            if (g->playerState.actionLockFlags & ACTION_LOCK_LANDING)
-                goto zero;
-            if ((s32)entity > 0) /* FAKEMATCH: opaque pointer test, never true */
-                goto next;
-            if (g->playerStatus.statusEffects & STATUS_EFFECT_PETRIFY)
-            {
-                entity->velY.whole = z;
-                entity->accelY.whole = z;
-                return;
-            }
-            goto cont;
-        }
-        if (g->playerState.actionLockFlags & ACTION_LOCK_LANDING)
-            goto zero;
-        goto next;
     }
     else
     {
         FLAGS(entity) &= ~PLAYER_ACTION_ON_GROUND;
         return;
     }
-next:
-    if (g->playerStatus.statusEffects & STATUS_EFFECT_PETRIFY)
+    if ((gEwramData->playerState.actionLockFlags & ACTION_LOCK_LANDING)
+        || (gEwramData->playerStatus.statusEffects & STATUS_EFFECT_PETRIFY))
     {
-    zero:
-        entity->velY.whole = z;
-        entity->accelY.whole = z;
+        entity->velY.whole = 0;
+        entity->accelY.whole = 0;
         return;
     }
-cont:
     if (entity->velY.whole > Q16(6.25) || (FLAGS(entity) & PLAYER_ACTION_HURT))
     {
         FLAGS(entity) |= PLAYER_ACTION_HEAVY_LANDING;
         FLAGS(entity) &= ~PLAYER_ACTION_ANY_ATTACK;
         PlaySong(0xBB);
-        if (!((*ew)->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != 0x13)
-        {
-            Anim_StartIndexed(entity, 0x13, 1, 0);
-            entity->ext.player.requestedAnim = 0xFF;
-            FLAGS(entity) &= ~PLAYER_ACTION_ANIM_FINISHED;
-        }
+        SetJuliusAnimF(entity, 0x13, 0);
         entity->state = PLAYER_STATE_HEAVY_LANDING;
     }
     else if (!(FLAGS(entity) & PLAYER_ACTION_ANY_ATTACK))
     {
-        if (!(g->inputData.playerHeldInput & KEY_ALL_DIRECTIONS) && !((g->playerStatus.jumpButton | g->playerStatus.attackButton | g->playerStatus.abilityButton | g->playerStatus.guardianButton) & g->inputData.playerNewInput))
+        if (!(gEwramData->inputData.playerHeldInput & KEY_ALL_DIRECTIONS) && !((gEwramData->playerStatus.jumpButton | gEwramData->playerStatus.attackButton | gEwramData->playerStatus.abilityButton | gEwramData->playerStatus.guardianButton) & gEwramData->inputData.playerNewInput))
             entity->ext.player.requestedAnim = 0x12;
         if (gEwramData->inputData.playerHeldInput & (KEY_LEFT | KEY_RIGHT))
             SetJuliusAnimF(entity, 1, 1);
@@ -517,8 +476,7 @@ void Julius_TryStartDiveAttack(struct EwramData_EntityData *entity)
     u16 key;
     s32 speed;
 
-    if ((entity->ext.player.actionFlags & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_SUBMERGED
-        | PLAYER_ACTION_SWIMMING)) != PLAYER_ACTION_AIRBORNE)
+    if ((entity->ext.player.actionFlags & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_SUBMERGED | PLAYER_ACTION_SWIMMING)) != PLAYER_ACTION_AIRBORNE)
         return;
     ew = gEwramData;
     if (!(ew->inputData.playerHeldInput & KEY_DOWN))
@@ -661,22 +619,22 @@ void Julius_HandleJumpInput(struct EwramData_EntityData *entity)
     if (flags & PLAYER_ACTION_ANY_ATTACK)
         return;
     if (gEwramData->inputData.playerNewInput & gEwramData->playerStatus.abilityButton)
-    if (flags & PLAYER_ACTION_AIRBORNE)
-    if (!(flags & PLAYER_ACTION_HIGH_JUMP))
-    {
-        entity->ext.player.requestedAnim = 0xFF;
-        entity->state = PLAYER_STATE_HIGH_JUMP;
-        PlaySong(0xBA);
-        entity->ext.player.actionFlags = (entity->ext.player.actionFlags | PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_HIGH_JUMP)
-            & ~(PLAYER_ACTION_AIR_JUMP_USED | PLAYER_ACTION_CROUCHING | PLAYER_ACTION_ON_GROUND);
-        entity->accelY.whole = Q16(0.125);
-        if (!(entity->ext.player.actionFlags & PLAYER_ACTION_IN_CURRENT))
-            entity->velY.whole = -Q16(9);
-        else
-            entity->velY.whole = -Q16(2.25);
-        Afterimage_Create(entity, 0, 8, 0xD5);
-        Afterimage_Create(entity, 0, 4, 0xD4);
-    }
+        if (flags & PLAYER_ACTION_AIRBORNE)
+            if (!(flags & PLAYER_ACTION_HIGH_JUMP))
+            {
+                entity->ext.player.requestedAnim = 0xFF;
+                entity->state = PLAYER_STATE_HIGH_JUMP;
+                PlaySong(0xBA);
+                entity->ext.player.actionFlags = (entity->ext.player.actionFlags | PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_HIGH_JUMP)
+                    & ~(PLAYER_ACTION_AIR_JUMP_USED | PLAYER_ACTION_CROUCHING | PLAYER_ACTION_ON_GROUND);
+                entity->accelY.whole = Q16(0.125);
+                if (!(entity->ext.player.actionFlags & PLAYER_ACTION_IN_CURRENT))
+                    entity->velY.whole = -Q16(9);
+                else
+                    entity->velY.whole = -Q16(2.25);
+                Afterimage_Create(entity, 0, 8, 0xD5);
+                Afterimage_Create(entity, 0, 4, 0xD4);
+            }
     if ((u16)entity->ext.player.dropThroughTimer != 0)
         return;
     flags = entity->ext.player.actionFlags;
@@ -842,7 +800,7 @@ void Julius_UpdateJumpControl(struct EwramData_EntityData *entity)
  */
 void Julius_StartDeath(struct EwramData_EntityData *entity)
 {
-    gEwramData->gameState.subMode = 2;
+    gEwramData->gameState.subMode = SUB_MODE_DEATH;
     gEwramData->gameState.subModeStep = 0;
     if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != 0xC)
     {
@@ -994,6 +952,13 @@ void Julius_UpdateAbilityDash(struct EwramData_EntityData *entity)
         entity->state = PLAYER_STATE_NORMAL;
 }
 
+/* Steps of Julius_UpdateGrandCrossCast. */
+enum {
+    JULIUS_GRAND_CROSS_GATHER = 0,
+    JULIUS_GRAND_CROSS_CAST = 1,
+    JULIUS_GRAND_CROSS_RECOVER = 2,
+};
+
 /**
  * @brief Julius JULIUS_STATE_GRAND_CROSS_CAST, entered for the sub-weapon entry with castAnimKind set
  * (entry 3, Grand Cross): converging particles and animation 0xA,
@@ -1008,7 +973,7 @@ void Julius_UpdateGrandCrossCast(struct EwramData_EntityData *entity)
     entity->accelY.whole = 0;
     switch (entity->subState)
     {
-    case 0:
+    case JULIUS_GRAND_CROSS_GATHER:
         if (!(entity->timer & 1))
         {
             s16 angle = RandomNumberGenerator();
@@ -1039,7 +1004,7 @@ void Julius_UpdateGrandCrossCast(struct EwramData_EntityData *entity)
         else
             entity->timer--;
         break;
-    case 1:
+    case JULIUS_GRAND_CROSS_CAST:
         SetPlayerAnim2(entity, 0xB);
         if (entity->timer == 0)
         {
@@ -1049,7 +1014,7 @@ void Julius_UpdateGrandCrossCast(struct EwramData_EntityData *entity)
         else
             entity->timer--;
         break;
-    case 2:
+    case JULIUS_GRAND_CROSS_RECOVER:
         SetPlayerAnim2(entity, 0xA);
         if (entity->timer != 0)
             entity->timer--;
@@ -1067,8 +1032,7 @@ void Julius_UpdateGrandCrossCast(struct EwramData_EntityData *entity)
 static inline s32 TryBackdash(struct EwramData_EntityData *entity)
 {
     if ((NEW & gEwramData->playerStatus.abilityButton) && !(HELD & KEY_UP) && Player_HasAbility(0)
-        && !(FLAGS(entity) & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_CROUCHING | PLAYER_ACTION_LOW_CEILING
-            | PLAYER_ACTION_BACKDASHING)))
+        && !(FLAGS(entity) & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_CROUCHING | PLAYER_ACTION_LOW_CEILING | PLAYER_ACTION_BACKDASHING)))
     {
         SetPlayerBox(entity, 0x15, sSomaStandingBodyBox);
         FLAGS(entity) = (FLAGS(entity) & ~PLAYER_ACTION_ANIM_FINISHED) | PLAYER_ACTION_BACKDASHING;
@@ -1149,18 +1113,18 @@ void Julius_Update(struct EwramData_EntityData *entity)
     }
     switch (entity->ext.player.floorKind)
     {
-        case 0:
-            SpikeDamage(entity, 1);
-            break;
-        case 1:
-            SpikeDamage(entity, 0);
-            break;
-        case 2:
-            PLAYER_CONVEYOR_VELOCITY(entity) = gEwramData->gameState.conveyorSpeed;
-            break;
-        case 3:
-            PLAYER_CONVEYOR_VELOCITY(entity) = -gEwramData->gameState.conveyorSpeed;
-            break;
+    case 0:
+        SpikeDamage(entity, 1);
+        break;
+    case 1:
+        SpikeDamage(entity, 0);
+        break;
+    case 2:
+        PLAYER_CONVEYOR_VELOCITY(entity) = gEwramData->gameState.conveyorSpeed;
+        break;
+    case 3:
+        PLAYER_CONVEYOR_VELOCITY(entity) = -gEwramData->gameState.conveyorSpeed;
+        break;
     }
     entity->ext.player.floorKind = 0xFF;
     if (gEwramData->playerState.pendingHitDamage != 0)
@@ -1236,356 +1200,355 @@ void Julius_Update(struct EwramData_EntityData *entity)
     gEwramData->playerState.cachedPlayerY = entity->posY.whole;
     switch (entity->state)
     {
-        case PLAYER_STATE_NORMAL:
+    case PLAYER_STATE_NORMAL:
+    {
+        s32 speed = entity->velX.whole;
+        u32 mask = 0;
+
+        if (speed < 0)
+            speed = -speed;
+        if (!(FLAGS(entity) & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_BACKDASHING))
+            && ((FLAGS(entity) & PLAYER_ACTION_TOUCHING_WATER) != mask) && !(FLAGS(entity) & PLAYER_ACTION_SUBMERGED))
         {
-            s32 speed = entity->velX.whole;
-            u32 mask = 0;
-
-            if (speed < 0)
-                speed = -speed;
-            if (!(FLAGS(entity) & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_BACKDASHING))
-                && ((FLAGS(entity) & PLAYER_ACTION_TOUCHING_WATER) != mask) && !(FLAGS(entity) & PLAYER_ACTION_SUBMERGED))
+            if (speed > 0x18000)
             {
-                if (speed > 0x18000)
-                {
-                    if (!(entity->timer & 3))
-                        Player_SpawnSurfaceEffect(1);
-                }
-                else if (speed > 0xC000)
-                {
-                    if (!(entity->timer & 7))
-                        Player_SpawnSurfaceEffect(1);
-                }
+                if (!(entity->timer & 3))
+                    Player_SpawnSurfaceEffect(1);
             }
-            if (!(FLAGS(entity) & (PLAYER_ACTION_CROUCHING | PLAYER_ACTION_LOW_CEILING | PLAYER_ACTION_BACKDASHING)))
+            else if (speed > 0xC000)
             {
-                u32 left = HELD & KEY_LEFT;
-
-                if (left)
-                {
-                    entity->flipX = 1;
-                    entity->velX.whole = -Q16(2);
-                    entity->accelX.whole = 0;
-                }
-                else if (HELD & KEY_RIGHT)
-                {
-                    entity->flipX = 0;
-                    entity->velX.whole = Q16(2);
-                    entity->accelX.whole = left;
-                }
-                else
-                    entity->accelX.whole = (entity->velX.whole < 0) ? Q16(0.25) : -Q16(0.25);
-                if (!(FLAGS(entity) & PLAYER_ACTION_AIRBORNE))
-                {
-                    if ((entity->velX.whole > 0 && (FLAGS(entity) & PLAYER_ACTION_SLOPE_UP_RIGHT))
-                        || (entity->velX.whole < 0 && (FLAGS(entity) & PLAYER_ACTION_SLOPE_UP_LEFT)))
-                        SlopeSlowdown(entity, 0x18, 0x14, 0x12);
-                }
+                if (!(entity->timer & 7))
+                    Player_SpawnSurfaceEffect(1);
             }
-            else if (!(FLAGS(entity) & PLAYER_ACTION_BACKDASHING))
-            {
-                if (HELD & KEY_LEFT)
-                    entity->flipX = 1;
-                else if (HELD & KEY_RIGHT)
-                    entity->flipX = 0;
-                entity->accelX.whole = (entity->velX.whole < 0) ? Q16(0.25) : -Q16(0.25);
-            }
-            ApplyAccelX(entity);
-            if (FLAGS(entity) & PLAYER_ACTION_ON_GROUND)
-            {
-                entity->timer++;
-                if ((FLAGS(entity) & PLAYER_ACTION_ON_DROP_THROUGH_FLOOR) && (HELD & KEY_DOWN)
-                    && (NEW & gEwramData->playerStatus.jumpButton))
-                {
-                    entity->ext.player.dropThroughTimer = 0x10;
-                    if (FLAGS(entity) & PLAYER_ACTION_TOUCHING_WATER)
-                        entity->ext.player.dropThroughTimer = 0x20;
-                    FLAGS(entity) = (FLAGS(entity) | PLAYER_ACTION_AIRBORNE) & ~PLAYER_ACTION_ON_DROP_THROUGH_FLOOR;
-                    entity->velX.whole = 0;
-                    entity->velY.whole = 0;
-                    entity->accelY.whole = -0x1000;
-                }
-                if (!(FLAGS(entity) & (PLAYER_ACTION_ANY_AIR | PLAYER_ACTION_BACKDASHING)))
-                {
-                    if ((HELD & KEY_DOWN) || (FLAGS(entity) & PLAYER_ACTION_LOW_CEILING)
-                        || (gEwramData->playerStatus.inputOverrides & INPUT_OVERRIDE_DOWN))
-                    {
-                        if (!(FLAGS(entity) & PLAYER_ACTION_CROUCHING))
-                        {
-                            FLAGS(entity) = (FLAGS(entity) | PLAYER_ACTION_CROUCHING) & ~PLAYER_ACTION_BACKDASHING;
-                            entity->ext.player.requestedAnim = 0xE;
-                        }
-                        if (REQ(entity) == 0xFF)
-                            SetJuliusAnimF(entity, 4, 1);
-                    }
-                    else if (HELD & (KEY_RIGHT | KEY_LEFT))
-                        SetJuliusAnimF(entity, 1, 1);
-                    else
-                    {
-                        if (!(FLAGS(entity) & PLAYER_ACTION_BACKDASHING) && entity->animScriptIndex != 0 && speed > 0xFFFF)
-                            entity->ext.player.requestedAnim = 2;
-                        if (REQ(entity) == 0xFF)
-                        {
-                            FLAGS(entity) &= ~PLAYER_ACTION_BACKDASHING;
-                            SetJuliusAnimF(entity, 0, 1);
-                        }
-                    }
-                    if ((FLAGS(entity) & (PLAYER_ACTION_CROUCHING | PLAYER_ACTION_LOW_CEILING)) == PLAYER_ACTION_CROUCHING
-                        && !(gEwramData->playerStatus.inputOverrides & INPUT_OVERRIDE_DOWN)
-                        && !(HELD & KEY_DOWN))
-                    {
-                        FLAGS(entity) &= ~PLAYER_ACTION_CROUCHING;
-                        entity->ext.player.requestedAnim = 0xF;
-                    }
-                }
-            }
-            Julius_HandleSubweaponInput(entity);
-            Julius_HandleWhipAttackInput(entity);
-            if (!(FLAGS(entity) & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_RED_SOUL
-                | PLAYER_ACTION_ON_DROP_THROUGH_FLOOR)) && (HELD & KEY_DOWN) && (NEW & gEwramData->playerStatus.jumpButton))
-            {
-                entity->state = PLAYER_STATE_SLIDE;
-                entity->subState = 0;
-                entity->ext.player.requestedAnim = 0xFF;
-                SetJuliusAnim(entity, 8);
-                if (!entity->flipX)
-                    entity->velX.whole = Q16(3.5);
-                else
-                    entity->velX.whole = -Q16(3.5);
-                entity->accelX.whole = (entity->velX.whole < 0) ? 0x1800 : -0x1800;
-                entity->timer = 0;
-                FLAGS(entity) = (FLAGS(entity) | PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_CROUCHING | PLAYER_ACTION_CEILING_ABOVE)
-                    & ~PLAYER_ACTION_BACKDASHING;
-                PlaySong(0xBD);
-            }
-            Julius_HandleJumpInput(entity);
-            Julius_TryStartAbilityDash(entity);
-            Julius_UpdateJumpControl(entity);
-            break;
         }
-        case PLAYER_STATE_WEAPON_ATTACK:
-            if (FLAGS(entity) & PLAYER_ACTION_AIRBORNE)
+        if (!(FLAGS(entity) & (PLAYER_ACTION_CROUCHING | PLAYER_ACTION_LOW_CEILING | PLAYER_ACTION_BACKDASHING)))
+        {
+            u32 left = HELD & KEY_LEFT;
+
+            if (left)
             {
-                if (entity->subState <= JULIUS_WHIP_HOLD_END)
-                    AirControl(entity, 2, 0x20000);
-                else
-                    AirControl(entity, 2, 0x10000);
+                entity->flipX = 1;
+                entity->velX.whole = -Q16(2);
+                entity->accelX.whole = 0;
+            }
+            else if (HELD & KEY_RIGHT)
+            {
+                entity->flipX = 0;
+                entity->velX.whole = Q16(2);
+                entity->accelX.whole = left;
             }
             else
                 entity->accelX.whole = (entity->velX.whole < 0) ? Q16(0.25) : -Q16(0.25);
-            ApplyAccelX(entity);
-            switch (entity->subState)
+            if (!(FLAGS(entity) & PLAYER_ACTION_AIRBORNE))
             {
-                case JULIUS_WHIP_STRIKE:
-                {
-                    u32 attackFlags = FLAGS(entity);
-
-                    if (attackFlags & PLAYER_ACTION_ANIM_FINISHED)
-                    {
-                        if (HELD & gEwramData->playerStatus.attackButton)
-                        {
-                            if (entity->flipX)
-                                Whip_LayChainStraight(gEwramData->playerState.whipChain, 1);
-                            else
-                                Whip_LayChainStraight(gEwramData->playerState.whipChain, 0);
-                            entity->subState = JULIUS_WHIP_START_HOLD;
-                        }
-                        else
-                        {
-                            attackFlags &= PLAYER_ACTION_CROUCHING;
-                            if (!attackFlags)
-                                SetJuliusAnim(entity, 0x19);
-                            else
-                                SetJuliusAnim(entity, 0x1B);
-                            FLAGS(entity) &= ~PLAYER_ACTION_WEAPON_ATTACK;
-                            entity->subState = JULIUS_WHIP_HOLD_END;
-                        }
-                    }
-                    break;
-                }
-                case JULIUS_WHIP_HOLD_END:
-                    Julius_HandleWhipAttackInput(entity);
-                    if (FLAGS(entity) & PLAYER_ACTION_ANIM_FINISHED)
-                    {
-                        FLAGS(entity) &= ~(PLAYER_ACTION_ANY_WEAPON | PLAYER_ACTION_ANIM_FINISHED);
-                        entity->state = PLAYER_STATE_NORMAL;
-                    }
-                    break;
-                case JULIUS_WHIP_START_HOLD:
-                    if (!(FLAGS(entity) & PLAYER_ACTION_CROUCHING))
-                        SetJuliusAnim(entity, 0x1C);
-                    else
-                        SetJuliusAnim(entity, 0x1D);
-                    entity->timer = 8;
-                    Whip_ActivateChain(gEwramData->playerState.whipChain);
-                    entity->subState = JULIUS_WHIP_HOLD;
-                    PlaySong(0x123);
-                    break;
-                case JULIUS_WHIP_HOLD:
-                    Whip_ActivateChain(gEwramData->playerState.whipChain);
-                    if (!(HELD & gEwramData->playerStatus.attackButton))
-                    {
-                        FLAGS(entity) &= ~(PLAYER_ACTION_ANY_WEAPON | PLAYER_ACTION_ANIM_FINISHED);
-                        entity->state = PLAYER_STATE_NORMAL;
-                    }
-                    if (entity->timer != 0)
-                        entity->timer--;
-                    else
-                    {
-                        struct EwramData_EntityData *whip = GetWhip();
-
-                        if (NEW & (KEY_RIGHT | KEY_LEFT | KEY_UP | KEY_DOWN))
-                        {
-                            PlaySong(0x123);
-                            if (NEW & KEY_LEFT)
-                                Whip_SwingChainLeft(whip);
-                            if (NEW & KEY_RIGHT)
-                                Whip_SwingChainRight(whip);
-                            if (NEW & KEY_UP)
-                                Whip_SwingChainUp(whip);
-                            if (NEW & KEY_DOWN)
-                                Whip_SwingChainDown(whip);
-                        }
-                    }
-                    break;
+                if ((entity->velX.whole > 0 && (FLAGS(entity) & PLAYER_ACTION_SLOPE_UP_RIGHT))
+                    || (entity->velX.whole < 0 && (FLAGS(entity) & PLAYER_ACTION_SLOPE_UP_LEFT)))
+                    SlopeSlowdown(entity, 0x18, 0x14, 0x12);
             }
-            {
-                struct EwramData_EntityData *whip = gEwramData->playerState.whipChain;
-
-                if (!(FLAGS(entity) & PLAYER_ACTION_CROUCHING))
-                    whip->posY.whole = entity->posY.whole - 0x130000;
-                else
-                    whip->posY.whole = entity->posY.whole - 0xB0000;
-                if (entity->flipX)
-                    whip->posX.whole = entity->posX.whole - 0x170000;
-                else
-                    whip->posX.whole = entity->posX.whole + 0x180000;
-            }
-            Julius_UpdateJumpControl(entity);
-            break;
-        case PLAYER_STATE_SKILL_CAST:
+        }
+        else if (!(FLAGS(entity) & PLAYER_ACTION_BACKDASHING))
         {
-            AirControl(entity, FLAGS(entity), 0x20000);
-            ApplyAccelX(entity);
+            if (HELD & KEY_LEFT)
+                entity->flipX = 1;
+            else if (HELD & KEY_RIGHT)
+                entity->flipX = 0;
+            entity->accelX.whole = (entity->velX.whole < 0) ? Q16(0.25) : -Q16(0.25);
+        }
+        ApplyAccelX(entity);
+        if (FLAGS(entity) & PLAYER_ACTION_ON_GROUND)
+        {
+            entity->timer++;
+            if ((FLAGS(entity) & PLAYER_ACTION_ON_DROP_THROUGH_FLOOR) && (HELD & KEY_DOWN)
+                && (NEW & gEwramData->playerStatus.jumpButton))
+            {
+                entity->ext.player.dropThroughTimer = 0x10;
+                if (FLAGS(entity) & PLAYER_ACTION_TOUCHING_WATER)
+                    entity->ext.player.dropThroughTimer = 0x20;
+                FLAGS(entity) = (FLAGS(entity) | PLAYER_ACTION_AIRBORNE) & ~PLAYER_ACTION_ON_DROP_THROUGH_FLOOR;
+                entity->velX.whole = 0;
+                entity->velY.whole = 0;
+                entity->accelY.whole = -0x1000;
+            }
+            if (!(FLAGS(entity) & (PLAYER_ACTION_ANY_AIR | PLAYER_ACTION_BACKDASHING)))
+            {
+                if ((HELD & KEY_DOWN) || (FLAGS(entity) & PLAYER_ACTION_LOW_CEILING)
+                    || (gEwramData->playerStatus.inputOverrides & INPUT_OVERRIDE_DOWN))
+                {
+                    if (!(FLAGS(entity) & PLAYER_ACTION_CROUCHING))
+                    {
+                        FLAGS(entity) = (FLAGS(entity) | PLAYER_ACTION_CROUCHING) & ~PLAYER_ACTION_BACKDASHING;
+                        entity->ext.player.requestedAnim = 0xE;
+                    }
+                    if (REQ(entity) == 0xFF)
+                        SetJuliusAnimF(entity, 4, 1);
+                }
+                else if (HELD & (KEY_RIGHT | KEY_LEFT))
+                    SetJuliusAnimF(entity, 1, 1);
+                else
+                {
+                    if (!(FLAGS(entity) & PLAYER_ACTION_BACKDASHING) && entity->animScriptIndex != 0 && speed > 0xFFFF)
+                        entity->ext.player.requestedAnim = 2;
+                    if (REQ(entity) == 0xFF)
+                    {
+                        FLAGS(entity) &= ~PLAYER_ACTION_BACKDASHING;
+                        SetJuliusAnimF(entity, 0, 1);
+                    }
+                }
+                if ((FLAGS(entity) & (PLAYER_ACTION_CROUCHING | PLAYER_ACTION_LOW_CEILING)) == PLAYER_ACTION_CROUCHING
+                    && !(gEwramData->playerStatus.inputOverrides & INPUT_OVERRIDE_DOWN)
+                    && !(HELD & KEY_DOWN))
+                {
+                    FLAGS(entity) &= ~PLAYER_ACTION_CROUCHING;
+                    entity->ext.player.requestedAnim = 0xF;
+                }
+            }
+        }
+        Julius_HandleSubweaponInput(entity);
+        Julius_HandleWhipAttackInput(entity);
+        if (!(FLAGS(entity) & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_ON_DROP_THROUGH_FLOOR)) && (HELD & KEY_DOWN) && (NEW & gEwramData->playerStatus.jumpButton))
+        {
+            entity->state = PLAYER_STATE_SLIDE;
+            entity->subState = 0;
+            entity->ext.player.requestedAnim = 0xFF;
+            SetJuliusAnim(entity, 8);
+            if (!entity->flipX)
+                entity->velX.whole = Q16(3.5);
+            else
+                entity->velX.whole = -Q16(3.5);
+            entity->accelX.whole = (entity->velX.whole < 0) ? 0x1800 : -0x1800;
+            entity->timer = 0;
+            FLAGS(entity) = (FLAGS(entity) | PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_CROUCHING | PLAYER_ACTION_CEILING_ABOVE)
+                & ~PLAYER_ACTION_BACKDASHING;
+            PlaySong(0xBD);
+        }
+        Julius_HandleJumpInput(entity);
+        Julius_TryStartAbilityDash(entity);
+        Julius_UpdateJumpControl(entity);
+        break;
+    }
+    case PLAYER_STATE_WEAPON_ATTACK:
+        if (FLAGS(entity) & PLAYER_ACTION_AIRBORNE)
+        {
+            if (entity->subState <= JULIUS_WHIP_HOLD_END)
+                AirControl(entity, 2, 0x20000);
+            else
+                AirControl(entity, 2, 0x10000);
+        }
+        else
+            entity->accelX.whole = (entity->velX.whole < 0) ? Q16(0.25) : -Q16(0.25);
+        ApplyAccelX(entity);
+        switch (entity->subState)
+        {
+        case JULIUS_WHIP_STRIKE:
+        {
+            u32 attackFlags = FLAGS(entity);
+
+            if (attackFlags & PLAYER_ACTION_ANIM_FINISHED)
+            {
+                if (HELD & gEwramData->playerStatus.attackButton)
+                {
+                    if (entity->flipX)
+                        Whip_LayChainStraight(gEwramData->playerState.whipChain, 1);
+                    else
+                        Whip_LayChainStraight(gEwramData->playerState.whipChain, 0);
+                    entity->subState = JULIUS_WHIP_START_HOLD;
+                }
+                else
+                {
+                    attackFlags &= PLAYER_ACTION_CROUCHING;
+                    if (!attackFlags)
+                        SetJuliusAnim(entity, 0x19);
+                    else
+                        SetJuliusAnim(entity, 0x1B);
+                    FLAGS(entity) &= ~PLAYER_ACTION_WEAPON_ATTACK;
+                    entity->subState = JULIUS_WHIP_HOLD_END;
+                }
+            }
+            break;
+        }
+        case JULIUS_WHIP_HOLD_END:
+            Julius_HandleWhipAttackInput(entity);
             if (FLAGS(entity) & PLAYER_ACTION_ANIM_FINISHED)
             {
-                FLAGS(entity) &= ~(PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_ANIM_FINISHED);
+                FLAGS(entity) &= ~(PLAYER_ACTION_ANY_WEAPON | PLAYER_ACTION_ANIM_FINISHED);
                 entity->state = PLAYER_STATE_NORMAL;
             }
-            Julius_UpdateJumpControl(entity);
             break;
-        }
-        case PLAYER_STATE_SLIDE:
-        {
-            s32 abs;
-            u32 flags;
-
-            Hit_SetType(entity, 4);
-            entity->hit.flags &= ~HIT_NO_ATTACK;
-            abs = entity->velX.whole;
-            if (abs < 0)
-                abs = -abs;
-            if (abs > 0x18000 && !(entity->timer & 3))
-                Player_SpawnEffectSet(2, DUST_SIDE);
-            ApplyAccelX(entity);
-            flags = FLAGS(entity);
-            if (flags & PLAYER_ACTION_AIRBORNE)
-                entity->timer = 0x20;
-            if (++entity->timer > 0x1F)
+        case JULIUS_WHIP_START_HOLD:
+            if (!(FLAGS(entity) & PLAYER_ACTION_CROUCHING))
+                SetJuliusAnim(entity, 0x1C);
+            else
+                SetJuliusAnim(entity, 0x1D);
+            entity->timer = 8;
+            Whip_ActivateChain(gEwramData->playerState.whipChain);
+            entity->subState = JULIUS_WHIP_HOLD;
+            PlaySong(0x123);
+            break;
+        case JULIUS_WHIP_HOLD:
+            Whip_ActivateChain(gEwramData->playerState.whipChain);
+            if (!(HELD & gEwramData->playerStatus.attackButton))
             {
-                FLAGS(entity) &= ~PLAYER_ACTION_WEAPON_ATTACK;
+                FLAGS(entity) &= ~(PLAYER_ACTION_ANY_WEAPON | PLAYER_ACTION_ANIM_FINISHED);
                 entity->state = PLAYER_STATE_NORMAL;
             }
-            Julius_UpdateVerticalMovement(entity);
-            break;
-        }
-        case JULIUS_STATE_GRAND_CROSS_CAST:
-            Julius_UpdateGrandCrossCast(entity);
-            break;
-        case JULIUS_STATE_ABILITY_DASH:
-            Julius_UpdateAbilityDash(entity);
-            Julius_HandleWhipAttackInput(entity);
-            break;
-        case PLAYER_STATE_HEAVY_LANDING:
-        {
-            u32 flags;
-
-            Decel(entity, 0x3000);
-            if (entity->timer <= 7)
+            if (entity->timer != 0)
+                entity->timer--;
+            else
             {
-                if (!(entity->timer & 3))
-                    Player_SpawnEffectSet(0, DUST_SIDE);
-                entity->timer++;
-            }
-            flags = FLAGS(entity);
-            if (flags & PLAYER_ACTION_HEAVY_LANDING)
-            {
-                u32 f2 = flags | PLAYER_ACTION_CROUCHING;
+                struct EwramData_EntityData *whip = GetWhip();
 
-                FLAGS(entity) = f2;
-                if ((f2 & (PLAYER_ACTION_ON_GROUND | PLAYER_ACTION_ANIM_FINISHED)) != PLAYER_ACTION_ON_GROUND)
+                if (NEW & (KEY_RIGHT | KEY_LEFT | KEY_UP | KEY_DOWN))
                 {
-                    FLAGS(entity) = f2 & ~(PLAYER_ACTION_HURT | PLAYER_ACTION_HEAVY_LANDING);
-                    entity->state = PLAYER_STATE_NORMAL;
-                }
-                else if (f2 & PLAYER_ACTION_HURT)
-                {
-                    Julius_HandleWhipAttackInput(entity);
-                    Julius_HandleJumpInput(entity);
-                    Julius_UpdateJumpControl(entity);
-                    if (FLAGS(entity) & PLAYER_ACTION_AIRBORNE)
-                    {
-                        entity->state = PLAYER_STATE_NORMAL;
-                        FLAGS(entity) &= ~(PLAYER_ACTION_HURT | PLAYER_ACTION_HEAVY_LANDING);
-                    }
-                    if (entity->state == PLAYER_STATE_WEAPON_ATTACK)
-                        FLAGS(entity) &= ~(PLAYER_ACTION_HURT | PLAYER_ACTION_HEAVY_LANDING);
+                    PlaySong(0x123);
+                    if (NEW & KEY_LEFT)
+                        Whip_SwingChainLeft(whip);
+                    if (NEW & KEY_RIGHT)
+                        Whip_SwingChainRight(whip);
+                    if (NEW & KEY_UP)
+                        Whip_SwingChainUp(whip);
+                    if (NEW & KEY_DOWN)
+                        Whip_SwingChainDown(whip);
                 }
             }
             break;
         }
-        case PLAYER_STATE_HIGH_JUMP:
-            if (entity->velY.whole > 0)
-                entity->state = PLAYER_STATE_NORMAL;
-            Hit_SetType(entity, 4);
-            entity->hit.flags &= ~HIT_NO_ATTACK;
-            Julius_UpdateJumpControl(entity);
-            break;
-        case PLAYER_STATE_DIVE_ATTACK:
-            Julius_UpdateDiveAttack(entity);
-            Julius_UpdateVerticalMovement(entity);
-            break;
-        case PLAYER_STATE_GROUND_HURT:
         {
-            u32 flags;
+            struct EwramData_EntityData *whip = gEwramData->playerState.whipChain;
 
-            FLAGS(entity) &= ~(PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_BACKDASHING);
-            Decel(entity, 0x8000);
-            flags = FLAGS(entity);
-            if (flags & PLAYER_ACTION_ANIM_FINISHED)
-            {
-                FLAGS(entity) = flags & ~PLAYER_ACTION_HURT;
-                entity->state = PLAYER_STATE_NORMAL;
-            }
-            Julius_UpdateVerticalMovement(entity);
-            break;
+            if (!(FLAGS(entity) & PLAYER_ACTION_CROUCHING))
+                whip->posY.whole = entity->posY.whole - 0x130000;
+            else
+                whip->posY.whole = entity->posY.whole - 0xB0000;
+            if (entity->flipX)
+                whip->posX.whole = entity->posX.whole - 0x170000;
+            else
+                whip->posX.whole = entity->posX.whole + 0x180000;
         }
-        case PLAYER_STATE_KNOCKBACK:
-            Julius_UpdateKnockback(entity);
-            break;
-        case PLAYER_STATE_KNOCKBACK_FROM_IMPULSE:
-            Julius_UpdateKnockbackFromImpulse(entity);
-            break;
-        case PLAYER_STATE_DEATH:
+        Julius_UpdateJumpControl(entity);
+        break;
+    case PLAYER_STATE_SKILL_CAST:
+    {
+        AirControl(entity, FLAGS(entity), 0x20000);
+        ApplyAccelX(entity);
+        if (FLAGS(entity) & PLAYER_ACTION_ANIM_FINISHED)
         {
-            Player_SetInvulnerable(4);
-            Player_UpdateDeath(entity);
-            break;
-        }
-        case PLAYER_STATE_SCRIPTED_ANIMATION:
-            FLAGS(gEwramData->playerState.player) &= PLAYER_ACTION_SCRIPTED_MOTION;
+            FLAGS(entity) &= ~(PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_ANIM_FINISHED);
             entity->state = PLAYER_STATE_NORMAL;
-            break;
+        }
+        Julius_UpdateJumpControl(entity);
+        break;
+    }
+    case PLAYER_STATE_SLIDE:
+    {
+        s32 abs;
+        u32 flags;
+
+        Hit_SetType(entity, 4);
+        entity->hit.flags &= ~HIT_NO_ATTACK;
+        abs = entity->velX.whole;
+        if (abs < 0)
+            abs = -abs;
+        if (abs > 0x18000 && !(entity->timer & 3))
+            Player_SpawnEffectSet(2, DUST_SIDE);
+        ApplyAccelX(entity);
+        flags = FLAGS(entity);
+        if (flags & PLAYER_ACTION_AIRBORNE)
+            entity->timer = 0x20;
+        if (++entity->timer > 0x1F)
+        {
+            FLAGS(entity) &= ~PLAYER_ACTION_WEAPON_ATTACK;
+            entity->state = PLAYER_STATE_NORMAL;
+        }
+        Julius_UpdateVerticalMovement(entity);
+        break;
+    }
+    case JULIUS_STATE_GRAND_CROSS_CAST:
+        Julius_UpdateGrandCrossCast(entity);
+        break;
+    case JULIUS_STATE_ABILITY_DASH:
+        Julius_UpdateAbilityDash(entity);
+        Julius_HandleWhipAttackInput(entity);
+        break;
+    case PLAYER_STATE_HEAVY_LANDING:
+    {
+        u32 flags;
+
+        Decel(entity, 0x3000);
+        if (entity->timer <= 7)
+        {
+            if (!(entity->timer & 3))
+                Player_SpawnEffectSet(0, DUST_SIDE);
+            entity->timer++;
+        }
+        flags = FLAGS(entity);
+        if (flags & PLAYER_ACTION_HEAVY_LANDING)
+        {
+            u32 f2 = flags | PLAYER_ACTION_CROUCHING;
+
+            FLAGS(entity) = f2;
+            if ((f2 & (PLAYER_ACTION_ON_GROUND | PLAYER_ACTION_ANIM_FINISHED)) != PLAYER_ACTION_ON_GROUND)
+            {
+                FLAGS(entity) = f2 & ~(PLAYER_ACTION_HURT | PLAYER_ACTION_HEAVY_LANDING);
+                entity->state = PLAYER_STATE_NORMAL;
+            }
+            else if (f2 & PLAYER_ACTION_HURT)
+            {
+                Julius_HandleWhipAttackInput(entity);
+                Julius_HandleJumpInput(entity);
+                Julius_UpdateJumpControl(entity);
+                if (FLAGS(entity) & PLAYER_ACTION_AIRBORNE)
+                {
+                    entity->state = PLAYER_STATE_NORMAL;
+                    FLAGS(entity) &= ~(PLAYER_ACTION_HURT | PLAYER_ACTION_HEAVY_LANDING);
+                }
+                if (entity->state == PLAYER_STATE_WEAPON_ATTACK)
+                    FLAGS(entity) &= ~(PLAYER_ACTION_HURT | PLAYER_ACTION_HEAVY_LANDING);
+            }
+        }
+        break;
+    }
+    case PLAYER_STATE_HIGH_JUMP:
+        if (entity->velY.whole > 0)
+            entity->state = PLAYER_STATE_NORMAL;
+        Hit_SetType(entity, 4);
+        entity->hit.flags &= ~HIT_NO_ATTACK;
+        Julius_UpdateJumpControl(entity);
+        break;
+    case PLAYER_STATE_DIVE_ATTACK:
+        Julius_UpdateDiveAttack(entity);
+        Julius_UpdateVerticalMovement(entity);
+        break;
+    case PLAYER_STATE_GROUND_HURT:
+    {
+        u32 flags;
+
+        FLAGS(entity) &= ~(PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_BACKDASHING);
+        Decel(entity, 0x8000);
+        flags = FLAGS(entity);
+        if (flags & PLAYER_ACTION_ANIM_FINISHED)
+        {
+            FLAGS(entity) = flags & ~PLAYER_ACTION_HURT;
+            entity->state = PLAYER_STATE_NORMAL;
+        }
+        Julius_UpdateVerticalMovement(entity);
+        break;
+    }
+    case PLAYER_STATE_KNOCKBACK:
+        Julius_UpdateKnockback(entity);
+        break;
+    case PLAYER_STATE_KNOCKBACK_FROM_IMPULSE:
+        Julius_UpdateKnockbackFromImpulse(entity);
+        break;
+    case PLAYER_STATE_DEATH:
+    {
+        Player_SetInvulnerable(4);
+        Player_UpdateDeath(entity);
+        break;
+    }
+    case PLAYER_STATE_SCRIPTED_ANIMATION:
+        FLAGS(gEwramData->playerState.player) &= PLAYER_ACTION_SCRIPTED_MOTION;
+        entity->state = PLAYER_STATE_NORMAL;
+        break;
     }
 
     if (entity->ext.player.invulnerableTimer != 0 && --entity->ext.player.invulnerableTimer == 0)
@@ -1600,7 +1563,7 @@ void Julius_Update(struct EwramData_EntityData *entity)
         s->hitTimer[0] = 0;
     }
     if (gEwramData->gameState.stateFlags & STATE_EVENT_RUNNING)
-    Player_SetInvulnerable(2);
+        Player_SetInvulnerable(2);
     if (PLAYER_BLINK_TIMER(entity) != 0)
     {
         entity->drawSkip = 1;

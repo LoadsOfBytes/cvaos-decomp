@@ -213,19 +213,19 @@ void EnemyImpUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-        case IMP_STATE_START:
-        case IMP_STATE_FLIGHT:
-            Imp_UpdateFlight(entity);
-            break;
-        case IMP_STATE_ATTACK:
-            Imp_UpdateAttack(entity);
-            break;
-        case IMP_STATE_GRAB:
-            Imp_UpdateGrab(entity);
-            break;
-        case IMP_STATE_DEATH:
-            Imp_UpdateDeath(entity);
-            break;
+    case IMP_STATE_START:
+    case IMP_STATE_FLIGHT:
+        Imp_UpdateFlight(entity);
+        break;
+    case IMP_STATE_ATTACK:
+        Imp_UpdateAttack(entity);
+        break;
+    case IMP_STATE_GRAB:
+        Imp_UpdateGrab(entity);
+        break;
+    case IMP_STATE_DEATH:
+        Imp_UpdateDeath(entity);
+        break;
     }
     if (entity->state == IMP_STATE_DEATH)
         return;
@@ -250,152 +250,152 @@ void Imp_UpdateFlight(struct EwramData_EntityData *entity)
     {
         switch (entity->stage)
         {
-            case 0:
-                entity->velX.whole = 0;
-                entity->accelX.whole = 0;
-                entity->velY.whole = 0;
-                entity->accelY.whole = 0;
-                entity->stage++;
-            case 1:
-                entity->velY.whole = Cos(entity->ext.imp.bobPhase) / 4;
-                entity->ext.imp.bobPhase += 0x200;
-                entity->posY.whole += entity->velY.whole;
-                entity->velY.whole += entity->accelY.whole;
-                return;
+        case STEP_START:
+            entity->velX.whole = 0;
+            entity->accelX.whole = 0;
+            entity->velY.whole = 0;
+            entity->accelY.whole = 0;
+            entity->stage++;
+        case STEP_RUN:
+            entity->velY.whole = Cos(entity->ext.imp.bobPhase) / 4;
+            entity->ext.imp.bobPhase += 0x200;
+            entity->posY.whole += entity->velY.whole;
+            entity->velY.whole += entity->accelY.whole;
+            return;
         }
     }
     else
     {
-        entity->stage = 0;
+        entity->stage = STEP_START;
     }
     if (entity->ext.imp.attackTimer != 0)
         entity->ext.imp.attackTimer--;
     Entity_FaceTarget(entity);
     switch (entity->subState)
     {
-        case IMP_FLIGHT_START:
-            entity->ext.imp.attackTimer = RandomNumberGenerator() % 360 + 100;
-            entity->ext.imp.braking = 0;
-            entity->subState++;
-            entity->ext.imp.inPositionX = 0;
-            entity->ext.imp.inPositionY = 0;
-            entity->velX.whole = 0;
-            entity->accelY.whole = 0;
-            entity->velY.whole = 0;
-            entity->accelX.whole = 0x1000;
-            if (dx > 70)
-                entity->accelX.whole = -entity->accelX.whole;
-            entity->accelY.whole = 0x1000;
-            if (dy > -45)
-                entity->accelY.whole = -entity->accelY.whole;
-        case IMP_FLIGHT_APPROACH:
-            if (entity->ext.imp.braking & 1)
-            {
-                s32 hi = ABS(entity->accelX.whole);
-                s32 lo = -ABS(entity->accelX.whole);
+    case IMP_FLIGHT_START:
+        entity->ext.imp.attackTimer = RandomNumberGenerator() % 360 + 100;
+        entity->ext.imp.braking = 0;
+        entity->subState++;
+        entity->ext.imp.inPositionX = 0;
+        entity->ext.imp.inPositionY = 0;
+        entity->velX.whole = 0;
+        entity->accelY.whole = 0;
+        entity->velY.whole = 0;
+        entity->accelX.whole = 0x1000;
+        if (dx > 70)
+            entity->accelX.whole = -entity->accelX.whole;
+        entity->accelY.whole = 0x1000;
+        if (dy > -45)
+            entity->accelY.whole = -entity->accelY.whole;
+    case IMP_FLIGHT_APPROACH:
+        if (entity->ext.imp.braking & 1)
+        {
+            s32 hi = ABS(entity->accelX.whole);
+            s32 lo = -ABS(entity->accelX.whole);
 
-                if ((entity->velX.whole >= lo && entity->velX.whole <= hi) || entity->velX.whole == 0)
-                {
-                    entity->ext.imp.braking &= ~1;
-                    entity->velX.whole = 0;
-                    entity->accelX.whole = 0;
-                    entity->ext.imp.inPositionX = 1;
-                }
-                else
-                {
-                    entity->ext.imp.inPositionX = 0;
-                }
-            }
-            else if (dx > 70 || dx < -70)
+            if ((entity->velX.whole >= lo && entity->velX.whole <= hi) || entity->velX.whole == 0)
             {
-                if (entity->velX.whole > Q16(2))
-                    entity->velX.whole = Q16(2);
-                if (entity->velX.whole < -Q16(2))
-                    entity->velX.whole = -Q16(2);
-                entity->accelX.whole = 0x1000;
-                if (dx > 70)
-                    entity->accelX.whole = -entity->accelX.whole;
-            }
-            else if (entity->velX.whole != 0 && entity->accelX.whole != 0)
-            {
-                entity->ext.imp.braking |= 1;
-                entity->accelX.whole = -entity->accelX.whole;
-            }
-            else
-            {
+                entity->ext.imp.braking &= ~1;
                 entity->velX.whole = 0;
                 entity->accelX.whole = 0;
                 entity->ext.imp.inPositionX = 1;
             }
-
-            if (entity->ext.imp.braking & 2)
-            {
-                s32 hi = ABS(entity->accelY.whole);
-                s32 lo = -ABS(entity->accelY.whole);
-
-                if ((entity->velY.whole >= lo && entity->velY.whole <= hi) || entity->velY.whole == 0)
-                {
-                    entity->ext.imp.braking &= ~2;
-                    entity->velY.whole = 0;
-                    entity->accelY.whole = 0;
-                    entity->ext.imp.inPositionY = 1;
-                }
-                else
-                {
-                    entity->ext.imp.inPositionY = 0;
-                }
-            }
-            else if (dy > -60 || dy < -80)
-            {
-                if (entity->velY.whole > Q16(1.25))
-                    entity->velY.whole = Q16(1.25);
-                if (entity->velY.whole < -Q16(1.25))
-                    entity->velY.whole = -Q16(1.25);
-                entity->accelY.whole = 0x1000;
-                if (dy > -60)
-                    entity->accelY.whole = -entity->accelY.whole;
-            }
-            else if (entity->velY.whole != 0 && entity->accelY.whole != 0)
-            {
-                entity->ext.imp.braking |= 2;
-                entity->accelY.whole = -entity->accelY.whole;
-            }
             else
             {
+                entity->ext.imp.inPositionX = 0;
+            }
+        }
+        else if (dx > 70 || dx < -70)
+        {
+            if (entity->velX.whole > Q16(2))
+                entity->velX.whole = Q16(2);
+            if (entity->velX.whole < -Q16(2))
+                entity->velX.whole = -Q16(2);
+            entity->accelX.whole = 0x1000;
+            if (dx > 70)
+                entity->accelX.whole = -entity->accelX.whole;
+        }
+        else if (entity->velX.whole != 0 && entity->accelX.whole != 0)
+        {
+            entity->ext.imp.braking |= 1;
+            entity->accelX.whole = -entity->accelX.whole;
+        }
+        else
+        {
+            entity->velX.whole = 0;
+            entity->accelX.whole = 0;
+            entity->ext.imp.inPositionX = 1;
+        }
+
+        if (entity->ext.imp.braking & 2)
+        {
+            s32 hi = ABS(entity->accelY.whole);
+            s32 lo = -ABS(entity->accelY.whole);
+
+            if ((entity->velY.whole >= lo && entity->velY.whole <= hi) || entity->velY.whole == 0)
+            {
+                entity->ext.imp.braking &= ~2;
                 entity->velY.whole = 0;
                 entity->accelY.whole = 0;
                 entity->ext.imp.inPositionY = 1;
             }
-
-            if (entity->ext.imp.inPositionX && entity->ext.imp.inPositionY)
+            else
             {
-                entity->velX.whole = 0;
-                entity->accelX.whole = 0;
-                entity->velY.whole = 0;
-                entity->accelY.whole = 0;
-                entity->subState = IMP_FLIGHT_HOVER;
-            }
-            break;
-        case IMP_FLIGHT_HOVER:
-            entity->velY.whole = Cos(entity->ext.imp.bobPhase) / 4;
-            entity->ext.imp.bobPhase += 0x200;
-            if (dx > 70 || dx < -70 || dy < -80 || dy > 0)
-            {
-                entity->subState = IMP_FLIGHT_APPROACH;
-                entity->ext.imp.inPositionX = 0;
                 entity->ext.imp.inPositionY = 0;
             }
-            if (entity->ext.imp.attackTimer == 0 && !EntityIsOutsideScreen(entity, 4))
-            {
-                entity->velX.whole = 0;
-                entity->accelX.whole = 0;
-                entity->velY.whole = 0;
-                entity->accelY.whole = 0;
-                entity->state = IMP_STATE_ATTACK;
-                entity->stage = 0;
-                entity->subState = 0;
-            }
-            break;
+        }
+        else if (dy > -60 || dy < -80)
+        {
+            if (entity->velY.whole > Q16(1.25))
+                entity->velY.whole = Q16(1.25);
+            if (entity->velY.whole < -Q16(1.25))
+                entity->velY.whole = -Q16(1.25);
+            entity->accelY.whole = 0x1000;
+            if (dy > -60)
+                entity->accelY.whole = -entity->accelY.whole;
+        }
+        else if (entity->velY.whole != 0 && entity->accelY.whole != 0)
+        {
+            entity->ext.imp.braking |= 2;
+            entity->accelY.whole = -entity->accelY.whole;
+        }
+        else
+        {
+            entity->velY.whole = 0;
+            entity->accelY.whole = 0;
+            entity->ext.imp.inPositionY = 1;
+        }
+
+        if (entity->ext.imp.inPositionX && entity->ext.imp.inPositionY)
+        {
+            entity->velX.whole = 0;
+            entity->accelX.whole = 0;
+            entity->velY.whole = 0;
+            entity->accelY.whole = 0;
+            entity->subState = IMP_FLIGHT_HOVER;
+        }
+        break;
+    case IMP_FLIGHT_HOVER:
+        entity->velY.whole = Cos(entity->ext.imp.bobPhase) / 4;
+        entity->ext.imp.bobPhase += 0x200;
+        if (dx > 70 || dx < -70 || dy < -80 || dy > 0)
+        {
+            entity->subState = IMP_FLIGHT_APPROACH;
+            entity->ext.imp.inPositionX = 0;
+            entity->ext.imp.inPositionY = 0;
+        }
+        if (entity->ext.imp.attackTimer == 0 && !EntityIsOutsideScreen(entity, 4))
+        {
+            entity->velX.whole = 0;
+            entity->accelX.whole = 0;
+            entity->velY.whole = 0;
+            entity->accelY.whole = 0;
+            entity->state = IMP_STATE_ATTACK;
+            entity->stage = 0;
+            entity->subState = 0;
+        }
+        break;
     }
     entity->posX.whole += entity->velX.whole;
     entity->posY.whole += entity->velY.whole;
@@ -417,79 +417,79 @@ void Imp_UpdateAttack(struct EwramData_EntityData *entity)
     Entity_GetTargetDistanceY(entity);
     switch (entity->subState)
     {
-        case IMP_ATTACK_START:
+    case IMP_ATTACK_START:
+        entity->velY.whole = 0;
+        entity->accelY.whole = 0;
+        entity->velX.whole = Q16(1);
+        entity->accelX.whole = 0x800;
+        if (dx > 0)
+            entity->accelX.whole = -entity->accelX.whole;
+        else
+            entity->velX.whole = -entity->velX.whole;
+        entity->velY.whole = Q16(1);
+        entity->accelY.whole = -0x800;
+        entity->timer = 0;
+        entity->subState = IMP_ATTACK_SPRING;
+    case IMP_ATTACK_SPRING:
+        if (entity->timer++ > 30)
+        {
+            entity->velX.whole = 0;
+            entity->accelX.whole = 0;
             entity->velY.whole = 0;
             entity->accelY.whole = 0;
-            entity->velX.whole = Q16(1);
-            entity->accelX.whole = 0x800;
-            if (dx > 0)
-                entity->accelX.whole = -entity->accelX.whole;
-            else
-                entity->velX.whole = -entity->velX.whole;
-            entity->velY.whole = Q16(1);
-            entity->accelY.whole = -0x800;
             entity->timer = 0;
-            entity->subState = IMP_ATTACK_SPRING;
-        case IMP_ATTACK_SPRING:
-            if (entity->timer++ > 30)
-            {
-                entity->velX.whole = 0;
-                entity->accelX.whole = 0;
-                entity->velY.whole = 0;
-                entity->accelY.whole = 0;
-                entity->timer = 0;
-                entity->subState = IMP_ATTACK_APPROACH;
-                Entity_AimAccelerationAtPoint(entity, targetX, targetY, 0x800);
-            }
-            break;
-        case IMP_ATTACK_APPROACH:
-            if (entity->timer++ > 80)
-            {
-                if (entity->accelX.whole > 0)
-                    entity->accelX.whole = -0x800;
-                else
-                    entity->accelX.whole = 0x800;
-                if (entity->accelY.whole > 0)
-                    entity->accelY.whole = -0x800;
-                else
-                    entity->accelY.whole = 0x800;
-                entity->timer = 0;
-                entity->subState++;
-            }
-            break;
-        case IMP_ATTACK_BRAKE:
-            if (entity->accelX.whole < 0 && entity->velX.whole <= 0)
-            {
-                entity->velX.whole = 0;
-                entity->accelX.whole = 0;
-            }
-            if (entity->accelX.whole > 0 && entity->velX.whole >= 0)
-            {
-                entity->velX.whole = 0;
-                entity->accelX.whole = 0;
-            }
-            if (entity->accelY.whole < 0 && entity->velY.whole <= 0)
-            {
-                entity->velY.whole = 0;
-                entity->accelY.whole = 0;
-            }
-            if (entity->accelY.whole > 0 && entity->velY.whole >= 0)
-            {
-                entity->velY.whole = 0;
-                entity->accelY.whole = 0;
-            }
-            if (entity->velX.whole == 0 && entity->velY.whole == 0)
-                entity->state++;
-            break;
-        case IMP_ATTACK_WAIT:
-            if (entity->timer++ > 30)
-            {
-                entity->timer = 0;
-                entity->state = IMP_STATE_FLIGHT;
-                entity->stage = 0;
-                entity->subState = 0;
-            }
-            break;
+            entity->subState = IMP_ATTACK_APPROACH;
+            Entity_AimAccelerationAtPoint(entity, targetX, targetY, 0x800);
+        }
+        break;
+    case IMP_ATTACK_APPROACH:
+        if (entity->timer++ > 80)
+        {
+            if (entity->accelX.whole > 0)
+                entity->accelX.whole = -0x800;
+            else
+                entity->accelX.whole = 0x800;
+            if (entity->accelY.whole > 0)
+                entity->accelY.whole = -0x800;
+            else
+                entity->accelY.whole = 0x800;
+            entity->timer = 0;
+            entity->subState++;
+        }
+        break;
+    case IMP_ATTACK_BRAKE:
+        if (entity->accelX.whole < 0 && entity->velX.whole <= 0)
+        {
+            entity->velX.whole = 0;
+            entity->accelX.whole = 0;
+        }
+        if (entity->accelX.whole > 0 && entity->velX.whole >= 0)
+        {
+            entity->velX.whole = 0;
+            entity->accelX.whole = 0;
+        }
+        if (entity->accelY.whole < 0 && entity->velY.whole <= 0)
+        {
+            entity->velY.whole = 0;
+            entity->accelY.whole = 0;
+        }
+        if (entity->accelY.whole > 0 && entity->velY.whole >= 0)
+        {
+            entity->velY.whole = 0;
+            entity->accelY.whole = 0;
+        }
+        if (entity->velX.whole == 0 && entity->velY.whole == 0)
+            entity->state++;
+        break;
+    case IMP_ATTACK_WAIT:
+        if (entity->timer++ > 30)
+        {
+            entity->timer = 0;
+            entity->state = IMP_STATE_FLIGHT;
+            entity->stage = 0;
+            entity->subState = 0;
+        }
+        break;
     }
     entity->posX.whole += entity->velX.whole;
     entity->posY.whole += entity->velY.whole;
@@ -512,64 +512,64 @@ void Imp_UpdateGrab(struct EwramData_EntityData *entity)
     Entity_FaceTarget(entity);
     switch (entity->subState)
     {
-        case IMP_GRAB_START:
+    case IMP_GRAB_START:
+        other->state++;
+        other->stage = 0;
+        other->subState = 0;
+        entity->velX.whole = 0;
+        entity->accelX.whole = 0;
+        entity->velY.whole = 0;
+        entity->accelY.whole = 0;
+        entity->timer = 0;
+        entity->ext.imp.grabTimer = 0;
+        entity->subState = IMP_GRAB_HOLD;
+    case IMP_GRAB_HOLD:
+        if (IsNotFlippedX(gEwramData->playerState.player))
+            targetX -= 0x100000;
+        else
+            targetX += 0x100000;
+        if (!Entity_AimVelocityAtPointByDistance(entity, targetX, targetY, 0x10000))
+        {
+            entity->posX.whole += entity->velX.whole;
+            entity->posY.whole += entity->velY.whole;
+            entity->velX.whole += entity->accelX.whole;
+            entity->velY.whole += entity->accelY.whole;
+        }
+        if (entity->timer++ & 1)
+            SetPlayerInput(1, 2);
+        else
+            SetPlayerInput(1, 0);
+        if (input->newInput != 0 && input->newInput != 4 && input->newInput != 8
+            && entity->ext.imp.grabTimer++ > 19)
+        {
+            if (entity->velX.whole > 0)
+                entity->velX.whole = -Q16(1);
+            else
+                entity->velX.whole = Q16(1);
+            entity->velY.whole = -Q16(1);
             other->state++;
             other->stage = 0;
             other->subState = 0;
-            entity->velX.whole = 0;
-            entity->accelX.whole = 0;
-            entity->velY.whole = 0;
-            entity->accelY.whole = 0;
             entity->timer = 0;
-            entity->ext.imp.grabTimer = 0;
-            entity->subState = 1;
-        case IMP_GRAB_HOLD:
-            if (IsNotFlippedX(gEwramData->playerState.player))
-                targetX -= 0x100000;
-            else
-                targetX += 0x100000;
-            if (!Entity_AimVelocityAtPointByDistance(entity, targetX, targetY, 0x10000))
-            {
-                entity->posX.whole += entity->velX.whole;
-                entity->posY.whole += entity->velY.whole;
-                entity->velX.whole += entity->accelX.whole;
-                entity->velY.whole += entity->accelY.whole;
-            }
-            if (entity->timer++ & 1)
-                SetPlayerInput(1, 2);
-            else
-                SetPlayerInput(1, 0);
-            if (input->newInput != 0 && input->newInput != 4 && input->newInput != 8
-                && entity->ext.imp.grabTimer++ > 19)
-            {
-                if (entity->velX.whole > 0)
-                    entity->velX.whole = -Q16(1);
-                else
-                    entity->velX.whole = Q16(1);
-                entity->velY.whole = -Q16(1);
-                other->state++;
-                other->stage = 0;
-                other->subState = 0;
-                entity->timer = 0;
-                entity->subState = 2;
-            }
-            break;
-        case IMP_GRAB_LEAVE:
-            entity->posX.whole += entity->velX.whole;
-            entity->posY.whole += entity->velY.whole;
-            if (entity->timer++ > 39)
-                entity->subState = IMP_GRAB_END;
-            break;
-        case IMP_GRAB_END:
-            entity->timer = 0;
-            entity->velX.whole = 0;
-            entity->accelX.whole = 0;
-            entity->velY.whole = 0;
-            entity->accelY.whole = 0;
-            entity->state = IMP_STATE_FLIGHT;
-            entity->stage = 0;
-            entity->subState = 0;
-            break;
+            entity->subState = IMP_GRAB_LEAVE;
+        }
+        break;
+    case IMP_GRAB_LEAVE:
+        entity->posX.whole += entity->velX.whole;
+        entity->posY.whole += entity->velY.whole;
+        if (entity->timer++ > 39)
+            entity->subState = IMP_GRAB_END;
+        break;
+    case IMP_GRAB_END:
+        entity->timer = 0;
+        entity->velX.whole = 0;
+        entity->accelX.whole = 0;
+        entity->velY.whole = 0;
+        entity->accelY.whole = 0;
+        entity->state = IMP_STATE_FLIGHT;
+        entity->stage = 0;
+        entity->subState = 0;
+        break;
     }
 }
 
@@ -583,22 +583,22 @@ void Imp_UpdateDeath(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-        case 0:
-            PlaySong(0x72);
-            Enemy_DropRewards(entity);
-            entity->palette = entity->basePalette;
-            entity->timer = 50;
-            entity->state = IMP_STATE_DEATH;
-            entity->subState++;
-            entity->animFrame = 20;
-            other->deleteRequested = 1;
-            entity->velY.whole = Q16(0.5);
-            Imp_SpawnDeathPiece(entity);
-        case 1:
-            entity->posY.whole += entity->velY.whole;
-            if (entity->posY.part16.integer > 170)
-                entity->deleteRequested = 1;
-            break;
+    case STEP_START:
+        PlaySong(0x72);
+        Enemy_DropRewards(entity);
+        entity->palette = entity->basePalette;
+        entity->timer = 50;
+        entity->state = IMP_STATE_DEATH;
+        entity->subState++;
+        entity->animFrame = 20;
+        other->deleteRequested = 1;
+        entity->velY.whole = Q16(0.5);
+        Imp_SpawnDeathPiece(entity);
+    case STEP_RUN:
+        entity->posY.whole += entity->velY.whole;
+        if (entity->posY.part16.integer > 170)
+            entity->deleteRequested = 1;
+        break;
     }
     Enemy_UpdateFragmentDeathWithSpread(entity, 7, 0x100000, 0xC0000);
 }
@@ -650,29 +650,29 @@ void ImpGrabIndicator_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case IMP_GRAB_INDICATOR_STATE_INIT:
-            entity->scrollWithBg = 1;
-            gfx = ObjGfx_Find(graphics);
-            Sprite_Attach(entity, sprite, gfx, (s8)ObjPalette_FindOrLoad(palette));
-            entity->drawFunc = Sprite_DrawEntity;
-            entity->hidden = 1;
-            entity->state++;
-            break;
-        case IMP_GRAB_INDICATOR_STATE_HIDDEN:
-            break;
-        case IMP_GRAB_INDICATOR_STATE_SHOW:
-            entity->hidden = 0;
-            Anim_StartIndexed(entity, 3, 0, 1);
-            entity->state++;
-        case IMP_GRAB_INDICATOR_STATE_FOLLOW:
-            entity->posX.whole = Target_GetX(entity);
-            entity->posY.whole = Target_GetY(entity) - 0x280000;
-            Anim_Update(entity);
-            break;
-        case IMP_GRAB_INDICATOR_STATE_HIDE:
-            entity->hidden = 1;
-            entity->state = IMP_GRAB_INDICATOR_STATE_HIDDEN;
-            break;
+    case IMP_GRAB_INDICATOR_STATE_INIT:
+        entity->scrollWithBg = 1;
+        gfx = ObjGfx_Find(graphics);
+        Sprite_Attach(entity, sprite, gfx, (s8)ObjPalette_FindOrLoad(palette));
+        entity->drawFunc = Sprite_DrawEntity;
+        entity->hidden = 1;
+        entity->state++;
+        break;
+    case IMP_GRAB_INDICATOR_STATE_HIDDEN:
+        break;
+    case IMP_GRAB_INDICATOR_STATE_SHOW:
+        entity->hidden = 0;
+        Anim_StartIndexed(entity, 3, 0, 1);
+        entity->state++;
+    case IMP_GRAB_INDICATOR_STATE_FOLLOW:
+        entity->posX.whole = Target_GetX(entity);
+        entity->posY.whole = Target_GetY(entity) - 0x280000;
+        Anim_Update(entity);
+        break;
+    case IMP_GRAB_INDICATOR_STATE_HIDE:
+        entity->hidden = 1;
+        entity->state = IMP_GRAB_INDICATOR_STATE_HIDDEN;
+        break;
     }
 }
 
@@ -690,27 +690,27 @@ void ImpDeathPiece_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case IMP_PIECE_STATE_INIT:
-            entity->scrollWithBg = 1;
-            gfx = ObjGfx_Find(graphics);
-            Sprite_Attach(entity, sprite, gfx, (s8)ObjPalette_FindOrLoad(palette));
-            entity->drawFunc = Sprite_DrawEntity;
-            entity->animFrame = 0x15;
-            entity->spriteLayer = 3;
-            entity->posX.whole = other->posX.whole;
-            entity->posY.whole = other->posY.whole + 0x40000;
-            entity->velY.whole = other->velY.whole * 3 / 2;
-            entity->timer = 0;
-            entity->state++;
-            break;
-        case IMP_PIECE_STATE_FALL:
-            entity->posY.whole += entity->velY.whole;
-            if (entity->timer++ > 50 || entity->posY.part16.integer > 170)
-                entity->state = IMP_PIECE_STATE_DELETE;
-            break;
-        case IMP_PIECE_STATE_DELETE:
-            entity->deleteRequested = 1;
-            break;
+    case IMP_PIECE_STATE_INIT:
+        entity->scrollWithBg = 1;
+        gfx = ObjGfx_Find(graphics);
+        Sprite_Attach(entity, sprite, gfx, (s8)ObjPalette_FindOrLoad(palette));
+        entity->drawFunc = Sprite_DrawEntity;
+        entity->animFrame = 0x15;
+        entity->spriteLayer = 3;
+        entity->posX.whole = other->posX.whole;
+        entity->posY.whole = other->posY.whole + 0x40000;
+        entity->velY.whole = other->velY.whole * 3 / 2;
+        entity->timer = 0;
+        entity->state++;
+        break;
+    case IMP_PIECE_STATE_FALL:
+        entity->posY.whole += entity->velY.whole;
+        if (entity->timer++ > 50 || entity->posY.part16.integer > 170)
+            entity->state = IMP_PIECE_STATE_DELETE;
+        break;
+    case IMP_PIECE_STATE_DELETE:
+        entity->deleteRequested = 1;
+        break;
     }
     entity->hidden = Entity_GetVisibilityPattern(entity->timer);
 }
@@ -739,12 +739,12 @@ void Imp_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case 0:
-            Anim_StartIndexed(entity, 0, 0, 1);
-            entity->subState++;
-        case 1:
-            Anim_Update(entity);
-            break;
+    case STEP_START:
+        Anim_StartIndexed(entity, 0, 0, 1);
+        entity->subState++;
+    case STEP_RUN:
+        Anim_Update(entity);
+        break;
     }
 }
 
@@ -867,12 +867,12 @@ void EnemyTinyDevilUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-        case TINY_DEVIL_STATE_FLIGHT:
-            TinyDevil_UpdateFlight(entity);
-            break;
-        case TINY_DEVIL_STATE_ATTACK:
-            TinyDevil_UpdateAttack(entity);
-            break;
+    case TINY_DEVIL_STATE_FLIGHT:
+        TinyDevil_UpdateFlight(entity);
+        break;
+    case TINY_DEVIL_STATE_ATTACK:
+        TinyDevil_UpdateAttack(entity);
+        break;
     }
     Entity_AnimateWithBoxes(entity);
     Enemy_CheckHitPlayer(entity);
@@ -891,160 +891,160 @@ void TinyDevil_UpdateFlight(struct EwramData_EntityData *entity)
     {
         switch (entity->stage)
         {
-            case 0:
-                entity->velX.whole = 0;
-                entity->accelX.whole = 0;
-                entity->velY.whole = 0;
-                entity->accelY.whole = 0;
-                entity->stage++;
-            case 1:
-                entity->velY.whole = Cos(entity->ext.tinyDevil.bobPhase) / 4;
-                entity->ext.tinyDevil.bobPhase += 0x200;
-                entity->posY.whole += entity->velY.whole;
-                entity->velY.whole += entity->accelY.whole;
-                return;
+        case STEP_START:
+            entity->velX.whole = 0;
+            entity->accelX.whole = 0;
+            entity->velY.whole = 0;
+            entity->accelY.whole = 0;
+            entity->stage++;
+        case STEP_RUN:
+            entity->velY.whole = Cos(entity->ext.tinyDevil.bobPhase) / 4;
+            entity->ext.tinyDevil.bobPhase += 0x200;
+            entity->posY.whole += entity->velY.whole;
+            entity->velY.whole += entity->accelY.whole;
+            return;
         }
     }
     else
     {
-        entity->stage = 0;
+        entity->stage = STEP_START;
     }
     if (entity->ext.tinyDevil.attackTimer != 0)
         entity->ext.tinyDevil.attackTimer--;
     Entity_FaceTarget(entity);
     switch (entity->subState)
     {
-        case 0:
-            if (entity->ext.tinyDevil.attackTimer == 0)
-                entity->ext.tinyDevil.attackTimer = RandomNumberGenerator() % 500 + 100;
-            entity->ext.tinyDevil.flags = 0;
-            if (entity->animScriptIndex != 1)
-                Anim_StartIndexed(entity, 1, 0, 1);
-            entity->accelX.whole = 0x200;
-            entity->accelY.whole = 0x400;
-            if (dx > 0)
+    case STEP_START:
+        if (entity->ext.tinyDevil.attackTimer == 0)
+            entity->ext.tinyDevil.attackTimer = RandomNumberGenerator() % 500 + 100;
+        entity->ext.tinyDevil.flags = 0;
+        if (entity->animScriptIndex != 1)
+            Anim_StartIndexed(entity, 1, 0, 1);
+        entity->accelX.whole = 0x200;
+        entity->accelY.whole = 0x400;
+        if (dx > 0)
+        {
+            entity->ext.tinyDevil.offsetX = RandomNumberGenerator() % 25 - 25;
+            entity->accelX.whole = -entity->accelX.whole;
+            entity->ext.tinyDevil.flags &= ~TINY_DEVIL_FLAG_X_POSITIVE;
+        }
+        else
+        {
+            entity->ext.tinyDevil.offsetX = 25 - RandomNumberGenerator() % 25;
+            entity->ext.tinyDevil.flags |= TINY_DEVIL_FLAG_X_POSITIVE;
+        }
+        if (dy > 25)
+        {
+            entity->ext.tinyDevil.offsetY = RandomNumberGenerator() % 25 - 20;
+            entity->accelY.whole = -entity->accelY.whole;
+            entity->ext.tinyDevil.flags &= ~TINY_DEVIL_FLAG_Y_UPPER;
+        }
+        else
+        {
+            entity->ext.tinyDevil.offsetY = -70 - RandomNumberGenerator() % 25;
+            entity->ext.tinyDevil.flags |= TINY_DEVIL_FLAG_Y_UPPER;
+        }
+        entity->subState++;
+        break;
+    case STEP_RUN:
+        if (entity->ext.tinyDevil.flags & TINY_DEVIL_FLAG_X_POSITIVE)
+        {
+            if (entity->ext.tinyDevil.flags & TINY_DEVIL_FLAG_X_REACHED)
             {
-                entity->ext.tinyDevil.offsetX = RandomNumberGenerator() % 25 - 25;
-                entity->accelX.whole = -entity->accelX.whole;
-                entity->ext.tinyDevil.flags &= ~TINY_DEVIL_FLAG_X_POSITIVE;
-            }
-            else
-            {
-                entity->ext.tinyDevil.offsetX = 25 - RandomNumberGenerator() % 25;
-                entity->ext.tinyDevil.flags |= TINY_DEVIL_FLAG_X_POSITIVE;
-            }
-            if (dy > 25)
-            {
-                entity->ext.tinyDevil.offsetY = RandomNumberGenerator() % 25 - 20;
-                entity->accelY.whole = -entity->accelY.whole;
-                entity->ext.tinyDevil.flags &= ~TINY_DEVIL_FLAG_Y_UPPER;
-            }
-            else
-            {
-                entity->ext.tinyDevil.offsetY = -70 - RandomNumberGenerator() % 25;
-                entity->ext.tinyDevil.flags |= TINY_DEVIL_FLAG_Y_UPPER;
-            }
-            entity->subState++;
-            break;
-        case 1:
-            if (entity->ext.tinyDevil.flags & TINY_DEVIL_FLAG_X_POSITIVE)
-            {
-                if (entity->ext.tinyDevil.flags & TINY_DEVIL_FLAG_X_REACHED)
+                if (entity->velX.whole <= 0)
                 {
-                    if (entity->velX.whole <= 0)
-                    {
-                        entity->ext.tinyDevil.flags &= ~TINY_DEVIL_FLAG_X_REACHED;
-                        entity->subState = 0;
-                    }
-                }
-                else
-                {
-                    if (entity->velX.whole > Q16(1.5))
-                        entity->velX.whole = Q16(1.5);
-                    if (dx >= entity->ext.tinyDevil.offsetX)
-                    {
-                        entity->ext.tinyDevil.flags |= TINY_DEVIL_FLAG_X_REACHED;
-                        if (entity->velX.whole > Q16(1))
-                            entity->accelX.whole = -(entity->accelX.whole * 3);
-                        else
-                            entity->accelX.whole = -entity->accelX.whole;
-                    }
+                    entity->ext.tinyDevil.flags &= ~TINY_DEVIL_FLAG_X_REACHED;
+                    entity->subState = STEP_START;
                 }
             }
             else
             {
-                if (entity->ext.tinyDevil.flags & TINY_DEVIL_FLAG_X_REACHED)
+                if (entity->velX.whole > Q16(1.5))
+                    entity->velX.whole = Q16(1.5);
+                if (dx >= entity->ext.tinyDevil.offsetX)
                 {
-                    if (entity->velX.whole >= 0)
-                    {
-                        entity->ext.tinyDevil.flags &= ~TINY_DEVIL_FLAG_X_REACHED;
-                        entity->subState = 0;
-                    }
-                }
-                else
-                {
-                    if (entity->velX.whole < -Q16(1.5))
-                        entity->velX.whole = -Q16(1.5);
-                    if (dx <= entity->ext.tinyDevil.offsetX)
-                    {
-                        entity->ext.tinyDevil.flags |= TINY_DEVIL_FLAG_X_REACHED;
-                        if (entity->velX.whole < -Q16(1))
-                            entity->accelX.whole = -(entity->accelX.whole * 3);
-                        else
-                            entity->accelX.whole = -entity->accelX.whole;
-                    }
+                    entity->ext.tinyDevil.flags |= TINY_DEVIL_FLAG_X_REACHED;
+                    if (entity->velX.whole > Q16(1))
+                        entity->accelX.whole = -(entity->accelX.whole * 3);
+                    else
+                        entity->accelX.whole = -entity->accelX.whole;
                 }
             }
+        }
+        else
+        {
+            if (entity->ext.tinyDevil.flags & TINY_DEVIL_FLAG_X_REACHED)
+            {
+                if (entity->velX.whole >= 0)
+                {
+                    entity->ext.tinyDevil.flags &= ~TINY_DEVIL_FLAG_X_REACHED;
+                    entity->subState = STEP_START;
+                }
+            }
+            else
+            {
+                if (entity->velX.whole < -Q16(1.5))
+                    entity->velX.whole = -Q16(1.5);
+                if (dx <= entity->ext.tinyDevil.offsetX)
+                {
+                    entity->ext.tinyDevil.flags |= TINY_DEVIL_FLAG_X_REACHED;
+                    if (entity->velX.whole < -Q16(1))
+                        entity->accelX.whole = -(entity->accelX.whole * 3);
+                    else
+                        entity->accelX.whole = -entity->accelX.whole;
+                }
+            }
+        }
 
-            if (entity->ext.tinyDevil.flags & TINY_DEVIL_FLAG_Y_UPPER)
+        if (entity->ext.tinyDevil.flags & TINY_DEVIL_FLAG_Y_UPPER)
+        {
+            if (entity->ext.tinyDevil.flags & TINY_DEVIL_FLAG_Y_REACHED)
             {
-                if (entity->ext.tinyDevil.flags & TINY_DEVIL_FLAG_Y_REACHED)
+                if (entity->velY.whole <= 0)
                 {
-                    if (entity->velY.whole <= 0)
-                    {
-                        entity->ext.tinyDevil.flags &= ~TINY_DEVIL_FLAG_Y_REACHED;
-                        entity->subState = 0;
-                    }
-                }
-                else
-                {
-                    if (entity->velY.whole > Q16(0.5))
-                        entity->velY.whole = Q16(0.5);
-                    if (dy >= entity->ext.tinyDevil.offsetY)
-                    {
-                        entity->ext.tinyDevil.flags |= TINY_DEVIL_FLAG_Y_REACHED;
-                        if (entity->velY.whole > Q16(1))
-                            entity->accelY.whole = -(entity->accelY.whole * 3);
-                        else
-                            entity->accelY.whole = -entity->accelY.whole;
-                    }
+                    entity->ext.tinyDevil.flags &= ~TINY_DEVIL_FLAG_Y_REACHED;
+                    entity->subState = STEP_START;
                 }
             }
             else
             {
-                if (entity->ext.tinyDevil.flags & TINY_DEVIL_FLAG_Y_REACHED)
+                if (entity->velY.whole > Q16(0.5))
+                    entity->velY.whole = Q16(0.5);
+                if (dy >= entity->ext.tinyDevil.offsetY)
                 {
-                    if (entity->velY.whole >= 0)
-                    {
-                        entity->ext.tinyDevil.flags &= ~TINY_DEVIL_FLAG_Y_REACHED;
-                        entity->subState = 0;
-                    }
-                }
-                else
-                {
-                    if (entity->velY.whole < -Q16(0.5))
-                        entity->velY.whole = -Q16(0.5);
-                    if (dy <= entity->ext.tinyDevil.offsetY)
-                    {
-                        entity->ext.tinyDevil.flags |= TINY_DEVIL_FLAG_Y_REACHED;
-                        if (entity->velY.whole < -Q16(1))
-                            entity->accelY.whole = -(entity->accelY.whole * 3);
-                        else
-                            entity->accelY.whole = -entity->accelY.whole;
-                    }
+                    entity->ext.tinyDevil.flags |= TINY_DEVIL_FLAG_Y_REACHED;
+                    if (entity->velY.whole > Q16(1))
+                        entity->accelY.whole = -(entity->accelY.whole * 3);
+                    else
+                        entity->accelY.whole = -entity->accelY.whole;
                 }
             }
-            break;
+        }
+        else
+        {
+            if (entity->ext.tinyDevil.flags & TINY_DEVIL_FLAG_Y_REACHED)
+            {
+                if (entity->velY.whole >= 0)
+                {
+                    entity->ext.tinyDevil.flags &= ~TINY_DEVIL_FLAG_Y_REACHED;
+                    entity->subState = STEP_START;
+                }
+            }
+            else
+            {
+                if (entity->velY.whole < -Q16(0.5))
+                    entity->velY.whole = -Q16(0.5);
+                if (dy <= entity->ext.tinyDevil.offsetY)
+                {
+                    entity->ext.tinyDevil.flags |= TINY_DEVIL_FLAG_Y_REACHED;
+                    if (entity->velY.whole < -Q16(1))
+                        entity->accelY.whole = -(entity->accelY.whole * 3);
+                    else
+                        entity->accelY.whole = -entity->accelY.whole;
+                }
+            }
+        }
+        break;
     }
     if (entity->ext.tinyDevil.attackTimer == 0 && !EntityIsOutsideScreen(entity, 4))
     {
@@ -1076,52 +1076,52 @@ void TinyDevil_UpdateAttack(struct EwramData_EntityData *entity)
     Entity_GetTargetDistanceY(entity);
     switch (entity->subState)
     {
-        case TINY_DEVIL_ATTACK_START:
+    case TINY_DEVIL_ATTACK_START:
+        entity->velY.whole = 0;
+        entity->accelY.whole = 0;
+        entity->velX.whole = Q16(1);
+        entity->accelX.whole = 0x800;
+        if (dx > 0)
+            entity->accelX.whole = -entity->accelX.whole;
+        else
+            entity->velX.whole = -entity->velX.whole;
+        entity->velY.whole = -Q16(1);
+        entity->accelY.whole = 0x800;
+        entity->timer = 0;
+        entity->subState = TINY_DEVIL_ATTACK_SPRING;
+    case TINY_DEVIL_ATTACK_SPRING:
+        Entity_FaceTarget(entity);
+        if (Entity_IsNearScreenEdge(entity, 8))
+        {
+            entity->state = TINY_DEVIL_STATE_FLIGHT;
+            entity->stage = 0;
+            entity->subState = 0;
+            break;
+        }
+        if (entity->timer++ > 30)
+        {
+            if (entity->animScriptIndex != 2)
+                Anim_StartIndexed(entity, 2, 0, 1);
+            TinyDevil_SpawnProjectile(entity);
+            entity->velX.whole = 0;
+            entity->accelX.whole = 0;
             entity->velY.whole = 0;
             entity->accelY.whole = 0;
-            entity->velX.whole = Q16(1);
-            entity->accelX.whole = 0x800;
-            if (dx > 0)
-                entity->accelX.whole = -entity->accelX.whole;
-            else
-                entity->velX.whole = -entity->velX.whole;
-            entity->velY.whole = -Q16(1);
-            entity->accelY.whole = 0x800;
             entity->timer = 0;
-            entity->subState = TINY_DEVIL_ATTACK_SPRING;
-        case TINY_DEVIL_ATTACK_SPRING:
-            Entity_FaceTarget(entity);
-            if (Entity_IsNearScreenEdge(entity, 8))
-            {
-                entity->state = TINY_DEVIL_STATE_FLIGHT;
-                entity->stage = 0;
-                entity->subState = 0;
-                break;
-            }
-            if (entity->timer++ > 30)
-            {
-                if (entity->animScriptIndex != 2)
-                    Anim_StartIndexed(entity, 2, 0, 1);
-                TinyDevil_SpawnProjectile(entity);
-                entity->velX.whole = 0;
-                entity->accelX.whole = 0;
-                entity->velY.whole = 0;
-                entity->accelY.whole = 0;
-                entity->timer = 0;
-                entity->subState = TINY_DEVIL_ATTACK_THROW;
-            }
-            break;
-        case TINY_DEVIL_ATTACK_THROW:
-            if (entity->timer++ > 80)
-            {
-                entity->timer = 0;
-                entity->state = TINY_DEVIL_STATE_FLIGHT;
-                entity->stage = 0;
-                entity->subState = 0;
-            }
-            if (entity->timer == 40 && entity->animScriptIndex != 1)
-                Anim_StartIndexed(entity, 1, 0, 1);
-            break;
+            entity->subState = TINY_DEVIL_ATTACK_THROW;
+        }
+        break;
+    case TINY_DEVIL_ATTACK_THROW:
+        if (entity->timer++ > 80)
+        {
+            entity->timer = 0;
+            entity->state = TINY_DEVIL_STATE_FLIGHT;
+            entity->stage = 0;
+            entity->subState = 0;
+        }
+        if (entity->timer == 40 && entity->animScriptIndex != 1)
+            Anim_StartIndexed(entity, 1, 0, 1);
+        break;
     }
     entity->posX.whole += entity->velX.whole;
     entity->posY.whole += entity->velY.whole;
@@ -1137,20 +1137,20 @@ void TinyDevil_UpdateDeath(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case 0:
-            PlaySong(0x72);
-            Enemy_DropRewards(entity);
-            entity->palette = entity->basePalette;
-            entity->timer = 50;
-            entity->state = TINY_DEVIL_STATE_DEATH;
-            entity->subState++;
-            entity->animFrame = 20;
-            entity->velY.whole = Q16(0.5);
-        case 1:
-            entity->posY.whole += entity->velY.whole;
-            if (entity->posY.part16.integer > 170)
-                entity->deleteRequested = 1;
-            break;
+    case STEP_START:
+        PlaySong(0x72);
+        Enemy_DropRewards(entity);
+        entity->palette = entity->basePalette;
+        entity->timer = 50;
+        entity->state = TINY_DEVIL_STATE_DEATH;
+        entity->subState++;
+        entity->animFrame = 20;
+        entity->velY.whole = Q16(0.5);
+    case STEP_RUN:
+        entity->posY.whole += entity->velY.whole;
+        if (entity->posY.part16.integer > 170)
+            entity->deleteRequested = 1;
+        break;
     }
     Enemy_UpdateFragmentDeathWithSpread(entity, 7, 0x100000, 0xC0000);
 }
@@ -1225,35 +1225,35 @@ void TinyDevilProjectile_Update(struct EwramData_EntityData *entity)
         return;
     switch (entity->state)
     {
-        case TINY_DEVIL_PROJECTILE_STATE_INIT:
-            entity->state = TINY_DEVIL_PROJECTILE_STATE_WAIT;
-        case TINY_DEVIL_PROJECTILE_STATE_WAIT:
-            if (entity->animDone)
+    case TINY_DEVIL_PROJECTILE_STATE_INIT:
+        entity->state = TINY_DEVIL_PROJECTILE_STATE_WAIT;
+    case TINY_DEVIL_PROJECTILE_STATE_WAIT:
+        if (entity->animDone)
+        {
+            if ((s16)++entity->ext.tinyDevil.attackTimer > RandomNumberGenerator() % 5 + 1)
             {
-                if ((s16)++entity->ext.tinyDevil.attackTimer > RandomNumberGenerator() % 5 + 1)
-                {
-                    Anim_StartIndexed(entity, 6, 0, 0);
-                    entity->affine = 1;
-                    entity->state++;
-                    PlaySong(SE_THROW);
-                }
-                else
-                {
-                    Anim_StartIndexed(entity, 5, 0, 0);
-                }
+                Anim_StartIndexed(entity, 6, 0, 0);
+                entity->affine = 1;
+                entity->state++;
+                PlaySong(SE_THROW);
             }
-            break;
-        case TINY_DEVIL_PROJECTILE_STATE_FLY:
-            entity->posX.whole += entity->velX.whole;
-            entity->posY.whole += entity->velY.whole;
-            entity->velX.whole += entity->accelX.whole;
-            entity->velY.whole += entity->accelY.whole;
-            if (entity->timer++ > 60)
+            else
             {
-                ObjAffine_Free(entity->affineIndex);
-                entity->deleteRequested = 1;
+                Anim_StartIndexed(entity, 5, 0, 0);
             }
-            break;
+        }
+        break;
+    case TINY_DEVIL_PROJECTILE_STATE_FLY:
+        entity->posX.whole += entity->velX.whole;
+        entity->posY.whole += entity->velY.whole;
+        entity->velX.whole += entity->accelX.whole;
+        entity->velY.whole += entity->accelY.whole;
+        if (entity->timer++ > 60)
+        {
+            ObjAffine_Free(entity->affineIndex);
+            entity->deleteRequested = 1;
+        }
+        break;
     }
     Anim_Update(entity);
     Enemy_CheckHitPlayer(entity);

@@ -32,7 +32,6 @@
 void ManEaterProjectile_DamagePlayerOnContact(struct EwramData_EntityData *);
 void ManEaterProjectile_OnHit(struct EwramData_EntityData *);
 
-
 /* States of ManEaterProjectile (entity->state). */
 enum {
     MAN_EATER_PROJECTILE_STATE_INIT = 0,
@@ -146,10 +145,12 @@ void ManEaterProjectileBurst_Update(struct EwramData_EntityData *entity)
     case OBJ_STATE_ACTIVE:
         if (entity->timer != 0)
         {
-            if (entity->timer == 8) entity->drawSkip = 1;
+            if (entity->timer == 8)
+                entity->drawSkip = 1;
             entity->timer--;
         }
-        else EntityDelete(entity);
+        else
+            EntityDelete(entity);
         break;
     }
 }
@@ -194,7 +195,8 @@ void ManEaterProjectile_Update(struct EwramData_EntityData *entity)
     case MAN_EATER_PROJECTILE_STATE_FLY:
         EntityAccelerateAndMove(entity, 0x10000);
         Hit_CheckWithPlayer(&result, entity);
-        if (EntityIsOutsideScreen(entity, 3)) entity->state = MAN_EATER_PROJECTILE_STATE_DELETE;
+        if (EntityIsOutsideScreen(entity, 3))
+            entity->state = MAN_EATER_PROJECTILE_STATE_DELETE;
         if ((s16)entity->hp == 0)
         {
             effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ManEaterProjectileBurst_Update);
@@ -255,10 +257,18 @@ void ManEaterChainAnchor_Update(struct EwramData_EntityData *entity)
         angle = ArcTan2(dx, dy);
         entity->posX.whole = entity->posX.whole + Cos(angle);
         entity->posY.whole = entity->posY.whole + Sin(angle);
-        if (parent->state != MAN_EATER_HEAD_STATE_ATTACK) entity->state = entity->ext.manEaterLink.savedState;
+        if (parent->state != MAN_EATER_HEAD_STATE_ATTACK)
+            entity->state = entity->ext.manEaterLink.savedState;
         break;
     }
 }
+
+/* Steps of ManEaterSegment_Update. */
+enum {
+    MAN_EATER_SEGMENT_RECOIL_START = 0,
+    MAN_EATER_SEGMENT_RECOIL_SWAY = 1,
+    MAN_EATER_SEGMENT_RECOIL_RETURN = 2,
+};
 
 /* Man Eater body segment: follows the head chain, swings, and breaks apart.
  * (flipX through an s8 byte pointer, one
@@ -355,12 +365,12 @@ void ManEaterSegment_Update(struct EwramData_EntityData *entity)
     case MAN_EATER_SEGMENT_STATE_LUNGE:
         switch (entity->subState)
         {
-        case 0:
+        case MAN_EATER_SEGMENT_RECOIL_START:
             entity->accelX.whole = head->posX.whole - entity->posX.whole;
             entity->accelY.whole = head->posY.whole - entity->posY.whole;
             entity->timer = 0;
             entity->subState++;
-        case 1:
+        case MAN_EATER_SEGMENT_RECOIL_SWAY:
         {
             s32 x, y, nx;
             s32 ny;
@@ -382,7 +392,7 @@ void ManEaterSegment_Update(struct EwramData_EntityData *entity)
                 entity->subState++;
             break;
         }
-        case 2:
+        case MAN_EATER_SEGMENT_RECOIL_RETURN:
             entity->posX.whole += (head->posX.whole - entity->accelX.whole - entity->posX.whole) / 12;
             entity->posY.whole += (head->posY.whole - entity->accelY.whole - entity->posY.whole) / 12;
             if (head->state != MAN_EATER_HEAD_STATE_COOLDOWN)
@@ -587,8 +597,10 @@ void ManEaterAttachedPart_Update(struct EwramData_EntityData *entity)
         break;
     case MAN_EATER_ATTACHED_PART_STATE_ANIMATE:
         Anim_Update(entity);
-        if (entity->timer != 0) entity->timer--;
-        else entity->state = MAN_EATER_ATTACHED_PART_STATE_DELETE;
+        if (entity->timer != 0)
+            entity->timer--;
+        else
+            entity->state = MAN_EATER_ATTACHED_PART_STATE_DELETE;
         break;
     case MAN_EATER_ATTACHED_PART_STATE_DELETE:
         entity->affineIndex = 0;
@@ -608,10 +620,12 @@ void ManEaterDebris_Update(struct EwramData_EntityData *entity)
 {
     EntityDampVelocityX(entity, 0x50);
     EntityAccelerateAndMove(entity, 0x80000);
-    if (entity->timer == 0xA) entity->drawSkip = 1;
+    if (entity->timer == 0xA)
+        entity->drawSkip = 1;
     if (entity->subState == 0 && !(entity->timer & 0xF))
         Effect_SpawnRandom(entity->posX.whole, entity->posY.whole, 0xC0000, 0xC0000, entity->spriteLayer - 1);
-    if (--entity->timer == 0) entity->deleteRequested = 1;
+    if (--entity->timer == 0)
+        entity->deleteRequested = 1;
 }
 
 /* Man Eater creation: affine slot, body segments. */
@@ -655,7 +669,8 @@ void EnemyManEaterCreate(struct EwramData_EntityData *entity)
             child->scrollWithBg = 1;
         }
     }
-    if (gEwramData->gameState.bestiaryPreview) entity->state = MAN_EATER_STATE_PREVIEW;
+    if (gEwramData->gameState.bestiaryPreview)
+        entity->state = MAN_EATER_STATE_PREVIEW;
     else if (entity->spawnParam0 != 0)
     {
         Music_SetCurrent(MUS_CONFRONTATION);
@@ -689,19 +704,22 @@ void EnemyManEaterUpdate(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case MAN_EATER_STATE_WAIT_FOR_TARGET:
-        if (!Target_IsNearEntity(entity, 0xA0, 0x78)) return;
+        if (!Target_IsNearEntity(entity, 0xA0, 0x78))
+            return;
         entity->state = MAN_EATER_STATE_CREATE_HEAD;
         entity->timer = 0x30;
         entity->subState = 0;
         break;
     case MAN_EATER_STATE_CREATE_HEAD:
-        if (entity->timer != 0) entity->timer--;
+        if (entity->timer != 0)
+            entity->timer--;
         else
         {
             s32 value;
 
             child = Entity_CreateObject(ManEaterHead_Update);
-            if (child == NULL) return;
+            if (child == NULL)
+                return;
             child->ext.manEater.ownerIndex = ENTITY_INDEX(entity);
 
             value = (((entity->subState + 1) << 16) / 3) - 0x4000;
@@ -713,12 +731,14 @@ void EnemyManEaterUpdate(struct EwramData_EntityData *entity)
             child->posX.whole = entity->posX.whole + (Cos(child->ext.manEater.angle) << 4);
             child->posY.whole = entity->posY.whole + (Sin(child->ext.manEater.angle) << 4);
             entity->timer = 0x30;
-            if (++entity->subState > 2) entity->state = MAN_EATER_STATE_ACTIVE;
+            if (++entity->subState > 2)
+                entity->state = MAN_EATER_STATE_ACTIVE;
         }
         break;
     case MAN_EATER_STATE_ACTIVE:
         offset = 0x200000;
-        if (entity->posX.whole < Target_GetX(entity)) offset = -offset;
+        if (entity->posX.whole < Target_GetX(entity))
+            offset = -offset;
         x = Target_GetX(entity) + offset;
         y = Target_GetY(entity) - 0x300000;
         Entity_StepTowardPoint(entity, x, y, 8);
@@ -762,7 +782,8 @@ void EnemyManEaterUpdate(struct EwramData_EntityData *entity)
             EntityDelete(entity);
             return;
         }
-        if (--entity->timer == 0x30) entity->drawSkip = 1;
+        if (--entity->timer == 0x30)
+            entity->drawSkip = 1;
         break;
     }
     entity->ext.manEaterBody.swayPhase += 0x80;

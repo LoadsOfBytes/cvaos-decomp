@@ -363,7 +363,7 @@ void EnemyBigGolemCreate(struct EwramData_EntityData *entity)
     BigGolem_FaceTarget(entity);
     entity->ext.bigGolem.heading = entity->flipX;
     Entity_SnapToGround(entity);
-    entity->state = 0;
+    entity->state = BIG_GOLEM_STATE_WALK;
     entity->subState = 0;
     entity->ext.joint.hurtMask = 0x312C;
     if (entity->spawnParam0 != 0)
@@ -382,136 +382,136 @@ void EnemyBigGolemCreate(struct EwramData_EntityData *entity)
 #define ARM(A, B, ANGLE, LEN) BigGolem_AttachPartEased(entity, A, B, ANGLE, LEN, 0x96)
 
 /* Standing pose on foot F (knee K, hip H); the other leg is OH, OK, OF. */
-#define STAND(F, K, H, OH, OK, OF)\
-    J(F, F, 0, 0);\
-    J(K, F, 0x1B800, 0x300000);\
-    J(H, K, 0x1D800, 0x110000);\
-    J(3, H, 0x1B000, 0x50000);\
-    J(OH, 3, 0x15000, 0x50000);\
-    J(OK, OH, 0x16800, 0x110000);\
-    J(OF, OK, 0x14000, 0x300000);\
-    J(4, 3, 0x1A000, 0x80000);\
-    J(5, 3, 0x1AC00, 0x3A0000);\
+#define STAND(F, K, H, OH, OK, OF) \
+    J(F, F, 0, 0); \
+    J(K, F, 0x1B800, 0x300000); \
+    J(H, K, 0x1D800, 0x110000); \
+    J(3, H, 0x1B000, 0x50000); \
+    J(OH, 3, 0x15000, 0x50000); \
+    J(OK, OH, 0x16800, 0x110000); \
+    J(OF, OK, 0x14000, 0x300000); \
+    J(4, 3, 0x1A000, 0x80000); \
+    J(5, 3, 0x1AC00, 0x3A0000); \
     J(9, 3, 0x1B800, 0x260000);
 
-#define ARMS_A()\
-    ARM(10, 9, 0x15000, 0x160000);\
-    ARM(11, 10, 0x15000, 0xE0000);\
-    ARM(13, 11, 0x15000, 0x80000);\
+#define ARMS_A() \
+    ARM(10, 9, 0x15000, 0x160000); \
+    ARM(11, 10, 0x15000, 0xE0000); \
+    ARM(13, 11, 0x15000, 0x80000); \
     ARM(12, 13, 0x18000, 0x2C0000);
 
-#define ARMS_B()\
-    ARM(10, 9, 0x12000, 0x160000);\
-    ARM(11, 10, 0x12000, 0xE0000);\
-    ARM(13, 11, 0x12000, 0x80000);\
+#define ARMS_B() \
+    ARM(10, 9, 0x12000, 0x160000); \
+    ARM(11, 10, 0x12000, 0xE0000); \
+    ARM(13, 11, 0x12000, 0x80000); \
     ARM(12, 13, 0x13000, 0x2C0000);
 
-#define LEAN(F, K, H, OH, OK, OF, A5, A9)\
-    J(F, F, 0, 0);\
-    J(K, F, 0x1A800, 0x300000);\
-    J(H, K, 0x1D000, 0x110000);\
-    J(3, H, 0x1A800, 0x50000);\
-    J(OH, 3, 0x15800, 0x50000);\
-    J(OK, OH, 0x16400, 0x110000);\
-    J(OF, OK, 0x15000, 0x300000);\
-    J(4, 3, 0x1A000, 0x80000);\
-    J(5, 3, A5, 0x3A0000);\
+#define LEAN(F, K, H, OH, OK, OF, A5, A9) \
+    J(F, F, 0, 0); \
+    J(K, F, 0x1A800, 0x300000); \
+    J(H, K, 0x1D000, 0x110000); \
+    J(3, H, 0x1A800, 0x50000); \
+    J(OH, 3, 0x15800, 0x50000); \
+    J(OK, OH, 0x16400, 0x110000); \
+    J(OF, OK, 0x15000, 0x300000); \
+    J(4, 3, 0x1A000, 0x80000); \
+    J(5, 3, A5, 0x3A0000); \
     J(9, 3, A9, 0x260000);
 
-#define STRIDE(F, K, H, OH, OK, OF, A5, A9)\
-    J(F, F, 0, 0);\
-    J(K, F, 0x1D000, 0x300000);\
-    J(H, K, 0x1E400, 0x110000);\
-    J(3, H, 0x1D800, 0x50000);\
-    J(OH, 3, 0x12800, 0x50000);\
-    J(OK, OH, 0x15000, 0x110000);\
-    J(OF, OK, 0x12800, 0x300000);\
-    J(4, 3, 0x1A000, 0x80000);\
-    J(5, 3, A5, 0x3A0000);\
+#define STRIDE(F, K, H, OH, OK, OF, A5, A9) \
+    J(F, F, 0, 0); \
+    J(K, F, 0x1D000, 0x300000); \
+    J(H, K, 0x1E400, 0x110000); \
+    J(3, H, 0x1D800, 0x50000); \
+    J(OH, 3, 0x12800, 0x50000); \
+    J(OK, OH, 0x15000, 0x110000); \
+    J(OF, OK, 0x12800, 0x300000); \
+    J(4, 3, 0x1A000, 0x80000); \
+    J(5, 3, A5, 0x3A0000); \
     J(9, 3, A9, 0x260000);
 
-#define DUST(DX)\
-    Effect_SpawnFadingParticleCopy(entity->posX.whole + (DX), entity->posY.whole, (RandomNumberGenerator() & 0x7FFF) + 0x8000,\
-                 -0x2000 - (RandomNumberGenerator() & 0x3FFF), entity->spriteLayer - 1, 1);\
-    Effect_SpawnFadingParticleCopy(entity->posX.whole + (DX), entity->posY.whole, -0x8000 - (RandomNumberGenerator() & 0x7FFF),\
-                 -0x2000 - (RandomNumberGenerator() & 0x3FFF), entity->spriteLayer - 1, 1);
+#define DUST(DX) \
+    Effect_SpawnFadingParticleCopy(entity->posX.whole + (DX), entity->posY.whole, (RandomNumberGenerator() & 0x7FFF) + 0x8000, \
+        -0x2000 - (RandomNumberGenerator() & 0x3FFF), entity->spriteLayer - 1, 1); \
+    Effect_SpawnFadingParticleCopy(entity->posX.whole + (DX), entity->posY.whole, -0x8000 - (RandomNumberGenerator() & 0x7FFF), \
+        -0x2000 - (RandomNumberGenerator() & 0x3FFF), entity->spriteLayer - 1, 1);
 
-#define WAIT(ORDER)\
-    BigGolem_UpdateParts(entity, ORDER);\
-    if ((s8)--entity->timer > 0)\
+#define WAIT(ORDER) \
+    BigGolem_UpdateParts(entity, ORDER); \
+    if ((s8)--entity->timer > 0) \
         break;
 
-#define STOMP(ORDER, ANIM)\
-    WAIT(ORDER)\
-    entity->timer = 0x14;\
-    entity->subState++;\
-    entity->stage = 0;\
-    BigGolem_RecenterOnParts(entity, 0, 6);\
-    BigGolem_SetPartYOffset(entity, 0, -0xD0000);\
-    BigGolem_SetPartYOffset(entity, 6, -0xD0000);\
+#define STOMP(ORDER, ANIM) \
+    WAIT(ORDER) \
+    entity->timer = 0x14; \
+    entity->subState++; \
+    entity->stage = 0; \
+    BigGolem_RecenterOnParts(entity, 0, 6); \
+    BigGolem_SetPartYOffset(entity, 0, -0xD0000); \
+    BigGolem_SetPartYOffset(entity, 6, -0xD0000); \
     entity->ext.joint.pose = ANIM;
 
-#define STOMP_FX()\
-    ScreenShake_RequestOffset(0, 1, 4);\
+#define STOMP_FX() \
+    ScreenShake_RequestOffset(0, 1, 4); \
     PlaySong(SE_HEAVY_STEP);
 
-#define SHAKE(ORDER)\
-    BigGolem_UpdateParts(entity, ORDER);\
-    if (entity->timer > 3 && !(entity->timer & 3))\
+#define SHAKE(ORDER) \
+    BigGolem_UpdateParts(entity, ORDER); \
+    if (entity->timer > 3 && !(entity->timer & 3)) \
         ScreenShake_RequestOffset(0, 0, 2);
 
-#define ATTACK()\
-    {\
-        entity->state = 1;\
-        entity->subState = 0;\
-        break;\
+#define ATTACK() \
+    { \
+        entity->state = BIG_GOLEM_STATE_ATTACK; \
+        entity->subState = BIG_GOLEM_ATTACK_CHOOSE; \
+        break; \
     }
 
 #define NEAR() (Abs((s16)Target_GetPixelX(entity) - (s16)entity->posX.part16.integer) <= 0x8B)
 
 /* res = 0: walk on, res = 1: turn around. */
-#define WALL_CHECK()\
-    if ((s8)entity->ext.bigGolem.heading == entity->flipX)\
-    {\
-        dx = entity->flipX ? 0x6E : -0x6E;\
-        if (Tile_Classify(bg->xPos.part16.integer + entity->posX.part16.integer + dx,\
-                         bg->yPos.part16.integer + entity->posY.part16.integer)\
-            || (!entity->flipX && Entity_GetHorizontalRoomEdge(entity, 0x18) == 1)\
-            || (entity->flipX && Entity_GetHorizontalRoomEdge(entity, 0x18) == 2))\
-        {\
-            res = 1;\
-            entity->ext.bigGolem.heading = entity->flipX ^ 1;\
-        }\
-        else\
-            res = 0;\
-    }\
-    else\
-    {\
-        s32 hit;\
-        dx = entity->flipX ? -0x6E : 0x6E;\
-        hit = Tile_Classify(bg->xPos.part16.integer + entity->posX.part16.integer + dx,\
-                           bg->yPos.part16.integer + entity->posY.part16.integer);\
-        res = 1;\
-        if (hit)\
-        {\
-            res = 0;\
-            entity->ext.bigGolem.heading = entity->flipX;\
-        }\
+#define WALL_CHECK() \
+    if ((s8)entity->ext.bigGolem.heading == entity->flipX) \
+    { \
+        dx = entity->flipX ? 0x6E : -0x6E; \
+        if (Tile_Classify(bg->xPos.part16.integer + entity->posX.part16.integer + dx, \
+                bg->yPos.part16.integer + entity->posY.part16.integer) \
+            || (!entity->flipX && Entity_GetHorizontalRoomEdge(entity, 0x18) == 1) \
+            || (entity->flipX && Entity_GetHorizontalRoomEdge(entity, 0x18) == 2)) \
+        { \
+            res = 1; \
+            entity->ext.bigGolem.heading = entity->flipX ^ 1; \
+        } \
+        else \
+            res = 0; \
+    } \
+    else \
+    { \
+        s32 hit; \
+        dx = entity->flipX ? -0x6E : 0x6E; \
+        hit = Tile_Classify(bg->xPos.part16.integer + entity->posX.part16.integer + dx, \
+            bg->yPos.part16.integer + entity->posY.part16.integer); \
+        res = 1; \
+        if (hit) \
+        { \
+            res = 0; \
+            entity->ext.bigGolem.heading = entity->flipX; \
+        } \
     }
 
-#define RANDOM_TURN(CHANCE)\
-    if (NEAR())\
-    {\
-        if ((RandomNumberGenerator2() & 0x7F) < 0x30)\
-            ATTACK()\
-        if ((RandomNumberGenerator2() & 0x7F) < CHANCE)\
-            entity->ext.bigGolem.heading = entity->flipX ^ 1;\
-    }\
-    if (entity->ext.bigGolem.hit && entity->ext.bigGolem.hitCount > 3)\
-    {\
-        entity->ext.bigGolem.hit = 0;\
-        entity->ext.bigGolem.hitCount = 0;\
-        entity->ext.bigGolem.heading = entity->flipX ^ 1;\
+#define RANDOM_TURN(CHANCE) \
+    if (NEAR()) \
+    { \
+        if ((RandomNumberGenerator2() & 0x7F) < 0x30) \
+            ATTACK() \
+        if ((RandomNumberGenerator2() & 0x7F) < CHANCE) \
+            entity->ext.bigGolem.heading = entity->flipX ^ 1; \
+    } \
+    if (entity->ext.bigGolem.hit && entity->ext.bigGolem.hitCount > 3) \
+    { \
+        entity->ext.bigGolem.hit = 0; \
+        entity->ext.bigGolem.hitCount = 0; \
+        entity->ext.bigGolem.heading = entity->flipX ^ 1; \
     }
 
 /**
@@ -779,99 +779,99 @@ void BigGolem_UpdateWalk(struct EwramData_EntityData *entity)
 #define ANIM entity->ext.joint.pose
 
 /* Legs for a wind-up on foot F (knee K, hip H); the other leg is OH, OK. */
-#define WINDUP_LEGS(F, K, H, OH, OK)\
-    A(6, 6, 0, 0);\
-    A(K, F, 0x19800, 0x300000);\
-    A(H, K, 0x1E000, 0x110000);\
-    A(3, H, 0x1A800, 0x50000);\
-    A(OH, 3, 0x16000, 0x50000);\
-    A(OK, OH, 0x18000, 0x110000);\
+#define WINDUP_LEGS(F, K, H, OH, OK) \
+    A(6, 6, 0, 0); \
+    A(K, F, 0x19800, 0x300000); \
+    A(H, K, 0x1E000, 0x110000); \
+    A(3, H, 0x1A800, 0x50000); \
+    A(OH, 3, 0x16000, 0x50000); \
+    A(OK, OH, 0x18000, 0x110000); \
     A(0, 0, 0, 0);
 
-#define ARMS(ANGLE)\
-    A(10, 9, ANGLE, 0x160000);\
-    A(11, 10, ANGLE, 0xE0000);\
+#define ARMS(ANGLE) \
+    A(10, 9, ANGLE, 0x160000); \
+    A(11, 10, ANGLE, 0xE0000); \
     A(13, 11, ANGLE, 0x80000);
 
 #undef LEAN
-#define LEAN(F, K, H, OH, OK, OF, A5, A9, ARM)\
-    A(F, F, 0, 0);\
-    A(K, F, 0x1A800, 0x300000);\
-    A(H, K, 0x1D000, 0x110000);\
-    A(3, H, 0x1A800, 0x50000);\
-    A(OH, 3, 0x15800, 0x50000);\
-    A(OK, OH, 0x16400, 0x110000);\
-    A(OF, OF, 0, 0);\
-    A(4, 3, 0x1A000, 0x80000);\
-    A(5, 3, A5, 0x3A0000);\
-    A(9, 3, A9, 0x260000);\
+#define LEAN(F, K, H, OH, OK, OF, A5, A9, ARM) \
+    A(F, F, 0, 0); \
+    A(K, F, 0x1A800, 0x300000); \
+    A(H, K, 0x1D000, 0x110000); \
+    A(3, H, 0x1A800, 0x50000); \
+    A(OH, 3, 0x15800, 0x50000); \
+    A(OK, OH, 0x16400, 0x110000); \
+    A(OF, OF, 0, 0); \
+    A(4, 3, 0x1A000, 0x80000); \
+    A(5, 3, A5, 0x3A0000); \
+    A(9, 3, A9, 0x260000); \
     ARMS(ARM)
 
-#define PUNCH_START()\
-    J(9, 3, 0x19800, 0x260000);\
-    AT(5, 3, 0x18800, 0x3A0000, 0x32);\
-    J(10, 9, 0x16000, 0x160000);\
-    J(11, 10, 0x16000, 0xE0000);\
-    J(13, 11, 0x16000, 0x80000);\
+#define PUNCH_START() \
+    J(9, 3, 0x19800, 0x260000); \
+    AT(5, 3, 0x18800, 0x3A0000, 0x32); \
+    J(10, 9, 0x16000, 0x160000); \
+    J(11, 10, 0x16000, 0xE0000); \
+    J(13, 11, 0x16000, 0x80000); \
     J(12, 13, 0x16E00, 0x2C0000);
 
-#define PUNCH_START_LOW()\
-    J(9, 3, 0x19C00, 0x260000);\
-    AT(5, 3, 0x18C00, 0x3A0000, 0x32);\
-    J(10, 9, 0x18000, 0x160000);\
-    J(11, 10, 0x18000, 0xE0000);\
-    J(13, 11, 0x18000, 0x80000);\
+#define PUNCH_START_LOW() \
+    J(9, 3, 0x19C00, 0x260000); \
+    AT(5, 3, 0x18C00, 0x3A0000, 0x32); \
+    J(10, 9, 0x18000, 0x160000); \
+    J(11, 10, 0x18000, 0xE0000); \
+    J(13, 11, 0x18000, 0x80000); \
     J(12, 13, 0, 0x2C0000);
 
-#define PUNCH_BACK(A9)\
-    A(9, 3, A9, 0x260000);\
-    ARMS(0x13000)\
+#define PUNCH_BACK(A9) \
+    A(9, 3, A9, 0x260000); \
+    ARMS(0x13000) \
     A(12, 13, -0x200, 0x2C0000);
 
-#define PUNCH_BACK_HIGH()\
-    A(9, 3, 0x19C00, 0x260000);\
-    ARMS(0x12000)\
+#define PUNCH_BACK_HIGH() \
+    A(9, 3, 0x19C00, 0x260000); \
+    ARMS(0x12000) \
     A(12, 13, 0x17000, 0x2C0000);
 
-#define ROCK(STEP, CALL)\
-    if (entity->flipX)\
-    {\
-        x = 0x200000;\
-        vx = (RandomNumberGenerator() & 0xFFFF) + STEP;\
-    }\
-    else\
-    {\
-        x = -0x200000;\
-        vx = (RandomNumberGenerator() & 0xFFFF) - 0x10000 - STEP;\
-    }\
+#define ROCK(STEP, CALL) \
+    if (entity->flipX) \
+    { \
+        x = 0x200000; \
+        vx = (RandomNumberGenerator() & 0xFFFF) + STEP; \
+    } \
+    else \
+    { \
+        x = -0x200000; \
+        vx = (RandomNumberGenerator() & 0xFFFF) - 0x10000 - STEP; \
+    } \
     CALL;
 
-#define THROW_PREPARE(K, F, H, OH, OK, AOH)\
-    J(9, 3, 0x1B000, 0x260000);\
-    AT(5, 3, 0x1A000, 0x3A0000, 0x28);\
-    AT(10, 9, 0x13000, 0x160000, 0x28);\
-    J(11, 10, 0x13000, 0xE0000);\
-    J(13, 11, 0x13000, 0x80000);\
-    AT(12, 13, -0x3400, 0x2C0000, 0x28);\
-    A(6, 6, 0, 0);\
-    A(K, F, 0x19C00, 0x300000);\
-    A(H, K, 0x1DC00, 0x110000);\
-    A(3, H, 0x1AC00, 0x50000);\
-    A(OH, 3, AOH, 0x50000);\
-    A(OK, OH, 0x17C00, 0x110000);\
+#define THROW_PREPARE(K, F, H, OH, OK, AOH) \
+    J(9, 3, 0x1B000, 0x260000); \
+    AT(5, 3, 0x1A000, 0x3A0000, 0x28); \
+    AT(10, 9, 0x13000, 0x160000, 0x28); \
+    J(11, 10, 0x13000, 0xE0000); \
+    J(13, 11, 0x13000, 0x80000); \
+    AT(12, 13, -0x3400, 0x2C0000, 0x28); \
+    A(6, 6, 0, 0); \
+    A(K, F, 0x19C00, 0x300000); \
+    A(H, K, 0x1DC00, 0x110000); \
+    A(3, H, 0x1AC00, 0x50000); \
+    A(OH, 3, AOH, 0x50000); \
+    A(OK, OH, 0x17C00, 0x110000); \
     A(0, 0, 0, 0);
 
-#define SETTLE(ORDER)\
-    BigGolem_UpdateParts(entity, ORDER);\
-    if ((s8)--entity->timer > 4)\
-        break;\
-    entity->timer = 1;\
+#define SETTLE(ORDER) \
+    BigGolem_UpdateParts(entity, ORDER); \
+    if ((s8)--entity->timer > 4) \
+        break; \
+    entity->timer = 1; \
     entity->subState++;
 
-#define FINISH(NEXT)\
-    entity->timer = 1;\
-    entity->subState = NEXT;\
-    entity->state = 0;\
+#define FINISH(NEXT) \
+    entity->timer = 1; \
+    entity->subState = NEXT; \
+    entity->state = 0; \
     BigGolem_RestoreParts(entity);
 
 /**
@@ -1308,13 +1308,16 @@ void BigGolem_UpdatePart(struct EwramData_EntityData *entity, s32 index)
     s32 x, y, dx, dy, timer;
     struct BigGolemPart *p = ELEMENT_AT(parts, index);
     timer = p->interpolationTimer;
-    if (timer == 0) timer = 1;
+    if (timer == 0)
+        timer = 1;
     p->interpolationTimer--;
     if (p->targetSwingAngle == 0 && p->swingAngle == 0)
     {
         struct BigGolemPart *part;
-        if (entity->flipX) x = -(pose[index * 2] * 0x10000);
-        else x = pose[index * 2] * 0x10000;
+        if (entity->flipX)
+            x = -(pose[index * 2] * 0x10000);
+        else
+            x = pose[index * 2] * 0x10000;
         y = pose[index * 2 + 1] * 0x10000;
         part = ELEMENT_AT(parts, index);
         dx = part->offsetX;
@@ -1328,9 +1331,12 @@ void BigGolem_UpdatePart(struct EwramData_EntityData *entity, s32 index)
         if (index == 5 || index == 12)
         {
             s32 angle;
-            if (index == 5) x = angles[0];
-            else if (index == 12) x = angles[1];
-            if (entity->flipX) x = 0x20000 - x;
+            if (index == 5)
+                x = angles[0];
+            else if (index == 12)
+                x = angles[1];
+            if (entity->flipX)
+                x = 0x20000 - x;
             angle = parts[index].rotationAngle;
             x -= angle;
             angle += x / timer;
@@ -1366,9 +1372,12 @@ void BigGolem_UpdatePart(struct EwramData_EntityData *entity, s32 index)
             if (index == 5 || index == 12)
             {
                 s32 angle;
-                if (index == 5) x = angles[0];
-                else if (index == 12) x = angles[1];
-                if (entity->flipX) x = 0x20000 - x;
+                if (index == 5)
+                    x = angles[0];
+                else if (index == 12)
+                    x = angles[1];
+                if (entity->flipX)
+                    x = 0x20000 - x;
                 angle = parts[index].rotationAngle;
                 x -= angle;
                 angle += x / timer;
@@ -1414,9 +1423,12 @@ void BigGolem_UpdatePart(struct EwramData_EntityData *entity, s32 index)
             if (index == 5 || index == 12)
             {
                 s32 angle;
-                if (index == 5) x = angles[0];
-                else if (index == 12) x = angles[1];
-                if (entity->flipX) x = 0x20000 - x;
+                if (index == 5)
+                    x = angles[0];
+                else if (index == 12)
+                    x = angles[1];
+                if (entity->flipX)
+                    x = 0x20000 - x;
                 angle = parts[index].rotationAngle;
                 x -= angle;
                 angle += x / timer;
@@ -1639,6 +1651,14 @@ void BigGolemPart_OnContact(struct EwramData_EntityData *entity)
 #define HAS_SPRITE(e) (e->ext.jointPart.index == 2 || e->ext.jointPart.index == 4 || e->ext.jointPart.index == 5 || e->ext.jointPart.index == 8 || e->ext.jointPart.index == 12 || e->ext.jointPart.index == 13)
 #define HAD_SPRITE(e) (e->ext.jointPart.index == 2 || e->ext.jointPart.index == 5 || e->ext.jointPart.index == 8 || e->ext.jointPart.index == 11 || e->ext.jointPart.index == 12 || e->ext.jointPart.index == 13)
 
+/* Steps of a part in its death state (entity->subState). */
+enum {
+    BIG_GOLEM_PART_DEATH_START = 0,
+    BIG_GOLEM_PART_DEATH_FALL = 1,
+    BIG_GOLEM_PART_DEATH_LANDED = 2,
+    BIG_GOLEM_PART_DEATH_FALL_OUT = 10,
+};
+
 /**
  * @brief Part entity update: follow its joint of the parent golem (palette,
  * flip, position), handle the weapon/contact boxes and the death motion.
@@ -1695,7 +1715,7 @@ void BigGolemPart_Update(struct EwramData_EntityData *entity)
             if (parent->state == BIG_GOLEM_STATE_DEATH)
             {
                 entity->state = BIG_GOLEM_PART_STATE_DEATH;
-                entity->subState = 0;
+                entity->subState = BIG_GOLEM_PART_DEATH_START;
                 entity->ext.bigGolemPart.angle = entity->velX.whole;
                 entity->ext.bigGolemPart.spin = (RandomNumberGenerator() & 0xFF) - 0x80;
                 entity->ext.bigGolemPart.floorY = parent->posY.part16.integer + (s16)camera->yPos.part16.integer + offsets[entity->ext.jointPart.index];
@@ -1791,23 +1811,25 @@ void BigGolemPart_Update(struct EwramData_EntityData *entity)
                 ObjAffine_Set(entity->velX.whole, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
             return;
         }
-        if (HAD_SPRITE(entity)) ObjAffine_Free(entity->affineIndex);
+        if (HAD_SPRITE(entity))
+            ObjAffine_Free(entity->affineIndex);
         EntityDelete(entity);
     }
     else
     {
-        if (entity->subState == 0)
+        if (entity->subState == BIG_GOLEM_PART_DEATH_START)
         {
             entity->subState++;
             entity->scrollWithBg = 1;
-            if (entity->ext.jointPart.index == 13) entity->subState = 10;
+            if (entity->ext.jointPart.index == 13)
+                entity->subState = BIG_GOLEM_PART_DEATH_FALL_OUT;
         }
         entity->hidden = Entity_GetVisibilityPattern(entity->timer);
         if (entity->timer <= 60)
         {
             EntityAccelerateAndMove(entity, 0x60000);
             entity->ext.bigGolemPart.angle += entity->ext.bigGolemPart.spin;
-            if (entity->subState == 1
+            if (entity->subState == BIG_GOLEM_PART_DEATH_FALL
                 && entity->posY.part16.integer + (s16)camera->yPos.part16.integer >= entity->ext.bigGolemPart.floorY)
             {
                 entity->velX.whole = 0;
@@ -1821,20 +1843,24 @@ void BigGolemPart_Update(struct EwramData_EntityData *entity)
                     PlaySong(0x71);
             }
         }
-        if (entity->subState == 2 && parent->spawnParam0 == 0 && (entity->timer & 7) == 0)
+        if (entity->subState == BIG_GOLEM_PART_DEATH_LANDED && parent->spawnParam0 == 0 && (entity->timer & 7) == 0)
             Effect_SpawnRandom(entity->posX.whole, entity->posY.whole - 0x40000, 0x100000, 0x100000, entity->spriteLayer - 1);
         if (HAS_SPRITE(entity))
             ObjAffine_Set(entity->ext.bigGolemPart.angle, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
         if (--entity->timer <= 1)
         {
-            if (HAS_SPRITE(entity)) ObjAffine_Free(entity->affineIndex);
-            if (entity->ext.jointPart.index == 5) PlaySong(SE_ENEMY_DEATH);
+            if (HAS_SPRITE(entity))
+                ObjAffine_Free(entity->affineIndex);
+            if (entity->ext.jointPart.index == 5)
+                PlaySong(SE_ENEMY_DEATH);
             EntityDelete(entity);
         }
         else if (!entity->hidden)
         {
-            if (entity->posY.part16.integer < -24) entity->hidden = 1;
-            else if (entity->posY.part16.integer > 240) entity->hidden = 1;
+            if (entity->posY.part16.integer < -24)
+                entity->hidden = 1;
+            else if (entity->posY.part16.integer > 240)
+                entity->hidden = 1;
         }
     }
 }
@@ -2077,11 +2103,11 @@ void BigGolemRock_OnKilled(struct EwramData_EntityData *entity, s32 attacker, u1
     jitterX = (RandomNumberGenerator() & 0x1FFFF) - 0x10000;
     jitterY = (RandomNumberGenerator() & 0x1FFFF) - 0x10000;
     Effect_SpawnFallingPiece(entity->posX.whole, entity->posY.whole, entity->velX.whole + jitterX,
-                 entity->velY.whole + jitterY, entity->spriteLayer, 0);
+        entity->velY.whole + jitterY, entity->spriteLayer, 0);
     jitterX = (RandomNumberGenerator() & 0x1FFFF) - 0x10000;
     jitterY = (RandomNumberGenerator() & 0x1FFFF) - 0x10000;
     Effect_SpawnFallingPiece(entity->posX.whole, entity->posY.whole, entity->velX.whole + jitterX,
-                 entity->velY.whole + jitterY, entity->spriteLayer, 0);
+        entity->velY.whole + jitterY, entity->spriteLayer, 0);
     EntityDelete(entity);
 }
 

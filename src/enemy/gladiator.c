@@ -179,6 +179,12 @@ void EnemyGladiatorCreate(struct EwramData_EntityData *entity)
     entity->state = GLADIATOR_STATE_CHARGE;
 }
 
+/* Steps of Gladiator_UpdateCharge. */
+enum {
+    GLADIATOR_CHARGE_RUN = 0,
+    GLADIATOR_CHARGE_STOP = 1,
+};
+
 /**
  * @brief A0A8C | Charging part: state 0 accelerates (accelX = +-0x1000) along
  * the floor until it hits a wall on the facing side
@@ -202,7 +208,7 @@ void Gladiator_UpdateCharge(struct EwramData_EntityData *entity)
     state = entity->subState;
     switch (state)
     {
-    case 0:
+    case GLADIATOR_CHARGE_RUN:
         if (entity->flipX)
             entity->accelX.whole = 0x1000;
         else
@@ -229,12 +235,12 @@ void Gladiator_UpdateCharge(struct EwramData_EntityData *entity)
         if (!EntityIsOutsideScreen(entity, 6))
             PlaySong(0x127);
         break;
-    case 1:
+    case GLADIATOR_CHARGE_STOP:
         EntityDampVelocityX(entity, 10);
         Entity_MoveWithCollisionAlt(entity, 0x20000, 0, 0x30000);
         if (entity->animDone)
         {
-            entity->subState = 0;
+            entity->subState = GLADIATOR_CHARGE_RUN;
             entity->timer = 0;
             Anim_StartIndexed(entity, 0xC, 0, 1);
             entity->flipX ^= 1;
@@ -674,7 +680,6 @@ void GladiatorArm_FireShot(struct EwramData_EntityData *entity, s32 dx, s32 dy, 
     GladiatorShot_CreateTip(shot);
 }
 
-
 /**
  * @brief A1740 | Homing projectile: turn the angle by 0x100 per frame
  * towards 0x4000 (straight down), fly at 0x30000; it leaves a debris state
@@ -791,7 +796,8 @@ void GladiatorShotTip_Update(struct EwramData_EntityData *entity)
         entity->posX.whole = x + owner->posX.whole;
         entity->posY.whole = y + owner->posY.whole;
     }
-    else EntityDelete(entity);
+    else
+        EntityDelete(entity);
 }
 
 /**
@@ -854,7 +860,7 @@ void GladiatorShotTip_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 void GladiatorShotTip_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit)
 {
     Player_CalculateAttackPower(hit[2]);
-    ENTITY_OWNER(entity)->state = 1;
+    ENTITY_OWNER(entity)->state = GLADIATOR_SHOT_STATE_DELETE;
 }
 
 /**
@@ -960,8 +966,10 @@ void EnemyGladiatorUpdate(struct EwramData_EntityData *entity)
 
     if (entity->state != GLADIATOR_STATE_DEATH)
     {
-        if (Entity_IsNearScreen(entity)) Player_TrackEntity(entity);
-        if (entity->state != GLADIATOR_STATE_DEATH) Enemy_UpdateHitFlash(entity);
+        if (Entity_IsNearScreen(entity))
+            Player_TrackEntity(entity);
+        if (entity->state != GLADIATOR_STATE_DEATH)
+            Enemy_UpdateHitFlash(entity);
     }
     if (Entity_IsTimeStopped(entity) && entity->state != GLADIATOR_STATE_DEATH)
     {
@@ -980,7 +988,8 @@ void EnemyGladiatorUpdate(struct EwramData_EntityData *entity)
         Anim_Update(entity);
         return;
     }
-    if (entity->ext.gladiator.flinch == 0) Entity_AnimateWithBoxes(entity);
+    if (entity->ext.gladiator.flinch == 0)
+        Entity_AnimateWithBoxes(entity);
     Enemy_CheckHitPlayer(entity);
 }
 

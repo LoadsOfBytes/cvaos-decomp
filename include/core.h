@@ -24,7 +24,7 @@ s32 Sin(s32 angle);
 
 u32 RandomNumberGenerator(void);
 u32 RandomNumberGenerator2(void);
-struct EwramData_EntityData* EntityCreate(EntityFunc updateFunc);
+struct EwramData_EntityData *EntityCreate(EntityFunc updateFunc);
 void Entity_UpdateAll(void);
 void Entity_RemoveFromDrawList(struct EwramData_EntityData *entity);
 void Entity_UpdateReserved(void);

@@ -58,6 +58,12 @@ void EnemyCurlyCreate(struct EwramData_EntityData *entity)
     entity->accelY.whole = 0x2800;
 }
 
+/* Steps of Curly_UpdateWalk. */
+enum {
+    CURLY_WALK_CALM = 0,
+    CURLY_WALK_CHASE = 1,
+};
+
 /**
  * @brief 93218 | Patrol AI: walks at 0x8000 (Entity_AdjustSpeedForSlope) while
  * the animation is outside frames 4-7 (stands still in them unless animTimer),
@@ -76,7 +82,7 @@ void Curly_UpdateWalk(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-    case 0:
+    case CURLY_WALK_CALM:
         if (Enemy_IsDamaged(entity))
         {
             entity->subState++;
@@ -126,7 +132,7 @@ void Curly_UpdateWalk(struct EwramData_EntityData *entity)
                 entity->velX.whole = Entity_AdjustSpeedForSlope(entity, -0x8000);
         }
         break;
-    case 1:
+    case CURLY_WALK_CHASE:
         if (entity->animStep < 4 || entity->animStep > 7)
         {
             if (!entity->animTimer)
@@ -206,17 +212,20 @@ u8 Curly_LoadGraphics(struct EwramData_EntityData *entity)
     s32 slot = ObjGfx_LoadResource(sCurlyGfx, 0);
     u16 x, y;
     s32 room;
-    if (slot < 0) return 0;
+    if (slot < 0)
+        return 0;
     if (entity->enemyId == ENEMY_ID_CURLY)
         entity->basePalette = ObjPalette_FindOrLoadVariant(sCurlyPalette, 1);
-    else entity->basePalette = ObjPalette_FindOrLoadVariant(sCurlyPalette, 0);
+    else
+        entity->basePalette = ObjPalette_FindOrLoadVariant(sCurlyPalette, 0);
     Sprite_Attach(entity, sCurlySpriteSheet, slot, entity->basePalette);
     x = GetEntityRoomXPositionInteger(entity);
     y = GetEntityRoomYPositionInteger(entity);
     room = GetRoomFromMapPosition((s16)x, (s16)y);
     if (GetAreaFromMapPosition((s16)x, (s16)y) == 4 && (room == 12 || room == 13))
         entity->drawFunc = Entity_DrawWithOffsetCopy;
-    else entity->drawFunc = Sprite_DrawEntity;
+    else
+        entity->drawFunc = Sprite_DrawEntity;
     return 1;
 }
 
@@ -258,18 +267,18 @@ void EnemyCurlyUpdate(struct EwramData_EntityData *entity)
         return;
     switch (entity->state)
     {
-        case CURLY_STATE_WALK:
-            Curly_UpdateWalk(entity);
-            break;
-        case CURLY_STATE_ATTACK:
-            Curly_UpdateAttack(entity);
-            break;
-        case CURLY_STATE_FRAGMENT_DEATH:
-            Enemy_UpdateFragmentDeath(entity);
-            break;
-        case CURLY_STATE_ANIM_ONLY:
-            Anim_Update(entity);
-            return;
+    case CURLY_STATE_WALK:
+        Curly_UpdateWalk(entity);
+        break;
+    case CURLY_STATE_ATTACK:
+        Curly_UpdateAttack(entity);
+        break;
+    case CURLY_STATE_FRAGMENT_DEATH:
+        Enemy_UpdateFragmentDeath(entity);
+        break;
+    case CURLY_STATE_ANIM_ONLY:
+        Anim_Update(entity);
+        return;
     }
     Entity_AnimateWithBoxes(entity);
     Enemy_CheckHitPlayer(entity);

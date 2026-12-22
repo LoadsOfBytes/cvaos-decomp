@@ -12,4 +12,3 @@ const u8 sSkillCreakingSkullSegmentFrames[] = {
 const s16 sSkillCreakingSkullSegmentRadii[] = {
     0, 0x18, 0x1E, 0, -0xF10, 0x2020,
 };
-

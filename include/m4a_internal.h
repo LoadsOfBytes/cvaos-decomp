@@ -380,7 +380,6 @@ void MP2KClearChain(struct MixerSource *chan);
 
 void MPlayJumpTableCopy(void **mplayJumpTable);
 
-
 // sound command handler functions
 void MP2K_event_fine(struct MP2KPlayerState *, struct MP2KTrack *);
 void MP2K_event_goto(struct MP2KPlayerState *, struct MP2KTrack *);

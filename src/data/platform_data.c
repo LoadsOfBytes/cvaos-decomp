@@ -64,4 +64,3 @@ const struct SolidObjectCallbackStorage sRotatingPlatformSolidCallbacks = {
     .wallLeftCorrection = RotatingPlatform_WallLeftCorrection,
     .push = RotatingPlatform_GetCarryVelocity,
 };
-

@@ -91,38 +91,38 @@ void BossRushResult_Draw(struct EwramData_EntityData *entity)
     }
     entity->posY.part16.integer = 0x50;
     {
-    s32 v = Div(Mod(time, 60) * 100, 60);
-    entity->posX.part16.integer = 0x98;
-    entity->animFrame = Mod(v, 10) + 3;
-    Sprite_Draw(entity);
-    entity->posX.part16.integer -= 8;
-    entity->animFrame = Div(v, 10) + 3;
-    Sprite_Draw(entity);
+        s32 v = Div(Mod(time, 60) * 100, 60);
+        entity->posX.part16.integer = 0x98;
+        entity->animFrame = Mod(v, 10) + 3;
+        Sprite_Draw(entity);
+        entity->posX.part16.integer -= 8;
+        entity->animFrame = Div(v, 10) + 3;
+        Sprite_Draw(entity);
 
-    entity->animFrame = 0xD;
-    entity->posX.part16.integer -= 8;
-    Sprite_Draw(entity);
+        entity->animFrame = 0xD;
+        entity->posX.part16.integer -= 8;
+        Sprite_Draw(entity);
     }
     {
-    s32 v = Mod(Div(time, 60), 60);
-    entity->posX.part16.integer = 0x80;
-    entity->animFrame = Mod(v, 10) + 3;
-    Sprite_Draw(entity);
-    entity->posX.part16.integer -= 8;
-    entity->animFrame = Div(v, 10) + 3;
-    Sprite_Draw(entity);
-    entity->animFrame = 0xD;
-    entity->posX.part16.integer -= 8;
-    Sprite_Draw(entity);
+        s32 v = Mod(Div(time, 60), 60);
+        entity->posX.part16.integer = 0x80;
+        entity->animFrame = Mod(v, 10) + 3;
+        Sprite_Draw(entity);
+        entity->posX.part16.integer -= 8;
+        entity->animFrame = Div(v, 10) + 3;
+        Sprite_Draw(entity);
+        entity->animFrame = 0xD;
+        entity->posX.part16.integer -= 8;
+        Sprite_Draw(entity);
     }
     {
-    s32 v = Div(time, 3600);
-    entity->posX.part16.integer = 0x68;
-    entity->animFrame = Mod(v, 10) + 3;
-    Sprite_Draw(entity);
-    entity->posX.part16.integer -= 8;
-    entity->animFrame = Div(v, 10) + 3;
-    Sprite_Draw(entity);
+        s32 v = Div(time, 3600);
+        entity->posX.part16.integer = 0x68;
+        entity->animFrame = Mod(v, 10) + 3;
+        Sprite_Draw(entity);
+        entity->posX.part16.integer -= 8;
+        entity->animFrame = Div(v, 10) + 3;
+        Sprite_Draw(entity);
     }
 }
 
@@ -190,7 +190,7 @@ void BossRushResultCreate(struct EwramData_EntityData *entity)
  * (SaveData_LoadSlotFromSram), call ItemInventory_AddOneByGlobalId(rewardItem) and
  * SaveData_UpdateSlotSummary, store entity 26's time into
  * bestBossRushTimeFrames when bestBossRushTimeFrames is 0 or larger, and write
- * the slot back (SaveData_SaveSlotToSram); finally set subMode = 2, subModeStep
+ * the slot back (SaveData_SaveSlotToSram); finally set subMode = SUB_MODE_DEATH, subModeStep
  * = 0 (BOSS_RUSH_RESULT_STATE_DONE).
  */
 void BossRushResultUpdate(struct EwramData_EntityData *entity)
@@ -274,39 +274,39 @@ void RoomDecorationVariant0_Update(struct EwramData_EntityData *entity)
 {
     switch (entity->state)
     {
-        case ROOM_DECORATION_STATE_START:
-            Anim_Start(entity, (struct AnimScript *)sRoomDecorationVariant0AnimScript0, 0, 0);
-            entity->timer = (RandomNumberGenerator() & 0x7F) + 8;
+    case ROOM_DECORATION_STATE_START:
+        Anim_Start(entity, (struct AnimScript *)sRoomDecorationVariant0AnimScript0, 0, 0);
+        entity->timer = (RandomNumberGenerator() & 0x7F) + 8;
+        entity->state++;
+    case ROOM_DECORATION_STATE_IDLE:
+        if (entity->timer != 0)
+        {
+            entity->timer--;
+            break;
+        }
+        Anim_Start(entity, (struct AnimScript *)sRoomDecorationVariant0AnimScript1, 0, 0);
+        entity->state++;
+        break;
+    case ROOM_DECORATION_STATE_MOVE:
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
+        {
+            entity->timer = (RandomNumberGenerator() & 0x7F) + 0x10;
             entity->state++;
-        case ROOM_DECORATION_STATE_IDLE:
-            if (entity->timer != 0)
-            {
-                entity->timer--;
-                break;
-            }
-            Anim_Start(entity, (struct AnimScript *)sRoomDecorationVariant0AnimScript1, 0, 0);
-            entity->state++;
+        }
+        break;
+    case ROOM_DECORATION_STATE_PAUSE:
+        if (entity->timer != 0)
+        {
+            entity->timer--;
             break;
-        case ROOM_DECORATION_STATE_MOVE:
-            if (entity->animFlags & ANIM_FLAG_FINISHED)
-            {
-                entity->timer = (RandomNumberGenerator() & 0x7F) + 0x10;
-                entity->state++;
-            }
-            break;
-        case ROOM_DECORATION_STATE_PAUSE:
-            if (entity->timer != 0)
-            {
-                entity->timer--;
-                break;
-            }
-            Anim_Start(entity, (struct AnimScript *)sRoomDecorationVariant0AnimScript2, 0, 0);
-            entity->state++;
-            break;
-        case ROOM_DECORATION_STATE_RETURN:
-            if (entity->animFlags & ANIM_FLAG_FINISHED)
-                entity->state = ROOM_DECORATION_STATE_START;
-            break;
+        }
+        Anim_Start(entity, (struct AnimScript *)sRoomDecorationVariant0AnimScript2, 0, 0);
+        entity->state++;
+        break;
+    case ROOM_DECORATION_STATE_RETURN:
+        if (entity->animFlags & ANIM_FLAG_FINISHED)
+            entity->state = ROOM_DECORATION_STATE_START;
+        break;
     }
     Anim_Update(entity);
 }
@@ -417,8 +417,7 @@ void RoomDecorationUpdate(struct EwramData_EntityData *entity)
  * at half the (cos, sin) * 8 offset from its parent (ARM view at ext offset 0x4FC) and keeps the
  * full offset for the next segment; rotated via ObjAffine_Set. */
 
-struct WreckingBallArmView
-{
+struct WreckingBallArmView {
     void *parent;
     s32 angle;
     s32 tipTargetAngle;
@@ -572,7 +571,11 @@ void WreckingBallCreate(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *previous;
     s32 i;
-    if (!Entity_LoadGraphics(entity, sArenaTrapGfx, sAreaPropsPalette, 0, sArenaTrapSpriteSheet)) { EntityDelete(entity); return; }
+    if (!Entity_LoadGraphics(entity, sArenaTrapGfx, sAreaPropsPalette, 0, sArenaTrapSpriteSheet))
+    {
+        EntityDelete(entity);
+        return;
+    }
     entity->drawFunc = NULL;
     entity->hidden = 1;
     entity->scrollWithBg = 1;
@@ -581,13 +584,23 @@ void WreckingBallCreate(struct EwramData_EntityData *entity)
     {
         struct WreckingBallArmView *arm;
         struct EwramData_EntityData *child;
-        if (i != 10) child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, WreckingBallSegment_Update);
-        else child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, WreckingBallTip_Update);
-        if (child == NULL) { entity->state = WRECKING_BALL_STATE_DELETE; break; }
+        if (i != 10)
+            child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, WreckingBallSegment_Update);
+        else
+            child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, WreckingBallTip_Update);
+        if (child == NULL)
+        {
+            entity->state = WRECKING_BALL_STATE_DELETE;
+            break;
+        }
         if (i != 10)
         {
             u16 slot = ObjAffine_Alloc(1);
-            if ((s16)slot < 0) { entity->state = WRECKING_BALL_STATE_DELETE; break; }
+            if ((s16)slot < 0)
+            {
+                entity->state = WRECKING_BALL_STATE_DELETE;
+                break;
+            }
             child->affineIndex = slot;
             child->affine = 1;
         }
@@ -599,7 +612,6 @@ void WreckingBallCreate(struct EwramData_EntityData *entity)
         arm->ownerSlot = ENTITY_INDEX(entity);
         previous = child;
     }
-
 }
 
 /* WreckingBallUpdate. */
@@ -608,10 +620,15 @@ void WreckingBallUpdate(struct EwramData_EntityData *entity)
     struct WreckingBallArmView *arm = ARM(entity);
     if (entity->state == WRECKING_BALL_STATE_DELETE)
     {
-        if (entity->timer > 1) { EntityDelete(entity); return; }
+        if (entity->timer > 1)
+        {
+            EntityDelete(entity);
+            return;
+        }
         entity->timer++;
     }
-    if (entity->accelX.whole > 0x2300) entity->accelX.whole = 0x2300;
+    if (entity->accelX.whole > 0x2300)
+        entity->accelX.whole = 0x2300;
     if (entity->spawnParam1 != 0)
     {
         struct EwramData *ew = gEwramData;

@@ -22,6 +22,14 @@
 #include "data/rooms.h"
 #include "constants/entity_states.h"
 
+/* Steps of GameModeDebugRoomUpdate. */
+enum {
+    DEBUG_ROOM_STEP_INIT = 0,
+    DEBUG_ROOM_STEP_RUN = 1,
+    DEBUG_ROOM_STEP_TRANSITION = 2,
+    DEBUG_ROOM_STEP_EXIT = 3,
+};
+
 /**
  * @brief 36670 | Debug room (debug menu entry "2229"): play in sDebugRoom with room transitions
  * 
@@ -31,39 +39,39 @@ s32 GameModeDebugRoomUpdate(void)
 {
     switch (gEwramData->gameModeSubStage)
     {
-        case 0:
-            gEwramData->gameModeSubStage = 1;
-            gEwramData->gameState.currentRoomDefinition = &sClockTower05;
-            InGame_InitScene();
-            ScreenShake_Clear();
-            break;
+    case DEBUG_ROOM_STEP_INIT:
+        gEwramData->gameModeSubStage = DEBUG_ROOM_STEP_RUN;
+        gEwramData->gameState.currentRoomDefinition = &sClockTower05;
+        InGame_InitScene();
+        ScreenShake_Clear();
+        break;
 
-        case 1:
-            DebugRoom_FrameHook();
-            if (Room_IsPlayerInside(gEwramData->playerState.player) == 0)
-            {
-                RoomTransition_Begin(&gEwramData->gameState);
-                gEwramData->gameModeSubStage = 2;
-            }
-            else
-            {
-                RoomEntity_SpawnOnScroll();
-            }
-            Entity_UpdateAll();
-            break;
+    case DEBUG_ROOM_STEP_RUN:
+        DebugRoom_FrameHook();
+        if (Room_IsPlayerInside(gEwramData->playerState.player) == 0)
+        {
+            RoomTransition_Begin(&gEwramData->gameState);
+            gEwramData->gameModeSubStage = DEBUG_ROOM_STEP_TRANSITION;
+        }
+        else
+        {
+            RoomEntity_SpawnOnScroll();
+        }
+        Entity_UpdateAll();
+        break;
 
-        case 2:
-            if (RoomTransition_Update(&gEwramData->gameState) != 0)
-            {
-                gEwramData->gameModeSubStage = 1;
-            }
-            break;
+    case DEBUG_ROOM_STEP_TRANSITION:
+        if (RoomTransition_Update(&gEwramData->gameState) != 0)
+        {
+            gEwramData->gameModeSubStage = DEBUG_ROOM_STEP_RUN;
+        }
+        break;
 
-        case 3:
-            EntityFreeAll();
-            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x2000);
-            gEwramData->gameModeSubStage = 0;
-            return GAME_MODE_KONAMI_LOGO;
+    case DEBUG_ROOM_STEP_EXIT:
+        EntityFreeAll();
+        DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x2000);
+        gEwramData->gameModeSubStage = DEBUG_ROOM_STEP_INIT;
+        return GAME_MODE_KONAMI_LOGO;
     }
 
     ScreenShake_Update();
@@ -85,41 +93,41 @@ void DebugJitterSprite_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case OBJ_STATE_INIT:
-            gfx = ObjGfx_LoadResource((u8 *)sDebugJitterSpriteGfx, 0);
-            if (gfx >= 0)
-            {
-                ObjPalette_LoadRange((u8 *)sDebugJitterSpritePalette, 0, 1, 2);
-                Sprite_Attach(entity, (void *)sDebugJitterSpriteSheet, gfx, 2);
-                Anim_SelectScript(entity, 0, 1);
-                entity->drawFunc = Sprite_DrawEntity;
-                entity->posX.part16.integer = 0x96;
-                entity->posY.part16.integer = 0x50;
-                entity->scrollWithBg = 1;
-                entity->state = OBJ_STATE_ACTIVE;
-                return;
-            }
+    case OBJ_STATE_INIT:
+        gfx = ObjGfx_LoadResource((u8 *)sDebugJitterSpriteGfx, 0);
+        if (gfx >= 0)
+        {
+            ObjPalette_LoadRange((u8 *)sDebugJitterSpritePalette, 0, 1, 2);
+            Sprite_Attach(entity, (void *)sDebugJitterSpriteSheet, gfx, 2);
+            Anim_SelectScript(entity, 0, 1);
+            entity->drawFunc = Sprite_DrawEntity;
+            entity->posX.part16.integer = 0x96;
+            entity->posY.part16.integer = 0x50;
+            entity->scrollWithBg = 1;
+            entity->state = OBJ_STATE_ACTIVE;
             return;
-        case OBJ_STATE_ACTIVE:
-            if ((RandomNumberGenerator() >> 4) & 1)
-            {
-                entity->posX.part16.integer += 1;
-            }
-            else
-            {
-                entity->posX.part16.integer -= 1;
-            }
+        }
+        return;
+    case OBJ_STATE_ACTIVE:
+        if ((RandomNumberGenerator() >> 4) & 1)
+        {
+            entity->posX.part16.integer += 1;
+        }
+        else
+        {
+            entity->posX.part16.integer -= 1;
+        }
 
-            if ((RandomNumberGenerator() >> 4) & 1)
-            {
-                entity->posY.part16.integer += 1;
-            }
-            else
-            {
-                entity->posY.part16.integer -= 1;
-            }
+        if ((RandomNumberGenerator() >> 4) & 1)
+        {
+            entity->posY.part16.integer += 1;
+        }
+        else
+        {
+            entity->posY.part16.integer -= 1;
+        }
 
-            Anim_Update(entity);
-            break;
+        Anim_Update(entity);
+        break;
     }
 }

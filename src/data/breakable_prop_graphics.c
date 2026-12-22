@@ -88,4 +88,3 @@ const struct BreakablePropGraphics sBreakablePropGraphics[] = {
         .sprites = sEventSceneEndingSpriteSheet + 0x348,
     },
 };
-

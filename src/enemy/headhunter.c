@@ -175,7 +175,8 @@ void EnemyHeadhunterUpdate(struct EwramData_EntityData *entity)
     if (entity->state != HEADHUNTER_STATE_DEATH && Entity_IsNearScreen(entity))
         Player_TrackEntity(entity);
     entity->ext.headhunter.flags &= ~(HEADHUNTER_FLAG_NO_CONTACT | HEADHUNTER_FLAG_FORCED_FRAME);
-    if (entity->state != HEADHUNTER_STATE_DEATH) Enemy_UpdateHitFlash(entity);
+    if (entity->state != HEADHUNTER_STATE_DEATH)
+        Enemy_UpdateHitFlash(entity);
     if (Entity_IsTimeStopped(entity) && entity->state != HEADHUNTER_STATE_DEATH)
     {
         Hit_CheckWithPlayer(results, entity);
@@ -183,9 +184,15 @@ void EnemyHeadhunterUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case HEADHUNTER_STATE_MOVEMENT: Headhunter_UpdateMovement(entity); break;
-    case HEADHUNTER_STATE_ATTACK: Headhunter_UpdateAttack(entity); break;
-    case HEADHUNTER_STATE_DEATH: Headhunter_UpdateDeath(entity); break;
+    case HEADHUNTER_STATE_MOVEMENT:
+        Headhunter_UpdateMovement(entity);
+        break;
+    case HEADHUNTER_STATE_ATTACK:
+        Headhunter_UpdateAttack(entity);
+        break;
+    case HEADHUNTER_STATE_DEATH:
+        Headhunter_UpdateDeath(entity);
+        break;
     case HEADHUNTER_STATE_ANIM_ONLY:
         Anim_Update(entity);
         return;
@@ -201,8 +208,10 @@ void EnemyHeadhunterUpdate(struct EwramData_EntityData *entity)
         animation.frame = entity->ext.headhunter.forcedFrame;
         Anim_Update(entity);
     }
-    else Anim_Update(entity);
-    if (previous != *frame) Entity_UpdateBoxes(entity);
+    else
+        Anim_Update(entity);
+    if (previous != *frame)
+        Entity_UpdateBoxes(entity);
 
     if (entity->state != HEADHUNTER_STATE_DEATH && !(entity->ext.headhunter.flags & HEADHUNTER_FLAG_NO_CONTACT))
         Hit_CheckWithPlayer(results, entity);
@@ -272,7 +281,8 @@ void EnemyHeadhunterCreate(struct EwramData_EntityData *entity)
         if (Headhunter_LoadGraphics(entity))
         {
             Enemy_ResetFromTemplate(entity);
-            if (gEwramData->gameState.bossRushMode) entity->attack += 20;
+            if (gEwramData->gameState.bossRushMode)
+                entity->attack += 20;
             if (gEwramData->gameState.bestiaryPreview)
             {
                 entity->state = HEADHUNTER_STATE_ANIM_ONLY;
@@ -308,11 +318,20 @@ void EnemyHeadhunterCreate(struct EwramData_EntityData *entity)
  * sequence (83860). */
 
 #define FLAGS(e) (e->ext.headhunter.flags)
-#define FLASH(e)                                                          \
-    if (Entity_GetVisibilityPattern((e)->timer)) (e)->palette = 4;                   \
-    else (e)->palette = (e)->basePalette;
+#define FLASH(e) \
+    if (Entity_GetVisibilityPattern((e)->timer)) \
+        (e)->palette = 4; \
+    else \
+        (e)->palette = (e)->basePalette;
 #define IN_BOX(e, dx, dy, w, h) \
     Target_IsInRect((s16)((e)->posX.part16.integer - (dx)), (s16)((e)->posY.part16.integer - (dy)), (s16)((w)), (s16)((h)))
+
+/* Steps of HEADHUNTER_MOVE_FORM2_FLASH (entity->stage). */
+enum {
+    HEADHUNTER_FORM2_FLASH_WAIT = 0,
+    HEADHUNTER_FORM2_FLASH_RUN = 1,
+    HEADHUNTER_FORM2_FLASH_END = 2,
+};
 
 /**
  * @brief Headhunter AI (state subState, timers stage/timer): 0-1 intro and
@@ -330,7 +349,8 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
     switch (entity->subState)
     {
     case HEADHUNTER_MOVE_INTRO:
-        if (!Headhunter_UpdateIntro(entity)) break;
+        if (!Headhunter_UpdateIntro(entity))
+            break;
         entity->subState++;
         entity->stage = 0;
         entity->ext.headhunter.formPhase = 1;
@@ -344,13 +364,17 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
             {
                 entity->timer--;
                 FLASH(entity);
-                if (entity->timer == 0) entity->stage++;
+                if (entity->timer == 0)
+                    entity->stage++;
             }
         }
-        else entity->palette = 4;
+        else
+            entity->palette = 4;
         entity->ext.headhunter.flags |= HEADHUNTER_FLAG_NO_CONTACT;
-        if (entity->animScriptIndex != 0x18) break;
-        if (!entity->animDone) break;
+        if (entity->animScriptIndex != 0x18)
+            break;
+        if (!entity->animDone)
+            break;
         Anim_StartIndexed(entity, 0, 2, 0);
         break;
     case HEADHUNTER_MOVE_FORM1_START:
@@ -375,8 +399,10 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
             entity->accelX.whole = 0;
             entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x2800;
-            if (entity->flipX) entity->velX.whole = Q16(0.375);
-            else entity->velX.whole = -Q16(0.375);
+            if (entity->flipX)
+                entity->velX.whole = Q16(0.375);
+            else
+                entity->velX.whole = -Q16(0.375);
             found = IN_BOX(entity, 8, 40, 16, 80);
             if (!found && IN_BOX(entity, 40, 40, 80, 80))
             {
@@ -405,8 +431,10 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
                 entity->accelX.whole = 0;
                 entity->velY.whole = Q16(1);
                 entity->accelY.whole = 0x2800;
-                if (entity->flipX) entity->velX.whole = -Q16(0.5);
-                else entity->velX.whole = Q16(0.5);
+                if (entity->flipX)
+                    entity->velX.whole = -Q16(0.5);
+                else
+                    entity->velX.whole = Q16(0.5);
             }
         }
         Entity_MoveWithCollisionDefault(entity, 0x40000, -0x200000);
@@ -448,7 +476,7 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
     case HEADHUNTER_MOVE_FORM2_FLASH:
         entity->ext.headhunter.flags |= HEADHUNTER_FLAG_NO_CONTACT;
         entity->ext.headhunter.formPhase = 2;
-        if (entity->stage == 0)
+        if (entity->stage == HEADHUNTER_FORM2_FLASH_WAIT)
         {
             if (entity->timer++ > 19)
             {
@@ -457,16 +485,18 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
                 PlaySong(0x1CF);
             }
         }
-        else if (entity->stage == 1)
+        else if (entity->stage == HEADHUNTER_FORM2_FLASH_RUN)
         {
             if (entity->timer != 0)
             {
                 entity->timer--;
                 FLASH(entity);
-                if (entity->timer == 0) entity->stage++;
+                if (entity->timer == 0)
+                    entity->stage++;
             }
         }
-        else entity->palette = 4;
+        else
+            entity->palette = 4;
         break;
     case HEADHUNTER_MOVE_FORM2_START:
         entity->accelX.whole = 0;
@@ -474,8 +504,10 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
         entity->velY.whole = 0;
         entity->accelY.whole = -0x1000;
         entity->flipX = Entity_IsTargetRight(entity);
-        if (entity->flipX) entity->ext.headhunter.flags |= HEADHUNTER_FLAG_SWAY_X;
-        else FLAGS(entity) &= ~HEADHUNTER_FLAG_SWAY_X;
+        if (entity->flipX)
+            entity->ext.headhunter.flags |= HEADHUNTER_FLAG_SWAY_X;
+        else
+            FLAGS(entity) &= ~HEADHUNTER_FLAG_SWAY_X;
         entity->subState++;
         entity->palette = entity->basePalette;
     case HEADHUNTER_MOVE_FORM2_RISE:
@@ -528,8 +560,10 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
                 FLAGS(entity) &= ~HEADHUNTER_FLAG_SWAY_X;
             else if (gEwramData->playerState.player->posX.whole - posX > 0x300000)
             {
-                if (x > 0x13FFFFF) entity->accelX.whole = -0x600;
-                else entity->accelX.whole = 0x600;
+                if (x > 0x13FFFFF)
+                    entity->accelX.whole = -0x600;
+                else
+                    entity->accelX.whole = 0x600;
             }
             else
                 entity->accelX.whole = -0x600;
@@ -554,8 +588,10 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
         entity->accelX.whole = 0;
         entity->velY.whole = 0;
         entity->accelY.whole = Q16(0.125);
-        if (entity->posX.whole + camera->xPos.whole <= 0x67FFFF) entity->velX.whole = Q16(0.25);
-        if (entity->posX.whole + camera->xPos.whole > 0x1970000) entity->velX.whole = -Q16(0.25);
+        if (entity->posX.whole + camera->xPos.whole <= 0x67FFFF)
+            entity->velX.whole = Q16(0.25);
+        if (entity->posX.whole + camera->xPos.whole > 0x1970000)
+            entity->velX.whole = -Q16(0.25);
         entity->subState++;
         entity->stage = 0;
         break;
@@ -563,13 +599,15 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
         entity->ext.headhunter.flags |= HEADHUNTER_FLAG_NO_CONTACT;
         entity->timer = 0;
         EntityAccelerateAndMove(entity, 0x60000);
-        if (entity->posY.whole + camera->yPos.whole <= 0xB3FFFF) break;
+        if (entity->posY.whole + camera->yPos.whole <= 0xB3FFFF)
+            break;
         entity->velX.whole = 0;
         entity->accelX.whole = 0;
         entity->velY.whole = 0;
         entity->accelY.whole = 0;
         entity->posY.whole = 0xC00000 - camera->yPos.whole;
-        if (entity->stage != 0) break;
+        if (entity->stage != 0)
+            break;
         entity->stage++;
         Anim_StartIndexed(entity, 0x1B, 2, 0);
         Headhunter_SpawnFallingPart(entity, entity->flipX ? 0xB0000 : -0xB0000, -0x1D0000, 1);
@@ -595,10 +633,12 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
             {
                 entity->timer--;
                 FLASH(entity);
-                if (entity->timer == 0) entity->stage++;
+                if (entity->timer == 0)
+                    entity->stage++;
             }
         }
-        else entity->palette = 4;
+        else
+            entity->palette = 4;
         break;
     case HEADHUNTER_MOVE_FORM3_START:
         entity->accelX.whole = 0;
@@ -607,8 +647,10 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
         entity->accelY.whole = 0x1000;
         entity->palette = entity->basePalette;
         entity->flipX = Entity_IsTargetRight(entity);
-        if (entity->flipX) entity->ext.headhunter.flags |= HEADHUNTER_FLAG_SWAY_X;
-        else FLAGS(entity) &= ~HEADHUNTER_FLAG_SWAY_X;
+        if (entity->flipX)
+            entity->ext.headhunter.flags |= HEADHUNTER_FLAG_SWAY_X;
+        else
+            FLAGS(entity) &= ~HEADHUNTER_FLAG_SWAY_X;
         entity->subState++;
         entity->timer = 0;
         PlaySong(0x72);
@@ -671,7 +713,8 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
         }
         break;
     case HEADHUNTER_MOVE_CEILING_PAUSE:
-        if ((s8)--entity->timer <= 0) entity->subState = HEADHUNTER_MOVE_CEILING_CHOOSE;
+        if ((s8)--entity->timer <= 0)
+            entity->subState = HEADHUNTER_MOVE_CEILING_CHOOSE;
         break;
     case HEADHUNTER_MOVE_CEILING_CHOOSE:
         entity->flipX = Entity_IsTargetRight(entity);
@@ -742,7 +785,8 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
             }
         }
         EntityAccelerateAndMove(entity, 0x60000);
-        if (entity->posY.whole + camera->yPos.whole <= 0xBEFFFF) break;
+        if (entity->posY.whole + camera->yPos.whole <= 0xBEFFFF)
+            break;
         entity->posY.whole = 0xBF0000 - camera->yPos.whole;
         entity->subState++;
         entity->stage = 0;
@@ -754,7 +798,8 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
     case HEADHUNTER_MOVE_FLOOR_PAUSE:
         entity->ext.headhunter.flags |= HEADHUNTER_FLAG_FORCED_FRAME;
         entity->ext.headhunter.forcedFrame = 0x3B;
-        if ((s8)--entity->timer <= 0) entity->subState = HEADHUNTER_MOVE_FLOOR_CHOOSE;
+        if ((s8)--entity->timer <= 0)
+            entity->subState = HEADHUNTER_MOVE_FLOOR_CHOOSE;
         break;
     case HEADHUNTER_MOVE_FLOOR_CHOOSE:
         entity->flipX = Entity_IsTargetRight(entity);
@@ -898,7 +943,8 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
     case HEADHUNTER_MOVE_WALL_PAUSE:
         entity->ext.headhunter.flags |= HEADHUNTER_FLAG_FORCED_FRAME;
         entity->ext.headhunter.forcedFrame = 0x45;
-        if ((s8)--entity->timer <= 0) entity->subState = HEADHUNTER_MOVE_WALL_CHOOSE;
+        if ((s8)--entity->timer <= 0)
+            entity->subState = HEADHUNTER_MOVE_WALL_CHOOSE;
         break;
     case HEADHUNTER_MOVE_WALL_CHOOSE:
         entity->ext.headhunter.flags |= HEADHUNTER_FLAG_FORCED_FRAME;
@@ -912,8 +958,10 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
             entity->accelX.whole = 0;
             entity->velX.whole = 0;
             entity->accelY.whole = 0;
-            if (entity->posY.whole + camera->yPos.whole > 0x980000) entity->velY.whole = -Q16(1);
-            else entity->velY.whole = Q16(1);
+            if (entity->posY.whole + camera->yPos.whole > 0x980000)
+                entity->velY.whole = -Q16(1);
+            else
+                entity->velY.whole = Q16(1);
             entity->timer = 20;
         }
         else if (r == 3)
@@ -925,8 +973,10 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
         }
         else if (r == 4)
         {
-            if (entity->flipX) entity->posX.whole -= 0x50000;
-            else entity->posX.whole += 0x50000;
+            if (entity->flipX)
+                entity->posX.whole -= 0x50000;
+            else
+                entity->posX.whole += 0x50000;
             entity->flipX ^= 1;
             entity->accelX.whole = 0;
             entity->velX.whole = entity->flipX ? Q16(3) : -Q16(3);
@@ -967,6 +1017,15 @@ void Headhunter_UpdateMovement(struct EwramData_EntityData *entity)
     }
 }
 
+/* Steps of Headhunter_UpdateIntro. */
+enum {
+    HEADHUNTER_INTRO_DELAY = 0,
+    HEADHUNTER_INTRO_LOCK_PLAYER = 1,
+    HEADHUNTER_INTRO_WALK_PLAYER = 2,
+    HEADHUNTER_INTRO_WAIT = 3,
+    HEADHUNTER_INTRO_DONE = 4,
+};
+
 /**
  * @brief Boss intro: after 8 frames lock the room (STATE_EVENT_RUNNING and STATE_BOSS_FIGHT, HUD
  * flag startPauseEnabled off), walk the player to within 0x30 px of x 0x100
@@ -978,14 +1037,14 @@ s32 Headhunter_UpdateIntro(struct EwramData_EntityData *entity)
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     switch (entity->ext.headhunter.introStep)
     {
-    case 0:
+    case HEADHUNTER_INTRO_DELAY:
         if (entity->timer++ > 7)
         {
             entity->ext.headhunter.introStep++;
             entity->timer = 0;
         }
         break;
-    case 1:
+    case HEADHUNTER_INTRO_LOCK_PLAYER:
         if (!(gEwramData->gameState.stateFlags & STATE_EVENT_RUNNING))
         {
             entity->ext.headhunter.introStep++;
@@ -994,7 +1053,7 @@ s32 Headhunter_UpdateIntro(struct EwramData_EntityData *entity)
             gEwramData->gameState.stateFlags |= STATE_BOSS_FIGHT;
         }
         break;
-    case 2:
+    case HEADHUNTER_INTRO_WALK_PLAYER:
         if (entity->spawnParam0 == 0)
             entity->ext.headhunter.introStep++;
         else
@@ -1002,7 +1061,8 @@ s32 Headhunter_UpdateIntro(struct EwramData_EntityData *entity)
             s32 x = gEwramData->playerState.player->posX.whole + camera->xPos.whole;
             s32 distance = 0x1000000 - x;
             u16 input;
-            if (distance < 0) distance = -distance;
+            if (distance < 0)
+                distance = -distance;
             if (distance <= 0x2FFFFF)
             {
                 entity->ext.headhunter.introStep++;
@@ -1014,7 +1074,7 @@ s32 Headhunter_UpdateIntro(struct EwramData_EntityData *entity)
             SetPlayerInput(2, input);
         }
         break;
-    case 3:
+    case HEADHUNTER_INTRO_WAIT:
         if (entity->timer++ > 59)
         {
             entity->ext.headhunter.introStep++;
@@ -1023,7 +1083,7 @@ s32 Headhunter_UpdateIntro(struct EwramData_EntityData *entity)
         }
         SetPlayerInput(2, 0);
         break;
-    case 4:
+    case HEADHUNTER_INTRO_DONE:
         gEwramData->gameState.stateFlags &= ~STATE_EVENT_RUNNING;
         gEwramData->startPauseEnabled = 1;
         return 1;
@@ -1058,8 +1118,10 @@ void Headhunter_UpdateAttack(struct EwramData_EntityData *entity)
             entity->accelX.whole = 0;
             entity->velY.whole = Q16(1);
             entity->accelY.whole = 0x2800;
-            if (entity->flipX) entity->velX.whole = Q16(1.5);
-            else entity->velX.whole = -Q16(1.5);
+            if (entity->flipX)
+                entity->velX.whole = Q16(1.5);
+            else
+                entity->velX.whole = -Q16(1.5);
             PlaySong(SE_SWING);
         }
         if (entity->animStep == 4 && entity->animTimer == 0)
@@ -1370,6 +1432,15 @@ void Headhunter_UpdateAttack(struct EwramData_EntityData *entity)
     }
 }
 
+/* Steps of Headhunter_UpdateDeath. */
+enum {
+    HEADHUNTER_DEATH_START = 0,
+    HEADHUNTER_DEATH_FALL = 1,
+    HEADHUNTER_DEATH_COLLAPSE = 2,
+    HEADHUNTER_DEATH_FADE_OUT = 3,
+    HEADHUNTER_DEATH_DONE = 4,
+};
+
 /**
  * @brief Defeat HEADHUNTER_STATE_DEATH: shed the last part, fall to room Y 0xC0, flash BG2,
  * set the boss flag and create the soul/drop event.
@@ -1379,7 +1450,7 @@ void Headhunter_UpdateDeath(struct EwramData_EntityData *entity)
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     switch (entity->subState)
     {
-    case 0:
+    case HEADHUNTER_DEATH_START:
         entity->flipX = Entity_IsTargetRight(entity);
         entity->ext.headhunter.flags |= HEADHUNTER_FLAG_FORCED_FRAME;
         entity->ext.headhunter.flags |= HEADHUNTER_FLAG_NO_CONTACT;
@@ -1396,7 +1467,7 @@ void Headhunter_UpdateDeath(struct EwramData_EntityData *entity)
         entity->accelY.whole = Q16(0.125);
         entity->subState++;
         break;
-    case 1:
+    case HEADHUNTER_DEATH_FALL:
         entity->ext.headhunter.flags |= HEADHUNTER_FLAG_FORCED_FRAME;
         entity->ext.headhunter.flags |= HEADHUNTER_FLAG_NO_CONTACT;
         entity->ext.headhunter.forcedFrame = 0x4C;
@@ -1411,12 +1482,12 @@ void Headhunter_UpdateDeath(struct EwramData_EntityData *entity)
             entity->posY.whole = 0xC00000 - camera->yPos.whole;
         }
         break;
-    case 2:
+    case HEADHUNTER_DEATH_COLLAPSE:
         Anim_StartIndexed(entity, 0x13, 2, 0);
         entity->timer = 90;
         entity->subState++;
         Headhunter_SpawnDefeatEffect(entity->posX.whole, entity->posY.whole);
-    case 3:
+    case HEADHUNTER_DEATH_FADE_OUT:
         if (Entity_GetVisibilityPattern(entity->timer))
             gIwramData.dispCnt &= ~0x400;
         else
@@ -1433,7 +1504,7 @@ void Headhunter_UpdateDeath(struct EwramData_EntityData *entity)
         SoulPickup_SpawnFromEnemyDefinition((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer, ENEMY_ID_HEADHUNTER, 4);
         BossRecoveryPickup_SpawnWide((s16)entity->posX.part16.integer, 0x20, 4, 0x60, 1);
         break;
-    case 4:
+    case HEADHUNTER_DEATH_DONE:
         break;
     }
 }
@@ -1446,7 +1517,8 @@ void Headhunter_UpdateDeath(struct EwramData_EntityData *entity)
 u8 Headhunter_LoadGraphics(struct EwramData_EntityData *entity)
 {
     s32 graphics = ObjGfx_LoadResource(sHeadhunterGfx, 0);
-    if (graphics < 0) return 0;
+    if (graphics < 0)
+        return 0;
     entity->ext.headhunter.palette0 = ObjPalette_FindOrLoadVariant(sHeadhunterPalette, 0);
     entity->ext.headhunter.palette1 = ObjPalette_FindOrLoadVariant(sHeadhunterPalette, 1);
     entity->ext.headhunter.palette2 = ObjPalette_FindOrLoadVariant(sHeadhunterPalette, 2);
@@ -1473,7 +1545,8 @@ void Headhunter_ApplyResolvedDamage(struct EwramData_EntityData *entity, s32 unu
         {
             Enemy_ResetFromTemplate(entity);
             PlaySong(0x1C5);
-            if (gEwramData->gameState.bossRushMode) entity->attack += 20;
+            if (gEwramData->gameState.bossRushMode)
+                entity->attack += 20;
             Anim_StartIndexed(entity, 0x19, 2, 0);
             Anim_Update(entity);
             Headhunter_SpawnFallingPart(entity, entity->flipX ? 0xE0000 : -0xE0000, -0x290000, 0);
@@ -1484,7 +1557,8 @@ void Headhunter_ApplyResolvedDamage(struct EwramData_EntityData *entity, s32 unu
         {
             Enemy_ResetFromTemplate(entity);
             PlaySong(0x1D3);
-            if (gEwramData->gameState.bossRushMode) entity->attack += 20;
+            if (gEwramData->gameState.bossRushMode)
+                entity->attack += 20;
             entity->state = HEADHUNTER_STATE_MOVEMENT;
             entity->subState = HEADHUNTER_MOVE_FORM3_CHANGE;
         }
@@ -1533,18 +1607,21 @@ void Headhunter_ApplyResolvedDamage(struct EwramData_EntityData *entity, s32 unu
  * Remove it if affine allocation fails; preserve allocation order.
  */
 void Headhunter_SpawnTransformationArc(struct EwramData_EntityData *parent, struct EwramData_EntityData *owner, s32 x, s32 y,
-                  s32 big, s32 timer, s32 kind, s32 dir)
+    s32 big, s32 timer, s32 kind, s32 dir)
 {
     struct EwramData_EntityData *arc = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterTransformationArc_Update);
     s32 graphics;
     u16 slot;
-    if (arc == NULL) return;
+    if (arc == NULL)
+        return;
     arc->spriteLayer = owner->spriteLayer + 1;
     graphics = owner->ext.headhunter.graphics;
     arc->basePalette = owner->ext.headhunter.palette1;
     Sprite_Attach(arc, sHeadhunterSpriteSheet, graphics, arc->basePalette);
-    if (big == 0) arc->animFrame = 0x60;
-    else arc->animFrame = 0x5F;
+    if (big == 0)
+        arc->animFrame = 0x60;
+    else
+        arc->animFrame = 0x5F;
     arc->animMode = 2;
     if (kind == 0)
     {
@@ -1565,8 +1642,10 @@ void Headhunter_SpawnTransformationArc(struct EwramData_EntityData *parent, stru
     }
     else if (kind == 1)
     {
-        if (owner->flipX) arc->posX.whole = owner->posX.whole - x;
-        else arc->posX.whole = owner->posX.whole + x;
+        if (owner->flipX)
+            arc->posX.whole = owner->posX.whole - x;
+        else
+            arc->posX.whole = owner->posX.whole + x;
         arc->posY.whole = owner->posY.whole + y;
         if (owner->flipX)
         {
@@ -1601,8 +1680,10 @@ void Headhunter_SpawnTransformationArc(struct EwramData_EntityData *parent, stru
     }
     else if (kind == 2)
     {
-        if (owner->flipX) arc->posX.whole = owner->posX.whole - x;
-        else arc->posX.whole = owner->posX.whole + x;
+        if (owner->flipX)
+            arc->posX.whole = owner->posX.whole - x;
+        else
+            arc->posX.whole = owner->posX.whole + x;
         arc->posY.whole = owner->posY.whole + y;
         if (owner->flipX)
         {
@@ -1660,7 +1741,8 @@ void Headhunter_SpawnTransformationArc(struct EwramData_EntityData *parent, stru
 void HeadhunterTransformationArc_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *owner = entity->ext.headhunterChild.owner;
-    if (entity->subState != 0) return;
+    if (entity->subState != 0)
+        return;
     entity->timer++;
     if (entity->stage < 12)
     {
@@ -1669,21 +1751,26 @@ void HeadhunterTransformationArc_Update(struct EwramData_EntityData *entity)
         SCALE(entity) += 0x1555;
     }
     ObjAffine_SetBiased(ANGLE(entity) - 0xC000, SCALE(entity), SCALE(entity), entity->flipX, entity->flipY, entity->affineIndex);
-    if (entity->timer > 59) entity->posY.whole += 0x4000;
+    if (entity->timer > 59)
+        entity->posY.whole += 0x4000;
     if (KIND(entity) == 1)
     {
         if (entity->timer > 59)
         {
-            if (owner->flipX) entity->posX.whole -= 0x2000;
-            else entity->posX.whole += 0x2000;
+            if (owner->flipX)
+                entity->posX.whole -= 0x2000;
+            else
+                entity->posX.whole += 0x2000;
         }
     }
     else if (KIND(entity) == 2)
     {
         if (entity->timer > 59)
         {
-            if (owner->flipX) entity->posX.whole -= 0x2000;
-            else entity->posX.whole += 0x2000;
+            if (owner->flipX)
+                entity->posX.whole -= 0x2000;
+            else
+                entity->posX.whole += 0x2000;
         }
     }
     if (entity->timer > 89)
@@ -1694,9 +1781,23 @@ void HeadhunterTransformationArc_Update(struct EwramData_EntityData *entity)
 }
 
 /* Use palette 4 while the owner does, else our own. */
-#define SYNC_PALETTE(entity, owner)                                       \
-    if ((owner)->palette == 4) (entity)->palette = 4;                \
-    else (entity)->palette = (entity)->basePalette;
+#define SYNC_PALETTE(entity, owner) \
+    if ((owner)->palette == 4) \
+        (entity)->palette = 4; \
+    else \
+        (entity)->palette = (entity)->basePalette;
+
+/* Steps of HeadhunterTransformationPart_Update. */
+enum {
+    HEADHUNTER_PART_WAIT_OWNER = 0,
+    HEADHUNTER_PART_PREPARE = 1,
+    HEADHUNTER_PART_PICK_TARGET = 2,
+    HEADHUNTER_PART_JUMP = 3,
+    HEADHUNTER_PART_FLY_TO_OWNER = 4,
+    HEADHUNTER_PART_SLASH = 5,
+    HEADHUNTER_PART_MERGE = 6,
+    HEADHUNTER_PART_FINISH = 7,
+};
 
 /**
  * @brief Transformation part of the Headhunter (entity type 0x6A, the owner):
@@ -1718,7 +1819,7 @@ void HeadhunterTransformationPart_Update(struct EwramData_EntityData *entity)
         {
             switch (entity->subState)
             {
-            case 0:
+            case HEADHUNTER_PART_WAIT_OWNER:
                 switch (KIND(entity))
                 {
                 case 0:
@@ -1753,14 +1854,14 @@ void HeadhunterTransformationPart_Update(struct EwramData_EntityData *entity)
                     break;
                 }
                 break;
-            case 1:
+            case HEADHUNTER_PART_PREPARE:
                 entity->subState++;
-            case 2:
+            case HEADHUNTER_PART_PICK_TARGET:
                 entity->ext.headhunterPart.targetX = owner->posX.whole + camera->xPos.whole
                     + (RandomModuloAtLeast((2 - entity->ext.headhunterPart.count) << 19, (2 - entity->ext.headhunterPart.count) << 18) - ((2 - entity->ext.headhunterPart.count) << 18));
                 entity->ext.headhunterPart.targetY = owner->posY.whole + camera->yPos.whole - ((2 - entity->ext.headhunterPart.count) * 0x14 + 0x28) * 0x10000;
                 entity->subState++;
-            case 3:
+            case HEADHUNTER_PART_JUMP:
             {
                 s32 velX;
                 u8 changed;
@@ -1783,7 +1884,7 @@ void HeadhunterTransformationPart_Update(struct EwramData_EntityData *entity)
                 }
                 break;
             }
-            case 4:
+            case HEADHUNTER_PART_FLY_TO_OWNER:
                 SYNC_PALETTE(entity, owner);
                 if (entity->stage == 0)
                 {
@@ -1794,18 +1895,24 @@ void HeadhunterTransformationPart_Update(struct EwramData_EntityData *entity)
                     {
                     case 0:
                         entity->ext.headhunterPart.targetY = owner->posY.whole + camera->yPos.whole - 0x340000;
-                        if (owner->flipX) entity->ext.headhunterPart.targetX = x + 0x20000;
-                        else entity->ext.headhunterPart.targetX = x - 0x20000;
+                        if (owner->flipX)
+                            entity->ext.headhunterPart.targetX = x + 0x20000;
+                        else
+                            entity->ext.headhunterPart.targetX = x - 0x20000;
                         break;
                     case 1:
                         entity->ext.headhunterPart.targetY = owner->posY.whole + camera->yPos.whole - 0x2A0000;
-                        if (owner->flipX) entity->ext.headhunterPart.targetX = x + 0x120000;
-                        else entity->ext.headhunterPart.targetX = x - 0x120000;
+                        if (owner->flipX)
+                            entity->ext.headhunterPart.targetX = x + 0x120000;
+                        else
+                            entity->ext.headhunterPart.targetX = x - 0x120000;
                         break;
                     case 2:
                         entity->ext.headhunterPart.targetY = owner->posY.whole + camera->yPos.whole - 0x280000;
-                        if (owner->flipX) entity->ext.headhunterPart.targetX = x + 0x100000;
-                        else entity->ext.headhunterPart.targetX = x - 0x100000;
+                        if (owner->flipX)
+                            entity->ext.headhunterPart.targetX = x + 0x100000;
+                        else
+                            entity->ext.headhunterPart.targetX = x - 0x100000;
                         break;
                     }
                 }
@@ -1817,48 +1924,68 @@ void HeadhunterTransformationPart_Update(struct EwramData_EntityData *entity)
                 }
                 EntityAccelerateAndMove(entity, 0x10000);
                 break;
-            case 5:
+            case HEADHUNTER_PART_SLASH:
                 SYNC_PALETTE(entity, owner);
                 entity->timer++;
                 switch (KIND(entity))
                 {
                 case 0:
-                    if (entity->timer == 2) Headhunter_SpawnTransformationArc(entity, owner, -0x50000, -0x200000, 0, entity->timer, 0, 0);
-                    else if (entity->timer == 5) Headhunter_SpawnTransformationArc(entity, owner, 0x30000, -0x220000, 0, entity->timer, 0, 1);
-                    else if (entity->timer == 20) Headhunter_SpawnTransformationArc(entity, owner, -0x90000, -0x1C0000, 1, entity->timer, 0, 0);
-                    else if (entity->timer == 28) Headhunter_SpawnTransformationArc(entity, owner, 0x70000, -0x1B0000, 1, entity->timer, 0, 1);
-                    else if (entity->timer == 90) entity->subState++;
-                    if (entity->timer > 59) entity->posY.whole += 0x4000;
+                    if (entity->timer == 2)
+                        Headhunter_SpawnTransformationArc(entity, owner, -0x50000, -0x200000, 0, entity->timer, 0, 0);
+                    else if (entity->timer == 5)
+                        Headhunter_SpawnTransformationArc(entity, owner, 0x30000, -0x220000, 0, entity->timer, 0, 1);
+                    else if (entity->timer == 20)
+                        Headhunter_SpawnTransformationArc(entity, owner, -0x90000, -0x1C0000, 1, entity->timer, 0, 0);
+                    else if (entity->timer == 28)
+                        Headhunter_SpawnTransformationArc(entity, owner, 0x70000, -0x1B0000, 1, entity->timer, 0, 1);
+                    else if (entity->timer == 90)
+                        entity->subState++;
+                    if (entity->timer > 59)
+                        entity->posY.whole += 0x4000;
                     break;
                 case 1:
-                    if (entity->timer == 2) Headhunter_SpawnTransformationArc(entity, owner, -0xD0000, -0x1C0000, 0, entity->timer, 1, 0);
-                    else if (entity->timer == 5) Headhunter_SpawnTransformationArc(entity, owner, -0xA0000, -0x1E0000, 0, entity->timer, 1, 1);
-                    else if (entity->timer == 20) Headhunter_SpawnTransformationArc(entity, owner, -0xF0000, -0x160000, 1, entity->timer, 1, 0);
-                    else if (entity->timer == 28) Headhunter_SpawnTransformationArc(entity, owner, 0, -0x180000, 1, entity->timer, 1, 1);
-                    else if (entity->timer == 90) entity->subState++;
+                    if (entity->timer == 2)
+                        Headhunter_SpawnTransformationArc(entity, owner, -0xD0000, -0x1C0000, 0, entity->timer, 1, 0);
+                    else if (entity->timer == 5)
+                        Headhunter_SpawnTransformationArc(entity, owner, -0xA0000, -0x1E0000, 0, entity->timer, 1, 1);
+                    else if (entity->timer == 20)
+                        Headhunter_SpawnTransformationArc(entity, owner, -0xF0000, -0x160000, 1, entity->timer, 1, 0);
+                    else if (entity->timer == 28)
+                        Headhunter_SpawnTransformationArc(entity, owner, 0, -0x180000, 1, entity->timer, 1, 1);
+                    else if (entity->timer == 90)
+                        entity->subState++;
                     if (entity->timer > 59)
                     {
                         entity->posY.whole += 0x4000;
-                        if (entity->flipX) entity->posX.whole -= 0x2000;
-                        else entity->posX.whole += 0x2000;
+                        if (entity->flipX)
+                            entity->posX.whole -= 0x2000;
+                        else
+                            entity->posX.whole += 0x2000;
                     }
                     break;
                 case 2:
-                    if (entity->timer == 2) Headhunter_SpawnTransformationArc(entity, owner, -0xB0000, -0x140000, 0, entity->timer, 2, 0);
-                    else if (entity->timer == 5) Headhunter_SpawnTransformationArc(entity, owner, -0x80000, -0x160000, 0, entity->timer, 2, 1);
-                    else if (entity->timer == 20) Headhunter_SpawnTransformationArc(entity, owner, -0xF0000, -0x100000, 1, entity->timer, 2, 0);
-                    else if (entity->timer == 28) Headhunter_SpawnTransformationArc(entity, owner, 0x10000, -0x110000, 1, entity->timer, 2, 1);
-                    else if (entity->timer == 90) entity->subState++;
+                    if (entity->timer == 2)
+                        Headhunter_SpawnTransformationArc(entity, owner, -0xB0000, -0x140000, 0, entity->timer, 2, 0);
+                    else if (entity->timer == 5)
+                        Headhunter_SpawnTransformationArc(entity, owner, -0x80000, -0x160000, 0, entity->timer, 2, 1);
+                    else if (entity->timer == 20)
+                        Headhunter_SpawnTransformationArc(entity, owner, -0xF0000, -0x100000, 1, entity->timer, 2, 0);
+                    else if (entity->timer == 28)
+                        Headhunter_SpawnTransformationArc(entity, owner, 0x10000, -0x110000, 1, entity->timer, 2, 1);
+                    else if (entity->timer == 90)
+                        entity->subState++;
                     if (entity->timer > 59)
                     {
                         entity->posY.whole += 0x4000;
-                        if (entity->flipX) entity->posX.whole -= 0x2000;
-                        else entity->posX.whole += 0x2000;
+                        if (entity->flipX)
+                            entity->posX.whole -= 0x2000;
+                        else
+                            entity->posX.whole += 0x2000;
                     }
                     break;
                 }
                 break;
-            case 6:
+            case HEADHUNTER_PART_MERGE:
                 SYNC_PALETTE(entity, owner);
                 PlaySong(0x11D);
                 switch (KIND(entity))
@@ -1883,14 +2010,15 @@ void HeadhunterTransformationPart_Update(struct EwramData_EntityData *entity)
                     break;
                 }
                 break;
-            case 7:
+            case HEADHUNTER_PART_FINISH:
                 SYNC_PALETTE(entity, owner);
                 switch (KIND(entity))
                 {
                 case 0:
                     break;
                 case 1:
-                    if ((s8)--entity->timer > 0) break;
+                    if ((s8)--entity->timer > 0)
+                        break;
                     owner->basePalette = owner->ext.headhunter.palette1;
                     owner->palette = owner->basePalette;
                     Anim_StartIndexed(owner, 5, 2, 0);
@@ -1900,7 +2028,8 @@ void HeadhunterTransformationPart_Update(struct EwramData_EntityData *entity)
                     EntityDelete(entity);
                     return;
                 case 2:
-                    if ((s8)--entity->timer > 0) break;
+                    if ((s8)--entity->timer > 0)
+                        break;
                     owner->basePalette = owner->ext.headhunter.palette2;
                     owner->palette = owner->basePalette;
                     Anim_StartIndexed(owner, 9, 2, 1);
@@ -1945,7 +2074,8 @@ void Headhunter_SpawnFallingPart(struct EwramData_EntityData *owner, s32 x, s32 
     struct EwramData_EntityData *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterFallingPart_Update);
     s32 graphics;
     u16 slot;
-    if (part == NULL) return;
+    if (part == NULL)
+        return;
     OFFSET_X(part) = x;
     OFFSET_Y(part) = y;
     part->flipX = owner->flipX;
@@ -2020,7 +2150,8 @@ void HeadhunterFallingPart_Update(struct EwramData_EntityData *entity)
             entity->velY.whole = 0;
             entity->accelY.whole = 0x1800;
             entity->scrollWithBg = 1;
-            if (KIND(entity) == 2) owner->subState++;
+            if (KIND(entity) == 2)
+                owner->subState++;
         }
     }
     else
@@ -2040,15 +2171,18 @@ void HeadhunterFallingPart_Update(struct EwramData_EntityData *entity)
             entity->posX.whole = 0x1980000 - camera->xPos.whole;
         if ((entity->velX.whole < 0 ? -entity->velX.whole : entity->velX.whole) > 0x2000)
         {
-            if (entity->flipX) ROTATION(entity) += 0x400;
-            else ROTATION(entity) -= 0x400;
+            if (entity->flipX)
+                ROTATION(entity) += 0x400;
+            else
+                ROTATION(entity) -= 0x400;
         }
         ObjAffine_SetBiased(ROTATION(entity), 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
         if ((entity->timer & 7) == 0)
             Effect_SpawnRandom(entity->posX.whole, entity->posY.whole - 0x10000, 0x80000, 0x40000, entity->spriteLayer - 1);
         if ((s8)entity->timer-- <= 0)
         {
-            if (KIND(entity) != 2) owner->subState++;
+            if (KIND(entity) != 2)
+                owner->subState++;
             ObjAffine_Free(entity->affineIndex);
             EntityDelete(entity);
         }
@@ -2065,7 +2199,8 @@ void Headhunter_SpawnWaveBurst(struct EwramData_EntityData *owner, s32 x, s32 y,
     struct EwramData_EntityData *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterWaveBurst_Update);
     s32 graphics;
     u16 slot;
-    if (effect == NULL) return;
+    if (effect == NULL)
+        return;
     effect->posX.whole = owner->posX.whole + x;
     effect->posY.whole = owner->posY.whole + y;
     switch (corner)
@@ -2125,7 +2260,8 @@ void HeadhunterWaveBurst_Update(struct EwramData_EntityData *entity)
     s32 i;
     if (entity->timer > 67)
     {
-        if (SCALE_Y(entity) <= 0xFFFF) SCALE_Y(entity) += 0xC00;
+        if (SCALE_Y(entity) <= 0xFFFF)
+            SCALE_Y(entity) += 0xC00;
     }
     else if (entity->timer == 58)
     {
@@ -2138,7 +2274,8 @@ void HeadhunterWaveBurst_Update(struct EwramData_EntityData *entity)
     }
     else if (entity->timer <= 24)
     {
-        if (SCALE_Y(entity) > 0xBFF) SCALE_Y(entity) -= 0xC00;
+        if (SCALE_Y(entity) > 0xBFF)
+            SCALE_Y(entity) -= 0xC00;
     }
     if (CORNER(entity) == 0 && entity->timer == 70)
     {
@@ -2172,7 +2309,8 @@ void Headhunter_SpawnLightningBurst(struct EwramData_EntityData *owner, s32 x, s
     s32 graphics;
     s32 zero;
     u16 slot;
-    if (effect == NULL) return;
+    if (effect == NULL)
+        return;
     effect->posX.whole = owner->posX.whole + x;
     effect->posY.whole = owner->posY.whole + y;
     switch (corner)
@@ -2233,13 +2371,17 @@ void HeadhunterLightningBurst_Update(struct EwramData_EntityData *entity)
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     if (entity->timer++ <= 32)
     {
-        if (SCALE_X(entity) <= 0xFFFF) SCALE_X(entity) += 0x800;
-        if (SCALE_Y(entity) <= 0xFFFF) SCALE_Y(entity) += 0x800;
-        if (ROTATION(entity) <= 0xFFFF) ROTATION(entity) += 0x800;
+        if (SCALE_X(entity) <= 0xFFFF)
+            SCALE_X(entity) += 0x800;
+        if (SCALE_Y(entity) <= 0xFFFF)
+            SCALE_Y(entity) += 0x800;
+        if (ROTATION(entity) <= 0xFFFF)
+            ROTATION(entity) += 0x800;
     }
     else if (entity->timer == 42)
     {
-        if (CORNER(entity) == 0) Headhunter_SpawnLightningBurstFlicker(owner, 0, 0);
+        if (CORNER(entity) == 0)
+            Headhunter_SpawnLightningBurstFlicker(owner, 0, 0);
     }
     else if (entity->timer == 58)
     {
@@ -2259,8 +2401,10 @@ void HeadhunterLightningBurst_Update(struct EwramData_EntityData *entity)
     }
     else if (entity->timer > 95)
     {
-        if (SCALE_X(entity) > 0x9FF) SCALE_X(entity) -= 0xA00;
-        if (SCALE_Y(entity) > 0x9FF) SCALE_Y(entity) -= 0xA00;
+        if (SCALE_X(entity) > 0x9FF)
+            SCALE_X(entity) -= 0xA00;
+        if (SCALE_Y(entity) > 0x9FF)
+            SCALE_Y(entity) -= 0xA00;
         ROTATION(entity) += 0x800;
     }
     ObjAffine_SetBiased(ROTATION(entity), SCALE_X(entity), SCALE_Y(entity), entity->flipX, entity->flipY, entity->affineIndex);
@@ -2318,7 +2462,7 @@ void Headhunter_SpawnWave(struct EwramData_EntityData *owner, s32 x, s32 y, s32 
 {
     struct EwramData_EntityData *wave = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterWave_Update);
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
-    struct SpriteBox box = {-4, -4, 8, 8};
+    struct SpriteBox box = { -4, -4, 8, 8 };
     if (wave != NULL)
     {
         s32 graphics;
@@ -2371,13 +2515,20 @@ void HeadhunterWave_Update(struct EwramData_EntityData *entity)
         s32 y = entity->posY.whole + (RandomNumberGenerator() & 0x7FFFF) - 0x40000;
         Effect_SpawnEmberParticle(x, y, entity->velX.whole / 2, 0, entity->spriteLayer + 1);
     }
-    if (++entity->timer == 65) ACCEL(entity) = -ACCEL(entity);
-    if (entity->timer == 100) entity->ext.headhunterEffect.frame++;
-    if (entity->timer == 106) entity->ext.headhunterEffect.frame++;
-    if (entity->timer == 148) entity->ext.headhunterEffect.frame = 0x26;
-    if (entity->timer == 154) entity->ext.headhunterEffect.frame = 0x28;
-    if (entity->timer == 160) entity->ext.headhunterEffect.frame = 0x2A;
-    if (entity->timer == 166) entity->ext.headhunterEffect.frame = 0x32;
+    if (++entity->timer == 65)
+        ACCEL(entity) = -ACCEL(entity);
+    if (entity->timer == 100)
+        entity->ext.headhunterEffect.frame++;
+    if (entity->timer == 106)
+        entity->ext.headhunterEffect.frame++;
+    if (entity->timer == 148)
+        entity->ext.headhunterEffect.frame = 0x26;
+    if (entity->timer == 154)
+        entity->ext.headhunterEffect.frame = 0x28;
+    if (entity->timer == 160)
+        entity->ext.headhunterEffect.frame = 0x2A;
+    if (entity->timer == 166)
+        entity->ext.headhunterEffect.frame = 0x32;
     if (entity->timer > 147)
     {
         /* the original damps the horizontal velocity twice */
@@ -2394,8 +2545,10 @@ void HeadhunterWave_Update(struct EwramData_EntityData *entity)
         EntityDelete(entity);
     else
     {
-        if (entity->timer <= 147) Hit_CheckWithPlayer(&result, entity);
-        if (OWNER_DONE(owner)) EntityDelete(entity);
+        if (entity->timer <= 147)
+            Hit_CheckWithPlayer(&result, entity);
+        if (OWNER_DONE(owner))
+            EntityDelete(entity);
     }
 }
 
@@ -2440,7 +2593,8 @@ void HeadhunterLightningBolt_Update(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     struct SingleFrameAnimation animation = sHeadhunterFrameAnim;
-    if (entity->timer > 8) entity->objMode = 0;
+    if (entity->timer > 8)
+        entity->objMode = 0;
     if (entity->timer == 20)
     {
         Headhunter_SpawnLightningImpact(entity, owner, entity->posX.whole, 0xBF0000 - camera->yPos.whole);
@@ -2463,7 +2617,7 @@ void HeadhunterLightningBolt_Update(struct EwramData_EntityData *entity)
 void Headhunter_SpawnLightningImpact(struct EwramData_EntityData *owner, struct EwramData_EntityData *source, s32 x, s32 y)
 {
     struct EwramData_EntityData *impact = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterLightningImpact_Update);
-    struct SpriteBox box = {-2, -64, 4, 64};
+    struct SpriteBox box = { -2, -64, 4, 64 };
     if (impact != NULL)
     {
         s32 graphics;
@@ -2511,8 +2665,10 @@ void HeadhunterLightningImpact_Update(struct EwramData_EntityData *entity)
         Headhunter_SpawnLightningImpactFlicker(entity, owner, entity->posX.whole, entity->posY.whole);
     if (entity->timer > 7 && RandomNumberGenerator() % 2 == 0)
     {
-        if (entity->ext.headhunterEffect.frame == 30) entity->ext.headhunterEffect.frame = 31;
-        else entity->ext.headhunterEffect.frame = 30;
+        if (entity->ext.headhunterEffect.frame == 30)
+            entity->ext.headhunterEffect.frame = 31;
+        else
+            entity->ext.headhunterEffect.frame = 30;
     }
     Anim_Start(entity, (struct AnimScript *)&animation, 2, 1);
     animation.frame = entity->ext.headhunterEffect.frame;
@@ -2521,8 +2677,10 @@ void HeadhunterLightningImpact_Update(struct EwramData_EntityData *entity)
         EntityDelete(entity);
     else
     {
-        if (entity->timer <= 32) Hit_CheckWithPlayer(&result, entity);
-        if (OWNER_DONE(owner)) EntityDelete(entity);
+        if (entity->timer <= 32)
+            Hit_CheckWithPlayer(&result, entity);
+        if (OWNER_DONE(owner))
+            EntityDelete(entity);
     }
 }
 
@@ -2632,7 +2790,7 @@ void Headhunter_SpawnAttackFollower(struct EwramData_EntityData *owner, s32 time
 void Headhunter_SpawnBurstShot(struct EwramData_EntityData *owner, s32 x, s32 y, s32 vx, s32 vy)
 {
     struct EwramData_EntityData *shot = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterBurstShot_Update);
-    struct SpriteBox box = {-4, -4, 8, 8};
+    struct SpriteBox box = { -4, -4, 8, 8 };
     if (shot != NULL)
     {
         s32 graphics;
@@ -2665,8 +2823,8 @@ void HeadhunterBurstShot_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
     struct SingleFrameAnimation animation = sHeadhunterFrameAnim;
-    struct SpriteBox box1 = {-7, -7, 14, 14};
-    struct SpriteBox box2 = {-11, -11, 22, 22};
+    struct SpriteBox box1 = { -7, -7, 14, 14 };
+    struct SpriteBox box2 = { -11, -11, 22, 22 };
     EntityDampVelocityX(entity, 0x20);
     EntityDampVelocityY(entity, 0x20);
     entity->flipX = RandomNumberGenerator() % 2;
@@ -2699,12 +2857,13 @@ void Headhunter_SpawnExtendingAttack(struct EwramData_EntityData *owner, s32 x, 
 {
     struct EwramData_EntityData *head = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterAttackTip_Update);
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
-    struct SpriteBox box = {-1, -1, 3, 3};
+    struct SpriteBox box = { -1, -1, 3, 3 };
     struct SingleFrameAnimation animation = sHeadhunterAttackTipFrameAnim;
     u16 slot;
     s32 graphics;
     s32 i;
-    if (head == NULL) return;
+    if (head == NULL)
+        return;
     head->posX.whole = owner->posX.whole + x;
     head->posY.whole = owner->posY.whole + y;
     head->ext.headhunterWhip.baseX = owner->posX.whole + x + camera->xPos.whole;
@@ -2805,7 +2964,8 @@ void HeadhunterAttackTip_Update(struct EwramData_EntityData *head)
         head->ext.headhunterWhip.offsetY += y;
         head->posX.whole = head->ext.headhunterWhip.baseX + head->ext.headhunterWhip.offsetX - camera->xPos.whole;
         head->posY.whole = head->ext.headhunterWhip.baseY + head->ext.headhunterWhip.offsetY - camera->yPos.whole;
-        if (SPEED(head) <= -0x40000) head->subState++;
+        if (SPEED(head) <= -0x40000)
+            head->subState++;
     }
     else if (head->subState == HEADHUNTER_TIP_RETRACT)
     {
@@ -2849,11 +3009,12 @@ void HeadhunterAttackTip_Update(struct EwramData_EntityData *head)
 struct EwramData_EntityData *Headhunter_CreateAttackSegment(struct EwramData_EntityData *owner, struct EwramData_EntityData *parent, s32 index)
 {
     struct EwramData_EntityData *segment = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadhunterAttackSegment_Update);
-    struct SpriteBox box = {-1, -1, 3, 3};
+    struct SpriteBox box = { -1, -1, 3, 3 };
     struct SingleFrameAnimation animation = sHeadhunterAttackSegmentFrameAnim;
     u16 slot;
     s32 graphics;
-    if (segment == NULL) return NULL;
+    if (segment == NULL)
+        return NULL;
     segment->posX.whole = parent->posX.whole;
     segment->posY.whole = parent->posY.whole;
     segment->ext.headhunterWhipSegment.index = index;

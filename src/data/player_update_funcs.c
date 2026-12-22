@@ -11,4 +11,3 @@ void Julius_Update(struct EwramData_EntityData *entity);
 const EntityFunc sPlayerUpdateFuncs[] = {
     Soma_Update, Julius_Update,
 };
-

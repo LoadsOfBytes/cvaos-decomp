@@ -283,8 +283,7 @@ static inline u16 FloorProbe(s16 x, s16 y, s32 flag)
     {
         struct EwramData_EntityData *player = gEwramData->playerState.player;
 
-        if (player->velY.whole >= 0 && (!(player->ext.player.actionFlags & PLAYER_ACTION_AIRBORNE)
-            || player->ext.player.airTime == 0x10))
+        if (player->velY.whole >= 0 && (!(player->ext.player.actionFlags & PLAYER_ACTION_AIRBORNE) || player->ext.player.airTime == 0x10))
             c = PlatformFloor(x, y, c);
     }
     UpdateFloorKind(c);
@@ -466,15 +465,15 @@ static inline void SlopeSlowdown(struct EwramData_EntityData *entity, s32 d1, s3
 {
     switch ((u8)entity->ext.player.slopeLevel)
     {
-        case 1:
-            entity->velX.whole = entity->velX.whole / d1 * 16;
-            break;
-        case 2:
-            entity->velX.whole = entity->velX.whole / d2 * 16;
-            break;
-        case 3:
-            entity->velX.whole = entity->velX.whole / d3 * 16;
-            break;
+    case 1:
+        entity->velX.whole = entity->velX.whole / d1 * 16;
+        break;
+    case 2:
+        entity->velX.whole = entity->velX.whole / d2 * 16;
+        break;
+    case 3:
+        entity->velX.whole = entity->velX.whole / d3 * 16;
+        break;
     }
 }
 
@@ -552,8 +551,7 @@ static inline void GroundControl(struct EwramData_EntityData *entity, s32 max)
 
 static inline void TrySlide(struct EwramData_EntityData *entity)
 {
-    if (Player_HasAbility(1) && !(FLAGS(entity) & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_WEAPON_ATTACK
-        | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_ON_DROP_THROUGH_FLOOR)) && (HELD & KEY_DOWN)
+    if (Player_HasAbility(1) && !(FLAGS(entity) & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_ON_DROP_THROUGH_FLOOR)) && (HELD & KEY_DOWN)
         && (NEW & gEwramData->playerStatus.jumpButton))
     {
         entity->state = 3;

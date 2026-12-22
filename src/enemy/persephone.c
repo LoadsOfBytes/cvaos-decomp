@@ -68,12 +68,17 @@ void EnemyPersephoneUpdate(struct EwramData_EntityData *entity)
     struct HitResult result;
     if (entity->state != PERSEPHONE_STATE_DEATH)
     {
-        if (EntityIsOutsideScreen(entity, 4)) return;
-        if (Entity_IsNearScreen(entity)) Player_TrackEntity(entity);
+        if (EntityIsOutsideScreen(entity, 4))
+            return;
+        if (Entity_IsNearScreen(entity))
+            Player_TrackEntity(entity);
     }
-    if (EntityIsOutsideScreen(entity, 4)) entity->hidden = 1;
-    else entity->hidden = 0;
-    if (entity->state != PERSEPHONE_STATE_DEATH) Enemy_UpdateHitFlash(entity);
+    if (EntityIsOutsideScreen(entity, 4))
+        entity->hidden = 1;
+    else
+        entity->hidden = 0;
+    if (entity->state != PERSEPHONE_STATE_DEATH)
+        Enemy_UpdateHitFlash(entity);
     if (Entity_IsTimeStopped(entity) && entity->state != PERSEPHONE_STATE_DEATH)
     {
         Hit_CheckWithPlayer(&result, entity);
@@ -86,21 +91,28 @@ void EnemyPersephoneUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case PERSEPHONE_STATE_WALK: Persephone_UpdateWalk(entity); break;
-    case PERSEPHONE_STATE_ATTACK: Persephone_UpdateAttack(entity); break;
+    case PERSEPHONE_STATE_WALK:
+        Persephone_UpdateWalk(entity);
+        break;
+    case PERSEPHONE_STATE_ATTACK:
+        Persephone_UpdateAttack(entity);
+        break;
     case PERSEPHONE_STATE_DEATH:
         entity->accelY.whole = 0x2800;
         entity->velX.whole = 0;
         entity->accelX.whole = 0;
         Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
         entity->hidden = Entity_GetVisibilityPattern(entity->timer);
-        if ((s8)--entity->timer <= 0) entity->deleteRequested = 1;
+        if ((s8)--entity->timer <= 0)
+            entity->deleteRequested = 1;
         break;
     case PERSEPHONE_STATE_PREVIEW:
         Persephone_UpdatePreview(entity);
         Anim_Update(entity);
         return;
-    case PERSEPHONE_STATE_KNOCKDOWN: Persephone_UpdateKnockdown(entity); break;
+    case PERSEPHONE_STATE_KNOCKDOWN:
+        Persephone_UpdateKnockdown(entity);
+        break;
     }
     Entity_AnimateWithBoxes(entity);
     Enemy_CheckHitPlayer(entity);
@@ -143,7 +155,6 @@ void EnemyPersephoneCreate(struct EwramData_EntityData *entity)
  */
 void Persephone_UpdateWalk(struct EwramData_EntityData *entity)
 {
-
     switch (entity->subState)
     {
     case PERSEPHONE_WALK_WAIT_FOR_TARGET:
@@ -366,7 +377,7 @@ void Persephone_UpdateAttack(struct EwramData_EntityData *entity)
         Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
         if (!Target_IsInRect((s16)(entity->posX.part16.integer - 0x3C), (s16)(entity->posY.part16.integer - 0x30), 0x78, 0x60))
         {
-            entity->state = 0;
+            entity->state = PERSEPHONE_STATE_WALK;
             entity->subState = PERSEPHONE_WALK_APPROACH;
             entity->timer = 0;
             entity->velY.whole = Q16(1);
@@ -434,6 +445,12 @@ void Persephone_UpdateAttack(struct EwramData_EntityData *entity)
     }
 }
 
+/* Steps of Persephone_UpdatePreview. */
+enum {
+    PERSEPHONE_PREVIEW_IDLE = 0,
+    PERSEPHONE_PREVIEW_BOW = 1,
+};
+
 /**
  * @brief Bestiary preview state (PERSEPHONE_STATE_PREVIEW): every 120 frames play animation 1
  * once, then idle again.
@@ -443,20 +460,20 @@ void Persephone_UpdatePreview(struct EwramData_EntityData *entity)
     s32 state = entity->subState;
     switch (state)
     {
-    case 0:
+    case PERSEPHONE_PREVIEW_IDLE:
         if (entity->timer++ > 119)
         {
             entity->subState++;
             Anim_StartIndexed(entity, 1, 0, 0);
         }
         break;
-    case 1:
+    case PERSEPHONE_PREVIEW_BOW:
         if (entity->animDone)
         {
             s32 timer;
 
             Anim_StartIndexed(entity, 0, 0, 1);
-            entity->subState = 0;
+            entity->subState = PERSEPHONE_PREVIEW_IDLE;
             timer = RandomNumberGenerator() & 31;
             entity->timer = timer;
         }
@@ -474,7 +491,8 @@ u8 Persephone_LoadGraphics(struct EwramData_EntityData *entity)
     s32 graphics = ObjGfx_LoadResource(sPersephoneGfx, 0);
     u16 x, y;
     s32 room;
-    if (graphics < 0) return 0;
+    if (graphics < 0)
+        return 0;
     entity->basePalette = ObjPalette_FindOrLoadVariant(sPersephonePalette, 0);
     Sprite_Attach(entity, sPersephoneSpriteSheet, graphics, entity->basePalette);
     x = GetEntityRoomXPositionInteger(entity);
@@ -526,7 +544,7 @@ void Persephone_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
 void Persephone_SpawnAttackBox(struct EwramData_EntityData *parent, s32 x, s32 y)
 {
     struct EwramData_EntityData *part = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, PersephoneAttackBox_Update);
-    struct SpriteBox box = {-20, -24, 12, 14};
+    struct SpriteBox box = { -20, -24, 12, 14 };
     if (part)
     {
         s32 graphics;
@@ -557,7 +575,8 @@ void PersephoneAttackBox_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
     Hit_CheckWithPlayer(&result, entity);
-    if (entity->ext.persephone.boxTime-- <= 0) EntityDelete(entity);
+    if (entity->ext.persephone.boxTime-- <= 0)
+        EntityDelete(entity);
 }
 
 /**

@@ -9,8 +9,7 @@
 #define AGB_PRINT_PROTECT_ADDR 0x9FE2FFE
 #define WSCNT_DATA (WAIT_TERMOUT_16_76MHZ | WAIT_BANK0_SUBSEQUENT_2CYCLE | WAIT_BANK0_4CYCLES)
 
-struct AGBPrintStruct
-{
+struct AGBPrintStruct {
     u16 m_nRequest;
     u16 m_nBank;
     u16 m_nGet;

@@ -81,29 +81,29 @@ s32 DebugDispTest_Run(s32 testIndex)
 
     switch (DebugTest_GetStage())
     {
-        case 0:
-            DMA_FILL_32(3, 0, &sDebugDisplayTestState, sizeof(sDebugDisplayTestState));
-            BgCmdBuffer_WriteString(2, 0x13, 0xF, "PUSH SELECT + B TO EXIT.");
-            def->initFunc(&sDebugDisplayTestState);
-            DMA_COPY_16(3, &sDebugDispTestPalette, &gEwramData->bgPalette.base[0xF], 0x10);
-            gEwramData->bgPalette.uploaded = 0;
-            DebugTest_SetStage(1);
-            break;
+    case DEBUG_TEST_STAGE_INIT:
+        DMA_FILL_32(3, 0, &sDebugDisplayTestState, sizeof(sDebugDisplayTestState));
+        BgCmdBuffer_WriteString(2, 0x13, 0xF, "PUSH SELECT + B TO EXIT.");
+        def->initFunc(&sDebugDisplayTestState);
+        DMA_COPY_16(3, &sDebugDispTestPalette, &gEwramData->bgPalette.base[0xF], 0x10);
+        gEwramData->bgPalette.uploaded = 0;
+        DebugTest_SetStage(DEBUG_TEST_STAGE_RUN);
+        break;
 
-        case 1:
-            Entity_UpdateAll();
-            def->updateFunc(&sDebugDisplayTestState);
-            if ((gEwramData->inputData.heldInput & (4 | 2)) == (4 | 2))
-            {
-                DebugTest_SetStage(2);
-            }
-            break;
+    case DEBUG_TEST_STAGE_RUN:
+        Entity_UpdateAll();
+        def->updateFunc(&sDebugDisplayTestState);
+        if ((gEwramData->inputData.heldInput & (4 | 2)) == (4 | 2))
+        {
+            DebugTest_SetStage(DEBUG_TEST_STAGE_EXIT);
+        }
+        break;
 
-        case 2:
-            def->exitFunc(&sDebugDisplayTestState);
-            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
-            done = 1;
-            break;
+    case DEBUG_TEST_STAGE_EXIT:
+        def->exitFunc(&sDebugDisplayTestState);
+        DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
+        done = 1;
+        break;
     }
 
     return done;
@@ -195,7 +195,7 @@ void DebugHitTest_Init(struct DebugDisplayTestState *test)
     gEwramData->playerState.cameraAnchorY = 0x60;
 }
 
-void * const sDebugTestExitArgs[4] = {
+void *const sDebugTestExitArgs[4] = {
     BG_SCREEN_ADDR(28), BG_SCREEN_ADDR(29), BG_SCREEN_ADDR(30), BG_SCREEN_ADDR(31)
 };
 
@@ -221,52 +221,52 @@ void DebugHitTestCursor_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case OBJ_STATE_INIT:
-            gfx = ObjGfx_LoadResource((u8 *)sDebugJitterSpriteGfx, 0);
-            ObjPalette_LoadRange((u8 *)sDebugJitterSpritePalette, 0, 1, 1);
-            Sprite_Attach(entity, (void *)sDebugJitterSpriteSheet, gfx, 1);
-            Anim_SelectScript(entity, 0, 1);
-            entity->posX.part16.integer = 0x64;
-            entity->posY.part16.integer = 0x90;
-            entity->scrollWithBg = 1;
-            entity->velX.whole = Q16(1.5);
-            entity->velY.whole = 0;
-            entity->state += 1;
-            entity->spriteLayer = 0x10;
-            break;
+    case OBJ_STATE_INIT:
+        gfx = ObjGfx_LoadResource((u8 *)sDebugJitterSpriteGfx, 0);
+        ObjPalette_LoadRange((u8 *)sDebugJitterSpritePalette, 0, 1, 1);
+        Sprite_Attach(entity, (void *)sDebugJitterSpriteSheet, gfx, 1);
+        Anim_SelectScript(entity, 0, 1);
+        entity->posX.part16.integer = 0x64;
+        entity->posY.part16.integer = 0x90;
+        entity->scrollWithBg = 1;
+        entity->velX.whole = Q16(1.5);
+        entity->velY.whole = 0;
+        entity->state += 1;
+        entity->spriteLayer = 0x10;
+        break;
 
-        case OBJ_STATE_ACTIVE:
-            entity->accelX.whole = 0;
-            if (gEwramData->inputData.playerHeldInput & KEY_LEFT)
-            {
-                entity->posX.whole -= entity->velX.whole;
-                entity->accelX.whole = -entity->velX.whole;
-                entity->flipX = 1;
-            }
-            else if (gEwramData->inputData.playerHeldInput & KEY_RIGHT)
-            {
-                entity->posX.whole += entity->velX.whole;
-                entity->accelX.whole = entity->velX.whole;
-                entity->flipX = 0;
-            }
+    case OBJ_STATE_ACTIVE:
+        entity->accelX.whole = 0;
+        if (gEwramData->inputData.playerHeldInput & KEY_LEFT)
+        {
+            entity->posX.whole -= entity->velX.whole;
+            entity->accelX.whole = -entity->velX.whole;
+            entity->flipX = 1;
+        }
+        else if (gEwramData->inputData.playerHeldInput & KEY_RIGHT)
+        {
+            entity->posX.whole += entity->velX.whole;
+            entity->accelX.whole = entity->velX.whole;
+            entity->flipX = 0;
+        }
 
-            entity->accelY.whole = 0;
-            if (gEwramData->inputData.playerHeldInput & KEY_UP)
+        entity->accelY.whole = 0;
+        if (gEwramData->inputData.playerHeldInput & KEY_UP)
+        {
+            entity->posY.whole -= entity->velY.whole;
+            entity->accelY.whole = -entity->velY.whole;
+        }
+        else
+        {
+            if (gEwramData->inputData.playerHeldInput & KEY_DOWN)
             {
-                entity->posY.whole -= entity->velY.whole;
-                entity->accelY.whole = -entity->velY.whole;                
+                entity->posY.whole += entity->velY.whole;
+                entity->accelY.whole = entity->velY.whole;
             }
-            else
-            {
-                if (gEwramData->inputData.playerHeldInput & KEY_DOWN)
-                {
-                    entity->posY.whole += entity->velY.whole;
-                    entity->accelY.whole = entity->velY.whole;
-                }
-            }
-            break;
+        }
+        break;
     }
-    
+
     if (gEwramData->inputData.playerHeldInput & KEY_R)
     {
         speed = 0x40000;
@@ -279,7 +279,7 @@ void DebugHitTestCursor_Update(struct EwramData_EntityData *entity)
     entity->velY.whole = speed;
 
     entity->timer += 1;
-    BgMap_ScrollWithMargin(1, ((s16) entity->posX.part16.integer - 0x78) << 0x10, (entity->posY.part16.integer - 0x60) << 0x10);
+    BgMap_ScrollWithMargin(1, ((s16)entity->posX.part16.integer - 0x78) << 0x10, (entity->posY.part16.integer - 0x60) << 0x10);
     Entity_ScrollWithBg(1);
     Bg_UpdateScrollModes(0);
     Entity_ScrollWithBg(1);
@@ -323,7 +323,7 @@ void DebugLinkTest_CenterCamera(struct EwramData_EntityData *entity)
     u32 maxY;
 
     bgIndex = 1;
-    deltaX = ((s16) entity->posX.part16.integer - 0x78) << 0x10;
+    deltaX = ((s16)entity->posX.part16.integer - 0x78) << 0x10;
     deltaY = (entity->posY.part16.integer - 0x60) << 0x10;
 
     bg1Info = &gEwramData->bgInfo[1];
@@ -410,11 +410,11 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
     tile = Collision_GetTile(roomX, roomY + 1);
 
     sprintf(text, sDebugHexByteFormat, tile);
-    BgCmdBuffer_WriteString(2, 2, 0xF, (u8 *) text);
+    BgCmdBuffer_WriteString(2, 2, 0xF, (u8 *)text);
 
     sprintf(text, sDebugPairFormat, roomX, roomY);
-    BgCmdBuffer_WriteString(3, 3, 0xF, (u8 *) text);
-    BgCmdBuffer_WriteString(3, 4, 0xF, (u8 *) text);
+    BgCmdBuffer_WriteString(3, 3, 0xF, (u8 *)text);
+    BgCmdBuffer_WriteString(3, 4, 0xF, (u8 *)text);
 
     solid = 0;
     if (DebugWalker_TestBit1(tile) || DebugWalker_TestSlopeBits(tile))
@@ -479,180 +479,180 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case OBJ_STATE_INIT:
-            gfx = ObjGfx_LoadResource((u8 *)sDebugLinkTestWalkerGfx, 0x10000);
-            ObjPalette_LoadRange((u8 *)sDebugLinkTestWalkerPalette, 0, 1, 1);
-            Sprite_Attach(entity, (void *)sDebugLinkTestWalkerSpriteSheet, gfx, 1);
-            Anim_StartIndexed(entity, 0, 0, 1);
+    case OBJ_STATE_INIT:
+        gfx = ObjGfx_LoadResource((u8 *)sDebugLinkTestWalkerGfx, 0x10000);
+        ObjPalette_LoadRange((u8 *)sDebugLinkTestWalkerPalette, 0, 1, 1);
+        Sprite_Attach(entity, (void *)sDebugLinkTestWalkerSpriteSheet, gfx, 1);
+        Anim_StartIndexed(entity, 0, 0, 1);
 
-            entity->posX.part16.integer = 0x64;
-            entity->posY.part16.integer = 0x90;
-            entity->scrollWithBg = 1;
-            entity->velX.whole = Q16(1.5);
-            entity->velY.whole = 0;
-            entity->state += 1;
-            entity->spriteLayer = 0x10;
-            DebugLinkTest_CenterCamera(entity);
-            break;
+        entity->posX.part16.integer = 0x64;
+        entity->posY.part16.integer = 0x90;
+        entity->scrollWithBg = 1;
+        entity->velX.whole = Q16(1.5);
+        entity->velY.whole = 0;
+        entity->state += 1;
+        entity->spriteLayer = 0x10;
+        DebugLinkTest_CenterCamera(entity);
+        break;
 
-        case OBJ_STATE_ACTIVE:
-            e = gEwramData;
-            if (e)
-                slopeType = 0;
-            entity->accelX.whole = 0;
-            if (e->inputData.playerHeldInput & KEY_LEFT)
-            {
-                entity->posX.whole -= entity->velX.whole;
-                entity->accelX.whole = -entity->velX.whole;
-                entity->flipX = 1;
-            }
-            if (gEwramData->inputData.playerHeldInput & KEY_RIGHT)
-            {
-                entity->posX.whole += entity->velX.whole;
-                entity->accelX.whole = entity->velX.whole;
-                entity->flipX = 0;
-            }
+    case OBJ_STATE_ACTIVE:
+        e = gEwramData;
+        if (e)
+            slopeType = 0;
+        entity->accelX.whole = 0;
+        if (e->inputData.playerHeldInput & KEY_LEFT)
+        {
+            entity->posX.whole -= entity->velX.whole;
+            entity->accelX.whole = -entity->velX.whole;
+            entity->flipX = 1;
+        }
+        if (gEwramData->inputData.playerHeldInput & KEY_RIGHT)
+        {
+            entity->posX.whole += entity->velX.whole;
+            entity->accelX.whole = entity->velX.whole;
+            entity->flipX = 0;
+        }
 
-            if (entity->ext.debugWalker.airState == 1)
+        if (entity->ext.debugWalker.airState == 1)
+        {
+            if ((entity->ext.debugWalker.airState == 1) && (gEwramData->inputData.playerNewInput & 1))
             {
-                if ((entity->ext.debugWalker.airState == 1) && (gEwramData->inputData.playerNewInput & 1))
-                {
-                    entity->ext.debugWalker.airState = 2;
-                    entity->velY.whole = -Q16(4);
-                    entity->accelY.whole = 0;           
-                }
-            }
-            if ((gEwramData->inputData.playerNewInput & 1) && (gEwramData->inputData.playerHeldInput & KEY_UP))
-            {
-                entity->ext.debugWalker.airState = 1;
-                entity->velY.whole = -Q16(10);
+                entity->ext.debugWalker.airState = 2;
+                entity->velY.whole = -Q16(4);
                 entity->accelY.whole = 0;
             }
+        }
+        if ((gEwramData->inputData.playerNewInput & 1) && (gEwramData->inputData.playerHeldInput & KEY_UP))
+        {
+            entity->ext.debugWalker.airState = 1;
+            entity->velY.whole = -Q16(10);
+            entity->accelY.whole = 0;
+        }
 
+        if (entity->ext.debugWalker.airState == 0)
+        {
+            if (groundLeft == 0)
+            {
+                if (groundRight == 0)
+                {
+                    entity->ext.debugWalker.airState = 1;
+                    entity->velY.whole = 0;
+                    entity->accelY.whole = -0x1000;
+                }
+            }
             if (entity->ext.debugWalker.airState == 0)
             {
-                if (groundLeft == 0)
+                if (gEwramData->inputData.playerNewInput & 1)
                 {
-                    if (groundRight == 0)
-                    {
-                        entity->ext.debugWalker.airState = 1;
-                        entity->velY.whole = 0;
-                        entity->accelY.whole = -0x1000;
-                    }
-                }
-                if (entity->ext.debugWalker.airState == 0)
-                {
-                    if (gEwramData->inputData.playerNewInput & 1)
-                    {
-                        entity->ext.debugWalker.airState = 1;
-                        entity->velY.whole = -Q16(5.125);
-                        entity->accelY.whole = 0;
-                    }
-                }
-            }
-
-            if (entity->ext.debugWalker.airState != 0)
-            {
-                if (entity->velY.whole < 0)
-                {
-                    if ((ceilingLeft != 0) || (ceilingRight != 0))
-                    {
-                        s32 sum = entity->posY.part16.integer + ((ceilingLeft == 0) ? ceilingRight : ceilingLeft);
-                        ground = 0;
-                        entity->posY.part16.integer = sum;
-                        entity->velY.whole = ground;
-                    }
-                }
-
-                if (entity->velY.whole < -Q16(0.25))
-                {
-                    if (!(gEwramData->inputData.playerHeldInput & 1))
-                    {
-                        entity->velY.whole = -Q16(0.25);
-                        entity->accelY.whole = -Q16(0.125);
-                    }
-                }
-                if (entity->velY.whole < Q16(0.125))
-                {
-                    entity->velY.whole += Q16(0.125);
-                }
-                if (entity->velY.whole > -Q16(2) && entity->velY.whole < Q16(0.125))
-                {
-                    if (gEwramData->inputData.playerHeldInput & 1)
-                    {
-                        entity->accelY.whole -= 0x800;
-                        if (entity->accelY.whole < -0x2800)
-                        {
-                            entity->accelY.whole = -0x2800;
-                        }
-                    }
-                }
-
-                entity->velY.whole += Q16(0.125);
-                if (entity->velY.whole > 0)
-                {
-                    entity->velY.whole += entity->accelY.whole;
-                    entity->accelY.whole += 0x400;
-                    if (entity->accelY.whole > 0x1000)
-                    {
-                        entity->accelY.whole = 0x1000;
-                    }
-                }
-                if (entity->velY.whole > Q16(8))
-                {
-                    entity->velY.whole = Q16(8);
-                }
-                entity->posY.whole += entity->velY.whole;
-
-                roomY = GetEntityRoomYPositionInteger(entity);
-                roomX = GetEntityRoomXPositionInteger(entity);
-                ground = Collision_GetPushUpFiltered(roomX, roomY, filter);
-                if ((gIwramData.blockFlipFlags & 3) == 3)
-                {
-                    if ((Collision_GetPushDown(roomX, roomY - 0x20) == 0) && (Collision_GetPushDown(roomX, roomY - 0x10) == 0))
-                    {
-                        entity->posY.part16.integer += ground;
-                        entity->posY.part16.fraction = 0;
-                    }
-                    else
-                    {
-                        ground = 0;
-                    }
-                }
-
-                if (ground == 0)
-                {
-                    if (entity->accelX.whole > 0)
-                    {
-                        wallRight = Collision_GetPushLeftFiltered(roomX + 8, roomY, filter);
-                        if (wallRight != 0)
-                        {
-                            entity->posX.part16.integer = (s16)entity->posX.part16.integer + wallRight;
-                            entity->posX.part16.fraction = 0;
-                        }
-                    }
-                    if (entity->accelX.whole < 0)
-                    {
-                        wallLeft = Collision_GetPushRightFiltered(roomX - 8, roomY, filter);
-                        if (wallLeft != 0)
-                        {
-                            entity->posX.part16.integer = (s16)entity->posX.part16.integer + wallLeft;
-                            entity->posX.part16.fraction = 0;
-                        }
-                    }
-                }
-
-                if (((ground << 0x10) != 0) && (entity->velY.part16.integer >= 0))
-                {
-                    entity->posY.part16.fraction = 0;
-                    entity->velY.whole = 0;
+                    entity->ext.debugWalker.airState = 1;
+                    entity->velY.whole = -Q16(5.125);
                     entity->accelY.whole = 0;
-                    entity->ext.debugWalker.airState = 0;
                 }
-                break;
             }
-            entity->posY.whole += entity->velX.whole;
+        }
+
+        if (entity->ext.debugWalker.airState != 0)
+        {
+            if (entity->velY.whole < 0)
+            {
+                if ((ceilingLeft != 0) || (ceilingRight != 0))
+                {
+                    s32 sum = entity->posY.part16.integer + ((ceilingLeft == 0) ? ceilingRight : ceilingLeft);
+                    ground = 0;
+                    entity->posY.part16.integer = sum;
+                    entity->velY.whole = ground;
+                }
+            }
+
+            if (entity->velY.whole < -Q16(0.25))
+            {
+                if (!(gEwramData->inputData.playerHeldInput & 1))
+                {
+                    entity->velY.whole = -Q16(0.25);
+                    entity->accelY.whole = -Q16(0.125);
+                }
+            }
+            if (entity->velY.whole < Q16(0.125))
+            {
+                entity->velY.whole += Q16(0.125);
+            }
+            if (entity->velY.whole > -Q16(2) && entity->velY.whole < Q16(0.125))
+            {
+                if (gEwramData->inputData.playerHeldInput & 1)
+                {
+                    entity->accelY.whole -= 0x800;
+                    if (entity->accelY.whole < -0x2800)
+                    {
+                        entity->accelY.whole = -0x2800;
+                    }
+                }
+            }
+
+            entity->velY.whole += Q16(0.125);
+            if (entity->velY.whole > 0)
+            {
+                entity->velY.whole += entity->accelY.whole;
+                entity->accelY.whole += 0x400;
+                if (entity->accelY.whole > 0x1000)
+                {
+                    entity->accelY.whole = 0x1000;
+                }
+            }
+            if (entity->velY.whole > Q16(8))
+            {
+                entity->velY.whole = Q16(8);
+            }
+            entity->posY.whole += entity->velY.whole;
+
+            roomY = GetEntityRoomYPositionInteger(entity);
+            roomX = GetEntityRoomXPositionInteger(entity);
+            ground = Collision_GetPushUpFiltered(roomX, roomY, filter);
+            if ((gIwramData.blockFlipFlags & 3) == 3)
+            {
+                if ((Collision_GetPushDown(roomX, roomY - 0x20) == 0) && (Collision_GetPushDown(roomX, roomY - 0x10) == 0))
+                {
+                    entity->posY.part16.integer += ground;
+                    entity->posY.part16.fraction = 0;
+                }
+                else
+                {
+                    ground = 0;
+                }
+            }
+
+            if (ground == 0)
+            {
+                if (entity->accelX.whole > 0)
+                {
+                    wallRight = Collision_GetPushLeftFiltered(roomX + 8, roomY, filter);
+                    if (wallRight != 0)
+                    {
+                        entity->posX.part16.integer = (s16)entity->posX.part16.integer + wallRight;
+                        entity->posX.part16.fraction = 0;
+                    }
+                }
+                if (entity->accelX.whole < 0)
+                {
+                    wallLeft = Collision_GetPushRightFiltered(roomX - 8, roomY, filter);
+                    if (wallLeft != 0)
+                    {
+                        entity->posX.part16.integer = (s16)entity->posX.part16.integer + wallLeft;
+                        entity->posX.part16.fraction = 0;
+                    }
+                }
+            }
+
+            if (((ground << 0x10) != 0) && (entity->velY.part16.integer >= 0))
+            {
+                entity->posY.part16.fraction = 0;
+                entity->velY.whole = 0;
+                entity->accelY.whole = 0;
+                entity->ext.debugWalker.airState = 0;
+            }
             break;
+        }
+        entity->posY.whole += entity->velX.whole;
+        break;
     }
 
     roomY = GetEntityRoomYPositionInteger(entity);
@@ -696,7 +696,7 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
     }
 
     entity->timer += 1;
-    BgMap_ScrollWithMargin(1, ((s16) entity->posX.part16.integer - 0x78) << 0x10, (entity->posY.part16.integer - 0x70) << 0x10);
+    BgMap_ScrollWithMargin(1, ((s16)entity->posX.part16.integer - 0x78) << 0x10, (entity->posY.part16.integer - 0x70) << 0x10);
     Entity_ScrollWithBg(1);
     Bg_UpdateScrollModes(0);
     Anim_Update(entity);
@@ -814,181 +814,181 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-        case OBJ_STATE_INIT:
-            gfx = ObjGfx_LoadResource((u8 *)sDebugLinkTestWalkerGfx, 0x10000);
-            ObjPalette_LoadRange((u8 *)sDebugLinkTestWalkerPalette, 0, 1, 1);
-            Sprite_Attach(entity, (void *)sDebugLinkTestWalkerSpriteSheet, gfx, 1);
-            Anim_StartIndexed(entity, 0, 0, 1);
+    case OBJ_STATE_INIT:
+        gfx = ObjGfx_LoadResource((u8 *)sDebugLinkTestWalkerGfx, 0x10000);
+        ObjPalette_LoadRange((u8 *)sDebugLinkTestWalkerPalette, 0, 1, 1);
+        Sprite_Attach(entity, (void *)sDebugLinkTestWalkerSpriteSheet, gfx, 1);
+        Anim_StartIndexed(entity, 0, 0, 1);
 
-            entity->posX.part16.integer = 0x64;
-            entity->posY.part16.integer = 0x80;
-            entity->scrollWithBg = 1;
-            entity->velX.whole = Q16(1.5);
-            entity->velY.whole = 0;
-            entity->state += 1;
-            entity->spriteLayer = 0x10;
-            entity->flipY = 1;
-            DebugLinkTest_CenterCamera(entity);
-            break;
+        entity->posX.part16.integer = 0x64;
+        entity->posY.part16.integer = 0x80;
+        entity->scrollWithBg = 1;
+        entity->velX.whole = Q16(1.5);
+        entity->velY.whole = 0;
+        entity->state += 1;
+        entity->spriteLayer = 0x10;
+        entity->flipY = 1;
+        DebugLinkTest_CenterCamera(entity);
+        break;
 
-        case OBJ_STATE_ACTIVE:
-            e = gEwramData;
-            // Dead store: the compiler removes it, but it changes the code around it.
-            if (e)
-                slopeType = 0;
-            entity->accelX.whole = 0;
-            if (e->inputData.playerHeldInput & KEY_LEFT)
-            {
-                entity->posX.whole -= entity->velX.whole;
-                entity->accelX.whole = -entity->velX.whole;
-                entity->flipX = 1;
-            }
-            if (gEwramData->inputData.playerHeldInput & KEY_RIGHT)
-            {
-                entity->posX.whole += entity->velX.whole;
-                entity->accelX.whole = entity->velX.whole;
-                entity->flipX = 0;
-            }
+    case OBJ_STATE_ACTIVE:
+        e = gEwramData;
+        // Dead store: the compiler removes it, but it changes the code around it.
+        if (e)
+            slopeType = 0;
+        entity->accelX.whole = 0;
+        if (e->inputData.playerHeldInput & KEY_LEFT)
+        {
+            entity->posX.whole -= entity->velX.whole;
+            entity->accelX.whole = -entity->velX.whole;
+            entity->flipX = 1;
+        }
+        if (gEwramData->inputData.playerHeldInput & KEY_RIGHT)
+        {
+            entity->posX.whole += entity->velX.whole;
+            entity->accelX.whole = entity->velX.whole;
+            entity->flipX = 0;
+        }
 
-            if (entity->ext.debugWalker.airState == 1)
+        if (entity->ext.debugWalker.airState == 1)
+        {
+            if ((entity->ext.debugWalker.airState == 1) && (gEwramData->inputData.playerNewInput & 1))
             {
-                if ((entity->ext.debugWalker.airState == 1) && (gEwramData->inputData.playerNewInput & 1))
-                {
-                    entity->ext.debugWalker.airState = 2;
-                    entity->velY.whole = -Q16(4);
-                    entity->accelY.whole = 0;
-                }
-            }
-            if ((gEwramData->inputData.playerNewInput & 1) && (gEwramData->inputData.playerHeldInput & KEY_DOWN))
-            {
-                entity->ext.debugWalker.airState = 1;
-                entity->velY.whole = -Q16(10);
+                entity->ext.debugWalker.airState = 2;
+                entity->velY.whole = -Q16(4);
                 entity->accelY.whole = 0;
             }
-            
+        }
+        if ((gEwramData->inputData.playerNewInput & 1) && (gEwramData->inputData.playerHeldInput & KEY_DOWN))
+        {
+            entity->ext.debugWalker.airState = 1;
+            entity->velY.whole = -Q16(10);
+            entity->accelY.whole = 0;
+        }
+
+        if (entity->ext.debugWalker.airState == 0)
+        {
+            if (groundLeft == 0)
+            {
+                if (groundRight == 0)
+                {
+                    entity->ext.debugWalker.airState = 1;
+                    entity->velY.whole = 0;
+                    entity->accelY.whole = -0x1000;
+                }
+            }
             if (entity->ext.debugWalker.airState == 0)
             {
-                if (groundLeft == 0)
+                if (gEwramData->inputData.playerNewInput & 1)
                 {
-                    if (groundRight == 0)
-                    {
-                        entity->ext.debugWalker.airState = 1;
-                        entity->velY.whole = 0;
-                        entity->accelY.whole = -0x1000;
-                    }
-                }
-                if (entity->ext.debugWalker.airState == 0)
-                {
-                    if (gEwramData->inputData.playerNewInput & 1)
-                    {
-                        entity->ext.debugWalker.airState = 1;
-                        entity->velY.whole = -Q16(5.125);
-                        entity->accelY.whole = 0;
-                    }
-                }
-            }
-
-            if (entity->ext.debugWalker.airState != 0)
-            {
-                if (entity->velY.whole < 0)
-                {
-                    if ((ceilingLeft != 0) || (ceilingRight != 0))
-                    {
-                        if (ceilingLeft == 0)
-                        {
-                            entity->posY.part16.integer += ceilingRight;
-                        }
-                        else
-                        {
-                            entity->posY.part16.integer += ceilingLeft;
-                        }
-                        ground = 0;
-                        entity->velY.whole = ground;
-                    }
-                }
-
-                if (entity->velY.whole < -Q16(0.25))
-                {
-                    if (!(gEwramData->inputData.playerHeldInput & 1))
-                    {
-                        entity->velY.whole = -Q16(0.25);
-                        entity->accelY.whole = -Q16(0.125);
-                    }
-                }
-                if (entity->velY.whole < Q16(0.125))
-                {
-                    entity->velY.whole += Q16(0.125);
-                }
-                if (entity->velY.whole > -Q16(2) && entity->velY.whole < Q16(0.125))
-                {
-                    if (gEwramData->inputData.playerHeldInput & 1)
-                    {
-                        entity->accelY.whole -= 0x800;
-                        if (entity->accelY.whole < -0x2800)
-                        {
-                            entity->accelY.whole = -0x2800;
-                        }
-                    }
-                }
-
-                entity->velY.whole += Q16(0.125);
-                if (entity->velY.whole > 0)
-                {
-                    entity->velY.whole += entity->accelY.whole;
-                    entity->accelY.whole += 0x400;
-                    if (entity->accelY.whole > 0x1000)
-                    {
-                        entity->accelY.whole = 0x1000;
-                    }
-                }
-                if (entity->velY.whole > Q16(8))
-                {
-                    entity->velY.whole = Q16(8);
-                }
-                entity->posY.whole -= entity->velY.whole;
-
-                roomY = GetEntityRoomYPositionInteger(entity);
-                roomX = GetEntityRoomXPositionInteger(entity);
-                ground = Collision_GetPushDownFiltered(roomX, roomY, 0);
-                if ((gIwramData.blockFlipFlags & 3) == 3)
-                {
-                    entity->posY.part16.integer += ground;
-                    entity->posY.part16.fraction = 0;
-                }
-
-                if (ground == 0)
-                {
-                    if (entity->accelX.whole > 0)
-                    {
-                        wallRight = Collision_GetPushLeftFiltered(roomX + 8, roomY, filter);
-                        if (wallRight != 0)
-                        {
-                            entity->posX.part16.integer = (s16)entity->posX.part16.integer + wallRight;
-                            entity->posX.part16.fraction = 0;
-                        }
-                    }
-                    if (entity->accelX.whole < 0)
-                    {
-                        wallLeft = Collision_GetPushRightFiltered(roomX - 8, roomY, filter);
-                        if (wallLeft != 0)
-                        {
-                            entity->posX.part16.integer = (s16)entity->posX.part16.integer + wallLeft;
-                            entity->posX.part16.fraction = 0;
-                        }
-                    }
-                }
-
-                if (((ground << 0x10) != 0) && (entity->velY.part16.integer >= 0))
-                {
-                    entity->posY.part16.fraction = 0;
-                    entity->velY.whole = 0;
+                    entity->ext.debugWalker.airState = 1;
+                    entity->velY.whole = -Q16(5.125);
                     entity->accelY.whole = 0;
-                    entity->ext.debugWalker.airState = 0;
                 }
-                break;
             }
-            entity->posY.whole -= entity->velX.whole;
+        }
+
+        if (entity->ext.debugWalker.airState != 0)
+        {
+            if (entity->velY.whole < 0)
+            {
+                if ((ceilingLeft != 0) || (ceilingRight != 0))
+                {
+                    if (ceilingLeft == 0)
+                    {
+                        entity->posY.part16.integer += ceilingRight;
+                    }
+                    else
+                    {
+                        entity->posY.part16.integer += ceilingLeft;
+                    }
+                    ground = 0;
+                    entity->velY.whole = ground;
+                }
+            }
+
+            if (entity->velY.whole < -Q16(0.25))
+            {
+                if (!(gEwramData->inputData.playerHeldInput & 1))
+                {
+                    entity->velY.whole = -Q16(0.25);
+                    entity->accelY.whole = -Q16(0.125);
+                }
+            }
+            if (entity->velY.whole < Q16(0.125))
+            {
+                entity->velY.whole += Q16(0.125);
+            }
+            if (entity->velY.whole > -Q16(2) && entity->velY.whole < Q16(0.125))
+            {
+                if (gEwramData->inputData.playerHeldInput & 1)
+                {
+                    entity->accelY.whole -= 0x800;
+                    if (entity->accelY.whole < -0x2800)
+                    {
+                        entity->accelY.whole = -0x2800;
+                    }
+                }
+            }
+
+            entity->velY.whole += Q16(0.125);
+            if (entity->velY.whole > 0)
+            {
+                entity->velY.whole += entity->accelY.whole;
+                entity->accelY.whole += 0x400;
+                if (entity->accelY.whole > 0x1000)
+                {
+                    entity->accelY.whole = 0x1000;
+                }
+            }
+            if (entity->velY.whole > Q16(8))
+            {
+                entity->velY.whole = Q16(8);
+            }
+            entity->posY.whole -= entity->velY.whole;
+
+            roomY = GetEntityRoomYPositionInteger(entity);
+            roomX = GetEntityRoomXPositionInteger(entity);
+            ground = Collision_GetPushDownFiltered(roomX, roomY, 0);
+            if ((gIwramData.blockFlipFlags & 3) == 3)
+            {
+                entity->posY.part16.integer += ground;
+                entity->posY.part16.fraction = 0;
+            }
+
+            if (ground == 0)
+            {
+                if (entity->accelX.whole > 0)
+                {
+                    wallRight = Collision_GetPushLeftFiltered(roomX + 8, roomY, filter);
+                    if (wallRight != 0)
+                    {
+                        entity->posX.part16.integer = (s16)entity->posX.part16.integer + wallRight;
+                        entity->posX.part16.fraction = 0;
+                    }
+                }
+                if (entity->accelX.whole < 0)
+                {
+                    wallLeft = Collision_GetPushRightFiltered(roomX - 8, roomY, filter);
+                    if (wallLeft != 0)
+                    {
+                        entity->posX.part16.integer = (s16)entity->posX.part16.integer + wallLeft;
+                        entity->posX.part16.fraction = 0;
+                    }
+                }
+            }
+
+            if (((ground << 0x10) != 0) && (entity->velY.part16.integer >= 0))
+            {
+                entity->posY.part16.fraction = 0;
+                entity->velY.whole = 0;
+                entity->accelY.whole = 0;
+                entity->ext.debugWalker.airState = 0;
+            }
             break;
+        }
+        entity->posY.whole -= entity->velX.whole;
+        break;
     }
 
     roomY = GetEntityRoomYPositionInteger(entity);
@@ -1029,7 +1029,7 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
     }
 
     entity->timer += 1;
-    BgMap_ScrollWithMargin(1, ((s16) entity->posX.part16.integer - 0x78) << 0x10, (entity->posY.part16.integer - 0x70) << 0x10);
+    BgMap_ScrollWithMargin(1, ((s16)entity->posX.part16.integer - 0x78) << 0x10, (entity->posY.part16.integer - 0x70) << 0x10);
     Entity_ScrollWithBg(1);
     Bg_UpdateScrollModes(0);
     Anim_Update(entity);
@@ -1060,6 +1060,12 @@ void DebugBgDispTest_Exit(struct DebugDisplayTestState *test)
     DMA_FILL_32(3, 0, subroutine_arg0[test->target.bgIndex], 0x800);
 }
 
+/* Steps of DebugLinkTest_Update. */
+enum {
+    DEBUG_TEST_ROOM_INSIDE = 0,
+    DEBUG_TEST_ROOM_TRANSITION = 1,
+};
+
 /**
  * @brief Follow room exits with room transitions and recentre the camera
  * afterwards.
@@ -1071,21 +1077,21 @@ void DebugLinkTest_Update(struct DebugDisplayTestState *test)
     entity = test->player;
     switch (test->transitionState)
     {
-        case 0:
-            if (Room_IsPlayerInside(entity) == 0)
-            {
-                RoomTransition_Begin(&gEwramData->gameState);
-                test->transitionState = 1;
-            }
-            break;
+    case DEBUG_TEST_ROOM_INSIDE:
+        if (Room_IsPlayerInside(entity) == 0)
+        {
+            RoomTransition_Begin(&gEwramData->gameState);
+            test->transitionState = DEBUG_TEST_ROOM_TRANSITION;
+        }
+        break;
 
-        case 1:
-            if (RoomTransition_Update(&gEwramData->gameState) != 0)
-            {
-                DebugLinkTest_CenterCamera(entity);
-                test->transitionState = 0;
-            }
-            break;
+    case DEBUG_TEST_ROOM_TRANSITION:
+        if (RoomTransition_Update(&gEwramData->gameState) != 0)
+        {
+            DebugLinkTest_CenterCamera(entity);
+            test->transitionState = DEBUG_TEST_ROOM_INSIDE;
+        }
+        break;
     }
 }
 
@@ -1107,20 +1113,20 @@ void DebugHitTest_Update(struct DebugDisplayTestState *test)
 {
     switch (test->transitionState)
     {
-        case 0:
-            if (Room_IsPlayerInside(test->player) == 0)
-            {
-                RoomTransition_Begin(&gEwramData->gameState);
-                test->transitionState = 1;
-            }
-            break;
+    case DEBUG_TEST_ROOM_INSIDE:
+        if (Room_IsPlayerInside(test->player) == 0)
+        {
+            RoomTransition_Begin(&gEwramData->gameState);
+            test->transitionState = DEBUG_TEST_ROOM_TRANSITION;
+        }
+        break;
 
-        case 1:
-            if (RoomTransition_Update(&gEwramData->gameState) != 0)
-            {
-                test->transitionState = 0;
-            }
-            break;
+    case DEBUG_TEST_ROOM_TRANSITION:
+        if (RoomTransition_Update(&gEwramData->gameState) != 0)
+        {
+            test->transitionState = DEBUG_TEST_ROOM_INSIDE;
+        }
+        break;
     }
 }
 

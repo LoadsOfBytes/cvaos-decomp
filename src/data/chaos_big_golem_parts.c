@@ -157,4 +157,3 @@ const u32 sSkullArcherUnusedBoxes[] = {
     HITBOX(-50, -8, 50, 16),
     HITBOX(-4, -4, 8, 8),
 };
-

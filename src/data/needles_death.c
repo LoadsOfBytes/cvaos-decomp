@@ -22,4 +22,3 @@ const s8 sNeedlesDeathParts[5][6] = {
         0, 0, 2, 0, 48, 48,
     },
 };
-

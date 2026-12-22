@@ -35,7 +35,7 @@ void Nemesis_UpdateAppearance(struct EwramData_EntityData *entity);
 /* Nemesis_UpdatePositioning: twin of Alastor_UpdateApproach (approach a point
  * near the player and rock); deeper vertical target (+48/16), palette call in
  * state 0. */
-#define ABS(x) ((x)<0?-(x):(x))
+#define ABS(x) ((x) < 0 ? -(x) : (x))
 
 extern void *memcpy(void *, const void *, unsigned long);
 
@@ -208,27 +208,27 @@ void EnemyNemesisUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-        case NEMESIS_STATE_APPEARANCE:
-            Nemesis_UpdateAppearance(entity);
-            break;
-        case NEMESIS_STATE_POSITIONING:
-            Nemesis_UpdatePositioning(entity);
-            break;
-        case NEMESIS_STATE_ATTACK_SELECTION:
-            Nemesis_UpdateAttackSelection(entity);
-            break;
-        case NEMESIS_STATE_TURNING_ATTACK:
-            Nemesis_UpdateTurningAttack(entity);
-            break;
-        case NEMESIS_STATE_SCRIPTED_ATTACK:
-            Nemesis_UpdateScriptedAttack(entity);
-            break;
-        case NEMESIS_STATE_SPIN_LUNGE:
-            Nemesis_UpdateSpinLunge(entity);
-            break;
-        case NEMESIS_STATE_PARTNER_FLIGHT:
-            Nemesis_UpdatePartnerFlight(entity);
-            break;
+    case NEMESIS_STATE_APPEARANCE:
+        Nemesis_UpdateAppearance(entity);
+        break;
+    case NEMESIS_STATE_POSITIONING:
+        Nemesis_UpdatePositioning(entity);
+        break;
+    case NEMESIS_STATE_ATTACK_SELECTION:
+        Nemesis_UpdateAttackSelection(entity);
+        break;
+    case NEMESIS_STATE_TURNING_ATTACK:
+        Nemesis_UpdateTurningAttack(entity);
+        break;
+    case NEMESIS_STATE_SCRIPTED_ATTACK:
+        Nemesis_UpdateScriptedAttack(entity);
+        break;
+    case NEMESIS_STATE_SPIN_LUNGE:
+        Nemesis_UpdateSpinLunge(entity);
+        break;
+    case NEMESIS_STATE_PARTNER_FLIGHT:
+        Nemesis_UpdatePartnerFlight(entity);
+        break;
     }
     if (!(entity->ext.nemesis.flags & NEMESIS_FLAG_DEAD))
         Hit_CheckWithPlayer(&result, entity);
@@ -239,6 +239,16 @@ static inline u8 Blink(u8 timer)
 {
     return timer % 3 != 0;
 }
+
+/* Steps of Nemesis_UpdateAppearance. */
+enum {
+    NEMESIS_APPEAR_INIT = 0,
+    NEMESIS_APPEAR_WAIT_TARGET = 1,
+    NEMESIS_APPEAR_BLINK_IN = 2,
+    NEMESIS_APPEAR_HOLD = 3,
+    NEMESIS_APPEAR_PARTNER_BLINK_OUT = 4,
+    NEMESIS_APPEAR_FINISH = 5,
+};
 
 /**
  * @brief Hide the entity and partner until the proximity check succeeds, then
@@ -251,73 +261,73 @@ void Nemesis_UpdateAppearance(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-        case 0:
-            entity->ext.nemesis.angle = 0x1000;
-            entity->hidden = 1;
-            other->hidden = 1;
-            Nemesis_SetAfterimagesHidden(entity, 1);
-            other->state = NEMESIS_PARTNER_STATE_WAIT_APPEAR;
+    case NEMESIS_APPEAR_INIT:
+        entity->ext.nemesis.angle = 0x1000;
+        entity->hidden = 1;
+        other->hidden = 1;
+        Nemesis_SetAfterimagesHidden(entity, 1);
+        other->state = NEMESIS_PARTNER_STATE_WAIT_APPEAR;
+        entity->timer = 0;
+        entity->subState++;
+    case NEMESIS_APPEAR_WAIT_TARGET:
+        if (!Entity_IsTargetWithinRange(entity, 0x500000))
+            break;
+        x = entity->posX.whole;
+        other->posX.whole = x + 0xA0000;
+        if (!other->flipX)
+            other->posX.whole = x + 0xD0000;
+        other->posY.whole = entity->posY.whole + 0x100000;
+        ObjAffine_Set(entity->ext.nemesis.angle, 0x10000, 0x10000, 0, 0, entity->affineIndex);
+        entity->subState++;
+        break;
+    case NEMESIS_APPEAR_BLINK_IN:
+        entity->hidden = Blink(entity->timer);
+        other->hidden = Blink(entity->timer);
+        entity->objMode = 1;
+        if (entity->timer++ > 40)
+        {
+            entity->hidden = 0;
+            other->hidden = 0;
+            Nemesis_SetAfterimagesHidden(entity, 0);
+            entity->objMode = 0;
             entity->timer = 0;
             entity->subState++;
-        case 1:
-            if (!Entity_IsTargetWithinRange(entity, 0x500000))
-                break;
-            x = entity->posX.whole;
-            other->posX.whole = x + 0xA0000;
-            if (!other->flipX)
-                other->posX.whole = x + 0xD0000;
-            other->posY.whole = entity->posY.whole + 0x100000;
-            ObjAffine_Set(entity->ext.nemesis.angle, 0x10000, 0x10000, 0, 0, entity->affineIndex);
+        }
+        break;
+    case NEMESIS_APPEAR_HOLD:
+        if (entity->timer++ > 20)
+        {
+            entity->timer = 0;
             entity->subState++;
-            break;
-        case 2:
-            entity->hidden = Blink(entity->timer);
-            other->hidden = Blink(entity->timer);
-            entity->objMode = 1;
-            if (entity->timer++ > 40)
+        }
+        break;
+    case NEMESIS_APPEAR_PARTNER_BLINK_OUT:
+        other->hidden = Blink(entity->timer);
+        if (entity->timer++ > 40)
+        {
+            other->hidden = 1;
+            if (other->state != NEMESIS_PARTNER_STATE_HIDDEN)
             {
-                entity->hidden = 0;
-                other->hidden = 0;
-                Nemesis_SetAfterimagesHidden(entity, 0);
-                entity->objMode = 0;
-                entity->timer = 0;
-                entity->subState++;
+                other->state = NEMESIS_PARTNER_STATE_HIDDEN;
+                other->stage = 0;
+                other->subState = 0;
             }
-            break;
-        case 3:
-            if (entity->timer++ > 20)
+            entity->timer = 0;
+            entity->subState++;
+        }
+        break;
+    case NEMESIS_APPEAR_FINISH:
+        if (entity->timer++ > 20)
+        {
+            entity->timer = 0;
+            if (entity->state != NEMESIS_STATE_POSITIONING)
             {
-                entity->timer = 0;
-                entity->subState++;
+                entity->state = NEMESIS_STATE_POSITIONING;
+                entity->stage = 0;
+                entity->subState = 0;
             }
-            break;
-        case 4:
-            other->hidden = Blink(entity->timer);
-            if (entity->timer++ > 40)
-            {
-                other->hidden = 1;
-                if (other->state != NEMESIS_PARTNER_STATE_HIDDEN)
-                {
-                    other->state = NEMESIS_PARTNER_STATE_HIDDEN;
-                    other->stage = 0;
-                    other->subState = 0;
-                }
-                entity->timer = 0;
-                entity->subState++;
-            }
-            break;
-        case 5:
-            if (entity->timer++ > 20)
-            {
-                entity->timer = 0;
-                if (entity->state != NEMESIS_STATE_POSITIONING)
-                {
-                    entity->state = NEMESIS_STATE_POSITIONING;
-                    entity->stage = 0;
-                    entity->subState = 0;
-                }
-            }
-            break;
+        }
+        break;
     }
 }
 
@@ -380,7 +390,10 @@ void Nemesis_UpdatePositioning(struct EwramData_EntityData *entity)
         else
             reachedY = 1;
 
-        do { both = reachedY & reachedX; } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
+        do
+        {
+            both = reachedY & reachedX;
+        } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
         if (both == 1 && entity->state != NEMESIS_STATE_ATTACK_SELECTION)
         {
             entity->state = NEMESIS_STATE_ATTACK_SELECTION;
@@ -425,6 +438,15 @@ static inline void SetState(struct EwramData_EntityData *entity, u8 state)
     }
 }
 
+/* Steps of Nemesis_UpdateAttackSelection. */
+enum {
+    NEMESIS_SELECT_APPROACH = 0,
+    NEMESIS_SELECT_WAIT_PARTNER = 1,
+    NEMESIS_SELECT_RAISE = 2,
+    NEMESIS_SELECT_LOWER = 3,
+    NEMESIS_SELECT_CHOOSE = 4,
+};
+
 /**
  * @brief Read the randomized attack sequence, coordinate partner NEMESIS_PARTNER_STATE_ATTACK with
  * angular transitions and dispatch the selected attack state.
@@ -435,7 +457,7 @@ void Nemesis_UpdateAttackSelection(struct EwramData_EntityData *entity)
     s32 speed = 0x20000;
     s32 target = 0xD800;
 
-    if (entity->subState == 0)
+    if (entity->subState == NEMESIS_SELECT_APPROACH)
     {
         if (entity->ext.nemesis.attackIndex == 9)
         {
@@ -450,59 +472,65 @@ void Nemesis_UpdateAttackSelection(struct EwramData_EntityData *entity)
     }
     switch (entity->subState)
     {
+    case NEMESIS_SELECT_APPROACH:
+        if (!(entity->ext.nemesis.flags & NEMESIS_FLAG_TARGET_RIGHT))
+        {
+            speed = -speed;
+            target = 0x10000 - target;
+        }
+        entity->posX.whole += speed;
+        if (Angle_TurnTowards(&entity->ext.nemesis.angle, (u16)ABS(entity->ext.nemesis.turn << 3), (u16)target))
+        {
+            SetState(part, 2);
+            entity->subState++;
+        }
+        ObjAffine_Set(entity->ext.nemesis.angle, 0x10000, 0x10000, 0, 0, entity->affineIndex);
+        break;
+    case NEMESIS_SELECT_WAIT_PARTNER:
+        if (part->state == NEMESIS_PARTNER_STATE_HIDDEN)
+            entity->subState++;
+        break;
+    case NEMESIS_SELECT_RAISE:
+        target = 0x9800;
+        if (!(entity->ext.nemesis.flags & NEMESIS_FLAG_TARGET_RIGHT))
+            target = 0x6800;
+        if (Angle_TurnTowards(&entity->ext.nemesis.angle, (u16)ABS(entity->ext.nemesis.turn << 4), (u16)target))
+            entity->subState++;
+        ObjAffine_Set(entity->ext.nemesis.angle, 0x10000, 0x10000, 0, 0, entity->affineIndex);
+        break;
+    case NEMESIS_SELECT_LOWER:
+        target = 0x2800;
+        if (!(entity->ext.nemesis.flags & NEMESIS_FLAG_TARGET_RIGHT))
+            target = 0xD800;
+        if (Angle_TurnTowards(&entity->ext.nemesis.angle, (u16)ABS(entity->ext.nemesis.turn << 4), (u16)target))
+            entity->subState++;
+        ObjAffine_Set(entity->ext.nemesis.angle, 0x10000, 0x10000, 0, 0, entity->affineIndex);
+        break;
+    case NEMESIS_SELECT_CHOOSE:
+    {
+        s32 state = part->state;
+        if (state != NEMESIS_STATE_APPEARANCE)
+            break;
+        if (entity->ext.nemesis.attackIndex == 9)
+        {
+            entity->ext.nemesis.attackSet = RandomNumberGenerator() % 4;
+            entity->ext.nemesis.attackIndex = state;
+        }
+        switch (ATTACK(entity))
+        {
         case 0:
-            if (!(entity->ext.nemesis.flags & NEMESIS_FLAG_TARGET_RIGHT))
-            {
-                speed = -speed;
-                target = 0x10000 - target;
-            }
-            entity->posX.whole += speed;
-            if (Angle_TurnTowards(&entity->ext.nemesis.angle, (u16)ABS(entity->ext.nemesis.turn << 3), (u16)target))
-            {
-                SetState(part, 2);
-                entity->subState++;
-            }
-            ObjAffine_Set(entity->ext.nemesis.angle, 0x10000, 0x10000, 0, 0, entity->affineIndex);
+            SetState(entity, 3);
             break;
         case 1:
-            if (part->state == NEMESIS_PARTNER_STATE_HIDDEN)
-                entity->subState++;
+            SetState(entity, 4);
             break;
         case 2:
-            target = 0x9800;
-            if (!(entity->ext.nemesis.flags & NEMESIS_FLAG_TARGET_RIGHT))
-                target = 0x6800;
-            if (Angle_TurnTowards(&entity->ext.nemesis.angle, (u16)ABS(entity->ext.nemesis.turn << 4), (u16)target))
-                entity->subState++;
-            ObjAffine_Set(entity->ext.nemesis.angle, 0x10000, 0x10000, 0, 0, entity->affineIndex);
-            break;
-        case 3:
-            target = 0x2800;
-            if (!(entity->ext.nemesis.flags & NEMESIS_FLAG_TARGET_RIGHT))
-                target = 0xD800;
-            if (Angle_TurnTowards(&entity->ext.nemesis.angle, (u16)ABS(entity->ext.nemesis.turn << 4), (u16)target))
-                entity->subState++;
-            ObjAffine_Set(entity->ext.nemesis.angle, 0x10000, 0x10000, 0, 0, entity->affineIndex);
-            break;
-        case 4:
-        {
-            s32 state = part->state;
-            if (state != NEMESIS_STATE_APPEARANCE)
-                break;
-            if (entity->ext.nemesis.attackIndex == 9)
-            {
-                entity->ext.nemesis.attackSet = RandomNumberGenerator() % 4;
-                entity->ext.nemesis.attackIndex = state;
-            }
-            switch (ATTACK(entity))
-            {
-                case 0: SetState(entity, 3); break;
-                case 1: SetState(entity, 4); break;
-                case 2: SetState(entity, 5); break;
-            }
-            entity->ext.nemesis.attackIndex++;
+            SetState(entity, 5);
             break;
         }
+        entity->ext.nemesis.attackIndex++;
+        break;
+    }
     }
 }
 
@@ -515,7 +543,8 @@ void Nemesis_UpdateRotatedBoxes(struct EwramData_EntityData *entity)
     s8 x = FixedMultiply(Sin(entity->ext.nemesis.angle + ANGLE_180), 0x100000) >> 16;
     u8 y = FixedMultiply(Cos(entity->ext.nemesis.angle), 0x80000) >> 16;
     u32 packed;
-    if (x > 0) x -= 0x10;
+    if (x > 0)
+        x -= 0x10;
     packed = ((u8)x | (y << 8)) + HITBOX(0, 0, 16, 8);
     HitBox_SetAttackRaw(entity, packed);
     HitBox_SetBodyRaw(entity, packed);
@@ -524,7 +553,9 @@ void Nemesis_UpdateRotatedBoxes(struct EwramData_EntityData *entity)
 /* Turning attack: three passes, then return to the ordinary state. */
 
 static inline s16 GetTurn(struct EwramData_EntityData *e)
-{ return e->ext.nemesis.turn; }
+{
+    return e->ext.nemesis.turn;
+}
 /**
  * @brief Run three table-driven turning passes with translation and affine
  * rotation, then pause and return to positioning NEMESIS_STATE_POSITIONING.
@@ -749,6 +780,13 @@ static inline s32 Mul(s32 a, s32 b)
     return a * b;
 }
 
+/* Steps of Nemesis_UpdatePartnerFlight. */
+enum {
+    NEMESIS_RECOIL_START = 0,
+    NEMESIS_RECOIL_FLY = 1,
+    NEMESIS_RECOIL_FINISH = 2,
+};
+
 /**
  * @brief Move along an arc while the partner reacts, then await partner NEMESIS_PARTNER_STATE_HIDDEN
  * and return to positioning or death according to health.
@@ -764,7 +802,7 @@ void Nemesis_UpdatePartnerFlight(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-    case 0:
+    case NEMESIS_RECOIL_START:
         entity->timer = 0;
         entity->ext.nemesis.phase = 0;
         if (gEwramData->playerState.player->posX.whole < entity->posX.whole)
@@ -772,7 +810,7 @@ void Nemesis_UpdatePartnerFlight(struct EwramData_EntityData *entity)
         else
             entity->ext.nemesis.flags &= ~NEMESIS_FLAG_PLAYER_LEFT;
         entity->subState++;
-    case 1:
+    case NEMESIS_RECOIL_FLY:
         angle = 0xD000;
         speedX = 0x20000;
         t = entity->ext.nemesis.phase;
@@ -784,7 +822,7 @@ void Nemesis_UpdatePartnerFlight(struct EwramData_EntityData *entity)
         if (partner->state == NEMESIS_PARTNER_STATE_BLINK_OUT)
             entity->subState++;
         break;
-    case 2:
+    case NEMESIS_RECOIL_FINISH:
         if (partner->state == NEMESIS_PARTNER_STATE_HIDDEN)
         {
             if ((s16)entity->hp <= 0)
@@ -817,7 +855,7 @@ void Nemesis_UpdateDeath(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-    case 0:
+    case STEP_START:
         PlaySong(0x72);
         entity->palette = entity->basePalette;
         entity->velY.whole = Q16(0.5);
@@ -825,7 +863,7 @@ void Nemesis_UpdateDeath(struct EwramData_EntityData *entity)
         entity->timer = 0;
         entity->subState++;
         Nemesis_DeleteAfterimages(entity);
-    case 1:
+    case STEP_RUN:
         entity->posY.whole += entity->velY.whole;
         entity->velY.whole += entity->accelY.whole;
         if ((s16)entity->posY.part16.integer > 0xAA || entity->timer++ > 0x40)
@@ -868,9 +906,9 @@ void Nemesis_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 *data)
             Enemy_DropRewards(entity);
             PlaySong(0x1C3);
         }
-        if (LINKED(entity).state != 3)
+        if (LINKED(entity).state != NEMESIS_PARTNER_STATE_REACT)
         {
-            LINKED(entity).state = 3;
+            LINKED(entity).state = NEMESIS_PARTNER_STATE_REACT;
             LINKED(entity).subState = LINKED(entity).stage = 0;
         }
         entity->state = NEMESIS_STATE_PARTNER_FLIGHT;
@@ -916,84 +954,84 @@ s32 Nemesis_CreatePartner(struct EwramData_EntityData *parent)
  */
 void NemesisPartner_Update(struct EwramData_EntityData *entity)
 {
-    struct EwramData_EntityData *owner=&gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
+    struct EwramData_EntityData *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     if (Enemy_IsStunned(entity))
         return;
     switch (entity->state)
     {
-        case NEMESIS_PARTNER_STATE_HIDDEN:
-            entity->hidden=1;
-            break;
-        case NEMESIS_PARTNER_STATE_APPEAR:
-            entity->hidden=0;
-            entity->animFrame=1;
-            entity->posX.whole=owner->posX.whole;
-            entity->posY.whole=owner->posY.whole;
+    case NEMESIS_PARTNER_STATE_HIDDEN:
+        entity->hidden = 1;
+        break;
+    case NEMESIS_PARTNER_STATE_APPEAR:
+        entity->hidden = 0;
+        entity->animFrame = 1;
+        entity->posX.whole = owner->posX.whole;
+        entity->posY.whole = owner->posY.whole;
+        Entity_FaceTarget(entity);
+        break;
+    case NEMESIS_PARTNER_STATE_ATTACK:
+        switch (entity->subState)
+        {
+        case STEP_START:
+            entity->posX.whole = owner->posX.whole;
             Entity_FaceTarget(entity);
+            entity->flipX = 1 - entity->flipX;
+            entity->hidden = 0;
+            entity->animFrame = 2;
+            entity->timer = 0;
+            entity->subState++;
+        case STEP_RUN:
+            if (entity->flipX)
+                entity->posX.whole = owner->posX.whole - 0x90000;
+            else
+                entity->posX.whole = owner->posX.whole + 0x90000;
+            entity->posY.whole = owner->posY.whole + 0x250000;
+            if (entity->timer++ > 9)
+                SetState(entity, 4);
             break;
-        case NEMESIS_PARTNER_STATE_ATTACK:
-            switch(entity->subState)
+        }
+        break;
+    case NEMESIS_PARTNER_STATE_REACT:
+        switch (entity->subState)
+        {
+        case STEP_START:
+            entity->hidden = 0;
+            entity->animFrame = 3;
+            entity->timer = 0;
+            entity->subState++;
+            if (gEwramData->playerState.player->posX.whole < owner->posX.whole)
+                entity->flipX = 0;
+            else
+                entity->flipX = 1;
+        case STEP_RUN:
+            if (!entity->flipX)
+                entity->posX.whole = owner->posX.whole - 0xA0000;
+            else
+                entity->posX.whole = owner->posX.whole + 0xA0000;
+            entity->posY.whole = owner->posY.whole - 0x40000;
+            if (entity->timer++ > 39)
+                SetState(entity, 4);
+            break;
+        }
+        break;
+    case NEMESIS_PARTNER_STATE_BLINK_OUT:
+        switch (entity->subState)
+        {
+        case STEP_START:
+            entity->timer = 0;
+            entity->subState++;
+        case STEP_RUN:
+            entity->hidden = (entity->timer % 3) != 0;
+            if (entity->timer++ > 30)
             {
-                case 0:
-                    entity->posX.whole=owner->posX.whole;
-                    Entity_FaceTarget(entity);
-                    entity->flipX=1-entity->flipX;
-                    entity->hidden=0;
-                    entity->animFrame=2;
-                    entity->timer=0;
-                    entity->subState++;
-                case 1:
-                    if (entity->flipX)
-                        entity->posX.whole=owner->posX.whole-0x90000;
-                    else
-                        entity->posX.whole=owner->posX.whole+0x90000;
-                    entity->posY.whole=owner->posY.whole+0x250000;
-                    if (entity->timer++>9)
-                        SetState(entity, 4);
-                    break;
+                SetState(entity, 0);
+                entity->timer = 0;
             }
             break;
-        case NEMESIS_PARTNER_STATE_REACT:
-            switch(entity->subState)
-            {
-                case 0:
-                    entity->hidden=0;
-                    entity->animFrame=3;
-                    entity->timer=0;
-                    entity->subState++;
-                    if (gEwramData->playerState.player->posX.whole<owner->posX.whole)
-                        entity->flipX=0;
-                    else
-                        entity->flipX=1;
-                case 1:
-                    if (!entity->flipX)
-                        entity->posX.whole=owner->posX.whole-0xA0000;
-                    else
-                        entity->posX.whole=owner->posX.whole+0xA0000;
-                    entity->posY.whole=owner->posY.whole-0x40000;
-                    if (entity->timer++>39)
-                        SetState(entity, 4);
-                    break;
-            }
-            break;
-        case NEMESIS_PARTNER_STATE_BLINK_OUT:
-            switch(entity->subState)
-            {
-                case 0:
-                    entity->timer=0;
-                    entity->subState++;
-                case 1:
-                    entity->hidden=(entity->timer % 3) != 0;
-                    if (entity->timer++>30)
-                    {
-                        SetState(entity, 0);
-                        entity->timer=0;
-                    }
-                    break;
-            }
-            break;
-        case NEMESIS_PARTNER_STATE_WAIT_APPEAR:
-            break;
+        }
+        break;
+    case NEMESIS_PARTNER_STATE_WAIT_APPEAR:
+        break;
     }
 }
 
@@ -1011,19 +1049,19 @@ void Effect_FollowParentHitBox(struct EwramData_EntityData *entity)
     HitBox_GetBoxes(&attackBox, &bodyBox, parent);
     switch (entity->state)
     {
-        case OBJ_STATE_INIT:
-        {
-            s32 gfx = ObjGfx_Find(sCommonObjectGfx);
+    case OBJ_STATE_INIT:
+    {
+        s32 gfx = ObjGfx_Find(sCommonObjectGfx);
 
-            Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 7);
-            Anim_StartIndexed(entity, 0, 0, 0);
-            entity->drawFunc = Sprite_DrawEntity;
-            entity->state++;
-        }
-        case OBJ_STATE_ACTIVE:
-            entity->posX.part16.integer = parent->posX.part16.integer + attackBox.x;
-            entity->posY.part16.integer = parent->posY.part16.integer + attackBox.y;
-            break;
+        Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 7);
+        Anim_StartIndexed(entity, 0, 0, 0);
+        entity->drawFunc = Sprite_DrawEntity;
+        entity->state++;
+    }
+    case OBJ_STATE_ACTIVE:
+        entity->posX.part16.integer = parent->posX.part16.integer + attackBox.x;
+        entity->posY.part16.integer = parent->posY.part16.integer + attackBox.y;
+        break;
     }
 }
 

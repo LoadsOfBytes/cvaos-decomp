@@ -18,6 +18,6 @@ extern void EventSceneEndingPieceEmitter_Update(struct EwramData_EntityData *ent
 extern void EventSceneEnding_CreateCenterEffect(struct EwramData_EntityData *owner);
 extern void EventSceneEnding_CreateHalo(struct EwramData_EntityData *owner);
 extern void EventSceneEnding_StepPaletteTransition(struct EwramData_EntityData *entity);
-extern struct EwramData_EntityData *EventSceneEnding_SpawnDriftFragment(s16 x,s16 y,s32 reverse,s32 alternate);
+extern struct EwramData_EntityData *EventSceneEnding_SpawnDriftFragment(s16 x, s16 y, s32 reverse, s32 alternate);
 
 #endif /* SCENE_ENDING_H */

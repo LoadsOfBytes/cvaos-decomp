@@ -19,7 +19,6 @@
 #include "oam.h"
 #include "constants/songs.h"
 
-
 void AxeArmor_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hitData);
 
 /* States of AxeArmorAxe (entity->state). */
@@ -71,52 +70,52 @@ void AxeArmorAxe_Update(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-        case AXE_ARMOR_AXE_STATE_INIT:
-            if (!Entity_LoadGraphics(entity, sAxeArmorGfx, sAxeArmorPalette, 0, sAxeArmorSpriteSheet))
-            {
-                EntityDelete(entity);
-                return;
-            }
-            slot = ObjAffine_Alloc(1);
-            if ((s16)slot < 0)
-            {
-                EntityDelete(entity);
-                return;
-            }
-            entity->affineIndex = slot;
-            entity->affine = 1;
-            Anim_StartIndexed(entity, 3, 0, 0);
-            Anim_Update(entity);
-            entity->spriteLayer = 0x14;
-            entity->scrollWithBg = 1;
-            entity->velX.whole = -Q16(2.5);
-            entity->accelX.whole = 0x800;
-            entity->ext.axeArmorAxe.spin = 0x800;
-            if (entity->stage == 1)
-            {
-                entity->posY.part16.integer -= 20;
-                entity->ext.axeArmorAxe.spin = -entity->ext.axeArmorAxe.spin;
-            }
-            if (entity->flipX)
-            {
-                entity->velX.whole = -entity->velX.whole;
-                entity->accelX.whole = -entity->accelX.whole;
-                entity->ext.axeArmorAxe.spin = -entity->ext.axeArmorAxe.spin;
-            }
-            entity->state = AXE_ARMOR_AXE_STATE_FLY;
-            PlaySong(0x86);
-            entity->hp = 1;
-            Hit_Enable(entity, 10, Enemy_OnContactMask1, AxeArmorAxe_ClearHealth);
-            HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
-            HitBox_SetBodyRaw(entity, HITBOX(-8, -8, 16, 16));
-            break;
-        case AXE_ARMOR_AXE_STATE_FLY:
-            EntityAccelerateAndMoveX(entity, 0x28000);
-            break;
-        case AXE_ARMOR_AXE_STATE_DELETE:
-            ObjAffine_Free(entity->affineIndex);
+    case AXE_ARMOR_AXE_STATE_INIT:
+        if (!Entity_LoadGraphics(entity, sAxeArmorGfx, sAxeArmorPalette, 0, sAxeArmorSpriteSheet))
+        {
             EntityDelete(entity);
             return;
+        }
+        slot = ObjAffine_Alloc(1);
+        if ((s16)slot < 0)
+        {
+            EntityDelete(entity);
+            return;
+        }
+        entity->affineIndex = slot;
+        entity->affine = 1;
+        Anim_StartIndexed(entity, 3, 0, 0);
+        Anim_Update(entity);
+        entity->spriteLayer = 0x14;
+        entity->scrollWithBg = 1;
+        entity->velX.whole = -Q16(2.5);
+        entity->accelX.whole = 0x800;
+        entity->ext.axeArmorAxe.spin = 0x800;
+        if (entity->stage == 1)
+        {
+            entity->posY.part16.integer -= 20;
+            entity->ext.axeArmorAxe.spin = -entity->ext.axeArmorAxe.spin;
+        }
+        if (entity->flipX)
+        {
+            entity->velX.whole = -entity->velX.whole;
+            entity->accelX.whole = -entity->accelX.whole;
+            entity->ext.axeArmorAxe.spin = -entity->ext.axeArmorAxe.spin;
+        }
+        entity->state = AXE_ARMOR_AXE_STATE_FLY;
+        PlaySong(0x86);
+        entity->hp = 1;
+        Hit_Enable(entity, 10, Enemy_OnContactMask1, AxeArmorAxe_ClearHealth);
+        HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
+        HitBox_SetBodyRaw(entity, HITBOX(-8, -8, 16, 16));
+        break;
+    case AXE_ARMOR_AXE_STATE_FLY:
+        EntityAccelerateAndMoveX(entity, 0x28000);
+        break;
+    case AXE_ARMOR_AXE_STATE_DELETE:
+        ObjAffine_Free(entity->affineIndex);
+        EntityDelete(entity);
+        return;
     }
     entity->ext.axeArmorAxe.angle += entity->ext.axeArmorAxe.spin;
     ObjAffine_Set(entity->ext.axeArmorAxe.angle, 0x10000, 0x10000, entity->flipX, 0, entity->affineIndex);
@@ -217,7 +216,7 @@ void AxeArmor_UpdateAttack(struct EwramData_EntityData *entity)
         if (!(entity->animFlags & ANIM_FLAG_FINISHED))
             break;
         if (((entity->flipX && (s8)Entity_GetTargetDirection(entity) == 1)
-             || (!entity->flipX && (s8)Entity_GetTargetDirection(entity) == m1))
+                || (!entity->flipX && (s8)Entity_GetTargetDirection(entity) == m1))
             && Entity_GetTargetDistance(entity) <= 99)
             attack = 1;
         else
@@ -259,14 +258,14 @@ s32 AxeArmor_UpdateDeath(struct EwramData_EntityData *entity)
     u8 state = entity->subState;
     switch (state)
     {
-    case 0:
+    case STEP_START:
         Anim_StartIndexed(entity, 4, 0, 0);
-        entity->subState = 1;
+        entity->subState = STEP_RUN;
         entity->velY.whole = -Q16(40);
         entity->velX.whole = state;
         PlaySong(0x6F);
         break;
-    case 1:
+    case STEP_RUN:
     {
         u32 timer;
         s32 y, phase, x;
@@ -372,22 +371,22 @@ void EnemyAxeArmorUpdate(struct EwramData_EntityData *entity)
         return;
     switch (entity->state)
     {
-        case AXE_ARMOR_STATE_WALKING:
-            AxeArmor_UpdateWalking(entity);
-            break;
-        case AXE_ARMOR_STATE_ATTACK:
-            AxeArmor_UpdateAttack(entity);
-            break;
-        case AXE_ARMOR_STATE_DEATH:
-            if (AxeArmor_UpdateDeath(entity))
-            {
-                EntityDelete(entity);
-                return;
-            }
-            break;
-        case AXE_ARMOR_STATE_ANIM_ONLY:
-            Anim_Update(entity);
+    case AXE_ARMOR_STATE_WALKING:
+        AxeArmor_UpdateWalking(entity);
+        break;
+    case AXE_ARMOR_STATE_ATTACK:
+        AxeArmor_UpdateAttack(entity);
+        break;
+    case AXE_ARMOR_STATE_DEATH:
+        if (AxeArmor_UpdateDeath(entity))
+        {
+            EntityDelete(entity);
             return;
+        }
+        break;
+    case AXE_ARMOR_STATE_ANIM_ONLY:
+        Anim_Update(entity);
+        return;
     }
     Enemy_CheckHitPlayer(entity);
     Entity_AnimateWithBoxes(entity);

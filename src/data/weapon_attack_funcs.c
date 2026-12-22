@@ -34,4 +34,3 @@ const struct WeaponInfo sUnarmedWeaponInfo = {
     .hitTimer = 15,
     .attackSound = 0xC8,
 };
-

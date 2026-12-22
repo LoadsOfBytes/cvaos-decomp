@@ -18,14 +18,18 @@ struct Text8GlyphMetrics {
     u8 unused[2]; /* never read */
 };
 
-struct AnimViewerFrame
-{
+struct AnimViewerFrame {
     u32 scriptHeader;
     u8 frame;
     u8 pad_5[3];
 };
 
-struct ParticleAnimEntry { u8 frame; u8 life; u16 pad; struct AnimScript *anim; };
+struct ParticleAnimEntry {
+    u8 frame;
+    u8 life;
+    u16 pad;
+    struct AnimScript *anim;
+};
 
 struct ParticleTemplate {
     u8 animation, palette, layer, lifetime;
@@ -39,7 +43,14 @@ struct HitEffectEntry {
     u16 song;
 };
 
-struct GoldDrop { u16 amount; u16 pad_2; s32 message; u8 palette; u8 frame; u16 animated; };
+struct GoldDrop {
+    u16 amount;
+    u16 pad_2;
+    s32 message;
+    u8 palette;
+    u8 frame;
+    u16 animated;
+};
 
 extern const u8 sSpriteSheetDefault1[];
 extern const u8 sSpriteSheetDefault2[];

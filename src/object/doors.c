@@ -189,7 +189,7 @@ void GateCreate(struct EwramData_EntityData *entity)
     Collision_SetBlock(x, y - 0x18);
     Collision_SetBlock(x, y - 0x28);
     entity->ext.gate.openAngle = 0;
-    entity->state = 0;
+    entity->state = GATE_STATE_CLOSED;
 }
 
 /**
@@ -213,7 +213,7 @@ void GateUpdate(struct EwramData_EntityData *entity)
     entity->hidden = Entity_IsInRect(entity, -32, 0, 304, 208) ? 0 : 1;
     if (!entity->roomActive)
         entity->state = GATE_STATE_DELETE;
-    if (entity->state <= 9)
+    if (entity->state < GATE_STATE_ENTER)
     {
         player = gEwramData->playerState.player;
         near = Entity_IsInRect(entity, (s16)(player->posX.part16.integer - 0x14), (s16)player->posY.part16.integer, 0x28, 2);
@@ -443,7 +443,7 @@ void BossDoorCreate(struct EwramData_EntityData *entity)
         entity->palette = entity->ext.door.palette;
     }
     found = Entity_IsInRect(entity, (s16)(gEwramData->playerState.player->posX.part16.integer - 0x1C),
-                         gEwramData->playerState.player->posY.part16.integer, 0x38, 0x22);
+        gEwramData->playerState.player->posY.part16.integer, 0x38, 0x22);
     if (found)
     {
         entity->ext.door.openHeight = 0x30;
@@ -643,9 +643,15 @@ void LinkPlayDoorCreate(struct EwramData_EntityData *entity)
     entity->ext.door.openHeight = 0;
     switch (entity->spawnParam0)
     {
-    case 1: entity->state = BARRIER_DOOR_STATE_LOCKED; break;
-    case 3: entity->state = BARRIER_DOOR_STATE_DELETE; break;
-    default: entity->state = BARRIER_DOOR_STATE_WAIT; break;
+    case 1:
+        entity->state = BARRIER_DOOR_STATE_LOCKED;
+        break;
+    case 3:
+        entity->state = BARRIER_DOOR_STATE_DELETE;
+        break;
+    default:
+        entity->state = BARRIER_DOOR_STATE_WAIT;
+        break;
     }
 }
 
@@ -1019,7 +1025,8 @@ void BarrierDoorUpdate(struct EwramData_EntityData *entity)
     entity->hidden = Entity_IsInRect(entity, -32, 0, 304, 208) ? 0 : 1;
     switch (entity->state)
     {
-    case BARRIER_DOOR_STATE_WAIT: {
+    case BARRIER_DOOR_STATE_WAIT:
+    {
         if (gEwramData->gameState.bossEventFlags & 1)
         {
             entity->state = BARRIER_DOOR_STATE_OPEN;
@@ -1159,7 +1166,7 @@ void BgParticle_Update(struct EwramData_EntityData *entity)
 
     switch (entity->state)
     {
-    case 0:
+    case OBJ_STATE_INIT:
         if (entity->spawnParam0 == 0)
         {
             gfx = ObjGfx_LoadResource((u8 *)sRoomEffectParallaxSpriteGfx, 0);
@@ -1192,7 +1199,7 @@ void BgParticle_Update(struct EwramData_EntityData *entity)
         entity->drawFunc = Sprite_DrawEntity;
         entity->state++;
         break;
-    case 1:
+    case OBJ_STATE_ACTIVE:
         if (!gEwramData->gameState.timeStopTimer)
         {
             entity->ext.bgParticle.angleX += 0x800;
@@ -1253,7 +1260,7 @@ s32 BgParticle_SpawnAll(struct EwramData_EntityData *owner)
 
     for (i = 0; i < sBgParticleCounts[owner->spawnParam1]; i++)
     {
-                entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BgParticle_Update);
+        entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BgParticle_Update);
         if (!entity)
             continue;
         entity->ext.bgParticle.ownerIndex = ENTITY_INDEX(owner);
@@ -1307,7 +1314,7 @@ void RoomEffectParallaxSprite_Update(struct EwramData_EntityData *entity)
 {
     switch (entity->state)
     {
-    case 0:
+    case OBJ_STATE_INIT:
     {
         s32 graphics = ObjGfx_LoadResource(sRoomEffectParallaxSpriteGfx, 0);
         s32 palette;
@@ -1324,7 +1331,7 @@ void RoomEffectParallaxSprite_Update(struct EwramData_EntityData *entity)
         entity->state++;
     }
     /* fall through */
-    case 1:
+    case OBJ_STATE_ACTIVE:
     {
         s32 x, y;
         struct BgLayerState *camera;
@@ -1340,7 +1347,9 @@ void RoomEffectParallaxSprite_Update(struct EwramData_EntityData *entity)
 }
 
 /* RoomEffect_SpawnParallaxSprites. */
-struct Offset16 { u16 x, y; };
+struct Offset16 {
+    u16 x, y;
+};
 
 /**
  * @brief Object 0x07 type 0: create four background sprites from
@@ -1402,25 +1411,25 @@ void RoomEffectCreate(struct EwramData_EntityData *entity)
 {
     switch (entity->spawnParam0)
     {
-        case 0:
-            BgParticle_SpawnAll(entity);
-            RoomEffect_SpawnParallaxSprites(entity);
-            break;
-        case 1:
-            entity->ext.roomEffect.paletteAnim = 0;
-            break;
-        case 2:
-            BgParticle_SpawnAll(entity);
-            break;
-        case 3:
-            gEwramData->gameState.conveyorSpeed = 0;
-            gEwramData->gameState.stateFlags |= STATE_ROOM_EFFECT;
-            BgPalette_ApplyTintedGrayscale();
-            break;
-        case 4:
-            if (entity->spawnParam1 != 0)
-                Music_StartOverride(entity->spawnParam1);
-            break;
+    case 0:
+        BgParticle_SpawnAll(entity);
+        RoomEffect_SpawnParallaxSprites(entity);
+        break;
+    case 1:
+        entity->ext.roomEffect.paletteAnim = 0;
+        break;
+    case 2:
+        BgParticle_SpawnAll(entity);
+        break;
+    case 3:
+        gEwramData->gameState.conveyorSpeed = 0;
+        gEwramData->gameState.stateFlags |= STATE_ROOM_EFFECT;
+        BgPalette_ApplyTintedGrayscale();
+        break;
+    case 4:
+        if (entity->spawnParam1 != 0)
+            Music_StartOverride(entity->spawnParam1);
+        break;
     }
 }
 
@@ -1432,13 +1441,13 @@ void RoomEffectUpdate(struct EwramData_EntityData *entity)
 {
     switch (entity->spawnParam0)
     {
-        case 1:
-            BgPaletteAnim_Step(entity);
-            break;
-        case 0:
-        case 2:
-            gDisplayRegisters.bldCnt = 0xE40;
-            break;
+    case 1:
+        BgPaletteAnim_Step(entity);
+        break;
+    case 0:
+    case 2:
+        gDisplayRegisters.bldCnt = 0xE40;
+        break;
     }
 }
 

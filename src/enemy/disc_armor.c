@@ -28,7 +28,6 @@
 #include "constants/songs.h"
 #include "constants/entity_states.h"
 
-
 void DiscArmorRing_Draw(struct EwramData_EntityData *);
 void DiscArmorDisc_DamagePlayerOnContact(struct EwramData_EntityData *entity);
 void DiscArmor_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
@@ -174,14 +173,14 @@ static inline s32 PixelDelta(s16 pos, s32 centre)
  * Returns that distance, or 0 without a disc.
  */
 s32 DiscArmorRing_Aim(struct EwramData_EntityData *disc, struct EwramData_EntityData *entity,
-                 struct EwramData_EntityData *owner)
+    struct EwramData_EntityData *owner)
 {
     s32 dx, dy, distance;
 
     if (disc != NULL)
     {
         disc->ext.discArmorRing.angle = ArcTan2(PixelDelta(entity->posX.part16.integer, owner->ext.discArmorHand.x),
-                                           entity->posY.part16.integer - INT_TOWARD_ZERO(owner->ext.discArmorHand.y));
+            entity->posY.part16.integer - INT_TOWARD_ZERO(owner->ext.discArmorHand.y));
         dx = (entity->posX.whole - owner->ext.discArmorHand.x) >> 16;
         dx *= dx;
         dy = (entity->posY.whole - owner->ext.discArmorHand.y) >> 16;
@@ -299,7 +298,6 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
         entity->ext.discArmorDisc.ring = ring;
         entity->ext.discArmorDisc.orbitAngle = ANGLE_180;
         {
-
             entity->ext.discArmorDisc.turn = 0x80;
             if (entity->flipX)
             {
@@ -561,7 +559,10 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
     ObjAffine_Set(entity->ext.discArmorDisc.angle, 0x10000, 0x10000, 0, 0, entity->affineIndex);
 }
 
-static inline s32 WalkSpeed(s32 frame, s32 base) { return (frame << 13) + base; }
+static inline s32 WalkSpeed(s32 frame, s32 base)
+{
+    return (frame << 13) + base;
+}
 void DiscArmor_UpdateWalk(struct EwramData_EntityData *entity)
 {
     u8 frame;
@@ -684,14 +685,14 @@ s32 DiscArmor_UpdateDeath(struct EwramData_EntityData *entity)
     u8 state = entity->subState;
     switch (state)
     {
-    case 0:
+    case STEP_START:
         Anim_StartIndexed(entity, 8, 0, 0);
-        entity->subState = 1;
+        entity->subState = STEP_RUN;
         entity->velY.whole = -Q16(40);
         entity->velX.whole = state;
         PlaySong(0x6F);
         break;
-    case 1:
+    case STEP_RUN:
     {
         u32 timer;
         s32 y, phase, x;
@@ -757,14 +758,20 @@ void EnemyDiscArmorUpdate(struct EwramData_EntityData *entity)
     struct HitResult result;
     s32 y = entity->ext.discArmorHand.offsetY;
     s32 x = (s16)entity->ext.discArmorHand.offsetX;
-    if (entity->flipX) x = (u16)-x;
+    if (entity->flipX)
+        x = (u16)-x;
     entity->ext.discArmorHand.x = entity->posX.whole + (x << 16);
     entity->ext.discArmorHand.y = entity->posY.whole + (y << 16);
-    if (Enemy_PreUpdate(entity)) return;
+    if (Enemy_PreUpdate(entity))
+        return;
     switch (entity->state)
     {
-    case DISC_ARMOR_STATE_WALK: DiscArmor_UpdateWalk(entity); break;
-    case DISC_ARMOR_STATE_THROW: DiscArmor_UpdateThrow(entity); break;
+    case DISC_ARMOR_STATE_WALK:
+        DiscArmor_UpdateWalk(entity);
+        break;
+    case DISC_ARMOR_STATE_THROW:
+        DiscArmor_UpdateThrow(entity);
+        break;
     case DISC_ARMOR_STATE_DEATH:
         if (DiscArmor_UpdateDeath(entity))
         {
@@ -772,9 +779,12 @@ void EnemyDiscArmorUpdate(struct EwramData_EntityData *entity)
             return;
         }
         break;
-    case DISC_ARMOR_STATE_ANIM_ONLY: Anim_Update(entity); return;
+    case DISC_ARMOR_STATE_ANIM_ONLY:
+        Anim_Update(entity);
+        return;
     }
-    if (entity->state != DISC_ARMOR_STATE_DEATH) Hit_CheckWithPlayer(&result, entity);
+    if (entity->state != DISC_ARMOR_STATE_DEATH)
+        Hit_CheckWithPlayer(&result, entity);
     Entity_AnimateWithBoxes(entity);
 }
 

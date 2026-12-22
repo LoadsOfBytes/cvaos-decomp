@@ -19,4 +19,3 @@ const struct EventSceneJuliusKeepsPromiseDebrisDefinition sEventSceneJuliusKeeps
     { .frame = 6, .vx = -16, .vy = 16, .initialTimer = 32 },
     { .frame = 7, .vx = 16, .vy = 16, .initialTimer = 32 },
 };
-

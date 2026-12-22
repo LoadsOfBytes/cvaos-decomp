@@ -145,72 +145,71 @@ void FloorSwitchGate_UpdateState(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-        case FLOOR_SWITCH_WAIT:
-            if (gEwramData->playerState.standingPlatform == entity)
-            {
-                if ((s32)++entity->ext.floorSwitchGate.standFrames > 7)
-                {
-                    entity->subState++;
-                    entity->velY.whole = 0;
-                    entity->timer = 0;
-                    gEwramData->gameState.gameFlagsTail[FLAG(entity) >> 5] |= 1 << (FLAG(entity) & 0x1F);
-                    PlaySong(0x133);
-                }
-            }
-            else
-            {
-                entity->ext.floorSwitchGate.standFrames = 0;
-            }
-            break;
-        case FLOOR_SWITCH_SINK:
-            EntityMoveY(entity);
-            entity->velY.whole = Q16(1);
-            if (entity->timer++ > 4)
-            {
-                entity->subState++;
-                entity->ext.floorSwitchGate.pressed = 0;
-            }
-            break;
-        case FLOOR_SWITCH_GATE_CLOSED:
-            if (gEwramData->gameState.gameFlagsTail[FLAG(entity) >> 5] & (1 << (FLAG(entity) & 0x1F)))
-            {
-                entity->subState++;
-                entity->velY.whole = Q16(0.5);
-                entity->timer = 0;
-                PlaySong(SE_DOOR);
-            }
-            break;
-        case FLOOR_SWITCH_GATE_OPENING:
+    case FLOOR_SWITCH_WAIT:
+        if (gEwramData->playerState.standingPlatform == entity)
         {
-
-            EntityMoveY(entity);
-            gIwramData.dispCnt |= 0x8000;
-            entity->ext.floorSwitchGate.pressed = 1;
-            if (!(entity->timer & 7))
+            if ((s32)++entity->ext.floorSwitchGate.standFrames > 7)
             {
-                s32 vx = (RandomNumberGenerator() & 0x7FFF) - 0x4000;
-                s32 vy = -0x8000 - (RandomNumberGenerator() & 0x7FFF);
-
-                Effect_SpawnParticleWithDamping(entity->ext.floorSwitchGate.homeX.whole, entity->ext.floorSwitchGate.homeY.whole, vx, vy,
-                             entity->spriteLayer - 1, 0, 0x20, 0xF, 6);
-            }
-            if (entity->timer++ > 0x5F)
-            {
-                s32 x;
-                s32 y;
-
                 entity->subState++;
-                x = entity->ext.floorSwitchGate.homeX.part16.integer + (s16)bg->xPos.part16.integer;
-                y = entity->ext.floorSwitchGate.homeY.part16.integer + (s16)bg->yPos.part16.integer;
-                Collision_ClearBlock(x, y - 8);
-                Collision_ClearBlock(x, y - 0x18);
-                Collision_ClearBlock(x, y - 0x28);
+                entity->velY.whole = 0;
+                entity->timer = 0;
+                gEwramData->gameState.gameFlagsTail[FLAG(entity) >> 5] |= 1 << (FLAG(entity) & 0x1F);
+                PlaySong(0x133);
             }
-            break;
         }
-        case FLOOR_SWITCH_GATE_OPEN:
-            gIwramData.dispCnt &= 0x7FFF;
-            break;
+        else
+        {
+            entity->ext.floorSwitchGate.standFrames = 0;
+        }
+        break;
+    case FLOOR_SWITCH_SINK:
+        EntityMoveY(entity);
+        entity->velY.whole = Q16(1);
+        if (entity->timer++ > 4)
+        {
+            entity->subState++;
+            entity->ext.floorSwitchGate.pressed = 0;
+        }
+        break;
+    case FLOOR_SWITCH_GATE_CLOSED:
+        if (gEwramData->gameState.gameFlagsTail[FLAG(entity) >> 5] & (1 << (FLAG(entity) & 0x1F)))
+        {
+            entity->subState++;
+            entity->velY.whole = Q16(0.5);
+            entity->timer = 0;
+            PlaySong(SE_DOOR);
+        }
+        break;
+    case FLOOR_SWITCH_GATE_OPENING:
+    {
+        EntityMoveY(entity);
+        gIwramData.dispCnt |= 0x8000;
+        entity->ext.floorSwitchGate.pressed = 1;
+        if (!(entity->timer & 7))
+        {
+            s32 vx = (RandomNumberGenerator() & 0x7FFF) - 0x4000;
+            s32 vy = -0x8000 - (RandomNumberGenerator() & 0x7FFF);
+
+            Effect_SpawnParticleWithDamping(entity->ext.floorSwitchGate.homeX.whole, entity->ext.floorSwitchGate.homeY.whole, vx, vy,
+                entity->spriteLayer - 1, 0, 0x20, 0xF, 6);
+        }
+        if (entity->timer++ > 0x5F)
+        {
+            s32 x;
+            s32 y;
+
+            entity->subState++;
+            x = entity->ext.floorSwitchGate.homeX.part16.integer + (s16)bg->xPos.part16.integer;
+            y = entity->ext.floorSwitchGate.homeY.part16.integer + (s16)bg->yPos.part16.integer;
+            Collision_ClearBlock(x, y - 8);
+            Collision_ClearBlock(x, y - 0x18);
+            Collision_ClearBlock(x, y - 0x28);
+        }
+        break;
+    }
+    case FLOOR_SWITCH_GATE_OPEN:
+        gIwramData.dispCnt &= 0x7FFF;
+        break;
     }
 }
 
@@ -344,7 +343,10 @@ void RotatingPlatformCreate(struct EwramData_EntityData *entity)
 
 /* RotatingPlatform_FloorCorrection: landing depth of a point on top of a round
  * object. */
-static inline s32 ToPixels(s32 x) { return Q16_TO_INT(x); }
+static inline s32 ToPixels(s32 x)
+{
+    return Q16_TO_INT(x);
+}
 
 /**
  * @brief Floor correction slot of the object 0x36 solid table: return the
@@ -404,8 +406,7 @@ s16 RotatingPlatform_FloorCorrection(struct EwramData_EntityData *entity, u16 tx
         dist = r * r;
         t *= t;
         d = dy - (u16)Sqrt(dist - t);
-    }
-    while (0);
+    } while (0);
     if (d >= 0)
         return 0;
     return d;
@@ -670,6 +671,12 @@ void SwingDoor_SpawnChild(struct EwramData_EntityData *owner)
     }
 }
 
+/* Steps of SwingDoorChild_Update. */
+enum {
+    SWITCH_DOORS_SWING_CLOSE = 0,
+    SWITCH_DOORS_SWING_OPEN = 1,
+};
+
 /**
  * @brief 5AD9C | Copy subState from the parent (owner); move angle toward
  * 0 (subState 0) or -0x2000 (subState 1) by 0xAA per frame and use it as the
@@ -680,22 +687,22 @@ void SwingDoorChild_Update(struct EwramData_EntityData *entity)
     entity->subState = ENTITY_OWNER(entity)->subState;
     switch (entity->subState)
     {
-        case 0:
-            if (entity->ext.swingDoorChild.angle < 0)
-            {
-                entity->ext.swingDoorChild.angle += 0xAA;
-                if (entity->ext.swingDoorChild.angle > 0)
-                    entity->ext.swingDoorChild.angle = 0;
-            }
-            break;
-        case 1:
-            if (entity->ext.swingDoorChild.angle > -ANGLE_45)
-            {
-                entity->ext.swingDoorChild.angle -= 0xAA;
-                if (entity->ext.swingDoorChild.angle < -ANGLE_45)
-                    entity->ext.swingDoorChild.angle = -ANGLE_45;
-            }
-            break;
+    case SWITCH_DOORS_SWING_CLOSE:
+        if (entity->ext.swingDoorChild.angle < 0)
+        {
+            entity->ext.swingDoorChild.angle += 0xAA;
+            if (entity->ext.swingDoorChild.angle > 0)
+                entity->ext.swingDoorChild.angle = 0;
+        }
+        break;
+    case SWITCH_DOORS_SWING_OPEN:
+        if (entity->ext.swingDoorChild.angle > -ANGLE_45)
+        {
+            entity->ext.swingDoorChild.angle -= 0xAA;
+            if (entity->ext.swingDoorChild.angle < -ANGLE_45)
+                entity->ext.swingDoorChild.angle = -ANGLE_45;
+        }
+        break;
     }
     ObjAffine_Set(entity->ext.swingDoorChild.angle, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
 }

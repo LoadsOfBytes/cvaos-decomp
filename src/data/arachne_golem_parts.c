@@ -77,4 +77,3 @@ const u8 sGolemPunchHoldTimes[4] = {
 const u8 sGolemDelay[4] = {
     40, 20, 40, 40,
 };
-

@@ -68,7 +68,8 @@ void KickerSkeleton_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     if (effect.reaction == 3)
     {
         speed = 0x58000;
-        if (entity->velX.whole < 0) speed = -speed;
+        if (entity->velX.whole < 0)
+            speed = -speed;
         Player_SetKnockbackVelocity(speed, -0x18000);
     }
 }
@@ -98,7 +99,8 @@ void KickerSkeleton_UpdateKick(struct EwramData_EntityData *entity)
         entity->subState = KICKER_SKELETON_KICK_LEAP;
         break;
     case KICKER_SKELETON_KICK_LEAP:
-        if (!(entity->animFlags & ANIM_FLAG_FINISHED)) break;
+        if (!(entity->animFlags & ANIM_FLAG_FINISHED))
+            break;
         Anim_StartIndexed(entity, 4, 0, 0);
         entity->ext.kickerSkeleton.speed = 0x8000;
         entity->velY.whole = -Q16(3);
@@ -107,7 +109,8 @@ void KickerSkeleton_UpdateKick(struct EwramData_EntityData *entity)
         break;
     case KICKER_SKELETON_KICK_RISE:
         flags = Entity_Walk(entity, entity->ext.kickerSkeleton.speed, sKickerSkeletonWalkProfile, 0);
-        if (flags & 4) entity->subState = KICKER_SKELETON_KICK_LAND;
+        if (flags & 4)
+            entity->subState = KICKER_SKELETON_KICK_LAND;
         else if (entity->velY.whole >= -Q16(1.5))
         {
             Entity_FaceTarget(entity);
@@ -118,7 +121,8 @@ void KickerSkeleton_UpdateKick(struct EwramData_EntityData *entity)
     case KICKER_SKELETON_KICK_WIND_UP:
         Entity_Walk(entity, entity->ext.kickerSkeleton.speed, sKickerSkeletonWalkProfile, 0);
         /* The ROM tests the frame and its adjacent byte as one halfword. */
-        if (entity->animStep != 5 || entity->animTimer != 0) break;
+        if (entity->animStep != 5 || entity->animTimer != 0)
+            break;
         Anim_StartIndexed(entity, 5, 0, 0);
         Afterimage_Create(entity, 0x30, 0xC, 0x11);
         Afterimage_Create(entity, 0x30, 6, 0x10);
@@ -154,19 +158,25 @@ void KickerSkeleton_UpdateKick(struct EwramData_EntityData *entity)
             entity->subState = 0;
             break;
         }
-        if (!(flags & 8)) break;
-        if (flags & 3) entity->ext.kickerSkeleton.speed = 0;
-        if (entity->ext.kickerSkeleton.speed <= 0xBFFF) break;
+        if (!(flags & 8))
+            break;
+        if (flags & 3)
+            entity->ext.kickerSkeleton.speed = 0;
+        if (entity->ext.kickerSkeleton.speed <= 0xBFFF)
+            break;
         timer = entity->timer + 1;
         entity->timer = timer;
-        if (timer & 3) break;
+        if (timer & 3)
+            break;
         x = entity->posX.whole + (RandomSigned(0x10) << 16);
         y = entity->posY.whole + (RandomSigned(4) << 16) + 0xC0000;
         particle = Effect_SpawnShared(x, y, (RandomNumberGenerator() & 1) + 4, 6);
-        if (particle == NULL) break;
+        if (particle == NULL)
+            break;
         particle->drawSkip = 1;
         particle->velX.whole = Q16(0.5);
-        if (entity->flipX) particle->velX.whole = -particle->velX.whole;
+        if (entity->flipX)
+            particle->velX.whole = -particle->velX.whole;
         particle->accelY.whole = -(RandomNumberGenerator() & 0x3FF);
         break;
     case KICKER_SKELETON_KICK_LAND:
@@ -196,7 +206,8 @@ s32 KickerSkeleton_UpdateDeath(struct EwramData_EntityData *entity)
     for (frame = 0x1A; frame <= 0x20; frame++)
     {
         fragment = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Effect_UpdateSpriteDebris);
-        if (fragment == NULL) continue;
+        if (fragment == NULL)
+            continue;
         fragment->posX.whole = entity->posX.whole;
         fragment->posY.whole = entity->posY.whole;
         fragment->velX.whole = entity->ext.kickerSkeleton.hitSide * (((RandomNumberGenerator() & 7) << 14) + 0x8000);
@@ -240,7 +251,8 @@ void EnemyKickerSkeletonCreate(struct EwramData_EntityData *entity)
 
 void EnemyKickerSkeletonUpdate(struct EwramData_EntityData *entity)
 {
-    if (Enemy_PreUpdate(entity)) return;
+    if (Enemy_PreUpdate(entity))
+        return;
     switch (entity->state)
     {
     case KICKER_SKELETON_STATE_IDLE:
@@ -256,7 +268,9 @@ void EnemyKickerSkeletonUpdate(struct EwramData_EntityData *entity)
             }
         }
         break;
-    case KICKER_SKELETON_STATE_KICK: KickerSkeleton_UpdateKick(entity); break;
+    case KICKER_SKELETON_STATE_KICK:
+        KickerSkeleton_UpdateKick(entity);
+        break;
     case KICKER_SKELETON_STATE_DEATH:
         if (KickerSkeleton_UpdateDeath(entity))
         {
@@ -269,7 +283,8 @@ void EnemyKickerSkeletonUpdate(struct EwramData_EntityData *entity)
         return;
     }
     Enemy_CheckHitPlayer(entity);
-    if (entity->state != KICKER_SKELETON_STATE_DEATH) Entity_AnimateWithBoxes(entity);
+    if (entity->state != KICKER_SKELETON_STATE_DEATH)
+        Entity_AnimateWithBoxes(entity);
 }
 
 /**

@@ -64,9 +64,11 @@ void Nightmare_UpdateRun(struct EwramData_EntityData *entity)
         entity->subState = NIGHTMARE_RUN_ACCELERATE;
         /* fall through */
     case NIGHTMARE_RUN_ACCELERATE:
-        if ((u8)((u32)entity->timer % 25) == 0 && Entity_IsInRect(entity, -64, -64, 368, 288)) PlaySong(0x7D);
+        if ((u8)((u32)entity->timer % 25) == 0 && Entity_IsInRect(entity, -64, -64, 368, 288))
+            PlaySong(0x7D);
         entity->timer++;
-        if (entity->ext.nightmare.runSpeed <= 0x27FFF) entity->ext.nightmare.runSpeed += 0x4000;
+        if (entity->ext.nightmare.runSpeed <= 0x27FFF)
+            entity->ext.nightmare.runSpeed += 0x4000;
         if (++entity->ext.nightmare.runTimer > 0x50)
         {
             Anim_StartIndexed(entity, (u16)(entity->spawnParam0 + 2), 0, 0);
@@ -81,7 +83,8 @@ void Nightmare_UpdateRun(struct EwramData_EntityData *entity)
         }
         break;
     case NIGHTMARE_RUN_BRAKE:
-        if (entity->ext.nightmare.runSpeed > 0) entity->ext.nightmare.runSpeed -= 0x1000;
+        if (entity->ext.nightmare.runSpeed > 0)
+            entity->ext.nightmare.runSpeed -= 0x1000;
         timer = entity->timer;
         timer++;
         entity->timer = timer;
@@ -94,7 +97,8 @@ void Nightmare_UpdateRun(struct EwramData_EntityData *entity)
             {
                 effect->drawSkip = 1;
                 effect->velX.whole = Q16(0.5);
-                if (entity->flipX) effect->velX.whole = -effect->velX.whole;
+                if (entity->flipX)
+                    effect->velX.whole = -effect->velX.whole;
             }
         }
         if (entity->animFlags & ANIM_FLAG_FINISHED)
@@ -139,7 +143,8 @@ s32 Nightmare_UpdateDeath(struct EwramData_EntityData *entity)
         Anim_StartIndexed(entity, (u16)(entity->spawnParam0 + 2), 0, 0);
         entity->subState = NIGHTMARE_DEATH_FLY;
         entity->velX.whole = -Q16(2.5);
-        if (entity->flipX) entity->velX.whole = -entity->velX.whole;
+        if (entity->flipX)
+            entity->velX.whole = -entity->velX.whole;
         entity->velY.whole = -Q16(2.5);
         entity->accelY.whole = Q16(0.125);
         entity->timer = 0;
@@ -147,13 +152,16 @@ s32 Nightmare_UpdateDeath(struct EwramData_EntityData *entity)
     case NIGHTMARE_DEATH_FLY:
         if (entity->timer <= 0x27)
         {
-            if (Entity_GetVisibilityPattern(0x28 - entity->timer)) entity->palette = 5;
-            else entity->palette = entity->basePalette;
+            if (Entity_GetVisibilityPattern(0x28 - entity->timer))
+                entity->palette = 5;
+            else
+                entity->palette = entity->basePalette;
         }
         timer = entity->timer;
         timer++;
         entity->timer = timer;
-        if (!(timer & 7)) PlaySong(SE_ENEMY_DEATH);
+        if (!(timer & 7))
+            PlaySong(SE_ENEMY_DEATH);
         if (!(entity->timer & 3))
         {
             s32 offsetX = RandomSigned(0x10) << 16;
@@ -167,7 +175,8 @@ s32 Nightmare_UpdateDeath(struct EwramData_EntityData *entity)
             Effect_SpawnShared(x, y, 1, 7);
         }
         EntityAccelerateAndMove(entity, 0x80000);
-        if (!Entity_IsInActiveArea(entity) || ((entity->animFlags & ANIM_FLAG_FINISHED) && entity->timer <= 0x80)) return 1;
+        if (!Entity_IsInActiveArea(entity) || ((entity->animFlags & ANIM_FLAG_FINISHED) && entity->timer <= 0x80))
+            return 1;
         break;
     }
     return 0;
@@ -223,7 +232,8 @@ void EnemyNightmareUpdate(struct EwramData_EntityData *entity)
     Entity_HideAboveY(entity, -0x20);
     if (!(entity->enemyFlags & ENEMY_FLAG_DEFEATED))
     {
-        if (!Entity_IsInRect(entity, -256, -96, 752, 352)) return;
+        if (!Entity_IsInRect(entity, -256, -96, 752, 352))
+            return;
         Player_TrackEntity(entity);
         if (entity->spawnParam0 == 0)
         {
@@ -232,19 +242,24 @@ void EnemyNightmareUpdate(struct EwramData_EntityData *entity)
     }
     if (Enemy_IsStunned(entity))
     {
-        if (entity->state == NIGHTMARE_STATE_DEATH) return;
+        if (entity->state == NIGHTMARE_STATE_DEATH)
+            return;
         Hit_CheckWithPlayer(&result, entity);
-        if (entity->spawnParam0 == 0) Player_QueueEntity(entity, 0);
+        if (entity->spawnParam0 == 0)
+            Player_QueueEntity(entity, 0);
         return;
     }
-    if (entity->spawnParam0 == 0 && entity->state == NIGHTMARE_STATE_RUN) Player_QueueEntity(entity, enabled);
+    if (entity->spawnParam0 == 0 && entity->state == NIGHTMARE_STATE_RUN)
+        Player_QueueEntity(entity, enabled);
     switch (entity->state)
     {
     case NIGHTMARE_STATE_START:
         effect = Afterimage_Create(entity, 0, 0xC, 1);
-        if (effect != NULL) entity->ext.nightmareEffect.index0 = ENTITY_INDEX(effect);
+        if (effect != NULL)
+            entity->ext.nightmareEffect.index0 = ENTITY_INDEX(effect);
         effect = Afterimage_Create(entity, 0, 6, 0);
-        if (effect != NULL) entity->ext.nightmareEffect.index1 = ENTITY_INDEX(effect);
+        if (effect != NULL)
+            entity->ext.nightmareEffect.index1 = ENTITY_INDEX(effect);
         entity->state = NIGHTMARE_STATE_RUN;
         entity->stage = 0;
         entity->subState = 0;
@@ -263,7 +278,8 @@ void EnemyNightmareUpdate(struct EwramData_EntityData *entity)
         Anim_Update(entity);
         return;
     }
-    if (entity->state != NIGHTMARE_STATE_DEATH) Hit_CheckWithPlayer(&result, entity);
+    if (entity->state != NIGHTMARE_STATE_DEATH)
+        Hit_CheckWithPlayer(&result, entity);
     Anim_Update(entity);
 }
 

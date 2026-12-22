@@ -18,4 +18,3 @@ const s16 sWaiterSkeletonWalkProfile[] = {
     1, -30, -1, 8, -15,
     0, /* alignment padding, not read */
 };
-

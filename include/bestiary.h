@@ -7,8 +7,6 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 
-
-
 extern s32 BestiaryMenu_MoveCursor(struct EwramData_EntityData *page, s32 input);
 extern void BestiaryMenu_ReleaseResources(void);
 extern void BestiaryMenu_DrawList(struct EwramData_EntityData *page);

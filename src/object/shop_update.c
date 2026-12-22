@@ -63,19 +63,19 @@ void Shop_SetupBackgrounds(void)
     BgPalette_Load(sShopBgPalette);
     switch (gEwramData->gameState.language)
     {
-        case 2:
-            Gfx_CopyResource(sShopBgGfxLanguage2, (void *)VRAM_BASE, 0);
-            localizedGfx = sLocalizedWindowGfxLanguage2;
-            break;
-        case 3:
-            Gfx_CopyResource(sShopBgGfxLanguage3, (void *)VRAM_BASE, 0);
-            Gfx_CopyResource(sShopBgGfxLanguage3Extra, (void *)(VRAM_BASE + 0x2000), 0);
-            localizedGfx = sLocalizedWindowGfxLanguage3;
-            break;
-        default:
-            Gfx_CopyResource(sShopBgGfx, (void *)VRAM_BASE, 0);
-            localizedGfx = sLocalizedWindowGfx;
-            break;
+    case 2:
+        Gfx_CopyResource(sShopBgGfxLanguage2, (void *)VRAM_BASE, 0);
+        localizedGfx = sLocalizedWindowGfxLanguage2;
+        break;
+    case 3:
+        Gfx_CopyResource(sShopBgGfxLanguage3, (void *)VRAM_BASE, 0);
+        Gfx_CopyResource(sShopBgGfxLanguage3Extra, (void *)(VRAM_BASE + 0x2000), 0);
+        localizedGfx = sLocalizedWindowGfxLanguage3;
+        break;
+    default:
+        Gfx_CopyResource(sShopBgGfx, (void *)VRAM_BASE, 0);
+        localizedGfx = sLocalizedWindowGfx;
+        break;
     }
     Gfx_CopyResource(localizedGfx, (void *)(VRAM_BASE + 0xA000), 0);
     Text_SetTileBuffer((void *)(VRAM_BASE + 0x4000));
@@ -102,9 +102,22 @@ void Shop_Open(void)
     gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 3;
     gDisplayRegisters.bldCnt = 0xFF;
     gEwramData->paused = 1;
-    gameState->subMode = 9;
+    gameState->subMode = SUB_MODE_SHOP;
     gameState->subModeStep = 0;
 }
+
+/* Steps of Shop_Update. */
+enum {
+    SHOP_STEP_OPEN = 0,
+    SHOP_STEP_FADE_IN = 1,
+    SHOP_STEP_SELECT_CATEGORY = 2,
+    SHOP_STEP_CLOSE = 3,
+    SHOP_STEP_FADE_BACK = 4,
+    SHOP_STEP_OPEN_LIST = 10,
+    SHOP_STEP_LIST_FADE_IN = 11,
+    SHOP_STEP_LIST = 12,
+    SHOP_STEP_CLOSE_LIST = 13,
+};
 
 /**
  * @brief In-game sub-mode 9: shop entry, category selection (buy/sell), the
@@ -116,10 +129,12 @@ s32 Shop_Update(struct GameState *context)
     s32 repeated = gEwramData->inputData.repeatedInput;
     s32 pressed = gEwramData->inputData.newInput;
     s32 result = 0;
-    switch (context->subModeStep) {
-    case 0:
+    switch (context->subModeStep)
+    {
+    case SHOP_STEP_OPEN:
         Entity_UpdateAll();
-        if (++gDisplayRegisters.bldY == 16) {
+        if (++gDisplayRegisters.bldY == 16)
+        {
             s32 i;
             void *bg;
             ItemIconCache_Save();
@@ -136,31 +151,44 @@ s32 Shop_Update(struct GameState *context)
             for (i = 0; i < 4; i++)
                 HudMap_WriteTiles(2, i + 16, 0xF060 + i * 32, 29);
             Text12_PrintTwoLineEntryAt(menu->subState + 948, 2);
-            switch (gEwramData->gameState.language) {
-            case 2: bg = (void *)sShopBgMap3; break;
-            case 3: bg = (void *)sShopBgMap2; break;
-            default: bg = (void *)sShopBgMap; break;
+            switch (gEwramData->gameState.language)
+            {
+            case 2:
+                bg = (void *)sShopBgMap3;
+                break;
+            case 3:
+                bg = (void *)sShopBgMap2;
+                break;
+            default:
+                bg = (void *)sShopBgMap;
+                break;
             }
             BgMap_Setup(1, bg, 0, 0);
             context->subModeStep++;
             PlaySong(48);
         }
         break;
-    case 1:
+    case SHOP_STEP_FADE_IN:
         if (--gDisplayRegisters.bldY == 0)
             context->subModeStep++;
         break;
-    case 2:
-        if (pressed & 3) {
-            if ((pressed & 2) || menu->subState == 2) {
+    case SHOP_STEP_SELECT_CATEGORY:
+        if (pressed & 3)
+        {
+            if ((pressed & 2) || menu->subState == 2)
+            {
                 PlaySong(SE_MENU_BACK);
                 context->subModeStep++;
-            } else {
+            }
+            else
+            {
                 menu->ext.menuPage.cursor = 0;
                 PlaySong(SE_MENU_CONFIRM);
-                context->subModeStep = 10;
+                context->subModeStep = SHOP_STEP_OPEN_LIST;
             }
-        } else if (repeated & 0xC0) {
+        }
+        else if (repeated & 0xC0)
+        {
             s32 choice = menu->subState;
             s32 direction = repeated & 0x40;
             s32 next = choice + 1;
@@ -172,16 +200,24 @@ s32 Shop_Update(struct GameState *context)
             PlaySong(SE_MENU_CURSOR);
         }
         break;
-    case 3:
-        if (++gDisplayRegisters.bldY == 16) {
+    case SHOP_STEP_CLOSE:
+        if (++gDisplayRegisters.bldY == 16)
+        {
             u8 *gfx;
             struct RoomDefinition *room;
             EntityDelete(menu);
             MenuItemIcon_Delete();
-            switch (gEwramData->gameState.language) {
-            case 2: gfx = (void *)sMenuCursorGfxLanguage2; break;
-            case 3: gfx = (void *)sMenuCursorGfxLanguage3; break;
-            default: gfx = (void *)sMenuCursorGfx; break;
+            switch (gEwramData->gameState.language)
+            {
+            case 2:
+                gfx = (void *)sMenuCursorGfxLanguage2;
+                break;
+            case 3:
+                gfx = (void *)sMenuCursorGfxLanguage3;
+                break;
+            default:
+                gfx = (void *)sMenuCursorGfx;
+                break;
             }
             ObjGfx_Unload(ObjGfx_Find(gfx));
             ItemIconCache_Restore();
@@ -196,10 +232,11 @@ s32 Shop_Update(struct GameState *context)
             context->subModeStep++;
         }
         break;
-    case 4:
+    case SHOP_STEP_FADE_BACK:
         Entity_UpdateAll();
         Display_RestoreState();
-        if (--gDisplayRegisters.bldY == 0) {
+        if (--gDisplayRegisters.bldY == 0)
+        {
             struct EwramData *updated;
 
             gDisplayRegisters.bldCnt |= 0x3F00;
@@ -210,13 +247,21 @@ s32 Shop_Update(struct GameState *context)
             result = 1;
         }
         break;
-    case 10:
-        if (++gDisplayRegisters.bldY == 16) {
+    case SHOP_STEP_OPEN_LIST:
+        if (++gDisplayRegisters.bldY == 16)
+        {
             menu->state = menu->subState + 1;
-            switch (gEwramData->gameState.language) {
-            case 2: BgMap_Setup(1, sShopBgMaps[menu->subState + 2], 0, 0); break;
-            case 3: BgMap_Setup(1, sShopBgMaps[menu->subState + 4], 0, 0); break;
-            default: BgMap_Setup(1, sShopBgMaps[menu->subState], 0, 0); break;
+            switch (gEwramData->gameState.language)
+            {
+            case 2:
+                BgMap_Setup(1, sShopBgMaps[menu->subState + 2], 0, 0);
+                break;
+            case 3:
+                BgMap_Setup(1, sShopBgMaps[menu->subState + 4], 0, 0);
+                break;
+            default:
+                BgMap_Setup(1, sShopBgMaps[menu->subState], 0, 0);
+                break;
             }
             gDisplayRegisters.bgOfs[0].hOfs = 0;
             menu->subState = 0;
@@ -224,18 +269,19 @@ s32 Shop_Update(struct GameState *context)
             context->subModeStep++;
         }
         break;
-    case 11:
+    case SHOP_STEP_LIST_FADE_IN:
         if (gDisplayRegisters.bldY == 16)
             Shop_OpenList(context, menu);
         if (--gDisplayRegisters.bldY == 0)
             context->subModeStep++;
         break;
-    case 12:
+    case SHOP_STEP_LIST:
         if (Shop_UpdateList(context, menu))
             context->subModeStep++;
         break;
-    case 13:
-        if (++gDisplayRegisters.bldY == 16) {
+    case SHOP_STEP_CLOSE_LIST:
+        if (++gDisplayRegisters.bldY == 16)
+        {
             s32 i;
             void *bg;
             menu->subState = menu->state - 1;
@@ -246,17 +292,24 @@ s32 Shop_Update(struct GameState *context)
             for (i = 0; i < 4; i++)
                 HudMap_WriteTiles(2, i + 16, 0xF060 + i * 32, 29);
             Text12_PrintTwoLineEntryAt(menu->subState + 948, 2);
-            switch (gEwramData->gameState.language) {
-            case 2: bg = (void *)sShopBgMap3; break;
-            case 3: bg = (void *)sShopBgMap2; break;
-            default: bg = (void *)sShopBgMap; break;
+            switch (gEwramData->gameState.language)
+            {
+            case 2:
+                bg = (void *)sShopBgMap3;
+                break;
+            case 3:
+                bg = (void *)sShopBgMap2;
+                break;
+            default:
+                bg = (void *)sShopBgMap;
+                break;
             }
             BgMap_Setup(1, bg, 0, 0);
-            context->subModeStep = 1;
+            context->subModeStep = SHOP_STEP_FADE_IN;
         }
         break;
     }
-    if (context->subModeStep != 0)
+    if (context->subModeStep != SHOP_STEP_OPEN)
         Shop_DrawCursors(menu);
     UpdateInGameTimer();
     return result;
@@ -315,9 +368,9 @@ void EventSceneControllerUpdate(struct EwramData_EntityData *entity)
             TextWindow_AdjustOpening(-3);
     }
     else if ((gEwramData->inputData.newInput & 8) && (ewram->gameState.systemFlags & 2)
-             && !(gEwramData->gameState.stateFlags & STATE_ENDING_SEQUENCE))
+        && !(gEwramData->gameState.stateFlags & STATE_ENDING_SEQUENCE))
     {
-        ewram->gameState.textWindowState = 5;
+        ewram->gameState.textWindowState = TEXT_WINDOW_STATE_HIDE;
     }
     playerInputs = sEventSceneUpdateFuncs[entity->spawnParam0](entity);
     if (gEwramData->gameState.stateFlags & STATE_EVENT_RUNNING)

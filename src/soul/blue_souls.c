@@ -32,7 +32,6 @@
 #include "sprite_slot.h"
 #include "math_inline.h"
 
-
 static inline s32 BlueSoul_TryEnd(struct EwramData_EntityData *entity, u8 endState)
 {
     if (entity->state < endState && BlueSoul_CheckEndCondition(entity))
@@ -162,7 +161,8 @@ static inline s8 FindFreeSoulSlot(void)
 {
     s8 i;
     for (i = 0; i <= 7; i++)
-        if (gEwramData->playerState.activeBlueSoulEntities[i] == NULL) return i;
+        if (gEwramData->playerState.activeBlueSoulEntities[i] == NULL)
+            return i;
     return -1;
 }
 /**
@@ -190,7 +190,8 @@ struct EwramData_EntityData *BlueSoul_CreateEntity(struct EwramData_EntityData *
 
 static inline void ReleaseAffineSlot(struct EwramData_EntityData *entity)
 {
-    if (ENTITY_RENDER_FLAGS16(entity) & 0x101F) ObjAffine_Free(entity->affineIndex);
+    if (ENTITY_RENDER_FLAGS16(entity) & 0x101F)
+        ObjAffine_Free(entity->affineIndex);
 }
 /**
  * @brief Release root affine state, clear root slot, delete children one
@@ -419,7 +420,8 @@ void Anim_UpdateWithFrameAttackBox(struct EwramData_EntityData *entity)
             entity->hit.flags &= ~HIT_NO_ATTACK;
             HitBox_SetAttack(entity, box);
         }
-        else entity->hit.flags |= HIT_NO_ATTACK;
+        else
+            entity->hit.flags |= HIT_NO_ATTACK;
     }
 }
 
@@ -430,12 +432,12 @@ static inline void BlueSoul_AttachGraphics(struct EwramData_EntityData *entity, 
     Sprite_Attach(entity, sheet, gEwramData->playerState.blueSoulGfx, 3);
 }
 
-
 static inline void FollowParent(struct EwramData_EntityData *entity, struct EwramData_EntityData *parent, u16 x_, u16 y_)
 {
     s16 x = x_, y = y_;
     entity->flipX = parent->flipX;
-    if (entity->flipX) x = -x;
+    if (entity->flipX)
+        x = -x;
     entity->posX.part16.integer = (s32)x + (s16)parent->posX.part16.integer;
     entity->posY.part16.integer = (s32)y + parent->posY.part16.integer;
 }
@@ -530,7 +532,8 @@ static inline void FollowParent2(struct EwramData_EntityData *entity, struct Ewr
     s16 x = x_;
     s32 y = y_;
     entity->flipX = parent->flipX;
-    if (entity->flipX) x = -x;
+    if (entity->flipX)
+        x = -x;
     entity->posX.part16.integer = (s32)x + (s16)parent->posX.part16.integer;
     entity->posY.part16.integer = (s32)y + parent->posY.part16.integer;
 }
@@ -548,7 +551,7 @@ void SkillCagnazzoUse(struct EwramData_EntityData *entity)
     }
     switch (state = entity->state)
     {
-    case 0:
+    case SKILL_STATE_INIT:
     {
         BlueSoul_AttachGraphics(entity, 0, sSkillCagnazzoGfx, sSkillCagnazzoPalette, sSkillCagnazzoSpriteSheet);
         Anim_StartIndexed(entity, 0, 0, 1);
@@ -563,7 +566,7 @@ void SkillCagnazzoUse(struct EwramData_EntityData *entity)
         Hit_SetTimerOverride(2, 0x14);
         PlaySong(0x1AA);
     }
-    case 1:
+    case SKILL_STATE_ACTIVE:
         FollowParent2(entity, owner, 0x10, -0x20);
     }
     Anim_Update(entity);
@@ -590,26 +593,26 @@ void SkillBonePillarProjectileUpdate(struct EwramData_EntityData *entity)
     entity->roomActive = 1;
     switch (entity->state)
     {
-        case OBJ_STATE_INIT:
-            Sprite_Attach(entity, sSkillBonePillarProjectileSpriteSheet, gEwramData->playerState.blueSoulGfx, 3);
-            Anim_StartIndexed(entity, 0, 0, 0);
-            entity->spriteLayer = 0xD;
-            entity->drawFunc = Sprite_DrawEntity;
-            Hit_Enable(entity, 6, NULL, 0);
-            HitBox_SetAttackRaw(entity, HITBOX(-10, -10, 20, 20));
-            entity->hit.flags |= HIT_NO_DAMAGE;
-            entity->timer = 0x1A;
-            entity->scrollWithBg = 1;
-            entity->state++;
-        case OBJ_STATE_ACTIVE:
-            entity->spriteLayer = (entity->timer >> 2) + 7;
-            EntityAccelerateAndMove(entity, 0x80000);
-            if (--entity->timer == 0)
-            {
-                BlueSoulProjectile_Delete(entity);
-                return;
-            }
-            break;
+    case OBJ_STATE_INIT:
+        Sprite_Attach(entity, sSkillBonePillarProjectileSpriteSheet, gEwramData->playerState.blueSoulGfx, 3);
+        Anim_StartIndexed(entity, 0, 0, 0);
+        entity->spriteLayer = 0xD;
+        entity->drawFunc = Sprite_DrawEntity;
+        Hit_Enable(entity, 6, NULL, 0);
+        HitBox_SetAttackRaw(entity, HITBOX(-10, -10, 20, 20));
+        entity->hit.flags |= HIT_NO_DAMAGE;
+        entity->timer = 0x1A;
+        entity->scrollWithBg = 1;
+        entity->state++;
+    case OBJ_STATE_ACTIVE:
+        entity->spriteLayer = (entity->timer >> 2) + 7;
+        EntityAccelerateAndMove(entity, 0x80000);
+        if (--entity->timer == 0)
+        {
+            BlueSoulProjectile_Delete(entity);
+            return;
+        }
+        break;
     }
     Anim_Update(entity);
 }
@@ -647,8 +650,7 @@ void SkillBonePillarUse(struct EwramData_EntityData *entity)
         EntityDelete(entity);
         return;
     }
-    if ((parent->ext.player.actionFlags & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_HURT
-        | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_ON_GROUND)) != PLAYER_ACTION_ON_GROUND)
+    if ((parent->ext.player.actionFlags & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_HURT | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_ON_GROUND)) != PLAYER_ACTION_ON_GROUND)
     {
         BlueSoul_ReleaseActiveResources(entity);
         EntityDelete(entity);
@@ -814,8 +816,7 @@ void SkillGiantBatUse(struct EwramData_EntityData *entity)
         EntityDelete(entity);
         return;
     }
-    if (PLAYER->ext.player.actionFlags & (PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_HURT | PLAYER_ACTION_RED_SOUL
-        | PLAYER_ACTION_TOUCHING_WATER))
+    if (PLAYER->ext.player.actionFlags & (PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_HURT | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_TOUCHING_WATER))
     {
         BlueSoul_ReleaseActiveResources(entity);
         EntityDelete(entity);
@@ -897,7 +898,8 @@ void SkillDevilManticoreSparksUpdate(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
     entity->roomActive = 1;
-    if (!(entity->timer & 7)) PlaySong(0x90);
+    if (!(entity->timer & 7))
+        PlaySong(0x90);
     if (!(entity->timer & 3))
     {
         struct EwramData_EntityData *spark = BlueSoul_CreateEntity(entity, SkillDevilManticoreSparkUpdate);
@@ -940,7 +942,8 @@ void SkillBlueSoulForm2Update(struct EwramData_EntityData *entity)
         entity->flipX = owner->flipX;
         timer = entity->timer + 1;
         entity->timer = timer;
-        if ((timer & 7) == 0) PlaySong(0x93);
+        if ((timer & 7) == 0)
+            PlaySong(0x93);
         break;
     }
     }
@@ -993,8 +996,7 @@ void Skill_Devil_Manticore_Curly_Use(struct EwramData_EntityData *entity)
         EntityDelete(entity);
         return;
     }
-    if (gEwramData->playerState.player->ext.player.actionFlags & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_HURT
-        | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_LOW_CEILING))
+    if (gEwramData->playerState.player->ext.player.actionFlags & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_HURT | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_LOW_CEILING))
     {
         BlueSoul_ReleaseActiveResources(entity);
         EntityDelete(entity);
@@ -1081,8 +1083,7 @@ void SkillSkyFishUse(struct EwramData_EntityData *entity)
     {
         if (BlueSoul_CheckEndCondition(entity))
             entity->state = SKY_FISH_SKILL_STATE_START_END;
-        if (parent->ext.player.actionFlags & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_HURT
-            | PLAYER_ACTION_RED_SOUL))
+        if (parent->ext.player.actionFlags & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_HURT | PLAYER_ACTION_RED_SOUL))
             entity->state = SKY_FISH_SKILL_STATE_START_END;
     }
     Follow(entity, parent, 0, 0);
@@ -1423,15 +1424,14 @@ void SkillFinalGuardUse(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case 0:
+    case SKILL_STATE_INIT:
         if (parent->state != PLAYER_STATE_NORMAL)
         {
             BlueSoul_ReleaseActiveResources(entity);
             EntityDelete(entity);
             return;
         }
-        if ((parent->ext.player.actionFlags & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_HURT
-            | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_ON_GROUND)) != PLAYER_ACTION_ON_GROUND)
+        if ((parent->ext.player.actionFlags & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_HURT | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_ON_GROUND)) != PLAYER_ACTION_ON_GROUND)
         {
             BlueSoul_ReleaseActiveResources(entity);
             EntityDelete(entity);
@@ -1447,11 +1447,10 @@ void SkillFinalGuardUse(struct EwramData_EntityData *entity)
         parent->ext.player.actionFlags &= ~(PLAYER_ACTION_CROUCHING | PLAYER_ACTION_BACKDASHING);
         PlaySong(0x1A7);
         entity->state++;
-    case 1:
+    case SKILL_STATE_ACTIVE:
         entity->state++;
     default:
-        if ((parent->ext.player.actionFlags & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_HURT
-            | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_ON_GROUND)) != PLAYER_ACTION_ON_GROUND)
+        if ((parent->ext.player.actionFlags & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_HURT | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_ON_GROUND)) != PLAYER_ACTION_ON_GROUND)
         {
             BlueSoul_ReleaseActiveResources(entity);
             EntityDelete(entity);
@@ -1643,7 +1642,6 @@ void SkillPersephoneUse(struct EwramData_EntityData *entity)
     }
 }
 
-
 /* Same as BlueSoul_DeleteEntity: end a blue soul entity. */
 
 static inline void SetVelocity(struct EwramData_EntityData *entity)
@@ -1676,17 +1674,17 @@ void SkillDeathSickleUpdate(struct EwramData_EntityData *entity)
         Anim_StartIndexed(entity, 0, 0, 0);
         entity->spriteLayer = 0xF;
         entity->drawFunc = Sprite_DrawEntity;
-    {
-        s32 r = RandomNumberGenerator();
-        SKILL_DEATH_SICKLE_SPIN_ANGLE(entity) = r;
-        SKILL_DEATH_SICKLE_HEADING(entity) = r;
-        SKILL_DEATH_SICKLE_SPIN_SPEED(entity) = 0xF700;
-        entity->flipX = RandomNumberGenerator() & 1;
-        if (entity->flipX)
-            SKILL_DEATH_SICKLE_SPIN_SPEED(entity) = -SKILL_DEATH_SICKLE_SPIN_SPEED(entity);
-        PlaySong(0x96);
-        entity->state = 1;
-    }
+        {
+            s32 r = RandomNumberGenerator();
+            SKILL_DEATH_SICKLE_SPIN_ANGLE(entity) = r;
+            SKILL_DEATH_SICKLE_HEADING(entity) = r;
+            SKILL_DEATH_SICKLE_SPIN_SPEED(entity) = 0xF700;
+            entity->flipX = RandomNumberGenerator() & 1;
+            if (entity->flipX)
+                SKILL_DEATH_SICKLE_SPIN_SPEED(entity) = -SKILL_DEATH_SICKLE_SPIN_SPEED(entity);
+            PlaySong(0x96);
+            entity->state = DEATH_SICKLE_STATE_GROW;
+        }
     case DEATH_SICKLE_STATE_GROW:
     {
         s32 r;
@@ -1826,7 +1824,6 @@ void SkillCreakingSkullHitBoxUpdate(struct EwramData_EntityData *entity)
     entity->posX.whole = parent->posX.whole + radius * Cos((s16)angle);
     entity->posY.whole = parent->posY.whole + radius * Sin((s16)angle);
 }
-
 
 static inline void FreeMatrix(struct EwramData_EntityData *entity)
 {
@@ -2014,10 +2011,10 @@ void SkillCreakingSkullUse(struct EwramData_EntityData *entity)
         entity->stage = 1;
         break;
     case CREAKING_SKULL_SKILL_STATE_NEXT_POSE:
-        {
-            struct SkullFrame **list = (struct SkullFrame **)SKILL_CREAKING_SKULL_FRAMES(entity);
-            frame = list[entity->subState];
-        }
+    {
+        struct SkullFrame **list = (struct SkullFrame **)SKILL_CREAKING_SKULL_FRAMES(entity);
+        frame = list[entity->subState];
+    }
         if (frame == NULL)
         {
             entity->state = CREAKING_SKULL_SKILL_STATE_IDLE;
@@ -2051,8 +2048,7 @@ void SkillMedusaHeadUse(struct EwramData_EntityData *entity)
     s32 velocity;
     if (entity->state == OBJ_STATE_INIT)
     {
-        if ((parent->ext.player.actionFlags & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_HURT | PLAYER_ACTION_LOW_CEILING
-            | PLAYER_ACTION_TOUCHING_WATER)) != PLAYER_ACTION_AIRBORNE)
+        if ((parent->ext.player.actionFlags & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_HURT | PLAYER_ACTION_LOW_CEILING | PLAYER_ACTION_TOUCHING_WATER)) != PLAYER_ACTION_AIRBORNE)
         {
             BlueSoul_ReleaseActiveResources(entity);
             EntityDelete(entity);
@@ -2061,7 +2057,8 @@ void SkillMedusaHeadUse(struct EwramData_EntityData *entity)
         velocity = parent->velY.whole;
         entity->velY.whole = velocity;
         entity->accelY.whole = parent->accelY.whole;
-        if (velocity < 0) entity->velY.whole = 0;
+        if (velocity < 0)
+            entity->velY.whole = 0;
         entity->accelY.whole = 0x2800;
         PlaySong(0x8C);
         entity->state = OBJ_STATE_ACTIVE;
@@ -2073,8 +2070,7 @@ void SkillMedusaHeadUse(struct EwramData_EntityData *entity)
         EntityDelete(entity);
         return;
     }
-    if ((parent->ext.player.actionFlags & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_HURT | PLAYER_ACTION_LOW_CEILING
-        | PLAYER_ACTION_TOUCHING_WATER)) != PLAYER_ACTION_AIRBORNE)
+    if ((parent->ext.player.actionFlags & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_HURT | PLAYER_ACTION_LOW_CEILING | PLAYER_ACTION_TOUCHING_WATER)) != PLAYER_ACTION_AIRBORNE)
     {
         parent->velY.whole = entity->velY.whole;
         parent->accelY.whole = entity->accelY.whole;
@@ -2096,26 +2092,26 @@ void SkillCatoblepasProjectileUpdate(struct EwramData_EntityData *entity)
     entity->roomActive = 1;
     switch (entity->state)
     {
-        case OBJ_STATE_INIT:
-            Sprite_Attach(entity, sSkillCatoblepasProjectileSpriteSheet, gEwramData->playerState.blueSoulGfx, 3);
-            Anim_StartIndexed(entity, 0, 0, 0);
-            entity->spriteLayer = 0xD;
-            entity->drawFunc = Sprite_DrawEntity;
-            Hit_Enable(entity, 6, NULL, 0);
-            HitBox_SetAttackRaw(entity, HITBOX(-10, -10, 20, 20));
-            entity->hit.flags |= HIT_NO_DAMAGE;
-            entity->timer = 0x1A;
-            entity->scrollWithBg = 1;
-            entity->state++;
-        case OBJ_STATE_ACTIVE:
-            entity->spriteLayer = (entity->timer >> 2) + 7;
-            EntityAccelerateAndMove(entity, 0x80000);
-            if (--entity->timer == 0)
-            {
-                BlueSoulProjectile_Delete(entity);
-                return;
-            }
-            break;
+    case OBJ_STATE_INIT:
+        Sprite_Attach(entity, sSkillCatoblepasProjectileSpriteSheet, gEwramData->playerState.blueSoulGfx, 3);
+        Anim_StartIndexed(entity, 0, 0, 0);
+        entity->spriteLayer = 0xD;
+        entity->drawFunc = Sprite_DrawEntity;
+        Hit_Enable(entity, 6, NULL, 0);
+        HitBox_SetAttackRaw(entity, HITBOX(-10, -10, 20, 20));
+        entity->hit.flags |= HIT_NO_DAMAGE;
+        entity->timer = 0x1A;
+        entity->scrollWithBg = 1;
+        entity->state++;
+    case OBJ_STATE_ACTIVE:
+        entity->spriteLayer = (entity->timer >> 2) + 7;
+        EntityAccelerateAndMove(entity, 0x80000);
+        if (--entity->timer == 0)
+        {
+            BlueSoulProjectile_Delete(entity);
+            return;
+        }
+        break;
     }
     Anim_Update(entity);
 }
@@ -2139,8 +2135,7 @@ void SkillCatoblepasUse(struct EwramData_EntityData *entity)
         EntityDelete(entity);
         return;
     }
-    if ((parent->ext.player.actionFlags & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_HURT
-        | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_ON_GROUND)) != PLAYER_ACTION_ON_GROUND)
+    if ((parent->ext.player.actionFlags & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_HURT | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_ON_GROUND)) != PLAYER_ACTION_ON_GROUND)
     {
         BlueSoul_ReleaseActiveResources(entity);
         EntityDelete(entity);
@@ -2216,7 +2211,7 @@ void SkillImpUse(struct EwramData_EntityData *entity)
     entity->roomActive = 1;
 
     if (BlueSoul_TryEnd(entity, 6))
-        {
+    {
         entity->drawSkip = 1;
         entity->timer = 0x10;
     }
@@ -2385,7 +2380,6 @@ struct EwramData_EntityData *BlueSoul_CreateAfterimage(struct EwramData_EntityDa
     }
     return NULL;
 }
-
 
 /* Alastor familiar attack. */
 void SkillAlastorUse(struct EwramData_EntityData *entity)

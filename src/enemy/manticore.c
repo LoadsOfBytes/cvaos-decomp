@@ -225,7 +225,14 @@ void EnemyManticoreCreate(struct EwramData_EntityData *entity)
 /* Enemy walker update (Manticore_UpdateWalk): approach, turn and attack decisions. */
 
 /* Walking step, written out once per animStep value. */
-#define STEP() do { s32 v = 0x18000; entity->velX.whole = v; if (!entity->flipX) entity->velX.whole = -v; } while (0)
+#define STEP() \
+    do \
+    { \
+        s32 v = 0x18000; \
+        entity->velX.whole = v; \
+        if (!entity->flipX) \
+            entity->velX.whole = -v; \
+    } while (0)
 
 /**
  * @brief Walk state machine (MANTICORE_STATE_WALK): wake when the target is in the 240 x 80 box
@@ -238,7 +245,8 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
     struct BgLayerState *bg;
     s32 dx;
     s32 res;
-    do { /* FAKEMATCH: weights the refs of bg (allocated before the shared 0x40 mask) */
+    do
+    { /* FAKEMATCH: weights the refs of bg (allocated before the shared 0x40 mask) */
         bg = gEwramData->bgInfo + 1;
     } while (0);
 
@@ -273,10 +281,14 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
         }
         if (entity->animTimer == 0)
         {
-            if (entity->animStep == 2) STEP();
-            else if (entity->animStep == 5) STEP();
-            else if (entity->animStep == 8) STEP();
-            else if (entity->animStep == 0xB) STEP();
+            if (entity->animStep == 2)
+                STEP();
+            else if (entity->animStep == 5)
+                STEP();
+            else if (entity->animStep == 8)
+                STEP();
+            else if (entity->animStep == 0xB)
+                STEP();
         }
         res = Entity_MoveWithCollision(entity, 0x20000, -0x200000, 0x80000, 0x10);
         EntityDampVelocityX(entity, 4);
@@ -305,7 +317,8 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
             }
             else
             {
-                do { /* FAKEMATCH: weights the refs of the flipX byte pointer (global-alloc priority) */
+                do
+                { /* FAKEMATCH: weights the refs of the flipX byte pointer (global-alloc priority) */
                     if (entity->flipX)
                         dx = 0;
                     else
@@ -314,13 +327,15 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
                 if (Target_IsInRect((s16)(entity->posX.part16.integer + dx), (s16)(entity->posY.part16.integer - 0x3C), 0x60, 0x46) && (RandomNumberGenerator() & 0xFF) <= 0x3F)
                 {
                     entity->state = MANTICORE_STATE_ATTACK;
-                    do { /* FAKEMATCH: weights the refs of 0 (r4 before the 0x40 mask) */
+                    do
+                    { /* FAKEMATCH: weights the refs of 0 (r4 before the 0x40 mask) */
                         entity->subState = 0;
                     } while (0);
                     break;
                 }
             }
-            do { /* FAKEMATCH: weights the refs of the flipX byte pointer (global-alloc priority) */
+            do
+            { /* FAKEMATCH: weights the refs of the flipX byte pointer (global-alloc priority) */
                 if (entity->flipX)
                     dx = 0;
                 else
@@ -382,8 +397,12 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
 
 /* Manticore_UpdateAttack: enemy attack sequence that spawns two projectiles on frame 14. */
 
-struct FramePairBits { u16 value:16; };
-struct FramePairBits32 { u32 value:16; };
+struct FramePairBits {
+    u16 value:16;
+};
+struct FramePairBits32 {
+    u32 value:16;
+};
 
 /**
  * @brief Attack state machine (MANTICORE_STATE_ATTACK): animations 2 and 3, then the breath
@@ -524,8 +543,9 @@ struct EwramData_EntityData *Manticore_CreateOverlay(struct EwramData_EntityData
         child->scrollWithBg = 0;
         child->drawFunc = Sprite_DrawEntity;
         ENTITY_CREATOR(child) = parent;
-        }
-    else return NULL;
+    }
+    else
+        return NULL;
     return child;
 }
 
@@ -545,7 +565,8 @@ void ManticoreOverlay_Update(struct EwramData_EntityData *entity)
         entity->animFrame = parent->animFrame;
         entity->hidden = parent->hidden;
     }
-    else EntityDelete(entity);
+    else
+        EntityDelete(entity);
 }
 
 /**
@@ -575,10 +596,15 @@ struct EwramData_EntityData *Manticore_CreateTailTip(struct EwramData_EntityData
         entity->ext.manticoreTail.link.value = 0x4000;
         entity->attack = owner->attack;
         slot = ObjAffine_Alloc(1);
-        if ((s16)slot < 0) { EntityDelete(entity); return NULL; }
+        if ((s16)slot < 0)
+        {
+            EntityDelete(entity);
+            return NULL;
+        }
         entity->affineIndex = slot;
         entity->affine = 1;
-        if (!gEwramData->gameState.bestiaryPreview) ManticoreTail_EnableHitBoxes(entity);
+        if (!gEwramData->gameState.bestiaryPreview)
+            ManticoreTail_EnableHitBoxes(entity);
         return entity;
     }
     return NULL;
@@ -628,8 +654,10 @@ struct EwramData_EntityData *Manticore_CreateTailSegment(struct EwramData_Entity
         entity->spriteLayer = part->spriteLayer + 1;
         graphics = ObjGfx_Find(sManticoreGfx);
         Sprite_Attach(entity, sManticoreSpriteSheet, graphics, owner->basePalette);
-        if (kind == 5) entity->animFrame = 1;
-        else entity->animFrame = 2;
+        if (kind == 5)
+            entity->animFrame = 1;
+        else
+            entity->animFrame = 2;
         slot = ObjAffine_Alloc(1);
         if ((s16)slot >= 0)
         {
@@ -649,7 +677,12 @@ struct EwramData_EntityData *Manticore_CreateTailSegment(struct EwramData_Entity
     return NULL;
 }
 
-static inline s32 ToPixels(s32 x) { if (x < 0) return (s16)-(-x >> 16); return x >> 16; }
+static inline s32 ToPixels(s32 x)
+{
+    if (x < 0)
+        return (s16)-(-x >> 16);
+    return x >> 16;
+}
 
 /* Update a linked part, once per chain traversal, and face the next part. */
 void ManticoreTailSegment_Update(struct EwramData_EntityData *entity)
@@ -668,7 +701,8 @@ void ManticoreTailSegment_Update(struct EwramData_EntityData *entity)
                 next = next->ext.manticoreTail.link.next;
             }
         }
-        if (entity->ext.manticoreTail.updated) return;
+        if (entity->ext.manticoreTail.updated)
+            return;
         next = entity->ext.manticoreTail.link.next;
         if (entity->ext.manticoreTail.kind != 5 && next->updateFunc != NULL)
             next->updateFunc(next);
@@ -701,7 +735,8 @@ void ManticoreTailSegment_Update(struct EwramData_EntityData *entity)
         x = ToPixels(x);
         y = ToPixels(y);
         angle = (u16)ArcTan2Wide(x, y);
-        if (!entity->flipX) angle += ANGLE_180;
+        if (!entity->flipX)
+            angle += ANGLE_180;
         ObjAffine_Set(angle, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
         return;
     }
@@ -711,9 +746,12 @@ void ManticoreTailSegment_Update(struct EwramData_EntityData *entity)
 
 #undef STEP
 #define SETANGLE(e) \
-    do { \
-        if ((e)->flipX) angle = -ANGLE_45 - e->ext.manticoreTail.link.value; \
-        else angle = e->ext.manticoreTail.link.value + 0x12000; \
+    do \
+    { \
+        if ((e)->flipX) \
+            angle = -ANGLE_45 - e->ext.manticoreTail.link.value; \
+        else \
+            angle = e->ext.manticoreTail.link.value + 0x12000; \
         (e)->velY.whole = angle; \
     } while (0)
 
@@ -737,13 +775,15 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
                 case 5:
                 case 6:
                 case 7:
-                    if (e->ext.manticoreTail.link.value < 0x4000) e->ext.manticoreTail.link.value += 0x60;
+                    if (e->ext.manticoreTail.link.value < 0x4000)
+                        e->ext.manticoreTail.link.value += 0x60;
                     break;
                 case 1:
                 case 2:
                 case 3:
                 case 4:
-                    if (e->ext.manticoreTail.link.value > 0x3800) e->ext.manticoreTail.link.value -= 0x60;
+                    if (e->ext.manticoreTail.link.value > 0x3800)
+                        e->ext.manticoreTail.link.value -= 0x60;
                     break;
                 }
                 SETANGLE(e);
@@ -759,10 +799,12 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
                 case 3:
                 case 8:
                 case 9:
-                    if (e->ext.manticoreTail.link.value > 0x3800) e->ext.manticoreTail.link.value -= 0x60;
+                    if (e->ext.manticoreTail.link.value > 0x3800)
+                        e->ext.manticoreTail.link.value -= 0x60;
                     break;
                 default:
-                    if (e->ext.manticoreTail.link.value < 0x4000) e->ext.manticoreTail.link.value += 0x40;
+                    if (e->ext.manticoreTail.link.value < 0x4000)
+                        e->ext.manticoreTail.link.value += 0x40;
                     break;
                 }
                 SETANGLE(e);
@@ -787,19 +829,32 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
                     {
                         s32 d = e->ext.manticoreTail.link.value - 0x8000;
                         s32 ad = d;
-                        if (d < 0) ad = -d;
+                        if (d < 0)
+                            ad = -d;
                         if (ad > 0x40)
                         {
-                            if (d > 0) e->ext.manticoreTail.link.value -= 0x40;
-                            else e->ext.manticoreTail.link.value += 0x40;
+                            if (d > 0)
+                                e->ext.manticoreTail.link.value -= 0x40;
+                            else
+                                e->ext.manticoreTail.link.value += 0x40;
                         }
-                        if (e->flipX) { t = e->ext.manticoreTail.timer; angle = -ANGLE_45 - e->ext.manticoreTail.link.value - ((~t & 7) << 9); }
-                        else { t = e->ext.manticoreTail.timer; angle = 0x12000 + e->ext.manticoreTail.link.value + ((~t & 7) << 9); }
+                        if (e->flipX)
+                        {
+                            t = e->ext.manticoreTail.timer;
+                            angle = -ANGLE_45 - e->ext.manticoreTail.link.value - ((~t & 7) << 9);
+                        }
+                        else
+                        {
+                            t = e->ext.manticoreTail.timer;
+                            angle = 0x12000 + e->ext.manticoreTail.link.value + ((~t & 7) << 9);
+                        }
                     }
                     else
                     {
-                        if (e->flipX) angle = -ANGLE_45 - e->ext.manticoreTail.link.value - ((t & 7) << 9);
-                        else angle = 0x12000 + e->ext.manticoreTail.link.value + ((t & 7) << 9);
+                        if (e->flipX)
+                            angle = -ANGLE_45 - e->ext.manticoreTail.link.value - ((t & 7) << 9);
+                        else
+                            angle = 0x12000 + e->ext.manticoreTail.link.value + ((t & 7) << 9);
                     }
                     e->velY.whole = angle;
                     if ((u8)t > 0x1F)
@@ -846,16 +901,19 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
                         e->ext.manticoreTail.timer = 0;
                     }
                 }
-                if (e->ext.manticoreTail.step != 1) SETANGLE(e);
+                if (e->ext.manticoreTail.step != 1)
+                    SETANGLE(e);
             }
         }
         else if (owner->animScriptIndex == 4)
         {
-            if (e->ext.manticoreTail.kind == 6) SETANGLE(e);
+            if (e->ext.manticoreTail.kind == 6)
+                SETANGLE(e);
         }
         else if (owner->animScriptIndex == 7)
         {
-            if (e->ext.manticoreTail.kind == 6) SETANGLE(e);
+            if (e->ext.manticoreTail.kind == 6)
+                SETANGLE(e);
         }
         else if (owner->animScriptIndex == 8)
         {
@@ -906,14 +964,18 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
                     e->posY.whole = owner->posY.whole;
                     if (owner->flipX)
                     {
-                        if (kind == 0) e->velX.whole = (e->ext.manticoreTail.kind << 19) + 0x60000;
-                        else e->velX.whole = (e->ext.manticoreTail.kind << 19) + 0xA0000;
+                        if (kind == 0)
+                            e->velX.whole = (e->ext.manticoreTail.kind << 19) + 0x60000;
+                        else
+                            e->velX.whole = (e->ext.manticoreTail.kind << 19) + 0xA0000;
                         e->posX.whole += 0x80000;
                     }
                     else
                     {
-                        if (kind == 0) e->velX.whole = -((e->ext.manticoreTail.kind << 19) + 0x60000);
-                        else e->velX.whole = -((e->ext.manticoreTail.kind << 19) + 0xA0000);
+                        if (kind == 0)
+                            e->velX.whole = -((e->ext.manticoreTail.kind << 19) + 0x60000);
+                        else
+                            e->velX.whole = -((e->ext.manticoreTail.kind << 19) + 0xA0000);
                         e->posX.whole -= 0x80000;
                     }
                     e->posY.whole -= 0x150000;
@@ -925,14 +987,18 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
                     e->posY.whole = owner->posY.whole;
                     if (owner->flipX)
                     {
-                        if (kind == 0) e->velX.whole = (e->ext.manticoreTail.kind << 19) + 0x60000;
-                        else e->velX.whole = (e->ext.manticoreTail.kind << 19) + 0xA0000;
+                        if (kind == 0)
+                            e->velX.whole = (e->ext.manticoreTail.kind << 19) + 0x60000;
+                        else
+                            e->velX.whole = (e->ext.manticoreTail.kind << 19) + 0xA0000;
                         e->posX.whole += 0xC0000;
                     }
                     else
                     {
-                        if (kind == 0) e->velX.whole = -((e->ext.manticoreTail.kind << 19) + 0x60000);
-                        else e->velX.whole = -((e->ext.manticoreTail.kind << 19) + 0xA0000);
+                        if (kind == 0)
+                            e->velX.whole = -((e->ext.manticoreTail.kind << 19) + 0x60000);
+                        else
+                            e->velX.whole = -((e->ext.manticoreTail.kind << 19) + 0xA0000);
                         e->posX.whole -= 0xC0000;
                     }
                     e->posY.whole -= 0x150000;
@@ -943,7 +1009,8 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
     }
     else
     {
-        if (e->ext.manticoreTail.kind == 6) SETANGLE(e);
+        if (e->ext.manticoreTail.kind == 6)
+            SETANGLE(e);
     }
     if (e->ext.manticoreTail.kind == 6)
     {
@@ -951,8 +1018,10 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
         x = FixedMultiply(e->velX.whole, x + 0x4000);
         x = FixedDivide(x, 0x4000);
         e->velX.whole = x;
-        if (e->flipX) angle = ANGLE_360 - e->ext.manticoreTail.link.value;
-        else angle = e->ext.manticoreTail.link.value;
+        if (e->flipX)
+            angle = ANGLE_360 - e->ext.manticoreTail.link.value;
+        else
+            angle = e->ext.manticoreTail.link.value;
         x = Cos(angle);
         y = Sin(angle);
         x = FixedMultiply(x, e->velX.whole);
@@ -963,19 +1032,32 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
     else
     {
         /* do-while(0) wrappers raise register priority of r (allocation as in ROM) */
-        do { r = part->ext.manticoreTail.link.value; } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
+        do
+        {
+            r = part->ext.manticoreTail.link.value;
+        } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
         x = (r - 0x4000) * 5 / 6 * 24 + 0x70000;
         y = (e->ext.manticoreTail.kind << 16) + x - 0x60000;
         r = FixedMultiply(r, y);
-        do { r = FixedDivide(r, x); } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
+        do
+        {
+            r = FixedDivide(r, x);
+        } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
         x = (part->ext.manticoreTail.link.value - 0x7000) / 4;
         x = FixedMultiply(e->velX.whole, x + 0x4000);
         x = FixedDivide(x, 0x4000);
         e->velX.whole = x;
-        do { if (!e->flipX) r = 0x10000 - r; } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
+        do
+        {
+            if (!e->flipX)
+                r = 0x10000 - r;
+        } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
         e->velY.whole = angle;
         x = Cos(r);
-        do { y = Sin(r); } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
+        do
+        {
+            y = Sin(r);
+        } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
         x = FixedMultiply(x, e->velX.whole);
         y = FixedMultiply(y, e->velX.whole);
         e->posX.whole += x;

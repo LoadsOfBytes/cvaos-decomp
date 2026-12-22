@@ -78,21 +78,23 @@ void Biphron_UpdateWalk(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-    case 0:
+    case STEP_START:
         entity->flipX = Entity_IsTargetRight(entity);
-        if (entity->flipX) entity->velX.whole = Q16(0.25);
-        else entity->velX.whole = -Q16(0.25);
+        if (entity->flipX)
+            entity->velX.whole = Q16(0.25);
+        else
+            entity->velX.whole = -Q16(0.25);
         entity->velY.whole = Q16(1);
         entity->accelY.whole = 0x2800;
         entity->subState++;
         /* fall through */
-    case 1:
+    case STEP_RUN:
         if (Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8) & 4)
         {
             if (entity->timer++ > 59)
             {
                 entity->timer = 0;
-                entity->subState = 0;
+                entity->subState = STEP_START;
                 if (Target_IsInRect((s16)(entity->posX.part16.integer - 90), (s16)(entity->posY.part16.integer - 100), 180, 200))
                 {
                     if ((RandomNumberGenerator() & 127) <= 47)
@@ -163,23 +165,23 @@ void Biphron_UpdateAttack(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case 0:
-            Anim_StartIndexed(entity, 1, 0, 0);
-            entity->subState++;
-            break;
-        case 1:
-            if (entity->animStep == 4 && entity->animTimer == 0)
-            {
-                Biphron_ThrowShot(entity, entity->flipX ? 0x1A0000 : -0x1A0000, 0);
-                PlaySong(0x78);
-            }
-            if (entity->animDone)
-            {
-                Anim_StartIndexed(entity, 0, 0, 1);
-                entity->state = BIPHRON_STATE_WALK;
-                entity->subState = 0;
-            }
-            break;
+    case STEP_START:
+        Anim_StartIndexed(entity, 1, 0, 0);
+        entity->subState++;
+        break;
+    case STEP_RUN:
+        if (entity->animStep == 4 && entity->animTimer == 0)
+        {
+            Biphron_ThrowShot(entity, entity->flipX ? 0x1A0000 : -0x1A0000, 0);
+            PlaySong(0x78);
+        }
+        if (entity->animDone)
+        {
+            Anim_StartIndexed(entity, 0, 0, 1);
+            entity->state = BIPHRON_STATE_WALK;
+            entity->subState = 0;
+        }
+        break;
     }
 }
 
@@ -274,11 +276,11 @@ void BiphronShot_SpawnFlame(struct EwramData_EntityData *entity, s32 offsetX, s3
 }
 
 /* EMIT() uses the x and y variables of the enclosing function. */
-#define EMIT()                                                                                    \
-    {                                                                                             \
-        x = entity->posX.whole + (RandomNumberGenerator() & 0x7FFFF) - 0x40000;                   \
-        y = entity->posY.whole - 0x100000 + (RandomNumberGenerator() & 0x7FFFF);                \
-        Effect_SpawnTimedFrameParticle(x, y, 0, -0x2000, entity->spriteLayer - 1, 0, 0, 7, 0x18);                       \
+#define EMIT() \
+    { \
+        x = entity->posX.whole + (RandomNumberGenerator() & 0x7FFFF) - 0x40000; \
+        y = entity->posY.whole - 0x100000 + (RandomNumberGenerator() & 0x7FFFF); \
+        Effect_SpawnTimedFrameParticle(x, y, 0, -0x2000, entity->spriteLayer - 1, 0, 0, 7, 0x18); \
     }
 
 /**
@@ -407,18 +409,18 @@ void EnemyBiphronUpdate(struct EwramData_EntityData *entity)
         return;
     switch (entity->state)
     {
-        case BIPHRON_STATE_WALK:
-            Biphron_UpdateWalk(entity);
-            break;
-        case BIPHRON_STATE_ATTACK:
-            Biphron_UpdateAttack(entity);
-            break;
-        case BIPHRON_STATE_DEATH:
-            Biphron_UpdateDeath(entity);
-            break;
-        case BIPHRON_STATE_ANIM_ONLY:
-            Anim_Update(entity);
-            return;
+    case BIPHRON_STATE_WALK:
+        Biphron_UpdateWalk(entity);
+        break;
+    case BIPHRON_STATE_ATTACK:
+        Biphron_UpdateAttack(entity);
+        break;
+    case BIPHRON_STATE_DEATH:
+        Biphron_UpdateDeath(entity);
+        break;
+    case BIPHRON_STATE_ANIM_ONLY:
+        Anim_Update(entity);
+        return;
     }
     Entity_AnimateWithBoxes(entity);
     Enemy_CheckHitPlayer(entity);

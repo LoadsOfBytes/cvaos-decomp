@@ -10,4 +10,3 @@ const struct MarkFrames sChaosMarkFrames = {
         1, 0, 2,
     },
 };
-

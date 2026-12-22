@@ -678,4 +678,3 @@ const struct Text8GlyphMetrics sText8GlyphMetrics[] = {
 const u8 sHitTimers[] = {
     0, 0, 8, 28, 30, 0, 0, 0, 80, 60, 120, 0,
 };
-

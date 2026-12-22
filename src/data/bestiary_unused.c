@@ -10,4 +10,3 @@ const struct BestiaryUnusedWords sBestiaryUnusedWords = {
         0xD, 0xB, 4, 0xF,
     },
 };
-

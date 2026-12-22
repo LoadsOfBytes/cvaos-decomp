@@ -379,7 +379,8 @@ void DeadCrusader_OnHit(struct EwramData_EntityData *entity, struct EwramData_En
         damage = 0;
         PlaySong(SE_METAL_HIT);
     }
-    else damage = Hit_ResolveDamage(entity, attacker, hit, damage);
+    else
+        damage = Hit_ResolveDamage(entity, attacker, hit, damage);
     entity->hitFlashTimer = 8;
 
     hp = entity->hp;

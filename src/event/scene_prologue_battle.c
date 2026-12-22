@@ -34,10 +34,10 @@
 #include "constants/songs.h"
 #include "constants/hit_flags.h"
 
-#define SET_MOSAIC(t)                                                        \
-    {                                                                        \
-        v = (u32)((t) << 24) >> 26;                                              \
-        gDisplayRegisters.mosaic = v | (v << 4) | (v << 8) | (v << 12);      \
+#define SET_MOSAIC(t) \
+    { \
+        v = (u32)((t) << 24) >> 26; \
+        gDisplayRegisters.mosaic = v | (v << 4) | (v << 8) | (v << 12); \
     }
 
 s32 EventScenePrologueBattle_Start(struct EwramData_EntityData *entity);
@@ -116,6 +116,16 @@ enum {
     ORB_STATE_WAIT = 99,
 };
 
+/* Steps of EventScenePrologueBattle_UpdateMosaic. */
+enum {
+    PROLOGUE_BATTLE_MOSAIC_INIT = 0,
+    PROLOGUE_BATTLE_MOSAIC_SHRINK_TO_20 = 1,
+    PROLOGUE_BATTLE_MOSAIC_GROW_TO_30 = 2,
+    PROLOGUE_BATTLE_MOSAIC_SHRINK_TO_10 = 3,
+    PROLOGUE_BATTLE_MOSAIC_GROW_TO_20 = 4,
+    PROLOGUE_BATTLE_MOSAIC_CLEAR = 5,
+};
+
 /**
  * @brief Mosaic step of event scene 3: fade the mosaic in and out over its
  * sub-states; return 0 when finished.
@@ -128,12 +138,12 @@ s32 EventScenePrologueBattle_UpdateMosaic(struct EwramData_EntityData *entity)
 
     switch (entity->subState)
     {
-    case 0:
+    case PROLOGUE_BATTLE_MOSAIC_INIT:
         gDisplayRegisters.mosaic = 0xFFFF;
         entity->timer = 0x40;
         entity->subState++;
         break;
-    case 1:
+    case PROLOGUE_BATTLE_MOSAIC_SHRINK_TO_20:
         t = entity->timer;
         SET_MOSAIC(t);
         if ((u8)t == 0x20)
@@ -141,7 +151,7 @@ s32 EventScenePrologueBattle_UpdateMosaic(struct EwramData_EntityData *entity)
         else
             entity->timer = t - 1;
         break;
-    case 2:
+    case PROLOGUE_BATTLE_MOSAIC_GROW_TO_30:
         t = entity->timer;
         SET_MOSAIC(t);
         if ((u8)t == 0x30)
@@ -149,7 +159,7 @@ s32 EventScenePrologueBattle_UpdateMosaic(struct EwramData_EntityData *entity)
         else
             entity->timer = t + 1;
         break;
-    case 3:
+    case PROLOGUE_BATTLE_MOSAIC_SHRINK_TO_10:
         t = entity->timer;
         SET_MOSAIC(t);
         if ((u8)t == 0x10)
@@ -157,7 +167,7 @@ s32 EventScenePrologueBattle_UpdateMosaic(struct EwramData_EntityData *entity)
         else
             entity->timer = t - 1;
         break;
-    case 4:
+    case PROLOGUE_BATTLE_MOSAIC_GROW_TO_20:
         t = entity->timer;
         SET_MOSAIC(t);
         if ((u8)t == 0x20)
@@ -165,7 +175,7 @@ s32 EventScenePrologueBattle_UpdateMosaic(struct EwramData_EntityData *entity)
         else
             entity->timer = t + 2;
         break;
-    case 5:
+    case PROLOGUE_BATTLE_MOSAIC_CLEAR:
         t = entity->timer;
         SET_MOSAIC(t);
         if ((u8)t == 0)
@@ -185,6 +195,16 @@ s32 EventScenePrologueBattle_UpdateMosaic(struct EwramData_EntityData *entity)
     return ret;
 }
 
+/* Steps of EventScenePrologueBattle_ScrollCamera. */
+enum {
+    PROLOGUE_BATTLE_CAMERA_RIGHT_TO_20 = 0,
+    PROLOGUE_BATTLE_CAMERA_RIGHT_TO_60 = 1,
+    PROLOGUE_BATTLE_CAMERA_RIGHT_TO_DE = 2,
+    PROLOGUE_BATTLE_CAMERA_LEFT_TO_60 = 3,
+    PROLOGUE_BATTLE_CAMERA_LEFT_TO_PLAYER = 4,
+    PROLOGUE_BATTLE_CAMERA_LEFT_TO_20 = 5,
+};
+
 /**
  * @brief Scroll the camera for camera step EVENT_SCENE03_CAMERA_STEP of event
  * scene 3 until its target x is reached; return 1 then.
@@ -197,36 +217,36 @@ s32 EventScenePrologueBattle_ScrollCamera(struct EwramData_EntityData *entity)
     gEwramData->gameState.cameraScrollMinPriority = 1;
     switch (EVENT_SCENE03_CAMERA_STEP(entity))
     {
-    case 0:
+    case PROLOGUE_BATTLE_CAMERA_RIGHT_TO_20:
         Camera_ScrollWithPriority(1, 0x80000, 0);
         bg = &gEwramData->bgInfo[1];
         if ((s16)bg->xPos.part16.integer > 0x1F)
             done = 1;
         break;
-    case 1:
+    case PROLOGUE_BATTLE_CAMERA_RIGHT_TO_60:
         Camera_ScrollWithPriority(1, 0x10000, 0);
         bg = &gEwramData->bgInfo[1];
         if ((s16)bg->xPos.part16.integer > 0x5F)
             done = 1;
         break;
-    case 2:
+    case PROLOGUE_BATTLE_CAMERA_RIGHT_TO_DE:
         Camera_ScrollWithPriority(1, 0x38000, 0);
         bg = &gEwramData->bgInfo[1];
         if ((s16)bg->xPos.part16.integer > 0xDD)
             done = 1;
         break;
-    case 3:
+    case PROLOGUE_BATTLE_CAMERA_LEFT_TO_60:
         Camera_ScrollWithPriority(1, -0x40000, 0);
         bg = &gEwramData->bgInfo[1];
         if ((s16)bg->xPos.part16.integer <= 0x60)
             done = 1;
         break;
-    case 4:
+    case PROLOGUE_BATTLE_CAMERA_LEFT_TO_PLAYER:
         Camera_ScrollWithPriority(1, -0x10000, 0);
         if ((s16)gEwramData->playerState.player->posX.part16.integer == 0x78)
             done = 1;
         break;
-    case 5:
+    case PROLOGUE_BATTLE_CAMERA_LEFT_TO_20:
         Camera_ScrollWithPriority(1, -0x80000, 0);
         bg = &gEwramData->bgInfo[1];
         if ((s16)bg->xPos.part16.integer <= 0x20)
@@ -466,7 +486,8 @@ void EventScenePrologueBattle_SpawnPartsA(struct EwramData_EntityData *entity)
         struct BgLayerState *bg = &gEwramData->bgInfo[1];
 
         EventScenePrologueBattle_SpawnRisingPart(entity, spots[i].x - (s16)bg->xPos.part16.integer + 0x20,
-                     0x29F - (s16)bg->yPos.part16.integer, spots[i].flags)->attack = i;
+            0x29F - (s16)bg->yPos.part16.integer, spots[i].flags)
+            ->attack = i;
     }
     {
         struct BgLayerState *bg = &gEwramData->bgInfo[1];
@@ -512,6 +533,71 @@ void EventScenePrologueBattle_SpawnPartsB(struct EwramData_EntityData *entity)
 
 #define STEP (entity->enemyStatus.bytes[0])
 
+/* Steps of EventScenePrologueBattle_RunSequence. */
+enum {
+    PROLOGUE_BATTLE_SEQUENCE_WAKE_UP = 0,
+    PROLOGUE_BATTLE_SEQUENCE_SHOW_ACTORS = 1,
+    PROLOGUE_BATTLE_SEQUENCE_CONFRONTATION = 2,
+    PROLOGUE_BATTLE_SEQUENCE_ENEMIES_APPEAR = 3,
+    PROLOGUE_BATTLE_SEQUENCE_MAIN_PART_ATTACK = 4,
+    PROLOGUE_BATTLE_SEQUENCE_SOUL_ORB = 5,
+    PROLOGUE_BATTLE_SEQUENCE_AFTERMATH = 6,
+    PROLOGUE_BATTLE_SEQUENCE_MUTE_MUSIC = 7,
+    PROLOGUE_BATTLE_SEQUENCE_LEAVE = 8,
+};
+
+/* Steps of EventScenePrologueBattle_RunSequence. */
+enum {
+    PROLOGUE_BATTLE_WAKE_UP_START = 0,
+    PROLOGUE_BATTLE_WAKE_UP_DELAY = 1,
+    PROLOGUE_BATTLE_WAKE_UP_DONE = 2,
+};
+
+/* Steps of EventScenePrologueBattle_RunSequence. */
+enum {
+    PROLOGUE_BATTLE_SHOW_ACTORS_START = 0,
+    PROLOGUE_BATTLE_SHOW_ACTORS_SCROLL = 1,
+    PROLOGUE_BATTLE_SHOW_ACTORS_DELAY = 2,
+};
+
+/* Steps of EventScenePrologueBattle_RunSequence. */
+enum {
+    PROLOGUE_BATTLE_ENEMIES_START = 0,
+    PROLOGUE_BATTLE_ENEMIES_SCROLL = 1,
+    PROLOGUE_BATTLE_ENEMIES_DELAY = 2,
+    PROLOGUE_BATTLE_ENEMIES_SPAWN_MORE = 3,
+    PROLOGUE_BATTLE_ENEMIES_WAIT = 4,
+};
+
+/* Steps of EventScenePrologueBattle_RunSequence. */
+enum {
+    PROLOGUE_BATTLE_MAIN_ATTACK_START = 0,
+    PROLOGUE_BATTLE_MAIN_ATTACK_SCROLL = 1,
+    PROLOGUE_BATTLE_MAIN_ATTACK_TURN = 2,
+    PROLOGUE_BATTLE_MAIN_ATTACK_WAIT_TURN = 3,
+    PROLOGUE_BATTLE_MAIN_ATTACK_DELAY = 4,
+    PROLOGUE_BATTLE_MAIN_ATTACK_WAIT_ATTACK = 5,
+    PROLOGUE_BATTLE_MAIN_ATTACK_WAIT = 6,
+};
+
+/* Steps of EventScenePrologueBattle_RunSequence. */
+enum {
+    PROLOGUE_BATTLE_SOUL_ORB_START = 0,
+    PROLOGUE_BATTLE_SOUL_ORB_DELAY = 1,
+    PROLOGUE_BATTLE_SOUL_ORB_SPAWN = 2,
+    PROLOGUE_BATTLE_SOUL_ORB_MESSAGE = 3,
+    PROLOGUE_BATTLE_SOUL_ORB_CLOSE_MESSAGE = 4,
+    PROLOGUE_BATTLE_SOUL_ORB_FADE_BACK = 5,
+    PROLOGUE_BATTLE_SOUL_ORB_DONE = 6,
+};
+
+/* Steps of EventScenePrologueBattle_RunSequence. */
+enum {
+    PROLOGUE_BATTLE_LEAVE_START = 0,
+    PROLOGUE_BATTLE_LEAVE_SCROLL = 1,
+    PROLOGUE_BATTLE_LEAVE_DONE = 2,
+};
+
 /**
  * @brief Main sequence of event scene 3 (EventScenePrologueBattle_Update):
  * camera steps, part spawns, the soul orbs and the finishing debris; returns
@@ -525,28 +611,28 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
 
     switch (state)
     {
-    case 0:
+    case PROLOGUE_BATTLE_SEQUENCE_WAKE_UP:
         switch (entity->stage)
         {
-        case 0:
+        case PROLOGUE_BATTLE_WAKE_UP_START:
             save->textWindowPause = 1;
             entity->timer = 0x40;
             entity->stage++;
             break;
-        case 1:
+        case PROLOGUE_BATTLE_WAKE_UP_DELAY:
             if ((u8)--entity->timer == 0xFF)
                 entity->stage++;
             break;
-        case 2:
+        case PROLOGUE_BATTLE_WAKE_UP_DONE:
             save->textWindowPause = 0;
             break;
         }
         Player_StartScriptedAnimation(0x51, 0, 0, 0);
         break;
-    case 1:
+    case PROLOGUE_BATTLE_SEQUENCE_SHOW_ACTORS:
         switch (entity->stage)
         {
-        case 0:
+        case PROLOGUE_BATTLE_SHOW_ACTORS_START:
         {
             struct EwramData_EntityData *p = entity->ext.event03.actor0;
             if (p->animScriptIndex != 1)
@@ -556,14 +642,14 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
             entity->stage++;
             STEP = 1;
         }
-        case 1:
+        case PROLOGUE_BATTLE_SHOW_ACTORS_SCROLL:
             if (EventScenePrologueBattle_ScrollCamera(entity))
             {
                 entity->stage++;
                 entity->timer = 0x10;
             }
             break;
-        case 2:
+        case PROLOGUE_BATTLE_SHOW_ACTORS_DELAY:
             if ((u8)--entity->timer == 0xFF)
             {
                 entity->stage++;
@@ -572,7 +658,7 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
             break;
         }
         break;
-    case 2:
+    case PROLOGUE_BATTLE_SEQUENCE_CONFRONTATION:
         if (entity->stage == 0)
         {
             entity->ext.event03.actor0->flipX = 0;
@@ -582,17 +668,17 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
             break;
         }
         break;
-    case 3:
+    case PROLOGUE_BATTLE_SEQUENCE_ENEMIES_APPEAR:
         switch (entity->stage)
         {
-        case 0:
+        case PROLOGUE_BATTLE_ENEMIES_START:
             EventScenePrologueBattle_SpawnPartsA(entity);
             entity->ext.event03.progress |= 8;
             save->textWindowPause = 1;
             entity->stage++;
             STEP = 2;
             break;
-        case 1:
+        case PROLOGUE_BATTLE_ENEMIES_SCROLL:
             if (EventScenePrologueBattle_ScrollCamera(entity))
             {
                 entity->timer = 0x20;
@@ -600,11 +686,11 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
                 break;
             }
             break;
-        case 2:
+        case PROLOGUE_BATTLE_ENEMIES_DELAY:
             if ((u8)--entity->timer == 0xFF)
                 entity->stage++;
             break;
-        case 3:
+        case PROLOGUE_BATTLE_ENEMIES_SPAWN_MORE:
         {
             struct EwramData_EntityData *p;
             struct EwramData_EntityData *q;
@@ -619,24 +705,24 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
             entity->stage++;
             break;
         }
-        case 4:
+        case PROLOGUE_BATTLE_ENEMIES_WAIT:
             if ((u8)--entity->timer == 0xFF)
             {
                 entity->subState++;
-                entity->stage = 0;
+                entity->stage = PROLOGUE_BATTLE_ENEMIES_START;
             }
             break;
         }
         break;
-    case 4:
+    case PROLOGUE_BATTLE_SEQUENCE_MAIN_PART_ATTACK:
         switch (entity->stage)
         {
-        case 0:
+        case PROLOGUE_BATTLE_MAIN_ATTACK_START:
             save->textWindowPause = 1;
             entity->stage++;
             STEP = 3;
             break;
-        case 1:
+        case PROLOGUE_BATTLE_MAIN_ATTACK_SCROLL:
             if (EventScenePrologueBattle_ScrollCamera(entity))
             {
                 entity->timer = 0;
@@ -644,7 +730,7 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
                 break;
             }
             break;
-        case 2:
+        case PROLOGUE_BATTLE_MAIN_ATTACK_TURN:
             if ((u8)--entity->timer == 0xFF)
             {
                 entity->ext.event03.progress |= 0x10;
@@ -654,7 +740,7 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
                 break;
             }
             break;
-        case 3:
+        case PROLOGUE_BATTLE_MAIN_ATTACK_WAIT_TURN:
             if (entity->ext.event03.actor1->animDone)
             {
                 entity->ext.event03.progress |= 2;
@@ -662,7 +748,7 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
                 entity->timer = 0x10;
             }
             break;
-        case 4:
+        case PROLOGUE_BATTLE_MAIN_ATTACK_DELAY:
             if ((u8)--entity->timer == 0xFF)
             {
                 struct EwramData_EntityData *q;
@@ -673,7 +759,7 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
                     Anim_StartIndexed(q, 3, 0, 0);
             }
             break;
-        case 5:
+        case PROLOGUE_BATTLE_MAIN_ATTACK_WAIT_ATTACK:
             if (entity->ext.event03.actor1->animDone)
             {
                 entity->timer = 0x58;
@@ -681,7 +767,7 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
                 break;
             }
             break;
-        case 6:
+        case PROLOGUE_BATTLE_MAIN_ATTACK_WAIT:
         {
             if (entity->timer == 0)
                 save->textWindowPause = 0;
@@ -691,15 +777,15 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
         }
         }
         break;
-    case 5:
+    case PROLOGUE_BATTLE_SEQUENCE_SOUL_ORB:
         switch (entity->stage)
         {
-        case 0:
+        case PROLOGUE_BATTLE_SOUL_ORB_START:
             save->textWindowPause = 1;
             entity->timer = 0x10;
             entity->stage++;
             break;
-        case 1:
+        case PROLOGUE_BATTLE_SOUL_ORB_DELAY:
             if ((u8)--entity->timer == 0xFF)
             {
                 entity->timer = 0xD2;
@@ -708,7 +794,7 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
                 break;
             }
             break;
-        case 2:
+        case PROLOGUE_BATTLE_SOUL_ORB_SPAWN:
             if (entity->timer == 0xD0)
             {
                 struct EwramData_EntityData *o;
@@ -743,7 +829,7 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
             }
             entity->timer--;
             break;
-        case 3:
+        case PROLOGUE_BATTLE_SOUL_ORB_MESSAGE:
             if (gEwramData->inputData.newInput & 1)
             {
                 PlaySong(0x132);
@@ -759,35 +845,35 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
                 gEwramData->playerState.player->palette = 0;
             Player_StartScriptedAnimation(0x52, 0, 0, 0);
             break;
-        case 4:
+        case PROLOGUE_BATTLE_SOUL_ORB_CLOSE_MESSAGE:
             Hud_BeginEventTextLayer();
             entity->stage++;
-        case 5:
+        case PROLOGUE_BATTLE_SOUL_ORB_FADE_BACK:
             Player_StartScriptedAnimation(0x52, 0, 0, 0);
             if ((u8)--entity->timer == 0xFF)
             {
                 gIwramData.dispCnt |= 0x100;
                 gEwramData->playerState.player->palette = 0;
                 entity->timer = 0;
-                entity->stage = 6;
+                entity->stage = PROLOGUE_BATTLE_SOUL_ORB_DONE;
                 save->textWindowPause = 0;
             }
             break;
-        case 6:
+        case PROLOGUE_BATTLE_SOUL_ORB_DONE:
             result |= 0x80;
             break;
         }
         break;
-    case 6:
+    case PROLOGUE_BATTLE_SEQUENCE_AFTERMATH:
         switch (entity->stage)
         {
-        case 0:
+        case STEP_START:
             Music_SetCurrent(MUS_PREMONITION_2);
             save->textWindowPause = 1;
             entity->timer = 0x20;
             entity->stage++;
             break;
-        case 1:
+        case STEP_RUN:
             if ((u8)--entity->timer == 0xFF)
             {
                 save->textWindowPause = 0;
@@ -797,7 +883,7 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
             break;
         }
         break;
-    case 7:
+    case PROLOGUE_BATTLE_SEQUENCE_MUTE_MUSIC:
         if (entity->stage == 0)
         {
             Sound_Play(MUSIC_PLAYER_MUTE(1));
@@ -805,30 +891,36 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
             break;
         }
         break;
-    case 8:
+    case PROLOGUE_BATTLE_SEQUENCE_LEAVE:
         switch (entity->stage)
         {
-        case 0:
+        case PROLOGUE_BATTLE_LEAVE_START:
             save->textWindowPause = 1;
             STEP = 4;
             entity->stage++;
             break;
-        case 1:
+        case PROLOGUE_BATTLE_LEAVE_SCROLL:
             if (EventScenePrologueBattle_ScrollCamera(entity))
             {
                 save->textWindowPause = 0;
-                save->textWindowState = 5;
+                save->textWindowState = TEXT_WINDOW_STATE_HIDE;
                 entity->stage++;
                 break;
             }
             break;
-        case 2:
+        case PROLOGUE_BATTLE_LEAVE_DONE:
             break;
         }
         break;
     }
     return result;
 }
+
+/* Steps of EventScenePrologueBattleMainPart_Update. */
+enum {
+    PROLOGUE_BATTLE_MAIN_PART_WAIT = 0,
+    PROLOGUE_BATTLE_MAIN_PART_WALK = 1,
+};
 
 /**
  * @brief 5DAA0 | Event part like EventScenePrologueBattleRisingPart_Update: bob
@@ -872,25 +964,25 @@ void EventScenePrologueBattleMainPart_Update(struct EwramData_EntityData *entity
     case PROLOGUE_MAIN_PART_STATE_ATTACK:
         switch (entity->subState)
         {
-        case 0:
+        case PROLOGUE_BATTLE_MAIN_PART_WAIT:
             switch (entity->stage)
             {
-            case 0:
+            case STEP_START:
                 if (entity->animScriptIndex != 5)
                     Anim_StartIndexed(entity, 5, 0, 1);
                 entity->timer = 0x60;
                 entity->stage++;
                 break;
-            case 1:
+            case STEP_RUN:
                 if (--entity->timer == 0xFF)
                 {
                     entity->subState++;
-                    entity->stage = 0;
+                    entity->stage = STEP_START;
                 }
                 break;
             }
             break;
-        case 1:
+        case PROLOGUE_BATTLE_MAIN_PART_WALK:
             if ((s16)entity->posX.part16.integer > 0xCA - (s16)(gEwramData->bgInfo + 1)->xPos.part16.integer)
             {
                 if (!(Entity_TryWalk(entity, 0x30000, 0x200000, 0x14000, 1) & 4))
@@ -909,7 +1001,7 @@ void EventScenePrologueBattleMainPart_Update(struct EwramData_EntityData *entity
         }
         break;
     case PROLOGUE_MAIN_PART_STATE_DEATH:
-        if (entity->subState == 0)
+        if (entity->subState == PROLOGUE_BATTLE_MAIN_PART_WAIT)
         {
             if (Entity_IsInActiveArea(entity))
             {
@@ -965,6 +1057,21 @@ struct EwramData_EntityData *EventScenePrologueBattle_SpawnUnusedPart(struct Ewr
     return entity;
 }
 
+/* Steps of EventScenePrologueBattleUnusedPart_Update. */
+enum {
+    PROLOGUE_BATTLE_PART_IDLE_WAIT = 0,
+    PROLOGUE_BATTLE_PART_IDLE_RISE = 1,
+    PROLOGUE_BATTLE_PART_IDLE_DONE = 2,
+};
+
+/* Steps of EventScenePrologueBattleUnusedPart_Update. */
+enum {
+    PROLOGUE_BATTLE_PART_DEATH_START = 0,
+    PROLOGUE_BATTLE_PART_DEATH_BLINK = 1,
+    PROLOGUE_BATTLE_PART_DEATH_WAIT = 2,
+    PROLOGUE_BATTLE_PART_DEATH_BURST = 3,
+};
+
 /* Event part (EventScenePrologueBattleUnusedPart_Update, cf.
  * EventScenePrologueBattleRisingPart_Update): wait for its owner, rise,
  * shake (optionally spawning a EventScenePrologueBattleAttachedHelper_Update
@@ -1005,7 +1112,7 @@ void EventScenePrologueBattleUnusedPart_Update(struct EwramData_EntityData *enti
     case PROLOGUE_UNUSED_PART_STATE_DELAY:
         switch (entity->subState)
         {
-        case 0:
+        case PROLOGUE_BATTLE_PART_IDLE_WAIT:
             if (RandomNumberGenerator() % 7 == entity->attack)
             {
                 entity->timer = 16;
@@ -1013,7 +1120,7 @@ void EventScenePrologueBattleUnusedPart_Update(struct EwramData_EntityData *enti
                 entity->stage = 0;
             }
             break;
-        case 1:
+        case PROLOGUE_BATTLE_PART_IDLE_RISE:
             if (RandomNumberGenerator() % 3 == 0)
             {
                 if (--entity->timer == 255)
@@ -1022,10 +1129,12 @@ void EventScenePrologueBattleUnusedPart_Update(struct EwramData_EntityData *enti
                     entity->stage = 0;
                     entity->subState = 0;
                 }
-                else entity->posY.whole -= 0x8000;
+                else
+                    entity->posY.whole -= 0x8000;
             }
             break;
-        case 2: break;
+        case PROLOGUE_BATTLE_PART_IDLE_DONE:
+            break;
         }
         break;
     case PROLOGUE_UNUSED_PART_STATE_ATTACK:
@@ -1033,7 +1142,7 @@ void EventScenePrologueBattleUnusedPart_Update(struct EwramData_EntityData *enti
         {
             switch (entity->subState)
             {
-            case 0:
+            case STEP_START:
                 if (entity->ext.event03Part.flags & EVENT03_PART_FLAG_ALT_POSE)
                 {
                     child = Entity_CreateFromObjectTable(9);
@@ -1044,17 +1153,19 @@ void EventScenePrologueBattleUnusedPart_Update(struct EwramData_EntityData *enti
                     Anim_StartIndexed(child, 8, 0, 1);
                     child->spriteLayer = entity->spriteLayer;
                     child->enemyId = entity->enemyId;
-                    if (entity->animScriptIndex != 2) Anim_StartIndexed(entity, 2, 0, 1);
+                    if (entity->animScriptIndex != 2)
+                        Anim_StartIndexed(entity, 2, 0, 1);
                 }
                 else
                 {
-                    if (entity->animScriptIndex != 1) Anim_StartIndexed(entity, 1, 0, 1);
+                    if (entity->animScriptIndex != 1)
+                        Anim_StartIndexed(entity, 1, 0, 1);
                 }
                 entity->timer = 160;
                 entity->subState++;
                 entity->stage = 0;
                 /* fall through */
-            case 1:
+            case STEP_RUN:
                 if (entity->timer && !(RandomNumberGenerator() & 1))
                 {
                     if (!(Entity_TryWalk(entity, 0x4000, 0x200000, 0x20000, 1) & 4))
@@ -1074,14 +1185,16 @@ void EventScenePrologueBattleUnusedPart_Update(struct EwramData_EntityData *enti
     case PROLOGUE_UNUSED_PART_STATE_DEATH:
         switch (entity->subState)
         {
-        case 0:
+        case PROLOGUE_BATTLE_PART_DEATH_START:
             entity->timer = 32;
             entity->subState++;
             entity->stage = 0;
             break;
-        case 1:
-            if (entity->timer & 1) entity->palette = 4;
-            else entity->palette = entity->basePalette;
+        case PROLOGUE_BATTLE_PART_DEATH_BLINK:
+            if (entity->timer & 1)
+                entity->palette = 4;
+            else
+                entity->palette = entity->basePalette;
             if (--entity->timer == 255)
             {
                 entity->subState++;
@@ -1089,14 +1202,14 @@ void EventScenePrologueBattleUnusedPart_Update(struct EwramData_EntityData *enti
                 entity->palette = entity->basePalette;
             }
             break;
-        case 2:
+        case PROLOGUE_BATTLE_PART_DEATH_WAIT:
             if (RandomNumberGenerator() % 7 == entity->attack)
             {
                 entity->subState++;
                 entity->stage = 0;
             }
             break;
-        case 3:
+        case PROLOGUE_BATTLE_PART_DEATH_BURST:
             if (RandomNumberGenerator() % 7 == entity->attack)
             {
                 if (Entity_IsInActiveArea(entity))
@@ -1130,7 +1243,10 @@ void EventScenePrologueBattleUnusedPart_Update(struct EwramData_EntityData *enti
 void EventScenePrologueBattleAttachedEffect_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *parent = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
-    struct { s16 x; s16 y; } point;
+    struct {
+        s16 x;
+        s16 y;
+    } point;
 
     if (parent == NULL || parent->enemyId != entity->enemyId)
     {
@@ -1152,7 +1268,10 @@ void EventScenePrologueBattleAttachedEffect_Update(struct EwramData_EntityData *
  */
 void EventScenePrologueBattleAttachedHelper_Update(struct EwramData_EntityData *entity)
 {
-    struct { s16 x; s16 y; } point;
+    struct {
+        s16 x;
+        s16 y;
+    } point;
     s32 dx, dy;
     struct EwramData_EntityData *parent = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
 
@@ -1279,12 +1398,12 @@ void EventScenePrologueBattleFlyingPart_Update(struct EwramData_EntityData *enti
     case PROLOGUE_FLYING_PART_STATE_DEATH:
         switch (entity->subState)
         {
-        case 0:
+        case PROLOGUE_BATTLE_PART_DEATH_START:
             entity->timer = 0x20;
             entity->subState++;
             entity->stage = 0;
             break;
-        case 1:
+        case PROLOGUE_BATTLE_PART_DEATH_BLINK:
             if (entity->timer & 1)
                 entity->palette = 4;
             else
@@ -1297,14 +1416,14 @@ void EventScenePrologueBattleFlyingPart_Update(struct EwramData_EntityData *enti
                 entity->timer = 0x10;
             }
             break;
-        case 2:
+        case PROLOGUE_BATTLE_PART_DEATH_WAIT:
             if (--entity->timer == 0xFF)
             {
                 entity->subState++;
                 entity->stage = 0;
             }
             break;
-        case 3:
+        case PROLOGUE_BATTLE_PART_DEATH_BURST:
             if (RandomNumberGenerator() % 7 == entity->attack)
             {
                 if (Entity_IsInActiveArea(entity))
@@ -1396,7 +1515,7 @@ void EventScenePrologueBattleRisingPart_Update(struct EwramData_EntityData *enti
     case PROLOGUE_RISING_PART_STATE_DELAY:
         switch (entity->subState)
         {
-        case 0:
+        case PROLOGUE_BATTLE_PART_IDLE_WAIT:
             if (RandomNumberGenerator() % 7 == entity->attack)
             {
                 entity->timer = 16;
@@ -1404,7 +1523,7 @@ void EventScenePrologueBattleRisingPart_Update(struct EwramData_EntityData *enti
                 entity->stage = 0;
             }
             break;
-        case 1:
+        case PROLOGUE_BATTLE_PART_IDLE_RISE:
             if (RandomNumberGenerator() % 3 == 0)
             {
                 if (--entity->timer == 255)
@@ -1413,10 +1532,12 @@ void EventScenePrologueBattleRisingPart_Update(struct EwramData_EntityData *enti
                     entity->stage = 0;
                     entity->subState = 0;
                 }
-                else entity->posY.whole -= 0x8000;
+                else
+                    entity->posY.whole -= 0x8000;
             }
             break;
-        case 2: break;
+        case PROLOGUE_BATTLE_PART_IDLE_DONE:
+            break;
         }
         break;
     case PROLOGUE_RISING_PART_STATE_ATTACK:
@@ -1424,13 +1545,14 @@ void EventScenePrologueBattleRisingPart_Update(struct EwramData_EntityData *enti
         {
             switch (entity->subState)
             {
-            case 0:
-                if (entity->animScriptIndex != 1) Anim_StartIndexed(entity, 1, 0, 1);
+            case STEP_START:
+                if (entity->animScriptIndex != 1)
+                    Anim_StartIndexed(entity, 1, 0, 1);
                 entity->timer = 160;
                 entity->subState++;
                 entity->stage = 0;
                 /* fall through */
-            case 1:
+            case STEP_RUN:
                 if (!(RandomNumberGenerator() & 1) && entity->timer)
                 {
                     if (!(Entity_TryWalk(entity, 0x4000, 0x200000, 0x20000, 1) & 4))
@@ -1444,7 +1566,8 @@ void EventScenePrologueBattleRisingPart_Update(struct EwramData_EntityData *enti
         {
             if (entity->subState == 0)
             {
-                if (entity->animScriptIndex != 2) Anim_StartIndexed(entity, 2, 0, 0);
+                if (entity->animScriptIndex != 2)
+                    Anim_StartIndexed(entity, 2, 0, 0);
                 entity->subState++;
             }
         }
@@ -1458,14 +1581,16 @@ void EventScenePrologueBattleRisingPart_Update(struct EwramData_EntityData *enti
     case PROLOGUE_RISING_PART_STATE_DEATH:
         switch (entity->subState)
         {
-        case 0:
+        case PROLOGUE_BATTLE_PART_DEATH_START:
             entity->timer = 32;
             entity->subState++;
             entity->stage = 0;
             break;
-        case 1:
-            if (entity->timer & 1) entity->palette = 4;
-            else entity->palette = entity->basePalette;
+        case PROLOGUE_BATTLE_PART_DEATH_BLINK:
+            if (entity->timer & 1)
+                entity->palette = 4;
+            else
+                entity->palette = entity->basePalette;
             if (--entity->timer == 255)
             {
                 entity->subState++;
@@ -1473,14 +1598,14 @@ void EventScenePrologueBattleRisingPart_Update(struct EwramData_EntityData *enti
                 entity->palette = entity->basePalette;
             }
             break;
-        case 2:
+        case PROLOGUE_BATTLE_PART_DEATH_WAIT:
             if (RandomNumberGenerator() % 7 == entity->attack)
             {
                 entity->subState++;
                 entity->stage = 0;
             }
             break;
-        case 3:
+        case PROLOGUE_BATTLE_PART_DEATH_BURST:
             if (RandomNumberGenerator() % 7 == entity->attack)
             {
                 if (Entity_IsInActiveArea(entity))
@@ -1621,7 +1746,8 @@ struct EwramData_EntityData *EventScenePrologueBattle_SpawnSoulOrb(s32 x, s32 y,
             entity->ext.event03Orb.turnRate = mode;
             entity->ext.event03Orb.speed = 0x30000;
         }
-        else entity->state = ORB_STATE_WAIT;
+        else
+            entity->state = ORB_STATE_WAIT;
         entity->enemyId = variant + 5;
         entity->spawnParam1 = index;
         entity->timer = 200;
@@ -1640,11 +1766,13 @@ void EventScenePrologueBattleSoulOrb_Update(struct EwramData_EntityData *entity)
     {
         struct EwramData_EntityData *target = gEwramData->playerState.player;
         entity->ext.event03Orb.heading = Entity_StepAngleTowardPoint(entity, target->posX.whole, target->posY.whole - 0x100000,
-                                               entity->ext.event03Orb.heading, entity->ext.event03Orb.turnRate);
+            entity->ext.event03Orb.heading, entity->ext.event03Orb.turnRate);
         entity->ext.event03Orb.turnRate += 42;
-        if (entity->ext.event03Orb.turnRate > 0x4000) entity->ext.event03Orb.turnRate = 0x4000;
+        if (entity->ext.event03Orb.turnRate > 0x4000)
+            entity->ext.event03Orb.turnRate = 0x4000;
         entity->ext.event03Orb.speed += 0x1800;
-        if (entity->ext.event03Orb.speed > 0x80000) entity->ext.event03Orb.speed = 0x80000;
+        if (entity->ext.event03Orb.speed > 0x80000)
+            entity->ext.event03Orb.speed = 0x80000;
         entity->velX.whole = FixedMulFast(Cos(entity->ext.event03Orb.heading), entity->ext.event03Orb.speed);
         entity->velY.whole = FixedMulFast(Sin(entity->ext.event03Orb.heading), entity->ext.event03Orb.speed);
         entity->posX.whole += entity->velX.whole;
@@ -1674,11 +1802,15 @@ void EventScenePrologueBattleSoulOrb_Update(struct EwramData_EntityData *entity)
         }
         break;
     case ORB_STATE_EXPIRE:
-        if (--entity->timer == 0) entity->deleteRequested = 1;
+        if (--entity->timer == 0)
+            entity->deleteRequested = 1;
         break;
-    default: entity->timer++; break;
+    default:
+        entity->timer++;
+        break;
     }
-    if (entity->stage != 0) Anim_Update(entity);
+    if (entity->stage != 0)
+        Anim_Update(entity);
 }
 
 /**
@@ -1728,11 +1860,13 @@ void EventScenePrologueBattleTargetOrb_Update(struct EwramData_EntityData *entit
     if (entity->state <= ORB_STATE_EXPIRE)
     {
         entity->ext.event03Orb.heading = Entity_StepAngleTowardPoint(entity, target->posX.whole, target->posY.whole - 0x100000,
-                                               entity->ext.event03Orb.heading, entity->ext.event03Orb.turnRate);
+            entity->ext.event03Orb.heading, entity->ext.event03Orb.turnRate);
         entity->ext.event03Orb.turnRate += 42;
-        if (entity->ext.event03Orb.turnRate > 0x4000) entity->ext.event03Orb.turnRate = 0x4000;
+        if (entity->ext.event03Orb.turnRate > 0x4000)
+            entity->ext.event03Orb.turnRate = 0x4000;
         entity->ext.event03Orb.speed += 0x1800;
-        if (entity->ext.event03Orb.speed > 0x80000) entity->ext.event03Orb.speed = 0x80000;
+        if (entity->ext.event03Orb.speed > 0x80000)
+            entity->ext.event03Orb.speed = 0x80000;
         entity->velX.whole = FixedMulFast(Cos(entity->ext.event03Orb.heading), entity->ext.event03Orb.speed);
         entity->velY.whole = FixedMulFast(Sin(entity->ext.event03Orb.heading), entity->ext.event03Orb.speed);
         entity->posX.whole += entity->velX.whole;
@@ -1767,11 +1901,15 @@ void EventScenePrologueBattleTargetOrb_Update(struct EwramData_EntityData *entit
         }
         break;
     case ORB_STATE_EXPIRE:
-        if (--entity->timer == 0) entity->deleteRequested = 1;
+        if (--entity->timer == 0)
+            entity->deleteRequested = 1;
         break;
-    default: entity->timer++; break;
+    default:
+        entity->timer++;
+        break;
     }
-    if (entity->stage != 0) Anim_Update(entity);
+    if (entity->stage != 0)
+        Anim_Update(entity);
 }
 
 /**

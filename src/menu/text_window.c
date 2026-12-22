@@ -34,13 +34,13 @@ static inline u8 *GfxData(void *data)
 
     switch (*(u8 *)data)
     {
-        case 1:
-            ObjGfx_Decompress(data);
-            src = gEwramData->gfxDecompTiles;
-            break;
-        case 0:
-            src = (u8 *)data + 4;
-            break;
+    case 1:
+        ObjGfx_Decompress(data);
+        src = gEwramData->gfxDecompTiles;
+        break;
+    case 0:
+        src = (u8 *)data + 4;
+        break;
     }
     return src;
 }
@@ -66,15 +66,15 @@ void TextWindow_LoadBackground(void *tiles, u8 *palette, struct BgMapMetadata *l
     gDisplayRegisters.bgCnt[0] = 0x1C04;
     switch (gEwramData->gameState.language)
     {
-        case 2:
-            CopyWindowTiles(sLocalizedWindowGfxLanguage2);
-            break;
-        case 3:
-            CopyWindowTiles(sLocalizedWindowGfxLanguage3);
-            break;
-        default:
-            CopyWindowTiles(sLocalizedWindowGfx);
-            break;
+    case 2:
+        CopyWindowTiles(sLocalizedWindowGfxLanguage2);
+        break;
+    case 3:
+        CopyWindowTiles(sLocalizedWindowGfxLanguage3);
+        break;
+    default:
+        CopyWindowTiles(sLocalizedWindowGfx);
+        break;
     }
     BgPalette_LoadRange((u8 *)sSaveSelectBgPalette, 4, 1, 0xF);
     Gfx_CopyResource(tiles, (void *)(VRAM_BASE + 0x6000), 1);
@@ -103,10 +103,18 @@ s32 TextWindow_AdjustOpening(s32 delta)
     gIwramData.dispCnt |= 0x2100;
     gEwramData->gameState.textWindowOpening += delta;
     amount = gEwramData->gameState.textWindowOpening;
-    if (amount > 35) { amount = 36; finished = 1; }
-    else if (amount <= 0) { amount = 0; finished = 1; }
+    if (amount > 35)
+    {
+        amount = 36;
+        finished = 1;
+    }
+    else if (amount <= 0)
+    {
+        amount = 0;
+        finished = 1;
+    }
     result = Div(amount * 32, 36);
-    gDisplayRegisters.win0V = ((124-result)<<8) | (result+124);
+    gDisplayRegisters.win0V = ((124 - result) << 8) | (result + 124);
     return finished;
 }
 
@@ -117,14 +125,19 @@ s32 TextWindow_AdjustOpening(s32 delta)
  */
 void TextWindow_Close(void)
 {
-    gIwramData.dispCnt&=0x9FFF;
-    gIwramData.dispCnt&=0x1FFF;
-    gDisplayRegisters.bldY=0;
-    if(gEwramData->gameState.stateFlags&STATE_ENDING_SEQUENCE)
-    {DMA_FILL_32(3,0,(void *)(BG_SCREEN_ADDR(28)),0x800);}
+    gIwramData.dispCnt &= 0x9FFF;
+    gIwramData.dispCnt &= 0x1FFF;
+    gDisplayRegisters.bldY = 0;
+    if (gEwramData->gameState.stateFlags & STATE_ENDING_SEQUENCE)
+    {
+        DMA_FILL_32(3, 0, (void *)(BG_SCREEN_ADDR(28)), 0x800);
+    }
     else
-    {Hud_Init();gEwramData->gameState.stateFlags&=~STATE_HUD_HIDDEN;}
-    gEwramData->gameState.textWindowPause=255;
+    {
+        Hud_Init();
+        gEwramData->gameState.stateFlags &= ~STATE_HUD_HIDDEN;
+    }
+    gEwramData->gameState.textWindowPause = 255;
 }
 
 /**
@@ -146,7 +159,7 @@ void TextWindow_Begin(s32 textId)
     gDisplayRegisters.winOut_L = 0x1F;
     ram->gameState.conversationText = Text_GetLocalizedEntry(textId);
     ram->gameState.insertedTextAddress = 0;
-    ram->gameState.textWindowState = 0;
+    ram->gameState.textWindowState = TEXT_WINDOW_STATE_PRINT;
     ram->gameState.insertedTextOffset = 0;
     ram->gameState.conversationTextOffset = 0;
     ram->gameState.textWindowPause = 0;
@@ -179,12 +192,12 @@ static inline s32 ScanText(u8 *commands, s32 offset)
             advance();
             break;
         case 8:
-            {
-                s32 parameter = commands[offset + 1];
-                offset += 2;
-                Text_SetForegroundColor(parameter);
-            }
-            break;
+        {
+            s32 parameter = commands[offset + 1];
+            offset += 2;
+            Text_SetForegroundColor(parameter);
+        }
+        break;
         case 9:
             offset++;
             reset();
@@ -225,8 +238,10 @@ static inline void DrawCursor(s32 blink)
 }
 
 #define SAVE_OFFSET(event, offset) \
-    if ((event)->insertedTextAddress) (event)->insertedTextOffset = offset; \
-    else (event)->conversationTextOffset = offset
+    if ((event)->insertedTextAddress) \
+        (event)->insertedTextOffset = offset; \
+    else \
+        (event)->conversationTextOffset = offset
 
 /* Update the conversation text window; returns 1 when it has been closed. */
 s32 TextWindow_Update(void)
@@ -234,158 +249,158 @@ s32 TextWindow_Update(void)
     struct GameState *event = &gEwramData->gameState;
     s32 ret = 0;
 
-    if (gEwramData->gameState.textWindowPause && gEwramData->gameState.textWindowState <= 4)
+    if (gEwramData->gameState.textWindowPause && gEwramData->gameState.textWindowState <= TEXT_WINDOW_STATE_DELAY)
         return 0;
-    if (event->textWindowState == 4)
+    if (event->textWindowState == TEXT_WINDOW_STATE_DELAY)
     {
         if (event->textCharacterTimer == 0 || --event->textCharacterTimer == 0)
-            event->textWindowState = 0;
+            event->textWindowState = TEXT_WINDOW_STATE_PRINT;
     }
     switch (event->textWindowState)
     {
-    case 0:
+    case TEXT_WINDOW_STATE_PRINT:
+    {
+        s32 cont = 1;
+        struct EwramData_EntityData *obj = event->sceneController;
+        gDisplayRegisters.bgCnt[0] = 0x1C04;
+        do
         {
-            s32 cont = 1;
-            struct EwramData_EntityData *obj = event->sceneController;
-            gDisplayRegisters.bgCnt[0] = 0x1C04;
-            do
+            u8 *text;
+            u8 *commands;
+            u8 *p;
+            u8 c;
+            s32 printable;
+            s32 offset;
+            if (event->insertedTextAddress)
             {
-                u8 *text;
-                u8 *commands;
-                u8 *p;
-                u8 c;
-                s32 printable;
-                s32 offset;
-                if (event->insertedTextAddress)
-                {
-                    text = (u8 *)event->insertedTextAddress;
-                    offset = event->insertedTextOffset;
-                }
+                text = (u8 *)event->insertedTextAddress;
+                offset = event->insertedTextOffset;
+            }
+            else
+            {
+                text = event->conversationText;
+                offset = event->conversationTextOffset;
+            }
+            commands = text + 2;
+            offset = ScanText(text + 2, offset);
+            SAVE_OFFSET(event, offset);
+            c = commands[offset];
+            printable = c & 0xE0;
+            p = commands + offset;
+            if (printable)
+            {
+                u8 delay;
+                offset++;
+                if (!(gEwramData->inputData.heldInput & 2))
+                    delay = event->textCharacterDelay;
                 else
+                    delay = 0;
+                event->textCharacterTimer = delay;
+                if (event->textCharacterDelay)
                 {
-                    text = event->conversationText;
-                    offset = event->conversationTextOffset;
+                    event->textWindowState = TEXT_WINDOW_STATE_DELAY;
+                    cont = 0;
                 }
-                commands = text + 2;
-                offset = ScanText(text + 2, offset);
-                SAVE_OFFSET(event, offset);
-                c = commands[offset];
-                printable = c & 0xE0;
-                p = commands + offset;
-                if (printable)
+            }
+            else
+            {
+                switch (c)
                 {
-                    u8 delay;
+                case 3:
+                {
+                    u8 i = p[1];
+                    DMA_FILL_32(3, 0, VRAM_BASE + 0x6000, 0x1554);
+                    DMA_FILL_16(3, 0, BG_SCREEN_ADDR(28), 0x800);
+                    DMA_FILL_32(3, 0, VRAM_BASE + 0x4000, 0x1000);
+                    event->pad_4CE[0] = p[1];
+                    gDisplayRegisters.bgOfs[0].hOfs = sTextWindowScrollOffsets[i * 2] << 3;
+                    gDisplayRegisters.bgOfs[0].vOfs = ((sTextWindowScrollOffsets + 1)[i * 2] << 3) - 4;
+                    offset += 2;
+                    event->textWindowOpening = 0;
+                    event->textWindowState = TEXT_WINDOW_STATE_OPEN;
+                    cont = 0;
+                }
+                break;
+                case 4:
                     offset++;
-                    if (!(gEwramData->inputData.heldInput & 2))
-                        delay = event->textCharacterDelay;
-                    else
-                        delay = 0;
-                    event->textCharacterTimer = delay;
-                    if (event->textCharacterDelay)
-                    {
-                        event->textWindowState = 4;
-                        cont = 0;
-                    }
-                }
-                else
+                    Text12_ClearRegion();
+                    Text8_ClearRegion();
+                    event->textWindowOpening = 0x24;
+                    event->textWindowState = TEXT_WINDOW_STATE_SHRINK;
+                    cont = 0;
+                    DMA_FILL_32(3, 0, VRAM_BASE + 0x6000, 0x1554);
+                    DMA_FILL_32(3, 0, VRAM_BASE + 0x6000, 0x1000);
+                    DMA_FILL_16(3, 0, BG_SCREEN_ADDR(28), 0x800);
+                    break;
+                case 1:
+                    event->insertedTextAddress = (u32)Text_GetLocalizedEntry(p[1]);
+                    offset = 0;
+                    break;
+                case 2:
                 {
-                    switch (c)
+                    u8 arg = p[1];
+                    offset += 2;
+                    switch (arg)
                     {
-                    case 3:
-                        {
-                            u8 i = p[1];
-                            DMA_FILL_32(3, 0, VRAM_BASE + 0x6000, 0x1554);
-                            DMA_FILL_16(3, 0, BG_SCREEN_ADDR(28), 0x800);
-                            DMA_FILL_32(3, 0, VRAM_BASE + 0x4000, 0x1000);
-                            event->pad_4CE[0] = p[1];
-                            gDisplayRegisters.bgOfs[0].hOfs = sTextWindowScrollOffsets[i * 2] << 3;
-                            gDisplayRegisters.bgOfs[0].vOfs = ((sTextWindowScrollOffsets + 1)[i * 2] << 3) - 4;
-                            offset += 2;
-                            event->textWindowOpening = 0;
-                            event->textWindowState = 2;
-                            cont = 0;
-                        }
-                        break;
-                    case 4:
-                        offset++;
-                        Text12_ClearRegion();
-                        Text8_ClearRegion();
-                        event->textWindowOpening = 0x24;
-                        event->textWindowState = 3;
-                        cont = 0;
-                        DMA_FILL_32(3, 0, VRAM_BASE + 0x6000, 0x1554);
-                        DMA_FILL_32(3, 0, VRAM_BASE + 0x6000, 0x1000);
-                        DMA_FILL_16(3, 0, BG_SCREEN_ADDR(28), 0x800);
+                    case 0:
+                        event->textWindowPause = 1;
                         break;
                     case 1:
-                        event->insertedTextAddress = (u32)Text_GetLocalizedEntry(p[1]);
-                        offset = 0;
-                        break;
-                    case 2:
-                        {
-                            u8 arg = p[1];
-                            offset += 2;
-                            switch (arg)
-                            {
-                            case 0:
-                                event->textWindowPause = 1;
-                                break;
-                            case 1:
-                                obj->subState++;
-                                obj->stage = 0;
-                                break;
-                            }
-                        }
-                        break;
-                    case 5:
-                        offset++;
-                        cont = 0;
-                        event->textWindowState++;
-                        break;
-                    case 7:
-                        {
-                            u8 id = p[1];
-                            offset += 2;
-                            event->textWindowLabelId = id;
-                            Text8_ClearRegion();
-                            Text_PrintWithCommands(Text_GetLocalizedEntry(id), 0, 0);
-                            event->textCharacterTimer = event->textCharacterDelay;
-                            event->textWindowState = 4;
-                            cont = 0;
-                        }
-                        break;
-                    case 10:
-                        if (event->insertedTextAddress)
-                        {
-                            event->insertedTextAddress = 0;
-                            offset = event->conversationTextOffset + 2;
-                        }
-                        else
-                        {
-                            s32 r = Conversation_LoadNextText();
-                            if (r == 0)
-                            {
-                                gDisplayRegisters.bldY = r;
-                                event->textWindowState = 5;
-                                cont = 0;
-                                break;
-                            }
-                            offset = 0;
-                        }
-                        break;
-                    default:
-                        offset++;
+                        obj->subState++;
+                        obj->stage = 0;
                         break;
                     }
                 }
-                SAVE_OFFSET(event, offset);
-            } while (cont);
-        }
-        break;
-    case 1:
+                break;
+                case 5:
+                    offset++;
+                    cont = 0;
+                    event->textWindowState++;
+                    break;
+                case 7:
+                {
+                    u8 id = p[1];
+                    offset += 2;
+                    event->textWindowLabelId = id;
+                    Text8_ClearRegion();
+                    Text_PrintWithCommands(Text_GetLocalizedEntry(id), 0, 0);
+                    event->textCharacterTimer = event->textCharacterDelay;
+                    event->textWindowState = TEXT_WINDOW_STATE_DELAY;
+                    cont = 0;
+                }
+                break;
+                case 10:
+                    if (event->insertedTextAddress)
+                    {
+                        event->insertedTextAddress = 0;
+                        offset = event->conversationTextOffset + 2;
+                    }
+                    else
+                    {
+                        s32 r = Conversation_LoadNextText();
+                        if (r == 0)
+                        {
+                            gDisplayRegisters.bldY = r;
+                            event->textWindowState = TEXT_WINDOW_STATE_HIDE;
+                            cont = 0;
+                            break;
+                        }
+                        offset = 0;
+                    }
+                    break;
+                default:
+                    offset++;
+                    break;
+                }
+            }
+            SAVE_OFFSET(event, offset);
+        } while (cont);
+    }
+    break;
+    case TEXT_WINDOW_STATE_WAIT_KEY:
         DrawCursor(gEwramData->frameCounter & 8);
         break;
-    case 2:
+    case TEXT_WINDOW_STATE_OPEN:
         if (TextWindow_AdjustOpening(3))
         {
             u8 i = event->pad_4CE[0];
@@ -408,20 +423,20 @@ s32 TextWindow_Update(void)
             Text8_SetRegion(0, 6, 0xF, 1);
             Text8_ClearRegion();
             DrawRow(x, y2, 0xE0C0, 0xB);
-            event->textWindowState = 0;
+            event->textWindowState = TEXT_WINDOW_STATE_PRINT;
         }
         break;
-    case 3:
+    case TEXT_WINDOW_STATE_SHRINK:
         if (TextWindow_AdjustOpening(-3))
-            event->textWindowState = 0;
+            event->textWindowState = TEXT_WINDOW_STATE_PRINT;
         break;
-    case 4:
+    case TEXT_WINDOW_STATE_DELAY:
         break;
-    case 5:
+    case TEXT_WINDOW_STATE_HIDE:
         gIwramData.dispCnt &= 0xFEFF;
         event->textWindowState++;
         break;
-    case 6:
+    case TEXT_WINDOW_STATE_CLOSE:
         TextWindow_Close();
         gIwramData.dispCnt |= 0x100;
         ret = 1;
@@ -429,12 +444,12 @@ s32 TextWindow_Update(void)
     }
     if (gEwramData->inputData.newInput & 1)
     {
-        if (event->textWindowState == 1)
+        if (event->textWindowState == TEXT_WINDOW_STATE_WAIT_KEY)
         {
             PlaySong(0x132);
             DrawCursor(-1);
             event->textCharacterDelay = 1;
-            event->textWindowState = 0;
+            event->textWindowState = TEXT_WINDOW_STATE_PRINT;
         }
         else
             event->textCharacterDelay = 0;
@@ -486,12 +501,12 @@ s32 Text_PrintWithCommands(u8 *text, s32 initialOffset, s32 mode)
             advance();
             break;
         case 8:
-            {
-                s32 parameter = commands[offset + 1];
-                offset += 2;
-                Text_SetForegroundColor(parameter);
-            }
-            break;
+        {
+            s32 parameter = commands[offset + 1];
+            offset += 2;
+            Text_SetForegroundColor(parameter);
+        }
+        break;
         case 9:
             offset++;
             reset();

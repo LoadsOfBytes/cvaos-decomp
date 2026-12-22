@@ -33,4 +33,3 @@ const s32 sNemesisAttackSets[][9] = {
         2,
     },
 };
-

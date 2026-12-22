@@ -97,7 +97,7 @@ void BgEffect_DeepeningHWave(s32 bgNum, s32 top, s32 height, s32 depth)
     {
         *hBlankBuf++ = bgOfs->hOfs;
     }
-    
+
     gEwramData->hBlankEffect.requestStart = 1;
 }
 
@@ -213,7 +213,7 @@ void BgEffect_SkewWave(s32 bgNum, s32 top, s32 bottom)
         }
         else
         {
-            wave = Sin((s32) (((-(top << 0xC)) + 0x1000 * scanline) + (frameCtr << 0xD)) >> 2);
+            wave = Sin((s32)(((-(top << 0xC)) + 0x1000 * scanline) + (frameCtr << 0xD)) >> 2);
             offset = 8 * scanline + top * -8;
             *hBlankBuf = bgOfs->hOfs + ((offset - ((offset * (wave + baseWave)) >> 0x13)) / height);
         }
@@ -351,7 +351,7 @@ void BgEffect_Bg2RotateAndPulse(s32 scrX, s32 scrY, s32 rotateSpeed)
     src.sx = (Sin(timer << 7) >> 8) + 0x100;
     src.sy = 0x100;
     src.alpha = (timer * rotateSpeed) << 7;
-    BgAffineSet(&src, (struct BgAffineDstData *) &gDisplayRegisters.bg2PA, 1);
+    BgAffineSet(&src, (struct BgAffineDstData *)&gDisplayRegisters.bg2PA, 1);
 }
 
 /**
@@ -394,7 +394,7 @@ void Display_RestoreState(void)
     gIwramData.vcountDmaMode = saved->vcountDmaMode;
     gEwramData->hBlankEffect.requestStart = saved->hBlankRequestStart;
     gEwramData->hBlankEffect.vcountSetting = saved->hBlankVcountSetting;
-    
+
     DMA_COPY_32(3, &gameState->savedDisplay.bgControlBytes, &gDisplayRegisters.bgCnt, sizeof(gameState->savedDisplay.bgControlBytes));
     DMA_COPY_32(3, &gameState->savedWindowRegisters, &gDisplayRegisters.win0H, sizeof(gameState->savedWindowRegisters));
 }
@@ -457,268 +457,268 @@ void Bg_UpdateScrollModes(void)
         vOfs = &gDisplayRegisters.bgOfs[bgNum].vOfs;
         switch (layer->scrollMode)
         {
-            case 1:
-                BgMap_ScrollWithMargin(bgNum, scrollX, scrollY);
-                break;
+        case 1:
+            BgMap_ScrollWithMargin(bgNum, scrollX, scrollY);
+            break;
 
-            case 5:
-                BgMap_ScrollWithMargin(bgNum, scrollX * 2, scrollY);
-                break;
+        case 5:
+            BgMap_ScrollWithMargin(bgNum, scrollX * 2, scrollY);
+            break;
 
-            case 6:
-                BgMap_ScrollWithMargin(bgNum, scrollX, scrollY * 2);
-                break;
+        case 6:
+            BgMap_ScrollWithMargin(bgNum, scrollX, scrollY * 2);
+            break;
 
-            case 7:
-                BgMap_ScrollWithMargin(bgNum, scrollX * 2, scrollY * 2);
-                break;
+        case 7:
+            BgMap_ScrollWithMargin(bgNum, scrollX * 2, scrollY * 2);
+            break;
 
-            case 2:
-                BgMap_ScrollWithMargin(bgNum, scrollX >> 1, scrollY);
-                break;
+        case 2:
+            BgMap_ScrollWithMargin(bgNum, scrollX >> 1, scrollY);
+            break;
 
-            case 3:
-                BgMap_ScrollWithMargin(bgNum, scrollX, scrollY >> 1);
-                break;
+        case 3:
+            BgMap_ScrollWithMargin(bgNum, scrollX, scrollY >> 1);
+            break;
 
-            case 4:
-                BgMap_ScrollWithMargin(bgNum, scrollX >> 1, scrollY >> 1);
-                break;
+        case 4:
+            BgMap_ScrollWithMargin(bgNum, scrollX >> 1, scrollY >> 1);
+            break;
 
-            case 8:
-                ofs->hOfs += 1;
-                break;
+        case 8:
+            ofs->hOfs += 1;
+            break;
 
-            case 9:
-                ofs->hOfs += ~scrollX;
-                break;
+        case 9:
+            ofs->hOfs += ~scrollX;
+            break;
 
-            case 10:
-                if ((gEwramData->gameState.gameFlagsTail[GAME_FLAG_WORD(FLAG_JULIUS_ROOM_CLEARED) - 2] & GAME_FLAG_BIT(FLAG_JULIUS_ROOM_CLEARED)) != 0)
-                {
-                    *vOfs -= 2;
-                }
-                break;
+        case 10:
+            if ((gEwramData->gameState.gameFlagsTail[GAME_FLAG_WORD(FLAG_JULIUS_ROOM_CLEARED) - 2] & GAME_FLAG_BIT(FLAG_JULIUS_ROOM_CLEARED)) != 0)
+            {
+                *vOfs -= 2;
+            }
+            break;
 
-            case 11:
-                BgMap_ScrollWithMargin(bgNum, Bg_ScaleScroll(layer->pixelWidth, bg->pixelWidth, scrollX, 0xF0, 0xF0), scrollY);
-                break;
+        case 11:
+            BgMap_ScrollWithMargin(bgNum, Bg_ScaleScroll(layer->pixelWidth, bg->pixelWidth, scrollX, 0xF0, 0xF0), scrollY);
+            break;
 
-            case 12:
-                BgMap_ScrollWithMargin(bgNum, scrollX, Bg_ScaleScroll(layer->pixelHeight, bg->pixelHeight, scrollY, 0xD0, 0xD0));
-                break;
+        case 12:
+            BgMap_ScrollWithMargin(bgNum, scrollX, Bg_ScaleScroll(layer->pixelHeight, bg->pixelHeight, scrollY, 0xD0, 0xD0));
+            break;
 
-            case 13:
-                BgMap_ScrollWithMargin(bgNum, Bg_ScaleScroll(layer->pixelWidth, bg->pixelWidth, scrollX, 0xF0, 0xF0), Bg_ScaleScroll(layer->pixelHeight, bg->pixelHeight, scrollY, 0xD0, 0xD0));
-                break;
+        case 13:
+            BgMap_ScrollWithMargin(bgNum, Bg_ScaleScroll(layer->pixelWidth, bg->pixelWidth, scrollX, 0xF0, 0xF0), Bg_ScaleScroll(layer->pixelHeight, bg->pixelHeight, scrollY, 0xD0, 0xD0));
+            break;
 
-            case 14:
-                BgEffect_Bg3ScanlineParallax();
-                break;
+        case 14:
+            BgEffect_Bg3ScanlineParallax();
+            break;
 
-            case 15:
-                BgMap_ScrollWithMargin(bgNum, Bg_ScaleScroll(layer->pixelWidth, bg->pixelWidth, scrollX, 0xF0, 0xF0), Bg_ScaleScroll(layer->pixelHeight, bg->pixelHeight, scrollY, 0xD0, 0xD0));
-                BgEffect_DeepeningHWave(bgNum, 0, SCREEN_SIZE_Y, 1);
+        case 15:
+            BgMap_ScrollWithMargin(bgNum, Bg_ScaleScroll(layer->pixelWidth, bg->pixelWidth, scrollX, 0xF0, 0xF0), Bg_ScaleScroll(layer->pixelHeight, bg->pixelHeight, scrollY, 0xD0, 0xD0));
+            BgEffect_DeepeningHWave(bgNum, 0, SCREEN_SIZE_Y, 1);
+            break;
+
+        case 16:
+            BgMap_ScrollWithMargin(bgNum, Bg_ScaleScroll(layer->pixelWidth, bg->pixelWidth, scrollX, 0xF0, 0xF0), Bg_ScaleScroll(layer->pixelHeight, bg->pixelHeight, scrollY, 0xD0, 0xD0));
+            BgEffect_HWaveInRange(bgNum, 0, SCREEN_SIZE_Y, 2);
+            break;
+
+        case 18:
+            BgEffect_Bg2Perspective();
+            break;
+
+        case 19:
+            if (!(gEwramData->gameState.bossRushMode) && (gEwramData->gameState.gameFlagsTail[GAME_FLAG_WORD(FLAG_HEADHUNTER_ROOM_CLEARED) - 2] & GAME_FLAG_BIT(FLAG_HEADHUNTER_ROOM_CLEARED)))
+            {
+                gIwramData.dispCnt &= ~DCNT_BG2;
+            }
+            BgMap_ScrollWithMargin(bgNum, scrollX, scrollY);
+            break;
+
+        case 20:
+            step = gEwramData->gameState.bgEffectFrameCounter;
+            hblank = (s16 *)&gEwramData->hBlankEffect.hBlankBuffer[1 - gEwramData->hBlankEffect.currentBuffer];
+            HBlankEffectSetup(0, SCREEN_SIZE_Y, 2, REG_BG3HOFS);
+
+            for (i = 0; i < 0x80; i++)
+            {
+                *hblank++ = 0;
+            }
+
+            for (i = 0; i < 8; i++)
+            {
+                *hblank++ = step;
+            }
+
+            for (i = 0; i < 8; i++)
+            {
+                *hblank++ = (step * 3) >> 1;
+            }
+
+            for (i = 0; i < 0x14; i++)
+            {
+                *hblank++ = step * 2;
+            }
+
+            gEwramData->hBlankEffect.requestStart = 1;
+            break;
+
+        case 21:
+            if (gEwramData->gameState.gameFlagsTail[GAME_FLAG_WORD(FLAG_JULIUS_ROOM_CLEARED) - 2] & GAME_FLAG_BIT(FLAG_JULIUS_ROOM_CLEARED))
+            {
+                src.texX = 0x8000;
+                src.texY = 0x8000;
+                src.scrX = 0x70;
+                src.scrY = 0x38;
+                src.sx = 0x80;
+                src.sy = 0x80;
+                src.alpha = -gEwramData->gameState.bgEffectFrameCounter << 9;
+                BgAffineSet(&src, (struct BgAffineDstData *)&gDisplayRegisters.bg2PA, 1);
+            }
+            else
+            {
+                gIwramData.dispCnt &= ~DCNT_BG2;
+            }
+            break;
+
+        case 23:
+            BgMap_ScrollWithMargin(bgNum, Bg_ScaleScroll(layer->pixelWidth, bg->pixelWidth, scrollX, 0xF0, 0xF0), scrollY);
+            BgEffect_DeepeningHWave(bgNum, (s32)(SCREEN_SIZE_Y * 0.7f), (s32)(SCREEN_SIZE_Y * 0.3f), 3);
+            break;
+
+        case 24:
+            BgMap_ScrollWithMargin(bgNum, scrollX, scrollY);
+            BgEffect_HWaveInRange(bgNum, 0xB0, 0x200, 1);
+            break;
+
+        case 25:
+            BgEffect_HWaveInRange(bgNum, 0x70, 0x100, 1);
+            break;
+
+        case 26:
+            BgMap_ScrollWithMargin(bgNum, scrollX, scrollY);
+            break;
+
+        case 27:
+            spin = gEwramData->gameState.bgEffectFrameCounter;
+            src1.texX = 0x8000;
+            src1.texY = 0x8000;
+            src1.scrX = 0x100 - bg->xPos.part16.integer;
+            src1.scrY = 0x100 - bg->yPos.part16.integer;
+            src1.sy = src1.sx = ((Sin(spin * 0x10) * 3) >> 0xD) + 0x58;
+            src1.alpha = -spin << 7;
+            BgAffineSet(&src1, (struct BgAffineDstData *)&gDisplayRegisters.bg2PA, 1);
+            break;
+
+        case 28:
+            BgEffect_SkewWaveSteep(bgNum, 0x38, 0x90);
+            break;
+
+        case 29:
+            BgEffect_SkewWaveSteep(bgNum, 0x70, 0xCC);
+            break;
+
+        case 30:
+            waveShift = 1;
+            wavePhase = gEwramData->gameState.bgEffectFrameCounter;
+            waveBase = &gDisplayRegisters.bgOfs[bgNum].vOfs;
+            waveLine = (s16 *)&gEwramData->hBlankEffect.hBlankBuffer[1 - gEwramData->hBlankEffect.currentBuffer];
+            HBlankEffectSetup(0, SCREEN_SIZE_Y, 2, (struct BgOffset *)REG_BG0VOFS + bgNum);
+
+            waveShift = 0xD;
+            wavePhase <<= 0xA;
+            freq = 0xB;
+            for (j = 0; j < SCREEN_SIZE_Y; j++)
+            {
+                *waveLine++ = (Sin((j << freq) + wavePhase) >> waveShift) + *waveBase;
+            }
+
+            gEwramData->hBlankEffect.requestStart = 1;
+            layer->xPos.whole += scrollX;
+            ofs->hOfs = layer->xPos.part16.integer;
+            break;
+
+        case 31:
+            BgMap_ScrollWithMargin(bgNum, scrollX, scrollY);
+            swayLine = (s16 *)&gEwramData->hBlankEffect.hBlankBuffer[1 - gEwramData->hBlankEffect.currentBuffer];
+            swayBase = &gDisplayRegisters.bgOfs[bgNum].hOfs;
+            HBlankEffectSetup(0, SCREEN_SIZE_Y, 2, (struct BgOffset *)REG_BG0HOFS + bgNum);
+
+            sway = Sin(gEwramData->frameCounter << 8) >> 0xF;
+            for (k = 0; k < SCREEN_SIZE_Y; k++)
+            {
+                *swayLine++ = *swayBase + sway;
+            }
+
+            gEwramData->hBlankEffect.requestStart = 1;
+            break;
+
+        case 32:
+            centerX = 0x78;
+            centerY = 0x50;
+            direction = 1;
+
+            switch (GetRoomFromMapPosition(GetEntityRoomXPositionInteger(gEwramData->playerState.player), GetEntityRoomYPositionInteger(gEwramData->playerState.player)))
+            {
+            case 0:
+                centerX = 0xD0;
+                centerY = 0x30;
+                direction = 1;
                 break;
 
             case 16:
-                BgMap_ScrollWithMargin(bgNum, Bg_ScaleScroll(layer->pixelWidth, bg->pixelWidth, scrollX, 0xF0, 0xF0), Bg_ScaleScroll(layer->pixelHeight, bg->pixelHeight, scrollY, 0xD0, 0xD0));
-                BgEffect_HWaveInRange(bgNum, 0, SCREEN_SIZE_Y, 2);
-                break;
-
-            case 18:
-                BgEffect_Bg2Perspective();
-                break;
-
-            case 19:
-                if (!(gEwramData->gameState.bossRushMode) && (gEwramData->gameState.gameFlagsTail[GAME_FLAG_WORD(FLAG_HEADHUNTER_ROOM_CLEARED) - 2] & GAME_FLAG_BIT(FLAG_HEADHUNTER_ROOM_CLEARED)))
-                {
-                    gIwramData.dispCnt &= ~DCNT_BG2;
-                }
-                BgMap_ScrollWithMargin(bgNum, scrollX, scrollY);
-                break;
-
-            case 20:
-                step = gEwramData->gameState.bgEffectFrameCounter;
-                hblank = (s16*)&gEwramData->hBlankEffect.hBlankBuffer[1 - gEwramData->hBlankEffect.currentBuffer];
-                HBlankEffectSetup(0, SCREEN_SIZE_Y, 2, REG_BG3HOFS);
-
-                for (i = 0; i < 0x80; i++)
-                {
-                    *hblank++ = 0;
-                }
-
-                for (i = 0; i < 8; i++)
-                {
-                    *hblank++ = step;
-                }
-
-                for (i = 0; i < 8; i++)
-                {
-                    *hblank++ = (step * 3) >> 1;
-                }
-
-                for (i = 0; i < 0x14; i++)
-                {
-                    *hblank++ = step * 2;
-                }
-
-                gEwramData->hBlankEffect.requestStart = 1;
-                break;
-
-            case 21:
-                if (gEwramData->gameState.gameFlagsTail[GAME_FLAG_WORD(FLAG_JULIUS_ROOM_CLEARED) - 2] & GAME_FLAG_BIT(FLAG_JULIUS_ROOM_CLEARED))
-                {
-                    src.texX = 0x8000;
-                    src.texY = 0x8000;
-                    src.scrX = 0x70;
-                    src.scrY = 0x38;
-                    src.sx = 0x80;
-                    src.sy = 0x80;
-                    src.alpha = -gEwramData->gameState.bgEffectFrameCounter << 9;
-                    BgAffineSet(&src, (struct BgAffineDstData *) &gDisplayRegisters.bg2PA, 1);
-                }
-                else
-                {
-                    gIwramData.dispCnt &= ~DCNT_BG2;
-                }
-                break;
-
-            case 23:
-                BgMap_ScrollWithMargin(bgNum, Bg_ScaleScroll(layer->pixelWidth, bg->pixelWidth, scrollX, 0xF0, 0xF0), scrollY);
-                BgEffect_DeepeningHWave(bgNum, (s32)(SCREEN_SIZE_Y * 0.7f), (s32)(SCREEN_SIZE_Y * 0.3f), 3);
-                break;
-
-            case 24:
-                BgMap_ScrollWithMargin(bgNum, scrollX, scrollY);
-                BgEffect_HWaveInRange(bgNum, 0xB0, 0x200, 1);
-                break;
-
-            case 25:
-                BgEffect_HWaveInRange(bgNum, 0x70, 0x100, 1);
-                break;
-
-            case 26:
-                BgMap_ScrollWithMargin(bgNum, scrollX, scrollY);
-                break;
-
-            case 27:
-                spin = gEwramData->gameState.bgEffectFrameCounter;
-                src1.texX = 0x8000;
-                src1.texY = 0x8000;
-                src1.scrX = 0x100 - bg->xPos.part16.integer;
-                src1.scrY = 0x100 - bg->yPos.part16.integer;
-                src1.sy = src1.sx = ((Sin(spin * 0x10) * 3) >> 0xD) + 0x58;
-                src1.alpha = -spin << 7;
-                BgAffineSet(&src1, (struct BgAffineDstData *) &gDisplayRegisters.bg2PA, 1);
-                break;
-
-            case 28:
-                BgEffect_SkewWaveSteep(bgNum, 0x38, 0x90);
-                break;
-
-            case 29:
-                BgEffect_SkewWaveSteep(bgNum, 0x70, 0xCC);
-                break;
-
-            case 30:
-                waveShift = 1;
-                wavePhase = gEwramData->gameState.bgEffectFrameCounter;
-                waveBase = &gDisplayRegisters.bgOfs[bgNum].vOfs;
-                waveLine = (s16*)&gEwramData->hBlankEffect.hBlankBuffer[1 - gEwramData->hBlankEffect.currentBuffer];
-                HBlankEffectSetup(0, SCREEN_SIZE_Y, 2, (struct BgOffset *)REG_BG0VOFS + bgNum);
-
-                waveShift = 0xD;
-                wavePhase <<= 0xA;
-                freq = 0xB;
-                for (j = 0; j < SCREEN_SIZE_Y; j++)
-                {
-                    *waveLine++ = (Sin((j << freq) + wavePhase) >> waveShift) + *waveBase;
-                }
-
-                gEwramData->hBlankEffect.requestStart = 1;
-                layer->xPos.whole += scrollX;
-                ofs->hOfs = layer->xPos.part16.integer;
-                break;
-
-            case 31:
-                BgMap_ScrollWithMargin(bgNum, scrollX, scrollY);
-                swayLine = (s16*)&gEwramData->hBlankEffect.hBlankBuffer[1 - gEwramData->hBlankEffect.currentBuffer];
-                swayBase = &gDisplayRegisters.bgOfs[bgNum].hOfs;
-                HBlankEffectSetup(0, SCREEN_SIZE_Y, 2, (struct BgOffset *)REG_BG0HOFS + bgNum);
-
-                sway = Sin(gEwramData->frameCounter << 8) >> 0xF;
-                for (k = 0; k < SCREEN_SIZE_Y; k++)
-                {
-                    *swayLine++ = *swayBase + sway;
-                }
-
-                gEwramData->hBlankEffect.requestStart = 1;
-                break;
-
-            case 32:
                 centerX = 0x78;
-                centerY = 0x50;
+                centerY = 0x78;
                 direction = 1;
-                
-                switch (GetRoomFromMapPosition(GetEntityRoomXPositionInteger(gEwramData->playerState.player), GetEntityRoomYPositionInteger(gEwramData->playerState.player)))
-                {
-                    case 0:
-                        centerX = 0xD0;
-                        centerY = 0x30;
-                        direction = 1;
-                        break;
-
-                    case 16:
-                        centerX = 0x78;
-                        centerY = 0x78;
-                        direction = 1;
-                        break;
-
-                    case 33:
-                        centerX = 0x20;
-                        centerY = 0x68;
-                        direction = -1;
-                        break;
-
-                    case 34:
-                        centerX = 0x20;
-                        centerY = 0x50;
-                        direction = -1;
-                        break;
-
-                    case 35:
-                        centerX = 0x20;
-                        centerY = 0x50;
-                        direction = -1;
-                        break;
-
-                    case 39:
-                        centerX = 0x20;
-                        centerY = 0x10;
-                        direction = -1;
-                        break;
-                }
-                BgEffect_Bg2RotateAndPulse(centerX, centerY, direction);
                 break;
 
-            case 36:
-                BgMap_ScrollWithMargin(bgNum, scrollX, scrollY);
-                ripplePhase = gEwramData->gameState.bgEffectFrameCounter;
-                rippleBase = &gDisplayRegisters.bgOfs[bgNum].vOfs;
-                waveLine = (s16*)&gEwramData->hBlankEffect.hBlankBuffer[1 - gEwramData->hBlankEffect.currentBuffer];
-                HBlankEffectSetup(0, SCREEN_SIZE_Y, 2, (struct BgOffset *)REG_BG0VOFS + bgNum);
-
-                rippleShift = 0xE;
-                ripplePhase <<= 0xA;
-                freq = 0xC;
-                for (line = 0; line < 160; line++)
-                {
-                    *waveLine++ = (Sin((line << freq) + ripplePhase) >> rippleShift) + *rippleBase;
-                }
-
-                gEwramData->hBlankEffect.requestStart = 1;
+            case 33:
+                centerX = 0x20;
+                centerY = 0x68;
+                direction = -1;
                 break;
+
+            case 34:
+                centerX = 0x20;
+                centerY = 0x50;
+                direction = -1;
+                break;
+
+            case 35:
+                centerX = 0x20;
+                centerY = 0x50;
+                direction = -1;
+                break;
+
+            case 39:
+                centerX = 0x20;
+                centerY = 0x10;
+                direction = -1;
+                break;
+            }
+            BgEffect_Bg2RotateAndPulse(centerX, centerY, direction);
+            break;
+
+        case 36:
+            BgMap_ScrollWithMargin(bgNum, scrollX, scrollY);
+            ripplePhase = gEwramData->gameState.bgEffectFrameCounter;
+            rippleBase = &gDisplayRegisters.bgOfs[bgNum].vOfs;
+            waveLine = (s16 *)&gEwramData->hBlankEffect.hBlankBuffer[1 - gEwramData->hBlankEffect.currentBuffer];
+            HBlankEffectSetup(0, SCREEN_SIZE_Y, 2, (struct BgOffset *)REG_BG0VOFS + bgNum);
+
+            rippleShift = 0xE;
+            ripplePhase <<= 0xA;
+            freq = 0xC;
+            for (line = 0; line < 160; line++)
+            {
+                *waveLine++ = (Sin((line << freq) + ripplePhase) >> rippleShift) + *rippleBase;
+            }
+
+            gEwramData->hBlankEffect.requestStart = 1;
+            break;
         }
     }
 }
@@ -820,7 +820,7 @@ void Hud_DrawGaugeFrames(void)
         {
             for (k = 0; k < blocks[i].width; k++, x++)
             {
-                *((u16*)(BG_SCREEN_ADDR(28)) + x + y * 0x20) = (0x200 + k + tileX + (tileY + j) * 0x10) | (palette << 12);
+                *((u16 *)(BG_SCREEN_ADDR(28)) + x + y * 0x20) = (0x200 + k + tileX + (tileY + j) * 0x10) | (palette << 12);
                 // VRAM_E000[var_1][var_0] = (0x200 + k + var_2 + (var_3 + j) * 0x10) | (palette << 12);
             }
             x = blocks[i].destinationX;
@@ -921,7 +921,7 @@ void Hud_UpdateHpMpGauges(struct GameState *gameState)
 void Hud_ShowEnemyName(s32 hudMessageId)
 {
     u16 *dst;
-    u8* text;
+    u8 *text;
     s32 textWidth;
     s32 i;
     struct GameState *gameState;
@@ -952,7 +952,7 @@ void Hud_ShowEnemyName(s32 hudMessageId)
     textWidth = (Text8_GetPixelX() + 7) >> 3;
     Text8_Print((void *)Text_GetLocalizedEntry(0x35E), 0);
     width = textWidth;
-    dst = (u16*)&gEwramData->sharedScratchBuffer;
+    dst = (u16 *)&gEwramData->sharedScratchBuffer;
 
     if (gEwramData->gameState.stateFlags & (STATE_HUD_MESSAGES_BLOCKED | STATE_LARGE_WINDOW_OPEN | STATE_MESSAGE_WINDOW_CLOSED))
     {
@@ -1048,7 +1048,7 @@ void Hud_ShowPickupMessage(s32 hudMessageId)
 
     gameState = &gEwramData->gameState;
     bufferIndex = gEwramData->gameState.hudTextBufferIndex;
-    dst = (u16*)&gEwramData->sharedScratchBuffer;
+    dst = (u16 *)&gEwramData->sharedScratchBuffer;
     palette = 4;
     if (gEwramData->gameState.stateFlags & (STATE_HUD_MESSAGES_BLOCKED | STATE_LARGE_WINDOW_OPEN | STATE_MESSAGE_WINDOW_CLOSED))
     {
@@ -1181,7 +1181,7 @@ void Hud_ClearLargeWindowTiles(void)
         {
             for (i = 0; i < 8; i++)
             {
-                *(u32*)((u32*)(VRAM_BASE + 0x5C00) + (j << 7) + (k << 3) + 1 * i) = fillWord;
+                *(u32 *)((u32 *)(VRAM_BASE + 0x5C00) + (j << 7) + (k << 3) + 1 * i) = fillWord;
                 // VRAM_5C00[j][k][i] = var_r5;
             }
         }
@@ -1191,11 +1191,11 @@ void Hud_ClearLargeWindowTiles(void)
     {
         if (i == 0)
         {
-            *(s32* )(VRAM_BASE + 0x5600) = -1;
+            *(s32 *)(VRAM_BASE + 0x5600) = -1;
         }
         else
         {
-            *((u32* )(VRAM_BASE + 0x5600) + i) = fillWord;
+            *((u32 *)(VRAM_BASE + 0x5600) + i) = fillWord;
         }
     }
 
@@ -1203,11 +1203,11 @@ void Hud_ClearLargeWindowTiles(void)
     {
         if (i == 7)
         {
-            *((u32* )(VRAM_BASE + 0x5620) + i) = -1;
+            *((u32 *)(VRAM_BASE + 0x5620) + i) = -1;
         }
         else
         {
-            *((u32* )(VRAM_BASE + 0x5620) + i) = fillWord;
+            *((u32 *)(VRAM_BASE + 0x5620) + i) = fillWord;
         }
     }
 }
@@ -1235,7 +1235,7 @@ void Hud_DrawWindowPrompt(void)
 
     buffer = gEwramData->sharedScratchBuffer;
     column = 0x1C;
-    
+
     if (Hud_IsWindowAreaFree() != 0)
     {
         row = 0x11;
@@ -1247,25 +1247,25 @@ void Hud_DrawWindowPrompt(void)
 
     if (!(gEwramData->gameState.stateFlags & STATE_LARGE_WINDOW_OPEN))
     {
-        tile = ((u16*)gEwramData->sharedScratchBuffer);
+        tile = ((u16 *)gEwramData->sharedScratchBuffer);
         *tile = 0xF228;
-        DmaQueue_DirectCopy(2, (u32 *)buffer, (u32 *) (BG_SCREEN_ADDR(28) + (column * 2) + (row * 0x40)));
+        DmaQueue_DirectCopy(2, (u32 *)buffer, (u32 *)(BG_SCREEN_ADDR(28) + (column * 2) + (row * 0x40)));
         row++;
 
-        tile = ((u16*)gEwramData->sharedScratchBuffer);
+        tile = ((u16 *)gEwramData->sharedScratchBuffer);
         *tile = 0xF238;
-        DmaQueue_DirectCopy(2, (u32 *)buffer, (u32 *) (BG_SCREEN_ADDR(28) + (column * 2) + (row * 0x40)));
+        DmaQueue_DirectCopy(2, (u32 *)buffer, (u32 *)(BG_SCREEN_ADDR(28) + (column * 2) + (row * 0x40)));
     }
     else
     {
-        tile = ((u16*)gEwramData->sharedScratchBuffer);
+        tile = ((u16 *)gEwramData->sharedScratchBuffer);
         *tile = (gEwramData->gameState.inGameTimer & 8) ? 0xF226 : 0xF227;
-        DmaQueue_DirectCopy(2, (u32 *)buffer, (u32 *) (BG_SCREEN_ADDR(28) + (column * 2) + (row * 0x40)));
+        DmaQueue_DirectCopy(2, (u32 *)buffer, (u32 *)(BG_SCREEN_ADDR(28) + (column * 2) + (row * 0x40)));
         row++;
 
-        tile = ((u16*)gEwramData->sharedScratchBuffer);
+        tile = ((u16 *)gEwramData->sharedScratchBuffer);
         *tile = (gEwramData->gameState.inGameTimer & 8) ? 0xF236 : 0xF237;
-        DmaQueue_DirectCopy(2, (u32 *)buffer, (u32 *) (BG_SCREEN_ADDR(28) + (column * 2) + (row * 0x40)));
+        DmaQueue_DirectCopy(2, (u32 *)buffer, (u32 *)(BG_SCREEN_ADDR(28) + (column * 2) + (row * 0x40)));
     }
 }
 
@@ -1301,18 +1301,18 @@ void Hud_ShowLargeSoulWindow(s32 soulType, s32 soulId)
     {
         switch (soulType)
         {
-            case 0:
-                index = 0x1E4;
-                break;
-            case 1:
-                index = 0x21C;
-                break;
-            case 2:
-                index = 0x234;
-                break;
-            case 3:
-                index = 0x257;
-                break;
+        case 0:
+            index = 0x1E4;
+            break;
+        case 1:
+            index = 0x21C;
+            break;
+        case 2:
+            index = 0x234;
+            break;
+        case 3:
+            index = 0x257;
+            break;
         }
         index -= 1 - soulId;
     }
@@ -1329,7 +1329,7 @@ void Hud_ShowLargeSoulWindow(s32 soulType, s32 soulId)
 
     width = 0x1E;
     buffer = gEwramData->sharedScratchBuffer;
-    
+
     if (Hud_IsWindowAreaFree() == 0)
     {
         row = 7;
@@ -1342,32 +1342,32 @@ void Hud_ShowLargeSoulWindow(s32 soulType, s32 soulId)
     firstRow = row;
     for (i = 0; i < 3; i++)
     {
-        dst = (u16*)&gEwramData->sharedScratchBuffer;
+        dst = (u16 *)&gEwramData->sharedScratchBuffer;
         copyRow = row;
         for (j = 0; j < width; j++)
         {
             *dst++ = j + (i << 5) + 0xE2E0;
         }
 
-        DmaQueue_DirectCopy(width << 1, (u32 *)buffer, (u32 *) (BG_SCREEN_ADDR(28) + (column * 2) + (copyRow * 0x40)));
+        DmaQueue_DirectCopy(width << 1, (u32 *)buffer, (u32 *)(BG_SCREEN_ADDR(28) + (column * 2) + (copyRow * 0x40)));
         row++;
     }
 
-    dst = (u16*)&gEwramData->sharedScratchBuffer;
+    dst = (u16 *)&gEwramData->sharedScratchBuffer;
     copyRow = firstRow - 1;
     for (j = 0; j < width; j++)
     {
         *dst++ = 0xE2B0;
     }
-    DmaQueue_DirectCopy(width << 1, (u32 *)buffer, (u32 *) (BG_SCREEN_ADDR(28) + (column * 2) + (copyRow * 0x40)));
+    DmaQueue_DirectCopy(width << 1, (u32 *)buffer, (u32 *)(BG_SCREEN_ADDR(28) + (column * 2) + (copyRow * 0x40)));
 
-    dst = (u16*)&gEwramData->sharedScratchBuffer;
+    dst = (u16 *)&gEwramData->sharedScratchBuffer;
     copyRow = firstRow + 3;
     for (j = 0; j < width; j++)
     {
         *dst++ = 0xE2B1;
     }
-    DmaQueue_DirectCopy(width << 1, (u32 *)buffer, (u32 *) (BG_SCREEN_ADDR(28) + (column * 2) + (copyRow * 0x40)));
+    DmaQueue_DirectCopy(width << 1, (u32 *)buffer, (u32 *)(BG_SCREEN_ADDR(28) + (column * 2) + (copyRow * 0x40)));
 }
 
 /**
@@ -1404,22 +1404,22 @@ void Hud_ShowSoulAcquiredMessage(s32 arg0, s32 arg1, s32 arg2)
 
     switch (arg1)
     {
-        case 0:
-            first = 1;
-            arg0 += 0xE3;
-            break;
-        case 1:
-            first = 2;
-            arg0 += 0x11B;
-            break;
-        case 2:
-            first = 3;
-            arg0 += 0x133;
-            break;
-        case 3:
-            first = 6;
-            arg0 += 0x156;
-            break;
+    case 0:
+        first = 1;
+        arg0 += 0xE3;
+        break;
+    case 1:
+        first = 2;
+        arg0 += 0x11B;
+        break;
+    case 2:
+        first = 3;
+        arg0 += 0x133;
+        break;
+    case 3:
+        first = 6;
+        arg0 += 0x156;
+        break;
     }
 
     if (gEwramData->gameState.stateFlags & STATE_HUD_MESSAGES_BLOCKED)
@@ -1453,7 +1453,7 @@ void Hud_ShowSoulAcquiredMessage(s32 arg0, s32 arg1, s32 arg2)
     if (arg2 != 0)
     {
         column = 0xF - ((width + 4) >> 1);
-        
+
         if (Hud_IsWindowAreaFree() != 0)
         {
             row = 0xC;
@@ -1471,7 +1471,7 @@ void Hud_ShowSoulAcquiredMessage(s32 arg0, s32 arg1, s32 arg2)
     topX = column;
     topY = row;
 
-    dst = (u16*)&gEwramData->sharedScratchBuffer[0];
+    dst = (u16 *)&gEwramData->sharedScratchBuffer[0];
     *dst++ = 0xE220;
     *dst++ = 0xE234;
     *dst++ = 0xE235;
@@ -1482,11 +1482,11 @@ void Hud_ShowSoulAcquiredMessage(s32 arg0, s32 arg1, s32 arg2)
     *dst++ = 0xE622;
     *dst++ = 0xE621;
     *dst++ = 0xE620;
-    DmaQueue_DirectCopy((width + 4) << 1, (u32 *)buffer, (u32 *) (BG_SCREEN_ADDR(28) + (topX * 2) + (topY * 0x40)));
+    DmaQueue_DirectCopy((width + 4) << 1, (u32 *)buffer, (u32 *)(BG_SCREEN_ADDR(28) + (topX * 2) + (topY * 0x40)));
     midX = column;
     midY = row + 1;
 
-    dst = (u16*)&gEwramData->sharedScratchBuffer[0];
+    dst = (u16 *)&gEwramData->sharedScratchBuffer[0];
     *dst++ = 0xE230;
     *dst++ = 0xE231;
     for (i = 0; i < width; i++)
@@ -1495,11 +1495,11 @@ void Hud_ShowSoulAcquiredMessage(s32 arg0, s32 arg1, s32 arg2)
     }
     *dst++ = 0xE631;
     *dst++ = 0xE630;
-    DmaQueue_DirectCopy((width + 4) << 1, (u32 *)buffer, (u32 *) (BG_SCREEN_ADDR(28) + (midX * 2) + (midY * 0x40)));
+    DmaQueue_DirectCopy((width + 4) << 1, (u32 *)buffer, (u32 *)(BG_SCREEN_ADDR(28) + (midX * 2) + (midY * 0x40)));
     bottomX = column;
     bottomY = row + 2;
 
-    dst = (u16*)&gEwramData->sharedScratchBuffer[0];
+    dst = (u16 *)&gEwramData->sharedScratchBuffer[0];
     *dst++ = 0xE240;
     *dst++ = 0xE254;
     *dst++ = 0xE255;
@@ -1510,7 +1510,7 @@ void Hud_ShowSoulAcquiredMessage(s32 arg0, s32 arg1, s32 arg2)
     *dst++ = 0xE642;
     *dst++ = 0xE641;
     *dst++ = 0xE640;
-    DmaQueue_DirectCopy((width + 4) << 1, (u32 *)buffer, (u32 *) (BG_SCREEN_ADDR(28) + (bottomX * 2) + ((bottomY) * 0x40)));
+    DmaQueue_DirectCopy((width + 4) << 1, (u32 *)buffer, (u32 *)(BG_SCREEN_ADDR(28) + (bottomX * 2) + ((bottomY) * 0x40)));
 
     BgPalette_LoadRange((u8 *)sSavePromptBgPalette, first, 1, 0xE);
     BgPalette_LoadRange((u8 *)sTextBgPalette, 1, 1, 0xF);
@@ -1579,7 +1579,7 @@ void Hud_CloseMessageWindow(void)
         vramAddr = (BG_SCREEN_ADDR_INT(28) + 0x1A);
         for (row = 0; row < 4; row++)
         {
-            DmaQueue_DirectCopy(size, (u32 *)buffer, (u32 *) vramAddr);
+            DmaQueue_DirectCopy(size, (u32 *)buffer, (u32 *)vramAddr);
             vramAddr += 0x40;
         }
         vramAddr = 0;
@@ -1684,62 +1684,62 @@ u16 BgLayer_GetInitialScrollX(u16 bg1ScrollX, u8 scrollMode, u8 widthCells, u16 
 
     switch (scrollMode)
     {
-        case 0:
-        case 8:
-        case 9:
-        case 10:
-        case 14:
-        case 17:
-        case 18:
-        case 20:
-        case 21:
-        case 22:
-        case 27:
-        case 28:
-        case 29:
-        case 30:
-        case 32:
-        case 33:
-        case 35:
+    case 0:
+    case 8:
+    case 9:
+    case 10:
+    case 14:
+    case 17:
+    case 18:
+    case 20:
+    case 21:
+    case 22:
+    case 27:
+    case 28:
+    case 29:
+    case 30:
+    case 32:
+    case 33:
+    case 35:
+        scrollX = 0;
+        break;
+
+    case 5:
+    case 7:
+        scrollX *= 2;
+        break;
+
+    case 2:
+    case 4:
+        if (widthCells > 1)
+        {
+            scrollX /= 2;
+        }
+        else
+        {
             scrollX = 0;
-            break;
+        }
+        break;
 
-        case 5:
-        case 7:
-            scrollX *= 2;
-            break;
+    case 11:
+    case 13:
+    case 15:
+    case 16:
+    case 23:
+    case 31:
+        if (widthCells > 1)
+        {
+            bg1Width = bg->pixelWidth;
+            scrollX = (scrollX * (pixelWidth - 0xF0)) / (bg1Width - 0xF0);
+        }
+        else
+        {
+            scrollX = 0;
+        }
+        break;
 
-        case 2:
-        case 4:
-            if (widthCells > 1)
-            {
-                scrollX /= 2;
-            }
-            else
-            {
-                scrollX = 0;
-            }
-            break;
-
-        case 11:
-        case 13:
-        case 15:
-        case 16:
-        case 23:
-        case 31:
-            if (widthCells > 1)
-            {
-                bg1Width = bg->pixelWidth;
-                scrollX = (scrollX * (pixelWidth - 0xF0)) / (bg1Width - 0xF0);
-            }
-            else
-            {
-                scrollX = 0;
-            }
-            break;
-
-        case 36:
-            break;
+    case 36:
+        break;
     }
     return scrollX;
 }
@@ -1759,67 +1759,67 @@ u16 BgLayer_GetInitialScrollY(u16 bg1ScrollY, u8 scrollMode, u8 heightCells, u16
 
     switch (scrollMode)
     {
-        case 0:
-        case 8:
-        case 9:
-        case 14:
-        case 17:
-        case 18:
-        case 20:
-        case 21:
-        case 22:
-        case 27:
-        case 28:
-        case 29:
-        case 30:
-        case 32:
-        case 33:
-        case 35:
+    case 0:
+    case 8:
+    case 9:
+    case 14:
+    case 17:
+    case 18:
+    case 20:
+    case 21:
+    case 22:
+    case 27:
+    case 28:
+    case 29:
+    case 30:
+    case 32:
+    case 33:
+    case 35:
+        scrollY = 0;
+        break;
+
+    case 10:
+        scrollY = 0xFFD0;
+        break;
+
+    case 6:
+    case 7:
+        scrollY *= 2;
+        break;
+
+    case 3:
+    case 4:
+        if (heightCells > 1U)
+        {
+            scrollY /= 2;
+        }
+        else
+        {
             scrollY = 0;
-            break;
+        }
+        break;
 
-        case 10:
-            scrollY = 0xFFD0;
-            break;
-
-        case 6:
-        case 7:
-            scrollY *= 2;
-            break;
-
-        case 3:
-        case 4:
-            if (heightCells > 1U)
-            {
-                scrollY /= 2;
-            }
-            else
-            {
-                scrollY = 0;
-            }
-            break;
-
-        case 12:
-        case 13:
-            if (heightCells <= 1U)
-            {
-                scrollY = 0;
-            }
-            else
-            {
-                bg1Height = bg->pixelHeight;
-                scrollY = (scrollY * (pixelHeight - 0xD0)) / (bg1Height - 0xD0);
-            }
-            break;
-
-        case 15:
-        case 16:
+    case 12:
+    case 13:
+        if (heightCells <= 1U)
+        {
+            scrollY = 0;
+        }
+        else
+        {
             bg1Height = bg->pixelHeight;
             scrollY = (scrollY * (pixelHeight - 0xD0)) / (bg1Height - 0xD0);
-            break;
+        }
+        break;
 
-        case 36:
-            break;
+    case 15:
+    case 16:
+        bg1Height = bg->pixelHeight;
+        scrollY = (scrollY * (pixelHeight - 0xD0)) / (bg1Height - 0xD0);
+        break;
+
+    case 36:
+        break;
     }
 
     return scrollY + 0x30;
@@ -1876,28 +1876,28 @@ void Hud_UpdateMessageWindow(struct GameState *gameState)
 {
     switch (gameState->hudMessageRequest)
     {
-        case 1:
-            Hud_ShowPickupMessage(gameState->hudMessageId);
-            return;
+    case 1:
+        Hud_ShowPickupMessage(gameState->hudMessageId);
+        return;
 
-        case 2:
-            Hud_ShowEnemyName(gameState->hudMessageId);
-            return;
+    case 2:
+        Hud_ShowEnemyName(gameState->hudMessageId);
+        return;
 
-        case 3:
-            Hud_CloseMessageWindow();
-            return;
+    case 3:
+        Hud_CloseMessageWindow();
+        return;
 
-        default:
-            if (gameState->hudMessageTimer != 0)
+    default:
+        if (gameState->hudMessageTimer != 0)
+        {
+            gameState->hudMessageTimer -= 1;
+            if (gameState->hudMessageTimer == 0)
             {
-                gameState->hudMessageTimer -= 1;
-                if (gameState->hudMessageTimer == 0)
-                {
-                    Hud_CloseMessageWindow();
-                }
+                Hud_CloseMessageWindow();
             }
-            return;
+        }
+        return;
     }
 }
 
@@ -1967,7 +1967,7 @@ void Hud_DrawGauge(s32 x, s32 y, s32 value, s32 max, s32 style)
         fill = 0;
     }
 
-    dst = (u16*)(BG_SCREEN_ADDR(28) + (x * 2) + (y << 6));
+    dst = (u16 *)(BG_SCREEN_ADDR(28) + (x * 2) + (y << 6));
     for (i = 0; i < 8; i++)
     {
         if (i == fill / 8)

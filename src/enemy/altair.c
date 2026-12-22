@@ -71,7 +71,8 @@ void EnemyAltairCreate(struct EwramData_EntityData *entity)
     u32 random;
     u16 *position;
     s32 offset;
-    if (!Altair_LoadGraphics(entity)) return;
+    if (!Altair_LoadGraphics(entity))
+        return;
     entity->spriteLayer = 3;
     entity->state = ALTAIR_STATE_FLIGHT;
     entity->stage = 0;
@@ -107,20 +108,25 @@ void EnemyAltairCreate(struct EwramData_EntityData *entity)
     offset = random & 0x1F;
     *position = offset + 0xFFF0 + *position;
 
-    if (Entity_GetTargetDistanceX(entity) > 0) entity->flipX = 0;
-    else entity->flipX = 1;
+    if (Entity_GetTargetDistanceX(entity) > 0)
+        entity->flipX = 0;
+    else
+        entity->flipX = 1;
     parent = entity->ext.altair.spawner;
     if (parent->ext.altairDrop.count <= 1 && parent != NULL)
     {
         if (entity->spawnParam1 == 1)
         {
-            if (Altair_CreateCarriedEnemy(entity, 0x18, 0xFF, 0xFF)) return;
+            if (Altair_CreateCarriedEnemy(entity, 0x18, 0xFF, 0xFF))
+                return;
         }
         else if (entity->spawnParam1 == 2)
         {
-            if (Altair_CreateCarriedEnemy(entity, 0x4A, 0xFF, 0xFF)) return;
+            if (Altair_CreateCarriedEnemy(entity, 0x4A, 0xFF, 0xFF))
+                return;
         }
-        else return;
+        else
+            return;
     }
     entity->deleteRequested = 1;
 }
@@ -142,8 +148,10 @@ void EnemyAltairUpdate(struct EwramData_EntityData *entity)
         Altair_UpdateSpawner(entity);
         return;
     }
-    if (child->updateFunc == NULL) entity->ext.altair.carried = 0;
-    if (entity->state != ALTAIR_STATE_DEATH) Enemy_UpdateHitFlash(entity);
+    if (child->updateFunc == NULL)
+        entity->ext.altair.carried = 0;
+    if (entity->state != ALTAIR_STATE_DEATH)
+        Enemy_UpdateHitFlash(entity);
     if (Entity_IsTimeStopped(entity) && entity->state != ALTAIR_STATE_DEATH)
     {
         Hit_CheckWithPlayer(&result, entity);
@@ -156,11 +164,16 @@ void EnemyAltairUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case ALTAIR_STATE_FLIGHT: Altair_UpdateFlight(entity); break;
-    case ALTAIR_STATE_DEATH: Altair_UpdateDeath(entity); break;
+    case ALTAIR_STATE_FLIGHT:
+        Altair_UpdateFlight(entity);
+        break;
+    case ALTAIR_STATE_DEATH:
+        Altair_UpdateDeath(entity);
+        break;
     }
     Entity_AnimateWithBoxes(entity);
-    if (entity->state != ALTAIR_STATE_DEATH) Hit_CheckWithPlayer(&result, entity);
+    if (entity->state != ALTAIR_STATE_DEATH)
+        Hit_CheckWithPlayer(&result, entity);
     if (entity->deleteRequested)
     {
         parent = entity->ext.altair.spawner;
@@ -194,13 +207,15 @@ void Altair_UpdateFlight(struct EwramData_EntityData *entity)
         }
         entity->velX.whole = Q16(0.625);
         entity->velY.whole = 0;
-        if (!entity->flipX) entity->velX.whole = -entity->velX.whole;
+        if (!entity->flipX)
+            entity->velX.whole = -entity->velX.whole;
         entity->timer = 0x30;
         entity->subState++;
         /* fall through */
     case ALTAIR_FLIGHT_CARRY:
         entity->posX.whole += entity->velX.whole;
-        if (child == NULL) break;
+        if (child == NULL)
+            break;
         distance = Entity_GetTargetDistanceX(entity);
         child->posX.whole = entity->posX.whole;
         child->posY.whole = entity->posY.whole + 0x130000;
@@ -209,17 +224,21 @@ void Altair_UpdateFlight(struct EwramData_EntityData *entity)
         {
             if (distance > 0x50)
             {
-                if (!(RandomNumberGenerator() & 0x1F)) entity->ext.altair.dropReady = 1;
+                if (!(RandomNumberGenerator() & 0x1F))
+                    entity->ext.altair.dropReady = 1;
             }
-            else if (distance < -4) entity->ext.altair.dropReady = 1;
+            else if (distance < -4)
+                entity->ext.altair.dropReady = 1;
         }
         else
         {
             if (distance < -0x50)
             {
-                if (!(RandomNumberGenerator() & 0x1F)) entity->ext.altair.dropReady = 1;
+                if (!(RandomNumberGenerator() & 0x1F))
+                    entity->ext.altair.dropReady = 1;
             }
-            else if (distance > 4) entity->ext.altair.dropReady = 1;
+            else if (distance > 4)
+                entity->ext.altair.dropReady = 1;
         }
         if (entity->ext.altair.dropReady == 1 && (entity->posX.part16.integer >= 0x21 && entity->posX.part16.integer <= 0xCF))
         {
@@ -234,19 +253,20 @@ void Altair_UpdateFlight(struct EwramData_EntityData *entity)
         entity->timer = 0;
         /* fall through */
     case ALTAIR_FLIGHT_RELEASE:
+    {
+        s32 x = entity->posX.whole + entity->velX.whole;
+        entity->posX.whole = x;
+        if (child != NULL)
         {
-            s32 x = entity->posX.whole + entity->velX.whole;
-            entity->posX.whole = x;
-            if (child != NULL)
-            {
-                child->posX.whole = x;
-                child->posY.whole = entity->posY.whole + 0x110000;
-                child->flipX = entity->flipX;
-            }
+            child->posX.whole = x;
+            child->posY.whole = entity->posY.whole + 0x110000;
+            child->flipX = entity->flipX;
         }
+    }
         if (entity->ext.altair.flightPhase == 2 && entity->animFrame == 7 && entity->animTimer == 0)
         {
-            if (child != NULL) child->subState++;
+            if (child != NULL)
+                child->subState++;
             entity->ext.altair.carrying = 0;
             entity->subState++;
             entity->timer = 0;
@@ -294,7 +314,7 @@ void Altair_UpdateDeath(struct EwramData_EntityData *entity)
     s32 count;
     switch (entity->subState)
     {
-    case 0:
+    case STEP_START:
         if (attached != NULL && entity->ext.altair.carrying != 0 && attached->state != ALTAIR_CARRIED_STATE_DEATH)
         {
             attached->state = ALTAIR_CARRIED_STATE_DEATH;
@@ -304,8 +324,10 @@ void Altair_UpdateDeath(struct EwramData_EntityData *entity)
         for (count = 4; count >= 0; count--)
         {
             child = Altair_CreateFeather(entity);
-            if (child != NULL && (RandomNumberGenerator() & randomMask)) AltairFeather_SetPhase(child, 0);
-            else AltairFeather_SetPhase(child, 1);
+            if (child != NULL && (RandomNumberGenerator() & randomMask))
+                AltairFeather_SetPhase(child, 0);
+            else
+                AltairFeather_SetPhase(child, 1);
         }
         PlaySong(0x72);
         Anim_StartIndexed(entity, 3, 0, 1);
@@ -314,7 +336,7 @@ void Altair_UpdateDeath(struct EwramData_EntityData *entity)
         entity->timer = 0x3F;
         entity->subState++;
         /* fall through */
-    case 1:
+    case STEP_RUN:
         entity->posX.whole += entity->velX.whole;
         entity->posY.whole += entity->velY.whole;
         Enemy_UpdateFragmentDeathWithSpread(entity, 0xF, 0x100000, 0xC0000);
@@ -331,7 +353,8 @@ void Altair_UpdateSpawner(struct EwramData_EntityData *entity)
 {
     u32 random = RandomNumberGenerator() & 0x3F;
     struct EwramData_EntityData *child;
-    if (random != 0 || entity->ext.altair.spawnCount > 1) return;
+    if (random != 0 || entity->ext.altair.spawnCount > 1)
+        return;
     child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EntityUpdateNothing);
     if (child != NULL)
     {
@@ -418,6 +441,14 @@ s32 Altair_CreateCarriedEnemy(struct EwramData_EntityData *entity, u8 type, u16 
     return result;
 }
 
+/* Steps of AltairFeather_Update. */
+enum {
+    ALTAIR_FEATHER_STATE_WAIT = 0,
+    ALTAIR_FEATHER_STATE_SPAWN = 1,
+    ALTAIR_FEATHER_STATE_FALL = 2,
+    ALTAIR_FEATHER_STATE_DELETE = 3,
+};
+
 /**
  * @brief Initialize a feather near the owner, drift downward with sine wobble,
  * then request deletion at the phase threshold.
@@ -429,8 +460,8 @@ void AltairFeather_Update(struct EwramData_EntityData *entity)
     u32 value;
     switch (entity->state)
     {
-    case 0:
-    case 1:
+    case ALTAIR_FEATHER_STATE_WAIT:
+    case ALTAIR_FEATHER_STATE_SPAWN:
         entity->spriteLayer = 2;
         {
             u32 random = RandomNumberGenerator();
@@ -459,7 +490,7 @@ void AltairFeather_Update(struct EwramData_EntityData *entity)
         }
         entity->scrollWithBg = 1;
         break;
-    case 2:
+    case ALTAIR_FEATHER_STATE_FALL:
         entity->posX.whole += Sin(entity->ext.altairFeather.swayPhase) / 4;
         entity->posY.whole += entity->velY.whole;
 
@@ -475,7 +506,7 @@ void AltairFeather_Update(struct EwramData_EntityData *entity)
         else if ((u32)phase > 0x1FFF0000)
             entity->state++;
         break;
-    case 3:
+    case ALTAIR_FEATHER_STATE_DELETE:
         entity->deleteRequested = 1;
         break;
     }
@@ -521,12 +552,12 @@ void Altair_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case 0:
-            Anim_StartIndexed(entity, 0, 0, 1);
-            entity->subState++;
-        case 1:
-            Anim_Update(entity);
-            break;
+    case STEP_START:
+        Anim_StartIndexed(entity, 0, 0, 1);
+        entity->subState++;
+    case STEP_RUN:
+        Anim_Update(entity);
+        break;
     }
 }
 

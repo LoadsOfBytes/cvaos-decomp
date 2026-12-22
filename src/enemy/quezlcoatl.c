@@ -23,7 +23,7 @@
 
 void Quezlcoatl_UpdateFly(struct EwramData_EntityData *);
 void Quezlcoatl_UpdatePreview(struct EwramData_EntityData *);
-void Quezlcoatl_SpawnDeathPiece(struct EwramData_EntityData *,s32,s32,s32);
+void Quezlcoatl_SpawnDeathPiece(struct EwramData_EntityData *, s32, s32, s32);
 u8 Quezlcoatl_LoadGraphics(struct EwramData_EntityData *);
 void QuezlcoatlSegment_Update(struct EwramData_EntityData *);
 void QuezlcoatlSegment_EnableHitBoxes(struct EwramData_EntityData *);
@@ -60,44 +60,60 @@ enum {
     QUEZLCOATL_PREVIEW_FLY = 2,
 };
 
+/* Steps of QUEZLCOATL_STATE_DEATH (entity->subState). */
+enum {
+    QUEZLCOATL_DEATH_BURST = 0,
+    QUEZLCOATL_DEATH_FREE_HISTORY = 1,
+};
+
 /* Quezlcoatl dispatch and staged destruction of the parent entity. */
 void EnemyQuezlcoatlUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    if(entity->state!=QUEZLCOATL_STATE_DEATH && Entity_IsNearScreen(entity))
+    if (entity->state != QUEZLCOATL_STATE_DEATH && Entity_IsNearScreen(entity))
         Player_TrackEntity(entity);
-    if(Enemy_IsStunned(entity))
+    if (Enemy_IsStunned(entity))
     {
-        if(entity->state!=QUEZLCOATL_STATE_DEATH) Hit_CheckWithPlayer(&result,entity);
+        if (entity->state != QUEZLCOATL_STATE_DEATH)
+            Hit_CheckWithPlayer(&result, entity);
         return;
     }
-    switch(entity->state)
+    switch (entity->state)
     {
-        case QUEZLCOATL_STATE_FLY: Quezlcoatl_UpdateFly(entity); break;
-        case QUEZLCOATL_STATE_UNUSED: break;
-        case QUEZLCOATL_STATE_DEATH:
-            if(entity->subState==0)
-            {
-                s32 offset;
-                entity->subState++;
-                if (entity->flipX) offset = -0x80000;
-                else offset = 0x80000;
-                Quezlcoatl_SpawnDeathPiece(entity,entity->posX.whole+offset,entity->posY.whole-0x80000,18);
-                Quezlcoatl_SpawnDeathPiece(entity,entity->posX.whole+offset,entity->posY.whole-0x80000,11);
-                Effect_SpawnAt(entity->posX.whole,entity->posY.whole,entity->spriteLayer-1);
-                Effect_SpawnRandom(entity->posX.whole,entity->posY.whole,0x80000,0x80000,entity->spriteLayer-1);
-                Effect_SpawnRandom(entity->posX.whole,entity->posY.whole,0x80000,0x80000,entity->spriteLayer-1);
-                Effect_SpawnRandom(entity->posX.whole,entity->posY.whole,0x80000,0x80000,entity->spriteLayer-1);
-                entity->hidden=1;
-            }
-            else if(entity->subState==1)
-            {
-                entity->subState++;
-                if(entity->ext.quezlcoatl.history) Heap_Free((void *)entity->ext.quezlcoatl.history);
-            }
-            else entity->deleteRequested=1;
-            break;
-        case QUEZLCOATL_STATE_PREVIEW: Quezlcoatl_UpdatePreview(entity); return;
+    case QUEZLCOATL_STATE_FLY:
+        Quezlcoatl_UpdateFly(entity);
+        break;
+    case QUEZLCOATL_STATE_UNUSED:
+        break;
+    case QUEZLCOATL_STATE_DEATH:
+        if (entity->subState == QUEZLCOATL_DEATH_BURST)
+        {
+            s32 offset;
+            entity->subState++;
+            if (entity->flipX)
+                offset = -0x80000;
+            else
+                offset = 0x80000;
+            Quezlcoatl_SpawnDeathPiece(entity, entity->posX.whole + offset, entity->posY.whole - 0x80000, 18);
+            Quezlcoatl_SpawnDeathPiece(entity, entity->posX.whole + offset, entity->posY.whole - 0x80000, 11);
+            Effect_SpawnAt(entity->posX.whole, entity->posY.whole, entity->spriteLayer - 1);
+            Effect_SpawnRandom(entity->posX.whole, entity->posY.whole, 0x80000, 0x80000, entity->spriteLayer - 1);
+            Effect_SpawnRandom(entity->posX.whole, entity->posY.whole, 0x80000, 0x80000, entity->spriteLayer - 1);
+            Effect_SpawnRandom(entity->posX.whole, entity->posY.whole, 0x80000, 0x80000, entity->spriteLayer - 1);
+            entity->hidden = 1;
+        }
+        else if (entity->subState == QUEZLCOATL_DEATH_FREE_HISTORY)
+        {
+            entity->subState++;
+            if (entity->ext.quezlcoatl.history)
+                Heap_Free((void *)entity->ext.quezlcoatl.history);
+        }
+        else
+            entity->deleteRequested = 1;
+        break;
+    case QUEZLCOATL_STATE_PREVIEW:
+        Quezlcoatl_UpdatePreview(entity);
+        return;
     }
     Enemy_CheckHitPlayer(entity);
 }
@@ -176,7 +192,7 @@ void EnemyQuezlcoatlCreate(struct EwramData_EntityData *entity)
     HitBox_SetBody(entity, &box);
     HitBox_SetAttack(entity, &box);
     entity->flipX = Entity_IsTargetRight(entity);
-    entity->state = 0;
+    entity->state = QUEZLCOATL_STATE_FLY;
 }
 
 /**
@@ -186,59 +202,77 @@ void EnemyQuezlcoatlCreate(struct EwramData_EntityData *entity)
  */
 void Quezlcoatl_UpdateFly(struct EwramData_EntityData *entity)
 {
-    u8 (*history)[2]=(u8 (*)[2])entity->ext.quezlcoatl.history;
-    s32 x,y,i,turn,collision;
-    switch(entity->subState)
+    u8(*history)[2] = (u8(*)[2])entity->ext.quezlcoatl.history;
+    s32 x, y, i, turn, collision;
+    switch (entity->subState)
     {
-        case QUEZLCOATL_FLY_START: entity->subState=QUEZLCOATL_FLY_LAUNCH;
-        case QUEZLCOATL_FLY_LAUNCH:
-            if(!(entity->ext.quezlcoatl.bounceCount&1)) entity->flipX=Entity_IsTargetRight(entity);
-            if(!entity->spawnParam0) turn=Entity_GetHorizontalRoomEdge(entity,15);
-            else turn=Entity_GetHorizontalRoomEdge(entity,entity->spawnParam0);
-            if(turn==1) { entity->flipX=1; entity->ext.quezlcoatl.bounceCount=0; }
-            else if(turn==2) { entity->flipX=0; entity->ext.quezlcoatl.bounceCount=0; }
-            if(entity->flipX) entity->velX.whole=Q16(2);
-            else entity->velX.whole=-Q16(2);
-            entity->velY.whole=-Q16(4);
-            entity->accelY.whole=0x2800;
-            entity->subState++;
-            entity->timer=0;
-            for(i=119;i>0;i--)
-            {
-                history[i][0]=history[i-1][0];
-                history[i][1]=history[i-1][1];
-            }
-            history[0][0]=0;
-            history[0][1]=0;
-            break;
-        case QUEZLCOATL_FLY_FLY:
-            x=(s16)entity->posX.part16.integer;
-            y=entity->posY.part16.integer;
-            if((u8)(entity->timer++-19)<=14) EntityDampVelocityX(entity,32);
-            collision=Entity_MoveWithCollision(entity,0x10000,-0x100000,0x60000,8);
-            x=(s16)entity->posX.part16.integer-x;
-            y=entity->posY.part16.integer-y;
-            for(i=119;i>0;i--)
-            {
-                history[i][0]=history[i-1][0];
-                history[i][1]=history[i-1][1];
-            }
-            history[0][0]=x;
-            history[0][1]=y;
-            if(collision&4)
-            {
-                entity->ext.quezlcoatl.bounceCount++;
-                entity->subState=QUEZLCOATL_FLY_LAUNCH;
-                entity->animFrame=12;
-                Effect_SpawnRisingParticle(entity->posX.whole,entity->posY.whole,entity->spriteLayer-1,1);
-                if(!EntityIsOutsideScreen(entity,6)) PlaySong(SE_HEAVY_STEP);
-            }
+    case QUEZLCOATL_FLY_START:
+        entity->subState = QUEZLCOATL_FLY_LAUNCH;
+    case QUEZLCOATL_FLY_LAUNCH:
+        if (!(entity->ext.quezlcoatl.bounceCount & 1))
+            entity->flipX = Entity_IsTargetRight(entity);
+        if (!entity->spawnParam0)
+            turn = Entity_GetHorizontalRoomEdge(entity, 15);
+        else
+            turn = Entity_GetHorizontalRoomEdge(entity, entity->spawnParam0);
+        if (turn == 1)
+        {
+            entity->flipX = 1;
+            entity->ext.quezlcoatl.bounceCount = 0;
+        }
+        else if (turn == 2)
+        {
+            entity->flipX = 0;
+            entity->ext.quezlcoatl.bounceCount = 0;
+        }
+        if (entity->flipX)
+            entity->velX.whole = Q16(2);
+        else
+            entity->velX.whole = -Q16(2);
+        entity->velY.whole = -Q16(4);
+        entity->accelY.whole = 0x2800;
+        entity->subState++;
+        entity->timer = 0;
+        for (i = 119; i > 0; i--)
+        {
+            history[i][0] = history[i - 1][0];
+            history[i][1] = history[i - 1][1];
+        }
+        history[0][0] = 0;
+        history[0][1] = 0;
+        break;
+    case QUEZLCOATL_FLY_FLY:
+        x = (s16)entity->posX.part16.integer;
+        y = entity->posY.part16.integer;
+        if ((u8)(entity->timer++ - 19) <= 14)
+            EntityDampVelocityX(entity, 32);
+        collision = Entity_MoveWithCollision(entity, 0x10000, -0x100000, 0x60000, 8);
+        x = (s16)entity->posX.part16.integer - x;
+        y = entity->posY.part16.integer - y;
+        for (i = 119; i > 0; i--)
+        {
+            history[i][0] = history[i - 1][0];
+            history[i][1] = history[i - 1][1];
+        }
+        history[0][0] = x;
+        history[0][1] = y;
+        if (collision & 4)
+        {
+            entity->ext.quezlcoatl.bounceCount++;
+            entity->subState = QUEZLCOATL_FLY_LAUNCH;
+            entity->animFrame = 12;
+            Effect_SpawnRisingParticle(entity->posX.whole, entity->posY.whole, entity->spriteLayer - 1, 1);
+            if (!EntityIsOutsideScreen(entity, 6))
+                PlaySong(SE_HEAVY_STEP);
+        }
+        else
+        {
+            if ((u32)(entity->velY.whole + 0x1FFFF) <= 0x3FFFE)
+                entity->animFrame = 13;
             else
-            {
-                if((u32)(entity->velY.whole+0x1FFFF)<=0x3FFFE) entity->animFrame=13;
-                else entity->animFrame=12;
-            }
-            break;
+                entity->animFrame = 12;
+        }
+        break;
     }
 }
 
@@ -248,49 +282,60 @@ void Quezlcoatl_UpdateFly(struct EwramData_EntityData *entity)
  */
 void Quezlcoatl_UpdatePreview(struct EwramData_EntityData *entity)
 {
-    u8 (*history)[2]=(u8 (*)[2])entity->ext.quezlcoatl.history;
-    s32 x,y,i;
-    switch(entity->subState)
+    u8(*history)[2] = (u8(*)[2])entity->ext.quezlcoatl.history;
+    s32 x, y, i;
+    switch (entity->subState)
     {
-        case QUEZLCOATL_PREVIEW_START: entity->subState=QUEZLCOATL_PREVIEW_LAUNCH;
-        case QUEZLCOATL_PREVIEW_LAUNCH:
-            x=(s16)entity->posX.part16.integer;
-            if(x<=24) entity->flipX=1;
-            else if(x>119) entity->flipX=0;
-            if(entity->flipX) entity->velX.whole=Q16(0.5);
-            else entity->velX.whole=-Q16(0.5);
-            entity->velY.whole=-Q16(2);
-            entity->accelY.whole=0x1800;
-            entity->subState++;
-            entity->timer=0;
-            for(i=119;i>0;i--)
-            {
-                history[i][0]=history[i-1][0];
-                history[i][1]=history[i-1][1];
-            }
-            history[0][0]=0;
-            history[0][1]=0;
-            break;
-        case QUEZLCOATL_PREVIEW_FLY:
-            x=(s16)entity->posX.part16.integer;
-            y=entity->posY.part16.integer;
-            EntityAccelerateAndMove(entity,0x40000);
-            x=(s16)entity->posX.part16.integer-x;
-            y=entity->posY.part16.integer-y;
-            for(i=119;i>0;i--)
-            {
-                history[i][0]=history[i-1][0];
-                history[i][1]=history[i-1][1];
-            }
-            history[0][0]=x;
-            history[0][1]=y;
-            if(entity->posY.part16.integer<=70)
-            {
-                if((u32)(entity->velY.whole+0xFFFF)<=0x1FFFE) entity->animFrame=13;
-                else entity->animFrame=12;
-            }
-            else { entity->subState=QUEZLCOATL_PREVIEW_LAUNCH; entity->animFrame=12; }
-            break;
+    case QUEZLCOATL_PREVIEW_START:
+        entity->subState = QUEZLCOATL_PREVIEW_LAUNCH;
+    case QUEZLCOATL_PREVIEW_LAUNCH:
+        x = (s16)entity->posX.part16.integer;
+        if (x <= 24)
+            entity->flipX = 1;
+        else if (x > 119)
+            entity->flipX = 0;
+        if (entity->flipX)
+            entity->velX.whole = Q16(0.5);
+        else
+            entity->velX.whole = -Q16(0.5);
+        entity->velY.whole = -Q16(2);
+        entity->accelY.whole = 0x1800;
+        entity->subState++;
+        entity->timer = 0;
+        for (i = 119; i > 0; i--)
+        {
+            history[i][0] = history[i - 1][0];
+            history[i][1] = history[i - 1][1];
+        }
+        history[0][0] = 0;
+        history[0][1] = 0;
+        break;
+    case QUEZLCOATL_PREVIEW_FLY:
+        x = (s16)entity->posX.part16.integer;
+        y = entity->posY.part16.integer;
+        EntityAccelerateAndMove(entity, 0x40000);
+        x = (s16)entity->posX.part16.integer - x;
+        y = entity->posY.part16.integer - y;
+        for (i = 119; i > 0; i--)
+        {
+            history[i][0] = history[i - 1][0];
+            history[i][1] = history[i - 1][1];
+        }
+        history[0][0] = x;
+        history[0][1] = y;
+        if (entity->posY.part16.integer <= 70)
+        {
+            if ((u32)(entity->velY.whole + 0xFFFF) <= 0x1FFFE)
+                entity->animFrame = 13;
+            else
+                entity->animFrame = 12;
+        }
+        else
+        {
+            entity->subState = QUEZLCOATL_PREVIEW_LAUNCH;
+            entity->animFrame = 12;
+        }
+        break;
     }
 }
 
@@ -321,51 +366,56 @@ void Quezlcoatl_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hi
  */
 void QuezlcoatlSegment_Update(struct EwramData_EntityData *entity)
 {
-    struct EwramData_EntityData *owner=ENTITY_OWNER(entity);
-    struct BgLayerState *camera=&gEwramData->bgInfo[1];
+    struct EwramData_EntityData *owner = ENTITY_OWNER(entity);
+    struct BgLayerState *camera = &gEwramData->bgInfo[1];
     struct HitResult result;
-    if(entity->state==QUEZLCOATL_SEGMENT_STATE_ATTACHED)
+    if (entity->state == QUEZLCOATL_SEGMENT_STATE_ATTACHED)
     {
         s8 *history;
-        if(owner && owner->updateFunc && owner->enemyId==ENEMY_ID_QUEZLCOATL)
+        if (owner && owner->updateFunc && owner->enemyId == ENEMY_ID_QUEZLCOATL)
         {
-            history=(s8 *)owner->ext.quezlcoatl.history;
-            entity->hidden=owner->hidden;
-            entity->palette=owner->palette;
+            history = (s8 *)owner->ext.quezlcoatl.history;
+            entity->hidden = owner->hidden;
+            entity->palette = owner->palette;
             entity->timer++;
-            if(!Enemy_IsStunnedNoFlash(owner))
+            if (!Enemy_IsStunnedNoFlash(owner))
             {
-                entity->velX.part16.integer=history[entity->ext.whiteDragonSegment.index*8+8]+(entity->ext.quezlcoatl.cameraX-camera->xPos.part16.integer);
-                entity->velY.part16.integer=history[entity->ext.whiteDragonSegment.index*8+9]+(entity->ext.quezlcoatl.cameraY-camera->yPos.part16.integer);
-                entity->posX.part16.integer+=entity->velX.part16.integer;
-                entity->posY.part16.integer+=entity->velY.part16.integer;
-                entity->ext.quezlcoatl.cameraX=camera->xPos.part16.integer;
-                entity->ext.quezlcoatl.cameraY=camera->yPos.part16.integer;
-                if(history[entity->ext.whiteDragonSegment.index*8]>0) entity->flipX=1;
-                else if(history[entity->ext.whiteDragonSegment.index*8]<0) entity->flipX=0;
-                if(entity->ext.whiteDragonSegment.index<=5)
+                entity->velX.part16.integer = history[entity->ext.whiteDragonSegment.index * 8 + 8] + (entity->ext.quezlcoatl.cameraX - camera->xPos.part16.integer);
+                entity->velY.part16.integer = history[entity->ext.whiteDragonSegment.index * 8 + 9] + (entity->ext.quezlcoatl.cameraY - camera->yPos.part16.integer);
+                entity->posX.part16.integer += entity->velX.part16.integer;
+                entity->posY.part16.integer += entity->velY.part16.integer;
+                entity->ext.quezlcoatl.cameraX = camera->xPos.part16.integer;
+                entity->ext.quezlcoatl.cameraY = camera->yPos.part16.integer;
+                if (history[entity->ext.whiteDragonSegment.index * 8] > 0)
+                    entity->flipX = 1;
+                else if (history[entity->ext.whiteDragonSegment.index * 8] < 0)
+                    entity->flipX = 0;
+                if (entity->ext.whiteDragonSegment.index <= 5)
                 {
-                    if(entity->timer&8) entity->animFrame=4;
-                    else entity->animFrame=3;
+                    if (entity->timer & 8)
+                        entity->animFrame = 4;
+                    else
+                        entity->animFrame = 3;
                 }
             }
             else
             {
-                entity->posX.part16.integer+=entity->ext.quezlcoatl.cameraX-camera->xPos.part16.integer;
-                entity->posY.part16.integer+=entity->ext.quezlcoatl.cameraY-camera->yPos.part16.integer;
-                entity->ext.quezlcoatl.cameraX=camera->xPos.part16.integer;
-                entity->ext.quezlcoatl.cameraY=camera->yPos.part16.integer;
+                entity->posX.part16.integer += entity->ext.quezlcoatl.cameraX - camera->xPos.part16.integer;
+                entity->posY.part16.integer += entity->ext.quezlcoatl.cameraY - camera->yPos.part16.integer;
+                entity->ext.quezlcoatl.cameraX = camera->xPos.part16.integer;
+                entity->ext.quezlcoatl.cameraY = camera->yPos.part16.integer;
             }
-            if(!(entity->timer&7) && !gEwramData->gameState.bestiaryPreview) Hit_CheckWithPlayer(&result,entity);
-            if(owner->state==QUEZLCOATL_STATE_DEATH)
+            if (!(entity->timer & 7) && !gEwramData->gameState.bestiaryPreview)
+                Hit_CheckWithPlayer(&result, entity);
+            if (owner->state == QUEZLCOATL_STATE_DEATH)
             {
-                entity->state=QUEZLCOATL_SEGMENT_STATE_DEATH;
-                entity->subState=0;
-                entity->accelX.whole=0;
-                entity->accelY.whole=Q16(0.125);
-                entity->timer=RandomNumberGenerator()%4+60;
-                entity->velX.part16.integer=history[entity->ext.whiteDragonSegment.index*8+8];
-                entity->velY.part16.integer=history[entity->ext.whiteDragonSegment.index*8+9];
+                entity->state = QUEZLCOATL_SEGMENT_STATE_DEATH;
+                entity->subState = 0;
+                entity->accelX.whole = 0;
+                entity->accelY.whole = Q16(0.125);
+                entity->timer = RandomNumberGenerator() % 4 + 60;
+                entity->velX.part16.integer = history[entity->ext.whiteDragonSegment.index * 8 + 8];
+                entity->velY.part16.integer = history[entity->ext.whiteDragonSegment.index * 8 + 9];
             }
             return;
         }
@@ -373,10 +423,15 @@ void QuezlcoatlSegment_Update(struct EwramData_EntityData *entity)
     }
     else
     {
-        if(entity->subState==0) { entity->subState++; entity->scrollWithBg=1; }
-        EntityAccelerateAndMove(entity,0x70000);
-        entity->hidden=Entity_GetVisibilityPattern(entity->timer);
-        if((s8)--entity->timer<=0) entity->deleteRequested=1;
+        if (entity->subState == 0)
+        {
+            entity->subState++;
+            entity->scrollWithBg = 1;
+        }
+        EntityAccelerateAndMove(entity, 0x70000);
+        entity->hidden = Entity_GetVisibilityPattern(entity->timer);
+        if ((s8)--entity->timer <= 0)
+            entity->deleteRequested = 1;
     }
 }
 
@@ -400,26 +455,26 @@ void QuezlcoatlSegment_EnableHitBoxes(struct EwramData_EntityData *entity)
  * @brief Spawn a falling death piece (frame) at (x, y) with the owner's
  * velocity plus a random part (QuezlcoatlPiece_Update).
  */
-void Quezlcoatl_SpawnDeathPiece(struct EwramData_EntityData *owner,s32 x,s32 y,s32 frame)
+void Quezlcoatl_SpawnDeathPiece(struct EwramData_EntityData *owner, s32 x, s32 y, s32 frame)
 {
-    struct EwramData_EntityData *effect=EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST,QuezlcoatlPiece_Update);
-    if(effect)
+    struct EwramData_EntityData *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, QuezlcoatlPiece_Update);
+    if (effect)
     {
         s32 graphics;
-        
-        effect->posX.whole=x;
-        effect->posY.whole=y;
-        effect->flipX=owner->flipX;
-        effect->spriteLayer=owner->spriteLayer;
-        graphics=ObjGfx_Find(sQuezlcoatlWhiteDragonGfx);
-        Sprite_Attach(effect,sQuezlcoatlWhiteDragonSpriteSheet,graphics,owner->basePalette);
-        effect->animFrame=frame;
-        effect->velX.whole=owner->velX.whole+(RandomNumberGenerator()&0x7FFF)-0x4000;
-        effect->velY.whole=(RandomNumberGenerator()&0x7FFF)-0x24000;
-        effect->accelY.whole=Q16(0.125);
-        effect->timer=RandomNumberGenerator()%4+60;
-        effect->scrollWithBg=1;
-        effect->drawFunc=Sprite_DrawEntity;
+
+        effect->posX.whole = x;
+        effect->posY.whole = y;
+        effect->flipX = owner->flipX;
+        effect->spriteLayer = owner->spriteLayer;
+        graphics = ObjGfx_Find(sQuezlcoatlWhiteDragonGfx);
+        Sprite_Attach(effect, sQuezlcoatlWhiteDragonSpriteSheet, graphics, owner->basePalette);
+        effect->animFrame = frame;
+        effect->velX.whole = owner->velX.whole + (RandomNumberGenerator() & 0x7FFF) - 0x4000;
+        effect->velY.whole = (RandomNumberGenerator() & 0x7FFF) - 0x24000;
+        effect->accelY.whole = Q16(0.125);
+        effect->timer = RandomNumberGenerator() % 4 + 60;
+        effect->scrollWithBg = 1;
+        effect->drawFunc = Sprite_DrawEntity;
     }
 }
 
@@ -429,11 +484,12 @@ void Quezlcoatl_SpawnDeathPiece(struct EwramData_EntityData *owner,s32 x,s32 y,s
  */
 void QuezlcoatlPiece_Update(struct EwramData_EntityData *entity)
 {
-    EntityAccelerateAndMove(entity,0x70000);
-    entity->hidden=Entity_GetVisibilityPattern(entity->timer);
-    if(!(entity->timer&7))
-        Effect_SpawnAt(entity->posX.whole,entity->posY.whole,entity->spriteLayer-1);
-    if((s8)entity->timer--<=0) EntityDelete(entity);
+    EntityAccelerateAndMove(entity, 0x70000);
+    entity->hidden = Entity_GetVisibilityPattern(entity->timer);
+    if (!(entity->timer & 7))
+        Effect_SpawnAt(entity->posX.whole, entity->posY.whole, entity->spriteLayer - 1);
+    if ((s8)entity->timer-- <= 0)
+        EntityDelete(entity);
 }
 
 /**

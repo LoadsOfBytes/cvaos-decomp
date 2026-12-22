@@ -84,117 +84,117 @@ void AudioCommand(u16 command)
 
     switch (command)
     {
-        // Mute the current song
-        case SONG_MUTE:
-            if (gCurrentSong >= 0)
-            {
-                MPlayVolumeSet(gSongTable[gCurrentSong].ms, 0x19, 0);
-            }
-            break;
+    // Mute the current song
+    case SONG_MUTE:
+        if (gCurrentSong >= 0)
+        {
+            MPlayVolumeSet(gSongTable[gCurrentSong].ms, 0x19, 0);
+        }
+        break;
 
-        // Make the current song quiet
-        case SONG_QUIET:
-            if (gCurrentSong >= 0)
-            {
-                MPlayVolumeSet(gSongTable[gCurrentSong].ms, 0x3C, 0x90);
-            }
-            break;
+    // Make the current song quiet
+    case SONG_QUIET:
+        if (gCurrentSong >= 0)
+        {
+            MPlayVolumeSet(gSongTable[gCurrentSong].ms, 0x3C, 0x90);
+        }
+        break;
 
-        // Set the current song to max volume
-        case SONG_LOUD:
-            if (gCurrentSong >= 0)
-            {
-                MPlayVolumeSet(gSongTable[gCurrentSong].ms, 0x3C, 0xFF);
-            }
-            break;
+    // Set the current song to max volume
+    case SONG_LOUD:
+        if (gCurrentSong >= 0)
+        {
+            MPlayVolumeSet(gSongTable[gCurrentSong].ms, 0x3C, 0xFF);
+        }
+        break;
 
-        // Set amplitude resolution to 6 bit (262.144kHz sampling cycle)
-        case AUDIO_6BIT:
-            m4aSoundMode(SOUND_MODE_DA_BIT_6);
-            break;
+    // Set amplitude resolution to 6 bit (262.144kHz sampling cycle)
+    case AUDIO_6BIT:
+        m4aSoundMode(SOUND_MODE_DA_BIT_6);
+        break;
 
-        // Set amplitude resolution to 7 bit (131.072kHz sampling cycle)
-        case AUDIO_7BIT:
-            m4aSoundMode(SOUND_MODE_DA_BIT_7);
-            break;
+    // Set amplitude resolution to 7 bit (131.072kHz sampling cycle)
+    case AUDIO_7BIT:
+        m4aSoundMode(SOUND_MODE_DA_BIT_7);
+        break;
 
-        // Set amplitude resolution to 8 bit (65.536kHz sampling cycle)
-        case AUDIO_8BIT:
-            m4aSoundMode(SOUND_MODE_DA_BIT_8);
-            break;
+    // Set amplitude resolution to 8 bit (65.536kHz sampling cycle)
+    case AUDIO_8BIT:
+        m4aSoundMode(SOUND_MODE_DA_BIT_8);
+        break;
 
-        // Set amplitude resolution to 9 bit (32.768kHz sampling cycle)
-        case AUDIO_9BIT:
-            m4aSoundMode(SOUND_MODE_DA_BIT_9);
-            break;
+    // Set amplitude resolution to 9 bit (32.768kHz sampling cycle)
+    case AUDIO_9BIT:
+        m4aSoundMode(SOUND_MODE_DA_BIT_9);
+        break;
 
-        // Mute the music player
-        case MUSIC_PLAYER_MUTE(0):
-        case MUSIC_PLAYER_MUTE(1):
-        case MUSIC_PLAYER_MUTE(2):
-        case MUSIC_PLAYER_MUTE(3):
-        case MUSIC_PLAYER_MUTE(4):
-        case MUSIC_PLAYER_MUTE(5):
-        case MUSIC_PLAYER_MUTE(6):
-        case MUSIC_PLAYER_MUTE(7):
-            MPlayVolumeSet(command - MUSIC_PLAYER_MUTE_BASE, 0x19, 0);
-            break;
+    // Mute the music player
+    case MUSIC_PLAYER_MUTE(0):
+    case MUSIC_PLAYER_MUTE(1):
+    case MUSIC_PLAYER_MUTE(2):
+    case MUSIC_PLAYER_MUTE(3):
+    case MUSIC_PLAYER_MUTE(4):
+    case MUSIC_PLAYER_MUTE(5):
+    case MUSIC_PLAYER_MUTE(6):
+    case MUSIC_PLAYER_MUTE(7):
+        MPlayVolumeSet(command - MUSIC_PLAYER_MUTE_BASE, 0x19, 0);
+        break;
 
-        // Stop the music player
-        case MUSIC_PLAYER_STOP(0):
-        case MUSIC_PLAYER_STOP(1):
-        case MUSIC_PLAYER_STOP(2):
-        case MUSIC_PLAYER_STOP(3):
-        case MUSIC_PLAYER_STOP(4):
-        case MUSIC_PLAYER_STOP(5):
-        case MUSIC_PLAYER_STOP(6):
-        case MUSIC_PLAYER_STOP(7):
-            MPlayStop(gMPlayTable[command - MUSIC_PLAYER_STOP_BASE].info);
-            gMPlayVolume[gSongTable[command - MUSIC_PLAYER_STOP_BASE].ms].step = 0;
-            break;
+    // Stop the music player
+    case MUSIC_PLAYER_STOP(0):
+    case MUSIC_PLAYER_STOP(1):
+    case MUSIC_PLAYER_STOP(2):
+    case MUSIC_PLAYER_STOP(3):
+    case MUSIC_PLAYER_STOP(4):
+    case MUSIC_PLAYER_STOP(5):
+    case MUSIC_PLAYER_STOP(6):
+    case MUSIC_PLAYER_STOP(7):
+        MPlayStop(gMPlayTable[command - MUSIC_PLAYER_STOP_BASE].info);
+        gMPlayVolume[gSongTable[command - MUSIC_PLAYER_STOP_BASE].ms].step = 0;
+        break;
 
-        // Resume the music player
-        case MUSIC_PLAYER_RESUME(0):
-        case MUSIC_PLAYER_RESUME(1):
-        case MUSIC_PLAYER_RESUME(2):
-        case MUSIC_PLAYER_RESUME(3):
-        case MUSIC_PLAYER_RESUME(4):
-        case MUSIC_PLAYER_RESUME(5):
-        case MUSIC_PLAYER_RESUME(6):
-        case MUSIC_PLAYER_RESUME(7):
-            m4aMPlayContinue(gMPlayTable[command - MUSIC_PLAYER_RESUME_BASE].info);
-            break;
+    // Resume the music player
+    case MUSIC_PLAYER_RESUME(0):
+    case MUSIC_PLAYER_RESUME(1):
+    case MUSIC_PLAYER_RESUME(2):
+    case MUSIC_PLAYER_RESUME(3):
+    case MUSIC_PLAYER_RESUME(4):
+    case MUSIC_PLAYER_RESUME(5):
+    case MUSIC_PLAYER_RESUME(6):
+    case MUSIC_PLAYER_RESUME(7):
+        m4aMPlayContinue(gMPlayTable[command - MUSIC_PLAYER_RESUME_BASE].info);
+        break;
 
-        // Pause audio
-        case AUDIO_PAUSE:
-            if (gAudioPaused == FALSE)
-            {
-                gAudioPaused = TRUE;
-                m4aMPlayAllStop();
-            }
-            break;
-
-        // Resume audio
-        case AUDIO_RESUME:
-            if (gAudioPaused)
-            {
-                gAudioPaused = FALSE;
-                m4aMPlayAllContinue();
-            }
-            break;
-
-        // Stop audio
-        case AUDIO_STOP:
+    // Pause audio
+    case AUDIO_PAUSE:
+        if (gAudioPaused == FALSE)
+        {
+            gAudioPaused = TRUE;
             m4aMPlayAllStop();
-            gAudioPaused = FALSE;
-            gCurrentSong = -1;
+        }
+        break;
 
-            for (i = 0; i < ARRAY_SIZE(gMPlayVolume); i++)
-            {
-                gMPlayVolume[i].step = 0;
-                gMPlayVolume[i].current = 0xFF * 0x10;
-            }
-            break;
+    // Resume audio
+    case AUDIO_RESUME:
+        if (gAudioPaused)
+        {
+            gAudioPaused = FALSE;
+            m4aMPlayAllContinue();
+        }
+        break;
+
+    // Stop audio
+    case AUDIO_STOP:
+        m4aMPlayAllStop();
+        gAudioPaused = FALSE;
+        gCurrentSong = -1;
+
+        for (i = 0; i < ARRAY_SIZE(gMPlayVolume); i++)
+        {
+            gMPlayVolume[i].step = 0;
+            gMPlayVolume[i].current = 0xFF * 0x10;
+        }
+        break;
     }
 }
 

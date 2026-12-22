@@ -291,18 +291,18 @@ void EnemySkeletonKnightUpdate(struct EwramData_EntityData *entity)
         return;
     switch (entity->state)
     {
-        case SKELETON_KNIGHT_STATE_WALK:
-            SkeletonKnight_UpdateWalk(entity);
-            break;
-        case SKELETON_KNIGHT_STATE_ATTACK:
-            SkeletonKnight_UpdateAttack(entity);
-            break;
-        case SKELETON_KNIGHT_STATE_FRAGMENT_DEATH:
-            Enemy_UpdateFragmentDeath(entity);
-            break;
-        case SKELETON_KNIGHT_STATE_ANIM_ONLY:
-            Anim_Update(entity);
-            return;
+    case SKELETON_KNIGHT_STATE_WALK:
+        SkeletonKnight_UpdateWalk(entity);
+        break;
+    case SKELETON_KNIGHT_STATE_ATTACK:
+        SkeletonKnight_UpdateAttack(entity);
+        break;
+    case SKELETON_KNIGHT_STATE_FRAGMENT_DEATH:
+        Enemy_UpdateFragmentDeath(entity);
+        break;
+    case SKELETON_KNIGHT_STATE_ANIM_ONLY:
+        Anim_Update(entity);
+        return;
     }
     Entity_AnimateWithBoxes(entity);
     Enemy_CheckHitPlayer(entity);

@@ -386,7 +386,7 @@ void Succubus_UpdateAttack(struct EwramData_EntityData *entity)
         if (entity->timer++ > 0x1D)
         {
             Anim_StartIndexed(entity, 1, 0, 1);
-            entity->state = 0;
+            entity->state = SUCCUBUS_STATE_WALK;
             entity->subState = SUCCUBUS_WALK_WALK;
             entity->timer = 0;
             entity->velY.whole = Q16(1);
@@ -502,7 +502,8 @@ void Succubus_OnHit(struct EwramData_EntityData *entity, struct EwramData_Entity
     if ((s8)entity->ext.succubus.intro != 0)
     {
         entity->ext.succubus.holding = 1;
-        if ((s16)entity->hp > 0) return;
+        if ((s16)entity->hp > 0)
+            return;
         entity->hp = 1;
     }
     if ((s16)entity->hp <= 0)

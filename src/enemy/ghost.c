@@ -60,8 +60,10 @@ void EnemyGhostUpdate(struct EwramData_EntityData *entity)
     {
         if (entity->state != GHOST_STATE_FRAGMENT_DEATH)
         {
-            if (EntityIsOutsideScreen(entity, 4)) return;
-            if (Entity_IsNearScreen(entity)) Player_TrackEntity(entity);
+            if (EntityIsOutsideScreen(entity, 4))
+                return;
+            if (Entity_IsNearScreen(entity))
+                Player_TrackEntity(entity);
         }
         if (EntityIsOutsideScreen(entity, 4))
         {
@@ -70,9 +72,12 @@ void EnemyGhostUpdate(struct EwramData_EntityData *entity)
             entity->hp = 0;
         }
     }
-    if (EntityIsOutsideScreen(entity, 4)) entity->hidden = 1;
-    else entity->hidden = 0;
-    if (entity->state != GHOST_STATE_FRAGMENT_DEATH) Enemy_UpdateHitFlash(entity);
+    if (EntityIsOutsideScreen(entity, 4))
+        entity->hidden = 1;
+    else
+        entity->hidden = 0;
+    if (entity->state != GHOST_STATE_FRAGMENT_DEATH)
+        Enemy_UpdateHitFlash(entity);
     if (Entity_IsTimeStopped(entity))
     {
         entity->velX.whole = 0;
@@ -84,7 +89,9 @@ void EnemyGhostUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case GHOST_STATE_FLOAT: Ghost_UpdateFloat(entity); break;
+    case GHOST_STATE_FLOAT:
+        Ghost_UpdateFloat(entity);
+        break;
     case GHOST_STATE_FRAGMENT_DEATH:
         Enemy_UpdateFragmentDeath(entity);
         if (entity->deleteRequested)
@@ -119,13 +126,15 @@ void EnemyGhostUpdate(struct EwramData_EntityData *entity)
                 {
                     child->posX.part16.integer = RandomNumberGenerator() % 240;
                     distance = gEwramData->playerState.player->posX.whole - child->posX.whole;
-                    if (distance < 0) distance = -distance;
+                    if (distance < 0)
+                        distance = -distance;
                 } while (distance <= 0x300000);
                 do
                 {
                     child->posY.part16.integer = RandomNumberGenerator() % 176 + 16;
                     distance = gEwramData->playerState.player->posY.whole - child->posY.whole;
-                    if (distance < 0) distance = -distance;
+                    if (distance < 0)
+                        distance = -distance;
                 } while (distance <= 0x300000);
                 child->scrollWithBg = 1;
                 child->spawnIndex = 0;
@@ -149,7 +158,7 @@ void EnemyGhostUpdate(struct EwramData_EntityData *entity)
 /* Initialize a Ghost, a hidden controller or the display-mode animation. */
 void EnemyGhostCreate(struct EwramData_EntityData *entity)
 {
-    struct SpriteBox box = {-7, -7, 14, 14};
+    struct SpriteBox box = { -7, -7, 14, 14 };
     if (entity->spawnParam1 != 0)
     {
         entity->state = GHOST_STATE_SPAWNER;
@@ -222,12 +231,18 @@ void Ghost_UpdateFloat(struct EwramData_EntityData *entity)
         entity->flipX = Entity_IsTargetRight(entity);
         x = Target_GetX(entity) - entity->posX.whole;
         y = TargetOffsetY(entity, x);
-        if (x > 0x40000) entity->accelX.whole = 0x400;
-        else if (x < -0x40000) entity->accelX.whole = -0x400;
-        else entity->accelX.whole = 0;
-        if (y > 0x40000) entity->accelY.whole = 0x400;
-        else if (y < -0x40000) entity->accelY.whole = -0x400;
-        else entity->accelY.whole = 0;
+        if (x > 0x40000)
+            entity->accelX.whole = 0x400;
+        else if (x < -0x40000)
+            entity->accelX.whole = -0x400;
+        else
+            entity->accelX.whole = 0;
+        if (y > 0x40000)
+            entity->accelY.whole = 0x400;
+        else if (y < -0x40000)
+            entity->accelY.whole = -0x400;
+        else
+            entity->accelY.whole = 0;
         EntityDampVelocityX(entity, 32);
         EntityDampVelocityY(entity, 32);
         EntityAccelerateAndMove(entity, 0x10000);
@@ -239,10 +254,14 @@ void Ghost_UpdateFloat(struct EwramData_EntityData *entity)
             s32 base;
             x = entity->posX.whole - Target_GetX(entity);
             y = entity->posY.whole - Target_GetY(entity) + 0x100000;
-            if (x < 0) pixelX = (s16)(-((-x) >> 16));
-            else pixelX = x >> 16;
-            if (y < 0) pixelY = (s16)(-((-y) >> 16));
-            else pixelY = y >> 16;
+            if (x < 0)
+                pixelX = (s16)(-((-x) >> 16));
+            else
+                pixelX = x >> 16;
+            if (y < 0)
+                pixelY = (s16)(-((-y) >> 16));
+            else
+                pixelY = y >> 16;
             parameter = ArcTan2(pixelX, pixelY);
             random = RandomNumberGenerator();
             base = parameter - 0x1000;

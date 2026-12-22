@@ -23,7 +23,7 @@ void Text12_BuildGlyphRows(u16 ch, u32 skip, u32 width)
     u32 j;
     u32 bgFill;
     u8 bits;
-    u8 (*font)[0xE];
+    u8(*font)[0xE];
     s32 glyphIndex;
 
     fgColor = gEwramData->textForegroundColor;
@@ -79,7 +79,7 @@ void Text12_BlitGlyphWithinColumn(u16 ch, u32 skip, u32 width)
     pixelX = gEwramData->text12PixelX & 7;
     Text12_BuildGlyphRows(ch, skip, width);
 
-    tile = (void*)gEwramData->textTileBuffer + ((gEwramData->text12PixelX >> 3) * 0x20) + ((gEwramData->text12PixelY >> 3) * 0x400);
+    tile = (void *)gEwramData->textTileBuffer + ((gEwramData->text12PixelX >> 3) * 0x20) + ((gEwramData->text12PixelY >> 3) * 0x400);
 
     mask = 0;
     for (i = pixelX; i < pixelX + width; i++)
@@ -99,10 +99,10 @@ void Text12_BlitGlyphWithinColumn(u16 ch, u32 skip, u32 width)
             tileY -= 8;
         }
 
-        word = ((s32*)(tile + rowOffset + (i + tileY) * 4))[0];
+        word = ((s32 *)(tile + rowOffset + (i + tileY) * 4))[0];
         word &= keepMask;
         word |= (gTextGlyphRows[i] << (pixelX * 4)) & mask;
-        ((s32*)(tile + rowOffset + (i + tileY) * 4))[0] = word;
+        ((s32 *)(tile + rowOffset + (i + tileY) * 4))[0] = word;
     }
 }
 
@@ -128,7 +128,7 @@ void Text12_BlitGlyphAcrossColumns(u16 ch, u32 skip, u32 width)
     pixelX = gEwramData->text12PixelX & 7;
     Text12_BuildGlyphRows(ch, skip, width);
 
-    tile = (void*)gEwramData->textTileBuffer + ((gEwramData->text12PixelX >> 3) * 0x20) + ((gEwramData->text12PixelY >> 3) * 0x400);
+    tile = (void *)gEwramData->textTileBuffer + ((gEwramData->text12PixelX >> 3) * 0x20) + ((gEwramData->text12PixelY >> 3) * 0x400);
 
     mask = 0;
     for (i = pixelX; i < 8; i++)
@@ -155,8 +155,8 @@ void Text12_BlitGlyphAcrossColumns(u16 ch, u32 skip, u32 width)
             tileY -= 8;
         }
 
-        left = ((s32*)(tile + rowOffset + (i + tileY) * 4))[0];
-        right = ((s32*)(tile + rowOffset + (i + tileY) * 4))[8];
+        left = ((s32 *)(tile + rowOffset + (i + tileY) * 4))[0];
+        right = ((s32 *)(tile + rowOffset + (i + tileY) * 4))[8];
 
         left &= keepMask;
         right &= keepRightMask;
@@ -164,8 +164,8 @@ void Text12_BlitGlyphAcrossColumns(u16 ch, u32 skip, u32 width)
         left |= (gTextGlyphRows[i] << (pixelX * 4)) & mask;
         right |= (gTextGlyphRows[i] >> ((8 - pixelX) * 4)) & rightMask;
 
-        ((s32*)(tile + rowOffset + (i + tileY) * 4))[0] = left;
-        ((s32*)(tile + rowOffset + (i + tileY) * 4))[8] = right;
+        ((s32 *)(tile + rowOffset + (i + tileY) * 4))[0] = left;
+        ((s32 *)(tile + rowOffset + (i + tileY) * 4))[8] = right;
     }
 }
 
@@ -186,8 +186,8 @@ void Text12_ClearWithinColumn(u32 width)
 
     pixelX = gEwramData->text12PixelX & 7;
 
-    tile = (void*)gEwramData->textTileBuffer + ((gEwramData->text12PixelX >> 3) * 0x20) + ((gEwramData->text12PixelY >> 3) * 0x400);
-    
+    tile = (void *)gEwramData->textTileBuffer + ((gEwramData->text12PixelX >> 3) * 0x20) + ((gEwramData->text12PixelY >> 3) * 0x400);
+
     mask = 0;
     for (i = pixelX; i < pixelX + width; i++)
     {
@@ -206,9 +206,9 @@ void Text12_ClearWithinColumn(u32 width)
             tileY -= 8;
         }
 
-        word = ((s32*)(tile + rowOffset + (i + tileY) * 4))[0];
+        word = ((s32 *)(tile + rowOffset + (i + tileY) * 4))[0];
         word &= mask;
-        ((s32*)(tile + rowOffset + (i + tileY) * 4))[0] = word;
+        ((s32 *)(tile + rowOffset + (i + tileY) * 4))[0] = word;
     }
 }
 
@@ -233,7 +233,7 @@ void Text12_ClearAcrossColumns(u32 width)
 
     pixelX = gEwramData->text12PixelX & 7;
 
-    tile = (void*)gEwramData->textTileBuffer + ((gEwramData->text12PixelX >> 3) * 0x20) + ((gEwramData->text12PixelY >> 3) * 0x400);
+    tile = (void *)gEwramData->textTileBuffer + ((gEwramData->text12PixelX >> 3) * 0x20) + ((gEwramData->text12PixelY >> 3) * 0x400);
 
     mask = 0;
     for (i = pixelX; i < 8; i++)
@@ -260,14 +260,14 @@ void Text12_ClearAcrossColumns(u32 width)
             tileY -= 8;
         }
 
-        left = ((s32*)(tile + rowOffset + (i + tileY) * 4))[0];
-        right = ((s32*)(tile + rowOffset + (i + tileY) * 4))[8];
+        left = ((s32 *)(tile + rowOffset + (i + tileY) * 4))[0];
+        right = ((s32 *)(tile + rowOffset + (i + tileY) * 4))[8];
 
         left &= keepMask;
         right &= keepRightMask;
 
-        ((s32*)(tile + rowOffset + (i + tileY) * 4))[0] = left;
-        ((s32*)(tile + rowOffset + (i + tileY) * 4))[8] = right;
+        ((s32 *)(tile + rowOffset + (i + tileY) * 4))[0] = left;
+        ((s32 *)(tile + rowOffset + (i + tileY) * 4))[8] = right;
     }
 }
 
@@ -285,7 +285,7 @@ void Text8_BuildGlyphRows(u16 ch, u32 skip, u32 width)
     u32 j;
     s32 bgFill;
     u8 bits;
-    u8 (*font)[0xA];
+    u8(*font)[0xA];
     s32 glyphIndex;
 
     fgColor = gEwramData->textForegroundColor;
@@ -340,7 +340,7 @@ void Text8_BlitGlyphAcrossColumns(u16 ch, u32 skip, u32 width)
     pixelX = gEwramData->text8PixelX & 7;
     Text8_BuildGlyphRows(ch, skip, width);
 
-    tile = (void*)gEwramData->textTileBuffer + ((gEwramData->text8PixelX >> 3) * 0x20) + (gEwramData->text8Row * 0x400);
+    tile = (void *)gEwramData->textTileBuffer + ((gEwramData->text8PixelX >> 3) * 0x20) + (gEwramData->text8Row * 0x400);
 
     mask = 0;
     for (i = pixelX; i < 8; i++)
@@ -358,8 +358,8 @@ void Text8_BlitGlyphAcrossColumns(u16 ch, u32 skip, u32 width)
 
     for (i = 0; i < 8; i++)
     {
-        left = ((u32*)(tile))[i];
-        right = ((u32*)(tile))[i + 8];
+        left = ((u32 *)(tile))[i];
+        right = ((u32 *)(tile))[i + 8];
 
         left &= keepMask;
         right &= keepRightMask;
@@ -367,8 +367,8 @@ void Text8_BlitGlyphAcrossColumns(u16 ch, u32 skip, u32 width)
         left |= ((gTextGlyphRows[i] << (pixelX * 4)) & mask);
         right |= ((gTextGlyphRows[i] >> ((8 - pixelX) * 4)) & rightMask);
 
-        ((u32*)(tile))[i] = left;
-        ((u32*)(tile))[i + 8] = right;
+        ((u32 *)(tile))[i] = left;
+        ((u32 *)(tile))[i + 8] = right;
     }
 }
 
@@ -387,7 +387,7 @@ void Text8_ClearWithinColumn(u32 width)
 
     pixelX = gEwramData->text8PixelX & 7;
 
-    tile = (void*)gEwramData->textTileBuffer + ((gEwramData->text8PixelX >> 3) * 0x20) + (gEwramData->text8Row * 0x400);
+    tile = (void *)gEwramData->textTileBuffer + ((gEwramData->text8PixelX >> 3) * 0x20) + (gEwramData->text8Row * 0x400);
 
     mask = 0;
     for (i = pixelX; i < pixelX + width; i++)
@@ -398,9 +398,9 @@ void Text8_ClearWithinColumn(u32 width)
 
     for (i = 0; i < 8; i++)
     {
-        word = ((s32*)(tile))[i];
+        word = ((s32 *)(tile))[i];
         word &= keepMask;
-        ((s32*)(tile))[i] = word;
+        ((s32 *)(tile))[i] = word;
     }
 }
 
@@ -422,7 +422,7 @@ void Text8_ClearAcrossColumns(u32 width)
 
     pixelX = gEwramData->text8PixelX & 7;
 
-    tile = (void*)gEwramData->textTileBuffer + ((gEwramData->text8PixelX >> 3) << 5) + (gEwramData->text8Row << 0xA);
+    tile = (void *)gEwramData->textTileBuffer + ((gEwramData->text8PixelX >> 3) << 5) + (gEwramData->text8Row << 0xA);
 
     mask = 0;
     for (i = pixelX; i < 8; i++)
@@ -440,14 +440,14 @@ void Text8_ClearAcrossColumns(u32 width)
 
     for (i = 0; i < 8; i++)
     {
-        left = ((s32*)tile)[i];
-        right = ((s32*)tile)[i + 8];
+        left = ((s32 *)tile)[i];
+        right = ((s32 *)tile)[i + 8];
 
         left &= keepMask;
         right &= keepRightMask;
 
-        ((s32*)tile)[i] = left;
-        ((s32*)tile)[i + 8] = right;
+        ((s32 *)tile)[i] = left;
+        ((s32 *)tile)[i + 8] = right;
     }
 }
 
@@ -842,7 +842,7 @@ s32 Text8_PutChar(u16 ch)
     {
         pixelX = Text8_GetPixelXInTile();
         Text8_BuildGlyphRows(ch, skip, width);
-        dst = (void*)gEwramData->textTileBuffer + ((gEwramData->text8PixelX >> 3) << 5) + (gEwramData->text8Row << 0xA);
+        dst = (void *)gEwramData->textTileBuffer + ((gEwramData->text8PixelX >> 3) << 5) + (gEwramData->text8Row << 0xA);
         mask = 0;
         for (i = pixelX; i < (pixelX + width); i++)
         {
@@ -987,7 +987,7 @@ void Text12_ClearRegion(void)
     {
         for (j = gEwramData->text12RegionLeft; j <= (gEwramData->text12LastColumn + 1); j++)
         {
-                Text12_ClearCell(j, i);
+            Text12_ClearCell(j, i);
         }
     }
 
@@ -1118,7 +1118,8 @@ s32 Text12_Print(void *text, s32 index)
     u8 *chars;
 
     chars = text + 2;
-    while (Text12_PutChar(chars[index++]) == -1);
+    while (Text12_PutChar(chars[index++]) == -1)
+        ;
 
     return index - 1;
 }
@@ -1132,11 +1133,11 @@ s32 Text8_Print(void *text, s32 index)
     u8 *chars;
 
     chars = text + 2;
-    while (Text8_PutChar(chars[index++]) == -1);
+    while (Text8_PutChar(chars[index++]) == -1)
+        ;
 
     return index - 1;
 }
-
 
 /**
  * @brief Return the current text pixel X coordinate.
@@ -1235,9 +1236,14 @@ u32 Text_GetLocalizedEntry(s32 index)
     s32 offset = 0;
     switch (gEwramData->gameState.language)
     {
-    case 1: break;
-    case 2: offset = 0x3C4; break;
-    case 3: offset = 0x788; break;
+    case 1:
+        break;
+    case 2:
+        offset = 0x3C4;
+        break;
+    case 3:
+        offset = 0x788;
+        break;
     }
     return sTextEntries[index + offset];
 }

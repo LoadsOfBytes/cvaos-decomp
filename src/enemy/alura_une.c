@@ -282,7 +282,7 @@ void AluraUne_UpdateIdle(struct EwramData_EntityData *entity)
         if (entity->timer++ > 0x1D)
         {
             entity->state = ALURA_UNE_STATE_IDLE;
-            entity->subState = 2;
+            entity->subState = ALURA_UNE_IDLE_OPENED;
             Anim_StartIndexed(entity, 3, 0, 0);
             Sound_StopTracked(0x105);
         }
@@ -585,7 +585,8 @@ void AluraUne_SpawnThorn(struct EwramData_EntityData *parent, s32 xOffset, s32 d
             s32 timer = RandomNumberGenerator() & 31;
             projectile->timer = timer + 32;
         }
-        else projectile->timer = delay;
+        else
+            projectile->timer = delay;
         projectile->ext.aluraUneThorn.time = type;
         if (delay == 0)
         {
@@ -606,7 +607,7 @@ void AluraUne_SpawnThorn(struct EwramData_EntityData *parent, s32 xOffset, s32 d
 void AluraUneThorn_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    struct SpriteBox box = {-2, -54, 4, 54};
+    struct SpriteBox box = { -2, -54, 4, 54 };
     struct EwramData_EntityData *parent = ENTITY_OWNER(entity);
     switch (entity->state)
     {
@@ -707,8 +708,16 @@ void AluraUne_SpawnRootWave(struct EwramData_EntityData *parent, s32 index, s32 
         part->posY.part16.integer = parent->posY.part16.integer;
         part->flipX = facing;
         part->attack = parent->attack;
-        if (part->flipX) { part->posX.part16.integer -= 128; part->posX.part16.integer += index * 6; }
-        else { part->posX.part16.integer += 128; part->posX.part16.integer -= index * 6; }
+        if (part->flipX)
+        {
+            part->posX.part16.integer -= 128;
+            part->posX.part16.integer += index * 6;
+        }
+        else
+        {
+            part->posX.part16.integer += 128;
+            part->posX.part16.integer -= index * 6;
+        }
     }
 }
 
@@ -723,14 +732,22 @@ void AluraUneRootWave_Update(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case ALURA_UNE_ROOT_WAVE_STATE_EMERGE:
-        if (entity->animStep == 0 && entity->animTimer == 1) PlaySong(0x80);
+        if (entity->animStep == 0 && entity->animTimer == 1)
+            PlaySong(0x80);
         if (entity->animDone)
         {
             entity->state++;
-            if (++entity->ext.aluraUneRootWave.step > 5) { entity->deleteRequested = 1; return; }
-            if (entity->ext.aluraUneRootWave.step == 3) entity->flipX ^= 1;
-            else if (entity->flipX) entity->posX.part16.integer += 40;
-            else entity->posX.part16.integer -= 40;
+            if (++entity->ext.aluraUneRootWave.step > 5)
+            {
+                entity->deleteRequested = 1;
+                return;
+            }
+            if (entity->ext.aluraUneRootWave.step == 3)
+                entity->flipX ^= 1;
+            else if (entity->flipX)
+                entity->posX.part16.integer += 40;
+            else
+                entity->posX.part16.integer -= 40;
             entity->hidden = 1;
             entity->timer = 0;
             entity->hit.flags |= HIT_NO_ATTACK;
@@ -817,14 +834,21 @@ void EnemyAluraUneUpdate(struct EwramData_EntityData *entity)
     struct HitResult result;
     if (Enemy_PreUpdate(entity))
     {
-        if (!Entity_IsInActiveArea(entity)) Sound_StopTracked(0x105);
+        if (!Entity_IsInActiveArea(entity))
+            Sound_StopTracked(0x105);
         return;
     }
     switch (entity->state)
     {
-    case ALURA_UNE_STATE_IDLE: AluraUne_UpdateIdle(entity); break;
-    case ALURA_UNE_STATE_ATTACK: AluraUne_UpdateAttack(entity); break;
-    case ALURA_UNE_STATE_FRAGMENT_DEATH: Enemy_UpdateFragmentDeath(entity); break;
+    case ALURA_UNE_STATE_IDLE:
+        AluraUne_UpdateIdle(entity);
+        break;
+    case ALURA_UNE_STATE_ATTACK:
+        AluraUne_UpdateAttack(entity);
+        break;
+    case ALURA_UNE_STATE_FRAGMENT_DEATH:
+        Enemy_UpdateFragmentDeath(entity);
+        break;
     case ALURA_UNE_STATE_PREVIEW:
         AluraUne_UpdatePreview(entity);
         Anim_Update(entity);

@@ -38,8 +38,6 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity);
 void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity);
 void CreakingSkull_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
 
-
-
 extern void *memcpy(void *dst, const void *src, unsigned long size);
 
 u8 CreakingSkull_LoadGraphics(struct EwramData_EntityData *entity);
@@ -104,6 +102,28 @@ enum {
     CREAKING_SKULL_ATTACK_SPIT_B_HOLD = 35,
     CREAKING_SKULL_ATTACK_SPIT_B_RETURN = 36,
     CREAKING_SKULL_ATTACK_SPIT_B_RECOVER = 37,
+};
+
+/* Steps of CreakingSkull_UpdateMovement. */
+enum {
+    CREAKING_SKULL_MOVE_START = 0,
+    CREAKING_SKULL_MOVE_WALK_RIGHT_LIFT = 1,
+    CREAKING_SKULL_MOVE_WALK_RIGHT_LAND = 2,
+    CREAKING_SKULL_MOVE_WALK_RIGHT_STAND = 3,
+    CREAKING_SKULL_MOVE_WALK_LEFT_STEP = 4,
+    CREAKING_SKULL_MOVE_WALK_LEFT_LAND = 5,
+    CREAKING_SKULL_MOVE_WALK_LEFT_STAND = 6,
+    CREAKING_SKULL_MOVE_BACK_LEFT_STEP = 7,
+    CREAKING_SKULL_MOVE_BACK_LEFT_LAND = 8,
+    CREAKING_SKULL_MOVE_BACK_LEFT_STAND = 9,
+    CREAKING_SKULL_MOVE_BACK_RIGHT_LIFT = 10,
+    CREAKING_SKULL_MOVE_BACK_RIGHT_LAND = 11,
+    CREAKING_SKULL_MOVE_BACK_RIGHT_STAND = 12,
+    CREAKING_SKULL_MOVE_PREVIEW_START = 20,
+    CREAKING_SKULL_MOVE_PREVIEW_1 = 21,
+    CREAKING_SKULL_MOVE_PREVIEW_2 = 22,
+    CREAKING_SKULL_MOVE_PREVIEW_3 = 23,
+    CREAKING_SKULL_MOVE_PREVIEW_4 = 24,
 };
 
 /* entity->subState of CreakingSkull_UpdateBestiaryPreview */
@@ -307,15 +327,15 @@ void EnemyCreakingSkullCreate(struct EwramData_EntityData *entity)
     if ((u8)(gEwramData->gameState.bestiaryPreview))
     {
         entity->state = CREAKING_SKULL_STATE_BESTIARY_PREVIEW;
-        entity->subState = 0x14;
+        entity->subState = CREAKING_SKULL_PREVIEW_POSE_1;
         entity->timer = 0;
         return;
     }
     Hit_Enable(entity, 8, CreakingSkull_DamagePlayerOnContact, CreakingSkull_OnHit);
     CreakingSkull_FaceTarget(entity);
     Entity_SnapToGround(entity);
-    entity->state = 0;
-    entity->subState = 0x14;
+    entity->state = CREAKING_SKULL_STATE_MOVEMENT;
+    entity->subState = CREAKING_SKULL_MOVE_PREVIEW_START;
     entity->ext.joint.hurtMask = 0x106;
     switch (entity->enemyId)
     {
@@ -342,58 +362,109 @@ void EnemyCreakingSkullCreate(struct EwramData_EntityData *entity)
 #define ARMS(A) \
     CreakingSkull_AttachJointSetAngle(entity, 1, 0, A, 0x1E0000); \
     CreakingSkull_AttachJointSetAngle(entity, 2, 1, A, 0x1C0000);
-#define POSE(A,B) \
+#define POSE(A, B) \
     CreakingSkull_AttachJointSetAngle(entity, 12, 11, A, 0x1F0000); \
     ARMS(B)
-#define GRAVITY() entity->velY.whole = Q16(1); entity->accelY.whole = 0x2800;
+#define GRAVITY() \
+    entity->velY.whole = Q16(1); \
+    entity->accelY.whole = 0x2800;
 #define SPEED() \
-    if (entity->flipX) entity->velX.whole = 0x190000 / (TIMER * 2 - 4); \
-    else entity->velX.whole = -0x190000 / (TIMER * 2 - 4);
+    if (entity->flipX) \
+        entity->velX.whole = 0x190000 / (TIMER * 2 - 4); \
+    else \
+        entity->velX.whole = -0x190000 / (TIMER * 2 - 4);
 #define UPDATE() CreakingSkull_InterpolateJointsInOrder(entity, chain);
 #define FALL() Entity_MoveWithCollisionDefault(entity, 0x10000, -0x300000);
-#define COUNTDOWN() if ((s8)--TIMER > 0) break;
+#define COUNTDOWN() \
+    if ((s8)--TIMER > 0) \
+        break;
 #define DISTANCE() \
     distance = (s16)Target_GetPixelX(entity) - (s16)entity->posX.part16.integer; \
-    if (distance < 0) distance = -distance;
+    if (distance < 0) \
+        distance = -distance;
 #define TERRAIN() Tile_Classify(camera->xPos.part16.integer + entity->posX.part16.integer + offset, camera->yPos.part16.integer + entity->posY.part16.integer)
 /* The extra RNG call is present in the ROM even though its result is unused.
  * The debris offset and velocities are function-level variables (offset, vx, vy). */
 #define DEBRIS(REVERSE) \
     if (!(TIMER & 15)) \
     { \
-        s32 zero;\
-        if (entity->flipX) { offset = -0x230000; if (REVERSE) vx = -0x4000 - (RandomNumberGenerator() & 0x3FFF); else vx = (RandomNumberGenerator() & 0x3FFF) + 0x4000; } \
-        else { offset = 0x230000; if (REVERSE) vx = (RandomNumberGenerator() & 0x3FFF) + 0x4000; else vx = -0x4000 - (RandomNumberGenerator() & 0x3FFF); } \
-        vy = -0x4000 - (RandomNumberGenerator() & 0x3FFF);\
-        RandomNumberGenerator(); zero = 0; \
+        s32 zero; \
+        if (entity->flipX) \
+        { \
+            offset = -0x230000; \
+            if (REVERSE) \
+                vx = -0x4000 - (RandomNumberGenerator() & 0x3FFF); \
+            else \
+                vx = (RandomNumberGenerator() & 0x3FFF) + 0x4000; \
+        } \
+        else \
+        { \
+            offset = 0x230000; \
+            if (REVERSE) \
+                vx = (RandomNumberGenerator() & 0x3FFF) + 0x4000; \
+            else \
+                vx = -0x4000 - (RandomNumberGenerator() & 0x3FFF); \
+        } \
+        vy = -0x4000 - (RandomNumberGenerator() & 0x3FFF); \
+        RandomNumberGenerator(); \
+        zero = 0; \
         Effect_SpawnParticleWithDamping(entity->posX.whole + offset, entity->posY.whole, vx, vy, entity->spriteLayer - 1, zero, 0x10, 0xF, 6); \
     } \
-    if (!(TIMER & 7)) { if (TIMER & 8) PlaySong(0x118); else if ((RandomNumberGenerator() & 0x7F) <= 0x3F) PlaySong(0x118); }
+    if (!(TIMER & 7)) \
+    { \
+        if (TIMER & 8) \
+            PlaySong(0x118); \
+        else if ((RandomNumberGenerator() & 0x7F) <= 0x3F) \
+            PlaySong(0x118); \
+    }
 #define BACKWARD_POSE() \
     SPEED() \
     entity->velX.whole = -entity->velX.whole; \
-    PHASE = 10; FRAME = CREAKING_SKULL_POSE_STRIDE_START; entity->ext.creakingSkull.poseDelay = TIMER >> 1; \
+    PHASE = CREAKING_SKULL_MOVE_BACK_RIGHT_LIFT; \
+    FRAME = CREAKING_SKULL_POSE_STRIDE_START; \
+    entity->ext.creakingSkull.poseDelay = TIMER >> 1; \
     POSE(0x1000, 0x1800)
-#define BACKWARD_EXISTING() BACKWARD_POSE() GRAVITY()
-#define BACKWARD() TIMER = times0[entity->ext.creakingSkull.variant]; BACKWARD_EXISTING()
+#define BACKWARD_EXISTING() \
+    BACKWARD_POSE() \
+    GRAVITY()
+#define BACKWARD() \
+    TIMER = times0[entity->ext.creakingSkull.variant]; \
+    BACKWARD_EXISTING()
 #define STOP() \
-    TIMER = times0[entity->ext.creakingSkull.variant]; entity->velX.whole = 0; PHASE = 7; FRAME = CREAKING_SKULL_POSE_STEP_MID; \
+    TIMER = times0[entity->ext.creakingSkull.variant]; \
+    entity->velX.whole = 0; \
+    PHASE = CREAKING_SKULL_MOVE_BACK_LEFT_STEP; \
+    FRAME = CREAKING_SKULL_POSE_STEP_MID; \
     POSE(-0x1000, 0x800) \
     GRAVITY()
 #define FORWARD() \
-    TIMER = times0[entity->ext.creakingSkull.variant]; PHASE = 1; FRAME = CREAKING_SKULL_POSE_STRIDE_START; entity->ext.creakingSkull.poseDelay = TIMER >> 1; \
+    TIMER = times0[entity->ext.creakingSkull.variant]; \
+    PHASE = CREAKING_SKULL_MOVE_WALK_RIGHT_LIFT; \
+    FRAME = CREAKING_SKULL_POSE_STRIDE_START; \
+    entity->ext.creakingSkull.poseDelay = TIMER >> 1; \
     POSE(-0x1000, 0x1800) \
     SPEED()
 #define PROBES(BLOCKED) \
-    if (entity->flipX) offset = 50; else offset = -50; \
+    if (entity->flipX) \
+        offset = 50; \
+    else \
+        offset = -50; \
     DISTANCE() \
     if (distance <= 49 || TERRAIN()) \
     { \
-        if (entity->flipX) offset = -50; else offset = 50; \
-        if (!TERRAIN()) { BLOCKED } \
+        if (entity->flipX) \
+            offset = -50; \
+        else \
+            offset = 50; \
+        if (!TERRAIN()) \
+        { \
+            BLOCKED \
+        } \
     } \
     GRAVITY()
-#define ATTACK(S) entity->state = 1; PHASE = S;
+#define ATTACK(S) \
+    entity->state = CREAKING_SKULL_STATE_ATTACK; \
+    PHASE = S;
 /**
  * @brief Movement state (0): coordinate joint poses for strides, pauses,
  * turns and attack selection. Shared with Giant Skeleton; retain the
@@ -416,23 +487,26 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
     memcpy(unused, sCreakingSkullPhaseTimes, 2);
     switch (PHASE)
     {
-    case 0:
+    case CREAKING_SKULL_MOVE_START:
         CreakingSkull_FaceTarget(entity);
         if (Target_IsNearEntity(entity, 200, 160) || Enemy_IsDamaged(entity))
         {
-            PHASE = 2;
+            PHASE = CREAKING_SKULL_MOVE_WALK_RIGHT_LAND;
             SUBPHASE = 0;
             TIMER = times0[entity->ext.creakingSkull.variant];
             FRAME = CREAKING_SKULL_POSE_STAND_A;
             CreakingSkull_AttachJointSetAngle(entity, 12, 11, -0x1000, 0x1F0000);
             CreakingSkull_AttachJointSetAngle(entity, 1, 0, -0x800, 0x1E0000);
             CreakingSkull_AttachJointSetAngle(entity, 2, 1, -0x1000, 0x1C0000);
-            SPEED() GRAVITY()
+            SPEED()
+            GRAVITY()
         }
         break;
-    case 1:
-        UPDATE() FALL()
-        if (--entity->ext.creakingSkull.poseDelay <= 0) FRAME = CREAKING_SKULL_POSE_STRIDE_MID;
+    case CREAKING_SKULL_MOVE_WALK_RIGHT_LIFT:
+        UPDATE()
+        FALL()
+        if (--entity->ext.creakingSkull.poseDelay <= 0)
+            FRAME = CREAKING_SKULL_POSE_STRIDE_MID;
         DEBRIS(0)
         COUNTDOWN()
         TIMER = times0[entity->ext.creakingSkull.variant];
@@ -441,18 +515,22 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
         entity->ext.creakingSkull.poseDelay = TIMER >> 1;
         POSE(-0x1000, -0x1800)
         break;
-    case 2:
-        UPDATE() FALL()
-        if (--entity->ext.creakingSkull.poseDelay <= 0) FRAME = CREAKING_SKULL_POSE_STAND_A;
+    case CREAKING_SKULL_MOVE_WALK_RIGHT_LAND:
+        UPDATE()
+        FALL()
+        if (--entity->ext.creakingSkull.poseDelay <= 0)
+            FRAME = CREAKING_SKULL_POSE_STAND_A;
         DEBRIS(0)
-        if ((s8)--TIMER > 4) break;
+        if ((s8)--TIMER > 4)
+            break;
         TIMER = times2[entity->ext.creakingSkull.variant];
         PHASE++;
         SUBPHASE = 0;
         FRAME = CREAKING_SKULL_POSE_STAND_A;
         break;
-    case 3:
-        UPDATE() COUNTDOWN()
+    case CREAKING_SKULL_MOVE_WALK_RIGHT_STAND:
+        UPDATE()
+        COUNTDOWN()
         if (SUBPHASE == 0)
         {
             SUBPHASE++;
@@ -463,13 +541,24 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
             break;
         }
         if (entity->enemyId == ENEMY_ID_CREAKING_SKULL && (RandomNumberGenerator2() & 0x7F) <= 0x1F)
-        { ATTACK(20) break; }
+        {
+            ATTACK(CREAKING_SKULL_ATTACK_SPIT)
+            break;
+        }
         DISTANCE()
         if (distance <= 99)
         {
-            if ((RandomNumberGenerator2() & 0x7F) <= 0x3F) { ATTACK(0) break; }
             if ((RandomNumberGenerator2() & 0x7F) <= 0x3F)
-            { CreakingSkull_FaceTarget(entity); BACKWARD() break; }
+            {
+                ATTACK(CREAKING_SKULL_ATTACK_SMASH)
+                break;
+            }
+            if ((RandomNumberGenerator2() & 0x7F) <= 0x3F)
+            {
+                CreakingSkull_FaceTarget(entity);
+                BACKWARD()
+                break;
+            }
         }
         direction = Entity_GetHorizontalRoomEdge(entity, 24);
         if (direction > 0)
@@ -477,7 +566,10 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
             direction--;
             CreakingSkull_FaceTarget(entity);
             if ((direction == 0 && !entity->flipX) || (direction == 1 && entity->flipX))
-            { BACKWARD() break; }
+            {
+                BACKWARD()
+                break;
+            }
         }
         CreakingSkull_FaceTarget(entity);
         TIMER = times1[entity->ext.creakingSkull.variant];
@@ -487,24 +579,29 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
         entity->velX.whole = 0;
         PROBES(TIMER = times0[entity->ext.creakingSkull.variant]; BACKWARD_POSE())
         break;
-    case 4:
-        UPDATE() FALL() COUNTDOWN()
+    case CREAKING_SKULL_MOVE_WALK_LEFT_STEP:
+        UPDATE()
+        FALL()
+        COUNTDOWN()
         TIMER = times1[entity->ext.creakingSkull.variant];
         PHASE++;
         FRAME = CREAKING_SKULL_POSE_STAND_B;
         POSE(0x1000, -0x800)
         break;
-    case 5:
-        UPDATE() FALL()
-        if ((s8)--TIMER > 4) break;
+    case CREAKING_SKULL_MOVE_WALK_LEFT_LAND:
+        UPDATE()
+        FALL()
+        if ((s8)--TIMER > 4)
+            break;
         TIMER = times3[entity->ext.creakingSkull.variant];
         PHASE++;
         SUBPHASE = 0;
         FRAME = CREAKING_SKULL_POSE_STAND_B;
         PlaySong(SE_HEAVY_STEP);
         break;
-    case 6:
-        UPDATE() COUNTDOWN()
+    case CREAKING_SKULL_MOVE_WALK_LEFT_STAND:
+        UPDATE()
+        COUNTDOWN()
         if (SUBPHASE == 0)
         {
             SUBPHASE++;
@@ -515,13 +612,24 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
             break;
         }
         if (entity->enemyId == ENEMY_ID_CREAKING_SKULL && (RandomNumberGenerator2() & 0x7F) <= 0x1F)
-        { ATTACK(20) break; }
+        {
+            ATTACK(CREAKING_SKULL_ATTACK_SPIT)
+            break;
+        }
         DISTANCE()
         if (distance <= 99)
         {
-            if ((RandomNumberGenerator2() & 0x7F) <= 0x3F) { ATTACK(0) break; }
             if ((RandomNumberGenerator2() & 0x7F) <= 0x3F)
-            { CreakingSkull_FaceTarget(entity); STOP() break; }
+            {
+                ATTACK(CREAKING_SKULL_ATTACK_SMASH)
+                break;
+            }
+            if ((RandomNumberGenerator2() & 0x7F) <= 0x3F)
+            {
+                CreakingSkull_FaceTarget(entity);
+                STOP()
+                break;
+            }
         }
         direction = Entity_GetHorizontalRoomEdge(entity, 24);
         if (direction > 0)
@@ -529,29 +637,37 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
             direction--;
             CreakingSkull_FaceTarget(entity);
             if ((direction == 0 && !entity->flipX) || (direction == 1 && entity->flipX))
-            { STOP() break; }
+            {
+                STOP()
+                break;
+            }
         }
         CreakingSkull_FaceTarget(entity);
         FORWARD()
-        PROBES(entity->velX.whole = 0; PHASE = 7; FRAME = CREAKING_SKULL_POSE_STEP_MID; POSE(-0x1000, 0x800))
+        PROBES(entity->velX.whole = 0; PHASE = CREAKING_SKULL_MOVE_BACK_LEFT_STEP; FRAME = CREAKING_SKULL_POSE_STEP_MID; POSE(-0x1000, 0x800))
         break;
-    case 7:
-        UPDATE() FALL() COUNTDOWN()
+    case CREAKING_SKULL_MOVE_BACK_LEFT_STEP:
+        UPDATE()
+        FALL()
+        COUNTDOWN()
         TIMER = times0[entity->ext.creakingSkull.variant];
         PHASE++;
         FRAME = CREAKING_SKULL_POSE_STAND_A;
         POSE(-0x1000, -0x800)
         break;
-    case 8:
-        UPDATE() FALL()
-        if ((s8)--TIMER > 4) break;
+    case CREAKING_SKULL_MOVE_BACK_LEFT_LAND:
+        UPDATE()
+        FALL()
+        if ((s8)--TIMER > 4)
+            break;
         TIMER = times2[entity->ext.creakingSkull.variant];
         PHASE++;
         SUBPHASE = 0;
         FRAME = CREAKING_SKULL_POSE_STAND_A;
         break;
-    case 9:
-        UPDATE() COUNTDOWN()
+    case CREAKING_SKULL_MOVE_BACK_LEFT_STAND:
+        UPDATE()
+        COUNTDOWN()
         if (SUBPHASE == 0)
         {
             SUBPHASE++;
@@ -562,20 +678,32 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
             break;
         }
         if ((RandomNumberGenerator2() & 0x7F) <= 0x3F)
-        { DISTANCE() if (distance <= 99) { ATTACK(0) break; } }
+        {
+            DISTANCE()
+            if (distance <= 99)
+            {
+                ATTACK(CREAKING_SKULL_ATTACK_SMASH)
+                break;
+            }
+        }
         else if ((RandomNumberGenerator2() & 0x7F) <= 0x1F && entity->enemyId == ENEMY_ID_CREAKING_SKULL)
-        { ATTACK(20) break; }
+        {
+            ATTACK(CREAKING_SKULL_ATTACK_SPIT)
+            break;
+        }
         CreakingSkull_FaceTarget(entity);
         TIMER = times0[entity->ext.creakingSkull.variant];
-        PHASE = 4;
+        PHASE = CREAKING_SKULL_MOVE_WALK_LEFT_STEP;
         FRAME = CREAKING_SKULL_POSE_STEP_MID;
         POSE(0x1000, 0x800)
         entity->velX.whole = 0;
         PROBES(BACKWARD_POSE())
         break;
-    case 10:
-        UPDATE() FALL()
-        if (--entity->ext.creakingSkull.poseDelay <= 0) FRAME = CREAKING_SKULL_POSE_STRIDE_MID;
+    case CREAKING_SKULL_MOVE_BACK_RIGHT_LIFT:
+        UPDATE()
+        FALL()
+        if (--entity->ext.creakingSkull.poseDelay <= 0)
+            FRAME = CREAKING_SKULL_POSE_STRIDE_MID;
         DEBRIS(1)
         COUNTDOWN()
         TIMER = times0[entity->ext.creakingSkull.variant];
@@ -584,17 +712,21 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
         entity->ext.creakingSkull.poseDelay = TIMER >> 1;
         POSE(0x1000, -0x1800)
         break;
-    case 11:
-        UPDATE() FALL()
-        if (--entity->ext.creakingSkull.poseDelay <= 0) FRAME = CREAKING_SKULL_POSE_STAND_B;
+    case CREAKING_SKULL_MOVE_BACK_RIGHT_LAND:
+        UPDATE()
+        FALL()
+        if (--entity->ext.creakingSkull.poseDelay <= 0)
+            FRAME = CREAKING_SKULL_POSE_STAND_B;
         DEBRIS(1)
-        if ((s8)--TIMER > 4) break;
+        if ((s8)--TIMER > 4)
+            break;
         TIMER = times2[entity->ext.creakingSkull.variant];
         PHASE++;
         FRAME = CREAKING_SKULL_POSE_STAND_B;
         break;
-    case 12:
-        UPDATE() COUNTDOWN()
+    case CREAKING_SKULL_MOVE_BACK_RIGHT_STAND:
+        UPDATE()
+        COUNTDOWN()
         if (SUBPHASE == 0)
         {
             SUBPHASE++;
@@ -605,14 +737,24 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
             break;
         }
         if ((RandomNumberGenerator2() & 0x7F) <= 0x3F)
-        { DISTANCE() if (distance <= 99) { ATTACK(0) break; } }
+        {
+            DISTANCE()
+            if (distance <= 99)
+            {
+                ATTACK(CREAKING_SKULL_ATTACK_SMASH)
+                break;
+            }
+        }
         else if ((RandomNumberGenerator2() & 0x7F) <= 0x1F && entity->enemyId == ENEMY_ID_CREAKING_SKULL)
-        { ATTACK(20) break; }
+        {
+            ATTACK(CREAKING_SKULL_ATTACK_SPIT)
+            break;
+        }
         CreakingSkull_FaceTarget(entity);
         FORWARD()
-        PROBES(entity->velX.whole = 0; PHASE = 7; FRAME = CREAKING_SKULL_POSE_STEP_MID; POSE(-0x1000, 0x800))
+        PROBES(entity->velX.whole = 0; PHASE = CREAKING_SKULL_MOVE_BACK_LEFT_STEP; FRAME = CREAKING_SKULL_POSE_STEP_MID; POSE(-0x1000, 0x800))
         break;
-    case 20:
+    case CREAKING_SKULL_MOVE_PREVIEW_START:
         CreakingSkull_FaceTarget(entity);
         POSE(0, 0)
         TIMER = 14;
@@ -620,43 +762,48 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
         PHASE++;
         SUBPHASE = 0;
         /* Fall through. */
-    case 21:
-        UPDATE() COUNTDOWN()
+    case CREAKING_SKULL_MOVE_PREVIEW_1:
+        UPDATE()
+        COUNTDOWN()
         PHASE++;
         TIMER = 24;
         FRAME = CREAKING_SKULL_POSE_IDLE_2;
         break;
-    case 22:
-        UPDATE() COUNTDOWN()
+    case CREAKING_SKULL_MOVE_PREVIEW_2:
+        UPDATE()
+        COUNTDOWN()
         PHASE++;
         TIMER = 14;
         FRAME = CREAKING_SKULL_POSE_IDLE_3;
         break;
-    case 23:
-        UPDATE() COUNTDOWN()
+    case CREAKING_SKULL_MOVE_PREVIEW_3:
+        UPDATE()
+        COUNTDOWN()
         PHASE++;
         TIMER = 24;
         FRAME = CREAKING_SKULL_POSE_IDLE_0;
         break;
-    case 24:
-        UPDATE() COUNTDOWN()
+    case CREAKING_SKULL_MOVE_PREVIEW_4:
+        UPDATE()
+        COUNTDOWN()
         CreakingSkull_FaceTarget(entity);
         CreakingSkull_AttachJointSetAngle(entity, 12, 11, 0x14000, 0x1F0000);
         CreakingSkull_AttachJointSetAngle(entity, 1, 0, 0x17800, 0x1E0000);
         CreakingSkull_AttachJointSetAngle(entity, 2, 1, 0x1E000, 0x1C0000);
-        PHASE = 21;
+        PHASE = CREAKING_SKULL_MOVE_PREVIEW_1;
         TIMER = 14;
         FRAME = CREAKING_SKULL_POSE_IDLE_1;
         if (Target_IsNearEntity(entity, 250, 160) || Enemy_IsDamaged(entity) == 1)
         {
-            PHASE = 2;
+            PHASE = CREAKING_SKULL_MOVE_WALK_RIGHT_LAND;
             SUBPHASE = 0;
             TIMER = times0[entity->ext.creakingSkull.variant];
             FRAME = CREAKING_SKULL_POSE_STAND_A;
             CreakingSkull_AttachJointSetAngle(entity, 12, 11, -0x1000, 0x1F0000);
             CreakingSkull_AttachJointSetAngle(entity, 1, 0, -0x800, 0x1E0000);
             CreakingSkull_AttachJointSetAngle(entity, 2, 1, -0x1000, 0x1C0000);
-            SPEED() GRAVITY()
+            SPEED()
+            GRAVITY()
         }
         break;
     }
@@ -665,153 +812,152 @@ void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity)
 /* Creaking Skull main state machine: arm swings, ground smash debris, bone spit. */
 
 #undef ARMS
-#define ARMS(A, B, C, D)\
-    CreakingSkull_AttachJointSetAngle(entity, 1, 0, A, 0x1E0000);\
+#define ARMS(A, B, C, D) \
+    CreakingSkull_AttachJointSetAngle(entity, 1, 0, A, 0x1E0000); \
     CreakingSkull_AttachJointSetAngle(entity, 2, 1, B, 0x1C0000);
 
 #undef COUNTDOWN
-#define COUNTDOWN()\
-    CreakingSkull_InterpolateJointsInOrder(entity, chain);\
-    if ((s8)--entity->timer > 0)\
+#define COUNTDOWN() \
+    CreakingSkull_InterpolateJointsInOrder(entity, chain); \
+    if ((s8)--entity->timer > 0) \
         break;
 
 /* Smash: three debris bursts along the arm. */
-#define SMASH_DEBRIS(BX)\
-    for (i = 0; i <= 2; i++)\
-    {\
-        s32 vx, vy, rvx, rvy;\
+#define SMASH_DEBRIS(BX) \
+    for (i = 0; i <= 2; i++) \
+    { \
+        s32 vx, vy, rvx, rvy; \
 \
-        if (entity->flipX)\
-        {\
-            bx = BX;\
-            step = 0xC0000;\
-            vx = (RandomNumberGenerator() & 0x7FFF) + 0x10000;\
-        }\
-        else\
-        {\
-            bx = -(BX);\
-            step = -0xC0000;\
-            vx = -(RandomNumberGenerator() & 0x7FFF) + -0x10000;\
-        }\
-        vy = -0x8000 - (RandomNumberGenerator() & 0x7FFF);\
-        Effect_SpawnParticleWithDamping(entity->posX.whole + bx + i * step, entity->posY.whole, vx, vy,\
-                     entity->spriteLayer - 1, 0, 8, 0xF, 6);\
-        rvx = (RandomNumberGenerator() & 0xFFFF) + -0x8000;\
-        rvy = -(RandomNumberGenerator() & 0xFFFF) + -0x30000;\
-        Effect_SpawnFallingPiece(entity->posX.whole + bx + i * step, entity->posY.whole, rvx, rvy,\
-                     entity->spriteLayer - 1, RandomNumberGenerator() & 1);\
+        if (entity->flipX) \
+        { \
+            bx = BX; \
+            step = 0xC0000; \
+            vx = (RandomNumberGenerator() & 0x7FFF) + 0x10000; \
+        } \
+        else \
+        { \
+            bx = -(BX); \
+            step = -0xC0000; \
+            vx = -(RandomNumberGenerator() & 0x7FFF) + -0x10000; \
+        } \
+        vy = -0x8000 - (RandomNumberGenerator() & 0x7FFF); \
+        Effect_SpawnParticleWithDamping(entity->posX.whole + bx + i * step, entity->posY.whole, vx, vy, \
+            entity->spriteLayer - 1, 0, 8, 0xF, 6); \
+        rvx = (RandomNumberGenerator() & 0xFFFF) + -0x8000; \
+        rvy = -(RandomNumberGenerator() & 0xFFFF) + -0x30000; \
+        Effect_SpawnFallingPiece(entity->posX.whole + bx + i * step, entity->posY.whole, rvx, rvy, \
+            entity->spriteLayer - 1, RandomNumberGenerator() & 1); \
     }
 
 /* Dragging the arm: dust along it and one rock. */
-#define DRAG_DEBRIS(BX)\
-    if (!(entity->timer & 3))\
-        ScreenShake_RequestOffset(0, 0, 1);\
-    if (entity->timer > 3)\
-    {\
-        for (i = 0; i <= 3; i++)\
-        {\
+#define DRAG_DEBRIS(BX) \
+    if (!(entity->timer & 3)) \
+        ScreenShake_RequestOffset(0, 0, 1); \
+    if (entity->timer > 3) \
+    { \
+        for (i = 0; i <= 3; i++) \
+        { \
+            if (entity->flipX) \
+            { \
+                bx = BX; \
+                step = 0xC0000; \
+            } \
+            else \
+            { \
+                bx = -(BX); \
+                step = -0xC0000; \
+            } \
+            vx = (RandomNumberGenerator() & 0xFFFF) + -0x8000; \
+            vy = -0x8000 - (RandomNumberGenerator() & 0xFFFF); \
+            Effect_SpawnParticleWithDamping(entity->posX.whole + bx + i * step, entity->posY.whole, vx, vy, \
+                entity->spriteLayer - 1, 0, 0x10, 0xF, 6); \
+        } \
+        for (i = 0; i <= 0; i++) \
+        { \
+            s32 base, vx, vy; \
 \
-\
-            if (entity->flipX)\
-            {\
-                bx = BX;\
-                step = 0xC0000;\
-            }\
-            else\
-            {\
-                bx = -(BX);\
-                step = -0xC0000;\
-            }\
-            vx = (RandomNumberGenerator() & 0xFFFF) + -0x8000;\
-            vy = -0x8000 - (RandomNumberGenerator() & 0xFFFF);\
-            Effect_SpawnParticleWithDamping(entity->posX.whole + bx + i * step, entity->posY.whole, vx, vy,\
-                         entity->spriteLayer - 1, 0, 0x10, 0xF, 6);\
-        }\
-        for (i = 0; i <= 0; i++)\
-        {\
-                s32 base, vx, vy;\
-\
-            if (entity->flipX)\
-            {\
-                bx = 0x700000;\
-                step = 0x100000;\
-                base = 0x8000;\
-            }\
-            else\
-            {\
-                bx = -0x700000;\
-                step = -0x100000;\
-                base = -0x8000;\
-            }\
-            vx = (RandomNumberGenerator() & 0xFFFF) - 0x8000 + base;\
-            vy = -(RandomNumberGenerator() & 0xFFFF) - ((entity->timer - 2) << 16);\
-            Effect_SpawnFallingPiece(entity->posX.whole + bx + i * step, entity->posY.whole, vx, vy,\
-                         entity->spriteLayer - 1, RandomNumberGenerator() & 1);\
-        }\
+            if (entity->flipX) \
+            { \
+                bx = 0x700000; \
+                step = 0x100000; \
+                base = 0x8000; \
+            } \
+            else \
+            { \
+                bx = -0x700000; \
+                step = -0x100000; \
+                base = -0x8000; \
+            } \
+            vx = (RandomNumberGenerator() & 0xFFFF) - 0x8000 + base; \
+            vy = -(RandomNumberGenerator() & 0xFFFF) - ((entity->timer - 2) << 16); \
+            Effect_SpawnFallingPiece(entity->posX.whole + bx + i * step, entity->posY.whole, vx, vy, \
+                entity->spriteLayer - 1, RandomNumberGenerator() & 1); \
+        } \
     }
 
 /* Spit bones from the mouth. */
-#define SPIT_BONES()\
-    if (Entity_GetVisibilityPattern(entity->timer) == 1)\
-    {\
-        s32 y1;\
+#define SPIT_BONES() \
+    if (Entity_GetVisibilityPattern(entity->timer) == 1) \
+    { \
+        s32 y1; \
 \
-        if (entity->flipX)\
-        {\
-            step = entity->posX.whole + -0xB0000;\
-            bx = step - RandomNumberGenerator() % 0x280000 + 0xC0000;\
-            vx = entity->posX.whole + -0xF0000;\
-        }\
-        else\
-        {\
-            step = entity->posX.whole + 0xB0000;\
-            bx = step + RandomNumberGenerator() % 0x280000 + -0xC0000;\
-            vx = entity->posX.whole + 0xF0000;\
-        }\
-        by = entity->posY.whole; y0 = by + -0x2B0000;\
-        y1 = y0 - (RandomNumberGenerator() & 0x1FFFFF) + -0x80000;\
-        vy = entity->posY.whole + -0x2F0000;\
-        CreakingSkull_SpawnGuidedEffect(entity, step, y0, vx, vy, bx, y1);\
+        if (entity->flipX) \
+        { \
+            step = entity->posX.whole + -0xB0000; \
+            bx = step - RandomNumberGenerator() % 0x280000 + 0xC0000; \
+            vx = entity->posX.whole + -0xF0000; \
+        } \
+        else \
+        { \
+            step = entity->posX.whole + 0xB0000; \
+            bx = step + RandomNumberGenerator() % 0x280000 + -0xC0000; \
+            vx = entity->posX.whole + 0xF0000; \
+        } \
+        by = entity->posY.whole; \
+        y0 = by + -0x2B0000; \
+        y1 = y0 - (RandomNumberGenerator() & 0x1FFFFF) + -0x80000; \
+        vy = entity->posY.whole + -0x2F0000; \
+        CreakingSkull_SpawnGuidedEffect(entity, step, y0, vx, vy, bx, y1); \
     }
 
 /* Breath puffs, then the fireball. */
-#define BREATH(SONG)\
-    if (Entity_GetVisibilityPattern(entity->timer) == 1)\
-    {\
+#define BREATH(SONG) \
+    if (Entity_GetVisibilityPattern(entity->timer) == 1) \
+    { \
+        if (entity->flipX) \
+            bx = RandomNumberGenerator() % 0x60000 + entity->posX.whole + 0x1D0000; \
+        else \
+            bx = RandomNumberGenerator() % 0x60000 + entity->posX.whole + -0x230000; \
+        by = RandomNumberGenerator() % 0x60000 + entity->posY.whole; \
+        Effect_SpawnShortEmberParticle(bx, by + -0x1F0000, 0, 0, entity->spriteLayer - 1); \
+    } \
+    if (!(entity->timer & 7)) \
+        PlaySong(SONG); \
+    if ((s8)--entity->timer > 0) \
+        break; \
+    { \
+        s32 vx; \
 \
-        if (entity->flipX)\
-            bx = RandomNumberGenerator() % 0x60000 + entity->posX.whole + 0x1D0000;\
-        else\
-            bx = RandomNumberGenerator() % 0x60000 + entity->posX.whole + -0x230000;\
-        by = RandomNumberGenerator() % 0x60000 + entity->posY.whole; Effect_SpawnShortEmberParticle(bx, by + -0x1F0000, 0, 0, entity->spriteLayer - 1);\
-    }\
-    if (!(entity->timer & 7))\
-        PlaySong(SONG);\
-    if ((s8)--entity->timer > 0)\
-        break;\
-    {\
-        s32 vx;\
-\
-        if (entity->flipX)\
-        {\
-            bx = 0x240000;\
-            vx = 0x30000;\
-        }\
-        else\
-        {\
-            bx = -0x240000;\
-            vx = -0x30000;\
-        }\
-        CreakingSkull_SpawnProjectile(entity, bx, -0x190000, vx, 0);\
+        if (entity->flipX) \
+        { \
+            bx = 0x240000; \
+            vx = 0x30000; \
+        } \
+        else \
+        { \
+            bx = -0x240000; \
+            vx = -0x30000; \
+        } \
+        CreakingSkull_SpawnProjectile(entity, bx, -0x190000, vx, 0); \
     }
 
-#define RECOVER(STATE)\
-    entity->timer = 1;\
-    entity->subState = STATE;\
-    entity->stage = 0;\
-    entity->state = 0;\
-    CreakingSkull_RestoreJointPositions(entity);\
-    ARMS(0x17000, 0x1D000, , )\
+#define RECOVER(STATE) \
+    entity->timer = 1; \
+    entity->subState = STATE; \
+    entity->stage = 0; \
+    entity->state = CREAKING_SKULL_STATE_MOVEMENT; \
+    CreakingSkull_RestoreJointPositions(entity); \
+    ARMS(0x17000, 0x1D000, , ) \
     CreakingSkull_InterpolateJointsInOrder(entity, chain);
 
 /**
@@ -984,7 +1130,7 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
         break;
     case CREAKING_SKULL_ATTACK_SMASH_B_RECOVER:
         COUNTDOWN()
-        RECOVER(6)
+        RECOVER(CREAKING_SKULL_MOVE_WALK_LEFT_STAND)
         break;
     case CREAKING_SKULL_ATTACK_SPIT:
         CreakingSkull_FaceTarget(entity);
@@ -1051,7 +1197,7 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
     case CREAKING_SKULL_ATTACK_SMASH_A_RECOVER:
     case CREAKING_SKULL_ATTACK_SPIT_A_RECOVER:
         COUNTDOWN()
-        RECOVER(3)
+        RECOVER(CREAKING_SKULL_MOVE_WALK_RIGHT_STAND)
         break;
     case CREAKING_SKULL_ATTACK_SPIT_B_LIFT:
         if (--entity->ext.creakingSkull.poseDelay <= 0)
@@ -1099,7 +1245,7 @@ void CreakingSkull_UpdateAttack(struct EwramData_EntityData *entity)
         break;
     case CREAKING_SKULL_ATTACK_SPIT_B_RECOVER:
         COUNTDOWN()
-        RECOVER(6)
+        RECOVER(CREAKING_SKULL_MOVE_WALK_LEFT_STAND)
         break;
     }
 }
@@ -1173,8 +1319,10 @@ void CreakingSkull_InterpolateJoint(struct EwramData_EntityData *entity, s32 ind
     struct EntityJointPart *part;
     if (parts[index].targetSwingAngle == 0 && parts[index].swingAngle == 0)
     {
-        if (entity->flipX) x = -((s8)pose[index * 2] * 0x10000);
-        else x = (s8)pose[index * 2] * 0x10000;
+        if (entity->flipX)
+            x = -((s8)pose[index * 2] * 0x10000);
+        else
+            x = (s8)pose[index * 2] * 0x10000;
         y = (s8)pose[index * 2 + 1] * 0x10000;
         part = &parts[index];
         dx = part->offsetX;
@@ -1188,7 +1336,8 @@ void CreakingSkull_InterpolateJoint(struct EwramData_EntityData *entity, s32 ind
         if (index == 2)
         {
             x = angles[0];
-            if (entity->flipX) x = 0x20000 - x;
+            if (entity->flipX)
+                x = 0x20000 - x;
             a = parts[2].rotationAngle;
             x -= a;
             a += x / entity->timer;
@@ -1221,7 +1370,8 @@ void CreakingSkull_InterpolateJoint(struct EwramData_EntityData *entity, s32 ind
         if (index == 2)
         {
             x = angles[0];
-            if (entity->flipX) x = 0x20000 - x;
+            if (entity->flipX)
+                x = 0x20000 - x;
             a = parts[2].rotationAngle;
             x -= a;
             a += x / entity->timer;
@@ -1402,6 +1552,14 @@ void CreakingSkull_ApplyResolvedDamage(struct EwramData_EntityData *entity, s32 
 /* Creaking Skull part update and death motion. */
 #define HAS_SPRITE(e) ((u8)e->ext.jointPart.index <= 2 || e->ext.jointPart.index == 8 || e->ext.jointPart.index == 11)
 
+/* Steps of a part in CREAKING_SKULL_PART_STATE_SCATTER (entity->subState). */
+enum {
+    CREAKING_SKULL_PART_SCATTER_START = 0,
+    CREAKING_SKULL_PART_SCATTER_FALL = 1,
+    CREAKING_SKULL_PART_SCATTER_LANDED = 2,
+    CREAKING_SKULL_PART_SCATTER_TOPPLE = 3,
+};
+
 /**
  * @brief Follow the selected root joint, mirror palette/facing and
  * maintain per-part hit boxes and affine orientation. On root death
@@ -1467,8 +1625,10 @@ void CreakingSkullPart_Update(struct EwramData_EntityData *entity)
             {
                 if (entity->ext.jointPart.index == 8)
                 {
-                    if (entity->flipX) box.x = -18;
-                    else box.x = -20;
+                    if (entity->flipX)
+                        box.x = -18;
+                    else
+                        box.x = -20;
                     box.y = -22;
                     box.w = 30;
                     box.h = 32;
@@ -1532,7 +1692,8 @@ void CreakingSkullPart_Update(struct EwramData_EntityData *entity)
                 ObjAffine_Set(entity->velX.whole, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
             return;
         }
-        if (HAS_SPRITE(entity)) ObjAffine_Free(entity->affineIndex);
+        if (HAS_SPRITE(entity))
+            ObjAffine_Free(entity->affineIndex);
         EntityDelete(entity);
     }
     else if (entity->state == CREAKING_SKULL_PART_STATE_FALL)
@@ -1564,13 +1725,13 @@ void CreakingSkullPart_Update(struct EwramData_EntityData *entity)
     }
     else if (entity->state == CREAKING_SKULL_PART_STATE_SCATTER)
     {
-        if (entity->subState == 0)
+        if (entity->subState == CREAKING_SKULL_PART_SCATTER_START)
         {
             entity->subState++;
             entity->scrollWithBg = 1;
         }
         entity->hidden = 0;
-        if (entity->subState == 1 && entity->timer <= 50)
+        if (entity->subState == CREAKING_SKULL_PART_SCATTER_FALL && entity->timer <= 50)
         {
             EntityAccelerateAndMove(entity, 0x60000);
             if (entity->posY.whole >= entity->ext.creakingSkullPart.floorY)
@@ -1586,17 +1747,20 @@ void CreakingSkullPart_Update(struct EwramData_EntityData *entity)
         if (parent->spawnParam0 == 0
             && (entity->timer >= 20 && entity->timer <= 40) && (entity->timer & 3) == 0)
             Effect_SpawnRandom(entity->posX.whole, entity->posY.whole - 0x40000, 0x100000, 0x100000, entity->spriteLayer - 1);
-        if ((s8)--entity->timer <= 0) entity->timer = 1;
-        if (entity->subState == 2)
+        if ((s8)--entity->timer <= 0)
+            entity->timer = 1;
+        if (entity->subState == CREAKING_SKULL_PART_SCATTER_LANDED)
         {
             entity->subState++;
             entity->stage = 0;
             entity->animFrame = 23;
-            if (entity->flipX) entity->posX.whole += 0x110000;
-            else entity->posX.whole -= 0x110000;
+            if (entity->flipX)
+                entity->posX.whole += 0x110000;
+            else
+                entity->posX.whole -= 0x110000;
             entity->posY.whole += 0x80000;
         }
-        else if (entity->subState == 3)
+        else if (entity->subState == CREAKING_SKULL_PART_SCATTER_TOPPLE)
         {
             if (entity->stage == 0)
             {
@@ -1605,9 +1769,11 @@ void CreakingSkullPart_Update(struct EwramData_EntityData *entity)
             }
             if (entity->flipX)
             {
-                if (entity->ext.creakingSkullPart.angle > ANGLE_315) entity->ext.creakingSkullPart.angle -= 0x400;
+                if (entity->ext.creakingSkullPart.angle > ANGLE_315)
+                    entity->ext.creakingSkullPart.angle -= 0x400;
             }
-            else if (entity->ext.creakingSkullPart.angle < 0x12000) entity->ext.creakingSkullPart.angle += 0x400;
+            else if (entity->ext.creakingSkullPart.angle < 0x12000)
+                entity->ext.creakingSkullPart.angle += 0x400;
         }
         ObjAffine_Set(entity->ext.creakingSkullPart.angle, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
     }
@@ -1680,8 +1846,10 @@ void CreakingSkull_SpawnProjectile(struct EwramData_EntityData *owner, s32 x, s3
     for (i = 0; i < 8; i++)
     {
         particleY = (RandomNumberGenerator() & 0x1FFFF) - 0x10000;
-        if (owner->flipX) particleX = -(RandomNumberGenerator() & 0x7FFF) - i * 0x3000;
-        else particleX = (RandomNumberGenerator() & 0x7FFF) + i * 0x3000;
+        if (owner->flipX)
+            particleX = -(RandomNumberGenerator() & 0x7FFF) - i * 0x3000;
+        else
+            particleX = (RandomNumberGenerator() & 0x7FFF) + i * 0x3000;
         Effect_SpawnParticleWithDamping(owner->posX.whole + x, owner->posY.whole + y, particleX, particleY, owner->spriteLayer - 1, 0, 20, 15, 6);
     }
     entity = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, CreakingSkullProjectile_Update);

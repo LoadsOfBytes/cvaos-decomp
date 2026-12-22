@@ -24,7 +24,7 @@ const u32 sAnimViewerUnusedBox[] = {
 
 const u8 sAnimViewerUnusedAnimScript[] = {
     ANIM_SCRIPT_INLINE(1),
-        ANIM_STEP(2, 7),
+    ANIM_STEP(2, 7),
 };
 
 const u32 sAnimViewerUnusedBoxes[] = {

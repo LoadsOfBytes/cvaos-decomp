@@ -16,4 +16,3 @@ const s16 sSkillGladiatorWalkProfile[] = {
     1, -14, 14, 12, 0,
     1, -4, 4, 4, 0,
 };
-

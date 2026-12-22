@@ -73,7 +73,7 @@ s32 FixedMultiply(s32 a, s32 b)
     {
         return b;
     }
-    
+
     if (b == 0x10000)
     {
         return a;
@@ -246,43 +246,43 @@ void Matrix_SetRotationScale(struct Matrix2 *m, s32 angle, s32 scaleX, s32 scale
 
     switch (angle)
     {
-        case 0x0:
-        case 0x10000:
-            m->a = scaleX;
-            m->b = 0;
-            m->c = 0;
-            m->d = scaleY;
-            break;
+    case 0x0:
+    case 0x10000:
+        m->a = scaleX;
+        m->b = 0;
+        m->c = 0;
+        m->d = scaleY;
+        break;
 
-        case 0x4000:
-            m->a = 0;
-            m->b = -scaleX;
-            m->c = scaleY;
-            m->d = 0;
-            break;
+    case 0x4000:
+        m->a = 0;
+        m->b = -scaleX;
+        m->c = scaleY;
+        m->d = 0;
+        break;
 
-        case 0x8000:
-            m->a = -scaleX;
-            m->b = 0;
-            m->c = 0;
-            m->d = -scaleY;
-            break;
+    case 0x8000:
+        m->a = -scaleX;
+        m->b = 0;
+        m->c = 0;
+        m->d = -scaleY;
+        break;
 
-        case 0xC000:
-            m->a = 0;
-            m->b = scaleX;
-            m->c = -scaleY;
-            m->d = 0;
-            break;
+    case 0xC000:
+        m->a = 0;
+        m->b = scaleX;
+        m->c = -scaleY;
+        m->d = 0;
+        break;
 
-        default:
-            sin = Sin(angle);
-            cos = Cos(angle);
-            m->a = (scaleX >> 8) * (cos >> 8);
-            m->b = (scaleX >> 8) * (-sin >> 8);
-            m->c = (scaleY >> 8) * (sin >> 8);
-            m->d = (scaleY >> 8) * (cos >> 8);
-            break;
+    default:
+        sin = Sin(angle);
+        cos = Cos(angle);
+        m->a = (scaleX >> 8) * (cos >> 8);
+        m->b = (scaleX >> 8) * (-sin >> 8);
+        m->c = (scaleY >> 8) * (sin >> 8);
+        m->d = (scaleY >> 8) * (cos >> 8);
+        break;
     }
 }
 
@@ -836,21 +836,21 @@ s32 Anim_Update(struct EwramData_EntityData *entity)
 
     switch (entity->animMode)
     {
-        case 0:
-            result = RunAnimationScript(entity);
-            break;
+    case 0:
+        result = RunAnimationScript(entity);
+        break;
 
-        case 1:
-            result = Anim_UpdateGfxFrame0(entity);
-            break;
+    case 1:
+        result = Anim_UpdateGfxFrame0(entity);
+        break;
 
-        case 2:
-            result = Anim_UpdateGfxFrame1(entity);
-            break;
+    case 2:
+        result = Anim_UpdateGfxFrame1(entity);
+        break;
 
-        case 3:
-            result = Anim_UpdateStreamed(entity);
-            break;
+    case 3:
+        result = Anim_UpdateStreamed(entity);
+        break;
     }
 
     return result;
@@ -881,26 +881,26 @@ s32 Anim_GetStepDuration(struct EwramData_EntityData *entity)
 
     switch (script->type)
     {
-        case 0:
-            command = script->data.steps;
-            command = &command[entity->animStep];
-            value = command->duration;
-            break;
+    case 0:
+        command = script->data.steps;
+        command = &command[entity->animStep];
+        value = command->duration;
+        break;
 
-        case 1:
-            bytes = (u8 *)script + entity->animStep * 4;
-            value = bytes[5];
-            break;
+    case 1:
+        bytes = (u8 *)script + entity->animStep * 4;
+        value = bytes[5];
+        break;
 
-        case 2:
-            halves = (u16 *)script + entity->animStep * 4;
-            value = halves[3];
-            break;
+    case 2:
+        halves = (u16 *)script + entity->animStep * 4;
+        value = halves[3];
+        break;
 
-        case 3:
-            halves = (u16 *)script + entity->animStep * 6;
-            value = halves[3];
-            break;
+    case 3:
+        halves = (u16 *)script + entity->animStep * 6;
+        value = halves[3];
+        break;
     }
 
     return value;
@@ -982,7 +982,7 @@ s32 BgMap_ScrollRight(s32 bgIndex, struct BgLayerState *bg, s32 deltaX)
     u16 tileY;
     s32 vramBase = BG_SCREEN_ADDR_INT(28);
 
-    if ((((u32) (bg->xPos.whole + deltaX) >> 0x13) + 0x1E) >= (bg->pBgMetadata->widthCells << 5))
+    if ((((u32)(bg->xPos.whole + deltaX) >> 0x13) + 0x1E) >= (bg->pBgMetadata->widthCells << 5))
     {
         deltaX = (bg->pBgMetadata->widthCells << 0x18) - 0xF00000 - bg->xPos.whole;
     }
@@ -993,9 +993,9 @@ s32 BgMap_ScrollRight(s32 bgIndex, struct BgLayerState *bg, s32 deltaX)
     }
     bg->xVel.whole = deltaX;
 
-    if (((u32) (bg->xPos.whole - 0x10000) >> 0x13) != ((u32) (bg->xPos.whole + deltaX - 0x10000) >> 0x13))
+    if (((u32)(bg->xPos.whole - 0x10000) >> 0x13) != ((u32)(bg->xPos.whole + deltaX - 0x10000) >> 0x13))
     {
-        column = (u16*)&gEwramData->sharedScratchBuffer[0x20];
+        column = (u16 *)&gEwramData->sharedScratchBuffer[0x20];
         tileX = (bg->xPos.part16.integer + 0xF7) >> 3;
         tileY = bg->yPos.part16.integer >> 3;
         vramAddr = vramBase + (bgIndex << 11) + ((tileX & 0x1F) * 2) + ((tileY & 0x1F) << 6);
@@ -1005,7 +1005,7 @@ s32 BgMap_ScrollRight(s32 bgIndex, struct BgLayerState *bg, s32 deltaX)
             column[i] = BgMap_GetTileEntry(bg->pBgMetadata, tileX, tileY);
         }
 
-        BgCmdBuffer_WriteData(0x80, 0x15, (u8*)column, vramAddr);
+        BgCmdBuffer_WriteData(0x80, 0x15, (u8 *)column, vramAddr);
     }
 
     bg->xPos.whole += deltaX;
@@ -1025,7 +1025,7 @@ s32 BgMap_ScrollLeft(s32 bgIndex, struct BgLayerState *bg, s32 deltaX)
     u16 tileY;
     s32 vramBase = BG_SCREEN_ADDR_INT(28);
 
-    bg++,bg--; // FAKE
+    bg++, bg--; // FAKE
     if ((bg->xPos.whole + deltaX) < 0)
     {
         deltaX = -bg->xPos.whole;
@@ -1037,9 +1037,9 @@ s32 BgMap_ScrollLeft(s32 bgIndex, struct BgLayerState *bg, s32 deltaX)
     }
     bg->xVel.whole = deltaX;
 
-    if (((u32) bg->xPos.whole >> 0x13) != ((u32) (bg->xPos.whole + deltaX) >> 0x13))
+    if (((u32)bg->xPos.whole >> 0x13) != ((u32)(bg->xPos.whole + deltaX) >> 0x13))
     {
-        column = (u16*)&gEwramData->sharedScratchBuffer[0x20];
+        column = (u16 *)&gEwramData->sharedScratchBuffer[0x20];
         tileX = (bg->xPos.part16.integer - 8) >> 3;
         tileY = bg->yPos.part16.integer >> 3;
         vramAddr = vramBase + (bgIndex << 11) + ((tileX & 0x1F) * 2) + ((tileY & 0x1F) << 6);
@@ -1049,7 +1049,7 @@ s32 BgMap_ScrollLeft(s32 bgIndex, struct BgLayerState *bg, s32 deltaX)
             column[i] = BgMap_GetTileEntry(bg->pBgMetadata, tileX, tileY);
         }
 
-        BgCmdBuffer_WriteData(0x80, 0x15, (u8*)column, vramAddr);
+        BgCmdBuffer_WriteData(0x80, 0x15, (u8 *)column, vramAddr);
     }
 
     bg->xPos.whole += deltaX;
@@ -1069,7 +1069,7 @@ s32 BgMap_ScrollDownWithMargin(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
     u16 tileX;
     s32 vramBase = BG_SCREEN_ADDR_INT(28);
 
-    if ((((u32) (bg->yPos.whole + deltaY) >> 0x13) + 0x1A) >= (bg->pBgMetadata->heightCells << 5))
+    if ((((u32)(bg->yPos.whole + deltaY) >> 0x13) + 0x1A) >= (bg->pBgMetadata->heightCells << 5))
     {
         deltaY = (bg->pBgMetadata->heightCells << 0x18) - 0xD00000 - bg->yPos.whole;
     }
@@ -1080,9 +1080,9 @@ s32 BgMap_ScrollDownWithMargin(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
     }
     bg->yVel.whole = deltaY;
 
-    if (((u32) (bg->yPos.whole - 0x10000) >> 0x13) != ((u32) (bg->yPos.whole + deltaY - 0x10000) >> 0x13))
+    if (((u32)(bg->yPos.whole - 0x10000) >> 0x13) != ((u32)(bg->yPos.whole + deltaY - 0x10000) >> 0x13))
     {
-        row = (u16*)&gEwramData->sharedScratchBuffer[0x20];
+        row = (u16 *)&gEwramData->sharedScratchBuffer[0x20];
         tileX = bg->xPos.part16.integer >> 3;
         tileY = (bg->yPos.part16.integer + 0xA7) >> 3;
         vramAddr = vramBase + (bgIndex << 0xB) + ((tileX & 0x1F) * 2) + ((tileY & 0x1F) << 6);
@@ -1092,7 +1092,7 @@ s32 BgMap_ScrollDownWithMargin(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
             row[i] = BgMap_GetTileEntry(bg->pBgMetadata, tileX, tileY);
         }
 
-        BgCmdBuffer_WriteData(0, 0x1F, (u8*)row, vramAddr);
+        BgCmdBuffer_WriteData(0, 0x1F, (u8 *)row, vramAddr);
     }
 
     bg->yPos.whole += deltaY;
@@ -1123,9 +1123,9 @@ s32 BgMap_ScrollUpWithMargin(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
     }
     bg->yVel.whole = deltaY;
 
-    if (((u32) bg->yPos.whole >> 0x13) != ((u32) (bg->yPos.whole + deltaY) >> 0x13))
+    if (((u32)bg->yPos.whole >> 0x13) != ((u32)(bg->yPos.whole + deltaY) >> 0x13))
     {
-        row = (u16*)&gEwramData->sharedScratchBuffer[0x20];
+        row = (u16 *)&gEwramData->sharedScratchBuffer[0x20];
         tileX = bg->xPos.part16.integer >> 3;
         tileY = (bg->yPos.part16.integer - 8) >> 3;
         vramAddr = vramBase + (bgIndex << 11) + ((tileX & 0x1F) * 2) + ((tileY & 0x1F) << 6);
@@ -1135,7 +1135,7 @@ s32 BgMap_ScrollUpWithMargin(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
             row[i] = BgMap_GetTileEntry(bg->pBgMetadata, tileX, tileY);
         }
 
-        BgCmdBuffer_WriteData(0, 0x1F, (u8*)row, vramAddr);
+        BgCmdBuffer_WriteData(0, 0x1F, (u8 *)row, vramAddr);
     }
 
     bg->yPos.whole += deltaY;
@@ -1155,7 +1155,7 @@ void BgMap_FillText(s32 bgIndex)
     u16 col;
     u16 j;
     u16 tileY;
-    void* vramBase = (void*)(BG_SCREEN_ADDR(28));
+    void *vramBase = (void *)(BG_SCREEN_ADDR(28));
 
     bg = &gEwramData->bgInfo[bgIndex];
 
@@ -1204,8 +1204,8 @@ void BgMap_FillAffineBG2(s32 bgIndex)
         {
             for (j = 0; j < 8; j++)
             {
-                dst = (u32*)(BG_SCREEN_ADDR(30)) + (j) + (i << 3);
-                tiles = (u32*)gEwramData->sharedBgTileCache;
+                dst = (u32 *)(BG_SCREEN_ADDR(30)) + (j) + (i << 3);
+                tiles = (u32 *)gEwramData->sharedBgTileCache;
                 block = blocks[(u8)j + ((u8)(i >> 2) << 3)];
                 if (block != 0)
                 {
@@ -1215,7 +1215,6 @@ void BgMap_FillAffineBG2(s32 bgIndex)
                 {
                     *dst = 0;
                 }
-                
             }
         }
 
@@ -1226,7 +1225,7 @@ void BgMap_FillAffineBG2(s32 bgIndex)
         subroutine_arg0.sx = 0x100;
         subroutine_arg0.sy = 0x100;
         subroutine_arg0.alpha = 0;
-        BgAffineSet((struct BgAffineSrcData *) &subroutine_arg0, (struct BgAffineDstData *) &gDisplayRegisters.bg2PA, 1);
+        BgAffineSet((struct BgAffineSrcData *)&subroutine_arg0, (struct BgAffineDstData *)&gDisplayRegisters.bg2PA, 1);
     }
 }
 
@@ -1253,10 +1252,10 @@ void BgMap_Setup(s32 bgIndex, struct BgMapMetadata *metadata, u16 scrollX, u16 s
 
     if (metadata->formatFlags & 2)
     {
-        LZ77UnCompWram((u32 *) metadata->tileData, ((bgIndex == 1) ? &gEwramData->bg1TileCache - 2 : &gEwramData->sharedBgTileCache - 2));
+        LZ77UnCompWram((u32 *)metadata->tileData, ((bgIndex == 1) ? &gEwramData->bg1TileCache - 2 : &gEwramData->sharedBgTileCache - 2));
         if ((metadata->collisionData != NULL) && (bgIndex == 1))
         {
-            LZ77UnCompWram((u32 *) metadata->collisionData, &gEwramData->bg1CollisionCache - 4);
+            LZ77UnCompWram((u32 *)metadata->collisionData, &gEwramData->bg1CollisionCache - 4);
         }
     }
     else
@@ -1297,7 +1296,7 @@ void BgMap_SetupPrimary(s32 bgIndex, struct BgMapMetadata *metadata, u16 scrollX
 
     if (metadata->formatFlags & 2)
     {
-        LZ77UnCompWram((u32 *) metadata->tileData, ((bgIndex == 1) ? &gEwramData->bg1TileCache - 2 : &gEwramData->sharedBgTileCache - 2));
+        LZ77UnCompWram((u32 *)metadata->tileData, ((bgIndex == 1) ? &gEwramData->bg1TileCache - 2 : &gEwramData->sharedBgTileCache - 2));
     }
     else
     {
@@ -1323,7 +1322,7 @@ s32 BgMap_ScrollDown(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
     u16 tileX;
     s32 vramBase = BG_SCREEN_ADDR_INT(28);
 
-    if ((((u32) (bg->yPos.whole + deltaY) >> 0x13) + 0x14) >= (bg->pBgMetadata->heightCells << 5))
+    if ((((u32)(bg->yPos.whole + deltaY) >> 0x13) + 0x14) >= (bg->pBgMetadata->heightCells << 5))
     {
         deltaY = (bg->pBgMetadata->heightCells << 0x18) - 0xA00000 - bg->yPos.whole;
     }
@@ -1334,9 +1333,9 @@ s32 BgMap_ScrollDown(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
     }
     bg->yVel.whole = deltaY;
 
-    if (((u32) (bg->yPos.whole - 0x10000) >> 0x13) != ((u32) (bg->yPos.whole + deltaY - 0x10000) >> 0x13))
+    if (((u32)(bg->yPos.whole - 0x10000) >> 0x13) != ((u32)(bg->yPos.whole + deltaY - 0x10000) >> 0x13))
     {
-        row = (u16*)&gEwramData->sharedScratchBuffer[0x20];
+        row = (u16 *)&gEwramData->sharedScratchBuffer[0x20];
         tileX = bg->xPos.part16.integer >> 3;
         tileY = (bg->yPos.part16.integer + 0xA7) >> 3;
         vramAddr = vramBase + (bgIndex << 0xB) + ((tileX & 0x1F) * 2) + ((tileY & 0x1F) << 6);
@@ -1346,7 +1345,7 @@ s32 BgMap_ScrollDown(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
             row[i] = BgMap_GetTileEntry(bg->pBgMetadata, tileX, tileY);
         }
 
-        BgCmdBuffer_WriteData(0, 0x1F, (u8*)row, vramAddr);
+        BgCmdBuffer_WriteData(0, 0x1F, (u8 *)row, vramAddr);
     }
 
     bg->yPos.whole += deltaY;
@@ -1366,7 +1365,7 @@ s32 BgMap_ScrollUp(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
     u16 tileX;
     s32 vramBase = BG_SCREEN_ADDR_INT(28);
 
-    bg++,bg--; // FAKE
+    bg++, bg--; // FAKE
     if ((bg->yPos.whole + deltaY) < 0)
     {
         deltaY = -bg->yPos.whole;
@@ -1378,9 +1377,9 @@ s32 BgMap_ScrollUp(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
     }
     bg->yVel.whole = deltaY;
 
-    if (((u32) bg->yPos.whole >> 0x13) != ((u32) (bg->yPos.whole + deltaY) >> 0x13))
+    if (((u32)bg->yPos.whole >> 0x13) != ((u32)(bg->yPos.whole + deltaY) >> 0x13))
     {
-        row = (u16*)&gEwramData->sharedScratchBuffer[0x20];
+        row = (u16 *)&gEwramData->sharedScratchBuffer[0x20];
         tileX = bg->xPos.part16.integer >> 3;
         tileY = (bg->yPos.part16.integer - 8) >> 3;
         vramAddr = vramBase + (bgIndex << 11) + ((tileX & 0x1F) * 2) + ((tileY & 0x1F) << 6);
@@ -1390,13 +1389,12 @@ s32 BgMap_ScrollUp(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
             row[i] = BgMap_GetTileEntry(bg->pBgMetadata, tileX, tileY);
         }
 
-        BgCmdBuffer_WriteData(0, 0x1F, (u8*)row, vramAddr);
+        BgCmdBuffer_WriteData(0, 0x1F, (u8 *)row, vramAddr);
     }
 
     bg->yPos.whole += deltaY;
     return bg->yPos.whole;
 }
-
 
 static inline s32 BgMap_GetVramEntryAddressInline(s32 bgIndex, s32 tileX, s32 tileY)
 {
@@ -1613,7 +1611,7 @@ void Gfx_CopyResource(void *resource, void *dest, u16 queued)
     }
     else
     {
-        DmaQueue_IndirectCopy(size, (u32 *) src, dest);
+        DmaQueue_IndirectCopy(size, (u32 *)src, dest);
     }
 }
 
@@ -1645,7 +1643,7 @@ void Gfx_CopyResourceBlocks(void *resource, s32 destinationIndex, s32 sourceInde
     }
 
     src = src + (sourceIndex << 0xB);
-    dst = (void*)VRAM_BASE + (destinationIndex << 0xB);
+    dst = (void *)VRAM_BASE + (destinationIndex << 0xB);
     size = blockCount << 11;
     DMA_COPY_16(3, src, dst, size);
 }

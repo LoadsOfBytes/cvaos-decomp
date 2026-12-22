@@ -8,4 +8,3 @@
 const u16 sCockatricePartOffsets[] = {
     0xFFF6, 0xFFF8, 0xCBC, 0x1044,
 };
-

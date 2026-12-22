@@ -95,4 +95,3 @@ const struct BaloreFlightSteeringParameters sBaloreHandSteeringParams3[] = {
         .stepSpeed = 0x1800,
     },
 };
-

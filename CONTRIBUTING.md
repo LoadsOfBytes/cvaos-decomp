@@ -20,6 +20,9 @@ upstream (the upstream project does not accept AI-generated code).
    only to make the output match must carry a `/* FAKEMATCH: reason */` comment.
    Removing a FAKEMATCH while keeping the match is a great contribution.
 6. **Keep pull requests focused** – one topic per pull request makes review possible.
+7. **Keep the formatting uniform.** Four spaces, braces on their own line, `case` level
+   with `switch`, one statement per line, `&&` / `||` at the start of a continued line,
+   a comma after the last entry of an `enum`. Name states and steps with an `enum`.
 
 ## AI-assisted contributions
 

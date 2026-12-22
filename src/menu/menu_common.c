@@ -12,8 +12,7 @@
 #include "text12.h"
 #include "data/menu_data.h"
 
-struct MenuGrid
-{
+struct MenuGrid {
     u8 pad_0[0x14];
     s8 count;
     s8 cursor;
@@ -646,7 +645,7 @@ void MenuText_Print(s32 index)
 /**
  * @brief 46D68 | Print value in decimal ending at (x, y) of the BG map,
  * right-aligned, at least `digits` digits, with the digit tiles 0xF300
- * (0xF100 when gameState.subMode == 9). Returns the number of digits written.
+ * (0xF100 when gameState.subMode == SUB_MODE_SHOP). Returns the number of digits written.
  */
 s32 HudMap_PrintRightAlignedNumber(s32 x, s32 y, s32 value, s32 digits)
 {
@@ -654,7 +653,7 @@ s32 HudMap_PrintRightAlignedNumber(s32 x, s32 y, s32 value, s32 digits)
     s32 attr;
     s32 i;
 
-    if (gEwramData->gameState.subMode == 9)
+    if (gEwramData->gameState.subMode == SUB_MODE_SHOP)
         attr = 0xF100;
     else
         attr = 0xF300;

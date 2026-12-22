@@ -7,5 +7,4 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 
-
 #endif /* MAN_EATER_H */

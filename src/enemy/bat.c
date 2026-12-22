@@ -14,7 +14,6 @@
 #include "entity_inline.h"
 #include "bg_and_collision.h"
 
-
 void Bat_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hitData);
 s32 Bat_IsTargetBelow(struct EwramData_EntityData *, u16, u16);
 void Bat_UpdateBestiaryPreview(struct EwramData_EntityData *);
@@ -90,7 +89,8 @@ void Bat_UpdateWaiting(struct EwramData_EntityData *entity)
     switch (entity->subState)
     {
     case BAT_WAITING_START:
-        if (entity->animScriptIndex != 0) Anim_StartIndexed(entity, 0, 0, 1);
+        if (entity->animScriptIndex != 0)
+            Anim_StartIndexed(entity, 0, 0, 1);
         entity->state = BAT_STATE_WAITING;
         entity->stage = 0;
         entity->subState = 0;
@@ -104,23 +104,26 @@ void Bat_UpdateWaiting(struct EwramData_EntityData *entity)
                 entity->stage = 0;
                 entity->subState = 0;
             }
-            else if (entity->animScriptIndex != 1) Anim_StartIndexed(entity, 1, 0, 1);
+            else if (entity->animScriptIndex != 1)
+                Anim_StartIndexed(entity, 1, 0, 1);
         }
         else if (!(RandomNumberGenerator() & 0x7F))
         {
             entity->subState = BAT_WAITING_WAKE;
             entity->stage = 0;
         }
-        else if (entity->animScriptIndex != 0) Anim_StartIndexed(entity, 0, 0, 1);
+        else if (entity->animScriptIndex != 0)
+            Anim_StartIndexed(entity, 0, 0, 1);
         break;
     case BAT_WAITING_WAKE:
         switch (entity->stage)
         {
-        case 0:
-            if (entity->animScriptIndex != 1) Anim_StartIndexed(entity, 1, 0, 1);
+        case STEP_START:
+            if (entity->animScriptIndex != 1)
+                Anim_StartIndexed(entity, 1, 0, 1);
             entity->stage++;
             /* fall through */
-        case 1:
+        case STEP_RUN:
             if (entity->animDone)
             {
                 entity->subState = BAT_WAITING_HANG;
@@ -144,8 +147,9 @@ void Bat_UpdateFlight(struct EwramData_EntityData *entity)
     case BAT_FLIGHT_DROP:
         switch (entity->stage)
         {
-        case 0:
-            if (entity->animScriptIndex != 2) Anim_StartIndexed(entity, 2, 0, 1);
+        case STEP_START:
+            if (entity->animScriptIndex != 2)
+                Anim_StartIndexed(entity, 2, 0, 1);
             entity->velX.whole = Q16(0.5);
             entity->velY.whole = Q16(0.125);
             Entity_FaceTarget(entity);
@@ -154,7 +158,7 @@ void Bat_UpdateFlight(struct EwramData_EntityData *entity)
             entity->timer = 0x20;
             entity->stage++;
             /* fall through */
-        case 1:
+        case STEP_RUN:
             if ((u8)--entity->timer == 0xFF)
             {
                 entity->subState = BAT_FLIGHT_APPROACH;
@@ -166,16 +170,17 @@ void Bat_UpdateFlight(struct EwramData_EntityData *entity)
     case BAT_FLIGHT_APPROACH:
         switch (entity->stage)
         {
-        case 0:
+        case STEP_START:
             entity->velX.whole = Q16(0.375);
             entity->velY.whole = Q16(0.375);
             Entity_SetVelocityXFromFacing(entity, 0x6000);
             entity->stage++;
             /* fall through */
-        case 1:
+        case STEP_RUN:
             Anim_Update(entity);
             distance = Entity_GetTargetDistanceY(entity);
-            if (distance < 0) distance = -distance;
+            if (distance < 0)
+                distance = -distance;
             if (distance <= 0x27)
             {
                 entity->subState = BAT_FLIGHT_SWOOP;
@@ -187,7 +192,7 @@ void Bat_UpdateFlight(struct EwramData_EntityData *entity)
     case BAT_FLIGHT_SWOOP:
         switch (entity->stage)
         {
-        case 0:
+        case STEP_START:
             entity->velX.whole = Q16(0.75);
             entity->velY.whole = 0x200;
             entity->accelX.whole = 0x50;
@@ -200,7 +205,7 @@ void Bat_UpdateFlight(struct EwramData_EntityData *entity)
             entity->ext.bat.bobPhase = 0;
             entity->stage++;
             /* fall through */
-        case 1:
+        case STEP_RUN:
             entity->posY.whole += Sin(entity->ext.bat.bobPhase) / 4;
             entity->ext.bat.bobPhase += 0x200;
             if ((s16)entity->posX.part16.integer < (s16)entity->velX.part16.integer - 0x28
@@ -224,7 +229,7 @@ void Bat_UpdateDeath(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-    case 0:
+    case STEP_START:
         Enemy_DropRewards(entity);
         PlaySong(0x72);
         Anim_StartIndexed(entity, 2, 0, 1);
@@ -236,7 +241,7 @@ void Bat_UpdateDeath(struct EwramData_EntityData *entity)
         entity->timer = 0x40;
         entity->subState++;
         /* fall through */
-    case 1:
+    case STEP_RUN:
         entity->posY.whole += entity->velY.whole;
         Enemy_UpdateFragmentDeathWithSpread(entity, 0xF, 0x80000, 0x60000);
         break;
@@ -245,15 +250,23 @@ void Bat_UpdateDeath(struct EwramData_EntityData *entity)
 
 void EnemyBatUpdate(struct EwramData_EntityData *entity)
 {
-    if (entity->state == BAT_STATE_PREVIEW) Bat_UpdateBestiaryPreview(entity);
-    else if (entity->state == BAT_STATE_DEATH) Bat_UpdateDeath(entity);
+    if (entity->state == BAT_STATE_PREVIEW)
+        Bat_UpdateBestiaryPreview(entity);
+    else if (entity->state == BAT_STATE_DEATH)
+        Bat_UpdateDeath(entity);
     else if (!Enemy_PreUpdate(entity))
     {
         switch (entity->state)
         {
-        case BAT_STATE_WAITING: Bat_UpdateWaiting(entity); break;
-        case BAT_STATE_FLIGHT: Bat_UpdateFlight(entity); break;
-        case BAT_STATE_DEATH: Bat_UpdateDeath(entity); break;
+        case BAT_STATE_WAITING:
+            Bat_UpdateWaiting(entity);
+            break;
+        case BAT_STATE_FLIGHT:
+            Bat_UpdateFlight(entity);
+            break;
+        case BAT_STATE_DEATH:
+            Bat_UpdateDeath(entity);
+            break;
         }
         Entity_AnimateWithBoxes(entity);
         Enemy_CheckHitPlayer(entity);
@@ -268,14 +281,14 @@ void Bat_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case 0:
-            if (entity->animScriptIndex != 1)
-                Anim_StartIndexed(entity, 1, 0, 1);
-            entity->subState = 1;
-            entity->stage = 0;
-        case 1:
-            Anim_Update(entity);
-            break;
+    case STEP_START:
+        if (entity->animScriptIndex != 1)
+            Anim_StartIndexed(entity, 1, 0, 1);
+        entity->subState = STEP_RUN;
+        entity->stage = 0;
+    case STEP_RUN:
+        Anim_Update(entity);
+        break;
     }
 }
 

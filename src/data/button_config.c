@@ -12,4 +12,3 @@ const u16 sButtonConfigButtons[] = {
 const u8 sButtonConfigDefaultChoices[4] = {
     1, 0, 3, 2,
 };
-

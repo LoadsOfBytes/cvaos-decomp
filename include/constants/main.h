@@ -27,7 +27,7 @@ enum GameMode {
     GAME_MODE_DEBUG_NESTED_MENU, /* "2739" */
     GAME_MODE_DEBUG_EVENT_MENU,  /* "4531" */
 
-    GAME_MODE_COUNT
+    GAME_MODE_COUNT,
 };
 
 #endif /* MAIN_CONSTANTS_H */

@@ -37,4 +37,3 @@ const u8 sRedSoulCastAnims[][2] = {
         32, 32,
     },
 };
-

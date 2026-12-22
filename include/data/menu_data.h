@@ -6,8 +6,7 @@
 #include "types.h"
 #include "structs/ewram.h"
 
-struct BestiaryUnusedWords
-{
+struct BestiaryUnusedWords {
     s32 values[4]; /* copied by BestiaryMenu_DrawList, never read */
 };
 

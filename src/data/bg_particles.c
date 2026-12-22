@@ -17,4 +17,3 @@ const u16 sParallaxSpriteVariantOffsets[] = {
     0xFFC4, 0xFFD8, 0, 0, 0, 0, 0xFFEC, 0,
     0xFFEC, 0, 0, 0,
 };
-

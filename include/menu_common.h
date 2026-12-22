@@ -7,7 +7,6 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 
-
 extern void MenuList_DrawScrollArrows(struct EwramData_EntityData *page, s32 raised);
 extern void Menu_DrawHpMpBars(s32 x, s32 y);
 extern void Menu_DrawCurrentStats(s32 x, s32 y);

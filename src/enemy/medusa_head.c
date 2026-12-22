@@ -186,9 +186,12 @@ void EnemyMedusaHeadCreate(struct EwramData_EntityData *entity)
  */
 void MedusaHead_UpdateFly(struct EwramData_EntityData *entity)
 {
-    if (entity->subState != 0) return;
-    if ((s8)entity->ext.medusaHead.waveUp != 0) entity->velY.whole -= entity->accelY.whole;
-    else entity->velY.whole += entity->accelY.whole;
+    if (entity->subState != 0)
+        return;
+    if ((s8)entity->ext.medusaHead.waveUp != 0)
+        entity->velY.whole -= entity->accelY.whole;
+    else
+        entity->velY.whole += entity->accelY.whole;
     if ((s8)++entity->ext.medusaHead.waveFrame >= entity->ext.medusaHead.waveLength)
     {
         entity->ext.medusaHead.waveFrame = 0;
@@ -199,11 +202,14 @@ void MedusaHead_UpdateFly(struct EwramData_EntityData *entity)
     {
         if (entity->animScriptIndex == 2)
         {
-            if (!(RandomNumberGenerator() & 1)) Anim_StartIndexed(entity, 1, 0, 1);
-            else Anim_StartIndexed(entity, 0, 0, 1);
+            if (!(RandomNumberGenerator() & 1))
+                Anim_StartIndexed(entity, 1, 0, 1);
+            else
+                Anim_StartIndexed(entity, 0, 0, 1);
         }
     }
-    else if (entity->animScriptIndex != 2) Anim_StartIndexed(entity, 2, 0, 1);
+    else if (entity->animScriptIndex != 2)
+        Anim_StartIndexed(entity, 2, 0, 1);
 }
 
 /**

@@ -215,88 +215,88 @@ s32 RoomEntity_Spawn(struct RoomEntityRecord *record)
         child->drawFunc = Sprite_DrawEntity;
         switch (record->kind)
         {
-            case ROOM_ENTITY_KIND_ENEMY:
-                enemy = &sEnemyData[record->entityId];
-                child->hp = enemy->hp;
-                child->updateFunc = enemy->updateFunc;
-                enemy->createFunc(child);
-                break;
+        case ROOM_ENTITY_KIND_ENEMY:
+            enemy = &sEnemyData[record->entityId];
+            child->hp = enemy->hp;
+            child->updateFunc = enemy->updateFunc;
+            enemy->createFunc(child);
+            break;
 
-            case ROOM_ENTITY_KIND_OBJECT:
-                child->updateFunc = sObjectUpdateFuncs[record->entityId];
-                sObjectCreateFuncs[record->entityId](child);
-                break;
+        case ROOM_ENTITY_KIND_OBJECT:
+            child->updateFunc = sObjectUpdateFuncs[record->entityId];
+            sObjectCreateFuncs[record->entityId](child);
+            break;
 
-            case ROOM_ENTITY_KIND_PICKUP_SOURCE:
-                child->updateFunc = PickupSource_Update;
-                PickupSource_Init((struct EwramData_EntityData *) child);
-                break;
+        case ROOM_ENTITY_KIND_PICKUP_SOURCE:
+            child->updateFunc = PickupSource_Update;
+            PickupSource_Init((struct EwramData_EntityData *)child);
+            break;
 
-            case ROOM_ENTITY_KIND_ITEM:
-                if (gEwramData->playerStatus.currentCharacter != 0)
+        case ROOM_ENTITY_KIND_ITEM:
+            if (gEwramData->playerStatus.currentCharacter != 0)
+            {
+                EntityDelete((struct EwramData_EntityData *)child);
+                break;
+            }
+
+            if (!(gEwramData->gameState.collectedPickupFlags[child->spawnParam0 >> 5] & (1 << (child->spawnParam0 & 0x1F))))
+            {
+                if (child->enemyId < ROOM_ITEM_SOUL_BASE)
                 {
-                    EntityDelete((struct EwramData_EntityData *) child);
-                    break;
+                    pickup = Pickup_CreateItem(child->posX.part16.integer, (u16)child->posY.part16.integer, child->enemyId, child->spawnParam1, 1);
                 }
+                else
+                {
+                    pickup = SoulPickup_CreateContainer(child->posX.part16.integer, (u16)child->posY.part16.integer, child->enemyId - ROOM_ITEM_SOUL_BASE, child->spawnParam1 - 1);
+                }
+                if (pickup != 0)
+                {
+                    pickup->spawnParam0 = child->spawnParam0;
+                }
+            }
+            EntityDelete((struct EwramData_EntityData *)child);
+            break;
 
+        case ROOM_ENTITY_KIND_HARD_MODE_ITEM:
+            if ((gEwramData->gameState.difficultyMode) && (gEwramData->playerStatus.currentCharacter == 0))
+            {
                 if (!(gEwramData->gameState.collectedPickupFlags[child->spawnParam0 >> 5] & (1 << (child->spawnParam0 & 0x1F))))
                 {
                     if (child->enemyId < ROOM_ITEM_SOUL_BASE)
                     {
-                        pickup = Pickup_CreateItem(child->posX.part16.integer, (u16)child->posY.part16.integer, child->enemyId, child->spawnParam1, 1);
+                        modeItem = Pickup_CreateItem(child->posX.part16.integer, (u16)child->posY.part16.integer, child->enemyId, child->spawnParam1, 1);
                     }
-                    else
+                    if (modeItem != 0)
                     {
-                        pickup = SoulPickup_CreateContainer(child->posX.part16.integer, (u16)child->posY.part16.integer, child->enemyId - ROOM_ITEM_SOUL_BASE, child->spawnParam1 - 1);
-                    }
-                    if (pickup != 0)
-                    {
-                        pickup->spawnParam0 = child->spawnParam0;
+                        modeItem->spawnParam0 = child->spawnParam0;
                     }
                 }
-                EntityDelete((struct EwramData_EntityData *) child);
-                break;
+            }
+            EntityDelete((struct EwramData_EntityData *)child);
+            break;
 
-            case ROOM_ENTITY_KIND_HARD_MODE_ITEM:
-                if ((gEwramData->gameState.difficultyMode) && (gEwramData->playerStatus.currentCharacter == 0))
+        case ROOM_ENTITY_KIND_COMPLETION_ITEM:
+            if (gEwramData->playerStatus.currentCharacter != 0)
+            {
+                EntityDelete((struct EwramData_EntityData *)child);
+                break;
+            }
+
+            if (!(gEwramData->gameState.collectedPickupFlags[child->spawnParam0 >> 5] & (1 << (child->spawnParam0 & 0x1F))))
+            {
+                itemType = child->enemyId;
+                itemId = child->spawnParam1;
+                if ((*ItemInventory_GetCountPtr((s32)itemType, (s32)itemId) == 0) && (SoulInventory_GetCompletionTenths() == 0x3E8))
                 {
-                    if (!(gEwramData->gameState.collectedPickupFlags[child->spawnParam0 >> 5] & (1 << (child->spawnParam0 & 0x1F))))
+                    bonusItem = Pickup_CreateItem(child->posX.part16.integer, (u16)child->posY.part16.integer, (s32)itemType, (s32)itemId, 1);
+                    if (bonusItem != 0)
                     {
-                        if (child->enemyId < ROOM_ITEM_SOUL_BASE)
-                        {
-                            modeItem = Pickup_CreateItem(child->posX.part16.integer, (u16)child->posY.part16.integer, child->enemyId, child->spawnParam1, 1);
-                        }
-                        if (modeItem != 0)
-                        {
-                            modeItem->spawnParam0 = child->spawnParam0;
-                        }
+                        bonusItem->spawnParam0 = child->spawnParam0;
                     }
                 }
-                EntityDelete((struct EwramData_EntityData *) child);
-                break;
-
-            case ROOM_ENTITY_KIND_COMPLETION_ITEM:
-                if (gEwramData->playerStatus.currentCharacter != 0)
-                {
-                    EntityDelete((struct EwramData_EntityData *) child);
-                    break;
-                }
-
-                if (!(gEwramData->gameState.collectedPickupFlags[child->spawnParam0 >> 5] & (1 << (child->spawnParam0 & 0x1F))))
-                {
-                    itemType = child->enemyId;
-                    itemId = child->spawnParam1;
-                    if ((*ItemInventory_GetCountPtr((s32) itemType, (s32) itemId) == 0) && (SoulInventory_GetCompletionTenths() == 0x3E8))
-                    {
-                        bonusItem = Pickup_CreateItem(child->posX.part16.integer, (u16)child->posY.part16.integer, (s32) itemType, (s32) itemId, 1);
-                        if (bonusItem != 0)
-                        {
-                            bonusItem->spawnParam0 = child->spawnParam0;
-                        }
-                    }
-                }
-                EntityDelete((struct EwramData_EntityData *) child);
-                break;
+            }
+            EntityDelete((struct EwramData_EntityData *)child);
+            break;
         }
         spawned = 1;
     }
@@ -393,7 +393,7 @@ void RoomEntity_InitList(struct RoomEntityRecord *records)
 
     list = records;
     spawnState = &gEwramData->gameState.roomEntitySpawn;
-    spawnState->records = (struct RoomEntityRecord *) records;
+    spawnState->records = (struct RoomEntityRecord *)records;
 
     if (records != NULL)
     {
@@ -410,7 +410,7 @@ void RoomEntity_InitList(struct RoomEntityRecord *records)
         if (metadata->widthCells >= metadata->heightCells)
         {
             spawnState->scanAxis = 0;
-            RoomEntity_SpawnVisibleByX(spawnState, (struct RoomEntityRecord *) records);
+            RoomEntity_SpawnVisibleByX(spawnState, (struct RoomEntityRecord *)records);
         }
         else
         {
@@ -455,89 +455,89 @@ void RoomEntity_SpawnOnScroll(void)
 
     switch (spawnState->scanAxis)
     {
-        case 0:
-            scrollX = bg->xVel.whole;
-            if (scrollX > 0)
+    case 0:
+        scrollX = bg->xVel.whole;
+        if (scrollX > 0)
+        {
+            index = spawnState->scanIndex;
+            spawnRight = bg->xPos.whole + 0x1200000;
+            while ((spawnRight - scrollX) > (records[index].x << 0x10))
             {
-                index = spawnState->scanIndex;
-                spawnRight = bg->xPos.whole + 0x1200000;
-                while ((spawnRight - scrollX) > (records[index].x << 0x10))
-                {
-                    index++;
-                }
-
-                for (; spawnRight >= (records[index].x << 0x10); index++)
-                {
-                    RoomEntity_Spawn(&records[index]);
-                }
-                spawnState->scanIndex = index;
+                index++;
             }
 
-            else if (scrollX < 0)
+            for (; spawnRight >= (records[index].x << 0x10); index++)
             {
-                index = spawnState->scanIndex;
-                spawnLeft = bg->xPos.whole - 0x300000;
-                while ((((spawnLeft - scrollX) < (records[index].x << 0x10)) && (index > 0)))
-                {
-                    index--;
-                }
-
-                for (; (spawnLeft <= (records[index].x << 0x10)) && (records[index].x < 0x7FFF); index--)
-                {
-                    RoomEntity_Spawn(&records[index]);
-                    if (index == 0)
-                    {
-                        break;
-                    }
-                }
-                spawnState->scanIndex = index;
+                RoomEntity_Spawn(&records[index]);
             }
-            break;
+            spawnState->scanIndex = index;
+        }
 
-        case 1:
-            scrollY = bg->yVel.whole;
-            if (scrollY > 0)
+        else if (scrollX < 0)
+        {
+            index = spawnState->scanIndex;
+            spawnLeft = bg->xPos.whole - 0x300000;
+            while ((((spawnLeft - scrollX) < (records[index].x << 0x10)) && (index > 0)))
             {
-                index = spawnState->scanIndex;
-                spawnBottom = bg->yPos.whole + 0xD00000;
-                while ((spawnBottom - scrollY) > (records[index].y << 0x10))
-                {
-                    index++;
-                }
-
-                for (; spawnBottom >= (records[index].y << 0x10); index++)
-                {
-                    RoomEntity_Spawn(&records[index]);
-                }
-                spawnState->scanIndex = index;
+                index--;
             }
 
-            else if (scrollY < 0)
+            for (; (spawnLeft <= (records[index].x << 0x10)) && (records[index].x < 0x7FFF); index--)
             {
-                upIndex = spawnState->scanIndex;
-                spawnTop = bg->yPos.whole - 0x300000;
-                while (((s32) (spawnTop - scrollY) < (s32) (records[upIndex].y << 0x10)) && (upIndex > 0))
+                RoomEntity_Spawn(&records[index]);
+                if (index == 0)
                 {
-                    upIndex--;
+                    break;
                 }
-
-                for (; (spawnTop <= (records[upIndex].y << 0x10)) && (records[upIndex].y < 0x7FFF); upIndex--)
-                {
-                    RoomEntity_Spawn(&records[upIndex]);
-                    if (upIndex == 0)
-                    {
-                        break;
-                    }
-                }
-
-                clamped = upIndex;
-                if (clamped < 0)
-                {
-                    clamped = 0;
-                }
-                spawnState->scanIndex = clamped;
             }
-            break;
+            spawnState->scanIndex = index;
+        }
+        break;
+
+    case 1:
+        scrollY = bg->yVel.whole;
+        if (scrollY > 0)
+        {
+            index = spawnState->scanIndex;
+            spawnBottom = bg->yPos.whole + 0xD00000;
+            while ((spawnBottom - scrollY) > (records[index].y << 0x10))
+            {
+                index++;
+            }
+
+            for (; spawnBottom >= (records[index].y << 0x10); index++)
+            {
+                RoomEntity_Spawn(&records[index]);
+            }
+            spawnState->scanIndex = index;
+        }
+
+        else if (scrollY < 0)
+        {
+            upIndex = spawnState->scanIndex;
+            spawnTop = bg->yPos.whole - 0x300000;
+            while (((s32)(spawnTop - scrollY) < (s32)(records[upIndex].y << 0x10)) && (upIndex > 0))
+            {
+                upIndex--;
+            }
+
+            for (; (spawnTop <= (records[upIndex].y << 0x10)) && (records[upIndex].y < 0x7FFF); upIndex--)
+            {
+                RoomEntity_Spawn(&records[upIndex]);
+                if (upIndex == 0)
+                {
+                    break;
+                }
+            }
+
+            clamped = upIndex;
+            if (clamped < 0)
+            {
+                clamped = 0;
+            }
+            spawnState->scanIndex = clamped;
+        }
+        break;
     }
 }
 
@@ -622,7 +622,7 @@ void Room_Load(struct RoomDefinition *room, u16 cameraX, u16 cameraY)
     paletteLoad = room->paletteLoads;
     while (paletteLoad->resource != 0)
     {
-        BgPalette_LoadRange((u8*)paletteLoad->resource, paletteLoad->sourceIndex, paletteLoad->count, paletteLoad->destinationIndex);
+        BgPalette_LoadRange((u8 *)paletteLoad->resource, paletteLoad->sourceIndex, paletteLoad->count, paletteLoad->destinationIndex);
         paletteLoad += 1;
     }
     if (gEwramData->gameState.stateFlags & STATE_ROOM_EFFECT)
@@ -639,7 +639,7 @@ void Room_Load(struct RoomDefinition *room, u16 cameraX, u16 cameraY)
         gEwramData->bgInfo[i].pixelWidth = layerDef->pixelWidth;
         gEwramData->bgInfo[i].pixelHeight = layerDef->pixelHeight;
         Obj_SetBgLayer(layerDef->layer, i);
-        BgMap_Setup(i, (struct BgMapMetadata*)layerDef->dimensions, BgLayer_GetInitialScrollX(cameraX, layerDef->scrollMode, layerDef->dimensions->widthCells, layerDef->pixelWidth), BgLayer_GetInitialScrollY(cameraY, layerDef->scrollMode, layerDef->dimensions->heightCells, layerDef->pixelHeight));
+        BgMap_Setup(i, (struct BgMapMetadata *)layerDef->dimensions, BgLayer_GetInitialScrollX(cameraX, layerDef->scrollMode, layerDef->dimensions->widthCells, layerDef->pixelWidth), BgLayer_GetInitialScrollY(cameraY, layerDef->scrollMode, layerDef->dimensions->heightCells, layerDef->pixelHeight));
         layerDef++;
     }
 
@@ -769,7 +769,10 @@ const struct AreaNameSuppressedRoom sAreaNameSuppressedRooms[13] = {
     },
 };
 
-static inline struct BgLayerState *GetBg1(void) { return &gEwramData->bgInfo[1]; }
+static inline struct BgLayerState *GetBg1(void)
+{
+    return &gEwramData->bgInfo[1];
+}
 /* TRUE if the room under the camera is one of the 13 (area, room) pairs of LIST. */
 static inline s32 IsCurrentRoomListed(struct AreaNameSuppressedRoom *list)
 {
@@ -823,7 +826,7 @@ s32 AreaName_GetPendingArea(struct GameState *gameState)
         area = 14;
     else if (GetRoomFromMapPosition(x, y) == 11 && area == AREA_ARENA)
         area = 15;
-    
+
     if (!((gameState->shownAreaNameFlags >> area) & 1))
         result = area;
     else
@@ -842,7 +845,7 @@ void AreaName_UpdateWave(s32 subModeCounter)
     s32 amplitude;
     s32 i;
 
-    dst = (s16*)&gEwramData->hBlankEffect.hBlankBuffer[1 - gEwramData->hBlankEffect.currentBuffer][0x49];
+    dst = (s16 *)&gEwramData->hBlankEffect.hBlankBuffer[1 - gEwramData->hBlankEffect.currentBuffer][0x49];
 
     if (gEwramData->gameState.areaNameOwnsHBlank)
     {
@@ -928,7 +931,6 @@ u8 *sAreaNameGfxLanguage2[13] = {
  */
 void AreaName_Show(struct GameState *gameState, s32 area)
 {
-
     if (area >= 13)
     {
         return;
@@ -959,17 +961,17 @@ void AreaName_Show(struct GameState *gameState, s32 area)
     BgPalette_LoadRange((u8 *)sAreaNameBgPalette, 0, 1, 0xC);
     switch (gEwramData->gameState.language)
     {
-        case 2:
-            Gfx_CopyResource(sAreaNameGfxLanguage2[area], VRAM_BASE + 0x6000, 0);
-            break;
+    case 2:
+        Gfx_CopyResource(sAreaNameGfxLanguage2[area], VRAM_BASE + 0x6000, 0);
+        break;
 
-        case 3:
-            Gfx_CopyResource(sAreaNameGfxLanguage3[area], VRAM_BASE + 0x6000, 0);
-            break;
+    case 3:
+        Gfx_CopyResource(sAreaNameGfxLanguage3[area], VRAM_BASE + 0x6000, 0);
+        break;
 
-        default:
-            Gfx_CopyResource(sAreaNameGfx[area], VRAM_BASE + 0x6000, 0);
-            break;
+    default:
+        Gfx_CopyResource(sAreaNameGfx[area], VRAM_BASE + 0x6000, 0);
+        break;
     }
 
     HudMap_WriteTiles(0, 0xA, 0xC300U, 0x40);
@@ -1107,7 +1109,7 @@ void RoomTransition_Begin(struct GameState *gameState)
         AreaName_Hide(gameState);
         GameState_ClearAreaNameShown();
     }
-    gameState->subMode = 3;
+    gameState->subMode = SUB_MODE_ROOM_TRANSITION;
     gameState->subModeStep = 0;
 
     gEwramData->screenShakeOffsetX = gEwramData->screenShakeOffsetY = 0;
@@ -1243,6 +1245,14 @@ void Room_LoadAtPlayerPosition(struct GameState *gameState)
     Room_Load(part->destination, part->cameraX, part->cameraY);
 }
 
+/* Steps of RoomTransition_Update (gameState->subModeStep). */
+enum {
+    ROOM_TRANSITION_CLEAR_ROOM = 0,
+    ROOM_TRANSITION_LOAD_ROOM = 1,
+    ROOM_TRANSITION_SCROLL_CAMERA = 2,
+    ROOM_TRANSITION_FINISH = 3,
+};
+
 /**
  * @brief Sub-mode 3 steps: clear the old room, load the room part at the
  * player position, scroll the camera into place, arm the area banner
@@ -1261,7 +1271,7 @@ s32 RoomTransition_Update(struct GameState *gameState)
     struct RoomDefinition *display;
 
     bg = &gEwramData->bgInfo[1];
-    if (gameState->subModeStep == 0)
+    if (gameState->subModeStep == ROOM_TRANSITION_CLEAR_ROOM)
     {
         gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 3;
         gDisplayRegisters.bldY = BLDY_MAX_VALUE;
@@ -1278,14 +1288,14 @@ s32 RoomTransition_Update(struct GameState *gameState)
         gameState->subModeStep += 1;
     }
 
-    else if (gameState->subModeStep == 1)
+    else if (gameState->subModeStep == ROOM_TRANSITION_LOAD_ROOM)
     {
         Room_LoadAtPlayerPosition(gameState);
         gIwramData.dispCnt = 0;
         gameState->subModeStep += 1;
     }
 
-    else if (gameState->subModeStep == 2)
+    else if (gameState->subModeStep == ROOM_TRANSITION_SCROLL_CAMERA)
     {
         player = gEwramData->playerState.player;
         Camera_ScrollWithPriority(0, ((s16)player->posX.part16.integer - gEwramData->playerState.cameraAnchorX) << 0x10, (player->posY.part16.integer - gEwramData->playerState.cameraAnchorY) << 0x10);
@@ -1325,15 +1335,23 @@ s32 RoomTransition_Update(struct GameState *gameState)
         }
     }
 
-    else if (gameState->subModeStep == 3)
+    else if (gameState->subModeStep == ROOM_TRANSITION_FINISH)
     {
         gDisplayRegisters.bldY = 0;
         gEwramData->startPauseEnabled = 1;
-        gameState->subModeStep = 0;
+        gameState->subModeStep = ROOM_TRANSITION_CLEAR_ROOM;
         return 1;
     }
     return 0;
 }
+
+/* Steps of RoomFadeTransition_Update (gameState->subModeStep). */
+enum {
+    ROOM_FADE_TRANSITION_FADE_OUT = 0,
+    ROOM_FADE_TRANSITION_LOAD_ROOM = 1,
+    ROOM_FADE_TRANSITION_CENTER_CAMERA = 2,
+    ROOM_FADE_TRANSITION_FADE_IN = 3,
+};
 
 /**
  * @brief Sub-mode 5 steps: fade out, clear the old room, load the room part
@@ -1350,7 +1368,7 @@ s32 RoomFadeTransition_Update(struct GameState *gameState)
     bg = &gEwramData->bgInfo[1];
     SetPlayerInput(1, 0);
 
-    if (gameState->subModeStep == 0)
+    if (gameState->subModeStep == ROOM_FADE_TRANSITION_FADE_OUT)
     {
         gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 3;
         if (gDisplayRegisters.bldY < BLDY_MAX_VALUE)
@@ -1376,14 +1394,14 @@ s32 RoomFadeTransition_Update(struct GameState *gameState)
         }
     }
 
-    else if (gameState->subModeStep == 1)
+    else if (gameState->subModeStep == ROOM_FADE_TRANSITION_LOAD_ROOM)
     {
         Room_LoadAtPlayerPosition(gameState);
         Room_StoreEntryPosition(gameState);
         gameState->subModeStep += 1;
     }
 
-    else if (gameState->subModeStep == 2)
+    else if (gameState->subModeStep == ROOM_FADE_TRANSITION_CENTER_CAMERA)
     {
         BgMap_ScrollWithMargin(1, ((s16)player->posX.part16.integer - 0x78) << 0x10, (player->posY.part16.integer - 0x70) << 0x10);
         Entity_ScrollWithBg(1);
@@ -1394,7 +1412,7 @@ s32 RoomFadeTransition_Update(struct GameState *gameState)
         }
     }
 
-    else if (gameState->subModeStep == 3)
+    else if (gameState->subModeStep == ROOM_FADE_TRANSITION_FADE_IN)
     {
         gameState->subModeCounter += 1;
         if (!(gameState->subModeCounter & 1))
@@ -1403,7 +1421,7 @@ s32 RoomFadeTransition_Update(struct GameState *gameState)
         }
         if (gDisplayRegisters.bldY == 0)
         {
-            gameState->subModeStep = 0;
+            gameState->subModeStep = ROOM_FADE_TRANSITION_FADE_OUT;
             gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 0;
             return 1;
         }
@@ -1492,7 +1510,7 @@ void AreaName_Dismiss(struct GameState *gameState)
  */
 void RoomFadeTransition_Begin(struct GameState *gameState)
 {
-    gameState->subMode = 5;
+    gameState->subMode = SUB_MODE_ROOM_FADE_TRANSITION;
     gameState->subModeStep = 0;
 
     gEwramData->screenShakeOffsetX = gEwramData->screenShakeOffsetY = 0;

@@ -8,7 +8,9 @@
 #include "doors.h"
 #include "structs/ewram.h"
 
-struct FourBoxes { u32 box[4]; };
+struct FourBoxes {
+    u32 box[4];
+};
 
 /* Object 0x31 per variant (spawnParam0): start x, start y, animation, ext.juliusArenaDebris.delay. */
 struct JuliusArenaDebrisWords {
@@ -106,8 +108,7 @@ struct BreakablePropVariant {
     u32 box;
 };
 
-struct BossRushReward
-{
+struct BossRushReward {
     u32 maxValue;
     s32 item;
 };
@@ -126,7 +127,14 @@ struct RoomDecorationVariantDefinition {
     EntityFunc updateFunc; // update, NULL for the plain animation
 };
 
-struct ObjectVariant { u8 *graphics; void *palette; void *sprites; u8 animation; u8 paletteIndex; u16 delay; }; /* delay: frames at each end */
+struct ObjectVariant {
+    u8 *graphics;
+    void *palette;
+    void *sprites;
+    u8 animation;
+    u8 paletteIndex;
+    u16 delay;
+}; /* delay: frames at each end */
 
 /* A spawn point of object 0x25 (16.16 world coordinates). */
 struct LegionWalkingCorpsePoint {

@@ -133,33 +133,33 @@ void Tsuchinoko_UpdateJump(struct EwramData_EntityData *entity)
         }
         break;
     case TSUCHINOKO_JUMP_AIR:
+    {
+        s32 flags = Entity_MoveWithCollision(entity, 0x10000, 0, 0x80000, 8);
+        Entity_ClampXToRoom(entity, 1);
+        if (flags & 4)
         {
-            s32 flags = Entity_MoveWithCollision(entity, 0x10000, 0, 0x80000, 8);
-            Entity_ClampXToRoom(entity, 1);
-            if (flags & 4)
+            if ((RandomNumberGenerator() & 0x7F) < 16)
+            {
+                entity->state = TSUCHINOKO_STATE_ATTACK;
+                entity->subState = 0;
+            }
+            else
             {
                 if ((RandomNumberGenerator() & 0x7F) < 16)
-                {
-                    entity->state = TSUCHINOKO_STATE_ATTACK;
-                    entity->subState = 0;
-                }
+                    entity->subState = TSUCHINOKO_JUMP_DIG_START;
+                else if (entity->ext.tsuchinoko.maxHp / 2 >= (s16)entity->hp && (RandomNumberGenerator() & 0x7F) < 32)
+                    entity->subState = TSUCHINOKO_JUMP_DIG_START;
+                else if (entity->ext.tsuchinoko.maxHp / 4 >= (s16)entity->hp && (RandomNumberGenerator() & 0x7F) < 64)
+                    entity->subState = TSUCHINOKO_JUMP_DIG_START;
                 else
                 {
-                    if ((RandomNumberGenerator() & 0x7F) < 16)
-                        entity->subState = TSUCHINOKO_JUMP_DIG_START;
-                    else if (entity->ext.tsuchinoko.maxHp / 2 >= (s16)entity->hp && (RandomNumberGenerator() & 0x7F) < 32)
-                        entity->subState = TSUCHINOKO_JUMP_DIG_START;
-                    else if (entity->ext.tsuchinoko.maxHp / 4 >= (s16)entity->hp && (RandomNumberGenerator() & 0x7F) < 64)
-                        entity->subState = TSUCHINOKO_JUMP_DIG_START;
-                    else
-                    {
-                        Anim_StartIndexed(entity, 1, 0, 0);
-                        entity->subState = TSUCHINOKO_JUMP_CROUCH;
-                    }
+                    Anim_StartIndexed(entity, 1, 0, 0);
+                    entity->subState = TSUCHINOKO_JUMP_CROUCH;
                 }
             }
         }
-        break;
+    }
+    break;
     case TSUCHINOKO_JUMP_DIG_START:
         Anim_StartIndexed(entity, 2, 0, 0);
         entity->flipX = Entity_IsTargetRight(entity);
@@ -226,7 +226,7 @@ void Tsuchinoko_UpdateDeath(struct EwramData_EntityData *entity)
     s32 x, y;
     switch (entity->subState)
     {
-    case 0:
+    case STEP_START:
         entity->velX.whole = 0;
         entity->velY.whole = 0;
         entity->accelY.whole = 0x1000;
@@ -245,7 +245,7 @@ void Tsuchinoko_UpdateDeath(struct EwramData_EntityData *entity)
         entity->timer = 60;
         entity->subState++;
         /* fall through */
-    case 1:
+    case STEP_RUN:
         if (entity->timer == 52)
         {
             s32 vx;
@@ -491,7 +491,8 @@ void Tsuchinoko_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 void EnemyTsuchinokoUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    if (entity->state != TSUCHINOKO_STATE_DEATH) Enemy_UpdateHitFlash(entity);
+    if (entity->state != TSUCHINOKO_STATE_DEATH)
+        Enemy_UpdateHitFlash(entity);
     if (Entity_IsTimeStopped(entity) && entity->state != TSUCHINOKO_STATE_DEATH)
     {
         Hit_CheckWithPlayer(&result, entity);
@@ -499,10 +500,18 @@ void EnemyTsuchinokoUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case TSUCHINOKO_STATE_JUMP: Tsuchinoko_UpdateJump(entity); break;
-    case TSUCHINOKO_STATE_ATTACK: Tsuchinoko_UpdateAttack(entity); break;
-    case TSUCHINOKO_STATE_DEATH: Tsuchinoko_UpdateDeath(entity); break;
-    case TSUCHINOKO_STATE_ANIM_ONLY: Anim_Update(entity); return;
+    case TSUCHINOKO_STATE_JUMP:
+        Tsuchinoko_UpdateJump(entity);
+        break;
+    case TSUCHINOKO_STATE_ATTACK:
+        Tsuchinoko_UpdateAttack(entity);
+        break;
+    case TSUCHINOKO_STATE_DEATH:
+        Tsuchinoko_UpdateDeath(entity);
+        break;
+    case TSUCHINOKO_STATE_ANIM_ONLY:
+        Anim_Update(entity);
+        return;
     }
     Entity_AnimateWithBoxes(entity);
     Enemy_CheckHitPlayer(entity);

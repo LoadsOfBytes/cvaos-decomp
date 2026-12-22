@@ -31,6 +31,7 @@
 #include "data/menu_data.h"
 #include "shop_update.h"
 #include "constants/songs.h"
+#include "constants/soul_types.h"
 
 void PauseMenu_DrawPageList(void);
 void PauseMenu_Exit(void);
@@ -123,18 +124,18 @@ void Menu_PrintSoulName(s32 soulType, s32 soulId)
     {
         switch (soulType)
         {
-            case 0:
-                text = 0x1E4;
-                break;
-            case 1:
-                text = 0x21C;
-                break;
-            case 2:
-                text = 0x234;
-                break;
-            case 3:
-                text = 0x257;
-                break;
+        case 0:
+            text = 0x1E4;
+            break;
+        case 1:
+            text = 0x21C;
+            break;
+        case 2:
+            text = 0x234;
+            break;
+        case 3:
+            text = 0x257;
+            break;
         }
         text += soulId - 1;
     }
@@ -200,7 +201,7 @@ void PauseMenu_Enter(struct GameState *gameState)
     gDisplayRegisters.bldCnt = 0xFF;
     gEwramData->startPauseEnabled = 0;
     gEwramData->paused = 1;
-    gameState->subMode = 6;
+    gameState->subMode = SUB_MODE_PAUSE_MENU;
     gameState->subModeStep = 0;
     gDisplayRegisters.bgOfs[0].hOfs = 0;
     gDisplayRegisters.bgOfs[0].vOfs = 0;
@@ -309,6 +310,18 @@ static inline s32 CurSel(void)
     return gEwramData->pauseMenuPage;
 }
 
+/* Steps of PauseMenu_Update. */
+enum {
+    PAUSE_MENU_STEP_WAIT = 0,
+    PAUSE_MENU_STEP_OPEN = 1,
+    PAUSE_MENU_STEP_FADE_IN = 2,
+    PAUSE_MENU_STEP_SELECT_PAGE = 3,
+    PAUSE_MENU_STEP_OPEN_PAGE = 4,
+    PAUSE_MENU_STEP_PAGE_FADE_IN = 5,
+    PAUSE_MENU_STEP_PAGE = 6,
+    PAUSE_MENU_STEP_CLOSE = 7,
+};
+
 /**
  * @brief Pause menu state machine (state subModeStep): fade in and draw the status page,
  * move the cursor over the seven page entries (pauseMenuPage, wrapping), open a
@@ -336,46 +349,46 @@ s32 PauseMenu_Update(struct GameState *gameState)
     new = gEwramData->inputData.newInput;
     switch (gameState->subModeStep)
     {
-    case 0:
-    case 1:
+    case PAUSE_MENU_STEP_WAIT:
+    case PAUSE_MENU_STEP_OPEN:
         gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 3;
         if ((u16)(gDisplayRegisters.bldY += 3) <= 0xF)
             break;
         gDisplayRegisters.bldY = 0x10;
         PauseMenu_LoadGraphics();
         PauseMenu_DrawStatusPage(gameState);
-        gameState->subModeStep = 2;
+        gameState->subModeStep = PAUSE_MENU_STEP_FADE_IN;
         ent->stage = 0;
         ent->subState = 0;
         ent->state = 0;
         Cursor_SetTilePosition(1, gEwramData->pauseMenuPage + 0xC);
         Cursor_Draw();
         break;
-    case 2:
+    case PAUSE_MENU_STEP_FADE_IN:
         if ((s16)(gDisplayRegisters.bldY -= 3) <= 0)
         {
-            gameState->subModeStep = 3;
+            gameState->subModeStep = PAUSE_MENU_STEP_SELECT_PAGE;
             gDisplayRegisters.bldY = 0;
         }
         Cursor_Draw();
         break;
-    case 3:
+    case PAUSE_MENU_STEP_SELECT_PAGE:
         if (repeated & 2)
         {
             PlaySong(SE_MENU_BACK);
-            gameState->subModeStep = 7;
+            gameState->subModeStep = PAUSE_MENU_STEP_CLOSE;
         }
         else if (new & 1)
         {
             PlaySong(SE_MENU_SELECT);
             if (gEwramData->pauseMenuPage == 4)
             {
-                gameState->subModeStep = 6;
+                gameState->subModeStep = PAUSE_MENU_STEP_PAGE;
                 sPauseMenuPageOpenFuncs[gEwramData->pauseMenuPage](ent);
             }
             else
             {
-                gameState->subModeStep = 4;
+                gameState->subModeStep = PAUSE_MENU_STEP_OPEN_PAGE;
             }
         }
         else if (repeated & 0xC0)
@@ -410,7 +423,7 @@ s32 PauseMenu_Update(struct GameState *gameState)
         }
         Cursor_Draw();
         break;
-    case 4:
+    case PAUSE_MENU_STEP_OPEN_PAGE:
         if ((u16)(gDisplayRegisters.bldY += 3) <= 0xF)
             break;
         if (gEwramData->pauseMenuPage != 6)
@@ -419,13 +432,13 @@ s32 PauseMenu_Update(struct GameState *gameState)
             HudMap_ClearAll();
         }
         sPauseMenuPageOpenFuncs[gEwramData->pauseMenuPage](ent);
-        gameState->subModeStep = 5;
+        gameState->subModeStep = PAUSE_MENU_STEP_PAGE_FADE_IN;
         gDisplayRegisters.bldY = 0x10;
         break;
-    case 5:
+    case PAUSE_MENU_STEP_PAGE_FADE_IN:
         if ((s16)(gDisplayRegisters.bldY -= 3) <= 0)
         {
-            gameState->subModeStep = 6;
+            gameState->subModeStep = PAUSE_MENU_STEP_PAGE;
             gDisplayRegisters.bldY = 0;
         }
         switch (gEwramData->pauseMenuPage)
@@ -443,16 +456,16 @@ s32 PauseMenu_Update(struct GameState *gameState)
             break;
         }
         break;
-    case 6:
+    case PAUSE_MENU_STEP_PAGE:
         if (sPauseMenuPageUpdateFuncs[gEwramData->pauseMenuPage](ent))
         {
             if (gEwramData->pauseMenuPage == 4)
-                gameState->subModeStep = 3;
+                gameState->subModeStep = PAUSE_MENU_STEP_SELECT_PAGE;
             else
-                gameState->subModeStep = 1;
+                gameState->subModeStep = PAUSE_MENU_STEP_OPEN;
         }
         break;
-    case 7:
+    case PAUSE_MENU_STEP_CLOSE:
         if ((u16)(gDisplayRegisters.bldY += 3) <= 0xF)
             break;
         PauseMenu_Exit();
@@ -657,6 +670,13 @@ void ButtonConfigMenu_DrawCursor(struct PlayerStatus *menu, struct EwramData_Ent
     }
 }
 
+/* Cursor kinds of BestiaryMenu_DrawCursor (entity->subState). */
+enum {
+    BESTIARY_CURSOR_NONE = 0,
+    BESTIARY_CURSOR_COLUMNS = 1,
+    BESTIARY_CURSOR_LIST = 2,
+};
+
 /**
  * @brief 47E6C | Draw entity as the cursor for mode subState: 1 = two
  * columns 128 px apart by bit 0 of top, row cursor; 2 = as
@@ -666,38 +686,38 @@ void BestiaryMenu_DrawCursor(struct PlayerStatus *menu, struct EwramData_EntityD
 {
     switch (entity->subState)
     {
-        case 1:
-        {
-            u32 t = gEwramData->frameCounter >> 1;
-            s32 jitter;
+    case BESTIARY_CURSOR_COLUMNS:
+    {
+        u32 t = gEwramData->frameCounter >> 1;
+        s32 jitter;
 
-            if (t & 8)
-                jitter = 3 - (t & 7);
-            else
-                jitter = (t & 7) - 3;
-            entity->posX.part16.integer = (entity->ext.menuPage.top & 1) * 128 + 8 + jitter;
-            entity->posY.part16.integer = entity->ext.menuPageList.bytes[1] * 16 + 0x34;
-            Sprite_Draw(entity);
-            break;
-        }
-        case 2:
-        {
-            s32 index = entity->ext.menuPageList.bytes[1] - entity->ext.menuPageList.bytes[2];
-            u32 t = gEwramData->frameCounter >> 1;
-            s32 jitter;
+        if (t & 8)
+            jitter = 3 - (t & 7);
+        else
+            jitter = (t & 7) - 3;
+        entity->posX.part16.integer = (entity->ext.menuPage.top & 1) * 128 + 8 + jitter;
+        entity->posY.part16.integer = entity->ext.menuPageList.bytes[1] * 16 + 0x34;
+        Sprite_Draw(entity);
+        break;
+    }
+    case BESTIARY_CURSOR_LIST:
+    {
+        s32 index = entity->ext.menuPageList.bytes[1] - entity->ext.menuPageList.bytes[2];
+        u32 t = gEwramData->frameCounter >> 1;
+        s32 jitter;
 
-            if (t & 8)
-                jitter = 3 - (t & 7);
-            else
-                jitter = (t & 7) - 3;
-            entity->posX.part16.integer = (index & 1) * 112 + 8 + jitter;
-            entity->posY.part16.integer = (index & 6) * 4 + 0x54;
-            Sprite_Draw(entity);
-            MenuCursor_DrawScrollArrows(entity);
-            break;
-        }
-        case 0:
-            break;
+        if (t & 8)
+            jitter = 3 - (t & 7);
+        else
+            jitter = (t & 7) - 3;
+        entity->posX.part16.integer = (index & 1) * 112 + 8 + jitter;
+        entity->posY.part16.integer = (index & 6) * 4 + 0x54;
+        Sprite_Draw(entity);
+        MenuCursor_DrawScrollArrows(entity);
+        break;
+    }
+    case BESTIARY_CURSOR_NONE:
+        break;
     }
 }
 
@@ -711,15 +731,15 @@ void MenuCursor_LoadGraphics(struct EwramData_EntityData *entity)
 
     switch (gEwramData->gameState.language)
     {
-        case 2:
-            set = sMenuCursorGfxLanguage2;
-            break;
-        case 3:
-            set = sMenuCursorGfxLanguage3;
-            break;
-        default:
-            set = sMenuCursorGfx;
-            break;
+    case 2:
+        set = sMenuCursorGfxLanguage2;
+        break;
+    case 3:
+        set = sMenuCursorGfxLanguage3;
+        break;
+    default:
+        set = sMenuCursorGfx;
+        break;
     }
     entity->ext.menu.gfxSlot = ObjGfx_LoadResource(set, 0);
     ObjPalette_LoadRange(sMenuCursorPalette, 2, 1, 10);
@@ -804,8 +824,7 @@ void Cursor_DrawWithOptionalBob(s32 bob)
 
 /* Soul type selector entity. */
 /* Overlay of the entity fields used by the soul type selector. */
-struct SoulTypeIcons
-{
+struct SoulTypeIcons {
     u8 pad_0[0xA];
     u8 state;          /* 0x0A */
     u8 pad_B[2];
@@ -905,13 +924,13 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
 
         switch (e->sel)
         {
-        case 0:
+        case SOUL_TYPE_RED:
             e->palette = 0xA;
             break;
-        case 1:
+        case SOUL_TYPE_BLUE:
             e->palette = 0xB;
             break;
-        case 2:
+        case SOUL_TYPE_YELLOW:
             e->palette = 0xC;
             break;
         }
@@ -939,15 +958,15 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
         found = 0;
         switch (e->sel)
         {
-        case 0:
+        case SOUL_TYPE_RED:
             if (stats->equippedRedSoul)
                 found = 1;
             break;
-        case 1:
+        case SOUL_TYPE_BLUE:
             if (stats->equippedBlueSoul)
                 found = 1;
             break;
-        case 2:
+        case SOUL_TYPE_YELLOW:
             if (stats->equippedYellowSoul)
                 found = 1;
             break;
@@ -966,13 +985,13 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
 
         switch (e->sel)
         {
-        case 2:
+        case SOUL_TYPE_YELLOW:
             e->palette = 0xA;
             break;
-        case 0:
+        case SOUL_TYPE_RED:
             e->palette = 0xB;
             break;
-        case 1:
+        case SOUL_TYPE_BLUE:
             e->palette = 0xC;
             break;
         }
@@ -997,15 +1016,15 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
         found2 = 0;
         switch (e->sel)
         {
-        case 2:
+        case SOUL_TYPE_YELLOW:
             if (stats->equippedRedSoul)
                 found2 = 1;
             break;
-        case 0:
+        case SOUL_TYPE_RED:
             if (stats->equippedBlueSoul)
                 found2 = 1;
             break;
-        case 1:
+        case SOUL_TYPE_BLUE:
             if (stats->equippedYellowSoul)
                 found2 = 1;
             break;
@@ -1023,13 +1042,13 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
 
         switch (e->sel)
         {
-        case 1:
+        case SOUL_TYPE_BLUE:
             e->palette = 0xA;
             break;
-        case 2:
+        case SOUL_TYPE_YELLOW:
             e->palette = 0xB;
             break;
-        case 0:
+        case SOUL_TYPE_RED:
             e->palette = 0xC;
             break;
         }
@@ -1057,15 +1076,15 @@ void SoulTypeSelector_Update(struct SoulTypeIcons *e)
         found2 = 0;
         switch (e->sel)
         {
-        case 1:
+        case SOUL_TYPE_BLUE:
             if (stats->equippedRedSoul)
                 found2 = 1;
             break;
-        case 2:
+        case SOUL_TYPE_YELLOW:
             if (stats->equippedBlueSoul)
                 found2 = 1;
             break;
-        case 0:
+        case SOUL_TYPE_RED:
             if (stats->equippedYellowSoul)
                 found2 = 1;
             break;

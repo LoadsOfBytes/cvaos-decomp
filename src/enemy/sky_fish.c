@@ -49,7 +49,8 @@ void EnemySkyFishUpdate(struct EwramData_EntityData *entity)
     u8 frame;
     if (entity->state != SKY_FISH_STATE_DEATH)
     {
-        if (Entity_IsNearScreen(entity)) Player_TrackEntity(entity);
+        if (Entity_IsNearScreen(entity))
+            Player_TrackEntity(entity);
     }
     if (Enemy_IsStunned(entity))
     {
@@ -59,13 +60,20 @@ void EnemySkyFishUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case SKY_FISH_STATE_FLY: SkyFish_UpdateFly(entity); break;
-    case SKY_FISH_STATE_DEATH: SkyFish_UpdateDeath(entity); break;
-    case SKY_FISH_STATE_ANIM_ONLY: Anim_Update(entity); return;
+    case SKY_FISH_STATE_FLY:
+        SkyFish_UpdateFly(entity);
+        break;
+    case SKY_FISH_STATE_DEATH:
+        SkyFish_UpdateDeath(entity);
+        break;
+    case SKY_FISH_STATE_ANIM_ONLY:
+        Anim_Update(entity);
+        return;
     }
     frame = entity->animFrame;
     Anim_Update(entity);
-    if (frame != entity->animFrame) Entity_UpdateBoxes(entity);
+    if (frame != entity->animFrame)
+        Entity_UpdateBoxes(entity);
     if (entity->state != SKY_FISH_STATE_DEATH && entity->ext.skyFish.darting == 0)
         Hit_CheckWithPlayer(results, entity);
 }
@@ -128,25 +136,25 @@ void SkyFish_UpdateFly(struct EwramData_EntityData *entity)
         }
         break;
     case SKY_FISH_FLY_FLY:
+    {
+        s32 x = entity->posX.whole + (RandomNumberGenerator() & 0xFFFFF) - 0x80000;
+        s32 y = entity->posY.whole + (RandomNumberGenerator() & 0xFFFFF) - 0x80000;
+        EntityMove(entity);
+        SkyFish_SpawnTrail(entity, x, y, entity->spriteLayer + 1, 1);
+        if (gEwramData->gameState.timeStopTimer != 0)
         {
-            s32 x = entity->posX.whole + (RandomNumberGenerator() & 0xFFFFF) - 0x80000;
-            s32 y = entity->posY.whole + (RandomNumberGenerator() & 0xFFFFF) - 0x80000;
-            EntityMove(entity);
-            SkyFish_SpawnTrail(entity, x, y, entity->spriteLayer + 1, 1);
-            if (gEwramData->gameState.timeStopTimer != 0)
-            {
-                entity->subState++;
-                entity->ext.skyFish.darting = 0;
-                Anim_StartIndexed(entity, 0, 0, 1);
-                if (entity->flipX)
-                    entity->velX.whole = Q16(1);
-                else
-                    entity->velX.whole = -Q16(1);
-            }
-            else if (EntityIsOutsideScreen(entity, 6))
-                entity->deleteRequested = 1;
+            entity->subState++;
+            entity->ext.skyFish.darting = 0;
+            Anim_StartIndexed(entity, 0, 0, 1);
+            if (entity->flipX)
+                entity->velX.whole = Q16(1);
+            else
+                entity->velX.whole = -Q16(1);
         }
-        break;
+        else if (EntityIsOutsideScreen(entity, 6))
+            entity->deleteRequested = 1;
+    }
+    break;
     case SKY_FISH_FLY_STOPPED_TIME:
         EntityMove(entity);
         if (gEwramData->gameState.timeStopTimer == 0)

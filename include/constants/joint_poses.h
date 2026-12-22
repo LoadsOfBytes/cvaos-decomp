@@ -42,7 +42,7 @@ enum GolemPose {
     GOLEM_POSE_JAB_LEFT_PUNCH = 30,
     GOLEM_POSE_JAB_LEFT_SWING = 31,
     GOLEM_POSE_JAB_LEFT_END = 32,
-    GOLEM_POSE_COUNT
+    GOLEM_POSE_COUNT,
 };
 
 enum GreatArmorPose {
@@ -82,7 +82,7 @@ enum GreatArmorPose {
     GREAT_ARMOR_POSE_TURN_LAND_RIGHT = 33,
     GREAT_ARMOR_POSE_TURN_HOP_TO_RIGHT = 34,
     GREAT_ARMOR_POSE_TURN_LAND_LEFT = 35,
-    GREAT_ARMOR_POSE_COUNT
+    GREAT_ARMOR_POSE_COUNT,
 };
 
 /* All Devil poses share one set of part offsets; they differ in the rest angles. */
@@ -92,7 +92,7 @@ enum DevilPose {
     DEVIL_POSE_WINGS_UP = 2,
     DEVIL_POSE_RELEASE = 3,
     DEVIL_POSE_BREATH_WIND_UP = 4,
-    DEVIL_POSE_COUNT
+    DEVIL_POSE_COUNT,
 };
 
 enum CreakingSkullPose {
@@ -125,7 +125,7 @@ enum CreakingSkullPose {
     CREAKING_SKULL_POSE_SPIT_B_READY = 26,
     CREAKING_SKULL_POSE_SPIT_B_OPEN = 27,
     CREAKING_SKULL_POSE_SPIT_B_BREATH = 28,
-    CREAKING_SKULL_POSE_COUNT
+    CREAKING_SKULL_POSE_COUNT,
 };
 
 /* All Stolas poses share one set of part offsets; they differ in the rest angles. */
@@ -138,7 +138,7 @@ enum StolasPose {
     STOLAS_POSE_STEP_B = 5,
     STOLAS_POSE_STEP_B_SETTLE = 6,
     STOLAS_POSE_LUNGE = 7,
-    STOLAS_POSE_COUNT
+    STOLAS_POSE_COUNT,
 };
 
 /*
@@ -176,7 +176,7 @@ enum BigGolemPose {
     BIG_GOLEM_POSE_THROW_B_LIFT = 27,
     BIG_GOLEM_POSE_THROW_B_PREPARE = 28,
     BIG_GOLEM_POSE_THROW_B_SWING = 29,
-    BIG_GOLEM_POSE_COUNT
+    BIG_GOLEM_POSE_COUNT,
 };
 
 #endif /* GUARD_CONSTANTS_JOINT_POSES_H */

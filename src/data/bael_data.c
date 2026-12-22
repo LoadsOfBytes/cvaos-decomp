@@ -31,4 +31,3 @@ const s16 sBaelPositions[8][2] = {
         0xF, -0xF,
     },
 };
-

@@ -97,8 +97,10 @@ void SkullMillioneFamily_DamagePlayerOnContact(struct EwramData_EntityData *enti
     struct PlayerContactDamage effect;
     u32 value;
     s32 sum;
-    if (entity->state == SKULL_MILLIONE_FAMILY_STATE_ATTACK) effect.attributes = attack->effectType;
-    else effect.attributes = 0;
+    if (entity->state == SKULL_MILLIONE_FAMILY_STATE_ATTACK)
+        effect.attributes = attack->effectType;
+    else
+        effect.attributes = 0;
     effect.unused = 0;
     if (entity->ext.skullMillione.variant != 2)
         effect.attack = entity->attack;
@@ -131,17 +133,20 @@ void SkullMillioneFamilyPart_Update(struct EwramData_EntityData *entity)
     s32 value;
     if (entity->state <= SKULL_MILLIONE_FAMILY_PART_STATE_SPIN)
     {
-        if (parent->state == SKULL_MILLIONE_FAMILY_STATE_DEATH) entity->state = SKULL_MILLIONE_FAMILY_PART_STATE_DETACH;
+        if (parent->state == SKULL_MILLIONE_FAMILY_STATE_DEATH)
+            entity->state = SKULL_MILLIONE_FAMILY_PART_STATE_DETACH;
         else if (gEwramData->gameState.timeStopTimer != 0)
         {
             const struct EntityTemplate *entry = &sEnemyData[parent->enemyId];
-            if (!(entry->flags_1C & 0x400)) return;
+            if (!(entry->flags_1C & 0x400))
+                return;
         }
     }
     switch (entity->state)
     {
     case SKULL_MILLIONE_FAMILY_PART_STATE_HIDDEN:
-        if (parent->animScriptIndex != 3) break;
+        if (parent->animScriptIndex != 3)
+            break;
         entity->ext.skullMillionePart.angle = 0;
         entity->hidden = 0;
         entity->state = SKULL_MILLIONE_FAMILY_PART_STATE_SPIN;
@@ -170,7 +175,8 @@ void SkullMillioneFamilyPart_Update(struct EwramData_EntityData *entity)
         entity->hidden = 0;
         entity->flipX = parent->flipX;
         offset = -12;
-        if (entity->flipX) offset = 12;
+        if (entity->flipX)
+            offset = 12;
         entity->posX.part16.integer = Pos_AddOffset(&parent->posX.part16.integer, offset);
         entity->posY.part16.integer = parent->posY.part16.integer - 6;
         entity->velY.whole = (RandomSigned(0x10) << 12) - 0x38000;
@@ -182,11 +188,13 @@ void SkullMillioneFamilyPart_Update(struct EwramData_EntityData *entity)
         /* fall through */
     case SKULL_MILLIONE_FAMILY_PART_STATE_FALL:
         rotation = 0xB00;
-        if (entity->flipX) rotation = (u16)-rotation;
+        if (entity->flipX)
+            rotation = (u16)-rotation;
         value = (s16)rotation + (u16)entity->ext.skullMillionePart.angle;
         entity->ext.skullMillionePart.angle = value;
         EntityAccelerateAndMove(entity, 0x80000);
-        if (!EntityIsOutsideScreen(entity, 4)) break;
+        if (!EntityIsOutsideScreen(entity, 4))
+            break;
         /* fall through */
     case SKULL_MILLIONE_FAMILY_PART_STATE_DELETE:
         ObjAffine_Free(entity->affineIndex);
@@ -208,7 +216,8 @@ s32 SkullMillioneFamily_CreatePart(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *child = Entity_CreateObject(SkullMillioneFamilyPart_Update);
     const struct SkullMillioneFamilyVariant *info = &sSkullMillioneFamilyVariants[entity->ext.skullMillione.variant];
     u16 slot;
-    if (child == NULL || !Entity_LoadGraphics(child, sSkullMillioneFamilyGfx, sSkullMillioneFamilyPalette, info->palette, info->sprites)) return 0;
+    if (child == NULL || !Entity_LoadGraphics(child, sSkullMillioneFamilyGfx, sSkullMillioneFamilyPalette, info->palette, info->sprites))
+        return 0;
     slot = ObjAffine_Alloc(1);
     if ((s16)slot < 0)
     {
@@ -243,7 +252,8 @@ void SkullMillioneFamily_UpdateWait(struct EwramData_EntityData *entity)
         entity->ext.skullMillione.bobFrame++;
         entity->velY.whole = Sin((0x5B0 * entity->ext.skullMillione.bobFrame) & 0xFFFF) / 2;
         entity->posY.whole += entity->velY.whole;
-        if (entity->timer != 0) entity->timer--;
+        if (entity->timer != 0)
+            entity->timer--;
         else
         {
             entity->posY.part16.integer += 0x28;
@@ -279,12 +289,16 @@ void SkullMillioneFamily_UpdateApproach(struct EwramData_EntityData *entity)
         entity->subState = SKULL_MILLIONE_FAMILY_APPROACH_FLY;
         /* fall through */
     case SKULL_MILLIONE_FAMILY_APPROACH_FLY:
-        if (entity->animTimer == 0) Entity_FaceTarget(entity);
-        if (entity->ext.skullMillione.speed < info->approachSpeed) entity->ext.skullMillione.speed += 0x2000;
+        if (entity->animTimer == 0)
+            Entity_FaceTarget(entity);
+        if (entity->ext.skullMillione.speed < info->approachSpeed)
+            entity->ext.skullMillione.speed += 0x2000;
         x = ((s16)BACKGROUND->xPos.part16.integer + (s16)Target_GetPixelX(entity)) << 16;
         y = ((s16)BACKGROUND->yPos.part16.integer + (s16)Target_GetPixelY(entity) - 0x50) << 16;
-        if (Target_GetX(entity) > entity->posX.whole) x -= entity->ext.skullMillione.speed;
-        else x += entity->ext.skullMillione.speed;
+        if (Target_GetX(entity) > entity->posX.whole)
+            x -= entity->ext.skullMillione.speed;
+        else
+            x += entity->ext.skullMillione.speed;
         x += Target_GetVelocityX() * info->swayMultiplier;
         arrived = Entity_AimVelocityAtPoint(entity, x, y, entity->ext.skullMillione.speed);
         EntityMove(entity);
@@ -332,14 +346,16 @@ void SkullMillioneFamily_UpdateAttack(struct EwramData_EntityData *entity)
             entity->velX.whole += entity->accelX.whole;
         }
         entity->velY.whole += entity->accelY.whole;
-        if (entity->velY.whole > 0) entity->velY.whole = 0;
+        if (entity->velY.whole > 0)
+            entity->velY.whole = 0;
         if (entity->animStep == 4)
         {
             entity->subState = SKULL_MILLIONE_FAMILY_ATTACK_DIVE;
             entity->velY.whole = info->diveSpeed;
             entity->accelY.whole = -Q16(0.125);
             PlaySong(SE_DASH);
-            if (entity->ext.skullMillione.variant == 1) PlaySong(0x1BA);
+            if (entity->ext.skullMillione.variant == 1)
+                PlaySong(0x1BA);
         }
         break;
     case SKULL_MILLIONE_FAMILY_ATTACK_DIVE:
@@ -363,20 +379,26 @@ void SkullMillioneFamily_UpdateAttack(struct EwramData_EntityData *entity)
         }
         break;
     case SKULL_MILLIONE_FAMILY_ATTACK_TRACK:
-        if (entity->animStep == 0 && entity->animTimer == 0) Entity_FaceTarget(entity);
-        if (Target_GetX(entity) > entity->posX.whole) entity->accelX.whole = 0x3000;
-        else entity->accelX.whole = -0x3000;
+        if (entity->animStep == 0 && entity->animTimer == 0)
+            Entity_FaceTarget(entity);
+        if (Target_GetX(entity) > entity->posX.whole)
+            entity->accelX.whole = 0x3000;
+        else
+            entity->accelX.whole = -0x3000;
         if (Target_GetY(entity) - 0x680000 > entity->posY.whole)
             entity->accelY.whole = 0x1800;
         else
         {
-            if (entity->velY.whole > -0x1000) entity->velY.whole = -0x1000;
+            if (entity->velY.whole > -0x1000)
+                entity->velY.whole = -0x1000;
             entity->accelY.whole = -0x3000;
         }
         EntityAccelerateAndMoveX(entity, 0x28000);
         EntityAccelerateAndMoveY(entity, 0x8000);
-        if (entity->timer != 0) entity->timer--;
-        else entity->subState = SKULL_MILLIONE_FAMILY_ATTACK_WIND_UP;
+        if (entity->timer != 0)
+            entity->timer--;
+        else
+            entity->subState = SKULL_MILLIONE_FAMILY_ATTACK_WIND_UP;
         break;
     }
 }
@@ -408,7 +430,8 @@ s32 SkullMillioneFamily_UpdateDeath(struct EwramData_EntityData *entity)
                 particle->spriteLayer = 4;
             }
         }
-        if (entity->timer != 0) entity->timer--;
+        if (entity->timer != 0)
+            entity->timer--;
         else
         {
             entity->velY.whole = -Q16(0.5);
@@ -422,7 +445,8 @@ s32 SkullMillioneFamily_UpdateDeath(struct EwramData_EntityData *entity)
         Enemy_UpdateFragmentDeath(entity);
         break;
     }
-    if (!Entity_IsInActiveArea(entity)) return 1;
+    if (!Entity_IsInActiveArea(entity))
+        return 1;
     return 0;
 }
 
@@ -434,7 +458,8 @@ s32 SkullMillioneFamily_UpdateDeath(struct EwramData_EntityData *entity)
 s32 SkullMillioneFamily_Init(struct EwramData_EntityData *entity, u8 variant)
 {
     const struct SkullMillioneFamilyVariant *info = &sSkullMillioneFamilyVariants[variant];
-    if (!Entity_LoadGraphics(entity, sSkullMillioneFamilyGfx, sSkullMillioneFamilyPalette, info->palette, info->sprites)) return 1;
+    if (!Entity_LoadGraphics(entity, sSkullMillioneFamilyGfx, sSkullMillioneFamilyPalette, info->palette, info->sprites))
+        return 1;
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 4;
     Anim_StartIndexed(entity, 0, 0, 1);
@@ -451,7 +476,8 @@ s32 SkullMillioneFamily_Init(struct EwramData_EntityData *entity, u8 variant)
         Entity_UpdateBoxes(entity);
         entity->scrollWithBg = 1;
         entity->state = SKULL_MILLIONE_FAMILY_STATE_WAIT;
-        if ((info->behaviorFlags & 1) && !SkullMillioneFamily_CreatePart(entity)) return 1;
+        if ((info->behaviorFlags & 1) && !SkullMillioneFamily_CreatePart(entity))
+            return 1;
     }
     return 0;
 }
@@ -465,19 +491,31 @@ void SkullMillioneFamily_Update(struct EwramData_EntityData *entity)
     struct HitResult result;
     u32 outside = EntityIsOutsideScreen(entity, 4);
     outside = (entity->hidden = outside);
-    if (!outside) Player_TrackEntity(entity);
+    if (!outside)
+        Player_TrackEntity(entity);
     if (Enemy_IsStunned(entity))
     {
-        if (entity->state != SKULL_MILLIONE_FAMILY_STATE_DEATH) Hit_CheckWithPlayer(&result, entity);
+        if (entity->state != SKULL_MILLIONE_FAMILY_STATE_DEATH)
+            Hit_CheckWithPlayer(&result, entity);
         return;
     }
     switch (entity->state)
     {
-    case SKULL_MILLIONE_FAMILY_STATE_WAIT: SkullMillioneFamily_UpdateWait(entity); break;
-    case SKULL_MILLIONE_FAMILY_STATE_APPROACH: SkullMillioneFamily_UpdateApproach(entity); break;
-    case SKULL_MILLIONE_FAMILY_STATE_ATTACK: SkullMillioneFamily_UpdateAttack(entity); break;
+    case SKULL_MILLIONE_FAMILY_STATE_WAIT:
+        SkullMillioneFamily_UpdateWait(entity);
+        break;
+    case SKULL_MILLIONE_FAMILY_STATE_APPROACH:
+        SkullMillioneFamily_UpdateApproach(entity);
+        break;
+    case SKULL_MILLIONE_FAMILY_STATE_ATTACK:
+        SkullMillioneFamily_UpdateAttack(entity);
+        break;
     case SKULL_MILLIONE_FAMILY_STATE_DEATH:
-        if (SkullMillioneFamily_UpdateDeath(entity)) { EntityDelete(entity); return; }
+        if (SkullMillioneFamily_UpdateDeath(entity))
+        {
+            EntityDelete(entity);
+            return;
+        }
         break;
     case SKULL_MILLIONE_FAMILY_STATE_ANIM_ONLY:
         Anim_Update(entity);

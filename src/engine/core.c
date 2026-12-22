@@ -186,7 +186,7 @@ u32 RandomNumberGenerator2(void)
  * @param updateFunc Pointer to entity update function
  * @return struct EwramData_EntityData* Pointer to new entity
  */
-struct EwramData_EntityData* EntityCreate(EntityFunc updateFunc)
+struct EwramData_EntityData *EntityCreate(EntityFunc updateFunc)
 {
     struct EwramData_EntityData *newEntity;
     s32 slot;
@@ -196,7 +196,7 @@ struct EwramData_EntityData* EntityCreate(EntityFunc updateFunc)
     slot = 0;
     entity = gEwramData->entityData;
 
-    for (; slot < 0xD0; slot++, entity++) 
+    for (; slot < 0xD0; slot++, entity++)
     {
         if (entity->updateFunc != NULL)
         {
@@ -265,7 +265,7 @@ void Entity_UpdateAll(void)
 
 static inline u8 EntityGetSlot_Inline(struct EwramData_EntityData *entity)
 {
-    return ((u8*)entity - (u8*)&gEwramData->entityData[0]) / sizeof(struct EwramData_EntityData);
+    return ((u8 *)entity - (u8 *)&gEwramData->entityData[0]) / sizeof(struct EwramData_EntityData);
 }
 
 /**
@@ -383,9 +383,9 @@ struct EwramData_EntityData *EntityCreateInRange(s32 minSlot, s32 maxSlot, Entit
     slot = minSlot;
     entity = &gEwramData->entityData[slot];
 
-    for (; slot <= maxSlot; slot++, entity++) 
+    for (; slot <= maxSlot; slot++, entity++)
     {
-        if (entity->updateFunc != NULL) 
+        if (entity->updateFunc != NULL)
         {
             continue;
         }
@@ -419,7 +419,7 @@ void EntityDelete(struct EwramData_EntityData *entity)
 /**
  * @brief E50 | Free all 224 entities including their sprites and hit blocks
  */
-void EntityFreeAll(void) 
+void EntityFreeAll(void)
 {
     struct EwramData_EntityData *entity;
     s32 slot;
@@ -448,7 +448,7 @@ s32 EntityDeleteGroup(u8 group)
     struct EwramData_EntityData *entity;
 
     count = 0;
-    if (group != 0) 
+    if (group != 0)
     {
         for (slot = 0xE0 - 1; slot >= 0x0; slot--)
         {
@@ -484,7 +484,7 @@ void EntityUpdateNothing(struct EwramData_EntityData *entity)
 u8 EntityGetSlot(struct EwramData_EntityData *entity)
 {
     /* Same code as EntityGetSlot_Inline. */
-    return ((u8*)entity - (u8*)&gEwramData->entityData[0]) / sizeof(struct EwramData_EntityData);
+    return ((u8 *)entity - (u8 *)&gEwramData->entityData[0]) / sizeof(struct EwramData_EntityData);
 }
 
 /**
@@ -504,7 +504,7 @@ void Entity_ScrollWithBg(s32 bg)
 
     entity = gEwramData->entityData;
     slot = 0;
-    for(; slot < 0xD0; slot++, entity++)
+    for (; slot < 0xD0; slot++, entity++)
     {
         if (entity->scrollWithBg)
         {

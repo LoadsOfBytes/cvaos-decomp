@@ -16,4 +16,3 @@ const struct TimedFragment sEventSceneEndingTimedFragments[9] = {
     { .frame = 7, .x = -0x18, .y = -0x2C, .delay = 50 },
     { .frame = 8, .x = 0x18, .y = -0xE, .delay = 40 },
 };
-

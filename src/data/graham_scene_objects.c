@@ -15,4 +15,3 @@ const struct RoomEntityRecord sGrahamSceneObjects[] = {
     { .spawnParam0 = 0x11 },
     { .spawnParam0 = 0x12 },
 };
-

@@ -8,4 +8,3 @@
 const u8 sEventSceneEndingPieceEmitterFrames[] = {
     2, 4, 5, 6,
 };
-

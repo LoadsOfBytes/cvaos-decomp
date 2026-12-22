@@ -11,26 +11,57 @@ struct PrologueBattleSpot {
     s32 flags;
 };
 
-struct FragmentFrames { u32 frame[3]; };
+struct FragmentFrames {
+    u32 frame[3];
+};
 
-struct BurstFrames {u32 frame[3];};
+struct BurstFrames {
+    u32 frame[3];
+};
 
-struct BurstAnimations {u32 frame[5];};
+struct BurstAnimations {
+    u32 frame[5];
+};
 
-struct BurstPosition {s16 x,y;u8 delay;u8 pad[3];};
+struct BurstPosition {
+    s16 x, y;
+    u8 delay;
+    u8 pad[3];
+};
 
-struct EffectStep { u16 x,y; u8 delay; u8 padding[3]; };
+struct EffectStep {
+    u16 x, y;
+    u8 delay;
+    u8 padding[3];
+};
 
-struct EffectSequence { struct EffectStep steps[5]; };
+struct EffectSequence {
+    struct EffectStep steps[5];
+};
 
-struct TalkTable { u8 entry[7][8]; };
+struct TalkTable {
+    u8 entry[7][8];
+};
 
 /* One point of the ending's orbit ring (EventSceneEnding_SpawnOrbitRing). */
-struct EndingOrbitPoint { u16 angle; u8 radiusX, radiusY; u16 scale; u16 padding; };
+struct EndingOrbitPoint {
+    u16 angle;
+    u8 radiusX, radiusY;
+    u16 scale;
+    u16 padding;
+};
 
-struct TimedFragment {u32 frame;s16 x,y;u8 delay;u8 pad[3];};
+struct TimedFragment {
+    u32 frame;
+    s16 x, y;
+    u8 delay;
+    u8 pad[3];
+};
 
-struct PaletteTransition { void *data; u16 count,duration; };
+struct PaletteTransition {
+    void *data;
+    u16 count, duration;
+};
 
 /* Debris piece of EventSceneJuliusKeepsPromise_SpawnBlockDebris (8-byte records, 12 pieces). */
 struct EventSceneJuliusKeepsPromiseDebrisDefinition {

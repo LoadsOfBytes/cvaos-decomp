@@ -146,12 +146,12 @@ void EnemyFleamanUpdate(struct EwramData_EntityData *entity)
     {
         switch (entity->subState)
         {
-            case 0:
-                Anim_StartIndexed(entity, 0, 0, 1);
-                entity->subState++;
-            case 1:
-                Anim_Update(entity);
-                break;
+        case STEP_START:
+            Anim_StartIndexed(entity, 0, 0, 1);
+            entity->subState++;
+        case STEP_RUN:
+            Anim_Update(entity);
+            break;
         }
         return;
     }
@@ -169,12 +169,12 @@ void EnemyFleamanUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-        case FLEAMAN_STATE_MOVEMENT:
-            Fleaman_UpdateMovement(entity);
-            break;
-        case FLEAMAN_STATE_DEATH:
-            Fleaman_UpdateDeath(entity);
-            break;
+    case FLEAMAN_STATE_MOVEMENT:
+        Fleaman_UpdateMovement(entity);
+        break;
+    case FLEAMAN_STATE_DEATH:
+        Fleaman_UpdateDeath(entity);
+        break;
     }
     Entity_AnimateWithBoxes(entity);
     if (entity->state != FLEAMAN_STATE_DEATH)
@@ -374,29 +374,29 @@ void Fleaman_UpdateDeath(struct EwramData_EntityData *entity)
 {
     switch (entity->subState)
     {
-        case FLEAMAN_DEATH_START:
-            PlaySong(0x72);
-            Enemy_DropRewards(entity);
-            Anim_StartIndexed(entity, 2, 0, 1);
-            entity->ext.fleaman.anim = 2;
-            entity->palette = entity->basePalette;
-            entity->timer = 0x32;
-            entity->state = FLEAMAN_STATE_DEATH;
-            entity->velX.whole = 0;
-            entity->accelX.whole = 0;
-            entity->velY.whole = 0;
-            entity->accelY.whole = Q16(0.125);
-            entity->subState = 1;
-        case FLEAMAN_DEATH_NOTIFY_SPAWNER:
-            if (entity->ext.altairDrop.count)
-            {
-                struct EwramData_EntityData *spawner = &gEwramData->entityData[entity->ext.altairDrop.spawnerIndex];
+    case FLEAMAN_DEATH_START:
+        PlaySong(0x72);
+        Enemy_DropRewards(entity);
+        Anim_StartIndexed(entity, 2, 0, 1);
+        entity->ext.fleaman.anim = 2;
+        entity->palette = entity->basePalette;
+        entity->timer = 0x32;
+        entity->state = FLEAMAN_STATE_DEATH;
+        entity->velX.whole = 0;
+        entity->accelX.whole = 0;
+        entity->velY.whole = 0;
+        entity->accelY.whole = Q16(0.125);
+        entity->subState = FLEAMAN_DEATH_NOTIFY_SPAWNER;
+    case FLEAMAN_DEATH_NOTIFY_SPAWNER:
+        if (entity->ext.altairDrop.count)
+        {
+            struct EwramData_EntityData *spawner = &gEwramData->entityData[entity->ext.altairDrop.spawnerIndex];
 
-                spawner->ext.altairDrop.count--;
-            }
-            entity->subState = FLEAMAN_DEATH_WAIT;
-        case FLEAMAN_DEATH_WAIT:
-            break;
+            spawner->ext.altairDrop.count--;
+        }
+        entity->subState = FLEAMAN_DEATH_WAIT;
+    case FLEAMAN_DEATH_WAIT:
+        break;
     }
     Enemy_UpdateFragmentDeathWithSpread(entity, 0xF, 0x80000, 0x60000);
 }

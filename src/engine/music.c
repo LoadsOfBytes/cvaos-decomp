@@ -224,7 +224,7 @@ s32 Music_PlayAreaQuiet(void)
     s32 alreadyPlaying;
 
     bg = &gEwramData->bgInfo[1];
-    area = GetAreaFromMapPosition((u8) bg->xPos.part8.integer1, (u8) bg->yPos.part8.integer1);
+    area = GetAreaFromMapPosition((u8)bg->xPos.part8.integer1, (u8)bg->yPos.part8.integer1);
 
     if ((gEwramData->playerStatus.currentCharacter == 0) || !(gEwramData->gameState.systemFlags & 2))
     {
@@ -294,11 +294,11 @@ s32 Sound_PlayTracked(s32 song)
     u16 *tracked;
     s32 found;
     s32 i;
-    
+
     tracked = &gEwramData->trackedSoundIds[0];
     found = 0;
     i = 3;
-    for (; i >= 0; )
+    for (; i >= 0;)
     {
         if (tracked[i] == song)
         {
@@ -333,7 +333,7 @@ s32 Sound_PlayTrackedIfAbsent(s32 song)
     found = 0;
     i = 3;
 
-    for (; i >= 0; )
+    for (; i >= 0;)
     {
         if (tracked[i] == song)
         {
@@ -349,7 +349,7 @@ s32 Sound_PlayTrackedIfAbsent(s32 song)
         tracked2 = &gEwramData->trackedSoundIds[0];
         found = 0;
         i = 3;
-        for (; i >= 0; )
+        for (; i >= 0;)
         {
             if (tracked2[i] == song)
             {
@@ -415,7 +415,7 @@ void Sound_ResumeAndReplayTracked(void)
         {
             PlaySong(tracked[i]);
         }
-    } 
+    }
 }
 
 /**
@@ -438,7 +438,7 @@ void Sound_PauseAndStopTracked(void)
         {
             PlaySong(tracked[i] | STOP_SONG);
         }
-    } 
+    }
 }
 
 /**
@@ -492,6 +492,15 @@ void Music_SubmitCommandOnce(s32 song)
     }
 }
 
+/* Steps of GameModeGameOverUpdate. */
+enum {
+    MUSIC_GAME_OVER_STAGE_INIT = 0,
+    MUSIC_GAME_OVER_STAGE_FADE_IN = 1,
+    MUSIC_GAME_OVER_STAGE_BLEND_TEXT = 2,
+    MUSIC_GAME_OVER_STAGE_WAIT_KEY = 3,
+    MUSIC_GAME_OVER_STAGE_FADE_OUT = 4,
+};
+
 /**
  * @brief 13FA0 | Handle game over game mode
  * 
@@ -508,121 +517,121 @@ s32 GameModeGameOverUpdate(void)
 
     switch (gEwramData->gameModeUpdateStage)
     {
-        case 0:
-            DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
-            gIwramData.dispCnt = DCNT_OBJ | DCNT_BG1;
-            gDisplayRegisters.bgCnt[1] = CREATE_BGCNT(0, 29, BGCNT_HIGH_MID_PRIORITY, BGCNT_SIZE_256x256) | BGCNT_256_COLOR;
-            Gfx_CopyResource((u8 *)sGameOverGfx, VRAM_BASE, 0);
-            Gfx_CopyResource((u8 *)sGameOverGfx2, VRAM_BASE + 0x4000, 0);
-            BgPalette_Load((u8 *)sGameOverBgPalette);
-            BgMap_Setup(1, (struct BgMapMetadata *)sGameOverBgMap, 0, 0);
-            BgPalette_StartColorFade(0, 0, 0, 0, 0x10000, 0x20);
-            gDisplayRegisters.bldCnt = BLDCNT_BG1_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_OBJ_FIRST_TARGET_PIXEL;
-            gDisplayRegisters.bldAlpha = C_16_2_8(BLDALPHA_MAX_VALUE, 0);
-            gEwramData->gameModeTimer = 0x20;
+    case MUSIC_GAME_OVER_STAGE_INIT:
+        DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
+        gIwramData.dispCnt = DCNT_OBJ | DCNT_BG1;
+        gDisplayRegisters.bgCnt[1] = CREATE_BGCNT(0, 29, BGCNT_HIGH_MID_PRIORITY, BGCNT_SIZE_256x256) | BGCNT_256_COLOR;
+        Gfx_CopyResource((u8 *)sGameOverGfx, VRAM_BASE, 0);
+        Gfx_CopyResource((u8 *)sGameOverGfx2, VRAM_BASE + 0x4000, 0);
+        BgPalette_Load((u8 *)sGameOverBgPalette);
+        BgMap_Setup(1, (struct BgMapMetadata *)sGameOverBgMap, 0, 0);
+        BgPalette_StartColorFade(0, 0, 0, 0, 0x10000, 0x20);
+        gDisplayRegisters.bldCnt = BLDCNT_BG1_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_OBJ_FIRST_TARGET_PIXEL;
+        gDisplayRegisters.bldAlpha = C_16_2_8(BLDALPHA_MAX_VALUE, 0);
+        gEwramData->gameModeTimer = 0x20;
+        gEwramData->gameModeUpdateStage += 1;
+        gEwramData->gameModeSubStage = 0;
+        PlaySong(MUS_GAME_OVER);
+        break;
+
+    case MUSIC_GAME_OVER_STAGE_FADE_IN:
+        if (BgPalette_GetPendingFades() == 0)
+        {
+            BgPalette_StopColorFade();
             gEwramData->gameModeUpdateStage += 1;
             gEwramData->gameModeSubStage = 0;
-            PlaySong(MUS_GAME_OVER);
-            break;
+            gEwramData->gameModeSubStage = 0x80;
+        }
+        break;
 
-        case 1:
-            if (BgPalette_GetPendingFades() == 0)
+    case MUSIC_GAME_OVER_STAGE_BLEND_TEXT:
+        if (gEwramData->gameModeSubStage == 0)
+        {
+            if (gEwramData->gameModeTimer != 0)
             {
-                BgPalette_StopColorFade();
-                gEwramData->gameModeUpdateStage += 1;
-                gEwramData->gameModeSubStage = 0;
-                gEwramData->gameModeSubStage = 0x80;
-            }
-            break;
-
-        case 2:
-            if (gEwramData->gameModeSubStage == 0)
-            {
-                if (gEwramData->gameModeTimer != 0)
-                {
-                    gEwramData->gameModeTimer -= 1;
-                    gDisplayRegisters.bldAlpha = C_16_2_8(gEwramData->gameModeTimer >> 1, BLDALPHA_MAX_VALUE - (gEwramData->gameModeTimer >> 1));
-                }
-                else
-                {
-                    gEwramData->gameModeUpdateStage += 1;
-                    gEwramData->gameModeSubStage = 0;
-                }
+                gEwramData->gameModeTimer -= 1;
+                gDisplayRegisters.bldAlpha = C_16_2_8(gEwramData->gameModeTimer >> 1, BLDALPHA_MAX_VALUE - (gEwramData->gameModeTimer >> 1));
             }
             else
             {
-                if (gEwramData->gameModeSubStage == 1)
-                {
-                    EntityDelete(textEntity);
-
-                    switch (gEwramData->gameState.language)
-                    {
-                        case 2:
-                            gfx = ObjGfx_LoadResource((u8 *)sGameOverGfx5, 0);
-                            ObjPalette_LoadRange((u8 *)sGameOverPalette, 0, 1, 8);
-                            Sprite_Attach(textEntity, (u8 *)sGameOverSpriteSheet3, gfx, 8);
-                            break;
-                        case 3:
-                            gfx = ObjGfx_LoadResource((u8 *)sGameOverGfx4, 0);
-                            ObjPalette_LoadRange((u8 *)sGameOverPalette, 0, 1, 8);
-                            Sprite_Attach(textEntity, (u8 *)sGameOverSpriteSheet2, gfx, 8);
-                            break;
-                        default:
-                            gfx = ObjGfx_LoadResource((u8 *)sGameOverGfx3, 0);
-                            ObjPalette_LoadRange((u8 *)sGameOverPalette, 0, 1, 8);
-                            Sprite_Attach(textEntity, (u8 *)sGameOverSpriteSheet, gfx, 8);
-                            break;
-                    }
-
-                    textEntity->drawFunc = GameOverText_Draw;
-                    textEntity->updateFunc = EntityUpdateNothing;
-                }
-                gEwramData->gameModeSubStage -= 1;
-            }
-            break;
-
-        case 3:
-            if (gEwramData->inputData.newInput != 0)
-            {
-                BgPalette_StartColorFade(0x1F, 0x1F, 0x1F, 0x10000, 0, 0x20);
-                ObjPalette_StartColorFade(0x1F, 0x1F, 0x1F, 0x10000, 0, 0x20);
                 gEwramData->gameModeUpdateStage += 1;
                 gEwramData->gameModeSubStage = 0;
-                PlaySong(SONG_MUTE);
             }
-            break;
-
-        case 4:
-            if (BgPalette_GetPendingFades() == 0)
+        }
+        else
+        {
+            if (gEwramData->gameModeSubStage == 1)
             {
-                BgPalette_StopColorFade();
-                ObjPalette_StopColorFade();
-                gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_INCREASE_EFFECT;
-                gDisplayRegisters.bldY = BLDY_MAX_VALUE;
+                EntityDelete(textEntity);
 
                 switch (gEwramData->gameState.language)
                 {
-                    case 2:
-                        ObjGfx_Unload(ObjGfx_Find((u8 *)sGameOverGfx5));
-                        break;
-                    case 3:
-                        ObjGfx_Unload(ObjGfx_Find((u8 *)sGameOverGfx4));
-                        break;
-                    default:
-                        ObjGfx_Unload(ObjGfx_Find((u8 *)sGameOverGfx3));
-                        break;
+                case 2:
+                    gfx = ObjGfx_LoadResource((u8 *)sGameOverGfx5, 0);
+                    ObjPalette_LoadRange((u8 *)sGameOverPalette, 0, 1, 8);
+                    Sprite_Attach(textEntity, (u8 *)sGameOverSpriteSheet3, gfx, 8);
+                    break;
+                case 3:
+                    gfx = ObjGfx_LoadResource((u8 *)sGameOverGfx4, 0);
+                    ObjPalette_LoadRange((u8 *)sGameOverPalette, 0, 1, 8);
+                    Sprite_Attach(textEntity, (u8 *)sGameOverSpriteSheet2, gfx, 8);
+                    break;
+                default:
+                    gfx = ObjGfx_LoadResource((u8 *)sGameOverGfx3, 0);
+                    ObjPalette_LoadRange((u8 *)sGameOverPalette, 0, 1, 8);
+                    Sprite_Attach(textEntity, (u8 *)sGameOverSpriteSheet, gfx, 8);
+                    break;
                 }
 
-                textEntity->deleteRequested = 1;
-                gDisplayRegisters.bldCnt = 0;
-                gDisplayRegisters.bldAlpha = 0;
-                gDisplayRegisters.bldY = 0;
-                gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 0;
-                gIwramData.dispCnt = DCNT_BLANK;
-                gameMode = GAME_MODE_KONAMI_LOGO;
-                DMA_FILL_32(3, 0, VRAM_BASE, 0x18000);
+                textEntity->drawFunc = GameOverText_Draw;
+                textEntity->updateFunc = EntityUpdateNothing;
             }
-            break;
+            gEwramData->gameModeSubStage -= 1;
+        }
+        break;
+
+    case MUSIC_GAME_OVER_STAGE_WAIT_KEY:
+        if (gEwramData->inputData.newInput != 0)
+        {
+            BgPalette_StartColorFade(0x1F, 0x1F, 0x1F, 0x10000, 0, 0x20);
+            ObjPalette_StartColorFade(0x1F, 0x1F, 0x1F, 0x10000, 0, 0x20);
+            gEwramData->gameModeUpdateStage += 1;
+            gEwramData->gameModeSubStage = 0;
+            PlaySong(SONG_MUTE);
+        }
+        break;
+
+    case MUSIC_GAME_OVER_STAGE_FADE_OUT:
+        if (BgPalette_GetPendingFades() == 0)
+        {
+            BgPalette_StopColorFade();
+            ObjPalette_StopColorFade();
+            gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_INCREASE_EFFECT;
+            gDisplayRegisters.bldY = BLDY_MAX_VALUE;
+
+            switch (gEwramData->gameState.language)
+            {
+            case 2:
+                ObjGfx_Unload(ObjGfx_Find((u8 *)sGameOverGfx5));
+                break;
+            case 3:
+                ObjGfx_Unload(ObjGfx_Find((u8 *)sGameOverGfx4));
+                break;
+            default:
+                ObjGfx_Unload(ObjGfx_Find((u8 *)sGameOverGfx3));
+                break;
+            }
+
+            textEntity->deleteRequested = 1;
+            gDisplayRegisters.bldCnt = 0;
+            gDisplayRegisters.bldAlpha = 0;
+            gDisplayRegisters.bldY = 0;
+            gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 0;
+            gIwramData.dispCnt = DCNT_BLANK;
+            gameMode = GAME_MODE_KONAMI_LOGO;
+            DMA_FILL_32(3, 0, VRAM_BASE, 0x18000);
+        }
+        break;
     }
 
     Entity_UpdateAll();
@@ -640,6 +649,15 @@ void GameOverText_Draw(struct EwramData_EntityData *entity)
     Sprite_Draw(entity);
 }
 
+/* Steps of GameModeCreditsUpdate. */
+enum {
+    MUSIC_CREDITS_STAGE_INIT = 0,
+    MUSIC_CREDITS_STAGE_LOAD = 1,
+    MUSIC_CREDITS_STAGE_SHOW = 2,
+    MUSIC_CREDITS_STAGE_SCROLL = 3,
+    MUSIC_CREDITS_STAGE_FADE_OUT = 4,
+};
+
 /**
  * @brief 1430C | Handle credits game mode
  * 
@@ -655,86 +673,86 @@ s32 GameModeCreditsUpdate(void)
 
     switch (gEwramData->gameModeUpdateStage)
     {
-        case 0:
-            if (gEwramData->gameState.stateFlags & STATE_ENDING_CHAOS)
-            {
-                gIwramData.dispCnt = DCNT_BG3 | DCNT_BG2 | DCNT_BG1;
-            }
-            else
-            {
-                gIwramData.dispCnt = DCNT_BG2 | DCNT_BG1;
-            }
+    case MUSIC_CREDITS_STAGE_INIT:
+        if (gEwramData->gameState.stateFlags & STATE_ENDING_CHAOS)
+        {
+            gIwramData.dispCnt = DCNT_BG3 | DCNT_BG2 | DCNT_BG1;
+        }
+        else
+        {
+            gIwramData.dispCnt = DCNT_BG2 | DCNT_BG1;
+        }
 
-            gDisplayRegisters.bgCnt[1] = CREATE_BGCNT(0, 29, BGCNT_LOW_PRIORITY, BGCNT_SIZE_256x256);
-            gDisplayRegisters.bgCnt[2] = CREATE_BGCNT(0, 30, BGCNT_LOW_MID_PRIORITY, BGCNT_SIZE_256x256);
-            gDisplayRegisters.bgCnt[3] = CREATE_BGCNT(0, 31, BGCNT_HIGH_MID_PRIORITY, BGCNT_SIZE_256x256);
-            gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
+        gDisplayRegisters.bgCnt[1] = CREATE_BGCNT(0, 29, BGCNT_LOW_PRIORITY, BGCNT_SIZE_256x256);
+        gDisplayRegisters.bgCnt[2] = CREATE_BGCNT(0, 30, BGCNT_LOW_MID_PRIORITY, BGCNT_SIZE_256x256);
+        gDisplayRegisters.bgCnt[3] = CREATE_BGCNT(0, 31, BGCNT_HIGH_MID_PRIORITY, BGCNT_SIZE_256x256);
+        gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
+        gDisplayRegisters.bldY = BLDY_MAX_VALUE;
+        gEwramData->gameModeUpdateStage += 1;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case MUSIC_CREDITS_STAGE_LOAD:
+        PlaySong(MUS_STAFF_ROLL);
+        Gfx_CopyResource((u8 *)sCreditsGfx, VRAM_BASE, 0);
+        Gfx_CopyResource((u8 *)sCreditsGfx2, VRAM_BASE + 0x2000, 0);
+        Gfx_CopyResource((u8 *)sCreditsGfx3, VRAM_BASE + 0x4000, 0);
+        BgPalette_LoadRange((u8 *)sCreditsBgPalette, 0, 8, 0);
+        BgMap_Setup(1, (struct BgMapMetadata *)sCreditsBgMap4, 0, 0x50);
+
+        if (gEwramData->gameState.stateFlags & STATE_ENDING_CHAOS)
+        {
+            BgMap_Setup(2, (struct BgMapMetadata *)sCreditsBgMap, 0, 0x50);
+            BgMap_Setup(3, (struct BgMapMetadata *)sCreditsBgMap2, 0, 0x50);
+        }
+        else
+        {
+            BgMap_Setup(2, (struct BgMapMetadata *)sCreditsBgMap3, 0, 0x50);
+        }
+
+        gEwramData->gameModeUpdateStage += 1;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case MUSIC_CREDITS_STAGE_SHOW:
+        gDisplayRegisters.bldY = 0;
+        gEwramData->gameModeUpdateStage += 1;
+        gEwramData->gameModeSubStage = 0;
+        break;
+
+    case MUSIC_CREDITS_STAGE_SCROLL:
+        BgMap_Scroll(1, 0, 0x8400);
+        BgMap_Scroll(2, 0, 0x8400);
+
+        if (gEwramData->gameState.stateFlags & STATE_ENDING_CHAOS)
+        {
+            BgMap_Scroll(3, 0, 0x8400);
+        }
+
+        if ((bg->yVel.whole == 0) && (gEwramData->inputData.newInput & (KEY_A | KEY_START)))
+        {
+            PlaySong(SONG_MUTE);
+            gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_INCREASE_EFFECT;
+            gEwramData->gameModeTimer = 0;
+            gEwramData->gameModeUpdateStage += 1;
+            gEwramData->gameModeSubStage = 0;
+        }
+        break;
+
+    case MUSIC_CREDITS_STAGE_FADE_OUT:
+        gDisplayRegisters.bldY = gEwramData->gameModeTimer >> 3;
+        if (gDisplayRegisters.bldY < BLDY_MAX_VALUE)
+        {
+            gEwramData->gameModeTimer += 1;
+        }
+        else
+        {
+            Game_ResetSystems(&gEwramData->gameState);
+            gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_INCREASE_EFFECT;
             gDisplayRegisters.bldY = BLDY_MAX_VALUE;
-            gEwramData->gameModeUpdateStage += 1;
-            gEwramData->gameModeSubStage = 0;
-            break;
-
-        case 1:
-            PlaySong(MUS_STAFF_ROLL);
-            Gfx_CopyResource((u8 *)sCreditsGfx, VRAM_BASE, 0);
-            Gfx_CopyResource((u8 *)sCreditsGfx2, VRAM_BASE + 0x2000, 0);
-            Gfx_CopyResource((u8 *)sCreditsGfx3, VRAM_BASE + 0x4000, 0);
-            BgPalette_LoadRange((u8 *)sCreditsBgPalette, 0, 8, 0);
-            BgMap_Setup(1, (struct BgMapMetadata *)sCreditsBgMap4, 0, 0x50);
-
-            if (gEwramData->gameState.stateFlags & STATE_ENDING_CHAOS)
-            {
-                BgMap_Setup(2, (struct BgMapMetadata *)sCreditsBgMap, 0, 0x50);
-                BgMap_Setup(3, (struct BgMapMetadata *)sCreditsBgMap2, 0, 0x50);
-            }
-            else
-            {
-                BgMap_Setup(2, (struct BgMapMetadata *)sCreditsBgMap3, 0, 0x50);
-            }
-
-            gEwramData->gameModeUpdateStage += 1;
-            gEwramData->gameModeSubStage = 0;
-            break;
-
-        case 2:
-            gDisplayRegisters.bldY = 0;
-            gEwramData->gameModeUpdateStage += 1;
-            gEwramData->gameModeSubStage = 0;
-            break;
-
-        case 3:
-            BgMap_Scroll(1, 0, 0x8400);
-            BgMap_Scroll(2, 0, 0x8400);
-
-            if (gEwramData->gameState.stateFlags & STATE_ENDING_CHAOS)
-            {
-                BgMap_Scroll(3, 0, 0x8400);
-            }
-
-            if ((bg->yVel.whole == 0) && (gEwramData->inputData.newInput & (KEY_A | KEY_START)))
-            {
-                PlaySong(SONG_MUTE);
-                gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_INCREASE_EFFECT;
-                gEwramData->gameModeTimer = 0;
-                gEwramData->gameModeUpdateStage += 1;
-                gEwramData->gameModeSubStage = 0;
-            }
-            break;
-
-        case 4:
-            gDisplayRegisters.bldY = gEwramData->gameModeTimer >> 3;
-            if (gDisplayRegisters.bldY < BLDY_MAX_VALUE)
-            {
-                gEwramData->gameModeTimer += 1;
-            }
-            else
-            {
-                Game_ResetSystems(&gEwramData->gameState);
-                gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_INCREASE_EFFECT;
-                gDisplayRegisters.bldY = BLDY_MAX_VALUE;
-                gameMode = GAME_MODE_KONAMI_LOGO;
-            }
-            break;
+            gameMode = GAME_MODE_KONAMI_LOGO;
+        }
+        break;
     }
 
     return gameMode;

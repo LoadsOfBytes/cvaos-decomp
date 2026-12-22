@@ -153,6 +153,6 @@
 #define CLOCKRATE (16.f * 1024 * 1024)
 #define REFRESH_RATE (CLOCKRATE / FRAME_DRAW_CYCLES)
 
-#define SAMPLES_PER_SECOND(s) (REFRESH_RATE * (s) + 1.f/2)
+#define SAMPLES_PER_SECOND(s) (REFRESH_RATE * (s) + 1.f / 2)
 
 #endif /* GBA_DISPLAY_H */

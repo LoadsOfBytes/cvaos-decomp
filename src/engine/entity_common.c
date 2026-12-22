@@ -186,7 +186,7 @@ void Effect_UpdateSpriteDebris(struct EwramData_EntityData *entity)
     x = (s16)entity->posX.part16.integer;
     background = &gEwramData->bgInfo[1];
     if ((s16)Collision_GetGroundOffset(x + (s16)background->xPos.part16.integer + entity->ext.spriteDebris.probeX,
-                         entity->posY.part16.integer + (s16)background->yPos.part16.integer + entity->ext.spriteDebris.probeY))
+            entity->posY.part16.integer + (s16)background->yPos.part16.integer + entity->ext.spriteDebris.probeY))
     {
         struct EwramData_EntityData *particle = Effect_SpawnShared(
             entity->posX.whole + (entity->ext.spriteDebris.probeX << 16),
@@ -384,12 +384,12 @@ s32 Entity_Walk(struct EwramData_EntityData *entity, s32 speed, const void *prof
         {
             switch (slope)
             {
-                case 1:
-                    entity->velX.whole /= 2;
-                    break;
-                case 2:
-                    entity->velX.whole = entity->velX.whole / 3 * 2;
-                    break;
+            case 1:
+                entity->velX.whole /= 2;
+                break;
+            case 2:
+                entity->velX.whole = entity->velX.whole / 3 * 2;
+                break;
             }
         }
     }
@@ -1685,10 +1685,13 @@ s32 Entity_TryWalk(struct EwramData_EntityData *entity, s32 speed, s32 ceilingOf
     s32 savedX = entity->posX.whole;
     s32 savedY = entity->posY.whole;
     s32 result;
-    if (skipSetup == 0 && entity->animTimer == 0) Entity_FaceTarget(entity);
+    if (skipSetup == 0 && entity->animTimer == 0)
+        Entity_FaceTarget(entity);
     entity->velY.whole = velocityY;
-    if (entity->flipX) entity->velX.whole = speed;
-    else entity->velX.whole = -speed;
+    if (entity->flipX)
+        entity->velX.whole = speed;
+    else
+        entity->velX.whole = -speed;
     result = ProbeMovement(entity, 0x10000, ceilingOffset, 0x80000);
     if (!(result & 4))
     {
@@ -1866,7 +1869,7 @@ static inline s32 Square(s32 v)
 static inline u16 AngleToPoint(struct EwramData_EntityData *entity, s32 x, s32 y)
 {
     return ArcTan2(INT_TOWARD_ZERO(x) - (s16)entity->posX.part16.integer,
-                   INT_TOWARD_ZERO(y) - entity->posY.part16.integer);
+        INT_TOWARD_ZERO(y) - entity->posY.part16.integer);
 }
 
 /**
@@ -1911,20 +1914,20 @@ void RisingEffect_Update(struct EwramData_EntityData *entity)
 {
     switch (entity->state)
     {
-        case OBJ_STATE_INIT:
-        {
-            s32 gfx = ObjGfx_Find(sCommonObjectGfx);
+    case OBJ_STATE_INIT:
+    {
+        s32 gfx = ObjGfx_Find(sCommonObjectGfx);
 
-            Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 7);
-            Anim_StartIndexed(entity, 0, 0, 0);
-            entity->scrollWithBg = 1;
-            entity->drawFunc = Sprite_DrawEntity;
-            entity->state++;
-            break;
-        }
-        case OBJ_STATE_ACTIVE:
-            entity->posY.whole -= 0x8000;
-            break;
+        Sprite_Attach(entity, sCommonObjectSpriteSheet, gfx, 7);
+        Anim_StartIndexed(entity, 0, 0, 0);
+        entity->scrollWithBg = 1;
+        entity->drawFunc = Sprite_DrawEntity;
+        entity->state++;
+        break;
+    }
+    case OBJ_STATE_ACTIVE:
+        entity->posY.whole -= 0x8000;
+        break;
     }
     if (Anim_Update(entity) == 3)
         EntityDelete(entity);

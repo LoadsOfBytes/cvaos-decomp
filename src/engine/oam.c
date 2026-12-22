@@ -154,7 +154,8 @@ void Obj_SetBgLayers(s32 bg0, s32 bg1, s32 bg2, s32 bg3)
     for (i = 0, priority = 0; i < 0x20; i++)
     {
         for (; i > threshold[priority] && priority < 3; priority++)
-        {}
+        {
+        }
         gObjState.layerPriority[i] = priority;
     }
 }
@@ -264,7 +265,8 @@ void Obj_SetBgLayer(s32 layer, s16 bg_)
     for (i = 0, priority = 0; i < 0x20; i++)
     {
         for (; i > threshold[priority] && priority < 3; priority++)
-        {}
+        {
+        }
         gObjState.layerPriority[i] = priority;
     }
 }
@@ -339,7 +341,7 @@ void Obj_BuildOamFast(void)
     ObjBuildOamArmFunc build;
 
     start = 0;
-    build = (void*)gObjBuildOamArm;
+    build = (void *)gObjBuildOamArm;
     build(gObjEntries, gOamBuffer, gObjLayers, &gObjState);
     if ((gObjState.layeredCount > 0x80) && (gObjState.flags & 2))
     {
@@ -566,7 +568,7 @@ void ObjAffine_ResetAll(void)
  *
  * @return struct ObjEntry* Object, or NULL if all 256 are used
  */
-struct ObjEntry* Obj_Alloc(void)
+struct ObjEntry *Obj_Alloc(void)
 {
     if (gObjState.objCount < 0x100)
     {
@@ -581,7 +583,7 @@ struct ObjEntry* Obj_Alloc(void)
  * @param count Number of objects
  * @return struct ObjEntry* First object, or NULL if not enough are left
  */
-struct ObjEntry* Obj_AllocMany(u32 count)
+struct ObjEntry *Obj_AllocMany(u32 count)
 {
     struct ObjEntry *first;
 
@@ -706,18 +708,18 @@ s32 ObjAffine_Alloc(u32 group)
 
     switch (group)
     {
-        case 0:
-            first = 0;
-            end = gObjState.affineSplit0;
-            break;
-        case 1:
-            first = gObjState.affineSplit0;
-            end = gObjState.affineSplit1 + first;
-            break;
-        case 2:
-            first = gObjState.affineSplit1;
-            end = 0x20;
-            break;
+    case 0:
+        first = 0;
+        end = gObjState.affineSplit0;
+        break;
+    case 1:
+        first = gObjState.affineSplit0;
+        end = gObjState.affineSplit1 + first;
+        break;
+    case 2:
+        first = gObjState.affineSplit1;
+        end = 0x20;
+        break;
     }
 
     for (i = first; i < end; i++)

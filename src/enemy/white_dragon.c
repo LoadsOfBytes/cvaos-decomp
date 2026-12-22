@@ -65,6 +65,12 @@ enum {
     WHITE_DRAGON_ATTACK_BREATH = 22,
 };
 
+/* Steps of WHITE_DRAGON_STATE_DEATH (entity->subState). */
+enum {
+    WHITE_DRAGON_DEATH_COLLAPSE = 0,
+    WHITE_DRAGON_DEATH_PIECES = 1,
+};
+
 /* White Dragon dispatch, collision gating and delayed death cleanup. */
 void EnemyWhiteDragonUpdate(struct EwramData_EntityData *entity)
 {
@@ -88,8 +94,12 @@ void EnemyWhiteDragonUpdate(struct EwramData_EntityData *entity)
     }
     switch (entity->state)
     {
-    case WHITE_DRAGON_STATE_IDLE: WhiteDragon_UpdateIdle(entity); break;
-    case WHITE_DRAGON_STATE_ATTACK: WhiteDragon_UpdateAttack(entity); break;
+    case WHITE_DRAGON_STATE_IDLE:
+        WhiteDragon_UpdateIdle(entity);
+        break;
+    case WHITE_DRAGON_STATE_ATTACK:
+        WhiteDragon_UpdateAttack(entity);
+        break;
     case WHITE_DRAGON_STATE_DEATH:
     {
         s32 phase = entity->subState;
@@ -101,7 +111,7 @@ void EnemyWhiteDragonUpdate(struct EwramData_EntityData *entity)
                 s32 offset;
                 entity->deleteRequested = 0;
                 entity->hidden = 1;
-                entity->subState = 1;
+                entity->subState = WHITE_DRAGON_DEATH_PIECES;
                 entity->timer = phase;
                 if (entity->flipX)
                     offset = -0x80000;
@@ -119,15 +129,21 @@ void EnemyWhiteDragonUpdate(struct EwramData_EntityData *entity)
             entity->deleteRequested = 1;
         break;
     }
-    case WHITE_DRAGON_STATE_IDLE_4: WhiteDragon_UpdateIdle(entity); return;
-    case WHITE_DRAGON_STATE_RECOIL: WhiteDragon_UpdateRecoil(entity); break;
+    case WHITE_DRAGON_STATE_IDLE_4:
+        WhiteDragon_UpdateIdle(entity);
+        return;
+    case WHITE_DRAGON_STATE_RECOIL:
+        WhiteDragon_UpdateRecoil(entity);
+        break;
     }
     Enemy_CheckHitPlayer(entity);
 }
 
 /* Allocate a 100-halfword motion history and link ten body segments. */
 static inline void StoreRate(s32 value, u16 *destination)
-{ *destination = value; }
+{
+    *destination = value;
+}
 void EnemyWhiteDragonCreate(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
@@ -206,14 +222,14 @@ void EnemyWhiteDragonCreate(struct EwramData_EntityData *entity)
     Hit_Enable(entity, 8, WhiteDragon_DamagePlayerOnContact, WhiteDragon_OnHit);
     HitBox_SetBody(entity, &box);
     HitBox_SetAttack(entity, &box);
-    entity->state = 0;
+    entity->state = WHITE_DRAGON_STATE_IDLE;
     return;
     EntityDelete(entity);
     return;
     Hit_Enable(entity, 8, WhiteDragon_DamagePlayerOnContact, WhiteDragon_OnHit);
     HitBox_SetBody(entity, &box);
     HitBox_SetAttack(entity, &box);
-    entity->state = 0;
+    entity->state = WHITE_DRAGON_STATE_IDLE;
 }
 
 /**
@@ -229,7 +245,8 @@ void WhiteDragon_UpdateIdle(struct EwramData_EntityData *entity)
     s32 i, timer, x, dx, dy;
     s32 flipped;
     u16 t_;
-    if (entity->subState != 0) return;
+    if (entity->subState != 0)
+        return;
     if (entity->velY.part16.integer < 72)
         entity->velY.part16.integer++;
     else if (entity->velY.part16.integer > 72)
@@ -240,7 +257,8 @@ void WhiteDragon_UpdateIdle(struct EwramData_EntityData *entity)
     else if ((u16)entity->velY.part16.fraction > 0x400)
         entity->velY.part16.fraction -= 16;
     entity->velX.part16.fraction += entity->velY.part16.fraction;
-    for (i = 99; i > 0; i--) history[i] = history[i - 1];
+    for (i = 99; i > 0; i--)
+        history[i] = history[i - 1];
     history[0] = entity->velX.part16.fraction;
     if (entity->ext.whiteDragon.sway < 128)
         entity->ext.whiteDragon.sway++;
@@ -249,8 +267,11 @@ void WhiteDragon_UpdateIdle(struct EwramData_EntityData *entity)
     if (entity->flipX)
     {
         angle = (u16)entity->velX.part16.integer;
-        if (angle < ANGLE_180) angle += ANGLE_360;
-        if (angle < ANGLE_360 ? (angle += 64) <= 0x10000 : (angle -= 64) >= 0x10000) {}
+        if (angle < ANGLE_180)
+            angle += ANGLE_360;
+        if (angle < ANGLE_360 ? (angle += 64) <= 0x10000 : (angle -= 64) >= 0x10000)
+        {
+        }
         else
             angle = ANGLE_360;
     }
@@ -260,16 +281,19 @@ void WhiteDragon_UpdateIdle(struct EwramData_EntityData *entity)
         if (angle < ANGLE_180)
         {
             angle += 64;
-            if (angle > ANGLE_180) angle = ANGLE_180;
+            if (angle > ANGLE_180)
+                angle = ANGLE_180;
         }
         else
         {
             angle -= 64;
-            if (angle < ANGLE_180) angle = ANGLE_180;
+            if (angle < ANGLE_180)
+                angle = ANGLE_180;
         }
     }
     entity->velX.part16.integer = angle;
-    if (entity->state == WHITE_DRAGON_STATE_IDLE_4) return;
+    if (entity->state == WHITE_DRAGON_STATE_IDLE_4)
+        return;
 
     t_ = entity->ext.whiteDragon.moveTimer;
     timer = (s16)entity->ext.whiteDragon.moveTimer;
@@ -312,7 +336,8 @@ void WhiteDragon_UpdateIdle(struct EwramData_EntityData *entity)
         dy = (s16)entity->posY.part16.integer;
         if (entity->flipX)
         {
-            if (!Target_IsInRect((s16)x, (s16)(entity->posY.part16.integer - 100), 80, 200)) return;
+            if (!Target_IsInRect((s16)x, (s16)(entity->posY.part16.integer - 100), 80, 200))
+                return;
             entity->state = WHITE_DRAGON_STATE_ATTACK;
             if (RandomNumberGenerator() & 1)
                 entity->subState = WHITE_DRAGON_ATTACK_BREATH_START;
@@ -326,7 +351,8 @@ void WhiteDragon_UpdateIdle(struct EwramData_EntityData *entity)
         }
         else
         {
-            if (!Target_IsInRect((s16)(x - 80), (s16)(entity->posY.part16.integer - 100), 80, 200)) return;
+            if (!Target_IsInRect((s16)(x - 80), (s16)(entity->posY.part16.integer - 100), 80, 200))
+                return;
             entity->state = WHITE_DRAGON_STATE_ATTACK;
             if (RandomNumberGenerator() & 1)
                 entity->subState = WHITE_DRAGON_ATTACK_BREATH_START;
@@ -373,8 +399,7 @@ void WhiteDragon_UpdateAttack(register struct EwramData_EntityData *entity)
         s32 dx, dy;
         if (RADIUS(entity) > 32)
         {
-            RADIUS(entity)
-            --;
+            RADIUS(entity)--;
             changing = 1;
         }
         if ((u16)SPIN_SPEED(entity) < 0x800)
@@ -383,13 +408,15 @@ void WhiteDragon_UpdateAttack(register struct EwramData_EntityData *entity)
             changing++;
         }
         SPIN(entity) += SPIN_SPEED(entity);
-        for (i = 99; i > 0; i--) history[i] = history[i - 1];
+        for (i = 99; i > 0; i--)
+            history[i] = history[i - 1];
         history[0] = SPIN(entity);
         if (entity->ext.whiteDragon.sway > 0)
         {
             entity->ext.whiteDragon.sway -= 2;
             changing++;
-            if (entity->ext.whiteDragon.sway < 0) entity->ext.whiteDragon.sway = 0;
+            if (entity->ext.whiteDragon.sway < 0)
+                entity->ext.whiteDragon.sway = 0;
         }
         if (entity->ext.whiteDragon.swayPhase > 0x8000)
         {
@@ -410,19 +437,23 @@ void WhiteDragon_UpdateAttack(register struct EwramData_EntityData *entity)
         if (entity->flipX)
         {
             angle = (u16)HEAD_ANGLE(entity);
-            if (angle < ANGLE_180) angle += ANGLE_360;
-            if (target < 0x8000) target += 0x10000;
+            if (angle < ANGLE_180)
+                angle += ANGLE_360;
+            if (target < 0x8000)
+                target += 0x10000;
             if (angle < target)
             {
                 changing++;
                 angle += 128;
-                if (angle > target) angle = target;
+                if (angle > target)
+                    angle = target;
             }
             else if (angle > target)
             {
                 changing++;
                 angle -= 128;
-                if (angle < target) angle = target;
+                if (angle < target)
+                    angle = target;
             }
         }
         else
@@ -432,13 +463,15 @@ void WhiteDragon_UpdateAttack(register struct EwramData_EntityData *entity)
             {
                 changing++;
                 angle += 128;
-                if (angle > target) angle = target;
+                if (angle > target)
+                    angle = target;
             }
             else if (angle > target)
             {
                 changing++;
                 angle -= 128;
-                if (angle < target) angle = target;
+                if (angle < target)
+                    angle = target;
             }
         }
         *(u16 *)&HEAD_ANGLE(entity) = angle;
@@ -453,7 +486,8 @@ void WhiteDragon_UpdateAttack(register struct EwramData_EntityData *entity)
         break;
     }
     case WHITE_DRAGON_ATTACK_EXTEND:
-        if (RADIUS(entity) < 100) RADIUS(entity) += 4;
+        if (RADIUS(entity) < 100)
+            RADIUS(entity) += 4;
         if (entity->timer++ > 39)
         {
             entity->state = WHITE_DRAGON_STATE_IDLE;
@@ -472,7 +506,8 @@ void WhiteDragon_UpdateAttack(register struct EwramData_EntityData *entity)
         }
         if (entity->timer < 30)
         {
-            if (!(entity->timer & 7)) WhiteDragon_SpawnSpark(entity, entity->posX.whole, entity->posY.whole, entity->spriteLayer + 1);
+            if (!(entity->timer & 7))
+                WhiteDragon_SpawnSpark(entity, entity->posX.whole, entity->posY.whole, entity->spriteLayer + 1);
         }
         else if (!(entity->timer & 3))
             WhiteDragon_SpawnSpark(entity, entity->posX.whole, entity->posY.whole, entity->spriteLayer + 1);
@@ -505,8 +540,10 @@ void WhiteDragon_UpdateAttack(register struct EwramData_EntityData *entity)
                 dy = Target_GetPixelY(entity) - 20 - (u16)entity->posY.part16.integer;
                 angle = (u16)ArcTan2Wide((s16)dx, (s16)dy);
                 target = (u16)SHOT_ANGLE(entity);
-                if (angle < ANGLE_90) angle += ANGLE_360;
-                if (target < 0x4000) target += 0x10000;
+                if (angle < ANGLE_90)
+                    angle += ANGLE_360;
+                if (target < 0x4000)
+                    target += 0x10000;
                 if (angle > target)
                     SWEEP_DIR(entity) = 1;
                 else
@@ -587,21 +624,25 @@ void WhiteDragon_UpdateDeath(struct EwramData_EntityData *entity)
     }
     else if (entity->ext.whiteDragon.swayPhase < 0x7EB0)
         entity->ext.whiteDragon.swayPhase += 320;
-    for (i = 99; i > 0; i--) history[i] = history[i - 1];
+    for (i = 99; i > 0; i--)
+        history[i] = history[i - 1];
     history[0] = entity->velX.part16.fraction;
     if (entity->flipX)
     {
         angle = (u16)entity->velX.part16.integer;
-        if (angle < ANGLE_180) angle += ANGLE_360;
+        if (angle < ANGLE_180)
+            angle += ANGLE_360;
         if (angle < ANGLE_360)
         {
             angle += 64;
-            if (angle > ANGLE_360) angle = ANGLE_360;
+            if (angle > ANGLE_360)
+                angle = ANGLE_360;
         }
         else
         {
             angle -= 64;
-            if (angle < ANGLE_360) angle = ANGLE_360;
+            if (angle < ANGLE_360)
+                angle = ANGLE_360;
         }
         entity->velX.part16.integer = angle;
     }
@@ -611,19 +652,23 @@ void WhiteDragon_UpdateDeath(struct EwramData_EntityData *entity)
         if (angle < ANGLE_180)
         {
             angle += 64;
-            if (angle > ANGLE_180) angle = ANGLE_180;
+            if (angle > ANGLE_180)
+                angle = ANGLE_180;
         }
         else
         {
             angle -= 64;
-            if (angle < ANGLE_180) angle = ANGLE_180;
+            if (angle < ANGLE_180)
+                angle = ANGLE_180;
         }
         entity->velX.part16.integer = angle;
     }
     if (!(entity->timer & 3))
         WhiteDragon_SpawnSpark(entity, entity->posX.whole, entity->posY.whole, entity->spriteLayer - 1);
-    if (!(entity->timer & 15)) PlaySong(SE_ENEMY_DEATH);
-    if ((s8)--entity->timer <= 0) entity->deleteRequested = 1;
+    if (!(entity->timer & 15))
+        PlaySong(SE_ENEMY_DEATH);
+    if ((s8)--entity->timer <= 0)
+        entity->deleteRequested = 1;
 }
 
 /* Draw the head from two oscillators and the shared body angle. */
@@ -660,7 +705,8 @@ void WhiteDragonSegment_Draw(struct EwramData_EntityData *entity)
         u8 state = owner->state;
         s32 spacing = 8;
         s32 wave, sway, x, y;
-        if (state == WHITE_DRAGON_STATE_DEATH) spacing = 6;
+        if (state == WHITE_DRAGON_STATE_DEATH)
+            spacing = 6;
         entity->posX.part16.integer = owner->ext.whiteDragon.anchorX - camera->xPos.part16.integer + owner->ext.whiteDragon.offsetX;
         entity->posY.part16.integer = owner->ext.whiteDragon.anchorY - camera->yPos.part16.integer + owner->ext.whiteDragon.offsetY;
         wave = (Sin(history[(entity->ext.whiteDragonSegment.index + 1) * spacing]) * owner->ext.whiteDragon.sway) / 4096;
@@ -712,10 +758,10 @@ void WhiteDragon_OnHit(struct EwramData_EntityData *entity, struct EwramData_Ent
 
 /* Linked body segments follow the owner's palette and stagger their destruction. */
 struct SegmentFlags {
-    u8 slot : 5;
-    u8 hidden : 1;
-    u8 flipX : 1;
-    u8 flipY : 1;
+    u8 slot:5;
+    u8 hidden:1;
+    u8 flipX:1;
+    u8 flipY:1;
 };
 /**
  * @brief Neck segment update: copy the owner's (type 11) visibility and
@@ -734,7 +780,7 @@ void WhiteDragonSegment_Update(struct EwramData_EntityData *entity)
         visibility->hidden = hidden;
         palette = owner->palette;
         entity->palette = palette;
-        if (owner->state == WHITE_DRAGON_STATE_DEATH && owner->subState == 1)
+        if (owner->state == WHITE_DRAGON_STATE_DEATH && owner->subState == WHITE_DRAGON_DEATH_PIECES)
         {
             visibility->hidden = 0;
             if (entity->ext.whiteDragonSegment.index <= 5 && !(owner->timer & 7))
@@ -746,8 +792,8 @@ void WhiteDragonSegment_Update(struct EwramData_EntityData *entity)
                 return;
             }
         }
-        if (owner->state == WHITE_DRAGON_STATE_DEATH && owner->subState == 0 && entity->ext.whiteDragonSegment.index <= 5 &&
-            owner->timer < (10 - entity->ext.whiteDragonSegment.index) * 8 && !(owner->timer & 7))
+        if (owner->state == WHITE_DRAGON_STATE_DEATH && owner->subState == 0 && entity->ext.whiteDragonSegment.index <= 5
+            && owner->timer < (10 - entity->ext.whiteDragonSegment.index) * 8 && !(owner->timer & 7))
             WhiteDragon_SpawnSpark(entity, entity->posX.whole, entity->posY.whole, entity->spriteLayer - 1);
         if (!Enemy_IsStunnedNoFlash(owner))
             Anim_Update(entity);
@@ -766,7 +812,8 @@ void WhiteDragon_SpawnBreath(struct EwramData_EntityData *owner)
     if (projectile)
     {
         s32 horizontal, vertical;
-        if (!WhiteDragonBreath_LoadGraphics(owner, projectile)) EntityDelete(projectile);
+        if (!WhiteDragonBreath_LoadGraphics(owner, projectile))
+            EntityDelete(projectile);
         projectile->scrollWithBg = 1;
         WhiteDragonBreath_EnableHitBoxes(projectile);
         projectile->spriteLayer = owner->spriteLayer - 1;
@@ -787,6 +834,15 @@ void WhiteDragon_SpawnBreath(struct EwramData_EntityData *owner)
     }
 }
 
+/* Steps of WhiteDragonBreath_Update. */
+enum {
+    WHITE_DRAGON_BREATH_STATE_SMALL = 0,
+    WHITE_DRAGON_BREATH_STATE_MEDIUM = 1,
+    WHITE_DRAGON_BREATH_STATE_LARGE = 2,
+    WHITE_DRAGON_BREATH_STATE_SHRINK = 3,
+    WHITE_DRAGON_BREATH_STATE_VANISH = 4,
+};
+
 /* A projectile changes size, slows down and expires through five animation
  * phases. */
 void WhiteDragonBreath_Update(struct EwramData_EntityData *entity)
@@ -801,7 +857,7 @@ void WhiteDragonBreath_Update(struct EwramData_EntityData *entity)
     entity->flipY = RandomNumberGenerator() % 2;
     switch (entity->state)
     {
-    case 0:
+    case WHITE_DRAGON_BREATH_STATE_SMALL:
         EntityMove(entity);
         if (entity->timer++ <= 5)
         {
@@ -814,7 +870,7 @@ void WhiteDragonBreath_Update(struct EwramData_EntityData *entity)
         entity->spriteLayer++;
         box = &box0;
         goto set_boxes;
-    case 1:
+    case WHITE_DRAGON_BREATH_STATE_MEDIUM:
         EntityMove(entity);
         if (entity->timer++ <= 5)
         {
@@ -827,7 +883,7 @@ void WhiteDragonBreath_Update(struct EwramData_EntityData *entity)
         entity->animFrame++;
         box = &box1;
         goto set_boxes;
-    case 2:
+    case WHITE_DRAGON_BREATH_STATE_LARGE:
         EntityDampVelocityX(entity, 6);
         EntityDampVelocityY(entity, 6);
         EntityMove(entity);
@@ -845,7 +901,7 @@ void WhiteDragonBreath_Update(struct EwramData_EntityData *entity)
         HitBox_SetAttack(entity, box);
         Hit_CheckWithPlayer(&result, entity);
         break;
-    case 3:
+    case WHITE_DRAGON_BREATH_STATE_SHRINK:
         if (entity->timer++ > 3)
         {
             entity->state++;
@@ -854,7 +910,7 @@ void WhiteDragonBreath_Update(struct EwramData_EntityData *entity)
         }
         Hit_CheckWithPlayer(&result, entity);
         break;
-    case 4:
+    case WHITE_DRAGON_BREATH_STATE_VANISH:
         if (entity->timer++ > 3)
             EntityDelete(entity);
         break;

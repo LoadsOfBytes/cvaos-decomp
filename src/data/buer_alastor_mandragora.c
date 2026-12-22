@@ -74,4 +74,3 @@ const s32 sMandragoraAttackBox[] = {
 const s32 sMandragoraTerminalPartAttackBox[] = {
     -0x7E7F,
 };
-

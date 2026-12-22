@@ -23,7 +23,9 @@
 #include "constants/songs.h"
 #include "constants/game_flags.h"
 
-struct ItemInfo { u16 name; };
+struct ItemInfo {
+    u16 name;
+};
 
 extern s32 MenuGrid_MoveCursor(void *page, s32 input);
 
@@ -177,15 +179,15 @@ void Player_EquipItem(s32 category, s32 item)
     struct PlayerStatus *player = &gEwramData->playerStatus;
     switch (category)
     {
-        case 2:
-            player->equippedWeapon = item;
-            break;
-        case 0:
-            player->equippedArmor = item;
-            break;
-        case 1:
-            player->equippedAccessory = item;
-            break;
+    case 2:
+        player->equippedWeapon = item;
+        break;
+    case 0:
+        player->equippedArmor = item;
+        break;
+    case 1:
+        player->equippedAccessory = item;
+        break;
     }
     Player_RefreshEquipmentStats();
     YellowSoul_Restart(gEwramData->playerStatus.equippedYellowSoul, 1);
@@ -204,15 +206,15 @@ void EquipmentList_WriteValue(s32 kind, s32 value)
 
     switch (kind)
     {
-        case 2:
-            list = player->weaponList;
-            break;
-        case 0:
-            list = player->armorList;
-            break;
-        case 1:
-            list = player->accessoryList;
-            break;
+    case 2:
+        list = player->weaponList;
+        break;
+    case 0:
+        list = player->armorList;
+        break;
+    case 1:
+        list = player->accessoryList;
+        break;
     }
     for (i = 0; i <= 3; i++)
     {
@@ -234,15 +236,15 @@ u8 Player_GetEquippedItem(s32 kind)
 
     switch (kind)
     {
-        case 2:
-            item = player->equippedWeapon;
-            break;
-        case 0:
-            item = player->equippedArmor;
-            break;
-        case 1:
-            item = player->equippedAccessory;
-            break;
+    case 2:
+        item = player->equippedWeapon;
+        break;
+    case 0:
+        item = player->equippedArmor;
+        break;
+    case 1:
+        item = player->equippedAccessory;
+        break;
     }
     return item;
 }
@@ -267,7 +269,8 @@ s32 ItemMenu_UseItem(struct PlayerStatus *stats, struct EwramData_EntityData *me
         return 0;
     info = &sConsumableInfo[menu->ext.menuPage.item];
     effect = info->effect;
-    if (effect == 3 && Player_TestSoulStateFlags(SOUL_STATE_EAT_ROTTEN_FOOD)) effect = 0;
+    if (effect == 3 && Player_TestSoulStateFlags(SOUL_STATE_EAT_ROTTEN_FOOD))
+        effect = 0;
     switch (effect)
     {
     case 0:
@@ -275,7 +278,8 @@ s32 ItemMenu_UseItem(struct PlayerStatus *stats, struct EwramData_EntityData *me
         {
             changed = 1;
             stats->currentHP += info->value;
-            if (stats->currentHP > stats->maxHP) stats->currentHP = stats->maxHP;
+            if (stats->currentHP > stats->maxHP)
+                stats->currentHP = stats->maxHP;
         }
         break;
     case 1:
@@ -285,7 +289,8 @@ s32 ItemMenu_UseItem(struct PlayerStatus *stats, struct EwramData_EntityData *me
         {
             changed = 1;
             stats->currentMP = Add16(amount, stats->currentMP);
-            if (stats->currentMP > maxMP) stats->currentMP = maxMP;
+            if (stats->currentMP > maxMP)
+                stats->currentMP = maxMP;
         }
         break;
     case 2:
@@ -300,7 +305,8 @@ s32 ItemMenu_UseItem(struct PlayerStatus *stats, struct EwramData_EntityData *me
         {
             changed = 1;
             stats->currentHP -= info->value;
-            if (stats->currentHP <= 0) stats->currentHP = 1;
+            if (stats->currentHP <= 0)
+                stats->currentHP = 1;
         }
         break;
     }
@@ -309,7 +315,8 @@ s32 ItemMenu_UseItem(struct PlayerStatus *stats, struct EwramData_EntityData *me
         PlaySong(0x198);
         PlaySong(SE_MENU_DENIED);
     }
-    else PlaySong(0xF8);
+    else
+        PlaySong(0xF8);
     return changed;
 }
 
@@ -489,7 +496,7 @@ void ItemMenu_Open(struct EwramData_EntityData *entity)
     }
     MenuPageTitle_Create(&gEwramData->entityData[20], 0x21);
     Cursor_SetTilePosition((entity->ext.menuPage.cursor & 1) ? 0x10 : 1,
-                 ((entity->ext.menuPageList.bytes[1] - entity->ext.menuPageList.bytes[2]) >> 1) + 11);
+        ((entity->ext.menuPageList.bytes[1] - entity->ext.menuPageList.bytes[2]) >> 1) + 11);
     Cursor_Draw();
 }
 

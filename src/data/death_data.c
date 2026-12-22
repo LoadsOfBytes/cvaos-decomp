@@ -16,4 +16,3 @@ const s8 sDeathFirstPhaseUnusedBoxes[][4] = {
     { -8, -8, 16, 16 },
     { -4, -4, 8, 8 },
 };
-

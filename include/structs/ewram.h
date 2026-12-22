@@ -43,7 +43,7 @@ struct EwramData_unk4F8_8 {
 struct EwramData_unk4F8_16 {
     u16 unk_4F8;
     s16 unk_4FA;
-}; 
+};
 
 union EwramData_unk4F8 {
     struct EwramData_EntityData *unk_4F8_entity;
@@ -63,7 +63,7 @@ struct EwramData_unk4FC_8 {
 struct EwramData_unk4FC_16 {
     s16 unk_4FC;
     s16 unk_4FE[1];
-}; 
+};
 
 union EwramData_unk4FC {
     struct EwramData_EntityData *unk_4FC_entity; // child effect (EventSceneHammerTalk_Init)
@@ -71,7 +71,10 @@ union EwramData_unk4FC {
     struct EwramData_unk4FC_16 part16;
     struct EwramData_unk4FC_8 part8;
     u8 bytes[4];
-    struct { s16 low; u16 high; } halves;
+    struct {
+        s16 low;
+        u16 high;
+    } halves;
 };
 
 struct EwramData_unk500_8 {
@@ -84,7 +87,7 @@ struct EwramData_unk500_8 {
 struct EwramData_unk500_16 {
     s16 unk_500;
     s16 unk_502;
-}; 
+};
 
 // Devil body part, 8 of them are pointed to by ext.*.parts (offset 0x500) (0x080914C4..0x08091FB7;
 // shared by Flame Demon, Arc Demon and Demon Lord). Only used fields named.
@@ -182,7 +185,7 @@ union EwramData_unk500 {
 struct EntityPosX16 {
     u16 fraction;
     u16 integer;
-}; 
+};
 
 union EntityPosX {
     s32 whole;
@@ -192,7 +195,7 @@ union EntityPosX {
 struct EntityPosY16 {
     u16 fraction;
     s16 integer;
-}; 
+};
 
 union EntityPosY {
     s32 whole;
@@ -209,7 +212,7 @@ struct EwramData_unk504_8 {
 struct EwramData_unk504_16 {
     s16 unk_504;
     s16 unk_506[1];
-}; 
+};
 
 union EwramData_unk504 {
     struct EwramData_EntityData *unk_504_entity;
@@ -228,7 +231,7 @@ struct EntityVelY8 {
 struct EntityVelY16 {
     s16 fraction;
     s16 integer;
-}; 
+};
 
 union EntityVelY {
     s32 whole;
@@ -246,7 +249,7 @@ struct EntityVelX8 {
 struct EntityVelX16 {
     s16 fraction;
     s16 integer;
-}; 
+};
 
 union EntityVelX {
     s32 whole;
@@ -264,7 +267,7 @@ struct EwramData_unk508_8 {
 struct EwramData_unk508_16 {
     s16 unk_508;
     s16 unk_50A;
-}; 
+};
 
 union EwramData_unk508 {
     struct EwramData_EntityData *unk_508_entity; // EventScenePrologueBattleTargetOrb_OnContact effect target
@@ -283,7 +286,7 @@ struct EwramData_unk4F4_8 {
 struct EwramData_unk4F4_16 {
     s16 unk_4F4;
     s16 unk_4F6;
-}; 
+};
 
 struct WhipChainNode {
     s32 posX;
@@ -345,7 +348,7 @@ struct EwramData_unk50C_8 {
 struct EwramData_unk50C_16 {
     s16 unk_50C;
     s16 unk_50E;
-}; 
+};
 
 union EwramData_unk50C {
     s32 whole;
@@ -363,7 +366,7 @@ struct EntityAccelX8 {
 struct EntityAccelX16 {
     s16 fraction;
     s16 integer;
-}; 
+};
 
 union EntityAccelX {
     s32 whole;
@@ -381,7 +384,7 @@ struct EntityAccelY8 {
 struct EntityAccelY16 {
     s16 fraction;
     s16 integer;
-}; 
+};
 
 union EntityAccelY {
     s32 whole;
@@ -473,6 +476,8 @@ struct EntityWorkRaw {
 #include "constants/input_overrides.h"
 #include "constants/status_effects.h"
 #include "constants/enemy_flags.h"
+#include "constants/entity_states.h"
+#include "constants/game_sub_modes.h"
 #include "constants/player_action_flags.h"
 #include "constants/soul_state_flags.h"
 #include "fixed_point.h"
@@ -964,7 +969,10 @@ union EntityCommonView {
     struct EwramData_EntityData *ptr;
     u8 bytes[4];
     s8 sbytes[4];
-    struct { s16 low; u16 high; } halves;
+    struct {
+        s16 low;
+        u16 high;
+    } halves;
 };
 #define ENTITY_COMMON_VIEW(e, member) ((union EntityCommonView *)&(e)->member)
 #define ENTITY_WORD_510(e) (ENTITY_COMMON_VIEW(e, basePalette)->word)
@@ -1121,7 +1129,7 @@ struct GameState {
     /* 0x00066 */ u16 subModeCounter; // shared up/down counter: delays, link sync and banner/fade progress
     /* 0x00068 */ struct SavedDisplayState savedDisplay;
     /* 0x00078 */ u8 savedWindowRegisters[0x10];
-    /* 0x00088 */ struct RoomDefinition* currentRoomDefinition;
+    /* 0x00088 */ struct RoomDefinition *currentRoomDefinition;
     /* 0x0008C */ u16 roomMapXPos:7;
     /* 0x0008C */ u16 roomMapYPos:7;
     /* 0x0008D */ u16 mapVariant:2; /* never written (always 0): ignored argument of Map_GetCompletionTenths/Map_DrawCompletion, tested with roomMapFlag by MapScreen_UpdatePlayerMarker */
@@ -1149,7 +1157,7 @@ struct GameState {
     /* 0x000A8 */ u32 saveGold; /* playerStatus.currentGold at save time */
     /* 0x000AC */ u32 inGameTimer;
     /* 0x000B0 */ u32 bestBossRushTimeFrames; // replaced by entity 26 unk_4F8 when 0 or larger (BossRushResultUpdate)
-    /* 0x000B4 */struct MapCellBits mapCells[2][40];
+    /* 0x000B4 */ struct MapCellBits mapCells[2][40];
     /* Resume position, stored when saving and used by the load (Room_LoadAtCamera). */
     /* 0x00334 */ u16 savedCameraX;
     /* 0x00336 */ u16 savedCameraY;
@@ -1338,7 +1346,7 @@ struct PlayerStatus {
     /* 0x1325C */ u32 inputOverrides; /* INPUT_OVERRIDE_* (constants/input_overrides.h): Down held, attack pressed; cleared after the player update */
     /* 0x13260 */ u32 soulStateFlags; /* active soul states SOUL_STATE_* (Player_TestSoulStateFlags) */
     /* 0x13264 */ u16 totalNbrSoulsCollected;
-    /* 0x13266 */ u8 currentCharacter; // 0: Soma, >= 1: Julius 
+    /* 0x13266 */ u8 currentCharacter; // 0: Soma, >= 1: Julius
     /* 0x13267 */ u8 unused_13267; /* never written by the game code; copied into the save header */
     /* 0x13268 */ u8 equippedWeapon;
     /* 0x13269 */ u8 equippedRedSoul;
@@ -1401,13 +1409,14 @@ struct PlayerStatus {
  * Tiles are copied as rows of 16 tiles (32 in 8bpp) into the 2D OBJ layout.
  */
 /* Type 2 graphics resource of N frames: header, then the frame pointers. */
-#define OBJ_GFX_FRAME_LIST(n) struct {                                      \
-    u8 type;          /* 2 */                                               \
-    u8 frameCount;    /* entries in frames */                               \
-    u8 slotsPerFrame; /* ObjTiles slots of one frame ([2]) */               \
-    u8 loadCount;     /* frames loaded side by side ([3]) */                \
-    const u8 *frames[n];                                                    \
-}
+#define OBJ_GFX_FRAME_LIST(n) \
+    struct { \
+        u8 type;          /* 2 */ \
+        u8 frameCount;    /* entries in frames */ \
+        u8 slotsPerFrame; /* ObjTiles slots of one frame ([2]) */ \
+        u8 loadCount;     /* frames loaded side by side ([3]) */ \
+        const u8 *frames[n]; \
+    }
 
 #define OBJ_GFX_KIND_SINGLE 0 /* one type 0/1 resource */
 #define OBJ_GFX_KIND_FRAMES 1 /* type 2 frame list; frames[] picks the loaded ones */
@@ -1661,7 +1670,7 @@ struct EwramData {
     /* 0x00020 */ struct SaveHeader saveHeaders[2];
 
     /* 0x00060 */ struct GameState gameState;
-    
+
     /* 0x004D4 */ struct LinkSendPlayerRecord linkSendState;
     /* 0x004DC */ struct LinkReceivedPlayerRecord linkReceivedState; /* separate eight-byte receive view; original declaration retained */
     /* 0x004E4 */ struct EwramData_EntityData entityData[0xE0];
@@ -1761,7 +1770,7 @@ struct EwramData {
     /* 0x13078 */ u16 hitRectRight;
     /* 0x1307A */ u16 hitRectBottom;
     /* 0x1307C */ u8 hitTimerOverride[4]; // set per index by Hit_SetTimerOverride; [1] read by Hit_GetTimerOverride1
-    /* 0x1307E */ 
+    /* 0x1307E */
     /* 0x13080 */ struct WhipChainNode whipChainNodes[1];
     /* 0x13090 */ u8 pad_13090[0x13110 - 0x13090];
 

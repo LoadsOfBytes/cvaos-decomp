@@ -40,6 +40,14 @@ enum {
     BAT_FLIGHT_SWOOP = 2,
 };
 
+/* TRUE while the bestiary shows the enemy as an animated preview. */
+static inline s32 Bestiary_IsPreview(void)
+{
+    if (gEwramData->gameState.bestiaryPreview)
+        return TRUE;
+    return FALSE;
+}
+
 void EnemyBatCreate(struct EwramData_EntityData *entity)
 {
     u8 *palette = sBatPalette;
@@ -57,8 +65,7 @@ void EnemyBatCreate(struct EwramData_EntityData *entity)
     Anim_StartIndexed(entity, 0, 0, 1);
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
-    hit = *((u8 *)&gEwramData->gameState + 0x2E) & 0x40;
-    if (hit > 0)
+    if (Bestiary_IsPreview() == TRUE)
     {
         Entity_SetStateAndStage(entity, 0, 4);
     }

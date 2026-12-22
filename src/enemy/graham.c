@@ -2770,7 +2770,6 @@ enum {
 void BossDefeat_EmitParticleWavesUnused(struct EwramData_EntityData *entity)
 {
     struct BurstOffset offsets[4][15];
-    u8 timer;
     memcpy(offsets, sBossDefeatBurstOffsets, sizeof(offsets));
     switch (entity->state)
     {
@@ -2794,14 +2793,13 @@ void BossDefeat_EmitParticleWavesUnused(struct EwramData_EntityData *entity)
             ObjPalette_StartColorFade(0x1F, 0x1F, 0x1F, 0x4000, 0x10000, 0x10);
         }
 
-        timer = *(vu8 *)&entity->timer;
-        if (timer == 0)
+        if (entity->timer == 0)
         {
             entity->timer = 0x40;
             entity->state++;
             break;
         }
-        if ((u8)((u32)entity->timer % 3) == 0 && entity->stage <= 14)
+        if (entity->timer % 3 == 0 && entity->stage <= 14)
         {
             s32 row, side;
             for (row = 0; row <= 3; row++)
@@ -2830,10 +2828,9 @@ void BossDefeat_EmitParticleWavesUnused(struct EwramData_EntityData *entity)
                 }
             }
             entity->stage++;
-            timer = entity->timer;
         }
         entity->accelX.whole -= 0x600;
-        entity->timer = timer - 1;
+        entity->timer--;
         break;
     case GRAHAM_WAVES_STATE_SPAWN_BURST:
         if (entity->timer == 0)

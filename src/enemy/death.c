@@ -1459,6 +1459,21 @@ void DeathRewardEffect_Update(struct EwramData_EntityData *entity)
  * point (256,128) as scale and radius decrease. Release its slot and
  * remove when the radius reaches zero. This entity has no hit callback.
  */
+/* Screen position of a point given relative to the room point (256, 128). */
+static inline s16 DebrisToScreenX(const u16 *x)
+{
+    struct BgLayerState *camera = &gEwramData->bgInfo[1];
+
+    return *x - (camera->xPos.split.pixel - 0x100);
+}
+
+static inline s16 DebrisToScreenY(const s16 *y)
+{
+    struct BgLayerState *camera = &gEwramData->bgInfo[1];
+
+    return *y - (camera->yPos.split.pixel - 0x80);
+}
+
 void DeathDebris_Update(struct EwramData_EntityData *entity)
 {
     u16 slot;
@@ -1520,13 +1535,8 @@ void DeathDebris_Update(struct EwramData_EntityData *entity)
     }
     entity->velX.whole = FixedMulFast(Cos(entity->ext.deathDebris.orbitAngle), entity->ext.deathDebris.radius);
     entity->velY.whole = FixedMulFast(Sin(entity->ext.deathDebris.orbitAngle), entity->ext.deathDebris.radius);
-    {
-        struct BgLayerState *camera;
-        u16 *velXInt = &entity->velX.part16.integer;
-        camera = &gEwramData->bgInfo[1];
-        entity->posX.split.pixel = *velXInt - (u16)(camera->xPos.split.pixel - 0x100);
-        entity->posY.split.pixel = entity->velY.part16.integer - (s16)(camera->yPos.split.pixel - 0x80);
-    }
+    entity->posX.split.pixel = DebrisToScreenX(&entity->velX.part16.integer);
+    entity->posY.split.pixel = DebrisToScreenY(&entity->velY.part16.integer);
     ObjAffine_Set(entity->ext.deathDebris.rotation, entity->ext.deathDebris.scale, entity->ext.deathDebris.scale,
         entity->flipX, 0, entity->affineIndex);
 }

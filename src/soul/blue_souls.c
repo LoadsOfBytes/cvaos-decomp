@@ -364,9 +364,6 @@ void Soma_HandleBlueSoulInput(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *active;
     const struct BlueSoulInfo *info;
     struct EwramData_EntityData *soul;
-    u16 button;
-    u16 *buttonPtr;
-    u16 held;
 
     if (ew->playerState.actionLockFlags & ACTION_LOCK_BLUE_SOUL)
         return;
@@ -376,13 +373,11 @@ void Soma_HandleBlueSoulInput(struct EwramData_EntityData *entity)
     if (active != NULL)
         return;
 
-    buttonPtr = &ew->playerStatus.guardianButton;
-    held = *(vu16 *)&ew->inputData.playerHeldInput; /* volatile read (replaces a pinned register) */
-    if (!(held & (button = *buttonPtr)))
+    if (!(ew->inputData.playerHeldInput & ew->playerStatus.guardianButton))
         return;
 
     info = &sBlueSoulInfo[ew->playerStatus.equippedBlueSoul];
-    if ((info->activationFlags & 2) && !(button &= ew->inputData.playerNewInput))
+    if ((info->activationFlags & 2) && !(ew->inputData.playerNewInput & ew->playerStatus.guardianButton))
         return;
     if (info->updateFunc == NULL)
         return;

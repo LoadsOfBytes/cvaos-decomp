@@ -2242,7 +2242,9 @@ void LegionDestructibleFragment_Update(struct EwramData_EntityData *entity)
     }
     else if (state == LEGION_FRAGMENT_STATE_WALK)
     {
-        register u32 flags asm("r9"); /* FAKEMATCH: priority vs. the flipX byte pointer (sb/sl) */
+        s32 flags;
+        s32 mask = 3;
+
         if (entity->flipX)
             entity->velX.whole = -Q16(0.25);
         else
@@ -2255,8 +2257,7 @@ void LegionDestructibleFragment_Update(struct EwramData_EntityData *entity)
             if (b_)
                 x -= 16;
         } while (0);
-        flags = 3;
-        flags &= res;
+        flags = res & mask;
         if (flags)
             entity->flipX ^= 1;
         if (!Collision_IsSlopeTile(bg->xPos.part16.integer + entity->posX.part16.integer,

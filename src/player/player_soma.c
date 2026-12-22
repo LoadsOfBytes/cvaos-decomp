@@ -2342,6 +2342,11 @@ static inline s32 TryBackdash(struct EwramData_EntityData *entity)
 
 #define DUST_SIDE (!gEwramData->playerState.player->flipX)
 
+static inline u8 Player_IsAirborne(struct EwramData_EntityData *entity)
+{
+    return entity->ext.player.actionFlags & PLAYER_ACTION_AIRBORNE;
+}
+
 /* These inline boundaries keep address temporaries separate during allocation. */
 static inline u16 GetDamageType(struct EwramData *data)
 {
@@ -2472,14 +2477,11 @@ static inline void Soma_UpdateGroundAnim(struct EwramData_EntityData *entity, s3
 void Soma_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData *hurtData;
-    u32 *hurtFlags;
     s32 maxAir;
     s32 maxSpeed;
     s32 speed;
     s32 count;
     u16 x, y;
-    /* HI mode retains the temporary -1 and copy shared with the Julius twin. */
-    register s16 none asm("r5"); /* FAKEMATCH: pinned register */
     u8 kind;
 
     maxAir = 0x18000;
@@ -2545,7 +2547,6 @@ void Soma_Update(struct EwramData_EntityData *entity)
         PLAYER_CONVEYOR_VELOCITY(entity) = -gEwramData->gameState.conveyorSpeed;
         break;
     }
-    none = -1;
     entity->ext.player.floorKind = 0xFF;
     if (gEwramData->playerState.pendingHitDamage != 0)
     {
@@ -2612,12 +2613,10 @@ void Soma_Update(struct EwramData_EntityData *entity)
                     Soma_ResolveBatExitCollision(entity);
                 entity->palette = 0;
                 hurtData = gEwramData;
-                hurtFlags = &hurtData->playerState.actionLockFlags;
                 hurtData->playerState.actionLockFlags &= ~(ACTION_LOCK_HORIZONTAL_MOVE | ACTION_LOCK_ANIMATION);
-                if (GetDamageType(hurtData) == 0 && !(FLAGS(entity) & PLAYER_ACTION_AIRBORNE))
+                if (GetDamageType(hurtData) == 0 && !Player_IsAirborne(entity))
                 {
-                    none |= entity->animScriptIndex;
-                    entity->animScriptIndex = none;
+                    entity->animScriptIndex |= -1;
                     if (!(FLAGS(entity) & PLAYER_ACTION_CROUCHING))
                     {
                         if ((!entity->flipX && GetHitX(hurtData) > entity->posX.whole)
@@ -2628,7 +2627,7 @@ void Soma_Update(struct EwramData_EntityData *entity)
                     }
                     else
                     {
-                        SetPlayerAnimBoxFlags(entity, 0xF, sSomaCrouchBodyBoxes, 0, hurtFlags);
+                        SetPlayerAnimBoxFlags(entity, 0xF, sSomaCrouchBodyBoxes, 0, &hurtData->playerState.actionLockFlags);
                     }
                     SetHitTimer(entity, 8, 50);
                     FLAGS(entity) |= PLAYER_ACTION_HURT;

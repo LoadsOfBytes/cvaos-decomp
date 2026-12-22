@@ -21,6 +21,7 @@
 #include "data/enemy_data.h"
 #include "data/graphics.h"
 #include "damage_numbers.h"
+#include "math_inline.h"
 #include "entity_motion.h"
 #include "constants/songs.h"
 
@@ -366,6 +367,12 @@ void Arachne_UpdateWalk(struct EwramData_EntityData *entity)
         Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 12); \
     }
 
+/* Advance the beam by one step; nonzero when it touched something in `mask`. */
+static inline u8 MoveBeam(struct EwramData_EntityData *beam, s32 mask)
+{
+    return Entity_MoveWithCollisionDefault(beam, 0, 0) & mask;
+}
+
 /**
  * @brief Attack state machine (ARACHNE_STATE_ATTACK): rear up and sweep a beam traced from
  * the mouth to the first wall each frame (contact
@@ -440,27 +447,18 @@ void Arachne_UpdateAttack(struct EwramData_EntityData *entity)
             y = 3;
             r = RandomNumberGenerator() & y;
             wall = 4;
-            while (!(Entity_MoveWithCollisionDefault(p, 0, 0) & wall))
+            while (!MoveBeam(p, wall))
             {
-                s32 adx;
-
                 if (EntityIsOutsideScreen(p, 0))
                     goto delete;
-                x = Target_GetX(entity) - p->posX.whole;
-                y = Target_GetY(entity) - p->posY.whole;
-                adx = x;
-                if (x < 0)
-                    adx = -x;
-                if (adx <= 0x7FFFF && (u32)(y + 0x1FFFF) <= 0x21FFFE)
+                x = AddOffset(Target_GetX(entity), -p->posX.whole);
+                y = AddOffset(Target_GetY(entity), -p->posY.whole);
+                if (Abs(x) <= 0x7FFFF && (u32)(y + 0x1FFFF) <= 0x21FFFE)
                     Hit_CheckWithPlayer(&hit, p);
                 if (p->timer <= 3 && r == (p->timer & 3))
                 {
-                    register u32 m asm("r5"); /* FAKEMATCH: pinned register */
-
-                    x = RandomNumberGenerator();
-                    m = 0x1FFFF;
-                    x = (x & m) - 0x10000;
-                    y = (RandomNumberGenerator() & m) - 0x10000;
+                    x = (RandomNumberGenerator() & 0x1FFFF) - 0x10000;
+                    y = (RandomNumberGenerator() & 0x1FFFF) - 0x10000;
 
                     Arachne_SpawnEffect(entity, p->posX.whole + x, p->posY.whole + y, 7, 1);
                 }

@@ -10,6 +10,6 @@
 #define Q16(x) ((s32)((x) * 0x10000))
 
 /* Whole pixels of a 16.16 value, rounded toward zero. */
-#define Q16_TO_INT(x) ((x) < 0 ? -(-(x) >> 16) : (x) >> 16)
+#define Q16_TO_INT(x) ((x) < 0 ? -(-(x) >> 16) : (s16)((x) >> 16))
 
 #endif /* FIXED_POINT_H */

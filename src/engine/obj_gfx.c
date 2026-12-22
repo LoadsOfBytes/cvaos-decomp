@@ -90,17 +90,14 @@ void ObjGfx_Release(s16 tileSlot)
     }
 
     entry = gEwramData->objGfxUsedHead;
-    if (entry != -1)
+    if (entry != -1 && gEwramData->objGfx[entry].tileSlot != tileSlot)
     {
-        while (gEwramData->objGfx[entry].tileSlot != tileSlot)
+        do
         {
-            do {} while (0); /* FAKEMATCH: empty do/while(0) only adds a loop note for the register allocator */
             entry = gEwramData->objGfx[entry].next;
             if (entry == -1)
-            {
                 return;
-            }
-        }
+        } while (gEwramData->objGfx[entry].tileSlot != tileSlot);
     }
 
     freeHead = gEwramData->objGfxFreeHead;

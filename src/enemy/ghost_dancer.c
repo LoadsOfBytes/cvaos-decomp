@@ -34,9 +34,8 @@ enum {
     GHOST_DANCER_STATE_PREVIEW = 5,
 };
 
-void EnemyGhostDancerCreate(struct EwramData_EntityData *input)
+void EnemyGhostDancerCreate(struct EwramData_EntityData *entity)
 {
-    register struct EwramData_EntityData *entity asm("r4") = input; /* FAKEMATCH: pinned register (without it r4 and r5 swap in the whole function) */
     if (GhostDancer_LoadGraphics(entity))
     {
         entity->spriteLayer = 3;
@@ -44,10 +43,12 @@ void EnemyGhostDancerCreate(struct EwramData_EntityData *input)
         entity->state = GHOST_DANCER_STATE_START;
         entity->stage = 0;
         entity->subState = 0;
-        /* The byte temporary also provides the zero written below when this
-         * test is false. */
         if (gEwramData->gameState.bestiaryPreview)
+        {
             entity->state = GHOST_DANCER_STATE_PREVIEW;
+            entity->stage = 0;
+            entity->subState = 0;
+        }
         else
         {
             entity->ext.ghostDancer.phase = 0;

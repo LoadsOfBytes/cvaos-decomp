@@ -681,26 +681,11 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
     if (entity->subState & 1)
     {
         struct EwramData_EntityData *fx;
-        s32 x, y;
         s32 a = (s16)(entity->ext.deathWeapon.angle - ANGLE_90);
 
-        x = Cos(a);
-        y = 0x80000;
-        do
-        {
-            do
-            {
-                x = x * 48 + RandomSigned(y);
-            } while (0);
-        } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
-        do
-        {
-            do
-            {
-                y = Sin(a) * 48 + RandomSigned(y);
-            } while (0);
-        } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
-        fx = Effect_SpawnShared(entity->posX.whole + x, entity->posY.whole + y, 0, 6);
+        dx = Cos(a) * 48 + RandomSigned(0x80000);
+        dy = Sin(a) * 48 + RandomSigned(0x80000);
+        fx = Effect_SpawnShared(entity->posX.whole + dx, entity->posY.whole + dy, 0, 6);
         if (fx != NULL)
             fx->accelY.whole = -0x800;
     }
@@ -1856,17 +1841,29 @@ static inline u8 RandomChoice(void)
     return RandomNumberGenerator() & 0x3F;
 }
 
+static inline s32 PlayerY(void)
+{
+    return PLAYER->posY.whole;
+}
+
+static inline s32 HoverHeight(s32 y, s32 wave)
+{
+    s32 base = y / 8;
+    s32 offset = wave * 16 + 0x500000;
+
+    return base + offset;
+}
+
 /**
  * @brief Hover state (3): track player X and oscillating height, then choose
  * dash (4), throw (5) or wall attack (6).
  */
 void Death_UpdateHover(struct EwramData_EntityData *entity)
 {
-    s32 ty, s, acc, q;
-    u32 r;
-    s32 px;
+    s32 ty;
+    s32 acc;
     s32 x;
-    s32 y;
+    u32 r;
 
     switch (entity->subState)
     {
@@ -1875,24 +1872,16 @@ void Death_UpdateHover(struct EwramData_EntityData *entity)
         entity->subState = DEATH_HOVER_TRACK;
         /* Fall through. */
     case DEATH_HOVER_TRACK:
-        ty = PLAYER->posY.whole;
-        s = Sin(entity->timer << 8);
-        if (ty < 0)
-            ty += 7;
-        q = ty >> 3;
-        s = (s << 4) + 0x500000;
-        ty = q + s;
-        if (ty <= 0x3FFFFF)
+        ty = HoverHeight(PlayerY(), Sin(entity->timer << 8));
+        if (ty < 0x400000)
             ty = 0x400000;
         entity->timer++;
 
-        px = PlayerX();
+        x = PlayerX();
         acc = 0x400;
-
-        x = entity->posX.whole;
-        if (px < x - 0x400000)
+        if (x < entity->posX.whole - 0x400000)
             entity->accelX.whole = -0x400;
-        else if (px > x + 0x400000)
+        else if (x > entity->posX.whole + 0x400000)
             entity->accelX.whole = acc;
         else
         {
@@ -1900,10 +1889,9 @@ void Death_UpdateHover(struct EwramData_EntityData *entity)
             EntityDampVelocityX(entity, 0x28);
         }
 
-        y = entity->posY.whole;
-        if (ty < y - 0x100000)
+        if (ty < entity->posY.whole - 0x100000)
             entity->accelY.whole = -0x400;
-        else if (ty > y + 0x100000)
+        else if (ty > entity->posY.whole + 0x100000)
             entity->accelY.whole = acc;
         else
         {
@@ -1913,10 +1901,7 @@ void Death_UpdateHover(struct EwramData_EntityData *entity)
 
         EntityAccelerateAndMove(entity, 0x14000);
         /* ty also holds the zero passed into states 4/6. */
-        do
-        {
-            ty = entity->timer & 0x1F;
-        } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
+        ty = entity->timer & 0x1F;
         if (ty == 0 && (RandomNumberGenerator() & 0x3F) <= 0x2F)
         {
             r = RandomChoice();

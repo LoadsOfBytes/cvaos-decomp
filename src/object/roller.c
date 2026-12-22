@@ -137,9 +137,12 @@ static inline struct EwramData_EntityData *Player(struct EwramData **ew)
     return (*ew)->playerState.player;
 }
 
-static inline s32 PackY(s32 value, u8 mask)
+/* Hit box offset: x in the low byte, the integer part of y in the next one. */
+static inline s32 PackPoint(s32 x, s32 y, u8 mask)
 {
-    return (Q16_TO_INT(value) & mask) << 8;
+    if (y < 0)
+        return x + ((-(-y >> 16) & mask) << 8);
+    return x + (((y >> 16) & mask) << 8);
 }
 
 /**
@@ -240,28 +243,25 @@ void RollerVariant0_Update(struct EwramData_EntityData *entity)
     y = Q16_TO_INT(length) * Sin(entity->ext.roller.angle);
     {
         s32 left = -radius;
+        s32 halfWidth = radius << 16;
+        s32 width;
         u16 packedX;
-        length = radius << 16;
+        u8 mask;
+        s32 sum;
+        s32 box;
+
         if (x < 0)
             left -= -x >> 16;
         else
             left += x >> 16;
         packedX = left & 0xFF;
-        left = packedX;
-        {
-            u8 mask = 0xFF;
-            length <<= 1;
-            {
-                s32 sum = left + PackY(y, mask) + length;
-                {
-                    s32 k = 0x14000000;
-                    asm("" ::"r"(k));
-                    left = sum + k;
-                }
-                HitBox_SetBodyRaw(entity, left);
-            }
-        }
-    } /* FAKEMATCH: k stays a pseudo (no combine/equiv fold), sum chain stays in r0 */
+        mask = 0xFF;
+        width = halfWidth * 2;
+        sum = PackPoint(packedX, y, mask) + width;
+        box = 20 << 24; /* height */
+        box += sum;
+        HitBox_SetBodyRaw(entity, box);
+    }
     ObjAffine_Set(entity->ext.roller.angle, entity->ext.roller.scale, entity->ext.roller.scale,
         entity->flipX, 0, entity->affineIndex);
 }

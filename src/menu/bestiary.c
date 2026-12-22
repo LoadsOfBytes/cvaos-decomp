@@ -399,6 +399,7 @@ void BestiaryMenu_DrawEntry(struct EwramData_EntityData *page)
     s32 tile;
     s32 k;
     s32 pal;
+    s32 baseTile;
     s32 sx;
     s32 sy;
     s32 top;
@@ -484,17 +485,15 @@ void BestiaryMenu_DrawEntry(struct EwramData_EntityData *page)
     {
         HudMap_ClearTiles(0x18, 2, 3);
         tile = 0x309;
-        HudMap_WriteTilesWide(0x19, 1, tile + 0x90, 2);
+        baseTile = tile + 0x90;
+        HudMap_WriteTilesWide(0x19, 1, baseTile, 2);
         tile += 0xA0;
         HudMap_WriteTilesWide(0x19, 2, tile, 2);
     }
     else if (SoulInventory_GetSoulTotal(entry->soulType, entry->soulIndex - 1))
     {
-        {
-            /* otherwise local-alloc folds pal + 8 via REG_EQUIV */
-            register s32 p_ asm("r2") = pal; /* FAKEMATCH: pinned register */
-            tile = p_ + 8;
-        }
+        baseTile = pal;
+        tile = baseTile + 8;
         HudMap_WriteTilesWide(sx, sy, tile + (k << 4), 3);
         HudMap_WriteTilesWide(sx, sy + 1, tile += (k + 1) << 4, 3);
     }

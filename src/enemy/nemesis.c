@@ -393,7 +393,7 @@ void Nemesis_UpdatePositioning(struct EwramData_EntityData *entity)
         do
         {
             both = reachedY & reachedX;
-        } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
+        } while (0); /* FAKEMATCH: the loop end keeps the result in its own register */
         if (both == 1 && entity->state != NEMESIS_STATE_ATTACK_SELECTION)
         {
             entity->state = NEMESIS_STATE_ATTACK_SELECTION;

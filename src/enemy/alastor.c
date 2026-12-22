@@ -354,7 +354,7 @@ void Alastor_UpdateApproach(struct EwramData_EntityData *entity)
         do
         {
             both = reachedY & reachedX;
-        } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
+        } while (0); /* FAKEMATCH: the loop end keeps the result in its own register */
         if (both == 1)
         {
             entity->state = ALASTOR_STATE_ATTACK_SELECTION;

@@ -2873,6 +2873,34 @@ static inline void Chaos2Snake_PickPoint(struct EwramData_EntityData *e)
     e->ext.chaosSnake.point = r;
 }
 
+static inline u8 Chaos2Snake_RandomPoint(void)
+{
+    return RandomNumberGenerator() & 3;
+}
+
+/* Same choice as Chaos2Snake_PickPoint: a point other than the current one. */
+static inline void Chaos2Snake_PickNewPoint(struct EwramData_EntityData *e)
+{
+    s32 r;
+
+    for (;;)
+    {
+        if (RandomNumberGenerator() % 3 != 0)
+        {
+            r = Chaos2Snake_RandomPoint();
+            if (e->ext.chaosSnake.point != r)
+                break;
+        }
+        else
+        {
+            r = Chaos2Snake_RandomPoint() + 4;
+            if (e->ext.chaosSnake.point != r)
+                break;
+        }
+    }
+    e->ext.chaosSnake.point = r;
+}
+
 /**
  * @brief Snake head update: move along its path, record the 120-entry position
  * history for the segments and fire shots (Chaos2SnakeHead_FireShot); break
@@ -3135,29 +3163,11 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                         }
                         else
                         {
-                            s32 m_;
-
                             e->spriteLayer = 0x11;
                             e->hit.flags &= ~HIT_NO_ATTACK;
                             e->hit.flags &= ~HIT_NO_DAMAGE;
                             e->ext.chaosSnake.mode = 2;
-                            /* Same as Chaos2Snake_PickPoint, written with gotos. */
-
-                            m_ = 3;
-                            goto t3;
-                        b3:
-                            r = (RandomNumberGenerator() & m_) + 4;
-                            if (e->ext.chaosSnake.point != r)
-                                goto pk3;
-                        t3:
-                            if (RandomNumberGenerator() % 3 == 0)
-                                goto b3;
-                            r = RandomNumberGenerator() & m_;
-                            if (e->ext.chaosSnake.point == r)
-                                goto t3;
-
-                        pk3:
-                            e->ext.chaosSnake.point = r;
+                            Chaos2Snake_PickNewPoint(e);
                         }
                     }
                     e->ext.chaosSnake.turn = 0;

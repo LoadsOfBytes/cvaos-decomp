@@ -848,57 +848,52 @@ enum {
 void WhiteDragonBreath_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    u32 box0, box1, box2;
-    u32 *box;
-    box0 = 0x0A0AFBFB;
-    box1 = 0x1010F8F8;
-    box2 = 0x0A0AFBFB;
+    u32 smallBox = HITBOX(-5, -5, 10, 10);
+    u32 mediumBox = HITBOX(-8, -8, 16, 16);
+    u32 largeBox = HITBOX(-5, -5, 10, 10);
+
     entity->flipX = RandomNumberGenerator() % 2;
     entity->flipY = RandomNumberGenerator() % 2;
     switch (entity->state)
     {
     case WHITE_DRAGON_BREATH_STATE_SMALL:
         EntityMove(entity);
-        if (entity->timer++ <= 5)
+        if (entity->timer++ > 5)
         {
-            Hit_CheckWithPlayer(&result, entity);
-            break;
+            entity->state++;
+            entity->timer = 0;
+            entity->animFrame++;
+            entity->spriteLayer++;
+            HitBox_SetBody(entity, &smallBox);
+            HitBox_SetAttack(entity, &smallBox);
         }
-        entity->state++;
-        entity->timer = 0;
-        entity->animFrame++;
-        entity->spriteLayer++;
-        box = &box0;
-        goto set_boxes;
+        Hit_CheckWithPlayer(&result, entity);
+        break;
     case WHITE_DRAGON_BREATH_STATE_MEDIUM:
         EntityMove(entity);
-        if (entity->timer++ <= 5)
+        if (entity->timer++ > 5)
         {
-            Hit_CheckWithPlayer(&result, entity);
-            break;
+            entity->state++;
+            entity->timer = 0;
+            entity->spriteLayer++;
+            entity->animFrame++;
+            HitBox_SetBody(entity, &mediumBox);
+            HitBox_SetAttack(entity, &mediumBox);
         }
-        entity->state++;
-        entity->timer = 0;
-        entity->spriteLayer++;
-        entity->animFrame++;
-        box = &box1;
-        goto set_boxes;
+        Hit_CheckWithPlayer(&result, entity);
+        break;
     case WHITE_DRAGON_BREATH_STATE_LARGE:
         EntityDampVelocityX(entity, 6);
         EntityDampVelocityY(entity, 6);
         EntityMove(entity);
-        if (entity->timer++ <= 13)
+        if (entity->timer++ > 13)
         {
-            Hit_CheckWithPlayer(&result, entity);
-            break;
+            entity->state++;
+            entity->timer = 0;
+            entity->animFrame++;
+            HitBox_SetBody(entity, &largeBox);
+            HitBox_SetAttack(entity, &largeBox);
         }
-        entity->state++;
-        entity->timer = 0;
-        entity->animFrame++;
-        box = &box2;
-    set_boxes:
-        HitBox_SetBody(entity, box);
-        HitBox_SetAttack(entity, box);
         Hit_CheckWithPlayer(&result, entity);
         break;
     case WHITE_DRAGON_BREATH_STATE_SHRINK:

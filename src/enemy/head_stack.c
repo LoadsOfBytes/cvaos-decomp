@@ -611,12 +611,6 @@ void HeadStackSegment_Update(struct EwramData_EntityData *entity)
 
 /* HeadStack_Create: create a stack of child segments from table sHeadStackDebrisGraphics. */
 
-struct Flags58 {
-    u8 rest:6;
-    u8 flipX:1;
-    u8 flipY:1;
-} __attribute__((packed));
-
 static inline u8 InitFromTable(struct EwramData_EntityData *entity, s32 type)
 {
     const struct HeadStackGraphics *info = &sHeadStackDebrisGraphics[type];
@@ -632,7 +626,6 @@ void HeadStack_Create(struct EwramData_EntityData *entity, s32 type)
     s32 failed = 0;
     s32 savedY;
     u8 *slot;
-    u8 *slots;
     s32 i;
     struct EwramData_EntityData *child;
 
@@ -657,62 +650,51 @@ void HeadStack_Create(struct EwramData_EntityData *entity, s32 type)
         entity->spawnParam0 = 8;
     savedY = entity->posY.whole;
     slot = entity->ext.headStack.slots;
-    i = 1;
-    slots = slot;
-    goto test;
-body:
-
-    *slot = ENTITY_INDEX(child);
-    child->ext.headStack.level = i - 1;
-    ENTITY_OWNER(child) = entity;
-    child->ext.headStack.type = type;
-    {
-        register s32 off asm("r3") = type << 4; /* FAKEMATCH: pinned register */
-        const struct HeadStackGraphics *info = (const void *)(off + (u32)sHeadStackDebrisGraphics);
-        Entity_LoadGraphics(child, info->graphics, info->palette, 0, info->spriteSheet);
-    }
-    child->enemyId = entity->enemyId;
-    Enemy_ResetFromTemplate(child);
-    Anim_StartIndexed(child, 0, 0, 1);
-    Anim_Update(child);
-    {
-        struct Flags58 *ef = (void *)(ENTITY_RENDER_FLAGS_ADDRESS(entity));
-        u8 v = ef->flipX;
-        register struct Flags58 *cf asm("r4") = (void *)(ENTITY_RENDER_FLAGS_ADDRESS(child)); /* FAKEMATCH: pinned register */
-        cf->flipX = v;
-        ef->flipX ^= 1;
-    }
-    child->spriteLayer = 10;
-    child->posX.whole = entity->posX.whole;
-    child->posY.whole = entity->posY.whole;
-    entity->posY.whole -= 0x160000;
-    child->scrollWithBg = 1;
-    if (gEwramData->gameState.bestiaryPreview)
-    {
-        child->state = HEAD_STACK_SEGMENT_STATE_PREVIEW;
-    }
-    else
-    {
-        child->state = HEAD_STACK_SEGMENT_STATE_WAIT;
-        Hit_Enable(child, 8, Enemy_OnContact, HeadStackSegment_OnHit);
-        HitBox_SetAttackRaw(child, HITBOX(-14, -20, 28, 20));
-        HitBox_SetBodyRaw(child, HITBOX(-14, -20, 28, 20));
-    }
-    i++;
-    slot++;
-test:
-    if (i <= entity->spawnParam0)
+    for (i = 1; i <= entity->spawnParam0; i++, slot++)
     {
         child = Entity_CreateObject(HeadStackSegment_Update);
-        if (child != NULL)
-            goto body;
-        entity->spawnParam0 = i;
-        failed = 1;
+        if (child == NULL)
+        {
+            entity->spawnParam0 = i;
+            failed = 1;
+            break;
+        }
+        *slot = ENTITY_INDEX(child);
+        child->ext.headStack.level = i - 1;
+        ENTITY_OWNER(child) = entity;
+        child->ext.headStack.type = type;
+        {
+            const struct HeadStackGraphics *info = &sHeadStackDebrisGraphics[type];
+
+            Entity_LoadGraphics(child, info->graphics, info->palette, 0, info->spriteSheet);
+        }
+        child->enemyId = entity->enemyId;
+        Enemy_ResetFromTemplate(child);
+        Anim_StartIndexed(child, 0, 0, 1);
+        Anim_Update(child);
+        child->flipX = entity->flipX;
+        entity->flipX ^= 1;
+        child->spriteLayer = 10;
+        child->posX.whole = entity->posX.whole;
+        child->posY.whole = entity->posY.whole;
+        entity->posY.whole -= 0x160000;
+        child->scrollWithBg = 1;
+        if (gEwramData->gameState.bestiaryPreview)
+        {
+            child->state = HEAD_STACK_SEGMENT_STATE_PREVIEW;
+        }
+        else
+        {
+            child->state = HEAD_STACK_SEGMENT_STATE_WAIT;
+            Hit_Enable(child, 8, Enemy_OnContact, HeadStackSegment_OnHit);
+            HitBox_SetAttackRaw(child, HITBOX(-14, -20, 28, 20));
+            HitBox_SetBodyRaw(child, HITBOX(-14, -20, 28, 20));
+        }
     }
 
     if (failed)
     {
-        slot = slots;
+        slot = entity->ext.headStack.slots;
         for (i = entity->spawnParam0; i > 0; slot++, i--)
         {
             child = &gEwramData->entityData[*slot];

@@ -469,7 +469,6 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
     const struct ArmPose *pose = &sDeathWeaponArmPoses[owner->ext.death.dashStep];
     s32 dx, dy, angle;
     s32 zero;
-    u8 t;
     s32 ang;
 
     if (entity->state >= DEATH_WEAPON_STATE_FOLLOW && entity->state <= DEATH_WEAPON_STATE_CATCH && (owner->enemyFlags & ENEMY_FLAG_DEFEATED))
@@ -533,9 +532,10 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
         entity->ext.deathWeapon.angle = (entity->timer << 10) + pose->angle;
         entity->posX.part16.integer = owner->posX.part16.integer + pose->dx;
         entity->posY.part16.integer = owner->posY.part16.integer + pose->dy - entity->timer;
-        if ((t = entity->timer) != 0)
-            goto count;
-        entity->state = DEATH_WEAPON_STATE_FOLLOW;
+        if (entity->timer != 0)
+            entity->timer--;
+        else
+            entity->state = DEATH_WEAPON_STATE_FOLLOW;
         break;
     case DEATH_WEAPON_STATE_FOLLOW:
     {
@@ -598,9 +598,9 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
             PlaySong(0x135);
         entity->ext.deathWeapon.angle += entity->ext.deathWeapon.spin;
         EntityAccelerateAndMove(entity, 0x20000);
-        if ((t = entity->timer) != 0)
+        if (entity->timer != 0)
         {
-            entity->timer = t - 1;
+            entity->timer--;
             break;
         }
         zero = owner->posX.whole - entity->posX.whole;
@@ -621,13 +621,10 @@ void DeathWeapon_Update(struct EwramData_EntityData *entity)
             entity->ext.deathWeapon.spin = entity->ext.deathWeapon.spin * 15 / 16;
         entity->posX.part16.integer = owner->posX.part16.integer;
         entity->posY.part16.integer = owner->posY.part16.integer - 0x26;
-        if ((t = entity->timer) == 0)
-        {
+        if (entity->timer != 0)
+            entity->timer--;
+        else
             entity->state = DEATH_WEAPON_STATE_FOLLOW;
-            break;
-        }
-    count:
-        entity->timer = t - 1;
         break;
     case DEATH_WEAPON_STATE_WALL_TRAVERSAL:
         if (DeathWeapon_UpdateWallTraversal(entity, owner))

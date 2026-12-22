@@ -2085,6 +2085,52 @@ struct EwramPlayerName {
     u8 name[8];
 };
 
+/* The entered name is the code that unlocks Julius. */
+static inline s32 MainMenu_IsJuliusCode(void)
+{
+    s32 index;
+    u8 *name;
+    s32 match = 1;
+
+    for (index = 0, name = (u8 *)&gEwramData->gameState.playerName; index < 8; index++, name++)
+    {
+        if (*name != sNameCodeJulius[index])
+        {
+            match = 0;
+            break;
+        }
+    }
+
+    return match;
+}
+
+/* Secret name check: 2 = NOSOUL, 1 = NOUSE, 0 = an ordinary name. */
+static inline s32 MainMenu_GetNameCode(void)
+{
+    s32 index;
+    u8 *name;
+    s32 match = 1;
+
+    for (index = 0, name = (u8 *)&gEwramData->gameState.playerName; index < 8; index++, name++)
+    {
+        if (*name != sNameCodeNoSoul[index])
+            break;
+        if (index == 7)
+            return 2;
+    }
+
+    for (index = 0, name = (u8 *)&gEwramData->gameState.playerName; index < 8; index++, name++)
+    {
+        if (*name != sNameCodeNoUse[index])
+        {
+            match = 0;
+            break;
+        }
+    }
+
+    return match;
+}
+
 /**
  * @brief Name entry keyboard: move on the 9x4 grid, A types a character (up to
  * eight), L/R move the text cursor, B deletes; return 1 when done, -1 when
@@ -2093,7 +2139,6 @@ struct EwramPlayerName {
 s32 MainMenu_UpdateNameEntry(struct EwramData_EntityData *entity)
 {
     s32 row;
-    s32 secret;
     s32 nextColumn;
     s32 nextKey;
     s32 delEmpty;
@@ -2106,9 +2151,6 @@ s32 MainMenu_UpdateNameEntry(struct EwramData_EntityData *entity)
     s32 i;
     s32 j;
     s32 k;
-    s32 index;
-    s32 flagMatch;
-    s32 characterMatch;
     s32 action;
     s32 result;
     struct SaveHeader *header;
@@ -2116,9 +2158,6 @@ s32 MainMenu_UpdateNameEntry(struct EwramData_EntityData *entity)
     u8 *backScan;
     s32 input;
     u16 song;
-    u8 *cmpC;
-    u8 *cmpA;
-    u8 *cmpB;
     u8 textCursor;
     s32 key;
     u8 *ch;
@@ -2232,60 +2271,14 @@ s32 MainMenu_UpdateNameEntry(struct EwramData_EntityData *entity)
             if (entity->subState == 0)
             {
                 gEwramData->playerStatus.currentCharacter = 0;
-                characterMatch = 1;
-                index = 0;
-                cmpA = (u8 *)&gEwramData->gameState.playerName;
-                for (; index < 8;)
-                {
-                    if (*cmpA != sNameCodeJulius[index])
-                    {
-                        characterMatch = 0;
-                        break;
-                    }
-                    index += 1;
-                    cmpA += 1;
-                }
-                if (characterMatch != 0)
+                if (MainMenu_IsJuliusCode())
                 {
                     song = 0x1E5;
                     gEwramData->playerStatus.currentCharacter = 1;
                 }
                 else
                 {
-                    flagMatch = 1;
-                    index = 0;
-                    cmpB = (u8 *)&gEwramData->gameState.playerName;
-                    goto t9_;
-                e9_:
-                    if (index == 7)
-                    {
-                        secret = 2;
-                        goto sw_;
-                    }
-                    index += 1;
-                    cmpB += 1;
-                t9_:
-                    if (index > 7)
-                        goto f9_;
-                    if (*cmpB == sNameCodeNoSoul[index])
-                        goto e9_;
-                f9_:
-                    index = 0;
-                    cmpC = (u8 *)&gEwramData->gameState.playerName;
-                    goto t_;
-                i_:
-                    index += 1;
-                    cmpC += 1;
-                t_:
-                    if (index <= 7)
-                    {
-                        if (*cmpC == sNameCodeNoUse[index])
-                            goto i_;
-                        flagMatch = 0;
-                    }
-                    secret = flagMatch;
-                sw_:
-                    switch (secret)
+                    switch (MainMenu_GetNameCode())
                     {
                     case 1:
                         song = 0x1B5;

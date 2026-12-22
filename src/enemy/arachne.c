@@ -447,10 +447,16 @@ void Arachne_UpdateAttack(struct EwramData_EntityData *entity)
             y = 3;
             r = RandomNumberGenerator() & y;
             wall = 4;
-            while (!MoveBeam(p, wall))
+            for (;;)
             {
+                if (MoveBeam(p, wall))
+                {
+                    if (!(entity->timer & 3))
+                        Arachne_SpawnEffect(entity, p->posX.whole, p->posY.whole, 5, wall);
+                    break;
+                }
                 if (EntityIsOutsideScreen(p, 0))
-                    goto delete;
+                    break;
                 x = AddOffset(Target_GetX(entity), -p->posX.whole);
                 y = AddOffset(Target_GetY(entity), -p->posY.whole);
                 if (Abs(x) <= 0x7FFFF && (u32)(y + 0x1FFFF) <= 0x21FFFE)
@@ -464,9 +470,6 @@ void Arachne_UpdateAttack(struct EwramData_EntityData *entity)
                 }
                 p->timer++;
             }
-            if (!(entity->timer & 3))
-                Arachne_SpawnEffect(entity, p->posX.whole, p->posY.whole, 5, wall);
-        delete:
             EntityDelete(p);
         }
         if (*flags58 & 0x40)

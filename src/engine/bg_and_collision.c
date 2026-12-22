@@ -1172,7 +1172,7 @@ s32 Collision_IsPointSolid(s32 x, s32 y)
     u32 kind;
     u8 tile;
     s16 height;
-    s32 diff;
+    s16 offset;
     u32 slope;
     u32 platform;
 
@@ -1217,17 +1217,15 @@ s32 Collision_IsPointSolid(s32 x, s32 y)
     if (slope != 0 && platform != 0)
     {
         height = Collision_GetSlopeHeight(tile, x);
-        tile = y & 7;
+        offset = y & 7;
         if (slope == 1)
         {
-            height++, height--; // Fake
-            diff = height - tile;
+            height = height - offset;
         }
         else
         {
-            diff = tile - height;
+            height = offset - height;
         }
-        height = diff;
 
         switch (platform)
         {

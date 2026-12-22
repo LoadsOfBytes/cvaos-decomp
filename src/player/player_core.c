@@ -368,9 +368,10 @@ void Player_ApplyContactDamage(struct PlayerContactDamage *contactDamage)
     u16 defenseBonus;
     s32 reduced;
     s32 raw;
+    u16 effect;
     s32 damage;
     s32 i;
-    u16 hitAttribute;
+    s32 hitAttribute;
     s32 inflicted;
 
     blocked = 0;
@@ -381,11 +382,10 @@ void Player_ApplyContactDamage(struct PlayerContactDamage *contactDamage)
     hitAttribute = Attribute_GetHighestIndex(contactDamage->attributes);
     if (hitAttribute != 0)
     {
-        // temp_r5_2 = (s16) gEwramData->playerState.player->posX.split.pixel;
-        // temp_r5 = temp_r5_2 + RandomSigned(8);
+        effect = hitAttribute;
         x = Player_GetX() + RandomSigned(8);
         y = Player_GetOverheadY() + RandomSigned(4);
-        HitEffect_Spawn((s16)x, (s16)y, (u16)hitAttribute);
+        HitEffect_Spawn((s16)x, (s16)y, effect);
     }
     if (!gEwramData->gameState.difficultyMode)
     {
@@ -471,7 +471,6 @@ void Player_ApplyContactDamage(struct PlayerContactDamage *contactDamage)
                     PlaySong(sStatusEffectApplications[i].soundId);
                 }
             }
-            contactDamage->sourceX++, contactDamage->sourceX--; // Fake
         }
     }
     return;

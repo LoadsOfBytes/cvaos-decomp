@@ -1025,7 +1025,7 @@ s32 BgMap_ScrollLeft(s32 bgIndex, struct BgLayerState *bg, s32 deltaX)
     u16 tileY;
     s32 vramBase = BG_SCREEN_ADDR_INT(28);
 
-    bg++, bg--; // FAKE
+    bg++, bg--; /* FAKEMATCH: extra references give bg its register */
     if ((bg->xPos.whole + deltaX) < 0)
     {
         deltaX = -bg->xPos.whole;
@@ -1365,7 +1365,7 @@ s32 BgMap_ScrollUp(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
     u16 tileX;
     s32 vramBase = BG_SCREEN_ADDR_INT(28);
 
-    bg++, bg--; // FAKE
+    bg++, bg--; /* FAKEMATCH: extra references give bg its register */
     if ((bg->yPos.whole + deltaY) < 0)
     {
         deltaY = -bg->yPos.whole;

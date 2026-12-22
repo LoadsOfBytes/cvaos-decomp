@@ -1147,7 +1147,7 @@ void Conversation_Setup(s32 script, s32 group, s32 entry)
 {
     u16 *state = (u16 *)&gEwramData->sharedScratchBuffer[0x500];
     state[0] = script;
-    state[1] = 0;
+    state[1] = 0; /* step */
     state[2] = group;
     state[3] = entry;
 }

@@ -263,6 +263,8 @@ void Entity_UpdateAll(void)
     }
 }
 
+/* Byte distance divided by the entity size: the original calls __udivsi3 here,
+ * which plain pointer subtraction does not produce. */
 static inline u8 EntityGetSlot_Inline(struct EwramData_EntityData *entity)
 {
     return ((u8 *)entity - (u8 *)&gEwramData->entityData[0]) / sizeof(struct EwramData_EntityData);
@@ -483,8 +485,7 @@ void EntityUpdateNothing(struct EwramData_EntityData *entity)
  */
 u8 EntityGetSlot(struct EwramData_EntityData *entity)
 {
-    /* Same code as EntityGetSlot_Inline. */
-    return ((u8 *)entity - (u8 *)&gEwramData->entityData[0]) / sizeof(struct EwramData_EntityData);
+    return EntityGetSlot_Inline(entity);
 }
 
 /**

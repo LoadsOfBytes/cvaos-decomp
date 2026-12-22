@@ -434,8 +434,9 @@ void MinotaurAxe_Update(struct EwramData_EntityData *entity)
         break;
     case MINOTAUR_AXE_STATE_FLY:
     {
-        u16 rx, ry;
-        s32 dx, dy, hit, i, drop;
+        s16 rx, ry;
+        s32 dx, dy, i;
+        s16 pushUp;
         struct EwramData_EntityData *piece;
         s32 graphics;
         entity->ext.minotaurAxe.spin += entity->ext.minotaurAxe.spinSpeed;
@@ -461,34 +462,27 @@ void MinotaurAxe_Update(struct EwramData_EntityData *entity)
         angle -= ANGLE_90;
         dx = Cos(angle) << 4;
         dy = Sin(angle) << 4;
-        rx = (s16)rx + Q16_TO_INT(dx);
-        ry = (s16)ry + Q16_TO_INT(dy);
-        hit = Collision_GetPushUp((s16)rx, (s16)ry + 10) << 16;
-        if (hit == 0)
+        rx += Q16_TO_INT(dx);
+        ry += Q16_TO_INT(dy);
+        pushUp = Collision_GetPushUp(rx, ry + 10);
+        if (pushUp == 0)
             break;
         PlaySong(0x7F);
         graphics = ObjGfx_Find(sCommonObjectGfx);
-        i = 0;
-        drop = hit;
-        goto test;
-    loop:
+        for (i = 0; i <= 3 && (piece = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, MinotaurAxePiece_Update)) != NULL; i++)
         {
             Sprite_Attach(piece, sCommonObjectSpriteSheet, graphics, 6);
             piece->animFrame = Mod(RandomNumberGenerator() >> 4, 3) + 0x40;
-            piece->posX.split.pixel = ScreenX((s16)rx + RandomSigned(4));
+            piece->posX.split.pixel = ScreenX(rx + RandomSigned(4));
             piece->posY.split.pixel = ScreenY(ry) - 8;
             piece->flipX = RandomNumberGenerator() & 1;
             piece->spriteLayer = 0x11;
             piece->scrollWithBg = 1;
             piece->drawFunc = Sprite_DrawEntity;
-            i++;
         }
-    test:
-        if (i <= 3 && (piece = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, MinotaurAxePiece_Update)) != NULL)
-            goto loop;
         if (ENTITY_INDEX(parent) == ENTITY_PARENT_INDEX(entity))
             parent->ext.minotaur.flags &= ~MINOTAUR_FLAG_HAS_AXE;
-        entity->posY.whole += drop;
+        entity->posY.whole += pushUp << 16;
         entity->state = MINOTAUR_AXE_STATE_BREAK;
         entity->timer = 0xC0;
         break;

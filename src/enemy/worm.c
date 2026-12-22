@@ -433,7 +433,7 @@ s32 Worm_GetSlopeAngle(struct EwramData_EntityData *e)
 void Worm_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    s32 zero = 0;
+    s32 amp = 0;
     s32 angle = 0;
     struct EwramData *ew;
 
@@ -515,7 +515,7 @@ void Worm_Update(struct EwramData_EntityData *entity)
         }
         return;
     case WORM_STATE_PREVIEW:
-        ObjAffine_Set(angle, 0x10000, zero + 0x10000, entity->flipX, 0, entity->affineIndex);
+        ObjAffine_Set(angle, 0x10000, amp + 0x10000, entity->flipX, 0, entity->affineIndex);
         Anim_Update(entity);
         return;
     }
@@ -525,7 +525,7 @@ void Worm_Update(struct EwramData_EntityData *entity)
         angle = Worm_GetSlopeAngle(entity);
         entity->accelY.whole = angle;
     }
-    ObjAffine_Set(angle, 0x10000, zero + 0x10000, entity->flipX, 0, entity->affineIndex);
+    ObjAffine_Set(angle, 0x10000, amp + 0x10000, entity->flipX, 0, entity->affineIndex);
     Anim_Update(entity);
 }
 

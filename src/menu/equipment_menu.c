@@ -23,6 +23,7 @@
 #include "menu_page.h"
 #include "item_menu.h"
 #include "constants/songs.h"
+#include "constants/equipment.h"
 
 /* States of EquipmentMenu (entity->state). */
 enum {
@@ -47,7 +48,7 @@ void EquipmentMenu_PrintEquippedNames(void)
     ew = gEwramData;
     equip = &ew->playerStatus;
     text = 0x34F;
-    if (equip->equippedWeapon != 0xFF)
+    if (equip->equippedWeapon != EQUIP_NONE)
     {
         const struct WeaponInfo *w = &((const struct WeaponInfo *)sWeaponInfo)[equip->equippedWeapon];
         text = sItemNameTextIds[w->name];
@@ -62,7 +63,7 @@ void EquipmentMenu_PrintEquippedNames(void)
     {
         text = 0x34F;
         j = i - 1;
-        if (items[j] != 0xFF)
+        if (items[j] != EQUIP_NONE)
         {
             const struct ArmorInfo *a = &((const struct ArmorInfo *)sArmorInfo)[items[j]];
             text = sItemNameTextIds[a->name];
@@ -106,7 +107,7 @@ void EquipmentMenu_ShowSlotDescription(struct PlayerStatus *stats, struct EwramD
     switch (slot)
     {
     case 0:
-        if (stats->equippedWeapon != 0xFF)
+        if (stats->equippedWeapon != EQUIP_NONE)
         {
             s32 id = stats->equippedWeapon;
             const struct WeaponInfo *info = &sWeaponInfo[id];
@@ -117,7 +118,7 @@ void EquipmentMenu_ShowSlotDescription(struct PlayerStatus *stats, struct EwramD
         break;
     case 1:
     case 2:
-        if (((struct EquippedItemIds *)&stats->equippedWeapon)->ids[slot + 3] != 0xFF)
+        if (((struct EquippedItemIds *)&stats->equippedWeapon)->ids[slot + 3] != EQUIP_NONE)
         {
             s32 id = ((struct EquippedItemIds *)&stats->equippedWeapon)->ids[slot + 3];
             const struct ArmorInfo *info = &sArmorInfo[id];
@@ -158,7 +159,7 @@ void EquipmentMenu_DrawEquippedIcons(struct PlayerStatus *stats, void *unusedPag
         switch (i)
         {
         case 0:
-            if (stats->equippedWeapon != 0xFF)
+            if (stats->equippedWeapon != EQUIP_NONE)
             {
                 type = 3;
                 item = stats->equippedWeapon;
@@ -166,7 +167,7 @@ void EquipmentMenu_DrawEquippedIcons(struct PlayerStatus *stats, void *unusedPag
             break;
         case 1:
         case 2:
-            if (((struct EquippedItemIds *)&stats->equippedWeapon)->ids[i + 3] != 0xFF)
+            if (((struct EquippedItemIds *)&stats->equippedWeapon)->ids[i + 3] != EQUIP_NONE)
             {
                 type = 4;
                 item = ((struct EquippedItemIds *)&stats->equippedWeapon)->ids[i + 3];
@@ -739,7 +740,7 @@ void Equipment_PrepareBonuses(s32 category, s32 item)
         equipped[category] = item;
     for (i = 0; i <= 2; i++)
     {
-        if (equipped[i] != 0xFF)
+        if (equipped[i] != EQUIP_NONE)
         {
             const struct ArmorInfo *bonus;
             if (i == 0)

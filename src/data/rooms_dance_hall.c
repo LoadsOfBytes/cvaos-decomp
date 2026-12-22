@@ -12,6 +12,7 @@
 #include "constants/enemy_ids.h"
 #include "constants/areas.h"
 #include "constants/item_categories.h"
+#include "constants/equipment.h"
 #include "constants/item_ids.h"
 #include "constants/room_entities.h"
 #include "constants/soul_types.h"
@@ -1332,7 +1333,7 @@ struct RoomEntityRecord sDanceHall00Entities[] = {
 };
 
 struct RoomEntityRecord sDanceHall01Entities[] = {
-    { .x = 120, .y = 184, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_ARMOR, .spawnParam0 = 0x39, .spawnParam1 = ITEM_ID_SAMURAI_ARMOR - ITEM_ID_FIRST_ARMOR },
+    { .x = 120, .y = 184, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_ARMOR, .spawnParam0 = 0x39, .spawnParam1 = ARMOR_INDEX(ITEM_ID_SAMURAI_ARMOR) },
     ROOM_ENTITY_LIST_END,
 };
 
@@ -1375,7 +1376,7 @@ struct RoomEntityRecord sDanceHall05Entities[] = {
 };
 
 struct RoomEntityRecord sDanceHall06Entities[] = {
-    { .x = 40, .y = 344, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x15, .spawnParam1 = ITEM_ID_CUTALL - ITEM_ID_FIRST_WEAPON },
+    { .x = 40, .y = 344, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x15, .spawnParam1 = WEAPON_INDEX(ITEM_ID_CUTALL) },
     { .x = 56, .y = 447, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BREAKABLE_PROP },
     { .x = 144, .y = 295, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BREAKABLE_PROP, .spawnParam1 = 0x1 },
     { .x = 160, .y = 175, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BREAKABLE_PROP },
@@ -1508,7 +1509,7 @@ struct RoomEntityRecord sDanceHall15Entities[] = {
 
 struct RoomEntityRecord sDanceHall16Entities[] = {
     { .x = 32, .y = 128, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_WHITE_DRAGON, .spawnParam0 = 0x1 },
-    { .x = 48, .y = 184, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_ARMOR, .spawnParam0 = 0x4a, .spawnParam1 = ITEM_ID_SHERMAN_RING - ITEM_ID_FIRST_ARMOR },
+    { .x = 48, .y = 184, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_ARMOR, .spawnParam0 = 0x4a, .spawnParam1 = ARMOR_INDEX(ITEM_ID_SHERMAN_RING) },
     { .x = 80, .y = 191, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_MIMIC, .spawnParam0 = 0x1 },
     { .x = 208, .y = 191, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_CATOBLEPAS },
     { .x = 288, .y = 191, .spawnIndex = 4, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BREAKABLE_PROP },

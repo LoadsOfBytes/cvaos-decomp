@@ -12,6 +12,7 @@
 #include "constants/enemy_ids.h"
 #include "constants/areas.h"
 #include "constants/item_categories.h"
+#include "constants/equipment.h"
 #include "constants/item_ids.h"
 #include "constants/room_entities.h"
 #include "constants/soul_types.h"
@@ -1013,7 +1014,7 @@ struct RoomDefinition sQuarters21 = {
 struct RoomEntityRecord sQuarters00Entities[] = {
     { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = 0x1, .spawnParam0 = 0x1, .spawnParam1 = 0x36 },
     { .x = 240, .y = 160, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_ARC_DEMON },
-    { .x = 256, .y = 184, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x22, .spawnParam1 = ITEM_ID_DAINSLEF - ITEM_ID_FIRST_WEAPON },
+    { .x = 256, .y = 184, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x22, .spawnParam1 = WEAPON_INDEX(ITEM_ID_DAINSLEF) },
     { .x = 358, .y = 159, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_CONSUMABLE, .spawnParam0 = 0x4f, .spawnParam1 = ITEM_ID_ANCIENT_BOOK_2 },
     ROOM_ENTITY_LIST_END,
 };
@@ -1135,7 +1136,7 @@ struct RoomEntityRecord sQuarters09Entities[] = {
     { .spawnIndex = 5, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = 0x1, .spawnParam0 = 0x1, .spawnParam1 = 0x3d },
     { .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = 0x1, .spawnParam0 = 0x1, .spawnParam1 = 0x3e },
     { .x = 144, .y = 127, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_WITCH },
-    { .x = 192, .y = 191, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_ARMOR, .spawnParam0 = 0x34, .spawnParam1 = ITEM_ID_NINJA_SUIT - ITEM_ID_FIRST_ARMOR },
+    { .x = 192, .y = 191, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_ARMOR, .spawnParam0 = 0x34, .spawnParam1 = ARMOR_INDEX(ITEM_ID_NINJA_SUIT) },
     ROOM_ENTITY_LIST_END,
 };
 
@@ -1147,7 +1148,7 @@ struct RoomEntityRecord sQuarters10Entities[] = {
     { .spawnIndex = 4, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = 0x1, .spawnParam0 = 0x1, .spawnParam1 = 0x30 },
     { .spawnIndex = 5, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = 0x1, .spawnParam0 = 0x1, .spawnParam1 = 0x31 },
     { .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = 0x1, .spawnParam0 = 0x1, .spawnParam1 = 0x32 },
-    { .x = 112, .y = 184, .spawnIndex = 7, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x1a, .spawnParam1 = ITEM_ID_HRUNTING - ITEM_ID_FIRST_WEAPON },
+    { .x = 112, .y = 184, .spawnIndex = 7, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x1a, .spawnParam1 = WEAPON_INDEX(ITEM_ID_HRUNTING) },
     { .x = 656, .y = 184, .spawnIndex = 8, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ROOM_ITEM_SOUL_BASE + SOUL_TYPE_YELLOW, .spawnParam0 = 0x6, .spawnParam1 = 1 },
     { .x = 304, .y = 267, .spawnIndex = 9, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_DISC_ARMOR },
     { .x = 432, .y = 403, .spawnIndex = 10, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_DISC_ARMOR },

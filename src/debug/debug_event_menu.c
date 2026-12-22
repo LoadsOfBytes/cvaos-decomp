@@ -21,6 +21,7 @@
 #include "player_soma.h"
 #include "main_menu.h"
 #include "constants/game_flags.h"
+#include "constants/equipment.h"
 extern int sprintf(char *, const char *, ...);
 
 const u16 sDebugEventMenuPalette[] = {
@@ -447,7 +448,7 @@ s32 DebugEventMenu_RunEventGame(void)
         Player_InitNewGameIfNeeded();
         gEwramData->playerStatus.equippedRedSoul = 0x2D;
         gEwramData->playerStatus.equippedBlueSoul = 3;
-        Player_EquipItem(2, 4);
+        Player_EquipItem(EQUIP_KIND_WEAPON, WEAPON_INDEX(ITEM_ID_BASTARD_SWORD));
 
         for (i = 0; i < 4; i++)
         {

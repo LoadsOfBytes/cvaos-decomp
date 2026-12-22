@@ -22,6 +22,7 @@
 #include "math_inline.h"
 #include "constants/songs.h"
 #include "constants/game_flags.h"
+#include "constants/equipment.h"
 
 struct ItemInfo {
     u16 name;
@@ -60,7 +61,7 @@ s32 EquipmentMenu_UpdateList(struct EwramData_EntityData *page)
         PlaySong(SE_MENU_CONFIRM);
         if (page->subState == 0)
         {
-            if (stats->equippedWeapon != 0xFF)
+            if (stats->equippedWeapon != EQUIP_NONE)
                 EquipmentList_UpdateForEquip(page);
             stats->equippedWeapon = page->ext.menuList.item;
         }
@@ -179,13 +180,13 @@ void Player_EquipItem(s32 category, s32 item)
     struct PlayerStatus *player = &gEwramData->playerStatus;
     switch (category)
     {
-    case 2:
+    case EQUIP_KIND_WEAPON:
         player->equippedWeapon = item;
         break;
-    case 0:
+    case EQUIP_KIND_ARMOR:
         player->equippedArmor = item;
         break;
-    case 1:
+    case EQUIP_KIND_ACCESSORY:
         player->equippedAccessory = item;
         break;
     }
@@ -206,13 +207,13 @@ void EquipmentList_WriteValue(s32 kind, s32 value)
 
     switch (kind)
     {
-    case 2:
+    case EQUIP_KIND_WEAPON:
         list = player->weaponList;
         break;
-    case 0:
+    case EQUIP_KIND_ARMOR:
         list = player->armorList;
         break;
-    case 1:
+    case EQUIP_KIND_ACCESSORY:
         list = player->accessoryList;
         break;
     }
@@ -236,13 +237,13 @@ u8 Player_GetEquippedItem(s32 kind)
 
     switch (kind)
     {
-    case 2:
+    case EQUIP_KIND_WEAPON:
         item = player->equippedWeapon;
         break;
-    case 0:
+    case EQUIP_KIND_ARMOR:
         item = player->equippedArmor;
         break;
-    case 1:
+    case EQUIP_KIND_ACCESSORY:
         item = player->equippedAccessory;
         break;
     }

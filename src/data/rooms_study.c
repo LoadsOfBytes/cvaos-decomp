@@ -12,6 +12,7 @@
 #include "constants/enemy_ids.h"
 #include "constants/areas.h"
 #include "constants/item_categories.h"
+#include "constants/equipment.h"
 #include "constants/item_ids.h"
 #include "constants/room_entities.h"
 #include "constants/soul_types.h"
@@ -970,7 +971,7 @@ struct RoomDefinition sStudy21 = {
 
 struct RoomEntityRecord sStudy00Entities[] = {
     { .x = 24, .y = 120, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_CONSUMABLE, .spawnParam0 = 0x85, .spawnParam1 = ITEM_ID_MELON },
-    { .x = 128, .y = 184, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_HARD_MODE_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x2f, .spawnParam1 = ITEM_ID_KAISER_KNUCKLE - ITEM_ID_FIRST_WEAPON },
+    { .x = 128, .y = 184, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_HARD_MODE_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x2f, .spawnParam1 = WEAPON_INDEX(ITEM_ID_KAISER_KNUCKLE) },
     ROOM_ENTITY_LIST_END,
 };
 
@@ -1066,12 +1067,12 @@ struct RoomEntityRecord sStudy07Entities[] = {
 };
 
 struct RoomEntityRecord sStudy08Entities[] = {
-    { .x = 120, .y = 184, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x29, .spawnParam1 = ITEM_ID_HAMMER - ITEM_ID_FIRST_WEAPON },
+    { .x = 120, .y = 184, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x29, .spawnParam1 = WEAPON_INDEX(ITEM_ID_HAMMER) },
     ROOM_ENTITY_LIST_END,
 };
 
 struct RoomEntityRecord sStudy09Entities[] = {
-    { .x = 48, .y = 127, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_ARMOR, .spawnParam0 = 0x43, .spawnParam1 = ITEM_ID_HEART_PENDANT - ITEM_ID_FIRST_ARMOR },
+    { .x = 48, .y = 127, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_ARMOR, .spawnParam0 = 0x43, .spawnParam1 = ARMOR_INDEX(ITEM_ID_HEART_PENDANT) },
     { .x = 160, .y = 127, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x1 },
     { .x = 208, .y = 127, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x1 },
     { .x = 256, .y = 127, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x1 },
@@ -1082,12 +1083,12 @@ struct RoomEntityRecord sStudy10Entities[] = {
     { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_PUSH_BLOCK_GROUP, .flags = 0x1 },
     { .x = 400, .y = 191, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BREAKABLE_PROP },
     { .x = 400, .y = 447, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BREAKABLE_PROP },
-    { .x = 416, .y = 280, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x13, .spawnParam1 = ITEM_ID_BROADSWORD - ITEM_ID_FIRST_WEAPON },
+    { .x = 416, .y = 280, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x13, .spawnParam1 = WEAPON_INDEX(ITEM_ID_BROADSWORD) },
     ROOM_ENTITY_LIST_END,
 };
 
 struct RoomEntityRecord sStudy11Entities[] = {
-    { .x = 48, .y = 232, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x16, .spawnParam1 = ITEM_ID_WHIP_SWORD - ITEM_ID_FIRST_WEAPON },
+    { .x = 48, .y = 232, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x16, .spawnParam1 = WEAPON_INDEX(ITEM_ID_WHIP_SWORD) },
     { .x = 80, .y = 375, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x5 },
     { .x = 112, .y = 198, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x5 },
     { .x = 175, .y = 415, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_CATOBLEPAS },
@@ -1163,7 +1164,7 @@ struct RoomEntityRecord sStudy20Entities[] = {
 };
 
 struct RoomEntityRecord sStudy21Entities[] = {
-    { .x = 48, .y = 152, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x17, .spawnParam1 = ITEM_ID_BASTARD_SWORD - ITEM_ID_FIRST_WEAPON },
+    { .x = 48, .y = 152, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x17, .spawnParam1 = WEAPON_INDEX(ITEM_ID_BASTARD_SWORD) },
     { .x = 144, .y = 184, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_STUDENT_WITCH },
     { .x = 144, .y = 152, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x2 },
     { .x = 256, .y = 144, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_GIANT_GHOST },

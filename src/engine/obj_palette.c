@@ -14,6 +14,7 @@
 #include "soul_pickup.h"
 #include "effects.h"
 #include "entity_hit.h"
+#include "constants/equipment.h"
 
 extern s32 Player_GetEquippedItem(s32 kind);
 
@@ -169,7 +170,7 @@ void Enemy_DropRewards(struct EwramData_EntityData *entity)
             if (gEwramData->gameState.difficultyMode)
                 chance = 7;
         }
-        if (Player_GetEquippedItem(1) == 0x28)
+        if (Player_GetEquippedItem(EQUIP_KIND_ACCESSORY) == ARMOR_INDEX(ITEM_ID_SOUL_EATER_RING))
             chance += 8;
         rate = info->soulRate;
         rate *= 8;
@@ -189,7 +190,7 @@ void Enemy_DropRewards(struct EwramData_EntityData *entity)
         return;
     which = 0;
     chance = 0;
-    if (Player_GetEquippedItem(1) == 0x27)
+    if (Player_GetEquippedItem(EQUIP_KIND_ACCESSORY) == ARMOR_INDEX(ITEM_ID_RARE_RING))
         chance = 0x20;
     if (((RandomNumberGenerator() >> 1) & 0xFF) < chance + 0x40)
     {
@@ -205,7 +206,7 @@ void Enemy_DropRewards(struct EwramData_EntityData *entity)
     if (item)
     {
         chance = 4;
-        if (Player_GetEquippedItem(1) == 0x27)
+        if (Player_GetEquippedItem(EQUIP_KIND_ACCESSORY) == ARMOR_INDEX(ITEM_ID_RARE_RING))
             chance = 8;
         rate = range * 4;
         luck = (player->currentStats[3] >> 4) - 0x10;
@@ -223,7 +224,7 @@ void Enemy_DropRewards(struct EwramData_EntityData *entity)
     if (!(info->dropItem0 | info->dropItem1))
         return;
     range = 0;
-    if (Player_GetEquippedItem(1) == 0x2B)
+    if (Player_GetEquippedItem(EQUIP_KIND_ACCESSORY) == ARMOR_INDEX(ITEM_ID_GOLD_RING))
         range = 3;
     r = (RandomNumberGenerator() << 19) >> 22;
     if (range ? r <= 0x3F : r <= 7)
@@ -232,6 +233,6 @@ void Enemy_DropRewards(struct EwramData_EntityData *entity)
         return;
     }
     r2 = (RandomNumberGenerator() << 18) >> 22;
-    if (Player_GetEquippedItem(1) == 0x1D ? r2 <= 0x3F : r2 <= 7)
+    if (Player_GetEquippedItem(EQUIP_KIND_ACCESSORY) == ARMOR_INDEX(ITEM_ID_HEART_PENDANT) ? r2 <= 0x3F : r2 <= 7)
         Pickup_CreateMana(x, y, (RandomNumberGenerator() & 0xC0) == 0, 1);
 }

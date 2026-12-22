@@ -41,6 +41,7 @@
 #include "constants/songs.h"
 #include "constants/player_states.h"
 #include "constants/entity_states.h"
+#include "constants/equipment.h"
 #include "sprite_slot.h"
 #include "math_inline.h"
 
@@ -417,7 +418,7 @@ void Player_ApplyContactDamage(struct PlayerContactDamage *contactDamage)
         Player_ShowDamage(0, 0);
         return;
     }
-    if ((gEwramData->playerStatus.equippedArmor == 0x17) && ((RandomNumberGenerator() & 0xF) < 4))
+    if ((gEwramData->playerStatus.equippedArmor == ARMOR_INDEX(ITEM_ID_BLOCKING_MAIL)) && ((RandomNumberGenerator() & 0xF) < 4))
     {
         blocked = 1;
     }
@@ -603,7 +604,7 @@ void Player_UpdateStatusAndRegen(struct EwramData_EntityData *entity)
             Player_ConsumeMP(amount);
         }
     }
-    else if (gEwramData->playerStatus.equippedAccessory != 0x29)
+    else if (gEwramData->playerStatus.equippedAccessory != ARMOR_INDEX(ITEM_ID_RUNE_RING))
     {
         if (!(entity->ext.player.frameCounter & 0x3F))
         {
@@ -615,7 +616,7 @@ void Player_UpdateStatusAndRegen(struct EwramData_EntityData *entity)
         Player_RestoreMP(1);
     }
 
-    if (gEwramData->playerStatus.equippedAccessory == 0x2C)
+    if (gEwramData->playerStatus.equippedAccessory == ARMOR_INDEX(ITEM_ID_CHAOS_RING))
     {
         gEwramData->playerStatus.currentMP = gEwramData->playerStatus.maxMP;
     }
@@ -1860,7 +1861,7 @@ struct EwramData_EntityData *Julius_CreateWhipAttackEntity(struct EwramData_Enti
 
 static inline const struct WeaponInfo *Weapon_GetInfoInline(s32 equippedWeapon)
 {
-    if (equippedWeapon != 0xFF)
+    if (equippedWeapon != EQUIP_NONE)
     {
         return &sWeaponInfo[equippedWeapon];
     }

@@ -12,6 +12,7 @@
 #include "constants/enemy_ids.h"
 #include "constants/areas.h"
 #include "constants/item_categories.h"
+#include "constants/equipment.h"
 #include "constants/item_ids.h"
 #include "constants/room_entities.h"
 #include "constants/soul_types.h"
@@ -1204,7 +1205,7 @@ struct RoomDefinition sTopFloor25 = {
 };
 
 struct RoomEntityRecord sTopFloor00Entities[] = {
-    { .x = 64, .y = 167, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_ARMOR, .spawnParam0 = 0x37, .spawnParam1 = ITEM_ID_DRACULAS_TUNIC - ITEM_ID_FIRST_ARMOR },
+    { .x = 64, .y = 167, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_ARMOR, .spawnParam0 = 0x37, .spawnParam1 = ARMOR_INDEX(ITEM_ID_DRACULAS_TUNIC) },
     { .x = 120, .y = 168, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ROOM_ITEM_SOUL_BASE + SOUL_TYPE_BLUE, .spawnParam0 = 0xa, .spawnParam1 = 3 },
     ROOM_ENTITY_LIST_END,
 };
@@ -1216,12 +1217,12 @@ struct RoomEntityRecord sTopFloor01Entities[] = {
     { .x = 208, .y = 431, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_GARGOYLE },
     { .x = 272, .y = 431, .spawnIndex = 4, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_GARGOYLE },
     { .x = 504, .y = 160, .spawnIndex = 5, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BOSS_DOOR, .flags = 0x1 },
-    { .x = 976, .y = 87, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_HARD_MODE_ITEM, .entityId = ITEM_CATEGORY_ARMOR, .spawnParam0 = 0x46, .spawnParam1 = ITEM_ID_TEAR_OF_BLOOD - ITEM_ID_FIRST_ARMOR },
+    { .x = 976, .y = 87, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_HARD_MODE_ITEM, .entityId = ITEM_CATEGORY_ARMOR, .spawnParam0 = 0x46, .spawnParam1 = ARMOR_INDEX(ITEM_ID_TEAR_OF_BLOOD) },
     ROOM_ENTITY_LIST_END,
 };
 
 struct RoomEntityRecord sTopFloor02Entities[] = {
-    { .x = 128, .y = 103, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x2c, .spawnParam1 = ITEM_ID_GUNGNER - ITEM_ID_FIRST_WEAPON },
+    { .x = 128, .y = 103, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x2c, .spawnParam1 = WEAPON_INDEX(ITEM_ID_GUNGNER) },
     ROOM_ENTITY_LIST_END,
 };
 
@@ -1278,7 +1279,7 @@ struct RoomEntityRecord sTopFloor08Entities[] = {
     { .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = 0x1, .spawnParam0 = 0x1, .spawnParam1 = 0x34 },
     { .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = 0x1, .spawnParam0 = 0x1, .spawnParam1 = 0x35 },
     { .x = 352, .y = 191, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_FINAL_GUARD },
-    { .x = 464, .y = 151, .spawnIndex = 4, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_ARMOR, .spawnParam0 = 0x45, .spawnParam1 = ITEM_ID_SATANS_RING - ITEM_ID_FIRST_ARMOR },
+    { .x = 464, .y = 151, .spawnIndex = 4, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_ARMOR, .spawnParam0 = 0x45, .spawnParam1 = ARMOR_INDEX(ITEM_ID_SATANS_RING) },
     ROOM_ENTITY_LIST_END,
 };
 
@@ -1437,7 +1438,7 @@ struct RoomEntityRecord sTopFloor21Entities[] = {
 };
 
 struct RoomEntityRecord sTopFloor23Entities[] = {
-    { .x = 80, .y = 119, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x20, .spawnParam1 = ITEM_ID_KALADBOLG - ITEM_ID_FIRST_WEAPON },
+    { .x = 80, .y = 119, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x20, .spawnParam1 = WEAPON_INDEX(ITEM_ID_KALADBOLG) },
     { .x = 176, .y = 927, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_BASILISK },
     { .x = 200, .y = 600, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_ERINYS },
     { .x = 344, .y = 735, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_RED_MINOTAUR },

@@ -12,6 +12,7 @@
 #include "constants/enemy_ids.h"
 #include "constants/areas.h"
 #include "constants/item_categories.h"
+#include "constants/equipment.h"
 #include "constants/item_ids.h"
 #include "constants/room_entities.h"
 #include "constants/soul_types.h"
@@ -588,7 +589,7 @@ struct RoomEntityRecord sForbidden03Entities[] = {
 
 struct RoomEntityRecord sForbidden04Entities[] = {
     { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = 0x1, .spawnParam0 = 0x1, .spawnParam1 = 0x1d },
-    { .x = 48, .y = 88, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x23, .spawnParam1 = ITEM_ID_CLAIMH_SOLAIS - ITEM_ID_FIRST_WEAPON },
+    { .x = 48, .y = 88, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x23, .spawnParam1 = WEAPON_INDEX(ITEM_ID_CLAIMH_SOLAIS) },
     ROOM_ENTITY_LIST_END,
 };
 
@@ -608,7 +609,7 @@ struct RoomEntityRecord sForbidden06Entities[] = {
     { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = 0x1, .spawnParam0 = 0x1, .spawnParam1 = 0x1d },
     { .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = 0x1, .spawnParam0 = 0x1, .spawnParam1 = 0x20 },
     { .x = 128, .y = 191, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_MIMIC, .spawnParam0 = 0x1 },
-    { .x = 208, .y = 88, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x24, .spawnParam1 = ITEM_ID_JOYEUSE - ITEM_ID_FIRST_WEAPON },
+    { .x = 208, .y = 88, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x24, .spawnParam1 = WEAPON_INDEX(ITEM_ID_JOYEUSE) },
     ROOM_ENTITY_LIST_END,
 };
 

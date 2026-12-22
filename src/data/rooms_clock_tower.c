@@ -12,6 +12,7 @@
 #include "constants/enemy_ids.h"
 #include "constants/areas.h"
 #include "constants/item_categories.h"
+#include "constants/equipment.h"
 #include "constants/item_ids.h"
 #include "constants/room_entities.h"
 #include "constants/soul_types.h"
@@ -1550,7 +1551,7 @@ struct RoomEntityRecord sClockTower02Entities[] = {
 
 struct RoomEntityRecord sClockTower03Entities[] = {
     { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = 0x1, .spawnParam0 = 0x1, .spawnParam1 = 0x1b },
-    { .x = 72, .y = 184, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_ARMOR, .spawnParam0 = 0x35, .spawnParam1 = ITEM_ID_PITCH_BLACK_SUIT - ITEM_ID_FIRST_ARMOR },
+    { .x = 72, .y = 184, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_ARMOR, .spawnParam0 = 0x35, .spawnParam1 = ARMOR_INDEX(ITEM_ID_PITCH_BLACK_SUIT) },
     ROOM_ENTITY_LIST_END,
 };
 
@@ -1629,7 +1630,7 @@ struct RoomEntityRecord sClockTower09Entities[] = {
     { .x = 384, .y = 80, .spawnIndex = 4, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_PENDULUM_PLATFORM, .flags = 0x1, .spawnParam1 = 0x4 },
     { .x = 512, .y = 80, .spawnIndex = 5, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_PENDULUM_PLATFORM, .flags = 0x1, .spawnParam0 = 0x1, .spawnParam1 = 0x5 },
     { .x = 640, .y = 80, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_PENDULUM_PLATFORM, .flags = 0x1, .spawnParam1 = 0x6 },
-    { .x = 720, .y = 120, .spawnIndex = 7, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x1f, .spawnParam1 = ITEM_ID_BURTGANG - ITEM_ID_FIRST_WEAPON },
+    { .x = 720, .y = 120, .spawnIndex = 7, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x1f, .spawnParam1 = WEAPON_INDEX(ITEM_ID_BURTGANG) },
     ROOM_ENTITY_LIST_END,
 };
 
@@ -1723,7 +1724,7 @@ struct RoomEntityRecord sClockTower18Entities[] = {
 struct RoomEntityRecord sClockTower19Entities[] = {
     { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = 0x1, .spawnParam0 = 0x1, .spawnParam1 = 0x1a },
     { .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = 0x1, .spawnParam0 = 0x1, .spawnParam1 = 0x1b },
-    { .x = 200, .y = 79, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_HARD_MODE_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x2b, .spawnParam1 = ITEM_ID_DEATHS_SICKLE - ITEM_ID_FIRST_WEAPON },
+    { .x = 200, .y = 79, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_HARD_MODE_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x2b, .spawnParam1 = WEAPON_INDEX(ITEM_ID_DEATHS_SICKLE) },
     { .x = 8, .y = 160, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BOSS_DOOR, .spawnParam1 = 0x1 },
     { .x = 96, .y = 256, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_HARPY },
     { .x = 64, .y = 280, .spawnIndex = 4, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_HARPY },
@@ -1776,7 +1777,7 @@ struct RoomEntityRecord sClockTower23Entities[] = {
     { .x = 80, .y = 120, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_GREMLIN },
     { .x = 208, .y = 127, .spawnIndex = 8, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x9 },
     { .x = 48, .y = 232, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_HORIZONTAL_PLATFORM, .flags = 0x1, .spawnParam0 = 0xa0, .spawnParam1 = 0x3 },
-    { .x = 208, .y = 312, .spawnIndex = 10, .kind = ROOM_ENTITY_KIND_HARD_MODE_ITEM, .entityId = ITEM_CATEGORY_ARMOR, .spawnParam0 = 0x3c, .spawnParam1 = ITEM_ID_DEATHS_ROBE - ITEM_ID_FIRST_ARMOR },
+    { .x = 208, .y = 312, .spawnIndex = 10, .kind = ROOM_ENTITY_KIND_HARD_MODE_ITEM, .entityId = ITEM_CATEGORY_ARMOR, .spawnParam0 = 0x3c, .spawnParam1 = ARMOR_INDEX(ITEM_ID_DEATHS_ROBE) },
     { .x = 144, .y = 320, .spawnIndex = 4, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_VERTICAL_PLATFORM, .flags = 0x1, .spawnParam0 = 0x1a0, .spawnParam1 = 0x3 },
     { .x = 48, .y = 400, .spawnIndex = 7, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_VALKYRIE },
     { .x = 40, .y = 415, .spawnIndex = 9, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x9, .spawnParam1 = 0x1 },
@@ -1829,7 +1830,7 @@ struct RoomEntityRecord sClockTower26Entities[] = {
 struct RoomEntityRecord sClockTower27Entities[] = {
     { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = 0x1, .spawnParam0 = 0x1, .spawnParam1 = 0x1b },
     { .x = 56, .y = 127, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_LIGHTNING_DOLL },
-    { .x = 120, .y = 120, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x1e, .spawnParam1 = ITEM_ID_MYSTLETAIN - ITEM_ID_FIRST_WEAPON },
+    { .x = 120, .y = 120, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x1e, .spawnParam1 = WEAPON_INDEX(ITEM_ID_MYSTLETAIN) },
     { .x = 104, .y = 159, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_LIGHTNING_DOLL },
     ROOM_ENTITY_LIST_END,
 };

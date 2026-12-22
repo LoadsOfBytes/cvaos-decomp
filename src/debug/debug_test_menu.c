@@ -40,6 +40,7 @@
 #include "enemy_common.h"
 #include "constants/songs.h"
 #include "constants/entity_states.h"
+#include "constants/equipment.h"
 
 struct DebugTestMenuMenuEntry {
     u8 *label; // pointer to string
@@ -247,9 +248,9 @@ s32 DebugTestMenu_StartGame(void)
         gEwramData->gameState.currentRoomDefinition = &sRealm13;
         Player_SetLevel(0x63);
         Player_EquipSoulsAndRestore(5, 3, 2);
-        Player_EquipItem(2, 0x19);
-        Player_EquipItem(0, 8);
-        Player_EquipItem(1, 0x24);
+        Player_EquipItem(EQUIP_KIND_WEAPON, WEAPON_INDEX(ITEM_ID_CLAIMH_SOLAIS));
+        Player_EquipItem(EQUIP_KIND_ARMOR, ARMOR_INDEX(ITEM_ID_DRACULAS_TUNIC));
+        Player_EquipItem(EQUIP_KIND_ACCESSORY, ARMOR_INDEX(ITEM_ID_SATANS_RING));
         return 4;
 
     case DEBUG_START_GAME_STATE_PLAY:
@@ -430,9 +431,9 @@ s32 DebugTestMenu_EnemyTest(void)
         }
 
         Player_EquipSoulsAndRestore(5, 4, 0);
-        Player_EquipItem(2, 8);
-        Player_EquipItem(0, 5);
-        Player_EquipItem(1, 0x27);
+        Player_EquipItem(EQUIP_KIND_WEAPON, WEAPON_INDEX(ITEM_ID_MILICANS_SWORD));
+        Player_EquipItem(EQUIP_KIND_ARMOR, ARMOR_INDEX(ITEM_ID_SOLDIER_UNIFORM));
+        Player_EquipItem(EQUIP_KIND_ACCESSORY, ARMOR_INDEX(ITEM_ID_RARE_RING));
         break;
 
     case DEBUG_ENEMY_TEST_STATE_SPAWN:

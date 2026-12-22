@@ -137,14 +137,6 @@ static inline struct EwramData_EntityData *Player(struct EwramData **ew)
     return (*ew)->playerState.player;
 }
 
-/* Hit box offset: x in the low byte, the integer part of y in the next one. */
-static inline s32 PackPoint(s32 x, s32 y, u8 mask)
-{
-    if (y < 0)
-        return x + ((-(-y >> 16) & mask) << 8);
-    return x + (((y >> 16) & mask) << 8);
-}
-
 /**
  * @brief Update of object 0x14 variant 0 (sRollerVariantFuncs[0]): affine
  * sprite that rolls along the terrain from its start position.
@@ -244,23 +236,8 @@ void RollerVariant0_Update(struct EwramData_EntityData *entity)
     {
         s32 left = -radius;
         s32 halfWidth = radius << 16;
-        s32 width;
-        u16 packedX;
-        u8 mask;
-        s32 sum;
-        s32 box;
 
-        if (x < 0)
-            left -= -x >> 16;
-        else
-            left += x >> 16;
-        packedX = left & 0xFF;
-        mask = 0xFF;
-        width = halfWidth * 2;
-        sum = PackPoint(packedX, y, mask) + width;
-        box = 20 << 24; /* height */
-        box += sum;
-        HitBox_SetBodyRaw(entity, box);
+        HitBox_SetBodyRaw(entity, ((left + Q16_TO_INT(x)) & 0xFF) + ((Q16_TO_INT(y) & 0xFF) << 8) + (((halfWidth >> 16) * 2 & 0xFF) << 16) + HITBOX(0, 0, 0, 20));
     }
     ObjAffine_Set(entity->ext.roller.angle, entity->ext.roller.scale, entity->ext.roller.scale,
         entity->flipX, 0, entity->affineIndex);
@@ -511,7 +488,7 @@ static inline u16 RoomX(struct EwramData_EntityData *entity)
     return bg->xPos.split.pixel + x;
 }
 
-static inline u16 RoomY(struct EwramData_EntityData *entity)
+static inline s16 RoomY(struct EwramData_EntityData *entity)
 {
     u16 y = entity->posY.split.pixel;
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
@@ -564,7 +541,7 @@ void RollerVariant2_Update(struct EwramData_EntityData *entity)
             x -= 0x18;
         else
             x += 0x18;
-        y = (s32)(RoomY(entity) << 16) >> 16;
+        y = RoomY(entity);
         if (Collision_GetGroundOffsetWide(x, y) && !Collision_IsPointSolid(x, y))
             entity->velX.whole = -entity->velX.whole / 2;
         EntityDampVelocityX(entity, 0x50);

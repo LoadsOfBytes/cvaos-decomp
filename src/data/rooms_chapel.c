@@ -12,6 +12,7 @@
 #include "constants/enemy_ids.h"
 #include "constants/areas.h"
 #include "constants/item_categories.h"
+#include "constants/equipment.h"
 #include "constants/item_ids.h"
 #include "constants/room_entities.h"
 #include "constants/soul_types.h"
@@ -876,7 +877,7 @@ struct RoomEntityRecord sChapel03Entities[] = {
     { .x = 176, .y = 543, .spawnIndex = 11, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_AXE_ARMOR },
     { .x = 224, .y = 368, .spawnIndex = 5, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_SWINGING_PLATFORM },
     { .x = 288, .y = 368, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_SWINGING_PLATFORM },
-    { .x = 312, .y = 632, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x25, .spawnParam1 = ITEM_ID_BAMBOO_SWORD - ITEM_ID_FIRST_WEAPON },
+    { .x = 312, .y = 632, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x25, .spawnParam1 = WEAPON_INDEX(ITEM_ID_BAMBOO_SWORD) },
     { .x = 320, .y = 152, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_CONSUMABLE, .spawnParam0 = 0x64, .spawnParam1 = ITEM_ID_HIGH_POTION },
     { .x = 352, .y = 767, .spawnIndex = 12, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_BONE_PILLAR, .spawnParam0 = 0x4 },
     { .x = 512, .y = 944, .spawnIndex = 13, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_AXE_ARMOR },
@@ -919,7 +920,7 @@ struct RoomEntityRecord sChapel05Entities[] = {
 };
 
 struct RoomEntityRecord sChapel06Entities[] = {
-    { .x = 448, .y = 120, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x2a, .spawnParam1 = ITEM_ID_TALLHAMMER - ITEM_ID_FIRST_WEAPON },
+    { .x = 448, .y = 120, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x2a, .spawnParam1 = WEAPON_INDEX(ITEM_ID_TALLHAMMER) },
     { .x = 144, .y = 223, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BOSS_SPAWNER, .flags = 0x1, .spawnParam0 = 0x57, .spawnParam1 = 0xa },
     { .x = 368, .y = 223, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BOSS_SPAWNER, .flags = 0x1, .spawnParam0 = 0x57, .spawnParam1 = 0xa },
     { .x = 256, .y = 256, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BOSS_SPAWNER, .flags = 0x1, .spawnParam0 = 0x57, .spawnParam1 = 0xa },
@@ -950,7 +951,7 @@ struct RoomEntityRecord sChapel07Entities[] = {
     { .x = 528, .y = 152, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BREAKABLE_PROP, .spawnParam0 = 0x1 },
     { .x = 592, .y = 312, .spawnIndex = 10, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_BONE_PILLAR, .spawnParam0 = 0x2 },
     { .x = 608, .y = 447, .spawnIndex = 4, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BREAKABLE_PROP, .spawnParam0 = 0x1 },
-    { .x = 616, .y = 216, .spawnIndex = 11, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x14, .spawnParam1 = ITEM_ID_RAPIER - ITEM_ID_FIRST_WEAPON },
+    { .x = 616, .y = 216, .spawnIndex = 11, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x14, .spawnParam1 = WEAPON_INDEX(ITEM_ID_RAPIER) },
     ROOM_ENTITY_LIST_END,
 };
 
@@ -979,7 +980,7 @@ struct RoomEntityRecord sChapel09Entities[] = {
     { .x = 56, .y = 120, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x3 },
     { .x = 112, .y = 56, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BREAKABLE_BLOCK, .flags = 0x1, .spawnParam0 = 0x3, .spawnParam1 = 0x21 },
     { .x = 159, .y = 159, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_SKELETON_KNIGHT },
-    { .x = 200, .y = 120, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_ARMOR, .spawnParam0 = 0x3a, .spawnParam1 = ITEM_ID_SILK_ROBE - ITEM_ID_FIRST_ARMOR },
+    { .x = 200, .y = 120, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_ARMOR, .spawnParam0 = 0x3a, .spawnParam1 = ARMOR_INDEX(ITEM_ID_SILK_ROBE) },
     ROOM_ENTITY_LIST_END,
 };
 

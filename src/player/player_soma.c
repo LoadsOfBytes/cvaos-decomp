@@ -41,6 +41,7 @@
 #include "constants/songs.h"
 #include "constants/player_states.h"
 #include "constants/game_flags.h"
+#include "constants/equipment.h"
 
 /* entity->subState of Soma_UpdateBatForm */
 enum {
@@ -104,9 +105,9 @@ void Player_InitNewGameIfNeeded(void)
         gEwramData->playerStatus.equippedBlueSoul = 0;
         gEwramData->playerStatus.equippedYellowSoul = 0;
 
-        Player_EquipItem(2, 0);
-        Player_EquipItem(0, 0);
-        Player_EquipItem(1, 0xFF);
+        Player_EquipItem(EQUIP_KIND_WEAPON, WEAPON_INDEX(ITEM_ID_KNIFE));
+        Player_EquipItem(EQUIP_KIND_ARMOR, ARMOR_INDEX(ITEM_ID_CASUAL_CLOTHES));
+        Player_EquipItem(EQUIP_KIND_ACCESSORY, EQUIP_NONE);
         gEwramData->playerStatus.weaponInventory[0] = 1;
         gEwramData->playerStatus.armorInventory[0] = 1;
         Player_InitBaseLevelStats();
@@ -197,9 +198,9 @@ void Julius_InitEntity(struct EwramData_EntityData *entity)
     }
 
     Hit_SetTimerOverride(0, 0x1E);
-    Player_EquipItem(2, 0x32);
-    Player_EquipItem(0, 0xFF);
-    Player_EquipItem(1, 0xFF);
+    Player_EquipItem(EQUIP_KIND_WEAPON, WEAPON_INDEX(ITEM_ID_CESTUS));
+    Player_EquipItem(EQUIP_KIND_ARMOR, EQUIP_NONE);
+    Player_EquipItem(EQUIP_KIND_ACCESSORY, EQUIP_NONE);
     Player_EquipSoulsAndRestore(0, 0, 0);
 
     ObjGfx_LoadResource(sJuliusGfx, 0x10000);
@@ -2980,7 +2981,7 @@ void Soma_Update(struct EwramData_EntityData *entity)
     }
     if (gEwramData->gameState.stateFlags & STATE_EVENT_RUNNING)
         Player_SetInvulnerable(2);
-    else if (!(entity->ext.player.frameCounter & 7) && gEwramData->playerStatus.equippedAccessory == 0x2A
+    else if (!(entity->ext.player.frameCounter & 7) && gEwramData->playerStatus.equippedAccessory == ARMOR_INDEX(ITEM_ID_SHERMAN_RING)
         && gEwramData->startPauseEnabled && !(FLAGS(entity) & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_TOUCHING_WALL))
         && (HELD & (KEY_RIGHT | KEY_LEFT)))
     {

@@ -5,12 +5,13 @@
  */
 #include "types.h"
 #include "constants/item_categories.h"
+#include "constants/equipment.h"
 #include "constants/item_ids.h"
 #include "data/menu_data.h"
 
 #define SHOP_CONSUMABLE(id) { ITEM_CATEGORY_CONSUMABLE, (id) }
-#define SHOP_WEAPON(id) { ITEM_CATEGORY_WEAPON, (id) - ITEM_ID_FIRST_WEAPON }
-#define SHOP_ARMOR(id) { ITEM_CATEGORY_ARMOR, (id) - ITEM_ID_FIRST_ARMOR }
+#define SHOP_WEAPON(id) { ITEM_CATEGORY_WEAPON, WEAPON_INDEX(id) }
+#define SHOP_ARMOR(id) { ITEM_CATEGORY_ARMOR, ARMOR_INDEX(id) }
 
 const struct ShopStockEntry sShopStock[] = {
     [0] = SHOP_CONSUMABLE(ITEM_ID_POTION),

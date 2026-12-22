@@ -12,6 +12,7 @@
 #include "constants/enemy_ids.h"
 #include "constants/areas.h"
 #include "constants/item_categories.h"
+#include "constants/equipment.h"
 #include "constants/item_ids.h"
 #include "constants/room_entities.h"
 #include "constants/soul_types.h"
@@ -1846,7 +1847,7 @@ struct RoomDefinition sChaosFightDeathRoom = {
 
 struct RoomEntityRecord sRealm00Entities[] = {
     { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = 0x1, .spawnParam0 = 0x3 },
-    { .x = 120, .y = 152, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_COMPLETION_ITEM, .entityId = ITEM_CATEGORY_ARMOR, .spawnParam0 = 0x4c, .spawnParam1 = ITEM_ID_CHAOS_RING - ITEM_ID_FIRST_ARMOR },
+    { .x = 120, .y = 152, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_COMPLETION_ITEM, .entityId = ITEM_CATEGORY_ARMOR, .spawnParam0 = 0x4c, .spawnParam1 = ARMOR_INDEX(ITEM_ID_CHAOS_RING) },
     ROOM_ENTITY_LIST_END,
 };
 

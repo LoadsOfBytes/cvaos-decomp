@@ -12,6 +12,7 @@
 #include "constants/enemy_ids.h"
 #include "constants/areas.h"
 #include "constants/item_categories.h"
+#include "constants/equipment.h"
 #include "constants/item_ids.h"
 #include "constants/room_entities.h"
 #include "constants/soul_types.h"
@@ -1042,7 +1043,7 @@ struct RoomEntityRecord sArena02Entities[] = {
     { .x = 232, .y = 391, .spawnIndex = 5, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_CANDLE },
     { .x = 440, .y = 391, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_CANDLE },
     { .x = 208, .y = 415, .spawnIndex = 7, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_BEAM_SKELETON },
-    { .x = 464, .y = 408, .spawnIndex = 8, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x1d, .spawnParam1 = ITEM_ID_LAEVATAIN - ITEM_ID_FIRST_WEAPON },
+    { .x = 464, .y = 408, .spawnIndex = 8, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x1d, .spawnParam1 = WEAPON_INDEX(ITEM_ID_LAEVATAIN) },
     { .x = 432, .y = 543, .spawnIndex = 9, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_DEAD_CRUSADER },
     { .x = 240, .y = 560, .spawnIndex = 10, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_SKULL_MILLIONE },
     { .x = 60, .y = 592, .spawnIndex = 11, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_SKULL_MILLIONE },
@@ -1134,7 +1135,7 @@ struct RoomEntityRecord sArena08Entities[] = {
     { .x = 136, .y = 176, .spawnIndex = 7, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_SUCCUBUS, .spawnParam0 = 0x1 },
     { .x = 152, .y = 176, .spawnIndex = 8, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_FLICKERING_FLAME },
     { .x = 168, .y = 176, .spawnIndex = 9, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_FLICKERING_FLAME },
-    { .x = 184, .y = 152, .spawnIndex = 10, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_ARMOR, .spawnParam0 = 0x41, .spawnParam1 = ITEM_ID_BLACK_CLOAK - ITEM_ID_FIRST_ARMOR },
+    { .x = 184, .y = 152, .spawnIndex = 10, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_ARMOR, .spawnParam0 = 0x41, .spawnParam1 = ARMOR_INDEX(ITEM_ID_BLACK_CLOAK) },
     ROOM_ENTITY_LIST_END,
 };
 
@@ -1213,20 +1214,20 @@ struct RoomEntityRecord sArena14Entities[] = {
 
 struct RoomEntityRecord sArena15Entities[] = {
     { .x = 64, .y = 128, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_CRUSHER },
-    { .x = 200, .y = 136, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_ARMOR, .spawnParam0 = 0x36, .spawnParam1 = ITEM_ID_OLROXS_SUIT - ITEM_ID_FIRST_ARMOR },
+    { .x = 200, .y = 136, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_ARMOR, .spawnParam0 = 0x36, .spawnParam1 = ARMOR_INDEX(ITEM_ID_OLROXS_SUIT) },
     ROOM_ENTITY_LIST_END,
 };
 
 struct RoomEntityRecord sArena16Entities[] = {
     { .x = 64, .y = 128, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_CRUSHER },
-    { .x = 152, .y = 152, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_HARD_MODE_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x31, .spawnParam1 = ITEM_ID_SILVER_GUN - ITEM_ID_FIRST_WEAPON },
-    { .x = 200, .y = 136, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x18, .spawnParam1 = ITEM_ID_BALMUNG - ITEM_ID_FIRST_WEAPON },
+    { .x = 152, .y = 152, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_HARD_MODE_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x31, .spawnParam1 = WEAPON_INDEX(ITEM_ID_SILVER_GUN) },
+    { .x = 200, .y = 136, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x18, .spawnParam1 = WEAPON_INDEX(ITEM_ID_BALMUNG) },
     ROOM_ENTITY_LIST_END,
 };
 
 struct RoomEntityRecord sArena17Entities[] = {
     { .x = 64, .y = 128, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_CRUSHER },
-    { .x = 200, .y = 136, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_ARMOR, .spawnParam0 = 0x48, .spawnParam1 = ITEM_ID_RARE_RING - ITEM_ID_FIRST_ARMOR },
+    { .x = 200, .y = 136, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_ARMOR, .spawnParam0 = 0x48, .spawnParam1 = ARMOR_INDEX(ITEM_ID_RARE_RING) },
     ROOM_ENTITY_LIST_END,
 };
 

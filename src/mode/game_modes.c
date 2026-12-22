@@ -50,6 +50,7 @@
 #include "bg_and_collision.h"
 #include "constants/game_flags.h"
 #include "constants/entity_states.h"
+#include "constants/equipment.h"
 
 struct DebugMenuOptions {
     const u8 *text;
@@ -412,9 +413,9 @@ s32 GameModeDebugExitUpdate(void)
                 gEwramData->gameState.currentRoomDefinition = sDebugExitOptions[gEwramData->gameModeSubStage].roomDefinition;
                 gEwramData->gameState.shownAreaNameFlags = -1;
                 Player_InitNewGameIfNeeded();
-                Player_EquipItem(2, 0x3a);
-                Player_EquipItem(0, 8);
-                Player_EquipItem(1, 0x24);
+                Player_EquipItem(EQUIP_KIND_WEAPON, WEAPON_INDEX(ITEM_ID_VALMANWAY));
+                Player_EquipItem(EQUIP_KIND_ARMOR, ARMOR_INDEX(ITEM_ID_DRACULAS_TUNIC));
+                Player_EquipItem(EQUIP_KIND_ACCESSORY, ARMOR_INDEX(ITEM_ID_SATANS_RING));
                 Player_SetLevel(0x63);
                 Player_EquipSoulsAndRestore(5, 3, 2);
                 Player_RefreshEquipmentStats();

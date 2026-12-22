@@ -470,6 +470,15 @@ s32 WaiterSkeleton_SpawnDeathPieces(struct EwramData_EntityData *entity)
     return 0;
 }
 
+/* In the bestiary the enemy only plays its animation. */
+static inline s32 WaiterSkeleton_StartPreview(struct EwramData_EntityData *entity)
+{
+    if (!gEwramData->gameState.bestiaryPreview)
+        return FALSE;
+    entity->state = WAITER_SKELETON_STATE_ANIM_ONLY;
+    return TRUE;
+}
+
 /* Waiter Skeleton creation and attached sprite setup. */
 void EnemyWaiterSkeletonCreate(struct EwramData_EntityData *entity)
 {
@@ -490,14 +499,11 @@ void EnemyWaiterSkeletonCreate(struct EwramData_EntityData *entity)
     effect->ext.waiterTray.owner = entity;
     ENTITY_INDEX(effect) = ENTITY_INDEX(entity);
     effect->attack = entity->attack;
-    *(u16 *)&effect->hp = *(u16 *)&entity->hp;
+    effect->hp = entity->hp;
     Anim_StartIndexed(entity, 0, 0, 1);
     Anim_Update(entity);
-    if (gEwramData->gameState.bestiaryPreview)
-    {
-        entity->state = WAITER_SKELETON_STATE_ANIM_ONLY;
+    if (WaiterSkeleton_StartPreview(entity))
         return;
-    }
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 19;
     Entity_EnableBoxes(entity, Enemy_OnContact, WaiterSkeleton_OnHit);

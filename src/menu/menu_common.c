@@ -465,10 +465,15 @@ void MenuText_PrintWithInsertedEntry(s32 id, s32 arg)
             switch (c & 0xFF)
             {
             case 6:
+            {
+                s16 column;
+
                 i++;
                 line++;
-                Text12_SetCursor((x << 16) >> 16, y + line);
+                column = x;
+                Text12_SetCursor(column, y + line);
                 break;
+            }
             case 0x13:
                 sub = Text_GetLocalizedEntry(arg + 0x38B);
                 i = 0;

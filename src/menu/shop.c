@@ -22,6 +22,7 @@
 #include "data/menu_data.h"
 #include "constants/item_categories.h"
 #include "constants/songs.h"
+#include "constants/equipment.h"
 
 void PlaySong(u32 song);
 extern const struct ArmorInfo sArmorInfo[];
@@ -496,7 +497,7 @@ void Shop_SellItem(struct GameState *owner, struct EwramData_EntityData *menu, s
         {
             if (stats->equippedWeapon == entry->id)
             {
-                stats->equippedWeapon = 0xFF;
+                stats->equippedWeapon = EQUIP_NONE;
                 Player_RefreshEquipmentStats();
             }
             n = 0;
@@ -512,7 +513,7 @@ void Shop_SellItem(struct GameState *owner, struct EwramData_EntityData *menu, s
         {
             if (((struct EquippedArmorIds *)&stats->equippedArmor)->ids[slot] == entry->id)
             {
-                ((struct EquippedArmorIds *)&stats->equippedArmor)->ids[slot] = 0xFF;
+                ((struct EquippedArmorIds *)&stats->equippedArmor)->ids[slot] = EQUIP_NONE;
                 Player_RefreshEquipmentStats();
             }
             n = 0;

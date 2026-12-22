@@ -2353,44 +2353,52 @@ static inline u16 GetDamageType(struct EwramData *data)
     return data->playerState.hitReaction;
 }
 
-/* Switch to the attack animation of the current weapon while keeping the
- * animation frame and timer; the lock mask and the palette share one variable. */
-static inline void RefreshPlayerAnim(struct EwramData_EntityData *entity)
+/* The animation may not be changed: it is locked or already playing. */
+static inline s32 Player_IsAnimLocked(struct EwramData_EntityData *entity, u8 anim)
 {
-    register u8 *framePtr asm("r5") = &entity->animStep; /* FAKEMATCH: pinned register */
-    u8 frame = *framePtr;
-    register u8 *timerPtr asm("r4") = &entity->animTimer; /* FAKEMATCH: pinned register */
-    u8 timer = *timerPtr;
-    u8 anim = Weapon_GetPlayerAttackAnim(0);
+    s32 locked;
 
-    struct PlayerBodyBox box = sSomaStandingBodyBox[0];
-    s32 value = gEwramData->playerState.actionLockFlags;
-    value &= ACTION_LOCK_ANIMATION;
+    if ((gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) || entity->animScriptIndex == anim)
+        locked = 1;
+    else
+        locked = 0;
+    return locked;
+}
 
-    if (!value && entity->animScriptIndex != anim)
+/* Switch to another animation but keep the frame and timer of the current one. */
+static inline void SetPlayerAnimAtFrame(struct EwramData_EntityData *entity, u8 anim, const struct PlayerBodyBox *table, s32 frame, s32 timer)
+{
+    struct PlayerBodyBox box = table[0];
+    s32 pal;
+
+    if (!Player_IsAnimLocked(entity, anim))
     {
         Anim_StartIndexed(entity, anim, 3, 0);
         HitBox_SetBody(entity, &box);
         entity->ext.player.requestedAnim = 0xFF;
         entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
-        value = sSomaAnimPalettes[anim];
-        if (entity->ext.player.animPalette != value)
+        pal = sSomaAnimPalettes[anim];
+        if (entity->ext.player.animPalette != pal)
         {
-            entity->ext.player.animPalette = value;
-            ObjPalette_LoadRange(sSomaPalette, value, 1, 0);
+            entity->ext.player.animPalette = pal;
+            ObjPalette_LoadRange(sSomaPalette, pal, 1, 0);
         }
-        *framePtr = frame;
-        *timerPtr = timer;
+        entity->animStep = frame;
+        entity->animTimer = timer;
     }
 }
+
+static inline void RefreshPlayerAnim(struct EwramData_EntityData *entity)
+{
+    u8 frame = entity->animStep;
+    u8 timer = entity->animTimer;
+
+    SetPlayerAnimAtFrame(entity, Weapon_GetPlayerAttackAnim(0), sSomaStandingBodyBox, frame, timer);
+}
+
 static inline s32 GetHitX(struct EwramData *data)
 {
     return data->playerState.hitSourceX;
-}
-
-static inline const struct PlayerBodyBox *GetSlideBox(void)
-{
-    return &sSomaCrouchBodyBoxes[1];
 }
 
 /**
@@ -2481,8 +2489,7 @@ void Soma_Update(struct EwramData_EntityData *entity)
     s32 maxSpeed;
     s32 speed;
     s32 count;
-    u16 x, y;
-    u8 kind;
+    s16 x, y;
 
     maxAir = 0x18000;
     if (gEwramData->playerState.standingPlatform != NULL)
@@ -2509,27 +2516,19 @@ void Soma_Update(struct EwramData_EntityData *entity)
         y = GetEntityRoomYPositionInteger(entity) - 4;
         if ((FLAGS(entity) & PLAYER_ACTION_CROUCHING) || (gEwramData->playerStatus.soulStateFlags & SOUL_STATE_BAT_FORM))
             count = 1;
-        if (count != 0)
+        for (; count != 0; count--)
         {
-        probe:
-            {
-                s32 tx = x << 16;
-                s32 ty = (s16)y;
-                u8 d = Collision_GetTile(tx >> 16, ty);
+            u8 tile = Collision_GetTile(x, y);
+            u8 kind;
 
-                if (SlopeKind(d) == 0 && !(d & 0xC0) && (d & 4))
-                    kind = (d & 0x30) >> 4;
-                else
-                    kind = 0xFF;
-                entity->ext.player.floorKind = kind;
-                if (kind == 0xFF)
-                {
-                    y = (u32)((y << 16) - 0x180000) >> 16;
-                    count--;
-                    if (count != 0)
-                        goto probe;
-                }
-            }
+            if (SlopeKind(tile) == 0 && !(tile & 0xC0) && (tile & 4))
+                kind = (tile & 0x30) >> 4;
+            else
+                kind = 0xFF;
+            entity->ext.player.floorKind = kind;
+            if (entity->ext.player.floorKind != 0xFF)
+                break;
+            y -= 24;
         }
     }
     switch (entity->ext.player.floorKind)
@@ -2831,62 +2830,15 @@ void Soma_Update(struct EwramData_EntityData *entity)
     }
     case PLAYER_STATE_SLIDE:
     {
-        /* Keep the short-lived source addresses separate from the saved
-             * pointers. The timer uses r8; leave frame unconstrained. Binding
-             * frame to r7 also changes allocation in earlier states. Both
-             * expanded animation branches retain their own stack box. */
-        register u8 *sourceFrame asm("r3") = &entity->animStep; /* FAKEMATCH: pinned register */
-        u32 frame = *sourceFrame;
-        u8 *sourceTimer = &entity->animTimer;
-        u32 timer = *sourceTimer;
-        u32 slope = FLAGS(entity) & PLAYER_ACTION_SLOPE_UP_LEFT;
-        register u8 *framePtr asm("r5") = sourceFrame; /* FAKEMATCH: pinned register */
-        u8 *timerPtr = sourceTimer;
+        u8 frame = entity->animStep;
+        u8 timer = entity->animTimer;
         s32 abs;
         u32 flags;
-        if ((slope && entity->ext.player.slopeLevel == 1 && !entity->flipX)
+        if (((FLAGS(entity) & PLAYER_ACTION_SLOPE_UP_LEFT) && entity->ext.player.slopeLevel == 1 && !entity->flipX)
             || ((FLAGS(entity) & PLAYER_ACTION_SLOPE_UP_RIGHT) && entity->ext.player.slopeLevel == 1 && entity->flipX))
-        {
-            struct PlayerBodyBox box = *GetSlideBox();
-            s32 pal;
-
-            if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != 0x2E)
-            {
-                Anim_StartIndexed(entity, 0x2E, 3, 0);
-                HitBox_SetBody(entity, &box);
-                entity->ext.player.requestedAnim = 0xFF;
-                entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
-                pal = sSomaAnimPalettes[0x2E];
-                if (entity->ext.player.animPalette != pal)
-                {
-                    entity->ext.player.animPalette = pal;
-                    ObjPalette_LoadRange(sSomaPalette, pal, 1, 0);
-                }
-                *framePtr = frame;
-                *timerPtr = timer;
-            }
-        }
+            SetPlayerAnimAtFrame(entity, 0x2E, &sSomaCrouchBodyBoxes[1], frame, timer);
         else
-        {
-            struct PlayerBodyBox box = *GetSlideBox();
-            s32 pal;
-
-            if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != 0x1F)
-            {
-                Anim_StartIndexed(entity, 0x1F, 3, 0);
-                HitBox_SetBody(entity, &box);
-                entity->ext.player.requestedAnim = 0xFF;
-                entity->ext.player.actionFlags &= ~PLAYER_ACTION_ANIM_FINISHED;
-                pal = sSomaAnimPalettes[0x1F];
-                if (entity->ext.player.animPalette != pal)
-                {
-                    entity->ext.player.animPalette = pal;
-                    ObjPalette_LoadRange(sSomaPalette, pal, 1, 0);
-                }
-                *framePtr = frame;
-                *timerPtr = timer;
-            }
-        }
+            SetPlayerAnimAtFrame(entity, 0x1F, &sSomaCrouchBodyBoxes[1], frame, timer);
         entity->hit.flags &= ~HIT_NO_ATTACK;
         abs = entity->velX.whole;
         if (abs < 0)

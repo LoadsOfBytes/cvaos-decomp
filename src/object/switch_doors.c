@@ -364,7 +364,7 @@ s16 RotatingPlatform_FloorCorrection(struct EwramData_EntityData *entity, u16 tx
     s32 r;
     s32 d;
     s32 x;
-    register s32 dist asm("r2"); /* FAKEMATCH: pinned register */
+    s32 dist;
 
     cam = &gEwramData->bgInfo[1];
     ex = ToPixels(entity->posX.whole + cam->xPos.whole);
@@ -395,14 +395,16 @@ s16 RotatingPlatform_FloorCorrection(struct EwramData_EntityData *entity, u16 tx
         return 0;
     if (dist < r - 8)
         return 0;
-    if (dist >= r + 8)
-        return 0;
-    if (gEwramData->playerState.player->velY.whole < 0)
-        return 0;
-    /* the loop doubles the reference count of dy so that it gets r4 */
+    /* the loop doubles the references of dist and dy (r2 and r4) */
     do /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
     {
-        s32 t = ex - sx;
+        s32 t;
+
+        if (dist >= r + 8)
+            return 0;
+        if (gEwramData->playerState.player->velY.whole < 0)
+            return 0;
+        t = ex - sx;
         dist = r * r;
         t *= t;
         d = dy - (u16)Sqrt(dist - t);

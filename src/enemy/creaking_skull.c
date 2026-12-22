@@ -1840,7 +1840,7 @@ void CreakingSkullGuidedEffect_Update(struct EwramData_EntityData *entity)
  */
 void CreakingSkull_SpawnProjectile(struct EwramData_EntityData *owner, s32 x, s32 y, s32 vx, s32 vy)
 {
-    u32 box = HITBOX(-4, -4, 8, 8);
+    struct SpriteBox box = { -4, -4, 8, 8 };
     s32 i, particleX, particleY, graphics;
     struct EwramData_EntityData *entity;
     for (i = 0; i < 8; i++)

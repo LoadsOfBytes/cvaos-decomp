@@ -567,15 +567,14 @@ enum {
 void PopUpTrapSmall_UpdateState(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *controller = ENTITY_OWNER(entity);
-    s32 zero = 0;
-    u32 hitBox = HITBOX(-8, -4, 16, 16);
+    struct SpriteBox hitBox = { -8, -4, 16, 16 };
 
     switch (entity->subState)
     {
     case AREA_PROPS_TRAP_HIDDEN:
         if (controller->ext.popUpTrap.clock28 < 0x78)
             break;
-        controller->ext.popUpTrap.clock28 = zero;
+        controller->ext.popUpTrap.clock28 = 0;
         entity->subState++;
         entity->hidden = 0;
         entity->velX.whole = Q16(0.75);
@@ -608,7 +607,7 @@ void PopUpTrapSmall_UpdateState(struct EwramData_EntityData *entity)
         }
         else
         {
-            entity->subState = zero;
+            entity->subState = AREA_PROPS_TRAP_HIDDEN;
             entity->hidden = 1;
         }
         ObjAffine_SetBiased(0, entity->velX.whole, entity->velX.whole, entity->flipX, entity->flipY, entity->affineIndex);
@@ -708,15 +707,14 @@ void PopUpTrapLargeCreate(struct EwramData_EntityData *entity)
 void PopUpTrapLarge_UpdateState(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *controller = ENTITY_OWNER(entity);
-    s32 zero = 0;
-    u32 hitBox = HITBOX(-8, -16, 16, 32);
+    struct SpriteBox hitBox = { -8, -16, 16, 32 };
 
     switch (entity->subState)
     {
     case AREA_PROPS_TRAP_HIDDEN:
         if (controller->ext.popUpTrap.clock27 < 0x78)
             break;
-        controller->ext.popUpTrap.clock27 = zero;
+        controller->ext.popUpTrap.clock27 = 0;
         entity->subState++;
         entity->hidden = 0;
         entity->velX.whole = Q16(0.75);
@@ -749,7 +747,7 @@ void PopUpTrapLarge_UpdateState(struct EwramData_EntityData *entity)
         }
         else
         {
-            entity->subState = zero;
+            entity->subState = AREA_PROPS_TRAP_HIDDEN;
             entity->hidden = 1;
         }
         ObjAffine_SetBiased(0, entity->velX.whole, entity->velX.whole, entity->flipX, entity->flipY, entity->affineIndex);
@@ -2040,7 +2038,7 @@ void PendulumPlatform_SpawnPart(struct EwramData_EntityData *entity, s32 part)
 {
     struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, PendulumPlatformPart_Update);
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
-    u32 box = HITBOX(-16, -12, 32, 28);
+    struct SpriteBox box = { -16, -12, 32, 28 };
     s32 gfx;
     u16 affineIndex;
     s32 roomX;

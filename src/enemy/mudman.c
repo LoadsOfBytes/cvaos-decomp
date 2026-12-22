@@ -536,7 +536,7 @@ void MudmanShot_Update(struct EwramData_EntityData *entity)
  */
 void MudmanShot_EnableHitBoxes(struct EwramData_EntityData *entity)
 {
-    u32 box = HITBOX(-4, -4, 8, 8);
+    struct SpriteBox box = { -4, -4, 8, 8 };
 
     Hit_Enable(entity, 0xA, MudmanShot_DamagePlayerOnContact, MudmanShot_OnHit);
     HitBox_SetBody(entity, &box);

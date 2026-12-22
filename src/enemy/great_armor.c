@@ -1904,7 +1904,7 @@ void GreatArmorPart_Update(struct EwramData_EntityData *entity)
 void GreatArmor_SpawnShockwave(struct EwramData_EntityData *owner, s32 dx, s32 dy)
 {
     struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, GreatArmorShockwave_Update);
-    u32 box = HITBOX(-4, -16, 8, 16);
+    struct SpriteBox box = { -4, -16, 8, 16 };
     if (entity != NULL)
     {
         s32 graphics;

@@ -175,7 +175,7 @@ void EnemyPeepingEyeUpdate(struct EwramData_EntityData *entity)
  * that swing in one of two random directions. */
 void EnemyPeepingEyeCreate(struct EwramData_EntityData *entity)
 {
-    u32 box = HITBOX(-7, -7, 14, 14); /* bytes x -7, y -7, w 14, h 14; not an address */
+    struct SpriteBox box = { -7, -7, 14, 14 };
     struct EwramData_EntityData *link;
     s32 reverse;
     s32 i;

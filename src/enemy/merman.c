@@ -624,7 +624,7 @@ void Merman_SpawnShot(struct EwramData_EntityData *parent)
  */
 void MermanShot_EnableHitBoxes(struct EwramData_EntityData *entity)
 {
-    u32 box = HITBOX(-8, -4, 16, 8);
+    struct SpriteBox box = { -8, -4, 16, 8 };
 
     Hit_Enable(entity, 0xA, MermanShot_DamagePlayerOnContact, MermanShot_OnHit);
     HitBox_SetBody(entity, &box);

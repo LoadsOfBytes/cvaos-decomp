@@ -332,7 +332,7 @@ void Tsuchinoko_SpitShot(struct EwramData_EntityData *parent)
  */
 void TsuchinokoShot_EnableHitBoxes(struct EwramData_EntityData *entity)
 {
-    u32 box = HITBOX(-4, -4, 8, 8);
+    struct SpriteBox box = { -4, -4, 8, 8 };
 
     Hit_Enable(entity, 0xA, TsuchinokoShot_DamagePlayerOnContact, TsuchinokoShot_OnHit);
     HitBox_SetBody(entity, &box);

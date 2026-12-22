@@ -135,7 +135,7 @@ void EnemyMedusaHeadUpdate(struct EwramData_EntityData *entity)
  */
 void EnemyMedusaHeadCreate(struct EwramData_EntityData *entity)
 {
-    u32 box = HITBOX(-5, -5, 10, 10);
+    struct SpriteBox box = { -5, -5, 10, 10 };
     u32 r;
 
     if ((u8)MedusaHead_LoadGraphics(entity) == 0)

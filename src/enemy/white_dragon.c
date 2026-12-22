@@ -147,7 +147,7 @@ static inline void StoreRate(s32 value, u16 *destination)
 void EnemyWhiteDragonCreate(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
-    u32 box = HITBOX(-8, -8, 16, 12);
+    struct SpriteBox box = { -8, -8, 16, 12 };
     struct EwramData_EntityData *previous;
     s32 index;
     u16 *angularSpeed;
@@ -846,9 +846,9 @@ enum {
 void WhiteDragonBreath_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    u32 smallBox = HITBOX(-5, -5, 10, 10);
-    u32 mediumBox = HITBOX(-8, -8, 16, 16);
-    u32 largeBox = HITBOX(-5, -5, 10, 10);
+    struct SpriteBox smallBox = { -5, -5, 10, 10 };
+    struct SpriteBox mediumBox = { -8, -8, 16, 16 };
+    struct SpriteBox largeBox = { -5, -5, 10, 10 };
 
     entity->flipX = RandomNumberGenerator() % 2;
     entity->flipY = RandomNumberGenerator() % 2;
@@ -917,7 +917,7 @@ void WhiteDragonBreath_Update(struct EwramData_EntityData *entity)
  */
 void WhiteDragonBreath_EnableHitBoxes(struct EwramData_EntityData *entity)
 {
-    u32 box = HITBOX(-4, -4, 8, 8);
+    struct SpriteBox box = { -4, -4, 8, 8 };
 
     Hit_Enable(entity, 8, WhiteDragonBreath_DamagePlayerOnContact, 0);
     HitBox_SetBody(entity, &box);

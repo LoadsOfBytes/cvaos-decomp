@@ -381,7 +381,7 @@ static inline u8 MoveBeam(struct EwramData_EntityData *beam, s32 mask)
  */
 void Arachne_UpdateAttack(struct EwramData_EntityData *entity)
 {
-    u32 box = HITBOX(-2, -2, 4, 4);
+    struct SpriteBox box = { -2, -2, 4, 4 };
 
     switch (entity->subState)
     {

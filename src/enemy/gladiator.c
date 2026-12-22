@@ -632,7 +632,7 @@ void GladiatorSpinner_Update(struct EwramData_EntityData *entity)
  */
 void GladiatorArm_FireShot(struct EwramData_EntityData *entity, s32 dx, s32 dy, s32 vx, s32 vy)
 {
-    u32 box = HITBOX(-2, -2, 4, 4);
+    struct SpriteBox box = { -2, -2, 4, 4 };
     struct EwramData_EntityData *shot = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, GladiatorShot_Update);
     s32 tiles;
     u16 palette;
@@ -745,8 +745,7 @@ void GladiatorShot_Update(struct EwramData_EntityData *entity)
  * it along the owner's angle. */
 void GladiatorShot_CreateTip(struct EwramData_EntityData *owner)
 {
-    s32 mask = -3;
-    u32 box = HITBOX(-3, -6, 6, 8);
+    struct SpriteBox box = { -3, -6, 6, 8 };
     struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, GladiatorShotTip_Update);
     s32 graphics;
     s32 x, y;
@@ -768,8 +767,7 @@ void GladiatorShot_CreateTip(struct EwramData_EntityData *owner)
     HitBox_SetBody(child, &box);
     child->hit.flags &= ~HIT_NO_DAMAGE;
     child->hit.flags &= ~HIT_NO_ATTACK;
-    mask &= *((u8 *)&child->accelY + 5); /* byte 0x53D: clear scrollWithBg */
-    *((u8 *)&child->accelY + 5) = mask;
+    child->scrollWithBg = 0;
     child->spriteLayer = owner->spriteLayer - 1;
     child->basePalette = owner->basePalette;
     ENTITY_OWNER(child) = owner;

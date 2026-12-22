@@ -1181,7 +1181,7 @@ void DevilProjectile_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
     struct EwramData_EntityData *owner = entity->ext.devilProjectile.owner;
-    u32 box = HITBOX(-12, -12, 24, 24);
+    struct SpriteBox box = { -12, -12, 24, 24 };
 
     if (entity->timer == 0)
     {

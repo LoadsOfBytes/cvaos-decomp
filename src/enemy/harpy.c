@@ -635,7 +635,7 @@ void HarpyWavyFeather_Update(struct EwramData_EntityData *entity)
  */
 void HarpyFeather_EnableHitBoxes(struct EwramData_EntityData *entity)
 {
-    u32 box = HITBOX(-3, -3, 6, 6);
+    struct SpriteBox box = { -3, -3, 6, 6 };
 
     Hit_Enable(entity, 8, HarpyFeather_DamagePlayerOnContact, HarpyFeather_OnHit);
     HitBox_SetBody(entity, &box);

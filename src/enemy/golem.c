@@ -1878,7 +1878,7 @@ void GolemSegment_Update(struct EwramData_EntityData *entity)
  * (GolemDebris_DamagePlayerOnContact / GolemDebris_OnKilled). */
 void Golem_ThrowDebris(struct EwramData_EntityData *owner, s32 x, s32 y, s32 vx, s32 vy)
 {
-    u32 box = HITBOX(-4, -4, 8, 8);
+    struct SpriteBox box = { -4, -4, 8, 8 };
     struct EwramData_EntityData *debris = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, GolemDebris_Update);
     s32 graphics;
 

@@ -54,8 +54,7 @@ enum {
 void InputChallengePlatformCreate(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
-    u8 state = 0; /* the original keeps this zero in its own register */
-    u32 box = HITBOX(-16, -1, 32, 12);
+    struct SpriteBox box = { -16, -1, 32, 12 };
     s32 strength;
 
     if (!InputChallengePlatform_LoadGraphics(entity))
@@ -73,7 +72,7 @@ void InputChallengePlatformCreate(struct EwramData_EntityData *entity)
     strength = ((gEwramData->playerState.equipmentDefenseBonus >> 1) + (gEwramData->playerState.equipmentDefenseBonus >> 2)) + (gEwramData->playerStatus.maxHP >> 4);
     entity->attack = strength;
     entity->spriteLayer = 0x12;
-    entity->state = state;
+    entity->state = 0;
     entity->posX.split.pixel = 0x40 - bg->xPos.split.pixel;
     entity->posY.split.pixel = 0x9D - bg->yPos.split.pixel;
     entity->accelY.whole = 0x2800;

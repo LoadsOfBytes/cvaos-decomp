@@ -90,7 +90,7 @@ void EnemyMimicUpdate(struct EwramData_EntityData *entity)
  * paths. */
 void EnemyMimicCreate(struct EwramData_EntityData *entity)
 {
-    u32 box = HITBOX(-8, -14, 16, 14);
+    struct SpriteBox box = { -8, -14, 16, 14 };
     if (!Mimic_LoadGraphics(entity))
     {
         EntityDelete(entity);
@@ -153,7 +153,7 @@ enum {
  */
 void Mimic_UpdateWait(struct EwramData_EntityData *entity)
 {
-    u32 box = HITBOX(-8, -14, 16, 14);
+    struct SpriteBox box = { -8, -14, 16, 14 };
 
     switch (entity->subState)
     {
@@ -236,7 +236,7 @@ void Mimic_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDat
 void Mimic_SpawnTrigger(struct EwramData_EntityData *owner, s32 x, s32 y)
 {
     struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, MimicTrigger_Update);
-    u32 box = HITBOX(-6, -8, 12, 16);
+    struct SpriteBox box = { -6, -8, 12, 16 };
     s32 graphics;
 
     if (child == NULL)

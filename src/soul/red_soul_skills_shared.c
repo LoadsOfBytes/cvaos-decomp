@@ -178,27 +178,25 @@ void RedSoulHistoryTrail_Update(struct EwramData_EntityData *entity)
 struct EwramData_EntityData *SkillGhost_CreateHistoryTrail(struct EwramData_EntityData *owner)
 {
     s32 graphics = Sprite_GetTileSlot(owner);
-    u8 *index = &owner->spriteSlot;
-    struct SpriteSheet *sprite = gEwramData->spriteSlots[*index].sheet;
-    struct SpriteSheet *s = sprite;
+    struct SpriteSheet *sheet = SpriteSlot_GetSheet(&owner->spriteSlot);
     struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, RedSoulHistoryTrail_Update);
     struct RedSoulTrailPoint *trail;
     s32 i;
     s16 layer;
-    u8 facing;
+    s16 palette;
 
     if (entity == NULL)
         return NULL;
-    if (sprite == NULL)
+    if (sheet == NULL)
     {
         EntityDelete(entity);
         return NULL;
     }
-    Sprite_Attach(entity, s, graphics, owner->palette);
+    palette = owner->palette;
+    Sprite_Attach(entity, sheet, graphics, palette);
     layer = owner->spriteLayer + 1;
     entity->spriteLayer = layer;
-    facing = owner->flipX;
-    entity->flipX = facing;
+    entity->flipX = owner->flipX;
     entity->stage = owner->ext.redSoul.slot;
     trail = (struct RedSoulTrailPoint *)&entity->ext;
     for (i = 9; i != 0; i--)
@@ -1460,21 +1458,21 @@ struct EwramData_EntityData *RedSoul_CreateHistoryTrail(struct EwramData_EntityD
 {
     s32 i;
     s32 graphics = Sprite_GetTileSlot(owner);
-    u8 *index = &owner->spriteSlot;
-    struct SpriteSheet *tmp = gEwramData->spriteSlots[*index].sheet;
-    struct SpriteSheet *sprite = tmp;
+    struct SpriteSheet *sheet = SpriteSlot_GetSheet(&owner->spriteSlot);
     struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, update);
     struct RedSoulTrailPoint *trail;
     s16 layer;
+    s16 palette;
 
     if (entity == NULL)
         return NULL;
-    if (sprite == NULL)
+    if (sheet == NULL)
     {
         EntityDelete(entity);
         return NULL;
     }
-    Sprite_Attach(entity, sprite, graphics, owner->palette);
+    palette = owner->palette;
+    Sprite_Attach(entity, sheet, graphics, palette);
     layer = owner->spriteLayer + 1;
     entity->spriteLayer = layer;
     entity->flipX = owner->flipX;

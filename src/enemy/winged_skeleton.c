@@ -541,9 +541,9 @@ void WingedSkeleton_ThrowShot(struct EwramData_EntityData *entity)
 void WingedSkeletonShot_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    u32 box0 = HITBOX(0, -4, 4, 4);
-    u32 box1 = HITBOX(12, -16, 4, 4);
-    u32 box2 = HITBOX(24, -28, 4, 4);
+    struct SpriteBox box0 = { 0, -4, 4, 4 };
+    struct SpriteBox box1 = { 12, -16, 4, 4 };
+    struct SpriteBox box2 = { 24, -28, 4, 4 };
     s32 r;
     s8 t;
     u8 m;
@@ -668,7 +668,7 @@ s32 WingedSkeletonShot_LoadGraphics(struct EwramData_EntityData *entity, struct 
  */
 void WingedSkeletonShot_EnableHitBoxes(struct EwramData_EntityData *entity)
 {
-    u32 box = HITBOX(0, -4, 4, 4);
+    struct SpriteBox box = { 0, -4, 4, 4 };
 
     Hit_Enable(entity, 8, WingedSkeletonShot_DamagePlayerOnContact, 0);
     HitBox_SetAttack(entity, &box);

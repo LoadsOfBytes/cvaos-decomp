@@ -634,19 +634,15 @@ void Shop_ShowConfirmWindow(void)
     rows[i] = 0;
     gEwramData->hBlankEffect.requestStart = 1;
     gIwramData.dispCnt |= DCNT_WIN0;
-    {
-        struct DisplayRegisters *dr = &gDisplayRegisters;
-        u8 *out = &dr->winOut_L;
-        u8 v = 0x3F;
-        dr->winIn_L = 0x3E;
-        dr->win0H = 0x28F0;
-        gDisplayRegisters.win0V = 0x7898;
-        gIwramData.dispCnt |= DCNT_WIN1;
-        *out = v;
-        dr->winIn_H = 0x2F;
-        dr->win1H = 0x28;
-        dr->win1V = 0x7898;
-    }
+    gDisplayRegisters.winOut_L = 0x3F;
+    gDisplayRegisters.winIn_L = 0x3E;
+    gDisplayRegisters.win0H = 0x28F0;
+    gDisplayRegisters.win0V = 0x7898;
+    gIwramData.dispCnt |= DCNT_WIN1;
+    gDisplayRegisters.winOut_L = 0x3F;
+    gDisplayRegisters.winIn_H = 0x2F;
+    gDisplayRegisters.win1H = 0x28;
+    gDisplayRegisters.win1V = 0x7898;
 }
 
 /* Shop menu page setup (Shop_OpenList). */

@@ -337,9 +337,11 @@ void Nemesis_UpdateAppearance(struct EwramData_EntityData *entity)
  */
 void Nemesis_UpdatePositioning(struct EwramData_EntityData *entity)
 {
-    s32 both;
-    s8 reachedX = 0;
-    s32 reachedY = 0;
+    struct
+    {
+        s32 x;
+        s32 y;
+    } reached = { 0, 0 };
 
     if (Entity_GetTargetDistanceX(entity) > 0)
         entity->ext.nemesis.flags |= NEMESIS_FLAG_TARGET_RIGHT;
@@ -384,17 +386,13 @@ void Nemesis_UpdatePositioning(struct EwramData_EntityData *entity)
         if (ABS(Entity_GetTargetDistanceX(entity)) > 72)
             entity->posX.whole += entity->velX.whole;
         else
-            reachedX = 1;
+            reached.x = 1;
         if (ABS(Entity_GetTargetDistanceY(entity) + 48) > 16)
             entity->posY.whole += entity->velY.whole;
         else
-            reachedY = 1;
+            reached.y = 1;
 
-        do
-        {
-            both = reachedY & reachedX;
-        } while (0); /* FAKEMATCH: the loop end keeps the result in its own register */
-        if (both == 1 && entity->state != NEMESIS_STATE_ATTACK_SELECTION)
+        if ((reached.x & reached.y) == 1 && entity->state != NEMESIS_STATE_ATTACK_SELECTION)
         {
             entity->state = NEMESIS_STATE_ATTACK_SELECTION;
             entity->stage = 0;

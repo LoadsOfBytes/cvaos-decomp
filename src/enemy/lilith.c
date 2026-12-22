@@ -489,7 +489,7 @@ void Lilith_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDa
 void Lilith_SpawnShot(struct EwramData_EntityData *owner, s32 dx, s32 dy)
 {
     struct EwramData_EntityData *entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, LilithShot_Update);
-    u32 box = HITBOX(-5, -5, 10, 10);
+    struct SpriteBox box = { -5, -5, 10, 10 };
     if (entity != NULL)
     {
         s32 graphics;

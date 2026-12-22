@@ -729,7 +729,7 @@ restart:
  */
 void KillerFishSwarm_EnableHitBoxes(struct EwramData_EntityData *entity)
 {
-    u32 box = HITBOX(-4, -4, 8, 8);
+    struct SpriteBox box = { -4, -4, 8, 8 };
 
     Hit_Enable(entity, 8, KillerFishSwarm_DamagePlayerOnContact, KillerFishSwarm_OnHit);
     HitBox_SetBody(entity, &box);

@@ -67,7 +67,7 @@ enum {
 void FloorSwitchGateCreate(struct EwramData_EntityData *entity)
 {
     struct EwramData *ewram = gEwramData;
-    u32 box = HITBOX(-8, -24, 16, 12);
+    struct SpriteBox box = { -8, -24, 16, 12 };
     s32 x;
     s32 y;
 

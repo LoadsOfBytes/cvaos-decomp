@@ -248,7 +248,7 @@ struct LegionData {
 void EnemyLegionCreate(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
-    u32 box = HITBOX(-16, -16, 32, 32);
+    struct SpriteBox box = { -16, -16, 32, 32 };
     struct LegionData *data;
     u16 palette;
 
@@ -1590,37 +1590,13 @@ void LegionCorpse_Update(struct EwramData_EntityData *entity)
 
 #define CORE(k) LegionCorePart_CreateDetail(part, -part->ext.legionPart.offsetX, -part->ext.legionPart.offsetY, k, *data)
 
-/* Common end of Legion_CreateCorePart: link the part to its owner, copy its stats
- * and enable its hit boxes. */
-static inline struct EwramData_EntityData *Legion_FinishCorePart(struct EwramData_EntityData *part,
-    struct EwramData_EntityData *entity, u32 *box)
-{
-    part->animMode = 2;
-
-    part->ext.legionPart.owner = entity;
-    part->scrollWithBg = 0;
-    part->flipX = 0;
-    part->hp = entity->hp;
-    part->attack = entity->attack;
-    if (!gEwramData->gameState.bestiaryPreview)
-    {
-        Hit_Enable(part, 8, Legion_DamagePlayerOnContact, LegionCorePart_OnHit);
-        HitBox_SetBody(part, box);
-        HitBox_SetAttack(part, box);
-        part->hit.flags &= (u8)~HIT_NO_DAMAGE;
-        part->hit.flags &= (u8)~HIT_NO_ATTACK;
-    }
-    part->drawFunc = Sprite_DrawEntity;
-    return part;
-}
-
 /* Spawn a body part of a multi-part enemy. */
 struct EwramData_EntityData *Legion_CreateCorePart(struct EwramData_EntityData *entity, s32 x, s32 y, s32 kind)
 {
     struct EwramData_EntityData *part = Entity_CreateObject(LegionCorePart_Update);
-    u32 box = HITBOX(-16, -16, 16, 16);
+    struct SpriteBox box = { -16, -16, 16, 16 };
     s32 *data = (s32 *)entity->ext.legion.data.value;
-    u16 palette;
+    s16 slot;
     s32 tiles;
 
     if (part != NULL)
@@ -1629,26 +1605,14 @@ struct EwramData_EntityData *Legion_CreateCorePart(struct EwramData_EntityData *
         part->ext.legionPart.offsetY = y;
         part->posX.whole = entity->posX.whole + x;
         part->posY.whole = entity->posY.whole + y;
-        do
-        {
-            do
-            {
-                part->ext.legionPart.kind = kind;
-            } while (0);
-        } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
-        if ((u8)kind == 3)
+        part->ext.legionPart.kind = kind;
+        if (part->ext.legionPart.kind == 3)
         {
             part->posX.whole = entity->posX.whole;
             part->posY.whole = entity->posY.whole;
         }
         part->spriteLayer = entity->spriteLayer - 2;
-        do
-        {
-            do
-            {
-                tiles = *data;
-            } while (0);
-        } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
+        tiles = *data;
         part->ext.legionPart.tiles = tiles;
         part->basePalette = entity->ext.legion.animPalette;
         Sprite_Attach(part, sLegionSpriteSheet, tiles, part->basePalette);
@@ -1660,13 +1624,13 @@ struct EwramData_EntityData *Legion_CreateCorePart(struct EwramData_EntityData *
             CORE(0);
             CORE(1);
             CORE(2);
-            return Legion_FinishCorePart(part, entity, &box);
+            break;
         case 1:
             part->animFrame = 1;
             CORE(0);
             CORE(2);
             CORE(3);
-            return Legion_FinishCorePart(part, entity, &box);
+            break;
         case 2:
             part->animFrame = 2;
             CORE(1);
@@ -1678,13 +1642,13 @@ struct EwramData_EntityData *Legion_CreateCorePart(struct EwramData_EntityData *
             part->velY.whole = Q16(0.75);
             CORE(3);
             CORE(4);
-            palette = ObjAffine_Alloc(1);
-            if ((s16)palette < 0)
+            slot = ObjAffine_Alloc(1);
+            if (slot < 0)
             {
                 EntityDelete(part);
                 return NULL;
             }
-            part->affineIndex = palette;
+            part->affineIndex = slot;
             part->affine = 1;
             ObjAffine_SetBiased(0, part->velX.whole, part->velY.whole, part->flipX, part->flipY, part->affineIndex);
             break;
@@ -1694,7 +1658,22 @@ struct EwramData_EntityData *Legion_CreateCorePart(struct EwramData_EntityData *
             CORE(4);
             break;
         }
-        return Legion_FinishCorePart(part, entity, &box);
+        part->animMode = 2;
+        part->ext.legionPart.owner = entity;
+        part->scrollWithBg = 0;
+        part->flipX = 0;
+        part->hp = entity->hp;
+        part->attack = entity->attack;
+        if (!gEwramData->gameState.bestiaryPreview)
+        {
+            Hit_Enable(part, 8, Legion_DamagePlayerOnContact, LegionCorePart_OnHit);
+            HitBox_SetBody(part, &box);
+            HitBox_SetAttack(part, &box);
+            part->hit.flags &= ~HIT_NO_DAMAGE;
+            part->hit.flags &= ~HIT_NO_ATTACK;
+        }
+        part->drawFunc = Sprite_DrawEntity;
+        return part;
     }
     return NULL;
 }
@@ -2185,23 +2164,16 @@ struct FragmentOwnerData {
 
 void LegionDestructibleFragment_Update(struct EwramData_EntityData *entity)
 {
-    struct EwramData_EntityData *owner;
-    struct BgLayerState *bg;
-    s32 accelerationLimit;
-    u32 box;
+    struct EwramData_EntityData *owner = entity->ext.legionPart.owner;
+    struct BgLayerState *bg = &gEwramData->bgInfo[1];
+    struct SpriteBox box = { -3, -28, 6, 28 };
     struct FragmentOwnerData *ownerData;
     u32 state;
     u32 cur;
     u32 res;
     s32 x;
     struct HitResult result;
-    owner = entity->ext.legionPart.owner;
-    bg = &gEwramData->bgInfo[1];
-    do
-    { /* FAKEMATCH: keeps the constant in a register (no move to its use in local-alloc) */
-        accelerationLimit = 0x60000;
-    } while (0);
-    box = 0x1C06E4FD;
+
     ownerData = (void *)owner->ext.legion.data.ptr;
     cur = entity->state;
     state = cur & 0xFF;
@@ -2212,7 +2184,7 @@ void LegionDestructibleFragment_Update(struct EwramData_EntityData *entity)
         y = entity->posY.whole + bg->yPos.whole;
         if (x >= 0xA00000 && x <= 0x1600000 && y > 0xCFFFFF && y <= 0x1600000)
         {
-            EntityAccelerateAndMove(entity, accelerationLimit);
+            EntityAccelerateAndMove(entity, Q16(6));
         }
         else if ((res = Entity_MoveWithCollisionDefault(entity, 0x40000, -0x200000)) & 4)
         {
@@ -2224,12 +2196,12 @@ void LegionDestructibleFragment_Update(struct EwramData_EntityData *entity)
     {
         if (entity->animDone)
         {
-            *(u8 *)&entity->state = cur + 1;
+            entity->state++;
             Anim_Start(entity, (struct AnimScript *)sLegionAnimScript1, 2, 1);
             HitBox_SetBody(entity, &box);
             HitBox_SetAttack(entity, &box);
-            *(u8 *)&entity->hit.flags &= (u8)~HIT_NO_DAMAGE;
-            *(u8 *)&entity->hit.flags &= (u8)~HIT_NO_ATTACK;
+            entity->hit.flags &= ~HIT_NO_DAMAGE;
+            entity->hit.flags &= ~HIT_NO_ATTACK;
             entity->velY.whole = Q16(4);
             entity->accelY.whole = 0x1800;
             entity->accelX.whole = 0;
@@ -2238,33 +2210,26 @@ void LegionDestructibleFragment_Update(struct EwramData_EntityData *entity)
     else if (state == LEGION_FRAGMENT_STATE_WALK)
     {
         s32 flags;
-        s32 mask = 3;
 
         if (entity->flipX)
             entity->velX.whole = -Q16(0.25);
         else
             entity->velX.whole = Q16(0.25);
         res = Entity_MoveWithCollisionDefault(entity, 0x40000, -0x200000);
-        do
-        { /* FAKEMATCH: raises the refs of x (global-alloc priority) */
-            u32 b_ = *(ENTITY_RENDER_FLAGS_ADDRESS(entity)) & ENTITY_RENDER_FLIP_X;
+        if (entity->flipX)
+            x = -8;
+        else
             x = 8;
-            if (b_)
-                x -= 16;
-        } while (0);
-        flags = res & mask;
+        flags = res & 3;
         if (flags)
             entity->flipX ^= 1;
         if (!Collision_IsSlopeTile(bg->xPos.split.pixel + entity->posX.split.pixel,
                 bg->yPos.split.pixel + entity->posY.split.pixel + 1))
         {
-            do
-            { /* FAKEMATCH: raises the refs of the posX/posY pointers */
-                if (Tile_Classify(bg->xPos.split.pixel + entity->posX.split.pixel + x,
-                        bg->yPos.split.pixel + entity->posY.split.pixel)
-                    || flags)
-                    entity->flipX ^= 1;
-            } while (0);
+            if (Tile_Classify(bg->xPos.split.pixel + entity->posX.split.pixel + x,
+                    bg->yPos.split.pixel + entity->posY.split.pixel)
+                || flags)
+                entity->flipX ^= 1;
         }
         Enemy_UpdateHitFlash(entity);
         Hit_CheckWithPlayer(&result, entity);
@@ -2285,7 +2250,7 @@ void LegionDestructibleFragment_Update(struct EwramData_EntityData *entity)
     else if (state == LEGION_CORE_STATE_DESTROYED)
     {
         if (!(entity->timer & 3))
-            Effect_SpawnRandom(entity->posX.whole, entity->posY.whole - accelerationLimit, 0x100000, 0xC0000, entity->spriteLayer - 1);
+            Effect_SpawnRandom(entity->posX.whole, entity->posY.whole - Q16(6), 0x100000, 0xC0000, entity->spriteLayer - 1);
         entity->hidden = Entity_GetVisibilityPattern(entity->timer);
         if ((s8)--entity->timer <= 0)
         {

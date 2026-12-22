@@ -2384,6 +2384,13 @@ void GrahamSpreadProjectile_Update(struct EwramData_EntityData *entity)
     Enemy_CheckHitPlayer(entity);
 }
 
+/* Plain forwarder: without its argument copies the compiler places the two
+ * failure exits of the loop below in a different order. */
+static inline u8 Graham_LoadPartGraphics(struct EwramData_EntityData *part, u8 *graphics, void *palette, s32 slot, u8 *sheet)
+{
+    return Entity_LoadGraphics(part, graphics, palette, slot, sheet);
+}
+
 /**
  * @brief Create a plain firing effect and delayed affine shot at the selected
  * height. Return success.
@@ -2398,18 +2405,16 @@ s32 Graham_CreateShotPair(struct EwramData_EntityData *owner, s32 low)
     struct EwramData_EntityData **p = parts;
     while (i <= 1)
     {
-        struct EwramData_EntityData *spawned = Entity_CreateObject(GrahamShotPart_Update);
-
-        *p = spawned;
-        if (!spawned)
+        *p = Entity_CreateObject(GrahamShotPart_Update);
+        if (*p == NULL)
         {
             success = 0;
             break;
         }
-        if (!Entity_LoadGraphics(spawned, graphics, sGrahamShotPalette, 0, pal))
+        if (!Graham_LoadPartGraphics(*p, graphics, sGrahamShotPalette, 0, pal))
         {
             success = 0;
-            goto fail;
+            break;
         }
 
         ENTITY_PARENT_INDEX((*p)) = ENTITY_INDEX(owner);
@@ -2451,7 +2456,6 @@ s32 Graham_CreateShotPair(struct EwramData_EntityData *owner, s32 low)
     }
     if (!success)
     {
-    fail:
         p = parts;
         i = 2;
         do

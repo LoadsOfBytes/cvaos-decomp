@@ -976,31 +976,34 @@ void HudMap_DrawStatusConditionIcon(s32 x, s32 y)
     DrawTileRow(x, y, (n << 4) | 0x330A, 4);
 }
 
-/* Fill a 16-by-16 block at the top left of the 32-entry-wide BG map. The
- * column countdown reuses row; next carries the following row. */
+/* Write one row of a tile block: x is a byte offset into the map row, and
+ * each block row uses 16 consecutive tiles from base. */
+static inline void HudMap_DrawBlockRow(s32 vram, s32 x, s32 y, s32 base, s32 row, s32 count)
+{
+    u16 *map;
+    s32 i;
+
+    y <<= 6;
+    y += vram;
+    map = (u16 *)(x + y);
+    for (i = 0; i < count; i++)
+    {
+        *map = base + i + row * 16;
+        map++;
+    }
+}
+
+/* Fill a 16-by-16 block at the top left of the 32-entry-wide BG map. */
 void HudMap_DrawTileBlock16(s32 base)
 {
+    s32 row;
     s32 y = 0;
-    s32 row = 0;
-    s32 x = 0;
-    s32 vram = 0x600E000;
-nextRow:
+    s32 x;
+    s32 vram;
+
+    for (row = 0, x = 0, vram = BG_SCREEN_ADDR_INT(28); row < 16; row++)
     {
-        u16 *map = (u16 *)(x + (y * 64 + vram));
-        s32 offset = row * 16;
-        s32 tile;
-        s32 next;
+        HudMap_DrawBlockRow(vram, x, y, base, row, 16);
         y++;
-        next = row + 1;
-        tile = base + offset;
-        for (row = 0; row < 16; row++)
-        {
-            *map = tile;
-            map++;
-            tile++;
-        }
-        row = next;
     }
-    if (row <= 15)
-        goto nextRow;
 }

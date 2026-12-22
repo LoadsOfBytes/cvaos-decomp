@@ -969,6 +969,15 @@ s32 Anim_SwitchScript(struct EwramData_EntityData *entity, struct AnimScript *sc
 }
 
 /**
+ * @brief Return the tilemap entry of a background layer's map at a tile
+ * position.
+ */
+static inline u16 BgMap_GetLayerTileEntry(struct BgLayerState *bg, u16 tileX, u16 tileY)
+{
+    return BgMap_GetTileEntry(bg->pBgMetadata, tileX, tileY);
+}
+
+/**
  * @brief Limit the fixed-point horizontal step by the map edge and eight
  * pixels, queue an entering tile column when needed and return the updated X
  * position.
@@ -1002,7 +1011,7 @@ s32 BgMap_ScrollRight(s32 bgIndex, struct BgLayerState *bg, s32 deltaX)
 
         for (i = 0; i < 0x15; i++, tileY++)
         {
-            column[i] = BgMap_GetTileEntry(bg->pBgMetadata, tileX, tileY);
+            column[i] = BgMap_GetLayerTileEntry(bg, tileX, tileY);
         }
 
         BgCmdBuffer_WriteData(0x80, 0x15, (u8 *)column, vramAddr);
@@ -1025,7 +1034,6 @@ s32 BgMap_ScrollLeft(s32 bgIndex, struct BgLayerState *bg, s32 deltaX)
     u16 tileY;
     s32 vramBase = BG_SCREEN_ADDR_INT(28);
 
-    bg++, bg--; /* FAKEMATCH: extra references give bg its register */
     if ((bg->xPos.whole + deltaX) < 0)
     {
         deltaX = -bg->xPos.whole;
@@ -1046,7 +1054,7 @@ s32 BgMap_ScrollLeft(s32 bgIndex, struct BgLayerState *bg, s32 deltaX)
 
         for (i = 0; i < 0x15; i++, tileY++)
         {
-            column[i] = BgMap_GetTileEntry(bg->pBgMetadata, tileX, tileY);
+            column[i] = BgMap_GetLayerTileEntry(bg, tileX, tileY);
         }
 
         BgCmdBuffer_WriteData(0x80, 0x15, (u8 *)column, vramAddr);
@@ -1089,7 +1097,7 @@ s32 BgMap_ScrollDownWithMargin(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
 
         for (i = 0; i < 0x1F; i++, tileX++)
         {
-            row[i] = BgMap_GetTileEntry(bg->pBgMetadata, tileX, tileY);
+            row[i] = BgMap_GetLayerTileEntry(bg, tileX, tileY);
         }
 
         BgCmdBuffer_WriteData(0, 0x1F, (u8 *)row, vramAddr);
@@ -1132,7 +1140,7 @@ s32 BgMap_ScrollUpWithMargin(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
 
         for (i = 0; i < 0x1F; i++, tileX++)
         {
-            row[i] = BgMap_GetTileEntry(bg->pBgMetadata, tileX, tileY);
+            row[i] = BgMap_GetLayerTileEntry(bg, tileX, tileY);
         }
 
         BgCmdBuffer_WriteData(0, 0x1F, (u8 *)row, vramAddr);
@@ -1172,7 +1180,7 @@ void BgMap_FillText(s32 bgIndex)
         for (j = startX, col = 0; col < 0x20; col++, j++)
         {
             p = vramBase + (bgIndex << 11) + ((j & 0x1F) * 2) + ((tileY & 0x1F) << 6);
-            *p = BgMap_GetTileEntry(bg->pBgMetadata, j, tileY);
+            *p = BgMap_GetLayerTileEntry(bg, j, tileY);
         }
     }
 }
@@ -1342,7 +1350,7 @@ s32 BgMap_ScrollDown(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
 
         for (i = 0; i < 0x1F; i++, tileX++)
         {
-            row[i] = BgMap_GetTileEntry(bg->pBgMetadata, tileX, tileY);
+            row[i] = BgMap_GetLayerTileEntry(bg, tileX, tileY);
         }
 
         BgCmdBuffer_WriteData(0, 0x1F, (u8 *)row, vramAddr);
@@ -1365,7 +1373,6 @@ s32 BgMap_ScrollUp(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
     u16 tileX;
     s32 vramBase = BG_SCREEN_ADDR_INT(28);
 
-    bg++, bg--; /* FAKEMATCH: extra references give bg its register */
     if ((bg->yPos.whole + deltaY) < 0)
     {
         deltaY = -bg->yPos.whole;
@@ -1386,7 +1393,7 @@ s32 BgMap_ScrollUp(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
 
         for (i = 0; i < 0x1F; i++, tileX++)
         {
-            row[i] = BgMap_GetTileEntry(bg->pBgMetadata, tileX, tileY);
+            row[i] = BgMap_GetLayerTileEntry(bg, tileX, tileY);
         }
 
         BgCmdBuffer_WriteData(0, 0x1F, (u8 *)row, vramAddr);

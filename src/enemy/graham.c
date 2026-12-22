@@ -3100,8 +3100,6 @@ void GrahamBreakup_Update(struct EwramData_EntityData *entity)
         BossDefeat_RestoreEffectTiles();
         EntityDelete(entity);
         return;
-        entity->timer--;
-        break;
     }
     if (!entity->roomActive)
         BossDefeat_RestoreEffectTiles();

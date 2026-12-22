@@ -127,8 +127,6 @@ u8 Fleaman_LoadGraphics(struct EwramData_EntityData *entity)
     Anim_Update(entity);
     entity->drawFunc = Sprite_DrawEntity;
     return 1;
-    EntityDelete(entity);
-    return 0;
 }
 
 /**

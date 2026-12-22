@@ -544,9 +544,6 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
             entity->state++;
         }
         break;
-        entity->timer = 0;
-        entity->state++;
-        break;
     case SAVE_POINT_STATE_LOAD_FADE_IN:
         Bg_SetControlIfLevelAllows(3, 0x54, 0x10 - entity->timer);
         if (entity->timer <= 0xF)

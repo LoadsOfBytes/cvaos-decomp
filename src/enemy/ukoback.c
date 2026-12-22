@@ -136,6 +136,24 @@ static inline s32 IsTileOutsideRoom(s32 tile, u8 screens, s32 single)
     return tile >= limit;
 }
 
+/* Move out of the wall (push = correction in pixels) and turn back. */
+static inline void Ukoback_BounceX(struct EwramData_EntityData *entity, s32 push)
+{
+    s32 pos = (u16)entity->posX.part16.integer;
+
+    entity->posX.part16.integer = push + pos;
+    entity->velX.whole = -entity->velX.whole;
+}
+
+/* The same for the floor and the ceiling. */
+static inline void Ukoback_BounceY(struct EwramData_EntityData *entity, s32 push)
+{
+    s32 pos = (u16)entity->posY.part16.integer;
+
+    entity->posY.part16.integer = push + pos;
+    entity->velY.whole = -entity->velY.whole;
+}
+
 /**
  * @brief Fly diagonally, bounce at room boundaries and collision probes, and
  * periodically spawn a fireball while fewer than eight are counted.
@@ -144,8 +162,7 @@ void Ukoback_UpdateFlight(struct EwramData_EntityData *entity)
 {
     u16 probe;
     u8 cells;
-    /* Keep collision displacement in r2; the local sums below use r0. */
-    register s32 push asm("r2"); /* FAKEMATCH: pinned register */
+    s16 push;
     s16 roomY;
 
     if (entity->ext.ukoback.attackTimer != 0)
@@ -177,15 +194,13 @@ void Ukoback_UpdateFlight(struct EwramData_EntityData *entity)
         else
         {
             push = Collision_GetPushRightFiltered(GetEntityRoomXPositionInteger(entity) - 8, (s16)probe, 1);
-            if (push == 0)
-                push = Collision_GetPushLeftFiltered(GetEntityRoomXPositionInteger(entity) + 8, (s16)probe, 1);
             if (push != 0)
+                Ukoback_BounceX(entity, push);
+            else
             {
-                {
-                    register s32 position asm("r0") = push + (u16)entity->posX.part16.integer;
-                    entity->posX.part16.integer = position;
-                } /* FAKEMATCH: pinned register */
-                entity->velX.whole = -entity->velX.whole;
+                push = Collision_GetPushLeftFiltered(GetEntityRoomXPositionInteger(entity) + 8, (s16)probe, 1);
+                if (push != 0)
+                    Ukoback_BounceX(entity, push);
             }
         }
 
@@ -200,18 +215,14 @@ void Ukoback_UpdateFlight(struct EwramData_EntityData *entity)
         {
             roomY = GetEntityRoomYPositionInteger(entity);
             push = Collision_GetPushDownFiltered((s16)probe, roomY - 5, 1);
-            if (push == 0)
+            if (push != 0)
+                Ukoback_BounceY(entity, push);
+            else
             {
                 roomY = GetEntityRoomYPositionInteger(entity);
                 push = Collision_GetPushUpFiltered((s16)probe, roomY + 1, 1);
-            }
-            if (push != 0)
-            {
-                {
-                    register s32 position asm("r0") = push + (u16)entity->posY.part16.integer;
-                    entity->posY.part16.integer = position;
-                } /* FAKEMATCH: pinned register */
-                entity->velY.whole = -entity->velY.whole;
+                if (push != 0)
+                    Ukoback_BounceY(entity, push);
             }
         }
         break;

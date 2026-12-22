@@ -1066,9 +1066,8 @@ static inline struct EwramData_EntityData *GetWhip(void)
 void Julius_Update(struct EwramData_EntityData *entity)
 {
     s32 count;
-    register s32 x asm("r8"); /* FAKEMATCH: pinned register */
-    u16 y;
-    u8 kind;
+    s16 x;
+    s16 y;
 
     entity->drawSkip = 0;
     Whip_DeactivateChain(gEwramData->playerState.whipChain);
@@ -1090,25 +1089,23 @@ void Julius_Update(struct EwramData_EntityData *entity)
     PLAYER_CONVEYOR_VELOCITY(entity) = 0;
     if (entity->ext.player.floorKind == 0xFF)
     {
-        x = (u16)GetEntityRoomXPositionInteger(entity);
+        x = GetEntityRoomXPositionInteger(entity);
         y = GetEntityRoomYPositionInteger(entity) - 4;
         if ((FLAGS(entity) & PLAYER_ACTION_CROUCHING) || (gEwramData->playerStatus.soulStateFlags & SOUL_STATE_BAT_FORM))
             count = 1;
-        while (count != 0)
+        for (; count != 0; count--)
         {
-            s32 tx = x << 16;
-            s32 ty = (s16)y;
-            u8 d = Collision_GetTile(tx >> 16, ty);
+            u8 tile = Collision_GetTile(x, y);
+            u8 kind;
 
-            if (SlopeKind(d) == 0 && !(d & 0xC0) && (d & 4))
-                kind = (d & 0x30) >> 4;
+            if (SlopeKind(tile) == 0 && !(tile & 0xC0) && (tile & 4))
+                kind = (tile & 0x30) >> 4;
             else
                 kind = 0xFF;
             entity->ext.player.floorKind = kind;
-            if (kind != 0xFF)
+            if (entity->ext.player.floorKind != 0xFF)
                 break;
-            y = (u32)((y << 16) - 0x180000) >> 16;
-            count--;
+            y -= 24;
         }
     }
     switch (entity->ext.player.floorKind)

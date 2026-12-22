@@ -3044,7 +3044,6 @@ struct EwramData_EntityData *Headhunter_CreateAttackSegment(struct EwramData_Ent
     segment->scrollWithBg = 0;
     segment->drawFunc = Sprite_DrawEntity;
     return segment;
-    return NULL;
 }
 
 /**

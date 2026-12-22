@@ -446,18 +446,18 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
             {
                 if ((RandomNumberGenerator() & 127) <= 63)
                 {
-                    s32 distance = 48;
-                    /* Keep the X pointer in the original callee-saved register;
-                     * automatic allocation swaps camera/X/Y storage. */
-                    register u16 *entityX asm("r8") = &entity->posX.part16.integer; /* FAKEMATCH: pinned register */
-                    for (; distance > 0; distance -= 8)
+                    s32 distance;
+
+                    for (distance = 48; distance > 0; distance -= 8)
                     {
-                        s32 x;
                         if (entity->flipX)
-                            x = camera->xPos.part16.integer + *entityX + distance;
-                        else
-                            x = camera->xPos.part16.integer + *entityX - distance;
-                        if (!Tile_Classify((s16)x, GetRoomY(camera, entity)))
+                        {
+                            if (!Tile_Classify(entity->posX.part16.integer + camera->xPos.part16.integer + distance,
+                                    entity->posY.part16.integer + camera->yPos.part16.integer))
+                                break;
+                        }
+                        else if (!Tile_Classify(entity->posX.part16.integer + camera->xPos.part16.integer - distance,
+                                entity->posY.part16.integer + camera->yPos.part16.integer))
                             break;
                     }
                     entity->ext.stolas.beamLength = distance;

@@ -101,8 +101,6 @@ u8 GhostDancer_LoadGraphics(struct EwramData_EntityData *entity)
     Anim_Update(entity);
     entity->drawFunc = Sprite_DrawEntity;
     return 1;
-    EntityDelete(entity);
-    return 0;
 }
 
 /* Visibility flashes alternate around movement, damage and death processing. */

@@ -224,15 +224,13 @@ void EnemyManticoreCreate(struct EwramData_EntityData *entity)
 
 /* Enemy walker update (Manticore_UpdateWalk): approach, turn and attack decisions. */
 
-/* Walking step, written out once per animStep value. */
-#define STEP() \
-    do \
-    { \
-        s32 v = 0x18000; \
-        entity->velX.whole = v; \
-        if (!entity->flipX) \
-            entity->velX.whole = -v; \
-    } while (0)
+/* Set the walking speed in the facing direction. */
+static inline void Manticore_Step(struct EwramData_EntityData *entity)
+{
+    entity->velX.whole = 0x18000;
+    if (!entity->flipX)
+        entity->velX.whole = -entity->velX.whole;
+}
 
 /**
  * @brief Walk state machine (MANTICORE_STATE_WALK): wake when the target is in the 240 x 80 box
@@ -245,11 +243,8 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
     struct BgLayerState *bg;
     s32 dx;
     s32 res;
-    do
-    { /* FAKEMATCH: weights the refs of bg (allocated before the shared 0x40 mask) */
-        bg = gEwramData->bgInfo + 1;
-    } while (0);
 
+    bg = &gEwramData->bgInfo[1];
     switch (entity->subState)
     {
     case MANTICORE_WALK_WAIT_FOR_TARGET:
@@ -282,13 +277,13 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
         if (entity->animTimer == 0)
         {
             if (entity->animStep == 2)
-                STEP();
+                Manticore_Step(entity);
             else if (entity->animStep == 5)
-                STEP();
+                Manticore_Step(entity);
             else if (entity->animStep == 8)
-                STEP();
+                Manticore_Step(entity);
             else if (entity->animStep == 0xB)
-                STEP();
+                Manticore_Step(entity);
         }
         res = Entity_MoveWithCollision(entity, 0x20000, -0x200000, 0x80000, 0x10);
         EntityDampVelocityX(entity, 4);
@@ -317,30 +312,21 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
             }
             else
             {
-                do
-                { /* FAKEMATCH: weights the refs of the flipX byte pointer (global-alloc priority) */
-                    if (entity->flipX)
-                        dx = 0;
-                    else
-                        dx = -0x60;
-                } while (0);
-                if (Target_IsInRect((s16)(entity->posX.part16.integer + dx), (s16)(entity->posY.part16.integer - 0x3C), 0x60, 0x46) && (RandomNumberGenerator() & 0xFF) <= 0x3F)
-                {
-                    entity->state = MANTICORE_STATE_ATTACK;
-                    do
-                    { /* FAKEMATCH: weights the refs of 0 (r4 before the 0x40 mask) */
-                        entity->subState = 0;
-                    } while (0);
-                    break;
-                }
-            }
-            do
-            { /* FAKEMATCH: weights the refs of the flipX byte pointer (global-alloc priority) */
                 if (entity->flipX)
                     dx = 0;
                 else
-                    dx = -0x80;
-            } while (0);
+                    dx = -0x60;
+                if (Target_IsInRect((s16)(entity->posX.part16.integer + dx), (s16)(entity->posY.part16.integer - 0x3C), 0x60, 0x46) && (RandomNumberGenerator() & 0xFF) <= 0x3F)
+                {
+                    entity->state = MANTICORE_STATE_ATTACK;
+                    entity->subState = 0;
+                    break;
+                }
+            }
+            if (entity->flipX)
+                dx = 0;
+            else
+                dx = -0x80;
             if (Target_IsInRect((s16)(entity->posX.part16.integer + dx), (s16)(entity->posY.part16.integer - 0x3C), 0x80, 0x46) && (RandomNumberGenerator() & 0xFF) <= 0x7F)
             {
                 entity->state = MANTICORE_STATE_ATTACK;
@@ -744,7 +730,6 @@ void ManticoreTailSegment_Update(struct EwramData_EntityData *entity)
     EntityDelete(entity);
 }
 
-#undef STEP
 #define SETANGLE(e) \
     do \
     { \
@@ -1031,16 +1016,12 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
     }
     else
     {
-        /* do-while(0) wrappers raise register priority of r (allocation as in ROM) */
-        do
-        {
-            r = part->ext.manticoreTail.link.value;
-        } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
+        r = part->ext.manticoreTail.link.value;
         x = (r - 0x4000) * 5 / 6 * 24 + 0x70000;
         y = (e->ext.manticoreTail.kind << 16) + x - 0x60000;
-        r = FixedMultiply(r, y);
         do
         {
+            r = FixedMultiply(r, y);
             r = FixedDivide(r, x);
         } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
         x = (part->ext.manticoreTail.link.value - 0x7000) / 4;
@@ -1054,10 +1035,7 @@ void ManticoreTail_UpdateSwing(struct EwramData_EntityData *e)
         } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
         e->velY.whole = angle;
         x = Cos(r);
-        do
-        {
-            y = Sin(r);
-        } while (0); /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
+        y = Sin(r);
         x = FixedMultiply(x, e->velX.whole);
         y = FixedMultiply(y, e->velX.whole);
         e->posX.whole += x;

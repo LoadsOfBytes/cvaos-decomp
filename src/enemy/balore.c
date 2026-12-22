@@ -1742,8 +1742,6 @@ s32 Balore_UpdateDeath(struct EwramData_EntityData *entity)
         SoulPickup_SpawnFromEnemyDefinition((s16)entity->posX.part16.integer - 0x10, (s16)entity->posY.part16.integer, entity->enemyId, 6);
         BossRecoveryPickup_SpawnWide((s16)entity->posX.part16.integer, 0x20, 6, 0x60, 1);
         return 1;
-        entity->timer--;
-        break;
     }
     return 0;
 }

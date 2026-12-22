@@ -210,7 +210,6 @@ void Worm_SettleOnGround(struct EwramData_EntityData *entity)
     if (!gEwramData->gameState.bestiaryPreview)
     {
         s32 i = 0;
-        u16 *posY = &entity->posY.part16.integer;
         for (; i <= 3; i++)
         {
             u16 x = GetEntityRoomXPositionInteger(entity);
@@ -219,7 +218,7 @@ void Worm_SettleOnGround(struct EwramData_EntityData *entity)
 
             if (gap != 0)
             {
-                *posY += gap + (offset + 2);
+                entity->posY.part16.integer += gap + 2 + offset;
                 break;
             }
             offset += 16;

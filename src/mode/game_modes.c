@@ -2769,7 +2769,7 @@ s32 GameModeMainMenuUpdate(void)
                 {
                     slotOffset = nextSlot * 0x47C;
                     SramLockSaveSlot(nextSlot);
-                    WriteAndVerifySramFast(&gEwramData->gameState.playerName, SRAM_BASE + 0x10 + 0x190 + slotOffset, 8);
+                    WriteAndVerifySramFast(gEwramData->gameState.playerName, SRAM_BASE + 0x10 + 0x190 + slotOffset, 8);
                     SramUnlockSaveSlot(nextSlot);
                 }
             }

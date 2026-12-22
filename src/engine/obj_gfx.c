@@ -1312,12 +1312,12 @@ s32 ObjTiles_LoadFrame(s32 firstSlot, struct ObjTileFrameSource *src, u32 varian
     if (src->kind == 1)
     {
         u8 *tmp = gEwramData->gfxDecompBuffer;
-        LZ77UnCompWram(src->compressedData, tmp);
+        LZ77UnCompWram(src->data.compressedData, tmp);
         tiles = gEwramData->gfxDecompTiles;
     }
     else
     {
-        tiles = (u8 *)&src->compressedData;
+        tiles = src->data.tiles;
     }
     tiles += (((variant >> 1) & 1) << 0xC) + ((variant & 1) << 8);
 

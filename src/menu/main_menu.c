@@ -2078,13 +2078,6 @@ const u8 sNameCodeNoSoul[8] = {
     0xF, 0x10, 0x14, 0x10, 0x16, 0xD, 0, 0
 };
 
-/* gameState.playerName is declared as u8 * in ewram.h but holds the 8-byte player name;
- * indexing it through this view gives the original base + 0x94 + i order. */
-struct EwramPlayerName {
-    u8 pad[0x94];
-    u8 name[8];
-};
-
 /* The entered name is the code that unlocks Julius. */
 static inline s32 MainMenu_IsJuliusCode(void)
 {
@@ -2092,7 +2085,7 @@ static inline s32 MainMenu_IsJuliusCode(void)
     u8 *name;
     s32 match = 1;
 
-    for (index = 0, name = (u8 *)&gEwramData->gameState.playerName; index < 8; index++, name++)
+    for (index = 0, name = gEwramData->gameState.playerName; index < 8; index++, name++)
     {
         if (*name != sNameCodeJulius[index])
         {
@@ -2111,7 +2104,7 @@ static inline s32 MainMenu_GetNameCode(void)
     u8 *name;
     s32 match = 1;
 
-    for (index = 0, name = (u8 *)&gEwramData->gameState.playerName; index < 8; index++, name++)
+    for (index = 0, name = gEwramData->gameState.playerName; index < 8; index++, name++)
     {
         if (*name != sNameCodeNoSoul[index])
             break;
@@ -2119,7 +2112,7 @@ static inline s32 MainMenu_GetNameCode(void)
             return 2;
     }
 
-    for (index = 0, name = (u8 *)&gEwramData->gameState.playerName; index < 8; index++, name++)
+    for (index = 0, name = gEwramData->gameState.playerName; index < 8; index++, name++)
     {
         if (*name != sNameCodeNoUse[index])
         {
@@ -2263,7 +2256,7 @@ s32 MainMenu_UpdateNameEntry(struct EwramData_EntityData *entity)
 
         for (k = 0; k < 8; k++)
         {
-            ((struct EwramPlayerName *)gEwramData)->name[k] = header->name[k];
+            gEwramData->gameState.playerName[k] = header->name[k];
         }
 
         if (gEwramData->gameState.systemFlags & 1)

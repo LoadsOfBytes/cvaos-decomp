@@ -713,8 +713,8 @@ s32 EventSceneGrahamClaimsDracula_Update(struct EwramData_EntityData *entity)
     {
     case EVENT_SCENE_START:
         player = ew->playerState.player;
-        player->velY.whole = ret;
-        player->velX.whole = ret;
+        player->velY.whole = 0;
+        player->velX.whole = 0;
         Sound_Play(MUSIC_PLAYER_MUTE(0));
         TextWindow_Begin(0x12);
         ew->gameState.textWindowPause = 1;
@@ -792,7 +792,7 @@ s32 EventSceneGrahamClaimsDracula_Update(struct EwramData_EntityData *entity)
         }
         break;
     case EVENT_SCENE_END:
-        ew->gameState.cameraScrollMinPriority = ret;
+        ew->gameState.cameraScrollMinPriority = 0;
         Music_UpdateRoom(&gEwramData->gameState);
         GameFlag_Set(FLAG_GRAHAM_CLAIMS_DRACULA);
         Interaction_End(entity, 1);
@@ -2151,7 +2151,7 @@ s32 EventSceneArikadoChaosPath_Update(struct EwramData_EntityData *entity)
         {
             entity->state = EVENT_SCENE_END;
             Interaction_End(entity, 0);
-            entity->state = ret;
+            entity->state = 0;
         }
         break;
     }
@@ -2879,7 +2879,7 @@ void EventSceneReturnHome_Init(struct EwramData_EntityData *entity)
  */
 s32 EventSceneReturnHome_Update(struct EwramData_EntityData *entity)
 {
-    s32 zero = 0;
+    s32 ret = 0;
     gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
     Game_SetMenusEnabled(0);
     switch (entity->state)
@@ -2887,8 +2887,8 @@ s32 EventSceneReturnHome_Update(struct EwramData_EntityData *entity)
     case RETURN_HOME_STATE_SETUP:
         if (entity->subState == 0)
         {
-            DMA_FILL_32(3, zero, (void *)(VRAM_BASE + 0x4000), 0x2000);
-            DMA_FILL_16(3, zero, (void *)(BG_SCREEN_ADDR(28)), 0x800);
+            DMA_FILL_32(3, 0, (void *)(VRAM_BASE + 0x4000), 0x2000);
+            DMA_FILL_16(3, 0, (void *)(BG_SCREEN_ADDR(28)), 0x800);
             gEwramData->gameState.stateFlags |= STATE_HUD_HIDDEN;
             gEwramData->gameState.stateFlags |= STATE_ENDING_SEQUENCE;
             entity->timer = 128;
@@ -2898,18 +2898,18 @@ s32 EventSceneReturnHome_Update(struct EwramData_EntityData *entity)
         {
             TextWindow_Begin(35);
             entity->state++;
-            entity->stage = zero;
-            entity->subState = zero;
+            entity->stage = 0;
+            entity->subState = 0;
         }
         break;
     case RETURN_HOME_STATE_TALK:
         if (TextWindow_Update())
         {
             entity->state++;
-            entity->stage = zero;
-            entity->subState = zero;
-            BgPalette_StartColorFade(0, 0, 0, 0x10000, zero, 255);
-            ObjPalette_StartColorFade(0, 0, 0, 0x10000, zero, 255);
+            entity->stage = 0;
+            entity->subState = 0;
+            BgPalette_StartColorFade(0, 0, 0, 0x10000, 0, 255);
+            ObjPalette_StartColorFade(0, 0, 0, 0x10000, 0, 255);
             gIwramData.dispCnt &= 0xFEFF;
             GameFlag_Set(FLAG_RETURNED_HOME);
             Sound_Play(MUSIC_PLAYER_MUTE(0));
@@ -2919,8 +2919,8 @@ s32 EventSceneReturnHome_Update(struct EwramData_EntityData *entity)
         if (!BgPalette_GetPendingFades())
         {
             entity->state = EVENT_SCENE_END;
-            entity->stage = zero;
-            entity->subState = zero;
+            entity->stage = 0;
+            entity->subState = 0;
         }
         break;
     case EVENT_SCENE_END:
@@ -2933,7 +2933,7 @@ s32 EventSceneReturnHome_Update(struct EwramData_EntityData *entity)
     }
     Player_StartScriptedAnimation(0, 0, 0, 0);
     gEwramData->gameState.stateFlags |= STATE_HUD_HIDDEN;
-    return zero;
+    return ret;
 }
 
 /**
@@ -2991,7 +2991,7 @@ enum {
  */
 s32 EventSceneEndingWakeUp_Update(struct EwramData_EntityData *entity)
 {
-    s32 zero = 0;
+    s32 ret = 0;
     s32 stage = entity->state;
     switch (stage)
     {
@@ -3007,15 +3007,15 @@ s32 EventSceneEndingWakeUp_Update(struct EwramData_EntityData *entity)
             else if (BgPalette_GetPendingFades())
             {
                 entity->subState++;
-                entity->stage = zero;
+                entity->stage = 0;
             }
         }
         else
         {
             EventSceneEndingWakeUp_Setup(entity);
             entity->state++;
-            entity->stage = zero;
-            entity->subState = zero;
+            entity->stage = 0;
+            entity->subState = 0;
             entity->timer = 255;
         }
         Player_StartScriptedAnimation(81, 0, 0, 0);
@@ -3034,7 +3034,7 @@ s32 EventSceneEndingWakeUp_Update(struct EwramData_EntityData *entity)
             else
             {
                 TextWindow_Begin(39);
-                entity->ext.event24.answer = zero;
+                entity->ext.event24.answer = 0;
             }
             entity->state++;
             entity->stage = 0;
@@ -3046,10 +3046,10 @@ s32 EventSceneEndingWakeUp_Update(struct EwramData_EntityData *entity)
         if (TextWindow_Update())
         {
             entity->state++;
-            entity->stage = zero;
-            entity->subState = zero;
-            BgPalette_StartColorFade(0, 0, 0, 0x10000, zero, 255);
-            ObjPalette_StartColorFade(0, 0, 0, 0x10000, zero, 255);
+            entity->stage = 0;
+            entity->subState = 0;
+            BgPalette_StartColorFade(0, 0, 0, 0x10000, 0, 255);
+            ObjPalette_StartColorFade(0, 0, 0, 0x10000, 0, 255);
             gIwramData.dispCnt &= 0xFEFF;
             SaveData_RecordFullClear();
             Sound_Play(MUSIC_PLAYER_MUTE(0));
@@ -3091,5 +3091,5 @@ s32 EventSceneEndingWakeUp_Update(struct EwramData_EntityData *entity)
     if (entity->state)
         Anim_Update(entity);
     gEwramData->gameState.stateFlags |= STATE_HUD_HIDDEN;
-    return zero;
+    return ret;
 }

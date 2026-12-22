@@ -952,7 +952,7 @@ void Hud_ShowEnemyName(s32 hudMessageId)
     textWidth = (Text8_GetPixelX() + 7) >> 3;
     Text8_Print((void *)Text_GetLocalizedEntry(0x35E), 0);
     width = textWidth;
-    dst = (u16 *)&gEwramData->sharedScratchBuffer;
+    dst = (u16 *)gEwramData->sharedScratchBuffer;
 
     if (gEwramData->gameState.stateFlags & (STATE_HUD_MESSAGES_BLOCKED | STATE_LARGE_WINDOW_OPEN | STATE_MESSAGE_WINDOW_CLOSED))
     {
@@ -1048,7 +1048,7 @@ void Hud_ShowPickupMessage(s32 hudMessageId)
 
     gameState = &gEwramData->gameState;
     bufferIndex = gEwramData->gameState.hudTextBufferIndex;
-    dst = (u16 *)&gEwramData->sharedScratchBuffer;
+    dst = (u16 *)gEwramData->sharedScratchBuffer;
     palette = 4;
     if (gEwramData->gameState.stateFlags & (STATE_HUD_MESSAGES_BLOCKED | STATE_LARGE_WINDOW_OPEN | STATE_MESSAGE_WINDOW_CLOSED))
     {
@@ -1342,7 +1342,7 @@ void Hud_ShowLargeSoulWindow(s32 soulType, s32 soulId)
     firstRow = row;
     for (i = 0; i < 3; i++)
     {
-        dst = (u16 *)&gEwramData->sharedScratchBuffer;
+        dst = (u16 *)gEwramData->sharedScratchBuffer;
         copyRow = row;
         for (j = 0; j < width; j++)
         {
@@ -1353,7 +1353,7 @@ void Hud_ShowLargeSoulWindow(s32 soulType, s32 soulId)
         row++;
     }
 
-    dst = (u16 *)&gEwramData->sharedScratchBuffer;
+    dst = (u16 *)gEwramData->sharedScratchBuffer;
     copyRow = firstRow - 1;
     for (j = 0; j < width; j++)
     {
@@ -1361,7 +1361,7 @@ void Hud_ShowLargeSoulWindow(s32 soulType, s32 soulId)
     }
     DmaQueue_DirectCopy(width << 1, (u32 *)buffer, (u32 *)(BG_SCREEN_ADDR(28) + (column * 2) + (copyRow * 0x40)));
 
-    dst = (u16 *)&gEwramData->sharedScratchBuffer;
+    dst = (u16 *)gEwramData->sharedScratchBuffer;
     copyRow = firstRow + 3;
     for (j = 0; j < width; j++)
     {
@@ -1471,7 +1471,7 @@ void Hud_ShowSoulAcquiredMessage(s32 arg0, s32 arg1, s32 arg2)
     topX = column;
     topY = row;
 
-    dst = (u16 *)&gEwramData->sharedScratchBuffer[0];
+    dst = (u16 *)gEwramData->sharedScratchBuffer;
     *dst++ = 0xE220;
     *dst++ = 0xE234;
     *dst++ = 0xE235;
@@ -1486,7 +1486,7 @@ void Hud_ShowSoulAcquiredMessage(s32 arg0, s32 arg1, s32 arg2)
     midX = column;
     midY = row + 1;
 
-    dst = (u16 *)&gEwramData->sharedScratchBuffer[0];
+    dst = (u16 *)gEwramData->sharedScratchBuffer;
     *dst++ = 0xE230;
     *dst++ = 0xE231;
     for (i = 0; i < width; i++)
@@ -1499,7 +1499,7 @@ void Hud_ShowSoulAcquiredMessage(s32 arg0, s32 arg1, s32 arg2)
     bottomX = column;
     bottomY = row + 2;
 
-    dst = (u16 *)&gEwramData->sharedScratchBuffer[0];
+    dst = (u16 *)gEwramData->sharedScratchBuffer;
     *dst++ = 0xE240;
     *dst++ = 0xE254;
     *dst++ = 0xE255;

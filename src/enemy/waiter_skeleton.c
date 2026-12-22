@@ -153,9 +153,6 @@ void WaiterSkeletonThrownTray_Update(struct EwramData_EntityData *entity)
     case WAITER_SKELETON_THROWN_TRAY_STATE_INIT:
     {
         s16 slot;
-        u16 *origin;
-        u16 x;
-        u16 parentX;
         if (!Entity_LoadGraphics(entity, sWaiterSkeletonGfx, sSkeletonWaiterSkeletonPalette, 0, sWaiterSkeletonSpriteSheet))
         {
             EntityDelete(entity);
@@ -177,11 +174,7 @@ void WaiterSkeletonThrownTray_Update(struct EwramData_EntityData *entity)
         if (entity->flipX)
             entity->accelX.part16.integer = -entity->accelX.part16.integer;
 
-        origin = &parent->posX.part16.integer;
-        x = entity->accelX.part16.integer;
-        parentX = *origin;
-        x += parentX;
-        entity->posX.part16.integer = x;
+        entity->posX.part16.integer = parent->posX.part16.integer + entity->accelX.part16.integer;
 
         entity->posY.part16.integer = parent->posY.part16.integer - 16;
         if (parent->ext.waiterSkeleton.flags & WAITER_SKELETON_FLAG_TRAY_THROWN)
@@ -201,17 +194,10 @@ void WaiterSkeletonThrownTray_Update(struct EwramData_EntityData *entity)
         if (parent->animScriptIndex >= 2 && parent->animScriptIndex <= 6)
         {
             const struct PartOffset *point = &sWaiterSkeletonTrayOffsets[parent->animScriptIndex];
-            u16 *origin;
-            u16 x;
-            u16 parentX;
             Sprite_GetPartCornerOffset(parent, point->index, offset);
             entity->flipX = parent->flipX;
 
-            origin = &parent->posX.part16.integer;
-            x = offset[0];
-            parentX = *origin;
-            x += parentX;
-            entity->posX.part16.integer = x;
+            entity->posX.part16.integer = parent->posX.part16.integer + offset[0];
 
             entity->posY.part16.integer = offset[1] + parent->posY.part16.integer;
             if (entity->flipX)
@@ -263,22 +249,8 @@ void WaiterSkeletonThrownTray_Update(struct EwramData_EntityData *entity)
             entity->accelX.part16.integer = -10;
             if (entity->flipX)
                 entity->accelX.part16.integer = 10;
-            {
-                u16 *origin = &parent->posX.part16.integer;
-                u16 x = entity->accelX.part16.integer;
-                u16 parentX = *origin;
-                x += parentX;
-                {
-                    u16 *destination = &entity->posX.part16.integer;
-                    *destination = x;
-                    {
-                        u16 y = parent->posY.part16.integer - 16;
-                        /* Recompute the field address: pointer arithmetic folds into a different store. */
-                        destination = &entity->posY.part16.integer;
-                        *destination = y;
-                    }
-                }
-            }
+            entity->posX.part16.integer = parent->posX.part16.integer + entity->accelX.part16.integer;
+            entity->posY.part16.integer = parent->posY.part16.integer - 16;
             entity->state = WAITER_SKELETON_THROWN_TRAY_STATE_HELD;
             break;
         }

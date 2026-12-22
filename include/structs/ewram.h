@@ -1143,8 +1143,8 @@ struct GameState {
     /* 0x00092 */ u8 cachedPickupIcon; // icon cached in OBJ VRAM by PickupSource_LoadIcon, 0xFF = none
     /* 0x00093 */ u8 pad_93;
     /* Slot header (0x94..0xB3, see struct SaveHeader). */
-    /* 0x00094 */ u8 *playerName; /* 8 bytes of name text; declared as a pointer (matching type model) */
-    /* 0x00098 */ u8 pad_98[0x9E - 0x98];
+    /* 0x00094 */ u8 playerName[8]; /* name text */
+    /* 0x0009C */ u8 pad_9C[0x9E - 0x9C];
     /* 0x0009E */ u8 currentArea;
     /* 0x0009F */ u8 currentRoom;
     /* 0x000A0 */ u8 saveLevel; /* playerStatus.currentLevel at save time */

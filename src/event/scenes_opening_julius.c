@@ -505,7 +505,7 @@ s32 EventSceneJuliusModeEnding_Update(struct EwramData_EntityData *entity)
             if (BgPalette_GetPendingFades() == 0)
             {
                 entity->subState++;
-                entity->stage = ret;
+                entity->stage = 0;
             }
             else
             {
@@ -513,8 +513,8 @@ s32 EventSceneJuliusModeEnding_Update(struct EwramData_EntityData *entity)
             }
             break;
         case OPENING_JULIUS_ENDING_LOAD:
-            DMA_FILL_32(3, ret, VRAM_BASE + 0x4000, 0x2000);
-            DMA_FILL_16(3, ret, BG_SCREEN_ADDR(28), 0x800);
+            DMA_FILL_32(3, 0, VRAM_BASE + 0x4000, 0x2000);
+            DMA_FILL_16(3, 0, BG_SCREEN_ADDR(28), 0x800);
             gIwramData.dispCnt |= 0x100;
             entity->timer = 0xFF;
             entity->state++;
@@ -526,8 +526,8 @@ s32 EventSceneJuliusModeEnding_Update(struct EwramData_EntityData *entity)
     case JULIUS_MODE_ENDING_STATE_FADE_IN:
         if (--entity->timer == 0xFF)
         {
-            BgPalette_StartColorFade(0, 0, 0, 0x10000, ret, 0x80);
-            ObjPalette_StartColorFade(0, 0, 0, 0x10000, ret, 0x80);
+            BgPalette_StartColorFade(0, 0, 0, 0x10000, 0, 0x80);
+            ObjPalette_StartColorFade(0, 0, 0, 0x10000, 0, 0x80);
             gIwramData.dispCnt &= ~0x100;
             GameFlag_Set(FLAG_ENDING_SEEN);
             entity->state++;

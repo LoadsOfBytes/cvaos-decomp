@@ -1493,6 +1493,6 @@ void SoulTrade_ExchangeStatus(u8 status)
     /* Same code as SoulTrade_ExchangeStatusInline. */
     (&gEwramData->ownTradePacket)->packetTag = 0xD;
     (&gEwramData->ownTradePacket)->handshakeFlags = status;
-    Link_QueueSendBytes((u8 *)&gEwramData->ownTradePacket, 4);
-    Link_CopyReceivedBytes((u8 *)&gEwramData->partnerTradePacket, 4);
+    Link_QueueSendBytes(&gEwramData->ownTradePacket, 4);
+    Link_CopyReceivedBytes(&gEwramData->partnerTradePacket, 4);
 }

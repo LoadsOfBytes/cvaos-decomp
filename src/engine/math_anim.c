@@ -700,8 +700,8 @@ s32 Anim_UpdateGfxFrame0(struct EwramData_EntityData *entity)
 
     if (frame != entity->animFrame)
     {
-        u8 *index = &entity->spriteSlot;
-        struct SpriteSheet *graphics = gEwramData->spriteSlots[*index].sheet;
+        struct SpriteSheet *sheet = SpriteSlot_GetSheet(&entity->spriteSlot);
+        struct SpriteSheet *graphics = sheet;
         s32 palette, sprite;
 
         if (graphics == NULL)
@@ -733,8 +733,8 @@ s32 Anim_UpdateGfxFrame1(struct EwramData_EntityData *entity)
 
     if (frame != entity->animFrame)
     {
-        u8 *index = &entity->spriteSlot;
-        struct SpriteSheet *graphics = gEwramData->spriteSlots[*index].sheet;
+        struct SpriteSheet *sheet = SpriteSlot_GetSheet(&entity->spriteSlot);
+        struct SpriteSheet *graphics = sheet;
         struct SpriteFrame *frameData;
         s32 i, count, palette, sprite;
 

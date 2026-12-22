@@ -41,7 +41,7 @@ static inline u32 SaveData_SaveSlotToSram_inline(s32 saveSlot)
     error_addr = WriteAndVerifySramFast(&gEwramData->playerStatus, sramSaveSlot, 0x190);
     if (error_addr == 0)
     {
-        error_addr = WriteAndVerifySramFast(&gEwramData->gameState.playerName, sramSaveSlot + 0x190, 0x20);
+        error_addr = WriteAndVerifySramFast(gEwramData->gameState.playerName, sramSaveSlot + 0x190, 0x20);
         if (error_addr == 0)
         {
             error_addr = WriteAndVerifySramFast(&gEwramData->gameState.mapCells, sramSaveSlot + 0x190 + 0x20, 0x2CC);
@@ -108,7 +108,7 @@ s32 SaveData_LoadSlotFromSram(s32 saveSlot)
         if (saveValid)
         {
             gReadSramFast(sramSaveSlot, &gEwramData->playerStatus, 0x190);
-            gReadSramFast(sramSaveSlot + 0x190, &gEwramData->gameState.playerName, 0x20);
+            gReadSramFast(sramSaveSlot + 0x190, gEwramData->gameState.playerName, 0x20);
             gReadSramFast(sramSaveSlot + 0x190 + 0x20, &gEwramData->gameState.mapCells, 0x2CC);
 
             if ((gEwramData->gameState.savedPlayerX | gEwramData->gameState.savedPlayerY) != 0)
@@ -533,7 +533,7 @@ u32 SaveData_SaveSlotToSram(s32 saveSlot)
     error_addr = WriteAndVerifySramFast(&gEwramData->playerStatus, sramSaveSlot, 0x190);
     if (error_addr == 0)
     {
-        error_addr = WriteAndVerifySramFast(&gEwramData->gameState.playerName, sramSaveSlot + 0x190, 0x20);
+        error_addr = WriteAndVerifySramFast(gEwramData->gameState.playerName, sramSaveSlot + 0x190, 0x20);
         if (error_addr == 0)
         {
             error_addr = WriteAndVerifySramFast(&gEwramData->gameState.mapCells, sramSaveSlot + 0x190 + 0x20, 0x2CC);

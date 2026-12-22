@@ -11,7 +11,10 @@
 struct ObjTileFrameSource {
     u8 kind;
     u8 pad_1[0x4 - 0x1];
-    void *compressedData;
+    union {
+        void *compressedData; /* kind 1: pointer to LZ77 data */
+        u8 tiles[4]; /* other kinds: the tile data starts here */
+    } data;
 };
 
 extern void ObjGfx_Init(void);

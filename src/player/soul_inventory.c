@@ -11,6 +11,64 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 
+/* The functions below share these inline accessors: one 4-bit count per soul, two
+ * souls per byte, in one inventory array per soul type and group. */
+static inline u8 *GetInventory(u8 group, s32 soulType)
+{
+    struct PlayerStatus *status = &gEwramData->playerStatus;
+    u8 *inventory = NULL;
+
+    switch (soulType)
+    {
+    case 0:
+        inventory = status->redSoulInventory[group];
+        break;
+
+    case 1:
+        inventory = status->blueSoulInventory[group];
+        break;
+
+    case 2:
+        inventory = status->yellowSoulInventory[group];
+        break;
+
+    case 3:
+        inventory = status->abilitySoulInventory;
+        break;
+    }
+
+    return inventory;
+}
+
+static inline u8 GetAmount(u8 group, s32 soulType, s32 soulIndex)
+{
+    u8 *inventory = GetInventory(group, soulType);
+    u8 amount;
+
+    if (inventory == NULL)
+        return 0;
+
+    amount = inventory[soulIndex >> 1];
+    if (soulIndex & 1)
+        amount = (amount >> 4) & 0xF;
+    else
+        amount = amount & 0xF;
+    return amount;
+}
+
+static inline void SetAmount(u8 group, s32 soulType, s32 soulIndex, s32 amount)
+{
+    u8 *inventory = GetInventory(group, soulType);
+
+    if (inventory != NULL)
+    {
+        if (soulIndex & 1)
+            inventory[soulIndex >> 1] = (inventory[soulIndex >> 1] & 0xF) | (amount << 4);
+        else
+            inventory[soulIndex >> 1] = (inventory[soulIndex >> 1] & 0xF0) | amount;
+    }
+}
+
 /**
  * @brief 32444 | Get the total for the specified soul in group 1 (checks soulIndex + 1, what does this do?)
  * 
@@ -151,98 +209,14 @@ void SoulInventory_AddAmountToFirstGroupTotal(s32 soulType, s32 soulIndex, s32 a
  */
 void SoulInventory_AddAmountToGroupTotal(u8 soulGroupOffset, s32 soulType, s32 soulIndex, s32 additionalSoulAmount)
 {
-    struct PlayerStatus *status;
-    u8 inventorySoulAmount;
-    s8 baseSoulAmount;
-    s8 totalSoulAmount;
-    s32 newSoulAmount;
-    u8 *soulInventory;
-    u8 *soulInventory_2;
+    s8 amount = GetAmount(soulGroupOffset, soulType, soulIndex);
+    s8 total = amount + additionalSoulAmount;
 
-    status = &gEwramData->playerStatus;
-    soulInventory = NULL;
-    switch (soulType)
-    {
-    case 0:
-        soulInventory = status->redSoulInventory[soulGroupOffset];
-        break;
-
-    case 1:
-        soulInventory = status->blueSoulInventory[soulGroupOffset];
-        break;
-
-    case 2:
-        soulInventory = status->yellowSoulInventory[soulGroupOffset];
-        break;
-
-    case 3:
-        soulInventory = status->abilitySoulInventory;
-        break;
-    }
-
-    if (soulInventory == NULL)
-    {
-        baseSoulAmount = 0;
-    }
-    else
-    {
-        inventorySoulAmount = soulInventory[soulIndex >> 1];
-        if (soulIndex & 1)
-        {
-            inventorySoulAmount = (inventorySoulAmount >> 4) & 0xF;
-        }
-        else
-        {
-            inventorySoulAmount = inventorySoulAmount & 0xF;
-        }
-        baseSoulAmount = inventorySoulAmount;
-    }
-
-    totalSoulAmount = baseSoulAmount + additionalSoulAmount;
-    if (totalSoulAmount < 0)
-    {
-        totalSoulAmount = 0;
-    }
-    else if (totalSoulAmount > 9)
-    {
-        totalSoulAmount = 9;
-    }
-    newSoulAmount = totalSoulAmount;
-
-    status = &gEwramData->playerStatus;
-    soulInventory_2 = NULL;
-    switch (soulType)
-    {
-    case 0:
-        soulInventory_2 = status->redSoulInventory[soulGroupOffset];
-        break;
-
-    case 1:
-        soulInventory_2 = status->blueSoulInventory[soulGroupOffset];
-        break;
-
-    case 2:
-        soulInventory_2 = status->yellowSoulInventory[soulGroupOffset];
-        break;
-
-    case 3:
-        soulInventory_2 = status->abilitySoulInventory;
-        break;
-    }
-
-    if (soulInventory_2 != NULL)
-    {
-        if (soulIndex & 1)
-        {
-            // Set upper nibble
-            soulInventory_2[soulIndex >> 1] = (soulInventory_2[soulIndex >> 1] & 0xF) | (newSoulAmount << 4);
-        }
-        else
-        {
-            // Set lower nibble
-            soulInventory_2[soulIndex >> 1] = (soulInventory_2[soulIndex >> 1] & 0xF0) | newSoulAmount;
-        }
-    }
+    if (total < 0)
+        total = 0;
+    else if (total > 9)
+        total = 9;
+    SetAmount(soulGroupOffset, soulType, soulIndex, total);
 }
 
 /**
@@ -254,92 +228,7 @@ void SoulInventory_AddAmountToGroupTotal(u8 soulGroupOffset, s32 soulType, s32 s
  */
 u8 SoulInventory_GetSoulTotal(s32 soulType, s32 soulIndex)
 {
-    struct PlayerStatus *status;
-    u8 soulFirstGroupAmount;
-    u8 soulSecondGroupAmount;
-    u8 soulInventoryFirstGroupAmount;
-    u8 soulInventorySecondGroupAmount;
-    u8 *soulInventoryFirstGroup;
-    u8 *soulInventorySecondGroup;
-
-    status = &gEwramData->playerStatus;
-    soulInventoryFirstGroup = NULL;
-    switch (soulType)
-    {
-    case 0:
-        soulInventoryFirstGroup = status->redSoulInventory[0];
-        break;
-
-    case 1:
-        soulInventoryFirstGroup = status->blueSoulInventory[0];
-        break;
-
-    case 2:
-        soulInventoryFirstGroup = status->yellowSoulInventory[0];
-        break;
-
-    case 3:
-        soulInventoryFirstGroup = status->abilitySoulInventory;
-        break;
-    }
-
-    if (soulInventoryFirstGroup == NULL)
-    {
-        soulFirstGroupAmount = 0;
-    }
-    else
-    {
-        soulInventoryFirstGroupAmount = soulInventoryFirstGroup[soulIndex >> 1];
-        if (soulIndex & 1)
-        {
-            soulInventoryFirstGroupAmount = (soulInventoryFirstGroupAmount >> 4) & 0xF;
-        }
-        else
-        {
-            soulInventoryFirstGroupAmount = soulInventoryFirstGroupAmount & 0xF;
-        }
-        soulFirstGroupAmount = soulInventoryFirstGroupAmount;
-    }
-
-    status = &gEwramData->playerStatus;
-    soulInventorySecondGroup = NULL;
-    switch (soulType)
-    {
-    case 0:
-        soulInventorySecondGroup = status->redSoulInventory[1];
-        break;
-
-    case 1:
-        soulInventorySecondGroup = status->blueSoulInventory[1];
-        break;
-
-    case 2:
-        soulInventorySecondGroup = status->yellowSoulInventory[1];
-        break;
-
-    case 3:
-        soulInventorySecondGroup = status->abilitySoulInventory;
-        break;
-    }
-
-    if (soulInventorySecondGroup == NULL)
-    {
-        soulSecondGroupAmount = 0;
-    }
-    else
-    {
-        soulInventorySecondGroupAmount = soulInventorySecondGroup[soulIndex >> 1];
-        if (soulIndex & 1)
-        {
-            soulInventorySecondGroupAmount = (soulInventorySecondGroupAmount >> 4) & 0xF;
-        }
-        else
-        {
-            soulInventorySecondGroupAmount = soulInventorySecondGroupAmount & 0xF;
-        }
-        soulSecondGroupAmount = soulInventorySecondGroupAmount;
-    }
-    return soulFirstGroupAmount + soulSecondGroupAmount;
+    return GetAmount(0, soulType, soulIndex) + GetAmount(1, soulType, soulIndex);
 }
 
 /**
@@ -351,51 +240,7 @@ u8 SoulInventory_GetSoulTotal(s32 soulType, s32 soulIndex)
  */
 void SoulInventory_AddAmountToSoulTotal(s32 soulType, s32 soulIndex, s32 additionalSoulAmount)
 {
-    struct PlayerStatus *status;
-    u32 soulInventorySecondGroupAmount;
-    u32 soulSecondGroupAmount;
-    u8 soulAmount;
-    u8 *soulInventorySecondGroup;
-
-    status = &gEwramData->playerStatus;
-    soulInventorySecondGroup = NULL;
-    switch (soulType)
-    {
-    case 0:
-        soulInventorySecondGroup = status->redSoulInventory[1];
-        break;
-
-    case 1:
-        soulInventorySecondGroup = status->blueSoulInventory[1];
-        break;
-
-    case 2:
-        soulInventorySecondGroup = status->yellowSoulInventory[1];
-        break;
-
-    case 3:
-        soulInventorySecondGroup = status->abilitySoulInventory;
-        break;
-    }
-
-    if (soulInventorySecondGroup == NULL)
-    {
-        soulSecondGroupAmount = 0;
-    }
-    else
-    {
-        soulInventorySecondGroupAmount = soulInventorySecondGroup[soulIndex >> 1];
-        if (soulIndex & 1)
-        {
-            soulInventorySecondGroupAmount = (soulInventorySecondGroupAmount >> 4) & 0xF;
-        }
-        else
-        {
-            soulInventorySecondGroupAmount = soulInventorySecondGroupAmount & 0xF;
-        }
-        soulSecondGroupAmount = soulInventorySecondGroupAmount;
-    }
-    soulAmount = soulSecondGroupAmount;
+    u8 soulAmount = GetAmount(1, soulType, soulIndex);
 
     if (soulAmount != 0 && additionalSoulAmount > 0)
     {
@@ -419,92 +264,12 @@ void SoulInventory_AddAmountToSoulTotal(s32 soulType, s32 soulIndex, s32 additio
  */
 void SoulInventory_TransferFirstGroupTotalToSecondGroupTotal(s32 soulType, s32 soulIndex)
 {
-    struct PlayerStatus *status;
-    u32 soulInventoryFirstGroupAmount;
-    u32 soulFirstGroupAmount;
-    u8 *soulInventoryFirstGroup;
-    u8 additionalSoulAmount;
-    u8 newSoulAmount;
+    u8 amount = GetAmount(0, soulType, soulIndex);
 
-    status = &gEwramData->playerStatus;
-    soulInventoryFirstGroup = NULL;
-    switch (soulType)
+    if (amount != 0)
     {
-    case 0:
-        soulInventoryFirstGroup = status->redSoulInventory[0];
-        break;
-
-    case 1:
-        soulInventoryFirstGroup = status->blueSoulInventory[0];
-        break;
-
-    case 2:
-        soulInventoryFirstGroup = status->yellowSoulInventory[0];
-        break;
-
-    case 3:
-        soulInventoryFirstGroup = status->abilitySoulInventory;
-        break;
-    }
-
-    if (soulInventoryFirstGroup == NULL)
-    {
-        soulFirstGroupAmount = 0;
-    }
-    else
-    {
-        soulInventoryFirstGroupAmount = soulInventoryFirstGroup[soulIndex >> 1];
-        if (soulIndex & 1)
-        {
-            soulInventoryFirstGroupAmount = (soulInventoryFirstGroupAmount >> 4) & 0xF;
-        }
-        else
-        {
-            soulInventoryFirstGroupAmount = soulInventoryFirstGroupAmount & 0xF;
-        }
-        soulFirstGroupAmount = soulInventoryFirstGroupAmount;
-    }
-    additionalSoulAmount = soulFirstGroupAmount;
-
-    if (additionalSoulAmount == 0)
-        return;
-
-    SoulInventory_AddAmountToGroupTotal(1, soulType, soulIndex, additionalSoulAmount);
-
-    newSoulAmount = 0;
-    status = &gEwramData->playerStatus;
-    soulInventoryFirstGroup = NULL;
-    switch (soulType)
-    {
-    case 0:
-        soulInventoryFirstGroup = status->redSoulInventory[0];
-        break;
-
-    case 1:
-        soulInventoryFirstGroup = status->blueSoulInventory[0];
-        break;
-
-    case 2:
-        soulInventoryFirstGroup = status->yellowSoulInventory[0];
-        break;
-
-    case 3:
-        soulInventoryFirstGroup = status->abilitySoulInventory;
-        break;
-    }
-
-    if (soulInventoryFirstGroup != NULL)
-    {
-        if (soulIndex & 1)
-        {
-            // Set upper nibble
-            soulInventoryFirstGroup[soulIndex >> 1] = (soulInventoryFirstGroup[soulIndex >> 1] & 0xF) | newSoulAmount;
-        }
-        else
-        {
-            // Set lower nibble
-            soulInventoryFirstGroup[soulIndex >> 1] = (soulInventoryFirstGroup[soulIndex >> 1] & 0xF0) | newSoulAmount;
-        }
+        SoulInventory_AddAmountToGroupTotal(1, soulType, soulIndex, amount);
+        SetAmount(0, soulType, soulIndex, 0);
     }
 }
 
@@ -516,90 +281,12 @@ void SoulInventory_TransferFirstGroupTotalToSecondGroupTotal(s32 soulType, s32 s
  */
 void SoulInventory_TransferSecondGroupTotalToFirstGroupTotal(s32 soulType, s32 soulIndex)
 {
-    struct PlayerStatus *status;
-    u32 soulInventorySecondGroupAmount;
-    u32 soulSecondGroupAmount;
-    u8 *soulInventorySecondGroup;
-    u8 additionalSoulAmount;
-    u8 newSoulAmount;
+    u8 amount = GetAmount(1, soulType, soulIndex);
 
-    status = &gEwramData->playerStatus;
-    soulInventorySecondGroup = NULL;
-    switch (soulType)
+    if (amount != 0)
     {
-    case 0:
-        soulInventorySecondGroup = status->redSoulInventory[1];
-        break;
-
-    case 1:
-        soulInventorySecondGroup = status->blueSoulInventory[1];
-        break;
-
-    case 2:
-        soulInventorySecondGroup = status->yellowSoulInventory[1];
-        break;
-
-    case 3:
-        soulInventorySecondGroup = status->abilitySoulInventory;
-        break;
-    }
-
-    if (soulInventorySecondGroup == NULL)
-    {
-        soulSecondGroupAmount = 0;
-    }
-    else
-    {
-        soulInventorySecondGroupAmount = soulInventorySecondGroup[soulIndex >> 1];
-        if (soulIndex & 1)
-        {
-            soulInventorySecondGroupAmount = (soulInventorySecondGroupAmount >> 4) & 0xF;
-        }
-        else
-        {
-            soulInventorySecondGroupAmount = soulInventorySecondGroupAmount & 0xF;
-        }
-        soulSecondGroupAmount = soulInventorySecondGroupAmount;
-    }
-    additionalSoulAmount = soulSecondGroupAmount;
-
-    if (additionalSoulAmount != 0)
-    {
-        SoulInventory_AddAmountToGroupTotal(0, soulType, soulIndex, additionalSoulAmount);
-
-        newSoulAmount = 0;
-        status = &gEwramData->playerStatus;
-        soulInventorySecondGroup = NULL;
-        switch (soulType)
-        {
-        case 0:
-            soulInventorySecondGroup = status->redSoulInventory[1];
-            break;
-
-        case 1:
-            soulInventorySecondGroup = status->blueSoulInventory[1];
-            break;
-
-        case 2:
-            soulInventorySecondGroup = status->yellowSoulInventory[1];
-            break;
-
-        case 3:
-            soulInventorySecondGroup = status->abilitySoulInventory;
-            break;
-        }
-
-        if (soulInventorySecondGroup != NULL)
-        {
-            if (soulIndex & 1)
-            {
-                soulInventorySecondGroup[soulIndex >> 1] = (soulInventorySecondGroup[soulIndex >> 1] & 0xF) | newSoulAmount;
-            }
-            else
-            {
-                soulInventorySecondGroup[soulIndex >> 1] = (soulInventorySecondGroup[soulIndex >> 1] & 0xF0) | newSoulAmount;
-            }
-        }
+        SoulInventory_AddAmountToGroupTotal(0, soulType, soulIndex, amount);
+        SetAmount(1, soulType, soulIndex, 0);
     }
 }
 
@@ -734,31 +421,7 @@ u8 Soul_GetPickupPalette(s32 soulType)
  */
 u8 *SoulInventory_GetInventoryPointer(u8 soulGroupOffset, s32 soulType)
 {
-    struct PlayerStatus *status;
-    u8 *soulInventory;
-
-    status = &gEwramData->playerStatus;
-    soulInventory = NULL;
-    switch (soulType)
-    {
-    case 0:
-        soulInventory = status->redSoulInventory[soulGroupOffset];
-        break;
-
-    case 1:
-        soulInventory = status->blueSoulInventory[soulGroupOffset];
-        break;
-
-    case 2:
-        soulInventory = status->yellowSoulInventory[soulGroupOffset];
-        break;
-
-    case 3:
-        soulInventory = status->abilitySoulInventory;
-        break;
-    }
-
-    return soulInventory;
+    return GetInventory(soulGroupOffset, soulType);
 }
 
 /**
@@ -771,46 +434,18 @@ u8 *SoulInventory_GetInventoryPointer(u8 soulGroupOffset, s32 soulType)
  */
 u8 SoulInventory_GetGroupSoulTotal(u8 soulGroupOffset, s32 soulType, s32 soulIndex)
 {
-    struct PlayerStatus *status;
-    u8 soulInventoryAmount;
-    u8 *soulInventory;
+    u8 *inventory = GetInventory(soulGroupOffset, soulType);
+    u8 amount;
 
-    status = &gEwramData->playerStatus;
-    soulInventory = NULL;
-    switch (soulType)
-    {
-    case 0:
-        soulInventory = status->redSoulInventory[soulGroupOffset];
-        break;
-
-    case 1:
-        soulInventory = status->blueSoulInventory[soulGroupOffset];
-        break;
-
-    case 2:
-        soulInventory = status->yellowSoulInventory[soulGroupOffset];
-        break;
-
-    case 3:
-        soulInventory = status->abilitySoulInventory;
-        break;
-    }
-
-    if (soulInventory == NULL)
-    {
+    if (inventory == NULL)
         return 0;
-    }
 
-    soulInventoryAmount = soulInventory[soulIndex >> 1];
+    amount = inventory[soulIndex >> 1];
     if (soulIndex & 1)
-    {
-        soulInventoryAmount = (soulInventoryAmount >> 4) & 0xF;
-    }
+        amount = (amount >> 4) & 0xF;
     else
-    {
-        soulInventoryAmount = soulInventoryAmount & 0xF;
-    }
-    return soulInventoryAmount;
+        amount = amount & 0xF;
+    return amount;
 }
 
 /**
@@ -823,41 +458,14 @@ u8 SoulInventory_GetGroupSoulTotal(u8 soulGroupOffset, s32 soulType, s32 soulInd
  */
 void SoulInventory_SetGroupTotalAmount(u8 soulGroupOffset, s32 soulType, s32 soulIndex, s8 newSoulAmount)
 {
-    struct PlayerStatus *status;
-    u8 *soulInventory;
+    u8 *inventory = GetInventory(soulGroupOffset, soulType);
 
-    status = &gEwramData->playerStatus;
-    soulInventory = NULL;
-
-    switch (soulType)
-    {
-    case 0:
-        soulInventory = status->redSoulInventory[soulGroupOffset];
-        break;
-
-    case 1:
-        soulInventory = status->blueSoulInventory[soulGroupOffset];
-        break;
-
-    case 2:
-        soulInventory = status->yellowSoulInventory[soulGroupOffset];
-        break;
-
-    case 3:
-        soulInventory = status->abilitySoulInventory;
-        break;
-    }
-
-    if (soulInventory != NULL)
+    if (inventory != NULL)
     {
         if (soulIndex & 1)
-        {
-            soulInventory[soulIndex >> 1] = (soulInventory[soulIndex >> 1] & 0xF) | (newSoulAmount << 4);
-        }
+            inventory[soulIndex >> 1] = (inventory[soulIndex >> 1] & 0xF) | (newSoulAmount << 4);
         else
-        {
-            soulInventory[soulIndex >> 1] = (soulInventory[soulIndex >> 1] & 0xF0) | newSoulAmount;
-        }
+            inventory[soulIndex >> 1] = (inventory[soulIndex >> 1] & 0xF0) | newSoulAmount;
     }
 }
 

@@ -171,7 +171,7 @@ u16 *BgCmdBuffer_WriteNumber(u16 tileIndex, u16 rowOffset, u8 palNum, s32 numCha
     }
 
     baseTile = (palNum << 0xC) | 0x300;
-    valDst = (u16 *)&gEwramData->linkPartnerWeapon + numChars;
+    valDst = (u16 *)gEwramData->sharedScratchBuffer + (numChars - 1);
     charPos = 0;
 
     // Write digits

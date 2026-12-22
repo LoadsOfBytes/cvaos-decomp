@@ -667,24 +667,9 @@ void EventSceneEndingEmitterB_Update(struct EwramData_EntityData *entity)
     }
     else
     {
-        u32 random = RandomNumberGenerator();
-        s32 x, y;
-        struct EffectStep *step;
-        u16 *coordinate;
-        step = &steps[entity->stage];
-        coordinate = &entity->posX.part16.integer;
-        x = *coordinate;
-        x += step->x;
-        random = (random & 3) - 2;
-        x -= random;
-        x = (u32)x << 16;
-        x >>= 16;
-        random = RandomNumberGenerator();
-        step = &steps[entity->stage];
-        coordinate = (u16 *)&entity->posY.part16.integer;
-        y = step->y + *coordinate;
-        random = (random & 3) - 2;
-        y = (s16)(y - random);
+        s32 x = (s16)(steps[entity->stage].x + entity->posX.part16.integer - (RandomNumberGenerator() % 4 - 2));
+        s32 y = (s16)(steps[entity->stage].y + entity->posY.part16.integer - (RandomNumberGenerator() % 4 - 2));
+
         EventSceneEnding_SpawnSparkBurstSmall(x, y);
         entity->state = ENDING_EMITTER_STATE_NEXT_STEP;
         entity->stage++;
@@ -744,24 +729,9 @@ void EventSceneEndingEmitterD_Update(struct EwramData_EntityData *entity)
     }
     else
     {
-        u32 random = RandomNumberGenerator();
-        s32 x, y;
-        struct EffectStep *step;
-        u16 *coordinate;
-        step = &steps[entity->stage];
-        coordinate = &entity->posX.part16.integer;
-        x = *coordinate;
-        x += step->x;
-        random = (random & 3) - 2;
-        x -= random;
-        x = (u32)x << 16;
-        x >>= 16;
-        random = RandomNumberGenerator();
-        step = &steps[entity->stage];
-        coordinate = (u16 *)&entity->posY.part16.integer;
-        y = step->y + *coordinate;
-        random = (random & 3) - 2;
-        y = (s16)(y - random);
+        s32 x = (s16)(steps[entity->stage].x + entity->posX.part16.integer - (RandomNumberGenerator() % 4 - 2));
+        s32 y = (s16)(steps[entity->stage].y + entity->posY.part16.integer - (RandomNumberGenerator() % 4 - 2));
+
         EventSceneEnding_SpawnSparkBurstSmall(x, y);
         entity->state = ENDING_EMITTER_STATE_NEXT_STEP;
         entity->stage++;

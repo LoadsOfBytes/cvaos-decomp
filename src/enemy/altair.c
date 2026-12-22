@@ -68,9 +68,6 @@ enum {
 void EnemyAltairCreate(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *parent;
-    u32 random;
-    u16 *position;
-    s32 offset;
     if (!Altair_LoadGraphics(entity))
         return;
     entity->spriteLayer = 3;
@@ -103,10 +100,7 @@ void EnemyAltairCreate(struct EwramData_EntityData *entity)
     else if (entity->spawnParam0 == 3)
         entity->posX.part16.integer = 0x100 + (u16)entity->velX.part16.integer;
 
-    random = RandomNumberGenerator();
-    position = (u16 *)&entity->posY.part16.integer;
-    offset = random & 0x1F;
-    *position = offset + 0xFFF0 + *position;
+    entity->posY.part16.integer += RandomNumberGenerator() % 32 - 0x10;
 
     if (Entity_GetTargetDistanceX(entity) > 0)
         entity->flipX = 0;
@@ -463,31 +457,14 @@ void AltairFeather_Update(struct EwramData_EntityData *entity)
     case ALTAIR_FEATHER_STATE_WAIT:
     case ALTAIR_FEATHER_STATE_SPAWN:
         entity->spriteLayer = 2;
-        {
-            u32 random = RandomNumberGenerator();
-            u16 *position = &parent->posX.part16.integer;
-            s32 mask = random & 0x1F;
-            entity->posX.part16.integer = mask + 0xFFF0 + *position;
-        }
-        {
-            u32 random = RandomNumberGenerator();
-            u16 *position = (u16 *)&parent->posY.part16.integer;
-            s32 offset = (random & 0xF) + 0xFFF8;
-
-            entity->posY.part16.integer = offset + *position;
-        }
+        entity->posX.part16.integer = parent->posX.part16.integer - 16 + RandomNumberGenerator() % 32;
+        entity->posY.part16.integer = parent->posY.part16.integer + (RandomNumberGenerator() % 16 - 8);
         entity->velY.whole = 0x1000;
         entity->state++;
         entity->timer = 0;
-        {
-            s32 mask = RandomNumberGenerator() & 0x3FFF;
-            entity->ext.altairFeather.unusedSpin = mask - 0x2000;
-        }
+        entity->ext.altairFeather.unusedSpin = RandomNumberGenerator() % 0x4000 - 0x2000;
         entity->ext.altairFeather.unusedSpeed = 0xD00;
-        {
-            s32 mask = RandomNumberGenerator() & 0x7F;
-            entity->ext.altairFeather.swaySpeed = mask + 0x40;
-        }
+        entity->ext.altairFeather.swaySpeed = RandomNumberGenerator() % 0x80 + 0x40;
         entity->scrollWithBg = 1;
         break;
     case ALTAIR_FEATHER_STATE_FALL:

@@ -140,6 +140,11 @@ enum {
     KYOMA_DEMON_LURK_BEHIND_PLAYER = 1,
 };
 
+static inline struct EwramData_EntityData *GetPlayer(struct EwramData *data)
+{
+    return data->playerState.player;
+}
+
 /**
  * @brief Lurk state (KYOMA_DEMON_STATE_LURK): hide behind the scenery and wait (random timer
  * in lurkTimer), then appear near the target and start the attack (KYOMA_DEMON_STATE_ATTACK).
@@ -157,27 +162,22 @@ void KyomaDemon_UpdateLurk(struct EwramData_EntityData *entity)
     {
     case KYOMA_DEMON_LURK_HIDDEN:
     {
-        s32 playerFlags = ((u8 *)ew->playerState.player)[0x58] >> 6;
+        s32 playerFlags = ((u8 *)GetPlayer(ew))[0x58] >> 6;
         struct EntityFlags58 *flags;
 
         one = 1;
         flags = (struct EntityFlags58 *)(ENTITY_RENDER_FLAGS_ADDRESS(entity));
         flags->flipX = ~playerFlags & one;
     }
-        entity->posX.whole = ew->playerState.player->posX.whole + 0x100000;
-        entity->posY.whole = ew->playerState.player->posY.whole;
+        entity->posX.whole = GetPlayer(ew)->posX.whole + 0x100000;
+        entity->posY.whole = GetPlayer(ew)->posY.whole;
         ppx = &entity->posX.split.pixel;
         px = *ppx + (s16)bg->xPos.split.pixel;
         x = entity->ext.kyomaDemon.homeX;
         if (px < x - 0x20 || px > x + 0x20)
         {
-            /* FAKEMATCH: NOTE_INSN_LOOP_END after the barrier stops cse-follow-jumps
-             * from carrying ew + 0x13110 across the range check into the block below. */
-            do
-            {
-                entity->hidden = 1;
-                return;
-            } while (0);
+            entity->hidden = 1;
+            return;
         }
         entity->hidden = 0;
         if (ew->playerState.player->ext.player.actionFlags & PLAYER_ACTION_AIRBORNE)
@@ -217,9 +217,9 @@ void KyomaDemon_UpdateLurk(struct EwramData_EntityData *entity)
         }
         break;
     case KYOMA_DEMON_LURK_BEHIND_PLAYER:
-        entity->flipX = IsNotFlippedX(ew->playerState.player);
-        entity->posX.whole = ew->playerState.player->posX.whole + 0x100000;
-        entity->posY.whole = ew->playerState.player->posY.whole;
+        entity->flipX = IsNotFlippedX(GetPlayer(ew));
+        entity->posX.whole = GetPlayer(ew)->posX.whole + 0x100000;
+        entity->posY.whole = GetPlayer(ew)->posY.whole;
         px = (s16)entity->posX.split.pixel + (s16)bg->xPos.split.pixel;
         x = entity->ext.kyomaDemon.homeX;
         if (px < x - 0x20 || px > x + 0x20)

@@ -368,13 +368,7 @@ s16 RotatingPlatform_FloorCorrection(struct EwramData_EntityData *entity, u16 tx
 
     cam = &gEwramData->bgInfo[1];
     ex = ToPixels(entity->posX.whole + cam->xPos.whole);
-    {
-        s32 t = entity->posY.whole + cam->yPos.whole;
-        if (t < 0)
-            ey = -(-t >> 16);
-        else
-            ey = t >> 16;
-    }
+    ey = ToPixels(entity->posY.whole + cam->yPos.whole);
     sy = (s16)ty;
     if (sy > ey - 4)
         return 0;
@@ -386,29 +380,21 @@ s16 RotatingPlatform_FloorCorrection(struct EwramData_EntityData *entity, u16 tx
     dy *= dy;
     dist = Sqrt(x + dy);
 
-    dx = sx - ex;
-    dy = ey - sy;
-    if (dx < 0)
-        dx = -dx;
+    dx = Abs(sx - ex);
     r = entity->ext.rotatingPlatform.radius;
     if (dx > r - 6)
         return 0;
     if (dist < r - 8)
         return 0;
-    /* the loop doubles the references of dist and dy (r2 and r4) */
-    do /* FAKEMATCH: do/while(0) only raises the register-allocation weight */
-    {
-        s32 t;
-
-        if (dist >= r + 8)
-            return 0;
-        if (gEwramData->playerState.player->velY.whole < 0)
-            return 0;
-        t = ex - sx;
-        dist = r * r;
-        t *= t;
-        d = dy - (u16)Sqrt(dist - t);
-    } while (0);
+    if (dist >= r + 8)
+        return 0;
+    if (gEwramData->playerState.player->velY.whole < 0)
+        return 0;
+    dy = ey - sy;
+    x = ex - sx;
+    dist = r * r;
+    x *= x;
+    d = dy - (u16)Sqrt(dist - x);
     if (d >= 0)
         return 0;
     return d;

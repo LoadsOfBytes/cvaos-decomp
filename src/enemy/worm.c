@@ -181,7 +181,7 @@ void Worm_FollowGround(struct EwramData_EntityData *entity)
     u16 hit;
 
     if (d != 0)
-        entity->posY.part16.integer += d + 2;
+        entity->posY.split.pixel += d + 2;
     else if (ctl[0x1D] == 0)
         ctl[0x1D] = 4;
     hit = 0;
@@ -218,7 +218,7 @@ void Worm_SettleOnGround(struct EwramData_EntityData *entity)
 
             if (gap != 0)
             {
-                entity->posY.part16.integer += gap + 2 + offset;
+                entity->posY.split.pixel += gap + 2 + offset;
                 break;
             }
             offset += 16;
@@ -469,7 +469,7 @@ void Worm_Update(struct EwramData_EntityData *entity)
             entity->ext.worm.turnTimer--;
             break;
         }
-        if (!Target_IsInRect((s16)(entity->posX.part16.integer - 0xA0), (s16)(entity->posY.part16.integer - 0x3C), 0x140, 0x78))
+        if (!Target_IsInRect((s16)(entity->posX.split.pixel - 0xA0), (s16)(entity->posY.split.pixel - 0x3C), 0x140, 0x78))
             entity->ext.worm.crawlDir = RandomNumberGenerator() & 1;
         else if (!(ew = gEwramData)->playerState.enemyTarget)
             entity->ext.worm.crawlDir = RandomNumberGenerator() & 1;

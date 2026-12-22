@@ -148,7 +148,7 @@ void ZombieSoldier_UpdateWalk(struct EwramData_EntityData *entity)
     if ((entity->animStep == 1 || entity->animStep == 5) && entity->animTimer == 0)
     {
         entity->flipX = Entity_IsTargetRight(entity);
-        if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x28), (s16)(entity->posY.part16.integer - 0x40), 0x50, 0x46)
+        if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x28), (s16)(entity->posY.split.pixel - 0x40), 0x50, 0x46)
             && (RandomNumberGenerator() & 0x7F) <= 0x3F)
         {
             entity->state = ZOMBIE_SOLDIER_STATE_ATTACK;
@@ -157,7 +157,7 @@ void ZombieSoldier_UpdateWalk(struct EwramData_EntityData *entity)
             return;
         }
         if ((RandomNumberGenerator() & 0x7F) <= 0x1F
-            && Target_IsInRect((s16)(entity->posX.part16.integer - 0x6E), (s16)(entity->posY.part16.integer - 0x40), 0xDC, 0x46))
+            && Target_IsInRect((s16)(entity->posX.split.pixel - 0x6E), (s16)(entity->posY.split.pixel - 0x40), 0xDC, 0x46))
         {
             entity->state = ZOMBIE_SOLDIER_STATE_ATTACK;
             entity->subState = ZOMBIE_SOLDIER_ATTACK_GRENADE_THROW;

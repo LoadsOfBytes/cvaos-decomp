@@ -97,7 +97,7 @@ void Curly_UpdateWalk(struct EwramData_EntityData *entity)
                 else
                     entity->velX.whole = Entity_AdjustSpeedForSlope(entity, -0x8000);
                 if ((anim = entity->animStep) == 1
-                    && Target_IsInRect((s16)(entity->posX.part16.integer - 0x32), (s16)(entity->posY.part16.integer - 0x40), 0x64, 0x46)
+                    && Target_IsInRect((s16)(entity->posX.split.pixel - 0x32), (s16)(entity->posY.split.pixel - 0x40), 0x64, 0x46)
                     && (RandomNumberGenerator() & 0x7F) <= 0x5F)
                 {
                     entity->state = anim;
@@ -117,8 +117,8 @@ void Curly_UpdateWalk(struct EwramData_EntityData *entity)
         res = Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
         if (!(res & 4))
             break;
-        x = (s16)entity->posX.part16.integer + (s16)bg->xPos.part16.integer;
-        y = (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer;
+        x = (s16)entity->posX.split.pixel + (s16)bg->xPos.split.pixel;
+        y = (s16)entity->posY.split.pixel + (s16)bg->yPos.split.pixel;
         if (entity->flipX)
             x++;
         else
@@ -143,7 +143,7 @@ void Curly_UpdateWalk(struct EwramData_EntityData *entity)
                 else
                     entity->velX.whole = Entity_AdjustSpeedForSlope(entity, -0x8000);
                 if ((anim = entity->animStep) == 1
-                    && Target_IsInRect((s16)(entity->posX.part16.integer - 0x32), (s16)(entity->posY.part16.integer - 0x40), 0x64, 0x46)
+                    && Target_IsInRect((s16)(entity->posX.split.pixel - 0x32), (s16)(entity->posY.split.pixel - 0x40), 0x64, 0x46)
                     && (RandomNumberGenerator() & 0x7F) <= 0x5F)
                 {
                     entity->state = anim;

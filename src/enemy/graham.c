@@ -251,8 +251,8 @@ void EnemyGrahamCreate(struct EwramData_EntityData *entity)
     entity->spriteLayer = 20;
     if (gEwramData->gameState.bestiaryPreview)
     {
-        entity->posX.part16.integer -= 56;
-        entity->posY.part16.integer -= 64;
+        entity->posX.split.pixel -= 56;
+        entity->posY.split.pixel -= 64;
         Graham_CreateCombatBody(entity);
         entity->state = GRAHAM_STATE_PREVIEW;
         entity->stage = 0;
@@ -345,8 +345,8 @@ void Graham_UpdateIntro(struct EwramData_EntityData *entity)
         entity->ext.grahamScene.helperIndex = ENTITY_INDEX(helper);
         helper->flipX = 1;
         camera = &gEwramData->bgInfo[1];
-        helper->posX.part16.integer = 120 - camera->xPos.part16.integer;
-        helper->posY.part16.integer = 191 - camera->yPos.part16.integer;
+        helper->posX.split.pixel = 120 - camera->xPos.split.pixel;
+        helper->posY.split.pixel = 191 - camera->yPos.split.pixel;
         entity->timer = 80;
         entity->stage++;
         break;
@@ -453,8 +453,8 @@ struct EwramData_EntityData *Graham_CreateSceneProjectile(s32 xInput, s32 yInput
             effect->hit.flags |= HIT_NO_DAMAGE;
         }
 
-        effect->posX.part16.integer = x;
-        effect->posY.part16.integer = y;
+        effect->posX.split.pixel = x;
+        effect->posY.split.pixel = y;
         effect->scrollWithBg = 1;
         effect->group = 64;
         kind = &effect->ext.grahamShot.homing;
@@ -705,8 +705,8 @@ void Graham_UpdateDefeatScene(struct EwramData_EntityData *entity)
                 {
                     if (Graham_CreateSceneObject(entity, 4))
                     {
-                        struct EwramData_EntityData *projectile = Graham_CreateSceneProjectile((s16)entity->posX.part16.integer,
-                            (s16)(entity->posY.part16.integer - 16), 1);
+                        struct EwramData_EntityData *projectile = Graham_CreateSceneProjectile((s16)entity->posX.split.pixel,
+                            (s16)(entity->posY.split.pixel - 16), 1);
                         entity->ext.grahamScene.defeatProjectileIndex = ENTITY_INDEX(projectile);
                         gEwramData->gameState.stateFlags &= ~STATE_ENDING_SEQUENCE;
                         entity->subState++;
@@ -845,7 +845,7 @@ void Graham_UpdateDefeatScene(struct EwramData_EntityData *entity)
             s32 x = 170;
             if ((s8)Player_GetZoneAroundX(x, 60, 30) == 1)
             {
-                s32 playerX = (s16)gEwramData->playerState.player->posX.part16.integer;
+                s32 playerX = (s16)gEwramData->playerState.player->posX.split.pixel;
                 input = x < playerX ? 32 : 16;
             }
             if (input == 0)
@@ -1761,7 +1761,7 @@ void GrahamFirstForm_Update(struct EwramData_EntityData *entity)
             switch (entity->stage)
             {
             case GRAHAM_FIRST_INTRO_RAISE:
-                entity->posY.part16.integer -= 32;
+                entity->posY.split.pixel -= 32;
                 entity->stage++;
             case GRAHAM_FIRST_INTRO_APPEAR:
             {
@@ -1791,8 +1791,8 @@ void GrahamFirstForm_Update(struct EwramData_EntityData *entity)
                         struct BgLayerState *camera;
                         x += 40;
                         camera = &gEwramData->bgInfo[1];
-                        x -= camera->xPos.part16.integer;
-                        entity->posX.part16.integer = x;
+                        x -= camera->xPos.split.pixel;
+                        entity->posX.split.pixel = x;
                     }
                     entity->stage++;
                     SET_PALETTE(1);
@@ -1818,7 +1818,7 @@ void GrahamFirstForm_Update(struct EwramData_EntityData *entity)
                     SET_PALETTE(0);
                     if (entity->animScriptIndex != 0)
                         Anim_StartIndexed(entity, 0, 0, 1);
-                    entity->posY.part16.integer += 32;
+                    entity->posY.split.pixel += 32;
                     entity->stage++;
                     entity->timer = state;
                 }
@@ -2179,7 +2179,7 @@ void GrahamFirstForm_UpdateTransition(struct EwramData_EntityData *entity)
         entity->subState = GRAHAM_TRANSITION_TRANSFORM;
         entity->stage = 0;
         GrahamFirstForm_CreateTransitionPart(entity);
-        entity->posY.part16.integer -= 0x1A;
+        entity->posY.split.pixel -= 0x1A;
         PlaySong(0x1DC);
     }
     break;
@@ -2194,7 +2194,7 @@ void GrahamFirstForm_UpdateTransition(struct EwramData_EntityData *entity)
         if (entity->animStep == 0x21)
             ObjPalette_LoadRange(sGrahamPalette2, 5, 1, entity->palette);
         if (entity->animStep <= 0x17 && entity->animTimer == 0)
-            entity->posY.part16.integer--;
+            entity->posY.split.pixel--;
         if (entity->animStep == 0x29)
             part->hidden = 0;
         if (entity->animDone)
@@ -2489,9 +2489,9 @@ void GrahamShotPart_Update(struct EwramData_EntityData *entity)
             entity->hidden = 1;
             entity->timer = 26;
             if (!entity->flipX)
-                entity->posX.part16.integer -= 10;
+                entity->posX.split.pixel -= 10;
             else
-                entity->posX.part16.integer += 10;
+                entity->posX.split.pixel += 10;
             entity->state++;
             entity->stage = 0;
             entity->subState = 0;
@@ -2684,7 +2684,7 @@ void GrahamSpiralProjectile_Update(struct EwramData_EntityData *entity)
             index = entity->ext.grahamSpiral.index;
             sin = Sin(index * (ANGLE_360 / entity->ext.grahamSpiral.count));
             cos = Sin(index * (ANGLE_360 / entity->ext.grahamSpiral.count) + ANGLE_90 + entity->ext.grahamSpiral.angle);
-            radius = entity->ext.grahamSpiral.radius.part16.integer;
+            radius = entity->ext.grahamSpiral.radius.split.pixel;
             sin *= radius;
             cos *= radius;
             entity->posX.whole = owner->posX.whole + cos;

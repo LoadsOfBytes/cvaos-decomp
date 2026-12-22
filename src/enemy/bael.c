@@ -129,7 +129,7 @@ void EnemyBaelCreate(struct EwramData_EntityData *entity)
     HitBox_SetAttackRaw(entity, HITBOX(-20, -20, 40, 40));
     HitBox_SetBodyRaw(entity, HITBOX(-20, -20, 40, 40));
     Entity_SnapToGround(entity);
-    entity->posY.part16.integer -= 24;
+    entity->posY.split.pixel -= 24;
 }
 
 /**
@@ -211,7 +211,7 @@ void Bael_UpdateActive(struct EwramData_EntityData *entity)
             entity->stage = 0;
             break;
         }
-        if (!Collision_GetPushUpWide(ToRoomX((s16)entity->posX.part16.integer), ToRoomY((s16)entity->posY.part16.integer) + 24))
+        if (!Collision_GetPushUpWide(ToRoomX((s16)entity->posX.split.pixel), ToRoomY((s16)entity->posY.split.pixel) + 24))
             break;
         if (Target_IsNearEntity(entity, 192, 48))
         {
@@ -233,7 +233,7 @@ void Bael_UpdateActive(struct EwramData_EntityData *entity)
                 s32 offset = col * 7;
                 if (!part->flipX)
                     offset = -offset;
-                if (Collision_GetPushUpWide(ToRoomX((s16)entity->posX.part16.integer) + offset, ToRoomY((s16)entity->posY.part16.integer) - rowOffset + 12))
+                if (Collision_GetPushUpWide(ToRoomX((s16)entity->posX.split.pixel) + offset, ToRoomY((s16)entity->posY.split.pixel) - rowOffset + 12))
                 {
                     entity->subState = BAEL_ACTIVE_OBSTACLE_JUMP;
                     entity->stage = zero;
@@ -279,8 +279,8 @@ void Bael_UpdateActive(struct EwramData_EntityData *entity)
             entity->velY.whole += entity->accelY.whole;
             if (entity->velY.whole > 0)
             {
-                s32 adjust = Collision_GetPushUpWide(ToRoomX((s16)entity->posX.part16.integer), ToRoomY((s16)entity->posY.part16.integer) + 26);
-                entity->posY.part16.integer += adjust;
+                s32 adjust = Collision_GetPushUpWide(ToRoomX((s16)entity->posX.split.pixel), ToRoomY((s16)entity->posY.split.pixel) + 26);
+                entity->posY.split.pixel += adjust;
                 if (adjust)
                     entity->timer = 0;
             }
@@ -406,10 +406,10 @@ void Bael_UpdateCharge(struct EwramData_EntityData *entity)
             s32 initialX;
             if ((u8)(timer % 9) == 0)
                 PlaySong(0x84);
-            x = (s16 *)&entity->posX.part16.integer;
+            x = (s16 *)&entity->posX.split.pixel;
             initialX = *x;
-            Bael_SpawnChargeEffectWide(initialX, (s16)(entity->posY.part16.integer + 24), 0, entity->ext.wheel.direction == 0);
-            Bael_SpawnChargeEffectWide(*x, (s16)(entity->posY.part16.integer + 24), 1, entity->ext.wheel.direction == 0);
+            Bael_SpawnChargeEffectWide(initialX, (s16)(entity->posY.split.pixel + 24), 0, entity->ext.wheel.direction == 0);
+            Bael_SpawnChargeEffectWide(*x, (s16)(entity->posY.split.pixel + 24), 1, entity->ext.wheel.direction == 0);
         }
         if (--entity->timer == 0xFF)
         {
@@ -495,13 +495,13 @@ void Bael_UpdateDeath(struct EwramData_EntityData *entity)
         {
             part->ext.wheelDeath.shake[0] = 1;
             part->ext.wheelDeath.shake[1] = 1;
-            part->posX.part16.integer += 1;
-            part->posY.part16.integer += part->ext.wheelDeath.shake[1];
+            part->posX.split.pixel += 1;
+            part->posY.split.pixel += part->ext.wheelDeath.shake[1];
         }
         else
         {
-            part->posX.part16.integer -= part->ext.wheelDeath.shake[0];
-            part->posY.part16.integer -= part->ext.wheelDeath.shake[1];
+            part->posX.split.pixel -= part->ext.wheelDeath.shake[0];
+            part->posY.split.pixel -= part->ext.wheelDeath.shake[1];
             if (part->ext.wheelDeath.shake[0] != 0)
                 part->ext.wheelDeath.shake[0] = 0;
             if (part->ext.wheelDeath.shake[1] != 0)
@@ -653,7 +653,7 @@ void Bael_MoveAndRotate(struct EwramData_EntityData *entity, s32 mode)
     entity->ext.wheel.angle += entity->ext.wheel.speed / 64;
     if (collision & 3)
     {
-        if (Collision_GetPushUpWide(ToRoomX((s16)entity->posX.part16.integer), ToRoomY((s16)entity->posY.part16.integer) + 24))
+        if (Collision_GetPushUpWide(ToRoomX((s16)entity->posX.split.pixel), ToRoomY((s16)entity->posY.split.pixel) + 24))
             entity->ext.wheel.speed = -entity->ext.wheel.speed / 2;
         else
             entity->ext.wheel.speed = 0;
@@ -746,7 +746,7 @@ void Bael_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
     switch (entity->subState)
     {
     case STEP_START:
-        entity->posY.part16.integer -= 0x20;
+        entity->posY.split.pixel -= 0x20;
         entity->animFrame = 0;
         entity->subState++;
     case STEP_RUN:
@@ -856,8 +856,8 @@ void Bael_SpawnChargeEffect(u16 x, u16 y, u8 kind, u32 flip)
     if (child != NULL)
     {
         child->ext.wheel.effectAnim = kind;
-        child->posX.part16.integer = x;
-        child->posY.part16.integer = y;
+        child->posX.split.pixel = x;
+        child->posY.split.pixel = y;
         child->flipX = flip ^ 1;
     }
 }

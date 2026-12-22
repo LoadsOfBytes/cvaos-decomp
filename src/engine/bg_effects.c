@@ -90,7 +90,7 @@ void BgEffect_DeepeningHWave(s32 bgNum, s32 top, s32 height, s32 depth)
     for (scanline = top; scanline < bottom; scanline++)
     {
         level = (depth * (scanline - top)) / height;
-        *hBlankBuf++ = (Sin(((bg->yPos.part16.integer + scanline) << 13) + (frameCtr << (10 - level))) >> ((level >> 1) + 15)) + bgOfs->hOfs;
+        *hBlankBuf++ = (Sin(((bg->yPos.split.pixel + scanline) << 13) + (frameCtr << (10 - level))) >> ((level >> 1) + 15)) + bgOfs->hOfs;
     }
 
     for (; scanline < SCREEN_SIZE_Y; scanline++)
@@ -123,7 +123,7 @@ void BgEffect_HWaveInRange(s32 bgNum, s32 top, s32 bottom, s32 amplitude)
     bgInfo = &gEwramData->bgInfo[bgNum];
 
     height = bottom - top;
-    top = top - bgInfo->yPos.part16.integer;
+    top = top - bgInfo->yPos.split.pixel;
     if (top < 0)
     {
         top = 0;
@@ -153,7 +153,7 @@ void BgEffect_HWaveInRange(s32 bgNum, s32 top, s32 bottom, s32 amplitude)
 
     for (scanline = top; scanline < bottom; scanline++)
     {
-        wave = Sin(((bgInfo->yPos.part16.integer + scanline) << 0xC) + (frameCtr));
+        wave = Sin(((bgInfo->yPos.split.pixel + scanline) << 0xC) + (frameCtr));
         *hBlankBuf++ = ((amplitude * wave) >> 0x10) + bgOfs->hOfs;
     }
 
@@ -187,7 +187,7 @@ void BgEffect_SkewWave(s32 bgNum, s32 top, s32 bottom)
     bgInfo = &gEwramData->bgInfo[bgNum];
 
     height = bottom - top;
-    top = top - bgInfo->yPos.part16.integer;
+    top = top - bgInfo->yPos.split.pixel;
     if (top < 0)
     {
         top = 0;
@@ -246,7 +246,7 @@ void BgEffect_SkewWaveSteep(s32 bgNum, s32 top, s32 bottom)
     bgInfo = &gEwramData->bgInfo[bgNum];
 
     height = bottom - top;
-    top = top - bgInfo->yPos.part16.integer;
+    top = top - bgInfo->yPos.split.pixel;
     if (top < 0)
     {
         top = 0;
@@ -606,8 +606,8 @@ void Bg_UpdateScrollModes(void)
             spin = gEwramData->gameState.bgEffectFrameCounter;
             src1.texX = 0x8000;
             src1.texY = 0x8000;
-            src1.scrX = 0x100 - bg->xPos.part16.integer;
-            src1.scrY = 0x100 - bg->yPos.part16.integer;
+            src1.scrX = 0x100 - bg->xPos.split.pixel;
+            src1.scrY = 0x100 - bg->yPos.split.pixel;
             src1.sy = src1.sx = ((Sin(spin * 0x10) * 3) >> 0xD) + 0x58;
             src1.alpha = -spin << 7;
             BgAffineSet(&src1, (struct BgAffineDstData *)&gDisplayRegisters.bg2PA, 1);
@@ -638,7 +638,7 @@ void Bg_UpdateScrollModes(void)
 
             gEwramData->hBlankEffect.requestStart = 1;
             layer->xPos.whole += scrollX;
-            ofs->hOfs = layer->xPos.part16.integer;
+            ofs->hOfs = layer->xPos.split.pixel;
             break;
 
         case 31:
@@ -1216,7 +1216,7 @@ static inline s32 Hud_IsWindowAreaFree()
 {
     s32 res;
     res = 1;
-    if ((gEwramData->gameState.stateFlags & STATE_EVENT_RUNNING) && (gEwramData->playerState.player->posY.part16.integer > 0x70))
+    if ((gEwramData->gameState.stateFlags & STATE_EVENT_RUNNING) && (gEwramData->playerState.player->posY.split.pixel > 0x70))
         res = 0;
     return res;
 }
@@ -1604,8 +1604,8 @@ void Room_LoadInitial(void)
     if (gEwramData->gameState.roomData != NULL)
     {
         gEwramData->gameState.currentRoomDefinition = gEwramData->gameState.roomData;
-        gEwramData->playerState.player->posX.part16.integer = gEwramData->gameState.savedPlayerX;
-        gEwramData->playerState.player->posY.part16.integer = gEwramData->gameState.savedPlayerY;
+        gEwramData->playerState.player->posX.split.pixel = gEwramData->gameState.savedPlayerX;
+        gEwramData->playerState.player->posY.split.pixel = gEwramData->gameState.savedPlayerY;
 
         Room_LoadAtCamera(gEwramData->gameState.savedCameraX, gEwramData->gameState.savedCameraY);
         if (Music_UpdateRoom(&gEwramData->gameState) == 0)
@@ -1998,7 +1998,7 @@ s32 Hud_UseBottomWindow(void)
     /* Same code as Hud_IsWindowAreaFree. */
     s32 res;
     res = 1;
-    if ((gEwramData->gameState.stateFlags & STATE_EVENT_RUNNING) && (gEwramData->playerState.player->posY.part16.integer > 0x70))
+    if ((gEwramData->gameState.stateFlags & STATE_EVENT_RUNNING) && (gEwramData->playerState.player->posY.split.pixel > 0x70))
         res = 0;
     return res;
 }

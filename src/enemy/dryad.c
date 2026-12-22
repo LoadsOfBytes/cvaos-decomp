@@ -90,8 +90,8 @@ void Dryad_UpdateIdle(struct EwramData_EntityData *entity)
     {
     case DRYAD_IDLE_WAIT_FOR_TARGET:
         entity->flipX = Entity_IsTargetRight(entity);
-        if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x6E),
-                (s16)(entity->posY.part16.integer - 0x28), 0xDC, 0x50))
+        if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x6E),
+                (s16)(entity->posY.split.pixel - 0x28), 0xDC, 0x50))
             entity->subState = DRYAD_IDLE_CHOOSE;
         break;
     case DRYAD_IDLE_CHOOSE:
@@ -216,8 +216,8 @@ void DryadSeed_OnContact(struct EwramData_EntityData *entity, struct EwramData_E
     {
         entity->state = DRYAD_SEED_STATE_ATTACHED;
         entity->timer = 0xB4;
-        entity->accelX.part16.integer = entity->posX.part16.integer - attacker->posX.part16.integer;
-        entity->accelY.part16.integer = entity->posY.part16.integer - attacker->posY.part16.integer;
+        entity->accelX.part16.integer = entity->posX.split.pixel - attacker->posX.split.pixel;
+        entity->accelY.part16.integer = entity->posY.split.pixel - attacker->posY.split.pixel;
         entity->ext.dryadSeed.unusedAttacker = attacker;
         entity->hit.flags |= HIT_NO_DAMAGE;
     }
@@ -238,7 +238,7 @@ static inline u8 AdvanceDryadEffect(struct EwramData_EntityData *entity)
 }
 static inline s16 PlayerEffectX(void)
 {
-    return gEwramData->playerState.player->posX.part16.integer;
+    return gEwramData->playerState.player->posX.split.pixel;
 }
 void DryadSeed_Update(struct EwramData_EntityData *entity)
 {
@@ -271,8 +271,8 @@ void DryadSeed_Update(struct EwramData_EntityData *entity)
         }
         /* fall through */
     case DRYAD_SEED_STATE_DRAIN:
-        entity->posX.part16.integer = PlayerEffectX();
-        entity->posY.part16.integer = Player_GetOverheadY();
+        entity->posX.split.pixel = PlayerEffectX();
+        entity->posY.split.pixel = Player_GetOverheadY();
         if (entity->state == DRYAD_SEED_STATE_DRAIN)
         {
             if ((entity->timer & 15) == 0)
@@ -335,8 +335,8 @@ void Dryad_ThrowSeed(struct EwramData_EntityData *parent)
         y = (RandomNumberGenerator() & 15) + 0xFFF6;
         if (shot->flipX)
             x = NegateDryadOffset(x);
-        shot->posX.part16.integer = AddDryadOffset(parent->posX.part16.integer, x);
-        shot->posY.part16.integer = AddDryadY(parent->posY.part16.integer, y);
+        shot->posX.split.pixel = AddDryadOffset(parent->posX.split.pixel, x);
+        shot->posY.split.pixel = AddDryadY(parent->posY.split.pixel, y);
         vx = -0x800 - ((RandomNumberGenerator() % 16) << 10);
         if (Target_GetX(parent) - shot->posX.whole < 0)
             velocity = vx - ((shot->posX.whole - Target_GetX(parent)) >> 6);
@@ -369,7 +369,7 @@ void EnemyDryadCreate(struct EwramData_EntityData *entity)
         Hit_EnableContact(entity, 8, Dryad_DamagePlayerOnContact, Dryad_OnHit);
         Entity_UpdateBoxes(entity);
         Entity_SnapToGround(entity);
-        entity->posY.part16.integer++;
+        entity->posY.split.pixel++;
         entity->scrollWithBg = 1;
         entity->state = DRYAD_STATE_IDLE;
     }

@@ -299,14 +299,14 @@ void Effect_UpdatePlayerSurfaceEffect(struct EwramData_EntityData *entity)
 
     if (entity->state == OBJ_STATE_INIT)
     {
-        playerX = (s16)gEwramData->playerState.player->posX.part16.integer;
-        entity->posX.part16.integer = playerX;
-        playerY = (s16)gEwramData->playerState.player->posY.part16.integer;
-        entity->posY.part16.integer = playerY;
+        playerX = (s16)gEwramData->playerState.player->posX.split.pixel;
+        entity->posX.split.pixel = playerX;
+        playerY = (s16)gEwramData->playerState.player->posY.split.pixel;
+        entity->posY.split.pixel = playerY;
 
         bg = &gEwramData->bgInfo[1];
-        x = bg->xPos.part16.integer + entity->posX.part16.integer;
-        y = bg->yPos.part16.integer + playerY - 8;
+        x = bg->xPos.split.pixel + entity->posX.split.pixel;
+        y = bg->yPos.split.pixel + playerY - 8;
         for (i = 0; i < 2; i++)
         {
             push = Collision_GetPushUpFiltered(x, y + (i * 0x10), 2);
@@ -314,7 +314,7 @@ void Effect_UpdatePlayerSurfaceEffect(struct EwramData_EntityData *entity)
             {
                 surfaceY = y + push;
                 bgLayer = &gEwramData->bgInfo[1];
-                entity->posY.part16.integer = (surfaceY - (bgLayer->yPos.part16.integer - 1)) + (i * 0x10);
+                entity->posY.split.pixel = (surfaceY - (bgLayer->yPos.split.pixel - 1)) + (i * 0x10);
                 break;
             }
         }
@@ -518,8 +518,8 @@ void PushBlockGroup_Create(struct EwramData_EntityData *entity)
             child->scrollWithBg = 1;
 
             bg = &gEwramData->bgInfo[1];
-            child->posX.part16.integer = layout->roomCoordinates[i * 2] - bg->xPos.part16.integer;
-            child->posY.part16.integer = layout->roomCoordinates[i * 2 + 1] - bg->yPos.part16.integer;
+            child->posX.split.pixel = layout->roomCoordinates[i * 2] - bg->xPos.split.pixel;
+            child->posY.split.pixel = layout->roomCoordinates[i * 2 + 1] - bg->yPos.split.pixel;
             child->accelY.part16.integer = 0;
             child->velY.part16.integer = 0;
 
@@ -686,13 +686,13 @@ void PushBlock_Update(struct EwramData_EntityData *block)
         roomY = GetEntityRoomYPositionInteger(block);
         if (push = Collision_GetPushRight(roomX - 0x11, roomY), push != 0)
         {
-            block->posX.part16.integer -= 1;
-            block->posX.part16.integer += push;
+            block->posX.split.pixel -= 1;
+            block->posX.split.pixel += push;
         }
         else if (push = Collision_GetPushRight(roomX - 0x11, roomY - 0x18), push != 0)
         {
-            block->posX.part16.integer -= 1;
-            block->posX.part16.integer += push;
+            block->posX.split.pixel -= 1;
+            block->posX.split.pixel += push;
         }
     }
     if (block->ext.pushBlock.flags & PUSH_BLOCK_FLAG_PUSHED_RIGHT)
@@ -705,13 +705,13 @@ void PushBlock_Update(struct EwramData_EntityData *block)
         roomY = GetEntityRoomYPositionInteger(block);
         if (push = Collision_GetPushLeft(roomX + 0x11, roomY), push != 0)
         {
-            block->posX.part16.integer += 1;
-            block->posX.part16.integer += push;
+            block->posX.split.pixel += 1;
+            block->posX.split.pixel += push;
         }
         else if (push = Collision_GetPushLeft(roomX + 0xF, roomY - 0x18), push != 0)
         {
-            block->posX.part16.integer -= 1;
-            block->posX.part16.integer += push;
+            block->posX.split.pixel -= 1;
+            block->posX.split.pixel += push;
         }
     }
 
@@ -797,8 +797,8 @@ static inline s32 PushBlockGroup_CeilingCorrectionInline(struct EwramData_Entity
     correction = 0;
     roomX = x;
     bg = &gEwramData->bgInfo[1];
-    screenX = (roomX - (s16)bg->xPos.part16.integer) << 0x10;
-    screenY = (y - (s16)bg->yPos.part16.integer) << 0x10;
+    screenX = (roomX - (s16)bg->xPos.split.pixel) << 0x10;
+    screenY = (y - (s16)bg->yPos.split.pixel) << 0x10;
 
     if (entity == NULL)
     {
@@ -856,8 +856,8 @@ static inline s32 PushBlockGroup_FloorCorrectionInline(struct EwramData_EntityDa
     correction = 0;
     roomX = x;
     bg = &gEwramData->bgInfo[1];
-    screenX = (roomX - (s16)bg->xPos.part16.integer) << 0x10;
-    screenY = (y - (s16)bg->yPos.part16.integer) << 0x10;
+    screenX = (roomX - (s16)bg->xPos.split.pixel) << 0x10;
+    screenY = (y - (s16)bg->yPos.split.pixel) << 0x10;
 
     if (entity == NULL)
     {
@@ -922,8 +922,8 @@ static inline s32 PushBlockGroup_WallRightCorrectionInline(struct EwramData_Enti
     correction = 0;
     roomX = x;
     bg = &gEwramData->bgInfo[1];
-    screenX = (roomX - (s16)bg->xPos.part16.integer) << 0x10;
-    screenY = (y - (s16)bg->yPos.part16.integer) << 0x10;
+    screenX = (roomX - (s16)bg->xPos.split.pixel) << 0x10;
+    screenY = (y - (s16)bg->yPos.split.pixel) << 0x10;
 
     if (entity == NULL)
     {
@@ -1000,8 +1000,8 @@ static inline s32 PushBlockGroup_WallLeftCorrectionInline(struct EwramData_Entit
     correction = 0;
     roomX = x;
     bg = &gEwramData->bgInfo[1];
-    screenX = (roomX - (s16)bg->xPos.part16.integer) << 0x10;
-    screenY = (y - (s16)bg->yPos.part16.integer) << 0x10;
+    screenX = (roomX - (s16)bg->xPos.split.pixel) << 0x10;
+    screenY = (y - (s16)bg->yPos.split.pixel) << 0x10;
 
     if (entity == NULL)
     {

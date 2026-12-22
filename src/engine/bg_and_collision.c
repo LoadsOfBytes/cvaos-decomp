@@ -1268,7 +1268,7 @@ u8 Collision_GetTileAtEntity(struct EwramData_EntityData *entity, s32 dx, s32 dy
     struct BgLayerState *bg1Info;
 
     bg1Info = &gEwramData->bgInfo[1];
-    return Collision_GetTile((s16)bg1Info->xPos.part16.integer + (s16)entity->posX.part16.integer + dx, (s16)bg1Info->yPos.part16.integer + entity->posY.part16.integer + dy);
+    return Collision_GetTile((s16)bg1Info->xPos.split.pixel + (s16)entity->posX.split.pixel + dx, (s16)bg1Info->yPos.split.pixel + entity->posY.split.pixel + dy);
 }
 
 /**
@@ -1281,7 +1281,7 @@ u8 Collision_GetTileOnScreen(s32 x, s32 y)
     struct BgLayerState *bg1Info;
 
     bg1Info = &gEwramData->bgInfo[1];
-    return Collision_GetTile((s16)bg1Info->xPos.part16.integer + x, (s16)bg1Info->yPos.part16.integer + y);
+    return Collision_GetTile((s16)bg1Info->xPos.split.pixel + x, (s16)bg1Info->yPos.split.pixel + y);
 }
 
 /**
@@ -1387,7 +1387,7 @@ s16 Collision_GetGroundOffsetFiltered(s32 x, s32 y, s32 mode)
  */
 s16 GetEntityRoomXPositionInteger(struct EwramData_EntityData *entity)
 {
-    return gEwramData->bgInfo[1].xPos.part16.integer + entity->posX.part16.integer;
+    return gEwramData->bgInfo[1].xPos.split.pixel + entity->posX.split.pixel;
 }
 
 /**
@@ -1398,7 +1398,7 @@ s16 GetEntityRoomXPositionInteger(struct EwramData_EntityData *entity)
  */
 s16 GetEntityRoomYPositionInteger(struct EwramData_EntityData *entity)
 {
-    return gEwramData->bgInfo[1].yPos.part16.integer + entity->posY.part16.integer;
+    return gEwramData->bgInfo[1].yPos.split.pixel + entity->posY.split.pixel;
 }
 
 /**

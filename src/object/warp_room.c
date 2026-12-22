@@ -90,7 +90,7 @@ void WarpRoom_Update(struct EwramData_EntityData *e)
             gDisplayRegisters.winIn_L = 0x1B;
             gDisplayRegisters.winOut_L = 0x3F;
             gDisplayRegisters.winOut_H = 0x1E;
-            gEwramData->playerState.player->posY.part16.integer = 0x60;
+            gEwramData->playerState.player->posY.split.pixel = 0x60;
             e->state = WARP_ROOM_STATE_START_FADE_IN;
             gEwramData->startPauseEnabled = 0;
         }
@@ -180,8 +180,8 @@ void WarpRoom_Update(struct EwramData_EntityData *e)
             DMA_FILL_32(3, 0, BG_SCREEN_ADDR(29), 0x800);
             DMA_FILL_32(3, 0, BG_SCREEN_ADDR(30), 0x800);
             DMA_FILL_32(3, 0, BG_SCREEN_ADDR(31), 0x800);
-            gEwramData->playerState.player->posX.part16.integer = gEwramData->gameState.roomJumpPlayerX;
-            gEwramData->playerState.player->posY.part16.integer = gEwramData->gameState.roomJumpPlayerY;
+            gEwramData->playerState.player->posX.split.pixel = gEwramData->gameState.roomJumpPlayerX;
+            gEwramData->playerState.player->posY.split.pixel = gEwramData->gameState.roomJumpPlayerY;
             gEwramData->playerState.player->velX.whole = 0;
             gEwramData->playerState.player->velY.whole = 0;
             gEwramData->gameState.currentRoomDefinition = gEwramData->gameState.roomJumpDestination;
@@ -285,8 +285,8 @@ void WarpRoom_ResetGatePart(struct EwramData_EntityData *entity)
 {
     s32 limit;
 
-    entity->posX.part16.integer = 0x78;
-    entity->posY.part16.integer = 0x48;
+    entity->posX.split.pixel = 0x78;
+    entity->posY.split.pixel = 0x48;
     entity->state = WARP_GATE_STATE_CLOSED;
     if (entity->animFrame == 0)
         entity->timer = entity->animFrame * 5;
@@ -352,8 +352,8 @@ void WarpRoom_UpdateGatePart(struct EwramData_EntityData *entity)
         if (--entity->timer == 0xFF)
         {
             entity->affine = 1;
-            entity->ext.warpGate.homeX = entity->posX.part16.integer;
-            entity->ext.warpGate.homeY = entity->posY.part16.integer;
+            entity->ext.warpGate.homeX = entity->posX.split.pixel;
+            entity->ext.warpGate.homeY = entity->posY.split.pixel;
             entity->state++;
             entity->timer = 0;
         }
@@ -364,22 +364,22 @@ void WarpRoom_UpdateGatePart(struct EwramData_EntityData *entity)
             if (entity->timer & 1)
             {
                 u32 r = RandomNumberGenerator();
-                s16 *p = (s16 *)&entity->posX.part16.integer;
+                s16 *p = (s16 *)&entity->posX.split.pixel;
                 *p -= r % 3 - 1;
                 r = RandomNumberGenerator();
-                p = (s16 *)&entity->posY.part16.integer;
+                p = (s16 *)&entity->posY.split.pixel;
                 *p -= r % 3 - 1;
             }
             else
             {
-                entity->posX.part16.integer = entity->ext.warpGate.homeX;
-                entity->posY.part16.integer = entity->ext.warpGate.homeY;
+                entity->posX.split.pixel = entity->ext.warpGate.homeX;
+                entity->posY.split.pixel = entity->ext.warpGate.homeY;
             }
         }
         if (entity->timer++ > 0x50)
         {
-            entity->posX.part16.integer = entity->ext.warpGate.homeX;
-            entity->posY.part16.integer = entity->ext.warpGate.homeY;
+            entity->posX.split.pixel = entity->ext.warpGate.homeX;
+            entity->posY.split.pixel = entity->ext.warpGate.homeY;
             entity->timer = 0;
             entity->state++;
         }
@@ -468,10 +468,10 @@ s32 WarpRoom_CreateSideLights(struct EwramData_EntityData *owner)
             created = 1;
             Sprite_Attach(entity, sWarpRoomSpriteSheet, graphics, 0xB);
             if (i == 0)
-                entity->posX.part16.integer = 0x54;
+                entity->posX.split.pixel = 0x54;
             else
-                entity->posX.part16.integer = 0x9C;
-            entity->posY.part16.integer = 0x80;
+                entity->posX.split.pixel = 0x9C;
+            entity->posY.split.pixel = 0x80;
             entity->scrollWithBg = 1;
             entity->animFrame = 9;
             entity->spriteLayer = 0x15;
@@ -641,7 +641,7 @@ void WarpRoomUnusedPart_Update(struct EwramData_EntityData *entity)
         limit = 0x30000 - (entity->ext.warpRoomUnusedPart.riseFrame << 9);
         if (limit < 0)
             limit = 0;
-        if (entity->posX.part16.integer < 0x80)
+        if (entity->posX.split.pixel < 0x80)
         {
             entity->velX.whole += Q16(0.25);
             if (entity->velX.whole > limit)
@@ -653,7 +653,7 @@ void WarpRoomUnusedPart_Update(struct EwramData_EntityData *entity)
             if (entity->velX.whole < -limit)
                 entity->velX.whole = -limit;
         }
-        if ((u16)entity->posY.part16.integer < 0x50)
+        if ((u16)entity->posY.split.pixel < 0x50)
         {
             entity->velY.whole += 0x3000;
             if (entity->velY.whole > limit)
@@ -680,11 +680,11 @@ void WarpRoomUnusedPart_Update(struct EwramData_EntityData *entity)
     case WARP_ROOM_UNUSED_PART_STATE_FALL:
         entity->velY.whole += Q16(0.375);
         entity->posY.whole += entity->velY.whole;
-        if ((u16)entity->posY.part16.integer > 0x83)
+        if ((u16)entity->posY.split.pixel > 0x83)
         {
             if (entity->spawnIndex == 0)
                 Game_SetMenusEnabled(1);
-            entity->posY.part16.integer = 0x84;
+            entity->posY.split.pixel = 0x84;
             entity->state = WARP_ROOM_UNUSED_PART_STATE_WAIT;
         }
         break;
@@ -756,8 +756,8 @@ void CrusherCreate(struct EwramData_EntityData *entity)
     entity->attack = power;
     entity->spriteLayer = 0x12;
     entity->state = 0;
-    entity->posX.part16.integer = 0x40 - bg->xPos.part16.integer;
-    entity->posY.part16.integer = 0x18 - bg->yPos.part16.integer;
+    entity->posX.split.pixel = 0x40 - bg->xPos.split.pixel;
+    entity->posY.split.pixel = 0x18 - bg->yPos.split.pixel;
     entity->accelY.whole = 0x2800;
 }
 
@@ -780,11 +780,11 @@ void Crusher_UpdateState(struct EwramData_EntityData *entity)
     {
     case WARP_ROOM_CRUSHER_FALL:
         EntityAccelerateAndMoveY(entity, 0x70000);
-        if (entity->animScriptIndex == 0 && (s16)entity->posY.part16.integer >= 0x24 - (s16)bg->yPos.part16.integer)
+        if (entity->animScriptIndex == 0 && (s16)entity->posY.split.pixel >= 0x24 - (s16)bg->yPos.split.pixel)
             Anim_StartIndexed(entity, 3, 0, 1);
-        if ((s16)entity->posY.part16.integer >= 0x7F - (s16)bg->yPos.part16.integer)
+        if ((s16)entity->posY.split.pixel >= 0x7F - (s16)bg->yPos.split.pixel)
         {
-            entity->posY.part16.integer = 0x7F - bg->yPos.part16.integer;
+            entity->posY.split.pixel = 0x7F - bg->yPos.split.pixel;
             entity->velY.whole = -Q16(1.25);
             entity->subState++;
             entity->timer = 0;
@@ -793,9 +793,9 @@ void Crusher_UpdateState(struct EwramData_EntityData *entity)
         break;
     case WARP_ROOM_CRUSHER_SMASH:
         EntityAccelerateAndMoveY(entity, 0x70000);
-        if ((s16)entity->posY.part16.integer >= 0x7F - (s16)bg->yPos.part16.integer)
+        if ((s16)entity->posY.split.pixel >= 0x7F - (s16)bg->yPos.split.pixel)
         {
-            entity->posY.part16.integer = 0x7F - bg->yPos.part16.integer;
+            entity->posY.split.pixel = 0x7F - bg->yPos.split.pixel;
             entity->velY.whole = 0;
             entity->subState++;
             entity->timer = 0;
@@ -811,11 +811,11 @@ void Crusher_UpdateState(struct EwramData_EntityData *entity)
     case WARP_ROOM_CRUSHER_RISE:
         entity->velY.whole = -Q16(1);
         entity->posY.whole += entity->velY.whole;
-        if (entity->animScriptIndex == 3 && (s16)entity->posY.part16.integer <= 0x24 - (s16)bg->yPos.part16.integer)
+        if (entity->animScriptIndex == 3 && (s16)entity->posY.split.pixel <= 0x24 - (s16)bg->yPos.split.pixel)
             Anim_StartIndexed(entity, 0, 0, 1);
-        if ((s16)entity->posY.part16.integer <= 0x18 - (s16)bg->yPos.part16.integer)
+        if ((s16)entity->posY.split.pixel <= 0x18 - (s16)bg->yPos.split.pixel)
         {
-            entity->posY.part16.integer = 0x18 - bg->yPos.part16.integer;
+            entity->posY.split.pixel = 0x18 - bg->yPos.split.pixel;
             entity->subState++;
             entity->timer = 0;
         }

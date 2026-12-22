@@ -179,7 +179,7 @@ void Triton_UpdateMove(struct EwramData_EntityData *entity)
         entity->ext.triton.nextState = 0;
         flags = Entity_MoveAndCollide(entity, 0x1C0000, -0x1B0000, 0, 0x40000);
         if (!(flags & 0x80))
-            entity->posY.part16.integer += Collision_FindWaterSurfaceOffset((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer - 27);
+            entity->posY.split.pixel += Collision_FindWaterSurfaceOffset((s16)entity->posX.split.pixel, (s16)entity->posY.split.pixel - 27);
         if (Target_IsWithinDistance(entity, 0x5A0000) || Enemy_IsDamaged(entity))
             entity->subState++;
         break;
@@ -191,7 +191,7 @@ void Triton_UpdateMove(struct EwramData_EntityData *entity)
             entity->accelX.whole = -0x400;
         flags = Entity_MoveAndCollide(entity, 0x1C0000, -0x1B0000, 0, 0x10000);
         if (!(flags & 0x80))
-            entity->posY.part16.integer += Collision_FindWaterSurfaceOffset((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer - 27);
+            entity->posY.split.pixel += Collision_FindWaterSurfaceOffset((s16)entity->posX.split.pixel, (s16)entity->posY.split.pixel - 27);
         break;
     case TRITON_MOVE_DIVE_WAIT:
         entity->ext.triton.nextState = 10;
@@ -225,8 +225,8 @@ void Triton_UpdateMove(struct EwramData_EntityData *entity)
             }
         }
         /* sink slowly in water (tile type 3), faster elsewhere */
-        if (Tile_Classify((s16)(camera->xPos.part16.integer + entity->posX.part16.integer),
-                (s16)(camera->yPos.part16.integer + entity->posY.part16.integer))
+        if (Tile_Classify((s16)(camera->xPos.split.pixel + entity->posX.split.pixel),
+                (s16)(camera->yPos.split.pixel + entity->posY.split.pixel))
             == 3)
             entity->accelY.whole = 0x800;
         else
@@ -241,8 +241,8 @@ void Triton_UpdateMove(struct EwramData_EntityData *entity)
         EntityDampVelocityY(entity, 0x10);
         Entity_MoveWithCollision(entity, 0x10000, 0, 0x8000, 32);
         /* sink slowly in water (tile type 3), faster elsewhere */
-        if (Tile_Classify((s16)(camera->xPos.part16.integer + entity->posX.part16.integer),
-                (s16)(camera->yPos.part16.integer + entity->posY.part16.integer))
+        if (Tile_Classify((s16)(camera->xPos.split.pixel + entity->posX.split.pixel),
+                (s16)(camera->yPos.split.pixel + entity->posY.split.pixel))
             == 3)
             entity->accelY.whole = 0x800;
         else
@@ -259,8 +259,8 @@ void Triton_UpdateMove(struct EwramData_EntityData *entity)
             entity->subState = TRITON_MOVE_DIVE_SWIM;
         }
         /* sink slowly in water (tile type 3), faster elsewhere */
-        if (Tile_Classify((s16)(camera->xPos.part16.integer + entity->posX.part16.integer),
-                (s16)(camera->yPos.part16.integer + entity->posY.part16.integer))
+        if (Tile_Classify((s16)(camera->xPos.split.pixel + entity->posX.split.pixel),
+                (s16)(camera->yPos.split.pixel + entity->posY.split.pixel))
             == 3)
             entity->accelY.whole = 0x800;
         else

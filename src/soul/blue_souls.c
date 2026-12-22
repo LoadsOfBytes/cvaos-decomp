@@ -438,8 +438,8 @@ static inline void FollowParent(struct EwramData_EntityData *entity, struct Ewra
     entity->flipX = parent->flipX;
     if (entity->flipX)
         x = -x;
-    entity->posX.part16.integer = (s32)x + (s16)parent->posX.part16.integer;
-    entity->posY.part16.integer = (s32)y + parent->posY.part16.integer;
+    entity->posX.split.pixel = (s32)x + (s16)parent->posX.split.pixel;
+    entity->posY.split.pixel = (s32)y + parent->posY.split.pixel;
 }
 
 /* Flying Armor guardian: follows the owner and emits drifting particles. */
@@ -534,8 +534,8 @@ static inline void FollowParent2(struct EwramData_EntityData *entity, struct Ewr
     entity->flipX = parent->flipX;
     if (entity->flipX)
         x = -x;
-    entity->posX.part16.integer = (s32)x + (s16)parent->posX.part16.integer;
-    entity->posY.part16.integer = (s32)y + parent->posY.part16.integer;
+    entity->posX.split.pixel = (s32)x + (s16)parent->posX.split.pixel;
+    entity->posY.split.pixel = (s32)y + parent->posY.split.pixel;
 }
 
 void SkillCagnazzoUse(struct EwramData_EntityData *entity)
@@ -624,8 +624,8 @@ static inline void Follow(struct EwramData_EntityData *entity, struct EwramData_
     entity->flipX = anchor->flipX;
     if (entity->flipX)
         dx = -dx;
-    entity->posX.part16.integer = (s32)dx + (s16)anchor->posX.part16.integer;
-    entity->posY.part16.integer = anchor->posY.part16.integer + offsetY;
+    entity->posX.split.pixel = (s32)dx + (s16)anchor->posX.split.pixel;
+    entity->posY.split.pixel = anchor->posY.split.pixel + offsetY;
 }
 
 /**
@@ -776,8 +776,8 @@ void SkillAluraUneUse(struct EwramData_EntityData *entity)
         entity->flipX = parent->flipX;
         if (entity->flipX)
             dx = 0x10;
-        entity->posX.part16.integer = parent->posX.part16.integer + dx;
-        entity->posY.part16.integer = parent->posY.part16.integer - 0x1A;
+        entity->posX.split.pixel = parent->posX.split.pixel + dx;
+        entity->posY.split.pixel = parent->posY.split.pixel - 0x1A;
     }
         if (entity->ext.skillGrowScale.scaleX <= 0xFFFF)
             entity->ext.skillGrowScale.scaleX += 0x1000;
@@ -958,19 +958,19 @@ void SkillBlueSoulForm2Update(struct EwramData_EntityData *entity)
 void PlayerAfterimage_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *player = gEwramData->playerState.player;
-    u16 x = player->posX.part16.integer;
-    u16 y = player->posY.part16.integer;
+    u16 x = player->posX.split.pixel;
+    u16 y = player->posY.split.pixel;
 
     Sprite_DrawEntity(entity);
     if (++entity->timer > entity->subState)
         entity->timer = 0;
     if (entity->timer == 0)
     {
-        gEwramData->playerState.player->posX.part16.integer = entity->posX.part16.integer;
-        gEwramData->playerState.player->posY.part16.integer = entity->posY.part16.integer;
+        gEwramData->playerState.player->posX.split.pixel = entity->posX.split.pixel;
+        gEwramData->playerState.player->posY.split.pixel = entity->posY.split.pixel;
         gEwramData->playerState.player->drawFunc(gEwramData->playerState.player);
-        gEwramData->playerState.player->posX.part16.integer = x;
-        gEwramData->playerState.player->posY.part16.integer = y;
+        gEwramData->playerState.player->posX.split.pixel = x;
+        gEwramData->playerState.player->posY.split.pixel = y;
     }
 }
 
@@ -1295,10 +1295,10 @@ void SkillWitchGiantGhost_OnContact(struct EwramData_EntityData *entity, struct 
     if (child != NULL)
     {
         Hit_GetContactPoint(entity, target, &x, &y);
-        dx = x - entity->posX.part16.integer;
-        angle = ArcTan2(dx, y - (entity->posY.part16.integer - 0x10) + RandomSigned(4));
-        child->posX.part16.integer = x;
-        child->posY.part16.integer = y;
+        dx = x - entity->posX.split.pixel;
+        angle = ArcTan2(dx, y - (entity->posY.split.pixel - 0x10) + RandomSigned(4));
+        child->posX.split.pixel = x;
+        child->posY.split.pixel = y;
         child->velX.whole = Cos(angle) << 2;
         child->velY.whole = Sin(angle) << 2;
     }
@@ -1409,8 +1409,8 @@ static inline void FollowParent3(struct EwramData_EntityData *entity, struct Ewr
     entity->flipX = anchor->flipX;
     if (entity->flipX)
         dx = -dx;
-    entity->posX.part16.integer = (s32)dx + (s16)anchor->posX.part16.integer;
-    entity->posY.part16.integer = (s32)dy + anchor->posY.part16.integer;
+    entity->posX.split.pixel = (s32)dx + (s16)anchor->posX.split.pixel;
+    entity->posY.split.pixel = (s32)dy + anchor->posY.split.pixel;
 }
 
 void SkillFinalGuardUse(struct EwramData_EntityData *entity)
@@ -1561,8 +1561,8 @@ void SkillBuerUse(struct EwramData_EntityData *entity)
     case SKILL_STATE_ACTIVE:
         if (SIZE(entity) <= 0x1B)
             SIZE(entity)++;
-        entity->posX.part16.integer = parent->posX.part16.integer;
-        entity->posY.part16.integer = parent->posY.part16.integer + entity->velY.part16.integer;
+        entity->posX.split.pixel = parent->posX.split.pixel;
+        entity->posY.split.pixel = parent->posY.split.pixel + entity->velY.part16.integer;
         if (parent->ext.player.actionFlags & PLAYER_ACTION_CROUCHING)
         {
             if (entity->velY.whole < -Q16(8))
@@ -1766,15 +1766,15 @@ void SkillDeathUse(struct EwramData_EntityData *entity)
         entity->state++;
     case OBJ_STATE_ACTIVE:
         entity->flipX = parent->flipX;
-        entity->posX.part16.integer = parent->posX.part16.integer;
-        entity->posY.part16.integer = parent->posY.part16.integer - 0x20;
+        entity->posX.split.pixel = parent->posX.split.pixel;
+        entity->posY.split.pixel = parent->posY.split.pixel - 0x20;
         if (--entity->timer == 0)
         {
             struct EwramData_EntityData *child = BlueSoul_CreateEntity(parent, SkillDeathSickleUpdate);
             if (child != NULL)
             {
-                child->posX.part16.integer = entity->posX.part16.integer + RandomSigned(0x40);
-                child->posY.part16.integer = entity->posY.part16.integer + RandomSigned(0x40);
+                child->posX.split.pixel = entity->posX.split.pixel + RandomSigned(0x40);
+                child->posY.split.pixel = entity->posY.split.pixel + RandomSigned(0x40);
                 child->scrollWithBg = 1;
             }
             entity->timer = 0x38;
@@ -2038,8 +2038,8 @@ void SkillCreakingSkullUse(struct EwramData_EntityData *entity)
         entity->subState++;
         break;
     }
-    entity->posX.part16.integer = parent->posX.part16.integer;
-    entity->posY.part16.integer = parent->posY.part16.integer - 0x14;
+    entity->posX.split.pixel = parent->posX.split.pixel;
+    entity->posY.split.pixel = parent->posY.split.pixel - 0x14;
 }
 
 void SkillMedusaHeadUse(struct EwramData_EntityData *entity)
@@ -2230,8 +2230,8 @@ void SkillImpUse(struct EwramData_EntityData *entity)
         entity->drawFunc = Sprite_DrawEntity;
         entity->scrollWithBg = 1;
         entity->flipX = parent->flipX;
-        entity->posX.part16.integer = parent->posX.part16.integer;
-        entity->posY.part16.integer = parent->posY.part16.integer - 0x10;
+        entity->posX.split.pixel = parent->posX.split.pixel;
+        entity->posY.split.pixel = parent->posY.split.pixel - 0x10;
         entity->velY.whole = -Q16(0.25);
         Hit_Enable(entity, 6, 0, 0);
         entity->hit.flags |= HIT_NO_DAMAGE;
@@ -2415,8 +2415,8 @@ void SkillAlastorUse(struct EwramData_EntityData *entity)
 
         entity->flipX = parent->flipX;
         m = 0x40;
-        entity->posX.part16.integer = parent->posX.part16.integer;
-        entity->posY.part16.integer = parent->posY.part16.integer - 0x10;
+        entity->posX.split.pixel = parent->posX.split.pixel;
+        entity->posY.split.pixel = parent->posY.split.pixel - 0x10;
         SKILL_ALASTOR_SPIN(entity) = 0x100;
         m &= *ENTITY_RENDER_FLAGS_ADDRESS(entity);
         if (m)
@@ -2660,8 +2660,8 @@ void SkillBigGolemUse(struct EwramData_EntityData *entity)
     entity->flipX = parent->flipX;
     if (entity->flipX)
         dx = 0xC;
-    entity->posX.part16.integer = parent->posX.part16.integer + dx;
-    entity->posY.part16.integer = parent->posY.part16.integer - 4;
+    entity->posX.split.pixel = parent->posX.split.pixel + dx;
+    entity->posY.split.pixel = parent->posY.split.pixel - 4;
 
     Anim_UpdateWithFrameAttackBox(entity);
 }
@@ -2739,8 +2739,8 @@ void Entity_PlaceRelativeTo(struct EwramData_EntityData *entity, struct EwramDat
     entity->flipX = anchor->flipX;
     if (entity->flipX)
         dx = -dx;
-    entity->posX.part16.integer = (s32)dx + (s16)anchor->posX.part16.integer;
-    entity->posY.part16.integer = (s32)dy + anchor->posY.part16.integer;
+    entity->posX.split.pixel = (s32)dx + (s16)anchor->posX.split.pixel;
+    entity->posY.split.pixel = (s32)dy + anchor->posY.split.pixel;
 }
 
 /**

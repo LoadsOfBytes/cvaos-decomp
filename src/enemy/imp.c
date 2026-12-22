@@ -596,7 +596,7 @@ void Imp_UpdateDeath(struct EwramData_EntityData *entity)
         Imp_SpawnDeathPiece(entity);
     case STEP_RUN:
         entity->posY.whole += entity->velY.whole;
-        if (entity->posY.part16.integer > 170)
+        if (entity->posY.split.pixel > 170)
             entity->deleteRequested = 1;
         break;
     }
@@ -705,7 +705,7 @@ void ImpDeathPiece_Update(struct EwramData_EntityData *entity)
         break;
     case IMP_PIECE_STATE_FALL:
         entity->posY.whole += entity->velY.whole;
-        if (entity->timer++ > 50 || entity->posY.part16.integer > 170)
+        if (entity->timer++ > 50 || entity->posY.split.pixel > 170)
             entity->state = IMP_PIECE_STATE_DELETE;
         break;
     case IMP_PIECE_STATE_DELETE:
@@ -1148,7 +1148,7 @@ void TinyDevil_UpdateDeath(struct EwramData_EntityData *entity)
         entity->velY.whole = Q16(0.5);
     case STEP_RUN:
         entity->posY.whole += entity->velY.whole;
-        if (entity->posY.part16.integer > 170)
+        if (entity->posY.split.pixel > 170)
             entity->deleteRequested = 1;
         break;
     }
@@ -1311,8 +1311,8 @@ void TinyDevilProjectile_OnContact(struct EwramData_EntityData *entity)
  */
 s32 Entity_IsNearScreenEdge(struct EwramData_EntityData *entity, s32 margin)
 {
-    if ((s16)entity->posX.part16.integer >= margin && (s16)entity->posX.part16.integer <= 240 - margin
-        && (s16)entity->posY.part16.integer >= margin && (s16)entity->posY.part16.integer <= 160 - margin)
+    if ((s16)entity->posX.split.pixel >= margin && (s16)entity->posX.split.pixel <= 240 - margin
+        && (s16)entity->posY.split.pixel >= margin && (s16)entity->posY.split.pixel <= 160 - margin)
         return 0;
     return 1;
 }

@@ -1319,8 +1319,8 @@ s32 GameModeTitleScreenUpdate(void)
     {
         gDisplayRegisters.bldCnt = BLDCNT_OBJ_SECOND_TARGET_PIXEL | BLDCNT_BG2_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG1_FIRST_TARGET_PIXEL;
         gIwramData.dispCnt |= DCNT_BG1 | DCNT_BG0;
-        logo->posX.part16.integer = 0x78;
-        logo->posY.part16.integer = 0x50;
+        logo->posX.split.pixel = 0x78;
+        logo->posY.split.pixel = 0x50;
         logo->ext.titleLogo.distance = 0;
         logo->ext.titleLogo.zoomStep = 0x40;
         fadedIn = C_16_2_8(0, BLDALPHA_MAX_VALUE);
@@ -1469,7 +1469,7 @@ void TitleScreenParticle_Init(struct EwramData_EntityData *entity)
     entity->accelX.whole = ((RandomNumberGenerator() & 0xFF) * 0x10) + 0x400;
     entity->accelY.whole = ((RandomNumberGenerator() & 0xFF) * 0x10) + 0x400;
 
-    angle = ArcTan2(entity->posX.part16.integer - 0x78, entity->posY.part16.integer - 0x60);
+    angle = ArcTan2(entity->posX.split.pixel - 0x78, entity->posY.split.pixel - 0x60);
     entity->ext.titleParticle.driftX = Cos(angle);
     entity->ext.titleParticle.driftY = Sin(angle);
     entity->posX.whole += entity->ext.titleParticle.driftX << 5;
@@ -1605,7 +1605,7 @@ void TitleScreen_CreateEffects(struct EwramData_EntityData *entity)
     for (i = 0; i < 0x22 && (child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, TitleScreenParticle_Update)) != 0; i++)
     {
         child->posX.whole = (i * 0x3C3C3) + 0x380000 + (RandomSigned(0x10) << 0x10);
-        child->posY.part16.integer = (RandomSigned(0x20) + 0x60);
+        child->posY.split.pixel = (RandomSigned(0x20) + 0x60);
         TitleScreenParticle_Init(child);
     }
 }
@@ -1681,8 +1681,8 @@ void TitleScreen_SpawnFlash(s32 skipBlend, s32 scale, u16 spin)
     child->ext.titleFlash.size = scale;
     child->ext.titleFlash.spin = spin;
     child->objMode = 1;
-    child->posX.part16.integer = 0x4E;
-    child->posY.part16.integer = 0x26;
+    child->posX.split.pixel = 0x4E;
+    child->posY.split.pixel = 0x26;
 }
 
 /**
@@ -1896,8 +1896,8 @@ void TitleScreenMenu_Draw(struct EwramData_EntityData *entity)
     oldX = entity->posX.whole;
     oldY = entity->posY.whole;
 
-    entity->posX.part16.integer = 0x78;
-    entity->posY.part16.integer = 0x8C - (4 * entity->ext.titleMenu.count);
+    entity->posX.split.pixel = 0x78;
+    entity->posY.split.pixel = 0x8C - (4 * entity->ext.titleMenu.count);
 
     end = entity->ext.titleMenu.first + entity->ext.titleMenu.count;
 
@@ -1914,7 +1914,7 @@ void TitleScreenMenu_Draw(struct EwramData_EntityData *entity)
         }
         entity->posX.whole = (oldX + entity->ext.titleMenu.slideOffset) - (2 * entity->ext.titleMenu.slideOffset * (i & 1));
         Sprite_Draw(entity);
-        entity->posY.part16.integer += 9;
+        entity->posY.split.pixel += 9;
     }
     entity->posX.whole = oldX;
     entity->posY.whole = oldY;
@@ -2027,8 +2027,8 @@ void TitleScreenMenu_Create(void)
     menu->drawFunc = TitleScreenMenu_Draw;
     menu->scrollWithBg = 1;
     menu->spriteLayer = 0x11;
-    menu->posX.part16.integer = 0x78;
-    menu->posY.part16.integer = 0x50;
+    menu->posX.split.pixel = 0x78;
+    menu->posY.split.pixel = 0x50;
 }
 
 /**
@@ -2061,8 +2061,8 @@ void TitleScreenFrame_Draw(struct EwramData_EntityData *entity)
     }
     entity->posX.whole = baseX;
     entity->posY.whole = baseY;
-    entity->posX.part16.integer = SCREEN_SIZE_X / 2;
-    entity->posY.part16.integer = SCREEN_SIZE_Y;
+    entity->posX.split.pixel = SCREEN_SIZE_X / 2;
+    entity->posY.split.pixel = SCREEN_SIZE_Y;
     entity->animFrame = 0xB;
     entity->palette = 0xB;
     Sprite_Draw(entity);
@@ -2092,8 +2092,8 @@ void TitleScreenFrame_Create(void)
     frame->drawFunc = TitleScreenFrame_Draw;
     frame->scrollWithBg = 1;
     frame->spriteLayer = 0x12;
-    frame->posX.part16.integer = 0x78;
-    frame->posY.part16.integer = 0x50;
+    frame->posX.split.pixel = 0x78;
+    frame->posY.split.pixel = 0x50;
     frame->stage = 4;
 }
 

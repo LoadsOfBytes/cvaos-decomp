@@ -292,7 +292,7 @@ void Belmont_UpdateSceneBoundary(struct EwramData_EntityData *entity)
     void *sprite = sJuliusSpriteSheet;
     u8 *graphics = sBelmontGfx;
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
-    u16 boundary = 192 - bg->xPos.part16.integer;
+    u16 boundary = 192 - bg->xPos.split.pixel;
     s32 state = entity->subState;
 
     if (state != BELMONT_BOUNDARY_ACTIVE)
@@ -312,7 +312,7 @@ void Belmont_UpdateSceneBoundary(struct EwramData_EntityData *entity)
         entity->spriteLayer = 17;
         entity->subState++;
     }
-    if ((s16)PLAYER->posX.part16.integer < (s16)boundary)
+    if ((s16)PLAYER->posX.split.pixel < (s16)boundary)
     {
         struct EwramData_EntityData *object;
         if (entity->stage == 0)
@@ -323,7 +323,7 @@ void Belmont_UpdateSceneBoundary(struct EwramData_EntityData *entity)
         object = &gEwramData->entityData[entity->ext.belmontScene.objectIndex];
         if (object->updateFunc != NULL)
         {
-            PLAYER->posX.part16.integer = boundary;
+            PLAYER->posX.split.pixel = boundary;
             PLAYER->velX.whole = 0;
             PLAYER->accelX.whole = 0;
             PLAYER->flipX = 1;
@@ -759,8 +759,8 @@ void Belmont_UpdateJumpAttack(struct EwramData_EntityData *entity)
             if ((u8)(entity->timer % 5) == 0)
             {
                 struct EwramData_EntityData *effect = Belmont_CreateMovementEffect(entity);
-                JitterPosition(&effect->posX.part16.integer, RandomNumberGenerator());
-                effect->posY.part16.integer += 2;
+                JitterPosition(&effect->posX.split.pixel, RandomNumberGenerator());
+                effect->posY.split.pixel += 2;
             }
             if (--entity->timer == 255)
             {
@@ -1136,21 +1136,21 @@ void BelmontPowerParticle_Update(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *owner =
         &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
     s8 step = entity->ext.belmontParticle.step;
-    u16 initialYMinus32 = entity->posY.part16.integer - 32;
+    u16 initialYMinus32 = entity->posY.split.pixel - 32;
 
-    if ((s16)owner->posX.part16.integer > (s16)entity->posX.part16.integer)
-        entity->posX.part16.integer += step;
+    if ((s16)owner->posX.split.pixel > (s16)entity->posX.split.pixel)
+        entity->posX.split.pixel += step;
     else
-        entity->posX.part16.integer -= step;
-    if ((s16)owner->posY.part16.integer - 32 > (s16)entity->posY.part16.integer)
-        entity->posY.part16.integer += step;
+        entity->posX.split.pixel -= step;
+    if ((s16)owner->posY.split.pixel - 32 > (s16)entity->posY.split.pixel)
+        entity->posY.split.pixel += step;
     else
-        entity->posY.part16.integer -= step;
+        entity->posY.split.pixel -= step;
     /* The Y window uses this particle's position before movement, minus 32,
      * rather than the owner's Y coordinate. */
-    if ((s16)entity->posX.part16.integer < (s16)owner->posX.part16.integer + 4 && (s16)entity->posX.part16.integer > (s16)owner->posX.part16.integer - 4)
+    if ((s16)entity->posX.split.pixel < (s16)owner->posX.split.pixel + 4 && (s16)entity->posX.split.pixel > (s16)owner->posX.split.pixel - 4)
         EntityDelete(entity);
-    else if ((s16)entity->posY.part16.integer < (s16)initialYMinus32 + 4 && (s16)entity->posY.part16.integer > (s16)initialYMinus32 - 4)
+    else if ((s16)entity->posY.split.pixel < (s16)initialYMinus32 + 4 && (s16)entity->posY.split.pixel > (s16)initialYMinus32 - 4)
         EntityDelete(entity);
     else if (--entity->timer == 255)
         EntityDelete(entity);
@@ -1292,10 +1292,10 @@ void Belmont_UpdatePoweredPhase(struct EwramData_EntityData *entity)
         }
         else
         {
-            s32 x = (s16)entity->posX.part16.integer;
+            s32 x = (s16)entity->posX.split.pixel;
             struct BgLayerState *camera = &gEwramData->bgInfo[1];
-            x += (s16)camera->xPos.part16.integer;
-            if (Collision_GetPushUpWide(x, (s16)entity->posY.part16.integer + (s16)camera->yPos.part16.integer))
+            x += (s16)camera->xPos.split.pixel;
+            if (Collision_GetPushUpWide(x, (s16)entity->posY.split.pixel + (s16)camera->yPos.split.pixel))
             {
                 Sound_StopTracked(251);
                 if (entity->animScriptIndex != 0)
@@ -1975,16 +1975,16 @@ struct EwramData_EntityData *Belmont_CreateSubweapon(struct EwramData_EntityData
         s32 offset = -16;
         if (weapon->flipX)
             offset = 16;
-        weapon->posX.part16.integer += offset;
-        weapon->posY.part16.integer -= 26;
+        weapon->posX.split.pixel += offset;
+        weapon->posY.split.pixel -= 26;
     }
     else if (kind == 1)
     {
         s32 offset = -19;
         if (weapon->flipX)
             offset = 19;
-        weapon->posX.part16.integer += offset;
-        weapon->posY.part16.integer -= 6;
+        weapon->posX.split.pixel += offset;
+        weapon->posY.split.pixel -= 6;
     }
     Entity_EnableBoxes(weapon, Enemy_OnContact, 0);
     weapon->hit.flags |= HIT_NO_DAMAGE;
@@ -2067,7 +2067,7 @@ void BelmontSubweapon1_Update(struct EwramData_EntityData *entity)
         }
         entity->affineIndex = affine;
         entity->affine = 1;
-        entity->posY.part16.integer -= 16;
+        entity->posY.split.pixel -= 16;
         entity->velX.whole = Q16(3.25);
         entity->accelX.whole = -0x1000;
         if (!entity->flipX)
@@ -2230,7 +2230,7 @@ void Entity_SpawnFragmentSet(struct EwramData_EntityData *entity)
         fragment->posX.whole = entity->posX.whole;
         fragment->posY.whole = entity->posY.whole;
         x = spec->x;
-        fragment->posY.part16.integer += spec->y;
+        fragment->posY.split.pixel += spec->y;
         fragment->animFrame = spec->frame;
         fragment->velX.whole = spec->vx << 12;
         fragment->velY.whole = -(spec->vy << 12);
@@ -2240,7 +2240,7 @@ void Entity_SpawnFragmentSet(struct EwramData_EntityData *entity)
             fragment->velX.whole = -fragment->velX.whole;
             x = -x;
         }
-        fragment->posX.part16.integer += x;
+        fragment->posX.split.pixel += x;
     }
 }
 /**
@@ -2250,7 +2250,7 @@ void Entity_SpawnFragmentSet(struct EwramData_EntityData *entity)
 void FragmentSet_Update(struct EwramData_EntityData *entity)
 {
     struct EwramData_EntityData *owner = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
-    if (!Entity_IsInActiveArea(entity) || --entity->timer == 0xFF || (s16)entity->posY.part16.integer > 170)
+    if (!Entity_IsInActiveArea(entity) || --entity->timer == 0xFF || (s16)entity->posY.split.pixel > 170)
     {
         owner->ext.fragmentSet.count--;
         entity->deleteRequested = 1;
@@ -2332,7 +2332,7 @@ s32 BelmontWeaponSolid_GetCarryVelocity(struct EwramData_EntityData *entity)
         if (speed < 0x19000)
             speed = 0x19000;
     }
-    if ((s16)gEwramData->playerState.player->posX.part16.integer > (s16)entity->posX.part16.integer)
+    if ((s16)gEwramData->playerState.player->posX.split.pixel > (s16)entity->posX.split.pixel)
         speed = -speed;
     return speed;
 }

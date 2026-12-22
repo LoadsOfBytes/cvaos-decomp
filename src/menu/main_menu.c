@@ -174,8 +174,8 @@ static inline void SaveMenu_PlaceNameSprites(struct EwramData_EntityData *entity
 {
     s32 i;
 
-    entity->posX.part16.integer = x;
-    entity->posY.part16.integer = y;
+    entity->posX.split.pixel = x;
+    entity->posY.split.pixel = y;
 
     for (i = 0; i < 8; i++)
     {
@@ -185,7 +185,7 @@ static inline void SaveMenu_PlaceNameSprites(struct EwramData_EntityData *entity
             Sprite_Draw(entity);
         }
         name += 1;
-        entity->posX.part16.integer += 0xC;
+        entity->posX.split.pixel += 0xC;
     }
 }
 
@@ -249,25 +249,25 @@ void MainMenu_DrawSlotList(struct EwramData_EntityData *entity)
         if (entity->ext.mainMenu.confirmOpen != 0)
         {
             cursorOffset = SaveMenuCursorOffset(gEwramData->frameCounter);
-            entity->posX.part16.integer = (entity->ext.mainMenu.confirmCursor * 0x60) + 0x24 + cursorOffset;
-            entity->posY.part16.integer = 0x8C;
+            entity->posX.split.pixel = (entity->ext.mainMenu.confirmCursor * 0x60) + 0x24 + cursorOffset;
+            entity->posY.split.pixel = 0x8C;
             Sprite_Draw(entity);
             if (gEwramData->frameCounter & 2)
             {
                 if (entity->ext.mainMenu.cursor < 6)
                 {
-                    entity->posX.part16.integer = ((entity->ext.mainMenu.cursor * 0x10) + 0x10);
-                    entity->posY.part16.integer = 0x48;
+                    entity->posX.split.pixel = ((entity->ext.mainMenu.cursor * 0x10) + 0x10);
+                    entity->posY.split.pixel = 0x48;
                     if (entity->ext.mainMenu.cursor & 1)
                     {
-                        entity->posX.part16.integer -= 0x10;
-                        entity->posY.part16.integer += 0x18;
+                        entity->posX.split.pixel -= 0x10;
+                        entity->posY.split.pixel += 0x18;
                     }
                 }
                 else
                 {
-                    entity->posX.part16.integer = (entity->ext.mainMenu.cursor * 0x10) - 0x50;
-                    entity->posY.part16.integer = 0x30;
+                    entity->posX.split.pixel = (entity->ext.mainMenu.cursor * 0x10) - 0x50;
+                    entity->posY.split.pixel = 0x30;
                 }
                 Sprite_Draw(entity);
             }
@@ -277,19 +277,19 @@ void MainMenu_DrawSlotList(struct EwramData_EntityData *entity)
             if (entity->ext.mainMenu.cursor < 6)
             {
                 cursorOffset = SaveMenuCursorOffset(gEwramData->frameCounter);
-                entity->posX.part16.integer = (entity->ext.mainMenu.cursor * 0x10) + 0x10 + cursorOffset;
-                entity->posY.part16.integer = 0x48;
+                entity->posX.split.pixel = (entity->ext.mainMenu.cursor * 0x10) + 0x10 + cursorOffset;
+                entity->posY.split.pixel = 0x48;
                 if (entity->ext.mainMenu.cursor & 1)
                 {
-                    entity->posX.part16.integer -= 0x10;
-                    entity->posY.part16.integer += 0x18;
+                    entity->posX.split.pixel -= 0x10;
+                    entity->posY.split.pixel += 0x18;
                 }
             }
             else
             {
                 cursorOffset = SaveMenuCursorOffset(gEwramData->frameCounter);
-                entity->posX.part16.integer = (entity->ext.mainMenu.cursor * 0x10) - 0x50 + cursorOffset;
-                entity->posY.part16.integer = 0x30;
+                entity->posX.split.pixel = (entity->ext.mainMenu.cursor * 0x10) - 0x50 + cursorOffset;
+                entity->posY.split.pixel = 0x30;
             }
             Sprite_Draw(entity);
         }
@@ -297,14 +297,14 @@ void MainMenu_DrawSlotList(struct EwramData_EntityData *entity)
     else
     {
         cursorOffset = SaveMenuCursorOffset(gEwramData->frameCounter);
-        entity->posX.part16.integer = ((entity->ext.mainMenu.cursor * 0x40) + 0x46) + cursorOffset;
-        entity->posY.part16.integer = 0x90;
+        entity->posX.split.pixel = ((entity->ext.mainMenu.cursor * 0x40) + 0x46) + cursorOffset;
+        entity->posY.split.pixel = 0x90;
         Sprite_Draw(entity);
 
         if (gEwramData->frameCounter & 2)
         {
-            entity->posX.part16.integer = (u16)((entity->ext.mainMenu.copySource * 0x10) + 0x10);
-            entity->posY.part16.integer = 0x48;
+            entity->posX.split.pixel = (u16)((entity->ext.mainMenu.copySource * 0x10) + 0x10);
+            entity->posY.split.pixel = 0x48;
             Sprite_Draw(entity);
         }
     }
@@ -333,13 +333,13 @@ void MainMenu_DrawSlotList(struct EwramData_EntityData *entity)
                     {
                         entity->animFrame = slot;
                     }
-                    entity->posX.part16.integer = (slot << 5) + 0x10;
-                    entity->posY.part16.integer = 0x40;
+                    entity->posX.split.pixel = (slot << 5) + 0x10;
+                    entity->posY.split.pixel = 0x40;
                     Sprite_Draw(entity);
                     if (menuData->playTime == 0)
                     {
-                        entity->posX.part16.integer = 0x90;
-                        entity->posY.part16.integer = 0x38;
+                        entity->posX.split.pixel = 0x90;
+                        entity->posY.split.pixel = 0x38;
                         if (entity->subState == MAIN_MENU_CHOICE_DATA_DELETE)
                         {
                             entity->animFrame = 9;
@@ -352,20 +352,20 @@ void MainMenu_DrawSlotList(struct EwramData_EntityData *entity)
                     }
                     else if (entity->ext.mainMenu.cursor > 5)
                     {
-                        entity->posX.part16.integer = 0x90;
-                        entity->posY.part16.integer = 0x38;
+                        entity->posX.split.pixel = 0x90;
+                        entity->posY.split.pixel = 0x38;
                         entity->animFrame = 0xA;
                         Sprite_Draw(entity);
                     }
                     if ((entity->subState != MAIN_MENU_CHOICE_DATA_DELETE) && (gEwramData->saveHeaders[1].clearAndDifficulty & 0xF))
                     {
                         entity->animFrame = 8;
-                        entity->posX.part16.integer = (slot << 5) + 0x10;
-                        entity->posY.part16.integer = 0x28;
+                        entity->posX.split.pixel = (slot << 5) + 0x10;
+                        entity->posY.split.pixel = 0x28;
                         Sprite_Draw(entity);
                         entity->animFrame = 6;
-                        entity->posX.part16.integer = (slot << 5) + 0x18;
-                        entity->posY.part16.integer = 0x38;
+                        entity->posX.split.pixel = (slot << 5) + 0x18;
+                        entity->posY.split.pixel = 0x38;
                         Sprite_Draw(entity);
                     }
                     if (entity->stage == 0)
@@ -379,8 +379,8 @@ void MainMenu_DrawSlotList(struct EwramData_EntityData *entity)
                     if ((menuData->clearAndDifficulty & 0xF) && (menuData->playTime != 0) && !(selectedSlot & 1) && (selectedSlot < 6))
                     {
                         entity->animFrame = 0xB;
-                        entity->posX.part16.integer = 0x80;
-                        entity->posY.part16.integer = 0x60;
+                        entity->posX.split.pixel = 0x80;
+                        entity->posY.split.pixel = 0x60;
                         Sprite_Draw(entity);
                     }
                 }
@@ -390,12 +390,12 @@ void MainMenu_DrawSlotList(struct EwramData_EntityData *entity)
                     if (gEwramData->saveHeaders[1].playTime != 0)
                     {
                         entity->animFrame = 6;
-                        entity->posX.part16.integer = (slot << 5) + 0x18;
-                        entity->posY.part16.integer = 0x50;
+                        entity->posX.split.pixel = (slot << 5) + 0x18;
+                        entity->posY.split.pixel = 0x50;
                         Sprite_Draw(entity);
                         entity->animFrame = 7;
-                        entity->posX.part16.integer = (slot << 5) + 0x10;
-                        entity->posY.part16.integer = 0x58;
+                        entity->posX.split.pixel = (slot << 5) + 0x10;
+                        entity->posY.split.pixel = 0x58;
                         Sprite_Draw(entity);
                     }
                 }
@@ -431,8 +431,8 @@ void MainMenu_DrawCopySlotList(struct EwramData_EntityData *entity)
         {
             bob = (phase & 7) - 3;
         }
-        entity->posX.part16.integer = (entity->ext.mainMenu.cursor * 0x10) + 0x88 + bob;
-        entity->posY.part16.integer = 0x10;
+        entity->posX.split.pixel = (entity->ext.mainMenu.cursor * 0x10) + 0x88 + bob;
+        entity->posY.split.pixel = 0x10;
         Sprite_Draw(entity);
     }
     else
@@ -446,13 +446,13 @@ void MainMenu_DrawCopySlotList(struct EwramData_EntityData *entity)
         {
             bob = (phase & 7) - 3;
         }
-        entity->posX.part16.integer = (entity->ext.mainMenu.cursor << 6) + 0x46 + bob;
-        entity->posY.part16.integer = 0x90;
+        entity->posX.split.pixel = (entity->ext.mainMenu.cursor << 6) + 0x46 + bob;
+        entity->posY.split.pixel = 0x90;
         Sprite_Draw(entity);
         if (gEwramData->frameCounter & 2)
         {
-            entity->posX.part16.integer = (entity->ext.mainMenu.copyDest * 0x10) + 0x88;
-            entity->posY.part16.integer = 0x10;
+            entity->posX.split.pixel = (entity->ext.mainMenu.copyDest * 0x10) + 0x88;
+            entity->posY.split.pixel = 0x10;
             Sprite_Draw(entity);
         }
     }
@@ -462,8 +462,8 @@ void MainMenu_DrawCopySlotList(struct EwramData_EntityData *entity)
     {
         SaveMenu_AttachLanguageSprite(entity, 1);
         entity->animFrame = 0xB;
-        entity->posX.part16.integer = 0x8;
-        entity->posY.part16.integer = 0x60;
+        entity->posX.split.pixel = 0x8;
+        entity->posY.split.pixel = 0x60;
         Sprite_Draw(entity);
     }
 
@@ -480,8 +480,8 @@ void MainMenu_DrawCopySlotList(struct EwramData_EntityData *entity)
         {
             entity->animFrame = i;
         }
-        entity->posX.part16.integer = i * 0x20 + 0x88;
-        entity->posY.part16.integer = 8;
+        entity->posX.split.pixel = i * 0x20 + 0x88;
+        entity->posY.split.pixel = 8;
         Sprite_Draw(entity);
         *header = savedHeader;
     }
@@ -498,8 +498,8 @@ void MainMenu_DrawCopySlotList(struct EwramData_EntityData *entity)
             {
                 SaveMenu_AttachLanguageSprite(entity, 1);
                 entity->animFrame = 0xB;
-                entity->posX.part16.integer = 0x88;
-                entity->posY.part16.integer = 0x60;
+                entity->posX.split.pixel = 0x88;
+                entity->posY.split.pixel = 0x60;
                 Sprite_Draw(entity);
             }
         }
@@ -509,8 +509,8 @@ void MainMenu_DrawCopySlotList(struct EwramData_EntityData *entity)
         if (entity->stage != 0)
         {
             SaveMenu_AttachLanguageSprite(entity, 1);
-            entity->posX.part16.integer = 0x98;
-            entity->posY.part16.integer = 0x38;
+            entity->posX.split.pixel = 0x98;
+            entity->posY.split.pixel = 0x38;
             entity->animFrame = 9;
             Sprite_Draw(entity);
         }
@@ -534,35 +534,35 @@ void MainMenu_DrawNameEntry(struct EwramData_EntityData *entity)
     entity->animFrame = entity->ext.mainMenu.baseFrame;
     Anim_Update(entity);
 
-    entity->posX.part16.integer = 0x37;
-    entity->posY.part16.integer = 0x18;
+    entity->posX.split.pixel = 0x37;
+    entity->posY.split.pixel = 0x18;
     Sprite_Draw(entity);
 
-    entity->posX.part16.integer += 0x82;
+    entity->posX.split.pixel += 0x82;
     Sprite_Draw(entity);
     SaveMenu_AttachLanguageSprite(entity, 2);
 
     if (gEwramData->frameCounter & 0x10)
     {
-        entity->posX.part16.integer = (entity->ext.mainMenu.nameCursor * 0xC) + 0x48;
-        entity->posY.part16.integer = 0x10;
+        entity->posX.split.pixel = (entity->ext.mainMenu.nameCursor * 0xC) + 0x48;
+        entity->posY.split.pixel = 0x10;
         entity->animFrame = 0x23;
         Sprite_Draw(entity);
     }
 
     SaveMenu_AttachLanguageSprite(entity, 2);
-    entity->posX.part16.integer = (Mod(entity->ext.mainMenu.cursor, 9) * 0x18) + 0x18;
-    entity->posY.part16.integer = (Div(entity->ext.mainMenu.cursor, 9) * 0x18) + 0x40;
+    entity->posX.split.pixel = (Mod(entity->ext.mainMenu.cursor, 9) * 0x18) + 0x18;
+    entity->posY.split.pixel = (Div(entity->ext.mainMenu.cursor, 9) * 0x18) + 0x40;
     entity->animFrame = 1;
 
     Sprite_Draw(entity);
     SaveMenu_PlaceNameSprites(entity, 0x48, 0x10, header->name);
     for (i = 0; i < 4; i++)
     {
-        entity->posY.part16.integer = (i * 0x18) + 0x38;
+        entity->posY.split.pixel = (i * 0x18) + 0x38;
         for (j = 0; j < 9; j++)
         {
-            entity->posX.part16.integer = j * 0x18 + 0x12;
+            entity->posX.split.pixel = j * 0x18 + 0x12;
             glyph = (i * 9) + j + 2;
             if (glyph != 0x23)
             {
@@ -598,8 +598,8 @@ void SaveSelect_Draw(struct EwramData_EntityData *entity)
     {
         offset = (phase & 7) - 3;
     }
-    entity->posX.part16.integer = (u16)((entity->ext.mainMenu.cursor * 0x10) + 0x10 + offset);
-    entity->posY.part16.integer = 0x48;
+    entity->posX.split.pixel = (u16)((entity->ext.mainMenu.cursor * 0x10) + 0x10 + offset);
+    entity->posY.split.pixel = 0x48;
     Sprite_Draw(entity);
     SaveMenu_AttachLanguageSprite(entity, 2);
     SaveMenu_PlaceNameSprites(entity, 0x80, 0x20, header->name);
@@ -609,8 +609,8 @@ void SaveSelect_Draw(struct EwramData_EntityData *entity)
         {
             SaveMenu_AttachLanguageSprite(entity, 1);
             entity->animFrame = 0xB;
-            entity->posX.part16.integer = 0x80;
-            entity->posY.part16.integer = 0x60;
+            entity->posX.split.pixel = 0x80;
+            entity->posY.split.pixel = 0x60;
             Sprite_Draw(entity);
         }
     }
@@ -633,14 +633,14 @@ void SaveSelect_Draw(struct EwramData_EntityData *entity)
                     offset = 0;
                 }
                 entity->animFrame = offset + i;
-                entity->posX.part16.integer = (i << 5) + 0x10;
-                entity->posY.part16.integer = 0x40;
+                entity->posX.split.pixel = (i << 5) + 0x10;
+                entity->posY.split.pixel = 0x40;
                 Sprite_Draw(entity);
                 if (header->playTime == 0)
                 {
                     SaveMenu_AttachLanguageSprite(entity, 1);
-                    entity->posX.part16.integer = 0x90;
-                    entity->posY.part16.integer = 0x38;
+                    entity->posX.split.pixel = 0x90;
+                    entity->posY.split.pixel = 0x38;
                     entity->animFrame = 9;
                     Sprite_Draw(entity);
                 }
@@ -653,12 +653,12 @@ void SaveSelect_Draw(struct EwramData_EntityData *entity)
                     if (gEwramData->saveHeaders[1].playTime != 0)
                     {
                         entity->animFrame = 6;
-                        entity->posX.part16.integer = (i << 5) + 0x18;
-                        entity->posY.part16.integer = 0x50;
+                        entity->posX.split.pixel = (i << 5) + 0x18;
+                        entity->posY.split.pixel = 0x50;
                         Sprite_Draw(entity);
                         entity->animFrame = 7;
-                        entity->posX.part16.integer = (i << 5) + 0x10;
-                        entity->posY.part16.integer = 0x58;
+                        entity->posX.split.pixel = (i << 5) + 0x10;
+                        entity->posY.split.pixel = 0x58;
                         Sprite_Draw(entity);
                     }
                 }
@@ -676,10 +676,10 @@ void MainMenu_DrawSelectionMarkers(struct EwramData_EntityData *entity, s16 x, s
     SaveMenu_AttachLanguageSprite(entity, 5);
     entity->animFrame = entity->ext.mainMenu.baseFrame;
     Anim_Update(entity);
-    entity->posX.part16.integer = x - 1;
-    entity->posY.part16.integer = y;
+    entity->posX.split.pixel = x - 1;
+    entity->posY.split.pixel = y;
     Sprite_Draw(entity);
-    entity->posX.part16.integer += 0x62;
+    entity->posX.split.pixel += 0x62;
     Sprite_Draw(entity);
 }
 
@@ -707,8 +707,8 @@ void MainMenu_Draw(struct EwramData_EntityData *entity)
             {
                 SaveMenu_AttachLanguageSprite(entity, 4);
             }
-            entity->posX.part16.integer = i * 0x30 + 0x20;
-            entity->posY.part16.integer = (i << 5) + 0x10;
+            entity->posX.split.pixel = i * 0x30 + 0x20;
+            entity->posY.split.pixel = (i << 5) + 0x10;
             entity->animFrame = i;
             Sprite_Draw(entity);
             if (entity->subState == i)

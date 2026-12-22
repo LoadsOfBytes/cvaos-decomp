@@ -183,10 +183,10 @@ void Effect_UpdateSpriteDebris(struct EwramData_EntityData *entity)
         entity->ext.spriteDebris.probeY = point[1] + 4;
     }
 
-    x = (s16)entity->posX.part16.integer;
+    x = (s16)entity->posX.split.pixel;
     background = &gEwramData->bgInfo[1];
-    if ((s16)Collision_GetGroundOffset(x + (s16)background->xPos.part16.integer + entity->ext.spriteDebris.probeX,
-            entity->posY.part16.integer + (s16)background->yPos.part16.integer + entity->ext.spriteDebris.probeY))
+    if ((s16)Collision_GetGroundOffset(x + (s16)background->xPos.split.pixel + entity->ext.spriteDebris.probeX,
+            entity->posY.split.pixel + (s16)background->yPos.split.pixel + entity->ext.spriteDebris.probeY))
     {
         struct EwramData_EntityData *particle = Effect_SpawnShared(
             entity->posX.whole + (entity->ext.spriteDebris.probeX << 16),
@@ -215,8 +215,8 @@ void Effect_UpdateSpriteDebris(struct EwramData_EntityData *entity)
  */
 void Effect_UpdateDebrisWithTileImpact(struct EwramData_EntityData *entity)
 {
-    u16 x = ScreenToRoomX(&entity->posX.part16.integer);
-    u16 y = ScreenToRoomY(&entity->posY.part16.integer);
+    u16 x = ScreenToRoomX(&entity->posX.split.pixel);
+    u16 y = ScreenToRoomY(&entity->posY.split.pixel);
     DampVelocityX(entity, 40);
     AccelerateAndMove(entity, 0x80000);
     if ((s16)Collision_GetGroundOffset((s16)x, (s16)y))
@@ -531,7 +531,7 @@ s32 Target_GetPixelX(struct EwramData_EntityData *entity)
     {
         target = gEwramData->playerState.linkTargetProxy;
     }
-    return (s16)target->posX.part16.integer;
+    return (s16)target->posX.split.pixel;
 }
 
 /**
@@ -552,7 +552,7 @@ s32 Target_GetPixelY(struct EwramData_EntityData *entity)
     {
         target = gEwramData->playerState.linkTargetProxy;
     }
-    return target->posY.part16.integer;
+    return target->posY.split.pixel;
 }
 
 /**
@@ -621,7 +621,7 @@ s32 Entity_IsTargetRight(struct EwramData_EntityData *entity)
     if (target == NULL)
         return entity->flipX;
 
-    if ((s16)entity->posX.part16.integer - (s16)target->posX.part16.integer >= 0)
+    if ((s16)entity->posX.split.pixel - (s16)target->posX.split.pixel >= 0)
         return 0;
     return 1;
 }
@@ -640,7 +640,7 @@ s32 Entity_IsTargetBelow(struct EwramData_EntityData *entity)
     if (target == NULL)
         return RandomNumberGenerator() & 1;
 
-    if (entity->posY.part16.integer - target->posY.part16.integer >= 0)
+    if (entity->posY.split.pixel - target->posY.split.pixel >= 0)
         return 0;
     return 1;
 }
@@ -738,10 +738,10 @@ s32 EntityIsOutsideScreen(struct EwramData_EntityData *entity, s32 margin)
 
     memcpy(margins, sOffscreenMargins, sizeof(margins));
 
-    pos = (s16)entity->posX.part16.integer;
+    pos = (s16)entity->posX.split.pixel;
     if (pos >= -margins[margin][0] && pos <= margins[margin][0] + 240)
     {
-        pos = entity->posY.part16.integer;
+        pos = entity->posY.split.pixel;
         if (pos >= -margins[margin][1] && pos <= margins[margin][1] + 160)
             return 0;
     }
@@ -759,7 +759,7 @@ s32 Entity_GetHorizontalRoomEdge(struct EwramData_EntityData *entity, s32 margin
     s32 tileX;
     s32 widthTiles;
 
-    tileX = ((s16)entity->posX.part16.integer + (s16)bg->xPos.part16.integer) / 8;
+    tileX = ((s16)entity->posX.split.pixel + (s16)bg->xPos.split.pixel) / 8;
 
     if (metadata->widthCells != 1)
         widthTiles = metadata->widthCells << 5;
@@ -1781,8 +1781,8 @@ u16 Attribute_GetHighestIndex(u16 attributes)
 s32 Target_IsNearEntity(struct EwramData_EntityData *entity, u16 width, u16 height)
 {
     struct EwramData_EntityData *target = gEwramData->playerState.enemyTarget;
-    u16 left = entity->posX.part16.integer - (width >> 1);
-    u16 top = entity->posY.part16.integer - (height >> 1);
+    u16 left = entity->posX.split.pixel - (width >> 1);
+    u16 top = entity->posY.split.pixel - (height >> 1);
 
     if (gEwramData->gameState.linkPlay)
         target = gEwramData->playerState.linkTargetProxy;
@@ -1816,8 +1816,8 @@ void Entity_PlaceRelativeToCopy(struct EwramData_EntityData *entity, struct Ewra
     entity->flipX = anchor->flipX;
     if (entity->flipX)
         dx = -dx;
-    entity->posX.part16.integer = (s32)dx + (s16)anchor->posX.part16.integer;
-    entity->posY.part16.integer = (s32)dy + anchor->posY.part16.integer;
+    entity->posX.split.pixel = (s32)dx + (s16)anchor->posX.split.pixel;
+    entity->posY.split.pixel = (s32)dy + anchor->posY.split.pixel;
 }
 
 /**
@@ -1868,8 +1868,8 @@ static inline s32 Square(s32 v)
 /* Inlined Entity_AngleToPoint (src/soul/red_soul_skills_shared.c). */
 static inline u16 AngleToPoint(struct EwramData_EntityData *entity, s32 x, s32 y)
 {
-    return ArcTan2(INT_TOWARD_ZERO(x) - (s16)entity->posX.part16.integer,
-        INT_TOWARD_ZERO(y) - entity->posY.part16.integer);
+    return ArcTan2(INT_TOWARD_ZERO(x) - (s16)entity->posX.split.pixel,
+        INT_TOWARD_ZERO(y) - entity->posY.split.pixel);
 }
 
 /**
@@ -1899,7 +1899,7 @@ u32 Entity_StepTowardPoint(struct EwramData_EntityData *entity, s32 x, s32 y, u8
  */
 void Entity_HideAboveY(struct EwramData_EntityData *entity, s32 minY)
 {
-    if ((s16)entity->posY.part16.integer < minY)
+    if ((s16)entity->posY.split.pixel < minY)
         entity->hidden = 1;
     else
         entity->hidden = 0;
@@ -1982,8 +1982,8 @@ s32 Collision_FindWaterSurfaceOffset(s32 x__, s32 y__)
     s16 x = x_, y = y_;
     do
     {
-        s32 px = (s16)Add16(x, bg->xPos.part16.integer);
-        s32 py = Add16(y, bg->yPos.part16.integer);
+        s32 px = (s16)Add16(x, bg->xPos.split.pixel);
+        s32 py = Add16(y, bg->yPos.split.pixel);
         s32 n = (s16)offset;
         switch (Tile_ClassifyWide(px, (s16)(n + py)))
         {
@@ -2008,8 +2008,8 @@ void HitEffect_Spawn(u16 x, u16 y, u16 type)
 
     if (effect != NULL)
     {
-        effect->posX.part16.integer = x;
-        effect->posY.part16.integer = y;
+        effect->posX.split.pixel = x;
+        effect->posY.split.pixel = y;
         effect->flipX = RandomNumberGenerator() & 1;
         effect->ext.hitEffect.type = type;
         effect->subState = type;
@@ -2023,8 +2023,8 @@ static inline void SpawnHitEffect(s16 x, s16 y, u16 type)
 
     if (child != NULL)
     {
-        child->posX.part16.integer = x;
-        child->posY.part16.integer = y;
+        child->posX.split.pixel = x;
+        child->posY.split.pixel = y;
         child->flipX = RandomNumberGenerator() & 1;
         child->ext.hitEffect.type = type;
         child->subState = type;

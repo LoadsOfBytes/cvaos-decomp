@@ -72,7 +72,7 @@ static inline s32 Land(struct EwramData_EntityData *entity, s32 floor)
     FLAGS(entity) &= ~(PLAYER_ACTION_ANY_AIR | PLAYER_ACTION_ANIM_FINISHED);
     entity->timer = 0;
     PlaySong(0xBB);
-    entity->posY.part16.fraction = 0;
+    entity->posY.split.subpixel = 0;
     return 1;
 }
 
@@ -712,7 +712,7 @@ void Julius_UpdateVerticalMovement(struct EwramData_EntityData *entity)
             corr = CeilingCorrection(((x << 16) + Q16(PLAYER_PROBE_HALF_WIDTH)) >> 16, ((y << 16) + Q16(PLAYER_HEAD_Y)) >> 16);
         if (corr != 0)
         {
-            entity->posY.part16.integer += corr;
+            entity->posY.split.pixel += corr;
             if (entity->velY.whole <= -0x4F000 && (entity->ext.player.actionFlags & PLAYER_ACTION_HIGH_JUMP))
             {
                 PlaySong(SE_PLAYER_HEAD_BUMP);
@@ -1622,8 +1622,8 @@ void Julius_Update(struct EwramData_EntityData *entity)
     FLAGS(entity) &= ~(PLAYER_ACTION_ATTACK_CONNECTED | PLAYER_ACTION_IN_CURRENT);
     gEwramData->playerState.actionLockFlags &= ~ACTION_LOCK_FRAME_MASK;
     gEwramData->playerStatus.inputOverrides = 0;
-    Camera_ScrollWithPriority(0, ((s16)entity->posX.part16.integer - gEwramData->playerState.cameraAnchorX) << 16,
-        ((s16)entity->posY.part16.integer - gEwramData->playerState.cameraAnchorY) << 16);
+    Camera_ScrollWithPriority(0, ((s16)entity->posX.split.pixel - gEwramData->playerState.cameraAnchorX) << 16,
+        ((s16)entity->posY.split.pixel - gEwramData->playerState.cameraAnchorY) << 16);
     entity->ext.player.frameCounter++;
     if (NEW & gEwramData->playerStatus.guardianButton)
     {

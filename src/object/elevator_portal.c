@@ -285,7 +285,7 @@ void ChaoticRealmVortexUpdate(struct EwramData_EntityData *entity)
         SetPlayerInput(1, entity->posX.whole > px ? 0x10 : 0x20);
     }
         Game_SetMenusEnabled(0);
-        if (Entity_IsInRect(entity, (s16)(Player2()->posX.part16.integer - 8), (s16)(Player2()->posY.part16.integer), 0x10, 2))
+        if (Entity_IsInRect(entity, (s16)(Player2()->posX.split.pixel - 8), (s16)(Player2()->posY.split.pixel), 0x10, 2))
             entity->state = VORTEX_STATE_STOP_SOULS;
         break;
     case VORTEX_STATE_STOP_SOULS:
@@ -449,8 +449,8 @@ void ElevatorCreate(struct EwramData_EntityData *entity)
         }
     }
     bg = &gEwramData->bgInfo[1];
-    entity->posX.part16.integer = 0x78 - bg->xPos.part16.integer;
-    entity->posY.part16.integer = sElevatorFloorY[entity->subState] - bg->yPos.part16.integer;
+    entity->posX.split.pixel = 0x78 - bg->xPos.split.pixel;
+    entity->posY.split.pixel = sElevatorFloorY[entity->subState] - bg->yPos.split.pixel;
     Player_RegisterSolidObject(entity, &sElevatorSolidCallbacks);
     entity->roomActive = 1;
     e = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ElevatorFollower_Update);
@@ -497,8 +497,8 @@ void ElevatorCreate(struct EwramData_EntityData *entity)
             if (e == NULL)
                 break;
             e->scrollWithBg = 1;
-            e->posX.part16.integer = sElevatorXs[i] - (&gEwramData->bgInfo[1])->xPos.part16.integer;
-            e->posY.part16.integer = sElevatorYs[j] - (&gEwramData->bgInfo[1])->yPos.part16.integer;
+            e->posX.split.pixel = sElevatorXs[i] - (&gEwramData->bgInfo[1])->xPos.split.pixel;
+            e->posY.split.pixel = sElevatorYs[j] - (&gEwramData->bgInfo[1])->yPos.split.pixel;
             e->flipX = i;
             e->subState = i + 4;
         }
@@ -535,7 +535,7 @@ void ElevatorUpdate(struct EwramData_EntityData *entity)
             break;
         }
         player = gEwramData->playerState.player;
-        if (!Entity_IsInRect(entity, (s16)(player->posX.part16.integer - 0x20), (s16)(player->posY.part16.integer - 0x20), 0x40, 0x10))
+        if (!Entity_IsInRect(entity, (s16)(player->posX.split.pixel - 0x20), (s16)(player->posY.split.pixel - 0x20), 0x40, 0x10))
         {
             entity->ext.elevator.holdFrames = 0;
             break;
@@ -610,7 +610,7 @@ void ElevatorUpdate(struct EwramData_EntityData *entity)
             struct BgLayerState *bg2;
             s32 fy = tbl[entity->subState];
             bg2 = &gEwramData->bgInfo[1];
-            entity->posY.whole = (fy - (s16)bg2->yPos.part16.integer) << 16;
+            entity->posY.whole = (fy - (s16)bg2->yPos.split.pixel) << 16;
         }
         entity->velY.whole = 0;
         entity->state = ELEVATOR_STATE_ARRIVED;
@@ -643,15 +643,15 @@ s32 Elevator_CeilingCorrection(struct EwramData_EntityData *entity, s16 x, s16 y
 {
     struct BgLayerState *bg;
     s32 sx = x;
-    s32 px = (s16)entity->posX.part16.integer;
+    s32 px = (s16)entity->posX.split.pixel;
     s32 dx;
     s32 dy;
     s32 bottom;
     s32 py;
 
     bg = &gEwramData->bgInfo[1];
-    dx = sx - (px + (s16)bg->xPos.part16.integer) + 0x40;
-    py = (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer + entity->velY.part16.integer;
+    dx = sx - (px + (s16)bg->xPos.split.pixel) + 0x40;
+    py = (s16)entity->posY.split.pixel + (s16)bg->yPos.split.pixel + entity->velY.part16.integer;
     bottom = y + 0x18;
     dy = py - bottom;
     if ((u32)dx > 0x80 || (u32)dy > 0x10)
@@ -667,14 +667,14 @@ s32 Elevator_FloorCorrection(struct EwramData_EntityData *entity, s16 x, s16 y)
 {
     struct BgLayerState *bg;
     s32 sx = x;
-    s32 px = (s16)entity->posX.part16.integer;
+    s32 px = (s16)entity->posX.split.pixel;
     s32 dx;
     s32 dy;
     s32 v;
     s32 sy;
 
     bg = &gEwramData->bgInfo[1];
-    dx = sx - (px + (s16)bg->xPos.part16.integer) + 0x40;
+    dx = sx - (px + (s16)bg->xPos.split.pixel) + 0x40;
     sy = y;
     v = entity->posY.whole + entity->velY.whole + bg->yPos.whole;
     if (v < 0)
@@ -747,10 +747,10 @@ void BreakableCoinContainerDebris_Update(struct EwramData_EntityData *entity)
 
     EntityDampVelocityX(entity, 0x3C);
     EntityAccelerateAndMove(entity, 0x80000);
-    x = (s16)entity->posX.part16.integer;
+    x = (s16)entity->posX.split.pixel;
     bg = &gEwramData->bgInfo[1];
-    if (Collision_GetGroundOffsetWide(x + (s16)bg->xPos.part16.integer,
-            (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer))
+    if (Collision_GetGroundOffsetWide(x + (s16)bg->xPos.split.pixel,
+            (s16)entity->posY.split.pixel + (s16)bg->yPos.split.pixel))
     {
         struct EwramData_EntityData *effect = Effect_SpawnShared(entity->posX.whole, entity->posY.whole - 0x40000, 4, 6);
 
@@ -807,11 +807,11 @@ void BreakableCoinContainer_SpawnDebris(struct EwramData_EntityData *parent)
         entity->flipX = parent->flipX;
         p = offset;
         Sprite_GetPartCenterOffset(parent, i, p);
-        entity->posX.part16.integer = parent->posX.part16.integer + offset[0];
-        entity->posY.part16.integer = parent->posY.part16.integer + p[1];
+        entity->posX.split.pixel = parent->posX.split.pixel + offset[0];
+        entity->posY.split.pixel = parent->posY.split.pixel + p[1];
         Sprite_GetPartOriginOffset(entity, 0, offset);
-        entity->posX.part16.integer += offset[0] / 4;
-        entity->posY.part16.integer -= p[1] / 4;
+        entity->posX.split.pixel += offset[0] / 4;
+        entity->posY.split.pixel -= p[1] / 4;
         entity->velX.whole = parent->velX.whole * ((RandomNumberGenerator() & 0xFFFF) + 0x10000);
         entity->velY.whole = -0x20000 - RandomSigned(0x20000);
         entity->accelY.whole = Q16(0.125);
@@ -851,8 +851,8 @@ void BreakableCoinContainerUpdate(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *e;
     const struct EntityTemplate *info;
     u16 hit = Hit_CheckWithPlayer(&result, entity);
-    s32 x = (s16)entity->posX.part16.integer;
-    s32 y = (s16)entity->posY.part16.integer - 8;
+    s32 x = (s16)entity->posX.split.pixel;
+    s32 y = (s16)entity->posY.split.pixel - 8;
 
     if (!Entity_IsInRect(entity, -32, -32, 304, 224))
     {
@@ -912,9 +912,9 @@ void BreakableCoinContainerUpdate(struct EwramData_EntityData *entity)
             {
                 s32 dy;
 
-                e->posX.part16.integer = entity->posX.part16.integer + RandomSigned(0x20);
+                e->posX.split.pixel = entity->posX.split.pixel + RandomSigned(0x20);
                 dy = RandomSigned(0x10) - 0x18;
-                e->posY.part16.integer = dy + entity->posY.part16.integer;
+                e->posY.split.pixel = dy + entity->posY.split.pixel;
                 e->enemyId = ENEMY_ID_RIPPER;
                 e->hp = info->hp;
                 e->updateFunc = info->updateFunc;

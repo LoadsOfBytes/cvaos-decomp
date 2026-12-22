@@ -105,7 +105,7 @@ enum {
 
 static inline void Entity_AddY(struct EwramData_EntityData *entity, s16 dy)
 {
-    entity->posY.part16.integer += dy;
+    entity->posY.split.pixel += dy;
 }
 /* from player_core.h (not included: see the module notes) */
 extern s32 Player_IsBossTargetLowHp(void);
@@ -261,8 +261,8 @@ void SkillGhostSpiritUpdate(struct EwramData_EntityData *entity)
             {
                 if (gEwramData->playerState.trackedEntities[i] != NULL)
                 {
-                    s32 dx = (s16)gEwramData->playerState.trackedEntities[i]->posX.part16.integer - (s16)entity->posX.part16.integer;
-                    s32 dy = gEwramData->playerState.trackedEntities[i]->posY.part16.integer - entity->posY.part16.integer;
+                    s32 dx = (s16)gEwramData->playerState.trackedEntities[i]->posX.split.pixel - (s16)entity->posX.split.pixel;
+                    s32 dy = gEwramData->playerState.trackedEntities[i]->posY.split.pixel - entity->posY.split.pixel;
                     u32 distance = dx * dx + dy * dy;
                     if (bestDistance > distance)
                     {
@@ -296,8 +296,8 @@ void SkillGhostSpiritUpdate(struct EwramData_EntityData *entity)
         tx = target->posX.whole;
         ty = target->posY.whole;
         angle = SKILL_GHOST_HEADING(entity);
-        dx = FixedDelta(tx, (s16)(dy = entity->posX.part16.integer));
-        dy = FixedDelta(ty, (s16)entity->posY.part16.integer);
+        dx = FixedDelta(tx, (s16)(dy = entity->posX.split.pixel));
+        dy = FixedDelta(ty, (s16)entity->posY.split.pixel);
         diff = ArcTan2(dx, dy) - angle;
         if (diff > 0)
         {
@@ -328,8 +328,8 @@ void SkillGhostSpiritUpdate(struct EwramData_EntityData *entity)
         tx = (RandomNumberGenerator() & 0x1FF) << 16;
         ty = (RandomNumberGenerator() & 0xFF) << 16;
         angle = SKILL_GHOST_HEADING(entity);
-        dx = FixedDelta(tx, (s16)(dy = entity->posX.part16.integer));
-        dy = FixedDelta(ty, (s16)entity->posY.part16.integer);
+        dx = FixedDelta(tx, (s16)(dy = entity->posX.split.pixel));
+        dy = FixedDelta(ty, (s16)entity->posY.split.pixel);
         diff = ArcTan2(dx, dy) - angle;
         if (diff > 0)
         {
@@ -1684,7 +1684,7 @@ void SkillSlimeMoveAndBounce(struct EwramData_EntityData *entity)
         c = r;
         if (r != 0)
         {
-            Pos_AddPush(&entity->posX.part16.integer, c);
+            Pos_AddPush(&entity->posX.split.pixel, c);
             if (wall == 0)
                 wall = 1;
         }
@@ -1695,7 +1695,7 @@ void SkillSlimeMoveAndBounce(struct EwramData_EntityData *entity)
         c = r;
         if (r != 0)
         {
-            Pos_AddPush(&entity->posX.part16.integer, c);
+            Pos_AddPush(&entity->posX.split.pixel, c);
             if (wall == 0)
                 wall = 1;
         }
@@ -1880,8 +1880,8 @@ u8 Hit_GetTimerOverride1(void)
  */
 u16 Entity_AngleToEntity(struct EwramData_EntityData *entity, struct EwramData_EntityData *target)
 {
-    return ArcTan2(target->posX.part16.integer - entity->posX.part16.integer,
-        target->posY.part16.integer - entity->posY.part16.integer);
+    return ArcTan2(target->posX.split.pixel - entity->posX.split.pixel,
+        target->posY.split.pixel - entity->posY.split.pixel);
 }
 
 /**
@@ -1890,8 +1890,8 @@ u16 Entity_AngleToEntity(struct EwramData_EntityData *entity, struct EwramData_E
  */
 u16 Entity_AngleToPoint(struct EwramData_EntityData *entity, s32 x, s32 y)
 {
-    return ArcTan2(Q16_TO_INT(x) - (s16)entity->posX.part16.integer,
-        Q16_TO_INT(y) - entity->posY.part16.integer);
+    return ArcTan2(Q16_TO_INT(x) - (s16)entity->posX.split.pixel,
+        Q16_TO_INT(y) - entity->posY.split.pixel);
 }
 
 /**
@@ -1900,8 +1900,8 @@ u16 Entity_AngleToPoint(struct EwramData_EntityData *entity, s32 x, s32 y)
  */
 s32 Entity_DistanceSquaredToEntity(struct EwramData_EntityData *entity, struct EwramData_EntityData *target)
 {
-    s32 dx = (s16)target->posX.part16.integer - (s16)entity->posX.part16.integer;
-    s32 dy = target->posY.part16.integer - entity->posY.part16.integer;
+    s32 dx = (s16)target->posX.split.pixel - (s16)entity->posX.split.pixel;
+    s32 dy = target->posY.split.pixel - entity->posY.split.pixel;
 
     return dx * dx + dy * dy;
 }
@@ -1912,8 +1912,8 @@ s32 Entity_DistanceSquaredToEntity(struct EwramData_EntityData *entity, struct E
  */
 s32 Entity_DistanceSquaredToPoint(struct EwramData_EntityData *entity, s32 x, s32 y)
 {
-    s32 dx = Q16_TO_INT(x) - (s16)entity->posX.part16.integer;
-    s32 dy = Q16_TO_INT(y) - entity->posY.part16.integer;
+    s32 dx = Q16_TO_INT(x) - (s16)entity->posX.split.pixel;
+    s32 dy = Q16_TO_INT(y) - entity->posY.split.pixel;
 
     return dx * dx + dy * dy;
 }
@@ -1928,8 +1928,8 @@ s32 Entity_DistanceSquaredToPoint(struct EwramData_EntityData *entity, s32 x, s3
  */
 u32 Entity_StepAngleTowardPoint(struct EwramData_EntityData *entity, s32 x, s32 y, s32 angle, s32 turn)
 {
-    s32 dx = (s16)(Q16_TO_INT(x) - (s16)entity->posX.part16.integer);
-    s32 dy = (s16)(Q16_TO_INT(y) - entity->posY.part16.integer);
+    s32 dx = (s16)(Q16_TO_INT(x) - (s16)entity->posX.split.pixel);
+    s32 dy = (s16)(Q16_TO_INT(y) - entity->posY.split.pixel);
     s32 delta = (u16)ArcTan2(dx, dy) - angle;
     if (delta > 0 ? delta <= 0x7FFF : delta < -0x8000)
         angle += turn;
@@ -1955,8 +1955,8 @@ struct EwramData_EntityData *Player_GetSelectedOrNearestTarget(struct EwramData_
             struct EwramData_EntityData *target = gEwramData->playerState.trackedEntities[i];
             if (target != NULL)
             {
-                s32 dx = (s16)target->posX.part16.integer - (s16)entity->posX.part16.integer;
-                s32 dy = target->posY.part16.integer - entity->posY.part16.integer;
+                s32 dx = (s16)target->posX.split.pixel - (s16)entity->posX.split.pixel;
+                s32 dy = target->posY.split.pixel - entity->posY.split.pixel;
                 u32 distance = dx * dx + dy * dy;
                 if (bestDistance > distance)
                 {
@@ -2395,8 +2395,8 @@ void RedSoulHistoryTrail_Draw(struct EwramData_EntityData *entity)
     {
         struct BgLayerState *bg = &gEwramData->bgInfo[1];
 
-        entity->posX.part16.integer = history[0] - bg->xPos.part16.integer;
-        entity->posY.part16.integer = history[1] - bg->yPos.part16.integer;
+        entity->posX.split.pixel = history[0] - bg->xPos.split.pixel;
+        entity->posY.split.pixel = history[1] - bg->yPos.split.pixel;
         entity->animFrame = i + 0x10;
         Sprite_Draw(entity);
         history += 4;
@@ -2415,8 +2415,8 @@ void SkillHarpyTrailDraw(struct EwramData_EntityData *entity)
     {
         struct BgLayerState *bg = &gEwramData->bgInfo[1];
 
-        entity->posX.part16.integer = history[2] - bg->xPos.part16.integer;
-        entity->posY.part16.integer = history[3] - bg->yPos.part16.integer;
+        entity->posX.split.pixel = history[2] - bg->xPos.split.pixel;
+        entity->posY.split.pixel = history[3] - bg->yPos.split.pixel;
         entity->animFrame = i + 3;
         Sprite_Draw(entity);
         history += 2;
@@ -2435,8 +2435,8 @@ void SkillSlimeTrailDraw(struct EwramData_EntityData *entity)
     {
         struct BgLayerState *bg = &gEwramData->bgInfo[1];
 
-        entity->posX.part16.integer = history[2] - bg->xPos.part16.integer;
-        entity->posY.part16.integer = history[3] - bg->yPos.part16.integer;
+        entity->posX.split.pixel = history[2] - bg->xPos.split.pixel;
+        entity->posY.split.pixel = history[3] - bg->yPos.split.pixel;
         entity->animFrame = (i >> 1) + 2;
         Sprite_Draw(entity);
         history += 2;

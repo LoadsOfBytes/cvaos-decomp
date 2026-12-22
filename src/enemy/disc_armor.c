@@ -179,8 +179,8 @@ s32 DiscArmorRing_Aim(struct EwramData_EntityData *disc, struct EwramData_Entity
 
     if (disc != NULL)
     {
-        disc->ext.discArmorRing.angle = ArcTan2(PixelDelta(entity->posX.part16.integer, owner->ext.discArmorHand.x),
-            entity->posY.part16.integer - INT_TOWARD_ZERO(owner->ext.discArmorHand.y));
+        disc->ext.discArmorRing.angle = ArcTan2(PixelDelta(entity->posX.split.pixel, owner->ext.discArmorHand.x),
+            entity->posY.split.pixel - INT_TOWARD_ZERO(owner->ext.discArmorHand.y));
         dx = (entity->posX.whole - owner->ext.discArmorHand.x) >> 16;
         dx *= dx;
         dy = (entity->posY.whole - owner->ext.discArmorHand.y) >> 16;
@@ -209,16 +209,16 @@ static inline s16 PushOutOfFloor(struct EwramData_EntityData *entity, s16 x, s16
 
 static inline void SpawnSpark(struct EwramData_EntityData *entity, u8 type)
 {
-    s32 x = (s16)entity->posX.part16.integer;
-    s32 y = (s16)(entity->posY.part16.integer + 16);
+    s32 x = (s16)entity->posX.split.pixel;
+    s32 y = (s16)(entity->posY.split.pixel + 16);
     s32 flip = entity->flipX;
     struct EwramData_EntityData *spark = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, DiscArmorSpark_Update);
 
     if (spark != NULL)
     {
         spark->ext.discArmorSpark.anim = type;
-        spark->posX.part16.integer = x;
-        spark->posY.part16.integer = y;
+        spark->posX.split.pixel = x;
+        spark->posY.split.pixel = y;
         spark->flipX = flip ^ 1;
     }
 }
@@ -444,13 +444,13 @@ void DiscArmorDisc_Update(struct EwramData_EntityData *entity)
             if ((res & 8) && !(u8)(entity->timer & three))
                 SpawnSpark(entity, 4);
         }
-        if (ABS_DIFF((s16)owner->posX.part16.integer, (s16)entity->posX.part16.integer) <= 0x2F)
+        if (ABS_DIFF((s16)owner->posX.split.pixel, (s16)entity->posX.split.pixel) <= 0x2F)
         {
             owner->ext.discArmor.flags |= DISC_ARMOR_FLAG_DISC_BACK;
             entity->state = DISC_ARMOR_DISC_STATE_RETURN;
             entity->ext.discArmorDisc.orbitAngle = ArcTan2(
-                PixelDelta(entity->posX.part16.integer, owner->ext.discArmorHand.x),
-                entity->posY.part16.integer - INT_TOWARD_ZERO(owner->ext.discArmorHand.y));
+                PixelDelta(entity->posX.split.pixel, owner->ext.discArmorHand.x),
+                entity->posY.split.pixel - INT_TOWARD_ZERO(owner->ext.discArmorHand.y));
             dx = (entity->posX.whole - owner->ext.discArmorHand.x) >> 16;
             dx *= dx;
             dy = (entity->posY.whole - owner->ext.discArmorHand.y) >> 16;
@@ -748,7 +748,7 @@ void EnemyDiscArmorCreate(struct EwramData_EntityData *entity)
     Entity_EnableBoxes(entity, Enemy_OnContact, DiscArmor_OnHit);
     Entity_UpdateBoxes(entity);
     Entity_SnapToGround(entity);
-    entity->posY.part16.integer++;
+    entity->posY.split.pixel++;
     entity->scrollWithBg = 1;
     entity->state = DISC_ARMOR_STATE_WALK;
 }

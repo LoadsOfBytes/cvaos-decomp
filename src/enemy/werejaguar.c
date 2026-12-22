@@ -122,7 +122,7 @@ void EnemyWerejaguarUpdate(struct EwramData_EntityData *entity)
 
 static inline s32 Dist(struct EwramData_EntityData *entity)
 {
-    s32 d = (s16)Target_GetPixelX(entity) - (s16)entity->posX.part16.integer;
+    s32 d = (s16)Target_GetPixelX(entity) - (s16)entity->posX.split.pixel;
     if (d < 0)
         d = -d;
     return d;
@@ -153,7 +153,7 @@ void Werejaguar_UpdateWalk(struct EwramData_EntityData *entity)
         d = Entity_MoveWithCollision(entity, 0x20000, -0x200000, 0x80000, 8);
         if (!(d & 4))
             break;
-        if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x50), (s16)(entity->posY.part16.integer - 0x50), 0xA0, 0xA0) || Enemy_IsDamaged(entity))
+        if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x50), (s16)(entity->posY.split.pixel - 0x50), 0xA0, 0xA0) || Enemy_IsDamaged(entity))
         {
             entity->subState = WEREJAGUAR_WALK_WALK;
             Anim_StartIndexed(entity, 6, 0, 1);
@@ -177,7 +177,7 @@ void Werejaguar_UpdateWalk(struct EwramData_EntityData *entity)
         if (entity->animStep != 3)
             break;
         h = entity->enemyId == ENEMY_ID_WEREJAGUAR ? 0x28 : 0x78;
-        if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x3C), (s16)(entity->posY.part16.integer - h), 0x78, (s16)(h * 2)))
+        if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x3C), (s16)(entity->posY.split.pixel - h), 0x78, (s16)(h * 2)))
         {
             Anim_StartIndexed(entity, 0, 0, 1);
             entity->state = state;
@@ -299,7 +299,7 @@ void Werejaguar_UpdateAttack(struct EwramData_EntityData *entity)
         }
         if (entity->enemyId != ENEMY_ID_WERETIGER)
             break;
-        if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x3C), (s16)(entity->posY.part16.integer - 0x78), 0x78, 0x6E))
+        if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x3C), (s16)(entity->posY.split.pixel - 0x78), 0x78, 0x6E))
         {
             Anim_StartIndexed(entity, 4, 0, 0);
             entity->subState = WEREJAGUAR_ATTACK_DASH_START;
@@ -332,7 +332,7 @@ void Werejaguar_UpdateAttack(struct EwramData_EntityData *entity)
     case WEREJAGUAR_ATTACK_CHECK_RANGE:
         if (entity->timer++ <= 5)
             break;
-        r = Target_IsInRect((s16)(entity->posX.part16.integer - 0x14), (s16)(entity->posY.part16.integer - 0x28), 0x28, 0x50);
+        r = Target_IsInRect((s16)(entity->posX.split.pixel - 0x14), (s16)(entity->posY.split.pixel - 0x28), 0x28, 0x50);
         if (r != 0)
         {
             if (Dist(entity) <= 0xC)
@@ -726,9 +726,9 @@ void Werejaguar_SpawnDeathEffect(s32 x, s32 y, s32 layer, s32 angle)
         effect->ext.werejaguarEffect.angle = angle;
         effect->ext.werejaguarEffect.layer = layer;
         effect->ext.werejaguarEffect.x = Q16_TO_INT(x);
-        effect->ext.werejaguarEffect.cameraX = camera->xPos.part16.integer;
+        effect->ext.werejaguarEffect.cameraX = camera->xPos.split.pixel;
         effect->ext.werejaguarEffect.y = Q16_TO_INT(y);
-        effect->ext.werejaguarEffect.cameraY = camera->yPos.part16.integer;
+        effect->ext.werejaguarEffect.cameraY = camera->yPos.split.pixel;
     }
 }
 
@@ -756,8 +756,8 @@ void WerejaguarDeathEffect_Update(struct EwramData_EntityData *entity)
         x = Cos(entity->ext.werejaguarEffect.angle) * 16;
         y = Sin(entity->ext.werejaguarEffect.angle) * 2;
         entity->ext.werejaguarEffect.y -= 2;
-        entity->posX.whole = (entity->ext.werejaguarEffect.x << 16) + x - (((s16)camera->xPos.part16.integer - entity->ext.werejaguarEffect.cameraX) << 16);
-        entity->posY.whole = (entity->ext.werejaguarEffect.y << 16) + y - (((s16)camera->yPos.part16.integer - entity->ext.werejaguarEffect.cameraY) << 16);
+        entity->posX.whole = (entity->ext.werejaguarEffect.x << 16) + x - (((s16)camera->xPos.split.pixel - entity->ext.werejaguarEffect.cameraX) << 16);
+        entity->posY.whole = (entity->ext.werejaguarEffect.y << 16) + y - (((s16)camera->yPos.split.pixel - entity->ext.werejaguarEffect.cameraY) << 16);
         if (y > 0)
             entity->spriteLayer = entity->ext.werejaguarEffect.layer + 1;
         else

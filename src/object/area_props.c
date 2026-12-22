@@ -446,16 +446,16 @@ void PopUpTrapCreate(struct EwramData_EntityData *entity)
     child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, PopUpTrapSmallUpdate);
     if (child != NULL)
     {
-        child->posX.part16.integer = entity->posX.part16.integer - 0x15;
-        child->posY.part16.integer = entity->posY.part16.integer + 0x44;
+        child->posX.split.pixel = entity->posX.split.pixel - 0x15;
+        child->posY.split.pixel = entity->posY.split.pixel + 0x44;
         PopUpTrapSmallCreate(child);
         ENTITY_OWNER(child) = entity;
     }
     child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, PopUpTrapLargeUpdate);
     if (child != NULL)
     {
-        child->posX.part16.integer = entity->posX.part16.integer + 0x12;
-        child->posY.part16.integer = entity->posY.part16.integer + 0x2C;
+        child->posX.split.pixel = entity->posX.split.pixel + 0x12;
+        child->posY.split.pixel = entity->posY.split.pixel + 0x2C;
         PopUpTrapLargeCreate(child);
         ENTITY_OWNER(child) = entity;
     }
@@ -497,7 +497,7 @@ void PopUpTrap_UpdateState(struct EwramData_EntityData *entity)
 {
     if (entity->subState != 0)
         return;
-    if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x46), (s16)(entity->posY.part16.integer - 0x64), 0x8C, 0xC8))
+    if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x46), (s16)(entity->posY.split.pixel - 0x64), 0x8C, 0xC8))
     {
         entity->hidden = 1;
         entity->ext.popUpTrap.clock27++;
@@ -868,22 +868,22 @@ void DriftingCloudsCreate(struct EwramData_EntityData *entity)
         switch (i)
         {
         case 0:
-            child->posY.part16.integer = 0x1E;
+            child->posY.split.pixel = 0x1E;
             child->velX.whole = Q16(0.25);
             child->animFrame = 0;
             break;
         case 1:
-            child->posY.part16.integer = 0x3E;
+            child->posY.split.pixel = 0x3E;
             child->velX.whole = 0x3000;
             child->animFrame = i;
             break;
         case 2:
-            child->posY.part16.integer = 0x56;
+            child->posY.split.pixel = 0x56;
             child->velX.whole = Q16(0.125);
             child->animFrame = i;
             break;
         case 3:
-            child->posY.part16.integer = 0x66;
+            child->posY.split.pixel = 0x66;
             child->velX.whole = 0x1000;
             child->animFrame = i;
             break;
@@ -909,7 +909,7 @@ void DriftingCloudsLayer_Update(struct EwramData_EntityData *entity)
     {
         EntityMoveX(entity);
         if (EntityIsOutsideScreen(entity, 6))
-            entity->posX.part16.integer = -0x3C;
+            entity->posX.split.pixel = -0x3C;
     }
 }
 
@@ -1145,7 +1145,7 @@ u8 ProximityBurst_LoadGraphics(struct EwramData_EntityData *entity)
 void ProximityBurst_UpdateState(struct EwramData_EntityData *entity)
 {
     if (entity->subState == 0
-        && Target_IsInRect((s16)(entity->posX.part16.integer - 0x20), (s16)(entity->posY.part16.integer - 0x20), 0x40, 0x70))
+        && Target_IsInRect((s16)(entity->posX.split.pixel - 0x20), (s16)(entity->posY.split.pixel - 0x20), 0x40, 0x70))
     {
         entity->subState++;
         ProximityBurst_SpawnPiece(entity, -0x50000, 0);
@@ -1213,8 +1213,8 @@ void JuliusArenaPropCreate(struct EwramData_EntityData *entity)
     entity->spriteLayer = 0x1A;
     entity->scrollWithBg = 0;
     entity->hidden = 1;
-    entity->posX.part16.integer = xs[entity->spawnParam0];
-    entity->posY.part16.integer = ys[entity->spawnParam0];
+    entity->posX.split.pixel = xs[entity->spawnParam0];
+    entity->posY.split.pixel = ys[entity->spawnParam0];
 }
 
 /**
@@ -1272,7 +1272,7 @@ void LeafSpawner_SpawnFallingLeaf(struct EwramData_EntityData *entity)
 
     if (child == NULL)
         return;
-    child->posX.part16.integer = RandomNumberGenerator() % 0xF0;
+    child->posX.split.pixel = RandomNumberGenerator() % 0xF0;
     child->posY.whole = 0;
     child->ext.fallingLeaf.kind = RandomNumberGenerator() % 3;
     child->spriteLayer = entity->spriteLayer;
@@ -1446,8 +1446,8 @@ void JuliusArenaDebrisCreate(struct EwramData_EntityData *entity)
         entity->affine = 1;
         ObjAffine_Set(0, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
     }
-    entity->posX.part16.integer = xs[entity->spawnParam0];
-    entity->posY.part16.integer = ys[entity->spawnParam0];
+    entity->posX.split.pixel = xs[entity->spawnParam0];
+    entity->posY.split.pixel = ys[entity->spawnParam0];
     entity->ext.juliusArenaDebris.delay = values.v[entity->spawnParam0];
 }
 
@@ -2145,8 +2145,8 @@ void PendulumPlatformPart_Update(struct EwramData_EntityData *entity)
     if (gEwramData->playerState.standingPlatform == entity)
     {
         // Low halves of posX / posY, as in the original.
-        Player_SetXFraction((s16)entity->posX.part16.fraction);
-        Player_SetYFraction((s16)entity->posY.part16.fraction);
+        Player_SetXFraction((s16)entity->posX.split.subpixel);
+        Player_SetYFraction((s16)entity->posY.split.subpixel);
     }
 }
 

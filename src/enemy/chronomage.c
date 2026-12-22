@@ -145,12 +145,12 @@ void ChronomageCastEffect_Update(struct EwramData_EntityData *entity)
  */
 void Chronomage_UpdateWait(struct EwramData_EntityData *entity)
 {
-    s32 playerX = (s16)gEwramData->playerState.player->posX.part16.integer;
+    s32 playerX = (s16)gEwramData->playerState.player->posX.split.pixel;
     s16 distance;
-    if (playerX - (s16)entity->posX.part16.integer < 0)
-        distance = (u16)entity->posX.part16.integer - playerX;
+    if (playerX - (s16)entity->posX.split.pixel < 0)
+        distance = (u16)entity->posX.split.pixel - playerX;
     else
-        distance = playerX - entity->posX.part16.integer;
+        distance = playerX - entity->posX.split.pixel;
     if (gEwramData->gameState.timeStopTimer != 0)
     {
         entity->state = CHRONOMAGE_STATE_ESCAPE;
@@ -243,8 +243,8 @@ void Chronomage_UpdateCast(struct EwramData_EntityData *entity)
         effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, ChronomageCastEffect_Update);
         if (effect != NULL)
         {
-            effect->posX.part16.integer = entity->posX.part16.integer;
-            effect->posY.part16.integer = (u16)entity->posY.part16.integer - 0x20;
+            effect->posX.split.pixel = entity->posX.split.pixel;
+            effect->posY.split.pixel = (u16)entity->posY.split.pixel - 0x20;
             effect->scrollWithBg = 1;
         }
         entity->subState = CHRONOMAGE_CAST_WAIT;
@@ -363,7 +363,7 @@ void EnemyChronomageCreate(struct EwramData_EntityData *entity)
         HitBox_SetAttackRaw(entity, HITBOX(-4, -32, 8, 32));
         entity->hit.flags |= HIT_NO_DAMAGE;
         Entity_SnapToGround(entity);
-        entity->posY.part16.integer++;
+        entity->posY.split.pixel++;
         entity->scrollWithBg = 1;
         entity->state = CHRONOMAGE_STATE_WAIT;
     }

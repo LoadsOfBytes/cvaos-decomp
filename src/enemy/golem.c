@@ -419,8 +419,8 @@ static inline void Golem_StartHop(struct EwramData_EntityData *entity)
 /* Is there a solid tile dx pixels from the golem? */
 static inline s32 Golem_IsBlocked(struct EwramData_EntityData *entity, struct BgLayerState *bg, s32 dx)
 {
-    return Tile_Classify(bg->xPos.part16.integer + entity->posX.part16.integer + dx,
-        bg->yPos.part16.integer + entity->posY.part16.integer);
+    return Tile_Classify(bg->xPos.split.pixel + entity->posX.split.pixel + dx,
+        bg->yPos.split.pixel + entity->posY.split.pixel);
 }
 
 /* Wait on the ground, then attack when the player is close or hop on (turning at walls). */
@@ -430,13 +430,13 @@ static inline s32 Golem_IsBlocked(struct EwramData_EntityData *entity, struct Bg
     if ((s8)--entity->timer > 0) \
         break; \
     r = RandomNumberGenerator() & 3; \
-    if (r <= 1 && Abs((s16)Target_GetPixelX(entity) - (s16)entity->posX.part16.integer) <= 0x3B) \
+    if (r <= 1 && Abs((s16)Target_GetPixelX(entity) - (s16)entity->posX.split.pixel) <= 0x3B) \
     { \
         entity->state = GOLEM_STATE_ATTACK; \
         entity->subState = GOLEM_ATTACK_OVERHEAD_START; \
         break; \
     } \
-    if (r == 2 && Abs((s16)Target_GetPixelX(entity) - (s16)entity->posX.part16.integer) <= 0x77) \
+    if (r == 2 && Abs((s16)Target_GetPixelX(entity) - (s16)entity->posX.split.pixel) <= 0x77) \
     { \
         entity->state = GOLEM_STATE_ATTACK; \
         entity->subState = GOLEM_ATTACK_SMASH_START; \
@@ -448,7 +448,7 @@ static inline s32 Golem_IsBlocked(struct EwramData_EntityData *entity, struct Bg
     Golem_FaceTarget(entity); \
     GOLEM_HOP_SPEED(entity) \
     dx = entity->flipX ? 0x20 : -0x20; \
-    if (Abs((s16)Target_GetPixelX(entity) - (s16)entity->posX.part16.integer) <= 0x17 || Golem_IsBlocked(entity, bg, dx)) \
+    if (Abs((s16)Target_GetPixelX(entity) - (s16)entity->posX.split.pixel) <= 0x17 || Golem_IsBlocked(entity, bg, dx)) \
     { \
         dx = entity->flipX ? -0x20 : 0x20; \
         if (!Golem_IsBlocked(entity, bg, dx)) \
@@ -499,7 +499,7 @@ void Golem_UpdateMovement(struct EwramData_EntityData *entity)
         entity->velY.whole = Q16(1);
         entity->accelY.whole = 0x2800;
         Entity_MoveWithCollisionDefault(entity, 0x10000, -0x300000);
-        if (!Target_IsInRect((s16)(entity->posX.part16.integer - 0x50), (s16)(entity->posY.part16.integer - 0x50), 0xA0, 0xA0)
+        if (!Target_IsInRect((s16)(entity->posX.split.pixel - 0x50), (s16)(entity->posY.split.pixel - 0x50), 0xA0, 0xA0)
             && !Enemy_IsDamaged(entity))
             break;
         entity->subState = GOLEM_MOVEMENT_LAND_RIGHT;
@@ -570,7 +570,7 @@ void Golem_UpdateMovement(struct EwramData_EntityData *entity)
         entity->velY.whole = Q16(1);
         entity->accelY.whole = 0x2800;
         Entity_MoveWithCollisionDefault(entity, 0x10000, -0x300000);
-        if (!Target_IsInRect((s16)(entity->posX.part16.integer - 0x50), (s16)(entity->posY.part16.integer - 0x50), 0xA0, 0xA0)
+        if (!Target_IsInRect((s16)(entity->posX.split.pixel - 0x50), (s16)(entity->posY.split.pixel - 0x50), 0xA0, 0xA0)
             && !Enemy_IsDamaged(entity))
             break;
         entity->subState++;
@@ -651,7 +651,7 @@ void Golem_UpdateMovement(struct EwramData_EntityData *entity)
         entity->velY.whole = Q16(1);
         entity->accelY.whole = 0x2800;
         Entity_MoveWithCollisionDefault(entity, 0x10000, -0x300000);
-        if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x50), (s16)(entity->posY.part16.integer - 0x50), 0xA0, 0xA0)
+        if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x50), (s16)(entity->posY.split.pixel - 0x50), 0xA0, 0xA0)
             || Enemy_IsDamaged(entity))
         {
             entity->subState = GOLEM_MOVEMENT_LAND_RIGHT;
@@ -1968,7 +1968,7 @@ void GolemDebris_OnKilled(struct EwramData_EntityData *entity, s32 attacker, u16
     s32 jitterY;
 
     Player_CalculateAttackPower(hit[2]);
-    HitEffect_Spawn((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer, 0);
+    HitEffect_Spawn((s16)entity->posX.split.pixel, (s16)entity->posY.split.pixel, 0);
     jitterX = (RandomNumberGenerator() & 0x1FFFF) - 0x10000;
     jitterY = (RandomNumberGenerator() & 0x1FFFF) - 0x10000;
     Effect_SpawnFallingPiece(entity->posX.whole, entity->posY.whole, entity->velX.whole + jitterX,

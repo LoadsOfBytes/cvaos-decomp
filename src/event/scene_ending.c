@@ -217,8 +217,8 @@ static inline void flashAt(s16 x, s16 y)
             EntityDelete(effect);
         else
         {
-            effect->posX.part16.integer = x;
-            effect->posY.part16.integer = y;
+            effect->posX.split.pixel = x;
+            effect->posY.split.pixel = y;
             effect->spriteLayer = 0;
             Anim_StartIndexed(effect, 1, 0, 0);
             Anim_Update(effect);
@@ -249,7 +249,7 @@ void EventSceneEndingOrbitFragment_Update(struct EwramData_EntityData *entity)
             entity->stage = stage;
             entity->subState = stage;
             entity->hidden = 0;
-            flashAt(entity->posX.part16.integer, entity->posY.part16.integer);
+            flashAt(entity->posX.split.pixel, entity->posY.split.pixel);
         }
         break;
     case EVENT_SCENE_ENDING_ORBIT_STATE_MOVE:
@@ -301,8 +301,8 @@ void EventSceneEnding_SpawnOrbitFragments(struct EwramData_EntityData *owner)
         if (entity)
         {
             entity->updateFunc = EventSceneEndingOrbitFragment_Update;
-            entity->posX.part16.integer = owner->ext.event30.centerX + item->x;
-            entity->posY.part16.integer = owner->ext.event30.centerY + item->y + 32;
+            entity->posX.split.pixel = owner->ext.event30.centerX + item->x;
+            entity->posY.split.pixel = owner->ext.event30.centerY + item->y + 32;
             entity->timer = item->delay;
             entity->animFrame = item->frame;
             entity->ext.event30Fragment.phase = RandomNumberGenerator();
@@ -403,8 +403,8 @@ void EventSceneEnding_SpawnFloatingFragment(struct EwramData_EntityData *owner, 
         entity->updateFunc = EventSceneEndingFloatingFragment_Update;
         ENTITY_PARENT_INDEX(entity) = ENTITY_INDEX(owner);
         entity->ext.event30Effect.scale = 0x12000;
-        entity->posX.part16.integer = x;
-        entity->posY.part16.integer = y;
+        entity->posX.split.pixel = x;
+        entity->posY.split.pixel = y;
         entity->velX.whole = 0;
         entity->velY.whole = Q16(0.25);
         entity->accelX.whole = 0;
@@ -433,8 +433,8 @@ struct EwramData_EntityData *EventSceneEnding_SpawnDriftFragment(s16 x, s16 y, s
     if (effect)
     {
         effect->updateFunc = EventSceneEndingEffect_UpdateBallistic;
-        effect->posX.part16.integer = x;
-        effect->posY.part16.integer = y;
+        effect->posX.split.pixel = x;
+        effect->posY.split.pixel = y;
         effect->velX.whole = Q16(3);
         effect->velY.whole = -Q16(0.5);
         effect->accelX.whole = 0x800;
@@ -492,8 +492,8 @@ static inline void flashAt2(s16 x, s16 y)
             EntityDelete(effect);
         else
         {
-            effect->posX.part16.integer = x;
-            effect->posY.part16.integer = y;
+            effect->posX.split.pixel = x;
+            effect->posY.split.pixel = y;
             effect->spriteLayer = 0;
             Anim_StartIndexed(effect, 0, 0, 0);
             Anim_Update(effect);
@@ -514,8 +514,8 @@ void EventSceneEnding_SpawnSparkBurst(s16 x, s16 y)
         if (effect)
         {
             effect->updateFunc = EventSceneEndingSpark_Update;
-            effect->posX.part16.integer = (u16)((u16)x + 4) - (RandomNumberGenerator() % 8);
-            effect->posY.part16.integer = (u16)y + 4 - (RandomNumberGenerator() % 8);
+            effect->posX.split.pixel = (u16)((u16)x + 4) - (RandomNumberGenerator() % 8);
+            effect->posY.split.pixel = (u16)y + 4 - (RandomNumberGenerator() % 8);
             effect->velY.whole = 0x14000 - (RandomNumberGenerator() & 0x7FFF);
             effect->accelY.whole = (RandomNumberGenerator() & 0x7FF) + 0x800;
             effect->velY.whole /= 8;
@@ -539,8 +539,8 @@ static inline void flashAt3(s16 x, s16 y, s32 animation)
             EntityDelete(effect);
         else
         {
-            effect->posX.part16.integer = x;
-            effect->posY.part16.integer = y;
+            effect->posX.split.pixel = x;
+            effect->posY.split.pixel = y;
             effect->spriteLayer = 0;
             Anim_StartIndexed(effect, animation, 0, 0);
             Anim_Update(effect);
@@ -563,8 +563,8 @@ void EventSceneEnding_SpawnSparkBurstSmall(s16 x, s16 y)
         if (effect)
         {
             effect->updateFunc = EventSceneEndingSpark_Update;
-            effect->posX.part16.integer = (u16)((u16)x + 4) - (RandomNumberGenerator() % 8);
-            effect->posY.part16.integer = (u16)y + 4 - (RandomNumberGenerator() % 8);
+            effect->posX.split.pixel = (u16)((u16)x + 4) - (RandomNumberGenerator() % 8);
+            effect->posY.split.pixel = (u16)y + 4 - (RandomNumberGenerator() % 8);
             effect->velY.whole = 0x14000 - (RandomNumberGenerator() & 0x7FFF);
             effect->accelY.whole = (RandomNumberGenerator() & 0x7FF) + 0x800;
             effect->velY.whole /= 8;
@@ -588,8 +588,8 @@ static inline void flashAt4(s16 x, s16 y, s32 animation)
             EntityDelete(effect);
         else
         {
-            effect->posX.part16.integer = x;
-            effect->posY.part16.integer = y;
+            effect->posX.split.pixel = x;
+            effect->posY.split.pixel = y;
             effect->spriteLayer = 0;
             Anim_StartIndexed(effect, animation, 0, 0);
             Anim_Update(effect);
@@ -630,13 +630,13 @@ void EventSceneEndingEmitterA_Update(struct EwramData_EntityData *entity)
         parity &= stage;
         if (parity)
         {
-            EventSceneEnding_SpawnSparkBurst((s16)(positions[entity->stage].x + entity->posX.part16.integer),
-                (s16)(positions[entity->stage].y + entity->posY.part16.integer));
+            EventSceneEnding_SpawnSparkBurst((s16)(positions[entity->stage].x + entity->posX.split.pixel),
+                (s16)(positions[entity->stage].y + entity->posY.split.pixel));
         }
         else
         {
-            flashAt4((s16)(positions[entity->stage].x + entity->posX.part16.integer),
-                (s16)(positions[entity->stage].y + entity->posY.part16.integer), RandomNumberGenerator() % 4);
+            flashAt4((s16)(positions[entity->stage].x + entity->posX.split.pixel),
+                (s16)(positions[entity->stage].y + entity->posY.split.pixel), RandomNumberGenerator() % 4);
         }
         entity->state = ENDING_EMITTER_STATE_NEXT_STEP;
         entity->stage++;
@@ -667,8 +667,8 @@ void EventSceneEndingEmitterB_Update(struct EwramData_EntityData *entity)
     }
     else
     {
-        s32 x = (s16)(steps[entity->stage].x + entity->posX.part16.integer - (RandomNumberGenerator() % 4 - 2));
-        s32 y = (s16)(steps[entity->stage].y + entity->posY.part16.integer - (RandomNumberGenerator() % 4 - 2));
+        s32 x = (s16)(steps[entity->stage].x + entity->posX.split.pixel - (RandomNumberGenerator() % 4 - 2));
+        s32 y = (s16)(steps[entity->stage].y + entity->posY.split.pixel - (RandomNumberGenerator() % 4 - 2));
 
         EventSceneEnding_SpawnSparkBurstSmall(x, y);
         entity->state = ENDING_EMITTER_STATE_NEXT_STEP;
@@ -699,7 +699,7 @@ void EventSceneEndingEmitterC_Update(struct EwramData_EntityData *entity)
     else
     {
         struct EffectStep *step = &sequence.steps[entity->stage];
-        EventSceneEnding_SpawnSparkBurst(step->x + entity->posX.part16.integer, step->y + (u16)entity->posY.part16.integer);
+        EventSceneEnding_SpawnSparkBurst(step->x + entity->posX.split.pixel, step->y + (u16)entity->posY.split.pixel);
         entity->state = ENDING_EMITTER_STATE_NEXT_STEP;
         entity->stage++;
     }
@@ -729,8 +729,8 @@ void EventSceneEndingEmitterD_Update(struct EwramData_EntityData *entity)
     }
     else
     {
-        s32 x = (s16)(steps[entity->stage].x + entity->posX.part16.integer - (RandomNumberGenerator() % 4 - 2));
-        s32 y = (s16)(steps[entity->stage].y + entity->posY.part16.integer - (RandomNumberGenerator() % 4 - 2));
+        s32 x = (s16)(steps[entity->stage].x + entity->posX.split.pixel - (RandomNumberGenerator() % 4 - 2));
+        s32 y = (s16)(steps[entity->stage].y + entity->posY.split.pixel - (RandomNumberGenerator() % 4 - 2));
 
         EventSceneEnding_SpawnSparkBurstSmall(x, y);
         entity->state = ENDING_EMITTER_STATE_NEXT_STEP;
@@ -761,8 +761,8 @@ void EventSceneEndingEmitterE_Update(struct EwramData_EntityData *entity)
     else
     {
         struct EffectStep *step = &sequence.steps[entity->stage];
-        s32 x = (s16)(step->x + entity->posX.part16.integer);
-        s32 y = (s16)(step->y + (u16)entity->posY.part16.integer);
+        s32 x = (s16)(step->x + entity->posX.split.pixel);
+        s32 y = (s16)(step->y + (u16)entity->posY.split.pixel);
         u32 animation = RandomNumberGenerator() & 3;
         struct EwramData_EntityData *effect = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EventSceneEndingFlash_Update);
         if (effect)
@@ -771,8 +771,8 @@ void EventSceneEndingEmitterE_Update(struct EwramData_EntityData *entity)
                 EntityDelete(effect);
             else
             {
-                effect->posX.part16.integer = x;
-                effect->posY.part16.integer = y;
+                effect->posX.split.pixel = x;
+                effect->posY.split.pixel = y;
                 effect->spriteLayer = 0;
                 Anim_StartIndexed(effect, animation, 0, 0);
                 Anim_Update(effect);
@@ -816,8 +816,8 @@ void EventSceneEndingPieceEmitter_Update(struct EwramData_EntityData *entity)
         if (effect)
         {
             effect->updateFunc = EventSceneEndingEffect_UpdateSpinning;
-            effect->posX.part16.integer = (u16)(entity->posX.part16.integer + 8) - (RandomNumberGenerator() % 16);
-            effect->posY.part16.integer = (u16)entity->posY.part16.integer + 8 - (RandomNumberGenerator() % 16);
+            effect->posX.split.pixel = (u16)(entity->posX.split.pixel + 8) - (RandomNumberGenerator() % 16);
+            effect->posY.split.pixel = (u16)entity->posY.split.pixel + 8 - (RandomNumberGenerator() % 16);
             EndingPiece_SetMotion(effect, variant, 0x18000, -0x4000);
             effect->spriteLayer = 3;
             effect->animFrame = frames[entity->stage];
@@ -854,10 +854,10 @@ void EventSceneEndingOrbitRing_Update(struct EwramData_EntityData *entity)
         u32 angle = entity->ext.event30Ring.angle;
         Cos(angle);
         Sin(entity->ext.event30Ring.angle);
-        entity->posX.part16.integer = entity->ext.event30Ring.centerX;
-        entity->posY.part16.integer = entity->ext.event30Ring.centerY;
-        entity->posX.part16.integer += (Cos(entity->ext.event30Ring.angle) * entity->ext.event30Ring.radiusX) >> 13;
-        entity->posY.part16.integer += (Sin(entity->ext.event30Ring.angle) * entity->ext.event30Ring.radiusY) >> 13;
+        entity->posX.split.pixel = entity->ext.event30Ring.centerX;
+        entity->posY.split.pixel = entity->ext.event30Ring.centerY;
+        entity->posX.split.pixel += (Cos(entity->ext.event30Ring.angle) * entity->ext.event30Ring.radiusX) >> 13;
+        entity->posY.split.pixel += (Sin(entity->ext.event30Ring.angle) * entity->ext.event30Ring.radiusY) >> 13;
         entity->velX.whole = Cos(entity->ext.event30Ring.angle) >> 1;
         entity->velY.whole = Sin(entity->ext.event30Ring.angle) >> 1;
         entity->posX.whole += entity->ext.event30Ring.spread * entity->velX.whole;
@@ -940,10 +940,10 @@ void EventSceneEnding_SpawnOrbitRing(struct EwramData_EntityData *owner, s16 x, 
             effect->ext.event30Ring.angle = point->angle - random;
             EVENT30_EFFECT_ANGLE(effect) = 0;
             effect->ext.event30Ring.size = 1;
-            effect->posX.part16.integer = effect->ext.event30Ring.centerX;
-            effect->posY.part16.integer = effect->ext.event30Ring.centerY;
-            effect->posX.part16.integer += (Cos(effect->ext.event30Ring.angle) * *radiusX) >> 13;
-            effect->posY.part16.integer += (Sin(effect->ext.event30Ring.angle) * *radiusY) >> 13;
+            effect->posX.split.pixel = effect->ext.event30Ring.centerX;
+            effect->posY.split.pixel = effect->ext.event30Ring.centerY;
+            effect->posX.split.pixel += (Cos(effect->ext.event30Ring.angle) * *radiusX) >> 13;
+            effect->posY.split.pixel += (Sin(effect->ext.event30Ring.angle) * *radiusY) >> 13;
             effect->ext.event30Ring.spread = 0;
             effect->velX.whole = Cos(effect->ext.event30Ring.angle) >> 8;
             effect->velY.whole = Sin(effect->ext.event30Ring.angle) >> 8;
@@ -982,8 +982,8 @@ void EventSceneEndingPieceEmitterAlt_Update(struct EwramData_EntityData *entity)
         if (effect)
         {
             effect->updateFunc = EventSceneEndingEffect_UpdateSpinningKeepSlot;
-            effect->posX.part16.integer = (u16)(entity->posX.part16.integer + 8) - (RandomNumberGenerator() % 16);
-            effect->posY.part16.integer = (u16)entity->posY.part16.integer + 8 - (RandomNumberGenerator() % 16);
+            effect->posX.split.pixel = (u16)(entity->posX.split.pixel + 8) - (RandomNumberGenerator() % 16);
+            effect->posY.split.pixel = (u16)entity->posY.split.pixel + 8 - (RandomNumberGenerator() % 16);
             EndingPiece_SetMotion(effect, variant, 0x18000, -0x4000);
             effect->spriteLayer = 17;
             effect->animFrame = frames[entity->stage];
@@ -1011,8 +1011,8 @@ struct EwramData_EntityData *EventSceneEnding_SpawnFastDriftFragment(u16 x, u16 
     if (effect)
     {
         effect->updateFunc = EventSceneEndingEffect_UpdateBallistic;
-        effect->posX.part16.integer = x;
-        effect->posY.part16.integer = y;
+        effect->posX.split.pixel = x;
+        effect->posY.split.pixel = y;
         effect->velX.whole = Q16(6);
         effect->velY.whole = 0;
         effect->accelX.whole = 0x800;
@@ -1061,7 +1061,7 @@ void EventSceneEndingCenterEffect_Update(struct EwramData_EntityData *entity)
     {
     case EVENT_SCENE_ENDING_CENTER_STATE_SHAKE:
         if (owner->ext.event30.timer == 263)
-            EventSceneEnding_SpawnSparkBurst(entity->posX.part16.integer, (s16)(entity->posY.part16.integer + 16));
+            EventSceneEnding_SpawnSparkBurst(entity->posX.split.pixel, (s16)(entity->posY.split.pixel + 16));
         if (owner->ext.event30.timer == 255)
         {
             entity->timer = stage;
@@ -1075,8 +1075,8 @@ void EventSceneEndingCenterEffect_Update(struct EwramData_EntityData *entity)
         }
         if (entity->timer < 30)
             entity->timer++;
-        entity->posX.part16.integer = (owner->ext.event30.jitterX - 24) + owner->ext.event30.centerX;
-        entity->posY.part16.integer = (owner->ext.event30.centerY - 72) + owner->ext.event30.jitterY + (u8)(entity->timer / 10);
+        entity->posX.split.pixel = (owner->ext.event30.jitterX - 24) + owner->ext.event30.centerX;
+        entity->posY.split.pixel = (owner->ext.event30.centerY - 72) + owner->ext.event30.jitterY + (u8)(entity->timer / 10);
         break;
     case EVENT_SCENE_ENDING_CENTER_STATE_SWAY:
         if (entity->timer < 20)
@@ -1089,8 +1089,8 @@ void EventSceneEndingCenterEffect_Update(struct EwramData_EntityData *entity)
         }
         dx = owner->ext.event30.jitterX;
         dx -= 24;
-        entity->posX.part16.integer = dx + owner->ext.event30.centerX + offsets[entity->timer];
-        entity->posY.part16.integer = (owner->ext.event30.centerY - 72) + owner->ext.event30.jitterY + (u8)(entity->timer / 10);
+        entity->posX.split.pixel = dx + owner->ext.event30.centerX + offsets[entity->timer];
+        entity->posY.split.pixel = (owner->ext.event30.centerY - 72) + owner->ext.event30.jitterY + (u8)(entity->timer / 10);
         break;
     case EVENT_SCENE_ENDING_CENTER_STATE_DRIFT:
         entity->posX.whole += entity->velX.whole;
@@ -1110,8 +1110,8 @@ void EventSceneEndingCenterEffect_Update(struct EwramData_EntityData *entity)
     case EVENT_SCENE_ENDING_CENTER_STATE_FLY_AWAY:
         if ((entity->timer & 1) == 0 && entity->timer < 40 && entity->timer > 24)
         {
-            s32 x = (s16)((entity->posX.part16.integer + 4) - (RandomNumberGenerator() & 7));
-            s32 y = (s16)((entity->posY.part16.integer + 4) - (RandomNumberGenerator() & 7));
+            s32 x = (s16)((entity->posX.split.pixel + 4) - (RandomNumberGenerator() & 7));
+            s32 y = (s16)((entity->posY.split.pixel + 4) - (RandomNumberGenerator() & 7));
             EventSceneEnding_SpawnDriftFragment(x, y, 0, 0);
         }
         entity->posX.whole += entity->velX.whole;
@@ -1130,7 +1130,7 @@ void EventSceneEndingCenterEffect_Update(struct EwramData_EntityData *entity)
         EVENT30_EFFECT_ANGLE(entity) += entity->ext.event30Effect.spin;
         if (entity->ext.event30Effect.spin > -576)
             entity->ext.event30Effect.spin--;
-        if ((s16)entity->posX.part16.integer > 271)
+        if ((s16)entity->posX.split.pixel > 271)
         {
             ObjAffine_Free(entity->affineIndex);
             entity->deleteRequested = 1;
@@ -1179,8 +1179,8 @@ void EventSceneEnding_CreateCenterEffect(struct EwramData_EntityData *owner)
         effect->updateFunc = callback;
         effect->timer = 32;
         effect->ext.event30Effect.unused_4FC = 0;
-        effect->posX.part16.integer = 130;
-        effect->posY.part16.integer = 28;
+        effect->posX.split.pixel = 130;
+        effect->posY.split.pixel = 28;
         effect->velX.whole = -0x800;
         effect->velY.whole = 0x800;
         effect->accelX.whole = -0x100;
@@ -1192,8 +1192,8 @@ void EventSceneEnding_CreateCenterEffect(struct EwramData_EntityData *owner)
 }
 
 /* Follow the parent, release, accelerate and retire the affine effect. */
-#define ATTACH_X(e, p) ((e)->posX.part16.integer = (p->ext.event30.jitterX - 48) + p->ext.event30.centerX)
-#define ATTACH_Y(e, p) ((e)->posY.part16.integer = (s16)(p->ext.event30.jitterY + 8) + p->ext.event30.centerY)
+#define ATTACH_X(e, p) ((e)->posX.split.pixel = (p->ext.event30.jitterX - 48) + p->ext.event30.centerX)
+#define ATTACH_Y(e, p) ((e)->posY.split.pixel = (s16)(p->ext.event30.jitterY + 8) + p->ext.event30.centerY)
 /* Steps of EventSceneEndingHalo_Update. */
 enum {
     EVENT_SCENE_ENDING_HALO_STATE_FOLLOW = 0,
@@ -1275,7 +1275,7 @@ void EventSceneEndingHalo_Update(struct EwramData_EntityData *entity)
         else
             entity->timer++;
         EVENT30_EFFECT_ANGLE(entity) += entity->ext.event30Effect.spin;
-        if ((s16)entity->posX.part16.integer < -32)
+        if ((s16)entity->posX.split.pixel < -32)
         {
             ObjAffine_Free(entity->affineIndex);
             entity->deleteRequested = 1;
@@ -1314,8 +1314,8 @@ void EventSceneEnding_CreateHalo(struct EwramData_EntityData *owner)
         effect->affine = 1;
         ObjAffine_Set(0x10000, effect->ext.event30Effect.scale, effect->ext.event30Effect.scale, 0, 0, effect->affineIndex);
         effect->ext.event30Fragment.phase = 0;
-        effect->posX.part16.integer = (owner->ext.event30.jitterX - 48) + owner->ext.event30.centerX;
-        effect->posY.part16.integer = (s16)(owner->ext.event30.jitterY + 8) + owner->ext.event30.centerY;
+        effect->posX.split.pixel = (owner->ext.event30.jitterX - 48) + owner->ext.event30.centerX;
+        effect->posY.split.pixel = (s16)(owner->ext.event30.jitterY + 8) + owner->ext.event30.centerY;
         effect->velX.whole = -1000;
         effect->velY.whole = 0x1000;
         effect->accelX.whole = -0x800;
@@ -1360,8 +1360,8 @@ static inline void emitCenter(s16 x, s16 y, u32 index)
     struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, callbacks[index]);
     if (child)
     {
-        child->posX.part16.integer = x;
-        child->posY.part16.integer = y;
+        child->posX.split.pixel = x;
+        child->posY.split.pixel = y;
     }
 }
 #define EMIT_CENTER(index) emitCenter(entity->ext.event30.centerX, entity->ext.event30.centerY, index)
@@ -1420,8 +1420,8 @@ void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity)
             entity->ext.event30.scale = 176;
             entity->ext.event30.scaleY = 176;
             entity->ext.event30.angle = 0;
-            entity->posX.part16.integer = entity->ext.event30.centerX;
-            entity->posY.part16.integer = entity->ext.event30.centerY;
+            entity->posX.split.pixel = entity->ext.event30.centerX;
+            entity->posY.split.pixel = entity->ext.event30.centerY;
             ObjPalette_LoadRange(sEventSceneEndingTransformationPalette, 0, 1, 14);
             entity->basePalette = 14;
             entity->ext.event30.timer = 16;
@@ -1697,8 +1697,8 @@ void EventSceneEnding_UpdateTransformation(struct EwramData_EntityData *entity)
                 struct EwramData_EntityData *child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, EventSceneEndingPieceEmitter_Update);
                 if (child)
                 {
-                    child->posX.part16.integer = 140;
-                    child->posY.part16.integer = 50;
+                    child->posX.split.pixel = 140;
+                    child->posY.split.pixel = 50;
                     child->timer = 4;
                 }
             }

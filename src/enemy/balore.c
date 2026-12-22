@@ -483,9 +483,9 @@ void BaloreEye_Update(struct EwramData_EntityData *entity)
             entity->state = BALORE_EYE_STATE_CLOSED;
         if (owner->ext.balore.flags & BALORE_FLAG_KILLED)
             entity->state = BALORE_EYE_STATE_HIT;
-        o = (s16)owner->posX.part16.integer;
+        o = (s16)owner->posX.split.pixel;
         dx = (s16)(Q16_TO_INT(Target_GetX(owner)) - o - 0x20);
-        o = owner->posY.part16.integer;
+        o = owner->posY.split.pixel;
         angle = ArcTan2Wide(dx, (s16)(Q16_TO_INT(Target_GetY(owner)) - o - 0x10));
         dx = Cos(angle) * 3;
         dy = Sin(angle) * 2 + 0x20000;
@@ -1158,8 +1158,8 @@ void Balore_CreateHand(struct EwramData_EntityData *owner, u16 x, u16 y, u8 flip
         part->ext.baloreHand.homeX = x;
         part->ext.baloreHand.homeY = y;
         bg = &gEwramData->bgInfo[1];
-        part->posX.part16.integer = Sub16(x, bg->xPos.part16.integer);
-        part->posY.part16.integer = Sub16(y, bg->yPos.part16.integer);
+        part->posX.split.pixel = Sub16(x, bg->xPos.split.pixel);
+        part->posY.split.pixel = Sub16(y, bg->yPos.split.pixel);
         part->flipX = flip;
         part->scrollWithBg = 1;
         hand = part;
@@ -1243,8 +1243,8 @@ void BaloreAffineEffect_Update(struct EwramData_EntityData *entity)
         EntityDelete(entity);
         return;
     }
-    entity->posX.part16.integer = owner->posX.part16.integer - 21;
-    entity->posY.part16.integer = owner->posY.part16.integer - 9;
+    entity->posX.split.pixel = owner->posX.split.pixel - 21;
+    entity->posY.split.pixel = owner->posY.split.pixel - 9;
     ObjAffine_Set(entity->ext.baloreEffect.angle, entity->ext.baloreEffect.scale, entity->ext.baloreEffect.scale, entity->flipX, 0, entity->affineIndex);
 }
 
@@ -1401,7 +1401,7 @@ void BaloreEmitter_Update(struct EwramData_EntityData *entity)
             if (piece != NULL)
             {
                 piece->posX.whole = entity->posX.whole + Cos(entity->ext.baloreEmitter.angle) * 0xB0;
-                piece->posY.part16.integer = 0x90;
+                piece->posY.split.pixel = 0x90;
                 piece->velX.whole = ((0x40 - entity->timer) << 9) + 0x8000;
                 if (entity->flipX)
                     piece->velX.whole = -piece->velX.whole;
@@ -1431,8 +1431,8 @@ void BaloreEmitter_Update(struct EwramData_EntityData *entity)
         EntityDelete(entity);
         return;
     }
-    entity->posX.part16.integer = parent->posX.part16.integer - 0x15;
-    entity->posY.part16.integer = parent->posY.part16.integer - 9;
+    entity->posX.split.pixel = parent->posX.split.pixel - 0x15;
+    entity->posY.split.pixel = parent->posY.split.pixel - 9;
     v = entity->ext.baloreEmitter.size;
     if (v > 0x1000000)
         v = 0x1000000;
@@ -1662,8 +1662,8 @@ s32 Balore_UpdateDeath(struct EwramData_EntityData *entity)
     case BALORE_DEATH_EXPLODE:
         if (entity->timer & 1)
         {
-            x = ((s16)entity->posX.part16.integer - 0x10) << 16;
-            y = ((s16)entity->posY.part16.integer - 0x10) << 16;
+            x = ((s16)entity->posX.split.pixel - 0x10) << 16;
+            y = ((s16)entity->posY.split.pixel - 0x10) << 16;
             fx = Effect_SpawnShared(x, y, 0xD, 8);
             if (fx != NULL)
             {
@@ -1683,8 +1683,8 @@ s32 Balore_UpdateDeath(struct EwramData_EntityData *entity)
     case BALORE_DEATH_COLLAPSE:
         if (entity->timer > 0x20)
         {
-            x = ((s16)entity->posX.part16.integer - 0x15) << 16;
-            y = ((s16)entity->posY.part16.integer - 9) << 16;
+            x = ((s16)entity->posX.split.pixel - 0x15) << 16;
+            y = ((s16)entity->posY.split.pixel - 9) << 16;
             fx = Effect_SpawnShared(x, y, 0xF, 7);
             if (fx != NULL)
             {
@@ -1739,8 +1739,8 @@ s32 Balore_UpdateDeath(struct EwramData_EntityData *entity)
             entity->timer--;
             break;
         }
-        SoulPickup_SpawnFromEnemyDefinition((s16)entity->posX.part16.integer - 0x10, (s16)entity->posY.part16.integer, entity->enemyId, 6);
-        BossRecoveryPickup_SpawnWide((s16)entity->posX.part16.integer, 0x20, 6, 0x60, 1);
+        SoulPickup_SpawnFromEnemyDefinition((s16)entity->posX.split.pixel - 0x10, (s16)entity->posY.split.pixel, entity->enemyId, 6);
+        BossRecoveryPickup_SpawnWide((s16)entity->posX.split.pixel, 0x20, 6, 0x60, 1);
         return 1;
     }
     return 0;
@@ -1768,7 +1768,7 @@ void EnemyBaloreCreate(struct EwramData_EntityData *entity)
         return;
     }
     if (!gEwramData->gameState.bestiaryPreview)
-        entity->posY.part16.integer -= 0x10;
+        entity->posY.split.pixel -= 0x10;
     Anim_StartIndexed(entity, 0, 2, 1);
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 0x1E;
@@ -2087,15 +2087,15 @@ void BaloreHandBHitBox_Update(struct EwramData_EntityData *entity)
             if ((entity->timer & 3) == 0)
             {
                 struct EwramData_EntityData *spark;
-                x = (s16)(0xFFF8 + entity->posX.part16.integer + (RandomNumberGenerator() & 7));
-                y = (s16)(entity->posY.part16.integer - 22);
+                x = (s16)(0xFFF8 + entity->posX.split.pixel + (RandomNumberGenerator() & 7));
+                y = (s16)(entity->posY.split.pixel - 22);
                 spark = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BaloreDebris_Update);
                 if (spark != NULL)
                 {
                     spark->ext.balorePart.body = body;
                     spark->subState = 12;
-                    spark->posX.part16.integer = x;
-                    spark->posY.part16.integer = y;
+                    spark->posX.split.pixel = x;
+                    spark->posY.split.pixel = y;
                     spark->spriteLayer = 0x1C;
                     spark->scrollWithBg = 1;
                     spark->spriteLayer = 0x14;
@@ -2105,15 +2105,15 @@ void BaloreHandBHitBox_Update(struct EwramData_EntityData *entity)
         }
         else
         {
-            x = (s16)entity->posX.part16.integer;
-            y = (s16)(entity->posY.part16.integer + 24);
+            x = (s16)entity->posX.split.pixel;
+            y = (s16)(entity->posY.split.pixel + 24);
             child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BaloreDebris_Update);
             if (child != NULL)
             {
                 child->ext.balorePart.body = body;
                 child->subState = 11;
-                child->posX.part16.integer = x;
-                child->posY.part16.integer = y;
+                child->posX.split.pixel = x;
+                child->posY.split.pixel = y;
                 child->spriteLayer = 0x1C;
                 child->scrollWithBg = 1;
             }
@@ -2297,7 +2297,7 @@ void Balore_CreateIntro(struct EwramData_EntityData *entity)
     entity->spriteLayer = 0x14;
     entity->hidden = 1;
     i = 0;
-    x = &entity->posX.part16.integer;
+    x = &entity->posX.split.pixel;
     for (offset = -0x80; i < 32; offset += 8, i++)
     {
         e = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, BaloreIntroPiece_Update);
@@ -2305,8 +2305,8 @@ void Balore_CreateIntro(struct EwramData_EntityData *entity)
             return;
         e->ext.balorePiece.owner = entity;
         e->ext.balorePiece.index = i;
-        e->posX.part16.integer = *x + offset;
-        e->posY.part16.integer = 0x20;
+        e->posX.split.pixel = *x + offset;
+        e->posY.split.pixel = 0x20;
         e->scrollWithBg = 1;
     }
 }
@@ -2506,11 +2506,11 @@ void BaloreHandHitBox_OnHit(struct EwramData_EntityData *entity, s32 attacker)
  */
 u16 Balore_GetAngleToTarget(struct EwramData_EntityData *entity)
 {
-    s16 pos = entity->posX.part16.integer;
+    s16 pos = entity->posX.split.pixel;
     s32 dx = (s16)(Q16_TO_INT(Target_GetX(entity)) - pos - 0x20);
     s32 dy;
 
-    pos = entity->posY.part16.integer;
+    pos = entity->posY.split.pixel;
     dy = (s16)(Q16_TO_INT(Target_GetY(entity)) - pos - 0x10);
     return ArcTan2(dx, dy);
 }

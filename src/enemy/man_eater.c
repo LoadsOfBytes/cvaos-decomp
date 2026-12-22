@@ -252,8 +252,8 @@ void ManEaterChainAnchor_Update(struct EwramData_EntityData *entity)
         entity->posY.whole = target->posY.whole;
         break;
     case MAN_EATER_ANCHOR_STATE_AIM:
-        dx = (s16)(Target_GetPixelX(entity) - entity->posX.part16.integer);
-        dy = (s16)(Target_GetPixelY(entity) - entity->posY.part16.integer);
+        dx = (s16)(Target_GetPixelX(entity) - entity->posX.split.pixel);
+        dy = (s16)(Target_GetPixelY(entity) - entity->posY.split.pixel);
         angle = ArcTan2(dx, dy);
         entity->posX.whole = entity->posX.whole + Cos(angle);
         entity->posY.whole = entity->posY.whole + Sin(angle);
@@ -526,8 +526,8 @@ void ManEaterHead_Update(struct EwramData_EntityData *entity)
             entity->ext.manEater.headFlags |= 1;
             entity->timer = 0x80;
         }
-        dx = (s16)(Target_GetPixelX(entity) - entity->posX.part16.integer);
-        dy = (s16)(Target_GetPixelY(entity) - entity->posY.part16.integer);
+        dx = (s16)(Target_GetPixelX(entity) - entity->posX.split.pixel);
+        dy = (s16)(Target_GetPixelY(entity) - entity->posY.split.pixel);
         angle = ArcTan2(dx, dy);
         Angle_TurnTowards(&entity->ext.manEater.angle, 0x40, angle);
         if (entity->ext.manEater.angle > entity->ext.manEater.homeAngle + ANGLE_45)
@@ -698,7 +698,7 @@ void EnemyManEaterUpdate(struct EwramData_EntityData *entity)
         {
             Player_SetSelectedTarget(NULL);
             BossDefeatEffect_Spawn(entity->posX.whole, entity->posY.whole - 0x200000);
-            BossRecoveryPickup_SpawnWide((s16)entity->posX.part16.integer, 0x20, 0xD, 0x60, 0);
+            BossRecoveryPickup_SpawnWide((s16)entity->posX.split.pixel, 0x20, 0xD, 0x60, 0);
         }
     }
     switch (entity->state)

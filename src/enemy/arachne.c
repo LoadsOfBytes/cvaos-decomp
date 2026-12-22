@@ -209,7 +209,7 @@ void Arachne_UpdateWalk(struct EwramData_EntityData *entity)
     {
     case ARACHNE_WALK_WAIT_FOR_TARGET:
         entity->flipX = Entity_IsTargetRight(entity);
-        if (Target_IsInRect((s16)(entity->posX.part16.integer - 80), (s16)(entity->posY.part16.integer - 80), 160, 160) || Enemy_IsDamaged(entity))
+        if (Target_IsInRect((s16)(entity->posX.split.pixel - 80), (s16)(entity->posY.split.pixel - 80), 160, 160) || Enemy_IsDamaged(entity))
         {
             entity->subState = ARACHNE_WALK_FORWARD;
             entity->ext.arachne.gait = ARACHNE_GAIT_FORWARD;
@@ -217,12 +217,12 @@ void Arachne_UpdateWalk(struct EwramData_EntityData *entity)
             entity->ext.arachne.walkSpeed = state;
             entity->velX.whole = state;
             entity->timer = state;
-            if (Target_IsInRect((s16)(entity->posX.part16.integer - 60), (s16)(entity->posY.part16.integer - 80), 120, 160))
+            if (Target_IsInRect((s16)(entity->posX.split.pixel - 60), (s16)(entity->posY.split.pixel - 80), 120, 160))
             {
                 entity->ext.arachne.gait = ARACHNE_GAIT_BACKWARD;
                 entity->subState = ARACHNE_WALK_BACKWARD;
             }
-            else if (Target_IsInRect((s16)(entity->posX.part16.integer - 100), (s16)(entity->posY.part16.integer - 80), 200, 160))
+            else if (Target_IsInRect((s16)(entity->posX.split.pixel - 100), (s16)(entity->posY.split.pixel - 80), 200, 160))
             {
                 entity->velY.whole = Q16(1);
                 entity->accelY.whole = 0x2800;
@@ -263,7 +263,7 @@ void Arachne_UpdateWalk(struct EwramData_EntityData *entity)
         else if (entity->velX.whole <= -Q16(0.5))
             entity->accelX.whole = 0;
         Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 12);
-        if (Target_IsInRect((s16)(entity->posX.part16.integer - 60), (s16)(entity->posY.part16.integer - 80), 120, 160))
+        if (Target_IsInRect((s16)(entity->posX.split.pixel - 60), (s16)(entity->posY.split.pixel - 80), 120, 160))
         {
             entity->ext.arachne.gait = ARACHNE_GAIT_BACKWARD;
             entity->subState = ARACHNE_WALK_BACKWARD;
@@ -286,7 +286,7 @@ void Arachne_UpdateWalk(struct EwramData_EntityData *entity)
         else
         {
             random = RandomNumberGenerator() & 31;
-            if (!random && Target_IsInRect((s16)(entity->posX.part16.integer - 80), (s16)(entity->posY.part16.integer - 80), 160, 160))
+            if (!random && Target_IsInRect((s16)(entity->posX.split.pixel - 80), (s16)(entity->posY.split.pixel - 80), 160, 160))
             {
                 entity->ext.arachne.gait = ARACHNE_GAIT_ATTACK;
                 entity->state = ARACHNE_STATE_ATTACK;
@@ -320,7 +320,7 @@ void Arachne_UpdateWalk(struct EwramData_EntityData *entity)
         else if (entity->velX.whole >= Q16(0.5))
             entity->accelX.whole = 0;
         if ((Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 12) & 3)
-            || !Target_IsInRect((s16)(entity->posX.part16.integer - 100), (s16)(entity->posY.part16.integer - 80), 200, 160) || Entity_ClampXToRoom(entity, 1))
+            || !Target_IsInRect((s16)(entity->posX.split.pixel - 100), (s16)(entity->posY.split.pixel - 80), 200, 160) || Entity_ClampXToRoom(entity, 1))
         {
             entity->ext.arachne.gait = ARACHNE_GAIT_FORWARD;
             entity->subState = ARACHNE_WALK_FORWARD;
@@ -332,7 +332,7 @@ void Arachne_UpdateWalk(struct EwramData_EntityData *entity)
         if (!entity->ext.arachne.wait)
         {
             random = RandomNumberGenerator() & 31;
-            if (!random && Target_IsInRect((s16)(entity->posX.part16.integer - 80), (s16)(entity->posY.part16.integer - 80), 160, 160))
+            if (!random && Target_IsInRect((s16)(entity->posX.split.pixel - 80), (s16)(entity->posY.split.pixel - 80), 160, 160))
             {
                 entity->ext.arachne.gait = ARACHNE_GAIT_ATTACK;
                 entity->state = ARACHNE_STATE_ATTACK;
@@ -550,7 +550,7 @@ void Arachne_UpdateRecoil(struct EwramData_EntityData *entity)
         if (entity->animDone && entity->animScriptIndex == 3)
             Anim_StartIndexed(entity, 0, 0, 1);
         if ((Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 12) & 3)
-            || !Target_IsInRect((s16)(entity->posX.part16.integer - 100), (s16)(entity->posY.part16.integer - 80), 200, 160) || Entity_ClampXToRoom(entity, 1))
+            || !Target_IsInRect((s16)(entity->posX.split.pixel - 100), (s16)(entity->posY.split.pixel - 80), 200, 160) || Entity_ClampXToRoom(entity, 1))
         {
             entity->ext.arachne.gait = ARACHNE_GAIT_FORWARD;
             entity->state = ARACHNE_STATE_WALK;
@@ -644,12 +644,12 @@ void ArachneLegs_Update(struct EwramData_EntityData *entity)
             entity->hidden = owner->hidden;
             entity->palette = owner->palette;
             entity->flipX = owner->flipX;
-            entity->posX.part16.integer = owner->posX.part16.integer;
-            entity->posY.part16.integer = owner->posY.part16.integer;
+            entity->posX.split.pixel = owner->posX.split.pixel;
+            entity->posY.split.pixel = owner->posY.split.pixel;
             if (entity->flipX)
-                entity->posX.part16.integer -= entity->velX.part16.integer;
+                entity->posX.split.pixel -= entity->velX.part16.integer;
             else
-                entity->posX.part16.integer += entity->velX.part16.integer;
+                entity->posX.split.pixel += entity->velX.part16.integer;
             gait = owner->ext.arachne.gait;
             switch (gait)
             {

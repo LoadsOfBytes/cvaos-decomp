@@ -226,7 +226,7 @@ void GiantGhost_UpdateMove(struct EwramData_EntityData *entity)
     s32 x;
     struct BgLayerState *bg = gEwramData->bgInfo + 1;
 
-    if ((u16)(entity->posY.part16.integer + 0x1C) > 0xDC)
+    if ((u16)(entity->posY.split.pixel + 0x1C) > 0xDC)
         entity->hidden = 1;
     else
         entity->hidden = 0;
@@ -235,7 +235,7 @@ void GiantGhost_UpdateMove(struct EwramData_EntityData *entity)
     case GIANT_GHOST_MOVE_CHOOSE:
         entity->flipX = Entity_IsTargetRight(entity);
         x = RandomNumberGenerator() % 3;
-        if (x == 0 && Target_IsInRect((s16)(entity->posX.part16.integer - 0x50), (s16)(entity->posY.part16.integer - 0x50), 0xA0, 0xA0))
+        if (x == 0 && Target_IsInRect((s16)(entity->posX.split.pixel - 0x50), (s16)(entity->posY.split.pixel - 0x50), 0xA0, 0xA0))
         {
             entity->state = GIANT_GHOST_STATE_ATTACK;
             entity->subState = x;
@@ -542,10 +542,10 @@ void GiantGhostAura_Update(struct EwramData_EntityData *entity)
                 }
             }
             if (entity->flipX)
-                entity->posX.part16.integer = parent->posX.part16.integer - 4;
+                entity->posX.split.pixel = parent->posX.split.pixel - 4;
             else
-                entity->posX.part16.integer = parent->posX.part16.integer + 4;
-            entity->posY.part16.integer = parent->posY.part16.integer - 18;
+                entity->posX.split.pixel = parent->posX.split.pixel + 4;
+            entity->posY.split.pixel = parent->posY.split.pixel - 18;
             pulse = Sin(entity->ext.giantGhostAura.phase) / 16;
             entity->velX.whole = pulse + 0x1B000;
             entity->velY.whole = pulse + 0x1D000;
@@ -799,7 +799,7 @@ void GiantGhost_SpawnAuraTrail(struct EwramData_EntityData *parent, s32 x, s32 y
         part->affine = 1;
         part->doubleSize = 1;
         part->objMode = 1;
-        if ((u16)(part->posY.part16.integer + 28) > 220)
+        if ((u16)(part->posY.split.pixel + 28) > 220)
             part->hidden = 1;
         else
             part->hidden = 0;
@@ -818,7 +818,7 @@ void GiantGhost_SpawnAuraTrail(struct EwramData_EntityData *parent, s32 x, s32 y
  */
 void GiantGhostAuraTrail_Update(struct EwramData_EntityData *entity)
 {
-    if ((u16)(entity->posY.part16.integer + 28) > 220)
+    if ((u16)(entity->posY.split.pixel + 28) > 220)
         entity->hidden = 1;
     else
         entity->hidden = 0;

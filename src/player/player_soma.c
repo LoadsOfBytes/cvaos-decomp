@@ -76,7 +76,7 @@ static inline s32 TestBits(s32 value, s32 bits)
 
 static inline void Entity_AddY(struct EwramData_EntityData *entity, s16 dy)
 {
-    entity->posY.part16.integer += dy;
+    entity->posY.split.pixel += dy;
 }
 
 extern void (*const sPlayerInitFuncs[])(struct EwramData_EntityData *);
@@ -586,7 +586,7 @@ static inline void PlayerCollision(struct EwramData_EntityData *entity)
         FLAGS(entity) &= ~(PLAYER_ACTION_ANY_AIR | PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_ANIM_FINISHED);
     entity->timer = 0;
     PlaySong(0xBB);
-    entity->posY.part16.fraction = 0;
+    entity->posY.split.subpixel = 0;
     if ((gEwramData->playerState.actionLockFlags & ACTION_LOCK_LANDING) || (gEwramData->playerStatus.statusEffects & STATUS_EFFECT_PETRIFY))
     {
         entity->velY.whole = 0;
@@ -3054,8 +3054,8 @@ void Soma_Update(struct EwramData_EntityData *entity)
     gEwramData->playerState.pendingHitDamage = 0;
     FLAGS(entity) &= ~(PLAYER_ACTION_ATTACK_CONNECTED | PLAYER_ACTION_IN_CURRENT);
     gEwramData->playerState.actionLockFlags &= ~ACTION_LOCK_FRAME_MASK;
-    Camera_ScrollWithPriority(0, ((s16)entity->posX.part16.integer - gEwramData->playerState.cameraAnchorX) << 16,
-        ((s16)entity->posY.part16.integer - gEwramData->playerState.cameraAnchorY) << 16);
+    Camera_ScrollWithPriority(0, ((s16)entity->posX.split.pixel - gEwramData->playerState.cameraAnchorX) << 16,
+        ((s16)entity->posY.split.pixel - gEwramData->playerState.cameraAnchorY) << 16);
     entity->ext.player.frameCounter++;
 }
 
@@ -3080,11 +3080,11 @@ s16 Player_GetOverheadY(void)
     s32 y;
 
     if (IsBatForm())
-        y = (s16)gEwramData->playerState.player->posY.part16.integer - 0x10;
+        y = (s16)gEwramData->playerState.player->posY.split.pixel - 0x10;
     else if (IsCrouching())
-        y = (s16)gEwramData->playerState.player->posY.part16.integer - 0x16;
+        y = (s16)gEwramData->playerState.player->posY.split.pixel - 0x16;
     else
-        y = (s16)gEwramData->playerState.player->posY.part16.integer - 0x22;
+        y = (s16)gEwramData->playerState.player->posY.split.pixel - 0x22;
     return y;
 }
 

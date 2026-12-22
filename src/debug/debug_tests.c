@@ -226,8 +226,8 @@ void DebugHitTestCursor_Update(struct EwramData_EntityData *entity)
         ObjPalette_LoadRange((u8 *)sDebugJitterSpritePalette, 0, 1, 1);
         Sprite_Attach(entity, (void *)sDebugJitterSpriteSheet, gfx, 1);
         Anim_SelectScript(entity, 0, 1);
-        entity->posX.part16.integer = 0x64;
-        entity->posY.part16.integer = 0x90;
+        entity->posX.split.pixel = 0x64;
+        entity->posY.split.pixel = 0x90;
         entity->scrollWithBg = 1;
         entity->velX.whole = Q16(1.5);
         entity->velY.whole = 0;
@@ -279,7 +279,7 @@ void DebugHitTestCursor_Update(struct EwramData_EntityData *entity)
     entity->velY.whole = speed;
 
     entity->timer += 1;
-    BgMap_ScrollWithMargin(1, ((s16)entity->posX.part16.integer - 0x78) << 0x10, (entity->posY.part16.integer - 0x60) << 0x10);
+    BgMap_ScrollWithMargin(1, ((s16)entity->posX.split.pixel - 0x78) << 0x10, (entity->posY.split.pixel - 0x60) << 0x10);
     Entity_ScrollWithBg(1);
     Bg_UpdateScrollModes(0);
     Entity_ScrollWithBg(1);
@@ -323,8 +323,8 @@ void DebugLinkTest_CenterCamera(struct EwramData_EntityData *entity)
     u32 maxY;
 
     bgIndex = 1;
-    deltaX = ((s16)entity->posX.part16.integer - 0x78) << 0x10;
-    deltaY = (entity->posY.part16.integer - 0x60) << 0x10;
+    deltaX = ((s16)entity->posX.split.pixel - 0x78) << 0x10;
+    deltaY = (entity->posY.split.pixel - 0x60) << 0x10;
 
     bg1Info = &gEwramData->bgInfo[1];
     metadata = bg1Info->pBgMetadata;
@@ -346,7 +346,7 @@ void DebugLinkTest_CenterCamera(struct EwramData_EntityData *entity)
         }
     }
 
-    entity->posY.part16.fraction += deltaY;
+    entity->posY.split.subpixel += deltaY;
     BgMap_ScrollWithMargin(bgIndex, deltaX, deltaY);
     Entity_ScrollWithBg(bgIndex);
     Bg_UpdateScrollModes(0);
@@ -485,8 +485,8 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
         Sprite_Attach(entity, (void *)sDebugLinkTestWalkerSpriteSheet, gfx, 1);
         Anim_StartIndexed(entity, 0, 0, 1);
 
-        entity->posX.part16.integer = 0x64;
-        entity->posY.part16.integer = 0x90;
+        entity->posX.split.pixel = 0x64;
+        entity->posY.split.pixel = 0x90;
         entity->scrollWithBg = 1;
         entity->velX.whole = Q16(1.5);
         entity->velY.whole = 0;
@@ -557,9 +557,9 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
             {
                 if ((ceilingLeft != 0) || (ceilingRight != 0))
                 {
-                    s32 sum = entity->posY.part16.integer + ((ceilingLeft == 0) ? ceilingRight : ceilingLeft);
+                    s32 sum = entity->posY.split.pixel + ((ceilingLeft == 0) ? ceilingRight : ceilingLeft);
                     ground = 0;
-                    entity->posY.part16.integer = sum;
+                    entity->posY.split.pixel = sum;
                     entity->velY.whole = ground;
                 }
             }
@@ -611,8 +611,8 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
             {
                 if ((Collision_GetPushDown(roomX, roomY - 0x20) == 0) && (Collision_GetPushDown(roomX, roomY - 0x10) == 0))
                 {
-                    entity->posY.part16.integer += ground;
-                    entity->posY.part16.fraction = 0;
+                    entity->posY.split.pixel += ground;
+                    entity->posY.split.subpixel = 0;
                 }
                 else
                 {
@@ -627,8 +627,8 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
                     wallRight = Collision_GetPushLeftFiltered(roomX + 8, roomY, filter);
                     if (wallRight != 0)
                     {
-                        entity->posX.part16.integer = (s16)entity->posX.part16.integer + wallRight;
-                        entity->posX.part16.fraction = 0;
+                        entity->posX.split.pixel = (s16)entity->posX.split.pixel + wallRight;
+                        entity->posX.split.subpixel = 0;
                     }
                 }
                 if (entity->accelX.whole < 0)
@@ -636,15 +636,15 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
                     wallLeft = Collision_GetPushRightFiltered(roomX - 8, roomY, filter);
                     if (wallLeft != 0)
                     {
-                        entity->posX.part16.integer = (s16)entity->posX.part16.integer + wallLeft;
-                        entity->posX.part16.fraction = 0;
+                        entity->posX.split.pixel = (s16)entity->posX.split.pixel + wallLeft;
+                        entity->posX.split.subpixel = 0;
                     }
                 }
             }
 
             if (((ground << 0x10) != 0) && (entity->velY.part16.integer >= 0))
             {
-                entity->posY.part16.fraction = 0;
+                entity->posY.split.subpixel = 0;
                 entity->velY.whole = 0;
                 entity->accelY.whole = 0;
                 entity->ext.debugWalker.airState = 0;
@@ -664,7 +664,7 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
         {
             ground = Collision_GetPushUpFiltered(roomX, roomY, filter);
         }
-        entity->posY.part16.integer += ground;
+        entity->posY.split.pixel += ground;
     }
 
     if (entity->accelX.whole > 0)
@@ -672,8 +672,8 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
         wallRightBody = Collision_GetPushLeftFiltered(roomX + 8, roomY - 0x10, filter);
         if (wallRightBody != 0)
         {
-            entity->posX.part16.integer = (s16)entity->posX.part16.integer + wallRightBody;
-            entity->posX.part16.fraction = 0;
+            entity->posX.split.pixel = (s16)entity->posX.split.pixel + wallRightBody;
+            entity->posX.split.subpixel = 0;
         }
     }
     if (entity->accelX.whole < 0)
@@ -681,8 +681,8 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
         wallLeftBody = Collision_GetPushRightFiltered(roomX - 8, roomY - 0x10, filter);
         if (wallLeftBody != 0)
         {
-            entity->posX.part16.integer = (s16)entity->posX.part16.integer + wallLeftBody;
-            entity->posX.part16.fraction = 0;
+            entity->posX.split.pixel = (s16)entity->posX.split.pixel + wallLeftBody;
+            entity->posX.split.subpixel = 0;
         }
     }
 
@@ -696,7 +696,7 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
     }
 
     entity->timer += 1;
-    BgMap_ScrollWithMargin(1, ((s16)entity->posX.part16.integer - 0x78) << 0x10, (entity->posY.part16.integer - 0x70) << 0x10);
+    BgMap_ScrollWithMargin(1, ((s16)entity->posX.split.pixel - 0x78) << 0x10, (entity->posY.split.pixel - 0x70) << 0x10);
     Entity_ScrollWithBg(1);
     Bg_UpdateScrollModes(0);
     Anim_Update(entity);
@@ -820,8 +820,8 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
         Sprite_Attach(entity, (void *)sDebugLinkTestWalkerSpriteSheet, gfx, 1);
         Anim_StartIndexed(entity, 0, 0, 1);
 
-        entity->posX.part16.integer = 0x64;
-        entity->posY.part16.integer = 0x80;
+        entity->posX.split.pixel = 0x64;
+        entity->posY.split.pixel = 0x80;
         entity->scrollWithBg = 1;
         entity->velX.whole = Q16(1.5);
         entity->velY.whole = 0;
@@ -896,11 +896,11 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
                 {
                     if (ceilingLeft == 0)
                     {
-                        entity->posY.part16.integer += ceilingRight;
+                        entity->posY.split.pixel += ceilingRight;
                     }
                     else
                     {
-                        entity->posY.part16.integer += ceilingLeft;
+                        entity->posY.split.pixel += ceilingLeft;
                     }
                     ground = 0;
                     entity->velY.whole = ground;
@@ -952,8 +952,8 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
             ground = Collision_GetPushDownFiltered(roomX, roomY, 0);
             if ((gIwramData.blockFlipFlags & 3) == 3)
             {
-                entity->posY.part16.integer += ground;
-                entity->posY.part16.fraction = 0;
+                entity->posY.split.pixel += ground;
+                entity->posY.split.subpixel = 0;
             }
 
             if (ground == 0)
@@ -963,8 +963,8 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
                     wallRight = Collision_GetPushLeftFiltered(roomX + 8, roomY, filter);
                     if (wallRight != 0)
                     {
-                        entity->posX.part16.integer = (s16)entity->posX.part16.integer + wallRight;
-                        entity->posX.part16.fraction = 0;
+                        entity->posX.split.pixel = (s16)entity->posX.split.pixel + wallRight;
+                        entity->posX.split.subpixel = 0;
                     }
                 }
                 if (entity->accelX.whole < 0)
@@ -972,15 +972,15 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
                     wallLeft = Collision_GetPushRightFiltered(roomX - 8, roomY, filter);
                     if (wallLeft != 0)
                     {
-                        entity->posX.part16.integer = (s16)entity->posX.part16.integer + wallLeft;
-                        entity->posX.part16.fraction = 0;
+                        entity->posX.split.pixel = (s16)entity->posX.split.pixel + wallLeft;
+                        entity->posX.split.subpixel = 0;
                     }
                 }
             }
 
             if (((ground << 0x10) != 0) && (entity->velY.part16.integer >= 0))
             {
-                entity->posY.part16.fraction = 0;
+                entity->posY.split.subpixel = 0;
                 entity->velY.whole = 0;
                 entity->accelY.whole = 0;
                 entity->ext.debugWalker.airState = 0;
@@ -997,7 +997,7 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
     if (entity->ext.debugWalker.airState == 0)
     {
         s32 var = Collision_GetPushDownFiltered(roomX, roomY, 0);
-        entity->posY.part16.integer += var;
+        entity->posY.split.pixel += var;
     }
 
     if (entity->accelX.whole > 0)
@@ -1005,8 +1005,8 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
         wallRightBody = Collision_GetPushLeftFiltered(roomX + 8, roomY + 0x10, filter);
         if (wallRightBody != 0)
         {
-            entity->posX.part16.integer = (s16)entity->posX.part16.integer + wallRightBody;
-            entity->posX.part16.fraction = 0;
+            entity->posX.split.pixel = (s16)entity->posX.split.pixel + wallRightBody;
+            entity->posX.split.subpixel = 0;
         }
     }
     if (entity->accelX.whole < 0)
@@ -1014,8 +1014,8 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
         wallLeftBody = Collision_GetPushRightFiltered(roomX - 8, roomY + 0x10, filter);
         if (wallLeftBody != 0)
         {
-            entity->posX.part16.integer = (s16)entity->posX.part16.integer + wallLeftBody;
-            entity->posX.part16.fraction = 0;
+            entity->posX.split.pixel = (s16)entity->posX.split.pixel + wallLeftBody;
+            entity->posX.split.subpixel = 0;
         }
     }
 
@@ -1029,7 +1029,7 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
     }
 
     entity->timer += 1;
-    BgMap_ScrollWithMargin(1, ((s16)entity->posX.part16.integer - 0x78) << 0x10, (entity->posY.part16.integer - 0x70) << 0x10);
+    BgMap_ScrollWithMargin(1, ((s16)entity->posX.split.pixel - 0x78) << 0x10, (entity->posY.split.pixel - 0x70) << 0x10);
     Entity_ScrollWithBg(1);
     Bg_UpdateScrollModes(0);
     Anim_Update(entity);

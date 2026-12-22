@@ -141,14 +141,14 @@ void EnemyWingedSkeletonUpdate(struct EwramData_EntityData *entity)
                 else
                     head->posX.whole = -0x100000;
                 if (bg->yVel.whole < 0)
-                    head->posY.part16.integer = RandomNumberGenerator() % 0x50 - 0x40;
+                    head->posY.split.pixel = RandomNumberGenerator() % 0x50 - 0x40;
                 else
                 {
                     if (bg->yVel.whole > 0)
                         x = (RandomNumberGenerator() & 0x3F) + 0x90;
                     else
                         x = (RandomNumberGenerator() & 0x3F) + 0x30;
-                    head->posY.part16.integer = x;
+                    head->posY.split.pixel = x;
                 }
                 head->scrollWithBg = 1;
                 head->spawnIndex = 0;
@@ -235,14 +235,14 @@ void EnemyWingedSkeletonCreate(struct EwramData_EntityData *entity)
         { \
             if ((s16)Entity_GetTargetDistanceXWide(entity) >= 0) \
                 break; \
-            if (Tile_Classify(bg->xPos.part16.integer + entity->posX.part16.integer + 0x15, bg->yPos.part16.integer + entity->posY.part16.integer - 9) != 2) \
+            if (Tile_Classify(bg->xPos.split.pixel + entity->posX.split.pixel + 0x15, bg->yPos.split.pixel + entity->posY.split.pixel - 9) != 2) \
                 entity->ext.wingedSkeleton.blocked = 1; \
         } \
         else \
         { \
             if ((s16)Entity_GetTargetDistanceXWide(entity) <= 0) \
                 break; \
-            if (Tile_Classify(bg->xPos.part16.integer + entity->posX.part16.integer - 0x15, bg->yPos.part16.integer + entity->posY.part16.integer - 9) != 2) \
+            if (Tile_Classify(bg->xPos.split.pixel + entity->posX.split.pixel - 0x15, bg->yPos.split.pixel + entity->posY.split.pixel - 9) != 2) \
                 entity->ext.wingedSkeleton.blocked = 1; \
         } \
     }
@@ -261,14 +261,14 @@ void EnemyWingedSkeletonCreate(struct EwramData_EntityData *entity)
         { \
             if ((s16)Entity_GetTargetDistanceXWide(entity) >= 0) \
                 break; \
-            if (Tile_Classify(bg->xPos.part16.integer + entity->posX.part16.integer + 0x15, bg->yPos.part16.integer + entity->posY.part16.integer - 9) != 2) \
+            if (Tile_Classify(bg->xPos.split.pixel + entity->posX.split.pixel + 0x15, bg->yPos.split.pixel + entity->posY.split.pixel - 9) != 2) \
                 entity->ext.wingedSkeleton.blocked = 1; \
         } \
         else \
         { \
             if ((s16)Entity_GetTargetDistanceXWide(entity) <= 0) \
                 break; \
-            if (Tile_Classify(bg->xPos.part16.integer + entity->posX.part16.integer - 0x15, bg->yPos.part16.integer + entity->posY.part16.integer - 9) != 2) \
+            if (Tile_Classify(bg->xPos.split.pixel + entity->posX.split.pixel - 0x15, bg->yPos.split.pixel + entity->posY.split.pixel - 9) != 2) \
                 entity->ext.wingedSkeleton.blocked = 1; \
         } \
     }
@@ -287,14 +287,14 @@ void EnemyWingedSkeletonCreate(struct EwramData_EntityData *entity)
         { \
             if ((s16)Entity_GetTargetDistanceXWide(entity) >= 0) \
                 break; \
-            if (Tile_Classify(bg->xPos.part16.integer + entity->posX.part16.integer + 0x15, bg->yPos.part16.integer + entity->posY.part16.integer - 9) != 2) \
+            if (Tile_Classify(bg->xPos.split.pixel + entity->posX.split.pixel + 0x15, bg->yPos.split.pixel + entity->posY.split.pixel - 9) != 2) \
                 entity->ext.wingedSkeleton.blocked = 1; \
         } \
         else \
         { \
             if ((s16)Entity_GetTargetDistanceXWide(entity) <= 0) \
                 break; \
-            if (Tile_Classify(bg->xPos.part16.integer + entity->posX.part16.integer - 0x15, bg->yPos.part16.integer + entity->posY.part16.integer - 9) != 2) \
+            if (Tile_Classify(bg->xPos.split.pixel + entity->posX.split.pixel - 0x15, bg->yPos.split.pixel + entity->posY.split.pixel - 9) != 2) \
                 entity->ext.wingedSkeleton.blocked = 1; \
         } \
     }
@@ -366,7 +366,7 @@ void WingedSkeleton_UpdateFly(struct EwramData_EntityData *entity)
         {
             if (entity->velX.whole > 0)
             {
-                if ((s16)Target_GetPixelX(entity) - (s16)entity->posX.part16.integer < -0x10)
+                if ((s16)Target_GetPixelX(entity) - (s16)entity->posX.split.pixel < -0x10)
                 {
                     entity->subState = WINGED_SKELETON_FLY_TRACK;
                     Anim_StartIndexed(entity, 2, 0, 1);
@@ -374,7 +374,7 @@ void WingedSkeleton_UpdateFly(struct EwramData_EntityData *entity)
                     break;
                 }
             }
-            else if ((s16)Target_GetPixelX(entity) - (s16)entity->posX.part16.integer > 0x10)
+            else if ((s16)Target_GetPixelX(entity) - (s16)entity->posX.split.pixel > 0x10)
             {
                 entity->subState = WINGED_SKELETON_FLY_TRACK;
                 Anim_StartIndexed(entity, 2, 0, 1);
@@ -513,15 +513,15 @@ void WingedSkeleton_ThrowShot(struct EwramData_EntityData *entity)
     child->flipX = entity->flipX;
     if (entity->flipX)
     {
-        child->posX.part16.integer = entity->posX.part16.integer + 0x15;
+        child->posX.split.pixel = entity->posX.split.pixel + 0x15;
         child->velX.whole = Q16(2);
     }
     else
     {
-        child->posX.part16.integer = entity->posX.part16.integer - 0x15;
+        child->posX.split.pixel = entity->posX.split.pixel - 0x15;
         child->velX.whole = -Q16(2);
     }
-    child->posY.part16.integer = entity->posY.part16.integer - 9;
+    child->posY.split.pixel = entity->posY.split.pixel - 9;
     child->velY.whole = Q16(2);
     child->accelX.whole = 0;
     child->accelY.whole = 0;

@@ -374,7 +374,7 @@ void Devil_UpdateApproach(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
 
-    if (entity->posY.part16.integer < -0x18)
+    if (entity->posY.split.pixel < -0x18)
         entity->ext.devilParts.hidden = 1;
     else
         entity->ext.devilParts.hidden = 0;
@@ -383,7 +383,7 @@ void Devil_UpdateApproach(struct EwramData_EntityData *entity)
     {
     case DEVIL_APPROACH_WAIT_FOR_TARGET:
         entity->flipX = Entity_IsTargetRight(entity);
-        if (!Target_IsInRect((s16)(entity->posX.part16.integer - 0x50), (s16)(entity->posY.part16.integer - 0x50), 0xA0, 0xA0)
+        if (!Target_IsInRect((s16)(entity->posX.split.pixel - 0x50), (s16)(entity->posY.split.pixel - 0x50), 0xA0, 0xA0)
             && !Enemy_IsDamaged(entity))
             break;
         entity->subState++;
@@ -477,7 +477,7 @@ void Devil_UpdateApproach(struct EwramData_EntityData *entity)
     case DEVIL_APPROACH_AMBUSH_WAIT:
         entity->flipX = Entity_IsTargetRight(entity);
         entity->ext.devil.intangible = 1;
-        if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x50), (s16)(entity->posY.part16.integer - 0x50), 0xA0, 0xA0))
+        if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x50), (s16)(entity->posY.split.pixel - 0x50), 0xA0, 0xA0))
         {
             entity->subState++;
             entity->timer = 0x28;

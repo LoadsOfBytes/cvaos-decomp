@@ -147,7 +147,7 @@ void Ectoplasm_UpdateFloat(struct EwramData_EntityData *entity)
         entity->posY.whole += dy + Cos(entity->ext.ectoplasm.bobPhase) * 3;
         entity->ext.ectoplasm.bobPhase += 0x200;
         entity->timer++;
-        if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x5A), (s16)(entity->posY.part16.integer - 0x64), 0xB4, 0xC8))
+        if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x5A), (s16)(entity->posY.split.pixel - 0x64), 0xB4, 0xC8))
         {
             entity->subState++;
             entity->timer = 0;

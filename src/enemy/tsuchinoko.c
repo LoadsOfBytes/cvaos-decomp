@@ -110,7 +110,7 @@ void Tsuchinoko_UpdateJump(struct EwramData_EntityData *entity)
     {
     case TSUCHINOKO_JUMP_WAIT_FOR_TARGET:
         entity->flipX = Entity_IsTargetRight(entity);
-        if (Target_IsInRect((s16)(entity->posX.part16.integer - 90), (s16)(entity->posY.part16.integer - 100), 180, 200) || Enemy_IsDamaged(entity))
+        if (Target_IsInRect((s16)(entity->posX.split.pixel - 90), (s16)(entity->posY.split.pixel - 100), 180, 200) || Enemy_IsDamaged(entity))
         {
             entity->subState++;
             Anim_StartIndexed(entity, 1, 0, 0);
@@ -119,9 +119,9 @@ void Tsuchinoko_UpdateJump(struct EwramData_EntityData *entity)
     case TSUCHINOKO_JUMP_CROUCH:
         if (entity->animStep == 2 && entity->animTimer == 0)
         {
-            if (Target_IsInRect((s16)(entity->posX.part16.integer - 60), (s16)(entity->posY.part16.integer - 100), 120, 200))
+            if (Target_IsInRect((s16)(entity->posX.split.pixel - 60), (s16)(entity->posY.split.pixel - 100), 120, 200))
                 entity->flipX = !Entity_IsTargetRight(entity);
-            else if (!Target_IsInRect((s16)(entity->posX.part16.integer - 100), (s16)(entity->posY.part16.integer - 100), 200, 200))
+            else if (!Target_IsInRect((s16)(entity->posX.split.pixel - 100), (s16)(entity->posY.split.pixel - 100), 200, 200))
                 entity->flipX = Entity_IsTargetRight(entity);
             entity->subState++;
             entity->velY.whole = -Q16(1.5);
@@ -307,10 +307,10 @@ void Tsuchinoko_SpitShot(struct EwramData_EntityData *parent)
         ENTITY_CREATOR(child) = parent;
         child->flipX = parent->flipX;
         if (parent->flipX)
-            child->posX.part16.integer = parent->posX.part16.integer;
+            child->posX.split.pixel = parent->posX.split.pixel;
         else
-            child->posX.part16.integer = parent->posX.part16.integer;
-        child->posY.part16.integer = parent->posY.part16.integer - 26;
+            child->posX.split.pixel = parent->posX.split.pixel;
+        child->posY.split.pixel = parent->posY.split.pixel - 26;
         if (parent->flipX)
             child->velX.whole = Q16(3);
         else
@@ -373,8 +373,8 @@ void Tsuchinoko_SpawnDroplet(struct EwramData_EntityData *parent)
         ENTITY_CREATOR(child) = parent;
         child->flipX = RandomNumberGenerator() % 2;
         child->flipY = RandomNumberGenerator() % 2;
-        child->posX.part16.integer = parent->posX.part16.integer;
-        child->posY.part16.integer = parent->posY.part16.integer;
+        child->posX.split.pixel = parent->posX.split.pixel;
+        child->posY.split.pixel = parent->posY.split.pixel;
         child->velX.whole = (RandomNumberGenerator() % 0x20000) - 0x10000;
         child->velY.whole = -0x10000 - (RandomNumberGenerator() % 0x10000);
         child->accelX.whole = 0;

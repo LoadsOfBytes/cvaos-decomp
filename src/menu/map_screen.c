@@ -575,7 +575,7 @@ s32 MapScreen_Update(struct GameState *gameState)
         Palette_RestoreState();
         Hud_Init();
         bg = &gEwramData->bgInfo[1];
-        BgMap_Setup(1, (struct BgMapMetadata *)bg->pBgMetadata, bg->xPos.part16.integer, bg->yPos.part16.integer);
+        BgMap_Setup(1, (struct BgMapMetadata *)bg->pBgMetadata, bg->xPos.split.pixel, bg->yPos.split.pixel);
         gIwramData.dispCnt = 0;
         Room_LoadGraphics(room);
         Room_LoadPalettes(room);
@@ -650,7 +650,7 @@ void Map_MarkCurrentCell(struct GameState *gameState)
     s16 cellY;
 
     player = gEwramData->playerState.player;
-    if ((s16)player->posX.part16.integer < SCREEN_SIZE_X)
+    if ((s16)player->posX.split.pixel < SCREEN_SIZE_X)
     {
         roomX = GetEntityRoomXPositionInteger(player);
         roomY = GetEntityRoomYPositionInteger(player);
@@ -839,7 +839,7 @@ s32 WarpMenu_Update(struct GameState *gameState)
         Palette_RestoreState();
         Hud_Init();
         bg = &gEwramData->bgInfo[1];
-        BgMap_Setup(1, (struct BgMapMetadata *)bg->pBgMetadata, bg->xPos.part16.integer, bg->yPos.part16.integer);
+        BgMap_Setup(1, (struct BgMapMetadata *)bg->pBgMetadata, bg->xPos.split.pixel, bg->yPos.split.pixel);
         gIwramData.dispCnt = 0;
         Room_LoadGraphics(room);
         Room_LoadPalettes(room);
@@ -891,8 +891,8 @@ s32 Room_IsPlayerInside(struct EwramData_EntityData *entity)
 
     bg = &gEwramData->bgInfo[1];
     metadata = bg->pBgMetadata;
-    x = (s16)entity->posX.part16.integer + (s16)bg->xPos.part16.integer;
-    y = (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer;
+    x = (s16)entity->posX.split.pixel + (s16)bg->xPos.split.pixel;
+    y = (s16)entity->posY.split.pixel + (s16)bg->yPos.split.pixel;
     if (gEwramData->playerStatus.currentHP != 0)
     {
         if (metadata->widthCells > 1)
@@ -972,8 +972,8 @@ s32 RoomJump_Update(struct GameState *gameState)
         DMA_FILL_32(3, 0, BG_SCREEN_ADDR(29), 0x800);
         DMA_FILL_32(3, 0, BG_SCREEN_ADDR(30), 0x800);
         DMA_FILL_32(3, 0, BG_SCREEN_ADDR(31), 0x800);
-        gEwramData->playerState.player->posX.part16.integer = gEwramData->gameState.roomJumpPlayerX;
-        gEwramData->playerState.player->posY.part16.integer = gEwramData->gameState.roomJumpPlayerY;
+        gEwramData->playerState.player->posX.split.pixel = gEwramData->gameState.roomJumpPlayerX;
+        gEwramData->playerState.player->posY.split.pixel = gEwramData->gameState.roomJumpPlayerY;
         gEwramData->playerState.player->velX.whole = 0;
         gEwramData->playerState.player->velY.whole = 0;
         gEwramData->gameState.currentRoomDefinition = gEwramData->gameState.roomJumpDestination;

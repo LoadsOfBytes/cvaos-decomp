@@ -61,9 +61,9 @@ enum {
 
 static inline s32 GetRoomY(struct BgLayerState *camera, struct EwramData_EntityData *entity)
 {
-    s32 y = (u16)camera->yPos.part16.integer;
+    s32 y = (u16)camera->yPos.split.pixel;
 
-    y += (u16)entity->posY.part16.integer;
+    y += (u16)entity->posY.split.pixel;
     return (s16)y;
 }
 
@@ -452,12 +452,12 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
                     {
                         if (entity->flipX)
                         {
-                            if (!Tile_Classify(entity->posX.part16.integer + camera->xPos.part16.integer + distance,
-                                    entity->posY.part16.integer + camera->yPos.part16.integer))
+                            if (!Tile_Classify(entity->posX.split.pixel + camera->xPos.split.pixel + distance,
+                                    entity->posY.split.pixel + camera->yPos.split.pixel))
                                 break;
                         }
-                        else if (!Tile_Classify(entity->posX.part16.integer + camera->xPos.part16.integer - distance,
-                                     entity->posY.part16.integer + camera->yPos.part16.integer))
+                        else if (!Tile_Classify(entity->posX.split.pixel + camera->xPos.split.pixel - distance,
+                                     entity->posY.split.pixel + camera->yPos.split.pixel))
                             break;
                     }
                     entity->ext.stolas.beamLength = distance;
@@ -470,7 +470,7 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
                 }
                 else
                 {
-                    s32 distance = (s16)Target_GetPixelX(entity) - (s16)entity->posX.part16.integer;
+                    s32 distance = (s16)Target_GetPixelX(entity) - (s16)entity->posX.split.pixel;
                     if (distance < 0)
                         distance = -distance;
                     if (distance <= 31)
@@ -576,13 +576,13 @@ void Stolas_UpdateAttack(struct EwramData_EntityData *entity)
                     }
                 }
                 if (entity->flipX)
-                    child->posX.part16.integer = entity->ext.stolas.beamLength + entity->posX.part16.integer;
+                    child->posX.split.pixel = entity->ext.stolas.beamLength + entity->posX.split.pixel;
                 else
                 {
                     u16 distance = entity->ext.stolas.beamLength;
-                    child->posX.part16.integer = entity->posX.part16.integer - distance;
+                    child->posX.split.pixel = entity->posX.split.pixel - distance;
                 }
-                child->posY.part16.integer = entity->posY.part16.integer;
+                child->posY.split.pixel = entity->posY.split.pixel;
                 child->flipX = entity->flipX;
                 child->scrollWithBg = 1;
                 child->spawnIndex = 0;
@@ -1549,10 +1549,10 @@ void Stolas_Draw(struct EwramData_EntityData *entity)
     s32 oldX = entity->posX.whole;
     s32 oldY = entity->posY.whole;
 
-    entity->posX.part16.integer += entity->ext.stolas.drawOffsetX;
-    entity->posX.part16.fraction = 0;
-    entity->posY.part16.integer += entity->ext.stolas.drawOffsetY;
-    entity->posY.part16.fraction = 0;
+    entity->posX.split.pixel += entity->ext.stolas.drawOffsetX;
+    entity->posX.split.subpixel = 0;
+    entity->posY.split.pixel += entity->ext.stolas.drawOffsetY;
+    entity->posY.split.subpixel = 0;
     Sprite_DrawEntity(entity);
     entity->posX.whole = oldX;
     entity->posY.whole = oldY;

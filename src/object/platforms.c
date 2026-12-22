@@ -74,8 +74,8 @@ void InputChallengePlatformCreate(struct EwramData_EntityData *entity)
     entity->attack = strength;
     entity->spriteLayer = 0x12;
     entity->state = state;
-    entity->posX.part16.integer = 0x40 - bg->xPos.part16.integer;
-    entity->posY.part16.integer = 0x9D - bg->yPos.part16.integer;
+    entity->posX.split.pixel = 0x40 - bg->xPos.split.pixel;
+    entity->posY.split.pixel = 0x9D - bg->yPos.split.pixel;
     entity->accelY.whole = 0x2800;
 }
 
@@ -100,9 +100,9 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
     {
     case CHALLENGE_PLATFORM_WAIT_FOR_PLAYER:
         if (gEwramData->playerState.standingPlatform == e)
-            e->posY.part16.integer = 0x9E - bg->yPos.part16.integer;
+            e->posY.split.pixel = 0x9E - bg->yPos.split.pixel;
         else
-            e->posY.part16.integer = 0x9D - bg->yPos.part16.integer;
+            e->posY.split.pixel = 0x9D - bg->yPos.split.pixel;
         if (gEwramData->playerState.standingPlatform == e)
         {
             if (e->timer++ > 0x3B)
@@ -120,7 +120,7 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
         EntityMoveX(e);
         if (gEwramData->playerState.standingPlatform != e)
         {
-            e->posY.part16.integer = 0x9D - bg->yPos.part16.integer;
+            e->posY.split.pixel = 0x9D - bg->yPos.split.pixel;
             if (++e->ext.inputChallengePlatform.emptyTimer > 0x3B)
             {
                 e->stage = 0;
@@ -131,12 +131,12 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
         }
         else
         {
-            e->posY.part16.integer = 0x9E - bg->yPos.part16.integer;
+            e->posY.split.pixel = 0x9E - bg->yPos.split.pixel;
             e->ext.inputChallengePlatform.emptyTimer = 0;
         }
-        if ((s16)e->posX.part16.integer + (s16)bg->xPos.part16.integer >= sInputChallengePlatformLevelThresholds[e->ext.inputChallengePlatform.level])
+        if ((s16)e->posX.split.pixel + (s16)bg->xPos.split.pixel >= sInputChallengePlatformLevelThresholds[e->ext.inputChallengePlatform.level])
         {
-            e->posX.part16.integer = sInputChallengePlatformLevelThresholds[e->ext.inputChallengePlatform.level] - bg->xPos.part16.integer;
+            e->posX.split.pixel = sInputChallengePlatformLevelThresholds[e->ext.inputChallengePlatform.level] - bg->xPos.split.pixel;
             e->velX.whole = 0;
             e->subState++;
             e->stage = PLATFORMS_CHALLENGE_START_DELAY;
@@ -151,7 +151,7 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
     }
         if (gEwramData->playerState.standingPlatform != e)
         {
-            e->posY.part16.integer = 0x9D - bg->yPos.part16.integer;
+            e->posY.split.pixel = 0x9D - bg->yPos.split.pixel;
             if (++e->ext.inputChallengePlatform.emptyTimer > 0x3B)
             {
                 e->stage = 0;
@@ -162,7 +162,7 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
         }
         else
         {
-            e->posY.part16.integer = 0x9E - bg->yPos.part16.integer;
+            e->posY.split.pixel = 0x9E - bg->yPos.split.pixel;
             e->ext.inputChallengePlatform.emptyTimer = 0;
         }
         switch (e->stage)
@@ -253,9 +253,9 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
         break;
     case CHALLENGE_PLATFORM_CORRECT:
         if (gEwramData->playerState.standingPlatform == e)
-            e->posY.part16.integer = 0x9E - bg->yPos.part16.integer;
+            e->posY.split.pixel = 0x9E - bg->yPos.split.pixel;
         else
-            e->posY.part16.integer = 0x9D - bg->yPos.part16.integer;
+            e->posY.split.pixel = 0x9D - bg->yPos.split.pixel;
         if (e->timer++ << 24)
         {
             if (++e->ext.inputChallengePlatform.level > 5)
@@ -800,7 +800,7 @@ void HorizontalPlatform_UpdateMovement(struct EwramData_EntityData *entity)
     entity->ext.layerObject.drawX = entity->ext.layerObject.x - camera->xPos.whole;
     entity->ext.layerObject.drawY = entity->ext.layerObject.y - camera->yPos.whole;
     if (gEwramData->playerState.standingPlatform == entity)
-        Player_SetXFraction((s16)entity->posX.part16.fraction);
+        Player_SetXFraction((s16)entity->posX.split.subpixel);
 }
 
 /**

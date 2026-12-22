@@ -1105,8 +1105,8 @@ void Legion_UpdateDeath(struct EwramData_EntityData *entity)
             break;
         entity->subState++;
         entity->timer = 0x40;
-        SoulPickup_SpawnFromEnemyDefinition((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer, ENEMY_ID_LEGION, 5);
-        BossRecoveryPickup_SpawnWide(0x100 - (s16)bg->xPos.part16.integer, 0x170 - (s16)bg->yPos.part16.integer, 5, 0x20, 1);
+        SoulPickup_SpawnFromEnemyDefinition((s16)entity->posX.split.pixel, (s16)entity->posY.split.pixel, ENEMY_ID_LEGION, 5);
+        BossRecoveryPickup_SpawnWide(0x100 - (s16)bg->xPos.split.pixel, 0x170 - (s16)bg->yPos.split.pixel, 5, 0x20, 1);
         break;
     case LEGION_DEATH_BLINK_OUT:
         if (!(entity->timer & 3))
@@ -1115,7 +1115,7 @@ void Legion_UpdateDeath(struct EwramData_EntityData *entity)
         if ((s8)--entity->timer > 0)
             break;
         entity->subState++;
-        BossRecoveryPickup_SpawnWide(0x100 - (s16)bg->xPos.part16.integer, 0x170 - (s16)bg->yPos.part16.integer, 5, 0x20, 0);
+        BossRecoveryPickup_SpawnWide(0x100 - (s16)bg->xPos.split.pixel, 0x170 - (s16)bg->yPos.split.pixel, 5, 0x20, 0);
         break;
     case LEGION_DEATH_END:
     case LEGION_DEATH_BLINK_END:
@@ -1222,27 +1222,27 @@ s32 Legion_UpdateIntro(struct EwramData_EntityData *entity)
     case LEGION_INTRO_SCROLL_UP:
         Camera_ScrollWithPriority(1, 0, -0x8000);
         SetPlayerInput(2, 0);
-        if (entity->stage == 0 && (s16)bg->yPos.part16.integer <= 0x120)
+        if (entity->stage == 0 && (s16)bg->yPos.split.pixel <= 0x120)
         {
             entity->stage++;
             POSE = LEGION_INTRO_CUE_CORPSES_1;
         }
-        if (entity->stage == 1 && (s16)bg->yPos.part16.integer <= 0x118)
+        if (entity->stage == 1 && (s16)bg->yPos.split.pixel <= 0x118)
         {
             entity->stage++;
             POSE = LEGION_INTRO_CUE_CORPSES_2;
         }
-        if (entity->stage == 2 && (s16)bg->yPos.part16.integer <= 0x110)
+        if (entity->stage == 2 && (s16)bg->yPos.split.pixel <= 0x110)
         {
             entity->stage++;
             POSE = LEGION_INTRO_CUE_CORPSES_3;
         }
-        if (entity->stage == 3 && (s16)bg->yPos.part16.integer <= 0x10C)
+        if (entity->stage == 3 && (s16)bg->yPos.split.pixel <= 0x10C)
         {
             entity->stage++;
             POSE = LEGION_INTRO_CUE_CORPSES_4;
         }
-        if (entity->stage == 4 && (s16)bg->yPos.part16.integer <= 0x108)
+        if (entity->stage == 4 && (s16)bg->yPos.split.pixel <= 0x108)
         {
             entity->stage++;
             POSE = LEGION_INTRO_CUE_CORPSES_5;
@@ -2260,13 +2260,13 @@ void LegionDestructibleFragment_Update(struct EwramData_EntityData *entity)
         flags = res & mask;
         if (flags)
             entity->flipX ^= 1;
-        if (!Collision_IsSlopeTile(bg->xPos.part16.integer + entity->posX.part16.integer,
-                bg->yPos.part16.integer + entity->posY.part16.integer + 1))
+        if (!Collision_IsSlopeTile(bg->xPos.split.pixel + entity->posX.split.pixel,
+                bg->yPos.split.pixel + entity->posY.split.pixel + 1))
         {
             do
             { /* FAKEMATCH: raises the refs of the posX/posY pointers */
-                if (Tile_Classify(bg->xPos.part16.integer + entity->posX.part16.integer + x,
-                        bg->yPos.part16.integer + entity->posY.part16.integer)
+                if (Tile_Classify(bg->xPos.split.pixel + entity->posX.split.pixel + x,
+                        bg->yPos.split.pixel + entity->posY.split.pixel)
                     || flags)
                     entity->flipX ^= 1;
             } while (0);

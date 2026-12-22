@@ -316,8 +316,8 @@ void KillerDoll_UpdateActive(struct EwramData_EntityData *entity)
             entity->velY.whole = 0;
             entity->stage = KILLER_DOLL_REST_START;
         case KILLER_DOLL_REST_SINK:
-            if (Collision_GetTileOnScreenWide((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer) == 0)
-                entity->posY.part16.integer++;
+            if (Collision_GetTileOnScreenWide((s16)entity->posX.split.pixel, (s16)entity->posY.split.pixel) == 0)
+                entity->posY.split.pixel++;
             else
             {
                 ANIM(entity, 6, 0);
@@ -419,7 +419,7 @@ void KillerDollPartEffect_Update(struct EwramData_EntityData *entity)
     case OBJ_STATE_ACTIVE:
         entity->posX.whole = doll->posX.whole;
         entity->posY.whole = doll->posY.whole - 0x100000;
-        entity->posY.part16.integer += sKillerDollPartOffsets[doll->ext.dollPart.index][1];
+        entity->posY.split.pixel += sKillerDollPartOffsets[doll->ext.dollPart.index][1];
         break;
     }
     Anim_Update(entity);
@@ -517,11 +517,11 @@ void KillerDollPart_Update(struct EwramData_EntityData *entity)
         {
             if (entity->velY.whole >= 0)
             {
-                correction = Collision_GetPushUpWide(ToRoomX((s16)entity->posX.part16.integer), ToRoomY((s16)entity->posY.part16.integer) - 15);
+                correction = Collision_GetPushUpWide(ToRoomX((s16)entity->posX.split.pixel), ToRoomY((s16)entity->posY.split.pixel) - 15);
                 if (correction != 0)
                 {
                     PlaySong(0x153);
-                    entity->posY.part16.integer += correction;
+                    entity->posY.split.pixel += correction;
                     entity->velY.whole = -entity->velY.whole / 2;
                     if (ABS(entity->velY.whole) < 0x6000)
                     {
@@ -534,25 +534,25 @@ void KillerDollPart_Update(struct EwramData_EntityData *entity)
             }
             else
             {
-                correction = Collision_GetPushDownWide(ToRoomX((s16)entity->posX.part16.integer), ToRoomY((s16)entity->posY.part16.integer) - 32);
+                correction = Collision_GetPushDownWide(ToRoomX((s16)entity->posX.split.pixel), ToRoomY((s16)entity->posY.split.pixel) - 32);
                 if (correction != 0)
-                    entity->posY.part16.integer += correction;
+                    entity->posY.split.pixel += correction;
             }
             if (entity->velX.whole > 0)
             {
-                correction = Collision_GetPushLeftWide(ToRoomX((s16)entity->posX.part16.integer) + 8, ToRoomY((s16)entity->posY.part16.integer) - 16);
+                correction = Collision_GetPushLeftWide(ToRoomX((s16)entity->posX.split.pixel) + 8, ToRoomY((s16)entity->posY.split.pixel) - 16);
                 if (correction != 0)
                 {
-                    entity->posX.part16.integer += correction;
+                    entity->posX.split.pixel += correction;
                     entity->velX.whole = 0;
                 }
             }
             else if (entity->velX.whole != 0)
             {
-                correction = Collision_GetPushRightWide(ToRoomX((s16)entity->posX.part16.integer) - 8, ToRoomY((s16)entity->posY.part16.integer) - 16);
+                correction = Collision_GetPushRightWide(ToRoomX((s16)entity->posX.split.pixel) - 8, ToRoomY((s16)entity->posY.split.pixel) - 16);
                 if (correction != 0)
                 {
-                    entity->posX.part16.integer += correction;
+                    entity->posX.split.pixel += correction;
                     entity->velX.whole = 0;
                 }
             }
@@ -560,7 +560,7 @@ void KillerDollPart_Update(struct EwramData_EntityData *entity)
         done = 0;
         if (--entity->timer == 0)
             done = 1;
-        if ((s16)entity->posY.part16.integer > 200)
+        if ((s16)entity->posY.split.pixel > 200)
             done = 2;
         if (done != 0)
         {
@@ -610,14 +610,14 @@ void KillerDoll_ResolveMovementBounds(struct EwramData_EntityData *entity)
     else
     {
         if (entity->velX.whole >= 0)
-            correction = Collision_GetPushLeftWide(ToRoomX((s16)entity->posX.part16.integer) + 8,
-                ToRoomY((s16)entity->posY.part16.integer) - 16);
+            correction = Collision_GetPushLeftWide(ToRoomX((s16)entity->posX.split.pixel) + 8,
+                ToRoomY((s16)entity->posY.split.pixel) - 16);
         else
-            correction = Collision_GetPushRightWide(ToRoomX((s16)entity->posX.part16.integer) - 8,
-                ToRoomY((s16)entity->posY.part16.integer) - 16);
+            correction = Collision_GetPushRightWide(ToRoomX((s16)entity->posX.split.pixel) - 8,
+                ToRoomY((s16)entity->posY.split.pixel) - 16);
         if (correction != 0)
         {
-            entity->posX.part16.integer += correction;
+            entity->posX.split.pixel += correction;
             entity->velX.whole = outside;
             entity->flipX = 1 - entity->flipX;
         }
@@ -637,14 +637,14 @@ void KillerDoll_ResolveMovementBounds(struct EwramData_EntityData *entity)
     else
     {
         if (entity->velY.whole >= 0)
-            correction = Collision_GetPushUpWide(ToRoomX((s16)entity->posX.part16.integer),
-                ToRoomY((s16)entity->posY.part16.integer) + 1);
+            correction = Collision_GetPushUpWide(ToRoomX((s16)entity->posX.split.pixel),
+                ToRoomY((s16)entity->posY.split.pixel) + 1);
         else
-            correction = Collision_GetPushDownWide(ToRoomX((s16)entity->posX.part16.integer),
-                ToRoomY((s16)entity->posY.part16.integer) - 32);
+            correction = Collision_GetPushDownWide(ToRoomX((s16)entity->posX.split.pixel),
+                ToRoomY((s16)entity->posY.split.pixel) - 32);
         if (correction != 0)
         {
-            entity->posY.part16.integer += correction;
+            entity->posY.split.pixel += correction;
             entity->velY.whole = outsideY;
         }
     }

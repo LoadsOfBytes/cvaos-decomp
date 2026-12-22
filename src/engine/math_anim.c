@@ -996,8 +996,8 @@ s32 BgMap_ScrollRight(s32 bgIndex, struct BgLayerState *bg, s32 deltaX)
     if (((u32)(bg->xPos.whole - 0x10000) >> 0x13) != ((u32)(bg->xPos.whole + deltaX - 0x10000) >> 0x13))
     {
         column = (u16 *)&gEwramData->sharedScratchBuffer[0x20];
-        tileX = (bg->xPos.part16.integer + 0xF7) >> 3;
-        tileY = bg->yPos.part16.integer >> 3;
+        tileX = (bg->xPos.split.pixel + 0xF7) >> 3;
+        tileY = bg->yPos.split.pixel >> 3;
         vramAddr = vramBase + (bgIndex << 11) + ((tileX & 0x1F) * 2) + ((tileY & 0x1F) << 6);
 
         for (i = 0; i < 0x15; i++, tileY++)
@@ -1040,8 +1040,8 @@ s32 BgMap_ScrollLeft(s32 bgIndex, struct BgLayerState *bg, s32 deltaX)
     if (((u32)bg->xPos.whole >> 0x13) != ((u32)(bg->xPos.whole + deltaX) >> 0x13))
     {
         column = (u16 *)&gEwramData->sharedScratchBuffer[0x20];
-        tileX = (bg->xPos.part16.integer - 8) >> 3;
-        tileY = bg->yPos.part16.integer >> 3;
+        tileX = (bg->xPos.split.pixel - 8) >> 3;
+        tileY = bg->yPos.split.pixel >> 3;
         vramAddr = vramBase + (bgIndex << 11) + ((tileX & 0x1F) * 2) + ((tileY & 0x1F) << 6);
 
         for (i = 0; i < 0x15; i++, tileY++)
@@ -1083,8 +1083,8 @@ s32 BgMap_ScrollDownWithMargin(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
     if (((u32)(bg->yPos.whole - 0x10000) >> 0x13) != ((u32)(bg->yPos.whole + deltaY - 0x10000) >> 0x13))
     {
         row = (u16 *)&gEwramData->sharedScratchBuffer[0x20];
-        tileX = bg->xPos.part16.integer >> 3;
-        tileY = (bg->yPos.part16.integer + 0xA7) >> 3;
+        tileX = bg->xPos.split.pixel >> 3;
+        tileY = (bg->yPos.split.pixel + 0xA7) >> 3;
         vramAddr = vramBase + (bgIndex << 0xB) + ((tileX & 0x1F) * 2) + ((tileY & 0x1F) << 6);
 
         for (i = 0; i < 0x1F; i++, tileX++)
@@ -1126,8 +1126,8 @@ s32 BgMap_ScrollUpWithMargin(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
     if (((u32)bg->yPos.whole >> 0x13) != ((u32)(bg->yPos.whole + deltaY) >> 0x13))
     {
         row = (u16 *)&gEwramData->sharedScratchBuffer[0x20];
-        tileX = bg->xPos.part16.integer >> 3;
-        tileY = (bg->yPos.part16.integer - 8) >> 3;
+        tileX = bg->xPos.split.pixel >> 3;
+        tileY = (bg->yPos.split.pixel - 8) >> 3;
         vramAddr = vramBase + (bgIndex << 11) + ((tileX & 0x1F) * 2) + ((tileY & 0x1F) << 6);
 
         for (i = 0; i < 0x1F; i++, tileX++)
@@ -1161,11 +1161,11 @@ void BgMap_FillText(s32 bgIndex)
 
     /* one pointer variable for the scroll registers and the map entries */
     p = (u16 *)&gDisplayRegisters.bgOfs[bgIndex];
-    p[0] = bg->xPos.part16.integer;
-    p[1] = bg->yPos.part16.integer;
+    p[0] = bg->xPos.split.pixel;
+    p[1] = bg->yPos.split.pixel;
 
-    startX = bg->xPos.part16.integer >> 3;
-    tileY = bg->yPos.part16.integer >> 3;
+    startX = bg->xPos.split.pixel >> 3;
+    tileY = bg->yPos.split.pixel >> 3;
 
     for (i = 0; i < 0x20; i++, tileY++)
     {
@@ -1197,8 +1197,8 @@ void BgMap_FillAffineBG2(s32 bgIndex)
 
     if (bgIndex == 2)
     {
-        gDisplayRegisters.bgOfs[2].hOfs = bg->xPos.part16.integer;
-        gDisplayRegisters.bgOfs[2].vOfs = bg->yPos.part16.integer;
+        gDisplayRegisters.bgOfs[2].hOfs = bg->xPos.split.pixel;
+        gDisplayRegisters.bgOfs[2].vOfs = bg->yPos.split.pixel;
 
         for (i = 0; i < 0x20; i++)
         {
@@ -1240,10 +1240,10 @@ void BgMap_Setup(s32 bgIndex, struct BgMapMetadata *metadata, u16 scrollX, u16 s
 
     bg = &gEwramData->bgInfo[bgIndex];
     bg->pBgMetadata = metadata;
-    bg->xPos.part16.integer = scrollX;
-    bg->yPos.part16.integer = scrollY;
-    bg->yPos.part16.fraction = 0;
-    bg->xPos.part16.fraction = 0;
+    bg->xPos.split.pixel = scrollX;
+    bg->yPos.split.pixel = scrollY;
+    bg->yPos.split.subpixel = 0;
+    bg->xPos.split.subpixel = 0;
     bg->yVel.whole = 0;
     bg->xVel.whole = 0;
 
@@ -1284,10 +1284,10 @@ void BgMap_SetupPrimary(s32 bgIndex, struct BgMapMetadata *metadata, u16 scrollX
 
     bg = &gEwramData->bgInfo[bgIndex];
     bg->pBgMetadata = metadata;
-    bg->xPos.part16.integer = scrollX;
-    bg->yPos.part16.integer = scrollY;
-    bg->yPos.part16.fraction = 0;
-    bg->xPos.part16.fraction = 0;
+    bg->xPos.split.pixel = scrollX;
+    bg->yPos.split.pixel = scrollY;
+    bg->yPos.split.subpixel = 0;
+    bg->xPos.split.subpixel = 0;
     bg->yVel.whole = 0;
     bg->xVel.whole = 0;
 
@@ -1336,8 +1336,8 @@ s32 BgMap_ScrollDown(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
     if (((u32)(bg->yPos.whole - 0x10000) >> 0x13) != ((u32)(bg->yPos.whole + deltaY - 0x10000) >> 0x13))
     {
         row = (u16 *)&gEwramData->sharedScratchBuffer[0x20];
-        tileX = bg->xPos.part16.integer >> 3;
-        tileY = (bg->yPos.part16.integer + 0xA7) >> 3;
+        tileX = bg->xPos.split.pixel >> 3;
+        tileY = (bg->yPos.split.pixel + 0xA7) >> 3;
         vramAddr = vramBase + (bgIndex << 0xB) + ((tileX & 0x1F) * 2) + ((tileY & 0x1F) << 6);
 
         for (i = 0; i < 0x1F; i++, tileX++)
@@ -1380,8 +1380,8 @@ s32 BgMap_ScrollUp(s32 bgIndex, struct BgLayerState *bg, s32 deltaY)
     if (((u32)bg->yPos.whole >> 0x13) != ((u32)(bg->yPos.whole + deltaY) >> 0x13))
     {
         row = (u16 *)&gEwramData->sharedScratchBuffer[0x20];
-        tileX = bg->xPos.part16.integer >> 3;
-        tileY = (bg->yPos.part16.integer - 8) >> 3;
+        tileX = bg->xPos.split.pixel >> 3;
+        tileY = (bg->yPos.split.pixel - 8) >> 3;
         vramAddr = vramBase + (bgIndex << 11) + ((tileX & 0x1F) * 2) + ((tileY & 0x1F) << 6);
 
         for (i = 0; i < 0x1F; i++, tileX++)
@@ -1467,8 +1467,8 @@ void BgMap_ScrollWithMargin(s32 bgIndex, s32 deltaX, s32 deltaY)
         bg->yVel.whole = 0;
     }
 
-    *hScroll = bg->xPos.part16.integer;
-    *vScroll = bg->yPos.part16.integer;
+    *hScroll = bg->xPos.split.pixel;
+    *vScroll = bg->yPos.split.pixel;
 }
 
 /**
@@ -1527,8 +1527,8 @@ void BgMap_Scroll(s32 bgIndex, s32 deltaX, s32 deltaY)
         bg->yPos.whole = 0;
     }
 
-    *hScroll = bg->xPos.part16.integer;
-    *vScroll = bg->yPos.part16.integer;
+    *hScroll = bg->xPos.split.pixel;
+    *vScroll = bg->yPos.split.pixel;
 }
 
 /**
@@ -1542,8 +1542,8 @@ void BgMap_SaveSelection(u8 bgIndex)
     bg = &gEwramData->bgInfo[bgIndex];
 
     gEwramData->savedBgMetadata = bg->pBgMetadata;
-    gEwramData->savedBgScrollX = bg->xPos.part16.integer;
-    gEwramData->savedBgScrollY = bg->yPos.part16.integer;
+    gEwramData->savedBgScrollX = bg->xPos.split.pixel;
+    gEwramData->savedBgScrollY = bg->yPos.split.pixel;
 }
 
 /**

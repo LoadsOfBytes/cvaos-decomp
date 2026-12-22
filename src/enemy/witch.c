@@ -153,8 +153,8 @@ static inline void FollowParent(struct EwramData_EntityData *child, struct Ewram
     child->flipX = owner->flipX;
     if (child->flipX)
         x = (-((u32)x << 16)) >> 16;
-    child->posX.part16.integer = Add16(x, owner->posX.part16.integer);
-    child->posY.part16.integer = (s32)y + owner->posY.part16.integer;
+    child->posX.split.pixel = Add16(x, owner->posX.split.pixel);
+    child->posY.split.pixel = (s32)y + owner->posY.split.pixel;
 }
 
 /* The same function for callers that were compiled without a prototype
@@ -464,7 +464,7 @@ void EnemyStudentWitchCreate(struct EwramData_EntityData *entity)
         Hit_EnableContact(entity, 8, Enemy_OnContact, StudentWitch_OnHit);
         Entity_UpdateBoxes(entity);
         Entity_SnapToGround(entity);
-        entity->posY.part16.integer++;
+        entity->posY.split.pixel++;
         entity->scrollWithBg = 1;
         entity->state = STUDENT_WITCH_STATE_WALK;
     }
@@ -675,8 +675,8 @@ void Witch_SpawnOrbitParticles(struct EwramData_EntityData *entity, u16 phase)
         child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, WitchOrbitParticle_Update);
         if (child != NULL)
         {
-            child->accelX.part16.integer = entity->posX.part16.integer;
-            child->accelY.part16.integer = entity->posY.part16.integer - 0x10;
+            child->accelX.part16.integer = entity->posX.split.pixel;
+            child->accelY.part16.integer = entity->posY.split.pixel - 0x10;
             child->ext.witchOrbit.spin = 0xFC00;
             child->flipX = entity->flipX;
             if (child->flipX)
@@ -788,8 +788,8 @@ void WitchSpell_Update(struct EwramData_EntityData *entity)
             offset = 0x20;
             entity->ext.witchSpell.spin = -entity->ext.witchSpell.spin;
         }
-        entity->posX.part16.integer = Pos_AddOffset(&parent->posX.part16.integer, offset);
-        entity->posY.part16.integer = (u16)parent->posY.part16.integer - 0x10;
+        entity->posX.split.pixel = Pos_AddOffset(&parent->posX.split.pixel, offset);
+        entity->posY.split.pixel = (u16)parent->posY.split.pixel - 0x10;
         PlaySong(0x12A);
         entity->state = WITCH_SPELL_STATE_GROW;
         /* fall through */
@@ -967,8 +967,8 @@ void Witch_SpawnMovementParticle(struct EwramData_EntityData *entity)
         if (entity->flipX)
             offset = -offset;
         randomX = RandomSigned(4);
-        child->posX.part16.integer = Pos_AddOffset(&entity->posX.part16.integer, offset) + randomX;
-        child->posY.part16.integer = Pos_AddRandom(&entity->posY.part16.integer, RandomSigned(4) - 4);
+        child->posX.split.pixel = Pos_AddOffset(&entity->posX.split.pixel, offset) + randomX;
+        child->posY.split.pixel = Pos_AddRandom(&entity->posY.split.pixel, RandomSigned(4) - 4);
         child->velX.whole = -entity->velX.whole / 2;
         random = RandomSigned(8);
         child->velY.whole = -entity->velY.whole / 4 + (random << 14);
@@ -1007,7 +1007,7 @@ void Witch_UpdateWait(struct EwramData_EntityData *entity)
 
         entity->ext.witch.flags |= WITCH_FLAG_WAIT_SET;
         facing = entity->flipX;
-        px = &entity->posX.part16.integer;
+        px = &entity->posX.split.pixel;
         t = Target_GetPixelX(entity);
         x = *px;
         left = (s16)t;
@@ -1017,7 +1017,7 @@ void Witch_UpdateWait(struct EwramData_EntityData *entity)
             left = 1;
         if (facing == left
             && (RandomNumberGenerator() & 2)
-            && ABS((s16)Target_GetPixelY(entity) - 0x30 - entity->posY.part16.integer) < 0x20)
+            && ABS((s16)Target_GetPixelY(entity) - 0x30 - entity->posY.split.pixel) < 0x20)
         {
             entity->state = WITCH_STATE_CHARGE;
             entity->stage = 0;
@@ -1059,7 +1059,7 @@ static inline s32 Home(struct EwramData_EntityData *entity, s32 dx, s32 dy)
 
 static inline u8 PlayerIsRight(struct EwramData_EntityData *e)
 {
-    if ((s16)e->posX.part16.integer >= (s16)Target_GetPixelX(e))
+    if ((s16)e->posX.split.pixel >= (s16)Target_GetPixelX(e))
         return 0;
     return 1;
 }
@@ -1105,7 +1105,7 @@ void Witch_UpdateCast(struct EwramData_EntityData *entity)
             entity->stage = 0;
             break;
         }
-        if (entity->flipX != Entity_IsTargetRight(entity) && ABSM((s16)Target_GetPixelX(entity) - (s16)entity->posX.part16.integer) > 8)
+        if (entity->flipX != Entity_IsTargetRight(entity) && ABSM((s16)Target_GetPixelX(entity) - (s16)entity->posX.split.pixel) > 8)
         {
             entity->flipX ^= 1;
             Anim_StartIndexed(entity, 1, 0, 0);

@@ -93,7 +93,7 @@ void AxeArmorAxe_Update(struct EwramData_EntityData *entity)
         entity->ext.axeArmorAxe.spin = 0x800;
         if (entity->stage == 1)
         {
-            entity->posY.part16.integer -= 20;
+            entity->posY.split.pixel -= 20;
             entity->ext.axeArmorAxe.spin = -entity->ext.axeArmorAxe.spin;
         }
         if (entity->flipX)
@@ -200,14 +200,14 @@ void AxeArmor_UpdateAttack(struct EwramData_EntityData *entity)
             if (axe != NULL)
             {
                 dx = -0x18;
-                axe->posX.part16.integer = entity->posX.part16.integer;
-                axe->posY.part16.integer = entity->posY.part16.integer - 0x10;
+                axe->posX.split.pixel = entity->posX.split.pixel;
+                axe->posY.split.pixel = entity->posY.split.pixel - 0x10;
                 axe->flipX = entity->flipX;
                 if (axe->flipX)
                     dx = 0x18;
                 {
                     s32 t = (s16)dx;
-                    axe->posX.part16.integer += t;
+                    axe->posX.split.pixel += t;
                 }
                 axe->attack = entity->attack;
                 axe->stage = entity->stage;
@@ -329,7 +329,7 @@ void EnemyAxeArmorCreate(struct EwramData_EntityData *entity)
     Entity_EnableBoxes(entity, Enemy_OnContact, AxeArmor_OnHit);
     Entity_UpdateBoxes(entity);
     Entity_SnapToGround(entity);
-    entity->posY.part16.integer++;
+    entity->posY.split.pixel++;
     entity->scrollWithBg = 1;
     entity->state = AXE_ARMOR_STATE_WALKING;
 }

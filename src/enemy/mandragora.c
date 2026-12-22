@@ -576,7 +576,7 @@ void Mandragora_SpawnDeathParts(struct EwramData_EntityData *entity)
         child->posX.whole = entity->posX.whole;
         child->posY.whole = entity->posY.whole;
         offsetX = needle[NEEDLE_OFFSET_X];
-        child->posY.part16.integer += needle[NEEDLE_OFFSET_Y];
+        child->posY.split.pixel += needle[NEEDLE_OFFSET_Y];
         child->animFrame = needle[NEEDLE_UNK_2];
         child->velX.whole = needle[NEEDLE_VEL_X] << 12;
         child->velY.whole = -(needle[NEEDLE_VEL_Y] << 12);
@@ -586,7 +586,7 @@ void Mandragora_SpawnDeathParts(struct EwramData_EntityData *entity)
             child->velX.whole = -child->velX.whole;
             offsetX = -offsetX;
         }
-        child->posX.part16.integer += offsetX;
+        child->posX.split.pixel += offsetX;
     }
 }
 
@@ -599,7 +599,7 @@ void MandragoraDeathPart_Update(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *parent = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
 
     if (!Entity_IsInActiveArea(entity) || (u8)--entity->timer == 0xFF
-        || entity->posY.part16.integer > 0xAA)
+        || entity->posY.split.pixel > 0xAA)
     {
         parent->ext.mandragoraDeath.parts--;
         entity->deleteRequested = 1;

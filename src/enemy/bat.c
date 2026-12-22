@@ -65,7 +65,7 @@ void EnemyBatCreate(struct EwramData_EntityData *entity)
     else
     {
         Entity_SetStateAndStage(entity, 0, 1);
-        y = &entity->posY.part16.integer;
+        y = &entity->posY.split.pixel;
         py = y;
         do
         {
@@ -208,8 +208,8 @@ void Bat_UpdateFlight(struct EwramData_EntityData *entity)
         case STEP_RUN:
             entity->posY.whole += Sin(entity->ext.bat.bobPhase) / 4;
             entity->ext.bat.bobPhase += 0x200;
-            if ((s16)entity->posX.part16.integer < (s16)entity->velX.part16.integer - 0x28
-                || (s16)entity->posX.part16.integer > (s16)entity->velX.part16.integer + 0xF0)
+            if ((s16)entity->posX.split.pixel < (s16)entity->velX.part16.integer - 0x28
+                || (s16)entity->posX.split.pixel > (s16)entity->velX.part16.integer + 0xF0)
                 entity->deleteRequested = 1;
             break;
         }
@@ -313,8 +313,8 @@ void Bat_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hitData)
 s32 Bat_IsTargetBelow(struct EwramData_EntityData *entity, u16 width, u16 height)
 {
     struct EwramData_EntityData *target = gEwramData->playerState.enemyTarget;
-    s16 left = entity->posX.part16.integer - (width >> 1);
-    s16 top = entity->posY.part16.integer;
+    s16 left = entity->posX.split.pixel - (width >> 1);
+    s16 top = entity->posY.split.pixel;
 
     return Entity_IsInRect(target, left, top, width, height);
 }

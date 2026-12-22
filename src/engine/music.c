@@ -643,8 +643,8 @@ s32 GameModeGameOverUpdate(void)
  */
 void GameOverText_Draw(struct EwramData_EntityData *entity)
 {
-    entity->posX.part16.integer = 0x80;
-    entity->posY.part16.integer = 0xE;
+    entity->posX.split.pixel = 0x80;
+    entity->posY.split.pixel = 0xE;
     entity->animFrame = 0;
     Sprite_Draw(entity);
 }

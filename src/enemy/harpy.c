@@ -176,7 +176,7 @@ void Harpy_UpdateApproach(struct EwramData_EntityData *entity)
             else
                 entity->velX.whole = -Q16(1.25);
             targetY = (s16)Target_GetPixelY(entity);
-            limit = entity->posY.part16.integer + 32;
+            limit = entity->posY.split.pixel + 32;
             targetY -= limit;
             if (targetY < 0)
                 entity->velY.whole = -Q16(1.625);
@@ -185,7 +185,7 @@ void Harpy_UpdateApproach(struct EwramData_EntityData *entity)
             entity->accelY.whole = 0x1000;
             entity->stage = 1;
             if (TargetDistanceX(entity) <= 80
-                && (s16)Target_GetPixelY(entity) - entity->posY.part16.integer > 31 && (s16)Target_GetPixelY(entity) - entity->posY.part16.integer <= 64)
+                && (s16)Target_GetPixelY(entity) - entity->posY.split.pixel > 31 && (s16)Target_GetPixelY(entity) - entity->posY.split.pixel <= 64)
             {
                 Anim_StartIndexed(entity, 1, 0, 1);
                 entity->subState = HARPY_APPROACH_BRAKE;
@@ -493,10 +493,10 @@ void Harpy_ThrowFeather(struct EwramData_EntityData *owner, s32 kind)
         ENTITY_CREATOR(projectile) = owner;
         projectile->flipX = owner->flipX;
         if (owner->flipX)
-            projectile->posX.part16.integer = owner->posX.part16.integer + 1;
+            projectile->posX.split.pixel = owner->posX.split.pixel + 1;
         else
-            projectile->posX.part16.integer = owner->posX.part16.integer - 1;
-        projectile->posY.part16.integer = owner->posY.part16.integer + 2;
+            projectile->posX.split.pixel = owner->posX.split.pixel - 1;
+        projectile->posY.split.pixel = owner->posY.split.pixel + 2;
         switch (kind)
         {
         case 0:
@@ -555,10 +555,10 @@ void Harpy_ThrowWavyFeather(struct EwramData_EntityData *owner, s32 kind)
         ENTITY_CREATOR(projectile) = owner;
         projectile->flipX = owner->flipX;
         if (owner->flipX)
-            projectile->posX.part16.integer = owner->posX.part16.integer + 1;
+            projectile->posX.split.pixel = owner->posX.split.pixel + 1;
         else
-            projectile->posX.part16.integer = owner->posX.part16.integer - 1;
-        projectile->posY.part16.integer = owner->posY.part16.integer + 2;
+            projectile->posX.split.pixel = owner->posX.split.pixel - 1;
+        projectile->posY.split.pixel = owner->posY.split.pixel + 2;
         switch (kind)
         {
         case 0:

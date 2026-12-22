@@ -88,8 +88,8 @@ void Slime_SpawnParticles(struct EwramData_EntityData *entity, s32 count, s32 vx
             child->flipX = RandomNumberGenerator() & 1;
             child->flipY = RandomNumberGenerator() & 1;
             child->scrollWithBg = 1;
-            child->posX.part16.integer = Pos_AddRandom(&entity->posX.part16.integer, RandomSigned(0x10));
-            child->posY.part16.integer = Pos_AddRandom(&entity->posY.part16.integer, RandomSigned(0x10));
+            child->posX.split.pixel = Pos_AddRandom(&entity->posX.split.pixel, RandomSigned(0x10));
+            child->posY.split.pixel = Pos_AddRandom(&entity->posY.split.pixel, RandomSigned(0x10));
             child->velX.whole = vx + RandomSigned(0x20000);
             child->velY.whole = RandomSigned(0x10000) + vy;
             child->accelY.whole = Q16(0.125);
@@ -228,8 +228,8 @@ s32 Slime_UpdateSurfaceSupport(struct EwramData_EntityData *entity, u16 step)
         s32 centerHeight = Slime_GetFloorCorrection(centerX, centerY + 0xB);
         if (centerHeight != 0)
         {
-            s32 value = (u16)entity->posY.part16.integer + 6;
-            entity->posY.part16.integer = centerHeight + value;
+            s32 value = (u16)entity->posY.split.pixel + 6;
+            entity->posY.split.pixel = centerHeight + value;
         }
         else
             lostGround = 1;
@@ -254,9 +254,9 @@ s32 Slime_UpdateSurfaceSupport(struct EwramData_EntityData *entity, u16 step)
         s32 centerHeight = (s16)Collision_GetPushDown(centerX, centerY - 0xB);
         if (centerHeight != 0)
         {
-            s32 value = (u16)entity->posY.part16.integer;
+            s32 value = (u16)entity->posY.split.pixel;
             value -= 6;
-            entity->posY.part16.integer = centerHeight + value;
+            entity->posY.split.pixel = centerHeight + value;
         }
         else
             lostGround = 1;
@@ -281,8 +281,8 @@ s32 Slime_UpdateSurfaceSupport(struct EwramData_EntityData *entity, u16 step)
         s32 centerHeight = (s16)Collision_GetPushLeft(centerX + 0xB, centerY);
         if (centerHeight != 0)
         {
-            s32 value = entity->posX.part16.integer + 6;
-            entity->posX.part16.integer = centerHeight + value;
+            s32 value = entity->posX.split.pixel + 6;
+            entity->posX.split.pixel = centerHeight + value;
         }
         else
             lostGround = 1;
@@ -307,9 +307,9 @@ s32 Slime_UpdateSurfaceSupport(struct EwramData_EntityData *entity, u16 step)
         s32 centerHeight = (s16)Collision_GetPushRight(centerX - 0xB, centerY);
         if (centerHeight != 0)
         {
-            s32 value = entity->posX.part16.integer;
+            s32 value = entity->posX.split.pixel;
             value -= 6;
-            entity->posX.part16.integer = centerHeight + value;
+            entity->posX.split.pixel = centerHeight + value;
         }
         else
             lostGround = 1;
@@ -741,12 +741,12 @@ void EnemySlimeCreate(struct EwramData_EntityData *entity)
             height = (s16)Collision_GetPushDown(x, (s16)GetEntityRoomYPositionInteger(entity));
             if (height == 0)
             {
-                entity->posY.part16.integer = (u16)entity->posY.part16.integer - 8;
+                entity->posY.split.pixel = (u16)entity->posY.split.pixel - 8;
             }
             else
                 break;
         }
-        entity->posY.part16.integer = height + ((u16)entity->posY.part16.integer + 5);
+        entity->posY.split.pixel = height + ((u16)entity->posY.split.pixel + 5);
         entity->stage = SLIME_SURFACE_CEILING;
         entity->ext.slime.angle = ANGLE_180;
     }

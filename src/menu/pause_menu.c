@@ -588,16 +588,16 @@ void PauseMenu_DrawPageList(void)
  */
 void MenuCursor_DrawScrollArrows(struct EwramData_EntityData *entity)
 {
-    entity->posX.part16.integer = 8;
+    entity->posX.split.pixel = 8;
     entity->animFrame = 0x18;
     if (entity->ext.menuPageList.bytes[2] != 0)
     {
-        entity->posY.part16.integer = 0x54;
+        entity->posY.split.pixel = 0x54;
         Sprite_Draw(entity);
     }
     if (entity->ext.menuPageList.bytes[0] > entity->ext.menuPageList.bytes[2] + 8)
     {
-        entity->posY.part16.integer = 0x6C;
+        entity->posY.split.pixel = 0x6C;
         entity->flipY = 1;
         Sprite_Draw(entity);
         entity->flipY = 0;
@@ -622,8 +622,8 @@ void ItemMenu_DrawCursor(struct PlayerStatus *menu, struct EwramData_EntityData 
     else
         jitter = (t & 7) - 3;
 
-    entity->posX.part16.integer = (index & 1) * 112 + 8 + jitter;
-    entity->posY.part16.integer = (index & 6) * 4 + 0x54;
+    entity->posX.split.pixel = (index & 1) * 112 + 8 + jitter;
+    entity->posY.split.pixel = (index & 6) * 4 + 0x54;
     Sprite_Draw(entity);
     MenuCursor_DrawScrollArrows(entity);
 
@@ -636,8 +636,8 @@ void ItemMenu_DrawCursor(struct PlayerStatus *menu, struct EwramData_EntityData 
         kind = 3;
     else
         kind = 1;
-    entity->posX.part16.integer = 0x80;
-    entity->posY.part16.integer = 0x38;
+    entity->posX.split.pixel = 0x80;
+    entity->posY.split.pixel = 0x38;
     entity->animFrame = kind;
     Sprite_Draw(entity);
 }
@@ -658,13 +658,13 @@ void ButtonConfigMenu_DrawCursor(struct PlayerStatus *menu, struct EwramData_Ent
     else
         jitter = (t & 7) - 3;
 
-    entity->posX.part16.integer = jitter + 0x18;
-    entity->posY.part16.integer = entity->ext.menuPageList.bytes[1] * 16 + 0x24;
+    entity->posX.split.pixel = jitter + 0x18;
+    entity->posY.split.pixel = entity->ext.menuPageList.bytes[1] * 16 + 0x24;
     Sprite_Draw(entity);
-    entity->posX.part16.integer = 0xAC;
+    entity->posX.split.pixel = 0xAC;
     for (i = 3; i >= 0; i--)
     {
-        entity->posY.part16.integer = 0x24 + i * 0x10;
+        entity->posY.split.pixel = 0x24 + i * 0x10;
         entity->animFrame = sButtonConfigCursorFrames[entity->ext.menu.pageButtons[i]];
         Sprite_Draw(entity);
     }
@@ -695,8 +695,8 @@ void BestiaryMenu_DrawCursor(struct PlayerStatus *menu, struct EwramData_EntityD
             jitter = 3 - (t & 7);
         else
             jitter = (t & 7) - 3;
-        entity->posX.part16.integer = (entity->ext.menuPage.top & 1) * 128 + 8 + jitter;
-        entity->posY.part16.integer = entity->ext.menuPageList.bytes[1] * 16 + 0x34;
+        entity->posX.split.pixel = (entity->ext.menuPage.top & 1) * 128 + 8 + jitter;
+        entity->posY.split.pixel = entity->ext.menuPageList.bytes[1] * 16 + 0x34;
         Sprite_Draw(entity);
         break;
     }
@@ -710,8 +710,8 @@ void BestiaryMenu_DrawCursor(struct PlayerStatus *menu, struct EwramData_EntityD
             jitter = 3 - (t & 7);
         else
             jitter = (t & 7) - 3;
-        entity->posX.part16.integer = (index & 1) * 112 + 8 + jitter;
-        entity->posY.part16.integer = (index & 6) * 4 + 0x54;
+        entity->posX.split.pixel = (index & 1) * 112 + 8 + jitter;
+        entity->posY.split.pixel = (index & 6) * 4 + 0x54;
         Sprite_Draw(entity);
         MenuCursor_DrawScrollArrows(entity);
         break;
@@ -792,8 +792,8 @@ void Cursor_Draw(void)
         jitter = 3 - (t & 7);
     else
         jitter = (t & 7) - 3;
-    cursor->posX.part16.integer = MENU_CURSOR_X(cursor) + jitter;
-    cursor->posY.part16.integer = MENU_CURSOR_Y(cursor);
+    cursor->posX.split.pixel = MENU_CURSOR_X(cursor) + jitter;
+    cursor->posY.split.pixel = MENU_CURSOR_Y(cursor);
     Sprite_Draw(cursor);
 }
 
@@ -806,8 +806,8 @@ void Cursor_DrawWithOptionalBob(s32 bob)
 
     cursor->animFrame = 0x1E;
     cursor->palette = 13;
-    cursor->posX.part16.integer = MENU_CURSOR_X(cursor);
-    cursor->posY.part16.integer = MENU_CURSOR_Y(cursor);
+    cursor->posX.split.pixel = MENU_CURSOR_X(cursor);
+    cursor->posY.split.pixel = MENU_CURSOR_Y(cursor);
     if (bob)
     {
         u32 t = gEwramData->frameCounter >> 1;
@@ -817,7 +817,7 @@ void Cursor_DrawWithOptionalBob(s32 bob)
             jitter = 3 - (t & 7);
         else
             jitter = (t & 7) - 3;
-        cursor->posX.part16.integer += jitter;
+        cursor->posX.split.pixel += jitter;
     }
     Sprite_Draw(cursor);
 }

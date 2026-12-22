@@ -47,7 +47,7 @@ void Player_ShowDamage(s32 value, u8 kind)
         break;
     }
     entity->posX.whole = gEwramData->playerState.cachedPlayerX;
-    entity->posY.part16.integer = Player_GetOverheadY();
+    entity->posY.split.pixel = Player_GetOverheadY();
     switch (entity->state)
     {
     case DAMAGE_NUMBER_KIND_DAMAGE:
@@ -446,6 +446,6 @@ void HudHPNumber_Create(void)
     NumberIndicator_Format(entity, value);
     entity->drawFunc = NumberIndicator_DrawCentered;
     entity->spriteLayer = 0;
-    entity->posX.part16.integer = 0x12;
-    entity->posY.part16.integer = 0xA;
+    entity->posX.split.pixel = 0x12;
+    entity->posY.split.pixel = 0xA;
 }

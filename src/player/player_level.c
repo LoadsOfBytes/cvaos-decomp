@@ -396,26 +396,26 @@ void HitBox_SetHitRect(struct EwramData_EntityData *entity, struct SpriteBox *bo
 
     if (!entity->flipX)
     {
-        gEwramData->hitRectLeft = box->x + entity->posX.part16.integer;
+        gEwramData->hitRectLeft = box->x + entity->posX.split.pixel;
         size = box->width;
         gEwramData->hitRectRight = gEwramData->hitRectLeft - 1 + size;
     }
     else
     {
-        gEwramData->hitRectRight = entity->posX.part16.integer - box->x;
+        gEwramData->hitRectRight = entity->posX.split.pixel - box->x;
         size = box->width;
         gEwramData->hitRectLeft = gEwramData->hitRectRight + 1 - size;
     }
 
     if (!entity->flipY)
     {
-        gEwramData->hitRectTop = box->y + entity->posY.part16.integer;
+        gEwramData->hitRectTop = box->y + entity->posY.split.pixel;
         size = box->height;
         gEwramData->hitRectBottom = gEwramData->hitRectTop - 1 + size;
     }
     else
     {
-        gEwramData->hitRectBottom = entity->posY.part16.integer - box->y;
+        gEwramData->hitRectBottom = entity->posY.split.pixel - box->y;
         size = box->height;
         gEwramData->hitRectTop = gEwramData->hitRectBottom + 1 - size;
     }
@@ -520,22 +520,22 @@ void Link_UpdatePlayerSync(void)
     gEwramData->playerState.linkHistoryX[historyIndex] = roomX;
     gEwramData->playerState.linkHistoryY[historyIndex] = roomY;
 
-    gEwramData->playerState.linkPartner->posX.part16.integer = receivedState->roomX - (bg = &gEwramData->bgInfo[1])->xPos.part16.integer;
-    gEwramData->playerState.linkPartner->posY.part16.integer = receivedState->roomY - bg->yPos.part16.integer;
+    gEwramData->playerState.linkPartner->posX.split.pixel = receivedState->roomX - (bg = &gEwramData->bgInfo[1])->xPos.split.pixel;
+    gEwramData->playerState.linkPartner->posY.split.pixel = receivedState->roomY - bg->yPos.split.pixel;
 
     if (gEwramData->gameState.subMode != SUB_MODE_LINK_PLAY)
     {
-        gEwramData->playerState.linkTargetProxy->posX.part16.integer = 0;
-        gEwramData->playerState.linkTargetProxy->posY.part16.integer = 0;
+        gEwramData->playerState.linkTargetProxy->posX.split.pixel = 0;
+        gEwramData->playerState.linkTargetProxy->posY.split.pixel = 0;
         return;
     }
 
-    gEwramData->playerState.linkTargetProxy->posX.part16.integer = gEwramData->playerState.linkSampleX - bg->xPos.part16.integer;
-    gEwramData->playerState.linkTargetProxy->posY.part16.integer = gEwramData->playerState.linkSampleY - bg->yPos.part16.integer;
+    gEwramData->playerState.linkTargetProxy->posX.split.pixel = gEwramData->playerState.linkSampleX - bg->xPos.split.pixel;
+    gEwramData->playerState.linkTargetProxy->posY.split.pixel = gEwramData->playerState.linkSampleY - bg->yPos.split.pixel;
 
     if (gEwramData->playerState.selectedTarget != NULL)
     {
-        targetX = gEwramData->playerState.selectedTarget->posX.part16.integer + bg->xPos.part16.integer;
+        targetX = gEwramData->playerState.selectedTarget->posX.split.pixel + bg->xPos.split.pixel;
 
         sampleDist = ((s32)((s16)gEwramData->playerState.linkSampleX - targetX) >= 0)
             ? ((s16)gEwramData->playerState.linkSampleX - targetX)
@@ -549,13 +549,13 @@ void Link_UpdatePlayerSync(void)
         {
             if (partnerDist < sampleDist)
             {
-                gEwramData->playerState.linkTargetProxy->posX.part16.integer = gEwramData->playerState.linkPartner->posX.part16.integer;
-                gEwramData->playerState.linkTargetProxy->posY.part16.integer = gEwramData->playerState.linkPartner->posY.part16.integer;
+                gEwramData->playerState.linkTargetProxy->posX.split.pixel = gEwramData->playerState.linkPartner->posX.split.pixel;
+                gEwramData->playerState.linkTargetProxy->posY.split.pixel = gEwramData->playerState.linkPartner->posY.split.pixel;
             }
             else
             {
-                gEwramData->playerState.linkTargetProxy->posX.part16.integer = gEwramData->playerState.selectedTarget->posX.part16.integer;
-                gEwramData->playerState.linkTargetProxy->posY.part16.integer = gEwramData->playerState.selectedTarget->posY.part16.integer;
+                gEwramData->playerState.linkTargetProxy->posX.split.pixel = gEwramData->playerState.selectedTarget->posX.split.pixel;
+                gEwramData->playerState.linkTargetProxy->posY.split.pixel = gEwramData->playerState.selectedTarget->posY.split.pixel;
             }
         }
     }
@@ -671,8 +671,8 @@ void Julius_UpdateSubweaponIcon(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case OBJ_STATE_INIT:
-        entity->posX.part16.integer = 0x78;
-        entity->posY.part16.integer = 0xC;
+        entity->posX.split.pixel = 0x78;
+        entity->posY.split.pixel = 0xC;
         gEwramData->playerState.redSoulGfx = ObjGfx_LoadResource((u8 *)sJuliusGfx, 0x10000);
         Sprite_Attach(entity, (u8 *)sJuliusSpriteSheet2, gEwramData->playerState.redSoulGfx, 3);
         entity->subState = gEwramData->playerStatus.equippedRedSoul;
@@ -877,7 +877,7 @@ void JuliusCross_Update(struct EwramData_EntityData *entity)
         }
         /* fallthrough */
     case JULIUS_CROSS_STATE_FLY:
-        if (Entity_IsInRect(gEwramData->playerState.player, (s16)(entity->posX.part16.integer - 8), (s16)(entity->posY.part16.integer + 0x10), 0x10, 0x14) != 0)
+        if (Entity_IsInRect(gEwramData->playerState.player, (s16)(entity->posX.split.pixel - 8), (s16)(entity->posY.split.pixel + 0x10), 0x10, 0x14) != 0)
         {
             if (entity->affineIndex || entity->affine)
             {
@@ -1813,8 +1813,8 @@ s16 DebugPlatform_FloorCorrection(struct EwramData_EntityData *entity, s32 x, s3
 
     bgInfo = &gEwramData->bgInfo[1];
 
-    screenX = DebugPlatform_ToScreen(x, bgInfo->xPos.part16.integer);
-    screenY = DebugPlatform_ToScreen(y, bgInfo->yPos.part16.integer);
+    screenX = DebugPlatform_ToScreen(x, bgInfo->xPos.split.pixel);
+    screenY = DebugPlatform_ToScreen(y, bgInfo->yPos.split.pixel);
 
     nextY = DebugPlatform_ToPixel(entity->posY.whole + entity->velY.whole);
     nextX = DebugPlatform_ToPixel(entity->posX.whole + entity->velX.whole);

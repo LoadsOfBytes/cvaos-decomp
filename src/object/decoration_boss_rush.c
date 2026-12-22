@@ -77,50 +77,50 @@ void BossRushResult_Draw(struct EwramData_EntityData *entity)
         return;
     entity->animFrame = 1;
 
-    entity->posX.part16.integer = 0x78;
-    entity->posY.part16.integer = 0x20;
+    entity->posX.split.pixel = 0x78;
+    entity->posY.split.pixel = 0x20;
     Sprite_Draw(entity);
     entity->animFrame = 0;
-    entity->posY.part16.integer = 0x38;
+    entity->posY.split.pixel = 0x38;
     Sprite_Draw(entity);
     if (g->bestBossRushTimeFrames > time || g->bestBossRushTimeFrames == 0)
     {
         entity->animFrame = 2;
-        entity->posY.part16.integer = 0x78;
+        entity->posY.split.pixel = 0x78;
         Sprite_Draw(entity);
     }
-    entity->posY.part16.integer = 0x50;
+    entity->posY.split.pixel = 0x50;
     {
         s32 v = Div(Mod(time, 60) * 100, 60);
-        entity->posX.part16.integer = 0x98;
+        entity->posX.split.pixel = 0x98;
         entity->animFrame = Mod(v, 10) + 3;
         Sprite_Draw(entity);
-        entity->posX.part16.integer -= 8;
+        entity->posX.split.pixel -= 8;
         entity->animFrame = Div(v, 10) + 3;
         Sprite_Draw(entity);
 
         entity->animFrame = 0xD;
-        entity->posX.part16.integer -= 8;
+        entity->posX.split.pixel -= 8;
         Sprite_Draw(entity);
     }
     {
         s32 v = Mod(Div(time, 60), 60);
-        entity->posX.part16.integer = 0x80;
+        entity->posX.split.pixel = 0x80;
         entity->animFrame = Mod(v, 10) + 3;
         Sprite_Draw(entity);
-        entity->posX.part16.integer -= 8;
+        entity->posX.split.pixel -= 8;
         entity->animFrame = Div(v, 10) + 3;
         Sprite_Draw(entity);
         entity->animFrame = 0xD;
-        entity->posX.part16.integer -= 8;
+        entity->posX.split.pixel -= 8;
         Sprite_Draw(entity);
     }
     {
         s32 v = Div(time, 3600);
-        entity->posX.part16.integer = 0x68;
+        entity->posX.split.pixel = 0x68;
         entity->animFrame = Mod(v, 10) + 3;
         Sprite_Draw(entity);
-        entity->posX.part16.integer -= 8;
+        entity->posX.split.pixel -= 8;
         entity->animFrame = Div(v, 10) + 3;
         Sprite_Draw(entity);
     }
@@ -174,13 +174,13 @@ void BossRushResultCreate(struct EwramData_EntityData *entity)
     value = child->ext.bossRushTimer.time;
     item = BossRush_SelectReward(value);
     entity->ext.bossRushResult.rewardItem = item;
-    child = Pickup_CreateItem(entity->posX.part16.integer, (u16)entity->posY.part16.integer, 0xFF, item, 1);
+    child = Pickup_CreateItem(entity->posX.split.pixel, (u16)entity->posY.split.pixel, 0xFF, item, 1);
     if (child != NULL)
         child->subState = 1;
     entity->scrollWithBg = 0;
     entity->hidden = 1;
-    entity->posX.part16.integer = 0x80;
-    entity->posY.part16.integer = 0x50;
+    entity->posX.split.pixel = 0x80;
+    entity->posY.split.pixel = 0x50;
     entity->drawFunc = BossRushResult_Draw;
 }
 
@@ -341,11 +341,11 @@ void RoomDecorationCreate(struct EwramData_EntityData *entity)
         struct BgLayerState *bg;
 
         entity->scrollWithBg = 0;
-        pos = &entity->posX.part16.integer;
+        pos = &entity->posX.split.pixel;
         bg = &gEwramData->bgInfo[1];
-        *pos += bg->xPos.part16.integer;
+        *pos += bg->xPos.split.pixel;
         pos += 2;
-        *pos += bg->yPos.part16.integer;
+        *pos += bg->yPos.split.pixel;
     }
 }
 
@@ -389,7 +389,7 @@ void RoomDecorationVariant2_Draw(struct EwramData_EntityData *entity)
     entity->objMode = 1 - entity->objMode;
     for (i = 0; i <= 3; i++)
     {
-        if ((s16)entity->posY.part16.integer >= -0x10 || i > 1)
+        if ((s16)entity->posY.split.pixel >= -0x10 || i > 1)
         {
             entity->animFrame = i;
             Sprite_Draw(entity);
@@ -478,8 +478,8 @@ void WreckingBallSegment_Update(struct EwramData_EntityData *entity)
 /* The mode-0 branch repeats the "+= 0x300" body instead of jumping to it. */
 
 #define PL (gEwramData->playerState.player)
-#define PX ((s16)PL->posX.part16.integer)
-#define EX ((s16)entity->posX.part16.integer)
+#define PX ((s16)PL->posX.split.pixel)
+#define EX ((s16)entity->posX.split.pixel)
 static inline void ArmPlace(struct EwramData_EntityData *entity, struct WreckingBallArmView *p)
 {
     struct WreckingBallArmView *a2 = ARM(entity), *p2 = ARM(p);
@@ -533,7 +533,7 @@ void WreckingBallTip_Update(struct EwramData_EntityData *entity)
         if (entity->velY.whole < 0)
             entity->velY.whole = 0;
         player = gEwramData->playerState.player;
-        if (!Entity_IsInRect(entity, (s16)(player->posX.part16.integer - 0x50), (s16)(player->posY.part16.integer - 0x80), 0xA0, 0x100))
+        if (!Entity_IsInRect(entity, (s16)(player->posX.split.pixel - 0x50), (s16)(player->posY.split.pixel - 0x80), 0xA0, 0x100))
             break;
         Player_QueueEntity(entity, 3);
         Hit_CheckWithPlayer(&res, entity);
@@ -542,9 +542,9 @@ void WreckingBallTip_Update(struct EwramData_EntityData *entity)
         v = other->velX.whole & 0xFFFF;
         other->velX.whole = v;
         mode = 0;
-        if ((res.flags & 2) && (s16)gEwramData->playerState.player->posY.part16.integer < (s16)entity->posY.part16.integer)
+        if ((res.flags & 2) && (s16)gEwramData->playerState.player->posY.split.pixel < (s16)entity->posY.split.pixel)
             break;
-        HitEffect_Spawn((s16)entity->posX.part16.integer + RandomSigned(0x10), (s16)entity->posY.part16.integer + RandomSigned(0x10), 0);
+        HitEffect_Spawn((s16)entity->posX.split.pixel + RandomSigned(0x10), (s16)entity->posY.split.pixel + RandomSigned(0x10), 0);
         PlaySong(SE_METAL_HIT);
         if (v >= 0x4001 && v <= 0xBFFF)
             mode = 1;

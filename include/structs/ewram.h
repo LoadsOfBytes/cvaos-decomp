@@ -182,24 +182,26 @@ union EwramData_unk500 {
     struct EwramData_unk500_8 part8;
 };
 
+/* Entity position, 16.16 fixed point: `whole` is the complete value, `split.pixel`
+ * its whole pixels and `split.subpixel` the fraction of a pixel. */
 struct EntityPosX16 {
-    u16 fraction;
-    u16 integer;
+    u16 subpixel;
+    u16 pixel;
 };
 
 union EntityPosX {
     s32 whole;
-    struct EntityPosX16 part16;
+    struct EntityPosX16 split;
 };
 
 struct EntityPosY16 {
-    u16 fraction;
-    s16 integer;
+    u16 subpixel;
+    s16 pixel;
 };
 
 union EntityPosY {
     s32 whole;
-    struct EntityPosY16 part16;
+    struct EntityPosY16 split;
 };
 
 struct EwramData_unk504_8 {
@@ -995,14 +997,15 @@ struct CameraFrac8 {
     u8 integer1;
 };
 
+/* Same split of a 16.16 scroll position as in union EntityPosX. */
 struct CameraFrac16 {
-    u16 fraction;
-    u16 integer;
+    u16 subpixel;
+    u16 pixel;
 };
 
 union CameraPart {
     struct CameraFrac8 part8;
-    struct CameraFrac16 part16;
+    struct CameraFrac16 split;
     s32 whole;
 };
 

@@ -91,10 +91,10 @@ void HeadStackEffect_UpdateFallingPiece(struct EwramData_EntityData *entity)
     case OBJ_STATE_ACTIVE:
         EntityAccelerateAndMove(entity, 0x80000);
 
-        x = (s16)entity->posX.part16.integer;
+        x = (s16)entity->posX.split.pixel;
         bg = &gEwramData->bgInfo[1];
-        if (Collision_IsPointSolid(x + (s16)bg->xPos.part16.integer,
-                entity->posY.part16.integer + (s16)bg->yPos.part16.integer)
+        if (Collision_IsPointSolid(x + (s16)bg->xPos.split.pixel,
+                entity->posY.split.pixel + (s16)bg->yPos.split.pixel)
             && entity->timer != 0)
         {
             if (entity->timer == 0x40)
@@ -145,8 +145,8 @@ void HeadStackEffect_UpdateEmitter(struct EwramData_EntityData *entity)
                 struct EwramData_EntityData *effect = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadStackEffect_UpdateFallingPiece);
                 if (effect != NULL)
                 {
-                    effect->posX.part16.integer = entity->posX.part16.integer + RandomSigned(0x10);
-                    effect->posY.part16.integer = entity->posY.part16.integer + RandomSigned(8) - 0x10;
+                    effect->posX.split.pixel = entity->posX.split.pixel + RandomSigned(0x10);
+                    effect->posY.split.pixel = entity->posY.split.pixel + RandomSigned(8) - 0x10;
                     effect->scrollWithBg = 1;
                 }
             }
@@ -227,8 +227,8 @@ void HeadStackEffect_UpdateAttack(struct EwramData_EntityData *entity)
             child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadStackEffect_UpdateEmitter);
             if (child != NULL)
             {
-                child->posX.part16.integer = entity->posX.part16.integer;
-                child->posY.part16.integer = entity->posY.part16.integer + 0x10;
+                child->posX.split.pixel = entity->posX.split.pixel;
+                child->posY.split.pixel = entity->posY.split.pixel + 0x10;
                 child->flipX = entity->flipX;
                 child->scrollWithBg = 1;
             }
@@ -292,8 +292,8 @@ void HeadStackProjectile_Update(struct EwramData_EntityData *entity)
             child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, HeadStackEffect_UpdateParticle);
             if (child != NULL)
             {
-                child->posX.part16.integer = entity->posX.part16.integer + RandomSigned(4);
-                child->posY.part16.integer = entity->posY.part16.integer + RandomSigned(8);
+                child->posX.split.pixel = entity->posX.split.pixel + RandomSigned(4);
+                child->posY.split.pixel = entity->posY.split.pixel + RandomSigned(8);
                 child->velX.whole = -(entity->velX.whole + RandomSigned(0x8000)) / 4;
                 child->velY.whole = -0x1000;
                 child->accelX.whole = -0x100;
@@ -356,8 +356,8 @@ void HeadStackSegment_UpdateAttack(struct EwramData_EntityData *entity)
                 spawned->flipX = entity->flipX;
                 if (entity->flipX)
                     off = 4;
-                spawned->posX.part16.integer = Pos_AddOffset(&entity->posX.part16.integer, off);
-                spawned->posY.part16.integer = entity->posY.part16.integer - 10;
+                spawned->posX.split.pixel = Pos_AddOffset(&entity->posX.split.pixel, off);
+                spawned->posY.split.pixel = entity->posY.split.pixel - 10;
                 spawned->scrollWithBg = 1;
                 spawned->attack = entity->attack;
                 ENTITY_OWNER(spawned) = entity;
@@ -376,9 +376,9 @@ void HeadStackSegment_UpdateAttack(struct EwramData_EntityData *entity)
                 {
                     s32 dy;
 
-                    spawned->posX.part16.integer = entity->posX.part16.integer + offset + RandomSigned(0x10);
+                    spawned->posX.split.pixel = entity->posX.split.pixel + offset + RandomSigned(0x10);
                     dy = RandomSigned(0x10) - 0x10;
-                    spawned->posY.part16.integer = dy + entity->posY.part16.integer;
+                    spawned->posY.split.pixel = dy + entity->posY.split.pixel;
                     spawned->velY.whole = RandomSigned(0x4000) - 0x1000;
                     spawned->accelY.whole = -0x800;
                     spawned->scrollWithBg = 1;
@@ -481,8 +481,8 @@ s32 HeadStackSegment_UpdateDeath(struct EwramData_EntityData *entity)
                 const struct HeadStackGraphics *t = &sHeadStackDebrisGraphics[entity->ext.headStack.type];
                 Entity_LoadGraphics(piece, t->graphics, t->palette, 0, t->spriteSheet);
                 piece->animFrame = i;
-                piece->posX.part16.integer = entity->posX.part16.integer;
-                piece->posY.part16.integer = entity->posY.part16.integer;
+                piece->posX.split.pixel = entity->posX.split.pixel;
+                piece->posY.split.pixel = entity->posY.split.pixel;
                 piece->velX.whole = RandomSigned(0x10) << 13;
                 piece->velY.whole = (RandomSigned(0x10) << 12) - 0x30000;
                 piece->accelY.whole = Q16(0.125);
@@ -516,7 +516,7 @@ static inline s32 SlotY(u32 idx)
 {
     struct EwramData_EntityData *slot = &gEwramData->entityData[idx];
 
-    return slot->posY.part16.integer;
+    return slot->posY.split.pixel;
 }
 
 static inline s32 HeadStack_GetSupportY(struct EwramData_EntityData *owner, u8 *slots, s32 level)
@@ -527,7 +527,7 @@ static inline s32 HeadStack_GetSupportY(struct EwramData_EntityData *owner, u8 *
         if (slots[i - 1] != 0)
             return SlotY(slots[i - 1]);
     }
-    return owner->posY.part16.integer;
+    return owner->posY.split.pixel;
 }
 
 /**
@@ -544,14 +544,14 @@ void HeadStackSegment_Settle(struct EwramData_EntityData *entity)
 
     y -= 22;
     entity->posY.whole += entity->velY.whole;
-    old = entity->posY.part16.integer;
+    old = entity->posY.split.pixel;
 
-    cur = entity->posY.part16.integer;
+    cur = entity->posY.split.pixel;
     y <<= 16;
     y >>= 16;
     if (cur >= y)
     {
-        entity->posY.part16.integer = Approach(y, old);
+        entity->posY.split.pixel = Approach(y, old);
         entity->velY.whole = 0x1000;
     }
 
@@ -583,7 +583,7 @@ void HeadStackSegment_Update(struct EwramData_EntityData *entity)
     {
     case HEAD_STACK_SEGMENT_STATE_WAIT:
         if (entity->subState == 0
-            && Target_IsInRect((s16)(entity->posX.part16.integer - 0x50), (s16)(entity->posY.part16.integer - 0x3C), 0xA0, 0x78))
+            && Target_IsInRect((s16)(entity->posX.split.pixel - 0x50), (s16)(entity->posY.split.pixel - 0x3C), 0xA0, 0x78))
         {
             entity->state = HEAD_STACK_SEGMENT_STATE_ATTACK;
             entity->stage = 0;
@@ -638,7 +638,7 @@ void HeadStack_Create(struct EwramData_EntityData *entity, s32 type)
     if (!gEwramData->gameState.bestiaryPreview)
     {
         Entity_SnapToGround(entity);
-        entity->posY.part16.integer++;
+        entity->posY.split.pixel++;
     }
     else
     {

@@ -111,11 +111,11 @@ s32 Minotaur_CheckAttackChance(struct EwramData_EntityData *entity, s32 mask)
 /* Ballistic fragment: bounce once against room geometry, then fall away. */
 static inline s32 FragmentHitsGround(struct EwramData_EntityData *entity)
 {
-    s32 x = (s16)entity->posX.part16.integer;
+    s32 x = (s16)entity->posX.split.pixel;
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
     s32 y;
-    x += (s16)bg->xPos.part16.integer;
-    y = entity->posY.part16.integer + (s16)bg->yPos.part16.integer;
+    x += (s16)bg->xPos.split.pixel;
+    y = entity->posY.split.pixel + (s16)bg->yPos.split.pixel;
     return Collision_GetGroundOffsetWide(x, y + 4);
 }
 void MinotaurAxePiece_Update(struct EwramData_EntityData *entity)
@@ -237,8 +237,8 @@ void MinotaurSwingTrail_Update(struct EwramData_EntityData *entity)
         entity->hidden = 0;
         entity->subState = parent->ext.minotaur.animStep - 4;
         entity->flipX = parent->flipX;
-        entity->posX.part16.integer = parent->posX.part16.integer;
-        entity->posY.part16.integer = parent->posY.part16.integer - 0x10;
+        entity->posX.split.pixel = parent->posX.split.pixel;
+        entity->posY.split.pixel = parent->posY.split.pixel - 0x10;
         entity->ext.minotaurTrail.angle -= 0x400;
         rot = entity->ext.minotaurTrail.angle;
         angle = (rot - 0x6000) & 0xFFFF;
@@ -315,13 +315,13 @@ static inline const struct WeaponFrame *FindFrame(const struct WeaponFrame *fram
 static inline s32 ScreenY(u16 y)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
-    s32 b = bg->yPos.part16.integer;
+    s32 b = bg->yPos.split.pixel;
     return (s16)y - b;
 }
 static inline s32 ScreenX(s32 x)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
-    return x - bg->xPos.part16.integer;
+    return x - bg->xPos.split.pixel;
 }
 
 void MinotaurAxe_Update(struct EwramData_EntityData *entity)
@@ -402,18 +402,18 @@ void MinotaurAxe_Update(struct EwramData_EntityData *entity)
 
         ofs = offset;
         Sprite_GetPartCornerOffset(parent, 0, ofs);
-        entity->posX.part16.integer = parent->posX.part16.integer + offset[0];
-        entity->posY.part16.integer = ofs[1] + parent->posY.part16.integer;
+        entity->posX.split.pixel = parent->posX.split.pixel + offset[0];
+        entity->posY.split.pixel = ofs[1] + parent->posY.split.pixel;
 
         found = FindFrame(sMinotaurAxeFrames[parent->animScriptIndex], parent);
         if (found == NULL)
             break;
         entity->ext.minotaurAxe.spin = found->angle;
         if (entity->flipX)
-            entity->posX.part16.integer -= found->dx;
+            entity->posX.split.pixel -= found->dx;
         else
-            entity->posX.part16.integer += found->dx;
-        entity->posY.part16.integer += found->dy;
+            entity->posX.split.pixel += found->dx;
+        entity->posY.split.pixel += found->dy;
         break;
     case MINOTAUR_AXE_STATE_THROW:
         PlaySong(0x86);
@@ -475,8 +475,8 @@ void MinotaurAxe_Update(struct EwramData_EntityData *entity)
         {
             Sprite_Attach(piece, sCommonObjectSpriteSheet, graphics, 6);
             piece->animFrame = Mod(RandomNumberGenerator() >> 4, 3) + 0x40;
-            piece->posX.part16.integer = ScreenX((s16)rx + RandomSigned(4));
-            piece->posY.part16.integer = ScreenY(ry) - 8;
+            piece->posX.split.pixel = ScreenX((s16)rx + RandomSigned(4));
+            piece->posY.split.pixel = ScreenY(ry) - 8;
             piece->flipX = RandomNumberGenerator() & 1;
             piece->spriteLayer = 0x11;
             piece->scrollWithBg = 1;
@@ -752,7 +752,7 @@ void Minotaur_Init(struct EwramData_EntityData *entity, s32 variant)
     Entity_EnableBoxes(entity, Minotaur_DamagePlayerOnContact, Minotaur_OnHit);
     Entity_UpdateBoxes(entity);
     Entity_SnapToGround(entity);
-    entity->posY.part16.integer++;
+    entity->posY.split.pixel++;
     entity->scrollWithBg = 1;
     entity->state = MINOTAUR_STATE_IDLE;
     if (entity->spawnParam0 != 0)

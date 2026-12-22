@@ -866,7 +866,7 @@ void Nemesis_UpdateDeath(struct EwramData_EntityData *entity)
     case STEP_RUN:
         entity->posY.whole += entity->velY.whole;
         entity->velY.whole += entity->accelY.whole;
-        if ((s16)entity->posY.part16.integer > 0xAA || entity->timer++ > 0x40)
+        if ((s16)entity->posY.split.pixel > 0xAA || entity->timer++ > 0x40)
         {
             ObjAffine_Free(entity->affineIndex);
             entity->deleteRequested = 1;
@@ -1059,8 +1059,8 @@ void Effect_FollowParentHitBox(struct EwramData_EntityData *entity)
         entity->state++;
     }
     case OBJ_STATE_ACTIVE:
-        entity->posX.part16.integer = parent->posX.part16.integer + attackBox.x;
-        entity->posY.part16.integer = parent->posY.part16.integer + attackBox.y;
+        entity->posX.split.pixel = parent->posX.split.pixel + attackBox.x;
+        entity->posY.split.pixel = parent->posY.split.pixel + attackBox.y;
         break;
     }
 }

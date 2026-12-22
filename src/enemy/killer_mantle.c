@@ -278,7 +278,7 @@ void KillerMantle_UpdateHover(struct EwramData_EntityData *entity)
             speed = -speed;
         entity->timer = 0;
         if ((Player_GetFocusedActionFlags() & (PLAYER_ACTION_ANY_ATTACK | PLAYER_ACTION_BLUE_SOUL))
-            && ABS((s16)Target_GetPixelX(entity) - (s16)entity->posX.part16.integer) <= 79)
+            && ABS((s16)Target_GetPixelX(entity) - (s16)entity->posX.split.pixel) <= 79)
         {
             back = entity->stage;
             if (entity->flipX)
@@ -535,8 +535,8 @@ void CockatriceFamilyPart_FollowOwner(struct EwramData_EntityData *entity, struc
     if (entity->flipX)
         offset = -offset;
     Sprite_GetPartCornerOffset(owner, 4, &point.x);
-    entity->posX.part16.integer = offset + (owner->posX.part16.integer + point.x);
-    entity->posY.part16.integer = point.y + owner->posY.part16.integer;
+    entity->posX.split.pixel = offset + (owner->posX.split.pixel + point.x);
+    entity->posY.split.pixel = point.y + owner->posY.split.pixel;
 }
 
 /**
@@ -877,7 +877,7 @@ void CockatriceFamily_Create(struct EwramData_EntityData *entity, s32 paletteSlo
     Hit_Enable(entity, 8, Enemy_OnContact, CockatriceFamily_OnHit);
     Entity_UpdateBoxes(entity);
     Entity_SnapToGround(entity);
-    entity->posY.part16.integer++;
+    entity->posY.split.pixel++;
     entity->state = COCKATRICE_FAMILY_STATE_PATROL;
 }
 

@@ -600,12 +600,12 @@ void SaveData_StorePlayerPosition(struct GameState *gameState)
     gameState->currentArea = GetAreaFromMapPosition(roomX, roomY);
     gameState->currentRoom = GetRoomFromMapPosition(roomX, roomY);
 
-    gameState->savedPlayerX = gEwramData->playerState.player->posX.part16.integer;
-    gameState->savedPlayerY = gEwramData->playerState.player->posY.part16.integer;
+    gameState->savedPlayerX = gEwramData->playerState.player->posX.split.pixel;
+    gameState->savedPlayerY = gEwramData->playerState.player->posY.split.pixel;
 
     bg = &gEwramData->bgInfo[1];
-    gameState->savedCameraX = bg->xPos.part16.integer;
-    gameState->savedCameraY = bg->yPos.part16.integer;
+    gameState->savedCameraX = bg->xPos.split.pixel;
+    gameState->savedCameraY = bg->yPos.split.pixel;
 
     if (metadata->heightCells < 2)
     {

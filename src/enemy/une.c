@@ -224,7 +224,7 @@ void Une_UpdateGrow(struct EwramData_EntityData *entity)
             Anim_StartIndexed(entity, 1, 0, 0);
             entity->animDone = 0;
         }
-        else if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x64), (s16)(entity->posY.part16.integer - 0xA0), 0xC8, 0x140))
+        else if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x64), (s16)(entity->posY.split.pixel - 0xA0), 0xC8, 0x140))
         {
             Anim_StartIndexed(entity, 1, 0, 0);
             entity->subState++;

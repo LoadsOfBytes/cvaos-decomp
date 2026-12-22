@@ -98,8 +98,8 @@ void Roller_SpawnDebris(struct EwramData_EntityData *parent)
         {
             Entity_LoadGraphics(entity, sRollerGfx, sRollerPalette, 0, sRollerSpriteSheet);
             entity->animFrame = 3;
-            entity->posX.part16.integer = (s16)parent->posX.part16.integer + (i * 16 - 16);
-            entity->posY.part16.integer = parent->posY.part16.integer;
+            entity->posX.split.pixel = (s16)parent->posX.split.pixel + (i * 16 - 16);
+            entity->posY.split.pixel = parent->posY.split.pixel;
             entity->velX.whole = (i << 17) - 0x10000 + (RandomSigned(8) << 12);
             entity->velY.whole = (RandomSigned(0x10) << 12) - 0x30000;
             entity->accelY.whole = Q16(0.125);
@@ -117,8 +117,8 @@ void Roller_SpawnDebris(struct EwramData_EntityData *parent)
 
             Entity_LoadGraphics(entity, sRollerGfx, sRollerPalette, 0, sRollerSpriteSheet);
             entity->animFrame = (RandomNumberGenerator() & 1) + 4;
-            entity->posX.part16.integer = parent->posX.part16.integer + RandomSigned(0x10);
-            entity->posY.part16.integer = parent->posY.part16.integer + RandomSigned(0x10);
+            entity->posX.split.pixel = parent->posX.split.pixel + RandomSigned(0x10);
+            entity->posY.split.pixel = parent->posY.split.pixel + RandomSigned(0x10);
             entity->velX.whole = RandomSigned(0x10) << 12;
             entity->velY.whole = (RandomSigned(0x20) << 12) - 0x30000;
             entity->accelY.whole = Q16(0.125);
@@ -224,8 +224,8 @@ void RollerVariant0_Update(struct EwramData_EntityData *entity)
         entity->velY.whole = 0;
         entity->accelY.whole = 0;
         bg = &gEwramData->bgInfo[1];
-        entity->posX.part16.integer = entity->ext.roller.roomX - bg->xPos.part16.integer;
-        entity->posY.part16.integer = entity->ext.roller.roomY - bg->yPos.part16.integer;
+        entity->posX.split.pixel = entity->ext.roller.roomX - bg->xPos.split.pixel;
+        entity->posY.split.pixel = entity->ext.roller.roomY - bg->yPos.split.pixel;
         entity->state = ROLLER0_STATE_GROW;
         break;
     }
@@ -273,8 +273,8 @@ static inline s32 Roller_WallLeftCorrectionInline(struct EwramData_EntityData *e
     s32 px = x;
     s32 v;
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
-    s32 roomX = (px - (s16)bg->xPos.part16.integer) << 16;
-    s32 roomY = ((y - (s16)bg->yPos.part16.integer) << 16) + 0x40000;
+    s32 roomX = (px - (s16)bg->xPos.split.pixel) << 16;
+    s32 roomY = ((y - (s16)bg->yPos.split.pixel) << 16) + 0x40000;
 
     if ((u32)(entity->posY.whole - roomY) > 0x7FFFF)
         return 0;
@@ -307,8 +307,8 @@ static inline s32 Roller_WallRightCorrectionInline(struct EwramData_EntityData *
     s32 px = x;
     s32 v;
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
-    s32 roomX = (px - (s16)bg->xPos.part16.integer) << 16;
-    s32 roomY = ((y - (s16)bg->yPos.part16.integer) << 16) + 0x40000;
+    s32 roomX = (px - (s16)bg->xPos.split.pixel) << 16;
+    s32 roomY = ((y - (s16)bg->yPos.split.pixel) << 16) + 0x40000;
 
     if ((u32)(entity->posY.whole - roomY) > 0x7FFFF)
         return 0;
@@ -506,16 +506,16 @@ void RollerVariant1_Update(struct EwramData_EntityData *entity)
 
 static inline u16 RoomX(struct EwramData_EntityData *entity)
 {
-    u16 x = entity->posX.part16.integer;
+    u16 x = entity->posX.split.pixel;
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
-    return bg->xPos.part16.integer + x;
+    return bg->xPos.split.pixel + x;
 }
 
 static inline u16 RoomY(struct EwramData_EntityData *entity)
 {
-    u16 y = entity->posY.part16.integer;
+    u16 y = entity->posY.split.pixel;
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
-    return bg->yPos.part16.integer + y;
+    return bg->yPos.split.pixel + y;
 }
 
 /**
@@ -532,7 +532,7 @@ void RollerVariant2_Update(struct EwramData_EntityData *entity)
     {
         Player_QueueEntity(entity, 3);
         if (gEwramData->playerState.standingPlatform == entity)
-            Player_SetXFraction((s16)entity->posX.part16.fraction);
+            Player_SetXFraction((s16)entity->posX.split.subpixel);
     }
     switch (entity->state)
     {
@@ -588,8 +588,8 @@ void Roller_Draw(struct EwramData_EntityData *entity)
     s32 oldY = entity->posY.whole;
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
 
-    entity->posX.part16.integer = entity->ext.roller.prevX - bg->xPos.part16.integer;
-    entity->posY.part16.integer = entity->ext.roller.prevY - bg->yPos.part16.integer;
+    entity->posX.split.pixel = entity->ext.roller.prevX - bg->xPos.split.pixel;
+    entity->posY.split.pixel = entity->ext.roller.prevY - bg->yPos.split.pixel;
     Sprite_DrawEntity(entity);
     entity->posX.whole = oldX;
     entity->posY.whole = oldY;

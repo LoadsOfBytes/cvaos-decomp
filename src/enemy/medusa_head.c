@@ -103,7 +103,7 @@ void EnemyMedusaHeadUpdate(struct EwramData_EntityData *entity)
                 else
                     head->posX.whole = -0x100000;
                 x = (RandomNumberGenerator() & 0x3F) + 0x40;
-                head->posY.part16.integer = x;
+                head->posY.split.pixel = x;
                 head->scrollWithBg = 1;
                 head->spawnIndex = 0;
                 head->enemyId = entity->enemyId;

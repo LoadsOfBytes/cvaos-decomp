@@ -115,8 +115,8 @@ void EnemyKyomaDemonCreate(struct EwramData_EntityData *entity)
     entity->scrollWithBg = 0;
     random = RandomNumberGenerator() % 32 + 32;
     entity->ext.kyomaDemon.lurkTimer = random;
-    entity->ext.kyomaDemon.homeX = entity->posX.part16.integer + camera->xPos.part16.integer;
-    entity->ext.kyomaDemon.homeY = entity->posY.part16.integer + camera->yPos.part16.integer;
+    entity->ext.kyomaDemon.homeX = entity->posX.split.pixel + camera->xPos.split.pixel;
+    entity->ext.kyomaDemon.homeY = entity->posY.split.pixel + camera->yPos.split.pixel;
     if (entity->spawnParam0 != 0)
     {
         entity->state = KYOMA_DEMON_STATE_DEATH;
@@ -166,8 +166,8 @@ void KyomaDemon_UpdateLurk(struct EwramData_EntityData *entity)
     }
         entity->posX.whole = ew->playerState.player->posX.whole + 0x100000;
         entity->posY.whole = ew->playerState.player->posY.whole;
-        ppx = &entity->posX.part16.integer;
-        px = *ppx + (s16)bg->xPos.part16.integer;
+        ppx = &entity->posX.split.pixel;
+        px = *ppx + (s16)bg->xPos.split.pixel;
         x = entity->ext.kyomaDemon.homeX;
         if (px < x - 0x20 || px > x + 0x20)
         {
@@ -189,7 +189,7 @@ void KyomaDemon_UpdateLurk(struct EwramData_EntityData *entity)
         if (entity->ext.kyomaDemon.lurkTimer <= 0)
         {
             entity->ext.kyomaDemon.lurkTimer = RandomNumberGenerator() % 64 + 64;
-            px = *ppx + (s16)bg->xPos.part16.integer;
+            px = *ppx + (s16)bg->xPos.split.pixel;
             x = entity->ext.kyomaDemon.homeX;
             if (px > x - 10 && px < x + 10)
             {
@@ -220,7 +220,7 @@ void KyomaDemon_UpdateLurk(struct EwramData_EntityData *entity)
         entity->flipX = IsNotFlippedX(ew->playerState.player);
         entity->posX.whole = ew->playerState.player->posX.whole + 0x100000;
         entity->posY.whole = ew->playerState.player->posY.whole;
-        px = (s16)entity->posX.part16.integer + (s16)bg->xPos.part16.integer;
+        px = (s16)entity->posX.split.pixel + (s16)bg->xPos.split.pixel;
         x = entity->ext.kyomaDemon.homeX;
         if (px < x - 0x20 || px > x + 0x20)
             entity->hidden = 1;

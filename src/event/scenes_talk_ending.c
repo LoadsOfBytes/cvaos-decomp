@@ -483,8 +483,8 @@ void EventSceneMeetHammer_Init(struct EwramData_EntityData *entity)
         Anim_Update(entity);
         ewram = gEwramData;
         background = &ewram->bgInfo[1];
-        entity->posX.part16.integer = 96 - background->xPos.part16.integer;
-        entity->posY.part16.integer = 160 - background->yPos.part16.integer;
+        entity->posX.split.pixel = 96 - background->xPos.split.pixel;
+        entity->posY.split.pixel = 160 - background->yPos.split.pixel;
         facing = 0;
         actors = &ewram->playerState;
         if (entity->posX.whole < actors->player->posX.whole)
@@ -554,9 +554,9 @@ s32 EventSceneMeetHammer_Update(struct EwramData_EntityData *entity)
             case EVENT_SCENE_HAMMER_APPROACH_WALK_PLAYER:
             {
                 struct EwramData_EntityData *player = gEwramData->playerState.player;
-                if ((s16)player->posX.part16.integer <= 160)
+                if ((s16)player->posX.split.pixel <= 160)
                 {
-                    player->posX.part16.integer = 160;
+                    player->posX.split.pixel = 160;
                     entity->stage++;
                 }
                 else
@@ -580,7 +580,7 @@ s32 EventSceneMeetHammer_Update(struct EwramData_EntityData *entity)
                 entity->stage++;
                 /* fall through */
             case EVENT_SCENE_HAMMER_LEAVE_WALK:
-                if ((s16)entity->posX.part16.integer > 255)
+                if ((s16)entity->posX.split.pixel > 255)
                 {
                     Sound_Play(MUSIC_PLAYER_MUTE(0));
                     event->textWindowPause = 0;
@@ -617,7 +617,7 @@ s32 EventSceneMeetHammer_Update(struct EwramData_EntityData *entity)
 /* Draw horizontally offset copies, restoring the original position. */
 void EventSceneHammerTalk_DrawOffsetCopies(struct EwramData_EntityData *entity)
 {
-    s16 x = entity->posX.part16.integer;
+    s16 x = entity->posX.split.pixel;
     s32 count = 1;
     s32 i;
 
@@ -628,16 +628,16 @@ void EventSceneHammerTalk_DrawOffsetCopies(struct EwramData_EntityData *entity)
     for (i = 0; i < count; i++)
     {
         if (i == 0)
-            entity->posX.part16.integer = (s16)x - 16;
+            entity->posX.split.pixel = (s16)x - 16;
         else if (i == 1)
-            entity->posX.part16.integer = (s16)x + 16;
+            entity->posX.split.pixel = (s16)x + 16;
         else if (i == 2)
-            entity->posX.part16.integer = (s16)x - 8;
+            entity->posX.split.pixel = (s16)x - 8;
         else
-            entity->posX.part16.integer = (s16)x + 8;
+            entity->posX.split.pixel = (s16)x + 8;
         Sprite_Draw(entity);
     }
-    entity->posX.part16.integer = x;
+    entity->posX.split.pixel = x;
 }
 
 /**
@@ -662,8 +662,8 @@ void EventSceneHammerTalk_Init(struct EwramData_EntityData *entity)
         {
             Anim_StartIndexed(entity->ext.event26.actor, 4, 0, 0);
             Anim_Update(entity->ext.event26.actor);
-            entity->ext.event26.actor->posX.part16.integer = entity->posX.part16.integer;
-            entity->ext.event26.actor->posY.part16.integer = entity->posY.part16.integer;
+            entity->ext.event26.actor->posX.split.pixel = entity->posX.split.pixel;
+            entity->ext.event26.actor->posY.split.pixel = entity->posY.split.pixel;
             entity->ext.event26.actor->spriteLayer = entity->spriteLayer + 1;
             entity->ext.event26.actor->drawFunc = EventSceneHammerTalk_DrawOffsetCopies;
             entity->ext.event26.actor->updateFunc = EntityUpdateNothing;
@@ -691,8 +691,8 @@ s32 EventSceneHammerTalk_Update(struct EwramData_EntityData *entity)
         /* fall through */
     case HAMMER_TALK_STATE_WAIT_FOR_PLAYER:
         if (Entity_IsInRect(gEwramData->playerState.player,
-                (s16)(entity->posX.part16.integer - 32),
-                (s16)(entity->posY.part16.integer - 32), 64, 64)
+                (s16)(entity->posX.split.pixel - 32),
+                (s16)(entity->posY.split.pixel - 32), 64, 64)
             && (input & (KEY_UP | KEY_B)) && gEwramData->gameState.timeStopTimer == 0)
         {
             s32 facing;
@@ -838,8 +838,8 @@ s32 EventSceneMinaTalk_Update(struct EwramData_EntityData *entity)
         entity->stage = result;
         entity->subState = result;
     case MINA_TALK_STATE_WAIT_FOR_PLAYER:
-        if (Entity_IsInRect(gEwramData->playerState.player, (s16)(entity->posX.part16.integer - 0x10),
-                (s16)(entity->posY.part16.integer - 0x20), 0x30, 0x40)
+        if (Entity_IsInRect(gEwramData->playerState.player, (s16)(entity->posX.split.pixel - 0x10),
+                (s16)(entity->posY.split.pixel - 0x20), 0x30, 0x40)
             && (input & (KEY_UP | KEY_B)) && gEwramData->gameState.timeStopTimer == 0)
         {
             s32 facing;
@@ -1206,8 +1206,8 @@ s32 EventSceneUnconsciousYoko_Update(struct EwramData_EntityData *entity)
         /* fall through */
     case UNCONSCIOUS_YOKO_STATE_WAIT_FOR_PLAYER:
         if (Entity_IsInRect(gEwramData->playerState.player,
-                (s16)(entity->posX.part16.integer - 24),
-                (s16)(entity->posY.part16.integer - 32), 36, 64)
+                (s16)(entity->posX.split.pixel - 24),
+                (s16)(entity->posY.split.pixel - 32), 36, 64)
             && (input & (KEY_UP | KEY_B)) && gEwramData->gameState.timeStopTimer == 0)
         {
             struct PlayerState *actors = &gEwramData->playerState;

@@ -227,7 +227,7 @@ void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
         entity->posX.whole += entity->velX.whole;
         entity->posY.whole += entity->velY.whole;
         entity->velY.whole += entity->accelY.whole;
-        if (Collision_GetTileOnScreenWide((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer))
+        if (Collision_GetTileOnScreenWide((s16)entity->posX.split.pixel, (s16)entity->posY.split.pixel))
         {
             Entity_SnapToGround(entity);
             entity->subState++;
@@ -336,20 +336,20 @@ void Fleaman_UpdateMovement(struct EwramData_EntityData *entity)
         ys = (s16)y;
         d = Collision_GetPushDown(xs, ys - 10);
         if (d)
-            entity->posY.part16.integer = Pos_Add(entity->posY.part16.integer, d);
+            entity->posY.split.pixel = Pos_Add(entity->posY.split.pixel, d);
         if (entity->velX.whole > 0)
         {
             d = Collision_GetPushLeft(xs + 8, ys - 8);
             if (d)
-                entity->posX.part16.integer = Pos_Add(entity->posX.part16.integer, d);
+                entity->posX.split.pixel = Pos_Add(entity->posX.split.pixel, d);
         }
         if (entity->velX.whole < 0)
         {
             d = Collision_GetPushRight((s16)x - 8, (s16)y - 8);
             if (d)
-                entity->posX.part16.integer = Pos_Add(entity->posX.part16.integer, d);
+                entity->posX.split.pixel = Pos_Add(entity->posX.split.pixel, d);
         }
-        if (Collision_GetTileOnScreenWide((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer))
+        if (Collision_GetTileOnScreenWide((s16)entity->posX.split.pixel, (s16)entity->posY.split.pixel))
         {
             if (entity->subState == FLEAMAN_MOVEMENT_HOP)
             {

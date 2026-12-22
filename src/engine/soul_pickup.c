@@ -45,7 +45,7 @@ enum {
 
 static inline void Entity_AddY(struct EwramData_EntityData *entity, s16 dy)
 {
-    entity->posY.part16.integer += dy;
+    entity->posY.split.pixel += dy;
 }
 
 void SoulPickup_Update(struct EwramData_EntityData *);
@@ -73,8 +73,8 @@ struct EwramData_EntityData *SoulPickup_Create(s32 x, s32 y, s32 palette, s32 so
         Hit_Enable(entity, 0xB, Pickup_Collect, 0);
         entity->hit.flags |= HIT_NO_DAMAGE;
         HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
-        entity->posX.part16.integer = x;
-        entity->posY.part16.integer = y;
+        entity->posX.split.pixel = x;
+        entity->posY.split.pixel = y;
         entity->scrollWithBg = 1;
         if (stationary == 0)
         {
@@ -193,7 +193,7 @@ void SoulPickup_UpdateContainer(struct EwramData_EntityData *entity)
         }
         if (hit & 0x1E)
         {
-            other = SoulPickup_Create(entity->posX.part16.integer, (u16)entity->posY.part16.integer,
+            other = SoulPickup_Create(entity->posX.split.pixel, (u16)entity->posY.split.pixel,
                 entity->enemyId, entity->spawnParam1, 0);
             if (other != NULL)
             {
@@ -243,8 +243,8 @@ struct EwramData_EntityData *SoulPickup_CreateContainer(s32 x, s32 y, s32 varian
         Hit_Enable(entity, 0, NULL, 0);
         entity->hit.flags |= HIT_NO_ATTACK;
         HitBox_SetBodyRaw(entity, HITBOX(-8, -32, 16, 32));
-        entity->posX.part16.integer = x;
-        entity->posY.part16.integer = y;
+        entity->posX.split.pixel = x;
+        entity->posY.split.pixel = y;
         Entity_SnapToGround(entity);
         entity->ext.soulContainer.palette = Soul_GetPickupPalette(variant);
         child = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, SoulPickup_UpdateContainerAnimation);
@@ -283,8 +283,8 @@ struct EwramData_EntityData *Effect_CreateHomingOrb(struct EwramData_EntityData 
         Anim_Update(entity);
         entity->stage = 1;
         entity->drawFunc = Sprite_DrawEntity;
-        entity->posX.part16.integer = x;
-        entity->posY.part16.integer = y;
+        entity->posX.split.pixel = x;
+        entity->posY.split.pixel = y;
         entity->scrollWithBg = 1;
         entity->ext.homingOrb.angle = Entity_AngleToPoint(entity, owner->posX.whole, owner->posY.whole + dy);
         if (owner == gEwramData->playerState.player)
@@ -355,7 +355,7 @@ void Effect_UpdateHomingOrb(struct EwramData_EntityData *entity)
     }
     if (entity->stage != 0)
         Anim_Update(entity);
-    if (Entity_IsInRect(entity->ext.homingOrb.target, (s16)(entity->posX.part16.integer - 10), (s16)(entity->posY.part16.integer - 10), 20, 20))
+    if (Entity_IsInRect(entity->ext.homingOrb.target, (s16)(entity->posX.split.pixel - 10), (s16)(entity->posY.split.pixel - 10), 20, 20))
     {
         Effect_SpawnAttachedAnimation(entity->ext.homingOrb.target, 12, 6, 0, entity->ext.homingOrb.targetDy);
         PlaySong(SE_SOUL_ACQUIRED);
@@ -380,10 +380,10 @@ void Pickup_UpdateBouncing(struct EwramData_EntityData *e)
 
     Hit_CheckWithPlayer(&res, e);
     EntityAccelerateAndMove(e, 0x40000);
-    px = &e->posX.part16.integer;
+    px = &e->posX.split.pixel;
     bg = &gEwramData->bgInfo[1];
-    x = *px + bg->xPos.part16.integer;
-    y = e->posY.part16.integer + bg->yPos.part16.integer;
+    x = *px + bg->xPos.split.pixel;
+    y = e->posY.split.pixel + bg->yPos.split.pixel;
     EntityDampVelocityX(e, 0x40);
     if (e->velX.whole > 0)
     {
@@ -409,9 +409,9 @@ void Pickup_UpdateBouncing(struct EwramData_EntityData *e)
             e->velX.whole = -e->velX.whole / 2;
         }
     }
-    p = &e->posX.part16.integer;
+    p = &e->posX.split.pixel;
     bg2 = &gEwramData->bgInfo[1];
-    x = *p + bg2->xPos.part16.integer;
+    x = *p + bg2->xPos.split.pixel;
     if (e->velY.whole > 0)
     {
         r = Collision_GetPushUp((s16)x, (s16)y);

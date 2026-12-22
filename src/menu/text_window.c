@@ -80,7 +80,7 @@ void TextWindow_LoadBackground(void *tiles, u8 *palette, struct BgMapMetadata *l
     Gfx_CopyResource(tiles, (void *)(VRAM_BASE + 0x6000), 1);
     BgPalette_LoadRange(palette, 0, 1, 0xD);
     BgMap_SetupPrimary(0, layer, 0, 0);
-    BgMap_Setup(2, bg[2].pBgMetadata, bg[2].xPos.part16.integer, bg[2].yPos.part16.integer);
+    BgMap_Setup(2, bg[2].pBgMetadata, bg[2].xPos.split.pixel, bg[2].yPos.split.pixel);
     gDisplayRegisters.bgOfs[0].hOfs = 4;
     map = (u16 *)(BG_SCREEN_ADDR(28));
     for (i = 0; i < 0x400; i++)

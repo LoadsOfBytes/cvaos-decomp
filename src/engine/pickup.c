@@ -144,8 +144,8 @@ struct EwramData_EntityData *Pickup_CreateMana(s32 x, s32 y, s32 large, s32 jump
         Hit_Enable(entity, 0xB, Pickup_Collect, 0);
         entity->hit.flags |= HIT_NO_DAMAGE;
         HitBox_SetAttackRaw(entity, HITBOX(-4, -4, 8, 8));
-        entity->posX.part16.integer = x;
-        entity->posY.part16.integer = y;
+        entity->posX.split.pixel = x;
+        entity->posY.split.pixel = y;
         entity->scrollWithBg = 1;
         entity->enemyId = 0;
         if (large)
@@ -194,7 +194,7 @@ void Pickup_UpdateDriftingMana(struct EwramData_EntityData *entity)
         entity->posX.whole += entity->velX.whole;
         entity->posY.whole += entity->velY.whole;
         entity->timer++;
-        dy = Collision_GetPushUp(ToRoomX((s16)entity->posX.part16.integer), ToRoomY((s16)entity->posY.part16.integer) + 4);
+        dy = Collision_GetPushUp(ToRoomX((s16)entity->posX.split.pixel), ToRoomY((s16)entity->posY.split.pixel) + 4);
         if (dy != 0)
         {
             entity->posY.whole -= dy;
@@ -235,8 +235,8 @@ void Pickup_Update(struct EwramData_EntityData *entity)
     {
         s32 x, y, h;
         entity->posY.whole += entity->velY.whole;
-        x = ToRoomX((s16)entity->posX.part16.integer);
-        y = ToRoomY((s16)entity->posY.part16.integer);
+        x = ToRoomX((s16)entity->posX.split.pixel);
+        y = ToRoomY((s16)entity->posY.split.pixel);
         h = entity->accelY.part16.integer;
         dy = (s16)Collision_GetPushUp(x, entity->enemyId <= 1 ? y + 8 + h : y + h);
         entity->velY.whole += Q16(0.125);
@@ -246,7 +246,7 @@ void Pickup_Update(struct EwramData_EntityData *entity)
             entity->ext.pickup.delay--;
         if (dy != 0)
         {
-            entity->posY.part16.integer += dy;
+            entity->posY.split.pixel += dy;
             entity->velY.whole = 0;
             if (entity->state == PICKUP_STATE_FALL)
             {
@@ -334,8 +334,8 @@ struct EwramData_EntityData *Pickup_CreateGold(s32 x, s32 y, s32 index)
         Hit_Enable(entity, 0xB, Pickup_Collect, 0);
         entity->hit.flags |= HIT_NO_DAMAGE;
         HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
-        entity->posX.part16.integer = x;
-        entity->posY.part16.integer = y;
+        entity->posX.split.pixel = x;
+        entity->posY.split.pixel = y;
         entity->scrollWithBg = 1;
         entity->enemyId = 1;
         entity->spawnParam1 = index;
@@ -453,8 +453,8 @@ struct EwramData_EntityData *Pickup_CreateItem(s32 x, s32 y, s32 type, s32 id, s
         Hit_Enable(entity, 0xB, Pickup_Collect, 0);
         entity->hit.flags |= HIT_NO_DAMAGE;
         HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
-        entity->posX.part16.integer = x;
-        entity->posY.part16.integer = y;
+        entity->posX.split.pixel = x;
+        entity->posY.split.pixel = y;
         entity->scrollWithBg = 1;
         entity->enemyId = type;
         entity->spawnParam1 = id;

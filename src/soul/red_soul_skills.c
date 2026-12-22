@@ -265,9 +265,9 @@ void BoneSoul_SpawnShatterDebris(struct EwramData_EntityData *owner)
         entity->spriteLayer = 0xD;
         entity->animFrame = (RandomNumberGenerator() & 1) + 0x40;
         offset = (RandomNumberGenerator() & 7) - 4;
-        entity->posX.part16.integer = offset + owner->posX.part16.integer;
+        entity->posX.split.pixel = offset + owner->posX.split.pixel;
         offset = (RandomNumberGenerator() & 7) - 4;
-        entity->posY.part16.integer = offset + owner->posY.part16.integer;
+        entity->posY.split.pixel = offset + owner->posY.split.pixel;
         entity->velX.whole = (RandomNumberGenerator() & 0xFF) << 8;
         if (RandomNumberGenerator() & 1)
             entity->velX.whole = -entity->velX.whole;
@@ -326,8 +326,8 @@ void BoneSoul_SpawnFlyingEffect(struct EwramData_EntityData *owner)
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 13;
         entity->flipX = owner->flipX;
-        entity->posX.part16.integer = owner->posX.part16.integer + point.x / 2;
-        entity->posY.part16.integer = owner->posY.part16.integer + point.y - 4;
+        entity->posX.split.pixel = owner->posX.split.pixel + point.x / 2;
+        entity->posY.split.pixel = owner->posY.split.pixel + point.y - 4;
         Anim_StartIndexed(entity, 5, 0, 1);
         Anim_Update(entity);
         entity->timer = 10;
@@ -435,7 +435,7 @@ void Skill_Skeleton_ZombieSoldier_RockArmor_WaiterSkeleton_GiantSkeleton_BomberA
         {
             if (--entity->timer == 0)
             {
-                Effect_SpawnParticleTemplateList(entity->posX.part16.integer, entity->posY.part16.integer, 0);
+                Effect_SpawnParticleTemplateList(entity->posX.split.pixel, entity->posY.split.pixel, 0);
                 entity->hit.flags &= ~HIT_NO_ATTACK;
                 entity->palette = 4;
                 entity->timer = 2;
@@ -529,8 +529,8 @@ void Skill_Skeleton_ZombieSoldier_RockArmor_WaiterSkeleton_GiantSkeleton_BomberA
 
                     if (bone == NULL)
                         break;
-                    bone->posX.part16.integer += RandomSpread(8);
-                    bone->posY.part16.integer += RandomSpread(8);
+                    bone->posX.split.pixel += RandomSpread(8);
+                    bone->posY.split.pixel += RandomSpread(8);
                     bone->velX.whole = -entity->velX.whole / 2 + (RandomSpread(0x100) << 9);
                     bone->velY.whole = RandomNumberGenerator() | 0xFFFF8000;
                     bone->accelY.whole = Q16(0.25);
@@ -707,8 +707,8 @@ void SkillWingedSkeletonUse(struct EwramData_EntityData *entity)
         entity->ext.skillWingedSkeleton.tipY = Sin(angle) << 4;
         EntityAccelerateAndMoveX(entity, 0x80000);
         EntityAccelerateAndMoveY(entity, 0x80000);
-        x = (s16)gEwramData->bgInfo[1].xPos.part16.integer + (s16)entity->posX.part16.integer + Q16_TO_INT(entity->ext.skillWingedSkeleton.tipX);
-        y = (s16)gEwramData->bgInfo[1].yPos.part16.integer + (s16)entity->posY.part16.integer + Q16_TO_INT(entity->ext.skillWingedSkeleton.tipY);
+        x = (s16)gEwramData->bgInfo[1].xPos.split.pixel + (s16)entity->posX.split.pixel + Q16_TO_INT(entity->ext.skillWingedSkeleton.tipX);
+        y = (s16)gEwramData->bgInfo[1].yPos.split.pixel + (s16)entity->posY.split.pixel + Q16_TO_INT(entity->ext.skillWingedSkeleton.tipY);
         if (Collision_GetTile((s16)x, (s16)y) && !Collision_IsPointSolid((s16)x, (s16)y))
         {
             entity->state = WINGED_SKELETON_SKILL_STATE_FADE;
@@ -939,7 +939,7 @@ void SkillRedMinotaurHitBoxUpdate(struct EwramData_EntityData *entity)
     dy = ABS(Q16_TO_INT(dy));
     if (parent->ext.skillRedMinotaur.scale > 0xFFFF)
     {
-        if (entity->posY.part16.integer < -dy || entity->posY.part16.integer > dy + 0xA0)
+        if (entity->posY.split.pixel < -dy || entity->posY.split.pixel > dy + 0xA0)
             parent->hidden = 1;
         else
             parent->hidden = 0;
@@ -1538,8 +1538,8 @@ static inline struct EwramData_EntityData *NearestTarget(struct EwramData_Entity
         struct EwramData_EntityData *target = gEwramData->playerState.trackedEntities[i];
         if (target != NULL)
         {
-            s32 dx = (s16)target->posX.part16.integer - (s16)entity->posX.part16.integer;
-            s32 dy = target->posY.part16.integer - entity->posY.part16.integer;
+            s32 dx = (s16)target->posX.split.pixel - (s16)entity->posX.split.pixel;
+            s32 dy = target->posY.split.pixel - entity->posY.split.pixel;
             u32 distance = dx * dx + dy * dy;
             if (bestDistance > distance)
             {
@@ -1639,7 +1639,7 @@ void SkillKillerFishUse(struct EwramData_EntityData *entity)
         }
         if (!(r & 0x80))
         {
-            entity->posY.part16.integer += Collision_FindWaterSurfaceOffset((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer - 7);
+            entity->posY.split.pixel += Collision_FindWaterSurfaceOffset((s16)entity->posX.split.pixel, (s16)entity->posY.split.pixel - 7);
             entity->velY.whole = 0;
             entity->accelY.whole = 0x400;
         }
@@ -2058,8 +2058,8 @@ void SkillBeamSkeletonUse(struct EwramData_EntityData *entity)
         entity->hit.flags |= HIT_NO_ATTACK;
         entity->state++;
     case SKILL_STATE_ACTIVE:
-        entity->posX.part16.integer = parent->posX.part16.integer + entity->velX.part16.integer;
-        entity->posY.part16.integer = parent->posY.part16.integer + entity->velY.part16.integer;
+        entity->posX.split.pixel = parent->posX.split.pixel + entity->velX.part16.integer;
+        entity->posY.split.pixel = parent->posY.split.pixel + entity->velY.part16.integer;
         if (entity->animStep == 10 && entity->animTimer == 0)
             Sound_PlayTracked(0xCE);
         if (Anim_Update(entity) == 3)
@@ -2253,8 +2253,8 @@ void SkillArachneUse(struct EwramData_EntityData *entity)
 
             if (bone == NULL)
                 break;
-            bone->posX.part16.integer += RandomSpread(8);
-            bone->posY.part16.integer += RandomSpread(8);
+            bone->posX.split.pixel += RandomSpread(8);
+            bone->posY.split.pixel += RandomSpread(8);
             bone->velX.whole = -entity->velX.whole / 2 + (RandomSpread(0x100) << 9);
             bone->velY.whole = RandomNumberGenerator() | 0xFFFF8000;
             bone->accelY.whole = Q16(0.25);
@@ -2668,8 +2668,8 @@ void SkillTinyDevilUpdate(struct EwramData_EntityData *entity)
         tx = victim->posX.whole;
         ty = victim->posY.whole;
         angle = (s16)SKILL_TINY_DEVIL_HEADING(entity);
-        diff = (u16)ArcTan2((s16)(Q16_TO_INT(tx) - (s16)entity->posX.part16.integer),
-                   (s16)(Q16_TO_INT(ty) - (s16)entity->posY.part16.integer))
+        diff = (u16)ArcTan2((s16)(Q16_TO_INT(tx) - (s16)entity->posX.split.pixel),
+                   (s16)(Q16_TO_INT(ty) - (s16)entity->posY.split.pixel))
             - angle;
 
         if (diff > 0)

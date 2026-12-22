@@ -30,7 +30,7 @@ Measured on 2026-12-22 from the build output and source scans.
 | All ROM code (`.text`) from C | 97.06 % – the rest is platform and library code |
 | Functions with a descriptive name | ✅ 100 % (3,417 / 3,417) |
 | Local variables and parameters named | ✅ 100 % (14,922) |
-| Structure fields named | 🔄 98.2 % (3,189 / 3,247) |
+| Structure fields named | 🔄 98.2 % (3,189 / 3,247); entity and camera positions (16.16 fixed point) read as `posX.whole`, `posX.split.pixel` and `posX.split.subpixel` |
 | Hard-coded ROM and RAM addresses | ✅ none |
 | Per-file compiler flag overrides | ✅ none – all game C files build with plain `-O2` (no `-fno-*` overrides, no build-split files) |
 | Functions free of compiler tricks and `goto` | 🔄 98.3 % of the game code – counts labelled tricks (`FAKEMATCH`), `goto`, and unlabelled matching workarounds; library code such as `m4a` follows the community decompilations and is not counted (see [STATUS.md](STATUS.md#known-limitations)) |

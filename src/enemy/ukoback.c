@@ -139,18 +139,18 @@ static inline s32 IsTileOutsideRoom(s32 tile, u8 screens, s32 single)
 /* Move out of the wall (push = correction in pixels) and turn back. */
 static inline void Ukoback_BounceX(struct EwramData_EntityData *entity, s32 push)
 {
-    s32 pos = (u16)entity->posX.part16.integer;
+    s32 pos = (u16)entity->posX.split.pixel;
 
-    entity->posX.part16.integer = push + pos;
+    entity->posX.split.pixel = push + pos;
     entity->velX.whole = -entity->velX.whole;
 }
 
 /* The same for the floor and the ceiling. */
 static inline void Ukoback_BounceY(struct EwramData_EntityData *entity, s32 push)
 {
-    s32 pos = (u16)entity->posY.part16.integer;
+    s32 pos = (u16)entity->posY.split.pixel;
 
-    entity->posY.part16.integer = push + pos;
+    entity->posY.split.pixel = push + pos;
     entity->velY.whole = -entity->velY.whole;
 }
 
@@ -256,7 +256,7 @@ void Ukoback_UpdateDeath(struct EwramData_EntityData *entity)
         Ukoback_SpawnDeathPiece(entity);
     case STEP_RUN:
         entity->posY.whole += entity->velY.whole;
-        if (entity->posY.part16.integer > 170)
+        if (entity->posY.split.pixel > 170)
             entity->deleteRequested = 1;
         break;
     }
@@ -393,7 +393,7 @@ void UkobackDeathPiece_Update(struct EwramData_EntityData *entity)
         break;
     case UKOBACK_PIECE_STATE_FALL:
         entity->posY.whole += entity->velY.whole;
-        if (entity->timer++ > 50 || entity->posY.part16.integer > 170)
+        if (entity->timer++ > 50 || entity->posY.split.pixel > 170)
             entity->state = UKOBACK_PIECE_STATE_DELETE;
         break;
     case UKOBACK_PIECE_STATE_DELETE:

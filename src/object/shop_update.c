@@ -496,7 +496,7 @@ u8 Player_IsFacingEntity(struct EwramData_EntityData *target)
     u8 facing = 0;
     struct EwramData_EntityData *player = gEwramData->playerState.player;
 
-    if ((s16)player->posX.part16.integer < (s16)target->posX.part16.integer)
+    if ((s16)player->posX.split.pixel < (s16)target->posX.split.pixel)
     {
         if (!player->flipX)
             facing = 1;
@@ -517,9 +517,9 @@ u8 Player_IsFacingEntity(struct EwramData_EntityData *target)
  */
 s32 Player_GetZoneAroundX(u16 centerX, u16 innerWidth, u16 outerWidth)
 {
-    if ((u16)(gEwramData->playerState.player->posX.part16.integer - (centerX - (outerWidth >> 1))) < outerWidth)
+    if ((u16)(gEwramData->playerState.player->posX.split.pixel - (centerX - (outerWidth >> 1))) < outerWidth)
     {
-        if ((u16)(gEwramData->playerState.player->posX.part16.integer - (centerX - (innerWidth >> 1))) < innerWidth)
+        if ((u16)(gEwramData->playerState.player->posX.split.pixel - (centerX - (innerWidth >> 1))) < innerWidth)
             return -1;
         return 0;
     }

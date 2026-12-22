@@ -108,7 +108,7 @@ void EnemyZombieUpdate(struct EwramData_EntityData *entity)
                 entity->ext.zombieSpawner.childCount++;
                 do
                 {
-                    child->posX.part16.integer = RandomNumberGenerator() % 240;
+                    child->posX.split.pixel = RandomNumberGenerator() % 240;
                     distance = gEwramData->playerState.player->posX.whole - child->posX.whole;
                     if (distance < 0)
                         distance = -distance;
@@ -177,8 +177,8 @@ void EnemyZombieCreate(struct EwramData_EntityData *entity)
     Entity_SnapToGround(entity);
     entity->state = ZOMBIE_STATE_EMERGING_WALKING_SINKING;
     entity->flipX = Entity_IsTargetRight(entity);
-    if (Collision_IsSlopeTile((s16)(background->xPos.part16.integer + entity->posX.part16.integer),
-            (s16)(background->yPos.part16.integer + entity->posY.part16.integer)))
+    if (Collision_IsSlopeTile((s16)(background->xPos.split.pixel + entity->posX.split.pixel),
+            (s16)(background->yPos.split.pixel + entity->posY.split.pixel)))
     {
         entity->state = ZOMBIE_STATE_FRAGMENT_DEATH;
         entity->timer = 1;
@@ -247,8 +247,8 @@ void Zombie_UpdateEmergingWalkingSinking(struct EwramData_EntityData *entity)
             break;
         }
 
-        tile = Collision_IsSlopeTile((s16)(background->xPos.part16.integer + entity->posX.part16.integer),
-            (s16)(background->yPos.part16.integer + entity->posY.part16.integer));
+        tile = Collision_IsSlopeTile((s16)(background->xPos.split.pixel + entity->posX.split.pixel),
+            (s16)(background->yPos.split.pixel + entity->posY.split.pixel));
         if (tile)
         {
             BeginSinking(entity, previousX, previousY, 0);
@@ -297,9 +297,9 @@ void Zombie_UpdateEmergingWalkingSinking(struct EwramData_EntityData *entity)
         }
 
         if (entity->flipX)
-            hit = Target_IsInRect((s16)entity->posX.part16.integer, (s16)(entity->posY.part16.integer - 32), 80, 64);
+            hit = Target_IsInRect((s16)entity->posX.split.pixel, (s16)(entity->posY.split.pixel - 32), 80, 64);
         else
-            hit = Target_IsInRect((s16)(entity->posX.part16.integer - 80), (s16)(entity->posY.part16.integer - 32), 80, 64);
+            hit = Target_IsInRect((s16)(entity->posX.split.pixel - 80), (s16)(entity->posY.split.pixel - 32), 80, 64);
         if (!hit)
             break;
 

@@ -113,10 +113,10 @@ void FloorSwitchGateCreate(struct EwramData_EntityData *entity)
         entity->subState = FLOOR_SWITCH_GATE_CLOSED;
         gDisplayRegisters.winOut_L = 0x3F;
         gDisplayRegisters.winOut_H = 0x2F;
-        x = (s16)entity->posX.part16.integer;
+        x = (s16)entity->posX.split.pixel;
         bg = &gEwramData->bgInfo[1];
-        x += (s16)bg->xPos.part16.integer;
-        y = (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer;
+        x += (s16)bg->xPos.split.pixel;
+        y = (s16)entity->posY.split.pixel + (s16)bg->yPos.split.pixel;
         Collision_SetBlock(x, y - 8);
         Collision_SetBlock(x, y - 0x18);
         Collision_SetBlock(x, y - 0x28);
@@ -199,8 +199,8 @@ void FloorSwitchGate_UpdateState(struct EwramData_EntityData *entity)
             s32 y;
 
             entity->subState++;
-            x = entity->ext.floorSwitchGate.homeX.part16.integer + (s16)bg->xPos.part16.integer;
-            y = entity->ext.floorSwitchGate.homeY.part16.integer + (s16)bg->yPos.part16.integer;
+            x = entity->ext.floorSwitchGate.homeX.split.pixel + (s16)bg->xPos.split.pixel;
+            y = entity->ext.floorSwitchGate.homeY.split.pixel + (s16)bg->yPos.split.pixel;
             Collision_ClearBlock(x, y - 8);
             Collision_ClearBlock(x, y - 0x18);
             Collision_ClearBlock(x, y - 0x28);
@@ -313,8 +313,8 @@ void RotatingPlatformUpdate(struct EwramData_EntityData *entity)
 
     affineSrc.texX = 0x8000;
     affineSrc.texY = 0x8000;
-    affineSrc.scrX = entity->posX.part16.integer;
-    affineSrc.scrY = entity->posY.part16.integer;
+    affineSrc.scrX = entity->posX.split.pixel;
+    affineSrc.scrY = entity->posY.split.pixel;
     affineSrc.sx = entity->ext.rotatingPlatform.scale;
     affineSrc.sy = entity->ext.rotatingPlatform.scale;
     affineSrc.alpha = entity->ext.rotatingPlatform.angle;
@@ -498,16 +498,16 @@ s32 RotatingPlatform_CeilingCorrection(struct EwramData_EntityData *entity)
 /* Room x of the entity: its screen x plus the scroll of BG layer 1. */
 static inline s32 EntityRoomX(struct EwramData_EntityData *entity, struct EwramData **ram)
 {
-    s32 x = (s16)entity->posX.part16.integer;
+    s32 x = (s16)entity->posX.split.pixel;
     struct BgLayerState *bg = &(*ram)->bgInfo[1];
-    return x + (s16)bg->xPos.part16.integer;
+    return x + (s16)bg->xPos.split.pixel;
 }
 
 static inline s32 EntityRoomY(struct EwramData_EntityData *entity, struct EwramData **ram)
 {
-    s32 y = (s16)entity->posY.part16.integer;
+    s32 y = (s16)entity->posY.split.pixel;
     struct BgLayerState *bg = &(*ram)->bgInfo[1];
-    return y + (s16)bg->yPos.part16.integer;
+    return y + (s16)bg->yPos.split.pixel;
 }
 
 /* Initialize object 0x37, including its five collision probes. */
@@ -615,10 +615,10 @@ void SwingDoor_UpdateState(struct EwramData_EntityData *entity)
             entity->subState = SWING_DOOR_CLOSE;
             entity->ext.swingDoor.closed = 1;
 
-            px = (s16)entity->posX.part16.integer;
+            px = (s16)entity->posX.split.pixel;
             bg = &gEwramData->bgInfo[1];
-            x = px + (s16)bg->xPos.part16.integer;
-            y = (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer;
+            x = px + (s16)bg->xPos.split.pixel;
+            y = (s16)entity->posY.split.pixel + (s16)bg->yPos.split.pixel;
 
             x -= 0x10;
             Collision_SetBlock(x, y + 8);

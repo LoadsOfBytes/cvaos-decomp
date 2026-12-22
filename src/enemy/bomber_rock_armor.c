@@ -91,7 +91,7 @@ void BomberArmorBomb_Update(struct EwramData_EntityData *entity)
     {
         if ((s16)entity->hp == 0 && entity->state != BOMBER_ARMOR_BOMB_STATE_EXPLODE)
         {
-            Effect_SpawnParticleTemplateList((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer, 1);
+            Effect_SpawnParticleTemplateList((s16)entity->posX.split.pixel, (s16)entity->posY.split.pixel, 1);
             entity->state = BOMBER_ARMOR_BOMB_STATE_EXPLODE;
         }
         if (entity->state != BOMBER_ARMOR_BOMB_STATE_EXPLODE && gEwramData->gameState.timeStopTimer != 0)
@@ -147,7 +147,7 @@ void BomberArmorBomb_Update(struct EwramData_EntityData *entity)
             break;
         }
         entity->hit.flags &= ~HIT_NO_ATTACK;
-        Effect_SpawnParticleTemplateList((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer, 0);
+        Effect_SpawnParticleTemplateList((s16)entity->posX.split.pixel, (s16)entity->posY.split.pixel, 0);
         entity->state = BOMBER_ARMOR_BOMB_STATE_EXPLODE;
         break;
     case BOMBER_ARMOR_BOMB_STATE_EXPLODE:
@@ -198,10 +198,10 @@ void RockArmorRockPiece_Update(struct EwramData_EntityData *entity)
         entity->state++;
         break;
     case ROCK_ARMOR_PIECE_STATE_FALL:
-        x = (s16)entity->posX.part16.integer;
+        x = (s16)entity->posX.split.pixel;
         bg = &gEwramData->bgInfo[1];
-        if (Collision_GetGroundOffsetWide(x + (s16)bg->xPos.part16.integer,
-                (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer + 4))
+        if (Collision_GetGroundOffsetWide(x + (s16)bg->xPos.split.pixel,
+                (s16)entity->posY.split.pixel + (s16)bg->yPos.split.pixel + 4))
         {
             entity->velY.whole = -(entity->velY.whole >> 1);
             entity->state++;
@@ -508,7 +508,7 @@ void EnemyBomberArmorCreate(struct EwramData_EntityData *entity)
     Hit_EnableContact(entity, 8, Enemy_OnContact, BomberRockArmor_OnHit);
     Entity_UpdateBoxes(entity);
     Entity_SnapToGround(entity);
-    entity->posY.part16.integer++;
+    entity->posY.split.pixel++;
     entity->scrollWithBg = 1;
     entity->state = BOMBER_ROCK_ARMOR_STATE_WALK;
 }

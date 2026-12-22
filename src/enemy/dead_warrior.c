@@ -184,7 +184,7 @@ void EnemyDeadWarriorCreate(struct EwramData_EntityData *entity)
         Entity_EnableBoxes(entity, Enemy_OnContact, DeadWarrior_OnHit);
         Entity_UpdateBoxes(entity);
         Entity_SnapToGround(entity);
-        entity->posY.part16.integer++;
+        entity->posY.split.pixel++;
         entity->scrollWithBg = 1;
         entity->state = DEAD_WARRIOR_STATE_CHARGE;
         entity->ext.deadWarrior.chargeFrame = 0x32;

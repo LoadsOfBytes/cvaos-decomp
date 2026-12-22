@@ -138,7 +138,7 @@ void AluraUne_UpdateIdle(struct EwramData_EntityData *entity)
     switch (entity->subState)
     {
     case ALURA_UNE_IDLE_SLEEP:
-        if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x5A), (s16)(entity->posY.part16.integer - 0x30), 0xB4, 0x60) || Enemy_IsDamaged(entity))
+        if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x5A), (s16)(entity->posY.split.pixel - 0x30), 0xB4, 0x60) || Enemy_IsDamaged(entity))
         {
             if (!entity->ext.aluraUne.awake)
             {
@@ -596,8 +596,8 @@ void AluraUne_SpawnThorn(struct EwramData_EntityData *parent, s32 xOffset, s32 d
             projectile->hidden = 0;
         }
         ENTITY_OWNER(projectile) = parent;
-        projectile->posX.part16.integer = parent->posX.part16.integer + xOffset;
-        projectile->posY.part16.integer = parent->posY.part16.integer;
+        projectile->posX.split.pixel = parent->posX.split.pixel + xOffset;
+        projectile->posY.split.pixel = parent->posY.split.pixel;
         projectile->flipX = parent->flipX;
         projectile->attack = parent->attack;
     }
@@ -704,19 +704,19 @@ void AluraUne_SpawnRootWave(struct EwramData_EntityData *parent, s32 index, s32 
         part->scrollWithBg = 1;
         part->spriteLayer = parent->spriteLayer;
         ENTITY_OWNER(part) = parent;
-        part->posX.part16.integer = parent->posX.part16.integer;
-        part->posY.part16.integer = parent->posY.part16.integer;
+        part->posX.split.pixel = parent->posX.split.pixel;
+        part->posY.split.pixel = parent->posY.split.pixel;
         part->flipX = facing;
         part->attack = parent->attack;
         if (part->flipX)
         {
-            part->posX.part16.integer -= 128;
-            part->posX.part16.integer += index * 6;
+            part->posX.split.pixel -= 128;
+            part->posX.split.pixel += index * 6;
         }
         else
         {
-            part->posX.part16.integer += 128;
-            part->posX.part16.integer -= index * 6;
+            part->posX.split.pixel += 128;
+            part->posX.split.pixel -= index * 6;
         }
     }
 }
@@ -745,9 +745,9 @@ void AluraUneRootWave_Update(struct EwramData_EntityData *entity)
             if (entity->ext.aluraUneRootWave.step == 3)
                 entity->flipX ^= 1;
             else if (entity->flipX)
-                entity->posX.part16.integer += 40;
+                entity->posX.split.pixel += 40;
             else
-                entity->posX.part16.integer -= 40;
+                entity->posX.split.pixel -= 40;
             entity->hidden = 1;
             entity->timer = 0;
             entity->hit.flags |= HIT_NO_ATTACK;

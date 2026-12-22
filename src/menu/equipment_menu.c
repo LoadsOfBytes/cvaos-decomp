@@ -642,8 +642,8 @@ s32 EquipmentMenu_Update(struct EwramData_EntityData *page)
         {
             struct EwramData *ew = gEwramData;
             struct EwramData_EntityData *ent = &ew->entityData[18];
-            ew->entityData[18].posX.part16.integer = 0x16;
-            ew->entityData[18].posY.part16.integer = page->subState * 16 + 0x2B;
+            ew->entityData[18].posX.split.pixel = 0x16;
+            ew->entityData[18].posY.split.pixel = page->subState * 16 + 0x2B;
             Sprite_Draw(ent);
         }
         return 0;

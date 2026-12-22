@@ -124,14 +124,14 @@ void EnemyGhostUpdate(struct EwramData_EntityData *entity)
                 entity->ext.ghostSpawner.childCount++;
                 do
                 {
-                    child->posX.part16.integer = RandomNumberGenerator() % 240;
+                    child->posX.split.pixel = RandomNumberGenerator() % 240;
                     distance = gEwramData->playerState.player->posX.whole - child->posX.whole;
                     if (distance < 0)
                         distance = -distance;
                 } while (distance <= 0x300000);
                 do
                 {
-                    child->posY.part16.integer = RandomNumberGenerator() % 176 + 16;
+                    child->posY.split.pixel = RandomNumberGenerator() % 176 + 16;
                     distance = gEwramData->playerState.player->posY.whole - child->posY.whole;
                     if (distance < 0)
                         distance = -distance;

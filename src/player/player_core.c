@@ -195,7 +195,7 @@ void Player_EquipSoulsAndRestore(u8 redSoulId, u8 blueSoulId, u8 yellowSoulId)
  */
 void Player_SetXFraction(s32 fraction)
 {
-    gEwramData->playerState.player->posX.part16.fraction = fraction;
+    gEwramData->playerState.player->posX.split.subpixel = fraction;
 }
 
 /**
@@ -203,7 +203,7 @@ void Player_SetXFraction(s32 fraction)
  */
 void Player_SetYFraction(s32 fraction)
 {
-    gEwramData->playerState.player->posY.part16.fraction = fraction;
+    gEwramData->playerState.player->posY.split.subpixel = fraction;
 }
 
 /**
@@ -271,8 +271,8 @@ void Player_DrawWithOffset(struct EwramData_EntityData *entity)
     oldX = entity->posX.whole;
     oldY = entity->posY.whole;
 
-    entity->posX.part16.integer += (s8)entity->ext.player.drawOffsetX;
-    entity->posY.part16.integer += (s8)entity->ext.player.drawOffsetY;
+    entity->posX.split.pixel += (s8)entity->ext.player.drawOffsetX;
+    entity->posY.split.pixel += (s8)entity->ext.player.drawOffsetY;
     Sprite_DrawEntity(entity);
 
     entity->posX.whole = oldX;
@@ -353,7 +353,7 @@ u16 Player_CalculateAttackPower(u16 attackCategory)
 
 static inline s16 Player_GetX()
 {
-    return gEwramData->playerState.player->posX.part16.integer;
+    return gEwramData->playerState.player->posX.split.pixel;
 }
 
 /**
@@ -381,7 +381,7 @@ void Player_ApplyContactDamage(struct PlayerContactDamage *contactDamage)
     hitAttribute = Attribute_GetHighestIndex(contactDamage->attributes);
     if (hitAttribute != 0)
     {
-        // temp_r5_2 = (s16) gEwramData->playerState.player->posX.part16.integer;
+        // temp_r5_2 = (s16) gEwramData->playerState.player->posX.split.pixel;
         // temp_r5 = temp_r5_2 + RandomSigned(8);
         x = Player_GetX() + RandomSigned(8);
         y = Player_GetOverheadY() + RandomSigned(4);
@@ -535,8 +535,8 @@ void Player_UpdateStatusAndRegen(struct EwramData_EntityData *entity)
             dust = Effect_SpawnShared(entity->posX.whole, entity->posY.whole, 4, 6);
             if (dust != NULL)
             {
-                dust->posX.part16.integer += RandomSigned(0x10);
-                dust->posY.part16.integer += RandomSigned(8) - 4;
+                dust->posX.split.pixel += RandomSigned(0x10);
+                dust->posY.split.pixel += RandomSigned(8) - 4;
                 dust->drawSkip = 1;
                 dust->velY.whole = RandomSigned(0x1000) - 0x8000;
                 dust->accelY.whole = 0x400;
@@ -559,8 +559,8 @@ void Player_UpdateStatusAndRegen(struct EwramData_EntityData *entity)
                 if (shard == NULL)
                     break;
 
-                shard->posX.part16.integer += RandomSigned(0x10);
-                shard->posY.part16.integer += RandomSigned(0x10) - 0x10;
+                shard->posX.split.pixel += RandomSigned(0x10);
+                shard->posY.split.pixel += RandomSigned(0x10) - 0x10;
                 shard->flipX = RandomNumberGenerator() & 1;
                 shard->velX.whole = RandomSigned(0x8000) + 0x8000;
                 if (shard->flipX)
@@ -675,9 +675,9 @@ void PlayerStatusIcon_Update(struct EwramData_EntityData *entity)
             shake = -shake;
         }
         entity->timer = entity->timer + 1;
-        playerX = (s16)gEwramData->playerState.player->posX.part16.integer;
-        entity->posX.part16.integer = (shake < 0) ? (playerX - (-shake >> 0x10)) : (playerX + (shake >> 0x10));
-        entity->posY.part16.integer = Player_GetOverheadY() - 4;
+        playerX = (s16)gEwramData->playerState.player->posX.split.pixel;
+        entity->posX.split.pixel = (shake < 0) ? (playerX - (-shake >> 0x10)) : (playerX + (shake >> 0x10));
+        entity->posY.split.pixel = Player_GetOverheadY() - 4;
         entity->roomActive = 1;
         if (gEwramData->playerStatus.statusEffectTimers[(u16)entity->ext.statusIcon.index.value] != 0)
         {
@@ -1150,7 +1150,7 @@ void WeaponMelee_Update(struct EwramData_EntityData *entity)
             return;
         }
         entity->posX.whole = owner->posX.whole;
-        entity->posY.part16.integer = (u16)owner->posY.part16.integer + (u16)entity->velY.part16.integer;
+        entity->posY.split.pixel = (u16)owner->posY.split.pixel + (u16)entity->velY.part16.integer;
         /* fallthrough */
     default:
         entity->drawSkip = owner->drawSkip;
@@ -1313,7 +1313,7 @@ void WeaponHeavy_Update(struct EwramData_EntityData *entity)
             EntityDelete(entity);
             return;
         }
-        entity->posY.part16.integer = (u16)owner->posY.part16.integer + (u16)entity->velY.part16.integer;
+        entity->posY.split.pixel = (u16)owner->posY.split.pixel + (u16)entity->velY.part16.integer;
         entity->timer += 1;
         step = Div(entity->timer, entity->stage) + 1;
         offsetX = step;
@@ -1325,7 +1325,7 @@ void WeaponHeavy_Update(struct EwramData_EntityData *entity)
         {
             offsetX = (u16)((u32)(0 - (offsetX << 0x10)) >> 0x10);
         }
-        entity->posX.part16.integer = owner->posX.part16.integer + offsetX;
+        entity->posX.split.pixel = owner->posX.split.pixel + offsetX;
         if (entity->timer < entity->subState)
         {
             entity->ext.weapon.swingAngle += entity->ext.weapon.swingSpeed;
@@ -1383,9 +1383,9 @@ void Effect_UpdateGunCasing(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case GUN_CASING_STATE_INIT:
-        spawnX = (s16)entity->posX.part16.integer;
+        spawnX = (s16)entity->posX.split.pixel;
         bg = &gEwramData->bgInfo[1];
-        tile = Collision_GetTileOnScreen(spawnX + (s16)bg->xPos.part16.integer, entity->posY.part16.integer + (s16)bg->yPos.part16.integer);
+        tile = Collision_GetTileOnScreen(spawnX + (s16)bg->xPos.split.pixel, entity->posY.split.pixel + (s16)bg->yPos.split.pixel);
         if (tile != 0)
         {
             if (tile & 8)
@@ -1422,9 +1422,9 @@ void Effect_UpdateGunCasing(struct EwramData_EntityData *entity)
         EntityAccelerateAndMoveX(entity, 0x40000);
         EntityAccelerateAndMoveY(entity, 0x40000);
 
-        x = (s16)entity->posX.part16.integer;
+        x = (s16)entity->posX.split.pixel;
         bgLayer = &gEwramData->bgInfo[1];
-        if (Collision_GetGroundOffset(x + (s16)bgLayer->xPos.part16.integer, entity->posY.part16.integer + (s16)bgLayer->yPos.part16.integer + 2) != 0)
+        if (Collision_GetGroundOffset(x + (s16)bgLayer->xPos.split.pixel, entity->posY.split.pixel + (s16)bgLayer->yPos.split.pixel + 2) != 0)
         {
             PlaySong(0x14F);
             entity->velY.whole = -(entity->velY.whole / 2);
@@ -1723,7 +1723,7 @@ void WeaponValmanway_Update(struct EwramData_EntityData *entity)
     case OBJ_STATE_ACTIVE:
         entity->roomActive = 1;
         entity->posX.whole = owner->posX.whole;
-        entity->posY.part16.integer = (u16)owner->posY.part16.integer + (u16)entity->velY.part16.integer;
+        entity->posY.split.pixel = (u16)owner->posY.split.pixel + (u16)entity->velY.part16.integer;
         break;
     }
 
@@ -2172,8 +2172,8 @@ void RedSoulTrail_Update(struct EwramData_EntityData *entity)
     frameHistory[0] = source->animFrame;
     entity->animFrame = frameHistory[entity->subState];
 
-    entity->posX.part16.integer = RoomToScreenX(&posHistory[entity->subState * 2 + 0]);
-    entity->posY.part16.integer = RoomToScreenY(&posHistory[entity->subState * 2 + 1]);
+    entity->posX.split.pixel = RoomToScreenX(&posHistory[entity->subState * 2 + 0]);
+    entity->posY.split.pixel = RoomToScreenY(&posHistory[entity->subState * 2 + 1]);
 }
 
 /**
@@ -2247,12 +2247,12 @@ s32 Entity_DropToFloor(struct EwramData_EntityData *entity)
     {
         if ((push = Collision_GetPushUp(roomX, y)) != 0)
         {
-            entity->posY.part16.integer += push;
+            entity->posY.split.pixel += push;
             found = 1;
             break;
         }
         y += 8;
-        entity->posY.part16.integer += 8;
+        entity->posY.split.pixel += 8;
     }
 
     roomY = GetEntityRoomYPositionInteger(entity);
@@ -2298,8 +2298,8 @@ void RedSoulAnchor_Update(struct EwramData_EntityData *entity)
         entity->ext.redSoulAnchor.targetDead = 1;
         return;
     }
-    follower->posX.part16.integer = target->posX.part16.integer + entity->accelX.part16.integer;
-    follower->posY.part16.integer = target->posY.part16.integer + entity->accelY.part16.integer;
+    follower->posX.split.pixel = target->posX.split.pixel + entity->accelX.part16.integer;
+    follower->posY.split.pixel = target->posY.split.pixel + entity->accelY.part16.integer;
 }
 
 /**
@@ -2345,8 +2345,8 @@ void Skill_EvilButcher_Ripper_Use(struct EwramData_EntityData *entity)
         entity->affineIndex = affineIndex;
         entity->affine = 1;
         owner = entity->ext.redSoul.owner;
-        entity->posX.part16.integer = owner->posX.part16.integer;
-        entity->posY.part16.integer = (u16)owner->posY.part16.integer + 0xFFE6;
+        entity->posX.split.pixel = owner->posX.split.pixel;
+        entity->posY.split.pixel = (u16)owner->posY.split.pixel + 0xFFE6;
         entity->scrollWithBg = 1;
         entity->state += 1;
         entity->flipX = owner->flipX == 1;
@@ -2516,8 +2516,8 @@ void SkillBoomerangProjectileUpdate(struct EwramData_EntityData *entity)
         entity->affineIndex = affineIndex;
         entity->affine = 1;
         owner = entity->ext.redSoul.owner;
-        entity->posX.part16.integer = owner->posX.part16.integer;
-        entity->posY.part16.integer = (u16)owner->posY.part16.integer + 0xFFE6;
+        entity->posX.split.pixel = owner->posX.split.pixel;
+        entity->posY.split.pixel = (u16)owner->posY.split.pixel + 0xFFE6;
         entity->scrollWithBg = 1;
         entity->ext.skillBoomerang.spin = 0;
         entity->spriteLayer = 0xD;
@@ -2600,11 +2600,11 @@ void SkillAxeArmorTrailUpdate(struct EwramData_EntityData *entity)
         entity->affineIndex = affineIndex;
         entity->affine = 1;
         entity->objMode = 1;
-        entity->posX.part16.integer = GetEntityRoomXPositionInteger(owner);
+        entity->posX.split.pixel = GetEntityRoomXPositionInteger(owner);
 
         for (i = 0; i < 10; i++)
         {
-            history[i] = entity->posX.part16.integer;
+            history[i] = entity->posX.split.pixel;
         }
         entity->state += 1;
         /* fallthrough */
@@ -2624,8 +2624,8 @@ void SkillAxeArmorTrailUpdate(struct EwramData_EntityData *entity)
         }
         history[0] = GetEntityRoomXPositionInteger(owner);
 
-        entity->posX.part16.integer = RoomToScreenX(&history[entity->subState]);
-        entity->posY.part16.integer = owner->posY.part16.integer;
+        entity->posX.split.pixel = RoomToScreenX(&history[entity->subState]);
+        entity->posY.split.pixel = owner->posY.split.pixel;
 
         entity->velX.whole += entity->accelX.whole;
         break;
@@ -2673,8 +2673,8 @@ void SkillAxeArmorUse(struct EwramData_EntityData *entity)
         entity->affineIndex = affineIndex;
         entity->affine = 1;
         owner = entity->ext.redSoul.owner;
-        entity->posX.part16.integer = owner->posX.part16.integer;
-        entity->posY.part16.integer = (u16)owner->posY.part16.integer + 0xFFE6;
+        entity->posX.split.pixel = owner->posX.split.pixel;
+        entity->posY.split.pixel = (u16)owner->posY.split.pixel + 0xFFE6;
         entity->scrollWithBg = 1;
         entity->ext.skillBoomerang.spin = 0;
         entity->spriteLayer = 0xD;
@@ -2822,8 +2822,8 @@ void HomingSoulProjectile_Update(struct EwramData_EntityData *entity)
         entity->affineIndex = affineSlot;
         entity->affine = 1;
         owner = entity->ext.redSoul.owner;
-        entity->posX.part16.integer = owner->posX.part16.integer;
-        entity->posY.part16.integer = owner->posY.part16.integer - 0x10;
+        entity->posX.split.pixel = owner->posX.split.pixel;
+        entity->posY.split.pixel = owner->posY.split.pixel - 0x10;
         entity->scrollWithBg = 1;
         entity->ext.skillHoming.unused = 0;
         entity->spriteLayer = 0xD;
@@ -2843,8 +2843,8 @@ void HomingSoulProjectile_Update(struct EwramData_EntityData *entity)
             {
                 if (gEwramData->playerState.trackedEntities[targetIndex] != NULL)
                 {
-                    candidateDx = (s16)gEwramData->playerState.trackedEntities[targetIndex]->posX.part16.integer - (s16)entity->posX.part16.integer;
-                    candidateDy = gEwramData->playerState.trackedEntities[targetIndex]->posY.part16.integer - entity->posY.part16.integer;
+                    candidateDx = (s16)gEwramData->playerState.trackedEntities[targetIndex]->posX.split.pixel - (s16)entity->posX.split.pixel;
+                    candidateDy = gEwramData->playerState.trackedEntities[targetIndex]->posY.split.pixel - entity->posY.split.pixel;
                     distanceSquared = (candidateDx * candidateDx) + (candidateDy * candidateDy);
                     if (nearestDistanceSquared > distanceSquared)
                     {
@@ -2863,8 +2863,8 @@ void HomingSoulProjectile_Update(struct EwramData_EntityData *entity)
             initialTargetY = target->posY.whole;
 
             /* initialComponent holds origin X first, then delta Y. */
-            initialDx = ProjectileIntegerDelta(initialTargetX, (s16)(initialComponent = entity->posX.part16.integer));
-            initialComponent = ProjectileIntegerDelta(initialTargetY, (s16)entity->posY.part16.integer);
+            initialDx = ProjectileIntegerDelta(initialTargetX, (s16)(initialComponent = entity->posX.split.pixel));
+            initialComponent = ProjectileIntegerDelta(initialTargetY, (s16)entity->posY.split.pixel);
             HOMING_SOUL_HEADING(entity) = ArcTan2(initialDx, initialComponent) + 0x8000;
         }
         else if (Entity_IsNotFlippedX(gEwramData->playerState.player) == 1)
@@ -2895,8 +2895,8 @@ void HomingSoulProjectile_Update(struct EwramData_EntityData *entity)
         angle = HOMING_SOUL_HEADING(entity);
 
         /* As above, reuse the component temporary for the Y result. */
-        steeringDx = ProjectileIntegerDelta(targetX, (s16)(steeringComponent = entity->posX.part16.integer));
-        steeringComponent = ProjectileIntegerDelta(targetY, (s16)entity->posY.part16.integer);
+        steeringDx = ProjectileIntegerDelta(targetX, (s16)(steeringComponent = entity->posX.split.pixel));
+        steeringComponent = ProjectileIntegerDelta(targetY, (s16)entity->posY.split.pixel);
         angleDelta = ArcTan2(steeringDx, steeringComponent) - angle;
         if (angleDelta > 0)
         {
@@ -3009,7 +3009,7 @@ void SkillChronomageUse(struct EwramData_EntityData *entity)
         /* fallthorugh */
     case PLAYER_CORE_CHRONOMAGE_GROW:
         entity->posX.whole = owner->posX.whole;
-        entity->posY.part16.integer = owner->posY.part16.integer - 0x30;
+        entity->posY.split.pixel = owner->posY.split.pixel - 0x30;
         entity->ext.skillChronomage.scale += 0x1000;
         entity->ext.skillChronomage.ramp += 0x2000;
         if (entity->ext.skillChronomage.scale > 0x10000)
@@ -3103,14 +3103,14 @@ s32 Sprite_GetFirstBoxCenter(struct EwramData_EntityData *entity, u32 *outX, u32
         {
             x = -x;
         }
-        x += (s16)entity->posX.part16.integer;
+        x += (s16)entity->posX.split.pixel;
 
         y = boxes->y + (boxes->height >> 1);
         if (entity->flipY)
         {
             y = -y;
         }
-        y += (s16)entity->posY.part16.integer;
+        y += (s16)entity->posY.split.pixel;
 
         *outX = x << 0x10;
         *outY = y << 0x10;
@@ -3291,7 +3291,7 @@ void SkillKillerDollUse(struct EwramData_EntityData *entity)
             pushUp = Collision_GetPushUp(roomX, roomY + 1);
             if (pushUp != 0)
             {
-                entity->posY.part16.integer += pushUp + 2;
+                entity->posY.split.pixel += pushUp + 2;
                 entity->velY.whole = 0;
                 friction = 0x4000;
             }
@@ -3301,7 +3301,7 @@ void SkillKillerDollUse(struct EwramData_EntityData *entity)
             pushDown = Collision_GetPushDown(roomX, roomY - 0x20);
             if (pushDown != 0)
             {
-                entity->posY.part16.integer += pushDown;
+                entity->posY.split.pixel += pushDown;
                 entity->velY.whole = 0;
             }
         }
@@ -3317,7 +3317,7 @@ void SkillKillerDollUse(struct EwramData_EntityData *entity)
 
             if (push != 0)
             {
-                entity->posX.part16.integer = newX = push + entity->posX.part16.integer;
+                entity->posX.split.pixel = newX = push + entity->posX.split.pixel;
                 entity->velX.whole = -(entity->velX.whole >> 1);
             }
         }
@@ -3332,7 +3332,7 @@ void SkillKillerDollUse(struct EwramData_EntityData *entity)
 
             if (push != 0)
             {
-                entity->posX.part16.integer = newX = push + entity->posX.part16.integer;
+                entity->posX.split.pixel = newX = push + entity->posX.split.pixel;
                 entity->velX.whole = -(entity->velX.whole >> 1);
             }
         }

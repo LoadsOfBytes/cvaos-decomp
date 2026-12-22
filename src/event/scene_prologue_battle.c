@@ -220,36 +220,36 @@ s32 EventScenePrologueBattle_ScrollCamera(struct EwramData_EntityData *entity)
     case PROLOGUE_BATTLE_CAMERA_RIGHT_TO_20:
         Camera_ScrollWithPriority(1, 0x80000, 0);
         bg = &gEwramData->bgInfo[1];
-        if ((s16)bg->xPos.part16.integer > 0x1F)
+        if ((s16)bg->xPos.split.pixel > 0x1F)
             done = 1;
         break;
     case PROLOGUE_BATTLE_CAMERA_RIGHT_TO_60:
         Camera_ScrollWithPriority(1, 0x10000, 0);
         bg = &gEwramData->bgInfo[1];
-        if ((s16)bg->xPos.part16.integer > 0x5F)
+        if ((s16)bg->xPos.split.pixel > 0x5F)
             done = 1;
         break;
     case PROLOGUE_BATTLE_CAMERA_RIGHT_TO_DE:
         Camera_ScrollWithPriority(1, 0x38000, 0);
         bg = &gEwramData->bgInfo[1];
-        if ((s16)bg->xPos.part16.integer > 0xDD)
+        if ((s16)bg->xPos.split.pixel > 0xDD)
             done = 1;
         break;
     case PROLOGUE_BATTLE_CAMERA_LEFT_TO_60:
         Camera_ScrollWithPriority(1, -0x40000, 0);
         bg = &gEwramData->bgInfo[1];
-        if ((s16)bg->xPos.part16.integer <= 0x60)
+        if ((s16)bg->xPos.split.pixel <= 0x60)
             done = 1;
         break;
     case PROLOGUE_BATTLE_CAMERA_LEFT_TO_PLAYER:
         Camera_ScrollWithPriority(1, -0x10000, 0);
-        if ((s16)gEwramData->playerState.player->posX.part16.integer == 0x78)
+        if ((s16)gEwramData->playerState.player->posX.split.pixel == 0x78)
             done = 1;
         break;
     case PROLOGUE_BATTLE_CAMERA_LEFT_TO_20:
         Camera_ScrollWithPriority(1, -0x80000, 0);
         bg = &gEwramData->bgInfo[1];
-        if ((s16)bg->xPos.part16.integer <= 0x20)
+        if ((s16)bg->xPos.split.pixel <= 0x20)
             done = 1;
         break;
     }
@@ -293,7 +293,7 @@ void EventScenePrologueBattle_Init(struct EwramData_EntityData *entity)
     EventScenePrologueBattle_Start(entity);
     gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
     bg = &gEwramData->bgInfo[1];
-    if ((s16)bg->xPos.part16.integer > 0x1F)
+    if ((s16)bg->xPos.split.pixel > 0x1F)
         EVENT_SCENE03_CAMERA_STEP(entity) = 5;
     else
         EVENT_SCENE03_CAMERA_STEP(entity) = done;
@@ -373,12 +373,12 @@ s32 EventScenePrologueBattle_Update(struct EwramData_EntityData *entity)
         ret = EventScenePrologueBattle_RunSequence(entity);
         break;
     case PROLOGUE_BATTLE_STATE_WAIT_FOR_PLAYER:
-        if (Entity_IsInRect(gEwramData->playerState.player, (s16)(entity->ext.event03.actor1->posX.part16.integer - 0x20), (s16)(entity->ext.event03.actor1->posY.part16.integer - 0x20), 0x40, 0x40))
+        if (Entity_IsInRect(gEwramData->playerState.player, (s16)(entity->ext.event03.actor1->posX.split.pixel - 0x20), (s16)(entity->ext.event03.actor1->posY.split.pixel - 0x20), 0x40, 0x40))
         {
             found = 1;
             convo = 0xE;
         }
-        else if (Entity_IsInRect(gEwramData->playerState.player, (s16)(entity->ext.event03.actor0->posX.part16.integer - 0x20), (s16)(entity->ext.event03.actor0->posY.part16.integer - 0x20), 0x40, 0x40))
+        else if (Entity_IsInRect(gEwramData->playerState.player, (s16)(entity->ext.event03.actor0->posX.split.pixel - 0x20), (s16)(entity->ext.event03.actor0->posY.split.pixel - 0x20), 0x40, 0x40))
         {
             found = 1;
             convo = 0xD;
@@ -433,13 +433,13 @@ s32 EventScenePrologueBattle_Start(struct EwramData_EntityData *entity)
     s32 result;
 
     Player_StartScriptedAnimation(0x51, 0, 0, 0);
-    PLAYER->posX.part16.integer = 0xA8 - (bg1 = &gEwramData->bgInfo[1])->xPos.part16.integer;
-    PLAYER->posY.part16.integer = 0x2C0 - bg1->yPos.part16.integer;
+    PLAYER->posX.split.pixel = 0xA8 - (bg1 = &gEwramData->bgInfo[1])->xPos.split.pixel;
+    PLAYER->posY.split.pixel = 0x2C0 - bg1->yPos.split.pixel;
     PLAYER->velX.whole = 0;
     PLAYER->mosaic = 1;
 
-    entity->ext.event03.actor0->posX.part16.integer = PLAYER->posX.part16.integer - 0x18;
-    entity->ext.event03.actor0->posY.part16.integer = PLAYER->posY.part16.integer;
+    entity->ext.event03.actor0->posX.split.pixel = PLAYER->posX.split.pixel - 0x18;
+    entity->ext.event03.actor0->posY.split.pixel = PLAYER->posY.split.pixel;
     if (entity->ext.event03.actor0->animScriptIndex != 4)
         Anim_StartIndexed(entity->ext.event03.actor0, 4, 0, 0);
     entity->ext.event03.actor0->mosaic = 1;
@@ -449,9 +449,9 @@ s32 EventScenePrologueBattle_Start(struct EwramData_EntityData *entity)
         struct EwramData_EntityData *child = entity->ext.event03.actor1;
 
         bg2 = &gEwramData->bgInfo[1];
-        child->posX.part16.integer = 0x119 - bg2->xPos.part16.integer;
+        child->posX.split.pixel = 0x119 - bg2->xPos.split.pixel;
     }
-    entity->ext.event03.actor1->posY.part16.integer = 0x2C0 - bg2->yPos.part16.integer;
+    entity->ext.event03.actor1->posY.split.pixel = 0x2C0 - bg2->yPos.split.pixel;
     Anim_StartIndexed(entity->ext.event03.actor1, 1, 0, 1);
     entity->ext.event03.actor1->velX.whole = -Q16(0.375);
     ENTITY_PARENT_INDEX(entity->ext.event03.actor1) = ENTITY_INDEX(entity);
@@ -460,9 +460,9 @@ s32 EventScenePrologueBattle_Start(struct EwramData_EntityData *entity)
         struct EwramData_EntityData *child = entity->ext.event03.actor8;
 
         bg3 = &gEwramData->bgInfo[1];
-        child->posX.part16.integer = 0x16F - bg3->xPos.part16.integer;
+        child->posX.split.pixel = 0x16F - bg3->xPos.split.pixel;
     }
-    entity->ext.event03.actor8->posY.part16.integer = 0x268 - bg3->yPos.part16.integer;
+    entity->ext.event03.actor8->posY.split.pixel = 0x268 - bg3->yPos.split.pixel;
     result = Anim_StartIndexed(entity->ext.event03.actor8, 4, 0, 1);
     ENTITY_PARENT_INDEX(entity->ext.event03.actor8) = ENTITY_INDEX(entity);
     entity->ext.event03.actor8->updateFunc = EventScenePrologueBattleMainPart_Update;
@@ -485,14 +485,14 @@ void EventScenePrologueBattle_SpawnPartsA(struct EwramData_EntityData *entity)
     {
         struct BgLayerState *bg = &gEwramData->bgInfo[1];
 
-        EventScenePrologueBattle_SpawnRisingPart(entity, spots[i].x - (s16)bg->xPos.part16.integer + 0x20,
-            0x29F - (s16)bg->yPos.part16.integer, spots[i].flags)
+        EventScenePrologueBattle_SpawnRisingPart(entity, spots[i].x - (s16)bg->xPos.split.pixel + 0x20,
+            0x29F - (s16)bg->yPos.split.pixel, spots[i].flags)
             ->attack = i;
     }
     {
         struct BgLayerState *bg = &gEwramData->bgInfo[1];
 
-        EventScenePrologueBattle_SpawnFlyingPart(entity, 0x14F - (s16)bg->xPos.part16.integer, 0x288 - (s16)bg->yPos.part16.integer);
+        EventScenePrologueBattle_SpawnFlyingPart(entity, 0x14F - (s16)bg->xPos.split.pixel, 0x288 - (s16)bg->yPos.split.pixel);
     }
 }
 
@@ -511,20 +511,20 @@ void EventScenePrologueBattle_SpawnPartsB(struct EwramData_EntityData *entity)
     for (i = 0; i <= 1; i++)
     {
         struct BgLayerState *bg;
-        s32 x = (s16)gEwramData->playerState.player->posX.part16.integer + spots[i].x;
+        s32 x = (s16)gEwramData->playerState.player->posX.split.pixel + spots[i].x;
 
         bg = &gEwramData->bgInfo[1];
-        EventScenePrologueBattle_SpawnRisingPart(entity, x, 0x29F - (s16)bg->yPos.part16.integer, spots[i].flags)->attack = i + 5;
+        EventScenePrologueBattle_SpawnRisingPart(entity, x, 0x29F - (s16)bg->yPos.split.pixel, spots[i].flags)->attack = i + 5;
     }
     {
         struct BgLayerState *bg = &gEwramData->bgInfo[1];
 
-        EventScenePrologueBattle_SpawnFlyingPart(entity, 0x7C - (s16)bg->xPos.part16.integer, 0x290 - (s16)bg->yPos.part16.integer);
+        EventScenePrologueBattle_SpawnFlyingPart(entity, 0x7C - (s16)bg->xPos.split.pixel, 0x290 - (s16)bg->yPos.split.pixel);
     }
     {
         struct BgLayerState *bg = &gEwramData->bgInfo[1];
 
-        EventScenePrologueBattle_SpawnFlyingPart(entity, 0xC4 - (s16)bg->xPos.part16.integer, 0x280 - (s16)bg->yPos.part16.integer);
+        EventScenePrologueBattle_SpawnFlyingPart(entity, 0xC4 - (s16)bg->xPos.split.pixel, 0x280 - (s16)bg->yPos.split.pixel);
     }
 }
 
@@ -798,7 +798,7 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
             if (entity->timer == 0xD0)
             {
                 struct EwramData_EntityData *o;
-                EventScenePrologueBattle_SpawnSoulOrb((s16)entity->ext.event03.actor8->posX.part16.integer, (s16)entity->ext.event03.actor8->posY.part16.integer, 0, 0, 0);
+                EventScenePrologueBattle_SpawnSoulOrb((s16)entity->ext.event03.actor8->posX.split.pixel, (s16)entity->ext.event03.actor8->posY.split.pixel, 0, 0, 0);
                 entity->ext.event03.actor8->hidden = 1;
                 o = entity->ext.event03.actor8;
                 Effect_SpawnAt(o->posX.whole, o->posY.whole, o->spriteLayer - 1);
@@ -983,7 +983,7 @@ void EventScenePrologueBattleMainPart_Update(struct EwramData_EntityData *entity
             }
             break;
         case PROLOGUE_BATTLE_MAIN_PART_WALK:
-            if ((s16)entity->posX.part16.integer > 0xCA - (s16)(gEwramData->bgInfo + 1)->xPos.part16.integer)
+            if ((s16)entity->posX.split.pixel > 0xCA - (s16)(gEwramData->bgInfo + 1)->xPos.split.pixel)
             {
                 if (!(Entity_TryWalk(entity, 0x30000, 0x200000, 0x14000, 1) & 4))
                     entity->posY.whole += entity->velY.whole;
@@ -1028,8 +1028,8 @@ struct EwramData_EntityData *EventScenePrologueBattle_SpawnUnusedPart(struct Ewr
     struct EwramData_EntityData *part;
     s32 i, facing;
     entity->updateFunc = EventScenePrologueBattleUnusedPart_Update;
-    entity->posX.part16.integer = x;
-    entity->posY.part16.integer = y;
+    entity->posX.split.pixel = x;
+    entity->posY.split.pixel = y;
     ENTITY_PARENT_INDEX(entity) = ENTITY_INDEX(owner);
     entity->ext.event03Part.flags = flags;
     entity->enemyId = 0xFF;
@@ -1048,8 +1048,8 @@ struct EwramData_EntityData *EventScenePrologueBattle_SpawnUnusedPart(struct Ewr
     part = Entity_CreateFromObjectTable(9);
     part->updateFunc = EventScenePrologueBattleAttachedEffect_Update;
     ENTITY_PARENT_INDEX(part) = ENTITY_INDEX(entity);
-    part->posX.part16.integer = entity->posX.part16.integer;
-    part->posY.part16.integer = entity->posY.part16.integer;
+    part->posX.split.pixel = entity->posX.split.pixel;
+    part->posY.split.pixel = entity->posY.split.pixel;
     Anim_StartIndexed(part, 16, 0, 1);
     part->spriteLayer = entity->spriteLayer;
     entity->ext.event03Part.linkIndex = ENTITY_INDEX(part);
@@ -1148,8 +1148,8 @@ void EventScenePrologueBattleUnusedPart_Update(struct EwramData_EntityData *enti
                     child = Entity_CreateFromObjectTable(9);
                     child->updateFunc = EventScenePrologueBattleAttachedHelper_Update;
                     ENTITY_PARENT_INDEX(child) = ENTITY_INDEX(entity);
-                    child->posX.part16.integer = entity->posX.part16.integer;
-                    child->posY.part16.integer = entity->posY.part16.integer;
+                    child->posX.split.pixel = entity->posX.split.pixel;
+                    child->posY.split.pixel = entity->posY.split.pixel;
                     Anim_StartIndexed(child, 8, 0, 1);
                     child->spriteLayer = entity->spriteLayer;
                     child->enemyId = entity->enemyId;
@@ -1218,7 +1218,7 @@ void EventScenePrologueBattleUnusedPart_Update(struct EwramData_EntityData *enti
                     Effect_SpawnAt(entity->posX.whole, entity->posY.whole, entity->spriteLayer - 1);
                     EventScenePrologueBattle_SpawnUnusedPartDebris(entity);
                 }
-                EventScenePrologueBattle_SpawnTargetOrb((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer - 32, 0, 0, owner->ext.event03.actor1);
+                EventScenePrologueBattle_SpawnTargetOrb((s16)entity->posX.split.pixel, (s16)entity->posY.split.pixel - 32, 0, 0, owner->ext.event03.actor1);
                 entity->state = PROLOGUE_UNUSED_PART_STATE_DELETE;
                 entity->stage = 0;
                 entity->subState = 0;
@@ -1254,8 +1254,8 @@ void EventScenePrologueBattleAttachedEffect_Update(struct EwramData_EntityData *
         return;
     }
     Sprite_GetPartCornerOffset(parent, 0, &point.x);
-    entity->posX.part16.integer = parent->posX.part16.integer + point.x;
-    entity->posY.part16.integer = parent->posY.part16.integer + point.y;
+    entity->posX.split.pixel = parent->posX.split.pixel + point.x;
+    entity->posY.split.pixel = parent->posY.split.pixel + point.y;
     entity->flipX = parent->flipX;
     Anim_Update(entity);
     entity->palette = parent->palette;
@@ -1292,8 +1292,8 @@ void EventScenePrologueBattleAttachedHelper_Update(struct EwramData_EntityData *
     Sprite_GetPartCornerOffset(parent, 0, (s16 *)&point);
     if (entity->flipX)
         dx = dy;
-    entity->posX.part16.integer = parent->posX.part16.integer + point.x + dx;
-    entity->posY.part16.integer = parent->posY.part16.integer + point.y + dy;
+    entity->posX.split.pixel = parent->posX.split.pixel + point.x + dx;
+    entity->posY.split.pixel = parent->posY.split.pixel + point.y + dy;
     Anim_Update(entity);
     entity->palette = parent->palette;
 }
@@ -1310,8 +1310,8 @@ struct EwramData_EntityData *EventScenePrologueBattle_SpawnFlyingPart(struct Ewr
     s32 flip;
 
     entity->updateFunc = EventScenePrologueBattleFlyingPart_Update;
-    entity->posX.part16.integer = x;
-    entity->posY.part16.integer = y;
+    entity->posX.split.pixel = x;
+    entity->posY.split.pixel = y;
     ENTITY_PARENT_INDEX(entity) = ENTITY_INDEX(parent);
     entity->ext.event03Part.wave = (RandomNumberGenerator() % 128) << 9;
     Anim_StartIndexed(entity, 4, 0, 1);
@@ -1458,8 +1458,8 @@ struct EwramData_EntityData *EventScenePrologueBattle_SpawnRisingPart(struct Ewr
     s32 flip;
 
     entity->updateFunc = EventScenePrologueBattleRisingPart_Update;
-    entity->posX.part16.integer = x;
-    entity->posY.part16.integer = y;
+    entity->posX.split.pixel = x;
+    entity->posY.split.pixel = y;
     Entity_SnapToGround(entity);
     ENTITY_PARENT_INDEX(entity) = ENTITY_INDEX(parent);
     entity->ext.event03Part.flags = flags;
@@ -1613,7 +1613,7 @@ void EventScenePrologueBattleRisingPart_Update(struct EwramData_EntityData *enti
                     PlaySong(0x6B);
                     Effect_SpawnAt(entity->posX.whole, entity->posY.whole, entity->spriteLayer - 1);
                 }
-                EventScenePrologueBattle_SpawnTargetOrb((s16)entity->posX.part16.integer, entity->posY.part16.integer - 32, 0, 0, owner->ext.event03.actor1);
+                EventScenePrologueBattle_SpawnTargetOrb((s16)entity->posX.split.pixel, entity->posY.split.pixel - 32, 0, 0, owner->ext.event03.actor1);
                 entity->state = PROLOGUE_RISING_PART_STATE_DELETE;
                 entity->stage = 0;
                 entity->subState = 0;
@@ -1653,7 +1653,7 @@ void EventScenePrologueBattle_SpawnUnusedPartDebris(struct EwramData_EntityData 
             part->posX.whole = owner->posX.whole;
             part->posY.whole = owner->posY.whole;
             x = info[0];
-            part->posY.part16.integer += info[1];
+            part->posY.split.pixel += info[1];
             part->animFrame = info[2];
             {
                 s32 r = RandomNumberGenerator();
@@ -1671,7 +1671,7 @@ void EventScenePrologueBattle_SpawnUnusedPartDebris(struct EwramData_EntityData 
                 part->velX.whole = -part->velX.whole;
                 x = -x;
             }
-            part->posX.part16.integer += x;
+            part->posX.split.pixel += x;
         }
     }
 }
@@ -1700,7 +1700,7 @@ void EventScenePrologueBattle_SpawnPartDebris(struct EwramData_EntityData *owner
             part->posX.whole = owner->posX.whole;
             part->posY.whole = owner->posY.whole;
             x = info[0];
-            part->posY.part16.integer += info[1];
+            part->posY.split.pixel += info[1];
             part->animFrame = info[2];
             vx = info[3] << 12;
             part->velX.whole = vx;
@@ -1711,7 +1711,7 @@ void EventScenePrologueBattle_SpawnPartDebris(struct EwramData_EntityData *owner
                 part->velX.whole = -vx;
                 x = -x;
             }
-            part->posX.part16.integer += x;
+            part->posX.split.pixel += x;
         }
     }
 }
@@ -1736,8 +1736,8 @@ struct EwramData_EntityData *EventScenePrologueBattle_SpawnSoulOrb(s32 x, s32 y,
         Hit_Enable(entity, 0xB, EventScenePrologueBattleSoulOrb_OnPlayerContact, 0);
         entity->hit.flags |= HIT_NO_DAMAGE;
         HitBox_SetAttackRaw(entity, HITBOX(-6, -6, 12, 12));
-        entity->posX.part16.integer = x;
-        entity->posY.part16.integer = y;
+        entity->posX.split.pixel = x;
+        entity->posY.split.pixel = y;
         entity->scrollWithBg = 1;
         if (mode == 0)
         {
@@ -1834,8 +1834,8 @@ struct EwramData_EntityData *EventScenePrologueBattle_SpawnTargetOrb(s32 x, s32 
         Hit_Enable(entity, 0xB, EventScenePrologueBattleTargetOrb_OnContact, 0);
         entity->hit.flags |= HIT_NO_DAMAGE;
         HitBox_SetAttackRaw(entity, HITBOX(-6, -6, 12, 12));
-        entity->posX.part16.integer = x;
-        entity->posY.part16.integer = y;
+        entity->posX.split.pixel = x;
+        entity->posY.split.pixel = y;
         entity->scrollWithBg = 1;
         targetX = target->posX.whole;
         offset = ((RandomNumberGenerator() & 0x7F) << 12) + 0x80000;
@@ -1872,7 +1872,7 @@ void EventScenePrologueBattleTargetOrb_Update(struct EwramData_EntityData *entit
         entity->posX.whole += entity->velX.whole;
         entity->posY.whole += entity->velY.whole;
     }
-    if (Entity_IsInRect(target, (s16)(entity->posX.part16.integer - 16), (s16)(entity->posY.part16.integer - 16), 32, 32))
+    if (Entity_IsInRect(target, (s16)(entity->posX.split.pixel - 16), (s16)(entity->posY.split.pixel - 16), 32, 32))
     {
         entity->deleteRequested = 1;
         PlaySong(SE_SOUL_ACQUIRED);
@@ -1932,7 +1932,7 @@ s32 EventScenePrologueBattle_EndParts(struct EwramData_EntityData *entity)
 void EventScenePrologueBattleDebris_Update(struct EwramData_EntityData *entity)
 {
     if (!Entity_IsInActiveArea(entity)
-        || (u8)--entity->timer == 0xFF || entity->posY.part16.integer > 0xAA)
+        || (u8)--entity->timer == 0xFF || entity->posY.split.pixel > 0xAA)
         entity->deleteRequested = 1;
     else
     {

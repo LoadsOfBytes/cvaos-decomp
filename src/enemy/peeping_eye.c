@@ -276,7 +276,7 @@ void PeepingEye_UpdateMove(struct EwramData_EntityData *entity)
     switch (entity->subState)
     {
     case PEEPING_EYE_MOVE_WAIT_FOR_TARGET:
-        if (Target_IsInRect((s16)(entity->posX.part16.integer - 90), (s16)(entity->posY.part16.integer - 100), 180, 200)
+        if (Target_IsInRect((s16)(entity->posX.split.pixel - 90), (s16)(entity->posY.split.pixel - 100), 180, 200)
             || Enemy_IsDamaged(entity))
         {
             entity->subState++;

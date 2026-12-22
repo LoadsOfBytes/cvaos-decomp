@@ -158,8 +158,8 @@ void Enemy_DropRewards(struct EwramData_EntityData *entity)
         if (Player_ApplyEarnedLevels(stats))
             Effect_CreatePlayerFlash(0);
     }
-    x = (s16)entity->posX.part16.integer;
-    y = (s16)entity->posY.part16.integer - 8;
+    x = (s16)entity->posX.split.pixel;
+    y = (s16)entity->posY.split.pixel - 8;
     if (info->soulRate && info->soulIndex)
     {
         chance = 3;

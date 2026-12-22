@@ -166,10 +166,10 @@ void EnemyWhiteDragonCreate(struct EwramData_EntityData *entity)
     }
     Enemy_ResetFromTemplate(entity);
     entity->scrollWithBg = 0;
-    entity->ext.whiteDragon.offsetX = entity->posX.part16.integer;
-    entity->ext.whiteDragon.offsetY = entity->posY.part16.integer;
-    entity->ext.whiteDragon.anchorX = camera->xPos.part16.integer;
-    entity->ext.whiteDragon.anchorY = camera->yPos.part16.integer;
+    entity->ext.whiteDragon.offsetX = entity->posX.split.pixel;
+    entity->ext.whiteDragon.offsetY = entity->posY.split.pixel;
+    entity->ext.whiteDragon.anchorX = camera->xPos.split.pixel;
+    entity->ext.whiteDragon.anchorY = camera->yPos.split.pixel;
     if (entity->spawnParam0)
         entity->flipX = 1;
     else
@@ -228,15 +228,15 @@ void EnemyWhiteDragonCreate(struct EwramData_EntityData *entity)
 /* Remember the current room position of the target. */
 static inline void WhiteDragon_LockTarget(struct EwramData_EntityData *entity, struct BgLayerState *camera)
 {
-    entity->ext.whiteDragonAim.x = camera->xPos.part16.integer + Target_GetPixelXShort(entity);
-    entity->ext.whiteDragonAim.y = camera->yPos.part16.integer + Target_GetPixelYShort(entity) - 20;
+    entity->ext.whiteDragonAim.x = camera->xPos.split.pixel + Target_GetPixelXShort(entity);
+    entity->ext.whiteDragonAim.y = camera->yPos.split.pixel + Target_GetPixelYShort(entity) - 20;
 }
 
 /* Turn the head towards the target. */
 static inline void WhiteDragon_FaceTarget(struct EwramData_EntityData *entity)
 {
-    s32 dx = (s16)(Target_GetPixelXShort(entity) - entity->posX.part16.integer);
-    s32 dy = (s16)(Target_GetPixelYShort(entity) - 20 - entity->posY.part16.integer);
+    s32 dx = (s16)(Target_GetPixelXShort(entity) - entity->posX.split.pixel);
+    s32 dy = (s16)(Target_GetPixelYShort(entity) - 20 - entity->posY.split.pixel);
 
     entity->accelX.part16.integer = ArcTan2Wide(dx, dy);
 }
@@ -310,11 +310,11 @@ void WhiteDragon_UpdateIdle(struct EwramData_EntityData *entity)
         entity->ext.whiteDragon.moveTimer = t_ - 1;
     else if ((RandomNumberGenerator() & 255) <= 64)
     {
-        x = entity->ext.whiteDragon.offsetX + (entity->ext.whiteDragon.anchorX - (s16)camera->xPos.part16.integer);
+        x = entity->ext.whiteDragon.offsetX + (entity->ext.whiteDragon.anchorX - (s16)camera->xPos.split.pixel);
         flipped = *(u8 *)(ENTITY_RENDER_FLAGS_ADDRESS(entity)) & 0x40;
         if ((u8)flipped)
         {
-            if (Target_IsInRect((s16)(x + 40), (s16)(entity->posY.part16.integer - 100), 84, 200))
+            if (Target_IsInRect((s16)(x + 40), (s16)(entity->posY.split.pixel - 100), 84, 200))
             {
                 entity->state = WHITE_DRAGON_STATE_ATTACK;
                 entity->subState = timer;
@@ -323,7 +323,7 @@ void WhiteDragon_UpdateIdle(struct EwramData_EntityData *entity)
                 return;
             }
         }
-        else if (Target_IsInRect((s16)(x - 124), (s16)(entity->posY.part16.integer - 100), 84, 200))
+        else if (Target_IsInRect((s16)(x - 124), (s16)(entity->posY.split.pixel - 100), 84, 200))
         {
             entity->state = WHITE_DRAGON_STATE_ATTACK;
             entity->subState = flipped;
@@ -341,11 +341,11 @@ void WhiteDragon_UpdateIdle(struct EwramData_EntityData *entity)
     {
         s32 y;
 
-        x = (s16)entity->posX.part16.integer;
-        y = (s16)entity->posY.part16.integer; /* unused in the original as well */
+        x = (s16)entity->posX.split.pixel;
+        y = (s16)entity->posY.split.pixel; /* unused in the original as well */
         if (entity->flipX)
         {
-            if (!Target_IsInRect((s16)x, (s16)(entity->posY.part16.integer - 100), 80, 200))
+            if (!Target_IsInRect((s16)x, (s16)(entity->posY.split.pixel - 100), 80, 200))
                 return;
             entity->state = WHITE_DRAGON_STATE_ATTACK;
             if (RandomNumberGenerator() & 1)
@@ -358,7 +358,7 @@ void WhiteDragon_UpdateIdle(struct EwramData_EntityData *entity)
         }
         else
         {
-            if (!Target_IsInRect((s16)(x - 80), (s16)(entity->posY.part16.integer - 100), 80, 200))
+            if (!Target_IsInRect((s16)(x - 80), (s16)(entity->posY.split.pixel - 100), 80, 200))
                 return;
             entity->state = WHITE_DRAGON_STATE_ATTACK;
             if (RandomNumberGenerator() & 1)
@@ -535,10 +535,10 @@ void WhiteDragon_UpdateAttack(register struct EwramData_EntityData *entity)
             {
                 s32 dx, dy;
                 dx = Target_GetPixelX(entity);
-                dx -= entity->posX.part16.integer;
+                dx -= entity->posX.split.pixel;
                 dx <<= 16;
                 dx >>= 16;
-                dy = Target_GetPixelY(entity) - 20 - (u16)entity->posY.part16.integer;
+                dy = Target_GetPixelY(entity) - 20 - (u16)entity->posY.split.pixel;
                 angle = (u16)ArcTan2Wide((s16)dx, (s16)dy);
                 target = (u16)SHOT_ANGLE(entity);
                 if (angle < ANGLE_90)
@@ -681,14 +681,14 @@ void WhiteDragon_Draw(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *camera = &gEwramData->bgInfo[1];
     s32 wave, sway, x, y;
-    entity->posX.part16.integer = entity->ext.whiteDragon.anchorX - camera->xPos.part16.integer + entity->ext.whiteDragon.offsetX;
-    entity->posY.part16.integer = entity->ext.whiteDragon.anchorY - camera->yPos.part16.integer + entity->ext.whiteDragon.offsetY;
+    entity->posX.split.pixel = entity->ext.whiteDragon.anchorX - camera->xPos.split.pixel + entity->ext.whiteDragon.offsetX;
+    entity->posY.split.pixel = entity->ext.whiteDragon.anchorY - camera->yPos.split.pixel + entity->ext.whiteDragon.offsetY;
     wave = (Sin((u16)entity->velX.part16.fraction) * entity->ext.whiteDragon.sway) / 4096;
     sway = Sin(entity->ext.whiteDragon.swayPhase) / 16;
     x = Q16_TO_INT(Cos(entity->velX.part16.integer + wave + sway) * entity->velY.part16.integer);
     y = Q16_TO_INT(Sin(entity->velX.part16.integer + wave + sway) * entity->velY.part16.integer);
-    entity->posX.part16.integer += x;
-    entity->posY.part16.integer += y;
+    entity->posX.split.pixel += x;
+    entity->posY.split.pixel += y;
     Sprite_DrawEntity(entity);
 }
 
@@ -708,14 +708,14 @@ void WhiteDragonSegment_Draw(struct EwramData_EntityData *entity)
         s32 wave, sway, x, y;
         if (state == WHITE_DRAGON_STATE_DEATH)
             spacing = 6;
-        entity->posX.part16.integer = owner->ext.whiteDragon.anchorX - camera->xPos.part16.integer + owner->ext.whiteDragon.offsetX;
-        entity->posY.part16.integer = owner->ext.whiteDragon.anchorY - camera->yPos.part16.integer + owner->ext.whiteDragon.offsetY;
+        entity->posX.split.pixel = owner->ext.whiteDragon.anchorX - camera->xPos.split.pixel + owner->ext.whiteDragon.offsetX;
+        entity->posY.split.pixel = owner->ext.whiteDragon.anchorY - camera->yPos.split.pixel + owner->ext.whiteDragon.offsetY;
         wave = (Sin(history[(entity->ext.whiteDragonSegment.index + 1) * spacing]) * owner->ext.whiteDragon.sway) / 4096;
         sway = Sin(owner->ext.whiteDragon.swayPhase) / 16;
         x = Q16_TO_INT(Cos(owner->velX.part16.integer + wave + sway) * owner->velY.part16.integer * (9 - entity->ext.whiteDragonSegment.index) / 10);
         y = Q16_TO_INT(Sin(owner->velX.part16.integer + wave + sway) * owner->velY.part16.integer * (9 - entity->ext.whiteDragonSegment.index) / 10);
-        entity->posX.part16.integer += x;
-        entity->posY.part16.integer += y;
+        entity->posX.split.pixel += x;
+        entity->posY.split.pixel += y;
         Sprite_DrawEntity(entity);
     }
     else
@@ -821,10 +821,10 @@ void WhiteDragon_SpawnBreath(struct EwramData_EntityData *owner)
         ENTITY_CREATOR(projectile) = owner;
         projectile->flipX = owner->flipX;
         if (owner->flipX)
-            projectile->posX.part16.integer = owner->posX.part16.integer;
+            projectile->posX.split.pixel = owner->posX.split.pixel;
         else
-            projectile->posX.part16.integer = owner->posX.part16.integer;
-        projectile->posY.part16.integer = owner->posY.part16.integer;
+            projectile->posX.split.pixel = owner->posX.split.pixel;
+        projectile->posY.split.pixel = owner->posY.split.pixel;
         horizontal = Cos(owner->accelX.part16.integer);
         vertical = Sin(owner->accelX.part16.integer);
         projectile->velX.whole = FixedMultiply(horizontal, 0x40000);
@@ -947,10 +947,10 @@ void WhiteDragon_SpawnSpark(struct EwramData_EntityData *owner, s32 x, s32 y, s3
         Sprite_Attach(effect, sQuezlcoatlWhiteDragonSpriteSheet, graphics, owner->basePalette);
         effect->animFrame = 9;
         if (owner->flipX)
-            effect->posX.part16.integer += RandomNumberGenerator() % 6;
+            effect->posX.split.pixel += RandomNumberGenerator() % 6;
         else
-            effect->posX.part16.integer -= RandomNumberGenerator() % 6;
-        effect->posY.part16.integer += RandomNumberGenerator() % 6 - 3;
+            effect->posX.split.pixel -= RandomNumberGenerator() % 6;
+        effect->posY.split.pixel += RandomNumberGenerator() % 6 - 3;
         effect->scrollWithBg = 1;
         effect->drawFunc = Sprite_DrawEntity;
     }
@@ -975,12 +975,12 @@ void WhiteDragon_SpawnChargeParticle(struct EwramData_EntityData *owner, s32 x, 
         Sprite_Attach(effect, sQuezlcoatlWhiteDragonSpriteSheet, graphics, owner->basePalette);
         effect->animFrame = 9;
         if (owner->flipX)
-            effect->posX.part16.integer += (u16)(RandomNumberGenerator() % 8 + 16);
+            effect->posX.split.pixel += (u16)(RandomNumberGenerator() % 8 + 16);
         else
-            effect->posX.part16.integer -= (u16)(RandomNumberGenerator() % 8 + 16);
-        effect->posY.part16.integer += RandomNumberGenerator() % 32 + 0xFFF0;
-        effect->ext.whiteDragonCharge.targetX = owner->posX.part16.integer + camera->xPos.part16.integer;
-        effect->ext.whiteDragonCharge.targetY = owner->posY.part16.integer + camera->yPos.part16.integer;
+            effect->posX.split.pixel -= (u16)(RandomNumberGenerator() % 8 + 16);
+        effect->posY.split.pixel += RandomNumberGenerator() % 32 + 0xFFF0;
+        effect->ext.whiteDragonCharge.targetX = owner->posX.split.pixel + camera->xPos.split.pixel;
+        effect->ext.whiteDragonCharge.targetY = owner->posY.split.pixel + camera->yPos.split.pixel;
         effect->scrollWithBg = 1;
         effect->drawFunc = Sprite_DrawEntity;
     }

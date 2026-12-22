@@ -415,16 +415,16 @@ void Chaos_UpdateIntro(struct EwramData_EntityData *core)
             switch (n)
             {
             case 0:
-                Effect_CreateHomingOrb(data->orbs[0], (s16)gEwramData->playerState.player->posX.part16.integer,
-                    (s16)gEwramData->playerState.player->posY.part16.integer - 0x10, 0, n);
+                Effect_CreateHomingOrb(data->orbs[0], (s16)gEwramData->playerState.player->posX.split.pixel,
+                    (s16)gEwramData->playerState.player->posY.split.pixel - 0x10, 0, n);
                 break;
             case 1:
-                Effect_CreateHomingOrb(data->orbs[1], (s16)gEwramData->playerState.player->posX.part16.integer,
-                    (s16)gEwramData->playerState.player->posY.part16.integer - 0x10, 0, n);
+                Effect_CreateHomingOrb(data->orbs[1], (s16)gEwramData->playerState.player->posX.split.pixel,
+                    (s16)gEwramData->playerState.player->posY.split.pixel - 0x10, 0, n);
                 break;
             case 2:
-                Effect_CreateHomingOrb(data->orbs[2], (s16)gEwramData->playerState.player->posX.part16.integer,
-                    (s16)gEwramData->playerState.player->posY.part16.integer - 0x10, 0, n);
+                Effect_CreateHomingOrb(data->orbs[2], (s16)gEwramData->playerState.player->posX.split.pixel,
+                    (s16)gEwramData->playerState.player->posY.split.pixel - 0x10, 0, n);
                 break;
             }
         }
@@ -585,8 +585,8 @@ struct EwramData_EntityData *Chaos_CreateOuterRing(struct EwramData_EntityData *
 
     if (ring == NULL)
         return NULL;
-    ring->posX.part16.integer = 0xFF80;
-    ring->posY.part16.integer = 0xFF80;
+    ring->posX.split.pixel = 0xFF80;
+    ring->posY.split.pixel = 0xFF80;
     ring->ext.chaosRing.centerX = 0x78;
     ring->ext.chaosRing.centerY = 0x50;
     ring->spriteLayer = 0x1A;
@@ -671,8 +671,8 @@ struct EwramData_EntityData *Chaos_CreateInnerRing(struct EwramData_EntityData *
 
     if (ring == NULL)
         return NULL;
-    ring->posX.part16.integer = 0xFF80;
-    ring->posY.part16.integer = 0xFF80;
+    ring->posX.split.pixel = 0xFF80;
+    ring->posY.split.pixel = 0xFF80;
     ring->ext.chaosRing.centerX = 0x78;
     ring->ext.chaosRing.centerY = 0x50;
     ring->spriteLayer = 0x1A;
@@ -759,8 +759,8 @@ struct EwramData_EntityData *Chaos_CreateOrb(struct EwramData_EntityData *owner,
     data = (struct ChaosData *)owner->ext.chaos.data.value;
     if (orb != NULL)
     {
-        orb->posX.part16.integer = 0xFF80;
-        orb->posY.part16.integer = 0xFF80;
+        orb->posX.split.pixel = 0xFF80;
+        orb->posY.split.pixel = 0xFF80;
         orb->ext.chaosRing.centerX = 0x78;
         orb->ext.chaosRing.centerY = 0x50;
         orb->spriteLayer = 0x12;
@@ -829,8 +829,8 @@ void ChaosOrb_Update(struct EwramData_EntityData *entity)
             y = (Sin(data->bgAngle) >> 14) + entity->ext.chaosOrb.offsetY - 12;
             entity->posX.whole = Cos(-(data->bgRotation + entity->ext.chaosOrb.angle)) * 60;
             entity->posY.whole = Sin(-(data->bgRotation + entity->ext.chaosOrb.angle)) * 60;
-            entity->posX.part16.integer += x;
-            entity->posY.part16.integer += y;
+            entity->posX.split.pixel += x;
+            entity->posY.split.pixel += y;
             x = entity->posX.whole + bg->xPos.whole;
             y = entity->posY.whole + bg->yPos.whole;
             switch (entity->subState)
@@ -952,8 +952,8 @@ void ChaosOrb_Update(struct EwramData_EntityData *entity)
             y = (Sin(data->bgAngle) >> 14) + entity->ext.chaosOrb.offsetY - 12;
             entity->posX.whole = Cos(-(data->bgRotation + entity->ext.chaosOrb.angle)) * 60;
             entity->posY.whole = Sin(-(data->bgRotation + entity->ext.chaosOrb.angle)) * 60;
-            entity->posX.part16.integer += x;
-            entity->posY.part16.integer += y;
+            entity->posX.split.pixel += x;
+            entity->posY.split.pixel += y;
             if (entity->subState == CHAOS_ORB_BREAK_START)
             {
                 entity->subState++;
@@ -979,8 +979,8 @@ void ChaosOrb_Update(struct EwramData_EntityData *entity)
             else if (entity->subState == CHAOS_ORB_BREAK_RELEASE_SOULS)
             {
                 if (entity->timer > 0x50 && !(entity->timer & 7))
-                    Effect_CreateHomingOrb(gEwramData->playerState.player, (s16)entity->posX.part16.integer,
-                        (s16)entity->posY.part16.integer, -0x100000, entity->ext.chaosOrb.kind);
+                    Effect_CreateHomingOrb(gEwramData->playerState.player, (s16)entity->posX.split.pixel,
+                        (s16)entity->posY.split.pixel, -0x100000, entity->ext.chaosOrb.kind);
                 if ((s8)--entity->timer <= 0)
                     entity->subState++;
             }
@@ -1048,8 +1048,8 @@ void ChaosOrb_CreateShellPiece(struct EwramData_EntityData *orb, s32 frame, s32 
     {
         s32 graphics;
 
-        piece->posX.part16.integer = 0xFF80;
-        piece->posY.part16.integer = 0xFF80;
+        piece->posX.split.pixel = 0xFF80;
+        piece->posY.split.pixel = 0xFF80;
         piece->spriteLayer = orb->spriteLayer;
         graphics = data->graphics;
         piece->basePalette = data->palette;
@@ -1107,8 +1107,8 @@ void ChaosOrb_SpawnSeedShot(struct EwramData_EntityData *orb, s32 x, s32 y, s32 
     {
         s32 graphics;
 
-        shot->posX.part16.integer = 0xFF80;
-        shot->posY.part16.integer = 0xFF80;
+        shot->posX.split.pixel = 0xFF80;
+        shot->posY.split.pixel = 0xFF80;
         shot->ext.chaosShot.offsetX = x;
         shot->ext.chaosShot.offsetY = y;
         shot->spriteLayer = orb->spriteLayer - 1;
@@ -1229,8 +1229,8 @@ void ChaosOrb_SpawnSpark(struct EwramData_EntityData *orb, s32 x, s32 y)
     {
         s32 graphics;
 
-        spark->posX.part16.integer = 0xFF80;
-        spark->posY.part16.integer = 0xFF80;
+        spark->posX.split.pixel = 0xFF80;
+        spark->posY.split.pixel = 0xFF80;
         spark->ext.chaosShot.offsetX = x;
         spark->ext.chaosShot.offsetY = y;
         spark->spriteLayer = orb->spriteLayer - 1;
@@ -1436,8 +1436,8 @@ void ChaosOrb_SpawnSoulShot(struct EwramData_EntityData *orb, s32 x, s32 y)
         s32 graphics;
         s32 targetX;
 
-        shot->posX.part16.integer = 0xFF80;
-        shot->posY.part16.integer = 0xFF80;
+        shot->posX.split.pixel = 0xFF80;
+        shot->posY.split.pixel = 0xFF80;
         shot->ext.chaosShot.offsetX = x;
         shot->ext.chaosShot.offsetY = y;
         shot->spriteLayer = orb->spriteLayer - 1;
@@ -1630,8 +1630,8 @@ void Chaos_CreateMark(struct EwramData_EntityData *core, s32 kind)
     {
         s32 graphics;
 
-        mark->posX.part16.integer = 0xFF80;
-        mark->posY.part16.integer = 0xFF80;
+        mark->posX.split.pixel = 0xFF80;
+        mark->posY.split.pixel = 0xFF80;
         mark->spriteLayer = gEwramData->playerState.player->spriteLayer - 1;
         graphics = data->graphics;
         mark->basePalette = data->palette2;
@@ -1717,8 +1717,8 @@ void ChaosOrb_CreateHalo(struct EwramData_EntityData *orb, s32 timer)
     {
         s32 graphics;
 
-        halo->posX.part16.integer = 0xFF80;
-        halo->posY.part16.integer = 0xFF80;
+        halo->posX.split.pixel = 0xFF80;
+        halo->posY.split.pixel = 0xFF80;
         halo->spriteLayer = orb->spriteLayer - 1;
         graphics = data->graphics;
         halo->basePalette = data->palette2;
@@ -1771,8 +1771,8 @@ struct EwramData_EntityData *ChaosOrb_CreateAura(struct EwramData_EntityData *or
     {
         s32 graphics;
 
-        aura->posX.part16.integer = 0xFF80;
-        aura->posY.part16.integer = 0xFF80;
+        aura->posX.split.pixel = 0xFF80;
+        aura->posY.split.pixel = 0xFF80;
         aura->spriteLayer = orb->spriteLayer - 2;
         graphics = ObjGfx_Find(sCommonObjectGfx);
         aura->basePalette = pal + 6;
@@ -2759,8 +2759,8 @@ void Chaos2_CreateSnake(struct EwramData_EntityData *core, s32 x, s32 y, s32 unu
         head->ext.chaosChild.link = core;
         head->scrollWithBg = 0;
         head->attack = 0x55;
-        head->ext.chaosSnake.cameraX = bg->xPos.part16.integer;
-        head->ext.chaosSnake.cameraY = bg->yPos.part16.integer;
+        head->ext.chaosSnake.cameraX = bg->xPos.split.pixel;
+        head->ext.chaosSnake.cameraY = bg->yPos.split.pixel;
         head->ext.chaosSnake.mode = 0;
         head->ext.chaosSnake.point = 4;
         Hit_Enable(head, 8, Chaos2SnakeHead_DamagePlayerOnContact, 0);
@@ -2976,23 +2976,23 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                 s32 r;
                 s32 a_;
 
-                dx = e->ext.chaosSnake.targetX - (s16)e->posX.part16.integer;
-                dy = e->ext.chaosSnake.targetY - e->posY.part16.integer;
+                dx = e->ext.chaosSnake.targetX - (s16)e->posX.split.pixel;
+                dy = e->ext.chaosSnake.targetY - e->posY.split.pixel;
                 dx = dx * dx;
                 dy = dy * dy;
                 dist = Sqrt(dx + dy);
                 if (dist <= 0)
                 {
-                    e->posX.part16.integer = e->ext.chaosSnake.targetX;
-                    e->posX.part16.fraction = 0;
-                    e->posY.part16.integer = e->ext.chaosSnake.targetY;
-                    e->posY.part16.fraction = 0;
+                    e->posX.split.pixel = e->ext.chaosSnake.targetX;
+                    e->posX.split.subpixel = 0;
+                    e->posY.split.pixel = e->ext.chaosSnake.targetY;
+                    e->posY.split.subpixel = 0;
                     e->accelX.whole = 0;
                 }
-                ox = e->posX.part16.integer;
-                oy = e->posY.part16.integer;
-                dx = e->ext.chaosSnake.targetX - (s16)e->posX.part16.integer;
-                dy = e->ext.chaosSnake.targetY - e->posY.part16.integer;
+                ox = e->posX.split.pixel;
+                oy = e->posY.split.pixel;
+                dx = e->ext.chaosSnake.targetX - (s16)e->posX.split.pixel;
+                dy = e->ext.chaosSnake.targetY - e->posY.split.pixel;
                 a_ = ArcTan2(dx, dy);
                 diff = (u16)(a_ - e->ext.chaosSnake.angle);
                 if (dist <= 5)
@@ -3107,8 +3107,8 @@ void Chaos2SnakeHead_Update(struct EwramData_EntityData *e)
                 EntityMove(e);
                 e->timer++;
                 e->ext.chaosSnake.timer++;
-                ox = (s8)e->posX.part16.integer - (s8)ox;
-                oy = (s8)e->posY.part16.integer - (s8)oy;
+                ox = (s8)e->posX.split.pixel - (s8)ox;
+                oy = (s8)e->posY.split.pixel - (s8)oy;
                 SHIFT_TRAIL(trail);
                 trail[0] = ox;
                 trail[1] = oy;
@@ -3293,11 +3293,11 @@ void Chaos2SnakeSegment_Update(struct EwramData_EntityData *seg)
             seg->palette = head->palette;
             seg->timer++;
             seg->velX.part16.integer = (s8)TRAIL(trail, seg, TRAIL_DX)
-                + (seg->ext.chaosSnake.cameraX - bg->xPos.part16.integer);
+                + (seg->ext.chaosSnake.cameraX - bg->xPos.split.pixel);
             seg->velY.part16.integer = (s8)TRAIL(trail, seg, TRAIL_DY)
-                + (seg->ext.chaosSnake.cameraY - bg->yPos.part16.integer);
-            seg->posX.part16.integer += seg->velX.part16.integer;
-            seg->posY.part16.integer += seg->velY.part16.integer;
+                + (seg->ext.chaosSnake.cameraY - bg->yPos.split.pixel);
+            seg->posX.split.pixel += seg->velX.part16.integer;
+            seg->posY.split.pixel += seg->velY.part16.integer;
             if ((seg->spriteLayer = TRAIL(trail, seg, TRAIL_PRIORITY) + 1) != 0x12)
             {
                 seg->hit.flags |= HIT_NO_ATTACK;
@@ -3308,8 +3308,8 @@ void Chaos2SnakeSegment_Update(struct EwramData_EntityData *seg)
                 seg->hit.flags &= ~HIT_NO_ATTACK;
                 seg->hit.flags &= ~HIT_NO_DAMAGE;
             }
-            seg->ext.chaosSnake.cameraX = bg->xPos.part16.integer;
-            seg->ext.chaosSnake.cameraY = bg->yPos.part16.integer;
+            seg->ext.chaosSnake.cameraX = bg->xPos.split.pixel;
+            seg->ext.chaosSnake.cameraY = bg->yPos.split.pixel;
             if (seg->ext.chaosSnake.index != 7)
             {
                 s8 dx = (s8)TRAIL(trail, seg, TRAIL_DX);
@@ -3489,8 +3489,8 @@ void Chaos2_CreateAffineEffect(struct EwramData_EntityData *parent)
     {
         s32 tiles;
         u16 matrix;
-        effect->posX.part16.integer = parent->posX.part16.integer;
-        effect->posY.part16.integer = parent->posY.part16.integer;
+        effect->posX.split.pixel = parent->posX.split.pixel;
+        effect->posY.split.pixel = parent->posY.split.pixel;
         effect->spriteLayer = parent->spriteLayer + 1;
         tiles = gfx->tiles;
         effect->basePalette = gfx->palette;
@@ -3694,8 +3694,8 @@ void Chaos2_SpawnEffect(struct EwramData_EntityData *parent, s32 frame)
     if (effect != NULL)
     {
         s32 tiles;
-        effect->posX.part16.integer = parent->posX.part16.integer;
-        effect->posY.part16.integer = parent->posY.part16.integer;
+        effect->posX.split.pixel = parent->posX.split.pixel;
+        effect->posY.split.pixel = parent->posY.split.pixel;
         effect->spriteLayer = parent->spriteLayer;
         tiles = gfx->tiles;
         effect->basePalette = gfx->palette;
@@ -3717,8 +3717,8 @@ void Chaos2_SpawnEffectAbove(struct EwramData_EntityData *parent, s32 frame)
     if (effect != NULL)
     {
         s32 tiles;
-        effect->posX.part16.integer = parent->posX.part16.integer;
-        effect->posY.part16.integer = parent->posY.part16.integer;
+        effect->posX.split.pixel = parent->posX.split.pixel;
+        effect->posY.split.pixel = parent->posY.split.pixel;
         effect->spriteLayer = parent->spriteLayer + 1;
         tiles = gfx->tiles;
         effect->basePalette = gfx->palette;
@@ -3741,8 +3741,8 @@ void Chaos2_SpawnSpinningDebris(struct EwramData_EntityData *parent, s32 angle, 
     {
         s32 tiles;
         u16 matrix;
-        effect->posX.part16.integer = parent->posX.part16.integer;
-        effect->posY.part16.integer = parent->posY.part16.integer;
+        effect->posX.split.pixel = parent->posX.split.pixel;
+        effect->posY.split.pixel = parent->posY.split.pixel;
         effect->spriteLayer = parent->spriteLayer;
         tiles = gfx->tiles;
         effect->basePalette = gfx->palette;
@@ -3810,8 +3810,8 @@ void Chaos2_SpawnShard(struct EwramData_EntityData *parent, s32 angle, s32 speed
     {
         s32 tiles;
 
-        shard->posX.part16.integer = parent->posX.part16.integer;
-        shard->posY.part16.integer = parent->posY.part16.integer;
+        shard->posX.split.pixel = parent->posX.split.pixel;
+        shard->posY.split.pixel = parent->posY.split.pixel;
         shard->spriteLayer = parent->spriteLayer;
         tiles = gfx->gfx;
         shard->basePalette = gfx->palette;

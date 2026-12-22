@@ -466,8 +466,8 @@ void IntroCutscene_UpdateRisingSprite(struct EwramData_EntityData *entity)
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0x16;
         Anim_StartIndexed(entity, 0, 0, 1);
-        entity->posX.part16.integer = 0x78;
-        entity->posY.part16.integer = 0x9E;
+        entity->posX.split.pixel = 0x78;
+        entity->posY.split.pixel = 0x9E;
         entity->state += 1;
         /* fallthrough */
     case OBJ_STATE_ACTIVE:
@@ -506,11 +506,11 @@ void IntroCutscene_DrawMirrored(struct EwramData_EntityData *entity)
     entity->flipX ^= 1;
     if (entity->subState == 0)
     {
-        entity->posX.part16.integer -= 0x80;
+        entity->posX.split.pixel -= 0x80;
     }
     else
     {
-        entity->posX.part16.integer += 0x80;
+        entity->posX.split.pixel += 0x80;
     }
     Sprite_Draw(entity);
     entity->posX.whole = oldX;
@@ -539,13 +539,13 @@ void IntroCutscene_UpdateDriftingSprite(struct EwramData_EntityData *entity)
         entity->velX.whole = -0x1000;
         if (entity->subState == 0)
         {
-            entity->posX.part16.integer = 0xF8;
+            entity->posX.split.pixel = 0xF8;
             alpha = 10;
             gDisplayRegisters.bldAlpha = C_16_2_8(alpha, BLDALPHA_MAX_VALUE - alpha);
         }
         else
         {
-            entity->posX.part16.integer = 0xFFF8;
+            entity->posX.split.pixel = 0xFFF8;
             entity->velX.whole = -entity->velX.whole;
         }
         entity->state += 1;
@@ -608,8 +608,8 @@ void IntroCutscene_UpdateShrinkingSprite(struct EwramData_EntityData *entity)
         Anim_StartIndexed(entity, 1, 0, 1);
         Anim_Update(entity);
         entity->ext.introSprite.scale = 0x20000;
-        entity->posX.part16.integer = 0x78;
-        entity->posY.part16.integer = 0xB4;
+        entity->posX.split.pixel = 0x78;
+        entity->posY.split.pixel = 0xB4;
         entity->velY.whole = -Q16(1.375);
         entity->state += 1;
         /* fallthrough */
@@ -664,8 +664,8 @@ void IntroCutscene_UpdateFloatingSprite(struct EwramData_EntityData *entity)
         entity->affineIndex = affineIndex;
         entity->affine = 1;
         entity->doubleSize = 1;
-        entity->posX.part16.integer = 0xD2;
-        entity->posY.part16.integer = 0x87;
+        entity->posX.split.pixel = 0xD2;
+        entity->posY.split.pixel = 0x87;
         entity->ext.introSprite.scale = 0x10000;
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = 0x16;
@@ -691,7 +691,7 @@ void IntroCutscene_UpdateFloatingSprite(struct EwramData_EntityData *entity)
         entity->posX.whole += entity->velX.whole;
         Anim_Update(entity);
         ObjAffine_Set(0, entity->ext.introSprite.scale, entity->ext.introSprite.scale, 0, 0, entity->affineIndex);
-        if (entity->posY.part16.integer > 0x12C)
+        if (entity->posY.split.pixel > 0x12C)
         {
             ObjAffine_Free(entity->affineIndex);
             entity->deleteRequested = 1;
@@ -779,8 +779,8 @@ void IntroCutscene_CreateEntities(struct EwramData_EntityData *entity)
     Sprite_Attach(entity, (u8 *)sIntroCutsceneSpriteSheet, gfx, 0);
     entity->animFrame = 0;
     entity->drawFunc = Sprite_DrawEntity;
-    entity->posX.part16.integer = 0x78;
-    entity->posY.part16.integer = 0x50;
+    entity->posX.split.pixel = 0x78;
+    entity->posY.split.pixel = 0x50;
     entity->velY.whole = 0x1000;
     entity->spriteLayer = 0x1A;
     entity->objMode = 1;

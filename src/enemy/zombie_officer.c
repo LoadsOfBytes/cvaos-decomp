@@ -130,7 +130,7 @@ void ZombieOfficer_UpdateWalk(struct EwramData_EntityData *entity)
     if ((entity->animStep == 3 || entity->animStep == 7) && entity->animTimer == 0)
     {
         entity->flipX = Entity_IsTargetRight(entity);
-        if (Target_IsInRect((s16)(entity->posX.part16.integer - 50), (s16)(entity->posY.part16.integer - 64), 100, 70))
+        if (Target_IsInRect((s16)(entity->posX.split.pixel - 50), (s16)(entity->posY.split.pixel - 64), 100, 70))
         {
             entity->state = ZOMBIE_OFFICER_STATE_ATTACK;
             entity->subState = 0;

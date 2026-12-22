@@ -180,8 +180,8 @@ void SpinningBlade_OnHit(struct EwramData_EntityData *entity)
     s32 x;
 
     PlaySong(SE_METAL_HIT);
-    x = (s16)entity->posX.part16.integer + RandomSigned(0x10);
-    HitEffect_Spawn(x, (s16)entity->posY.part16.integer + RandomSigned(0x10), 0);
+    x = (s16)entity->posX.split.pixel + RandomSigned(0x10);
+    HitEffect_Spawn(x, (s16)entity->posY.split.pixel + RandomSigned(0x10), 0);
 }
 
 /**

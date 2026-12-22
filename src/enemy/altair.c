@@ -95,12 +95,12 @@ void EnemyAltairCreate(struct EwramData_EntityData *entity)
     Entity_EnableBoxes(entity, Altair_DamagePlayerOnContact, Altair_OnHit);
     if (entity->spawnParam0 == 2)
     {
-        entity->posX.part16.integer = -entity->velX.part16.integer - 0x10;
+        entity->posX.split.pixel = -entity->velX.part16.integer - 0x10;
     }
     else if (entity->spawnParam0 == 3)
-        entity->posX.part16.integer = 0x100 + (u16)entity->velX.part16.integer;
+        entity->posX.split.pixel = 0x100 + (u16)entity->velX.part16.integer;
 
-    entity->posY.part16.integer += RandomNumberGenerator() % 32 - 0x10;
+    entity->posY.split.pixel += RandomNumberGenerator() % 32 - 0x10;
 
     if (Entity_GetTargetDistanceX(entity) > 0)
         entity->flipX = 0;
@@ -234,7 +234,7 @@ void Altair_UpdateFlight(struct EwramData_EntityData *entity)
             else if (distance > 4)
                 entity->ext.altair.dropReady = 1;
         }
-        if (entity->ext.altair.dropReady == 1 && (entity->posX.part16.integer >= 0x21 && entity->posX.part16.integer <= 0xCF))
+        if (entity->ext.altair.dropReady == 1 && (entity->posX.split.pixel >= 0x21 && entity->posX.split.pixel <= 0xCF))
         {
             entity->subState++;
             entity->timer = 0;
@@ -277,7 +277,7 @@ void Altair_UpdateFlight(struct EwramData_EntityData *entity)
         break;
     }
     {
-        s16 *position = (s16 *)&entity->posX.part16.integer;
+        s16 *position = (s16 *)&entity->posX.split.pixel;
         s32 x = *position;
         s32 padding;
         position = &entity->velX.part16.integer;
@@ -457,8 +457,8 @@ void AltairFeather_Update(struct EwramData_EntityData *entity)
     case ALTAIR_FEATHER_STATE_WAIT:
     case ALTAIR_FEATHER_STATE_SPAWN:
         entity->spriteLayer = 2;
-        entity->posX.part16.integer = parent->posX.part16.integer - 16 + RandomNumberGenerator() % 32;
-        entity->posY.part16.integer = parent->posY.part16.integer + (RandomNumberGenerator() % 16 - 8);
+        entity->posX.split.pixel = parent->posX.split.pixel - 16 + RandomNumberGenerator() % 32;
+        entity->posY.split.pixel = parent->posY.split.pixel + (RandomNumberGenerator() % 16 - 8);
         entity->velY.whole = 0x1000;
         entity->state++;
         entity->timer = 0;

@@ -85,7 +85,7 @@ void EnemyBuerCreate(struct EwramData_EntityData *entity)
         HitBox_SetAttackRaw(entity, HITBOX(-20, -20, 40, 40));
         HitBox_SetBodyRaw(entity, HITBOX(-20, -20, 40, 40));
         Entity_SnapToGround(entity);
-        entity->posY.part16.integer -= 24;
+        entity->posY.split.pixel -= 24;
     }
 }
 
@@ -263,10 +263,10 @@ void Buer_UpdateCharge(struct EwramData_EntityData *entity)
             s32 initialX;
             if ((u8)(timer % 9) == 0)
                 PlaySong(0x84);
-            x = (s16 *)&entity->posX.part16.integer;
+            x = (s16 *)&entity->posX.split.pixel;
             initialX = *x;
-            Buer_SpawnChargeEffect(initialX, (s16)(entity->posY.part16.integer + 24), 0, entity->ext.wheel.direction == 0);
-            Buer_SpawnChargeEffect(*x, (s16)(entity->posY.part16.integer + 24), 1, entity->ext.wheel.direction == 0);
+            Buer_SpawnChargeEffect(initialX, (s16)(entity->posY.split.pixel + 24), 0, entity->ext.wheel.direction == 0);
+            Buer_SpawnChargeEffect(*x, (s16)(entity->posY.split.pixel + 24), 1, entity->ext.wheel.direction == 0);
         }
         if (--entity->timer == 0xFF)
         {
@@ -337,13 +337,13 @@ void Buer_UpdateDeath(struct EwramData_EntityData *entity)
         {
             part->ext.wheelDeath.shake[0] = 1;
             part->ext.wheelDeath.shake[1] = 1;
-            part->posX.part16.integer += 1;
-            part->posY.part16.integer += part->ext.wheelDeath.shake[1];
+            part->posX.split.pixel += 1;
+            part->posY.split.pixel += part->ext.wheelDeath.shake[1];
         }
         else
         {
-            part->posX.part16.integer -= part->ext.wheelDeath.shake[0];
-            part->posY.part16.integer -= part->ext.wheelDeath.shake[1];
+            part->posX.split.pixel -= part->ext.wheelDeath.shake[0];
+            part->posY.split.pixel -= part->ext.wheelDeath.shake[1];
             if (part->ext.wheelDeath.shake[0] != 0)
                 part->ext.wheelDeath.shake[0] = 0;
             if (part->ext.wheelDeath.shake[1] != 0)
@@ -590,7 +590,7 @@ void Buer_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
     switch (entity->subState)
     {
     case STEP_START:
-        entity->posY.part16.integer -= 0x20;
+        entity->posY.split.pixel -= 0x20;
         entity->animFrame = 0;
         entity->subState++;
     case STEP_RUN:
@@ -703,8 +703,8 @@ void Buer_SpawnChargeEffect(s32 x_, s32 y_, s32 kind_, u32 flip)
     if (child != NULL)
     {
         child->ext.wheel.effectAnim = kind;
-        child->posX.part16.integer = x;
-        child->posY.part16.integer = y;
+        child->posX.split.pixel = x;
+        child->posY.split.pixel = y;
         child->flipX = flip ^ 1;
     }
 }

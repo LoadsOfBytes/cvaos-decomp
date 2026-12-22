@@ -932,18 +932,18 @@ s32 Sprite_Draw(struct EwramData_EntityData *entity)
         }
     }
 
-    // if (entity->posX.part16.integer < -0x40 || entity->posX.part16.integer > 0x130)
-    if ((((entity->posX.part16.integer + 0x40) << 0x10) > 0x01700000U))
+    // if (entity->posX.split.pixel < -0x40 || entity->posX.split.pixel > 0x130)
+    if ((((entity->posX.split.pixel + 0x40) << 0x10) > 0x01700000U))
     {
         return 0;
     }
 
-    if (entity->posY.part16.integer < -0x20)
+    if (entity->posY.split.pixel < -0x20)
     {
         return 0;
     }
 
-    if (entity->posY.part16.integer > 0xE0)
+    if (entity->posY.split.pixel > 0xE0)
     {
         return 0;
     }
@@ -1050,10 +1050,10 @@ s32 Sprite_DrawSingle(struct EwramData_EntityData *entity)
     struct SingleSpriteOamView *attr;
     struct EwramData *ewram;
 
-    if ((u32)((entity->posX.part16.integer + 0x40) << 0x10) > 0x01700000U)
+    if ((u32)((entity->posX.split.pixel + 0x40) << 0x10) > 0x01700000U)
         return 0;
 
-    screenY = entity->posY.part16.integer;
+    screenY = entity->posY.split.pixel;
     if (screenY < -0x20)
         return 0;
     if (screenY > 0xE0)

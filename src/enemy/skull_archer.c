@@ -154,8 +154,8 @@ void SkullArcher_UpdateShoot(struct EwramData_EntityData *entity)
                 arrow->flipX = entity->flipX;
                 arrow->drawFunc = Sprite_DrawEntity;
                 arrow->spriteLayer = entity->spriteLayer;
-                arrow->posX.part16.integer = entity->posX.part16.integer;
-                arrow->posY.part16.integer = pattern[1] + entity->posY.part16.integer;
+                arrow->posX.split.pixel = entity->posX.split.pixel;
+                arrow->posY.split.pixel = pattern[1] + entity->posY.split.pixel;
                 arrow->scrollWithBg = 1;
                 arrow->attack = entity->attack;
                 arrow->hp = 1;
@@ -283,7 +283,7 @@ void EnemySkullArcherCreate(struct EwramData_EntityData *entity)
     Entity_EnableBoxes(entity, Enemy_OnContact, SkullArcher_OnHit);
     Entity_UpdateBoxes(entity);
     Entity_SnapToGround(entity);
-    entity->posY.part16.integer++;
+    entity->posY.split.pixel++;
     entity->scrollWithBg = 1;
     if (entity->spawnParam0 == 0)
         entity->state = SKULL_ARCHER_STATE_IDLE;

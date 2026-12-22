@@ -101,7 +101,7 @@ void EnemyManticoreUpdate(struct EwramData_EntityData *entity)
 
     if (entity->state != MANTICORE_STATE_FRAGMENT_DEATH && Entity_IsNearScreen(entity))
         Player_TrackEntity(entity);
-    if ((u16)(entity->posY.part16.integer + 0x20) > 0x110)
+    if ((u16)(entity->posY.split.pixel + 0x20) > 0x110)
         entity->hidden = 1;
     else
         entity->hidden = 0;
@@ -249,7 +249,7 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
     {
     case MANTICORE_WALK_WAIT_FOR_TARGET:
         entity->flipX = Entity_IsTargetRight(entity);
-        if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x78), (s16)(entity->posY.part16.integer - 0x28), 0xF0, 0x50) || Enemy_IsDamaged(entity))
+        if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x78), (s16)(entity->posY.split.pixel - 0x28), 0xF0, 0x50) || Enemy_IsDamaged(entity))
         {
             entity->subState++;
             Anim_Start(entity, (struct AnimScript *)sManticoreWalkAnimScript, 0, 1);
@@ -266,7 +266,7 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
             dx = 0x18;
         else
             dx = -0x18;
-        if (Tile_Classify((s16)(bg->xPos.part16.integer + entity->posX.part16.integer + dx), (s16)(bg->yPos.part16.integer + entity->posY.part16.integer)))
+        if (Tile_Classify((s16)(bg->xPos.split.pixel + entity->posX.split.pixel + dx), (s16)(bg->yPos.split.pixel + entity->posY.split.pixel)))
         {
             entity->subState = MANTICORE_WALK_TURN_AND_WALK;
             Anim_StartIndexed(entity, 8, 0, 0);
@@ -301,7 +301,7 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
                 dx = 0;
             else
                 dx = -0x40;
-            if (Target_IsInRect((s16)(entity->posX.part16.integer + dx), (s16)(entity->posY.part16.integer - 0x3C), 0x40, 0x46))
+            if (Target_IsInRect((s16)(entity->posX.split.pixel + dx), (s16)(entity->posY.split.pixel - 0x3C), 0x40, 0x46))
             {
                 if ((RandomNumberGenerator() & 0xFF) <= 0x7F)
                 {
@@ -316,7 +316,7 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
                     dx = 0;
                 else
                     dx = -0x60;
-                if (Target_IsInRect((s16)(entity->posX.part16.integer + dx), (s16)(entity->posY.part16.integer - 0x3C), 0x60, 0x46) && (RandomNumberGenerator() & 0xFF) <= 0x3F)
+                if (Target_IsInRect((s16)(entity->posX.split.pixel + dx), (s16)(entity->posY.split.pixel - 0x3C), 0x60, 0x46) && (RandomNumberGenerator() & 0xFF) <= 0x3F)
                 {
                     entity->state = MANTICORE_STATE_ATTACK;
                     entity->subState = 0;
@@ -327,7 +327,7 @@ void Manticore_UpdateWalk(struct EwramData_EntityData *entity)
                 dx = 0;
             else
                 dx = -0x80;
-            if (Target_IsInRect((s16)(entity->posX.part16.integer + dx), (s16)(entity->posY.part16.integer - 0x3C), 0x80, 0x46) && (RandomNumberGenerator() & 0xFF) <= 0x7F)
+            if (Target_IsInRect((s16)(entity->posX.split.pixel + dx), (s16)(entity->posY.split.pixel - 0x3C), 0x80, 0x46) && (RandomNumberGenerator() & 0xFF) <= 0x7F)
             {
                 entity->state = MANTICORE_STATE_ATTACK;
                 entity->subState = MANTICORE_ATTACK_BREATH;
@@ -504,9 +504,9 @@ void Manticore_OnDamaged(struct EwramData_EntityData *entity, struct EwramData_E
         return;
     BossDefeatEffect_Spawn(entity->posX.whole, entity->posY.whole - 0x200000);
     if (gEwramData->gameState.bossRushMode)
-        BossRecoveryPickup_SpawnWide((s16)entity->posX.part16.integer, 0x20, 0xA, 0x60, 0);
+        BossRecoveryPickup_SpawnWide((s16)entity->posX.split.pixel, 0x20, 0xA, 0x60, 0);
     else
-        BossRecoveryPickup_SpawnWide((s16)(0x100 - bg->xPos.part16.integer), (s16)(0x350 - bg->yPos.part16.integer), 0xA, 0x60, 0);
+        BossRecoveryPickup_SpawnWide((s16)(0x100 - bg->xPos.split.pixel), (s16)(0x350 - bg->yPos.split.pixel), 0xA, 0x60, 0);
     Player_SetSelectedTarget(NULL);
 }
 
@@ -1068,15 +1068,15 @@ void Manticore_SpawnShot(struct EwramData_EntityData *entity)
     shot->flipX = entity->flipX;
     if (entity->flipX)
     {
-        shot->posX.part16.integer = entity->posX.part16.integer + 0x2C;
+        shot->posX.split.pixel = entity->posX.split.pixel + 0x2C;
         shot->velX.whole = Q16(4);
     }
     else
     {
-        shot->posX.part16.integer = entity->posX.part16.integer - 0x2C;
+        shot->posX.split.pixel = entity->posX.split.pixel - 0x2C;
         shot->velX.whole = -Q16(4);
     }
-    shot->posY.part16.integer = entity->posY.part16.integer - 0xF;
+    shot->posY.split.pixel = entity->posY.split.pixel - 0xF;
     shot->velY.whole = 0;
     shot->accelX.whole = 0;
     shot->accelY.whole = 0;
@@ -1154,10 +1154,10 @@ void Manticore_SpawnShotFlash(struct EwramData_EntityData *owner)
     entity->spriteLayer = owner->spriteLayer - 1;
     entity->flipX = owner->flipX;
     if (entity->flipX)
-        entity->posX.part16.integer = owner->posX.part16.integer + 0x1F;
+        entity->posX.split.pixel = owner->posX.split.pixel + 0x1F;
     else
-        entity->posX.part16.integer = owner->posX.part16.integer - 0x1F;
-    entity->posY.part16.integer = owner->posY.part16.integer - 0xF;
+        entity->posX.split.pixel = owner->posX.split.pixel - 0x1F;
+    entity->posY.split.pixel = owner->posY.split.pixel - 0xF;
     graphics = ObjGfx_Find(sManticoreGfx);
     Sprite_Attach(entity, sManticoreSpriteSheet, graphics, owner->basePalette);
     Anim_StartIndexed(entity, 5, 0, 0);

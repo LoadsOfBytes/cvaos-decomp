@@ -238,22 +238,22 @@ static inline s32 Headhunter_SpawnTransformationParts(struct EwramData_EntityDat
             Sprite_Attach(part, sHeadhunterSpriteSheet, graphics, (s8)entity->ext.headhunter.palette0);
             part->basePalette = entity->ext.headhunter.palette0;
             Anim_Start(part, (struct AnimScript *)sHeadhunterAnimScript0, 2, 1);
-            part->posX.part16.integer = 0xF0 - camera->xPos.part16.integer;
-            part->posY.part16.integer = 0x7C - camera->yPos.part16.integer;
+            part->posX.split.pixel = 0xF0 - camera->xPos.split.pixel;
+            part->posY.split.pixel = 0x7C - camera->yPos.split.pixel;
             break;
         case 1:
             Sprite_Attach(part, sHeadhunterSpriteSheet, graphics, (s8)entity->ext.headhunter.palette1);
             part->basePalette = entity->ext.headhunter.palette1;
             Anim_Start(part, (struct AnimScript *)sHeadhunterAnimScript1, 2, 1);
-            part->posX.part16.integer = 0x110 - camera->xPos.part16.integer;
-            part->posY.part16.integer = 0x80 - camera->yPos.part16.integer;
+            part->posX.split.pixel = 0x110 - camera->xPos.split.pixel;
+            part->posY.split.pixel = 0x80 - camera->yPos.split.pixel;
             break;
         case 2:
             Sprite_Attach(part, sHeadhunterSpriteSheet, graphics, (s8)entity->ext.headhunter.palette2);
             part->basePalette = entity->ext.headhunter.palette2;
             Anim_Start(part, (struct AnimScript *)sHeadhunterAnimScript2, 2, 1);
-            part->posX.part16.integer = 0x100 - camera->xPos.part16.integer;
-            part->posY.part16.integer = 0x60 - camera->yPos.part16.integer;
+            part->posX.split.pixel = 0x100 - camera->xPos.split.pixel;
+            part->posY.split.pixel = 0x60 - camera->yPos.split.pixel;
             break;
         }
         part->enemyId = entity->enemyId;
@@ -324,7 +324,7 @@ void EnemyHeadhunterCreate(struct EwramData_EntityData *entity)
     else \
         (e)->palette = (e)->basePalette;
 #define IN_BOX(e, dx, dy, w, h) \
-    Target_IsInRect((s16)((e)->posX.part16.integer - (dx)), (s16)((e)->posY.part16.integer - (dy)), (s16)((w)), (s16)((h)))
+    Target_IsInRect((s16)((e)->posX.split.pixel - (dx)), (s16)((e)->posY.split.pixel - (dy)), (s16)((w)), (s16)((h)))
 
 /* Steps of HEADHUNTER_MOVE_FORM2_FLASH (entity->stage). */
 enum {
@@ -1501,8 +1501,8 @@ void Headhunter_UpdateDeath(struct EwramData_EntityData *entity)
         entity->deleteRequested = 1;
         gIwramData.dispCnt &= ~0x400;
         entity->subState++;
-        SoulPickup_SpawnFromEnemyDefinition((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer, ENEMY_ID_HEADHUNTER, 4);
-        BossRecoveryPickup_SpawnWide((s16)entity->posX.part16.integer, 0x20, 4, 0x60, 1);
+        SoulPickup_SpawnFromEnemyDefinition((s16)entity->posX.split.pixel, (s16)entity->posY.split.pixel, ENEMY_ID_HEADHUNTER, 4);
+        BossRecoveryPickup_SpawnWide((s16)entity->posX.split.pixel, 0x20, 4, 0x60, 1);
         break;
     case HEADHUNTER_DEATH_DONE:
         break;

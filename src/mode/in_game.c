@@ -681,8 +681,8 @@ s32 GameModeSoundTestMenu(void)
         gEwramData->gameModeUpdateStage = IN_GAME_SOUND_TEST_STAGE_SHOW;
         gEwramData->gameModeSubStage = 0;
         CursorSprite_Create(cursor, 0xE);
-        cursor->posX.part16.integer = 0x52;
-        cursor->posY.part16.integer = 0x34;
+        cursor->posX.split.pixel = 0x52;
+        cursor->posY.split.pixel = 0x34;
         break;
 
     case IN_GAME_SOUND_TEST_STAGE_SHOW:
@@ -717,7 +717,7 @@ s32 GameModeSoundTestMenu(void)
             SoundTestMenu_AdjustValueFast(0x10, 0x20, 0x100, 0x200, &SOUND_TEST_TRACK(gEwramData->entityData[2], gEwramData->entityData[2].ext.soundTestMenu.row),
                 0, sSoundTestCategoryRanges[gEwramData->entityData[2].ext.soundTestMenu.row].maxSelectionIndex);
         }
-        cursor->posY.part16.integer = ((gEwramData->entityData[2]).ext.soundTestMenu.row * 0x10) + 0x34;
+        cursor->posY.split.pixel = ((gEwramData->entityData[2]).ext.soundTestMenu.row * 0x10) + 0x34;
 
         if (gEwramData->inputData.newInput & 1)
         {
@@ -1265,8 +1265,8 @@ void InGame_InitScene(void)
     if (gEwramData->gameState.linkPlay)
     {
         LinkPartner_Create();
-        gEwramData->playerState.player->posX.part16.integer = 0x78;
-        gEwramData->playerState.player->posY.part16.integer = 0x50;
+        gEwramData->playerState.player->posX.split.pixel = 0x78;
+        gEwramData->playerState.player->posY.split.pixel = 0x50;
     }
     else
     {
@@ -1276,8 +1276,8 @@ void InGame_InitScene(void)
         }
         if (gEwramData->gameState.roomData == NULL)
         {
-            gEwramData->playerState.player->posX.part16.integer = 0x78;
-            gEwramData->playerState.player->posY.part16.integer = 0x50;
+            gEwramData->playerState.player->posX.split.pixel = 0x78;
+            gEwramData->playerState.player->posY.split.pixel = 0x50;
         }
     }
 

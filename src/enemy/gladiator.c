@@ -346,23 +346,23 @@ void GladiatorBody_Update(struct EwramData_EntityData *entity)
             else
                 entity->palette = entity->basePalette;
             entity->flipX = owner->flipX;
-            entity->posX.part16.integer = owner->posX.part16.integer;
-            entity->posY.part16.integer = owner->posY.part16.integer;
+            entity->posX.split.pixel = owner->posX.split.pixel;
+            entity->posY.split.pixel = owner->posY.split.pixel;
             if (entity->flipX)
-                entity->posX.part16.integer = entity->posX.part16.integer - entity->ext.gladiatorPart.offsetX;
+                entity->posX.split.pixel = entity->posX.split.pixel - entity->ext.gladiatorPart.offsetX;
             else
-                entity->posX.part16.integer += entity->ext.gladiatorPart.offsetX;
-            entity->posY.part16.integer += entity->ext.gladiatorPart.offsetY;
+                entity->posX.split.pixel += entity->ext.gladiatorPart.offsetX;
+            entity->posY.split.pixel += entity->ext.gladiatorPart.offsetY;
             if (owner->animScriptIndex == 0xC)
             {
                 if (owner->animTimer)
                 {
-                    entity->posY.part16.integer = entity->posY.part16.integer + dy[owner->animStep];
+                    entity->posY.split.pixel = entity->posY.split.pixel + dy[owner->animStep];
                     entity->ext.gladiatorPart.bobY = dy[owner->animStep];
                 }
                 else
                 {
-                    entity->posY.part16.integer = entity->posY.part16.integer + entity->ext.gladiatorPart.bobY;
+                    entity->posY.split.pixel = entity->posY.split.pixel + entity->ext.gladiatorPart.bobY;
                 }
             }
             if (owner->state == GLADIATOR_STATE_DEATH)
@@ -388,8 +388,8 @@ void GladiatorBody_Update(struct EwramData_EntityData *entity)
             {
                 if (entity->animScriptIndex != 0x11)
                     Anim_StartIndexed(entity, 0x11, 0, 0);
-                entity->posX.part16.integer = owner->posX.part16.integer;
-                entity->posY.part16.integer = owner->posY.part16.integer;
+                entity->posX.split.pixel = owner->posX.split.pixel;
+                entity->posY.split.pixel = owner->posY.split.pixel;
             }
             if (!gEwramData->gameState.bestiaryPreview)
                 Entity_AnimateWithBoxes(entity);
@@ -440,23 +440,23 @@ void GladiatorArm_Update(struct EwramData_EntityData *entity)
             else
                 entity->palette = entity->basePalette;
             entity->flipX = owner->flipX ^ 1;
-            entity->posX.part16.integer = owner->posX.part16.integer;
-            entity->posY.part16.integer = owner->posY.part16.integer;
+            entity->posX.split.pixel = owner->posX.split.pixel;
+            entity->posY.split.pixel = owner->posY.split.pixel;
             if (entity->flipX)
-                entity->posX.part16.integer = entity->posX.part16.integer - entity->ext.gladiatorPart.offsetX;
+                entity->posX.split.pixel = entity->posX.split.pixel - entity->ext.gladiatorPart.offsetX;
             else
-                entity->posX.part16.integer += entity->ext.gladiatorPart.offsetX;
-            entity->posY.part16.integer += entity->ext.gladiatorPart.offsetY;
+                entity->posX.split.pixel += entity->ext.gladiatorPart.offsetX;
+            entity->posY.split.pixel += entity->ext.gladiatorPart.offsetY;
             if (owner->animScriptIndex == 0xC)
             {
                 if (owner->animTimer)
                 {
-                    entity->posY.part16.integer = entity->posY.part16.integer + dy[owner->animStep];
+                    entity->posY.split.pixel = entity->posY.split.pixel + dy[owner->animStep];
                     entity->ext.gladiatorPart.bobY = dy[owner->animStep];
                 }
                 else
                 {
-                    entity->posY.part16.integer = entity->posY.part16.integer + entity->ext.gladiatorPart.bobY;
+                    entity->posY.split.pixel = entity->posY.split.pixel + entity->ext.gladiatorPart.bobY;
                 }
             }
             if (owner->state == GLADIATOR_STATE_DEATH)
@@ -564,13 +564,13 @@ void GladiatorSpinner_Update(struct EwramData_EntityData *entity)
         else
             entity->palette = entity->basePalette;
         entity->flipX = owner->flipX;
-        entity->posX.part16.integer = owner->posX.part16.integer;
-        entity->posY.part16.integer = owner->posY.part16.integer;
+        entity->posX.split.pixel = owner->posX.split.pixel;
+        entity->posY.split.pixel = owner->posY.split.pixel;
         if (entity->flipX)
-            entity->posX.part16.integer = entity->posX.part16.integer - entity->ext.gladiatorSpinner.offsetX;
+            entity->posX.split.pixel = entity->posX.split.pixel - entity->ext.gladiatorSpinner.offsetX;
         else
-            entity->posX.part16.integer += entity->ext.gladiatorSpinner.offsetX;
-        entity->posY.part16.integer += entity->ext.gladiatorSpinner.offsetY;
+            entity->posX.split.pixel += entity->ext.gladiatorSpinner.offsetX;
+        entity->posY.split.pixel += entity->ext.gladiatorSpinner.offsetY;
         Anim_Update(entity);
         if (entity->flipX)
             entity->ext.gladiatorSpinner.angle += entity->ext.gladiatorSpinner.spin;

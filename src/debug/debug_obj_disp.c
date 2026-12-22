@@ -90,8 +90,8 @@ void DebugObjDispTestSprite_Update(struct EwramData_EntityData *entity)
             Sprite_Attach(entity, (void *)sDebugJitterSpriteSheet, gfx, 2);
             Anim_SelectScript(entity, 0, 1);
             entity->drawFunc = Sprite_DrawEntity;
-            entity->posX.part16.integer = 0x96;
-            entity->posY.part16.integer = 0x50;
+            entity->posX.split.pixel = 0x96;
+            entity->posY.split.pixel = 0x50;
             entity->scrollWithBg = 1;
             entity->state = OBJ_STATE_ACTIVE;
         }

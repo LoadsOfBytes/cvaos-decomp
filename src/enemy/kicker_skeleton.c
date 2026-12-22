@@ -243,7 +243,7 @@ void EnemyKickerSkeletonCreate(struct EwramData_EntityData *entity)
         Entity_EnableBoxes(entity, KickerSkeleton_DamagePlayerOnContact, KickerSkeleton_OnHit);
         Entity_UpdateBoxes(entity);
         Entity_SnapToGround(entity);
-        entity->posY.part16.integer -= 0x10;
+        entity->posY.split.pixel -= 0x10;
         entity->scrollWithBg = 1;
         entity->state = KICKER_SKELETON_STATE_IDLE;
     }

@@ -127,20 +127,20 @@ void Mudman_UpdateWalk(struct EwramData_EntityData *entity)
         mode = entity->spawnParam1;
         if (mode == 0)
         {
-            if (Target_IsInRect((s16)(entity->posX.part16.integer - 60),
-                    (s16)(entity->posY.part16.integer - 40), 120, 80))
+            if (Target_IsInRect((s16)(entity->posX.split.pixel - 60),
+                    (s16)(entity->posY.split.pixel - 40), 120, 80))
                 Emerge(entity);
         }
         else
         {
             s32 x;
             if (mode == 1)
-                x = entity->posX.part16.integer + 16;
+                x = entity->posX.split.pixel + 16;
             else if (mode == 2)
-                x = entity->posX.part16.integer - 76;
+                x = entity->posX.split.pixel - 76;
             else
                 return;
-            if (Target_IsInRect((s16)x, (s16)(entity->posY.part16.integer - 40), 60, 80))
+            if (Target_IsInRect((s16)x, (s16)(entity->posY.split.pixel - 40), 60, 80))
             {
                 Emerge(entity);
                 entity->spawnParam1 = substate;
@@ -412,15 +412,15 @@ void Mudman_ThrowShot(struct EwramData_EntityData *parent)
         projectile->flipX = parent->flipX;
         if (parent->flipX)
         {
-            projectile->posX.part16.integer = parent->posX.part16.integer + 16;
+            projectile->posX.split.pixel = parent->posX.split.pixel + 16;
             projectile->velX.whole = Q16(2);
         }
         else
         {
-            projectile->posX.part16.integer = parent->posX.part16.integer - 16;
+            projectile->posX.split.pixel = parent->posX.split.pixel - 16;
             projectile->velX.whole = -Q16(2);
         }
-        projectile->posY.part16.integer = parent->posY.part16.integer - 24;
+        projectile->posY.split.pixel = parent->posY.split.pixel - 24;
         projectile->velY.whole = -Q16(1);
         projectile->accelX.whole = 0;
         projectile->accelY.whole = 0x1800;

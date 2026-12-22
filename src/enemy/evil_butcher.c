@@ -145,8 +145,8 @@ void EvilButcherProjectile_Update(struct EwramData_EntityData *entity)
             Effect_SpawnRandom(entity->posX.whole, entity->posY.whole, 0x40000, 0x40000, entity->spriteLayer);
             break;
         }
-        if (!Collision_GetGroundOffsetWide((s16)entity->posX.part16.integer + (s16)(camera = &gEwramData->bgInfo[1])->xPos.part16.integer + entity->ext.evilButcherProjectile.probeX,
-                (s16)entity->posY.part16.integer + (s16)camera->yPos.part16.integer))
+        if (!Collision_GetGroundOffsetWide((s16)entity->posX.split.pixel + (s16)(camera = &gEwramData->bgInfo[1])->xPos.split.pixel + entity->ext.evilButcherProjectile.probeX,
+                (s16)entity->posY.split.pixel + (s16)camera->yPos.split.pixel))
             break;
         slot = ObjAffine_Alloc(1);
         if ((s16)slot < 0)
@@ -219,10 +219,10 @@ void EvilButcherDebris_Update(struct EwramData_EntityData *entity)
             break;
         }
 
-        x = (s16)entity->posX.part16.integer;
+        x = (s16)entity->posX.split.pixel;
         camera = &gEwramData->bgInfo[1];
-        if (!Collision_GetGroundOffsetWide(x + (s16)camera->xPos.part16.integer,
-                (s16)entity->posY.part16.integer + (s16)camera->yPos.part16.integer + 4))
+        if (!Collision_GetGroundOffsetWide(x + (s16)camera->xPos.split.pixel,
+                (s16)entity->posY.split.pixel + (s16)camera->yPos.split.pixel + 4))
             break;
 
         PlaySong(0x13A);
@@ -308,13 +308,13 @@ void EvilButcher_UpdateThrow(struct EwramData_EntityData *entity)
             if (projectile != NULL)
             {
                 offset = -0x10;
-                projectile->posX.part16.integer = entity->posX.part16.integer;
-                projectile->posY.part16.integer = entity->posY.part16.integer - 0x18;
+                projectile->posX.split.pixel = entity->posX.split.pixel;
+                projectile->posY.split.pixel = entity->posY.split.pixel - 0x18;
                 projectile->flipX = entity->flipX;
                 if (projectile->flipX)
                     offset = 0x10;
-                offsetX = (s16)offset + projectile->posX.part16.integer;
-                projectile->posX.part16.integer = offsetX;
+                offsetX = (s16)offset + projectile->posX.split.pixel;
+                projectile->posX.split.pixel = offsetX;
                 projectile->attack = entity->attack;
                 projectile->spawnParam1 = entity->spawnParam1;
             }
@@ -412,7 +412,7 @@ void EnemyEvilButcherCreate(struct EwramData_EntityData *entity)
         Entity_EnableBoxes(entity, Enemy_OnContact, EvilButcher_OnHit);
         Entity_UpdateBoxes(entity);
         Entity_SnapToGround(entity);
-        entity->posY.part16.integer++;
+        entity->posY.split.pixel++;
         entity->scrollWithBg = 1;
         entity->state = EVIL_BUTCHER_STATE_WALK;
     }

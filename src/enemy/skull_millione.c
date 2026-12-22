@@ -166,8 +166,8 @@ void SkullMillioneFamilyPart_Update(struct EwramData_EntityData *entity)
             offset = 12;
             rotation = -(s16)rotation;
         }
-        entity->posX.part16.integer = Pos_AddOffset(&parent->posX.part16.integer, offset);
-        entity->posY.part16.integer = parent->posY.part16.integer - 6;
+        entity->posX.split.pixel = Pos_AddOffset(&parent->posX.split.pixel, offset);
+        entity->posY.split.pixel = parent->posY.split.pixel - 6;
         value = (s16)rotation + (u16)entity->ext.skullMillionePart.angle;
         entity->ext.skullMillionePart.angle = value;
         break;
@@ -177,8 +177,8 @@ void SkullMillioneFamilyPart_Update(struct EwramData_EntityData *entity)
         offset = -12;
         if (entity->flipX)
             offset = 12;
-        entity->posX.part16.integer = Pos_AddOffset(&parent->posX.part16.integer, offset);
-        entity->posY.part16.integer = parent->posY.part16.integer - 6;
+        entity->posX.split.pixel = Pos_AddOffset(&parent->posX.split.pixel, offset);
+        entity->posY.split.pixel = parent->posY.split.pixel - 6;
         entity->velY.whole = (RandomSigned(0x10) << 12) - 0x38000;
         entity->accelY.whole = Q16(0.125);
         entity->velX.whole = RandomSigned(0x40) << 12;
@@ -256,7 +256,7 @@ void SkullMillioneFamily_UpdateWait(struct EwramData_EntityData *entity)
             entity->timer--;
         else
         {
-            entity->posY.part16.integer += 0x28;
+            entity->posY.split.pixel += 0x28;
             if (Target_IsNearEntity(entity, 0xDC, 0xA0))
             {
                 Entity_FaceTarget(entity);
@@ -266,7 +266,7 @@ void SkullMillioneFamily_UpdateWait(struct EwramData_EntityData *entity)
                 if ((info->behaviorFlags & 1) && !(info->behaviorFlags & 2))
                     Anim_StartIndexed(entity, 3, 0, 1);
             }
-            entity->posY.part16.integer -= 0x28;
+            entity->posY.split.pixel -= 0x28;
         }
         break;
     }
@@ -293,8 +293,8 @@ void SkullMillioneFamily_UpdateApproach(struct EwramData_EntityData *entity)
             Entity_FaceTarget(entity);
         if (entity->ext.skullMillione.speed < info->approachSpeed)
             entity->ext.skullMillione.speed += 0x2000;
-        x = ((s16)BACKGROUND->xPos.part16.integer + (s16)Target_GetPixelX(entity)) << 16;
-        y = ((s16)BACKGROUND->yPos.part16.integer + (s16)Target_GetPixelY(entity) - 0x50) << 16;
+        x = ((s16)BACKGROUND->xPos.split.pixel + (s16)Target_GetPixelX(entity)) << 16;
+        y = ((s16)BACKGROUND->yPos.split.pixel + (s16)Target_GetPixelY(entity) - 0x50) << 16;
         if (Target_GetX(entity) > entity->posX.whole)
             x -= entity->ext.skullMillione.speed;
         else

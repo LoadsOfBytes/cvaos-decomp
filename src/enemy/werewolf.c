@@ -139,8 +139,8 @@ void Werewolf_UpdateWalk(struct EwramData_EntityData *entity)
         flags = Entity_MoveWithCollision(entity, 0x20000, -0x200000, 0x80000, 0xA);
         if (flags & 4)
         {
-            if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x50),
-                    (s16)(entity->posY.part16.integer - 0x50), 0xA0, 0xA0)
+            if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x50),
+                    (s16)(entity->posY.split.pixel - 0x50), 0xA0, 0xA0)
                 || Enemy_IsDamaged(entity))
             {
                 entity->subState = WEREWOLF_WALK_APPROACH;
@@ -166,8 +166,8 @@ void Werewolf_UpdateWalk(struct EwramData_EntityData *entity)
             flags = Entity_MoveWithCollision(entity, 0x20000, -0x200000, 0x80000, 0xA);
             if (flags & 4)
             {
-                if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x3C),
-                        (s16)(entity->posY.part16.integer - 0x28), 0x78, 0x50))
+                if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x3C),
+                        (s16)(entity->posY.split.pixel - 0x28), 0x78, 0x50))
                 {
                     entity->state = WEREWOLF_STATE_ATTACK;
                     entity->subState = 0;
@@ -214,11 +214,11 @@ void Werewolf_UpdateAttack(struct EwramData_EntityData *entity)
         else
         {
             if (entity->flipX)
-                x = entity->posX.part16.integer + 0x40;
+                x = entity->posX.split.pixel + 0x40;
             else
-                x = entity->posX.part16.integer - 0x20;
-            if (!Tile_Classify((s16)(background->xPos.part16.integer + x),
-                    (s16)(background->yPos.part16.integer + entity->posY.part16.integer)))
+                x = entity->posX.split.pixel - 0x20;
+            if (!Tile_Classify((s16)(background->xPos.split.pixel + x),
+                    (s16)(background->yPos.split.pixel + entity->posY.split.pixel)))
             {
                 entity->subState = WEREWOLF_ATTACK_SLAM_START;
                 Anim_StartIndexed(entity, 3, 0, 0);
@@ -450,12 +450,12 @@ void Werewolf_SpawnShockwave(struct EwramData_EntityData *entity, s32 offsetX)
         child->spriteLayer = 0x12;
         ENTITY_CREATOR(child) = entity;
         if (entity->flipX)
-            child->posX.part16.integer = entity->posX.part16.integer + offsetX;
+            child->posX.split.pixel = entity->posX.split.pixel + offsetX;
         else
-            child->posX.part16.integer = entity->posX.part16.integer - offsetX;
-        child->posY.part16.integer = entity->posY.part16.integer;
+            child->posX.split.pixel = entity->posX.split.pixel - offsetX;
+        child->posY.split.pixel = entity->posY.split.pixel;
         Entity_SnapToGround(child);
-        child->posY.part16.integer++;
+        child->posY.split.pixel++;
         child->flipX = entity->flipX;
         child->attack = entity->attack;
     }

@@ -101,8 +101,8 @@ void WaiterSkeletonTray_Update(struct EwramData_EntityData *entity)
         u16 *partOffset = offset;
         Sprite_GetPartCornerOffset(parent, 0, partOffset);
         entity->flipX = parent->flipX;
-        entity->posX.part16.integer = parent->posX.part16.integer + offset[0];
-        entity->posY.part16.integer = parent->posY.part16.integer + partOffset[1];
+        entity->posX.split.pixel = parent->posX.split.pixel + offset[0];
+        entity->posY.split.pixel = parent->posY.split.pixel + partOffset[1];
         if ((parent->ext.waiterSkeleton.flags & WAITER_SKELETON_FLAG_TRAY_HIT) && entity->animScriptIndex != 8)
             Anim_StartIndexed(entity, 8, 0, 1);
         break;
@@ -174,9 +174,9 @@ void WaiterSkeletonThrownTray_Update(struct EwramData_EntityData *entity)
         if (entity->flipX)
             entity->accelX.part16.integer = -entity->accelX.part16.integer;
 
-        entity->posX.part16.integer = parent->posX.part16.integer + entity->accelX.part16.integer;
+        entity->posX.split.pixel = parent->posX.split.pixel + entity->accelX.part16.integer;
 
-        entity->posY.part16.integer = parent->posY.part16.integer - 16;
+        entity->posY.split.pixel = parent->posY.split.pixel - 16;
         if (parent->ext.waiterSkeleton.flags & WAITER_SKELETON_FLAG_TRAY_THROWN)
         {
             entity->hidden = 1;
@@ -197,14 +197,14 @@ void WaiterSkeletonThrownTray_Update(struct EwramData_EntityData *entity)
             Sprite_GetPartCornerOffset(parent, point->index, offset);
             entity->flipX = parent->flipX;
 
-            entity->posX.part16.integer = parent->posX.part16.integer + offset[0];
+            entity->posX.split.pixel = parent->posX.split.pixel + offset[0];
 
-            entity->posY.part16.integer = offset[1] + parent->posY.part16.integer;
+            entity->posY.split.pixel = offset[1] + parent->posY.split.pixel;
             if (entity->flipX)
-                entity->posX.part16.integer -= point->x;
+                entity->posX.split.pixel -= point->x;
             else
-                entity->posX.part16.integer += point->x;
-            entity->posY.part16.integer += point->y;
+                entity->posX.split.pixel += point->x;
+            entity->posY.split.pixel += point->y;
             if (parent->ext.waiterSkeleton.flags & WAITER_SKELETON_FLAG_WALK_STEP)
             {
                 s32 vx;
@@ -249,8 +249,8 @@ void WaiterSkeletonThrownTray_Update(struct EwramData_EntityData *entity)
             entity->accelX.part16.integer = -10;
             if (entity->flipX)
                 entity->accelX.part16.integer = 10;
-            entity->posX.part16.integer = parent->posX.part16.integer + entity->accelX.part16.integer;
-            entity->posY.part16.integer = parent->posY.part16.integer - 16;
+            entity->posX.split.pixel = parent->posX.split.pixel + entity->accelX.part16.integer;
+            entity->posY.split.pixel = parent->posY.split.pixel - 16;
             entity->state = WAITER_SKELETON_THROWN_TRAY_STATE_HELD;
             break;
         }
@@ -358,7 +358,7 @@ void WaiterSkeleton_UpdateWalk(struct EwramData_EntityData *entity)
     {
     case WAITER_SKELETON_WALK_WALK:
         Entity_Walk(entity, speed, sWaiterSkeletonWalkProfile, 12);
-        if (Target_IsInRect((s16)(entity->posX.part16.integer - 100), (s16)(entity->posY.part16.integer - 40), 200, 80))
+        if (Target_IsInRect((s16)(entity->posX.split.pixel - 100), (s16)(entity->posY.split.pixel - 40), 200, 80))
         {
             Anim_StartIndexed(entity, 4, 0, 1);
             if ((RandomNumberGenerator() & 3) != 0)
@@ -374,7 +374,7 @@ void WaiterSkeleton_UpdateWalk(struct EwramData_EntityData *entity)
     case WAITER_SKELETON_WALK_APPROACH:
         speed = 0x10000;
         Entity_Walk(entity, speed, sWaiterSkeletonWalkProfile, 12);
-        if (Target_IsInRect((s16)(entity->posX.part16.integer - 80), (s16)(entity->posY.part16.integer - 40), 160, 80))
+        if (Target_IsInRect((s16)(entity->posX.split.pixel - 80), (s16)(entity->posY.split.pixel - 40), 160, 80))
         {
             Anim_StartIndexed(entity, 5, 0, 0);
             entity->subState = WAITER_SKELETON_WALK_STRIKE;
@@ -503,7 +503,7 @@ void EnemyWaiterSkeletonCreate(struct EwramData_EntityData *entity)
     Entity_EnableBoxes(entity, Enemy_OnContact, WaiterSkeleton_OnHit);
     Entity_UpdateBoxes(entity);
     Entity_SnapToGround(entity);
-    entity->posY.part16.integer++;
+    entity->posY.split.pixel++;
     entity->scrollWithBg = 1;
     entity->state = WAITER_SKELETON_STATE_WAIT_FOR_TARGET;
 }
@@ -517,8 +517,8 @@ void EnemyWaiterSkeletonUpdate(struct EwramData_EntityData *entity)
     case WAITER_SKELETON_STATE_WAIT_FOR_TARGET:
         Entity_FaceTarget(entity);
         if (entity->subState == 0
-            && Target_IsInRect((s16)(entity->posX.part16.integer - 0xA0),
-                (s16)(entity->posY.part16.integer - 0x28), 0x140, 0x50))
+            && Target_IsInRect((s16)(entity->posX.split.pixel - 0xA0),
+                (s16)(entity->posY.split.pixel - 0x28), 0x140, 0x50))
         {
             entity->state = WAITER_SKELETON_STATE_THROW;
             entity->stage = 0;

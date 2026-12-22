@@ -238,10 +238,10 @@ void Alastor_UpdateAppear(struct EwramData_EntityData *entity)
     case ALASTOR_APPEAR_WAIT_TARGET:
         if (Entity_IsTargetWithinRange(entity, 0x500000))
         {
-            part->posX.part16.integer = entity->posX.part16.integer;
-            part->posY.part16.integer = entity->posY.part16.integer;
-            part->posX.part16.integer = entity->posX.part16.integer + 10;
-            part->posY.part16.integer = entity->posY.part16.integer + 16;
+            part->posX.split.pixel = entity->posX.split.pixel;
+            part->posY.split.pixel = entity->posY.split.pixel;
+            part->posX.split.pixel = entity->posX.split.pixel + 10;
+            part->posY.split.pixel = entity->posY.split.pixel + 16;
             ObjAffine_Set(0x10000, 0x10000, 0x10000, entity->flipX, 0, entity->affineIndex);
             entity->subState++;
         }
@@ -909,7 +909,7 @@ void Alastor_UpdateSpinningLeap(struct EwramData_EntityData *entity)
                 PlaySong(0x86);
             if (entity->timer++ > 10)
                 entity->velY.whole += entity->accelY.whole;
-            if (Entity_IsOffsetOutsideRoom(entity, 0, 0) || (s16)Collision_GetPushUpWide(ToRoomX((s16)entity->posX.part16.integer), ToRoomY((s16)entity->posY.part16.integer) + 8) != 0)
+            if (Entity_IsOffsetOutsideRoom(entity, 0, 0) || (s16)Collision_GetPushUpWide(ToRoomX((s16)entity->posX.split.pixel), ToRoomY((s16)entity->posY.split.pixel) + 8) != 0)
             {
                 entity->subState++;
                 entity->stage = ALASTOR_LEAP_DROP_START;
@@ -1071,7 +1071,7 @@ void Alastor_UpdateDeath(struct EwramData_EntityData *entity)
         }
         entity->posY.whole += entity->velY.whole;
         entity->velY.whole += entity->accelY.whole;
-        if ((s16)entity->posY.part16.integer > 170 || entity->timer++ > 64)
+        if ((s16)entity->posY.split.pixel > 170 || entity->timer++ > 64)
         {
             s32 index;
 
@@ -1249,11 +1249,11 @@ void AlastorPart_Update(struct EwramData_EntityData *entity)
         }
         break;
     case ALASTOR_PART_STATE_LINKED_APPEAR:
-        entity->posY.part16.integer = owner->posY.part16.integer + 12;
+        entity->posY.split.pixel = owner->posY.split.pixel + 12;
         if (owner->flipX)
-            entity->posX.part16.integer = owner->posX.part16.integer + 14;
+            entity->posX.split.pixel = owner->posX.split.pixel + 14;
         else
-            entity->posX.part16.integer = owner->posX.part16.integer - 14;
+            entity->posX.split.pixel = owner->posX.split.pixel - 14;
         break;
     }
 }
@@ -1280,8 +1280,8 @@ void Effect_FollowParentHitBoxCopy(struct EwramData_EntityData *entity)
         entity->state++;
     }
     case OBJ_STATE_ACTIVE:
-        entity->posX.part16.integer = parent->posX.part16.integer + attackBox.x;
-        entity->posY.part16.integer = parent->posY.part16.integer + attackBox.y;
+        entity->posX.split.pixel = parent->posX.split.pixel + attackBox.x;
+        entity->posY.split.pixel = parent->posY.split.pixel + attackBox.y;
         break;
     }
 }
@@ -1293,7 +1293,7 @@ void Alastor_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 {
     if (entity->subState == 0)
     {
-        entity->posY.part16.integer -= 0x10;
+        entity->posY.split.pixel -= 0x10;
         entity->subState++;
     }
 }
@@ -1305,8 +1305,8 @@ void Alastor_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
 s32 Alastor_IsTargetInLowerBox(struct EwramData_EntityData *entity, u16 width, u16 height)
 {
     struct EwramData_EntityData *target = gEwramData->playerState.enemyTarget;
-    u16 left = entity->posX.part16.integer - (width >> 1);
-    u16 top = entity->posY.part16.integer + 0x28;
+    u16 left = entity->posX.split.pixel - (width >> 1);
+    u16 top = entity->posY.split.pixel + 0x28;
 
     return Entity_IsInRect(target, (s16)left, (s16)top, (u16)width, (u16)height);
 }
@@ -1318,8 +1318,8 @@ s32 Alastor_IsTargetInLowerBox(struct EwramData_EntityData *entity, u16 width, u
 s32 Alastor_IsTargetInUpperBox(struct EwramData_EntityData *entity, u16 width, u16 height)
 {
     struct EwramData_EntityData *target = gEwramData->playerState.enemyTarget;
-    u16 left = entity->posX.part16.integer - (width >> 1);
-    u16 top = entity->posY.part16.integer - height;
+    u16 left = entity->posX.split.pixel - (width >> 1);
+    u16 top = entity->posY.split.pixel - height;
 
     return Entity_IsInRect(target, (s16)left, (s16)top, (u16)width, (u16)height);
 }

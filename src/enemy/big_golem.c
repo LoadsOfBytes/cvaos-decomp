@@ -467,15 +467,15 @@ void EnemyBigGolemCreate(struct EwramData_EntityData *entity)
         break; \
     }
 
-#define NEAR() (Abs((s16)Target_GetPixelX(entity) - (s16)entity->posX.part16.integer) <= 0x8B)
+#define NEAR() (Abs((s16)Target_GetPixelX(entity) - (s16)entity->posX.split.pixel) <= 0x8B)
 
 /* res = 0: walk on, res = 1: turn around. */
 #define WALL_CHECK() \
     if ((s8)entity->ext.bigGolem.heading == entity->flipX) \
     { \
         dx = entity->flipX ? 0x6E : -0x6E; \
-        if (Tile_Classify(bg->xPos.part16.integer + entity->posX.part16.integer + dx, \
-                bg->yPos.part16.integer + entity->posY.part16.integer) \
+        if (Tile_Classify(bg->xPos.split.pixel + entity->posX.split.pixel + dx, \
+                bg->yPos.split.pixel + entity->posY.split.pixel) \
             || (!entity->flipX && Entity_GetHorizontalRoomEdge(entity, 0x18) == 1) \
             || (entity->flipX && Entity_GetHorizontalRoomEdge(entity, 0x18) == 2)) \
         { \
@@ -489,8 +489,8 @@ void EnemyBigGolemCreate(struct EwramData_EntityData *entity)
     { \
         s32 hit; \
         dx = entity->flipX ? -0x6E : 0x6E; \
-        hit = Tile_Classify(bg->xPos.part16.integer + entity->posX.part16.integer + dx, \
-            bg->yPos.part16.integer + entity->posY.part16.integer); \
+        hit = Tile_Classify(bg->xPos.split.pixel + entity->posX.split.pixel + dx, \
+            bg->yPos.split.pixel + entity->posY.split.pixel); \
         res = 1; \
         if (hit) \
         { \
@@ -1613,7 +1613,7 @@ void BigGolem_OnDamaged(struct EwramData_EntityData *entity, s32 attacker, u16 *
         if (entity->spawnParam0 != 0)
         {
             BossDefeatEffect_Spawn(entity->posX.whole, entity->posY.whole - 0x200000);
-            BossRecoveryPickup_SpawnWide((s16)entity->posX.part16.integer, 32, 12, 96, 0);
+            BossRecoveryPickup_SpawnWide((s16)entity->posX.split.pixel, 32, 12, 96, 0);
             Player_SetSelectedTarget(NULL);
         }
     }
@@ -1718,7 +1718,7 @@ void BigGolemPart_Update(struct EwramData_EntityData *entity)
                 entity->subState = BIG_GOLEM_PART_DEATH_START;
                 entity->ext.bigGolemPart.angle = entity->velX.whole;
                 entity->ext.bigGolemPart.spin = (RandomNumberGenerator() & 0xFF) - 0x80;
-                entity->ext.bigGolemPart.floorY = parent->posY.part16.integer + (s16)camera->yPos.part16.integer + offsets[entity->ext.jointPart.index];
+                entity->ext.bigGolemPart.floorY = parent->posY.split.pixel + (s16)camera->yPos.split.pixel + offsets[entity->ext.jointPart.index];
                 entity->accelY.whole = 0x1800;
                 entity->accelX.whole = 0;
                 entity->velX.whole = (RandomNumberGenerator() & 0x3FFF) - 0x2000;
@@ -1830,7 +1830,7 @@ void BigGolemPart_Update(struct EwramData_EntityData *entity)
             EntityAccelerateAndMove(entity, 0x60000);
             entity->ext.bigGolemPart.angle += entity->ext.bigGolemPart.spin;
             if (entity->subState == BIG_GOLEM_PART_DEATH_FALL
-                && entity->posY.part16.integer + (s16)camera->yPos.part16.integer >= entity->ext.bigGolemPart.floorY)
+                && entity->posY.split.pixel + (s16)camera->yPos.split.pixel >= entity->ext.bigGolemPart.floorY)
             {
                 entity->velX.whole = 0;
                 entity->accelX.whole = 0;
@@ -1857,9 +1857,9 @@ void BigGolemPart_Update(struct EwramData_EntityData *entity)
         }
         else if (!entity->hidden)
         {
-            if (entity->posY.part16.integer < -24)
+            if (entity->posY.split.pixel < -24)
                 entity->hidden = 1;
-            else if (entity->posY.part16.integer > 240)
+            else if (entity->posY.split.pixel > 240)
                 entity->hidden = 1;
         }
     }
@@ -2099,7 +2099,7 @@ void BigGolemRock_OnKilled(struct EwramData_EntityData *entity, s32 attacker, u1
     s32 jitterY;
 
     Player_CalculateAttackPower(hit[2]);
-    HitEffect_Spawn((s16)entity->posX.part16.integer, (s16)entity->posY.part16.integer, 0);
+    HitEffect_Spawn((s16)entity->posX.split.pixel, (s16)entity->posY.split.pixel, 0);
     jitterX = (RandomNumberGenerator() & 0x1FFFF) - 0x10000;
     jitterY = (RandomNumberGenerator() & 0x1FFFF) - 0x10000;
     Effect_SpawnFallingPiece(entity->posX.whole, entity->posY.whole, entity->velX.whole + jitterX,

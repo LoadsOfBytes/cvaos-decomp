@@ -182,7 +182,7 @@ void Mimic_UpdateWait(struct EwramData_EntityData *entity)
         entity->ext.mimic.flags |= MIMIC_FLAG_HELD_FRAME;
         entity->ext.mimic.heldFrame = 0;
         entity->animFrame = 0;
-        if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x10), (s16)(entity->posY.part16.integer - 0x14), 0x20, 0x14))
+        if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x10), (s16)(entity->posY.split.pixel - 0x14), 0x20, 0x14))
         {
             entity->ext.mimic.flags = 0;
             Anim_StartIndexed(entity, 0, 0, 0);

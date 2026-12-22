@@ -105,8 +105,8 @@ void EventSceneEnding_Init(void)
     gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
     Hud_ClearGraphics();
     PlaySong(AUDIO_STOP);
-    gEwramData->playerState.player->posX.part16.integer = 0x78;
-    gEwramData->playerState.player->posY.part16.integer = 0x50;
+    gEwramData->playerState.player->posX.split.pixel = 0x78;
+    gEwramData->playerState.player->posY.split.pixel = 0x50;
     gEwramData->playerState.player->velX.part16.integer = 0;
     gEwramData->playerState.player->velY.part16.integer = 0;
     gEwramData->playerState.player->hidden = 1;
@@ -280,8 +280,8 @@ s32 EventSceneEnding_Update(struct EwramData_EntityData *entity)
     else
     {
         struct EwramData_EntityData **player = &gEwramData->playerState.player;
-        (*player)->posX.part16.integer = 120;
-        (*player)->posY.part16.integer = 80;
+        (*player)->posX.split.pixel = 120;
+        (*player)->posY.split.pixel = 80;
         (*player)->velX.whole = 0;
         (*player)->velY.whole = 0;
         Player_StartScriptedAnimation(51, 0, 0, 0);
@@ -306,8 +306,8 @@ s32 EventSceneOpening_Update(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case EVENT_SCENE_START:
-        if ((s16)player->posX.part16.integer > 0x4F)
-            player->posX.part16.integer = 0x4F;
+        if ((s16)player->posX.split.pixel > 0x4F)
+            player->posX.split.pixel = 0x4F;
         player->flipX = 0;
         entity->flipX = 1;
         TextWindow_Begin(0xC);
@@ -357,7 +357,7 @@ s32 EventSceneOpening_Update(struct EwramData_EntityData *entity)
         case OPENING_LEAVE:
             entity->posX.whole += 0x40000;
             entity->posY.whole -= 0x8000;
-            if ((s16)entity->posX.part16.integer > 0x100)
+            if ((s16)entity->posX.split.pixel > 0x100)
                 entity->subState++;
             ret = 0x10;
             break;
@@ -461,12 +461,12 @@ void EventSceneJuliusModeEnding_Init(struct EwramData_EntityData *entity)
     Anim_Update(entity);
     ewram = gEwramData;
     bg = &ewram->bgInfo[1];
-    entity->posX.part16.integer = 0x40 - bg->xPos.part16.integer;
-    entity->posY.part16.integer = 0xBF - bg->yPos.part16.integer;
+    entity->posX.split.pixel = 0x40 - bg->xPos.split.pixel;
+    entity->posY.split.pixel = 0xBF - bg->yPos.split.pixel;
     entity->flipX = 1;
     ewram->playerState.player->hidden = 1;
-    gEwramData->playerState.player->posX.part16.integer = entity->posX.part16.integer + 0x18;
-    gEwramData->playerState.player->posY.part16.integer = entity->posY.part16.integer;
+    gEwramData->playerState.player->posX.split.pixel = entity->posX.split.pixel + 0x18;
+    gEwramData->playerState.player->posY.split.pixel = entity->posY.split.pixel;
     gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
     BgPalette_StartColorFade(0x1F, 0x1F, 0x1F, 0, 0x10000, 0x80);
     ObjPalette_StartColorFade(0x1F, 0x1F, 0x1F, 0, 0x10000, 0x80);
@@ -577,8 +577,8 @@ s32 EventSceneJuliusKeepsPromise_SpawnBlockDebris(s16 x, s16 y)
 
         if (entity != NULL)
         {
-            entity->posX.part16.integer = x + info->dx;
-            entity->posY.part16.integer = y + info->dy;
+            entity->posX.split.pixel = x + info->dx;
+            entity->posY.split.pixel = y + info->dy;
             entity->velX.whole = info->vx << 12;
             entity->velY.whole = -(info->vy << 12);
             entity->animFrame = info->frame;
@@ -602,16 +602,16 @@ s32 EventSceneJuliusKeepsPromiseFallingBlock_Update(struct EwramData_EntityData 
     if (state == 0)
     {
         struct BgLayerState *bg;
-        s32 x = (s16)entity->posX.part16.integer;
+        s32 x = (s16)entity->posX.split.pixel;
         s32 hit;
 
         bg = &gEwramData->bgInfo[1];
-        hit = Collision_GetGroundOffsetWide(x + (s16)bg->xPos.part16.integer,
-            (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer);
+        hit = Collision_GetGroundOffsetWide(x + (s16)bg->xPos.split.pixel,
+            (s16)entity->posY.split.pixel + (s16)bg->yPos.split.pixel);
 
         if (hit)
         {
-            EventSceneJuliusKeepsPromise_SpawnBlockDebris(entity->posX.part16.integer, entity->posY.part16.integer - 2);
+            EventSceneJuliusKeepsPromise_SpawnBlockDebris(entity->posX.split.pixel, entity->posY.split.pixel - 2);
             PlaySong(0xAA);
             entity->state++;
             entity->stage = state;
@@ -686,14 +686,14 @@ s32 EventSceneJuliusKeepsPromiseBlockHolder_Update(struct EwramData_EntityData *
     case BLOCK_HOLDER_STATE_DROP:
         if (entity->stage == 0)
         {
-            s32 x = (s16)(entity->posX.part16.integer - 0xB);
-            s32 y = (s16)(entity->posY.part16.integer - 0x10);
+            s32 x = (s16)(entity->posX.split.pixel - 0xB);
+            s32 y = (s16)(entity->posY.split.pixel - 0x10);
             struct EwramData_EntityData *block = Entity_CreateFromObjectTable(11);
 
             if (block != NULL)
             {
-                block->posX.part16.integer = x;
-                block->posY.part16.integer = y;
+                block->posX.split.pixel = x;
+                block->posY.split.pixel = y;
                 block->velX.whole = -Q16(0.625);
                 block->velY.whole = Q16(0.125);
                 block->accelX.whole = 0x100;
@@ -744,8 +744,8 @@ void EventSceneJuliusKeepsPromise_Init(struct EwramData_EntityData *entity)
     Anim_StartIndexed(entity, 0, 0, 1);
     Anim_Update(entity);
     bg1 = &gEwramData->bgInfo[1];
-    entity->posX.part16.integer = 0xFF - bg1->xPos.part16.integer;
-    entity->posY.part16.integer = 0xBF - bg1->yPos.part16.integer;
+    entity->posX.split.pixel = 0xFF - bg1->xPos.split.pixel;
+    entity->posY.split.pixel = 0xBF - bg1->yPos.split.pixel;
     entity->flipX = 0;
     child = Entity_CreateFromObjectTable(0xB);
     entity->ext.event31.blockHolder = child;
@@ -755,15 +755,15 @@ void EventSceneJuliusKeepsPromise_Init(struct EwramData_EntityData *entity)
         return;
     }
     bg2 = &gEwramData->bgInfo[1];
-    child->posX.part16.integer = 0x78 - bg2->xPos.part16.integer;
-    entity->ext.event31.blockHolder->posY.part16.integer = 0xB0 - bg2->yPos.part16.integer;
+    child->posX.split.pixel = 0x78 - bg2->xPos.split.pixel;
+    entity->ext.event31.blockHolder->posY.split.pixel = 0xB0 - bg2->yPos.split.pixel;
     Anim_StartIndexed(entity->ext.event31.blockHolder, 0, 0, 1);
     Anim_Update(entity);
     entity->ext.event31.blockHolder->updateFunc = (EntityFunc)EventSceneJuliusKeepsPromiseBlockHolder_Update;
     gEwramData->playerState.player->hidden = 1;
     ewram = gEwramData;
-    ewram->playerState.player->posX.part16.integer = 0xA0 - (bg = &ewram->bgInfo[1])->xPos.part16.integer;
-    ewram->playerState.player->posY.part16.integer = 0xBF - bg->yPos.part16.integer;
+    ewram->playerState.player->posX.split.pixel = 0xA0 - (bg = &ewram->bgInfo[1])->xPos.split.pixel;
+    ewram->playerState.player->posY.split.pixel = 0xBF - bg->yPos.split.pixel;
 
     ewram->gameState.stateFlags |= STATE_EVENT_RUNNING;
     ewram->gameState.stateFlags |= STATE_ENDING_SEQUENCE;
@@ -846,8 +846,8 @@ s32 EventSceneJuliusKeepsPromise_Update(struct EwramData_EntityData *entity)
                 struct EwramData_EntityData **player = &ew->playerState.player;
                 struct EwramData_EntityData *initial = *player;
                 struct BgLayerState *bg = &ew->bgInfo[1];
-                initial->posX.part16.integer = 208 - bg->xPos.part16.integer;
-                (*player)->posY.part16.integer = 191 - bg->yPos.part16.integer;
+                initial->posX.split.pixel = 208 - bg->xPos.split.pixel;
+                (*player)->posY.split.pixel = 191 - bg->yPos.split.pixel;
                 entity->subState++;
                 entity->stage = 0;
             }
@@ -875,7 +875,7 @@ s32 EventSceneJuliusKeepsPromise_Update(struct EwramData_EntityData *entity)
                     Anim_StartIndexed(entity, 1, 1, 1);
                 entity->stage++;
             }
-            x = (s16)entity->posX.part16.integer;
+            x = (s16)entity->posX.split.pixel;
             ew = gEwramData;
             bg = (struct SignedCamera *)&ew->bgInfo[1];
             if (x + bg->x > 184)
@@ -886,8 +886,8 @@ s32 EventSceneJuliusKeepsPromise_Update(struct EwramData_EntityData *entity)
             else
             {
                 struct EwramData_EntityData **player = &ew->playerState.player;
-                (*player)->posX.part16.integer = 160 - bg->x;
-                (*player)->posY.part16.integer = 191 - bg->y;
+                (*player)->posX.split.pixel = 160 - bg->x;
+                (*player)->posY.split.pixel = 191 - bg->y;
                 entity->subState++;
                 entity->stage = 0;
             }
@@ -900,7 +900,7 @@ s32 EventSceneJuliusKeepsPromise_Update(struct EwramData_EntityData *entity)
                     Anim_StartIndexed(entity, 2, 1, 0);
                 entity->stage++;
             }
-            if ((s16)entity->posX.part16.integer + ((struct SignedCamera *)&gEwramData->bgInfo[1])->x > 176)
+            if ((s16)entity->posX.split.pixel + ((struct SignedCamera *)&gEwramData->bgInfo[1])->x > 176)
             {
                 if (!(Entity_TryWalk(entity, 0x8000, 0x200000, 0x20000, 1) & 4))
                     entity->posY.whole += entity->velY.whole;
@@ -920,7 +920,7 @@ s32 EventSceneJuliusKeepsPromise_Update(struct EwramData_EntityData *entity)
                     Anim_StartIndexed(entity, 5, 1, 0);
                 entity->stage++;
             }
-            if ((s16)entity->posX.part16.integer + ((struct SignedCamera *)&gEwramData->bgInfo[1])->x > 176)
+            if ((s16)entity->posX.split.pixel + ((struct SignedCamera *)&gEwramData->bgInfo[1])->x > 176)
             {
                 if (!(Entity_TryWalk(entity, 0x8000, 0x200000, 0x20000, 1) & 4))
                     entity->posY.whole += entity->velY.whole;
@@ -1019,11 +1019,11 @@ s32 EventSceneJuliusKeepsPromise_Update(struct EwramData_EntityData *entity)
 s32 EventSceneJuliusKeepsPromiseDebris_Update(struct EwramData_EntityData *entity)
 {
     struct BgLayerState *bg;
-    s32 x = (s16)entity->posX.part16.integer;
+    s32 x = (s16)entity->posX.split.pixel;
 
     bg = &gEwramData->bgInfo[1];
-    if (Collision_GetGroundOffsetWide(x + (s16)bg->xPos.part16.integer,
-            (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer))
+    if (Collision_GetGroundOffsetWide(x + (s16)bg->xPos.split.pixel,
+            (s16)entity->posY.split.pixel + (s16)bg->yPos.split.pixel))
     {
         entity->deleteRequested = 1;
     }

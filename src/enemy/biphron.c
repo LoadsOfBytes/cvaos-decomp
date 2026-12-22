@@ -95,7 +95,7 @@ void Biphron_UpdateWalk(struct EwramData_EntityData *entity)
             {
                 entity->timer = 0;
                 entity->subState = STEP_START;
-                if (Target_IsInRect((s16)(entity->posX.part16.integer - 90), (s16)(entity->posY.part16.integer - 100), 180, 200))
+                if (Target_IsInRect((s16)(entity->posX.split.pixel - 90), (s16)(entity->posY.split.pixel - 100), 180, 200))
                 {
                     if ((RandomNumberGenerator() & 127) <= 47)
                     {
@@ -312,10 +312,10 @@ void BiphronFlame_Update(struct EwramData_EntityData *entity)
 void BiphronShot_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
-    s32 x = (s16)entity->posX.part16.integer;
+    s32 x = (s16)entity->posX.split.pixel;
 
     if (!(Entity_MoveWithCollisionDefault(entity, 0x40000, -0x200000) & 4)
-        || x == (s16)entity->posX.part16.integer
+        || x == (s16)entity->posX.split.pixel
         || EntityIsOutsideScreen(entity, 1))
     {
         EntityDelete(entity);

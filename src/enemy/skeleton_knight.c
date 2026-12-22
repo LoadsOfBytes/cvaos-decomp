@@ -85,7 +85,7 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
     switch (state)
     {
     case SKELETON_KNIGHT_WALK_WAIT_FOR_TARGET:
-        if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x5A), (s16)(entity->posY.part16.integer - 0x30), 0xB4, 0x60) || Enemy_IsDamaged(entity))
+        if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x5A), (s16)(entity->posY.split.pixel - 0x30), 0xB4, 0x60) || Enemy_IsDamaged(entity))
         {
             entity->subState++;
             entity->timer = state;
@@ -107,7 +107,7 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
         res = Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
         if (!(res & 4))
             break;
-        if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x28), (s16)(entity->posY.part16.integer - 0x28), 0x50, 0x50))
+        if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x28), (s16)(entity->posY.split.pixel - 0x28), 0x50, 0x50))
         {
             if ((RandomNumberGenerator() & 0x7F) <= 0x40)
             {
@@ -151,7 +151,7 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
         res = Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
         if (!(res & 4))
             break;
-        if (!Target_IsInRect((s16)(entity->posX.part16.integer - 0x3C), (s16)(entity->posY.part16.integer - 0x28), 0x78, 0x50) || entity->timer > 0x3B)
+        if (!Target_IsInRect((s16)(entity->posX.split.pixel - 0x3C), (s16)(entity->posY.split.pixel - 0x28), 0x78, 0x50) || entity->timer > 0x3B)
         {
             entity->flipX = Entity_IsTargetRight(entity);
             entity->subState = SKELETON_KNIGHT_WALK_ADVANCE;
@@ -169,7 +169,7 @@ void SkeletonKnight_UpdateWalk(struct EwramData_EntityData *entity)
             entity->accelY.whole = 0x2800;
             break;
         }
-        if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x28), (s16)(entity->posY.part16.integer - 0x28), 0x50, 0x50) && entity->timer > 0x3B
+        if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x28), (s16)(entity->posY.split.pixel - 0x28), 0x50, 0x50) && entity->timer > 0x3B
             && (RandomNumberGenerator() & 0x7F) <= 0x40)
         {
             entity->state = SKELETON_KNIGHT_STATE_ATTACK;

@@ -307,8 +307,8 @@ void Effect_DrawPlayerFlash(struct EwramData_EntityData *entity)
     }
     if (entity->timer <= 0x34 || !(entity->timer & 1))
     {
-        entity->posY.part16.integer = player->posY.part16.integer - 0x20;
-        entity->posX.part16.integer = player->posX.part16.integer;
+        entity->posY.split.pixel = player->posY.split.pixel - 0x20;
+        entity->posX.split.pixel = player->posX.split.pixel;
         ObjAffine_Set(0, scaleX, scaleY, 0, 0, entity->affineIndex);
         Sprite_Draw(entity);
     }
@@ -477,9 +477,9 @@ void Afterimage_Update(struct EwramData_EntityData *entity)
     offset += (u32)history;
     sample = (struct TrailSample *)offset;
     bg = &gEwramData->bgInfo[1];
-    entity->posX.part16.integer = sample->x - bg->xPos.part16.integer;
+    entity->posX.split.pixel = sample->x - bg->xPos.split.pixel;
 
-    entity->posY.part16.integer = history[entity->subState].y - bg->yPos.part16.integer;
+    entity->posY.split.pixel = history[entity->subState].y - bg->yPos.split.pixel;
 }
 
 /* The canonical field now supplies the halfword mode; the animation pin remains. */
@@ -525,8 +525,8 @@ struct EwramData_EntityData *Afterimage_Create(struct EwramData_EntityData *enti
     Sprite_Attach(e, anim2, gfx, entity->palette);
     e->animFrame = entity->animFrame;
     e->spriteLayer = entity->spriteLayer + 1;
-    e->posX.part16.integer = (s16)GetEntityRoomXPositionIntegerWide(entity);
-    e->posY.part16.integer = (s16)GetEntityRoomYPositionIntegerWide(entity);
+    e->posX.split.pixel = (s16)GetEntityRoomXPositionIntegerWide(entity);
+    e->posY.split.pixel = (s16)GetEntityRoomYPositionIntegerWide(entity);
     e->ext.afterimage.owner = entity;
     e->ext.afterimage.delay = delay;
     if (count > 0x17)
@@ -545,8 +545,8 @@ struct EwramData_EntityData *Afterimage_Create(struct EwramData_EntityData *enti
     p = (struct AfterimageFrame *)e->ext.afterimage.history.value;
     for (i = 0; i < 24; i++, p++)
     {
-        p->x = e->posX.part16.integer;
-        p->y = e->posY.part16.integer;
+        p->x = e->posX.split.pixel;
+        p->y = e->posY.split.pixel;
         p->frame = entity->animFrame;
         p->flipX = entity->flipX;
     }
@@ -576,8 +576,8 @@ void Effect_SpawnParticleTemplateList(s16 x, s16 y, s32 index)
         Anim_StartIndexed(entity, info->animation, 0, 0);
         entity->drawFunc = Sprite_DrawEntity;
         entity->spriteLayer = info->layer;
-        entity->posX.part16.integer = (s16)x + info->x;
-        entity->posY.part16.integer = (s16)y + info->y;
+        entity->posX.split.pixel = (s16)x + info->x;
+        entity->posY.split.pixel = (s16)y + info->y;
         entity->velX.whole = info->vx;
         entity->velY.whole = info->vy;
         entity->accelX.whole = info->ax;
@@ -827,8 +827,8 @@ void PickupSource_Update(struct EwramData_EntityData *entity)
 s32 Pickup_TrySpawnOnHit(struct EwramData_EntityData *entity, s32 offsetY, u8 kind, s32 amount)
 {
     struct HitResult result;
-    s32 x = (s16)entity->posX.part16.integer;
-    s32 y = (s16)entity->posY.part16.integer + offsetY;
+    s32 x = (s16)entity->posX.split.pixel;
+    s32 y = (s16)entity->posY.split.pixel + offsetY;
     u16 touch;
 
     touch = Hit_CheckWithPlayer(&result, entity);
@@ -890,11 +890,11 @@ void PickupSource_Draw(struct EwramData_EntityData *entity)
     if (gEwramData->frameCounter & 2)
     {
         u8 saved = entity->animFrame;
-        entity->posY.part16.integer -= 6;
+        entity->posY.split.pixel -= 6;
         entity->animFrame = 0x31;
         Sprite_Draw(entity);
         entity->animFrame = saved;
-        entity->posY.part16.integer += 6;
+        entity->posY.split.pixel += 6;
     }
 }
 

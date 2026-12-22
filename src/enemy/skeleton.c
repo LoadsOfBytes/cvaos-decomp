@@ -553,7 +553,7 @@ void SkeletonProjectile_OnHit(struct EwramData_EntityData *entity, s32 hit, u16 
 
 static inline s32 IsBelow(struct EwramData_EntityData *entity)
 {
-    if (entity->posY.part16.integer > 0xAA)
+    if (entity->posY.split.pixel > 0xAA)
         return 1;
     return 0;
 }
@@ -596,8 +596,8 @@ void SkeletonProjectile_Update(struct EwramData_EntityData *entity)
             entity->velX.whole = -0xD000;
             entity->accelX.whole = 0x1000;
         }
-        entity->posX.part16.integer = parent->posX.part16.integer;
-        entity->posY.part16.integer = parent->posY.part16.integer - 0x1E;
+        entity->posX.split.pixel = parent->posX.split.pixel;
+        entity->posY.split.pixel = parent->posY.split.pixel - 0x1E;
         entity->velY.whole = -Q16(3);
         entity->scrollWithBg = 1;
         if (parent->flipX)
@@ -681,7 +681,7 @@ void Skeleton_SpawnDeathPieces(struct EwramData_EntityData *owner)
             child->posX.whole = owner->posX.whole;
             child->posY.whole = owner->posY.whole;
             x = sSkeletonDeathPieceOffsets[child->ext.skeletonPiece.index][0];
-            child->posY.part16.integer += sSkeletonDeathPieceOffsets[child->ext.skeletonPiece.index][1];
+            child->posY.split.pixel += sSkeletonDeathPieceOffsets[child->ext.skeletonPiece.index][1];
             child->animFrame = sSkeletonDeathPieceOffsets[child->ext.skeletonPiece.index][2];
             child->velX.whole = (u8)sSkeletonDeathPieceOffsets[child->ext.skeletonPiece.index][3] << 12;
             child->velY.whole = -(sSkeletonDeathPieceOffsets[child->ext.skeletonPiece.index][4] << 12) - 16;
@@ -693,14 +693,14 @@ void Skeleton_SpawnDeathPieces(struct EwramData_EntityData *owner)
                 child->velX.whole = -(child->velX.whole < 0 ? -child->velX.whole : child->velX.whole);
                 x = -(x < 0 ? -x : x);
             }
-            child->posX.part16.integer += x;
+            child->posX.split.pixel += x;
         }
     }
 }
 
 static inline u8 BelowScreen(struct EwramData_EntityData *entity)
 {
-    s32 y = entity->posY.part16.integer;
+    s32 y = entity->posY.split.pixel;
     return y > 170;
 }
 
@@ -726,8 +726,8 @@ void SkeletonDeathPiece_UpdateUnused(struct EwramData_EntityData *entity)
         entity->posX.whole = owner->posX.whole;
         entity->posY.whole = owner->posY.whole;
         x = sSkeletonDeathPieceOffsets[entity->ext.skeletonPiece.index][0];
-        entity->posY.part16.integer += sSkeletonDeathPieceOffsets[entity->ext.skeletonPiece.index][1];
-        entity->posY.part16.integer += 16;
+        entity->posY.split.pixel += sSkeletonDeathPieceOffsets[entity->ext.skeletonPiece.index][1];
+        entity->posY.split.pixel += 16;
         entity->animFrame = sSkeletonDeathPieceOffsets[entity->ext.skeletonPiece.index][2];
         entity->velX.whole = (u8)sSkeletonDeathPieceOffsets[entity->ext.skeletonPiece.index][3] << 12;
         entity->velY.whole = -(sSkeletonDeathPieceOffsets[entity->ext.skeletonPiece.index][4] << 12) - 16;
@@ -738,7 +738,7 @@ void SkeletonDeathPiece_UpdateUnused(struct EwramData_EntityData *entity)
             entity->velX.whole = -(entity->velX.whole < 0 ? -entity->velX.whole : entity->velX.whole);
             x = -(x < 0 ? -x : x);
         }
-        entity->posX.part16.integer += x;
+        entity->posX.split.pixel += x;
         entity->state++;
         break;
     case OBJ_STATE_ACTIVE:
@@ -815,8 +815,8 @@ void SkeletonLinkedPart_Update(struct EwramData_EntityData *entity)
     case SKELETON_PART_STATE_ATTACH:
         Sprite_GetPartCornerOffset(parent, 0, &pt.x);
         entity->flipX = parent->flipX;
-        entity->posX.part16.integer = parent->posX.part16.integer + pt.x;
-        entity->posY.part16.integer = parent->posY.part16.integer + pt.y;
+        entity->posX.split.pixel = parent->posX.split.pixel + pt.x;
+        entity->posY.split.pixel = parent->posY.split.pixel + pt.y;
         if (!(parent->ext.skeleton.flags & SKELETON_FLAG_LINKED_PART))
             entity->state++;
         break;
@@ -824,13 +824,13 @@ void SkeletonLinkedPart_Update(struct EwramData_EntityData *entity)
         t = &sSkeletonPartPoints[parent->animScriptIndex];
         Sprite_GetPartCornerOffset(parent, t->point, &pt.x);
         entity->flipX = parent->flipX;
-        entity->posX.part16.integer = parent->posX.part16.integer + pt.x;
-        entity->posY.part16.integer = parent->posY.part16.integer + pt.y;
+        entity->posX.split.pixel = parent->posX.split.pixel + pt.x;
+        entity->posY.split.pixel = parent->posY.split.pixel + pt.y;
         if (entity->flipX)
-            entity->posX.part16.integer -= t->dx;
+            entity->posX.split.pixel -= t->dx;
         else
-            entity->posX.part16.integer += t->dx;
-        entity->posY.part16.integer += t->dy;
+            entity->posX.split.pixel += t->dx;
+        entity->posY.split.pixel += t->dy;
         break;
     }
     if (parent->ext.skeleton.flags & SKELETON_FLAG_FLOURISH)
@@ -914,13 +914,13 @@ void SkeletonAttachedPart_Update(struct EwramData_EntityData *entity)
         t = &sSkeletonPartPoints[parent->animScriptIndex];
         Sprite_GetPartCornerOffset(parent, t->point, &pt.x);
         entity->flipX = parent->flipX;
-        entity->posX.part16.integer = parent->posX.part16.integer + pt.x;
-        entity->posY.part16.integer = parent->posY.part16.integer + pt.y;
+        entity->posX.split.pixel = parent->posX.split.pixel + pt.x;
+        entity->posY.split.pixel = parent->posY.split.pixel + pt.y;
         if (entity->flipX)
-            entity->posX.part16.integer -= t->dx;
+            entity->posX.split.pixel -= t->dx;
         else
-            entity->posX.part16.integer += t->dx;
-        entity->posY.part16.integer += t->dy;
+            entity->posX.split.pixel += t->dx;
+        entity->posY.split.pixel += t->dy;
         break;
     }
     entity->palette = parent->palette;

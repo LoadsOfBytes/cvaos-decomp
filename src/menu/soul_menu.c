@@ -93,8 +93,8 @@ void MenuPageTitle_Update(struct EwramData_EntityData *entity)
     case MENU_TITLE_STATE_IDLE:
         break;
     case MENU_TITLE_STATE_START:
-        entity->posX.part16.integer = 0x35;
-        entity->posY.part16.integer = 9;
+        entity->posX.split.pixel = 0x35;
+        entity->posY.split.pixel = 9;
         entity->timer = 0;
         entity->ext.menuTitle.state = MENU_TITLE_STATE_SPIN;
     case MENU_TITLE_STATE_SPIN:
@@ -161,8 +161,8 @@ void MenuItemIcon_Show(s32 x, s32 y, s32 type, s32 item)
         entity->ext.menu.gfxSlot = ItemIconCache_Load(info[2]);
         ItemIcon_AttachSprite(entity, entity->ext.menu.gfxSlot, (s8)info[3]);
         entity->drawFunc = Sprite_DrawEntity;
-        entity->posX.part16.integer = x;
-        entity->posY.part16.integer = y;
+        entity->posX.split.pixel = x;
+        entity->posY.split.pixel = y;
         entity->scrollWithBg = 1;
         entity->enemyId = type;
         entity->spawnParam1 = item;
@@ -206,8 +206,8 @@ void MenuSlotIcon_Show(s32 x, s32 y, s32 type, s32 item, s32 slot)
         entity->ext.menu.gfxSlot = ItemIconCache_Load(info[2]);
         ItemIcon_AttachSprite(entity, entity->ext.menu.gfxSlot, (s8)info[3]);
         entity->drawFunc = Sprite_DrawEntity;
-        entity->posX.part16.integer = x;
-        entity->posY.part16.integer = y;
+        entity->posX.split.pixel = x;
+        entity->posY.split.pixel = y;
         entity->scrollWithBg = 1;
         entity->enemyId = type;
         entity->spawnParam1 = item;
@@ -487,7 +487,7 @@ void CursorSprite_Delete(struct EwramData_EntityData *entity)
  */
 void CursorSprite_Update(struct EwramData_EntityData *entity)
 {
-    s16 baseX = entity->posX.part16.integer;
+    s16 baseX = entity->posX.split.pixel;
     u32 phase = gEwramData->frameCounter >> 1;
     s32 wobble;
 
@@ -496,9 +496,9 @@ void CursorSprite_Update(struct EwramData_EntityData *entity)
     else
         wobble = (phase & 7) - 3;
 
-    entity->posX.part16.integer = (s16)baseX + wobble;
+    entity->posX.split.pixel = (s16)baseX + wobble;
     Sprite_Draw(entity);
-    entity->posX.part16.integer = baseX;
+    entity->posX.split.pixel = baseX;
 }
 
 /**

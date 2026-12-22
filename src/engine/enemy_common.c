@@ -45,17 +45,17 @@ extern const s8 sEntityVisibilityPattern[40];
  * landingVelocity replaces the Y velocity after a downward correction.
  * Query-specific flag bits retain numeric names. */
 
-#define ROOM_X ((s16)camera->xPos.part16.integer + (s16)entity->posX.part16.integer)
-#define ROOM_Y ((s16)camera->yPos.part16.integer + (s16)entity->posY.part16.integer)
+#define ROOM_X ((s16)camera->xPos.split.pixel + (s16)entity->posX.split.pixel)
+#define ROOM_Y ((s16)camera->yPos.split.pixel + (s16)entity->posY.split.pixel)
 
 static inline s16 CornerX(struct BgLayerState *camera, struct EwramData_EntityData *entity, s16 offset, s32 extra)
 {
-    return extra + ((s16)(camera->xPos.part16.integer + entity->posX.part16.integer) + offset);
+    return extra + ((s16)(camera->xPos.split.pixel + entity->posX.split.pixel) + offset);
 }
 
 static inline s16 CornerY(struct BgLayerState *camera, struct EwramData_EntityData *entity, s16 offset, s32 extra)
 {
-    return extra + ((s16)(camera->yPos.part16.integer + entity->posY.part16.integer) + offset);
+    return extra + ((s16)(camera->yPos.split.pixel + entity->posY.split.pixel) + offset);
 }
 
 /**
@@ -368,8 +368,8 @@ static inline s32 AdjustForSlope(struct EwramData_EntityData *entity, s32 speed,
 s32 Entity_AdjustSpeedForSlope(struct EwramData_EntityData *entity, s32 speed)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
-    s32 x = (s16)entity->posX.part16.integer + (s16)bg->xPos.part16.integer;
-    s32 y = (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer;
+    s32 x = (s16)entity->posX.split.pixel + (s16)bg->xPos.split.pixel;
+    s32 y = (s16)entity->posY.split.pixel + (s16)bg->yPos.split.pixel;
     s32 flags = (u8)Collision_GetTile(x, y);
     s32 result;
     if (flags == 0)
@@ -498,8 +498,8 @@ void Enemy_UpdateFragmentDeath(struct EwramData_EntityData *entity)
 /* Find the ground in eight-pixel steps, then apply its exact correction. */
 static inline s16 GroundCorrection(struct EwramData_EntityData *entity, struct BgLayerState *background)
 {
-    return Collision_GetPushUp((s16)background->xPos.part16.integer + (s16)entity->posX.part16.integer,
-        (s16)background->yPos.part16.integer + entity->posY.part16.integer);
+    return Collision_GetPushUp((s16)background->xPos.split.pixel + (s16)entity->posX.split.pixel,
+        (s16)background->yPos.split.pixel + entity->posY.split.pixel);
 }
 void Entity_SnapToGround(struct EwramData_EntityData *entity)
 {
@@ -507,13 +507,13 @@ void Entity_SnapToGround(struct EwramData_EntityData *entity)
     if (GroundCorrection(entity, background) < 0)
     {
         while (GroundCorrection(entity, background) != 0)
-            entity->posY.part16.integer -= 8;
-        entity->posY.part16.integer += 7;
+            entity->posY.split.pixel -= 8;
+        entity->posY.split.pixel += 7;
     }
     else
     {
         while (GroundCorrection(entity, background) == 0)
-            entity->posY.part16.integer += 8;
+            entity->posY.split.pixel += 8;
     }
     entity->posY.whole += GroundCorrection(entity, background) << 16;
 }
@@ -538,12 +538,12 @@ s32 Entity_IsOutsideRoomMap(struct EwramData_EntityData *entity)
     struct BgLayerState *initial = &gEwramData->bgInfo[1];
     struct BgMapMetadata *metadata = initial->pBgMetadata;
     struct BgLayerState *background = initial;
-    s32 x = ((s16)entity->posX.part16.integer + (s16)background->xPos.part16.integer) / 8;
+    s32 x = ((s16)entity->posX.split.pixel + (s16)background->xPos.split.pixel) / 8;
     s32 width = metadata->widthCells == 1 ? 30 : metadata->widthCells * 32;
     s32 y, height;
     if (x < 0 || x >= width)
         return 1;
-    y = (entity->posY.part16.integer + (s16)background->yPos.part16.integer) / 8;
+    y = (entity->posY.split.pixel + (s16)background->yPos.split.pixel) / 8;
     height = metadata->heightCells == 1 ? 26 : metadata->heightCells * 32;
     if (y >= 0 && y < height)
         return 0;
@@ -556,17 +556,17 @@ s32 Entity_ClampXToRoom(struct EwramData_EntityData *entity, s32 inset)
     struct BgLayerState *initial = &gEwramData->bgInfo[1];
     struct BgMapMetadata *metadata = initial->pBgMetadata;
     struct BgLayerState *background = initial;
-    s32 x = ((s16)entity->posX.part16.integer + (s16)background->xPos.part16.integer) / 8;
+    s32 x = ((s16)entity->posX.split.pixel + (s16)background->xPos.split.pixel) / 8;
     s32 width = metadata->widthCells == 1 ? 30 : metadata->widthCells * 32;
     if (x < inset)
     {
-        entity->posX.part16.integer = (inset << 3) - background->xPos.part16.integer;
-        entity->posX.part16.fraction = 0;
+        entity->posX.split.pixel = (inset << 3) - background->xPos.split.pixel;
+        entity->posX.split.subpixel = 0;
     }
     else if (x > width - inset)
     {
-        entity->posX.part16.integer = ((width - inset + 1) << 3) - background->xPos.part16.integer;
-        entity->posX.part16.fraction = 0;
+        entity->posX.split.pixel = ((width - inset + 1) << 3) - background->xPos.split.pixel;
+        entity->posX.split.subpixel = 0;
     }
     else
         return 0;
@@ -817,15 +817,15 @@ void Hit_GetContactPoint(struct EwramData_EntityData *a, struct EwramData_Entity
     {
         s32 dx = box->x;
 
-        rect->right = a->posX.part16.integer - dx;
+        rect->right = a->posX.split.pixel - dx;
         rect->left = rect->right - box->width;
     }
     else
     {
-        rect->left = box->x + a->posX.part16.integer;
+        rect->left = box->x + a->posX.split.pixel;
         rect->right = rect->left + box->width;
     }
-    rect->top = box->y + a->posY.part16.integer;
+    rect->top = box->y + a->posY.split.pixel;
     rect->bottom = rect->top + box->height;
     rect2 = &rb;
     if (!HitBox_GetBoxes(&b0, &b1, b))
@@ -835,15 +835,15 @@ void Hit_GetContactPoint(struct EwramData_EntityData *a, struct EwramData_Entity
     {
         s32 dx = box->x;
 
-        rect2->right = b->posX.part16.integer - dx;
+        rect2->right = b->posX.split.pixel - dx;
         rect2->left = rect2->right - box->width;
     }
     else
     {
-        rect2->left = box->x + b->posX.part16.integer;
+        rect2->left = box->x + b->posX.split.pixel;
         rect2->right = rect2->left + box->width;
     }
-    rect2->top = box->y + b->posY.part16.integer;
+    rect2->top = box->y + b->posY.split.pixel;
     rect2->bottom = rect2->top + box->height;
     if (ra.left < rb.left)
         *outX = ra.right - (ra.right - rb.left) / 2;
@@ -886,8 +886,8 @@ static inline void SpawnHitSpark(s16 x, s16 y, u16 effect)
 
     if (child != NULL)
     {
-        child->posX.part16.integer = x;
-        child->posY.part16.integer = y;
+        child->posX.split.pixel = x;
+        child->posY.split.pixel = y;
         child->flipX = RandomNumberGenerator() & 1;
         child->ext.hitEffect.type = effect;
         child->subState = effect;
@@ -1032,10 +1032,10 @@ static inline s32 TargetX(struct EwramData_EntityData *entity)
     {
         struct EwramData_EntityData *target = gEwramData->playerState.enemyTarget;
         if (target == NULL)
-            return (s16)entity->posX.part16.integer;
-        return (s16)target->posX.part16.integer;
+            return (s16)entity->posX.split.pixel;
+        return (s16)target->posX.split.pixel;
     }
-    return (s16)gEwramData->playerState.linkTargetProxy->posX.part16.integer;
+    return (s16)gEwramData->playerState.linkTargetProxy->posX.split.pixel;
 }
 static inline s16 TargetY(struct EwramData_EntityData *entity)
 {
@@ -1043,10 +1043,10 @@ static inline s16 TargetY(struct EwramData_EntityData *entity)
     {
         struct EwramData_EntityData *target = gEwramData->playerState.enemyTarget;
         if (target == NULL)
-            return entity->posY.part16.integer;
-        return target->posY.part16.integer;
+            return entity->posY.split.pixel;
+        return target->posY.split.pixel;
     }
-    return gEwramData->playerState.linkTargetProxy->posY.part16.integer;
+    return gEwramData->playerState.linkTargetProxy->posY.split.pixel;
 }
 /**
  * @brief Return ArcTan2 toward the selected target with target Y reduced by 16
@@ -1058,15 +1058,15 @@ u16 Entity_GetTargetAngleAbove16(struct EwramData_EntityData *entity)
     if (entity->enemyFlags & ENEMY_FLAG_TARGET_PLAYER)
     {
         struct EwramData_EntityData *player = gEwramData->playerState.player;
-        x = player->posX.part16.integer;
-        y = player->posY.part16.integer;
+        x = player->posX.split.pixel;
+        y = player->posY.split.pixel;
     }
     else
     {
         x = TargetX(entity);
         y = TargetY(entity);
     }
-    return ArcTan2(x - (s16)entity->posX.part16.integer, y - entity->posY.part16.integer - 16);
+    return ArcTan2(x - (s16)entity->posX.split.pixel, y - entity->posY.split.pixel - 16);
 }
 
 /* X of the selected target: the player for player-targeting enemies, else the
@@ -1153,10 +1153,10 @@ static inline s32 SelectedTargetPixelX(struct EwramData_EntityData *entity)
     if (!gEwramData->gameState.linkPlay)
     {
         if (gEwramData->playerState.enemyTarget == NULL)
-            return (s16)entity->posX.part16.integer;
-        return (s16)gEwramData->playerState.enemyTarget->posX.part16.integer;
+            return (s16)entity->posX.split.pixel;
+        return (s16)gEwramData->playerState.enemyTarget->posX.split.pixel;
     }
-    return (s16)gEwramData->playerState.linkTargetProxy->posX.part16.integer;
+    return (s16)gEwramData->playerState.linkTargetProxy->posX.split.pixel;
 }
 
 s16 Entity_GetTargetDistanceX(struct EwramData_EntityData *entity)
@@ -1164,10 +1164,10 @@ s16 Entity_GetTargetDistanceX(struct EwramData_EntityData *entity)
     u16 targetX;
     s32 distance;
     if (entity->enemyFlags & ENEMY_FLAG_TARGET_PLAYER)
-        targetX = gEwramData->playerState.player->posX.part16.integer;
+        targetX = gEwramData->playerState.player->posX.split.pixel;
     else
         targetX = SelectedTargetPixelX(entity);
-    distance = entity->posX.part16.integer - (s16)targetX;
+    distance = entity->posX.split.pixel - (s16)targetX;
     return (s16)distance;
 }
 
@@ -1176,10 +1176,10 @@ static inline s32 SelectedTargetPixelY(struct EwramData_EntityData *entity)
     if (!gEwramData->gameState.linkPlay)
     {
         if (gEwramData->playerState.enemyTarget == NULL)
-            return (s16)entity->posY.part16.integer;
-        return (s16)gEwramData->playerState.enemyTarget->posY.part16.integer;
+            return (s16)entity->posY.split.pixel;
+        return (s16)gEwramData->playerState.enemyTarget->posY.split.pixel;
     }
-    return (s16)gEwramData->playerState.linkTargetProxy->posY.part16.integer;
+    return (s16)gEwramData->playerState.linkTargetProxy->posY.split.pixel;
 }
 
 /**
@@ -1191,10 +1191,10 @@ s16 Entity_GetTargetDistanceY(struct EwramData_EntityData *entity)
     u16 targetY;
     s32 distance;
     if (entity->enemyFlags & ENEMY_FLAG_TARGET_PLAYER)
-        targetY = gEwramData->playerState.player->posY.part16.integer;
+        targetY = gEwramData->playerState.player->posY.split.pixel;
     else
         targetY = SelectedTargetPixelY(entity);
-    distance = (u16)entity->posY.part16.integer - (s16)targetY;
+    distance = (u16)entity->posY.split.pixel - (s16)targetY;
     return (s16)distance;
 }
 
@@ -1297,8 +1297,8 @@ s32 Entity_IsTargetInCenteredBox(struct EwramData_EntityData *entity, u16 width,
         target = gEwramData->playerState.player;
     else
         target = gEwramData->playerState.enemyTarget;
-    x = entity->posX.part16.integer - (width >> 1);
-    y = entity->posY.part16.integer - (height >> 1);
+    x = entity->posX.split.pixel - (width >> 1);
+    y = entity->posY.split.pixel - (height >> 1);
     if (gEwramData->gameState.linkPlay)
         target = gEwramData->playerState.linkTargetProxy;
     if (target == NULL)

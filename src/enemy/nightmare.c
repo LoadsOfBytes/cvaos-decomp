@@ -216,7 +216,7 @@ void EnemyNightmareCreate(struct EwramData_EntityData *entity)
         HitBox_SetAttackRaw(entity, HITBOX(0, -60, 16, 32));
     }
     Entity_SnapToGround(entity);
-    entity->posY.part16.integer++;
+    entity->posY.split.pixel++;
     entity->scrollWithBg = 1;
     entity->state = NIGHTMARE_STATE_START;
     entity->ext.nightmare.runTimer = 0x28;
@@ -310,8 +310,8 @@ void Nightmare_Draw(struct EwramData_EntityData *entity)
     s32 oldY = entity->posY.whole;
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
 
-    entity->posX.part16.integer = entity->ext.nightmare.roomX - bg->xPos.part16.integer;
-    entity->posY.part16.integer = entity->ext.nightmare.roomY - bg->yPos.part16.integer;
+    entity->posX.split.pixel = entity->ext.nightmare.roomX - bg->xPos.split.pixel;
+    entity->posY.split.pixel = entity->ext.nightmare.roomY - bg->yPos.split.pixel;
     Sprite_DrawEntity(entity);
     entity->posX.whole = oldX;
     entity->posY.whole = oldY;

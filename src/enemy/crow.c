@@ -238,11 +238,11 @@ void BlueCrow_UpdateDeath(struct EwramData_EntityData *entity)
         entity->subState = BLUE_CROW_DEATH_FALL;
         entity->stage = 0;
         Enemy_DropRewards(entity);
-        HitEffect_Spawn((s16)entity->posX.part16.integer, entity->posY.part16.integer, 1);
+        HitEffect_Spawn((s16)entity->posX.split.pixel, entity->posY.split.pixel, 1);
     case BLUE_CROW_DEATH_FALL:
         entity->posY.whole += entity->velY.whole;
         if ((entity->timer % 16) == 0)
-            HitEffect_Spawn((s16)entity->posX.part16.integer, entity->posY.part16.integer + 4, 1);
+            HitEffect_Spawn((s16)entity->posX.split.pixel, entity->posY.split.pixel + 4, 1);
         Enemy_UpdateFragmentDeathWithSpread(entity, 6, 0x80000, 0x80000);
         Anim_Update(entity);
         break;
@@ -265,13 +265,13 @@ void BlueCrow_SpawnDeathParts(struct EwramData_EntityData *entity)
             continue;
         if (i == 0)
         {
-            child->posX.part16.integer = entity->posX.part16.integer + 8;
-            child->posY.part16.integer = entity->posY.part16.integer + 4;
+            child->posX.split.pixel = entity->posX.split.pixel + 8;
+            child->posY.split.pixel = entity->posY.split.pixel + 4;
         }
         else
         {
-            child->posX.part16.integer = entity->posX.part16.integer - 8;
-            child->posY.part16.integer = entity->posY.part16.integer - 4;
+            child->posX.split.pixel = entity->posX.split.pixel - 8;
+            child->posY.split.pixel = entity->posY.split.pixel - 4;
         }
         child->spriteLayer = entity->spriteLayer - 1;
         child->scrollWithBg = 1;
@@ -563,11 +563,11 @@ void RedCrow_UpdateDeath(struct EwramData_EntityData *entity)
         entity->subState = RED_CROW_DEATH_FALL;
         entity->stage = 0;
         Enemy_DropRewards(entity);
-        HitEffect_Spawn((s16)entity->posX.part16.integer, entity->posY.part16.integer, 1);
+        HitEffect_Spawn((s16)entity->posX.split.pixel, entity->posY.split.pixel, 1);
     case RED_CROW_DEATH_FALL:
         entity->posY.whole += entity->velY.whole;
         if ((entity->timer % 16) == 0)
-            HitEffect_Spawn((s16)entity->posX.part16.integer, entity->posY.part16.integer + 4, 1);
+            HitEffect_Spawn((s16)entity->posX.split.pixel, entity->posY.split.pixel + 4, 1);
         Enemy_UpdateFragmentDeathWithSpread(entity, 6, 0x80000, 0x80000);
         Anim_Update(entity);
         break;
@@ -590,13 +590,13 @@ void RedCrow_SpawnDeathParts(struct EwramData_EntityData *entity)
             continue;
         if (i == 0)
         {
-            child->posX.part16.integer = entity->posX.part16.integer + 8;
-            child->posY.part16.integer = entity->posY.part16.integer + 4;
+            child->posX.split.pixel = entity->posX.split.pixel + 8;
+            child->posY.split.pixel = entity->posY.split.pixel + 4;
         }
         else
         {
-            child->posX.part16.integer = entity->posX.part16.integer - 8;
-            child->posY.part16.integer = entity->posY.part16.integer - 4;
+            child->posX.split.pixel = entity->posX.split.pixel - 8;
+            child->posY.split.pixel = entity->posY.split.pixel - 4;
         }
         child->spriteLayer = entity->spriteLayer - 1;
         child->scrollWithBg = 1;

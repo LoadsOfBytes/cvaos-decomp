@@ -560,7 +560,7 @@ void BeamSkeletonBeam_Update(struct EwramData_EntityData *entity)
             entity->animFrame = 23;
         entity->posX.whole += entity->velX.whole;
         entity->velX.whole += entity->accelX.whole;
-        if (ABS((s16)entity->posX.part16.integer - (s16)owner->posX.part16.integer) > 92)
+        if (ABS((s16)entity->posX.split.pixel - (s16)owner->posX.split.pixel) > 92)
         {
             ResetBeam(entity);
             entity->timer = 1;
@@ -671,7 +671,7 @@ void BeamSkeleton_SpawnDeathPieces(struct EwramData_EntityData *entity)
             part->posX.whole = entity->posX.whole;
             part->posY.whole = entity->posY.whole;
             x = sBeamSkeletonDeathPieceOffsets[part->ext.beamSkeletonPiece.index][0];
-            part->posY.part16.integer += sBeamSkeletonDeathPieceOffsets[part->ext.beamSkeletonPiece.index][1];
+            part->posY.split.pixel += sBeamSkeletonDeathPieceOffsets[part->ext.beamSkeletonPiece.index][1];
             part->animFrame = sBeamSkeletonDeathPieceOffsets[part->ext.beamSkeletonPiece.index][2];
             part->velX.whole = (u8)sBeamSkeletonDeathPieceOffsets[part->ext.beamSkeletonPiece.index][3] << 12;
             part->velY.whole = -(sBeamSkeletonDeathPieceOffsets[part->ext.beamSkeletonPiece.index][4] << 12) - 16;
@@ -683,7 +683,7 @@ void BeamSkeleton_SpawnDeathPieces(struct EwramData_EntityData *entity)
                 part->velX.whole = -ABS(part->velX.whole);
                 x = -ABS(x);
             }
-            part->posX.part16.integer += x;
+            part->posX.split.pixel += x;
         }
     }
 }
@@ -719,7 +719,7 @@ void BeamSkeletonDeathPiece_UpdateUnused(struct EwramData_EntityData *entity)
         entity->posX.whole = owner->posX.whole;
         entity->posY.whole = owner->posY.whole;
         x = sBeamSkeletonDeathPieceOffsets[entity->ext.beamSkeletonPiece.index][0];
-        y = &entity->posY.part16.integer;
+        y = &entity->posY.split.pixel;
         *y = sBeamSkeletonDeathPieceOffsets[entity->ext.beamSkeletonPiece.index][1] + *y + 16;
         entity->animFrame = sBeamSkeletonDeathPieceOffsets[entity->ext.beamSkeletonPiece.index][2];
         entity->velX.whole = (u8)sBeamSkeletonDeathPieceOffsets[entity->ext.beamSkeletonPiece.index][3] << 12;
@@ -731,7 +731,7 @@ void BeamSkeletonDeathPiece_UpdateUnused(struct EwramData_EntityData *entity)
             entity->velX.whole = -ABS(entity->velX.whole);
             x = -ABS(x);
         }
-        entity->posX.part16.integer += x;
+        entity->posX.split.pixel += x;
         entity->state++;
         break;
     }
@@ -740,7 +740,7 @@ void BeamSkeletonDeathPiece_UpdateUnused(struct EwramData_EntityData *entity)
         s32 done = 0;
         if (--entity->timer == 0)
             done = 1;
-        if (TooLow((s16)entity->posY.part16.integer))
+        if (TooLow((s16)entity->posY.split.pixel))
             done = 2;
         if (done)
         {
@@ -915,7 +915,7 @@ void Needles_SpawnDeathParts(struct EwramData_EntityData *entity)
         child->posX.whole = entity->posX.whole;
         child->posY.whole = entity->posY.whole;
         offsetX = needle[NEEDLE_OFFSET_X];
-        child->posY.part16.integer += needle[NEEDLE_OFFSET_Y];
+        child->posY.split.pixel += needle[NEEDLE_OFFSET_Y];
         child->animFrame = needle[NEEDLE_UNK_2];
         child->velX.whole = needle[NEEDLE_VEL_X] << 12;
         child->velY.whole = -(needle[NEEDLE_VEL_Y] << 12);
@@ -925,7 +925,7 @@ void Needles_SpawnDeathParts(struct EwramData_EntityData *entity)
             child->velX.whole = -child->velX.whole;
             offsetX = -offsetX;
         }
-        child->posX.part16.integer += offsetX;
+        child->posX.split.pixel += offsetX;
     }
 }
 
@@ -938,7 +938,7 @@ void NeedlesPart_Update(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *parent = &gEwramData->entityData[ENTITY_PARENT_INDEX(entity)];
 
     if (!Entity_IsInActiveArea(entity) || (u8)--entity->timer == 0xFF
-        || entity->posY.part16.integer > 0xAA)
+        || entity->posY.split.pixel > 0xAA)
     {
         parent->ext.needlesDeath.parts--;
         entity->deleteRequested = 1;

@@ -379,10 +379,10 @@ void EnemyCreakingSkullCreate(struct EwramData_EntityData *entity)
     if ((s8)--TIMER > 0) \
         break;
 #define DISTANCE() \
-    distance = (s16)Target_GetPixelX(entity) - (s16)entity->posX.part16.integer; \
+    distance = (s16)Target_GetPixelX(entity) - (s16)entity->posX.split.pixel; \
     if (distance < 0) \
         distance = -distance;
-#define TERRAIN() Tile_Classify(camera->xPos.part16.integer + entity->posX.part16.integer + offset, camera->yPos.part16.integer + entity->posY.part16.integer)
+#define TERRAIN() Tile_Classify(camera->xPos.split.pixel + entity->posX.split.pixel + offset, camera->yPos.split.pixel + entity->posY.split.pixel)
 /* The extra RNG call is present in the ROM even though its result is unused.
  * The debris offset and velocities are function-level variables (offset, vx, vy). */
 #define DEBRIS(REVERSE) \
@@ -1544,7 +1544,7 @@ void CreakingSkull_ApplyResolvedDamage(struct EwramData_EntityData *entity, s32 
         {
             Player_SetSelectedTarget(NULL);
             BossDefeatEffect_Spawn(entity->posX.whole, entity->posY.whole - 0x200000);
-            BossRecoveryPickup_SpawnWide((s16)entity->posX.part16.integer, 0x20, 0xB, 0x60, 0);
+            BossRecoveryPickup_SpawnWide((s16)entity->posX.split.pixel, 0x20, 0xB, 0x60, 0);
         }
     }
 }

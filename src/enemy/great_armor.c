@@ -442,8 +442,8 @@ void EnemyGreatArmorCreate(struct EwramData_EntityData *entity)
 #define LAND() \
     entity->velY.whole = Q16(1); \
     entity->accelY.whole = 0x2800;
-#define PROBE(D) Tile_Classify(camera->xPos.part16.integer + entity->posX.part16.integer + (D), camera->yPos.part16.integer + entity->posY.part16.integer)
-#define NEAR(N) (Abs((s16)Target_GetPixelX(entity) - (s16)entity->posX.part16.integer) <= (N))
+#define PROBE(D) Tile_Classify(camera->xPos.split.pixel + entity->posX.split.pixel + (D), camera->yPos.split.pixel + entity->posY.split.pixel)
+#define NEAR(N) (Abs((s16)Target_GetPixelX(entity) - (s16)entity->posX.split.pixel) <= (N))
 #define SHAKE() \
     if (TIMER >= t1[VARIANT] - 10 && !(TIMER & 3)) \
         ScreenShake_RequestOffset(0, 0, 1);
@@ -920,13 +920,13 @@ void GreatArmor_UpdateWalk(struct EwramData_EntityData *entity)
     else \
         dx = -0x440000; \
     { \
-        s32 x = (s16)camera->xPos.part16.integer + entity->posX.part16.integer; \
+        s32 x = (s16)camera->xPos.split.pixel + entity->posX.split.pixel; \
         s32 probeX; \
         if (dx < 0) \
             probeX = x - ((-dx) >> 16); \
         else \
             probeX = x + (dx >> 16); \
-        if (Tile_Classify(probeX, camera->yPos.part16.integer + entity->posY.part16.integer) != 1) \
+        if (Tile_Classify(probeX, camera->yPos.split.pixel + entity->posY.split.pixel) != 1) \
             HIT = 1; \
         else \
             HIT = 0; \
@@ -1720,7 +1720,7 @@ void GreatArmor_OnHit(struct EwramData_EntityData *entity, struct EwramData_Enti
         if (entity->spawnParam0 != 0)
         {
             BossDefeatEffect_Spawn(entity->posX.whole, entity->posY.whole - 0x200000);
-            BossRecoveryPickup_SpawnWide((s16)entity->posX.part16.integer, 0x20, entity->spawnParam0, 0x60, 0);
+            BossRecoveryPickup_SpawnWide((s16)entity->posX.split.pixel, 0x20, entity->spawnParam0, 0x60, 0);
             Player_SetSelectedTarget(NULL);
         }
     }
@@ -1781,7 +1781,7 @@ void GreatArmorPart_Update(struct EwramData_EntityData *entity)
                 entity->subState = GREAT_ARMOR_PART_DEATH_START;
                 entity->ext.greatArmorPart.angle = entity->velX.whole;
                 entity->ext.greatArmorPart.spin = (RandomNumberGenerator() & 0xFF) - 0x80;
-                entity->ext.greatArmorPart.floorY = parent->posY.part16.integer + (s16)camera->yPos.part16.integer + offsets[entity->ext.jointPart.index];
+                entity->ext.greatArmorPart.floorY = parent->posY.split.pixel + (s16)camera->yPos.split.pixel + offsets[entity->ext.jointPart.index];
                 entity->accelY.whole = 0x1800;
                 entity->accelX.whole = 0;
                 entity->velX.whole = (RandomNumberGenerator() & 0x3FFF) - 0x2000;
@@ -1833,9 +1833,9 @@ void GreatArmorPart_Update(struct EwramData_EntityData *entity)
             }
             if (HAS_SPRITE(entity))
                 ObjAffine_Set(entity->velX.whole, 0x10000, 0x10000, entity->flipX, entity->flipY, entity->affineIndex);
-            if (entity->posY.part16.integer < -24)
+            if (entity->posY.split.pixel < -24)
                 entity->hidden = 1;
-            else if (entity->posY.part16.integer > 192)
+            else if (entity->posY.split.pixel > 192)
                 entity->hidden = 1;
             else
                 entity->hidden = 0;
@@ -1860,7 +1860,7 @@ void GreatArmorPart_Update(struct EwramData_EntityData *entity)
             EntityAccelerateAndMove(entity, 0x60000);
             entity->ext.greatArmorPart.angle += entity->ext.greatArmorPart.spin;
             if (entity->subState == GREAT_ARMOR_PART_DEATH_FALL
-                && entity->posY.part16.integer + (s16)camera->yPos.part16.integer >= entity->ext.greatArmorPart.floorY)
+                && entity->posY.split.pixel + (s16)camera->yPos.split.pixel >= entity->ext.greatArmorPart.floorY)
             {
                 entity->velX.whole = 0;
                 entity->accelX.whole = 0;
@@ -1887,9 +1887,9 @@ void GreatArmorPart_Update(struct EwramData_EntityData *entity)
         }
         else if (!entity->hidden)
         {
-            if (entity->posY.part16.integer < -24)
+            if (entity->posY.split.pixel < -24)
                 entity->hidden = 1;
-            else if (entity->posY.part16.integer > 240)
+            else if (entity->posY.split.pixel > 240)
                 entity->hidden = 1;
         }
     }
@@ -1943,8 +1943,8 @@ void GreatArmorShockwave_Update(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
     s32 vx, vy;
-    s32 oldX = (s16)entity->posX.part16.integer;
-    if (!(Entity_MoveWithCollisionDefault(entity, 0x40000, -0x200000) & 4) || oldX == (s16)entity->posX.part16.integer || EntityIsOutsideScreen(entity, 6))
+    s32 oldX = (s16)entity->posX.split.pixel;
+    if (!(Entity_MoveWithCollisionDefault(entity, 0x40000, -0x200000) & 4) || oldX == (s16)entity->posX.split.pixel || EntityIsOutsideScreen(entity, 6))
     {
         EntityDelete(entity);
         return;

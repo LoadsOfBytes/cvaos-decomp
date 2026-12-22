@@ -170,8 +170,8 @@ void EnemyGorgonCreate(struct EwramData_EntityData *entity)
 /* Ground activation, timed gait, turning and backward retreat. */
 static inline s32 TileAhead(struct EwramData_EntityData *entity, struct BgLayerState *background, s32 offset)
 {
-    return Tile_Classify((s16)(background->xPos.part16.integer + entity->posX.part16.integer + offset),
-        (s16)(background->yPos.part16.integer + entity->posY.part16.integer));
+    return Tile_Classify((s16)(background->xPos.split.pixel + entity->posX.split.pixel + offset),
+        (s16)(background->yPos.split.pixel + entity->posY.split.pixel));
 }
 /* Steps of Gorgon_UpdateWalk. */
 enum {
@@ -201,8 +201,8 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
         entity->accelY.whole = Q16(0.125);
         if (!(Entity_MoveWithCollision(entity, 0x40000, -0x200000, 0x80000, 24) & 4))
             break;
-        if (Target_IsInRect((s16)(entity->posX.part16.integer - 90),
-                (s16)(entity->posY.part16.integer - 60), 180, 120)
+        if (Target_IsInRect((s16)(entity->posX.split.pixel - 90),
+                (s16)(entity->posY.split.pixel - 60), 180, 120)
             || Enemy_IsDamaged(entity))
         {
             entity->subState++;
@@ -244,8 +244,8 @@ void Gorgon_UpdateWalk(struct EwramData_EntityData *entity)
             offset = 80;
             if (facing)
                 offset = 0;
-            if (Target_IsInRect((s16)(entity->posX.part16.integer - offset),
-                    (s16)(entity->posY.part16.integer - 24), 80, 24)
+            if (Target_IsInRect((s16)(entity->posX.split.pixel - offset),
+                    (s16)(entity->posY.split.pixel - 24), 80, 24)
                 && (u16)GORGON_FRAME_CLOCK(entity) == 0x805)
             {
                 entity->state = GORGON_STATE_ATTACK;

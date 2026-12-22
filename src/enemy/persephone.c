@@ -158,7 +158,7 @@ void Persephone_UpdateWalk(struct EwramData_EntityData *entity)
     switch (entity->subState)
     {
     case PERSEPHONE_WALK_WAIT_FOR_TARGET:
-        if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x78), (s16)(entity->posY.part16.integer - 0x30), 0xF0, 0x60) || Enemy_IsDamaged(entity))
+        if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x78), (s16)(entity->posY.split.pixel - 0x30), 0xF0, 0x60) || Enemy_IsDamaged(entity))
         {
             entity->subState++;
             entity->flipX = Entity_IsTargetRight(entity);
@@ -202,7 +202,7 @@ void Persephone_UpdateWalk(struct EwramData_EntityData *entity)
         }
         if (Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8) & 4)
         {
-            if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x28), (s16)(entity->posY.part16.integer - 0x30), 0x50, 0x60))
+            if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x28), (s16)(entity->posY.split.pixel - 0x30), 0x50, 0x60))
             {
                 entity->subState++;
                 Anim_StartIndexed(entity, 3, 0, 0);
@@ -228,7 +228,7 @@ void Persephone_UpdateWalk(struct EwramData_EntityData *entity)
         else
             entity->velX.whole = -Q16(0.5);
         Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
-        if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x28), (s16)(entity->posY.part16.integer - 0x30), 0x50, 0x60))
+        if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x28), (s16)(entity->posY.split.pixel - 0x30), 0x50, 0x60))
         {
             if (!(RandomNumberGenerator() & 1))
             {
@@ -264,7 +264,7 @@ void Persephone_UpdateWalk(struct EwramData_EntityData *entity)
         else
             entity->velX.whole = Q16(0.5);
         Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
-        if (!Target_IsInRect((s16)(entity->posX.part16.integer - 0x3C), (s16)(entity->posY.part16.integer - 0x30), 0x78, 0x60))
+        if (!Target_IsInRect((s16)(entity->posX.split.pixel - 0x3C), (s16)(entity->posY.split.pixel - 0x30), 0x78, 0x60))
         {
             entity->subState = PERSEPHONE_WALK_APPROACH;
             entity->timer = 0;
@@ -280,7 +280,7 @@ void Persephone_UpdateWalk(struct EwramData_EntityData *entity)
             entity->accelY.whole = 0x2800;
             break;
         }
-        if (Target_IsInRect((s16)(entity->posX.part16.integer - 0x28), (s16)(entity->posY.part16.integer - 0x30), 0x50, 0x60) && !(RandomNumberGenerator() & 1))
+        if (Target_IsInRect((s16)(entity->posX.split.pixel - 0x28), (s16)(entity->posY.split.pixel - 0x30), 0x50, 0x60) && !(RandomNumberGenerator() & 1))
         {
             entity->state = PERSEPHONE_STATE_ATTACK;
             entity->subState = 0;
@@ -375,7 +375,7 @@ void Persephone_UpdateAttack(struct EwramData_EntityData *entity)
         else
             entity->velX.whole = Q16(0.5);
         Entity_MoveWithCollision(entity, 0x10000, -0x200000, 0x80000, 8);
-        if (!Target_IsInRect((s16)(entity->posX.part16.integer - 0x3C), (s16)(entity->posY.part16.integer - 0x30), 0x78, 0x60))
+        if (!Target_IsInRect((s16)(entity->posX.split.pixel - 0x3C), (s16)(entity->posY.split.pixel - 0x30), 0x78, 0x60))
         {
             entity->state = PERSEPHONE_STATE_WALK;
             entity->subState = PERSEPHONE_WALK_APPROACH;

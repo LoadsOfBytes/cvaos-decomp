@@ -182,8 +182,8 @@ void EnemyMermanCreate(struct EwramData_EntityData *entity)
         entity->hidden = 1;
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->hit.flags |= HIT_NO_ATTACK;
-        entity->ext.merman.homeX = entity->posX.part16.integer + background->xPos.part16.integer;
-        entity->ext.merman.homeY = entity->posY.part16.integer + background->yPos.part16.integer;
+        entity->ext.merman.homeX = entity->posX.split.pixel + background->xPos.split.pixel;
+        entity->ext.merman.homeY = entity->posY.split.pixel + background->yPos.split.pixel;
     }
     else
     {
@@ -216,7 +216,7 @@ void EnemyMermanCreate(struct EwramData_EntityData *entity)
 
 /* Merman movement and transitions between swimming, jumping and landing. */
 /* Room y of an entity, passed at full width (the callee narrows it to s16). */
-#define ROOM_Y(e, c) ((e)->posY.part16.integer + (s16)(c)->yPos.part16.integer)
+#define ROOM_Y(e, c) ((e)->posY.split.pixel + (s16)(c)->yPos.split.pixel)
 
 /* Right bound of the spawnParam0 == 1 swim pool. Returning s16 keeps the
  * constant in an HImode pseudo so gcse cprop does not fold 408 into the clamp
@@ -308,7 +308,7 @@ void Merman_UpdateMove(struct EwramData_EntityData *entity)
             }
             else
             {
-                s32 distance = (s16)Target_GetPixelX(entity) - (s16)entity->posX.part16.integer;
+                s32 distance = (s16)Target_GetPixelX(entity) - (s16)entity->posX.split.pixel;
                 if (distance < 0)
                     distance = -distance;
                 if (distance <= 32)
@@ -346,11 +346,11 @@ void Merman_UpdateMove(struct EwramData_EntityData *entity)
             EntityMove(entity);
             if ((s16)entity->spawnParam0 == 1)
             {
-                s32 roomX = (s16)(entity->posX.part16.integer + camera->xPos.part16.integer);
+                s32 roomX = (s16)(entity->posX.split.pixel + camera->xPos.split.pixel);
                 if (roomX < 136)
-                    entity->posX.part16.integer = (u16)(entity->posX.part16.integer + 136) - roomX;
+                    entity->posX.split.pixel = (u16)(entity->posX.split.pixel + 136) - roomX;
                 else if (roomX > Merman_GetPoolRightX())
-                    entity->posX.part16.integer = (u16)(entity->posX.part16.integer + Merman_GetPoolRightX()) - roomX;
+                    entity->posX.split.pixel = (u16)(entity->posX.split.pixel + Merman_GetPoolRightX()) - roomX;
             }
             break;
         case MERMAN_MOVE_LEAP:
@@ -360,14 +360,14 @@ void Merman_UpdateMove(struct EwramData_EntityData *entity)
             {
                 s32 offset;
                 entity->ext.merman.leapSplashed = 1;
-                offset = Collision_FindWaterSurfaceOffset((s16)entity->posX.part16.integer, entity->posY.part16.integer - 32);
+                offset = Collision_FindWaterSurfaceOffset((s16)entity->posX.split.pixel, entity->posY.split.pixel - 32);
                 Effect_SpawnStationaryAnimation(entity->posX.whole, entity->posY.whole - 0x200000 + (offset << 16), entity->spriteLayer - 1);
             }
             if (entity->velY.whole > 0 && entity->ext.merman.landSplashed == 0 && (flags & 0x40))
             {
                 s32 offset;
                 entity->ext.merman.landSplashed = 1;
-                offset = Collision_FindWaterSurfaceOffset((s16)entity->posX.part16.integer, entity->posY.part16.integer - 7);
+                offset = Collision_FindWaterSurfaceOffset((s16)entity->posX.split.pixel, entity->posY.split.pixel - 7);
                 Effect_SpawnStationaryAnimation(entity->posX.whole, entity->posY.whole - 0x70000 + (offset << 16), entity->spriteLayer - 1);
                 entity->subState = MERMAN_MOVE_FALL_BACK;
             }
@@ -398,7 +398,7 @@ void Merman_UpdateMove(struct EwramData_EntityData *entity)
             {
                 s32 offset;
                 entity->ext.merman.landSplashed = 1;
-                offset = Collision_FindWaterSurfaceOffset((s16)entity->posX.part16.integer, entity->posY.part16.integer - 7);
+                offset = Collision_FindWaterSurfaceOffset((s16)entity->posX.split.pixel, entity->posY.split.pixel - 7);
                 Effect_SpawnStationaryAnimation(entity->posX.whole, entity->posY.whole - 0x70000 + (offset << 16), entity->spriteLayer - 1);
                 entity->subState = MERMAN_MOVE_FALL_BACK;
             }
@@ -441,7 +441,7 @@ void Merman_UpdateMove(struct EwramData_EntityData *entity)
             {
                 s32 offset;
                 entity->ext.merman.landSplashed = 1;
-                offset = Collision_FindWaterSurfaceOffset((s16)entity->posX.part16.integer, entity->posY.part16.integer - 7);
+                offset = Collision_FindWaterSurfaceOffset((s16)entity->posX.split.pixel, entity->posY.split.pixel - 7);
                 Effect_SpawnStationaryAnimation(entity->posX.whole, entity->posY.whole - 0x70000 + (offset << 16), entity->spriteLayer - 1);
             }
             break;
@@ -453,7 +453,7 @@ void Merman_UpdateMove(struct EwramData_EntityData *entity)
             {
                 s32 offset;
                 entity->ext.merman.landSplashed = 1;
-                offset = Collision_FindWaterSurfaceOffset((s16)entity->posX.part16.integer, entity->posY.part16.integer - 7);
+                offset = Collision_FindWaterSurfaceOffset((s16)entity->posX.split.pixel, entity->posY.split.pixel - 7);
                 Effect_SpawnStationaryAnimation(entity->posX.whole, entity->posY.whole - 0x70000 + (offset << 16), entity->spriteLayer - 1);
             }
             if (entity->timer++ > 59)
@@ -603,15 +603,15 @@ void Merman_SpawnShot(struct EwramData_EntityData *parent)
         projectile->flipX = parent->flipX;
         if (parent->flipX)
         {
-            projectile->posX.part16.integer = parent->posX.part16.integer + 5;
+            projectile->posX.split.pixel = parent->posX.split.pixel + 5;
             projectile->velX.whole = Q16(2);
         }
         else
         {
-            projectile->posX.part16.integer = parent->posX.part16.integer - 5;
+            projectile->posX.split.pixel = parent->posX.split.pixel - 5;
             projectile->velX.whole = -Q16(2);
         }
-        projectile->posY.part16.integer = parent->posY.part16.integer - 24;
+        projectile->posY.split.pixel = parent->posY.split.pixel - 24;
         projectile->spawnIndex = parent->spawnIndex;
         projectile->basePalette = parent->basePalette;
         projectile->attack = parent->attack;

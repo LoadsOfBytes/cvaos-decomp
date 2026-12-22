@@ -50,7 +50,7 @@ u32 HitBox_Overlap(struct EwramData_EntityData *e1, struct SpriteBox *hb1, struc
     {
         s32 edge;
 
-        l1 = (s16)e1->posX.part16.integer + hb1->x;
+        l1 = (s16)e1->posX.split.pixel + hb1->x;
         edge = l1 - 1;
         r1 = edge + hb1->width;
     }
@@ -58,7 +58,7 @@ u32 HitBox_Overlap(struct EwramData_EntityData *e1, struct SpriteBox *hb1, struc
     {
         s32 edge;
 
-        r1 = (s16)e1->posX.part16.integer - hb1->x;
+        r1 = (s16)e1->posX.split.pixel - hb1->x;
         edge = r1 + 1;
         l1 = edge - hb1->width;
     }
@@ -66,7 +66,7 @@ u32 HitBox_Overlap(struct EwramData_EntityData *e1, struct SpriteBox *hb1, struc
     {
         s32 edge;
 
-        l2 = (s16)e2->posX.part16.integer + hb2->x;
+        l2 = (s16)e2->posX.split.pixel + hb2->x;
         edge = l2 - 1;
         r2 = edge + hb2->width;
     }
@@ -74,7 +74,7 @@ u32 HitBox_Overlap(struct EwramData_EntityData *e1, struct SpriteBox *hb1, struc
     {
         s32 edge;
 
-        r2 = (s16)e2->posX.part16.integer - hb2->x;
+        r2 = (s16)e2->posX.split.pixel - hb2->x;
         edge = r2 + 1;
         l2 = edge - hb2->width;
     }
@@ -87,7 +87,7 @@ u32 HitBox_Overlap(struct EwramData_EntityData *e1, struct SpriteBox *hb1, struc
     {
         s32 edge;
 
-        l1 = (s16)e1->posY.part16.integer + hb1->y;
+        l1 = (s16)e1->posY.split.pixel + hb1->y;
         edge = l1 - 1;
         r1 = edge + hb1->height;
     }
@@ -95,7 +95,7 @@ u32 HitBox_Overlap(struct EwramData_EntityData *e1, struct SpriteBox *hb1, struc
     {
         s32 edge;
 
-        r1 = (s16)e1->posY.part16.integer - hb1->y;
+        r1 = (s16)e1->posY.split.pixel - hb1->y;
         edge = r1 + 1;
         l1 = edge - hb1->height;
     }
@@ -103,7 +103,7 @@ u32 HitBox_Overlap(struct EwramData_EntityData *e1, struct SpriteBox *hb1, struc
     {
         s32 edge;
 
-        l2 = (s16)e2->posY.part16.integer + hb2->y;
+        l2 = (s16)e2->posY.split.pixel + hb2->y;
         edge = l2 - 1;
         r2 = edge + hb2->height;
     }
@@ -111,7 +111,7 @@ u32 HitBox_Overlap(struct EwramData_EntityData *e1, struct SpriteBox *hb1, struc
     {
         s32 edge;
 
-        r2 = (s16)e2->posY.part16.integer - hb2->y;
+        r2 = (s16)e2->posY.split.pixel - hb2->y;
         edge = r2 + 1;
         l2 = edge - hb2->height;
     }
@@ -131,26 +131,26 @@ void HitBox_SetHitRect2(struct EwramData_EntityData *entity, struct SpriteBox *b
 
     if (!entity->flipX)
     {
-        gEwramData->hitRectLeft = box->x + entity->posX.part16.integer;
+        gEwramData->hitRectLeft = box->x + entity->posX.split.pixel;
         size = box->width;
         gEwramData->hitRectRight = gEwramData->hitRectLeft - 1 + size;
     }
     else
     {
-        gEwramData->hitRectRight = entity->posX.part16.integer - box->x;
+        gEwramData->hitRectRight = entity->posX.split.pixel - box->x;
         size = box->width;
         gEwramData->hitRectLeft = gEwramData->hitRectRight + 1 - size;
     }
 
     if (!entity->flipY)
     {
-        gEwramData->hitRectTop = box->y + entity->posY.part16.integer;
+        gEwramData->hitRectTop = box->y + entity->posY.split.pixel;
         size = box->height;
         gEwramData->hitRectBottom = gEwramData->hitRectTop - 1 + size;
     }
     else
     {
-        gEwramData->hitRectBottom = entity->posY.part16.integer - box->y;
+        gEwramData->hitRectBottom = entity->posY.split.pixel - box->y;
         size = box->height;
         gEwramData->hitRectTop = gEwramData->hitRectBottom + 1 - size;
     }
@@ -182,7 +182,7 @@ u32 HitBox_OverlapsHitRect(struct EwramData_EntityData *entity, struct SpriteBox
 
     if (!entity->flipX)
     {
-        size = (s16)entity->posX.part16.integer;
+        size = (s16)entity->posX.split.pixel;
         top = box->x;
         left = size + top;
         right = left - 1;
@@ -191,7 +191,7 @@ u32 HitBox_OverlapsHitRect(struct EwramData_EntityData *entity, struct SpriteBox
     }
     else
     {
-        right = (s16)entity->posX.part16.integer - box->x;
+        right = (s16)entity->posX.split.pixel - box->x;
         left = right + 1;
         size = box->width;
         left -= size;
@@ -203,14 +203,14 @@ u32 HitBox_OverlapsHitRect(struct EwramData_EntityData *entity, struct SpriteBox
 
     if (!entity->flipY)
     {
-        top = (s16)entity->posY.part16.integer + box->y;
+        top = (s16)entity->posY.split.pixel + box->y;
         bottom = top - 1;
         size = box->height;
         bottom += size;
     }
     else
     {
-        bottom = (s16)entity->posY.part16.integer - box->y;
+        bottom = (s16)entity->posY.split.pixel - box->y;
         top = bottom + 1;
         size = box->height;
         top -= size;
@@ -241,7 +241,7 @@ u32 HitBox_OverlapsRect(struct Rect16 *rect, struct EwramData_EntityData *entity
 
     if (!entity->flipX)
     {
-        size = (s16)entity->posX.part16.integer;
+        size = (s16)entity->posX.split.pixel;
         top = box->x;
         left = size + top;
         right = left - 1;
@@ -250,7 +250,7 @@ u32 HitBox_OverlapsRect(struct Rect16 *rect, struct EwramData_EntityData *entity
     }
     else
     {
-        right = (s16)entity->posX.part16.integer - box->x;
+        right = (s16)entity->posX.split.pixel - box->x;
         left = right + 1;
         size = box->width;
         left -= size;
@@ -262,14 +262,14 @@ u32 HitBox_OverlapsRect(struct Rect16 *rect, struct EwramData_EntityData *entity
 
     if (!entity->flipY)
     {
-        top = (s16)entity->posY.part16.integer + box->y;
+        top = (s16)entity->posY.split.pixel + box->y;
         bottom = top - 1;
         size = box->height;
         bottom += size;
     }
     else
     {
-        bottom = (s16)entity->posY.part16.integer - box->y;
+        bottom = (s16)entity->posY.split.pixel - box->y;
         top = bottom + 1;
         size = box->height;
         top -= size;
@@ -663,46 +663,46 @@ void HitBox_UpdatePlayerRects(void)
     b1 = &gEntityBoxes[p->hit.boxSlot].body.box;
     if (!p->flipX)
     {
-        RECT0->left = b0->x + p->posX.part16.integer;
+        RECT0->left = b0->x + p->posX.split.pixel;
         RECT0->right = RECT0->left + b0->width;
         r = RECT0;
     }
     else
     {
-        RECT0->right = p->posX.part16.integer - b0->x;
+        RECT0->right = p->posX.split.pixel - b0->x;
         RECT0->left = RECT0->right - b0->width;
         r = RECT0;
     }
     if (!p->flipY)
     {
-        r->top = b0->y + p->posY.part16.integer;
+        r->top = b0->y + p->posY.split.pixel;
         r->bottom = r->top + b0->height;
     }
     else
     {
-        r->bottom = p->posY.part16.integer - b0->y;
+        r->bottom = p->posY.split.pixel - b0->y;
         r->top = r->bottom - b0->height;
     }
     if (!p->flipX)
     {
-        RECT1->left = b1->x + p->posX.part16.integer;
+        RECT1->left = b1->x + p->posX.split.pixel;
         RECT1->right = RECT1->left + b1->width;
         q = RECT1;
     }
     else
     {
-        RECT1->right = p->posX.part16.integer - b1->x;
+        RECT1->right = p->posX.split.pixel - b1->x;
         RECT1->left = RECT1->right - b1->width;
         q = RECT1;
     }
     if (!p->flipY)
     {
-        q->top = b1->y + p->posY.part16.integer;
+        q->top = b1->y + p->posY.split.pixel;
         q->bottom = q->top + b1->height;
     }
     else
     {
-        q->bottom = p->posY.part16.integer - b1->y;
+        q->bottom = p->posY.split.pixel - b1->y;
         q->top = q->bottom - b1->height;
     }
 }

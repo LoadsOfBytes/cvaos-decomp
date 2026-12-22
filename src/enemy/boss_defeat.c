@@ -257,12 +257,12 @@ void HeadhunterDefeatEffect_Update(struct EwramData_EntityData *entity)
                     particle->scrollWithBg = 1;
                     random = RandomNumberGenerator() % 18;
                     x = (random << 4) + 112;
-                    x -= camera->xPos.part16.integer;
-                    particle->posX.part16.integer = x;
+                    x -= camera->xPos.split.pixel;
+                    particle->posX.split.pixel = x;
                     random = RandomNumberGenerator();
                     y = ((random & 7) << 3) + 128;
-                    y -= camera->yPos.part16.integer;
-                    particle->posY.part16.integer = y;
+                    y -= camera->yPos.split.pixel;
+                    particle->posY.split.pixel = y;
                     particle->velY.whole = Q16(0.25);
                     particle->accelY.whole -= Q16(0.125);
                 }
@@ -542,11 +542,11 @@ void BossRecoveryPickup_Update(struct EwramData_EntityData *entity)
         EntityAccelerateAndMoveY(entity, 0x80000);
         if (!entity->ext.bossPickup.landed)
         {
-            s32 x = (s16)entity->posX.part16.integer;
+            s32 x = (s16)entity->posX.split.pixel;
             struct BgLayerState *bg = &gEwramData->bgInfo[1];
             s32 y;
-            x += (s16)bg->xPos.part16.integer;
-            y = (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer;
+            x += (s16)bg->xPos.split.pixel;
+            y = (s16)entity->posY.split.pixel + (s16)bg->yPos.split.pixel;
             if (Collision_GetPushUp(x, y + 57) && (gIwramData.collisionProbeFlags & 2))
             {
                 entity->accelY.whole = 0;
@@ -650,8 +650,8 @@ void BossRecoveryPickup_Spawn(u16 x, u16 y, s32 event, s32 delay, s32 special)
         entity->animFrame = 0x7C;
         entity->spriteLayer = 10;
         entity->scrollWithBg = 1;
-        entity->posX.part16.integer = x;
-        entity->posY.part16.integer = y;
+        entity->posX.split.pixel = x;
+        entity->posY.split.pixel = y;
         entity->accelY.whole = 0x3000;
         entity->timer = delay;
         Hit_Enable(entity, 11, 0, 0);

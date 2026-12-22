@@ -143,8 +143,8 @@ void EnemyQuezlcoatlCreate(struct EwramData_EntityData *entity)
     if (!gEwramData->gameState.bestiaryPreview)
         Entity_SnapToGround(entity);
     entity->scrollWithBg = 1;
-    entity->ext.quezlcoatl.cameraX = camera->xPos.part16.integer;
-    entity->ext.quezlcoatl.cameraY = camera->yPos.part16.integer;
+    entity->ext.quezlcoatl.cameraX = camera->xPos.split.pixel;
+    entity->ext.quezlcoatl.cameraY = camera->yPos.split.pixel;
     index = 14;
     do
     {
@@ -242,13 +242,13 @@ void Quezlcoatl_UpdateFly(struct EwramData_EntityData *entity)
         history[0][1] = 0;
         break;
     case QUEZLCOATL_FLY_FLY:
-        x = (s16)entity->posX.part16.integer;
-        y = entity->posY.part16.integer;
+        x = (s16)entity->posX.split.pixel;
+        y = entity->posY.split.pixel;
         if ((u8)(entity->timer++ - 19) <= 14)
             EntityDampVelocityX(entity, 32);
         collision = Entity_MoveWithCollision(entity, 0x10000, -0x100000, 0x60000, 8);
-        x = (s16)entity->posX.part16.integer - x;
-        y = entity->posY.part16.integer - y;
+        x = (s16)entity->posX.split.pixel - x;
+        y = entity->posY.split.pixel - y;
         for (i = 119; i > 0; i--)
         {
             history[i][0] = history[i - 1][0];
@@ -289,7 +289,7 @@ void Quezlcoatl_UpdatePreview(struct EwramData_EntityData *entity)
     case QUEZLCOATL_PREVIEW_START:
         entity->subState = QUEZLCOATL_PREVIEW_LAUNCH;
     case QUEZLCOATL_PREVIEW_LAUNCH:
-        x = (s16)entity->posX.part16.integer;
+        x = (s16)entity->posX.split.pixel;
         if (x <= 24)
             entity->flipX = 1;
         else if (x > 119)
@@ -311,11 +311,11 @@ void Quezlcoatl_UpdatePreview(struct EwramData_EntityData *entity)
         history[0][1] = 0;
         break;
     case QUEZLCOATL_PREVIEW_FLY:
-        x = (s16)entity->posX.part16.integer;
-        y = entity->posY.part16.integer;
+        x = (s16)entity->posX.split.pixel;
+        y = entity->posY.split.pixel;
         EntityAccelerateAndMove(entity, 0x40000);
-        x = (s16)entity->posX.part16.integer - x;
-        y = entity->posY.part16.integer - y;
+        x = (s16)entity->posX.split.pixel - x;
+        y = entity->posY.split.pixel - y;
         for (i = 119; i > 0; i--)
         {
             history[i][0] = history[i - 1][0];
@@ -323,7 +323,7 @@ void Quezlcoatl_UpdatePreview(struct EwramData_EntityData *entity)
         }
         history[0][0] = x;
         history[0][1] = y;
-        if (entity->posY.part16.integer <= 70)
+        if (entity->posY.split.pixel <= 70)
         {
             if ((u32)(entity->velY.whole + 0xFFFF) <= 0x1FFFE)
                 entity->animFrame = 13;
@@ -380,12 +380,12 @@ void QuezlcoatlSegment_Update(struct EwramData_EntityData *entity)
             entity->timer++;
             if (!Enemy_IsStunnedNoFlash(owner))
             {
-                entity->velX.part16.integer = history[entity->ext.whiteDragonSegment.index * 8 + 8] + (entity->ext.quezlcoatl.cameraX - camera->xPos.part16.integer);
-                entity->velY.part16.integer = history[entity->ext.whiteDragonSegment.index * 8 + 9] + (entity->ext.quezlcoatl.cameraY - camera->yPos.part16.integer);
-                entity->posX.part16.integer += entity->velX.part16.integer;
-                entity->posY.part16.integer += entity->velY.part16.integer;
-                entity->ext.quezlcoatl.cameraX = camera->xPos.part16.integer;
-                entity->ext.quezlcoatl.cameraY = camera->yPos.part16.integer;
+                entity->velX.part16.integer = history[entity->ext.whiteDragonSegment.index * 8 + 8] + (entity->ext.quezlcoatl.cameraX - camera->xPos.split.pixel);
+                entity->velY.part16.integer = history[entity->ext.whiteDragonSegment.index * 8 + 9] + (entity->ext.quezlcoatl.cameraY - camera->yPos.split.pixel);
+                entity->posX.split.pixel += entity->velX.part16.integer;
+                entity->posY.split.pixel += entity->velY.part16.integer;
+                entity->ext.quezlcoatl.cameraX = camera->xPos.split.pixel;
+                entity->ext.quezlcoatl.cameraY = camera->yPos.split.pixel;
                 if (history[entity->ext.whiteDragonSegment.index * 8] > 0)
                     entity->flipX = 1;
                 else if (history[entity->ext.whiteDragonSegment.index * 8] < 0)
@@ -400,10 +400,10 @@ void QuezlcoatlSegment_Update(struct EwramData_EntityData *entity)
             }
             else
             {
-                entity->posX.part16.integer += entity->ext.quezlcoatl.cameraX - camera->xPos.part16.integer;
-                entity->posY.part16.integer += entity->ext.quezlcoatl.cameraY - camera->yPos.part16.integer;
-                entity->ext.quezlcoatl.cameraX = camera->xPos.part16.integer;
-                entity->ext.quezlcoatl.cameraY = camera->yPos.part16.integer;
+                entity->posX.split.pixel += entity->ext.quezlcoatl.cameraX - camera->xPos.split.pixel;
+                entity->posY.split.pixel += entity->ext.quezlcoatl.cameraY - camera->yPos.split.pixel;
+                entity->ext.quezlcoatl.cameraX = camera->xPos.split.pixel;
+                entity->ext.quezlcoatl.cameraY = camera->yPos.split.pixel;
             }
             if (!(entity->timer & 7) && !gEwramData->gameState.bestiaryPreview)
                 Hit_CheckWithPlayer(&result, entity);

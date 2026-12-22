@@ -339,19 +339,19 @@ void SoulTrade_ReturnToSoulList(struct EwramData_EntityData *entity)
  */
 void SoulTrade_DrawOfferIcons(struct EwramData_EntityData *entity)
 {
-    entity->posX.part16.integer = 0xF;
+    entity->posX.split.pixel = 0xF;
 
     if (entity->ext.soulTrade.ownKind != 0)
     {
         entity->animFrame = entity->ext.soulTrade.ownKind + 0xC;
-        entity->posY.part16.integer = 0x38;
+        entity->posY.split.pixel = 0x38;
         Sprite_Draw(entity);
     }
 
     if (entity->ext.soulTrade.partnerKind != 0)
     {
         entity->animFrame = entity->ext.soulTrade.partnerKind + 0xC;
-        entity->posY.part16.integer = 0x60;
+        entity->posY.split.pixel = 0x60;
         Sprite_Draw(entity);
     }
 }
@@ -517,8 +517,8 @@ s32 SoulTrade_HandleKindMenuInput(struct EwramData_EntityData *entity)
     ewram = gEwramData;
     cursorX = 0x7C;
     cursorY = (kind * 8) + 0x24;
-    ewram->entityData[3].posX.part16.integer = cursorX;
-    ewram->entityData[3].posY.part16.integer = cursorY;
+    ewram->entityData[3].posX.split.pixel = cursorX;
+    ewram->entityData[3].posY.split.pixel = cursorY;
 
     for (i = 0; i < 3; i++)
     {
@@ -707,8 +707,8 @@ s32 SoulTrade_HandleSoulListInput(struct EwramData_EntityData *entity)
     ewram = gEwramData;
     cursorX = 0x7C;
     cursorY = (row * 8) + 0x24;
-    ewram->entityData[3].posX.part16.integer = cursorX;
-    ewram->entityData[3].posY.part16.integer = cursorY;
+    ewram->entityData[3].posX.split.pixel = cursorX;
+    ewram->entityData[3].posY.split.pixel = cursorY;
 
     if (gEwramData->inputData.repeatedInput & KEY_A)
     {

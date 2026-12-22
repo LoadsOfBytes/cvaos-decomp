@@ -65,10 +65,10 @@ void DebrisPiece_Update(struct EwramData_EntityData *entity)
         break;
     case BREAKABLES_DEBRIS_STATE_BOUNCE:
     {
-        s32 x = (s16)entity->posX.part16.integer;
+        s32 x = (s16)entity->posX.split.pixel;
         struct BgLayerState *camera = &gEwramData->bgInfo[1];
-        if ((u16)Collision_GetGroundOffsetWide(x + (s16)camera->xPos.part16.integer,
-                (s16)entity->posY.part16.integer + (s16)camera->yPos.part16.integer + 4))
+        if ((u16)Collision_GetGroundOffsetWide(x + (s16)camera->xPos.split.pixel,
+                (s16)entity->posY.split.pixel + (s16)camera->yPos.split.pixel + 4))
         {
             entity->animFrame = (RandomNumberGenerator() & 1) + 0x40;
             entity->velY.whole = -(entity->velY.whole >> 1);
@@ -146,8 +146,8 @@ void Debris_SpawnBurst(struct EwramData_EntityData *owner, s32 dy)
                 break;
             Sprite_Attach(piece, (void *)sCommonObjectSpriteSheet, graphics, palette);
             piece->animFrame = Mod(RandomNumberGenerator() >> 4, 3) + 0x40;
-            piece->posX.part16.integer = owner->posX.part16.integer;
-            piece->posY.part16.integer = owner->posY.part16.integer + dy + y;
+            piece->posX.split.pixel = owner->posX.split.pixel;
+            piece->posY.split.pixel = owner->posY.split.pixel + dy + y;
             piece->flipX = (RandomNumberGenerator() >> 7) & 1;
             piece->flipY = (RandomNumberGenerator() >> 7) & 1;
             piece->spriteLayer = 0x15;
@@ -190,13 +190,13 @@ void BreakableBlock_SpawnDust(struct EwramData_EntityData *entity)
                 {
                 case 1:
                 case 2:
-                    piece->posX.part16.integer = entity->posX.part16.integer + RandomSigned(0x20);
-                    piece->posY.part16.integer = entity->posY.part16.integer + RandomSigned(0x40);
+                    piece->posX.split.pixel = entity->posX.split.pixel + RandomSigned(0x20);
+                    piece->posY.split.pixel = entity->posY.split.pixel + RandomSigned(0x40);
                     break;
                 case 3:
                 case 4:
-                    piece->posX.part16.integer = entity->posX.part16.integer + RandomSigned(0x40);
-                    piece->posY.part16.integer = entity->posY.part16.integer + RandomSigned(0x20);
+                    piece->posX.split.pixel = entity->posX.split.pixel + RandomSigned(0x40);
+                    piece->posY.split.pixel = entity->posY.split.pixel + RandomSigned(0x20);
                     break;
                 }
 
@@ -243,22 +243,22 @@ void BreakableBlock_SetCollision(struct EwramData_EntityData *entity)
     case 1:
         for (i = -def->collisionHeight / 2; i < def->collisionHeight / 2; i += 0x10)
         {
-            s32 x = (s16)entity->posX.part16.integer;
+            s32 x = (s16)entity->posX.split.pixel;
             struct BgLayerState *bg = &gEwramData->bgInfo[1];
 
-            Collision_SetBlock(x + (s16)bg->xPos.part16.integer + offsetX,
-                (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer + offsetY - i);
+            Collision_SetBlock(x + (s16)bg->xPos.split.pixel + offsetX,
+                (s16)entity->posY.split.pixel + (s16)bg->yPos.split.pixel + offsetY - i);
         }
         break;
     case 3:
     case 4:
         for (i = -def->collisionWidth / 2; i < def->collisionWidth / 2; i += 0x10)
         {
-            s32 x = (s16)entity->posX.part16.integer;
+            s32 x = (s16)entity->posX.split.pixel;
             struct BgLayerState *bg = &gEwramData->bgInfo[1];
 
-            Collision_SetBlock(x + (s16)bg->xPos.part16.integer + offsetX - i,
-                (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer + offsetY);
+            Collision_SetBlock(x + (s16)bg->xPos.split.pixel + offsetX - i,
+                (s16)entity->posY.split.pixel + (s16)bg->yPos.split.pixel + offsetY);
         }
         break;
     case 0:
@@ -266,11 +266,11 @@ void BreakableBlock_SetCollision(struct EwramData_EntityData *entity)
         {
             for (j = -def->collisionHeight / 2; j < def->collisionHeight / 2; j += 0x10)
             {
-                s32 x = (s16)entity->posX.part16.integer;
+                s32 x = (s16)entity->posX.split.pixel;
                 struct BgLayerState *bg = &gEwramData->bgInfo[1];
 
-                Collision_SetBlock(x + (s16)bg->xPos.part16.integer + offsetX + i,
-                    (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer + offsetY + j);
+                Collision_SetBlock(x + (s16)bg->xPos.split.pixel + offsetX + i,
+                    (s16)entity->posY.split.pixel + (s16)bg->yPos.split.pixel + offsetY + j);
             }
         }
         break;
@@ -298,22 +298,22 @@ void BreakableBlock_ClearCollision(struct EwramData_EntityData *entity)
     case 1:
         for (i = -def->collisionHeight / 2; i < def->collisionHeight / 2; i += 0x10)
         {
-            s32 x = (s16)entity->posX.part16.integer;
+            s32 x = (s16)entity->posX.split.pixel;
             struct BgLayerState *bg = &gEwramData->bgInfo[1];
 
-            Collision_ClearBlock(x + (s16)bg->xPos.part16.integer + offsetX,
-                (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer + offsetY - i);
+            Collision_ClearBlock(x + (s16)bg->xPos.split.pixel + offsetX,
+                (s16)entity->posY.split.pixel + (s16)bg->yPos.split.pixel + offsetY - i);
         }
         break;
     case 3:
     case 4:
         for (i = -def->collisionWidth / 2; i < def->collisionWidth / 2; i += 0x10)
         {
-            s32 x = (s16)entity->posX.part16.integer;
+            s32 x = (s16)entity->posX.split.pixel;
             struct BgLayerState *bg = &gEwramData->bgInfo[1];
 
-            Collision_ClearBlock(x + (s16)bg->xPos.part16.integer + offsetX - i,
-                (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer + offsetY);
+            Collision_ClearBlock(x + (s16)bg->xPos.split.pixel + offsetX - i,
+                (s16)entity->posY.split.pixel + (s16)bg->yPos.split.pixel + offsetY);
         }
         break;
     case 0:
@@ -321,11 +321,11 @@ void BreakableBlock_ClearCollision(struct EwramData_EntityData *entity)
         {
             for (j = -def->collisionHeight / 2; j < def->collisionHeight / 2; j += 0x10)
             {
-                s32 x = (s16)entity->posX.part16.integer;
+                s32 x = (s16)entity->posX.split.pixel;
                 struct BgLayerState *bg = &gEwramData->bgInfo[1];
 
-                Collision_ClearBlock(x + (s16)bg->xPos.part16.integer + offsetX + i,
-                    (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer + offsetY + j);
+                Collision_ClearBlock(x + (s16)bg->xPos.split.pixel + offsetX + i,
+                    (s16)entity->posY.split.pixel + (s16)bg->yPos.split.pixel + offsetY + j);
             }
         }
         break;
@@ -402,8 +402,8 @@ void BreakableBlockUpdate(struct EwramData_EntityData *entity)
     {
         child->ext.breakableBlock.kind = entity->ext.breakableBlock.kind;
         child->spriteLayer = entity->spriteLayer - 1;
-        child->posX.part16.integer = entity->posX.part16.integer;
-        child->posY.part16.integer = entity->posY.part16.integer;
+        child->posX.split.pixel = entity->posX.split.pixel;
+        child->posY.split.pixel = entity->posY.split.pixel;
         child->scrollWithBg = 1;
     }
     if ((s16)entity->hp != 0)
@@ -508,8 +508,8 @@ void CrumblingWallUpdate(struct EwramData_EntityData *entity)
                 if (piece == NULL)
                     break;
                 piece->scrollWithBg = 1;
-                piece->posX.part16.integer = entity->posX.part16.integer - (i << 3) + RandomSigned(4);
-                piece->posY.part16.integer = entity->posY.part16.integer - ((j << 3) + 0x20) + RandomSigned(4);
+                piece->posX.split.pixel = entity->posX.split.pixel - (i << 3) + RandomSigned(4);
+                piece->posY.split.pixel = entity->posY.split.pixel - ((j << 3) + 0x20) + RandomSigned(4);
                 piece->spawnParam0 = entity->spawnParam0;
             }
         }
@@ -738,7 +738,7 @@ void SwingingPlatformUpdate(struct EwramData_EntityData *entity)
     s32 v;
     s32 lim;
 
-    if ((s16)entity->posY.part16.integer > 0xA8)
+    if ((s16)entity->posY.split.pixel > 0xA8)
         entity->hidden = 1;
     else
         entity->hidden = 0;
@@ -815,10 +815,10 @@ void BreakablePropPiece_Update(struct EwramData_EntityData *entity)
 
     EntityDampVelocityX(entity, 0x3C);
     EntityAccelerateAndMove(entity, 0x80000);
-    x = (s16)entity->posX.part16.integer;
+    x = (s16)entity->posX.split.pixel;
     bg = &gEwramData->bgInfo[1];
-    if (Collision_GetGroundOffsetWide(x + (s16)bg->xPos.part16.integer,
-            (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer))
+    if (Collision_GetGroundOffsetWide(x + (s16)bg->xPos.split.pixel,
+            (s16)entity->posY.split.pixel + (s16)bg->yPos.split.pixel))
     {
         struct EwramData_EntityData *effect = Effect_SpawnShared(entity->posX.whole, entity->posY.whole - 0x40000, 4, 6);
 
@@ -874,11 +874,11 @@ void BreakableProp_SpawnPieces(struct EwramData_EntityData *owner)
         entity->spriteLayer = 0x14;
         entity->flipX = owner->flipX;
         Sprite_GetPartCenterOffset(owner, i, (s16 *)&pos);
-        entity->posX.part16.integer = owner->posX.part16.integer + pos.x;
-        entity->posY.part16.integer = owner->posY.part16.integer + pos.y;
+        entity->posX.split.pixel = owner->posX.split.pixel + pos.x;
+        entity->posY.split.pixel = owner->posY.split.pixel + pos.y;
         Sprite_GetPartOriginOffset(entity, 0, (s16 *)&pos);
-        entity->posX.part16.integer += pos.x / 4;
-        entity->posY.part16.integer -= pos.y / 4;
+        entity->posX.split.pixel += pos.x / 4;
+        entity->posY.split.pixel -= pos.y / 4;
         entity->velX.whole = owner->velX.whole * ((RandomNumberGenerator() & 0xFFFF) + 0x10000);
         entity->velY.whole = -0x20000 - RandomSigned(0x20000);
         entity->accelY.whole = Q16(0.125);
@@ -897,9 +897,9 @@ void BreakableProp_Draw(struct EwramData_EntityData *entity)
         return;
     info = &sBreakablePropVariants[entity->spawnParam0];
     Anim_Update(entity);
-    entity->posY.part16.integer++;
+    entity->posY.split.pixel++;
     Sprite_Draw(entity);
-    entity->posY.part16.integer--;
+    entity->posY.split.pixel--;
     if (info->overlayFrame != 0 && (gEwramData->frameCounter & 2))
     {
         u8 frame = entity->animFrame;

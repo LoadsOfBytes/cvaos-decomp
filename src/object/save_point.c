@@ -236,18 +236,18 @@ void SavePoint_DrawPromptMarkers(struct EwramData_EntityData *entity)
 
     if (prompt != NULL)
     {
-        entity->posX.part16.integer = 0x48;
-        entity->posY.part16.integer = 0x26;
+        entity->posX.split.pixel = 0x48;
+        entity->posY.split.pixel = 0x26;
         entity->animFrame = 0x15;
         Sprite_Draw(entity);
-        entity->posX.part16.integer = 0x39;
-        entity->posY.part16.integer = 0x3E;
+        entity->posX.split.pixel = 0x39;
+        entity->posY.split.pixel = 0x3E;
         if (prompt->ext.savePoint.yesSelected)
             entity->animFrame = 0x16;
         else
             entity->animFrame = 0x17;
         Sprite_Draw(entity);
-        entity->posX.part16.integer = 0x99;
+        entity->posX.split.pixel = 0x99;
         if (prompt->ext.savePoint.yesSelected)
             entity->animFrame = 0x19;
         else
@@ -359,8 +359,8 @@ void SavePointCreate(struct EwramData_EntityData *entity)
     entity->ext.savePoint.affine = ObjAffine_Alloc(1);
     entity->affineIndex = entity->ext.savePoint.affine;
     ObjAffine_Set(0, entity->ext.savePoint.scale, entity->ext.savePoint.scale, 0, 0, entity->ext.savePoint.affine);
-    entity->posX.part16.integer = 0x78;
-    entity->posY.part16.integer = 0x50;
+    entity->posX.split.pixel = 0x78;
+    entity->posY.split.pixel = 0x50;
     entity->spriteLayer = 0x11;
     Entity_SnapToGround(entity);
     SavePoint_SpawnAnimParts(entity);
@@ -676,11 +676,11 @@ s32 SavePoint_SpawnAnimParts(struct EwramData_EntityData *parent)
         entity->posY.whole = parent->posY.whole;
         if (parts[i].anim == 2 || parts[i].anim == 7)
         {
-            entity->posY.part16.integer -= 0x9F;
+            entity->posY.split.pixel -= 0x9F;
             if (parts[i].anim == 2)
-                entity->posX.part16.integer -= 0x30;
+                entity->posX.split.pixel -= 0x30;
             else
-                entity->posX.part16.integer += 0x30;
+                entity->posX.split.pixel += 0x30;
         }
         entity->scrollWithBg = 1;
         entity->drawFunc = Sprite_DrawEntity;
@@ -856,7 +856,7 @@ void SavePoint_UpdateOrbitLight(struct EwramData_EntityData *entity)
     case SAVE_POINT_LIGHT_STATE_ORBIT:
         s = Sin((entity->ext.savePointLight.index << 13) + entity->ext.savePointLight.phase);
         c = Sin((entity->ext.savePointLight.index << 13) + ANGLE_90 + entity->ext.savePointLight.phase);
-        r = entity->ext.savePointLight.radius.part16.integer;
+        r = entity->ext.savePointLight.radius.split.pixel;
         s *= r;
         c *= r;
         entity->posX.whole = c + 0x780000;
@@ -983,11 +983,11 @@ struct ExitRoom {
 
 static inline s32 RoomX(void)
 {
-    return (s16)gEwramData->bgInfo[1].xPos.part16.integer;
+    return (s16)gEwramData->bgInfo[1].xPos.split.pixel;
 }
 static inline s32 RoomY(void)
 {
-    return (s16)gEwramData->bgInfo[1].yPos.part16.integer;
+    return (s16)gEwramData->bgInfo[1].yPos.split.pixel;
 }
 
 static inline s32 ExitSum(void)
@@ -1033,7 +1033,7 @@ void SaveWarpRoomWallCreate(struct EwramData_EntityData *entity)
         entity->animFrame = 0xB;
         if (sum == 1)
         {
-            entity->posX.part16.integer -= 0xD0;
+            entity->posX.split.pixel -= 0xD0;
             entity->ext.saveWarpRoomWall.exitRight = 1;
             entity->flipX = 0;
         }
@@ -1053,15 +1053,15 @@ void SaveWarpRoomWallCreate(struct EwramData_EntityData *entity)
         entity->animFrame = 0x14;
         if (sum == 1)
         {
-            entity->posX.part16.integer = 0x10;
-            entity->posY.part16.integer = 0x70;
+            entity->posX.split.pixel = 0x10;
+            entity->posY.split.pixel = 0x70;
             entity->ext.saveWarpRoomWall.exitRight = 1;
             entity->flipX = 0;
         }
         else if (sum == -1)
         {
-            entity->posX.part16.integer = 0xE0;
-            entity->posY.part16.integer = 0x70;
+            entity->posX.split.pixel = 0xE0;
+            entity->posY.split.pixel = 0x70;
             entity->ext.saveWarpRoomWall.exitRight = 0;
             entity->flipX = 1;
         }
@@ -1073,12 +1073,12 @@ void SaveWarpRoomWallCreate(struct EwramData_EntityData *entity)
     }
     for (i = 0; i <= 0x30; i += 0x10)
     {
-        s32 x = (s16)entity->posX.part16.integer;
+        s32 x = (s16)entity->posX.split.pixel;
         struct BgLayerState *bg = &gEwramData->bgInfo[1];
         s32 y;
-        x += (s16)bg->xPos.part16.integer;
+        x += (s16)bg->xPos.split.pixel;
         x -= entity->flipX * 16;
-        y = (s16)entity->posY.part16.integer + (s16)bg->yPos.part16.integer;
+        y = (s16)entity->posY.split.pixel + (s16)bg->yPos.split.pixel;
         Collision_SetBlock(x, y - i);
     }
 }
@@ -1102,11 +1102,11 @@ void SaveWarpRoomWall_DrawPulsingOverlay(struct EwramData_EntityData *entity)
         s32 scale = (Sin(gEwramData->frameCounter << 11) >> 3) + 0xE000;
         ObjAffine_Set(0, scale, scale, 0, 0, entity->ext.saveWarpRoomWall.affineSlot);
         entity->objMode = 1;
-        entity->posY.part16.integer -= 28;
+        entity->posY.split.pixel -= 28;
         entity->animFrame = 6;
         Sprite_Draw(entity);
         entity->objMode = 0;
-        entity->posY.part16.integer += 28;
+        entity->posY.split.pixel += 28;
     }
     entity->animFrame = frame;
 }

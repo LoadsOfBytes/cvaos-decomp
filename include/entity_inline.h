@@ -50,13 +50,13 @@ static inline s32 SweepWave(struct EwramData_EntityData *entity)
 static inline s32 ToRoomX(s32 pos)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
-    return pos + (s16)bg->xPos.part16.integer;
+    return pos + (s16)bg->xPos.split.pixel;
 }
 
 static inline s32 ToRoomY(s32 pos)
 {
     struct BgLayerState *bg = &gEwramData->bgInfo[1];
-    return pos + (s16)bg->yPos.part16.integer;
+    return pos + (s16)bg->yPos.split.pixel;
 }
 
 static inline s32 IsNotFlippedX(struct EwramData_EntityData *entity)
@@ -84,8 +84,8 @@ static inline void Entity_SetSubState(struct EwramData_EntityData *entity, u8 su
 
 static inline void Entity_SetScreenPos(struct EwramData_EntityData *entity, s32 x, s32 y)
 {
-    entity->posX.part16.integer = x;
-    entity->posY.part16.integer = y;
+    entity->posX.split.pixel = x;
+    entity->posY.split.pixel = y;
 }
 
 #endif // ENTITY_INLINE_H

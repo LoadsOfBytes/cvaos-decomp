@@ -219,8 +219,8 @@ void DebugTestMenu_UpdateTestEnemySpawner(struct DebugEnemySpawnerState *spawner
                 child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, DebugTestEnemy_Update);
                 if (child != NULL)
                 {
-                    child->posX.part16.integer = 160 + i * 10;
-                    child->posY.part16.integer = 0x50;
+                    child->posX.split.pixel = 160 + i * 10;
+                    child->posY.split.pixel = 0x50;
                     spawner->spawnedEntities[i] = child;
                     break;
                 }
@@ -448,8 +448,8 @@ s32 DebugTestMenu_EnemyTest(void)
             halfWidth = ((u32)(&gEwramData->debugMenuWork)->spawnCount >> 1) << 5;
             x -= halfWidth;
             bg1Info = &gEwramData->bgInfo[1];
-            child->posX.part16.integer = x - bg1Info->xPos.part16.integer;
-            child->posY.part16.integer = 0x90 - bg1Info->yPos.part16.integer;
+            child->posX.split.pixel = x - bg1Info->xPos.split.pixel;
+            child->posY.split.pixel = 0x90 - bg1Info->yPos.split.pixel;
 
             flip = 0;
             if (child->posX.whole < gEwramData->playerState.player->posX.whole)
@@ -667,8 +667,8 @@ s32 DebugTestMenu_ObjTest(void)
         child = EntityCreateInRange(ENTITY_SLOT_OBJECT_FIRST, ENTITY_SLOT_OBJECT_LAST, DebugTestMenuObjTestViewer_Update);
         if (child != NULL)
         {
-            child->posX.part16.integer = 0x80;
-            child->posY.part16.integer = 0x50;
+            child->posX.split.pixel = 0x80;
+            child->posY.split.pixel = 0x50;
         }
         gEwramData->debugMenuWork.state = OBJ_STATE_ACTIVE;
         /* fallthrough */
@@ -697,7 +697,7 @@ s32 DebugPlatform_GetCarryVelocity(struct EwramData_EntityData *entity)
     if ((u8)entity->ext.debug.platformCarrying == 0)
         return 0;
 
-    gEwramData->playerState.player->posX.part16.fraction = entity->posX.part16.fraction;
+    gEwramData->playerState.player->posX.split.subpixel = entity->posX.split.subpixel;
     entity->ext.debug.platformCarrying = 0;
     return entity->velX.whole;
 }

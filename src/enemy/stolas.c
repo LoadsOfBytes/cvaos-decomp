@@ -457,7 +457,7 @@ void Stolas_UpdateMove(struct EwramData_EntityData *entity)
                                 break;
                         }
                         else if (!Tile_Classify(entity->posX.part16.integer + camera->xPos.part16.integer - distance,
-                                entity->posY.part16.integer + camera->yPos.part16.integer))
+                                     entity->posY.part16.integer + camera->yPos.part16.integer))
                             break;
                     }
                     entity->ext.stolas.beamLength = distance;

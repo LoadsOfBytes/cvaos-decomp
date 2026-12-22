@@ -1255,14 +1255,15 @@ struct SaveHeader {
     /* 0x1C */ u32 bestBossRushTimeFrames; /* gameState.bestBossRushTimeFrames, shown as a second time once cleared */
 }; /* size = 0x20 */
 
+/* Soul trade packet; these four bytes go over the link cable. */
 struct SoulTradePacket {
-    /* 0x25484 */ u8 offeredSoulKind:2;
-    /* 0x25484 */ u8 acknowledgedSoulKind:2;
-    /* 0x25484 */ u8 handshakeFlags:4;
-    /* 0x25485 */ u8 soulIds[2];
-    /* 0x25487 */ u8 packetTag;
-    /* 0x25488 */ u8 pad_25488[0x25494 - 0x25488];
-}; /* size = 0x10 */
+    /* 0x00 */ u8 offeredSoulKind:2;
+    /* 0x00 */ u8 acknowledgedSoulKind:2;
+    /* 0x00 */ u8 handshakeFlags:4;
+    /* 0x01 */ u8 offeredSoul;
+    /* 0x02 */ u8 acknowledgedSoul;
+    /* 0x03 */ u8 packetTag;
+}; /* size = 0x4 */
 
 /* Player state (gEwramData->playerState): the player entity, its weapon
  * and soul entities, stats and per-character data. */
@@ -1796,8 +1797,10 @@ struct EwramData {
     /* 0x25469 */ u8 objGfxSetListHeader[0x2546C - 0x25469];
     /* 0x2546C */ void *objGfxSetFrames[6]; /* &objGfxFrameBuffers[i] */
 
-    /* 0x25484 */ struct SoulTradePacket soulTradePackets[2];
-    /* 0x254A4 */ u8 pad_254A4[0x254C4 - 0x254A4];
+    /* 0x25484 */ struct SoulTradePacket ownTradePacket;
+    /* 0x25488 */ u8 pad_25488[0x25494 - 0x25488];
+    /* 0x25494 */ struct SoulTradePacket partnerTradePacket;
+    /* 0x25498 */ u8 pad_25498[0x254C4 - 0x25498];
     /* 0x254C4 */ u16 trackedSoundIds[4];
     /* 0x254CC */ u16 musicOverrideSong;
     /* 0x254CE */ u16 specialRoomSong;

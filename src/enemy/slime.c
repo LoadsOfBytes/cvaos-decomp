@@ -139,20 +139,15 @@ s16 Slime_GetFloorCorrection(s32 x, s32 y)
 
 void Slime_BeginSurfaceTurn(struct EwramData_EntityData *entity, u8 surface, s32 bias, u16 step)
 {
-    u16 angle = entity->ext.slime.angle;
-    register s32 mask asm("r3") = 0x7FFF; /* FAKEMATCH: pinned register */
-    u16 target = sSlimeSurfaceTurnTargets[surface];
+    s16 current = entity->ext.slime.angle & 0x7FFF;
+    s16 goal = sSlimeSurfaceTurnTargets[surface] & 0x7FFF;
     s32 previous = entity->ext.slime.speed;
-    register s32 current asm("r1"); /* FAKEMATCH: pinned register */
 
     entity->ext.slime.turnSurface = surface;
-    current = mask;
-    current &= angle;
-    mask &= target;
-    if (current > mask)
-        entity->ext.slime.speed = __divsi3(current - mask, 4);
+    if (current > goal)
+        entity->ext.slime.speed = __divsi3(current - goal, 4);
     else
-        entity->ext.slime.speed = __divsi3(mask - current, 4);
+        entity->ext.slime.speed = __divsi3(goal - current, 4);
     if (step == 0)
         entity->ext.slime.turnRate = entity->ext.slime.speed / 16;
     else

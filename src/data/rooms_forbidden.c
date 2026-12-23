@@ -16,6 +16,7 @@
 #include "constants/item_ids.h"
 #include "constants/room_entities.h"
 #include "constants/soul_types.h"
+#include "constants/bg_scroll_modes.h"
 #include "constants/room_display.h"
 
 extern struct RoomBgDimensions sRoomBgMap_08159FFC;
@@ -95,9 +96,9 @@ extern u32 sRoomPalette_0811CF88[];
  * Werejaguar.
  */
 struct RoomBgLayerDefinition sForbidden00Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 1024, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815A20C },  /* BG1 */
-    { .layer = 6, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 1024, .pixelHeight = 256, .dimensions = &sRoomBgMap_08159FFC },  /* BG2 */
-    { .layer = 31, .scrollMode = 11, .control = ROOM_BG3CNT, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815A41C },  /* BG3 */
+    { .layer = 22, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG1CNT, .pixelWidth = 1024, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815A20C },  /* BG1 */
+    { .layer = 6, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG2CNT, .pixelWidth = 1024, .pixelHeight = 256, .dimensions = &sRoomBgMap_08159FFC },  /* BG2 */
+    { .layer = 31, .scrollMode = BG_SCROLL_FIT_X, .control = ROOM_BG3CNT, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815A41C },  /* BG3 */
 };
 
 struct RoomResourceLoad sForbidden00Gfx[] = {
@@ -135,7 +136,7 @@ struct RoomDefinition sForbidden00 = {
 struct RoomBgLayerDefinition sForbidden01Layers[] = {
     { .layer = 22, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815A4AC },  /* BG1 */
     { .layer = 27, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815A53C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256 },  /* BG3 */
+    { .layer = 31, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256 },  /* BG3 */
 };
 
 struct RoomResourceLoad sForbidden01Gfx[] = {
@@ -170,9 +171,9 @@ struct RoomDefinition sForbidden01 = {
 
 /* Room 2: map cell (38, 28), 1 x 2 screens. Enemies: Gargoyle. */
 struct RoomBgLayerDefinition sForbidden02Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0815A64C },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0815A75C },  /* BG2 */
-    { .layer = 31, .scrollMode = 12, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 448, .dimensions = &sRoomBgMap_0815A86C },  /* BG3 */
+    { .layer = 22, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0815A64C },  /* BG1 */
+    { .layer = 27, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0815A75C },  /* BG2 */
+    { .layer = 31, .scrollMode = BG_SCROLL_FIT_Y, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 448, .dimensions = &sRoomBgMap_0815A86C },  /* BG3 */
 };
 
 struct RoomResourceLoad sForbidden02Gfx[] = {
@@ -212,9 +213,9 @@ struct RoomDefinition sForbidden02 = {
  * Dryad.
  */
 struct RoomBgLayerDefinition sForbidden03Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815AD8C },  /* BG1 */
-    { .layer = 6, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815AAFC },  /* BG2 */
-    { .layer = 31, .scrollMode = 11, .control = ROOM_BG3CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815B01C },  /* BG3 */
+    { .layer = 22, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG1CNT, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815AD8C },  /* BG1 */
+    { .layer = 6, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG2CNT, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815AAFC },  /* BG2 */
+    { .layer = 31, .scrollMode = BG_SCROLL_FIT_X, .control = ROOM_BG3CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815B01C },  /* BG3 */
 };
 
 struct RoomResourceLoad sForbidden03Gfx[] = {
@@ -250,9 +251,9 @@ struct RoomDefinition sForbidden03 = {
 
 /* Room 4: map cell (42, 31), 1 x 1 screen. Items: Claimh Solais. */
 struct RoomBgLayerDefinition sForbidden04Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815B0AC },  /* BG1 */
-    { .layer = 22, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815B13C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815B1CC },  /* BG3 */
+    { .layer = 6, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815B0AC },  /* BG1 */
+    { .layer = 22, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815B13C },  /* BG2 */
+    { .layer = 31, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815B1CC },  /* BG3 */
 };
 
 struct RoomResourceLoad sForbidden04Gfx[] = {
@@ -290,9 +291,9 @@ struct RoomDefinition sForbidden04 = {
  * Harpy.
  */
 struct RoomBgLayerDefinition sForbidden05Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 768, .pixelHeight = 512, .dimensions = &sRoomBgMap_0815B4DC },  /* BG1 */
-    { .layer = 22, .scrollMode = 31, .control = ROOM_BG2CNT, .pixelWidth = 768, .pixelHeight = 512, .dimensions = &sRoomBgMap_0815B7EC },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 768, .pixelHeight = 512, .dimensions = &sRoomBgMap_0815BAFC },  /* BG3 */
+    { .layer = 6, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG1CNT, .pixelWidth = 768, .pixelHeight = 512, .dimensions = &sRoomBgMap_0815B4DC },  /* BG1 */
+    { .layer = 22, .scrollMode = BG_SCROLL_WITH_BG1_SWAY, .control = ROOM_BG2CNT, .pixelWidth = 768, .pixelHeight = 512, .dimensions = &sRoomBgMap_0815B7EC },  /* BG2 */
+    { .layer = 31, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG3CNT, .pixelWidth = 768, .pixelHeight = 512, .dimensions = &sRoomBgMap_0815BAFC },  /* BG3 */
 };
 
 struct RoomResourceLoad sForbidden05Gfx[] = {
@@ -330,8 +331,8 @@ struct RoomDefinition sForbidden05 = {
 /* Room 6: map cell (38, 32), 1 x 1 screen. Enemies: Mimic. Items: Joyeuse. */
 struct RoomBgLayerDefinition sForbidden06Layers[] = {
     { .layer = 6, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815BB8C },  /* BG1 */
-    { .layer = 22, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815BC1C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815BCAC },  /* BG3 */
+    { .layer = 22, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815BC1C },  /* BG2 */
+    { .layer = 31, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815BCAC },  /* BG3 */
 };
 
 struct RoomResourceLoad sForbidden06Gfx[] = {
@@ -365,9 +366,9 @@ struct RoomDefinition sForbidden06 = {
 
 /* Room 7: map cell (33, 29), 1 x 1 screen. Transition room. */
 struct RoomBgLayerDefinition sForbidden07Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D4DC },  /* BG1 */
-    { .layer = 22, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D56C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D5FC },  /* BG3 */
+    { .layer = 6, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D4DC },  /* BG1 */
+    { .layer = 22, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D56C },  /* BG2 */
+    { .layer = 31, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D5FC },  /* BG3 */
 };
 
 struct RoomResourceLoad sForbidden07Gfx[] = {
@@ -438,9 +439,9 @@ struct RoomDefinition sForbidden08 = {
 
 /* Room 9: map cell (46, 32), 1 x 2 screens. Enemies: Cagnazzo. */
 struct RoomBgLayerDefinition sForbidden09Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0815BF6C },  /* BG1 */
-    { .layer = 27, .scrollMode = 12, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 464, .dimensions = &sRoomBgMap_0815C07C },  /* BG2 */
-    { .layer = 31, .scrollMode = 12, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 464, .dimensions = &sRoomBgMap_0815C18C },  /* BG3 */
+    { .layer = 22, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0815BF6C },  /* BG1 */
+    { .layer = 27, .scrollMode = BG_SCROLL_FIT_Y, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 464, .dimensions = &sRoomBgMap_0815C07C },  /* BG2 */
+    { .layer = 31, .scrollMode = BG_SCROLL_FIT_Y, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 464, .dimensions = &sRoomBgMap_0815C18C },  /* BG3 */
 };
 
 struct RoomResourceLoad sForbidden09Gfx[] = {
@@ -476,9 +477,9 @@ struct RoomDefinition sForbidden09 = {
 
 /* Room 10: map cell (38, 33), 8 x 1 screens. Enemies: Flame Demon, Mudman. */
 struct RoomBgLayerDefinition sForbidden10Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 2048, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815C9AC },  /* BG1 */
-    { .layer = 6, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 2048, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815C59C },  /* BG2 */
-    { .layer = 31, .scrollMode = 11, .control = ROOM_BG3CNT, .pixelWidth = 1792, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815CDBC },  /* BG3 */
+    { .layer = 22, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG1CNT, .pixelWidth = 2048, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815C9AC },  /* BG1 */
+    { .layer = 6, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG2CNT, .pixelWidth = 2048, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815C59C },  /* BG2 */
+    { .layer = 31, .scrollMode = BG_SCROLL_FIT_X, .control = ROOM_BG3CNT, .pixelWidth = 1792, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815CDBC },  /* BG3 */
 };
 
 struct RoomResourceLoad sForbidden10Gfx[] = {
@@ -514,9 +515,9 @@ struct RoomDefinition sForbidden10 = {
 
 /* Room 11: map cell (37, 32), 1 x 2 screens. Enemies: Gargoyle. */
 struct RoomBgLayerDefinition sForbidden11Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0815CECC },  /* BG1 */
-    { .layer = 27, .scrollMode = 12, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 464, .dimensions = &sRoomBgMap_0815CFDC },  /* BG2 */
-    { .layer = 31, .scrollMode = 12, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 464, .dimensions = &sRoomBgMap_0815D0EC },  /* BG3 */
+    { .layer = 22, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0815CECC },  /* BG1 */
+    { .layer = 27, .scrollMode = BG_SCROLL_FIT_Y, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 464, .dimensions = &sRoomBgMap_0815CFDC },  /* BG2 */
+    { .layer = 31, .scrollMode = BG_SCROLL_FIT_Y, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 464, .dimensions = &sRoomBgMap_0815D0EC },  /* BG3 */
 };
 
 struct RoomResourceLoad sForbidden11Gfx[] = {

@@ -27,6 +27,7 @@
 #include "constants/game_flags.h"
 #include "constants/songs.h"
 #include "constants/entity_states.h"
+#include "constants/text_ids.h"
 #include "bg_effects.h"
 #include "player_core.h"
 #include "hitbox.h"
@@ -187,7 +188,7 @@ s32 EventSceneEnding_Update(struct EwramData_EntityData *entity)
             DMA_FILL_16(3, 0xFFFF, 0x05000000, 32);
             /* The original DMA source is the literal address 0xFFFF. */
             DMA_COPY_16(3, 0xFFFF, &gEwramData->bgPalette, 32);
-            TextWindow_Begin(37);
+            TextWindow_Begin(TEXT_ENDING_FAREWELLS);
             entity->subState++;
             entity->stage = 0;
             entity->timer = 0;
@@ -310,7 +311,7 @@ s32 EventSceneOpening_Update(struct EwramData_EntityData *entity)
             player->posX.split.pixel = 0x4F;
         player->flipX = 0;
         entity->flipX = 1;
-        TextWindow_Begin(0xC);
+        TextWindow_Begin(TEXT_PROLOGUE);
         entity->state++;
         break;
     case EVENT_SCENE_TALK:
@@ -383,7 +384,7 @@ enum {
 /**
  * @brief Update of event scene variant 1 (sEventSceneUpdateFuncs[1]); returns
  * the player input mask. Event step (state): once the player stands at
- * room X 0x81..0x11F set STATE_EVENT_RUNNING; then TextWindow_Begin(0xC); then
+ * room X 0x81..0x11F set STATE_EVENT_RUNNING; then TextWindow_Begin(TEXT_PROLOGUE); then
  * wait for TextWindow_Update and finish via Interaction_End(entity, 1). States
  * 0x80/0x81 hide BG0 and show it again on finishing.
  *
@@ -403,7 +404,7 @@ s32 EventSceneUnusedOpening_Update(struct EwramData_EntityData *entity)
         }
         break;
     case OPENING_JULIUS_UNUSED_OPENING_STATE_START:
-        TextWindow_Begin(0xC);
+        TextWindow_Begin(TEXT_PROLOGUE);
         entity->state++;
         break;
     case OPENING_JULIUS_UNUSED_OPENING_STATE_TALK:
@@ -429,7 +430,7 @@ s32 EventSceneUnusedOpening_Update(struct EwramData_EntityData *entity)
 void EventSceneOpening_Init(void)
 {
     gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
-    TextWindow_Begin(0xC);
+    TextWindow_Begin(TEXT_PROLOGUE);
 }
 
 /**
@@ -940,7 +941,7 @@ s32 EventSceneJuliusKeepsPromise_Update(struct EwramData_EntityData *entity)
         case JULIUS_PROMISE_WALK_START_TALK:
             if (entity->stage == 0)
             {
-                TextWindow_Begin(90);
+                TextWindow_Begin(TEXT_JULIUS_KEEPS_PROMISE);
                 entity->timer = 68;
                 entity->stage++;
             }

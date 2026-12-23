@@ -1017,7 +1017,7 @@ struct BgLayerState {
     /* 0x10 */ union CameraPart yVel;
     /* 0x14 */ u16 pixelWidth;
     /* 0x16 */ u16 pixelHeight;
-    /* 0x18 */ u8 scrollMode;
+    /* 0x18 */ u8 scrollMode; /* BG_SCROLL_* */
     /* 0x19 */ u8 pad_19[0x1C - 0x19];
 };
 
@@ -1048,7 +1048,7 @@ struct RoomBgDimensions {
 
 struct RoomBgLayerDefinition {
     u8 layer; // logical 0..31 BG ordering passed to Obj_SetBgLayer
-    u8 scrollMode;
+    u8 scrollMode; // BG_SCROLL_*
     u16 control; // BGCNT value for this room layer
     u16 pixelWidth;
     u16 pixelHeight;
@@ -1203,7 +1203,7 @@ struct GameState {
     /* 0x0041A */ u8 insertedTextOffset; // nested-stream offset; retain its original narrower type
     /* 0x0041B */ u8 textWindowOpening; // stored amount; TextWindow_AdjustOpening clamps only a local copy
     /* 0x0041C */ struct EwramData_EntityData *sceneController; // set to the object by EventSceneControllerCreate
-    /* 0x00420 */ u16 hudMessageId; // request text ID; the soul-acquired path also stores its soul ID
+    /* 0x00420 */ u16 hudMessageId; // TEXT_* to show; the soul-acquired path also stores its soul ID
     /* 0x00422 */ u8 hudMessageTimer; // close the HUD message when this countdown reaches zero
     /* 0x00423 */ u8 hudMessageRequest; // 0 none, 1 pickup text, 2 enemy name, 3 close
     /* 0x00424 */ u8 hudTextBufferIndex; // alternating Text8 row/tile buffer, toggled after display
@@ -1391,7 +1391,7 @@ struct PlayerStatus {
     /* 0x133D0 */ u8 weaponList[4];
     /* 0x133D4 */ u8 armorList[4];
     /* 0x133D8 */ u8 accessoryList[4];
-    /* 0x133DC */ u8 redSoulList[4]; // kinds 0..2 as in SoulMenu_PrintEquippedName (red/blue/yellow)
+    /* 0x133DC */ u8 redSoulList[4]; // kinds 0..2 as in SoulMenu_PrintEquippedDescription (red/blue/yellow)
     /* 0x133E0 */ u8 blueSoulList[4];
     /* 0x133E4 */ u8 yellowSoulList[4];
     /* 0x133E8 */ u8 pad_133E8[0x133EC - 0x133E8];

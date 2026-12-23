@@ -28,6 +28,7 @@
 #include "constants/languages.h"
 #include "constants/soul_ids.h"
 #include "constants/soul_types.h"
+#include "constants/text_ids.h"
 
 extern void *memcpy(void *dst, const void *src, unsigned long size);
 extern const u16 sEnemyNameTextIds[];
@@ -510,7 +511,7 @@ void BestiaryMenu_DrawEntry(struct EwramData_EntityData *page)
 /**
  * @brief Print the two drop item names of the selected enemy; a drop not yet
  * obtained (enemyDropFlags) prints text 10, no drop
- * prints the none text 0x34F.
+ * prints TEXT_NONE.
  */
 void BestiaryMenu_PrintDrops(struct EwramData_EntityData *menu)
 {
@@ -523,27 +524,27 @@ void BestiaryMenu_PrintDrops(struct EwramData_EntityData *menu)
     Text8_SetRegion(0, 9, 14, 1);
     Text8_ClearRegion();
     if (template->dropItem0 == 0)
-        text = 0x34F;
+        text = TEXT_NONE;
     else if (player->enemyDropFlags[0][index >> 5] & (1 << (index & 0x1F)))
         text = sItemNameTextIds[template->dropItem0 - 1];
     else
-        text = 10;
+        text = TEXT_UNKNOWN_DROP;
     Text8_Print(Text_GetLocalizedEntry(text), 0);
     Text8_SetRegion(0x15, 9, 14, 1);
     Text8_ClearRegion();
     Text8_SetPixelCursor(0x80, 9);
     if (template->dropItem1 == 0)
-        text = 0x34F;
+        text = TEXT_NONE;
     else if (player->enemyDropFlags[1][index >> 5] & (1 << (index & 0x1F)))
         text = sItemNameTextIds[template->dropItem1 - 1];
     else
-        text = 10;
+        text = TEXT_UNKNOWN_DROP;
     Text8_Print(Text_GetLocalizedEntry(text), 0);
 }
 
 /**
- * @brief 4D0D0 | Draw the title row of the bestiary detail view: soul name
- * centred at x = 0xB0 and, in name mode, the soul kind icon.
+ * @brief 4D0D0 | Draw the title row of the bestiary detail view: enemy name
+ * centred at x = 0xB0 and, in soul mode, the soul kind icon.
  * Note: total is used uninitialised when the entry has no soul, as in
  * the original.
  */
@@ -602,7 +603,7 @@ void BestiaryMenu_DrawDetailTitle(struct EwramData_EntityData *page)
 
 /**
  * @brief Draw the description box of enemy id; mode 1 (only when its soul is
- * owned) shows the soul name instead of the enemy description text.
+ * owned) shows the description of the soul instead of the one of the enemy.
  *
  * @return the mode actually used
  */
@@ -624,12 +625,12 @@ s32 BestiaryMenu_DrawDescription(s32 id, s32 mode)
         mode = 0;
     if (mode == 0)
     {
-        MenuText_ClearAndPrint(sEnemyNameTextIds[id] + 0x71);
+        MenuText_ClearAndPrint(sEnemyNameTextIds[id] + (TEXT_ENEMY_DESCRIPTIONS - TEXT_ENEMY_NAMES));
     }
     else
     {
         Text12_ClearRegion();
-        Menu_PrintSoulName(entry->soulType, entry->soulIndex);
+        Menu_PrintSoulDescription(entry->soulType, entry->soulIndex);
     }
     if (total != 0)
     {
@@ -750,7 +751,7 @@ void BestiaryMenu_DrawList(struct EwramData_EntityData *page)
             else
             {
                 Text_SetForegroundColor(14);
-                text = 0x34E;
+                text = TEXT_UNSEEN_ENEMY;
             }
             Text8_Print(Text_GetLocalizedEntry(text), 0);
             num = page->ext.menuList.top + j + 1;
@@ -808,11 +809,11 @@ void BestiaryMenu_DrawList(struct EwramData_EntityData *page)
     Text8_SetRegion(0x15, 0xE, 0x12, 1);
     Text8_ClearRegion();
     Text8_SetPixelCursor(0x80, 0xE);
-    Text8_Print(Text_GetLocalizedEntry(0x3B1), 0);
+    Text8_Print(Text_GetLocalizedEntry(TEXT_BESTIARY_ENEMY_DATA), 0);
     total = SoulInventory_GetCompletionTenths();
     Text8_SetRegion(0, 0xF, 0x10, 1);
     Text8_ClearRegion();
-    Text8_Print(Text_GetLocalizedEntry(0x3B2), z);
+    Text8_Print(Text_GetLocalizedEntry(TEXT_BESTIARY_SOUL_PERCENT), z);
 
     for (m = 0, odd = 14, p = (u32 *)(VRAM_BASE + 0xBC80); m <= 7; p++, m++)
     {

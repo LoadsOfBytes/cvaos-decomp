@@ -16,6 +16,7 @@
 #include "constants/item_ids.h"
 #include "constants/room_entities.h"
 #include "constants/soul_types.h"
+#include "constants/bg_scroll_modes.h"
 #include "constants/room_display.h"
 #include "constants/soul_ids.h"
 
@@ -149,8 +150,8 @@ extern u32 sWarpRoomPalette[];
  * Dainslef, Ancient Book 2.
  */
 struct RoomBgLayerDefinition sQuarters00Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_08134B9C },  /* BG1 */
-    { .layer = 27, .scrollMode = 18, .control = ROOM_BG2CNT_AFFINE_WRAP, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_081373CC },  /* BG2 */
+    { .layer = 22, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_08134B9C },  /* BG1 */
+    { .layer = 27, .scrollMode = BG_SCROLL_FLOOR_AND_CEILING, .control = ROOM_BG2CNT_AFFINE_WRAP, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_081373CC },  /* BG2 */
     { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 512, .pixelHeight = 256 },  /* BG3 */
 };
 
@@ -190,9 +191,9 @@ struct RoomDefinition sQuarters00 = {
  * Persephone, Imp.
  */
 struct RoomBgLayerDefinition sQuarters01Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 768, .dimensions = &sRoomBgMap_08134EAC },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 768, .dimensions = &sRoomBgMap_081351BC },  /* BG2 */
-    { .layer = 31, .scrollMode = 13, .control = ROOM_BG3CNT, .pixelWidth = 300, .pixelHeight = 384, .dimensions = &sRoomBgMap_081353CC },  /* BG3 */
+    { .layer = 6, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 768, .dimensions = &sRoomBgMap_08134EAC },  /* BG1 */
+    { .layer = 27, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 768, .dimensions = &sRoomBgMap_081351BC },  /* BG2 */
+    { .layer = 31, .scrollMode = BG_SCROLL_FIT, .control = ROOM_BG3CNT, .pixelWidth = 300, .pixelHeight = 384, .dimensions = &sRoomBgMap_081353CC },  /* BG3 */
 };
 
 struct RoomResourceLoad sQuarters01Gfx[] = {
@@ -228,9 +229,9 @@ struct RoomDefinition sQuarters01 = {
 
 /* Room 2: map cell (14, 11), 2 x 1 screens. Enemies: Chronomage. */
 struct RoomBgLayerDefinition sQuarters02Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_081354DC },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_081355EC },  /* BG2 */
-    { .layer = 31, .scrollMode = 11, .control = ROOM_BG3CNT, .pixelWidth = 300, .pixelHeight = 256, .dimensions = &sRoomBgMap_081356FC },  /* BG3 */
+    { .layer = 6, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_081354DC },  /* BG1 */
+    { .layer = 27, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_081355EC },  /* BG2 */
+    { .layer = 31, .scrollMode = BG_SCROLL_FIT_X, .control = ROOM_BG3CNT, .pixelWidth = 300, .pixelHeight = 256, .dimensions = &sRoomBgMap_081356FC },  /* BG3 */
 };
 
 struct RoomResourceLoad sQuarters02Gfx[] = {
@@ -269,9 +270,9 @@ struct RoomDefinition sQuarters02 = {
  * Items: High Mind Up.
  */
 struct RoomBgLayerDefinition sQuarters03Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813580C },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813591C },  /* BG2 */
-    { .layer = 31, .scrollMode = 12, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 280, .dimensions = &sRoomBgMap_08135A2C },  /* BG3 */
+    { .layer = 6, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813580C },  /* BG1 */
+    { .layer = 27, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813591C },  /* BG2 */
+    { .layer = 31, .scrollMode = BG_SCROLL_FIT_Y, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 280, .dimensions = &sRoomBgMap_08135A2C },  /* BG3 */
 };
 
 struct RoomResourceLoad sQuarters03Gfx[] = {
@@ -310,9 +311,9 @@ struct RoomDefinition sQuarters03 = {
  * Enemies: Durga, Nemesis.
  */
 struct RoomBgLayerDefinition sChronomageDestinationRoomLayers[] = {
-    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 1024, .dimensions = &sRoomBgMap_08135C3C },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 1024, .dimensions = &sRoomBgMap_08135E4C },  /* BG2 */
-    { .layer = 31, .scrollMode = 12, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 464, .dimensions = &sRoomBgMap_08135F5C },  /* BG3 */
+    { .layer = 6, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 1024, .dimensions = &sRoomBgMap_08135C3C },  /* BG1 */
+    { .layer = 27, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 1024, .dimensions = &sRoomBgMap_08135E4C },  /* BG2 */
+    { .layer = 31, .scrollMode = BG_SCROLL_FIT_Y, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 464, .dimensions = &sRoomBgMap_08135F5C },  /* BG3 */
 };
 
 struct RoomResourceLoad sChronomageDestinationRoomGfx[] = {
@@ -472,8 +473,8 @@ struct RoomDefinition sQuarters07 = {
  * Valkyrie.
  */
 struct RoomBgLayerDefinition sQuarters08Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 1536, .pixelHeight = 256, .dimensions = &sRoomBgMap_081366EC },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 1536, .pixelHeight = 256, .dimensions = &sRoomBgMap_081369FC },  /* BG2 */
+    { .layer = 6, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG1CNT, .pixelWidth = 1536, .pixelHeight = 256, .dimensions = &sRoomBgMap_081366EC },  /* BG1 */
+    { .layer = 27, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG2CNT, .pixelWidth = 1536, .pixelHeight = 256, .dimensions = &sRoomBgMap_081369FC },  /* BG2 */
     { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 1536, .pixelHeight = 256 },  /* BG3 */
 };
 
@@ -555,8 +556,8 @@ struct RoomDefinition sQuarters09 = {
  * Curly. Items: Hrunting, Yellow soul 1.
  */
 struct RoomBgLayerDefinition sQuarters10Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 768, .pixelHeight = 1280, .dimensions = &sRoomBgMap_0813733C },  /* BG1 */
-    { .layer = 27, .scrollMode = 18, .control = ROOM_BG2CNT_AFFINE_WRAP, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_081373CC },  /* BG2 */
+    { .layer = 22, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG1CNT, .pixelWidth = 768, .pixelHeight = 1280, .dimensions = &sRoomBgMap_0813733C },  /* BG1 */
+    { .layer = 27, .scrollMode = BG_SCROLL_FLOOR_AND_CEILING, .control = ROOM_BG2CNT_AFFINE_WRAP, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_081373CC },  /* BG2 */
     { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 768, .pixelHeight = 1280 },  /* BG3 */
 };
 
@@ -592,9 +593,9 @@ struct RoomDefinition sQuarters10 = {
 
 /* Room 11: map cell (18, 10), 2 x 1 screens. Enemies: Headhunter. */
 struct RoomBgLayerDefinition sQuarters11Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_081374DC },  /* BG1 */
-    { .layer = 27, .scrollMode = 19, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_081375EC },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_081376FC },  /* BG3 */
+    { .layer = 22, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_081374DC },  /* BG1 */
+    { .layer = 27, .scrollMode = BG_SCROLL_UNTIL_HEADHUNTER, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_081375EC },  /* BG2 */
+    { .layer = 31, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG3CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_081376FC },  /* BG3 */
 };
 
 struct RoomResourceLoad sQuarters11Gfx[] = {
@@ -632,9 +633,9 @@ struct RoomDefinition sQuarters11 = {
  * Valkyrie.
  */
 struct RoomBgLayerDefinition sQuarters12Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813780C },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813791C },  /* BG2 */
-    { .layer = 31, .scrollMode = 11, .control = ROOM_BG3CNT, .pixelWidth = 640, .pixelHeight = 256, .dimensions = &sRoomBgMap_08137B2C },  /* BG3 */
+    { .layer = 22, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813780C },  /* BG1 */
+    { .layer = 27, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813791C },  /* BG2 */
+    { .layer = 31, .scrollMode = BG_SCROLL_FIT_X, .control = ROOM_BG3CNT, .pixelWidth = 640, .pixelHeight = 256, .dimensions = &sRoomBgMap_08137B2C },  /* BG3 */
 };
 
 struct RoomResourceLoad sQuarters12Gfx[] = {
@@ -672,9 +673,9 @@ struct RoomDefinition sQuarters12 = {
  * Demon, Valkyrie.
  */
 struct RoomBgLayerDefinition sQuarters13Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 1024, .pixelHeight = 256, .dimensions = &sRoomBgMap_08137D3C },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 1024, .pixelHeight = 256, .dimensions = &sRoomBgMap_08137F4C },  /* BG2 */
-    { .layer = 31, .scrollMode = 11, .control = ROOM_BG3CNT, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813835C },  /* BG3 */
+    { .layer = 22, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG1CNT, .pixelWidth = 1024, .pixelHeight = 256, .dimensions = &sRoomBgMap_08137D3C },  /* BG1 */
+    { .layer = 27, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG2CNT, .pixelWidth = 1024, .pixelHeight = 256, .dimensions = &sRoomBgMap_08137F4C },  /* BG2 */
+    { .layer = 31, .scrollMode = BG_SCROLL_FIT_X, .control = ROOM_BG3CNT, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813835C },  /* BG3 */
 };
 
 struct RoomResourceLoad sQuarters13Gfx[] = {
@@ -710,9 +711,9 @@ struct RoomDefinition sQuarters13 = {
 
 /* Room 14: map cell (20, 10), 2 x 2 screens. Enemies: Curly, Valkyrie. */
 struct RoomBgLayerDefinition sQuarters14Layers[] = {
-    { .layer = 7, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813877C },  /* BG1 */
-    { .layer = 6, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813856C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 512, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813898C },  /* BG3 */
+    { .layer = 7, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813877C },  /* BG1 */
+    { .layer = 6, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813856C },  /* BG2 */
+    { .layer = 31, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG3CNT, .pixelWidth = 512, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813898C },  /* BG3 */
 };
 
 struct RoomResourceLoad sQuarters14Gfx[] = {
@@ -751,9 +752,9 @@ struct RoomDefinition sQuarters14 = {
 
 /* Room 15: map cell (25, 13), 1 x 1 screen. Transition room. */
 struct RoomBgLayerDefinition sQuarters15Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D4DC },  /* BG1 */
-    { .layer = 22, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D56C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D5FC },  /* BG3 */
+    { .layer = 6, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D4DC },  /* BG1 */
+    { .layer = 22, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D56C },  /* BG2 */
+    { .layer = 31, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D5FC },  /* BG3 */
 };
 
 struct RoomResourceLoad sQuarters15Gfx[] = {
@@ -828,9 +829,9 @@ struct RoomDefinition sQuarters16 = {
 
 /* Room 17: map cell (22, 10), 1 x 3 screens. Enemies: Curly, Imp, Nemesis. */
 struct RoomBgLayerDefinition sQuarters17Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 768, .dimensions = &sRoomBgMap_08138CCC },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 768, .dimensions = &sRoomBgMap_08138E5C },  /* BG2 */
-    { .layer = 31, .scrollMode = 12, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 384, .dimensions = &sRoomBgMap_08138F6C },  /* BG3 */
+    { .layer = 6, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 768, .dimensions = &sRoomBgMap_08138CCC },  /* BG1 */
+    { .layer = 27, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 768, .dimensions = &sRoomBgMap_08138E5C },  /* BG2 */
+    { .layer = 31, .scrollMode = BG_SCROLL_FIT_Y, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 384, .dimensions = &sRoomBgMap_08138F6C },  /* BG3 */
 };
 
 struct RoomResourceLoad sQuarters17Gfx[] = {
@@ -870,8 +871,8 @@ struct RoomDefinition sQuarters17 = {
  * Persephone. Items: Mind Up.
  */
 struct RoomBgLayerDefinition sQuarters18Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813907C },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813918C },  /* BG2 */
+    { .layer = 6, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813907C },  /* BG1 */
+    { .layer = 27, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813918C },  /* BG2 */
     { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 512, .pixelHeight = 256 },  /* BG3 */
 };
 
@@ -906,9 +907,9 @@ struct RoomDefinition sQuarters18 = {
 
 /* Room 19: map cell (23, 13), 2 x 1 screens. Enemies: Witch, Student Witch. */
 struct RoomBgLayerDefinition sQuarters19Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813929C },  /* BG1 */
-    { .layer = 22, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_081393AC },  /* BG2 */
-    { .layer = 31, .scrollMode = 11, .control = ROOM_BG3CNT, .pixelWidth = 360, .pixelHeight = 256, .dimensions = &sRoomBgMap_081394BC },  /* BG3 */
+    { .layer = 6, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813929C },  /* BG1 */
+    { .layer = 22, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_081393AC },  /* BG2 */
+    { .layer = 31, .scrollMode = BG_SCROLL_FIT_X, .control = ROOM_BG3CNT, .pixelWidth = 360, .pixelHeight = 256, .dimensions = &sRoomBgMap_081394BC },  /* BG3 */
 };
 
 struct RoomResourceLoad sQuarters19Gfx[] = {
@@ -946,7 +947,7 @@ struct RoomDefinition sQuarters19 = {
 /* Room 20: map cell (15, 10), 1 x 1 screen. Save room. */
 struct RoomBgLayerDefinition sQuarters20Layers[] = {
     { .layer = 22, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D17C },  /* BG1 */
-    { .layer = 27, .scrollMode = 35, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D20C },  /* BG2 */
+    { .layer = 27, .scrollMode = BG_SCROLL_SAVE_ROOM, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D20C },  /* BG2 */
     { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D29C },  /* BG3 */
 };
 
@@ -979,9 +980,9 @@ struct RoomDefinition sQuarters20 = {
 
 /* Room 21: map cell (17, 12), 1 x 1 screen. Warp room. */
 struct RoomBgLayerDefinition sQuarters21Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D32C },  /* BG1 */
-    { .layer = 27, .scrollMode = 36, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D3BC },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D44C },  /* BG3 */
+    { .layer = 22, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D32C },  /* BG1 */
+    { .layer = 27, .scrollMode = BG_SCROLL_WARP_ROOM, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D3BC },  /* BG2 */
+    { .layer = 31, .scrollMode = BG_SCROLL_WITH_BG1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D44C },  /* BG3 */
 };
 
 struct RoomResourceLoad sQuarters21Gfx[] = {

@@ -46,7 +46,7 @@ struct HitEffectEntry {
 struct GoldDrop {
     u16 amount;
     u16 pad_2;
-    s32 message;
+    s32 message; // TEXT_GOLD_*
     u8 palette;
     u8 frame;
     u16 animated;

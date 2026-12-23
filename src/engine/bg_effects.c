@@ -11,6 +11,7 @@
 
 #include "constants/main.h"
 #include "constants/songs.h"
+#include "constants/bg_scroll_modes.h"
 
 #include "data/interrupt_table.h"
 #include "data/debug_font.h"
@@ -24,11 +25,13 @@
 #include "text12.h"
 #include "data/graphics.h"
 #include "constants/game_flags.h"
+#include "constants/soul_types.h"
+#include "constants/text_ids.h"
 
 extern const u16 sEnemyNameTextIds[];
 
 /**
- * @brief BG scroll mode 14: H-blank BG3 horizontal offsets scaled by the play
+ * @brief BG_SCROLL_SKY_PERSPECTIVE: H-blank BG3 horizontal offsets scaled by the play
  * timer, decreasing down the top 80% of the screen and zero below.
  */
 void BgEffect_Bg3ScanlineParallax(void)
@@ -286,7 +289,7 @@ void BgEffect_SkewWaveSteep(s32 bgNum, s32 top, s32 bottom)
 }
 
 /**
- * @brief BG scroll mode 18: H-blank BG2 affine parameters giving a scrolling
+ * @brief BG_SCROLL_FLOOR_AND_CEILING: H-blank BG2 affine parameters giving a scrolling
  * ceiling (upper 128 lines) and floor perspective.
  */
 void BgEffect_Bg2Perspective(void)
@@ -406,7 +409,7 @@ static inline s32 Bg_ScaleScroll(s32 value, s32 range, s32 scale, s32 valueOffse
 
 /**
  * @brief Per-frame BG update: apply the scroll mode (bgInfo scrollMode) of BG1
- * (mode 0x1A) and BG2/BG3 - parallax ratios, autoscroll, H-blank
+ * (BG_SCROLL_BG1_SKEW_WAVE) and BG2/BG3 - parallax ratios, autoscroll, H-blank
  * waves and affine effects - from the BG1 scroll velocity.
  */
 void Bg_UpdateScrollModes(void)
@@ -445,7 +448,7 @@ void Bg_UpdateScrollModes(void)
     layer = bg = &gEwramData->bgInfo[1];
     scrollX = bg->xVel.whole;
     scrollY = bg->yVel.whole;
-    if (bg->scrollMode == 0x1A)
+    if (bg->scrollMode == BG_SCROLL_BG1_SKEW_WAVE)
     {
         BgEffect_SkewWave(1, 0x450, 0x4A0);
     }
@@ -457,80 +460,80 @@ void Bg_UpdateScrollModes(void)
         vOfs = &gDisplayRegisters.bgOfs[bgNum].vOfs;
         switch (layer->scrollMode)
         {
-        case 1:
+        case BG_SCROLL_WITH_BG1:
             BgMap_ScrollWithMargin(bgNum, scrollX, scrollY);
             break;
 
-        case 5:
+        case BG_SCROLL_DOUBLE_X:
             BgMap_ScrollWithMargin(bgNum, scrollX * 2, scrollY);
             break;
 
-        case 6:
+        case BG_SCROLL_DOUBLE_Y:
             BgMap_ScrollWithMargin(bgNum, scrollX, scrollY * 2);
             break;
 
-        case 7:
+        case BG_SCROLL_DOUBLE:
             BgMap_ScrollWithMargin(bgNum, scrollX * 2, scrollY * 2);
             break;
 
-        case 2:
+        case BG_SCROLL_HALF_X:
             BgMap_ScrollWithMargin(bgNum, scrollX >> 1, scrollY);
             break;
 
-        case 3:
+        case BG_SCROLL_HALF_Y:
             BgMap_ScrollWithMargin(bgNum, scrollX, scrollY >> 1);
             break;
 
-        case 4:
+        case BG_SCROLL_HALF:
             BgMap_ScrollWithMargin(bgNum, scrollX >> 1, scrollY >> 1);
             break;
 
-        case 8:
+        case BG_SCROLL_AUTO_X:
             ofs->hOfs += 1;
             break;
 
-        case 9:
+        case BG_SCROLL_REVERSED_X:
             ofs->hOfs += ~scrollX;
             break;
 
-        case 10:
+        case BG_SCROLL_AUTO_Y_JULIUS:
             if ((gEwramData->gameState.gameFlagsTail[GAME_FLAG_WORD(FLAG_JULIUS_ROOM_CLEARED) - 2] & GAME_FLAG_BIT(FLAG_JULIUS_ROOM_CLEARED)) != 0)
             {
                 *vOfs -= 2;
             }
             break;
 
-        case 11:
+        case BG_SCROLL_FIT_X:
             BgMap_ScrollWithMargin(bgNum, Bg_ScaleScroll(layer->pixelWidth, bg->pixelWidth, scrollX, 0xF0, 0xF0), scrollY);
             break;
 
-        case 12:
+        case BG_SCROLL_FIT_Y:
             BgMap_ScrollWithMargin(bgNum, scrollX, Bg_ScaleScroll(layer->pixelHeight, bg->pixelHeight, scrollY, 0xD0, 0xD0));
             break;
 
-        case 13:
+        case BG_SCROLL_FIT:
             BgMap_ScrollWithMargin(bgNum, Bg_ScaleScroll(layer->pixelWidth, bg->pixelWidth, scrollX, 0xF0, 0xF0), Bg_ScaleScroll(layer->pixelHeight, bg->pixelHeight, scrollY, 0xD0, 0xD0));
             break;
 
-        case 14:
+        case BG_SCROLL_SKY_PERSPECTIVE:
             BgEffect_Bg3ScanlineParallax();
             break;
 
-        case 15:
+        case BG_SCROLL_FIT_DEEP_WAVE:
             BgMap_ScrollWithMargin(bgNum, Bg_ScaleScroll(layer->pixelWidth, bg->pixelWidth, scrollX, 0xF0, 0xF0), Bg_ScaleScroll(layer->pixelHeight, bg->pixelHeight, scrollY, 0xD0, 0xD0));
             BgEffect_DeepeningHWave(bgNum, 0, SCREEN_SIZE_Y, 1);
             break;
 
-        case 16:
+        case BG_SCROLL_FIT_WAVE:
             BgMap_ScrollWithMargin(bgNum, Bg_ScaleScroll(layer->pixelWidth, bg->pixelWidth, scrollX, 0xF0, 0xF0), Bg_ScaleScroll(layer->pixelHeight, bg->pixelHeight, scrollY, 0xD0, 0xD0));
             BgEffect_HWaveInRange(bgNum, 0, SCREEN_SIZE_Y, 2);
             break;
 
-        case 18:
+        case BG_SCROLL_FLOOR_AND_CEILING:
             BgEffect_Bg2Perspective();
             break;
 
-        case 19:
+        case BG_SCROLL_UNTIL_HEADHUNTER:
             if (!(gEwramData->gameState.bossRushMode) && (gEwramData->gameState.gameFlagsTail[GAME_FLAG_WORD(FLAG_HEADHUNTER_ROOM_CLEARED) - 2] & GAME_FLAG_BIT(FLAG_HEADHUNTER_ROOM_CLEARED)))
             {
                 gIwramData.dispCnt &= ~DCNT_BG2;
@@ -538,7 +541,7 @@ void Bg_UpdateScrollModes(void)
             BgMap_ScrollWithMargin(bgNum, scrollX, scrollY);
             break;
 
-        case 20:
+        case BG_SCROLL_SKY_BANDS:
             step = gEwramData->gameState.bgEffectFrameCounter;
             hblank = (s16 *)&gEwramData->hBlankEffect.hBlankBuffer[1 - gEwramData->hBlankEffect.currentBuffer];
             HBlankEffectSetup(0, SCREEN_SIZE_Y, 2, REG_BG3HOFS);
@@ -566,7 +569,7 @@ void Bg_UpdateScrollModes(void)
             gEwramData->hBlankEffect.requestStart = 1;
             break;
 
-        case 21:
+        case BG_SCROLL_SPIN_AFTER_JULIUS:
             if (gEwramData->gameState.gameFlagsTail[GAME_FLAG_WORD(FLAG_JULIUS_ROOM_CLEARED) - 2] & GAME_FLAG_BIT(FLAG_JULIUS_ROOM_CLEARED))
             {
                 src.texX = 0x8000;
@@ -584,25 +587,25 @@ void Bg_UpdateScrollModes(void)
             }
             break;
 
-        case 23:
+        case BG_SCROLL_FIT_X_DEEP_WAVE:
             BgMap_ScrollWithMargin(bgNum, Bg_ScaleScroll(layer->pixelWidth, bg->pixelWidth, scrollX, 0xF0, 0xF0), scrollY);
             BgEffect_DeepeningHWave(bgNum, (s32)(SCREEN_SIZE_Y * 0.7f), (s32)(SCREEN_SIZE_Y * 0.3f), 3);
             break;
 
-        case 24:
+        case BG_SCROLL_WITH_BG1_WAVE:
             BgMap_ScrollWithMargin(bgNum, scrollX, scrollY);
             BgEffect_HWaveInRange(bgNum, 0xB0, 0x200, 1);
             break;
 
-        case 25:
+        case BG_SCROLL_WAVE:
             BgEffect_HWaveInRange(bgNum, 0x70, 0x100, 1);
             break;
 
-        case 26:
+        case BG_SCROLL_BG1_SKEW_WAVE:
             BgMap_ScrollWithMargin(bgNum, scrollX, scrollY);
             break;
 
-        case 27:
+        case BG_SCROLL_SPIN_LEGION_ROOM:
             spin = gEwramData->gameState.bgEffectFrameCounter;
             src1.texX = 0x8000;
             src1.texY = 0x8000;
@@ -613,15 +616,15 @@ void Bg_UpdateScrollModes(void)
             BgAffineSet(&src1, (struct BgAffineDstData *)&gDisplayRegisters.bg2PA, 1);
             break;
 
-        case 28:
+        case BG_SCROLL_SKEW_WAVE_HIGH:
             BgEffect_SkewWaveSteep(bgNum, 0x38, 0x90);
             break;
 
-        case 29:
+        case BG_SCROLL_SKEW_WAVE_LOW:
             BgEffect_SkewWaveSteep(bgNum, 0x70, 0xCC);
             break;
 
-        case 30:
+        case BG_SCROLL_VERTICAL_WAVE:
             waveShift = 1;
             wavePhase = gEwramData->gameState.bgEffectFrameCounter;
             waveBase = &gDisplayRegisters.bgOfs[bgNum].vOfs;
@@ -641,7 +644,7 @@ void Bg_UpdateScrollModes(void)
             ofs->hOfs = layer->xPos.split.pixel;
             break;
 
-        case 31:
+        case BG_SCROLL_WITH_BG1_SWAY:
             BgMap_ScrollWithMargin(bgNum, scrollX, scrollY);
             swayLine = (s16 *)&gEwramData->hBlankEffect.hBlankBuffer[1 - gEwramData->hBlankEffect.currentBuffer];
             swayBase = &gDisplayRegisters.bgOfs[bgNum].hOfs;
@@ -656,11 +659,12 @@ void Bg_UpdateScrollModes(void)
             gEwramData->hBlankEffect.requestStart = 1;
             break;
 
-        case 32:
+        case BG_SCROLL_SPIN_REALM:
             centerX = 0x78;
             centerY = 0x50;
             direction = 1;
 
+            /* room numbers of the Chaotic Realm (sRealmNN) */
             switch (GetRoomFromMapPosition(GetEntityRoomXPositionInteger(gEwramData->playerState.player), GetEntityRoomYPositionInteger(gEwramData->playerState.player)))
             {
             case 0:
@@ -702,7 +706,7 @@ void Bg_UpdateScrollModes(void)
             BgEffect_Bg2RotateAndPulse(centerX, centerY, direction);
             break;
 
-        case 36:
+        case BG_SCROLL_WARP_ROOM:
             BgMap_ScrollWithMargin(bgNum, scrollX, scrollY);
             ripplePhase = gEwramData->gameState.bgEffectFrameCounter;
             rippleBase = &gDisplayRegisters.bgOfs[bgNum].vOfs;
@@ -950,7 +954,7 @@ void Hud_ShowEnemyName(s32 hudMessageId)
     row = 0x12;
     Text8_Print((void *)text, 0);
     textWidth = (Text8_GetPixelX() + 7) >> 3;
-    Text8_Print((void *)Text_GetLocalizedEntry(0x35E), 0);
+    Text8_Print((void *)Text_GetLocalizedEntry(TEXT_BLANK), 0);
     width = textWidth;
     dst = (u16 *)gEwramData->sharedScratchBuffer;
 
@@ -1071,7 +1075,7 @@ void Hud_ShowPickupMessage(s32 hudMessageId)
     row = 0x12;
     Text8_Print((void *)text, 0);
     textWidth = (Text8_GetPixelX() + 7) >> 3;
-    Text8_Print((void *)Text_GetLocalizedEntry(0x35E), 0);
+    Text8_Print((void *)Text_GetLocalizedEntry(TEXT_BLANK), 0);
     width = textWidth;
     AreaName_Dismiss(&gEwramData->gameState);
     Hud_CloseMessageWindow();
@@ -1271,7 +1275,7 @@ void Hud_DrawWindowPrompt(void)
 
 /**
  * @brief Open the large message window (STATE_LARGE_WINDOW_OPEN) and print
- * menu text base[kind] + n - 1 (n > 0) or text 0x361 (n == 0),
+ * menu text base[kind] + n - 1 (n > 0) or TEXT_CANNOT_SAVE_YET (n == 0),
  * then draw the window frame rows.
  */
 void Hud_ShowLargeSoulWindow(s32 soulType, s32 soulId)
@@ -1293,7 +1297,7 @@ void Hud_ShowLargeSoulWindow(s32 soulType, s32 soulId)
     textY = 2;
     column = 0;
 
-    index = 0x361;
+    index = TEXT_CANNOT_SAVE_YET;
     gEwramData->gameState.stateFlags |= STATE_LARGE_WINDOW_OPEN;
     BgPalette_LoadRange((u8 *)sSavePromptBgPalette, 7, 1, 0xF);
 
@@ -1301,17 +1305,17 @@ void Hud_ShowLargeSoulWindow(s32 soulType, s32 soulId)
     {
         switch (soulType)
         {
-        case 0:
-            index = 0x1E4;
+        case SOUL_TYPE_RED:
+            index = TEXT_RED_SOUL_DESCRIPTIONS;
             break;
-        case 1:
-            index = 0x21C;
+        case SOUL_TYPE_BLUE:
+            index = TEXT_BLUE_SOUL_DESCRIPTIONS;
             break;
-        case 2:
-            index = 0x234;
+        case SOUL_TYPE_YELLOW:
+            index = TEXT_YELLOW_SOUL_DESCRIPTIONS;
             break;
-        case 3:
-            index = 0x257;
+        case SOUL_TYPE_ABILITY:
+            index = TEXT_ABILITY_DESCRIPTIONS;
             break;
         }
         index -= 1 - soulId;
@@ -1404,21 +1408,21 @@ void Hud_ShowSoulAcquiredMessage(s32 arg0, s32 arg1, s32 arg2)
 
     switch (arg1)
     {
-    case 0:
+    case SOUL_TYPE_RED:
         first = 1;
-        arg0 += 0xE3;
+        arg0 += TEXT_RED_SOUL_NAMES;
         break;
-    case 1:
+    case SOUL_TYPE_BLUE:
         first = 2;
-        arg0 += 0x11B;
+        arg0 += TEXT_BLUE_SOUL_NAMES;
         break;
-    case 2:
+    case SOUL_TYPE_YELLOW:
         first = 3;
-        arg0 += 0x133;
+        arg0 += TEXT_YELLOW_SOUL_NAMES;
         break;
-    case 3:
+    case SOUL_TYPE_ABILITY:
         first = 6;
-        arg0 += 0x156;
+        arg0 += TEXT_ABILITY_NAMES;
         break;
     }
 
@@ -1447,7 +1451,7 @@ void Hud_ShowSoulAcquiredMessage(s32 arg0, s32 arg1, s32 arg2)
     }
     Text8_Print((void *)text, 0);
     textWidth = (Text8_GetPixelX() + 7) >> 3;
-    Text8_Print((void *)Text_GetLocalizedEntry(0x35E), 0);
+    Text8_Print((void *)Text_GetLocalizedEntry(TEXT_BLANK), 0);
     width = textWidth;
 
     if (arg2 != 0)
@@ -1684,33 +1688,33 @@ u16 BgLayer_GetInitialScrollX(u16 bg1ScrollX, u8 scrollMode, u8 widthCells, u16 
 
     switch (scrollMode)
     {
-    case 0:
-    case 8:
-    case 9:
-    case 10:
-    case 14:
-    case 17:
-    case 18:
-    case 20:
-    case 21:
-    case 22:
-    case 27:
-    case 28:
-    case 29:
-    case 30:
-    case 32:
-    case 33:
-    case 35:
+    case BG_SCROLL_NONE:
+    case BG_SCROLL_AUTO_X:
+    case BG_SCROLL_REVERSED_X:
+    case BG_SCROLL_AUTO_Y_JULIUS:
+    case BG_SCROLL_SKY_PERSPECTIVE:
+    case BG_SCROLL_UNUSED_17:
+    case BG_SCROLL_FLOOR_AND_CEILING:
+    case BG_SCROLL_SKY_BANDS:
+    case BG_SCROLL_SPIN_AFTER_JULIUS:
+    case BG_SCROLL_ROTATING_PLATFORM:
+    case BG_SCROLL_SPIN_LEGION_ROOM:
+    case BG_SCROLL_SKEW_WAVE_HIGH:
+    case BG_SCROLL_SKEW_WAVE_LOW:
+    case BG_SCROLL_VERTICAL_WAVE:
+    case BG_SCROLL_SPIN_REALM:
+    case BG_SCROLL_REALM_VORTEX:
+    case BG_SCROLL_SAVE_ROOM:
         scrollX = 0;
         break;
 
-    case 5:
-    case 7:
+    case BG_SCROLL_DOUBLE_X:
+    case BG_SCROLL_DOUBLE:
         scrollX *= 2;
         break;
 
-    case 2:
-    case 4:
+    case BG_SCROLL_HALF_X:
+    case BG_SCROLL_HALF:
         if (widthCells > 1)
         {
             scrollX /= 2;
@@ -1721,12 +1725,12 @@ u16 BgLayer_GetInitialScrollX(u16 bg1ScrollX, u8 scrollMode, u8 widthCells, u16 
         }
         break;
 
-    case 11:
-    case 13:
-    case 15:
-    case 16:
-    case 23:
-    case 31:
+    case BG_SCROLL_FIT_X:
+    case BG_SCROLL_FIT:
+    case BG_SCROLL_FIT_DEEP_WAVE:
+    case BG_SCROLL_FIT_WAVE:
+    case BG_SCROLL_FIT_X_DEEP_WAVE:
+    case BG_SCROLL_WITH_BG1_SWAY:
         if (widthCells > 1)
         {
             bg1Width = bg->pixelWidth;
@@ -1738,7 +1742,7 @@ u16 BgLayer_GetInitialScrollX(u16 bg1ScrollX, u8 scrollMode, u8 widthCells, u16 
         }
         break;
 
-    case 36:
+    case BG_SCROLL_WARP_ROOM:
         break;
     }
     return scrollX;
@@ -1759,36 +1763,36 @@ u16 BgLayer_GetInitialScrollY(u16 bg1ScrollY, u8 scrollMode, u8 heightCells, u16
 
     switch (scrollMode)
     {
-    case 0:
-    case 8:
-    case 9:
-    case 14:
-    case 17:
-    case 18:
-    case 20:
-    case 21:
-    case 22:
-    case 27:
-    case 28:
-    case 29:
-    case 30:
-    case 32:
-    case 33:
-    case 35:
+    case BG_SCROLL_NONE:
+    case BG_SCROLL_AUTO_X:
+    case BG_SCROLL_REVERSED_X:
+    case BG_SCROLL_SKY_PERSPECTIVE:
+    case BG_SCROLL_UNUSED_17:
+    case BG_SCROLL_FLOOR_AND_CEILING:
+    case BG_SCROLL_SKY_BANDS:
+    case BG_SCROLL_SPIN_AFTER_JULIUS:
+    case BG_SCROLL_ROTATING_PLATFORM:
+    case BG_SCROLL_SPIN_LEGION_ROOM:
+    case BG_SCROLL_SKEW_WAVE_HIGH:
+    case BG_SCROLL_SKEW_WAVE_LOW:
+    case BG_SCROLL_VERTICAL_WAVE:
+    case BG_SCROLL_SPIN_REALM:
+    case BG_SCROLL_REALM_VORTEX:
+    case BG_SCROLL_SAVE_ROOM:
         scrollY = 0;
         break;
 
-    case 10:
+    case BG_SCROLL_AUTO_Y_JULIUS:
         scrollY = 0xFFD0;
         break;
 
-    case 6:
-    case 7:
+    case BG_SCROLL_DOUBLE_Y:
+    case BG_SCROLL_DOUBLE:
         scrollY *= 2;
         break;
 
-    case 3:
-    case 4:
+    case BG_SCROLL_HALF_Y:
+    case BG_SCROLL_HALF:
         if (heightCells > 1U)
         {
             scrollY /= 2;
@@ -1799,8 +1803,8 @@ u16 BgLayer_GetInitialScrollY(u16 bg1ScrollY, u8 scrollMode, u8 heightCells, u16
         }
         break;
 
-    case 12:
-    case 13:
+    case BG_SCROLL_FIT_Y:
+    case BG_SCROLL_FIT:
         if (heightCells <= 1U)
         {
             scrollY = 0;
@@ -1812,13 +1816,13 @@ u16 BgLayer_GetInitialScrollY(u16 bg1ScrollY, u8 scrollMode, u8 heightCells, u16
         }
         break;
 
-    case 15:
-    case 16:
+    case BG_SCROLL_FIT_DEEP_WAVE:
+    case BG_SCROLL_FIT_WAVE:
         bg1Height = bg->pixelHeight;
         scrollY = (scrollY * (pixelHeight - 0xD0)) / (bg1Height - 0xD0);
         break;
 
-    case 36:
+    case BG_SCROLL_WARP_ROOM:
         break;
     }
 

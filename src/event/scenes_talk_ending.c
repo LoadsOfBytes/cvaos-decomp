@@ -37,13 +37,15 @@
 #include "data/scene_data.h"
 #include "data/rooms.h"
 #include "constants/game_flags.h"
+#include "constants/item_ids.h"
 #include "constants/entity_states.h"
 #include "constants/player_states.h"
+#include "constants/text_ids.h"
 
 /* Per-scanline affine transition driven by the owner's event phase. */
 
 void EventSceneMinaTalk_PickConversation(struct EwramData_EntityData *entity);
-void EventSceneMinaTalk_SelectScript36(struct EwramData_EntityData *entity);
+void EventSceneMinaTalk_PickHowAreYou(struct EwramData_EntityData *entity);
 void Conversation_Setup(s32 script, s32 group, s32 entry);
 void EventSceneUnconsciousYoko_PickScript(struct EwramData_EntityData *entity);
 
@@ -530,7 +532,7 @@ s32 EventSceneMeetHammer_Update(struct EwramData_EntityData *entity)
     {
     case EVENT_SCENE_START:
         Music_SetCurrent(MUS_HAMMER_COMPANY);
-        TextWindow_Begin(0x28);
+        TextWindow_Begin(TEXT_MEET_HAMMER);
         ewram->gameState.textWindowPause = 1;
         entity->state++;
         /* fall through */
@@ -701,12 +703,12 @@ s32 EventSceneHammerTalk_Update(struct EwramData_EntityData *entity)
             actors->player->accelX.whole = 0;
             if (actors->player->velY.whole < 0)
                 actors->player->velY.whole = 0;
-            entity->ext.event26.textId = 0x2D;
+            entity->ext.event26.textId = TEXT_HAMMER_WELCOME_BACK;
             if (GameFlag_IsSomaAwakened())
             {
                 if (!GameFlag_GetMask(FLAG_HAMMER_TALK_AWAKENED))
                 {
-                    entity->ext.event26.textId = 0x2C;
+                    entity->ext.event26.textId = TEXT_HAMMER_TALK_AWAKENED;
                     GameFlag_Set(FLAG_HAMMER_TALK_AWAKENED);
                 }
             }
@@ -714,7 +716,7 @@ s32 EventSceneHammerTalk_Update(struct EwramData_EntityData *entity)
             {
                 if (!GameFlag_GetMask(FLAG_HAMMER_TALK_RESCUE))
                 {
-                    entity->ext.event26.textId = 0x2B;
+                    entity->ext.event26.textId = TEXT_HAMMER_TALK_RESCUE;
                     GameFlag_Set(FLAG_HAMMER_TALK_RESCUE);
                 }
             }
@@ -722,7 +724,7 @@ s32 EventSceneHammerTalk_Update(struct EwramData_EntityData *entity)
             {
                 if (!GameFlag_GetMask(FLAG_HAMMER_TALK_TRAP))
                 {
-                    entity->ext.event26.textId = 0x2A;
+                    entity->ext.event26.textId = TEXT_HAMMER_TALK_TRAP;
                     GameFlag_Set(FLAG_HAMMER_TALK_TRAP);
                 }
             }
@@ -730,7 +732,7 @@ s32 EventSceneHammerTalk_Update(struct EwramData_EntityData *entity)
             {
                 if (!GameFlag_GetMask(FLAG_HAMMER_TALK_MET))
                 {
-                    entity->ext.event26.textId = 0x29;
+                    entity->ext.event26.textId = TEXT_HAMMER_TALK_MET;
                     GameFlag_Set(FLAG_HAMMER_TALK_MET);
                 }
             }
@@ -770,7 +772,7 @@ s32 EventSceneHammerTalk_Update(struct EwramData_EntityData *entity)
         *song = 0x26;
         data->gameState.currentSong = 0;
         PlaySong(0x26);
-        entity->ext.event26.textId = 0x2D;
+        entity->ext.event26.textId = TEXT_HAMMER_WELCOME_BACK;
         entity->state = HAMMER_TALK_STATE_WAIT_FOR_PLAYER;
         break;
     }
@@ -818,7 +820,7 @@ void EventSceneMinaTalk_Init(struct EwramData_EntityData *entity)
  * away): waits for the player to press up/talk inside its 0x30 x 0x40 box,
  * stops the player, picks the conversation
  * (EventSceneMinaTalk_PickConversation, the Hammer branch with heal set, or
- * 0x44 / EventSceneMinaTalk_SelectScript36), faces away from the player and
+ * TEXT_MINA_ACTING_STRANGE / EventSceneMinaTalk_PickHowAreYou), faces away from the player and
  * runs it (TextWindow_Begin); after the text (TextWindow_Update) restores the
  * area music 0x26 and either returns to waiting or (MINA_TALK_STATE_RETURN) walks off until it
  * is 0x30 px past the player.
@@ -860,10 +862,10 @@ s32 EventSceneMinaTalk_Update(struct EwramData_EntityData *entity)
             else if (GameFlag_IsSomaAwakened())
             {
                 Conversation_Reset();
-                entity->ext.event27.textId = 0x44;
+                entity->ext.event27.textId = TEXT_MINA_ACTING_STRANGE;
             }
             else
-                EventSceneMinaTalk_SelectScript36(entity);
+                EventSceneMinaTalk_PickHowAreYou(entity);
             facing = 0;
             data = gEwramData;
             if (entity->posX.whole < data->playerState.player->posX.whole)
@@ -961,11 +963,12 @@ static inline void NextEntry(struct ConversationState *state, u8 *index, struct 
 /**
  * @brief 66308 | Pick the conversation of a town character into textId: story
  * scripts first (flags FLAG_MINA_TALK_AWAKENED/FLAG_MINA_TALK_ITEMS with three
- * inventory items, FLAG_YOKO_RESCUED, 0x2E, 0x21, 0x20 via GameFlag_GetMask /
- * GameFlag_TestAndSet). Otherwise small talk 0x45: group 0..6 by progress,
- * entry from the 7 x 8 table sEventSceneMinaTalkTable cycling through the
+ * inventory items, FLAG_YOKO_RESCUED, FLAG_MET_HAMMER, FLAG_MET_GRAHAM,
+ * FLAG_PROLOGUE_DONE via GameFlag_GetMask /
+ * GameFlag_TestAndSet). Otherwise a hint from Arikado: group 0..6 by progress,
+ * MINA_HINT_* from the 7 x 8 table sEventSceneMinaTalkTable cycling through the
  * low nibble of pad_133E8[0] (restarted when the group changes), skipping
- * entries 7 / 9 while flags FLAG_WARP_ROOM_USED / FLAG_FLOATING_GARDEN_ROOM5
+ * MINA_HINT_ALTAR_DEMON / MINA_HINT_TWISTED_SPACE while flags FLAG_WARP_ROOM_USED / FLAG_FLOATING_GARDEN_ROOM5
  * are set.
  */
 void EventSceneMinaTalk_PickConversation(struct EwramData_EntityData *entity)
@@ -974,15 +977,15 @@ void EventSceneMinaTalk_PickConversation(struct EwramData_EntityData *entity)
     if (GameFlag_IsSomaAwakened())
     {
         if (!GameFlag_TestAndSet(FLAG_MINA_TALK_AWAKENED))
-            entity->ext.event27.textId = 0x43;
+            entity->ext.event27.textId = TEXT_MINA_TALK_AWAKENED;
     }
     else
     {
         struct EwramData *ew = gEwramData;
         s32 done = 0;
 
-        if (!GameFlag_GetMask(FLAG_MINA_TALK_ITEMS) && ew->playerStatus.itemInventory[0x1A] && ew->playerStatus.itemInventory[0x1B]
-            && ew->playerStatus.itemInventory[0x1C])
+        if (!GameFlag_GetMask(FLAG_MINA_TALK_ITEMS) && ew->playerStatus.itemInventory[ITEM_ID_ANCIENT_BOOK_1] && ew->playerStatus.itemInventory[ITEM_ID_ANCIENT_BOOK_2]
+            && ew->playerStatus.itemInventory[ITEM_ID_ANCIENT_BOOK_3])
         {
             GameFlag_Set(FLAG_MINA_TALK_ITEMS);
             done = 1;
@@ -990,38 +993,38 @@ void EventSceneMinaTalk_PickConversation(struct EwramData_EntityData *entity)
         if (done)
         {
             struct ConversationState *state = (struct ConversationState *)&gEwramData->sharedScratchBuffer[0x500];
-            entity->ext.event27.textId = 0x45;
-            state->script = 0x45;
+            entity->ext.event27.textId = TEXT_MINA_ARIKADO_MESSAGE;
+            state->script = TEXT_MINA_ARIKADO_MESSAGE;
             state->step = 0;
-            state->group = 4;
-            state->entry = 8;
+            state->group = CONVERSATION_HINT;
+            state->entry = MINA_HINT_ANCIENT_BOOKS;
         }
         else if (GameFlag_GetMask(FLAG_YOKO_RESCUED))
         {
             if (!GameFlag_TestAndSet(FLAG_MINA_TALK_RESCUE))
-                entity->ext.event27.textId = 0x30;
+                entity->ext.event27.textId = TEXT_MINA_TALK_RESCUE;
             else if (!(RandomNumberGenerator() & 1))
             {
-                entity->ext.event27.textId = 0x31;
-                Conversation_Setup(0x31, 0, 0);
+                entity->ext.event27.textId = TEXT_MINA_HOW_IS_YOKO;
+                Conversation_Setup(TEXT_MINA_HOW_IS_YOKO, CONVERSATION_MINA_ABOUT_YOKO, 0);
             }
         }
         else if (GameFlag_GetMask(FLAG_MET_HAMMER))
         {
             if (!GameFlag_TestAndSet(FLAG_MINA_TALK_HAMMER))
-                entity->ext.event27.textId = 0x2F;
+                entity->ext.event27.textId = TEXT_MINA_TALK_HAMMER;
             else if (!GameFlag_TestAndSet(FLAG_MINA_TALK_GRAHAM))
-                entity->ext.event27.textId = 0x53;
+                entity->ext.event27.textId = TEXT_MINA_TALK_GRAHAM;
         }
         else if (GameFlag_GetMask(FLAG_MET_GRAHAM))
         {
             if (!GameFlag_TestAndSet(FLAG_MINA_TALK_GRAHAM))
-                entity->ext.event27.textId = 0x53;
+                entity->ext.event27.textId = TEXT_MINA_TALK_GRAHAM;
         }
         else if (GameFlag_GetMask(FLAG_PROLOGUE_DONE))
         {
             if (!GameFlag_TestAndSet(FLAG_MINA_TALK_PROLOGUE))
-                entity->ext.event27.textId = 0x2E;
+                entity->ext.event27.textId = TEXT_MINA_TALK_PROLOGUE;
         }
     }
     if (entity->ext.event27.textId == 0)
@@ -1032,15 +1035,15 @@ void EventSceneMinaTalk_PickConversation(struct EwramData_EntityData *entity)
         s32 last = save->pad_133E8[0] >> 4;
         struct ConversationState *state = (struct ConversationState *)&gEwramData->sharedScratchBuffer[0x500];
 
-        entity->ext.event27.textId = 0x45;
-        state->script = 0x45;
+        entity->ext.event27.textId = TEXT_MINA_ARIKADO_MESSAGE;
+        state->script = TEXT_MINA_ARIKADO_MESSAGE;
         state->step = group;
-        state->group = 4;
+        state->group = CONVERSATION_HINT;
         state->entry = RandomNumberGenerator() % 9;
         if (GameFlag_IsSomaAwakened())
         {
             group = 5;
-            state->group = 6;
+            state->group = CONVERSATION_HINT_AWAKENED;
         }
         else if (GameFlag_GetMask(FLAG_MET_GRAHAM))
         {
@@ -1077,26 +1080,26 @@ void EventSceneMinaTalk_PickConversation(struct EwramData_EntityData *entity)
         if (group != last)
             save->pad_133E8[0] = group << 4;
         NextEntry(state, &save->pad_133E8[0], &table, group);
-        if (GameFlag_GetMask(FLAG_WARP_ROOM_USED) && state->entry == 7)
+        if (GameFlag_GetMask(FLAG_WARP_ROOM_USED) && state->entry == MINA_HINT_ALTAR_DEMON)
         {
             do
             {
                 NextEntry(state, &save->pad_133E8[0], &table, group);
-            } while (state->entry == 7);
+            } while (state->entry == MINA_HINT_ALTAR_DEMON);
         }
-        if (GameFlag_GetMask(FLAG_FLOATING_GARDEN_ROOM5) && state->entry == 9)
+        if (GameFlag_GetMask(FLAG_FLOATING_GARDEN_ROOM5) && state->entry == MINA_HINT_TWISTED_SPACE)
         {
             do
             {
                 NextEntry(state, &save->pad_133E8[0], &table, group);
-            } while (state->entry == 9);
+            } while (state->entry == MINA_HINT_TWISTED_SPACE);
         }
     }
 }
 
 /**
  * @brief For steps 0/1 load a selected entry or closing text and advance the
- * step; groups 4/6 use the supplied entry, others randomize; return one when
+ * step; the hints use the supplied entry, others randomize; return one when
  * loaded.
  */
 s32 Conversation_LoadNextText(void)
@@ -1123,7 +1126,7 @@ s32 Conversation_LoadNextText(void)
             u16 index;
             u16 *entries;
             u32 offset;
-            if (group == 4 || group == 6)
+            if (group == CONVERSATION_HINT || group == CONVERSATION_HINT_AWAKENED)
                 index = entry;
             else
                 index = RandomNumberGenerator() % list->count;
@@ -1165,25 +1168,25 @@ void Conversation_Reset(void)
 }
 
 /**
- * @brief Select conversation script 0x36 with group 1, 2 or 3 depending on
- * event flags FLAG_MET_HAMMER and FLAG_YOKO_RESCUED.
+ * @brief Let Soma ask how Mina is; her answer gets worse with the event
+ * flags FLAG_MET_HAMMER and FLAG_YOKO_RESCUED.
  */
-void EventSceneMinaTalk_SelectScript36(struct EwramData_EntityData *entity)
+void EventSceneMinaTalk_PickHowAreYou(struct EwramData_EntityData *entity)
 {
     struct ConversationState *state = (struct ConversationState *)&gEwramData->sharedScratchBuffer[0x500];
-    entity->ext.event27.textId = 0x36;
-    state->script = 0x36;
+    entity->ext.event27.textId = TEXT_MINA_HOW_ARE_YOU;
+    state->script = TEXT_MINA_HOW_ARE_YOU;
     state->step = 0;
     state->entry = 0;
     if (GameFlag_GetMask(FLAG_MET_HAMMER))
     {
         if (GameFlag_GetMask(FLAG_YOKO_RESCUED))
-            state->group = 3;
+            state->group = CONVERSATION_MINA_ILL;
         else
-            state->group = 2;
+            state->group = CONVERSATION_MINA_TIRED;
     }
     else
-        state->group = 1;
+        state->group = CONVERSATION_MINA_WELL;
 }
 
 /**
@@ -1237,19 +1240,19 @@ s32 EventSceneUnconsciousYoko_Update(struct EwramData_EntityData *entity)
     return result;
 }
 
-/* Occasionally select script 0x59, otherwise initialize script 0x54. */
+/* After the awakening Yoko sometimes hallucinates, otherwise she is asleep. */
 void EventSceneUnconsciousYoko_PickScript(struct EwramData_EntityData *entity)
 {
     entity->ext.event28.textId = 0;
     if (GameFlag_IsSomaAwakened() && (RandomNumberGenerator() & 15) <= 3)
-        entity->ext.event28.textId = 0x59;
+        entity->ext.event28.textId = TEXT_YOKO_HALLUCINATES;
     if (entity->ext.event28.textId == 0)
     {
         struct ConversationState *state = (struct ConversationState *)&gEwramData->sharedScratchBuffer[0x500];
-        entity->ext.event28.textId = 0x54;
-        state->script = 0x54;
+        entity->ext.event28.textId = TEXT_YOKO_SILENT;
+        state->script = TEXT_YOKO_SILENT;
         state->step = 0;
-        state->group = 5;
+        state->group = CONVERSATION_YOKO_UNCONSCIOUS;
         state->entry = 0;
     }
 }

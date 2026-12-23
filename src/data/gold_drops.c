@@ -4,51 +4,52 @@
  */
 #include "types.h"
 #include "data/engine_data.h"
+#include "constants/text_ids.h"
 
 const struct GoldDrop sGoldDrops[] = {
     [0] = {
         .amount = 1,
-        .message = 0x343,
+        .message = TEXT_GOLD_1,
         .palette = 6,
         .frame = 21,
         .animated = 1,
     },
     [1] = {
         .amount = 10,
-        .message = 0x33F,
+        .message = TEXT_GOLD_10,
         .palette = 7,
         .frame = 21,
         .animated = 1,
     },
     [2] = {
         .amount = 50,
-        .message = 0x340,
+        .message = TEXT_GOLD_50,
         .palette = 9,
         .frame = 21,
         .animated = 1,
     },
     [3] = {
         .amount = 100,
-        .message = 0x346,
+        .message = TEXT_GOLD_100,
         .palette = 8,
         .frame = 21,
         .animated = 1,
     },
     [4] = {
         .amount = 500,
-        .message = 0x341,
+        .message = TEXT_GOLD_500,
         .palette = 6,
         .frame = 33,
     },
     [5] = {
         .amount = 1000,
-        .message = 0x342,
+        .message = TEXT_GOLD_1000,
         .palette = 7,
         .frame = 33,
     },
     [6] = {
         .amount = 2000,
-        .message = 0x349,
+        .message = TEXT_GOLD_2000,
         .palette = 8,
         .frame = 33,
     },

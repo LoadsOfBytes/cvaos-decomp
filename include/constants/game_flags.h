@@ -41,21 +41,21 @@
 #define FLAG_RETURNED_HOME              0x2C /* EventSceneReturnHome */
 #define FLAG_ENDING_SEEN                0x2D /* EventSceneEndingWakeUp, EventSceneJuliusModeEnding, EventSceneJuliusKeepsPromise */
 #define FLAG_MET_HAMMER                 0x2E /* EventSceneMeetHammer */
-#define FLAG_HAMMER_TALK_MET            0x2F /* EventSceneHammerTalk text 0x29 (after FLAG_MET_HAMMER) */
-#define FLAG_HAMMER_TALK_TRAP           0x30 /* EventSceneHammerTalk text 0x2A (after FLAG_YOKO_PLANS_TRAP) */
-#define FLAG_HAMMER_TALK_RESCUE         0x31 /* EventSceneHammerTalk text 0x2B (after FLAG_YOKO_RESCUED) */
-#define FLAG_HAMMER_TALK_AWAKENED       0x32 /* EventSceneHammerTalk text 0x2C (after FLAG_SOMA_AWAKENED) */
-#define FLAG_MINA_TALK_PROLOGUE         0x33 /* EventSceneMinaTalk text 0x2E (after FLAG_PROLOGUE_DONE) */
-#define FLAG_MINA_TALK_HAMMER           0x34 /* EventSceneMinaTalk text 0x2F (after FLAG_MET_HAMMER) */
-#define FLAG_MINA_TALK_RESCUE           0x35 /* EventSceneMinaTalk text 0x30 (after FLAG_YOKO_RESCUED) */
-#define FLAG_MINA_TALK_AWAKENED         0x36 /* EventSceneMinaTalk text 0x43 (after FLAG_SOMA_AWAKENED) */
-#define FLAG_MINA_TALK_GRAHAM           0x37 /* EventSceneMinaTalk text 0x53 (after FLAG_MET_GRAHAM) */
+#define FLAG_HAMMER_TALK_MET            0x2F /* EventSceneHammerTalk TEXT_HAMMER_TALK_MET (after FLAG_MET_HAMMER) */
+#define FLAG_HAMMER_TALK_TRAP           0x30 /* EventSceneHammerTalk TEXT_HAMMER_TALK_TRAP (after FLAG_YOKO_PLANS_TRAP) */
+#define FLAG_HAMMER_TALK_RESCUE         0x31 /* EventSceneHammerTalk TEXT_HAMMER_TALK_RESCUE (after FLAG_YOKO_RESCUED) */
+#define FLAG_HAMMER_TALK_AWAKENED       0x32 /* EventSceneHammerTalk TEXT_HAMMER_TALK_AWAKENED (after FLAG_SOMA_AWAKENED) */
+#define FLAG_MINA_TALK_PROLOGUE         0x33 /* EventSceneMinaTalk TEXT_MINA_TALK_PROLOGUE (after FLAG_PROLOGUE_DONE) */
+#define FLAG_MINA_TALK_HAMMER           0x34 /* EventSceneMinaTalk TEXT_MINA_TALK_HAMMER (after FLAG_MET_HAMMER) */
+#define FLAG_MINA_TALK_RESCUE           0x35 /* EventSceneMinaTalk TEXT_MINA_TALK_RESCUE (after FLAG_YOKO_RESCUED) */
+#define FLAG_MINA_TALK_AWAKENED         0x36 /* EventSceneMinaTalk TEXT_MINA_TALK_AWAKENED (after FLAG_SOMA_AWAKENED) */
+#define FLAG_MINA_TALK_GRAHAM           0x37 /* EventSceneMinaTalk TEXT_MINA_TALK_GRAHAM (after FLAG_MET_GRAHAM) */
 #define FLAG_UNCONSCIOUS_YOKO           0x38 /* EventSceneUnconsciousYoko */
-#define FLAG_WARP_ROOM_USED             0x39 /* WarpRoom_Update (first warp); Mina skips talk entry 7 */
+#define FLAG_WARP_ROOM_USED             0x39 /* WarpRoom_Update (first warp); Mina skips MINA_HINT_ALTAR_DEMON */
 #define FLAG_SOMA_AWAKENED              0x3A /* EventSceneSomaAwakens (after Graham's defeat) */
-#define FLAG_MINA_TALK_ITEMS            0x3B /* EventSceneMinaTalk with items 0x1A, 0x1B, 0x1C; set on a new game */
+#define FLAG_MINA_TALK_ITEMS            0x3B /* EventSceneMinaTalk with the three ancient books; set on a new game */
 #define FLAG_FLOATING_GARDEN_ROOM1      0x3C /* RoomTransition_Update: entered room 1 of area 5 */
-#define FLAG_FLOATING_GARDEN_ROOM5      0x3D /* RoomTransition_Update: entered room 5 of area 5; Mina skips talk entry 9 */
+#define FLAG_FLOATING_GARDEN_ROOM5      0x3D /* RoomTransition_Update: entered room 5 of area 5; Mina skips MINA_HINT_TWISTED_SPACE */
 
 /* Flags read directly through gameFlags / gameFlagsTail. */
 #define FLAG_NAME_NOUSE                 0x54 /* name code NOUSE: items cannot be used; kept on a new game */

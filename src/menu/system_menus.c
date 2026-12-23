@@ -24,11 +24,12 @@
 #include "constants/songs.h"
 #include "constants/languages.h"
 #include "constants/soul_types.h"
+#include "constants/text_ids.h"
 
 extern s32 MenuGrid_MoveCursor(struct EwramData_EntityData *page, s32 repeated);
 extern void *memcpy(void *dst, const void *src, unsigned long size);
 
-void AbilityMenu_PrintSelectedName(struct EwramData_EntityData *entity);
+void AbilityMenu_PrintSelectedDescription(struct EwramData_EntityData *entity);
 void AbilityMenu_DrawMarkers(struct EwramData_EntityData *entity);
 void ButtonConfigMenu_Redraw(struct EwramData_EntityData *entity);
 void ButtonConfigMenu_DrawSprites(void *unusedMenu);
@@ -68,7 +69,7 @@ void AbilityMenu_Open(struct EwramData_EntityData *page)
     MenuPage_Reset(page);
     page->ext.menuList.count = 6;
     Text12_SetupTileRegion(4, 0xD, 0x3200, 0x1F, 4);
-    AbilityMenu_PrintSelectedName(page);
+    AbilityMenu_PrintSelectedDescription(page);
     for (i = 0; i < page->ext.menuList.count >> 1; i++)
     {
         HudMap_WriteTilesWide(3, i * 2 + 4, i * 0x20 + 0x3380, 10);
@@ -88,9 +89,9 @@ void AbilityMenu_Open(struct EwramData_EntityData *page)
         if (odd)
             Text8_SetPixelCursor(0x80, yy);
         if (SoulInventory_GetSoulTotal(SOUL_TYPE_ABILITY, i))
-            Text8_Print(Text_GetLocalizedEntry(i + 0x156), 0);
+            Text8_Print(Text_GetLocalizedEntry(i + TEXT_ABILITY_NAMES), 0);
         else
-            Text8_Print(Text_GetLocalizedEntry(0x34F), 0);
+            Text8_Print(Text_GetLocalizedEntry(TEXT_NONE), 0);
     }
     Cursor_SetTilePosition((page->ext.menuList.cursor & 1) ? 0x10 : 2, (page->ext.menuList.cursor >> 1) * 2 + 4);
     Cursor_Draw();
@@ -144,9 +145,9 @@ s32 AbilityMenu_Update(struct EwramData_EntityData *page)
         {
             PlaySong(SE_MENU_CURSOR);
             if (SoulInventory_GetSoulTotal(SOUL_TYPE_ABILITY, page->ext.menuList.cursor))
-                text = page->ext.menuList.cursor + 0x257;
+                text = page->ext.menuList.cursor + TEXT_ABILITY_DESCRIPTIONS;
             else
-                text = 0x34F;
+                text = TEXT_NONE;
             Text12_ClearRegion();
             MenuText_Print(text);
         }
@@ -167,20 +168,20 @@ s32 AbilityMenu_Update(struct EwramData_EntityData *page)
 }
 
 /**
- * @brief 4BCA0 | Show the name of ability soul cursor when it is owned,
- * otherwise text 0x34F.
+ * @brief 4BCA0 | Show the description of ability soul cursor when it is
+ * owned, otherwise TEXT_NONE.
  *
  * Declared without the u16 tile parameter here: the original passes the tile
  * untruncated (implicit declaration).
  */
-void AbilityMenu_PrintSelectedName(struct EwramData_EntityData *entity)
+void AbilityMenu_PrintSelectedDescription(struct EwramData_EntityData *entity)
 {
     s32 text;
 
     if (SoulInventory_GetSoulTotal(SOUL_TYPE_ABILITY, entity->ext.menuPage.cursor))
-        text = entity->ext.menuPage.cursor + 0x257;
+        text = entity->ext.menuPage.cursor + TEXT_ABILITY_DESCRIPTIONS;
     else
-        text = 0x34F;
+        text = TEXT_NONE;
 
     Text12_ClearRegion();
     MenuText_Print(text);
@@ -210,8 +211,8 @@ void AbilityMenu_DrawMarkers(struct EwramData_EntityData *entity)
 
 /**
  * @brief 4BD38 | Menu save page: when saving is not possible show message
- * 0x360 / 0x361 and play the error sound, otherwise show the save prompt
- * (texts 0x34B / 0x34D) and place the cursor.
+ * TEXT_CANNOT_PAUSE / TEXT_CANNOT_SAVE_YET and play the error sound, otherwise show the save prompt
+ * (yes / no) and place the cursor.
  */
 void SaveMenu_Open(struct EwramData_EntityData *page)
 {
@@ -224,29 +225,29 @@ void SaveMenu_Open(struct EwramData_EntityData *page)
     SaveData_ReadSlotHeader(ew->gameState.currentSaveSlot, 0);
     if (ew->gameState.bossRushMode)
     {
-        MenuText_ClearAndPrint(0x360);
+        MenuText_ClearAndPrint(TEXT_CANNOT_PAUSE);
         page->state = SAVE_MENU_STATE_MESSAGE;
         PlaySong(SE_MENU_DENIED);
     }
     else if (gEwramData->gameState.stateFlags & STATE_BOSS_FIGHT)
     {
-        MenuText_ClearAndPrint(0x360);
+        MenuText_ClearAndPrint(TEXT_CANNOT_PAUSE);
         page->state = SAVE_MENU_STATE_MESSAGE;
         PlaySong(SE_MENU_DENIED);
     }
     else if (slot->playTime == 0)
     {
-        MenuText_ClearAndPrint(0x361);
+        MenuText_ClearAndPrint(TEXT_CANNOT_SAVE_YET);
         page->state = SAVE_MENU_STATE_MESSAGE;
         PlaySong(SE_MENU_DENIED);
     }
     else
     {
-        MenuText_ClearAndPrint(0x36A);
+        MenuText_ClearAndPrint(TEXT_PAUSE_THE_GAME);
         Text12_SetCursor(4, 1);
-        Text12_Print(Text_GetLocalizedEntry(0x34B), 0);
+        Text12_Print(Text_GetLocalizedEntry(TEXT_YES), 0);
         Text12_SetCursor(0xC, 1);
-        Text12_Print(Text_GetLocalizedEntry(0x34D), 0);
+        Text12_Print(Text_GetLocalizedEntry(TEXT_NO), 0);
         Text12_SetCursor(0, 0);
         page->ext.menuListU.cursor = 1;
         page->state = SAVE_MENU_STATE_PROMPT;
@@ -266,7 +267,7 @@ enum {
 
 /**
  * @brief 4BE0C | Menu save page update: A saves to the current slot
- * (messages 0x366 / 0x36B / 0x386), left/right toggles the yes/no cursor,
+ * (TEXT_GAME_SAVED or TEXT_SAVE_FAILED), left/right toggles the yes/no cursor,
  * after a successful save fades out and returns to the title.
  *
  * @return -1 when the page is left, 0 otherwise
@@ -291,20 +292,20 @@ s32 SaveMenu_Update(struct EwramData_EntityData *page)
     case SAVE_MENU_STATE_PROMPT:
         if (new & (KEY_A | KEY_B))
         {
-            msg = 0x366;
+            msg = TEXT_PAUSE_MENU_PAUSE;
             if ((new & KEY_A) && !(page->ext.menuListU.cursor & 1))
             {
                 SaveData_UpdateSlotSummary(g);
                 if (SaveData_SaveSlotToSram(gEwramData->gameState.currentSaveSlot + 1) == 0)
                 {
-                    msg += 5;
+                    msg = TEXT_GAME_SAVED;
                     PlaySong(SE_MENU_CONFIRM);
                     page->state++;
                 }
                 else
                 {
                     PlaySong(SE_MENU_DENIED);
-                    msg = 0x386;
+                    msg = TEXT_SAVE_FAILED;
                     page->state = SAVE_MENU_STATE_MESSAGE;
                 }
             }
@@ -414,7 +415,7 @@ void ButtonConfigMenu_Open(struct EwramData_EntityData *menu)
     for (j = 0; j <= 2; j++)
         HudMap_WriteTilesWide(5, j + 0xF, j * 0x20 + 0x3200, 0x18);
     Text12_SetRegion(0, 0, 0x20, 2);
-    MenuText_ClearAndPrint(0x352);
+    MenuText_ClearAndPrint(TEXT_BUTTONS_RESTORE_DEFAULT);
     menu->ext.buttonConfigPage.error = 0;
     menu->ext.buttonConfigPage.active = 1;
     ButtonConfigMenu_Redraw(menu);
@@ -452,7 +453,7 @@ s32 ButtonConfigMenu_Update(struct EwramData_EntityData *page)
     ret = (new & (KEY_B | KEY_START)) ? -1 : 0;
     if (page->ext.buttonConfigPage.error && (new & ~0xA))
     {
-        MenuText_ClearAndPrint(0x352);
+        MenuText_ClearAndPrint(TEXT_BUTTONS_RESTORE_DEFAULT);
         page->ext.buttonConfigPage.error = 0;
     }
     if (ret)
@@ -466,7 +467,7 @@ s32 ButtonConfigMenu_Update(struct EwramData_EntityData *page)
             if (settings->buttons[i] & used)
             {
                 PlaySong(SE_MENU_DENIED);
-                MenuText_ClearAndPrint(0x353);
+                MenuText_ClearAndPrint(TEXT_BUTTONS_CONFLICT);
                 page->ext.buttonConfigPage.error = 1;
                 ret = 0;
                 break;

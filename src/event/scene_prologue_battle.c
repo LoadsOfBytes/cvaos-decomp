@@ -35,6 +35,7 @@
 #include "constants/hit_flags.h"
 #include "constants/soul_ids.h"
 #include "constants/soul_types.h"
+#include "constants/text_ids.h"
 
 #define SET_MOSAIC(t) \
     { \
@@ -344,7 +345,7 @@ s32 EventScenePrologueBattle_Update(struct EwramData_EntityData *entity)
         }
         else
         {
-            TextWindow_Begin(0xC);
+            TextWindow_Begin(TEXT_PROLOGUE);
             entity->state++;
             entity->stage = 0;
             entity->subState = 0;
@@ -378,12 +379,12 @@ s32 EventScenePrologueBattle_Update(struct EwramData_EntityData *entity)
         if (Entity_IsInRect(gEwramData->playerState.player, (s16)(entity->ext.event03.actor1->posX.split.pixel - 0x20), (s16)(entity->ext.event03.actor1->posY.split.pixel - 0x20), 0x40, 0x40))
         {
             found = 1;
-            convo = 0xE;
+            convo = TEXT_PROLOGUE_ARIKADO;
         }
         else if (Entity_IsInRect(gEwramData->playerState.player, (s16)(entity->ext.event03.actor0->posX.split.pixel - 0x20), (s16)(entity->ext.event03.actor0->posY.split.pixel - 0x20), 0x40, 0x40))
         {
             found = 1;
-            convo = 0xD;
+            convo = TEXT_PROLOGUE_MINA;
         }
         if (found == 0)
             break;

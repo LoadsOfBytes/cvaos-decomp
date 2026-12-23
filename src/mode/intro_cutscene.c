@@ -32,6 +32,7 @@
 #include "data/rooms.h"
 #include "constants/game_flags.h"
 #include "constants/areas.h"
+#include "constants/text_ids.h"
 
 const u8 sBossRushStartItems[] = {
     0x3, 0x4, 0x5, 0x6, 0x17, 0x18, 0xFF,
@@ -702,7 +703,7 @@ void IntroCutscene_UpdateFloatingSprite(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Print the next line of the intro story text (text 0xB) into the
+ * @brief Print the next line of the intro story text (TEXT_INTRO_STORY) into the
  * scrolling text window.
  */
 s32 IntroCutsceneText_PrintNextLine(struct EwramData_EntityData *entity)
@@ -714,7 +715,7 @@ s32 IntroCutsceneText_PrintNextLine(struct EwramData_EntityData *entity)
     s32 more;
     s32 argPos;
 
-    text = Text_GetLocalizedEntry(0xB);
+    text = Text_GetLocalizedEntry(TEXT_INTRO_STORY);
     more = 1;
     Text12_SetRegion(4, Mod(entity->ext.introText.row, 0x15), 0x25, 1);
     Text12_ClearRegion();

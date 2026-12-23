@@ -94,8 +94,8 @@ struct ParticleFrames {
 };
 
 struct ConversationTextList {
-    u16 unused_0;
-    u16 closingText;
+    u16 openingText; // started by TextWindow_Begin, not read from here
+    u16 closingText; // TEXT_*
     u16 count;
     u16 entries[1];
 };

@@ -29,6 +29,7 @@
 #include "constants/game_flags.h"
 #include "constants/areas.h"
 #include "constants/languages.h"
+#include "constants/text_ids.h"
 
 /* Steps of MainMenu_UpdateDataCopy. */
 enum {
@@ -910,7 +911,7 @@ void MainMenu_DrawSlotSummary(struct EwramData_EntityData *entity, struct SaveHe
         Text8_SetRegion(0, panel + 6, 0x1E, 1);
         Text8_ClearRegion();
         area = SaveHeader_GetDisplayArea(header);
-        Text8_Print((void *)Text_GetLocalizedEntry(area + 0x3B7), 0);
+        Text8_Print((void *)Text_GetLocalizedEntry(area + TEXT_AREA_NAMES), 0);
         break;
 
     case LANGUAGE_GERMAN:
@@ -927,7 +928,7 @@ void MainMenu_DrawSlotSummary(struct EwramData_EntityData *entity, struct SaveHe
         Text8_SetRegion(0, panel + 6, 0x1E, 1);
         Text8_ClearRegion();
         area = SaveHeader_GetDisplayArea(header);
-        Text8_Print((void *)Text_GetLocalizedEntry(area + 0x3B7), 0);
+        Text8_Print((void *)Text_GetLocalizedEntry(area + TEXT_AREA_NAMES), 0);
         break;
 
     default:
@@ -946,7 +947,7 @@ void MainMenu_DrawSlotSummary(struct EwramData_EntityData *entity, struct SaveHe
         Text8_SetRegion(0, panel + 6, 0x1E, 1);
         Text8_ClearRegion();
         areaIndex = SaveHeader_GetDisplayArea(header);
-        Text8_Print((void *)Text_GetLocalizedEntry(areaIndex + 0x3B7), 0);
+        Text8_Print((void *)Text_GetLocalizedEntry(areaIndex + TEXT_AREA_NAMES), 0);
         break;
     }
 
@@ -1055,7 +1056,7 @@ void MainMenu_ShowSlotInfo(struct EwramData_EntityData *entity, s32 slot)
         {
             if (entity->ext.mainMenu.cursor & 1)
             {
-                MenuText_ClearAndPrint(0x381);
+                MenuText_ClearAndPrint(TEXT_LOAD_QUICK_SAVE);
                 return;
             }
         }
@@ -1073,17 +1074,17 @@ void MainMenu_ShowSlotInfo(struct EwramData_EntityData *entity, s32 slot)
             {
                 arg = 3;
             }
-            MenuText_PrintWithInsertedEntry(0x38B, arg);
+            MenuText_PrintWithInsertedEntry(TEXT_NEW_GAME_PLUS, arg);
             return;
         }
 
         if (entity->ext.mainMenu.slotEmpty != 0)
         {
-            index = 0x35B;
+            index = TEXT_START_NEW_GAME;
         }
         else
         {
-            index = 0x35C;
+            index = TEXT_LOAD_SAVED_GAME;
         }
         MenuText_ClearAndPrint(index);
     }
@@ -1361,7 +1362,7 @@ s32 MainMenu_UpdateGameStart(struct EwramData_EntityData *entity)
         else if (entity->ext.mainMenu.confirmOpen != 0)
         {
             Text12_SetCursor(0, 1);
-            MenuText_ClearAndPrint(0x385);
+            MenuText_ClearAndPrint(TEXT_SELECT_DIFFICULTY);
             PlaySong(SE_MENU_SELECT);
         }
         if ((gEwramData->gameState.systemFlags & 1) && (entity->ext.mainMenu.slotEmpty != 0) && (entity->ext.mainMenu.cursor < 6))
@@ -1372,11 +1373,11 @@ s32 MainMenu_UpdateGameStart(struct EwramData_EntityData *entity)
                 if (entity->ext.mainMenu.blinkPhase != 0)
                 {
                     Text12_SetCursor(0, 1);
-                    MenuText_ClearAndPrint(0x3B0);
+                    MenuText_ClearAndPrint(TEXT_JULIUS_MODE_HINT);
                 }
                 else
                 {
-                    MainMenu_PrintMessage(0x35B);
+                    MainMenu_PrintMessage(TEXT_START_NEW_GAME);
                 }
                 entity->ext.mainMenu.blinkPhase = 1 - entity->ext.mainMenu.blinkPhase;
             }
@@ -1420,7 +1421,7 @@ void MainMenu_InitDataCopy(struct EwramData_EntityData *entity)
     BgMap_Setup(2, (struct BgMapMetadata *)&sMainMenuCopyBg2Map, 0, 0);
     HBlankEffectSetup(160, (s32)(SCREEN_SIZE_Y * 0.95f), 2, REG_BG1VOFS);
     MainMenu_ShowCopySlots(entity, entity->ext.mainMenu.copySource, entity->ext.mainMenu.copyDest);
-    MenuText_ClearAndPrint(0x358);
+    MenuText_ClearAndPrint(TEXT_COPY_SELECT_SOURCE);
     entity->state = MAIN_MENU_STATE_DATA_COPY;
     entity->stage = 0;
     dst = &gEwramData->hBlankEffect.hBlankBuffer[1 - gEwramData->hBlankEffect.currentBuffer][0x18];
@@ -1463,7 +1464,7 @@ s32 MainMenu_UpdateDataCopy(struct EwramData_EntityData *entity)
         if (repeatedInput & KEY_A)
         {
             PlaySong(SE_MENU_SELECT);
-            MenuText_ClearAndPrint(0x359);
+            MenuText_ClearAndPrint(TEXT_COPY_SELECT_TARGET);
             if (cursor == entity->ext.mainMenu.copyDest)
             {
                 entity->ext.mainMenu.copyDest = Mod(cursor + 2, 6);
@@ -1503,17 +1504,17 @@ s32 MainMenu_UpdateDataCopy(struct EwramData_EntityData *entity)
             entity->stage += 1;
             Text12_ClearRegion();
             Text12_SetCursor(0, 1);
-            Text12_Print(Text_GetLocalizedEntry(0x379), 0);
+            Text12_Print(Text_GetLocalizedEntry(TEXT_COPY_CONFIRM), 0);
             Text12_SetCursor(9, 2);
-            Text12_Print(Text_GetLocalizedEntry(0x34B), 0);
+            Text12_Print(Text_GetLocalizedEntry(TEXT_YES), 0);
             Text12_SetCursor(0x14, 2);
-            Text12_Print(Text_GetLocalizedEntry(0x34D), 0);
+            Text12_Print(Text_GetLocalizedEntry(TEXT_NO), 0);
             Text12_SetCursor(0, 1);
         }
         else if (repeatedInput & KEY_B)
         {
             PlaySong(SE_MENU_BACK);
-            MainMenu_PrintMessage(0x358);
+            MainMenu_PrintMessage(TEXT_COPY_SELECT_SOURCE);
             cursor = entity->ext.mainMenu.cursor = entity->ext.mainMenu.copySource;
             entity->stage -= 1;
             MainMenu_ShowCopySlots(entity, entity->ext.mainMenu.copySource, entity->ext.mainMenu.copyDest);
@@ -1541,7 +1542,7 @@ s32 MainMenu_UpdateDataCopy(struct EwramData_EntityData *entity)
             PlaySong(SE_MENU_CONFIRM);
             SaveData_CopySlot(entity->ext.mainMenu.copySource, entity->ext.mainMenu.copyDest);
             entity->ext.mainMenu.savedSlots |= 1 << entity->ext.mainMenu.copyDest;
-            MainMenu_PrintMessage(0x358);
+            MainMenu_PrintMessage(TEXT_COPY_SELECT_SOURCE);
             cursor = entity->ext.mainMenu.cursor = entity->ext.mainMenu.copySource;
             MainMenu_ShowCopySlots(entity, entity->ext.mainMenu.copySource, entity->ext.mainMenu.copyDest);
             entity->stage = MAIN_MENU_COPY_SELECT_SOURCE;
@@ -1551,7 +1552,7 @@ s32 MainMenu_UpdateDataCopy(struct EwramData_EntityData *entity)
         else if (repeatedInput & (KEY_A | KEY_B))
         {
             PlaySong(SE_MENU_BACK);
-            MainMenu_PrintMessage(0x359);
+            MainMenu_PrintMessage(TEXT_COPY_SELECT_TARGET);
             cursor = entity->ext.mainMenu.cursor = entity->ext.mainMenu.copyDest;
             entity->stage -= 1;
         }
@@ -1639,11 +1640,11 @@ s32 MainMenu_UpdateDataDelete(struct EwramData_EntityData *entity)
                 entity->stage += 1;
                 Text12_ClearRegion();
                 Text12_SetCursor(0, 1);
-                Text12_Print(Text_GetLocalizedEntry(0x377), 0);
+                Text12_Print(Text_GetLocalizedEntry(TEXT_DELETE_CONFIRM), 0);
                 Text12_SetCursor(0xA, 2);
-                Text12_Print(Text_GetLocalizedEntry(0x34B), 0);
+                Text12_Print(Text_GetLocalizedEntry(TEXT_YES), 0);
                 Text12_SetCursor(0x15, 2);
-                Text12_Print(Text_GetLocalizedEntry(0x34D), 0);
+                Text12_Print(Text_GetLocalizedEntry(TEXT_NO), 0);
                 Text12_SetCursor(0, 1);
             }
         }
@@ -1674,7 +1675,7 @@ s32 MainMenu_UpdateDataDelete(struct EwramData_EntityData *entity)
                 SaveData_ClearSlotInSram(entity->ext.mainMenu.copySource);
             }
             entity->ext.mainMenu.savedSlots &= ~(1 << entity->ext.mainMenu.copySource);
-            MenuText_ClearAndPrint(0x35A);
+            MenuText_ClearAndPrint(TEXT_DELETE_SELECT);
             cursor = entity->ext.mainMenu.cursor = entity->ext.mainMenu.copySource;
             MainMenu_ShowSlotInfo(entity, entity->ext.mainMenu.copySource);
             entity->stage -= 1;
@@ -1687,7 +1688,7 @@ s32 MainMenu_UpdateDataDelete(struct EwramData_EntityData *entity)
         else if (repeatedInput & (KEY_A | KEY_B))
         {
             PlaySong(SE_MENU_BACK);
-            MenuText_ClearAndPrint(0x35A);
+            MenuText_ClearAndPrint(TEXT_DELETE_SELECT);
             cursor = entity->ext.mainMenu.cursor = entity->ext.mainMenu.copySource;
             entity->stage -= 1;
         }
@@ -1778,16 +1779,16 @@ void SaveSelect_ShowSlot(struct EwramData_EntityData *entity, s32 slot)
             valid = SaveData_ReadSlotHeader(slot + 1, 1);
             if ((header[1].playTime != 0) && (valid != 0))
             {
-                MenuText_ClearAndPrint(0x38F);
+                MenuText_ClearAndPrint(TEXT_CANNOT_COPY_QUICK_SAVE);
                 return;
             }
             if (entity->ext.mainMenu.slotEmpty != 0)
             {
-                message = 0x37B;
+                message = TEXT_NO_DATA;
             }
             else
             {
-                message = 0x37C;
+                message = TEXT_SELECT_SAVED_GAME;
             }
             MenuText_ClearAndPrint(message);
             return;
@@ -1795,19 +1796,19 @@ void SaveSelect_ShowSlot(struct EwramData_EntityData *entity, s32 slot)
 
         if (entity->ext.mainMenu.slotEmpty != 0)
         {
-            message2 = 0x37B;
+            message2 = TEXT_NO_DATA;
         }
         else
         {
-            message2 = 0x37C;
+            message2 = TEXT_SELECT_SAVED_GAME;
         }
         MenuText_ClearAndPrint(message2);
     }
 }
 
 /**
- * @brief Set up the BG0 text layer and window and print message 0x354 +
- * index.
+ * @brief Set up the BG0 text layer and window and print the
+ * description of a main menu choice.
  */
 void SaveSelect_SetupMessageWindow(s32 choice)
 {
@@ -1843,7 +1844,7 @@ void SaveSelect_SetupMessageWindow(s32 choice)
     {
         *tilemap++ = i - 0x3FE0;
     }
-    Text12_Print(Text_GetLocalizedEntry(choice + 0x354), 0);
+    Text12_Print(Text_GetLocalizedEntry(choice + TEXT_MAIN_MENU_START), 0);
 }
 
 /**
@@ -2009,7 +2010,7 @@ void MainMenu_InitDataDelete(struct EwramData_EntityData *entity)
     BgMap_Setup(2, (struct BgMapMetadata *)&sMainMenuDeleteBg2Map, 0, 0);
     HBlankEffectSetup(160, (s32)(SCREEN_SIZE_Y * 0.95f), 2, REG_BG1VOFS);
     MainMenu_ShowSlotInfo(entity, entity->ext.mainMenu.cursor);
-    MenuText_ClearAndPrint(0x35A);
+    MenuText_ClearAndPrint(TEXT_DELETE_SELECT);
     entity->state = MAIN_MENU_STATE_DATA_DELETE;
 }
 

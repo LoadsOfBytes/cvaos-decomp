@@ -33,6 +33,7 @@
 #include "constants/songs.h"
 #include "constants/soul_types.h"
 #include "constants/languages.h"
+#include "constants/text_ids.h"
 
 void PauseMenu_DrawPageList(void);
 void PauseMenu_Exit(void);
@@ -113,29 +114,29 @@ void Text12_SetupTileRegion(s32 x, s32 y, u16 tile, s32 width, s32 height)
 }
 
 /**
- * @brief Clear the 0x1E x 2 Text12 region and print the name of soul (index +
- * 1) of the given kind, or the default text 0x34F when soul is zero. Kinds
+ * @brief Clear the 0x1E x 2 Text12 region and print the description of soul (index +
+ * 1) of the given kind, or TEXT_NONE when soul is zero. Kinds
  * outside 0..3 keep the default base.
  */
-void Menu_PrintSoulName(s32 soulType, s32 soulId)
+void Menu_PrintSoulDescription(s32 soulType, s32 soulId)
 {
-    s32 text = 0x34F;
+    s32 text = TEXT_NONE;
 
     if (soulId != 0)
     {
         switch (soulType)
         {
-        case 0:
-            text = 0x1E4;
+        case SOUL_TYPE_RED:
+            text = TEXT_RED_SOUL_DESCRIPTIONS;
             break;
-        case 1:
-            text = 0x21C;
+        case SOUL_TYPE_BLUE:
+            text = TEXT_BLUE_SOUL_DESCRIPTIONS;
             break;
-        case 2:
-            text = 0x234;
+        case SOUL_TYPE_YELLOW:
+            text = TEXT_YELLOW_SOUL_DESCRIPTIONS;
             break;
-        case 3:
-            text = 0x257;
+        case SOUL_TYPE_ABILITY:
+            text = TEXT_ABILITY_DESCRIPTIONS;
             break;
         }
         text += soulId - 1;
@@ -420,7 +421,7 @@ s32 PauseMenu_Update(struct GameState *gameState)
                     t |= 0x7000;
                 HudMap_WriteTiles(x, y + i, t, 6);
             }
-            MenuText_ClearAndPrint(gEwramData->pauseMenuPage + 0x362);
+            MenuText_ClearAndPrint(gEwramData->pauseMenuPage + TEXT_PAUSE_MENU_SOULS);
         }
         Cursor_Draw();
         break;
@@ -557,7 +558,7 @@ void Menu_RestoreGraphicsState(void)
 /**
  * @brief 47C4C | Draw the seven 6-tile rows of a list at (2, 12..18) from
  * tile 0x340 on, palette 3 for the row pauseMenuPage and 7 for the others, then
- * MenuText_ClearAndPrint(0x362 + pauseMenuPage).
+ * the description of that page.
  */
 void PauseMenu_DrawPageList(void)
 {
@@ -578,7 +579,7 @@ void PauseMenu_DrawPageList(void)
         HudMap_WriteTiles(x, y + i, t, 6);
         tile += 0x10;
     }
-    MenuText_ClearAndPrint(gEwramData->pauseMenuPage + 0x362);
+    MenuText_ClearAndPrint(gEwramData->pauseMenuPage + TEXT_PAUSE_MENU_SOULS);
 }
 
 /**

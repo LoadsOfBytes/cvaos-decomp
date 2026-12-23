@@ -2050,6 +2050,7 @@ const struct EntityTemplate sEnemyData[] = {
     },
 };
 
+/* TEXT_ENEMY_NAMES + ENEMY_ID_*; the description is TEXT_ENEMY_DESCRIPTIONS + ENEMY_ID_*. */
 const u16 sEnemyNameTextIds[] = {
     [ENEMY_ID_BAT] = 0x25D,
     [ENEMY_ID_ZOMBIE] = 0x25E,

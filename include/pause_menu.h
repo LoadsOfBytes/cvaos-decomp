@@ -11,7 +11,7 @@ struct SoulTypeIcons;
 
 extern void MenuText_ClearAndPrint(s32 index);
 extern void Text12_SetupTileRegion(s32 x, s32 y, u16 tile, s32 width, s32 height);
-extern void Menu_PrintSoulName(s32 soulType, s32 soulId);
+extern void Menu_PrintSoulDescription(s32 soulType, s32 soulId);
 extern void Text12_PrintTwoLineEntryAt(s32 index, s32 row);
 extern void PauseMenu_Enter(struct GameState *gameState);
 extern s32 PauseMenu_Update(struct GameState *gameState);

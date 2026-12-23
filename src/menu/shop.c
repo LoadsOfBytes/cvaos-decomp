@@ -24,6 +24,7 @@
 #include "constants/songs.h"
 #include "constants/equipment.h"
 #include "constants/soul_ids.h"
+#include "constants/text_ids.h"
 
 void PlaySong(u32 song);
 extern const struct ArmorInfo sArmorInfo[];
@@ -290,7 +291,7 @@ void Shop_DrawList(struct GameState *owner, struct EwramData_EntityData *menu, s
             if (i >= list->count)
             {
                 if (i == 0 && list->count == 0)
-                    Text8_Print(Text_GetLocalizedEntry(0x34F), 0);
+                    Text8_Print(Text_GetLocalizedEntry(TEXT_NONE), 0);
             }
             else
             {

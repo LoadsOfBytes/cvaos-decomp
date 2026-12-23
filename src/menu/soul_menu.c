@@ -28,13 +28,15 @@
 #include "constants/songs.h"
 #include "constants/languages.h"
 #include "constants/soul_ids.h"
+#include "constants/soul_types.h"
+#include "constants/text_ids.h"
 
 extern s32 MenuGrid_MoveCursor(struct EwramData_EntityData *entity, u16 input);
 
 void CursorSprite_Update(struct EwramData_EntityData *);
 void SoulMenu_ClearStatPreview(void);
 void SoulMenu_DrawList(struct EwramData_EntityData *page, s32 slot);
-void SoulMenu_PrintEquippedName(struct EwramData_EntityData *entity);
+void SoulMenu_PrintEquippedDescription(struct EwramData_EntityData *entity);
 void SoulMenu_ShowSelection(struct EwramData_EntityData *entity);
 void SoulMenu_CountList(struct EwramData_EntityData *entity, s32 kind);
 void SoulMenu_DrawCategoryIcon(struct EwramData_EntityData *entity);
@@ -538,7 +540,7 @@ void SoulMenu_Open(struct EwramData_EntityData *entity)
     }
     SoulMenu_DrawEquippedNames((struct SoulMenu *)entity);
     SoulMenu_DrawList(entity, entity->ext.menuPageList.bytes[1]);
-    SoulMenu_PrintEquippedName(entity);
+    SoulMenu_PrintEquippedDescription(entity);
     SoulMenu_DrawEquippedSoulValue((struct SoulMenu *)entity);
 }
 
@@ -617,7 +619,7 @@ s32 SoulMenu_Update(struct EwramData_EntityData *entity)
             SoulTypeSelector_SetDirection(&gEwramData->entityData[21], dir);
             SoulMenu_DrawEquippedNames((struct SoulMenu *)entity);
             SoulMenu_DrawList(entity, entity->ext.menuPageList.bytes[1]);
-            SoulMenu_PrintEquippedName(entity);
+            SoulMenu_PrintEquippedDescription(entity);
             SoulMenu_DrawEquippedSoulValue((struct SoulMenu *)entity);
             PlaySong(SE_MENU_CURSOR);
         }
@@ -650,7 +652,7 @@ s32 SoulMenu_Update(struct EwramData_EntityData *entity)
 
             SoulMenu_DrawEquippedNames((struct SoulMenu *)entity);
             SoulMenu_DrawEquippedSoulValue((struct SoulMenu *)entity);
-            SoulMenu_PrintEquippedName(entity);
+            SoulMenu_PrintEquippedDescription(entity);
             SoulMenu_ClearStatPreview();
         }
         else
@@ -726,17 +728,17 @@ void SoulMenu_CountList(struct EwramData_EntityData *entity, s32 kind)
     switch (kind)
     {
     case 0:
-        type = 0;
+        type = SOUL_TYPE_RED;
         max = 0x38;
         equipped = ewram->playerStatus.redSoulList;
         break;
     case 1:
-        type = 1;
+        type = SOUL_TYPE_BLUE;
         max = 0x19;
         equipped = ewram->playerStatus.blueSoulList;
         break;
     case 2:
-        type = 2;
+        type = SOUL_TYPE_YELLOW;
         max = 0x24;
         equipped = ewram->playerStatus.yellowSoulList;
         break;
@@ -862,7 +864,7 @@ void SoulMenu_DrawCategoryIcon(struct EwramData_EntityData *entity)
 
 /**
  * @brief Print the equipped red, blue and yellow soul names (or the none text
- * 0x34F) and recolor the three category rows, highlighting the cursor row.
+ * TEXT_NONE) and recolor the three category rows, highlighting the cursor row.
  */
 void SoulMenu_DrawEquippedNames(struct SoulMenu *menu)
 {
@@ -884,22 +886,22 @@ void SoulMenu_DrawEquippedNames(struct SoulMenu *menu)
         s32 colOff;
         s32 rowOff;
 
-        text = 0x34F;
+        text = TEXT_NONE;
         switch (i)
         {
         case 0:
             if (equip->equippedRedSoul != SOUL_NONE)
-                text = equip->equippedRedSoul + 0xE2;
+                text = equip->equippedRedSoul + (TEXT_RED_SOUL_NAMES - 1);
             pal = 0x8000;
             break;
         case 1:
             if (equip->equippedBlueSoul != SOUL_NONE)
-                text = 0x11A + equip->equippedBlueSoul;
+                text = (TEXT_BLUE_SOUL_NAMES - 1) + equip->equippedBlueSoul;
             pal = 0x9000;
             break;
         case 2:
             if (equip->equippedYellowSoul != SOUL_NONE)
-                text = 0x132 + equip->equippedYellowSoul;
+                text = (TEXT_YELLOW_SOUL_NAMES - 1) + equip->equippedYellowSoul;
             pal = 0x6000;
             break;
         }
@@ -956,21 +958,21 @@ void SoulMenu_DrawList(struct EwramData_EntityData *page, s32 slot)
     switch (slot)
     {
     case 0:
-        type = 0;
+        type = SOUL_TYPE_RED;
         count = 0x38;
-        textBase = 0xE3;
+        textBase = TEXT_RED_SOUL_NAMES;
         equipped = ew->playerStatus.redSoulList;
         break;
     case 1:
-        type = 1;
+        type = SOUL_TYPE_BLUE;
         count = 0x19;
-        textBase = 0x11B;
+        textBase = TEXT_BLUE_SOUL_NAMES;
         equipped = ew->playerStatus.blueSoulList;
         break;
     case 2:
-        type = 2;
+        type = SOUL_TYPE_YELLOW;
         count = 0x24;
-        textBase = 0x133;
+        textBase = TEXT_YELLOW_SOUL_NAMES;
         equipped = ew->playerStatus.yellowSoulList;
         break;
     }
@@ -985,7 +987,7 @@ void SoulMenu_DrawList(struct EwramData_EntityData *page, s32 slot)
         half = row >> 1;
         Text8_SetRegion(x, half + 0xC, 0xE, 1);
         Text8_ClearRegion();
-        Text8_Print(Text_GetLocalizedEntry(0x34F), 0);
+        Text8_Print(Text_GetLocalizedEntry(TEXT_NONE), 0);
         HudMap_ClearTilesLeft(odd ? 0x1B : 0xD, half + 0xA, 1);
         row = 1;
     }
@@ -1123,17 +1125,17 @@ void SoulList_UpdateForEquip(struct SoulMenu *menu)
     switch (menu->type)
     {
     case 0:
-        type = 0;
+        type = SOUL_TYPE_RED;
         hist = gEwramData->playerStatus.redSoulList;
         cur = equip->equippedRedSoul;
         break;
     case 1:
-        type = 1;
+        type = SOUL_TYPE_BLUE;
         hist = gEwramData->playerStatus.blueSoulList;
         cur = equip->equippedBlueSoul;
         break;
     case 2:
-        type = 2;
+        type = SOUL_TYPE_YELLOW;
         hist = gEwramData->playerStatus.yellowSoulList;
         cur = equip->equippedYellowSoul;
         break;
@@ -1190,15 +1192,15 @@ void SoulMenu_EquipSelected(struct SoulMenu *menu)
     {
     case 0:
         slot = &gEwramData->playerStatus.equippedRedSoul;
-        type = 0;
+        type = SOUL_TYPE_RED;
         break;
     case 1:
         slot = &gEwramData->playerStatus.equippedBlueSoul;
-        type = 1;
+        type = SOUL_TYPE_BLUE;
         break;
     case 2:
         slot = &gEwramData->playerStatus.equippedYellowSoul;
-        type = 2;
+        type = SOUL_TYPE_YELLOW;
         break;
     }
     Player_RefreshEquipmentStats();
@@ -1419,33 +1421,34 @@ void SoulMenu_ClearStatPreview(void)
 }
 
 /**
- * @brief Print the selected red/blue/yellow equipped-soul name or its none text
+ * @brief Print the description of the equipped red/blue/yellow soul, or how to
+ * use a soul of that kind when none is equipped,
  * in the configured two-row Text12 region.
  */
-void SoulMenu_PrintEquippedName(struct EwramData_EntityData *entity)
+void SoulMenu_PrintEquippedDescription(struct EwramData_EntityData *entity)
 {
     struct PlayerStatus *player = &gEwramData->playerStatus;
-    s32 text = 0x34F;
+    s32 text = TEXT_NONE;
 
     switch (entity->ext.menuPage.cursor)
     {
     case 0:
         if (player->equippedRedSoul != SOUL_NONE)
-            text = player->equippedRedSoul + 0x1E3;
+            text = player->equippedRedSoul + (TEXT_RED_SOUL_DESCRIPTIONS - 1);
         else
-            text = 0x37D;
+            text = TEXT_NO_RED_SOUL;
         break;
     case 1:
         if (player->equippedBlueSoul != SOUL_NONE)
-            text = player->equippedBlueSoul + 0x21B;
+            text = player->equippedBlueSoul + (TEXT_BLUE_SOUL_DESCRIPTIONS - 1);
         else
-            text = 0x37E;
+            text = TEXT_NO_BLUE_SOUL;
         break;
     case 2:
         if (player->equippedYellowSoul != SOUL_NONE)
-            text = player->equippedYellowSoul + 0x233;
+            text = player->equippedYellowSoul + (TEXT_YELLOW_SOUL_DESCRIPTIONS - 1);
         else
-            text = 0x37F;
+            text = TEXT_NO_YELLOW_SOUL;
         break;
     }
 
@@ -1455,12 +1458,12 @@ void SoulMenu_PrintEquippedName(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 49E4C | Menu_PrintSoulName(category, item), then
+ * @brief 49E4C | Menu_PrintSoulDescription(category, item), then
  * SoulMenu_DrawStatPreview.
  */
 void SoulMenu_ShowSelection(struct EwramData_EntityData *entity)
 {
-    Menu_PrintSoulName(entity->ext.menuPage.category, entity->ext.menuPage.item);
+    Menu_PrintSoulDescription(entity->ext.menuPage.category, entity->ext.menuPage.item);
     SoulMenu_DrawStatPreview((struct SoulMenu *)entity);
 }
 

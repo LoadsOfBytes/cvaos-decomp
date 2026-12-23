@@ -11,6 +11,7 @@
 #include "constants/main.h"
 #include "constants/songs.h"
 #include "constants/languages.h"
+#include "constants/text_ids.h"
 
 #include "data/interrupt_table.h"
 #include "data/debug_font.h"
@@ -314,8 +315,8 @@ void SoulTrade_ResetOffers(struct EwramData_EntityData *entity)
     EntityDelete(&gEwramData->entityData[6]);
 }
 
-u32 sSoulTradeListTextBases[3] = {
-    0x1E4, 0x21C, 0x234
+u32 sSoulDescriptionTextBases[3] = {
+    TEXT_RED_SOUL_DESCRIPTIONS, TEXT_BLUE_SOUL_DESCRIPTIONS, TEXT_YELLOW_SOUL_DESCRIPTIONS
 };
 
 /**
@@ -326,7 +327,7 @@ void SoulTrade_ReturnToSoulList(struct EwramData_EntityData *entity)
 {
     u32 baseEntry;
 
-    baseEntry = sSoulTradeListTextBases[entity->ext.soulTrade.listKind];
+    baseEntry = sSoulDescriptionTextBases[entity->ext.soulTrade.listKind];
     SoulTrade_ResetOffers(entity);
     SoulTrade_PrintDescription(entity, baseEntry + entity->ext.soulTrade.selected.value);
     gEwramData->gameModeSubStage = SOUL_TRADE_SELECT_SOUL;
@@ -358,7 +359,7 @@ void SoulTrade_DrawOfferIcons(struct EwramData_EntityData *entity)
 }
 
 u32 sSoulNameTextBases[] = {
-    0xE3, 0x11B, 0x133
+    TEXT_RED_SOUL_NAMES, TEXT_BLUE_SOUL_NAMES, TEXT_YELLOW_SOUL_NAMES
 };
 
 /**
@@ -406,7 +407,7 @@ void SoulTrade_UpdateOfferNames(struct EwramData_EntityData *entity)
 
 /**
  * @brief Clear the windows and print the three soul kind entries (texts
- * 0x36C..0x36E) and the offer frames.
+ * TEXT_SOUL_KIND_*) and the offer frames.
  */
 s32 SoulTrade_DrawKindMenu(struct EwramData_EntityData *entity)
 {
@@ -431,7 +432,7 @@ s32 SoulTrade_DrawKindMenu(struct EwramData_EntityData *entity)
     {
         Text8_SetRegion(0, i + 0x6, 0xE, 1);
         Text8_ClearRegion();
-        Text8_Print((void *)Text_GetLocalizedEntry(i + 0x36C), 0);
+        Text8_Print((void *)Text_GetLocalizedEntry(i + TEXT_SOUL_KIND_RED), 0);
     }
 
     Text8_SetRegion(0, 0x12, 0xE, 1);
@@ -543,7 +544,7 @@ void SoulTrade_OpenSoulList(struct EwramData_EntityData *entity)
     s32 i;
     s32 baseEntry;
 
-    baseEntry = sSoulTradeListTextBases[entity->ext.soulTrade.listKind];
+    baseEntry = sSoulDescriptionTextBases[entity->ext.soulTrade.listKind];
 
     SoulTrade_DrawTextEntry(entity, baseEntry + entity->ext.soulTrade.selected.value);
 
@@ -616,7 +617,7 @@ void SoulTrade_DrawSoulList(s32 soulType, s32 first)
 
 /**
  * @brief Set up the BG0 text layer and window frame and print trade message
- * 0x354 + index.
+ * the description of a main menu choice.
  */
 void SoulTrade_SetupMessageWindow(s32 choice)
 {
@@ -655,7 +656,7 @@ void SoulTrade_SetupMessageWindow(s32 choice)
         HudMap_WriteTilesWide(3, i + 0xF, i * 0x20 + 0xF020, 0x17);
     }
 
-    Text12_Print(Text_GetLocalizedEntry(choice + 0x354), 0);
+    Text12_Print(Text_GetLocalizedEntry(choice + TEXT_MAIN_MENU_START), 0);
 }
 
 /**
@@ -673,7 +674,7 @@ s32 SoulTrade_HandleSoulListInput(struct EwramData_EntityData *entity)
     s32 cursorX;
     s32 cursorY;
 
-    baseEntry = sSoulTradeListTextBases[entity->ext.soulTrade.listKind];
+    baseEntry = sSoulDescriptionTextBases[entity->ext.soulTrade.listKind];
     prevSoul = entity->ext.soulTrade.selected.value;
     scrolled = 0;
 
@@ -948,7 +949,7 @@ s32 GameModeSoulTradeMenu(void)
             {
                 HudMap_WriteTilesWide(3, i + 0xF, i * 0x20 + 0xF020, 0x17);
             }
-            SoulTrade_DrawTextEntry(trade, 0x373);
+            SoulTrade_DrawTextEntry(trade, TEXT_LINK_PREPARING);
             gEwramData->gameModeTimer = 0x10;
             gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_SHOW_TRADE;
             gEwramData->gameModeSubStage = 0;
@@ -986,7 +987,7 @@ s32 GameModeSoulTradeMenu(void)
         break;
 
     case SOUL_TRADE_STAGE_WAIT_LINK:
-        SoulTrade_DrawTextEntry(trade, 0x373);
+        SoulTrade_DrawTextEntry(trade, TEXT_LINK_PREPARING);
         if (gEwramData->inputData.repeatedInput & KEY_B)
         {
             gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_CANCEL;
@@ -1057,7 +1058,7 @@ s32 GameModeSoulTradeMenu(void)
         {
             HudMap_WriteTilesWide(3, k + 0xF, k * 0x20 + 0xF020, 0x17);
         }
-        SoulTrade_DrawTextEntry(trade, 0x372);
+        SoulTrade_DrawTextEntry(trade, TEXT_LINK_INTERRUPTED);
         gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_WAIT_LINK_ERROR;
         gEwramData->gameModeSubStage = 0;
         gEwramData->gameModeTimer = 0;
@@ -1145,7 +1146,7 @@ s32 GameModeSoulTradeMenu(void)
         break;
 
     case SOUL_TRADE_STAGE_WAIT_ACCEPT:
-        SoulTrade_DrawTextEntry(trade, 0x376);
+        SoulTrade_DrawTextEntry(trade, TEXT_LINK_CONFIRM);
         SoulTrade_UpdateOfferNames(trade);
         SoulTrade_ExchangeStatusInline(0);
         linked12 = 0;
@@ -1206,7 +1207,7 @@ s32 GameModeSoulTradeMenu(void)
         break;
 
     case SOUL_TRADE_STAGE_WAIT_PARTNER:
-        SoulTrade_DrawTextEntry(trade, 0x373);
+        SoulTrade_DrawTextEntry(trade, TEXT_LINK_PREPARING);
         Entity_UpdateAll();
         if (gEwramData->inputData.repeatedInput & KEY_B)
         {
@@ -1273,7 +1274,7 @@ s32 GameModeSoulTradeMenu(void)
         break;
 
     case SOUL_TRADE_STAGE_ACKNOWLEDGE:
-        SoulTrade_DrawTextEntry(trade, 0x374);
+        SoulTrade_DrawTextEntry(trade, TEXT_LINK_TRANSMITTING);
         gEwramData->gameModeSubStage += 1;
         if (gEwramData->gameModeSubStage > 0x10)
         {
@@ -1366,7 +1367,7 @@ s32 GameModeSoulTradeMenu(void)
         break;
 
     case SOUL_TRADE_STAGE_WAIT_ACKNOWLEDGE:
-        SoulTrade_DrawTextEntry(trade, 0x374);
+        SoulTrade_DrawTextEntry(trade, TEXT_LINK_TRANSMITTING);
         SoulTrade_SetOffer(trade->ext.soulTrade.ownKind, trade->ext.soulTrade.ownSoul);
         SoulTrade_SetAcknowledge(trade->ext.soulTrade.partnerKind, trade->ext.soulTrade.partnerSoul);
         SoulTrade_ExchangeStatusInline(5);
@@ -1407,7 +1408,7 @@ s32 GameModeSoulTradeMenu(void)
     case SOUL_TRADE_STAGE_SHOW_RECEIVED:
         if (trade->ext.soulTrade.partnerKind != 0)
         {
-            SoulTrade_DrawTextEntry(trade, sSoulTradeListTextBases[trade->ext.soulTrade.partnerKind - 1] + trade->ext.soulTrade.partnerSoul);
+            SoulTrade_DrawTextEntry(trade, sSoulDescriptionTextBases[trade->ext.soulTrade.partnerKind - 1] + trade->ext.soulTrade.partnerSoul);
         }
         gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_APPLY;
         gEwramData->gameModeSubStage = 0;
@@ -1432,7 +1433,7 @@ s32 GameModeSoulTradeMenu(void)
         break;
 
     case SOUL_TRADE_STAGE_SHOW_RESULT:
-        SoulTrade_DrawTextEntry(trade, 0x375);
+        SoulTrade_DrawTextEntry(trade, TEXT_LINK_TRADE_COMPLETED);
         if (gEwramData->gameModeSubStage++ > 0x2F)
         {
             gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_FINISH;

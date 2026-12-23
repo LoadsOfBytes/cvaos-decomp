@@ -23,6 +23,7 @@
 #include "constants/songs.h"
 #include "constants/game_flags.h"
 #include "constants/equipment.h"
+#include "constants/text_ids.h"
 
 struct ItemInfo {
     u16 name;
@@ -142,7 +143,7 @@ s32 EquipmentMenu_UpdateList(struct EwramData_EntityData *page)
             }
             else
             {
-                text = 0x350;
+                text = TEXT_DO_NOT_EQUIP;
                 MenuItemIcon_SetHidden(1);
             }
             MenuText_ClearAndPrint(text);
@@ -395,7 +396,7 @@ void ItemMenu_DrawList(struct PlayerStatus *stats, struct EwramData_EntityData *
     {
         Text8_SetRegion(0, 0xC, 0xA, 1);
         Text8_ClearRegion();
-        Text8_Print(Text_GetLocalizedEntry(0x34F), 0);
+        Text8_Print(Text_GetLocalizedEntry(TEXT_NONE), 0);
         page->ext.menuList.top = idx;
         page->ext.menuList.cursor = idx;
         page->ext.menuList.item = 0xFF;

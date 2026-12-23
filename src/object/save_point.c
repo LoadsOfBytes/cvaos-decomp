@@ -26,6 +26,7 @@
 #include "text12.h"
 #include "entity_motion.h"
 #include "constants/songs.h"
+#include "constants/text_ids.h"
 #include "math_inline.h"
 
 void SavePoint_UpdateAnimPart(struct EwramData_EntityData *);
@@ -89,13 +90,13 @@ void SavePoint_ShowSavePromptLow(void)
     Text12_SetRegion(0, 0, 0x29, 2);
     Text12_ClearRegion();
     Text12_SetCursor(0, 1);
-    Text12_Print(Text_GetLocalizedEntry(0x34A), 0);
+    Text12_Print(Text_GetLocalizedEntry(TEXT_SAVE_THE_GAME), 0);
     Text_SetBackgroundColor(0xD);
     Text12_SetCursor(0x10, 1);
-    Text12_Print(Text_GetLocalizedEntry(0x34B), 0);
+    Text12_Print(Text_GetLocalizedEntry(TEXT_YES), 0);
     Text_SetBackgroundColor(3);
     Text12_SetCursor(0x18, 1);
-    Text12_Print(Text_GetLocalizedEntry(0x34D), 0);
+    Text12_Print(Text_GetLocalizedEntry(TEXT_NO), 0);
     Text_SetBackgroundColor(3);
 
     first = (s16 *)gEwramData->sharedScratchBuffer;
@@ -141,7 +142,7 @@ static inline u32 *BgMapTilePtr(u32 rowBytes, u32 colAddr)
 }
 
 /**
- * @brief Print the save prompt texts 0x34A/0x34B/0x34D on BG0 and draw the
+ * @brief Print the save prompt texts (question, yes, no) on BG0 and draw the
  * prompt frame tiles (row 5).
  */
 void SavePoint_ShowSavePrompt(void)
@@ -156,11 +157,11 @@ void SavePoint_ShowSavePrompt(void)
     Text12_SetRegion(0, 0, 0x29, 2);
     Text12_ClearRegion();
     Text12_SetCursor(0, 1);
-    Text12_Print(Text_GetLocalizedEntry(0x34A), 0);
+    Text12_Print(Text_GetLocalizedEntry(TEXT_SAVE_THE_GAME), 0);
     Text12_SetCursor(0x10, 1);
-    Text12_Print(Text_GetLocalizedEntry(0x34B), 0);
+    Text12_Print(Text_GetLocalizedEntry(TEXT_YES), 0);
     Text12_SetCursor(0x18, 1);
-    Text12_Print(Text_GetLocalizedEntry(0x34D), 0);
+    Text12_Print(Text_GetLocalizedEntry(TEXT_NO), 0);
 
     buf = (s16 *)gEwramData->sharedScratchBuffer;
     for (i = 0; i <= 4; i++)

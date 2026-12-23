@@ -24,6 +24,7 @@
 #include "item_menu.h"
 #include "constants/songs.h"
 #include "constants/equipment.h"
+#include "constants/text_ids.h"
 
 /* States of EquipmentMenu (entity->state). */
 enum {
@@ -33,7 +34,7 @@ enum {
 
 /**
  * @brief Print the equipped weapon, armor and accessory names (or the none text
- * 0x34F) into their one-row Text8 regions of the equipment menu.
+ * TEXT_NONE) into their one-row Text8 regions of the equipment menu.
  */
 void EquipmentMenu_PrintEquippedNames(void)
 {
@@ -47,7 +48,7 @@ void EquipmentMenu_PrintEquippedNames(void)
 
     ew = gEwramData;
     equip = &ew->playerStatus;
-    text = 0x34F;
+    text = TEXT_NONE;
     if (equip->equippedWeapon != EQUIP_NONE)
     {
         const struct WeaponInfo *w = &((const struct WeaponInfo *)sWeaponInfo)[equip->equippedWeapon];
@@ -61,7 +62,7 @@ void EquipmentMenu_PrintEquippedNames(void)
     items = &ew->playerStatus.equippedArmor;
     do
     {
-        text = 0x34F;
+        text = TEXT_NONE;
         j = i - 1;
         if (items[j] != EQUIP_NONE)
         {
@@ -90,7 +91,7 @@ struct EquippedItemIds {
  * @brief Show the description and icon of the equipment slot under the cursor
  * (subState): slot 0 shows equippedWeapon (type 3), slots 1-2 the armor/accessory
  * of the equipped item ids[slot + 3] (type 4), each named through sItemDescriptionTextIds; an
- * empty slot (0xFF) shows text 0x351 and hides the icon
+ * empty slot (0xFF) shows TEXT_NOT_EQUIPPED and hides the icon
  * (MenuItemIcon_SetHidden(1)).
  */
 void EquipmentMenu_ShowSlotDescription(struct PlayerStatus *stats, struct EwramData_EntityData *page)
@@ -101,7 +102,7 @@ void EquipmentMenu_ShowSlotDescription(struct PlayerStatus *stats, struct EwramD
     s32 slot;
 
     Text12_ClearRegion();
-    text = 0x351;
+    text = TEXT_NOT_EQUIPPED;
     item = -1;
     slot = page->subState;
     switch (slot)
@@ -331,7 +332,7 @@ void EquipmentMenu_DrawList(struct PlayerStatus *stats, struct EwramData_EntityD
     {
         Text8_SetRegion(0, 10, 13, 1);
         Text8_ClearRegion();
-        Text8_Print(Text_GetLocalizedEntry(0x34F), 0);
+        Text8_Print(Text_GetLocalizedEntry(TEXT_NONE), 0);
         HudMap_ClearTilesLeft((row & 1) ? 0x1B : 0xD, (row >> 1) + 0xB, 2);
         row = 1;
     }
@@ -680,7 +681,7 @@ s32 EquipmentMenu_Update(struct EwramData_EntityData *page)
         }
         else
         {
-            text = 0x350;
+            text = TEXT_DO_NOT_EQUIP;
             MenuItemIcon_SetHidden(1);
         }
         MenuText_ClearAndPrint(text);

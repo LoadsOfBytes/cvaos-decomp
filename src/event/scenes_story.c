@@ -34,6 +34,7 @@
 #include "constants/songs.h"
 #include "constants/entity_states.h"
 #include "constants/game_state_flags.h"
+#include "constants/text_ids.h"
 
 s32 Player_GetZoneAroundXCopy(u16 centerX, u16 innerWidth, u16 outerWidth);
 s32 EventSceneJuliusBattleStart_LoadGraphics(struct EwramData_EntityData *entity);
@@ -227,7 +228,7 @@ s32 EventSceneMeetGraham_Update(struct EwramData_EntityData *entity)
         if (entity->subState == EVENT_SCENE_MEET_GRAHAM_APPROACH)
         {
             Sound_Play(MUSIC_PLAYER_MUTE(0));
-            TextWindow_Begin(0xF);
+            TextWindow_Begin(TEXT_MEET_GRAHAM);
             ew->gameState.textWindowPause = 1;
             entity->timer = 0x20;
             entity->subState++;
@@ -415,7 +416,7 @@ s32 EventSceneMeetYoko_Update(struct EwramData_EntityData *entity)
         if (entity->subState == EVENT_SCENE_MEET_YOKO_APPROACH)
         {
             Sound_Play(MUSIC_PLAYER_MUTE(0));
-            TextWindow_Begin(0x10);
+            TextWindow_Begin(TEXT_MEET_YOKO);
             ew->gameState.textWindowPause = 1;
             entity->timer = 0x20;
             entity->subState++;
@@ -564,7 +565,7 @@ s32 EventSceneMeetJ_Update(struct EwramData_EntityData *entity)
     case EVENT_SCENE_START:
         DMA_FILL_32(3, ret, VRAM_BASE + 0x4000, 0x1000);
         Sound_Play(MUSIC_PLAYER_MUTE(0));
-        TextWindow_Begin(0x11);
+        TextWindow_Begin(TEXT_MEET_J);
         ew->gameState.textWindowPause = 1;
         entity->state++;
         /* fall through */
@@ -717,7 +718,7 @@ s32 EventSceneGrahamClaimsDracula_Update(struct EwramData_EntityData *entity)
         player->velY.whole = 0;
         player->velX.whole = 0;
         Sound_Play(MUSIC_PLAYER_MUTE(0));
-        TextWindow_Begin(0x12);
+        TextWindow_Begin(TEXT_GRAHAM_CLAIMS_DRACULA);
         ew->gameState.textWindowPause = 1;
         entity->state++;
         /* fall through */
@@ -865,7 +866,7 @@ s32 EventSceneYokoPlansTrap_Update(struct EwramData_EntityData *entity)
         if (entity->subState == EVENT_SCENE_PLANS_TRAP_APPROACH)
         {
             Sound_Play(MUSIC_PLAYER_MUTE(0));
-            TextWindow_Begin(0x13);
+            TextWindow_Begin(TEXT_YOKO_PLANS_TRAP);
             ew->gameState.textWindowPause = 1;
             entity->timer = 0x20;
             entity->subState++;
@@ -1117,7 +1118,7 @@ s32 EventSceneRescueYoko_Update(struct EwramData_EntityData *entity)
     case EVENT_SCENE_START:
         PlaySong(0x1B8);
         Music_StartOverride(40);
-        TextWindow_Begin(20);
+        TextWindow_Begin(TEXT_RESCUE_YOKO);
         context->textWindowPause = 0;
         entity->state++;
     case EVENT_SCENE_TALK:
@@ -1437,7 +1438,7 @@ s32 EventSceneJRegainsMemories_Update(struct EwramData_EntityData *entity)
         break;
     case J_MEMORIES_STATE_START_TALK:
         ew->gameState.stateFlags |= STATE_EVENT_RUNNING;
-        TextWindow_Begin(21);
+        TextWindow_Begin(TEXT_J_REGAINS_MEMORIES);
         ew->gameState.textWindowPause = 1;
         entity->state++;
         entity->stage = 0;
@@ -1621,7 +1622,7 @@ s32 EventSceneGrahamBattleStart_Update(struct EwramData_EntityData *entity)
     {
     case EVENT_SCENE_START:
         Sound_Play(MUSIC_PLAYER_MUTE(0));
-        TextWindow_Begin(0x16);
+        TextWindow_Begin(TEXT_GRAHAM_BATTLE_START);
         ew->gameState.textWindowPause = 1;
         entity->state++;
         entity->timer = 0x90;
@@ -1722,7 +1723,7 @@ s32 EventSceneOpenPortal_Update(struct EwramData_EntityData *entity)
     {
     case EVENT_SCENE_START:
         gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
-        TextWindow_Begin(0x19);
+        TextWindow_Begin(TEXT_OPEN_PORTAL);
         entity->state++;
         break;
     case EVENT_SCENE_TALK:
@@ -1853,7 +1854,7 @@ s32 EventSceneSomaAwakens_Update(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case EVENT_SCENE_START:
-        TextWindow_Begin(0x1C);
+        TextWindow_Begin(TEXT_SOMA_AWAKENS);
         ew->gameState.textWindowPause = 1;
         entity->state++;
         break;
@@ -2140,9 +2141,9 @@ s32 EventSceneArikadoChaosPath_Update(struct EwramData_EntityData *entity)
         if (player->velY.whole < 0)
             player->velY.whole = 0;
         if (entity->timer++ > 3)
-            TextWindow_Begin(0x1E);
+            TextWindow_Begin(TEXT_ARIKADO_GO_NOW);
         else
-            TextWindow_Begin(0x1D);
+            TextWindow_Begin(TEXT_ARIKADO_CHAOS_PATH);
         entity->flipX = entity->posX.whole < gEwramData->playerState.player->posX.whole;
         gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
         entity->state++;
@@ -2191,7 +2192,7 @@ void EventSceneGrahamSeesSomaPower_Init(void)
 
 /**
  * @brief Update of event scene variant 13 (sEventSceneUpdateFuncs[13]); returns
- * the player input mask. Event step: start script 0x1A, then once it finished
+ * the player input mask. Event step: start the text, then once it finished
  * (TextWindow_Update) call Interaction_End(1).
  */
 s32 EventSceneGrahamSeesSomaPower_Update(struct EwramData_EntityData *entity)
@@ -2199,7 +2200,7 @@ s32 EventSceneGrahamSeesSomaPower_Update(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case EVENT_SCENE_START:
-        TextWindow_Begin(0x1A);
+        TextWindow_Begin(TEXT_GRAHAM_SEES_SOMA_POWER);
         entity->state++;
         break;
     case EVENT_SCENE_TALK:
@@ -2221,7 +2222,7 @@ void EventSceneGrahamNotDracula_Init(void)
 
 /**
  * @brief Update of event scene variant 14 (sEventSceneUpdateFuncs[14]); returns
- * the player input mask. Event step: start script 0x1B, then once it finished
+ * the player input mask. Event step: start the text, then once it finished
  * call TextWindow_Close and end (deleteRequested).
  */
 s32 EventSceneGrahamNotDracula_Update(struct EwramData_EntityData *entity)
@@ -2229,7 +2230,7 @@ s32 EventSceneGrahamNotDracula_Update(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case EVENT_SCENE_START:
-        TextWindow_Begin(0x1B);
+        TextWindow_Begin(TEXT_GRAHAM_NOT_DRACULA);
         entity->state++;
         break;
     case EVENT_SCENE_TALK:
@@ -2262,7 +2263,7 @@ s32 EventSceneGrahamTransforms_Update(struct EwramData_EntityData *entity)
     {
     case EVENT_SCENE_START:
         gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
-        TextWindow_Begin(0x17);
+        TextWindow_Begin(TEXT_GRAHAM_TRANSFORMS);
         entity->state++;
         break;
     case EVENT_SCENE_TALK:
@@ -2294,7 +2295,7 @@ s32 EventSceneGrahamLastWords_Update(struct EwramData_EntityData *entity)
     {
     case EVENT_SCENE_START:
         gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
-        TextWindow_Begin(0x18);
+        TextWindow_Begin(TEXT_GRAHAM_LAST_WORDS);
         entity->state++;
         break;
     case EVENT_SCENE_TALK:
@@ -2415,7 +2416,7 @@ s32 EventSceneJuliusBattleStart_Update(struct EwramData_EntityData *entity)
         break;
     }
     case JULIUS_START_STATE_START_TALK:
-        TextWindow_Begin(0x1F);
+        TextWindow_Begin(TEXT_JULIUS_BATTLE_START);
         entity->state++;
         entity->stage = ret;
         entity->subState = ret;
@@ -2533,7 +2534,7 @@ s32 EventSceneJuliusBattleEnd_Update(struct EwramData_EntityData *entity)
     switch (entity->state)
     {
     case EVENT_SCENE_START:
-        TextWindow_Begin(0x20);
+        TextWindow_Begin(TEXT_JULIUS_BATTLE_END);
         ew->gameState.textWindowPause = 1;
         entity->state++;
         /* fall through */
@@ -2761,7 +2762,7 @@ s32 EventSceneChaoticRealmMessages_Update(struct EwramData_EntityData *entity)
         break;
     case REALM_MESSAGES_STATE_START_TALK:
         Display_SaveState();
-        TextWindow_Begin(0x22);
+        TextWindow_Begin(TEXT_CHAOTIC_REALM_MESSAGES);
         ew->gameState.textWindowPause = 1;
         entity->state++;
         entity->stage = 0;
@@ -2897,7 +2898,7 @@ s32 EventSceneReturnHome_Update(struct EwramData_EntityData *entity)
         }
         if (--entity->timer == 255)
         {
-            TextWindow_Begin(35);
+            TextWindow_Begin(TEXT_RETURN_HOME);
             entity->state++;
             entity->stage = 0;
             entity->subState = 0;
@@ -3029,12 +3030,12 @@ s32 EventSceneEndingWakeUp_Update(struct EwramData_EntityData *entity)
                 selected = 1;
             if (selected)
             {
-                TextWindow_Begin(38);
+                TextWindow_Begin(TEXT_ENDING_WAKE_UP_BEST);
                 entity->ext.event24.answer = stage;
             }
             else
             {
-                TextWindow_Begin(39);
+                TextWindow_Begin(TEXT_ENDING_WAKE_UP);
                 entity->ext.event24.answer = 0;
             }
             entity->state++;

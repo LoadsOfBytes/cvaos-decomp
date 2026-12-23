@@ -4076,7 +4076,7 @@ struct IntroTextWork {
 };
 
 /* Soul trade menu entity (menu/soul_trade.c): selected soul kind (list 0-2,
- * sSoulTradeListTextBases); partner-offer-shown flag; selected soul list
+ * sSoulDescriptionTextBases); partner-offer-shown flag; selected soul list
  * entry (halfword, and its low byte as read by SoulTrade_MoveListCursor);
  * link sync retry count and link wait counter of GameModeSoulTradeMenu
  * (counts to 6, once stores a link id); own offer kind / soul id and partner

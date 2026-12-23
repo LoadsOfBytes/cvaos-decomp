@@ -53,6 +53,7 @@
 #include "constants/equipment.h"
 #include "constants/languages.h"
 #include "constants/soul_ids.h"
+#include "constants/text_ids.h"
 
 struct DebugMenuOptions {
     const u8 *text;
@@ -2172,7 +2173,7 @@ void BgEffect_Bg2InterlacedWave(void)
 
 /**
  * @brief Set up the BG0 text layer and window of the main menu and print
- * message 0x354 + index.
+ * the description of a main menu choice.
  */
 void MainMenu_SetupMessageWindow(s32 choice)
 {
@@ -2217,13 +2218,13 @@ void MainMenu_SetupMessageWindow(s32 choice)
         *tilemap++ = i - 0x3FE0;
     }
 
-    Text12_Print(Text_GetLocalizedEntry(choice + 0x354), 0);
+    Text12_Print(Text_GetLocalizedEntry(choice + TEXT_MAIN_MENU_START), 0);
 }
 
 /**
  * @brief Return 1 on A/Start and -1 on B. When any slot holds data, move the
  * choice (subState 0..2, wrapping) with up/down and print the entry
- * description text 0x354 + choice.
+ * description of the choice.
  */
 s32 MainMenu_HandleChoiceInput(struct EwramData_EntityData *entity)
 {
@@ -2267,7 +2268,7 @@ s32 MainMenu_HandleChoiceInput(struct EwramData_EntityData *entity)
             }
             PlaySong(SE_MENU_CURSOR);
             Text12_ClearRegion();
-            Text12_Print(Text_GetLocalizedEntry(entity->subState + 0x354), 0);
+            Text12_Print(Text_GetLocalizedEntry(entity->subState + TEXT_MAIN_MENU_START), 0);
         }
     }
 

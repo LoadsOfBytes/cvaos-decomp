@@ -31,6 +31,7 @@
 #include "constants/game_flags.h"
 #include "constants/songs.h"
 #include "constants/languages.h"
+#include "constants/text_ids.h"
 #include "structs/entity_render_flags.h"
 #include "bg_and_collision.h"
 #include "hitbox.h"
@@ -151,7 +152,7 @@ s32 Shop_Update(struct GameState *context)
             Text12_ClearRegion();
             for (i = 0; i < 4; i++)
                 HudMap_WriteTiles(2, i + 16, 0xF060 + i * 32, 29);
-            Text12_PrintTwoLineEntryAt(menu->subState + 948, 2);
+            Text12_PrintTwoLineEntryAt(menu->subState + TEXT_SHOP_BUY, 2);
             switch (gEwramData->gameState.language)
             {
             case LANGUAGE_FRENCH:
@@ -197,7 +198,7 @@ s32 Shop_Update(struct GameState *context)
                 next = choice + 2;
             menu->subState = Mod(next, 3);
             Text12_ClearRegion();
-            Text12_PrintTwoLineEntryAt(menu->subState + 948, 2);
+            Text12_PrintTwoLineEntryAt(menu->subState + TEXT_SHOP_BUY, 2);
             PlaySong(SE_MENU_CURSOR);
         }
         break;
@@ -292,7 +293,7 @@ s32 Shop_Update(struct GameState *context)
             Text12_ClearRegion();
             for (i = 0; i < 4; i++)
                 HudMap_WriteTiles(2, i + 16, 0xF060 + i * 32, 29);
-            Text12_PrintTwoLineEntryAt(menu->subState + 948, 2);
+            Text12_PrintTwoLineEntryAt(menu->subState + TEXT_SHOP_BUY, 2);
             switch (gEwramData->gameState.language)
             {
             case LANGUAGE_FRENCH:

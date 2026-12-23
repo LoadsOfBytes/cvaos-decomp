@@ -11,6 +11,7 @@
 #include "gba.h"
 #include "text12.h"
 #include "data/menu_data.h"
+#include "constants/text_ids.h"
 
 struct MenuGrid {
     u8 pad_0[0x14];
@@ -475,7 +476,7 @@ void MenuText_PrintWithInsertedEntry(s32 id, s32 arg)
                 break;
             }
             case 0x13:
-                sub = Text_GetLocalizedEntry(arg + 0x38B);
+                sub = Text_GetLocalizedEntry(arg + (TEXT_FILE_NUMBERS - 1));
                 i = 0;
                 break;
             case 10:

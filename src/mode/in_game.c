@@ -16,6 +16,7 @@
 #include "constants/main.h"
 #include "constants/songs.h"
 #include "constants/languages.h"
+#include "constants/text_ids.h"
 
 #include "data/interrupt_table.h"
 #include "data/debug_font.h"
@@ -53,7 +54,7 @@
 
 /**
  * @brief Set up BG0 text for the sound test: load fonts, print the title text
- * id and the two selected numbers, and draw the 0x390..0x392 labels.
+ * id and the two selected numbers, and draw the BGM / VOICE / EXIT labels.
  */
 void SoundTestMenu_DrawScreen(s32 index)
 {
@@ -102,15 +103,15 @@ void SoundTestMenu_DrawScreen(s32 index)
 
     Text8_SetRegion(0, 8, 8, 1);
     Text8_ClearRegion();
-    Text8_Print((void *)Text_GetLocalizedEntry(0x390), 0);
+    Text8_Print((void *)Text_GetLocalizedEntry(TEXT_SOUND_TEST_BGM), 0);
 
     Text8_SetRegion(0, 9, 8, 1);
     Text8_ClearRegion();
-    Text8_Print((void *)Text_GetLocalizedEntry(0x391), 0);
+    Text8_Print((void *)Text_GetLocalizedEntry(TEXT_SOUND_TEST_VOICE), 0);
 
     Text8_SetRegion(0, 10, 8, 1);
     Text8_ClearRegion();
-    Text8_Print((void *)Text_GetLocalizedEntry(0x392), 0);
+    Text8_Print((void *)Text_GetLocalizedEntry(TEXT_SOUND_TEST_EXIT), 0);
 
     HudMap_WriteTilesWide(0xB, 6, 0xF100, 6);
     HudMap_WriteTilesWide(0xB, 8, 0xF120, 6);
@@ -142,387 +143,63 @@ struct SoundTestTrackRecord {
     u16 titleTextId;
 };
 
-const struct SoundTestTrackRecord sSoundTestTracks[95] = {
-    [0] = {
-        .songId = 0x1B,
-        .titleTextId = 0x03AC
-    },
-    [1] = {
-        .songId = 0x0E,
-        .titleTextId = 0x03A0
-    },
-    [2] = {
-        .songId = 0x15,
-        .titleTextId = 0x03A8
-    },
-    [3] = {
-        .songId = 0x02,
-        .titleTextId = 0x0394
-    },
-    [4] = {
-        .songId = 0x08,
-        .titleTextId = 0x039A
-    },
-    [5] = {
-        .songId = 0x07,
-        .titleTextId = 0x0399
-    },
-    [6] = {
-        .songId = 0x05,
-        .titleTextId = 0x0397
-    },
-    [7] = {
-        .songId = 0x06,
-        .titleTextId = 0x0398
-    },
-    [8] = {
-        .songId = 0x09,
-        .titleTextId = 0x039B
-    },
-    [9] = {
-        .songId = 0x01,
-        .titleTextId = 0x0393
-    },
-    [10] = {
-        .songId = 0x03,
-        .titleTextId = 0x0395
-    },
-    [11] = {
-        .songId = 0x0A,
-        .titleTextId = 0x039C
-    },
-    [12] = {
-        .songId = 0x04,
-        .titleTextId = 0x0396
-    },
-    [13] = {
-        .songId = 0x0B,
-        .titleTextId = 0x039D
-    },
-    [14] = {
-        .songId = 0x0C,
-        .titleTextId = 0x039E
-    },
-    [15] = {
-        .songId = 0x0D,
-        .titleTextId = 0x039F
-    },
-    [16] = {
-        .songId = 0x0F,
-        .titleTextId = 0x03A1
-    },
-    [17] = {
-        .songId = 0x10,
-        .titleTextId = 0x03A2
-    },
-    [18] = {
-        .songId = 0x11,
-        .titleTextId = 0x03A3
-    },
-    [19] = {
-        .songId = 0x13,
-        .titleTextId = 0x03A5
-    },
-    [20] = {
-        .songId = 0x1F,
-        .titleTextId = 0x03A6
-    },
-    [21] = {
-        .songId = 0x12,
-        .titleTextId = 0x03A4
-    },
-    [22] = {
-        .songId = 0x14,
-        .titleTextId = 0x03A7
-    },
-    [23] = {
-        .songId = 0x16,
-        .titleTextId = 0x03A9
-    },
-    [24] = {
-        .songId = 0x21,
-        .titleTextId = 0x03AE
-    },
-    [25] = {
-        .songId = 0x23,
-        .titleTextId = 0x03AF
-    },
-    [26] = {
-        .songId = 0x20,
-        .titleTextId = 0x03AA
-    },
-    [27] = {
-        .songId = 0x18,
-        .titleTextId = 0x03AD
-    },
-    [28] = {
-        .songId = 0x1A,
-        .titleTextId = 0x03AB
-    },
-    [29] = {
-        .songId = 0x400,
-        .titleTextId = 0x0002
-    },
-    [30] = {
-        .songId = 0x1F,
-        .titleTextId = 0x001F
-    },
-    [31] = {
-        .songId = 0x1F,
-        .titleTextId = 0x001F
-    },
-    [32] = {
-        .songId = 0x1F,
-        .titleTextId = 0x001F
-    },
-    [33] = {
-        .songId = 0x1F,
-        .titleTextId = 0x001F
-    },
-    [34] = {
-        .songId = 0x1F,
-        .titleTextId = 0x001F
-    },
-    [35] = {
-        .songId = 0x1F,
-        .titleTextId = 0x001F
-    },
-    [36] = {
-        .songId = 0x1F,
-        .titleTextId = 0x001F
-    },
-    [37] = {
-        .songId = 0x1F,
-        .titleTextId = 0x001F
-    },
-    [38] = {
-        .songId = 0x00,
-        .titleTextId = 0x0000
-    },
-    [39] = {
-        .songId = 0x00,
-        .titleTextId = 0x0000
-    },
-    [40] = {
-        .songId = 0x00,
-        .titleTextId = 0x0000
-    },
-    [41] = {
-        .songId = 0x00,
-        .titleTextId = 0x0000
-    },
-    [42] = {
-        .songId = 0x00,
-        .titleTextId = 0x0000
-    },
-    [43] = {
-        .songId = 0x00,
-        .titleTextId = 0x0000
-    },
-    [44] = {
-        .songId = 0x00,
-        .titleTextId = 0x0000
-    },
-    [45] = {
-        .songId = 0x00,
-        .titleTextId = 0x0000
-    },
-    [46] = {
-        .songId = 0x400,
-        .titleTextId = 0x000D
-    },
-    [47] = {
-        .songId = 0x39CE,
-        .titleTextId = 0x6B5A
-    },
-    [48] = {
-        .songId = 0x04,
-        .titleTextId = 0x6400
-    },
-    [49] = {
-        .songId = 0x3BFF,
-        .titleTextId = 0x2EBF
-    },
-    [50] = {
-        .songId = 0x23F,
-        .titleTextId = 0x0154
-    },
-    [51] = {
-        .songId = 0x7FFF,
-        .titleTextId = 0x6F7B
-    },
-    [52] = {
-        .songId = 0x4E73,
-        .titleTextId = 0x7C00
-    },
-    [53] = {
-        .songId = 0x7E45,
-        .titleTextId = 0x001A
-    },
-    [54] = {
-        .songId = 0x4A5F,
-        .titleTextId = 0x355F
-    },
-    [55] = {
-        .songId = 0x39CE,
-        .titleTextId = 0x001F
-    },
-    [56] = {
-        .songId = 0x04,
-        .titleTextId = 0x0200
-    },
-    [57] = {
-        .songId = 0x3BFF,
-        .titleTextId = 0x2EBF
-    },
-    [58] = {
-        .songId = 0x23F,
-        .titleTextId = 0x0154
-    },
-    [59] = {
-        .songId = 0x7FFF,
-        .titleTextId = 0x6318
-    },
-    [60] = {
-        .songId = 0x4E73,
-        .titleTextId = 0x7C00
-    },
-    [61] = {
-        .songId = 0x7E45,
-        .titleTextId = 0x001A
-    },
-    [62] = {
-        .songId = 0x4A5F,
-        .titleTextId = 0x355F
-    },
-    [63] = {
-        .songId = 0x39CE,
-        .titleTextId = 0x7E02
-    },
-    [64] = {
-        .songId = 0x04,
-        .titleTextId = 0x01E0
-    },
-    [65] = {
-        .songId = 0x3BFF,
-        .titleTextId = 0x2EBF
-    },
-    [66] = {
-        .songId = 0x23F,
-        .titleTextId = 0x0154
-    },
-    [67] = {
-        .songId = 0x7FFF,
-        .titleTextId = 0x6318
-    },
-    [68] = {
-        .songId = 0x4E73,
-        .titleTextId = 0x7C00
-    },
-    [69] = {
-        .songId = 0x7E45,
-        .titleTextId = 0x001A
-    },
-    [70] = {
-        .songId = 0x4A5F,
-        .titleTextId = 0x355F
-    },
-    [71] = {
-        .songId = 0x39CE,
-        .titleTextId = 0x03FF
-    },
-    [72] = {
-        .songId = 0x04,
-        .titleTextId = 0x01E0
-    },
-    [73] = {
-        .songId = 0x3BFF,
-        .titleTextId = 0x2EBF
-    },
-    [74] = {
-        .songId = 0x23F,
-        .titleTextId = 0x0154
-    },
-    [75] = {
-        .songId = 0x7FFF,
-        .titleTextId = 0x6318
-    },
-    [76] = {
-        .songId = 0x4E73,
-        .titleTextId = 0x7C00
-    },
-    [77] = {
-        .songId = 0x7E45,
-        .titleTextId = 0x001A
-    },
-    [78] = {
-        .songId = 0x4A5F,
-        .titleTextId = 0x355F
-    },
-    [79] = {
-        .songId = 0x39CE,
-        .titleTextId = 0x02A0
-    },
-    [80] = {
-        .songId = 0x04,
-        .titleTextId = 0x01E0
-    },
-    [81] = {
-        .songId = 0x3BFF,
-        .titleTextId = 0x2EBF
-    },
-    [82] = {
-        .songId = 0x23F,
-        .titleTextId = 0x0154
-    },
-    [83] = {
-        .songId = 0x7FFF,
-        .titleTextId = 0x6318
-    },
-    [84] = {
-        .songId = 0x4E73,
-        .titleTextId = 0x7C00
-    },
-    [85] = {
-        .songId = 0x7E45,
-        .titleTextId = 0x001A
-    },
-    [86] = {
-        .songId = 0x4A5F,
-        .titleTextId = 0x355F
-    },
-    [87] = {
-        .songId = 0x39CE,
-        .titleTextId = 0x294A
-    },
-    [88] = {
-        .songId = 0x04,
-        .titleTextId = 0x01E0
-    },
-    [89] = {
-        .songId = 0x3BFF,
-        .titleTextId = 0x2EBF
-    },
-    [90] = {
-        .songId = 0x23F,
-        .titleTextId = 0x0154
-    },
-    [91] = {
-        .songId = 0x7FFF,
-        .titleTextId = 0x6318
-    },
-    [92] = {
-        .songId = 0x4E73,
-        .titleTextId = 0x7C00
-    },
-    [93] = {
-        .songId = 0x7E45,
-        .titleTextId = 0x001A
-    },
-    [94] = {
-        .songId = 0x4A5F,
-        .titleTextId = 0x355F
-    },
+const struct SoundTestTrackRecord sSoundTestTracks[29] = {
+    { MUS_BLACK_SUN, TEXT_SONG_BLACK_SUN },
+    { MUS_NAME_ENTRY, TEXT_SONG_NAME_ENTRY },
+    { MUS_PROLOGUE, TEXT_SONG_PROLOGUE },
+    { MUS_RUINED_CASTLE_CORRIDOR, TEXT_SONG_CASTLE_CORRIDOR },
+    { MUS_CHAPEL, TEXT_SONG_CHAPEL },
+    { MUS_CASTLE_STUDY, TEXT_SONG_STUDY },
+    { MUS_DANCE_HALL, TEXT_SONG_DANCE_HALL },
+    { MUS_PHANTOM_PALACE, TEXT_SONG_INNER_QUARTERS },
+    { MUS_FORGOTTEN_GARDEN, TEXT_SONG_FLOATING_GARDEN },
+    { MUS_CLOCK_TOWER, TEXT_SONG_CLOCK_TOWER },
+    { MUS_UNDERGROUND_RESERVOIR, TEXT_SONG_UNDERGROUND_RESERVOIR },
+    { MUS_PURGATORY_ARENA, TEXT_SONG_THE_ARENA },
+    { MUS_CASTLE_TOP_FLOOR, TEXT_SONG_TOP_FLOOR },
+    { MUS_SACRED_CAVE, TEXT_SONG_FORBIDDEN_AREA },
+    { MUS_CHAOTIC_REALM, TEXT_SONG_CHAOTIC_REALM },
+    { MUS_HAMMER_COMPANY, TEXT_SONG_HAMMERS_SHOP },
+    { MUS_GAME_OVER, TEXT_SONG_GAME_OVER },
+    { MUS_CONFRONTATION, TEXT_SONG_CONFRONTATION },
+    { MUS_FORMIDABLE_FOE, TEXT_SONG_FORMIDABLE_ENEMY },
+    { MUS_BATTLE_FOR_THE_THRONE, TEXT_SONG_THRONE_FIGHTS },
+    { MUS_BATTLE_AGAINST_CHAOS, TEXT_SONG_BATTLE_WITH_CHAOS },
+    { MUS_FINAL_DECISIVE_BATTLE, TEXT_SONG_LAST_BATTLE },
+    { MUS_DONT_WAIT_UNTIL_NIGHT, TEXT_SONG_HEART_OF_FIRE },
+    { MUS_PREMONITION, TEXT_SONG_PREMONITION },
+    { MUS_FATE_OF_THE_DEVIL, TEXT_SONG_DRACULAS_FATE },
+    { MUS_YOURE_NOT_ALONE, TEXT_SONG_YOURE_NOT_ALONE },
+    { MUS_PURIFICATION_ENDING, TEXT_SONG_PURIFICATION },
+    { MUS_ENDING, TEXT_SONG_EPILOGUE },
+    { MUS_STAFF_ROLL, TEXT_SONG_CREDITS },
+};
+
+/* Two palette resources behind the track list that nothing refers to: a header
+ * (type and palette count) and the colors. The second one ends after 6 of the
+ * 13 palettes it announces. */
+const u16 sUnusedSoundTestPalette0[] = {
+    0x400, 2, /* header */
+    0x1F, 0x1F, 0x1F, 0x1F, 0x1F, 0x1F, 0x1F, 0x1F,
+    0x1F, 0x1F, 0x1F, 0x1F, 0x1F, 0x1F, 0x1F, 0x1F,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+};
+
+const u16 sUnusedSoundTestPalette1[] = {
+    0x400, 13, /* header */
+    0x39CE, 0x6B5A, 0x4, 0x6400, 0x3BFF, 0x2EBF, 0x23F, 0x154,
+    0x7FFF, 0x6F7B, 0x4E73, 0x7C00, 0x7E45, 0x1A, 0x4A5F, 0x355F,
+    0x39CE, 0x1F, 0x4, 0x200, 0x3BFF, 0x2EBF, 0x23F, 0x154,
+    0x7FFF, 0x6318, 0x4E73, 0x7C00, 0x7E45, 0x1A, 0x4A5F, 0x355F,
+    0x39CE, 0x7E02, 0x4, 0x1E0, 0x3BFF, 0x2EBF, 0x23F, 0x154,
+    0x7FFF, 0x6318, 0x4E73, 0x7C00, 0x7E45, 0x1A, 0x4A5F, 0x355F,
+    0x39CE, 0x3FF, 0x4, 0x1E0, 0x3BFF, 0x2EBF, 0x23F, 0x154,
+    0x7FFF, 0x6318, 0x4E73, 0x7C00, 0x7E45, 0x1A, 0x4A5F, 0x355F,
+    0x39CE, 0x2A0, 0x4, 0x1E0, 0x3BFF, 0x2EBF, 0x23F, 0x154,
+    0x7FFF, 0x6318, 0x4E73, 0x7C00, 0x7E45, 0x1A, 0x4A5F, 0x355F,
+    0x39CE, 0x294A, 0x4, 0x1E0, 0x3BFF, 0x2EBF, 0x23F, 0x154,
+    0x7FFF, 0x6318, 0x4E73, 0x7C00, 0x7E45, 0x1A, 0x4A5F, 0x355F,
 };
 
 /* Same as SoulTrade_PrintLines (soul_trade.c), but the shown entry is kept in ext.soundTestText. */
@@ -677,7 +354,7 @@ s32 GameModeSoundTestMenu(void)
         BgMap_Setup(3, (struct BgMapMetadata *)sSaveSelectBgMap, 0, 0);
         BgMap_Setup(2, (struct BgMapMetadata *)sSoundTestMenuBgMap, 0, 0);
         BgMap_Setup(1, (struct BgMapMetadata *)sSoundTestMenuBgMap2, 0, 0);
-        SoundTestMenu_DrawScreen(0x3AC);
+        SoundTestMenu_DrawScreen(TEXT_SONG_BLACK_SUN);
         gEwramData->gameModeTimer = BLDALPHA_MAX_VALUE;
         gEwramData->gameModeUpdateStage = IN_GAME_SOUND_TEST_STAGE_SHOW;
         gEwramData->gameModeSubStage = 0;

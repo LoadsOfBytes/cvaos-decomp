@@ -22,6 +22,7 @@
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "constants/game_state_flags.h"
 #include "math_inline.h"
 
 void Dryad_ThrowSeed(struct EwramData_EntityData *);
@@ -73,7 +74,7 @@ void Dryad_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDat
             Anim_StartIndexed(entity, 4, 0, 0);
         Enemy_DropRewards(entity);
         if (entity->spawnParam0 != 0)
-            gEwramData->gameState.bossEventFlags |= 1;
+            gEwramData->gameState.bossEventFlags |= BOSS_DEFEATED_GRAHAM; /* no Dryad is placed with spawnParam0 */
         entity->palette = entity->basePalette;
         entity->timer = 0x28;
         entity->state = DRYAD_STATE_DEATH;

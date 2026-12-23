@@ -1109,7 +1109,7 @@ struct RoomEntityRecord {
     /* 0x4 */ u8 spawnIndex; // bit index in roomEntitySpawn.spawnedFlags
     /* 0x5 */ u8 kind;
     /* 0x6 */ u8 entityId;
-    /* 0x7 */ u8 flags; // low nibble requests spawning outside the initial camera window
+    /* 0x7 */ u8 flags; // ROOM_ENTITY_SPAWN_ON_ENTRY
     /* 0x8 */ u16 spawnParam0;
     /* 0xA */ u16 spawnParam1;
 }; /* size = 0xC */

@@ -25,6 +25,7 @@
 #include "obj_palette.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "constants/room_entities.h"
 #include "structs/entity_render_flags.h"
 #include "entity_hit.h"
 
@@ -58,9 +59,9 @@ enum {
 };
 
 /**
- * @brief 5A18C | Object 0x35 create (door?): variant != 0 is deleted when its
- * flag spawnParam1 is set. Variant 0 (state 0) gets a hit box and is raised by
- * 6 px when its flag is set; variant 1 (state 10) sets up the window
+ * @brief 5A18C | Object 0x35 create (floor switch and its gate): the gate is deleted when
+ * its flag spawnParam1 is set. The switch (state 0) gets a hit box and is raised by
+ * 6 px when its flag is set; the gate (state 10) sets up the window
  * (winOut 0x3F / 0x2F) and three Collision_SetBlock calls at its screen
  * position.
  */
@@ -71,14 +72,14 @@ void FloorSwitchGateCreate(struct EwramData_EntityData *entity)
     s32 x;
     s32 y;
 
-    if ((entity->spawnParam0 != 0
+    if ((entity->spawnParam0 != FLOOR_SWITCH_GATE_SWITCH
             && OBJECT_FLAG(ewram, entity->spawnParam1))
         || !FloorSwitchGate_LoadGraphics(entity))
     {
         EntityDelete(entity);
         return;
     }
-    if (entity->spawnParam0 == 0)
+    if (entity->spawnParam0 == FLOOR_SWITCH_GATE_SWITCH)
     {
         Hit_Enable(entity, 8, NULL, 0);
         HitBox_SetBody(entity, &box);
@@ -87,7 +88,7 @@ void FloorSwitchGateCreate(struct EwramData_EntityData *entity)
     entity->hit.flags |= HIT_NO_DAMAGE;
     entity->hit.flags |= HIT_NO_ATTACK;
     entity->spriteLayer = 0x12;
-    if (entity->spawnParam0 == 0)
+    if (entity->spawnParam0 == FLOOR_SWITCH_GATE_SWITCH)
     {
         entity->animFrame = 2;
         FloorSwitchGate_SpawnChild(entity);
@@ -97,7 +98,7 @@ void FloorSwitchGateCreate(struct EwramData_EntityData *entity)
         entity->animFrame = 1;
     }
     entity->state = 0;
-    if (entity->spawnParam0 == 0)
+    if (entity->spawnParam0 == FLOOR_SWITCH_GATE_SWITCH)
     {
         entity->subState = 0;
         if (OBJECT_FLAG(gEwramData, entity->spawnParam1))
@@ -242,14 +243,14 @@ void FloorSwitchGate_SpawnChild(struct EwramData_EntityData *parent)
 }
 
 /**
- * @brief 5A590 | Object 0x35 update: Player_QueueEntity(.., 1) while
- * spawnParam0 is 0, FloorSwitchGate_UpdateState in state 0.
+ * @brief 5A590 | Object 0x35 update: Player_QueueEntity(.., 1) for the
+ * switch, FloorSwitchGate_UpdateState in state 0.
  */
 void FloorSwitchGateUpdate(struct EwramData_EntityData *entity)
 {
     struct HitResult result;
 
-    if (entity->spawnParam0 == 0)
+    if (entity->spawnParam0 == FLOOR_SWITCH_GATE_SWITCH)
         Player_QueueEntity(entity, 1);
     if (entity->state == 0)
         FloorSwitchGate_UpdateState(entity);
@@ -284,8 +285,8 @@ void FloorSwitchGate_Draw(struct EwramData_EntityData *entity)
 
 /**
  * @brief 5A618 | Load the graphics (sFloorSwitchGateGfx), palette and animation
- * set sFloorSwitchGateSpriteSheet; drawFunc FloorSwitchGate_Draw when
- * spawnParam0 is set.
+ * set sFloorSwitchGateSpriteSheet; drawFunc FloorSwitchGate_Draw for
+ * the gate.
  */
 u8 FloorSwitchGate_LoadGraphics(struct EwramData_EntityData *entity)
 {
@@ -296,7 +297,7 @@ u8 FloorSwitchGate_LoadGraphics(struct EwramData_EntityData *entity)
 
     entity->basePalette = ObjPalette_FindOrLoadVariant(sFloorSwitchGatePalette, 0);
     Sprite_Attach(entity, sFloorSwitchGateSpriteSheet, gfx, entity->basePalette);
-    if (entity->spawnParam0 != 0)
+    if (entity->spawnParam0 != FLOOR_SWITCH_GATE_SWITCH)
         entity->drawFunc = FloorSwitchGate_Draw;
     else
         entity->drawFunc = Sprite_DrawEntity;

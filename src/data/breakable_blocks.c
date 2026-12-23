@@ -1,5 +1,6 @@
 /*
- * Breakable block variants (object 0x0B, index spawnParam0), generated from the ROM.
+ * Breakable block variants (index spawnParam0 of OBJECT_ID_BREAKABLE_BLOCK
+ * and OBJECT_ID_CRUMBLING_WALL), generated from the ROM.
  * Struct fields that are zero are left out.
  */
 #include "types.h"

@@ -378,8 +378,7 @@ void BgEffect_Bg2PerspectiveCopy(void)
 }
 
 /**
- * @brief Init of event scene variant 24 (Object 0x20 spawnParam0 = 24,
- * sEventSceneCreateFuncs[24]).
+ * @brief Init of EVENT_SCENE_ENDING_WAKE_UP (sEventSceneCreateFuncs).
  */
 void EventSceneEndingWakeUp_Init(struct EwramData_EntityData *entity)
 {
@@ -643,8 +642,7 @@ void EventSceneHammerTalk_DrawOffsetCopies(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Init of event scene variant 26 (Object 0x20 spawnParam0 = 26,
- * sEventSceneCreateFuncs[26]).
+ * @brief Init of EVENT_SCENE_HAMMER_TALK (sEventSceneCreateFuncs).
  */
 void EventSceneHammerTalk_Init(struct EwramData_EntityData *entity)
 {
@@ -797,8 +795,7 @@ s32 Player_IsInteractionBlocked(void)
 }
 
 /**
- * @brief Init of event scene variant 27 (Object 0x20 spawnParam0 = 27,
- * sEventSceneCreateFuncs[27]).
+ * @brief Init of EVENT_SCENE_MINA_TALK (sEventSceneCreateFuncs).
  */
 void EventSceneMinaTalk_Init(struct EwramData_EntityData *entity)
 {
@@ -1258,8 +1255,7 @@ void EventSceneUnconsciousYoko_PickScript(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Init of event scene variant 28 (Object 0x20 spawnParam0 = 28,
- * sEventSceneCreateFuncs[28]).
+ * @brief Init of EVENT_SCENE_UNCONSCIOUS_YOKO (sEventSceneCreateFuncs).
  */
 void EventSceneUnconsciousYoko_Init(struct EwramData_EntityData *entity)
 {

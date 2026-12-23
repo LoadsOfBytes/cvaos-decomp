@@ -1,0 +1,42 @@
+#ifndef EVENT_SCENES_CONSTANTS_H
+#define EVENT_SCENES_CONSTANTS_H
+
+/*
+ * Event scenes: spawnParam0 of OBJECT_ID_EVENT_SCENE_CONTROLLER, index into
+ * sEventSceneCreateFuncs / sEventSceneUpdateFuncs. Two placements also set
+ * spawnParam1; no scene reads it.
+ */
+#define EVENT_SCENE_OPENING                0
+#define EVENT_SCENE_UNUSED_OPENING         1
+#define EVENT_SCENE_EMPTY                  2
+#define EVENT_SCENE_PROLOGUE_BATTLE        3
+#define EVENT_SCENE_MEET_GRAHAM            4
+#define EVENT_SCENE_MEET_YOKO              5
+#define EVENT_SCENE_MEET_J                 6
+#define EVENT_SCENE_GRAHAM_CLAIMS_DRACULA  7
+#define EVENT_SCENE_YOKO_PLANS_TRAP        8
+#define EVENT_SCENE_RESCUE_YOKO            9
+#define EVENT_SCENE_J_REGAINS_MEMORIES     10
+#define EVENT_SCENE_GRAHAM_BATTLE_START    11
+#define EVENT_SCENE_OPEN_PORTAL            12
+#define EVENT_SCENE_GRAHAM_SEES_SOMA_POWER 13
+#define EVENT_SCENE_GRAHAM_NOT_DRACULA     14
+#define EVENT_SCENE_SOMA_AWAKENS           15
+#define EVENT_SCENE_ARIKADO_CHAOS_PATH     16
+#define EVENT_SCENE_GRAHAM_TRANSFORMS      17
+#define EVENT_SCENE_GRAHAM_LAST_WORDS      18
+#define EVENT_SCENE_JULIUS_BATTLE_START    19
+#define EVENT_SCENE_JULIUS_BATTLE_END      20
+#define EVENT_SCENE_JULIUS_BATTLE_MUSIC    21
+#define EVENT_SCENE_CHAOTIC_REALM_MESSAGES 22
+#define EVENT_SCENE_RETURN_HOME            23
+#define EVENT_SCENE_ENDING_WAKE_UP         24
+#define EVENT_SCENE_MEET_HAMMER            25
+#define EVENT_SCENE_HAMMER_TALK            26
+#define EVENT_SCENE_MINA_TALK              27
+#define EVENT_SCENE_UNCONSCIOUS_YOKO       28
+#define EVENT_SCENE_JULIUS_MODE_ENDING     29
+#define EVENT_SCENE_ENDING                 30
+#define EVENT_SCENE_JULIUS_KEEPS_PROMISE   31
+
+#endif /* EVENT_SCENES_CONSTANTS_H */

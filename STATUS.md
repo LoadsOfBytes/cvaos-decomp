@@ -182,7 +182,8 @@ Measured on 2026-12-22 from the build output and source scans.
   who controls the player (`input_priority.h`), languages (`languages.h`),
   display registers
   (`gba/display.h`, `room_display.h`), background scroll modes
-  (`bg_scroll_modes.h`), text ids (`text_ids.h`), entity slot ranges (`constants/entity_slots.h`),
+  (`bg_scroll_modes.h`), text ids (`text_ids.h`), placement
+  parameters of room objects (`room_entities.h`, `event_scenes.h`, `bg_palette_cycles.h`), entity slot ranges (`constants/entity_slots.h`),
   music tracks, audio commands and 19 sound effects whose role is clear from
   every call site (`constants/songs.h`), the states and steps of the entities,
   menus and scenes (local `enum`s, `constants/game_sub_modes.h`), animation,

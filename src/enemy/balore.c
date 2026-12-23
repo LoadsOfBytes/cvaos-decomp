@@ -34,6 +34,7 @@
 #include "constants/songs.h"
 #include "constants/hit_flags.h"
 #include "constants/attack_attributes.h"
+#include "constants/game_state_flags.h"
 
 void BaloreHandBHitBox_Update(struct EwramData_EntityData *entity);
 void BaloreHandB_Update(struct EwramData_EntityData *entity);
@@ -1740,8 +1741,8 @@ s32 Balore_UpdateDeath(struct EwramData_EntityData *entity)
             entity->timer--;
             break;
         }
-        SoulPickup_SpawnFromEnemyDefinition((s16)entity->posX.split.pixel - 0x10, (s16)entity->posY.split.pixel, entity->enemyId, 6);
-        BossRecoveryPickup_SpawnWide((s16)entity->posX.split.pixel, 0x20, 6, 0x60, 1);
+        SoulPickup_SpawnFromEnemyDefinition((s16)entity->posX.split.pixel - 0x10, (s16)entity->posY.split.pixel, entity->enemyId, BOSS_EVENT_BALORE);
+        BossRecoveryPickup_SpawnWide((s16)entity->posX.split.pixel, 0x20, BOSS_EVENT_BALORE, 0x60, 1);
         return 1;
     }
     return 0;

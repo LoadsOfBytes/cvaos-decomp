@@ -8,15 +8,16 @@
 #include "types.h"
 #include "data/enemy_data.h"
 #include "constants/room_entities.h"
+#include "constants/event_scenes.h"
 
 const s16 sBelmontMoveProfile[] = {
     1, -0x10, 0, 6, -8, 0,
 };
 
 const struct RoomEntityRecord sBelmontSceneObjects[] = {
-    { .x = 0x84, .y = 0xAF, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_EVENT_SCENE_CONTROLLER, .spawnParam0 = 0x13 },
-    { .x = 0x84, .y = 0xAF, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_EVENT_SCENE_CONTROLLER, .spawnParam0 = 0x14, .spawnParam1 = 0x39 },
-    { .x = 0x84, .y = 0xAF, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_EVENT_SCENE_CONTROLLER, .spawnParam0 = 0x15 },
+    { .x = 0x84, .y = 0xAF, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_EVENT_SCENE_CONTROLLER, .spawnParam0 = EVENT_SCENE_JULIUS_BATTLE_START },
+    { .x = 0x84, .y = 0xAF, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_EVENT_SCENE_CONTROLLER, .spawnParam0 = EVENT_SCENE_JULIUS_BATTLE_END, .spawnParam1 = 0x39 },
+    { .x = 0x84, .y = 0xAF, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_EVENT_SCENE_CONTROLLER, .spawnParam0 = EVENT_SCENE_JULIUS_BATTLE_MUSIC },
 };
 
 const u16 sBelmontMeleeSounds[] = {

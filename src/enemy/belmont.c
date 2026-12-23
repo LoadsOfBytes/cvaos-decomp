@@ -127,7 +127,7 @@ void EnemyBelmontCreate(struct EwramData_EntityData *entity)
     void *sprite = sJuliusSpriteSheet;
     u8 *graphics = sBelmontGfx;
     s32 kind = entity->spawnParam0;
-    if (kind == 1)
+    if (kind == ENEMY_PARAM_BOSS)
     {
         if (!gEwramData->gameState.bestiaryPreview)
         {

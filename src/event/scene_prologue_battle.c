@@ -260,8 +260,7 @@ s32 EventScenePrologueBattle_ScrollCamera(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Init of event scene variant 3 (Object 0x20 spawnParam0 = 3,
- * sEventSceneCreateFuncs[3]). Create step of a scene object: unless
+ * @brief Init of EVENT_SCENE_PROLOGUE_BATTLE (sEventSceneCreateFuncs). Create step of a scene object: unless
  * FLAG_PROLOGUE_DONE is set (GameFlag_GetMask), create its three helper
  * entities (Entity_CreateFromObjectTable kinds 0, 1 and 8) into
  * actor0/actor1/actor8; if all exist start it

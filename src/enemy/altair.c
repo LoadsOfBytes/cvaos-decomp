@@ -18,6 +18,8 @@
 #include "damage_numbers.h"
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
+#include "constants/enemy_ids.h"
+#include "constants/room_entities.h"
 #include "math_inline.h"
 
 void Altair_UpdateFlight(struct EwramData_EntityData *);
@@ -93,11 +95,11 @@ void EnemyAltairCreate(struct EwramData_EntityData *entity)
         return;
     }
     Entity_EnableBoxes(entity, Altair_DamagePlayerOnContact, Altair_OnHit);
-    if (entity->spawnParam0 == 2)
+    if (entity->spawnParam0 == ALTAIR_FROM_LEFT)
     {
         entity->posX.split.pixel = -entity->velX.part16.integer - 0x10;
     }
-    else if (entity->spawnParam0 == 3)
+    else if (entity->spawnParam0 == ALTAIR_FROM_RIGHT)
         entity->posX.split.pixel = 0x100 + (u16)entity->velX.part16.integer;
 
     entity->posY.split.pixel += RandomNumberGenerator() % 32 - 0x10;
@@ -109,14 +111,14 @@ void EnemyAltairCreate(struct EwramData_EntityData *entity)
     parent = entity->ext.altair.spawner;
     if (parent->ext.altairDrop.count <= 1 && parent != NULL)
     {
-        if (entity->spawnParam1 == 1)
+        if (entity->spawnParam1 == ALTAIR_CARRIES_FLEAMAN)
         {
-            if (Altair_CreateCarriedEnemy(entity, 0x18, 0xFF, 0xFF))
+            if (Altair_CreateCarriedEnemy(entity, ENEMY_ID_FLEAMAN, ENEMY_PARAM_CARRIED, ENEMY_PARAM_CARRIED))
                 return;
         }
-        else if (entity->spawnParam1 == 2)
+        else if (entity->spawnParam1 == ALTAIR_CARRIES_RIPPER)
         {
-            if (Altair_CreateCarriedEnemy(entity, 0x4A, 0xFF, 0xFF))
+            if (Altair_CreateCarriedEnemy(entity, ENEMY_ID_RIPPER, ENEMY_PARAM_CARRIED, ENEMY_PARAM_CARRIED))
                 return;
         }
         else
@@ -356,7 +358,7 @@ void Altair_UpdateSpawner(struct EwramData_EntityData *entity)
         child->scrollWithBg = 1;
         child->spawnIndex = random;
         child->enemyId = entity->enemyId;
-        child->spawnParam0 = ((u16)entity->ext.altair.spawnCount & 1) + 2;
+        child->spawnParam0 = ((u16)entity->ext.altair.spawnCount & 1) + ALTAIR_FROM_LEFT;
         child->spawnParam1 = entity->spawnParam1;
         child->drawFunc = Sprite_DrawEntity;
         child->hp = sEnemyData[entity->enemyId].hp;

@@ -19,6 +19,7 @@
 #include "data/graphics.h"
 #include "math_inline.h"
 #include "entity_position.h"
+#include "constants/room_entities.h"
 
 u8 Fleaman_LoadGraphics(struct EwramData_EntityData *entity);
 
@@ -56,7 +57,7 @@ enum {
 /**
  * @brief C1E0C | Fleaman create: load the graphics, layer 0x14, FLEAMAN_STATE_MOVEMENT, hit
  * boxes; FLEAMAN_STATE_PREVIEW when bestiaryPreview is set. airborne = 1 when spawnParam0 and
- * spawnParam1 both have all low bits set (then no Entity_SnapToGround),
+ * spawnParam1 are ENEMY_PARAM_CARRIED (then no Entity_SnapToGround),
  * collision callbacks Fleaman_DamagePlayerOnContact / Fleaman_OnHit.
  */
 void EnemyFleamanCreate(struct EwramData_EntityData *entity)
@@ -75,7 +76,7 @@ void EnemyFleamanCreate(struct EwramData_EntityData *entity)
         entity->subState = 0;
         return;
     }
-    if ((entity->spawnParam0 & entity->spawnParam1) == 0xFF)
+    if ((entity->spawnParam0 & entity->spawnParam1) == ENEMY_PARAM_CARRIED)
         entity->ext.fleaman.airborne = 1;
     else
         entity->ext.fleaman.airborne = 0;

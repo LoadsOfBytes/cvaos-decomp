@@ -23,6 +23,7 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 #include "constants/attack_attributes.h"
+#include "constants/room_entities.h"
 
 void WhiteDragon_UpdateIdle(struct EwramData_EntityData *);
 void WhiteDragon_UpdateAttack(struct EwramData_EntityData *);
@@ -171,7 +172,7 @@ void EnemyWhiteDragonCreate(struct EwramData_EntityData *entity)
     entity->ext.whiteDragon.offsetY = entity->posY.split.pixel;
     entity->ext.whiteDragon.anchorX = camera->xPos.split.pixel;
     entity->ext.whiteDragon.anchorY = camera->yPos.split.pixel;
-    if (entity->spawnParam0)
+    if (entity->spawnParam0 != WHITE_DRAGON_FACES_LEFT)
         entity->flipX = 1;
     else
         entity->flipX = 0;

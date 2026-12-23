@@ -976,7 +976,7 @@ void BreakableProp_OnHit(struct EwramData_EntityData *entity, struct EwramData_E
  * data. */
 void CandleCreate(struct EwramData_EntityData *entity)
 {
-    s32 palette = (u16)entity->spawnParam0 >> 8;
+    s32 palette = (u16)entity->spawnParam0 >> 8; /* CANDLE_PALETTE */
     s32 graphics;
     if (palette == 0)
         palette = 7;

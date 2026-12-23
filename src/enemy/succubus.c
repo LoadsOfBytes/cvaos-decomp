@@ -22,6 +22,7 @@
 #include "entity_hit.h"
 #include "math_inline.h"
 #include "constants/attack_attributes.h"
+#include "constants/room_entities.h"
 
 void Succubus_UpdateWalk(struct EwramData_EntityData *entity);
 void Succubus_UpdateAttack(struct EwramData_EntityData *entity);
@@ -130,7 +131,7 @@ void EnemySuccubusCreate(struct EwramData_EntityData *entity)
     Entity_UpdateBoxes(entity);
     Entity_SnapToGround(entity);
     entity->spriteLayer = 9;
-    if (entity->spawnParam0 == 0)
+    if (entity->spawnParam0 == SUCCUBUS_DISGUISED)
     {
         entity->state = SUCCUBUS_STATE_WALK;
         entity->ext.succubus.intro = 1;

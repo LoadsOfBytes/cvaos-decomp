@@ -32,21 +32,40 @@
 #define STATE_MESSAGE_WINDOW_CLOSED 0x02000000 /* Hud_CloseMessageWindow */
 
 /*
- * Bits of gameState.bossEventFlags (saved): one per defeated boss, set by
- * the boss recovery pickup (1 << event) or the boss itself and tested by
- * its create function (no respawn), doors, music, shops and conversations.
+ * Boss events: bit numbers of gameState.bossEventFlags (saved), one per
+ * defeated boss. Used by the boss recovery pickup, which sets the bit, and as
+ * spawnParam1 of the boss doors and OBJECT_ID_BOSS_SPAWNER.
  */
-#define BOSS_DEFEATED_GRAHAM        0x0001
-#define BOSS_DEFEATED_DEATH         0x0002
-#define BOSS_DEFEATED_JULIUS        0x0004
-#define BOSS_DEFEATED_HEADHUNTER    0x0010
-#define BOSS_DEFEATED_LEGION        0x0020
-#define BOSS_DEFEATED_BALORE        0x0040
-#define BOSS_DEFEATED_CHAOS         0x0080
-#define BOSS_DEFEATED_MINOTAUR      0x0100
-#define BOSS_DEFEATED_MANTICORE     0x0400
-#define BOSS_DEFEATED_CREAKING_SKULL 0x0800
-#define BOSS_DEFEATED_BIG_GOLEM     0x1000
-#define BOSS_DEFEATED_MAN_EATER     0x2000
+#define BOSS_EVENT_GRAHAM         0
+#define BOSS_EVENT_DEATH          1
+#define BOSS_EVENT_JULIUS         2
+#define BOSS_EVENT_HEADHUNTER     4
+#define BOSS_EVENT_LEGION         5
+#define BOSS_EVENT_BALORE         6
+#define BOSS_EVENT_CHAOS          7
+#define BOSS_EVENT_MINOTAUR       8
+#define BOSS_EVENT_MANTICORE      10
+#define BOSS_EVENT_CREAKING_SKULL 11
+#define BOSS_EVENT_BIG_GOLEM      12
+#define BOSS_EVENT_MAN_EATER      13
+#define BOSS_EVENT_GREAT_ARMOR    15
+
+/*
+ * The same as masks: tested by the create function of the boss (no respawn),
+ * doors, music, shops and conversations.
+ */
+#define BOSS_DEFEATED_GRAHAM         (1 << BOSS_EVENT_GRAHAM)
+#define BOSS_DEFEATED_DEATH          (1 << BOSS_EVENT_DEATH)
+#define BOSS_DEFEATED_JULIUS         (1 << BOSS_EVENT_JULIUS)
+#define BOSS_DEFEATED_HEADHUNTER     (1 << BOSS_EVENT_HEADHUNTER)
+#define BOSS_DEFEATED_LEGION         (1 << BOSS_EVENT_LEGION)
+#define BOSS_DEFEATED_BALORE         (1 << BOSS_EVENT_BALORE)
+#define BOSS_DEFEATED_CHAOS          (1 << BOSS_EVENT_CHAOS)
+#define BOSS_DEFEATED_MINOTAUR       (1 << BOSS_EVENT_MINOTAUR)
+#define BOSS_DEFEATED_MANTICORE      (1 << BOSS_EVENT_MANTICORE)
+#define BOSS_DEFEATED_CREAKING_SKULL (1 << BOSS_EVENT_CREAKING_SKULL)
+#define BOSS_DEFEATED_BIG_GOLEM      (1 << BOSS_EVENT_BIG_GOLEM)
+#define BOSS_DEFEATED_MAN_EATER      (1 << BOSS_EVENT_MAN_EATER)
+#define BOSS_DEFEATED_GREAT_ARMOR    (1 << BOSS_EVENT_GREAT_ARMOR)
 
 #endif /* GAME_STATE_FLAGS_CONSTANTS_H */

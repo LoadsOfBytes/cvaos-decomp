@@ -494,7 +494,7 @@ void Pickup_Collect(struct EwramData_EntityData *e)
         PlaySong(0xB6);
         break;
     }
-    case 2:
+    case ITEM_CATEGORY_CONSUMABLE:
     {
         u16 *info;
         s32 id;
@@ -519,7 +519,7 @@ void Pickup_Collect(struct EwramData_EntityData *e)
         PlaySong(0xB5);
         break;
     }
-    case 3:
+    case ITEM_CATEGORY_WEAPON:
     {
         u16 *info;
         s32 id;
@@ -545,7 +545,7 @@ void Pickup_Collect(struct EwramData_EntityData *e)
         PlaySong(0xB7);
         break;
     }
-    case 4:
+    case ITEM_CATEGORY_ARMOR:
     {
         u16 *info;
         s32 id;

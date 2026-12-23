@@ -17,6 +17,9 @@
 #include "constants/soul_types.h"
 #include "constants/bg_scroll_modes.h"
 #include "constants/room_display.h"
+#include "constants/bg_palette_cycles.h"
+#include "constants/event_scenes.h"
+#include "constants/game_state_flags.h"
 
 extern struct RoomBgDimensions sRoomBgMap_081397CC;
 extern struct RoomBgDimensions sRoomBgMap_08139ADC;
@@ -686,37 +689,37 @@ struct RoomDefinition sChaoticRealmPortalDestinationRoom0 = {
 struct RoomEntityRecord sGarden00Entities[] = {
     { .x = 80, .y = 368, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_IMP },
     { .x = 140, .y = 180, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_RED_CROW },
-    { .x = 192, .y = 224, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_VERTICAL_PLATFORM, .flags = 0x1, .spawnParam0 = 0x1a0 },
+    { .x = 192, .y = 224, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_VERTICAL_PLATFORM, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = 416, .spawnParam1 = PLATFORM_GARDEN },
     { .x = 240, .y = 175, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x4 },
     { .x = 240, .y = 399, .spawnIndex = 4, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x4 },
     { .x = 320, .y = 174, .spawnIndex = 5, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_IMP },
-    { .x = 336, .y = 175, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x4, .spawnParam1 = 0x1 },
+    { .x = 336, .y = 175, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x4, .spawnParam1 = MANA_DROP_LARGE },
     { .x = 368, .y = 223, .spawnIndex = 7, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_GORGON },
     { .x = 432, .y = 399, .spawnIndex = 8, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x4 },
     { .x = 496, .y = 144, .spawnIndex = 9, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_IMP },
     { .x = 512, .y = 447, .spawnIndex = 10, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_GORGON },
     { .x = 528, .y = 175, .spawnIndex = 11, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x4 },
-    { .x = 576, .y = 416, .spawnIndex = 12, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_VERTICAL_PLATFORM, .flags = 0x1, .spawnParam0 = 0xe0 },
+    { .x = 576, .y = 416, .spawnIndex = 12, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_VERTICAL_PLATFORM, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = 224, .spawnParam1 = PLATFORM_GARDEN },
     { .x = 624, .y = 175, .spawnIndex = 13, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x4 },
     { .x = 624, .y = 399, .spawnIndex = 14, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x4 },
     ROOM_ENTITY_LIST_END,
 };
 
 struct RoomEntityRecord sGarden01Entities[] = {
-    { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = 0x1, .spawnParam0 = 0x1, .spawnParam1 = 0x21 },
-    { .x = 8, .y = 416, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_OBJECT, .flags = 0x1 },
+    { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = ROOM_EFFECT_PALETTE_CYCLE, .spawnParam1 = BG_PALETTE_CYCLE_GARDEN },
+    { .x = 8, .y = 416, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_OBJECT, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY },
     { .x = 80, .y = 175, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x4 },
-    { .x = 128, .y = 192, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_VERTICAL_PLATFORM, .flags = 0x1, .spawnParam0 = 0x50 },
+    { .x = 128, .y = 192, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_VERTICAL_PLATFORM, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = 80, .spawnParam1 = PLATFORM_GARDEN },
     { .x = 176, .y = 175, .spawnIndex = 4, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x4 },
-    { .x = 224, .y = 224, .spawnIndex = 5, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_VERTICAL_PLATFORM, .flags = 0x1, .spawnParam0 = 0x1a0 },
+    { .x = 224, .y = 224, .spawnIndex = 5, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_VERTICAL_PLATFORM, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = 416, .spawnParam1 = PLATFORM_GARDEN },
     { .x = 320, .y = 223, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_COCKATRICE },
     { .x = 320, .y = 447, .spawnIndex = 7, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_COCKATRICE },
     { .x = 368, .y = 175, .spawnIndex = 8, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x4 },
-    { .x = 384, .y = 80, .spawnIndex = 9, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_VERTICAL_PLATFORM, .flags = 0x1, .spawnParam0 = 0xc0 },
+    { .x = 384, .y = 80, .spawnIndex = 9, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_VERTICAL_PLATFORM, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = 192, .spawnParam1 = PLATFORM_GARDEN },
     { .x = 464, .y = 175, .spawnIndex = 10, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x4 },
-    { .x = 512, .y = 336, .spawnIndex = 11, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_VERTICAL_PLATFORM, .flags = 0x1, .spawnParam0 = 0xe0 },
+    { .x = 512, .y = 336, .spawnIndex = 11, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_VERTICAL_PLATFORM, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = 224, .spawnParam1 = PLATFORM_GARDEN },
     { .x = 560, .y = 175, .spawnIndex = 12, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x4 },
-    { .x = 608, .y = 416, .spawnIndex = 13, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_GARDEN_ANIMATED_PROP, .flags = 0x1 },
+    { .x = 608, .y = 416, .spawnIndex = 13, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_GARDEN_ANIMATED_PROP, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY },
     ROOM_ENTITY_LIST_END,
 };
 
@@ -734,84 +737,84 @@ struct RoomEntityRecord sGarden02Entities[] = {
 };
 
 struct RoomEntityRecord sGarden03Entities[] = {
-    { .x = 128, .y = 192, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_VERTICAL_PLATFORM, .flags = 0x1, .spawnParam0 = 0x60 },
+    { .x = 128, .y = 192, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_VERTICAL_PLATFORM, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = 96, .spawnParam1 = PLATFORM_GARDEN },
     { .x = 184, .y = 216, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_CONSUMABLE, .spawnParam0 = 0x52, .spawnParam1 = ITEM_ID_CASTLE_MAP_3 },
     { .x = 208, .y = 175, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x4 },
     { .x = 273, .y = 384, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_RED_CROW },
     { .x = 288, .y = 447, .spawnIndex = 4, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_DEAD_WARRIOR },
     { .x = 336, .y = 354, .spawnIndex = 5, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_RED_CROW },
-    { .x = 384, .y = 416, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_VERTICAL_PLATFORM, .flags = 0x1, .spawnParam0 = 0x60 },
+    { .x = 384, .y = 416, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_VERTICAL_PLATFORM, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = 96, .spawnParam1 = PLATFORM_GARDEN },
     { .x = 528, .y = 175, .spawnIndex = 7, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x4 },
     { .x = 529, .y = 384, .spawnIndex = 8, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_RED_CROW },
-    { .x = 624, .y = 175, .spawnIndex = 9, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x4, .spawnParam1 = 0x1 },
+    { .x = 624, .y = 175, .spawnIndex = 9, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x4, .spawnParam1 = MANA_DROP_LARGE },
     { .x = 624, .y = 223, .spawnIndex = 10, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_COCKATRICE },
     ROOM_ENTITY_LIST_END,
 };
 
 struct RoomEntityRecord sGarden04Entities[] = {
-    { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_DRIFTING_CLOUDS, .flags = 0x1, .spawnParam0 = 0x4 },
+    { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_DRIFTING_CLOUDS, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = 0x4 },
     { .x = 136, .y = 687, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
-    { .x = 192, .y = 328, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_GOLD, .spawnParam0 = 0x9b, .spawnParam1 = 5 },
+    { .x = 192, .y = 328, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_GOLD, .spawnParam0 = 0x9b, .spawnParam1 = GOLD_DROP_1000 },
     { .x = 200, .y = 136, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
-    { .x = 240, .y = 335, .spawnIndex = 4, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_BONE_PILLAR, .spawnParam0 = 0x4 },
+    { .x = 240, .y = 335, .spawnIndex = 4, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_BONE_PILLAR, .spawnParam0 = 4 },
     { .x = 328, .y = 559, .spawnIndex = 5, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
     { .x = 328, .y = 687, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
     { .x = 328, .y = 815, .spawnIndex = 7, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
     { .x = 328, .y = 136, .spawnIndex = 8, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
     { .x = 336, .y = 607, .spawnIndex = 9, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_DEAD_WARRIOR },
-    { .x = 392, .y = 159, .spawnIndex = 10, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_BONE_PILLAR, .spawnParam0 = 0x2 },
-    { .x = 456, .y = 136, .spawnIndex = 11, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc, .spawnParam1 = 0x1 },
+    { .x = 392, .y = 159, .spawnIndex = 10, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_BONE_PILLAR, .spawnParam0 = 2 },
+    { .x = 456, .y = 136, .spawnIndex = 11, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc, .spawnParam1 = MANA_DROP_LARGE },
     { .x = 512, .y = 607, .spawnIndex = 12, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_DEAD_WARRIOR },
     { .x = 512, .y = 863, .spawnIndex = 13, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_MANDRAGORA },
     { .x = 584, .y = 136, .spawnIndex = 14, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
-    { .x = 648, .y = 159, .spawnIndex = 15, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_BONE_PILLAR, .spawnParam0 = 0x2 },
+    { .x = 648, .y = 159, .spawnIndex = 15, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_BONE_PILLAR, .spawnParam0 = 2 },
     { .x = 696, .y = 559, .spawnIndex = 16, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
     { .x = 696, .y = 687, .spawnIndex = 17, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
     { .x = 696, .y = 815, .spawnIndex = 18, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
     { .x = 704, .y = 607, .spawnIndex = 19, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_DEAD_WARRIOR },
     { .x = 712, .y = 136, .spawnIndex = 20, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
-    { .x = 776, .y = 335, .spawnIndex = 21, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_BONE_PILLAR, .spawnParam0 = 0x4 },
-    { .x = 832, .y = 328, .spawnIndex = 22, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_GOLD, .spawnParam0 = 0x9c, .spawnParam1 = 5 },
+    { .x = 776, .y = 335, .spawnIndex = 21, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_BONE_PILLAR, .spawnParam0 = 4 },
+    { .x = 832, .y = 328, .spawnIndex = 22, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_GOLD, .spawnParam0 = 0x9c, .spawnParam1 = GOLD_DROP_1000 },
     { .x = 840, .y = 136, .spawnIndex = 23, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
     { .x = 888, .y = 694, .spawnIndex = 24, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
     ROOM_ENTITY_LIST_END,
 };
 
 struct RoomEntityRecord sGarden05Entities[] = {
-    { .y = 96, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_ALTAIR, .flags = 0x1, .spawnParam1 = 0x2 },
+    { .y = 96, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_ALTAIR, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam1 = ALTAIR_CARRIES_RIPPER },
     { .x = 136, .y = 143, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x2 },
     { .x = 296, .y = 143, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x2 },
     { .x = 456, .y = 143, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x2 },
     { .x = 503, .y = 431, .spawnIndex = 4, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_KICKER_SKELETON },
     { .x = 616, .y = 143, .spawnIndex = 5, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x2 },
-    { .x = 384, .y = 192, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_VERTICAL_PLATFORM, .flags = 0x1, .spawnParam0 = 0x180, .spawnParam1 = 0x1 },
+    { .x = 384, .y = 192, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_VERTICAL_PLATFORM, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = 384, .spawnParam1 = PLATFORM_GARDEN_2 },
     ROOM_ENTITY_LIST_END,
 };
 
 struct RoomEntityRecord sGarden06Entities[] = {
-    { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_EVENT_SCENE_CONTROLLER, .flags = 0x1, .spawnParam0 = 0x15 },
-    { .x = 8, .y = 160, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BOSS_DOOR, .flags = 0x1, .spawnParam0 = 0x1, .spawnParam1 = 0x2 },
-    { .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_JULIUS_ARENA_DEBRIS, .flags = 0x1, .spawnParam0 = 0x3 },
-    { .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_JULIUS_ARENA_DEBRIS, .flags = 0x1, .spawnParam0 = 0x2 },
-    { .spawnIndex = 4, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_JULIUS_ARENA_DEBRIS, .flags = 0x1, .spawnParam0 = 0x1 },
-    { .spawnIndex = 5, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_JULIUS_ARENA_DEBRIS, .flags = 0x1 },
-    { .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_JULIUS_ARENA_PROP, .flags = 0x1 },
-    { .spawnIndex = 7, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_JULIUS_ARENA_PROP, .flags = 0x1, .spawnParam0 = 0x1 },
-    { .spawnIndex = 8, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_JULIUS_ARENA_PROP, .flags = 0x1, .spawnParam0 = 0x2 },
-    { .spawnIndex = 9, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_LEAF_SPAWNER, .flags = 0x1 },
-    { .x = 288, .y = 175, .spawnIndex = 10, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_BELMONT, .flags = 0x1, .spawnParam0 = 0x1 },
-    { .x = 504, .y = 160, .spawnIndex = 11, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BOSS_DOOR, .flags = 0x1, .spawnParam0 = 0x1, .spawnParam1 = 0x2 },
+    { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_EVENT_SCENE_CONTROLLER, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = EVENT_SCENE_JULIUS_BATTLE_MUSIC },
+    { .x = 8, .y = 160, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BOSS_DOOR, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = BOSS_DOOR_LOCKED, .spawnParam1 = BOSS_EVENT_JULIUS },
+    { .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_JULIUS_ARENA_DEBRIS, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = 0x3 },
+    { .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_JULIUS_ARENA_DEBRIS, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = 0x2 },
+    { .spawnIndex = 4, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_JULIUS_ARENA_DEBRIS, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = 0x1 },
+    { .spawnIndex = 5, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_JULIUS_ARENA_DEBRIS, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY },
+    { .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_JULIUS_ARENA_PROP, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY },
+    { .spawnIndex = 7, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_JULIUS_ARENA_PROP, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = 0x1 },
+    { .spawnIndex = 8, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_JULIUS_ARENA_PROP, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = 0x2 },
+    { .spawnIndex = 9, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_LEAF_SPAWNER, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY },
+    { .x = 288, .y = 175, .spawnIndex = 10, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_BELMONT, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = ENEMY_PARAM_BOSS },
+    { .x = 504, .y = 160, .spawnIndex = 11, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BOSS_DOOR, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = BOSS_DOOR_LOCKED, .spawnParam1 = BOSS_EVENT_JULIUS },
     ROOM_ENTITY_LIST_END,
 };
 
 struct RoomEntityRecord sGarden07Entities[] = {
     { .x = 8, .y = 160, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BARRIER_DOOR },
-    { .x = 112, .y = 80, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_VERTICAL_PLATFORM, .flags = 0x1, .spawnParam0 = 0xa6, .spawnParam1 = 0x1 },
+    { .x = 112, .y = 80, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_VERTICAL_PLATFORM, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = 166, .spawnParam1 = PLATFORM_GARDEN_2 },
     ROOM_ENTITY_LIST_END,
 };
 
 struct RoomEntityRecord sGarden08Entities[] = {
-    { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_DRIFTING_CLOUDS, .flags = 0x1, .spawnParam0 = 0x4 },
+    { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_DRIFTING_CLOUDS, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = 0x4 },
     { .x = 136, .y = 415, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
     { .x = 200, .y = 135, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
     { .x = 296, .y = 351, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
@@ -820,7 +823,7 @@ struct RoomEntityRecord sGarden08Entities[] = {
     { .x = 384, .y = 399, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_DEVIL },
     { .x = 384, .y = 575, .spawnIndex = 7, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_DEAD_WARRIOR },
     { .x = 456, .y = 135, .spawnIndex = 8, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
-    { .x = 472, .y = 351, .spawnIndex = 9, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc, .spawnParam1 = 0x1 },
+    { .x = 472, .y = 351, .spawnIndex = 9, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc, .spawnParam1 = MANA_DROP_LARGE },
     { .x = 472, .y = 527, .spawnIndex = 10, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
     { .x = 584, .y = 135, .spawnIndex = 11, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
     { .x = 632, .y = 415, .spawnIndex = 12, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
@@ -828,7 +831,7 @@ struct RoomEntityRecord sGarden08Entities[] = {
 };
 
 struct RoomEntityRecord sGarden09Entities[] = {
-    { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_DRIFTING_CLOUDS, .flags = 0x1, .spawnParam0 = 0x4 },
+    { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_DRIFTING_CLOUDS, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = 0x4 },
     { .x = 136, .y = 415, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
     { .x = 200, .y = 135, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
     { .x = 296, .y = 351, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
@@ -836,9 +839,9 @@ struct RoomEntityRecord sGarden09Entities[] = {
     { .x = 360, .y = 527, .spawnIndex = 5, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
     { .x = 384, .y = 399, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_DISC_ARMOR },
     { .x = 384, .y = 575, .spawnIndex = 7, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_MANTICORE },
-    { .x = 392, .y = 152, .spawnIndex = 8, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_GOLD, .spawnParam0 = 0x98, .spawnParam1 = 4 },
+    { .x = 392, .y = 152, .spawnIndex = 8, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_GOLD, .spawnParam0 = 0x98, .spawnParam1 = GOLD_DROP_500 },
     { .x = 408, .y = 527, .spawnIndex = 9, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
-    { .x = 456, .y = 135, .spawnIndex = 10, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc, .spawnParam1 = 0x1 },
+    { .x = 456, .y = 135, .spawnIndex = 10, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc, .spawnParam1 = MANA_DROP_LARGE },
     { .x = 472, .y = 351, .spawnIndex = 11, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
     { .x = 584, .y = 135, .spawnIndex = 12, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
     { .x = 632, .y = 415, .spawnIndex = 13, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
@@ -846,7 +849,7 @@ struct RoomEntityRecord sGarden09Entities[] = {
 };
 
 struct RoomEntityRecord sGarden10Entities[] = {
-    { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_DRIFTING_CLOUDS, .flags = 0x1, .spawnParam0 = 0x4 },
+    { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_DRIFTING_CLOUDS, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = 0x4 },
     { .x = 136, .y = 415, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
     { .x = 200, .y = 135, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
     { .x = 296, .y = 351, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
@@ -855,7 +858,7 @@ struct RoomEntityRecord sGarden10Entities[] = {
     { .x = 336, .y = 399, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_WEREWOLF },
     { .x = 360, .y = 527, .spawnIndex = 7, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
     { .x = 384, .y = 432, .spawnIndex = 8, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_DEVIL },
-    { .x = 392, .y = 152, .spawnIndex = 9, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_GOLD, .spawnParam0 = 0x99, .spawnParam1 = 4 },
+    { .x = 392, .y = 152, .spawnIndex = 9, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_GOLD, .spawnParam0 = 0x99, .spawnParam1 = GOLD_DROP_500 },
     { .x = 408, .y = 527, .spawnIndex = 10, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
     { .x = 432, .y = 399, .spawnIndex = 11, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_WEREWOLF },
     { .x = 456, .y = 135, .spawnIndex = 12, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
@@ -875,7 +878,7 @@ struct RoomEntityRecord sGarden13Entities[] = {
     { .x = 328, .y = 135, .spawnIndex = 5, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
     { .x = 384, .y = 399, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_GOLEM },
     { .x = 384, .y = 575, .spawnIndex = 7, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_DISC_ARMOR },
-    { .x = 392, .y = 152, .spawnIndex = 8, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_GOLD, .spawnParam0 = 0x9a, .spawnParam1 = 4 },
+    { .x = 392, .y = 152, .spawnIndex = 8, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_GOLD, .spawnParam0 = 0x9a, .spawnParam1 = GOLD_DROP_500 },
     { .x = 456, .y = 135, .spawnIndex = 9, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
     { .x = 472, .y = 351, .spawnIndex = 10, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
     { .x = 472, .y = 527, .spawnIndex = 11, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0xc },
@@ -886,8 +889,8 @@ struct RoomEntityRecord sGarden13Entities[] = {
 };
 
 struct RoomEntityRecord sChaoticRealmPortalDestinationRoom0Entities[] = {
-    { .x = 16, .y = 152, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BREAKABLE_BLOCK, .spawnParam0 = 0xf },
-    { .x = 112, .y = 48, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BREAKABLE_BLOCK, .spawnParam0 = 0x10 },
-    { .x = 112, .y = 104, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_CHAOTIC_REALM_PORTAL, .flags = 0x1 },
+    { .x = 16, .y = 152, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BREAKABLE_BLOCK, .spawnParam0 = 15 },
+    { .x = 112, .y = 48, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BREAKABLE_BLOCK, .spawnParam0 = 16 },
+    { .x = 112, .y = 104, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_CHAOTIC_REALM_PORTAL, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY },
     ROOM_ENTITY_LIST_END,
 };

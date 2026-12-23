@@ -29,6 +29,7 @@
 #include "constants/songs.h"
 #include "constants/joint_poses.h"
 #include "constants/attack_attributes.h"
+#include "constants/enemy_ids.h"
 #include "macros.h"
 
 /* States of StolasPart (entity->state). */
@@ -311,9 +312,9 @@ void EnemyStolasCreate(struct EwramData_EntityData *entity)
     entity->ext.stolas.drawOffsetY = -29;
     entity->ext.joint.hurtMask = 1;
     if (entity->spawnParam0 == 0)
-        entity->spawnParam0 = 13;
+        entity->spawnParam0 = ENEMY_ID_SKELETON_KNIGHT;
     if (entity->spawnParam1 == 0)
-        entity->spawnParam1 = 0x52;
+        entity->spawnParam1 = ENEMY_ID_DEAD_CRUSADER;
     entity->state = STOLAS_STATE_MOVE;
     entity->subState = 0;
 }

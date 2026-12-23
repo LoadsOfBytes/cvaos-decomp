@@ -22,6 +22,7 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 #include "constants/attack_attributes.h"
+#include "constants/room_entities.h"
 
 void EnemyMermanCreate(struct EwramData_EntityData *);
 void Merman_UpdateMove(struct EwramData_EntityData *);
@@ -127,7 +128,7 @@ void EnemyMermanUpdate(struct EwramData_EntityData *entity)
         if (child == NULL)
             return;
         mode = entity->spawnParam0;
-        if (mode != 1)
+        if (mode != MERMAN_SWIMS)
             return;
         entity->ext.mermanSpawner.childCount++;
         child->posX.whole = (((RandomNumberGenerator() & 0xFF) + 144) << 16) - background->xPos.whole;
@@ -190,7 +191,7 @@ void EnemyMermanCreate(struct EwramData_EntityData *entity)
     {
         entity->state = mode;
         entity->timer = 60;
-        if (entity->spawnParam0 == 0)
+        if (entity->spawnParam0 == MERMAN_LEAPS_OUT)
         {
             Entity_SnapToGround(entity);
             entity->subState = MERMAN_MOVE_JUMP_OUT;
@@ -219,7 +220,7 @@ void EnemyMermanCreate(struct EwramData_EntityData *entity)
 /* Room y of an entity, passed at full width (the callee narrows it to s16). */
 #define ROOM_Y(e, c) ((e)->posY.split.pixel + (s16)(c)->yPos.split.pixel)
 
-/* Right bound of the spawnParam0 == 1 swim pool. Returning s16 keeps the
+/* Right bound of the MERMAN_SWIMS swim pool. Returning s16 keeps the
  * constant in an HImode pseudo so gcse cprop does not fold 408 into the clamp
  * add and force reload to spill an extra scratch register across the function. */
 static inline s16 Merman_GetPoolRightX(void)
@@ -345,7 +346,7 @@ void Merman_UpdateMove(struct EwramData_EntityData *entity)
             /* fall through */
         case MERMAN_MOVE_SWIM:
             EntityMove(entity);
-            if ((s16)entity->spawnParam0 == 1)
+            if ((s16)entity->spawnParam0 == MERMAN_SWIMS)
             {
                 s32 roomX = (s16)(entity->posX.split.pixel + camera->xPos.split.pixel);
                 if (roomX < 136)
@@ -552,7 +553,7 @@ void Merman_UpdateAttack(struct EwramData_EntityData *entity)
     case MERMAN_ATTACK_FINISH:
         if (entity->animDone)
         {
-            if (entity->spawnParam0 == 0)
+            if (entity->spawnParam0 == MERMAN_LEAPS_OUT)
                 RestartJump(entity);
             else
                 RestartSwim(entity);

@@ -23,6 +23,7 @@
 #include "obj_palette.h"
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
+#include "constants/room_entities.h"
 
 /* Target_IsInRect (engine/entity_common.c) takes u16 there; the callers here pass
  * sign-extended values. */
@@ -257,8 +258,8 @@ void LegionWalkingCorpseUpdate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 57AA0 | Object 0x25 create. Variant spawnParam1 == 1 becomes the
- * spawner (WALKING_CORPSE_STATE_SPAWNER); otherwise load graphics and set up; spawnParam1 == 2
+ * @brief 57AA0 | Object 0x25 create. LEGION_CORPSE_SPAWNER becomes the
+ * spawner (WALKING_CORPSE_STATE_SPAWNER); otherwise load graphics and set up; LEGION_CORPSE_WALKING
  * starts moving at once. Deleted when bossRushMode == 0 and bossEventFlags bit
  * 5.
  */
@@ -269,7 +270,7 @@ void LegionWalkingCorpseCreate(struct EwramData_EntityData *entity)
         EntityDelete(entity);
         return;
     }
-    if (entity->spawnParam1 == 1)
+    if (entity->spawnParam1 == LEGION_CORPSE_SPAWNER)
     {
         entity->state = WALKING_CORPSE_STATE_SPAWNER;
         entity->hidden = 1;
@@ -295,7 +296,7 @@ void LegionWalkingCorpseCreate(struct EwramData_EntityData *entity)
     entity->spriteLayer = 0x14;
     Entity_SnapToGround(entity);
     entity->state = WALKING_CORPSE_STATE_CORPSE;
-    if (entity->spawnParam1 == 2)
+    if (entity->spawnParam1 == LEGION_CORPSE_WALKING)
     {
         entity->subState = WALKING_CORPSE_WALK;
         Anim_Start(entity, (struct AnimScript *)sLegionWalkingCorpseAnimScript1, 0, 1);
@@ -333,7 +334,7 @@ void LegionWalkingCorpse_UpdateState(struct EwramData_EntityData *entity)
         entity->velX.whole = Q16(0.25);
         EntityMoveX(entity);
         entity->velX.whole = 0;
-        if (entity->spawnParam0 != 2)
+        if (entity->spawnParam0 != LEGION_CORPSE_PATH_RESERVOIR_36)
         {
             entity->velY.whole = Q16(4);
             Entity_MoveWithCollisionDefault(entity, 0x40000, -0x200000);
@@ -346,16 +347,16 @@ void LegionWalkingCorpse_UpdateState(struct EwramData_EntityData *entity)
         Enemy_UpdateHitFlash(entity);
         switch (entity->spawnParam0)
         {
-        case 0:
-        case 1:
+        case LEGION_CORPSE_PATH_RESERVOIR_34:
+        case LEGION_CORPSE_PATH_RESERVOIR_16:
             if (entity->posX.whole + bg->xPos.whole > 0x40FFFFF)
             {
                 entity->subState = WALKING_CORPSE_DYING;
                 entity->timer = 1;
             }
             break;
-        case 2:
-        case 3:
+        case LEGION_CORPSE_PATH_RESERVOIR_36:
+        case LEGION_CORPSE_PATH_RESERVOIR_35:
             if (entity->posX.whole + bg->xPos.whole > 0xFFFFFF)
             {
                 entity->subState = WALKING_CORPSE_DYING;
@@ -1958,7 +1959,7 @@ void PendulumPlatformCreate(struct EwramData_EntityData *entity)
     entity->state = 0;
     entity->ext.pendulumPlatform.angle = ANGLE_90;
     entity->ext.pendulumPlatform.accel = entity->spawnParam1;
-    if (entity->spawnParam0 == 0)
+    if (entity->spawnParam0 == PENDULUM_STARTS_LEFT)
     {
         entity->subState = PENDULUM_SWING_LEFT;
         entity->ext.pendulumPlatform.speed = 0x100;

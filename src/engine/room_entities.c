@@ -308,8 +308,8 @@ s32 RoomEntity_Spawn(struct RoomEntityRecord *record)
 
 /**
  * @brief For an X-sorted list, spawn records within the camera X window
- * (-80..+320 px), store the scan index and spawn records flagged
- * always-active (flags & 0xF).
+ * (-80..+320 px), store the scan index and spawn the records flagged
+ * ROOM_ENTITY_SPAWN_ON_ENTRY.
  */
 void RoomEntity_SpawnVisibleByX(struct RoomEntitySpawnState *spawnState, struct RoomEntityRecord *records)
 {
@@ -336,7 +336,7 @@ void RoomEntity_SpawnVisibleByX(struct RoomEntitySpawnState *spawnState, struct 
 
     for (i = 0; records[i].x < 0x7FFF; i++)
     {
-        if (records[i].flags & 0xF)
+        if (records[i].flags & ROOM_ENTITY_SPAWN_ON_ENTRY_MASK)
         {
             RoomEntity_Spawn(&records[i]);
         }
@@ -345,8 +345,8 @@ void RoomEntity_SpawnVisibleByX(struct RoomEntitySpawnState *spawnState, struct 
 
 /**
  * @brief For a Y-sorted list, spawn records within the camera Y window
- * (-80..+240 px), store the scan index and spawn records flagged
- * always-active (flags & 0xF).
+ * (-80..+240 px), store the scan index and spawn the records flagged
+ * ROOM_ENTITY_SPAWN_ON_ENTRY.
  */
 void RoomEntity_SpawnVisibleByY(struct RoomEntitySpawnState *spawnState, struct RoomEntityRecord *records)
 {
@@ -373,7 +373,7 @@ void RoomEntity_SpawnVisibleByY(struct RoomEntitySpawnState *spawnState, struct 
 
     for (i = 0; records[i].x < 0x7FFF; i++)
     {
-        if (records[i].flags & 0xF)
+        if (records[i].flags & ROOM_ENTITY_SPAWN_ON_ENTRY_MASK)
         {
             RoomEntity_Spawn(&records[i]);
         }

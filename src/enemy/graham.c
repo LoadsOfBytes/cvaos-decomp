@@ -223,7 +223,7 @@ void EnemyGrahamCreate(struct EwramData_EntityData *entity)
     camera = &gEwramData->bgInfo[1];
     entity->posX.whole = 0x780000 - camera->xPos.whole;
     entity->posY.whole = 0x8F0000 - camera->yPos.whole;
-    if (entity->spawnParam0 == 1)
+    if (entity->spawnParam0 == ENEMY_PARAM_BOSS)
     {
         if (!gEwramData->gameState.bestiaryPreview && gEwramData->playerStatus.currentCharacter != 1)
         {

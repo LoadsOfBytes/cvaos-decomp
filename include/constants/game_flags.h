@@ -60,7 +60,23 @@
 /* Flags read directly through gameFlags / gameFlagsTail. */
 #define FLAG_NAME_NOUSE                 0x54 /* name code NOUSE: items cannot be used; kept on a new game */
 #define FLAG_NAME_NOSOUL                0x55 /* name code NOSOUL: no red souls, blue souls only up to 3, yellow up to 2; kept on a new game */
-#define FLAG_INPUT_CHALLENGE_SOLVED     0x6F /* InputChallengePlatform (object 0x22) reached its solved state */
+#define FLAG_BLOCK_GONE_CORRIDOR_35     0x60 /* BreakableBlock of that area and room is broken (see also FLAG_BROKEN_WALL_*) */
+#define FLAG_BLOCK_GONE_CHAPEL_09       0x61
+#define FLAG_BLOCK_GONE_STUDY_01        0x62
+#define FLAG_BLOCK_GONE_DANCE_HALL_05   0x63
+#define FLAG_BLOCK_GONE_DANCE_HALL_13   0x64
+#define FLAG_BLOCK_GONE_QUARTERS_04     0x65
+#define FLAG_BLOCK_GONE_QUARTERS_05     0x66
+#define FLAG_BLOCK_GONE_CLOCK_TOWER_04  0x67
+#define FLAG_BLOCK_GONE_RESERVOIR_10    0x68
+#define FLAG_BLOCK_GONE_RESERVOIR_30    0x69
+#define FLAG_BLOCK_GONE_TOP_FLOOR_03    0x6A
+#define FLAG_BLOCK_GONE_TOP_FLOOR_05    0x6B
+#define FLAG_BLOCK_GONE_FORBIDDEN_05    0x6C
+#define FLAG_WRECKING_BALL_HIT_ARENA_09 0x6D /* the wrecking ball reached the crumbling wall */
+#define FLAG_WRECKING_BALL_HIT_TOP_FLOOR_18 0x6E /* the wrecking ball reached the crumbling wall */
+#define FLAG_INPUT_CHALLENGE_SOLVED     0x6F /* InputChallengePlatform (object 0x22) reached its solved state; a wall in Arena room 11 crumbles */
+#define FLAG_FLOOR_SWITCH_FORBIDDEN_01  0x70 /* the floor switch is pressed, its gate opens */
 #define FLAG_HEADHUNTER_ROOM_CLEARED    0x72 /* set by the Headhunter defeat; room BG effect 19 hides BG2 */
 #define FLAG_JULIUS_ROOM_CLEARED        0x79 /* set by the Julius (Belmont) defeat; room BG effect 10 */
 #define FLAG_CHAOTIC_REALM_PORTAL_ARRIVED 0x7B /* ChaoticRealmPortal arrival scene played (once, after FLAG_JULIUS_ROOM_CLEARED) */
@@ -68,5 +84,9 @@
 /* Word index into gameState.gameFlags[] (gameFlagsTail[] starts at word 2) and bit mask of a flag. */
 #define GAME_FLAG_WORD(flag) ((flag) >> 5)
 #define GAME_FLAG_BIT(flag)  (1 << ((flag) & 0x1F))
+
+/* Blocks, crumbling walls, wrecking balls and floor switches keep their flag
+ * in spawnParam1, counted from the first bit of gameFlagsTail. */
+#define OBJECT_FLAG_PARAM(flag) ((flag) - 0x40)
 
 #endif /* GAME_FLAGS_CONSTANTS_H */

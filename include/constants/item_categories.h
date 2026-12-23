@@ -12,4 +12,17 @@
 #define ITEM_CATEGORY_ARMOR      4 /* sArmorInfo */
 #define ITEM_CATEGORY_BY_ITEM_ID 0xFF /* Pickup_CreateItem only: the index is ITEM_ID_* + 1 */
 
+/* Index of ITEM_CATEGORY_MANA: Pickup_CreateMana. */
+#define MANA_DROP_SMALL 0
+#define MANA_DROP_LARGE 1
+
+/* Index of ITEM_CATEGORY_GOLD: sGoldDrops, named after the amount. */
+#define GOLD_DROP_1    0
+#define GOLD_DROP_10   1
+#define GOLD_DROP_50   2
+#define GOLD_DROP_100  3
+#define GOLD_DROP_500  4
+#define GOLD_DROP_1000 5
+#define GOLD_DROP_2000 6
+
 #endif

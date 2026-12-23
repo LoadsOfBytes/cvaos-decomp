@@ -19,6 +19,10 @@
 #include "constants/bg_scroll_modes.h"
 #include "constants/room_display.h"
 #include "constants/soul_ids.h"
+#include "constants/bg_palette_cycles.h"
+#include "constants/event_scenes.h"
+#include "constants/game_state_flags.h"
+#include "constants/game_flags.h"
 
 extern struct RoomBgDimensions sRoomBgMap_0812B23C;
 extern struct RoomBgDimensions sRoomBgMap_0812B2CC;
@@ -979,15 +983,15 @@ struct RoomEntityRecord sStudy00Entities[] = {
 };
 
 struct RoomEntityRecord sStudy01Entities[] = {
-    { .x = 16, .y = 128, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BREAKABLE_BLOCK, .flags = 0x1, .spawnParam0 = 0x6, .spawnParam1 = 0x22 },
+    { .x = 16, .y = 128, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BREAKABLE_BLOCK, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = 6, .spawnParam1 = OBJECT_FLAG_PARAM(FLAG_BLOCK_GONE_STUDY_01) },
     { .x = 92, .y = 320, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_ECTOPLASM },
     { .x = 154, .y = 255, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_ROCK_ARMOR },
     { .x = 207, .y = 340, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_ECTOPLASM },
-    { .x = 208, .y = 384, .spawnIndex = 4, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x5, .spawnParam1 = 0x1 },
+    { .x = 208, .y = 384, .spawnIndex = 4, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x5, .spawnParam1 = MANA_DROP_LARGE },
     { .x = 288, .y = 432, .spawnIndex = 5, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_CATOBLEPAS },
     { .x = 304, .y = 318, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_ECTOPLASM },
     { .x = 338, .y = 164, .spawnIndex = 7, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_ECTOPLASM },
-    { .x = 448, .y = 127, .spawnIndex = 8, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_GOLD, .spawnParam0 = 0x90, .spawnParam1 = 3 },
+    { .x = 448, .y = 127, .spawnIndex = 8, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_GOLD, .spawnParam0 = 0x90, .spawnParam1 = GOLD_DROP_100 },
     ROOM_ENTITY_LIST_END,
 };
 
@@ -995,25 +999,25 @@ struct RoomEntityRecord sStudy02Entities[] = {
     { .x = 128, .y = 184, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_CONSUMABLE, .spawnParam0 = 0x84, .spawnParam1 = ITEM_ID_UNCURSE_POTION },
     { .x = 256, .y = 127, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x2 },
     { .x = 448, .y = 151, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x2 },
-    { .x = 512, .y = 176, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_EVIL_BUTCHER, .spawnParam1 = 0x1 },
+    { .x = 512, .y = 176, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_EVIL_BUTCHER, .spawnParam1 = 1 },
     { .x = 528, .y = 151, .spawnIndex = 4, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x2 },
     { .x = 608, .y = 112, .spawnIndex = 5, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_GIANT_GHOST },
-    { .x = 624, .y = 151, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x2, .spawnParam1 = 0x1 },
+    { .x = 624, .y = 151, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x2, .spawnParam1 = MANA_DROP_LARGE },
     { .x = 720, .y = 151, .spawnIndex = 7, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x2 },
     { .x = 768, .y = 151, .spawnIndex = 8, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x2 },
-    { .x = 768, .y = 176, .spawnIndex = 9, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_EVIL_BUTCHER, .spawnParam1 = 0x1 },
-    { .x = 816, .y = 151, .spawnIndex = 10, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x2, .spawnParam1 = 0x1 },
+    { .x = 768, .y = 176, .spawnIndex = 9, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_EVIL_BUTCHER, .spawnParam1 = 1 },
+    { .x = 816, .y = 151, .spawnIndex = 10, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x2, .spawnParam1 = MANA_DROP_LARGE },
     { .x = 912, .y = 151, .spawnIndex = 11, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x2 },
-    { .x = 960, .y = 176, .spawnIndex = 12, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_EVIL_BUTCHER, .spawnParam1 = 0x1 },
+    { .x = 960, .y = 176, .spawnIndex = 12, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_EVIL_BUTCHER, .spawnParam1 = 1 },
     { .x = 976, .y = 151, .spawnIndex = 13, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x2 },
-    { .x = 1040, .y = 176, .spawnIndex = 14, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_BONE_PILLAR, .spawnParam0 = 0x4 },
+    { .x = 1040, .y = 176, .spawnIndex = 14, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_BONE_PILLAR, .spawnParam0 = 4 },
     { .x = 1104, .y = 151, .spawnIndex = 15, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x2 },
     { .x = 1168, .y = 151, .spawnIndex = 16, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x2 },
     ROOM_ENTITY_LIST_END,
 };
 
 struct RoomEntityRecord sStudy03Entities[] = {
-    { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = 0x1, .spawnParam0 = 0x1, .spawnParam1 = 0x19 },
+    { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = ROOM_EFFECT_PALETTE_CYCLE, .spawnParam1 = BG_PALETTE_CYCLE_STUDY },
     { .x = 160, .y = 151, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x5 },
     { .x = 208, .y = 176, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_FLEAMAN },
     { .x = 256, .y = 112, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_ECTOPLASM },
@@ -1021,7 +1025,7 @@ struct RoomEntityRecord sStudy03Entities[] = {
     { .x = 304, .y = 128, .spawnIndex = 5, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_ECTOPLASM },
     { .x = 352, .y = 151, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x5 },
     { .x = 496, .y = 144, .spawnIndex = 7, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_FLEAMAN },
-    { .x = 640, .y = 151, .spawnIndex = 8, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x5, .spawnParam1 = 0x1 },
+    { .x = 640, .y = 151, .spawnIndex = 8, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x5, .spawnParam1 = MANA_DROP_LARGE },
     { .x = 648, .y = 128, .spawnIndex = 9, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_ECTOPLASM },
     { .x = 768, .y = 112, .spawnIndex = 10, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_ECTOPLASM },
     { .x = 800, .y = 144, .spawnIndex = 11, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_ARACHNE },
@@ -1032,15 +1036,15 @@ struct RoomEntityRecord sStudy03Entities[] = {
 };
 
 struct RoomEntityRecord sStudy04Entities[] = {
-    { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_EVENT_SCENE_CONTROLLER, .flags = 0x1, .spawnParam0 = 0x5 },
+    { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_EVENT_SCENE_CONTROLLER, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = EVENT_SCENE_MEET_YOKO },
     { .x = 24, .y = 135, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x5 },
     { .x = 216, .y = 135, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x5 },
-    { .x = 80, .y = 159, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_FLAG_SPAWNER, .flags = 0x1, .spawnParam0 = 0xa, .spawnParam1 = 0x22 },
+    { .x = 80, .y = 159, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_FLAG_SPAWNER, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = ENEMY_ID_BUER, .spawnParam1 = FLAG_MET_YOKO },
     ROOM_ENTITY_LIST_END,
 };
 
 struct RoomEntityRecord sStudy05Entities[] = {
-    { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_EVENT_SCENE_CONTROLLER, .flags = 0x1, .spawnParam0 = 0x19 },
+    { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_EVENT_SCENE_CONTROLLER, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = EVENT_SCENE_MEET_HAMMER },
     { .x = 24, .y = 112, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ROOM_ITEM_SOUL_BASE + SOUL_TYPE_ABILITY, .spawnParam0 = 0x3, .spawnParam1 = ABILITY_SOUL_MALPHAS },
     ROOM_ENTITY_LIST_END,
 };
@@ -1048,11 +1052,11 @@ struct RoomEntityRecord sStudy05Entities[] = {
 struct RoomEntityRecord sStudy06Entities[] = {
     { .x = 8, .y = 160, .kind = ROOM_ENTITY_KIND_OBJECT },
     { .x = 56, .y = 119, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x5 },
-    { .x = 168, .y = 119, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x5, .spawnParam1 = 0x1 },
-    { .x = 112, .y = 176, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_SPINNING_BLADE, .spawnParam0 = 0x20 },
-    { .x = 48, .y = 336, .spawnIndex = 4, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_SPINNING_BLADE, .spawnParam0 = 0x20, .spawnParam1 = 0x1 },
-    { .x = 176, .y = 336, .spawnIndex = 5, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_SPINNING_BLADE, .spawnParam0 = 0x20 },
-    { .y = 343, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_WINGED_SKELETON, .spawnParam0 = 0x1, .spawnParam1 = 0x1 },
+    { .x = 168, .y = 119, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x5, .spawnParam1 = MANA_DROP_LARGE },
+    { .x = 112, .y = 176, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_SPINNING_BLADE, .spawnParam0 = 32 },
+    { .x = 48, .y = 336, .spawnIndex = 4, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_SPINNING_BLADE, .spawnParam0 = 32, .spawnParam1 = SPINNING_BLADE_MIRRORED },
+    { .x = 176, .y = 336, .spawnIndex = 5, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_SPINNING_BLADE, .spawnParam0 = 32 },
+    { .y = 343, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_WINGED_SKELETON, .spawnParam0 = 1, .spawnParam1 = ENEMY_PARAM_SPAWNER },
     ROOM_ENTITY_LIST_END,
 };
 
@@ -1083,7 +1087,7 @@ struct RoomEntityRecord sStudy09Entities[] = {
 };
 
 struct RoomEntityRecord sStudy10Entities[] = {
-    { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_PUSH_BLOCK_GROUP, .flags = 0x1 },
+    { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_PUSH_BLOCK_GROUP, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY },
     { .x = 400, .y = 191, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BREAKABLE_PROP },
     { .x = 400, .y = 447, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BREAKABLE_PROP },
     { .x = 416, .y = 280, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x13, .spawnParam1 = WEAPON_INDEX(ITEM_ID_BROADSWORD) },
@@ -1095,7 +1099,7 @@ struct RoomEntityRecord sStudy11Entities[] = {
     { .x = 80, .y = 375, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x5 },
     { .x = 112, .y = 198, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x5 },
     { .x = 175, .y = 415, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_CATOBLEPAS },
-    { .x = 176, .y = 134, .spawnIndex = 4, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x5, .spawnParam1 = 0x1 },
+    { .x = 176, .y = 134, .spawnIndex = 4, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x5, .spawnParam1 = MANA_DROP_LARGE },
     { .x = 176, .y = 375, .spawnIndex = 5, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x5 },
     { .x = 292, .y = 96, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_STUDENT_WITCH },
     { .x = 392, .y = 234, .spawnIndex = 7, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x5 },
@@ -1108,13 +1112,13 @@ struct RoomEntityRecord sStudy13Entities[] = {
 };
 
 struct RoomEntityRecord sStudy14Entities[] = {
-    { .x = 112, .y = 415, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_BONE_PILLAR, .spawnParam0 = 0x3 },
+    { .x = 112, .y = 415, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_BONE_PILLAR, .spawnParam0 = 3 },
     { .x = 144, .y = 375, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x5 },
     { .x = 184, .y = 440, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_CONSUMABLE, .spawnParam0 = 0x4e, .spawnParam1 = ITEM_ID_ANCIENT_BOOK_1 },
     { .x = 232, .y = 119, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x5 },
     { .x = 312, .y = 119, .spawnIndex = 4, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x5 },
     { .x = 328, .y = 231, .spawnIndex = 5, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x5 },
-    { .x = 288, .y = 159, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_SKULL_ARCHER },
+    { .x = 288, .y = 159, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_SKULL_ARCHER, .spawnParam0 = SKULL_ARCHER_STANDS },
     { .x = 388, .y = 159, .spawnIndex = 7, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_STUDENT_WITCH },
     { .x = 393, .y = 447, .spawnIndex = 8, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_STUDENT_WITCH },
     { .x = 424, .y = 119, .spawnIndex = 9, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x5 },
@@ -1123,23 +1127,23 @@ struct RoomEntityRecord sStudy14Entities[] = {
 };
 
 struct RoomEntityRecord sStudy15Entities[] = {
-    { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = 0x1, .spawnParam0 = 0x1, .spawnParam1 = 0x19 },
-    { .x = 8, .y = 160, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BOSS_DOOR, .spawnParam0 = 0x1, .spawnParam1 = 0xf },
-    { .x = 144, .y = 144, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_GREAT_ARMOR, .spawnParam0 = 0xf },
-    { .x = 504, .y = 160, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BOSS_DOOR, .spawnParam0 = 0x1, .spawnParam1 = 0xf },
+    { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = ROOM_EFFECT_PALETTE_CYCLE, .spawnParam1 = BG_PALETTE_CYCLE_STUDY },
+    { .x = 8, .y = 160, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BOSS_DOOR, .spawnParam0 = BOSS_DOOR_LOCKED, .spawnParam1 = BOSS_EVENT_GREAT_ARMOR },
+    { .x = 144, .y = 144, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_GREAT_ARMOR, .spawnParam0 = BOSS_EVENT_GREAT_ARMOR },
+    { .x = 504, .y = 160, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BOSS_DOOR, .spawnParam0 = BOSS_DOOR_LOCKED, .spawnParam1 = BOSS_EVENT_GREAT_ARMOR },
     ROOM_ENTITY_LIST_END,
 };
 
 struct RoomEntityRecord sStudy16Entities[] = {
-    { .x = 88, .y = 119, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x5, .spawnParam1 = 0x1 },
-    { .x = 168, .y = 119, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x5, .spawnParam1 = 0x1 },
-    { .x = 128, .y = 208, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_SPINNING_BLADE, .spawnParam0 = 0x20 },
-    { .x = 8, .y = 416, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BOSS_DOOR, .spawnParam1 = 0xf },
+    { .x = 88, .y = 119, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x5, .spawnParam1 = MANA_DROP_LARGE },
+    { .x = 168, .y = 119, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x5, .spawnParam1 = MANA_DROP_LARGE },
+    { .x = 128, .y = 208, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_SPINNING_BLADE, .spawnParam0 = 32 },
+    { .x = 8, .y = 416, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BOSS_DOOR, .spawnParam0 = BOSS_DOOR_OPEN, .spawnParam1 = BOSS_EVENT_GREAT_ARMOR },
     ROOM_ENTITY_LIST_END,
 };
 
 struct RoomEntityRecord sStudy17Entities[] = {
-    { .x = 128, .y = 191, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_GOLD, .spawnParam0 = 0x91, .spawnParam1 = 3 },
+    { .x = 128, .y = 191, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_GOLD, .spawnParam0 = 0x91, .spawnParam1 = GOLD_DROP_100 },
     ROOM_ENTITY_LIST_END,
 };
 
@@ -1148,7 +1152,7 @@ struct RoomEntityRecord sStudy18Entities[] = {
     { .x = 80, .y = 135, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x1 },
     { .x = 120, .y = 135, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x1 },
     { .x = 160, .y = 135, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_PICKUP_SOURCE, .spawnParam0 = 0x1 },
-    { .x = 232, .y = 144, .spawnIndex = 4, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_SWING_DOOR, .flags = 0x1 },
+    { .x = 232, .y = 144, .spawnIndex = 4, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_SWING_DOOR, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY },
     ROOM_ENTITY_LIST_END,
 };
 

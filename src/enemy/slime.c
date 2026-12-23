@@ -21,6 +21,7 @@
 #include "entity_motion.h"
 #include "constants/songs.h"
 #include "constants/attack_attributes.h"
+#include "constants/room_entities.h"
 #include "entity_position.h"
 #include "math_inline.h"
 
@@ -732,7 +733,7 @@ void EnemySlimeCreate(struct EwramData_EntityData *entity)
     Hit_Enable(entity, 8, Slime_DamagePlayerOnContact, Slime_OnHit);
     HitBox_SetBodyRaw(entity, HITBOX(-8, -8, 16, 16));
     HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
-    if (entity->spawnParam0 == 0)
+    if (entity->spawnParam0 == SLIME_ON_FLOOR)
         Entity_SnapToGround(entity);
     else
     {

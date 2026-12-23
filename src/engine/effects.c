@@ -835,23 +835,23 @@ s32 Pickup_TrySpawnOnHit(struct EwramData_EntityData *entity, s32 offsetY, u8 ki
     touch = Hit_CheckWithPlayer(&result, entity);
     if (touch & 0x1E)
     {
-        if (gEwramData->playerStatus.currentCharacter != 0 && kind != 0)
+        if (gEwramData->playerStatus.currentCharacter != 0 && kind != ITEM_CATEGORY_MANA)
         {
-            kind = 0;
-            amount = 0;
+            kind = ITEM_CATEGORY_MANA;
+            amount = MANA_DROP_SMALL;
         }
         switch (kind)
         {
-        case 0:
+        case ITEM_CATEGORY_MANA:
             if (gEwramData->playerStatus.currentMP != gEwramData->playerStatus.maxMP || gEwramData->playerStatus.currentCharacter != 0)
                 Pickup_CreateMana(x, y, amount, 0);
             else
                 Pickup_CreateGold(x, y, (RandomNumberGenerator() & 1) + amount);
             break;
-        case 1:
+        case ITEM_CATEGORY_GOLD:
             Pickup_CreateGold(x, y, amount);
             break;
-        case 2:
+        case ITEM_CATEGORY_CONSUMABLE:
             Pickup_CreateItem(x, y, ITEM_CATEGORY_CONSUMABLE, amount, 0);
             break;
         }

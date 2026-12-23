@@ -22,6 +22,7 @@
 #include "entity_hit.h"
 #include "entity_motion.h"
 #include "constants/songs.h"
+#include "constants/room_entities.h"
 #include "math_inline.h"
 
 void KyomaDemon_UpdateLurk(struct EwramData_EntityData *);
@@ -117,7 +118,7 @@ void EnemyKyomaDemonCreate(struct EwramData_EntityData *entity)
     entity->ext.kyomaDemon.lurkTimer = random;
     entity->ext.kyomaDemon.homeX = entity->posX.split.pixel + camera->xPos.split.pixel;
     entity->ext.kyomaDemon.homeY = entity->posY.split.pixel + camera->yPos.split.pixel;
-    if (entity->spawnParam0 != 0)
+    if (entity->spawnParam0 != KYOMA_DEMON_LURKS)
     {
         entity->state = KYOMA_DEMON_STATE_DEATH;
         entity->subState = KYOMA_DEMON_DEATH_DONE;

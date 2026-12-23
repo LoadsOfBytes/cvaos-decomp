@@ -1503,8 +1503,8 @@ void Headhunter_UpdateDeath(struct EwramData_EntityData *entity)
         entity->deleteRequested = 1;
         gIwramData.dispCnt &= ~DCNT_BG2;
         entity->subState++;
-        SoulPickup_SpawnFromEnemyDefinition((s16)entity->posX.split.pixel, (s16)entity->posY.split.pixel, ENEMY_ID_HEADHUNTER, 4);
-        BossRecoveryPickup_SpawnWide((s16)entity->posX.split.pixel, 0x20, 4, 0x60, 1);
+        SoulPickup_SpawnFromEnemyDefinition((s16)entity->posX.split.pixel, (s16)entity->posY.split.pixel, ENEMY_ID_HEADHUNTER, BOSS_EVENT_HEADHUNTER);
+        BossRecoveryPickup_SpawnWide((s16)entity->posX.split.pixel, 0x20, BOSS_EVENT_HEADHUNTER, 0x60, 1);
         break;
     case HEADHUNTER_DEATH_DONE:
         break;

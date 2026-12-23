@@ -34,6 +34,7 @@
 #include "constants/songs.h"
 #include "constants/entity_states.h"
 #include "constants/game_flags.h"
+#include "constants/item_categories.h"
 
 void ElevatorFollower_Update(struct EwramData_EntityData *);
 void ElevatorEffect_Update(struct EwramData_EntityData *);
@@ -889,7 +890,7 @@ void BreakableCoinContainerUpdate(struct EwramData_EntityData *entity)
         }
         else
         {
-            Pickup_CreateMana(x, y, 1, 0);
+            Pickup_CreateMana(x, y, MANA_DROP_LARGE, 0);
         }
         BreakableCoinContainer_SpawnDebris(entity);
         PlaySong(SE_ITEM_DROP);

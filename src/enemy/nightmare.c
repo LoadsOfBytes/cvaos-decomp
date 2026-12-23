@@ -21,6 +21,7 @@
 #include "entity_hit.h"
 #include "entity_motion.h"
 #include "constants/songs.h"
+#include "constants/room_entities.h"
 
 void Nightmare_Draw(struct EwramData_EntityData *);
 void Nightmare_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
@@ -72,7 +73,7 @@ void Nightmare_UpdateRun(struct EwramData_EntityData *entity)
         if (++entity->ext.nightmare.runTimer > 0x50)
         {
             Anim_StartIndexed(entity, (u16)(entity->spawnParam0 + 2), 0, 0);
-            if (entity->spawnParam0 == 0)
+            if (entity->spawnParam0 == NIGHTMARE_RIDERLESS)
             {
                 HitBox_SetBodyRaw(entity, HITBOX(-8, -32, 16, 24));
                 HitBox_SetAttackRaw(entity, HITBOX(-8, -32, 16, 24));
@@ -105,7 +106,7 @@ void Nightmare_UpdateRun(struct EwramData_EntityData *entity)
         {
             entity->ext.nightmare.runTimer = 0;
             Anim_StartIndexed(entity, (u16)entity->spawnParam0, 0, 1);
-            if (entity->spawnParam0 == 0)
+            if (entity->spawnParam0 == NIGHTMARE_RIDERLESS)
             {
                 HitBox_SetBodyRaw(entity, HITBOX(-16, -32, 56, 24));
                 HitBox_SetAttackRaw(entity, HITBOX(-16, -32, 56, 24));
@@ -194,7 +195,7 @@ void EnemyNightmareCreate(struct EwramData_EntityData *entity)
     entity->spriteLayer = 9;
     if (gEwramData->gameState.bestiaryPreview)
     {
-        entity->spawnParam0 = 1;
+        entity->spawnParam0 = NIGHTMARE_WITH_RIDER;
         Anim_StartIndexed(entity, 1, 0, 1);
         Anim_Update(entity);
         entity->state = NIGHTMARE_STATE_PREVIEW;
@@ -203,7 +204,7 @@ void EnemyNightmareCreate(struct EwramData_EntityData *entity)
     Anim_StartIndexed(entity, (u16)entity->spawnParam0, 0, 1);
     Anim_Update(entity);
     entity->drawFunc = Nightmare_Draw;
-    if (entity->spawnParam0 == 0)
+    if (entity->spawnParam0 == NIGHTMARE_RIDERLESS)
     {
         Hit_Enable(entity, 8, Enemy_OnContact, Nightmare_OnHit);
         HitBox_SetBodyRaw(entity, HITBOX(-16, -32, 56, 24));
@@ -235,7 +236,7 @@ void EnemyNightmareUpdate(struct EwramData_EntityData *entity)
         if (!Entity_IsInRect(entity, -256, -96, 752, 352))
             return;
         Player_TrackEntity(entity);
-        if (entity->spawnParam0 == 0)
+        if (entity->spawnParam0 == NIGHTMARE_RIDERLESS)
         {
             enabled = Entity_IsTimeStopped(entity) == 0;
         }
@@ -245,11 +246,11 @@ void EnemyNightmareUpdate(struct EwramData_EntityData *entity)
         if (entity->state == NIGHTMARE_STATE_DEATH)
             return;
         Hit_CheckWithPlayer(&result, entity);
-        if (entity->spawnParam0 == 0)
+        if (entity->spawnParam0 == NIGHTMARE_RIDERLESS)
             Player_QueueEntity(entity, 0);
         return;
     }
-    if (entity->spawnParam0 == 0 && entity->state == NIGHTMARE_STATE_RUN)
+    if (entity->spawnParam0 == NIGHTMARE_RIDERLESS && entity->state == NIGHTMARE_STATE_RUN)
         Player_QueueEntity(entity, enabled);
     switch (entity->state)
     {

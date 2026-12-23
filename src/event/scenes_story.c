@@ -95,8 +95,7 @@ enum {
 };
 
 /**
- * @brief Init of event scene variant 4 (Object 0x20 spawnParam0 = 4,
- * sEventSceneCreateFuncs[4]). Create step of a scene object: deleted when flag
+ * @brief Init of EVENT_SCENE_MEET_GRAHAM (sEventSceneCreateFuncs). Create step of a scene object: deleted when flag
  * FLAG_MET_GRAHAM is set or the player is right of x 0x80; else set up
  * animation 0 at room (0xA0, 0xC0) moving right (0xC000), facing right, and set
  * STATE_EVENT_RUNNING.
@@ -349,8 +348,7 @@ s32 EventSceneMeetGraham_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Init of event scene variant 5 (Object 0x20 spawnParam0 = 5,
- * sEventSceneCreateFuncs[5]). Create step of a scene object: when FLAG_MET_YOKO
+ * @brief Init of EVENT_SCENE_MEET_YOKO (sEventSceneCreateFuncs). Create step of a scene object: when FLAG_MET_YOKO
  * is set Interaction_End(entity, 1); else animation 0 at room (0xA0, 0xA0)
  * facing right and STATE_EVENT_RUNNING.
  */
@@ -502,8 +500,7 @@ s32 EventSceneMeetYoko_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Init of event scene variant 6 (Object 0x20 spawnParam0 = 6,
- * sEventSceneCreateFuncs[6]). Create step of a scene object: deleted when flag
+ * @brief Init of EVENT_SCENE_MEET_J (sEventSceneCreateFuncs). Create step of a scene object: deleted when flag
  * FLAG_MET_J is set; else animation 0 at room (0x50, 0xC0) facing left,
  * STATE_EVENT_RUNNING and hBlankEffect.requestStop.
  */
@@ -657,8 +654,7 @@ s32 EventSceneMeetJ_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Init of event scene variant 7 (Object 0x20 spawnParam0 = 7,
- * sEventSceneCreateFuncs[7]).
+ * @brief Init of EVENT_SCENE_GRAHAM_CLAIMS_DRACULA (sEventSceneCreateFuncs).
  */
 void EventSceneGrahamClaimsDracula_Init(struct EwramData_EntityData *entity)
 {
@@ -806,8 +802,7 @@ s32 EventSceneGrahamClaimsDracula_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Init of event scene variant 8 (Object 0x20 spawnParam0 = 8,
- * sEventSceneCreateFuncs[8]). Create step of a scene object: deleted when flag
+ * @brief Init of EVENT_SCENE_YOKO_PLANS_TRAP (sEventSceneCreateFuncs). Create step of a scene object: deleted when flag
  * FLAG_YOKO_PLANS_TRAP is set; else animation 0 at room (0x50, 0xA0) facing
  * left and STATE_EVENT_RUNNING.
  */
@@ -956,8 +951,7 @@ s32 EventSceneYokoPlansTrap_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Init of event scene variant 9 (Object 0x20 spawnParam0 = 9,
- * sEventSceneCreateFuncs[9]).
+ * @brief Init of EVENT_SCENE_RESCUE_YOKO (sEventSceneCreateFuncs).
  */
 void EventSceneRescueYoko_Init(struct EwramData_EntityData *self)
 {
@@ -1337,8 +1331,7 @@ s32 EventSceneRescueYoko_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Init of event scene variant 10 (Object 0x20 spawnParam0 = 10,
- * sEventSceneCreateFuncs[10]). Set up a cutscene object: only when event flag
+ * @brief Init of EVENT_SCENE_J_REGAINS_MEMORIES (sEventSceneCreateFuncs). Set up a cutscene object: only when event flag
  * FLAG_J_REGAINS_MEMORIES is not set, BOSS_DEFEATED_BALORE is set and the
  * player is left of x = 0x80; clears the HBlank buffer and faces the object
  * towards the player.
@@ -1566,8 +1559,7 @@ s32 EventSceneJRegainsMemories_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Init of event scene variant 11 (Object 0x20 spawnParam0 = 11,
- * sEventSceneCreateFuncs[11]). Create step of a scene object: deleted once
+ * @brief Init of EVENT_SCENE_GRAHAM_BATTLE_START (sEventSceneCreateFuncs). Create step of a scene object: deleted once
  * STATE_ENDING_SEQUENCE is set; else animation 0 facing like the player,
  * STATE_EVENT_RUNNING.
  */
@@ -1672,8 +1664,7 @@ s32 EventSceneGrahamBattleStart_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Init of event scene variant 12 (Object 0x20 spawnParam0 = 12,
- * sEventSceneCreateFuncs[12]). Create step: animation 1 entering from x -16 at
+ * @brief Init of EVENT_SCENE_OPEN_PORTAL (sEventSceneCreateFuncs). Create step: animation 1 entering from x -16 at
  * room y 0xA0, moving right (0x4000), facing left; always sets stateFlags
  * bit 0.
  */
@@ -1786,8 +1777,7 @@ s32 EventSceneOpenPortal_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Init of event scene variant 15 (Object 0x20 spawnParam0 = 15,
- * sEventSceneCreateFuncs[15]). Create step: animation 0 at room (0, 0xA0) with
+ * @brief Init of EVENT_SCENE_SOMA_AWAKENS (sEventSceneCreateFuncs). Create step: animation 0 at room (0, 0xA0) with
  * hidden and facing left, STATE_EVENT_RUNNING.
  */
 void EventSceneSomaAwakens_Init(struct EwramData_EntityData *entity)
@@ -2081,8 +2071,7 @@ s32 EventSceneSomaAwakens_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Init of event scene variant 16 (Object 0x20 spawnParam0 = 16,
- * sEventSceneCreateFuncs[16]). Create step: deleted once STATE_ENDING_SEQUENCE is set;
+ * @brief Init of EVENT_SCENE_ARIKADO_CHAOS_PATH (sEventSceneCreateFuncs). Create step: deleted once STATE_ENDING_SEQUENCE is set;
  * else animation 4 at room (0x50, 0xC0) facing left with ENEMY_FLAG_TARGET_PLAYER.
  */
 void EventSceneArikadoChaosPath_Init(struct EwramData_EntityData *entity)
@@ -2182,8 +2171,7 @@ s32 Player_GetZoneAroundXCopy(u16 centerX, u16 innerWidth, u16 outerWidth)
 }
 
 /**
- * @brief Init of event scene variant 13 (Object 0x20 spawnParam0 = 13,
- * sEventSceneCreateFuncs[13]). Set STATE_EVENT_RUNNING.
+ * @brief Init of EVENT_SCENE_GRAHAM_SEES_SOMA_POWER (sEventSceneCreateFuncs). Set STATE_EVENT_RUNNING.
  */
 void EventSceneGrahamSeesSomaPower_Init(void)
 {
@@ -2212,8 +2200,7 @@ s32 EventSceneGrahamSeesSomaPower_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Init of event scene variant 14 (Object 0x20 spawnParam0 = 14,
- * sEventSceneCreateFuncs[14]). Same as EventSceneGrahamSeesSomaPower_Init.
+ * @brief Init of EVENT_SCENE_GRAHAM_NOT_DRACULA (sEventSceneCreateFuncs). Same as EventSceneGrahamSeesSomaPower_Init.
  */
 void EventSceneGrahamNotDracula_Init(void)
 {
@@ -2245,8 +2232,7 @@ s32 EventSceneGrahamNotDracula_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Init of event scene variant 17 (Object 0x20 spawnParam0 = 17,
- * sEventSceneCreateFuncs[17]). Nothing.
+ * @brief Init of EVENT_SCENE_GRAHAM_TRANSFORMS (sEventSceneCreateFuncs). Nothing.
  */
 void EventSceneGrahamTransforms_Init(void)
 {
@@ -2275,8 +2261,7 @@ s32 EventSceneGrahamTransforms_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Init of event scene variant 18 (Object 0x20 spawnParam0 = 18,
- * sEventSceneCreateFuncs[18]). Same as EventSceneGrahamSeesSomaPower_Init.
+ * @brief Init of EVENT_SCENE_GRAHAM_LAST_WORDS (sEventSceneCreateFuncs). Same as EventSceneGrahamSeesSomaPower_Init.
  */
 void EventSceneGrahamLastWords_Init(void)
 {
@@ -2313,8 +2298,7 @@ s32 EventSceneGrahamLastWords_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Init of event scene variant 19 (Object 0x20 spawnParam0 = 19,
- * sEventSceneCreateFuncs[19]). Create step of a scene object: deleted when flag
+ * @brief Init of EVENT_SCENE_JULIUS_BATTLE_START (sEventSceneCreateFuncs). Create step of a scene object: deleted when flag
  * FLAG_JULIUS_BATTLE_STARTED is set or the player is left of room x 0x80; if
  * EventSceneJuliusBattleStart_LoadGraphics fails mark the event and delete;
  * else enter from room x 0x150 moving left (-0x10000) with animation 1,
@@ -2660,8 +2644,7 @@ void EventSceneJuliusBattleStart_Finish(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Init of event scene variant 20 (Object 0x20 spawnParam0 = 20,
- * sEventSceneCreateFuncs[20]). Set STATE_EVENT_RUNNING, BgPalette_StopColorFade
+ * @brief Init of EVENT_SCENE_JULIUS_BATTLE_END (sEventSceneCreateFuncs). Set STATE_EVENT_RUNNING, BgPalette_StopColorFade
  * and ObjPalette_StopColorFade.
  */
 void EventSceneJuliusBattleEnd_Init(void)
@@ -2672,8 +2655,7 @@ void EventSceneJuliusBattleEnd_Init(void)
 }
 
 /**
- * @brief Init of event scene variant 21 (Object 0x20 spawnParam0 = 21,
- * sEventSceneCreateFuncs[21]). End the entity (deleteRequested).
+ * @brief Init of EVENT_SCENE_JULIUS_BATTLE_MUSIC (sEventSceneCreateFuncs). End the entity (deleteRequested).
  */
 void EventSceneJuliusBattleMusic_Init(struct EwramData_EntityData *entity)
 {
@@ -2819,8 +2801,7 @@ s32 EventSceneChaoticRealmMessages_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Init of event scene variant 22 (Object 0x20 spawnParam0 = 22,
- * sEventSceneCreateFuncs[22]). Same as EventSceneGrahamSeesSomaPower_Init.
+ * @brief Init of EVENT_SCENE_CHAOTIC_REALM_MESSAGES (sEventSceneCreateFuncs). Same as EventSceneGrahamSeesSomaPower_Init.
  */
 void EventSceneChaoticRealmMessages_Init(void)
 {
@@ -2828,8 +2809,7 @@ void EventSceneChaoticRealmMessages_Init(void)
 }
 
 /**
- * @brief Init of event scene variant 23 (Object 0x20 spawnParam0 = 23,
- * sEventSceneCreateFuncs[23]).
+ * @brief Init of EVENT_SCENE_RETURN_HOME (sEventSceneCreateFuncs).
  */
 void EventSceneReturnHome_Init(struct EwramData_EntityData *entity)
 {

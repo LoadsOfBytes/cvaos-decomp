@@ -1106,8 +1106,8 @@ void Legion_UpdateDeath(struct EwramData_EntityData *entity)
             break;
         entity->subState++;
         entity->timer = 0x40;
-        SoulPickup_SpawnFromEnemyDefinition((s16)entity->posX.split.pixel, (s16)entity->posY.split.pixel, ENEMY_ID_LEGION, 5);
-        BossRecoveryPickup_SpawnWide(0x100 - (s16)bg->xPos.split.pixel, 0x170 - (s16)bg->yPos.split.pixel, 5, 0x20, 1);
+        SoulPickup_SpawnFromEnemyDefinition((s16)entity->posX.split.pixel, (s16)entity->posY.split.pixel, ENEMY_ID_LEGION, BOSS_EVENT_LEGION);
+        BossRecoveryPickup_SpawnWide(0x100 - (s16)bg->xPos.split.pixel, 0x170 - (s16)bg->yPos.split.pixel, BOSS_EVENT_LEGION, 0x20, 1);
         break;
     case LEGION_DEATH_BLINK_OUT:
         if (!(entity->timer & 3))
@@ -1116,7 +1116,7 @@ void Legion_UpdateDeath(struct EwramData_EntityData *entity)
         if ((s8)--entity->timer > 0)
             break;
         entity->subState++;
-        BossRecoveryPickup_SpawnWide(0x100 - (s16)bg->xPos.split.pixel, 0x170 - (s16)bg->yPos.split.pixel, 5, 0x20, 0);
+        BossRecoveryPickup_SpawnWide(0x100 - (s16)bg->xPos.split.pixel, 0x170 - (s16)bg->yPos.split.pixel, BOSS_EVENT_LEGION, 0x20, 0);
         break;
     case LEGION_DEATH_END:
     case LEGION_DEATH_BLINK_END:

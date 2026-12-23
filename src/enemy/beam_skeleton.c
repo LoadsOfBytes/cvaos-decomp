@@ -22,6 +22,7 @@
 #include "entity_motion.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "constants/room_entities.h"
 
 void BeamSkeleton_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
 void BeamSkeleton_UpdateBestiaryPreview(struct EwramData_EntityData *entity);
@@ -813,7 +814,7 @@ void EnemyNeedlesCreate(struct EwramData_EntityData *entity)
     Hit_Enable(entity, 8, Enemy_OnContact, Needles_OnHit);
     HitBox_SetAttackRaw(entity, HITBOX(-8, -8, 16, 16));
     HitBox_SetBodyRaw(entity, HITBOX(-8, -8, 16, 16));
-    if (entity->spawnParam0 != 0)
+    if (entity->spawnParam0 != NEEDLES_STILL)
         entity->ext.needles.bobPhase = RandomNumberGenerator() % 0xFFFF;
 }
 
@@ -861,7 +862,7 @@ void Needles_UpdateIdle(struct EwramData_EntityData *entity)
     default:
         return;
     }
-    if (entity->spawnParam0 != 0)
+    if (entity->spawnParam0 != NEEDLES_STILL)
     {
         s32 vy = Cos(entity->ext.needles.bobPhase) / 4;
         entity->ext.needles.bobPhase += 0x400;

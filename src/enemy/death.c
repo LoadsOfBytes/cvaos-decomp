@@ -33,6 +33,7 @@
 #include "bg_and_collision.h"
 #include "constants/entity_states.h"
 #include "constants/attack_attributes.h"
+#include "constants/game_state_flags.h"
 #include "math_inline.h"
 #include "entity_position.h"
 
@@ -1392,8 +1393,8 @@ static inline s32 DeathRewardEffect_UpdateState(struct EwramData_EntityData *ent
             entity->timer--;
             return 1;
         }
-        SoulPickup_SpawnFromEnemyDefinition((s16)entity->posX.split.pixel, (s16)entity->posY.split.pixel, ENEMY_ID_DEATH, 1);
-        BossRecoveryPickup_SpawnWide((s16)entity->posX.split.pixel, 0x20, 1, 0x60, 1);
+        SoulPickup_SpawnFromEnemyDefinition((s16)entity->posX.split.pixel, (s16)entity->posY.split.pixel, ENEMY_ID_DEATH, BOSS_EVENT_DEATH);
+        BossRecoveryPickup_SpawnWide((s16)entity->posX.split.pixel, 0x20, BOSS_EVENT_DEATH, 0x60, 1);
         entity->state = DEATH_REWARD_STATE_SHRINK;
         return 1;
     case DEATH_REWARD_STATE_SHRINK:

@@ -18,6 +18,7 @@
 #include "data/enemy_data.h"
 #include "entity_hit.h"
 #include "constants/songs.h"
+#include "constants/room_entities.h"
 
 void SkullArcher_UpdatePatrol(struct EwramData_EntityData *entity);
 void SkullArcher_UpdateShoot(struct EwramData_EntityData *entity);
@@ -176,7 +177,7 @@ void SkullArcher_UpdateShoot(struct EwramData_EntityData *entity)
     case SKULL_ARCHER_SHOOT_COOLDOWN:
         if (entity->timer != 0)
             entity->timer--;
-        else if (entity->spawnParam0 == 0)
+        else if (entity->spawnParam0 == SKULL_ARCHER_STANDS)
         {
             entity->state = SKULL_ARCHER_STATE_IDLE;
             entity->stage = 0;
@@ -285,7 +286,7 @@ void EnemySkullArcherCreate(struct EwramData_EntityData *entity)
     Entity_SnapToGround(entity);
     entity->posY.split.pixel++;
     entity->scrollWithBg = 1;
-    if (entity->spawnParam0 == 0)
+    if (entity->spawnParam0 == SKULL_ARCHER_STANDS)
         entity->state = SKULL_ARCHER_STATE_IDLE;
     else
     {

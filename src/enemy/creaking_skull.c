@@ -32,6 +32,7 @@
 #include "constants/songs.h"
 #include "constants/hit_flags.h"
 #include "constants/joint_poses.h"
+#include "constants/game_state_flags.h"
 #include "macros.h"
 
 void CreakingSkull_UpdateMovement(struct EwramData_EntityData *entity);
@@ -1544,7 +1545,7 @@ void CreakingSkull_ApplyResolvedDamage(struct EwramData_EntityData *entity, s32 
         {
             Player_SetSelectedTarget(NULL);
             BossDefeatEffect_Spawn(entity->posX.whole, entity->posY.whole - 0x200000);
-            BossRecoveryPickup_SpawnWide((s16)entity->posX.split.pixel, 0x20, 0xB, 0x60, 0);
+            BossRecoveryPickup_SpawnWide((s16)entity->posX.split.pixel, 0x20, BOSS_EVENT_CREAKING_SKULL, 0x60, 0);
         }
     }
 }

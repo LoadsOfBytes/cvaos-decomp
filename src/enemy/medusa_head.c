@@ -21,6 +21,7 @@
 #include "entity_motion.h"
 #include "constants/hit_flags.h"
 #include "constants/attack_attributes.h"
+#include "constants/room_entities.h"
 #include "math_inline.h"
 
 void MedusaHead_UpdateFly(struct EwramData_EntityData *entity);
@@ -108,7 +109,7 @@ void EnemyMedusaHeadUpdate(struct EwramData_EntityData *entity)
                 head->scrollWithBg = 1;
                 head->spawnIndex = 0;
                 head->enemyId = entity->enemyId;
-                head->spawnParam1 = entity->spawnParam1 & 1;
+                head->spawnParam1 = entity->spawnParam1 & MEDUSA_HEAD_PETRIFIES;
                 head->drawFunc = Sprite_DrawEntity;
                 head->hp = sEnemyData[entity->enemyId].hp;
                 head->mp = sEnemyData[entity->enemyId].mp;
@@ -129,7 +130,7 @@ void EnemyMedusaHeadUpdate(struct EwramData_EntityData *entity)
 /**
  * @brief 938E8 | Medusa Head create: deleted when MedusaHead_LoadGraphics fails;
  * frozen time gives state MEDUSA_HEAD_STATE_ANIM_ONLY; otherwise palette 3, box slot 8 (MedusaHead_DamagePlayerOnContact
- * / MedusaHead_OnHit) with box 0x0A0AFBFB; with spawnParam1 bit 1 it is the hidden
+ * / MedusaHead_OnHit) with box 0x0A0AFBFB; with MEDUSA_HEAD_SPAWNER it is the hidden
  * spawner (MEDUSA_HEAD_STATE_SPAWNER, boxes off), else state MEDUSA_HEAD_STATE_FLY facing Entity_IsTargetRight with velX
  * 0xC000..0xFFFF towards it, accelY 0xC00 and a random wave phase
  * (waveUp, waveFrame, waveLength).
@@ -158,7 +159,7 @@ void EnemyMedusaHeadCreate(struct EwramData_EntityData *entity)
     HitBox_SetBody(entity, &box);
     entity->hit.flags &= ~HIT_NO_DAMAGE;
     entity->hit.flags &= ~HIT_NO_ATTACK;
-    if ((s16)(entity->spawnParam1 & 2))
+    if ((s16)(entity->spawnParam1 & MEDUSA_HEAD_SPAWNER))
     {
         entity->state = MEDUSA_HEAD_STATE_SPAWNER;
         entity->hidden = 1;
@@ -240,7 +241,7 @@ void MedusaHead_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hi
 
 /**
  * @brief 93B68 | Load the graphics (sMedusaHeadGfx), palette 0 / 1 of
- * sMedusaHeadPalette by bit 0 of spawnParam1 and animation set sMedusaHeadSpriteSheet;
+ * sMedusaHeadPalette by MEDUSA_HEAD_PETRIFIES and animation set sMedusaHeadSpriteSheet;
  * returns 0 when ObjGfx_LoadResource fails.
  */
 s32 MedusaHead_LoadGraphics(struct EwramData_EntityData *entity)
@@ -250,7 +251,7 @@ s32 MedusaHead_LoadGraphics(struct EwramData_EntityData *entity)
     if (gfx < 0)
         return 0;
 
-    if (entity->spawnParam1 & 1)
+    if (entity->spawnParam1 & MEDUSA_HEAD_PETRIFIES)
         entity->basePalette = ObjPalette_FindOrLoadVariant(sMedusaHeadPalette, 1);
     else
         entity->basePalette = ObjPalette_FindOrLoadVariant(sMedusaHeadPalette, 0);
@@ -273,15 +274,15 @@ void MedusaHead_UpdateIdle(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 93BF0 | Player_ApplyContactDamage with (attack, 0x100 when bit 0 of
- * spawnParam1 is set else 0, 0, 1) at the entity position.
+ * @brief 93BF0 | Player_ApplyContactDamage with (attack, ATTACK_ATTR_PETRIFY
+ * when MEDUSA_HEAD_PETRIFIES is set else 0, 0, 1) at the entity position.
  */
 void MedusaHead_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
     struct PlayerContactDamage contactDamage;
 
     contactDamage.attack = entity->attack;
-    if (entity->spawnParam1 & 1)
+    if (entity->spawnParam1 & MEDUSA_HEAD_PETRIFIES)
         contactDamage.attributes = ATTACK_ATTR_PETRIFY;
     else
         contactDamage.attributes = 0;

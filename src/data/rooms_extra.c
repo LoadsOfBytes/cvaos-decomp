@@ -16,6 +16,7 @@
 #include "constants/soul_types.h"
 #include "constants/bg_scroll_modes.h"
 #include "constants/room_display.h"
+#include "constants/bg_palette_cycles.h"
 
 extern struct RoomBgDimensions sRoomBgMap_0811F3DC;
 extern struct RoomBgDimensions sRoomBgMap_0811F4EC;
@@ -1098,82 +1099,82 @@ struct RoomEntityRecord sBossRushMenuRoomEntities[] = {
 };
 
 struct RoomEntityRecord sBossRushCreakingSkullEntities[] = {
-    { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = 0x1, .spawnParam1 = 0x5 },
-    { .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = 0x1, .spawnParam0 = 0x1, .spawnParam1 = 0x1 },
-    { .x = 8, .y = 160, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ONE_WAY_BOSS_DOOR, .spawnParam0 = 0x3 },
-    { .x = 240, .y = 192, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_CREAKING_SKULL, .spawnParam0 = 0x1 },
+    { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = ROOM_EFFECT_PARTICLES_AND_SPRITES, .spawnParam1 = 5 },
+    { .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = ROOM_EFFECT_PALETTE_CYCLE, .spawnParam1 = BG_PALETTE_CYCLE_CORRIDOR_1 },
+    { .x = 8, .y = 160, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ONE_WAY_BOSS_DOOR, .spawnParam0 = BOSS_DOOR_NO_EXIT },
+    { .x = 240, .y = 192, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_CREAKING_SKULL, .spawnParam0 = ENEMY_PARAM_BOSS },
     { .x = 760, .y = 160, .spawnIndex = 4, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_LINK_PLAY_DOOR },
     ROOM_ENTITY_LIST_END,
 };
 
 struct RoomEntityRecord sBossRushManticoreEntities[] = {
-    { .x = 8, .y = 160, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ONE_WAY_BOSS_DOOR, .spawnParam0 = 0x3 },
-    { .x = 240, .y = 192, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_MANTICORE, .spawnParam0 = 0x1 },
+    { .x = 8, .y = 160, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ONE_WAY_BOSS_DOOR, .spawnParam0 = BOSS_DOOR_NO_EXIT },
+    { .x = 240, .y = 192, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_MANTICORE, .spawnParam0 = ENEMY_PARAM_BOSS },
     { .x = 504, .y = 160, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_LINK_PLAY_DOOR },
     ROOM_ENTITY_LIST_END,
 };
 
 struct RoomEntityRecord sBossRushGreatArmorEntities[] = {
-    { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = 0x1, .spawnParam0 = 0x1, .spawnParam1 = 0x19 },
-    { .x = 8, .y = 160, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ONE_WAY_BOSS_DOOR, .spawnParam0 = 0x3 },
-    { .x = 256, .y = 176, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_GREAT_ARMOR, .spawnParam0 = 0x1 },
+    { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = ROOM_EFFECT_PALETTE_CYCLE, .spawnParam1 = BG_PALETTE_CYCLE_STUDY },
+    { .x = 8, .y = 160, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ONE_WAY_BOSS_DOOR, .spawnParam0 = BOSS_DOOR_NO_EXIT },
+    { .x = 256, .y = 176, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_GREAT_ARMOR, .spawnParam0 = ENEMY_PARAM_BOSS },
     { .x = 504, .y = 160, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_LINK_PLAY_DOOR },
     ROOM_ENTITY_LIST_END,
 };
 
 struct RoomEntityRecord sBossRushManEaterEntities[] = {
-    { .x = 8, .y = 160, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ONE_WAY_BOSS_DOOR, .spawnParam0 = 0x3 },
-    { .x = 256, .y = 144, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_MAN_EATER, .spawnParam0 = 0x1 },
+    { .x = 8, .y = 160, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ONE_WAY_BOSS_DOOR, .spawnParam0 = BOSS_DOOR_NO_EXIT },
+    { .x = 256, .y = 144, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_MAN_EATER, .spawnParam0 = ENEMY_PARAM_BOSS },
     { .x = 504, .y = 160, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_LINK_PLAY_DOOR },
     ROOM_ENTITY_LIST_END,
 };
 
 struct RoomEntityRecord sBossRushBigGolemEntities[] = {
-    { .x = 8, .y = 160, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ONE_WAY_BOSS_DOOR, .spawnParam0 = 0x3 },
-    { .x = 240, .y = 176, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_BIG_GOLEM, .spawnParam0 = 0x1 },
+    { .x = 8, .y = 160, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ONE_WAY_BOSS_DOOR, .spawnParam0 = BOSS_DOOR_NO_EXIT },
+    { .x = 240, .y = 176, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_BIG_GOLEM, .spawnParam0 = ENEMY_PARAM_BOSS },
     { .x = 504, .y = 160, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_LINK_PLAY_DOOR },
     ROOM_ENTITY_LIST_END,
 };
 
 struct RoomEntityRecord sBossRushHeadhunterEntities[] = {
-    { .x = 88, .y = 160, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ONE_WAY_BOSS_DOOR, .spawnParam0 = 0x3 },
+    { .x = 88, .y = 160, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ONE_WAY_BOSS_DOOR, .spawnParam0 = BOSS_DOOR_NO_EXIT },
     { .x = 256, .y = 128, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_HEADHUNTER },
     { .x = 424, .y = 160, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_LINK_PLAY_DOOR },
     ROOM_ENTITY_LIST_END,
 };
 
 struct RoomEntityRecord sBossRushDeathEntities[] = {
-    { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = 0x1, .spawnParam0 = 0x1, .spawnParam1 = 0x1a },
-    { .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = 0x1, .spawnParam0 = 0x1, .spawnParam1 = 0x1b },
-    { .x = 8, .y = 160, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ONE_WAY_BOSS_DOOR, .spawnParam0 = 0x3 },
+    { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = ROOM_EFFECT_PALETTE_CYCLE, .spawnParam1 = BG_PALETTE_CYCLE_CLOCK_TOWER_1 },
+    { .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = ROOM_ENTITY_SPAWN_ON_ENTRY, .spawnParam0 = ROOM_EFFECT_PALETTE_CYCLE, .spawnParam1 = BG_PALETTE_CYCLE_CLOCK_TOWER_2 },
+    { .x = 8, .y = 160, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ONE_WAY_BOSS_DOOR, .spawnParam0 = BOSS_DOOR_NO_EXIT },
     { .x = 144, .y = 128, .spawnIndex = 3, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_DEATH },
     { .x = 504, .y = 160, .spawnIndex = 4, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_LINK_PLAY_DOOR },
     ROOM_ENTITY_LIST_END,
 };
 
 struct RoomEntityRecord sBossRushLegionEntities[] = {
-    { .x = 56, .y = 416, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ONE_WAY_BOSS_DOOR, .spawnParam0 = 0x3 },
+    { .x = 56, .y = 416, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ONE_WAY_BOSS_DOOR, .spawnParam0 = BOSS_DOOR_NO_EXIT },
     { .x = 256, .y = 256, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_LEGION },
     { .x = 456, .y = 416, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_LINK_PLAY_DOOR },
     ROOM_ENTITY_LIST_END,
 };
 
 struct RoomEntityRecord sBossRushBaloreEntities[] = {
-    { .x = 8, .y = 160, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ONE_WAY_BOSS_DOOR, .spawnParam0 = 0x3 },
+    { .x = 8, .y = 160, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ONE_WAY_BOSS_DOOR, .spawnParam0 = BOSS_DOOR_NO_EXIT },
     { .x = 256, .y = 128, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_BALORE },
     { .x = 504, .y = 160, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_LINK_PLAY_DOOR },
     ROOM_ENTITY_LIST_END,
 };
 
 struct RoomEntityRecord sBossRushGrahamEntities[] = {
-    { .x = 8, .y = 160, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ONE_WAY_BOSS_DOOR, .spawnParam0 = 0x3 },
+    { .x = 8, .y = 160, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ONE_WAY_BOSS_DOOR, .spawnParam0 = BOSS_DOOR_NO_EXIT },
     { .x = 256, .y = 191, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_GRAHAM },
     { .x = 232, .y = 160, .spawnIndex = 2, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_LINK_PLAY_DOOR },
     ROOM_ENTITY_LIST_END,
 };
 
 struct RoomEntityRecord sBossRushResultRoomEntities[] = {
-    { .x = 8, .y = 160, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ONE_WAY_BOSS_DOOR, .spawnParam0 = 0x3 },
+    { .x = 8, .y = 160, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ONE_WAY_BOSS_DOOR, .spawnParam0 = BOSS_DOOR_NO_EXIT },
     { .x = 200, .y = 120, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_BOSS_RUSH_RESULT },
     ROOM_ENTITY_LIST_END,
 };

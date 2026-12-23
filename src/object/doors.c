@@ -24,6 +24,8 @@
 #include "entity_common.h"
 #include "bg_and_collision.h"
 #include "constants/songs.h"
+#include "constants/room_entities.h"
+#include "constants/game_state_flags.h"
 
 /* Draw the entity twice with mirrored affine matrices (rotation from openAngle), restoring position, frame and flip. */
 
@@ -428,7 +430,7 @@ void BossDoorCreate(struct EwramData_EntityData *entity)
     s32 found;
     s32 x, y;
 
-    if (entity->spawnParam0 <= 1
+    if (entity->spawnParam0 <= BOSS_DOOR_LOCKED
         && ((gEwramData->gameState.bossEventFlags >> entity->spawnParam1) & 1))
     {
         EntityDelete(entity);
@@ -437,7 +439,7 @@ void BossDoorCreate(struct EwramData_EntityData *entity)
     Door_SetupGraphics(entity);
     gDisplayRegisters.winOut_L = WIN0_ALL;
     gDisplayRegisters.winOut_H = (WIN1_ALL >> 8) & ~WIN0_OBJ;
-    if (entity->spawnParam1 == 7)
+    if (entity->spawnParam1 == BOSS_EVENT_CHAOS)
     {
         entity->ext.door.palette = 9;
         entity->palette = entity->ext.door.palette;
@@ -480,10 +482,10 @@ void BossDoorCreate(struct EwramData_EntityData *entity)
     entity->ext.door.openHeight = found;
     switch (entity->spawnParam0)
     {
-    case 1:
+    case BOSS_DOOR_LOCKED:
         entity->state = BOSS_DOOR_STATE_LOCKED;
         break;
-    case 3:
+    case BOSS_DOOR_NO_EXIT:
         entity->state = BOSS_DOOR_STATE_DELETE;
         break;
     default:
@@ -511,7 +513,7 @@ void BossDoorUpdate(struct EwramData_EntityData *entity)
     {
         s32 ex, x, y, t;
 
-        if (entity->spawnParam1 == 7 && entity->ext.door.openHeight == 0)
+        if (entity->spawnParam1 == BOSS_EVENT_CHAOS && entity->ext.door.openHeight == 0)
         {
             entity->timer++;
             if (!(entity->timer & 3))
@@ -607,7 +609,7 @@ void BossDoorUpdate(struct EwramData_EntityData *entity)
             break;
         gEwramData->gameState.stateFlags &= ~(STATE_EVENT_RUNNING | STATE_DOOR_ACTIVE);
         gIwramData.dispCnt &= ~DCNT_WINOBJ;
-        if (entity->spawnParam0 > 1)
+        if (entity->spawnParam0 > BOSS_DOOR_LOCKED)
             entity->state = BOSS_DOOR_STATE_DELETE;
         else
             entity->state = BOSS_DOOR_STATE_LOCKED;
@@ -643,10 +645,10 @@ void LinkPlayDoorCreate(struct EwramData_EntityData *entity)
     entity->ext.door.openHeight = 0;
     switch (entity->spawnParam0)
     {
-    case 1:
+    case BOSS_DOOR_LOCKED:
         entity->state = BARRIER_DOOR_STATE_LOCKED;
         break;
-    case 3:
+    case BOSS_DOOR_NO_EXIT:
         entity->state = BARRIER_DOOR_STATE_DELETE;
         break;
     default:
@@ -777,7 +779,7 @@ void OneWayBossDoorCreate(struct EwramData_EntityData *entity)
     s32 found;
     s32 x, y;
 
-    if (entity->spawnParam0 <= 1
+    if (entity->spawnParam0 <= BOSS_DOOR_LOCKED
         && ((gEwramData->gameState.bossEventFlags >> entity->spawnParam1) & 1))
     {
         EntityDelete(entity);
@@ -817,10 +819,10 @@ void OneWayBossDoorCreate(struct EwramData_EntityData *entity)
     entity->ext.door.openHeight = 0;
     switch (entity->spawnParam0)
     {
-    case 1:
+    case BOSS_DOOR_LOCKED:
         entity->state = BOSS_DOOR_STATE_LOCKED;
         break;
-    case 3:
+    case BOSS_DOOR_NO_EXIT:
         entity->state = BOSS_DOOR_STATE_DELETE;
         break;
     default:
@@ -945,7 +947,7 @@ void OneWayBossDoorUpdate(struct EwramData_EntityData *entity)
         if (--entity->ext.door.openHeight != 0)
             break;
         gEwramData->gameState.stateFlags &= ~(STATE_EVENT_RUNNING | STATE_DOOR_ACTIVE);
-        if (entity->spawnParam0 > 1)
+        if (entity->spawnParam0 > BOSS_DOOR_LOCKED)
             entity->state = BOSS_DOOR_STATE_DELETE;
         else
             entity->state = BOSS_DOOR_STATE_LOCKED;
@@ -1000,10 +1002,10 @@ void BarrierDoorCreate(struct EwramData_EntityData *entity)
     entity->ext.door.openHeight = flag;
     switch (entity->spawnParam0)
     {
-    case 1:
+    case BOSS_DOOR_LOCKED:
         entity->state = BOSS_DOOR_STATE_LOCKED;
         break;
-    case 3:
+    case BOSS_DOOR_NO_EXIT:
         entity->state = BOSS_DOOR_STATE_DELETE;
         break;
     default:
@@ -1027,7 +1029,7 @@ void BarrierDoorUpdate(struct EwramData_EntityData *entity)
     {
     case BARRIER_DOOR_STATE_WAIT:
     {
-        if (gEwramData->gameState.bossEventFlags & 1)
+        if (gEwramData->gameState.bossEventFlags & BOSS_DEFEATED_GRAHAM)
         {
             entity->state = BARRIER_DOOR_STATE_OPEN;
             break;
@@ -1405,28 +1407,28 @@ s32 BgPaletteAnim_Step(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 4F6E4 | Object 0x07 create, by type spawnParam0.
+ * @brief 4F6E4 | Object 0x07 create, by type spawnParam0 (ROOM_EFFECT_*).
  */
 void RoomEffectCreate(struct EwramData_EntityData *entity)
 {
     switch (entity->spawnParam0)
     {
-    case 0:
+    case ROOM_EFFECT_PARTICLES_AND_SPRITES:
         BgParticle_SpawnAll(entity);
         RoomEffect_SpawnParallaxSprites(entity);
         break;
-    case 1:
+    case ROOM_EFFECT_PALETTE_CYCLE:
         entity->ext.roomEffect.paletteAnim = 0;
         break;
-    case 2:
+    case ROOM_EFFECT_PARTICLES:
         BgParticle_SpawnAll(entity);
         break;
-    case 3:
+    case ROOM_EFFECT_GRAYSCALE:
         gEwramData->gameState.conveyorSpeed = 0;
         gEwramData->gameState.stateFlags |= STATE_ROOM_EFFECT;
         BgPalette_ApplyTintedGrayscale();
         break;
-    case 4:
+    case ROOM_EFFECT_MUSIC:
         if (entity->spawnParam1 != 0)
             Music_StartOverride(entity->spawnParam1);
         break;
@@ -1434,18 +1436,18 @@ void RoomEffectCreate(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief 4F770 | Object 0x07 update: type 1 palette animation, types 0 and
- * 2 keep bldCnt at 0xE40.
+ * @brief 4F770 | Object 0x07 update: step the palette cycle; the particle types
+ * keep the alpha blending on.
  */
 void RoomEffectUpdate(struct EwramData_EntityData *entity)
 {
     switch (entity->spawnParam0)
     {
-    case 1:
+    case ROOM_EFFECT_PALETTE_CYCLE:
         BgPaletteAnim_Step(entity);
         break;
-    case 0:
-    case 2:
+    case ROOM_EFFECT_PARTICLES_AND_SPRITES:
+    case ROOM_EFFECT_PARTICLES:
         gDisplayRegisters.bldCnt = BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG1_SECOND_TARGET_PIXEL | BLDCNT_BG2_SECOND_TARGET_PIXEL | BLDCNT_BG3_SECOND_TARGET_PIXEL;
         break;
     }

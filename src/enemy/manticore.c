@@ -27,6 +27,7 @@
 #include "constants/songs.h"
 #include "constants/hit_flags.h"
 #include "constants/attack_attributes.h"
+#include "constants/game_state_flags.h"
 
 void Manticore_UpdateWalk(struct EwramData_EntityData *entity);
 void Manticore_UpdateAttack(struct EwramData_EntityData *entity);
@@ -505,9 +506,9 @@ void Manticore_OnDamaged(struct EwramData_EntityData *entity, struct EwramData_E
         return;
     BossDefeatEffect_Spawn(entity->posX.whole, entity->posY.whole - 0x200000);
     if (gEwramData->gameState.bossRushMode)
-        BossRecoveryPickup_SpawnWide((s16)entity->posX.split.pixel, 0x20, 0xA, 0x60, 0);
+        BossRecoveryPickup_SpawnWide((s16)entity->posX.split.pixel, 0x20, BOSS_EVENT_MANTICORE, 0x60, 0);
     else
-        BossRecoveryPickup_SpawnWide((s16)(0x100 - bg->xPos.split.pixel), (s16)(0x350 - bg->yPos.split.pixel), 0xA, 0x60, 0);
+        BossRecoveryPickup_SpawnWide((s16)(0x100 - bg->xPos.split.pixel), (s16)(0x350 - bg->yPos.split.pixel), BOSS_EVENT_MANTICORE, 0x60, 0);
     Player_SetSelectedTarget(NULL);
 }
 

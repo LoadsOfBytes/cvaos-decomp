@@ -21,6 +21,7 @@
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "constants/room_entities.h"
 #include "math_inline.h"
 
 void Persephone_UpdateWalk(struct EwramData_EntityData *);
@@ -169,7 +170,7 @@ void Persephone_UpdateWalk(struct EwramData_EntityData *entity)
     case PERSEPHONE_WALK_GREET:
         if (++entity->timer == 5)
         {
-            if (entity->spawnParam0)
+            if (entity->spawnParam0 != PERSEPHONE_GREETS_AT_RANDOM)
                 PlaySong(0x1C9);
             else if ((RandomNumberGenerator() & 0x7F) < 0x40)
                 PlaySong(0x1C9);

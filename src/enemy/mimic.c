@@ -20,6 +20,7 @@
 #include "damage_numbers.h"
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
+#include "constants/room_entities.h"
 #include "math_inline.h"
 
 void Mimic_UpdateWait(struct EwramData_EntityData *);
@@ -109,7 +110,7 @@ void EnemyMimicCreate(struct EwramData_EntityData *entity)
         Hit_EnableContact(entity, 8, Mimic_DamagePlayerOnContact, Mimic_OnHit);
     else
         Hit_Enable(entity, 8, Mimic_DamagePlayerOnContact, Mimic_OnHit);
-    if (entity->spawnParam0 != 0)
+    if (entity->spawnParam0 != MIMIC_IN_PICKUP_SOURCE)
     {
         entity->ext.mimic.flags |= MIMIC_FLAG_HELD_FRAME;
         entity->ext.mimic.heldFrame = 0;

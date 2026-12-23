@@ -30,6 +30,7 @@
 #include "constants/hit_flags.h"
 #include "constants/entity_states.h"
 #include "constants/joint_poses.h"
+#include "constants/game_state_flags.h"
 #include "macros.h"
 
 extern void *memcpy(void *dst, const void *src, unsigned long size);
@@ -1613,7 +1614,7 @@ void BigGolem_OnDamaged(struct EwramData_EntityData *entity, s32 attacker, u16 *
         if (entity->spawnParam0 != 0)
         {
             BossDefeatEffect_Spawn(entity->posX.whole, entity->posY.whole - 0x200000);
-            BossRecoveryPickup_SpawnWide((s16)entity->posX.split.pixel, 32, 12, 96, 0);
+            BossRecoveryPickup_SpawnWide((s16)entity->posX.split.pixel, 32, BOSS_EVENT_BIG_GOLEM, 96, 0);
             Player_SetSelectedTarget(NULL);
         }
     }

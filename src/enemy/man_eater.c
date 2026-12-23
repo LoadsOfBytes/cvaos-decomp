@@ -29,6 +29,7 @@
 #include "constants/songs.h"
 #include "constants/entity_states.h"
 #include "constants/attack_attributes.h"
+#include "constants/game_state_flags.h"
 
 void ManEaterProjectile_DamagePlayerOnContact(struct EwramData_EntityData *);
 void ManEaterProjectile_OnHit(struct EwramData_EntityData *);
@@ -699,7 +700,7 @@ void EnemyManEaterUpdate(struct EwramData_EntityData *entity)
         {
             Player_SetSelectedTarget(NULL);
             BossDefeatEffect_Spawn(entity->posX.whole, entity->posY.whole - 0x200000);
-            BossRecoveryPickup_SpawnWide((s16)entity->posX.split.pixel, 0x20, 0xD, 0x60, 0);
+            BossRecoveryPickup_SpawnWide((s16)entity->posX.split.pixel, 0x20, BOSS_EVENT_MAN_EATER, 0x60, 0);
         }
     }
     switch (entity->state)

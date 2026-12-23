@@ -93,8 +93,7 @@ enum {
 };
 
 /**
- * @brief Init of event scene variant 30 (Object 0x20 spawnParam0 = 30,
- * sEventSceneCreateFuncs[30]). Set STATE_ENDING_SCENE, STATE_HUD_HIDDEN and
+ * @brief Init of EVENT_SCENE_ENDING (sEventSceneCreateFuncs). Set STATE_ENDING_SCENE, STATE_HUD_HIDDEN and
  * STATE_EVENT_RUNNING, call Hud_ClearGraphics, play song 0x1000 and place the
  * player at (0x78, 0x50) with zero velocity (integer parts) and hidden
  * set.
@@ -424,8 +423,7 @@ s32 EventSceneUnusedOpening_Update(struct EwramData_EntityData *entity)
 }
 
 /**
- * @brief Init of event scene variant 0 (Object 0x20 spawnParam0 = 0,
- * sEventSceneCreateFuncs[0]).
+ * @brief Init of EVENT_SCENE_OPENING (sEventSceneCreateFuncs).
  */
 void EventSceneOpening_Init(void)
 {
@@ -434,16 +432,14 @@ void EventSceneOpening_Init(void)
 }
 
 /**
- * @brief Init of event scene variant 1 (Object 0x20 spawnParam0 = 1,
- * sEventSceneCreateFuncs[1]).
+ * @brief Init of EVENT_SCENE_UNUSED_OPENING (sEventSceneCreateFuncs).
  */
 void EventSceneUnusedOpening_Init(void)
 {
 }
 
 /**
- * @brief Init of event scene variant 29 (Object 0x20 spawnParam0 = 29,
- * sEventSceneCreateFuncs[29]). Scene object setup (only while STATE_ENDING_JULIUS
+ * @brief Init of EVENT_SCENE_JULIUS_MODE_ENDING (sEventSceneCreateFuncs). Scene object setup (only while STATE_ENDING_JULIUS
  * is set): place it at room (0x40, 0xBF) facing right, put the player 0x18 px
  * to its right, set STATE_EVENT_RUNNING, fade palettes and clear BG VRAM, hide
  * BG0.
@@ -1037,8 +1033,7 @@ s32 EventSceneJuliusKeepsPromiseDebris_Update(struct EwramData_EntityData *entit
 }
 
 /**
- * @brief Init of event scene variant 2 (Object 0x20 spawnParam0 = 2,
- * sEventSceneCreateFuncs[2]).
+ * @brief Init of EVENT_SCENE_EMPTY (sEventSceneCreateFuncs).
  */
 void EventSceneEmpty_Init(struct EwramData_EntityData *entity)
 {

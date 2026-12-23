@@ -24,6 +24,7 @@
 #include "entity_motion.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "constants/room_entities.h"
 
 /* Peeping Eye: main update, creation, movement and animation, the hit reaction
  * and its parts (eyeball, pupil and the chain of six links). */
@@ -45,10 +46,8 @@ void PeepingEyeChainLink_Update(struct EwramData_EntityData *entity);
 #define STEP_DURATION(a, i) ((a)[(i) * 2 + 1])
 
 /* Peeping Eye body */
-/* Spawn parameter (EnemyPeepingEyeCreate also picks layer 0x1D when it is
- * non-zero). Off-screen despawning and the death collision only apply when
- * it is zero. */
-#define SPAWN_PARAM(e) ((e)->spawnParam0)
+/* spawnParam0: PEEPING_EYE_BACKGROUND puts it on layer 0x1D; off-screen
+ * despawning and the contact with the player are left out. */
 /* States 2 and 3 are the death sequence. */
 #define NOT_DYING(e) ((u8)((e)->state - 2) > 1)
 
@@ -103,7 +102,7 @@ void EnemyPeepingEyeUpdate(struct EwramData_EntityData *entity)
     entity->ext.peepingEyeBody.animFlags = entity->ext.peepingEyeBody.animFlags & 0xFE;
     if (entity->state != PEEPING_EYE_STATE_DEATH)
     {
-        if (SPAWN_PARAM(entity) == 0 && EntityIsOutsideScreen(entity, 4))
+        if (entity->spawnParam0 == PEEPING_EYE_FOREGROUND && EntityIsOutsideScreen(entity, 4))
             return;
         if (Entity_IsNearScreen(entity))
             Player_TrackEntity(entity);
@@ -116,7 +115,7 @@ void EnemyPeepingEyeUpdate(struct EwramData_EntityData *entity)
         Enemy_UpdateHitFlash(entity);
     if (Entity_IsTimeStopped(entity) && NOT_DYING(entity))
     {
-        if (SPAWN_PARAM(entity) == 0)
+        if (entity->spawnParam0 == PEEPING_EYE_FOREGROUND)
             Hit_CheckWithPlayer(results, entity);
         return;
     }
@@ -167,7 +166,7 @@ void EnemyPeepingEyeUpdate(struct EwramData_EntityData *entity)
     }
     else
         Anim_Update(entity);
-    if (NOT_DYING(entity) && SPAWN_PARAM(entity) == 0)
+    if (NOT_DYING(entity) && entity->spawnParam0 == PEEPING_EYE_FOREGROUND)
         Hit_CheckWithPlayer(results, entity);
 }
 
@@ -189,7 +188,7 @@ void EnemyPeepingEyeCreate(struct EwramData_EntityData *entity)
     Anim_Update(entity);
     Enemy_ResetFromTemplate(entity);
     entity->spriteLayer = 3;
-    if (SPAWN_PARAM(entity))
+    if (entity->spawnParam0 != PEEPING_EYE_FOREGROUND)
         entity->spriteLayer = 0x1D;
     if (!EnemyPeepingEyeCreateEyeball(entity))
     {

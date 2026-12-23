@@ -19,6 +19,7 @@
 #include "bg_and_collision.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "constants/room_entities.h"
 #include "math_inline.h"
 #include "entity_position.h"
 
@@ -90,7 +91,7 @@ void EnemyRipperCreate(struct EwramData_EntityData *entity)
     entity->state = RIPPER_STATE_MOVEMENT;
     entity->stage = 0;
     entity->subState = 0;
-    if ((entity->spawnParam0 & entity->spawnParam1) == 0xFF)
+    if ((entity->spawnParam0 & entity->spawnParam1) == ENEMY_PARAM_CARRIED)
         entity->ext.ripper.airborne = 1;
     else
         entity->ext.ripper.airborne = 0;

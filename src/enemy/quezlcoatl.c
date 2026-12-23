@@ -512,7 +512,7 @@ u8 Quezlcoatl_LoadGraphics(struct EwramData_EntityData *entity)
  */
 void Quezlcoatl_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
-    Entity_DamagePlayerOnContact(entity, 0, 0, 0);
+    Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
 
 /**
@@ -520,5 +520,5 @@ void Quezlcoatl_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  */
 void QuezlcoatlSegment_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
-    Entity_DamagePlayerOnContact(entity, 0, 0, 0);
+    Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }

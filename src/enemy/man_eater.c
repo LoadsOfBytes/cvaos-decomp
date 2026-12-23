@@ -28,6 +28,7 @@
 #include "entity_hit.h"
 #include "constants/songs.h"
 #include "constants/entity_states.h"
+#include "constants/attack_attributes.h"
 
 void ManEaterProjectile_DamagePlayerOnContact(struct EwramData_EntityData *);
 void ManEaterProjectile_OnHit(struct EwramData_EntityData *);
@@ -799,10 +800,10 @@ void ManEaterProjectile_DamagePlayerOnContact(struct EwramData_EntityData *entit
 {
     struct PlayerContactDamage contactDamage;
 
-    contactDamage.attributes = 4;
+    contactDamage.attributes = ATTACK_ATTR_WATER;
     contactDamage.unused = 0;
     contactDamage.attack = entity->attack;
-    contactDamage.reaction = 0;
+    contactDamage.reaction = HIT_REACTION_FLINCH;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);

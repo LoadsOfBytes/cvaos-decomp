@@ -56,7 +56,7 @@ s32 EquipmentMenu_UpdateList(struct EwramData_EntityData *page)
         Cursor_SetTilePosition((page->ext.menuList.cursor & 1) ? 0x10 : 2, ((page->ext.menuList.cursor - page->ext.menuList.top) >> 1) + 0xB);
         page->stage++;
     }
-    if (new & 1)
+    if (new & KEY_A)
     {
         PlaySong(SE_MENU_CONFIRM);
         if (page->subState == 0)
@@ -79,7 +79,7 @@ s32 EquipmentMenu_UpdateList(struct EwramData_EntityData *page)
         YellowSoul_Restart(gEwramData->playerStatus.equippedYellowSoul, 1);
     }
     moved = MenuGrid_MoveCursor(page, repeated);
-    if (new & 3)
+    if (new & (KEY_A | KEY_B))
     {
         for (i = 0; i <= 6; i++)
             HudMap_ClearTiles(0x18, i + 2, 4);
@@ -88,7 +88,7 @@ s32 EquipmentMenu_UpdateList(struct EwramData_EntityData *page)
             HudMap_ClearTiles(0x19, i + 5, 3);
         EquipmentMenu_PrintEquippedNames();
         EquipmentMenu_ShowSlotDescription(stats, page);
-        if (new & 1)
+        if (new & KEY_A)
         {
             EquipmentMenu_DrawEquippedIcons(stats, page);
             PlaySong(SE_MENU_SELECT);
@@ -539,7 +539,7 @@ s32 ItemMenu_Update(struct EwramData_EntityData *page)
     stats = &ew->playerStatus;
     repeated = ew->inputData.repeatedInput;
     new = ew->inputData.newInput;
-    if (new & 1)
+    if (new & KEY_A)
     {
         moved = ItemMenu_UseItem(stats, page);
         if (moved != 0)
@@ -571,7 +571,7 @@ s32 ItemMenu_Update(struct EwramData_EntityData *page)
     else
     {
         moved = MenuGrid_MoveCursor(page, repeated);
-        if (new & 2)
+        if (new & KEY_B)
         {
             MenuItemIcon_Delete();
             MenuPageTitle_Delete(&gEwramData->entityData[20]);
@@ -599,5 +599,5 @@ s32 ItemMenu_Update(struct EwramData_EntityData *page)
     Cursor_SetTilePosition((page->ext.menuList.cursor & 1) ? 0x10 : 1, ((page->ext.menuList.cursor - page->ext.menuList.top) >> 1) + 0xB);
     Cursor_Draw();
     MenuPageTitle_Update(&gEwramData->entityData[20]);
-    return (new & 2) ? -1 : 0;
+    return (new & KEY_B) ? -1 : 0;
 }

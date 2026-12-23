@@ -22,6 +22,7 @@
 #include "entity_motion.h"
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
+#include "constants/attack_attributes.h"
 
 void Gorgon_UpdateWalk(struct EwramData_EntityData *);
 void Gorgon_UpdateAttack(struct EwramData_EntityData *);
@@ -561,9 +562,9 @@ void GorgonBreath_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     struct PlayerContactDamage contactDamage;
 
     contactDamage.attack = entity->attack;
-    contactDamage.attributes = 0x100;
+    contactDamage.attributes = ATTACK_ATTR_PETRIFY;
     contactDamage.unused = 0;
-    contactDamage.reaction = 0;
+    contactDamage.reaction = HIT_REACTION_FLINCH;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);
@@ -609,7 +610,7 @@ u8 Gorgon_LoadGraphics(struct EwramData_EntityData *entity)
  */
 void Gorgon_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
-    Entity_DamagePlayerOnContact(entity, 0, 0, 0);
+    Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
 
 /* Forward this enemy variant to its shared implementation. */

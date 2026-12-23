@@ -22,6 +22,7 @@
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "constants/attack_attributes.h"
 #include "obj_palette.h"
 #include "bg_and_collision.h"
 
@@ -608,10 +609,10 @@ void Buer_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
     struct PlayerContactDamage contactDamage;
 
-    contactDamage.attributes = 1;
+    contactDamage.attributes = ATTACK_ATTR_SLASH;
     contactDamage.unused = 0;
     contactDamage.attack = entity->attack;
-    contactDamage.reaction = 1;
+    contactDamage.reaction = HIT_REACTION_KNOCKBACK;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);

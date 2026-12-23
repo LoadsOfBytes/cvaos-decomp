@@ -280,7 +280,7 @@ void DryadSeed_Update(struct EwramData_EntityData *entity)
                 contact.attributes = 0;
                 contact.unused = 0;
                 contact.attack = entity->attack;
-                contact.reaction = 2;
+                contact.reaction = HIT_REACTION_NONE;
                 contact.sourceX = entity->posX.whole;
                 contact.sourceY = entity->posY.whole;
                 Player_ApplyContactDamage(&contact);
@@ -385,7 +385,7 @@ void Dryad_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     contactDamage.attributes = 0;
     contactDamage.unused = 0;
     contactDamage.attack = entity->attack;
-    contactDamage.reaction = 0;
+    contactDamage.reaction = HIT_REACTION_FLINCH;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);

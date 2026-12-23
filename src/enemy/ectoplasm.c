@@ -19,6 +19,7 @@
 #include "entity_hit.h"
 #include "entity_motion.h"
 #include "math_inline.h"
+#include "constants/attack_attributes.h"
 
 void Ectoplasm_UpdateFloat(struct EwramData_EntityData *);
 void Ectoplasm_UpdatePreview(struct EwramData_EntityData *);
@@ -300,9 +301,9 @@ void Ectoplasm_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     struct PlayerContactDamage contactDamage;
 
     contactDamage.attack = entity->attack;
-    contactDamage.attributes = 0x80;
+    contactDamage.attributes = ATTACK_ATTR_CURSE;
     contactDamage.unused = 0;
-    contactDamage.reaction = 0;
+    contactDamage.reaction = HIT_REACTION_FLINCH;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);

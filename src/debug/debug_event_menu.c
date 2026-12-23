@@ -22,6 +22,8 @@
 #include "main_menu.h"
 #include "constants/game_flags.h"
 #include "constants/equipment.h"
+#include "constants/soul_ids.h"
+#include "constants/soul_types.h"
 extern int sprintf(char *, const char *, ...);
 
 const u16 sDebugEventMenuPalette[] = {
@@ -140,9 +142,9 @@ s32 GameModeDebugEventMenuUpdate(void)
         gameMode = DebugEventMenu_RunEventGame();
         if (gEwramData->debugEventMenuState == DEBUG_EVENT_MENU_STATE_GRAHAM_BATTLE_2 && gEwramData->debugEventMenuSubStage == 1)
         {
-            gEwramData->playerStatus.equippedRedSoul = 0x2C;
-            gEwramData->playerStatus.equippedBlueSoul = 2;
-            gEwramData->playerStatus.equippedYellowSoul = 7;
+            gEwramData->playerStatus.equippedRedSoul = RED_SOUL_FLAME_DEMON;
+            gEwramData->playerStatus.equippedBlueSoul = BLUE_SOUL_GIANT_BAT;
+            gEwramData->playerStatus.equippedYellowSoul = YELLOW_SOUL_SUCCUBUS;
         }
         break;
 
@@ -208,12 +210,12 @@ s32 GameModeDebugEventMenuUpdate(void)
 
     if (gEwramData->debugEventMenuState == DEBUG_EVENT_MENU_STATE_SELECT_EVENT)
     {
-        if (gEwramData->inputData.newInput & (4 | 2))
+        if (gEwramData->inputData.newInput & (KEY_SELECT | KEY_B))
         {
             gEwramData->debugEventMenuState = DEBUG_EVENT_MENU_STATE_EXIT;
         }
 
-        if (gEwramData->inputData.newInput & 8)
+        if (gEwramData->inputData.newInput & KEY_START)
         {
             gEwramData->gameState.currentRoomDefinition = &sCorridor01;
             return 4;
@@ -341,7 +343,7 @@ s32 DebugEventMenu_UpdateEventMenu(void)
     }
     ((u32 *)&gEwramData->debugMenuWork)[1] = ((u32 *)&gEwramData->debugMenuWork)[0] + ((u32 *)&gEwramData->debugMenuWork)[2];
 
-    if (gEwramData->inputData.newInput & 1)
+    if (gEwramData->inputData.newInput & KEY_A)
     {
         DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
         ret = subroutine_arg0[gEwramData->debugEventMenuSubStage].eventState;
@@ -446,8 +448,8 @@ s32 DebugEventMenu_RunEventGame(void)
         gameState->subMode = SUB_MODE_START;
         DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x2000);
         Player_InitNewGameIfNeeded();
-        gEwramData->playerStatus.equippedRedSoul = 0x2D;
-        gEwramData->playerStatus.equippedBlueSoul = 3;
+        gEwramData->playerStatus.equippedRedSoul = RED_SOUL_LIGHTNING_DOLL;
+        gEwramData->playerStatus.equippedBlueSoul = BLUE_SOUL_BLACK_PANTHER;
         Player_EquipItem(EQUIP_KIND_WEAPON, WEAPON_INDEX(ITEM_ID_BASTARD_SWORD));
 
         for (i = 0; i < 4; i++)
@@ -457,7 +459,7 @@ s32 DebugEventMenu_RunEventGame(void)
                 SoulInventory_AddAmountToFirstGroupTotal(i, j, 1);
             }
         }
-        SoulInventory_AddAmountToSoulTotal(0, 0, 7);
+        SoulInventory_AddAmountToSoulTotal(SOUL_TYPE_RED, RED_SOUL_WINGED_SKELETON - 1, 7);
 
         for (i = 3; i < 6; i++)
         {
@@ -480,12 +482,12 @@ s32 DebugEventMenu_RunEventGame(void)
             }
         }
 
-        Player_SetAbility(0, 1);
-        Player_SetAbility(1, 1);
-        Player_SetAbility(2, 1);
-        Player_SetAbility(3, 1);
-        Player_SetAbility(4, 1);
-        Player_SetAbility(5, 1);
+        Player_SetAbility(ABILITY_BACKDASH, 1);
+        Player_SetAbility(ABILITY_SLIDE, 1);
+        Player_SetAbility(ABILITY_DOUBLE_JUMP, 1);
+        Player_SetAbility(ABILITY_DIVE_KICK, 1);
+        Player_SetAbility(ABILITY_HIGH_JUMP, 1);
+        Player_SetAbility(ABILITY_TIME_STOP_IMMUNITY, 1);
 
         Player_ClearEquipmentAndSoulLists();
         gEwramData->gameState.currentRoomDefinition = &sGarden07;
@@ -515,9 +517,9 @@ s32 DebugEventMenu_RunEventGame(void)
 
         if (gEwramData->debugEventMenuFlags & 2)
         {
-            playerStatus->equippedRedSoul = 0x37;
-            playerStatus->equippedBlueSoul = 3;
-            playerStatus->equippedYellowSoul = 4;
+            playerStatus->equippedRedSoul = RED_SOUL_CHRONOMAGE;
+            playerStatus->equippedBlueSoul = BLUE_SOUL_BLACK_PANTHER;
+            playerStatus->equippedYellowSoul = YELLOW_SOUL_IRON_GOLEM;
             Player_RefreshEquipmentStats();
             playerStatus->currentExperience = 0x86470;
             Player_ApplyEarnedLevels(playerStatus);

@@ -1717,8 +1717,8 @@ void Golem_OnDamaged(struct EwramData_EntityData *entity, s32 attacker, u16 *hit
 
 /**
  * @brief Contact callback of a golem segment: Player_ApplyContactDamage with
- * the segment's attack value at its position; reaction 1, or in the parent's
- * attack mode attackPhase == 1 reaction 3 with a knockback velocity. The call after
+ * the segment's attack value at its position; HIT_REACTION_KNOCKBACK, or in the parent's
+ * attack mode attackPhase == 1 HIT_REACTION_LAUNCH with a knockback velocity. The call after
  * the mode switch applies the damage again in every mode (kept).
  */
 void GolemSegment_DamagePlayerOnContact(struct EwramData_EntityData *entity)
@@ -1728,19 +1728,19 @@ void GolemSegment_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     effect.attack = entity->attack;
     effect.attributes = 0;
     effect.unused = 0;
-    effect.reaction = 1;
+    effect.reaction = HIT_REACTION_KNOCKBACK;
     effect.sourceX = entity->posX.whole;
     effect.sourceY = entity->posY.whole;
     switch (parent->ext.golem.attackPhase)
     {
     case 0:
-        effect.reaction = 1;
+        effect.reaction = HIT_REACTION_KNOCKBACK;
         Player_ApplyContactDamage(&effect);
         break;
     case 1:
     {
         s32 vx;
-        effect.reaction = 3;
+        effect.reaction = HIT_REACTION_LAUNCH;
         Player_ApplyContactDamage(&effect);
         vx = -0x30000;
         if (gEwramData->playerState.player->posX.whole > entity->posX.whole)
@@ -1954,7 +1954,7 @@ void GolemDebris_Update(struct EwramData_EntityData *entity)
  */
 void GolemDebris_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
-    Entity_DamagePlayerOnContact(entity, 0, 0, 0);
+    Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
 
 /**
@@ -2066,7 +2066,7 @@ void GolemIdleEffect_Update(struct EwramData_EntityData *entity)
  */
 void Golem_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
-    Entity_DamagePlayerOnContact(entity, 0, 0, 0);
+    Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
 
 /**

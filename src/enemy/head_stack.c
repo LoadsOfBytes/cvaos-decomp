@@ -19,6 +19,7 @@
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "constants/attack_attributes.h"
 #include "entity_position.h"
 
 void HeadStackEffect_UpdateFallingPiece(struct EwramData_EntityData *);
@@ -767,10 +768,10 @@ void HeadStackProjectile_DamagePlayerOnContact(struct EwramData_EntityData *enti
 {
     struct PlayerContactDamage contactDamage;
 
-    contactDamage.attributes = 2;
+    contactDamage.attributes = ATTACK_ATTR_FIRE;
     contactDamage.unused = 0;
     contactDamage.attack = entity->attack;
-    contactDamage.reaction = 1;
+    contactDamage.reaction = HIT_REACTION_KNOCKBACK;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);

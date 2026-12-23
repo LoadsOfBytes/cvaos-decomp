@@ -557,7 +557,7 @@ void MudmanShot_DamagePlayerOnContact(struct EwramData_EntityData *entity, struc
     effect.attack = entity->attack;
     effect.attributes = 0;
     effect.unused = 0;
-    effect.reaction = 0;
+    effect.reaction = HIT_REACTION_FLINCH;
     effect.sourceX = entity->posX.whole;
     effect.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&effect);
@@ -692,5 +692,5 @@ u8 Mudman_LoadGraphics(struct EwramData_EntityData *entity)
  */
 void Mudman_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
-    Entity_DamagePlayerOnContact(entity, 0, 0, 0);
+    Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }

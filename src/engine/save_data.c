@@ -18,6 +18,7 @@
 #include "structs/main.h"
 #include "data/player_data.h"
 #include "constants/game_flags.h"
+#include "constants/soul_ids.h"
 
 static inline void SaveData_StoreHeaderSummary(struct GameState *gameState)
 {
@@ -483,9 +484,9 @@ void Game_ResetProgressForNewGame(void)
 
     Player_SetLevel(1);
     Player_RestoreHPAndMP();
-    gEwramData->playerStatus.equippedRedSoul = 0;
-    gEwramData->playerStatus.equippedBlueSoul = 0;
-    gEwramData->playerStatus.equippedYellowSoul = 0;
+    gEwramData->playerStatus.equippedRedSoul = SOUL_NONE;
+    gEwramData->playerStatus.equippedBlueSoul = SOUL_NONE;
+    gEwramData->playerStatus.equippedYellowSoul = SOUL_NONE;
 }
 
 /**

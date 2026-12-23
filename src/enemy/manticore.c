@@ -26,6 +26,7 @@
 #include "entity_hit.h"
 #include "constants/songs.h"
 #include "constants/hit_flags.h"
+#include "constants/attack_attributes.h"
 
 void Manticore_UpdateWalk(struct EwramData_EntityData *entity);
 void Manticore_UpdateAttack(struct EwramData_EntityData *entity);
@@ -1199,9 +1200,9 @@ void ManticoreTail_DamagePlayerOnContact(struct EwramData_EntityData *entity)
         effect.attack = parent->attack;
     else
         effect.attack = parent->attack >> 1;
-    effect.attributes = 0x40;
+    effect.attributes = ATTACK_ATTR_POISON;
     effect.unused = 0;
-    effect.reaction = 1;
+    effect.reaction = HIT_REACTION_KNOCKBACK;
     effect.sourceX = entity->posX.whole;
     effect.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&effect);
@@ -1270,9 +1271,9 @@ void ManticoreShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     struct PlayerContactDamage contactDamage;
 
     contactDamage.attack = entity->attack;
-    contactDamage.attributes = 2;
+    contactDamage.attributes = ATTACK_ATTR_FIRE;
     contactDamage.unused = 0;
-    contactDamage.reaction = 1;
+    contactDamage.reaction = HIT_REACTION_KNOCKBACK;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);
@@ -1332,7 +1333,7 @@ void Manticore_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     contactDamage.attack = entity->attack >> 1;
     contactDamage.attributes = 0;
     contactDamage.unused = 0;
-    contactDamage.reaction = 0;
+    contactDamage.reaction = HIT_REACTION_FLINCH;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);

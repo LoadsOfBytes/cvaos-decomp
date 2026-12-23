@@ -22,6 +22,8 @@
 #include "data/menu_data.h"
 #include "gba/memory.h"
 #include "constants/songs.h"
+#include "constants/languages.h"
+#include "constants/soul_types.h"
 
 extern s32 MenuGrid_MoveCursor(struct EwramData_EntityData *page, s32 repeated);
 extern void *memcpy(void *dst, const void *src, unsigned long size);
@@ -85,7 +87,7 @@ void AbilityMenu_Open(struct EwramData_EntityData *page)
         Text8_ClearRegion();
         if (odd)
             Text8_SetPixelCursor(0x80, yy);
-        if (SoulInventory_GetSoulTotal(3, i))
+        if (SoulInventory_GetSoulTotal(SOUL_TYPE_ABILITY, i))
             Text8_Print(Text_GetLocalizedEntry(i + 0x156), 0);
         else
             Text8_Print(Text_GetLocalizedEntry(0x34F), 0);
@@ -115,9 +117,9 @@ s32 AbilityMenu_Update(struct EwramData_EntityData *page)
 
     repeated = gEwramData->inputData.repeatedInput;
     new = gEwramData->inputData.newInput;
-    if (new & 1)
+    if (new & KEY_A)
     {
-        if (SoulInventory_GetSoulTotal(3, page->ext.menuList.cursor))
+        if (SoulInventory_GetSoulTotal(SOUL_TYPE_ABILITY, page->ext.menuList.cursor))
         {
             PlaySong(SE_MENU_CONFIRM);
             if (Player_HasAbility(page->ext.menuList.cursor))
@@ -133,7 +135,7 @@ s32 AbilityMenu_Update(struct EwramData_EntityData *page)
     else
     {
         moved = MenuGrid_MoveCursor(page, repeated);
-        if (new & 2)
+        if (new & KEY_B)
         {
             PlaySong(SE_MENU_BACK);
             MenuPageTitle_Delete(&gEwramData->entityData[20]);
@@ -141,7 +143,7 @@ s32 AbilityMenu_Update(struct EwramData_EntityData *page)
         if (moved)
         {
             PlaySong(SE_MENU_CURSOR);
-            if (SoulInventory_GetSoulTotal(3, page->ext.menuList.cursor))
+            if (SoulInventory_GetSoulTotal(SOUL_TYPE_ABILITY, page->ext.menuList.cursor))
                 text = page->ext.menuList.cursor + 0x257;
             else
                 text = 0x34F;
@@ -154,14 +156,14 @@ s32 AbilityMenu_Update(struct EwramData_EntityData *page)
     MenuPageTitle_Update(&gEwramData->entityData[20]);
     for (i = 0; i < page->ext.menuList.count; i++)
     {
-        if (SoulInventory_GetSoulTotal(3, i))
+        if (SoulInventory_GetSoulTotal(SOUL_TYPE_ABILITY, i))
         {
             x = (i & 1) ? 0x1B : 0xD;
             y = (i >> 1) * 2 + 4;
             HudMap_WriteTilesWide(x, y, ((Player_HasAbility(i) >> i) << 4) + 0xB30E, 2);
         }
     }
-    return (new & 2) ? -1 : 0;
+    return (new & KEY_B) ? -1 : 0;
 }
 
 /**
@@ -175,7 +177,7 @@ void AbilityMenu_PrintSelectedName(struct EwramData_EntityData *entity)
 {
     s32 text;
 
-    if (SoulInventory_GetSoulTotal(3, entity->ext.menuPage.cursor))
+    if (SoulInventory_GetSoulTotal(SOUL_TYPE_ABILITY, entity->ext.menuPage.cursor))
         text = entity->ext.menuPage.cursor + 0x257;
     else
         text = 0x34F;
@@ -194,7 +196,7 @@ void AbilityMenu_DrawMarkers(struct EwramData_EntityData *entity)
 
     for (i = 0; i < entity->ext.menuPage.count; i++)
     {
-        if (SoulInventory_GetSoulTotal(3, i))
+        if (SoulInventory_GetSoulTotal(SOUL_TYPE_ABILITY, i))
         {
             s32 x;
             s32 y;
@@ -287,10 +289,10 @@ s32 SaveMenu_Update(struct EwramData_EntityData *page)
     switch (page->state)
     {
     case SAVE_MENU_STATE_PROMPT:
-        if (new & 3)
+        if (new & (KEY_A | KEY_B))
         {
             msg = 0x366;
-            if ((new & 1) && !(page->ext.menuListU.cursor & 1))
+            if ((new & KEY_A) && !(page->ext.menuListU.cursor & 1))
             {
                 SaveData_UpdateSlotSummary(g);
                 if (SaveData_SaveSlotToSram(gEwramData->gameState.currentSaveSlot + 1) == 0)
@@ -313,7 +315,7 @@ s32 SaveMenu_Update(struct EwramData_EntityData *page)
             }
             MenuText_ClearAndPrint(msg);
         }
-        else if (repeated & 0x30)
+        else if (repeated & (KEY_RIGHT | KEY_LEFT))
         {
             ent = &ew->entityData[18];
             page->ext.menuListU.cursor++;
@@ -347,7 +349,7 @@ s32 SaveMenu_Update(struct EwramData_EntityData *page)
             {
                 Game_ResetSystems(g);
                 gDisplayRegisters.bldY = 0x10;
-                gDisplayRegisters.bldCnt = 0xFF;
+                gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
                 gEwramData->gameMode = 0;
             }
         }
@@ -430,7 +432,7 @@ struct Settings {
  * @brief Button configuration page update: B or start (0xA) confirm the four
  * assignments (sButtonConfigButtons[choice]) and reject duplicates with an
  * error message (start keeps the page open), up/down moves the cursor, right/A
- * (0x11) and left cycle the button of the selected action, select (4) restores
+ * and left cycle the button of the selected action, select restores
  * the defaults. Redraws the page and closes it after a valid confirm.
  * @return -1 when the page is left, 0 otherwise
  */
@@ -447,7 +449,7 @@ s32 ButtonConfigMenu_Update(struct EwramData_EntityData *page)
     settings = (struct Settings *)&gEwramData->playerStatus;
     repeated = gEwramData->inputData.repeatedInput;
     new = gEwramData->inputData.newInput;
-    ret = (new & 0xA) ? -1 : 0;
+    ret = (new & (KEY_B | KEY_START)) ? -1 : 0;
     if (page->ext.buttonConfigPage.error && (new & ~0xA))
     {
         MenuText_ClearAndPrint(0x352);
@@ -475,29 +477,29 @@ s32 ButtonConfigMenu_Update(struct EwramData_EntityData *page)
         if (ret)
         {
             page->ext.buttonConfigPage.active = 0;
-            if (new & 8)
+            if (new & KEY_START)
                 ret = 0;
         }
     }
-    else if (repeated & 0x40)
+    else if (repeated & KEY_UP)
     {
         PlaySong(SE_MENU_CURSOR);
         page->ext.buttonConfigPage.selection--;
         choices = page->ext.buttonConfigPage.choices;
     }
-    else if (repeated & 0x80)
+    else if (repeated & KEY_DOWN)
     {
         PlaySong(SE_MENU_CURSOR);
         page->ext.buttonConfigPage.selection++;
         choices = page->ext.buttonConfigPage.choices;
     }
-    else if (repeated & 0x11)
+    else if (repeated & (KEY_A | KEY_RIGHT))
     {
         PlaySong(SE_MENU_CONFIRM);
         page->ext.buttonConfigPage.choices[sButtonConfigChoiceSlots[page->ext.buttonConfigPage.selection]]++;
         choices = page->ext.buttonConfigPage.choices;
     }
-    else if (repeated & 0x20)
+    else if (repeated & KEY_LEFT)
     {
         PlaySong(SE_MENU_CONFIRM);
         page->ext.buttonConfigPage.choices[sButtonConfigChoiceSlots[page->ext.buttonConfigPage.selection]]--;
@@ -505,7 +507,7 @@ s32 ButtonConfigMenu_Update(struct EwramData_EntityData *page)
     }
     else
     {
-        s32 f = new & 4;
+        s32 f = new & KEY_SELECT;
         choices = page->ext.buttonConfigPage.choices;
         if (f)
         {
@@ -630,10 +632,10 @@ void BestiaryMenu_Open(struct EwramData_EntityData *page)
     BgPalette_LoadRange((u8 *)sTextBgPalette, 1, 1, 0xF);
     switch (gEwramData->gameState.language)
     {
-    case 2:
+    case LANGUAGE_FRENCH:
         gfx = (u8 *)sBestiaryMenuGfx3;
         break;
-    case 3:
+    case LANGUAGE_GERMAN:
         gfx = (u8 *)sBestiaryMenuGfx2;
         break;
     default:
@@ -734,10 +736,10 @@ void BestiaryMenu_Setup(struct EwramData_EntityData *page)
 
     switch (gEwramData->gameState.language)
     {
-    case 2:
+    case LANGUAGE_FRENCH:
         gfx = (void *)sLocalizedWindowGfxLanguage2;
         break;
-    case 3:
+    case LANGUAGE_GERMAN:
         gfx = (void *)sLocalizedWindowGfxLanguage3;
         break;
     default:
@@ -787,7 +789,7 @@ void BestiaryMenu_UpdateList(struct EwramData_EntityData *page)
     {
         PlaySong(SE_MENU_CURSOR);
     }
-    else if (repeated & 0x100)
+    else if (repeated & KEY_R)
     {
         top = page->ext.menuList.top;
         count = page->ext.menuList.count;
@@ -810,7 +812,7 @@ void BestiaryMenu_UpdateList(struct EwramData_EntityData *page)
         }
         PlaySong(SE_MENU_CURSOR);
     }
-    else if (repeated & 0x200)
+    else if (repeated & KEY_L)
     {
         if (page->ext.menuList.top != 0)
         {
@@ -828,13 +830,13 @@ void BestiaryMenu_UpdateList(struct EwramData_EntityData *page)
         }
         PlaySong(SE_MENU_CURSOR);
     }
-    else if (new & 2)
+    else if (new & KEY_B)
     {
         PlaySong(SE_MENU_BACK);
         page->subState = BESTIARY_PAGE_CLOSE;
         page->stage = 0;
     }
-    else if (new & 1)
+    else if (new & KEY_A)
     {
         if (Bestiary_IsEnemyDefeated(page->ext.menuList.cursor))
         {

@@ -15,6 +15,7 @@
 #include "effects.h"
 #include "entity_hit.h"
 #include "constants/equipment.h"
+#include "constants/item_categories.h"
 
 extern s32 Player_GetEquippedItem(s32 kind);
 
@@ -216,7 +217,7 @@ void Enemy_DropRewards(struct EwramData_EntityData *entity)
         range = Mod(RandomNumberGenerator() >> 3, range);
         if ((u32)range < chance)
         {
-            Pickup_CreateItem(x, y, 0xFF, item, 0);
+            Pickup_CreateItem(x, y, ITEM_CATEGORY_BY_ITEM_ID, item, 0);
             stats->enemyDropFlags[which][id >> 5] |= 1 << (id & 0x1F);
             return;
         }

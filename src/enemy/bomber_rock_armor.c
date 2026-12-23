@@ -21,6 +21,7 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 #include "constants/entity_states.h"
+#include "constants/attack_attributes.h"
 
 void BomberArmorBomb_DamagePlayerOnContact(struct EwramData_EntityData *entity);
 void ArmorProjectile_OnHit(struct EwramData_EntityData *entity);
@@ -567,10 +568,10 @@ void BomberArmorBomb_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
     struct PlayerContactDamage contactDamage;
 
-    contactDamage.attributes = 2;
+    contactDamage.attributes = ATTACK_ATTR_FIRE;
     contactDamage.unused = 0;
     contactDamage.attack = entity->attack;
-    contactDamage.reaction = 1;
+    contactDamage.reaction = HIT_REACTION_KNOCKBACK;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);
@@ -586,7 +587,7 @@ void RockArmorRock_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     contactDamage.attributes = 0;
     contactDamage.unused = 0;
     contactDamage.attack = entity->attack;
-    contactDamage.reaction = 1;
+    contactDamage.reaction = HIT_REACTION_KNOCKBACK;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);

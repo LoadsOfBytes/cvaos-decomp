@@ -5,6 +5,7 @@
 #include "gba.h"
 #include "text12.h"
 #include "data/engine_data.h"
+#include "constants/languages.h"
 
 extern s32 gTextGlyphRows[];
 extern u32 sTextEntries[];
@@ -1236,12 +1237,12 @@ u32 Text_GetLocalizedEntry(s32 index)
     s32 offset = 0;
     switch (gEwramData->gameState.language)
     {
-    case 1:
+    case LANGUAGE_ENGLISH:
         break;
-    case 2:
+    case LANGUAGE_FRENCH:
         offset = 0x3C4;
         break;
-    case 3:
+    case LANGUAGE_GERMAN:
         offset = 0x788;
         break;
     }

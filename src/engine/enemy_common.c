@@ -32,6 +32,7 @@
 #include "damage_numbers.h"
 #include "constants/hit_flags.h"
 #include "constants/entity_states.h"
+#include "constants/attack_attributes.h"
 #include "sprite_slot.h"
 #include "macros.h"
 
@@ -386,7 +387,7 @@ static inline s32 TemplateBlocksUpdate(struct EwramData_EntityData *entity)
     u32 base = (u32)sEnemyData;
     u8 index = entity->enemyId;
     const struct EntityTemplate *entry = (const struct EntityTemplate *)(index * sizeof(*entry) + base);
-    if (entry->flags_1C & 0x400)
+    if (entry->resistAttributes & ATTACK_ATTR_TIME_STOP)
         return 0;
     return 1;
 }
@@ -647,7 +648,7 @@ void AnimationViewer_Update(struct EwramData_EntityData *entity)
             Anim_StartIndexed(entity, entity->animScriptIndex - 1, 0, 0);
         if (gEwramData->inputData.playerNewInput & KEY_DOWN)
             Anim_StartIndexed(entity, entity->animScriptIndex + 1, 0, 0);
-        if (gEwramData->inputData.playerNewInput & 1)
+        if (gEwramData->inputData.playerNewInput & KEY_A)
             Anim_StartIndexed(entity, entity->animScriptIndex, 0, 0);
         Anim_Update(entity);
         if (gEwramData->inputData.playerNewInput & (KEY_SELECT | KEY_R))
@@ -675,7 +676,7 @@ void AnimationViewer_Update(struct EwramData_EntityData *entity)
             entity->animTimer = 100;
         }
         ewram = gEwramData;
-        if (ewram->inputData.playerNewInput & 1)
+        if (ewram->inputData.playerNewInput & KEY_A)
         {
             entity->ext.animViewer.frame = 0;
             entity->animTimer = 100;
@@ -717,7 +718,7 @@ void AnimationPaletteViewer_Update(struct EwramData_EntityData *entity)
             entity->palette--;
         if (gEwramData->inputData.playerNewInput & KEY_RIGHT)
             entity->palette++;
-        if (gEwramData->inputData.playerNewInput & 1)
+        if (gEwramData->inputData.playerNewInput & KEY_A)
             Anim_StartIndexed(entity, entity->animScriptIndex, 2, 0);
         Anim_Update(entity);
         if (gEwramData->inputData.playerNewInput & (KEY_SELECT | KEY_R))
@@ -742,7 +743,7 @@ void AnimationPaletteViewer_Update(struct EwramData_EntityData *entity)
             entity->animTimer = 100;
         }
         ewram = gEwramData;
-        if (ewram->inputData.playerNewInput & 1)
+        if (ewram->inputData.playerNewInput & KEY_A)
         {
             entity->ext.animViewer.frame = 0;
             entity->animTimer = 100;
@@ -914,7 +915,7 @@ static inline u16 ResolveDamage(struct EwramData_EntityData *entity, s32 damage,
         {
             attributes = weapon->attackAttributes;
             weakness = 1;
-            if (attributes & 0x1000)
+            if (attributes & ATTACK_ATTR_HALF_DAMAGE)
                 damage >>= 1;
         }
     }
@@ -922,10 +923,10 @@ static inline u16 ResolveDamage(struct EwramData_EntityData *entity, s32 damage,
     {
         if (!weakness && (flags & 8))
         {
-            const void *soul = RedSoul_GetLastUsedInfo();
+            const struct RedSoulInfo *soul = RedSoul_GetLastUsedInfo();
 
             weakness = 1;
-            attributes = ((const u16 *)soul)[6];
+            attributes = soul->attackAttributes;
         }
     }
     else if (flags & 8)
@@ -935,22 +936,22 @@ static inline u16 ResolveDamage(struct EwramData_EntityData *entity, s32 damage,
         if (weapon != NULL)
         {
             attributes = weapon->attackAttributes;
-            if (attributes & 0x1000)
+            if (attributes & ATTACK_ATTR_HALF_DAMAGE)
                 damage >>= 1;
         }
     }
     if (!weakness && (flags & 0x10))
         attributes = gEwramData->playerState.skillAttackAttributes;
 
-    weakness = ((u16 *)t)[13] & attributes;
+    weakness = t->weakAttributes & attributes;
     if (weakness != 0)
     {
         if (ENEMY_STATUS(entity) == 0)
         {
-            SetEnemyStatus(entity, weakness, 0xFC0);
+            SetEnemyStatus(entity, weakness, ATTACK_ATTR_STATUS_MASK);
             if (ENEMY_STATUS(entity) & ENEMY_STATUS_PETRIFIED)
                 return 0;
-            if (ENEMY_STATUS(entity) & 0x800)
+            if (ENEMY_STATUS(entity) & ENEMY_STATUS_HP_MP_SWAPPED)
             {
                 s16 old = entity->hp;
                 s16 delta;
@@ -963,18 +964,18 @@ static inline u16 ResolveDamage(struct EwramData_EntityData *entity, s32 damage,
                 else
                     Entity_ShowDamage(entity, (s16)delta, 2);
             }
-            if (ENEMY_STATUS(entity) & 0x40)
+            if (ENEMY_STATUS(entity) & ENEMY_STATUS_WEAKENED)
             {
                 entity->defense = 0;
                 entity->attack -= entity->attack >> 2;
             }
         }
-        if (weakness & 0x80)
+        if (weakness & ATTACK_ATTR_CURSE)
             damage += (s16)entity->hp >> 2;
-        weakness &= 0x3F;
+        weakness &= ATTACK_ATTR_ELEMENT_MASK;
         if (weakness)
         {
-            if (weakness == 1)
+            if (weakness == ATTACK_ATTR_SLASH)
                 damage += damage >> 2;
             else
                 damage <<= 1;
@@ -982,14 +983,14 @@ static inline u16 ResolveDamage(struct EwramData_EntityData *entity, s32 damage,
             return damage;
         }
     }
-    weakness = attributes & 0x3F;
+    weakness = attributes & ATTACK_ATTR_ELEMENT_MASK;
     if (weakness)
     {
-        u32 resisted = t->flags_1C & weakness;
+        u32 resisted = t->resistAttributes & weakness;
 
-        if ((resisted & 0xFFFE) != 0)
+        if ((resisted & (u16)~ATTACK_ATTR_SLASH) != 0)
         {
-            if ((weakness & ~1) == (resisted & 0xFFFE))
+            if ((weakness & ~ATTACK_ATTR_SLASH) == (resisted & (u16)~ATTACK_ATTR_SLASH))
                 return damage - (damage >> 1);
         }
         else if (weakness == resisted)

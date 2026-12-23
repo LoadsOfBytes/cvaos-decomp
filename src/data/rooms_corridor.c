@@ -16,6 +16,8 @@
 #include "constants/item_ids.h"
 #include "constants/room_entities.h"
 #include "constants/soul_types.h"
+#include "constants/room_display.h"
+#include "constants/soul_ids.h"
 
 extern struct RoomBgDimensions sRoomBgMap_0811DB1C;
 extern struct RoomBgDimensions sRoomBgMap_0811DE2C;
@@ -233,9 +235,9 @@ extern u32 sWarpRoomPalette[];
 
 /* Room 0: map cell (0, 19), 2 x 3 screens. Items: Lucky Charm. */
 struct RoomBgLayerDefinition sCorridor00Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 512, .pixelHeight = 768, .dimensions = &sRoomBgMap_0811DB1C },  /* BG1 */
-    { .layer = 23, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 512, .pixelHeight = 768, .dimensions = &sRoomBgMap_0811DE2C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 512, .pixelHeight = 768, .dimensions = &sRoomBgMap_0811DEBC },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 768, .dimensions = &sRoomBgMap_0811DB1C },  /* BG1 */
+    { .layer = 23, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 768, .dimensions = &sRoomBgMap_0811DE2C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 512, .pixelHeight = 768, .dimensions = &sRoomBgMap_0811DEBC },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor00Gfx[] = {
@@ -255,7 +257,7 @@ struct RoomTransitionPart sCorridor00Exits[] = {
 };
 
 struct RoomDefinition sCorridor00 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor00Layers,
     .graphicsLoads = sCorridor00Gfx,
@@ -269,9 +271,9 @@ struct RoomDefinition sCorridor00 = {
 
 /* Room 1: map cell (2, 20), 1 x 1 screen. Warp room. */
 struct RoomBgLayerDefinition sCorridor01Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D32C },  /* BG1 */
-    { .layer = 27, .scrollMode = 36, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D3BC },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D44C },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D32C },  /* BG1 */
+    { .layer = 27, .scrollMode = 36, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D3BC },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D44C },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor01Gfx[] = {
@@ -290,7 +292,7 @@ struct RoomTransitionPart sCorridor01Exits[] = {
 };
 
 struct RoomDefinition sCorridor01 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor01Layers,
     .graphicsLoads = sCorridor01Gfx,
@@ -298,7 +300,7 @@ struct RoomDefinition sCorridor01 = {
     .entityRecords = sCorridor01Entities,
     .roomParts = sCorridor01Exits,
     .roomPartCount = 0x1,
-    .blendControl = 0x1a44,
+    .blendControl = ROOM_BLDCNT_BG2,
     .mapX = 2,
     .mapY = 20,
 };
@@ -308,9 +310,9 @@ struct RoomDefinition sCorridor01 = {
  * Doll, Zombie Officer. Items: Vjaya, Cestus.
  */
 struct RoomBgLayerDefinition sCorridor02Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 512, .pixelHeight = 1024, .dimensions = &sRoomBgMap_0811E2CC },  /* BG1 */
-    { .layer = 23, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 512, .pixelHeight = 1024, .dimensions = &sRoomBgMap_0811E6DC },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 512, .pixelHeight = 1024, .dimensions = &sRoomBgMap_0811E76C },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 1024, .dimensions = &sRoomBgMap_0811E2CC },  /* BG1 */
+    { .layer = 23, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 1024, .dimensions = &sRoomBgMap_0811E6DC },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 512, .pixelHeight = 1024, .dimensions = &sRoomBgMap_0811E76C },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor02Gfx[] = {
@@ -331,7 +333,7 @@ struct RoomTransitionPart sCorridor02Exits[] = {
 };
 
 struct RoomDefinition sCorridor02 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor02Layers,
     .graphicsLoads = sCorridor02Gfx,
@@ -345,9 +347,9 @@ struct RoomDefinition sCorridor02 = {
 
 /* Room 3: map cell (2, 21), 5 x 1 screens. Enemies: Zombie. */
 struct RoomBgLayerDefinition sCorridor03Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_0811E9FC },  /* BG1 */
-    { .layer = 27, .scrollMode = 2, .control = 0x1e48, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_0811EB8C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_0811EC1C },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_0811E9FC },  /* BG1 */
+    { .layer = 27, .scrollMode = 2, .control = ROOM_BG2CNT, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_0811EB8C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_0811EC1C },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor03Gfx[] = {
@@ -369,7 +371,7 @@ struct RoomTransitionPart sCorridor03Exits[] = {
 };
 
 struct RoomDefinition sCorridor03 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor03Layers,
     .graphicsLoads = sCorridor03Gfx,
@@ -383,9 +385,9 @@ struct RoomDefinition sCorridor03 = {
 
 /* Room 4: map cell (6, 22), 1 x 1 screen. Transition room. */
 struct RoomBgLayerDefinition sCorridor04Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D4DC },  /* BG1 */
-    { .layer = 22, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D56C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D5FC },  /* BG3 */
+    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D4DC },  /* BG1 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D56C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D5FC },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor04Gfx[] = {
@@ -404,7 +406,7 @@ struct RoomTransitionPart sCorridor04Exits[] = {
 };
 
 struct RoomDefinition sCorridor04 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor04Layers,
     .graphicsLoads = sCorridor04Gfx,
@@ -421,9 +423,9 @@ struct RoomDefinition sCorridor04 = {
  * Short Sword, Cape, Ability soul 1.
  */
 struct RoomBgLayerDefinition sCorridor05Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 512, .pixelHeight = 512, .dimensions = &sRoomBgMap_0811F03C },  /* BG1 */
-    { .layer = 6, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 512, .pixelHeight = 512, .dimensions = &sRoomBgMap_0811EE2C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 512, .pixelHeight = 512, .dimensions = &sRoomBgMap_0811F24C },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 512, .dimensions = &sRoomBgMap_0811F03C },  /* BG1 */
+    { .layer = 6, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 512, .dimensions = &sRoomBgMap_0811EE2C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 512, .pixelHeight = 512, .dimensions = &sRoomBgMap_0811F24C },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor05Gfx[] = {
@@ -445,7 +447,7 @@ struct RoomTransitionPart sCorridor05Exits[] = {
 };
 
 struct RoomDefinition sCorridor05 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor05Layers,
     .graphicsLoads = sCorridor05Gfx,
@@ -453,16 +455,16 @@ struct RoomDefinition sCorridor05 = {
     .entityRecords = sCorridor05Entities,
     .roomParts = sCorridor05Exits,
     .roomPartCount = 0x4,
-    .blendControl = 0x1a44,
+    .blendControl = ROOM_BLDCNT_BG2,
     .mapX = 7,
     .mapY = 21,
 };
 
 /* Room 6: map cell (9, 21), 3 x 1 screens. Enemies: Skeleton. */
 struct RoomBgLayerDefinition sCorridor06Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_0811F3DC },  /* BG1 */
-    { .layer = 27, .scrollMode = 2, .control = 0x1e48, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_0811F4EC },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_0811F57C },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_0811F3DC },  /* BG1 */
+    { .layer = 27, .scrollMode = 2, .control = ROOM_BG2CNT, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_0811F4EC },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_0811F57C },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor06Gfx[] = {
@@ -483,7 +485,7 @@ struct RoomTransitionPart sCorridor06Exits[] = {
 };
 
 struct RoomDefinition sCorridor06 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor06Layers,
     .graphicsLoads = sCorridor06Gfx,
@@ -497,9 +499,9 @@ struct RoomDefinition sCorridor06 = {
 
 /* Room 7: map cell (12, 15), 1 x 1 screen. Transition room. */
 struct RoomBgLayerDefinition sCorridor07Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D4DC },  /* BG1 */
-    { .layer = 22, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D56C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D5FC },  /* BG3 */
+    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D4DC },  /* BG1 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D56C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D5FC },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor07Gfx[] = {
@@ -518,7 +520,7 @@ struct RoomTransitionPart sCorridor07Exits[] = {
 };
 
 struct RoomDefinition sCorridor07 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor07Layers,
     .graphicsLoads = sCorridor07Gfx,
@@ -532,9 +534,9 @@ struct RoomDefinition sCorridor07 = {
 
 /* Room 8: map cell (13, 15), 1 x 1 screen. */
 struct RoomBgLayerDefinition sCorridor08Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0811F60C },  /* BG1 */
-    { .layer = 23, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0811F69C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256 },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0811F60C },  /* BG1 */
+    { .layer = 23, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0811F69C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256 },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor08Gfx[] = {
@@ -555,7 +557,7 @@ struct RoomTransitionPart sCorridor08Exits[] = {
 };
 
 struct RoomDefinition sCorridor08 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor08Layers,
     .graphicsLoads = sCorridor08Gfx,
@@ -572,9 +574,9 @@ struct RoomDefinition sCorridor08 = {
  * Archer. Items: Lance.
  */
 struct RoomBgLayerDefinition sCorridor09Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 512, .pixelHeight = 1536, .dimensions = &sRoomBgMap_0811FCAC },  /* BG1 */
-    { .layer = 23, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 512, .pixelHeight = 1536, .dimensions = &sRoomBgMap_081202BC },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 512, .pixelHeight = 1536, .dimensions = &sRoomBgMap_0812034C },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 1536, .dimensions = &sRoomBgMap_0811FCAC },  /* BG1 */
+    { .layer = 23, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 1536, .dimensions = &sRoomBgMap_081202BC },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 512, .pixelHeight = 1536, .dimensions = &sRoomBgMap_0812034C },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor09Gfx[] = {
@@ -596,7 +598,7 @@ struct RoomTransitionPart sCorridor09Exits[] = {
 };
 
 struct RoomDefinition sCorridor09 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor09Layers,
     .graphicsLoads = sCorridor09Gfx,
@@ -610,9 +612,9 @@ struct RoomDefinition sCorridor09 = {
 
 /* Room 10: map cell (14, 21), 2 x 1 screens. Enemies: Creaking Skull. */
 struct RoomBgLayerDefinition sCorridor10Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812045C },  /* BG1 */
-    { .layer = 27, .scrollMode = 2, .control = 0x1e48, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812056C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_081205FC },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812045C },  /* BG1 */
+    { .layer = 27, .scrollMode = 2, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812056C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_081205FC },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor10Gfx[] = {
@@ -633,7 +635,7 @@ struct RoomTransitionPart sCorridor10Exits[] = {
 };
 
 struct RoomDefinition sCorridor10 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor10Layers,
     .graphicsLoads = sCorridor10Gfx,
@@ -647,9 +649,9 @@ struct RoomDefinition sCorridor10 = {
 
 /* Room 11: map cell (15, 22), 1 x 1 screen. Items: Mind Up. */
 struct RoomBgLayerDefinition sCorridor11Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812068C },  /* BG1 */
-    { .layer = 27, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256 },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812071C },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812068C },  /* BG1 */
+    { .layer = 27, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256 },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812071C },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor11Gfx[] = {
@@ -668,7 +670,7 @@ struct RoomTransitionPart sCorridor11Exits[] = {
 };
 
 struct RoomDefinition sCorridor11 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor11Layers,
     .graphicsLoads = sCorridor11Gfx,
@@ -685,9 +687,9 @@ struct RoomDefinition sCorridor11 = {
  * Archer.
  */
 struct RoomBgLayerDefinition sCorridor12Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 1280, .dimensions = &sRoomBgMap_081209AC },  /* BG1 */
-    { .layer = 27, .scrollMode = 13, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 768, .dimensions = &sRoomBgMap_08120C3C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08120CCC },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 1280, .dimensions = &sRoomBgMap_081209AC },  /* BG1 */
+    { .layer = 27, .scrollMode = 13, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 768, .dimensions = &sRoomBgMap_08120C3C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08120CCC },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor12Gfx[] = {
@@ -715,7 +717,7 @@ struct RoomTransitionPart sCorridor12Exits[] = {
 };
 
 struct RoomDefinition sCorridor12 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor12Layers,
     .graphicsLoads = sCorridor12Gfx,
@@ -732,9 +734,9 @@ struct RoomDefinition sCorridor12 = {
  * Potion.
  */
 struct RoomBgLayerDefinition sCorridor13Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08120D5C },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08120DEC },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08120E7C },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08120D5C },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08120DEC },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08120E7C },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor13Gfx[] = {
@@ -755,7 +757,7 @@ struct RoomTransitionPart sCorridor13Exits[] = {
 };
 
 struct RoomDefinition sCorridor13 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor13Layers,
     .graphicsLoads = sCorridor13Gfx,
@@ -769,9 +771,9 @@ struct RoomDefinition sCorridor13 = {
 
 /* Room 14: map cell (17, 21), 1 x 1 screen. Save room. */
 struct RoomBgLayerDefinition sCorridor14Layers[] = {
-    { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D17C },  /* BG1 */
-    { .layer = 27, .scrollMode = 35, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D20C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D29C },  /* BG3 */
+    { .layer = 22, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D17C },  /* BG1 */
+    { .layer = 27, .scrollMode = 35, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D20C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D29C },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor14Gfx[] = {
@@ -789,7 +791,7 @@ struct RoomTransitionPart sCorridor14Exits[] = {
 };
 
 struct RoomDefinition sCorridor14 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor14Layers,
     .graphicsLoads = sCorridor14Gfx,
@@ -806,9 +808,9 @@ struct RoomDefinition sCorridor14 = {
  * Zombie Soldier, Axe Armor. Items: Potion, Leather Plate.
  */
 struct RoomBgLayerDefinition sCorridor15Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 768, .pixelHeight = 512, .dimensions = &sRoomBgMap_0812118C },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 768, .pixelHeight = 512, .dimensions = &sRoomBgMap_0812149C },  /* BG2 */
-    { .layer = 31, .scrollMode = 13, .control = 0x1f48, .pixelWidth = 342, .pixelHeight = 384, .dimensions = &sRoomBgMap_081216AC },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 768, .pixelHeight = 512, .dimensions = &sRoomBgMap_0812118C },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 768, .pixelHeight = 512, .dimensions = &sRoomBgMap_0812149C },  /* BG2 */
+    { .layer = 31, .scrollMode = 13, .control = ROOM_BG3CNT, .pixelWidth = 342, .pixelHeight = 384, .dimensions = &sRoomBgMap_081216AC },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor15Gfx[] = {
@@ -831,7 +833,7 @@ struct RoomTransitionPart sCorridor15Exits[] = {
 };
 
 struct RoomDefinition sCorridor15 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor15Layers,
     .graphicsLoads = sCorridor15Gfx,
@@ -848,9 +850,9 @@ struct RoomDefinition sCorridor15 = {
  * Items: Blue soul 1.
  */
 struct RoomBgLayerDefinition sCorridor16Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_08121BCC },  /* BG1 */
-    { .layer = 6, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812193C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_08121E5C },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_08121BCC },  /* BG1 */
+    { .layer = 6, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812193C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_08121E5C },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor16Gfx[] = {
@@ -871,7 +873,7 @@ struct RoomTransitionPart sCorridor16Exits[] = {
 };
 
 struct RoomDefinition sCorridor16 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor16Layers,
     .graphicsLoads = sCorridor16Gfx,
@@ -879,16 +881,16 @@ struct RoomDefinition sCorridor16 = {
     .entityRecords = sCorridor16Entities,
     .roomParts = sCorridor16Exits,
     .roomPartCount = 0x3,
-    .blendControl = 0x1a44,
+    .blendControl = ROOM_BLDCNT_BG2,
     .mapX = 17,
     .mapY = 22,
 };
 
 /* Room 17: map cell (20, 20), 1 x 2 screens. */
 struct RoomBgLayerDefinition sCorridor17Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_08121F6C },  /* BG1 */
-    { .layer = 27, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 512 },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0812207C },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_08121F6C },  /* BG1 */
+    { .layer = 27, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 512 },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0812207C },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor17Gfx[] = {
@@ -908,7 +910,7 @@ struct RoomTransitionPart sCorridor17Exits[] = {
 };
 
 struct RoomDefinition sCorridor17 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor17Layers,
     .graphicsLoads = sCorridor17Gfx,
@@ -925,9 +927,9 @@ struct RoomDefinition sCorridor17 = {
  * Peeping Eye.
  */
 struct RoomBgLayerDefinition sCorridor18Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 1792, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812240C },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 1792, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812279C },  /* BG2 */
-    { .layer = 31, .scrollMode = 2, .control = 0x1f48, .pixelWidth = 1792, .pixelHeight = 256, .dimensions = &sRoomBgMap_081229AC },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 1792, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812240C },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 1792, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812279C },  /* BG2 */
+    { .layer = 31, .scrollMode = 2, .control = ROOM_BG3CNT, .pixelWidth = 1792, .pixelHeight = 256, .dimensions = &sRoomBgMap_081229AC },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor18Gfx[] = {
@@ -947,7 +949,7 @@ struct RoomTransitionPart sCorridor18Exits[] = {
 };
 
 struct RoomDefinition sCorridor18 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor18Layers,
     .graphicsLoads = sCorridor18Gfx,
@@ -961,9 +963,9 @@ struct RoomDefinition sCorridor18 = {
 
 /* Room 19: map cell (21, 20), 1 x 1 screen. */
 struct RoomBgLayerDefinition sCorridor19Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08122A3C },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08122ACC },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256 },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08122A3C },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08122ACC },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256 },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor19Gfx[] = {
@@ -983,7 +985,7 @@ struct RoomTransitionPart sCorridor19Exits[] = {
 };
 
 struct RoomDefinition sCorridor19 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor19Layers,
     .graphicsLoads = sCorridor19Gfx,
@@ -1000,9 +1002,9 @@ struct RoomDefinition sCorridor19 = {
  * Peeping Eye.
  */
 struct RoomBgLayerDefinition sCorridor20Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 512, .pixelHeight = 768, .dimensions = &sRoomBgMap_08122DDC },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 512, .pixelHeight = 768, .dimensions = &sRoomBgMap_081230EC },  /* BG2 */
-    { .layer = 31, .scrollMode = 13, .control = 0x1f48, .pixelWidth = 342, .pixelHeight = 448, .dimensions = &sRoomBgMap_081232FC },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 768, .dimensions = &sRoomBgMap_08122DDC },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 768, .dimensions = &sRoomBgMap_081230EC },  /* BG2 */
+    { .layer = 31, .scrollMode = 13, .control = ROOM_BG3CNT, .pixelWidth = 342, .pixelHeight = 448, .dimensions = &sRoomBgMap_081232FC },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor20Gfx[] = {
@@ -1024,7 +1026,7 @@ struct RoomTransitionPart sCorridor20Exits[] = {
 };
 
 struct RoomDefinition sCorridor20 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor20Layers,
     .graphicsLoads = sCorridor20Gfx,
@@ -1038,9 +1040,9 @@ struct RoomDefinition sCorridor20 = {
 
 /* Room 21: map cell (29, 13), 1 x 1 screen. */
 struct RoomBgLayerDefinition sCorridor21Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812338C },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812341C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256 },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812338C },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812341C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256 },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor21Gfx[] = {
@@ -1061,7 +1063,7 @@ struct RoomTransitionPart sCorridor21Exits[] = {
 };
 
 struct RoomDefinition sCorridor21 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor21Layers,
     .graphicsLoads = sCorridor21Gfx,
@@ -1075,9 +1077,9 @@ struct RoomDefinition sCorridor21 = {
 
 /* Room 22: map cell (30, 16), 5 x 1 screens. Enemies: Zombie, Skeleton. */
 struct RoomBgLayerDefinition sCorridor22Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_081236AC },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812393C },  /* BG2 */
-    { .layer = 31, .scrollMode = 2, .control = 0x1f48, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_08123ACC },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_081236AC },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812393C },  /* BG2 */
+    { .layer = 31, .scrollMode = 2, .control = ROOM_BG3CNT, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_08123ACC },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor22Gfx[] = {
@@ -1097,7 +1099,7 @@ struct RoomTransitionPart sCorridor22Exits[] = {
 };
 
 struct RoomDefinition sCorridor22 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor22Layers,
     .graphicsLoads = sCorridor22Gfx,
@@ -1111,9 +1113,9 @@ struct RoomDefinition sCorridor22 = {
 
 /* Room 23: map cell (35, 15), 1 x 2 screens. Enemies: Skeleton Knight. */
 struct RoomBgLayerDefinition sCorridor23Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_08123BDC },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_08123CEC },  /* BG2 */
-    { .layer = 31, .scrollMode = 13, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 416, .dimensions = &sRoomBgMap_08123D7C },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_08123BDC },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_08123CEC },  /* BG2 */
+    { .layer = 31, .scrollMode = 13, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 416, .dimensions = &sRoomBgMap_08123D7C },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor23Gfx[] = {
@@ -1135,7 +1137,7 @@ struct RoomTransitionPart sCorridor23Exits[] = {
 };
 
 struct RoomDefinition sCorridor23 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor23Layers,
     .graphicsLoads = sCorridor23Gfx,
@@ -1152,9 +1154,9 @@ struct RoomDefinition sCorridor23 = {
  * Archer, Blue Crow, Rock Armor.
  */
 struct RoomBgLayerDefinition sCorridor24Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_08123F0C },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812409C },  /* BG2 */
-    { .layer = 31, .scrollMode = 2, .control = 0x1f48, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_081241AC },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_08123F0C },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812409C },  /* BG2 */
+    { .layer = 31, .scrollMode = 2, .control = ROOM_BG3CNT, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_081241AC },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor24Gfx[] = {
@@ -1174,7 +1176,7 @@ struct RoomTransitionPart sCorridor24Exits[] = {
 };
 
 struct RoomDefinition sCorridor24 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor24Layers,
     .graphicsLoads = sCorridor24Gfx,
@@ -1188,9 +1190,9 @@ struct RoomDefinition sCorridor24 = {
 
 /* Room 25: map cell (39, 16), 1 x 2 screens. Items: Yasutsuna. */
 struct RoomBgLayerDefinition sCorridor25Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_081242BC },  /* BG1 */
-    { .layer = 27, .scrollMode = 13, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 432, .dimensions = &sRoomBgMap_081243CC },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812445C },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_081242BC },  /* BG1 */
+    { .layer = 27, .scrollMode = 13, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 432, .dimensions = &sRoomBgMap_081243CC },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812445C },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor25Gfx[] = {
@@ -1220,7 +1222,7 @@ struct RoomTransitionPart sCorridor25Exits[] = {
 };
 
 struct RoomDefinition sCorridor25 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor25Layers,
     .graphicsLoads = sCorridor25Gfx,
@@ -1234,9 +1236,9 @@ struct RoomDefinition sCorridor25 = {
 
 /* Room 26: map cell (40, 17), 2 x 1 screens. */
 struct RoomBgLayerDefinition sCorridor26Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812456C },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812467C },  /* BG2 */
-    { .layer = 31, .scrollMode = 13, .control = 0x1f48, .pixelWidth = 416, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812478C },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812456C },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812467C },  /* BG2 */
+    { .layer = 31, .scrollMode = 13, .control = ROOM_BG3CNT, .pixelWidth = 416, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812478C },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor26Gfx[] = {
@@ -1257,7 +1259,7 @@ struct RoomTransitionPart sCorridor26Exits[] = {
 };
 
 struct RoomDefinition sCorridor26 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor26Layers,
     .graphicsLoads = sCorridor26Gfx,
@@ -1271,9 +1273,9 @@ struct RoomDefinition sCorridor26 = {
 
 /* Room 27: map cell (22, 20), 1 x 1 screen. Transition room. */
 struct RoomBgLayerDefinition sCorridor27Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D4DC },  /* BG1 */
-    { .layer = 22, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D56C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D5FC },  /* BG3 */
+    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D4DC },  /* BG1 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D56C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D5FC },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor27Gfx[] = {
@@ -1292,7 +1294,7 @@ struct RoomTransitionPart sCorridor27Exits[] = {
 };
 
 struct RoomDefinition sCorridor27 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor27Layers,
     .graphicsLoads = sCorridor27Gfx,
@@ -1306,9 +1308,9 @@ struct RoomDefinition sCorridor27 = {
 
 /* Room 28: map cell (22, 22), 1 x 1 screen. Transition room. */
 struct RoomBgLayerDefinition sCorridor28Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D4DC },  /* BG1 */
-    { .layer = 22, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D56C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D5FC },  /* BG3 */
+    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D4DC },  /* BG1 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D56C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D5FC },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor28Gfx[] = {
@@ -1327,7 +1329,7 @@ struct RoomTransitionPart sCorridor28Exits[] = {
 };
 
 struct RoomDefinition sCorridor28 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor28Layers,
     .graphicsLoads = sCorridor28Gfx,
@@ -1341,9 +1343,9 @@ struct RoomDefinition sCorridor28 = {
 
 /* Room 29: map cell (28, 13), 1 x 1 screen. Transition room. */
 struct RoomBgLayerDefinition sCorridor29Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D4DC },  /* BG1 */
-    { .layer = 22, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D56C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D5FC },  /* BG3 */
+    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D4DC },  /* BG1 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D56C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D5FC },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor29Gfx[] = {
@@ -1362,7 +1364,7 @@ struct RoomTransitionPart sCorridor29Exits[] = {
 };
 
 struct RoomDefinition sCorridor29 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor29Layers,
     .graphicsLoads = sCorridor29Gfx,
@@ -1376,9 +1378,9 @@ struct RoomDefinition sCorridor29 = {
 
 /* Room 30: map cell (36, 15), 1 x 1 screen. Transition room. */
 struct RoomBgLayerDefinition sCorridor30Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D4DC },  /* BG1 */
-    { .layer = 22, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D56C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D5FC },  /* BG3 */
+    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D4DC },  /* BG1 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D56C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D5FC },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor30Gfx[] = {
@@ -1397,7 +1399,7 @@ struct RoomTransitionPart sCorridor30Exits[] = {
 };
 
 struct RoomDefinition sCorridor30 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor30Layers,
     .graphicsLoads = sCorridor30Gfx,
@@ -1411,9 +1413,9 @@ struct RoomDefinition sCorridor30 = {
 
 /* Room 31: map cell (40, 16), 1 x 1 screen. Save room. */
 struct RoomBgLayerDefinition sCorridor31Layers[] = {
-    { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D17C },  /* BG1 */
-    { .layer = 27, .scrollMode = 35, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D20C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D29C },  /* BG3 */
+    { .layer = 22, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D17C },  /* BG1 */
+    { .layer = 27, .scrollMode = 35, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D20C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D29C },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor31Gfx[] = {
@@ -1431,7 +1433,7 @@ struct RoomTransitionPart sCorridor31Exits[] = {
 };
 
 struct RoomDefinition sCorridor31 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor31Layers,
     .graphicsLoads = sCorridor31Gfx,
@@ -1445,9 +1447,9 @@ struct RoomDefinition sCorridor31 = {
 
 /* Room 32: map cell (42, 17), 1 x 1 screen. Transition room. */
 struct RoomBgLayerDefinition sCorridor32Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D4DC },  /* BG1 */
-    { .layer = 22, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D56C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D5FC },  /* BG3 */
+    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D4DC },  /* BG1 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D56C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D5FC },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor32Gfx[] = {
@@ -1466,7 +1468,7 @@ struct RoomTransitionPart sCorridor32Exits[] = {
 };
 
 struct RoomDefinition sCorridor32 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor32Layers,
     .graphicsLoads = sCorridor32Gfx,
@@ -1480,9 +1482,9 @@ struct RoomDefinition sCorridor32 = {
 
 /* Room 33: map cell (18, 14), 1 x 1 screen. */
 struct RoomBgLayerDefinition sCorridor33Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812481C },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_081248AC },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256 },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812481C },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_081248AC },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256 },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor33Gfx[] = {
@@ -1503,7 +1505,7 @@ struct RoomTransitionPart sCorridor33Exits[] = {
 };
 
 struct RoomDefinition sCorridor33 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor33Layers,
     .graphicsLoads = sCorridor33Gfx,
@@ -1517,9 +1519,9 @@ struct RoomDefinition sCorridor33 = {
 
 /* Room 34: map cell (19, 14), 1 x 1 screen. Transition room. */
 struct RoomBgLayerDefinition sCorridor34Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D4DC },  /* BG1 */
-    { .layer = 22, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D56C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D5FC },  /* BG3 */
+    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D4DC },  /* BG1 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D56C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D5FC },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor34Gfx[] = {
@@ -1538,7 +1540,7 @@ struct RoomTransitionPart sCorridor34Exits[] = {
 };
 
 struct RoomDefinition sCorridor34 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor34Layers,
     .graphicsLoads = sCorridor34Gfx,
@@ -1555,9 +1557,9 @@ struct RoomDefinition sCorridor34 = {
  * Items: Castle Map 1.
  */
 struct RoomBgLayerDefinition sCorridor35Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_081249BC },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_08124ACC },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_081249BC },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_08124ACC },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor35Gfx[] = {
@@ -1581,7 +1583,7 @@ struct RoomTransitionPart sCorridor35Exits[] = {
 };
 
 struct RoomDefinition sCorridor35 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor35Layers,
     .graphicsLoads = sCorridor35Gfx,
@@ -1595,9 +1597,9 @@ struct RoomDefinition sCorridor35 = {
 
 /* Room 36: map cell (9, 22), 1 x 1 screen. Save room. */
 struct RoomBgLayerDefinition sCorridor36Layers[] = {
-    { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D17C },  /* BG1 */
-    { .layer = 27, .scrollMode = 35, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D20C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D29C },  /* BG3 */
+    { .layer = 22, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D17C },  /* BG1 */
+    { .layer = 27, .scrollMode = 35, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D20C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D29C },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor36Gfx[] = {
@@ -1615,7 +1617,7 @@ struct RoomTransitionPart sCorridor36Exits[] = {
 };
 
 struct RoomDefinition sCorridor36 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor36Layers,
     .graphicsLoads = sCorridor36Gfx,
@@ -1632,9 +1634,9 @@ struct RoomDefinition sCorridor36 = {
  * Archer.
  */
 struct RoomBgLayerDefinition sCorridor37Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_08124C5C },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_08124DEC },  /* BG2 */
-    { .layer = 31, .scrollMode = 11, .control = 0x1f48, .pixelWidth = 342, .pixelHeight = 256, .dimensions = &sRoomBgMap_08124EFC },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_08124C5C },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_08124DEC },  /* BG2 */
+    { .layer = 31, .scrollMode = 11, .control = ROOM_BG3CNT, .pixelWidth = 342, .pixelHeight = 256, .dimensions = &sRoomBgMap_08124EFC },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor37Gfx[] = {
@@ -1655,7 +1657,7 @@ struct RoomTransitionPart sCorridor37Exits[] = {
 };
 
 struct RoomDefinition sCorridor37 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor37Layers,
     .graphicsLoads = sCorridor37Gfx,
@@ -1672,9 +1674,9 @@ struct RoomDefinition sCorridor37 = {
  * Skeleton Knight. Items: Armor Of Fire, Potion.
  */
 struct RoomBgLayerDefinition sCorridor38Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 768, .pixelHeight = 512, .dimensions = &sRoomBgMap_0812520C },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 768, .pixelHeight = 512, .dimensions = &sRoomBgMap_0812551C },  /* BG2 */
-    { .layer = 31, .scrollMode = 13, .control = 0x1f48, .pixelWidth = 342, .pixelHeight = 384, .dimensions = &sRoomBgMap_0812572C },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 768, .pixelHeight = 512, .dimensions = &sRoomBgMap_0812520C },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 768, .pixelHeight = 512, .dimensions = &sRoomBgMap_0812551C },  /* BG2 */
+    { .layer = 31, .scrollMode = 13, .control = ROOM_BG3CNT, .pixelWidth = 342, .pixelHeight = 384, .dimensions = &sRoomBgMap_0812572C },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor38Gfx[] = {
@@ -1696,7 +1698,7 @@ struct RoomTransitionPart sCorridor38Exits[] = {
 };
 
 struct RoomDefinition sCorridor38 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor38Layers,
     .graphicsLoads = sCorridor38Gfx,
@@ -1713,9 +1715,9 @@ struct RoomDefinition sCorridor38 = {
  * Copper Plate.
  */
 struct RoomBgLayerDefinition sCorridor39Layers[] = {
-    { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_081257BC },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812584C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_081258DC },  /* BG3 */
+    { .layer = 22, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_081257BC },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812584C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_081258DC },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor39Gfx[] = {
@@ -1735,7 +1737,7 @@ struct RoomTransitionPart sCorridor39Exits[] = {
 };
 
 struct RoomDefinition sCorridor39 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor39Layers,
     .graphicsLoads = sCorridor39Gfx,
@@ -1752,9 +1754,9 @@ struct RoomDefinition sCorridor39 = {
  * Scarf.
  */
 struct RoomBgLayerDefinition sCorridor40Layers[] = {
-    { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812596C },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_081259FC },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08125A8C },  /* BG3 */
+    { .layer = 22, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812596C },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_081259FC },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08125A8C },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor40Gfx[] = {
@@ -1774,7 +1776,7 @@ struct RoomTransitionPart sCorridor40Exits[] = {
 };
 
 struct RoomDefinition sCorridor40 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor40Layers,
     .graphicsLoads = sCorridor40Gfx,
@@ -1788,9 +1790,9 @@ struct RoomDefinition sCorridor40 = {
 
 /* Room 41: map cell (33, 18), 1 x 1 screen. Items: gold. */
 struct RoomBgLayerDefinition sCorridor41Layers[] = {
-    { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08125B1C },  /* BG1 */
-    { .layer = 27, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08125BAC },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256 },  /* BG3 */
+    { .layer = 22, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08125B1C },  /* BG1 */
+    { .layer = 27, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08125BAC },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256 },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor41Gfx[] = {
@@ -1809,7 +1811,7 @@ struct RoomTransitionPart sCorridor41Exits[] = {
 };
 
 struct RoomDefinition sCorridor41 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor41Layers,
     .graphicsLoads = sCorridor41Gfx,
@@ -1823,9 +1825,9 @@ struct RoomDefinition sCorridor41 = {
 
 /* Room 42: map cell (34, 18), 3 x 1 screens. Enemies: Bat, Killer Fish. */
 struct RoomBgLayerDefinition sCorridor42Layers[] = {
-    { .layer = 27, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_08125ECC },  /* BG1 */
-    { .layer = 6, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_08125D3C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812605C },  /* BG3 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_08125ECC },  /* BG1 */
+    { .layer = 6, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_08125D3C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812605C },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor42Gfx[] = {
@@ -1845,7 +1847,7 @@ struct RoomTransitionPart sCorridor42Exits[] = {
 };
 
 struct RoomDefinition sCorridor42 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor42Layers,
     .graphicsLoads = sCorridor42Gfx,
@@ -1853,7 +1855,7 @@ struct RoomDefinition sCorridor42 = {
     .entityRecords = sCorridor42Entities,
     .roomParts = sCorridor42Exits,
     .roomPartCount = 0x2,
-    .blendControl = 0x1a44,
+    .blendControl = ROOM_BLDCNT_BG2,
     .mapX = 34,
     .mapY = 18,
 };
@@ -1863,9 +1865,9 @@ struct RoomDefinition sCorridor42 = {
  * Soldier.
  */
 struct RoomBgLayerDefinition sCorridor43Layers[] = {
-    { .layer = 27, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 512, .pixelHeight = 512, .dimensions = &sRoomBgMap_0812647C },  /* BG1 */
-    { .layer = 6, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 512, .pixelHeight = 512, .dimensions = &sRoomBgMap_0812626C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 512, .pixelHeight = 512, .dimensions = &sRoomBgMap_0812668C },  /* BG3 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 512, .dimensions = &sRoomBgMap_0812647C },  /* BG1 */
+    { .layer = 6, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 512, .dimensions = &sRoomBgMap_0812626C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 512, .pixelHeight = 512, .dimensions = &sRoomBgMap_0812668C },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor43Gfx[] = {
@@ -1886,7 +1888,7 @@ struct RoomTransitionPart sCorridor43Exits[] = {
 };
 
 struct RoomDefinition sCorridor43 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor43Layers,
     .graphicsLoads = sCorridor43Gfx,
@@ -1894,7 +1896,7 @@ struct RoomDefinition sCorridor43 = {
     .entityRecords = sCorridor43Entities,
     .roomParts = sCorridor43Exits,
     .roomPartCount = 0x3,
-    .blendControl = 0x1a44,
+    .blendControl = ROOM_BLDCNT_BG2,
     .mapX = 37,
     .mapY = 17,
 };
@@ -1904,9 +1906,9 @@ struct RoomDefinition sCorridor43 = {
  * Potion.
  */
 struct RoomBgLayerDefinition sCorridor44Layers[] = {
-    { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812671C },  /* BG1 */
-    { .layer = 27, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_081267AC },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256 },  /* BG3 */
+    { .layer = 22, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812671C },  /* BG1 */
+    { .layer = 27, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_081267AC },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256 },  /* BG3 */
 };
 
 struct RoomResourceLoad sCorridor44Gfx[] = {
@@ -1925,7 +1927,7 @@ struct RoomTransitionPart sCorridor44Exits[] = {
 };
 
 struct RoomDefinition sCorridor44 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sCorridor44Layers,
     .graphicsLoads = sCorridor44Gfx,
@@ -2005,7 +2007,7 @@ struct RoomEntityRecord sCorridor05Entities[] = {
     { .x = 208, .y = 248, .spawnIndex = 6, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_WEAPON, .spawnParam0 = 0x11, .spawnParam1 = WEAPON_INDEX(ITEM_ID_SHORT_SWORD) },
     { .x = 208, .y = 344, .spawnIndex = 7, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_CANDLE },
     { .x = 256, .y = 88, .spawnIndex = 8, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ITEM_CATEGORY_ARMOR, .spawnParam0 = 0x40, .spawnParam1 = ARMOR_INDEX(ITEM_ID_CAPE) },
-    { .x = 256, .y = 376, .spawnIndex = 9, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ROOM_ITEM_SOUL_BASE + SOUL_TYPE_ABILITY, .spawnParam0 = 0x1, .spawnParam1 = 1 },
+    { .x = 256, .y = 376, .spawnIndex = 9, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ROOM_ITEM_SOUL_BASE + SOUL_TYPE_ABILITY, .spawnParam0 = 0x1, .spawnParam1 = ABILITY_SOUL_GRAVE_KEEPER },
     { .x = 304, .y = 344, .spawnIndex = 10, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_CANDLE },
     { .x = 304, .y = 176, .spawnIndex = 11, .kind = ROOM_ENTITY_KIND_ENEMY },
     { .x = 320, .y = 176, .spawnIndex = 12, .kind = ROOM_ENTITY_KIND_ENEMY },
@@ -2148,7 +2150,7 @@ struct RoomEntityRecord sCorridor16Entities[] = {
     { .x = 960, .y = 184, .spawnIndex = 17, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_KILLER_FISH },
     { .x = 976, .y = 104, .spawnIndex = 18, .kind = ROOM_ENTITY_KIND_ENEMY },
     { .x = 1008, .y = 128, .spawnIndex = 19, .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_DECORATION, .spawnParam0 = 0x1 },
-    { .x = 1136, .y = 104, .spawnIndex = 20, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ROOM_ITEM_SOUL_BASE + SOUL_TYPE_BLUE, .spawnParam0 = 0x2, .spawnParam1 = 1 },
+    { .x = 1136, .y = 104, .spawnIndex = 20, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ROOM_ITEM_SOUL_BASE + SOUL_TYPE_BLUE, .spawnParam0 = 0x2, .spawnParam1 = BLUE_SOUL_FLYING_ARMOR },
     { .x = 1272, .y = 160, .spawnIndex = 21, .kind = ROOM_ENTITY_KIND_OBJECT },
     ROOM_ENTITY_LIST_END,
 };

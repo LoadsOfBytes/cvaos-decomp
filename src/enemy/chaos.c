@@ -35,6 +35,7 @@
 #include "constants/songs.h"
 #include "constants/hit_flags.h"
 #include "constants/entity_states.h"
+#include "constants/attack_attributes.h"
 
 /* Chaos core creation. */
 /* allocation of 10 words in the Chaos core's ext.chaos.data */
@@ -374,7 +375,7 @@ void Chaos_UpdateIntro(struct EwramData_EntityData *core)
 {
     struct ChaosData *data = (struct ChaosData *)core->ext.chaos.data.value;
 
-    SetPlayerInput(2, 0);
+    SetPlayerInput(INPUT_PRIORITY_LOW, KEY_NONE);
     switch (core->subState)
     {
     case CHAOS_INTRO_START:
@@ -460,7 +461,7 @@ void Chaos_UpdateDefeat(struct EwramData_EntityData *core)
 {
     struct ChaosData *data = (struct ChaosData *)core->ext.chaos.data.value;
 
-    SetPlayerInput(2, 0);
+    SetPlayerInput(INPUT_PRIORITY_LOW, KEY_NONE);
     switch (core->subState)
     {
     case CHAOS_DEFEAT_START:
@@ -1836,7 +1837,7 @@ struct EwramData_EntityData *Chaos_CreateBackground(struct EwramData_EntityData 
  */
 void ChaosSeedShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
-    Entity_DamagePlayerOnContact(entity, 0, 0, 0);
+    Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
 
 /* A42A0 | Contact callback of the sparks: mark the grab (ext.chaosShot.grabbed);
@@ -1851,7 +1852,7 @@ void ChaosSpark_OnContact(struct EwramData_EntityData *entity)
  */
 void ChaosSoulShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
-    Entity_DamagePlayerOnContact(entity, 0, 0, 0);
+    Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
 
 /* A42D4 | Load the Chaos graphics and its two palettes into the core and
@@ -2089,7 +2090,7 @@ void Chaos2_UpdateAttack(struct EwramData_EntityData *core)
  */
 void Chaos2_UpdateIntro(struct EwramData_EntityData *core)
 {
-    SetPlayerInput(2, 0);
+    SetPlayerInput(INPUT_PRIORITY_LOW, KEY_NONE);
     switch (core->subState)
     {
     case CHAOS2_INTRO_START:
@@ -2195,7 +2196,7 @@ void Chaos2_UpdateDefeat(struct EwramData_EntityData *entity)
     s32 i;
     u8 anim;
 
-    SetPlayerInput(2, 0);
+    SetPlayerInput(INPUT_PRIORITY_LOW, KEY_NONE);
     switch (entity->subState)
     {
     case CHAOS_DEFEAT2_PALETTE:
@@ -2624,7 +2625,7 @@ void Chaos2SummonedPart_Update(struct EwramData_EntityData *part)
             fx.attack = part->attack;
             fx.attributes = 0;
             fx.unused = 0;
-            fx.reaction = 0;
+            fx.reaction = HIT_REACTION_FLINCH;
             fx.sourceX = part->posX.whole;
             fx.sourceY = part->posY.whole;
             Player_ApplyContactDamage(&fx);
@@ -3876,7 +3877,7 @@ void Chaos_StartPaletteSequence(struct EwramData_EntityData *entity, u8 *sequenc
  */
 void Chaos2Part_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
-    Entity_DamagePlayerOnContact(entity, 0, 0, 0);
+    Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
 
 /**
@@ -3884,7 +3885,7 @@ void Chaos2Part_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  */
 void Chaos2Shot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
-    Entity_DamagePlayerOnContact(entity, 0, 0, 0);
+    Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
 
 /**
@@ -3924,7 +3925,7 @@ void Chaos2Spark_Update(struct EwramData_EntityData *entity)
  */
 void Chaos2SnakeHead_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
-    Entity_DamagePlayerOnContact(entity, 0, 0, 0);
+    Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
 
 /**
@@ -3932,7 +3933,7 @@ void Chaos2SnakeHead_DamagePlayerOnContact(struct EwramData_EntityData *entity)
  */
 void Chaos2SnakeSegment_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
-    Entity_DamagePlayerOnContact(entity, 0, 0, 0);
+    Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
 
 /**
@@ -3944,9 +3945,9 @@ void Chaos2SnakeShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     struct PlayerContactDamage contactDamage;
 
     contactDamage.attack = entity->attack;
-    contactDamage.attributes = 0x10;
+    contactDamage.attributes = ATTACK_ATTR_DARK;
     contactDamage.unused = 0;
-    contactDamage.reaction = 1;
+    contactDamage.reaction = HIT_REACTION_KNOCKBACK;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);

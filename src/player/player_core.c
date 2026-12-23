@@ -42,6 +42,7 @@
 #include "constants/player_states.h"
 #include "constants/entity_states.h"
 #include "constants/equipment.h"
+#include "constants/attack_attributes.h"
 #include "sprite_slot.h"
 #include "math_inline.h"
 
@@ -104,13 +105,13 @@ void Player_SetVelocityWithBraking(s32 velocityX, s32 velocityY)
 }
 
 /**
- * @brief When the player hit reaction hitReaction is 3, set its velocity
+ * @brief When hitReaction is HIT_REACTION_LAUNCH, set the player velocity
  * knockbackVelocityX / knockbackVelocityY to (vx, vy); other reactions are left
  * unchanged.
  */
 void Player_SetKnockbackVelocity(s32 vx, s32 vy)
 {
-    if (gEwramData->playerState.hitReaction == 3)
+    if (gEwramData->playerState.hitReaction == HIT_REACTION_LAUNCH)
     {
         gEwramData->playerState.knockbackVelocityX = vx;
         gEwramData->playerState.knockbackVelocityY = vy;
@@ -450,16 +451,16 @@ void Player_ApplyContactDamage(struct PlayerContactDamage *contactDamage)
     {
         Player_RestoreMP(damage * 2);
     }
-    if ((gEwramData->playerState.hitReaction == 0) && (damage > (gEwramData->playerStatus.maxHP >> 2)))
+    if ((gEwramData->playerState.hitReaction == HIT_REACTION_FLINCH) && (damage > (gEwramData->playerStatus.maxHP >> 2)))
     {
-        gEwramData->playerState.hitReaction = 1;
+        gEwramData->playerState.hitReaction = HIT_REACTION_KNOCKBACK;
     }
     Player_ShowDamage(damage, 0);
     PlaySong(0xB3);
     if ((gEwramData->playerStatus.currentCharacter == 0) && (gEwramData->playerStatus.petrifyCounter == 0))
     {
-        inflicted = (contactDamage->attributes & (7 << 6)) >> 6;
-        if (((gEwramData->playerState.resistances >> 6) & inflicted) != inflicted)
+        inflicted = (contactDamage->attributes & (ATTACK_ATTR_POISON | ATTACK_ATTR_CURSE | ATTACK_ATTR_PETRIFY)) >> ATTACK_ATTR_STATUS_SHIFT;
+        if (((gEwramData->playerState.resistances >> ATTACK_ATTR_STATUS_SHIFT) & inflicted) != inflicted)
         {
             gEwramData->playerStatus.statusEffects |= inflicted;
             for (i = 2; i >= 0; i--)
@@ -1941,7 +1942,7 @@ s32 Weapon_KeepsAttackOnLanding(void)
     attackerInfo = Weapon_GetInfoInline(gEwramData->playerStatus.equippedWeapon);
     if (attackerInfo != NULL)
     {
-        return attackerInfo->attackAttributes & 0x2000;
+        return attackerInfo->attackAttributes & ATTACK_ATTR_KEPT_ON_LANDING;
     }
     return 0;
 }

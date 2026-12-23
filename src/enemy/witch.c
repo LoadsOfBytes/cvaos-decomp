@@ -26,6 +26,7 @@
 #include "damage_numbers.h"
 #include "constants/songs.h"
 #include "constants/entity_states.h"
+#include "constants/attack_attributes.h"
 #include "entity_position.h"
 
 void StudentWitch_OnHit(struct EwramData_EntityData *entity, s32 attacker, u16 *hit);
@@ -1438,10 +1439,10 @@ void WitchSpell_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
     struct PlayerContactDamage contactDamage;
 
-    contactDamage.attributes = 2;
+    contactDamage.attributes = ATTACK_ATTR_FIRE;
     contactDamage.unused = 0;
     contactDamage.attack = entity->attack + (entity->attack >> 2);
-    contactDamage.reaction = 0;
+    contactDamage.reaction = HIT_REACTION_FLINCH;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);

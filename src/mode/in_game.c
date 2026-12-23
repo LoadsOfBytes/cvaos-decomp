@@ -15,6 +15,7 @@
 
 #include "constants/main.h"
 #include "constants/songs.h"
+#include "constants/languages.h"
 
 #include "data/interrupt_table.h"
 #include "data/debug_font.h"
@@ -67,11 +68,11 @@ void SoundTestMenu_DrawScreen(s32 index)
 
     switch (gEwramData->gameState.language)
     {
-    case 2:
+    case LANGUAGE_FRENCH:
         Gfx_CopyResource((u8 *)sLocalizedWindowGfxLanguage2, VRAM_BASE + 0xC000, 0);
         break;
 
-    case 3:
+    case LANGUAGE_GERMAN:
         Gfx_CopyResource((u8 *)sLocalizedWindowGfxLanguage3, VRAM_BASE + 0xC000, 0);
         break;
 
@@ -661,10 +662,10 @@ s32 GameModeSoundTestMenu(void)
 
         switch (gEwramData->gameState.language)
         {
-        case 2:
+        case LANGUAGE_FRENCH:
             Gfx_CopyResource((u8 *)sSaveMenuSpriteGfx9, VRAM_BASE + 0x4000, 0);
             break;
-        case 3:
+        case LANGUAGE_GERMAN:
             Gfx_CopyResource((u8 *)sSaveMenuSpriteGfx15, VRAM_BASE + 0x4000, 0);
             break;
         default:
@@ -703,7 +704,7 @@ s32 GameModeSoundTestMenu(void)
         break;
 
     case IN_GAME_SOUND_TEST_STAGE_SELECT:
-        if (gEwramData->inputData.newInput & 8)
+        if (gEwramData->inputData.newInput & KEY_START)
         {
             gEwramData->gameModeUpdateStage = IN_GAME_SOUND_TEST_STAGE_CLOSE;
             gEwramData->gameModeSubStage = 0;
@@ -719,7 +720,7 @@ s32 GameModeSoundTestMenu(void)
         }
         cursor->posY.split.pixel = ((gEwramData->entityData[2]).ext.soundTestMenu.row * 0x10) + 0x34;
 
-        if (gEwramData->inputData.newInput & 1)
+        if (gEwramData->inputData.newInput & KEY_A)
         {
             switch ((gEwramData->entityData[2]).ext.soundTestMenu.row)
             {
@@ -756,7 +757,7 @@ s32 GameModeSoundTestMenu(void)
             SoundTest_DrawText(textEntity, sSoundTestTracks[SOUND_TEST_TRACK(gEwramData->entityData[2], (gEwramData->entityData[2]).ext.soundTestMenu.row)].titleTextId);
         }
 
-        if (gEwramData->inputData.newInput & 2)
+        if (gEwramData->inputData.newInput & KEY_B)
         {
             for (i = 0; i < 3; i++)
             {
@@ -859,7 +860,7 @@ s32 GameModeInGameUpdate(void)
             {
                 BgPalette_StopColorFade();
                 ObjPalette_StopColorFade();
-                SetPlayerInput(1, 0);
+                SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
                 gameState->subModeStep += 1;
             }
             break;
@@ -872,7 +873,7 @@ s32 GameModeInGameUpdate(void)
         case IN_GAME_START_FADE_IN:
             BgPalette_StartColorFade(0, 0, 0, 0, 0x10000, 8);
             ObjPalette_StartColorFade(0, 0, 0, 0, 0x10000, 8);
-            SetPlayerInput(1, 0);
+            SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
             Entity_UpdateAll();
             gameState->subModeStep += 1;
             break;
@@ -971,7 +972,7 @@ s32 GameModeInGameUpdate(void)
     case SUB_MODE_ROOM_TRANSITION:
         if (gEwramData->gameState.linkPlay)
         {
-            SetPlayerInput(1, 0);
+            SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
             Link_ExchangePlayerState();
             Link_UpdatePlayerSync();
         }
@@ -1002,16 +1003,16 @@ s32 GameModeInGameUpdate(void)
         break;
 
     case SUB_MODE_MAP_SCREEN:
-        SetPlayerInput(1, 0);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
         if (MapScreen_Update(gameState) != 0)
         {
-            SetPlayerInput(1, 0);
+            SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
             gameState->subMode = SUB_MODE_PLAY;
         }
         break;
 
     case SUB_MODE_PAUSE_MENU:
-        SetPlayerInput(1, 0);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
         if (PauseMenu_Update(gameState) != 0)
         {
             gameState->subMode = SUB_MODE_PLAY;
@@ -1248,10 +1249,10 @@ void InGame_InitScene(void)
     default:
         ObjGfx_LoadResource((u8 *)sCommonObjectGfx, 0x10000);
         break;
-    case 2:
+    case LANGUAGE_FRENCH:
         ObjGfx_LoadResource((u8 *)sCommonObjectGfxLanguage2, 0x10000);
         break;
-    case 3:
+    case LANGUAGE_GERMAN:
         ObjGfx_LoadResource((u8 *)sCommonObjectGfxLanguage3, 0x10000);
         break;
     }
@@ -1311,10 +1312,10 @@ void InGame_LoadCommonObjectGraphics(void)
     default:
         ObjGfx_LoadResource((u8 *)sCommonObjectGfx, 0x10000);
         break;
-    case 2:
+    case LANGUAGE_FRENCH:
         ObjGfx_LoadResource((u8 *)sCommonObjectGfxLanguage2, 0x10000);
         break;
-    case 3:
+    case LANGUAGE_GERMAN:
         ObjGfx_LoadResource((u8 *)sCommonObjectGfxLanguage3, 0x10000);
         break;
     }

@@ -430,14 +430,14 @@ void UpdateInput(void)
     inputData->heldInput = keyInput;
 
     // Put normal input into player input if no override
-    if (inputData->playerInputPriority == 0)
+    if (inputData->playerInputPriority == INPUT_PRIORITY_NONE)
     {
         inputData->playerHeldInput = keyInput;
         inputData->playerNewInput = inputData->newInput;
     }
     else
     {
-        inputData->playerInputPriority = 0;
+        inputData->playerInputPriority = INPUT_PRIORITY_NONE;
     }
     inputData->repeatedInput = 0;
 

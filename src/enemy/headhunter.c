@@ -28,6 +28,8 @@
 #include "constants/songs.h"
 #include "constants/hit_flags.h"
 #include "constants/game_flags.h"
+#include "constants/attack_attributes.h"
+#include "constants/game_state_flags.h"
 
 /* Headhunter (entity type 0x6A): update. */
 void Headhunter_UpdateMovement(struct EwramData_EntityData *);
@@ -305,7 +307,7 @@ void EnemyHeadhunterCreate(struct EwramData_EntityData *entity)
                 Anim_Update(entity);
                 Player_SetSelectedTarget(entity);
                 ew = gEwramData;
-                ew->gameState.stateFlags |= 2;
+                ew->gameState.stateFlags |= STATE_BOSS_FIGHT;
                 Music_SetCurrent(MUS_CONFRONTATION);
                 return;
             }
@@ -1067,11 +1069,11 @@ s32 Headhunter_UpdateIntro(struct EwramData_EntityData *entity)
             {
                 entity->ext.headhunter.introStep++;
                 entity->timer = 0;
-                input = 0;
+                input = KEY_NONE;
             }
             else
-                input = x <= 0xFFFFFF ? 0x10 : 0x20;
-            SetPlayerInput(2, input);
+                input = x <= 0xFFFFFF ? KEY_RIGHT : KEY_LEFT;
+            SetPlayerInput(INPUT_PRIORITY_LOW, input);
         }
         break;
     case HEADHUNTER_INTRO_WAIT:
@@ -1081,7 +1083,7 @@ s32 Headhunter_UpdateIntro(struct EwramData_EntityData *entity)
             entity->timer = 0;
             PlaySong(0x1CE);
         }
-        SetPlayerInput(2, 0);
+        SetPlayerInput(INPUT_PRIORITY_LOW, KEY_NONE);
         break;
     case HEADHUNTER_INTRO_DONE:
         gEwramData->gameState.stateFlags &= ~STATE_EVENT_RUNNING;
@@ -1489,9 +1491,9 @@ void Headhunter_UpdateDeath(struct EwramData_EntityData *entity)
         Headhunter_SpawnDefeatEffect(entity->posX.whole, entity->posY.whole);
     case HEADHUNTER_DEATH_FADE_OUT:
         if (Entity_GetVisibilityPattern(entity->timer))
-            gIwramData.dispCnt &= ~0x400;
+            gIwramData.dispCnt &= ~DCNT_BG2;
         else
-            gIwramData.dispCnt |= 0x400;
+            gIwramData.dispCnt |= DCNT_BG2;
         if ((entity->timer & 7) == 0)
             PlaySong(SE_PROJECTILE_IMPACT);
         if ((s8)entity->timer-- > 0)
@@ -1499,7 +1501,7 @@ void Headhunter_UpdateDeath(struct EwramData_EntityData *entity)
         gEwramData->gameState.gameFlagsTail[GAME_FLAG_WORD(FLAG_HEADHUNTER_ROOM_CLEARED) - 2] |= GAME_FLAG_BIT(FLAG_HEADHUNTER_ROOM_CLEARED);
         Player_SetSelectedTarget(0);
         entity->deleteRequested = 1;
-        gIwramData.dispCnt &= ~0x400;
+        gIwramData.dispCnt &= ~DCNT_BG2;
         entity->subState++;
         SoulPickup_SpawnFromEnemyDefinition((s16)entity->posX.split.pixel, (s16)entity->posY.split.pixel, ENEMY_ID_HEADHUNTER, 4);
         BossRecoveryPickup_SpawnWide((s16)entity->posX.split.pixel, 0x20, 4, 0x60, 1);
@@ -3099,7 +3101,7 @@ void HeadhunterWave_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     contactDamage.attack = entity->attack;
     contactDamage.attributes = 0;
     contactDamage.unused = 0;
-    contactDamage.reaction = 1;
+    contactDamage.reaction = HIT_REACTION_KNOCKBACK;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);
@@ -3133,9 +3135,9 @@ void HeadhunterLightningImpact_DamagePlayerOnContact(struct EwramData_EntityData
     struct PlayerContactDamage contactDamage;
 
     contactDamage.attack = entity->attack;
-    contactDamage.attributes = 8;
+    contactDamage.attributes = ATTACK_ATTR_THUNDER;
     contactDamage.unused = 0;
-    contactDamage.reaction = 0;
+    contactDamage.reaction = HIT_REACTION_FLINCH;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);
@@ -3197,9 +3199,9 @@ void HeadhunterBurstShot_DamagePlayerOnContact(struct EwramData_EntityData *enti
     struct PlayerContactDamage contactDamage;
 
     contactDamage.attack = entity->attack;
-    contactDamage.attributes = 0x40;
+    contactDamage.attributes = ATTACK_ATTR_POISON;
     contactDamage.unused = 0;
-    contactDamage.reaction = 0;
+    contactDamage.reaction = HIT_REACTION_FLINCH;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);
@@ -3216,7 +3218,7 @@ void HeadhunterAttackTip_DamagePlayerOnContact(struct EwramData_EntityData *enti
     contactDamage.attack = entity->attack;
     contactDamage.attributes = 0;
     contactDamage.unused = 0;
-    contactDamage.reaction = 1;
+    contactDamage.reaction = HIT_REACTION_KNOCKBACK;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);
@@ -3256,7 +3258,7 @@ void HeadhunterAttackSegment_DamagePlayerOnContact(struct EwramData_EntityData *
     contactDamage.attack = entity->attack;
     contactDamage.attributes = 0;
     contactDamage.unused = 0;
-    contactDamage.reaction = 1;
+    contactDamage.reaction = HIT_REACTION_KNOCKBACK;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);
@@ -3296,9 +3298,9 @@ void Headhunter_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     effect.attributes = 0;
     effect.unused = 0;
     if (entity->ext.headhunter.formPhase != 3)
-        effect.reaction = 0;
+        effect.reaction = HIT_REACTION_FLINCH;
     else
-        effect.reaction = 1;
+        effect.reaction = HIT_REACTION_KNOCKBACK;
     effect.sourceX = entity->posX.whole;
     effect.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&effect);

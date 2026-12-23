@@ -5,50 +5,51 @@
 #include "types.h"
 #include "data/player_data.h"
 #include "constants/soul_types.h"
+#include "constants/soul_ids.h"
 
 const struct SoulKey sKeySouls[] = {
     {
         .soulType = SOUL_TYPE_BLUE,
-        .oneBasedSoulId = 3,
+        .oneBasedSoulId = BLUE_SOUL_BLACK_PANTHER,
     },
     {
         .soulType = SOUL_TYPE_BLUE,
-        .oneBasedSoulId = 1,
+        .oneBasedSoulId = BLUE_SOUL_FLYING_ARMOR,
     },
     {
         .soulType = SOUL_TYPE_BLUE,
-        .oneBasedSoulId = 2,
+        .oneBasedSoulId = BLUE_SOUL_GIANT_BAT,
     },
     {
         .soulType = SOUL_TYPE_YELLOW,
-        .oneBasedSoulId = 1,
+        .oneBasedSoulId = YELLOW_SOUL_UNDINE,
     },
     {
         .soulType = SOUL_TYPE_YELLOW,
-        .oneBasedSoulId = 2,
+        .oneBasedSoulId = YELLOW_SOUL_SKULA,
     },
     {
         .soulType = SOUL_TYPE_ABILITY,
-        .oneBasedSoulId = 1,
+        .oneBasedSoulId = ABILITY_SOUL_GRAVE_KEEPER,
     },
     {
         .soulType = SOUL_TYPE_ABILITY,
-        .oneBasedSoulId = 2,
+        .oneBasedSoulId = ABILITY_SOUL_SKELETON_BLAZE,
     },
     {
         .soulType = SOUL_TYPE_ABILITY,
-        .oneBasedSoulId = 3,
+        .oneBasedSoulId = ABILITY_SOUL_MALPHAS,
     },
     {
         .soulType = SOUL_TYPE_ABILITY,
-        .oneBasedSoulId = 4,
+        .oneBasedSoulId = ABILITY_SOUL_KICKER_SKELETON,
     },
     {
         .soulType = SOUL_TYPE_ABILITY,
-        .oneBasedSoulId = 5,
+        .oneBasedSoulId = ABILITY_SOUL_HIPPOGRYPH,
     },
     {
         .soulType = SOUL_TYPE_ABILITY,
-        .oneBasedSoulId = 6,
+        .oneBasedSoulId = ABILITY_SOUL_GALAMOTH,
     },
 };

@@ -16,6 +16,8 @@
 #include "constants/item_ids.h"
 #include "constants/room_entities.h"
 #include "constants/soul_types.h"
+#include "constants/room_display.h"
+#include "constants/soul_ids.h"
 
 extern struct RoomBgDimensions sRoomBgMap_0813EE6C;
 extern struct RoomBgDimensions sRoomBgMap_0813EF7C;
@@ -180,9 +182,9 @@ extern u32 sWarpRoomPalette[];
 
 /* Room 0: map cell (33, 7), 2 x 1 screens. Enemies: Harpy, Siren. */
 struct RoomBgLayerDefinition sClockTower00Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813EE6C },  /* BG1 */
-    { .layer = 27, .scrollMode = 11, .control = 0x1e48, .pixelWidth = 384, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813EF7C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 512, .pixelHeight = 256 },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813EE6C },  /* BG1 */
+    { .layer = 27, .scrollMode = 11, .control = ROOM_BG2CNT, .pixelWidth = 384, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813EF7C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 512, .pixelHeight = 256 },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower00Gfx[] = {
@@ -203,7 +205,7 @@ struct RoomTransitionPart sClockTower00Exits[] = {
 };
 
 struct RoomDefinition sClockTower00 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower00Layers,
     .graphicsLoads = sClockTower00Gfx,
@@ -217,9 +219,9 @@ struct RoomDefinition sClockTower00 = {
 
 /* Room 1: map cell (33, 12), 1 x 1 screen. Enemies: Lightning Doll. */
 struct RoomBgLayerDefinition sClockTower01Layers[] = {
-    { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813F00C },  /* BG1 */
-    { .layer = 27, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813F09C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814091C },  /* BG3 */
+    { .layer = 22, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813F00C },  /* BG1 */
+    { .layer = 27, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813F09C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814091C },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower01Gfx[] = {
@@ -240,7 +242,7 @@ struct RoomTransitionPart sClockTower01Exits[] = {
 };
 
 struct RoomDefinition sClockTower01 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower01Layers,
     .graphicsLoads = sClockTower01Gfx,
@@ -254,9 +256,9 @@ struct RoomDefinition sClockTower01 = {
 
 /* Room 2: map cell (33, 13), 1 x 2 screens. Enemies: Medusa Head. */
 struct RoomBgLayerDefinition sClockTower02Layers[] = {
-    { .layer = 27, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813F1AC },  /* BG1 */
-    { .layer = 27, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 512 },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813F1AC },  /* BG1 */
+    { .layer = 27, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 512 },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower02Gfx[] = {
@@ -276,7 +278,7 @@ struct RoomTransitionPart sClockTower02Exits[] = {
 };
 
 struct RoomDefinition sClockTower02 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower02Layers,
     .graphicsLoads = sClockTower02Gfx,
@@ -290,9 +292,9 @@ struct RoomDefinition sClockTower02 = {
 
 /* Room 3: map cell (33, 15), 1 x 1 screen. Items: Pitch Black Suit. */
 struct RoomBgLayerDefinition sClockTower03Layers[] = {
-    { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813F23C },  /* BG1 */
-    { .layer = 27, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813F2CC },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814091C },  /* BG3 */
+    { .layer = 22, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813F23C },  /* BG1 */
+    { .layer = 27, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813F2CC },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814091C },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower03Gfx[] = {
@@ -313,7 +315,7 @@ struct RoomTransitionPart sClockTower03Exits[] = {
 };
 
 struct RoomDefinition sClockTower03 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower03Layers,
     .graphicsLoads = sClockTower03Gfx,
@@ -327,9 +329,9 @@ struct RoomDefinition sClockTower03 = {
 
 /* Room 4: map cell (34, 10), 1 x 2 screens. Enemies: Harpy, Lightning Doll. */
 struct RoomBgLayerDefinition sClockTower04Layers[] = {
-    { .layer = 27, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813F3DC },  /* BG1 */
-    { .layer = 22, .scrollMode = 22, .control = 0x5ec0, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814113C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813F3DC },  /* BG1 */
+    { .layer = 22, .scrollMode = 22, .control = ROOM_BG2CNT_AFFINE, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814113C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower04Gfx[] = {
@@ -351,7 +353,7 @@ struct RoomTransitionPart sClockTower04Exits[] = {
 };
 
 struct RoomDefinition sClockTower04 = {
-    .displayControl = 0x1f01,
+    .displayControl = ROOM_DISPCNT_AFFINE,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower04Layers,
     .graphicsLoads = sClockTower04Gfx,
@@ -365,9 +367,9 @@ struct RoomDefinition sClockTower04 = {
 
 /* Room 5: map cell (34, 12), 1 x 2 screens. Enemies: Harpy, Bomber Armor. */
 struct RoomBgLayerDefinition sClockTower05Layers[] = {
-    { .layer = 27, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813F4EC },  /* BG1 */
-    { .layer = 22, .scrollMode = 22, .control = 0x5ec0, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814113C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813F4EC },  /* BG1 */
+    { .layer = 22, .scrollMode = 22, .control = ROOM_BG2CNT_AFFINE, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814113C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower05Gfx[] = {
@@ -390,7 +392,7 @@ struct RoomTransitionPart sClockTower05Exits[] = {
 };
 
 struct RoomDefinition sClockTower05 = {
-    .displayControl = 0x1f01,
+    .displayControl = ROOM_DISPCNT_AFFINE,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower05Layers,
     .graphicsLoads = sClockTower05Gfx,
@@ -407,9 +409,9 @@ struct RoomDefinition sClockTower05 = {
  * Doll, Valkyrie.
  */
 struct RoomBgLayerDefinition sClockTower06Layers[] = {
-    { .layer = 27, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813F5FC },  /* BG1 */
-    { .layer = 27, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 512 },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813F5FC },  /* BG1 */
+    { .layer = 27, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 512 },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower06Gfx[] = {
@@ -429,7 +431,7 @@ struct RoomTransitionPart sClockTower06Exits[] = {
 };
 
 struct RoomDefinition sClockTower06 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower06Layers,
     .graphicsLoads = sClockTower06Gfx,
@@ -443,9 +445,9 @@ struct RoomDefinition sClockTower06 = {
 
 /* Room 7: map cell (35, 5), 2 x 1 screens. Enemies: Death. */
 struct RoomBgLayerDefinition sClockTower07Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813F70C },  /* BG1 */
-    { .layer = 27, .scrollMode = 11, .control = 0x1e48, .pixelWidth = 352, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813F81C },  /* BG2 */
-    { .layer = 31, .scrollMode = 11, .control = 0x1f48, .pixelWidth = 288, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813F92C },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813F70C },  /* BG1 */
+    { .layer = 27, .scrollMode = 11, .control = ROOM_BG2CNT, .pixelWidth = 352, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813F81C },  /* BG2 */
+    { .layer = 31, .scrollMode = 11, .control = ROOM_BG3CNT, .pixelWidth = 288, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813F92C },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower07Gfx[] = {
@@ -466,7 +468,7 @@ struct RoomTransitionPart sClockTower07Exits[] = {
 };
 
 struct RoomDefinition sClockTower07 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower07Layers,
     .graphicsLoads = sClockTower07Gfx,
@@ -480,9 +482,9 @@ struct RoomDefinition sClockTower07 = {
 
 /* Room 8: map cell (35, 12), 3 x 1 screens. Enemies: Devil, Needles. */
 struct RoomBgLayerDefinition sClockTower08Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813FABC },  /* BG1 */
-    { .layer = 22, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813FC4C },  /* BG2 */
-    { .layer = 31, .scrollMode = 11, .control = 0x1f48, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813FD5C },  /* BG3 */
+    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813FABC },  /* BG1 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813FC4C },  /* BG2 */
+    { .layer = 31, .scrollMode = 11, .control = ROOM_BG3CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813FD5C },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower08Gfx[] = {
@@ -506,7 +508,7 @@ struct RoomTransitionPart sClockTower08Exits[] = {
 };
 
 struct RoomDefinition sClockTower08 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower08Layers,
     .graphicsLoads = sClockTower08Gfx,
@@ -514,7 +516,7 @@ struct RoomDefinition sClockTower08 = {
     .entityRecords = sClockTower08Entities,
     .roomParts = sClockTower08Exits,
     .roomPartCount = 0x3,
-    .blendControl = 0x1c42,
+    .blendControl = ROOM_BLDCNT_BG1,
     .mapX = 35,
     .mapY = 12,
 };
@@ -524,9 +526,9 @@ struct RoomDefinition sClockTower08 = {
  * Burtgang.
  */
 struct RoomBgLayerDefinition sClockTower09Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813FEEC },  /* BG1 */
-    { .layer = 27, .scrollMode = 11, .control = 0x1e48, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813FFFC },  /* BG2 */
-    { .layer = 31, .scrollMode = 11, .control = 0x1f48, .pixelWidth = 384, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814010C },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813FEEC },  /* BG1 */
+    { .layer = 27, .scrollMode = 11, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813FFFC },  /* BG2 */
+    { .layer = 31, .scrollMode = 11, .control = ROOM_BG3CNT, .pixelWidth = 384, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814010C },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower09Gfx[] = {
@@ -548,7 +550,7 @@ struct RoomTransitionPart sClockTower09Exits[] = {
 };
 
 struct RoomDefinition sClockTower09 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower09Layers,
     .graphicsLoads = sClockTower09Gfx,
@@ -565,9 +567,9 @@ struct RoomDefinition sClockTower09 = {
  * Doll, Bomber Armor.
  */
 struct RoomBgLayerDefinition sClockTower10Layers[] = {
-    { .layer = 27, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0814021C },  /* BG1 */
-    { .layer = 22, .scrollMode = 22, .control = 0x5ec0, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814113C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0814021C },  /* BG1 */
+    { .layer = 22, .scrollMode = 22, .control = ROOM_BG2CNT_AFFINE, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814113C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower10Gfx[] = {
@@ -589,7 +591,7 @@ struct RoomTransitionPart sClockTower10Exits[] = {
 };
 
 struct RoomDefinition sClockTower10 = {
-    .displayControl = 0x1f01,
+    .displayControl = ROOM_DISPCNT_AFFINE,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower10Layers,
     .graphicsLoads = sClockTower10Gfx,
@@ -603,9 +605,9 @@ struct RoomDefinition sClockTower10 = {
 
 /* Room 11: map cell (38, 7), 2 x 1 screens. */
 struct RoomBgLayerDefinition sClockTower11Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814032C },  /* BG1 */
-    { .layer = 27, .scrollMode = 11, .control = 0x1e48, .pixelWidth = 384, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814043C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 512, .pixelHeight = 256 },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814032C },  /* BG1 */
+    { .layer = 27, .scrollMode = 11, .control = ROOM_BG2CNT, .pixelWidth = 384, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814043C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 512, .pixelHeight = 256 },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower11Gfx[] = {
@@ -626,7 +628,7 @@ struct RoomTransitionPart sClockTower11Exits[] = {
 };
 
 struct RoomDefinition sClockTower11 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower11Layers,
     .graphicsLoads = sClockTower11Gfx,
@@ -643,9 +645,9 @@ struct RoomDefinition sClockTower11 = {
  * Doll.
  */
 struct RoomBgLayerDefinition sClockTower12Layers[] = {
-    { .layer = 27, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0814054C },  /* BG1 */
-    { .layer = 22, .scrollMode = 22, .control = 0x5ec0, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814113C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0814054C },  /* BG1 */
+    { .layer = 22, .scrollMode = 22, .control = ROOM_BG2CNT_AFFINE, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814113C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower12Gfx[] = {
@@ -667,7 +669,7 @@ struct RoomTransitionPart sClockTower12Exits[] = {
 };
 
 struct RoomDefinition sClockTower12 = {
-    .displayControl = 0x1f01,
+    .displayControl = ROOM_DISPCNT_AFFINE,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower12Layers,
     .graphicsLoads = sClockTower12Gfx,
@@ -681,9 +683,9 @@ struct RoomDefinition sClockTower12 = {
 
 /* Room 13: map cell (38, 12), 1 x 2 screens. Enemies: Medusa Head, Harpy. */
 struct RoomBgLayerDefinition sClockTower13Layers[] = {
-    { .layer = 27, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0814065C },  /* BG1 */
-    { .layer = 22, .scrollMode = 22, .control = 0x5ec0, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814113C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0814065C },  /* BG1 */
+    { .layer = 22, .scrollMode = 22, .control = ROOM_BG2CNT_AFFINE, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814113C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower13Gfx[] = {
@@ -705,7 +707,7 @@ struct RoomTransitionPart sClockTower13Exits[] = {
 };
 
 struct RoomDefinition sClockTower13 = {
-    .displayControl = 0x1f01,
+    .displayControl = ROOM_DISPCNT_AFFINE,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower13Layers,
     .graphicsLoads = sClockTower13Gfx,
@@ -722,9 +724,9 @@ struct RoomDefinition sClockTower13 = {
  * Doll, Valkyrie.
  */
 struct RoomBgLayerDefinition sClockTower14Layers[] = {
-    { .layer = 27, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0814076C },  /* BG1 */
-    { .layer = 22, .scrollMode = 22, .control = 0x5ec0, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814113C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0814076C },  /* BG1 */
+    { .layer = 22, .scrollMode = 22, .control = ROOM_BG2CNT_AFFINE, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814113C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower14Gfx[] = {
@@ -745,7 +747,7 @@ struct RoomTransitionPart sClockTower14Exits[] = {
 };
 
 struct RoomDefinition sClockTower14 = {
-    .displayControl = 0x1f01,
+    .displayControl = ROOM_DISPCNT_AFFINE,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower14Layers,
     .graphicsLoads = sClockTower14Gfx,
@@ -759,9 +761,9 @@ struct RoomDefinition sClockTower14 = {
 
 /* Room 15: map cell (39, 11), 1 x 1 screen. Save room. */
 struct RoomBgLayerDefinition sClockTower15Layers[] = {
-    { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D17C },  /* BG1 */
-    { .layer = 27, .scrollMode = 35, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D20C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D29C },  /* BG3 */
+    { .layer = 22, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D17C },  /* BG1 */
+    { .layer = 27, .scrollMode = 35, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D20C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D29C },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower15Gfx[] = {
@@ -779,7 +781,7 @@ struct RoomTransitionPart sClockTower15Exits[] = {
 };
 
 struct RoomDefinition sClockTower15 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower15Layers,
     .graphicsLoads = sClockTower15Gfx,
@@ -793,9 +795,9 @@ struct RoomDefinition sClockTower15 = {
 
 /* Room 16: map cell (39, 15), 1 x 1 screen. Warp room. */
 struct RoomBgLayerDefinition sClockTower16Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D32C },  /* BG1 */
-    { .layer = 27, .scrollMode = 36, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D3BC },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D44C },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D32C },  /* BG1 */
+    { .layer = 27, .scrollMode = 36, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D3BC },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D44C },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower16Gfx[] = {
@@ -814,7 +816,7 @@ struct RoomTransitionPart sClockTower16Exits[] = {
 };
 
 struct RoomDefinition sClockTower16 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower16Layers,
     .graphicsLoads = sClockTower16Gfx,
@@ -822,16 +824,16 @@ struct RoomDefinition sClockTower16 = {
     .entityRecords = sCorridor01Entities,
     .roomParts = sClockTower16Exits,
     .roomPartCount = 0x1,
-    .blendControl = 0x1a44,
+    .blendControl = ROOM_BLDCNT_BG2,
     .mapX = 39,
     .mapY = 15,
 };
 
 /* Room 17: map cell (34, 5), 1 x 1 screen. Items: Yellow soul 2. */
 struct RoomBgLayerDefinition sClockTower17Layers[] = {
-    { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_081407FC },  /* BG1 */
-    { .layer = 27, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814088C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814091C },  /* BG3 */
+    { .layer = 22, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_081407FC },  /* BG1 */
+    { .layer = 27, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814088C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814091C },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower17Gfx[] = {
@@ -852,7 +854,7 @@ struct RoomTransitionPart sClockTower17Exits[] = {
 };
 
 struct RoomDefinition sClockTower17 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower17Layers,
     .graphicsLoads = sClockTower17Gfx,
@@ -866,9 +868,9 @@ struct RoomDefinition sClockTower17 = {
 
 /* Room 18: map cell (35, 6), 2 x 1 screens. Enemies: Great Armor. */
 struct RoomBgLayerDefinition sClockTower18Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_08140A2C },  /* BG1 */
-    { .layer = 27, .scrollMode = 11, .control = 0x1e48, .pixelWidth = 352, .pixelHeight = 256, .dimensions = &sRoomBgMap_08140B3C },  /* BG2 */
-    { .layer = 31, .scrollMode = 11, .control = 0x1f48, .pixelWidth = 288, .pixelHeight = 256, .dimensions = &sRoomBgMap_08140C4C },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_08140A2C },  /* BG1 */
+    { .layer = 27, .scrollMode = 11, .control = ROOM_BG2CNT, .pixelWidth = 352, .pixelHeight = 256, .dimensions = &sRoomBgMap_08140B3C },  /* BG2 */
+    { .layer = 31, .scrollMode = 11, .control = ROOM_BG3CNT, .pixelWidth = 288, .pixelHeight = 256, .dimensions = &sRoomBgMap_08140C4C },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower18Gfx[] = {
@@ -889,7 +891,7 @@ struct RoomTransitionPart sClockTower18Exits[] = {
 };
 
 struct RoomDefinition sClockTower18 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower18Layers,
     .graphicsLoads = sClockTower18Gfx,
@@ -906,9 +908,9 @@ struct RoomDefinition sClockTower18 = {
  * Sickle (hard mode).
  */
 struct RoomBgLayerDefinition sClockTower19Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_08140D5C },  /* BG1 */
-    { .layer = 27, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08140DEC },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_08140D5C },  /* BG1 */
+    { .layer = 27, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08140DEC },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower19Gfx[] = {
@@ -930,7 +932,7 @@ struct RoomTransitionPart sClockTower19Exits[] = {
 };
 
 struct RoomDefinition sClockTower19 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower19Layers,
     .graphicsLoads = sClockTower19Gfx,
@@ -944,9 +946,9 @@ struct RoomDefinition sClockTower19 = {
 
 /* Room 20: map cell (35, 7), 1 x 1 screen. Enemies: Lightning Doll. */
 struct RoomBgLayerDefinition sClockTower20Layers[] = {
-    { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08140E7C },  /* BG1 */
-    { .layer = 27, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08140F0C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08140F9C },  /* BG3 */
+    { .layer = 22, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08140E7C },  /* BG1 */
+    { .layer = 27, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08140F0C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08140F9C },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower20Gfx[] = {
@@ -970,7 +972,7 @@ struct RoomTransitionPart sClockTower20Exits[] = {
 };
 
 struct RoomDefinition sClockTower20 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower20Layers,
     .graphicsLoads = sClockTower20Gfx,
@@ -987,9 +989,9 @@ struct RoomDefinition sClockTower20 = {
  * Doll. Items: gold.
  */
 struct RoomBgLayerDefinition sClockTower21Layers[] = {
-    { .layer = 27, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_081410AC },  /* BG1 */
-    { .layer = 22, .scrollMode = 22, .control = 0x5ec0, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814113C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_081410AC },  /* BG1 */
+    { .layer = 22, .scrollMode = 22, .control = ROOM_BG2CNT_AFFINE, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814113C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower21Gfx[] = {
@@ -1010,7 +1012,7 @@ struct RoomTransitionPart sClockTower21Exits[] = {
 };
 
 struct RoomDefinition sClockTower21 = {
-    .displayControl = 0x1f01,
+    .displayControl = ROOM_DISPCNT_AFFINE,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower21Layers,
     .graphicsLoads = sClockTower21Gfx,
@@ -1024,9 +1026,9 @@ struct RoomDefinition sClockTower21 = {
 
 /* Room 22: map cell (37, 7), 1 x 2 screens. */
 struct RoomBgLayerDefinition sClockTower22Layers[] = {
-    { .layer = 27, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0814124C },  /* BG1 */
-    { .layer = 22, .scrollMode = 22, .control = 0x5ec0, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814113C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0814124C },  /* BG1 */
+    { .layer = 22, .scrollMode = 22, .control = ROOM_BG2CNT_AFFINE, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814113C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower22Gfx[] = {
@@ -1047,7 +1049,7 @@ struct RoomTransitionPart sClockTower22Exits[] = {
 };
 
 struct RoomDefinition sClockTower22 = {
-    .displayControl = 0x1f01,
+    .displayControl = ROOM_DISPCNT_AFFINE,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower22Layers,
     .graphicsLoads = sClockTower22Gfx,
@@ -1064,9 +1066,9 @@ struct RoomDefinition sClockTower22 = {
  * Valkyrie. Items: Deaths Robe (hard mode).
  */
 struct RoomBgLayerDefinition sClockTower23Layers[] = {
-    { .layer = 27, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0814135C },  /* BG1 */
-    { .layer = 22, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 512 },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0814135C },  /* BG1 */
+    { .layer = 22, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 512 },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower23Gfx[] = {
@@ -1087,7 +1089,7 @@ struct RoomTransitionPart sClockTower23Exits[] = {
 };
 
 struct RoomDefinition sClockTower23 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower23Layers,
     .graphicsLoads = sClockTower23Gfx,
@@ -1101,9 +1103,9 @@ struct RoomDefinition sClockTower23 = {
 
 /* Room 24: map cell (36, 9), 1 x 2 screens. Enemies: Harpy, Lightning Doll. */
 struct RoomBgLayerDefinition sClockTower24Layers[] = {
-    { .layer = 27, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0814146C },  /* BG1 */
-    { .layer = 22, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 512 },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0814146C },  /* BG1 */
+    { .layer = 22, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 512 },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower24Gfx[] = {
@@ -1124,7 +1126,7 @@ struct RoomTransitionPart sClockTower24Exits[] = {
 };
 
 struct RoomDefinition sClockTower24 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower24Layers,
     .graphicsLoads = sClockTower24Gfx,
@@ -1138,9 +1140,9 @@ struct RoomDefinition sClockTower24 = {
 
 /* Room 25: map cell (37, 9), 1 x 2 screens. Enemies: Lightning Doll, Golem. */
 struct RoomBgLayerDefinition sClockTower25Layers[] = {
-    { .layer = 27, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0814157C },  /* BG1 */
-    { .layer = 22, .scrollMode = 22, .control = 0x5ec0, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814113C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0814157C },  /* BG1 */
+    { .layer = 22, .scrollMode = 22, .control = ROOM_BG2CNT_AFFINE, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814113C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 512 },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower25Gfx[] = {
@@ -1161,7 +1163,7 @@ struct RoomTransitionPart sClockTower25Exits[] = {
 };
 
 struct RoomDefinition sClockTower25 = {
-    .displayControl = 0x1f01,
+    .displayControl = ROOM_DISPCNT_AFFINE,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower25Layers,
     .graphicsLoads = sClockTower25Gfx,
@@ -1175,9 +1177,9 @@ struct RoomDefinition sClockTower25 = {
 
 /* Room 26: map cell (35, 10), 1 x 1 screen. Enemies: Bomber Armor. */
 struct RoomBgLayerDefinition sClockTower26Layers[] = {
-    { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814169C },  /* BG1 */
-    { .layer = 6, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814160C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814172C },  /* BG3 */
+    { .layer = 22, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814169C },  /* BG1 */
+    { .layer = 6, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814160C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814172C },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower26Gfx[] = {
@@ -1200,7 +1202,7 @@ struct RoomTransitionPart sClockTower26Exits[] = {
 };
 
 struct RoomDefinition sClockTower26 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower26Layers,
     .graphicsLoads = sClockTower26Gfx,
@@ -1208,7 +1210,7 @@ struct RoomDefinition sClockTower26 = {
     .entityRecords = sClockTower26Entities,
     .roomParts = sClockTower26Exits,
     .roomPartCount = 0x2,
-    .blendControl = 0x1a44,
+    .blendControl = ROOM_BLDCNT_BG2,
     .mapX = 35,
     .mapY = 10,
 };
@@ -1218,9 +1220,9 @@ struct RoomDefinition sClockTower26 = {
  * Mystletain.
  */
 struct RoomBgLayerDefinition sClockTower27Layers[] = {
-    { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_081417BC },  /* BG1 */
-    { .layer = 27, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814184C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814091C },  /* BG3 */
+    { .layer = 22, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_081417BC },  /* BG1 */
+    { .layer = 27, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814184C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814091C },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower27Gfx[] = {
@@ -1241,7 +1243,7 @@ struct RoomTransitionPart sClockTower27Exits[] = {
 };
 
 struct RoomDefinition sClockTower27 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower27Layers,
     .graphicsLoads = sClockTower27Gfx,
@@ -1255,9 +1257,9 @@ struct RoomDefinition sClockTower27 = {
 
 /* Room 28: map cell (35, 11), 1 x 1 screen. Enemies: Bomber Armor. */
 struct RoomBgLayerDefinition sClockTower28Layers[] = {
-    { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814196C },  /* BG1 */
-    { .layer = 6, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_081418DC },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_081419FC },  /* BG3 */
+    { .layer = 22, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814196C },  /* BG1 */
+    { .layer = 6, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_081418DC },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_081419FC },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower28Gfx[] = {
@@ -1280,7 +1282,7 @@ struct RoomTransitionPart sClockTower28Exits[] = {
 };
 
 struct RoomDefinition sClockTower28 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower28Layers,
     .graphicsLoads = sClockTower28Gfx,
@@ -1288,16 +1290,16 @@ struct RoomDefinition sClockTower28 = {
     .entityRecords = sClockTower28Entities,
     .roomParts = sClockTower28Exits,
     .roomPartCount = 0x2,
-    .blendControl = 0x1a44,
+    .blendControl = ROOM_BLDCNT_BG2,
     .mapX = 35,
     .mapY = 11,
 };
 
 /* Room 29: map cell (36, 11), 1 x 1 screen. */
 struct RoomBgLayerDefinition sClockTower29Layers[] = {
-    { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08141B1C },  /* BG1 */
-    { .layer = 6, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08141A8C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08141BAC },  /* BG3 */
+    { .layer = 22, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08141B1C },  /* BG1 */
+    { .layer = 6, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08141A8C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08141BAC },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower29Gfx[] = {
@@ -1321,7 +1323,7 @@ struct RoomTransitionPart sClockTower29Exits[] = {
 };
 
 struct RoomDefinition sClockTower29 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower29Layers,
     .graphicsLoads = sClockTower29Gfx,
@@ -1329,16 +1331,16 @@ struct RoomDefinition sClockTower29 = {
     .entityRecords = sClockTower29Entities,
     .roomParts = sClockTower29Exits,
     .roomPartCount = 0x3,
-    .blendControl = 0x1a44,
+    .blendControl = ROOM_BLDCNT_BG2,
     .mapX = 36,
     .mapY = 11,
 };
 
 /* Room 30: map cell (37, 11), 1 x 1 screen. */
 struct RoomBgLayerDefinition sClockTower30Layers[] = {
-    { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08141C3C },  /* BG1 */
-    { .layer = 27, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08141CCC },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256 },  /* BG3 */
+    { .layer = 22, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08141C3C },  /* BG1 */
+    { .layer = 27, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08141CCC },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256 },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower30Gfx[] = {
@@ -1361,7 +1363,7 @@ struct RoomTransitionPart sClockTower30Exits[] = {
 };
 
 struct RoomDefinition sClockTower30 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower30Layers,
     .graphicsLoads = sClockTower30Gfx,
@@ -1375,9 +1377,9 @@ struct RoomDefinition sClockTower30 = {
 
 /* Room 31: map cell (38, 5), 1 x 1 screen. Save room. */
 struct RoomBgLayerDefinition sClockTower31Layers[] = {
-    { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D17C },  /* BG1 */
-    { .layer = 27, .scrollMode = 35, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D20C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D29C },  /* BG3 */
+    { .layer = 22, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D17C },  /* BG1 */
+    { .layer = 27, .scrollMode = 35, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D20C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D29C },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower31Gfx[] = {
@@ -1395,7 +1397,7 @@ struct RoomTransitionPart sClockTower31Exits[] = {
 };
 
 struct RoomDefinition sClockTower31 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower31Layers,
     .graphicsLoads = sClockTower31Gfx,
@@ -1409,9 +1411,9 @@ struct RoomDefinition sClockTower31 = {
 
 /* Room 32: map cell (39, 12), 1 x 1 screen. Enemies: Lightning Doll. */
 struct RoomBgLayerDefinition sClockTower32Layers[] = {
-    { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08141D5C },  /* BG1 */
-    { .layer = 27, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08141DEC },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08141E7C },  /* BG3 */
+    { .layer = 22, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08141D5C },  /* BG1 */
+    { .layer = 27, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08141DEC },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08141E7C },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower32Gfx[] = {
@@ -1432,7 +1434,7 @@ struct RoomTransitionPart sClockTower32Exits[] = {
 };
 
 struct RoomDefinition sClockTower32 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower32Layers,
     .graphicsLoads = sClockTower32Gfx,
@@ -1446,9 +1448,9 @@ struct RoomDefinition sClockTower32 = {
 
 /* Room 33: map cell (37, 15), 1 x 1 screen. Enemies: Needles. */
 struct RoomBgLayerDefinition sClockTower33Layers[] = {
-    { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08141F9C },  /* BG1 */
-    { .layer = 6, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08141F0C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814202C },  /* BG3 */
+    { .layer = 22, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08141F9C },  /* BG1 */
+    { .layer = 6, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08141F0C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0814202C },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower33Gfx[] = {
@@ -1471,7 +1473,7 @@ struct RoomTransitionPart sClockTower33Exits[] = {
 };
 
 struct RoomDefinition sClockTower33 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower33Layers,
     .graphicsLoads = sClockTower33Gfx,
@@ -1479,16 +1481,16 @@ struct RoomDefinition sClockTower33 = {
     .entityRecords = sClockTower33Entities,
     .roomParts = sClockTower33Exits,
     .roomPartCount = 0x2,
-    .blendControl = 0x1a44,
+    .blendControl = ROOM_BLDCNT_BG2,
     .mapX = 37,
     .mapY = 15,
 };
 
 /* Room 34: map cell (40, 7), 1 x 1 screen. Transition room. */
 struct RoomBgLayerDefinition sClockTower34Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D4DC },  /* BG1 */
-    { .layer = 22, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D56C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D5FC },  /* BG3 */
+    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D4DC },  /* BG1 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D56C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D5FC },  /* BG3 */
 };
 
 struct RoomResourceLoad sClockTower34Gfx[] = {
@@ -1507,7 +1509,7 @@ struct RoomTransitionPart sClockTower34Exits[] = {
 };
 
 struct RoomDefinition sClockTower34 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sClockTower34Layers,
     .graphicsLoads = sClockTower34Gfx,
@@ -1708,7 +1710,7 @@ struct RoomEntityRecord sClockTower14Entities[] = {
 
 struct RoomEntityRecord sClockTower17Entities[] = {
     { .kind = ROOM_ENTITY_KIND_OBJECT, .entityId = OBJECT_ID_ROOM_EFFECT, .flags = 0x1, .spawnParam0 = 0x1, .spawnParam1 = 0x1b },
-    { .x = 120, .y = 176, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ROOM_ITEM_SOUL_BASE + SOUL_TYPE_YELLOW, .spawnParam0 = 0x7, .spawnParam1 = 2 },
+    { .x = 120, .y = 176, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ROOM_ITEM_SOUL_BASE + SOUL_TYPE_YELLOW, .spawnParam0 = 0x7, .spawnParam1 = YELLOW_SOUL_SKULA },
     ROOM_ENTITY_LIST_END,
 };
 

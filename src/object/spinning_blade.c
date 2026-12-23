@@ -32,6 +32,7 @@
 #include "entity_motion.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "constants/attack_attributes.h"
 #include "math_inline.h"
 
 /* Object 19: move along a timed path of steps (sSpinningBladeSteps), then despawn. */
@@ -51,13 +52,13 @@ void SpinningBlade_OnPlayerContact(struct EwramData_EntityData *entity)
     struct PlayerContactDamage contactDamage;
     s32 power;
 
-    contactDamage.attributes = 1;
+    contactDamage.attributes = ATTACK_ATTR_SLASH;
     contactDamage.unused = 0;
     power = (gEwramData->playerState.equipmentDefenseBonus >> 1) + (gEwramData->playerState.equipmentDefenseBonus >> 2);
     power += gEwramData->playerStatus.maxHP >> 4;
     power = (u16)power;
     contactDamage.attack = power * 2 / 3;
-    contactDamage.reaction = 1;
+    contactDamage.reaction = HIT_REACTION_KNOCKBACK;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);

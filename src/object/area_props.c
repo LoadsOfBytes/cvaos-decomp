@@ -654,7 +654,7 @@ void PopUpTrapSmall_OnPlayerContact(struct EwramData_EntityData *entity)
     contactDamage.attack = entity->attack;
     contactDamage.attributes = 0;
     contactDamage.unused = 0;
-    contactDamage.reaction = 1;
+    contactDamage.reaction = HIT_REACTION_KNOCKBACK;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);
@@ -793,7 +793,7 @@ void PopUpTrapLarge_OnPlayerContact(struct EwramData_EntityData *entity)
     contactDamage.attack = entity->attack;
     contactDamage.attributes = 0;
     contactDamage.unused = 0;
-    contactDamage.reaction = 1;
+    contactDamage.reaction = HIT_REACTION_KNOCKBACK;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);

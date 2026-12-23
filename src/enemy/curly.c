@@ -253,7 +253,7 @@ void Curly_OnHit(struct EwramData_EntityData *entity, struct EwramData_EntityDat
  */
 void Curly_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
-    Entity_DamagePlayerOnContact(entity, 0, 0, 0);
+    Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
 
 /**

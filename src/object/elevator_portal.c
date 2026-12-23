@@ -153,13 +153,13 @@ void ChaoticRealmPortalUpdate(struct EwramData_EntityData *entity)
         entity->state = PORTAL_STATE_SHRINK;
         gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
         Game_SetMenusEnabled(0);
-        SetPlayerInput(1, 0);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
         break;
     case PORTAL_STATE_SHRINK:
         if (entity->ext.chaoticRealmPortal.radius > 0x90000)
-            SetPlayerInput(1, 0);
+            SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
         else
-            SetPlayerInput(1, gEwramData->playerStatus.jumpButton);
+            SetPlayerInput(INPUT_PRIORITY_HIGH, gEwramData->playerStatus.jumpButton);
         entity->ext.chaoticRealmPortal.angle += 0x40;
         if (entity->ext.chaoticRealmPortal.radius != 0)
         {
@@ -174,7 +174,7 @@ void ChaoticRealmPortalUpdate(struct EwramData_EntityData *entity)
             entity->state = PORTAL_STATE_JUMP_ROOM;
         break;
     case PORTAL_STATE_JUMP_ROOM:
-        SetPlayerInput(1, gEwramData->playerStatus.jumpButton);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, gEwramData->playerStatus.jumpButton);
         if (entity->spawnParam0 == 0)
             RoomJump_SetDestination(&sChaoticRealmPortalDestinationRoom1, 0, 0, 0x78, 0x50);
         else
@@ -190,10 +190,10 @@ void ChaoticRealmPortalUpdate(struct EwramData_EntityData *entity)
         Game_SetMenusEnabled(0);
         playerX = Player(gEwramData)->posX.whole;
         entityX = entity->posX.whole;
-        input = 0x20;
+        input = KEY_LEFT;
         if (entityX > playerX)
-            input = 0x10;
-        SetPlayerInput(1, input);
+            input = KEY_RIGHT;
+        SetPlayerInput(INPUT_PRIORITY_HIGH, input);
         if (Entity_IsInRect(Player(gEwramData), 0x70, 0x7F, 0x10, 0x10))
             entity->state = PORTAL_STATE_SHRINK;
         break;
@@ -275,28 +275,28 @@ void ChaoticRealmVortexUpdate(struct EwramData_EntityData *entity)
         {
             gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
             Game_SetMenusEnabled(0);
-            SetPlayerInput(1, 0);
+            SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
             entity->state = VORTEX_STATE_WALK_PLAYER;
         }
         break;
     case VORTEX_STATE_WALK_PLAYER:
     {
         s32 px = gEwramData->playerState.player->posX.whole;
-        SetPlayerInput(1, entity->posX.whole > px ? 0x10 : 0x20);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, entity->posX.whole > px ? KEY_RIGHT : KEY_LEFT);
     }
         Game_SetMenusEnabled(0);
         if (Entity_IsInRect(entity, (s16)(Player2()->posX.split.pixel - 8), (s16)(Player2()->posY.split.pixel), 0x10, 2))
             entity->state = VORTEX_STATE_STOP_SOULS;
         break;
     case VORTEX_STATE_STOP_SOULS:
-        SetPlayerInput(1, 0);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
         RedSoul_CancelAll();
         BlueSoul_StopAll();
         entity->state = VORTEX_STATE_SPIN;
         PlaySong(0x157);
         break;
     case VORTEX_STATE_SPIN:
-        SetPlayerInput(1, 0);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
         if (entity->ext.chaoticRealmVortex.timer > 0)
         {
             entity->ext.chaoticRealmVortex.scale = 0x1000 - Cos((entity->ext.chaoticRealmVortex.timer << 6)) / 16;
@@ -319,7 +319,7 @@ void ChaoticRealmVortexUpdate(struct EwramData_EntityData *entity)
         }
         break;
     case VORTEX_STATE_JUMP_ROOM:
-        SetPlayerInput(1, 0);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
         gEwramData->gameState.stateFlags &= ~STATE_EVENT_RUNNING;
         RoomJump_SetDestination(&sRealm20, 0, 0, 0x78, 0x6F);
         RoomJump_Begin(&gEwramData->gameState);
@@ -552,7 +552,7 @@ void ElevatorUpdate(struct EwramData_EntityData *entity)
             entity->stage = 0;
             entity->state = ELEVATOR_STATE_START;
             entity->timer = 0x20;
-            SetPlayerInput(1, 0);
+            SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
         }
         if ((gEwramData->inputData.playerHeldInput & KEY_UP) && entity->subState != 0)
         {
@@ -560,7 +560,7 @@ void ElevatorUpdate(struct EwramData_EntityData *entity)
             entity->stage = 1;
             entity->state = ELEVATOR_STATE_START;
             entity->timer = 0x40;
-            SetPlayerInput(1, 0);
+            SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
         }
         entity->velY.whole = 0;
         break;
@@ -568,7 +568,7 @@ void ElevatorUpdate(struct EwramData_EntityData *entity)
     {
         s16 timer;
         u32 copy;
-        SetPlayerInput(1, 0);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
         timer = entity->timer;
         copy = timer;
         if (copy)
@@ -582,7 +582,7 @@ void ElevatorUpdate(struct EwramData_EntityData *entity)
         break;
     }
     case ELEVATOR_STATE_MOVE:
-        SetPlayerInput(1, 0);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
         entity->posY.whole += entity->velY.whole;
         if (entity->stage == 0)
         {

@@ -27,6 +27,7 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 #include "constants/entity_states.h"
+#include "constants/attack_attributes.h"
 
 /* KillerMantle_UpdateHover (KILLER_MANTLE_STATE_HOVER of the enemy created at 0x080BB70C). */
 
@@ -906,10 +907,10 @@ void CockatriceFamilyAttack_DamagePlayerOnContact(struct EwramData_EntityData *e
 {
     struct PlayerContactDamage contactDamage;
 
-    contactDamage.attributes = 0x100;
+    contactDamage.attributes = ATTACK_ATTR_PETRIFY;
     contactDamage.unused = 0;
     contactDamage.attack = entity->attack;
-    contactDamage.reaction = 0;
+    contactDamage.reaction = HIT_REACTION_FLINCH;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);

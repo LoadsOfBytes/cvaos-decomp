@@ -610,7 +610,7 @@ void TriggerZone_LaunchPlayerTrigger(struct EwramData_EntityData *entity, struct
         else
         {
             ewram->playerState.pendingHitDamage = 1;
-            ewram->playerState.hitReaction = 3;
+            ewram->playerState.hitReaction = HIT_REACTION_LAUNCH;
             *(struct EwramData_EntityData **)&ewram->playerState.hitSourceX = (void *)((*player)->posX.whole + 0x80000);
             ewram->playerState.hitSourceY = (*player)->posY.whole;
             if (trigger->value == 0)

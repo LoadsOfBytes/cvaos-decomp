@@ -33,6 +33,8 @@
 #include "constants/game_flags.h"
 #include "constants/songs.h"
 #include "constants/hit_flags.h"
+#include "constants/soul_ids.h"
+#include "constants/soul_types.h"
 
 #define SET_MOSAIC(t) \
     { \
@@ -336,7 +338,7 @@ s32 EventScenePrologueBattle_Update(struct EwramData_EntityData *entity)
         {
             if (!EventScenePrologueBattle_UpdateMosaic(entity))
             {
-                gIwramData.dispCnt &= 0xDFFF;
+                gIwramData.dispCnt &= ~DCNT_WIN0;
                 entity->stage++;
             }
         }
@@ -355,9 +357,9 @@ s32 EventScenePrologueBattle_Update(struct EwramData_EntityData *entity)
             struct PlayerStatus *stats = &gEwramData->playerStatus;
 
             entity->state = PROLOGUE_BATTLE_STATE_END;
-            SoulInventory_AddAmountToSoulTotal(0, 0, 1);
-            if (stats->equippedRedSoul == 0)
-                stats->equippedRedSoul = 1;
+            SoulInventory_AddAmountToSoulTotal(SOUL_TYPE_RED, RED_SOUL_WINGED_SKELETON - 1, 1);
+            if (stats->equippedRedSoul == SOUL_NONE)
+                stats->equippedRedSoul = RED_SOUL_WINGED_SKELETON;
             gEwramData->gameState.cameraScrollMinPriority = 0;
             gEwramData->playerState.player->palette = 0;
             EventScenePrologueBattle_EndParts(entity);
@@ -529,7 +531,7 @@ void EventScenePrologueBattle_SpawnPartsB(struct EwramData_EntityData *entity)
 }
 
 /* EventScenePrologueBattle_RunSequence: event script with nine steps (subState)
- * and sub-steps (stage); returns flags 2 / 0x80. */
+ * and sub-steps (stage); returns the input KEY_B / KEY_DOWN. */
 
 #define STEP (entity->enemyStatus.bytes[0])
 
@@ -789,7 +791,7 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
             if ((u8)--entity->timer == 0xFF)
             {
                 entity->timer = 0xD2;
-                result |= 2;
+                result |= KEY_B;
                 entity->stage++;
                 break;
             }
@@ -804,14 +806,14 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
                 Effect_SpawnAt(o->posX.whole, o->posY.whole, o->spriteLayer - 1);
                 EventScenePrologueBattle_SpawnPartDebris(entity->ext.event03.actor8);
                 PlaySong(0x6B);
-                gIwramData.dispCnt &= 0xFEFF;
+                gIwramData.dispCnt &= ~DCNT_BG0;
             }
             if (entity->timer == 0x8F)
             {
                 Hud_EndEventTextLayer();
                 gEwramData->gameState.stateFlags &= ~STATE_HUD_MESSAGES_BLOCKED;
                 Hud_ShowSoulAcquiredMessage(0, 0, 1);
-                gIwramData.dispCnt |= 0x100;
+                gIwramData.dispCnt |= DCNT_BG0;
             }
             if (entity->timer <= 0x8F)
             {
@@ -830,10 +832,10 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
             entity->timer--;
             break;
         case PROLOGUE_BATTLE_SOUL_ORB_MESSAGE:
-            if (gEwramData->inputData.newInput & 1)
+            if (gEwramData->inputData.newInput & KEY_A)
             {
                 PlaySong(0x132);
-                gIwramData.dispCnt &= 0xFEFF;
+                gIwramData.dispCnt &= ~DCNT_BG0;
                 entity->timer = 0;
                 entity->stage++;
                 break;
@@ -852,7 +854,7 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
             Player_StartScriptedAnimation(0x52, 0, 0, 0);
             if ((u8)--entity->timer == 0xFF)
             {
-                gIwramData.dispCnt |= 0x100;
+                gIwramData.dispCnt |= DCNT_BG0;
                 gEwramData->playerState.player->palette = 0;
                 entity->timer = 0;
                 entity->stage = PROLOGUE_BATTLE_SOUL_ORB_DONE;
@@ -860,7 +862,7 @@ s32 EventScenePrologueBattle_RunSequence(struct EwramData_EntityData *entity)
             }
             break;
         case PROLOGUE_BATTLE_SOUL_ORB_DONE:
-            result |= 0x80;
+            result |= KEY_DOWN;
             break;
         }
         break;

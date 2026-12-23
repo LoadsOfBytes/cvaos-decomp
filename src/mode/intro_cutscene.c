@@ -31,6 +31,7 @@
 #include "data/graphics.h"
 #include "data/rooms.h"
 #include "constants/game_flags.h"
+#include "constants/areas.h"
 
 const u8 sBossRushStartItems[] = {
     0x3, 0x4, 0x5, 0x6, 0x17, 0x18, 0xFF,
@@ -413,7 +414,7 @@ struct GameStartPosition {
 // Second entry seems to be unused
 struct GameStartPosition sGameStartPositions[2] = {
     [0] = {
-        .area = 0x00,
+        .area = AREA_CORRIDOR,
         .room = 0x00,
         .cameraX = 0x0020,
         .cameraY = 0x0200,
@@ -421,7 +422,7 @@ struct GameStartPosition sGameStartPositions[2] = {
         .playerY = 0x008D
     },
     [1] = {
-        .area = 0x00,
+        .area = AREA_CORRIDOR,
         .room = 0x00,
         .cameraX = 0x0000,
         .cameraY = 0x0200,

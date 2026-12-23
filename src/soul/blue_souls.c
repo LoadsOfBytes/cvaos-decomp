@@ -29,6 +29,7 @@
 #include "constants/player_states.h"
 #include "constants/entity_states.h"
 #include "constants/game_flags.h"
+#include "constants/attack_attributes.h"
 #include "sprite_slot.h"
 #include "math_inline.h"
 
@@ -500,7 +501,7 @@ void SkillBlackPantherUse(struct EwramData_EntityData *entity)
         HitBox_SetAttackRaw(entity, HITBOX(-12, -40, 48, 48));
         entity->hit.flags |= HIT_NO_DAMAGE;
         Hit_SetTimerOverride(2, 0x3C);
-        Skill_SetAttack(8, 1);
+        Skill_SetAttack(8, ATTACK_ATTR_SLASH);
         entity->state++;
     case OBJ_STATE_ACTIVE:
         if (parent->animScriptIndex == 3)
@@ -663,7 +664,7 @@ void SkillBonePillarUse(struct EwramData_EntityData *entity)
     }
         entity->hidden = 1;
         Hit_SetTimerOverride(2, 0xF);
-        Skill_SetAttack(0x14, 2);
+        Skill_SetAttack(0x14, ATTACK_ATTR_FIRE);
         gEwramData->playerState.player->state = PLAYER_STATE_BLUE_SOUL;
         Anim_StartIndexed(gEwramData->playerState.player, 0x35, 3, 1);
         parent->ext.player.actionFlags &= ~(PLAYER_ACTION_CROUCHING | PLAYER_ACTION_BACKDASHING);
@@ -1208,7 +1209,7 @@ void SkillShadowKnightUse(struct EwramData_EntityData *entity)
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->hit.flags |= HIT_NO_ATTACK;
         Hit_SetTimerOverride(2, 0x3C);
-        Skill_SetAttack(0x23, 1);
+        Skill_SetAttack(0x23, ATTACK_ATTR_SLASH);
         PlaySong(0x1A6);
     case SHADOW_KNIGHT_SKILL_STATE_GROW:
         if (entity->ext.skillGrowScale.scaleX <= 0xFFFF)
@@ -1364,7 +1365,7 @@ void Skill_Witch_GiantGhost_Use(struct EwramData_EntityData *entity)
         entity->affineIndex = slot;
         entity->shrinkPartOffsets = 1;
         entity->affine = 1;
-        Skill_SetAttack(0x1E, 0x20);
+        Skill_SetAttack(0x1E, ATTACK_ATTR_HOLY);
         entity->state++;
     case GHOST_SKILL_STATE_GROW:
         if (entity->ext.skillWitch.scale <= 0xFFFF)
@@ -1532,7 +1533,7 @@ void SkillBuerUse(struct EwramData_EntityData *entity)
     {
     case SKILL_STATE_INIT:
         Hit_SetTimerOverride(2, 0x18);
-        Skill_SetAttack(0xC, 2);
+        Skill_SetAttack(0xC, ATTACK_ATTR_FIRE);
         entity->scrollWithBg = 1;
         entity->velY.whole = -Q16(16);
         speed = 0x200;
@@ -1756,7 +1757,7 @@ void SkillDeathUse(struct EwramData_EntityData *entity)
         BlueSoul_AttachGraphics(entity, 0, sSkillDeathGfx, sSkillDeathPalette, sSkillDeathSpriteSheet);
         entity->hidden = 1;
         Hit_SetTimerOverride(2, 0x14);
-        Skill_SetAttack(0x14, 1);
+        Skill_SetAttack(0x14, ATTACK_ATTR_SLASH);
         entity->timer = 8;
         entity->state++;
     case OBJ_STATE_ACTIVE:
@@ -2148,7 +2149,7 @@ void SkillCatoblepasUse(struct EwramData_EntityData *entity)
     }
         entity->hidden = 1;
         Hit_SetTimerOverride(2, 0x1E);
-        Skill_SetAttack(0xA, 0x100);
+        Skill_SetAttack(0xA, ATTACK_ATTR_PETRIFY);
         gEwramData->playerState.player->state = PLAYER_STATE_BLUE_SOUL;
         Anim_StartIndexed(gEwramData->playerState.player, 0x35, 3, 1);
         parent->ext.player.actionFlags &= ~(PLAYER_ACTION_CROUCHING | PLAYER_ACTION_BACKDASHING);
@@ -2232,7 +2233,7 @@ void SkillImpUse(struct EwramData_EntityData *entity)
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->hit.flags |= HIT_NO_ATTACK;
         Hit_SetTimerOverride(2, 0x3C);
-        Skill_SetAttack(0xF, 0x11);
+        Skill_SetAttack(0xF, ATTACK_ATTR_SLASH | ATTACK_ATTR_DARK);
         entity->state = IMP_SKILL_STATE_RISE;
         PlaySong(0x19E);
     case IMP_SKILL_STATE_RISE:
@@ -2422,7 +2423,7 @@ void SkillAlastorUse(struct EwramData_EntityData *entity)
         entity->hit.flags |= HIT_NO_DAMAGE;
         entity->hit.flags |= HIT_NO_ATTACK;
         Hit_SetTimerOverride(2, 0x3C);
-        Skill_SetAttack(0x19, 1);
+        Skill_SetAttack(0x19, ATTACK_ATTR_SLASH);
         entity->state = ALASTOR_SKILL_STATE_GROW;
         PlaySong(0x19E);
     case ALASTOR_SKILL_STATE_GROW:
@@ -2944,7 +2945,7 @@ void Skill_PoisonWorm_Ectoplasm_Gargoyle_Use(struct EwramData_EntityData *entity
     gEwramData->playerState.resistances |= resist;
     if (gEwramData->playerStatus.statusEffects != 0)
     {
-        resist >>= 6;
+        resist >>= ATTACK_ATTR_STATUS_SHIFT;
         Player_ClearStatusEffects(resist);
     }
     entity->roomActive = 1;

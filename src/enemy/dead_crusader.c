@@ -421,5 +421,5 @@ u8 DeadCrusader_LoadGraphics(struct EwramData_EntityData *entity)
  */
 void DeadCrusader_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
-    Entity_DamagePlayerOnContact(entity, 0, 0, 0);
+    Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }

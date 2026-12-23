@@ -4,6 +4,9 @@
  */
 #include "types.h"
 #include "data/player_data.h"
+#include "constants/attack_attributes.h"
+#include "constants/soul_ids.h"
+#include "constants/soul_state_flags.h"
 
 void Skill_Undine_Skula_ZombieOfficer_IronGolem_DeadWarrior_PeepingEye_Succubus_FleshGolem_Tsuchinoko_Erinys_Mimic_ArcDemon_Use(struct EwramData_EntityData *entity);
 void SkillGiantWormUse(struct EwramData_EntityData *entity);
@@ -17,165 +20,165 @@ void Skill_SkeletonKnight_Minotaur_Golem_Triton_WhiteDragon_Quezlcoatl_Gorgon_De
 void YellowSoul_DoubleAttackOrDefense(struct EwramData_EntityData *entity);
 
 const struct YellowSoulInfo sYellowSoulInfo[] = {
-    [0] = {
+    [SOUL_NONE] = {
     },
-    [1] = {
+    [YELLOW_SOUL_UNDINE] = {
         .updateFunc = Skill_Undine_Skula_ZombieOfficer_IronGolem_DeadWarrior_PeepingEye_Succubus_FleshGolem_Tsuchinoko_Erinys_Mimic_ArcDemon_Use,
-        .effectValue = 0x4000,
+        .effectValue = SOUL_STATE_WALK_ON_WATER,
     },
-    [2] = {
+    [YELLOW_SOUL_SKULA] = {
         .updateFunc = Skill_Undine_Skula_ZombieOfficer_IronGolem_DeadWarrior_PeepingEye_Succubus_FleshGolem_Tsuchinoko_Erinys_Mimic_ArcDemon_Use,
-        .effectValue = 0x8000,
+        .effectValue = SOUL_STATE_SINK_IN_WATER,
     },
-    [3] = {
+    [YELLOW_SOUL_ZOMBIE_OFFICER] = {
         .updateFunc = Skill_Undine_Skula_ZombieOfficer_IronGolem_DeadWarrior_PeepingEye_Succubus_FleshGolem_Tsuchinoko_Erinys_Mimic_ArcDemon_Use,
-        .effectValue = 0x400000,
+        .effectValue = SOUL_STATE_JUMP_OUT_OF_KNOCKBACK,
     },
-    [4] = {
+    [YELLOW_SOUL_IRON_GOLEM] = {
         .updateFunc = Skill_Undine_Skula_ZombieOfficer_IronGolem_DeadWarrior_PeepingEye_Succubus_FleshGolem_Tsuchinoko_Erinys_Mimic_ArcDemon_Use,
-        .effectValue = 0x20000,
+        .effectValue = SOUL_STATE_STEADFAST,
     },
-    [5] = {
+    [YELLOW_SOUL_DEAD_WARRIOR] = {
         .updateFunc = Skill_Undine_Skula_ZombieOfficer_IronGolem_DeadWarrior_PeepingEye_Succubus_FleshGolem_Tsuchinoko_Erinys_Mimic_ArcDemon_Use,
-        .effectValue = 0x800000,
+        .effectValue = SOUL_STATE_CAST_DURING_ATTACK,
     },
-    [6] = {
+    [YELLOW_SOUL_PEEPING_EYE] = {
         .updateFunc = Skill_Undine_Skula_ZombieOfficer_IronGolem_DeadWarrior_PeepingEye_Succubus_FleshGolem_Tsuchinoko_Erinys_Mimic_ArcDemon_Use,
-        .effectValue = 0x1000000,
+        .effectValue = SOUL_STATE_SEE_BREAKABLES,
     },
-    [7] = {
+    [YELLOW_SOUL_SUCCUBUS] = {
         .updateFunc = Skill_Undine_Skula_ZombieOfficer_IronGolem_DeadWarrior_PeepingEye_Succubus_FleshGolem_Tsuchinoko_Erinys_Mimic_ArcDemon_Use,
-        .effectValue = 0x10000,
+        .effectValue = SOUL_STATE_ABSORB_HP,
     },
-    [8] = {
+    [YELLOW_SOUL_FLESH_GOLEM] = {
         .updateFunc = Skill_Undine_Skula_ZombieOfficer_IronGolem_DeadWarrior_PeepingEye_Succubus_FleshGolem_Tsuchinoko_Erinys_Mimic_ArcDemon_Use,
-        .effectValue = 0x100000,
+        .effectValue = SOUL_STATE_EAT_ROTTEN_FOOD,
     },
-    [9] = {
+    [YELLOW_SOUL_TSUCHINOKO] = {
         .updateFunc = Skill_Undine_Skula_ZombieOfficer_IronGolem_DeadWarrior_PeepingEye_Succubus_FleshGolem_Tsuchinoko_Erinys_Mimic_ArcDemon_Use,
-        .effectValue = 0x200000,
+        .effectValue = SOUL_STATE_SHOP_DISCOUNT,
     },
-    [10] = {
+    [YELLOW_SOUL_GIANT_WORM] = {
         .updateFunc = SkillGiantWormUse,
     },
-    [11] = {
+    [YELLOW_SOUL_WOODEN_GOLEM] = {
         .updateFunc = SkillWoodenGolemUse,
     },
-    [12] = {
+    [YELLOW_SOUL_ZOMBIE] = {
         .updateFunc = SkillZombieUse,
         .allowUnforcedRestart = 1,
     },
-    [13] = {
+    [YELLOW_SOUL_LUBICANT] = {
         .updateFunc = SkillLubicantUse,
         .allowUnforcedRestart = 1,
     },
-    [14] = {
+    [YELLOW_SOUL_HEADHUNTER] = {
         .updateFunc = SkillHeadhunterUse,
         .allowUnforcedRestart = 1,
     },
-    [15] = {
+    [YELLOW_SOUL_BASILISK] = {
         .updateFunc = SkillBasiliskUse,
         .allowUnforcedRestart = 1,
     },
-    [16] = {
+    [YELLOW_SOUL_ERINYS] = {
         .updateFunc = Skill_Undine_Skula_ZombieOfficer_IronGolem_DeadWarrior_PeepingEye_Succubus_FleshGolem_Tsuchinoko_Erinys_Mimic_ArcDemon_Use,
-        .effectValue = 0x2000000,
+        .effectValue = SOUL_STATE_EXP_BONUS,
     },
-    [17] = {
+    [YELLOW_SOUL_MIMIC] = {
         .updateFunc = Skill_Undine_Skula_ZombieOfficer_IronGolem_DeadWarrior_PeepingEye_Succubus_FleshGolem_Tsuchinoko_Erinys_Mimic_ArcDemon_Use,
-        .effectValue = 0x40000,
+        .effectValue = SOUL_STATE_DAMAGE_TO_GOLD,
     },
-    [18] = {
+    [YELLOW_SOUL_ARC_DEMON] = {
         .updateFunc = Skill_Undine_Skula_ZombieOfficer_IronGolem_DeadWarrior_PeepingEye_Succubus_FleshGolem_Tsuchinoko_Erinys_Mimic_ArcDemon_Use,
-        .effectValue = 0x80000,
+        .effectValue = SOUL_STATE_DAMAGE_TO_MP,
     },
-    [19] = {
+    [YELLOW_SOUL_POISON_WORM] = {
         .updateFunc = Skill_PoisonWorm_Ectoplasm_Gargoyle_Use,
-        .effectValue = 0x40,
+        .effectValue = ATTACK_ATTR_POISON,
     },
-    [20] = {
+    [YELLOW_SOUL_ECTOPLASM] = {
         .updateFunc = Skill_PoisonWorm_Ectoplasm_Gargoyle_Use,
-        .effectValue = 0x80,
+        .effectValue = ATTACK_ATTR_CURSE,
     },
-    [21] = {
+    [YELLOW_SOUL_GARGOYLE] = {
         .updateFunc = Skill_PoisonWorm_Ectoplasm_Gargoyle_Use,
-        .effectValue = 0x100,
+        .effectValue = ATTACK_ATTR_PETRIFY,
     },
-    [22] = {
+    [YELLOW_SOUL_SKELETON_KNIGHT] = {
         .updateFunc = Skill_SkeletonKnight_Minotaur_Golem_Triton_WhiteDragon_Quezlcoatl_Gorgon_DeadCrusader_RedCrow_Lilith_Bael_Stolas_GhostDancer_Gremlin_Use,
         .allowUnforcedRestart = 1,
         .effectValue = 0x4,
     },
-    [23] = {
+    [YELLOW_SOUL_MINOTAUR] = {
         .updateFunc = Skill_SkeletonKnight_Minotaur_Golem_Triton_WhiteDragon_Quezlcoatl_Gorgon_DeadCrusader_RedCrow_Lilith_Bael_Stolas_GhostDancer_Gremlin_Use,
         .allowUnforcedRestart = 1,
         .effectValue = 0x8,
     },
-    [24] = {
+    [YELLOW_SOUL_GOLEM] = {
         .updateFunc = Skill_SkeletonKnight_Minotaur_Golem_Triton_WhiteDragon_Quezlcoatl_Gorgon_DeadCrusader_RedCrow_Lilith_Bael_Stolas_GhostDancer_Gremlin_Use,
         .allowUnforcedRestart = 1,
         .effectValue = 0xC,
     },
-    [25] = {
+    [YELLOW_SOUL_TRITON] = {
         .updateFunc = Skill_SkeletonKnight_Minotaur_Golem_Triton_WhiteDragon_Quezlcoatl_Gorgon_DeadCrusader_RedCrow_Lilith_Bael_Stolas_GhostDancer_Gremlin_Use,
         .allowUnforcedRestart = 1,
         .effectValue = 0x10,
     },
-    [26] = {
+    [YELLOW_SOUL_WHITE_DRAGON] = {
         .updateFunc = Skill_SkeletonKnight_Minotaur_Golem_Triton_WhiteDragon_Quezlcoatl_Gorgon_DeadCrusader_RedCrow_Lilith_Bael_Stolas_GhostDancer_Gremlin_Use,
         .allowUnforcedRestart = 1,
         .effectParam = 0x1,
         .effectValue = 0x4,
     },
-    [27] = {
+    [YELLOW_SOUL_QUEZLCOATL] = {
         .updateFunc = Skill_SkeletonKnight_Minotaur_Golem_Triton_WhiteDragon_Quezlcoatl_Gorgon_DeadCrusader_RedCrow_Lilith_Bael_Stolas_GhostDancer_Gremlin_Use,
         .allowUnforcedRestart = 1,
         .effectParam = 0x1,
         .effectValue = 0x8,
     },
-    [28] = {
+    [YELLOW_SOUL_GORGON] = {
         .updateFunc = Skill_SkeletonKnight_Minotaur_Golem_Triton_WhiteDragon_Quezlcoatl_Gorgon_DeadCrusader_RedCrow_Lilith_Bael_Stolas_GhostDancer_Gremlin_Use,
         .allowUnforcedRestart = 1,
         .effectParam = 0x1,
         .effectValue = 0xC,
     },
-    [29] = {
+    [YELLOW_SOUL_DEAD_CRUSADER] = {
         .updateFunc = Skill_SkeletonKnight_Minotaur_Golem_Triton_WhiteDragon_Quezlcoatl_Gorgon_DeadCrusader_RedCrow_Lilith_Bael_Stolas_GhostDancer_Gremlin_Use,
         .allowUnforcedRestart = 1,
         .effectParam = 0x1,
         .effectValue = 0x10,
     },
-    [30] = {
+    [YELLOW_SOUL_RED_CROW] = {
         .updateFunc = Skill_SkeletonKnight_Minotaur_Golem_Triton_WhiteDragon_Quezlcoatl_Gorgon_DeadCrusader_RedCrow_Lilith_Bael_Stolas_GhostDancer_Gremlin_Use,
         .allowUnforcedRestart = 1,
         .effectParam = 0x2,
         .effectValue = 0x4,
     },
-    [31] = {
+    [YELLOW_SOUL_LILITH] = {
         .updateFunc = Skill_SkeletonKnight_Minotaur_Golem_Triton_WhiteDragon_Quezlcoatl_Gorgon_DeadCrusader_RedCrow_Lilith_Bael_Stolas_GhostDancer_Gremlin_Use,
         .allowUnforcedRestart = 1,
         .effectParam = 0x2,
         .effectValue = 0x8,
     },
-    [32] = {
+    [YELLOW_SOUL_BAEL] = {
         .updateFunc = Skill_SkeletonKnight_Minotaur_Golem_Triton_WhiteDragon_Quezlcoatl_Gorgon_DeadCrusader_RedCrow_Lilith_Bael_Stolas_GhostDancer_Gremlin_Use,
         .allowUnforcedRestart = 1,
         .effectParam = 0x2,
         .effectValue = 0xC,
     },
-    [33] = {
+    [YELLOW_SOUL_STOLAS] = {
         .updateFunc = Skill_SkeletonKnight_Minotaur_Golem_Triton_WhiteDragon_Quezlcoatl_Gorgon_DeadCrusader_RedCrow_Lilith_Bael_Stolas_GhostDancer_Gremlin_Use,
         .allowUnforcedRestart = 1,
         .effectParam = 0x2,
         .effectValue = 0x10,
     },
-    [34] = {
+    [YELLOW_SOUL_GHOST_DANCER] = {
         .updateFunc = Skill_SkeletonKnight_Minotaur_Golem_Triton_WhiteDragon_Quezlcoatl_Gorgon_DeadCrusader_RedCrow_Lilith_Bael_Stolas_GhostDancer_Gremlin_Use,
         .allowUnforcedRestart = 1,
         .effectParam = 0x3,
         .effectValue = 0x4,
     },
-    [35] = {
+    [YELLOW_SOUL_GREMLIN] = {
         .updateFunc = Skill_SkeletonKnight_Minotaur_Golem_Triton_WhiteDragon_Quezlcoatl_Gorgon_DeadCrusader_RedCrow_Lilith_Bael_Stolas_GhostDancer_Gremlin_Use,
         .allowUnforcedRestart = 1,
         .effectParam = 0x3,

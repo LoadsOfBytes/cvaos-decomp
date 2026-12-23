@@ -20,6 +20,7 @@
 #include "entity_hit.h"
 #include "entity_motion.h"
 #include "constants/hit_flags.h"
+#include "constants/attack_attributes.h"
 #include "math_inline.h"
 
 void MedusaHead_UpdateFly(struct EwramData_EntityData *entity);
@@ -281,11 +282,11 @@ void MedusaHead_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 
     contactDamage.attack = entity->attack;
     if (entity->spawnParam1 & 1)
-        contactDamage.attributes = 0x100;
+        contactDamage.attributes = ATTACK_ATTR_PETRIFY;
     else
         contactDamage.attributes = 0;
     contactDamage.unused = 0;
-    contactDamage.reaction = 1;
+    contactDamage.reaction = HIT_REACTION_KNOCKBACK;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);

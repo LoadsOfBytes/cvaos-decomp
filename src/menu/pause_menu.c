@@ -32,6 +32,7 @@
 #include "shop_update.h"
 #include "constants/songs.h"
 #include "constants/soul_types.h"
+#include "constants/languages.h"
 
 void PauseMenu_DrawPageList(void);
 void PauseMenu_Exit(void);
@@ -196,9 +197,9 @@ void PauseMenu_Enter(struct GameState *gameState)
     ObjGfx_SaveState();
     ItemIconCache_Save();
     Palette_SaveState();
-    gIwramData.dispCnt &= ~0x2000;
+    gIwramData.dispCnt &= ~DCNT_WIN0;
     gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 3;
-    gDisplayRegisters.bldCnt = 0xFF;
+    gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
     gEwramData->startPauseEnabled = 0;
     gEwramData->paused = 1;
     gameState->subMode = SUB_MODE_PAUSE_MENU;
@@ -273,12 +274,12 @@ void PauseMenu_LoadGraphics(void)
     c = (void *)sLocalizedWindowGfx;
     switch (gEwramData->gameState.language)
     {
-    case 2:
+    case LANGUAGE_FRENCH:
         a = (void *)sPauseMenuBgGfxLanguage2;
         b = (void *)sPauseMenuBgGfxFlag3ALanguage2;
         c = (void *)sLocalizedWindowGfxLanguage2;
         break;
-    case 3:
+    case LANGUAGE_GERMAN:
         a = (void *)sPauseMenuBgGfxLanguage3;
         b = (void *)sPauseMenuBgGfxFlag3ALanguage3;
         c = (void *)sLocalizedWindowGfxLanguage3;
@@ -295,9 +296,9 @@ void PauseMenu_LoadGraphics(void)
         Gfx_CopyResource(a, (void *)VRAM_BASE, 0);
     }
     Gfx_CopyResource(c, (void *)(VRAM_BASE + 0xA000), 0);
-    gDisplayRegisters.bgCnt[0] = 0x1C04;
-    gDisplayRegisters.bgCnt[1] = 0x1D00;
-    gIwramData.dispCnt &= 0x13FF;
+    gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(1, 28, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256);
+    gDisplayRegisters.bgCnt[1] = CREATE_BGCNT(0, 29, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256);
+    gIwramData.dispCnt &= ~(DCNT_BG2 | DCNT_BG3 | DCNT_WIN0 | DCNT_WIN1 | DCNT_WINOBJ);
     MenuCursor_LoadGraphics(&gEwramData->entityData[18]);
     Cursor_StartAnimation();
 }
@@ -373,12 +374,12 @@ s32 PauseMenu_Update(struct GameState *gameState)
         Cursor_Draw();
         break;
     case PAUSE_MENU_STEP_SELECT_PAGE:
-        if (repeated & 2)
+        if (repeated & KEY_B)
         {
             PlaySong(SE_MENU_BACK);
             gameState->subModeStep = PAUSE_MENU_STEP_CLOSE;
         }
-        else if (new & 1)
+        else if (new & KEY_A)
         {
             PlaySong(SE_MENU_SELECT);
             if (gEwramData->pauseMenuPage == 4)
@@ -391,10 +392,10 @@ s32 PauseMenu_Update(struct GameState *gameState)
                 gameState->subModeStep = PAUSE_MENU_STEP_OPEN_PAGE;
             }
         }
-        else if (repeated & 0xC0)
+        else if (repeated & (KEY_UP | KEY_DOWN))
         {
             PlaySong(SE_MENU_CURSOR);
-            if (repeated & 0x40)
+            if (repeated & KEY_UP)
             {
                 gEwramData->pauseMenuPage--;
                 if (gEwramData->pauseMenuPage < 0)
@@ -471,7 +472,7 @@ s32 PauseMenu_Update(struct GameState *gameState)
         PauseMenu_Exit();
         Entity_UpdateAll();
         gDisplayRegisters.bldY = 0;
-        gDisplayRegisters.bldCnt |= 0x3F00;
+        gDisplayRegisters.bldCnt |= BLDCNT_SCREEN_SECOND_TARGET;
         Sound_ReplayTrackedWithVolume();
         gEwramData->startPauseEnabled = 1;
         gEwramData->paused = 0;
@@ -731,10 +732,10 @@ void MenuCursor_LoadGraphics(struct EwramData_EntityData *entity)
 
     switch (gEwramData->gameState.language)
     {
-    case 2:
+    case LANGUAGE_FRENCH:
         set = sMenuCursorGfxLanguage2;
         break;
-    case 3:
+    case LANGUAGE_GERMAN:
         set = sMenuCursorGfxLanguage3;
         break;
     default:

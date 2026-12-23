@@ -25,6 +25,9 @@
 #include "data/graphics.h"
 #include "data/menu_data.h"
 #include "constants/songs.h"
+#include "constants/languages.h"
+#include "constants/soul_ids.h"
+#include "constants/soul_types.h"
 
 extern void *memcpy(void *dst, const void *src, unsigned long size);
 extern const u16 sEnemyNameTextIds[];
@@ -124,10 +127,10 @@ void BestiaryMenu_UpdateDetailScreen(struct EwramData_EntityData *entity)
     case BESTIARY_DETAIL_LOAD:
         switch (gEwramData->gameState.language)
         {
-        case 2:
+        case LANGUAGE_FRENCH:
             set = sLocalizedWindowGfxLanguage2;
             break;
-        case 3:
+        case LANGUAGE_GERMAN:
             set = sLocalizedWindowGfxLanguage3;
             break;
         default:
@@ -206,13 +209,13 @@ void BestiaryMenu_UpdateDetail(struct EwramData_EntityData *page)
     new = gEwramData->inputData.newInput;
     repeated = gEwramData->inputData.repeatedInput;
     if (page->timer == 0)
-        gIwramData.dispCnt |= 0x1000;
+        gIwramData.dispCnt |= DCNT_OBJ;
     else
         page->timer--;
-    if (entry->soulIndex != 0 && (new & 0xC0))
+    if (entry->soulIndex != 0 && (new & (KEY_UP | KEY_DOWN)))
     {
         old = page->ext.menuList.descriptionMode;
-        if (new & 0x80)
+        if (new & KEY_DOWN)
         {
             if (SoulInventory_GetSoulTotal(entry->soulType, entry->soulIndex - 1))
                 page->ext.menuList.descriptionMode = 1;
@@ -231,7 +234,7 @@ void BestiaryMenu_UpdateDetail(struct EwramData_EntityData *page)
             PlaySong(SE_MENU_CURSOR);
         }
     }
-    if (repeated & 0x110)
+    if (repeated & (KEY_RIGHT | KEY_R))
     {
         oldCursor = page->ext.menuList.cursor;
         PlaySong(SE_MENU_CURSOR);
@@ -245,10 +248,10 @@ void BestiaryMenu_UpdateDetail(struct EwramData_EntityData *page)
         if (page->ext.menuList.cursor != oldCursor)
         {
             page->subState = BESTIARY_PAGE_LOAD_DETAIL;
-            gIwramData.dispCnt &= 0xEFFF;
+            gIwramData.dispCnt &= ~DCNT_OBJ;
         }
     }
-    else if (repeated & 0x220)
+    else if (repeated & (KEY_LEFT | KEY_L))
     {
         oldCursor = page->ext.menuList.cursor;
         PlaySong(SE_MENU_CURSOR);
@@ -262,12 +265,12 @@ void BestiaryMenu_UpdateDetail(struct EwramData_EntityData *page)
         if (page->ext.menuList.cursor != oldCursor)
         {
             page->subState = BESTIARY_PAGE_LOAD_DETAIL;
-            gIwramData.dispCnt &= 0xEFFF;
+            gIwramData.dispCnt &= ~DCNT_OBJ;
         }
     }
-    else if ((gEwramData->inputData.newInput & 2) && page->timer == 0)
+    else if ((gEwramData->inputData.newInput & KEY_B) && page->timer == 0)
     {
-        gIwramData.dispCnt |= 0x1000;
+        gIwramData.dispCnt |= DCNT_OBJ;
         PlaySong(SE_MENU_BACK);
         page->subState = BESTIARY_PAGE_FADE_OUT_DETAIL;
         page->stage = 0;
@@ -428,7 +431,7 @@ void BestiaryMenu_DrawEntry(struct EwramData_EntityData *page)
     n = 0;
     for (i = 0; i <= 8; i++)
     {
-        if (!((entry->flags_1C >> i) & 1))
+        if (!((entry->resistAttributes >> i) & 1))
             n++;
         else
         {
@@ -454,7 +457,7 @@ void BestiaryMenu_DrawEntry(struct EwramData_EntityData *page)
     n = 0;
     for (i = 0; i <= 8; i++)
     {
-        if (!((entry->resist >> i) & 1))
+        if (!((entry->weakAttributes >> i) & 1))
             n++;
         else
         {
@@ -481,7 +484,7 @@ void BestiaryMenu_DrawEntry(struct EwramData_EntityData *page)
     k = 0xB;
     pal = 0x300;
 
-    if (entry->soulType == 0 && entry->soulIndex == 0)
+    if (entry->soulType == SOUL_TYPE_RED && entry->soulIndex == SOUL_NONE)
     {
         HudMap_ClearTiles(0x18, 2, 3);
         tile = 0x309;
@@ -558,7 +561,7 @@ void BestiaryMenu_DrawDetailTitle(struct EwramData_EntityData *page)
     id = page->ext.menuListU.cursor;
     entry = &sEnemyData[id];
     mode = page->ext.menuListU.descriptionMode;
-    if (entry->soulIndex == 0)
+    if (entry->soulIndex == SOUL_NONE)
         mode = 0;
     else
         total = SoulInventory_GetSoulTotal(entry->soulType, entry->soulIndex - 1);
@@ -576,19 +579,19 @@ void BestiaryMenu_DrawDetailTitle(struct EwramData_EntityData *page)
     {
         switch (entry->soulType)
         {
-        case 0:
+        case SOUL_TYPE_RED:
             col = 0xD;
             row = 0xF;
             break;
-        case 1:
+        case SOUL_TYPE_BLUE:
             col = 0xC;
             row = 0xF;
             break;
-        case 2:
+        case SOUL_TYPE_YELLOW:
             col = 0xB;
             row = 0xF;
             break;
-        case 3:
+        case SOUL_TYPE_ABILITY:
             col = 8;
             row = 0xA;
             break;
@@ -731,7 +734,7 @@ void BestiaryMenu_DrawList(struct EwramData_EntityData *page)
             s32 num;
 
             if ((SoulInventory_GetSoulTotal(entry->soulType, entry->soulIndex - 1) != 0 && entry->soulIndex != 0)
-                || entry->soulIndex == 0)
+                || entry->soulIndex == SOUL_NONE)
                 Text_SetForegroundColor(15);
             else
                 Text_SetForegroundColor(14);

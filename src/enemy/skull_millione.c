@@ -22,6 +22,7 @@
 #include "hitbox.h"
 #include "entity_hit.h"
 #include "constants/songs.h"
+#include "constants/attack_attributes.h"
 #include "entity_position.h"
 
 extern s32 Target_GetVelocityX(void);
@@ -88,7 +89,7 @@ enum {
 
 /**
  * @brief Apply contact damage using the selected variant record; enable its
- * effect type only in attack SKULL_MILLIONE_FAMILY_STATE_ATTACK. Variant 2 adds the existing
+ * attack attributes only in attack SKULL_MILLIONE_FAMILY_STATE_ATTACK. Variant 2 adds the existing
  * player-stat-derived amount to the entity damage value.
  */
 void SkullMillioneFamily_DamagePlayerOnContact(struct EwramData_EntityData *entity)
@@ -98,7 +99,7 @@ void SkullMillioneFamily_DamagePlayerOnContact(struct EwramData_EntityData *enti
     u32 value;
     s32 sum;
     if (entity->state == SKULL_MILLIONE_FAMILY_STATE_ATTACK)
-        effect.attributes = attack->effectType;
+        effect.attributes = attack->attackAttributes;
     else
         effect.attributes = 0;
     effect.unused = 0;
@@ -114,7 +115,7 @@ void SkullMillioneFamily_DamagePlayerOnContact(struct EwramData_EntityData *enti
         sum = (u32)sum >> 16;
         effect.attack = entity->attack + (u32)sum / 3;
     }
-    effect.reaction = attack->effectFlags;
+    effect.reaction = attack->reaction;
     effect.sourceX = entity->posX.whole;
     effect.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&effect);
@@ -138,7 +139,7 @@ void SkullMillioneFamilyPart_Update(struct EwramData_EntityData *entity)
         else if (gEwramData->gameState.timeStopTimer != 0)
         {
             const struct EntityTemplate *entry = &sEnemyData[parent->enemyId];
-            if (!(entry->flags_1C & 0x400))
+            if (!(entry->resistAttributes & ATTACK_ATTR_TIME_STOP))
                 return;
         }
     }

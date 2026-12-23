@@ -22,6 +22,7 @@
 #include "data/rooms.h"
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
+#include "constants/soul_ids.h"
 
 void Chronomage_UpdateWait(struct EwramData_EntityData *);
 void Chronomage_UpdateCast(struct EwramData_EntityData *);
@@ -167,7 +168,7 @@ void Chronomage_UpdateWait(struct EwramData_EntityData *entity)
 
 /**
  * @brief Cast state (1): sequence animations, sound and palette changes. Branch
- * on the global stop timer and Player_HasAbilityOneBased(6); either start the
+ * on the global stop timer and the Galamoth ability; either start the
  * transition through RoomJump_SetDestination or spawn the affine effect and
  * escape. The meaning of the player flags and transition data remains
  * unresolved.
@@ -220,7 +221,7 @@ void Chronomage_UpdateCast(struct EwramData_EntityData *entity)
                 break;
             }
         }
-        if (stopped != 0 || Player_HasAbilityOneBased(6))
+        if (stopped != 0 || Player_HasAbilityOneBased(ABILITY_SOUL_GALAMOTH))
         {
             BgPalette_StartColorFade(0x1F, 0x1F, 0x1F, 0x8000, 0x10000, 0x10);
             entity->subState = CHRONOMAGE_CAST_RESTORE;

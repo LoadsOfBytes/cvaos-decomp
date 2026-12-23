@@ -29,6 +29,7 @@
 #include "constants/songs.h"
 #include "constants/hit_flags.h"
 #include "constants/joint_poses.h"
+#include "constants/attack_attributes.h"
 #include "macros.h"
 
 /* Great Armor update. */
@@ -2051,9 +2052,9 @@ void GreatArmorShockwave_DamagePlayerOnContact(struct EwramData_EntityData *enti
     struct PlayerContactDamage contactDamage;
 
     contactDamage.attack = entity->attack;
-    contactDamage.attributes = 2;
+    contactDamage.attributes = ATTACK_ATTR_FIRE;
     contactDamage.unused = 0;
-    contactDamage.reaction = 0;
+    contactDamage.reaction = HIT_REACTION_FLINCH;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);
@@ -2146,13 +2147,13 @@ void GreatArmorPart_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     contactDamage.attack = entity->attack;
     contactDamage.attributes = 0;
     contactDamage.unused = 0;
-    contactDamage.reaction = 0;
+    contactDamage.reaction = HIT_REACTION_FLINCH;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     if (entity->ext.jointPart.index == 12)
     {
-        contactDamage.attributes = 1;
-        contactDamage.reaction = 1;
+        contactDamage.attributes = ATTACK_ATTR_SLASH;
+        contactDamage.reaction = HIT_REACTION_KNOCKBACK;
     }
     else
     {
@@ -2178,7 +2179,7 @@ void GreatArmorPart_OnHit(struct EwramData_EntityData *entity, struct EwramData_
  */
 void GreatArmor_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
-    Entity_DamagePlayerOnContact(entity, 0, 0, 0);
+    Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
 
 /**

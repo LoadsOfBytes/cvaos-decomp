@@ -626,7 +626,7 @@ void Werejaguar_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     hit.attack = entity->attack;
     hit.attributes = 0;
     hit.unused = 0;
-    hit.reaction = 0;
+    hit.reaction = HIT_REACTION_FLINCH;
     hit.sourceX = entity->posX.whole;
     hit.sourceY = entity->posY.whole;
     attack->type = 8;
@@ -634,19 +634,19 @@ void Werejaguar_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     switch (kind)
     {
     case 0:
-        hit.reaction = kind;
+        hit.reaction = HIT_REACTION_FLINCH;
         Player_ApplyContactDamage(&hit);
         break;
     case 1:
         attack->type = 9;
-        hit.reaction = 0;
+        hit.reaction = HIT_REACTION_FLINCH;
         hit.attack = entity->attack * 3 / 4;
         Player_ApplyContactDamage(&hit);
         break;
     case 2:
     {
         s32 push;
-        hit.reaction = 3;
+        hit.reaction = HIT_REACTION_LAUNCH;
         hit.attack = entity->attack;
         Player_ApplyContactDamage(&hit);
         push = -0x30000;
@@ -659,7 +659,7 @@ void Werejaguar_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     {
         s32 push;
         hit.attack = entity->attack + entity->attack / 4;
-        hit.reaction = kind;
+        hit.reaction = HIT_REACTION_LAUNCH;
         Player_ApplyContactDamage(&hit);
         push = -0x30000;
         if (gEwramData->playerState.player->posX.whole > entity->posX.whole)

@@ -257,7 +257,7 @@ u8 Gargoyle_LoadGraphics(struct EwramData_EntityData *entity)
  */
 void Gargoyle_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
-    Entity_DamagePlayerOnContact(entity, 0, 0, 0);
+    Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
 
 /* Gargoyle: dispatch the AI state, a knocked-back state and the display

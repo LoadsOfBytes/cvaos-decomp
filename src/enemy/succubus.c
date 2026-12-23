@@ -21,6 +21,7 @@
 #include "player_soma.h"
 #include "entity_hit.h"
 #include "math_inline.h"
+#include "constants/attack_attributes.h"
 
 void Succubus_UpdateWalk(struct EwramData_EntityData *entity);
 void Succubus_UpdateAttack(struct EwramData_EntityData *entity);
@@ -425,9 +426,9 @@ void Succubus_UpdateAttack(struct EwramData_EntityData *entity)
                 struct PlayerContactDamage effect;
 
                 effect.attack = entity->attack;
-                effect.attributes = 1;
+                effect.attributes = ATTACK_ATTR_SLASH;
                 effect.unused = 0;
-                effect.reaction = 0;
+                effect.reaction = HIT_REACTION_FLINCH;
                 effect.sourceX = entity->posX.whole;
                 effect.sourceY = entity->posY.whole;
                 Player_ApplyContactDamage(&effect);
@@ -547,7 +548,7 @@ void Succubus_DamagePlayerOnContact(struct EwramData_EntityData *entity)
         contactDamage.attack = entity->attack;
         contactDamage.attributes = 0;
         contactDamage.unused = 0;
-        contactDamage.reaction = 0;
+        contactDamage.reaction = HIT_REACTION_FLINCH;
         contactDamage.sourceX = entity->posX.whole;
         contactDamage.sourceY = entity->posY.whole;
         Player_ApplyContactDamage(&contactDamage);

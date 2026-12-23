@@ -29,6 +29,8 @@
 #include "constants/game_flags.h"
 #include "constants/hit_flags.h"
 #include "constants/player_states.h"
+#include "constants/room_entities.h"
+#include "gba/keys.h"
 
 /* Move a pixel coordinate by a random -7..+8. */
 static inline void JitterPosition(u16 *pos, u32 random)
@@ -240,7 +242,7 @@ void Belmont_UpdateIntro(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *object = &gEwramData->entityData[entity->ext.belmontScene.objectIndex];
     Game_SetMenusEnabled(0);
     if (entity->stage <= BELMONT_INTRO_SCENE_DELAY)
-        SetPlayerInput(1, 0x20);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_LEFT);
     switch (entity->stage)
     {
     case BELMONT_INTRO_WAIT:
@@ -264,7 +266,7 @@ void Belmont_UpdateIntro(struct EwramData_EntityData *entity)
             entity->spawnParam0 = 0;
             EnemyBelmontCreate(entity);
         }
-        else if (object->updateFunc == NULL || object->enemyId != 0x20)
+        else if (object->updateFunc == NULL || object->enemyId != OBJECT_ID_EVENT_SCENE_CONTROLLER)
         {
             entity->spawnParam0 = 0;
             EnemyBelmontCreate(entity);

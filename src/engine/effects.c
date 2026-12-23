@@ -28,6 +28,7 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 #include "constants/entity_states.h"
+#include "constants/item_categories.h"
 #include "sprite_slot.h"
 #include "entity_motion.h"
 
@@ -381,7 +382,7 @@ void SoulAcquisition_DrawAndWait(struct EwramData_EntityData *entity)
         entity->timer++;
     else
     {
-        if (gEwramData->inputData.newInput & 3)
+        if (gEwramData->inputData.newInput & (KEY_A | KEY_B))
         {
             struct EwramData_EntityData *player;
             Game_SetMenusEnabled(1);
@@ -851,7 +852,7 @@ s32 Pickup_TrySpawnOnHit(struct EwramData_EntityData *entity, s32 offsetY, u8 ki
             Pickup_CreateGold(x, y, amount);
             break;
         case 2:
-            Pickup_CreateItem(x, y, 2, amount, 0);
+            Pickup_CreateItem(x, y, ITEM_CATEGORY_CONSUMABLE, amount, 0);
             break;
         }
         return 1;

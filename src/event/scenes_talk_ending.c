@@ -560,7 +560,7 @@ s32 EventSceneMeetHammer_Update(struct EwramData_EntityData *entity)
                     entity->stage++;
                 }
                 else
-                    input |= 0x20;
+                    input |= KEY_LEFT;
                 break;
             }
             case EVENT_SCENE_HAMMER_APPROACH_DONE:
@@ -814,7 +814,7 @@ void EventSceneMinaTalk_Init(struct EwramData_EntityData *entity)
 
 /**
  * @brief Update of event scene variant 27 (sEventSceneUpdateFuncs[27]); returns
- * the player input mask. Town character update (returns 0x10 while it walks
+ * the player input mask. Town character update (returns KEY_RIGHT while it walks
  * away): waits for the player to press up/talk inside its 0x30 x 0x40 box,
  * stops the player, picks the conversation
  * (EventSceneMinaTalk_PickConversation, the Hammer branch with heal set, or
@@ -923,7 +923,7 @@ s32 EventSceneMinaTalk_Update(struct EwramData_EntityData *entity)
                 facing = 1;
             entity->flipX = facing;
             entity->flipX = 1 - entity->flipX;
-            result = 0x10;
+            result = KEY_RIGHT;
             if (entity->posX.whole + 0x300000 < actors->player->posX.whole)
             {
                 entity->timer = 0;

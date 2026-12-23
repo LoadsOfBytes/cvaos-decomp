@@ -24,8 +24,8 @@ struct EntityTemplate {
     u8 soulType; // soul dropped: type (bestiary icon)
     u8 soulIndex; // soul dropped: 1-based index, 0 = none
     u8 pad_19;
-    u16 resist; // resisted attack attributes (bestiary icons)
-    u16 flags_1C; // weak attack attributes (bestiary icons); 0x400 also tested by the hit code
+    u16 weakAttributes; // ATTACK_ATTR_* that hurt more (elements) or take effect (status); bestiary icons
+    u16 resistAttributes; // ATTACK_ATTR_* whose damage is halved (bestiary icons); TIME_STOP = not frozen by the time stop
     s16 previewOffsetX; // added to X by BestiaryMenu_SpawnEnemyPreview
     s16 previewOffsetY; // added to preview Y; zero also gates Enemy_PreUpdate above-screen hiding
     s16 unused_22; /* 0 in all entries; not read */

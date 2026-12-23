@@ -809,7 +809,7 @@ void ArachneBeam_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     contactDamage.attack = entity->attack;
     contactDamage.attributes = 0x200;
     contactDamage.unused = 0;
-    contactDamage.reaction = 0;
+    contactDamage.reaction = HIT_REACTION_FLINCH;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);
@@ -843,5 +843,5 @@ void Arachne_UpdatePreview(struct EwramData_EntityData *entity)
  */
 void Arachne_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
-    Entity_DamagePlayerOnContact(entity, 0, 0, 0);
+    Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }

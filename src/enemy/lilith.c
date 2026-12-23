@@ -21,6 +21,7 @@
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "constants/attack_attributes.h"
 #include "math_inline.h"
 
 void Lilith_UpdateWalk(struct EwramData_EntityData *);
@@ -570,9 +571,9 @@ void LilithShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     struct PlayerContactDamage contactDamage;
 
     contactDamage.attack = entity->attack;
-    contactDamage.attributes = 0x80;
+    contactDamage.attributes = ATTACK_ATTR_CURSE;
     contactDamage.unused = 0;
-    contactDamage.reaction = 0;
+    contactDamage.reaction = HIT_REACTION_FLINCH;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);
@@ -617,7 +618,7 @@ void Lilith_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     contactDamage.attack = entity->attack;
     contactDamage.attributes = 0;
     contactDamage.unused = 0;
-    contactDamage.reaction = 1;
+    contactDamage.reaction = HIT_REACTION_KNOCKBACK;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     entity->ext.lilithLunge.hit = 1;

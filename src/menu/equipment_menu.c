@@ -649,7 +649,7 @@ s32 EquipmentMenu_Update(struct EwramData_EntityData *page)
         }
         return 0;
     }
-    if (new & 2)
+    if (new & KEY_B)
     {
         PlaySong(SE_MENU_BACK);
         MenuPageTitle_Delete(&gEwramData->entityData[20]);
@@ -657,7 +657,7 @@ s32 EquipmentMenu_Update(struct EwramData_EntityData *page)
         MenuSlotIcons_Delete();
         ret = -1;
     }
-    else if (new & 1)
+    else if (new & KEY_A)
     {
         PlaySong(SE_MENU_SELECT);
         page->state = EQUIPMENT_MENU_STATE_LIST;
@@ -687,7 +687,7 @@ s32 EquipmentMenu_Update(struct EwramData_EntityData *page)
         EquipmentMenu_DrawStatPreview(page);
         page->stage = 0;
     }
-    else if (repeated & 0xC0)
+    else if (repeated & (KEY_UP | KEY_DOWN))
     {
         s32 b;
 
@@ -697,7 +697,7 @@ s32 EquipmentMenu_Update(struct EwramData_EntityData *page)
         page->ext.menuList.item = 0xFF;
         MENU_PAGE_DRAWN_TOP(page) = ret;
         b = page->subState;
-        page->subState = Mod((repeated & 0x40) ? b + 2 : b + 1, 3);
+        page->subState = Mod((repeated & KEY_UP) ? b + 2 : b + 1, 3);
         switch (page->subState)
         {
         case EQUIPMENT_MENU_SLOT_WEAPON:
@@ -754,7 +754,7 @@ void Equipment_PrepareBonuses(s32 category, s32 item)
             preview->stats[2] = preview->stats[2] + bonus->stats[2];
             preview->stats[3] = preview->stats[3] + bonus->stats[3];
             if (i != 0)
-                preview->flags |= bonus->flags;
+                preview->resistAttributes |= bonus->resistAttributes;
         }
     }
 }
@@ -787,7 +787,7 @@ void Player_RefreshEquipmentStats(void)
     current->playerState.preparedStats[1] = preview->stats[1];
     current->playerState.preparedStats[2] = preview->stats[2];
     current->playerState.preparedStats[3] = preview->stats[3];
-    current->playerState.preparedResistances = preview->flags;
+    current->playerState.preparedResistances = preview->resistAttributes;
     current->playerState.equipmentAttackBonus = preview->attack;
     current->playerState.equipmentDefenseBonus = preview->defense;
 

@@ -23,6 +23,7 @@
 #include "constants/item_categories.h"
 #include "constants/songs.h"
 #include "constants/equipment.h"
+#include "constants/soul_ids.h"
 
 void PlaySong(u32 song);
 extern const struct ArmorInfo sArmorInfo[];
@@ -324,7 +325,7 @@ void Shop_DrawList(struct GameState *owner, struct EwramData_EntityData *menu, s
             price = item->price;
             if (menu->state == SHOP_MENU_STATE_SELL)
                 price /= 2;
-            else if (stats->equippedYellowSoul == 9)
+            else if (stats->equippedYellowSoul == YELLOW_SOUL_TSUCHINOKO)
                 price = Div(price * 8, 10);
             HudMap_ZeroTiles(0x15, y2, 8 - HudMap_PrintPaddedNumber(0x1C, y2, owner->shopRowQuantities[row] * price, 1));
         }
@@ -571,7 +572,7 @@ void Shop_BuyItem(struct GameState *owner, struct EwramData_EntityData *menu, st
     else
         price = ((const struct ShopItemInfo *)Item_GetInfoByGlobalId(id))->price;
 
-    if (stats->equippedYellowSoul == 9)
+    if (stats->equippedYellowSoul == YELLOW_SOUL_TSUCHINOKO)
         price = Div(price * 8, 10);
     stats->currentGold -= count * price;
     owner->shopRowQuantities[menu->ext.shopPage.cursor] = 1;
@@ -607,7 +608,7 @@ s32 Shop_CanTrade(struct GameState *owner, struct EwramData_EntityData *menu, st
     }
     else if (owned + owner->shopRowQuantities[menu->ext.shopPage.cursor] <= 9)
     {
-        if (stats->equippedYellowSoul == 9)
+        if (stats->equippedYellowSoul == YELLOW_SOUL_TSUCHINOKO)
             price = Div(price * 8, 10);
         if (stats->currentGold >= price * owner->shopRowQuantities[menu->ext.shopPage.cursor])
             return 1;
@@ -635,13 +636,13 @@ void Shop_ShowConfirmWindow(void)
     rows[i] = 0;
     gEwramData->hBlankEffect.requestStart = 1;
     gIwramData.dispCnt |= DCNT_WIN0;
-    gDisplayRegisters.winOut_L = 0x3F;
-    gDisplayRegisters.winIn_L = 0x3E;
+    gDisplayRegisters.winOut_L = WIN0_ALL;
+    gDisplayRegisters.winIn_L = WIN0_ALL & ~WIN0_BG0;
     gDisplayRegisters.win0H = 0x28F0;
     gDisplayRegisters.win0V = 0x7898;
     gIwramData.dispCnt |= DCNT_WIN1;
-    gDisplayRegisters.winOut_L = 0x3F;
-    gDisplayRegisters.winIn_H = 0x2F;
+    gDisplayRegisters.winOut_L = WIN0_ALL;
+    gDisplayRegisters.winIn_H = (WIN1_ALL >> 8) & ~WIN0_OBJ;
     gDisplayRegisters.win1H = 0x28;
     gDisplayRegisters.win1V = 0x7898;
 }
@@ -738,12 +739,12 @@ s32 Shop_UpdateList(struct GameState *owner, struct EwramData_EntityData *menu)
         list = sShopLists[owner->shopId];
     if (menu->stage == 0)
     {
-        if (input & 2)
+        if (input & KEY_B)
         {
             PlaySong(SE_MENU_BACK);
             ret = 1;
         }
-        else if (input & 1)
+        else if (input & KEY_A)
         {
             if (Shop_CanTrade(owner, menu, stats, ShopItem(list->items, menu)))
             {
@@ -764,7 +765,7 @@ s32 Shop_UpdateList(struct GameState *owner, struct EwramData_EntityData *menu)
                 Shop_DrawList(owner, menu, stats, list, result);
         }
     }
-    else if ((input & 1) && menu->timer == 0)
+    else if ((input & KEY_A) && menu->timer == 0)
     {
         if (menu->state == SHOP_MENU_STATE_SELL)
             Shop_SellItem(owner, menu, stats, ShopItem(list->items, menu));
@@ -774,16 +775,16 @@ s32 Shop_UpdateList(struct GameState *owner, struct EwramData_EntityData *menu)
         Shop_DrawList(owner, menu, stats, list, 3);
         HudMap_ZeroTiles(0xA, 3, 9 - HudMap_PrintNumber(0x11, 9, stats->currentGold, 6, 6, 0));
         gEwramData->hBlankEffect.requestStop = 1;
-        gIwramData.dispCnt &= ~0x2000;
-        gIwramData.dispCnt &= ~0x4000;
+        gIwramData.dispCnt &= ~DCNT_WIN0;
+        gIwramData.dispCnt &= ~DCNT_WIN1;
         menu->stage = 0;
     }
-    else if (input & 3)
+    else if (input & (KEY_A | KEY_B))
     {
         PlaySong(SE_MENU_BACK);
         gEwramData->hBlankEffect.requestStop = 1;
-        gIwramData.dispCnt &= ~0x2000;
-        gIwramData.dispCnt &= ~0x4000;
+        gIwramData.dispCnt &= ~DCNT_WIN0;
+        gIwramData.dispCnt &= ~DCNT_WIN1;
         menu->stage = 0;
     }
     else if ((input & KEY_RIGHT) && menu->timer == 0)

@@ -6,6 +6,7 @@
 #include "structs/entity_func.h"
 #include "data/player_data.h"
 #include "structs/equipment_stats.h"
+#include "constants/item_ids.h"
 
 void WeaponMelee_Update(struct EwramData_EntityData *entity);
 void WeaponHeavy_Update(struct EwramData_EntityData *entity);
@@ -25,7 +26,7 @@ const u16 sJuliusWhipSounds[] = {
 };
 
 const struct WeaponInfo sUnarmedWeaponInfo = {
-    .name = 0x57,
+    .name = ITEM_ID_HANDGUN,
     .oneBasedIconId = 111,
     .iconPalette = 6,
     .attackAnimKind = 3,

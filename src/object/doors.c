@@ -160,7 +160,7 @@ void Gate_SetupGraphics(struct EwramData_EntityData *entity, s32 opened)
  * @brief 4D9DC | Object 0 init: Gate_SetupGraphics with spawnParam0; when the
  * player is inside the 0x28 x 0x28 area 0x14 px to its left (Entity_IsInRect),
  * set bits 0 and 8 of stateFlags, call Game_SetMenusEnabled(0), set openAngle to
- * 0x4000, GATE_STATE_ENTER and force player input 0x10 (0x20 when flipped); otherwise
+ * 0x4000, GATE_STATE_ENTER and force player input KEY_RIGHT (KEY_LEFT when flipped); otherwise
  * mark three tiles (Collision_SetBlock) 8 / 0x18 / 0x28 px above its room
  * position and reset openAngle and the state.
  */
@@ -178,7 +178,7 @@ void GateCreate(struct EwramData_EntityData *entity)
         Game_SetMenusEnabled(0);
         entity->ext.gate.openAngle = ANGLE_90;
         entity->state = GATE_STATE_ENTER;
-        SetPlayerInput(1, entity->flipX ? 0x20 : 0x10);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, entity->flipX ? KEY_LEFT : KEY_RIGHT);
         return;
     }
     x = (s16)entity->posX.split.pixel;
@@ -234,7 +234,7 @@ void GateUpdate(struct EwramData_EntityData *entity)
             break;
         if (gEwramData->playerState.player->ext.player.actionFlags & PLAYER_ACTION_BACKDASHING)
             break;
-        SetPlayerInput(1, 0);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
         gEwramData->gameState.stateFlags |= (STATE_EVENT_RUNNING | STATE_DOOR_ACTIVE);
         Game_SetMenusEnabled(0);
         PlaySong(0x115);
@@ -243,7 +243,7 @@ void GateUpdate(struct EwramData_EntityData *entity)
     case GATE_STATE_OPEN:
     {
         s32 x1, y1;
-        SetPlayerInput(1, 0);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
         if ((entity->ext.gate.openAngle += 0x100) <= 0x3FFF)
             break;
         x1 = (s16)entity->posX.split.pixel;
@@ -260,11 +260,11 @@ void GateUpdate(struct EwramData_EntityData *entity)
         break;
     }
     case GATE_STATE_WALK_THROUGH:
-        SetPlayerInput(1, entity->flipX ? 0x10 : 0x20);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, entity->flipX ? KEY_RIGHT : KEY_LEFT);
         break;
     case GATE_STATE_ENTER:
         Game_SetMenusEnabled(0);
-        SetPlayerInput(1, entity->flipX ? 0x20 : 0x10);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, entity->flipX ? KEY_LEFT : KEY_RIGHT);
         if (near)
             break;
         PlaySong(0x114);
@@ -273,7 +273,7 @@ void GateUpdate(struct EwramData_EntityData *entity)
     case GATE_STATE_CLOSE:
     {
         s32 x2, y2;
-        SetPlayerInput(1, 0);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
         if ((entity->ext.gate.openAngle -= 0x1A0) > 0)
             break;
         entity->ext.gate.openAngle = 0;
@@ -293,7 +293,7 @@ void GateUpdate(struct EwramData_EntityData *entity)
         break;
     }
     case GATE_STATE_DELETE:
-        SetPlayerInput(1, 0);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
         gEwramData->gameState.stateFlags &= ~(STATE_EVENT_RUNNING | STATE_DOOR_ACTIVE);
         entity->deleteRequested = 1;
         ObjAffine_Free(entity->ext.gate.affine0);
@@ -435,8 +435,8 @@ void BossDoorCreate(struct EwramData_EntityData *entity)
         return;
     }
     Door_SetupGraphics(entity);
-    gDisplayRegisters.winOut_L = 0x3F;
-    gDisplayRegisters.winOut_H = 0x2F;
+    gDisplayRegisters.winOut_L = WIN0_ALL;
+    gDisplayRegisters.winOut_H = (WIN1_ALL >> 8) & ~WIN0_OBJ;
     if (entity->spawnParam1 == 7)
     {
         entity->ext.door.palette = 9;
@@ -448,7 +448,7 @@ void BossDoorCreate(struct EwramData_EntityData *entity)
     {
         entity->ext.door.openHeight = 0x30;
         entity->state = BOSS_DOOR_STATE_ENTER;
-        SetPlayerInput(1, 0);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
         RedSoul_CancelAll();
         pp = &gEwramData->playerState.player;
         player = *pp;
@@ -577,7 +577,7 @@ void BossDoorUpdate(struct EwramData_EntityData *entity)
         break;
     }
     case BOSS_DOOR_STATE_WALK_THROUGH:
-        SetPlayerInput(1, entity->ext.door.onRight ? 0x10 : 0x20);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, entity->ext.door.onRight ? KEY_RIGHT : KEY_LEFT);
         break;
     case BOSS_DOOR_STATE_ENTER:
     {
@@ -585,7 +585,7 @@ void BossDoorUpdate(struct EwramData_EntityData *entity)
         s32 x, y;
         struct EwramData_EntityData *player;
 
-        SetPlayerInput(1, entity->ext.door.onRight ? 0x20 : 0x10);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, entity->ext.door.onRight ? KEY_LEFT : KEY_RIGHT);
         player = gEwramData->playerState.player;
         if (Entity_IsInRect(entity, (s16)(player->posX.split.pixel - 0x1C), (s16)player->posY.split.pixel, 0x38, 0x22))
             break;
@@ -602,11 +602,11 @@ void BossDoorUpdate(struct EwramData_EntityData *entity)
         break;
     }
     case BOSS_DOOR_STATE_CLOSE:
-        SetPlayerInput(1, 0);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
         if (--entity->ext.door.openHeight != 0)
             break;
         gEwramData->gameState.stateFlags &= ~(STATE_EVENT_RUNNING | STATE_DOOR_ACTIVE);
-        gIwramData.dispCnt &= 0x7FFF;
+        gIwramData.dispCnt &= ~DCNT_WINOBJ;
         if (entity->spawnParam0 > 1)
             entity->state = BOSS_DOOR_STATE_DELETE;
         else
@@ -631,8 +631,8 @@ void LinkPlayDoorCreate(struct EwramData_EntityData *entity)
     s32 x, y;
     struct BgLayerState *bg;
     Door_SetupGraphics(entity);
-    gDisplayRegisters.winOut_L = 0x3F;
-    gDisplayRegisters.winOut_H = 0x2F;
+    gDisplayRegisters.winOut_L = WIN0_ALL;
+    gDisplayRegisters.winOut_H = (WIN1_ALL >> 8) & ~WIN0_OBJ;
     x = (s16)entity->posX.split.pixel;
     bg = &gEwramData->bgInfo[1];
     x += (s16)bg->xPos.split.pixel;
@@ -684,7 +684,7 @@ void LinkPlayDoorUpdate(struct EwramData_EntityData *entity)
             break;
         }
         if ((u32)((s16)entity->posX.split.pixel - (s16)gEwramData->playerState.player->posX.split.pixel + 0x18) <= 0x2F)
-            SetPlayerInput(1, entity->flipX ? 0x20 : 0x10);
+            SetPlayerInput(INPUT_PRIORITY_HIGH, entity->flipX ? KEY_LEFT : KEY_RIGHT);
         if ((u32)((s16)entity->posX.split.pixel - (s16)gEwramData->playerState.player->posX.split.pixel + 0x13) > 0x26)
         {
             entity->timer = 0;
@@ -699,11 +699,11 @@ void LinkPlayDoorUpdate(struct EwramData_EntityData *entity)
         if ((s16)ew->playerState.linkTargetProxy->posX.split.pixel != (s16)p2->posX.split.pixel)
             break;
         entity->timer = 4;
-        SetPlayerInput(1, entity->flipX ? 0x20 : 0x10);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, entity->flipX ? KEY_LEFT : KEY_RIGHT);
         entity->state = BARRIER_DOOR_STATE_WALK_TO_DOOR;
         break;
     case BARRIER_DOOR_STATE_WALK_TO_DOOR:
-        SetPlayerInput(1, entity->flipX ? 0x20 : 0x10);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, entity->flipX ? KEY_LEFT : KEY_RIGHT);
         if (entity->timer)
         {
             entity->timer--;
@@ -713,7 +713,7 @@ void LinkPlayDoorUpdate(struct EwramData_EntityData *entity)
         break;
     case BARRIER_DOOR_STATE_OPEN:
         if (gEwramData->gameState.linkPlay)
-            SetPlayerInput(1, entity->flipX ? 0x20 : 0x10);
+            SetPlayerInput(INPUT_PRIORITY_HIGH, entity->flipX ? KEY_LEFT : KEY_RIGHT);
         if (entity->ext.door.openHeight == 0)
         {
             x = (s16)entity->posX.split.pixel;
@@ -733,7 +733,7 @@ void LinkPlayDoorUpdate(struct EwramData_EntityData *entity)
         }
         break;
     case BARRIER_DOOR_STATE_WALK_THROUGH:
-        SetPlayerInput(1, entity->flipX ? 0x20 : 0x10);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, entity->flipX ? KEY_LEFT : KEY_RIGHT);
         break;
     }
 }
@@ -784,15 +784,15 @@ void OneWayBossDoorCreate(struct EwramData_EntityData *entity)
         return;
     }
     Door_SetupGraphics(entity);
-    gDisplayRegisters.winOut_L = 0x3F;
-    gDisplayRegisters.winOut_H = 0x2F;
+    gDisplayRegisters.winOut_L = WIN0_ALL;
+    gDisplayRegisters.winOut_H = (WIN1_ALL >> 8) & ~WIN0_OBJ;
     found = Door_PlayerPassed(entity);
     if (found)
     {
         entity->ext.door.openHeight = 0x30;
         found = 0;
         entity->state = BOSS_DOOR_STATE_ENTER;
-        SetPlayerInput(1, 0);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
         RedSoul_CancelAll();
         pp = &gEwramData->playerState.player;
         player = *pp;
@@ -918,14 +918,14 @@ void OneWayBossDoorUpdate(struct EwramData_EntityData *entity)
         break;
     }
     case BOSS_DOOR_STATE_WALK_THROUGH:
-        SetPlayerInput(1, entity->ext.door.onRight ? 0x10 : 0x20);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, entity->ext.door.onRight ? KEY_RIGHT : KEY_LEFT);
         break;
     case BOSS_DOOR_STATE_ENTER:
     {
         struct BgLayerState *bg;
         s32 x, y;
 
-        SetPlayerInput(1, entity->ext.door.onRight ? 0x20 : 0x10);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, entity->ext.door.onRight ? KEY_LEFT : KEY_RIGHT);
         if (IsBeside(entity))
             break;
         x = (s16)entity->posX.split.pixel;
@@ -941,7 +941,7 @@ void OneWayBossDoorUpdate(struct EwramData_EntityData *entity)
         break;
     }
     case BOSS_DOOR_STATE_CLOSE:
-        SetPlayerInput(1, 0);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
         if (--entity->ext.door.openHeight != 0)
             break;
         gEwramData->gameState.stateFlags &= ~(STATE_EVENT_RUNNING | STATE_DOOR_ACTIVE);
@@ -979,15 +979,15 @@ void BarrierDoorCreate(struct EwramData_EntityData *entity)
 
     Door_SetupGraphics(entity);
     entity->palette = 5;
-    gDisplayRegisters.winOut_L = 0x3F;
-    gDisplayRegisters.winOut_H = 0x2F;
+    gDisplayRegisters.winOut_L = WIN0_ALL;
+    gDisplayRegisters.winOut_H = (WIN1_ALL >> 8) & ~WIN0_OBJ;
     player = gEwramData->playerState.player;
     if (Entity_IsInRect(entity, (s16)(player->posX.split.pixel - 0x1C), player->posY.split.pixel, 0x38, 0x22)
         || (flag = gEwramData->gameState.bossEventFlags & BOSS_DEFEATED_JULIUS) != 0)
     {
         entity->ext.door.openHeight = 0x30;
         entity->state = BOSS_DOOR_STATE_ENTER;
-        SetPlayerInput(1, 0);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
         return;
     }
     x = (s16)entity->posX.split.pixel;
@@ -1055,14 +1055,14 @@ void BarrierDoorUpdate(struct EwramData_EntityData *entity)
         ObjPalette_StartColorFade(1, 1, 1, 0x4000, 0x10000, 0x10);
         ew = gEwramData;
         ew->playerState.pendingHitDamage = 1;
-        ew->playerState.hitReaction = 3;
+        ew->playerState.hitReaction = HIT_REACTION_LAUNCH;
         ew->playerState.hitSourceX = ew->playerState.player->posX.whole + 0x80000;
         ew->playerState.hitSourceY = ew->playerState.player->posY.whole;
         Player_SetKnockbackVelocity(0x40000, -0x10000);
         break;
     }
     case BARRIER_DOOR_STATE_WALK_TO_DOOR:
-        SetPlayerInput(1, entity->flipX ? 0x20 : 0x10);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, entity->flipX ? KEY_LEFT : KEY_RIGHT);
         if (entity->timer)
         {
             entity->timer--;
@@ -1072,7 +1072,7 @@ void BarrierDoorUpdate(struct EwramData_EntityData *entity)
         break;
     case BARRIER_DOOR_STATE_OPEN:
         if (gEwramData->gameState.linkPlay)
-            SetPlayerInput(1, entity->flipX ? 0x20 : 0x10);
+            SetPlayerInput(INPUT_PRIORITY_HIGH, entity->flipX ? KEY_LEFT : KEY_RIGHT);
         if (entity->ext.door.openHeight == 0)
         {
             x = (s16)entity->posX.split.pixel;
@@ -1091,7 +1091,7 @@ void BarrierDoorUpdate(struct EwramData_EntityData *entity)
         }
         break;
     case BARRIER_DOOR_STATE_WALK_THROUGH:
-        SetPlayerInput(1, entity->flipX ? 0x20 : 0x10);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, entity->flipX ? KEY_LEFT : KEY_RIGHT);
         break;
     }
 }
@@ -1108,8 +1108,8 @@ void ProximityDoorCreate(struct EwramData_EntityData *entity)
     Door_SetupGraphics(entity);
     entity->animFrame = 0x7D;
     entity->palette = 7;
-    gDisplayRegisters.winOut_L = 0x3F;
-    gDisplayRegisters.winOut_H = 0x2F;
+    gDisplayRegisters.winOut_L = WIN0_ALL;
+    gDisplayRegisters.winOut_H = (WIN1_ALL >> 8) & ~WIN0_OBJ;
     player = gEwramData->playerState.player;
     if (Entity_IsInRect(entity, (s16)(player->posX.split.pixel - 0x1C), player->posY.split.pixel, 0x38, 0x22))
         entity->ext.door.openHeight = 0x30;
@@ -1446,7 +1446,7 @@ void RoomEffectUpdate(struct EwramData_EntityData *entity)
         break;
     case 0:
     case 2:
-        gDisplayRegisters.bldCnt = 0xE40;
+        gDisplayRegisters.bldCnt = BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG1_SECOND_TARGET_PIXEL | BLDCNT_BG2_SECOND_TARGET_PIXEL | BLDCNT_BG3_SECOND_TARGET_PIXEL;
         break;
     }
 }

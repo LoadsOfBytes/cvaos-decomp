@@ -855,7 +855,7 @@ void KillerFishSwarm_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     effect.attack = entity->attack;
     effect.attributes = 0;
     effect.unused = 0;
-    effect.reaction = 1;
+    effect.reaction = HIT_REACTION_KNOCKBACK;
     effect.sourceX = entity->posX.whole;
     effect.sourceY = entity->posY.whole;
     entity->ext.killerFishSwarm.bitPlayer = 1;
@@ -916,5 +916,5 @@ u8 KillerFish_LoadGraphics(struct EwramData_EntityData *entity)
  */
 void KillerFish_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
-    Entity_DamagePlayerOnContact(entity, 0, 0, 0);
+    Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }

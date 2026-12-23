@@ -14,6 +14,8 @@
 #include "data/player_data.h"
 
 #include "fixed_point.h"
+#include "constants/attack_attributes.h"
+#include "constants/soul_ids.h"
 
 /*
  * Probe points relative to the player's feet (room pixels), shared by Soma and
@@ -439,9 +441,9 @@ static inline void SpikeDamage(struct EwramData_EntityData *entity, u16 kind)
 
             hit.attack = dmg;
         }
-        hit.attributes = 1;
+        hit.attributes = ATTACK_ATTR_SLASH;
         hit.unused = 0;
-        hit.reaction = kind != 0;
+        hit.reaction = kind != 0 ? HIT_REACTION_KNOCKBACK : HIT_REACTION_FLINCH;
         hit.sourceX = entity->posX.whole;
         hit.sourceY = entity->posY.whole;
         Player_ApplyContactDamage(&hit);
@@ -551,7 +553,7 @@ static inline void GroundControl(struct EwramData_EntityData *entity, s32 max)
 
 static inline void TrySlide(struct EwramData_EntityData *entity)
 {
-    if (Player_HasAbility(1) && !(FLAGS(entity) & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_ON_DROP_THROUGH_FLOOR)) && (HELD & KEY_DOWN)
+    if (Player_HasAbility(ABILITY_SLIDE) && !(FLAGS(entity) & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_WEAPON_ATTACK | PLAYER_ACTION_RED_SOUL | PLAYER_ACTION_ON_DROP_THROUGH_FLOOR)) && (HELD & KEY_DOWN)
         && (NEW & gEwramData->playerStatus.jumpButton))
     {
         entity->state = 3;

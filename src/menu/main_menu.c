@@ -27,6 +27,8 @@
 #include "text12.h"
 #include "data/graphics.h"
 #include "constants/game_flags.h"
+#include "constants/areas.h"
+#include "constants/languages.h"
 
 /* Steps of MainMenu_UpdateDataCopy. */
 enum {
@@ -196,10 +198,10 @@ static inline void SaveMenu_AttachLanguageSprite(struct EwramData_EntityData *en
     memcpy(table, sSaveMenuSpriteResources, sizeof(sSaveMenuSpriteResources));
     switch (gEwramData->gameState.language)
     {
-    case 2:
+    case LANGUAGE_FRENCH:
         sprite = sprite + 6;
         break;
-    case 3:
+    case LANGUAGE_GERMAN:
         sprite = sprite + 12;
         break;
     }
@@ -754,10 +756,10 @@ void MainMenu_InitEntity(struct EwramData_EntityData *entity)
     default:
         ObjGfx_LoadResource((u8 *)sSaveMenuSpriteGfx3, 0);
         break;
-    case 2:
+    case LANGUAGE_FRENCH:
         ObjGfx_LoadResource((u8 *)sSaveMenuSpriteGfx9, 0);
         break;
-    case 3:
+    case LANGUAGE_GERMAN:
         ObjGfx_LoadResource((u8 *)sSaveMenuSpriteGfx15, 0);
         break;
     }
@@ -766,10 +768,10 @@ void MainMenu_InitEntity(struct EwramData_EntityData *entity)
     default:
         ObjGfx_LoadResource((u8 *)sSaveMenuSpriteGfx2, 0);
         break;
-    case 2:
+    case LANGUAGE_FRENCH:
         ObjGfx_LoadResource((u8 *)sSaveMenuSpriteGfx8, 0);
         break;
-    case 3:
+    case LANGUAGE_GERMAN:
         ObjGfx_LoadResource((u8 *)sSaveMenuSpriteGfx14, 0);
         break;
     }
@@ -778,10 +780,10 @@ void MainMenu_InitEntity(struct EwramData_EntityData *entity)
     default:
         gfx = ObjGfx_LoadResource((u8 *)sMenuCursorGfx, 0);
         break;
-    case 2:
+    case LANGUAGE_FRENCH:
         gfx = ObjGfx_LoadResource((u8 *)sMenuCursorGfxLanguage2, 0);
         break;
-    case 3:
+    case LANGUAGE_GERMAN:
         gfx = ObjGfx_LoadResource((u8 *)sMenuCursorGfxLanguage3, 0);
         break;
     }
@@ -815,12 +817,12 @@ void MainMenu_FreeEntity(struct EwramData_EntityData *entity)
 {
     switch (gEwramData->gameState.language)
     {
-    case 2:
+    case LANGUAGE_FRENCH:
         ObjGfx_Unload(ObjGfx_Find((u8 *)sMenuCursorGfxLanguage2));
         ObjGfx_Unload(ObjGfx_Find((u8 *)sSaveMenuSpriteGfx9));
         ObjGfx_Unload(ObjGfx_Find((u8 *)sSaveMenuSpriteGfx8));
         break;
-    case 3:
+    case LANGUAGE_GERMAN:
         ObjGfx_Unload(ObjGfx_Find((u8 *)sMenuCursorGfxLanguage3));
         ObjGfx_Unload(ObjGfx_Find((u8 *)sSaveMenuSpriteGfx15));
         ObjGfx_Unload(ObjGfx_Find((u8 *)sSaveMenuSpriteGfx14));
@@ -903,7 +905,7 @@ void MainMenu_DrawSlotSummary(struct EwramData_EntityData *entity, struct SaveHe
 
     switch (gEwramData->gameState.language)
     {
-    case 2:
+    case LANGUAGE_FRENCH:
         HudMap_WriteTiles(tileX, tileY - 1, (panel << 0x5) + 0xC0C0, 0xC);
         Text8_SetRegion(0, panel + 6, 0x1E, 1);
         Text8_ClearRegion();
@@ -911,7 +913,7 @@ void MainMenu_DrawSlotSummary(struct EwramData_EntityData *entity, struct SaveHe
         Text8_Print((void *)Text_GetLocalizedEntry(area + 0x3B7), 0);
         break;
 
-    case 3:
+    case LANGUAGE_GERMAN:
         if (SaveHeader_GetDisplayArea(header) == 7 || SaveHeader_GetDisplayArea(header) == 0xC)
         {
             HudMap_WriteTiles(tileX, tileY - 2, (panel << 5) - 0x3F40, 8);
@@ -931,8 +933,8 @@ void MainMenu_DrawSlotSummary(struct EwramData_EntityData *entity, struct SaveHe
     default:
         switch (header->area)
         {
-        case 7:
-        case 12:
+        case AREA_RESERVOIR:
+        case AREA_CEMETERY:
             HudMap_WriteTiles(tileX, tileY - 2, (panel << 5) - 0x3F40, 7);
             HudMap_WriteTiles(tileX + 4, tileY - 1, (panel << 5) - 0x3F39, 0xC);
             break;
@@ -1823,10 +1825,10 @@ void SaveSelect_SetupMessageWindow(s32 choice)
     BgPalette_LoadRange((u8 *)sSaveSelectBgPalette, 3, 1, 0xD);
     switch (gEwramData->gameState.language)
     {
-    case 2:
+    case LANGUAGE_FRENCH:
         Gfx_CopyResource((u8 *)sLocalizedWindowGfxLanguage2, VRAM_BASE + 0xA000, 0);
         break;
-    case 3:
+    case LANGUAGE_GERMAN:
         Gfx_CopyResource((u8 *)sLocalizedWindowGfxLanguage3, VRAM_BASE + 0xA000, 0);
         break;
     default:
@@ -1878,10 +1880,10 @@ void SaveSelect_InitScreen(struct EwramData_EntityData *entity)
 
     switch (gEwramData->gameState.language)
     {
-    case 2:
+    case LANGUAGE_FRENCH:
         Gfx_CopyResource((u8 *)sSaveMenuSpriteGfx9, VRAM_BASE + 0x4000, 0);
         break;
-    case 3:
+    case LANGUAGE_GERMAN:
         Gfx_CopyResource((u8 *)sSaveMenuSpriteGfx15, VRAM_BASE + 0x4000, 0);
         break;
     default:
@@ -2161,11 +2163,11 @@ s32 MainMenu_UpdateNameEntry(struct EwramData_EntityData *entity)
     action = 0;
     result = 0;
 
-    if (input & 8)
+    if (input & KEY_START)
     {
         action = 1;
     }
-    else if (input & 1)
+    else if (input & KEY_A)
     {
         if (key < 0x22)
         {
@@ -2187,7 +2189,7 @@ s32 MainMenu_UpdateNameEntry(struct EwramData_EntityData *entity)
             action = 1;
         }
     }
-    else if (input & 2)
+    else if (input & KEY_B)
     {
         action = 3;
     }

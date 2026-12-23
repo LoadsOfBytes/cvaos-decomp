@@ -93,7 +93,7 @@ s32 DebugDispTest_Run(s32 testIndex)
     case DEBUG_TEST_STAGE_RUN:
         Entity_UpdateAll();
         def->updateFunc(&sDebugDisplayTestState);
-        if ((gEwramData->inputData.heldInput & (4 | 2)) == (4 | 2))
+        if ((gEwramData->inputData.heldInput & (KEY_SELECT | KEY_B)) == (KEY_SELECT | KEY_B))
         {
             DebugTest_SetStage(DEBUG_TEST_STAGE_EXIT);
         }
@@ -515,14 +515,14 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
 
         if (entity->ext.debugWalker.airState == 1)
         {
-            if ((entity->ext.debugWalker.airState == 1) && (gEwramData->inputData.playerNewInput & 1))
+            if ((entity->ext.debugWalker.airState == 1) && (gEwramData->inputData.playerNewInput & KEY_A))
             {
                 entity->ext.debugWalker.airState = 2;
                 entity->velY.whole = -Q16(4);
                 entity->accelY.whole = 0;
             }
         }
-        if ((gEwramData->inputData.playerNewInput & 1) && (gEwramData->inputData.playerHeldInput & KEY_UP))
+        if ((gEwramData->inputData.playerNewInput & KEY_A) && (gEwramData->inputData.playerHeldInput & KEY_UP))
         {
             entity->ext.debugWalker.airState = 1;
             entity->velY.whole = -Q16(10);
@@ -542,7 +542,7 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
             }
             if (entity->ext.debugWalker.airState == 0)
             {
-                if (gEwramData->inputData.playerNewInput & 1)
+                if (gEwramData->inputData.playerNewInput & KEY_A)
                 {
                     entity->ext.debugWalker.airState = 1;
                     entity->velY.whole = -Q16(5.125);
@@ -566,7 +566,7 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
 
             if (entity->velY.whole < -Q16(0.25))
             {
-                if (!(gEwramData->inputData.playerHeldInput & 1))
+                if (!(gEwramData->inputData.playerHeldInput & KEY_A))
                 {
                     entity->velY.whole = -Q16(0.25);
                     entity->accelY.whole = -Q16(0.125);
@@ -578,7 +578,7 @@ void DebugLinkTestWalker_Update(struct EwramData_EntityData *entity)
             }
             if (entity->velY.whole > -Q16(2) && entity->velY.whole < Q16(0.125))
             {
-                if (gEwramData->inputData.playerHeldInput & 1)
+                if (gEwramData->inputData.playerHeldInput & KEY_A)
                 {
                     entity->accelY.whole -= 0x800;
                     if (entity->accelY.whole < -0x2800)
@@ -852,14 +852,14 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
 
         if (entity->ext.debugWalker.airState == 1)
         {
-            if ((entity->ext.debugWalker.airState == 1) && (gEwramData->inputData.playerNewInput & 1))
+            if ((entity->ext.debugWalker.airState == 1) && (gEwramData->inputData.playerNewInput & KEY_A))
             {
                 entity->ext.debugWalker.airState = 2;
                 entity->velY.whole = -Q16(4);
                 entity->accelY.whole = 0;
             }
         }
-        if ((gEwramData->inputData.playerNewInput & 1) && (gEwramData->inputData.playerHeldInput & KEY_DOWN))
+        if ((gEwramData->inputData.playerNewInput & KEY_A) && (gEwramData->inputData.playerHeldInput & KEY_DOWN))
         {
             entity->ext.debugWalker.airState = 1;
             entity->velY.whole = -Q16(10);
@@ -879,7 +879,7 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
             }
             if (entity->ext.debugWalker.airState == 0)
             {
-                if (gEwramData->inputData.playerNewInput & 1)
+                if (gEwramData->inputData.playerNewInput & KEY_A)
                 {
                     entity->ext.debugWalker.airState = 1;
                     entity->velY.whole = -Q16(5.125);
@@ -909,7 +909,7 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
 
             if (entity->velY.whole < -Q16(0.25))
             {
-                if (!(gEwramData->inputData.playerHeldInput & 1))
+                if (!(gEwramData->inputData.playerHeldInput & KEY_A))
                 {
                     entity->velY.whole = -Q16(0.25);
                     entity->accelY.whole = -Q16(0.125);
@@ -921,7 +921,7 @@ void DebugTestWalkerUnused_Update(struct EwramData_EntityData *entity)
             }
             if (entity->velY.whole > -Q16(2) && entity->velY.whole < Q16(0.125))
             {
-                if (gEwramData->inputData.playerHeldInput & 1)
+                if (gEwramData->inputData.playerHeldInput & KEY_A)
                 {
                     entity->accelY.whole -= 0x800;
                     if (entity->accelY.whole < -0x2800)

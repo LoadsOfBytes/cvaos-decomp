@@ -40,6 +40,8 @@
 #include "constants/songs.h"
 #include "constants/hit_flags.h"
 #include "constants/entity_states.h"
+#include "constants/attack_attributes.h"
+#include "constants/game_state_flags.h"
 #include "math_inline.h"
 
 extern void *memcpy(void *, const void *, unsigned long);
@@ -352,7 +354,7 @@ void Graham_UpdateIntro(struct EwramData_EntityData *entity)
         break;
     }
     case GRAHAM_INTRO_WAIT:
-        SetPlayerInput(2, 0);
+        SetPlayerInput(INPUT_PRIORITY_LOW, KEY_NONE);
         if (--entity->timer == 255)
             entity->stage++;
         break;
@@ -628,9 +630,9 @@ void Graham_UpdateDefeatScene(struct EwramData_EntityData *entity)
         case 0:
             if (gEwramData->gameState.bossRushMode == 0)
             {
-                gEwramData->gameState.stateFlags |= 0x20;
+                gEwramData->gameState.stateFlags |= STATE_HUD_HIDDEN;
                 DMA_FILL_32(3, inner, (u8 *)VRAM_BASE + 0x4000, 0x2000);
-                gEwramData->gameState.stateFlags |= 0x10000;
+                gEwramData->gameState.stateFlags |= STATE_ENDING_SEQUENCE;
                 if ((entity->ext.graham.flags & GRAHAM_FLAG_SOUL_SET) ? Graham_CreateSceneObject(entity, 3) : Graham_CreateSceneObject(entity, 7))
                 {
                     entity->stage++;
@@ -643,7 +645,7 @@ void Graham_UpdateDefeatScene(struct EwramData_EntityData *entity)
             entity->ext.graham.flags |= GRAHAM_FLAG_DEFEAT_START;
             break;
         case 1:
-            if (object && (!object->updateFunc || object->enemyId != 32))
+            if (object && (!object->updateFunc || object->enemyId != OBJECT_ID_EVENT_SCENE_CONTROLLER))
             {
                 entity->subState++;
                 entity->stage = 0;
@@ -787,7 +789,7 @@ void Graham_UpdateDefeatScene(struct EwramData_EntityData *entity)
     {
         s32 inner;
         s32 jitterX, jitterY;
-        SetPlayerInput(1, 0);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
         inner = entity->stage;
         if (inner == 0)
         {
@@ -841,16 +843,16 @@ void Graham_UpdateDefeatScene(struct EwramData_EntityData *entity)
         }
         if ((entity->subState == GRAHAM_DEFEAT_BREAKUP || entity->subState == GRAHAM_DEFEAT_UNLOAD) && gEwramData->gameState.bossRushMode == 0)
         {
-            s32 input = 0;
+            s32 input = KEY_NONE;
             s32 x = 170;
             if ((s8)Player_GetZoneAroundX(x, 60, 30) == 1)
             {
                 s32 playerX = (s16)gEwramData->playerState.player->posX.split.pixel;
-                input = x < playerX ? 32 : 16;
+                input = x < playerX ? KEY_LEFT : KEY_RIGHT;
             }
-            if (input == 0)
+            if (input == KEY_NONE)
                 gEwramData->playerState.player->flipX = 1;
-            SetPlayerInput(1, input);
+            SetPlayerInput(INPUT_PRIORITY_HIGH, input);
         }
     }
     if (entity->subState != GRAHAM_DEFEAT_END)
@@ -2133,7 +2135,7 @@ void GrahamFirstForm_UpdateTransition(struct EwramData_EntityData *entity)
             entity->timer = 0x40;
             break;
         case GRAHAM_TRANSITION_SCENE_WAIT_SCENE:
-            if (object != NULL && (!object->updateFunc || object->enemyId != 0x20))
+            if (object != NULL && (!object->updateFunc || object->enemyId != OBJECT_ID_EVENT_SCENE_CONTROLLER))
             {
                 entity->subState = GRAHAM_TRANSITION_LOAD_GRAPHICS;
                 entity->stage = 0;
@@ -3380,10 +3382,10 @@ void GrahamSpreadProjectile_DamagePlayerOnContact(struct EwramData_EntityData *e
 {
     struct PlayerContactDamage contactDamage;
 
-    contactDamage.attributes = 2;
+    contactDamage.attributes = ATTACK_ATTR_FIRE;
     contactDamage.unused = 0;
     contactDamage.attack = entity->attack;
-    contactDamage.reaction = 0;
+    contactDamage.reaction = HIT_REACTION_FLINCH;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);

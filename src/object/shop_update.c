@@ -30,6 +30,7 @@
 #include "menu_common.h"
 #include "constants/game_flags.h"
 #include "constants/songs.h"
+#include "constants/languages.h"
 #include "structs/entity_render_flags.h"
 #include "bg_and_collision.h"
 #include "hitbox.h"
@@ -55,19 +56,19 @@ void Shop_SetupBackgrounds(void)
 {
     u8 *localizedGfx;
 
-    gIwramData.dispCnt &= 0x13FF;
-    gDisplayRegisters.bgCnt[0] = 0x1C04;
-    gDisplayRegisters.bgCnt[1] = 0x1D01;
+    gIwramData.dispCnt &= ~(DCNT_BG2 | DCNT_BG3 | DCNT_WIN0 | DCNT_WIN1 | DCNT_WINOBJ);
+    gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(1, 28, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256);
+    gDisplayRegisters.bgCnt[1] = CREATE_BGCNT(0, 29, BGCNT_HIGH_MID_PRIORITY, BGCNT_SIZE_256x256);
     gDisplayRegisters.bgOfs[0].hOfs = 0;
     gDisplayRegisters.bgOfs[0].vOfs = 0;
     BgPalette_Load(sShopBgPalette);
     switch (gEwramData->gameState.language)
     {
-    case 2:
+    case LANGUAGE_FRENCH:
         Gfx_CopyResource(sShopBgGfxLanguage2, (void *)VRAM_BASE, 0);
         localizedGfx = sLocalizedWindowGfxLanguage2;
         break;
-    case 3:
+    case LANGUAGE_GERMAN:
         Gfx_CopyResource(sShopBgGfxLanguage3, (void *)VRAM_BASE, 0);
         Gfx_CopyResource(sShopBgGfxLanguage3Extra, (void *)(VRAM_BASE + 0x2000), 0);
         localizedGfx = sLocalizedWindowGfxLanguage3;
@@ -100,7 +101,7 @@ void Shop_Open(void)
     Palette_SaveState();
     BgMap_SaveSelection(1);
     gEwramData->bgControlMinWriteLevel = gEwramData->unusedWriteLevel = 3;
-    gDisplayRegisters.bldCnt = 0xFF;
+    gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
     gEwramData->paused = 1;
     gameState->subMode = SUB_MODE_SHOP;
     gameState->subModeStep = 0;
@@ -153,10 +154,10 @@ s32 Shop_Update(struct GameState *context)
             Text12_PrintTwoLineEntryAt(menu->subState + 948, 2);
             switch (gEwramData->gameState.language)
             {
-            case 2:
+            case LANGUAGE_FRENCH:
                 bg = (void *)sShopBgMap3;
                 break;
-            case 3:
+            case LANGUAGE_GERMAN:
                 bg = (void *)sShopBgMap2;
                 break;
             default:
@@ -173,9 +174,9 @@ s32 Shop_Update(struct GameState *context)
             context->subModeStep++;
         break;
     case SHOP_STEP_SELECT_CATEGORY:
-        if (pressed & 3)
+        if (pressed & (KEY_A | KEY_B))
         {
-            if ((pressed & 2) || menu->subState == 2)
+            if ((pressed & KEY_B) || menu->subState == 2)
             {
                 PlaySong(SE_MENU_BACK);
                 context->subModeStep++;
@@ -187,10 +188,10 @@ s32 Shop_Update(struct GameState *context)
                 context->subModeStep = SHOP_STEP_OPEN_LIST;
             }
         }
-        else if (repeated & 0xC0)
+        else if (repeated & (KEY_UP | KEY_DOWN))
         {
             s32 choice = menu->subState;
-            s32 direction = repeated & 0x40;
+            s32 direction = repeated & KEY_UP;
             s32 next = choice + 1;
             if (direction)
                 next = choice + 2;
@@ -209,10 +210,10 @@ s32 Shop_Update(struct GameState *context)
             MenuItemIcon_Delete();
             switch (gEwramData->gameState.language)
             {
-            case 2:
+            case LANGUAGE_FRENCH:
                 gfx = (void *)sMenuCursorGfxLanguage2;
                 break;
-            case 3:
+            case LANGUAGE_GERMAN:
                 gfx = (void *)sMenuCursorGfxLanguage3;
                 break;
             default:
@@ -239,7 +240,7 @@ s32 Shop_Update(struct GameState *context)
         {
             struct EwramData *updated;
 
-            gDisplayRegisters.bldCnt |= 0x3F00;
+            gDisplayRegisters.bldCnt |= BLDCNT_SCREEN_SECOND_TARGET;
             gEwramData->paused = 0;
             updated = gEwramData;
             updated->unusedWriteLevel = 0;
@@ -253,10 +254,10 @@ s32 Shop_Update(struct GameState *context)
             menu->state = menu->subState + 1;
             switch (gEwramData->gameState.language)
             {
-            case 2:
+            case LANGUAGE_FRENCH:
                 BgMap_Setup(1, sShopBgMaps[menu->subState + 2], 0, 0);
                 break;
-            case 3:
+            case LANGUAGE_GERMAN:
                 BgMap_Setup(1, sShopBgMaps[menu->subState + 4], 0, 0);
                 break;
             default:
@@ -294,10 +295,10 @@ s32 Shop_Update(struct GameState *context)
             Text12_PrintTwoLineEntryAt(menu->subState + 948, 2);
             switch (gEwramData->gameState.language)
             {
-            case 2:
+            case LANGUAGE_FRENCH:
                 bg = (void *)sShopBgMap3;
                 break;
-            case 3:
+            case LANGUAGE_GERMAN:
                 bg = (void *)sShopBgMap2;
                 break;
             default:
@@ -347,7 +348,7 @@ void EventSceneControllerCreate(struct EwramData_EntityData *entity)
     Game_SetMenusEnabled(0);
     gEwramData->gameState.sceneController = entity;
     if (gEwramData->gameState.stateFlags & STATE_EVENT_RUNNING)
-        SetPlayerInput(1, 0);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
     Conversation_Reset();
 }
 
@@ -367,7 +368,7 @@ void EventSceneControllerUpdate(struct EwramData_EntityData *entity)
         if (ewram->gameState.textWindowOpening)
             TextWindow_AdjustOpening(-3);
     }
-    else if ((gEwramData->inputData.newInput & 8) && (ewram->gameState.systemFlags & 2)
+    else if ((gEwramData->inputData.newInput & KEY_START) && (ewram->gameState.systemFlags & 2)
         && !(gEwramData->gameState.stateFlags & STATE_ENDING_SEQUENCE))
     {
         ewram->gameState.textWindowState = TEXT_WINDOW_STATE_HIDE;
@@ -375,7 +376,7 @@ void EventSceneControllerUpdate(struct EwramData_EntityData *entity)
     playerInputs = sEventSceneUpdateFuncs[entity->spawnParam0](entity);
     if (gEwramData->gameState.stateFlags & STATE_EVENT_RUNNING)
     {
-        SetPlayerInput(1, playerInputs);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, playerInputs);
         Game_SetMenusEnabled(0);
     }
     else

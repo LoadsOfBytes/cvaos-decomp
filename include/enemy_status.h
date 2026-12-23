@@ -11,6 +11,8 @@
  * (token-identical preprocessed code); use them with a plain base expression.
  */
 #define ENEMY_STATUS(e) e->enemyStatus.status
-#define ENEMY_STATUS_PETRIFIED 0x100
+#define ENEMY_STATUS_WEAKENED      0x40  /* ATTACK_ATTR_POISON */
+#define ENEMY_STATUS_PETRIFIED     0x100 /* ATTACK_ATTR_PETRIFY */
+#define ENEMY_STATUS_HP_MP_SWAPPED 0x800 /* ATTACK_ATTR_HP_MP_SWAP */
 
 #endif /* ENEMY_STATUS_H */

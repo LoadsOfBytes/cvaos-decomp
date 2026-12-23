@@ -24,6 +24,8 @@
 #include "entity_inline.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "constants/room_entities.h"
+#include "constants/soul_types.h"
 
 extern u8 sConsumableInfo[], sWeaponInfo[], sArmorInfo[];
 
@@ -86,11 +88,11 @@ static inline u8 *ItemInventory_GetCountPtr2(s32 type, s32 index)
 
     switch (type)
     {
-    case 2:
+    case ITEM_CATEGORY_CONSUMABLE:
         return &playerStatus->itemInventory[index];
-    case 3:
+    case ITEM_CATEGORY_WEAPON:
         return &playerStatus->weaponInventory[index];
-    case 4:
+    case ITEM_CATEGORY_ARMOR:
         return &playerStatus->armorInventory[index];
     }
     return playerStatus->itemInventory;
@@ -147,7 +149,7 @@ struct EwramData_EntityData *Pickup_CreateMana(s32 x, s32 y, s32 large, s32 jump
         entity->posX.split.pixel = x;
         entity->posY.split.pixel = y;
         entity->scrollWithBg = 1;
-        entity->enemyId = 0;
+        entity->enemyId = ITEM_CATEGORY_MANA;
         if (large)
         {
             entity->animFrame = 0x27;
@@ -231,14 +233,14 @@ void Pickup_Update(struct EwramData_EntityData *entity)
     s32 dy;
 
     Hit_CheckWithPlayer(&res, entity);
-    if (entity->enemyId <= 4)
+    if (entity->enemyId <= ITEM_CATEGORY_ARMOR)
     {
         s32 x, y, h;
         entity->posY.whole += entity->velY.whole;
         x = ToRoomX((s16)entity->posX.split.pixel);
         y = ToRoomY((s16)entity->posY.split.pixel);
         h = entity->accelY.part16.integer;
-        dy = (s16)Collision_GetPushUp(x, entity->enemyId <= 1 ? y + 8 + h : y + h);
+        dy = (s16)Collision_GetPushUp(x, entity->enemyId <= ITEM_CATEGORY_GOLD ? y + 8 + h : y + h);
         entity->velY.whole += Q16(0.125);
         if ((u32)entity->velY.whole > Q16(4))
             entity->velY.whole = Q16(4);
@@ -337,7 +339,7 @@ struct EwramData_EntityData *Pickup_CreateGold(s32 x, s32 y, s32 index)
         entity->posX.split.pixel = x;
         entity->posY.split.pixel = y;
         entity->scrollWithBg = 1;
-        entity->enemyId = 1;
+        entity->enemyId = ITEM_CATEGORY_GOLD;
         entity->spawnParam1 = index;
     }
     return entity;
@@ -354,13 +356,13 @@ static inline void *LocalInfo(s32 type, s32 id)
     void *record = NULL;
     switch (type)
     {
-    case 2:
+    case ITEM_CATEGORY_CONSUMABLE:
         record = sConsumableInfo + id * 16;
         break;
-    case 3:
+    case ITEM_CATEGORY_WEAPON:
         record = sWeaponInfo + id * 28;
         break;
-    case 4:
+    case ITEM_CATEGORY_ARMOR:
         record = sArmorInfo + id * 20;
         break;
     }
@@ -422,14 +424,14 @@ static inline s32 LocalId(s32 id)
 }
 
 /**
- * @brief Create gold or an item pickup, resolving type 0xFF through the global
+ * @brief Create gold or an item pickup, resolving ITEM_CATEGORY_BY_ITEM_ID through the global
  * item identifier and optionally selecting PICKUP_STATE_GLOW_START.
  */
 struct EwramData_EntityData *Pickup_CreateItem(s32 x, s32 y, s32 type, s32 id, s32 hidden)
 {
     struct EwramData_EntityData *entity;
     struct ItemRecord *info;
-    if (type == 1)
+    if (type == ITEM_CATEGORY_GOLD)
     {
         entity = Pickup_CreateGold(x, y, id);
         if (entity && hidden)
@@ -439,7 +441,7 @@ struct EwramData_EntityData *Pickup_CreateItem(s32 x, s32 y, s32 type, s32 id, s
     entity = EntityCreateInRange(ENTITY_SLOT_EFFECT_FIRST, ENTITY_SLOT_EFFECT_LAST, Pickup_Update);
     if (entity)
     {
-        if (type != 0xFF)
+        if (type != ITEM_CATEGORY_BY_ITEM_ID)
             info = LocalInfo(type, id);
         else
         {
@@ -476,11 +478,11 @@ void Pickup_Collect(struct EwramData_EntityData *e)
     e->deleteRequested = 1;
     switch (e->enemyId)
     {
-    case 0:
+    case ITEM_CATEGORY_MANA:
         Player_RestoreMPPercent(e->spawnParam1);
         PlaySong(0xB4);
         break;
-    case 1:
+    case ITEM_CATEGORY_GOLD:
     {
         u32 *gold;
         u16 amount = sGoldDrops[e->spawnParam1].amount;
@@ -539,7 +541,7 @@ void Pickup_Collect(struct EwramData_EntityData *e)
         if (items[id] < 9)
             items[id] += 1;
         Hud_RequestPickupMessage(sItemNameTextIds[*info]);
-        EquipmentList_Insert(3, id);
+        EquipmentList_Insert(ITEM_CATEGORY_WEAPON, id);
         PlaySong(0xB7);
         break;
     }
@@ -565,7 +567,7 @@ void Pickup_Collect(struct EwramData_EntityData *e)
         if (items[id] < 9)
             items[id] += 1;
         Hud_RequestPickupMessage(sItemNameTextIds[*info]);
-        EquipmentList_Insert(4, id);
+        EquipmentList_Insert(ITEM_CATEGORY_ARMOR, id);
         PlaySong(0xB7);
         break;
     }
@@ -575,12 +577,12 @@ void Pickup_Collect(struct EwramData_EntityData *e)
     case 8:
     {
         s32 soul = e->spawnParam1;
-        s32 kind = e->enemyId - 5;
+        s32 kind = e->enemyId - ROOM_ITEM_SOUL_BASE;
         if (SoulInventory_GetSoulTotal(kind, soul) == 0)
         {
             SoulAcquisition_CreateEffect(kind);
             isNew = 1;
-            if (e->enemyId == 8)
+            if (e->enemyId == ROOM_ITEM_SOUL_BASE + SOUL_TYPE_ABILITY)
                 Player_SetAbility(soul, 1);
         }
         else

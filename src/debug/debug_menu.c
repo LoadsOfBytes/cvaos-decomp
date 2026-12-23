@@ -263,7 +263,7 @@ s32 DebugMenu_Update(struct NestedDebugMenuState *menu, u16 tileIndex, u16 rowOf
         }
     }
 
-    if (gEwramData->inputData.playerNewInput & 1)
+    if (gEwramData->inputData.playerNewInput & KEY_A)
     {
         chosen = list[*cursor].selectionId;
         if (list[*cursor].submenu != NULL)
@@ -275,7 +275,7 @@ s32 DebugMenu_Update(struct NestedDebugMenuState *menu, u16 tileIndex, u16 rowOf
             DMA_FILL_32(3, 0, BG_SCREEN_ADDR(28), 0x800);
         }
     }
-    if ((gEwramData->inputData.playerNewInput & 2) && (menu->depth > 0))
+    if ((gEwramData->inputData.playerNewInput & KEY_B) && (menu->depth > 0))
     {
         menu->depth -= 1;
         list = DebugMenu_GetCurrentList(menu);

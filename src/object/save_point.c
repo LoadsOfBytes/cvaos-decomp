@@ -446,10 +446,10 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
     }
     case SAVE_POINT_STATE_PROMPT:
     {
-        s32 ab = pressed & 3;
+        s32 ab = pressed & (KEY_A | KEY_B);
         if (ab)
         {
-            if ((held & 1) && entity->ext.savePoint.yesSelected)
+            if ((held & KEY_A) && entity->ext.savePoint.yesSelected)
             {
                 struct EwramData *base = *ew;
                 SaveData_StorePlayerPosition(&base->gameState);
@@ -634,7 +634,7 @@ void SavePointUpdate(struct EwramData_EntityData *entity)
     }
 
     if (entity->state != SAVE_POINT_STATE_WAIT_FOR_PLAYER)
-        SetPlayerInput(1, 0x40);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_UP);
     ObjAffine_Set(0, entity->ext.savePoint.scale, entity->ext.savePoint.scale, 0, 0, entity->ext.savePoint.affine);
     entity->timer++;
     if ((u8)(entity->timer % 3) == 0 && SAVE_POINT_SAVE_DONE(entity) != 1)

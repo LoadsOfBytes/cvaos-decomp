@@ -572,7 +572,7 @@ void WaiterSkeletonThrownTray_DamagePlayerOnContact(struct EwramData_EntityData 
     effect.attributes = 0;
     effect.unused = 0;
     effect.attack = entity->attack;
-    effect.reaction = 0;
+    effect.reaction = HIT_REACTION_FLINCH;
     effect.sourceX = entity->posX.whole;
     effect.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&effect);

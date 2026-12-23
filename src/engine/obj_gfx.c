@@ -9,6 +9,7 @@
 #include "gba.h"
 #include "syscalls.h"
 #include "constants/main.h"
+#include "constants/languages.h"
 #include "data/interrupt_table.h"
 #include "data/debug_font.h"
 #include "structs/agb_sram.h"
@@ -1101,10 +1102,10 @@ s32 ObjGfx_Find(u8 *resource)
     {
         switch (gEwramData->gameState.language)
         {
-        case 2:
+        case LANGUAGE_FRENCH:
             resource = sCommonObjectGfxLanguage2;
             break;
-        case 3:
+        case LANGUAGE_GERMAN:
             resource = sCommonObjectGfxLanguage3;
             break;
         }

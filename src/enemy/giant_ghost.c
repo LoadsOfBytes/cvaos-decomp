@@ -20,6 +20,7 @@
 #include "damage_numbers.h"
 #include "hitbox.h"
 #include "constants/songs.h"
+#include "constants/attack_attributes.h"
 #include "entity_hit.h"
 #include "math_inline.h"
 
@@ -892,9 +893,9 @@ void GiantGhost_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
     struct PlayerContactDamage effect;
     effect.attack = entity->attack;
-    effect.attributes = 16;
+    effect.attributes = ATTACK_ATTR_DARK;
     effect.unused = 0;
-    effect.reaction = 0;
+    effect.reaction = HIT_REACTION_FLINCH;
     effect.sourceX = entity->posX.whole;
     effect.sourceY = entity->posY.whole;
     entity->ext.giantGhost.hitPlayer = 1;

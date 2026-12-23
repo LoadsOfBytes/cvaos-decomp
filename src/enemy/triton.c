@@ -24,6 +24,7 @@
 #include "enemy_common.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "constants/attack_attributes.h"
 #include "math_inline.h"
 
 /* Triton movement (Triton_UpdateMove) and attack: fire the homing shot, or raise the spear and emit wave
@@ -846,9 +847,9 @@ void TritonSpear_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     struct PlayerContactDamage contactDamage;
 
     contactDamage.attack = entity->attack;
-    contactDamage.attributes = 1;
+    contactDamage.attributes = ATTACK_ATTR_SLASH;
     contactDamage.unused = 0;
-    contactDamage.reaction = 1;
+    contactDamage.reaction = HIT_REACTION_KNOCKBACK;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);
@@ -862,7 +863,7 @@ void TritonHomingShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     effect.attack = entity->attack;
     effect.attributes = 0;
     effect.unused = 0;
-    effect.reaction = 0;
+    effect.reaction = HIT_REACTION_FLINCH;
     effect.sourceX = entity->posX.whole;
     effect.sourceY = entity->posY.whole;
     entity->timer = 0xFA;
@@ -915,7 +916,7 @@ u8 Triton_LoadGraphics(struct EwramData_EntityData *entity)
  */
 void Triton_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
-    Entity_DamagePlayerOnContact(entity, 0, 0, 0);
+    Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
 
 /**

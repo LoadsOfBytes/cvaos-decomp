@@ -20,6 +20,7 @@
 #include "data/graphics.h"
 #include "entity_motion.h"
 #include "constants/songs.h"
+#include "constants/attack_attributes.h"
 #include "entity_position.h"
 #include "math_inline.h"
 
@@ -792,10 +793,10 @@ void Slime_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
     struct PlayerContactDamage contactDamage;
 
-    contactDamage.attributes = 0x40;
+    contactDamage.attributes = ATTACK_ATTR_POISON;
     contactDamage.unused = 0;
     contactDamage.attack = entity->attack;
-    contactDamage.reaction = 0;
+    contactDamage.reaction = HIT_REACTION_FLINCH;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);

@@ -55,12 +55,12 @@ void KickerSkeleton_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     if (entity->ext.kickerSkeleton.flags & KICKER_SKELETON_FLAG_KICKING)
     {
         effect.attack = entity->attack + (entity->attack >> 2);
-        effect.reaction = 3;
+        effect.reaction = HIT_REACTION_LAUNCH;
     }
     else
     {
         effect.attack = entity->attack;
-        effect.reaction = 0;
+        effect.reaction = HIT_REACTION_FLINCH;
     }
     effect.sourceX = entity->posX.whole;
     effect.sourceY = entity->posY.whole;

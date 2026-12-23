@@ -57,7 +57,7 @@ s32 DebugObjDispTest_Run(s32 test)
     case DEBUG_TEST_STAGE_RUN:
         def->updateFunc(&sDebugObjTestState);
         Entity_UpdateAll();
-        if ((gEwramData->inputData.heldInput & (4 | 2)) == (4 | 2))
+        if ((gEwramData->inputData.heldInput & (KEY_SELECT | KEY_B)) == (KEY_SELECT | KEY_B))
         {
             DebugTest_SetStage(DEBUG_TEST_STAGE_EXIT);
         }

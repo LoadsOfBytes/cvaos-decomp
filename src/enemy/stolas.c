@@ -28,6 +28,7 @@
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 #include "constants/joint_poses.h"
+#include "constants/attack_attributes.h"
 #include "macros.h"
 
 /* States of StolasPart (entity->state). */
@@ -1431,7 +1432,7 @@ void Stolas_RestoreJointPositions(struct EwramData_EntityData *entity)
 
 /**
  * @brief Apply player contact damage at the entity position; effect field is 1
- * for attack index 2 and zero otherwise, with reaction field 1.
+ * for attack index 2 and zero otherwise, with HIT_REACTION_KNOCKBACK.
  */
 void Stolas_OnContact(struct EwramData_EntityData *entity)
 {
@@ -1439,11 +1440,11 @@ void Stolas_OnContact(struct EwramData_EntityData *entity)
 
     contactDamage.attack = entity->attack;
     if (entity->ext.jointPart.index == 2)
-        contactDamage.attributes = 1;
+        contactDamage.attributes = ATTACK_ATTR_SLASH;
     else
         contactDamage.attributes = 0;
     contactDamage.unused = 0;
-    contactDamage.reaction = 1;
+    contactDamage.reaction = HIT_REACTION_KNOCKBACK;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);
@@ -1522,7 +1523,7 @@ void Stolas_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     contactDamage.attack = entity->attack;
     contactDamage.attributes = 0;
     contactDamage.unused = 0;
-    contactDamage.reaction = 1;
+    contactDamage.reaction = HIT_REACTION_KNOCKBACK;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);

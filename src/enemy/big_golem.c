@@ -1631,7 +1631,7 @@ void BigGolemPart_OnContact(struct EwramData_EntityData *entity)
     if (parent->state == BIG_GOLEM_STATE_ATTACK && parent->subState <= BIG_GOLEM_ATTACK_PUNCH_B_FINISH && (entity->ext.jointPart.index == 12 || entity->ext.jointPart.index == 13))
     {
         s32 vx;
-        contact.reaction = 3;
+        contact.reaction = HIT_REACTION_LAUNCH;
         /* Original call occurs before the contact coordinates are assigned
          * below. Preserve this order; revisit when making a portable runtime. */
         Player_ApplyContactDamage(&contact);
@@ -1641,7 +1641,7 @@ void BigGolemPart_OnContact(struct EwramData_EntityData *entity)
         Player_SetKnockbackVelocity(vx, -0x24000);
     }
     else
-        contact.reaction = 0;
+        contact.reaction = HIT_REACTION_FLINCH;
     contact.sourceX = entity->posX.whole;
     contact.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contact);
@@ -2087,7 +2087,7 @@ void BigGolemRock_Update(struct EwramData_EntityData *entity)
  */
 void BigGolemRock_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
-    Entity_DamagePlayerOnContact(entity, 0, 0, 0);
+    Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
 
 /**
@@ -2130,7 +2130,7 @@ u8 BigGolem_LoadGraphics(struct EwramData_EntityData *entity)
  */
 void BigGolem_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
-    Entity_DamagePlayerOnContact(entity, 0, 0, 0);
+    Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
 
 /**

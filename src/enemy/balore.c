@@ -33,6 +33,7 @@
 #include "boss_defeat.h"
 #include "constants/songs.h"
 #include "constants/hit_flags.h"
+#include "constants/attack_attributes.h"
 
 void BaloreHandBHitBox_Update(struct EwramData_EntityData *entity);
 void BaloreHandB_Update(struct EwramData_EntityData *entity);
@@ -271,17 +272,17 @@ void BaloreHandHitBox_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     if (BALORE_HAND_HIT_FLAGS(entity) & 1)
     {
         hit.attack = 90;
-        hit.reaction = 3;
+        hit.reaction = HIT_REACTION_LAUNCH;
     }
     else if (BALORE_HAND_HIT_FLAGS(entity) & 2)
     {
         hit.attack = 80;
-        hit.reaction = 1;
+        hit.reaction = HIT_REACTION_KNOCKBACK;
     }
     else
     {
         hit.attack = 55;
-        hit.reaction = 1;
+        hit.reaction = HIT_REACTION_KNOCKBACK;
     }
     hit.sourceX = entity->posX.whole;
     hit.sourceY = entity->posY.whole;
@@ -2440,15 +2441,15 @@ void BaloreIntro_Update(struct EwramData_EntityData *entity)
     Anim_Update(entity);
     if (gEwramData->gameState.stateFlags & STATE_EVENT_RUNNING)
     {
-        input = 0;
+        input = KEY_NONE;
         if (entity->state == BALORE_INTRO_STATE_WAIT_NEAR)
         {
             s32 px = gEwramData->playerState.player->posX.whole;
-            input = entity->posX.whole > px ? 0x10 : 0x20;
+            input = entity->posX.whole > px ? KEY_RIGHT : KEY_LEFT;
         }
         else if (entity->state > BALORE_INTRO_STATE_WAIT)
-            input = 0x80;
-        SetPlayerInput(2, input);
+            input = KEY_DOWN;
+        SetPlayerInput(INPUT_PRIORITY_LOW, input);
     }
 }
 
@@ -2479,10 +2480,10 @@ void BaloreSpark_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
     struct PlayerContactDamage contactDamage;
 
-    contactDamage.attributes = 2;
+    contactDamage.attributes = ATTACK_ATTR_FIRE;
     contactDamage.unused = 0;
     contactDamage.attack = 0x4B;
-    contactDamage.reaction = 1;
+    contactDamage.reaction = HIT_REACTION_KNOCKBACK;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);

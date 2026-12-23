@@ -862,5 +862,5 @@ void PeepingEye_UpdateIdle(struct EwramData_EntityData *entity)
  */
 void PeepingEye_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
-    Entity_DamagePlayerOnContact(entity, 0, 0, 0);
+    Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }

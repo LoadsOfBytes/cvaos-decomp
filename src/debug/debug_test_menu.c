@@ -41,6 +41,8 @@
 #include "constants/songs.h"
 #include "constants/entity_states.h"
 #include "constants/equipment.h"
+#include "constants/attack_attributes.h"
+#include "constants/soul_ids.h"
 
 struct DebugTestMenuMenuEntry {
     u8 *label; // pointer to string
@@ -131,7 +133,7 @@ s32 GameModeDebugTestMenuUpdate(void)
     case DEBUG_TEST_MENU_STEP_DRAW:
         gEwramData->bgPalette.base[0][0] = 0xFFFF;
         gEwramData->bgPalette.uploaded = 0;
-        gDisplayRegisters.bgCnt[0] = 0x1C00;
+        gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(0, 28, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256);
 
         for (i = 0; i < 4; i++)
         {
@@ -164,7 +166,7 @@ s32 GameModeDebugTestMenuUpdate(void)
         }
 
         BgCmdBuffer_WriteString(6, gEwramData->gameModeSubStage * 2 + 4, 1, "+");
-        if (gEwramData->inputData.newInput & 1)
+        if (gEwramData->inputData.newInput & KEY_A)
         {
             DMA_FILL_32(3, 0, &gEwramData->debugMenuWork, sizeof(gEwramData->debugMenuWork));
             gEwramData->gameState.subMode = gEwramData->gameState.subModeStep = gEwramData->gameState.subModeCounter = 0;
@@ -247,7 +249,7 @@ s32 DebugTestMenu_StartGame(void)
     case DEBUG_START_GAME_STATE_LOAD:
         gEwramData->gameState.currentRoomDefinition = &sRealm13;
         Player_SetLevel(0x63);
-        Player_EquipSoulsAndRestore(5, 3, 2);
+        Player_EquipSoulsAndRestore(RED_SOUL_AXE_ARMOR, BLUE_SOUL_BLACK_PANTHER, YELLOW_SOUL_SKULA);
         Player_EquipItem(EQUIP_KIND_WEAPON, WEAPON_INDEX(ITEM_ID_CLAIMH_SOLAIS));
         Player_EquipItem(EQUIP_KIND_ARMOR, ARMOR_INDEX(ITEM_ID_DRACULAS_TUNIC));
         Player_EquipItem(EQUIP_KIND_ACCESSORY, ARMOR_INDEX(ITEM_ID_SATANS_RING));
@@ -348,13 +350,13 @@ s32 DebugTestMenu_HandleEnemySelectInput(void)
         Text8_Print((void *)Text_GetLocalizedEntry(sEnemyNameTextIds[(&gEwramData->debugMenuWork)->selection]), 0);
     }
 
-    if (gEwramData->inputData.newInput & 1)
+    if (gEwramData->inputData.newInput & KEY_A)
     {
         (&gEwramData->debugMenuWork)->spawnCount = 1;
         return 1;
     }
 
-    if (gEwramData->inputData.newInput & 2)
+    if (gEwramData->inputData.newInput & KEY_B)
     {
         (&gEwramData->debugMenuWork)->spawnCount = 5;
         return 1;
@@ -417,11 +419,11 @@ s32 DebugTestMenu_EnemyTest(void)
         {
             Player_SetLevel(0x14);
         }
-        else if (gEwramData->inputData.heldInput & 8)
+        else if (gEwramData->inputData.heldInput & KEY_START)
         {
             Player_SetLevel(0xA);
         }
-        else if (gEwramData->inputData.heldInput & 4)
+        else if (gEwramData->inputData.heldInput & KEY_SELECT)
         {
             Player_SetLevel(0x32);
         }
@@ -430,7 +432,7 @@ s32 DebugTestMenu_EnemyTest(void)
             Player_SetLevel(0x63);
         }
 
-        Player_EquipSoulsAndRestore(5, 4, 0);
+        Player_EquipSoulsAndRestore(RED_SOUL_AXE_ARMOR, BLUE_SOUL_BUER, SOUL_NONE);
         Player_EquipItem(EQUIP_KIND_WEAPON, WEAPON_INDEX(ITEM_ID_MILICANS_SWORD));
         Player_EquipItem(EQUIP_KIND_ARMOR, ARMOR_INDEX(ITEM_ID_SOLDIER_UNIFORM));
         Player_EquipItem(EQUIP_KIND_ACCESSORY, ARMOR_INDEX(ITEM_ID_RARE_RING));
@@ -492,7 +494,7 @@ s32 DebugTestMenu_EnemyTest(void)
             RoomEntity_SpawnOnScroll();
         }
 
-        if ((gEwramData->inputData.heldInput & (0x200 | 0x100)) == (0x200 | 0x100))
+        if ((gEwramData->inputData.heldInput & (KEY_L | KEY_R)) == (KEY_L | KEY_R))
         {
             (&gEwramData->debugMenuWork)->state = DEBUG_ENEMY_TEST_STATE_EXIT;
             EntityDeleteAll();
@@ -502,7 +504,7 @@ s32 DebugTestMenu_EnemyTest(void)
             Palette_Init();
             Text_Initialize();
         }
-        else if ((gEwramData->inputData.newInput & 1) && gEwramData->paused)
+        else if ((gEwramData->inputData.newInput & KEY_A) && gEwramData->paused)
         {
             PauseMenu_Enter(gameState);
             (&gEwramData->debugMenuWork)->state = DEBUG_ENEMY_TEST_STATE_PAUSE;
@@ -641,11 +643,11 @@ s32 DebugTestMenu_SoundTest(void)
         DebugTestMenu_AdjustValueFast(0x10, 0x20, 0x100, 0x200,
             &(&gEwramData->debugMenuWork)->entryValues[(&gEwramData->debugMenuWork)->selection],
             entries[selected].minSoundId, entries[selected].maxSoundId);
-        if (gEwramData->inputData.newInput & 1)
+        if (gEwramData->inputData.newInput & KEY_A)
         {
             PlaySong((&gEwramData->debugMenuWork)->entryValues[(&gEwramData->debugMenuWork)->selection]);
         }
-        if (gEwramData->inputData.newInput & 2)
+        if (gEwramData->inputData.newInput & KEY_B)
         {
             PlaySong(AUDIO_STOP);
         }
@@ -849,11 +851,11 @@ void DebugTestEnemy_OnPlayerContact(struct EwramData_EntityData *entity)
     s32 knockbackX;
 
     subroutine_arg0.attack = 10;
-    subroutine_arg0.attributes = 2;
+    subroutine_arg0.attributes = ATTACK_ATTR_FIRE;
     subroutine_arg0.unused = 0;
     subroutine_arg0.sourceX = entity->posX.whole;
     subroutine_arg0.sourceY = entity->posY.whole;
-    subroutine_arg0.reaction = 3;
+    subroutine_arg0.reaction = HIT_REACTION_LAUNCH;
 
     knockbackX = -0x68000;
     if (gEwramData->playerState.player->posX.whole > entity->posX.whole)

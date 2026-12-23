@@ -22,6 +22,7 @@
 #include "damage_numbers.h"
 #include "entity_hit.h"
 #include "constants/songs.h"
+#include "constants/attack_attributes.h"
 #include "math_inline.h"
 
 void Worm_SettleOnGround(struct EwramData_EntityData *);
@@ -535,7 +536,7 @@ void Worm_Update(struct EwramData_EntityData *entity)
  */
 void Worm_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
-    Entity_DamagePlayerOnContact(entity, 0, 0, 0);
+    Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
 
 /**
@@ -596,9 +597,9 @@ void PoisonWorm_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     struct PlayerContactDamage contactDamage;
 
     contactDamage.attack = entity->attack;
-    contactDamage.attributes = 0x40;
+    contactDamage.attributes = ATTACK_ATTR_POISON;
     contactDamage.unused = 0;
-    contactDamage.reaction = 0;
+    contactDamage.reaction = HIT_REACTION_FLINCH;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);

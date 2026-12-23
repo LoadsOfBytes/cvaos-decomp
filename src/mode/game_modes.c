@@ -51,6 +51,8 @@
 #include "constants/game_flags.h"
 #include "constants/entity_states.h"
 #include "constants/equipment.h"
+#include "constants/languages.h"
+#include "constants/soul_ids.h"
 
 struct DebugMenuOptions {
     const u8 *text;
@@ -417,7 +419,7 @@ s32 GameModeDebugExitUpdate(void)
                 Player_EquipItem(EQUIP_KIND_ARMOR, ARMOR_INDEX(ITEM_ID_DRACULAS_TUNIC));
                 Player_EquipItem(EQUIP_KIND_ACCESSORY, ARMOR_INDEX(ITEM_ID_SATANS_RING));
                 Player_SetLevel(0x63);
-                Player_EquipSoulsAndRestore(5, 3, 2);
+                Player_EquipSoulsAndRestore(RED_SOUL_AXE_ARMOR, BLUE_SOUL_BLACK_PANTHER, YELLOW_SOUL_SKULA);
                 Player_RefreshEquipmentStats();
             }
 
@@ -691,15 +693,15 @@ s32 GameModeResetUpdate(void)
 
     gameState = &gEwramData->gameState;
     gameMode = GAME_MODE_SAME_MODE;
-    first = 1;
-    last = 3;
+    first = LANGUAGE_ENGLISH;
+    last = LANGUAGE_GERMAN;
 
     switch (gEwramData->gameModeUpdateStage)
     {
     case GAME_MODES_LANGUAGE_STAGE_SKIP:
-        if (gameState->language != 1)
+        if (gameState->language != LANGUAGE_ENGLISH)
         {
-            gameState->language = 1;
+            gameState->language = LANGUAGE_ENGLISH;
             SaveData_SaveLanguage();
         }
         gameMode = GAME_MODE_LICENSED_BY_NINTENDO;
@@ -733,7 +735,7 @@ s32 GameModeResetUpdate(void)
         Text8_SetCursor(2, 3);
         Text8_Print(sTextEntries[0xB4E], 0); // "Deutsch\n"
 
-        if ((gameState->language == 0) || (gameState->language > last))
+        if ((gameState->language == LANGUAGE_NOT_SET) || (gameState->language > last))
         {
             gameState->language = first;
         }
@@ -1973,11 +1975,11 @@ void TitleScreenMenu_Create(void)
 
     switch (gEwramData->gameState.language)
     {
-    case 2:
+    case LANGUAGE_FRENCH:
         loaded = TitleObject_LoadGraphics((u8 *)&sTitleMenuGfxLanguage2, (u8 *)&sTitleMenuSpriteSheetLanguage2, menu, 0xB);
         break;
 
-    case 3:
+    case LANGUAGE_GERMAN:
         loaded = TitleObject_LoadGraphics((u8 *)&sTitleMenuGfxLanguage3, (u8 *)&sTitleMenuSpriteSheetLanguage3, menu, 0xB);
         break;
 
@@ -2192,11 +2194,11 @@ void MainMenu_SetupMessageWindow(s32 choice)
 
     switch (gEwramData->gameState.language)
     {
-    case 2:
+    case LANGUAGE_FRENCH:
         Gfx_CopyResource((u8 *)sLocalizedWindowGfxLanguage2, VRAM_BASE + 0xA000, 0);
         break;
 
-    case 3:
+    case LANGUAGE_GERMAN:
         Gfx_CopyResource((u8 *)sLocalizedWindowGfxLanguage3, VRAM_BASE + 0xA000, 0);
         break;
 
@@ -2437,10 +2439,10 @@ s32 GameModeMainMenuUpdate(void)
 
         switch (gEwramData->gameState.language)
         {
-        case 2:
+        case LANGUAGE_FRENCH:
             Gfx_CopyResource((u8 *)sSaveMenuSpriteGfx9, VRAM_BASE + 0x4000, 0);
             break;
-        case 3:
+        case LANGUAGE_GERMAN:
             Gfx_CopyResource((u8 *)sSaveMenuSpriteGfx15, VRAM_BASE + 0x4000, 0);
             break;
         default:
@@ -2812,7 +2814,7 @@ s32 GameModeMainMenuUpdate(void)
 
     case GAME_MODES_MAIN_MENU_STAGE_OLD_ENTER_START:
     case GAME_MODES_MAIN_MENU_STAGE_OLD_LEAVE_START:
-        gIwramData.dispCnt = (gIwramData.dispCnt & 0x1FFF) | 0xF00;
+        gIwramData.dispCnt = (gIwramData.dispCnt & ~(DCNT_WIN0 | DCNT_WIN1 | DCNT_WINOBJ)) | DCNT_BG0 | DCNT_BG1 | DCNT_BG2 | DCNT_BG3;
         gDisplayRegisters.bldCnt = BLDCNT_BG3_SECOND_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_BG2_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_BG0_FIRST_TARGET_PIXEL;
         gDisplayRegisters.bldAlpha = C_16_2_8(10, 6);
         gEwramData->gameModeTimer = 0xA;

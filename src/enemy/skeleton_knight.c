@@ -274,7 +274,7 @@ u8 SkeletonKnight_LoadGraphics(struct EwramData_EntityData *entity)
  */
 void SkeletonKnight_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
-    Entity_DamagePlayerOnContact(entity, 0, 0, 0);
+    Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
 
 /**

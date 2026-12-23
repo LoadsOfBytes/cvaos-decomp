@@ -14,7 +14,7 @@
 /**
  * @brief 9A0 | Set the player inputs based off the priority
  * 
- * @param priority Priority (higher number is higher priority)
+ * @param priority INPUT_PRIORITY_* (the smaller number wins)
  * @param playerInputs Player inputs
  * @return u32 bool, Player inputs were changed
  */
@@ -23,7 +23,7 @@ u32 SetPlayerInput(s32 priority, s32 playerInputs)
     struct InputData *inputData;
 
     inputData = &gEwramData->inputData;
-    if (inputData->playerInputPriority == 0 || priority < inputData->playerInputPriority)
+    if (inputData->playerInputPriority == INPUT_PRIORITY_NONE || priority < inputData->playerInputPriority)
     {
         inputData->playerInputPriority = priority;
         inputData->playerNewInput = ~inputData->playerHeldInput & playerInputs;

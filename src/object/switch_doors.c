@@ -111,8 +111,8 @@ void FloorSwitchGateCreate(struct EwramData_EntityData *entity)
         struct BgLayerState *bg;
 
         entity->subState = FLOOR_SWITCH_GATE_CLOSED;
-        gDisplayRegisters.winOut_L = 0x3F;
-        gDisplayRegisters.winOut_H = 0x2F;
+        gDisplayRegisters.winOut_L = WIN0_ALL;
+        gDisplayRegisters.winOut_H = (WIN1_ALL >> 8) & ~WIN0_OBJ;
         x = (s16)entity->posX.split.pixel;
         bg = &gEwramData->bgInfo[1];
         x += (s16)bg->xPos.split.pixel;
@@ -183,7 +183,7 @@ void FloorSwitchGate_UpdateState(struct EwramData_EntityData *entity)
     case FLOOR_SWITCH_GATE_OPENING:
     {
         EntityMoveY(entity);
-        gIwramData.dispCnt |= 0x8000;
+        gIwramData.dispCnt |= DCNT_WINOBJ;
         entity->ext.floorSwitchGate.pressed = 1;
         if (!(entity->timer & 7))
         {
@@ -208,7 +208,7 @@ void FloorSwitchGate_UpdateState(struct EwramData_EntityData *entity)
         break;
     }
     case FLOOR_SWITCH_GATE_OPEN:
-        gIwramData.dispCnt &= 0x7FFF;
+        gIwramData.dispCnt &= ~DCNT_WINOBJ;
         break;
     }
 }

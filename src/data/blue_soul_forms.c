@@ -5,6 +5,7 @@
 #include "types.h"
 #include "hitbox.h"
 #include "data/player_data.h"
+#include "constants/attack_attributes.h"
 
 void SkillBlueSoulForm2Update(struct EwramData_EntityData *);
 void SkillDevilManticoreSparksUpdate(struct EwramData_EntityData *);
@@ -13,7 +14,7 @@ const struct BlueSoulForm sBlueSoulForms[3] = {
     {
         .func = SkillDevilManticoreSparksUpdate,
         .baseAttack = 0x3C,
-        .attackAttributes = 1,
+        .attackAttributes = ATTACK_ATTR_SLASH,
         .song = 0x1B1,
     },
     {
@@ -24,7 +25,7 @@ const struct BlueSoulForm sBlueSoulForms[3] = {
     {
         .func = SkillBlueSoulForm2Update,
         .baseAttack = 0x32,
-        .attackAttributes = 1,
+        .attackAttributes = ATTACK_ATTR_SLASH,
         .song = 0x1B0,
     },
 };

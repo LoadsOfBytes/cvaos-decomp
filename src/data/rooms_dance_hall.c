@@ -16,6 +16,8 @@
 #include "constants/item_ids.h"
 #include "constants/room_entities.h"
 #include "constants/soul_types.h"
+#include "constants/room_display.h"
+#include "constants/soul_ids.h"
 
 extern struct RoomBgDimensions sRoomBgMap_0812F37C;
 extern struct RoomBgDimensions sRoomBgMap_0812F48C;
@@ -183,9 +185,9 @@ extern u32 sWarpRoomPalette[];
  * Knight, Nemesis.
  */
 struct RoomBgLayerDefinition sDanceHall00Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0812F37C },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0812F48C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0812F59C },  /* BG3 */
+    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0812F37C },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0812F48C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0812F59C },  /* BG3 */
 };
 
 struct RoomResourceLoad sDanceHall00Gfx[] = {
@@ -209,7 +211,7 @@ struct RoomTransitionPart sDanceHall00Exits[] = {
 };
 
 struct RoomDefinition sDanceHall00 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sDanceHall00Layers,
     .graphicsLoads = sDanceHall00Gfx,
@@ -223,9 +225,9 @@ struct RoomDefinition sDanceHall00 = {
 
 /* Room 1: map cell (4, 13), 1 x 1 screen. Items: Samurai Armor. */
 struct RoomBgLayerDefinition sDanceHall01Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812F62C },  /* BG1 */
-    { .layer = 22, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812F6BC },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812F74C },  /* BG3 */
+    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812F62C },  /* BG1 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812F6BC },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812F74C },  /* BG3 */
 };
 
 struct RoomResourceLoad sDanceHall01Gfx[] = {
@@ -245,7 +247,7 @@ struct RoomTransitionPart sDanceHall01Exits[] = {
 };
 
 struct RoomDefinition sDanceHall01 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sDanceHall01Layers,
     .graphicsLoads = sDanceHall01Gfx,
@@ -259,9 +261,9 @@ struct RoomDefinition sDanceHall01 = {
 
 /* Room 2: map cell (4, 14), 1 x 1 screen. Enemies: Quezlcoatl. */
 struct RoomBgLayerDefinition sDanceHall02Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812F7DC },  /* BG1 */
-    { .layer = 22, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812F86C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812F8FC },  /* BG3 */
+    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812F7DC },  /* BG1 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812F86C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812F8FC },  /* BG3 */
 };
 
 struct RoomResourceLoad sDanceHall02Gfx[] = {
@@ -283,7 +285,7 @@ struct RoomTransitionPart sDanceHall02Exits[] = {
 };
 
 struct RoomDefinition sDanceHall02 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sDanceHall02Layers,
     .graphicsLoads = sDanceHall02Gfx,
@@ -300,9 +302,9 @@ struct RoomDefinition sDanceHall02 = {
  * Items: gold.
  */
 struct RoomBgLayerDefinition sDanceHall03Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812F98C },  /* BG1 */
-    { .layer = 22, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812FA1C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812FAAC },  /* BG3 */
+    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812F98C },  /* BG1 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812FA1C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812FAAC },  /* BG3 */
 };
 
 struct RoomResourceLoad sDanceHall03Gfx[] = {
@@ -325,7 +327,7 @@ struct RoomTransitionPart sDanceHall03Exits[] = {
 };
 
 struct RoomDefinition sDanceHall03 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sDanceHall03Layers,
     .graphicsLoads = sDanceHall03Gfx,
@@ -342,9 +344,9 @@ struct RoomDefinition sDanceHall03 = {
  * Officer, Quezlcoatl.
  */
 struct RoomBgLayerDefinition sDanceHall04Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 1024, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812FCBC },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 1024, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812FECC },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 1024, .pixelHeight = 256, .dimensions = &sRoomBgMap_081300DC },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 1024, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812FCBC },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 1024, .pixelHeight = 256, .dimensions = &sRoomBgMap_0812FECC },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 1024, .pixelHeight = 256, .dimensions = &sRoomBgMap_081300DC },  /* BG3 */
 };
 
 struct RoomResourceLoad sDanceHall04Gfx[] = {
@@ -366,7 +368,7 @@ struct RoomTransitionPart sDanceHall04Exits[] = {
 };
 
 struct RoomDefinition sDanceHall04 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sDanceHall04Layers,
     .graphicsLoads = sDanceHall04Gfx,
@@ -380,9 +382,9 @@ struct RoomDefinition sDanceHall04 = {
 
 /* Room 5: map cell (5, 13), 1 x 1 screen. Enemies: Minotaur. */
 struct RoomBgLayerDefinition sDanceHall05Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813016C },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813016C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_081301FC },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813016C },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813016C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_081301FC },  /* BG3 */
 };
 
 struct RoomResourceLoad sDanceHall05Gfx[] = {
@@ -404,7 +406,7 @@ struct RoomTransitionPart sDanceHall05Exits[] = {
 };
 
 struct RoomDefinition sDanceHall05 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sDanceHall05Layers,
     .graphicsLoads = sDanceHall05Gfx,
@@ -421,9 +423,9 @@ struct RoomDefinition sDanceHall05 = {
  * Cutall.
  */
 struct RoomBgLayerDefinition sDanceHall06Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 512, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813040C },  /* BG1 */
-    { .layer = 22, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 512, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813061C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 512, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813082C },  /* BG3 */
+    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813040C },  /* BG1 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813061C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 512, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813082C },  /* BG3 */
 };
 
 struct RoomResourceLoad sDanceHall06Gfx[] = {
@@ -447,7 +449,7 @@ struct RoomTransitionPart sDanceHall06Exits[] = {
 };
 
 struct RoomDefinition sDanceHall06 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sDanceHall06Layers,
     .graphicsLoads = sDanceHall06Gfx,
@@ -464,9 +466,9 @@ struct RoomDefinition sDanceHall06 = {
  * Doll, Catoblepas, Bone Pillar. Items: Mana Prism.
  */
 struct RoomBgLayerDefinition sDanceHall07Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 512, .pixelHeight = 512, .dimensions = &sRoomBgMap_08130A3C },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 512, .pixelHeight = 512, .dimensions = &sRoomBgMap_08130C4C },  /* BG2 */
-    { .layer = 31, .scrollMode = 11, .control = 0x1f48, .pixelWidth = 288, .pixelHeight = 512, .dimensions = &sRoomBgMap_08130E5C },  /* BG3 */
+    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 512, .dimensions = &sRoomBgMap_08130A3C },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 512, .dimensions = &sRoomBgMap_08130C4C },  /* BG2 */
+    { .layer = 31, .scrollMode = 11, .control = ROOM_BG3CNT, .pixelWidth = 288, .pixelHeight = 512, .dimensions = &sRoomBgMap_08130E5C },  /* BG3 */
 };
 
 struct RoomResourceLoad sDanceHall07Gfx[] = {
@@ -492,7 +494,7 @@ struct RoomTransitionPart sDanceHall07Exits[] = {
 };
 
 struct RoomDefinition sDanceHall07 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sDanceHall07Layers,
     .graphicsLoads = sDanceHall07Gfx,
@@ -509,9 +511,9 @@ struct RoomDefinition sDanceHall07 = {
  * Butcher. Items: High Potion.
  */
 struct RoomBgLayerDefinition sDanceHall08Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_08130F6C },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813107C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813118C },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_08130F6C },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813107C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813118C },  /* BG3 */
 };
 
 struct RoomResourceLoad sDanceHall08Gfx[] = {
@@ -531,7 +533,7 @@ struct RoomTransitionPart sDanceHall08Exits[] = {
 };
 
 struct RoomDefinition sDanceHall08 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sDanceHall08Layers,
     .graphicsLoads = sDanceHall08Gfx,
@@ -548,9 +550,9 @@ struct RoomDefinition sDanceHall08 = {
  * Wooden Golem.
  */
 struct RoomBgLayerDefinition sDanceHall09Layers[] = {
-    { .layer = 27, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813131C },  /* BG1 */
-    { .layer = 22, .scrollMode = 16, .control = 0x1e48, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_081314AC },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813163C },  /* BG3 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813131C },  /* BG1 */
+    { .layer = 22, .scrollMode = 16, .control = ROOM_BG2CNT, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_081314AC },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813163C },  /* BG3 */
 };
 
 struct RoomResourceLoad sDanceHall09Gfx[] = {
@@ -571,7 +573,7 @@ struct RoomTransitionPart sDanceHall09Exits[] = {
 };
 
 struct RoomDefinition sDanceHall09 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sDanceHall09Layers,
     .graphicsLoads = sDanceHall09Gfx,
@@ -579,7 +581,7 @@ struct RoomDefinition sDanceHall09 = {
     .entityRecords = sDanceHall09Entities,
     .roomParts = sDanceHall09Exits,
     .roomPartCount = 0x2,
-    .blendControl = 0x1a44,
+    .blendControl = ROOM_BLDCNT_BG2,
     .mapX = 6,
     .mapY = 18,
 };
@@ -589,9 +591,9 @@ struct RoomDefinition sDanceHall09 = {
  * Ability soul 2.
  */
 struct RoomBgLayerDefinition sDanceHall10Layers[] = {
-    { .layer = 27, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_081316CC },  /* BG1 */
-    { .layer = 22, .scrollMode = 16, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813175C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_081317EC },  /* BG3 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_081316CC },  /* BG1 */
+    { .layer = 22, .scrollMode = 16, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813175C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_081317EC },  /* BG3 */
 };
 
 struct RoomResourceLoad sDanceHall10Gfx[] = {
@@ -611,7 +613,7 @@ struct RoomTransitionPart sDanceHall10Exits[] = {
 };
 
 struct RoomDefinition sDanceHall10 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sDanceHall10Layers,
     .graphicsLoads = sDanceHall10Gfx,
@@ -619,7 +621,7 @@ struct RoomDefinition sDanceHall10 = {
     .entityRecords = sDanceHall10Entities,
     .roomParts = sDanceHall10Exits,
     .roomPartCount = 0x1,
-    .blendControl = 0x1a44,
+    .blendControl = ROOM_BLDCNT_BG2,
     .mapX = 6,
     .mapY = 19,
 };
@@ -629,9 +631,9 @@ struct RoomDefinition sDanceHall10 = {
  * Creaking Skull.
  */
 struct RoomBgLayerDefinition sDanceHall11Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_081318FC },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_08131A0C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_08131B1C },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_081318FC },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_08131A0C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_08131B1C },  /* BG3 */
 };
 
 struct RoomResourceLoad sDanceHall11Gfx[] = {
@@ -651,7 +653,7 @@ struct RoomTransitionPart sDanceHall11Exits[] = {
 };
 
 struct RoomDefinition sDanceHall11 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sDanceHall11Layers,
     .graphicsLoads = sDanceHall11Gfx,
@@ -668,9 +670,9 @@ struct RoomDefinition sDanceHall11 = {
  * Skeleton, Killer Doll. Items: gold.
  */
 struct RoomBgLayerDefinition sDanceHall12Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08131BAC },  /* BG1 */
-    { .layer = 22, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08131C3C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08131CCC },  /* BG3 */
+    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08131BAC },  /* BG1 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08131C3C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_08131CCC },  /* BG3 */
 };
 
 struct RoomResourceLoad sDanceHall12Gfx[] = {
@@ -693,7 +695,7 @@ struct RoomTransitionPart sDanceHall12Exits[] = {
 };
 
 struct RoomDefinition sDanceHall12 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sDanceHall12Layers,
     .graphicsLoads = sDanceHall12Gfx,
@@ -707,9 +709,9 @@ struct RoomDefinition sDanceHall12 = {
 
 /* Room 13: map cell (9, 14), 5 x 1 screens. Enemies: Minotaur. */
 struct RoomBgLayerDefinition sDanceHall13Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_08131F5C },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_081321EC },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813247C },  /* BG3 */
+    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_08131F5C },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_081321EC },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 1280, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813247C },  /* BG3 */
 };
 
 struct RoomResourceLoad sDanceHall13Gfx[] = {
@@ -732,7 +734,7 @@ struct RoomTransitionPart sDanceHall13Exits[] = {
 };
 
 struct RoomDefinition sDanceHall13 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sDanceHall13Layers,
     .graphicsLoads = sDanceHall13Gfx,
@@ -746,9 +748,9 @@ struct RoomDefinition sDanceHall13 = {
 
 /* Room 14: map cell (9, 15), 3 x 1 screens. */
 struct RoomBgLayerDefinition sDanceHall14Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813260C },  /* BG1 */
-    { .layer = 22, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813279C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813292C },  /* BG3 */
+    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813260C },  /* BG1 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813279C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 768, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813292C },  /* BG3 */
 };
 
 struct RoomResourceLoad sDanceHall14Gfx[] = {
@@ -768,7 +770,7 @@ struct RoomTransitionPart sDanceHall14Exits[] = {
 };
 
 struct RoomDefinition sDanceHall14 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sDanceHall14Layers,
     .graphicsLoads = sDanceHall14Gfx,
@@ -785,9 +787,9 @@ struct RoomDefinition sDanceHall14 = {
  * Killer Doll.
  */
 struct RoomBgLayerDefinition sDanceHall15Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_08132A3C },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_08132B4C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_08132C5C },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_08132A3C },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_08132B4C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_08132C5C },  /* BG3 */
 };
 
 struct RoomResourceLoad sDanceHall15Gfx[] = {
@@ -807,7 +809,7 @@ struct RoomTransitionPart sDanceHall15Exits[] = {
 };
 
 struct RoomDefinition sDanceHall15 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sDanceHall15Layers,
     .graphicsLoads = sDanceHall15Gfx,
@@ -824,9 +826,9 @@ struct RoomDefinition sDanceHall15 = {
  * Catoblepas. Items: Sherman Ring.
  */
 struct RoomBgLayerDefinition sDanceHall16Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_08132D6C },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_08132E7C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_08132F8C },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_08132D6C },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_08132E7C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_08132F8C },  /* BG3 */
 };
 
 struct RoomResourceLoad sDanceHall16Gfx[] = {
@@ -847,7 +849,7 @@ struct RoomTransitionPart sDanceHall16Exits[] = {
 };
 
 struct RoomDefinition sDanceHall16 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sDanceHall16Layers,
     .graphicsLoads = sDanceHall16Gfx,
@@ -861,9 +863,9 @@ struct RoomDefinition sDanceHall16 = {
 
 /* Room 17: map cell (4, 15), 1 x 1 screen. Warp room. */
 struct RoomBgLayerDefinition sDanceHall17Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D32C },  /* BG1 */
-    { .layer = 27, .scrollMode = 36, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D3BC },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D44C },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D32C },  /* BG1 */
+    { .layer = 27, .scrollMode = 36, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D3BC },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D44C },  /* BG3 */
 };
 
 struct RoomResourceLoad sDanceHall17Gfx[] = {
@@ -882,7 +884,7 @@ struct RoomTransitionPart sDanceHall17Exits[] = {
 };
 
 struct RoomDefinition sDanceHall17 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sDanceHall17Layers,
     .graphicsLoads = sDanceHall17Gfx,
@@ -890,7 +892,7 @@ struct RoomDefinition sDanceHall17 = {
     .entityRecords = sCorridor01Entities,
     .roomParts = sDanceHall17Exits,
     .roomPartCount = 0x1,
-    .blendControl = 0x1a44,
+    .blendControl = ROOM_BLDCNT_BG2,
     .mapX = 4,
     .mapY = 15,
 };
@@ -900,9 +902,9 @@ struct RoomDefinition sDanceHall17 = {
  * Officer, Minotaur.
  */
 struct RoomBgLayerDefinition sDanceHall18Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813309C },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_081331AC },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_081332BC },  /* BG3 */
+    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813309C },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_081331AC },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_081332BC },  /* BG3 */
 };
 
 struct RoomResourceLoad sDanceHall18Gfx[] = {
@@ -925,7 +927,7 @@ struct RoomTransitionPart sDanceHall18Exits[] = {
 };
 
 struct RoomDefinition sDanceHall18 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sDanceHall18Layers,
     .graphicsLoads = sDanceHall18Gfx,
@@ -939,9 +941,9 @@ struct RoomDefinition sDanceHall18 = {
 
 /* Room 19: map cell (7, 19), 2 x 1 screens. Enemies: Big Golem. */
 struct RoomBgLayerDefinition sDanceHall19Layers[] = {
-    { .layer = 27, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_081333CC },  /* BG1 */
-    { .layer = 22, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_081334DC },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_081335EC },  /* BG3 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_081333CC },  /* BG1 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_081334DC },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_081335EC },  /* BG3 */
 };
 
 struct RoomResourceLoad sDanceHall19Gfx[] = {
@@ -962,7 +964,7 @@ struct RoomTransitionPart sDanceHall19Exits[] = {
 };
 
 struct RoomDefinition sDanceHall19 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sDanceHall19Layers,
     .graphicsLoads = sDanceHall19Gfx,
@@ -970,16 +972,16 @@ struct RoomDefinition sDanceHall19 = {
     .entityRecords = sDanceHall19Entities,
     .roomParts = sDanceHall19Exits,
     .roomPartCount = 0x2,
-    .blendControl = 0x1a44,
+    .blendControl = ROOM_BLDCNT_BG2,
     .mapX = 7,
     .mapY = 19,
 };
 
 /* Room 20: map cell (8, 13), 1 x 1 screen. */
 struct RoomBgLayerDefinition sDanceHall20Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813367C },  /* BG1 */
-    { .layer = 22, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813370C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813379C },  /* BG3 */
+    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813367C },  /* BG1 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813370C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813379C },  /* BG3 */
 };
 
 struct RoomResourceLoad sDanceHall20Gfx[] = {
@@ -1002,7 +1004,7 @@ struct RoomTransitionPart sDanceHall20Exits[] = {
 };
 
 struct RoomDefinition sDanceHall20 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sDanceHall20Layers,
     .graphicsLoads = sDanceHall20Gfx,
@@ -1016,9 +1018,9 @@ struct RoomDefinition sDanceHall20 = {
 
 /* Room 21: map cell (9, 13), 1 x 1 screen. Save room. */
 struct RoomBgLayerDefinition sDanceHall21Layers[] = {
-    { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D17C },  /* BG1 */
-    { .layer = 27, .scrollMode = 35, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D20C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D29C },  /* BG3 */
+    { .layer = 22, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D17C },  /* BG1 */
+    { .layer = 27, .scrollMode = 35, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D20C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D29C },  /* BG3 */
 };
 
 struct RoomResourceLoad sDanceHall21Gfx[] = {
@@ -1036,7 +1038,7 @@ struct RoomTransitionPart sDanceHall21Exits[] = {
 };
 
 struct RoomDefinition sDanceHall21 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sDanceHall21Layers,
     .graphicsLoads = sDanceHall21Gfx,
@@ -1050,9 +1052,9 @@ struct RoomDefinition sDanceHall21 = {
 
 /* Room 22: map cell (10, 19), 1 x 1 screen. Save room. */
 struct RoomBgLayerDefinition sDanceHall22Layers[] = {
-    { .layer = 22, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D17C },  /* BG1 */
-    { .layer = 27, .scrollMode = 35, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D20C },  /* BG2 */
-    { .layer = 31, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D29C },  /* BG3 */
+    { .layer = 22, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D17C },  /* BG1 */
+    { .layer = 27, .scrollMode = 35, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D20C },  /* BG2 */
+    { .layer = 31, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D29C },  /* BG3 */
 };
 
 struct RoomResourceLoad sDanceHall22Gfx[] = {
@@ -1070,7 +1072,7 @@ struct RoomTransitionPart sDanceHall22Exits[] = {
 };
 
 struct RoomDefinition sDanceHall22 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sDanceHall22Layers,
     .graphicsLoads = sDanceHall22Gfx,
@@ -1084,9 +1086,9 @@ struct RoomDefinition sDanceHall22 = {
 
 /* Room 23: map cell (14, 14), 1 x 1 screen. Transition room. */
 struct RoomBgLayerDefinition sDanceHall23Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D4DC },  /* BG1 */
-    { .layer = 22, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D56C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D5FC },  /* BG3 */
+    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D4DC },  /* BG1 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D56C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 256, .dimensions = &sRoomBgMap_0815D5FC },  /* BG3 */
 };
 
 struct RoomResourceLoad sDanceHall23Gfx[] = {
@@ -1105,7 +1107,7 @@ struct RoomTransitionPart sDanceHall23Exits[] = {
 };
 
 struct RoomDefinition sDanceHall23 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sDanceHall23Layers,
     .graphicsLoads = sDanceHall23Gfx,
@@ -1119,9 +1121,9 @@ struct RoomDefinition sDanceHall23 = {
 
 /* Room 24: map cell (5, 14), 1 x 2 screens. Enemies: Durga, Zombie Officer. */
 struct RoomBgLayerDefinition sDanceHall24Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_081338AC },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_081339BC },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_08133ACC },  /* BG3 */
+    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_081338AC },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_081339BC },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_08133ACC },  /* BG3 */
 };
 
 struct RoomResourceLoad sDanceHall24Gfx[] = {
@@ -1145,7 +1147,7 @@ struct RoomTransitionPart sDanceHall24Exits[] = {
 };
 
 struct RoomDefinition sDanceHall24 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sDanceHall24Layers,
     .graphicsLoads = sDanceHall24Gfx,
@@ -1159,9 +1161,9 @@ struct RoomDefinition sDanceHall24 = {
 
 /* Room 25: map cell (8, 14), 1 x 2 screens. Enemies: Durga, Zombie Officer. */
 struct RoomBgLayerDefinition sDanceHall25Layers[] = {
-    { .layer = 6, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_08133BDC },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_08133CEC },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_08133DFC },  /* BG3 */
+    { .layer = 6, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_08133BDC },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_08133CEC },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_08133DFC },  /* BG3 */
 };
 
 struct RoomResourceLoad sDanceHall25Gfx[] = {
@@ -1186,7 +1188,7 @@ struct RoomTransitionPart sDanceHall25Exits[] = {
 };
 
 struct RoomDefinition sDanceHall25 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sDanceHall25Layers,
     .graphicsLoads = sDanceHall25Gfx,
@@ -1203,9 +1205,9 @@ struct RoomDefinition sDanceHall25 = {
  * Golem.
  */
 struct RoomBgLayerDefinition sDanceHall26Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_08133F0C },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813401C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813412C },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_08133F0C },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813401C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 512, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813412C },  /* BG3 */
 };
 
 struct RoomResourceLoad sDanceHall26Gfx[] = {
@@ -1227,7 +1229,7 @@ struct RoomTransitionPart sDanceHall26Exits[] = {
 };
 
 struct RoomDefinition sDanceHall26 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sDanceHall26Layers,
     .graphicsLoads = sDanceHall26Gfx,
@@ -1244,9 +1246,9 @@ struct RoomDefinition sDanceHall26 = {
  * Killer Doll.
  */
 struct RoomBgLayerDefinition sDanceHall27Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813423C },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813434C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813445C },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813423C },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813434C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 256, .pixelHeight = 512, .dimensions = &sRoomBgMap_0813445C },  /* BG3 */
 };
 
 struct RoomResourceLoad sDanceHall27Gfx[] = {
@@ -1268,7 +1270,7 @@ struct RoomTransitionPart sDanceHall27Exits[] = {
 };
 
 struct RoomDefinition sDanceHall27 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sDanceHall27Layers,
     .graphicsLoads = sDanceHall27Gfx,
@@ -1285,9 +1287,9 @@ struct RoomDefinition sDanceHall27 = {
  * Zombie Officer.
  */
 struct RoomBgLayerDefinition sDanceHall28Layers[] = {
-    { .layer = 22, .scrollMode = 1, .control = 0x1d48, .pixelWidth = 1024, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813466C },  /* BG1 */
-    { .layer = 27, .scrollMode = 1, .control = 0x1e48, .pixelWidth = 1024, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813487C },  /* BG2 */
-    { .layer = 31, .scrollMode = 1, .control = 0x1f48, .pixelWidth = 1024, .pixelHeight = 256, .dimensions = &sRoomBgMap_08134A8C },  /* BG3 */
+    { .layer = 22, .scrollMode = 1, .control = ROOM_BG1CNT, .pixelWidth = 1024, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813466C },  /* BG1 */
+    { .layer = 27, .scrollMode = 1, .control = ROOM_BG2CNT, .pixelWidth = 1024, .pixelHeight = 256, .dimensions = &sRoomBgMap_0813487C },  /* BG2 */
+    { .layer = 31, .scrollMode = 1, .control = ROOM_BG3CNT, .pixelWidth = 1024, .pixelHeight = 256, .dimensions = &sRoomBgMap_08134A8C },  /* BG3 */
 };
 
 struct RoomResourceLoad sDanceHall28Gfx[] = {
@@ -1308,7 +1310,7 @@ struct RoomTransitionPart sDanceHall28Exits[] = {
 };
 
 struct RoomDefinition sDanceHall28 = {
-    .displayControl = 0x1f00,
+    .displayControl = ROOM_DISPCNT,
     .definitionChainMarker = 0xffff,
     .bgLayers = sDanceHall28Layers,
     .graphicsLoads = sDanceHall28Gfx,
@@ -1444,7 +1446,7 @@ struct RoomEntityRecord sDanceHall09Entities[] = {
 
 struct RoomEntityRecord sDanceHall10Entities[] = {
     { .x = 64, .y = 191, .kind = ROOM_ENTITY_KIND_ENEMY, .entityId = ENEMY_ID_TSUCHINOKO },
-    { .x = 120, .y = 176, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ROOM_ITEM_SOUL_BASE + SOUL_TYPE_ABILITY, .spawnParam0 = 0x4, .spawnParam1 = 2 },
+    { .x = 120, .y = 176, .spawnIndex = 1, .kind = ROOM_ENTITY_KIND_ITEM, .entityId = ROOM_ITEM_SOUL_BASE + SOUL_TYPE_ABILITY, .spawnParam0 = 0x4, .spawnParam1 = ABILITY_SOUL_SKELETON_BLAZE },
     ROOM_ENTITY_LIST_END,
 };
 

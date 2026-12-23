@@ -32,6 +32,7 @@
 #include "constants/hit_flags.h"
 #include "bg_and_collision.h"
 #include "constants/entity_states.h"
+#include "constants/attack_attributes.h"
 #include "math_inline.h"
 #include "entity_position.h"
 
@@ -887,12 +888,12 @@ void DeathFloatingWeaponWindow_Update(struct EwramData_EntityData *entity)
     struct EwramData_EntityData *owner = &gEwramData->entityData[entity->ext.deathHelper.ownerIndex];
     s32 slot;
 
-    gIwramData.dispCnt |= 0x8000; /* OBJ window on */
+    gIwramData.dispCnt |= DCNT_WINOBJ;
     switch (entity->state)
     {
     case OBJ_STATE_INIT:
-        gDisplayRegisters.winOut_L = 0x3F;
-        gDisplayRegisters.winOut_H = 0x2F;
+        gDisplayRegisters.winOut_L = WIN0_ALL;
+        gDisplayRegisters.winOut_H = (WIN1_ALL >> 8) & ~WIN0_OBJ;
         slot = ObjGfx_Find(sCommonObjectGfx);
         Sprite_Attach(entity, sCommonObjectSpriteSheet, slot, 6);
         entity->spriteLayer = 0x12;
@@ -1611,10 +1612,10 @@ void Death_UpdateIntro(struct EwramData_EntityData *entity)
     }
     if (entity->subState == DEATH_INTRO_WAIT_PLAYER || entity->subState == DEATH_INTRO_DELAY)
     {
-        s32 input = 0;
+        s32 input = KEY_NONE;
         if ((s16)(ew = gEwramData)->playerState.player->posX.split.pixel + (s16)((&ew->bgInfo[1]))->xPos.split.pixel > 0x7F)
-            input = 0x20;
-        SetPlayerInput(2, input);
+            input = KEY_LEFT;
+        SetPlayerInput(INPUT_PRIORITY_LOW, input);
     }
 }
 
@@ -2390,7 +2391,7 @@ void DeathPillar_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     contactDamage.attributes = 0;
     contactDamage.unused = 0;
     contactDamage.attack = entity->attack;
-    contactDamage.reaction = 1;
+    contactDamage.reaction = HIT_REACTION_KNOCKBACK;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);
@@ -2404,10 +2405,10 @@ void DeathWeapon_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
     struct PlayerContactDamage contactDamage;
 
-    contactDamage.attributes = 1;
+    contactDamage.attributes = ATTACK_ATTR_SLASH;
     contactDamage.unused = 0;
     contactDamage.attack = entity->attack;
-    contactDamage.reaction = 1;
+    contactDamage.reaction = HIT_REACTION_KNOCKBACK;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);

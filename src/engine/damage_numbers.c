@@ -9,6 +9,7 @@
 #include "obj_gfx.h"
 #include "data/graphics.h"
 #include "player_soma.h"
+#include "constants/languages.h"
 
 void PlayerDamageIndicator_Update(struct EwramData_EntityData *);
 void NumberIndicator_Format(struct EwramData_EntityData *, s32);
@@ -36,10 +37,10 @@ void Player_ShowDamage(s32 value, u8 kind)
     entity->state = kind;
     switch (gEwramData->gameState.language)
     {
-    case 2:
+    case LANGUAGE_FRENCH:
         graphics = ObjGfx_LoadResource(sCommonObjectGfxLanguage2, 0);
         break;
-    case 3:
+    case LANGUAGE_GERMAN:
         graphics = ObjGfx_LoadResource(sCommonObjectGfxLanguage3, 0);
         break;
     default:
@@ -95,10 +96,10 @@ void Entity_ShowDamage(struct EwramData_EntityData *owner, s32 value, u8 kind)
     entity->state = kind;
     switch (gEwramData->gameState.language)
     {
-    case 2:
+    case LANGUAGE_FRENCH:
         sprite = sCommonObjectGfxLanguage2;
         break;
-    case 3:
+    case LANGUAGE_GERMAN:
         sprite = sCommonObjectGfxLanguage3;
         break;
     default:

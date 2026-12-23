@@ -7,7 +7,7 @@
  * ext.baloreOverlay and ext.baloreEmitter. Views that do not fit a member:
  * - hands: bytes 0 / 1 of the entity field enemyStatus - animation their hit
  *   boxes follow, and hit flags copied to the hit boxes (1 = strong hit 90 /
- *   reaction 3, 2 = 80, else 55; 4 = solid for the player). Byte views, so
+ *   HIT_REACTION_LAUNCH, 2 = 80, else 55; 4 = solid for the player). Byte views, so
  *   the macros keep the original cast form;
  * - emitter (BaloreEmitter_Draw): 16.16 y step between its 8 drawn copies
  *   (outside the work area; the x step is ext.baloreEmitter.stepX).

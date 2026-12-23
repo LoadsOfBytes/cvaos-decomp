@@ -10,6 +10,7 @@
 
 #include "constants/main.h"
 #include "constants/songs.h"
+#include "constants/languages.h"
 
 #include "data/interrupt_table.h"
 #include "data/debug_font.h"
@@ -631,11 +632,11 @@ void SoulTrade_SetupMessageWindow(s32 choice)
 
     switch (gEwramData->gameState.language)
     {
-    case 2:
+    case LANGUAGE_FRENCH:
         Gfx_CopyResource((u8 *)sLocalizedWindowGfxLanguage2, VRAM_BASE + 0xC000, 0);
         break;
 
-    case 3:
+    case LANGUAGE_GERMAN:
         Gfx_CopyResource((u8 *)sLocalizedWindowGfxLanguage3, VRAM_BASE + 0xC000, 0);
         break;
 
@@ -847,8 +848,8 @@ s32 GameModeSoulTradeMenu(void)
     case SOUL_TRADE_STAGE_INIT:
         DMA_FILL_32(3, 0, &gEwramData->ownTradePacket, 4);
         DMA_FILL_32(3, 0, &gEwramData->partnerTradePacket, 4);
-        gIwramData.dispCnt = 0x1F00;
-        gDisplayRegisters.bldCnt = 0x844;
+        gIwramData.dispCnt = DCNT_BG0 | DCNT_BG1 | DCNT_BG2 | DCNT_BG3 | DCNT_OBJ;
+        gDisplayRegisters.bldCnt = BLDCNT_BG2_FIRST_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG3_SECOND_TARGET_PIXEL;
         gDisplayRegisters.bldAlpha = 0xA06;
         gDisplayRegisters.bldY = 0x10;
         gEwramData->gameState.bossRushMode = 0;
@@ -880,15 +881,15 @@ s32 GameModeSoulTradeMenu(void)
             EntityDelete(&gEwramData->entityData[6]);
             EntityDelete(&gEwramData->entityData[5]);
             SaveSelect_Close(&gEwramData->entityData[4]);
-            gDisplayRegisters.bldCnt = 0xFF;
+            gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
             gDisplayRegisters.bldY = 0x10;
             result = 1;
         }
         else if (status != 0)
         {
             PlaySong(0xF4U);
-            gIwramData.dispCnt &= 0xFBFF;
-            gDisplayRegisters.bldCnt = 0x853;
+            gIwramData.dispCnt &= ~DCNT_BG2;
+            gDisplayRegisters.bldCnt = BLDCNT_BG0_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG3_SECOND_TARGET_PIXEL;
             gDisplayRegisters.bldAlpha = 0x10;
             gEwramData->gameModeTimer = 0;
             gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_HIDE_SLOTS;
@@ -911,8 +912,8 @@ s32 GameModeSoulTradeMenu(void)
         {
             gEwramData->hBlankEffect.requestStop = 1;
             SaveSelect_Close(&gEwramData->entityData[4]);
-            gDisplayRegisters.bldCnt = 0x853;
-            gIwramData.dispCnt &= 0xFBFF;
+            gDisplayRegisters.bldCnt = BLDCNT_BG0_FIRST_TARGET_PIXEL | BLDCNT_BG1_FIRST_TARGET_PIXEL | BLDCNT_OBJ_FIRST_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG3_SECOND_TARGET_PIXEL;
+            gIwramData.dispCnt &= ~DCNT_BG2;
             SoulTrade_SetupMessageWindow(0);
             EntityDelete(&gEwramData->entityData[3]);
             EntityDelete(&gEwramData->entityData[6]);
@@ -922,10 +923,10 @@ s32 GameModeSoulTradeMenu(void)
             default:
                 gfx = ObjGfx_LoadResource((u8 *)sMenuCursorGfx, 0);
                 break;
-            case 2:
+            case LANGUAGE_FRENCH:
                 gfx = ObjGfx_LoadResource((u8 *)sMenuCursorGfxLanguage2, 0);
                 break;
-            case 3:
+            case LANGUAGE_GERMAN:
                 gfx = ObjGfx_LoadResource((u8 *)sMenuCursorGfxLanguage3, 0);
                 break;
             }
@@ -936,9 +937,9 @@ s32 GameModeSoulTradeMenu(void)
             CursorSprite_Create(&gEwramData->entityData[3], 0xEU);
             BgMap_Setup(1U, (struct BgMapMetadata *)sSoulTradeMenuBgMap2, 0U, 0U);
             BgMap_Setup(2U, (struct BgMapMetadata *)sSoulTradeMenuBgMap, 0U, 0U);
-            gDisplayRegisters.bgCnt[1] = 0x1D01;
-            gDisplayRegisters.bgCnt[2] = 0x1E02;
-            gDisplayRegisters.bgCnt[3] = 0x1F03;
+            gDisplayRegisters.bgCnt[1] = CREATE_BGCNT(0, 29, BGCNT_HIGH_MID_PRIORITY, BGCNT_SIZE_256x256);
+            gDisplayRegisters.bgCnt[2] = CREATE_BGCNT(0, 30, BGCNT_LOW_MID_PRIORITY, BGCNT_SIZE_256x256);
+            gDisplayRegisters.bgCnt[3] = CREATE_BGCNT(0, 31, BGCNT_LOW_PRIORITY, BGCNT_SIZE_256x256);
             Text12_SetRegion(0U, 1U, 0x20U, 4U);
             Text12_ClearRegion();
             Text12_SetRegion(0U, 1U, 0x1EU, 4U);
@@ -964,8 +965,8 @@ s32 GameModeSoulTradeMenu(void)
         }
         else
         {
-            gIwramData.dispCnt |= 0xF00;
-            gDisplayRegisters.bldCnt = 0x844;
+            gIwramData.dispCnt |= DCNT_BG0 | DCNT_BG1 | DCNT_BG2 | DCNT_BG3;
+            gDisplayRegisters.bldCnt = BLDCNT_BG2_FIRST_TARGET_PIXEL | BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_BG3_SECOND_TARGET_PIXEL;
             gDisplayRegisters.bldAlpha = 0xA06;
             gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_PREPARE_LINK;
             gEwramData->gameModeSubStage = 0;
@@ -986,7 +987,7 @@ s32 GameModeSoulTradeMenu(void)
 
     case SOUL_TRADE_STAGE_WAIT_LINK:
         SoulTrade_DrawTextEntry(trade, 0x373);
-        if (gEwramData->inputData.repeatedInput & 2)
+        if (gEwramData->inputData.repeatedInput & KEY_B)
         {
             gEwramData->gameModeUpdateStage = SOUL_TRADE_STAGE_CANCEL;
             gEwramData->gameModeSubStage = 0;
@@ -1076,13 +1077,13 @@ s32 GameModeSoulTradeMenu(void)
             }
         }
         gEwramData->gameModeTimer += 1;
-        if (gEwramData->inputData.repeatedInput & 3)
+        if (gEwramData->inputData.repeatedInput & (KEY_A | KEY_B))
         {
             gEwramData->gameModeTimer = 0;
             PlaySong(0xF0U);
             EntityDelete(&gEwramData->entityData[5]);
             SaveSelect_Close(&gEwramData->entityData[4]);
-            gDisplayRegisters.bldCnt = 0xFF;
+            gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
             gDisplayRegisters.bldY = 0x10;
             result = 1;
         }
@@ -1094,7 +1095,7 @@ s32 GameModeSoulTradeMenu(void)
         EntityDelete(&gEwramData->entityData[3]);
         EntityDelete(&gEwramData->entityData[6]);
         EntityDelete(&gEwramData->entityData[5]);
-        gDisplayRegisters.bldCnt = 0xFF;
+        gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
         gDisplayRegisters.bldY = 0x10;
         result = 1;
         break;
@@ -1185,7 +1186,7 @@ s32 GameModeSoulTradeMenu(void)
         cursor = &gEwramData->entityData[6];
         Entity_SetScreenPos(cursor, choice * 0x3C + 0x50, 0x8E);
 
-        if (gEwramData->inputData.repeatedInput & 1)
+        if (gEwramData->inputData.repeatedInput & KEY_A)
         {
             if (gEwramData->gameModeSubStage == 0)
             {
@@ -1198,7 +1199,7 @@ s32 GameModeSoulTradeMenu(void)
                 SoulTrade_ReturnToSoulList(trade);
             }
         }
-        else if (gEwramData->inputData.repeatedInput & 2)
+        else if (gEwramData->inputData.repeatedInput & KEY_B)
         {
             SoulTrade_ReturnToSoulList(trade);
         }
@@ -1207,7 +1208,7 @@ s32 GameModeSoulTradeMenu(void)
     case SOUL_TRADE_STAGE_WAIT_PARTNER:
         SoulTrade_DrawTextEntry(trade, 0x373);
         Entity_UpdateAll();
-        if (gEwramData->inputData.repeatedInput & 2)
+        if (gEwramData->inputData.repeatedInput & KEY_B)
         {
             SoulTrade_ResetOffers(trade);
         }
@@ -1443,7 +1444,7 @@ s32 GameModeSoulTradeMenu(void)
         trade->ext.soulTrade.ownKind = 0;
         trade->ext.soulTrade.partnerKind = 0;
         SoulTrade_SetOffer(0, 0);
-        gDisplayRegisters.bldCnt = 0x3FFF;
+        gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT | BLDCNT_SCREEN_SECOND_TARGET;
         SaveSelect_Open(saveSelect);
         EntityDelete(&gEwramData->entityData[3]);
         EntityDelete(&gEwramData->entityData[6]);

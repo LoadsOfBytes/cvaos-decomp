@@ -3,6 +3,8 @@
 #include "syscalls.h"
 
 #include "constants/main.h"
+#include "constants/soul_ids.h"
+#include "constants/soul_types.h"
 
 #include "data/interrupt_table.h"
 #include "data/debug_font.h"
@@ -520,7 +522,7 @@ void SaveLink_DetachFromSource(void)
     gameState = &gEwramData->gameState;
     gameState->slotLinks[0] = 0;
 
-    for (soulType = 0; soulType < 3; soulType++)
+    for (soulType = SOUL_TYPE_RED; soulType < SOUL_TYPE_ABILITY; soulType++)
     {
         soulIndex = sSoulTypeBaseIndices[soulType];
         do
@@ -546,7 +548,7 @@ void SaveLink_AttachToSource(u8 sourceLink)
     gameState->slotLinks[0] = sourceLink;
     gameState->slotLinks[1] = 0;
 
-    for (soulType = 0; soulType < 3; soulType++)
+    for (soulType = SOUL_TYPE_RED; soulType < SOUL_TYPE_ABILITY; soulType++)
     {
         soulIndex = sSoulTypeBaseIndices[soulType];
         do
@@ -575,21 +577,21 @@ void SoulInventory_UnequipIfUnowned(s32 soulType, s32 soulIndex)
     case 0:
         if (status->equippedRedSoul == (soulIndex + 1))
         {
-            status->equippedRedSoul = 0;
+            status->equippedRedSoul = SOUL_NONE;
         }
         break;
 
     case 1:
         if (status->equippedBlueSoul == (soulIndex + 1))
         {
-            status->equippedBlueSoul = 0;
+            status->equippedBlueSoul = SOUL_NONE;
         }
         break;
 
     case 2:
         if (status->equippedYellowSoul == (soulIndex + 1))
         {
-            status->equippedYellowSoul = 0;
+            status->equippedYellowSoul = SOUL_NONE;
         }
         break;
     }
@@ -623,7 +625,7 @@ s32 SoulInventory_GetCompletionTenths(void)
     s32 owned;
 
     owned = 0;
-    for (soulType = 0; soulType < 3; soulType++)
+    for (soulType = SOUL_TYPE_RED; soulType < SOUL_TYPE_ABILITY; soulType++)
     {
         total = sSoulTypeBaseIndices[soulType];
         for (soulIndex = 0; soulIndex < total; soulIndex++)
@@ -636,7 +638,7 @@ s32 SoulInventory_GetCompletionTenths(void)
     }
 
     total = 0;
-    for (soulType = 0; soulType < 3; soulType++)
+    for (soulType = SOUL_TYPE_RED; soulType < SOUL_TYPE_ABILITY; soulType++)
     {
         total += sSoulTypeBaseIndices[soulType];
     }

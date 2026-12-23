@@ -1117,7 +1117,7 @@ void Nemesis_UpdateBestiaryPreview(struct EwramData_EntityData *entity)
  */
 void Nemesis_OnContact(struct EwramData_EntityData *entity)
 {
-    Entity_DamagePlayerOnContact(entity, 0, 0, 0);
+    Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
 
 /**

@@ -32,6 +32,7 @@
 #include "entity_hit.h"
 #include "constants/songs.h"
 #include "constants/hit_flags.h"
+#include "constants/game_state_flags.h"
 
 void Legion_UpdateCircle(struct EwramData_EntityData *);
 void Legion_UpdateBounce(struct EwramData_EntityData *);
@@ -1184,10 +1185,10 @@ s32 Legion_UpdateIntro(struct EwramData_EntityData *entity)
         }
         break;
     case LEGION_INTRO_LOCK_PLAYER:
-        if (!(gEwramData->gameState.stateFlags & 1))
+        if (!(gEwramData->gameState.stateFlags & STATE_EVENT_RUNNING))
         {
             STAGE++;
-            gEwramData->gameState.stateFlags |= 1;
+            gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
             gEwramData->startPauseEnabled = 0;
             gEwramData->gameState.stateFlags |= STATE_BOSS_FIGHT;
             Player_SetSelectedTarget(entity);
@@ -1198,13 +1199,13 @@ s32 Legion_UpdateIntro(struct EwramData_EntityData *entity)
         {
             STAGE++;
             entity->timer = 0;
-            SetPlayerInput(2, 0);
+            SetPlayerInput(INPUT_PRIORITY_LOW, KEY_NONE);
             return 0;
         }
-        SetPlayerInput(2, 0x10);
+        SetPlayerInput(INPUT_PRIORITY_LOW, KEY_RIGHT);
         break;
     case LEGION_INTRO_WAIT:
-        SetPlayerInput(2, 0);
+        SetPlayerInput(INPUT_PRIORITY_LOW, KEY_NONE);
         if ((u8)entity->timer++ > 9)
         {
             entity->timer = 0;
@@ -1216,7 +1217,7 @@ s32 Legion_UpdateIntro(struct EwramData_EntityData *entity)
         break;
     case LEGION_INTRO_SCROLL_UP:
         Camera_ScrollWithPriority(1, 0, -0x8000);
-        SetPlayerInput(2, 0);
+        SetPlayerInput(INPUT_PRIORITY_LOW, KEY_NONE);
         if (entity->stage == 0 && (s16)bg->yPos.split.pixel <= 0x120)
         {
             entity->stage++;
@@ -1259,7 +1260,7 @@ s32 Legion_UpdateIntro(struct EwramData_EntityData *entity)
         break;
     case LEGION_INTRO_OPEN:
         Camera_ScrollWithPriority(1, 0, 0);
-        SetPlayerInput(2, 0);
+        SetPlayerInput(INPUT_PRIORITY_LOW, KEY_NONE);
         if ((u8)CYCLE != 0)
         {
             STAGE++;
@@ -1271,7 +1272,7 @@ s32 Legion_UpdateIntro(struct EwramData_EntityData *entity)
         break;
     case LEGION_INTRO_WAIT_OPEN:
         Camera_ScrollWithPriority(1, 0, 0);
-        SetPlayerInput(2, 0);
+        SetPlayerInput(INPUT_PRIORITY_LOW, KEY_NONE);
         if ((u8)entity->timer++ > 29)
         {
             STAGE++;
@@ -1280,7 +1281,7 @@ s32 Legion_UpdateIntro(struct EwramData_EntityData *entity)
         break;
     case LEGION_INTRO_AWAKEN:
         Camera_ScrollWithPriority(1, 0, 0);
-        SetPlayerInput(2, 0);
+        SetPlayerInput(INPUT_PRIORITY_LOW, KEY_NONE);
         if ((u8)CYCLE != 0)
         {
             STAGE++;
@@ -1290,7 +1291,7 @@ s32 Legion_UpdateIntro(struct EwramData_EntityData *entity)
         break;
     case LEGION_INTRO_WAIT_AWAKE:
         Camera_ScrollWithPriority(1, 0, 0);
-        SetPlayerInput(2, 0);
+        SetPlayerInput(INPUT_PRIORITY_LOW, KEY_NONE);
         if ((u8)entity->timer++ > 19)
         {
             STAGE++;
@@ -1298,7 +1299,7 @@ s32 Legion_UpdateIntro(struct EwramData_EntityData *entity)
         }
         break;
     case LEGION_INTRO_SCROLL_DOWN:
-        SetPlayerInput(2, 0);
+        SetPlayerInput(INPUT_PRIORITY_LOW, KEY_NONE);
         if (bg->yPos.whole > 0x12FFFFF)
         {
             STAGE++;
@@ -2591,7 +2592,7 @@ void Legion_SpawnDebris(struct EwramData_EntityData *owner, s32 x, s32 y, s32 vx
  */
 void LegionDestructibleFragment_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
-    Entity_DamagePlayerOnContact(entity, 0, 0, 0);
+    Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
 
 /**
@@ -2693,7 +2694,7 @@ void LegionShot_Update(struct EwramData_EntityData *entity)
  */
 void LegionShot_DamagePlayerOnContact(struct EwramData_EntityData *entity)
 {
-    Entity_DamagePlayerOnContact(entity, 0, 0, 0);
+    Entity_DamagePlayerOnContact(entity, 0, 0, HIT_REACTION_FLINCH);
 }
 
 /**
@@ -2721,7 +2722,7 @@ void Legion_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     contactDamage.attack = entity->attack;
     contactDamage.attributes = 0;
     contactDamage.unused = 0;
-    contactDamage.reaction = 1;
+    contactDamage.reaction = HIT_REACTION_KNOCKBACK;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);

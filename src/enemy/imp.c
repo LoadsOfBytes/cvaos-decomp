@@ -536,10 +536,10 @@ void Imp_UpdateGrab(struct EwramData_EntityData *entity)
             entity->velY.whole += entity->accelY.whole;
         }
         if (entity->timer++ & 1)
-            SetPlayerInput(1, 2);
+            SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_B);
         else
-            SetPlayerInput(1, 0);
-        if (input->newInput != 0 && input->newInput != 4 && input->newInput != 8
+            SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
+        if (input->newInput != 0 && input->newInput != KEY_SELECT && input->newInput != KEY_START
             && entity->ext.imp.grabTimer++ > 19)
         {
             if (entity->velX.whole > 0)
@@ -618,7 +618,7 @@ void Imp_OnContact(struct EwramData_EntityData *entity)
     contactDamage.attack = entity->attack;
     contactDamage.attributes = decoy;
     contactDamage.unused = decoy;
-    contactDamage.reaction = decoy;
+    contactDamage.reaction = HIT_REACTION_FLINCH;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     target = gEwramData->playerState.enemyTarget;
@@ -1297,7 +1297,7 @@ void TinyDevilProjectile_OnContact(struct EwramData_EntityData *entity)
     contactDamage.attack = entity->attack;
     contactDamage.attributes = 0;
     contactDamage.unused = 0;
-    contactDamage.reaction = 0;
+    contactDamage.reaction = HIT_REACTION_FLINCH;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);

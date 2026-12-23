@@ -36,6 +36,7 @@
 #include "constants/hit_flags.h"
 #include "constants/player_states.h"
 #include "constants/entity_states.h"
+#include "constants/attack_attributes.h"
 #include "math_inline.h"
 #include "sprite_slot.h"
 
@@ -605,21 +606,21 @@ const struct RedSoulInfo sJuliusSubweaponInfo[] = {
         .mpCost = 25,
         .activeEntityLimit = 2,
         .baseAttack = 100,
-        .attackAttributes = 0x21,
+        .attackAttributes = ATTACK_ATTR_SLASH | ATTACK_ATTR_HOLY,
     },
     [1] = {
         .updateFunc = JuliusHolyWater_Update,
         .mpCost = 10,
         .activeEntityLimit = 1,
         .baseAttack = 80,
-        .attackAttributes = 0x20,
+        .attackAttributes = ATTACK_ATTR_HOLY,
     },
     [2] = {
         .updateFunc = JuliusAxe_Update,
         .mpCost = 12,
         .activeEntityLimit = 3,
         .baseAttack = 150,
-        .attackAttributes = 0x1,
+        .attackAttributes = ATTACK_ATTR_SLASH,
     },
     [3] = {
         .updateFunc = JuliusGrandCross_Update,
@@ -627,7 +628,7 @@ const struct RedSoulInfo sJuliusSubweaponInfo[] = {
         .mpCost = 150,
         .activeEntityLimit = 1,
         .baseAttack = 120,
-        .attackAttributes = 0x20,
+        .attackAttributes = ATTACK_ATTR_HOLY,
     },
 };
 

@@ -19,6 +19,7 @@
 #include "sound.h"
 #include "shop_update.h"
 #include "menu_common.h"
+#include "constants/languages.h"
 
 extern void *memcpy(void *dst, const void *src, unsigned long size);
 
@@ -63,13 +64,13 @@ void TextWindow_LoadBackground(void *tiles, u8 *palette, struct BgMapMetadata *l
     s32 i;
 
     memcpy(bg, gEwramData->bgInfo, sizeof(bg));
-    gDisplayRegisters.bgCnt[0] = 0x1C04;
+    gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(1, 28, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256);
     switch (gEwramData->gameState.language)
     {
-    case 2:
+    case LANGUAGE_FRENCH:
         CopyWindowTiles(sLocalizedWindowGfxLanguage2);
         break;
-    case 3:
+    case LANGUAGE_GERMAN:
         CopyWindowTiles(sLocalizedWindowGfxLanguage3);
         break;
     default:
@@ -97,10 +98,10 @@ s32 TextWindow_AdjustOpening(s32 delta)
     s32 amount;
     s32 result;
     gDisplayRegisters.bldY = 8;
-    gDisplayRegisters.bldCnt = (gDisplayRegisters.bldCnt & 0xFF3F) | 0xC0;
-    gDisplayRegisters.bldCnt |= 0x3F;
-    gDisplayRegisters.bldCnt &= 0xFFFE;
-    gIwramData.dispCnt |= 0x2100;
+    gDisplayRegisters.bldCnt = (gDisplayRegisters.bldCnt & ~BLDCNT_BRIGHTNESS_DECREASE_EFFECT) | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
+    gDisplayRegisters.bldCnt |= BLDCNT_SCREEN_FIRST_TARGET;
+    gDisplayRegisters.bldCnt &= ~BLDCNT_BG0_FIRST_TARGET_PIXEL;
+    gIwramData.dispCnt |= DCNT_BG0 | DCNT_WIN0;
     gEwramData->gameState.textWindowOpening += delta;
     amount = gEwramData->gameState.textWindowOpening;
     if (amount > 35)
@@ -125,8 +126,8 @@ s32 TextWindow_AdjustOpening(s32 delta)
  */
 void TextWindow_Close(void)
 {
-    gIwramData.dispCnt &= 0x9FFF;
-    gIwramData.dispCnt &= 0x1FFF;
+    gIwramData.dispCnt &= ~(DCNT_WIN0 | DCNT_WIN1);
+    gIwramData.dispCnt &= ~(DCNT_WIN0 | DCNT_WIN1 | DCNT_WINOBJ);
     gDisplayRegisters.bldY = 0;
     if (gEwramData->gameState.stateFlags & STATE_ENDING_SEQUENCE)
     {
@@ -147,7 +148,7 @@ void TextWindow_Close(void)
 void TextWindow_Begin(s32 textId)
 {
     struct EwramData *ram = gEwramData;
-    gIwramData.dispCnt &= 0xFEFF;
+    gIwramData.dispCnt &= ~DCNT_BG0;
     ram->gameState.stateFlags |= (STATE_EVENT_RUNNING | STATE_HUD_HIDDEN);
     Text_SetTileBuffer((void *)(VRAM_BASE + 0x4000));
     Text_SetBackgroundColor(0);
@@ -155,8 +156,8 @@ void TextWindow_Begin(s32 textId)
     Text12_ClearRegion();
     gDisplayRegisters.win0H = 0x08E8;
     gDisplayRegisters.win0V = 0xC0C1;
-    gDisplayRegisters.winIn_L = 0x3F;
-    gDisplayRegisters.winOut_L = 0x1F;
+    gDisplayRegisters.winIn_L = WIN0_ALL;
+    gDisplayRegisters.winOut_L = WIN0_ALL_NO_COLOR_EFFECT;
     ram->gameState.conversationText = Text_GetLocalizedEntry(textId);
     ram->gameState.insertedTextAddress = 0;
     ram->gameState.textWindowState = TEXT_WINDOW_STATE_PRINT;
@@ -266,7 +267,7 @@ s32 TextWindow_Update(void)
     {
         s32 cont = 1;
         struct EwramData_EntityData *obj = event->sceneController;
-        gDisplayRegisters.bgCnt[0] = 0x1C04;
+        gDisplayRegisters.bgCnt[0] = CREATE_BGCNT(1, 28, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_256x256);
         do
         {
             u8 *text;
@@ -295,7 +296,7 @@ s32 TextWindow_Update(void)
             {
                 u8 delay;
                 offset++;
-                if (!(gEwramData->inputData.heldInput & 2))
+                if (!(gEwramData->inputData.heldInput & KEY_B))
                     delay = event->textCharacterDelay;
                 else
                     delay = 0;
@@ -437,16 +438,16 @@ s32 TextWindow_Update(void)
     case TEXT_WINDOW_STATE_DELAY:
         break;
     case TEXT_WINDOW_STATE_HIDE:
-        gIwramData.dispCnt &= 0xFEFF;
+        gIwramData.dispCnt &= ~DCNT_BG0;
         event->textWindowState++;
         break;
     case TEXT_WINDOW_STATE_CLOSE:
         TextWindow_Close();
-        gIwramData.dispCnt |= 0x100;
+        gIwramData.dispCnt |= DCNT_BG0;
         ret = 1;
         break;
     }
-    if (gEwramData->inputData.newInput & 1)
+    if (gEwramData->inputData.newInput & KEY_A)
     {
         if (event->textWindowState == TEXT_WINDOW_STATE_WAIT_KEY)
         {

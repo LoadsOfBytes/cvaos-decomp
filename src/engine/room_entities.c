@@ -46,6 +46,7 @@
 #include "menu_common.h"
 #include "constants/game_flags.h"
 #include "constants/room_entities.h"
+#include "constants/languages.h"
 
 void (*sObjectCreateFuncs[OBJECT_ID_COUNT])(struct EwramData_EntityData *) = {
     [OBJECT_ID_GATE] = GateCreate,
@@ -961,11 +962,11 @@ void AreaName_Show(struct GameState *gameState, s32 area)
     BgPalette_LoadRange((u8 *)sAreaNameBgPalette, 0, 1, 0xC);
     switch (gEwramData->gameState.language)
     {
-    case 2:
+    case LANGUAGE_FRENCH:
         Gfx_CopyResource(sAreaNameGfxLanguage2[area], VRAM_BASE + 0x6000, 0);
         break;
 
-    case 3:
+    case LANGUAGE_GERMAN:
         Gfx_CopyResource(sAreaNameGfxLanguage3[area], VRAM_BASE + 0x6000, 0);
         break;
 
@@ -1366,7 +1367,7 @@ s32 RoomFadeTransition_Update(struct GameState *gameState)
 
     player = gEwramData->playerState.player;
     bg = &gEwramData->bgInfo[1];
-    SetPlayerInput(1, 0);
+    SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
 
     if (gameState->subModeStep == ROOM_FADE_TRANSITION_FADE_OUT)
     {

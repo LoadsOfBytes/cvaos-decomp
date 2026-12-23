@@ -102,7 +102,7 @@ s32 DebugSioTest_Run(s32 testIndex)
         break;
 
     case DEBUG_TEST_STAGE_RUN:
-        if ((gEwramData->inputData.heldInput & (4 | 2)) == (4 | 2))
+        if ((gEwramData->inputData.heldInput & (KEY_SELECT | KEY_B)) == (KEY_SELECT | KEY_B))
         {
             DebugTest_SetStage(DEBUG_TEST_STAGE_EXIT);
         }
@@ -340,7 +340,7 @@ s32 DebugSioTest1_UpdateTitle(struct DebugSioTestState *test)
         break;
 
     case DEBUG_SIO_TEST1_TITLE_INPUT:
-        if (gEwramData->inputData.newInput & (0x80 | 0x40))
+        if (gEwramData->inputData.newInput & (KEY_DOWN | KEY_UP))
         {
             test->titleChoice ^= 1;
 
@@ -365,7 +365,7 @@ s32 DebugSioTest1_UpdateTitle(struct DebugSioTestState *test)
             BgCmdBuffer_WriteStringWide(0xB, clearRow, 2, " ");
         }
 
-        if (gEwramData->inputData.newInput & 1)
+        if (gEwramData->inputData.newInput & KEY_A)
         {
             if (test->titleChoice == 0)
             {
@@ -432,7 +432,7 @@ s32 DebugSioTest1_UpdateConnectCheck(struct DebugSioTestState *test)
         break;
     }
 
-    if (gEwramData->inputData.newInput & 2)
+    if (gEwramData->inputData.newInput & KEY_B)
     {
         test->subState = DEBUG_SIO_TEST1_CONNECT_CANCEL;
     }
@@ -475,11 +475,11 @@ s32 DebugSioTest1_UpdateMain(struct DebugSioTestState *test)
             test->sendBytes[test->editIndex] += 1;
         }
 
-        if (gEwramData->inputData.newInput & 1)
+        if (gEwramData->inputData.newInput & KEY_A)
         {
             test->editIndex += 1;
         }
-        else if (gEwramData->inputData.newInput & 2)
+        else if (gEwramData->inputData.newInput & KEY_B)
         {
             test->editIndex -= 1;
         }
@@ -520,12 +520,12 @@ s32 DebugSioTest1_UpdateMain(struct DebugSioTestState *test)
         break;
 
     case DEBUG_SIO_TEST1_MAIN_CONFIRM_EXIT:
-        if (gEwramData->inputData.newInput & 1)
+        if (gEwramData->inputData.newInput & KEY_A)
         {
             BgCmdBuffer_WriteStringWide(2, 4, 1, "                              ");
             test->subState = DEBUG_SIO_TEST1_MAIN_EXIT;
         }
-        else if (gEwramData->inputData.newInput & 2)
+        else if (gEwramData->inputData.newInput & KEY_B)
         {
             BgCmdBuffer_WriteStringWide(2, 4, 1, "                              ");
             test->subState = DEBUG_SIO_TEST1_MAIN_EDIT;
@@ -533,12 +533,12 @@ s32 DebugSioTest1_UpdateMain(struct DebugSioTestState *test)
         break;
 
     case DEBUG_SIO_TEST1_MAIN_CONFIRM_SEND:
-        if (gEwramData->inputData.newInput & 1)
+        if (gEwramData->inputData.newInput & KEY_A)
         {
             BgCmdBuffer_WriteStringWide(2, 4, 1, "Please wait ...  ");
             test->subState = DEBUG_SIO_TEST1_MAIN_SEND;
         }
-        else if (gEwramData->inputData.newInput & 2)
+        else if (gEwramData->inputData.newInput & KEY_B)
         {
             BgCmdBuffer_WriteStringWide(2, 4, 1, "                 ");
             test->subState = DEBUG_SIO_TEST1_MAIN_EDIT;

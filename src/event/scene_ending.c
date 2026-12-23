@@ -83,7 +83,7 @@ s32 EventSceneEnding_PlayTransformation(struct EwramData_EntityData *entity)
         gDisplayRegisters.bgOfs[1].vOfs = 0;
         gDisplayRegisters.bgOfs[2].hOfs = 0;
         gDisplayRegisters.bgOfs[2].vOfs = 0;
-        gDisplayRegisters.bldCnt = 255;
+        gDisplayRegisters.bldCnt = BLDCNT_SCREEN_FIRST_TARGET | BLDCNT_BRIGHTNESS_DECREASE_EFFECT;
         gDisplayRegisters.bldY = 16;
         SetBlendAlpha(0x1000);
         gEwramData->gameModeCounter = 0;
@@ -96,9 +96,9 @@ s32 EventSceneEnding_PlayTransformation(struct EwramData_EntityData *entity)
         }
         break;
     case TRANSFORMATION_LOAD_GRAPHICS:
-        gIwramData.dispCnt = 0x1E01;
-        gDisplayRegisters.bgCnt[1] = 0x1D09;
-        gDisplayRegisters.bgCnt[2] = 0x5E80;
+        gIwramData.dispCnt = DCNT_MODE_1 | DCNT_BG1 | DCNT_BG2 | DCNT_BG3 | DCNT_OBJ;
+        gDisplayRegisters.bgCnt[1] = CREATE_BGCNT(2, 29, BGCNT_HIGH_MID_PRIORITY, BGCNT_SIZE_256x256);
+        gDisplayRegisters.bgCnt[2] = CREATE_BGCNT(0, 30, BGCNT_HIGH_PRIORITY, BGCNT_SIZE_512x256) | BGCNT_256_COLOR;
         Obj_SetBgLayer(22, 1);
         Obj_SetBgLayer(6, 2);
         Bg_SyncPriorities();
@@ -120,7 +120,7 @@ s32 EventSceneEnding_PlayTransformation(struct EwramData_EntityData *entity)
         }
         else
         {
-            gDisplayRegisters.bldCnt = 0x3F40;
+            gDisplayRegisters.bldCnt = BLDCNT_ALPHA_BLENDING_EFFECT | BLDCNT_SCREEN_SECOND_TARGET;
             gEwramData->gameModeTimer = 0;
             entity->subState = TRANSFORMATION_RUN;
         }

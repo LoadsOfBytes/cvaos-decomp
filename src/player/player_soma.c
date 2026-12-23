@@ -42,6 +42,7 @@
 #include "constants/player_states.h"
 #include "constants/game_flags.h"
 #include "constants/equipment.h"
+#include "constants/soul_ids.h"
 
 /* entity->subState of Soma_UpdateBatForm */
 enum {
@@ -101,9 +102,9 @@ void Player_InitNewGameIfNeeded(void)
     {
         Player_ClearEquipmentAndSoulLists();
 
-        gEwramData->playerStatus.equippedRedSoul = 0;
-        gEwramData->playerStatus.equippedBlueSoul = 0;
-        gEwramData->playerStatus.equippedYellowSoul = 0;
+        gEwramData->playerStatus.equippedRedSoul = SOUL_NONE;
+        gEwramData->playerStatus.equippedBlueSoul = SOUL_NONE;
+        gEwramData->playerStatus.equippedYellowSoul = SOUL_NONE;
 
         Player_EquipItem(EQUIP_KIND_WEAPON, WEAPON_INDEX(ITEM_ID_KNIFE));
         Player_EquipItem(EQUIP_KIND_ARMOR, ARMOR_INDEX(ITEM_ID_CASUAL_CLOTHES));
@@ -190,7 +191,7 @@ void Julius_InitEntity(struct EwramData_EntityData *entity)
     Entity_UpdateBoxes(entity);
 
     gEwramData->playerStatus.soulStateFlags = SOUL_STATE_SINK_IN_WATER;
-    Player_SetAbility(5, 1);
+    Player_SetAbility(ABILITY_TIME_STOP_IMMUNITY, 1);
 
     for (i = 0; i < 8; i++)
     {
@@ -201,7 +202,7 @@ void Julius_InitEntity(struct EwramData_EntityData *entity)
     Player_EquipItem(EQUIP_KIND_WEAPON, WEAPON_INDEX(ITEM_ID_CESTUS));
     Player_EquipItem(EQUIP_KIND_ARMOR, EQUIP_NONE);
     Player_EquipItem(EQUIP_KIND_ACCESSORY, EQUIP_NONE);
-    Player_EquipSoulsAndRestore(0, 0, 0);
+    Player_EquipSoulsAndRestore(SOUL_NONE, SOUL_NONE, SOUL_NONE);
 
     ObjGfx_LoadResource(sJuliusGfx, 0x10000);
     ObjPalette_LoadRange(sJuliusPalette, 0, 1, 2);
@@ -985,7 +986,7 @@ void Soma_TryStartDiveAttack(struct EwramData_EntityData *entity)
     u16 key;
     s32 speed;
 
-    if (!Player_HasAbility(3))
+    if (!Player_HasAbility(ABILITY_DIVE_KICK))
         return;
     if (!(entity->ext.player.actionFlags & PLAYER_ACTION_AIRBORNE))
         return;
@@ -1430,7 +1431,7 @@ void Soma_HandleJumpInput(struct EwramData_EntityData *entity)
         entity->velY.whole = zero;
         entity->accelY.whole = -0x1000;
     }
-    if (Player_HasAbility(4) && (gEwramData->inputData.playerNewInput & gEwramData->playerStatus.abilityButton))
+    if (Player_HasAbility(ABILITY_HIGH_JUMP) && (gEwramData->inputData.playerNewInput & gEwramData->playerStatus.abilityButton))
     {
         flags = entity->ext.player.actionFlags;
         if (((flags & PLAYER_ACTION_AIRBORNE) || (gEwramData->inputData.playerHeldInput & KEY_UP))
@@ -1471,7 +1472,7 @@ void Soma_HandleJumpInput(struct EwramData_EntityData *entity)
                     entity->velY.whole = -0x13C00;
             }
         }
-        else if (Player_HasAbility(2) && Soma_TryAirJump(entity))
+        else if (Player_HasAbility(ABILITY_DOUBLE_JUMP) && Soma_TryAirJump(entity))
             return;
     }
     else if (!(zero = flags & PLAYER_ACTION_SWIM_STROKE))
@@ -2001,9 +2002,9 @@ void Soma_UpdateBatForm(struct EwramData_EntityData *entity)
     case BAT_FORM_FLY:
         if (gEwramData->inputData.playerNewInput & gEwramData->playerStatus.attackButton)
         {
-            if (gEwramData->playerStatus.equippedRedSoul == 2
-                || (gEwramData->playerStatus.equippedRedSoul == 8 && gEwramData->playerStatus.equippedYellowSoul == 0x1E)
-                || (gEwramData->playerStatus.equippedRedSoul == 0x2C && gEwramData->playerStatus.equippedYellowSoul == 7))
+            if (gEwramData->playerStatus.equippedRedSoul == RED_SOUL_BAT
+                || (gEwramData->playerStatus.equippedRedSoul == RED_SOUL_BLUE_CROW && gEwramData->playerStatus.equippedYellowSoul == YELLOW_SOUL_RED_CROW)
+                || (gEwramData->playerStatus.equippedRedSoul == RED_SOUL_FLAME_DEMON && gEwramData->playerStatus.equippedYellowSoul == YELLOW_SOUL_SUCCUBUS))
                 Soma_CastEquippedRedSoul(entity, 1);
         }
         Soma_HandleBatFlightInput(entity);
@@ -2321,7 +2322,7 @@ static inline void SetPlayerAnimBoxFlags(struct EwramData_EntityData *entity, u8
 
 static inline s32 TryBackdash(struct EwramData_EntityData *entity)
 {
-    if ((NEW & gEwramData->playerStatus.abilityButton) && !(HELD & KEY_UP) && Player_HasAbility(0)
+    if ((NEW & gEwramData->playerStatus.abilityButton) && !(HELD & KEY_UP) && Player_HasAbility(ABILITY_BACKDASH)
         && !(FLAGS(entity) & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_CROUCHING | PLAYER_ACTION_LOW_CEILING | PLAYER_ACTION_BACKDASHING)))
     {
         entity->ext.player.requestedAnim = 0x15;
@@ -2582,7 +2583,7 @@ void Soma_Update(struct EwramData_EntityData *entity)
             }
             FLAGS(entity) &= ~PLAYER_ACTION_ANIM_FINISHED;
         }
-        else if (gEwramData->playerState.hitReaction == 3)
+        else if (gEwramData->playerState.hitReaction == HIT_REACTION_LAUNCH)
         {
             struct EwramData *ewram;
             struct EwramData_EntityData *player;
@@ -2600,7 +2601,7 @@ void Soma_Update(struct EwramData_EntityData *entity)
             PlaySong(0x196);
             entity->palette = 0;
         }
-        else if (gEwramData->playerState.hitReaction != 2)
+        else if (gEwramData->playerState.hitReaction != HIT_REACTION_NONE)
         {
             if ((gEwramData->playerStatus.soulStateFlags & (SOUL_STATE_BAT_FORM | SOUL_STATE_STEADFAST)) == SOUL_STATE_STEADFAST)
             {

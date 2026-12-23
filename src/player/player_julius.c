@@ -30,6 +30,7 @@ static inline void Hit_SetType(struct EwramData_EntityData *entity, u8 type)
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
 #include "constants/player_states.h"
+#include "constants/soul_ids.h"
 
 void Julius_TryStartDiveAttack(struct EwramData_EntityData *entity);
 void Julius_UpdateVerticalMovement(struct EwramData_EntityData *entity);
@@ -1031,7 +1032,7 @@ void Julius_UpdateGrandCrossCast(struct EwramData_EntityData *entity)
 
 static inline s32 TryBackdash(struct EwramData_EntityData *entity)
 {
-    if ((NEW & gEwramData->playerStatus.abilityButton) && !(HELD & KEY_UP) && Player_HasAbility(0)
+    if ((NEW & gEwramData->playerStatus.abilityButton) && !(HELD & KEY_UP) && Player_HasAbility(ABILITY_BACKDASH)
         && !(FLAGS(entity) & (PLAYER_ACTION_AIRBORNE | PLAYER_ACTION_CROUCHING | PLAYER_ACTION_LOW_CEILING | PLAYER_ACTION_BACKDASHING)))
     {
         SetPlayerBox(entity, 0x15, sSomaStandingBodyBox);
@@ -1136,7 +1137,7 @@ void Julius_Update(struct EwramData_EntityData *entity)
             gEwramData->playerState.actionLockFlags &= ~(ACTION_LOCK_HORIZONTAL_MOVE | ACTION_LOCK_ANIMATION);
             Julius_StartDeath(entity);
         }
-        else if (gEwramData->playerState.hitReaction == 3)
+        else if (gEwramData->playerState.hitReaction == HIT_REACTION_LAUNCH)
         {
             struct EwramData *ewram = gEwramData;
             struct EwramData_EntityData *player;
@@ -1152,11 +1153,11 @@ void Julius_Update(struct EwramData_EntityData *entity)
         }
         else
         {
-            if (gEwramData->playerState.hitReaction != 2)
+            if (gEwramData->playerState.hitReaction != HIT_REACTION_NONE)
             {
                 entity->palette = 0;
                 gEwramData->playerState.actionLockFlags &= ~(ACTION_LOCK_HORIZONTAL_MOVE | ACTION_LOCK_ANIMATION);
-                if (gEwramData->playerState.hitReaction == 0 && !(FLAGS(entity) & PLAYER_ACTION_AIRBORNE))
+                if (gEwramData->playerState.hitReaction == HIT_REACTION_FLINCH && !(FLAGS(entity) & PLAYER_ACTION_AIRBORNE))
                 {
                     entity->animScriptIndex |= -1;
                     if (!(gEwramData->playerState.actionLockFlags & ACTION_LOCK_ANIMATION) && entity->animScriptIndex != 0xC)
@@ -1633,6 +1634,6 @@ void Julius_Update(struct EwramData_EntityData *entity)
     {
         gEwramData->playerStatus.equippedRedSoul++;
         if (gEwramData->playerStatus.equippedRedSoul > 3)
-            gEwramData->playerStatus.equippedRedSoul = 0;
+            gEwramData->playerStatus.equippedRedSoul = SOUL_NONE;
     }
 }

@@ -514,19 +514,19 @@ u16 MenuText_PrintActionButton(s32 action)
     buttons = (u16 *)((u8 *)data + OFFSET_OF(struct EwramData, playerStatus.attackButton));
     button = *(u16 *)((u8 *)buttons + action);
 
-    if (button == 1)
+    if (button == KEY_A)
     {
         Text12_PutChar(0x80);
         Text12_PutChar(0x81);
-        ret = 1;
+        ret = KEY_A;
     }
-    else if (button == 2)
+    else if (button == KEY_B)
     {
         Text12_PutChar(0x82);
         Text12_PutChar(0x83);
-        ret = 2;
+        ret = KEY_B;
     }
-    else if (button == 0x200)
+    else if (button == KEY_L)
     {
         Text12_PutChar(0x84);
         Text12_PutChar(0x85);
@@ -536,7 +536,7 @@ u16 MenuText_PrintActionButton(s32 action)
     {
         Text12_PutChar(0x86);
         Text12_PutChar(0x87);
-        ret = 0x100;
+        ret = KEY_R;
     }
     return ret;
 }

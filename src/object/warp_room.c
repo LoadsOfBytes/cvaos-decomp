@@ -30,6 +30,7 @@
 #include "constants/game_flags.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "constants/attack_attributes.h"
 #include "data/object_data.h"
 
 void WarpRoom_UpdateGatePart(struct EwramData_EntityData *);
@@ -85,18 +86,18 @@ void WarpRoom_Update(struct EwramData_EntityData *e)
     case WARP_ROOM_STATE_INIT:
         if (gEwramData->gameState.stateFlags & STATE_WARP_ACTIVE)
         {
-            gIwramData.dispCnt |= 0x2000;
+            gIwramData.dispCnt |= DCNT_WIN0;
             e->ext.warpRoom.windowBottom = 0x74;
-            gDisplayRegisters.winIn_L = 0x1B;
-            gDisplayRegisters.winOut_L = 0x3F;
-            gDisplayRegisters.winOut_H = 0x1E;
+            gDisplayRegisters.winIn_L = WIN0_ALL_NO_COLOR_EFFECT & ~WIN0_BG2;
+            gDisplayRegisters.winOut_L = WIN0_ALL;
+            gDisplayRegisters.winOut_H = (WIN1_ALL_NO_COLOR_EFFECT >> 8) & ~WIN0_BG0;
             gEwramData->playerState.player->posY.split.pixel = 0x60;
             e->state = WARP_ROOM_STATE_START_FADE_IN;
             gEwramData->startPauseEnabled = 0;
         }
         else
         {
-            gIwramData.dispCnt &= 0xDFFF;
+            gIwramData.dispCnt &= ~DCNT_WIN0;
             gEwramData->gameState.stateFlags &= ~STATE_EVENT_RUNNING;
             e->state = WARP_ROOM_STATE_WAIT_FOR_PLAYER;
             gEwramData->startPauseEnabled = 1;
@@ -229,7 +230,7 @@ void WarpRoom_Update(struct EwramData_EntityData *e)
         Player_StartScriptedAnimation(0x20, 1, 0, 0xFFFFE000);
     }
     if (e->state >= WARP_ROOM_STATE_CHECK_DESTINATION && e->state < WARP_ROOM_STATE_CLOSE_WINDOW)
-        SetPlayerInput(1, 0);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
     if (e->state > WARP_ROOM_STATE_JUMP_ROOM)
     {
         s32 h = (s16)e->ext.warpRoom.windowBottom;
@@ -565,7 +566,7 @@ void WarpRoom_UpdateFadeExit(struct EwramData_EntityData *entity)
         break;
     case WARP_ROOM_FADE_EXIT_STATE_FADE:
         gEwramData->gameState.stateFlags |= STATE_EVENT_RUNNING;
-        SetPlayerInput(1, 0);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
         t = entity->timer;
         if ((s8)entity->timer >= 0)
         {
@@ -867,9 +868,9 @@ void Crusher_OnPlayerContact(struct EwramData_EntityData *entity)
     struct PlayerContactDamage contactDamage;
 
     contactDamage.attack = entity->attack;
-    contactDamage.attributes = 1;
+    contactDamage.attributes = ATTACK_ATTR_SLASH;
     contactDamage.unused = 0;
-    contactDamage.reaction = 1;
+    contactDamage.reaction = HIT_REACTION_KNOCKBACK;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);

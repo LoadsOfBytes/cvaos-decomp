@@ -19,6 +19,7 @@
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
 #include "constants/game_flags.h"
+#include "constants/attack_attributes.h"
 
 extern void *memcpy(void *dst, const void *src, unsigned long size);
 
@@ -218,7 +219,7 @@ void InputChallengePlatform_UpdateState(struct EwramData_EntityData *e)
                     e->ext.inputChallengePlatform.hit = 1;
                     PlaySong(0x15A);
                 }
-                else if (in & 0xF0)
+                else if (in & KEY_ALL_DIRECTIONS)
                 {
                     e->ext.inputChallengePlatform.hit = 2;
                     e->timer = durations[e->ext.inputChallengePlatform.level - 1];
@@ -431,9 +432,9 @@ void InputChallengePlatformFallingPart_OnPlayerContact(struct EwramData_EntityDa
     struct PlayerContactDamage contactDamage;
 
     contactDamage.attack = entity->attack;
-    contactDamage.attributes = 1;
+    contactDamage.attributes = ATTACK_ATTR_SLASH;
     contactDamage.unused = 0;
-    contactDamage.reaction = 0;
+    contactDamage.reaction = HIT_REACTION_FLINCH;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);

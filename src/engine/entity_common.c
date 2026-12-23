@@ -29,6 +29,7 @@
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
 #include "constants/entity_states.h"
+#include "constants/attack_attributes.h"
 #include "sprite_slot.h"
 #include "macros.h"
 
@@ -985,12 +986,12 @@ void EntityDampVelocityY(struct EwramData_EntityData *entity, s32 factor)
 
 /**
  * @brief 6D4C0 | 1 when gameState.bestiaryPreview is clear, timeStopTimer is non-zero
- * and the entity type's info has bit 10 (0x400) of flags_1C clear; otherwise 0.
+ * and the entity type's info does not resist ATTACK_ATTR_TIME_STOP; otherwise 0.
  */
 s32 Entity_IsTimeStopped(struct EwramData_EntityData *entity)
 {
     if (!gEwramData->gameState.bestiaryPreview && gEwramData->gameState.timeStopTimer != 0
-        && !(sEnemyData[entity->enemyId].flags_1C & 0x400))
+        && !(sEnemyData[entity->enemyId].resistAttributes & ATTACK_ATTR_TIME_STOP))
         return 1;
     return 0;
 }
@@ -1577,10 +1578,10 @@ void Entity_OnPlayerContactDamage(struct EwramData_EntityData *entity)
 {
     struct PlayerContactDamage contactDamage;
 
-    contactDamage.attributes = 1;
+    contactDamage.attributes = ATTACK_ATTR_SLASH;
     contactDamage.unused = 0;
     contactDamage.attack = entity->attack;
-    contactDamage.reaction = 0;
+    contactDamage.reaction = HIT_REACTION_FLINCH;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);
@@ -1703,7 +1704,7 @@ s32 Entity_TryWalk(struct EwramData_EntityData *entity, s32 speed, s32 ceilingOf
 
 /**
  * @brief Apply player contact damage from the entity attack value and position
- * with effect and reaction fields zero. Same as Minotaur_DamagePlayerOnContact.
+ * with no attributes and HIT_REACTION_FLINCH. Same as Minotaur_DamagePlayerOnContact.
  */
 void Enemy_OnContact(struct EwramData_EntityData *entity)
 {
@@ -1712,7 +1713,7 @@ void Enemy_OnContact(struct EwramData_EntityData *entity)
     contactDamage.attributes = 0;
     contactDamage.unused = 0;
     contactDamage.attack = entity->attack;
-    contactDamage.reaction = 0;
+    contactDamage.reaction = HIT_REACTION_FLINCH;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);
@@ -1720,16 +1721,16 @@ void Enemy_OnContact(struct EwramData_EntityData *entity)
 
 /**
  * @brief Apply player contact damage from the entity attack value and position
- * with effect mask 1 and reaction field zero.
+ * with ATTACK_ATTR_SLASH and HIT_REACTION_FLINCH.
  */
 void Enemy_OnContactMask1(struct EwramData_EntityData *entity)
 {
     struct PlayerContactDamage contactDamage;
 
-    contactDamage.attributes = 1;
+    contactDamage.attributes = ATTACK_ATTR_SLASH;
     contactDamage.unused = 0;
     contactDamage.attack = entity->attack;
-    contactDamage.reaction = 0;
+    contactDamage.reaction = HIT_REACTION_FLINCH;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);

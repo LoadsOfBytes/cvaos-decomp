@@ -27,6 +27,8 @@
 #include "entity_motion.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "constants/item_categories.h"
+#include "constants/languages.h"
 
 void BossRushTimer_Update(struct EwramData_EntityData *entity);
 void RoomDecorationVariant2_Draw(struct EwramData_EntityData *entity);
@@ -72,7 +74,7 @@ void BossRushResult_Draw(struct EwramData_EntityData *entity)
     time = t->ext.bossRushTimer.time;
     Game_SetMenusEnabled(0);
     if (entity->state == BOSS_RUSH_RESULT_STATE_DONE)
-        SetPlayerInput(1, 0);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
     if (entity->hidden)
         return;
     entity->animFrame = 1;
@@ -149,13 +151,13 @@ void BossRushResultCreate(struct EwramData_EntityData *entity)
 
     switch (gEwramData->gameState.language)
     {
-    case 2:
+    case LANGUAGE_FRENCH:
         if (!Entity_LoadGraphics(entity, sBossRushResultGfxLanguage2, sBossRushResultPalette, 0, sBossRushResultSpriteSheetLanguage2))
         {
             EntityDelete(entity);
             return;
         }
-    case 3:
+    case LANGUAGE_GERMAN:
         if (!Entity_LoadGraphics(entity, sBossRushResultGfxLanguage3, sBossRushResultPalette, 0, sBossRushResultSpriteSheetLanguage3))
         {
             EntityDelete(entity);
@@ -174,7 +176,7 @@ void BossRushResultCreate(struct EwramData_EntityData *entity)
     value = child->ext.bossRushTimer.time;
     item = BossRush_SelectReward(value);
     entity->ext.bossRushResult.rewardItem = item;
-    child = Pickup_CreateItem(entity->posX.split.pixel, (u16)entity->posY.split.pixel, 0xFF, item, 1);
+    child = Pickup_CreateItem(entity->posX.split.pixel, (u16)entity->posY.split.pixel, ITEM_CATEGORY_BY_ITEM_ID, item, 1);
     if (child != NULL)
         child->subState = 1;
     entity->scrollWithBg = 0;
@@ -211,7 +213,7 @@ void BossRushResultUpdate(struct EwramData_EntityData *entity)
         }
         break;
     case BOSS_RUSH_RESULT_STATE_DELAY:
-        SetPlayerInput(1, 0);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
         if (entity->timer != 0)
         {
             entity->timer--;
@@ -228,7 +230,7 @@ void BossRushResultUpdate(struct EwramData_EntityData *entity)
         SaveData_SaveSlotToSram(gEwramData->gameState.currentSaveSlot);
         break;
     case BOSS_RUSH_RESULT_STATE_LOAD:
-        SetPlayerInput(1, 0);
+        SetPlayerInput(INPUT_PRIORITY_HIGH, KEY_NONE);
         gEwramData->gameState.subMode = state;
         gEwramData->gameState.subModeStep = 0;
         entity->state = BOSS_RUSH_RESULT_STATE_DONE;

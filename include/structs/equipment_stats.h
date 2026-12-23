@@ -8,7 +8,7 @@ struct EquipmentStats {
     u16 attack;
     u16 defense;
     u16 stats[4];
-    u16 flags;
+    u16 resistAttributes; // ATTACK_ATTR_* whose damage the player halves
     u16 pad;
 };
 
@@ -30,7 +30,7 @@ struct ArmorInfo {
     u8 attack;
     u8 defense;
     s8 stats[4]; // STR, CON, INT, LCK
-    u16 flags;
+    u16 resistAttributes; // ATTACK_ATTR_* whose damage is halved
     u8 pad_12[2];
 };
 
@@ -45,7 +45,7 @@ struct WeaponInfo {
     u8 attack;
     u8 defense;
     s8 stats[4]; // STR, CON, INT, LCK
-    u16 attackAttributes;
+    u16 attackAttributes; // ATTACK_ATTR_*
     u8 graphicsIndex;
     u8 spriteSheetIndex;
     u8 animScriptIndex;

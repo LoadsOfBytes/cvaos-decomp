@@ -9,7 +9,7 @@ struct InputData {
     /* 0x00016 */ u16 newInput;
     /* 0x00018 */ u16 repeatedInput;
     /* 0x0001A */ u16 repeatedInputTimer:10;
-    /* 0x0001B */ u8 playerInputPriority:6;
+    /* 0x0001B */ u8 playerInputPriority:6; /* INPUT_PRIORITY_* */
     /* 0x0001C */ u16 playerHeldInput;
     /* 0x0001E */ u16 playerNewInput;
 }; /* size = 0xC */
@@ -1228,7 +1228,7 @@ struct GameState {
     /* 0x004CC */ u8 linkPlay:1; /* link play: partner player sprite, enemies target playerState.linkTargetProxy */
     /* 0x004CD */ u8 areaNameState;
     /* 0x004CE */ u8 pad_4CE[0x4D0 - 0x4CE];
-    /* 0x004D0 */ u32 language; // 1 = English, 2 = French, 3 = German
+    /* 0x004D0 */ u32 language; // LANGUAGE_*
 }; /* size = 0x474 */
 
 /*
@@ -1302,12 +1302,12 @@ struct PlayerState {
     /* 0x131C8 */ u32 weaponGfx; /* ObjGfx slot of the weapon slot 0 graphics, -1 = none */
     /* 0x131CC */ u32 redSoulGfx; /* ObjGfx slot of the red soul / weapon slot 1 graphics, -1 = none */
     /* 0x131D0 */ u32 blueSoulGfx; /* ObjGfx slot of the blue soul graphics */
-    /* 0x131D4 */ u16 hitReaction;
+    /* 0x131D4 */ u16 hitReaction; /* HIT_REACTION_* */
     /* 0x131D6 */ u16 pendingHitDamage;
     /* 0x131D8 */ u32 hitSourceX;
     /* 0x131DC */ u32 hitSourceY;
-    /* 0x131E0 */ s32 knockbackVelocityX; /* 16.16 velocity applied for hitReaction 3 */
-    /* 0x131E4 */ s32 knockbackVelocityY; /* 16.16 velocity applied for hitReaction 3 */
+    /* 0x131E0 */ s32 knockbackVelocityX; /* 16.16 velocity applied for HIT_REACTION_LAUNCH */
+    /* 0x131E4 */ s32 knockbackVelocityY; /* 16.16 velocity applied for HIT_REACTION_LAUNCH */
     /* 0x131E8 */ u8 pad_131E8[0x131EA - 0x131E8];
     /* 0x131EA */ u16 unused_131EA; /* set to 0x100 by the debug tests only, never read */
     /* 0x131EC */ u16 unused_131EC;

@@ -5,6 +5,7 @@
 #include "structs/ewram.h"
 #include "structs/main.h"
 #include "structs/equipment_stats.h"
+#include "constants/hit_reactions.h"
 
 extern void DebugRoom_FrameHook(void);
 extern void Player_MarkAttackContact(void); // TODO: Unused param_0 and param_1, both struct EwramData_EntityData *
@@ -30,7 +31,7 @@ struct PlayerContactDamage {
     u16 attack;
     u16 attributes;
     u16 unused; /* set by the callers, never read */
-    u16 reaction;
+    u16 reaction; /* HIT_REACTION_* */
     u32 sourceX; /* 16.16 coordinate bits; original unsigned storage */
     u32 sourceY; /* 16.16 coordinate bits; original unsigned storage */
 };

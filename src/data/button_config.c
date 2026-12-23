@@ -3,10 +3,11 @@
  * Struct fields that are zero are left out.
  */
 #include "types.h"
+#include "gba/keys.h"
 #include "data/menu_data.h"
 
 const u16 sButtonConfigButtons[] = {
-    1, 2, 0x100, 0x200,
+    KEY_A, KEY_B, KEY_R, KEY_L,
 };
 
 const u8 sButtonConfigDefaultChoices[4] = {

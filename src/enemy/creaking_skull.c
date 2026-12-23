@@ -2029,7 +2029,7 @@ void CreakingSkull_RestoreJointPositions(struct EwramData_EntityData *entity)
 
 /**
  * @brief Apply player contact damage using the entity attack value, zero effect
- * fields and reaction field 1 at its current position.
+ * fields and HIT_REACTION_KNOCKBACK at its current position.
  */
 void CreakingSkull_OnContact(struct EwramData_EntityData *entity)
 {
@@ -2038,7 +2038,7 @@ void CreakingSkull_OnContact(struct EwramData_EntityData *entity)
     contactDamage.attack = entity->attack;
     contactDamage.attributes = 0;
     contactDamage.unused = 0;
-    contactDamage.reaction = 1;
+    contactDamage.reaction = HIT_REACTION_KNOCKBACK;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);
@@ -2106,7 +2106,7 @@ void CreakingSkullProjectile_DamagePlayerOnContact(struct EwramData_EntityData *
     contactDamage.attack = entity->attack;
     contactDamage.attributes = 0;
     contactDamage.unused = 0;
-    contactDamage.reaction = 1;
+    contactDamage.reaction = HIT_REACTION_KNOCKBACK;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);
@@ -2154,7 +2154,7 @@ void CreakingSkull_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     contactDamage.attack = entity->attack;
     contactDamage.attributes = 0;
     contactDamage.unused = 0;
-    contactDamage.reaction = 1;
+    contactDamage.reaction = HIT_REACTION_KNOCKBACK;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
     Player_ApplyContactDamage(&contactDamage);

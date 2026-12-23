@@ -26,6 +26,8 @@
 #include "data/player_data.h"
 #include "red_soul_skills_shared.h"
 #include "constants/songs.h"
+#include "constants/languages.h"
+#include "constants/soul_ids.h"
 
 extern s32 MenuGrid_MoveCursor(struct EwramData_EntityData *entity, u16 input);
 
@@ -313,7 +315,7 @@ void MenuPageTitle_Create(struct EwramData_EntityData *title, s32 frame)
     struct EwramData_EntityData *cursor = &gEwramData->entityData[18];
     s32 tileSlot = cursor->ext.menu.gfxSlot;
 
-    if (gEwramData->gameState.language == 3)
+    if (gEwramData->gameState.language == LANGUAGE_GERMAN)
         sheet = sMenuPageTitleSpriteSheet;
 
     Sprite_Attach(title, sheet, tileSlot, 0xE);
@@ -415,10 +417,10 @@ s32 CursorSprite_Create(struct EwramData_EntityData *entity, u16 palette)
     EntityDelete(entity);
     switch (gEwramData->gameState.language)
     {
-    case 2:
+    case LANGUAGE_FRENCH:
         graphics = ObjGfx_LoadResource(sMenuCursorGfxLanguage2, 0);
         break;
-    case 3:
+    case LANGUAGE_GERMAN:
         graphics = ObjGfx_LoadResource(sMenuCursorGfxLanguage3, 0);
         break;
     default:
@@ -468,10 +470,10 @@ void CursorSprite_Delete(struct EwramData_EntityData *entity)
     EntityDelete(entity);
     switch (gEwramData->gameState.language)
     {
-    case 2:
+    case LANGUAGE_FRENCH:
         resource = sMenuCursorGfxLanguage2;
         break;
-    case 3:
+    case LANGUAGE_GERMAN:
         resource = sMenuCursorGfxLanguage3;
         break;
     default:
@@ -886,17 +888,17 @@ void SoulMenu_DrawEquippedNames(struct SoulMenu *menu)
         switch (i)
         {
         case 0:
-            if (equip->equippedRedSoul != 0)
+            if (equip->equippedRedSoul != SOUL_NONE)
                 text = equip->equippedRedSoul + 0xE2;
             pal = 0x8000;
             break;
         case 1:
-            if (equip->equippedBlueSoul != 0)
+            if (equip->equippedBlueSoul != SOUL_NONE)
                 text = 0x11A + equip->equippedBlueSoul;
             pal = 0x9000;
             break;
         case 2:
-            if (equip->equippedYellowSoul != 0)
+            if (equip->equippedYellowSoul != SOUL_NONE)
                 text = 0x132 + equip->equippedYellowSoul;
             pal = 0x6000;
             break;
@@ -1265,7 +1267,7 @@ void SoulMenu_DrawEquippedSoulValue(struct SoulMenu *menu)
     switch (menu->cursor)
     {
     case 0:
-        if (equip->equippedRedSoul == 0)
+        if (equip->equippedRedSoul == SOUL_NONE)
             skip = 1;
         else
         {
@@ -1275,7 +1277,7 @@ void SoulMenu_DrawEquippedSoulValue(struct SoulMenu *menu)
         }
         break;
     case 1:
-        if (equip->equippedBlueSoul == 0)
+        if (equip->equippedBlueSoul == SOUL_NONE)
             skip = 1;
         else
         {
@@ -1428,19 +1430,19 @@ void SoulMenu_PrintEquippedName(struct EwramData_EntityData *entity)
     switch (entity->ext.menuPage.cursor)
     {
     case 0:
-        if (player->equippedRedSoul != 0)
+        if (player->equippedRedSoul != SOUL_NONE)
             text = player->equippedRedSoul + 0x1E3;
         else
             text = 0x37D;
         break;
     case 1:
-        if (player->equippedBlueSoul != 0)
+        if (player->equippedBlueSoul != SOUL_NONE)
             text = player->equippedBlueSoul + 0x21B;
         else
             text = 0x37E;
         break;
     case 2:
-        if (player->equippedYellowSoul != 0)
+        if (player->equippedYellowSoul != SOUL_NONE)
             text = player->equippedYellowSoul + 0x233;
         else
             text = 0x37F;

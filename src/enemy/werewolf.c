@@ -21,6 +21,7 @@
 #include "entity_hit.h"
 #include "constants/hit_flags.h"
 #include "constants/songs.h"
+#include "constants/attack_attributes.h"
 #include "math_inline.h"
 
 void Werewolf_UpdateWalk(struct EwramData_EntityData *);
@@ -389,12 +390,12 @@ void Werewolf_DamagePlayerOnContact(struct EwramData_EntityData *entity)
     effect.attributes = 0;
     effect.unused = 0;
     effect.attack = entity->attack >> 1;
-    effect.reaction = 0;
+    effect.reaction = HIT_REACTION_FLINCH;
     entity->ext.werewolf.dashHit = 0;
     if (entity->state == WEREWOLF_STATE_ATTACK && (entity->subState == WEREWOLF_ATTACK_DASH_START || entity->subState == WEREWOLF_ATTACK_DASH))
     {
         effect.attack = entity->attack;
-        effect.reaction = 1;
+        effect.reaction = HIT_REACTION_KNOCKBACK;
         entity->ext.werewolf.dashHit = 1;
     }
     effect.sourceX = entity->posX.whole;
@@ -529,11 +530,11 @@ void WerewolfShockwave_DamagePlayerOnContact(struct EwramData_EntityData *entity
     s32 knockbackX;
 
     contactDamage.attack = entity->attack;
-    contactDamage.attributes = 2;
+    contactDamage.attributes = ATTACK_ATTR_FIRE;
     contactDamage.unused = 0;
     contactDamage.sourceX = entity->posX.whole;
     contactDamage.sourceY = entity->posY.whole;
-    contactDamage.reaction = 3;
+    contactDamage.reaction = HIT_REACTION_LAUNCH;
     Player_ApplyContactDamage(&contactDamage);
     knockbackX = -0x20000;
     if (entity->flipX)

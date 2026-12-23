@@ -7,6 +7,7 @@
 
 #include "constants/main.h"
 #include "constants/songs.h"
+#include "constants/languages.h"
 
 #include "data/interrupt_table.h"
 #include "data/debug_font.h"
@@ -566,12 +567,12 @@ s32 GameModeGameOverUpdate(void)
 
                 switch (gEwramData->gameState.language)
                 {
-                case 2:
+                case LANGUAGE_FRENCH:
                     gfx = ObjGfx_LoadResource((u8 *)sGameOverGfx5, 0);
                     ObjPalette_LoadRange((u8 *)sGameOverPalette, 0, 1, 8);
                     Sprite_Attach(textEntity, (u8 *)sGameOverSpriteSheet3, gfx, 8);
                     break;
-                case 3:
+                case LANGUAGE_GERMAN:
                     gfx = ObjGfx_LoadResource((u8 *)sGameOverGfx4, 0);
                     ObjPalette_LoadRange((u8 *)sGameOverPalette, 0, 1, 8);
                     Sprite_Attach(textEntity, (u8 *)sGameOverSpriteSheet2, gfx, 8);
@@ -611,10 +612,10 @@ s32 GameModeGameOverUpdate(void)
 
             switch (gEwramData->gameState.language)
             {
-            case 2:
+            case LANGUAGE_FRENCH:
                 ObjGfx_Unload(ObjGfx_Find((u8 *)sGameOverGfx5));
                 break;
-            case 3:
+            case LANGUAGE_GERMAN:
                 ObjGfx_Unload(ObjGfx_Find((u8 *)sGameOverGfx4));
                 break;
             default:
